@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 327 new posts, one feature each, oldest first.
+-- 328 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1999,3 +1999,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-470' AND title = 'A fuller head on a text''s details' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Finer lines on the results card', 'When you set a new personal best, the gain over your old best is in bold beside a small rising line. After a lesson, "Lesson passed." is a badge with a green check, as a cleared challenge is. A run short of the lesson''s rule shows a target beside what to aim for. A line that names a best, such as a quote''s best or your first best in mental math, is a soft chip with the figure in bold, on gold when the best is new. After numbers and dates, each figure and its words sit in two columns. After mental math, the figures in each line are in bold. Under Keys, the run''s average key time is in bold.', 'live', '["typing-test","lessons"]', NULL, NULL, 'release-471', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-471' AND title = 'Finer lines on the results card');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-471' AND title = 'Finer lines on the results card' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

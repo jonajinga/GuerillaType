@@ -790,3 +790,35 @@
 .results__rank-mark{display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:color-mix(in oklab, var(--good) 16%, transparent);color:var(--good)}
 .results__rank-mark svg{width:.95rem;height:.95rem}
 .results__rank-fig{color:var(--fg-0);font-weight:var(--fw-bold)}
+
+/* Release 470s (the owner, December 12, 2026): the gain on a new best,
+   a lesson's verdict and the lines that name a best, each a little
+   finer. The gain's figure is bold after a small rising line in the
+   good color, and the old best is quieter. */
+.results__gain-mark{display:inline-block;vertical-align:-.12em;margin-right:.3em;color:var(--good)}
+.results__gain-mark svg{display:block;width:1em;height:1em}
+.results__gain-fig{font-weight:var(--fw-bold);color:var(--fg-0)}
+.results__gain-old{color:var(--fg-2)}
+/* A lesson short of its rule: the badge's shape on a plain ground, with
+   a target, never the red of a missed challenge. */
+.results--run .results__challenge--aim{background:color-mix(in oklab, var(--fg-0) 5%, transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--fg-0) 12%, transparent)}
+.results__challenge--aim .results__challenge-mark{background:color-mix(in oklab, var(--fg-0) 12%, transparent);color:var(--fg-1)}
+.results__challenge--aim .results__challenge-mark svg{color:var(--fg-1);stroke-width:2}
+/* A lesson's badge holds sentences, so it is a rounded box, not a pill,
+   and its lines wrap. */
+.results--run #tt-lesson-advice.results__challenge{border-radius:var(--radius-lg, 1rem);padding-right:1rem}
+#tt-lesson-advice .results__challenge-word{font-size:var(--fs-300);overflow-wrap:anywhere}
+/* A best, named: the chip of the best and usual line, on soft gold when
+   the best is new. The chip may wrap; it is never cut. */
+.results__bestline{text-align:center}
+.results__chip--best{display:inline-block;max-width:100%;padding:.25em .85em;line-height:1.4;border-radius:.95em;text-wrap:balance}
+.results__chip--best.is-new{background:color-mix(in oklab, #c9a227 20%, transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab, #c9a227 34%, transparent)}
+.results__chip--best .results__chip-v{white-space:nowrap}
+@media (forced-colors:active){.results__chip--best,.results__challenge--aim{forced-color-adjust:auto;outline:1px solid CanvasText}}
+/* A figure inside a sentence on the card, in bold. */
+.results__fig{font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
+/* Numbers and dates: the figure at the left in bold, its words at the
+   right, the two columns the same in every line. Both wrap. */
+.results__pair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 .75rem;text-align:left}
+.results__pair-k{text-align:right;font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.results__pair-v{overflow-wrap:anywhere}

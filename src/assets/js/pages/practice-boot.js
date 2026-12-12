@@ -429,6 +429,7 @@ function _practiceVolumeBucket(sessions) {
 }
 import { $, htmlEscape, toast } from "../util/dom.js";
 import { icon } from "../util/icons.js";
+import { bestChipHtml } from "../util/best-chip.js";
 import { lookTokens, firstPaintLook, readableAccent, highlightOf } from "../util/text-look.js";
 import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor, firstPaintCursor } from "../util/cursor-look.js";
 import { wordEffectOf, wordEffectOnOf } from "../engine/word-effects.js";
@@ -6328,7 +6329,7 @@ function renderResults(r) {
      64." (bestUsualLine). */
   const gain = meta.newBest && !r.failed && !r._notSaved ? bestGainText(r, meta) : "";
   const prBadge = meta.newBest
-    ? `<span class="results__pr results__pr--lifetime">New personal best</span>${gain ? `<span class="results__gain" id="tt-best-gain">${htmlEscape(gain)}</span>` : ""}`
+    ? `<span class="results__pr results__pr--lifetime">New personal best</span>${gain ? `<span class="results__gain" id="tt-best-gain">${gainHtml(gain)}</span>` : ""}`
     : (() => { const u = r.failed || r._notSaved ? "" : bestUsualLine(r, meta); return u ? `<span class="results__usual" id="tt-best-usual">${usualHtml(u)}</span>` : ""; })();
   /* A test that set no best says why, and what would set one
      (engine/test-rules.js). Practice keeps its own words. A run that
@@ -6760,7 +6761,7 @@ function renderResults(r) {
              the line under the keys gives the average of them all. */
           const tip = [k.ms ? `${k.ms} ms` : "", k.missed ? `missed ${k.missed} of ${k.n}` : `${k.n} typed, none missed`].filter(Boolean).join(", ");
           return `<span class="results__weakkey" data-tip="'${name}': ${tip}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
-        }).join("")}</div>${slowKeyboardHtml(weak, drawnLayout(prefs, runLayout()))}<p class="results__weakavg">Your keys averaged ${slowKeys.meanMs} ms in this run, not counting pauses over ${KEY_PAUSE_MS / 1000} seconds.</p></div></div>` : "";
+        }).join("")}</div>${slowKeyboardHtml(weak, drawnLayout(prefs, runLayout()))}<p class="results__weakavg">Your keys averaged <b class="results__fig">${slowKeys.meanMs} ms</b> in this run, not counting pauses over ${KEY_PAUSE_MS / 1000} seconds.</p></div></div>` : "";
   /* Coaching (release 408): up to three items from this run's saved
      record and its own keys, none for a failed or unsaved run, nor with
      the switch off; a short or lesson run has only its place in the week's
@@ -6841,7 +6842,7 @@ function renderResults(r) {
     <div class="results__head"></div>
     ${teasingOn ? `<p class="results__note results__tease" id="tt-tease" hidden></p>` : ""}
     ${glarsesOn ? `<p class="results__note results__glarses" id="tt-glarses">The results are hidden: Results in the console is on. Open your browser's console to read them, or turn it off in Settings, under After a run.</p>` : ""}
-    ${quoteBestLine ? `<p class="results__note" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${htmlEscape(quoteBestLine)}</p>` : ""}
+    ${quoteBestLine ? `<p class="results__note results__bestline" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${bestChipHtml(quoteBestLine)}</p>` : ""}
     ${riddleLine ? `<p class="results__note" id="tt-riddle-answer">${htmlEscape(riddleLine)}</p>` : ""}
     ${goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""}
     ${r._missionLine && !r.failed && !r._notSaved ? `<p class="results__note results__mission" id="tt-mission-note"><a href="/you/missions/">${htmlEscape(r._missionLine)}</a>${r._missionCoins > 0 ? ` ${coinFigure(r._missionCoins)}` : ""}</p>` : ""}
@@ -6853,7 +6854,7 @@ function renderResults(r) {
     ${r._endurance ? endurance.cardHtml(r._endurance, r._sessionId) : ""}
     ${r._dictation ? dictation.cardHtml(r._dictation) : ""}
     ${r._puzzle ? puzzle.cardHtml(r._puzzle) : ""}
-    ${state.lessonId ? `<p class="results__note" id="tt-lesson-advice">${htmlEscape(lessonAdvice(r))}</p>` : ""}
+    ${state.lessonId ? lessonVerdictHtml(r) : ""}
     ${r._drill ? verdictHtml(r._drill.done, r._drill.done ? "Drill done" : "Drill not done yet", r._drill.done ? "" : (r._drill.reasons || []).join("; ")) : ""}
     ${r._challenge ? verdictHtml(r._challenge.passed, r._challenge.passed ? "Challenge cleared" : "Challenge missed", r._challenge.passed ? r._challenge.name : inUnit((r._challenge.reasons || []).join("; "), unitNow)) : ""}
     ${partsHtml({
@@ -6913,7 +6914,7 @@ function renderResults(r) {
     const share = mathRun.answered ? Math.round((mathRun.right / mathRun.answered) * 100) : 0;
     resultsEl._card.measures.speed = { value: cardNumber(mathRun.ppm), label: "problems a minute" };
     resultsEl._card.measures.accuracy = { value: `${share}%`, label: "answers right" };
-    resultsEl._card.metaHtml = `<p class="results__meta" id="tt-math-typing">Typed at ${htmlEscape(cardSpeed(r.wpm, r._wpmExact))} ${htmlEscape(unitNow)}, with ${htmlEscape(shownAccuracy(r.accuracy, showDecimals(prefs)))}% of keys right.</p>`;
+    resultsEl._card.metaHtml = `<p class="results__meta" id="tt-math-typing">Typed at <b class="results__fig">${htmlEscape(cardSpeed(r.wpm, r._wpmExact))} ${htmlEscape(unitNow)}</b>, with <b class="results__fig">${htmlEscape(shownAccuracy(r.accuracy, showDecimals(prefs)))}%</b> of keys right.</p>`;
   }
   /* Who typed it, and what the run added to the purse (the card's first
      line, and the line under its numbers); both are nodes that
@@ -7524,6 +7525,20 @@ function lessonAdvice(r) {
   if (miss.includes("wpm")) { const [v, m] = speedBelow(exactWpm(r), rule.wpm, unitNow); return `Speed was ${v}. Keep your accuracy and aim for ${m}.`; }
   return "This run is not counted as a pass.";
 }
+/* The lesson's line as a badge, as a challenge's and a drill's verdict
+   are (release 470s; the owner, December 12, 2026): its first sentence
+   in bold beside a mark, the rest under it. A pass has the green check.
+   A run short of the rule has a plain target, not a red cross: the line
+   says what to aim for, and a learner is not marked wrong. The words
+   and the id are the same, with the space between the sentences kept,
+   so the line reads and is read aloud as before. */
+function lessonVerdictHtml(r) {
+  const text = lessonAdvice(r);
+  const cut = text.indexOf(". ");
+  const head = cut < 0 ? text : text.slice(0, cut + 1), rest = cut < 0 ? "" : text.slice(cut + 2);
+  const pass = !!r.lessonPassed;
+  return `<p class="results__note results__challenge ${pass ? "results__challenge--pass" : "results__challenge--aim"}" id="tt-lesson-advice"><span class="results__challenge-mark" aria-hidden="true">${pass ? RESULT_ICONS.check : icon("target")}</span><span class="results__challenge-text"><strong class="results__challenge-word">${htmlEscape(head)}</strong>${rest ? ` <span class="results__challenge-name">${htmlEscape(rest)}</span>` : ""}</span></p>`;
+}
 function shiftLineFor(r) {
   const n = Number(r && r.shiftJudged) || 0;
   if (!n) return "";
@@ -7635,6 +7650,14 @@ function practiceTextFrom(list) {
    "2.47 wpm faster than your old best, 68.00 wpm", in the person's unit. The gain is the run's exact
    speed less the old best, the tenth the record keeps, rounded once as
    every speed is (release 257). Empty for a first best. */
+/* That line drawn: the gain in bold after a small rising line, the old
+   best quieter (the owner, December 12, 2026: "fancier/prettier yet
+   still subtle"). The words are bestGainText's, unchanged. */
+function gainHtml(text) {
+  const m = /^(.+?) (faster) (than your old best, .+)$/.exec(String(text));
+  if (!m) return htmlEscape(text);
+  return `<span class="results__gain-mark" aria-hidden="true">${icon("trending-up")}</span><strong class="results__gain-fig">${htmlEscape(m[1])}</strong> ${m[2]} <span class="results__gain-old">${htmlEscape(m[3])}</span>`;
+}
 function bestGainText(r, meta) {
   const prev = Number(meta.prevBest);
   if (!(prev > 0)) return "";

@@ -31,6 +31,7 @@
 import { KINDS, kindOf, isPuzzleMode, bestKey, pickOne, PUZZLE_ID, proverbRound, riddleRound, pdRound, recipeRound, recipeChapter } from "../puzzles/kinds.js";
 import { PD_TEXTS, textShard } from "../puzzles/pd-texts.js";
 import { getActive, updateActive } from "../profiles.js";
+import { bestChipHtml } from "../util/best-chip.js";
 import { numbersRound, NUMBER_CHOICES, seeded } from "../puzzles/numbers.js";
 import { blankSaid } from "../puzzles/blank.js";
 import { morseRound, MORSE_CHOICES, SPEEDS, HOW, saidCode, schedule, scheduleMs } from "../puzzles/morse.js";
@@ -386,15 +387,15 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
     const sayNum = (x) => (x < 0 ? `negative ${-x}` : String(x));
     const sum = (it) => `<span aria-hidden="true">${esc(it.shown)} = ${esc(it.typed)}</span><span class="sr-only">${esc(it.said)} is ${esc(sayNum(it.answer))}</span>`;
     const lines = [esc(`${choicesSaid(r.choices)}.`)];
-    lines.push(esc(n ? `${m.right} of ${n} ${n === 1 ? "problem" : "problems"} right in ${timeWords(m.ms)}.` : `No problem answered in ${timeWords(m.ms)}.`));
+    lines.push(n ? `<b class="results__fig">${esc(`${m.right} of ${n}`)}</b> ${esc(`${n === 1 ? "problem" : "problems"} right in ${timeWords(m.ms)}.`)}` : esc(`No problem answered in ${timeWords(m.ms)}.`));
     if (m.missed.length) {
       const few = m.missed.slice(0, 8).map(sum).join("; ");
       const more = m.missed.length > 8 ? esc(`; and ${m.missed.length - 8} more`) : "";
       lines.push(`Missed: ${few}${more}.`);
     }
     if (o.shown) lines.push(esc(`${o.shown} ${o.shown === 1 ? "answer was" : "answers were"} shown to you, so this run sets no best.`));
-    if (o.best) lines.push(esc(o.prevBest ? `A new best for these choices: ${one(o.best.ppm)} problems a minute, past ${one(o.prevBest.ppm)}.` : `Your first best for these choices: ${one(o.best.ppm)} problems a minute.`));
-    else if (o.counts && o.prevBest) lines.push(esc(`Your best for these choices: ${one(o.prevBest.ppm)} problems a minute.`));
+    if (o.best) lines.push(bestChipHtml(o.prevBest ? `A new best for these choices: ${one(o.best.ppm)} problems a minute, past ${one(o.prevBest.ppm)}.` : `Your first best for these choices: ${one(o.best.ppm)} problems a minute.`));
+    else if (o.counts && o.prevBest) lines.push(bestChipHtml(`Your best for these choices: ${one(o.prevBest.ppm)} problems a minute.`));
     else if (!o.done) lines.push(esc(r.secs ? "Let the clock run out to set a best." : "Answer every problem to set a best."));
     return `<section class="results__puzzle" id="tt-puzzle-card" aria-labelledby="tt-puzzle-title" data-kind="math">
       <h3 class="results__letters-title" id="tt-puzzle-title">Mental math</h3>
@@ -456,8 +457,8 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
     const n = (x) => Math.round(Number(x) || 0).toLocaleString("en-US");
     const lines = [esc(`${padSaid(r.choices)}.`)];
     lines.push(esc(m.entered ? `${n(m.entered)} ${m.entered === 1 ? "figure" : "figures"} entered in ${timeWords(m.ms)}, ${n(m.clean)} of them with no wrong key.` : `No figure entered in ${timeWords(m.ms)}.`));
-    if (o.best) lines.push(esc(o.prevBest ? `A new best for these choices: ${n(o.best.kph)} KPH, past ${n(o.prevBest.kph)}.` : `Your first best for these choices: ${n(o.best.kph)} KPH.`));
-    else if (o.counts && o.prevBest) lines.push(esc(`Your best for these choices: ${n(o.prevBest.kph)} KPH.`));
+    if (o.best) lines.push(bestChipHtml(o.prevBest ? `A new best for these choices: ${n(o.best.kph)} KPH, past ${n(o.prevBest.kph)}.` : `Your first best for these choices: ${n(o.best.kph)} KPH.`));
+    else if (o.counts && o.prevBest) lines.push(bestChipHtml(`Your best for these choices: ${n(o.prevBest.kph)} KPH.`));
     else if (!o.done) lines.push(esc(r.secs ? "Let the clock run out to set a best." : "Enter every figure to set a best."));
     lines.push(esc("KPH is keystrokes per hour: the digits, points and Enters you typed right, for each hour of typing, the measure many data-entry tests use."));
     return `<section class="results__puzzle" id="tt-puzzle-card" aria-labelledby="tt-puzzle-title" data-kind="numpad">
@@ -656,10 +657,17 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
       const lines = [];
       if (r.verse) lines.push(`<span class="results__puzzle-verse">${esc(r.verse)}</span>`);
       if (r.revealHtml) lines.push(r.revealHtml);
-      for (const t of r.reveal || []) lines.push(esc(t));
+      /* Numbers and dates: each figure and its words in two columns,
+         the figure in bold (the owner, December 12, 2026: "not a wall of
+         text"). The line's words, colon and stop are unchanged. */
+      const pairs = o.kind === "numbers";
+      for (const t of r.reveal || []) {
+        const m = pairs ? /^(.+?): (.+)$/.exec(t) : null;
+        lines.push(m ? `<span class="results__pair"><b class="results__pair-k">${esc(m[1])}:</b> <span class="results__pair-v">${esc(m[2])}</span></span>` : esc(t));
+      }
       if (o.shown) lines.push(esc(`${o.shown} ${o.shown === 1 ? "word was" : "words were"} shown to you, so this run sets no best.`));
-      if (o.best) lines.push(esc(o.prevBest ? `A new best for ${k.nouns}: ${speed(o.best.wpm)}, past ${speed(o.prevBest.wpm)}.` : `Your first best for ${k.nouns}: ${speed(o.best.wpm)}.`));
-      else if (o.counts && o.prevBest) lines.push(esc(`Your best for ${k.nouns}: ${speed(o.prevBest.wpm)}.`));
+      if (o.best) lines.push(bestChipHtml(o.prevBest ? `A new best for ${k.nouns}: ${speed(o.best.wpm)}, past ${speed(o.prevBest.wpm)}.` : `Your first best for ${k.nouns}: ${speed(o.best.wpm)}.`));
+      else if (o.counts && o.prevBest) lines.push(bestChipHtml(`Your best for ${k.nouns}: ${speed(o.prevBest.wpm)}.`));
       else if (!o.done) lines.push(esc(`Type the ${k.noun} to its end to set a best.`));
       const src = r.source;
       const credit = src && !src.title && src.by ? `By ${esc(src.by)}${src.printed ? `, ${esc(src.printed)}` : ""}.${src.rights ? ` ${esc(src.rights)}` : ""}` : src ? `From <cite class="work">${esc(src.title)}</cite>${src.by ? `, by ${esc(src.by)}` : ""}${src.printed ? `, ${esc(src.printed)}` : ""}${src.url ? `, <a href="${esc(src.url)}" rel="noopener">${esc(src.host || "its source")}</a>` : ""}.${src.rights ? ` ${esc(src.rights)}` : ""}` : "";
