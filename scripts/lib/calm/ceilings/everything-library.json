@@ -2,8 +2,8 @@
   "page": "/menu/library/all/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 162, "first": 27, "screens": 4.1, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 174, "first": 42, "screens": 1.9, "wrapped": 0, "counts": 0, "twice": 0 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 162, "first": 29, "screens": 4.1, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 174, "first": 46, "screens": 1.9, "wrapped": 0, "counts": 0, "twice": 0 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 169, "first": 25, "screens": 4.3, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },

@@ -409,6 +409,8 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
      bookShellJson). The rest is fetched a part at a time, the first time
      a reader goes past that. #}
   const BOOK = {{ book | bookShellJson | safe }};
+  {#- Each chapter comes as [title, n, pages, c, w] (bookShellJson). #}
+  BOOK.chapters = BOOK.chapters.map(([title, n, pages, c, w]) => ({ title, n, pages, c, w }));
   const CHAPTERS = BOOK.chapters;
   {#- bookStructureSig reads a chapter's title and paragraph count only. #}
   const BOOK_SIG = bookStructureSig(CHAPTERS.map((c) => ({ title: c.title, paragraphs: { length: c.n } })));

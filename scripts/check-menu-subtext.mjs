@@ -243,7 +243,7 @@ await page.click("#section-button-practice");
 await page.waitForTimeout(250);
 const geom = await page.evaluate(() => [...document.querySelectorAll("#section-panel-practice .section-panel__link")].filter((a) => a.getClientRects().length > 0).map((a) => {
   const r = a.getBoundingClientRect();
-  const isRow = a.classList.contains("mc-row"), isChip = a.classList.contains("mc-chip");
+  const isRow = a.classList.contains("mc-row"), isChip = a.classList.contains("mc-pick");
   /* A label may wrap but is never cut: no ellipsis, and no overflow
      hidden or clipped that hides any of it. */
   const cut = [a, ...a.querySelectorAll("*")].some((e) => {
@@ -269,7 +269,7 @@ chk(geom.filter((g) => g.aria !== null).every((g) => g.chip), "C. aria-label is 
   const pn = practice.page.panel;
   const want = panelWant(practice);
   const got = await page.$$eval("#section-panel-practice .section-panel__link", (els) => els.filter((a) => a.getClientRects().length > 0).map((a) => [a.getAttribute("aria-label") || (a.querySelector(".mc-lead__label") || a).textContent.trim(), a.getAttribute("href")]));
-  const chips = await page.$$eval("#section-panel-practice .mc-chip", (els) => els.filter((a) => a.getClientRects().length > 0).map((a) => [a.textContent.trim(), a.getAttribute("aria-label")]));
+  const chips = await page.$$eval("#section-panel-practice .mc-pick", (els) => els.filter((a) => a.getClientRects().length > 0).map((a) => [a.textContent.trim(), a.getAttribute("aria-label")]));
   const chipsWant = pn.quick.rows.flatMap((r) => r.chips.map((c) => [curly(c[0]), curly(chipName(r, c))]));
   chk(JSON.stringify(got) === JSON.stringify(want) && want.length === 1 + 1 + pn.quick.rows.reduce((n, r) => n + r.chips.length, 0) + pn.blocks.reduce((n, b) => n + b.items.length, 0) + 2 && want[want.length - 2][1] === "/modes/" && want[want.length - 1][1] === "/menu/practice/all/",
     "C. the Practice panel holds the first step, the quick title, every chip, every block row and, last, Every mode and Everything in Practice, counted from the data (releases 407 and 436; the 911 dispatcher is on the page of everything, release 265)", `${got.length} links of ${want.length}`);

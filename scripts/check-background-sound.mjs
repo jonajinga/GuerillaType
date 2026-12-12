@@ -739,6 +739,7 @@ console.log("\nS. from page to page (Chrome's own autoplay rule)");
   /* Each page notes when the last one was left and when its music
      started, from where, and every play() asked for. */
   const WATCH = () => {
+    performance.setResourceTimingBufferSize(3000); /* a busy page overflows the default 250 entries, and look() finds the engine in them */
     window.__ctxs = [];
     const AC = window.AudioContext;
     if (AC) window.AudioContext = class extends AC { constructor(...a) { super(...a); window.__ctxs.push(this); } };
@@ -878,7 +879,15 @@ console.log("\nS. from page to page (Chrome's own autoplay rule)");
     const tip = await p.getAttribute(".bg-float", "data-tip");
     chk(new RegExp(`${tune.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} was playing\\. Press to play it again\\.`).test(tip || ""), "and says so", tip);
     const was = s.rec ? s.rec.time : null;
-    await p.mouse.click(700, 420);
+    /* A spot that is no link or control (the guide's front page lists links where a fixed point once fell). */
+    const bare = await p.evaluate(() => {
+      for (let y = 140; y < innerHeight - 20; y += 20) for (let x = 40; x < innerWidth - 40; x += 40) {
+        const e = document.elementFromPoint(x, y);
+        if (e && !e.closest("a, button, input, select, textarea, summary, label, [tabindex], [role=button], [role=link]")) return { x, y };
+      }
+      return { x: 5, y: 5 };
+    });
+    await p.mouse.click(bare.x, bare.y);
     s = await waitFor(p, (x) => x.status === "playing" && x.playing, 6000);
     chk(s.status === "playing" && s.playing && was !== null && Math.abs(s.playing.time - was) < 0.75, "the first click anywhere plays it on from the same second", JSON.stringify({ was, playing: s.playing, status: s.status }));
     await ctx.close();

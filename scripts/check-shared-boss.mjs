@@ -48,6 +48,7 @@ import {
   mondayText, perMemberText, healthText, healthShort, leftShare, daysText, stateText, winsText, rowText,
 } from "../src/assets/js/social/shared-boss.js";
 import { BOSSES } from "../src/assets/js/games/boss.js";
+import { duelRecording, recordsAfterRefusal } from "./lib/duel-recording.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -125,8 +126,10 @@ const applyFn = lb.slice(lb.indexOf("export async function applyRun"), lb.indexO
   chk(afterRefusals(subOnly) && applyFn.includes("await recordBossDamage(env, userId, r.correct, now);") && !/quoteRun/.test(applyFn),
     "a ranked run does damage only once every refusal is past, from the Worker's own replay; since release 246 a quote's own board takes a ticket and counts once, so its run does damage too");
   const duels = read("workers/api/src/social/duels.ts");
-  const duelRun = duels.slice(duels.indexOf("export async function run"));
-  chk(duelRun.indexOf("await recordBossDamage(env, user.id, correctChars);") > duelRun.indexOf('throw new HttpError(409, "typed"'), "a duel's run does damage once it is accepted");
+  /* Since release 419 a duel's run, sent or just typed, is recorded in
+     one place, recordRun, from the replay (scripts/lib/duel-recording.mjs). */
+  const dRec = duelRecording(duels);
+  chk(recordsAfterRefusal(dRec, "await recordBossDamage(env, userId, correctChars);"), "a duel's run does damage once it is accepted", dRec.problems.join("; "));
   const races = read("workers/api/src/social/group-races.ts");
   const raceRun = races.slice(races.indexOf("export async function run"));
   chk(raceRun.indexOf("await recordBossDamage(env, user.id, correctChars);") > raceRun.indexOf('throw new HttpError(409, "typed"'), "a camp race's run does damage once it is accepted");

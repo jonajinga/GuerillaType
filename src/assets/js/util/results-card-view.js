@@ -70,23 +70,27 @@ export const sectionHtml = ({ id, title, rows, open = false, hidden = false }) =
           <div class="results__section-body">${rows.join("")}</div>
         </details>`;
 
-/* The Missed words part: each word the run had a wrong key in, once,
-   the first thirty, and how many more. */
-export function missedWordsHtml(list, shown = 30) {
-  return `<p class="results__missed-title">Missed words</p>`
-    + (list.length ? `<p class="results__missed-words">${list.slice(0, shown).map((w) => `<span class="results__missed-word">${esc(w)}</span>`).join(" ")}${list.length > shown ? ` <span class="results__missed-more">and ${(list.length - shown).toLocaleString("en-US")} more</span>` : ""}</p>`
-      : `<p class="results__missed-none">No word had a wrong key.</p>`);
+/* A short figure in a row of More about this run, with its words in a
+   tooltip: on one line at 390 px, wrapping rather than cut, reachable by
+   keyboard, and read whole by a screen reader (the owner, December 12,
+   2026). */
+export const figureHtml = (value, tip, attrs = "") => `<span class="results__figure" tabindex="0" data-tip="${esc(tip)}" aria-label="${esc(`${value}. ${tip}`)}"${attrs ? " " + attrs : ""}>${esc(value)}</span>`;
+/* Missed words, in the Words section (the owner, December 12, 2026:
+   "missed words belongs in the word section"): how many of the run's
+   words had a wrong key, as 4/15, with the words themselves in the
+   tooltip. Each word row under it marks them in place. */
+export function missedCountHtml(list, missed, total, shown = 30) {
+  const words = list.slice(0, shown).join(", ") + (list.length > shown ? `, and ${(list.length - shown).toLocaleString("en-US")} more` : "");
+  const tip = missed ? `${missed.toLocaleString("en-US")} of ${total.toLocaleString("en-US")} words had a wrong key: ${words}.` : "No word had a wrong key.";
+  return figureHtml(`${missed.toLocaleString("en-US")}/${total.toLocaleString("en-US")}`, tip);
 }
 
 /* The box of parts under the top row, which arrangeCard orders and
-   hides: the XP change, the missed words (filled once the run is
-   measured, unless `missedHtml` is given), the actions, what follows
+   hides: the actions, what follows
    them (`afterActions`: the Assembly's line, the quiet achievements),
    and Details, which holds the sections. */
-export function partsHtml({ xpHtml = "", missedHtml = null, actions = [], afterActions = "", detailsOpen = false, sections = "" }) {
+export function partsHtml({ actions = [], afterActions = "", detailsOpen = false, sections = "" }) {
   return `<div class="results__parts">
-    <div class="results__xp-part" data-part="xp">${xpHtml}</div>
-    <div class="results__missed" id="tt-missed-words" data-part="missed"${missedHtml == null ? " hidden" : ""}>${missedHtml || ""}</div>
     <div class="results__actions" data-part="actions">${actions.join("")}</div>
     ${afterActions}
     <details class="results__details" id="tt-results-details" data-part="details"${detailsOpen ? " open" : ""}>

@@ -35,6 +35,36 @@ const SEND = 4;
 let dialog = null, opener = null, log = null, status = null, input = null, ask = null, hooks = {};
 let tabs = {}, panes = {}, chat = null, faq = null, mic = null, hearing = null;
 let busy = false;
+let scroller = null;
+
+/* Shows a new turn inside its scroll area, and moves nothing else: the
+   area scrolls just far enough for the turn's end, never past its start. */
+function revealIn(area, node) {
+  if (!area || !node) return;
+  const want = Math.min(node.offsetTop, node.offsetTop + node.offsetHeight - area.clientHeight);
+  if (want > area.scrollTop) area.scrollTop = want;
+}
+
+/* The phone's keyboard: the sheet's top edge stays where it is and its
+   foot rises to the keyboard's top, so the question box is never
+   covered and the browser has no reason to push the sheet. The keyboard
+   is what the visual viewport lost at the bottom of the window. */
+function fitKeyboard() {
+  if (!dialog) return;
+  const vv = window.visualViewport;
+  if (!vv || !dialog.open || !window.matchMedia("(max-width: 639.98px)").matches) {
+    dialog.style.removeProperty("--help-kb");
+    dialog.style.removeProperty("--help-vv");
+    return;
+  }
+  const kb = Math.max(0, Math.round(window.innerHeight - vv.offsetTop - vv.height));
+  dialog.style.setProperty("--help-kb", `${kb}px`);
+  dialog.style.setProperty("--help-vv", `${Math.round(vv.height)}px`);
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", fitKeyboard);
+  window.visualViewport.addEventListener("scroll", fitKeyboard);
+}
 
 const readChat = () => { try { const v = JSON.parse(sessionStorage.getItem(CHAT) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
 const writeChat = (turns) => { try { sessionStorage.setItem(CHAT, JSON.stringify(turns.slice(-KEEP))); } catch {} };
@@ -268,7 +298,16 @@ function build() {
   read.href = "/guide/";
   read.append(el("span", null, "Read the guide"));
   read.insertAdjacentHTML("beforeend", icon("chevron-right"));
-  panes.guide.append(read, faq, log, status, form, note);
+  /* Held still (the owner, December 12, 2026: "Too much shifting"): on
+     a phone the sheet keeps one height for both tabs, the rows scroll
+     inside it, and the question box stays pinned at its foot, above the
+     phone's keyboard (fitKeyboard). An answer grows downward inside the
+     scroll area. */
+  scroller = el("div", "help-panel__scroll");
+  scroller.append(read, faq, log, status);
+  const foot = el("div", "help-panel__foot");
+  foot.append(form, note);
+  panes.guide.append(scroller, foot);
   body.append(panes.guide, panes.founder);
   dialog.append(head, body);
   dialog.addEventListener("close", () => {
@@ -307,7 +346,7 @@ async function send() {
   if (!turn.error) writeChat([...turns, turn]);
   log.append(turnNode(turn));
   faq.hidden = true;
-  log.lastElementChild.scrollIntoView({ block: "nearest" });
+  revealIn(scroller, log.lastElementChild);
   busy = false;
   ask.disabled = false;
 }
@@ -357,6 +396,7 @@ export function openHelpPanel(button, h = {}) {
   if (dialog.open) return;
   button.setAttribute("aria-expanded", "true");
   dialog.showModal();
+  fitKeyboard();
   if (h.tab === "founder" || !panes.founder.hidden) showTab("founder");
   else {
     /* Words from Search's "Ask the guide" (search.js): put in the field,

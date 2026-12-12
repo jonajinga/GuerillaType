@@ -59,9 +59,13 @@ function crates(L) {
     if (mark && L >= 1) c += legend(mark, x + w / 2, y + h / 2, h * 0.26, "@stencil.q2", 0.18);
     return c;
   };
-  s += crate(14, 54, 52, 42, "GT48") + crate(66, 64, 40, 32, "") + crate(26, 18, 40, 36, "") + crate(150, 48, 60, 48, "AMMO".replace("AMMO", "KEYS")) + crate(196, 70, 38, 26, "");
+  /* The stack at the right stands 32 to the left of where it was, so its
+     KEYS, clear of the small crate and the tarp, sits whole in the middle square a square card keeps (x 60 to
+     180; lib/og/item-views.js, xMidYMid slice), not cut after "KE".
+     check-depot, section A2, holds every stencil to that. */
+  s += crate(14, 54, 52, 42, "GT48") + crate(66, 64, 40, 32, "") + crate(26, 18, 40, 36, "") + crate(118, 48, 60, 48, "KEYS") + crate(180, 70, 38, 26, "");
   // a tarp thrown over the stack at the right
-  s += P("M146,50 C160,40 196,40 214,48 L218,66 C206,62 196,70 186,64 C176,58 160,66 150,60 Z", "tarp.q2") + P("M186,64 C196,70 206,62 218,66 L214,48 C206,54 196,58 186,64 Z", "tarp.q3");
+  s += P("M114,50 C128,40 164,40 182,48 L186,62 C180,60 175,63 171,60 C150,56 128,62 118,58 Z", "tarp.q2") + P("M171,60 C175,63 180,60 186,62 L182,48 C177,52 173,55 171,60 Z", "tarp.q3");
   return s;
 }
 function fireflies(L) {

@@ -356,7 +356,7 @@ for (const w of WIDTHS) {
           for (const x of tr.getClientRects()) tops.add(Math.round(x.top / 4));
         }
         const b = a.getBoundingClientRect();
-        const kind = ["mc-lead", "mc-start__link", "mc-chip", "mc-join", "mc-row", "mc-all"].find((c) => a.classList.contains(c)) || "";
+        const kind = ["mc-lead", "mc-start__link", "mc-pick", "mc-join", "mc-row", "mc-all"].find((c) => a.classList.contains(c)) || "";
         return { href: a.getAttribute("href"), text: a.textContent.trim(), kind, lines: tops.size, cut: a.scrollWidth > a.clientWidth + 1, hasText: !!a.textContent.trim(), icons: a.querySelectorAll("svg").length, arrow: a.classList.contains("section-panel__link"),
           x: b.x, y: b.y, w: b.width, h: b.height, tx: b.x, tw: b.width, last: a.classList.contains("mc-all"), vw: document.documentElement.clientWidth };
       }));
@@ -755,7 +755,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       menuBottoms: [...main.querySelectorAll(".mc--page:not(.ev-groups) a[href]")].filter(shown).map((a) => a.getBoundingClientRect().bottom),
       menuSmall: [...main.querySelectorAll(".mc--page a[href]")].filter(shown).filter((a) => a.getBoundingClientRect().height < 43.5 || a.getBoundingClientRect().width < 43.5).map((a) => clean(a.textContent)),
       everyLinks: [...main.querySelectorAll("[data-everything-groups] a[href]")].filter(shown).map(pair),
-      chips: [...main.querySelectorAll("[data-everything-groups] a.mc-chip")].filter(shown).map((a) => ({ label: clean(a.textContent), href: a.getAttribute("href"), name: clean(a.getAttribute("aria-label") || ""), ...box(a) })),
+      chips: [...main.querySelectorAll("[data-everything-groups] a.mc-pick")].filter(shown).map((a) => ({ label: clean(a.textContent), href: a.getAttribute("href"), name: clean(a.getAttribute("aria-label") || ""), ...box(a) })),
       jump: [...main.querySelectorAll(".ev-jump a[href]")].filter(shown).map((a) => ({ label: clean(a.textContent), href: a.getAttribute("href"), ...box(a) })),
       find: find ? { shown: shown(find), label: (main.querySelector("label[for='ev-find']") || { textContent: "" }).textContent.trim(), h: find.querySelector("input").getBoundingClientRect().height } : null,
       all: all ? { text: clean(all.textContent), href: all.getAttribute("href"), bottom: all.getBoundingClientRect().bottom, ...box(all) } : null,
@@ -1095,7 +1095,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       const errs = [];
       p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
       await p.goto(B + place.url, { waitUntil: "load" });
-      const chip = `${place.scope} a.mc-chip[data-custom="${kind}"]`;
+      const chip = `${place.scope} a.mc-pick[data-custom="${kind}"]`;
       const press = async (sel) => (place.touch ? p.tap(sel) : p.click(sel));
       const openIt = async () => {
         if (place.open && !(await p.isVisible(chip))) { await p.click(place.open); await p.waitForSelector(chip, { state: "visible", timeout: 5000 }).catch(() => {}); }
@@ -1110,7 +1110,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
         const inp = f.querySelector("input"), lab = document.querySelector(`label[for="${inp.id}"]`);
         const parts = [inp, f.querySelector(".mc-custom__start"), f.querySelector(".mc-custom__close")];
         return { focus: document.activeElement === inp, keypad: inp.inputMode, label: lab ? lab.textContent.trim() : "", closeName: parts[2].getAttribute("aria-label"), start: parts[1].textContent.trim(), boxes: parts.map(box),
-          oneLine: new Set(parts.map((e) => Math.round(e.getBoundingClientRect().top / 8))).size === 1, chipsShown: !!f.parentNode.querySelector(".mc-choice__chips").getClientRects().length,
+          oneLine: new Set(parts.map((e) => Math.round(e.getBoundingClientRect().top / 8))).size === 1, chipsShown: !!f.parentNode.querySelector(".mc-choice__picks").getClientRects().length,
           limit: f.querySelector(".mc-custom__limit").textContent, limitShown: !!f.querySelector(".mc-custom__limit").getClientRects().length, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth, W: innerWidth, kind: f.getAttribute("data-custom-form") === kind };
       }, [place.scope, kind]);
       chk(!!opened && opened.kind && opened.focus && opened.keypad === "numeric" && /seconds|words/.test(opened.label) && opened.start === "Start" && opened.closeName === "Close" && !opened.chipsShown && opened.limit === "" && !opened.limitShown
@@ -1158,7 +1158,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     const c = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false, serviceWorkers: "block" });
     const p = await c.newPage();
     await p.goto(B + "/menu/practice/", { waitUntil: "load" });
-    const hrefs = await p.$$eval("main .mc--page a.mc-chip[data-custom]", (as) => as.map((a) => a.getAttribute("href")));
+    const hrefs = await p.$$eval("main .mc--page a.mc-pick[data-custom]", (as) => as.map((a) => a.getAttribute("href")));
     chk(JSON.stringify(hrefs) === JSON.stringify(["/practice/?mode=time&custom=duration", "/practice/?mode=words&custom=words"]), "L. with scripts off Custom is a plain link to the typing page with that length's field ready", JSON.stringify(hrefs));
     await c.close();
   }
@@ -1486,10 +1486,10 @@ chk(nav.sectionPages.filter((s) => !["you", "play", "practice"].includes(s.id)).
    arrow keys and is at least 44 px tall and wide; a row is an icon and its
    label, a chip is its words alone, and the first step, the start link, the
    join link and the last row each hold their icon or chevron. */
-const KIND_ICONS = { "mc-lead": 2, "mc-start__link": 1, "mc-chip": 0, "mc-join": 1, "mc-row": 1, "mc-all": 1 };
+const KIND_ICONS = { "mc-lead": 2, "mc-start__link": 1, "mc-pick": 0, "mc-join": 1, "mc-row": 1, "mc-all": 1 };
 const kindsWant = (id) => {
   const s = nav.sectionPages.find((x) => x.id === id), pn = s.page.panel, q = pn.quick;
-  return [...(pn.first ? ["mc-lead"] : []), ...(q && q.title ? ["mc-start__link"] : []), ...(q ? q.rows.flatMap((r) => r.chips.filter((c) => !c[3]).map(() => "mc-chip")) : []), ...(q && q.join ? ["mc-join"] : []),
+  return [...(pn.first ? ["mc-lead"] : []), ...(q && q.title ? ["mc-start__link"] : []), ...(q ? q.rows.flatMap((r) => r.chips.filter((c) => !c[3]).map(() => "mc-pick")) : []), ...(q && q.join ? ["mc-join"] : []),
     ...pn.blocks.flatMap((b) => b.items).filter((i) => !i.signedIn && i.only !== "group").map(() => "mc-row"), "mc-all", ...(pn.more ? ["mc-all"] : [])];
 };
 chk(WIDTHS.filter((x) => x.how === "panels").every((w) => Object.entries(firstByWidth[w.name].panels || {}).filter(([id]) => id !== "you").length === nav.sectionPages.length - 1

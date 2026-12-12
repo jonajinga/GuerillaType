@@ -56,7 +56,12 @@ console.log("\nA. what the page relies on in the data");
 console.log("\nB. the built pages");
 const shellOf = (html) => {
   const m = html.match(/const BOOK = (\{[\s\S]*?\});\n/);
-  return m ? JSON.parse(m[1]) : null;
+  if (!m) return null;
+  /* A chapter is written as [title, n, pages, c, w] (eleventy.config.js,
+     bookShellJson), and the page makes the objects again. */
+  const shell = JSON.parse(m[1]);
+  shell.chapters = (shell.chapters || []).map((c) => (Array.isArray(c) ? { title: c[0], n: c[1], pages: c[2], c: c[3], w: c[4] } : null));
+  return shell;
 };
 {
   if (!existsSync(join(SITE, "library"))) { chk(false, "_site/library exists (build first)"); }

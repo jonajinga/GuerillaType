@@ -47,6 +47,35 @@ Release A of plans/shop-items.md (the owner approved the plan as recommended on 
 - The cards of the Keyboards shelves, the rows of keyboards a person owns, the stock list, and the Trading Post's listings ask for `data-kb-view="portrait"` (`keyboards/draw.js`). A whole keyboard's sheet still shows it from above, as it is typed on; a part's sheet shows the part.
 - The shelves' notes for keycaps, cases, artisan keys, cables, and wrist rests no longer describe a whole keyboard: the card shows the part.
 - Not changed: the keyboard on the desk, the live keyboard's skin, the showcase on a public page, and every other shelf, which wait for releases B to F.
+## Release 435: XP and missed words find their places, and Ask the guide holds still (2026-12-12)
+
+The owner, December 12, 2026: "XP belongs in the earned section of the results card and missed words belongs in the word section," and, of Ask the guide on a phone, "Too much shifting here when doing different things with the help feature." The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- The results card: XP change and Missed words are no longer parts of the card (`util/results-layout.js`, `PARTS`); a stored layout that names them reads without them. XP is in Earned: its tally when the run raised it (release 346), and otherwise one row, `#results-xp-said`, a short figure such as "7,400, down 12" with every word of the old XP line in its tooltip (`stats/xp-view.js`, `xpEarnedFigure`). Missed words is a row of Words, `#results-missed-row`, a count such as 4/15 with the words in its tooltip (`util/results-card-view.js`, `missedCountHtml`). The Settings preview draws the same. The rows `pref-cardShow-xp` and `pref-cardShow-missed` leave Settings, with aliases to Earned's and Words' section switches.
+- Ask the guide (accounts build): the panel is a column of tabs, a scroll area and a foot that holds the question box. On a phone the sheet keeps one height, min(88svh, 40rem), for both tabs; when the keyboard opens, its top edge stays and its foot rises to the keyboard (`help/panel.js`, `fitKeyboard`, from the visual viewport). A new answer or message scrolls the area just far enough and moves nothing else. Measured at 390 by 844, before and after: a tab change moved the sheet 209 px, now 0; the keyboard covered the question box by 283 px, now 0; an answer grew the sheet 103 px, now 0.
+- Gates: `check-guide` holds the sheet still at 390 by 844 for each action; `check-results-card`, `check-results-settings`, `check-screen-reader` and `check-xp` pin the card's new places.
+
+## Release 434: Search finds the page before the guide, and main's gates pass again (2026-12-12)
+
+The failing gates on main, made to pass again (task/main-gates-1212). The release number is a placeholder; the coordinating session renumbers it at ship.
+
+Where the site was wrong:
+
+- Search (`src/search-pages.njk`): a guide topic's own article (Stats, Games, Settings) carries its name as title and as section, which scored it half as much again, above the page of the same name. It weighs 0.6 now, so "open stats" finds Your stats and "games" finds All games first; the article is still second. Fixes command-line.
+- Book pages (`eleventy.config.js`, bookShellJson; `partials/book-reader.njk`): each chapter is written as `[title, n, pages, c, w]` and the page makes the objects again, without five key names a chapter. Releases 425 to 435 added about 15 KB to every page, which took poetry-bierce (929 chapters) past book-reader's 200 KB budget; the budget is unchanged. check-book-reader reads the new form.
+- Support (`src/assets/support/words.js`, not built until the campaign): the question "Do I need an account?" was word for word the help's own, so the built help file read as giving. It asks "Do I need an account to give?".
+- Supply crates background (`art/depot/items1/backgrounds.mjs`, regenerated into `lib/og/depot-art.js` and `lib/og/depot-items/background-crates.js`): a square card shows a background's middle square (x 60 to 180, `xMidYMid slice` in `lib/og/item-views.js`), and its KEYS stencil ran from x 159 to 201, so the card cut it after "KE". The right-hand stack stands 32 to the left, the small crate beside it rather than over its letters, and the tarp's shade clear of them. check-depot's new section A2 holds every stencil legend on a background whole in the scene and wholly inside or outside the card's square and the shelf crop; it fails on the old drawing.
+
+The checks were wrong, pinning what releases changed on purpose:
+
+- teams, shared-boss, time-skill-boards: release 419 records a duel's run in `recordRun`; they read it through `scripts/lib/duel-recording.mjs`, which also requires every caller to pass a replay.
+- add-friend (release 420, the button held in `follow`), shared-test (release 403, no Send to a friend), quizzes (release 408, `translate="no"`), dispatcher (December 10: under Every mode only), ciphers and songs (the menus' contents of December 10), support-copy (December 10: the support places are back), settings-pages (settings added since November 21, each with its release), contents (Lessons hidden with no lesson run, December 9), families (an inline script's `font-family` read as a word), background-sound (the guide's front page made the clicked point a link).
+
+Load, measured robustly rather than loosened: settings-pages and quizzes wait for the condition they check instead of a fixed sleep; families looks again when its click came before the join page's script; background-sound raises the resource-timing buffer its other watches already raise.
+
+- apple: the menus' quick choices were pill links with the class `mc-chip`, and the Apple rules allow no chips. Decided by the coordinating session, as the owner wrote it ("Time | 15 - 30 - 60 - Custom"): plain words with a thin rule between them, each a 44 px target, the current one underlined and heavier (`navigation.css`). The classes are `mc-pick` and `mc-choice__picks` now (the template, `nav.js`, `menu-custom.js`, check-menu-coverage and check-menu-subtext); the check is unchanged.
+- Join a family (`src/families-join.njk`, `pages/family-join-page.js`): Find pressed before the page's script handled the form submitted it as a plain page load and lost the code. Find is built disabled and the script turns it on once the form is handled; check-families pins both.
+
 ## Release 433: Everything in one place, for every section (2026-12-12)
 
 The owner, December 11, 2026: "The pages that hold 'Everything in Library' etc. are not full and complete. ... These pages should be exhaustive yet useable, offering easy and well organized choices", and "For mobile be sure to have the Everything in links lead to a page".
