@@ -424,3 +424,10 @@ Build sessions: Today's picks session_019d7yQyFvM8roDwpWsP9mWc, Shop items sessi
 - Known failures that also fail on main: typing-perf quote with keyboard on (4.1 to 4.3 ms against 4.0 quiet), swipe practice-reader timeout, speed-units cps rounding (13.095 shows 13.10 on Stats and 13.09 on the card). Each needs a fix release.
 - task/train-441 (441 and 442 Motion, 443 to 446 Today T2 to T5, 447 Ask the coach, 448 Your texts 3) in its full check. Everything pages now name /texts/. Before its push: deploy the Worker with COACH_ON and the coach limits, and T5's daily-duel peek.
 - Ready after it: back-to-2D 3, 4 and 5 (8bcf622ee; migration 0091 first; owner kept homes' names, "store" and "trade" in search, and capitals); Your texts 4 to 7 (ce789233); load R2 (054f9813); guide W3 (when reported); duels D9 and D10; live L1 to L5 (a971790a1; settings-pages counts privacy-live-watch); shop A to F.
+
+### December 12, 17:00 UTC
+
+- Live: 436 to 440 (deploy 15b8b975f).
+- Train task/train-441 (441 and 442 Motion, 443 to 446 Today T2 to T5, 447 Ask the coach, 448 Your texts 3, 449 main faults) is in its checks. Fixed on the branch: the coach switch now has its own accounts block in Settings, Privacy (popular-passages pins the Count passages block); the desk's planned posts link /texts/ in place of /custom/; alignment reads .texts-bar on /texts/ and .custom-form on /texts/add/; the desk gate waits for the sheet's closing animation. settings-page, combinations, cursor-fit, quarters and stats-load failed under load and are rerun alone.
+- Before the push: deploy the Worker (Coach vars, Today peek, the drafts' new links).
+- Your texts release 9 (ways to type, task/texts-9 84568ce3) is ready; its calm raise on the seeded text page was approved under the December 9 authority. Releases 4 to 10 of Your texts ship as one batch with the whole check, sync-e2e and upgrade.
