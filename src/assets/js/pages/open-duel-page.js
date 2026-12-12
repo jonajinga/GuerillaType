@@ -473,7 +473,7 @@ async function boot() {
   try { if (code) d = await (await api()).getOpenDuel(code); } catch { d = null; }
   if (room) {
     /* The lobby is this page's one action, above what it shows today. */
-    show("A live race is waiting", "Both of you type the same text at the same time.");
+    show("A live race is waiting", room.kind === "group" ? "Everyone in the race types the same text at the same time." : "Both of you type the same text at the same time.");
     joinRace(code, room);
     if (d && d.mine) makerView(d);
     $("od-join").focus();
