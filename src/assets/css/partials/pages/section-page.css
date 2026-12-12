@@ -207,3 +207,56 @@
 .section-continue__kicker{font-size:var(--fs-100);color:var(--fg-2)}
 .section-continue__title{font-size:var(--fs-200);font-weight:var(--fw-semibold);overflow-wrap:anywhere}
 @media (forced-colors:active){.section-continue{border:1px solid ButtonText}}
+
+/* Everything in a section (release 436; src/everything.njk and, for You,
+   src/menu.njk; the owner, December 11, 2026). The rows, the choices and
+   the group titles are the menus' own (.mc--page, navigation.css); here
+   is the page's layout: a find field, on a phone a line of group names
+   to jump by, then the groups, one column on a phone, two from 768 px
+   and three from 1100 px, each group kept whole in its column. A row's
+   count sits at its right in tabular figures; a name wraps before it
+   would be cut. */
+@media (min-width:768px){.section-page.ev{--page-col:64rem}}
+.ev-find{position:relative;display:flex;align-items:center;max-width:26rem;margin:0 0 var(--space-4)}
+.ev-find[hidden]{display:none}
+.ev-find > .icon{position:absolute;left:1rem;z-index:1;width:18px;height:18px;color:var(--fg-2);pointer-events:none}
+.ev-find .ev-find__field{width:100%;height:48px;padding:0 1rem 0 2.75rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg-0);color:var(--fg-0);font:inherit;font-size:1rem}
+.ev-find .ev-find__field::placeholder{color:var(--fg-2)}
+.ev-jump[hidden]{display:none}
+.ev-jump__list{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 var(--space-4);padding:0;list-style:none}
+.ev-jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 .8rem;border-radius:999px;border:1px solid var(--rule);color:var(--fg-1);font-size:.875rem;font-weight:var(--fw-medium);line-height:1.2;text-decoration:none}
+.ev-jump a:hover{color:var(--fg-0);background:color-mix(in srgb, var(--fg-0) 7%, transparent)}
+.ev-none{margin:var(--space-4) 0;color:var(--fg-1)}
+.ev-none[hidden]{display:none}
+.ev .ev-groups{display:block}
+.ev .mc-group{margin:0 0 var(--space-5);break-inside:avoid;scroll-margin-top:5rem}
+.ev .mc-group[hidden],.ev .ev-choices[hidden],.ev .mc-choice[hidden],.ev .mc-rows > li[hidden]{display:none}
+.ev .mc-group__title{font-size:.875rem;color:var(--fg-1)}
+.ev .mc-row__value{flex:none;margin-left:auto;padding-left:.75rem;color:var(--fg-2);font-size:.875rem;font-weight:var(--fw-regular);font-variant-numeric:tabular-nums}
+.ev .mc-row__value[hidden]{display:none}
+.ev .mc--page .mc-row:has(.mc-row__value:not([hidden]))::after{margin-left:.6rem}
+.ev .mc-row .disc{flex:none;width:28px;height:28px;margin:0 -5px;font-size:.8rem}
+.ev-choices{margin-top:8px;padding:.35rem .4rem .5rem;border-radius:16px;background:var(--bg-1)}
+/* The hairline over a row is drawn from the second shown row on, so a
+   row hidden by the find field or by signing out leaves no line. */
+.ev .mc--page li + li .mc-row::before{content:none}
+.ev .mc--page li:not([hidden]) ~ li .mc-row::before{content:""}
+@media (min-width:768px){
+  .ev-jump{display:none}
+  .ev .ev-groups{columns:2;column-gap:var(--space-5)}
+  .ev .mc--page .mc-row{min-height:46px;font-size:.9375rem}
+}
+@media (min-width:1100px){.ev .ev-groups{columns:3}}
+@media (forced-colors:active){.ev-find .ev-find__field,.ev-jump a{border-color:ButtonText}}
+html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li .mc-row::before{content:none}
+/* You's page of everything keeps the grouped list's rows: the icon
+   before a row's name, and a row or a group the find field has hidden
+   leaves no room. */
+.section-page[data-section-page="you"] .glist__row > .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
+.section-page[data-section-page="you"] :is(.glist__group, .glist__rows > li)[hidden]{display:none}
+/* From 1024 px You's find field stands at the right of the title's line,
+   so the three columns under it stay in view at 1440 by 900. */
+@media (min-width:1024px){
+  .section-page[data-section-page="you"]{position:relative}
+  .section-page[data-section-page="you"] > .ev-find{position:absolute;top:.75rem;right:0;width:22rem;margin:0}
+}

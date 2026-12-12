@@ -18,7 +18,8 @@
       the groups       three at most, four rows at most, each row an icon
                        and its words;
       the last row     to the rest: Every mode, All games, or the
-                       section's page.
+                       section's Everything page; where the last row is
+                       not that page, a second row to it (release 436).
 
     `where` is "panel" in the header and "page" on the section's page.
     In the panel every link carries section-panel__link, which nav.js
@@ -76,8 +77,14 @@
     </section>
     {%- endfor %}
   </div>
-  {%- if where == "panel" or pn.last.href != s.page.href %}
+  {#- The last row, and, where it is not the section's Everything page
+      itself (Practice's is Every mode), a second row to that page, so every
+      menu leads there (release 436). -#}
+  {%- if pn.more %}<div class="mc-foot">{% endif %}
   <a class="mc-all{{ link }}" href="{{ pn.last.href }}"{% if url == pn.last.href %} aria-current="page"{% endif %}><span>{{ pn.last.label }}</span>{% inlineSvg "chevron-right" %}</a>
+  {%- if pn.more %}
+  <a class="mc-all{{ link }}" href="{{ pn.more.href }}"{% if url == pn.more.href %} aria-current="page"{% endif %}><span>{{ pn.more.label }}</span>{% inlineSvg "chevron-right" %}</a>
+  </div>
   {%- endif %}
 </div>
 {%- endmacro -%}

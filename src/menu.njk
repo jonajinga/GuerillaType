@@ -47,17 +47,9 @@ eleventyComputed:
     links are all the account's (People) shows only to someone signed
     in, where one Sign in row stands for them (partials/you/header.njk;
     components/social.css, html[data-signed-in]). -#}
-{%- import "partials/menu/rows.njk" as rows with context -%}
 {%- import "partials/apple.njk" as apple -%}
 {%- set p = section.page -%}
-{%- macro place(i, kind) -%}
-        <li class="places__item places__item--{{ kind }}"{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}{% if i.only == "group" %} data-group-only{% endif %}{% if i.signedIn %} data-signed-in-only{% endif %}>
-          <a class="places__link" href="{{ i.href }}"{% if i.id == "next-lesson" %} data-next-lesson{% endif %}><span class="places__label">{{ i.label }}</span>
-            {%- if section.id == "compete" %}<span class="places__value" data-compete-value hidden></span>{% endif -%}
-          </a>
-        </li>
-{%- endmacro -%}
-<div class="section-page{% if p.lead %} section-page--places{% endif %}" data-section-page="{{ section.id }}">
+<div class="section-page{% if section.id != "you" %} section-page--places{% endif %}" data-section-page="{{ section.id }}"{% if section.id == "you" %} data-everything="you"{% endif %}>
   {{ apple.title(section.label, { id: "section-page-title" }) }}
   {%- if section.id == "you" %}{% include "partials/you/header.njk" %}{% endif %}
   {%- if section.id == "library" %}
@@ -82,69 +74,35 @@ eleventyComputed:
   {%- import "partials/nav/menu-contents.njk" as mc with context %}
 {{ mc.contents(section, "page", page.url) }}
   {%- endif %}
-  {%- if section.id != "you" and section.everything %}
-  <details class="section-everything" id="everything">
-    <summary class="section-everything__summary"><span>{{ section.everything }}</span>{% inlineSvg "chevron-down" %}</summary>
-  {%- endif %}
-  {#- Play (the build without accounts) has no such row: its menu names
-      every game, and All games is its last row. -#}
-  {%- if section.id == "you" or section.everything %}
-  {%- if p.lead %}
-  <div class="places">
-    <section class="places__lead" id="{{ p.lead.id }}" aria-labelledby="section-group-{{ p.lead.id }}">
-      <h2 class="places__title" id="section-group-{{ p.lead.id }}">{{ p.lead.label }}</h2>
-      <ul class="places__list" aria-labelledby="section-group-{{ p.lead.id }}">
-        {%- for i in p.lead.items %}
-{{ place(i, "big") }}
-        {%- endfor %}
-        {%- if p.lead.under %}
-{{ place(p.lead.under, "under") }}
-        {%- endif %}
-      </ul>
-    </section>
-    <div class="places__groups">
-      {%- for g in p.groups %}
-      <section class="places__group places__group--c{{ g.col }} places__group--n{{ g.items.length }}" id="{{ g.id }}" aria-labelledby="section-group-{{ g.id }}"{% if g.signedIn %} data-signed-in-only{% endif %}>
-        <h2 class="places__title" id="section-group-{{ g.id }}">{{ g.label }}</h2>
-        <ul class="places__list" aria-labelledby="section-group-{{ g.id }}">
-          {%- for i in g.items %}
-{{ place(i, "small") }}
-          {%- endfor %}
-        </ul>
-      </section>
-      {%- endfor %}
-    </div>
-  </div>
-  {%- else %}
-  <div class="glist ap-rows">
-    {%- for g in p.groups %}
-    <section class="glist__group" id="{{ g.id }}" aria-labelledby="section-group-{{ g.id }}"{% if g.signedIn %} data-signed-in-only{% endif %}>
+  {#- Everything in <section> is a page of its own since release 436
+      (src/everything.njk): the menu's last row above leads to it, at
+      every width, so no link is written twice here. You's page is its
+      own list of everything, from the same data and macro. -#}
+  {%- if section.id == "you" %}
+  {%- import "partials/menu/everything.njk" as evm with context %}
+  {%- import "partials/menu/rows.njk" as rows with context %}
+  {%- set ev = everything.of("you") %}
+{{ evm.find(ev, false) }}
+  {#- You's rows keep the grouped list (.glist), one link to a row with a
+      chevron, as Settings looks, and the values the browser writes
+      beside them (partials/menu/rows.njk). -#}
+  <div class="glist ap-rows" data-everything-groups>
+    {%- for g in ev.groups %}
+    <section class="glist__group" id="{{ g.id }}" aria-labelledby="section-group-{{ g.id }}" data-everything-group{% if g.signedIn %} data-signed-in-only{% endif %}>
       <h2 class="glist__title" id="section-group-{{ g.id }}">{{ g.label }}</h2>
       <ul class="glist__rows" aria-labelledby="section-group-{{ g.id }}">
-        {%- for i in g.items %}
-{{ rows.row(i, section.id) }}
+        {%- for i in g.rows %}
+{{ rows.row(i, section.id, false, true) }}
         {%- endfor %}
       </ul>
     </section>
     {%- endfor %}
   </div>
   {%- endif %}
-  {%- endif %}
-  {%- if section.id != "you" and section.everything %}
-  </details>
-  {#- On a wide screen the page is reached by the panel's last row, which
-      asks for everything, and the menu itself is in the header's panel.
-      So there the page is the full list alone, as it was before the
-      menus' contents: the script opens the row and marks the page
-      (data-everything-alone), and the stylesheet then leaves out the
-      menu and the row's own summary. With scripts off the page keeps
-      the menu and the closed row at every width. On a phone the row
-      opens when pressed, or by its address. -#}
-  <script>{% minscript %}
-(function () { var d = document.getElementById("everything"); if (!d) return; var wide = !!(window.matchMedia && matchMedia("(min-width: 768px)").matches); if (wide || location.hash === "#everything") d.open = true; if (wide) d.parentNode.setAttribute("data-everything-alone", ""); })();
-  {% endminscript %}</script>
-  {%- endif %}
 </div>
+{%- if section.id == "you" %}
+<script type="module" src="/assets/js/pages/everything.js?v={{ cssVersion }}"></script>
+{%- endif %}
 {%- if section.id == "compete" or (section.id == "you" and site.accounts.enabled) %}
 <script type="module" src="/assets/js/lb/compete-values.js?v={{ cssVersion }}"></script>
 {%- endif %}
