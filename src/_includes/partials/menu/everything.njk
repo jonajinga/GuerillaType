@@ -14,14 +14,18 @@
     is in the page from the first paint, so nothing moves when its script
     arrives; with scripts off a style leaves it out and the page is the
     whole list. -#}
-{%- macro find(p) -%}
+{#- `jump` false leaves the line of group names out: You's page has few
+    groups, and each name stands over its rows a little way down. -#}
+{%- macro find(p, jump = true) -%}
 <noscript><style>.ev-find{display:none}</style></noscript>
 <div class="ev-find" role="search" data-everything-find>{% inlineSvg "search" %}<label class="visually-hidden" for="ev-find">{{ p.find }}</label><input class="ev-find__field" id="ev-find" type="search" placeholder="{{ p.find }}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
+{%- if jump %}
 <nav class="ev-jump" aria-label="Groups"><ul class="ev-jump__list">
   {%- for g in p.groups %}
   <li{% if g.signedIn %} data-signed-in-only{% endif %}><a href="#{{ g.id }}">{{ g.label }}</a></li>
   {%- endfor %}
 </ul></nav>
+{%- endif %}
 <p class="ev-none" data-everything-none hidden>Nothing here by that name. <a href="/search/" data-everything-search>Search the whole site</a></p>
 {%- endmacro -%}
 {%- macro groups(p) -%}

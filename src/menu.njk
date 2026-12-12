@@ -82,7 +82,7 @@ eleventyComputed:
   {%- import "partials/menu/everything.njk" as evm with context %}
   {%- import "partials/menu/rows.njk" as rows with context %}
   {%- set ev = everything.of("you") %}
-{{ evm.find(ev) }}
+{{ evm.find(ev, false) }}
   {#- You's rows keep the grouped list (.glist), one link to a row with a
       chevron, as Settings looks, and the values the browser writes
       beside them (partials/menu/rows.njk). -#}

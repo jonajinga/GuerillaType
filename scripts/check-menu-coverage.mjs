@@ -849,7 +849,8 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
         if (JSON.stringify(got.back ? [got.back.label, got.back.href] : null) !== JSON.stringify(wantBack) || (got.back && (got.back.h < 43.5 || got.back.w < 43.5))) bad.back.push(`${where}: ${JSON.stringify(got.back)}, wanted ${JSON.stringify(wantBack)}`);
         /* The find field shows, named; on a phone a line of the groups'
            names jumps down the page, and from 768 px it is not shown. */
-        const wantJump = wide ? [] : evShownGroups(p).map((g) => [g.label, `#${g.id}`]);
+        /* You's page has no such line: its group names would only be said twice (release 436). */
+        const wantJump = wide || p.id === "you" ? [] : evShownGroups(p).map((g) => [g.label, `#${g.id}`]);
         if (!got.find || !got.find.shown || got.find.label !== p.find || got.find.h < 43.5) bad.find.push(`${where}: the find field is ${JSON.stringify(got.find)}`);
         if (JSON.stringify(got.jump.map((j) => [j.label, j.href])) !== JSON.stringify(wantJump) || got.jump.some((j) => j.h < 43.5 || j.w < 43.5)) bad.find.push(`${where}: the line of groups is ${JSON.stringify(got.jump.map((j) => [j.label, Math.round(j.w), Math.round(j.h)]))}`);
         /* Exactly the rows and choices the data names, in order. */
