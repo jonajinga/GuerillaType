@@ -47,7 +47,7 @@ export default {
   /* The game board (lb/game-post.js): a lost race sets no best, and is not posted. */
   notCounted: () => "Not posted: only a win goes on the board.",
   modeBlocked: (mode) => (mode === "best" && !bestWin() ? "Win a race first. This ghost types at the speed of your fastest win." : ""),
-  startSay: () => "Type the text. The ghost starts when you do.",
+  startSay: () => "Type the text. The ghost starts when the countdown ends.",
 
   async create(api, mode) {
     const ghostWpm = ghostOf(mode, DATA);

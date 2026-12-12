@@ -29,7 +29,9 @@ The owner, December 11, 2026: "conduct a world class overhaul of the User Guide.
 - Twenty-six new pictures of the site (the tour, Options, the mode sheet, Pinned and recent, the word lists page, a shared run's page, Test rules, Modifiers, a mirrored test), made by npm run guide-shots, which gained a "settle" step that moves the pointer away so no tooltip is in a picture.
 - Corrected against the source: the tour has 14 steps with accounts and 12 without; Stop on error's choice is Each letter; the Pin switch is in Pinned and recent, not Options; an early end counts with 20 keystrokes and 5 seconds of typing; a modifier stops a personal best; Share this test is in the results card's More.
 - Sentences that gates pin were kept word for word or moved with their gate in this commit (course, content-style, share-copy, support-copy, modifiers, input-extras, pinned, shared-test, rules-scope, guide). Headings whose ids matched ids on Settings were renamed (check-overlay-panels).
-- A link in a table's cell is 24 px tall, so links stacked in a column can each be pressed (calm).
+- No link stands alone in a table's cell: calm counts such a link as a button, which must be 44 px, so each such cell has words beside its link.
+- Three fixes outside the guide, found while writing it and asked for by the coordinating session: the account service lets Ask the guide answer in up to five sentences (the owner, December 11, 2026; workers/api/src/help/guide.ts, to be deployed before the site); the Ask the guide button's hint in Settings describes the question mark in the header; Typing Race's spoken start line says the ghost starts when the countdown ends.
+- Calm: the ceilings of /guide/all/ and /guide/a-z/ are raised to their measured values in both builds (first, words at 1440, pace, and the A to Z page's height), approved by the coordinating session under the owner's standing authority of December 9, 2026; they come from the growth the owner asked for.
 
 ## Release 435: XP and missed words find their places, and Ask the guide holds still (2026-12-12)
 
