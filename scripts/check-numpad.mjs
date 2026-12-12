@@ -87,8 +87,8 @@ console.log("\n## A2. The address, the shell, the lists and the guide");
   const nav = (await import("../src/_data/navigation.js")).default;
   const link = nav.sections.flatMap((s) => s.groups).flatMap((g) => g.items).find((i) => i.href === "/practice/?mode=numpad");
   chk(link && link.label === "Number pad" && /keystrokes per hour/.test(link.keywords), "the Practice menu links it, with words for search");
-  const guide = read("src/_includes/partials/guide/more-modes.md");
-  chk(/<h3 id="numpad-mode">Number pad<\/h3>/.test(guide) && /keystrokes per hour \(KPH\)/.test(guide) && /36,000 KPH/.test(guide) && /keyboard without a number pad works too/.test(guide), "the guide tells what KPH is and that a keyboard without a number pad works");
+  const guide = read("src/_includes/partials/guide/number-pad.md");
+  chk(/<h2 id="numpad-mode">Number pad<\/h2>/.test(guide) && /keystrokes per hour \(KPH\)/.test(guide) && /36,000 KPH/.test(guide) && /keyboard without a number pad works too/.test(guide), "the guide tells what KPH is and that a keyboard without a number pad works");
   const news = read("src/changelog/release-217.md");
   chk(/^date: 2026-11-29$/m.test(news) && /^order: 240$/m.test(news) && /New: Number pad, a mode of figures for the number pad, scored in keystrokes per hour/.test(news), "What's new has the release");
 }

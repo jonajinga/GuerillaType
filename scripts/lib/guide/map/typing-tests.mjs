@@ -36,7 +36,7 @@ export default {
         summary: "How to type a quote of a chosen length, today's quote, going back and on, finding a quote, and the quote's own best.",
         asks: ["type a quote", "quote of the day", "today's quote", "search for a quote", "previous quote", "same quote again", "long quote", "very long quote"],
         covers: ["mode:quote", "page:/practice/?mode=quote&quote=daily"],
-        also: ["restart-keys", "personal-bests", "tags-pins-and-favorites", "quotes-idioms-parables-and-poems"],
+        also: ["restart-keys", "personal-bests", "tags-pins-and-favorites", "quotes"],
         open: [{ label: "Open a quote test", href: "/practice/?mode=quote" }, { label: "Open today's quote", href: "/practice/?mode=quote&quote=daily" }],
       },
       {

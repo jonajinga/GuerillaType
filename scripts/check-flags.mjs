@@ -168,7 +168,7 @@ chk(mig.replace(/--.*$/gm, "").trim() === "ALTER TABLE users ADD COLUMN flag TEX
 /* ---------------------------------------------------------------- F */
 console.log("\n## F. The words");
 const strip = (s) => s.replace(/\{#[^]*?#\}/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-const guide = read("src/_includes/partials/guide/supply-depot.md");
+const guide = read("src/_includes/partials/guide/country-flags.md");
 const depot = read("src/you-depot.njk");
 chk(guide.includes(NOWHERE) && /in the ISO 3166-1 list/.test(guide), "the guide: every place in the ISO 3166-1 list, and a flag says nothing about where you live");
 chk(/\{% if site\.accounts\.enabled %\} While you wear one, a small flag shows beside your codename[^{]*Turn off Show my flag beside my codename[^{]*\{% endif %\}/.test(guide), "the guide says how to turn the flag beside the codename off, with accounts only");
