@@ -16,7 +16,7 @@ const p = await b.newPage({ viewport: { width: 1366, height: 900 }, serviceWorke
 p.on("pageerror", e => console.log("  PAGEERROR:", String(e).slice(0, 140)));
 
 // Seed a 4-segment text, as a PDF import would produce.
-await p.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+await p.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
 await p.evaluate(() => localStorage.setItem("tt:custom-texts", JSON.stringify([{
   id: "c_big", title: "Big PDF", createdAt: new Date().toISOString(), bytes: 120, lastSeg: 0,
   segments: ["Alpha one text.", "Bravo two text.", "Charlie three text.", "Delta four text."], meta: null,
@@ -48,17 +48,17 @@ await p.waitForSelector(".tt-char", { timeout: 8000 });
 const seg1 = await p.$$eval(".tt-char", els => els.slice(0, 12).map(e => e.textContent).join(""));
 chk(seg1.startsWith("Bravo"), "clicking it actually advances", JSON.stringify(seg1));
 
-// Bookmark: /custom/ should now resume, not restart.
-await p.goto(B + "/custom/", { waitUntil: "networkidle" });
+// Bookmark: /texts/ should now continue, not restart.
+await p.goto(B + "/texts/", { waitUntil: "networkidle" });
 await p.waitForTimeout(700);
 const btn = await p.evaluate(() => {
-  const a = [...document.querySelectorAll("a")].find(x => /mode=custom/.test(x.getAttribute("href") || ""));
+  const a = document.querySelector("#text-c_big .saved-item__go");
   return a ? { text: a.textContent.trim(), href: a.getAttribute("href") } : null;
 });
-chk(!!btn && /seg=1/.test(btn.href), "saved list resumes where you stopped", btn ? btn.href : "(none)");
-chk(!!btn && /Resume/i.test(btn.text), "button reads ‘Resume’", btn ? btn.text : "");
-const meta = await p.textContent(".saved-item__meta").catch(() => "");
-chk(/resuming at 2 of 4/i.test(meta || ""), "list shows progress", JSON.stringify((meta || "").trim()));
+chk(!!btn && /seg=1/.test(btn.href), "saved list continues where you stopped", btn ? btn.href : "(none)");
+chk(!!btn && /Continue/i.test(btn.text), "button reads ‘Continue’", btn ? btn.text : "");
+const meta = await p.textContent("#text-c_big .saved-item__fact").catch(() => "");
+chk(/^25%/.test((meta || "").trim()), "list shows progress, one segment of four", JSON.stringify((meta || "").trim()));
 
 // End of text: no next button, a clear finish instead.
 await typeThrough(3);

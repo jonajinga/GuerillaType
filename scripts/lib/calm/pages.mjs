@@ -65,7 +65,9 @@ export const PAGES = [
      since release 182 (art/more-modes/plan.md): a pi run. /endless/ is
      only a page that forwards, so it is not measured. */
   { slug: "practice-pi", url: "/practice/?mode=pi", builds: BOTH },
-  { slug: "custom", url: "/custom/", builds: BOTH },
+  /* Your texts opens on the list (release 482); adding a text is a page of its own. */
+  { slug: "texts", url: "/texts/", builds: BOTH },
+  { slug: "texts-add", url: "/texts/add/", builds: BOTH },
   /* Learn */
   { slug: "lessons", url: "/lessons/", builds: BOTH },
   /* The lessons page's Training, with its keyboard map. */

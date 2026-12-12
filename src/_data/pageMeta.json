@@ -93,9 +93,13 @@
   "title": "Famous letters to type",
   "description": "Type famous public-domain letters, from Lincoln, Keats, Darwin, and Jane Austen among others, each one whole as it was written."
  },
- "/custom/": {
+ "/texts/": {
   "title": "Your texts",
   "description": "Type your own texts by pasting a chapter or adding a Word, EPUB, PDF, Markdown, or plain-text file, and whole books work by chapter or in short parts."
+ },
+ "/texts/add/": {
+  "title": "Add a text",
+  "description": "Add a text of your own to type: paste it, or add a Word, EPUB, PDF, Markdown or plain-text file. It stays in this browser."
  },
  "/d/": {
   "title": "Duels",

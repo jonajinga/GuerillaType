@@ -1,4 +1,4 @@
-/* Lazy-loaded parsers for EPUB and PDF imports on /custom/.
+/* Lazy-loaded parsers for EPUB and PDF imports on /texts/add/.
    - .txt / .md / paste → no parser needed; consumer handles directly.
    - .epub → fflate (~10 KB) unzips the package, we walk the
             spine, strip HTML, concat chapters.
@@ -87,7 +87,7 @@ const SUBJECT_MARKERS = new Set([
 /* The title a file gets when nothing inside it supplies one.
 
    The old rule was "drop the extension", which is how an import landed
-   on /custom/ called "The-Odyssey-Homer-Full-text-pdf". Downloaded
+   on /texts/add/ called "The-Odyssey-Homer-Full-text-pdf". Downloaded
    files are named for URLs, not for people: the words are joined with
    hyphens or underscores, and the format is very often repeated as the
    last word before the real extension.

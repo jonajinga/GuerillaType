@@ -423,7 +423,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
 {
   const { ctx, p } = await open("/");
   const PAGES = ["/lessons/", "/drills/", "/challenges/", "/games/", "/wordlists/", "/library/", "/quotes/", "/idioms/",
-    "/parables/", "/poetry/", "/custom/", "/settings/", "/stats/", "/contact/", "/search/", "/why-contribute/",
+    "/parables/", "/poetry/", "/texts/", "/texts/add/", "/settings/", "/stats/", "/contact/", "/search/", "/why-contribute/",
     "/guide/", GUIDE_ALL, "/privacy/", "/terms/", "/license/", "/sitemap/", "/wordlists/en-1k/"];
   const extras = [];
   for (const path of PAGES) {

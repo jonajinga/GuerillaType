@@ -6,7 +6,7 @@ Click the text or press any key. The text does not have the keyboard, so its wor
 
 ### Why is paste blocked?
 
-Pasting would let you "type" thousands of words instantly and skew your stats, and the keys you actually press are what builds the adaptive model. So the typing test refuses a paste. To type a text of your own, paste it on the [your texts page](/custom/) instead.
+Pasting would let you "type" thousands of words instantly and skew your stats, and the keys you actually press are what builds the adaptive model. So the typing test refuses a paste. To type a text of your own, paste it on the [Add a text](/texts/add/) page instead.
 
 ### My run was flagged as "suspect"
 

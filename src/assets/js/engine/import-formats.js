@@ -1,4 +1,4 @@
-/* Reading the file formats a person brings to /custom/, other than PDF
+/* Reading the file formats a person brings to /texts/add/, other than PDF
    and EPUB (those two are in import-parsers.js, which calls in here).
 
    Every function in this file is pure and needs no DOM: they run in the

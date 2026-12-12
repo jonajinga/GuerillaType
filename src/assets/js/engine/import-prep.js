@@ -2,14 +2,14 @@
    will be saved, as plain functions with no DOM.
 
    Runs in workers/import-worker.js, so a 5 MB book never freezes
-   /custom/; and on the page itself when a browser cannot start a module
+   /texts/add/; and on the page itself when a browser cannot start a module
    worker. scripts/check-your-texts-import.mjs runs it in Node.
 
    Two steps, because they change at different times:
 
      extract(...)  once per file: the format's reader, then the
                    paragraphs put back (engine/reflow.js). Its text is
-                   what the box on /custom/ shows and can be edited.
+                   what the box on /texts/add/ shows and can be edited.
 
      compose(...)  on every change -- an edit in the box, the scanner
                    switch, a chapter merged or renamed: the text that
