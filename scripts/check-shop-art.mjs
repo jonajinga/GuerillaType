@@ -19,8 +19,9 @@
         24 px; no title, no text, no currentColor, no var(), no class.
      D. The line. The outline is #3A2E12, 2 units wide on the 48 grid and
         1.5 at 24 px, read from the drawing: every drawing is edged in it,
-        no filled form is edged wider, and no other dark line stands in
-        for it.
+        no form is edged wider, a drawing of forms has one edged at that
+        width, a drawing made of cords takes the cord's line, and no
+        black line stands in for it.
      E. Both themes. From the body and the rim each drawing declares: it
         is told apart at 3:1 from the page and from a card, light and
         dark. A body under 3:1 on the dark card must declare a rim, and
@@ -49,7 +50,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expected } from "./shop-art.mjs";
-import { catalogIds } from "./lib/shop-art-ids.mjs";
+import { catalogIds, byRule } from "./lib/shop-art-ids.mjs";
+import { countryFlag } from "../art/shop/picture.mjs";
+import { flagCode, flagSrc, FLAG_DIR } from "../lib/og/flags.js";
 import { contrast, GROUNDS } from "../art/tokens.mjs";
 import { EDGE, LINE, svgOf } from "../art/shop/kit.mjs";
 
@@ -65,6 +68,10 @@ console.log("## A. Fresh");
 const stale = Object.entries(expected()).filter(([p, t]) => !existsSync(p) || readFileSync(p, "utf8") !== t).map(([p]) => p.replace(ROOT + "/", ""));
 chk(stale.length === 0, "the generated files are what scripts/shop-art.mjs writes from art/shop (run it again if not)", stale.join(", "));
 const { SHOP_ART } = await import("../lib/og/shop-art.js");
+/* The rule's own drawing is held to the node checks as every portrait is, under a name of its own; it stands on no shelf, since what tells two country flags apart is the picture each lays on. */
+const RULE = "flag-cc (the rule)";
+const ruleArt = countryFlag(`${FLAG_DIR}xx.svg`);
+const ALL_ART = { ...SHOP_ART, [RULE]: { kind: "rule", body: ruleArt.body, rim: ruleArt.rim || null, 24: ruleArt.s24, 48: ruleArt.s } };
 const IDS = Object.keys(SHOP_ART);
 const art = (id) => ({ s: SHOP_ART[id][48], s24: SHOP_ART[id][24] });
 
@@ -73,27 +80,31 @@ console.log("\n## B. Every item has its portrait");
 {
   const todo = JSON.parse(readFileSync(join(ROOT, "scripts/lib/shop-art-todo.json"), "utf8"));
   const waiting = new Set(todo.ids), all = catalogIds(), known = new Set(all);
-  const none = all.filter((id) => !SHOP_ART[id] && !waiting.has(id));
+  const none = all.filter((id) => !SHOP_ART[id] && !waiting.has(id) && !byRule(id));
   chk(none.length === 0, "each id the catalogs sell or award has a portrait, or is on the list of those still to draw", few(none));
   const both = todo.ids.filter((id) => SHOP_ART[id]);
   chk(both.length === 0, "no id with a portrait is still on the list", few(both));
   const gone = todo.ids.filter((id) => !known.has(id));
   chk(gone.length === 0, "the list holds only ids the catalogs have", few(gone));
   chk(todo.ids.length <= todo.ceiling && new Set(todo.ids).size === todo.ids.length, `the list is no longer than its ceiling (${todo.ids.length} of ${todo.ceiling}), which only goes down`);
+  /* A country's flag is drawn by rule: the one pole and cloth, with the flag's own picture, a file the site serves, laid on the cloth. */
+  const ruled = all.filter(byRule), noFile = ruled.filter((id) => !existsSync(join(ROOT, "src", flagSrc(flagCode(id)).replace(/^\//, ""))));
+  chk(ruled.length > 200 && noFile.length === 0, `each of the ${ruled.length} country flags, drawn by rule, has its picture to lay on the cloth`, few(noFile));
   const lost = IDS.filter((id) => !known.has(id));
   chk(lost.length === 0, "every portrait is of something the catalogs have", few(lost));
   const half = IDS.filter((id) => !(typeof SHOP_ART[id][24] === "string" && SHOP_ART[id][24].length > 60 && typeof SHOP_ART[id][48] === "string" && SHOP_ART[id][48].length > 100 && SHOP_ART[id].kind));
   chk(half.length === 0 && IDS.length > 0, `each of the ${IDS.length} portraits has its 24 px drawing, its 48 grid drawing and its shelf`, few(half));
 }
 
+const NODE_IDS = [...IDS, RULE];
 /* ---------------------------------------------------------------- C */
 console.log("\n## C. Budget and fixed colors");
 {
-  const size = (id, s) => Buffer.byteLength(svgOf(art(id), s, "s"));
-  const big = IDS.filter((id) => size(id, 48) >= 6 * 1024).map((id) => `${id} ${size(id, 48)}`), big24 = IDS.filter((id) => size(id, 24) >= 3 * 1024).map((id) => `${id} ${size(id, 24)}`);
-  chk(big.length === 0, `each drawing on the 48 grid is under 6 KB (the largest is ${Math.max(...IDS.map((id) => size(id, 48)))} bytes)`, few(big));
-  chk(big24.length === 0, `each 24 px drawing is under 3 KB (the largest is ${Math.max(...IDS.map((id) => size(id, 24)))} bytes)`, few(big24));
-  const loose = IDS.filter((id) => /<title|<text|currentColor|var\(|class=|style=/.test(SHOP_ART[id][48] + SHOP_ART[id][24]));
+  const size = (id, s) => Buffer.byteLength(svgOf({ s: ALL_ART[id][48], s24: ALL_ART[id][24] }, s, "s"));
+  const big = NODE_IDS.filter((id) => size(id, 48) >= 6 * 1024).map((id) => `${id} ${size(id, 48)}`), big24 = NODE_IDS.filter((id) => size(id, 24) >= 3 * 1024).map((id) => `${id} ${size(id, 24)}`);
+  chk(big.length === 0, `each drawing on the 48 grid is under 6 KB (the largest is ${Math.max(...NODE_IDS.map((id) => size(id, 48)))} bytes)`, few(big));
+  chk(big24.length === 0, `each 24 px drawing is under 3 KB (the largest is ${Math.max(...NODE_IDS.map((id) => size(id, 24)))} bytes)`, few(big24));
+  const loose = NODE_IDS.filter((id) => /<title|<text|currentColor|var\(|class=|style=/.test(ALL_ART[id][48] + ALL_ART[id][24]));
   chk(loose.length === 0, "no drawing has a title, text, or a color a theme could change", few(loose));
 }
 
@@ -102,17 +113,19 @@ console.log("\n## D. The line");
 {
   /* Each element's fill, stroke and stroke width, as written. */
   /* An outline is written with round joins (the kit's ol()); a cord is a line of its color over a wider dark line, with no join named first. */
-  const marks = (s) => [...s.matchAll(/<(path|rect|circle|ellipse)\b[^>]*>/g)].map((m) => ({ outline: / stroke="[^"]*" stroke-width="[^"]*" stroke-linejoin="round"/.test(m[0]), stroke: (/ stroke="([^"]*)"/.exec(m[0]) || [])[1], w: Number((/ stroke-width="([^"]*)"/.exec(m[0]) || [])[1]) }));
+  /* A cord's dark line is wider than the color laid over it by about a unit a side. A drawing made of cords (a ring, a cable) takes the cord's line, and its small parts may be edged as finely. */
+  const marks = (s) => [...s.matchAll(/<(path|rect|circle|ellipse)\b[^>]*>/g)].map((m) => ({ cord: / fill="none" stroke="#3A2E12"/.test(m[0]) && !/ stroke-linejoin="round" stroke-linecap/.test(m[0].replace(/ stroke-linecap="round" stroke-linejoin="round"/, "")), outline: / stroke="[^"]*" stroke-width="[^"]*" stroke-linejoin="round"/.test(m[0]), stroke: (/ stroke="([^"]*)"/.exec(m[0]) || [])[1], w: Number((/ stroke-width="([^"]*)"/.exec(m[0]) || [])[1]) }));
   const bad = [];
-  for (const id of IDS) for (const size of [48, 24]) {
-    const ms = marks(SHOP_ART[id][size]), edged = ms.filter((m) => m.stroke === EDGE);
+  for (const id of NODE_IDS) for (const size of [48, 24]) {
+    const ms = marks(ALL_ART[id][size]), edged = ms.filter((m) => m.stroke === EDGE);
     if (!edged.length) { bad.push(`${id} ${size}: no line in ${EDGE}`); continue; }
     const forms = edged.filter((m) => m.outline);
     const widest = Math.max(0, ...forms.map((m) => m.w));
-    if (forms.length && widest !== LINE[size]) bad.push(`${id} ${size}: a form's outline is ${widest}, not ${LINE[size]}`);
-    if (ms.some((m) => /^#(000000|111111|000|111)$/i.test(m.stroke || ""))) bad.push(`${id} ${size}: a black line`);
+    const corded = edged.some((m) => m.cord && m.w >= LINE[size] + 1);
+    if (forms.length && (widest > LINE[size] || (widest < LINE[size] && !corded))) bad.push(`${id} ${size}: a form's outline is ${widest}, not ${LINE[size]}`);
+    if (ms.some((m) => m.outline && /^#(000000|111111|000|111)$/i.test(m.stroke || ""))) bad.push(`${id} ${size}: a black outline`);
   }
-  chk(bad.length === 0, `every drawing is edged in ${EDGE}, ${LINE[48]} units wide on the 48 grid and ${LINE[24]} at 24 px, and none in black`, few(bad));
+  chk(bad.length === 0, `every drawing is edged in ${EDGE}, ${LINE[48]} units wide on the 48 grid and ${LINE[24]} at 24 px, and none outlined in black`, few(bad));
 }
 
 /* ---------------------------------------------------------------- E */
@@ -154,9 +167,9 @@ console.log("\n## F. Clean paths");
     return subs;
   }
   const close = [], open = [], unread = [];
-  for (const id of IDS) for (const size of [48, 24]) {
+  for (const id of NODE_IDS) for (const size of [48, 24]) {
     /* A drawing set smaller inside a group is measured as it is shown. */
-    const s = SHOP_ART[id][size], scales = [];
+    const s = ALL_ART[id][size], scales = [];
     for (const m of s.matchAll(/<g\b[^>]*>|<\/g>|<path\b[^>]*>/g)) {
       const tag = m[0];
       if (tag === "</g>") { scales.pop(); continue; }
@@ -279,10 +292,11 @@ else {
     const twice = () => p.evaluate(() => { const ids = [...document.querySelectorAll("[id]")].map((e) => e.id); return ids.filter((id, i) => ids.indexOf(id) !== i).slice(0, 4); });
     /* The browser writes a drawing back with its own spelling of a tag, so both sides are read the same way. */
     const norm = (s) => s.replace(/\s*\/>/g, ">").replace(/<\/(path|rect|circle|ellipse|use|stop|image)>/g, "").replace(/\b(?:p|sp)\d+-/g, "§").replace(/\s+/g, " ").trim();
-    const same = (c) => norm(c.inner) === norm(SHOP_ART[c.id][c.box === "0 0 24 24" ? 24 : 48]);
+    const drawnOf = (id) => (byRule(id) ? ((r) => ({ 24: r.s24, 48: r.s }))(countryFlag(flagSrc(flagCode(id)))) : SHOP_ART[id]);
+    const same = (c) => norm(c.inner) === norm(drawnOf(c.id)[c.box === "0 0 24 24" ? 24 : 48]);
     /* Every card of an item that has a portrait must show it; `want` is how many such cards the page should hold. */
     const hold = (where, all, want) => {
-      const list = all.filter((c) => SHOP_ART[c.id]);
+      const list = all.filter((c) => SHOP_ART[c.id] || byRule(c.id));
       chk(list.length >= want, `${where}: ${list.length} cards of things with a portrait`, `wanted at least ${want}`);
       const old = list.filter((c) => !c.portrait || c.old).map((c) => c.id);
       chk(old.length === 0, `${where}: none is left on its old drawing`, few(old));

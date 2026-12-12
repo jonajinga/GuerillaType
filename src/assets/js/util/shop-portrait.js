@@ -13,9 +13,11 @@
 
    and calls fillPortraits(root). */
 
+import { flagCode, flagSrc } from "../og/flags.js";
+
 /* Which file draws an id's portrait, or "" for a kind still on its old drawing. */
-const kindOf = (id) => (/^(head|face|neck|back)-/.test(String(id)) ? "gear" : "");
-const LOAD = { gear: () => import("../shop-art/gear.js") };
+const kindOf = (id) => (/^(head|face|neck|back)-/.test(String(id)) ? "gear" : /^(flag|look|band|frame)-/.test(String(id)) ? "picture" : "");
+const LOAD = { gear: () => import("../shop-art/gear.js"), picture: () => import("../shop-art/picture.js") };
 const mods = {};
 const load = (kind) => (mods[kind] ||= LOAD[kind]());
 
@@ -25,7 +27,9 @@ export async function portraitSvg(id, size = 96) {
   const kind = kindOf(id);
   if (!kind) return "";
   try {
-    const m = await load(kind), art = m.portrait(id);
+    const m = await load(kind);
+    /* A country's flag is the one pole and cloth with the flag's own picture laid on it. */
+    const cc = flagCode(id), art = cc ? m.countryFlag(flagSrc(cc)) : m.portrait(id);
     return art ? m.svgOf(art, Number(size) || 96, `sp${++copies}-`, 'class="shop-art" aria-hidden="true" focusable="false"') : "";
   } catch { return ""; }
 }

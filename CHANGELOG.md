@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 472: Flags, bandanas, frames, and looks shown as things (2026-12-12)
+
+Release C of plans/shop-items.md. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- `art/shop/picture.mjs` draws four kinds, each one drawing with its data: nine camp flags on one pole (three cuts of cloth, with emblems), 21 folded bandanas (nine plain, twelve patterned), 16 frames as rings, and 12 looks.
+- Country flags are drawn by rule (the owner's decision 5): the same pole and cloth, with the flag's own picture, a file the site already serves, laid on the cloth, clipped to it and shaded by its fold. `shop-art` checks the rule's drawing as it checks every portrait, and that each of the 249 has its picture.
+- Looks: a tattoo is a flash card. A beard, a mustache, sideburns or a scar is drawn large in ink on a barber's card, with a small close view of the mark's own face beside it and the look in its place. A first version showed only the close view; the gate measured those nine cards as 2 to 6 percent apart at 48 px, under the standard's 8, so a buyer could not tell them apart. The look now carries the card and the close view says where it sits. The card is paper with the mark printed on it in ink, the same in both themes, as a tattoo's card is.
+- The gate's rule for the line now says what a drawing made of cords does: a ring or a cable takes the cord's line, and its small parts may be edged as finely. An ink line inside a drawing is not an outline.
+- Cards, rows and listings show these portraits through `util/shop-portrait.js`, as gear's do. The list of those still to draw goes from 493 to 186.
+
 ## Release 471: Hats, glasses, and gear shown as things (2026-12-12)
 
 Release B of plans/shop-items.md. The release number is a placeholder; the coordinating session renumbers it at ship.
