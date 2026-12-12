@@ -852,7 +852,7 @@
   "description": "Read or type tongue twisters, all printed long ago, and filter them by sound, length, or whether you have typed them."
  },
  "/totals/": {
-  "title": "Everyone's totals",
+  "title": "Site stats",
   "description": "See what everyone has typed here together, in runs, characters, keystrokes, and time, for a day, week, month, year, or all time.",
   "accounts": true
  },

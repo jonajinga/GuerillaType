@@ -302,7 +302,7 @@ if (ACCOUNTS) {
         nav("library", "/shelves/", { count: fig(shelves.all.length) }),
         row("Authors", "/authors/", "users", "Everyone whose work is here, A to Z.", { count: fig(authorIndex.authors.length) }),
         ACCOUNTS ? nav("library", "/site-book/") : null,
-        ACCOUNTS ? row("Everyone's totals", "/totals/", "sigma", "What everyone has typed here, added up.") : null,
+        ACCOUNTS ? row("Site stats", "/totals/", "sigma", "What everyone has typed here, added up.") : null,
       ], [{ label: "Shelves", unit: "", chips: shelves.all.map((x) => ({ label: x.name, href: x.permalink, unranked: "", signedIn: false })) }]),
       group("long", "Long reads", [
         nav("library", "/library/", { count: fig(books.length) }),
