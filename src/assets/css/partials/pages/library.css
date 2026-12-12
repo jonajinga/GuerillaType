@@ -109,11 +109,27 @@ body:has(.book-header) .breadcrumbs__link .icon{display:none}
 /* The details sheet: the cover and its credit beside the facts, then
    Share and Reset progress as a grouped list. */
 @media (min-width:640px){.book-details{width:min(34rem,92vw)}}
-.book-details__about{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-3);margin-bottom:var(--space-3)}
-.book-details__about--cover{grid-template-columns:96px minmax(0,1fr);align-items:start}
-.book-details__cover{margin:0}
-.book-details__cover img{margin:0;width:96px;height:144px}
-.book-details__cover .item-cover__credit{margin:var(--space-2) 0 0;font-size:var(--fs-100);line-height:1.4}
+.book-details__about{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-3);margin-bottom:var(--space-2)}
+/* With a cover (release 470): the cover at the left and the facts beside
+   it, as tall as the cover, so the share typed sits level with its foot;
+   the picture's credit on one line under the pair, the full width, where
+   it was a narrow column under the cover; then the times. The figure is
+   only its picture and its caption here, each a cell of this grid. */
+.book-details__about--cover{grid-template-columns:96px minmax(0,1fr);grid-template-areas:"cover facts" "credit credit" "times times";align-items:start}
+.book-details__cover{display:contents}
+.book-details__cover img{grid-area:cover;margin:0;width:96px;height:144px}
+.book-details__cover .item-cover__credit{grid-area:credit;max-width:none;margin:calc(-1 * var(--space-1)) 0 0;font-size:var(--fs-100);line-height:1.4}
+.book-details__about--cover .book-details__facts{grid-area:facts;align-self:stretch;display:flex;flex-direction:column;align-items:flex-start}
+.book-details__about--cover .book-details__progress{margin-top:auto}
+.book-details__about--cover .book-times{grid-area:times}
+/* Wide: the times beside the cover too, under the facts, and the cover
+   at the size a text's own page shows it, so the pair are of a height. */
+@media (min-width:640px){
+  .book-details__about--cover{grid-template-columns:120px minmax(0,1fr);grid-template-areas:"cover facts" "cover times" "credit credit";grid-template-rows:auto 1fr auto}
+  .book-details__cover img{width:120px;height:180px}
+  .book-details__about--cover .book-details__facts{align-self:start}
+  .book-details__about--cover .book-times{align-self:end}
+}
 .book-details__facts{min-width:0}
 .book-details__facts p{max-width:none}
 .book-details__byline{margin:0 0 var(--space-2);font-size:var(--fs-300);color:var(--fg-0)}
@@ -124,13 +140,13 @@ body:has(.book-header) .breadcrumbs__link .icon{display:none}
 .book-details__about-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
 /* How far it is typed: the share and the read mark at
    the left, and the counts as two small figures at the right. */
-.book-details__progress{display:flex;flex-direction:column;gap:var(--space-1);margin-bottom:var(--space-3)}
+.book-details__progress{display:flex;flex-direction:column;gap:var(--space-1);width:100%;padding-top:var(--space-2)}
 .book-details__progress-line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-1) var(--space-4)}
 .book-details__progress-line p{margin:0}
 .book-details__figures{display:flex;flex-wrap:wrap;gap:0 var(--space-3);font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
 .book-details__figure strong{font-weight:var(--fw-medium);color:var(--fg-1)}
 /* The times: a small table, Read and Type. */
-.book-times{margin-bottom:var(--space-2)}
+.book-times{margin:0}
 .book-times__table{width:100%;border-collapse:collapse;font-size:var(--fs-300);font-variant-numeric:tabular-nums}
 .book-times__table th,.book-times__table td{padding:2px var(--space-2) 2px 0;line-height:1.35;text-align:left;font-weight:var(--fw-regular);color:var(--fg-0);vertical-align:baseline;overflow-wrap:anywhere}
 .book-times__table thead th{font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-2)}
