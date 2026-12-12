@@ -25,7 +25,8 @@ The owner, December 12, 2026, with a phone screenshot of the help sheet's Guide 
 - Each is a button with a fixed answer written from its article and built into the page (src/assets/js/help/faq.js). A press shows the question and the answer among the questions and answers, with the article's link under it and Read the answer aloud beside it: no request to the account service, no model, signed in or not. The list stays where it is, so nothing above the answer moves; a second press shows the answer it already has. A typed question goes to the model as before, and the list goes then.
 - A common question is not handed to the coach, whatever its words.
 - The question box is set in the site's own face; a text area elsewhere keeps the typing font (forms.css).
-- check-guide: the list's size and fit at 390 px, a press (the fixed answer, its link, no request, no navigation, nothing added by a second press), each address on a real heading, and each title its article's. Nothing checks an answer's words against its article: when an article changes, its answer in faq.js changes with it.
+- check-guide: the list's size and fit at 390 px, a press (the fixed answer, its link, no request, no navigation, nothing added by a second press), each address on a real heading, and each title its article's. check-guide-questions holds that each answer's link is a real article and that each answer shares a run of four words with its article's page, so an answer cannot drift from its source unnoticed.
+- Calm: Ask the guide's panel, with accounts, at both widths: words 34 to 60 and controls in the first screen 11 to 16, for the five more questions. Approved by the coordinating session under the owner's standing authority of December 9, 2026, and the owner's request of December 12 for more questions.
 
 ## Release 461: The index in parts (2026-12-12)
 

@@ -9,10 +9,11 @@
    The site keeps no record of what people ask (the privacy page), so the
    list is written by hand: the questions the guide's own test questions
    and first articles turn on, each short enough for one line on a phone.
-   Each answer was written from its article and checked against it by
-   hand; when the article changes, so must the answer. check-guide holds
-   that each address lands on a real heading and that each title is its
-   article's. */
+   Each answer was written from its article; when the article changes,
+   so must the answer. check-guide holds that each address lands on a
+   real heading and that each title is its article's, and
+   check-guide-questions that each answer shares a run of four words with
+   its article's page. */
 export const FAQ = Object.freeze([
   { q: "Is it free?", url: "/guide/free/", title: "Free",
     a: "Yes. Every feature is there for every visitor, and there is no advertising. An account is optional and locks nothing." },
