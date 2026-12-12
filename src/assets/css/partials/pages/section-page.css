@@ -254,3 +254,9 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
    leaves no room. */
 .section-page[data-section-page="you"] .glist__row > .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
 .section-page[data-section-page="you"] :is(.glist__group, .glist__rows > li)[hidden]{display:none}
+/* From 1024 px You's find field stands at the right of the title's line,
+   so the three columns under it stay in view at 1440 by 900. */
+@media (min-width:1024px){
+  .section-page[data-section-page="you"]{position:relative}
+  .section-page[data-section-page="you"] > .ev-find{position:absolute;top:.75rem;right:0;width:22rem;margin:0}
+}
