@@ -73,7 +73,7 @@ function paintWeek(root, c, view, now) {
   go.innerHTML = next ? `<a class="btn btn--primary btn--block coach-week__go" href="${esc(next.href)}">${esc(PAGE.start)}</a>` : `<p class="coach-week__done">${esc(PAGE.doneToday)}</p>`;
   const counts = (pr.today && pr.today.steps) || [];
   wrap.querySelector("[data-coach-steps]").innerHTML = plan.steps.map((st, i) => stepHtml(st, i, (counts[i] || 0) >= (st.count || 1))).join("")
-    + `<li><div class="glist__row"><span class="glist__label">${esc(PAGE.sittings)}</span><span class="glist__value">${esc(`${pr.sittings.done}/${pr.sittings.of}`)}</span></div></li>`;
+    + `<li><div class="glist__row"><span class="glist__label">${esc(PAGE.sittings)}</span><span class="glist__value">${esc(`${pr.sittings.done}/${pr.sittings.of}`)}</span>${pr.sittings.done > 0 && pr.sittings.of > 0 ? `<span class="glist__bar" aria-hidden="true"${pr.sittings.done >= pr.sittings.of ? " data-met" : ""} style="--p:${Math.min(100, Math.round((pr.sittings.done / pr.sittings.of) * 1000) / 10)}%"></span>` : ""}</div></li>`;
   const alt = plan.steps.find((st) => st && st.alt);
   const foot = wrap.querySelector("[data-coach-foot]");
   foot.textContent = alt ? altWords(alt) : "";

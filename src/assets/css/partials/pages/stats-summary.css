@@ -514,3 +514,8 @@ html[data-stats-drawing] .stats-view:not([data-off]) > :not(.stats-view__head),h
    comes first in the markup: a browser that paints before the summary
    has arrived would show it at the top for a moment, so it waits too. */
 @media (max-width:1023.98px){html[data-stats-drawing] .stats-nav{visibility:hidden}}
+
+/* The figure in a report's one line, in bold; a gain in the good color
+   (the owner, December 12, 2026). */
+.stats-fig{font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
+.stats-fig--up{color:var(--good)}

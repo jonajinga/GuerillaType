@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 472: Progress you can see at a glance (2026-12-12)
+
+- From the audit board of December 12. No words changed.
+- A shared bar, .glist__bar (components/grouped-list.css): 3 px along the foot of a list row, its width from --p, hidden from screen readers, with no change to the row's height. Missions (panels/missions.js) draws it on a task under way; a task not begun has none and a task done keeps its check. The Coach's Sittings row draws it once a sitting is done, green at the full count.
+- Today: the head (date and "2/6") has a bar under it in the room its margin keeps, once a pick is typed, green at the full count (today.js sets --p and two classes).
+- Stats: preview() writes a report's line with its figure in a <b> (previewHtml): the gain after Up in the good color, the value after a label, or a leading count.
+- Lessons: "Drills" under the next-lesson card is a link to /drills/ in a heading's weight with nothing to mark it as a link, so at 390 px it read as an empty heading. It has a chevron after it now.
+- Ranks: "From 20 wpm" has the speed in a <b>, in the template and where ranks-page.js writes the person's unit.
+
 ## Release 471: Finer lines on the results card (2026-12-12)
 
 - From the audit board of December 12 (the owner: "look for other opportunities to improve our presentation like that"). No words changed on the page; each line is restyled with spans, weight and a ground.
