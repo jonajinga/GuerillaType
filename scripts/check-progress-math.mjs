@@ -278,7 +278,7 @@ console.log("\n## N. The four answers");
   chk(/c\.ref\.startsWith\("drop:"\) && have\.has\(c\.ref\) && c\.coins > /.test(tp) && /UPDATE trade_credits SET coins = \?, at = \? WHERE user_id = \? AND ref = \? AND coins = \?/.test(tp)
     && /topped up once \(release 243\)/.test(read("workers/api/test/trading-post.test.ts")),
     "the account service tops a day's drop up to the larger reported, once, with a Worker test");
-  chk(/\{% if site\.accounts\.enabled %\} If two of your devices each find a crate on the same day, the larger one is kept\.\{% endif %\}/.test(read("src/_includes/partials/guide/supply-depot.md")), "the guide says so, with accounts only");
+  chk(/\{% if site\.accounts\.enabled %\} If two of your devices each find a crate on the same day, the larger one is kept\.\{% endif %\}/.test(read("src/_includes/partials/guide/supply-drops.md")), "the guide says so, with accounts only");
   const P = await import("../src/assets/js/engine/periodic.js");
   const t = P.totalsFor({ daily: { "2026-11-01": { sessions: 1, timeMs: 60000, chars: 300 }, "2026-11-02": { sessions: 0, games: 3, gameMs: 60000, gameChars: 200 } } }, "2026-11");
   chk(t.days === 1 && t.words === 100 && P.goalText({ kind: "days", amount: 20 }) === "Type on 20 days" && ach("year-days-100").desc === "Type on 100 days in one calendar year.",

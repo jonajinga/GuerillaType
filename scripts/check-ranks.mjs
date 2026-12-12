@@ -284,8 +284,8 @@ console.log("\n## E. The words");
   for (const [f, list] of Object.entries(pages)) { const s = read(f); for (const w of list) if (!s.includes(w)) missing.push(`${f}: ${w}`); }
   chk(!missing.length, "a visitor reads codename, never handle, on Account, People, the profile and the inbox", missing.join(" | "));
   chk(/codename handle/.test(read("src/_data/navigation.js")) && /codename handle/.test(read("src/assets/js/util/settings-meta.js")), "search still finds them by handle");
-  const guide = squash(read("src/_includes/partials/guide/xp-and-levels.md"));
-  chk(/\*\*Ranks\.\*\* Each level has a rank: \{% for r in ranks %\}/.test(guide) && guide.includes("You earn a rank with ten runs at its first level or above, and you keep it for good, even in a slow week.") && guide.includes("a quiet line under your rank says so") && guide.includes("Typing at Squad Leader pace this week") && guide.includes("the speed where the next rank begins") && !guide.includes("follows your level up and down"),
+  const guide = squash(read("src/_includes/partials/guide/ranks.md"));
+  chk(/Each level has a rank: \{% for r in ranks %\}/.test(guide) && guide.includes("You earn a rank with ten runs at its first level or above, and you keep it for good, even in a slow week.") && guide.includes("a quiet line under your rank says so") && guide.includes("Typing at Squad Leader pace this week") && guide.includes("the speed where the next rank begins") && !guide.includes("follows your level up and down"),
     "the guide lists the ranks from the data and says a rank is earned with ten runs and kept");
   const priv = squash(read("src/privacy.md"));
   const P = ["Wherever the site shows your codename, to you or to anyone else, it shows your rank with it: its name, before the codename or, on the leaderboards, after it, and its insignia once, before the name or as a patch on your picture.",

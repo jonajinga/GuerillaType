@@ -4,7 +4,7 @@ GuerillaTown is the place your quarters stand in. You walk from your front door 
 
 ### The green
 
-Open [the green](/town/) directly, or leave your quarters by the room's own door. The green has a lot for your quarters, a signpost, and a door to each place. {% if site.accounts.enabled %}The Trading Post is a stall on the green. Press it to open the Trading Post.{% else %}The Trading Post's stall stands shuttered, because trading needs an account, which this site does not offer.{% endif %}
+Open [the green](/town/) directly, or leave your quarters by the room's own door. The green has a lot for your quarters, a signpost, and a door to each place. {% if site.accounts.enabled %}The Trading Post is a stall on the green. Press it to open the Trading Post.{% endif %}
 
 ### The places
 

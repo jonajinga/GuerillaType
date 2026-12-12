@@ -32,7 +32,7 @@ export default {
      catalog's names), how many trophies its shelf holds. */
   steps: STEPS.map((s) => ({
     n: s.n, name: s.name, coins: s.coins, coinsText: s.coins ? n(s.coins) : "Yours from your first run",
-    needs: s.needs.map((id) => NEED_NAMES[id]), needsText: s.needs.length ? and(s.needs.map((id) => NEED_NAMES[id])) : "A first run",
+    needs: s.needs.map((id) => NEED_NAMES[id]), needsText: s.needs.length ? and(s.needs.map((id, i) => (i ? NEED_NAMES[id].charAt(0).toLowerCase() + NEED_NAMES[id].slice(1) : NEED_NAMES[id]))) : "A first run",
     trophies: s.trophies,
   })),
   stepCount: STEPS.length,
