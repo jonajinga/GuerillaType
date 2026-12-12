@@ -76,9 +76,10 @@
      R. (the audit of December 9, 2026) Every part shown and every
         section open, at 320 to 1440 px, light and dark, in a words
         test, a lesson and a quote: no word breaks inside itself, names
-        and row titles are one line from 390 px, no sideways scroll, the
-        XP change centered and its gain said once, and the service tally
-        a total said once.
+        and row titles are one line from 390 px, no sideways scroll,
+        XP said once and only in Earned, Missed words only in Words as a
+        count such as 4/15 with the words in its tooltip (the owner,
+        December 12, 2026), and the service tally a total said once.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-results-card.mjs
           (npm run results-card; needs _site served, an OG_SKIP=1 build is fine) */
@@ -702,7 +703,9 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
       primary: !!card.querySelector(".results__actions .btn--primary"),
       edit: card.querySelector("#tt-card-edit")?.getAttribute("href") || null,
       editName: card.querySelector("#tt-card-edit")?.textContent.trim() || null,
-      missed: [...card.querySelectorAll(".results__missed-word")].map((e) => e.textContent),
+      missedFig: (card.querySelector("#results-missed-row .results__figure") || {}).textContent || "",
+      missedTip: (card.querySelector("#results-missed-row .results__figure") || { getAttribute: () => "" }).getAttribute("data-tip") || "",
+      missedInWords: !!card.querySelector("#results-sec-words #results-missed-row:not([hidden])"),
       raw: card.querySelectorAll("#results-speed .run-chart__raw").length,
       wpm: card.querySelectorAll("#results-speed .run-chart__wpm").length,
       legend: [...card.querySelectorAll("#results-speed .run-detail__key")].map((e) => e.textContent.trim()),
@@ -732,12 +735,12 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
   const slipped = lastRun.word;
   chk(ev.layout === "everything" && ev.title === "speed" && JSON.stringify(ev.side) === '["accuracy","time","errors"]' && JSON.stringify(ev.numbers) === '["raw","consistency"]',
     `L. ${size.name}: Everything puts errors in the top row and raw speed and consistency under it`, JSON.stringify(ev));
-  chk(["numbers", "xp", "missed", "actions", "details"].every((x) => ev.parts.includes(x)), `L. ${size.name}: and shows every part`, JSON.stringify(ev.parts));
-  chk(ev.missed.includes(slipped), `L. ${size.name}: missed words lists the word with the wrong key`, JSON.stringify([ev.missed, slipped]));
+  chk(["numbers", "actions", "details"].every((x) => ev.parts.includes(x)) && !ev.parts.includes("xp") && !ev.parts.includes("missed"), `L. ${size.name}: and shows every part, XP and Missed words no longer among them (they are rows of Earned and Words)`, JSON.stringify(ev.parts));
+  chk(/^1\/10$/.test(ev.missedFig) && ev.missedTip.includes(slipped) && ev.missedInWords, `L. ${size.name}: Missed words, in Words, counts 1/10 and names the word with the wrong key in its tooltip`, JSON.stringify([ev.missedFig, ev.missedTip, slipped]));
 
   await setPrefs({
     resultsCard: "custom",
-    cardParts: ["actions:off", "chart", "pb", "speed", "accuracy", "time", "raw:off", "consistency:off", "xp:off", "missed:off", "details"],
+    cardParts: ["actions:off", "chart", "pb", "speed", "accuracy", "time", "raw:off", "consistency:off", "details"],
     cardHead: ["errors", "cpm", "", ""],
     cardChart: { speed: true, raw: false, errors: true, smooth: "strong", height: "tall" },
   });
@@ -779,7 +782,7 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
     await p.waitForTimeout(200);
     const live = await p.evaluate(() => ({ card: document.getElementById("tt-results").dataset.layout, preview: document.querySelector("#card-preview .results--preview").dataset.layout }));
     chk(live.card === "minimal" && live.preview === "minimal", "L. choosing Minimal changes the preview and the card under it at once", JSON.stringify(live));
-    await p.click('label.toggle:has(#pref-cardShow-missed)');
+    await p.click('label.toggle:has(#pref-cardShow-consistency)');
     await p.waitForTimeout(200);
     const cust = await p.evaluate(() => ({ preset: document.getElementById("pref-resultsCard").value, chart: !!document.querySelector('#tt-results [data-part="chart"], #pref-cardShow-chart') }));
     chk(cust.preset === "custom" && cust.chart === false, "L. a change after a preset makes the layout Custom", JSON.stringify(cust));
@@ -794,7 +797,7 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
       status: document.getElementById("card-editor-status").textContent,
       saved: (await import("/assets/js/profiles.js")).getActive().preferences.cardParts,
     }));
-    chk(upName === "Move Details up" && moved.at === idx0 - 1 && moved.focus === "Move Details up" && /^Details, \d+ of 10(, hidden)?\.$/.test(moved.status) && moved.saved.findIndex((x) => x.split(":")[0] === "details") === idx0 - 1,
+    chk(upName === "Move Details up" && moved.at === idx0 - 1 && moved.focus === "Move Details up" && /^Details, \d+ of 8(, hidden)?\.$/.test(moved.status) && moved.saved.findIndex((x) => x.split(":")[0] === "details") === idx0 - 1,
       "L. Move Details up, from the keyboard: it moves, keeps focus, is said and is saved", JSON.stringify({ upName, idx0, ...moved }));
     await p.keyboard.press("Escape");
     await p.waitForFunction(() => !document.querySelector(".gt-panel[open]"), null, { timeout: 5000 }).catch(() => {});
@@ -864,7 +867,7 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
   chk(t.fs >= 12 && t.tops[0] !== null && t.tops[0] === t.tops[1] && t.cardAbove <= t.vh, "M. Standard: the line is 12 px or more, accuracy and time still read along one line, and the card (above any offer of an account, as in B) is no taller than the window", JSON.stringify(t));
 
   /* The time on the card: the top row as it was before the board's card. */
-  await layout(["pb", "speed", "accuracy", "time", "chart", "actions", "raw:off", "consistency:off", "xp:off", "missed:off", "details"], ["speed", "accuracy", "time", ""]);
+  await layout(["pb", "speed", "accuracy", "time", "chart", "actions", "raw:off", "consistency:off", "details"], ["speed", "accuracy", "time", ""]);
   await typeRun(p);
   t = await today();
   chk(t.sub === "Under a minute today" && t.where === "head" && t.subs === 1, "M. with the time on the card, the line is under it there, and not again in Details", JSON.stringify(t));
@@ -882,7 +885,7 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
   t = await today();
   chk(t.sub === "1 h 5 min today", "M. 65 minutes: \"1 h 5 min today\"", JSON.stringify(t));
 
-  await layout(["chart", "pb", "speed", "accuracy", "time:off", "raw:off", "consistency:off", "xp:off", "missed:off", "actions", "details"], ["speed", "accuracy"]);
+  await layout(["chart", "pb", "speed", "accuracy", "time:off", "raw:off", "consistency:off", "actions", "details"], ["speed", "accuracy"]);
   await typeRun(p);
   t = await today();
   chk(t.subs === 0 && t.where === null, "M. a card that does not show Time has no line for today either: This run has no Time row (release 346)", JSON.stringify(t));
@@ -1093,10 +1096,14 @@ for (const [w, theme] of [[320, "light"], [360, "light"], [390, "light"], [390, 
    320, 390, 768 and 1440 px, light and dark, in a words test, a lesson
    and a quote. No word breaks inside itself; at 390 px and wider every
    name and row title is one line ("Keys that slowed you down" wrapped
-   at 768 px); the page never scrolls sideways; the XP change part is
-   centered on the card, and its gain is hidden while the earned row
-   says it; and the service tally says a total once when all time and
-   this week are the same. */
+   at 768 px); the page never scrolls sideways; XP is said once, in the
+   Earned section, as its tally or as one row, and never on the card's
+   face; Missed words is a row of the Words section, a count such as
+   4/15 on one line with the words in its tooltip, and never on the face
+   (the owner, December 12, 2026: "XP belongs in the earned section of
+   the results card and missed words belongs in the word section"); and
+   the service tally says a total once when all time and this week are
+   the same. */
 for (const [w, theme] of [[320, "light"], [390, "dark"], [768, "light"], [1440, "light"], [1440, "dark"]]) {
   console.log(`\nR. the whole card, ${w} px ${theme}`);
   const ctx = await browser.newContext({ viewport: { width: w, height: w < 700 ? 844 : 900 }, isMobile: w < 700, hasTouch: w < 700, serviceWorkers: "block", reducedMotion: "reduce" });
@@ -1127,29 +1134,31 @@ for (const [w, theme] of [[320, "light"], [390, "dark"], [768, "light"], [1440, 
         }
       }
       const twoLine = [];
-      for (const el of card.querySelectorAll(".results__label, .results__btn-label, .results__row-title, .results__tally-label, .results__missed-title, .results__details-summary > span, .results__title-unit, .more-menu__label, .results__section-title, .results__mission-name, .results__mission-figs")) {
+      for (const el of card.querySelectorAll(".results__label, .results__btn-label, .results__row-title, .results__tally-label, .results__figure, .results__details-summary > span, .results__title-unit, .more-menu__label, .results__section-title, .results__mission-name, .results__mission-figs")) {
         if (quiet(el) || !vis(el)) continue;
         const rg = document.createRange(); rg.selectNodeContents(el);
         if (new Set([...rg.getClientRects()].filter((x) => x.width > 1 && x.height > 4).map((x) => Math.round(x.top / 4))).size > 1) twoLine.push(el.textContent.trim());
       }
-      const xpLine = card.querySelector('[data-part="xp"]:not([data-off]) .results__xp');
-      const gain = xpLine && xpLine.querySelector(".results__xp-gain");
-      const c = card.getBoundingClientRect(), g = gain ? gain.getBoundingClientRect() : null;
-      const change = xpLine && xpLine.querySelector(".results__xp-change");
+      const earned = card.querySelector("#results-sec-earned");
+      const xpSaid = [...card.querySelectorAll("#results-xp-row, #results-xp-said")];
+      const missedRow = card.querySelector("#results-missed-row");
+      const missedFig = missedRow && missedRow.querySelector(".results__figure");
       const svc = card.querySelector("#results-service-row .results__tally-fig");
       const svcText = svc ? svc.textContent.replace(/\s+/g, " ").trim() : "";
       const [allN, weekN] = (svcText.match(/^([\d,]+) · ([\d,]+) this week$/) || []).slice(1);
       return {
         broken, twoLine, sideways: document.documentElement.scrollWidth > innerWidth + 1,
-        xpCentered: !g || Math.abs((g.left + g.right) / 2 - (c.left + c.right) / 2) <= 3,
-        xpOnce: !change || !card.querySelector('.results__head [data-earned="compass"]') || !vis(change),
+        xp: { said: xpSaid.length, inEarned: xpSaid.every((x) => !!earned && earned.contains(x)), face: !!card.querySelector('.results__parts > [data-part="xp"], .results__parts > .results__xp-part, .results__parts > * > .results__xp') },
+        missed: { inWords: !!missedRow && !!missedRow.closest("#results-sec-words"), shown: !!missedRow && !missedRow.hidden, fig: missedFig ? missedFig.textContent : "", tip: missedFig ? missedFig.getAttribute("data-tip") || "" : "", face: !!card.querySelector('.results__parts > [data-part="missed"], #tt-missed-words, .results__missed-word') },
         svcOnce: !allN || allN !== weekN, svcText,
       };
     });
     chk(a.broken.length === 0, `R. ${w} px ${theme}, ${kind}: no word on the card breaks inside itself`, JSON.stringify(a.broken));
     if (w >= 390) chk(a.twoLine.length === 0, `R. ${w} px ${theme}, ${kind}: every name and row title is one line`, JSON.stringify(a.twoLine));
     chk(!a.sideways, `R. ${w} px ${theme}, ${kind}: the page does not scroll sideways`);
-    chk(a.xpCentered && a.xpOnce, `R. ${w} px ${theme}, ${kind}: the XP change is centered, and its gain is said once`, JSON.stringify(a));
+    chk(a.xp.said <= 1 && a.xp.inEarned && !a.xp.face, `R. ${w} px ${theme}, ${kind}: XP is said once at most, in Earned, and not on the card's face`, JSON.stringify(a.xp));
+    chk(a.missed.inWords && a.missed.shown && /^\d+\/\d+$/.test(a.missed.fig) && (/^No word had a wrong key\.$/.test(a.missed.tip) || / words had a wrong key: .+\.$/.test(a.missed.tip)) && !a.missed.face,
+      `R. ${w} px ${theme}, ${kind}: Missed words is in Words, a count such as 4/15 with the words in its tooltip, and not on the card's face`, JSON.stringify(a.missed));
     chk(a.svcOnce, `R. ${w} px ${theme}, ${kind}: the service tally says a total once`, a.svcText);
   }
   chk(errs.length === 0, `R. ${w} px ${theme}: no page errors`, errs.join(" | "));

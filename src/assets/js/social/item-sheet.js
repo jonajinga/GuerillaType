@@ -22,6 +22,11 @@
                        a thing not yet yours (Try on, Buy), yours (Wear
                        or Take off, Sell back, List on the Trading Post),
                        and the steps after each, in the same sheet.
+                       The Supply Depot passes keepOut: it shows only
+                       what is for sale, so a thing bought is not shown
+                       as owned there; the sheet says it is in Your
+                       cache and offers the way there. A thing you own,
+                       pressed there, goes to Your cache.
 
    A spec: { name, pic (html, or a function giving a promise of it),
    wide (a scene, not a square), ring (dashed: only tried on), grade,
@@ -194,7 +199,10 @@ export function mountItemSheet(o) {
     const it = itemById(id);
     const p = getActive();
     if (!it || !p) return;
-    if (owns(p, id)) { ownIt(id); return; }
+    if (owns(p, id)) {
+      if (o.keepOut) location.assign(`/you/cache/#${id}`); else ownIt(id);
+      return;
+    }
     cur = { id, mode: "try" };
     const wearable = IN_PICTURE.has(it.slot);
     const r = tryOn(myWorn(p), id, ownedIds(p));
@@ -289,6 +297,16 @@ export function mountItemSheet(o) {
           : r.reason === "not-sold" ? `${cap(theItem(it))} is not on sale today.`
           : r.reason === "service" ? `${r.text} Nothing was spent.` : "This browser could not save that, so nothing was spent. Try again.";
         core.set({ line, buttons: [{ label: "Close", act: "close" }], focus: "" });
+        return;
+      }
+      if (o.keepOut) {
+        if (o.say) o.say(`Bought ${theItem(it)}. It is in Your cache.`);
+        cur = { id: it.id, mode: "after" };
+        core.show(base(it, {
+          state: "Bought", price: null, priceText: "", line: "It is in Your cache.",
+          buttons: [{ label: "Your cache", href: `/you/cache/#${it.id}` }, { label: "Done", act: "done" }],
+        }));
+        if (o.onChange) o.onChange();
         return;
       }
       if (o.say) o.say(`Bought ${theItem(it)}. It is in your cache.`);

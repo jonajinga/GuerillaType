@@ -157,9 +157,13 @@ export function openKeyboard(e, ctx, said = "") {
     let r;
     try { r = await ctx.buy(it); } finally { busy = false; }
     if (r.ok) {
-      ctx.say(`Bought: the ${low(e.name)}. Put it on your desk, or leave it in your cache.`);
+      /* In the Depot a keyboard bought leaves the shelf: say where it is. */
+      ctx.say(`Bought: the ${low(e.name)}. It is in Your cache.`);
       if (ctx.changed) await ctx.changed();
-      openKeyboard(e, ctx, "Bought.");
+      core.show({
+        ...spec, state: "Bought", price: null, priceText: "", note: "", links: [], line: "It is in Your cache.",
+        buttons: [{ label: "Your cache", href: `/you/cache/#${e.key}` }, { label: "Done", act: "done" }],
+      });
       return;
     }
     core.set({
@@ -179,19 +183,23 @@ export function mountKeyboards(ctx) {
     return SECTIONS.map((s) => {
       const all = entriesOf(s.slot, p);
       if (!all.length) return null;
-      const fresh = all.filter((e) => !e.mine && !e.earn);
+      /* The partners' shelf also holds what you own and is retired: that is not for sale, so it does not count here. */
+      const sale = all.filter((e) => !e.earn && (s.group !== "partners" || forSale(itemById(e.key), new Date())));
+      if (s.group === "partners" && !sale.length) return null;
+      /* Only what is for sale and not yours: what you own is in Your cache. */
+      const fresh = sale.filter((e) => !e.mine);
       /* What is earned and not yet yours waits under See all, with how it is earned (release K8). */
       const later = all.filter((e) => !e.mine && e.earn);
-      return { ...s, shown: [...fresh, ...all.filter((e) => e.mine)], later, state: fresh.length ? `${n(fresh.length)} on sale` : "All owned", sig: all.map((e) => e.key).join(",") };
+      return { ...s, shown: fresh, later, state: !sale.length ? "Nothing on sale today" : !fresh.length ? "Nothing left to buy" : `${n(fresh.length)} on sale`, sig: all.map((e) => e.key).join(",") };
     }).filter(Boolean);
   }
-  /* A card, of the gear's own look: the picture, the name, the price or
-     Owned, and Buy. */
+  /* A card, of the gear's own look: the picture, the name, the price, and
+     Buy. */
   function cardHtml(e) {
     const price = priceOf(e);
-    const state = e.mine ? `<span>Owned</span>` : `${ctx.mark("coin")}<span>${n(price)}</span>`;
-    const buy = e.mine ? "" : `<button type="button" class="btn btn--small depot-item__buy" data-buy-k="${htmlEscape(e.key)}" aria-label="Buy ${htmlEscape(e.name)} for ${n(price)} GuerillaCoin">Buy</button>`;
-    return `<li class="shelf__item depot-item" id="item-${htmlEscape(e.key)}"${e.mine ? " data-owned" : ""}>`
+    const state = `${ctx.mark("coin")}<span>${n(price)}</span>`;
+    const buy = `<button type="button" class="btn btn--small depot-item__buy" data-buy-k="${htmlEscape(e.key)}" aria-label="Buy ${htmlEscape(e.name)} for ${n(price)} GuerillaCoin">Buy</button>`;
+    return `<li class="shelf__item depot-item" id="item-${htmlEscape(e.key)}">`
       + `<button type="button" class="depot-item__btn" data-see-k="${htmlEscape(e.key)}">`
       + `<span class="depot-item__art depot-item__art--scene kb-art" data-kb="${htmlEscape(e.key)}" data-kb-view="card" data-kb-width="140" aria-hidden="true"></span>`
       + `<span class="depot-item__name">${htmlEscape(e.name)}</span>`
@@ -207,6 +215,8 @@ export function mountKeyboards(ctx) {
     const b = ev.target.closest("[data-buy-k], [data-see-k]");
     if (!b || !b.closest("[data-depot-keyboards]")) return;
     const e = findEntry(b.dataset.buyK || b.dataset.seeK);
+    /* Something you own is not shown in the Depot: it is in Your cache. */
+    if (e && e.mine) { location.assign(`/you/cache/#${e.key}`); return; }
     if (e) openKeyboard(e, sheetCtx);
   }, ctx.signal ? { signal: ctx.signal } : undefined);
   return { sections, cardHtml, laterHtml, fill };

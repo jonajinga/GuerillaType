@@ -94,8 +94,12 @@ eleventyExcludeFromCollections: true
 {%- endfor -%}
 {#- The guide's articles (plans/guide-wiki.md, 2.7), one entry each, with
     the topic as the section and "Guide" under the title. A little under
-    a page of the same name, so "games" finds the games first. -#}
+    a page of the same name, so "games" finds the games first. A topic's
+    own article (Games, Stats, Settings) has its name twice, as title and
+    as section, which scores half as much again, so it weighs 0.6: under
+    a page of the same name ("open stats" finds Your stats first), and
+    still above every other article for its name. -#}
 {%- for a in guideWiki.articles -%}
-  {%- set entries = (entries.push({ title: a.title, url: a.url, section: a.topic.title, sub: "Guide", w: 0.9 }), entries) -%}
+  {%- set entries = (entries.push({ title: a.title, url: a.url, section: a.topic.title, sub: "Guide", w: (0.6 if (a.title | lower) == (a.topic.title | lower) else 0.9) }), entries) -%}
 {%- endfor -%}
 {{ { pages: entries, synonyms: searchSynonyms } | dump | safe }}

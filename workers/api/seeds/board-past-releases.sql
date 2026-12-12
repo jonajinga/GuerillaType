@@ -1898,8 +1898,8 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-430' AND title = 'A coach that reads your stats' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'Pages are ready sooner on a phone', 'On a slow connection, pages ask for fewer files and are ready to use sooner, most of all the typing test, lessons, the library, and Settings.', 'live', '["typing-test","lessons","library","settings"]', NULL, NULL, 'release-452', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-452' AND title = 'Pages are ready sooner on a phone');
+  SELECT 'ideas', 'The Supply Depot sells, and Your cache keeps', 'The Supply Depot shows only what is for sale. A thing you buy leaves the shelf and goes to Your cache. Everything you own is in Your cache, where you wear it, place it, or sell it back. A link to a thing you own opens it there. When you try an item on, your picture still wears what you wear, so you can see the two together.', 'live', '["profiles"]', NULL, NULL, 'release-432', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-432' AND title = 'The Supply Depot sells, and Your cache keeps');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
-  WHERE changelog = 'release-452' AND title = 'Pages are ready sooner on a phone' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+  WHERE changelog = 'release-432' AND title = 'The Supply Depot sells, and Your cache keeps' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

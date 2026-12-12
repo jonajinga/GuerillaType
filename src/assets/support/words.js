@@ -88,7 +88,7 @@ export const QUESTIONS = [
   { q: "Does anything change for people who give?", a: "No. Giving buys, unlocks and marks nothing. Every feature stays free for everyone, and nobody can tell who gave." },
   { q: "Why do I see a note at the top of the page?", a: "From Giving Tuesday to December 31 a short note asks for help. Close hides it for the rest of the day. After you give, the thank you page hides it on this device until next December." },
   /* With accounts only: without them, the site has no accounts to ask about. */
-  { q: "Do I need an account?", a: "No. You can give without an account, and an account changes nothing about giving.", accounts: true },
+  { q: "Do I need an account to give?", a: "No. You can give without an account, and an account changes nothing about giving.", accounts: true },
   { q: "Is a gift tax deductible?", a: "No. GuerillaType is not a charity, so a gift is not tax deductible." },
   { q: "What does Ko-fi learn about me?", a: "Only what you give Ko-fi yourself when you give. This site sends nothing to Ko-fi, and Ko-fi sends nothing back to this site." },
 ];

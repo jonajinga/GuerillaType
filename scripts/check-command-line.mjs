@@ -255,7 +255,9 @@ console.log("\nC. Enter applies it, as Settings saves it; D. undo");
     /* The results card's layout (util/results-layout.js): a preset, and
        then a part shown, which makes the layout Custom. */
     ["results card minimal", "Layout of the results card: Minimal", (x) => x.preferences.resultsCard === "minimal"],
-    ["missed words", "Missed words on the results card: on", (x) => x.preferences.resultsCard === "custom" && Array.isArray(x.preferences.cardParts) && x.preferences.cardParts.includes("missed") && x.preferences.cardParts.includes("time:off")],
+    /* Missed words was a part until December 12, 2026; it is a row of
+       the Words section now, so Consistency stands in. */
+    ["consistency on the results card", "Consistency on the results card: on", (x) => x.preferences.resultsCard === "custom" && Array.isArray(x.preferences.cardParts) && x.preferences.cardParts.includes("consistency") && x.preferences.cardParts.includes("time:off")],
   ];
   for (const [q, want, ok] of steps) {
     await openSearch(p);
@@ -292,10 +294,10 @@ console.log("\nC. Enter applies it, as Settings saves it; D. undo");
     speed: document.getElementById("set-live-wpm").checked, stop: document.getElementById("pref-stopOnError").checked, mode: document.getElementById("pref-stopOnErrorMode").value,
     auto: document.getElementById("pref-autoAdvance-time").checked, hl: document.getElementById("pref-highlightWord").value === "current",
     shape: document.getElementById("pref-keyboardShape").value, font: document.getElementById("pref-typingFont").value,
-    card: document.getElementById("pref-resultsCard").value, missed: document.getElementById("pref-cardShow-missed").checked,
+    card: document.getElementById("pref-resultsCard").value, consistency: document.getElementById("pref-cardShow-consistency").checked,
   }));
   chk(s.layout === "dvorak" && s.blind && s.speed && s.stop && s.mode === "letter" && s.auto && s.hl && s.shape === "split" && s.font === "fira-code"
-    && s.card === "custom" && s.missed, "Settings shows each value the command line saved", JSON.stringify(s));
+    && s.card === "custom" && s.consistency, "Settings shows each value the command line saved", JSON.stringify(s));
 
   /* On the Settings page itself, the control follows at once, and its
      changed marker. */

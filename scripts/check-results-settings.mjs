@@ -23,8 +23,12 @@
      E. Every control changes the preview as it changes the card: each
         layout, each part's switch, a move, the top row's places and each
         section's switch.
-     F. XP change, shown, is the card's own XP line (stats/xp-view.js),
-        centered, and its gain is said once: the earned row says it.
+     F. XP and Missed words are not parts (the owner, December 12, 2026:
+        "XP belongs in the earned section of the results card and missed
+        words belongs in the word section"): the parts list has neither,
+        the preview's face has neither, its Earned section has the XP
+        tally once, and its Words section has Missed words as 4/15, the
+        words in its tooltip, on one line.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-results-settings.mjs
           (npm run results-settings; needs _site served) */
@@ -189,23 +193,29 @@ for (const [w, theme] of [[390, "dark"], [1440, "light"]]) {
   await p.selectOption("#pref-resultsCard", "everything");
   await p.waitForTimeout(200);
   const ev = await shape();
-  chk(ev.layout === "everything" && JSON.stringify(ev.side) === '["accuracy","time","errors"]' && JSON.stringify(ev.numbers) === '["raw","consistency"]' && ["numbers", "xp", "missed", "actions", "details"].every((x) => ev.parts.includes(x)),
+  chk(ev.layout === "everything" && JSON.stringify(ev.side) === '["accuracy","time","errors"]' && JSON.stringify(ev.numbers) === '["raw","consistency"]' && ["numbers", "actions", "details"].every((x) => ev.parts.includes(x)) && !ev.parts.some((x) => x === "xp" || x === "missed"),
     `E. ${w} px: Everything shows every part, as on the card`, JSON.stringify(ev));
-  /* F. The XP line. */
+  /* F. XP in Earned, Missed words in Words, neither a part. */
   const xp = await p.evaluate(() => {
     const card = document.querySelector("#card-preview .results--preview");
-    const line = card.querySelector('[data-part="xp"] .results__xp');
-    const gain = line && line.querySelector(".results__xp-gain");
-    const change = line && line.querySelector(".results__xp-change");
-    const c = card.getBoundingClientRect(), l = gain ? gain.getBoundingClientRect() : null;
-    return { text: gain ? gain.textContent : "", shown: gain ? gain.innerText : "", changeShown: !!change && change.checkVisibility(), earnedXp: !!card.querySelector('.results__head [data-earned="compass"]'), centered: l ? Math.abs((l.left + l.right) / 2 - (c.left + c.right) / 2) <= 3 : false, meter: !!line && !!line.querySelector(".xp-meter") };
+    const earned = card.querySelector('.results__section[data-section="earned"]');
+    const words = card.querySelector('.results__section[data-section="words"]');
+    const missed = words && [...words.querySelectorAll(".results__row")].find((r) => (r.querySelector(".results__row-title") || {}).textContent === "Missed words");
+    const fig = missed && missed.querySelector(".results__figure");
+    return {
+      rows: [...document.querySelectorAll("#card-parts .card-part")].map((r) => r.dataset.part),
+      face: !!card.querySelector('.results__parts > [data-part="xp"], .results__parts > [data-part="missed"], .results__parts > * > .results__xp, .results__missed-word'),
+      xpInEarned: earned ? earned.querySelectorAll('[data-tally="compass"], .results__figure').length : 0,
+      xpElsewhere: [...card.querySelectorAll('[data-tally="compass"]')].filter((x) => !earned || !earned.contains(x)).length,
+      fig: fig ? fig.textContent : "", tip: fig ? fig.getAttribute("data-tip") : "",
+    };
   });
-  chk(/^XP 7,400, up 40\.$/.test(xp.text) && xp.meter, `F. ${w} px: XP change is the card's own XP line, with its level bar`, JSON.stringify(xp));
-  chk(xp.earnedXp && !xp.changeShown && xp.shown === "XP 7,400.", `F. ${w} px: its gain is said once, by the earned row`, JSON.stringify(xp));
-  chk(xp.centered, `F. ${w} px: and it is centered on the card`, JSON.stringify(xp));
+  chk(!xp.rows.includes("xp") && !xp.rows.includes("missed") && xp.rows.length === 8 && !xp.face, `F. ${w} px: XP change and Missed words are not parts, in the list or on the preview's face`, JSON.stringify(xp));
+  chk(xp.xpInEarned === 1 && xp.xpElsewhere === 0, `F. ${w} px: the preview's Earned section says XP once, and nothing else does`, JSON.stringify(xp));
+  chk(xp.fig === "4/15" && /^4 of 15 words had a wrong key: which, their, every, might\.$/.test(xp.tip), `F. ${w} px: its Words section has Missed words, 4/15, the words in its tooltip`, JSON.stringify(xp));
 
   /* Each part's switch and a move. */
-  for (const id of ["xp", "missed", "actions", "details"]) {
+  for (const id of ["consistency", "actions", "details"]) {
     await p.click(`label.toggle:has(#pref-cardShow-${id})`);
     await p.waitForTimeout(150);
     const s = await shape();
@@ -213,11 +223,14 @@ for (const [w, theme] of [[390, "dark"], [1440, "light"]]) {
     await p.click(`label.toggle:has(#pref-cardShow-${id})`);
     await p.waitForTimeout(150);
   }
+  /* Details, moved up above the actions (with XP change and Missed
+     words gone, Actions moved up lands among the numbers, which split
+     round it, so Details is the part that shows a move plainly). */
   const before = (await shape()).parts;
-  await p.click('#card-parts .card-part[data-part="actions"] [data-move="-1"]');
+  await p.click('#card-parts .card-part[data-part="details"] [data-move="-1"]');
   await p.waitForTimeout(150);
   const after = (await shape()).parts;
-  chk(after.indexOf("actions") === before.indexOf("actions") - 1 || (after.indexOf("actions") < before.indexOf("actions")), `E. ${w} px: moving Actions up moves it up the preview`, JSON.stringify([before, after]));
+  chk(after.indexOf("details") === before.indexOf("details") - 1 && after.indexOf("details") < after.indexOf("actions"), `E. ${w} px: moving Details up moves it up the preview, above the actions`, JSON.stringify([before, after]));
   await p.selectOption("#pref-cardHead1", "errors");
   await p.waitForTimeout(150);
   chk((await shape()).title === "errors", `E. ${w} px: the first number of the top row is the preview's large one`);
