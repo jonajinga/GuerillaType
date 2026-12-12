@@ -56,6 +56,12 @@ export function rimLine(d, c, w = 2) {
   const id = `§r${hash(d + w)}`;
   return `<clipPath id="${id}"><path d="${d}"/></clipPath>` + line(d, rimOf(c), w < 2 ? 4.8 : 3.8, `clip-path="url(#${id})"`);
 }
+/* Marks kept inside a shape: a pattern on cloth, a scene in a frame. */
+export function inside(d, marks) {
+  if (!marks) return "";
+  const id = `§c${hash(d)}`;
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${marks}</g>`;
+}
 /* A filled form in the family's line, with its rim light when it is dark. */
 export const form = (d, fill, w = 2) => p(d, fill) + rimLine(d, fill, w) + p(d, "none", ol(w));
 /* A cord, a wire or a rim: the color over a wider dark line, so it is

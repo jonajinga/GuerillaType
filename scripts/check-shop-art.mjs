@@ -36,10 +36,11 @@
         least 30 percent of the painted pixels are 3:1 against the ground.
    The build (SITE_DIR, default _site, served at BASE_URL), in whichever
    mode it was made:
-     J. On the Shop and in Your items, every keyboard card's drawing is
-        the portrait from the generated file, hidden from a screen reader
-        with the item's name beside it, never focusable, with no id twice
-        on a page; and the Trading Post asks for the same portrait.
+     J. On the Shop and in Your items, the card of every item that has a
+        portrait shows it, as the generated file has it, hidden from a
+        screen reader with the item's name beside it, never focusable,
+        with no id twice on a page; and the Trading Post asks for the
+        same portrait.
 
    Usage: node scripts/check-shop-art.mjs
           BASE_URL=http://127.0.0.1:8765 node scripts/check-shop-art.mjs */
@@ -186,11 +187,15 @@ else {
   await page.setContent("<!doctype html><title>shop-art</title>");
   const grounds = [GROUNDS.light.page, GROUNDS.light.card, GROUNDS.dark.page, GROUNDS.dark.card];
   const items = IDS.map((id) => ({ id, kind: SHOP_ART[id].kind, s96: svgOf(art(id), 96, "g"), s48: svgOf(art(id), 48, "h"), s24: svgOf(art(id), 24, "i") }));
+  /* A drawing must be well-formed XML, which a page is more forgiving about than a picture file is. */
+  const broken = await page.evaluate((items) => items.filter((it) => [it.s96, it.s24].some((s) => new DOMParser().parseFromString(s, "image/svg+xml").querySelector("parsererror"))).map((it) => it.id), items);
+  chk(broken.length === 0, "every drawing is well-formed", few(broken));
+  if (broken.length) { await browser.close(); console.log(`\n${fails} failed`); process.exit(1); }
   const out = await page.evaluate(async ({ items, grounds }) => {
     const pixels = async (svg, size) => {
       const img = new Image();
       img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-      await img.decode();
+      try { await img.decode(); } catch { throw new Error(`a drawing is not well formed: ${svg.slice(0, 120)}`); }
       const c = document.createElement("canvas");
       c.width = c.height = size;
       const g = c.getContext("2d", { willReadFrequently: true });
@@ -251,54 +256,62 @@ else {
   const cacheFile = ["you/items/index.html", "you/cache/index.html"].find((f) => existsSync(join(SITE, f)));
   const tp = readFileSync(join(ROOT, "src/assets/js/panels/trading-post.js"), "utf8");
   console.log("\n## J. The build");
-  chk(/data-kb-view="portrait"/.test(tp) && !/data-kb-view="card"/.test(tp), "the Trading Post's listings ask for a keyboard's portrait");
+  chk(/data-kb-view="portrait"/.test(tp) && !/data-kb-view="card"/.test(tp) && /hasPortrait\(id\) \? portraitMark\(id, size\)/.test(tp), "the Trading Post's listings ask for the portrait of a keyboard and of anything else that has one");
   if (!B || !shopFile) console.log(`  (${!shopFile ? "no built site" : "no BASE_URL"}: the pages are not opened)`);
   else {
     const errors = [];
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1, serviceWorkers: "block" });
     const p = await ctx.newPage();
     p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
-    const own = ["keyboard-form-60", "keyboard-cable-red", "keyboard-caps-navy", "keyboard-voice-typewriter"];
+    const own = ["keyboard-form-60", "keyboard-cable-red", "keyboard-caps-navy", "keyboard-voice-typewriter", "head-beret-navy", "face-aviators", "neck-compass", "back-canteen"];
     await p.goto(`${B}/privacy/`, { waitUntil: "load" });
     await p.evaluate(async (own) => {
       const m = await import("/assets/js/profiles.js");
       m.updateActive((x) => { x.depot = { bought: Object.fromEntries(own.map((id) => [id, { at: new Date(Date.now() - 86400000).toISOString(), price: 50 }])), banked: {}, drops: {} }; return x; });
     }, own);
-    /* What a page's keyboard cards hold: the id, the drawing as written, how it is marked, and the name beside it. */
-    const cards = () => p.evaluate(() => [...document.querySelectorAll('[data-kb][data-kb-view="portrait"]')].map((el) => {
+    /* A card is a place a page marks for an item's drawing: a keyboard's, a shelf's, a row's or the stock list's. */
+    const MARK = "[data-kb], [data-art], [data-shop-art]";
+    const cards = () => p.evaluate((MARK) => [...document.querySelectorAll(MARK)].map((el) => {
       const svg = el.querySelector("svg"), row = el.closest("li, button, a");
-      return { id: el.dataset.kb, inner: svg ? svg.innerHTML : "", box: svg ? svg.getAttribute("viewBox") : "", hidden: !!svg && (svg.getAttribute("aria-hidden") === "true" || el.getAttribute("aria-hidden") === "true"), focus: svg ? svg.getAttribute("focusable") : "", tab: !!svg && svg.hasAttribute("tabindex"), name: row ? row.textContent.trim().slice(0, 80) : "" };
-    }));
+      return { id: el.dataset.kb || el.dataset.art || el.dataset.shopArt, old: el.dataset.kb ? el.dataset.kbView !== "portrait" : false, portrait: !!svg && svg.classList.contains("shop-art"), inner: svg ? svg.innerHTML : "", box: svg ? svg.getAttribute("viewBox") : "", hidden: !!svg && (svg.getAttribute("aria-hidden") === "true" || el.getAttribute("aria-hidden") === "true"), focus: svg ? svg.getAttribute("focusable") : "", tab: !!svg && svg.hasAttribute("tabindex"), name: row ? row.textContent.trim().slice(0, 80) : "" };
+    }), MARK);
+    const settle = () => p.waitForFunction((MARK) => { const m = [...document.querySelectorAll(MARK)].filter((el) => !el.closest("[hidden]")); return m.length > 0 && m.every((el) => el.querySelector("svg")); }, MARK, { timeout: 15000 }).catch(() => {});
     const twice = () => p.evaluate(() => { const ids = [...document.querySelectorAll("[id]")].map((e) => e.id); return ids.filter((id, i) => ids.indexOf(id) !== i).slice(0, 4); });
     /* The browser writes a drawing back with its own spelling of a tag, so both sides are read the same way. */
-    const norm = (s) => s.replace(/\s*\/>/g, ">").replace(/<\/(path|rect|circle|ellipse|use|stop)>/g, "").replace(/p\d+-/g, "§").replace(/\s+/g, " ").trim();
-    const same = (c) => SHOP_ART[c.id] && norm(c.inner) === norm(SHOP_ART[c.id][c.box === "0 0 24 24" ? 24 : 48]);
-    const hold = (where, list, want) => {
-      chk(list.length >= want, `${where}: ${list.length} keyboard cards are drawn`, `wanted at least ${want}`);
-      const off = list.filter((c) => !same(c)).map((c) => c.id);
+    const norm = (s) => s.replace(/\s*\/>/g, ">").replace(/<\/(path|rect|circle|ellipse|use|stop|image)>/g, "").replace(/\b(?:p|sp)\d+-/g, "§").replace(/\s+/g, " ").trim();
+    const same = (c) => norm(c.inner) === norm(SHOP_ART[c.id][c.box === "0 0 24 24" ? 24 : 48]);
+    /* Every card of an item that has a portrait must show it; `want` is how many such cards the page should hold. */
+    const hold = (where, all, want) => {
+      const list = all.filter((c) => SHOP_ART[c.id]);
+      chk(list.length >= want, `${where}: ${list.length} cards of things with a portrait`, `wanted at least ${want}`);
+      const old = list.filter((c) => !c.portrait || c.old).map((c) => c.id);
+      chk(old.length === 0, `${where}: none is left on its old drawing`, few(old));
+      const off = list.filter((c) => c.portrait && !same(c)).map((c) => c.id);
       chk(off.length === 0, `${where}: each card's drawing is its portrait from the generated file`, few(off));
-      const loud = list.filter((c) => !c.hidden || c.focus !== "false" || c.tab || !c.name).map((c) => c.id);
+      const loud = list.filter((c) => c.portrait && (!c.hidden || c.focus !== "false" || c.tab || !c.name)).map((c) => c.id);
       chk(loud.length === 0, `${where}: each is hidden from a screen reader with the item's name beside it, and never focusable`, few(loud));
     };
+    const kinds = (test) => IDS.filter((id) => test(SHOP_ART[id].kind)).length;
 
+    /* The shelves hold what is for sale today and not yet owned (release 432); what is earned waits under See all, and a seasonal thing waits for its season. */
+    const { ITEMS, forSale, FEATS } = await import("../src/assets/js/engine/depot.js");
+    const onSale = (test) => ITEMS.filter((it) => SHOP_ART[it.id] && test(SHOP_ART[it.id].kind) && !own.includes(it.id) && !FEATS[it.id] && forSale(it, new Date())).length;
     await p.goto(`${B}/${shopFile.replace("index.html", "")}`, { waitUntil: "load" });
     await p.waitForSelector(".depot-sec", { timeout: 15000 }).catch(() => {});
-    const part = await p.$('[data-part="keyboards"]');
-    if (part) await part.click();
-    await p.evaluate(() => { for (const d of document.querySelectorAll("[data-depot-keyboards] details")) d.open = true; });
-    await p.waitForFunction(() => { const m = [...document.querySelectorAll('[data-depot-keyboards] [data-kb][data-kb-view="portrait"]')]; return m.length > 0 && m.every((el) => el.querySelector("svg")); }, null, { timeout: 15000 }).catch(() => {});
-    const shop = await cards();
-    /* The shelves hold what is for sale and not yet owned (release 432); what is earned waits under See all. */
-    hold("the Shop", shop, IDS.filter((id) => SHOP_ART[id].kind.startsWith("keyboard-")).length - own.length - 3);
-    const old = await p.evaluate(() => document.querySelectorAll('[data-depot-keyboards] [data-kb]:not([data-kb-view="portrait"])').length);
-    chk(old === 0, "the Shop: no keyboard card is left on its old drawing", old);
-    chk((await twice()).length === 0, "the Shop: no id is used twice on the page", (await twice()).join(", "));
+    for (const [part, test] of [["you", (k) => !k.startsWith("keyboard-")], ["keyboards", (k) => k.startsWith("keyboard-")]]) {
+      const tab = await p.$(`[data-part="${part}"]`);
+      if (tab) await tab.click();
+      await p.evaluate(() => { for (const d of document.querySelectorAll("details.depot-sec")) if (!d.closest("[hidden]")) d.open = true; });
+      await settle();
+      const shown = (await cards()).filter((c) => SHOP_ART[c.id] && test(SHOP_ART[c.id].kind));
+      if (kinds(test)) hold(`the Shop, ${part === "you" ? "You" : "Keyboards"}`, shown, onSale(test));
+      chk((await twice()).length === 0, `the Shop, ${part === "you" ? "You" : "Keyboards"}: no id is used twice on the page`, (await twice()).join(", "));
+    }
 
     if (cacheFile) {
       await p.goto(`${B}/${cacheFile.replace("index.html", "")}`, { waitUntil: "load" });
-      await p.waitForFunction(() => { const m = [...document.querySelectorAll('[data-kb][data-kb-view="portrait"]')]; return m.length > 0 && m.every((el) => el.querySelector("svg")); }, null, { timeout: 15000 }).catch(() => {});
-      const mine = await cards();
-      hold("Your items", mine, own.length);
+      await settle();
+      hold("Your items", await cards(), own.filter((id) => SHOP_ART[id]).length);
       chk((await twice()).length === 0, "Your items: no id is used twice on the page", (await twice()).join(", "));
     } else chk(false, "Your items is built");
     chk(errors.length === 0, "no page raised an error", errors.slice(0, 2).join(" | "));

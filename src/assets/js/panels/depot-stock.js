@@ -27,6 +27,7 @@ import { entriesOf as qEntries, findEntry as qFind, openQuarters, drawEntry, pri
 import { allEntries as kEntries, openKeyboard, priceOf as kPrice } from "./depot-keyboards.js";
 import { parsePicture } from "../og/picture.js";
 import { loadDepotItems, itemArtLoaded, outfitSvgLoaded } from "../og/outfit-lazy.js";
+import { hasPortrait, portraitSvg } from "../util/shop-portrait.js";
 import { flagSrc } from "../og/flags.js";
 import { flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
@@ -90,7 +91,7 @@ function wearer() {
   const p = getActive(), pic = parsePicture(p && p.preferences && p.preferences.picture);
   return pic && pic.kind === "mark" ? { who: pic.who, face: pic.face, band: pic.band } : { who: "gorilla", face: "original", band: "own" };
 }
-const drawItem = async (id, o = {}) => { await loadDepotItems([id]); return itemArtLoaded(id, { ...wearer(), cut: "head", tight: true, ...o }); };
+const drawItem = async (id, o = {}) => { if (hasPortrait(id)) return portraitSvg(id, o.size || 112); await loadDepotItems([id]); return itemArtLoaded(id, { ...wearer(), cut: "head", tight: true, ...o }); };
 const drawWorn = async (worn, o = {}) => { await loadDepotItems(worn); return outfitSvgLoaded({ ...wearer(), cut: "head", worn, ...o }); };
 
 function start(root, opts, scope) {

@@ -26,6 +26,7 @@ import { GRADE_NAMES, LISTING_CAP, arrivesText, audienceText, cooldownText, numb
 import { codenameNode, codenameText } from "../social/rank-tag.js";
 import { parsePicture } from "../og/picture.js";
 import { itemArtSvg } from "../og/outfit.js";
+import { hasPortrait, portraitSvg, portraitMark, fillPortraits } from "../util/shop-portrait.js";
 import { fold, openTradingPost } from "../social/trade-sync.js";
 import { sheetCore, whereOfGear } from "../social/item-sheet.js";
 import { infoOfKey, drawEntry } from "./depot-quarters.js";
@@ -68,10 +69,11 @@ function start(root, opts, scope) {
      keyboards/draw.js, after the row is. */
   const art = (id, size, seed) => (isQ(id) ? `<span class="qart" data-qkey="${htmlEscape(id)}" data-qsize="${size}"></span>`
     : isKeyboardId(id) ? `<span class="kb-art trading-row__kb" data-kb="${htmlEscape(id)}" data-kb-view="portrait" data-kb-width="${Math.min(size, 120)}"></span>`
-    : itemArtSvg(id, { ...wearer(), cut: "head", size, seed, tight: true }));
-  const picOf = (id, size, seed) => (isQ(id) ? async () => { const e = infoOfKey(id); return e ? drawEntry(e, size) : ""; } : isKeyboardId(id) ? () => sheetPic(id) : () => art(id, size, seed));
+    : hasPortrait(id) ? portraitMark(id, size) : itemArtSvg(id, { ...wearer(), cut: "head", size, seed, tight: true }));
+  const picOf = (id, size, seed) => (isQ(id) ? async () => { const e = infoOfKey(id); return e ? drawEntry(e, size) : ""; } : isKeyboardId(id) ? () => sheetPic(id) : hasPortrait(id) ? () => portraitSvg(id, size) : () => art(id, size, seed));
   const fillQ = (host) => {
     fillKeyboards(host);
+    fillPortraits(host);
     for (const span of host.querySelectorAll("[data-qkey]")) {
       const e = infoOfKey(span.dataset.qkey);
       if (e) drawEntry(e, Number(span.dataset.qsize) || 96).then((svg) => { if (span.isConnected) { span.innerHTML = svg; span.removeAttribute("data-qkey"); } });

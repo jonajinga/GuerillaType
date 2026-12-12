@@ -27,6 +27,11 @@ export function rimLine(d, c, w = 2) {
   const id = `§r${hash(d + w)}`;
   return `<clipPath id="${id}"><path d="${d}"/></clipPath>` + line(d, rimOf(c), w < 2 ? 4.8 : 3.8, `clip-path="url(#${id})"`);
 }
+export function inside(d, marks) {
+  if (!marks) return "";
+  const id = `§c${hash(d)}`;
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${marks}</g>`;
+}
 export const form = (d, fill, w = 2) => p(d, fill) + rimLine(d, fill, w) + p(d, "none", ol(w));
 export const cord = (d, c, w = 1.8, edge = 2) => line(d, EDGE, w + edge) + (isDark(c) ? line(d, rimOf(c), w) + line(d, c, Math.max(0.5, w - 1.3)) : line(d, c, w));
 export const grad = (id, stops, x2 = 1, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops.map((c, i) => `<stop offset="${f(i / (stops.length - 1))}" stop-color="${c}"/>`).join("")}</linearGradient>`;

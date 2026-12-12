@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 471: Hats, glasses, and gear shown as things (2026-12-12)
+
+Release B of plans/shop-items.md. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- `art/shop/gear.mjs` draws the 56 portraits of the Head, Face, Neck and Back shelves by hand from the kit: 17 hats, 15 things for the face, 13 for the neck, 11 for the back. Things that come in kinds share one drawing with colors as data (four berets, three brimmed hats, two monocles, three face paints, five scarves, two medals, two bandoliers, two pack straps, two antennas). Face paint is drawn as its tin, and glowing eyes as the mask they glow through, since neither can lie on a table as it is worn.
+- A shelf's card, a row in the list of what a person owns, the stock list and a Trading Post listing show the portrait (`util/shop-portrait.js`, which loads one file of drawing code for a kind when a page first asks). The item's sheet shows the portrait when the thing is seen alone, and the picture with the thing worn when it is tried on, as before. Trying on is unchanged, and the worn drawings are untouched.
+- The kit gains `inside()`, which keeps a pattern inside its cloth.
+- The gate: `shop-art` holds the 105 portraits so far, and its page check now covers every card of a thing that has a portrait, on the You shelves as well as the Keyboards shelves. It also says which drawing is not well formed, after a stripe written with one attribute twice drew in a page and not as a picture. The list of those still to draw goes from 549 to 493.
+
 ## Release 470: Keyboard parts shown as the parts they are (2026-12-12)
 
 Release A of plans/shop-items.md (the owner approved the plan as recommended on December 12, 2026). The release number is a placeholder; the coordinating session renumbers it at ship.
