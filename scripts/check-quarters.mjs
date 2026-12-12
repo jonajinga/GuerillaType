@@ -557,7 +557,11 @@ if (B && built) {
   const errors = [];
   const cors = API ? { "access-control-allow-origin": new URL(B).origin, "access-control-allow-credentials": "true", "access-control-allow-headers": "Content-Type", "access-control-allow-methods": "GET,POST,PUT,DELETE" } : {};
   const json = (r, body, status = 200) => r.fulfill({ status, contentType: "application/json", headers: cors, body: JSON.stringify(body) });
-  /* Twelve supply drops of 25 coins (the run's own earning, engine/depot.js)
+  /* Twenty supply drops, 500 coins, since December 12, 2026: enough for the
+     Hut (250) and the Treehouse village (150) with nothing from the missions,
+     so no step rests on which missions the day happens to hold. With twelve
+     the gate failed on December 12 on a build that passed on December 11.
+     Before that: twelve supply drops of 25 coins (the run's own earning, engine/depot.js)
      leave the profile enough after the Hut for the Treehouse village (150).
      The missions' share changes with the date (which daily missions the
      seeded runs happen to meet): on December 8, 2026 it came to 150, so
@@ -579,7 +583,7 @@ if (B && built) {
         x.achievements = achievements;
         if (testBests) x.testBests = testBests;
         if (reading) x.reading = reading;
-        x.depot = { bought: Object.fromEntries(own.map((id) => [id, { at: new Date(now.getTime() - 86400000).toISOString(), price: 50 }])), banked: {}, drops: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => [f.localDayIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 9)), { n: 25, at: new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 9).toISOString() }])) };
+        x.depot = { bought: Object.fromEntries(own.map((id) => [id, { at: new Date(now.getTime() - 86400000).toISOString(), price: 50 }])), banked: {}, drops: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map((n) => [f.localDayIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 9)), { n: 25, at: new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 9).toISOString() }])) };
         x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal", quarters: { places, ...(pets ? { pets } : {}), ...quarters }, ...(keyboard ? { keyboard } : {}) };
         return x;
       });
