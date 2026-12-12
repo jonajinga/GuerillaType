@@ -59,3 +59,26 @@ Written December 11, 2026, for release 434 (placeholder; order 462). It answers 
 
 1. **Public modules as a fixed list** (recommended), against making every module an entry. Making every module an entry would keep every address but leaves the files almost as many as now.
 2. **Source maps.** The repository is public, so linking maps costs a visitor nothing (only the developer tools fetch them) and keeps an error's line readable in a report. I recommend writing them.
+
+## 8. What was built (December 12, 2026)
+
+Phases 1 and 2 together, on `task/load-r2`, as release 452 (placeholder). Where it differs from the sections above:
+
+- **No public modules list.** The gates import modules by path without the build's `?v=` (about 870 times against 2), so the page's copy of a module and the gate's have always been two. Every module that is not an entry is therefore copied as written, at its own address, as before; the gates see what they saw. Entries are the addresses the site itself names, and those its scripts build as they run.
+- **The bundle is on by default** in a build, off under `--serve`, and off with `GT_BUNDLE=0`.
+- **The budget gate** (section 4) is not built yet: the numbers below say the ceilings are worth setting once the split is better.
+
+What it gave, at 390 px with four times slower CPU and slow 4G, cold, two samples of three:
+
+| Page | Scripts ready (s) | Script files | Script kB | First paint (s) |
+|---|---|---|---|---|
+| Home | 5.0 to 4.4 | 249 to 193 | 682 to 625 | 0.91 to 0.90 |
+| Lessons | 3.3 to 2.8 | 109 to 89 | 277 to 258 | 0.82 to 0.83 |
+| A poem | 3.2 to 2.5 | 102 to 88 | 257 to 243 | 0.75 to 0.83 |
+| Settings | 3.0 to 2.3 | 161 to 112 | 422 to 379 | 0.82 to 0.88 |
+| Stats | 4.4 to 4.2 | 187 to 168 | 485 to 461 | 0.97 to 1.05 |
+| Pay book | 2.8 to 2.7 | 98 to 76 | 292 to 270 | 0.81 to 0.89 |
+
+**Why the files are still many.** esbuild puts a module in a chunk of its own for each different set of entries that reach it. A page's own code is shared with the parts it loads later (`main.js` alone loads 63 of them as they are needed), so the page's code is split by which of those parts share each module, and `main.js` alone comes to 35 files. esbuild cannot know that those parts always come after the page. Making every part also import the whole shell (what `main.js` loads on every page) did not help, because twelve of the shell's modules are entries themselves (inline page scripts import `profiles.js` and others by address), and joining them would make import cycles whose order of running cannot be promised.
+
+**Recommendation, for the owner.** Rollup (MIT, build time only, no runtime) keeps a module with the page when every part that shares it is loaded only after the page, which is the case here; it would bring a page to its entry and a handful of chunks. It is a new dependency, so it is the owner's choice. Without it, this release keeps its gain (scripts ready 0.2 to 0.8 seconds sooner) and the rest of F1 (section 6, phase 3: load tooltips, the share sheet, search and the picture menu's windows on first use) is the next step.

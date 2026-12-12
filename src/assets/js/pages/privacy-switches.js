@@ -10,16 +10,16 @@
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 
 const SWITCHES = [
-  { id: "privacy-discover", read: (m) => m.getDiscoverOn, write: (m) => m.setDiscoverOn, api: "../net/social-api.js" },
-  { id: "privacy-open-listed", read: (m) => m.getOpenListing, write: (m) => m.setOpenListing, api: "../net/inbox-api.js" },
+  { id: "privacy-discover", read: (m) => m.getDiscoverOn, write: (m) => m.setDiscoverOn, api: () => import("../net/social-api.js") },
+  { id: "privacy-open-listed", read: (m) => m.getOpenListing, write: (m) => m.setOpenListing, api: () => import("../net/inbox-api.js") },
   /* Release 403: Rematches from people I dueled (GET and PUT /duels/rematches). */
-  { id: "privacy-rematch-any", read: (m) => m.getRematchAny, write: (m) => m.setRematchAny, api: "../net/inbox-api.js" },
+  { id: "privacy-rematch-any", read: (m) => m.getRematchAny, write: (m) => m.setRematchAny, api: () => import("../net/inbox-api.js") },
   /* Release 417: Keep my duel record (GET and PUT /duels/recording). */
-  { id: "privacy-duel-record", read: (m) => m.getDuelRecording, write: (m) => m.setDuelRecording, api: "../net/inbox-api.js" },
+  { id: "privacy-duel-record", read: (m) => m.getDuelRecording, write: (m) => m.setDuelRecording, api: () => import("../net/inbox-api.js") },
   /* Release 418: Let others duel my daily run (GET and PUT /duels/daily/sharing). */
-  { id: "privacy-daily-duel", read: (m) => m.getDailySharing, write: (m) => m.setDailySharing, api: "../net/inbox-api.js" },
+  { id: "privacy-daily-duel", read: (m) => m.getDailySharing, write: (m) => m.setDailySharing, api: () => import("../net/inbox-api.js") },
   /* Release 270: Show my season honors, the switch on Your public page. */
-  { id: "privacy-honors", read: (m) => m.getMyHonors, write: (m) => m.setHonorsPublic, api: "../net/lb-api.js" },
+  { id: "privacy-honors", read: (m) => m.getMyHonors, write: (m) => m.setHonorsPublic, api: () => import("../net/lb-api.js") },
 ];
 
 export function mountPrivacySwitches({ signal } = {}) {
@@ -32,7 +32,7 @@ export function mountPrivacySwitches({ signal } = {}) {
     if (!session) return;
     for (const s of found) {
       try {
-        const m = await import(s.api);
+        const m = await s.api();
         const r = await s.read(m)();
         if (mine !== seq) return;
         s.el.checked = !!(r && r.on);
@@ -44,7 +44,7 @@ export function mountPrivacySwitches({ signal } = {}) {
     s.el.addEventListener("change", async () => {
       const want = s.el.checked;
       s.el.disabled = true;
-      try { await s.write(await import(s.api))(want); }
+      try { await s.write(await s.api())(want); }
       catch { s.el.checked = !want; }
       finally { s.el.disabled = false; }
     }, { signal });

@@ -1117,6 +1117,23 @@ export default function (eleventyConfig) {
   // rows under it moved on the first visit after every release (audit
   // of December 11, 2026, F5).
   const YOU_HEAD_VERSION = crypto.createHash("sha256").update(fs.readFileSync("src/_includes/partials/you/header.njk")).digest("hex").slice(0, 12);
+  /* The scripts, bundled (scripts/lib/js-bundle.mjs, plans/bundling.md,
+     release 452): written to .cache/js-bundle before the pages, so the
+     preload lists (scripts/lib/module-graph.mjs) are read from its
+     manifest, and put in _site/assets/js after the copy of the source
+     (eleventy.after, below). A build only: --serve gives the modules as
+     they are written, and GT_BUNDLE=0 builds without the bundle, for a
+     fault to be checked against the old way. A failure stops the build. */
+  eleventyConfig.on("eleventy.before", async ({ runMode } = {}) => {
+    delete process.env.GT_BUNDLED;
+    if (!(runMode === "build" || runMode == null) || process.env.GT_BUNDLE === "0") return;
+    const { bundle } = await import("./scripts/lib/js-bundle.mjs");
+    const t = Date.now();
+    const m = await bundle();
+    process.env.GT_BUNDLED = "1";
+    const outs = Object.keys(m.outputs);
+    console.log(`[11ty:js-bundle] ${Object.keys(m.entries).length} entries, ${outs.filter((o) => o.startsWith("chunks/")).length} chunks, in ${Date.now() - t} ms`);
+  });
   eleventyConfig.addGlobalData("youHeadVersion", () => YOU_HEAD_VERSION);
 
   // Expose the build version to post-build scripts (postbuild npm
@@ -1175,6 +1192,15 @@ export default function (eleventyConfig) {
         }
       }
     }
+    /* The bundle over the copy of the source (see eleventy.before): each
+       entry replaces its module at the same address, and the chunks are
+       added. A module that is not an entry stays as it is written. The
+       manifest goes beside the build for the gates (.js-bundle.json). */
+    if (process.env.GT_BUNDLED === "1") {
+      const { OUT_DIR, MANIFEST } = await import("./scripts/lib/js-bundle.mjs");
+      fs.cpSync(OUT_DIR, path.resolve("_site/assets/js"), { recursive: true });
+      fs.copyFileSync(MANIFEST, path.resolve("_site/.js-bundle.json"));
+    }
     // Versioner runs INSIDE the eleventy.after hook so it executes
     // no matter how the build is invoked (npm run build, npx
     // @11ty/eleventy directly, or whatever Cloudflare Pages decides
@@ -1185,13 +1211,15 @@ export default function (eleventyConfig) {
       const { readdir, readFile, writeFile } = await import("node:fs/promises");
       const { join, resolve } = await import("node:path");
       const ROOT = resolve(process.cwd(), "_site", "assets", "js");
-      const STATIC_IMPORT = /(\bfrom\s+["'])(\.\.?\/[^"'?]+\.js)(["'])/g;
-      const DYNAMIC_IMPORT = /(\bimport\s*\(\s*["'])(\.\.?\/[^"'?]+\.js)(["']\s*\))/g;
+      /* Relative imports, and the bundle's imports of og/ by its address;
+         \s* because the bundle is minified (from"./chunks/x.js"). */
+      const STATIC_IMPORT = /(\bfrom\s*["'])((?:\.\.?\/|\/assets\/js\/)[^"'?]+\.js)(["'])/g;
+      const DYNAMIC_IMPORT = /(\bimport\s*\(\s*["'])((?:\.\.?\/|\/assets\/js\/)[^"'?]+\.js)(["']\s*\))/g;
       /* `import "./nav.js";` -- a module loaded for its side effects.
          Left unstamped, a browser kept last build's copy beside this
          build's modules, and on 2026-10-08 a returning browser lost
          every menu and mode after a deploy until it was replaced. */
-      const SIDE_EFFECT_IMPORT = /(^[ \t]*import\s+["'])(\.\.?\/[^"'?]+\.js)(["'])/gm;
+      const SIDE_EFFECT_IMPORT = /(^[ \t]*import\s*["']|[;}]import\s*["'])((?:\.\.?\/|\/assets\/js\/)[^"'?]+\.js)(["'])/gm;
       let touched = 0, rewritten = 0;
       async function walk(dir) {
         let entries;

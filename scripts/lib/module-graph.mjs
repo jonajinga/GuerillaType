@@ -8,6 +8,7 @@
    (src/_data/pageModules.js, release 395). */
 import fs from "node:fs";
 import path from "node:path";
+import { activeManifest, closure } from "./js-bundle.mjs";
 
 const JS_ROOT = path.resolve("src/assets/js");
 
@@ -16,6 +17,11 @@ const STATIC_IMPORT = /\bfrom\s+["'](\.\.?\/[^"'?]+\.js)["']/g;
 const SIDE_EFFECT_IMPORT = /^[ \t]*import\s+["'](\.\.?\/[^"'?]+\.js)["']/gm;
 
 export function moduleGraph(entries) {
+  /* A build that bundles (scripts/lib/js-bundle.mjs, release 452): the
+     entries' files and the chunks they import, a handful where the walk
+     below finds a hundred. */
+  const manifest = activeManifest();
+  if (manifest) return closure(manifest, entries);
   const seen = new Set();
   const order = [];
   const visit = (rel) => {

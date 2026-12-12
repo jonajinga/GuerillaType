@@ -85,7 +85,11 @@ const SLOW_MAX = 5;
 console.log("\n## A. The build: each page's modules, preloaded");
 const built = existsSync(join(SITE, "stats/index.html"));
 if (built) {
+  /* A build that bundles (release 452) lists its entries and chunks,
+     read from the manifest it keeps beside it. */
+  if (existsSync(join(SITE, ".js-bundle.json"))) process.env.GT_BUNDLE_MANIFEST = join(SITE, ".js-bundle.json");
   const lists = (await import("../src/_data/pageModules.js")).default;
+  const bundled = !!process.env.GT_BUNDLE_MANIFEST;
   for (const pg of PAGES.filter((p, i, a) => a.findIndex((q) => q.path.split("#")[0] === p.path.split("#")[0]) === i)) {
     const file = join(SITE, pg.path.split("#")[0], "index.html");
     const html = readFileSync(file, "utf8");
@@ -95,7 +99,7 @@ if (built) {
     const v = (late.match(/v="(\?v=[\w.-]+)"/) || [])[1] || "";
     const pre = list.map((m) => m + v);
     const want = lists[pg.list] || [];
-    chk(want.length > 10 && want.every((m) => pre.some((h) => h.split("?")[0] === m)), `${pg.name}: every module of "${pg.list}" is preloaded`, `${pre.length} listed, ${want.length} modules`);
+    chk(want.length > (bundled ? 0 : 10) && want.every((m) => pre.some((h) => h.split("?")[0] === m)), `${pg.name}: every module of "${pg.list}" is preloaded`, `${pre.length} listed, ${want.length} modules`);
     chk(pre.length > 0 && pre.every((h) => /\?v=[\w.-]+$/.test(h)), `${pg.name}: each carries the build's ?v=`);
     chk(!/<link\b[^>]*\brel=["']?modulepreload\b/.test(head), `${pg.name}: no module is preloaded ahead of the first frame (it would share the connection with the stylesheet)`);
     const missing = want.filter((m) => !existsSync(join(SITE, m)));

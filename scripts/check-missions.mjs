@@ -836,11 +836,17 @@ if (built) {
      code is not among them; the inline script reads the parts the panel
      keeps. */
   {
+    /* A build that bundles (release 452): its entries and chunks, from the
+       manifest beside it, and depot.js must be in none of their code. */
+    const mf = join(SITE, ".js-bundle.json");
+    const manifest = existsSync(mf) ? JSON.parse(readFileSync(mf, "utf8")) : null;
+    if (manifest) process.env.GT_BUNDLE_MANIFEST = mf;
     const want = (await import("../src/_data/pageModules.js")).default.missions;
+    const depotIn = manifest ? want.some((m) => ((manifest.outputs[m.replace("/assets/js/", "")] || {}).inputs || []).includes("engine/depot.js")) : want.includes("/assets/js/engine/depot.js");
     const pre = [...mp.matchAll(/<link\b[^>]*rel=["']?modulepreload["']?[^>]*>/g)].map((m) => (m[0].match(/href=["']?([^"'\s>?]+)/) || [])[1]);
     const panel = read("src/assets/js/panels/missions.js");
     const slots = (panel.match(/const SLOTS = "([^"]+)"/) || [])[1];
-    chk(want.length > 20 && want.every((m) => pre.includes(m)) && !want.includes("/assets/js/engine/depot.js") && !/^import[^\n]*engine\/depot\.js/m.test(panel),
+    chk(want.length > (manifest ? 0 : 20) && want.every((m) => pre.includes(m)) && !depotIn && !/^import[^\n]*engine\/depot\.js/m.test(panel),
       "Missions asks for every module of its script at once, and loads the swap's code (engine/depot.js) only for a swap", `${pre.length} of ${want.length}`);
     chk(!!slots && read("src/you-missions.njk").includes(`querySelectorAll("${slots}")`), "the page's first-paint script reads the same parts the panel keeps");
   }

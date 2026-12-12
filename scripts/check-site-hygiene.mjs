@@ -21,6 +21,10 @@
         kept a year under the old build's file. Read in every built page,
         script and stylesheet: links, script tags, static and dynamic
         imports, and quoted addresses in the scripts.
+     H. The scripts as bundled (release 452, plans/bundling.md): every
+        import in every built script, static or a plain dynamic one, names
+        a file the build has, and every entry and chunk in the bundle's
+        manifest (.js-bundle.json) is there.
 
    Usage: node scripts/check-site-hygiene.mjs   (after a build) */
 import { readFileSync, existsSync, readdirSync } from "node:fs";
@@ -99,7 +103,8 @@ console.log("\nG. every script and stylesheet address carries the build's ?v=");
      is drawn (base.njk, data-late-modules), whose script adds "?v=" to
      each; and a script's import of a path plus its version variable,
      read from window.__cssVersion (or Stats' VQ, made from it), which
-     every page that loads the scripts sets before them. */
+     every page that loads the scripts sets before them, or from the
+     script's own address (import.meta.url, as a worker's is). */
   const bad = [], noVersion = [], lateBad = [];
   let seen = 0, late = 0;
   for (const f of files) {
@@ -109,7 +114,7 @@ console.log("\nG. every script and stylesheet address carries the build's ?v=");
       text = text.replace(/<script data-late-modules>([\s\S]*?)<\/script>/g, (all, body) => { late++; if (!/v="\?v=[\w.-]+"/.test(body) || !/l\.href=m\[i\]\+v/.test(body)) lateBad.push(f.slice(SITE.length)); return ""; });
       if (/<script type="module" src="\/assets\/js\/main\.js/.test(text) && !/window\.__cssVersion="[\w.-]+"/.test(text)) noVersion.push(f.slice(SITE.length));
     }
-    const runtime = isJs && /window\.__cssVersion|\bVQ\b/.test(text);
+    const runtime = isJs && /window\.__cssVersion|\bVQ\b|import\.meta\.url/.test(text);
     for (const re of isJs ? [ABS, REL] : [ABS]) {
       for (const m of text.matchAll(re)) {
         seen++;
@@ -124,6 +129,34 @@ console.log("\nG. every script and stylesheet address carries the build's ?v=");
   chk(!noVersion.length, "every page that loads main.js sets window.__cssVersion", noVersion.slice(0, 5).join(" "));
   const headers = readFileSync("src/_headers", "utf8");
   chk(/\/assets\/js\/\*\n\s+Cache-Control: public, max-age=31536000, immutable/.test(headers) && /\/assets\/css\/\*\n\s+Cache-Control: public, max-age=31536000, immutable/.test(headers), "src/_headers keeps scripts and stylesheets a year, immutable");
+}
+
+console.log("\nH. every script's imports name a file the build has");
+{
+  const root = join(SITE, "assets", "js");
+  const js = [];
+  const walk = (d) => { if (!existsSync(d)) return; for (const e of readdirSync(d, { withFileTypes: true })) { const f = join(d, e.name); if (e.isDirectory()) walk(f); else if (e.name.endsWith(".js")) js.push(f); } };
+  walk(root);
+  /* og/ is lib/og as it is written (check-share-local-png), for the
+     replay page and the card; it is not bundled and not read here. */
+  js.splice(0, js.length, ...js.filter((f) => !f.startsWith(join(root, "og"))));
+  const IMP = /(?:\bfrom\s*|\bimport\s*\(\s*|(?:^|[;}])\s*import\s*)["']((?:\.\.?\/|\/assets\/js\/)[^"'?]+\.js)(?:\?[^"']*)?["']/gm;
+  const missing = [];
+  let n = 0;
+  for (const f of js) {
+    for (const m of readFileSync(f, "utf8").matchAll(IMP)) {
+      n++;
+      const target = m[1].startsWith("/") ? join(SITE, m[1]) : join(f, "..", m[1]);
+      if (!existsSync(target)) missing.push(`${f.slice(SITE.length)} -> ${m[1]}`);
+    }
+  }
+  chk(n > 1000 && !missing.length, `${n} imports in ${js.length} scripts name a file the build has`, missing.slice(0, 6).join("  |  "));
+  const mf = join(SITE, ".js-bundle.json");
+  if (existsSync(mf)) {
+    const man = JSON.parse(readFileSync(mf, "utf8"));
+    const absent = Object.keys(man.outputs).filter((o) => !existsSync(join(root, o)));
+    chk(Object.keys(man.entries).length > 50 && !absent.length, `the bundle's ${Object.keys(man.outputs).length} files are all in the build`, absent.slice(0, 6).join(" "));
+  } else console.log("  (no .js-bundle.json: a build without the bundle, GT_BUNDLE=0)");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
