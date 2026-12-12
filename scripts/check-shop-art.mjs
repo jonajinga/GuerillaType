@@ -312,8 +312,15 @@ else {
     if (cacheFile) {
       await p.goto(`${B}/${cacheFile.replace("index.html", "")}`, { waitUntil: "load" });
       await settle();
-      hold("Your items", await cards(), own.filter((id) => SHOP_ART[id]).length);
-      chk((await twice()).length === 0, "Your items: no id is used twice on the page", (await twice()).join(", "));
+      /* Your items shows one part at a time, as the Shop does: each is opened and its rows read. */
+      const rows = new Map();
+      for (const part of ["you", "keyboards"]) {
+        const tab = await p.$(`[data-part="${part}"]`);
+        if (tab) { await tab.click(); await settle(); }
+        for (const c of await cards()) rows.set(c.id, c);
+        chk((await twice()).length === 0, `Your items, ${part === "you" ? "You" : "Keyboards"}: no id is used twice on the page`, (await twice()).join(", "));
+      }
+      hold("Your items", [...rows.values()], own.filter((id) => SHOP_ART[id]).length);
     } else chk(false, "Your items is built");
     chk(errors.length === 0, "no page raised an error", errors.slice(0, 2).join(" | "));
     await ctx.close();
