@@ -108,6 +108,12 @@
    told to be a flex item instead. */
 .saved-item__rename{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
 .saved-item__rename[hidden]{display:none}
+.saved-item__exportlabel{font-size:var(--fs-300);color:var(--fg-1)}
+/* Export all, over the list (release 481). The sentence wraps under
+   the button on a phone; it is never cut. */
+.saved-tools{display:flex;flex-wrap:wrap;gap:.4rem .75rem;align-items:center;margin-top:var(--space-4)}
+.saved-tools[hidden]{display:none}
+.saved-tools__hint{flex:1 1 16rem;min-width:0;font-size:var(--fs-300);color:var(--fg-1)}
 .saved-item__renamefield{flex:1 1 9rem;width:auto;min-width:0;min-height:0;padding:.35rem .5rem;font-size:var(--fs-300)}
 
 .saved-item__pin,.saved-item__sample,.saved-item__here{padding:.05rem .4rem;font-size:var(--fs-200);font-weight:600;font-family:var(--font-sans);white-space:nowrap}

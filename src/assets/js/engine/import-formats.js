@@ -251,6 +251,13 @@ export function parseMarkdown(src, filename = "") {
 
   function inline(t) {
     let s = t;
+    /* A mark with a backslash before it is the character itself, and
+       is set aside before the rules below look for marks. It used to be
+       unescaped last, after "\_word\_" had already been read as
+       emphasis and lost its underscores (release 481, which writes
+       such files: engine/texts-backup.js). */
+    const kept = [];
+    s = s.replace(/\\([\\`*_{}[\]()#+\-.!>])/g, (_m, c) => { kept.push(c); return `\uE000${kept.length - 1}\uE001`; });
     s = s.replace(/!\[([^\]]*)\]\([^)]*\)/g, () => { images++; return ""; });
     s = s.replace(/\[([^\]]+)\]\([^)]*\)/g, (_m, x) => { links++; return x; });
     s = s.replace(/\[([^\]]+)\]\[[^\]]*\]/g, (_m, x) => { links++; return x; });
@@ -261,8 +268,8 @@ export function parseMarkdown(src, filename = "") {
     s = s.replace(/(^|[^\w_])_(?=\S)([^_\n]*?\S)_(?![\w_])/g, (_m, a, x) => { marks++; return a + x; });
     s = s.replace(/~~(?=\S)([\s\S]*?\S)~~/g, (_m, x) => { marks++; return x; });
     s = s.replace(/<\/?[a-z][^>]*>/gi, () => { marks++; return ""; });
-    s = s.replace(/\\([\\`*_{}[\]()#+\-.!>])/g, "$1");
-    return decodeEntities(s).replace(/[ \t]{2,}/g, " ").trim();
+    s = decodeEntities(s).replace(/\uE000(\d+)\uE001/g, (_m, i) => kept[Number(i)]);
+    return s.replace(/[ \t]{2,}/g, " ").trim();
   }
 
   // Lines into paragraphs: a run of text lines is one paragraph (Markdown
