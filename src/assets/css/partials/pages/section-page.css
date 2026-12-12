@@ -111,6 +111,18 @@
    onto a second line on most days (words are never cut, so it wraps): its
    room is kept for two lines, so the list does not grow when it is filled. */
 #today-onthisday [data-today-pick]{min-height:2.7em}
+/* The fact's line is its first sentence, beside "under 1 min": room
+   for three lines on a phone and two on a wider screen, and the data
+   deals only facts whose sentence fits them (dailyPicks.js;
+   check-today measures every one at 390 px). */
+#today-fact [data-today-pick]{min-height:4.05em}
+@media (min-width:40rem){#today-fact [data-today-pick]{min-height:2.7em}}
+/* The typing time is one piece, "9 min": it keeps its own room beside a
+   line that wraps and never breaks (plans/todays-picks.md, fault 2). */
+.today-page__time{flex:none;max-width:none;white-space:nowrap}
+/* The reader's date under the title, its room kept before today.js
+   writes it. */
+.today-page__date{min-height:1.4em;margin:0 0 var(--space-4);font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4;color:var(--fg-2)}
 
 /* A shared collection (src/collections-shared.njk; release 44): the
    site's name for the list under "A shared collection", Save and Type in

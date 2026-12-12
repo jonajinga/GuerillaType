@@ -1,15 +1,18 @@
 ---
 layout: layouts/base.njk
 title: "Today"
-description: "Today's book, passage, fact, speech, and daily text, the same for everyone. They change each day at midnight UTC."
+description: "Today's book, passage, fact, speech, and daily text, the same for everyone. The picks change each day at your own midnight."
 pageSlug: "today"
 permalink: "/today/"
 ---
 {#- Today's picks (plans/content-modes.md, section 6; release 27), a page
     of their own since 14 November 2026, when they left the home page
     (plans/quiet.md, section 7): a book, a passage, a fact and a speech,
-    the same for everyone, by the date in UTC. Library's first row opens
-    it (src/_data/navigation.js).
+    the same for everyone on a date, which is the reader's own (the
+    owner, December 12, 2026: the day changes at the reader's midnight;
+    plans/todays-picks.md, decision 1). The date stands under the title,
+    written by the browser, in a line that keeps its room. Library's
+    first row opens it (src/_data/navigation.js).
 
     The page is a short grouped list, as a section page is (src/menu.njk;
     pages/section-page.css): a row is a label and a chevron, with the
@@ -18,7 +21,12 @@ permalink: "/today/"
     the footnote says: util/time-fill.js). The book is one paragraph of
     it, typed on its own, and the row under it opens the whole book.
     A speech that fits is typed whole, and a longer one as one paragraph
-    of it; either way the row under it opens the whole speech.
+    of it; either way the row under it opens the whole speech. On this
+    day comes after that pair, so the whole speech is never taken for
+    the speech of On this day (plans/todays-picks.md, fault 1).
+    The fact's row shows the fact's first sentence and opens it ready to
+    type, as every pick does; its line keeps room for the sentence, and the
+    data deals only facts whose sentence fits it (dailyPicks.js).
     assets/js/today.js fills those lines from /data/daily/<MM>.json
     (src/daily-data.njk). Each line keeps its room from the first paint,
     so filling it moves nothing; until then, or without the script, each
@@ -26,7 +34,8 @@ permalink: "/today/"
     The daily text (release 59) is the daily board's 50 words, built in
     the browser from the date (engine/crowd.js), so it needs no account
     and its row is a plain link: an ordinary run of the words the ranked
-    Daily has today, with up to four faint cursors of runs from today's
+    Daily has today (the board's day, which is UTC, as the row's tooltip
+    says), with up to four faint cursors of runs from today's
     daily board in a build with accounts.
     The picks are rows of a catalog (plans/quiet.md, "What counts as
     content"), so they are marked data-calm-content. -#}
@@ -37,19 +46,22 @@ permalink: "/today/"
   ["passage", "Passage", "/quotes/", true],
   ["fact", "Fact", "/facts/", true],
   ["speech", "Speech", "/speeches/", true],
-  ["onthisday", "On this day", "/speeches/", true],
   ["speech-whole", "The whole speech", "/speeches/", false],
+  ["onthisday", "On this day", "/speeches/", true],
   ["daily", "Daily text", "/practice/?mode=words&words=50&lang=en-1k&daily=1", false]
 ] -%}
 <div class="section-page today-page" id="today">
   {% import "partials/apple.njk" as apple %}
-  {{ apple.title("Today", { id: "today-title", back: "Library", backHref: "/menu/library/", lede: "A book, a passage, a fact and a speech, picked for the day.", more: ["The same for everyone, and new each day at midnight UTC.", time.basisText(timeDefaultWpm)], info: { label: "About Today", guide: "todays-picks", tip: true } }) }}
+  {{ apple.title("Today", { id: "today-title", back: "Library", backHref: "/menu/library/", lede: "A book, a passage, a fact and a speech, picked for the day.", more: ["The same for everyone, and new each day at your own midnight. The daily text changes at midnight UTC.", time.basisText(timeDefaultWpm)], info: { label: "About Today", guide: "todays-picks", tip: true } }) }}
+  {#- The reader's date, "Saturday, December 12" (today.js); empty, with
+      its room kept, until the script writes it. -#}
+  <p class="today-page__date" id="today-date"></p>
   <div class="glist ap-rows">
     <div class="glist__group">
       <ul class="glist__rows" aria-labelledby="today-title">
         {%- for r in rows %}
         <li>
-          <a class="glist__row" id="today-{{ r[0] }}" href="{{ r[2] }}">
+          <a class="glist__row" id="today-{{ r[0] }}" href="{{ r[2] }}"{% if r[0] == "daily" %} data-tip="The daily text changes at midnight UTC."{% endif %}>
             <span class="glist__label">{{ r[1] }}
               {%- if r[3] %} <span class="glist__sub today-page__line" data-today-pick data-calm-content></span>
               {#- The length is heard, not seen, once the row is filled

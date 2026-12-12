@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 460: Today shows its date, and the day is your own (2026-12-12)
+
+T1 of plans/todays-picks.md, "Mend the page". The owner approved the plan as recommended on December 12, 2026. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- The day is the reader's own (decision 1): `today.js` reads the month's file and the day's entry by the local date, where it read the date in UTC, and takes one moment for the date, the picks and On this day. The date stands under the title ("Saturday, December 12"), written by the browser in a line that keeps its room. The information window, the guide and the page's description say the picks change at the reader's midnight; the daily text keeps the board's UTC day, and its row carries a tooltip that says so.
+- The rows run Book, The whole book, Passage, Fact, Speech, The whole speech, On this day, Daily text, so each whole-text row sits under its own pick.
+- The typing time keeps its own room and never wraps (`.today-page__time`).
+- The fact's entry in `/data/daily/<MM>.json` gains `first`, its first sentence, whole. The row shows it in a line with room for two lines and opens `/practice/?book=fact:<id>`, where it opened the reader. So that the sentence always fits, the day's fact is dealt from the 130 facts whose first sentence is 72 characters or fewer, so a fact comes about three times a year until the set of six (T2) deals across years. No fact leaves the Library.
+- `check-today` pins the date line, the reader's date, the order of the rows, the time on one line at 390 px, the fact's sentence and address, every fact's sentence within two lines, and the daily text's tooltip. `check-book-lines` reads the fact's new address and line.
+
 ## Release 437: A plan for the week (2026-12-12)
 
 The second release of the Coach (plans/coach.md, section 9, C2): the week's plan, "Working on", last week's result, and the plan's place on the results card.

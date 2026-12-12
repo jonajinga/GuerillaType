@@ -79,7 +79,7 @@ Plays and books of verse are left out, and so is a preface, an introduction, an 
 
 ### Today's picks
 
-The [Today](/today/) page, at the top of the Library, gives a paragraph of a book, a passage, a fact and a speech (one paragraph of a long one), none over ten minutes at 40 wpm, and the daily text: 50 common words to type. They change at midnight UTC and are the same for everyone. {% if site.accounts.enabled %}On the daily text, runs already sent to today's daily board near your speed race with you as faint cursors, with no names (Settings, under While you type, turns them off). {% endif %}A daily text sets no personal best, since the same words come back all day.
+The [Today](/today/) page, at the top of the Library, gives a paragraph of a book, a passage, a fact and a speech (one paragraph of a long one), none over ten minutes at 40 wpm, and the daily text: 50 common words to type. The picks are the same for everyone on a date and change at your own midnight, and the page gives the date under its title. The daily text changes at midnight UTC. {% if site.accounts.enabled %}On the daily text, runs already sent to today's daily board near your speed race with you as faint cursors, with no names (Settings, under While you type, turns them off). {% endif %}A daily text sets no personal best, since the same words come back all day.
 
 <details class="article-more" id="shelves">
 <summary>Shelves</summary>

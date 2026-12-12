@@ -13,15 +13,22 @@
         counted again here from the source: the book's paragraph in the
         book's own file (a whole paragraph, in a chapter that has it),
         the passage, the fact, and the speech: whole, its paragraphs
-        joined by a space, or one paragraph of it. A paragraph typed on
+        joined by a space, or one paragraph of it. A fact carries its
+        first sentence, whole, short enough for the room its row keeps. A
+        paragraph typed on
         its own (a book's, a long speech's) is 80 to 400 words of whole
         sentences with its quotations closed. No book and no speech
         comes twice in a year.
      C. With a build in _site: /data/daily/<MM>.json holds exactly these
         picks, so the page shows the counted length.
    Browser (BASE_URL):
-     D. /today/ shows each pick's length as "<words> words" and its
-        typing time at 40 wpm; the book's row types its paragraph and the
+     D. /today/ shows the reader's date under its title, and the picks
+        of that date; each pick's length as "<words> words" and its
+        typing time at 40 wpm, the time on one line at 390 px; the fact's
+        row shows its first sentence and types the fact, and every
+        fact's sentence fits the room its row keeps; the whole book and the
+        whole speech sit under their own picks, with On this day after
+        them; the book's row types its paragraph and the
         speech's row types the speech (whole, or its paragraph), each
         with a row under it that opens the whole text; the footnote says
         the times are at 40 wpm; a whole speech and a speech's paragraph
@@ -37,7 +44,7 @@ import quotes from "../src/_data/quotes.js";
 import facts from "../src/_data/facts.js";
 import speeches from "../src/_data/speeches.js";
 import { countWords, typeMinutes, typeTime } from "../src/assets/js/util/time-text.js";
-import { monthFile } from "../src/assets/js/today.js";
+import { monthFile, pickOf, dateLine } from "../src/assets/js/today.js";
 
 const B = process.env.BASE_URL || "";
 const SITE = path.resolve("_site");
@@ -79,6 +86,7 @@ for (const [i, d] of days.entries()) {
   if (!q || countWords(q.text) !== d.passage.words || q.text.length !== d.passage.chars) wrong.push(`day ${i + 1} passage ${d.passage.id}`);
   const f = byFact.get(d.fact.id);
   if (!f || countWords(f.text) !== d.fact.words || f.text.length !== d.fact.chars) wrong.push(`day ${i + 1} fact ${d.fact.id}`);
+  else if (!d.fact.first || !f.text.startsWith(d.fact.first) || d.fact.first !== picks.firstSentence(f.text) || !/[.!?]["”’)]*$/.test(d.fact.first) || d.fact.first.length > picks.factLine) wrong.push(`day ${i + 1} fact's first sentence: ${d.fact.first}`);
   const s = bySpeech.get(d.speech.slug);
   const sParas = s ? s.chapters.flatMap((c) => c.paragraphs || []) : [];
   if (!s) wrong.push(`day ${i + 1} speech ${d.speech.slug}`);
@@ -99,6 +107,13 @@ chk(bad.length === 0, "each paragraph typed on its own is 80 to 400 words of who
 const sSlugs = days.map((d) => d.speech.slug);
 chk(new Set(sSlugs).size === sSlugs.length && days.some((d) => d.speech.whole) && days.some((d) => !d.speech.whole), "no speech twice in the year, some whole and some as a paragraph", `${new Set(sSlugs).size} speeches`);
 chk(new Set(days.map((d) => d.book.slug)).size === days.length, "no book twice in the year");
+chk(dateLine(new Date(2026, 11, 12)) === "Saturday, December 12" && dateLine(new Date(2028, 1, 29)) === "Tuesday, February 29", "the date line is the weekday, the month and the day");
+{
+  /* The reader's own date, not the date in UTC: a clock whose local
+     day is the 12th while UTC has reached the 13th still has the 12th. */
+  const local = { getDate: () => 12, getMonth: () => 11, getUTCDate: () => 13, getUTCMonth: () => 11 };
+  chk(monthFile(local) === "/data/daily/12.json" && pickOf(picks[11].days, local) === picks[11].days[11], "the picks are those of the reader's own date");
+}
 
 console.log("\n## O. On this day (release 99)");
 {
@@ -137,7 +152,36 @@ if (B) {
   await p.waitForFunction(() => document.getElementById("today").hasAttribute("data-ready"), null, { timeout: 10000 });
   await p.waitForTimeout(300);
   const now = new Date();
-  const want = JSON.parse(fs.readFileSync(path.join(SITE, monthFile(now)), "utf8"))[now.getUTCDate() - 1];
+  const want = JSON.parse(fs.readFileSync(path.join(SITE, monthFile(now)), "utf8"))[now.getDate() - 1];
+  const shown = await p.evaluate(() => ({ date: document.getElementById("today-date").textContent, under: document.getElementById("today-date").getBoundingClientRect().top >= document.getElementById("today-title").getBoundingClientRect().bottom, order: [...document.querySelectorAll("#today .glist__row[id]")].map((a) => a.id.replace("today-", "")) }));
+  chk(shown.date === dateLine(now) && shown.under, "the reader's date stands under the title", JSON.stringify(shown));
+  chk(shown.order.slice(0, 8).join() === "book,book-whole,passage,fact,speech,speech-whole,onthisday,daily", "the whole book and the whole speech sit under their own picks, and On this day after them", shown.order.join());
+  /* The typing time is one line, however the pick beside it wraps: a
+     nine-minute pick with a long name, then every row as it stands. */
+  const times = await p.evaluate(() => {
+    const oneLine = (t) => { const cs = getComputedStyle(t); return t.getBoundingClientRect().height < parseFloat(cs.lineHeight || cs.fontSize) * 1.6 && cs.whiteSpace === "nowrap"; };
+    const rows = [...document.querySelectorAll("#today [data-today-time]:not([hidden])")];
+    const asIs = rows.every(oneLine);
+    const t = document.querySelector("#today-speech [data-today-time]"), line = document.querySelector("#today-speech [data-today-pick]");
+    const keep = [t.textContent, line.textContent];
+    t.textContent = "10 min"; line.textContent = "On the Necessity of a Long and Wrapping Title for a Speech, A Speaker of Many Names";
+    const long = oneLine(t) && t.getBoundingClientRect().right <= document.documentElement.clientWidth;
+    t.textContent = keep[0]; line.textContent = keep[1];
+    return { n: rows.length, asIs, long };
+  });
+  chk(times.n >= 4 && times.asIs && times.long, "each typing time sits on one line at 390 px, beside a name that wraps", JSON.stringify(times));
+  const factRow = await p.evaluate(() => ({ href: document.getElementById("today-fact").getAttribute("href"), line: document.querySelector("#today-fact [data-today-pick]").textContent }));
+  chk(factRow.href === `/practice/?book=fact:${want.fact.id}` && factRow.line === want.fact.first, "the fact's row shows its first sentence and types the fact", JSON.stringify(factRow));
+  const firsts = [...new Set(days.map((d) => d.fact.first))];
+  const tall = await p.evaluate((list) => {
+    const line = document.querySelector("#today-fact [data-today-pick]"), keep = line.textContent, room = parseFloat(getComputedStyle(line).minHeight), out = [];
+    for (const s of list) { line.textContent = s; if (line.getBoundingClientRect().height > room + 0.5) out.push(s); }
+    line.textContent = keep;
+    return out;
+  }, firsts);
+  chk(firsts.length > 100 && tall.length === 0, `every fact's first sentence fits the room its row keeps at 390 px (${firsts.length})`, tall.slice(0, 3).join(" | "));
+  const tip = await p.evaluate(() => document.getElementById("today-daily").getAttribute("data-tip"));
+  chk(tip === "The daily text changes at midnight UTC.", "the daily text's row says when it changes", tip);
   const got = await p.evaluate((ks) => ks.map((k) => document.querySelector(`#today-${k} [data-today-length]`)?.textContent || ""), kinds);
   const expect = kinds.map((k) => `${want[k].words} words · ${typeTime(want[k].chars, 40)}`);
   chk(JSON.stringify(got) === JSON.stringify(expect), "each row shows the pick's words and its typing time at 40 wpm", JSON.stringify({ got, expect }));
@@ -147,7 +191,7 @@ if (B) {
   const sUrl = (sp) => `/practice/?book=${sp.slug}&ch=${sp.ch}&${sp.whole ? "page=0" : `p=${sp.p}`}`;
   chk(sLinks[0] === sUrl(want.speech) && sLinks[1] === `/speeches/${want.speech.slug}/`, "the speech's row types it (whole, or its paragraph), and the row under it opens the whole speech", JSON.stringify(sLinks));
   const foot = await p.evaluate(() => ({ note: !!document.querySelector("#today .glist__footnote"), window: [...document.querySelectorAll("#page-about p")].map((x) => x.textContent.replace(/\s+/g, " ").trim()) }));
-  chk(!foot.note && foot.window.includes("The same for everyone, and new each day at midnight UTC.") && foot.window.includes("Typing times use your recent speed, or 40 wpm until you have runs."), "no footnote: the information window says the picks are the same for everyone and the times use the recent speed, or 40 wpm with no runs", JSON.stringify(foot));
+  chk(!foot.note && foot.window.includes("The same for everyone, and new each day at your own midnight. The daily text changes at midnight UTC.") && foot.window.includes("Typing times use your recent speed, or 40 wpm until you have runs."), "no footnote: the information window says the picks are the same for everyone, when the day changes, and the times use the recent speed, or 40 wpm with no runs", JSON.stringify(foot));
   await p.goto(B + links[0], { waitUntil: "load" });
   await p.waitForFunction(() => window.__tt && window.__tt.target && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 20000 }).catch(() => {});
   const target = await p.evaluate(() => (window.__tt && window.__tt.target) || "");
