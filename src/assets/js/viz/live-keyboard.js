@@ -49,6 +49,7 @@
    chosen. The keydown handler hands a key to the light and asks for a
    frame, as it does for the press. */
 
+import { reducedMotion, onMotionChange } from "../util/motion.js";
 import { fingerForKey, bucketLabel, NUMPAD_KEYS, keyCellFor, getLayout } from "../engine/layouts.js";
 import { keyboardCaps, keyboardLook, viewBoxFor, homeBumps, KB_LOOK_DEFAULTS, CELL_H, GAP, PITCH_X, PITCH_Y } from "./keyboard-geometry.js";
 import { createFlashGuard } from "./flash-guard.js";
@@ -162,9 +163,8 @@ const MODE_OF_LIGHT = { off: "static", steady: "static", press: "react", trail: 
 /* The build as last given, whether a run is going, Calm or Effects, the
    site's switch for stillness, and the keys that run warm (Heat). */
 let buildR = null, runOn = false, calm = true, stillOn = false, heatMap = {};
-const reduceMq = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
 let reduceBound = false;
-const isStill = () => stillOn || !!(reduceMq && reduceMq.matches);
+const isStill = () => stillOn || reducedMotion();
 /* The light that shows now: in Calm, during a run, any light that is not
    calm rests on Steady (plans/keyboards.md, Lights). */
 export const effectiveLight = (mode, running, isCalm) => (isCalm && running && !CALM_LIGHTS.includes(mode) ? "steady" : mode);
@@ -215,7 +215,7 @@ let lights = null, lightsLoad = null, lightCfg = null, placedKeys = [], placedW 
 function applyLights() {
   const host = document.getElementById("tt-live-keyboard");
   if (!host || !buildR) return;
-  if (!reduceBound && reduceMq) { reduceMq.addEventListener("change", applyLights); reduceBound = true; }
+  if (!reduceBound) { onMotionChange(applyLights); reduceBound = true; }
   const r = buildR, set = r.light.mode, eff = effectiveLight(set, runOn, calm);
   host.dataset.light = eff;
   host.dataset.lightSet = set;

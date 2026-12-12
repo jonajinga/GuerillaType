@@ -1,26 +1,25 @@
 ---
 layout: layouts/article.njk
-title: "Guide"
-description: "How to use GuerillaType, and what it is: every kind of practice, the lessons, drills, challenges and games, the library, your own texts, stats, settings, sharing, privacy, and answers to common questions."
+title: "The whole guide"
+description: "Every part of the guide on one page, for printing and for finding a word on the page: practice, lessons, games, the library, stats, settings, privacy, and answers."
+metaTitle: "The whole guide on one page"
+permalink: /guide/all/
+noindexFollow: true
+crumbs:
+  - { label: "Guide", href: "/guide/" }
 ---
 
 {#- Each section is a file of its own in _includes/partials/guide/, named
-    for the id its heading has on the page (/guide/#stats is
+    for the id its heading has on the page (/guide/all/#stats is
     partials/guide/stats.md), and included below in page order
     (13 November 2026, so that people rewriting different sections do
     not meet in one file). The line break after an include is the blank
     line between two sections. A variable set inside a part stays in
     that part. src/_data/faqIndex.js and the gates read the guide with
     the parts in place, through scripts/lib/page-source.mjs. -#}
-{#- Take the tour, a row at the top (release 204, the owner, November 28,
-    2026: it left the foot of Settings). -#}
-<div class="glist guide-tour">
-  <div class="glist__group">
-    <ul class="glist__rows">
-      <li><a class="glist__row" href="/?tour" data-tour-start><span class="glist__icon">{% inlineSvg "compass" %}</span><span class="glist__label">Take the tour</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
-    </ul>
-  </div>
-</div>
+{#- The guide as one page (plans/guide-wiki.md): every part, for printing
+    and for finding a word on the page. The guide's front page is
+    src/guide-front.md; Take the tour moved there. -#}
 
 <div class="guide-search">
   <span class="guide-search__icon" aria-hidden="true">{% inlineSvg "search" %}</span>

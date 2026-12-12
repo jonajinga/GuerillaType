@@ -1,11 +1,23 @@
-/* /d/ and /d/<code>: open duels (release 97; src/d.njk).
+/* /d/ and /d/<code>: duels and open duels (release 97; src/d.njk).
 
-   /d/ alone (release 203; the owner's answers of 28 November 2026): the
+   /d/ alone is Duels (release 417; plans/duels-and-live-races.md, D6).
+   Signed in, it opens with one row, Today's duel (release 418, D7: GET
+   /duels/daily), then holds four parts, each a titled list that is left
+   out while it is empty: Waiting for you (GET /duels/waiting: a friend's duel
+   or a rematch you have not typed, with Type), Your duels (your open
+   duels, each with its speed, how many took it and passed it on, and
+   Copy link, or Type before it is typed), Your record (GET /duels/record:
+   a row for each person you dueled, written "3 to 1", yours first; a
+   press opens the last ten results with them in a sheet, and, once you have
+   typed one, a last row, Daily duels, written won of typed, "12/20") and
+   Open duels.
+
+   Open duels (release 203; the owner's answers of 28 November 2026): the
    open duels anyone can take, newest first (GET /duels/open), each with
    its maker's picture and codename, the test, how long ago and the speed
    to beat. On a phone the whole row takes it; on a computer a Take
    button does. One line of controls: All, Near my speed and Friends, and
-   a pop-up button, Any test. A + button (a phone) or Make one (a
+   a pop-up button, Any test. A + button (a phone) or New duel (a
    computer) asks the account service for a duel and opens it to be typed
    first by its maker; their open duels then show in one line each, Your
    open duel, with Copy link, and the link and QR code are on its page.
@@ -31,6 +43,7 @@ import { personRow, joinLine } from "../social/people-row.js";
 import { popupButton } from "../util/popup-button.js";
 import { browserAverage } from "../social/my-average.js";
 import { boardSpec } from "../engine/ranked.js";
+import { openRecordSheet, recordWith, scoreText } from "../social/duel-record-sheet.js";
 
 const $ = (id) => document.getElementById(id);
 const api = () => import("../net/inbox-api.js");
@@ -109,23 +122,164 @@ function dutyRow(d) {
 async function copyOwn(code) {
   try { await navigator.clipboard.writeText(duelUrl(code, location.origin)); listSay("Link copied."); } catch { listSay("The link could not be copied."); }
 }
+/* A row of Your duels, Waiting for you or Your record: no person's
+   picture for the first; the others use personRow. */
+function textRow({ name, sub, href }) {
+  const li = document.createElement("li");
+  li.className = "glist__row plist__item";
+  const who = document.createElement("span");
+  who.className = "plist__who";
+  const n = document.createElement("a");
+  n.className = "plist__name";
+  n.href = href;
+  n.textContent = name;
+  const line = document.createElement("span");
+  line.className = "plist__sub";
+  line.textContent = sub;
+  who.append(n, line);
+  const acts = document.createElement("div");
+  acts.className = "plist__acts";
+  li.append(who, acts);
+  return { li, acts };
+}
+const part = (boxId, listId, rows) => {
+  $(listId).replaceChildren(...rows);
+  $(boxId).hidden = !rows.length;
+};
+/* "Taken 3 · passed on 1": a part that is 0 is left out. */
+export function takenText(m) {
+  const taken = Number(m.takers) || 0, passed = Number(m.passedOn) || 0;
+  const said = joinLine(taken ? `Taken ${taken}` : "", passed ? `passed on ${passed}` : "");
+  return joinLine(said || "Not taken yet", m.listed === false ? "not listed" : "");
+}
 function mineRows(mine) {
-  const box = $("od-mine");
-  box.replaceChildren(...(mine || []).map((m) => {
-    const row = document.createElement("div");
-    row.className = "od-mine";
-    const t = document.createElement("a");
-    t.className = "od-mine__text";
-    t.href = m.made ? `/d/${encodeURIComponent(m.code)}` : `/practice/?open=${encodeURIComponent(m.code)}`;
-    t.textContent = m.made ? joinLine("Your open duel", speed(m.wpm), testName(m), m.listed ? "" : "not listed") : joinLine("Your open duel", "type it first");
-    row.append(t);
-    const b = document.createElement(m.made ? "button" : "a");
-    b.className = "btn";
-    if (m.made) { b.type = "button"; b.textContent = "Copy link"; b.addEventListener("click", () => copyOwn(m.code)); }
-    else { b.href = t.href; b.textContent = "Type"; }
-    row.append(b);
-    return row;
+  part("od-mine-box", "od-mine", (mine || []).map((m) => {
+    const typed = `/practice/?open=${encodeURIComponent(m.code)}`;
+    const { li, acts } = m.made
+      ? textRow({ name: joinLine(speed(m.wpm), testName(m)), sub: takenText(m), href: `/d/${encodeURIComponent(m.code)}` })
+      : textRow({ name: "Type it first", sub: testName(m), href: typed });
+    li.classList.add("od-mine");
+    if (m.made) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn";
+      b.textContent = "Copy link";
+      b.addEventListener("click", () => copyOwn(m.code));
+      acts.append(b);
+    } else {
+      const a = document.createElement("a");
+      a.className = "btn btn--primary";
+      a.href = typed;
+      a.textContent = "Type";
+      acts.append(a);
+    }
+    return li;
   }));
+}
+
+/* Waiting for you: "Round 2 of 3 · 25 words", "Rematch · 25 words". */
+export function waitingText(d) {
+  return joinLine(d.best ? `Round ${d.round || 1} of ${d.best}` : "", d.rematch ? "Rematch" : "", d.handicap ? "Handicap" : "", d.words ? `${d.words} words` : "");
+}
+function waitingRows(duels) {
+  part("od-waiting-box", "od-waiting", (duels || []).map((d) => {
+    const { li, acts } = personRow({ handle: d.with, pic: d.pic, rankNo: d.withRankNo, sub: waitingText(d) });
+    li.classList.add("od-item");
+    const a = document.createElement("a");
+    a.className = "btn btn--primary";
+    a.href = `/practice/?duel=${encodeURIComponent(d.id)}`;
+    a.textContent = "Type";
+    a.setAttribute("aria-label", `Type your duel with ${d.with}`);
+    acts.append(a);
+    return li;
+  }));
+}
+
+/* Today's duel (release 418; D7): one row above Waiting for you. Not
+   chosen yet nobody can be: "Nobody has typed today's text yet"; chosen
+   and not typed: the opponent's codename and speed, with Type; typed: the
+   two speeds. It is asked for only when the page is signed in. */
+export function dailyText(d) {
+  if (!d || d.none) return "Nobody has typed today's text yet";
+  const them = d.opponent && d.opponent.handle;
+  if (d.typed) {
+    const mineTxt = d.me ? `You ${speed(d.me.wpm)}` : "You typed it";
+    return them ? joinLine(mineTxt, `${them} ${speed(d.opponent.wpm)}`) : mineTxt;
+  }
+  return them ? joinLine(them, speed(d.opponent.wpm)) : "";
+}
+function dailyRow(d) {
+  if (!d || (!d.none && !d.day)) return;
+  const typeHref = "/practice/?dailyduel=1";
+  const { li, acts } = textRow({ name: "Today's duel", sub: dailyText(d), href: d.none ? "/practice/?ranked=daily" : typeHref });
+  li.classList.add("od-item", "od-daily");
+  if (!d.none && !d.typed) {
+    const a = document.createElement("a");
+    a.className = "btn btn--primary";
+    a.id = "od-daily-type";
+    a.href = typeHref;
+    a.textContent = "Type";
+    a.setAttribute("aria-label", "Type today's duel");
+    acts.append(a);
+  }
+  part("od-daily-box", "od-daily", [li]);
+}
+
+/* Your record: "3 to 1", yours first. A press opens the last ten. */
+async function openRecord(handle, rankNo, opener) {
+  const r = await recordWith(handle);
+  if (!r) { listSay("That record could not be opened. Try again."); return; }
+  openRecordSheet(r, { rankNo, opener });
+}
+/* "12/20": the duels of the day you won, of those you typed. */
+export const dailyScore = (daily) => `${Number(daily && daily.won) || 0}/${Number(daily && daily.typed) || 0}`;
+function dailyTotalRow(daily) {
+  const li = document.createElement("li");
+  li.className = "glist__row plist__item od-rec od-rec--daily";
+  const who = document.createElement("span");
+  who.className = "plist__who";
+  const name = document.createElement("span");
+  name.className = "plist__name";
+  name.textContent = "Daily duels";
+  who.append(name);
+  const acts = document.createElement("div");
+  acts.className = "plist__acts";
+  const v = document.createElement("span");
+  v.className = "od-speed";
+  v.textContent = dailyScore(daily);
+  acts.append(v);
+  li.append(who, acts);
+  return li;
+}
+function recordRows(rows, daily) {
+  const made = (rows || []).map((x) => {
+    const { li, acts } = personRow({ handle: x.handle, pic: x.pic, rankNo: x.rankNo });
+    li.classList.add("od-rec");
+    const who = li.querySelector(".plist__who");
+    const hit = document.createElement("button");
+    hit.type = "button";
+    hit.className = "plist__who glist__hit od-rec__hit";
+    hit.setAttribute("aria-label", `Your duels with ${x.handle}, ${scoreText(x.mine, x.theirs)}`);
+    hit.setAttribute("aria-haspopup", "dialog");
+    hit.append(...who.childNodes);
+    who.replaceWith(hit);
+    hit.addEventListener("click", () => openRecord(x.handle, x.rankNo, hit));
+    const v = document.createElement("span");
+    v.className = "od-speed";
+    v.textContent = scoreText(x.mine, x.theirs);
+    acts.append(v);
+    return li;
+  });
+  if (daily && Number(daily.typed) > 0) made.push(dailyTotalRow(daily));
+  part("od-record-box", "od-record", made);
+}
+
+async function lead() {
+  const a = await api();
+  const [w, r, t] = await Promise.allSettled([a.getDuelsWaiting(), a.getDuelRecord(), a.getDailyDuel(browserAverage() || 0)]);
+  if (w.status === "fulfilled") waitingRows(w.value && w.value.duels);
+  if (r.status === "fulfilled") recordRows(r.value && r.value.rows, r.value && r.value.daily);
+  if (t.status === "fulfilled") dailyRow(t.value);
 }
 
 async function listView() {
@@ -136,6 +290,7 @@ async function listView() {
   if (signed) { $("od-make").hidden = false; $("od-make-icon").hidden = false; $("od-make").addEventListener("click", makeOne); $("od-make-icon").addEventListener("click", makeOne); }
   else $("od-list-signin").hidden = false;
   $("od-seg").hidden = !signed;
+  if (signed) lead();
   let show = "all";
   let test = "";
   let rows = [];

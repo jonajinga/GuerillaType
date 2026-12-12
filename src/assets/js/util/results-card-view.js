@@ -39,7 +39,7 @@ export const RESULT_ICONS = {
 };
 
 /* The sections of More about this run, in order, with their titles. */
-export const RESULT_SECTIONS = [["earned", "Earned"], ["missions", "Missions"], ["words", "Words"], ["chart", "Chart"], ["keys", "Keys"], ["compared", "Compared with you"], ["run", "This run"]];
+export const RESULT_SECTIONS = [["coaching", "Coaching"], ["earned", "Earned"], ["missions", "Missions"], ["words", "Words"], ["chart", "Chart"], ["keys", "Keys"], ["compared", "Compared with you"], ["run", "This run"]];
 
 /* One of the card's buttons: its icon and its name, which it shows, so
    it has no tooltip. The first action is primary and answers Enter.
@@ -111,3 +111,10 @@ export function earnedStackNode(parts, dropCoins = null) {
   box.append(line);
   return box;
 }
+
+/* The Coaching section (plans/coach.md, section 4): each item from
+   engine/coach/run.js is a name, one figure, one press. The sentence
+   behind the figure is its tooltip and, with the figure, its spoken
+   label: the figure takes the keyboard's focus so a tip is reachable
+   without a pointer. Every string is escaped. */
+export const coachingHtml = (items) => `<ul class="coaching">${items.map((i) => `<li class="coaching__item"><h4 class="coaching__name">${esc(i.name)}</h4><span class="coaching__fig" data-tip="${esc(i.tip)}" tabindex="0" aria-label="${esc(`${i.strong} ${i.rest}. ${i.tip}`)}"><strong>${esc(i.strong)}</strong> ${esc(i.rest)}</span><a class="btn btn--small coaching__go" href="${esc(i.go.href)}">${esc(i.go.label)}</a></li>`).join("")}</ul>`;

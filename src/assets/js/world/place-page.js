@@ -21,11 +21,12 @@
 
    Written fresh for the site. */
 
+import { reducedMotion } from "../util/motion.js";
 import { openScene, backingRatio } from "./scene.js";
 import { walkable, move, stepSquare, bindKeys, createWalker } from "./walker.js";
 import { squaresOf, wayTo } from "./path.js";
 
-const reducedNow = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedNow = () => reducedMotion();
 const CSS = ".qworld{position:relative;height:100%;display:flex;align-items:center;justify-content:center;outline:none;touch-action:none}.qworld:focus-visible{outline:3px solid var(--focus, var(--accent));outline-offset:-3px}.qworld canvas{display:block}";
 export const HELP = "Arrow keys or WASD walk; up is north. Enter uses what is beside you. L looks around. Escape leaves.";
 /* how near a spot the gorilla must stand to use it, in units */

@@ -38,7 +38,12 @@ export const sendRun = ({ to, q, f }) => apiFetch("/inbox/run", { method: "POST"
    this text), or a words board (words-10, 25, 50, 100: D1) sets its
    length; without it the service picks a fresh text of 25 words. */
 export const startDuel = (to, board) =>
-  apiFetch("/duels", { method: "POST", body: JSON.stringify(board ? { to, board } : { to }) });
+  apiFetch("/duels", { method: "POST", body: JSON.stringify(board && typeof board === "object" ? { to, list: board.list, words: board.words, log: board.log } : board ? { to, board } : { to }) });
+/* An object `{ list, words, log }` in place of `board` (D5) makes the run just
+   typed the duel: its words as numbers in the site's own list (engine/duel-words.js,
+   `list` its version; a service on another list answers 409 "list")
+   (engine/word-numbers.js) with its keystroke log, replayed by the
+   service, and the answer carries `made: true`. */
 /* POST /duels { to, handicap: true, avg? } (release 58): a handicap duel.
    `avg` is this browser's average of its last 30 runs, which the service
    uses only when it has too few replayed runs of yours. */
@@ -93,6 +98,7 @@ export function inboxErrorText(err) {
     case "off": return "They have duels turned off.";
     case "rematch_off": return "They have turned off rematches from people they dueled.";
     case "not_shared": return "You can ask for a rematch only from a duel you both took.";
+    case "bad_words": return "That run cannot be a duel.";
     case "rate_limited": return "Too many requests just now. Wait a minute and try again.";
     case "unauthenticated": return "You are signed out. Sign in again to use the inbox.";
     case "not_friend": return "You can send this only to a friend.";
@@ -104,12 +110,21 @@ export function inboxErrorText(err) {
 /* Open duels (release 97; workers/api/src/social/open-duels.ts). */
 /* `board`, one of words-10, words-25, words-50 and words-100 (D1), sets the
    length of its text; without it, 25 words. */
-export const makeOpenDuel = (board) => apiFetch("/duels/open", board ? { method: "POST", body: JSON.stringify({ board }) } : { method: "POST" });
+export const makeOpenDuel = (board) => apiFetch("/duels/open", board
+  ? { method: "POST", body: JSON.stringify(typeof board === "object" ? { list: board.list, words: board.words, log: board.log } : { board }) }
+  : { method: "POST" });
+/* An object `{ list, words, log }` in place of `board` (D5) makes the run just
+   typed the duel, already typed: see startDuel. */
 /* GET /duels/open?show=all|near|friends&wpm=N -> { duels: [{ code, handle,
    pic, wpm, words, at, endsAt }] } (release 203): the open duels anyone
    can take, newest first, at most 50. Signed out it shows all. */
 export const listOpenDuels = (show = "all", wpm = 0) =>
   apiFetch(`/duels/open?show=${enc(show)}${wpm > 0 ? `&wpm=${enc(Math.round(wpm * 100) / 100)}` : ""}`, { quiet: true });
+/* GET /duels/open/by/:handle -> { duels: [{ code, wpm, words, at, endsAt }] }
+   (release 420, D8): one person's open duels as the list shows them, for
+   their public page: at most 3, newest first. An account service from
+   before it answers 404, which is read as none. */
+export const listOpenDuelsBy = (handle) => apiFetch(`/duels/open/by/${enc(handle)}`, { quiet: true });
 /* PUT /duels/open/:code/listed { listed }: its maker takes one duel off
    the list, or back on; the link works either way. */
 export const setOpenDuelListed = (code, listed) => apiFetch(`/duels/open/${enc(code)}/listed`, { method: "PUT", body: JSON.stringify({ listed: !!listed }) });
@@ -120,6 +135,34 @@ export const setOpenListing = (on) => apiFetch("/duels/listing", { method: "PUT"
    (D2), on from the start. Off, only friends can ask for a rematch. */
 export const getRematchAny = () => apiFetch("/duels/rematches", { quiet: true });
 export const setRematchAny = (on) => apiFetch("/duels/rematches", { method: "PUT", body: JSON.stringify({ on: !!on }) });
+/* GET /duels/record -> { rows: [{ handle, pic, mine, theirs, ties, lastAt }], daily?: { typed, won } }
+   (release 417, D6): your count against each person you dueled, most
+   recent first. GET /duels/record/:handle -> { handle, mine, theirs, ties,
+   results: [{ mine, theirs, kind, at }] }, the last ten; 404 when there
+   is none. GET /duels/waiting -> { duels: [{ id, with, pic, words, round,
+   best, rematch, handicap, endsAt }] }: friends' duels you have not typed.
+   GET and PUT /duels/recording -> { on }: Keep my duel record, on from the
+   start; off, the record is deleted. */
+export const getDuelRecord = () => apiFetch("/duels/record", { quiet: true });
+export const getDuelRecordWith = (handle) => apiFetch(`/duels/record/${enc(handle)}`, { quiet: true });
+export const getDuelsWaiting = () => apiFetch("/duels/waiting", { quiet: true });
+export const getDuelRecording = () => apiFetch("/duels/recording", { quiet: true });
+export const setDuelRecording = (on) => apiFetch("/duels/recording", { method: "PUT", body: JSON.stringify({ on: !!on }) });
+/* The duel of the day (release 418, D7; workers/api/src/social/daily-duel.ts).
+   GET /duels/daily?wpm=N -> { day, board, seed, opponent: { handle, pic,
+   wpm, acc }, typed, endsAt, me? }, or { none: true, day, endsAt }; `wpm`
+   is this browser's own average, which the service uses only when it has
+   too few runs of yours it replayed. GET /duels/daily?peek=1 -> { day,
+   typed, endsAt }: asks, chooses nothing. GET /duels/daily/ghost -> { log,
+   wpm }: the opponent's run, for the second cursor. POST /duels/daily/run
+   { log } -> the same as the first, typed. GET and PUT /duels/daily/sharing
+   -> { on }: Let others duel my daily run, on from the start. */
+export const getDailyDuel = (wpm) => apiFetch(`/duels/daily${wpm > 0 ? `?wpm=${enc(Math.round(wpm * 100) / 100)}` : ""}`, { quiet: true });
+export const peekDailyDuel = () => apiFetch("/duels/daily?peek=1", { quiet: true });
+export const getDailyDuelGhost = () => apiFetch("/duels/daily/ghost", { quiet: true });
+export const sendDailyDuelRun = (log) => apiFetch("/duels/daily/run", { method: "POST", body: JSON.stringify({ log }) });
+export const getDailySharing = () => apiFetch("/duels/daily/sharing", { quiet: true });
+export const setDailySharing = (on) => apiFetch("/duels/daily/sharing", { method: "PUT", body: JSON.stringify({ on: !!on }) });
 /* POST /duels/open/:code/rematch { with } -> { id, board, seed, endsAt }
    (D2): a plain duel between the maker and a taker of an open duel, on
    a fresh text, friends or not. */

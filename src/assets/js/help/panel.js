@@ -260,7 +260,15 @@ function build() {
     item.append(a);
     faq.append(item);
   }
-  panes.guide.append(faq, log, status, form, note);
+  /* Read the guide (the owner, December 11, 2026: "There's no simple way
+     to read the guide"): one row at the top of the tab, which opens the
+     guide's front page. It stays when the common questions go, so the
+     way to reading is always one press. */
+  const read = el("a", "help-panel__read");
+  read.href = "/guide/";
+  read.append(el("span", null, "Read the guide"));
+  read.insertAdjacentHTML("beforeend", icon("chevron-right"));
+  panes.guide.append(read, faq, log, status, form, note);
   body.append(panes.guide, panes.founder);
   dialog.append(head, body);
   dialog.addEventListener("close", () => {

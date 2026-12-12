@@ -624,7 +624,7 @@ async function openEb(id) {
     + `<p>A reference work of 1911: later knowledge has overtaken it in places.</p>`
     + `<p data-eb-length data-chars="${a.chars}">${a.chars.toLocaleString("en-US")} characters in ${sections}: ${m.ebLength(a.chars, sp.wpm)} to type at ${sp.speed}${sp.own ? ", your recent speed" : ""}.</p>`
     + `<p data-eb-progress data-done="${share.done}" data-total="${share.total}">${esc(progress)}</p>`
-    + `</div><p class="info-sheet__more"><a class="info-sheet__link" href="/guide/#the-1911-encyclopedia">More in the guide</a></p></div>`;
+    + `</div><p class="info-sheet__more"><a class="info-sheet__link" href="/guide/1911-encyclopedia/">More in the guide</a></p></div>`;
   document.body.appendChild(sheet);
   const foot = document.createElement("p");
   foot.className = "reader__source";
@@ -663,7 +663,7 @@ async function openEb(id) {
     row.className = "reader__titlerow";
     ebTitle.replaceWith(row);
     row.appendChild(ebTitle);
-    row.insertAdjacentHTML("beforeend", `<a class="info-btn" href="/guide/#the-1911-encyclopedia" aria-label="About this article" aria-haspopup="dialog" data-opens="${sheetId}" data-tip="About this article"><svg class="icon" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></a>`);
+    row.insertAdjacentHTML("beforeend", `<a class="info-btn" href="/guide/1911-encyclopedia/" aria-label="About this article" aria-haspopup="dialog" data-opens="${sheetId}" data-tip="About this article"><svg class="icon" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></a>`);
   }
   soundButton();
 }

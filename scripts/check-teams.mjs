@@ -57,6 +57,7 @@ import { BANDANAS } from "../lib/og/picture.js";
 import {
   MIN_TYPISTS, TEAMS, TEAM_IDS, changeText, lastWeekText, leadersOf, pickForMe, rankTeams, scoreOf, scoreText, seasonDateText, standingText, teamRowText,
 } from "../src/assets/js/social/teams.js";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -194,13 +195,13 @@ if (!built) {
      <a>Teams</a>." reads "opens Teams.". */
   const text = (html) => squash(html.replace(/<\/?(a|em|strong|code|i|b)\b[^>]*>/g, "").replace(/<[^>]+>/g, " ")
     .replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/[‘’]/g, "'"));
-  const guide = text(site("guide/index.html"));
+  const guide = text(site(GUIDE_ALL_FILE));
   const priv = text(site("privacy/index.html"));
   const changes = existsSync(join(SITE, "changelog", "index.html")) ? text(site("changelog/index.html")) : "";
   const page = join(SITE, "teams", "index.html");
   if (!API) {
     chk(!existsSync(page), "no Teams page");
-    chk(!/\/teams\//.test(site("guide/index.html")) && !/href="?\/teams\//.test(site("index.html")), "no link to it");
+    chk(!/\/teams\//.test(site(GUIDE_ALL_FILE)) && !/href="?\/teams\//.test(site("index.html")), "no link to it");
     chk(!/Teams by bandana color|Choose for me|\*\*Teams\.\*\*/.test(guide + priv + changes) && !/\bTeams\. /.test(guide + priv), "the guide, the privacy page and What's new say nothing of teams");
   } else {
     chk(existsSync(page), "the page is built");
@@ -210,7 +211,7 @@ if (!built) {
     chk(!/<svg[^>]*role="?img/.test(html.slice(html.indexOf("teams-choose"))) && /aria-hidden="?true"?/.test(html), "an emblem is a picture beside its name, hidden from a screen reader");
     const ids = [...html.matchAll(/\sid="?([\w-]+)"?/g)].map((m) => m[1]);
     chk(ids.length === new Set(ids).size, "no id twice in the page", ids.filter((x, i) => ids.indexOf(x) !== i).slice(0, 5).join(" "));
-    chk(GUIDE.every((s) => guide.includes(s)) && /href="?\/teams\/"?/.test(site("guide/index.html")), "the guide's paragraph is there, with its link");
+    chk(GUIDE.every((s) => guide.includes(s)) && /href="?\/teams\/"?/.test(site(GUIDE_ALL_FILE)), "the guide's paragraph is there, with its link");
     chk(PRIVACY.every((s) => priv.includes(s)), "and the privacy paragraph");
     chk(/Teams by bandana color/.test(changes), "65's entry is on What's new");
   }

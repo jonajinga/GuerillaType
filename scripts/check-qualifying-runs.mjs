@@ -48,6 +48,7 @@ import { fileURLToPath } from "node:url";
 import { BOARDS, RANKED_LANGS, CODE_LISTS, rankedText, boardSpec, periodOf } from "../src/assets/js/engine/ranked.js";
 import { RANKED_ENGINE } from "../src/assets/js/lb/boards.js";
 import { qualifyingBoard, engineMatches, boardExtras, boardWords } from "../src/assets/js/lb/qualifying.js";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -240,12 +241,12 @@ if (!built) {
   const plain = (p) => squash(site(p).replace(/<[^>]+>/g, " ").replace(/&#39;|&#x27;|&rsquo;|’/g, "'"));
   const words = /You do not have to start from here|A test with a board's settings is offered for it/;
   if (!API) {
-    const found = ["guide/index.html", "changelog/index.html"].filter((p) => words.test(plain(p)));
+    const found = [GUIDE_ALL_FILE, "changelog/index.html"].filter((p) => words.test(plain(p)));
     chk(!found.length, "not a word of it in the guide or What's new", found.join(", "));
   } else {
-    chk(plain("guide/index.html").includes(GUIDE), "the guide says it");
+    chk(plain(GUIDE_ALL_FILE).includes(GUIDE), "the guide says it");
     chk(plain("changelog/index.html").includes("A test with a board's settings is offered for it"), "What's new has release 87");
-    chk(plain("guide/index.html").includes(POSTS) && !/90 minutes|a day old before it can play/.test(plain("guide/index.html")), "the guide says it posts itself, and names no time limit");
+    chk(plain(GUIDE_ALL_FILE).includes(POSTS) && !/90 minutes|a day old before it can play/.test(plain(GUIDE_ALL_FILE)), "the guide says it posts itself, and names no time limit");
     chk(plain("changelog/index.html").includes("A run that can go on a leaderboard now posts itself when it ends"), "What's new says runs post themselves");
   }
 }

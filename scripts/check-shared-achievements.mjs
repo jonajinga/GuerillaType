@@ -54,6 +54,7 @@ import {
   SHARED_ACHIEVEMENTS, SHARED_IDS, bookAchievements, duelAchievements, earnedLine, groupRows, togetherTitle, wholeTimes,
 } from "../src/assets/js/social/shared-achievements.js";
 import { ACHIEVEMENTS } from "../src/assets/js/engine/achievements.js";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -188,7 +189,7 @@ if (!built) {
   const text = (html) => squash(html.replace(/<[^>]+>/g, " ")
     .replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/[‘’]/g, "'"));
   const statsHtml = site("stats/index.html");
-  const guide = text(site("guide/index.html"));
+  const guide = text(site(GUIDE_ALL_FILE));
   const priv = text(site("privacy/index.html"));
   if (!API) {
     chk(!/achievements-together/.test(statsHtml), "Stats has no Together section");

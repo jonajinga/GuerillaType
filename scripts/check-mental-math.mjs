@@ -51,6 +51,7 @@ import { mergePuzzleBests } from "../src/assets/js/sync/merge.js";
 import { mathAddress, mathFromParams, keptMath, toggleOp, hasMathChoices, mathPill } from "../src/assets/js/puzzles/puzzle-bar.js";
 import { pageSource } from "./lib/page-source.mjs";
 import { counter, openBrowser, ready, typeRun, card, session, overflow } from "./lib/puzzle-gate.mjs";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 const B = process.env.BASE_URL || "";
 const { chk, done } = counter();
@@ -185,7 +186,7 @@ if (B) {
     await p.evaluate(() => { document.getElementById("modes-math").closest("details").open = true; }); /* the groups are folded (release 185) */
     await Promise.all([p.waitForURL(/\/practice\//), p.click("a#modes-math")]);
     chk(new URL(p.url()).search === "?mode=math", "a press on the row opens it", p.url());
-    const guide = await (await p.goto(B + "/guide/")).text();
+    const guide = await (await p.goto(B + GUIDE_ALL)).text();
     chk(/id="?math-mode/.test(guide) && /17 times 6/.test(guide) && /problems right a minute/.test(guide), "the guide's section tells how the mode works");
     await ctx.close();
   }

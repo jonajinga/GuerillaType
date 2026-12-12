@@ -17,3 +17,4 @@
 .toast__action:hover{background:color-mix(in srgb, currentColor 14%, transparent)}
 .toast__action:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 @media (prefers-reduced-motion:reduce){.toast{transform:translateX(-50%);transition:opacity var(--t-med)}}
+:root[data-motion="off"] .toast{transform:translateX(-50%);transition:opacity var(--t-med)}

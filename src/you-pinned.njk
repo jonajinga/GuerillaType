@@ -23,8 +23,28 @@
 
   <div class="glist">
     <div class="glist__group">
-      <ol class="glist__rows pinned-list" id="pinned-list" aria-labelledby="you-title" aria-busy="true"></ol>
+      {#- The list's room is kept from the first frame (release 435;
+          audit of December 11, 2026, F8): the empty state is written
+          here, and the line under the list counts the pins kept in the
+          stored profile, so the list holds that many rows and Recent
+          does not move when pages/pinned-page.js draws them. -#}
+      <ol class="glist__rows pinned-list" id="pinned-list" aria-labelledby="you-title" aria-busy="true"><li class="ap-empty ap-empty--in pinned-empty"><p class="ap-empty__line">Nothing pinned yet. Pin, in a test's Options, keeps the test here as you set it up.</p><a class="btn btn--primary btn--big" href="/practice/">Start typing</a></li></ol>
       <p class="glist__footnote" id="pinned-count" hidden></p>
+      <script>{% minscript %}
+(function () { try {
+  var ls = localStorage, all = JSON.parse(ls.getItem("tt:profiles") || "null"), a = JSON.parse(ls.getItem("tt:active-profile") || "null"), p = null, n = 0, k, r, i;
+  if (Array.isArray(all)) for (i = 0; i < all.length; i++) if (all[i] && all[i].id === a) p = all[i];
+  if (!p && Array.isArray(all)) p = all[0];
+  if (p && p.pins && typeof p.pins === "object") for (k in p.pins) { r = p.pins[k]; if (r && typeof r === "object" && !r.deleted && typeof r.url === "string") n++; }
+  if (p && p.presets && typeof p.presets === "object") for (k in p.presets) { r = p.presets[k]; if (r && typeof r === "object" && !r.deleted && !(p.pins && p.pins["preset-" + k])) n++; }
+  n = Math.min(n, 12);
+  if (n > 0) {
+    var l = document.getElementById("pinned-list"), c = document.getElementById("pinned-count");
+    l.textContent = ""; l.style.minHeight = "calc(" + n + " * (var(--tap-target) + 12px))";
+    c.textContent = n + " of 12"; c.hidden = false;
+  }
+} catch (e) {} })();
+{% endminscript %}</script>
     </div>
 
     <div class="glist__group">

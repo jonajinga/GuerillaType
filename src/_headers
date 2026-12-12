@@ -4,20 +4,18 @@
   Permissions-Policy: interest-cohort=(), geolocation=(), microphone=(), camera=()
   X-Frame-Options: DENY
 
-# JS modules: short cache + must-revalidate. Static ES imports inside
-# practice-boot.js (renderer.js, typing-engine.js, etc.) don't carry
-# the ?v=cssVersion query bust we put on the top-level dynamic import.
-# A 1-year immutable cache here freezes those files at the Cloudflare
-# edge for a year, defeating every site update. 5-minute cache lets
-# the CDN coalesce traffic spikes but new builds reach users within
-# minutes, not next year.
+# Scripts and stylesheets: a year, immutable. Every address the site
+# uses for one carries the build's ?v= (the page's links and the
+# imports inside the scripts, written by scripts/version-js-imports.mjs),
+# so a file at one address never changes, and a new build asks for new
+# addresses. check-site-hygiene (section G) fails the build's check if
+# a page, a script or a stylesheet names one without its ?v=. Before
+# release 433 these were kept five minutes, and a visit after that asked
+# again for every one of a page's hundred or more files.
 /assets/js/*
-  Cache-Control: public, max-age=300, must-revalidate
-
-# CSS: same -- the ?v= on the <link> changes the URL each build, but
-# guard against future static @imports going stale.
+  Cache-Control: public, max-age=31536000, immutable
 /assets/css/*
-  Cache-Control: public, max-age=300, must-revalidate
+  Cache-Control: public, max-age=31536000, immutable
 
 # Fonts + images: rarely change, keep the long cache.
 /assets/fonts/*

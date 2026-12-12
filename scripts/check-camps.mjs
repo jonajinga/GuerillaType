@@ -53,6 +53,7 @@ import { fileURLToPath } from "node:url";
 import * as C from "../src/assets/js/social/camps.js";
 import { BANDANAS, MARK_BANDANA, bannerSvg } from "../lib/og/picture.js";
 import { DEFAULT_PICTURE_BANDS } from "../src/assets/js/util/default-picture.js";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -257,7 +258,7 @@ if (!built) {
   API = apiOf(site("index.html"));
   console.log(`\n## D. The build, with accounts ${API ? "on" : "off"}`);
   const text = (html) => squash(html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/&#39;|&#x27;/g, "'"));
-  const guide = text(site("guide/index.html")), priv = text(site("privacy/index.html"));
+  const guide = text(site(GUIDE_ALL_FILE)), priv = text(site("privacy/index.html"));
   const built301 = existsSync(join(SITE, "_redirects")) ? site("_redirects") : "";
   chk(MOVED.every(([from, to]) => built301.includes(`${from} ${to} 301`)), "the built _redirects sends every old address to its new one");
   if (!API) {

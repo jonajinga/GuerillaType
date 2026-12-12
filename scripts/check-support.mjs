@@ -80,6 +80,7 @@ import support from "../src/_data/support.js";
 import site from "../src/_data/site.js";
 import { chromium, THIRD_PARTY_HOSTS } from "./lib/gate-browser.mjs";
 import { syncTree, linkModules } from "./lib/tree-mirror.mjs";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -300,7 +301,7 @@ function partBStatic(dir) {
   }
   const has = (p, ...kinds) => { const l = giftLinks(page(p) || ""); return kinds.filter((k) => !l.includes(k)); };
   chk(has("/", "home").length === 0 && page("/").includes(words.LINES.home.text) && textOf(page("/")).includes(words.LINES.home.link), "the home page has its footer line", has("/", "home").join(", "));
-  chk(has("/guide/", "about", "guide").length === 0, "the guide has its line on About and its line in the FAQ", has("/guide/", "about", "guide").join(", "));
+  chk(has(GUIDE_ALL, "about", "guide").length === 0, "the guide has its line on About and its line in the FAQ", has(GUIDE_ALL, "about", "guide").join(", "));
   chk(has("/contact/", "contact").length === 0, "the Dead Drop has its line", has("/contact/", "contact").join(", "));
   {
     const html = page("/changelog/") || "";

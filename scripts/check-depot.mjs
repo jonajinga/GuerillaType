@@ -66,6 +66,7 @@ import { DEPOT_ART } from "../lib/og/depot-art.js";
 import { flagSrc } from "../lib/og/flags.js";
 import { CHARACTERS } from "../lib/og/picture.js";
 import { artSource, catalogSource, anchorsSource, itemSources, ART_JS, CATALOG_JS, ANCHORS_JS, ITEMS_DIR } from "./depot-art.mjs";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -441,7 +442,7 @@ const words = pages.map((f) => strip(read(f)));
 chk(!words.some((s) => DASH.test(s)), "no dash in the site's words");
 const money = words.join(" ").match(/[^.]*\bmoney\b[^.]*/gi) || [];
 chk(money.every((s) => /never (sold|bought)|is ever sold for money/i.test(s)), "money is named only to say no coin is sold for it", money.join(" | "));
-chk(!/\b(pay|payment|purchase with|price in dollars|\$\d)/i.test(words.join(" ").replace(/takes no payments of any kind/g, "")), "no other word of payment");
+chk(!/\b(pay|payment|purchase with|price in dollars|\$\d)/i.test(words.join(" ").replace(/takes no payments of any kind/g, "").replace(/What each mission pays/g, "")), "no other word of payment");
 chk(!/\bsession\b/i.test(words.slice(0, 4).join(" ")), "test or run, never session");
 const helpDepot = read("src/you-depot.njk");
 chk(/\["Earning", "A daily mission 10, a weekly 50, a monthly 200, the year's 1,000, a week's campaign 100, and an achievement 10\. Each counts once\./.test(helpDepot), "the Depot's help names the rewards the ledger pays");
@@ -467,7 +468,7 @@ if (built) {
   const dp = readFileSync(join(SITE, "you/depot/index.html"), "utf8");
   chk(/href="?\/you\/cache\/"?/.test(dp), "the Depot has a row to Your cache (the third press from the menu)");
   chk(API ? /Signed in, your coins and your gear reach your other devices/.test(dp) : !/Signed in/.test(dp) && /stay in this browser/.test(dp), "the help's line about other devices only with accounts");
-  const guideHtml = readFileSync(join(SITE, "guide/index.html"), "utf8");
+  const guideHtml = readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8");
   chk(/id="?guerillacoin"?/.test(guideHtml), "the guide's section, with its anchor");
   const changes = readFileSync(join(SITE, "changelog/index.html"), "utf8");
   chk(API ? /reach your other devices with your profile/.test(changes) : !/Signed in, your coins/.test(changes), "What's new names other devices only with accounts");

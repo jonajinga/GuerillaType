@@ -27,6 +27,7 @@
 
 import { cardinal, ordinal, yearWords, dateWords, withCommas, numbersRound, ITEMS, NUMBER_CHOICES } from "../src/assets/js/puzzles/numbers.js";
 import { counter, openBrowser, ready, typeRun, card, session, overflow } from "./lib/puzzle-gate.mjs";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 const B = process.env.BASE_URL || "";
 const { chk, done } = counter();
@@ -84,7 +85,7 @@ if (B) {
        kinds are a choice beside the test, not rows. */
     const rows = await p.evaluate(() => [...document.querySelectorAll('a[id^="modes-numbers"]')].map((a) => a.getAttribute("href")));
     chk(JSON.stringify(rows) === JSON.stringify(["/practice/?mode=numbers"]) && NUMBER_CHOICES.length === 4 && (await p.locator("main form").count()) === 0, "More modes has one row for Numbers and dates, opening it in the typing test, and no form", JSON.stringify(rows));
-    const guide = await (await p.goto(B + "/guide/")).text();
+    const guide = await (await p.goto(B + GUIDE_ALL)).text();
     chk(/id="?numbers-mode/.test(guide) && /nineteen oh five/.test(guide) && /March third, nineteen twelve/.test(guide) && /A number has no/.test(guide), "the guide states the house rule");
     await ctx.close();
   }

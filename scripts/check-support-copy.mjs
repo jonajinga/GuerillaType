@@ -39,6 +39,7 @@ import { smartQuotes } from "../src/assets/js/util/typeset.js";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { GUIDE_ALL, guideHref } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -74,7 +75,7 @@ console.log("\nA. the pages that went are gone, and their addresses lead on");
 const redirects = readFileSync(join(ROOT, "src", "_redirects"), "utf8");
 for (const [from, to] of [
   ["/support/", "/contact/"], ["/supporters/", "/contact/"],
-  ["/about/", "/guide/#about"], ["/faq/", "/guide/#faq"], ["/inbox/", "/"],
+  ["/about/", guideHref("about", SITE)], ["/faq/", guideHref("faq", SITE)], ["/inbox/", "/"],
 ]) {
   chk(!existsSync(join(SITE, from, "index.html")), `${from} is not built`);
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\/#]/g, "\\$&");
@@ -84,7 +85,7 @@ for (const [from, to] of [
 for (const f of ["src/_data/support.js", "src/_data/supporters.js", "src/_data/announcements.js", "src/support.njk", "src/supporters.njk", "src/inbox.njk", "src/about.md", "src/faq.md"]) {
   chk(!existsSync(join(ROOT, f)), `${f} is gone`);
 }
-const guide = page("/guide/") || "";
+const guide = page(GUIDE_ALL) || "";
 chk(/\sid="?about["\s>]/.test(guide) && /\sid="?faq["\s>]/.test(guide), "the guide has the two sections the old addresses lead to, by id");
 
 console.log("\nB. no page asks for money");
@@ -140,8 +141,8 @@ const say = (route, sentence) => {
   chk(text(html).includes(asBuilt(sentence)), `${route} says "${sentence.slice(0, 64)}${sentence.length > 64 ? "..." : ""}"`);
 };
 say("/terms/", "Every feature is free for every visitor. The site takes no payments of any kind.");
-say("/guide/", "Free, with no payments of any kind. Every feature is there for every visitor, and there is no advertising.");
-say("/guide/", "The best support is feedback.");
+say(GUIDE_ALL, "Free, with no payments of any kind. Every feature is there for every visitor, and there is no advertising.");
+say(GUIDE_ALL, "The best support is feedback.");
 say("/why-contribute/", "Nothing is held back, and there are no payments of any kind.");
 
 console.log("\nD. the license");
@@ -173,12 +174,12 @@ chk(claims.length === 0, "no page claims a copyright for the site or speaks of a
 console.log("\nE. help comes through the contact form; the site does not speak of open source");
 {
   const OPEN = /open[- ]source|source code|anyone may help|code and (?:its|the site's) own words|own code and words|github\.com\/[^"\s]*guerillatype/i;
-  for (const route of ["/guide/", "/contact/", "/terms/", "/why-contribute/", "/sitemap/", "/"]) {
+  for (const route of [GUIDE_ALL, "/contact/", "/terms/", "/why-contribute/", "/sitemap/", "/"]) {
     const html = page(route) || "";
     const m = text(html).match(OPEN);
     chk(!m, `${route} does not speak of open source or of the code as public`, m ? m[0] : "");
   }
-  chk(/href="?\/contact\/["\s>]/.test(page("/guide/") || ""), "the guide sends feedback to the contact page");
+  chk(/href="?\/contact\/["\s>]/.test(page(GUIDE_ALL) || ""), "the guide sends feedback to the contact page");
 }
 {
   // No page invites GitHub contributions: no link into the repository.

@@ -557,13 +557,15 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
      Friends, Books together, Your public page, Account), nor People,
      whose rows are all of them. The rows are in the page and not
      shown. Signed in, check-account-card reads the pages. */
-  const SIGNED_IN_ROWS = ["/you/inbox/", "/you/friends/", "/you/friends/discover/", "/you/books/", "/you/page/", "/you/account/"];
+  /* Duels joined them in release 417 (the owner, December 11, 2026: "I
+     think duels should get a place in the You menu"). */
+  const SIGNED_IN_ROWS = ["/you/inbox/", "/you/friends/", "/d/", "/you/friends/discover/", "/you/books/", "/you/page/", "/you/account/"];
   const ON = site.accounts.enabled;
   /* The rows the data marks signedIn are exactly these, in the build
      with accounts; none without. */
   const marked = panelItems.filter((i) => i.signedIn).map((i) => i.href);
   chk(JSON.stringify(marked) === JSON.stringify(ON ? SIGNED_IN_ROWS : []) && panelItems.filter((i) => i.signedIn).every((i) => i.section === "you"),
-    "J. the rows only someone signed in sees are You's Inbox, Friends, Discover, Books together, Your public page and Account", marked.join(" "));
+    "J. the rows only someone signed in sees are You's Inbox, Friends, Duels, Discover, Books together, Your public page and Account", marked.join(" "));
   const hiddenNow = (r) => (ON && r.signedIn) || GROUP_ONLY.includes(r.href);
 
   /* Every menu page: what it lists and how a new visitor sees it: its
@@ -597,7 +599,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
        two each (G, below). */
     const WANT = {
       practice: ["Type a test", ["Start typing", "Today's quote", "Your texts", "Dialogue"], "Every mode"],
-      ...(ON ? { compete: ["Compete with others", ["Ranked runs", "Leaderboards", "Weekly leagues", "Open duels"], null] } : {}),
+      ...(ON ? { compete: ["Compete with others", ["Ranked runs", "Leaderboards", "Weekly leagues", "Duels"], null] } : {}),
       library: ["Explore the Library", ["Books", "Short stories", "Quotes", "Speeches"], null],
       ...(ON ? {} : { play: ["Play", ["Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Skyline Guard"], "All games"] }),  // Missions left it for You (release 407)
       learn: ["Learn to type", ["Start lessons", "All lessons", "All drills", "All challenges"], null],
@@ -612,7 +614,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   const sorted = (a) => JSON.stringify([...a].sort());
   chk(secPages.every((s) => sorted(s.page.links.map((i) => i.href)) === sorted(s.groups.flatMap((g) => g.items).filter((i) => !i.searchOnly && !i.panelOnly).map((i) => i.href)) && s.page.groups.every((g) => !!g.label && !!g.line)),
     "J. every link of a section is in one of its titled groups, each with its line (the menu's own rows, panelOnly, are in none: release 407)", secPages.map((s) => `${s.id} ${s.page.links.length} in ${s.page.groups.length}`).join(", "));
-  chk(JSON.stringify(byId.learn.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Training", ["Letter practice", "Adaptive practice", "Training"]], ["Drills", ["Home row", "Top row", "Bottom row"]], ["Challenges", ["Sprint", "Distance", "Accuracy", "Stamina", "No fixing"]]]) && byId.learn.page.lead.id === "lessons",
+  chk(JSON.stringify(byId.learn.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Training", ["Coach", "Letter practice", "Adaptive practice", "Training"]], ["Drills", ["Home row", "Top row", "Bottom row"]], ["Challenges", ["Sprint", "Distance", "Accuracy", "Stamina", "No fixing"]]]) && byId.learn.page.lead.id === "lessons",
     "J. Learn: the large places, then Training whole, and what is left of Drills and Challenges; the games are Play's (release 119), and Together is You's (the owner, 22 November 2026); the lead takes Lessons' anchor", JSON.stringify(byId.learn.page.groups.map((g) => g.label)));
   /* Browse (The whole site until release 125) comes first (N.1): since
      the menu review of 22 November 2026 it holds Today and Shelves, and
@@ -1358,15 +1360,15 @@ const ROWS = [
   ["practice", "Quizzes", ["Capitals", "Element symbols", "Spelling bee", "Word chain", "Word ladder"]],  // Word ladder since release 263
   /* Proverbs and Riddles went to the Library as lists (release 215). */
   ["practice", "Words and sayings", ["Fill in the blank", "Morse code"]],
-  ["learn", "Training", ["Letter practice", "Adaptive practice", "Training"]],
+  ["learn", "Training", ["Coach", "Letter practice", "Adaptive practice", "Training"]],
   ["library", "Browse", site.accounts.enabled ? ["Today", "Shelves", "This season's book"] : ["Today", "Shelves"]],
   ...(site.accounts.enabled ? [
-    ["compete", "Duels", ["Open duels"]],
+    ["compete", "Duels", ["Duels"]],
     /* Release 407: the menu's three rows alone come first (panelOnly). */
     ["compete", "Leaderboards", ["60 seconds", "15 seconds", "Daily 50 words", "Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues", "Game boards", "Endless boards"]],
     ["compete", "This week", ["Weekly hour", "Your rival"]],
     ["you", "Together", ["Camps", "Teams", "Classes", "Families"]],
-    ["you", "People", ["Friends", "Discover", "Books together", "Your public page"]],
+    ["you", "People", ["Friends", "Duels", "Discover", "Books together", "Your public page"]],
   ] : []),
   /* Ideas and problems is the Assembly since 22 November 2026 (the owner),
      a row of You's as well as the footer's first link. */
@@ -1642,10 +1644,17 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
     }
   };
   await walk(ROOT, "/");
+  /* A topic of the guide is three folders down: the walk above stops at two. */
+  {
+    const { readdir } = await import("node:fs/promises");
+    for (const d of await readdir(join(ROOT, "guide", "topics"), { withFileTypes: true }).catch(() => [])) {
+      try { await stat(join(ROOT, "guide", "topics", d.name, "index.html")); pages.push(`/guide/topics/${d.name}/`); } catch {}
+    }
+  }
   const text = (h) => h.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
   const attr = (tag, name) => { const m = tag.match(new RegExp(`\\b${name}=(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`)); return m ? (m[1] ?? m[2] ?? m[3]) : null; };
-  const wrongItem = [], strayCrumb = [], wrongLd = [], strayLd = [];
-  let items = 0;
+  const wrongItem = [], strayCrumb = [], wrongLd = [], strayLd = [], wrongGuide = [];
+  let items = 0, guidePages = 0;
   for (const u of pages) {
     const html = await readFile(join(ROOT, u, "index.html"), "utf8");
     const navs = [...html.matchAll(/<nav\b([^>]*)>([\s\S]*?)<\/nav>/g)].filter((m) => /\bbreadcrumbs\b/.test(attr(m[1], "class") || "") || attr(m[1], "aria-label") === "Breadcrumb");
@@ -1670,6 +1679,23 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
       const e = list && list.itemListElement || [];
       if (!(e.length === 3 && e[0].name === "Home" && e[0].item === "https://guerillatype.com/" && e[1].name === parent.label && e[1].item === `https://guerillatype.com${parent.href}` && e[2].name && !e[2].item
         && web && web.breadcrumb && web.breadcrumb["@id"] === list["@id"])) wrongLd.push(`${u} ${JSON.stringify(e.map((x) => x.name))}`);
+    } else if (/^\/guide\/(?:topics\/)?[^/]+\/$/.test(u)) {
+      /* The guide's own pages (plans/guide-wiki.md): an article gives its own
+         trail, Guide and then its topic; a topic, the A to Z and the whole
+         guide on one page, Guide alone. The guide's front page, /guide/,
+         has none. The BreadcrumbList is Home, those links, and the page. */
+      guidePages++;
+      const links = navs.length === 1 ? [...navs[0][2].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((l) => ({ href: attr(l[1], "href"), label: text(l[2]) })) : [];
+      const want = u === "/guide/a-z/" || u === "/guide/all/" || u.startsWith("/guide/topics/") ? 1 : 2;
+      const e = list && list.itemListElement || [];
+      const ok = navs.length === 1 && attr(navs[0][1], "aria-label") === "Breadcrumb" && links.length === want
+        && links[0].href === "/guide/" && links[0].label === "Guide"
+        && (want === 1 || /^\/guide\/topics\/[\w-]+\/$/.test(links[1].href))
+        && e.length === links.length + 2 && e[0].name === "Home"
+        && links.every((l, k) => e[k + 1].name === l.label && e[k + 1].item === `https://guerillatype.com${l.href}`)
+        && e[e.length - 1].name && !e[e.length - 1].item
+        && web && web.breadcrumb && web.breadcrumb["@id"] === list["@id"];
+      if (!ok) wrongGuide.push(`${u} ${links.map((l) => `${l.href}="${l.label}"`).join(" ")}`);
     } else {
       if (navs.length) strayCrumb.push(u);
       if (list || (web && web.breadcrumb)) strayLd.push(u);
@@ -1680,6 +1706,7 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
   chk(strayCrumb.length === 0, "I. no other page has a breadcrumb", strayCrumb.slice(0, 8).join(" "));
   chk(wrongLd.length === 0, "I. every item page's BreadcrumbList is Home, its collection and the item", wrongLd.slice(0, 4).join(" | "));
   chk(strayLd.length === 0, "I. no other page carries a BreadcrumbList", strayLd.slice(0, 8).join(" "));
+  chk(guidePages >= 40 && wrongGuide.length === 0, "I. each page of the guide's own (an article, a topic, the A to Z, the whole guide) has a trail of links from Guide, and a BreadcrumbList that says the same, and the front page has none", `${guidePages} pages; ${wrongGuide.slice(0, 4).join(" | ")}`);
 }
 
 /* ------------------------------------------------------------ K */
@@ -1736,6 +1763,10 @@ console.log("\n## K. One name, one way back");
     const tag = /<a\b([^>]*\bpage-title__back\b[^>]*)>([\s\S]*?)<\/a>/.exec(main);
     const addr = tag && /\bhref=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/.exec(tag[1]);
     const back = tag && addr ? [tag[0], addr[1] ?? addr[2] ?? addr[3], tag[2]] : null;
+    /* Duels is Compete's page, and You's menu holds a second row to it
+       (release 417, the owner, December 11, 2026): its way back is
+       checked once, from Compete. */
+    if (s.id === "you" && i.href === "/d/") continue;
     if (!(i.href in OWN_PARENT)) {
       /* Dialogue apart, a page is its section's. */
       if (!back) noBack.push(`${s.label}: ${i.label} (${i.href})`);

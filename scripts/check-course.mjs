@@ -55,6 +55,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { pageSource } from "./lib/page-source.mjs";
+import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
@@ -294,9 +295,9 @@ if (!B) {
   });
   /* Since 31 October 2026 the page opens on its title and one line for
      beginners; the rule and "nothing is locked" are told in the guide. */
-  const guideText = (await (await page.request.get(B + "/guide/")).text()).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  const guideText = (await (await page.request.get(B + GUIDE_ALL)).text()).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   chk(new RegExp(`A lesson counts as passed at ${course.PASS_ACC}% accuracy, at a speed that starts at ${course.PASS_WPM_FIRST} wpm on the home row and rises stage by stage to ${course.PASS_WPM_LAST} wpm in the last; .*Nothing is locked`).test(guideText), "the guide states the rule and that nothing is locked");
-  chk(lp.under.length === 0 && lp.info.length === 1 && lp.info[0][0] === "/guide/#lessons" && lp.info[0][1] === "lessons-about", "the title has no line under it, and one i button, to the guide's Lessons", JSON.stringify({ under: lp.under, info: lp.info }));
+  chk(lp.under.length === 0 && lp.info.length === 1 && lp.info[0][0] === await guideHrefAt("lessons", B) && lp.info[0][1] === "lessons-about", "the title has no line under it, and one i button, to the guide's Lessons", JSON.stringify({ under: lp.under, info: lp.info }));
   chk(lp.hint.length === 1 && /^New to touch typing\? Start with the guide\.$/.test(lp.hint[0]), "the i box opens with one line for beginners", JSON.stringify(lp.hint));
   {
     const want = course.COURSE_STAGES.filter((st) => st.desc).map((st) => [st.label, st.desc]);
@@ -311,8 +312,8 @@ if (!B) {
      anchor must be in the guide's HTML as built, not added by its
      table-of-contents script, so the link lands with scripts off too. */
   const READING = ["new-to-touch-typing", "where-to-start", "posture-and-the-keyboard", "accuracy-before-speed"];
-  chk(lp.reading.length === 1 && lp.reading[0] === "/guide/#new-to-touch-typing", "it links the guide's section for beginners", lp.reading.join(" "));
-  const guideHtml = await (await page.request.get(B + "/guide/")).text();
+  chk(lp.reading.length === 1 && lp.reading[0] === await guideHrefAt("new-to-touch-typing", B), "it links the guide's section for beginners", lp.reading.join(" "));
+  const guideHtml = await (await page.request.get(B + GUIDE_ALL)).text();
   const noAnchor = READING.filter((id) => !new RegExp(`\\sid=["']?${id}["'\\s>]`).test(guideHtml));
   chk(noAnchor.length === 0, "and the guide has each of those sections, by id, in its HTML", noAnchor.join(" ") || READING.join(" "));
   chk(!lp.reading.some((h) => /^\/blog\//.test(h)), "and nothing on it links the blog", lp.reading.filter((h) => /^\/blog\//.test(h)).join(" "));

@@ -315,7 +315,10 @@ let backdropUsed = false;
 let backdropModule = null;
 export function applyBackground(prefs) {
   const on = !!(prefs && prefs.background);
-  if (!on && !backdropUsed) return Promise.resolve();
+  /* A picture laid in place before the first frame from the copy of the
+     last page (util/paint-mirror.js) that is no longer chosen is taken
+     away by backdrop.js too. */
+  if (!on && !backdropUsed && !document.documentElement.hasAttribute("data-backdrop")) return Promise.resolve();
   backdropUsed = true;
   if (backdropModule) {
     try { return backdropModule.applyBackdrop(prefs || {}).catch(() => {}); } catch { return Promise.resolve(); }

@@ -370,6 +370,28 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
         .catch(() => {});
     }
 
+    /* Today's duel (release 418; plans/duels-and-live-races.md, D7): after
+       a run of the English daily text, signed in, one quiet line to the
+       duel of the day, until it has been typed. It asks only whether it
+       has (GET /duels/daily?peek=1), and chooses no opponent. */
+    if (board === "daily" && !quiet && !stopped && r && !r.failed && apiTagged() && userId) {
+      import("../net/inbox-api.js")
+        .then((m) => m.peekDailyDuel())
+        .then((d) => {
+          if (!d || d.typed || !box.isConnected || box.querySelector("#tt-ranked-duel")) return;
+          const line = document.createElement("p");
+          line.className = "ranked-result__note";
+          line.id = "tt-ranked-duel";
+          const a = document.createElement("a");
+          a.className = "ranked-result__duel";
+          a.href = "/practice/?dailyduel=1";
+          a.textContent = "Today's duel";
+          line.append(a);
+          box.append(line);
+        })
+        .catch(() => {});
+    }
+
     /* The card's first action restarts the same mode; here that is a
        new ranked run with a new ticket, and it says so. It keeps Enter
        and its weight. */

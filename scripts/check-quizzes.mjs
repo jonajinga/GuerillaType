@@ -74,6 +74,7 @@ import { isBlocked } from "../src/assets/js/engine/wordfilter.js";
 import { maxByField, puzzleRank } from "../src/assets/js/sync/merge.js";
 import { buildChainWords } from "./build-chain-words.mjs";
 import { pageSource } from "./lib/page-source.mjs";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -427,7 +428,7 @@ else {
   chk(pid.length && pid.length === new Set(pid).size, "no id twice in the practice page", pid.filter((x, i) => pid.indexOf(x) !== i).join(" "));
   const n = (re) => (practice.match(re) || []).length;
   chk(n(/\sdata-quiz-pick="?\w/g) === 9 && n(/\sdata-quiz-length="?\w/g) === 4 && n(/\sdata-group="?quiz-pick/g) === 4 && n(/\sid="?tt-quiz-lengths[">\s]/g) === 1 && n(/\sid="?tt-quiz-prompt[">\s]/g) === 1, "the practice page holds the quiz's prompt and the bar's nine picks (the quizzes' seven and Word ladder's two) and four lengths", `${n(/\sdata-quiz-pick="?\w/g)} / ${n(/\sdata-quiz-length="?\w/g)}`);
-  const guide = text(site("guide/index.html"));
+  const guide = text(site(GUIDE_ALL_FILE));
   const at = guide.indexOf("a letter is drawn and shown above the area");
   const chainGuide = guide.slice(at, at + 1600);
   const changes = existsSync(join(SITE, "changelog/index.html")) ? text(site("changelog/index.html")) : "";

@@ -152,6 +152,8 @@ export const PAGES = [
   { slug: "stats", url: "/stats/", builds: BOTH },
   /* The ranks (release 211): every rank, what it takes, and your own. */
   { slug: "ranks", url: "/ranks/", builds: BOTH },
+  /* The Coach (release 408): the new visitor's page, which says how many runs it needs. */
+  { slug: "coach", url: "/coach/", builds: BOTH },
   /* The four reports of release 30 (plans/boards.md, S1 to S9), each as a
      new visitor opens it by its address. */
   { slug: "stats-errors", url: "/stats/#errors", builds: BOTH },
@@ -345,7 +347,14 @@ export const PAGES = [
      line, an entry. Their height is held for each 1,000 words of their
      content (grows: check-calm.mjs, "pace"), not in screens, so a new
      entry does not fail calm and a looser layout still does. */
-  { slug: "guide", url: "/guide/", builds: BOTH, grows: true },
+  { slug: "guide-all", url: "/guide/all/", builds: BOTH, grows: true },
+  /* The guide as pages (plans/guide-wiki.md): the front page (search, the
+     tour and the lists of topics) and a topic and the A to Z are lists; an
+     article grows with its part, as the whole guide does. */
+  { slug: "guide", url: "/guide/", builds: BOTH },
+  { slug: "guide-article", url: "/guide/games/", builds: BOTH, grows: true },
+  { slug: "guide-topic", url: "/guide/topics/library-and-reading/", builds: BOTH },
+  { slug: "guide-a-z", url: "/guide/a-z/", builds: BOTH },
   { slug: "privacy", url: "/privacy/", builds: BOTH },
   { slug: "terms", url: "/terms/", builds: BOTH },
   { slug: "license", url: "/license/", builds: BOTH },

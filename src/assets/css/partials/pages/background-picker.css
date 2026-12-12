@@ -87,6 +87,7 @@
 @media (prefers-reduced-motion:reduce){
   .bg-card__name{transition:none;transform:none}
 }
+:root[data-motion="off"] .bg-card__name{transition:none;transform:none}
 @media (forced-colors:active){
   .bg-card__pick[aria-pressed="true"]{outline:3px solid Highlight;outline-offset:-3px}
   .bg-card__pick[aria-pressed="true"]::before{background:Highlight;forced-color-adjust:none}

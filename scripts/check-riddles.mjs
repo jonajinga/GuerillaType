@@ -32,6 +32,7 @@ import fs from "node:fs";
 import { build, OUT, RIVERS, RIVERS_FILE, typedAnswer } from "./import-riddles.mjs";
 import { riddleRound } from "../src/assets/js/puzzles/kinds.js";
 import { counter, openBrowser, ready, typeRun, card, session, overflow } from "./lib/puzzle-gate.mjs";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 const B = process.env.BASE_URL || "";
 const { chk, done } = counter();
@@ -71,7 +72,7 @@ if (B) {
     const { ctx, p } = await page();
     await p.goto(B + "/modes/", { waitUntil: "load" });
     chk((await p.getAttribute("#modes-riddle", "href")) === "/practice/?mode=riddle", "More modes opens a riddle");
-    const guide = await (await p.goto(B + "/guide/")).text();
+    const guide = await (await p.goto(B + GUIDE_ALL)).text();
     chk(/id="?riddles-mode/.test(guide) && /capitals and punctuation do not count/i.test(guide), "the guide's section tells how a riddle is answered");
     await ctx.close();
   }

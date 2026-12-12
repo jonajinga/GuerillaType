@@ -76,6 +76,7 @@ import { AdaptiveModel } from "../src/assets/js/engine/adaptive.js";
 import { keyNumbers, TIMED_ENOUGH } from "../src/assets/js/stats/key-numbers.js";
 import { slowestKeys } from "../src/assets/js/stats/summary-view.js";
 import { addMaps, ADDITIVE } from "../src/assets/js/sync/merge.js";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -393,7 +394,7 @@ console.log("\n## D. The trend draws the number its heading and the site map nam
   const few = await p.evaluate(() => ({ note: document.getElementById("trend-note").textContent, dots: document.querySelectorAll("#trend-svg circle").length }));
   chk(few.note === "12 runs so far" && few.dots === 12, "with twelve runs, the line under the chart says so", JSON.stringify(few));
   const sitemap = await (await fetch(B + "/sitemap/")).text();
-  const guide = await (await fetch(B + "/guide/")).text();
+  const guide = await (await fetch(B + GUIDE_ALL)).text();
   chk(/Speed trend<\/a>: your last 100 runs, plotted\./.test(sitemap), "the site map names the same number", (sitemap.match(/Speed trend<\/a>:[^<]*/) || [""])[0]);
   chk(/your last 100 runs as a line/.test(guide) && !/your last 30 runs as a line/.test(guide), "and so does the guide", (guide.match(/your last \d+ runs[^<]*/) || [""])[0]);
 }
@@ -539,7 +540,7 @@ console.log("\n## H. Mode names in the bests, one id per element, the contents, 
   /* No other page with a contents list loses an entry to the new rule:
      every heading with words in it is listed, except the hidden ones. */
   const lost = [];
-  for (const path of ["/sitemap/", "/settings/", "/terms/", "/license/", "/guide/", "/privacy/", "/why-contribute/", "/contact-thanks/"]) {
+  for (const path of ["/sitemap/", "/settings/", "/terms/", "/license/", GUIDE_ALL, "/privacy/", "/why-contribute/", "/contact-thanks/"]) {
     await p.goto(B + path, { waitUntil: "domcontentloaded" });
     await p.waitForTimeout(150);
     const r = await p.evaluate(() => {
@@ -685,7 +686,7 @@ console.log("\n## J. Level and XP: the stored reading, and mastery worked out fr
       heads: [...document.querySelectorAll("#level .stats-level__head")].map((h) => h.textContent),
       /* The line of explanation left the page for the guide on 13 November
          2026; an information button beside the heading opens it. */
-      how: (document.querySelector('#level .info-btn[href="/guide/#xp-and-levels"]') || { getAttribute: () => "" }).getAttribute("aria-label") || "",
+      how: (document.querySelector('#level .info-btn[href="/guide/xp-and-levels/"]') || { getAttribute: () => "" }).getAttribute("aria-label") || "",
       contents: document.getElementById("level").closest("[data-stats-view]").id,
     };
   });
@@ -705,7 +706,7 @@ console.log("\n## J. Level and XP: the stored reading, and mastery worked out fr
   chk(changes.length > 0 && v.head === "In the last month:" && changes.every((c) => v.items.includes(c)), "the change in the last month, hand by hand and row by row", `${v.head} ${changes[0]}`);
   v.menu = await menuLine();
   chk(/level \d+/.test(v.menu) && v.menu.includes(`level ${t.cur.l}`), "the menu shows the level of the track used most lately", v.menu);
-  const guideText = (await (await fetch(B + "/guide/")).text()).replace(/<[^>]+>/g, " ").replace(/&#39;|&rsquo;/g, "'").replace(/\s+/g, " ");
+  const guideText = (await (await fetch(B + GUIDE_ALL)).text()).replace(/<[^>]+>/g, " ").replace(/&#39;|&rsquo;/g, "'").replace(/\s+/g, " ");
   chk(/^About levels and XP$/.test(v.how) && /Every word list/.test(guideText) && /Spaces between words count/.test(guideText) && /start lower again when you reach it/.test(guideText) && /Time away changes nothing/.test(guideText), "the page says little and links to the guide, which says how it works: every list counts, spaces count, and why the counts start lower after a new level");
   chk(v.contents === "progress", "the section is inside Progress (plans/quiet.md, T7)", v.contents);
   chk(![v.line, v.sub, v.how, ...v.items].join(" ").match(/[\u2013\u2014]|\bsessions?\b/), "no dashes, and run not session");

@@ -69,6 +69,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -176,11 +177,11 @@ chk(/<h1[^>]*>Feedback<\/h1>/.test(boardHtml) && /<title>Feedback/.test(boardHtm
 }
 const contact = read("contact/index.html") || "";
 chk(/<a\b[^>]*href="?\/board\/"?[^>]*>Feedback<\/a>/.test(contact), "C. the contact page links to Feedback");
-const guide = read("guide/index.html") || "";
+const guide = read(GUIDE_ALL_FILE) || "";
 const help = (/id="?contact-and-suggestions"?[\s\S]*?(?=<h2\b)/.exec(guide) || [""])[0];
 chk(/Bring it to <a[^>]*href="?\/board\/"?[^>]*>Feedback<\/a>/.test(help) && /<strong>Feedback:<\/strong>/.test(help), "C. the guide's Contact and suggestions brings ideas and problems to Feedback, and names it", "");
 /* The Wire's past entries keep the names they shipped with. */
-const old = ["board/index.html", "contact/index.html", "guide/index.html", "privacy/index.html", "menu/you/index.html", "roadmap/index.html"].filter((f) => />\s*(?:Ideas and problems|The Assembly)\s*</.test(read(f) || ""));
+const old = ["board/index.html", "contact/index.html", GUIDE_ALL_FILE, "privacy/index.html", "menu/you/index.html", "roadmap/index.html"].filter((f) => />\s*(?:Ideas and problems|The Assembly)\s*</.test(read(f) || ""));
 chk(old.length === 0, "C. no page names it Ideas and problems or the Assembly any more", old.join(" "));
 
 /* ================================================================ D */

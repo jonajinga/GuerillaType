@@ -72,7 +72,7 @@
                           the hint is kept so that Search still finds a
                           setting by its words
                 guide     the id of the nearest heading in the guide
-                          (/guide/#id): the one whose text names the
+                          (its address, /guide/<article>/#id): the one whose text names the
                           setting, else its category's; null where
                           none fits
                 oldNames  names it had before, which Search still finds
@@ -1814,6 +1814,13 @@ const AFTER_A_RUN = {
           guide: "after-a-run-settings",
           oldNames: [],
         },
+        "pref-cardSection-coaching": {
+          label: "Coaching",
+          spoken: " in More about this run",
+          hint: "Sections of More about this run.",
+          guide: "after-a-run-settings",
+          oldNames: [],
+        },
         "pref-cardSection-earned": {
           label: "Earned",
           spoken: " in More about this run",
@@ -2027,6 +2034,12 @@ const AFTER_A_RUN = {
           guide: "after-a-run-settings",
           oldNames: [],
         },
+        "pref-coachCard": {
+          label: "Coaching on the results card",
+          hint: "A section in More about this run that says what a run's mistakes cost you and which key you missed most, with a button to practice each. It reads only the run you just typed, and sends nothing. On by default.",
+          guide: "after-a-run-settings",
+          oldNames: [],
+        },
         "pref-glarses": {
           label: "Results in the console",
           hint: "The card hides your speed, accuracy and chart, and writes them to your browser's console instead, for when you would rather not see them after each run. The run is saved as usual, and your stats show it. Off by default.",
@@ -2173,6 +2186,20 @@ const ACCESSIBILITY = {
       },
     },
     {
+      id: "motion",
+      title: "Motion",
+      sub: null,
+      footnote: null,
+      controls: {
+        "pref-motion": {
+          label: "Motion",
+          hint: "Fades and slides when pages, menus and windows open, and the pictures that move. Off, everything changes at once. A device set to reduce motion gets this already.",
+          guide: "accessibility-settings",
+          oldNames: [],
+        },
+      },
+    },
+    {
       id: "easier-to-read",
       title: "Easier to read",
       sub: null,
@@ -2248,6 +2275,24 @@ const PRIVACY = {
         "privacy-rematch-any": {
           label: "Rematches from people I dueled",
           hint: "On, someone who took your open duel, or whose open duel you took, can ask you for a rematch, friends or not. Off, only friends can ask.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
+        /* Release 417 (plans/duels-and-live-races.md, D6): kept by the
+           account service (GET and PUT /duels/recording). */
+        "privacy-duel-record": {
+          label: "Keep my duel record",
+          hint: "On, the site keeps your count against each person you duel, and the speeds of your last ten duels with them, for the two of you to see. Off, that is deleted at once and no more is kept.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
+        /* Release 418 (plans/duels-and-live-races.md, D7): kept by the
+           account service (GET and PUT /duels/daily/sharing). */
+        "privacy-daily-duel": {
+          label: "Let others duel my daily run",
+          hint: "On, one other person a day may type the daily text against your run of it, as Today's duel, and sees your codename, picture and speed, and your run's cursor as it moved. Off, yours is never chosen. A duel already made keeps its opponent.",
           guide: "privacy-settings",
           oldNames: [],
           accountsOnly: true,

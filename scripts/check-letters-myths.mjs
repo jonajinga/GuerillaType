@@ -44,6 +44,7 @@ import { KINDS, pdRound } from "../src/assets/js/puzzles/kinds.js";
 import { typedOk } from "./lib/typeset.mjs";
 import { wordCount } from "./lib/pd-text.mjs";
 import { shardsCurrent } from "./lib/pd-shards.mjs";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 const B = process.env.BASE_URL || "";
 const { chk, done } = counter();
@@ -232,7 +233,7 @@ if (B) {
       return { mode: shown(document.getElementById("tt-mode-pick")), read: shown(document.getElementById("tt-read-btn")), para: ["tt-para-restart", "tt-skip-sentence", "tt-skip-para"].filter((id) => shown(document.getElementById(id))).length, back: (document.querySelector("#tt-back-link .tt-back-link__label") || {}).textContent || "", rows: [...document.querySelectorAll('#tt-mode-panel [data-mode-row="correspondence"], #tt-mode-panel [data-mode-row="myth"]')].map((a) => a.getAttribute("href")) };
     });
     chk(!bar.mode && bar.read && bar.para === 3 && bar.back === "Back to myths" && bar.rows.join() === "/practice/?mode=correspondence,/practice/?mode=myth", "a myth has the long-text bar: no Mode button, Read, the paragraph actions, the way back; the panel of every mode has both", JSON.stringify(bar));
-    const guide = await (await p.goto(B + "/guide/")).text();
+    const guide = await (await p.goto(B + GUIDE_ALL)).text();
     chk(/id="?correspondence-mode/.test(guide) && /id="?myths-mode/.test(guide) && guide.includes(`${L.meta.ids.length} famous letters`) && guide.includes(`${M.meta.ids.length} myths`), "the guide has a section for each, with the counts of the data");
     await ctx.close();
   }

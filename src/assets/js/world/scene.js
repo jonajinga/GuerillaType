@@ -16,6 +16,7 @@
 
    Written fresh for the site. */
 
+import { reducedMotion } from "../util/motion.js";
 import { decode, paint, patternsOf, clearGradients, BAKE_S, STREAK_S } from "./paint.js";
 import { SQ, squareAt, roomOf } from "./grid.js";
 import { spotOf, shownIn } from "./layout.js";
@@ -87,6 +88,10 @@ const mixTone = (a, b, t) => { const x = hex6(a), y = hex6(b); return x && y ? `
                       camera follows the walker: on a narrow screen), or a room's id (that room fills it)
      cover, maxS      the window's way (see framing): the canvas is the box, and the place fills it, never stretched past maxS
      early            what fetchBaked returned, when the page asked early
+     pause            for a scene drawn ahead: () => a promise the scene waits for before its first painting and before
+                      painting the rest, so a long painting never runs while a person walks; a rejection stops the scene
+     sliced           the page holds a copy of the picture over the canvas (a reframe, a turn, a refit): the first painting
+                      is done in slices, its backdrop a band at a time, so the copy's frames are drawn meanwhile
      pictures         for a thing the bake cannot hold (catalog things marked page: the pet, drawn from the person's own
                       looks): (item, { view, S, dpr, mode, grid, time }) => a promise of { svg, left, top }, or of
                       { canvas, left, top } (drawn at S and dpr already), or null: the picture at this scale, with its corner
@@ -259,6 +264,8 @@ export async function openScene(o) {
   };
   /* the one picture shown first: standing, in the heading it starts in */
   const gorillaReady = makeG(["idle"], [walker.gait.facing]);
+  /* it is awaited only before the first draw (below); a failure meanwhile is not reported as unhandled, and still stops the scene there */
+  gorillaReady.catch(() => {});
   /* until every picture is made, the standing one it has stands in */
   const dress = () => { const g = walker.gait, p = gorilla && (gorilla[g.pose] || gorilla.idle); walker.sprite = p ? p[g.facing] || gorilla.idle[g.facing] || Object.values(gorilla.idle)[0] : null; };
   const walkerRoom = () => { const s = squareAt(grid, walker.x, walker.y); return s ? s.room : null; };
@@ -291,7 +298,20 @@ export async function openScene(o) {
      hold a quarter of a million pixels, and a frame draws from little more than what it shows. The quarters keep one sheet, as
      measured for them. */
   const SHEET_PIXELS = 250000;
-  function paintSheet(list) {
+  /* the painting of a list of pictures, a picture at a step: paintSheet runs it whole; paintSliced stops whenever SLICE_MS of it
+     have run (breathe): a scene drawn ahead waits at its pause, and the scene shown only lets the page draw its frames. Painted
+     whole, a view's other pictures took one task of 130 to 320 ms at 1280 by 900 on the gate's slowed browser, and a walk begun
+     then waited for it (measured December 11, 2026). */
+  const SLICE_MS = 8, slicedSheets = !!(o.pause || o.sliced);
+  function paintSheet(list) { for (const step of sheetSteps(list)) void step; }
+  /* wait (a scene drawn ahead: its pause), or let the page draw a frame between slices (the scene shown): the next slice runs after
+     the next frame, since a timer alone let several slices run before the browser drew one */
+  const breathe = () => (o.pause ? o.pause() : new Promise((go) => requestAnimationFrame(() => setTimeout(go, 0))));
+  async function paintSliced(list) {
+    let t0 = now();
+    for (const step of sheetSteps(list)) { void step; if (now() - t0 > SLICE_MS) { await breathe(); t0 = now(); } }
+  }
+  function* sheetSteps(list) {
     if (!list.length) return;
     const PAD = Math.ceil(2 * dpr), MAXW = 2048; // whole pixels: a picture cut from a fractional place is drawn the slow way
     const sorted = [...list].sort((p, q) => q.b.h - p.b.h), sheets = [];
@@ -302,6 +322,9 @@ export async function openScene(o) {
       if (x + w > MAXW && x > 0) { x = 0; y += rowH; rowH = 0; }
       /* a tile of a larger picture keeps a sheet of its own, so a frame never draws from a sheet it shares */
       if (regional && cur.length && (e.crop || cur[cur.length - 1].crop || Math.max(aw, x + w) * (y + Math.max(rowH, h)) > SHEET_PIXELS)) close();
+      /* a scene painted in slices keeps its sheets to the same size: the browser draws a sheet's whole painting when the sheet is
+         made, and one sheet of a room's walls and things took one task of 110 to 210 ms at 1280 by 900 (measured December 11, 2026) */
+      else if (slicedSheets && cur.length && Math.max(aw, x + w) * (y + Math.max(rowH, h)) > SHEET_PIXELS) close();
       e.src = [x, y, w - PAD, h - PAD]; x += w; rowH = Math.max(rowH, h); aw = Math.max(aw, x);
       cur.push(e);
     }
@@ -312,9 +335,11 @@ export async function openScene(o) {
         /* a tile of a larger picture is cut from the whole, painted once */
         if (e.cut) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(e.cut(), Math.round(e.crop[0] * dpr), Math.round(e.crop[1] * dpr), e.src[2], e.src[3], e.src[0], e.src[1], e.src[2], e.src[3]); }
         else paint(e.b, { ...optsOf(), into: { canvas: c, x: cx, dx: e.src[0], dy: e.src[1] } });
+        yield;
       }
       const bmp = c.transferToImageBitmap();
       for (const e of sh.list) { if (e.bmp && e.bmp !== bmp) e.old = e.bmp; e.bmp = bmp; }
+      yield;
     }
     for (const e of list) if (e.uncut) e.uncut();
   }
@@ -373,7 +398,7 @@ export async function openScene(o) {
   /* ---- what moves (plans/world.md, part 3): a flame flickers, a thing hung on a wall or a window sways. Such a thing is kept
      out of the two layers and painted each frame in its place in the order, before the walker or after it; with reduced
      motion it is painted still, in the layers, like any other. ---- */
-  const stillOnly = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const stillOnly = reducedMotion();
   /* a flame flickers only while it burns: a light or the stove from dusk to dawn */
   const moves = (it) => { const th = cat.things[it.id]; return !stillOnly && !!(it.sprite && it.sprite.bmp && th && th.motion) && !(th.motion === "flicker" && th.lit && !litNow(it.id)); };
   let animT = 0;
@@ -465,10 +490,13 @@ export async function openScene(o) {
      card) a bitmap of more than about 16 MB drawn from is copied whole inside the call that draws it, so one frame's backdrop
      would cost the frame as much as drawing it again. Bands of 8 MB do not. */
   const BAND_PIXELS = 2000000;
+  /* bands for a scene painted in slices (o.sliced): each band's first drawing is a slice of its own. Measured December 11, 2026
+     at 1280 by 977: one band took 76 to 80 ms to draw first, five bands 14 to 54 ms each and 61 to 97 ms in all. */
+  const bandPixels = o.sliced ? 300000 : BAND_PIXELS;
   function paintBackdrop() {
     const t0 = now(), g = backdropFor(), W = Math.max(1, Math.round(g.cw * cr)), H = Math.max(1, Math.round(g.ch * cr));
     if (!bd || bd.W !== W || bd.H !== H) {
-      const rows = Math.max(64, Math.floor(BAND_PIXELS / W)), bands = [];
+      const rows = Math.max(64, Math.floor(bandPixels / W)), bands = [];
       for (let y = 0; y < H; y += rows) { const c = new OffscreenCanvas(W, Math.min(rows, H - y)); bands.push({ c, x: c.getContext("2d"), y }); }
       bd = { W, H, bands };
     }
@@ -571,7 +599,11 @@ export async function openScene(o) {
 
   /* ---- the first paint: the shell, its front walls, the walker's room ---- */
   const firstIds = [...new Set(items.filter(first).map((it) => it.id))];
-  const [shAll] = await Promise.all([early.shell, gorillaReady, ...firstIds.map(async (id) => loaded.set(id, await files.get(id)))]);
+  /* the gorilla's first picture is waited for only before the first draw: the shell and the sheets are painted while it loads.
+     Waited for with the files, as it was, it left the page idle for 60 to 80 ms of the first paint at 1280 by 900 on the gate's
+     slowed browser (measured December 11, 2026) */
+  const [shAll] = await Promise.all([early.shell, ...firstIds.map(async (id) => loaded.set(id, await files.get(id)))]);
+  if (o.pause) await o.pause();
   const sh = shAll.view(view);
   t.fetched = now() - t.start;
   /* a place's ground lit from dusk (the lamps' pools), where it has one */
@@ -618,7 +650,8 @@ export async function openScene(o) {
     /* a thing drawn from the person's record (catalog state) is drawn here too, and keeps its baked picture when the page has
        none for it */
     const want = list.filter((it) => (it.page || it.state) && !it.drawn && o.pictures);
-    await Promise.all(want.map(async (it) => {
+    /* a scene drawn ahead (o.pause) draws them one at a time, pausing after each */
+    const one = async (it) => {
       const key = pageKey(it);
       let sp = drawnPics.get(key);
       if (sp === undefined) {
@@ -642,12 +675,23 @@ export async function openScene(o) {
       }
       it.drawn = true;
       if (sp) it.sprite = sp;
-    }));
+    };
+    if (o.pause) for (const it of want) { await one(it); await o.pause(); }
+    else await Promise.all(want.map(one));
   }
   attach(items.filter(first));
   if (regional) { paintSheet([...new Set(items.filter((it) => it.sprite).map((it) => it.sprite))]); paintBackdrop(); regionWalls(true); }
-  else paintSheet([...new Set([...items.filter((it) => it.sprite).map((it) => it.sprite), ...walls.map((w) => w.sprite)])].filter(Boolean));
+  else { const all = [...new Set([...items.filter((it) => it.sprite).map((it) => it.sprite), ...walls.map((w) => w.sprite)])].filter(Boolean); if (o.pause || o.sliced) await paintSliced(all); else paintSheet(all); }
   for (const it of items) if (it.sprite) place(it);
+  await gorillaReady;
+  /* a scene painted in slices draws each band of its backdrop once, a band at a time, before its first frame: a canvas off the
+     page draws a band's painting only when it is first drawn from */
+  if (o.sliced && canvas && !regional) {
+    paintBackdrop();
+    const warm = new OffscreenCanvas(1, 1).getContext("2d");
+    for (const bn of bd.bands) { await breathe(); warm.drawImage(bn.c, 0, 0, 1, 1, 0, 0, 1, 1); }
+    await breathe();
+  }
   reorder(); splitAround(true); draw();
   t.firstThings = items.filter((it) => it.sprite).length; t.things = items.length; t.walls = walls.length; t.S = S;
   t.built = now() - t.start;
@@ -656,11 +700,14 @@ export async function openScene(o) {
   const idle = (f) => (typeof requestIdleCallback === "function" ? requestIdleCallback(f, { timeout: 200 }) : setTimeout(f, 0));
   const drawnAll = items.every((it) => (it.sprite || (it.page && !o.pictures)) && !(o.pictures && (it.page || it.state))) ? Promise.resolve() : new Promise((ok, fail) => idle(async () => {
     try {
+      await breathe();
       const rest = [...new Set(items.filter((it) => !it.sprite).map((it) => it.id))];
       await Promise.all(rest.map(async (id) => loaded.set(id, await files.get(id))));
       const before = new Set(pics.values());
       attach(items);
-      paintSheet([...pics.values()].filter((e) => !before.has(e)));
+      /* painted in slices by every scene: the scene shown painted these whole after a reframe, one task of 130 to 320 ms that
+         stalled the frames around it (measured December 11, 2026); none is drawn until all are, as before */
+      await paintSliced([...pics.values()].filter((e) => !before.has(e)));
       /* the region painted whole, in one batch: the first paint's few sheets and the rest's, kept apart, cost each frame six times
          as much on the gate's browser (measured December 9, 2026) */
       if (regional) { for (const w of walls) if (w.sprite.bmp) { w.sprite.bmp.close(); w.sprite.bmp = null; masks.delete(w.sprite); } regionWalls(); }

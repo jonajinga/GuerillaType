@@ -23,6 +23,7 @@
    (window.__ttTallies), as fx/count-up.js does; then the rows are drawn
    at once in their final state, which is how they are written. */
 
+import { reducedMotion } from "../util/motion.js";
 import { loadAnime } from "./count-up.js";
 import { coinMark, compassMark, logbookMark, honorMark } from "./coin-line.js";
 import { ribbonSvg } from "../honors/ribbon-art.js";
@@ -30,7 +31,7 @@ import { miniSvg } from "../honors/medal-art.js";
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
-const reduced = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const reduced = () => reducedMotion();
 
 /* A mark, drawn for a screen reader as nothing: the words beside it say
    what it is. */

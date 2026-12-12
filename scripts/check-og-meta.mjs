@@ -28,6 +28,7 @@
 import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
+import { GUIDE_ALL, GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
@@ -158,9 +159,9 @@ chk((home.get("twitter:image:alt") || "").length > 10, "twitter:image:alt", Stri
    (31 October 2026). The guide is the long page that is left, so it
    stands in: its own absolute og:url, not the home page's, and the
    same card as every other page. */
-console.log("\nE. a long-form page (the guide)");
+console.log("\nE. a long-form page (the whole guide, /guide/all/)");
 
-const guideFile = join(SITE, "guide", "index.html");
+const guideFile = join(SITE, GUIDE_ALL_FILE);
 if (!existsSync(guideFile)) {
   chk(false, "guide page built", guideFile);
 } else {
@@ -172,7 +173,7 @@ if (!existsSync(guideFile)) {
   chk(guide.get("og:image:height") === "630", "guide og:image:height", String(guide.get("og:image:height")));
   chk(guide.get("og:site_name") === "GuerillaType", "guide og:site_name", String(guide.get("og:site_name")));
   chk((guide.get("twitter:image") || "") === (guide.get("og:image") || ""), "guide twitter:image", String(guide.get("twitter:image")));
-  chk(guide.get("og:url") === `${ORIGIN}/guide/`, "guide og:url is absolute", String(guide.get("og:url")));
+  chk(guide.get("og:url") === `${ORIGIN}${GUIDE_ALL}`, "guide og:url is absolute", String(guide.get("og:url")));
 }
 
 // ── F. a library page ───────────────────────────────────────────────

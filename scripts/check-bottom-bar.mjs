@@ -91,6 +91,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
 import { settled, engineReady } from "./lib/settled.mjs";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -242,7 +243,7 @@ console.log("\nB. the current tab");
     /* The dictionary, A to Z (release 214). */
     ["/library/dictionary/", "library", "true"],
     ["/stats/", "you", "true"], ["/settings/", "you", "true"], ["/highlights/", "you", "true"],
-    ["/guide/", null, null], ["/privacy/", null, null],
+    ["/guide/", null, null], [GUIDE_ALL, null, null], ["/privacy/", null, null],
   ];
   if (ACCOUNTS) SAMPLE.push(["/menu/compete/", "compete", "page"], ["/leaderboards/", "compete", "true"], ["/ranked/", "compete", "true"], ["/practice/?ranked=daily", "compete", "true"], ["/totals/", "library", "true"], ["/weekly-hour/", "compete", "true"], ["/teams/", "you", "true"], ["/camps/", "you", "true"] /* You's since 22 November 2026, and since release 400 they mark the You tab */, ["/you/rival/", "compete", "true"], ["/d/", "compete", "true"]);
   const ctx = await phoneCtx();

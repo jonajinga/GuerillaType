@@ -7,6 +7,7 @@
    answer AND the "This device has a physical keyboard" preference:
    every decision on this page means "cannot type without a tap",
    never "has a touch screen". See physicalKeyboardOn(). */
+import { reducedMotion } from "../util/motion.js";
 import { countUp } from "../fx/count-up.js";
 import { celebrateBest } from "../fx/best-fireworks.js";
 import { offerAccount } from "../social/account-invite.js";
@@ -434,7 +435,8 @@ import { wordEffectOf, wordEffectOnOf } from "../engine/word-effects.js";
 import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.js";
 import { reviewStore } from "../dictionary-review.js";
 import { missionRowsHtml } from "../util/results-missions.js";
-import { RESULT_ICONS, RESULT_SECTIONS, actionHtml, menuItemHtml, moreMenuHtml, detailRowHtml, sectionHtml, missedWordsHtml, partsHtml, earnedStackNode } from "../util/results-card-view.js";
+import { RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, menuItemHtml, moreMenuHtml, detailRowHtml, sectionHtml, missedWordsHtml, partsHtml, earnedStackNode } from "../util/results-card-view.js";
+import { runCoaching } from "../engine/coach/run.js";
 import { doneIds as missionsDone, freshIds, missionSnap, moves as missionMoves, faceNotes } from "../engine/missions.js";
 import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, bankStamp, REWARDS } from "../engine/depot.js";
 import { openDrop } from "../fx/supply-drop.js";
@@ -481,7 +483,7 @@ function paintBestEffect(r) {
     const head = resultsEl.querySelector(".results__head");
     const card = resultsEl._card;
     if (!art || art.kind !== "effect" || !head || !card || card.fx || head.querySelector(".results__fx")) return;
-    const play = !r._fxPlayed && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const play = !r._fxPlayed && !(reducedMotion());
     r._fxPlayed = true;
     const el = document.createElement("span");
     el.className = "results__fx";
@@ -1253,7 +1255,9 @@ const bracketParam = duelParam || groupRaceParam ? null : params.get("bracket");
 const relayParam = duelParam || groupRaceParam || bracketParam ? null : params.get("relay");
 /* An open duel (release 97): /practice/?open=<code>. */
 const openParam = duelParam || groupRaceParam || bracketParam || relayParam ? null : params.get("open");
-const rankedParam = params.get("ranked") || (duelParam ? "duel" : groupRaceParam ? "grouprace" : bracketParam ? "bracket" : relayParam ? "relay" : openParam ? "open" : null);
+/* The duel of the day (release 418): /practice/?dailyduel=1. */
+const dailyDuelParam = duelParam || groupRaceParam || bracketParam || relayParam || openParam ? null : params.get("dailyduel");
+const rankedParam = params.get("ranked") || (duelParam ? "duel" : groupRaceParam ? "grouprace" : bracketParam ? "bracket" : relayParam ? "relay" : openParam ? "open" : dailyDuelParam ? "dailyduel" : null);
 let ranked = null;
 let rankedTried = false;
 async function loadRanked() {
@@ -1265,6 +1269,7 @@ async function loadRanked() {
     else if (bracketParam) ranked = (await import("./duel-run.js")).createBracketRun({ id: bracketParam, stage, hintEl });
     else if (relayParam) ranked = (await import("./duel-run.js")).createRelayRun({ id: relayParam, stage, hintEl });
     else if (openParam) ranked = (await import("./duel-run.js")).createOpenDuelRun({ id: openParam, stage, hintEl });
+    else if (dailyDuelParam) ranked = (await import("./duel-run.js")).createDailyDuelRun({ id: dailyDuelParam, stage, hintEl });
     else ranked = (await import("./ranked-run.js")).createRankedRun({ board: rankedParam, stage, hintEl });
     if (ranked) ranked.applyState(state);
   } catch (err) {
@@ -5292,7 +5297,7 @@ function scrollStageIntoView() {
     const bar = document.getElementById("tt-bar");
     const anchor = bar && bar.offsetParent && !bar.closest(".site-header") ? bar : stage;
     const top = anchor.getBoundingClientRect().top + window.scrollY - headerH - 12;
-    const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = reducedMotion();
     window.scrollTo({ top: Math.max(0, top), behavior: still ? "auto" : "smooth" });
   });
 }
@@ -5901,7 +5906,8 @@ const resultPrefs = () => ((getActive() || profile || {}).preferences) || {};
 function sectionOpen(id) {
   const v = resultPrefs().resultSections;
   if (v && typeof v === "object" && typeof v[id] === "boolean") return v[id];
-  return false;
+  /* Coaching is the one section that starts open (plans/coach.md). */
+  return id === "coaching";
 }
 function cardSectionHidden(id) {
   const v = resultPrefs().cardSections;
@@ -6548,13 +6554,13 @@ function renderResults(r) {
   if (shareBtn) row.splice(1, 0, shareBtn);
   /* Duel (D1; plans/duels-and-live-races.md): right after Repeat, on the
      card of a saved plain test in a build with accounts. Never after a
-     failed or unsaved run, a ranked run, a duel, an open duel, a race, a
+     failed or unsaved run, a ranked run, a duel, an open duel, the duel of the day, a race, a
      bracket, a relay, a lesson, a drill, a book, a text of your own,
      dictation, endurance, the daily or hourly text, or a short run made
      of your words. Its sheet (social/duel-sheet.js) is loaded when it is
      pressed. */
   const duelOk = !r.failed && !r._notSaved && !!document.querySelector('meta[name="gt-api"]')
-    && !rankedParam && !ranked && !duelParam && !openParam && !groupRaceParam && !bracketParam && !relayParam
+    && !rankedParam && !ranked && !duelParam && !openParam && !dailyDuelParam && !groupRaceParam && !bracketParam && !relayParam
     && plain && plainTest() && (barMode() === "words" || barMode() === "time")
     && params.get("dictation") !== "1" && params.get("endurance") !== "1" && !params.has("daily") && params.get("hour") !== "1"
     && !state._dailyText && !state._hourText && !state._wordPractice && !state.customId && state.mode !== "custom";
@@ -6642,7 +6648,17 @@ function renderResults(r) {
           const tip = [k.ms ? `${k.ms} ms` : "", k.missed ? `missed ${k.missed} of ${k.n}` : `${k.n} typed, none missed`].filter(Boolean).join(", ");
           return `<span class="results__weakkey" data-tip="'${name}': ${tip}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
         }).join("")}</div>${slowKeyboardHtml(weak, drawnLayout(prefs, runLayout()))}<p class="results__weakavg">Your keys averaged ${slowKeys.meanMs} ms in this run, not counting pauses over ${KEY_PAUSE_MS / 1000} seconds.</p></div></div>` : "";
+  /* Coaching (release 408): up to three items from this run's saved
+     record and its own keys, none for a failed, unsaved, short or
+     lesson run, nor with the switch off. */
+  let coachItems = [];
+  try {
+    const rec = earnedOk && r._sessionId && state.mode !== "lesson" && resultPrefs().coachCard !== false
+      ? ((getActive() || profile || {}).sessions || []).find((x) => x && x.id === r._sessionId) : null;
+    if (rec) coachItems = runCoaching(rec, getActive() || profile, { unit: unitNow, runKeys: weak.map((k) => ({ k: k.ch, ms: k.ms, n: k.n, missed: k.missed })) });
+  } catch { coachItems = []; }
   const sectionRows = {
+    coaching: coachItems.length ? [`<div class="results__row results__row--wide"><div class="results__row-body">${coachingHtml(coachItems)}</div></div>`] : [],
     earned: [tallies],
     /* Release 350: a row for each mission task this run moved, and
        nothing at all (no section) when it moved none. */
@@ -6810,7 +6826,13 @@ function renderResults(r) {
   const duelBtn = document.getElementById("tt-duel");
   if (duelBtn) duelBtn.addEventListener("click", () => {
     const words = barMode() === "words" ? Number(state.words) : 25;
-    import("../social/duel-sheet.js").then((m) => m.openDuelSheet({ words })).catch((err) => console.warn("[duel]", err));
+    /* D5: a plain words test the service can rebuild is the duel itself,
+       with no second run; any other falls back to a fresh text. The
+       sheet checks the run again by its own replay. */
+    import("../social/duel-sheet.js").then((m) => {
+      const run = barMode() === "words" ? m.duelRunOf({ text: targetStr, keylog: r.keylog, wpm: exactWpm(r) }) : null;
+      m.openDuelSheet(run ? { words, run, card: resultsEl } : { words });
+    }).catch((err) => console.warn("[duel]", err));
   });
   /* Tags and the quote's marks. Mounted after the card is in the DOM;
      each draws from the profile and writes back through personal.js. */
@@ -7041,7 +7063,7 @@ function renderResults(r) {
       const need = actions.getBoundingClientRect().bottom + window.scrollY - barTop;
       if (need <= window.innerHeight - headerH - 24) top = barTop;
     }
-    const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = reducedMotion();
     window.scrollTo({ top: Math.max(0, top), behavior: still || again ? "auto" : "smooth" });
   };
   requestAnimationFrame(() => placeCard(false));
@@ -7255,7 +7277,7 @@ resultsEl.addEventListener("click", (e) => {
   details.open = true;
   sec.open = true;
   const h = sec.querySelector(".results__section-title");
-  if (h) { try { h.focus({ preventScroll: true }); } catch {} try { h.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } catch {} }
+  if (h) { try { h.focus({ preventScroll: true }); } catch {} try { h.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" }); } catch {} }
 });
 
 function paintNotAlone(r) {
@@ -8123,7 +8145,7 @@ function addressFor() {
    it. A duel is one run between two people, and is not kept, nor is a
    bracket's duel or a relay's part (release 68). */
 function pinTarget() {
-  if (duelParam || bracketParam || relayParam || openParam) return null;
+  if (duelParam || bracketParam || relayParam || openParam || dailyDuelParam) return null;
   /* The daily text (release 59): its own address, which brings the day's
      words back, and its name. */
   if (state._dailyText && params.has("daily")) return { url: "/practice/" + location.search, label: state._dailyLabel || "Daily text" };
@@ -8984,7 +9006,7 @@ const onModePage = () => !!sheet && sheet.dataset.page === "mode";
 let sheetHeight = null;
 function openModePage() {
   if (!sheet || !modePage || onModePage()) return;
-  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const calm = reducedMotion();
   if (!calm) { sheetHeight = sheet.offsetHeight; sheet.style.height = `${sheetHeight}px`; void sheet.offsetHeight; }
   modePage.inert = false;
   if (modeMain) modeMain.inert = true;

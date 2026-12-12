@@ -44,6 +44,7 @@ import {
   countedMs, isSkillRun, effectiveWpm, skillOf, timeText, xpText, skillBoardFor, skillLangOf, isTimeSkillBoard,
 } from "../src/assets/js/engine/time-skill.js";
 import { HUB_GROUPS, hubName, hubBoardFor } from "../src/assets/js/lb/boards.js";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -160,7 +161,7 @@ if (!built) {
   const site = (p) => (existsSync(join(SITE, p)) ? readFileSync(join(SITE, p), "utf8") : "");
   API = apiOf(site("index.html"));
   console.log(`\n## D. The build, with accounts ${API ? "on" : "off"}`);
-  const guide = site("guide/index.html"), privacy = site("privacy/index.html"), changes = site("changelog/index.html");
+  const guide = site(GUIDE_ALL_FILE), privacy = site("privacy/index.html"), changes = site("changelog/index.html");
   if (!API) {
     chk(!existsSync(join(SITE, "leaderboards", "index.html")), "no leaderboards page");
     chk(!/Time typed|time-typed/.test(guide + privacy + changes), "neither the guide, the privacy page nor What's new says a word of Time typed");

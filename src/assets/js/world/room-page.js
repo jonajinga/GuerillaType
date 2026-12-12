@@ -31,14 +31,15 @@
 
    Written fresh for the site. */
 
-import { openScene, fetchBaked, framing } from "./scene.js";
+import { reducedMotion } from "../util/motion.js";
+import { openScene, fetchBaked, framing, getViews } from "./scene.js";
 import { occupancy, doorAt } from "./grid.js";
 import { walkable, move, stepSquare, bindKeys, createWalker } from "./walker.js";
 import { readLayout, carriedSpot, besideOf, marksOf, whyWords, turnOf, nearestFree, spotOf, snapToPair, kindOf } from "./layout.js";
 import { makePictures, leftOut } from "./pictures.js";
 import { icon } from "../util/icons.js";
 
-const reducedNow = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedNow = () => reducedMotion();
 const NARROW = 700;
 /* what a scene's views drawn ahead may hold in all, with the one shown: the pixels of canvas, backdrop and sheets, in bytes
    (plans/world-town.md, "Drawing speed"); drawing ahead stops when the next view would pass it */
@@ -114,11 +115,25 @@ export async function mountRoom(host, o0) {
 
   const st = { newer: false, keepS: null, view: 0, camera: null, scene: null, room: null, layout: null, cache: [], w: null, free: null, keys: null, carry: null, arranging: false, beside: [], pick: 0, said: "", raf: 0, last: 0, path: null, alive: true, opening: null };
   /* what the room has that the record has nothing for is left out of it (pictures.js leftOut) */
-  const baked = await fetchBaked(o.base, { kind: o.kind, step: o.step }).catalog;
+  /* the catalog, and with it the shell and the gorilla, asked for at once; the first scene uses them (sceneArgs, early) */
+  const first = fetchBaked(o.base, { kind: o.kind, step: o.step });
+  const baked = await first.catalog;
   /* the room's own things, less what the record has nothing for; worked out again when the record changes (a picture chosen) */
   const cat = { ...baked, room: { ...baked.room } };
   const roomFor = () => { const without = new Set(leftOut(o.state || null, o.step)); cat.room[o.step] = (baked.room[o.step] || []).filter((e) => !without.has(e.id)); };
   roomFor();
+  /* The files of the things the layout can hold (what it lists, the places, the room's own things, of those owned or the room's)
+     are asked for now, so they arrive while the layout is read; the scene waited for them after it, and asked again for the shell
+     and the gorilla this call had fetched and let go: about 70 ms of the first paint on the gate's slowed browser (measured
+     December 11, 2026). They serve the scenes of this kind and step only. */
+  const early = (() => {
+    const mine = new Set(o.owned || []), own = new Set((cat.room[o.step] || []).map((e) => e.id));
+    const listed = o.layout && Array.isArray(o.layout.things) ? o.layout.things.map((e) => e && e.id) : [];
+    const ids = [...new Set([...listed, ...Object.values(o.places || {}), ...own])].filter((id) => typeof id === "string" && cat.things[id] && !cat.things[id].page && (mine.has(id) || own.has(id)));
+    return { kind: o.kind, step: o.step, files: { catalog: cat, shell: first.shell, gorilla: first.gorilla, things: new Map(ids.map((id) => [id, getViews(`${o.base}things/${id}.txt`)])) } };
+  })();
+  first.shell.catch(() => {}); first.gorilla.catch(() => {});
+  for (const p of early.files.things.values()) p.catch(() => {});
   const nameOf = (id) => ((cat.things[id] || {}).name || "thing").replace(/^./, (c) => c.toLowerCase());
   const deskOf = (list) => list.find((e) => e.id === "hero-desk" && !e.desk && !e.wall) || null;
 
@@ -201,7 +216,9 @@ export async function mountRoom(host, o0) {
     if (camera !== st.cameraUsed || !st.boxUsed || box[0] !== st.boxUsed[0] || box[1] !== st.boxUsed[1]) st.keepS = null;
     if (!keepAhead || camera !== st.cameraUsed) invalidate();
     st.cameraUsed = camera; st.boxUsed = box;
-    st.scene = await openScene(sceneArgs(canvas, st.view));
+    /* while a copy of the picture stands over the canvas (a reframe, a turn, a refit), the new one is painted in slices, so the
+       copy's frames are drawn meanwhile; with nothing over it (the first paint) it is painted at once */
+    st.scene = await openScene({ ...sceneArgs(canvas, st.view), sliced: !!ghost });
     /* the scene shown before lets go of the canvas and its backdrop */
     if (old && old !== st.scene) { old.unmount(); old.done.catch(() => {}); }
     /* what is painted, once every picture is: the ids, for the gates to read (data-world-drawn); then the other views, ahead */
@@ -217,6 +234,7 @@ export async function mountRoom(host, o0) {
     canvas: cv, tokens, base: o.base, kind: o.kind, step: o.step, view, layout: shownLayout(), walker: { x: st.w.x, y: st.w.y, facing: st.w.facing },
     box: st.boxUsed, mode: o.mode, time: o.time || "day", band: o.band, camera: st.cameraUsed, pictures: makePictures({ tokens, step: o.step, petOf: o.petOf, state: o.state || null }), catalog: cat,
     cover: !!o.cover, maxS: o.maxS, ...(st.keepS ? { scale: st.keepS } : {}),
+    ...(early.kind === o.kind && early.step === o.step ? { early: early.files } : {}),
   });
   const markDrawn = (sc) => { el.dataset.worldDrawn = sc.items.filter((it) => it.sprite).map((it) => it.id).join(" "); };
 
@@ -248,8 +266,20 @@ export async function mountRoom(host, o0) {
     if (el.worldBytes() + st.scene.sheetBytes > aheadLimit()) return;
     prepping = true;
     const gen = readyGen;
+    /* The view's painting waits, at each stage, until the room is idle and nobody walks, carries or presses, and stops when the
+       views are dropped. Begun just before a walk, a view's first painting ran as one task of 150 to 250 ms at 1280 by 900 on
+       the gate's slowed browser, and held the walk's frames for as long (measured December 11, 2026). */
+    const pause = () => new Promise((go, stop) => {
+      const wait = () => {
+        if (gen !== readyGen || !st.alive) { stop(new Error("world: the views ahead were dropped")); return; }
+        if (busyNow()) { setTimeout(wait, 200); return; }
+        if (typeof requestIdleCallback === "function") requestIdleCallback(() => (busyNow() ? setTimeout(wait, 200) : go()), { timeout: 1000 });
+        else setTimeout(go, 50);
+      };
+      wait();
+    });
     try {
-      const sc = await openScene(sceneArgs(null, want));
+      const sc = await openScene({ ...sceneArgs(null, want), pause });
       await sc.done;
       if (gen === readyGen && st.alive && el.worldBytes() + sc.bytes <= aheadLimit()) { ready.set(want, { scene: sc }); markAhead(); }
     } catch { /* drawn when the turn comes, as before */ }
@@ -723,9 +753,12 @@ export async function mountRoom(host, o0) {
     } else st.scene.rest();
     if (st.scene.follow(dt, { reduced: reducedNow() })) busy = true;
     /* a flame or a hung thing moving: a dozen frames a second is enough for it, while the room is on screen; it waits while a thing
-       is held under the pointer, so only the thing and its squares are drawn as it moves (release 399) */
+       is held under the pointer, so only the thing and its squares are drawn as it moves (release 399). It waits too while a copy
+       of the picture stands over the canvas (a reframe's glide, a turn, a refit): the canvas is hidden then, and each of its
+       draws still costs the page a frame's commit of the whole canvas, about 18 ms at 1280 by 900 on the gate's slowed browser,
+       which made a reframe's glide stutter (measured December 11, 2026) */
     if (st.seen && !fl && !document.hidden && !reducedNow() && st.scene.moving) {
-      if (now - (st.animAt || 0) >= 80) { st.animAt = now; st.scene.animate(now / 1000); }
+      if (!ghost && now - (st.animAt || 0) >= 80) { st.animAt = now; st.scene.animate(now / 1000); }
       busy = true;
     }
     if (busy) wake();
@@ -852,7 +885,11 @@ export async function mountRoom(host, o0) {
     },
     /* the camera: a room's id fills the box with that room, "" shows the whole house, null the default for the width */
     async frame(id) {
-      const camera = id === "" ? "house" : id, mine = (st.framing = {});
+      const camera = id === "" ? "house" : id;
+      /* the view already shown, at its own scale and with no other move under way: nothing to glide or paint again (on a wide
+         screen, Whole house when the whole house shows glided a copy for 600 ms and painted the same picture again) */
+      if (!ghost && st.scene && camera === st.cameraUsed && st.keepS == null) { st.camera = camera; return; }
+      const mine = (st.framing = {});
       await glide(camera);
       if (st.framing !== mine) return;
       st.camera = camera; st.keepS = null;

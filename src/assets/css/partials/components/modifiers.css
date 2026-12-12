@@ -140,6 +140,13 @@
   .tt-text[data-mods~="sway"], .tt-text[data-mods~="spin"], .tt-text[data-mods~="shake"], .tt-text[data-mods~="drift"], .tt-text[data-mods~="breathe"],
   .tt-text[data-mods~="spinLetters"] .tt-char, .tt-text[data-mods~="wave"] .tt-char{animation:none !important;rotate:none;translate:none;scale:none}
 }
+:root[data-motion="off"] .tt-text[data-mods~="sway"],
+:root[data-motion="off"] .tt-text[data-mods~="spin"],
+:root[data-motion="off"] .tt-text[data-mods~="shake"],
+:root[data-motion="off"] .tt-text[data-mods~="drift"],
+:root[data-motion="off"] .tt-text[data-mods~="breathe"],
+:root[data-motion="off"] .tt-text[data-mods~="spinLetters"] .tt-char,
+:root[data-motion="off"] .tt-text[data-mods~="wave"] .tt-char{animation:none !important;rotate:none;translate:none;scale:none}
 
 /* The note under the text that names the modifiers. */
 .tt-caption .tt-mods-note{color:var(--fg-2)}

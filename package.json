@@ -41,6 +41,7 @@
     "caret-follow": "node scripts/check-caret-follow.mjs",
     "cursor-options": "node scripts/check-cursor-options.mjs",
     "cursor-fit": "node scripts/check-cursor-fit.mjs",
+    "early-paint": "node scripts/check-early-paint.mjs",
     "word-effects": "node scripts/check-word-effects.mjs",
     "input-extras": "node scripts/check-input-extras.mjs",
     "idioms": "node scripts/check-idioms.mjs",
@@ -173,6 +174,7 @@
     "leaderboards-hub": "node scripts/check-leaderboards-hub.mjs",
     "friend-invites": "node scripts/check-friend-invites.mjs",
     "open-duels": "node scripts/check-open-duels.mjs",
+    "daily-duel": "node scripts/check-daily-duel.mjs",
     "add-friend": "node scripts/check-add-friend.mjs",
     "dialogue": "node scripts/check-dialogue.mjs",
     "dialogue-finder": "node scripts/check-dialogue-finder.mjs",
@@ -337,11 +339,14 @@
     "no-cut": "node scripts/check-no-cut.mjs",
     "targets": "node scripts/check-targets.mjs",
     "cls": "node scripts/check-cls.mjs",
+    "motion": "node scripts/check-motion.mjs",
+    "first-second": "node scripts/check-first-second.mjs",
     "anchors": "node scripts/check-anchors.mjs",
     "info-sheets": "node scripts/check-info-sheets.mjs",
     "guide-media": "node scripts/check-guide-media.mjs",
     "guide-shots": "node scripts/guide-shots.mjs",
-    "settings-copy": "node scripts/check-settings-copy.mjs"
+    "settings-copy": "node scripts/check-settings-copy.mjs",
+    "coach": "node scripts/check-coach.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.0.0",

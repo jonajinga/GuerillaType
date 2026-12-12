@@ -275,17 +275,32 @@ description: "Every page and section on GuerillaType, in one list."
     </ul>
   </details>
 
-  {#- The guide's sections, read from src/guide.md (src/_data/faqIndex.js),
-      so a section cannot be added there without showing up here. -#}
+  {#- The guide's pages (plans/guide-wiki.md): the front page, the A to Z
+      and the whole guide on one page, then each topic and, under it,
+      every article (src/_data/guideWiki.js), so a page cannot be added
+      there without showing up here. -#}
   <details class="sitemap-section">
     <summary><h2>Guide</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
       <li><a href="/guide/">Guide</a>: how to use every part of the site, what it is, and answers to common questions.</li>
+      <li><a href="/guide/a-z/">A to Z</a>: every article of the guide in alphabetical order.</li>
+      <li><a href="/guide/all/">The whole guide</a>: every article on one page.</li>
       <li><a href="/changelog/">What's new</a>: every change you would notice, newest first.</li>
-      {% for h in faqIndex %}{% if h.level == 2 %}
-      <li><a href="/guide/#{{ h.anchor }}">{{ h.q }}</a></li>
-      {% endif %}{% endfor %}
     </ul>
+    <h3>Guide topics</h3>
+    <ul>
+      {%- for t in guideWiki.topics %}
+      <li><a href="{{ t.url }}">{{ t.title }}</a>: {{ t.line }}</li>
+      {%- endfor %}
+    </ul>
+    {% for t in guideWiki.topics %}
+    <h3>{{ t.title }}</h3>
+    <ul>
+      {%- for x in t.articles %}
+      <li><a href="{{ x.url }}">{{ x.title }}</a></li>
+      {%- endfor %}
+    </ul>
+    {% endfor %}
   </details>
 
   <details class="sitemap-section">

@@ -11,10 +11,12 @@
    screen reader always reads the true number. anime.js (MIT) is served
    from the site and loaded only when a card counts. */
 
+import { reducedMotion } from "../util/motion.js";
+
 export const ANIME_URL = "/assets/vendor/animejs-4.5.0/anime.js";
 const NUM = /(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?/;
 
-const reduced = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const reduced = () => reducedMotion();
 let animeP = null;
 /* anime.js, loaded once for every page part that moves with it (the
    Earned section's tallies too, fx/tallies.js); null if it will not load. */

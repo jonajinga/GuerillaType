@@ -36,6 +36,7 @@ import path from "node:path";
 import {
   readManifest, storyJson, sourceFile, jsonFile, bookSlugTaken, pgExcerpt, seUrl, pgUrl,
 } from "./import-short-stories.mjs";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
@@ -134,7 +135,7 @@ if (!fs.existsSync(path.join(SITE, "stories", "index.html"))) {
   chk(notListed.length === 0, "/stories/ lists every story", some(notListed));
   /* The list's closing note moved into the guide on 14 November 2026
      (plans/quiet.md, section 7, answer 4). */
-  const guide = fs.existsSync(path.join(SITE, "guide", "index.html")) ? fs.readFileSync(path.join(SITE, "guide", "index.html"), "utf8") : "";
+  const guide = fs.existsSync(path.join(SITE, GUIDE_ALL_FILE)) ? fs.readFileSync(path.join(SITE, GUIDE_ALL_FILE), "utf8") : "";
   chk(guide.includes("https://www.libraryofshortstories.com/"), "the guide's section on stories thanks the Library of Short Stories, with a link");
   const pageFaults = [];
   for (const st of stories) {

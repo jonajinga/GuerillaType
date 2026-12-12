@@ -11,13 +11,15 @@
    is fixed, takes no pointer events and is hidden from assistive
    technology. The library loads only when a best is set. */
 
+import { reducedMotion } from "../util/motion.js";
+
 export const FIREWORKS_URL = "/assets/vendor/fireworks-2.10.8/fireworks.js";
 
 let running = null;
 
 function wanted(prefs) {
   try {
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    if (reducedMotion()) return false;
   } catch {}
   if (prefs && prefs.bestFireworks === false) return false;
   if (navigator.webdriver && !window.__ttFireworks) return false;

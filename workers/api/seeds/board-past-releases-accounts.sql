@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 209 new posts, one feature each, oldest first.
+-- 217 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1291,3 +1291,51 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-414' AND title = 'The search page matches the panel' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Duels, one page', 'Duels is one page: the duels waiting for you, your open duels, your record, and the duels anyone can take. your record with each person you duel, written 3 to 1. Press a row for your last ten duels with them. Only the two of you see it. Turn it off in Settings, under Privacy. on a friend''s page, one row shows your record with them, to you alone. the Open duels page is now Duels, and Make one is New duel. Your open duels show how many took them and how many passed them on. Duels has a row on You''s menu, with your friends.', 'live', '["compete","friends"]', NULL, NULL, 'release-417', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-417' AND title = 'Duels, one page');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-417' AND title = 'Duels, one page' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The duel of the day', 'Today''s duel. Type the daily text against someone a little faster than you, once a day. It needs no friend and no link. Daily duels joins your record, written as won of typed, such as 12/20. No streak is kept, so a day missed costs nothing. Let others duel my daily run, in Settings under Privacy, turns off being chosen.', 'live', '["compete","friends"]', NULL, NULL, 'release-418', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-418' AND title = 'The duel of the day');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-418' AND title = 'The duel of the day' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The run you just typed is the duel', 'Duel uses the run you just typed. Choose who to send it to, and the link is ready, with no second run. when a run cannot be a duel, such as one with your own settings for what a key means, Duel makes a fresh text of the same length, as before. Report, under the finish of a duel made from someone''s run, opens the contact form with the duel named.', 'live', '["compete","friends"]', NULL, NULL, 'release-419', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-419' AND title = 'The run you just typed is the duel');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-419' AND title = 'The run you just typed is the duel' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Duel from a person''s page', 'Duel on a friend''s page. One press starts a duel with them. a person''s open duel shows on their page, with the speed to beat.', 'live', '["compete","friends"]', NULL, NULL, 'release-420', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-420' AND title = 'Duel from a person''s page');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-420' AND title = 'Duel from a person''s page' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The Supply Depot, Missions, and your cache open in GuerillaTown', 'The Supply Depot, Missions, and Your cache, in the menus and wherever they are linked, now open their places in GuerillaTown: the Depot''s hall, Guerilla Central, and the Cache''s storeroom. An old link or bookmark lands there too. A link to a thing in the Supply Depot opens its card at its stand, and Back shows the rest of the stand. A link to a shelf opens the stand that sells it. In You, Missions now stands under Gear with the town''s other places. Today''s mission in Practice, and See all missions on the results card, open the mission board. The Trading Post opens its market hall, and Open on an offer in your inbox opens the offer at its counter.', 'live', '["profiles"]', NULL, NULL, 'release-423', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-423' AND title = 'The Supply Depot, Missions, and your cache open in GuerillaTown');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-423' AND title = 'The Supply Depot, Missions, and your cache open in GuerillaTown' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The guide opens on its front page', 'The guide opens on a front page with a search, the tour, and its topics. Search the guide finds a page, or a heading inside one, as you type. The whole guide is still on one page, under The whole guide, for printing and for finding a word. Information buttons and links across the site lead straight to the page about their subject, and an old link into the guide, or a bookmark of one, goes to the page that holds its place now. The question mark''s box opens with Read the guide, one press from the guide''s front page.', 'live', '["help"]', NULL, NULL, 'release-425', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-425' AND title = 'The guide opens on its front page');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-425' AND title = 'The guide opens on its front page' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Pages hold still as they load', 'On a slow connection, the header and the bar at the foot of a phone''s screen now appear whole, never half drawn. You no longer jumps the first time you open it after the site is updated. Your picture, ribbons, and numbers appear with the rest. The leaderboards, the game boards, the endless boards, Ranked, Your cache, and Your public page no longer jump when your place and your items arrive. Pinned keeps room for your pins, so nothing under them moves when they appear. A myth''s picture keeps its room while it loads, so the story no longer jumps down when it arrives. The page of credits for the myths'' pictures uses the whole width of a wide screen again.', 'live', '["profiles","library"]', NULL, NULL, 'release-429', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-429' AND title = 'Pages hold still as they load');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-429' AND title = 'Pages hold still as they load' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The Supply Depot, Missions, and Your cache are pages again', 'I moved the Supply Depot, Your cache, and Missions into a town you had to walk through, and it got in the way. They are plain pages again, at the addresses they had before. Missions is back under Progress in your menu. Each of these pages has its information button again. The Trading Post is a page again too.', 'live', '["profiles"]', NULL, NULL, 'release-431', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-431' AND title = 'The Supply Depot, Missions, and Your cache are pages again');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-431' AND title = 'The Supply Depot, Missions, and Your cache are pages again' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

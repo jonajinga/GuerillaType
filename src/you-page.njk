@@ -53,6 +53,22 @@
         </li>
       </ul>
       <p class="glist__footnote" id="account-public-status" role="status" hidden></p>
+      {#- Signed in, with the page on the last time (or never asked: it
+          starts on), View your page and Share show from the first frame,
+          so the switches under them do not move down when the account
+          service answers (release 435; audit of December 11, 2026, F8).
+          pages/account-panel.js keeps tt:pub-on and corrects both. -#}
+      <script>{% minscript %}
+(function () { try {
+  if (!document.documentElement.hasAttribute("data-signed-in") || localStorage.getItem("tt:pub-on") === "0") return;
+  var s = JSON.parse(localStorage.getItem("tt:session.v1") || "null"), h = s && s.user && s.user.handle;
+  if (typeof h !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(h)) return;
+  var path = "/u/" + h, a = document.getElementById("account-public-href"), v = a && a.querySelector("[data-public-path]");
+  if (a) a.setAttribute("href", path); if (v) v.textContent = path;
+  document.getElementById("account-public-link").hidden = false;
+  document.getElementById("account-public-share-row").hidden = false;
+} catch (e) {} })();
+{% endminscript %}</script>
     </div>
 
     {#- The rating's own switch (release 37; plans/boards.md, Q10): on

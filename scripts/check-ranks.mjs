@@ -45,6 +45,7 @@ import { levelFor } from "../src/assets/js/engine/skill.js";
 import { RANK_ART, BRASS, BRASS_LO, BRASS_HI, tierOf, insigniaSvg, patchSvg, PATCH_MIN_PX } from "../lib/og/rank-art.js";
 import { markSvg, ownerSvg } from "../lib/og/picture.js";
 import { servedFiles, IMG_DIR } from "./rank-art.mjs";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -309,7 +310,7 @@ if (built) {
   console.log(`\n## The build, with accounts ${API ? "on" : "off"}`);
   const you = readFileSync(join(SITE, "menu/you/index.html"), "utf8"), stats = readFileSync(join(SITE, "stats/index.html"), "utf8");
   chk(!/data-rank-own\b/.test(you) && /data-you-speed-sub\b/.test(you) && /data-rank-own\b/.test(stats), "Stats has the place for your own rank; You has it in its head (release 229)");
-  const guide = readFileSync(join(SITE, "guide/index.html"), "utf8").replace(/<[^>]+>/g, "");
+  const guide = readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8").replace(/<[^>]+>/g, "");
   chk(/Each level has a rank: Recruit for levels 1 to 4, Lookout for levels 5 and 6,[^.]*, Legend for levels 32 to 34, Legend I for levels 35 to 37, Legend II for levels 38 to 40, Legend III for levels 41 to 44, Legend IV for levels 45 to 50, and Legend V for levels 51 and up\./.test(squash(guide)), "the guide's list of ranks, as built");
   chk(API ? /your rank has its own line above your codename on You/.test(guide) : !/codename/i.test(guide), API ? "with accounts, the guide says where a rank shows" : "without accounts, the guide never names a codename");
   chk(existsSync(join(SITE, "assets/img/ranks/rank-03-scout.svg")) && existsSync(join(SITE, "assets/js/og/rank-art.js")) && existsSync(join(SITE, "assets/js/engine/rank.js")), "the insignia and the rank modules are served");

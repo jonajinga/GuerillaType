@@ -87,6 +87,7 @@
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve } from "node:path";
 import { readFileSync, existsSync } from "node:fs";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
 let pass = 0, fail = 0;
@@ -438,7 +439,7 @@ console.log("\nK. the catalog agrees with what it counts");
 
 console.log("\nL. the guide's count is the catalog's, in the build made");
 {
-  const guide = resolve(ROOT, "_site/guide/index.html");
+  const guide = resolve(ROOT, "_site", GUIDE_ALL_FILE);
   if (!existsSync(guide)) console.log("  (skipped: no _site. Build first to run this section.)");
   else {
     const on = /<meta[^>]*name="?gt-api"?[ >]/.test(readFileSync(resolve(ROOT, "_site/index.html"), "utf8"));

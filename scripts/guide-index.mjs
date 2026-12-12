@@ -4,8 +4,12 @@
    (GT_ACCOUNTS=1): the build without accounts has no guide, and writes
    no index (a stale one from an earlier build is removed).
 
-   The pages come from ALLOWED_PAGES in src/assets/js/help/terms.js, an
-   allow list; Settings' words come from settings-copy.js. See
+   The pages are the guide's articles, from the list the build writes
+   (_site/data/guide/articles.json, made from src/_data/guideWiki.js), and
+   ALLOWED_PAGES in src/assets/js/help/terms.js, an allow list; Settings'
+   words come from settings-copy.js. The guide's front page, its topics,
+   its A to Z and /guide/all/ are not read: the first three are lists,
+   and the last holds every article's words a second time. See
    scripts/lib/guide-index.mjs for how a page is cut. */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -25,6 +29,19 @@ if (!accounts) {
   console.log("[guide-index] the build without accounts has no guide; no index written");
 } else {
   const passages = [];
+  /* An article's address is /guide/<slug>/ and nothing else: a list the
+     build wrote wrongly cannot let another page in. */
+  const LISTS = ["topics", "a-z", "all"];
+  const listFile = join(SITE, "data", "guide", "articles.json");
+  const articles = existsSync(listFile) ? JSON.parse(readFileSync(listFile, "utf8")) : [];
+  if (!articles.length) throw new Error("[guide-index] _site/data/guide/articles.json is missing or empty: the guide's articles cannot be indexed");
+  for (const a of articles) {
+    const m = /^\/guide\/([\w-]+)\/$/.exec(a.url);
+    if (!m || LISTS.includes(m[1])) throw new Error(`[guide-index] ${a.url} is not an article's address`);
+    const file = join(SITE, a.url, "index.html");
+    if (!existsSync(file)) throw new Error(`[guide-index] the article ${a.url} is not in the build`);
+    passages.push(...passagesOf(a.url, readFileSync(file, "utf8"), { article: true }));
+  }
   for (const url of ALLOWED_PAGES) {
     const file = join(SITE, url, "index.html");
     if (!existsSync(file)) { console.warn(`[guide-index] ${url} is not in the build; skipped`); continue; }

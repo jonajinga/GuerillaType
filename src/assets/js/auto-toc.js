@@ -10,7 +10,7 @@ const HEADER_OFFSET = 100; // sticky header (~58) + breathing room
 /* An address into the guide whose heading has a new id
    (util/guide-aliases.js): the id it now leads to, or null. */
 function aliasOf(hash) {
-  if (location.pathname !== "/guide/" || !hash || hash.length < 2) return null;
+  if (location.pathname !== "/guide/all/" || !hash || hash.length < 2) return null;
   let id = "";
   try { id = decodeURIComponent(hash.slice(1)); } catch { return null; }
   if (document.getElementById(id) || !Object.hasOwn(GUIDE_ALIASES, id)) return null;

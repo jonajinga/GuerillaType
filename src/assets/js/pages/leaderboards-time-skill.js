@@ -141,7 +141,7 @@ mountSearch({ lang: () => lang, onPick: (b) => location.assign(`/leaderboards/?b
    whose place and gap are a speed board's: here only its reset shows. */
 function paintReset() {
   const band = $("lb-stand");
-  if (band) band.hidden = false;
+  if (band) { band.hidden = false; band.setAttribute("data-painted", ""); }
   const at = current && Date.parse(current.resetsAt);
   if (!Number.isFinite(at)) { el.reset.textContent = ""; el.reset.hidden = true; return; }
   const left = at - now();
