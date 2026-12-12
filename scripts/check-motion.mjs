@@ -62,6 +62,40 @@
         panel within two frames and closes (or is closing) the panel. The
         picture menu takes focus within two frames, and gives it back to
         the control that opened it within 300 ms of Escape.
+     C. The page change (release 451). One rule in the head of every page,
+        <style id="gt-page-change" media="(prefers-reduced-motion:
+        no-preference)">@view-transition{navigation:auto}</style>, makes
+        the browser cross-fade from one page to the next; the Motion switch
+        sets its media to "not all" (at once, and in the head of the next
+        page), and a device that asks for less motion never matches it. A
+        key or a press ends the fade, and a test that is running is never
+        faded away from. Run at 390 (touch) and 1440, by real clicks.
+        Every duration here is the one DECLARED for the animation, read
+        when the page is revealed, never a clock, so a busy machine cannot
+        change the answer. The transition checks print SKIP in a browser
+        with no pagereveal event or no view transitions; C1 always runs.
+          C1. The rule is there with its media, goes to "not all" with the
+              switch (on Settings at once, and at DOMContentLoaded on the
+              next page) and comes back.
+          C2. A click from /lessons/ to another page is a view transition
+              whose ::view-transition animations all declare 250 ms or
+              less.
+          C3. With the device asking for less motion, and with the switch
+              off, the same click has pagereveal with no transition.
+          C4. Arriving at the typing test, the first key is taken by the
+              test, and within two frames of it no ::view-transition
+              animation is running (if the fade had already ended, only
+              the first half is judged, and the detail says so).
+          C5. Leaving a test that is running (data-running) is never a
+              transition.
+          C6. The page change adds at most 0.02 of layout shift without
+              recent input, on the pages C2 arrives at.
+          C7. The first frame's cost: five page changes with motion on and
+              five with the switch off, at 4 times slower CPU (390), click
+              to pagereveal, the medians and their difference printed. It
+              is judged only when MOTION_PAGE_ALLOWANCE_MS is set (the
+              allowance waits on a reading from a real device,
+              plans/motion.md, section 1); otherwise the line is a NOTE.
      S. The switch. On /settings/accessibility/ it is there, on, with an
         empty note; turning it off sets the attribute and the stored
         value with no reload, the reload keeps it off (and the attribute
@@ -78,7 +112,7 @@ import { join, relative, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const BASE = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
-const ONLY = new Set((process.env.MOTION_ONLY || "A,B,D,E,S").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean));
+const ONLY = new Set((process.env.MOTION_ONLY || "A,B,C,D,E,S").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean));
 const NOTE = "This device asks for less motion, so motion is off.";
 let pass = 0, fail = 0;
 function chk(ok, label, detail = "") {
@@ -103,6 +137,7 @@ async function withPage(browser, o, fn) {
     ...(o.reduce ? { reducedMotion: "reduce" } : { reducedMotion: "no-preference" }),
   });
   try {
+    if (o.init) await ctx.addInitScript(o.init);
     await ctx.addInitScript(({ theme }) => {
       try { if (theme) localStorage.setItem("tt:theme", theme); } catch {}
       document.addEventListener("DOMContentLoaded", () => { window.__dclMotion = document.documentElement.getAttribute("data-motion"); });
@@ -440,6 +475,203 @@ async function partS(browser) {
   }));
 }
 
+/* ---- C. the page change ---- */
+/* In every document: what its pagereveal saw, the declared durations of the ::view-transition animations, the layout shifts, the click's time. */
+const VT_INIT = () => {
+  window.__vt = { revealed: false, vt: null, settled: false, dur: [], at: 0, lat: null, err: "" };
+  window.__ls = [];
+  const pseudoAnims = () => {
+    const seen = new Set(), out = [];
+    for (const a of [...document.getAnimations(), ...(document.documentElement.getAnimations ? document.documentElement.getAnimations({ subtree: true }) : [])]) {
+      if (seen.has(a)) continue; seen.add(a);
+      const pe = a.effect && a.effect.pseudoElement;
+      if (pe && String(pe).startsWith("::view-transition")) out.push(a);
+    }
+    return out;
+  };
+  window.__vtAnims = pseudoAnims;
+  document.addEventListener("click", () => { try { sessionStorage.setItem("__clickAt", String(Date.now())); } catch {} }, true);
+  document.addEventListener("DOMContentLoaded", () => { const e = document.getElementById("gt-page-change"); window.__dclPC = e ? e.media : null; });
+  addEventListener("pagereveal", (e) => {
+    const v = window.__vt, t = e.viewTransition;
+    v.revealed = true; v.at = Date.now(); v.vt = !!t;
+    try { const c = Number(sessionStorage.getItem("__clickAt")); v.lat = c ? v.at - c : null; } catch {}
+    if (!t) { v.settled = true; return; }
+    t.ready.then(() => {
+      for (const a of pseudoAnims()) { let d = null; try { const ct = a.effect.getComputedTiming(); d = typeof ct.duration === "number" ? ct.duration : parseFloat(ct.duration); } catch {} v.dur.push({ pe: String(a.effect.pseudoElement), d }); }
+      v.settled = true;
+    }).catch((x) => { v.err = String(x && x.name || x); v.settled = true; });
+    t.finished.then(() => { window.__vtDone = performance.now(); }, () => { window.__vtDone = performance.now(); });
+  });
+  try {
+    new PerformanceObserver((list) => { for (const e of list.getEntries()) window.__ls.push({ v: e.value, input: e.hadRecentInput }); }).observe({ type: "layout-shift", buffered: true });
+  } catch {}
+};
+const canVT = (p) => p.evaluate(() => "onpagereveal" in window && typeof CSS !== "undefined" && CSS.supports("view-transition-name", "x"));
+/* A same-origin link on this page, other than the page itself, for a click (1440). */
+const pickLink = (p, re) => p.evaluate((re) => {
+  const rx = re ? new RegExp(re) : null;
+  for (const a of document.querySelectorAll("main a[href^='/'], .site-header a[href^='/']")) {
+    const h = a.getAttribute("href");
+    if (h.startsWith("//") || h.startsWith("/#") || a.target === "_blank" || a.hasAttribute("download")) continue;
+    const u = new URL(h, location.href);
+    if (u.pathname === location.pathname) continue;
+    if (rx && !rx.test(u.pathname)) continue;
+    const r = a.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2 || getComputedStyle(a).visibility === "hidden") continue;
+    return h;
+  }
+  return null;
+}, re ? re.source : "");
+/* The click that changes the page: the bottom bar's tab at 390, a link at 1440. null when there is nothing to press. */
+async function pressToGo(p, sz, tab, linkRe) {
+  p.on("dialog", (d) => d.accept().catch(() => {}));
+  const before = await p.evaluate(() => performance.timeOrigin);
+  if (sz.touch) {
+    const sel = `.tab-bar [data-tab="${tab}"]`;
+    if (!(await p.locator(sel).count())) return null;
+    await p.tap(sel);
+  } else {
+    const h = await pickLink(p, linkRe);
+    if (!h) return null;
+    await p.locator(`:is(main, .site-header) a[href="${h}"]`).first().click({ timeout: 15000 });
+  }
+  await p.waitForFunction((t) => performance.timeOrigin !== t, before, { timeout: 15000 });
+  await p.waitForFunction(() => !!window.__vt && window.__vt.revealed, null, { timeout: 15000 });
+  return true;
+}
+const settledVT = async (p) => { await p.waitForFunction(() => window.__vt && window.__vt.settled, null, { timeout: 15000 }).catch(() => {}); return p.evaluate(() => window.__vt); };
+const median = (a) => { const b = [...a].sort((x, y) => x - y); return b.length ? (b.length % 2 ? b[(b.length - 1) / 2] : (b[b.length / 2 - 1] + b[b.length / 2]) / 2) : NaN; };
+/* The switch turned off in Settings, as a visitor does. */
+async function turnOff(p, label) {
+  await openSettings(p);
+  if (!(await switchState(p))) { chk(false, `${label}: #pref-motion is not on Settings, so it cannot be turned off`); return false; }
+  await flip(p);
+  const s = await switchState(p);
+  chk(!!s && s.attr === "off", `${label}: the switch is turned off in Settings`, JSON.stringify(s));
+  return !!s && s.attr === "off";
+}
+
+async function partC(browser) {
+  console.log("C. The page change");
+  /* C1: the rule, and the switch */
+  await attempt("C1", () => withPage(browser, { ...SIZES[0], init: VT_INIT }, async (p) => {
+    await p.goto(`${BASE}/lessons/`, { waitUntil: "load" });
+    const rule = await p.evaluate(() => { const e = document.getElementById("gt-page-change"); return e ? { media: e.media, text: e.textContent.replace(/\s+/g, "") } : null; });
+    chk(!!rule && rule.media === "(prefers-reduced-motion: no-preference)" && /@view-transition\{navigation:auto\}/.test(rule.text), "C1. /lessons/ has #gt-page-change with media (prefers-reduced-motion: no-preference) and @view-transition{navigation:auto}", JSON.stringify(rule));
+    if (!rule) return;
+    await openSettings(p);
+    await flip(p);
+    const off = await p.evaluate(() => ({ media: document.getElementById("gt-page-change")?.media, attr: document.documentElement.getAttribute("data-motion") }));
+    chk(off.attr === "off" && off.media === "not all", "C1. turning the switch off sets its media to \"not all\" on the Settings page at once", JSON.stringify(off));
+    await p.goto(`${BASE}/lessons/`, { waitUntil: "load" });
+    const next = await p.evaluate(() => window.__dclPC);
+    chk(next === "not all", "C1. and at DOMContentLoaded on the next page", JSON.stringify(next));
+    await openSettings(p);
+    await flip(p);
+    const on = await p.evaluate(() => document.getElementById("gt-page-change")?.media);
+    chk(on === "(prefers-reduced-motion: no-preference)", "C1. turning it on restores the media", JSON.stringify(on));
+  }));
+
+  for (const sz of SIZES) {
+    const L = `C. ${sz.name}`;
+    /* C2 and C6: a click is a short transition, and shifts nothing */
+    await attempt(`${L}, C2`, () => withPage(browser, { ...sz, init: VT_INIT }, async (p) => {
+      await p.goto(`${BASE}/lessons/`, { waitUntil: "load" });
+      if (!(await canVT(p))) { skip(`${L}: C2 to C7`, "this browser has no pagereveal event or view transitions"); return; }
+      await p.waitForTimeout(500);
+      const went = await pressToGo(p, sz, "library", null);
+      if (!went) { skip(`${L}: C2`, "no link or tab to press was found"); return; }
+      const v = await settledVT(p);
+      const longest = Math.max(0, ...v.dur.map((x) => x.d || 0));
+      chk(v.vt === true && v.dur.length > 0 && v.dur.every((x) => x.d !== null && x.d <= 250), `${L}: C2. a click to another page is a view transition whose animations declare at most 250 ms (${v.dur.length} animations, longest ${longest} ms)`, JSON.stringify({ vt: v.vt, err: v.err, dur: v.dur.slice(0, 6) }));
+      await p.waitForTimeout(1500);
+      const ls = await p.evaluate(() => window.__ls);
+      const sum = ls.filter((x) => !x.input).reduce((a, x) => a + x.v, 0);
+      chk(sum <= 0.02, `${L}: C6. the page it arrives at shifts ${sum.toFixed(4)} without recent input (at most 0.02)`, JSON.stringify(ls.slice(0, 4)));
+    }));
+    /* C3: off means no transition */
+    for (const how of ["the device asks for less motion", "the switch is off"]) {
+      await attempt(`${L}, C3 ${how}`, () => withPage(browser, { ...sz, init: VT_INIT, reduce: how !== "the switch is off" }, async (p) => {
+        if (how === "the switch is off" && !(await turnOff(p, `${L}: C3`))) return;
+        await p.goto(`${BASE}/lessons/`, { waitUntil: "load" });
+        if (!(await canVT(p))) { skip(`${L}: C3 (${how})`, "this browser has no pagereveal event or view transitions"); return; }
+        await p.waitForTimeout(500);
+        const went = await pressToGo(p, sz, "library", null);
+        if (!went) { skip(`${L}: C3 (${how})`, "no link or tab to press was found"); return; }
+        const v = await settledVT(p);
+        chk(v.revealed && v.vt === false, `${L}: C3. when ${how}, the page change has pagereveal with no view transition`, JSON.stringify({ revealed: v.revealed, vt: v.vt }));
+      }));
+    }
+    /* C4: a key on arrival */
+    await attempt(`${L}, C4`, () => withPage(browser, { ...sz, init: VT_INIT }, async (p) => {
+      await p.goto(`${BASE}/lessons/`, { waitUntil: "load" });
+      if (!(await canVT(p))) { skip(`${L}: C4`, "this browser has no pagereveal event or view transitions"); return; }
+      await p.waitForTimeout(500);
+      const went = await pressToGo(p, sz, "practice", /^\/(practice\/)?$/);
+      if (!went) { skip(`${L}: C4`, "no link to the typing test was found"); return; }
+      await p.waitForSelector(".tt-char", { state: "attached", timeout: 15000 });
+      await p.waitForFunction(() => /^(ready|idle)$/.test((document.getElementById("tt-stage") || {}).dataset?.state || ""), null, { timeout: 15000 }).catch(() => {});
+      const first = await p.evaluate(() => { const c = document.querySelector(".tt-word .tt-char") || document.querySelector(".tt-char"); return c ? c.textContent : ""; });
+      const done0 = await p.evaluate(() => window.__vtDone !== undefined);
+      await p.evaluate(() => {
+        window.__afterKey = null;
+        document.addEventListener("keydown", () => requestAnimationFrame(() => requestAnimationFrame(() => {
+          window.__afterKey = { running: window.__vtAnims().filter((a) => a.playState === "running").length };
+        })), { capture: true, once: true });
+      });
+      await p.keyboard.type(first === "" ? "a" : first);
+      await p.waitForFunction(() => window.__afterKey, null, { timeout: 15000 }).catch(() => {});
+      const taken = await p.waitForFunction(() => document.body.hasAttribute("data-running") || /typed|correct|incorrect/.test((document.querySelector(".tt-char") || {}).className || ""), null, { timeout: 5000 }).then(() => true, () => false);
+      const ak = await p.evaluate(() => window.__afterKey);
+      const note = done0 ? " (the fade had already ended before the key, so only \"taken by the test\" is judged)" : "";
+      chk(taken && (done0 || (!!ak && ak.running === 0)), `${L}: C4. the first key on arrival is taken by the test, and no view transition is running two frames after it${note}`, JSON.stringify({ taken, afterKey: ak, endedBeforeKey: done0 }));
+    }));
+    /* C5: never away from a running test */
+    await attempt(`${L}, C5`, () => withPage(browser, { ...sz, init: VT_INIT }, async (p) => {
+      const text = await openTest(p, 25);
+      if (!(await canVT(p))) { skip(`${L}: C5`, "this browser has no pagereveal event or view transitions"); return; }
+      if (!text) { chk(false, `${L}: C5. the test's words could not be read`); return; }
+      for (const ch of text.slice(0, 5)) { await p.keyboard.type(ch); await p.waitForTimeout(83); }
+      const running = await p.evaluate(() => document.body.hasAttribute("data-running"));
+      chk(running, `${L}: C5. the test is running (data-running) before the page is left`);
+      const went = await pressToGo(p, sz, "library", /^\/(?!practice)/);
+      if (!went) { skip(`${L}: C5`, "no link or tab to press was found"); return; }
+      const v = await settledVT(p);
+      chk(v.revealed && v.vt === false, `${L}: C5. leaving a running test has pagereveal with no view transition`, JSON.stringify({ revealed: v.revealed, vt: v.vt }));
+    }));
+  }
+
+  /* C7: the first frame's cost */
+  await attempt("C7", async () => {
+    const reads = {};
+    for (const how of ["on", "off"]) {
+      await attempt(`C7 ${how}`, () => withPage(browser, { ...SIZES[1], init: VT_INIT }, async (p) => {
+        if (how === "off" && !(await turnOff(p, "C7"))) return;
+        await p.goto(`${BASE}/lessons/`, { waitUntil: "load" });
+        if (!(await canVT(p))) { skip("C7", "this browser has no pagereveal event or view transitions"); return; }
+        const cdp = await p.context().newCDPSession(p);
+        await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+        const lat = [];
+        for (let i = 0; i < 5; i++) {
+          await p.goto(`${BASE}/lessons/`, { waitUntil: "load" });
+          await p.waitForTimeout(400);
+          if (!(await pressToGo(p, SIZES[1], "library", null))) break;
+          const v = await settledVT(p);
+          if (v.lat !== null) lat.push(v.lat);
+        }
+        reads[how] = lat;
+      }));
+    }
+    if (!reads.on || !reads.off || reads.on.length < 5 || reads.off.length < 5) { if (reads.on || reads.off) chk(false, "C7. five page changes were not read in each case", JSON.stringify(reads)); return; }
+    const a = median(reads.on), b = median(reads.off), diff = a - b;
+    const line = `click to pagereveal at 4x slower CPU, 390: motion on ${a} ms (median of ${reads.on.join(", ")}), switch off ${b} ms (median of ${reads.off.join(", ")}), difference ${diff} ms`;
+    const allowance = process.env.MOTION_PAGE_ALLOWANCE_MS;
+    if (allowance !== undefined && allowance !== "") chk(diff <= Number(allowance), `C7. ${line}; allowance ${allowance} ms`);
+    else console.log(`  NOTE  C7. ${line}. No allowance is set: it waits on a reading from a real device (plans/motion.md, section 1).`);
+  });
+}
+
 /* ---- A. the tokens, in node ---- */
 const CSS_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "../src/assets/css");
 const PARTIALS = join(CSS_DIR, "partials");
@@ -569,6 +801,17 @@ function partA() {
   }
   chk(old.length === 0, `A. --t-med and --t-slow are not defined and no stylesheet uses them (${old.length} found)`, old.length ? "listed below" : "");
   for (const l of old) console.log(`        ${l}`);
+  /* The page change's rule (release 451). */
+  try {
+    const base = parseCss(read(join(PARTIALS, "base.css")));
+    const vt = base.find((r) => /::view-transition-old\(root\)/.test(r.selector) && /::view-transition-new\(root\)/.test(r.selector));
+    const val = (r, p) => (r && r.decls.find((d) => d.prop === p) || {}).value;
+    chk(!!vt && val(vt, "animation-duration") === "var(--t-page)" && val(vt, "animation-timing-function") === "var(--ease)", "A. base.css: ::view-transition-old(root) and -new(root) take their duration from var(--t-page) and their curve from var(--ease)", JSON.stringify(vt && vt.decls));
+    const top = base.find((r) => r.selector === "::view-transition");
+    chk(!!top && val(top, "pointer-events") === "none", "A. base.css: ::view-transition has pointer-events:none, so presses go through to the page");
+    const njk = read(resolve(CSS_DIR, "../../_includes/layouts/base.njk"));
+    chk(/<style id="gt-page-change" media="\(prefers-reduced-motion: no-preference\)">\s*@view-transition\s*\{\s*navigation\s*:\s*auto\s*\}\s*<\/style>/.test(njk), "A. layouts/base.njk has the gt-page-change style element, with media (prefers-reduced-motion: no-preference)");
+  } catch (err) { chk(false, "A. the page change's rule could not be read", err.message); }
   for (const rel of INTERFACE) {
     let text;
     try { text = read(join(PARTIALS, rel)); } catch (err) { chk(false, `A. ${rel} can be read`, err.message); continue; }
@@ -591,7 +834,7 @@ function partA() {
 
 /* ---- run ---- */
 if (ONLY.has("A")) attempt("A. part", async () => partA());
-const BROWSER_PARTS = [["B", partB], ["D", partD], ["E", partE], ["S", partS]].filter(([id]) => ONLY.has(id));
+const BROWSER_PARTS = [["B", partB], ["C", partC], ["D", partD], ["E", partE], ["S", partS]].filter(([id]) => ONLY.has(id));
 if (BROWSER_PARTS.length && !process.env.BASE_URL) console.log("\n(no BASE_URL: the browser parts are skipped)");
 else if (BROWSER_PARTS.length) {
   const browser = await chromium.launch();
