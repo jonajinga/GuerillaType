@@ -608,8 +608,8 @@ export class RaceRoom extends DurableObject<Env> {
     await this.ctx.storage.setAlarm(at + clock + RUN_GRACE_MS);
     this.fanout({ t: "start", board: r.board, seed, at }, null);
     this.ctx.waitUntil(this.env.DB.prepare(
-      `INSERT OR REPLACE INTO live_races (id, code, round, kind, board, seed, maker_id, started_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).bind(raceId, r.code, round, r.kind, r.board, seed, r.maker.startsWith("u:") ? r.maker.slice(2) : null, nowIso()).run()
+      `INSERT OR REPLACE INTO live_races (id, code, round, kind, board, seed, maker_id, started_at, open_watch) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).bind(raceId, r.code, round, r.kind, r.board, seed, r.maker.startsWith("u:") ? r.maker.slice(2) : null, nowIso(), canWatch(r) ? 1 : 0).run()
       .catch((e) => console.error("[guerillatype-api] live: the race row failed", e)));
   }
 

@@ -261,7 +261,7 @@ console.log("\n## F. The words");
   chk(at > priv.indexOf('<h2 id="site-totals">') && at < priv.lastIndexOf("{% endif %}", priv.indexOf("## Cookies")), "and it sits inside the accounts build's condition");
   chk(/\*\*Live duels\.\*\* When the Duel sheet shows Live, it starts on[^\n]*Type it now leaves the lobby and types the duel as a recording\./.test(guide) && /Live is a switch on the sheet, so any duel can be a recorded one\./.test(guide), "the guide says what Live does, and that any duel can be a recorded one");
   chk(/\*\*Joining signed out\.\*\* You do not need an account to race a live duel[^\n]*codename for that visit[^\n]*tied to no account[^\n]*there is no Add friend/.test(guide) && /\*\*Say\.\*\* In the lobby, and when the race is over, Say opens a short list of phrases[^\n]*Nothing you type is ever sent, and Say is not there while you race\./.test(guide), "the guide says how to join signed out and what Say is");
-  chk(/Signed out, you can join a live duel from its link\. The site makes a codename for that visit, and your run is kept under that codename for 30 days and is tied to no account\./.test(priv) && /Say sends one of the site's own phrases by its number and nothing else/.test(priv) && priv.indexOf("Signed out, you can join a live duel") < priv.lastIndexOf("{% endif %}", priv.indexOf("## Cookies")), "the privacy page says what a signed-out visit keeps, inside the accounts condition");
+  chk(/Signed out, you can join a live duel from its link\. The site makes a codename for that visit\. Your run is kept under that codename for 30 days, so the race can be watched again, and is tied to no account\./.test(priv) && /Say sends one of the site's own phrases by its number and nothing else/.test(priv) && priv.indexOf("Signed out, you can join a live duel") < priv.lastIndexOf("{% endif %}", priv.indexOf("## Cookies")), "the privacy page says what a signed-out visit keeps, inside the accounts condition");
   const room4 = read("workers/api/src/live/room.ts").replace(/\/\*[\s\S]*?\*\//g, "");
   const liveApi = read("src/assets/js/net/live-api.js");
   chk(/private async maybeStart\(\) \{[\s\S]{0,200}r\.kind !== "duel"\) return;/.test(room4) && /case "start": return this\.onStart\(/.test(room4) && ["not_maker", "too_few", "busy"].every((c) => room4.includes(`"${c}"`)), "the room never starts a group by itself: only the maker's start does, refused as not_maker, too_few or busy");
@@ -323,6 +323,79 @@ console.log("\n## F2. Watching (L5, release 506)");
   chk(/L5, first half, is built as release 506/.test(plan) && /replays, which follow/.test(plan), "the plan says what the first half of L5 built, and that replays follow");
   const od = read("src/assets/js/pages/open-duel-page.js");
   chk(/const watchable = /.test(od) && has(od, ['"Watch the race"', '"A live race is under way"']), "/d/<code> offers Watch the race while a race is under way");
+}
+
+console.log("\n## F3. Replays (L5, second half, release 507)");
+{
+  const strip = (t) => t.replace(/\/\*[\s\S]*?\*\//g, "");
+  const room = strip(read("workers/api/src/live/room.ts"));
+  const rt = strip(read("workers/api/src/live/routes.ts"));
+  const run = read("src/assets/js/pages/live-run.js");
+  const rv = read("src/assets/js/live/replay-view.js"), rvCode = strip(rv);
+  const rp = read("src/assets/js/live/replay-plan.js"), rpCode = strip(rp);
+  const wv = strip(read("src/assets/js/live/watch-view.js"));
+  const priv = read("src/privacy.md");
+  const guide = read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md");
+  const plan = read("plans/duels-and-live-races.md");
+  const has = (text, bits) => bits.every((b) => text.includes(b));
+  const mig = exists("workers/api/migrations/0094_live_replays.sql") ? read("workers/api/migrations/0094_live_replays.sql") : "";
+  chk(/ALTER TABLE live_races ADD COLUMN open_watch INTEGER NOT NULL DEFAULT 1;/.test(mig) && !/DROP|DELETE|UPDATE /.test(strip(mig.replace(/^--.*$/gm, ""))) && /INSERT OR REPLACE INTO live_races \([^)]*open_watch\)/.test(room) && /canWatch\(r\) \? 1 : 0/.test(room), "migration 0094 adds live_races.open_watch with a default (safe before the Worker), and the room writes whether the race was open to watch when its countdown begins");
+  chk(/parts\[1\] === "replay" && parts\.length === 3 && m === "GET"/.test(rt) && /ended_at IS NOT NULL AND started_at >= \?/.test(rt) && /place IS NOT NULL/.test(rt), "GET /live/replay/<code> serves only a finished race, within 30 days, and only runs that were placed (a refused run was never kept)");
+  chk(/r\.open_watch !== 0 \|\| mineOf\.has\(r\.id\)/.test(rt) && /who\.guest \? "guest_id" : "user_id"/.test(rt) && /blockedEitherWay\(env, who\.user, maker\)/.test(rt), "a race closed to watching is served only to the people who raced it (by session or guest token), and a person the maker blocked has nothing");
+  chk(/optedOut\(env, r\.user_id, "live_replay"\)/.test(rt) && /log: shown \? r\.log : null/.test(rt) && /setOptOut\(env, user\.id, "live_replay", !body\.on\)/.test(rt) && /parts\[1\] === "replay-switch" && m === "GET"/.test(rt) && /parts\[1\] === "replay-switch" && m === "PUT"/.test(rt) && /"live_replay"/.test(read("workers/api/src/social/defaults.ts")), "Let others replay my races is an opt_outs row (live_replay) that leaves a person's log out for others and not for themselves, with GET and PUT /live/replay-switch, and no migration for it");
+  chk(!readdirSync(join(ROOT, "workers/api/migrations")).some((f) => /live_replay_switch|live_replay\./.test(f)), "no migration is made for the switch");
+  chk(/DELETE FROM live_races WHERE started_at < \?/.test(rt) && /ON DELETE CASCADE/.test(read("workers/api/migrations/0092_live_races.sql").split("live_race_runs")[1] || ""), "the 30-day sweep removes a race and, by cascade, its runs and their logs with it");
+  /* The player. */
+  chk(has(rv, ['"Move through the race"', "aria-valuetext", '"Play"', '"Pause"', "Close the replay"]) && /clockWords\(t, total\)/.test(rvCode) && /\.type = "range"/.test(rvCode) && /SPEEDS = \[\{ value: "0\.5", label: "0\.5x" \}, \{ value: "1", label: "1x" \}, \{ value: "2", label: "2x" \}\]/.test(rvCode) && /popupButton\(\{ name: "Speed"/.test(rvCode), "the controls: Play or Pause, a range with a name and a value in words, the time, and a pop-up button for 0.5x, 1x and 2x");
+  chk(/STEP_MS = 5000/.test(rvCode) && /e\.key === " "/.test(rvCode) && /ArrowRight/.test(rvCode) && /ArrowLeft/.test(rvCode) && /tg\.closest\("button, a"\)/.test(rvCode), "Space plays and pauses, the arrow keys step five seconds, and a button keeps its own Space");
+  chk(/clockLine\(t, total\)/.test(rvCode) && /`\$\{f\(now\)\} \/ \$\{f\(all\)\}`/.test(rpCode) && /`\$\{now\} \$\{now === 1 \? "second" : "seconds"\} of \$\{all\}`/.test(rpCode), "the time is written 0:09 / 0:17 and the bar's value 9 seconds of 17");
+  chk(!/\b(fetch|WebSocket|localStorage|XMLHttpRequest)\b/.test(rvCode) && !/\b(fetch|WebSocket|localStorage|XMLHttpRequest)\b/.test(rpCode), "the replay reads no network: the page fetches it and hands it over");
+  chk(/import\("\.\.\/share\/replay\.js"\)/.test(rpCode) && /new HeadlessRun\(/.test(rpCode) && /deliverEvent\(run, k\)/.test(rpCode) && !/new TypingEngine/.test(rpCode + rvCode), "each log is played through the site's own replay walker (share/replay.js HeadlessRun), and no second engine is written");
+  chk(/createWatchRace\(/.test(rvCode) && /beginDriven\(text\)/.test(rvCode) && /beginDriven\(t\)/.test(wv) && /setCursor\(seat, chars, wrong\)/.test(wv) && /showRows\(rs\)/.test(wv), "the replay is the watching view, driven from outside");
+  /* The clock and the list, run in node: the pure half of the plan. */
+  {
+    const plan2 = await import(pathToFileURL(join(ROOT, "src/assets/js/live/replay-plan.js")).href).catch((e) => ({ error: e }));
+    if (plan2.error) chk(false, "replay-plan.js loads in node", String(plan2.error).slice(0, 200));
+    else {
+      const tl = (times, cursors, wrong) => ({ times, cursors, wrong: wrong || times.map(() => false), end: times[times.length - 1], length: cursors[cursors.length - 1] });
+      const A = { n: 1, handle: "A", place: 1, wpm: 90, length: 10, rank: null, pic: null, you: false, tl: tl([0, 100, 200, 300], [1, 4, 8, 10]) };
+      const B = { n: 2, handle: "B", place: 2, wpm: 60, length: 10, rank: null, pic: null, you: false, tl: tl([0, 150, 400, 500], [2, 3, 9, 10], [false, true, false, false]) };
+      const C = { n: 3, handle: "C", place: 3, wpm: 40, length: 10, rank: null, pic: null, you: false, tl: null };
+      const total = plan2.totalOf([A, B, C]);
+      chk(total === 500, "the shared clock ends with the last racer's last key", String(total));
+      chk(JSON.stringify(plan2.positionAt(B.tl, 160)) === JSON.stringify({ chars: 3, wrong: true, done: false }) && plan2.positionAt(B.tl, 500).done === true && plan2.positionAt(A.tl, 0).chars === 1 && plan2.positionAt(A.tl, -1).chars === 0, "a cursor stands where the last key left it, a mistake is marked, and a finish is told");
+      const mid = plan2.standings([A, B, C], 220, total), end = plan2.standings([A, B, C], 500, total);
+      chk(mid.map((r) => r.handle).join() === "A,B" && mid[0].place === 1 && end.map((r) => r.handle).join() === "A,B,C" && end.map((r) => r.place).join() === "1,2,3" && end.every((r) => r.final) && end[2].wpm === 40, "the list reorders as it runs, shows the cursors only, and ends on the result with every row, the result-only one included");
+      const lead = plan2.standings([{ ...A, tl: tl([0, 400], [5, 10]), place: 2 }, { ...B, tl: tl([0, 100, 450], [5, 7, 10]), place: 1 }], 120, 450);
+      chk(lead.map((r) => r.handle).join() === "B,A", "the order mid-run is who stands furthest, not the service's place");
+      chk(plan2.clockLine(9400, 17000) === "0:09 / 0:17" && plan2.clockWords(9400, 17000) === "9 seconds of 17" && plan2.clockLine(17000, 17000) === "0:17 / 0:17" && plan2.clockWords(1000, 17000) === "1 second of 17" && plan2.clockLine(75000, 75000) === "1:15 / 1:15", "the time reads 0:09 / 0:17 and the bar's value reads 9 seconds of 17");
+    }
+  }
+  /* The page. */
+  chk(has(run, ['"Watch the replay"', "getLiveReplay(S.code", '"This race is over"', "You can watch it again. The duel is still there, recorded.", '"replay") === "1"', "probeReplay(why)", "await replayPage()"]) && /row\.append\(again, replayButton\(\), sayCtl\.el\)/.test(run) && /if \(state === "finished" && S\.result\) acts\.append\(replayButton\(\)\)/.test(run), "the finish has Watch the replay for a racer and for a watcher, &replay=1 opens on it, and a closed room asks for it beside the recorded duel");
+  chk(/replayRounds\(code\)/.test(read("src/assets/js/pages/open-duel-page.js")) && has(read("src/assets/js/pages/open-duel-page.js"), ['"Take the recorded duel"', "&replay=1", '"This race is over"']) && /id="od-replay"/.test(read("src/d.njk")), "/d/<code> offers Watch the replay and, where it can still be taken, the recorded duel, neither in the other's place");
+  const sc = read("src/assets/js/util/settings-copy.js"), sw = read("src/assets/js/pages/privacy-switches.js");
+  chk(/"privacy-live-replay": \{\s+label: "Let others replay my races"/.test(sc) && /id: "privacy-live-replay", read: \(m\) => m\.getLiveReplaySwitch, write: \(m\) => m\.setLiveReplaySwitch, api: "\.\.\/net\/live-api\.js"/.test(sw) && /row\.toggle\("privacy-live-replay", \{ checked: true, attrs: "disabled" \}\)/.test(read("src/_includes/partials/settings/privacy.njk")), "Settings, under Privacy, has Let others replay my races, wired to the service");
+  const api = read("src/assets/js/net/live-api.js");
+  chk(/getLiveReplaySwitch = \(\) => apiFetch\("\/live\/replay-switch"/.test(api) && /setLiveReplaySwitch = \(on\) => apiFetch\("\/live\/replay-switch", \{ method: "PUT"/.test(api) && /export function getLiveReplay\(/.test(api) && /export function getLiveReplayRounds\(/.test(api), "and the browser's calls are there");
+  /* Words. */
+  const sentence = "A race can be watched again for 30 days by anyone who could have watched it. The replay plays each racer's keystrokes as they were typed, mistakes included. To keep yours out of replays others watch, turn off Let others replay my races in Settings, under Privacy.";
+  const at = priv.indexOf(sentence);
+  chk(at > priv.indexOf("**Live duels.**") && at < priv.lastIndexOf("{% endif %}", priv.indexOf("## Cookies")), "the privacy page says it in B16's words, inside the accounts condition");
+  chk(/Your run is kept under that codename for 30 days, so the race can be watched again, and is tied to no account\./.test(priv), "and says a guest's run is kept so the race can be watched again");
+  chk(/\*\*Watching a race again\.\*\* When a live race has ended, Watch the replay[^\n]*0\.5x, 1x or 2x[^\n]*Space plays and pauses[^\n]*Let others replay my races, in Settings under Privacy/.test(guide), "the guide has a paragraph on watching again");
+  const cl7 = exists("src/changelog/release-507.md") ? read("src/changelog/release-507.md") : "";
+  chk(/^release: 507$/m.test(cl7) && /^order: 535$/m.test(cl7) && /^accounts: true$/m.test(cl7) && /^- New: Watch the replay/m.test(cl7) && /^- New: Let others replay my races/m.test(cl7) && /## Release 507: Watch the replay/.test(read("CHANGELOG.md")), "What's new has release 507, about accounts alone, and CHANGELOG.md has Release 507");
+  const words = [cl7, sentence, priv.slice(priv.indexOf("**Live duels.**"), priv.indexOf("**Today's duel.**")), guide.slice(guide.indexOf("**Watching a race again.**"), guide.indexOf("**Joining signed out.**")), rv.match(/"[^"\n]{12,}"/g)?.join(" ") || ""].join("\n");
+  chk(!/[–—]/.test(words) && !/\bcaret\b/i.test(words) && !/[\u{1F300}-\u{1FAFF}]/u.test(words), "none of the new words has an em or en dash, the word caret, or an emoji");
+  chk(!/replay of (a|the) (recorded )?duel|duels? can be (watched|replayed)/i.test(cl7 + sentence + words), "no sentence promises the replay of a recorded duel, which is left out");
+  chk(/L5, second half, is built as release 507/.test(plan) && /Left out: the replay of a recorded duel/.test(plan) && /replay does not take the duel's place/.test(plan), "the plan says what the second half of L5 built and what it left out");
+  const icons = read("src/assets/js/util/icons.js");
+  chk(["play", "pause", "x"].every((n) => new RegExp(`"?${n}"?: '`).test(icons) && exists(`src/assets/img/icons/${n}.svg`)), "the icons are Lucide ones already on the site (play, pause)");
+  const css = read("src/assets/css/partials/pages/practice.css");
+  const cssBlock = css.slice(css.indexOf(".live-replay{"), css.indexOf(".tt-pace-caret__who{"));
+  chk(/\.live-replay__controls\{display:flex;flex-wrap:wrap/.test(cssBlock) && !/text-overflow:ellipsis/.test(cssBlock) && /prefers-reduced-motion:reduce\)\{\s*\.live-watch--driven \.live-watch__cursor\{transition:none\}/.test(cssBlock) && /\[data-wrong="1"\]\{border-left-width:5px;border-left-style:dotted\}/.test(cssBlock), "the replay's controls wrap and nothing is cut, with no ellipsis; reduced motion has no glide; a mistake is told by a heavier dotted line");
+  chk(!/tt-lr-replay[^"']*ellipsis/.test(run) && /\.js-replay-open/.test(run), "the replay's page ids keep the tt-lr prefix");
 }
 
 console.log("\n## G. The browser half (two signed-in browsers against wrangler dev)");
@@ -871,6 +944,163 @@ async function browserHalf() {
     await ctxV.close();
     await pK.waitForFunction(() => !document.querySelector(".live-result .live-watching"), null, { timeout: 10000 });
     chk(true, "when the watcher goes the count goes with them");
+
+    console.log("  The replay (release 507)");
+    {
+      const places = (p, sel) => p.evaluate((q) => [...document.querySelectorAll(q + " .place-list__row")].map((r) => ({ name: r.querySelector(".place-list__name").textContent.replace(/\s+/g, " ").trim(), wpm: (r.querySelector(".place-list__wpm") || {}).textContent })), sel);
+      const rv = (p, f) => p.evaluate(f);
+      const want = await places(pK, "#tt-lr-list");
+      chk(want.length === 2, "the race's result has two rows to compare the replay with", JSON.stringify(want));
+      chk(await pK.evaluate(() => { const b = document.getElementById("tt-lr-replay-open"); return !!b && b.textContent.trim() === "Watch the replay" && !!b.closest("#tt-lr-actions"); }), "the finish has Watch the replay, beside Race again");
+      await pK.click("#tt-lr-replay-open");
+      await pK.waitForSelector("#tt-lr-replay-play", { timeout: 40000 });
+      await pK.waitForFunction(() => document.querySelectorAll("#tt-lr-replay .live-watch__cursor").length === 2 && document.getElementById("tt-lr-replay").dataset.state === "paused", null, { timeout: 30000 });
+      const r0 = await rv(pK, () => {
+        const root = document.getElementById("tt-lr-replay"), bar = document.getElementById("tt-lr-replay-bar"), play = document.getElementById("tt-lr-replay-play");
+        return {
+          text: [...document.querySelectorAll("#tt-lr-replay-race-text .live-watch__ch")].map((x) => x.textContent).join(""),
+          play: play.textContent.trim(), barName: bar.getAttribute("aria-label"), barType: bar.type, valuetext: bar.getAttribute("aria-valuetext"), time: document.getElementById("tt-lr-replay-time").textContent,
+          speed: document.getElementById("tt-lr-replay-speed").getAttribute("aria-label"), pics: document.querySelectorAll("#tt-lr-replay .live-watch__cursor .tt-pace-caret__who").length,
+          rounds: !!document.getElementById("tt-lr-replay-round-1"), close: !!document.getElementById("tt-lr-replay-close"), rows: document.querySelectorAll("#tt-lr-replay-race-places .place-list__row").length,
+          focus: document.activeElement && document.activeElement.id, region: !!document.getElementById("tt-lr-say"),
+        };
+      });
+      chk(r0.text.replace(/\s+/g, " ").trim() === textA, "the replay draws the race's own text", JSON.stringify([r0.text, textA]));
+      chk(r0.play === "Play" && r0.barName === "Move through the race" && r0.barType === "range" && /^0 seconds of \d+$/.test(r0.valuetext) && /^0:00 \/ \d+:\d\d$/.test(r0.time) && r0.speed === "Speed: 1x", "the controls are named: Play, a bar with a value in words, the time as 0:00 / 0:17, and a speed button", JSON.stringify(r0));
+      chk(r0.pics === 2 && !r0.rounds && r0.close && r0.focus === "tt-lr-replay-play", "both cursors carry a picture, a race of one round has no round buttons, and Play has focus", JSON.stringify(r0));
+      chk((await fits(pK, "#tt-lr-replay-controls")).length === 0 && (await fits(pK, "#tt-lr-replay-hint")).length === 0, "at 390 px the controls wrap and nothing is cut off", (await fits(pK, "#tt-lr-replay-controls")).concat(await fits(pK, "#tt-lr-replay-hint")).join(", "));
+      /* Play, then Pause: the clock stops. */
+      const T = (p) => p.evaluate(() => Number(document.getElementById("tt-lr-replay").dataset.t));
+      await pK.click("#tt-lr-replay-play");
+      await pK.waitForFunction(() => Number(document.getElementById("tt-lr-replay").dataset.t) > 1200, null, { timeout: 20000 });
+      chk(await pK.evaluate(() => document.getElementById("tt-lr-replay-play").textContent.trim() === "Pause" && document.getElementById("tt-lr-replay").dataset.state === "playing"), "Play becomes Pause while it runs");
+      const mid = await rv(pK, () => ({ rows: [...document.querySelectorAll("#tt-lr-replay-race-places .place-list__row")].map((r) => r.getAttribute("aria-label")), time: document.getElementById("tt-lr-replay-time").textContent, bar: document.getElementById("tt-lr-replay-bar").getAttribute("aria-valuetext") }));
+      chk(mid.rows.length === 2 && mid.rows.every((r) => /^\d(st|nd|rd|th), .+, [\d.]+ wpm$/.test(r)) && /^0:0[1-9] \/ /.test(mid.time) && /^\d+ seconds? of \d+$/.test(mid.bar), "while it runs the place list has a row for each racer and the time and the bar's words move", JSON.stringify(mid));
+      await pK.click("#tt-lr-replay-play");
+      const p1 = await T(pK);
+      await sleep(800);
+      const p2 = await T(pK);
+      chk(p1 === p2 && p1 > 1000 && await pK.evaluate(() => document.getElementById("tt-lr-replay-play").textContent.trim() === "Play" && document.getElementById("tt-lr-replay").dataset.state === "paused"), "Pause holds the clock where it was", JSON.stringify([p1, p2]));
+      /* The bar. */
+      await pK.evaluate(() => { const b = document.getElementById("tt-lr-replay-bar"); b.value = "0"; b.dispatchEvent(new Event("input", { bubbles: true })); });
+      chk(await pK.evaluate(() => document.getElementById("tt-lr-replay-time").textContent.startsWith("0:00 / ") && /^0 seconds of \d+$/.test(document.getElementById("tt-lr-replay-bar").getAttribute("aria-valuetext"))), "moving the bar to the start reads 0:00");
+      await pK.evaluate(() => { const b = document.getElementById("tt-lr-replay-bar"); b.value = String(Math.round(Number(b.max) / 2)); b.dispatchEvent(new Event("input", { bubbles: true })); });
+      const half = await rv(pK, () => ({ v: Number(document.getElementById("tt-lr-replay-bar").value), max: Number(document.getElementById("tt-lr-replay-bar").max), text: document.getElementById("tt-lr-replay-bar").getAttribute("aria-valuetext"), time: document.getElementById("tt-lr-replay-time").textContent }));
+      const secs = Math.floor(half.v / 1000), all = Math.ceil(half.max / 1000);
+      chk(half.text === `${secs} ${secs === 1 ? "second" : "seconds"} of ${all}` && half.time === `0:${String(secs).padStart(2, "0")} / 0:${String(all).padStart(2, "0")}`, "halfway the bar says it in words and the time says it in figures", JSON.stringify(half));
+      /* Space and the arrow keys. */
+      await pK.evaluate(() => { const b = document.getElementById("tt-lr-replay-bar"); b.value = "0"; b.dispatchEvent(new Event("input", { bubbles: true })); });
+      await pK.focus("#tt-lr-replay-bar");
+      await pK.keyboard.press("Space");
+      chk(await pK.evaluate(() => document.getElementById("tt-lr-replay").dataset.state === "playing"), "Space plays");
+      await pK.keyboard.press("Space");
+      chk(await pK.evaluate(() => document.getElementById("tt-lr-replay").dataset.state === "paused"), "and pauses");
+      await pK.evaluate(() => { const b = document.getElementById("tt-lr-replay-bar"); b.value = "0"; b.dispatchEvent(new Event("input", { bubbles: true })); });
+      await pK.keyboard.press("ArrowRight");
+      const k1 = await T(pK);
+      await pK.keyboard.press("ArrowRight");
+      const k2 = await T(pK);
+      await pK.keyboard.press("ArrowLeft");
+      const k3 = await T(pK);
+      chk(k1 === 5000 && k2 === Math.min(10000, half.max) && k3 === Math.max(0, k2 - 5000), "the right and left arrow keys step five seconds", JSON.stringify([k1, k2, k3]));
+      chk(await pK.evaluate(() => document.getElementById("tt-lr-replay-time").textContent.startsWith("0:0")), "and the time follows");
+      /* Speed, then play to the end. */
+      await pK.click("#tt-lr-replay-speed");
+      await pK.click('#tt-lr-replay .pop-menu [data-value="2"]');
+      chk(await pK.evaluate(() => document.getElementById("tt-lr-replay").dataset.rate === "2" && document.getElementById("tt-lr-replay-speed").getAttribute("aria-label") === "Speed: 2x"), "the speed button sets 2x");
+      await pK.evaluate(() => { const b = document.getElementById("tt-lr-replay-bar"); b.value = "0"; b.dispatchEvent(new Event("input", { bubbles: true })); });
+      await pK.evaluate(() => { window.__said = []; });
+      await pK.click("#tt-lr-replay-play");
+      await sleep(1500);
+      const running = await places(pK, "#tt-lr-replay-race-places");
+      chk(running.length === 2, "the list is there while the race runs, with a row for each racer", JSON.stringify(running));
+      await pK.waitForFunction(() => document.getElementById("tt-lr-replay").dataset.state === "ended", null, { timeout: 90000 });
+      await pK.waitForFunction(() => (window.__said || []).some((x) => /^The replay is over\./.test(x)), null, { timeout: 10000 }).catch(() => {});
+      const endList = await places(pK, "#tt-lr-replay-race-places");
+      chk(JSON.stringify(endList.map((x) => [x.name, x.wpm])) === JSON.stringify(want.map((x) => [x.name, x.wpm])), "played to its end at 2x, the last place list is the result's, in order and in figures", JSON.stringify([endList, want]));
+      const endAt = await rv(pK, () => ({
+        time: document.getElementById("tt-lr-replay-time").textContent, bar: document.getElementById("tt-lr-replay-bar").getAttribute("aria-valuetext"),
+        cursors: [...document.querySelectorAll("#tt-lr-replay .live-watch__cursor")].map((c) => c.style.transform), said: window.__said.slice(),
+      }));
+      const [tn, td] = endAt.time.split(" / ");
+      const endBar = /^(\d+) seconds? of (\d+)$/.exec(endAt.bar);
+      chk(tn === td && !!endBar && endBar[1] === endBar[2], "at the end the time and the bar read the whole race", JSON.stringify(endAt));
+      chk(endAt.cursors.length === 2 && endAt.cursors.every((c) => c && c === endAt.cursors[0]), "both cursors stand at the end of the text", JSON.stringify(endAt.cursors));
+      chk(endAt.said.filter((x) => /is in the lead\.$/.test(x)).length <= 2 && endAt.said.some((x) => /^The replay is over\. .+ finished 1st: [\d.]+ wpm\.$/.test(x)), "the live region said the lead at most once in ten seconds, and says when the replay is over", JSON.stringify(endAt.said));
+      /* Play again from the end starts over. */
+      await pK.click("#tt-lr-replay-play");
+      await pK.waitForFunction(() => Number(document.getElementById("tt-lr-replay").dataset.t) < 4000 && document.getElementById("tt-lr-replay").dataset.state === "playing", null, { timeout: 10000 });
+      chk(true, "Play at the end plays it again from the start");
+      await pK.click("#tt-lr-replay-play");
+      chk((await fits(pK, "#tt-lr-replay-race-places")).length === 0 && (await fits(pK, "#tt-lr-replay-controls")).length === 0, "the finished replay fits at 390 px", (await fits(pK, "#tt-lr-replay-race-places")).join(", "));
+      /* Closing it. */
+      await pK.click("#tt-lr-replay-close");
+      chk(await pK.evaluate(() => !document.getElementById("tt-lr-replay") && document.getElementById("tt-lr-replay-open") && !document.getElementById("tt-lr-replay-open").hidden && document.activeElement.id === "tt-lr-replay-open"), "Close the replay puts it away and returns focus to Watch the replay");
+
+      /* Reduced motion: B's context asks for it, and the cursors step. */
+      await pB.click("#tt-lr-replay-open");
+      await pB.waitForFunction(() => document.querySelectorAll("#tt-lr-replay .live-watch__cursor").length === 2 && document.getElementById("tt-lr-replay").dataset.state === "paused", null, { timeout: 30000 });
+      const glide = async (p) => p.evaluate(() => getComputedStyle(document.querySelector("#tt-lr-replay .live-watch__cursor")).transitionDuration);
+      await pB.evaluate(() => { const b = document.getElementById("tt-lr-replay-bar"); b.value = String(Math.round(Number(b.max) / 2)); b.dispatchEvent(new Event("input", { bubbles: true })); });
+      const stepped = await pB.evaluate(() => [...document.querySelectorAll("#tt-lr-replay .live-watch__cursor")].map((c) => { const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(c.style.transform); return m ? [Number(m[1]), Number(m[2])] : null; }));
+      chk(parseFloat(await glide(pB)) < 0.001 && stepped.every((m) => m && Number.isInteger(m[0]) && Number.isInteger(m[1])), "with reduced motion the cursors do not glide: no transition, and they sit on whole letters", JSON.stringify([await glide(pB), stepped]));
+      await pK.click("#tt-lr-replay-open");
+      await pK.waitForFunction(() => document.querySelectorAll("#tt-lr-replay .live-watch__cursor").length === 2, null, { timeout: 30000 });
+      chk(parseFloat(await glide(pK)) > 0.05, "and without it they glide a little between keys", await glide(pK));
+      await pK.click("#tt-lr-replay-close");
+      await pB.click("#tt-lr-replay-close");
+
+      /* The link opens on the replay: signed out, with the room still there. */
+      const ctxR = await newCtx();
+      const pR = await ctxR.newPage();
+      watchErrors("R", pR);
+      await pR.goto(`${BASE}/practice/?live=${w2.code}&replay=1`, { waitUntil: "load" });
+      await pR.waitForSelector("#tt-lr-replay-play", { timeout: 40000 });
+      await pR.waitForFunction(() => document.querySelectorAll("#tt-lr-replay .live-watch__cursor").length === 2, null, { timeout: 30000 });
+      const lnk = await pR.evaluate(() => ({ title: document.getElementById("tt-lr-title").textContent, duel: document.getElementById("tt-lr-recorded").getAttribute("href"), stage: document.getElementById("tt-stage").hidden, kept: sessionStorage.length }));
+      chk(lnk.title === "The replay" && lnk.duel === `/d/${w2.code}` && lnk.stage && lnk.kept === 0, "the race's link with &replay=1 opens on the replay, for a visitor with no account, who is given no codename", JSON.stringify(lnk));
+      await pR.keyboard.press("Space");
+      await pR.waitForFunction(() => document.getElementById("tt-lr-replay").dataset.state === "playing", null, { timeout: 5000 });
+      chk(true, "and Space plays it from anywhere on the page");
+      chk((await fits(pR, "#tt-lr")).length === 0, "and it fits at 390 px", (await fits(pR, "#tt-lr")).join(", "));
+      await ctxR.close();
+
+      /* A race whose room is gone: the same race, under a code that has a duel and no room. */
+      const gone = (await apiCall(pK, "POST", "/duels/open", { board: "words-10" })).body;
+      const sql = (q) => wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command", q]);
+      const q1 = sql(`INSERT INTO live_races (id, code, round, kind, board, seed, maker_id, started_at, ended_at, open_watch) SELECT '${gone.code}.1', '${gone.code}', round, kind, board, seed, maker_id, started_at, ended_at, open_watch FROM live_races WHERE id = '${w2.code}.1'`);
+      const q2 = sql(`INSERT INTO live_race_runs (race_id, user_id, guest_id, handle, place, wpm, acc, ms, log) SELECT '${gone.code}.1', user_id, guest_id, handle, place, wpm, acc, ms, log FROM live_race_runs WHERE race_id = '${w2.code}.1'`);
+      if (q1.status !== 0 || q2.status !== 0) {
+        console.log("  SKIP  the race with no room could not be made in the local database: " + ((q1.stderr || "") + (q2.stderr || "")).slice(0, 200));
+      } else {
+        const ctxD = await newCtx();
+        const pD = await ctxD.newPage();
+        watchErrors("D", pD);
+        await pD.goto(`${BASE}/practice/?live=${gone.code}`, { waitUntil: "load" });
+        await pD.waitForSelector("#tt-lr:not([hidden]) #tt-lr-replay-open", { timeout: 40000 });
+        const door = await pD.evaluate(() => ({ title: document.getElementById("tt-lr-title").textContent, buttons: [...document.querySelectorAll("#tt-lr .ranked-panel__actions .btn")].map((x) => x.textContent.trim()), rec: document.getElementById("tt-lr-recorded").getAttribute("href") }));
+        chk(door.title === "This race is over" && door.buttons.join("|") === "Watch the replay|Open the duel" && door.rec === `/d/${gone.code}`, "a race whose room is gone offers the replay and the recorded duel together", JSON.stringify(door));
+        await pD.click("#tt-lr-replay-open");
+        await pD.waitForFunction(() => document.querySelectorAll("#tt-lr-replay .live-watch__cursor").length === 2, null, { timeout: 40000 });
+        chk((await fits(pD, "#tt-lr")).length === 0, "which opens the replay, and fits at 390 px", (await fits(pD, "#tt-lr")).join(", "));
+        await ctxD.close();
+        await openDOn(pB, gone.code);
+        await pB.waitForSelector("#od-replay:not([hidden])", { timeout: 20000 });
+        const dpage = await pB.evaluate(() => ({ replay: document.getElementById("od-replay").getAttribute("href"), title: document.getElementById("od-title").textContent, type: document.getElementById("od-type").hidden ? "" : document.getElementById("od-type").getAttribute("href") }));
+        chk(dpage.replay === `/practice/?live=${gone.code}&replay=1` && (dpage.type === "" || dpage.type === `/practice/?open=${gone.code}`), "/d/<code> offers Watch the replay for a finished race, and the recorded duel where it can still be taken", JSON.stringify(dpage));
+        chk((await fits(pB, "#od-card")).length === 0, "and fits at 390 px", (await fits(pB, "#od-card")).join(", "));
+      }
+      /* The switch in Settings. */
+      await pK.goto(BASE + "/settings/", { waitUntil: "load" });
+      await pK.waitForFunction(() => { const e = document.getElementById("privacy-live-replay"); return !!e && !e.disabled; }, null, { timeout: 20000 });
+      chk(await pK.evaluate(() => document.getElementById("privacy-live-replay").checked) && (await apiCall(pK, "GET", "/live/replay-switch")).body.on === true, "Let others replay my races is on from the start");
+      await pK.evaluate(() => document.getElementById("privacy-live-replay").click());
+      await pK.waitForFunction(async (api) => (await (await fetch(api + "/live/replay-switch", { credentials: "include" })).json()).on === false, API, { timeout: 15000 });
+      chk(true, "turned off in Settings, the service keeps it off");
+      await pK.evaluate(() => document.getElementById("privacy-live-replay").click());
+      await pK.waitForFunction(async (api) => (await (await fetch(api + "/live/replay-switch", { credentials: "include" })).json()).on === true, API, { timeout: 15000 });
+      chk(true, "and on again");
+    }
     await ctxK.close();
 
     console.log("  The day's limit for a signed-out browser");

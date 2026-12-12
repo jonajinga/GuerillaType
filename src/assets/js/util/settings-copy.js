@@ -2306,6 +2306,15 @@ const PRIVACY = {
           oldNames: [],
           accountsOnly: true,
         },
+        /* Release 507 (plans/duels-and-live-races.md, L5): kept by the
+           account service (GET and PUT /live/replay-switch). */
+        "privacy-live-replay": {
+          label: "Let others replay my races",
+          hint: "On, a live race you were in can be watched again for 30 days by anyone who could have watched it, with your cursor moving as you typed, mistakes included. Off, other people see only your result in a replay. You always see your own.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
         /* Release 270 (plans/coins.md, C2): the same switch as on Your
            public page (pages/honors-switch.js), kept by the account
            service (GET /honors/me, PUT /honors/public). */

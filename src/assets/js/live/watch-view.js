@@ -17,7 +17,14 @@
    position at once and the cursors are there; they move on from it.
 
    Nothing here decides anything. It reads positions and draws them.
-   Pure of the network: the page feeds it. */
+   Pure of the network: the page feeds it.
+
+   A replay (release 507, L5; B4a) is this same view, driven from outside:
+   `beginDriven` draws the text and nobody's positions, `setCursor` puts a
+   racer's cursor on a letter (with a mark when the last key was a
+   mistake), and `showRows` draws the place list from rows the caller
+   worked out. The view runs no clock of its own then: live/replay-view.js
+   owns the replay's clock and plays the kept keystroke logs through it. */
 
 import { placeList, ordinal } from "../social/place-list.js";
 import { discNode } from "../social/person.js";
@@ -145,8 +152,15 @@ export function createWatchRace({ id, speed, racers, say, goAt }) {
     const now = performance.now();
     if (!force && now - lastList < LIST_GAP_MS) return;
     lastList = now;
-    const rs = rows();
-    const sig = rs.map((r) => `${r.handle}:${r.place}:${Math.round(r.wpm)}:${r.gone ? 1 : 0}:${r.fin !== null ? 1 : 0}`).join("|");
+    paintRows(rows());
+  }
+
+  /* The place list for these rows (in order, with `place` set). Redrawn
+     only when something it shows changed; the leader is said when it
+     changes, at most once every 10 seconds. */
+  function paintRows(rs) {
+    const now = performance.now();
+    const sig = rs.map((r) => `${r.handle}:${r.place}:${Math.round(r.wpm)}:${r.gone ? 1 : 0}:${r.fin !== null && r.fin !== undefined ? 1 : 0}:${r.final ? 1 : 0}`).join("|");
     if (sig === lastSig) return;
     lastSig = sig;
     const ol = placeList(rs.map((r) => ({ ...r, acc: 0 })));
@@ -155,7 +169,8 @@ export function createWatchRace({ id, speed, racers, say, goAt }) {
       const r = rs[k];
       const acc = li.querySelector(".place-list__acc");
       if (acc) acc.remove();
-      li.setAttribute("aria-label", `${ordinal(r.place)}, ${r.handle}, ${r.fin !== null ? "finished, " : ""}${speed(r.wpm)}`);
+      const fin = r.fin !== null && r.fin !== undefined;
+      li.setAttribute("aria-label", `${ordinal(r.place)}, ${r.handle}, ${fin ? "finished, " : ""}${speed(r.wpm)}`);
       if (r.gone) {
         const w = el("span", "live-seat__state");
         w.dataset.here = "0";
@@ -233,6 +248,36 @@ export function createWatchRace({ id, speed, racers, say, goAt }) {
       if (tr.base === null || base < tr.base) tr.base = base;
       drawList(true);
     },
+    /* A replay (release 507): the text, and nobody's positions. The view
+       runs no frame loop of its own; the caller moves the cursors. */
+    beginDriven(t) {
+      text = t;
+      tracks = new Map();
+      cursors = new Map();
+      lastSig = "";
+      lastLead = -1;
+      lastSay = 0;
+      done = true;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      root.dataset.hold = "";
+      root.classList.add("live-watch--driven");
+      textEl.replaceChildren();
+      for (let k = 0; k < text.length; k++) textEl.append(el("span", "live-watch__ch", text[k]));
+      places.replaceChildren();
+      spots = [];
+    },
+    /* Where every letter sits, measured again; true once there is a
+       layout to measure (the view is on the page). */
+    layout() { measure(); return spots.length > 0; },
+    /* A racer's cursor on the letter after `chars` typed. `wrong`: the last
+       key was a mistake, told by a heavier, dotted line and not by color. */
+    setCursor(seat, chars, wrong) {
+      const c = cursorFor(seat);
+      c.node.dataset.wrong = wrong ? "1" : "";
+      place(c.node, chars);
+    },
+    showRows(rs) { paintRows(rs); },
     /* The race is over: the cursors stay where the text was left. */
     stop() {
       done = true;

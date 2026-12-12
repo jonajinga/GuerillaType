@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 507: Watch the replay (2026-12-12)
+
+Second half of L5 of live races (`plans/duels-and-live-races.md`, Part B, B4a, B19): replays of live races. One migration, `0094_live_replays.sql` (adds `live_races.open_watch`, default 1, safe to apply before the Worker). No Worker setting.
+
+- Watch the replay: at the finish of a live race, for racers and for watchers; and the race's link (`/d/<code>`, `/practice/?live=<code>`, and `&replay=1` to go straight to it) once the room is gone. A finished race's page offers both the replay and the recorded duel where both are true. The replay is of one round, the latest by default; a button for each round shows when a room held more.
+- The replay is the watching view (`live/watch-view.js`, now also driven from outside) played from each racer's kept log through the real engine, headless (`share/replay.js` HeadlessRun), on one shared clock that starts with each racer's first key (`live/replay-plan.js`, `live/replay-view.js`). Play or Pause, a range bar with an accessible name and `aria-valuetext` ("9 seconds of 17"), the time as "0:09 / 0:17", a pop-up button for 0.5x, 1x, 2x. Space plays and pauses; the arrow keys step five seconds. Reduced motion steps the cursors. The live region says the leader at most once every 10 seconds. A mistake's cursor is heavier and dotted. The place list ends on the result.
+- Service: `GET /live/replay/<code>?round=N&list=1&g=<token>`. Served to whoever could have watched the race; a race that was not open to watch (`live_races.open_watch`, written when its countdown begins) only to the people who raced it, by session or guest token. A run the replay refused was never kept, so it is never served. Only runs with a place are served. Blocked pairs see nothing of each other. Results and logs go together at 30 days (the sweep deletes the race, its runs cascade; the route also refuses a race older than 30 days).
+- Let others replay my races: `GET` and `PUT /live/replay-switch`, an `opt_outs` row `live_replay` (no migration), Settings under Privacy. Off, the person's log is left out of replays other people fetch (their row shows the result alone, at the end); they still see their own.
+- A guest's log is kept under the visit's codename for the same 30 days, tied to no account.
+- Left out: the replay of a recorded duel (see the plan, B19). Not promised in any sentence.
+- Privacy page and guide: B16's replay sentence, the guest sentence now says the run is kept so the race can be watched again, and a guide paragraph.
+
 ## Release 506: Watching a live race (2026-12-12)
 
 First half of L5 of live races (`plans/duels-and-live-races.md`, Part B, B4, B19). Watching only; replays are a later release. No migration (the switch is an `opt_outs` row, `live_watch`, no row meaning on). No Worker setting.
