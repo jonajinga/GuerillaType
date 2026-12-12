@@ -20,7 +20,7 @@ function narrow() {
       el.hidden = !ok;
       if (ok) n++;
     }
-    for (const c of g.querySelectorAll(".mc-choice")) c.hidden = !c.querySelector(".mc-chip:not([hidden])");
+    for (const c of g.querySelectorAll(".mc-choice")) c.hidden = !c.querySelector(".mc-pick:not([hidden])");
     const ch = g.querySelector(".ev-choices");
     if (ch) ch.hidden = !ch.querySelector(".mc-choice:not([hidden])");
     g.hidden = !n;

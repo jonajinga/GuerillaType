@@ -755,7 +755,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       menuBottoms: [...main.querySelectorAll(".mc--page:not(.ev-groups) a[href]")].filter(shown).map((a) => a.getBoundingClientRect().bottom),
       menuSmall: [...main.querySelectorAll(".mc--page a[href]")].filter(shown).filter((a) => a.getBoundingClientRect().height < 43.5 || a.getBoundingClientRect().width < 43.5).map((a) => clean(a.textContent)),
       everyLinks: [...main.querySelectorAll("[data-everything-groups] a[href]")].filter(shown).map(pair),
-      chips: [...main.querySelectorAll("[data-everything-groups] a.mc-chip")].filter(shown).map((a) => ({ label: clean(a.textContent), href: a.getAttribute("href"), name: clean(a.getAttribute("aria-label") || ""), ...box(a) })),
+      chips: [...main.querySelectorAll("[data-everything-groups] a.mc-pick")].filter(shown).map((a) => ({ label: clean(a.textContent), href: a.getAttribute("href"), name: clean(a.getAttribute("aria-label") || ""), ...box(a) })),
       jump: [...main.querySelectorAll(".ev-jump a[href]")].filter(shown).map((a) => ({ label: clean(a.textContent), href: a.getAttribute("href"), ...box(a) })),
       find: find ? { shown: shown(find), label: (main.querySelector("label[for='ev-find']") || { textContent: "" }).textContent.trim(), h: find.querySelector("input").getBoundingClientRect().height } : null,
       all: all ? { text: clean(all.textContent), href: all.getAttribute("href"), bottom: all.getBoundingClientRect().bottom, ...box(all) } : null,

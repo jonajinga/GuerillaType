@@ -53,7 +53,7 @@
         <span class="mc-choice__label" id="{{ cid }}">{{ c.label }}</span>
         <span class="mc-choice__chips">
           {%- for x in c.chips %}
-          <a class="mc-chip" href="{{ x.href }}" data-find="{{ (c.label + " " + x.label) | lower }}"{% if x.unranked %} data-unranked-href="{{ x.unranked }}"{% endif %}{% if x.signedIn %} data-signed-in-only{% endif %}{% if "custom=duration" in x.href %} data-custom="duration"{% elif "custom=words" in x.href %} data-custom="words"{% endif %} aria-label="{{ c.label }}, {{ x.label }}{% if c.unit and x.label != "Custom" %} {{ c.unit }}{% endif %}">{{ x.label }}</a>
+          <a class="mc-pick" href="{{ x.href }}" data-find="{{ (c.label + " " + x.label) | lower }}"{% if x.unranked %} data-unranked-href="{{ x.unranked }}"{% endif %}{% if x.signedIn %} data-signed-in-only{% endif %}{% if "custom=duration" in x.href %} data-custom="duration"{% elif "custom=words" in x.href %} data-custom="words"{% endif %} aria-label="{{ c.label }}, {{ x.label }}{% if c.unit and x.label != "Custom" %} {{ c.unit }}{% endif %}">{{ x.label }}</a>
           {%- endfor %}
         </span>
       </div>
