@@ -34,3 +34,6 @@
 .coach-step[data-done]{background:var(--fg-0);color:var(--bg-0)}
 .coach-step .icon{width:14px;height:14px}
 .coach-week .glist__value{flex:none;max-width:none;white-space:nowrap}
+
+/* A figure in a finding, in bold (the owner, December 12, 2026). */
+.coach-fig{font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
