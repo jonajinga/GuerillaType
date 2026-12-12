@@ -30,7 +30,7 @@ import { build, SOURCE_FILE, OUT, LEFT_OUT, MAX_CHARS } from "./import-proverbs.
 import { blockedIn } from "../src/assets/js/engine/wordfilter.js";
 import { typedOk } from "./lib/typeset.mjs";
 import { proverbRound, bestKey } from "../src/assets/js/puzzles/kinds.js";
-import { counter, openBrowser, ready, typeRun, card, session, overflow } from "./lib/puzzle-gate.mjs";
+import { counter, openBrowser, ready, typeRun, session, overflow } from "./lib/puzzle-gate.mjs";
 import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
 
 const B = process.env.BASE_URL || "";
@@ -116,7 +116,7 @@ if (B) {
     await ready(p);
     chk((await p.evaluate(() => window.__tt.target)) === pick.text, "?pz= opens that proverb", pick.id);
     await typeRun(p);
-    await card(p);
+    await p.waitForSelector(".results__btn.btn--primary", { timeout: 15000 });
     chk((await p.getAttribute(".results__btn.btn--primary", "href")) === "/practice/?mode=proverb", "and Next is a fresh one");
     await ctx.close();
   }
@@ -129,7 +129,7 @@ if (B) {
     const o1 = await overflow(p);
     chk(!o1.scroll && !o1.wide.length, "the practice page fits at 390 px", JSON.stringify(o1));
     await typeRun(p);
-    await card(p);
+    await p.waitForSelector(".results__btn.btn--primary", { timeout: 15000 });
     const o2 = await overflow(p);
     chk(!o2.scroll && !o2.wide.length, "and so does its card", JSON.stringify(o2));
     await p.goto(B + "/modes/", { waitUntil: "load" });
@@ -177,7 +177,7 @@ if (B) {
       await ready(p);
       chk((await p.evaluate(() => window.__tt.target)) === pick.text && (await p.textContent("#tt-back-link .tt-back-link__label")) === "Back to proverbs", "a row's link types that proverb, with Back to proverbs");
       await typeRun(p, { pace: 90 });
-      await card(p);
+      await p.waitForSelector(".results__btn.btn--primary", { timeout: 15000 });
       await p.goto(B + "/proverbs/", { waitUntil: "load" });
       await p.waitForTimeout(500);
       chk(!!(await p.$(`.lib-item[data-id="${pick.id}"] .lib-item__mark--done`)), "and once typed to its end, its row has the check");
