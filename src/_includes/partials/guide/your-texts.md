@@ -62,6 +62,6 @@ Saved texts stay in this browser.{% if site.accounts.enabled %} Signed in, they 
 
 ### Who can see your texts
 
-{% if site.accounts.enabled %}A text stays on your device, and signed in in your own account, where nobody else can open it, unless you share a run of it. There is no telemetry.{% else %}A text stays on your device unless you share a run of it. There is no upload, no sync, no telemetry.{% endif %} The one way the words travel is a share link you build yourself: the words ride in the part of the link after the #, which browsers never send to this site. The link carries them wherever you send it, and anyone with the link can read them, so share a text only if you would publish it.
+{% if site.accounts.enabled %}The text stays on your device, and signed in in your own account, where nobody else can open it, unless you share a run of it. There is no telemetry.{% else %}The text stays on your device unless you share a run of it. There is no upload, no sync, no telemetry.{% endif %} The one way the words travel is a share link you build yourself: the words ride in the part of the link after the #, which browsers never send to this site. The link carries them wherever you send it, and anyone with the link can read them, so share a text only if you would publish it.
 
 Typing a text of yours is practice: it counts toward your stats and sets no personal best. [The word filter](/guide/word-lists/) never reads your texts: your words are your own.

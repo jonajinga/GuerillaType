@@ -25,7 +25,7 @@ The row looks for a speech given on today's date, in any year. With none, it tak
 
 ### The daily text
 
-The daily text is 50 common words, the same 50 for everyone today. It is practice: it sets no personal best, since the same words come back all day.{% if site.accounts.enabled %} Up to four faint cursors of runs already sent to today's daily board, near your speed, race with you, with no names. **Ghosts on the daily text**, in [Settings, While you type](/settings/while-you-type/#pref-crowdGhosts), turns them off.{% endif %}
+The daily text is 50 common words, the same 50 for everyone today. It is practice: it sets no personal best, since the same words come back all day. {% if site.accounts.enabled %}On the daily text, runs already sent to today's daily board near your speed race with you as faint cursors, with no names (Settings, under While you type, turns them off). {% endif %}
 
 ### What the time at a row's end means
 
