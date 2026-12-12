@@ -1,8 +1,8 @@
 import { HttpError, assertTrustedOrigin, credentialedOrigins, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
 import { DAY_MS, b64url, hmacSha256, isoIn, nowIso, timingSafeEqual, b64urlText, textFromB64url } from "../crypto.js";
-import { NO_STORE, limitClient, limitUser, readJsonObject } from "../social/common.js";
-import { blockedEitherWay } from "../social/inbox.js";
+import { NO_STORE, limitClient, limitUser, readJsonObject, userIdByHandle } from "../social/common.js";
+import { areFriends, blockedEitherWay, prefsOf, putNotice, spendSend } from "../social/inbox.js";
 import { pictureFor } from "../social/pictures.js";
 import { ranksByHandle } from "../social/ranks.js";
 import { ensureOpenDuels } from "../social/open-duels.js";
@@ -15,7 +15,7 @@ import type { Env } from "../env.js";
 import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendDaily } from "./limits.js";
 
 /* Live races: the routes (plans/duels-and-live-races.md, B13), all under
-   /live/. Nothing here is seen by a visitor yet (release 502, L1).
+   /live/. Seen by visitors from release 503 (L2), when LIVE_ON is "1".
 
      POST /live/race { code, kind, seats } -> { code, kind, seats, board }
        Makes the room for a duel's code. Signed in, and only the duel's
@@ -31,6 +31,14 @@ import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendD
        The Worker replays the log (checkedRun), then tells the room the
        result in one call. The replay runs here and not in the room, so the
        room's work on each message stays tiny.
+     POST /live/race/<code>/ask { to } -> { ok: true }
+       (L2, release 503.) The maker asks a friend to race now: one inbox
+       notice, "live_duel", under the day's sends a friend's duel uses.
+       A friend only; refused for a blocked pair, for a friend with Duels
+       turned off, and once the room is not open.
+     GET  /live/status -> { on: true }
+       (L2.) Whether live races are on, for the Duel sheet, which asks it
+       once. It answers as an unknown route does while LIVE_ON is not "1".
      POST /live/guest { code } -> { token, handle, expiresAt }
        A codename and a signed token for a signed-out visit, good for two
        hours, for one room.
@@ -157,7 +165,10 @@ async function socket(request: Request, env: Env, ctx: ExecutionContext, rawCode
 async function facts(request: Request, env: Env, rawCode: string): Promise<Response> {
   await limitClient(env, request);
   const code = cleanCode(rawCode);
-  return json(await roomOf(env, code).facts(), request, env, { headers: NO_STORE });
+  const f = await roomOf(env, code).facts();
+  /* No room and no duel of that code: not open, so a page need not try a socket. */
+  if (f.state === null && !(await duelOf(env, code))) throw notOpen();
+  return json(f, request, env, { headers: NO_STORE });
 }
 
 /* POST /live/race/<code>/run */
@@ -201,6 +212,36 @@ async function run(request: Request, env: Env, ctx: ExecutionContext, rawCode: s
   return json({ ok: true, wpm: checked.wpm, acc: checked.acc, ms: checked.ms }, request, env, { headers: NO_STORE });
 }
 
+/* GET /live/status: only ever a yes; "off" is the 404 every live route
+   gives (route returns null), so the site falls back to the recorded duel. */
+function status(request: Request, env: Env): Response {
+  return json({ on: true }, request, env, { headers: NO_STORE });
+}
+
+/* POST /live/race/<code>/ask { to } (L2): the maker asks a friend to race
+   now. The same checks askDuel makes (social/duels.ts): a friend only,
+   nobody blocked, the friend's Duels switch on, and one of the day's
+   sends. The notice is a fixed sentence with the codename in it. */
+async function ask(request: Request, env: Env, ctx: ExecutionContext, rawCode: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const code = cleanCode(rawCode);
+  const body = await readJsonObject(request, MAX_BODY, "That is too much to send.");
+  if (Object.keys(body).some((k) => k !== "to")) throw new HttpError(400, "bad_request", "That is not a race.");
+  const duel = await duelOf(env, code);
+  if (!duel || duel.maker_id !== user.id) throw notOpen();
+  const target = typeof body.to === "string" ? await userIdByHandle(env, body.to) : null;
+  if (!target || target === user.id || !(await areFriends(env, user.id, target)) || (await blockedEitherWay(env, user.id, target))) {
+    throw new HttpError(404, "not_friend", "You can race only a friend.");
+  }
+  if (!(await prefsOf(env, target)).duels) throw new HttpError(409, "off", "They have duels turned off.");
+  if (!(await roomOf(env, code).facts()).open) throw notOpen();
+  await spendSend(env, user.id);
+  await putNotice(env, target, user.id, "live_duel", {}, code, { now: true });
+  return json({ ok: true }, request, env, { headers: NO_STORE });
+}
+
 /* POST /live/guest */
 async function guest(request: Request, env: Env): Promise<Response> {
   assertTrustedOrigin(request, env);
@@ -225,10 +266,12 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   if (parts[0] !== "live") return null;
   if (m === "POST" && parts.length === 2 && parts[1] === "race") return make(request, env, ctx);
   if (m === "POST" && parts.length === 2 && parts[1] === "guest") return guest(request, env);
+  if (m === "GET" && parts.length === 2 && parts[1] === "status") return status(request, env);
   if (parts[1] === "race" && parts.length === 3 && m === "GET") {
     return request.headers.get("Upgrade") === "websocket" ? socket(request, env, ctx, parts[2]!) : facts(request, env, parts[2]!);
   }
   if (m === "POST" && parts[1] === "race" && parts.length === 4 && parts[3] === "run") return run(request, env, ctx, parts[2]!);
+  if (m === "POST" && parts[1] === "race" && parts.length === 4 && parts[3] === "ask") return ask(request, env, ctx, parts[2]!);
   return null;
 }
 

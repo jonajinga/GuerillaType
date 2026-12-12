@@ -105,8 +105,14 @@ const WAITING = [268];
    page, never linked. 502 is the race room, L1 of live races (plans/
    duels-and-live-races.md, B19): in the account service and switched
    off, so a visitor sees nothing, and its entry in CHANGELOG.md says so;
-   the first release a visitor sees of it (L2) has the entry. */
+   the first release a visitor sees of it (L2, release 503) has the entry. */
 const NO_ENTRY = [77, 79, 85, 86, 109, 126, 190, 502];
+
+/* Numbers that were never used: the releases between 433 and 502 were
+   renumbered at ship (git log, "Renumber at ship"), so What's new goes
+   from 433 to 503, the first live release (L2). A number here has no
+   entry and is no gap. */
+const UNUSED = Array.from({ length: 502 - 434 }, (_, i) => 434 + i);
 
 /* Words of the machinery and of the work behind it. An entry says what a
    visitor sees and does; these belong in CHANGELOG.md. */
@@ -201,7 +207,7 @@ chk(rel.every((e) => e.slug === `release-${e.fm.release}${e.fm.part ? `-part-${e
 const whole = rel.map((e) => String(e.fm.release)).filter((r) => /^\d+$/.test(r)).map(Number);
 const top = Math.max(0, ...whole);
 const gaps = [];
-for (let n = 1; n <= top; n++) if (!whole.includes(n) && !WAITING.includes(n) && !NO_ENTRY.includes(n)) gaps.push(n);
+for (let n = 1; n <= top; n++) if (!whole.includes(n) && !WAITING.includes(n) && !NO_ENTRY.includes(n) && !UNUSED.includes(n)) gaps.push(n);
 chk(top >= 42 && gaps.length === 0, `every release from 1 to ${top} has an entry${WAITING.some((n) => n < top && !whole.includes(n)) ? ` (${WAITING.filter((n) => !whole.includes(n)).join(", ")} waiting)` : ""}`, gaps.length ? `missing: ${gaps.join(", ")}` : "");
 chk(WAITING.every((n) => !whole.includes(n)), "a release with an entry is off the waiting list", WAITING.filter((n) => whole.includes(n)).join(", "));
 chk(NO_ENTRY.every((n) => !whole.includes(n)), `a release about the owner's desk has no public entry (${NO_ENTRY.join(", ")})`, NO_ENTRY.filter((n) => whole.includes(n)).join(", "));

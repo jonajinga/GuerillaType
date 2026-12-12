@@ -5,6 +5,7 @@ import { rankedText } from "../../../../src/assets/js/engine/ranked.js";
 import { FLAG_WPM } from "../../../../src/assets/js/engine/limits.js";
 import { PHRASES } from "../../../../src/assets/js/social/phrases.js";
 import { parseClient } from "../../../../src/assets/js/live/messages.js";
+import { recordResult } from "../social/duel-record.js";
 import {
   CLEAR_AFTER_MS, COUNTDOWN_MS, LOBBY_ALONE_MS, MAX_FRAME_BYTES, MESSAGES_PER_SECOND, PHRASE_GAP_MS,
   RECONNECT_GRACE_MS, RUN_GRACE_MS, STRIKES, TIME_ALLOWANCE_MS, WATCHERS, raceClockMs, seatsFor,
@@ -414,6 +415,12 @@ export class RaceRoom extends DurableObject<Env> {
     if (att.role === "seat") {
       const r = this.race()!;
       const s = this.seatByN(att.n);
+      /* The maker of a duel leaving its lobby, by Leave or by Type it now,
+         closes the room (B2): the link is the recorded duel from then on. */
+      if (s && r.state === "lobby" && r.kind === "duel" && s.key === r.maker) {
+        await this.closeRoom("closed");
+        return;
+      }
       if (s) {
         if (r.state === "lobby" || (r.state === "finished")) {
           this.run(`DELETE FROM seat WHERE n = ?`, s.n);
@@ -577,6 +584,18 @@ export class RaceRoom extends DurableObject<Env> {
         stmts.push(this.env.DB.prepare(`UPDATE live_race_runs SET place = ? WHERE race_id = ? AND handle = ?`).bind(x.place, raceId, s.handle));
       }
       await this.env.DB.batch(stmts);
+      /* A duel between two signed-in people goes into their record as an
+         open duel's does (duel-record.ts): both counted, both accounts,
+         and nothing kept for a guest. The record itself keeps nothing for
+         a blocked pair or for anyone who turned Keep my duel record off. */
+      if (r.kind === "duel" && placed.length === 2 && placed.every((p) => p.s.user && !p.s.guest)) {
+        const [first, second] = placed;
+        const gap = first!.x.wpm - second!.x.wpm;
+        await recordResult(this.env, {
+          a: first!.s.user, b: second!.s.user, aWpm: first!.x.wpm, bWpm: second!.x.wpm,
+          winner: Math.abs(gap) < 0.5 ? "tie" : "a", kind: "duel",
+        }).catch((e) => console.error("[guerillatype-api] live: the duel record failed", e));
+      }
     })().catch((e) => console.error("[guerillatype-api] live: the results row failed", e)));
   }
 
@@ -593,17 +612,21 @@ export class RaceRoom extends DurableObject<Env> {
 
   async webSocketError(ws: WebSocket): Promise<void> { await this.webSocketClose(ws, 1011); }
 
+  /* The room is over: every socket is told why and closed, and everything
+     the room kept is cleared. */
+  private async closeRoom(code: string) {
+    for (const s of this.ctx.getWebSockets()) { this.err(s, code, 1000); }
+    await this.ctx.storage.deleteAll();
+    this.makeTables();
+    this.raceCache = undefined;
+    this.pos.clear();
+  }
+
   /* The next moment the room must act without a message (B11, B14). */
   async alarm(): Promise<void> {
     const r = this.race();
     if (!r) { await this.ctx.storage.deleteAll(); this.makeTables(); return; }
-    const closeAll = async (code: string) => {
-      for (const s of this.ctx.getWebSockets()) { this.err(s, code, 1000); }
-      await this.ctx.storage.deleteAll();
-      this.makeTables();
-      this.raceCache = undefined;
-      this.pos.clear();
-    };
+    const closeAll = (code: string) => this.closeRoom(code);
     if (r.state === "lobby") {
       /* A lobby with one person in it closes after 15 minutes. With two
          people still here it waits another 15. */

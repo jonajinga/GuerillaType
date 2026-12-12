@@ -30,7 +30,11 @@
    and length stand above it, against the maker's run as a second cursor
    (part two), with Count my run, signed in, on to begin with (the
    owner's answer Q11), or where a signed-out run stays (pages/duel-run.js).
-   This page shows the other states: a duel this viewer has typed, an ended
+   A live race (release 503, L2; B2): when its maker has a room open for
+   the code, this page asks GET /live/race/<code> first, and shows one
+   primary action above all else, Join the race, to /practice/?live=<code>;
+   the link goes to the lobby while the maker is in it. With no room open
+   it is the page it was. This page shows the other states: a duel this viewer has typed, an ended
    one, an unknown code. */
 
 import { normalizeInvite } from "../social/invites.js";
@@ -441,12 +445,39 @@ function takerView(d) {
   type.hidden = false;
 }
 
+/* Is a live room open for this code? Quiet: a service with live races off
+   answers 404, and the page is as it was. */
+async function liveRoom(code) {
+  if (!code) return null;
+  try {
+    const f = await (await import("../net/live-api.js")).getLiveFacts(code);
+    return f && f.open === true ? f : null;
+  } catch { return null; }
+}
+function joinRace(code, f) {
+  const a = $("od-join");
+  a.href = `/practice/?live=${encodeURIComponent(code)}`;
+  a.hidden = false;
+  a.setAttribute("aria-label", "Join the race");
+  const n = Math.max(0, Number(f && f.here) || 0);
+  status(n === 1 ? "1 person is here." : `${n} people are here.`);
+}
+
 async function boot() {
   const raw = decodeURIComponent(location.pathname.replace(/^\/d\/?/, "").replace(/\/$/, ""));
   if (!raw) { await listView(); return; }
   const code = normalizeInvite(raw);
+  const room = await liveRoom(code);
   let d = null;
   try { if (code) d = await (await api()).getOpenDuel(code); } catch { d = null; }
+  if (room) {
+    /* The lobby is this page's one action, above what it shows today. */
+    show("A live race is waiting", "Both of you type the same text at the same time.");
+    joinRace(code, room);
+    if (d && d.mine) makerView(d);
+    $("od-join").focus();
+    return;
+  }
   if (!d) { show("This duel is not open", "It may have ended, or the link is not one the site made."); return; }
   /* The link opens on the text (release 404; plans/duels-and-live-races.md,
      D3): anyone but its maker, with the duel open and not typed yet, goes

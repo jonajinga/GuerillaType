@@ -53,7 +53,7 @@
     // "1" opens them. The three counts are a day's rooms for each account,
     // races typed for each account, and rooms a signed-out browser may
     // join (B11); move them here, without a release.
-    "LIVE_ON": "0",
+    "LIVE_ON": "1",
     "LIVE_ROOMS_DAILY": "30",
     "LIVE_RACES_DAILY": "100",
     "LIVE_GUEST_DAILY": "10"

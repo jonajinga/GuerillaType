@@ -760,3 +760,125 @@ describe("sockets are let in by the Worker", () => {
     expect((await s.next("room")).seats[0].handle).toBe(b.u.handle);
   });
 });
+
+/* Release 503 (L2): the status route, asking a friend to race now, and the
+   duel record on a finished live duel. */
+describe("L2: the status route", () => {
+  it("answers { on: true } while live races are on, and as an unknown route when they are not", async () => {
+    const on = await call("GET", "/live/status");
+    expect([on.status, on.body]).toEqual([200, { on: true }]);
+    const unknown = await call("GET", "/no/such/route");
+    const off = await call("GET", "/live/status", { envOver: { LIVE_ON: "0" } });
+    expect([off.status, off.body]).toEqual([404, unknown.body]);
+    const unset = await call("GET", "/live/status", { envOver: { LIVE_ON: undefined } });
+    expect(unset.status).toBe(404);
+  });
+});
+
+describe("L2: asking a friend to race now", () => {
+  const befriend = async (x: Person, y: Person) => {
+    await call("POST", `/friends/${y.u.handle}`, { h: x.h });
+    await call("POST", `/friends/${x.u.handle}`, { h: y.h });
+  };
+  const notices = async (p: Person) => ((await call("GET", "/inbox", { h: p.h })).body.notices as any[]).filter((n) => n.kind === "live_duel");
+  const ask = (code: string, p: Person, to: unknown, extra: Record<string, unknown> = {}) => call("POST", `/live/race/${code}/ask`, { h: p.h, body: { to, ...extra } });
+
+  it("sends a friend one notice for the open room, with the room's code", async () => {
+    const a = await signIn(), b = await signIn();
+    await befriend(a, b);
+    const { code } = await makeRoom(a);
+    const r = await ask(code, a, b.u.handle);
+    expect([r.status, r.body]).toEqual([200, { ok: true }]);
+    const got = await notices(b);
+    expect(got).toHaveLength(1);
+    expect(got[0]).toMatchObject({ kind: "live_duel", from: a.u.handle, liveDuel: code });
+    const sent = await env.DB.prepare("SELECT n FROM send_budget WHERE user_id = ?").bind(a.u.id).first<{ n: number }>();
+    expect(sent!.n).toBe(1);
+  });
+
+  it("refuses a stranger, a blocked friend, a friend with Duels off, a room that is not open and a body with more in it", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn(), d = await signIn();
+    await befriend(a, b); await befriend(a, c); await befriend(a, d);
+    const { code } = await makeRoom(a);
+    expect((await call("POST", `/live/race/${code}/ask`, { body: { to: b.u.handle } })).status).toBe(401);
+    expect((await ask(code, b, a.u.handle)).status).toBe(404);
+    const stranger = await signIn();
+    expect((await ask(code, a, stranger.u.handle)).body.error).toBe("not_friend");
+    expect((await ask(code, a, a.u.handle)).body.error).toBe("not_friend");
+    expect((await ask(code, a, 7)).body.error).toBe("not_friend");
+    await call("POST", `/blocks/${c.u.handle}`, { h: a.h });
+    expect((await ask(code, a, c.u.handle)).body.error).toBe("not_friend");
+    await call("PUT", "/inbox/prefs", { h: d.h, body: { duels: false } });
+    const off = await ask(code, a, d.u.handle);
+    expect([off.status, off.body.error]).toEqual([409, "off"]);
+    expect((await ask(code, a, b.u.handle, { text: "hi" })).status).toBe(400);
+    expect((await ask("NOPE-NOPE", a, b.u.handle)).status).toBe(404);
+    /* A duel with no room is not open. */
+    const bare = (await call("POST", "/duels/open", { h: a.h })).body;
+    expect((await ask(bare.code, a, b.u.handle)).body.error).toBe("not_open");
+    for (const who of [b, c, d]) expect(await notices(who)).toHaveLength(0);
+    /* A refused ask spends none of the day's sends. */
+    expect((await env.DB.prepare("SELECT n FROM send_budget WHERE user_id = ?").bind(a.u.id).first<any>())).toBeNull();
+  });
+
+  it("is an unknown route while live races are off", async () => {
+    const a = await signIn();
+    const r = await call("POST", "/live/race/ABCD-EFGH/ask", { h: a.h, body: { to: "x" }, envOver: { LIVE_ON: "0" } });
+    expect(r.status).toBe(404);
+    expect(r.body).toEqual((await call("GET", "/no/such/route")).body);
+  });
+});
+
+describe("L2: the duel record", () => {
+  const recordOf = async (p: Person) => ((await call("GET", "/duels/record", { h: p.h })).body.rows as any[]);
+  async function raceThrough(a: Person, b: Person) {
+    const { code, board } = await makeRoom(a);
+    const A = (await seated(code, a)).s, B = (await seated(code, b)).s;
+    send(A, { t: "ready", on: true });
+    send(B, { t: "ready", on: true });
+    const start = await A.next("start");
+    t = start.at + 50;
+    const text = rankedText(board, start.seed);
+    const fast = runOf(text, board, 3), slow = runOf(text, board, 9, (r) => 150 + Math.floor(r() * 260));
+    send(A, { t: "done", ms: fast.ms }); send(B, { t: "done", ms: slow.ms });
+    tick(slow.ms);
+    expect((await submit(code, a, fast.log)).status).toBe(200);
+    expect((await submit(code, b, slow.log)).status).toBe(200);
+    await A.next("result");
+    await settle();
+  }
+
+  it("records a finished live duel between two signed-in people, as an open duel's is", async () => {
+    const a = await signIn(), b = await signIn();
+    await raceThrough(a, b);
+    const rowA = await recordOf(a);
+    expect(rowA).toHaveLength(1);
+    expect(rowA[0]).toMatchObject({ handle: b.u.handle, mine: 1, theirs: 0, ties: 0 });
+    expect(await recordOf(b)).toMatchObject([{ handle: a.u.handle, mine: 0, theirs: 1 }]);
+  });
+
+  it("keeps nothing for someone who turned Keep my duel record off", async () => {
+    const a = await signIn(), b = await signIn();
+    await call("PUT", "/duels/recording", { h: b.h, body: { on: false } });
+    await raceThrough(a, b);
+    expect(await recordOf(a)).toHaveLength(0);
+    expect(await recordOf(b)).toHaveLength(0);
+  });
+});
+
+describe("L2: the maker leaves the lobby", () => {
+  it("closes the room, so the link is the recorded duel; anyone else leaving only frees a seat", async () => {
+    const a = await signIn(), b = await signIn();
+    const { code } = await makeRoom(a);
+    const A = (await seated(code, a)).s, B = (await seated(code, b)).s;
+    await A.next("seat");
+    send(B, { t: "leave" });
+    expect((await A.next("seat")).left).toBe(true);
+    expect((await call("GET", `/live/race/${code}`)).body.open).toBe(true);
+    const B2 = (await seated(code, b)).s;
+    send(A, { t: "leave" });
+    expect((await B2.next("err")).code).toBe("closed");
+    await settle();
+    expect((await call("GET", `/live/race/${code}`)).body.open).toBe(false);
+  });
+});

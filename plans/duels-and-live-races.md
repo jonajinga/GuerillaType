@@ -498,6 +498,8 @@ Each inside the accounts build's condition, and each pinned by the privacy page'
 
 L1 is built as release 502 with `LIVE_ON` "0" (December 12, 2026): the room, its routes, the message shapes, the limits, migration 0092 for B14's two D1 tables, the Worker tests and the node half of `check-live`. The two-browser half of B18 comes with L2.
 
+L2 is built as release 503 with `LIVE_ON` "1" (December 12, 2026): the live duel between two signed-in people on the typing page (`/practice/?live=<code>`, `pages/live-run.js`), the Live switch on the Duel sheet (`GET /live/status`), Join the race on `/d/<code>`, the inbox notice `live_duel` (`POST /live/race/<code>/ask`), the duel record on a finished live duel, and the two-browser half of `check-live`. Not in it: guests and Say (L3), groups (L4), watching and replays (L5). A reload in the middle of a race cannot rejoin it, since the room does not send the text again; the page offers the recorded duel.
+
 ### B20. In outline: the live inbox and presence (L6, L7)
 
 - One `UserHub` for each account. A signed-in page that shows the inbox's count, Friends or Duels opens one socket to it. Other pages do not, which keeps the count of sockets near the number of people who are looking at something live.
