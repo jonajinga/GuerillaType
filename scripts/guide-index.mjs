@@ -7,7 +7,9 @@
    The pages are the guide's articles, from the list the build writes
    (_site/data/guide/articles.json, made from src/_data/guideWiki.js), and
    ALLOWED_PAGES in src/assets/js/help/terms.js, an allow list; Settings'
-   words come from settings-copy.js. The guide's front page, its topics,
+   words come from settings-copy.js. An article's `asks` (the map in
+   scripts/lib/guide/map/) and the search plan's table of other words
+   (src/_data/searchSynonyms.js) are added as terms (addKeys). The guide's front page, its topics,
    its A to Z and /guide/all/ are not read: the first three are lists,
    and the last holds every article's words a second time. See
    scripts/lib/guide-index.mjs for how a page is cut. */
@@ -15,7 +17,8 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ALLOWED_PAGES } from "../src/assets/js/help/terms.js";
-import { buildIndex, passagesOf, settingsPassages } from "./lib/guide-index.mjs";
+import { addKeys, buildIndex, passagesOf, settingsPassages } from "./lib/guide-index.mjs";
+import synonyms from "../src/_data/searchSynonyms.js";
 import * as copy from "../src/assets/js/util/settings-copy.js";
 import { KEYWORDS } from "../src/assets/js/util/settings-meta.js";
 
@@ -29,6 +32,7 @@ if (!accounts) {
   console.log("[guide-index] the build without accounts has no guide; no index written");
 } else {
   const passages = [];
+  const asks = {};
   /* An article's address is /guide/<slug>/ and nothing else: a list the
      build wrote wrongly cannot let another page in. */
   const LISTS = ["topics", "a-z", "all"];
@@ -41,6 +45,8 @@ if (!accounts) {
     const file = join(SITE, a.url, "index.html");
     if (!existsSync(file)) throw new Error(`[guide-index] the article ${a.url} is not in the build`);
     passages.push(...passagesOf(a.url, readFileSync(file, "utf8"), { article: true }));
+    /* What people type for it (the map's `asks`): terms of every passage. */
+    if (a.asks && a.asks.length) asks[a.url] = a.asks;
   }
   for (const url of ALLOWED_PAGES) {
     const file = join(SITE, url, "index.html");
@@ -48,6 +54,7 @@ if (!accounts) {
     passages.push(...passagesOf(url, readFileSync(file, "utf8")));
   }
   passages.push(...settingsPassages(copy, true, KEYWORDS));
+  addKeys(passages, { asks, synonyms });
   const index = buildIndex(passages);
   mkdirSync(dirname(OUT), { recursive: true });
   const body = JSON.stringify(index);

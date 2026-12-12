@@ -37,8 +37,12 @@ function attrsOf(s) {
   return out;
 }
 
-/* The page as a tree of { tag, attrs, kids, parent } and strings. */
-export function parse(html) {
+/* The page as a tree of { tag, attrs, kids, parent } and strings.
+   { tables: true } also reads a table whose end tags the minifier left out
+   (<tr><td>a<td>b<tr>...): a cell, a row and a section of a table end where
+   the next begins, as the browser reads them. The other callers get the
+   tree they always had. */
+export function parse(html, { tables = false } = {}) {
   const root = { tag: "#root", attrs: {}, kids: [], parent: null };
   let cur = root;
   const open = (tag) => { for (let n = cur; n; n = n.parent) if (n.tag === tag) return n; return null; };
@@ -56,6 +60,11 @@ export function parse(html) {
       if (CLOSES_P.has(tag) && cur.tag === "p") closeTo(cur);
       if (tag === "li") closeTo(listItem(cur, "li", ["ul", "ol"]));
       if (tag === "dt" || tag === "dd") { closeTo(listItem(cur, "dt", ["dl"])); closeTo(listItem(cur, "dd", ["dl"])); }
+      if (tables) {
+        if (tag === "td" || tag === "th") closeTo(enclosing(cur, ["td", "th"], ["tr", "table"]));
+        else if (tag === "tr") closeTo(enclosing(cur, ["tr"], ["table"]));
+        else if (tag === "thead" || tag === "tbody" || tag === "tfoot") closeTo(enclosing(cur, ["thead", "tbody", "tfoot"], ["table"]));
+      }
       if (tag === "option" || tag === "optgroup") { if (cur.tag === "option") closeTo(cur); }
       if (tag === "optgroup" && cur.tag === "optgroup") closeTo(cur);
       const node = { tag, attrs: attrsOf(m[3] || ""), kids: [], parent: cur };
@@ -75,6 +84,14 @@ export function parse(html) {
     }
   }
   return root;
+}
+/* The nearest open element of one of `tags` that is not beyond one of `stops`. */
+function enclosing(cur, tags, stops) {
+  for (let n = cur; n; n = n.parent) {
+    if (tags.includes(n.tag)) return n;
+    if (stops.includes(n.tag)) return null;
+  }
+  return null;
 }
 /* An open <li> (or <dt>, <dd>) in the list now open, for a new one to close. */
 function listItem(cur, tag, lists) {

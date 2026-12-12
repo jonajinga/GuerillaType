@@ -16,7 +16,11 @@
      nothing is read from the guide's front page, its topics, its A to Z
      or /guide/all/ (the last holds every article's words a second
      time); no email address is in it; it is under
-     1.2 MB; and a set of fixed questions finds the page that answers
+     3 MB; an article's asks are terms of every one of its passages; a tab's
+     panel is read under its heading and the tab's name, and not with the
+     name in its text; a table's rows are read with their headers; the words of
+     the search plan's table of other words are terms of the passages that
+     have the site's word (plans/guide-wiki.md, 4.1); and a set of fixed questions finds the page that answers
      each in the top three (a guard for the keyword scoring).
 
    Browser half, with BASE_URL (the account service is stood in for):
@@ -61,7 +65,9 @@ import { existsSync, readFileSync, statSync, readdirSync } from "node:fs";
 import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { fold, slugify, rank, ALLOWED_PAGES } from "../src/assets/js/help/terms.js";
+import { fold, slugify, rank, termsOf, ALLOWED_PAGES } from "../src/assets/js/help/terms.js";
+import { passagesOf } from "./lib/guide-index.mjs";
+import synonyms from "../src/_data/searchSynonyms.js";
 import { low } from "../src/assets/js/search-core.js";
 import { parse } from "./lib/command-index.mjs";
 import { FAQ } from "../src/assets/js/help/faq.js";
@@ -115,7 +121,7 @@ if (!accounts) {
   chk(existsSync(INDEX), "the build with accounts has /data/guide/index.json");
   if (existsSync(INDEX)) {
     const size = statSync(INDEX).size;
-    chk(size < 1.2 * 1024 * 1024, `it is under 1.2 MB (${Math.round(size / 1024)} KB)`);
+    chk(size < 3 * 1024 * 1024, `it is under 3 MB (${Math.round(size / 1024)} KB)`);
     index = JSON.parse(readFileSync(INDEX, "utf8"));
     chk(Array.isArray(index.passages) && index.passages.length > 300 && index.terms && typeof index.terms === "object", `it holds passages and terms (${index.passages.length} passages)`);
     const pages = new Set(index.passages.map((p) => p.url.split("#")[0]));
@@ -204,6 +210,54 @@ if (!accounts) {
     }
     chk(missed.length === 0, `${QUESTIONS.length} fixed questions each find their page in the top three`, missed.join("\n        "));
     chk(rank(index, "Quantum chromodynamics of zebras", 1).length === 0, "a question about nothing on the site finds nothing");
+
+    /* What the index reads of an article (plans/guide-wiki.md, 4.1). */
+    console.log("\n## What the index reads");
+    const idxOf = (url) => index.passages.map((p, i) => [p, i]).filter(([p]) => p.url.split("#")[0] === url).map(([, i]) => i);
+    const holds = (term, ids) => { const l = index.terms[term] || []; const at = new Set(); for (let k = 0; k < l.length; k += 2) at.add(l[k]); return ids.filter((i) => !at.has(i)); };
+    /* 1. An article's asks are terms of each of its passages. */
+    const asked = articles.filter((a) => a.asks && a.asks.length);
+    chk(asked.length >= 4, `the build lists articles with asks (${asked.length})`);
+    const noAsk = [];
+    for (const a of asked) {
+      const ids = idxOf(a.url);
+      for (const t of new Set(termsOf(a.asks.join(" ")))) { const lack = holds(t, ids); if (lack.length) noAsk.push(`${a.url}: "${t}" is missing from ${lack.length} of ${ids.length} passages`); }
+    }
+    chk(noAsk.length === 0, "every term of an article's asks is a term of every passage of the article", noAsk.slice(0, 4).join("\n        "));
+    /* 2. Tabs: a panel's words go under the heading and the tab's name. Today
+       each panel of the guide holds a picture only, which the index leaves
+       out, so the real page is read with one sentence added to a panel. */
+    {
+      const coin = join(SITE, "guide", "guerillacoin", "index.html");
+      const html = readFileSync(coin, "utf8");
+      const marker = /(<p class=["']?gw-tabs__name["']?>On a phone)(?=<)/.exec(html);
+      chk(!!marker, "the GuerillaCoin page has a tab named On a phone");
+      if (marker) {
+        const line = "Press Depot in the You menu to open the Supply Depot on a phone.";
+        const ps = passagesOf("/guide/guerillacoin/", html.replace(marker[0], `${marker[0]}<p>${line}</p>`), { article: true });
+        const tabbed = ps.filter((p) => p.text.includes(line));
+        chk(tabbed.length === 1 && tabbed[0].heading === "GuerillaCoin, on a phone", "a tab panel's words are under the heading and the tab's name in lower case", tabbed.map((p) => p.heading).join(" | ") || "the sentence is in no passage");
+        chk(tabbed.length === 1 && !/^On a phone\b/.test(tabbed[0].text) && !ps.some((p) => p.text.includes("On a phone")), "and the tab's name is not repeated in the text");
+      }
+      const named = index.passages.filter((p) => /, on a (phone|computer)$/.test(p.heading) && /^On a (phone|computer)\b/.test(p.text)).map((p) => p.url);
+      chk(named.length === 0, "no passage of the index opens with its tab's name", named.join(", "));
+    }
+    /* 3. Tables: each row with its headers. */
+    {
+      const coin = index.passages.filter((p) => p.url.split("#")[0] === "/guide/guerillacoin/");
+      chk(coin.some((p) => p.text.includes("What you finish: A weekly mission. Coins: 50.")) && coin.some((p) => p.text.includes("What you finish: The year’s mission. Coins: 1,000.")), "a table's body rows are written with their headers (GuerillaCoin, what each mission earns)");
+      chk(!coin.some((p) => /What you finishCoins/.test(p.text)), "and the cells are not run together");
+    }
+    /* 4. The table of other words: a passage with the site's word has the typed one. */
+    {
+      const pairs = synonyms.filter(([typed, site]) => termsOf(site).length === 1 && termsOf(typed).length === 1 && (index.terms[termsOf(site)[0]] || []).length >= 20);
+      chk(pairs.length >= 1 && synonyms.some(([t, w]) => t === "caret" && w === "cursor"), `the search plan's table of other words is read (${synonyms.length} pairs)`);
+      const [typed, site] = synonyms.find(([t, w]) => t === "caret" && w === "cursor") || pairs[0] || ["", ""];
+      const siteList = index.terms[termsOf(site)[0]] || [];
+      const have = new Set(); const tl = index.terms[termsOf(typed)[0]] || []; for (let k = 0; k < tl.length; k += 2) have.add(tl[k]);
+      const lacking = []; for (let k = 0; k < siteList.length; k += 2) if (!have.has(siteList[k])) lacking.push(index.passages[siteList[k]].url);
+      chk(siteList.length > 0 && lacking.length === 0, `each passage that has "${site}" has "${typed}" among its terms (${siteList.length / 2} passages)`, lacking.slice(0, 4).join(", "));
+    }
   }
 }
 

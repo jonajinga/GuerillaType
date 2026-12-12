@@ -46,6 +46,28 @@
         element has them as its own id. stats/views.js, panels.js and
         the page's first-paint script go to that part.
 
+     D. The guide's links out (plans/guide-wiki.md, 2.3): every link an
+        article makes, on its built page, to Settings or to the guide
+        lands. /settings/<group>/#<id> and /settings/#<id> name an id that is
+        on the built Settings pages, /settings/<group>/ is a page, and
+        /guide/... is a built page, with an id that is on it (or, on the
+        front page, in its table of old addresses). A way in (`open`) goes
+        to a built page. The articles are those the build lists
+        (/data/guide/articles.json).
+
+     E. The guide's article addresses (release 416 made them live; they are a
+        promise like a heading id). scripts/lib/anchors/guide-articles.json
+        lists every slug ("slugs"), the ones only the build with accounts has
+        ("accountsOn"), and "moved": { "<old slug>": "<new slug>" } for an
+        article that was split or renamed. Every kept slug is an article of
+        this build, or a key of "moved" whose chain of moves (a loop fails)
+        ends at an article of this build, and src/_redirects sends both
+        /guide/<old> and /guide/<old>/ to /guide/<new>/. A slug in "moved"
+        may not be a live article's slug again (src/_data/guideWiki.js stops
+        the build). No address in the front page's table of old heading ids
+        points at a moved slug. --add also puts every article slug of the two
+        builds into "slugs", and never takes one out.
+
    The ids outside <main> (the header, the menus, the bottom bar) are
    the site's frame, the same on every page, and nobody links to them
    on Settings; they are not kept. A guide heading with no id of its own
@@ -152,6 +174,17 @@ if (add !== -1) {
     for (const id of b.ids) if (!known.has(id)) { (inOff.has(id) ? list.ids : list.accountsOn).push(id); known.add(id); }
     writeFileSync(join(LISTS, page.file), JSON.stringify(list, null, 1) + "\n");
     console.log(`${page.file}: ${known.size - before} ids added; ${list.ids.length} in both builds, ${list.accountsOn.length} with accounts on only, ${list.accountsOff.length} with accounts off only`);
+  }
+  /* The article addresses of the two builds. */
+  {
+    const slugsOf = (dir) => { const l = join(dir, "data", "guide", "articles.json"); return existsSync(l) ? JSON.parse(readFileSync(l, "utf8")).map((x) => x.url.split("/")[2]) : []; };
+    const f = join(LISTS, "guide-articles.json");
+    const kept = existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : { slugs: [], accountsOn: [], moved: {} };
+    const offS = slugsOf(off), onS = slugsOf(on);
+    let n = 0;
+    for (const s of [...offS, ...onS]) if (!kept.slugs.includes(s)) { kept.slugs.push(s); n++; if (!offS.includes(s) && !kept.accountsOn.includes(s)) kept.accountsOn.push(s); }
+    writeFileSync(f, JSON.stringify(kept, null, 1) + "\n");
+    console.log(`guide-articles.json: ${n} slugs added`);
   }
   process.exit(0);
 }
@@ -280,6 +313,108 @@ console.log("\nC. Stats: the ids of merged parts lead to the parts that took the
     const tpl = await readFile(join(ROOT, "src", "stats.njk"), "utf8");
     chk(/data-alias~=/.test(views) && /data-alias~=/.test(panels) && /data-alias~=/.test(tpl), "stats/views.js, panels.js and the first-paint script in stats.njk all follow data-alias");
   }
+}
+
+console.log("\nE. every article address kept is an article, or moved on with a redirect");
+{
+  const f = join(LISTS, "guide-articles.json");
+  const kept = existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : { slugs: [], accountsOn: [], moved: {} };
+  const listFile = join(SITE, "data", "guide", "articles.json");
+  const here = new Set((existsSync(listFile) ? JSON.parse(readFileSync(listFile, "utf8")) : []).map((a) => a.url.split("/")[2]));
+  const accountsBuild = work.some((w) => w.built.accounts);
+  chk(kept.slugs.length >= 48 && here.size >= 40, `the list of article addresses is read (${kept.slugs.length} kept, ${here.size} in this build)`);
+  const redirects = readFileSync(join(ROOT, "src", "_redirects"), "utf8").split("\n").map((l) => l.trim().split(/\s+/)).filter((p) => p.length >= 2 && !p[0].startsWith("#"));
+  const sends = (from, to) => redirects.some((p) => p[0] === from && p[1] === to);
+  const endOf = (slug) => { const seen = new Set(); let s = slug; while (Object.hasOwn(kept.moved, s)) { if (seen.has(s)) return null; seen.add(s); s = kept.moved[s]; } return s; };
+  const bad = [];
+  for (const slug of kept.slugs) {
+    if (!accountsBuild && kept.accountsOn.includes(slug)) continue;
+    if (here.has(slug)) continue;
+    if (!Object.hasOwn(kept.moved, slug)) { bad.push(`${slug} is no article, and is not in "moved"`); continue; }
+    const end = endOf(slug);
+    if (end === null) { bad.push(`${slug}: its moves go round in a loop`); continue; }
+    if (!here.has(end)) { bad.push(`${slug} moved to ${end}, which is no article of this build`); continue; }
+    for (const from of [`/guide/${slug}`, `/guide/${slug}/`]) if (!sends(from, `/guide/${end}/`)) bad.push(`src/_redirects has no line "${from} /guide/${end}/ 301"`);
+  }
+  chk(bad.length === 0, "each address kept is an article, or moved on to one, with its redirects", few(bad));
+  const live = Object.keys(kept.moved).filter((s) => here.has(s));
+  chk(live.length === 0, "no moved slug is a live article again", few(live));
+  const table = work.find((w) => w.page.file === "guide-ids.json") ? (() => {
+    const fr = join(SITE, "guide", "index.html");
+    if (!existsSync(fr)) return {};
+    const tag = [...inside(parse(readFileSync(fr, "utf8")))].find((n) => n.tag === "script" && n.attrs.id === "guide-moved");
+    try { return JSON.parse(words(tag)); } catch { return {}; }
+  })() : {};
+  const pointing = Object.entries(table).filter(([, v]) => typeof v === "string" && Object.hasOwn(kept.moved, v.split("#")[0])).map(([id, v]) => `${id} to ${v}`);
+  chk(pointing.length === 0, "no address in the front page's table points at a moved slug", few(pointing));
+}
+
+console.log("\nD. every link an article of the guide makes into Settings or the guide lands");
+{
+  const listFile = join(SITE, "data", "guide", "articles.json");
+  const listed = existsSync(listFile) ? JSON.parse(readFileSync(listFile, "utf8")) : [];
+  chk(listed.length >= 40, `the build lists the guide's articles (${listed.length})`, listed.length >= 40 ? "" : `no ${listFile}: build the site first`);
+  const cache = new Map();
+  /* The ids of a built page, and the id a heading gets from its words. */
+  const idsOf = (path) => {
+    if (cache.has(path)) return cache.get(path);
+    const file = join(SITE, path, "index.html");
+    let ids = null;
+    if (existsSync(file)) {
+      const root = parse(readFileSync(file, "utf8"));
+      const main = [...inside(root)].find((n) => n.tag === "main") || root;
+      ids = new Set();
+      for (const n of inside(main)) {
+        if (n.attrs.id) ids.add(n.attrs.id);
+        if ((n.tag === "h2" || n.tag === "h3") && words(n).trim()) ids.add(slugify(words(n)));
+      }
+    }
+    cache.set(path, ids);
+    return ids;
+  };
+  const settingsDir = join(SITE, "settings");
+  const groups = existsSync(settingsDir) ? readdirSync(settingsDir, { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(join(settingsDir, d.name, "index.html"))).map((d) => d.name) : [];
+  const anySettings = new Set([...(idsOf("/settings/") || []), ...groups.flatMap((g) => [...(idsOf(`/settings/${g}/`) || [])])]);
+  chk(groups.length >= 8 && anySettings.size >= 500, `the built Settings pages are read (${groups.length} groups, ${anySettings.size} ids)`);
+  const front = (() => {
+    const f = join(SITE, "guide", "index.html");
+    if (!existsSync(f)) return {};
+    const tag = [...inside(parse(readFileSync(f, "utf8")))].find((n) => n.tag === "script" && n.attrs.id === "guide-moved");
+    try { return JSON.parse(words(tag)); } catch { return {}; }
+  })();
+  const broken = [];
+  let links = 0, settingsLinks = 0, guideLinks = 0, openLinks = 0;
+  const built = (path) => existsSync(join(SITE, path.replace(/^\//, ""), "index.html")) || existsSync(join(SITE, path.replace(/^\//, "")));
+  for (const a of listed) {
+    const file = join(SITE, a.url, "index.html");
+    if (!existsSync(file)) { broken.push(`${a.url} is not built`); continue; }
+    const main = [...inside(parse(readFileSync(file, "utf8")))].find((n) => n.tag === "main");
+    const anchors = main ? [...inside(main)].filter((n) => n.tag === "a" && typeof n.attrs.href === "string") : [];
+    for (const n of anchors) {
+      const href = n.attrs.href;
+      if (!href.startsWith("/") || href.startsWith("//")) continue;
+      links++;
+      const [path0, hash = ""] = href.split("#");
+      const path = path0.split("?")[0];
+      const where = `${a.url} to ${href}`;
+      if (within(n, (x) => hasClass(x, "guide-goto")) && !built(path)) { broken.push(`${where} (the way in is not a built page)`); continue; }
+      if (within(n, (x) => hasClass(x, "guide-goto"))) openLinks++;
+      if (/^\/settings\//.test(path)) {
+        settingsLinks++;
+        const m = /^\/settings\/(?:([\w-]+)\/)?$/.exec(path);
+        if (!m) broken.push(`${where} (not a Settings address)`);
+        else if (m[1] && !groups.includes(m[1])) broken.push(`${where} (no Settings group named ${m[1]})`);
+        else if (hash && !(m[1] ? idsOf(`/settings/${m[1]}/`) : anySettings).has(hash)) broken.push(`${where} (no id ${hash} there)`);
+      } else if (/^\/guide\//.test(path)) {
+        guideLinks++;
+        if (!built(path)) broken.push(`${where} (no such page)`);
+        else if (hash && path === "/guide/") { if (!Object.hasOwn(front, hash) && !(idsOf("/guide/") || new Set()).has(hash)) broken.push(`${where} (not in the front page's table)`); }
+        else if (hash && !(idsOf(path) || new Set()).has(hash)) broken.push(`${where} (no id ${hash} on that page)`);
+      }
+    }
+  }
+  chk(links > 100 && settingsLinks > 0 && guideLinks > 0, `the links are read (${links} on the articles' pages: ${settingsLinks} into Settings, ${guideLinks} into the guide, ${openLinks} ways in)`);
+  chk(broken.length === 0, "every one lands", few(broken));
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

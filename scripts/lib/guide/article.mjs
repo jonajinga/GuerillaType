@@ -21,11 +21,42 @@
       is rewritten to the address that id now also lives at
       (src/_data/guideWiki.js, idMap). A link whose target is on this
       page stays. One that is nowhere stops the build, naming the part
-      and the id. */
+      and the id.
+
+   3. An article that names a way in (`open` in its entry of the map,
+      scripts/lib/guide/map/) has it shown as a grouped list of links
+      straight after its opening paragraph, here and not by hand in the
+      part, so /guide/all/, which does not use this filter, never has it. It is
+      marked data-help-skip, so Ask the guide's index leaves it out. A part
+      that does not open with a paragraph stops the build. */
 
 const HEADING = /^(#{1,6})[ \t]+\S|^<h([1-6])\b/;
 
-export function articleBody(raw, article, idMap) {
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/* The way in, as the site's grouped list: a label and a chevron to a row.
+   No blank line inside it, so Markdown keeps it as one block of HTML. */
+export function openList(open, chevron) {
+  const rows = open.map((o) => `<li><a class="glist__row" href="${esc(o.href)}"><span class="glist__label">${esc(o.label)}</span><span class="glist__chevron" aria-hidden="true">${chevron}</span></a></li>`);
+  return `<div class="glist guide-goto" data-help-skip><div class="glist__group"><ul class="glist__rows">\n${rows.join("\n")}\n</ul></div></div>`;
+}
+
+/* Where the opening paragraph ends in the lines of a part whose title is
+   already off: the index of its last line, or -1 when the part does not
+   open with a paragraph. */
+function endOfOpening(lines, from) {
+  let i = from;
+  while (i < lines.length && !lines[i].trim()) i++;
+  const start = i;
+  if (start >= lines.length) return -1;
+  const first = lines[start].trim();
+  if (/^(<(?!p[\s>])|#|\||>|[-*+] |\d+[.)] |!|\{|`{3}|~{3})/.test(first) || /^ {4}/.test(lines[start])) return -1;
+  while (i < lines.length && lines[i].trim()) i++;
+  if (/^<p[\s>]/.test(first) && !lines.slice(start, i).some((l) => /<\/p>/.test(l))) return -1;
+  return i - 1;
+}
+
+export function articleBody(raw, article, idMap, chevron = "") {
   const lines = String(raw).split("\n");
   const at = lines.findIndex((l) => HEADING.test(l));
   if (at < 0) throw new Error(`guide article "${article.slug}" (${article.part}): the part has no heading`);
@@ -44,6 +75,11 @@ export function articleBody(raw, article, idMap) {
       l = l.replace(/<(\/?)h([1-6])\b/g, (_, slash, n) => `<${slash}h${move(Number(n))}`);
     }
     out.push(l);
+  }
+  if (article.open && article.open.length) {
+    const end = endOfOpening(out, at);
+    if (end < 0) throw new Error(`guide article "${article.slug}" (${article.part}): it has a way in (\`open\`), which goes after its opening paragraph, but the part does not open with a paragraph`);
+    out.splice(end + 1, 0, "", openList(article.open, String(chevron || "")));
   }
   const text = out.join("\n");
   const here = new Set(article.ids);
