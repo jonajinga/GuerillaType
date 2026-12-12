@@ -63,7 +63,9 @@ body[data-running] .help-fab{visibility:hidden}
 .help-panel__sources a{display:flex;align-items:center;min-height:44px;color:var(--accent);overflow-wrap:anywhere}
 .help-panel__hand{align-self:flex-start}
 .help-panel__form{display:flex;gap:var(--space-2);align-items:flex-end}
-.help-panel__input{flex:1 1 auto;min-width:0;min-height:44px;max-height:8rem;resize:none}
+/* The question box is the site's own face, not the typing font a text
+   area takes elsewhere (forms.css). */
+.help-panel__input{flex:1 1 auto;min-width:0;min-height:44px;max-height:8rem;resize:none;font-family:var(--font-sans)}
 .help-panel__note{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
 .help-panel__status:empty{display:none}
 /* Read the guide: the first row of the tab, a link to the guide's front
@@ -77,8 +79,10 @@ body[data-running] .help-fab{visibility:hidden}
 .help-panel__faq{display:flex;flex-direction:column;margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
 .help-panel__faq[hidden]{display:none}
 .help-panel__faq li{border-bottom:1px solid var(--rule)}
-.help-panel__faq a{display:flex;align-items:center;min-height:44px;color:var(--fg-0);text-decoration:none;overflow-wrap:anywhere}
-.help-panel__faq a:hover,.help-panel__faq a:focus-visible{color:var(--accent)}
+/* A common question is a button: it answers in the sheet (help/panel.js,
+   answerCommon), and takes nobody away to the guide. */
+.help-panel__faq-q{display:flex;align-items:center;width:100%;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;text-align:start;cursor:pointer;overflow-wrap:anywhere}
+.help-panel__faq-q:hover,.help-panel__faq-q:focus-visible{color:var(--accent)}
 /* Speak a question: a 44 px microphone beside Ask; while it listens it
    takes the accent, with no motion. */
 .help-panel__mic{display:inline-flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--rule);border-radius:var(--radius-pill);background:none;color:var(--fg-1);cursor:pointer}

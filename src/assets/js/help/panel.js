@@ -301,10 +301,11 @@ function build() {
   faq = el("ul", "help-panel__faq");
   faq.setAttribute("aria-label", "Common questions");
   for (const f of FAQ) {
-    const a = el("a", null, f.q);
-    a.href = f.url;
+    const b = el("button", "help-panel__faq-q", f.q);
+    b.type = "button";
+    b.addEventListener("click", () => answerCommon(f));
     const item = el("li");
-    item.append(a);
+    item.append(b);
     faq.append(item);
   }
   /* Read the guide (the owner, December 11, 2026: "There's no simple way
@@ -336,7 +337,30 @@ function build() {
   });
   document.body.append(dialog);
   for (const t of readChat()) log.append(turnNode(t));
-  faq.hidden = log.children.length > 0;
+  faq.hidden = readChat().some((t) => !t.common);
+}
+
+/* A common question (help/faq.js) answers at once, from the page itself:
+   its question and its fixed answer join the questions and answers like
+   any other, with the article's link under them, and no request is made.
+   The list stays where it is, so nothing above the answer moves; it goes
+   only when a question is typed. A question pressed again shows the
+   answer it already has. */
+function answerCommon(f) {
+  const turns = readChat();
+  let at = turns.findIndex((t) => t.common && t.q === f.q);
+  if (at < 0) {
+    const turn = { q: f.q, a: f.a, found: true, common: true, sources: [{ url: f.url, title: f.title, heading: f.heading || "" }] };
+    writeChat([...turns, turn]);
+    log.append(turnNode(turn));
+    at = log.children.length - 1;
+  } else {
+    /* The kept list may have dropped older turns: find it among what is shown. */
+    at = [...log.children].findIndex((li) => { const q = li.querySelector(".help-panel__q"); return q && q.textContent === f.q; });
+  }
+  status.textContent = "";
+  const node = log.children[at] || log.lastElementChild;
+  if (node) revealIn(scroller, node);
 }
 
 async function send() {
