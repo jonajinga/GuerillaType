@@ -135,19 +135,37 @@ crumbs:
 {% include "partials/guide/challenge-ladders.md" %}
 {% include "partials/guide/todays-and-this-weeks-challenge.md" %}
 {% include "partials/guide/the-month-and-the-year.md" %}
-{% include "partials/guide/your-texts.md" %}
 {% include "partials/guide/library.md" %}
 {% include "partials/guide/plays.md" %}
 {% include "partials/guide/short-stories.md" %}
 {% include "partials/guide/speeches.md" %}
-{% include "partials/guide/songs.md" %}
-{% include "partials/guide/self-talk.md" %}
-{% include "partials/guide/facts.md" %}
-{% include "partials/guide/rhymes-and-tongue-twisters.md" %}
 {% include "partials/guide/wikipedia.md" %}
 {% include "partials/guide/encyclopedia.md" %}
-{% include "partials/guide/quotes-idioms-parables-and-poems.md" %}
-{% include "partials/guide/reading.md" %}
+{% include "partials/guide/quotes.md" %}
+{% include "partials/guide/idioms.md" %}
+{% include "partials/guide/parables.md" %}
+{% include "partials/guide/poems.md" %}
+{% include "partials/guide/songs.md" %}
+{% include "partials/guide/rhymes-and-tongue-twisters.md" %}
+{% include "partials/guide/self-talk.md" %}
+{% include "partials/guide/facts.md" %}
+{% include "partials/guide/first-lines-and-last-lines.md" %}
+{% include "partials/guide/todays-picks.md" %}
+{% include "partials/guide/shelves.md" %}
+{% include "partials/guide/authors-and-sources.md" %}
+{% include "partials/guide/similar-books-and-recommendations.md" %}
+{% include "partials/guide/how-long-a-text-takes.md" %}
+{% if site.accounts.enabled %}{% include "partials/guide/the-sites-book.md" %}
+{% endif %}{% include "partials/guide/reading.md" %}
+{% include "partials/guide/zen-reading.md" %}
+{% include "partials/guide/highlights-and-notes.md" %}
+{% include "partials/guide/read-on-the-practice-page.md" %}
+{% include "partials/guide/restart-and-skip-in-a-long-text.md" %}
+{% include "partials/guide/your-texts.md" %}
+{% include "partials/guide/files-you-can-bring-in.md" %}
+{% include "partials/guide/your-word-lists.md" %}
+{% include "partials/guide/collections.md" %}
+{% include "partials/guide/completion-tracking-and-reset.md" %}
 {% include "partials/guide/xp-and-levels.md" %}
 {% include "partials/guide/missions.md" %}
 {% include "partials/guide/supply-depot.md" %}
@@ -160,8 +178,7 @@ crumbs:
 {% include "partials/guide/offline-and-installing.md" %}
 {% include "partials/guide/contact-and-suggestions.md" %}
 {% if site.accounts.enabled %}{% include "partials/guide/ask-the-guide.md" %}
-{% endif %}{% include "partials/guide/completion-tracking-and-reset.md" %}
-{% include "partials/guide/profiles.md" %}
+{% endif %}{% include "partials/guide/profiles.md" %}
 {% include "partials/guide/search.md" %}
 {% include "partials/guide/privacy.md" %}
 {% include "partials/guide/troubleshooting.md" %}
