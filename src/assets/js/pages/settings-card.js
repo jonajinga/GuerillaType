@@ -21,7 +21,7 @@ import { speedUnit, speedValue, unitTip } from "../util/speed-unit.js";
 import { showDecimals, shownAccuracy, shownNumber } from "../util/number-look.js";
 import { MARK_BACKSPACE } from "../share/codec.js";
 import { runCoaching } from "../engine/coach/run.js";
-import { RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, moreMenuHtml, detailRowHtml, sectionHtml, missedWordsHtml, partsHtml, earnedStackNode } from "../util/results-card-view.js";
+import { RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, moreMenuHtml, detailRowHtml, sectionHtml, missedCountHtml, partsHtml, earnedStackNode } from "../util/results-card-view.js";
 import { talliesHtml } from "../fx/tallies.js";
 import { missionRowsHtml } from "../util/results-missions.js";
 
@@ -48,10 +48,10 @@ function sampleRun() {
   return { keylog: log, target, ms, prefs: {}, mode: "time", fromZero: true };
 }
 /* The sample run's XP, as the recorder writes it (engine/session-recorder.js),
-   for the XP change part, which the card draws with stats/xp-view.js. */
+   for the XP tally in the Earned section (stats/xp-view.js). */
 const SAMPLE_XP = { track: "qwerty|keyboard", fed: true, provisional: false, xp: 7400, change: 40, level: 13, levelBefore: 13, wpm: 72, wpmBefore: 71.4, parts: [6120, 600, 280, 400] };
 const SAMPLE_MISSED = ["which", "their", "every", "might"];
-function sampleCard(xpHtml) {
+function sampleCard() {
   const unit = speedUnit();
   /* As the card shows its numbers: with Show decimals, to one place. */
   const dec = showDecimals(prefs());
@@ -67,7 +67,6 @@ function sampleCard(xpHtml) {
       xp: { value: "7,400", label: "XP", tip: "Up 40" },
     },
     pbHtml: `<span class="results__pr results__pr--lifetime">New personal best</span>`,
-    xpHtml,
     missed: SAMPLE_MISSED,
     leadHtml: `<p class="results__meta">30 seconds · English 1k</p>`,
     /* What the run earned, under the numbers, as the card draws it. */
@@ -100,7 +99,7 @@ function sampleSections(xpTip) {
       { id: "sample-runs", name: "Type 15 runs", count: 12, n: 15, before: 11, gain: 1, near: true, left: 3, said: "Type 15 runs: 12/15, up 1 this run, 3 to go." },
       { id: "sample-time", name: "Type 10 minutes", count: 7, n: 10, before: 6, gain: 1, near: true, left: 3, said: "Type 10 minutes: 7/10, up 1 this run, 3 to go.", finish: { text: "Take a 3-minute test", href: "/practice/?mode=time&duration=180" } },
     ], arrow: RESULT_ICONS.next })],
-    words: [detailRowHtml("Mistakes", fig("4", "mistakes"), "data-errors-row")],
+    words: [detailRowHtml("Mistakes", fig("4", "mistakes"), "data-errors-row"), detailRowHtml("Missed words", missedCountHtml(SAMPLE_MISSED, SAMPLE_MISSED.length, 15))],
     chart: [detailRowHtml("Speed", fig(speedValue(76, speedUnit()), "raw"))],
     keys: [detailRowHtml("Keys that slowed you down", "")],
     compared: [],
@@ -150,15 +149,13 @@ export function mountCardSettings({ signal, changed = () => {} } = {}) {
           }
         } catch { /* the figures show without their marks */ }
       }
-      let xpHtml = "", xpTip = "";
+      let xpTip = "";
       try {
         const v = await import("../stats/xp-view.js");
-        xpHtml = v.xpResultHtml(SAMPLE_XP).replace(' id="tt-xp"', "");
         xpTip = v.xpTallyTip(SAMPLE_XP);
-      } catch { /* the part stays empty */ }
-      data = { ...sampleCard(xpHtml), sectionsHtml: sampleSections(xpTip) };
+      } catch { /* the tally shows without its words */ }
+      data = { ...sampleCard(), sectionsHtml: sampleSections(xpTip) };
     }
-    const missed = Array.isArray(data.missed) ? data.missed : null;
     const actions = [
       actionHtml(RESULT_ICONS.next, "Next test", {}, true),
       actionHtml(RESULT_ICONS.share, "Share", { attrs: "data-main" }),
@@ -167,8 +164,6 @@ export function mountCardSettings({ signal, changed = () => {} } = {}) {
       moreMenuHtml([]),
     ];
     stage.innerHTML = `<div class="results results--run results--preview"><div class="results__head"></div>${partsHtml({
-      xpHtml: data.xpHtml || "",
-      missedHtml: missed ? missedWordsHtml(missed) : null,
       actions,
       sections: data.sectionsHtml || "",
     })}</div>`;

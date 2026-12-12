@@ -100,7 +100,9 @@ console.log("\n## B. The site's source");
   chk(/if \(!state \|\| !signedInHandle\(\) \|\| handle === signedInHandle\(\)\) return null;/.test(mod) && /if \(me === handle\) return "self";/.test(mod), "never on your own handle, signed out, or for someone blocked");
   chk(!existsSync(join(ROOT, "src/assets/js/social/follow.js")), "the old Follow button's module is gone");
   const places = {
-    "a profile": ["src/assets/js/pages/u-boot.js", /mountAddFriend\(\$\("u-follow"\), handle, note\);/],
+    /* Since release 420 (Duel from a person's page) the button is held
+       in `follow`, which Duel watches, and then mounted. */
+    "a profile": ["src/assets/js/pages/u-boot.js", /const follow = \$\("u-follow"\);[\s\S]{0,400}\n  mountAddFriend\(follow, handle, note\);/],
     "a run": ["src/assets/js/social/run-by.js", /mountAddFriend\(follow, by, note, states \|\| undefined\);/],
     "a leaderboard row's sheet": ["src/assets/js/pages/leaderboards-boot.js", /social\.askFriend\(e\.handle\)/],
     "a group's members": ["src/assets/js/pages/groups-page.js", /friendButton\(p\.handle, states, say\)/],

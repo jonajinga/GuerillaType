@@ -295,7 +295,8 @@ else {
     }, own);
     /* A card is a place a page marks for an item's drawing: a keyboard's, a shelf's, a row's or the stock list's. */
     const MARK = "[data-kb], [data-art], [data-shop-art]";
-    const cards = () => p.evaluate((MARK) => [...document.querySelectorAll(MARK)].map((el) => {
+    /* A card inside a part of the page that is not shown (what waits under See all, a shelf of another season) is drawn when it is shown, so it is not read here. */
+    const cards = () => p.evaluate((MARK) => [...document.querySelectorAll(MARK)].filter((el) => !el.closest("[hidden]")).map((el) => {
       const svg = el.querySelector("svg"), row = el.closest("li, button, a");
       return { id: el.dataset.kb || el.dataset.art || el.dataset.shopArt, old: el.dataset.kb ? el.dataset.kbView !== "portrait" : false, portrait: !!svg && svg.classList.contains("shop-art"), inner: svg ? svg.innerHTML : "", box: svg ? svg.getAttribute("viewBox") : "", hidden: !!svg && (svg.getAttribute("aria-hidden") === "true" || el.getAttribute("aria-hidden") === "true"), focus: svg ? svg.getAttribute("focusable") : "", tab: !!svg && svg.hasAttribute("tabindex"), name: row ? row.textContent.trim().slice(0, 80) : "" };
     }), MARK);
@@ -336,8 +337,15 @@ else {
     if (cacheFile) {
       await p.goto(`${B}/${cacheFile.replace("index.html", "")}`, { waitUntil: "load" });
       await settle();
-      hold("Your items", await cards(), own.filter((id) => SHOP_ART[id]).length);
-      chk((await twice()).length === 0, "Your items: no id is used twice on the page", (await twice()).join(", "));
+      /* Your items shows one part at a time, as the Shop does: each is opened and its rows read. */
+      const rows = new Map();
+      for (const part of ["you", "keyboards"]) {
+        const tab = await p.$(`[data-part="${part}"]`);
+        if (tab) { await tab.click(); await settle(); }
+        for (const c of await cards()) rows.set(c.id, c);
+        chk((await twice()).length === 0, `Your items, ${part === "you" ? "You" : "Keyboards"}: no id is used twice on the page`, (await twice()).join(", "));
+      }
+      hold("Your items", [...rows.values()], own.filter((id) => SHOP_ART[id]).length);
     } else chk(false, "Your items is built");
     chk(errors.length === 0, "no page raised an error", errors.slice(0, 2).join(" | "));
     await ctx.close();

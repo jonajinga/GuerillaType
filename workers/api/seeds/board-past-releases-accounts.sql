@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 219 new posts, one feature each, oldest first.
+-- 222 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1346,8 +1346,26 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-433' AND title = 'Everything in one place, for every section' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Search finds the page before the guide', 'Search finds Your stats and All games before the guide''s articles. A book with hundreds of chapters opens a little sooner. The Supply crates background shows KEYS whole on its card. The menus'' quick choices, such as 15, 30, and 60, are plain words. On Join a family, Find waits until the page is ready.', 'live', '["help","library","profiles","typing-test"]', NULL, NULL, 'release-434', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-434' AND title = 'Search finds the page before the guide');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-434' AND title = 'Search finds the page before the guide' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'XP and missed words find their places on the results card', 'What a run did to your XP is in the Earned section of More about this run, said once, and no longer a part of the card''s face. Missed words is in the Words section, as a count such as 4/15. Point at it, or focus or tap it, for the words themselves. Ask the guide holds still on a phone. Both tabs keep one height, the question box stays above the keyboard, and an answer grows inside the panel instead of moving it.', 'live', '["typing-test","settings","help"]', NULL, NULL, 'release-435', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-435' AND title = 'XP and missed words find their places on the results card');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-435' AND title = 'XP and missed words find their places on the results card' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Keyboard parts shown as the parts they are', 'On the Keyboards shelves, every card now shows the thing itself. A cable is drawn as a cable, an artisan key as that one key, a wrist rest as a wrist rest, and a set of keycaps as keycaps. Before, most of these cards showed the same whole keyboard. A whole keyboard is drawn from the front and a little above, with depth, and fills its card. These drawings keep their own colors in the light theme and the dark theme, and a dark thing carries a thin light edge so it stands out on a dark card. Your keyboards and parts are drawn the same way in the list of what you own. A keyboard or a part listed on the Trading Post is drawn the same way.', 'live', '["profiles","look-and-sound"]', NULL, NULL, 'release-470', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-470' AND title = 'Keyboard parts shown as the parts they are');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-470' AND title = 'Keyboard parts shown as the parts they are' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Hats, glasses, and gear shown as things', 'A card for a hat, a pair of glasses, something for the neck, or something for the back now shows the thing itself, drawn large. Before, the card showed the gorilla''s head with the thing on it, and the thing was a small part of the picture. The picture beside the shelves still shows the thing worn when you choose its card, so you see both. Things that come in several kinds are easy to tell apart at a glance: the brass monocle from the silver one, the four berets, the three face paints. Your gear is drawn the same way in the list of what you own. Gear listed on the Trading Post is drawn the same way.', 'live', '["profiles","look-and-sound"]', NULL, NULL, 'release-471', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-471' AND title = 'Hats, glasses, and gear shown as things');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-471' AND title = 'Hats, glasses, and gear shown as things' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
