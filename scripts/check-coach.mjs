@@ -60,7 +60,7 @@ import { reviewDue, courseOrder, COURSE_STAGES, stageIds, stageOf, passRule } fr
 import { readSplits, fatigueOf } from "../src/assets/js/engine/endurance-analysis.js";
 import { buildSnapshot } from "../src/assets/js/stats/progress-snapshot.js";
 import { speedFigure } from "../src/assets/js/util/speed-figure.js";
-import { askSummary, planPart, sentRows, numbersIn, checkNumbers, practiceLinks, localPath, unverified, lastTurns, readTurns, answerLines, cleanSteps, readReply, spoken, sameWords, challengeButton, turnParts, UNCHECKED, TURNS } from "../src/assets/js/engine/coach/ask.js";
+import { askSummary, planPart, sentRows, numbersIn, checkNumbers, practiceLinks, localPath, unverified, lastTurns, readTurns, answerLines, cleanSteps, readReply, spoken, sameWords, challengeButton, challengeFigures, turnParts, UNCHECKED, TURNS } from "../src/assets/js/engine/coach/ask.js";
 import { build as buildChallenges, aimOf, LIMIT as CHALLENGE_LIMIT } from "./coach-challenges.mjs";
 import { aboutOwnStats } from "../src/assets/js/help/coach-handover.js";
 
@@ -929,6 +929,17 @@ console.log("P. The answer's shape");
   const bad = ANSWERS.filter((t) => answerLines(t).join("\n") !== norm(t) || answerLines(t).join("").replace(/\s+/g, "") !== t.replace(/\s+/g, ""));
   chk(bad.length === 0, "P. for every answer the shown text, joined, is the input with only its line breaks changed", JSON.stringify(bad));
   chk(answerLines(null).length === 0 && answerLines(undefined).length === 0 && answerLines("\n\n").length === 0, "P. nothing, or only line breaks, is no paragraph");
+  /* A challenge's own figures (release 480) */
+  {
+    const LIST = [{ id: "ac-50-97-40", name: "Accuracy, 50 words at 97%, 40 wpm", blurb: "Type 50 words at 97% accuracy or better, at 40 wpm." }, { id: "old", alias: "ac-50-97-40", name: "Old 12" }];
+    const steps = [{ text: "This one asks for 97% at 40 wpm over 50 words.", practice: "", challenge: "ac-50-97-40" }];
+    const said = "Try a challenge.\n" + steps[0].text;
+    chk(!checkNumbers(said, { acc: { now: 93.4 } }, "").ok, "P. a challenge's figures fail the check when nothing vouches for them");
+    chk(checkNumbers(said, { acc: { now: 93.4 } }, "", challengeFigures(steps, LIST)).ok, "P. an answer may say the figures of a challenge it offers: its name's and its blurb's");
+    chk(!checkNumbers(said + " You will reach 70 wpm.", { acc: { now: 93.4 } }, "", challengeFigures(steps, LIST)).ok, "P. and no other figure with them");
+    chk(challengeFigures(steps, []) === "" && challengeFigures(steps, null) === "" && challengeFigures([{ text: "x", practice: "drill-keys", challenge: "" }], LIST) === "" && challengeFigures([{ text: "x", challenge: "old" }], LIST) === "" && challengeFigures([{ text: "x", challenge: "nope" }], LIST) === "", "P. a challenge the site's list does not hold, an old id, or a step with none vouches for nothing");
+    chk(!checkNumbers("It asks for 97%.", {}, "", challengeFigures([{ text: "It asks for 97%.", practice: "drill-keys", challenge: "" }], LIST)).ok, "P. a challenge the answer does not offer vouches for nothing");
+  }
   chk(numbersIn("Your accuracy is 93.4% now.").join() === "93.4" && checkNumbers("Your accuracy is 93.4% now.", { acc: { now: 93.4 } }, "").ok, "P. 93.4% is one number, 93.4 (not 93 and 4)");
   chk(!checkNumbers("Your accuracy is 93.4% now.", { acc: { now: 94 } }, "").ok && checkNumbers("Your accuracy is 93.4% now.", { acc: { now: 93.4 } }, "").ok && checkNumbers("Your accuracy is 93.4% now.", {}, "is it 93.4% yet").ok, "P. 93.4% passes when the summary or the question holds 93.4, and fails when it holds 94");
 
@@ -1500,6 +1511,8 @@ else {
           { text: "A fourth step is never shown.", practice: "quote", challenge: "" },
         ], sources: SOURCES, answer: "ignored by this page", practice: ["quote"] } };
         if (mode === "bad-number") return { json: { found: true, opening: `Your speed rose to 999 ${S.unit} this week.`, steps: [], sources: [] } };
+        if (mode === "challenge-figure") return { json: { found: true, opening: "One challenge fits.", steps: [{ text: "It asks for 98% over 50 words at 40 wpm.", practice: "", challenge: "ac-50-98-40" }], sources: [] } };
+        if (mode === "other-figure") return { json: { found: true, opening: "One challenge fits.", steps: [{ text: "It asks for 98% over 50 words, and you will reach 4321 wpm.", practice: "", challenge: "ac-50-98-40" }], sources: [] } };
         if (mode === "bad-step-number") return { json: { found: true, opening: "Keep going.", steps: [{ text: "Type 777 words today.", practice: "quote", challenge: "" }], sources: [] } };
         return { json: { found: true, opening: "Type a little each day.", steps: [], sources: [] } };
       });
@@ -1603,6 +1616,24 @@ else {
       await page.reload({ waitUntil: "load" });
       await page.waitForSelector(".coach-ask__turn");
       chk((await turnsOf(page)).length === 4 && await page.evaluate(() => !!sessionStorage.getItem("gt:coach:chat") && !localStorage.getItem("gt:coach:chat")), `O. ${tag}: the conversation is kept in the tab's sessionStorage only, and shows again after a reload`);
+      /* a challenge's own figures (release 480): shown, with its button; any other figure still hides the answer */
+      {
+        const before = await page.evaluate(() => sessionStorage.getItem("gt:coach:chat"));
+        mode = "challenge-figure";
+        await ask(page, "Which challenge suits me?");
+        await page.waitForFunction(() => document.querySelectorAll(".coach-ask__turn").length === 5, null, { timeout: 5000 });
+        const cf = await page.evaluate(() => { const t = document.querySelectorAll(".coach-ask__turn")[4]; const a = t.querySelector(".coach-ask__step .coach-ask__do a"); return { text: t.textContent, button: a ? a.textContent : "", href: a ? a.getAttribute("href") : "" }; });
+        chk(cf.text.includes("It asks for 98% over 50 words at 40 wpm.") && !cf.text.includes("could not be checked") && cf.button === "Accuracy, 50 words at 98%, 40 wpm" && /^\//.test(cf.href), `O. ${tag}: an answer that says the figures of the challenge it offers is shown, with that challenge's button`, JSON.stringify(cf).slice(0, 220));
+        mode = "other-figure";
+        await ask(page, "And how fast will that make me?");
+        await page.waitForFunction(() => document.querySelectorAll(".coach-ask__turn").length === 6, null, { timeout: 5000 });
+        const of = await page.evaluate(() => document.querySelectorAll(".coach-ask__turn")[5].textContent);
+        chk(of.includes("could not be checked against your stats") && !of.includes("4321"), `O. ${tag}: a figure that is neither the person's nor the challenge's still hides the answer`, of.slice(0, 120));
+        mode = "plain";
+        await page.evaluate((v) => sessionStorage.setItem("gt:coach:chat", v), before);
+        await page.reload({ waitUntil: "load" });
+        await page.waitForSelector(".coach-ask__turn");
+      }
       /* errors: the service's own message, shown as it is */
       const ERRORS = [
         [400, "bad_summary", "This summary could not be read. Reload the page and try again."],

@@ -334,17 +334,17 @@ C1 is useful alone. C2 and C3 do not depend on each other and may ship in either
 
 ## Where the work stands (December 12, 2026)
 
-- **C1 is live** as release 430: the engine (`src/assets/js/engine/coach/`), the page at `/coach/`, the Coach row in Learn's Training group, the Coaching section of the results card with its switch (Settings, After a run, "Coaching on the results card"), the privacy lines, and `npm run coach`.
-- **C2 is built** on `task/coach-c2`, from main at `73281148`, and not merged: the plan's rules (`engine/coach/plan.js`), the profile's `coach` part (`{ aim, plan, log }`) and its merge between devices, "Working on", This week with its one button, its steps and its sittings, Make a new plan, Last week, the Coach's line under the text of a run begun from a step, the plan's item in the Coaching section, and Work on next in Stats, which now opens the Coach. Its What's new entry is numbered 432 for now.
-- **Gates for C2, in both builds:** coach 731 of 731, voice, public-clean, changelog, anchors, stats-numbers, results-card, no-cut, targets, screen-reader and sync-merge all pass. typing-perf was run without accounts only and fails 3 "keyboard on" cases, as main does in this container. sync-e2e was not run.
-- **Calm for C2, measured and not written:** the Coach with a plan is a new seeded page, `coach-plan`, and has no ceiling yet. At 390 and 1440 it measures 128 and 152 words, 18 and 19 controls in the first screen, and 2.1 and 1.6 screens without accounts; 132 and 161 words, 19 and 20 controls, and 2.1 and 1.7 screens with. The cause is the plan itself: a title, a button, up to three steps, the sittings row, Make a new plan, and "Working on".
+- **C1 is live** as release 430: the engine (`src/assets/js/engine/coach/`), the page at `/coach/`, the Coach row in Learn's Training group, and the Coaching section of the results card with its switch.
+- **C2 shipped** as release 437: "Working on", the week's plan, its progress read from runs, last week's result, and the plan's item on the results card.
+- **C3 shipped** as release 447: Ask the coach, with the service at `workers/api/src/coach/`, its limits, the switch and the privacy part.
+- **C4 is merged:** the week's result in the weekly field report, the speed of each quarter of a run (`q4`), and the finding it makes possible.
+- **C5 shipped** as release 469: answers as an opening and numbered steps, real challenges that fit the person's speed, no window before the first question, and the Coaching section closed at first (the part dated December 12, below).
+- **Release 480:** an answer may say the figures of a challenge it offers. The page's number check lets through the numbers in the name and the blurb of each challenge the answer's steps carry, read from the site's own list; any other figure still hides the answer.
 - **Known limits of C2,** from what a run stores: a run from the slow-words drill, the mix-ups drill or a lesson review is saved as words practice with nothing to say which it was, so any of the three ticks a step that asks for one of them; a test step ticks without checking the accuracy it aims at; the plan's aim id for steady typing is `steadiness`.
-- **C3 is built** on `task/coach-c3`, on top of C2, and not merged: the service (`workers/api/src/coach/`, `POST /coach/ask`, the limits of 20 and 8 a day and 1,000 in all) and the page (the field at the foot of `/coach/`, the conversation kept in the tab, "What is sent" before the first question, the number check, the practice buttons built by the page, the switch in Settings, Privacy, the privacy page's part, and the guide's hand-over). Its What's new entry is numbered 433 for now.
-- **Gates for C3, in both builds:** coach 806 of 806 without accounts and 901 of 901 with, voice, public-clean, no-email, changelog, anchors, settings-copy, settings-page, settings-parity, guide, screen-reader, no-cut and targets pass; the service's 1,188 tests pass. settings-pages fails on Accessibility alone, from another release.
-- **Calm for C3, measured and not written:** with accounts, Settings, Profile and data is 101 and 168 words at 390 and 1440 against ceilings of 98 and 165, from the new switch; the privacy page at 1440 is 129 against 126, from the Coach's line under "turn it off"; the Coach with a plan is 152 and 181 words. Without accounts nothing moved.
 - **How C3 departs from section 5:** the plan's part of the summary sends step ids, not labels; the number check also lets through the fixed figures the Coach itself uses (7, 14 and 28 days, the last 30 runs, 30 and 60 seconds, the accuracy aimed at); the guide tells a question about a person's own stats by its words, a first-person word and a stats word together.
 - **Known limits of C1,** still true: weak keys and pairs are not kept apart by layout or by touch and keyboard; a learner's weak keys are those with 20 presses, not "the keys taught so far"; fatigue is read from endurance runs only.
-- **Next:** C4.
+- **Next:** mark the runs of the slow-words drill, the mix-ups drill and a lesson review, so a plan's step can tell them apart (release 481).
+- **Left for the owner:** whether weak keys and pairs are kept apart by layout and by touch and keyboard.
 
 ## 10. Decisions (December 11, 2026)
 
@@ -385,7 +385,7 @@ Each with the choice recommended and the reason.
 11. **The Coach on a public page or a progress link.** Recommended: never. Findings name a person's weak spots, and the progress link already shows the weakest keys by the person's own choice.
 12. **The name.** Recommended: "Coach" for the page and the row, "the coach" in sentences, "Ask the coach" for the field, matching "Ask the guide".
 
-## December 12, 2026: answers that read like a coach (release 450)
+## December 12, 2026: answers that read like a coach (release 469)
 
 The owner: "I want the coaching section of the results card to be closed by default. Also the responses to coach questions aren't coming out clearly and in plain conversational language, and they aren't formatted neatly/cleanly for easy reading. The i modal for the coach explaining it also needs to be plain conversational language and formatted better." And, on the What is sent sheet: "dont have users see this full text when they first use coach, just put it in an i modal."
 

@@ -21,6 +21,8 @@
                                                   practice, text }, from the new shape or
                                                   from a service from before it
      sameWords(a, b)                              two texts equal, case and punctuation aside
+     challengeFigures(steps, challenges)          the names and blurbs of the challenges an
+                                                  answer offers, whose numbers it may say
      challengeButton(id, challenges)              a step's challenge as { label, href }, from
                                                   the site's own list, or null
 
@@ -217,13 +219,16 @@ const WINDOW_RUNS = 30;
    or rounded to a whole number or a tenth, or as a share of 100), or of
    the question, or the length of a test the site offers, or the window of
    days or runs the summary is worked out over, or the accuracy the Coach
-   would aim at, said as a percent. `bad` lists the
-   numbers that are not. Words are not numbers here: "twice" and "six" go
-   unchecked. */
-export function checkNumbers(answer, summary, question = "") {
+   would aim at, said as a percent, or a figure of a challenge the answer
+   itself offers (`extra`, from challengeFigures: "this one asks for 97% at
+   40 wpm" is the challenge's own aim, not a figure about the person).
+   `bad` lists the numbers that are not. Words are not numbers here:
+   "twice" and "six" go unchecked. */
+export function checkNumbers(answer, summary, question = "", extra = "") {
   const known = new Set();
   figures(summary, known);
   for (const x of numbersIn(question)) known.add(x);
+  for (const x of numbersIn(extra)) known.add(x);
   const bad = [];
   const text = String(answer == null ? "" : answer);
   const aim = summary && isObj(summary.acc) && typeof summary.acc.now === "number" ? targetFor(summary.acc.now) : null;
@@ -396,6 +401,22 @@ export function challengeButton(id, challenges) {
   if (typeof id !== "string" || !Array.isArray(challenges)) return null;
   const c = challenges.find((x) => isObj(x) && !x.alias && x.id === id);
   return c && typeof c.name === "string" && c.name ? { label: c.name, href: challengeHref(c) } : null;
+}
+
+/* The words whose numbers an answer may say because it offers the
+   challenge they belong to: the name and the blurb of each challenge a
+   step carries, from the site's own list. A challenge the list does not
+   hold gives nothing, so its figures stay unknown and the answer fails
+   the check. */
+export function challengeFigures(steps, challenges) {
+  if (!Array.isArray(steps) || !Array.isArray(challenges)) return "";
+  const out = [];
+  for (const st of steps) {
+    if (!isObj(st) || typeof st.challenge !== "string" || !st.challenge) continue;
+    const c = challenges.find((x) => isObj(x) && !x.alias && x.id === st.challenge);
+    if (c) out.push(String(c.name || ""), String(c.blurb || ""));
+  }
+  return out.join(" ");
 }
 
 /* A turn as the page draws it: { opening, steps, practice }. A turn kept

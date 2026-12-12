@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 480: The coach can say what a challenge asks (2026-12-12)
+
+Placeholder number, set at ship.
+
+- The page's number check (`checkNumbers`, engine/coach/ask.js) hid any answer with a number the summary did not hold, which included a challenge's own target ("asks for 97% at 40 wpm"). It now also lets through the numbers in the name and the blurb of each challenge the answer's steps carry, read from the site's own list (`challengeFigures`). The list is read before the check; if it cannot be read, the figures stay unknown and the answer is not shown. The prompt allows such a figure in the step that carries the challenge.
+- plans/coach.md, "Where the work stands", is brought up to date.
+
 ## Release 469: A coach that talks plainly (2026-12-12)
 
 Placeholder number, set at ship (the brief said 465; the changelog gate takes the next, 450, order 478).
