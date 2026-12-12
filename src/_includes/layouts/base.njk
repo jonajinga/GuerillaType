@@ -159,10 +159,14 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
    behind it, and never starts one away from a test that is running. The
    browser may itself give a transition up (a page already shown, a
    second page change on its heels) and reject its promises; the script
-   takes every such rejection, so the page change never raises an error. #}
+   takes every such rejection, so the page change never raises an error.
+   A transition the browser gives up before the page is revealed is
+   never handed to the page at all, so its rejection can only be taken
+   where every unhandled one arrives, by its own words. #}
 <style id="gt-page-change" media="(prefers-reduced-motion: no-preference)">@view-transition{navigation:auto}</style>
 <script>try{if(localStorage.getItem("gt:motion")==="off"){document.documentElement.setAttribute("data-motion","off");document.getElementById("gt-page-change").media="not all"}}catch(e){}
-(function(){var q=function(t){["ready","finished","updateCallbackDone"].forEach(function(k){try{t[k].catch(function(){})}catch(x){}})};
+(function(){addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/^Transition was (aborted|skipped)/.test(String(r.message||"")))e.preventDefault()});
+var q=function(t){["ready","finished","updateCallbackDone"].forEach(function(k){try{t[k].catch(function(){})}catch(x){}})};
 addEventListener("pagereveal",function(e){var t=e.viewTransition;if(!t)return;q(t);var s=function(){try{t.skipTransition()}catch(x){}};addEventListener("keydown",s,{once:true,capture:true});addEventListener("pointerdown",s,{once:true,capture:true})});
 addEventListener("pageswap",function(e){var t=e.viewTransition;if(!t)return;q(t);try{if(document.documentElement.hasAttribute("data-swipe-turn")||document.body&&document.body.hasAttribute("data-running"))t.skipTransition()}catch(x){}});})();</script>
 
