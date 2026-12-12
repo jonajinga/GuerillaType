@@ -2297,6 +2297,15 @@ const PRIVACY = {
           oldNames: [],
           accountsOnly: true,
         },
+        /* Release 506 (plans/duels-and-live-races.md, L5): kept by the
+           account service (GET and PUT /live/watch). */
+        "privacy-live-watch": {
+          label: "Let others watch my races",
+          hint: "On, anyone with the link to a live race you make can watch it, and you can turn that off for one race in its lobby with Open to watch. Off, every live race you make starts closed to watching.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
         /* Release 270 (plans/coins.md, C2): the same switch as on Your
            public page (pages/honors-switch.js), kept by the account
            service (GET /honors/me, PUT /honors/public). */

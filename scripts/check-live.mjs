@@ -72,6 +72,21 @@
    ahead, the place list holds three rows and never scrolls, and the finish
    lists all three from the replay.
 
+   L5, first half (release 506) adds watching: node checks on the room's
+   `watch` and `sit` messages and the seed and start it sends a late
+   arrival, Open to watch and its refusals, the signed-out watcher's `?w=1`,
+   Let others watch my races (GET and PUT /live/watch, the `live_watch`
+   opt-out) and its place in Settings, the privacy page's sentence and the
+   guide's paragraph; and a browser section: a signed-out third context
+   opens the link of a lobby that is full, then of a duel already racing,
+   sees the same text, both cursors move and the place list, has no cursor
+   of its own (typing does nothing), the count reads "1 watching" in words
+   and is not on a racer's race screen, and at 390 px nothing is cut off;
+   the maker's switch turned off keeps a new arrival out and lets go one
+   already there, with the plain sentence; a seat freed in a lobby is taken
+   from the watcher's Take a seat. Replays are a later release and nothing
+   here promises them.
+
    Usage: node scripts/check-live.mjs (npm run live)
           BASE_URL=http://localhost:8940 node scripts/check-live.mjs
           (with accounts on, use localhost, not 127.0.0.1, so cookies stick) */
@@ -137,8 +152,8 @@ console.log("\n## B. The messages (B12)");
   const types = (s) => [...s.matchAll(/^\| `([a-z]+)` \|/gm)].map((m) => m[1]).filter((t) => t !== "t");
   const fromBrowser = types(b12.slice(0, split)), fromRoom = types(b12.slice(split));
   const mod = await import(pathToFileURL(join(ROOT, MESSAGES)).href);
-  chk(fromBrowser.length === 12 && JSON.stringify(mod.CLIENT_TYPES) === JSON.stringify(fromBrowser), "the browser's twelve types are B12's (eleven, and L4's start), in its order", `${fromBrowser} vs ${mod.CLIENT_TYPES}`);
-  chk(fromRoom.length === 10 && JSON.stringify(mod.SERVER_TYPES) === JSON.stringify(fromRoom), "the room's ten types are B12's, in its order", `${fromRoom} vs ${mod.SERVER_TYPES}`);
+  chk(fromBrowser.length === 14 && JSON.stringify(mod.CLIENT_TYPES) === JSON.stringify(fromBrowser), "the browser's fourteen types are B12's (eleven, L4's start, and L5's watch and sit), in its order", `${fromBrowser} vs ${mod.CLIENT_TYPES}`);
+  chk(fromRoom.length === 11 && JSON.stringify(mod.SERVER_TYPES) === JSON.stringify(fromRoom), "the room's eleven types are B12's (ten, and L5's watching), in its order", `${fromRoom} vs ${mod.SERVER_TYPES}`);
   const keysOf = (s) => Object.fromEntries([...s.matchAll(/^\| `([a-z]+)` \|\s*([^|]*?)\s*\|/gm)].filter((m) => m[1] !== "t").map((m) => [m[1], [...m[2].matchAll(/`([a-z]+)`/g)].map((k) => k[1])]));
   const planBrowser = keysOf(b12.slice(0, split));
   const shapes = mod.clientShapes();
@@ -146,6 +161,8 @@ console.log("\n## B. The messages (B12)");
   const src = read(MESSAGES);
   chk(!/\b(window|document|fetch|localStorage|cloudflare:|DurableObject)\b/.test(src.replace(/\/\*[\s\S]*?\*\//g, "")) && /from "\.\.\/social\/phrases\.js"/.test(src), "the module is plain ES: no Worker import, no browser global; a phrase is a number in social/phrases.js");
   chk(mod.parseClient(JSON.stringify({ t: "start" })).ok && !mod.parseClient(JSON.stringify({ t: "start", n: 1 })).ok && ["not_maker", "too_few", "busy"].every((c) => mod.ERR_CODES.includes(c)), "start is a message with no keys, and its refusals are named: not_maker, too_few, busy");
+  chk(mod.parseClient(JSON.stringify({ t: "watch", on: false })).ok && !mod.parseClient(JSON.stringify({ t: "watch" })).ok && !mod.parseClient(JSON.stringify({ t: "watch", on: 0 })).ok && mod.parseClient(JSON.stringify({ t: "sit" })).ok && !mod.parseClient(JSON.stringify({ t: "sit", n: 1 })).ok && ["no_watch", "no_seat", "locked"].every((c) => mod.ERR_CODES.includes(c)), "watch takes one boolean and sit nothing, and the refusals are named: no_watch, no_seat, locked");
+  chk(mod.isServerMessage({ t: "watching", count: 3 }) && !mod.isServerMessage({ t: "watching", count: -1 }) && !mod.isServerMessage({ t: "watching", count: 3, who: "x" }) && mod.isServerMessage({ t: "room", kind: "duel", state: "racing", you: null, seats: [], watching: 1, board: "words-25", watch: true, seed: 7, at: 123456 }) && !mod.isServerMessage({ t: "room", kind: "duel", state: "racing", you: null, seats: [], watching: 1, board: "words-25", seed: -1 }), "the room's `watching` carries a count alone, and `room` may carry whether the race is open to watch, and the seed and start of a race under way");
   chk(mod.parseClient(JSON.stringify({ t: "say", k: 0 })).ok && !mod.parseClient(JSON.stringify({ t: "say", k: "Nice run." })).ok && !mod.parseClient(JSON.stringify({ t: "say", k: 0, text: "hi" })).ok, "a phrase is a number; text is never accepted");
 }
 
@@ -211,6 +228,7 @@ console.log("\n## E. The Worker tests");
   chk(t.length > 0, "the Worker tests are workers/api/test/live.test.ts");
   chk(["L2: the status route", "L2: asking a friend to race now", "L2: the duel record", "L2: the maker leaves the lobby"].every((d) => t.includes(`describe("${d}"`)), "and they cover L2: the status route, the ask route and its refusals, the record on finish, the maker leaving");
   chk(t.includes("L3: lets a guest send phrases and mute, under the same gap as anyone"), "and L3: a guest sends phrases and mutes under the room's own gap");
+  chk(t.includes('describe("L5: watching"') && ["a late arrival watches and gets what it needs to draw the race", "a watcher cannot send ready, positions or a run", "the count of watchers rises and falls", "lets at most 20 watch", "Open to watch off refuses a new watcher and lets go one already there", "only the maker may switch Open to watch", "Let others watch my races off makes rooms start closed to watching", "takes a free seat after the finish", "a signed-out visitor watches with no token"].every((x) => t.includes(x)), "and L5: a late arrival draws the race, a watcher cannot send, the count rises and falls, the limit of 20, Open to watch off and its refusals, the Settings switch, a seat after the finish, a signed-out watcher");
   chk(t.includes('describe("L4: the live group race"') && ["seats eight, and a ninth person watches", "never starts by itself: Start is the maker's", "leaves a seat that was not ready out of the round", "closes a group room when its maker leaves"].every((x) => t.includes(x)), "and L4: eight seats and a ninth who watches, Start and its refusals, a seat that sits a round out, did-not-finish last, no duel record");
 }
 
@@ -232,13 +250,13 @@ console.log("\n## F. The words");
   chk(/from "\.\.\/social\/phrases\.js"/.test(say) && /PHRASES\.forEach\(\(text, k\)/.test(sayCode) && /onSay\(k\)/.test(sayCode) && !/<input|<textarea|contenteditable/i.test(sayCode), "Say lists the site's own phrases (social/phrases.js, the inbox's list) and hands the page a number; it has no field to write in");
   chk(/aria-haspopup", "menu"/.test(sayCode) && /aria-expanded", "false"/.test(sayCode) && /menuButton\(btn, menu\)/.test(sayCode) && /SAY_GAP_MS = 3_000/.test(sayCode) && /aria-disabled", "true"/.test(sayCode), "Say is a pop-up button (aria-haspopup and aria-expanded; the arrow keys and Escape are the menu button's), unavailable for the room's 3 seconds after a press");
   chk(has(run, ["S.client.say(k)", "S.client.mute(n, on)", "`${s.handle}: ${PHRASES[m.k]}`", "`Muted ${s.handle}.`", "`Unmuted ${s.handle}.`", "`Mute ${s.handle}`", 'icon(on ? "volume-x" : "volume-2")']) && /\.on\("say", onSayMsg\)/.test(run) && /S\.phase === "countdown" \|\| S\.phase === "racing"\) return;/.test(run), "a phrase goes out by number, comes in beside its seat's row and in the live region as \"<codename>: <phrase>\", and not during the race; each other seat has a mute button");
-  chk(has(run, ["S.guest = kept || await joinGuest()", "storedGuest(", "liveSocketUrl(S.code, S.guest && S.guest.token)", "S.guest && S.guest.token);", "!S.guest && "]) && /joinLiveAsGuest = \(code\) => apiFetch\("\/live\/guest"/.test(read("src/assets/js/net/live-api.js")) && /\?g=\$\{enc\(guestToken\)\}/.test(read("src/assets/js/net/live-api.js")), "a signed-out visitor joins as a guest: the token is asked for once and kept in the tab, rides on the socket and on the run, and no Add friend is offered to a guest");
+  chk(has(run, ["S.guest = kept || await joinGuest()", "storedGuest(", "liveSocketUrl(S.code, S.guest && S.guest.token, S.watchOnly)", "S.guest && S.guest.token);", "!S.guest && "]) && /joinLiveAsGuest = \(code\) => apiFetch\("\/live\/guest"/.test(read("src/assets/js/net/live-api.js")) && /\?g=\$\{enc\(guestToken\)\}/.test(read("src/assets/js/net/live-api.js")), "a signed-out visitor joins as a guest: the token is asked for once and kept in the tab, rides on the socket and on the run, and no Add friend is offered to a guest");
   const icons = read("src/assets/js/util/icons.js");
   chk(["message-square", "volume-2", "volume-x", "chevron-down"].every((n) => new RegExp(`"?${n}"?: '`).test(icons) && exists(`src/assets/img/icons/${n}.svg`)), "the icons are Lucide ones already on the site: message-square, volume-2, volume-x and chevron-down");
   chk(has(sheet, ['<span class="glist__label">Live</span>', "You race at the same time, on a fresh text.", "A recorded duel: you type it, and they type it when they like."]) && /getLiveStatus/.test(read("src/assets/js/net/live-api.js")), "the sheet's Live switch and its two lines");
   chk(/\$\{who\} asks you to race now\./.test(inbox) && /action\("Join", "join"/.test(inbox) && /case "live_duel": return `\$\{by\} asks you to race now\.`/.test(pushRules) && /live_duel: "duels"/.test(pushRules), "the inbox says \"<codename> asks you to race now\" with Join, and a push says the same, in Duels and races");
   chk(has(read("src/d.njk"), ['id="od-join"', "Join the race"]) && /show\("A live race is waiting"/.test(read("src/assets/js/pages/open-duel-page.js")), "/d/<code> has one action, Join the race, while a room is open");
-  chk(/\*\*Live duels\.\*\* When you and another signed-in person race a duel at the same time[^\n]*your place in the text is sent about twice a second to the other person, or to the others in the race, with your codename and your picture\. The letters you type are not sent while you race\. When you finish, your keystroke log is sent once and replayed, as a duel's is\. The room forgets who was in it ten minutes after the race ends\. The results are kept for 30 days\. Live is a switch on the Duel sheet, and it starts on/.test(priv), "the privacy page says what a live race sends, who sees it, that the room forgets in ten minutes, the 30 days, and that Live is a switch that starts on");
+  chk(/\*\*Live duels\.\*\* When you and another signed-in person race a duel at the same time[^\n]*your place in the text is sent about twice a second to the others in the race and to anyone watching, with your codename and your picture\. The letters you type are not sent while you race\. When you finish, your keystroke log is sent once and replayed, as a duel's is\. The room forgets who was in it ten minutes after the race ends\. The results are kept for 30 days\. Live is a switch on the Duel sheet, and it starts on/.test(priv), "the privacy page says what a live race sends, who sees it (the others in the race and anyone watching), that the room forgets in ten minutes, the 30 days, and that Live is a switch that starts on");
   const at = priv.indexOf("**Live duels.**");
   chk(at > priv.indexOf('<h2 id="site-totals">') && at < priv.lastIndexOf("{% endif %}", priv.indexOf("## Cookies")), "and it sits inside the accounts build's condition");
   chk(/\*\*Live duels\.\*\* When the Duel sheet shows Live, it starts on[^\n]*Type it now leaves the lobby and types the duel as a recording\./.test(guide) && /Live is a switch on the sheet, so any duel can be a recorded one\./.test(guide), "the guide says what Live does, and that any duel can be a recorded one");
@@ -260,6 +278,51 @@ console.log("\n## F. The words");
   const cl = exists("src/changelog/release-503.md") ? read("src/changelog/release-503.md") : "";
   chk(/^release: 503$/m.test(cl) && /^order: 531$/m.test(cl) && /^accounts: true$/m.test(cl) && /^- New: Duel has a Live switch/m.test(cl), "What's new has release 503, about accounts alone");
   chk(/## Release 503: The live duel/.test(read("CHANGELOG.md")), "and CHANGELOG.md has Release 503");
+}
+
+console.log("\n## F2. Watching (L5, release 506)");
+{
+  const strip = (t) => t.replace(/\/\*[\s\S]*?\*\//g, "");
+  const room = strip(read("workers/api/src/live/room.ts"));
+  const rt = strip(read("workers/api/src/live/routes.ts"));
+  const run = read("src/assets/js/pages/live-run.js");
+  const wv = read("src/assets/js/live/watch-view.js");
+  const wvCode = strip(wv);
+  const priv = read("src/privacy.md");
+  const guide = read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md");
+  const has = (text, bits) => bits.every((b) => text.includes(b));
+  chk(/seed: r\.seed, at: r\.at/.test(room) && /r\.state === "countdown"/.test(room) && /watch: canWatch\(r\)/.test(room) && !/rankedText\([^)]*\)[^\n]*send\(/.test(room), "the room sends a late arrival the seed and the start (and whether the race is open to watch), and never the text");
+  chk(/att\.role === "watch" && r\.state === "finished"[\s\S]{0,120}t: "result"/.test(room), "a watcher who arrives after the finish is sent the results");
+  chk(/if \(!canWatch\(r\)\) \{ this\.err\(ws, "no_watch", 4403\); return; \}/.test(room) && /this\.watching\(ws\) >= WATCHERS\) \{ this\.err\(ws, "full", 4409\)/.test(room), "an arrival who cannot be seated is told the race is not open to watch (and closed), or that it has all the watchers it can hold");
+  chk(/private async onWatch\([^)]*\) \{[\s\S]{0,400}me\.key !== r\.maker\) \{ this\.err\(ws, "not_maker"\)[\s\S]{0,300}on && r\.lock\) \{ this\.err\(ws, "locked"\)[\s\S]{0,300}x\.att\.role === "watch"\) this\.err\(x\.ws, "no_watch", 4403\)/.test(room), "Open to watch is the maker's alone, cannot be turned on in a room whose maker turned off Let others watch my races, and turned off lets go every watcher, telling each");
+  chk(/key\.startsWith\("w:"\)/.test(room) && /who = \{ key: "w:"/.test(rt) && /q\.get\("w"\) === "1"/.test(rt), "a signed-out watcher (?w=1) is given a key that never takes a seat, spends no guest join, and needs no token");
+  chk(/watching\(\);?\s*\}/.test(room) || /announceWatching\(/.test(room), "the room tells the others how many watch as watchers come and go");
+  chk(/"watching" \}, null|t: "watching", count/.test(room) && /!racers\.has\(a\.n\)/.test(room), "the count goes to the lobby, the finish and the watchers, and to no racer during a race");
+  chk(/optedOut\(env, user\.id, "live_watch"\)/.test(rt) && /watch,? ?\}\)|watch \}\)/.test(rt) && /setOptOut\(env, user\.id, "live_watch", !body\.on\)/.test(rt) && /parts\[1\] === "watch" && m === "GET"/.test(rt) && /parts\[1\] === "watch" && m === "PUT"/.test(rt) && /"live_watch"/.test(read("workers/api/src/social/defaults.ts")), "Let others watch my races is an opt_outs row (live_watch), read when the room is made, with GET and PUT /live/watch, and no migration");
+  chk(!readdirSync(join(ROOT, "workers/api/migrations")).some((f) => /live_watch/.test(f)) && !/\bALTER TABLE\b/i.test(room), "no migration is made for it");
+  const sc = read("src/assets/js/util/settings-copy.js"), sw = read("src/assets/js/pages/privacy-switches.js");
+  chk(/"privacy-live-watch": \{\s+label: "Let others watch my races"/.test(sc) && /id: "privacy-live-watch", read: \(m\) => m\.getLiveWatch, write: \(m\) => m\.setLiveWatch, api: "\.\.\/net\/live-api\.js"/.test(sw) && /row\.toggle\("privacy-live-watch", \{ checked: true, attrs: "disabled" \}\)/.test(read("src/_includes/partials/settings/privacy.njk")), "Settings, under Privacy, has Let others watch my races, wired to the service");
+  chk(/getLiveWatch = \(\) => apiFetch\("\/live\/watch"/.test(read("src/assets/js/net/live-api.js")) && /setLiveWatch = \(on\) => apiFetch\("\/live\/watch", \{ method: "PUT"/.test(read("src/assets/js/net/live-api.js")), "and the browser's two calls are there");
+  const sentence = "Anyone with a race's link can watch it. To stop that for your races, turn off Open to watch in the race's lobby, or Let others watch my races in Settings, under Privacy.";
+  const at = priv.indexOf(sentence);
+  chk(at > priv.indexOf("**Live duels.**") && at < priv.lastIndexOf("{% endif %}", priv.indexOf("## Cookies")), "the privacy page says how to stop watching, in B16's words, inside the accounts condition");
+  chk(/\*\*Watching\.\*\* Anyone with a race's link can watch it[^\n]*"3 watching"[^\n]*Take a seat[^\n]*You do not need an account to watch\.[^\n]*Open to watch[^\n]*Let others watch my races, in Settings under Privacy/.test(guide), "the guide has a paragraph on watching");
+  chk(has(run, ['"Take a seat"', "<span>Open to watch</span>", "This race is not open to watch", "This race has all the watchers it can hold", "${n} watching", 'icon("eye")', "You are watching.", "The race is over.", "Let others watch my races is off in Settings, under Privacy"]) && /role", "switch"/.test(run) && /aria-checked/.test(run), "a watcher's words: Take a seat, the count in words beside the eye, You are watching, The race is over; the maker's switch is a switch with a name, and the two refusals are in plain sentences");
+  chk(/liveSocketUrl\(S\.code, S\.guest && S\.guest\.token, S\.watchOnly\)/.test(run) && /watchOnly \? "\?w=1"/.test(read("src/assets/js/net/live-api.js")), "a signed-out watcher opens the socket with ?w=1 and no codename");
+  const racing = run.slice(run.indexOf("function started(engine)"), run.indexOf("function applyState"));
+  chk(!/watching|eye/i.test(racing), "nothing about watchers is added to a racer's race screen");
+  chk(!/from "\.\.\/engine\//.test(wvCode) && !/\b(fetch|WebSocket|localStorage)\b/.test(wvCode) && /from "\.\.\/social\/place-list\.js"/.test(wvCode) && /position:absolute|live-watch__cursor/.test(wvCode), "the watcher's view is drawn by hand: it loads no typing engine and reads no network");
+  chk(!/replay/i.test(read("src/changelog/release-506.md")) && !/replay/i.test(run.slice(run.indexOf("Watching (release 506"), run.indexOf("import { rankedText"))), "no sentence of this release promises replays");
+  const icons = read("src/assets/js/util/icons.js");
+  chk(["eye", "eye-off"].every((n) => new RegExp(`"?${n}"?: '`).test(icons) && exists(`src/assets/img/icons/${n}.svg`)), "the eye icon and eye-off are Lucide ones already on the site");
+  const css = read("src/assets/css/partials/pages/practice.css");
+  chk(/\.live-watch__cursor\{/.test(css) && !/text-overflow:ellipsis/.test(css.slice(css.indexOf(".live-watching{"), css.indexOf(".tt-pace-caret__who{"))), "the watcher's styles are there, and no ellipsis in them");
+  const cl6 = exists("src/changelog/release-506.md") ? read("src/changelog/release-506.md") : "";
+  chk(/^release: 506$/m.test(cl6) && /^order: 534$/m.test(cl6) && /^accounts: true$/m.test(cl6) && /^- New: Anyone with a live race's link can watch it\./m.test(cl6) && /^- New: Open to watch /m.test(cl6) && /^- New: Let others watch my races/m.test(cl6) && /## Release 506: Watching a live race/.test(read("CHANGELOG.md")), "What's new has release 506, about accounts alone, and CHANGELOG.md has Release 506");
+  const plan = read("plans/duels-and-live-races.md");
+  chk(/L5, first half, is built as release 506/.test(plan) && /replays, which follow/.test(plan), "the plan says what the first half of L5 built, and that replays follow");
+  const od = read("src/assets/js/pages/open-duel-page.js");
+  chk(/const watchable = /.test(od) && has(od, ['"Watch the race"', '"A live race is under way"']), "/d/<code> offers Watch the race while a race is under way");
 }
 
 console.log("\n## G. The browser half (two signed-in browsers against wrangler dev)");
@@ -675,6 +738,140 @@ async function browserHalf() {
     const fin2 = await pG.evaluate(() => ({ row: document.querySelector('#tt-lr-list [data-n="0"] .live-said').textContent, said: window.__said.slice() }));
     chk(fin2.row === "Nice run." && fin2.said.includes(`${b.handle}: Nice run.`), "at the finish a phrase shows beside the sender's row and is said in the live region", JSON.stringify(fin2));
     chk((await fits(pG, "#tt-lr-result")).length === 0 && (await fits(pB, "#tt-lr-result")).length === 0, "the finish with a phrase and a mute button fits at 390 px", (await fits(pG, "#tt-lr-result")).join(", "));
+
+    console.log("  Watching (L5): a full lobby, and Open to watch");
+    const label = (p, id) => p.evaluate((i) => { const e = document.getElementById(i); return e ? e.textContent.replace(/\s+/g, " ").trim() : null; }, id);
+    const w1 = (await apiCall(pA, "POST", "/duels/open", { board: "words-10" })).body;
+    chk((await apiCall(pA, "POST", "/live/race", { code: w1.code, kind: "duel", seats: 2 })).status === 200, "a room opens for the watching section");
+    await pA.goto(`${BASE}/practice/?live=${w1.code}`, { waitUntil: "load" });
+    await pA.waitForSelector("#tt-lr-open-watch", { timeout: 25000 });
+    const sw1 = await pA.evaluate(() => { const e = document.getElementById("tt-lr-open-watch"); return { tag: e.tagName, role: e.getAttribute("role"), on: e.getAttribute("aria-checked"), text: e.textContent.replace(/\s+/g, " ").trim(), icon: !!e.querySelector('svg[aria-hidden="true"]') }; });
+    chk(sw1.tag === "BUTTON" && sw1.role === "switch" && sw1.on === "true" && /^Open to watch On$/.test(sw1.text) && sw1.icon, "the maker's lobby has Open to watch, a switch with a name, on to begin with", JSON.stringify(sw1));
+    await pB.goto(`${BASE}/practice/?live=${w1.code}`, { waitUntil: "load" });
+    await pB.waitForSelector("#tt-lr-ready:not([disabled])", { timeout: 25000 });
+    await pA.waitForFunction(() => document.querySelectorAll("#tt-lr-seats > li:not([data-empty])").length === 2, null, { timeout: 15000 });
+    chk(await pB.evaluate(() => !document.getElementById("tt-lr-open-watch")), "only the maker has the switch");
+    const ctxW = await newCtx();
+    const pW = await ctxW.newPage();
+    watchErrors("W", pW);
+    await pW.goto(`${BASE}/practice/?live=${w1.code}`, { waitUntil: "load" });
+    await pW.waitForSelector("#tt-lr-watch-line", { timeout: 25000 });
+    const lw = await pW.evaluate(() => ({
+      line: document.getElementById("tt-lr-watch-line").textContent, title: document.getElementById("tt-lr-title").textContent,
+      seats: document.querySelectorAll("#tt-lr-seats > li:not([data-empty])").length, stage: document.getElementById("tt-stage").hidden,
+      take: !!document.getElementById("tt-lr-take-seat"), ready: !!document.getElementById("tt-lr-ready"),
+      count: document.getElementById("tt-lr-watching").textContent.replace(/\s+/g, " ").trim(), icon: !!document.querySelector('#tt-lr-watching svg[aria-hidden="true"]'),
+    }));
+    chk(lw.line === "You are watching. The race has not started." && lw.title === "10 words" && lw.seats === 2 && lw.stage && !lw.take && !lw.ready, "with every seat taken, a signed-out visitor from the link watches the lobby: no seat, no Ready, and no seat to take", JSON.stringify(lw));
+    chk(lw.count === "1 watching" && lw.icon, "the header shows the eye and the count in words, \"1 watching\"", lw.count);
+    await pA.waitForFunction(() => { const w = document.getElementById("tt-lr-watching"); return !!w && w.textContent.replace(/\s+/g, " ").trim() === "1 watching"; }, null, { timeout: 10000 });
+    chk(await pB.evaluate(() => { const w = document.getElementById("tt-lr-watching"); return !!w && w.textContent.replace(/\s+/g, " ").trim() === "1 watching"; }), "a racer sees the count in the lobby too");
+    chk((await fits(pW, "#tt-lr")).length === 0 && (await fits(pA, "#tt-lr")).length === 0, "the lobby fits at 390 px for the watcher and the maker, with nothing cut off", (await fits(pW, "#tt-lr")).concat(await fits(pA, "#tt-lr")).join(", "));
+    /* Open to watch off: the watcher already there is told, and a new arrival is told the same. */
+    await pA.click("#tt-lr-open-watch");
+    await pW.waitForSelector("#tt-lr-recorded", { timeout: 15000 });
+    const closedW = await pW.evaluate(() => ({ title: document.getElementById("tt-lr-title").textContent, body: document.getElementById("tt-lr-note-line").textContent, rec: document.getElementById("tt-lr-recorded").getAttribute("href") }));
+    chk(closedW.title === "This race is not open to watch" && /^Its maker turned off Open to watch\. /.test(closedW.body) && closedW.rec === `/d/${w1.code}`, "turned off, a watcher already there is told in a plain sentence and let go", JSON.stringify(closedW));
+    chk((await fits(pW, "#tt-lr")).length === 0, "and the sentence fits at 390 px", (await fits(pW, "#tt-lr")).join(", "));
+    chk(await pA.evaluate(() => { const e = document.getElementById("tt-lr-open-watch"); return e.getAttribute("aria-checked") === "false" && /Off$/.test(e.textContent.trim()); }), "the maker's switch reads Off");
+    chk((await apiCall(pA, "GET", `/live/race/${w1.code}`)).body.watch === false, "and the room says it is not open to watch");
+    const ctxW2 = await newCtx();
+    const pW2 = await ctxW2.newPage();
+    watchErrors("W2", pW2);
+    await pW2.goto(`${BASE}/practice/?live=${w1.code}`, { waitUntil: "load" });
+    await pW2.waitForSelector("#tt-lr-recorded", { timeout: 25000 });
+    chk(await pW2.evaluate(() => document.getElementById("tt-lr-title").textContent) === "This race is not open to watch", "a new arrival is told the race is not open to watch, and takes no codename", await pW2.evaluate(() => document.getElementById("tt-lr-title").textContent));
+    chk(await pW2.evaluate(() => !sessionStorage.length), "nothing is kept in the tab for it");
+    await ctxW2.close();
+    await ctxW.close();
+    /* On again: a seat that is freed is taken by a watcher. */
+    await pA.click("#tt-lr-open-watch");
+    await pA.waitForFunction(() => document.getElementById("tt-lr-open-watch").getAttribute("aria-checked") === "true", null, { timeout: 10000 });
+    const ctxW3 = await newCtx();
+    const pW3 = await ctxW3.newPage();
+    watchErrors("W3", pW3);
+    await pW3.goto(`${BASE}/practice/?live=${w1.code}`, { waitUntil: "load" });
+    await pW3.waitForSelector("#tt-lr-watch-line", { timeout: 25000 });
+    chk(await pW3.evaluate(() => !document.getElementById("tt-lr-take-seat")), "no Take a seat while every seat is taken");
+    await pB.click("#tt-lr-leave");
+    await pW3.waitForSelector("#tt-lr-take-seat", { timeout: 15000 });
+    chk(await label(pW3, "tt-lr-take-seat") === "Take a seat", "when a seat is freed the watcher has Take a seat");
+    await pW3.click("#tt-lr-take-seat");
+    await pW3.waitForSelector("#tt-lr-ready:not([disabled])", { timeout: 25000 });
+    const taken = await pW3.evaluate(() => [...document.querySelectorAll("#tt-lr-seats > li:not([data-empty])")].map((x) => x.textContent.replace(/\s+/g, " ").trim()));
+    chk(taken.length === 2 && taken.some((x) => x.includes("You")) && await pW3.evaluate(() => !document.getElementById("tt-lr-take-seat")), "and takes it, under a codename made for the visit", JSON.stringify(taken));
+    await ctxW3.close();
+
+    console.log("  Watching (L5): a race under way");
+    /* A fresh account makes this room: a maker may hold only so many open duels, and A has made them. */
+    const ctxK = await newCtx();
+    const pK = await ctxK.newPage();
+    watchErrors("K", pK);
+    await signIn(pK, "live-k@example.com");
+    const w2 = (await apiCall(pK, "POST", "/duels/open", { board: "words-10" })).body;
+    chk((await apiCall(pK, "POST", "/live/race", { code: w2.code, kind: "duel", seats: 2 })).status === 200, "a room opens for the race to watch", JSON.stringify(w2));
+    await pK.goto(`${BASE}/practice/?live=${w2.code}`, { waitUntil: "load" });
+    await pK.waitForSelector("#tt-lr-ready:not([disabled])", { timeout: 25000 });
+    await pB.goto(`${BASE}/practice/?live=${w2.code}`, { waitUntil: "load" });
+    await pB.waitForSelector("#tt-lr-ready:not([disabled])", { timeout: 25000 });
+    await pK.waitForFunction(() => document.querySelectorAll("#tt-lr-seats > li:not([data-empty])").length === 2, null, { timeout: 15000 });
+    await pK.click("#tt-lr-ready");
+    await pB.click("#tt-lr-ready");
+    for (const p of [pK, pB]) await p.waitForSelector("#tt-stage[data-live-go]", { timeout: 20000 });
+    const racingA = typeIt(pK, 130, 330), racingB = typeIt(pB, 200, 450);
+    await sleep(2500);
+    const ctxV = await newCtx();
+    const pV = await ctxV.newPage();
+    watchErrors("V", pV);
+    await pV.goto(`${BASE}/practice/?live=${w2.code}`, { waitUntil: "load" });
+    await pV.waitForSelector("#tt-lr-watch-text .live-watch__ch", { timeout: 30000 });
+    await pV.waitForFunction(() => document.querySelectorAll(".live-watch__cursor").length === 2, null, { timeout: 15000 });
+    const textA = await surface(pK);
+    const wv = await pV.evaluate(() => ({
+      text: [...document.querySelectorAll("#tt-lr-watch-text .live-watch__ch")].map((x) => x.textContent).join(""),
+      pics: document.querySelectorAll(".live-watch__cursor .tt-pace-caret__who").length,
+      stage: document.getElementById("tt-stage").hidden, line: document.getElementById("tt-lr-watch-line").textContent,
+      count: document.getElementById("tt-lr-watching").textContent.replace(/\s+/g, " ").trim(), leave: !!document.getElementById("tt-lr-leave"),
+      buttons: [...document.querySelectorAll("#tt-lr button, #tt-lr a.btn")].map((x) => x.textContent.trim()),
+    }));
+    chk(wv.text.replace(/\s+/g, " ").trim() === textA, "a visitor who comes after the start sees the very text the racers are typing", JSON.stringify([wv.text, textA]));
+    chk(wv.pics === 2 && wv.stage && /^You are watching\./.test(wv.line) && wv.count === "1 watching" && wv.leave && !wv.buttons.includes("Ready") && !wv.buttons.includes("Take a seat"), "with both cursors, each with its picture, the count in words, and no Ready or seat to take", JSON.stringify(wv));
+    const curs = () => pV.evaluate(() => [...document.querySelectorAll(".live-watch__cursor")].map((c) => c.style.transform));
+    const c1 = await curs();
+    await sleep(1500);
+    const c2 = await curs();
+    chk(c1.length === 2 && c1.every((t, i) => t && t !== c2[i]), "both cursors move through the text", JSON.stringify([c1, c2]));
+    const rowsV = await pV.evaluate(() => [...document.querySelectorAll("#tt-lr-watch-places .place-list__row")].map((r) => r.getAttribute("aria-label")));
+    chk(rowsV.length === 2 && rowsV.every((r) => /^\d(st|nd|rd|th), .+, [\d.]+ wpm$/.test(r)), "and the place list has a row for each racer, in words", JSON.stringify(rowsV));
+    chk((await fits(pV, "#tt-lr-watch-places")).length === 0 && await pV.evaluate(() => { const t = document.getElementById("tt-lr-watch-text"); return t.scrollWidth <= t.clientWidth + 1; }) && (await label(pV, "tt-lr-watching")) === "1 watching", "at 390 px nothing is cut off and the page does not scroll sideways", (await fits(pV, "#tt-lr-watch-places")).join(", "));
+    /* No cursor, and keys do nothing. */
+    const watchChars = () => pV.evaluate(() => [...document.querySelectorAll("#tt-lr-watch-text .live-watch__ch")].map((x) => x.textContent).join(""));
+    const textBefore = await watchChars();
+    await pV.keyboard.type("hello world", { delay: 30 });
+    const typed = await pV.evaluate(() => ({
+      text: [...document.querySelectorAll("#tt-lr-watch-text .live-watch__ch")].map((x) => x.textContent).join(""), field: !!document.querySelector("#tt-lr input, #tt-lr textarea, #tt-lr [contenteditable]"),
+      right: document.querySelectorAll(".tt-char--correct, .tt-char--incorrect").length, mine: document.querySelectorAll("#tt-lr .tt-caret, #tt-lr-watch .tt-caret").length, count: document.getElementById("tt-lr-watching").textContent.replace(/\s+/g, " ").trim(),
+    }));
+    chk(typed.text === textBefore && !typed.field && typed.right === 0 && typed.mine === 0 && typed.count === "1 watching", "a watcher has no cursor of their own and typing does nothing", JSON.stringify(typed));
+    /* The racers' screens hold nothing of it. */
+    const racer = await pK.evaluate(() => ({ eye: !!document.getElementById("tt-lr-watching") || !!document.querySelector(".live-watching"), buttons: [...document.querySelectorAll("#tt-lr-bar .live-bar__head button")].map((x) => x.textContent.trim()) }));
+    chk(!racer.eye && racer.buttons.length === 1 && racer.buttons[0] === "Leave", "during the race a racer's screen has nothing about watchers: the bar holds Leave alone", JSON.stringify(racer));
+    await Promise.all([racingA, racingB]);
+    for (const p of [pK, pB]) await p.waitForSelector("#tt-lr-actions", { timeout: 60000 });
+    await pV.waitForSelector("#tt-lr-watch-list .place-list__row", { timeout: 20000 });
+    const endV = await pV.evaluate(() => ({
+      list: [...document.querySelectorAll("#tt-lr-watch-list .place-list__row")].map((r) => r.getAttribute("aria-label")), line: document.getElementById("tt-lr-watch-line").textContent,
+      take: !!document.getElementById("tt-lr-take-seat"), count: document.getElementById("tt-lr-watching").textContent.replace(/\s+/g, " ").trim(),
+    }));
+    const endA = await pK.evaluate(() => [...document.querySelectorAll("#tt-lr-list .place-list__row")].map((r) => r.getAttribute("aria-label")));
+    chk(endV.list.length === 2 && JSON.stringify(endV.list) === JSON.stringify(endA) && endV.line === "The race is over." && !endV.take, "when the race ends the watcher sees the same results the racers do, from the replay, and no seat to take while both are held", JSON.stringify([endV, endA]));
+    await pK.waitForFunction(() => { const w = document.querySelector(".live-result .live-watching"); return !!w && w.textContent.replace(/\s+/g, " ").trim() === "1 watching"; }, null, { timeout: 10000 });
+    chk(true, "and at the finish a racer sees the count in words");
+    chk((await fits(pV, "#tt-lr")).length === 0, "the watcher's results fit at 390 px", (await fits(pV, "#tt-lr")).join(", "));
+    await ctxV.close();
+    await pK.waitForFunction(() => !document.querySelector(".live-result .live-watching"), null, { timeout: 10000 });
+    chk(true, "when the watcher goes the count goes with them");
+    await ctxK.close();
 
     console.log("  The day's limit for a signed-out browser");
     const made3 = (await apiCall(pB, "POST", "/duels/open", { board: "words-10" })).body;

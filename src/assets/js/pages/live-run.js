@@ -61,7 +61,20 @@
    hours so a reload does not spend another of the day's joins; the token
    rides on the socket's address and on the run. A guest races, may say
    phrases and may race again; nothing of theirs counts in a duel record,
-   and there is no Add friend for or from a guest. */
+   and there is no Add friend for or from a guest.
+
+   Watching (release 506, L5; B4). Anyone with the link who arrives after the
+   race has started, who comes when every seat is taken, or whose seat was
+   not ready at Start, watches: the page draws the text, every racer's
+   cursor and the place list by hand (live/watch-view.js; the typing engine
+   is not loaded for them), has no input of its own, and shows the `eye`
+   and "N watching" in its header. The room sends a late arrival the text's
+   seed and the start time, so the cursors sit where the race is. A signed-
+   out visitor watches with no guest codename and spends none of the day's
+   guest joins (the socket's `?w=1`). When the race ends the watcher sees
+   the results, and Take a seat asks the room for a free seat for the next
+   race. The maker has Open to watch in the lobby. A racer sees the count in
+   the lobby and at the finish, never in the race. */
 
 import { rankedText, boardSpec } from "../engine/ranked.js";
 import { RANKED_ENGINE } from "../lb/boards.js";
@@ -78,6 +91,7 @@ import { icon } from "../util/icons.js";
 import { PHRASES } from "../social/phrases.js";
 import { sayButton, SAID_MS } from "../live/say.js";
 import { PaceCaret } from "../engine/pace-caret.js";
+import { createWatchRace } from "../live/watch-view.js";
 
 const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
 /* What keeps a run from counting (workers/api/src/social/replay.ts). */
@@ -133,6 +147,8 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     engine: null, phase: "idle", lastSend: 0, lastI: -1, lastE: -1, frame: 0, ticker: 0,
     lastPlace: 0, lastPlaceAt: 0, lastRender: 0, lastSig: "", readyFocus: false, everOpen: false, lastThem: "", api: null,
     guest: null, said: new Map(), saidTimer: 0, muted: storedMutes(code),
+    /* L5 */
+    watchOpen: true, watching: 0, watchOnly: false, wr: null, wrOn: false, wtext: "", watchAt: 0, wseed: -1, wantSit: false, sitting: false, blocked: false, watchNote: "",
   };
   let stateRef = null;
   let account = null;
@@ -152,6 +168,8 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     for (const c of caretOf.values()) { if (c.pc) c.pc.destroy(); else if (c.el && c.el.parentNode) c.el.remove(); }
     caretOf.clear();
   }
+  /* A seat is a watcher's while this page has none (L5). */
+  const watcher = () => S.me < 0;
   const seatOf = (n) => S.seats.get(n) || null;
   const them = () => seatOf(themN());
   const meSeat = () => seatOf(S.me);
@@ -353,13 +371,45 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     S.readyFocus = true;
   }
 
+  /* The word Live and, when anyone is watching, the eye and how many, in
+     words: "3 watching" (B4). A racer sees it in the lobby and at the
+     finish and never in the race; a watcher always. */
+  function watchingSpan(n) {
+    const w = el("span", "live-watching");
+    w.id = `${P}-watching`;
+    w.innerHTML = `${icon("eye")}<span class="live-watching__n">${n} watching</span>`;
+    return w;
+  }
+  function liveMark(n, always = false) {
+    const mark = el("p", "live-mark");
+    mark.innerHTML = `${icon("radio")}<span>Live</span>`;
+    if (n > 0 || always) mark.append(watchingSpan(n));
+    return mark;
+  }
+  /* Open to watch: the maker's switch in the lobby (B4). */
+  function watchSwitch() {
+    const on = S.watchOpen;
+    const b = btn(`${P}-open-watch`, "", "btn btn--small live-switch");
+    b.setAttribute("role", "switch");
+    b.setAttribute("aria-checked", on ? "true" : "false");
+    b.innerHTML = `${icon(on ? "eye" : "eye-off")}<span>Open to watch</span> <span class="live-switch__state" aria-hidden="true">${on ? "On" : "Off"}</span>`;
+    b.addEventListener("click", () => {
+      if (!S.client) return;
+      S.watchNote = "";
+      S.watchOpen = !S.watchOpen;
+      S.client.watch(S.watchOpen);
+      paintLobby();
+    });
+    return b;
+  }
+  const iMake = () => (group() ? isMaker() : S.mine);
+
   /* The lobby, and the same view while waiting to race again. */
   function lobby() {
     const keep = document.activeElement && panel.contains(document.activeElement) ? document.activeElement.id : "";
     const again = S.roomState === "finished";
     panel.replaceChildren();
-    const mark = el("p", "live-mark");
-    mark.innerHTML = `${icon("radio")}<span>Live</span>`;
+    const mark = liveMark(S.watching > 0 ? S.watching : 0);
     const h = el("h2", "ranked-panel__title", again ? "Race again" : `${S.words} words`);
     h.id = `${P}-title`;
     panel.append(mark, h);
@@ -447,6 +497,12 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
         panel.append(line);
       }
     }
+    if (iMake() && !again) {
+      const wrow = el("p", "ranked-panel__actions live-panel__watch");
+      wrow.append(watchSwitch());
+      panel.append(wrow);
+      if (S.watchNote) { const wn = el("p", "ranked-panel__status", S.watchNote); wn.id = `${P}-watch-note`; wn.setAttribute("role", "status"); panel.append(wn); }
+    }
     const more = el("div", "ranked-panel__actions live-panel__more");
     const leave = btn(`${P}-leave`, "Leave");
     leave.addEventListener("click", () => leaveNow());
@@ -485,6 +541,9 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       over: ["This race is over", "It has ended. The duel is still there, recorded."],
       full: ["This race is full", group() ? "Every seat is taken. You can still take the duel as a recording." : "Two people are racing. You can still take the duel as a recording."],
       started: ["This race has started", "It is under way without you. You can still take the duel as a recording."],
+      nowatch: ["This race is not open to watch", "Its maker turned off Open to watch. You can still take the duel as a recording."],
+      crowded: ["This race has all the watchers it can hold", "Nobody else can watch it now. You can still take the duel as a recording."],
+      watchlost: ["The connection was lost", "You are not watching any more. The duel is still there, recorded."],
       taken: ["You joined this race from another tab", "That tab has the seat. You can take the duel as a recording here."],
       left: ["You left the race", "The duel is still there, recorded."],
       lost: ["The connection was lost", "Nothing has gone wrong with your test. This duel is recorded: type it, and your friend can type it when they like."],
@@ -518,7 +577,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     /* In a group, Race again is this seat's Ready for the next round. */
     if (group() && meSeat()) S.seats.set(S.me, { ...meSeat(), ready: true });
     /* The page's own restart asks for the next text, which waits here. */
-    if (typeof window.ttRestart === "function" && !S.sat) window.ttRestart(); else paintLobby();
+    if (typeof window.ttRestart === "function" && !S.sat && !S.blocked) window.ttRestart(); else paintLobby();
   }
   function askLeave() {
     confirmBox.hidden = false;
@@ -734,14 +793,25 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     const t = them();
     if (t) S.lastThem = t.handle;
     if (S.me >= 0) reconcileMutes();
+    S.watchOpen = m.watch !== false;
+    S.watching = m.watching;
+    if (S.me >= 0) { S.sitting = false; S.wantSit = false; }
     if (S.me < 0) {
-      /* A watcher: not part of this release. */
-      if (S.view !== "closed") closedView(m.state === "lobby" ? "full" : "started");
-      /* Watching comes with a later release: this page takes no part, and
-         is sent no positions. */
-      if (S.client) S.client.close();
+      /* A watcher (L5): the text, every cursor and the place list, and no
+         input. A late arrival is sent the seed and the start, so the race
+         under way can be drawn. */
+      if (S.view === "closed") return;
+      S.view = "watch";
+      S.racers = new Set([...S.seats.values()].filter((x) => !group() || x.ready).map((x) => x.n));
+      const under = (m.state === "countdown" || m.state === "racing") && Number.isInteger(m.seed) && typeof m.at === "number";
+      if (under && (!S.wrOn || S.wseed !== m.seed)) startWatchRound(m.board, m.seed, m.at);
+      else if (!under && m.state !== "countdown" && m.state !== "racing" && S.wrOn) stopWatchRound();
+      if (S.wantSit && S.client) { S.wantSit = false; S.client.sit(); }
+      paintWatch();
       return;
     }
+    if (S.view === "watch") S.view = "lobby";
+    if (S.wrOn && !S.sat && m.state !== "countdown" && m.state !== "racing") stopWatchRound();
     if (m.state === "lobby" && S.view !== "race") { S.view = "lobby"; if (S.phase === "idle") paintLobby(); }
     else if (m.state === "finished" && S.view !== "race") { S.view = "lobby"; paintLobby(); }
     else if ((m.state === "countdown" || m.state === "racing") && !S.start && S.view !== "race") {
@@ -750,11 +820,129 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     }
   }
 
+  /* ---- watching (L5) ---- */
+  const watchRacers = () => [...S.seats.values()].filter((x) => !S.racers || S.racers.has(x.n)).sort((a, b) => a.n - b.n);
+  function startWatchRound(board, seed, at) {
+    if (!S.wr) {
+      S.wr = createWatchRace({
+        id: `${P}-watch`, speed, racers: watchRacers, say,
+        goAt: () => (S.client && S.watchAt ? S.client.localTime(S.watchAt) : 0),
+      });
+    }
+    S.watchAt = at;
+    S.wseed = seed;
+    S.wtext = rankedText(board, seed);
+    S.board = board;
+    S.words = wordsOfBoard(board);
+    S.wr.begin(S.wtext);
+    S.wrOn = true;
+  }
+  function stopWatchRound() {
+    S.wrOn = false;
+    if (S.wr) S.wr.stop();
+  }
+  /* A free seat for the next race, for a watcher. A signed-out watcher
+     is given a codename for the visit first (one of the day's joins), then
+     the socket is opened again with it. */
+  function seatFree() {
+    return (S.roomState === "lobby" || S.roomState === "finished") && S.seats.size < seatCap();
+  }
+  async function takeASeat() {
+    if (S.sitting || !S.client) return;
+    S.sitting = true;
+    S.watchNote = "";
+    paintWatch();
+    if (S.watchOnly) {
+      try { S.guest = storedGuest(S.code) || await joinGuest(); } catch (e) {
+        S.sitting = false;
+        S.watchNote = e && e.code === "daily_limit" ? S.api.liveErrorText(e) : "A seat could not be taken. Try again.";
+        paintWatch();
+        return;
+      }
+      S.watchOnly = false;
+      S.wantSit = true;
+      S.client.close();
+      S.client = connect();
+      return;
+    }
+    S.client.sit();
+  }
+  /* What a watcher sees: the same panel the lobby uses, with the text and
+     the cursors in the race and the results at the end. */
+  function paintWatch() {
+    if (S.view === "closed") return;
+    const keep = document.activeElement && panel.contains(document.activeElement) ? document.activeElement.id : "";
+    panel.replaceChildren();
+    const racerView = S.me >= 0;
+    panel.append(liveMark(S.watching, !racerView));
+    const h = el("h2", "ranked-panel__title", `${S.words} words`);
+    h.id = `${P}-title`;
+    panel.append(h);
+    const state = S.roomState;
+    const line = (id, text) => { const p = el("p", "ranked-panel__status", text); p.id = `${P}-${id}`; p.setAttribute("role", "status"); return p; };
+    if (racerView) panel.append(line("sat-line", "The race has started. You can join the next one."));
+    else if (state === "lobby") panel.append(line("watch-line", "You are watching. The race has not started."));
+    else if (state === "finished") panel.append(line("watch-line", "The race is over."));
+    else panel.append(line("watch-line", "You are watching. You have no cursor, and nothing you type counts."));
+    if ((state === "countdown" || state === "racing") && S.wr) {
+      panel.append(S.wr.el);
+      S.wr.attached();
+    } else if (state === "finished" && S.result) {
+      const holder = el("div", "live-list");
+      holder.id = `${P}-watch-list`;
+      holder.append(finishList(rowsFromResult()));
+      panel.append(holder);
+    } else {
+      panel.append(seatList());
+    }
+    const acts = el("p", "ranked-panel__actions");
+    if (!racerView && seatFree()) {
+      const take = btn(`${P}-take-seat`, "Take a seat", "btn btn--primary");
+      take.disabled = S.sitting;
+      take.addEventListener("click", () => takeASeat());
+      acts.append(take);
+    }
+    const lv = btn(`${P}-leave`, "Leave");
+    lv.addEventListener("click", () => leaveNow());
+    acts.append(lv);
+    panel.append(acts);
+    if (S.watchNote) { const n = el("p", "ranked-panel__status", S.watchNote); n.id = `${P}-watch-note`; n.setAttribute("role", "status"); panel.append(n); }
+    panel.hidden = false;
+    stage.hidden = true;
+    bar.hidden = true;
+    places.hidden = true;
+    if (hintEl) hintEl.textContent = "";
+    const target = keep ? panel.querySelector(`#${keep}`) : null;
+    if (target && !target.disabled) target.focus({ preventScroll: true });
+  }
+  /* The count changed: written in place, so a race on screen is not
+     redrawn, and a racer is told nothing while racing (B3). */
+  function onWatching(m) {
+    S.watching = m.count;
+    if (S.view === "closed") return;
+    if (S.phase === "countdown" || S.phase === "racing") return;
+    if (watcher() || (S.sat && S.wrOn)) {
+      const w = document.getElementById(`${P}-watching`);
+      if (w) { const n = w.querySelector(".live-watching__n"); if (n) n.textContent = `${m.count} watching`; } else paintWatch();
+      return;
+    }
+    if (S.phase === "finished" && box && box.isConnected) { paintFinishCount(); return; }
+    if (S.view === "lobby") paintLobby();
+  }
+  function paintFinishCount() {
+    const eb = box && box.querySelector(".ranked-result__eyebrow");
+    if (!eb) return;
+    const old = eb.querySelector(".live-watching");
+    if (old) old.remove();
+    if (S.watching > 0) eb.append(watchingSpan(S.watching));
+  }
+
   function paintLobby() {
     if (S.phase === "countdown" || S.phase === "racing" || S.view === "closed") return;
     if (panel.hidden && S.phase !== "idle") return;
     /* A seat sitting a round out keeps its one line until the results. */
     if (S.sat && S.roomState !== "finished" && S.roomState !== "lobby") return;
+    if (watcher()) { paintWatch(); return; }
     lobby();
   }
 
@@ -777,6 +965,10 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       S.seats.set(m.n, next);
     }
     if (S.phase === "racing" || S.phase === "countdown") { drawRaceList(true); return; }
+    /* A watcher's race is drawn by the watch view, which reads the seats as
+       they stand; its panel is redrawn only when the state is not a race. */
+    if (watcher() && S.wrOn) return;
+    if (watcher()) { paintWatch(); return; }
     paintLobby();
   }
 
@@ -791,6 +983,15 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     S.start.n = S.startSeq;
     S.readyFocus = true;
     if (S.client) S.client.syncNow();
+    /* A watcher draws the race and never waits for a text to type. */
+    if (watcher()) {
+      S.consumed = S.start.n;
+      S.racers = new Set([...S.seats.values()].filter((x) => !group() || x.ready).map((x) => x.n));
+      S.view = "watch";
+      startWatchRound(m.board, m.seed, m.at);
+      paintWatch();
+      return;
+    }
     const w = S.waiters;
     S.waiters = [];
     for (const f of w) f(S.start);
@@ -798,10 +999,14 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
 
   function onPos(m) {
     if (m.n === S.me) return;
+    if (S.wrOn) S.wr.sample(m.n, m.i, m.ms);
+    if (watcher()) return;
     track(m.n).samples.push({ i: m.i, ms: m.ms });
   }
   function onFin(m) {
     if (m.n === S.me) return;
+    if (S.wrOn) S.wr.fin(m.n, m.ms);
+    if (watcher()) return;
     const tr = track(m.n);
     tr.fin = m.ms;
     tr.samples.push({ i: S.text.length, ms: m.ms });
@@ -812,6 +1017,8 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     S.result = m.list;
     /* A new round starts from nobody ready: the room cleared the flags. */
     S.seats = new Map([...S.seats].map(([n, x]) => [n, { ...x, ready: false }]));
+    if (S.wrOn) stopWatchRound();
+    if (watcher()) { paintWatch(); return; }
     if (S.phase === "countdown" || S.phase === "racing") {
       /* The room's clock ran out under this person. */
       S.phase = "finished";
@@ -836,6 +1043,8 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   function onSayMsg(m) {
     if (m.n === S.me || S.muted.has(m.n)) return;
     if (S.phase === "countdown" || S.phase === "racing") return;
+    /* A watcher hears nothing while the race is on, as a racer does not. */
+    if (S.wrOn) return;
     const s = seatOf(m.n);
     if (!s) return;
     markSaid(m.n, m.k);
@@ -847,20 +1056,24 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     if (m.code === "lobby_timeout") { closedView("lobby"); return; }
     if (m.code === "not_open" || m.code === "blocked") { closedView("fallback"); return; }
     if (m.code === "closed") { if (S.phase !== "finished") closedView("over"); return; }
-    if (m.code === "full") { closedView("full"); }
+    if (m.code === "full") { closedView("crowded"); return; }
+    if (m.code === "no_watch") { stopWatchRound(); closedView("nowatch"); return; }
+    if (m.code === "no_seat") { S.sitting = false; S.watchNote = "No seat is free right now."; paintWatch(); return; }
+    if (m.code === "busy" && watcher()) { S.sitting = false; S.watchNote = "The race has started. You can take a seat for the next one."; paintWatch(); return; }
+    if (m.code === "locked") { S.watchOpen = false; S.watchNote = "Let others watch my races is off in Settings, under Privacy, so this race stays closed to watching."; paintLobby(); }
   }
   function onClosed() {
     if (S.view === "closed") return;
     if (S.phase === "countdown" || S.phase === "racing" || S.phase === "finished") return;
-    closedView(S.everOpen ? "lost" : "fallback");
+    closedView(S.everOpen ? (watcher() ? "watchlost" : "lost") : "fallback");
   }
 
   function connect() {
     const { liveSocketUrl } = S.api;
-    const c = createLiveClient({ code: S.code, url: liveSocketUrl(S.code, S.guest && S.guest.token), storage: (() => { try { return sessionStorage; } catch { return null; } })() });
+    const c = createLiveClient({ code: S.code, url: liveSocketUrl(S.code, S.guest && S.guest.token, S.watchOnly), storage: (() => { try { return sessionStorage; } catch { return null; } })() });
     c.on("room", (m) => { S.everOpen = true; onRoom(m); })
       .on("seat", onSeat).on("start", onStart).on("p", onPos).on("fin", onFin).on("result", onResult)
-      .on("again", onAgain).on("say", onSayMsg).on("err", onErr).on("closed", onClosed)
+      .on("again", onAgain).on("say", onSayMsg).on("watching", onWatching).on("err", onErr).on("closed", onClosed)
       .on("status", (s) => {
         if (s === "reconnecting" && (S.phase === "racing" || S.phase === "countdown")) drawRaceList(true);
       });
@@ -899,15 +1112,23 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       if (gone) { closedView("fallback"); return null; }
       if (!who) {
         /* Signed out (L3): a guest may join only a lobby that is open, and
-           is given a codename for this visit. */
-        if (facts && facts.open === false) { closedView(facts.state === "countdown" || facts.state === "racing" ? "started" : facts.state === "finished" ? "over" : "fallback"); return null; }
+           is given a codename for this visit. Anyone else who has the link
+           watches (L5), with no codename and none of the day's guest joins:
+           a race under way or over, and a lobby with every seat taken. */
         const kept = storedGuest(S.code);
-        if (!kept && facts && facts.open && facts.cap > 0 && facts.seats >= facts.cap) { closedView("full"); return null; }
-        try { S.guest = kept || await joinGuest(); } catch (e) {
-          if (e && e.status === 404) closedView("fallback");
-          else if (e && e.code === "daily_limit") guestLimitView(e);
-          else { S.view = "closed"; settle(null); show("The live race could not open", S.api.liveErrorText(e), [link(`${P}-recorded`, recordedHref(), "Open the duel", "btn btn--primary")]); }
-          return null;
+        const underway = !!facts && facts.open === false && ["countdown", "racing", "finished"].includes(facts.state);
+        const fullLobby = !!facts && facts.open === true && facts.cap > 0 && facts.seats >= facts.cap;
+        if (!kept && (underway || fullLobby)) {
+          if (facts.watch === false) { closedView("nowatch"); return null; }
+          S.watchOnly = true;
+        } else if (!kept && facts && facts.open === false) { closedView("fallback"); return null; }
+        else {
+          try { S.guest = kept || await joinGuest(); } catch (e) {
+            if (e && e.status === 404) closedView("fallback");
+            else if (e && e.code === "daily_limit") guestLimitView(e);
+            else { S.view = "closed"; settle(null); show("The live race could not open", S.api.liveErrorText(e), [link(`${P}-recorded`, recordedHref(), "Open the duel", "btn btn--primary")]); }
+            return null;
+          }
         }
       }
       S.view = "connecting";
@@ -916,6 +1137,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     }
     if (S.roomState === "finished" || S.consumed > 0) { S.view = "lobby"; paintLobby(); }
     else if (S.view === "lobby") paintLobby();
+    S.blocked = true;
     let start = await waitForStart();
     /* A group race: a seat that was not ready when the countdown began sits
        this round out, and takes the next start it is ready for. */
@@ -925,6 +1147,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       sitView();
       start = await waitForStart();
     }
+    S.blocked = false;
     if (!start) return null;
     S.sat = false;
     S.consumed = start.n;
@@ -944,9 +1167,9 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   /* A seat that is not racing this round (L4): one line, and Leave. */
   function sitView() {
     S.view = "lobby";
-    const lv = btn(`${P}-leave`, "Leave");
-    lv.addEventListener("click", () => leaveNow());
-    show(`${S.words} words`, "The race has started. You can join the next one.", [lv]);
+    /* A seat that is not racing watches the round (L5). */
+    if (S.start) startWatchRound(S.start.board, S.start.seed, S.start.at);
+    paintWatch();
   }
   /* A codename for this visit, kept in the tab for the token's two hours. */
   async function joinGuest() {
@@ -1168,6 +1391,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     const eyebrow = el("p", "ranked-result__eyebrow");
     eyebrow.innerHTML = `${icon("radio")}<span>${group() ? "Live race" : `Live duel${them() ? " with " : ""}`}</span>`;
     if (!group() && them()) { const n = el("span", "live-result__name"); setCodename(n, them().handle, them().rank || undefined); eyebrow.append(n); }
+    if (S.watching > 0) eyebrow.append(watchingSpan(S.watching));
     verdict = el("p", "ranked-result__verdict");
     verdict.id = `${P}-verdict`;
     verdict.setAttribute("role", "status");

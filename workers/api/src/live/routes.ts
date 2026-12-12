@@ -3,6 +3,7 @@ import { authenticate, requireUser } from "../auth/session.js";
 import { DAY_MS, b64url, hmacSha256, isoIn, nowIso, timingSafeEqual, b64urlText, textFromB64url } from "../crypto.js";
 import { NO_STORE, limitClient, limitUser, readJsonObject, userIdByHandle } from "../social/common.js";
 import { areFriends, blockedEitherWay, prefsOf, putNotice, spendSend } from "../social/inbox.js";
+import { ensureDefaults, optedOut, setOptOut } from "../social/defaults.js";
 import { pictureFor } from "../social/pictures.js";
 import { ranksByHandle } from "../social/ranks.js";
 import { ensureOpenDuels } from "../social/open-duels.js";
@@ -42,6 +43,14 @@ import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendD
      POST /live/guest { code } -> { token, handle, expiresAt }
        A codename and a signed token for a signed-out visit, good for two
        hours, for one room.
+     GET and PUT /live/watch -> { on }
+       (L5, release 506.) Let others watch my races, on from the start (an
+       opt_outs row, live_watch, only when turned off). Off, every room the
+       person makes starts with Open to watch off, and its lobby switch
+       cannot turn it on.
+     GET /live/race/<code>?w=1 (a socket), signed out and with no token
+       (L5): a watcher, who has no seat, takes none of the day's guest
+       joins and can only watch.
 
    While LIVE_ON is not "1" every one of these answers as an unknown route
    does (B17): `route` returns null and index.ts falls through to its 404. */
@@ -128,7 +137,10 @@ async function make(request: Request, env: Env, ctx: ExecutionContext): Promise<
        one costs one of the day's rooms. */
     await spendDaily(env, "u:" + user.id, "live_room", liveCaps(env).rooms, `You can open ${liveCaps(env).rooms} live races a day. Try again tomorrow, or use the recorded duel.`);
   }
-  const made = await room.open({ code, kind: kind as "duel" | "group", cap: seats, board: duel.board, maker: "u:" + user.id });
+  /* Open to watch starts on, unless the maker turned off Let others watch
+     my races (L5). */
+  const watch = !(await optedOut(env, user.id, "live_watch"));
+  const made = await room.open({ code, kind: kind as "duel" | "group", cap: seats, board: duel.board, maker: "u:" + user.id, watch });
   if (!made.ok) throw notOpen();
   return json({ code, kind, seats: there.open ? there.cap : seats, board: duel.board }, request, env, { headers: NO_STORE });
 }
@@ -138,7 +150,12 @@ async function socket(request: Request, env: Env, ctx: ExecutionContext, rawCode
   assertSocketOrigin(request, env);
   await limitClient(env, request);
   const code = cleanCode(rawCode);
-  const who = await whoIs(env, request, ctx, code, new URL(request.url).searchParams.get("g"));
+  const q = new URL(request.url).searchParams;
+  let who = await whoIs(env, request, ctx, code, q.get("g"));
+  /* A signed-out visitor who only watches needs no token and takes no seat
+     and none of the day's guest joins (L5). The room never gives a "w:"
+     key a seat. */
+  if (!who && q.get("w") === "1") who = { key: "w:" + b64url(crypto.getRandomValues(new Uint8Array(9))), user: "", handle: "Watcher", guest: false };
   if (!who) throw new HttpError(401, "unauthenticated", "Sign in, or join from the race's link.");
   const duel = await duelOf(env, code);
   if (!duel) throw notOpen();
@@ -257,6 +274,23 @@ async function guest(request: Request, env: Env): Promise<Response> {
   return json({ token: await signGuest(env, g), handle: g.h, expiresAt: new Date(exp).toISOString() }, request, env, { headers: NO_STORE });
 }
 
+/* GET and PUT /live/watch: Let others watch my races, on from the start. */
+async function getWatch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  return json({ on: !(await optedOut(env, user.id, "live_watch")) }, request, env, { headers: NO_STORE });
+}
+async function setWatch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const body = await readJsonObject(request, 256, "Too much to save.");
+  if (Object.keys(body).some((k) => k !== "on") || typeof body.on !== "boolean") throw new HttpError(400, "bad_watch", "It is on or off.");
+  await ensureDefaults(env);
+  await setOptOut(env, user.id, "live_watch", !body.on).run();
+  return json({ on: body.on }, request, env, { headers: NO_STORE });
+}
+
 /* The one entry index.ts calls. null: not a live route, or live races are
    off, and the caller answers its ordinary 404. */
 export async function route(request: Request, env: Env, ctx: ExecutionContext, pathname: string): Promise<Response | null> {
@@ -267,6 +301,8 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   if (m === "POST" && parts.length === 2 && parts[1] === "race") return make(request, env, ctx);
   if (m === "POST" && parts.length === 2 && parts[1] === "guest") return guest(request, env);
   if (m === "GET" && parts.length === 2 && parts[1] === "status") return status(request, env);
+  if (parts.length === 2 && parts[1] === "watch" && m === "GET") return getWatch(request, env, ctx);
+  if (parts.length === 2 && parts[1] === "watch" && m === "PUT") return setWatch(request, env, ctx);
   if (parts[1] === "race" && parts.length === 3 && m === "GET") {
     return request.headers.get("Upgrade") === "websocket" ? socket(request, env, ctx, parts[2]!) : facts(request, env, parts[2]!);
   }

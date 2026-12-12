@@ -18,13 +18,14 @@ export const PROTOCOL = 1;
 
 /* B12's two lists, in the plan's order. The gate (scripts/check-live.mjs)
    pins both against the plan. */
-export const CLIENT_TYPES = Object.freeze(["hello", "sync", "ready", "start", "p", "done", "say", "mute", "again", "away", "snap", "leave"]);
-export const SERVER_TYPES = Object.freeze(["room", "sync", "seat", "start", "p", "say", "fin", "result", "again", "err"]);
+export const CLIENT_TYPES = Object.freeze(["hello", "sync", "ready", "start", "p", "done", "say", "mute", "again", "away", "snap", "leave", "watch", "sit"]);
+export const SERVER_TYPES = Object.freeze(["room", "sync", "seat", "start", "p", "say", "fin", "result", "again", "watching", "err"]);
 
 /* Why a socket is about to close, or why a message was refused (B8, B12). */
 export const ERR_CODES = Object.freeze([
   "bad_message", "too_big", "rate", "too_many_bad", "version", "not_open", "full", "closed",
   "watching", "not_racing", "taken_over", "lobby_timeout", "not_counted", "blocked", "busy", "not_maker", "too_few",
+  "no_watch", "no_seat", "locked",
 ]);
 
 export const KINDS = Object.freeze(["duel", "group"]);
@@ -57,6 +58,10 @@ const CLIENT = {
   away: { on: isBool },
   snap: {},
   leave: {},
+  /* L5 (watching): the maker's Open to watch switch, and a watcher's ask
+     for a free seat. */
+  watch: { on: isBool },
+  sit: {},
 };
 
 const seatRow = (v) => !!v && typeof v === "object" && exact(v, {
@@ -77,6 +82,10 @@ const SERVER = {
     seats: (v) => Array.isArray(v) && v.length <= MAX_SEAT + 1 && v.every(seatRow),
     "maker?": (v) => isInt(v, 0, MAX_SEAT),
     watching: (v) => isInt(v, 0, 1000), board: (v) => typeof v === "string" && v.length <= 40,
+    /* L5: whether the race is open to watch; and, for a race already under
+       way, the text's seed and the start time on the room's clock, so a
+       person who arrives late can draw it (the start message, again). */
+    "watch?": isBool, "seed?": (v) => isInt(v, 0, 4294967295), "at?": (v) => typeof v === "number" && Number.isFinite(v),
   },
   sync: { c: (v) => typeof v === "number" && Number.isFinite(v), s: (v) => typeof v === "number" && Number.isFinite(v) },
   seat: { n: (v) => isInt(v, 0, MAX_SEAT), "join?": seatRow, "ready?": isBool, "here?": isBool, "away?": isBool, "left?": (v) => v === true, "maker?": (v) => v === true },
@@ -86,6 +95,7 @@ const SERVER = {
   fin: { n: (v) => isInt(v, 0, MAX_SEAT), ms: (v) => isInt(v, 0, MAX_MS) },
   result: { list: (v) => Array.isArray(v) && v.length <= MAX_SEAT + 1 && v.every(resultRow) },
   again: { n: (v) => isInt(v, 0, MAX_SEAT) },
+  watching: { count: (v) => isInt(v, 0, 1000) },
   err: { code: (v) => ERR_CODES.includes(v) },
 };
 
