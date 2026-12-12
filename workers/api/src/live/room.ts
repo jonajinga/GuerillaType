@@ -48,14 +48,20 @@ type Race = {
   code: string; kind: "duel" | "group"; cap: number; board: string; maker: string;
   state: "lobby" | "countdown" | "finished"; seed: number; at: number; clock: number; chars: number;
   round: number; raceId: string; madeAt: number; endedAt: number;
+  /* L5: Open to watch (B4). `watch` is the maker's switch, on to begin
+     with; `lock` is the maker's Let others watch my races, off in Settings,
+     which keeps the switch from being turned on in this room. A room made
+     before L5 has neither, and reads as open. */
+  watch?: boolean; lock?: boolean;
 };
+const canWatch = (r: Race) => r.watch !== false;
 type Seat = {
   n: number; key: string; user: string; handle: string; pic: string | null; rank: number | null; guest: number;
   token_hash: string; ready: number; away: number; racer: number; state: string; again: number;
   first_at: number | null; last_at: number | null; gone_at: number | null; wpm: number | null; acc: number | null; ms: number | null;
 };
 export type SeatView = { n: number; handle: string; pic: string | null; rank: number | null; guest: boolean; ready: boolean; here: boolean; away: boolean };
-export type Joined = { code: string; kind: "duel" | "group"; cap: number; board: string; maker: string };
+export type Joined = { code: string; kind: "duel" | "group"; cap: number; board: string; maker: string; watch?: boolean };
 
 const send = (ws: WebSocket, data: unknown) => { try { ws.send(JSON.stringify(data)); } catch { /* gone */ } };
 const DONE_STATES = ["counted", "not counted", "did not finish"];
@@ -154,8 +160,13 @@ export class RaceRoom extends DurableObject<Env> {
     const me = att.role === "seat" ? att.n : -1;
     const seats = this.seats().filter((s) => me < 0 || s.n === me || !this.hidden(me, s.n)).map((s) => this.view(s));
     const maker = r.kind === "group" ? this.seatByKey(r.maker)?.n : undefined;
+    /* A race already under way sends what a late arrival needs to draw it:
+       the seed (the board is above) and the start time on the room's clock.
+       The text itself is never sent. */
+    const under = r.state === "countdown";
     return {
-      t: "room", kind: r.kind, state: this.phase(r), board: r.board, watching: this.watching(),
+      t: "room", kind: r.kind, state: this.phase(r), board: r.board, watching: this.watching(), watch: canWatch(r),
+      ...(under ? { seed: r.seed, at: r.at } : {}),
       ...(maker !== undefined ? { maker } : {}),
       you: att.role === "seat" ? { n: att.n, token: await this.tokenFor(r, att.key) } : null,
       seats,
@@ -172,6 +183,25 @@ export class RaceRoom extends DurableObject<Env> {
         send(ws, { t: "p", n, ...p });
       }
     }
+    /* A watcher who arrives after the finish sees the results. */
+    if (r && att.role === "watch" && r.state === "finished" && r.round > 0) send(ws, { t: "result", list: this.resultList() });
+  }
+
+  /* The count of watchers, to the sockets that may see it: everyone while
+     no race is under way; during one, the watchers and the seats that sit
+     the round out, and no racer, whose screen holds nothing but the race
+     (B3). */
+  private told = -1;
+  private announceWatching(except?: WebSocket, closing = false, force = false) {
+    const r = this.race();
+    if (!r) return;
+    /* A watcher who leaves is counted once, whether it said so or just went. */
+    const n = closing ? this.watching(except) : this.watching();
+    if (!force && n === this.told) return;
+    this.told = n;
+    const under = this.phase(r) === "countdown" || this.phase(r) === "racing";
+    const racers = new Set(under ? this.seats().filter((s) => s.racer).map((s) => s.n) : []);
+    this.fanout({ t: "watching", count: n }, null, except, (a) => a.role === "watch" || (a.role === "seat" && !racers.has(a.n)));
   }
 
   private err(ws: WebSocket, code: string, close = 0) {
@@ -200,19 +230,20 @@ export class RaceRoom extends DurableObject<Env> {
     this.setRace({
       code: init.code, kind: init.kind, cap, board: init.board, maker: init.maker, state: "lobby",
       seed: 0, at: 0, clock: 0, chars: 0, round: 0, raceId: "", madeAt: now, endedAt: 0,
+      watch: init.watch !== false, lock: init.watch === false,
     });
     await this.ctx.storage.setAlarm(now + LOBBY_ALONE_MS);
     return { ok: true, made: true };
   }
 
   /* The public facts for the page (GET /live/race/<code>). */
-  async facts(): Promise<{ open: boolean; kind: string | null; state: string | null; seats: number; cap: number; here: number; watching: number }> {
+  async facts(): Promise<{ open: boolean; kind: string | null; state: string | null; seats: number; cap: number; here: number; watching: number; watch: boolean }> {
     const r = this.race();
-    if (!r || r.state === "finished") return { open: false, kind: r?.kind ?? null, state: r ? this.phase(r) : null, seats: 0, cap: r?.cap ?? 0, here: 0, watching: 0 };
+    if (!r || r.state === "finished") return { open: false, kind: r?.kind ?? null, state: r ? this.phase(r) : null, seats: 0, cap: r?.cap ?? 0, here: 0, watching: r ? this.watching() : 0, watch: r ? canWatch(r) : false };
     const seats = this.seats();
     return {
       open: this.phase(r) === "lobby", kind: r.kind, state: this.phase(r), seats: seats.length, cap: r.cap,
-      here: seats.filter((s) => this.isHere(s.n)).length, watching: this.watching(),
+      here: seats.filter((s) => this.isHere(s.n)).length, watching: this.watching(), watch: canWatch(r),
     };
   }
 
@@ -323,6 +354,8 @@ export class RaceRoom extends DurableObject<Env> {
       case "done": return this.onDone(ws, att, r, msg.ms as number);
       case "say": return this.onSay(ws, att, msg.k as number);
       case "again": return this.onAgain(ws, att, r);
+      case "watch": return this.onWatch(ws, att, r, !!msg.on);
+      case "sit": return this.onSit(ws, att, r);
     }
   }
 
@@ -342,6 +375,7 @@ export class RaceRoom extends DurableObject<Env> {
             x.att.role = "watch"; x.att.n = -1; x.ws.serializeAttachment(x.att);
             this.err(x.ws, "taken_over");
             await this.sendRoom(x.ws, x.att);
+            this.announceWatching(ws);
           }
         }
         att.role = "seat"; att.n = mine.n;
@@ -352,29 +386,65 @@ export class RaceRoom extends DurableObject<Env> {
         return;
       }
       const seats = this.seats();
-      const free = this.phase(r) === "lobby" && seats.length < r.cap;
-      if (free) {
-        const taken = new Set(seats.map((s) => s.n));
-        let n = 0;
-        while (taken.has(n)) n++;
-        const tok = await this.tokenFor(r, att.key);
-        this.run(
-          `INSERT INTO seat (n, key, user, handle, pic, rank, guest, token_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-          n, att.key, att.user, att.handle, att.pic, att.rank, att.guest ? 1 : 0, await sha256Hex(tok),
-        );
-        att.role = "seat"; att.n = n;
-        ws.serializeAttachment(att);
-        await this.hideBlocked(n, att.user);
-        await this.sendRoom(ws, att);
-        const s = this.seatByN(n)!;
-        this.fanout({ t: "seat", n, join: this.view(s) }, n, ws);
-        return;
-      }
+      const free = this.phase(r) === "lobby" && seats.length < r.cap && !att.key.startsWith("w:");
+      if (free) { await this.takeSeat(ws, att, r); return; }
+      /* Everyone else watches (B4): a late arrival, a full room, a seat
+         not ready at Start. */
+      if (!canWatch(r)) { this.err(ws, "no_watch", 4403); return; }
       if (this.watching(ws) >= WATCHERS) { this.err(ws, "full", 4409); return; }
       att.role = "watch";
       ws.serializeAttachment(att);
       await this.sendRoom(ws, att);
+      this.announceWatching(ws);
     });
+  }
+
+  /* A free seat for this socket (a hello into a lobby, or a watcher's
+     sit). */
+  private async takeSeat(ws: WebSocket, att: Att, r: Race) {
+    const seats = this.seats();
+    const taken = new Set(seats.map((s) => s.n));
+    let n = 0;
+    while (taken.has(n)) n++;
+    const tok = await this.tokenFor(r, att.key);
+    this.run(
+      `INSERT INTO seat (n, key, user, handle, pic, rank, guest, token_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      n, att.key, att.user, att.handle, att.pic, att.rank, att.guest ? 1 : 0, await sha256Hex(tok),
+    );
+    const was = att.role;
+    att.role = "seat"; att.n = n;
+    ws.serializeAttachment(att);
+    await this.hideBlocked(n, att.user);
+    await this.sendRoom(ws, att);
+    const s = this.seatByN(n)!;
+    this.fanout({ t: "seat", n, join: this.view(s) }, n, ws);
+    if (was === "watch") this.announceWatching(ws);
+  }
+
+  /* sit (L5): a watcher asks for a free seat, in the lobby or after the
+     finish. Not a strike when it cannot have one. */
+  private async onSit(ws: WebSocket, att: Att, r: Race) {
+    if (att.role !== "watch") { this.err(ws, "no_seat"); return; }
+    const phase = this.phase(r);
+    if (phase === "countdown" || phase === "racing") { this.err(ws, "busy"); return; }
+    if (att.key.startsWith("w:") || this.seatByKey(att.key) || this.seats().length >= r.cap) { this.err(ws, "no_seat"); return; }
+    await this.ctx.blockConcurrencyWhile(async () => { await this.takeSeat(ws, att, r); });
+  }
+
+  /* watch (L5): the maker's Open to watch switch. Turned off, the watchers
+     already here are told and let go. Not while a race is under way, since
+     nothing on a racer's screen changes then. */
+  private async onWatch(ws: WebSocket, att: Att, r: Race, on: boolean) {
+    if (att.role !== "seat") { this.err(ws, "watching"); return; }
+    const me = this.seatByN(att.n);
+    if (!me || me.key !== r.maker) { this.err(ws, "not_maker"); return; }
+    const phase = this.phase(r);
+    if (phase === "countdown" || phase === "racing") { this.err(ws, "busy"); return; }
+    if (on && r.lock) { this.err(ws, "locked"); return; }
+    if (canWatch(r) === on) return;
+    this.setRace({ watch: on });
+    if (!on) for (const x of this.socks()) if (x.att.role === "watch") this.err(x.ws, "no_watch", 4403);
+    for (const x of this.socks()) if (x.att.role === "seat") await this.sendRoom(x.ws, x.att);
   }
 
   /* Two people of whom one blocked the other may both be seated, and the
@@ -470,6 +540,7 @@ export class RaceRoom extends DurableObject<Env> {
       }
     }
     try { ws.close(1000, "left"); } catch { /* gone */ }
+    if (att.role === "watch") this.announceWatching(ws, true);
   }
 
   private onMute(ws: WebSocket, att: Att, n: number, on: boolean) {
@@ -622,18 +693,24 @@ export class RaceRoom extends DurableObject<Env> {
 
   /* The results, from the replays, listed best first: counted by speed,
      then not counted, then did not finish. */
+  private resultList() {
+    const order = (st: string) => (st === "counted" ? 0 : st === "not counted" ? 1 : 2);
+    return this.seats().filter((s) => s.racer)
+      .sort((a, b) => order(a.state) - order(b.state) || (b.wpm ?? 0) - (a.wpm ?? 0) || (a.ms ?? 0) - (b.ms ?? 0) || a.n - b.n)
+      .map((s, idx) => ({ n: s.n, place: idx + 1, wpm: s.wpm ?? 0, acc: s.acc ?? 0, ms: s.ms ?? 0, state: s.state }));
+  }
+
   private async finish() {
     const r = this.race()!;
     const racers = this.seats().filter((s) => s.racer);
     for (const s of racers) if (!DONE_STATES.includes(s.state)) this.run(`UPDATE seat SET state = 'did not finish' WHERE n = ?`, s.n);
-    const order = (st: string) => (st === "counted" ? 0 : st === "not counted" ? 1 : 2);
-    const list = this.seats().filter((s) => s.racer)
-      .sort((a, b) => order(a.state) - order(b.state) || (b.wpm ?? 0) - (a.wpm ?? 0) || (a.ms ?? 0) - (b.ms ?? 0) || a.n - b.n)
-      .map((s, idx) => ({ n: s.n, place: idx + 1, wpm: s.wpm ?? 0, acc: s.acc ?? 0, ms: s.ms ?? 0, state: s.state }));
+    const list = this.resultList();
     this.run(`UPDATE seat SET again = 0, ready = 0`);
     this.setRace({ state: "finished", endedAt: this.now() });
     await this.ctx.storage.setAlarm(this.now() + CLEAR_AFTER_MS);
     this.fanout({ t: "result", list }, null);
+    /* The race is over: racers see who watched. */
+    this.announceWatching(undefined, false, true);
     const raceId = r.raceId;
     const placed = list.filter((x) => x.state === "counted").map((x) => ({ x, s: racers.find((s) => s.n === x.n)! }));
     this.ctx.waitUntil((async () => {
@@ -662,6 +739,7 @@ export class RaceRoom extends DurableObject<Env> {
   async webSocketClose(ws: WebSocket, code: number): Promise<void> {
     try { ws.close(code === 1005 || code === 1006 ? 1000 : code, "closed"); } catch { /* already closed */ }
     const att = ws.deserializeAttachment() as Att | null;
+    if (att && att.role === "watch") { this.announceWatching(ws, true); return; }
     if (!att || att.role !== "seat") return;
     if (this.isHere(att.n, ws)) return;
     this.run(`UPDATE seat SET gone_at = ? WHERE n = ?`, this.now(), att.n);

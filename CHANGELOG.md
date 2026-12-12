@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 506: Watching a live race (2026-12-12)
+
+First half of L5 of live races (`plans/duels-and-live-races.md`, Part B, B4, B19). Watching only; replays are a later release. No migration (the switch is an `opt_outs` row, `live_watch`, no row meaning on). No Worker setting.
+
+- Who watches: a person who opens the link after the race has started, who arrives when every seat is taken, or whose seat (a group's) was not ready at Start. The room already held up to 20 watchers; it now sends a late arrival what it needs to draw a race under way: `room` carries `seed` and `at` (the start on the room's clock) while a race is on, and `watch` (whether it is open to watch). A watcher who arrives after the finish is sent the `result` list from the seats. A new server message `watching { count }` tells the lobby and the finish how many watch, and the watchers always; it is not sent to a racer during a race, so the race screen holds nothing new (B3).
+- Two new browser messages: `watch { on }`, the maker's Open to watch switch (refused `not_maker`, `busy` during a race, and `locked` when the maker turned off Let others watch my races), and `sit`, a watcher's ask for a free seat in the lobby or after the finish (refused `no_seat`, or `busy` in a race). A new refusal, `no_watch`, closes a socket (code 4403) that cannot watch: an arrival to a race that is not open to watch, and every watcher already there when the maker turns the switch off.
+- Signed out: a visitor with no guest token may open the socket with `?w=1` and watch. The room never gives that socket a seat, and no guest join is spent. Take a seat then asks for a guest codename (one of the day's joins) and opens the socket again.
+- Let others watch my races: `GET` and `PUT /live/watch`, an `opt_outs` row `live_watch`, shown in Settings under Privacy. Read when the room is made: off, the room starts with Open to watch off and locked.
+- The page: a watcher's view is drawn by hand (`live/watch-view.js`): the text, each racer's cursor with its picture on the letter reached, the place list, the eye and "N watching" in the header, Take a seat and Leave. A racer sees the count in the lobby and at the finish and never in the race. A seat sitting a group round out watches that round. `/d/<code>` offers Watch the race while a race is under way.
+- Privacy page and guide: the sentence of B16 on watching, the live paragraph now says positions go to the others in the race and to anyone watching, and a guide paragraph on watching.
+
 ## Release 505: The live group race (2026-12-12)
 
 L4 of live races (`plans/duels-and-live-races.md`, Part B, B19). No Worker setting and no migration.

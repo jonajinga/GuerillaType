@@ -43,9 +43,9 @@ const SYNC_GAP_MS = 600;
 const POSITION_PER_SECOND = 3;
 /* Close codes after which the socket is not opened again: not open, too
    many bad messages, too big, a bad message, and a clean leave. */
-const FINAL = new Set([1000, 4400, 4404, 4408, 4413]);
+const FINAL = new Set([1000, 4400, 4403, 4404, 4408, 4413]);
 /* What the room says before it closes a socket for good. */
-const FINAL_ERR = new Set(["not_open", "lobby_timeout", "closed", "too_many_bad", "too_big", "blocked", "full"]);
+const FINAL_ERR = new Set(["not_open", "lobby_timeout", "closed", "too_many_bad", "too_big", "blocked", "full", "no_watch"]);
 
 export function createLiveClient({ code, url, WebSocketImpl, storage = null }) {
   const Sock = WebSocketImpl || WebSocket;
@@ -172,6 +172,9 @@ export function createLiveClient({ code, url, WebSocketImpl, storage = null }) {
     again: () => write({ t: "again" }),
     away: (on) => write({ t: "away", on: !!on }),
     snap: () => write({ t: "snap" }),
+    /* L5: the maker's Open to watch switch, and a watcher's ask for a seat. */
+    watch: (on) => write({ t: "watch", on: !!on }),
+    sit: () => write({ t: "sit" }),
     leave() {
       write({ t: "leave" });
       api.close();

@@ -472,14 +472,23 @@ function takerView(d) {
   type.hidden = false;
 }
 
-/* Is a live room open for this code? Quiet: a service with live races off
-   answers 404, and the page is as it was. */
-async function liveRoom(code) {
+/* What the live room says of this code. Quiet: a service with live races
+   off answers 404, and the page is as it was. */
+async function liveFacts(code) {
   if (!code) return null;
-  try {
-    const f = await (await import("../net/live-api.js")).getLiveFacts(code);
-    return f && f.open === true ? f : null;
-  } catch { return null; }
+  try { return (await (await import("../net/live-api.js")).getLiveFacts(code)) || null; } catch { return null; }
+}
+/* A race under way or just over, open to watch (L5): the link offers to
+   watch it. */
+const watchable = (f) => !!f && f.open === false && f.watch === true && ["countdown", "racing", "finished"].includes(f.state);
+function watchRace(code, f) {
+  const a = $("od-join");
+  a.href = `/practice/?live=${encodeURIComponent(code)}`;
+  a.textContent = f.state === "finished" ? "See the results" : "Watch the race";
+  a.removeAttribute("aria-label");
+  a.hidden = false;
+  const n = Math.max(0, Number(f.watching) || 0);
+  status(n > 0 ? `${n} watching.` : "");
 }
 function joinRace(code, f) {
   const a = $("od-join");
@@ -494,9 +503,17 @@ async function boot() {
   const raw = decodeURIComponent(location.pathname.replace(/^\/d\/?/, "").replace(/\/$/, ""));
   if (!raw) { await listView(); return; }
   const code = normalizeInvite(raw);
-  const room = await liveRoom(code);
+  const facts = await liveFacts(code);
+  const room = facts && facts.open === true ? facts : null;
   let d = null;
   try { if (code) d = await (await api()).getOpenDuel(code); } catch { d = null; }
+  if (watchable(facts) && !(d && d.mine)) {
+    show(facts.state === "finished" ? "A live race has just ended" : "A live race is under way",
+      "Anyone with this link can watch it.");
+    watchRace(code, facts);
+    $("od-join").focus();
+    return;
+  }
   if (room) {
     /* The lobby is this page's one action, above what it shows today. */
     show("A live race is waiting", room.kind === "group" ? "Everyone in the race types the same text at the same time." : "Both of you type the same text at the same time.");

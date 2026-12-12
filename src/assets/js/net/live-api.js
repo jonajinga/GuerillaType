@@ -18,7 +18,7 @@ export const makeLiveRace = (code) => apiFetch("/live/race", { method: "POST", b
 export const makeLiveGroup = (code) => apiFetch("/live/race", { method: "POST", body: JSON.stringify({ code, kind: "group", seats: 8 }) });
 /* POST /live/race/<code>/ask { to } -> { ok }: one inbox notice to a friend. */
 export const askLiveRace = (code, to) => apiFetch(`/live/race/${enc(code)}/ask`, { method: "POST", body: JSON.stringify({ to }) });
-/* GET /live/race/<code> -> { open, kind, state, seats, cap, here, watching } */
+/* GET /live/race/<code> -> { open, kind, state, seats, cap, here, watching, watch } */
 export const getLiveFacts = (code) => apiFetch(`/live/race/${enc(code)}`, { quiet: true, anonymous: true });
 /* POST /live/race/<code>/run { log, g? } -> { ok, wpm, acc, ms }; `g` is a
    guest's token (L3), for a signed-out visit. */
@@ -29,11 +29,18 @@ export const sendLiveRun = (code, log, g) => apiFetch(`/live/race/${enc(code)}/r
    day's joins for a signed-out browser. */
 export const joinLiveAsGuest = (code) => apiFetch("/live/guest", { method: "POST", quiet: true, anonymous: true, body: JSON.stringify({ code }) });
 
-/* The socket's address; a guest's token rides on it. */
-export function liveSocketUrl(code, guestToken) {
+/* GET and PUT /live/watch -> { on } (L5, release 506): Let others watch my
+   races, on from the start; off, every room the person makes starts closed
+   to watching. */
+export const getLiveWatch = () => apiFetch("/live/watch", { quiet: true });
+export const setLiveWatch = (on) => apiFetch("/live/watch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
+
+/* The socket's address; a guest's token rides on it. `watchOnly` (L5) is a
+   signed-out visitor who only watches: no token, no seat, no guest join. */
+export function liveSocketUrl(code, guestToken, watchOnly = false) {
   const meta = document.querySelector('meta[name="gt-api"]');
   const base = ((meta && meta.getAttribute("content")) || "").replace(/\/$/, "").replace(/^http/, "ws");
-  return `${base}/live/race/${enc(code)}${guestToken ? `?g=${enc(guestToken)}` : ""}`;
+  return `${base}/live/race/${enc(code)}${guestToken ? `?g=${enc(guestToken)}` : watchOnly ? "?w=1" : ""}`;
 }
 
 /* Why a call failed, in the site's words. */

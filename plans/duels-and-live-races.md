@@ -373,12 +373,14 @@ From a browser to the room:
 | `away` | `on` | The tab is hidden, or back |
 | `snap` | | Send me the whole state |
 | `leave` | | Give up the seat |
+| `watch` | `on` | The maker's Open to watch switch (L5) |
+| `sit` | | A watcher asks for a free seat, in the lobby or after the finish (L5) |
 
 From the room to a browser:
 
 | `t` | Keys | Meaning |
 |---|---|---|
-| `room` | `kind`, `state`, `you`, `seats`, `watching`, `board`, and for a group `maker` | The whole state. A seat is `n`, `handle`, `pic`, `rank`, `guest`, `ready`, `here` |
+| `room` | `kind`, `state`, `you`, `seats`, `watching`, `board`, `watch`, and for a group `maker`; and, while a race is under way, `seed` and `at` | The whole state. A seat is `n`, `handle`, `pic`, `rank`, `guest`, `ready`, `here`. `watch` is whether the race is open to watch; `seed` and `at` (the start on the room's clock) are what a late arrival needs to draw a race already under way, with `board`; the text itself is never sent (L5) |
 | `sync` | `c`, `s` | The browser's clock back, and the room's |
 | `seat` | `n` and what changed | Someone joined, left, is ready, is away |
 | `start` | `board`, `seed`, `at` | The text, by board and seed, and the start time on the room's clock |
@@ -387,7 +389,8 @@ From the room to a browser:
 | `fin` | `n`, `ms` | A seat typed the last letter |
 | `result` | `list` of `n`, `place`, `wpm`, `acc`, `ms`, `state` | The replayed results; `state` is counted, not counted or did not finish |
 | `again` | `n` | A seat wants to race again |
-| `err` | `code` | Why a socket is about to close |
+| `watching` | `count` | How many watch. Sent to the lobby, the finish and the watchers, and to no racer during a race (L5) |
+| `err` | `code` | Why a socket is about to close, or why a message was refused. L5 adds `no_watch` (not open to watch; the socket is closed), `no_seat` and `locked` |
 
 Speed is not sent. A listener works it out from `i` and `ms`. The room starts no timer and passes each position on as it arrives, so it can sleep between messages. Keep-alive pings are answered by the socket's automatic reply and do not wake the room.
 
@@ -506,6 +509,8 @@ L2 is built as release 503 with `LIVE_ON` "1" (December 12, 2026): the live duel
 L3 is built as release 504 (December 12, 2026): a signed-out visitor joins a live duel from its link (`/d/<code>` with a room open, or `/practice/?live=<code>`) as a guest, with a codename the service makes for that visit (`POST /live/guest`, the token kept in the tab for its two hours) and the daily limit for a signed-out browser answered in a plain sentence; Say, a pop-up button of the inbox's own phrases (`social/phrases.js`), and a mute button on each other seat's row, in the lobby and at the finish and never in the race (`live/say.js`, `pages/live-run.js`). A guest may send phrases and race again (Q11). A phrase shows under its seat's row for 6 seconds and is said as "<codename>: <phrase>". The Worker changed only in the limit's sentence, now computed from `LIVE_GUEST_DAILY`. Not in it: groups (L4), watching and replays (L5); a guest's run is kept 30 days with the race but nothing plays it yet.
 
 L4 is built as release 505 (December 12, 2026): the live group race, two to eight seats, from the Duel sheet. With Live on, Race several friends turns the friend rows into a choice of two to seven, and Make the race opens a group room (`POST /live/race { kind: "group", seats: 8 }`) and sends each friend the `live_duel` notice, whose sentence ("<codename> asks you to race now.") fits both. A group never starts by itself: the browser message `start` (added to B12; refusals `not_maker`, `too_few`, `busy`) is the maker's, once at least two seats are ready, the maker counting. A seat not ready, or not here, sits the round out and reads "The race has started. You can join the next one."; after a race, Race again is a seat's Ready for the next round and the maker's Start begins it. The lobby lists every seat; the race draws every other cursor on a computer and, on a phone, only the one just ahead and the one just behind; the place list shows every racer, a row each; the finish lists everyone who raced, did-not-finish last, from the replay. A group race adds nothing to a duel record. Where the plan was silent: when a group's maker leaves or is gone, the lowest-numbered seat still here becomes the maker (`room` carries `maker`, a `seat` message with `maker: true` says who changes; the page says "<codename> can start the next race.") and the room closes only when nobody else is here; the ninth person is a watcher, as a third person is in a duel. Not in it: a camp's Races page (today's group race there is a 24-hour recorded race of a group with its own seed and results, `social/group-races.ts`, and a live room is named by an open duel's code and keeps its results in `live_race_runs`, so a Live choice there needs a second result path and is left for a release of its own); watching and replays (L5).
+
+L5, first half, is built as release 506 (December 12, 2026): watching, without replays, which follow in a release of their own. A person who opens the link after the race has started, who comes when every seat is taken, or whose seat in a group was not ready at Start watches; the room sends a late arrival `seed` and `at` with `room`, and a watcher who comes after the finish gets the `result` list. The watcher's page (`live/watch-view.js`) draws the text, every cursor and the place list, with the `eye` and "N watching" in its header; a racer sees the count in the lobby and at the finish and never in the race (`watching`, B12). The maker's lobby switch Open to watch (`watch`, refusals `not_maker`, `busy`, `locked`) and Let others watch my races in Settings under Privacy (`GET` and `PUT /live/watch`, the `opt_outs` row `live_watch`, no migration) close a race to watching; a watcher already there when it is turned off is told and let go (`no_watch`). A watcher takes a free seat after the finish, or in a lobby, with `sit`, and is told the race is full of watchers by `full`. Where the plan was silent: a signed-out visitor watches with `?w=1` on the socket, with no guest codename and none of the day's guest joins, and Take a seat then asks for the codename; a seat sitting a group round out watches that round; the switch is refused while a race is under way, so nothing on a racer's screen changes. Not in it: replays of live races (B4a), `Let others replay my races`.
 
 ### B20. In outline: the live inbox and presence (L6, L7)
 
