@@ -398,6 +398,120 @@ console.log("\n## F3. Replays (L5, second half, release 507)");
   chk(!/tt-lr-replay[^"']*ellipsis/.test(run) && /\.js-replay-open/.test(run), "the replay's page ids keep the tt-lr prefix");
 }
 
+console.log("\n## F4. A race as a video (release 508)");
+{
+  const strip = (t) => t.replace(/\/\*[\s\S]*?\*\//g, "");
+  const rvid = read("src/assets/js/live/race-video.js"), rvidCode = strip(rvid);
+  const rfr = read("src/assets/js/live/race-frames.js"), rfrCode = strip(rfr);
+  const runv = strip(read("src/assets/js/share/run-video.js"));
+  const rview = read("src/assets/js/live/replay-view.js"), rviewCode = strip(rview);
+  const sh = strip(read("src/assets/js/share/share.js"));
+  const priv = read("src/privacy.md");
+  const guide = read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md");
+  const plan = read("plans/duels-and-live-races.md");
+  const rt = strip(read("workers/api/src/live/routes.ts"));
+  /* One recorder, one encoder choice, one timing: the run's video's. */
+  chk(/export async function recordCanvas\(/.test(runv) && /await recordCanvas\(\{ canvas, draw, totalMs, support, onProgress \}\)/.test(runv) && /new MediaRecorder\(/.test(runv), "the run's video records through recordCanvas, which is the one recorder");
+  chk(/import \{ recordCanvas \} from "\.\.\/share\/run-video\.js"/.test(rvidCode) && /recordCanvas\(\{/.test(rvidCode) && !/MediaRecorder|captureStream/.test(rvidCode + rfrCode), "the race's video calls recordCanvas, and writes no second recorder");
+  chk(/videoSupport\(\)/.test(rvidCode) && /signal/.test(rvidCode) && /signal && signal\.aborted/.test(runv) && /name = "AbortError"/.test(runv), "it asks the run's video's support test, and Cancel is an abort signal that stops the recorder");
+  chk(/from "\.\.\/share\/video-common\.js"/.test(rfrCode) && /export \{ FPS, INTRO_MS, TYPING_MS_MAX, RESULT_MS, videoTiming \}/.test(runv) && /wrapLines as wrap/.test(runv), "timing and wrapping are shared with the run's video, which re-exports them");
+  chk(/from "\.\/replay-plan\.js"/.test(rfrCode) && /positionAt\(r\.tl, t\)/.test(rfrCode) && /standings\(racers, t, total\)/.test(rfrCode) && !/new HeadlessRun|TypingEngine/.test(rfrCode + rvidCode), "every frame is worked out from replay-plan.js, and no second engine is written");
+  chk(!/\b(fetch|WebSocket|XMLHttpRequest|localStorage)\b/.test(rfrCode + rvidCode) && !/\bfetch\(/.test(rviewCode), "the video reads no network and keeps nothing");
+  chk(/videoWhy\(support\.reason, "race"\)/.test(rviewCode) && /export function videoWhy\(reason, what = "run"\)/.test(sh) && /This browser cannot record video, so it cannot make one of this \$\{what\}\. The link still works\./.test(sh) && /export function videoFileName\(v, what = "run"\)/.test(sh), "a browser that cannot record gets the run's sentence, for a race");
+  chk(/icon\("video"\)/.test(rviewCode) && /<span>Make a video<\/span>/.test(rviewCode) && /"Cancel"/.test(rviewCode) && /"Video of the race"/.test(rviewCode) && /"Size of the video"/.test(rviewCode) && /aria-label", "Making the video"/.test(rviewCode.replace(/\s+/g, " ").replace('setAttribute("aria-label", "Making the video")', 'aria-label", "Making the video"')), "Make a video has the share sheet's words and icon, a group with a name, Cancel, and a named progress");
+  chk(/role", "status"/.test(rviewCode) && /q > lastQuarter/.test(rviewCode) && /cancel\.focus\(/.test(rviewCode) && /make\.focus\(/.test(rviewCode) && /saveBtn\.focus\(/.test(rviewCode), "progress is said at each quarter and not on each frame, and focus goes to Cancel, back to Make a video, and to Save");
+  /* The pure half, run in node. */
+  const fr = await import(pathToFileURL(join(ROOT, "src/assets/js/live/race-frames.js")).href).catch((e) => ({ error: e }));
+  const rp = await import(pathToFileURL(join(ROOT, "src/assets/js/live/replay-plan.js")).href).catch((e) => ({ error: e }));
+  const vc = await import(pathToFileURL(join(ROOT, "src/assets/js/share/video-common.js")).href).catch((e) => ({ error: e }));
+  if (fr.error || rp.error || vc.error) chk(false, "race-frames.js loads in node", String(fr.error || rp.error || vc.error).slice(0, 200));
+  else {
+    const tl = (times, cursors, wrong) => ({ times, cursors, wrong: wrong || times.map(() => false), end: times[times.length - 1], length: cursors[cursors.length - 1] });
+    const TEXT = "abcdefghij";
+    const mk = () => ({
+      A: { n: 1, handle: "CedarHeron11", place: 1, wpm: 90, length: 10, rank: null, pic: null, you: true, tl: tl([0, 100, 200, 300], [1, 4, 8, 10]) },
+      B: { n: 2, handle: "BrassKestrel22", place: 2, wpm: 60, length: 10, rank: null, pic: "x", you: false, tl: tl([0, 150, 400, 500], [2, 3, 9, 10], [false, true, false, false]) },
+      C: { n: 3, handle: "A racer", place: 3, wpm: 40, length: 10, rank: null, pic: null, you: false, tl: null },
+    });
+    /* A context that writes down what is painted. */
+    const rec = () => {
+      const calls = [];
+      const c = {
+        calls, font: "", fillStyle: "", textAlign: "left", textBaseline: "alphabetic", globalAlpha: 1,
+        measureText: (t) => ({ width: String(t).length * (Number(/(\d+)px/.exec(c.font)?.[1]) || 10) * 0.6 }),
+        fillRect: (...a) => calls.push({ op: "rect", a, fill: c.fillStyle }),
+        fillText: (t, x, y) => calls.push({ op: "text", t: String(t), x, y, font: c.font, align: c.textAlign }),
+        beginPath() {}, arc: (...a) => calls.push({ op: "arc", a }), fill() {}, drawImage() {},
+      };
+      return c;
+    };
+    const sizes = { wide: [1280, 720], square: [720, 720], story: [720, 1280] };
+    chk(JSON.stringify(Object.fromEntries(Object.entries(fr.SIZES).map(([k, v]) => [k, [v.w, v.h]]))) === JSON.stringify(sizes) && fr.SIZE_IDS.join() === "wide,square,story", "the video comes in the share sheet's three sizes: Wide, Square and Story");
+    const { A, B, C } = mk();
+    const planAll = fr.planOf({ racers: [A, B, C], text: TEXT });
+    chk(planAll.total === 500 && planAll.timing.speed === 1 && planAll.timing.typingMs === 500 && planAll.timing.label === null && planAll.timing.totalMs === vc.INTRO_MS + 500 + vc.RESULT_MS, "the video's length is the replay's shared clock, in real time up to 20 seconds, then the result held", JSON.stringify(planAll.timing));
+    for (const sizeId of ["wide", "square", "story"]) {
+      const geo = fr.geometry({ sizeId, text: TEXT, adv: 18, count: 3 });
+      chk(geo.w === sizes[sizeId][0] && geo.h === sizes[sizeId][1] && geo.textBox.x + geo.textBox.w <= geo.w && geo.listBox.x + geo.listBox.w <= geo.w && geo.listBox.y + geo.listBox.h <= geo.h, `${sizeId}: the text and the list sit inside the frame`, JSON.stringify([geo.w, geo.h, geo.textBox, geo.listBox]));
+      /* Midway: the replay's own positions, and its own list. */
+      let worst = "";
+      for (const v of [0, 400, 500, 520, 620, 720, 760, 800, 900, 1000, 1100, 1500]) {
+        const f = fr.frameAt(planAll, v);
+        const t = f.t;
+        const want = [A, B].map((r) => ({ n: r.n, chars: t >= 500 ? 10 : rp.positionAt(r.tl, t).chars, wrong: t < 500 && rp.positionAt(r.tl, t).wrong }));
+        if (JSON.stringify(f.cursors) !== JSON.stringify(want) || JSON.stringify(f.rows) !== JSON.stringify(rp.standings(planAll.racers, t, 500))) worst = `v=${v} t=${t}`;
+      }
+      chk(worst === "", `${sizeId}: every frame's cursors and place list are replay-plan.js's own at that time`, worst);
+      const mid = fr.frameAt(planAll, vc.INTRO_MS + 220);
+      const c1 = rec();
+      fr.drawFrame(c1, geo, mid, planAll, { sans: "S", mono: "M", mark: null });
+      const texts = c1.calls.filter((x) => x.op === "text").map((x) => x.t);
+      const bar = (chars, fillStyle) => c1.calls.some((x) => x.op === "rect" && x.a[0] === geo.textBox.x + chars * 18 - 1 && x.a[1] === geo.textBox.y + 2 && x.a[2] === (fillStyle === "#B3261E" ? 5 : 3) && x.a[3] === geo.fs + 6 && x.fill === fillStyle);
+      chk(mid.t === 220 && mid.rows.map((r) => r.handle).join() === "CedarHeron11,BrassKestrel22" && bar(8, "#111111") && bar(3, "#B3261E"), `${sizeId}: at 0.22 s each cursor's bar stands at its letter (8 and 3), the mistake heavier and red`, JSON.stringify(mid.cursors));
+      chk(texts.includes("CedarHeron11") && texts.includes("BrassKestrel22") && !texts.includes("A racer") && texts.includes("GuerillaType") && texts.includes("guerillatype.com") && texts.includes(mid.clock), `${sizeId}: it names the racers on show, leaves the result-only one for the end, and carries the site's name`, texts.join("|"));
+      /* The end: held on the result, every row, the result's own order. */
+      const endV = vc.INTRO_MS + 500 + vc.RESULT_MS;
+      const end = fr.frameAt(planAll, endV), early = fr.frameAt(planAll, vc.INTRO_MS + 500 + 100);
+      const c2 = rec();
+      fr.drawFrame(c2, geo, end, planAll, { sans: "S", mono: "M", mark: null });
+      const t2 = c2.calls.filter((x) => x.op === "text").map((x) => x.t);
+      chk(end.phase === "result" && end.over && end.fade === 1 && early.phase === "result" && early.fade < 1 && end.rows.map((r) => [r.place, r.handle]).join("|") === "1,CedarHeron11|2,BrassKestrel22|3,A racer" && end.cursors.every((c) => c.chars === 10 && !c.wrong), `${sizeId}: it ends on the result, held, with every row in the service's order and both cursors at the end`, JSON.stringify(end.rows.map((r) => r.handle)));
+      chk(t2.includes("CedarHeron11 won at 90.00 wpm") && t2.includes("A racer") && t2.includes("0:01 / 0:01"), `${sizeId}: the last frame says who won and at what speed, and lists the result-only row`, t2.join("|"));
+    }
+    /* Names: Share without my name, and nothing cut off. */
+    const planU = fr.planOf({ racers: [A, B], text: TEXT, unnamed: true });
+    const cU = rec();
+    fr.drawFrame(cU, fr.geometry({ sizeId: "square", text: TEXT, adv: 18, count: 2 }), fr.frameAt(planU, 900), planU, { sans: "S", mono: "M", mark: null });
+    const tU = cU.calls.filter((x) => x.op === "text").map((x) => x.t);
+    chk(planU.racers[0].handle === "A racer" && planU.racers[0].pic === null && planU.racers[1].handle === "BrassKestrel22" && !tU.some((x) => x.includes("CedarHeron11")) && fr.ANON === "A racer", "with Share without my name the sharer's own row reads A racer, and their codename is drawn nowhere");
+    const planN = fr.planOf({ racers: [A, B], text: TEXT });
+    chk(planN.racers[0].handle === "CedarHeron11", "and without it the sharer's row keeps their name");
+    const nl = fr.nameLines(rec(), "CedarHeronCedarHeronCedarHeron1234567890", 120, [28, 24, 16], "600 {s}px S");
+    chk(nl.lines.length === 2 && nl.lines.join("") === "CedarHeronCedarHeronCedarHeron1234567890" && !/…|\.\.\./.test(nl.lines.join("")), "a name too wide for its row is broken onto a second line, never cut and never shortened with dots");
+    const planL = fr.planOf({ racers: [{ ...A, tl: tl([0, 30000, 60000, 75000], [1, 4, 8, 10]) }, B], text: TEXT });
+    const fL = fr.frameAt(planL, vc.INTRO_MS + 1000);
+    chk(planL.total === 75000 && planL.timing.label === "3.8× speed" && Math.abs(fL.t - 1000 * planL.timing.speed) < 1e-6 && fL.label === "3.8× speed" && Math.abs(planL.timing.totalMs - (vc.INTRO_MS + 20000 + vc.RESULT_MS)) < 1e-6, "a race longer than 20 seconds plays faster, as a run's video does, with its speed on the frame", JSON.stringify(planL.timing));
+    const cL = rec();
+    fr.drawFrame(cL, fr.geometry({ sizeId: "wide", text: TEXT, adv: 18, count: 2 }), fL, planL, { sans: "S", mono: "M", mark: null });
+    chk(cL.calls.some((x) => x.op === "text" && x.t === "3.8× speed"), "and the frame carries that speed");
+  }
+  /* The switch, the page and the words. */
+  chk(/"live_names"/.test(read("workers/api/src/social/defaults.ts")) && /parts\[1\] === "names-switch" && m === "GET"/.test(rt) && /parts\[1\] === "names-switch" && m === "PUT"/.test(rt) && /setOptOut\(env, user\.id, "live_names", !body\.on\)/.test(rt) && /handle: named \? r\.handle : "A racer"/.test(rt) && /pic: named && r\.user_id/.test(rt) && /rank: named && r\.user_id/.test(rt), "Show my codename on others' result cards is an opt_outs row (live_names): off, the person's row in another's replay reads A racer, with no picture or rank, and they keep their own");
+  chk(!readdirSync(join(ROOT, "workers/api/migrations")).some((f) => /live_names|names_switch/.test(f)), "no migration is made for it");
+  chk(/"privacy-live-names": \{\s+label: "Show my codename on others' result cards"/.test(read("src/assets/js/util/settings-copy.js")) && /id: "privacy-live-names", read: \(m\) => m\.getLiveNamesSwitch, write: \(m\) => m\.setLiveNamesSwitch/.test(read("src/assets/js/pages/privacy-switches.js")) && /row\.toggle\("privacy-live-names", \{ checked: true, attrs: "disabled" \}\)/.test(read("src/_includes/partials/settings/privacy.njk")) && /getLiveNamesSwitch = \(\) => apiFetch\("\/live\/names-switch"/.test(read("src/assets/js/net/live-api.js")), "Settings, under Privacy, has Show my codename on others' result cards, wired to the service");
+  const vsent = "A replay can be drawn as a video, with Make a video on the replay. The video is drawn on the device of the person who makes it, from the replay, and nothing is sent anywhere to make it.";
+  const vat = priv.indexOf(vsent);
+  chk(vat > priv.indexOf("**Live duels.**") && vat < priv.lastIndexOf("{% endif %}", priv.indexOf("## Cookies")) && /Show my codename on others' result cards in Settings, under Privacy: your row then reads A racer in their replay and in their video\./.test(priv) && /Share without my name does the same for your own row\./.test(priv), "the privacy page says, inside the accounts condition, that the video is drawn on the device from the replay, whom it names, and how to keep out of it");
+  chk(/\*\*A race as a video\.\*\* Under a replay, Make a video[^\n]*Wide, Square or Story[^\n]*Nothing is sent to make it[^\n]*Cancel stops it[^\n]*Show my codename on others' result cards, in Settings under Privacy/.test(guide), "the guide has a paragraph on the video");
+  const cl8 = read("src/changelog/release-508.md");
+  chk(/^release: 508$/m.test(cl8) && /^order: 536$/m.test(cl8) && /^accounts: true$/m.test(cl8) && /^- New: Make a video/m.test(cl8) && !/[–—]/.test(cl8) && /## Release 508: A race as a video/.test(read("CHANGELOG.md")), "What's new has release 508, about accounts alone, and CHANGELOG.md has Release 508");
+  chk(/A race as a video \(A7, question 18\) is built as release 508/.test(plan) && /Left out: racers' pictures/.test(plan), "the plan says what the video built and what it left out");
+  const css = read("src/assets/css/partials/pages/practice.css");
+  const vcss = css.slice(css.indexOf(".live-replay__video{"), css.indexOf(".live-watch--driven .live-watch__cursor{transition:transform"));
+  chk(vcss.length > 100 && !/text-overflow:ellipsis/.test(vcss) && !/animation|@keyframes/.test(vcss) && /\.live-replay__video-row\{display:flex;flex-wrap:wrap/.test(vcss), "the video panel wraps and nothing is cut, with no ellipsis and no animation of its own");
+  chk(/id=\$\{id\}|`\$\{id\}-video/.test(rview) || /`\$\{id\}-video-make`/.test(rview), "the video's ids follow the replay's, under the tt-lr prefix");
+}
+
 console.log("\n## G. The browser half (two signed-in browsers against wrangler dev)");
 await browserHalf();
 
@@ -1047,6 +1161,61 @@ async function browserHalf() {
       await pK.click("#tt-lr-replay-open");
       await pK.waitForFunction(() => document.querySelectorAll("#tt-lr-replay .live-watch__cursor").length === 2, null, { timeout: 30000 });
       chk(parseFloat(await glide(pK)) > 0.05, "and without it they glide a little between keys", await glide(pK));
+      /* Make a video (release 508): drawn here from the replay, nothing sent. */
+      console.log("  A race as a video (release 508)");
+      await pK.waitForFunction(() => { const b = document.getElementById("tt-lr-replay-video"); return !!b && b.dataset.video !== "loading"; }, null, { timeout: 20000 });
+      const v0 = await pK.evaluate(() => {
+        const box = document.getElementById("tt-lr-replay-video"), mk = document.getElementById("tt-lr-replay-video-make");
+        return {
+          state: box.dataset.video, hidden: box.hidden, group: box.getAttribute("role") + ":" + box.getAttribute("aria-label"),
+          make: mk ? mk.textContent.trim() : "", icon: !!(mk && mk.querySelector("svg.icon--video")), makeHidden: mk ? mk.hidden : null,
+          sizes: [...document.querySelectorAll("#tt-lr-replay-video-sizes .seg__opt")].map((b) => b.textContent + ":" + b.getAttribute("aria-pressed")),
+          note: document.getElementById("tt-lr-replay-video-note").textContent,
+        };
+      });
+      chk(!v0.hidden && v0.group === "group:Video of the race" && v0.make === "Make a video" && v0.icon, "the replay has Make a video, with the share sheet's icon, in a group with a name", JSON.stringify(v0));
+      if (v0.state === "unavailable") {
+        chk(/^This browser (cannot record video|has no video format it can record in), so it cannot make one of this race\. The link still works\.$/.test(v0.note) && v0.makeHidden === true, "this browser cannot record, so the page gives the run's sentence for a race, where the button would be", v0.note);
+      } else {
+        chk(v0.sizes.length === 3 && v0.sizes.map((x) => x.split(":")[0]).join() === "Wide,Square,Story" && v0.sizes.filter((x) => x.endsWith(":true")).length === 1, "it offers Wide, Square and Story, and one is chosen", JSON.stringify(v0.sizes));
+        await pK.evaluate(() => { window.__vs = []; const st = document.getElementById("tt-lr-replay-video-status"); window.__vobs = new MutationObserver(() => window.__vs.push(st.textContent)); window.__vobs.observe(st, { childList: true, characterData: true, subtree: true }); });
+        /* Cancel works, and focus comes back. */
+        await pK.click("#tt-lr-replay-video-make");
+        await pK.waitForFunction(() => document.getElementById("tt-lr-replay-video").dataset.video === "making", null, { timeout: 15000 });
+        const mkg = await pK.evaluate(() => ({ cancel: !document.getElementById("tt-lr-replay-video-cancel").hidden, prog: !document.getElementById("tt-lr-replay-video-progress").hidden, focus: document.activeElement.id, disabled: document.getElementById("tt-lr-replay-video-make").disabled, status: document.getElementById("tt-lr-replay-video-status").textContent }));
+        chk(mkg.cancel && mkg.prog && mkg.disabled && mkg.focus === "tt-lr-replay-video-cancel" && /^Making the video\./.test(mkg.status), "while it is made there is a progress bar and Cancel, and focus is on Cancel", JSON.stringify(mkg));
+        await pK.click("#tt-lr-replay-video-cancel");
+        await pK.waitForFunction(() => document.getElementById("tt-lr-replay-video").dataset.video === "ready", null, { timeout: 15000 });
+        const canc = await pK.evaluate(() => ({ focus: document.activeElement.id, status: document.getElementById("tt-lr-replay-video-status").textContent, clip: document.getElementById("tt-lr-replay-video-clip").hidden, cancel: document.getElementById("tt-lr-replay-video-cancel").hidden }));
+        chk(canc.focus === "tt-lr-replay-video-make" && canc.status === "The video was cancelled." && canc.clip && canc.cancel, "Cancel stops it, says so, keeps nothing, and returns focus to Make a video", JSON.stringify(canc));
+        /* A real recording, in Story. */
+        await pK.click('#tt-lr-replay-video-sizes [data-size="story"]');
+        chk(await pK.evaluate(() => document.querySelector('#tt-lr-replay-video-sizes [data-size="story"]').getAttribute("aria-pressed") === "true" && localStorage.getItem("tt:share-size") === "story"), "choosing Story is remembered with the share sheet's choice");
+        const sentBefore = await pK.evaluate(() => performance.getEntriesByType("resource").filter((r) => !r.name.startsWith(location.origin) && !/^(blob|data):/.test(r.name)).length);
+        await pK.click("#tt-lr-replay-video-make");
+        await pK.waitForFunction(() => document.getElementById("tt-lr-replay-video").dataset.video === "made", null, { timeout: 90000 });
+        const made = await pK.evaluate(async () => {
+          const clip = document.getElementById("tt-lr-replay-video-clip");
+          if (clip.readyState < 1) await new Promise((r) => { clip.addEventListener("loadedmetadata", r, { once: true }); setTimeout(r, 8000); });
+          return { src: clip.src.slice(0, 5), w: clip.videoWidth, h: clip.videoHeight, hidden: clip.hidden, focus: document.activeElement.id, status: document.getElementById("tt-lr-replay-video-status").textContent, said: window.__vs.slice() };
+        });
+        chk(made.src === "blob:" && !made.hidden && made.w === 720 && made.h === 1280 && made.focus === "tt-lr-replay-video-save" && made.status === "The video is ready.", "the video is made as a file in this page, in the chosen size, and focus goes to Save the video", JSON.stringify({ ...made, said: undefined }));
+        chk(made.said.length <= 8 && made.said.every((x, i, a) => i === 0 || x !== a[i - 1]) && /^Making the video: \d+ percent\.$/.test(made.said.find((x) => /percent/.test(x)) || "Making the video: 0 percent."), "progress is said at the start, at most each quarter, and at the end, and never on every frame", JSON.stringify(made.said));
+        const sentAfter = await pK.evaluate(() => performance.getEntriesByType("resource").filter((r) => !r.name.startsWith(location.origin) && !/^(blob|data):/.test(r.name)).length);
+        chk(sentAfter === sentBefore, "no request left the site while it was made", `${sentBefore} -> ${sentAfter}`);
+        const [dl] = await Promise.all([pK.waitForEvent("download", { timeout: 15000 }).catch(() => null), pK.click("#tt-lr-replay-video-save")]);
+        const bytes = dl ? readFileSync(await dl.path()) : null;
+        const isMp4 = !!bytes && bytes.toString("latin1", 4, 8) === "ftyp";
+        const isWebm = !!bytes && bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3;
+        chk(!!dl && /^guerillatype-race\.(mp4|webm)$/.test(dl.suggestedFilename()) && bytes.length > 10000 && (isMp4 || isWebm), "Save the video downloads a real video file of a sensible size", dl ? `${dl.suggestedFilename()}, ${bytes.length} bytes` : "no download");
+        chk((await fits(pK, "#tt-lr-replay-video")).length === 0, "the video panel fits at 390 px, with the finished clip in it", (await fits(pK, "#tt-lr-replay-video")).join(", "));
+        /* The same words for the sharer's own row: changing the name puts the old video away. */
+        chk(await pK.evaluate(() => { const row = document.getElementById("tt-lr-replay-video-unnamed-row"); return !row.hidden && row.textContent.trim() === "Share without my name"; }), "a racer is offered Share without my name beside the video");
+        await pK.evaluate(() => document.getElementById("tt-lr-replay-video-unnamed").click());
+        chk(await pK.evaluate(() => document.getElementById("tt-lr-replay-video").dataset.video === "ready" && document.getElementById("tt-lr-replay-video-clip").hidden && localStorage.getItem("tt:share-unnamed") !== null), "turning it on puts the old video away, so the next one is made with the new choice");
+        await pK.evaluate(() => document.getElementById("tt-lr-replay-video-unnamed").click());
+        await pK.evaluate(() => { window.__vobs.disconnect(); });
+      }
       await pK.click("#tt-lr-replay-close");
       await pB.click("#tt-lr-replay-close");
 

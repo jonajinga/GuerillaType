@@ -2310,6 +2310,15 @@ const PRIVACY = {
           oldNames: [],
           accountsOnly: true,
         },
+        /* Release 508 (plans/duels-and-live-races.md, A7): kept by the
+           account service (GET and PUT /live/names-switch). */
+        "privacy-live-names": {
+          label: "Show my codename on others' result cards",
+          hint: "On, your codename shows in the replay of a race you were in, and in the video someone makes of it. Off, your row in someone else's replay or video reads A racer, with no picture. You always see your own name.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
         /* Release 270 (plans/coins.md, C2): the same switch as on Your
            public page (pages/honors-switch.js), kept by the account
            service (GET /honors/me, PUT /honors/public). */
