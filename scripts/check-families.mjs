@@ -188,6 +188,13 @@ if (!built) {
     chk(pages.every((p) => existsSync(join(SITE, p))), "the three pages are built");
     chk(PRIVACY.every((s) => priv.includes(s)), "the privacy page's sentences are there", PRIVACY.filter((s) => !priv.includes(s)).join(" | "));
     chk(GUIDE.every((s) => guide.includes(s)), "and the guide's", GUIDE.filter((s) => !guide.includes(s)).join(" | "));
+    /* Pressed before the page's script handles the form, Find would submit
+       it as a plain page load: it is built disabled, and the script turns
+       it on once the form is handled. */
+    const js = readFileSync(join(ROOT, "src/assets/js/pages/family-join-page.js"), "utf8");
+    chk(/<button[^>]*id="?fjoin-find"?[^>]*\sdisabled[\s>]/.test(site("families/join/index.html"))
+      && js.indexOf("find.disabled = false;\n\n  go.addEventListener") > js.indexOf('form.addEventListener("submit"'),
+      "Join a family's Find is built disabled, and turned on once its form is handled");
   }
 }
 

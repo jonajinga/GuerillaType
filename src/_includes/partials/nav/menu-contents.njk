@@ -50,9 +50,9 @@
       {%- for r in pn.quick.rows %}
       <div class="mc-choice" role="group" aria-labelledby="{{ ns }}-q{{ loop.index }}">
         <span class="mc-choice__label" id="{{ ns }}-q{{ loop.index }}">{{ r.label }}</span>
-        <span class="mc-choice__chips">
+        <span class="mc-choice__picks">
           {%- for c in r.chips %}
-          <a class="mc-chip{{ link }}" href="{{ c[1] }}"{% if c[2] %} data-unranked-href="{{ c[2] }}"{% endif %}{% if c[3] %} data-signed-in-only{% endif %}{% if "custom=duration" in c[1] %} data-custom="duration"{% elif "custom=words" in c[1] %} data-custom="words"{% endif %} aria-label="{{ r.label }}, {{ c[0] }}{% if r.unit and c[0] != "Custom" %} {{ r.unit }}{% endif %}">{{ c[0] }}</a>
+          <a class="mc-pick{{ link }}" href="{{ c[1] }}"{% if c[2] %} data-unranked-href="{{ c[2] }}"{% endif %}{% if c[3] %} data-signed-in-only{% endif %}{% if "custom=duration" in c[1] %} data-custom="duration"{% elif "custom=words" in c[1] %} data-custom="words"{% endif %} aria-label="{{ r.label }}, {{ c[0] }}{% if r.unit and c[0] != "Custom" %} {{ r.unit }}{% endif %}">{{ c[0] }}</a>
           {%- endfor %}
         </span>
       </div>

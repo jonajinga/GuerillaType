@@ -21,7 +21,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 The failing gates on main, made to pass again (task/main-gates-1212). The release number is a placeholder; the coordinating session renumbers it at ship.
 
-The site was wrong in four places:
+Where the site was wrong:
 
 - Search (`src/search-pages.njk`): a guide topic's own article (Stats, Games, Settings) carries its name as title and as section, which scored it half as much again, above the page of the same name. It weighs 0.6 now, so "open stats" finds Your stats and "games" finds All games first; the article is still second. Fixes command-line.
 - Book pages (`eleventy.config.js`, bookShellJson; `partials/book-reader.njk`): each chapter is written as `[title, n, pages, c, w]` and the page makes the objects again, without five key names a chapter. Releases 425 to 435 added about 15 KB to every page, which took poetry-bierce (929 chapters) past book-reader's 200 KB budget; the budget is unchanged. check-book-reader reads the new form.
@@ -35,7 +35,8 @@ The checks were wrong, pinning what releases changed on purpose:
 
 Load, measured robustly rather than loosened: settings-pages and quizzes wait for the condition they check instead of a fixed sleep; families looks again when its click came before the join page's script; background-sound raises the resource-timing buffer its other watches already raise.
 
-Not fixed: apple. The menus' quick choices (Time 15, 30, 60, Custom) are pill links with the class `mc-chip`, and the Apple rules allow no chips. That is a design question for the owner, not a check to change.
+- apple: the menus' quick choices were pill links with the class `mc-chip`, and the Apple rules allow no chips. Decided by the coordinating session, as the owner wrote it ("Time | 15 - 30 - 60 - Custom"): plain words with a thin rule between them, each a 44 px target, the current one underlined and heavier (`navigation.css`). The classes are `mc-pick` and `mc-choice__picks` now (the template, `nav.js`, `menu-custom.js`, check-menu-coverage and check-menu-subtext); the check is unchanged.
+- Join a family (`src/families-join.njk`, `pages/family-join-page.js`): Find pressed before the page's script handled the form submitted it as a plain page load and lost the code. Find is built disabled and the script turns it on once the form is handled; check-families pins both.
 
 ## Release 431: The Supply Depot, Missions, and Your cache are pages again (2026-12-11)
 
