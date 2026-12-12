@@ -392,3 +392,12 @@ Live: 425 to 431 (431 deploy 732811483). Sessions now working, each reports read
 Live: 432 (Shop sells only), guide pictures date fix (bd1cb415c). Deploying: 433 (section pages). Gates running: 434 (main's gates, mc-pick for quick choices and the section pages) and 435 (help sheet, XP and missed words), on task/train-434. Next: Motion 2 (task/motion-feel 684ace19) then Motion 3, then back-to-2D (speed fix, flat room, town deletion, renames), load R2, Sitemap and Site stats names.
 Owner decisions today: Today's picks, Shop items and Your texts plans approved as recommended; Your texts shares by file only (no hosted links, for copyright); Motion fade ships without a phone reading ("Just get it live I'll test it then"); Terrain becomes Sitemap, Everyone's totals becomes Site stats.
 Build sessions: Today's picks session_019d7yQyFvM8roDwpWsP9mWc, Shop items session_019d7yQzJcbs49bKuoUW7Hsq, Your texts session_019d7yQxpa7acQUuotEfitgt, names session_019d7yQx48ASt89KVceuMoXc. The three plan-only sessions declined relayed approvals; new build sessions carry the owner's decisions in their briefs.
+
+### December 12, 05:50 UTC
+
+- Live races are approved (owner, December 10: yes to all eighteen questions, build it all). The duels session (session_019d7yQyjmuQ65WYDSEWWYbz) resumed: D9, D10, then L1 to L5 and the race video, placeholders from 500.
+- Request count before L2: the owner leaves it to the coordinator (December 12: "We're good on request count, you decide that based on what you can find"). Read the account Worker's daily requests in Cloudflare before L2 ships.
+- Preview builds were already off (preview_deployment_setting "none"); the queued preview entries never build. Nothing changed.
+- 433's first deploy failed at the upload step after a 33-minute build; retried at 05:37.
+- Coach C2 (task/coach-c2, 1ff1104f8): write the coach-plan calm ceilings at merge, at the measured values; the session's permission check refuses to.
+- Ready and queued: Your texts 1 (b97a7810), plain names (50788333), Coach C2.
