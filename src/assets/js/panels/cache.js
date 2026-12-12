@@ -115,7 +115,7 @@ function paint() {
     const gid = `cache-${sec.slot}-h`;
     return `<section class="glist ap-rows cache-group" aria-labelledby="${gid}"><div class="glist__group"><h2 class="glist__title" id="${gid}">${htmlEscape(sec.head)}</h2><ul class="glist__rows">`
       + mine.map((e) => { const st = keyboardState(e, p); return `<li id="${htmlEscape(e.key)}"><button type="button" class="glist__row cache-row" data-keyboard="${htmlEscape(e.key)}" aria-haspopup="dialog">`
-        + `<span class="cache-row__art cache-row__art--kb kb-art" data-kb="${htmlEscape(e.key)}" data-kb-view="card" data-kb-width="96" aria-hidden="true"></span>`
+        + `<span class="cache-row__art cache-row__art--kb kb-art" data-kb="${htmlEscape(e.key)}" data-kb-view="portrait" data-kb-width="48" aria-hidden="true"></span>`
         + `<span class="glist__label cache-row__name">${htmlEscape(e.name)}</span>`
         + `<span class="glist__value cache-row__state">${st.placed ? "On your desk" : `<span class="visually-hidden">Not on your desk</span>`}</span></button></li>`; }).join("")
       + `</ul></div></section>`;

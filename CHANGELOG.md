@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 470: Keyboard parts shown as the parts they are (2026-12-12)
+
+Release A of plans/shop-items.md (the owner approved the plan as recommended on December 12, 2026). The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- The portrait: each thing on the Keyboards shelves drawn alone, in fixed colors of its own, the same drawing in both themes, with the family's outline (`#3A2E12`, 2 units on a 48 grid), three tones to a form, and a rim light on a dark thing in place of a white edge. `art/STANDARD.md` has the rules as section 11.
+- `art/shop/kit.mjs` is the kit every portrait is written from, and `art/shop/keyboards.mjs` draws the 49 keyboards and parts: a whole keyboard from its definition (seven forms, the three with something alive in them, the hundred-day board), and each part as that part (a set of keycaps, an empty case, one artisan key, a coiled cable, a wrist rest, a row of caps from the side, a switch and its sound, lit keys, a desk mat). Colors are data, so ten drawings make all 49. A keyboard made with a partner is drawn from its definition by the same code, in the browser, and is never in the repository.
+- `scripts/shop-art.mjs` writes the site's copy of that code (`src/assets/js/shop-art/`) and every portrait as drawn (`lib/og/shop-art.js`).
+- The gate, `npm run shop-art` (`scripts/check-shop-art.mjs`): fresh files; a portrait for every id the catalogs sell or award, or a place on `scripts/lib/shop-art-todo.json`, a list of 549 that only gets shorter; budgets and fixed colors; the line; both themes; clean paths; and, in Chromium, fill and margin at 96 px, every pair on a shelf told apart at 48 px (the closest pair, the 60 percent and the ortholinear boards, differ in 10.2 percent of pixels), and the 24 px drawing readable on four grounds. In a build it opens the Keyboards shelves and the list of what a person owns, and holds each card's drawing to the generated file.
+- The cards of the Keyboards shelves, the rows of keyboards a person owns, the stock list, and the Trading Post's listings ask for `data-kb-view="portrait"` (`keyboards/draw.js`). A whole keyboard's sheet still shows it from above, as it is typed on; a part's sheet shows the part.
+- The shelves' notes for keycaps, cases, artisan keys, cables, and wrist rests no longer describe a whole keyboard: the card shows the part.
+- Not changed: the keyboard on the desk, the live keyboard's skin, the showcase on a public page, and every other shelf, which wait for releases B to F.
+
 ## Release 431: The Supply Depot, Missions, and Your cache are pages again (2026-12-11)
 
 Release one of plans/back-to-2d.md. The owner, December 11, 2026: "I'm afraid I went too far with the 3D work. I want to revert back to a simple 2D quarters, supply depot, cache, trading post, and missions board." The release number is a placeholder; the coordinating session renumbers it at ship.

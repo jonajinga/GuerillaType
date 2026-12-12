@@ -149,7 +149,7 @@ function start(root, opts, scope) {
     grid.innerHTML = shown.map((e) => {
       const state = e.mine ? "<span>Owned</span>" : e.price != null ? `${coin()}<span>${n(e.price)}</span>` : "<span>Not sold</span>";
       const art = e.country ? `<img src="${flagSrc(e.country)}" width="64" height="48" alt="" loading="lazy" decoding="async">` : "";
-      const scene = e.kind === "k" || (e.kind === "q" && !square(e.entry));
+      const scene = e.kind === "q" && !square(e.entry);
       return `<li class="shelf__item depot-item stock__card"${e.mine ? " data-owned" : ""}>`
         + `<button type="button" class="depot-item__btn" data-stock-item="${e.kind}:${htmlEscape(e.key)}" aria-label="${htmlEscape(`${e.name}, ${GRADE_NAMES[e.grade] || ""}, ${e.mine ? "owned" : e.price != null ? `${n(e.price)} GuerillaCoin` : "not sold"}`)}">`
         + `<span class="depot-item__art${e.kind === "q" ? " qart" : ""}${scene ? " depot-item__art--scene" : ""}" data-stock-art="${e.kind}:${htmlEscape(e.key)}" aria-hidden="true">${art}</span>`
@@ -171,7 +171,7 @@ function start(root, opts, scope) {
     try {
       if (kind === "g") svg = await drawItem(key, { size: 112, seed: `st${key}` });
       else if (kind === "q") { const e = list.find((x) => x.kind === "q" && x.key === key); if (e) svg = await drawEntry(e.entry); }
-      else if (kind === "k") { s.classList.add("kb-art"); s.dataset.kb = key; s.dataset.kbView = "card"; s.dataset.kbWidth = "140"; const m = await import("../keyboards/draw.js"); await m.fillKeyboards(s.parentElement); return; }
+      else if (kind === "k") { s.classList.add("kb-art"); s.dataset.kb = key; s.dataset.kbView = "portrait"; s.dataset.kbWidth = "112"; const m = await import("../keyboards/draw.js"); await m.fillKeyboards(s.parentElement); return; }
     } catch { svg = ""; }
     if (s.isConnected && svg) s.innerHTML = svg;
   }

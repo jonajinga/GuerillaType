@@ -90,11 +90,11 @@ export async function codeFiles() {
 const GROUP = { Keyboard: "boards", "Keycap set": "keycaps", Case: "cases", "Artisan key": "artisan", Cable: "cables", "Wrist rest": "rests", Profile: "profiles", Voice: "voices", Lights: "lights", "Desk mat": "mats" };
 export const GROUPS = [
   { id: "boards", head: "Boards", note: "A whole keyboard in the shape you choose: from 60 percent to full size, split, ortholinear, and the typewriter." },
-  { id: "keycaps", head: "Keycaps", note: "A keyboard with a set of keycaps." },
-  { id: "cases", head: "Cases", note: "A keyboard in a case of metal, acrylic, or walnut." },
-  { id: "artisan", head: "Artisan keys", note: "A keyboard with one key of its own, on Escape." },
-  { id: "cables", head: "Cables", note: "A keyboard with a coiled cable." },
-  { id: "rests", head: "Wrist rests", note: "A keyboard with a wrist rest in front of it." },
+  { id: "keycaps", head: "Keycaps", note: "A set of keycaps for your keyboard." },
+  { id: "cases", head: "Cases", note: "A case of metal, acrylic, or walnut." },
+  { id: "artisan", head: "Artisan keys", note: "One key of its own, for Escape." },
+  { id: "cables", head: "Cables", note: "A coiled cable for your keyboard." },
+  { id: "rests", head: "Wrist rests", note: "A wrist rest to lie in front of your keyboard." },
   { id: "profiles", head: "Profiles", note: "The shape of the keycaps: Sculpted, with each row set at its own height, and Round, tall with round tops." },
   { id: "voices", head: "Voices", note: "How your keyboard sounds: deep, quiet, or a typewriter's strike." },
   { id: "lights", head: "Lights", note: "How your keyboard glows: a ring from each key, a wave of two colors, or a slow cycle of color." },
