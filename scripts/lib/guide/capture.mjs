@@ -1,6 +1,7 @@
 /* Opening a picture's state, for the maker and the gate alike, so they
    cannot drift: a new context for each picture, at its size and theme,
-   with the motion reduced and the help button off; the page opened to
+   with the motion reduced and the help button off; a set day for a page
+   that follows the date; the page opened to
    network idle; the random numbers seeded; the steps; a pause; the site's header, tab bar and help button taken
    out of the picture; then the fingerprint of what the picture shows. */
 import { fingerprint } from "./fingerprint.mjs";
@@ -17,6 +18,10 @@ export async function openShot(browser, base, shot, size, theme) {
   /* A page that draws words or tips at random draws the same ones every
      time, so the picture and the gate see one state. */
   await ctx.addInitScript(() => { let a = 0x9e3779b9; Math.random = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; });
+  /* A page whose content follows the day (the day's missions) is opened
+     on a set day, so the picture and the gate see the same day whenever
+     they run. The clock still moves from there; only the date is set. */
+  if (shot.day) await ctx.clock.install({ time: new Date(shot.day) });
   const page = await ctx.newPage();
   await page.goto(base.replace(/\/$/, "") + shot.url, { waitUntil: "networkidle" });
   for (const [kind, a, b] of shot.steps || []) {

@@ -13,10 +13,12 @@
              default a picture is the page's content, from the header down
      scale   deviceScaleFactor by size (default 2), for a picture over its ceiling
      builds  "both" (default), "on" or "off": the builds the page is in
-             (on: with accounts) */
+             (on: with accounts)
+     day     a set date and time (UTC) the page is opened on, for a page
+             whose content follows the day, such as the day's missions */
 export const SHOTS = [
   { name: "depot", url: "/you/depot/", sizes: ["phone", "computer"] },
-  { name: "missions", url: "/you/missions/", sizes: ["phone", "computer"] },
+  { name: "missions", url: "/you/missions/", sizes: ["phone", "computer"], day: "2026-12-01T12:00:00Z" },
   { name: "practice", url: "/", sizes: ["phone", "computer"] },
   { name: "lessons", url: "/lessons/", sizes: ["phone", "computer"] },
   { name: "games", url: "/games/", sizes: ["phone", "computer"] },
