@@ -437,6 +437,7 @@ import { reviewStore } from "../dictionary-review.js";
 import { missionRowsHtml } from "../util/results-missions.js";
 import { RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, menuItemHtml, moreMenuHtml, detailRowHtml, sectionHtml, missedWordsHtml, partsHtml, earnedStackNode } from "../util/results-card-view.js";
 import { runCoaching } from "../engine/coach/run.js";
+import { aimLine } from "../engine/coach/plan.js";
 import { doneIds as missionsDone, freshIds, missionSnap, moves as missionMoves, faceNotes } from "../engine/missions.js";
 import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, bankStamp, REWARDS } from "../engine/depot.js";
 import { openDrop } from "../fx/supply-drop.js";
@@ -5684,6 +5685,23 @@ function modsCredit() {
   const ids = state._mods || [];
   return modSource && ids.includes(modSource.kind) ? modSource.credit() : "";
 }
+/* The Coach's one line (engine/coach/plan.js aimLine), for a run begun
+   from a step of the week's plan (?coach=<step id>): "Coach: aim for 96%
+   or better." Read once, when the caption is first drawn; it is the
+   caption's only line when nothing else fills it, so there is never a
+   second caption, and nothing here runs for a key press. */
+let coachLineText = null;
+function coachLine() {
+  if (coachLineText !== null) return coachLineText;
+  coachLineText = "";
+  const id = params.get("coach");
+  if (!id) return coachLineText;
+  try {
+    const t = aimLine(id, getActive() || profile, { now: Date.now() });
+    if (typeof t === "string") coachLineText = t;
+  } catch { coachLineText = ""; }
+  return coachLineText;
+}
 function renderCaption() {
   const cap = document.getElementById("tt-caption");
   if (!cap) return;
@@ -5692,6 +5710,10 @@ function renderCaption() {
   if (mods) parts.push(["tt-mods-note", htmlEscape(mods)]);
   const credit = modsCredit();
   if (credit) parts.push(["tt-mods-note tt-mods-credit", credit]);
+  if (!parts.some((p) => p && p[1])) {
+    const line = coachLine();
+    if (line) parts.push(["tt-mods-note tt-coach-line", htmlEscape(line)]);
+  }
   const html = parts.filter((p) => p && p[1]).map(([cls, h]) => `<span class="${cls}">${h}</span>`).join("");
   cap.innerHTML = html;
   cap.hidden = !html;
@@ -6655,7 +6677,7 @@ function renderResults(r) {
   try {
     const rec = earnedOk && r._sessionId && state.mode !== "lesson" && resultPrefs().coachCard !== false
       ? ((getActive() || profile || {}).sessions || []).find((x) => x && x.id === r._sessionId) : null;
-    if (rec) coachItems = runCoaching(rec, getActive() || profile, { unit: unitNow, runKeys: weak.map((k) => ({ k: k.ch, ms: k.ms, n: k.n, missed: k.missed })) });
+    if (rec) coachItems = runCoaching(rec, getActive() || profile, { now: Date.now(), unit: unitNow, runKeys: weak.map((k) => ({ k: k.ch, ms: k.ms, n: k.n, missed: k.missed })) });
   } catch { coachItems = []; }
   const sectionRows = {
     coaching: coachItems.length ? [`<div class="results__row results__row--wide"><div class="results__row-body">${coachingHtml(coachItems)}</div></div>`] : [],
