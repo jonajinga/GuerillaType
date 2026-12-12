@@ -26,8 +26,9 @@ L1 of live races (`plans/duels-and-live-races.md`, Part B, B19). A visitor sees 
 - The messages of B12 as one plain module the Worker and, from L2, the browser share (`src/assets/js/live/messages.js`): strict shapes, a phrase is its number in `social/phrases.js`, never text. Over 256 bytes closes at once; over 4 a second or a bad shape is dropped, and the third closes (B8).
 - Routes under `/live/` (`workers/api/src/live/routes.ts`): make a room, the socket, the page's facts, the run, and a guest's signed token (two hours, one room). A blocked pair is hidden from each other in the room; the maker's block answers "not open".
 - Limits in `workers/api/src/live/limits.ts`, one place for every number of B11. The three daily counts are vars (`LIVE_ROOMS_DAILY`, `LIVE_RACES_DAILY`, `LIVE_GUEST_DAILY`) in the table the other daily limits use.
-- D1 migration 0091: `live_races` and `live_race_runs` (the numbers the replay gave and the kept log, for the replay of B4a), swept after 30 days.
+- D1 migration 0092: `live_races` and `live_race_runs` (the numbers the replay gave and the kept log, for the replay of B4a), swept after 30 days.
 - Gate `npm run live` (`scripts/check-live.mjs`), node only until L2 adds the two browsers; Worker tests in `workers/api/test/live.test.ts`. No What's new entry, since nothing shows; 502 is on `NO_ENTRY` in `scripts/check-changelog.mjs`.
+- To switch on, at ship: the `wrangler.jsonc` changes (the `RACE_ROOM` binding, the `live-v1` migration tag, the vars) deploy with the service and migration 0092 applies with it; `LIVE_ON` stays "0" until L2.
 - To switch on, at ship: the `wrangler.jsonc` changes (the `RACE_ROOM` binding, the `live-v1` migration tag, the vars) deploy with the service and migration 0091 applies with it; `LIVE_ON` stays "0" until L2.
 ## Release 500: Duel on a quote (2026-12-12)
 

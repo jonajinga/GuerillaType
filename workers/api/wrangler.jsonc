@@ -89,7 +89,7 @@
       { "name": "FOUNDER_HUB", "class_name": "FounderHub" },
       // Live races (plans/duels-and-live-races.md, B13; src/live/): one
       // RaceRoom for each race, named by the duel's code. Its results go to
-      // D1 (migration 0091) before its storage is cleared.
+      // D1 (migration 0092) before its storage is cleared.
       { "name": "RACE_ROOM", "class_name": "RaceRoom" }
     ]
   },
