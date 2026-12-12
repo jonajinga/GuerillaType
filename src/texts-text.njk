@@ -35,6 +35,10 @@
   <div id="tp-body" hidden>
     {#- With accounts on and a person signed in, a text the account keeps
         on this device only says so, and why in a tooltip. -#}
+    {#- The folder the text is in, one quiet line under the title; only
+        when it is in one (release 7). -#}
+    <p class="tp-folder" id="tp-folder" hidden></p>
+
     <p class="tp-here" id="tp-here" tabindex="0" hidden>On this device only</p>
 
     {#- The open panels of More: Rename, Export and the word test. -#}
@@ -43,6 +47,19 @@
       <input class="tp-panel__field" id="tp-rename-field" type="text" maxlength="80" autocomplete="off" data-action="rename-field">
       <button class="btn btn--small btn--primary" type="button" data-action="rename-save">Save</button>
       <button class="btn btn--small" type="button" data-action="rename-cancel">Cancel</button>
+    </div>
+    <div class="tp-panel tp-move" id="tp-move" hidden>
+      <fieldset class="tp-move__set">
+        <legend class="tp-panel__label">Move to folder</legend>
+        <div class="tp-move__list" id="tp-move-list"></div>
+      </fieldset>
+      <div class="tp-panel--row tp-move__new">
+        <label class="visually-hidden" for="tp-move-new">New folder</label>
+        <input class="tp-panel__field" id="tp-move-new" type="text" maxlength="40" autocomplete="off" placeholder="New folder" data-action="move-new-field">
+        <button class="btn btn--small btn--primary" type="button" data-action="move-new">Save</button>
+        <button class="btn btn--small" type="button" data-action="move-done">Done</button>
+      </div>
+      <p class="tp-panel__hint tp-move__error" id="tp-move-error" role="alert" hidden></p>
     </div>
     <div class="tp-panel tp-panel--row" id="tp-export" hidden>
       <span class="tp-panel__label" id="tp-export-label">Export as</span>

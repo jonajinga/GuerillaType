@@ -15,6 +15,7 @@ import {
   normalizePlay, compileWordFilter, buildPlayText, setPlayConfig, notKept,
 } from "../engine/custom-text.js";
 import { exportText } from "../engine/texts-backup.js";
+import { listFolders, folderOf, addFolder, setFolder, cleanFolderName, FOLDERS_MAX } from "../engine/text-folders.js";
 import { saveFile } from "../util/save-file.js";
 import { toast, htmlEscape } from "../util/dom.js";
 import { confirmModal } from "../util/modal.js";
@@ -34,6 +35,7 @@ export function menuItemsHtml(it, has, here = {}) {
   if (has) rows.push(b("start-over", "Start over"));
   rows.push(b("play", "Word test", ` aria-expanded="${here.play ? "true" : "false"}" aria-controls="tp-play"`));
   rows.push(b("rename", "Rename"));
+  rows.push(b("folder", "Move to folder", ` aria-expanded="${here.folder ? "true" : "false"}" aria-controls="tp-move"`));
   rows.push(b("export", "Export", ` aria-expanded="${here.export ? "true" : "false"}" aria-controls="tp-export"`));
   rows.push(b("remove", "Remove"));
   return rows.join("\n");
@@ -43,11 +45,12 @@ export function menuItemsHtml(it, has, here = {}) {
 export const openStateOf = () => ({
   play: !!$("tp-play") && !$("tp-play").hidden,
   export: !!$("tp-export") && !$("tp-export").hidden,
+  folder: !!$("tp-move") && !$("tp-move").hidden,
 });
 
 /* Close every panel (the page was drawn for another text). */
 export function closePanels() {
-  for (const id of ["tp-rename", "tp-export", "tp-play"]) { const el = $(id); if (el) el.hidden = true; }
+  for (const id of ["tp-rename", "tp-export", "tp-play", "tp-move"]) { const el = $(id); if (el) el.hidden = true; }
 }
 
 /* ── Word test ──────────────────────────────────────────────────────
@@ -154,6 +157,68 @@ export function commitRename(id, onDone) {
   /* A full draw is right here: the title is in the heading, in the
      rename field's own label and in the confirm dialog, and patching
      three places by hand is how one of them goes stale. */
+  if (onDone) onDone();
+}
+
+/* ── Move to a folder (release 7). A small panel under the title, as
+   Rename's: the folders as radio choices, "No folder" first, and New
+   folder, a field and Save. Choosing a folder moves the text at once and
+   says so; New folder makes the folder and moves the text into it. A
+   folder is a name on the text's record (engine/text-folders.js); a write
+   the browser refuses is said, and the text stays where it was. */
+const folderItem = () => document.querySelector('#tp-menu [data-action="folder"]');
+let radioSeq = 0;
+export function paintMove(id) {
+  const box = $("tp-move-list");
+  if (!box) return;
+  const it = getSaved(id);
+  const cur = folderOf(it);
+  const folders = listFolders();
+  const choice = (value, label) => {
+    const n = `tp-move-${++radioSeq}`;
+    return `<label class="tp-move__opt" for="${n}"><input type="radio" id="${n}" name="tp-move" value="${htmlEscape(value)}" data-action="move-to"${value === cur ? " checked" : ""}><span>${htmlEscape(label)}</span></label>`;
+  };
+  box.innerHTML = [choice("", "No folder"), ...folders.map((f) => choice(f, f))].join("");
+}
+export function setMoveOpen(id, open, focusBack) {
+  const box = $("tp-move");
+  if (!box) return;
+  if (open) { paintMove(id); const f = $("tp-move-new"); if (f) f.value = ""; const e = $("tp-move-error"); if (e) e.hidden = true; }
+  box.hidden = !open;
+  const item = folderItem();
+  if (item) item.setAttribute("aria-expanded", open ? "true" : "false");
+  if (open) { const first = box.querySelector("input:checked") || box.querySelector("input"); if (first) first.focus(); }
+  else if (focusBack) focusMore();
+}
+function moveSaid(name) {
+  toast(name ? `Moved to ${name}.` : "Taken out of its folder.");
+}
+/* `onDone` draws the page again. */
+export function moveTo(id, value, onDone) {
+  const it = getSaved(id);
+  if (!it) return;
+  if (folderOf(it) === value) return;
+  const out = setFolder(id, value);
+  if (out === false) { toast(notKept("The move"), "bad"); paintMove(id); return; }
+  if (!out) { toast("That folder is not there. Pick another.", "bad"); paintMove(id); return; }
+  moveSaid(out.folder || "");
+  if (onDone) onDone();
+}
+export function moveToNew(id, onDone) {
+  const field = $("tp-move-new");
+  const err = $("tp-move-error");
+  const say = (msg) => { if (err) { err.textContent = msg; err.hidden = false; } toast(msg, "bad"); if (field) field.focus(); };
+  if (!getSaved(id) || !field) return;
+  if (!cleanFolderName(field.value)) { say("A folder needs a name."); return; }
+  const made = addFolder(field.value);
+  if (made === false) { say(notKept("The folder")); return; }
+  if (made === "full") { say(`You can have up to ${FOLDERS_MAX} folders. Delete one you no longer need, then try again.`); return; }
+  const name = made.name;
+  const out = setFolder(id, name);
+  if (out === false) { say(notKept("The move")); return; }
+  if (!out) { say("The text could not be moved. Reload the page and try again."); return; }
+  setMoveOpen(id, false, true);
+  moveSaid(name);
   if (onDone) onDone();
 }
 

@@ -789,6 +789,7 @@ function backupSaid(r) {
   if (h) said.push(n ? `${plural(h, "text")} ${h === 1 ? "was" : "were"} already here.` : (h === 1 ? "The text in this backup is already here." : `All ${nf.format(h)} texts in this backup are already here.`));
   if (r.room.length) said.push(`${r.room.length === 1 ? "One text" : `${nf.format(r.room.length)} texts`} did not fit under this browser's limit for your texts: ${names(r.room)}. Delete a text you no longer need, then add the backup again.${removedRoomNote()}`);
   if (r.failed.length) said.push(`This browser would not store ${r.failed.length === 1 ? "one text" : `${nf.format(r.failed.length)} texts`}: ${names(r.failed)}. Free some space on the device, then add the backup again.`);
+  if (r.folders && r.folders.length) said.push(`Made ${plural(r.folders.length, "folder")}: ${names(r.folders)}.`);
   if (!said.length) said.push("This backup holds no texts.");
   return said.join(" ");
 }

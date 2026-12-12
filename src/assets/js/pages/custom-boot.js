@@ -34,6 +34,13 @@ import { deviceOnlyTexts } from "../sync/keep-marks.js";
 import "./word-lists-ui.js";
 import { nf, plural, placeUrl, textUrl, ADD_URL, TEXTS_URL, takeRemoval, dateWords } from "./texts-shared.js";
 import { infoOf as placeInfo } from "./text-place.js";
+import {
+  listFolders, findFolder, folderOf, folderCounts, renameFolder, deleteFolder, cleanFolderName,
+} from "../engine/text-folders.js";
+import {
+  FIND_FROM, ORDERS, orderTexts, savedOrder, saveOrder, makeIndex, foldQuery, fold,
+} from "./texts-find.js";
+import { textsPopup } from "./texts-menus.js";
 
 const list = $("#saved-list");
 const leftOff = $("#left-off");
@@ -142,20 +149,26 @@ async function countPending() {
    the left: the title, wrapping like prose, and under it one quiet line
    (its words, its chapters, the badges); at the right, one fact. No
    button is in a row (plans/your-texts.md, "Your texts"). */
-function savedItemHtml(it, here) {
+function savedItemHtml(it, here, { showFolder = false, hit = null } = {}) {
   const inf = infoOf(it);
   const title = htmlEscape(it.title);
   const chCount = inf.chCount;
+  const folder = showFolder ? folderOf(it) : "";
   return `
     <article class="saved-item saved-row${it.forLesson ? " is-pinned" : ""}" id="text-${it.id}"${chCount ? ` data-chap-count="${chCount}"` : ""}>
       <a class="saved-item__main saved-item__link" href="${textUrl(it.id)}">
         <span class="saved-item__head">
-          <h3 class="saved-item__title">${title}</h3>
+          <h3 class="saved-item__title">${title}</h3>${
+          folder ? `<span class="saved-item__folder"><span class="visually-hidden">Folder: </span>${htmlEscape(folder)}</span>` : ""
+        }
           <span class="saved-item__tags"><span class="saved-item__size">${sizeText(it.words)}</span><span class="saved-item__chapmeta">${chCount > 1 ? ` · ${nf.format(chCount)} chapters` : ""}</span>${
           it.forLesson ? '<span class="saved-item__pin">Saved as lesson</span>' : ""
         }${it.sample ? '<span class="saved-item__sample">Sample</span>' : ""}${
           here && here.has(it.id) ? '<span class="saved-item__here">On this device only</span>' : ""
-        }</span>
+        }</span>${
+          /* Where a search found its words: the place, then the whole sentence. */
+          hit ? `\n          <span class="saved-item__found"><span class="saved-item__where">${htmlEscape(hit.where)}</span> <span class="saved-item__sentence">${htmlEscape(hit.before)}<mark class="saved-item__mark">${htmlEscape(hit.hit)}</mark>${htmlEscape(hit.after)}</span></span>` : ""
+        }
         </span>
         <span class="saved-item__side">${factHtml(inf)}</span>
       </a>${
@@ -238,7 +251,7 @@ function paintLeftOff() {
 
 /* What the list shows, to tell whether a sync changed it. */
 let drawnSig = "";
-const listSig = (saved, here) => JSON.stringify(saved.map((it) => [it.id, it.title, !!it.forLesson, here.has(it.id)]));
+const listSig = (saved, here) => JSON.stringify(saved.map((it) => [it.id, it.title, !!it.forLesson, here.has(it.id), folderOf(it)]));
 /* A sync can bring a text from another device, delete one, or mark one
    as kept here: the list is drawn again. */
 window.addEventListener("gt:synced", () => {
@@ -460,6 +473,257 @@ function showNote(rec) {
   undo.focus({ preventScroll: true });
 }
 
+/* ── Find and file (release 7) ───────────────────────────────────
+   From four texts on, the line of controls has Search and the order; with
+   at least one folder it has the folder too. With fewer texts and no
+   folder the page is as quiet as it was, and the list is in the Recent
+   order. Where you left off is never filtered or put in another order.
+
+   The order is kept on this device. The folder chosen is kept for this
+   tab's session only. What is typed in the search field is kept nowhere:
+   not stored, not in the address, not sent (pages/texts-find.js). */
+const bar = $("#texts-bar");
+const findBox = $("#texts-find");
+const searchField = $("#texts-search");
+const foundEl = $("#texts-found");
+const clearBtn = $("#texts-clear");
+const renameBox = $("#folder-rename");
+const renameField = $("#folder-rename-field");
+
+let order = savedOrder();
+const FOLDER_VIEW_KEY = "tt:texts-folder";
+let folderView = "";
+try { folderView = sessionStorage.getItem(FOLDER_VIEW_KEY) || ""; } catch {}
+let query = "";
+/* What the last search found: { title: Set of ids, body: Map of id to the
+   place its words were found }. Null with no search. */
+let found = null;
+let searchToken = 0;
+let indexTimer = 0;
+const index = makeIndex({
+  onProgress: (done) => {
+    if (!query.trim()) return;
+    /* Redone as the words are read, a few times a second, and once more at the end. */
+    if (done) { clearTimeout(indexTimer); indexTimer = 0; runSearch(); return; }
+    if (!indexTimer) indexTimer = setTimeout(() => { indexTimer = 0; runSearch(); }, 300);
+  },
+});
+
+const orderPop = bar ? textsPopup({ name: "Order", className: "texts-pop--order" }) : null;
+const folderPop = bar ? textsPopup({ name: "Folder", className: "texts-pop--folder" }) : null;
+if (bar && orderPop && folderPop) {
+  const add = $("#texts-add");
+  bar.insertBefore(folderPop.el, add);
+  bar.insertBefore(orderPop.el, add);
+  orderPop.el.hidden = true;
+  folderPop.el.hidden = true;
+}
+
+const sayOrder = () => (ORDERS.find((o) => o.value === order) || ORDERS[0]).label;
+function chooseOrder(value) {
+  if (!saveOrder(value)) { toast(notKept("The order"), "bad"); return; }
+  order = value;
+  paintControls();
+  drawRows();
+}
+function chooseFolder(value) {
+  folderView = value;
+  try { if (value) sessionStorage.setItem(FOLDER_VIEW_KEY, value); else sessionStorage.removeItem(FOLDER_VIEW_KEY); } catch {}
+  closeRename();
+  paintControls();
+  if (query.trim()) runSearch(); else { drawRows(); paintStatus(); }
+}
+
+/* Rename folder, as a small field under the line. */
+let renameFrom = null;
+function openRename(pop) {
+  renameFrom = pop;
+  renameField.value = folderView;
+  renameBox.hidden = false;
+  renameField.focus();
+  renameField.select();
+}
+function closeRename(focusBack = false) {
+  if (!renameBox || renameBox.hidden) return;
+  renameBox.hidden = true;
+  if (focusBack && renameFrom) renameFrom.button.focus();
+}
+function commitRename() {
+  const from = folderView;
+  const out = renameFolder(from, renameField.value);
+  if (out === false) { toast(notKept("The new name"), "bad"); renameField.focus(); return; }
+  if (out === "exists") { toast(`There is already a folder called “${cleanFolderName(renameField.value)}”.`, "bad"); renameField.focus(); return; }
+  if (!out) { toast("A folder needs a name.", "bad"); renameField.focus(); return; }
+  const same = out === from;
+  folderView = out;
+  try { sessionStorage.setItem(FOLDER_VIEW_KEY, out); } catch {}
+  closeRename(true);
+  render();
+  toast(same ? "The name is unchanged." : `Renamed the folder to “${out}”.`);
+}
+if (renameBox) {
+  $("#folder-rename-save").addEventListener("click", commitRename);
+  $("#folder-rename-cancel").addEventListener("click", () => closeRename(true));
+  renameField.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); commitRename(); }
+    else if (e.key === "Escape") { e.preventDefault(); closeRename(true); }
+  });
+}
+
+async function askDelete(pop) {
+  const name = folderView;
+  if (!name) return;
+  const ok = await confirmModal({
+    title: `Delete the folder “${name}”?`,
+    message: "Its texts stay on your list, in no folder.",
+    confirmLabel: "Delete folder",
+    danger: true,
+  });
+  if (!ok) { pop.button.focus(); return; }
+  const out = deleteFolder(name);
+  if (out === false) { toast(`The folder is still there. ${notKept("The change")}`, "bad"); pop.button.focus(); return; }
+  folderView = "";
+  try { sessionStorage.removeItem(FOLDER_VIEW_KEY); } catch {}
+  render();
+  toast(`Deleted the folder “${name}”. Its texts are on your list, in no folder.`);
+  const target = [folderPop, orderPop].map((x) => x.button).find((b) => b.getClientRects().length);
+  if (target) target.focus();
+}
+
+/* The two pop-ups, drawn from what is stored. */
+function paintControls() {
+  const saved = listSaved();
+  const find = saved.length >= FIND_FROM;
+  const folders = listFolders();
+  if (folderView && !findFolder(folderView, folders)) folderView = "";
+  if (bar) { bar.dataset.find = String(find); bar.dataset.folders = String(folders.length > 0); }
+  if (findBox) findBox.hidden = !find;
+  if (!find && query) { query = ""; found = null; if (searchField) searchField.value = ""; }
+  if (!orderPop) return;
+  const counts = folderCounts(saved);
+  const folderChoices = [{ value: "", label: "All folders" }, ...folders.map((f) => ({ value: f, label: f, count: counts.get(f) || 0 }))];
+  const folderGroup = (labelled, pop) => ({
+    id: "folder",
+    label: labelled ? "Folder" : "",
+    choices: folderChoices,
+    value: folderView,
+    onChoose: chooseFolder,
+    actions: folderView ? [
+      { id: "rename-folder", label: "Rename folder", onPress: () => openRename(pop) },
+      { id: "delete-folder", label: "Delete folder", onPress: () => askDelete(pop) },
+    ] : [],
+  });
+  folderPop.el.hidden = !folders.length;
+  orderPop.el.hidden = !find;
+  if (folders.length) {
+    folderPop.paint({ buttonText: folderView || "All folders", buttonLabel: `Folder: ${folderView || "All folders"}`, groups: [folderGroup(false, folderPop)] });
+  }
+  if (find) {
+    const groups = [{ id: "order", label: folders.length ? "Order" : "", choices: ORDERS, value: order, onChoose: chooseOrder, actions: [] }];
+    if (folders.length) groups.push(folderGroup(true, orderPop));
+    orderPop.paint({
+      buttonText: sayOrder(),
+      buttonLabel: `Order: ${sayOrder()}${folderView ? `. Folder: ${folderView}` : ""}`,
+      groups,
+    });
+  }
+  if (!folders.length && renameBox) renameBox.hidden = true;
+}
+
+/* The words under the line: how many texts a search found, or which
+   folder is chosen. Said politely. The folder alone is for a phone,
+   where the folder is in the order's menu and the line shows no name. */
+let drawnCount = 0;
+function paintStatus() {
+  if (!foundEl) return;
+  const q = foldQuery(query);
+  foundEl.classList.toggle("texts-found--folder", !q);
+  clearBtn.hidden = !query;
+  if (q) {
+    if (!found) { foundEl.textContent = ""; return; }
+    if (!index.state.ready) { foundEl.textContent = "Looking inside your texts…"; return; }
+    foundEl.textContent = drawnCount ? plural(drawnCount, "text") + (folderView ? ` in ${folderView}` : "") : "No text has those words.";
+    return;
+  }
+  foundEl.textContent = folderView ? `${plural(drawnCount, "text")} in ${folderView}` : "";
+}
+
+/* The rows to show: the folder chosen, then the order, then what a
+   search found (a title that holds the words first, then a text that
+   holds them). */
+function rowsToShow(saved) {
+  const find = saved.length >= FIND_FROM;
+  let items = folderView ? saved.filter((it) => folderOf(it) === folderView) : saved;
+  items = orderTexts(items, find ? order : "recent", infoOf);
+  if (find && query.trim() && found) {
+    const byTitle = items.filter((it) => found.title.has(it.id));
+    const byWords = items.filter((it) => !found.title.has(it.id) && found.body.has(it.id));
+    return { items: [...byTitle, ...byWords], hits: found.body };
+  }
+  return { items, hits: null };
+}
+
+let rowSig = "";
+function drawRows() {
+  const saved = listSaved();
+  if (!saved.length) return;
+  const here = deviceOnlyTexts();
+  const { items, hits } = rowsToShow(saved);
+  drawnCount = items.length;
+  const showFolder = !folderView;
+  rowSig = items.map((it) => it.id).join(",");
+  list.innerHTML = items.length
+    ? items.map((it) => savedItemHtml(it, here, { showFolder, hit: hits ? hits.get(it.id) || null : null })).join("")
+    : (query.trim() ? "" : `<div class="stats-empty">No texts in this folder.</div>`);
+  paintStatus();
+}
+
+/* A search: titles first, then the words inside the texts. The words are
+   read on the first search, a text at a time in the background, so the
+   rows are drawn with what is read so far and again as more is. */
+async function runSearch() {
+  const token = ++searchToken;
+  const q = foldQuery(query);
+  if (!q) { found = null; drawRows(); return; }
+  const saved = listSaved();
+  const scope = folderView ? saved.filter((it) => folderOf(it) === folderView) : saved;
+  const title = new Set(scope.filter((it) => fold(it.title).includes(q)).map((it) => it.id));
+  index.build(() => listSaved());
+  const body = new Map();
+  for (const it of scope) {
+    if (title.has(it.id) || !index.has(it.id)) continue;
+    const hit = await index.look(it.id, q, () => token !== searchToken);
+    if (token !== searchToken) return;
+    if (hit) body.set(it.id, hit);
+  }
+  if (token !== searchToken) return;
+  found = { title, body };
+  drawRows();
+}
+
+let typing = 0;
+if (searchField) {
+  searchField.addEventListener("input", () => {
+    query = searchField.value;
+    clearBtn.hidden = !query;
+    clearTimeout(typing);
+    typing = setTimeout(() => { if (query.trim()) runSearch(); else { searchToken++; found = null; drawRows(); } }, 150);
+  });
+  searchField.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && query) { e.preventDefault(); e.stopPropagation(); clearSearch(); }
+  });
+}
+function clearSearch() {
+  clearTimeout(typing);
+  searchToken++;
+  query = "";
+  found = null;
+  if (searchField) searchField.value = "";
+  drawRows();
+  if (searchField && !findBox.hidden) searchField.focus();
+}
+if (clearBtn) clearBtn.addEventListener("click", clearSearch);
+
 function render() {
   const saved = listSaved();
   paintRemovedLink();
@@ -467,6 +731,8 @@ function render() {
   if (exportAllBtn) exportAllBtn.hidden = !saved.length;
   if (!saved.length) {
     if (leftOff) leftOff.hidden = true;
+    paintControls();
+    if (foundEl) foundEl.textContent = "";
     if (offer) {
       list.innerHTML = offerHtml(offer);
       wireOffer();
@@ -481,9 +747,19 @@ function render() {
      so (release 41c, 41c.2; sync/keep-marks.js). */
   const here = deviceOnlyTexts();
   drawnSig = listSig(saved, here);
-  list.innerHTML = saved.map((it) => savedItemHtml(it, here)).join("");
+  paintControls();
+  drawRows();
   paintLeftOff();
-  saved.forEach((it) => { refineText(it.id); });
+  const reading = saved.map((it) => refineText(it.id));
+  /* The order Progress needs how far each text is, which is known once
+     its chapters are read back: the rows are put in order again then. */
+  if (order === "progress" && saved.length >= FIND_FROM) {
+    Promise.all(reading).then(() => {
+      const next = rowsToShow(listSaved()).items.map((it) => it.id).join(",");
+      if (next !== rowSig) drawRows();
+    });
+  }
+  if (query.trim()) runSearch();
   if (saved.some((it) => typeof it.words !== "number")) countPending();
 }
 

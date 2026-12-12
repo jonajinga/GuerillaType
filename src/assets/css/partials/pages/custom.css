@@ -132,3 +132,53 @@
 .removed-row__when{margin:0;color:var(--fg-2);font-size:var(--fs-200);overflow-wrap:anywhere}
 .removed-row__ways{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:.2rem}
 .removed-empty{margin:0;color:var(--fg-1)}
+
+/* Find and file (release 7): search, the order and the folder join the
+   one line of controls, from four texts on and once a folder exists.
+   Nothing here is drawn for a person with fewer texts and no folder.
+   Every name and sentence wraps; none is cut. */
+.texts-find{position:relative;display:flex;align-items:center;flex:1 1 9rem;min-width:0}
+.texts-find[hidden]{display:none}
+.texts-find > .icon{position:absolute;left:.8rem;width:18px;height:18px;color:var(--fg-2);pointer-events:none}
+.texts-find .texts-find__field{width:100%;min-width:0;min-height:44px;padding-left:2.6rem;box-sizing:border-box}
+.texts-find .texts-find__field::-webkit-search-cancel-button,.texts-find .texts-find__field::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.texts-pop{position:relative;display:inline-flex;min-width:0;flex:0 1 auto}
+.texts-pop[hidden]{display:none}
+.texts-pop__btn{display:inline-flex;align-items:center;gap:var(--space-1);min-height:44px;max-width:100%;padding-inline:var(--space-3);white-space:nowrap}
+.texts-pop__text{min-width:0;overflow-wrap:anywhere;white-space:normal;text-align:left}
+.texts-pop__chev{display:inline-flex;flex:none;color:var(--fg-2)}
+.texts-pop__chev .icon{width:16px;height:16px}
+/* From 640 px the menu drops beside its button; below it, it rises from the bottom as every More menu does (components/test-bar.css). */
+@media (min-width:640px){
+  .texts-pop__menu{right:auto;left:0;max-height:min(70vh,28rem)}
+  .texts-pop--order .texts-pop__menu{right:0;left:auto}
+}
+.texts-pop__menu .more-menu__item{white-space:normal;overflow-wrap:anywhere}
+.texts-pop__menu .more-menu__item[role="menuitem"]{color:var(--fg-1)}
+.texts-pop__count{flex:none;color:var(--fg-2);font-size:var(--fs-200);font-variant-numeric:tabular-nums}
+.texts-pop__label{padding:.5rem .75rem .25rem;color:var(--fg-2);font-size:var(--fs-200);font-weight:var(--fw-medium)}
+.texts-pop__group + .texts-pop__group{margin-top:4px;padding-top:4px;border-top:1px solid var(--rule-soft)}
+.texts-found-row{display:flex;align-items:center;gap:var(--space-2);max-width:720px}
+.texts-found{flex:1 1 auto;min-width:0;margin:0;color:var(--fg-1);font-size:var(--fs-300);overflow-wrap:anywhere}
+.texts-found:not(:empty){margin-top:var(--space-2)}
+.texts-found__clear{flex:0 0 auto;min-height:44px;margin-top:var(--space-2)}
+.texts-found__clear[hidden]{display:none}
+.texts-folder-rename{max-width:720px;margin:var(--space-3) 0 0}
+.texts-folder-rename[hidden]{display:none}
+.saved-item__folder{color:var(--fg-2);font-size:var(--fs-200);overflow-wrap:anywhere}
+.saved-item__found{display:block;margin-top:.15rem;color:var(--fg-1);font-size:var(--fs-200);line-height:1.45;overflow-wrap:anywhere}
+.saved-item__where{color:var(--fg-2);font-weight:var(--fw-medium)}
+.saved-item__mark{padding:0 .1em;border-radius:2px;background:var(--bg-3);color:inherit}
+/* A computer: the folder is its own pop-up, and the order's menu is the order alone. */
+@media (min-width:600px){
+  .texts-pop--order [data-group="folder"],.texts-pop--order .texts-pop__label{display:none}
+  .texts-found--folder{display:none}
+}
+/* A phone: the folder moves into the order's menu as a second group, so
+   the line stays Search, the order and Add. Export all takes the next
+   line when it does not fit beside them. */
+@media (max-width:599.98px){
+  .texts-bar[data-find="true"],.texts-bar[data-folders="true"]{flex-wrap:wrap}
+  .texts-bar[data-find="true"] .texts-pop--folder{display:none}
+  .texts-find{flex:1 1 5rem}
+}

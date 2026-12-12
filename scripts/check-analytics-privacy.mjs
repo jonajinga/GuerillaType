@@ -669,6 +669,64 @@ for (const p of TRACKER_PAGES) {
   chk(addrs.every((a) => new URL(a).pathname === "/texts/" && new URL(a).search === ""), "K. the addresses of Your texts after Remove and of Removed texts carry nothing of the text", addrs.join(" "));
 }
 
+/* L. Search and folders on Your texts (release 7). What is typed in the
+   search field and the names of folders are a person's own words: no
+   request, no event, no address, no title and no stored key but the
+   list of folders (which is the folders' own place) holds them. Four
+   texts, a folder and a search, the folder chosen and renamed. */
+{
+  const seen = [];
+  const evAll = [];
+  const onReq = (r) => { seen.push(`${r.method()} ${r.url()} ${r.postData() || ""}`); };
+  page.on("request", onReq);
+  await page.goto(`${B}/texts/`, { waitUntil: "networkidle" });
+  await page.evaluate(async () => {
+    const db = await import("/assets/js/engine/texts-db.js");
+    const list = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]");
+    for (const [i, title] of ["Pear notes", "Plum notes", "Fig notes", "Date notes"].entries()) {
+      const id = "c_orgx" + i + "abcd";
+      const chapters = [{ title: "One", paragraphs: [{ id: "p0", text: "A few plain words about fruit." }, { id: "p1", text: "Some more words." }] }];
+      const rec = { id, title, createdAt: new Date().toISOString(), bytes: 60, words: 11, segCount: 2, chapCount: 1, meta: null, v: 2 };
+      await db.putText(id, chapters, rec);
+      list.push(rec);
+    }
+    localStorage.setItem("tt:custom-texts", JSON.stringify(list));
+    const f = await import("/assets/js/engine/text-folders.js");
+    f.addFolder("Zephyrine shelf");
+    f.setFolder("c_orgx0abcd", "Zephyrine shelf");
+  });
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForSelector("#texts-find:not([hidden])", { timeout: 20000 }).catch(() => {});
+  await page.fill("#texts-search", "quillzorb marzipan");
+  await page.waitForFunction(() => /No text has those words/.test(document.querySelector("#texts-found").textContent), null, { timeout: 30000 }).catch(() => {});
+  chk(await page.evaluate(() => /No text has those words/.test(document.querySelector("#texts-found").textContent)), "L. a search ran in the page");
+  await page.fill("#texts-search", "fruit");
+  await page.waitForFunction(() => /texts?$/.test(document.querySelector("#texts-found").textContent), null, { timeout: 30000 }).catch(() => {});
+  await page.fill("#texts-search", "");
+  await page.click(".texts-pop--folder .texts-pop__btn");
+  await page.click('.texts-pop--folder [role="menuitemradio"]:has-text("Zephyrine")');
+  await page.click(".texts-pop--folder .texts-pop__btn");
+  await page.click('.texts-pop--folder [data-action="rename-folder"]');
+  await page.fill("#folder-rename-field", "Quixotic shelf");
+  await page.press("#folder-rename-field", "Enter");
+  await page.fill("#texts-search", "quillzorb marzipan");
+  await page.waitForTimeout(500);
+  evAll.push(...(await page.evaluate(() => window.__ttEvents.slice())));
+  const stored = await page.evaluate(() => {
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k === "tt:custom-folders" || k === "tt:custom-texts") continue; out.push(k + "=" + localStorage.getItem(k)); }
+    for (let i = 0; i < sessionStorage.length; i++) { const k = sessionStorage.key(i); if (k === "tt:texts-folder") continue; out.push(k + "=" + sessionStorage.getItem(k)); }
+    return out.join("\n");
+  });
+  page.off("request", onReq);
+  const addr = page.url() + " " + (await page.title());
+  const blob = (JSON.stringify(evAll) + "\n" + seen.join("\n") + "\n" + addr).toLowerCase();
+  const leak = ["quillzorb", "marzipan", "zephyrine", "quixotic"].filter((t) => blob.includes(t));
+  chk(leak.length === 0, "L. no request, no event, no address and no title holds what was searched for or a folder's name", leak.join(","));
+  chk(!/quillzorb|marzipan/i.test(stored), "L. and no stored key holds the query (the folders' own list and the tab's chosen folder aside)");
+  chk(new URL(page.url()).search === "" && new URL(page.url()).hash === "", "L. the address of Your texts carries nothing of either");
+}
+
 /* /r/ is the exception, and it is an exception in the safe direction.
    This section used to demand a tracker on it too. That page's address
    carries what somebody typed and the record of how they typed it, and

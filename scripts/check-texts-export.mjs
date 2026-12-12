@@ -369,7 +369,8 @@ await openTexts(phone.p, B);
 const tools = await phone.p.evaluate(() => {
   const inside = (el, box) => { const a = el.getBoundingClientRect(), c = box.getBoundingClientRect(); return a.left >= c.left - 0.5 && a.right <= c.right + 0.5; };
   const bar = document.querySelector("#texts-bar");
-  const btns = [...bar.querySelectorAll(".btn")];
+  /* The pop-ups of release 7 are in the bar from the start and drawn only from four texts or a folder on. */
+  const btns = [...bar.querySelectorAll(".btn")].filter((el) => el.getClientRects().length);
   const mids = btns.map((el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; });
   return btns.length === 2 && btns.every((el) => inside(el, bar) && el.scrollWidth <= el.clientWidth + 1 && getComputedStyle(el).textOverflow !== "ellipsis") && Math.max(...mids) - Math.min(...mids) < 2;
 });

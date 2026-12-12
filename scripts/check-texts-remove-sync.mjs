@@ -35,6 +35,9 @@
         does not delete the words from the account again.
      E. Delete for good, from the removed list, leaves no record of a
         second delete and no note.
+     F. A text in a folder (release 7): it syncs as before with the folder
+        nowhere in the account's copy, keeps its folder after a fold, and
+        remove, put back and a deleted folder behave.
 
    Usage: node scripts/check-texts-remove-sync.mjs */
 import { registerHooks } from "node:module";
@@ -312,6 +315,56 @@ console.log("\n## E. Delete for good, from the removed list");
   ct.removeSaved(t5.id, now - 29 * day);
   eq(ct.purgeRemoved(now), 1, "purge deletes one text, removed 31 days ago");
   eq(removedIds(A), [t5.id], "and keeps the one removed 29 days ago");
+}
+
+/* ══ F: a text with a folder (release 7) ═══════════════════════════ */
+console.log("\n## F. A text with a folder syncs as before, and keeps its folder here");
+{
+  const folders = await import("../src/assets/js/engine/text-folders.js");
+  use(A);
+  const TF = makeText("c_folder01", "In a folder");
+  A.ls.setItem(KEY_CUSTOM, JSON.stringify([TF, ...ct.listSaved()]));
+  folders.addFolder("Poems");
+  const set = folders.setFolder(TF.id, "Poems");
+  chk(set && set.folder === "Poems" && !("at" in set), "a text is put in a folder, and its record's time is not touched");
+  chk(lget(A, "tt:custom-folders").join() === "Poems", "the folders are a list of names, on this device");
+  await cycle(A);
+  chk(server.texts.has(TF.id), "the text syncs as before: its words are in the account");
+  const sent = (await copyOf(A.deviceId)).texts.find((x) => x.id === TF.id);
+  chk(!!sent && !("folder" in sent) && !JSON.stringify(sent).includes("Poems"), "the account's copy lists the text without its folder, and the name is nowhere in it");
+  chk(!JSON.stringify([...server.texts.keys()]).includes("Poems") && !server.calls.some((c) => c.includes("Poems")), "and no call names the folder");
+  eq(lget(A, KEY_CUSTOM).find((x) => x.id === TF.id).folder, "Poems", "the text still has its folder after the sync");
+  // Another device changes the title later: this device folds that record in.
+  const later = { ...sent, title: "Renamed elsewhere", at: "2027-02-01T00:00:00.000Z" };
+  server.copies.set("dev-dddd", { bytes: await pack(JSON.stringify({ v: 1, lists: [], links: [], progress: [], texts: [later] })), updatedAt: `t${++server.n}` });
+  const s0 = lget(A, "tt:sync-keep"); s0.seen = {}; A.ls.setItem("tt:sync-keep", JSON.stringify(s0));
+  await cycle(A);
+  const folded = lget(A, KEY_CUSTOM).find((x) => x.id === TF.id);
+  chk(folded.title === "Renamed elsewhere" && folded.at === "2027-02-01T00:00:00.000Z", "a change from another device is folded in");
+  eq(folded.folder, "Poems", "and the text keeps its folder locally after the fold");
+  // Remove and put back keep it, and the account takes it as before.
+  ct.removeSaved(TF.id);
+  eq(lget(A, KEY_CUSTOM_REMOVED).find((x) => x.id === TF.id).folder, "Poems", "a removed text keeps its folder");
+  const back = ct.restoreSaved(TF.id);
+  chk(!!back && back.folder === "Poems", "put back, it is in its folder");
+  folders.deleteFolder("Poems");
+  eq(lget(A, KEY_CUSTOM).find((x) => x.id === TF.id).folder, undefined, "deleting the folder takes the text out of it and keeps the text");
+  chk(ids(A).includes(TF.id), "the text is still on the list");
+  folders.addFolder("Verse"); folders.setFolder(TF.id, "Verse");
+  ct.removeSaved(TF.id);
+  folders.deleteFolder("Verse");
+  const again = ct.restoreSaved(TF.id);
+  chk(!!again && !("folder" in again), "a text put back after its folder was deleted returns to none");
+  // A refused write changes nothing.
+  folders.addFolder("A"); folders.addFolder("B"); folders.setFolder(TF.id, "A");
+  const keep0 = [A.ls.getItem(KEY_CUSTOM), A.ls.getItem("tt:custom-folders")];
+  A.ls.refuse = (k) => k === "tt:custom-folders";
+  chk(folders.renameFolder("A", "C") === false && folders.deleteFolder("A") === false && folders.addFolder("D") === false, "a folder write the browser refuses says false");
+  A.ls.refuse = null;
+  chk(A.ls.getItem(KEY_CUSTOM) === keep0[0] && A.ls.getItem("tt:custom-folders") === keep0[1], "and nothing is half done: the texts and the folders are as they were");
+  chk(folders.renameFolder("A", "b") === "exists", "a name another folder has (ignoring case) is refused");
+  eq(folders.renameFolder("A", "  Shelf  one "), "Shelf one", "a rename trims and collapses spaces");
+  eq(lget(A, KEY_CUSTOM).find((x) => x.id === TF.id).folder, "Shelf one", "and the texts in it follow");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

@@ -69,3 +69,15 @@
 .tp-lesson{margin:0 0 var(--space-6)}
 .tp-lesson__rows{margin:0;padding:0;list-style:none;border-radius:var(--radius);background:var(--bg-1);overflow:hidden}
 .tp-lesson .glist__label{font-size:var(--fs-300)}
+
+/* The folder a text is in (release 7): one quiet line under the title,
+   and the panel that moves it. The name wraps; it is never cut. */
+.tp-folder{margin:0 0 var(--space-3);color:var(--fg-2);font-size:var(--fs-300);overflow-wrap:anywhere}
+.tp-move{display:flex;flex-direction:column;gap:var(--space-3)}
+.tp-move[hidden]{display:none}
+.tp-move__set{margin:0;padding:0;border:0;min-width:0}
+.tp-move__set legend{padding:0;margin-bottom:var(--space-2)}
+.tp-move__list{display:flex;flex-direction:column}
+.tp-move__opt{display:flex;align-items:center;gap:.6rem;min-height:44px;font-size:var(--fs-300);overflow-wrap:anywhere;cursor:pointer}
+.tp-move__opt input{flex:none;width:20px;height:20px;margin:0}
+.tp-move__new{margin:0}

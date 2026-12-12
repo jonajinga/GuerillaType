@@ -39,7 +39,9 @@ import { infoOf, pagesIn, typedByChapter } from "./text-place.js";
 import {
   menuItemsHtml, openStateOf, closePanels, togglePlayForm, openRename, closeRename, commitRename,
   setExportOpen, exportOne, removeText, startOverText,
+  setMoveOpen, moveTo, moveToNew,
 } from "./text-more.js";
+import { folderOf } from "../engine/text-folders.js";
 
 const $ = (id) => document.getElementById(id);
 /* Rows of the contents drawn at first, and added by each press of Show more. */
@@ -210,6 +212,18 @@ function draw(it, chapters) {
   $("tp-menu").innerHTML = menuItemsHtml(it, inf.has, openStateOf());
   if (!menuBound) { menuButton($("tp-more"), $("tp-menu")); menuBound = true; }
 
+  /* The folder it is in, one quiet line under the title */
+  const folder = $("tp-folder");
+  const inFolder = folderOf(it);
+  folder.hidden = !inFolder;
+  folder.textContent = "";
+  if (inFolder) {
+    const k = document.createElement("span");
+    k.className = "visually-hidden";
+    k.textContent = "Folder: ";
+    folder.append(k, document.createTextNode(inFolder));
+  }
+
   /* Where the account keeps it */
   const here = $("tp-here");
   const why = deviceOnlyReason(id);
@@ -284,11 +298,24 @@ document.addEventListener("click", (e) => {
     case "export-cancel": setExportOpen(false, true); break;
     case "rename-save": commitRename(id, render); break;
     case "rename-cancel": closeRename(true); break;
+    case "folder": setMoveOpen(id, $("tp-move").hidden, false); break;
+    case "move-new": moveToNew(id, render); break;
+    case "move-done": setMoveOpen(id, false, true); break;
     default: break;
   }
 });
+/* A folder chosen moves the text at once. */
+document.addEventListener("change", (e) => {
+  const f = e.target;
+  if (f && f.dataset && f.dataset.action === "move-to" && currentId) moveTo(currentId, f.value, render);
+});
 document.addEventListener("keydown", (e) => {
   const f = e.target;
+  const mv = f && f.closest && f.closest("#tp-move");
+  if (mv) {
+    if (e.key === "Escape") { e.preventDefault(); setMoveOpen(currentId, false, true); return; }
+    if (e.key === "Enter" && f.dataset.action === "move-new-field") { e.preventDefault(); moveToNew(currentId, render); return; }
+  }
   if (f && f.dataset && f.dataset.action === "rename-field") {
     if (e.key === "Enter") { e.preventDefault(); commitRename(currentId, render); }
     else if (e.key === "Escape") { e.preventDefault(); closeRename(true); }
@@ -314,7 +341,7 @@ window.addEventListener("hashchange", () => { render(); });
 /* A sync can bring a text from another device, or take one away. */
 window.addEventListener("gt:synced", () => {
   const a = document.activeElement;
-  if (a && a.closest && a.closest("#tp-rename, #tp-play")) return;
+  if (a && a.closest && a.closest("#tp-rename, #tp-play, #tp-move")) return;
   render();
 });
 

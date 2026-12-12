@@ -363,8 +363,8 @@ for (const width of [390, 1440]) {
 }
 
 // ══════════════════════════════════ B. the More menu, on the text's page
-const ITEMS_TYPED = ["Start over", "Word test", "Rename", "Export", "Remove"];
-const ACTIONS = { "Start over": "start-over", "Word test": "play", "Rename": "rename", "Export": "export", "Remove": "remove" };
+const ITEMS_TYPED = ["Start over", "Word test", "Rename", "Move to folder", "Export", "Remove"];
+const ACTIONS = { "Start over": "start-over", "Word test": "play", "Rename": "rename", "Move to folder": "folder", "Export": "export", "Remove": "remove" };
 for (const width of [390, 1440]) {
   console.log(`\n## B. ${width} px: the More menu, on the text's page`);
   await page.setViewportSize({ width, height: 700 });
@@ -411,7 +411,7 @@ for (const width of [390, 1440]) {
     "B. it sits inside the page, whole", JSON.stringify(open.rect) + ` in ${open.vw}x${open.vh}`);
   chk(open.corners.every(Boolean), "B. nothing clips or covers it: each corner is the menu's own", JSON.stringify(open.corners));
   chk(open.docSw <= open.vw + 0.5, "B. …and the page does not scroll sideways for it");
-  eq(open.labels.join("|"), ITEMS_TYPED.join("|"), "B. the rows are Start over, Word test, Rename, Export and Delete, in that order");
+  eq(open.labels.join("|"), ITEMS_TYPED.join("|"), "B. the rows are Start over, Word test, Rename, Move to folder, Export and Remove, in that order");
   chk(Object.entries(ACTIONS).every(([label, a]) => open.actions[a] === "BUTTON"), "B. each keeps the data-action it has always had", JSON.stringify(open.actions));
   chk(!open.actions["pin"] && !open.actions["chapters"] && !open.actions["segments"] && !open.actions["chapter-start"] && !open.actions["chapter-resume"], "B. Save as lesson is a switch on the page, the pickers are the contents, and a text has one place", JSON.stringify(open.actions));
   chk(open.focus === "Start over", "B. focus is on the first row", String(open.focus));

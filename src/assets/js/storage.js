@@ -33,6 +33,15 @@ export const KEY_CUSTOM_V1 = NS + "custom-texts-v1";
    list). Their words stay where they are, in the databases. Every text
    there is kept REMOVED_KEEP_DAYS days (engine/limits.js). */
 export const KEY_CUSTOM_REMOVED = NS + "custom-removed";
+/* The folders of Your texts (release 7 of plans/your-texts.md,
+   engine/text-folders.js): a list of names, so a folder with no text in
+   it exists. A text is in one folder or none: its record carries
+   `folder`. Kept on this device; the account does not take it yet. */
+export const KEY_CUSTOM_FOLDERS = NS + "custom-folders";
+/* The order Your texts shows its list in (Recent, Title, Added,
+   Progress or Length), kept on this device for every profile
+   (pages/texts-find.js). */
+export const KEY_CUSTOM_ORDER = NS + "custom-order";
 export const KEY_META = NS + "meta";
 export const KEY_THEME = NS + "theme";
 export const KEY_DEVICE = NS + "device-id";

@@ -172,6 +172,7 @@ One word for one thing, everywhere. Each entry is a recommendation for you to co
 | **clear** | empty a list and keep it (missed words, a filter) | reset, wipe |
 | **reset** | put back to how it started (settings, a book) | clear |
 | **remove** | take out of a list without destroying it (from favorites; a text on Your texts, which Removed texts keeps for 30 days) | delete |
+| **folder** | a place on Your texts that holds texts, one level deep; a text is in one folder or none. Deleting a folder deletes only the folder: its texts stay on the list, in no folder | tag, category, label, group |
 | **put back** | return a removed text to Your texts, from Removed texts or with Undo on the message after Remove | restore, recover |
 | **kept the same on every device** | what an account does with a profile | (in prose; "sync" only as a short label in Settings) |
 

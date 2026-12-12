@@ -72,6 +72,8 @@ export const PAGES = [
   { slug: "texts-text", url: "/texts/text/", builds: BOTH },
   /* The list with a text in it: a row that is one link, and Where you left off. */
   { slug: "texts-seeded", url: "/texts/", builds: BOTH, seed: "text", wait: ".saved-item__link" },
+  /* Find and file (release 7): five texts and two folders, so every control is drawn. */
+  { slug: "texts-organized", url: "/texts/", builds: BOTH, seed: "organized", wait: ".saved-item__link" },
   /* Removed texts (release 485): the view at #removed, with two texts in it. */
   { slug: "texts-removed", url: "/texts/#removed", builds: BOTH, seed: "removed", wait: ".removed-row" },
   /* …and a text's page with the text in it: its numbers, its chart and its contents. */

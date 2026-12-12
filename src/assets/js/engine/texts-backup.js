@@ -44,6 +44,7 @@ import {
   listSaved, listRemoved, removedChars, dropRemoved, putBackAt, getSaved, getSegments, getChapters, segCountOf, newTextId, countWords, LIMITS,
 } from "./custom-text.js";
 import { idbSupported } from "./custom-store.js";
+import { listFolders, addFolder, cleanFolderName } from "./text-folders.js";
 import * as textsDb from "./texts-db.js";
 import { movePlace, shapeOk } from "./texts-move.js";
 import { buildChapters } from "./chapter-detect.js";
@@ -118,7 +119,7 @@ export async function exportText(id, format = "txt") {
 /* What of a record goes into the file: what the person made and where
    they are. Not `at` (this browser's stamp for the account) and
    nothing about which device holds what. */
-const RECORD_FIELDS = ["id", "title", "createdAt", "bytes", "segCount", "chapCount", "lastSeg", "meta", "clean", "play", "forLesson", "words", "sample", "sampleVersion", "typedAt", "typedBy"];
+const RECORD_FIELDS = ["id", "title", "createdAt", "bytes", "segCount", "chapCount", "lastSeg", "meta", "clean", "play", "forLesson", "words", "sample", "sampleVersion", "typedAt", "typedBy", "folder"];
 function recordForFile(item) {
   const out = {};
   for (const f of RECORD_FIELDS) if (item[f] !== undefined) out[f] = item[f];
@@ -143,7 +144,11 @@ function chapterPlace(id) {
    browser may keep it on disk and the page never holds the shelf as
    one string. */
 export async function exportAll(now = new Date()) {
-  const parts = [`{"guerillatype":${JSON.stringify(BACKUP_MARK)},"version":${BACKUP_VERSION},"exportedAt":${JSON.stringify(now.toISOString())},"texts":[\n`];
+  /* The folders, in the order they were made, on the first line with the
+     rest of the header; a file without them reads as before. */
+  const folders = listFolders();
+  const folderPart = folders.length ? `,"folders":${JSON.stringify(folders)}` : "";
+  const parts = [`{"guerillatype":${JSON.stringify(BACKUP_MARK)},"version":${BACKUP_VERSION},"exportedAt":${JSON.stringify(now.toISOString())}${folderPart},"texts":[\n`];
   const missing = [];
   let count = 0;
   for (const item of listSaved()) {
@@ -240,6 +245,7 @@ export function checkEntry(raw) {
   if (r.sample === true) { record.sample = true; if (typeof r.sampleVersion === "string") record.sampleVersion = r.sampleVersion.slice(0, 40); }
   if (typeof r.typedAt === "string" && !isNaN(Date.parse(r.typedAt))) record.typedAt = new Date(r.typedAt).toISOString();
   if (r.typedBy === "segment" || r.typedBy === "chapter") record.typedBy = r.typedBy;
+  if (typeof r.folder === "string" && cleanFolderName(r.folder)) record.folder = cleanFolderName(r.folder);
 
   const place = raw.place && typeof raw.place === "object" && !Array.isArray(raw.place) && JSON.stringify(raw.place).length <= 400000 ? raw.place : null;
   /* A version 1 file's place by segment, to be carried to the one
@@ -292,6 +298,12 @@ export async function restoreEntry(entry) {
   }
 
   const item = { ...record, id };
+  /* A folder the file names that is not here is made; one that cannot be
+     made leaves the text in none. */
+  if (item.folder) {
+    const made = addFolder(item.folder);
+    if (made && made.name) item.folder = made.name; else delete item.folder;
+  }
   const removedRec = wasRemoved && id === record.id ? listRemoved().find((x) => x.id === id) : null;
   /* What a refused write puts right: a new text's words go; a removed
      text's stay, with the copy of its record as it was. */
@@ -379,13 +391,35 @@ export async function* backupEntries(file) {
   }
 }
 
+/* The folders a backup names, from its first line (or, for a file laid
+   out some other way and small enough to read whole, from the file). An
+   empty list for a file without them. */
+export async function backupFolders(file) {
+  let names = [];
+  try {
+    const head = await file.slice(0, 200000).text();
+    const first = head.split("\n")[0];
+    let data = null;
+    if (/"texts"\s*:\s*\[\s*$/.test(first)) data = JSON.parse(first.replace(/"texts"\s*:\s*\[\s*$/, '"texts":[]}'));
+    else if (file.size <= WHOLE_FILE_MAX) data = JSON.parse(await file.text());
+    if (data && Array.isArray(data.folders)) names = data.folders;
+  } catch {}
+  return names.filter((n) => typeof n === "string").map(cleanFolderName).filter(Boolean);
+}
+
 /* restoreBackup(file, onStep) -> { added, here, room, failed, unread }
 
    Each is a list of titles, but `unread`, which counts the entries
    that were not texts. `onStep(report)` is called after each text, for
    the page's progress line. */
 export async function restoreBackup(file, onStep = null) {
-  const report = { added: [], here: [], room: [], failed: [], unread: 0 };
+  const report = { added: [], here: [], room: [], failed: [], unread: 0, folders: [] };
+  /* Its folders first, so an empty one is made too. */
+  for (const name of await backupFolders(file)) {
+    const had = listFolders().length;
+    const made = addFolder(name);
+    if (made && made.name && !made.existed && listFolders().length > had) report.folders.push(made.name);
+  }
   for await (const raw of backupEntries(file)) {
     const entry = checkEntry(raw);
     if (!entry) { report.unread++; continue; }

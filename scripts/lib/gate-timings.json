@@ -42,6 +42,7 @@
  "texts-export": 25,
  "texts-remove": 90,
  "texts-remove-sync": 1,
+ "texts-organize": 120,
  "texts-move": 30,
  "engine-restart": 25,
  "font-shift": 150,

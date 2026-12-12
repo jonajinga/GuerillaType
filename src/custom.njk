@@ -34,8 +34,29 @@ permalink: /texts/
   {#- One line of controls. Export all (release 481) is shown when there
       is a text to save; Add reads its file back. -#}
   <div class="texts-bar" id="texts-bar">
+    {#- Search and the order (release 7), drawn by the script from four
+        texts on, and the folder once there is one; the pop-ups are put
+        in front of Add. -#}
+    <div class="texts-find" id="texts-find" role="search" hidden>
+      <label class="visually-hidden" for="texts-search">Search your texts</label>
+      {% inlineSvg "search" %}
+      <input class="texts-find__field" id="texts-search" type="search" placeholder="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+    </div>
     <a class="btn btn--primary texts-bar__add" id="texts-add" href="/texts/add/">{% inlineSvg "plus" %}Add</a>
     <button type="button" class="btn texts-bar__export" id="export-all" hidden>{% inlineSvg "download" %}Export all</button>
+  </div>
+
+  {#- What a search or a folder found, said politely, with a way to clear
+      the search; and the small field that renames a folder. -#}
+  <div class="texts-found-row" id="texts-found-row">
+    <p class="texts-found" id="texts-found" role="status" aria-live="polite"></p>
+    <button type="button" class="btn btn--small texts-found__clear" id="texts-clear" hidden>Clear search</button>
+  </div>
+  <div class="tp-panel tp-panel--row texts-folder-rename" id="folder-rename" hidden>
+    <label class="visually-hidden" for="folder-rename-field" id="folder-rename-label">New name for the folder</label>
+    <input class="tp-panel__field" id="folder-rename-field" type="text" maxlength="40" autocomplete="off">
+    <button class="btn btn--small btn--primary" type="button" id="folder-rename-save">Save</button>
+    <button class="btn btn--small" type="button" id="folder-rename-cancel">Cancel</button>
   </div>
 
   {#- The text typed most recently, with one button to go on. Drawn by

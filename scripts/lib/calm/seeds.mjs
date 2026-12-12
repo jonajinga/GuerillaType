@@ -39,6 +39,39 @@ export const SEEDS = {
       });
     },
   },
+  /* Five texts, two folders and one text typed (release 7, Find and
+     file): the list with every control drawn, the search field, the
+     order, the folder and Add, and a row with its folder under its
+     title. Follows seedTexts (scripts/lib/texts-pages.mjs). */
+  organized: {
+    arg: {},
+    run: async () => {
+      const db = await import("/assets/js/engine/texts-db.js");
+      const m = await import("/assets/js/profiles.js");
+      const names = ["A Quiet Book", "Notes for the autumn term", "Letters to a friend", "The garden year", "Poems to learn"];
+      const list = [];
+      for (const [i, title] of names.entries()) {
+        const id = "c_calm" + i;
+        const chapters = [{ title: "One", paragraphs: Array.from({ length: 6 }, (_, k) => ({ id: `p${k}`, text: `Paragraph ${k} has a few plain words in it.` })) }];
+        const rec = { id, title, createdAt: new Date(Date.now() - i * 86400000).toISOString(), bytes: 1800, words: 360, segCount: 6, chapCount: 1, meta: null, v: 2 };
+        if (i === 0) { rec.typedAt = new Date().toISOString(); }
+        if (i === 1) rec.folder = "School";
+        if (i === 4) rec.folder = "Poems";
+        await db.putText(id, chapters, rec);
+        list.push(rec);
+      }
+      localStorage.setItem("tt:custom-texts", JSON.stringify(list));
+      localStorage.setItem("tt:custom-folders", JSON.stringify(["School", "Poems"]));
+      localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed"));
+      const at = "2026-12-10T09:00:00.000Z";
+      m.updateActive((x) => {
+        const typed = {};
+        for (let i = 0; i < 3; i++) typed[`0:p${i}`] = { wpm: 44, acc: 97, at };
+        x.bookProgress = { ...(x.bookProgress || {}), ["custom:c_calm0"]: { typed, lastChapter: 0, lastPage: 0 } };
+        return x;
+      });
+    },
+  },
   /* Two texts a person removed (release 485): Removed texts at
      /texts/#removed, with each text's title, words, both dates and its two
      buttons. The list is empty, so the page's link is what is measured

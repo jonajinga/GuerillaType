@@ -28,6 +28,7 @@
 
 import { read, write, remove, KEY_CUSTOM, KEY_CUSTOM_SAMPLE, KEY_CUSTOM_OWNERLESS, KEY_CUSTOM_REMOVED } from "../storage.js";
 import { REMOVED_KEEP_DAYS } from "./limits.js";
+import { findFolder } from "./text-folders.js";
 import {
   idbSupported,
   putSegments as idbPut,
@@ -1395,6 +1396,8 @@ export function restoreSaved(id, now = Date.now()) {
   const rec = removed.find((x) => x.id === id);
   if (!rec) return null;
   const { removedAt, removedFrom, ...item } = rec;
+  /* Back in its folder, or in none when the folder is gone by now. */
+  if (item.folder) { const f = findFolder(item.folder); if (f) item.folder = f; else delete item.folder; }
   const stamp = putBackAt(id, now);
   if (stamp) item.at = stamp;
   const list = listSaved();
