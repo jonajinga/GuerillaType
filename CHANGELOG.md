@@ -17,7 +17,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-<<<<<<< HEAD
 ## Release 460: Today shows its date, and the day is your own (2026-12-12)
 
 T1 of plans/todays-picks.md, "Mend the page". The owner approved the plan as recommended on December 12, 2026. The release number is a placeholder; the coordinating session renumbers it at ship.
@@ -27,7 +26,6 @@ T1 of plans/todays-picks.md, "Mend the page". The owner approved the plan as rec
 - The typing time keeps its own room and never wraps (`.today-page__time`).
 - The fact's entry in `/data/daily/<MM>.json` gains `first`, its first sentence, whole. The row shows it in a line with room for two lines and opens `/practice/?book=fact:<id>`, where it opened the reader. So that the sentence always fits, the day's fact is dealt from the 130 facts whose first sentence is 72 characters or fewer, so a fact comes about three times a year until the set of six (T2) deals across years. No fact leaves the Library.
 - `check-today` pins the date line, the reader's date, the order of the rows, the time on one line at 390 px, the fact's sentence and address, every fact's sentence within two lines, and the daily text's tooltip. `check-book-lines` reads the fact's new address and line.
-=======
 ## Release 433: Everything in one place, for every section (2026-12-12)
 
 The owner, December 11, 2026: "The pages that hold 'Everything in Library' etc. are not full and complete. ... These pages should be exhaustive yet useable, offering easy and well organized choices", and "For mobile be sure to have the Everything in links lead to a page".
@@ -47,7 +45,6 @@ Release two of plans/back-to-2d.md. The owner, December 11, 2026: "I don't want 
 - After a buy the sheet says "Bought" and "It is in Your cache.", with Your cache and Done (`social/item-sheet.js`, `keepOut`, passed by the Depot's page alone); the card leaves the shelf and the focus goes to the next card, else the one before, else the shelf's title.
 - On `/you/depot/`, `#item-<id>`, `#item-q-<key>` and a keyboard's id for a thing the person owns go to `/you/cache/#...` (`location.replace`), on arrival and on `hashchange`.
 - Gates: check-depot G2 (new) seeds a profile that owns gear, a flag, a quarters thing and a keyboard, opens every shelf of all three parts and the flags sheet, and finds no owned id, mark or count, and each owned id in Your cache; the Wear, Sell back, Place and Put away steps of check-depot and check-quarters moved to Your cache; check-flags counts the flags still to buy.
->>>>>>> origin/main
 
 ## Release 431: The Supply Depot, Missions, and Your cache are pages again (2026-12-11)
 
