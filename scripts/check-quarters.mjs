@@ -1980,9 +1980,14 @@ if (B && built) {
         await ctx.close();
       }
     });
-    /* a failed load leaves today's outside, with no error (a style is Field's alone, so none is chosen for these kinds) */
+    /* a failed load leaves today's outside, with no error (a style is Field's alone, so none is chosen for these kinds).
+       In a bundled build a module imported only statically, such as outside-18-lib.js, ships inside a hashed chunk, so
+       the chunk the build's manifest names for it is blocked as well (plans/bundling.md, "Gates and the bundle"). */
     {
-      for (const kind of Object.keys(K2)) for (const [what, re] of [["its chunk", new RegExp(`/outside/outside-${kind}\\.js`)], ["the shared part", /\/outside\/outside-17-lib\.js/], ...(K2[kind].shared18 ? [["the part Mountain and Desert share", /\/outside\/outside-18-lib\.js/]] : [])]) {
+      const bundleOut = (() => { try { return JSON.parse(readFileSync(join(SITE, ".js-bundle.json"), "utf8")).outputs || {}; } catch { return {}; } })();
+      const heldIn = (mod) => Object.entries(bundleOut).filter(([, v]) => (v.inputs || []).includes(mod)).map(([k]) => k.replace(/[.]/g, "\\."));
+      const shared18 = new RegExp(["/outside/outside-18-lib\\.js", ...heldIn("quarters/iso/art/outside/outside-18-lib.js").map((k) => `/assets/js/${k}`)].join("|"));
+      for (const kind of Object.keys(K2)) for (const [what, re] of [["its chunk", new RegExp(`/outside/outside-${kind}\\.js`)], ["the shared part", /\/outside\/outside-17-lib\.js/], ...(K2[kind].shared18 ? [["the part Mountain and Desert share", shared18]] : [])]) {
         const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1, serviceWorkers: "block" });
         await ctx.route(re, (r) => r.abort());
         const q2 = await ctx.newPage(), errs = [];

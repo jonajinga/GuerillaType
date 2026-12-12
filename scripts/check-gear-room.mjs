@@ -291,7 +291,16 @@ if (!BASE) {
     for (const width of WIDTHS) {
       let page;
       if (s.run && kept) { page = kept; await page.p.setViewportSize({ width, height: 900 }); await page.p.waitForTimeout(200); }
-      else { page = await open(s.path, width); await ready(s, page.p); if (s.run) kept = page; }
+      else {
+        page = await open(s.path, width); await ready(s, page.p); if (s.run) kept = page;
+        /* The page draws its own picture first. On a loaded machine that
+           draw can land after a fixed wait, clear the room this gate's own
+           drawing kept, and leave it measured without its room, so the gate
+           waits for the page's drawing, the one that marks the disc
+           data-pic="outfit" (a person cannot choose before it). */
+        await page.p.waitForFunction((sel) => { const e = document.querySelector(sel); return !e || e.dataset.pic === "outfit" || !!e.querySelector(":scope > svg[data-outfit]"); }, s.sel, { timeout: 8000 }).catch(() => {});
+        await page.p.waitForTimeout(150);
+      }
       for (const who of heads) for (const worn of outfits) {
         const r = await page.p.evaluate(MEASURE, { sel: s.sel, worn, who, rank: s.rank, depot: !!s.depot });
         if (r.missing || r.undrawn) { missing = r.missing ? `no ${s.sel} at ${width} px` : `${worn.join(", ")} not drawn at ${width} px`; break; }

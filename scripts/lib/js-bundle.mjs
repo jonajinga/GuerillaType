@@ -112,7 +112,7 @@ export function collectEntries() {
   for (const rel of GATE_ENTRIES) if (exists(rel)) entries.add(rel);
   return [...entries].sort();
 }
-const GATE_ENTRIES = ["viz/hand-guide.js"];
+const GATE_ENTRIES = ["viz/hand-guide.js", "engine/audio-context.js"];
 
 /* The bundle: writes OUT_DIR and MANIFEST. Returns the manifest. */
 export async function bundle({ minify = true } = {}) {

@@ -92,14 +92,21 @@ now settled:
   keeps its own file, so a gate that watches for it by name finds it.
 - A gate that wants the page's own copy of a module imports it with the
   page's version, `"?v=" + window.__cssVersion`. That works only for an
-  entry; `viz/hand-guide.js` is kept as one for its gate (`GATE_ENTRIES`
-  in `scripts/lib/js-bundle.mjs`).
+  entry; `viz/hand-guide.js` and `engine/audio-context.js` are kept as
+  entries for their gates (`GATE_ENTRIES` in `scripts/lib/js-bundle.mjs`).
+  background-sound falls back to that address when the page loaded
+  audio-context from a chunk.
 - A gate that imports a module without the version used to get a copy
   of its own. In the bundle the file shares the page's chunks, so it is
   the page's copy. typed-confirm relied on the old way and was changed.
 - A gate cannot stub a module by its address when the module sits in a
   chunk. open-duels now makes a run that cannot be rebuilt by typing
-  punctuation, which is true in either build.
+  punctuation, which is true in either build. A gate that blocks a
+  module to test a failed load blocks the chunk the manifest names for
+  it as well (quarters, for the part Mountain and Desert share).
+- A gate that shares the page's copy also shares its timing. gear-room
+  now waits for the page's own drawing before it draws, since a late
+  first draw by the page cleared the room the gate's drawing kept.
 - Gates that read shipped files follow the bundle's imports, absolute
   ones included (share-flow, share-local-png), and public-clean maps a
   chunk to its sources through `_site/.js-bundle.json`.

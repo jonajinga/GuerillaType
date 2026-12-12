@@ -374,7 +374,8 @@ async function practice(p, q = "?mode=time&duration=60") {
 const STATE = async (p) => p.evaluate(async () => {
   const find = (re) => performance.getEntriesByType("resource").map((r) => r.name).find((n) => re.test(n));
   const eng = find(/\/assets\/js\/engine\/bg-sound\.js/);
-  const acu = find(/\/assets\/js\/engine\/audio-context\.js/);
+  /* in a bundled build audio-context.js sits in a chunk; its entry at the page's version shares the page's state */
+  const acu = find(/\/assets\/js\/engine\/audio-context\.js/) || (find(/\/assets\/js\/chunks\//) && "/assets/js/engine/audio-context.js?v=" + window.__cssVersion);
   const out = { ctxs: (window.__ctxs || []).length, ctxState: window.__ctxs && window.__ctxs[0] ? window.__ctxs[0].state : null };
   if (eng) { const m = await import(eng); Object.assign(out, m.bgState()); out.track = out.track ? out.track.id : null; }
   if (acu) { const a = await import(acu); const c = a.existingContext(); if (c) { out.bgGain = a.bgOutput(c).gain.value; out.keyGain = a.keyOutput(c).gain.value; } }
