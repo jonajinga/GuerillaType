@@ -52,7 +52,20 @@
         count is 1/6, the button and the rule move to the next pick,
         the results card offers Next pick, and the Library's first card
         shows the count. An address that only carries the word marks
-        nothing. With all six typed the button is gone. */
+        nothing. With all six typed the button is gone.
+
+   Days and sharing (T4):
+     O. Node: a day's address (a real day from the first day of the deal
+        to today, else today), the last seven days, a ring's name; how a
+        pick opens (whole sentences or whole lines, never cut); the
+        share picture's model, its words, and that only its own strings
+        are drawn.
+     P. Browser: the week's rings (seven, named, one stop for the Tab
+        key, 44 px each, filled by what is typed); a past day's address
+        shows that day's date, set and marks, and a day not yet come
+        shows today; Share today opens the sheet with the picture; on a
+        wide screen the next pick's opening lines stand beside the
+        list. */
 
 import fs from "node:fs";
 import path from "node:path";
@@ -77,7 +90,8 @@ import parables from "../src/_data/parables.js";
 import correspondence from "../src/_data/correspondence.js";
 import { readAuthorDates } from "../lib/author-dates.js";
 import { countWords, typeMinutes, typeTime } from "../src/assets/js/util/time-text.js";
-import { monthFile, pickOf, dateLine } from "../src/assets/js/today.js";
+import { monthFile, pickOf, dateLine, shownDay, dayHref, weekDays, ringName } from "../src/assets/js/today.js";
+import { todayModel, pictureAlt, drawToday, TITLE as PICTURE_TITLE, LEGEND as PICTURE_LEGEND } from "../src/assets/js/share/today-picture.js";
 import { SLOTS, KINDS, DEALT, EPOCH, SET_SIZE, SET_SENTENCE, REASON_MAX, dayKey, dayNumber, dayIndex, parseDay } from "../src/assets/js/today/set.js";
 import { quoteOfDay, localDayNumber, QUOTE_SHARDS } from "../src/assets/js/engine/quotes.js";
 import { KEEP_DAYS, parsePick, pickParam, withPick, marksOf, countOf, countText, countSpoken, nextSlot, markPick } from "../src/assets/js/today/marks.js";
@@ -297,6 +311,35 @@ console.log("\n## M. Marks");
   chk(boot.includes('if (params.get("pick")) {') && boot.includes("!result._notSaved && !result.failed && (Number(result.endCursor) || 0) >= (Number(result.targetLen) || 0)") && boot.includes('id="tt-today-whole"'), "the practice page marks a pick only when it is typed to its end and saved, and its card offers the whole book, story or speech");
 }
 
+console.log("\n## O. Days and sharing");
+{
+  const now = new Date(2026, 11, 12, 9, 30);
+  chk(shownDay("?day=2026-12-10", now) === "2026-12-10" && shownDay("", now) === "2026-12-12" && shownDay("?day=2026-12-13", now) === "2026-12-12" && shownDay("?day=2026-02-30", now) === "2026-12-12" && shownDay(`?day=${EPOCH}`, now) === EPOCH && shownDay("?day=2026-10-31", now) === "2026-12-12" && shownDay("?day=x", now) === "2026-12-12", "a day's address opens a real day from the first day of the deal to today, and anything else opens today");
+  chk(dayHref("2026-12-12", now) === "/today/" && dayHref("2026-12-10", now) === "/today/?day=2026-12-10", "today's address is the page itself");
+  chk(weekDays(now).join() === "2026-12-06,2026-12-07,2026-12-08,2026-12-09,2026-12-10,2026-12-11,2026-12-12" && weekDays(new Date(2027, 0, 2)).join().startsWith("2026-12-27,") && ringName("2026-12-07", 2) === "Monday, December 7: 2 of 6 typed", "the week is the last seven days, ending today, each ring named by its date and its count");
+  /* How a pick opens. */
+  const withO = all.filter((p) => p.o);
+  const badO = withO.filter((p) => p.o.length > picks.openMax || /…$|\.\.\.$/.test(p.o) || p.o !== p.o.trim() || p.o === p.t[0] || (!p.o.includes("\n") && !/[.!?…]["'”’)\]]*$/.test(p.o) && !["riddle", "twister", "rhyme", "song", "poem", "quote", "letter"].includes(p.k)));
+  chk(withO.length > all.length / 2 && badO.length === 0, `how a pick opens is whole sentences or whole lines, at most ${picks.openMax} characters, never cut and never its name again (${withO.length} of ${all.length} picks)`, badO.slice(0, 3).map((p) => `${p.day} ${p.k}: ${p.o.slice(-60)}`).join(" | "));
+  const fromText = withO.filter((p) => ["quote", "selftalk", "parable", "poem", "riddle"].includes(p.k)).filter((p) => !SRC[p.k].get(p.id).text.startsWith(p.o));
+  const fromPara = withO.filter((p) => p.k === "book" || p.k === "story").filter((p) => { const e = expected(p); return !e || !e[3] || !e[3].startsWith(p.o); });
+  chk(fromText.length === 0 && fromPara.length === 0, "and it is how the text itself begins, as written", fromText.concat(fromPara).slice(0, 3).map((p) => `${p.k} ${p.id}`).join(" | "));
+  chk(picks.opening("One. Two. Three.") === "One. Two. Three." && picks.opening(`${"A".repeat(250)}. Two.`) === "" && picks.opening("a\nb\nc\nd\ne") === "a\nb\nc\nd" && picks.opening("First para.\n\nSecond.") === "First para.", "sentences while they fit, nothing where the first is too long, four lines of verse, the first paragraph only");
+  /* The picture. */
+  const rows = [{ kind: "Self-talk", speed: "61 wpm" }, { kind: "Quote", speed: "58.25 wpm" }, { kind: "Rhyme", speed: null }, { kind: "Story", speed: null }, { kind: "Speech", speed: null }, { kind: "Daily text", speed: null }];
+  const m = todayModel({ day: "2026-12-12", rows });
+  chk(m && m.title === PICTURE_TITLE && m.date === "December 12, 2026" && m.count === "2/6" && m.rows.length === 6 && Object.keys(m).sort().join() === "count,date,rows,title,typed", "the picture's model: the title, the date, the count and a row for each pick, and nothing else", JSON.stringify(m));
+  chk(todayModel({ day: "2026-13-40", rows }) === null && todayModel({ day: "2026-12-12", rows: [{ kind: "Quote", speed: "fast" }] }) === null && todayModel({ day: "2026-12-12", rows: [{ kind: "<b>", speed: null }] }) === null && todayModel({ day: "2026-12-12", rows: [] }) === null, "a day, a speed or a kind that is not one makes no picture");
+  chk(pictureAlt(m) === "Your picks of December 12, 2026: 2 of 6 typed. Self-talk, 61 wpm. Quote, 58.25 wpm. Rhyme, not typed. Story, not typed. Speech, not typed. Daily text, not typed.", "the picture's words for a screen reader", pictureAlt(m));
+  const drawn = [];
+  const ctx = new Proxy({}, { get: (t, k) => (k === "fillText" ? (str) => drawn.push(str) : typeof k === "string" && /^(fillRect|beginPath|roundRect|rect|fill|stroke)$/.test(k) ? () => {} : t[k]), set: (t, k, v) => { t[k] = v; return true; } });
+  drawToday(ctx, m, { COLORS: { bg: "#fff", fg: "#000", muted: "#555", rule: "#ccc" }, SITE: { domain: "guerillatype.com" } });
+  const allowed = new Set([PICTURE_TITLE, "December 12, 2026", "Typed", "2/6", PICTURE_LEGEND, "guerillatype.com", ...rows.map((r) => r.kind), ...rows.filter((r) => r.speed).map((r) => r.speed)]);
+  chk(drawn.length === 6 + 6 + 2 && drawn.every((x) => allowed.has(x)), "only the picture's own strings are drawn: no name, no handle and none of the words of a pick", JSON.stringify(drawn));
+  const share = read("src/assets/js/share/today-share.js"), boot = read("src/assets/js/pages/practice-boot.js");
+  chk(share.includes("`${origin}/today/?day=${day}`") && !/fetch\(|sendBeacon|XMLHttpRequest/.test(share + read("src/assets/js/share/today-picture.js")) && boot.includes('label: "Share today", href: `/today/?day=${day}&share=1`'), "the link is the day's address, nothing about the picture is sent to the site, and the card of the last pick leads to Share today");
+}
+
 console.log("\n## G. The built files");
 if (fs.existsSync(path.join(SITE, "data/daily"))) {
   const built = picks.map((m) => { try { return JSON.parse(fs.readFileSync(path.join(SITE, `data/daily/${m.month}.json`), "utf8")); } catch { return null; } });
@@ -474,7 +517,54 @@ if (B) {
     }, day);
     const a3 = await openToday();
     chk(a3.count === "6/6" && a3.start === null && a3.rows.every((r) => r.typed && r.check && r.time) && a3.rows.every((r) => !r.next), "with all six typed the count is 6/6, every row has its check and speed, and the button is gone", JSON.stringify([a3.count, a3.start]));
+
+    console.log("\n## P. Days and sharing on the page");
+    /* The week. `q` has all six of today typed. */
+    const week = await q.evaluate(() => { const box = document.getElementById("today-week"); return {
+      shown: !box.hidden, role: box.getAttribute("role"), name: box.getAttribute("aria-label"), grid: box.hasAttribute("data-calm-grid"),
+      days: [...box.querySelectorAll("a")].map((a) => ({ day: a.dataset.day, href: a.getAttribute("href"), name: a.getAttribute("aria-label"), count: a.dataset.count, tab: a.tabIndex, current: a.getAttribute("aria-current"), w: Math.round(a.getBoundingClientRect().width), h: Math.round(a.getBoundingClientRect().height), dash: a.querySelector(".today-week__fill").getAttribute("stroke-dasharray") })),
+      below: box.getBoundingClientRect().top >= document.querySelector("#today .glist").getBoundingClientRect().bottom, wide: box.getBoundingClientRect().right <= document.documentElement.clientWidth,
+    }; });
+    const nowD = new Date(), wantDays = weekDays(nowD).filter((d) => dayNumber(d) >= dayNumber(EPOCH));
+    chk(week.shown && week.role === "group" && week.name === "The last seven days" && week.grid && week.days.map((d) => d.day).join() === wantDays.join() && week.days.length === 7, "the week: seven rings in one named group, oldest first, ending today", JSON.stringify(week).slice(0, 400));
+    const last = week.days[week.days.length - 1];
+    chk(last.current === "date" && last.href === "/today/" && last.count === "6" && last.name === ringName(day, 6) && week.days.slice(0, -1).every((d) => d.count === "0" && d.href === `/today/?day=${d.day}` && d.name === ringName(d.day, 0) && d.current === null) && parseFloat(last.dash) > 80 && parseFloat(week.days[0].dash) === 0, "each ring is named by its date and count, opens its day, and is filled by what was typed; today's is marked", JSON.stringify([last, week.days[0]]));
+    chk(week.days.filter((d) => d.tab === 0).length === 1 && last.tab === 0 && week.days.every((d) => d.w >= 44 && d.h >= 44) && week.below && week.wide, "one stop for the Tab key, each ring a target of 44 px, under the list and within the page at 390 px", JSON.stringify(week.days.map((d) => [d.tab, d.w, d.h])));
+    await q.focus("#today-week a[tabindex='0']");
+    await q.keyboard.press("ArrowLeft");
+    const moved = await q.evaluate(() => [document.activeElement.dataset.day, [...document.querySelectorAll("#today-week a")].filter((a) => a.tabIndex === 0).length]);
+    chk(moved[0] === wantDays[5] && moved[1] === 1, "an arrow key moves among the rings", JSON.stringify(moved));
+    /* Share today. */
+    const shareBtn = await q.evaluate(() => { const b = document.getElementById("today-share"); return [!b.hidden, b.textContent.trim(), b.classList.contains("btn--primary")]; });
+    chk(shareBtn[0] && shareBtn[1] === "Share today" && shareBtn[2], "with all six typed, Share today is the primary button", JSON.stringify(shareBtn));
+    await q.click("#today-share");
+    await q.waitForSelector("#daily-share[open] #today-picture", { timeout: 15000 });
+    await q.waitForFunction(() => { const i = document.getElementById("today-picture"); return i.complete && i.naturalWidth > 0; }, null, { timeout: 15000 }).catch(() => {});
+    const sheet = await q.evaluate(() => ({ alt: document.getElementById("today-picture").alt, w: document.getElementById("today-picture").naturalWidth, about: document.getElementById("daily-share-about").textContent, save: document.getElementById("daily-share-save").getAttribute("download"), rows: [...document.querySelectorAll("#daily-share .glist__row")].map((x) => x.textContent.trim()) }));
+    chk(sheet.w === 1080 && /^Your picks of [A-Z][a-z]+ \d+, \d{4}: 6 of 6 typed\. /.test(sheet.alt) && sheet.alt.endsWith("Daily text, 60.00 wpm.") && sheet.about === "The picture shows the date, which picks you typed, and your speeds. It has no name and none of the words." && sheet.save === `guerillatype-today-${day}.png` && sheet.rows.join("|") === "Copy picture and link|Save picture|Copy link only", "Share today opens the sheet with the picture, its words, and the three ways to share it", JSON.stringify(sheet));
+    await q.click("#daily-share [data-closes]");
+    /* A past day, by its address. */
+    const past = wantDays[5];
+    await q.goto(`${B}/today/?day=${past}`, { waitUntil: "load" });
+    await q.waitForFunction(() => document.getElementById("today").hasAttribute("data-ready"), null, { timeout: 10000 });
+    const pastWant = pickOf(JSON.parse(fs.readFileSync(path.join(SITE, monthFile(parseDay(past))), "utf8")), parseDay(past)).p;
+    const pastPage = await q.evaluate(() => ({ date: document.getElementById("today-date").textContent, day: document.getElementById("today").dataset.day, count: document.querySelector("#today-count [aria-hidden]").textContent, hrefs: [...document.querySelectorAll("#today a.glist__row")].map((a) => a.getAttribute("href")), current: document.querySelector("#today-week [aria-current]")?.dataset.day, start: !document.getElementById("today-start").hidden }));
+    chk(pastPage.date === dateLine(parseDay(past)) && pastPage.day === past && pastPage.count === "0/6" && pastPage.start && pastPage.current === past && pastWant.every((w, i) => pastPage.hrefs[i] === withPick(w.href, past, w.s)), "a past day's address shows that day's date, its set, its own marks, and its ring marked", JSON.stringify(pastPage).slice(0, 400));
+    const tomorrow = dayKey(new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() + 1));
+    await q.goto(`${B}/today/?day=${tomorrow}`, { waitUntil: "load" });
+    await q.waitForFunction(() => document.getElementById("today").hasAttribute("data-ready"), null, { timeout: 10000 });
+    chk(await q.evaluate(() => document.getElementById("today").dataset.day) === day, "a day that has not come yet shows today");
     await ctx2.close();
+    /* On a wide screen: how the next pick opens, beside the list. */
+    const ctx3 = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block" });
+    const w = await ctx3.newPage();
+    w.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 700)));
+    await w.goto(B + "/today/", { waitUntil: "load" });
+    await w.waitForFunction(() => document.getElementById("today").hasAttribute("data-ready"), null, { timeout: 10000 });
+    const wide = await w.evaluate(() => { const o = document.getElementById("today-open"), l = document.querySelector("#today .glist").getBoundingClientRect(), r = (e) => e.getBoundingClientRect(); return { open: o.hidden ? null : o.textContent, beside: !o.hidden && r(o).left >= l.right, start: r(document.getElementById("today-start")).left >= l.right, week: r(document.getElementById("today-week")).left >= l.right, serif: getComputedStyle(o).fontFamily.includes("Garamond"), fits: r(document.getElementById("today-week")).right <= document.documentElement.clientWidth }; });
+    const first = want[0];
+    chk((first.o ? wide.open === first.o && wide.beside && wide.serif : wide.open === null) && wide.start && wide.week && wide.fits, "at 1440 px a second column holds how the next pick opens, in the reading face, the button and the week", JSON.stringify(wide).slice(0, 300));
+    await ctx3.close();
   }
   chk(!errors.length, "no page errors", errors.join(" | "));
   await browser.close();

@@ -56,8 +56,12 @@ permalink: "/today/"
       the first pick not yet typed. The script gives it its address and
       shows it; its room is kept, so showing it moves nothing. With every
       pick typed it stays hidden. -#}
-  <p class="today-page__start"><a class="btn btn--primary" id="today-start" href="/today/" hidden>Start the next pick</a></p>
-  <div class="glist ap-rows">
+  {#- Share today (T4): a picture of the day's marks, made in the browser
+      (share/today-picture.js). Shown once a pick is typed; with all six
+      typed it is the primary button, in Start's place. -#}
+  <div class="today-page__body">
+  <p class="today-page__start"><a class="btn btn--primary" id="today-start" href="/today/" hidden>Start the next pick</a><button type="button" class="btn" id="today-share" aria-haspopup="dialog" hidden>Share today</button></p>
+  <div class="glist ap-rows today-page__list">
     <div class="glist__group">
       <ul class="glist__rows" aria-labelledby="today-title">
         {%- for s in todaySet.slots %}
@@ -98,6 +102,16 @@ permalink: "/today/"
         {%- endif %}
       </ul>
     </div>
+  </div>
+  {#- Beside the list on a wide screen, under it on a phone (T4). How the
+      next pick opens, in the reading face, on a wide screen only: the
+      row cannot hold it. Then the week: a ring for each of the last
+      seven days, filled by the share of that day's set typed, which
+      opens that day (/today/?day=<date>). No streak and no number to
+      lose: a day missed costs nothing. The rings are one group, and the
+      arrow keys move among them, so they are one stop for the Tab key. -#}
+  <blockquote class="today-open" id="today-open" data-calm-content hidden></blockquote>
+  <div class="today-week" id="today-week" role="group" aria-label="The last seven days" data-calm-grid hidden></div>
   </div>
   {#- The icon of every kind, for the script to set on a row, and the
       check that takes the chevron's place on a typed row. -#}

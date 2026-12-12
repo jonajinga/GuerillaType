@@ -6382,7 +6382,9 @@ function renderResults(r) {
     const { marks, set, day, hrefOf } = todayPick;
     const next = marks.nextSlot(marks.marksOf(getActive() || profile, day));
     const href = next && hrefOf(next);
-    if (!href) return { label: "Back to Today", href: "/today/", tip: "You have typed every pick of this day." };
+    /* After the last pick: Share today, on the Today page of that day,
+       where the button waits in view (T4). */
+    if (!href) return { label: "Share today", href: `/today/?day=${day}&share=1`, tip: "You have typed every pick of this day. Open it to share a picture of it." };
     const kind = next === "daily" ? set.KINDS.daily : set.KINDS[(todayPick.picks.find((x) => x.s === next) || {}).k];
     return { label: "Next pick", href: marks.withPick(href, day, next), tip: `Type the next of the day's picks: ${kind ? kind.one : "the next one"}.` };
   }

@@ -14,11 +14,16 @@
 
    A day's entry is { p: [pick, pick, pick, pick, pick] }, a pick for
    each dealt slot in order:
-     { s: slot, k: kind, id, href, t: [parts of its name], why, w, c }
+     { s: slot, k: kind, id, href, t: [parts of its name], why, w, c, o? }
    `href` opens the pick ready to type. `t` names it: a string, or
    { title } for the title of a book, set in italics. `why` is its
    reason, one short line. `w` and `c` are its words and characters, as
    util/time-text.js counts them, so the page shows its typing time.
+   `o` is how the pick opens, for the page to show beside the list on a
+   wide screen (T4): whole sentences of its first paragraph, or whole
+   lines of its first verse, at most OPEN_MAX characters, never cut in
+   the middle; left out where the first sentence alone is longer, and
+   where the pick is already named by its own words.
 
    HOW A DAY IS DEALT. Days are counted from EPOCH, one after another.
      1. The date comes first. A speech given on the date is the day's
@@ -85,7 +90,7 @@ import { topicName } from "../assets/js/shorts/data.js";
 import { countWords } from "../assets/js/util/time-text.js";
 import { quoteOfDay } from "../assets/js/engine/quotes.js";
 import { EPOCH, DEALT, SLOTS, REASON_MAX, dayNumber } from "../assets/js/today/set.js";
-import { FRONT, BACK, open } from "../../scripts/lib/book-lines.mjs";
+import { FRONT, BACK, open, sentenceEnds } from "../../scripts/lib/book-lines.mjs";
 
 /* The longest a pick of a long slot may be, in words; also in typing
    words of five characters, so 400 is ten minutes at 40 wpm. */
@@ -98,6 +103,31 @@ const SHORT_CAP = SLOTS.find((s) => s.id === "short").cap;
 const fits = (words, chars) => words > 0 && words <= MAX_WORDS && chars <= MAX_WORDS * 5;
 const firstSentence = (text) => (String(text).match(/^.*?[.!?]["”’)]*(?=\s|$)/) || [String(text)])[0];
 const firstLine = (text) => String(text).split("\n")[0];
+/* How a text opens, shown as written: of verse (a text with line
+   breaks), its first lines, four at most; of prose, its first
+   sentences. Always whole lines or whole sentences within OPEN_MAX
+   characters, or nothing. */
+const OPEN_MAX = 240;
+function opening(text) {
+  const first = String(text || "").split(/\n\s*\n/)[0].trim();
+  if (!first) return "";
+  if (first.includes("\n")) {
+    const out = [];
+    for (const line of first.split("\n")) {
+      if (out.length === 4 || out.join("\n").length + line.length + 1 > OPEN_MAX) break;
+      out.push(line);
+    }
+    return out.join("\n");
+  }
+  /* Never to stop on the author's own ellipsis, which would read as a
+     cut: the opening ends on the last sentence before it that fits. */
+  let end = 0;
+  for (const e of sentenceEnds(first)) {
+    if (e > OPEN_MAX) break;
+    if (!/(…|\.\.\.)["'”’)\]]*$/.test(first.slice(0, e))) end = e;
+  }
+  return first.slice(0, end).trim();
+}
 
 function rng(seed) {
   let a = seed >>> 0;
@@ -144,7 +174,7 @@ function passageOf(dir, slug) {
         const words = countWords(t);
         if (words < MIN_PASSAGE_WORDS || !fits(words, t.length) || t !== t.trim()) continue;
         if (!/^["'“‘(]*\p{Lu}/u.test(t) || !/[.!?…]["'”’)\]]*$/.test(t) || open(t) !== 0 || (t.match(/"/g) || []).length % 2) continue;
-        found.push({ ch, p: p.id, words, chars: t.length });
+        found.push({ ch, p: p.id, words, chars: t.length, o: opening(t) });
       }
     });
     at = found.length ? found[hash(slug) % found.length] : null;
@@ -173,10 +203,17 @@ function shardTexts(dir) {
   try { files = fs.readdirSync(path.resolve(dir)).filter((f) => /^\d+\.json$/.test(f)); } catch {}
   for (const f of files) {
     const all = JSON.parse(fs.readFileSync(path.resolve(dir, f), "utf8"));
-    for (const [id, r] of Object.entries(all)) out.set(id, (r.chapters || []).flatMap((c) => (c.paragraphs || []).map((p) => p.text)).join(" "));
+    for (const [id, r] of Object.entries(all)) {
+      const paras = (r.chapters || []).flatMap((c) => (c.paragraphs || []).map((p) => p.text));
+      out.set(id, paras.join(" "));
+      firstParas.set(`${dir}/${id}`, paras[0] || "");
+    }
   }
   return out;
 }
+/* The first paragraph or verse of each, for how it opens. */
+const firstParas = new Map();
+const firstOf = (dir, id) => firstParas.get(`${dir}/${id}`) || "";
 
 /* --- reasons ------------------------------------------------------- */
 
@@ -230,6 +267,7 @@ function load() {
   const ok = (kind, id) => !never.has(`${kind}:${id}`);
   const enc = encodeURIComponent;
   const rhymeText = shardTexts("src/data/rhymes"), twisterText = shardTexts("src/data/twisters");
+  shardTexts("src/data/songs");
 
   /* For each kind: its list in a fixed order, and `make`, which gives a
      pick's own part ({ id, href, t, w, c, x }) or null where the text
@@ -246,11 +284,11 @@ function load() {
     /* A riddle is shown, and its answer is what is typed. */
     riddle: {
       list: dealt(riddles.items.filter((r) => firstLine(r.text).length <= SHORT_LINE && countWords(r.text) <= SHORT_CAP && r.typed), (r) => r.id, 107),
-      make: (r) => ({ id: r.id, href: `/practice/?mode=riddle&pz=${enc(r.id)}`, t: [firstLine(r.text)], w: countWords(r.typed), c: r.typed.length, x: r }),
+      make: (r) => ({ id: r.id, href: `/practice/?mode=riddle&pz=${enc(r.id)}`, t: [firstLine(r.text)], w: countWords(r.typed), c: r.typed.length, x: r, o: opening(r.text) }),
     },
     twister: {
       list: dealt(twisters.filter((s) => s.words <= SHORT_CAP && twisterText.has(s.id) && s.title.length <= SHORT_LINE), (s) => s.id, 109),
-      make: (s) => ({ id: s.id, href: `/practice/?book=twister:${enc(s.id)}`, t: [s.title], w: countWords(twisterText.get(s.id)), c: twisterText.get(s.id).length, x: s }),
+      make: (s) => ({ id: s.id, href: `/practice/?book=twister:${enc(s.id)}`, t: [s.title], w: countWords(twisterText.get(s.id)), c: twisterText.get(s.id).length, x: s, o: opening(firstOf("src/data/twisters", s.id)) }),
     },
     fact: {
       list: dealt(facts.list.filter((f) => countWords(f.text) <= SHORT_CAP && firstSentence(f.text).length <= SHORT_LINE), (f) => f.id, 37),
@@ -258,47 +296,47 @@ function load() {
     },
     selftalk: {
       list: dealt(selfTalk.lines.filter((l) => countWords(l.text) <= SHORT_CAP), (l) => l.id, 113),
-      make: (l) => ({ id: l.id, href: `/practice/?book=selftalk:${enc(l.id)}`, t: [l.writer, { title: l.work }], w: countWords(l.text), c: l.text.length, x: l }),
+      make: (l) => ({ id: l.id, href: `/practice/?book=selftalk:${enc(l.id)}`, t: [l.writer, { title: l.work }], w: countWords(l.text), c: l.text.length, x: l, o: opening(l.text) }),
     },
     poem: {
       list: dealt(poems.filter((p) => fits(countWords(p.text), p.text.length)), (p) => p.id, 127),
-      make: (p) => ({ id: p.id, href: `/practice/?mode=poem&pid=${enc(p.id)}`, t: [p.title, p.author], w: countWords(p.text), c: p.text.length, x: p }),
+      make: (p) => ({ id: p.id, href: `/practice/?mode=poem&pid=${enc(p.id)}`, t: [p.title, p.author], w: countWords(p.text), c: p.text.length, x: p, o: opening(p.text) }),
     },
     song: {
       list: dealt(songs.filter((s) => fits(s.words, s.chars)), (s) => s.id, 131),
-      make: (s) => ({ id: s.id, href: `/practice/?book=song:${enc(s.id)}`, t: [s.title, /^(Anonymous|Traditional)$/.test(s.writer) ? "" : s.writer], w: s.words, c: s.chars, x: s }),
+      make: (s) => ({ id: s.id, href: `/practice/?book=song:${enc(s.id)}`, t: [s.title, /^(Anonymous|Traditional)$/.test(s.writer) ? "" : s.writer], w: s.words, c: s.chars, x: s, o: opening(firstOf("src/data/songs", s.id)) }),
     },
     /* A rhyme is named by its first line. A riddle in rhyme is the
        Riddle's, not verse to type. */
     rhyme: {
       list: dealt(rhymes.filter((s) => !s.riddle && rhymeText.has(s.id) && s.first.length <= SHORT_LINE && fits(countWords(rhymeText.get(s.id)), rhymeText.get(s.id).length)), (s) => s.id, 137),
-      make: (s) => ({ id: s.id, href: `/practice/?book=rhyme:${enc(s.id)}`, t: [s.first], w: countWords(rhymeText.get(s.id)), c: rhymeText.get(s.id).length, x: s }),
+      make: (s) => ({ id: s.id, href: `/practice/?book=rhyme:${enc(s.id)}`, t: [s.first], w: countWords(rhymeText.get(s.id)), c: rhymeText.get(s.id).length, x: s, o: opening(firstOf("src/data/rhymes", s.id)) }),
     },
     book: {
       list: dealt(books, (b) => b.slug, 11),
-      make: (b) => { const at = passageOf(BOOKS_DIR, b.slug); return at && { id: b.slug, href: `/practice/?book=${enc(b.slug)}&ch=${enc(at.ch)}&p=${enc(at.p)}`, t: [{ title: b.title }, b.author], w: at.words, c: at.chars, x: b }; },
+      make: (b) => { const at = passageOf(BOOKS_DIR, b.slug); return at && { id: b.slug, href: `/practice/?book=${enc(b.slug)}&ch=${enc(at.ch)}&p=${enc(at.p)}`, t: [{ title: b.title }, b.author], w: at.words, c: at.chars, x: b, o: at.o }; },
     },
     story: {
       list: dealt(stories, (s) => s.slug, 139),
-      make: (s) => { const at = passageOf(STORIES_DIR, s.slug); return at && { id: s.slug, href: `/practice/?book=${enc(s.slug)}&ch=${enc(at.ch)}&p=${enc(at.p)}`, t: [s.title, s.author], w: at.words, c: at.chars, x: s }; },
+      make: (s) => { const at = passageOf(STORIES_DIR, s.slug); return at && { id: s.slug, href: `/practice/?book=${enc(s.slug)}&ch=${enc(at.ch)}&p=${enc(at.p)}`, t: [s.title, s.author], w: at.words, c: at.chars, x: s, o: at.o }; },
     },
     myth: {
       list: dealt(myths.items.filter((m) => fits(countWords(m.text), m.text.length)), (m) => m.id, 149),
-      make: (m) => ({ id: m.id, href: `/practice/?mode=myth&pz=${enc(m.id)}&from=myth`, t: [m.title], w: countWords(m.text), c: m.text.length, x: m }),
+      make: (m) => ({ id: m.id, href: `/practice/?mode=myth&pz=${enc(m.id)}&from=myth`, t: [m.title], w: countWords(m.text), c: m.text.length, x: m, o: opening((m.paras || [])[0] || m.text) }),
     },
     parable: {
       list: dealt(parables.filter((p) => fits(countWords(p.text), p.text.length)), (p) => p.id, 151),
-      make: (p) => ({ id: p.id, href: `/practice/?mode=parable&pid=${enc(p.id)}`, t: [p.title], w: countWords(p.text), c: p.text.length, x: p }),
+      make: (p) => ({ id: p.id, href: `/practice/?mode=parable&pid=${enc(p.id)}`, t: [p.title], w: countWords(p.text), c: p.text.length, x: p, o: opening(p.text) }),
     },
     letter: {
       list: dealt(correspondence.items.filter((l) => fits(countWords(l.text), l.text.length)), (l) => l.id, 157),
-      make: (l) => ({ id: l.id, href: `/practice/?mode=correspondence&pz=${enc(l.id)}&from=correspondence`, t: [l.title], w: countWords(l.text), c: l.text.length, x: l }),
+      make: (l) => ({ id: l.id, href: `/practice/?mode=correspondence&pz=${enc(l.id)}&from=correspondence`, t: [l.title], w: countWords(l.text), c: l.text.length, x: l, o: opening((l.paras || [])[0] || l.text) }),
     },
     speech: {
       list: dealt(speeches, (s) => s.slug, 41),
       make: (s) => {
         const at = speechPick(s);
-        return at && { id: s.slug, href: `/practice/?book=${enc(s.slug)}&ch=${enc(at.ch)}&${at.whole ? "page=0" : `p=${enc(at.p)}`}`, t: [s.title, s.author], w: at.words, c: at.chars, x: { ...s, whole: at.whole } };
+        return at && { id: s.slug, href: `/practice/?book=${enc(s.slug)}&ch=${enc(at.ch)}&${at.whole ? "page=0" : `p=${enc(at.p)}`}`, t: [s.title, s.author], w: at.words, c: at.chars, x: { ...s, whole: at.whole }, o: at.whole ? opening(((s.chapters[0].paragraphs || [])[0] || {}).text) : at.o };
       },
     },
   };
@@ -323,7 +361,7 @@ function load() {
   const shards = quoteShards.map((s) => Object.values(s.items));
   const quoteFor = (dayNum) => {
     const q = quoteOfDay(dayNum, (n) => shards[n]);
-    return q && { id: q.id, href: `/practice/?mode=quote&qid=${enc(q.id)}`, t: [q.author || "", q.source ? { title: q.source } : ""], w: countWords(q.text), c: q.text.length, x: q };
+    return q && { id: q.id, href: `/practice/?mode=quote&qid=${enc(q.id)}`, t: [q.author || "", q.source ? { title: q.source } : ""], w: countWords(q.text), c: q.text.length, x: q, o: opening(q.text) };
   };
 
   /* What the date brings. Speeches by the day they were given: only a
@@ -352,7 +390,13 @@ function load() {
     authors.get(a.md).push({ slot, kind, x, why: `${a.ev === "born" ? "Born" : "Died"} on this day in ${a.year}` });
   }
 
-  const finish = (slot, kind, made, why) => ({ s: slot, k: kind, id: made.id, href: made.href, t: made.t.filter(Boolean), why, w: made.w, c: made.c });
+  /* How it opens is left out where the pick is named by those very
+     words (a rhyme by its first line, a riddle by its only line). */
+  const finish = (slot, kind, made, why) => {
+    const t = made.t.filter(Boolean);
+    const o = made.o && made.o !== t[0] ? made.o : "";
+    return { s: slot, k: kind, id: made.id, href: made.href, t, why, w: made.w, c: made.c, ...(o ? { o } : {}) };
+  };
   const first = dayNumber(EPOCH);
   const now = new Date();
   const last = Math.round(Date.UTC(now.getUTCFullYear() + 1, now.getUTCMonth() + 3, 0) / 864e5);
@@ -396,6 +440,8 @@ function load() {
   hide("firstSentence", firstSentence);
   hide("firstLine", firstLine);
   hide("shortLine", SHORT_LINE);
+  hide("openMax", OPEN_MAX);
+  hide("opening", opening);
   hide("never", never);
   hide("byDate", byDate);
   hide("sizes", Object.fromEntries(Object.entries(K).map(([k, v]) => [k, v.list.length])));

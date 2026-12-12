@@ -17,8 +17,8 @@
    which the page's information window names. */
 
 import { typeTime, typeShort, typeTip, DEFAULT_WPM } from "./util/time-text.js";
-import { KINDS, SLOTS, dayKey, monthFileOf, dayOfMonth } from "./today/set.js";
-import { marksOf, countText, countSpoken, nextSlot, withPick } from "./today/marks.js";
+import { KINDS, SLOTS, EPOCH, dayKey, dayNumber, parseDay, monthFileOf, dayOfMonth } from "./today/set.js";
+import { marksOf, countOf, countText, countSpoken, nextSlot, withPick } from "./today/marks.js";
 
 /* The day's entry in a month's list, by the reader's own date. */
 export function pickOf(days, date) {
@@ -36,6 +36,30 @@ const el = typeof document !== "undefined" ? document.getElementById("today") : 
 /* One moment for the whole page, so the date and the picks are one day
    even when the page is opened at midnight. */
 const NOW = new Date();
+
+/* A day has an address (T4): /today/?day=2026-12-12 opens that day's
+   set for anyone, and a past day can still be typed. A day that is not
+   real, is before the first day of the deal, or has not come yet for
+   this reader opens today. */
+export function shownDay(search, now = new Date()) {
+  const today = dayKey(now);
+  let asked = null;
+  try { asked = new URLSearchParams(search || "").get("day"); } catch {}
+  if (!asked || !parseDay(asked)) return today;
+  return dayNumber(asked) > dayNumber(today) || dayNumber(asked) < dayNumber(EPOCH) ? today : asked;
+}
+/* The address of a day: today's is the page itself. */
+export const dayHref = (day, now = new Date()) => (day === dayKey(now) ? "/today/" : `/today/?day=${day}`);
+/* The last seven days, oldest first, ending today. */
+export function weekDays(now = new Date()) {
+  const out = [];
+  for (let i = 6; i >= 0; i--) out.push(dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)));
+  return out;
+}
+/* "Monday, December 7: 2 of 6 typed", a ring's name. */
+export const ringName = (day, n) => `${dateLine(parseDay(day))}: ${countSpoken(n)}`;
+const DAY = el ? shownDay(location.search, NOW) : dayKey(NOW);
+const SHOWN = parseDay(DAY) || NOW;
 
 /* A pick's name on its line: its parts, a comma between them, and the
    title of a book in italics (plans/copy.md). */
@@ -88,7 +112,7 @@ function fill(a, pick, icons) {
    stands beside the date, "2/6"; and the button opens the next pick.
    Read from the open profile in this browser; nothing is asked of the
    account service. */
-async function showMarks(day) {
+async function showMarks(day, picks) {
   const [{ getActive }, unit] = await Promise.all([import("./profiles.js"), import("./util/speed-unit.js")]);
   const profile = getActive() || {};
   const marks = marksOf(profile, day), next = nextSlot(marks);
@@ -126,25 +150,84 @@ async function showMarks(day) {
     if (row) start.href = row.getAttribute("href");
     start.hidden = !row;
   }
+  /* How the next pick opens, beside the list on a wide screen. */
+  const open = document.getElementById("today-open");
+  if (open) {
+    const pick = next && picks.find((x) => x.s === next);
+    open.textContent = pick && pick.o ? pick.o : "";
+    open.hidden = !(pick && pick.o);
+  }
+  /* Share today: once a pick is typed; the primary button once all are. */
+  const share = document.getElementById("today-share");
+  if (share) {
+    share.hidden = n === 0;
+    share.classList.toggle("btn--primary", !next);
+    if (!share.dataset.bound) {
+      share.dataset.bound = "1";
+      share.addEventListener("click", () => {
+        import("./share/today-share.js").then((m) => m.shareToday({ day, marks: marksOf(getActive() || {}, day), picks, unit: unit.speedUnit(getActive() || {}), returnTo: share })).catch(() => {});
+      });
+    }
+  }
+  showWeek(profile, day);
   el.dataset.marks = String(n);
+}
+
+/* The week (T4): a ring for each of the last seven days, filled by the
+   share of that day's set typed; a ring opens its day. The day shown is
+   marked. One group for the Tab key; the arrow keys move among the
+   rings. There is no streak: a day missed costs nothing. */
+function showWeek(profile, shown) {
+  const box = document.getElementById("today-week");
+  if (!box) return;
+  const R = 13, C = 2 * Math.PI * R;
+  const days = weekDays(NOW).filter((d) => dayNumber(d) >= dayNumber(EPOCH));
+  const at = Math.max(0, days.indexOf(shown));
+  box.replaceChildren(...days.map((d, i) => {
+    const n = countOf(profile, d), a = document.createElement("a");
+    a.className = "today-week__day";
+    a.href = dayHref(d, NOW);
+    a.dataset.day = d;
+    a.dataset.count = String(n);
+    a.setAttribute("aria-label", ringName(d, n));
+    a.setAttribute("data-tip", ringName(d, n));
+    a.tabIndex = i === at ? 0 : -1;
+    if (d === shown) a.setAttribute("aria-current", "date");
+    a.innerHTML = `<svg class="today-week__ring" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><circle class="today-week__track" cx="16" cy="16" r="${R}" fill="none" stroke-width="3"/><circle class="today-week__fill" cx="16" cy="16" r="${R}" fill="none" stroke-width="3" stroke-linecap="${n ? "round" : "butt"}" stroke-dasharray="${((n / SLOTS.length) * C).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 16 16)"/></svg>`;
+    return a;
+  }));
+  if (!box.dataset.bound) {
+    box.dataset.bound = "1";
+    box.addEventListener("keydown", (e) => {
+      const all = [...box.querySelectorAll("a")], i = all.indexOf(document.activeElement);
+      const to = e.key === "ArrowRight" || e.key === "ArrowDown" ? i + 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? all.length - 1 : null;
+      if (i < 0 || to == null || !all[to]) return;
+      e.preventDefault();
+      all.forEach((a, j) => { a.tabIndex = j === to ? 0 : -1; });
+      all[to].focus();
+    });
+  }
+  box.hidden = false;
 }
 
 if (el) {
   const dateEl = document.getElementById("today-date");
-  if (dateEl) dateEl.textContent = dateLine(NOW);
+  if (dateEl) dateEl.textContent = dateLine(SHOWN);
   const load = async () => {
     try {
-      const res = await fetch(monthFile(NOW), { headers: { accept: "application/json" } });
+      const res = await fetch(monthFile(SHOWN), { headers: { accept: "application/json" } });
       if (!res.ok) return;
-      const day = pickOf(await res.json(), NOW);
+      const day = pickOf(await res.json(), SHOWN);
       if (!day || !Array.isArray(day.p)) return;
       const icons = document.getElementById("today-icons");
       for (const pick of day.p) {
         const a = pick && el.querySelector(`[data-today-slot="${pick.s}"]`);
         if (a) fill(a, pick, icons && icons.content);
       }
-      el.dataset.day = dayKey(NOW);
-      await showMarks(dayKey(NOW)).catch(() => {});
+      el.dataset.day = DAY;
+      await showMarks(DAY, day.p.filter(Boolean)).catch(() => {});
+      /* From the results card of the last pick: Share today, in view. */
+      if (new URLSearchParams(location.search).get("share") === "1") { const b = document.getElementById("today-share"); if (b && !b.hidden) b.focus(); }
       el.dataset.ready = "";
       /* The person's own speed, where they have one. */
       import("./util/time-fill.js").then((m) => {

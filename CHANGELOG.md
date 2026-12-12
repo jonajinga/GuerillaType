@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 463: Today has a week, a day's address, and a picture to share (2026-12-12)
+
+T4 of plans/todays-picks.md, "Days and sharing". The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- A day's address: `/today/?day=<date>` opens that day's set, its date under the title, and its own marks. A day that is not real, is before the first day of the deal, or has not come yet for the reader opens today (`shownDay` in `today.js`).
+- The week: seven rings under the list (beside it at 64rem and wider), one for each of the last seven days, each filled by the share of that day's set typed and named "Monday, December 7: 2 of 6 typed". A ring opens its day, and the day shown is marked. The rings are one group with one stop for the Tab key, and the arrow keys move among them, so the calm gate counts them as one control. No streak, by decision 4.
+- Share today (`share/today-share.js`, `share/today-picture.js`): shown once a pick is typed, and the primary button once all six are. It shares a square picture drawn in the browser, as the daily run's is: the title, the date, the count, a row for each pick with a block, its kind and its speed, and the site's address. The model has no place for a name or for any word of a pick. Where the device has no share of its own, the daily run's sheet opens, which now takes its sentence and its file's name from the caller. The results card of the last pick says Share today and opens the day with the button in view.
+- How a pick opens: each pick in `/data/daily/<YYYY>-<MM>.json` gains `o`, whole sentences of its first paragraph or whole lines of its first verse, 240 characters at most, never cut and never ending on the author's own ellipsis; left out where the first sentence alone is longer and where the pick is named by those words. On a wide screen the next pick's opening stands beside the list in the reading face.
+- `check-today` gains O and P: the day's address, the week, the openings, the picture's model and that only its own strings are drawn, and on the page the rings, a past day, a day not yet come, the sheet, and the wide layout.
+
 ## Release 462: Today marks what you have typed (2026-12-12)
 
 T3 of plans/todays-picks.md, "Marks and the button". The release number is a placeholder; the coordinating session renumbers it at ship.
