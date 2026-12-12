@@ -432,7 +432,9 @@ const fromZero = graphsFromZero(profile.preferences);
 /* A report's one line, with its figure in bold (the owner, December 12,
    2026: "a figure that should be bold"): "Up 1.67 wpm", the gain in the
    good color; "Best: 95.20 wpm" and "Slowest: 5, comma" after their
-   label; "300 missed words" by its count. The words are unchanged. */
+   label; "300 missed words" by its count. The words are unchanged. One
+   span holds the line, since its place lays its children out in a
+   column. */
 const previewHtml = (text) => {
   const t = String(text || "");
   let m = /^(Up|Down) (.+)$/.exec(t);
@@ -444,7 +446,7 @@ const previewHtml = (text) => {
   return htmlEscape(t);
 };
 const preview = (id, text) => {
-  root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => { el.innerHTML = previewHtml(text); });
+  root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => { el.innerHTML = `<span class="stats-line">${previewHtml(text)}</span>`; });
   root.querySelectorAll(`[data-report-row="${id}"]`).forEach((el) => { el.hidden = !text; });
 };
 const lt = profile.lifetime || {};

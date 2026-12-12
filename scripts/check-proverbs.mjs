@@ -116,9 +116,7 @@ if (B) {
     await ready(p);
     chk((await p.evaluate(() => window.__tt.target)) === pick.text, "?pz= opens that proverb", pick.id);
     await typeRun(p);
-    /* A proverb's card has no block of its own since release 455, so
-       the wait is for the card's main button, as in D. */
-    await p.waitForSelector(".results__btn.btn--primary", { timeout: 15000 });
+    await card(p);
     chk((await p.getAttribute(".results__btn.btn--primary", "href")) === "/practice/?mode=proverb", "and Next is a fresh one");
     await ctx.close();
   }
