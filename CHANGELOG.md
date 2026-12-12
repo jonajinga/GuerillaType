@@ -25,7 +25,7 @@ The owner, December 12, 2026: "XP belongs in the earned section of the results c
 - Ask the guide (accounts build): the panel is a column of tabs, a scroll area and a foot that holds the question box. On a phone the sheet keeps one height, min(88svh, 40rem), for both tabs; when the keyboard opens, its top edge stays and its foot rises to the keyboard (`help/panel.js`, `fitKeyboard`, from the visual viewport). A new answer or message scrolls the area just far enough and moves nothing else. Measured at 390 by 844, before and after: a tab change moved the sheet 209 px, now 0; the keyboard covered the question box by 283 px, now 0; an answer grew the sheet 103 px, now 0.
 - Gates: `check-guide` holds the sheet still at 390 by 844 for each action; `check-results-card`, `check-results-settings`, `check-screen-reader` and `check-xp` pin the card's new places.
 
-## Release 454: Search finds the page before the guide, and main's gates pass again (2026-12-12)
+## Release 434: Search finds the page before the guide, and main's gates pass again (2026-12-12)
 
 The failing gates on main, made to pass again (task/main-gates-1212). The release number is a placeholder; the coordinating session renumbers it at ship.
 

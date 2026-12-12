@@ -1,7 +1,7 @@
 ---
-release: 454
+release: 434
 date: 2026-12-12
-order: 482
+order: 462
 title: "Search finds the page before the guide"
 labels: [help, library, profiles, typing-test, friends]
 ---
