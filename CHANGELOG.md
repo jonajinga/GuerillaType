@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 456: A tidier card after a duel (2026-12-12)
+
+The owner, December 12, 2026, with a screenshot of a sent duel's card ("Duel with Platoon Leader OliveKestrel725", "Sent. Its result reaches ...", then a left-aligned row with the same name and a dim Friends button): "poor formatting with the block of text here after a duel."
+
+- `duel-run.js` (addFriendTo): no row when the two are already friends, since the heading names them. Someone not yet a friend (a bracket's duel) still gets Add friend, Request sent or Accept request.
+- `social.css`: that row and its note are centered and wrap.
+- `check-add-friend.mjs` pins the rule.
+
 ## Release 455: A quieter card after a proverb (2026-12-12)
 
 The owner, December 12, 2026, with a screenshot of a proverb's results card (the heading "A proverb", "Preston files it under small things.", "Your best for proverbs", and the book's credit): "this bunch of text here shouldn't be there."
