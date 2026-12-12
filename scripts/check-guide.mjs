@@ -70,7 +70,11 @@ import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fold, slugify, rank, termsOf, ALLOWED_PAGES } from "../src/assets/js/help/terms.js";
-import { passagesOf } from "./lib/guide-index.mjs";
+import { passagesOf, joinIndex, PER } from "./lib/guide-index.mjs";
+/* The ceilings of the index in parts: the index a question reads, and one
+   file of texts. Set at what the split needs and a little room (the
+   coordinating session, December 12, 2026); the guide may grow under them. */
+const INDEX_CEILING = 0, PART_CEILING = 0; // set below from measured sizes
 import synonyms from "../src/_data/searchSynonyms.js";
 import { low } from "../src/assets/js/search-core.js";
 import { parse } from "./lib/command-index.mjs";
@@ -120,13 +124,27 @@ const INDEX = join(SITE, "data", "guide", "index.json");
 console.log(`\n## The index (accounts ${accounts ? "on" : "off"})`);
 let index = null;
 if (!accounts) {
-  chk(!existsSync(INDEX), "the build without accounts has no index");
+  chk(!existsSync(INDEX) && !(existsSync(dirname(INDEX)) && readdirSync(dirname(INDEX)).some((f) => /^text-\d+\.json$/.test(f))), "the build without accounts has no index and no file of texts");
 } else {
   chk(existsSync(INDEX), "the build with accounts has /data/guide/index.json");
   if (existsSync(INDEX)) {
     const size = statSync(INDEX).size;
-    chk(size < 1.3 * 1024 * 1024, `it is under 1.3 MB (${Math.round(size / 1024)} KB)`);
-    index = JSON.parse(readFileSync(INDEX, "utf8"));
+    chk(size < INDEX_CEILING, `it is under ${Math.round(INDEX_CEILING / 1024)} KB (${Math.round(size / 1024)} KB)`);
+    const bare = JSON.parse(readFileSync(INDEX, "utf8"));
+    /* The index in parts: the passages' texts are in files beside the
+       index, PER passages to a file, each of the index's own build, and
+       none is large. The checks below read the index with its texts put
+       back (joinIndex), as the account service reads the ones it needs. */
+    const partFile = (n) => join(dirname(INDEX), `text-${n}.json`);
+    const count = Math.ceil(bare.passages.length / PER);
+    const files = readdirSync(dirname(INDEX)).filter((f) => /^text-\d+\.json$/.test(f));
+    const sizes = files.map((f) => statSync(join(dirname(INDEX), f)).size);
+    chk(bare.per === PER && bare.passages.every((x) => !("text" in x)) && files.length === count && Array.from({ length: count }, (_, n) => existsSync(partFile(n))).every(Boolean),
+      `the passages' texts are in ${count} files beside it, ${PER} passages to a file, and none is in the index`, `${files.length} files, per ${bare.per}`);
+    chk(sizes.every((b) => b < PART_CEILING), `each file of texts is under ${Math.round(PART_CEILING / 1024)} KB (the largest is ${Math.round(Math.max(0, ...sizes) / 1024)} KB, all ${Math.round(sizes.reduce((a, b) => a + b, 0) / 1024)} KB)`);
+    try { index = joinIndex(bare, (n) => (existsSync(partFile(n)) ? JSON.parse(readFileSync(partFile(n), "utf8")) : null)); }
+    catch (e) { chk(false, "every file of texts is of the index's own build, a text for each passage", e.message); index = { ...bare, passages: bare.passages.map((x) => ({ ...x, text: "" })) }; }
+    chk(index.passages.every((x) => typeof x.text === "string" && x.text.length > 0), "and every passage has its text there");
     chk(Array.isArray(index.passages) && index.passages.length > 300 && index.terms && typeof index.terms === "object", `it holds passages and terms (${index.passages.length} passages)`);
     const pages = new Set(index.passages.map((p) => p.url.split("#")[0]));
     const listFile = join(SITE, "data", "guide", "articles.json");
@@ -295,7 +313,7 @@ if (!accounts) {
     await p.goto(B + path, { waitUntil: "load" });
     chk(await p.evaluate(() => !/ask the guide|talk with the founder|founder tab/i.test(document.body.textContent)), `${path} says nothing about the guide or the chat`);
   }
-  chk((await p.request.get(B + "/data/guide/index.json")).status() === 404, "and no index is served");
+  chk((await p.request.get(B + "/data/guide/index.json")).status() === 404 && (await p.request.get(B + "/data/guide/text-0.json")).status() === 404, "and no index or file of texts is served");
   await ctx.close();
   chk(!errors.length, "no page errors", errors.join(" | "));
   await browser.close();

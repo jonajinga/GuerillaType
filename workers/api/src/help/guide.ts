@@ -4,7 +4,7 @@ import { sha256Hex } from "../crypto.js";
 import { readJsonObject } from "../social/common.js";
 import type { Env } from "../env.js";
 import { rank, FLOOR } from "../../../../src/assets/js/help/terms.js";
-import { readIndex, type Passage } from "./index-read.js";
+import { readIndex, withTexts, type Passage } from "./index-read.js";
 import { founderNow } from "../chat/presence.js";
 import { burst, busy, caps, counts, misuse, spend, strike, ABUSE_DAILY, MAX_QUESTION } from "./limits.js";
 
@@ -172,7 +172,8 @@ export async function ask(request: Request, env: Env, ctx: ExecutionContext): Pr
   const hits = rank(index, lookup, TOP);
   await spend(env, who);
   if (!hits.length || hits[0]!.score < FLOOR) return json({ found: false, answer: null, sources: [] }, request, env);
-  const passages = hits.map((h) => index.passages[h.i]!).filter(Boolean);
+  const passages = await withTexts(env, index, hits.map((h) => h.i));
+  if (!passages.length) return json({ found: false, answer: null, sources: [] }, request, env);
 
   /* Past the day's total, the pages alone, with no model sentence. */
   if (c.total >= cap.total) {

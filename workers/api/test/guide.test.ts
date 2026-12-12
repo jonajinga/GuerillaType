@@ -15,7 +15,7 @@ import worker from "../src/index.js";
 import { runSweep } from "../src/sweep.js";
 import { forgetIndex } from "../src/help/index-read.js";
 import { keepUsed, GUIDE_SYSTEM } from "../src/help/guide.js";
-import { buildIndex } from "../../../scripts/lib/guide-index.mjs";
+import { buildIndex, splitIndex } from "../../../scripts/lib/guide-index.mjs";
 import { clearAll, signIn, ORIGIN, API } from "./social-helpers.js";
 
 const DAY = 86_400_000;
@@ -265,3 +265,78 @@ describe("nothing kept", () => {
     expect(JSON.stringify(rows.results)).not.toMatch(/speed/);
   });
 });
+
+/* The index in parts: the index carries no texts, and the service reads
+   the files of the passages a question chose, and no others. */
+describe("the index in parts", () => {
+  const SPLIT = splitIndex(INDEX, 2);
+  const partUrl = (n: number) => `https://guerillatype.com/data/guide/text-${n}.json?b=${encodeURIComponent(INDEX.built)}`;
+  let partReads: number[] = [];
+  let partOf: (n: number) => unknown = (n) => SPLIT.parts[n];
+  beforeEach(async () => {
+    partReads = [];
+    partOf = (n) => SPLIT.parts[n];
+    /* The Cache API outlives a test: forget the index and the files an earlier test left there. */
+    await caches.default.delete(INDEX_URL);
+    for (let n = 0; n < SPLIT.parts.length; n++) await caches.default.delete(partUrl(n));
+    forgetIndex();
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+      const u = String(input instanceof Request ? input.url : input);
+      if (u === INDEX_URL) return new Response(JSON.stringify(SPLIT.index), { status: 200, headers: { "Content-Type": "application/json" } });
+      const m = /\/data\/guide\/text-(\d+)\.json\?b=/.exec(u);
+      if (m && u === partUrl(Number(m[1]))) { partReads.push(Number(m[1])); const part = partOf(Number(m[1])); return part ? new Response(JSON.stringify(part), { status: 200 }) : new Response("", { status: 404 }); }
+      if (u === MODEL_URL) {
+        modelCalls.push({ headers: Object.fromEntries(new Headers(init!.headers).entries()), body: JSON.parse(String(init!.body)) });
+        return modelReply();
+      }
+      throw new Error("unexpected fetch " + u);
+    });
+  });
+
+  afterEach(async () => {
+    await caches.default.delete(INDEX_URL);
+    for (let n = 0; n < SPLIT.parts.length; n++) await caches.default.delete(partUrl(n));
+  });
+
+  it("the split index has no texts, and its files hold them in order", () => {
+    expect(SPLIT.index.per).toBe(2);
+    expect(SPLIT.index.passages.every((p: Record<string, unknown>) => !("text" in p))).toBe(true);
+    expect(SPLIT.parts.flatMap((p: { texts: string[] }) => p.texts)).toEqual(INDEX.passages.map((p: { text: string }) => p.text));
+    expect(SPLIT.parts.every((p: { built: string }) => p.built === INDEX.built)).toBe(true);
+  });
+
+  it("gives the model the same passages, with their texts read from the files", async () => {
+    const r = await ask("How do I see my speed and accuracy stats?");
+    expect(r.status).toBe(200);
+    expect(r.body.found).toBe(true);
+    const text = modelCalls[0]!.body.messages[0].content as string;
+    expect(text).toMatch(/\[1\] Guide, Stats\nThe stats page shows your speed and accuracy over time/);
+    expect(text).not.toMatch(/undefined/);
+    expect(r.body.sources[0].url).toBe("/guide/#stats");
+  });
+
+  it("reads only the files of the passages it chose, each once", async () => {
+    await ask("How do I see my speed and accuracy stats?");
+    const first = [...partReads];
+    expect(new Set(first).size).toBe(first.length);
+    expect(first.length).toBeGreaterThan(0);
+    expect(first.length).toBeLessThanOrEqual(SPLIT.parts.length);
+    await ask("How do I see my speed and accuracy stats?");
+    expect(partReads).toEqual(first);
+  });
+
+  it("a file of another build is refused, and the answer is busy, with no model call", async () => {
+    partOf = (n) => ({ ...(SPLIT.parts[n] as object), built: "2020-01-01T00:00:00.000Z" });
+    const r = await ask("How do I see my speed and accuracy stats?");
+    expect(r.status).toBe(503);
+    expect(modelCalls).toHaveLength(0);
+  });
+
+  it("a missing file answers busy, with no model call", async () => {
+    partOf = () => null;
+    const r = await ask("How do I see my speed and accuracy stats?");
+    expect(r.status).toBe(503);
+    expect(modelCalls).toHaveLength(0);
+  });
+});
+

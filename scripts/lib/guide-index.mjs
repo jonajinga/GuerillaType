@@ -232,3 +232,28 @@ export function buildIndex(passages, built = new Date().toISOString()) {
     terms: Object.fromEntries([...terms].sort((a, b) => (a[0] < b[0] ? -1 : 1))),
   };
 }
+
+/* The index in parts (plans/guide-wiki.md, "The index in parts"): the
+   passages' texts leave the index for files of their own, PER passages
+   to a file, so the index a question reads stays small however long the
+   guide grows. The account service reads the files of the passages a
+   question chose (workers/api/src/help/index-read.ts, withTexts), and
+   still reads an index whose passages carry their texts. */
+export const PER = 100;
+export function splitIndex(index, per = PER) {
+  const parts = [];
+  for (let i = 0; i < index.passages.length; i += per) parts.push({ built: index.built, texts: index.passages.slice(i, i + per).map((p) => p.text) });
+  return {
+    index: { built: index.built, per, passages: index.passages.map(({ url, title, heading }) => ({ url, title, heading })), terms: index.terms },
+    parts,
+  };
+}
+/* The whole index again, texts and all, from the index and its parts:
+   what the gates read. */
+export function joinIndex(index, readPart) {
+  if (!index.per) return index;
+  const texts = [];
+  for (let n = 0; n * index.per < index.passages.length; n++) { const part = readPart(n); if (!part || part.built !== index.built) throw new Error(`guide index: part ${n} is missing or of another build`); texts.push(...part.texts); }
+  if (texts.length !== index.passages.length) throw new Error(`guide index: ${texts.length} texts for ${index.passages.length} passages`);
+  return { ...index, passages: index.passages.map((p, i) => ({ ...p, text: texts[i] })) };
+}

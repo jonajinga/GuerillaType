@@ -13,11 +13,11 @@
    its A to Z and /guide/all/ are not read: the first three are lists,
    and the last holds every article's words a second time. See
    scripts/lib/guide-index.mjs for how a page is cut. */
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ALLOWED_PAGES } from "../src/assets/js/help/terms.js";
-import { addKeys, buildIndex, passagesOf, settingsPassages } from "./lib/guide-index.mjs";
+import { addKeys, buildIndex, passagesOf, settingsPassages, splitIndex } from "./lib/guide-index.mjs";
 import synonyms from "../src/_data/searchSynonyms.js";
 import * as copy from "../src/assets/js/util/settings-copy.js";
 import { KEYWORDS } from "../src/assets/js/util/settings-meta.js";
@@ -29,6 +29,7 @@ const accounts = process.env.GT_ACCOUNTS === "1";
 
 if (!accounts) {
   if (existsSync(OUT)) rmSync(OUT);
+  if (existsSync(dirname(OUT))) for (const f of readdirSync(dirname(OUT))) if (/^text-\d+\.json$/.test(f)) rmSync(join(dirname(OUT), f));
   console.log("[guide-index] the build without accounts has no guide; no index written");
 } else {
   const passages = [];
@@ -55,9 +56,12 @@ if (!accounts) {
   }
   passages.push(...settingsPassages(copy, true, KEYWORDS));
   addKeys(passages, { asks, synonyms });
-  const index = buildIndex(passages);
+  const { index, parts } = splitIndex(buildIndex(passages));
   mkdirSync(dirname(OUT), { recursive: true });
+  for (const f of readdirSync(dirname(OUT))) if (/^text-\d+\.json$/.test(f)) rmSync(join(dirname(OUT), f));
   const body = JSON.stringify(index);
   writeFileSync(OUT, body);
-  console.log(`[guide-index] ${index.passages.length} passages, ${Object.keys(index.terms).length} terms, ${Math.round(body.length / 1024)} KB`);
+  let texts = 0;
+  parts.forEach((part, n) => { const b = JSON.stringify(part); texts += b.length; writeFileSync(join(dirname(OUT), `text-${n}.json`), b); });
+  console.log(`[guide-index] ${index.passages.length} passages, ${Object.keys(index.terms).length} terms, ${Math.round(body.length / 1024)} KB, and ${parts.length} files of texts, ${Math.round(texts / 1024)} KB in all`);
 }
