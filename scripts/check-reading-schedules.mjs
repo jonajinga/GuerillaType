@@ -50,6 +50,7 @@ import {
   addWeeks, barShare, chapterHref, dayText, markText, memberText, mondayOf, scheduleAt, scheduleText, startChoices, typedToEnd,
 } from "../src/assets/js/social/reading.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
+import { competePart } from "./lib/guide-compete.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -148,7 +149,7 @@ console.log("\n## D. The site");
   const on = priv.indexOf("**Camps.**");
   const before = priv.lastIndexOf("{% if site.accounts.enabled %}", on);
   chk(on > 0 && before > 0 && priv.indexOf("{% endif %}", before) > on, "and they sit in the part only the build with accounts has");
-  const guide = squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md"));
+  const guide = squash(competePart("camps"));
   chk(GUIDE.every((s) => guide.includes(s)), "the guide's sentences are as pinned", GUIDE.filter((s) => !guide.includes(s)).join(" | "));
   const entry = read("src/changelog/release-66.md");
   chk(/^accounts: true$/m.test(entry) && /^order: 81$/m.test(entry), "66's entry on What's new is about accounts, order 81");

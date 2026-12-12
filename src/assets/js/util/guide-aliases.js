@@ -47,6 +47,7 @@ export const GUIDE_ALIASES = {
   /* 22 November 2026: the same clash, with accounts on, with Settings'
      Notifications page and Stats' People like you (check-overlay-panels). */
   "notifications": "your-notifications",
+  "accounts-leaderboards-and-public-profiles": "accounts",
   "people-like-you": "people-like-you-in-stats",
   /* 22 November 2026: Site totals became Strength in Numbers (the
      owner's rename), and its heading says so. */
@@ -68,4 +69,10 @@ export const GUIDE_ALIASES = {
      Practice modes, lead to the articles that hold their subjects. */
   "custom": "your-texts",
   "idioms-and-poems": "quotes-idioms-parables-and-poems",
+  /* Stats (release W7): the old section on games and achievements and the one on ribbons lead to the articles that hold them. */
+  "games-and-achievements": "achievements",
+  "ribbons": "ribbons-and-medals",
+  "idioms-and-poems": "idioms",
+  /* The guide as a wiki (release W5): Quotes, idioms, parables, and poems became four articles. */
+  "quotes-idioms-parables-and-poems": "quotes",
 };

@@ -27,7 +27,7 @@
     pages/group-race-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="groups-race">
-  {{ you.itemTitle("Camp race", "race-help", "How a camp race works") }}
+  {{ you.itemTitle("Camp race", "race-help", "How a camp race works", "camp-races-brackets-and-relays") }}
 
   {{ you.signedOut("A camp race is between accounts, so the site knows who typed what.") }}
 
@@ -53,5 +53,5 @@
     ["Typing", "Each member types it once, within a day. Only a run typed to the end counts."],
     ["Speeds", "The site replays your keystrokes to measure your speed, as for a duel. You see the others' speeds once you have typed it, and everyone's once the day is over."],
     ["Private", "Only the people in the camp see the race."]
-  ]) }}
+  ], "", "camp-races-brackets-and-relays") }}
 </div>

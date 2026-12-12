@@ -79,6 +79,7 @@
     "history",
     "recent-runs",
     "games-and-achievements",
+    "ribbons",
     "settings",
     "typing-test",
     "modifiers",
@@ -263,6 +264,7 @@
     "assists": "test-assists",
     "tags-presets-and-favorites": "tags-pins-and-favorites",
     "notifications": "your-notifications",
+    "accounts-leaderboards-and-public-profiles": "accounts",
     "people-like-you": "people-like-you-in-stats",
     "site-totals": "everyones-totals",
     "strength-in-numbers": "everyones-totals",
@@ -270,6 +272,10 @@
     "new-to-touch-typing": "where-to-start",
     "about": "who-it-is-for",
     "custom": "your-texts",
-    "idioms-and-poems": "quotes-idioms-parables-and-poems"
+    "idioms-and-poems": "quotes-idioms-parables-and-poems",
+    "games-and-achievements": "achievements",
+    "ribbons": "ribbons-and-medals",
+    "idioms-and-poems": "idioms",
+    "quotes-idioms-parables-and-poems": "quotes"
   }
 }

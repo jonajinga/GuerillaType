@@ -398,7 +398,7 @@ const MUST = [
   ["/terms/", "Remove my entries, under More on the leaderboards page, takes all of it down at any time.", "on"],
   /* The FAQ joined the guide on 8 November 2026: its answers are in the
      sections they repeated, and the rest are under Questions and answers. */
-  [GUIDE_ALL, "Accounts, leaderboards and public profiles", "on"],
+  [GUIDE_ALL, "and opens the leaderboards, friends, duels, camps and the rest of Compete.", "on"],
   [GUIDE_ALL, "Any other run is sent as soon as it ends: the server replays your keystrokes, puts its own numbers on the board", "on"],
   [GUIDE_ALL, "Why no leaderboards?", "off"],
   // Moved from the leaderboards heading to the guide on 31 October 2026.
@@ -447,8 +447,8 @@ const MUST = [
   [GUIDE_ALL, "Browsers never send that part to this site."],
   [GUIDE_ALL, "it travels with the link, so it goes wherever you send it."],
   [GUIDE_ALL, "Sharing a run"],
-  [GUIDE_ALL, "What is in a link. Two parts, and the difference is the whole privacy story."],
-  [GUIDE_ALL, "Your own texts. The words travel in the part of the link after the #."],
+  [GUIDE_ALL, "A link has two parts, and the difference is the whole privacy story."],
+  [GUIDE_ALL, "The words of one of your texts travel in the part of the link after the #."],
   [GUIDE_ALL, "So a long link never shows this site your words. Where you send the link is your choice, and whoever opens it sees everything in it."],
   [GUIDE_ALL, "Nothing is shared until you press Share."],
   [GUIDE_ALL, "the mode, the word list, the keyboard layout, whether it was a personal best, whether a challenge was cleared, the date, a version number for the link format"],
@@ -744,7 +744,7 @@ const SURVIVE = [
   [GUIDE_ALL, "Where your data is."],
   [GUIDE_ALL, "Paste is blocked"],
   [GUIDE_ALL, "There is no sync between devices, by design.", "off"],
-  [GUIDE_ALL, "Sync. Sign in on both devices, and your profiles are kept the same everywhere you sign in.", "on"],
+  [GUIDE_ALL, "Sign in on both devices, and your profiles are kept the same everywhere you sign in.", "on"],
   [GUIDE_ALL, "No cookies for tracking, sessions, or fingerprinting.", "off"],
   [GUIDE_ALL, "No cookies for tracking or fingerprinting.", "on"],
   [GUIDE_ALL, "There is no upload, no sync, no telemetry.", "off"],

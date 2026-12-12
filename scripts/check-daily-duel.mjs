@@ -42,6 +42,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { competePart } from "./lib/guide-compete.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 let pass = 0, fail = 0;
@@ -107,7 +108,7 @@ console.log("\n## B. The site's source");
   const para = (priv.match(/\*\*Today's duel\.\*\*[^\n]*/) || [""])[0];
   chk(/Let others duel my daily run is on, your entry may be picked/.test(para) && /codename, your picture and your speed, and your run as a second cursor, drawn from its keystrokes as they went, mistakes included/.test(para) && /Settings under Privacy/.test(para)
     && /for 30 days/.test(para) && /how many they typed and how many they won/.test(para) && /adds nothing to Time typed, a team's score or a boss/.test(para) && priv.indexOf("**Today's duel.**") > priv.indexOf("**Your duel record.**"), "the privacy page says who is shown what, how to turn it off, what the typist keeps and for how long");
-  chk(/\*\*Today's duel\.\*\* A duel that needs no friend and no link\./.test(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md")) && !!para, "the guide has a paragraph for it");
+  chk(/\n### Today's duel\n\nToday's duel is a duel that needs no friend and no link\./.test(competePart("duels")) && !!para, "the guide has a paragraph for it");
   const cl = exists("src/changelog/release-418.md") ? read("src/changelog/release-418.md") : "";
   chk(/^order: 446$/m.test(cl) && /^accounts: true$/m.test(cl) && /- New: Today's duel\./.test(cl) && /- New: Daily duels joins your record/.test(cl) && /- New: Let others duel my daily run/.test(cl), "What's new release 418 is there");
   chk(/## Release 418: The duel of the day/.test(read("CHANGELOG.md")), "and CHANGELOG.md");

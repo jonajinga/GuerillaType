@@ -11,7 +11,7 @@
     `infoId` (util/opens.js). A line that says what the page is goes
     in that sheet, as help()'s `lede`, never under the title (the owner,
     November 29, 2026). -#}
-{% macro title(heading, back, backHref, infoId, infoLabel, guide = "accounts-leaderboards-and-public-profiles") %}
+{% macro title(heading, back, backHref, infoId, infoLabel, guide = "accounts") %}
 {{ apple.title(heading, { back: back, backHref: backHref, id: "you-title", tabindex: true, info: ({ label: infoLabel, guide: guide, opens: infoId } if infoId else null) }) }}
 <p id="account-error" class="you-notice" data-kind="error" role="alert" hidden></p>
 <p id="account-status" class="you-notice" role="status" hidden></p>
@@ -21,7 +21,7 @@
     to its collection (menu-coverage, I): no back link of its own
     (release 75, a class and joining one, items of Classes). The large
     title all the same (ap-title; family F, 23 November 2026). -#}
-{% macro itemTitle(heading, infoId, infoLabel, guide = "accounts-leaderboards-and-public-profiles") %}
+{% macro itemTitle(heading, infoId, infoLabel, guide = "accounts") %}
 <header class="page-title ap-title">
   <h1 class="page-title__heading" id="you-title" tabindex="-1">{{ heading }}</h1>
   {%- if infoId %}
@@ -40,7 +40,7 @@
     `id` names the sheet and `bodyId` its list; `guide` is the title's.
     `lede`, when given, is the line that says what the page is, first in
     the sheet (the Field Post and Dispatches). -#}
-{% macro help(id, heading, rows, bodyId, guide = "accounts-leaderboards-and-public-profiles", lede = "") %}
+{% macro help(id, heading, rows, bodyId, guide = "accounts", lede = "") %}
 {% infoSheet id, heading, guide %}
     {%- if lede %}<p class="info-sheet__lede">{{ lede }}</p>{% endif %}
     <dl class="you-help"{% if bodyId %} id="{{ bodyId }}"{% endif %}>

@@ -57,6 +57,7 @@ import {
   MAX_LISTED, MAX_RUN_CHARS, MIN_MEMBERS, madeText, placeText, rankGroups, scoreOf, scoreText, weekText,
 } from "../src/assets/js/social/group-league.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
+import { competePart, competeOnlyWithAccounts } from "./lib/guide-compete.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -164,10 +165,10 @@ console.log("\n## C. The site's source");
     "Camps draws a Camp league row, On or Off, only when the service says");
   const api = read("src/assets/js/net/groups-api.js");
   chk(/"The camp league is not ready yet\. Try again later\."/.test(api), "an older service: the league is not ready, said plainly");
-  const guide = squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md").replace(/\[Camp league\]\(\/camp-league\/\)/g, "Camp league"));
+  const guide = squash(competePart("camp-league").replace(/\[Camp league\]\(\/camp-league\/\)/g, "Camp league"));
   const missingG = GUIDE.filter((s) => !guide.includes(s));
   chk(!missingG.length, "the guide says how the camp league works", missingG.join(" | "));
-  chk(/site\.accounts\.enabled %\}\{% include "partials\/guide\/accounts-leaderboards-and-public-profiles\.md" %\}/.test(read("src/guide.md")), "and only in the build with accounts");
+  chk(competeOnlyWithAccounts("camp-league"), "and only in the build with accounts");
   const priv = squash(read("src/privacy.md"));
   const missingP = PRIVACY.filter((s) => !priv.includes(s));
   chk(!missingP.length, "the privacy page says what is kept, who sees it, and for how long", missingP.join(" | "));

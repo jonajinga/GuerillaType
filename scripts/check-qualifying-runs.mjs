@@ -49,6 +49,7 @@ import { BOARDS, RANKED_LANGS, CODE_LISTS, rankedText, boardSpec, periodOf } fro
 import { RANKED_ENGINE } from "../src/assets/js/lb/boards.js";
 import { qualifyingBoard, engineMatches, boardExtras, boardWords } from "../src/assets/js/lb/qualifying.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
+import { competeGuide, competePart } from "./lib/guide-compete.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -176,7 +177,7 @@ console.log("\n## B. The site's source");
   const run = read("src/assets/js/pages/ranked-run.js");
   chk(/export function createRankedRun\(\{ board, stage, hintEl, quiet = false \} = \{\}\)/.test(run) && /if \(!quiet\) stage\.parentNode\.insertBefore\(panel, stage\);/.test(run) && /&& !spec\.hour && !quiet\) \{/.test(run) && /function adopt\(t, txt\) \{ ticket = t; text = txt; \}/.test(run),
     "the ranked run's card, quiet: no panel, and the next button keeps its words");
-  chk(squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md")).includes(GUIDE), "the guide's Ranked runs says it");
+  chk(squash(competePart("ranked-tests-on-the-main-page")).includes(GUIDE), "the guide's Ranked tests on the main page says it");
   /* Runs post themselves (23 November 2026). */
   const body = run.slice(run.indexOf("function decorateResults("), run.indexOf("/* The period a verdict speaks of"));
   chk(!/tt-ranked-submit|>Submit</.test(run) && /^  function decorateResults\(/m.test(run) && !/await/.test(body),
@@ -193,7 +194,7 @@ console.log("\n## B. The site's source");
     "a ticket is sent once: a card drawn again reads the answer it had");
   chk(/navigator\.onLine === false/.test(run) && /window\.addEventListener\("online", resolve, \{ once: true \}\)/.test(run) && /Not posted yet: there is no connection\. It posts when the connection returns\./.test(run) && /Not posted: the account service could not be reached\./.test(run),
     "offline, it waits for the connection and says so; online and unanswered, it says it was not posted");
-  chk(squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md")).includes(POSTS), "the guide says a qualifying run posts itself");
+  chk(squash(competePart("ranked-tests-on-the-main-page")).includes(POSTS), "the guide says a qualifying run posts itself");
   const entry = read("src/changelog/release-87.md");
   chk(/^release: 87$/m.test(entry) && /^order: 101$/m.test(entry) && /^accounts: true$/m.test(entry), "87's entry on What's new is about accounts, order 101");
   chk(/^## Release 87: A qualifying run is offered to its board/m.test(read("CHANGELOG.md")), "CHANGELOG.md has its entry");
@@ -217,7 +218,7 @@ console.log("\n## E. No time limit remains");
     "src/assets/js/pages/leaderboards-boot.js", "src/assets/js/pages/leaderboards-time-skill.js", "src/assets/js/pages/qualifying-run.js", "src/ranked.njk"];
   const left = site.filter((f) => /ninety|not_ninety|getReady|account_too_new|TOO_NEW_MS|90 minutes/.test(read(f)));
   chk(!left.length, "the site's leaderboards say nothing of a time limit", left.join(", "));
-  const words = squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md") + read("src/privacy.md"));
+  const words = squash(competeGuide() + read("src/privacy.md"));
   chk(!/90 minutes|a day old before it can play|account at least a day old, the button/.test(words) && words.includes("Your first ranked run can go on a board, however new your account is."),
     "neither the guide nor the privacy page names one, and the guide says the first run can go on a board");
 }

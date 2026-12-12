@@ -379,11 +379,12 @@ console.log("\n## F. The site's source");
   const boot = read("src/assets/js/pages/practice-boot.js");
   chk(/import\("\.\/quiz-mode\.js"\)/.test(boot) && /if \(quizTest\(\)\) \{ await bootQuiz\(\); return; \}/.test(boot) && /async function chooseQuiz\(/.test(boot) && /if \(d\.quizPick\)/.test(boot) && /if \(d\.quizLength\)/.test(boot) && /isQuizMode\(id\)\) \{ chooseQuiz/.test(boot), "the practice page loads the run only for a quiz mode, and the bar's choices and the mode panel's rows go to it");
 
-  const guide = read("src/_includes/partials/guide/more-modes.md");
-  const quizPart = guide.slice(guide.indexOf('<h3 id="capitals-mode">'));
-  chk(["capitals-mode", "elements-mode", "spelling-bee-mode", "word-chain-mode"].every((id) => guide.includes(`<h3 id="${id}">`)) && !DASH.test(quizPart), "the guide has a section for each, without a dash");
+  const quizParts = ["capitals", "element-symbols", "spelling-bee", "word-chain"].map((n) => read(`src/_includes/partials/guide/${n}.md`));
+  const guide = quizParts.join("\n");
+  const quizPart = guide;
+  chk(["capitals-mode", "elements-mode", "spelling-bee-mode", "word-chain-mode"].every((id) => guide.includes(`<h2 id="${id}">`)) && !DASH.test(quizPart), "the guide has a section for each, without a dash");
   chk(/\{% if site\.accounts\.enabled %\} Signed in, a chain goes on the \[Word chain board\]/.test(quizPart) && !/board/i.test(quizPart.replace(/\{% if site\.accounts\.enabled %\}[\s\S]*?\{% endif %\}/g, "")), "the guide names the board only with accounts");
-  chk(/\*\*Word chain\.\*\*/.test(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md")) && /a run of Word chain, or a climb of today's Word ladder asks the account service/.test(read("src/privacy.md")), "Game boards says how a chain is checked, and the privacy page that it posts as a round does");
+  chk(/\*\*Word chain\.\*\*/.test(read("src/_includes/partials/guide/game-boards.md")) && /a run of Word chain, or a climb of today's Word ladder asks the account service/.test(read("src/privacy.md")), "Game boards says how a chain is checked, and the privacy page that it posts as a round does");
   const labels = (await import("../src/_data/changeLabels.js")).default.labels.map((l) => l.id);
   for (const [n, date, board] of [[177, "2026-11-24", true], [183, "2026-11-28", false]]) {
     const entry = read(`src/changelog/release-${n}.md`);
