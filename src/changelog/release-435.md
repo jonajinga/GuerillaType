@@ -1,7 +1,7 @@
 ---
-release: 453
+release: 435
 date: 2026-12-12
-order: 481
+order: 463
 title: "XP and missed words find their places on the results card"
 labels: [typing-test, settings, help]
 ---
