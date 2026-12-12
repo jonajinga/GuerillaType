@@ -380,12 +380,12 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
         .then((d) => {
           if (!d || d.typed || !box.isConnected || box.querySelector("#tt-ranked-duel")) return;
           const line = document.createElement("p");
-          line.className = "ranked-result__note";
+          line.className = "ranked-result__note ranked-result__duel-line";
           line.id = "tt-ranked-duel";
           const a = document.createElement("a");
           a.className = "ranked-result__duel";
           a.href = "/practice/?dailyduel=1";
-          a.textContent = "Today's duel";
+          a.innerHTML = `${icon("swords")}<span>Type today's duel</span>`;
           line.append(a);
           box.append(line);
         })
