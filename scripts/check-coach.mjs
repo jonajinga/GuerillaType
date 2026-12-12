@@ -14,7 +14,7 @@
         fixed list for every string, and no marked word from a profile
         reaches it or any finding.
      F. runCoaching: the Coaching section of the results card (which
-        starts closed, release 450).
+        starts closed, release 469).
      G. Determinism and purity: the same answer twice, and nothing in
         engine/coach reaches a page, storage, the network or a clock.
      H. The browser half (added with the page): skipped without BASE_URL.
