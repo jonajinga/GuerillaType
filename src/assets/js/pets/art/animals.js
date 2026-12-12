@@ -3,8 +3,10 @@
 import { fl, ln, ell, rect, poly, smooth, r2, inside, within, C, INK, PAPER, star, heart, bandTones, bandHex } from "../../quarters/art/kit.js";
 const ink = (d, extra = "") => `<path d="${d}" fill="${INK}"${extra}/>`;
 const pap = (d, extra = "") => `<path d="${d}" fill="${PAPER}"${extra}/>`;
-const iline = (d, w = 0.6) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const pline = (d, w = 0.6) => `<path d="${d}" fill="none" stroke="${PAPER}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+let LINE = 1;
+export function bold(k, fn) { const was = LINE; LINE = k; try { return fn(); } finally { LINE = was; } }
+const iline = (d, w = 0.6) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${r2(w * LINE)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const pline = (d, w = 0.6) => `<path d="${d}" fill="none" stroke="${PAPER}" stroke-width="${r2(w * LINE)}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const INKG = (s, extra = "") => `<g data-part="ink"${extra}>${s}</g>`;
 const mv = (cls, ox, oy, s, extra = "") => `<g class="${cls}" style="transform-origin:${r2(ox)}px ${r2(oy)}px"${extra}>${s}</g>`;
 function eye(cx, cy, r, st, o = {}) {

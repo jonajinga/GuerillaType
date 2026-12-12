@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 474: Quarters things in one line, with no white edge (2026-12-12)
+
+Release E of plans/shop-items.md. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- `art/shop/quarters.mjs`. Furniture, things for outside, things for pets, pet homes and art frames are re-inked, not redrawn: the room's own drawing, with the family's outline (`#3A2E12`, two units all round) in place of the theme's ink, which was a white edge on a dark page; its colors fixed at their light values; no drop shadow; and, for a thing of the roof or the yard, no slab of roof or strip of ground. A dark thing takes a rim light between the outline and its forms.
+- Rugs and the woven mat are new drawings, seen whole from above, where they were slivers at the foot of a card. The 14 walls and floors are sample chips with a turned corner, each pattern at the room's own scale.
+- A kind or a style of quarters is its house alone, with no sky, hill or water: the house's own drawing from the scene, re-inked. A kind is shown at its third step.
+- `scripts/shop-art-fit.mjs` measures each of these drawings and writes where it sits in its box (`art/shop/quarters-fit.mjs`), so its long side fills the box inside the margin, whatever box the room drew it for.
+- Pets stay black and white, drawn by the pets' own code (the owner's decision 6): `shop-art` holds that none has a portrait in fixed colors. On a card their inner lines are 1.7 times as heavy (`art/pets/animals.mjs`, `bold`), so the gecko, the fish and the bat keep their lines.
+- The gate: a re-inked drawing is held to the room's weight (a thing under 10 KB and 4 KB, a house under 26 KB and 8 KB), where a portrait drawn for the Shop stays under 6 and 3; its outline is read from the forms laid under it; and its paths are the room's, which the quarters' gates hold. The page check covers the Quarters part of the Shop and of the list of what a person owns.
+- The list of those still to draw is empty: every id the catalogs sell or award has a portrait or a rule. A second, shorter list, `scripts/lib/shop-art-small-todo.json`, names 18 thin things of the quarters whose 24 px drawing is mostly outline and reads under 30 percent on a dark ground; release F, which puts the 24 px drawings into the lists, draws those by hand.
+
 ## Release 473: Nameplates, cursors, effects, and backgrounds fill their cards (2026-12-12)
 
 Release D of plans/shop-items.md. The release number is a placeholder; the coordinating session renumbers it at ship.

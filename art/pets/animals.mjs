@@ -31,8 +31,13 @@ import { fl, ln, ell, rect, poly, smooth, r2, inside, within, C, INK, PAPER, sta
 /* ---- ink and paper -------------------------------------------------- */
 const ink = (d, extra = "") => `<path d="${d}" fill="${INK}"${extra}/>`;
 const pap = (d, extra = "") => `<path d="${d}" fill="${PAPER}"${extra}/>`;
-const iline = (d, w = 0.6) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const pline = (d, w = 0.6) => `<path d="${d}" fill="none" stroke="${PAPER}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+/* The inner lines' weight. On a card a pet is small, and lines of 0.6 thin
+   out until a gecko, a fish or a bat reads as a blot (plans/shop-items.md,
+   section 3); bold(k, fn) draws fn with every inner line k times as wide. */
+let LINE = 1;
+export function bold(k, fn) { const was = LINE; LINE = k; try { return fn(); } finally { LINE = was; } }
+const iline = (d, w = 0.6) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${r2(w * LINE)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const pline = (d, w = 0.6) => `<path d="${d}" fill="none" stroke="${PAPER}" stroke-width="${r2(w * LINE)}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const INKG = (s, extra = "") => `<g data-part="ink"${extra}>${s}</g>`;
 const mv = (cls, ox, oy, s, extra = "") => `<g class="${cls}" style="transform-origin:${r2(ox)}px ${r2(oy)}px"${extra}>${s}</g>`;
 

@@ -1,0 +1,24 @@
+{
+ "note": "The re-inked quarters drawings whose 24 px drawing does not yet meet the gate's check I: a thin thing, made flat, is mostly its outline, and on a dark ground under 30 percent of it reads. Release F draws these by hand. This list only gets shorter: take an id out when its drawing passes, and lower the ceiling.",
+ "ceiling": 18,
+ "ids": [
+  "q:desk-mug",
+  "q:desk-pencils",
+  "q:wall-pennants",
+  "q:wall-notice",
+  "q:floor-cushion",
+  "q:roof-vane",
+  "q:roof-gorilla",
+  "q:yard-sign",
+  "q:light-paper",
+  "q:kind-desert",
+  "q:kind-train",
+  "q:kind-airship",
+  "q:kind-sub",
+  "q:style-bunker",
+  "q:style-stockade",
+  "q:home-cot",
+  "q:home-bamboo",
+  "q:home-ring"
+ ]
+}

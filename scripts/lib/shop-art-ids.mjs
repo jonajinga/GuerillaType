@@ -7,8 +7,10 @@
 import { ITEMS } from "../../src/assets/js/engine/depot.js";
 import { THINGS, KINDS, STYLES, FRAMES, PET_ANIMALS, PREFIX } from "../../src/assets/js/engine/quarters.js";
 
-/* A country's flag is drawn by rule and has no drawing of its own to list. */
-export const byRule = (id) => /^flag-cc-[a-z]{2}$/.test(id);
+/* A country's flag is drawn by rule and has no drawing of its own to list.
+   A pet is a character: it stays the theme's ink and paper, drawn by the
+   pets' own code, and has no portrait in fixed colors. */
+export const byRule = (id) => /^flag-cc-[a-z]{2}$/.test(id) || /^q:animal-/.test(id);
 export function catalogIds() {
   const paid = (x) => x.grade !== "free";
   return [

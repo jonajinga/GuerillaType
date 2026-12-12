@@ -16,8 +16,9 @@
 import { flagCode, flagSrc } from "../og/flags.js";
 
 /* Which file draws an id's portrait, or "" for a kind still on its old drawing. */
-const kindOf = (id) => (/^(head|face|neck|back)-/.test(String(id)) ? "gear" : /^(flag|look|band|frame)-/.test(String(id)) ? "picture" : /^(nameplate|cursor|effect|background)-/.test(String(id)) ? "typing" : "");
-const LOAD = { gear: () => import("../shop-art/gear.js"), picture: () => import("../shop-art/picture.js"), typing: () => import("../shop-art/typing.js") };
+/* A thing of the quarters is "q:<id>", the key its purchase is kept under; a pet ("q:animal-<id>") is a character and keeps the pets' own drawing, in the theme's ink and paper. */
+const kindOf = (id) => (/^q:/.test(String(id)) ? (/^q:animal-/.test(String(id)) ? "" : "quarters") : /^(head|face|neck|back)-/.test(String(id)) ? "gear" : /^(flag|look|band|frame)-/.test(String(id)) ? "picture" : /^(nameplate|cursor|effect|background)-/.test(String(id)) ? "typing" : "");
+const LOAD = { gear: () => import("../shop-art/gear.js"), picture: () => import("../shop-art/picture.js"), typing: () => import("../shop-art/typing.js"), quarters: () => import("../shop-art/quarters.js") };
 const mods = {};
 const load = (kind) => (mods[kind] ||= LOAD[kind]());
 
@@ -29,7 +30,7 @@ export async function portraitSvg(id, size = 96) {
   try {
     const m = await load(kind);
     /* A country's flag is the one pole and cloth with the flag's own picture laid on it. */
-    const cc = flagCode(id), art = cc ? m.countryFlag(flagSrc(cc)) : m.portrait(id);
+    const cc = flagCode(id), art = cc ? m.countryFlag(flagSrc(cc)) : m.portrait(kind === "quarters" ? String(id).slice(2) : id);
     return art ? m.svgOf(art, Number(size) || 96, `sp${++copies}-`, 'class="shop-art" aria-hidden="true" focusable="false"') : "";
   } catch { return ""; }
 }
