@@ -335,7 +335,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     box.setAttribute("aria-label", "Leaderboard");
     const check = ticket ? preflight({ board, text, result: r, stopped, expiresAt: ticket.expiresAt }) : null;
     const verdictId = "tt-ranked-verdict";
-    const eyebrow = `<p class="ranked-result__eyebrow">Ranked run · ${htmlEscape(boardName(board))}</p>`;
+    const eyebrow = `<p class="ranked-result__eyebrow"><span class="ranked-result__mark" aria-hidden="true">${icon("trophy")}</span>Ranked run · ${htmlEscape(boardName(board))}</p>`;
     if (!check) {
       box.innerHTML = `${eyebrow}
         <p class="ranked-result__verdict" id="${verdictId}">This run has no ticket, so it was not posted.</p>`;
@@ -422,7 +422,12 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     const say = (o) => {
       if (!verdict.isConnected) return;
       if (o.reason === "posting_off") verdict.innerHTML = offHtml(htmlEscape);
-      else verdict.textContent = o.text;
+      else if (o.state === "posted" && o.rank) {
+        /* The place in bold, the first place in gold (December 12, 2026). */
+        const place = ordinal(o.rank);
+        const safe = htmlEscape(o.text);
+        verdict.innerHTML = safe.includes(place) ? safe.replace(place, `<strong class="ranked-result__place${o.rank === 1 ? " is-first" : ""}">${place}</strong>`) : safe;
+      } else verdict.textContent = o.text;
       verdict.dataset.state = o.state;
       if (o.state === "posted" || o.state === "refused") verdict.dataset.accepted = o.state === "posted" ? "1" : "0";
       if (o.reason) verdict.dataset.reason = o.reason;

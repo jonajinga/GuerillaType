@@ -6329,7 +6329,7 @@ function renderResults(r) {
   const gain = meta.newBest && !r.failed && !r._notSaved ? bestGainText(r, meta) : "";
   const prBadge = meta.newBest
     ? `<span class="results__pr results__pr--lifetime">New personal best</span>${gain ? `<span class="results__gain" id="tt-best-gain">${htmlEscape(gain)}</span>` : ""}`
-    : (() => { const u = r.failed || r._notSaved ? "" : bestUsualLine(r, meta); return u ? `<span class="results__usual" id="tt-best-usual">${htmlEscape(u)}</span>` : ""; })();
+    : (() => { const u = r.failed || r._notSaved ? "" : bestUsualLine(r, meta); return u ? `<span class="results__usual" id="tt-best-usual">${usualHtml(u)}</span>` : ""; })();
   /* A test that set no best says why, and what would set one
      (engine/test-rules.js). Practice keeps its own words. A run that
      is saved and has nothing else to say says nothing: the guide says
@@ -7282,7 +7282,11 @@ function paintPercentile(r) {
     .then((m) => m.percentileLine({ board: ranked ? ranked.board : null, run, wpm: r.wpm }))
     .then((line) => {
       if (!line || resultsEl._card !== card || resultsEl.hidden) return;
-      addLate(card, `<p class="results__meta results__rank" id="tt-percentile">${htmlEscape(line)}</p>`, "percentile");
+      /* The share in bold, beside a rising line (owner, December 12,
+         2026: "fancier/prettier yet still subtle"); the words are
+         unchanged. */
+      const lineHtml = htmlEscape(line).replace(/(\d+%|everyone)/, '<strong class="results__rank-fig">$1</strong>');
+      addLate(card, `<p class="results__meta results__rank" id="tt-percentile"><span class="results__rank-mark" aria-hidden="true">${icon("trending-up")}</span><span>${lineHtml}</span></p>`, "percentile");
     })
     .catch(() => {});
 }
@@ -7657,6 +7661,16 @@ function recentRunsOfTest(r, meta) {
     if (runs.length >= USUAL_RUNS) break;
   }
   return runs;
+}
+/* "Your best here: 72. Usual: 64." drawn as two soft chips, each
+   figure in bold; the words, colons and stops are all still there, the
+   stops and colons hidden from sight only (owner, December 12, 2026). */
+function usualHtml(text) {
+  return String(text).split(/(?<=\.)\s+/).map((part) => {
+    const m = /^(.*?)(:)\s*(.+?)(\.)$/.exec(part);
+    if (!m) return `<span class="results__chip">${htmlEscape(part)}</span>`;
+    return `<span class="results__chip"><span class="results__chip-k">${htmlEscape(m[1])}</span><span class="visually-hidden">:</span> <b class="results__chip-v">${htmlEscape(m[3])}</b><span class="visually-hidden">.</span></span>`;
+  }).join(" ");
 }
 function bestUsualLine(r, meta) {
   const prev = Number(meta.prevBest);

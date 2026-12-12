@@ -777,3 +777,16 @@
 .coaching__fig strong{font-weight:var(--fw-semibold);color:var(--fg-0)}
 .coaching__go{min-height:44px;white-space:nowrap}
 @media (max-width:640px){.coaching__item{grid-template-columns:minmax(0,1fr) auto}.coaching__name{grid-column:1}.coaching__fig{grid-column:1;grid-row:2}.coaching__go{grid-column:2;grid-row:1 / span 2}}
+
+/* The quiet lines under the numbers, a little finer (owner, December 12,
+   2026: "fancier/prettier yet still subtle"): your best and usual as two
+   soft chips with their figures in bold, and the board's share in bold
+   beside a rising line. */
+.results__usual{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:.4rem}
+.results__chip{display:inline-flex;align-items:baseline;gap:.35em;padding:.2em .7em;border-radius:999px;background:color-mix(in oklab, var(--fg-0) 6%, transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--fg-0) 8%, transparent)}
+.results__chip-k{color:var(--fg-2)}
+.results__chip-v{font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
+.results--run .results__rank{display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap}
+.results__rank-mark{display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:color-mix(in oklab, var(--good) 16%, transparent);color:var(--good)}
+.results__rank-mark svg{width:.95rem;height:.95rem}
+.results__rank-fig{color:var(--fg-0);font-weight:var(--fw-bold)}
