@@ -11,7 +11,7 @@
         RACE_ROOM binding; the migration tag live-v1 for RaceRoom, after
         chat-v1; the three daily counts as vars; the class exported by the
         Worker; the routes answering as an unknown route while LIVE_ON is
-        not "1"; the sweep; and D1's migration 0091 (live_races and
+        not "1"; the sweep; and D1's migration 0092 (live_races and
         live_race_runs, with a number of its own).
      B. The messages: the shared module's two lists of types are B12's,
         in the plan's order, and the module imports nothing that is
@@ -73,11 +73,11 @@ console.log("## A. The account service");
   chk(/sweepLive\(env\)/.test(sweep), "the hourly sweep clears 30-day-old results");
   const migs = readdirSync(join(ROOT, "workers/api/migrations")).filter((f) => f.endsWith(".sql")).sort();
   const nums = migs.map((f) => f.slice(0, 4));
-  const mig = migs.find((f) => /^0091_/.test(f));
+  const mig = migs.find((f) => /^\d{4}_live_races\.sql$/.test(f));
   const sql = mig ? read(`workers/api/migrations/${mig}`) : "";
   chk(new Set(nums).size === nums.length, "no two migrations share a number");
   chk(!!mig && /CREATE TABLE IF NOT EXISTS live_races/.test(sql) && /CREATE TABLE IF NOT EXISTS live_race_runs/.test(sql) && /log\s+TEXT NOT NULL/.test(sql)
-    && /maker_id\s+TEXT REFERENCES users\(id\) ON DELETE CASCADE/.test(sql) && /user_id\s+TEXT REFERENCES users\(id\) ON DELETE CASCADE/.test(sql) && !/\bALTER TABLE\b/i.test(sql), "migration 0091 makes live_races and live_race_runs, deleted with the account, and changes no table", mig);
+    && /maker_id\s+TEXT REFERENCES users\(id\) ON DELETE CASCADE/.test(sql) && /user_id\s+TEXT REFERENCES users\(id\) ON DELETE CASCADE/.test(sql) && !/\bALTER TABLE\b/i.test(sql), "migration 0092 makes live_races and live_race_runs, deleted with the account, and changes no table", mig);
   chk(exists("workers/api/test/live.test.ts"), "the Worker tests are workers/api/test/live.test.ts");
 }
 
