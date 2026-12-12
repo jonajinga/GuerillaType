@@ -7,7 +7,7 @@
    Usage: node scripts/check-custom-storage-branches.mjs  (needs _site served on 8765) */
 import { chromium } from "./lib/gate-browser.mjs";
 import { confirmOk } from "./lib/confirm-ok.mjs";
-import { openTexts, openAdd, addText, pressItem } from "./lib/texts-pages.mjs";
+import { openTexts, openText, openAdd, addText, pressItem } from "./lib/texts-pages.mjs";
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
@@ -77,11 +77,10 @@ const bodyCount = (page) => page.evaluate(() => new Promise((res) => {
   // true of the old build.
   chk(typeof it.segCount === "number" && it.segCount === it.segments.length,
     "fallback record still carries segCount", `segCount=${it.segCount}`);
-  await openTexts(p, B);
-  await pressItem(p, it.id, "segments");
-  await p.waitForSelector(".seg-picker__item", { timeout: 30000 }).catch(() => {});
-  const fbRows = await p.$$eval(".seg-picker__item", (e) => e.length).catch(() => 0);
-  chk(fbRows > 0, "a fallback text is still part-pickable", `${fbRows} rows`);
+  await openText(p, B, it.id);
+  await p.waitForSelector("#tp-rows a.tp-row", { timeout: 30000 }).catch(() => {});
+  const fbRows = await p.$$eval("#tp-rows a.tp-row", (e) => e.length).catch(() => 0);
+  chk(fbRows > 0, "a fallback text still lists its pages in the contents", `${fbRows} rows`);
   await ctx.close();
 }
 
@@ -222,8 +221,8 @@ const bodyCount = (page) => page.evaluate(() => new Promise((res) => {
     for (const n of ["tt-custom", "tt-texts"]) await new Promise((r) => { const q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = q.onblocked = () => r(); });
   });
   const pinnedId = await addText(p, B, { title: "Pinned thing", text: Array.from({ length: 40 }, (_, i) => `Pinned sentence ${i} here.`).join(" ") });
-  await openTexts(p, B);
-  await p.waitForSelector('[data-action="pin"]', { state: "attached", timeout: 30000 });
+  await openText(p, B, pinnedId);
+  await p.waitForSelector("#tp-lesson", { state: "attached", timeout: 30000 });
   await pressItem(p, pinnedId, "pin");
   await p.waitForTimeout(300);
   await p.goto(B + "/lessons/", { waitUntil: "domcontentloaded" });
@@ -426,6 +425,9 @@ const PROSE = (word) => Array.from({ length: 40 }, (_, i) => `${word} sentence $
   const before = await records(p);
   const tid = before[0].id;
   const bodiesBefore = await bodyIds(p);
+  /* More is on the text's own page (release 484): open it first, since a
+     new page would lose the patch below. */
+  await openText(p, B, tid);
   // From here the browser refuses every write to the list of texts.
   await p.evaluate(() => {
     const real = Storage.prototype.setItem;
@@ -442,19 +444,19 @@ const PROSE = (word) => Array.from({ length: 40 }, (_, i) => `${word} sentence $
   let t = await toastText();
   chk(/^The new title was not kept\. This browser would not save it/.test(t) && /Delete a text you no longer need, then try again\.$/.test(t),
     "a rename the browser refuses says what happened and what to do", JSON.stringify(t.slice(0, 120)));
-  chk(!/Renamed to/.test(t) && ((await p.textContent(".saved-item__title")) || "").trim() === "Kept title", "…and the card keeps the title that is stored");
+  chk(!/Renamed to/.test(t) && ((await p.textContent("#tp-title")) || "").trim() === "Kept title", "…and the page keeps the title that is stored");
 
   await p.keyboard.press("Escape");
   await pressItem(p, tid, "pin");
   t = await toastText();
   chk(/^The change to the lessons page was not kept\./.test(t), "Save as lesson, refused, says so", JSON.stringify(t.slice(0, 90)));
-  chk(!(await p.locator(".saved-item.is-pinned").count()), "…and the card is not marked as a lesson");
+  chk((await p.getAttribute("#tp-lesson", "aria-checked")) === "false", "…and the switch stays off");
 
   await pressItem(p, tid, "play");
   await p.click('[data-play="start"]');
   await p.waitForTimeout(400);
   const playErr = ((await p.textContent('[data-play="error"]')) || "").trim();
-  chk(/^The word test's setup was not kept\./.test(playErr) && /\/texts\/$/.test(new URL(p.url()).pathname),
+  chk(/^The word test's setup was not kept\./.test(playErr) && /\/texts\/text\/$/.test(new URL(p.url()).pathname),
     "a word test whose setup was refused says so and does not start", JSON.stringify(playErr.slice(0, 80)));
 
   await pressItem(p, tid, "delete");
@@ -466,7 +468,7 @@ const PROSE = (word) => Array.from({ length: 40 }, (_, i) => `${word} sentence $
   const bodiesAfter = await bodyIds(p);
   chk(after.length === 1 && after[0].title === before[0].title && !after[0].forLesson && !after[0].play, "the stored record is as it was", JSON.stringify(after[0] && after[0].title));
   chk(JSON.stringify(bodiesAfter) === JSON.stringify(bodiesBefore) && bodiesAfter.length === 1, "…and the body (both copies, if there were two) was not deleted under a text still on the list", JSON.stringify(bodiesAfter));
-  chk((await p.locator(".saved-item").count()) === 1, "…and its row is still on the page");
+  chk((await p.locator("#tp-body:not([hidden])").count()) === 1 && /\/texts\/text\/$/.test(new URL(p.url()).pathname), "…and its page is still there");
 
   // The place, on the practice page.
   await p.evaluate(() => { Storage.prototype.setItem = Object.getPrototypeOf(localStorage).setItem; });

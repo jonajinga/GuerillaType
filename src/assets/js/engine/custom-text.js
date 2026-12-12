@@ -41,6 +41,7 @@ import * as textsDb from "./texts-db.js";
 import { moveText, setTidy } from "./texts-move.js";
 import { buildChapters, FULL_TEXT_TITLE } from "./chapter-detect.js";
 import { customBookSlug } from "./book-structure.js";
+import { ensureTextStats, dropText } from "./text-stats.js";
 import { updateActive, markReset } from "../profiles.js";
 import { noteGone, touched } from "../sync/keep-marks.js";
 
@@ -1232,6 +1233,10 @@ export function deleteSaved(id, { remember = true } = {}) {
        fold would bring it back. */
     updateActive((p) => {
       if (p && p.bookProgress) delete p.bookProgress[customBookSlug(id)];
+      /* Its totals go with it (engine/text-stats.js), unless the sample
+         is only being replaced by a newer one. The runs kept first are
+         folded in, so they cannot bring the totals back. */
+      if (p && remember) { ensureTextStats(p); dropText(p, id); }
       return markReset(p, `book:${customBookSlug(id)}`);
     });
   } catch {}

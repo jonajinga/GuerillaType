@@ -479,14 +479,16 @@ await page.evaluate(async () => {
 });
 await page.goto(BASE + "/texts/");
 {
-  /* Word test is a row of the text's More menu. */
-  await seen(".saved-item__morebtn", { timeout: 15000 });
-  await page.click(".saved-item__morebtn");
-  await page.click('.saved-item [data-action="play"]');
+  /* Word test is a row of More on the text's own page (release 484). */
+  await seen(".saved-item__link", { timeout: 15000 });
+  await page.click(".saved-item__link");
+  await seen("#tp-more", { timeout: 15000 });
+  await page.click("#tp-more");
+  await page.click('#tp-menu [data-action="play"]');
   await page.fill('[data-play="filter"]', "(");
   await page.click('[data-play="start"]');
   await seen('[data-play="error"]:not([hidden])');
-  chk(/not a valid regular expression/.test(await page.textContent('[data-play="error"]')) && page.url().includes("/texts/"),
+  chk(/not a valid regular expression/.test(await page.textContent('[data-play="error"]')) && page.url().includes("/texts/text/"),
     "M. the form shows the error for an invalid pattern and goes nowhere");
   await page.fill('[data-play="filter"]', "^[A-Za-z]{4,}$");
   await page.selectOption('[data-play="mode"]', "shuffle");

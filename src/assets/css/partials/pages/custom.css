@@ -106,3 +106,6 @@
 .left-off__go{flex:0 0 auto;margin-left:auto}
 .import-status__link{flex:0 0 auto;font-size:var(--fs-200)}
 .import-status__link[hidden]{display:none}
+.left-off__titlelink{display:inline-flex;align-items:center;min-height:var(--tap-target);color:inherit;text-decoration:none}
+.left-off__titlelink:hover{text-decoration:underline}
+.left-off__titlelink:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}

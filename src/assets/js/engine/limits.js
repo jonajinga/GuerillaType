@@ -112,3 +112,11 @@ export const TRIGRAM_CAP = 600;
 export const WORKS_LONG_CAP = 150;
 export const WORKS_SHORT_CAP = 300;
 export const WORK_CHAPTERS_CAP = 1000;
+
+/* The speed-by-chapter sums of the texts of a person's own
+   (engine/text-stats.js, release 484), across them all, the oldest last
+   day going first. A chapter's record is about 75 characters, so the
+   cap is about 225,000 characters on this device. The totals of a text
+   itself (about 100 characters) need no cap: one for each text, and
+   there are at most as many as the texts the browser holds. */
+export const TEXT_CHAPTERS_CAP = 3000;

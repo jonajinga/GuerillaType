@@ -552,7 +552,7 @@ await page.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
 await waitOr((t) => page.waitForSelector('[data-action="sample-keep"]', { timeout: Math.max(t, 20000) }),
   "J. the bundled sample is offered to an empty list");
 await page.click('[data-action="sample-keep"]');
-await waitOr((t) => page.waitForSelector('.saved-item .saved-item__go', { timeout: Math.max(t, 20000) }),
+await waitOr((t) => page.waitForSelector('.saved-item .saved-item__link', { timeout: Math.max(t, 20000) }),
   "J. Keep stores it");
 const sample = await page.evaluate(() => {
   const list = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]");

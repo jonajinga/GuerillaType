@@ -7,7 +7,7 @@
    Usage: node scripts/check-custom-sample.mjs  (needs _site served on 8765) */
 import { chromium } from "./lib/gate-browser.mjs";
 import { confirmOk } from "./lib/confirm-ok.mjs";
-import { openMore, pressItem } from "./lib/texts-pages.mjs";
+import { openText, pressItem } from "./lib/texts-pages.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -61,7 +61,7 @@ await p.reload({ waitUntil: "domcontentloaded" });
 await p.waitForSelector('[data-action="sample-keep"]', { timeout: 30000 }).catch(() => {});
 chk((await saved()).length === 0, "and a second visit still stores nothing");
 await p.click('[data-action="sample-keep"]').catch(() => {});
-await p.waitForSelector('.saved-item .saved-item__morebtn', { timeout: 30000 }).catch(() => {});
+await p.waitForSelector('.saved-item .saved-item__link', { timeout: 30000 }).catch(() => {});
 
 let list = await saved();
 chk(list.length === 1 && list[0].sample === true, "keeping the sample stores it",
@@ -80,60 +80,22 @@ chk(!emptyMsg, "the 'no saved texts yet' empty state is gone");
 // ── It behaves like any other import ─────────────────────────────
 const sampleId = list.length ? list[0].id : "none";
 const hadSample = list.length === 1 && list[0].sample === true;
-chk(!!(await p.$('[data-action="segments"]')), "the sample is part-pickable");
-await pressItem(p, sampleId, "segments").catch(() => {});
-await p.waitForSelector(".seg-picker__item", { timeout: 30000 }).catch(() => {});
-const rows = await p.$$eval(".seg-picker__item", (e) => e.length).catch(() => 0);
-chk(rows > 1, "the picker lists its parts", `${rows} rows`);
-const pager = (await p.textContent(".seg-picker__page").catch(() => "")) || "";
-const pages = parseInt((pager.match(/of\s+([\d,]+)/) || [])[1]?.replace(/,/g, "") || "0", 10);
-chk(pages > 1, "a whole book paginates the picker", JSON.stringify(pager.trim()));
-
-// The last chapter is the part an excerpt would not have.
-/* Drive the filter until the count line proves the query took effect.
-
-   An earlier version of this comment blamed the debounce and the
-   innerHTML swap. That was wrong: the retries could not have helped,
-   because the real cause was the service worker reloading the page and
-   detaching the whole panel. That is handled at the context level now.
-   The loop stays as a cheap guard against the debounce genuinely
-   swallowing a keystroke, but it is no longer load-bearing. */
-const applyFilter = async (q) => {
-  for (let attempt = 0; attempt < 3; attempt++) {
-    await p.fill(".seg-picker__filter", q).catch(() => {});
-    const took = await p.waitForFunction(
-      (needle) => {
-        const input = document.querySelector(".seg-picker__filter");
-        const count = document.querySelector(".seg-picker__count");
-        return !!input && input.value === needle && !!count && /matching/.test(count.textContent);
-      },
-      q, { timeout: 5000 }).then(() => true).catch(() => false);
-    if (took) return true;
-  }
-  return false;
-};
-/* A heading is not a part, so the search is for words in the last
-   chapter's text ("verdict afterwards", the Queen's sentence in chapter
-   XII), and the chapter's name is in the header it opens under. */
-const filtered = await applyFilter("verdict afterwards");
-chk(filtered, "the picker's search applies", filtered ? "" : "the filter never took effect");
-const lastCh = await p.evaluate(() => {
-  const a = [...document.querySelectorAll(".seg-picker__item")].find((x) => /verdict afterwards/.test(x.textContent));
-  return a ? { seg: Number(a.dataset.seg), href: a.getAttribute("href") } : null;
-});
-chk(!!lastCh && lastCh.seg > 200 && /ch=11\b/.test(lastCh.href || ""), "search reaches the final chapter",
-  lastCh ? `part ${lastCh.seg + 1}, ${lastCh.href}` : "(\"verdict afterwards\" not found)");
+/* Parts are not listed on their own any more (release 484): the sample's
+   page lists its twelve chapters, and each opens in the reader. */
+await openText(p, B, sampleId);
+await p.waitForSelector("#tp-rows a.tp-row", { timeout: 30000 }).catch(() => {});
+const rows = await p.$$eval("#tp-rows a.tp-row", (e) => e.map((a) => ({ name: a.querySelector(".tp-row__name").textContent.trim(), href: a.getAttribute("href") }))).catch(() => []);
+chk(rows.length === 12, "the sample's page lists its twelve chapters", `${rows.length} rows`);
+const lastCh = rows[11] || null;
+chk(!!lastCh && /Alice’s Evidence/.test(lastCh.name) && /ch=11\b/.test(lastCh.href || ""), "the last chapter is there, and opens in the reader",
+  lastCh ? `${lastCh.name}, ${lastCh.href}` : "(missing)");
 if (lastCh) {
   await p.goto(B + lastCh.href, { waitUntil: "domcontentloaded" });
   await p.waitForSelector(".tt-char", { timeout: 30000 }).catch(() => {});
-  // Scan the WHOLE rendered part: the words searched for sit somewhere in a paragraph.
-  const t = (await p.$$eval(".tt-char", (els) => els.map((e) => e.textContent).join("")).catch(() => "")).replace(/\s+/g, " ");
   const head = ((await p.textContent("#tt-book-header h2").catch(() => "")) || "").trim();
-  chk(/verdict afterwards/.test(t) && /Alice’s Evidence/.test(head), "the final chapter types, under its own name",
-    `${t.length} chars rendered, chapter ${JSON.stringify(head)}`);
-  await openCustom();
-  await pressItem(p, sampleId, "segments").catch(() => {});
-  await p.waitForSelector(".seg-picker__item", { timeout: 30000 }).catch(() => {});
+  const t = (await p.$$eval(".tt-char", (els) => els.map((e) => e.textContent).join("").length).catch(() => 0));
+  chk(t > 100 && /Alice’s Evidence/.test(head), "the final chapter types, under its own name",
+    `${t} chars rendered, chapter ${JSON.stringify(head)}`);
 }
 
 const doc = await p.evaluate((id) => new Promise((res) => {
@@ -174,9 +136,7 @@ const chapters = doc.filter((c) => /^CHAPTER [IVX]+\./.test(c.title)).length;
 chk(chapters === 12 && !/CHAPTER [IVX]+\./.test(full), "all twelve chapters are present, and no heading is a part to type", `${chapters} chapter titles`);
 
 // ── Deleting it must STICK ───────────────────────────────────────
-await openCustom();
-await p.waitForSelector('[data-action="delete"]', { state: "attached", timeout: 30000 }).catch(() => {});
-await pressItem(p, sampleId, "delete").catch(() => {});
+await pressItem(p, sampleId, "delete", { base: B }).catch(() => {});
 // confirmModal() builds a <dialog> with [data-title] / [data-message].
 await p.waitForSelector("dialog[open] [data-message]", { timeout: 15000 }).catch(() => {});
 const dTitle = (await p.textContent("dialog[open] [data-title]").catch(() => "")) || "";

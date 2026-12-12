@@ -1,5 +1,6 @@
-/* Your texts is two pages (release 482): /texts/ holds the list, and
-   /texts/add/ holds the box that takes a text. The gates that add a
+/* Your texts is three pages: /texts/ holds the list (release 482),
+   /texts/add/ holds the box that takes a text, and /texts/text/#<id> is
+   one text's own page (release 484). The gates that add a
    text or read the list go through these, so a wait is written once.
 
    The local test server does not read src/_redirects, so a gate never
@@ -48,17 +49,52 @@ export async function addText(page, base, { title = "", text, file = null, timeo
   return idOfHref(await page.getAttribute("#import-done-chapter", "href"));
 }
 
-/* A row's More menu: open it by its button, and press one of its rows
-   by its data-action. */
-export async function openMore(page, id) {
-  const menu = `#menu-${id}`;
+/* A text's own page (release 484): open /texts/text/#<id> and wait until
+   it is drawn (the text's body, or the sentence that says it is not
+   here). A page already there is left, and the address is changed by
+   going through a blank page, so the wait cannot be met by the last text
+   drawn. */
+export async function openText(page, base, id, { waitUntil = "domcontentloaded", timeout = 30000 } = {}) {
+  const url = `${base}/texts/text/#${encodeURIComponent(id)}`;
+  if (new URL(page.url(), "http://x").pathname === "/texts/text/") await page.goto("about:blank");
+  await page.goto(url, { waitUntil });
+  await page.waitForSelector("#tp-body:not([hidden]), #tp-missing:not([hidden])", { timeout });
+}
+
+/* Is the page on this text's own page already? */
+const onText = (page, id) => {
+  try {
+    const u = new URL(page.url());
+    return u.pathname === "/texts/text/" && decodeURIComponent(u.hash.slice(1)) === id;
+  } catch { return false; }
+};
+
+/* A text's More menu, on its page: open it by its button, and press one
+   of its rows by its data-action. A page that is not on the text is
+   taken there first. The rows are Start over, Word test, Rename, Export
+   and Delete; Save as lesson is the switch on the page (pin), and the
+   chapters and parts are the page's contents. */
+export async function openMore(page, id, { base = null } = {}) {
+  if (!onText(page, id)) {
+    const origin = base || new URL(page.url()).origin;
+    await openText(page, origin, id);
+  }
+  const menu = "#tp-menu";
   if (await page.$(`${menu}:not([hidden])`)) return;
-  await page.click(`#more-${id}`);
+  await page.click("#tp-more");
   await page.waitForSelector(`${menu}:not([hidden])`, { timeout: 5000 });
 }
-export async function pressItem(page, id, action) {
-  await openMore(page, id);
-  await page.click(`#menu-${id} [data-action="${action}"]`);
+export async function pressItem(page, id, action, opts = {}) {
+  if (action === "pin") {
+    if (!onText(page, id)) await openText(page, opts.base || new URL(page.url()).origin, id);
+    await page.click("#tp-lesson");
+    return;
+  }
+  if (action === "chapters" || action === "segments") {
+    throw new Error(`pressItem(${action}): the pickers are gone (release 484); the contents are on the text's page`);
+  }
+  await openMore(page, id, opts);
+  await page.click(`#tp-menu [data-action="${action}"]`);
 }
 
 /* Put the bundled sample out of the way and empty the stores, so the

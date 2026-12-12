@@ -593,7 +593,7 @@ console.log("\nI. the tracker is told to drop the query string and the fragment"
    were careful to keep out of the props -- so this is read out of the
    BUILT html, on the pages where a private id or a private fragment can
    appear. */
-const TRACKER_PAGES = ["/practice/", "/texts/", "/texts/add/", "/library/"];
+const TRACKER_PAGES = ["/practice/", "/texts/", "/texts/add/", "/texts/text/", "/library/"];
 /* The build minifies: tinyHTML drops attribute quotes, so what is in
    _site is data-exclude-search=true, not ="true". Match either, or
    this check fails against a correct build -- which it did, first run. */
@@ -606,6 +606,29 @@ for (const p of TRACKER_PAGES) {
     tag ? tag.replace(/data-website-id="[^"]*"/, 'data-website-id="…"') : "");
   chk(hasAttr(tag, "data-exclude-hash"), `I. ${p} — and the fragment`,
     tag ? tag.replace(/data-website-id="[^"]*"/, 'data-website-id="…"') : "");
+}
+
+/* J. A text's own page (release 484, /texts/text/#<id>). The id rides
+   after the #, which the tracker drops (I), and the document's title
+   stays "Your text", since the tracker sends the title. Opened here with
+   the sample, whose id and title are the app's own: no request the page
+   makes, and no event it records, carries the id or a word of the title,
+   and the title of the document is the generic one. */
+{
+  const seen = [];
+  const onReq = (r) => { seen.push(`${r.method()} ${r.url()} ${r.postData() || ""}`); };
+  page.on("request", onReq);
+  await page.goto(`${B}/texts/text/#${encodeURIComponent(sample.id)}`, { waitUntil: "networkidle" });
+  await page.waitForSelector("#tp-body:not([hidden])", { timeout: 20000 }).catch(() => {});
+  const shown = await page.evaluate(() => ({ title: document.title, h1: document.querySelector("#tp-title") && document.querySelector("#tp-title").textContent, hasRows: document.querySelectorAll("#tp-rows a").length }));
+  chk(shown.hasRows > 0 && shown.h1 === sample.title, "J. the text's page opened on the sample, with its title and its contents", JSON.stringify({ h1: shown.h1, rows: shown.hasRows }));
+  chk(!TITLE_WORDS.some((w) => shown.title.toLowerCase().includes(w)) && !shown.title.includes(sample.id), "J. the document's title is generic, since the tracker sends it", shown.title);
+  /* Press Continue's neighbours too: a chapter in Contents is only a link. */
+  const evs = await page.evaluate(() => window.__ttEvents.slice());
+  page.off("request", onReq);
+  const blob = (JSON.stringify(evs) + "\n" + seen.join("\n")).toLowerCase();
+  const leak = [sample.id.toLowerCase(), encodeURIComponent(sample.id).toLowerCase(), "custom:", "custom%3a", ...TITLE_WORDS.filter((w) => w !== "sample")].filter((t) => blob.includes(t));
+  chk(leak.length === 0, "J. no request and no event names the text, its id or a word of its title", leak.join(","));
 }
 
 /* /r/ is the exception, and it is an exception in the safe direction.

@@ -68,6 +68,12 @@ export const PAGES = [
   /* Your texts opens on the list (release 482); adding a text is a page of its own. */
   { slug: "texts", url: "/texts/", builds: BOTH },
   { slug: "texts-add", url: "/texts/add/", builds: BOTH },
+  /* A text's own page (release 484): the shell, with no text, is what is measured. */
+  { slug: "texts-text", url: "/texts/text/", builds: BOTH },
+  /* The list with a text in it: a row that is one link, and Where you left off. */
+  { slug: "texts-seeded", url: "/texts/", builds: BOTH, seed: "text", wait: ".saved-item__link" },
+  /* …and a text's page with the text in it: its numbers, its chart and its contents. */
+  { slug: "texts-text-seeded", url: "/texts/text/#c_calm", builds: BOTH, seed: "text", wait: "#tp-rows a.tp-row" },
   /* Learn */
   { slug: "lessons", url: "/lessons/", builds: BOTH },
   /* The lessons page's Training, with its keyboard map. */

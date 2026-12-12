@@ -66,6 +66,7 @@ import { TALLY_FIELDS } from "../engine/run-counts.js";
 import { DEEP_PREFERENCES, WHOLE_PARTS } from "../engine/pref-depth.js";
 import { cleanKeyboard } from "../keyboards/build.js";
 import { capWorks, mergePast, isWorkKey, parseChapterKey } from "../engine/work-stats.js";
+import { mergeTextTotals } from "../engine/text-stats.js";
 import { KEYED_LISTS, listOf, wholeOf, mergeKeyedList } from "../engine/keyed-lists.js";
 import { countsAsRun } from "../engine/run-counts.js";
 import { localDayIso, localHourKey } from "../util/format.js";
@@ -933,6 +934,16 @@ export function mergeSnapshot(local, imported, opts = {}) {
     P.lifetime = sparseLifetime(lifetime);
   }
   const out = foldShared(P, L, remotes, { deviceId: "", now: opts.now, epoch, localStale });
+  /* The totals of the person's own texts (engine/text-stats.js) stay on
+     the device, so toBlob does not carry them and the fold does not know
+     them. A backup file is this person's own file, so they are put back
+     by hand, as the missed words and pins are above: per text, the
+     record of more runs. */
+  for (const f of ["textStats", "textCh"]) {
+    const m = mergeTextTotals(L[f], I[f]);
+    if (Object.keys(m).length) out[f] = m; else delete out[f];
+  }
+  if (str(L.textStatsAt) || str(I.textStatsAt)) out.textStatsAt = str(L.textStatsAt) || str(I.textStatsAt);
   if (L.sync) out.sync = L.sync; else delete out.sync;
   return out;
 }
@@ -1682,6 +1693,11 @@ export function comparable(profile) {
   delete p.sync;
   // Not shared by design: when THIS device last recorded keystrokes.
   delete p.modelAt;
+  /* Nor the totals of the person's own texts (engine/text-stats.js): they
+     stay on the device in this release. */
+  delete p.textStats;
+  delete p.textCh;
+  delete p.textStatsAt;
   p.settings = without(p.settings, DEVICE_SETTINGS);
   p.settingsAt = without(p.settingsAt, DEVICE_SETTINGS);
   p.preferences = without(p.preferences, DEVICE_PREFERENCES);

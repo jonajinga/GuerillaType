@@ -1,5 +1,5 @@
-/* What Your texts (custom-boot.js) and Add a text (texts-add-boot.js)
-   both need: how a number and a count are written, and the addresses of
+/* What Your texts (custom-boot.js), Add a text (texts-add-boot.js) and a
+   text's page (text-page.js) need: how a number and a count are written, and the addresses of
    the pages and of typing a text. One copy, so the two pages cannot
    drift apart. */
 
@@ -7,6 +7,10 @@ import { customBookSlug } from "../engine/book-structure.js";
 
 export const TEXTS_URL = "/texts/";
 export const ADD_URL = "/texts/add/";
+/* A text's own page (release 484). One built page serves every text; the
+   id rides after the #, so no id reaches a server log. */
+export const TEXT_URL = "/texts/text/";
+export const textUrl = (id) => `${TEXT_URL}#${encodeURIComponent(String(id || ""))}`;
 
 export const nf = new Intl.NumberFormat();
 export const plural = (n, one, many = one + "s") => `${nf.format(n)} ${n === 1 ? one : many}`;

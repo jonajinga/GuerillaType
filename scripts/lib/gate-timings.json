@@ -38,6 +38,7 @@
  "custom-sample": 11,
  "custom-segments": 9,
  "custom-storage-branches": 19,
+ "text-page": 120,
  "texts-export": 25,
  "texts-move": 30,
  "engine-restart": 25,

@@ -16,6 +16,7 @@ import { slowScore, SLOW_CLEAN_TO_RETIRE } from "./slow-words.js";
 import { HESITATION_FIELDS } from "./limits.js";
 import { isCustomBookSlug } from "./book-structure.js";
 import { addRun as addWorkRun, ensureWorks } from "./work-stats.js";
+import { addTextRun, ensureTextStats } from "./text-stats.js";
 import { feedRun, skipReason, newTrack, reading, curOf, runReport, reasonLine, regions, levelBand, trackId, cleanSkill, capSkill, emptySkill, parseTrackId, textScript, trackLang, SCRIPTS } from "./skill.js";
 import { referenceFor } from "./skill-ref.js";
 import { keptStep } from "./rank.js";
@@ -405,6 +406,8 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
        counted toward them once, before this run joins them
        (engine/work-stats.js). */
     ensureWorks(p);
+    /* The same for the texts of your own (engine/text-stats.js). */
+    ensureTextStats(p);
     p.sessions = p.sessions || [];
     p.sessions.unshift(entry);
     if (p.sessions.length > SESSIONS_CAP) p.sessions.length = SESSIONS_CAP;
@@ -575,6 +578,9 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
        speed and accuracy, kept as sums that outlast the runs kept. The
        runs kept from before these totals were counted once, above. */
     addWorkRun(p, entry, link, now);
+    /* And toward its text, when it was typed from a text of your own
+       (engine/text-stats.js; these totals stay on this device). */
+    addTextRun(p, entry, link, now);
 
     /* The model in memory was built before this run, possibly long
        before. If "Reset adaptive model" has happened since -- in
@@ -865,6 +871,7 @@ function makeRoom(list, activeIndex, step) {
       /* Their totals per work are taken first, so trimming the oldest
          runs takes nothing from them (engine/work-stats.js). */
       ensureWorks(p);
+      ensureTextStats(p);
       p.sessions.length = keep;
       removed = true;
     }

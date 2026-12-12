@@ -7,16 +7,18 @@
         text and held to the last, and types that paragraph alone.
      B. No heading and no title is typed. The title is the way back and
         the chapter is in the header; the words typed are the paragraph.
-     C. A run of a part marks it typed, and the list says so: the share,
-        the place, and Continue, which opens where typing stopped.
+     C. A run of a part marks it typed, and the list says so (the share),
+        the text's page says so (its Continue opens where typing stopped,
+        the line and the contents), and Where you left off names it.
      D. The address with no seg opens the text's place.
-     E. Choose part lists every part, in order, with a check on those
-        typed, and each row opens that part in the reader.
-     F. The last part ends the text: Continue goes back to the text.
+     E. Parts are not listed on their own any more (release 484): the
+        text's page lists its chapters, each a link to its first page,
+        with a bar on the one part typed, and never says "segment".
+     F. The last part ends the text: Continue goes back to the text's page.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-custom-segments.mjs */
 import { chromium } from "./lib/gate-browser.mjs";
-import { openTexts, seedTexts, typeAll, typingTarget } from "./lib/texts-pages.mjs";
+import { openTexts, openText, seedTexts, typeAll, typingTarget } from "./lib/texts-pages.mjs";
 
 const B = process.env.BASE_URL;
 if (!B) { console.log("custom-segments: needs BASE_URL (a built site, served); skipped"); process.exit(0); }
@@ -71,14 +73,14 @@ const next = await p.waitForSelector("#tt-next-page", { timeout: 10000 }).then((
 chk(!!next && /p=p1/.test(next) && /ch=0/.test(next), "Continue goes on to the next part", next || "(missing)");
 await openTexts(p, B);
 await p.waitForSelector("#text-c_big .saved-item__fact");
-const row = await p.evaluate(() => {
-  const a = document.querySelector("#text-c_big .saved-item__go");
-  return { text: a.textContent.trim(), href: a.getAttribute("href"), fact: document.querySelector("#text-c_big .saved-item__fact").textContent.trim() };
-});
-chk(/^25%/.test(row.fact), "the list shows one part of four typed", JSON.stringify(row.fact));
-chk(row.text === "Continue" && /book=custom/.test(row.href), "the button reads Continue and opens the reader", JSON.stringify(row));
+const fact = await p.textContent("#text-c_big .saved-item__fact");
+chk(/^25%/.test(fact.trim()), "the list shows one part of four typed", JSON.stringify(fact.trim()));
 const lo = await p.textContent("#left-off-line");
 chk(/^Chapter 1\/2/.test(lo), "Where you left off names the chapter of a text of two", JSON.stringify(lo));
+await openText(p, B, "c_big");
+const row = await p.evaluate(() => ({ text: document.querySelector("#tp-continue").textContent.trim(), href: document.querySelector("#tp-continue").getAttribute("href"), line: (() => { const c = document.querySelector("#tp-line").cloneNode(true); c.querySelectorAll(".visually-hidden").forEach((x) => x.remove()); return c.textContent.replace(/\s+/g, " ").trim(); })() }));
+chk(row.text === "Continue" && /book=custom/.test(row.href), "the page's button reads Continue and opens the reader", JSON.stringify(row));
+chk(row.line === "Chapter 1/2 · 25%", "…and its line says Chapter 1/2 · 25%", JSON.stringify(row.line));
 
 // D. the place
 const d = await land(row.href);
@@ -86,22 +88,19 @@ chk(d.target === "Bravo two text.", "Continue opens where typing stopped, after 
 const d2 = await land("/practice/?mode=custom&custom=c_big");
 chk(d2.target === "Bravo two text." && d2.url.searchParams.get("book") === "custom:c_big", "the old address with no part opens the place", d2.url.search);
 
-// E. Choose part
-await openTexts(p, B, { hash: "#pick-c_big" });
-await p.waitForSelector("#pick-c_big .seg-picker__item", { timeout: 10000 });
-const rows = await p.$$eval("#pick-c_big .seg-picker__item", (as) => as.map((a) => ({ n: a.querySelector(".seg-picker__n").textContent, t: a.querySelector(".seg-picker__preview").textContent, href: a.getAttribute("href"), done: !!a.querySelector(".seg-picker__done") })));
-chk(rows.length === 4 && rows.map((r) => r.n).join() === "1,2,3,4", "the picker lists the four parts, in order", JSON.stringify(rows.map((r) => r.n)));
-chk(rows[0].t === "Alpha one text." && rows[3].t === "Delta four text.", "each row starts with its paragraph's words", JSON.stringify(rows.map((r) => r.t)));
-chk(rows[2].href.includes("ch=1") && rows[2].href.includes("p=p0"), "a row opens its part in the reader", rows[2].href);
-chk(rows[0].done && !rows[1].done, "the part typed has a check, the others have none", JSON.stringify(rows.map((r) => r.done)));
-const label = await p.textContent('#menu-c_big [data-action="segments"]').catch(() => null);
-chk(/parts?$/i.test((label || "").trim()) && !/segment/i.test(await p.textContent("#text-c_big")), "the words are Choose part (Hide parts while it is open), and the row says nothing of a segment", JSON.stringify(label));
+// E. the contents, in place of Choose part
+await openText(p, B, "c_big");
+const rows = await p.$$eval("#tp-rows a.tp-row", (as) => as.map((a) => ({ name: a.querySelector(".tp-row__name").textContent.trim(), href: a.getAttribute("href"), bar: a.querySelector(".tp-row__bar")?.getAttribute("aria-valuenow") || null, cur: a.getAttribute("aria-current") })));
+chk(rows.length === 2 && rows.map((r) => r.name).join() === "Opening Words,Second Words", "the contents list the two chapters, in order", JSON.stringify(rows.map((r) => r.name)));
+chk(rows[1].href.includes("ch=1") && rows[1].href.includes("page=0"), "a row opens its chapter's first page in the reader", rows[1].href);
+chk(rows[0].bar === "50" && rows[1].bar === null && rows[0].cur === "true", "the chapter with a part typed has a bar, and is the current one", JSON.stringify(rows.map((r) => [r.bar, r.cur])));
+chk(!/segment/i.test(await p.textContent("#tp-body")) && !(await p.$('[data-action="segments"]')), "the page says nothing of a segment, and offers no Choose part");
 
 // F. the last part
 await land("/practice/?mode=custom&custom=c_big&seg=3");
 await typeAll(p);
 const end = await p.waitForSelector("#tt-next-page", { timeout: 10000 }).then((h) => h.getAttribute("href")).catch(() => null);
-chk(!!end && /\/texts\//.test(end), "after the last part, Continue goes back to Your texts", end || "(missing)");
+chk(!!end && /\/texts\/text\/#c_big$/.test(end), "after the last part, Continue goes back to the text's page", end || "(missing)");
 
 await b.close();
 console.log(`\n${pass} passed, ${fail} failed`);

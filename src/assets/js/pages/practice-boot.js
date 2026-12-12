@@ -506,6 +506,7 @@ import { breakRowHtml, wireBreakScreen } from "./break-screen.js";
 import { mountPracticePins } from "../pins-ui.js";
 import { noteStarted } from "../pins.js";
 import { leadFor, freshHref } from "../util/back-trail.js";
+import { textUrl } from "./texts-shared.js";
 /* Shared test links (release 45): Share this test on the card, and the
    line above the text when a test link is opened (pages/test-link.js,
    engine/shared-test.js). */
@@ -1000,10 +1001,10 @@ const bookPage = params.get("page") != null ? parseInt(params.get("page"), 10) :
    that this file, custom-text.js and achievements.js cannot disagree
    about what a custom slug looks like. */
 /* Where "back to the chapter list" goes for an imported text. There is
-   no /library/<slug>/ page for one, so it is the card for this text on
-   /texts/, opened straight onto its chapter picker. */
-const customChapterListUrl = () =>
-  `/texts/#chapters-${encodeURIComponent(customBookId(state.bookSlug))}`;
+   no /library/<slug>/ page for one, so it is the text's own page
+   (release 484, /texts/text/#<id>), whose Contents lists its chapters
+   and pages. The id rides after the #, so no server sees it. */
+const customChapterListUrl = () => textUrl(customBookId(state.bookSlug));
 
 /* The book reader's address for an old ?mode=custom&custom=<id> address
    (release 483): the text's place, or, with ?seg=N, part N (a part is a
@@ -5361,7 +5362,7 @@ function renderBackLink() {
   else if (state.bookSlug && state._bookMissing && isRhyme()) { place = rhymeNames().nouns; href = rhymeNames().list; }
   else if (state.bookSlug && state._bookMissing) { place = "the library"; href = "/library/"; }
   else if (state.bookSlug) {
-    if (isCustomBook(state.bookSlug)) { place = state._bookTitle || "your texts"; href = "/texts/"; ownLabel = !!state._bookTitle; }
+    if (isCustomBook(state.bookSlug)) { place = state._bookTitle || "your texts"; href = state._bookTitle ? textUrl(customBookId(state.bookSlug)) : "/texts/"; ownLabel = !!state._bookTitle; }
     else if (isWiki()) { place = "the article"; href = wikiReadUrl(); }
     else if (isSong()) { place = "the song"; href = songReadUrl(); }
     else if (isEb()) { place = "the article"; href = ebReadUrl(); }
@@ -6506,10 +6507,10 @@ function renderResults(r) {
     else if (shortKind()) more.push(moreBtn(`Back to the ${SHORT_NOUN[shortKind()]}`, { attrs: `href="${bookHome(state.bookSlug)}"` }, `Return to the ${SHORT_NOUN[shortKind()]} in the reader.`));
     else if (isRhyme()) more.push(moreBtn(`Back to the ${rhymeNames().noun}`, { attrs: `href="${bookHome(state.bookSlug)}"` }, `Return to the ${rhymeNames().noun} in the reader.`));
     else {
-      more.push(moreBtn("Back to chapter list", { attrs: `href="${isCustomBook(state.bookSlug) ? customChapterListUrl() : bookHome(state.bookSlug)}"` }, isCustomBook(state.bookSlug) ? "Return to this text's chapter list." : "Return to the book's chapter index."));
-      /* A text of yours has parts to go to as well as chapters: its
-         paragraphs, the way the word "part" is used on Your texts. */
-      if (isCustomBook(state.bookSlug)) more.push(moreBtn("Choose a part", { attrs: `id="tt-pick-seg" href="/texts/#pick-${encodeURIComponent(customBookId(state.bookSlug))}"` }, "Jump to any part of this text."));
+      /* A text of yours has one way back: its page, where the chapters
+         and the pages are listed (release 484). */
+      if (isCustomBook(state.bookSlug)) more.push(moreBtn("Contents", { attrs: `id="tt-contents" href="${customChapterListUrl()}"` }, "Open this text's page, with its chapters and pages."));
+      else more.push(moreBtn("Back to chapter list", { attrs: `href="${bookHome(state.bookSlug)}"` }, "Return to the book's chapter index."));
     }
   } else {
     const nx = nextAction();

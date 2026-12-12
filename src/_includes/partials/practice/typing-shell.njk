@@ -485,7 +485,7 @@
           if (mine) {
             /* A text of yours: its own title is the way back, to Your texts. */
             L = "your texts"; H = "/texts/";
-            try { var ol = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]") || []; for (var oi = 0; oi < ol.length; oi++) if (ol[oi] && ol[oi].id === book.slice(7) && ol[oi].title) { L = String(ol[oi].title); P = 1; break; } } catch (e5) {}
+            try { var ol = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]") || []; for (var oi = 0; oi < ol.length; oi++) if (ol[oi] && ol[oi].id === book.slice(7) && ol[oi].title) { L = String(ol[oi].title); P = 1; H = "/texts/text/#" + encodeURIComponent(book.slice(7)); break; } } catch (e5) {}
           }
           else {
             L = "book"; H = "/library/" + encodeURIComponent(book) + "/";

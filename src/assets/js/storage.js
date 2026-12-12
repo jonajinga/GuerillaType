@@ -4,6 +4,7 @@
 
 import { upgradeCollections } from "./engine/collection-items.js";
 import { ensureWorks } from "./engine/work-stats.js";
+import { ensureTextStats } from "./engine/text-stats.js";
 import { backfillKept } from "./engine/kept-rank.js";
 
 const NS = "tt:";
@@ -299,13 +300,18 @@ function backfillWorks() {
   try { raw = localStorage.getItem(KEY_PROFILES); } catch { return; }
   if (!raw || !raw.includes('"link"')) return;
   const count = (needle) => raw.split(needle).length - 1;
-  if (count('"worksPast"') >= count('"sessions":[{')) return;
+  const withRuns = count('"sessions":[{');
+  if (count('"worksPast"') >= withRuns && count('"textStatsAt"') >= withRuns) return;
   let ps;
   try { ps = JSON.parse(raw); } catch { return; }
   if (!Array.isArray(ps)) return;
   let changed = false;
   for (const p of ps) {
-    if (p && Array.isArray(p.sessions) && p.sessions.length && ensureWorks(p)) changed = true;
+    if (p && Array.isArray(p.sessions) && p.sessions.length) {
+      if (ensureWorks(p)) changed = true;
+      /* The same for the texts of your own (engine/text-stats.js). */
+      if (ensureTextStats(p)) changed = true;
+    }
   }
   if (changed) writeText(KEY_PROFILES, JSON.stringify(ps));
 }

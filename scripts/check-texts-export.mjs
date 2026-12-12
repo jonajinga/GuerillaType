@@ -31,7 +31,7 @@
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-texts-export.mjs */
 import { readFile } from "node:fs/promises";
 import { chromium } from "./lib/gate-browser.mjs";
-import { openTexts, openAdd, addText, pressItem } from "./lib/texts-pages.mjs";
+import { openTexts, openText, openAdd, addText, pressItem } from "./lib/texts-pages.mjs";
 
 const B = process.env.BASE_URL;
 if (!B) { console.log("texts-export: needs BASE_URL (a built site, served); skipped"); process.exit(0); }
@@ -126,25 +126,27 @@ const plain = before.find((x) => x.title === "Plain notes");
 chk(!!book && book.chapCount === 3, "the test book was saved with its three chapters", JSON.stringify(book && book.chapCount));
 requests.length = 0;
 
-const card = `#text-${book.id}`;
-chk(!(await src.p.locator(`${card} .saved-item__export`).isVisible()), "the formats are closed until Export is pressed");
+/* One text's Export is in More on its own page (release 484). */
+chk(!(await src.p.locator(`#text-${book.id} button`).count()), "the list's rows have no Export: it is on the text's page");
+await openText(src.p, B, book.id);
+chk(!(await src.p.locator("#tp-export").isVisible()), "the formats are closed until Export is pressed");
 await pressItem(src.p, book.id, "export");
-chk(await src.p.locator(`${card} .saved-item__export`).isVisible()
-  && (await src.p.getAttribute(`${card} [data-action="export"]`, "aria-expanded")) === "true"
+chk(await src.p.locator("#tp-export").isVisible()
+  && (await src.p.getAttribute('#tp-menu [data-action="export"]', "aria-expanded")) === "true"
   && (await src.p.evaluate(() => document.activeElement && document.activeElement.dataset.action)) === "export-txt",
-  "Export opens Plain text and Markdown in the card, with focus on the first");
-const txt = await download(src.p, () => src.p.click(`${card} [data-action="export-txt"]`));
+  "Export opens Plain text and Markdown under the title, with focus on the first");
+const txt = await download(src.p, () => src.p.click('#tp-export [data-action="export-txt"]'));
 chk(txt.name === "The-Little-Book-a-test.txt", "the plain text file is named for the title", txt.name);
 const tl = txt.text.split("\n\n");
 chk(tl[0] === "The Little Book: a test" && tl[1] === "CHAPTER I" && txt.text.includes("\n\nCHAPTER II\n\n") && txt.text.includes("\n\nCHAPTER III\n\n"),
   "plain text: the title first, then each chapter under its heading", JSON.stringify(tl.slice(0, 2)));
 chk(txt.text.includes("A line with 5*3 and an _underline_ in it.") && txt.text.includes("Delta sentence 11 has enough plain words in it to be prose."),
   "plain text: the words as they were saved, to the last sentence");
-chk((await src.p.evaluate(() => document.activeElement && document.activeElement.id)) === `more-${book.id}` && !(await src.p.locator(`${card} .saved-item__export`).isVisible()),
+chk((await src.p.evaluate(() => document.activeElement && document.activeElement.id)) === "tp-more" && !(await src.p.locator("#tp-export").isVisible()),
   "after the file is made the formats close and focus returns to More, which Export is under");
 
 await pressItem(src.p, book.id, "export");
-const md = await download(src.p, () => src.p.click(`${card} [data-action="export-md"]`));
+const md = await download(src.p, () => src.p.click('#tp-export [data-action="export-md"]'));
 chk(md.name === "The-Little-Book-a-test.md" && md.text.startsWith("# The Little Book: a test\n\n## CHAPTER I\n\n") && md.text.includes("\n\n## CHAPTER III\n\n"),
   "Markdown: the title as a heading and each chapter as a heading under it", JSON.stringify(md.text.slice(0, 44)));
 chk(md.text.includes("A line with 5\\*3 and an \\_underline\\_ in it."), "Markdown: a * or _ in the words is escaped, so it is not read as emphasis");
@@ -156,14 +158,16 @@ const back = await src.p.evaluate(async (text) => {
 chk(back.title === "The Little Book: a test" && JSON.stringify(back.chapters) === JSON.stringify(["CHAPTER I", "CHAPTER II", "CHAPTER III"]) && back.star,
   "read again as Markdown, it has the same title, the same chapters and the same words", JSON.stringify(back));
 
+await openText(src.p, B, plain.id);
 await pressItem(src.p, plain.id, "export");
 await src.p.keyboard.press("Escape");
-chk(!(await src.p.locator(`#text-${plain.id} .saved-item__export`).isVisible()), "Escape closes the formats");
+chk(!(await src.p.locator("#tp-export").isVisible()), "Escape closes the formats");
 await pressItem(src.p, plain.id, "export");
-const ptxt = await download(src.p, () => src.p.click(`#text-${plain.id} [data-action="export-txt"]`));
+const ptxt = await download(src.p, () => src.p.click('#tp-export [data-action="export-txt"]'));
 chk(ptxt.text.startsWith("Plain notes\n\nPlain sentence 0") && !/Full text/.test(ptxt.text), "a text with no chapters has no made-up heading in its file", JSON.stringify(ptxt.text.slice(0, 40)));
 
 console.log("\n## B. Export all");
+await openTexts(src.p, B);
 chk(await src.p.locator("#export-all").isVisible(), "Export all is offered when there is a text to save");
 const all = await download(src.p, () => src.p.click("#export-all"));
 chk(/^guerillatype-texts-\d{4}-\d{2}-\d{2}\.json$/.test(all.name), "the backup is named for the site and the day", all.name);
@@ -185,7 +189,8 @@ chk(!!eBook && !("at" in eBook.record), "…and without this browser's own bookk
 chk(JSON.stringify(parsed.texts.map((t) => t.record.id)) === JSON.stringify(before.map((x) => x.id)), "the texts are in the list's order");
 
 console.log("\n## E. Nothing leaves the device");
-const sent = requests.filter((r) => !/^GET /.test(r) || !r.includes(new URL(B).host));
+/* Opening the text's own page loads the visit counter's script, as any page does: that is a page load, not an export (the counter is held to its own rules in check-analytics-privacy). */
+const sent = requests.filter((r) => !/^GET https:\/\/cloud\.umami\.is\/script\.js$/.test(r)).filter((r) => !/^GET /.test(r) || !r.includes(new URL(B).host));
 chk(sent.length === 0, "exporting one text and every text sends nothing anywhere", sent.slice(0, 3).join(" | "));
 
 // ══ C: back again, in a browser with nothing ═════════════════════
@@ -230,8 +235,9 @@ chk(netC.length === 0, "E. reading a backup sends nothing anywhere", netC.slice(
 await goList(dst.p);
 chk((await dst.p.locator(".saved-item").count()) === 2 && (await dst.p.locator(`#text-${book.id}.is-pinned`).count()) === 1, "both rows are on Your texts, the book marked as a lesson");
 chk(/^[\d,]+ words$/.test(((await dst.p.textContent(`#text-${book.id} .saved-item__size`)) || "").trim()), "…each with its length in words");
-const typeHref = await dst.p.getAttribute(`#text-${book.id} .saved-item__go`, "href").catch(() => null);
-chk(typeHref === `/practice/?book=custom%3A${book.id}`, "the book's card goes on from the place that came with it", String(typeHref));
+await openText(dst.p, B, book.id);
+const typeHref = await dst.p.getAttribute("#tp-continue", "href").catch(() => null);
+chk(typeHref === `/practice/?book=custom%3A${book.id}`, "the book's page goes on from the place that came with it", String(typeHref));
 await dst.p.goto(B + (typeHref || `/practice/?book=custom%3A${book.id}`), { waitUntil: "domcontentloaded" });
 await dst.p.waitForSelector(".tt-char:not(.tt-char--before)", { timeout: 30000 });
 const typed = (await dst.p.$$eval(".tt-char:not(.tt-char--before)", (els) => els.map((e) => e.textContent).join(""))).replace(/\s+/g, " ");
@@ -360,21 +366,24 @@ console.log("\n## G. 390 px");
 const phone = await open(390);
 await savePaste(phone.p, "A title long enough to wrap onto a second line on a phone", PLAIN);
 await openTexts(phone.p, B);
-await pressItem(phone.p, (await records(phone.p))[0].id, "export");
+const tools = await phone.p.evaluate(() => {
+  const inside = (el, box) => { const a = el.getBoundingClientRect(), c = box.getBoundingClientRect(); return a.left >= c.left - 0.5 && a.right <= c.right + 0.5; };
+  const bar = document.querySelector("#texts-bar");
+  const btns = [...bar.querySelectorAll(".btn")];
+  const mids = btns.map((el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; });
+  return btns.length === 2 && btns.every((el) => inside(el, bar) && el.scrollWidth <= el.clientWidth + 1 && getComputedStyle(el).textOverflow !== "ellipsis") && Math.max(...mids) - Math.min(...mids) < 2;
+});
+await pressItem(phone.p, (await records(phone.p))[0].id, "export", { base: B });
 const fit = await phone.p.evaluate(() => {
   const inside = (el, box) => { const a = el.getBoundingClientRect(), c = box.getBoundingClientRect(); return a.left >= c.left - 0.5 && a.right <= c.right + 0.5; };
-  const card = document.querySelector(".saved-item");
-  const tools = document.querySelector("#texts-bar");
-  const btns = [...tools.querySelectorAll(".btn")];
-  const mids = btns.map((el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; });
+  const page = document.querySelector("#tp");
   return {
-    buttons: [...card.querySelectorAll(".saved-item__export > *")].every((el) => inside(el, card) && el.scrollWidth <= el.clientWidth + 1),
-    tools: btns.length === 2 && btns.every((el) => inside(el, tools) && el.scrollWidth <= el.clientWidth + 1 && getComputedStyle(el).textOverflow !== "ellipsis") && Math.max(...mids) - Math.min(...mids) < 2,
+    buttons: [...document.querySelectorAll("#tp-export > *")].every((el) => inside(el, page) && el.scrollWidth <= el.clientWidth + 1),
     sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
   };
 });
-chk(fit.buttons, "the formats sit inside the card, none cut off");
-chk(fit.tools, "Add and Export all sit inside the page on one line, neither cut off");
+chk(fit.buttons, "the formats sit inside the page, none cut off");
+chk(tools, "Add and Export all sit inside the page on one line, neither cut off");
 chk(!fit.sideways, "nothing scrolls sideways");
 await phone.ctx.close();
 

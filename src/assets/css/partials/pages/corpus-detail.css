@@ -144,47 +144,6 @@
   .corpus-page__states{grid-column:1 / -1;grid-row:2;flex-direction:column;row-gap:0}
 }
 
-/* Your typing (partials/work/your-typing.njk, pages/work-typing.js): at
-   the foot of a work's page, a book's (library.css) or a piece's, once
-   it has been typed. Four large numbers on soft cards, as Stats' summary
-   sets them (stats-summary.css), two to a row on a phone and four on a
-   computer, then the speed of each chapter typed. Left-aligned in the
-   centered column of a piece's page, as figures read. */
-.work-typing{max-width:var(--col-book,42rem);margin:var(--space-7) auto var(--space-8);text-align:left;font-family:var(--font-sans)}
-.work-typing[hidden]{display:none}
-.work-typing__title{margin:0 0 var(--space-4);font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-bold);letter-spacing:-.01em;line-height:1.15}
-.work-typing__cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);margin:0}
-.work-typing__card{display:flex;flex-direction:column;gap:2px;min-width:0;padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
-.work-typing__card dt{font-size:var(--fs-200);color:var(--fg-2)}
-.work-typing__card dd{margin:0}
-.work-typing__value{margin-top:var(--space-1);font-size:var(--fs-700);font-weight:var(--fw-bold);line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:anywhere}
-.work-typing__unit{font-size:var(--fs-300);font-weight:var(--fw-medium);letter-spacing:0;color:var(--fg-2)}
-.work-typing__card dd.work-typing__sub{margin-top:var(--space-1);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
-.work-typing__card dd.work-typing__sub:empty{display:none}
-.work-typing__chart{margin-top:var(--space-6)}
-.work-typing__chart[hidden]{display:none}
-.work-typing__chart-title{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold);letter-spacing:0;line-height:1.2}
-.work-typing__svg svg{display:block;width:100%;height:160px;overflow:visible}
-.work-typing .lc-grid{stroke:var(--sep);stroke-width:1}
-.work-typing .bc-bar{fill:var(--bg-3)}
-.work-typing .bc-bar--on{fill:var(--fg-0)}
-.work-typing svg text{fill:var(--fg-2);font-family:var(--font-sans);font-size:12px;font-variant-numeric:tabular-nums}
-.work-typing__note{max-width:none;margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-2)}
-.work-typing__table{margin-top:var(--space-2)}
-.work-typing__table summary{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target);padding:0 var(--space-2);margin-left:calc(-1 * var(--space-2));border-radius:var(--radius);color:var(--fg-0);font-weight:var(--fw-medium);list-style:none;cursor:pointer}
-.work-typing__table summary::-webkit-details-marker{display:none}
-.work-typing__table summary .icon{width:18px;height:18px;color:var(--fg-2)}
-.work-typing__table summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.work-typing__rows{width:100%;border-collapse:collapse;margin-top:var(--space-2);font-size:var(--fs-200);font-variant-numeric:tabular-nums}
-.work-typing__rows th,.work-typing__rows td{padding:.35rem .5rem;border-bottom:1px solid var(--rule);text-align:right}
-.work-typing__rows th:first-child,.work-typing__rows td:first-child{text-align:left}
-.work-typing__more{max-width:none;margin:var(--space-2) 0 0;font-size:var(--fs-300)}
-.work-typing__more a{display:inline-flex;align-items:center;min-height:var(--tap-target);color:var(--fg-0)}
-@media (min-width:900px){
-  .work-typing__cards{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .work-typing__card{padding:var(--space-4) var(--space-5)}
-}
-
 /* A piece's page, the Apple way (plans/apple-sitewide.md, "Every page",
    family C; the board's artboard C2), as a book's page is (library.css):
    the kind in small type, the title large and bold, who and when, the

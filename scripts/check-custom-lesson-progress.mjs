@@ -22,7 +22,7 @@
 
    Usage: node scripts/check-custom-lesson-progress.mjs  (needs _site served on 8765) */
 import { chromium } from "./lib/gate-browser.mjs";
-import { openTexts, openAdd, pressItem } from "./lib/texts-pages.mjs";
+import { openText, openAdd } from "./lib/texts-pages.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 
@@ -93,8 +93,9 @@ async function importText(title, body, { pin }) {
   if (!found.id) throw new Error(`saved text "${title}" not found; stored titles: ${JSON.stringify(found.titles)}`);
   const id = found.id;
   if (pin) {
-    await openTexts(p, B);
-    await pressItem(p, id, "pin");
+    /* Save as lesson is a switch on the text's own page (release 484). */
+    await openText(p, B, id);
+    await p.click("#tp-lesson");
     /* Wait for the flag to actually flip, not for a fixed 300ms. The
        list re-renders after the click, and under load the sleep was
        finishing first — which silently ran the whole suite against an
@@ -234,7 +235,7 @@ const backLink = await p.evaluate(() => {
   const a = document.getElementById("tt-back-link");
   return { href: a ? a.getAttribute("href") : null, hidden: a ? a.hidden : true };
 });
-chk(backLink.href === "/texts/", "the back link still points at Your texts, not /lessons/",
+chk(backLink.href === `/texts/text/#${pinnedId}`, "the back link still points at the text's page, not /lessons/",
   JSON.stringify(backLink));
 const html = await p.content();
 chk(!/lesson=custom/.test(html), "no \"?lesson=custom:...\" link was generated anywhere on the page");

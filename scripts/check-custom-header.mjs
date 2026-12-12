@@ -3,7 +3,7 @@
    plans/your-texts.md, "Typing a text").
 
    Whichever way a text is typed, by page or by part, its header is the
-   same: the title as the way back (a link to Your texts), the chapter as
+   same: the title as the way back (a link to the text's page), the chapter as
    a pop-up button ("Chapter 4/15") that opens the contents, and a thin bar
    for the whole text. Under the text: "Page 2/5" or "Part 12/481".
 
@@ -86,7 +86,7 @@ const read = (page) => page.evaluate(() => {
   await load(page, "/practice/?book=custom%3Ac_multi&ch=0&page=1");
   const a = await read(page);
   chk(a.headers.join() === "tt-book-header", "one header, and it is the reader's", a.headers.join());
-  chk(a.back === LONG && a.backHref === "/texts/", "the title is the way back, a link to Your texts", JSON.stringify([a.back, a.backHref]));
+  chk(a.back === LONG && a.backHref === "/texts/text/#c_multi", "the title is the way back, a link to the text's page", JSON.stringify([a.back, a.backHref]));
   chk(a.chapter === "Chapter 1/3", "the chapter is a pop-up button, Chapter 1/3", JSON.stringify(a.chapter));
   chk(a.title === "Mornings by the Water", "the chapter's name is the heading", JSON.stringify(a.title));
   chk(!!a.bar && a.bar.role === "progressbar" && a.bar.now === "0" && a.bar.label === `Progress in ${LONG}`, "a progress bar for the whole text, at 0 with nothing typed", JSON.stringify(a.bar));
