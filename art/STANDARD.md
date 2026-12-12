@@ -140,6 +140,7 @@ Added December 12, 2026, from `plans/shop-items.md`, which the owner approved as
 **What stays as it is**
 
 - The mark, the mascot and every character are black and white (section 3). Pets are characters and keep ink and paper.
+- The worn drawing keeps its place on the head and its paper halo, which follows the theme. Its edge line is the family's outline, `#3A2E12` (release F). In the dark theme, where that outline cannot be seen, a material that does not itself stand 3:1 from the dark grounds takes the rim light as its edge (`art/depot/items1/kit.mjs`, `edge`).
 
 **How it is made and held**
 
