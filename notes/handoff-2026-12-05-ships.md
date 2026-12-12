@@ -473,3 +473,7 @@ The owner, going to bed: "make all desicions for me and get al releases live!" I
 - task/train-460 holds 461 guide W3, 462 index in parts, 463 help questions, 464 to 467 polish 1 to 4, 468 one tooltip at a time (fixes the stats-history and scroll-jolt faults that also failed on main). Waits on 460 Shop speed (back-to-2D session, gates running). Worker deploy first (help/index-read.ts).
 - Polish second pass (1440 px, game and duel cards) on task/polish-5 as 469.
 - Your texts 11b ready (task/texts-11b 7c900880). Decided for the owner: o types ø, ß and œ unchanged; the plain letter is accepted in passage and Hard words runs as in chapter reads (in 11c). Texts 4 to 11b ship after 469.
+
+### December 12, 23:45 UTC
+- task/train-460 complete: 460 Shop speed, 461 guide W3, 462 index in parts, 463 help questions, 464 to 467 polish 1 to 4, 468 one tooltip at a time, 469 Coach C5. Whole release check running (/tmp/train460.log). Worker deploy first (help/index-read.ts, coach/ask.ts). depot G3 may trip under load: rerun alone.
+- Next: polish second pass (task/polish-5, named 474 there; ship as 470); Your texts 4 to 11b (texts-11b 7c900880); Coach 480 (challenge numbers in answers, plan's numbers) and 481 (drill runs marked) approved under the owner's authority; Coach limit (1), weak keys by layout and touch, is left for the owner.
