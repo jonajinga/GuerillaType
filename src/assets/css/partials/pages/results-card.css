@@ -511,7 +511,11 @@
 /* Inside More about this run every row body starts at its left edge, as
    the rows' titles do (December 8, 2026). */
 .results--run .results__section-body .results__note{max-width:none;margin-inline:0}
-.results--run .results__challenge{justify-content:center;padding:0;background:transparent}
+/* The challenge or drill line sits centered under the earned tallies,
+   as every line on the card does (owner, December 12, 2026: "bad
+   formatting here too"); its width was capped with no margins, so it
+   hung to the left. */
+.results--run .results__challenge{justify-content:center;flex-wrap:wrap;margin-inline:auto;padding:0;background:transparent;text-align:center}
 .results--run .results__break{justify-content:center}
 .results--run :is(.results__chart, .results__details-body, .results__letters){text-align:left}
 
