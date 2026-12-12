@@ -4,7 +4,7 @@ A text of your own can be a lesson that joins the lessons page. You can work thr
 
 ### How to make a lesson of a text
 
-1. Open [Your texts](/custom/) and add the text, or find one you have saved. The article [Your texts](/guide/your-texts/) tells how to add one.
+1. Open [Your texts](/texts/) and add the text, or find one you have saved. The article [Your texts](/guide/your-texts/) tells how to add one.
 2. In the text's menu, choose **Save as lesson**. The page says that the text is saved as a lesson, on the lessons page.
 3. Open the [lessons page](/lessons/). The text is under **Your custom lessons**, below the course.
 

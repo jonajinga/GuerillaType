@@ -1,4 +1,576 @@
 {
+  "blank-run-computer-dark": {
+    "file": "blank-run-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 17778,
+    "sha": "8a8d91fbd6b6d85b58a71ed552e617fa619ed40fd2186091dab473657b2b51ca",
+    "fp": {
+      "off": {
+        "hash": "e32c09c65df7553eceb3332240170f7b004aae5df78a25e0c584738d440e9744",
+        "n": 121,
+        "texts": [
+          ",",
+          ".",
+          "A",
+          "All the steam in the world blank not, li",
+          "C",
+          "Fill in the blank",
+          "Mode",
+          "Show the word",
+          "Type: All. Next: the.",
+          "V",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "g",
+          "h",
+          "i",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "r",
+          "s",
+          "t",
+          "u",
+          "w"
+        ]
+      },
+      "on": {
+        "hash": "e29c52b31bac7f37ea910ca463e4f68693428cd2f8c3fcc6deae78abd3d92602",
+        "n": 121,
+        "texts": [
+          ",",
+          ".",
+          "A",
+          "All the steam in the world blank not, li",
+          "C",
+          "Fill in the blank",
+          "Mode",
+          "Show the word",
+          "Type: All. Next: the.",
+          "V",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "g",
+          "h",
+          "i",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "r",
+          "s",
+          "t",
+          "u",
+          "w"
+        ]
+      }
+    }
+  },
+  "blank-run-computer-light": {
+    "file": "blank-run-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 18226,
+    "sha": "ca5fb843db46311f1a0ec46a2eee446f1badee411429dd6df62cfc3f89f25aa8",
+    "fp": {
+      "off": {
+        "hash": "af114dd39ede2d0e2d5c3b875d4e91257cdddee6843f400567fcc7c966349bbe",
+        "n": 121,
+        "texts": [
+          ",",
+          ".",
+          "A",
+          "All the steam in the world blank not, li",
+          "C",
+          "Fill in the blank",
+          "Mode",
+          "Show the word",
+          "Type: All. Next: the.",
+          "V",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "g",
+          "h",
+          "i",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "r",
+          "s",
+          "t",
+          "u",
+          "w"
+        ]
+      },
+      "on": {
+        "hash": "37f2b1fc2517088564d0e17a95aa205753d3ba776657cb8961c376f2ddf9ea70",
+        "n": 121,
+        "texts": [
+          ",",
+          ".",
+          "A",
+          "All the steam in the world blank not, li",
+          "C",
+          "Fill in the blank",
+          "Mode",
+          "Show the word",
+          "Type: All. Next: the.",
+          "V",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "g",
+          "h",
+          "i",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "r",
+          "s",
+          "t",
+          "u",
+          "w"
+        ]
+      }
+    }
+  },
+  "blank-run-phone-dark": {
+    "file": "blank-run-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 11150,
+    "sha": "9ff53b0cd815d8d8f689ecde13f0dccc75178436c60187b13f3d66ee45e49cf0",
+    "fp": {
+      "off": {
+        "hash": "40463e701e2561025afb01f5e3358dd11ea799f04570ffd995a74a91f8e2d57d",
+        "n": 101,
+        "texts": [
+          ",",
+          ".",
+          "A",
+          "All the steam in the world blank not, li",
+          "C",
+          "Fill in the blank",
+          "Show the word",
+          "Type: All. Next: the.",
+          "V",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "g",
+          "h",
+          "i",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "r",
+          "s",
+          "t",
+          "u",
+          "w"
+        ]
+      },
+      "on": {
+        "hash": "40463e701e2561025afb01f5e3358dd11ea799f04570ffd995a74a91f8e2d57d",
+        "n": 101,
+        "texts": [
+          ",",
+          ".",
+          "A",
+          "All the steam in the world blank not, li",
+          "C",
+          "Fill in the blank",
+          "Show the word",
+          "Type: All. Next: the.",
+          "V",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "g",
+          "h",
+          "i",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "r",
+          "s",
+          "t",
+          "u",
+          "w"
+        ]
+      }
+    }
+  },
+  "blank-run-phone-light": {
+    "file": "blank-run-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 11528,
+    "sha": "c4730a75fd736f11fa5423988a55a791e9ed2a44011c7b6f5e4c9feb1615c2bc",
+    "fp": {
+      "off": {
+        "hash": "8eb7514d75abf2025f7adece95bbb1b0dc9b92a38d5e46b98a6402da1d9b8ba1",
+        "n": 101,
+        "texts": [
+          ",",
+          ".",
+          "A",
+          "All the steam in the world blank not, li",
+          "C",
+          "Fill in the blank",
+          "Show the word",
+          "Type: All. Next: the.",
+          "V",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "g",
+          "h",
+          "i",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "r",
+          "s",
+          "t",
+          "u",
+          "w"
+        ]
+      },
+      "on": {
+        "hash": "8eb7514d75abf2025f7adece95bbb1b0dc9b92a38d5e46b98a6402da1d9b8ba1",
+        "n": 101,
+        "texts": [
+          ",",
+          ".",
+          "A",
+          "All the steam in the world blank not, li",
+          "C",
+          "Fill in the blank",
+          "Show the word",
+          "Type: All. Next: the.",
+          "V",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "g",
+          "h",
+          "i",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "r",
+          "s",
+          "t",
+          "u",
+          "w"
+        ]
+      }
+    }
+  },
+  "challenge-ladder-computer-dark": {
+    "file": "challenge-ladder-computer-dark.webp",
+    "width": 1584,
+    "height": 600,
+    "bytes": 25946,
+    "sha": "2f9def6e735e822c721b4c15218c425a97b64bb2bb08affeb59c6a2713e6873f",
+    "fp": {
+      "off": {
+        "hash": "3e69ae91ff1a3350f95f08fe4759e7658672368a306c7e23b9dd8bcddce389f7",
+        "n": 67,
+        "texts": [
+          ", Bronze",
+          ", Diamond",
+          ", Gold",
+          ", Platinum",
+          ", Silver",
+          "100 wpm",
+          "110 wpm",
+          "120 wpm",
+          "130 wpm",
+          "14 tiers",
+          "140 wpm",
+          "150 wpm",
+          "20 wpm",
+          "30 wpm",
+          "40 wpm",
+          "50 wpm",
+          "60 wpm",
+          "70 wpm",
+          "80 wpm",
+          "90 wpm",
+          "Speed, 1 minute",
+          "Type",
+          "Type for 1 minute at the tier’s speed or"
+        ]
+      },
+      "on": {
+        "hash": "3e69ae91ff1a3350f95f08fe4759e7658672368a306c7e23b9dd8bcddce389f7",
+        "n": 67,
+        "texts": [
+          ", Bronze",
+          ", Diamond",
+          ", Gold",
+          ", Platinum",
+          ", Silver",
+          "100 wpm",
+          "110 wpm",
+          "120 wpm",
+          "130 wpm",
+          "14 tiers",
+          "140 wpm",
+          "150 wpm",
+          "20 wpm",
+          "30 wpm",
+          "40 wpm",
+          "50 wpm",
+          "60 wpm",
+          "70 wpm",
+          "80 wpm",
+          "90 wpm",
+          "Speed, 1 minute",
+          "Type",
+          "Type for 1 minute at the tier’s speed or"
+        ]
+      }
+    }
+  },
+  "challenge-ladder-computer-light": {
+    "file": "challenge-ladder-computer-light.webp",
+    "width": 1584,
+    "height": 600,
+    "bytes": 27554,
+    "sha": "c0726d0f2885469abb7571555516714b40c0cd40224d897ee6ada3887735aaa5",
+    "fp": {
+      "off": {
+        "hash": "70589ee530eb95d62060a08f1894c4756e4659f4655ff1814a57e46e5ba71955",
+        "n": 67,
+        "texts": [
+          ", Bronze",
+          ", Diamond",
+          ", Gold",
+          ", Platinum",
+          ", Silver",
+          "100 wpm",
+          "110 wpm",
+          "120 wpm",
+          "130 wpm",
+          "14 tiers",
+          "140 wpm",
+          "150 wpm",
+          "20 wpm",
+          "30 wpm",
+          "40 wpm",
+          "50 wpm",
+          "60 wpm",
+          "70 wpm",
+          "80 wpm",
+          "90 wpm",
+          "Speed, 1 minute",
+          "Type",
+          "Type for 1 minute at the tier’s speed or"
+        ]
+      },
+      "on": {
+        "hash": "70589ee530eb95d62060a08f1894c4756e4659f4655ff1814a57e46e5ba71955",
+        "n": 67,
+        "texts": [
+          ", Bronze",
+          ", Diamond",
+          ", Gold",
+          ", Platinum",
+          ", Silver",
+          "100 wpm",
+          "110 wpm",
+          "120 wpm",
+          "130 wpm",
+          "14 tiers",
+          "140 wpm",
+          "150 wpm",
+          "20 wpm",
+          "30 wpm",
+          "40 wpm",
+          "50 wpm",
+          "60 wpm",
+          "70 wpm",
+          "80 wpm",
+          "90 wpm",
+          "Speed, 1 minute",
+          "Type",
+          "Type for 1 minute at the tier’s speed or"
+        ]
+      }
+    }
+  },
+  "challenge-ladder-phone-dark": {
+    "file": "challenge-ladder-phone-dark.webp",
+    "width": 764,
+    "height": 910,
+    "bytes": 25618,
+    "sha": "88cd1d2af2924671f5b0e862bebf25d9fb738021b99e676669c3d6daff5cc2c8",
+    "fp": {
+      "off": {
+        "hash": "a33461dcbd6f937243a04fca62f6abddda45b46bdcbc68d350950645daaf75c1",
+        "n": 68,
+        "texts": [
+          ", Bronze",
+          ", Diamond",
+          ", Gold",
+          ", Platinum",
+          ", Silver",
+          "100 wpm",
+          "110 wpm",
+          "120 wpm",
+          "130 wpm",
+          "14 tiers",
+          "140 wpm",
+          "150 wpm",
+          "20 wpm",
+          "30 wpm",
+          "40 wpm",
+          "50 wpm",
+          "60 wpm",
+          "70 wpm",
+          "80 wpm",
+          "90 wpm",
+          "Speed, 1 minute",
+          "Type",
+          "Type for 1 minute at the tier’s speed or"
+        ]
+      },
+      "on": {
+        "hash": "a33461dcbd6f937243a04fca62f6abddda45b46bdcbc68d350950645daaf75c1",
+        "n": 68,
+        "texts": [
+          ", Bronze",
+          ", Diamond",
+          ", Gold",
+          ", Platinum",
+          ", Silver",
+          "100 wpm",
+          "110 wpm",
+          "120 wpm",
+          "130 wpm",
+          "14 tiers",
+          "140 wpm",
+          "150 wpm",
+          "20 wpm",
+          "30 wpm",
+          "40 wpm",
+          "50 wpm",
+          "60 wpm",
+          "70 wpm",
+          "80 wpm",
+          "90 wpm",
+          "Speed, 1 minute",
+          "Type",
+          "Type for 1 minute at the tier’s speed or"
+        ]
+      }
+    }
+  },
+  "challenge-ladder-phone-light": {
+    "file": "challenge-ladder-phone-light.webp",
+    "width": 764,
+    "height": 910,
+    "bytes": 27226,
+    "sha": "2b0f3eb184ba225b67dde8dfcb7abd56294517e66f4759f3a020949226235e1a",
+    "fp": {
+      "off": {
+        "hash": "0acda8436d81a52473ec07cf092104f256fd3d06b365e6c2e84c50ae6e897506",
+        "n": 68,
+        "texts": [
+          ", Bronze",
+          ", Diamond",
+          ", Gold",
+          ", Platinum",
+          ", Silver",
+          "100 wpm",
+          "110 wpm",
+          "120 wpm",
+          "130 wpm",
+          "14 tiers",
+          "140 wpm",
+          "150 wpm",
+          "20 wpm",
+          "30 wpm",
+          "40 wpm",
+          "50 wpm",
+          "60 wpm",
+          "70 wpm",
+          "80 wpm",
+          "90 wpm",
+          "Speed, 1 minute",
+          "Type",
+          "Type for 1 minute at the tier’s speed or"
+        ]
+      },
+      "on": {
+        "hash": "0acda8436d81a52473ec07cf092104f256fd3d06b365e6c2e84c50ae6e897506",
+        "n": 68,
+        "texts": [
+          ", Bronze",
+          ", Diamond",
+          ", Gold",
+          ", Platinum",
+          ", Silver",
+          "100 wpm",
+          "110 wpm",
+          "120 wpm",
+          "130 wpm",
+          "14 tiers",
+          "140 wpm",
+          "150 wpm",
+          "20 wpm",
+          "30 wpm",
+          "40 wpm",
+          "50 wpm",
+          "60 wpm",
+          "70 wpm",
+          "80 wpm",
+          "90 wpm",
+          "Speed, 1 minute",
+          "Type",
+          "Type for 1 minute at the tier’s speed or"
+        ]
+      }
+    }
+  },
   "depot-computer-dark": {
     "file": "depot-computer-dark.webp",
     "width": 2048,
@@ -251,6 +823,1854 @@
           "Supply Depot",
           "You",
           "Your GuerillaCoin"
+        ]
+      }
+    }
+  },
+  "dispatcher-computer-dark": {
+    "file": "dispatcher-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 20710,
+    "sha": "5e84ec1cd51964fe47c2a94644f74dafffd952efefe677c6afe30b3290c560aa",
+    "fp": {
+      "off": {
+        "hash": "0236a21fda6a6be9b2bb51140cda40589dffee3bf4991cd31e28ed8c18bdfc70",
+        "n": 38,
+        "texts": [
+          "44 calls, each with a made-up address, n",
+          "911 dispatcher",
+          "Call",
+          "Faster",
+          "NATO",
+          "Names spelled in",
+          "Normal",
+          "Once",
+          "Police",
+          "Practice",
+          "Take a call"
+        ]
+      },
+      "on": {
+        "hash": "67ad9eec7dd79b5523f59da9957f6d66066cb0a04ae9706b34bf142bb6224270",
+        "n": 38,
+        "texts": [
+          "44 calls, each with a made-up address, n",
+          "911 dispatcher",
+          "Call",
+          "Faster",
+          "NATO",
+          "Names spelled in",
+          "Normal",
+          "Once",
+          "Police",
+          "Practice",
+          "Take a call"
+        ]
+      }
+    }
+  },
+  "dispatcher-computer-light": {
+    "file": "dispatcher-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 21242,
+    "sha": "8e122d9f5cd8f2fdf14a7fbcb6dee9c4be59fddf287e396637be8e5994a97b66",
+    "fp": {
+      "off": {
+        "hash": "517266b2c1d2bbff616128b3e31237aaf1f3d41490b2352df8bbdf2af5d10271",
+        "n": 38,
+        "texts": [
+          "44 calls, each with a made-up address, n",
+          "911 dispatcher",
+          "Call",
+          "Faster",
+          "NATO",
+          "Names spelled in",
+          "Normal",
+          "Once",
+          "Police",
+          "Practice",
+          "Take a call"
+        ]
+      },
+      "on": {
+        "hash": "187bb3d466e5dab175386a6bfc9bd3cd9b2c4deaadfb7e64070328542c403759",
+        "n": 38,
+        "texts": [
+          "44 calls, each with a made-up address, n",
+          "911 dispatcher",
+          "Call",
+          "Faster",
+          "NATO",
+          "Names spelled in",
+          "Normal",
+          "Once",
+          "Police",
+          "Practice",
+          "Take a call"
+        ]
+      }
+    }
+  },
+  "dispatcher-phone-dark": {
+    "file": "dispatcher-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 18064,
+    "sha": "d20cd36620e28301cd8cc644709affe2e9758cbe30575ea493bfbc25b7cc5575",
+    "fp": {
+      "off": {
+        "hash": "d2671c628fb6a981f8b8ce11f710d3153af18927c05cc5cded8ce1df58141bc9",
+        "n": 36,
+        "texts": [
+          "44 calls, each with a made-up address, n",
+          "911 dispatcher",
+          "Call",
+          "Faster",
+          "NATO",
+          "Names spelled in",
+          "Normal",
+          "Once",
+          "Police",
+          "Practice",
+          "Take a call"
+        ]
+      },
+      "on": {
+        "hash": "d2671c628fb6a981f8b8ce11f710d3153af18927c05cc5cded8ce1df58141bc9",
+        "n": 36,
+        "texts": [
+          "44 calls, each with a made-up address, n",
+          "911 dispatcher",
+          "Call",
+          "Faster",
+          "NATO",
+          "Names spelled in",
+          "Normal",
+          "Once",
+          "Police",
+          "Practice",
+          "Take a call"
+        ]
+      }
+    }
+  },
+  "dispatcher-phone-light": {
+    "file": "dispatcher-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 18598,
+    "sha": "ae319bd46efe2e14f4c00d212276d655103ad98b26444b2bf63e41142c31e252",
+    "fp": {
+      "off": {
+        "hash": "3148c86ca34e524e2d795b8df3f0234a9f696f333cee28628d275b0fd3db3326",
+        "n": 36,
+        "texts": [
+          "44 calls, each with a made-up address, n",
+          "911 dispatcher",
+          "Call",
+          "Faster",
+          "NATO",
+          "Names spelled in",
+          "Normal",
+          "Once",
+          "Police",
+          "Practice",
+          "Take a call"
+        ]
+      },
+      "on": {
+        "hash": "3148c86ca34e524e2d795b8df3f0234a9f696f333cee28628d275b0fd3db3326",
+        "n": 36,
+        "texts": [
+          "44 calls, each with a made-up address, n",
+          "911 dispatcher",
+          "Call",
+          "Faster",
+          "NATO",
+          "Names spelled in",
+          "Normal",
+          "Once",
+          "Police",
+          "Practice",
+          "Take a call"
+        ]
+      }
+    }
+  },
+  "drills-computer-dark": {
+    "file": "drills-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 28254,
+    "sha": "ef8d70073357dbcb7008a455ee5f7fff26fc0a83e3d52bc83dac53001781f239",
+    "fp": {
+      "off": {
+        "hash": "fdb7673986cae32886ef6e09837848d01cdd5c954ef8909c92c4e7941f94cbe3",
+        "n": 65,
+        "texts": [
+          "250 drills",
+          "Bottom row",
+          "Drills",
+          "Filters",
+          "Home row",
+          "Learn",
+          "Left hand",
+          "Letter clusters, typed as written.",
+          "Rows and hands",
+          "Search drills and keys",
+          "Top row",
+          "Type",
+          "asdfghjkl;",
+          "qwertasdfgzxcvb",
+          "qwertyuiop",
+          "zxcvbnm,./"
+        ]
+      },
+      "on": {
+        "hash": "e29519f57b1df52db6fa0e383927044c31de4a51b6d06fada298565b1b9bfc26",
+        "n": 65,
+        "texts": [
+          "250 drills",
+          "Bottom row",
+          "Drills",
+          "Filters",
+          "Home row",
+          "Learn",
+          "Left hand",
+          "Letter clusters, typed as written.",
+          "Rows and hands",
+          "Search drills and keys",
+          "Top row",
+          "Type",
+          "asdfghjkl;",
+          "qwertasdfgzxcvb",
+          "qwertyuiop",
+          "zxcvbnm,./"
+        ]
+      }
+    }
+  },
+  "drills-computer-light": {
+    "file": "drills-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 29060,
+    "sha": "198718a27d5a7fb71b449a3b8ff7ff864ec992cc5234633dd06a6f9f4367a425",
+    "fp": {
+      "off": {
+        "hash": "e6f5cd9bd720a8a8281754d8e9fe04355206452fd7854bbd7897b2d7b3e58d76",
+        "n": 65,
+        "texts": [
+          "250 drills",
+          "Bottom row",
+          "Drills",
+          "Filters",
+          "Home row",
+          "Learn",
+          "Left hand",
+          "Letter clusters, typed as written.",
+          "Rows and hands",
+          "Search drills and keys",
+          "Top row",
+          "Type",
+          "asdfghjkl;",
+          "qwertasdfgzxcvb",
+          "qwertyuiop",
+          "zxcvbnm,./"
+        ]
+      },
+      "on": {
+        "hash": "cd133af2d796bd0a9d40dd05ec98ce151f864c69e219a6ed98855f2708c705f2",
+        "n": 65,
+        "texts": [
+          "250 drills",
+          "Bottom row",
+          "Drills",
+          "Filters",
+          "Home row",
+          "Learn",
+          "Left hand",
+          "Letter clusters, typed as written.",
+          "Rows and hands",
+          "Search drills and keys",
+          "Top row",
+          "Type",
+          "asdfghjkl;",
+          "qwertasdfgzxcvb",
+          "qwertyuiop",
+          "zxcvbnm,./"
+        ]
+      }
+    }
+  },
+  "drills-french-computer-dark": {
+    "file": "drills-french-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 25472,
+    "sha": "aafb22157f009a7669b21d42f7975b9b33fb8249ada1746c540f667d63bdfff3",
+    "fp": {
+      "off": {
+        "hash": "2450b080222da059ce040aa51687ebbff3736608074c0d6b693d8e786efaba66",
+        "n": 68,
+        "texts": [
+          "118 drills",
+          "All drills",
+          "Drills",
+          "Drills in French",
+          "Filters",
+          "Letter pairs and groups",
+          "Pair: en",
+          "Pair: er",
+          "Pair: nt",
+          "Pair: re",
+          "Search drills and keys",
+          "Type",
+          "en",
+          "er",
+          "nt",
+          "re"
+        ]
+      },
+      "on": {
+        "hash": "de2c08e4b223101896bd79aeb539cccf168db9f0629d0e1344f9a0832d865c16",
+        "n": 68,
+        "texts": [
+          "118 drills",
+          "All drills",
+          "Drills",
+          "Drills in French",
+          "Filters",
+          "Letter pairs and groups",
+          "Pair: en",
+          "Pair: er",
+          "Pair: nt",
+          "Pair: re",
+          "Search drills and keys",
+          "Type",
+          "en",
+          "er",
+          "nt",
+          "re"
+        ]
+      }
+    }
+  },
+  "drills-french-computer-light": {
+    "file": "drills-french-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 26210,
+    "sha": "9636b8ce3ea272e6c21d2ccc8c8adb856b62a737c90a30cf88fc380d7a9cba93",
+    "fp": {
+      "off": {
+        "hash": "c51365282df52b4a6e0429dafef9f6baeb47d5dd9ed291d02c07569a57eb2d76",
+        "n": 68,
+        "texts": [
+          "118 drills",
+          "All drills",
+          "Drills",
+          "Drills in French",
+          "Filters",
+          "Letter pairs and groups",
+          "Pair: en",
+          "Pair: er",
+          "Pair: nt",
+          "Pair: re",
+          "Search drills and keys",
+          "Type",
+          "en",
+          "er",
+          "nt",
+          "re"
+        ]
+      },
+      "on": {
+        "hash": "0b799c9ef3496c0c5bf41543e06df869cc1f6a62ed60a3e3c21d7a3e2c982f06",
+        "n": 68,
+        "texts": [
+          "118 drills",
+          "All drills",
+          "Drills",
+          "Drills in French",
+          "Filters",
+          "Letter pairs and groups",
+          "Pair: en",
+          "Pair: er",
+          "Pair: nt",
+          "Pair: re",
+          "Search drills and keys",
+          "Type",
+          "en",
+          "er",
+          "nt",
+          "re"
+        ]
+      }
+    }
+  },
+  "drills-french-phone-dark": {
+    "file": "drills-french-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 26992,
+    "sha": "086636aa0c819b021ad2ba9e1c8ccf9924100889d35b643bde55a19bf1647618",
+    "fp": {
+      "off": {
+        "hash": "b0c23665a6cd1074a705eb7c4e012567a601fba1b4ced03e652b15a0c67f4db6",
+        "n": 83,
+        "texts": [
+          "118 drills",
+          "All drills",
+          "Drills",
+          "Drills in French",
+          "Filters",
+          "Letter pairs and groups",
+          "Pair: en",
+          "Pair: er",
+          "Pair: es",
+          "Pair: nt",
+          "Pair: on",
+          "Pair: re",
+          "Search drills and keys",
+          "Type",
+          "en",
+          "er",
+          "es",
+          "nt",
+          "re"
+        ]
+      },
+      "on": {
+        "hash": "b0c23665a6cd1074a705eb7c4e012567a601fba1b4ced03e652b15a0c67f4db6",
+        "n": 83,
+        "texts": [
+          "118 drills",
+          "All drills",
+          "Drills",
+          "Drills in French",
+          "Filters",
+          "Letter pairs and groups",
+          "Pair: en",
+          "Pair: er",
+          "Pair: es",
+          "Pair: nt",
+          "Pair: on",
+          "Pair: re",
+          "Search drills and keys",
+          "Type",
+          "en",
+          "er",
+          "es",
+          "nt",
+          "re"
+        ]
+      }
+    }
+  },
+  "drills-french-phone-light": {
+    "file": "drills-french-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 27888,
+    "sha": "6ad7f6523e6b114d6568e633d8fd2cfd8e790d05b22b98e3eeff4b7ae841a6c6",
+    "fp": {
+      "off": {
+        "hash": "3e5e4b1bd4d612226f73bca4757da9284935b89c0ec86d11c19d87ecd4b87151",
+        "n": 83,
+        "texts": [
+          "118 drills",
+          "All drills",
+          "Drills",
+          "Drills in French",
+          "Filters",
+          "Letter pairs and groups",
+          "Pair: en",
+          "Pair: er",
+          "Pair: es",
+          "Pair: nt",
+          "Pair: on",
+          "Pair: re",
+          "Search drills and keys",
+          "Type",
+          "en",
+          "er",
+          "es",
+          "nt",
+          "re"
+        ]
+      },
+      "on": {
+        "hash": "3e5e4b1bd4d612226f73bca4757da9284935b89c0ec86d11c19d87ecd4b87151",
+        "n": 83,
+        "texts": [
+          "118 drills",
+          "All drills",
+          "Drills",
+          "Drills in French",
+          "Filters",
+          "Letter pairs and groups",
+          "Pair: en",
+          "Pair: er",
+          "Pair: es",
+          "Pair: nt",
+          "Pair: on",
+          "Pair: re",
+          "Search drills and keys",
+          "Type",
+          "en",
+          "er",
+          "es",
+          "nt",
+          "re"
+        ]
+      }
+    }
+  },
+  "drills-phone-dark": {
+    "file": "drills-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 32820,
+    "sha": "5159ea53468a3ae8c9f9b7e295e228683b34f7bea75ca32f37591f537e848226",
+    "fp": {
+      "off": {
+        "hash": "c02896bb76b88eebfe00aa93559456fd7453399f3b799c7b798d80df8feb5cdd",
+        "n": 77,
+        "texts": [
+          ".,;:'\"!?-itsdonwyurehcalkf",
+          "0123456789",
+          "137 drills",
+          "A → Z",
+          "Alpha mix",
+          "Drills",
+          "Filters",
+          "Learn",
+          "Letters",
+          "Numbers",
+          "Punctuation",
+          "Search drills and keys",
+          "Show hidden drills",
+          "Type",
+          "Vowel clusters, since no English word is",
+          "Vowels",
+          "abcdefghijklmnopqrstuvwxyz",
+          "aeiou"
+        ]
+      },
+      "on": {
+        "hash": "c02896bb76b88eebfe00aa93559456fd7453399f3b799c7b798d80df8feb5cdd",
+        "n": 77,
+        "texts": [
+          ".,;:'\"!?-itsdonwyurehcalkf",
+          "0123456789",
+          "137 drills",
+          "A → Z",
+          "Alpha mix",
+          "Drills",
+          "Filters",
+          "Learn",
+          "Letters",
+          "Numbers",
+          "Punctuation",
+          "Search drills and keys",
+          "Show hidden drills",
+          "Type",
+          "Vowel clusters, since no English word is",
+          "Vowels",
+          "abcdefghijklmnopqrstuvwxyz",
+          "aeiou"
+        ]
+      }
+    }
+  },
+  "drills-phone-light": {
+    "file": "drills-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 33962,
+    "sha": "e253c114cbd4ac2cc45a0783b5a2c2f22046671340a38a31466449e37a8a0506",
+    "fp": {
+      "off": {
+        "hash": "873074f5acf159296498937a3ed3313cedfd38d33d770b885c901112941c5192",
+        "n": 77,
+        "texts": [
+          ".,;:'\"!?-itsdonwyurehcalkf",
+          "0123456789",
+          "137 drills",
+          "A → Z",
+          "Alpha mix",
+          "Drills",
+          "Filters",
+          "Learn",
+          "Letters",
+          "Numbers",
+          "Punctuation",
+          "Search drills and keys",
+          "Show hidden drills",
+          "Type",
+          "Vowel clusters, since no English word is",
+          "Vowels",
+          "abcdefghijklmnopqrstuvwxyz",
+          "aeiou"
+        ]
+      },
+      "on": {
+        "hash": "873074f5acf159296498937a3ed3313cedfd38d33d770b885c901112941c5192",
+        "n": 77,
+        "texts": [
+          ".,;:'\"!?-itsdonwyurehcalkf",
+          "0123456789",
+          "137 drills",
+          "A → Z",
+          "Alpha mix",
+          "Drills",
+          "Filters",
+          "Learn",
+          "Letters",
+          "Numbers",
+          "Punctuation",
+          "Search drills and keys",
+          "Show hidden drills",
+          "Type",
+          "Vowel clusters, since no English word is",
+          "Vowels",
+          "abcdefghijklmnopqrstuvwxyz",
+          "aeiou"
+        ]
+      }
+    }
+  },
+  "endurance-computer-dark": {
+    "file": "endurance-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 21172,
+    "sha": "36db81e7ddde2fb4a6968cdaab4d076cee2784921b1cc7db5fe0d4c8798a0440",
+    "fp": {
+      "off": {
+        "hash": "7ef562125cb81d427ffcd762be937062db93072f4647be2f6ce30e50126ce16e",
+        "n": 48,
+        "texts": [
+          "20 minutes",
+          "Endurance",
+          "Intervals",
+          "Lengths",
+          "Practice",
+          "Runs from 5 minutes to an hour, in 7 ste",
+          "Stamina plan",
+          "Step 1 of 7",
+          "Tempo run",
+          "Training",
+          "Type"
+        ]
+      },
+      "on": {
+        "hash": "04b4237a120ad1c7fec30dd40b5c9ef0e9e5c607f5159e3b535907081bb7065e",
+        "n": 48,
+        "texts": [
+          "20 minutes",
+          "Endurance",
+          "Intervals",
+          "Lengths",
+          "Practice",
+          "Runs from 5 minutes to an hour, in 7 ste",
+          "Stamina plan",
+          "Step 1 of 7",
+          "Tempo run",
+          "Training",
+          "Type"
+        ]
+      }
+    }
+  },
+  "endurance-computer-light": {
+    "file": "endurance-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 22192,
+    "sha": "7ab9b849edada2ba4b9c7279b4d0e3739076648f3ad92fd3c1c5a347f7a88bdd",
+    "fp": {
+      "off": {
+        "hash": "37363a8637aa188d5e9e39677b2fea36d5a6da0aac5ca143065c8f9cc80f4a13",
+        "n": 48,
+        "texts": [
+          "20 minutes",
+          "Endurance",
+          "Intervals",
+          "Lengths",
+          "Practice",
+          "Runs from 5 minutes to an hour, in 7 ste",
+          "Stamina plan",
+          "Step 1 of 7",
+          "Tempo run",
+          "Training",
+          "Type"
+        ]
+      },
+      "on": {
+        "hash": "d2921418a8ae17641b42e232e305b19cee24945bb0f392dce6fb4f0ea52925ae",
+        "n": 48,
+        "texts": [
+          "20 minutes",
+          "Endurance",
+          "Intervals",
+          "Lengths",
+          "Practice",
+          "Runs from 5 minutes to an hour, in 7 ste",
+          "Stamina plan",
+          "Step 1 of 7",
+          "Tempo run",
+          "Training",
+          "Type"
+        ]
+      }
+    }
+  },
+  "endurance-phone-dark": {
+    "file": "endurance-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 22902,
+    "sha": "d4cf5d48a7834650d5541a6754ed98995118cfd42ca0483f921e80d540320457",
+    "fp": {
+      "off": {
+        "hash": "001d22dd9f24587af216b22ab52341322d134934544a8b0054fad6b34aeb1cca",
+        "n": 71,
+        "texts": [
+          "10 minutes",
+          "20 minutes",
+          "30 minutes",
+          "5 minutes",
+          "Endurance",
+          "Intervals",
+          "Lengths",
+          "Practice",
+          "Runs from 5 minutes to an hour, in 7 ste",
+          "Stamina plan",
+          "Step 1 of 7",
+          "Tempo run",
+          "Training",
+          "Type"
+        ]
+      },
+      "on": {
+        "hash": "001d22dd9f24587af216b22ab52341322d134934544a8b0054fad6b34aeb1cca",
+        "n": 71,
+        "texts": [
+          "10 minutes",
+          "20 minutes",
+          "30 minutes",
+          "5 minutes",
+          "Endurance",
+          "Intervals",
+          "Lengths",
+          "Practice",
+          "Runs from 5 minutes to an hour, in 7 ste",
+          "Stamina plan",
+          "Step 1 of 7",
+          "Tempo run",
+          "Training",
+          "Type"
+        ]
+      }
+    }
+  },
+  "endurance-phone-light": {
+    "file": "endurance-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 24078,
+    "sha": "ed17b4a0bdb02ca39104c95a7b4d398fae7dac611e7d3956f0088b9d183d766f",
+    "fp": {
+      "off": {
+        "hash": "50206bd32324525cf57462fef3105dae02160d42d2b5fa8e626f25685bd3efaa",
+        "n": 71,
+        "texts": [
+          "10 minutes",
+          "20 minutes",
+          "30 minutes",
+          "5 minutes",
+          "Endurance",
+          "Intervals",
+          "Lengths",
+          "Practice",
+          "Runs from 5 minutes to an hour, in 7 ste",
+          "Stamina plan",
+          "Step 1 of 7",
+          "Tempo run",
+          "Training",
+          "Type"
+        ]
+      },
+      "on": {
+        "hash": "50206bd32324525cf57462fef3105dae02160d42d2b5fa8e626f25685bd3efaa",
+        "n": 71,
+        "texts": [
+          "10 minutes",
+          "20 minutes",
+          "30 minutes",
+          "5 minutes",
+          "Endurance",
+          "Intervals",
+          "Lengths",
+          "Practice",
+          "Runs from 5 minutes to an hour, in 7 ste",
+          "Stamina plan",
+          "Step 1 of 7",
+          "Tempo run",
+          "Training",
+          "Type"
+        ]
+      }
+    }
+  },
+  "game-boss-computer-dark": {
+    "file": "game-boss-computer-dark.webp",
+    "width": 1536,
+    "height": 480,
+    "bytes": 8632,
+    "sha": "5f953fc1718000881da5e1cd32d30c396351caa8e56f6f49638d0fbb1bc0b53d",
+    "fp": {
+      "off": {
+        "hash": "ebdd6285cffae86436a93117e57ddaff99a5e3aaffa2809c20b0de35717e7e44",
+        "n": 23,
+        "texts": [
+          "Boss Battle",
+          "Games",
+          "Hard",
+          "Normal",
+          "Start"
+        ]
+      },
+      "on": {
+        "hash": "ebdd6285cffae86436a93117e57ddaff99a5e3aaffa2809c20b0de35717e7e44",
+        "n": 23,
+        "texts": [
+          "Boss Battle",
+          "Games",
+          "Hard",
+          "Normal",
+          "Start"
+        ]
+      }
+    }
+  },
+  "game-boss-computer-light": {
+    "file": "game-boss-computer-light.webp",
+    "width": 1536,
+    "height": 480,
+    "bytes": 8892,
+    "sha": "5007485e9b532f7ce668810e1306ef8986052c4dfa51e5f3dccd37ad1eeb1b6d",
+    "fp": {
+      "off": {
+        "hash": "cee906b3042699f95693652d2be97c1f2033fbe3a662e9179e5d6c8648a94b19",
+        "n": 23,
+        "texts": [
+          "Boss Battle",
+          "Games",
+          "Hard",
+          "Normal",
+          "Start"
+        ]
+      },
+      "on": {
+        "hash": "cee906b3042699f95693652d2be97c1f2033fbe3a662e9179e5d6c8648a94b19",
+        "n": 23,
+        "texts": [
+          "Boss Battle",
+          "Games",
+          "Hard",
+          "Normal",
+          "Start"
+        ]
+      }
+    }
+  },
+  "game-boss-phone-dark": {
+    "file": "game-boss-phone-dark.webp",
+    "width": 716,
+    "height": 480,
+    "bytes": 7616,
+    "sha": "b26fe5c4fce660f6baef8898dd7e14595116945c0d878fabe1d2800ec47128f4",
+    "fp": {
+      "off": {
+        "hash": "c0aa917e71ad9b0057b9964fb334affe8ed2fa16c27c11c0437efbd5963efdad",
+        "n": 23,
+        "texts": [
+          "Boss Battle",
+          "Games",
+          "Hard",
+          "Normal",
+          "Start"
+        ]
+      },
+      "on": {
+        "hash": "c0aa917e71ad9b0057b9964fb334affe8ed2fa16c27c11c0437efbd5963efdad",
+        "n": 23,
+        "texts": [
+          "Boss Battle",
+          "Games",
+          "Hard",
+          "Normal",
+          "Start"
+        ]
+      }
+    }
+  },
+  "game-boss-phone-light": {
+    "file": "game-boss-phone-light.webp",
+    "width": 716,
+    "height": 480,
+    "bytes": 7792,
+    "sha": "b78053f6c250d78d099671f3f9c4dd272440872bdeff9338ab4fbdd248a8ffa4",
+    "fp": {
+      "off": {
+        "hash": "d13a8bf99eeb55d9fc9e11bf0e4f327ea415209181cc04060a6f7efb72e98955",
+        "n": 23,
+        "texts": [
+          "Boss Battle",
+          "Games",
+          "Hard",
+          "Normal",
+          "Start"
+        ]
+      },
+      "on": {
+        "hash": "d13a8bf99eeb55d9fc9e11bf0e4f327ea415209181cc04060a6f7efb72e98955",
+        "n": 23,
+        "texts": [
+          "Boss Battle",
+          "Games",
+          "Hard",
+          "Normal",
+          "Start"
+        ]
+      }
+    }
+  },
+  "game-catch-computer-dark": {
+    "file": "game-catch-computer-dark.webp",
+    "width": 1536,
+    "height": 480,
+    "bytes": 10836,
+    "sha": "5409d85d7dcdc397039adfdc19e1145eea5f93a6f4c3b088b8da49d234b08468",
+    "fp": {
+      "off": {
+        "hash": "31fa612cf190b73ae4e6f9a9eccde7f29da171062ae9a26948d2c31c302a48f5",
+        "n": 25,
+        "texts": [
+          "Catch the Word",
+          "Classic",
+          "Defuse",
+          "Games",
+          "Sprint",
+          "Start"
+        ]
+      },
+      "on": {
+        "hash": "31fa612cf190b73ae4e6f9a9eccde7f29da171062ae9a26948d2c31c302a48f5",
+        "n": 25,
+        "texts": [
+          "Catch the Word",
+          "Classic",
+          "Defuse",
+          "Games",
+          "Sprint",
+          "Start"
+        ]
+      }
+    }
+  },
+  "game-catch-computer-light": {
+    "file": "game-catch-computer-light.webp",
+    "width": 1536,
+    "height": 480,
+    "bytes": 10974,
+    "sha": "93127677ba4588489d516bfd8237b383fef16e6fd1ed65033acf19e10f64c941",
+    "fp": {
+      "off": {
+        "hash": "0ef8a0ddd3abb9dbf35d919ac078042cef40716db4bda1bd84e08e51542e7506",
+        "n": 25,
+        "texts": [
+          "Catch the Word",
+          "Classic",
+          "Defuse",
+          "Games",
+          "Sprint",
+          "Start"
+        ]
+      },
+      "on": {
+        "hash": "0ef8a0ddd3abb9dbf35d919ac078042cef40716db4bda1bd84e08e51542e7506",
+        "n": 25,
+        "texts": [
+          "Catch the Word",
+          "Classic",
+          "Defuse",
+          "Games",
+          "Sprint",
+          "Start"
+        ]
+      }
+    }
+  },
+  "game-catch-phone-dark": {
+    "file": "game-catch-phone-dark.webp",
+    "width": 716,
+    "height": 480,
+    "bytes": 9414,
+    "sha": "0c9c6742b164e815a6fcb81e3852bfff779e67d4073820e50539cac4d86aa593",
+    "fp": {
+      "off": {
+        "hash": "67098b88be56a50d07c22863c4aa100688565f6fcdefd15daf66bd5ff4511574",
+        "n": 25,
+        "texts": [
+          "Catch the Word",
+          "Classic",
+          "Defuse",
+          "Games",
+          "Sprint",
+          "Start"
+        ]
+      },
+      "on": {
+        "hash": "67098b88be56a50d07c22863c4aa100688565f6fcdefd15daf66bd5ff4511574",
+        "n": 25,
+        "texts": [
+          "Catch the Word",
+          "Classic",
+          "Defuse",
+          "Games",
+          "Sprint",
+          "Start"
+        ]
+      }
+    }
+  },
+  "game-catch-phone-light": {
+    "file": "game-catch-phone-light.webp",
+    "width": 716,
+    "height": 480,
+    "bytes": 9708,
+    "sha": "c3366a45a288d676eaf422280d39e2994014559a653670a900a29340b76bf3cd",
+    "fp": {
+      "off": {
+        "hash": "b1265ebe0716f17f5fa186ffe84c1d46fdc1fff244176260a28a7133dab25f5a",
+        "n": 25,
+        "texts": [
+          "Catch the Word",
+          "Classic",
+          "Defuse",
+          "Games",
+          "Sprint",
+          "Start"
+        ]
+      },
+      "on": {
+        "hash": "b1265ebe0716f17f5fa186ffe84c1d46fdc1fff244176260a28a7133dab25f5a",
+        "n": 25,
+        "texts": [
+          "Catch the Word",
+          "Classic",
+          "Defuse",
+          "Games",
+          "Sprint",
+          "Start"
+        ]
+      }
+    }
+  },
+  "game-ciphers-computer-dark": {
+    "file": "game-ciphers-computer-dark.webp",
+    "width": 1536,
+    "height": 480,
+    "bytes": 8754,
+    "sha": "538426047ce18cabcce03e3cf543eb94dc32adba9ef75c171790c3420a4a297e",
+    "fp": {
+      "off": {
+        "hash": "51564722377e6e54ff71545cc1040ea434b25622730f2e92c999b0692b5eff2c",
+        "n": 25,
+        "texts": [
+          "Ciphers",
+          "Classic",
+          "Daily",
+          "Games",
+          "Sprint",
+          "Start"
+        ]
+      },
+      "on": {
+        "hash": "51564722377e6e54ff71545cc1040ea434b25622730f2e92c999b0692b5eff2c",
+        "n": 25,
+        "texts": [
+          "Ciphers",
+          "Classic",
+          "Daily",
+          "Games",
+          "Sprint",
+          "Start"
+        ]
+      }
+    }
+  },
+  "game-ciphers-computer-light": {
+    "file": "game-ciphers-computer-light.webp",
+    "width": 1536,
+    "height": 480,
+    "bytes": 8888,
+    "sha": "cebf3aa7250f877f0b09d12bf5046b3889b5070ae3886ee4b3ee3f01d0ea2460",
+    "fp": {
+      "off": {
+        "hash": "5a33dd154bf2d68475bf523aec90a1d53594491b8f48633278600d87ca391647",
+        "n": 25,
+        "texts": [
+          "Ciphers",
+          "Classic",
+          "Daily",
+          "Games",
+          "Sprint",
+          "Start"
+        ]
+      },
+      "on": {
+        "hash": "5a33dd154bf2d68475bf523aec90a1d53594491b8f48633278600d87ca391647",
+        "n": 25,
+        "texts": [
+          "Ciphers",
+          "Classic",
+          "Daily",
+          "Games",
+          "Sprint",
+          "Start"
+        ]
+      }
+    }
+  },
+  "game-ciphers-phone-dark": {
+    "file": "game-ciphers-phone-dark.webp",
+    "width": 716,
+    "height": 480,
+    "bytes": 7512,
+    "sha": "90b46cd17adf896759d3c53c1db25c4936161afef78a3d7fa4938a464e0b125c",
+    "fp": {
+      "off": {
+        "hash": "16bc6c36f7c7359de0ab008155de56ed8ba0ad74509524472dc9b0458b59c142",
+        "n": 25,
+        "texts": [
+          "Ciphers",
+          "Classic",
+          "Daily",
+          "Games",
+          "Sprint",
+          "Start"
+        ]
+      },
+      "on": {
+        "hash": "16bc6c36f7c7359de0ab008155de56ed8ba0ad74509524472dc9b0458b59c142",
+        "n": 25,
+        "texts": [
+          "Ciphers",
+          "Classic",
+          "Daily",
+          "Games",
+          "Sprint",
+          "Start"
+        ]
+      }
+    }
+  },
+  "game-ciphers-phone-light": {
+    "file": "game-ciphers-phone-light.webp",
+    "width": 716,
+    "height": 480,
+    "bytes": 7654,
+    "sha": "6841fcdfe3c265d2493561d719712d3801c06f45ddea1a2f3ab8db1ae834c747",
+    "fp": {
+      "off": {
+        "hash": "34155a16bc0cb77a990f6c9302d80f0d8303e35f3199e2acc0189773273a0122",
+        "n": 25,
+        "texts": [
+          "Ciphers",
+          "Classic",
+          "Daily",
+          "Games",
+          "Sprint",
+          "Start"
+        ]
+      },
+      "on": {
+        "hash": "34155a16bc0cb77a990f6c9302d80f0d8303e35f3199e2acc0189773273a0122",
+        "n": 25,
+        "texts": [
+          "Ciphers",
+          "Classic",
+          "Daily",
+          "Games",
+          "Sprint",
+          "Start"
+        ]
+      }
+    }
+  },
+  "game-golf-computer-dark": {
+    "file": "game-golf-computer-dark.webp",
+    "width": 1536,
+    "height": 480,
+    "bytes": 9662,
+    "sha": "dc18068cc52d8567cea2944f6b94080959f87e28440c3fd3d315efd1c21dd578",
+    "fp": {
+      "off": {
+        "hash": "726a453598d7bef86957fba74302fe6d80091e75c441c75b8df50d65b3ba74ab",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Long course",
+          "Short course",
+          "Start",
+          "Typing Golf"
+        ]
+      },
+      "on": {
+        "hash": "726a453598d7bef86957fba74302fe6d80091e75c441c75b8df50d65b3ba74ab",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Long course",
+          "Short course",
+          "Start",
+          "Typing Golf"
+        ]
+      }
+    }
+  },
+  "game-golf-computer-light": {
+    "file": "game-golf-computer-light.webp",
+    "width": 1536,
+    "height": 480,
+    "bytes": 10022,
+    "sha": "82d28a8a71587f1700f6afdb769b7a397245a5651f034b1cabf81dbbc5b29e38",
+    "fp": {
+      "off": {
+        "hash": "6661b3882cb37fd8cdc348c55a228c92d34ee5a620566ce181633649ee963160",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Long course",
+          "Short course",
+          "Start",
+          "Typing Golf"
+        ]
+      },
+      "on": {
+        "hash": "6661b3882cb37fd8cdc348c55a228c92d34ee5a620566ce181633649ee963160",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Long course",
+          "Short course",
+          "Start",
+          "Typing Golf"
+        ]
+      }
+    }
+  },
+  "game-golf-phone-dark": {
+    "file": "game-golf-phone-dark.webp",
+    "width": 716,
+    "height": 480,
+    "bytes": 8724,
+    "sha": "fdcf75709a23d3273f6c95b8b6e9a9818958dabde6f9db4bfa8e6e70194f5a11",
+    "fp": {
+      "off": {
+        "hash": "44a24a7410428efb7c7e99373a4253ee5edeb4a240699cd1253ec36ff21b4b92",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Long course",
+          "Short course",
+          "Start",
+          "Typing Golf"
+        ]
+      },
+      "on": {
+        "hash": "44a24a7410428efb7c7e99373a4253ee5edeb4a240699cd1253ec36ff21b4b92",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Long course",
+          "Short course",
+          "Start",
+          "Typing Golf"
+        ]
+      }
+    }
+  },
+  "game-golf-phone-light": {
+    "file": "game-golf-phone-light.webp",
+    "width": 716,
+    "height": 480,
+    "bytes": 9024,
+    "sha": "dba14c7f5d5231b7048d92b874ff10e8cdc9410897c31ac8620dd75ac0c1708c",
+    "fp": {
+      "off": {
+        "hash": "f4824f5332d539d48657d829b2812d3ce485049a0412f998643f6c52c8261a24",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Long course",
+          "Short course",
+          "Start",
+          "Typing Golf"
+        ]
+      },
+      "on": {
+        "hash": "f4824f5332d539d48657d829b2812d3ce485049a0412f998643f6c52c8261a24",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Long course",
+          "Short course",
+          "Start",
+          "Typing Golf"
+        ]
+      }
+    }
+  },
+  "game-race-computer-dark": {
+    "file": "game-race-computer-dark.webp",
+    "width": 1536,
+    "height": 480,
+    "bytes": 11542,
+    "sha": "3015b23082dc094469d7a9bb71ff5b95e593adec0e7494ce0c414a09a84ffa60",
+    "fp": {
+      "off": {
+        "hash": "c8a33801463b512ee6cd2a80920d6301a95c022c13ae37c9cd2a7e7e683e8e69",
+        "n": 33,
+        "texts": [
+          "100 wpm",
+          "40 wpm",
+          "60 wpm",
+          "80 wpm",
+          "Games",
+          "Start",
+          "Typing Race",
+          "Your best"
+        ]
+      },
+      "on": {
+        "hash": "c8a33801463b512ee6cd2a80920d6301a95c022c13ae37c9cd2a7e7e683e8e69",
+        "n": 33,
+        "texts": [
+          "100 wpm",
+          "40 wpm",
+          "60 wpm",
+          "80 wpm",
+          "Games",
+          "Start",
+          "Typing Race",
+          "Your best"
+        ]
+      }
+    }
+  },
+  "game-race-computer-light": {
+    "file": "game-race-computer-light.webp",
+    "width": 1536,
+    "height": 480,
+    "bytes": 11966,
+    "sha": "b272c0948155d5abaa401228e0e0d46908769a95c5661ae7a39b3af92d608506",
+    "fp": {
+      "off": {
+        "hash": "93cf83e89a79bfb9ce988f9487c7239ae84a3b80eb8044ee2bfadc2f8e7d4359",
+        "n": 33,
+        "texts": [
+          "100 wpm",
+          "40 wpm",
+          "60 wpm",
+          "80 wpm",
+          "Games",
+          "Start",
+          "Typing Race",
+          "Your best"
+        ]
+      },
+      "on": {
+        "hash": "93cf83e89a79bfb9ce988f9487c7239ae84a3b80eb8044ee2bfadc2f8e7d4359",
+        "n": 33,
+        "texts": [
+          "100 wpm",
+          "40 wpm",
+          "60 wpm",
+          "80 wpm",
+          "Games",
+          "Start",
+          "Typing Race",
+          "Your best"
+        ]
+      }
+    }
+  },
+  "game-race-phone-dark": {
+    "file": "game-race-phone-dark.webp",
+    "width": 716,
+    "height": 482,
+    "bytes": 10464,
+    "sha": "19302e80b1a73a66ef4f3c299ef13c35721b77311a931e2019f0910c38d5c078",
+    "fp": {
+      "off": {
+        "hash": "38a489561bd55f72c59dea1a766fbe0bf0e253896d9ed7daee5889b115682e26",
+        "n": 33,
+        "texts": [
+          "100 wpm",
+          "40 wpm",
+          "60 wpm",
+          "80 wpm",
+          "Games",
+          "Start",
+          "Typing Race",
+          "Your best"
+        ]
+      },
+      "on": {
+        "hash": "38a489561bd55f72c59dea1a766fbe0bf0e253896d9ed7daee5889b115682e26",
+        "n": 33,
+        "texts": [
+          "100 wpm",
+          "40 wpm",
+          "60 wpm",
+          "80 wpm",
+          "Games",
+          "Start",
+          "Typing Race",
+          "Your best"
+        ]
+      }
+    }
+  },
+  "game-race-phone-light": {
+    "file": "game-race-phone-light.webp",
+    "width": 716,
+    "height": 482,
+    "bytes": 10876,
+    "sha": "327671d157093ab76bc1d777ed9c003e3f6ba930c20821878ba818a9cedcbf9e",
+    "fp": {
+      "off": {
+        "hash": "249d235135c8f1f081472e8bd2195c65f54199409ac241410403ce19d9d5f15f",
+        "n": 33,
+        "texts": [
+          "100 wpm",
+          "40 wpm",
+          "60 wpm",
+          "80 wpm",
+          "Games",
+          "Start",
+          "Typing Race",
+          "Your best"
+        ]
+      },
+      "on": {
+        "hash": "249d235135c8f1f081472e8bd2195c65f54199409ac241410403ce19d9d5f15f",
+        "n": 33,
+        "texts": [
+          "100 wpm",
+          "40 wpm",
+          "60 wpm",
+          "80 wpm",
+          "Games",
+          "Start",
+          "Typing Race",
+          "Your best"
+        ]
+      }
+    }
+  },
+  "game-skyline-computer-dark": {
+    "file": "game-skyline-computer-dark.webp",
+    "width": 1536,
+    "height": 480,
+    "bytes": 9808,
+    "sha": "2053ca3b4799a9150194cfe923b2138bb4e067a786d89b90d75e6209435e9b7e",
+    "fp": {
+      "off": {
+        "hash": "e37e754bdbcb1eb369780bfa82c5c0ed32104ef8c66a0f33875aa51b0b4e3a3b",
+        "n": 23,
+        "texts": [
+          "Classic",
+          "Games",
+          "Skyline Guard",
+          "Sprint",
+          "Start"
+        ]
+      },
+      "on": {
+        "hash": "e37e754bdbcb1eb369780bfa82c5c0ed32104ef8c66a0f33875aa51b0b4e3a3b",
+        "n": 23,
+        "texts": [
+          "Classic",
+          "Games",
+          "Skyline Guard",
+          "Sprint",
+          "Start"
+        ]
+      }
+    }
+  },
+  "game-skyline-computer-light": {
+    "file": "game-skyline-computer-light.webp",
+    "width": 1536,
+    "height": 480,
+    "bytes": 9962,
+    "sha": "56a90930045122cd9080b5a58d9809a2a0475cf0a995b3e7a8a15825ca66c3fb",
+    "fp": {
+      "off": {
+        "hash": "69307b3620ec25aad994c61d6997f4f46b8ef5b88d84265697204e4863ed0812",
+        "n": 23,
+        "texts": [
+          "Classic",
+          "Games",
+          "Skyline Guard",
+          "Sprint",
+          "Start"
+        ]
+      },
+      "on": {
+        "hash": "69307b3620ec25aad994c61d6997f4f46b8ef5b88d84265697204e4863ed0812",
+        "n": 23,
+        "texts": [
+          "Classic",
+          "Games",
+          "Skyline Guard",
+          "Sprint",
+          "Start"
+        ]
+      }
+    }
+  },
+  "game-skyline-phone-dark": {
+    "file": "game-skyline-phone-dark.webp",
+    "width": 716,
+    "height": 480,
+    "bytes": 8362,
+    "sha": "5fcbc59f92e530933e48a70a759dc50cd5a3077af33fe5d9a01219f98934e4ce",
+    "fp": {
+      "off": {
+        "hash": "ad9b22382285443a412605b9ca283df3f3c6ce0a5267c8b6527c1671ed37d5fd",
+        "n": 23,
+        "texts": [
+          "Classic",
+          "Games",
+          "Skyline Guard",
+          "Sprint",
+          "Start"
+        ]
+      },
+      "on": {
+        "hash": "ad9b22382285443a412605b9ca283df3f3c6ce0a5267c8b6527c1671ed37d5fd",
+        "n": 23,
+        "texts": [
+          "Classic",
+          "Games",
+          "Skyline Guard",
+          "Sprint",
+          "Start"
+        ]
+      }
+    }
+  },
+  "game-skyline-phone-light": {
+    "file": "game-skyline-phone-light.webp",
+    "width": 716,
+    "height": 480,
+    "bytes": 8612,
+    "sha": "af36df6ca9130b4a2e5cf8c98945c220f83a300adb28a1c24e397588b14513e2",
+    "fp": {
+      "off": {
+        "hash": "8a6caed23847a1ae3b83e6a8db8c4980cdbc58a87a49ee6337fa846680bb7909",
+        "n": 23,
+        "texts": [
+          "Classic",
+          "Games",
+          "Skyline Guard",
+          "Sprint",
+          "Start"
+        ]
+      },
+      "on": {
+        "hash": "8a6caed23847a1ae3b83e6a8db8c4980cdbc58a87a49ee6337fa846680bb7909",
+        "n": 23,
+        "texts": [
+          "Classic",
+          "Games",
+          "Skyline Guard",
+          "Sprint",
+          "Start"
+        ]
+      }
+    }
+  },
+  "game-stars-computer-dark": {
+    "file": "game-stars-computer-dark.webp",
+    "width": 1536,
+    "height": 480,
+    "bytes": 10348,
+    "sha": "c0cc115393d7f761fc45e23f4c06abd46d089b89c5f4a41ca64c13de80227c41",
+    "fp": {
+      "off": {
+        "hash": "eabc481ca2cba4d955eb5291ef2c8eb0ab527ac28c41d2084557818e4005c9a8",
+        "n": 25,
+        "texts": [
+          "Classic",
+          "Games",
+          "Sprint",
+          "Star Shooter",
+          "Start",
+          "Survival"
+        ]
+      },
+      "on": {
+        "hash": "eabc481ca2cba4d955eb5291ef2c8eb0ab527ac28c41d2084557818e4005c9a8",
+        "n": 25,
+        "texts": [
+          "Classic",
+          "Games",
+          "Sprint",
+          "Star Shooter",
+          "Start",
+          "Survival"
+        ]
+      }
+    }
+  },
+  "game-stars-computer-light": {
+    "file": "game-stars-computer-light.webp",
+    "width": 1536,
+    "height": 480,
+    "bytes": 10594,
+    "sha": "b40a3b5dd63a9ebc83f50ed2511fddc996aa1c5c926c412b441696da56042bef",
+    "fp": {
+      "off": {
+        "hash": "3682b086c9e06652035d84d5532fb22002e198208cea9a51fe6f423c7c8ef6f6",
+        "n": 25,
+        "texts": [
+          "Classic",
+          "Games",
+          "Sprint",
+          "Star Shooter",
+          "Start",
+          "Survival"
+        ]
+      },
+      "on": {
+        "hash": "3682b086c9e06652035d84d5532fb22002e198208cea9a51fe6f423c7c8ef6f6",
+        "n": 25,
+        "texts": [
+          "Classic",
+          "Games",
+          "Sprint",
+          "Star Shooter",
+          "Start",
+          "Survival"
+        ]
+      }
+    }
+  },
+  "game-stars-phone-dark": {
+    "file": "game-stars-phone-dark.webp",
+    "width": 716,
+    "height": 480,
+    "bytes": 8922,
+    "sha": "6bf0eb505aecf804011c92c0a37675f9f568a19b56b09cbc853650f6b2535fd1",
+    "fp": {
+      "off": {
+        "hash": "28fc03206d557371981ebabb9ad5a931d8b9805e0ef52e7488e686792b14d2c3",
+        "n": 25,
+        "texts": [
+          "Classic",
+          "Games",
+          "Sprint",
+          "Star Shooter",
+          "Start",
+          "Survival"
+        ]
+      },
+      "on": {
+        "hash": "28fc03206d557371981ebabb9ad5a931d8b9805e0ef52e7488e686792b14d2c3",
+        "n": 25,
+        "texts": [
+          "Classic",
+          "Games",
+          "Sprint",
+          "Star Shooter",
+          "Start",
+          "Survival"
+        ]
+      }
+    }
+  },
+  "game-stars-phone-light": {
+    "file": "game-stars-phone-light.webp",
+    "width": 716,
+    "height": 480,
+    "bytes": 9180,
+    "sha": "8f00bf40627c18f068551a62780d5a62e411ed298536894f0a21b7ee1b6f71d4",
+    "fp": {
+      "off": {
+        "hash": "e15b3e8a853761ad259082ad3a8f49e792bb3fb7deb1cc94c88a417fd24577d3",
+        "n": 25,
+        "texts": [
+          "Classic",
+          "Games",
+          "Sprint",
+          "Star Shooter",
+          "Start",
+          "Survival"
+        ]
+      },
+      "on": {
+        "hash": "e15b3e8a853761ad259082ad3a8f49e792bb3fb7deb1cc94c88a417fd24577d3",
+        "n": 25,
+        "texts": [
+          "Classic",
+          "Games",
+          "Sprint",
+          "Star Shooter",
+          "Start",
+          "Survival"
+        ]
+      }
+    }
+  },
+  "game-storm-computer-dark": {
+    "file": "game-storm-computer-dark.webp",
+    "width": 1536,
+    "height": 480,
+    "bytes": 10628,
+    "sha": "302c29363834e60d51b727e7595d7af4f8094524d4aa5d0824cd575e01458fba",
+    "fp": {
+      "off": {
+        "hash": "1713771671401af4996f53e6e614a7371b26bcb01c86246979dfc4cfbd3310ef",
+        "n": 25,
+        "texts": [
+          "Code",
+          "Games",
+          "Mixed",
+          "Prose",
+          "Punctuation Storm",
+          "Start"
+        ]
+      },
+      "on": {
+        "hash": "1713771671401af4996f53e6e614a7371b26bcb01c86246979dfc4cfbd3310ef",
+        "n": 25,
+        "texts": [
+          "Code",
+          "Games",
+          "Mixed",
+          "Prose",
+          "Punctuation Storm",
+          "Start"
+        ]
+      }
+    }
+  },
+  "game-storm-computer-light": {
+    "file": "game-storm-computer-light.webp",
+    "width": 1536,
+    "height": 480,
+    "bytes": 11038,
+    "sha": "92d3d3555ca7680c70aadc7a5d2b09a6fe488f60791241ea8e2e57b260bc4ac9",
+    "fp": {
+      "off": {
+        "hash": "40d8bcc3be6a3e5e340afedb67925702f8df141eeafdea48679d54793a034ad3",
+        "n": 25,
+        "texts": [
+          "Code",
+          "Games",
+          "Mixed",
+          "Prose",
+          "Punctuation Storm",
+          "Start"
+        ]
+      },
+      "on": {
+        "hash": "40d8bcc3be6a3e5e340afedb67925702f8df141eeafdea48679d54793a034ad3",
+        "n": 25,
+        "texts": [
+          "Code",
+          "Games",
+          "Mixed",
+          "Prose",
+          "Punctuation Storm",
+          "Start"
+        ]
+      }
+    }
+  },
+  "game-storm-phone-dark": {
+    "file": "game-storm-phone-dark.webp",
+    "width": 716,
+    "height": 536,
+    "bytes": 9304,
+    "sha": "6dc63c6876fc4a24d22452be7d63e779a12eb143d2efcf5126fd3c77fc647209",
+    "fp": {
+      "off": {
+        "hash": "a9688e00c7c2934f40ac280df960bd27dd80bd96b33060221f58279b102dc3c6",
+        "n": 25,
+        "texts": [
+          "Code",
+          "Games",
+          "Mixed",
+          "Prose",
+          "Punctuation Storm",
+          "Start"
+        ]
+      },
+      "on": {
+        "hash": "a9688e00c7c2934f40ac280df960bd27dd80bd96b33060221f58279b102dc3c6",
+        "n": 25,
+        "texts": [
+          "Code",
+          "Games",
+          "Mixed",
+          "Prose",
+          "Punctuation Storm",
+          "Start"
+        ]
+      }
+    }
+  },
+  "game-storm-phone-light": {
+    "file": "game-storm-phone-light.webp",
+    "width": 716,
+    "height": 536,
+    "bytes": 9540,
+    "sha": "5d5e8b860149109ccb6762930b9632fa8f6702b539ad922fa56ba4e9b7caf42c",
+    "fp": {
+      "off": {
+        "hash": "ebcd65a2842b55efeb364d122b2f54228cd1f610862027f6aba9522cc359d583",
+        "n": 25,
+        "texts": [
+          "Code",
+          "Games",
+          "Mixed",
+          "Prose",
+          "Punctuation Storm",
+          "Start"
+        ]
+      },
+      "on": {
+        "hash": "ebcd65a2842b55efeb364d122b2f54228cd1f610862027f6aba9522cc359d583",
+        "n": 25,
+        "texts": [
+          "Code",
+          "Games",
+          "Mixed",
+          "Prose",
+          "Punctuation Storm",
+          "Start"
         ]
       }
     }
@@ -544,6 +2964,222 @@
     "onHeight": 1574,
     "onBytes": 25806,
     "onSha": "d9327aa103aaf510d14964b9b917e33f878888b19ea53bd2464aeca36c2a11b3"
+  },
+  "hand-guide-computer-dark": {
+    "file": "hand-guide-computer-dark.webp",
+    "width": 760,
+    "height": 314,
+    "bytes": 5088,
+    "sha": "93c4fb7eaa73b2cbf23a86626d70449265398a06f3544fa69756150e145da1b8",
+    "fp": {
+      "off": {
+        "hash": "4a864842d4957eba457258d3f103f5004ec2862a7a1d44079f119b4eaf6b8e9e",
+        "n": 42,
+        "texts": [
+          "f"
+        ]
+      },
+      "on": {
+        "hash": "4a864842d4957eba457258d3f103f5004ec2862a7a1d44079f119b4eaf6b8e9e",
+        "n": 42,
+        "texts": [
+          "f"
+        ]
+      }
+    }
+  },
+  "hand-guide-computer-light": {
+    "file": "hand-guide-computer-light.webp",
+    "width": 760,
+    "height": 314,
+    "bytes": 5408,
+    "sha": "063b3dfb7e13b024dab60553cfab603f98d8c049c4178090405b223f56a897b9",
+    "fp": {
+      "off": {
+        "hash": "28e66a829092af30824a79ae813bf264ce0e473204d56370f6df252d6e00a03e",
+        "n": 42,
+        "texts": [
+          "f"
+        ]
+      },
+      "on": {
+        "hash": "28e66a829092af30824a79ae813bf264ce0e473204d56370f6df252d6e00a03e",
+        "n": 42,
+        "texts": [
+          "f"
+        ]
+      }
+    }
+  },
+  "hand-guide-phone-dark": {
+    "file": "hand-guide-phone-dark.webp",
+    "width": 520,
+    "height": 218,
+    "bytes": 3414,
+    "sha": "c4893103b8852160018656dd64403cf7c65abd501a6d43e47ad88320b9c0d638",
+    "fp": {
+      "off": {
+        "hash": "08086206558203783f12a10e27f5b756ead58eec2fef6ad0b7da09fe234d20de",
+        "n": 42,
+        "texts": [
+          "f"
+        ]
+      },
+      "on": {
+        "hash": "08086206558203783f12a10e27f5b756ead58eec2fef6ad0b7da09fe234d20de",
+        "n": 42,
+        "texts": [
+          "f"
+        ]
+      }
+    }
+  },
+  "hand-guide-phone-light": {
+    "file": "hand-guide-phone-light.webp",
+    "width": 520,
+    "height": 218,
+    "bytes": 3580,
+    "sha": "43bd14e93daa94f36db96e731b155776f045e2b7d3736b539182bba0117699b4",
+    "fp": {
+      "off": {
+        "hash": "693c34974560e716aae6318c917da7ce1095aad38029a03653e0ce3f6f599f8d",
+        "n": 42,
+        "texts": [
+          "f"
+        ]
+      },
+      "on": {
+        "hash": "693c34974560e716aae6318c917da7ce1095aad38029a03653e0ce3f6f599f8d",
+        "n": 42,
+        "texts": [
+          "f"
+        ]
+      }
+    }
+  },
+  "lesson-page-computer-dark": {
+    "file": "lesson-page-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 25466,
+    "sha": "c502cf5bd2ed7bdb211188572e639ee3db022f0dbddc41794dc17f6db7653be1",
+    "fp": {
+      "off": {
+        "hash": "c06d990232112039d8e5dcce82b55abd018173e3bf40aa5719ba5a1b72584658",
+        "n": 200,
+        "texts": [
+          "Back to lessons",
+          "Lesson 1: F key drill",
+          "Options",
+          "Pass at 12 wpm and 95% accuracy.",
+          "Type: f. Next: f.",
+          "f"
+        ]
+      },
+      "on": {
+        "hash": "3c3afe0f3e2f0eb5045acb6ad1a184aa19b6d302fc087d6f5617516e86d54484",
+        "n": 200,
+        "texts": [
+          "Back to lessons",
+          "Lesson 1: F key drill",
+          "Options",
+          "Pass at 12 wpm and 95% accuracy.",
+          "Type: f. Next: f.",
+          "f"
+        ]
+      }
+    }
+  },
+  "lesson-page-computer-light": {
+    "file": "lesson-page-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 26078,
+    "sha": "1cdda3a64e6e8fbe4be6ee767d15efce82b00700c7c51ae089cfd60072028251",
+    "fp": {
+      "off": {
+        "hash": "d9873dd0036d2048c9c0098e4e1abec20dafcbcfb70c14bb33e4ebfdfed21584",
+        "n": 200,
+        "texts": [
+          "Back to lessons",
+          "Lesson 1: F key drill",
+          "Options",
+          "Pass at 12 wpm and 95% accuracy.",
+          "Type: f. Next: f.",
+          "f"
+        ]
+      },
+      "on": {
+        "hash": "fd9b079d34df3a07277163df57a871254b6a300a6fc61621ecb948149bdf6900",
+        "n": 200,
+        "texts": [
+          "Back to lessons",
+          "Lesson 1: F key drill",
+          "Options",
+          "Pass at 12 wpm and 95% accuracy.",
+          "Type: f. Next: f.",
+          "f"
+        ]
+      }
+    }
+  },
+  "lesson-page-phone-dark": {
+    "file": "lesson-page-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 17514,
+    "sha": "c552f61b9ab291c37ab6a6cc1175df102a8f8cc65cba9c72963b156eaf6c1df4",
+    "fp": {
+      "off": {
+        "hash": "3a9c41c7cdaff3d814bad6e46296d24d1d02b3e76fc67c66901b90266778dbb4",
+        "n": 178,
+        "texts": [
+          "Lesson 1: F key drill",
+          "Pass at 12 wpm and 95% accuracy.",
+          "Type: f. Next: f.",
+          "f"
+        ]
+      },
+      "on": {
+        "hash": "3a9c41c7cdaff3d814bad6e46296d24d1d02b3e76fc67c66901b90266778dbb4",
+        "n": 178,
+        "texts": [
+          "Lesson 1: F key drill",
+          "Pass at 12 wpm and 95% accuracy.",
+          "Type: f. Next: f.",
+          "f"
+        ]
+      }
+    }
+  },
+  "lesson-page-phone-light": {
+    "file": "lesson-page-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 17884,
+    "sha": "f4c15f1c5c035e12a3b80d613a3f4b2eeefefd753705303a24ae82cca76dac47",
+    "fp": {
+      "off": {
+        "hash": "180a431628aa96fc43eb695fb4dc56bc39c1299b225f869239a5130adc62b573",
+        "n": 178,
+        "texts": [
+          "Lesson 1: F key drill",
+          "Pass at 12 wpm and 95% accuracy.",
+          "Type: f. Next: f.",
+          "f"
+        ]
+      },
+      "on": {
+        "hash": "180a431628aa96fc43eb695fb4dc56bc39c1299b225f869239a5130adc62b573",
+        "n": 178,
+        "texts": [
+          "Lesson 1: F key drill",
+          "Pass at 12 wpm and 95% accuracy.",
+          "Type: f. Next: f.",
+          "f"
+        ]
+      }
+    }
   },
   "lessons-computer-dark": {
     "file": "lessons-computer-dark.webp",
@@ -1685,6 +4321,570 @@
       }
     }
   },
+  "modes-list-computer-dark": {
+    "file": "modes-list-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 24582,
+    "sha": "2b3cc5dc7f2fc87bfc216e2e0b3b1124d1a69b244dd351fec3176db6bfdfaa6a",
+    "fp": {
+      "off": {
+        "hash": "3e898ec7a230a6457f468d8ecdca4ee5bb4c2d404c336312744dc2c198f47524",
+        "n": 427,
+        "texts": [
+          "1,000",
+          "1,624",
+          "1,660",
+          "100,000 digits of each. Type them shown ",
+          "101",
+          "118",
+          "148",
+          "193",
+          "2 modes",
+          "3 modes",
+          "36,695",
+          "4 modes",
+          "6 modes",
+          "60",
+          "7 modes",
+          "810",
+          "Capitals",
+          "Correspondence",
+          "Count in binary",
+          "Count in hexadecimal",
+          "Count up",
+          "Counting",
+          "Countries A to Z",
+          "Each has a finish, and the fastest finis",
+          "Element symbols",
+          "Encyclopedia",
+          "Endless runs",
+          "Every mode",
+          "Fibonacci numbers",
+          "Fill in the blank",
+          "Games of words",
+          "Mental math",
+          "Morse code",
+          "Myths",
+          "Number pad",
+          "Numbers",
+          "Numbers and dates",
+          "Pi",
+          "Powers of two",
+          "Practice",
+          "Primes",
+          "Proverbs",
+          "Quizzes",
+          "Recipes",
+          "Riddles",
+          "Roman numerals",
+          "Spelling bee",
+          "Sprints",
+          "The alphabet",
+          "The golden ratio",
+          "The keyboard’s rows",
+          "The pangram",
+          "The periodic table",
+          "The phonetic alphabet",
+          "The square root of 2",
+          "Word chain",
+          "Word ladder",
+          "Words and sayings",
+          "articles",
+          "countries"
+        ]
+      },
+      "on": {
+        "hash": "6dfa3117288f450acd46d70120faacfca3805dfb564ab9f96969bae5b26970e4",
+        "n": 427,
+        "texts": [
+          "1,000",
+          "1,624",
+          "1,660",
+          "100,000 digits of each. Type them shown ",
+          "101",
+          "118",
+          "148",
+          "193",
+          "2 modes",
+          "3 modes",
+          "36,695",
+          "4 modes",
+          "6 modes",
+          "60",
+          "7 modes",
+          "810",
+          "Capitals",
+          "Correspondence",
+          "Count in binary",
+          "Count in hexadecimal",
+          "Count up",
+          "Counting",
+          "Countries A to Z",
+          "Each has a finish, and the fastest finis",
+          "Element symbols",
+          "Encyclopedia",
+          "Endless runs",
+          "Every mode",
+          "Fibonacci numbers",
+          "Fill in the blank",
+          "Games of words",
+          "Mental math",
+          "Morse code",
+          "Myths",
+          "Number pad",
+          "Numbers",
+          "Numbers and dates",
+          "Pi",
+          "Powers of two",
+          "Practice",
+          "Primes",
+          "Proverbs",
+          "Quizzes",
+          "Recipes",
+          "Riddles",
+          "Roman numerals",
+          "Spelling bee",
+          "Sprints",
+          "The alphabet",
+          "The golden ratio",
+          "The keyboard’s rows",
+          "The pangram",
+          "The periodic table",
+          "The phonetic alphabet",
+          "The square root of 2",
+          "Word chain",
+          "Word ladder",
+          "Words and sayings",
+          "articles",
+          "countries"
+        ]
+      }
+    }
+  },
+  "modes-list-computer-light": {
+    "file": "modes-list-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 25060,
+    "sha": "6181f521e9fe3fdab89692e3fbfe3cebbada4590e9fdb23bb5eb6c06a1b3fe91",
+    "fp": {
+      "off": {
+        "hash": "ac000aa3f46d36ceee26a0d2863688f259de85bf2e436fc8862a832b355c8914",
+        "n": 427,
+        "texts": [
+          "1,000",
+          "1,624",
+          "1,660",
+          "100,000 digits of each. Type them shown ",
+          "101",
+          "118",
+          "148",
+          "193",
+          "2 modes",
+          "3 modes",
+          "36,695",
+          "4 modes",
+          "6 modes",
+          "60",
+          "7 modes",
+          "810",
+          "Capitals",
+          "Correspondence",
+          "Count in binary",
+          "Count in hexadecimal",
+          "Count up",
+          "Counting",
+          "Countries A to Z",
+          "Each has a finish, and the fastest finis",
+          "Element symbols",
+          "Encyclopedia",
+          "Endless runs",
+          "Every mode",
+          "Fibonacci numbers",
+          "Fill in the blank",
+          "Games of words",
+          "Mental math",
+          "Morse code",
+          "Myths",
+          "Number pad",
+          "Numbers",
+          "Numbers and dates",
+          "Pi",
+          "Powers of two",
+          "Practice",
+          "Primes",
+          "Proverbs",
+          "Quizzes",
+          "Recipes",
+          "Riddles",
+          "Roman numerals",
+          "Spelling bee",
+          "Sprints",
+          "The alphabet",
+          "The golden ratio",
+          "The keyboard’s rows",
+          "The pangram",
+          "The periodic table",
+          "The phonetic alphabet",
+          "The square root of 2",
+          "Word chain",
+          "Word ladder",
+          "Words and sayings",
+          "articles",
+          "countries"
+        ]
+      },
+      "on": {
+        "hash": "572cd85af04bfcbc0388c681d4ddc7e5f32416642a5211d33901c3562f436aa0",
+        "n": 427,
+        "texts": [
+          "1,000",
+          "1,624",
+          "1,660",
+          "100,000 digits of each. Type them shown ",
+          "101",
+          "118",
+          "148",
+          "193",
+          "2 modes",
+          "3 modes",
+          "36,695",
+          "4 modes",
+          "6 modes",
+          "60",
+          "7 modes",
+          "810",
+          "Capitals",
+          "Correspondence",
+          "Count in binary",
+          "Count in hexadecimal",
+          "Count up",
+          "Counting",
+          "Countries A to Z",
+          "Each has a finish, and the fastest finis",
+          "Element symbols",
+          "Encyclopedia",
+          "Endless runs",
+          "Every mode",
+          "Fibonacci numbers",
+          "Fill in the blank",
+          "Games of words",
+          "Mental math",
+          "Morse code",
+          "Myths",
+          "Number pad",
+          "Numbers",
+          "Numbers and dates",
+          "Pi",
+          "Powers of two",
+          "Practice",
+          "Primes",
+          "Proverbs",
+          "Quizzes",
+          "Recipes",
+          "Riddles",
+          "Roman numerals",
+          "Spelling bee",
+          "Sprints",
+          "The alphabet",
+          "The golden ratio",
+          "The keyboard’s rows",
+          "The pangram",
+          "The periodic table",
+          "The phonetic alphabet",
+          "The square root of 2",
+          "Word chain",
+          "Word ladder",
+          "Words and sayings",
+          "articles",
+          "countries"
+        ]
+      }
+    }
+  },
+  "modes-list-phone-dark": {
+    "file": "modes-list-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 21744,
+    "sha": "d858e4e9f3bfd01b017cdb6eb178c86f052f47e65ca0c02fbf72cc650ecebfb9",
+    "fp": {
+      "off": {
+        "hash": "3a89789260057ef79bcafac6822b73d5c508e7ad1d059f16be5a4ffb0eb77426",
+        "n": 413,
+        "texts": [
+          "1,000",
+          "1,624",
+          "1,660",
+          "100,000 digits of each. Type them shown ",
+          "101",
+          "118",
+          "148",
+          "193",
+          "2 modes",
+          "3 modes",
+          "36,695",
+          "4 modes",
+          "6 modes",
+          "60",
+          "7 modes",
+          "810",
+          "Capitals",
+          "Correspondence",
+          "Count in binary",
+          "Count in hexadecimal",
+          "Count up",
+          "Counting",
+          "Element symbols",
+          "Encyclopedia",
+          "Endless runs",
+          "Every mode",
+          "Fibonacci numbers",
+          "Fill in the blank",
+          "Games of words",
+          "Mental math",
+          "Morse code",
+          "Myths",
+          "Number pad",
+          "Numbers",
+          "Numbers and dates",
+          "Pi",
+          "Powers of two",
+          "Practice",
+          "Primes",
+          "Proverbs",
+          "Quizzes",
+          "Recipes",
+          "Riddles",
+          "Roman numerals",
+          "Spelling bee",
+          "Sprints",
+          "The alphabet",
+          "The golden ratio",
+          "The keyboard’s rows",
+          "The pangram",
+          "The periodic table",
+          "The phonetic alphabet",
+          "The square root of 2",
+          "Word chain",
+          "Word ladder",
+          "Words and sayings",
+          "articles",
+          "countries",
+          "e",
+          "elements"
+        ]
+      },
+      "on": {
+        "hash": "3a89789260057ef79bcafac6822b73d5c508e7ad1d059f16be5a4ffb0eb77426",
+        "n": 413,
+        "texts": [
+          "1,000",
+          "1,624",
+          "1,660",
+          "100,000 digits of each. Type them shown ",
+          "101",
+          "118",
+          "148",
+          "193",
+          "2 modes",
+          "3 modes",
+          "36,695",
+          "4 modes",
+          "6 modes",
+          "60",
+          "7 modes",
+          "810",
+          "Capitals",
+          "Correspondence",
+          "Count in binary",
+          "Count in hexadecimal",
+          "Count up",
+          "Counting",
+          "Element symbols",
+          "Encyclopedia",
+          "Endless runs",
+          "Every mode",
+          "Fibonacci numbers",
+          "Fill in the blank",
+          "Games of words",
+          "Mental math",
+          "Morse code",
+          "Myths",
+          "Number pad",
+          "Numbers",
+          "Numbers and dates",
+          "Pi",
+          "Powers of two",
+          "Practice",
+          "Primes",
+          "Proverbs",
+          "Quizzes",
+          "Recipes",
+          "Riddles",
+          "Roman numerals",
+          "Spelling bee",
+          "Sprints",
+          "The alphabet",
+          "The golden ratio",
+          "The keyboard’s rows",
+          "The pangram",
+          "The periodic table",
+          "The phonetic alphabet",
+          "The square root of 2",
+          "Word chain",
+          "Word ladder",
+          "Words and sayings",
+          "articles",
+          "countries",
+          "e",
+          "elements"
+        ]
+      }
+    }
+  },
+  "modes-list-phone-light": {
+    "file": "modes-list-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 22240,
+    "sha": "82ed647f054840c350899a1f665de5aa185b32714de15fe4d8b3323c2595eb9f",
+    "fp": {
+      "off": {
+        "hash": "db8731f9655b5e5df791b0100ca2258e0e1290db1ba599e16eb2ef968abb27b1",
+        "n": 413,
+        "texts": [
+          "1,000",
+          "1,624",
+          "1,660",
+          "100,000 digits of each. Type them shown ",
+          "101",
+          "118",
+          "148",
+          "193",
+          "2 modes",
+          "3 modes",
+          "36,695",
+          "4 modes",
+          "6 modes",
+          "60",
+          "7 modes",
+          "810",
+          "Capitals",
+          "Correspondence",
+          "Count in binary",
+          "Count in hexadecimal",
+          "Count up",
+          "Counting",
+          "Element symbols",
+          "Encyclopedia",
+          "Endless runs",
+          "Every mode",
+          "Fibonacci numbers",
+          "Fill in the blank",
+          "Games of words",
+          "Mental math",
+          "Morse code",
+          "Myths",
+          "Number pad",
+          "Numbers",
+          "Numbers and dates",
+          "Pi",
+          "Powers of two",
+          "Practice",
+          "Primes",
+          "Proverbs",
+          "Quizzes",
+          "Recipes",
+          "Riddles",
+          "Roman numerals",
+          "Spelling bee",
+          "Sprints",
+          "The alphabet",
+          "The golden ratio",
+          "The keyboard’s rows",
+          "The pangram",
+          "The periodic table",
+          "The phonetic alphabet",
+          "The square root of 2",
+          "Word chain",
+          "Word ladder",
+          "Words and sayings",
+          "articles",
+          "countries",
+          "e",
+          "elements"
+        ]
+      },
+      "on": {
+        "hash": "db8731f9655b5e5df791b0100ca2258e0e1290db1ba599e16eb2ef968abb27b1",
+        "n": 413,
+        "texts": [
+          "1,000",
+          "1,624",
+          "1,660",
+          "100,000 digits of each. Type them shown ",
+          "101",
+          "118",
+          "148",
+          "193",
+          "2 modes",
+          "3 modes",
+          "36,695",
+          "4 modes",
+          "6 modes",
+          "60",
+          "7 modes",
+          "810",
+          "Capitals",
+          "Correspondence",
+          "Count in binary",
+          "Count in hexadecimal",
+          "Count up",
+          "Counting",
+          "Element symbols",
+          "Encyclopedia",
+          "Endless runs",
+          "Every mode",
+          "Fibonacci numbers",
+          "Fill in the blank",
+          "Games of words",
+          "Mental math",
+          "Morse code",
+          "Myths",
+          "Number pad",
+          "Numbers",
+          "Numbers and dates",
+          "Pi",
+          "Powers of two",
+          "Practice",
+          "Primes",
+          "Proverbs",
+          "Quizzes",
+          "Recipes",
+          "Riddles",
+          "Roman numerals",
+          "Spelling bee",
+          "Sprints",
+          "The alphabet",
+          "The golden ratio",
+          "The keyboard’s rows",
+          "The pangram",
+          "The periodic table",
+          "The phonetic alphabet",
+          "The square root of 2",
+          "Word chain",
+          "Word ladder",
+          "Words and sayings",
+          "articles",
+          "countries",
+          "e",
+          "elements"
+        ]
+      }
+    }
+  },
   "modifiers-computer-dark": {
     "file": "modifiers-computer-dark.webp",
     "width": 1024,
@@ -2013,6 +5213,442 @@
           "Upside down",
           "Words fade",
           "modifiers"
+        ]
+      }
+    }
+  },
+  "morse-run-computer-dark": {
+    "file": "morse-run-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 17550,
+    "sha": "45901c1b886d6d350564395a3ed8acb1898682e7067b5b2fd0d088463a1faf39",
+    "fp": {
+      "off": {
+        "hash": "ec2cf61921389a565697fab6670ff79e2d56360f48f072b197f435bcd751a09d",
+        "n": 132,
+        "texts": [
+          "Morse code",
+          "Show the word",
+          "Type the letters of each word, with one ",
+          "Type: for. Next: very.",
+          "a",
+          "d",
+          "e",
+          "f",
+          "l",
+          "o",
+          "r",
+          "v",
+          "y"
+        ]
+      },
+      "on": {
+        "hash": "e9cd4ac5dba1a64e95a28647a4e9fc011f79137a7a7a3ea858039581509dfadd",
+        "n": 132,
+        "texts": [
+          "Morse code",
+          "Show the word",
+          "Type the letters of each word, with one ",
+          "Type: for. Next: very.",
+          "a",
+          "d",
+          "e",
+          "f",
+          "l",
+          "o",
+          "r",
+          "v",
+          "y"
+        ]
+      }
+    }
+  },
+  "morse-run-computer-light": {
+    "file": "morse-run-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 17934,
+    "sha": "84712c7251c46b1afada1bf78578c8b18630a02c4fdc7b55245a60bf34485798",
+    "fp": {
+      "off": {
+        "hash": "9fdf7f069b21e9d41dae72b17c1bb0d85045819782b0b1e6ccbe0a1b71d9c2fc",
+        "n": 132,
+        "texts": [
+          "Morse code",
+          "Show the word",
+          "Type the letters of each word, with one ",
+          "Type: for. Next: very.",
+          "a",
+          "d",
+          "e",
+          "f",
+          "l",
+          "o",
+          "r",
+          "v",
+          "y"
+        ]
+      },
+      "on": {
+        "hash": "8a54a149fcbc5d09157bc86fdfa3b1eba609b82b92f4fa5e0786f01f710e0d14",
+        "n": 132,
+        "texts": [
+          "Morse code",
+          "Show the word",
+          "Type the letters of each word, with one ",
+          "Type: for. Next: very.",
+          "a",
+          "d",
+          "e",
+          "f",
+          "l",
+          "o",
+          "r",
+          "v",
+          "y"
+        ]
+      }
+    }
+  },
+  "morse-run-phone-dark": {
+    "file": "morse-run-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 15502,
+    "sha": "57c0e7f7bc061b2f587828bdd6419aff29dc7f9235405dd054007ae72914a572",
+    "fp": {
+      "off": {
+        "hash": "9cf351363090221f2568a56a8d39c34c97c3c68487430808f4774b780b68dc78",
+        "n": 132,
+        "texts": [
+          "Morse code",
+          "Show the word",
+          "Type the letters of each word, with one ",
+          "Type: for. Next: very.",
+          "a",
+          "d",
+          "e",
+          "f",
+          "l",
+          "o",
+          "r",
+          "v",
+          "y"
+        ]
+      },
+      "on": {
+        "hash": "9cf351363090221f2568a56a8d39c34c97c3c68487430808f4774b780b68dc78",
+        "n": 132,
+        "texts": [
+          "Morse code",
+          "Show the word",
+          "Type the letters of each word, with one ",
+          "Type: for. Next: very.",
+          "a",
+          "d",
+          "e",
+          "f",
+          "l",
+          "o",
+          "r",
+          "v",
+          "y"
+        ]
+      }
+    }
+  },
+  "morse-run-phone-light": {
+    "file": "morse-run-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 15904,
+    "sha": "a9982697c2f27b6094e875b47797334f3d61a3e14a9b0f65b42c46b9ce416aac",
+    "fp": {
+      "off": {
+        "hash": "1a5378239b3f49bf6d2b3a1090fb9869d54502722a627f84098970d5180c2ef9",
+        "n": 132,
+        "texts": [
+          "Morse code",
+          "Show the word",
+          "Type the letters of each word, with one ",
+          "Type: for. Next: very.",
+          "a",
+          "d",
+          "e",
+          "f",
+          "l",
+          "o",
+          "r",
+          "v",
+          "y"
+        ]
+      },
+      "on": {
+        "hash": "1a5378239b3f49bf6d2b3a1090fb9869d54502722a627f84098970d5180c2ef9",
+        "n": 132,
+        "texts": [
+          "Morse code",
+          "Show the word",
+          "Type the letters of each word, with one ",
+          "Type: for. Next: very.",
+          "a",
+          "d",
+          "e",
+          "f",
+          "l",
+          "o",
+          "r",
+          "v",
+          "y"
+        ]
+      }
+    }
+  },
+  "pi-run-computer-dark": {
+    "file": "pi-run-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 42142,
+    "sha": "1eafe63b3b38bb69a8268ba0b84983ad0f651a46bc03d74566eba62e2545604b",
+    "fp": {
+      "off": {
+        "hash": "50965e2f3386293a9afefe3f3466e70ff425639fa7f31569c8ea8b9f10cb0bca",
+        "n": 77,
+        "texts": [
+          ".1415926535",
+          "0",
+          "0628620899",
+          "0:00",
+          "2643383279",
+          "3",
+          "5028841971",
+          "5820974944",
+          "5923078164",
+          "6939937510",
+          "8628034825",
+          "8979323846",
+          "Enter",
+          "Esc",
+          "From memory",
+          "Mode",
+          "Options",
+          "Pi",
+          "Pi · Shown",
+          "Shown",
+          "Shown or from memory",
+          "Stop on error",
+          "Tab",
+          "Type Pi",
+          "digits",
+          "end test",
+          "ends the run. starts it again.",
+          "restart"
+        ]
+      },
+      "on": {
+        "hash": "50965e2f3386293a9afefe3f3466e70ff425639fa7f31569c8ea8b9f10cb0bca",
+        "n": 77,
+        "texts": [
+          ".1415926535",
+          "0",
+          "0628620899",
+          "0:00",
+          "2643383279",
+          "3",
+          "5028841971",
+          "5820974944",
+          "5923078164",
+          "6939937510",
+          "8628034825",
+          "8979323846",
+          "Enter",
+          "Esc",
+          "From memory",
+          "Mode",
+          "Options",
+          "Pi",
+          "Pi · Shown",
+          "Shown",
+          "Shown or from memory",
+          "Stop on error",
+          "Tab",
+          "Type Pi",
+          "digits",
+          "end test",
+          "ends the run. starts it again.",
+          "restart"
+        ]
+      }
+    }
+  },
+  "pi-run-computer-light": {
+    "file": "pi-run-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 43352,
+    "sha": "8408142949e4aa51b3e5a9001a917b6f8705f0a95d26544f93e7e2230e7b8150",
+    "fp": {
+      "off": {
+        "hash": "644d401c962187f7a7e3d662d3680df20934f766eee4da4e5db8c31498b1ccd2",
+        "n": 77,
+        "texts": [
+          ".1415926535",
+          "0",
+          "0628620899",
+          "0:00",
+          "2643383279",
+          "3",
+          "5028841971",
+          "5820974944",
+          "5923078164",
+          "6939937510",
+          "8628034825",
+          "8979323846",
+          "Enter",
+          "Esc",
+          "From memory",
+          "Mode",
+          "Options",
+          "Pi",
+          "Pi · Shown",
+          "Shown",
+          "Shown or from memory",
+          "Stop on error",
+          "Tab",
+          "Type Pi",
+          "digits",
+          "end test",
+          "ends the run. starts it again.",
+          "restart"
+        ]
+      },
+      "on": {
+        "hash": "644d401c962187f7a7e3d662d3680df20934f766eee4da4e5db8c31498b1ccd2",
+        "n": 77,
+        "texts": [
+          ".1415926535",
+          "0",
+          "0628620899",
+          "0:00",
+          "2643383279",
+          "3",
+          "5028841971",
+          "5820974944",
+          "5923078164",
+          "6939937510",
+          "8628034825",
+          "8979323846",
+          "Enter",
+          "Esc",
+          "From memory",
+          "Mode",
+          "Options",
+          "Pi",
+          "Pi · Shown",
+          "Shown",
+          "Shown or from memory",
+          "Stop on error",
+          "Tab",
+          "Type Pi",
+          "digits",
+          "end test",
+          "ends the run. starts it again.",
+          "restart"
+        ]
+      }
+    }
+  },
+  "pi-run-phone-dark": {
+    "file": "pi-run-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 17198,
+    "sha": "45c89599d7a73abb00615f32cdd9c83f10271b9bef1a77a7cd9a33dc911d8d76",
+    "fp": {
+      "off": {
+        "hash": "ee20f6aa6740c9a5937ba2e61c667dc5687ebcbfc916b932ecd9d6e6af3fe12a",
+        "n": 34,
+        "texts": [
+          ".1415926535",
+          "0",
+          "0:00",
+          "2643383279",
+          "3",
+          "5028841971",
+          "5820974944",
+          "6939937510",
+          "8979323846",
+          "End the run",
+          "Pi · Shown",
+          "Type Pi",
+          "digits"
+        ]
+      },
+      "on": {
+        "hash": "ee20f6aa6740c9a5937ba2e61c667dc5687ebcbfc916b932ecd9d6e6af3fe12a",
+        "n": 34,
+        "texts": [
+          ".1415926535",
+          "0",
+          "0:00",
+          "2643383279",
+          "3",
+          "5028841971",
+          "5820974944",
+          "6939937510",
+          "8979323846",
+          "End the run",
+          "Pi · Shown",
+          "Type Pi",
+          "digits"
+        ]
+      }
+    }
+  },
+  "pi-run-phone-light": {
+    "file": "pi-run-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 17598,
+    "sha": "019c72160bcb87d4db883cb4f67c88ef06353e8306df43e42871788e526c63c1",
+    "fp": {
+      "off": {
+        "hash": "e45dc4c8275ae5d4abac8382796f424b5694618cce8a959bdc014e92db0644d6",
+        "n": 34,
+        "texts": [
+          ".1415926535",
+          "0",
+          "0:00",
+          "2643383279",
+          "3",
+          "5028841971",
+          "5820974944",
+          "6939937510",
+          "8979323846",
+          "End the run",
+          "Pi · Shown",
+          "Type Pi",
+          "digits"
+        ]
+      },
+      "on": {
+        "hash": "e45dc4c8275ae5d4abac8382796f424b5694618cce8a959bdc014e92db0644d6",
+        "n": 34,
+        "texts": [
+          ".1415926535",
+          "0",
+          "0:00",
+          "2643383279",
+          "3",
+          "5028841971",
+          "5820974944",
+          "6939937510",
+          "8979323846",
+          "End the run",
+          "Pi · Shown",
+          "Type Pi",
+          "digits"
         ]
       }
     }
@@ -2595,6 +6231,214 @@
           "w",
           "x",
           "y"
+        ]
+      }
+    }
+  },
+  "riddle-run-computer-dark": {
+    "file": "riddle-run-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 19186,
+    "sha": "328d70c0bb83a2dc95ee9089e20e48f896fba9bcd0a14943d6d6763c3b5ed062",
+    "fp": {
+      "off": {
+        "hash": "cbd7085aa2576714ea2b3650819ae705f2343aa2664676c4a9ded9c67c4252c7",
+        "n": 33,
+        "texts": [
+          "-",
+          "A riddle, a riddle, as I suppose, A hund",
+          "Riddle",
+          "Show the word",
+          "Type the answer. Capitals and punctuatio",
+          "Type: cinder-sifter.",
+          "c",
+          "d",
+          "e",
+          "f",
+          "i",
+          "n",
+          "r",
+          "s",
+          "t"
+        ]
+      },
+      "on": {
+        "hash": "a74e987665ebb236262a5700945d32d8364b01eb2e319bfe956f421020336687",
+        "n": 33,
+        "texts": [
+          "-",
+          "A riddle, a riddle, as I suppose, A hund",
+          "Riddle",
+          "Show the word",
+          "Type the answer. Capitals and punctuatio",
+          "Type: cinder-sifter.",
+          "c",
+          "d",
+          "e",
+          "f",
+          "i",
+          "n",
+          "r",
+          "s",
+          "t"
+        ]
+      }
+    }
+  },
+  "riddle-run-computer-light": {
+    "file": "riddle-run-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 19532,
+    "sha": "9c70275fea60746f4023f001b7f63b308acfb849e9d3bc1c1e4365887f9352f2",
+    "fp": {
+      "off": {
+        "hash": "158a89706a9415e23a63ec3708893e58220ab58f9e5820ef73f91369120d145e",
+        "n": 33,
+        "texts": [
+          "-",
+          "A riddle, a riddle, as I suppose, A hund",
+          "Riddle",
+          "Show the word",
+          "Type the answer. Capitals and punctuatio",
+          "Type: cinder-sifter.",
+          "c",
+          "d",
+          "e",
+          "f",
+          "i",
+          "n",
+          "r",
+          "s",
+          "t"
+        ]
+      },
+      "on": {
+        "hash": "1af4ba79ba0cbd35ca20da447e8755fa1334d96f5e302ae26fde0b2307771b35",
+        "n": 33,
+        "texts": [
+          "-",
+          "A riddle, a riddle, as I suppose, A hund",
+          "Riddle",
+          "Show the word",
+          "Type the answer. Capitals and punctuatio",
+          "Type: cinder-sifter.",
+          "c",
+          "d",
+          "e",
+          "f",
+          "i",
+          "n",
+          "r",
+          "s",
+          "t"
+        ]
+      }
+    }
+  },
+  "riddle-run-phone-dark": {
+    "file": "riddle-run-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 17124,
+    "sha": "c968d046d355d757cfe7d121ba25b4ce94dafb22eac352379dde6d1345b81457",
+    "fp": {
+      "off": {
+        "hash": "01b269537f4fdf807e271ee2f0f80fc0ff3738d1e2da1676beae8aba55b9d613",
+        "n": 32,
+        "texts": [
+          "-",
+          "A riddle",
+          "A riddle, a riddle, as I suppose, A hund",
+          "Riddle",
+          "Show the word",
+          "Type the answer. Capitals and punctuatio",
+          "Type: cinder-sifter.",
+          "c",
+          "d",
+          "e",
+          "f",
+          "i",
+          "n",
+          "r",
+          "s",
+          "t"
+        ]
+      },
+      "on": {
+        "hash": "01b269537f4fdf807e271ee2f0f80fc0ff3738d1e2da1676beae8aba55b9d613",
+        "n": 32,
+        "texts": [
+          "-",
+          "A riddle",
+          "A riddle, a riddle, as I suppose, A hund",
+          "Riddle",
+          "Show the word",
+          "Type the answer. Capitals and punctuatio",
+          "Type: cinder-sifter.",
+          "c",
+          "d",
+          "e",
+          "f",
+          "i",
+          "n",
+          "r",
+          "s",
+          "t"
+        ]
+      }
+    }
+  },
+  "riddle-run-phone-light": {
+    "file": "riddle-run-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 17556,
+    "sha": "8f96d0cebe6b3c8a37011b75af0e3fbe206651b583f21dbf129fb210b8e2287f",
+    "fp": {
+      "off": {
+        "hash": "944d3156f1af630488c33825e712254adc30d9a11d9acbd7090393c5b10c9c91",
+        "n": 32,
+        "texts": [
+          "-",
+          "A riddle",
+          "A riddle, a riddle, as I suppose, A hund",
+          "Riddle",
+          "Show the word",
+          "Type the answer. Capitals and punctuatio",
+          "Type: cinder-sifter.",
+          "c",
+          "d",
+          "e",
+          "f",
+          "i",
+          "n",
+          "r",
+          "s",
+          "t"
+        ]
+      },
+      "on": {
+        "hash": "944d3156f1af630488c33825e712254adc30d9a11d9acbd7090393c5b10c9c91",
+        "n": 32,
+        "texts": [
+          "-",
+          "A riddle",
+          "A riddle, a riddle, as I suppose, A hund",
+          "Riddle",
+          "Show the word",
+          "Type the answer. Capitals and punctuatio",
+          "Type: cinder-sifter.",
+          "c",
+          "d",
+          "e",
+          "f",
+          "i",
+          "n",
+          "r",
+          "s",
+          "t"
         ]
       }
     }
@@ -3928,6 +7772,518 @@
     "onHeight": 1688,
     "onBytes": 41042,
     "onSha": "9234c45fd8f1b0716f6ca74d933aa7608a76d06cb7c9b7ed924cb55bc8733573"
+  },
+  "training-computer-dark": {
+    "file": "training-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 52836,
+    "sha": "3231ca9e83b0018f16d4cb0f833fb7f01d810682799b1a3ec73df90018cead2d",
+    "fp": {
+      "off": {
+        "hash": "41ae6f06ec6b1aa56918cf91a1768b47c51249c00f3bbcb8c9a8f368deba7135",
+        "n": 127,
+        "texts": [
+          "'",
+          ",",
+          "-",
+          ".",
+          "/",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "6 of 26 letters unlocked. Focus letter: ",
+          "7",
+          "8",
+          "9",
+          ";",
+          "=",
+          "Course",
+          "Learn",
+          "Lessons",
+          "Start training",
+          "Training",
+          "[",
+          "\\",
+          "]",
+          "`",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
+          "l",
+          "m",
+          "n",
+          "new",
+          "o",
+          "p",
+          "q",
+          "r",
+          "s",
+          "t",
+          "u",
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
+        ]
+      },
+      "on": {
+        "hash": "f3ac055d6d0c7b38150d4869653fce784ab699055918a6c9befc4ce4ad2a57a5",
+        "n": 127,
+        "texts": [
+          "'",
+          ",",
+          "-",
+          ".",
+          "/",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "6 of 26 letters unlocked. Focus letter: ",
+          "7",
+          "8",
+          "9",
+          ";",
+          "=",
+          "Course",
+          "Learn",
+          "Lessons",
+          "Start training",
+          "Training",
+          "[",
+          "\\",
+          "]",
+          "`",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
+          "l",
+          "m",
+          "n",
+          "new",
+          "o",
+          "p",
+          "q",
+          "r",
+          "s",
+          "t",
+          "u",
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
+        ]
+      }
+    }
+  },
+  "training-computer-light": {
+    "file": "training-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 58138,
+    "sha": "893319670b69729b683d7927eaf5f5eabeed55466c2a45bfee325769bca4c948",
+    "fp": {
+      "off": {
+        "hash": "337a10e7e5814e55a92428eadea83eab5d1221f059645263bacd4a4cb80cf8d0",
+        "n": 127,
+        "texts": [
+          "'",
+          ",",
+          "-",
+          ".",
+          "/",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "6 of 26 letters unlocked. Focus letter: ",
+          "7",
+          "8",
+          "9",
+          ";",
+          "=",
+          "Course",
+          "Learn",
+          "Lessons",
+          "Start training",
+          "Training",
+          "[",
+          "\\",
+          "]",
+          "`",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
+          "l",
+          "m",
+          "n",
+          "new",
+          "o",
+          "p",
+          "q",
+          "r",
+          "s",
+          "t",
+          "u",
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
+        ]
+      },
+      "on": {
+        "hash": "cc19cbbc2514e2629ab7e0b40c756dee1f42edfbb6df0ebf446fad8a8b2a9f78",
+        "n": 127,
+        "texts": [
+          "'",
+          ",",
+          "-",
+          ".",
+          "/",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "6 of 26 letters unlocked. Focus letter: ",
+          "7",
+          "8",
+          "9",
+          ";",
+          "=",
+          "Course",
+          "Learn",
+          "Lessons",
+          "Start training",
+          "Training",
+          "[",
+          "\\",
+          "]",
+          "`",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
+          "l",
+          "m",
+          "n",
+          "new",
+          "o",
+          "p",
+          "q",
+          "r",
+          "s",
+          "t",
+          "u",
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
+        ]
+      }
+    }
+  },
+  "training-phone-dark": {
+    "file": "training-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 30668,
+    "sha": "7b405a03f08c79a98c96c0a45f36870ea75cafe7a01e6e68be2860cef3418334",
+    "fp": {
+      "off": {
+        "hash": "40fabab4ca5a9da6d70626dfef07f65836d4204493d3d4c5a5daf8f288eea30a",
+        "n": 119,
+        "texts": [
+          "'",
+          ",",
+          "-",
+          ".",
+          "/",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "6 of 26 letters unlocked. Focus letter: ",
+          "7",
+          "8",
+          "9",
+          ";",
+          "=",
+          "Course",
+          "Learn",
+          "Lessons",
+          "Start training",
+          "Training",
+          "[",
+          "\\",
+          "]",
+          "`",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "p",
+          "q",
+          "r",
+          "s",
+          "t",
+          "u",
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
+        ]
+      },
+      "on": {
+        "hash": "40fabab4ca5a9da6d70626dfef07f65836d4204493d3d4c5a5daf8f288eea30a",
+        "n": 119,
+        "texts": [
+          "'",
+          ",",
+          "-",
+          ".",
+          "/",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "6 of 26 letters unlocked. Focus letter: ",
+          "7",
+          "8",
+          "9",
+          ";",
+          "=",
+          "Course",
+          "Learn",
+          "Lessons",
+          "Start training",
+          "Training",
+          "[",
+          "\\",
+          "]",
+          "`",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "p",
+          "q",
+          "r",
+          "s",
+          "t",
+          "u",
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
+        ]
+      }
+    }
+  },
+  "training-phone-light": {
+    "file": "training-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 32814,
+    "sha": "7e626b7e2e265155dcdd92be3c85dcf6cdfbc0bb45c484c72fc34db4c22a7c0c",
+    "fp": {
+      "off": {
+        "hash": "dc5d3c107cec7daa60255bd3afb2e1dacffd3a9ab8d313fc2ace0a696a8813c8",
+        "n": 119,
+        "texts": [
+          "'",
+          ",",
+          "-",
+          ".",
+          "/",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "6 of 26 letters unlocked. Focus letter: ",
+          "7",
+          "8",
+          "9",
+          ";",
+          "=",
+          "Course",
+          "Learn",
+          "Lessons",
+          "Start training",
+          "Training",
+          "[",
+          "\\",
+          "]",
+          "`",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "p",
+          "q",
+          "r",
+          "s",
+          "t",
+          "u",
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
+        ]
+      },
+      "on": {
+        "hash": "dc5d3c107cec7daa60255bd3afb2e1dacffd3a9ab8d313fc2ace0a696a8813c8",
+        "n": 119,
+        "texts": [
+          "'",
+          ",",
+          "-",
+          ".",
+          "/",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "6 of 26 letters unlocked. Focus letter: ",
+          "7",
+          "8",
+          "9",
+          ";",
+          "=",
+          "Course",
+          "Learn",
+          "Lessons",
+          "Start training",
+          "Training",
+          "[",
+          "\\",
+          "]",
+          "`",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "p",
+          "q",
+          "r",
+          "s",
+          "t",
+          "u",
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
+        ]
+      }
+    }
   },
   "wordlists-computer-dark": {
     "file": "wordlists-computer-dark.webp",

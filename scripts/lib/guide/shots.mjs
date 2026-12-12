@@ -11,6 +11,8 @@
              | ["wait", ms] | ["waitFor", sel] | ["settle"] (pointer away, tooltips gone)
      chrome  true keeps the whole viewport, the site's header and bar too; by
              default a picture is the page's content, from the header down
+     out     a CSS selector for parts the picture leaves out, because they
+             differ from one device to the next
      scale   deviceScaleFactor by size (default 2), for a picture over its ceiling
      builds  "both" (default), "on" or "off": the builds the page is in
              (on: with accounts) */
@@ -40,7 +42,7 @@ export const SHOTS = [
   { name: "game-skyline", url: "/practice/skyline-guard/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "game-ciphers", url: "/practice/ciphers/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "endurance", url: "/endurance/", sizes: ["phone", "computer"] },
-  { name: "dispatcher", url: "/dispatcher/", sizes: ["phone", "computer"] },
+  { name: "dispatcher", url: "/dispatcher/", sizes: ["phone", "computer"], out: "section[aria-labelledby=\"dispatcher-voice-title\"]" },
   { name: "library", url: "/library/", sizes: ["phone", "computer"], scale: { computer: 1.5 } },
   { name: "tour", url: "/?tour", sizes: ["phone", "computer"], steps: [["waitFor", ".tour-card"], ["wait", 400]], chrome: true },
   { name: "test-rules", url: "/", sizes: ["phone", "computer"], frame: "#tt-rules-dialog", steps: [["click", "#tt-options:visible, #tt-mode-summary:visible"], ["click", "#tt-rules:visible"], ["waitFor", "#tt-rules-dialog[open]"], ["wait", 400], ["settle"], ["wait", 200]] },

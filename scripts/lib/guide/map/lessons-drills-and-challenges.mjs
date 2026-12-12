@@ -52,7 +52,7 @@ export default {
         summary: "How to make a lesson of a text of your own, where it shows on the lessons page, and the rule it is passed by.",
         asks: ["my own lesson", "save a text as a lesson", "custom lessons", "remove from lessons", "make a lesson from my text", "pin a text"],
         also: ["your-texts", "lessons", "passing-a-lesson"],
-        open: [{ label: "Open Your texts", href: "/custom/" }, { label: "Open the lessons", href: "/lessons/" }],
+        open: [{ label: "Open Your texts", href: "/texts/" }, { label: "Open the lessons", href: "/lessons/" }],
       },
     ] },
     { title: "Drills", articles: [

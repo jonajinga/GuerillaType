@@ -13,10 +13,10 @@ Choose two things, then press **Take a call**:
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "dispatcher", "phone", "The 911 dispatcher page on a phone: Take a call, the Call and Names spelled in choices, and the Voice list.", "The 911 dispatcher page on a phone." %}
+{% guideShot "dispatcher", "phone", "The 911 dispatcher page on a phone: Take a call, the Call and Names spelled in choices, and a line that says how many calls there are.", "The 911 dispatcher page on a phone, above its Voice list." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "dispatcher", "computer", "The 911 dispatcher page on a computer: Take a call, the Call and Names spelled in choices, and the Voice list.", "The 911 dispatcher page on a computer." %}
+{% guideShot "dispatcher", "computer", "The 911 dispatcher page on a computer: Take a call, the Call and Names spelled in choices, and a line that says how many calls there are.", "The 911 dispatcher page on a computer, above its Voice list." %}
 {% endguideTab %}
 {% endguideTabs %}
 
