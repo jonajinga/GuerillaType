@@ -582,7 +582,7 @@ console.log("\n## R. The guide");
   chk(!/Export and Delete\b/.test(text), "R. and not Delete");
   chk(new RegExp(`kept ${REMOVED_KEEP_DAYS} days`).test(text), `R. it says a removed text is kept ${REMOVED_KEEP_DAYS} days, as the engine does`);
   chk(/Put back/.test(text) && /Delete for good|for good/.test(text), "R. it says what Put back and Delete do");
-  chk(/removing a text takes it out of your account, and putting it back adds it again/i.test(text) === ACCOUNTS, `R. the sentence about the account is ${ACCOUNTS ? "there" : "absent"} in this build`);
+  chk(/a removed text stays in your account for its 30 days, and your other devices move it to their Removed texts too/i.test(text) === ACCOUNTS, `R. the sentence about the account is ${ACCOUNTS ? "there" : "absent"} in this build`);
 }
 
 await b.close();

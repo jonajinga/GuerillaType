@@ -33,7 +33,7 @@ import { menuButton } from "../util/menu-button.js";
 import { toast, htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { countHtml } from "../util/short-count.js";
-import { signedInAccount, readKeep, deviceOnlyTexts, TEXT_MAX_CHARS, ACCOUNT_TEXT_CHARS } from "../sync/keep-marks.js";
+import { signedInAccount, readKeep, deviceOnlyTexts, capsFor } from "../sync/keep-marks.js";
 import { workCard, drawSpeedByChapter, timeWords } from "./work-typing.js";
 import { nf, plural, chapterUrl, partUrl, takeSaid } from "./texts-shared.js";
 import { infoOf, pagesIn, typedByChapter, runUrl } from "./text-place.js";
@@ -61,8 +61,11 @@ function deviceOnlyReason(id) {
   const acct = signedInAccount();
   const s = readKeep();
   const why = (s.away[acct] || {})[id];
-  if (why === "cap") return `This text is longer than an account keeps (${nf.format(TEXT_MAX_CHARS)} characters), so it stays in this browser.`;
-  if (why === "full") return `Your account has no room left for it (it keeps ${nf.format(ACCOUNT_TEXT_CHARS)} characters in all), so this text stays in this browser.`;
+  /* The caps in force for this account: the smaller of the site's and the
+     account service's (sync/keep-marks.js, keepCaps). */
+  const caps = capsFor(acct);
+  if (why === "cap") return `This text is longer than an account keeps (${nf.format(caps.text)} characters), so it stays in this browser.`;
+  if (why === "full") return `Your account has no room left for it (it keeps ${nf.format(caps.account)} characters in all), so this text stays in this browser.`;
   if (why === "left") return "You took it out of your account on another device, so it stays in this browser.";
   return "It belongs to another account, so it stays in this browser.";
 }

@@ -24,20 +24,19 @@
         a refused write changes nothing; the sample is dismissed while
         removed and not after.
      B. Signed in: a text in the account, removed and put back before any
-        sync: the account has its words again, the text is on the list,
+        sync: the account never loses its words, the text is on the list,
         no record of a delete is sent, and nothing is deleted here.
-     C. Removed, synced, put back, synced: the words leave the account
-        and come back, the delete record is gone from this device's copy,
-        and a third device's old copy that still says "deleted" does not
-        delete the text here.
+     C. Removed, synced, put back, synced: the words stay in the account,
+        the record says when it was removed, the other device moves the
+        text to its Removed texts and brings it back, and a third device's
+        old copy that still says "deleted" does not delete the text here.
      D. Another device that heard of the removal sees the text come back
-        (a record to pull), and its note of the delete is cleared, so it
-        does not delete the words from the account again.
-     E. Delete for good, from the removed list, leaves no record of a
-        second delete and no note.
-     F. A text in a folder (release 7): it syncs as before with the folder
-        nowhere in the account's copy, keeps its folder after a fold, and
-        remove, put back and a deleted folder behave.
+        on its list.
+     E. Delete for good, from the removed list, takes the words out of the
+        account and leaves the usual note of a delete.
+     F. A text in a folder (release 7): its folder travels with its record
+        (release 11), it keeps its folder after a fold, and remove, put
+        back and a deleted folder behave.
 
    Usage: node scripts/check-texts-remove-sync.mjs */
 import { registerHooks } from "node:module";
@@ -213,15 +212,16 @@ const T2 = makeText("c_account2", "Stays put");
 
   ct.removeSaved(T.id);
   const kept = lget(A, "tt:sync-keep");
-  chk(!!kept.gone["t:" + T.id] && !kept.own["t:" + T.id], "Remove leaves the note that the text was deleted here, and lets go of it");
-  const gone0 = kept.gone["t:" + T.id].at;
+  chk(!kept.gone["t:" + T.id] && kept.own["t:" + T.id] === ACCT && !!kept.texts[T.id], "Remove leaves the text in the account: no note of a delete, still its own");
+  const removedRec = ct.listRemoved().find((x) => x.id === T.id);
+  chk(!!removedRec && removedRec.at >= removedRec.removedAt, "its record is as new as the removal");
   const back = ct.restoreSaved(T.id);
-  chk(!!back && back.at > gone0, "Put back gives the record a time after that note");
+  chk(!!back && back.at > removedRec.at, "Put back gives the record a time after the removal");
   chk(ids(A).includes(T.id), "the text is on the list");
   await cycle(A);
   chk(server.texts.has(T.id), "after the next sync the account has its words");
   const k2 = lget(A, "tt:sync-keep");
-  chk(!k2.gone["t:" + T.id] && k2.own["t:" + T.id] === ACCT && !!k2.texts[T.id], "the note is gone, and the account has it as its own again");
+  chk(!k2.gone["t:" + T.id] && k2.own["t:" + T.id] === ACCT && !!k2.texts[T.id], "there is no note, and the account has it as its own");
   chk(ids(A).includes(T.id) && ids(A).includes(T2.id), "nothing was deleted here");
   const view = await copyOf(A.deviceId);
   const rec = view.texts.find((x) => x.id === T.id);
@@ -252,24 +252,24 @@ const C = browser("old", "dev-cccc");
   use(A);
   ct.removeSaved(T3.id);
   await cycle(A);
-  chk(!server.texts.has(T3.id), "removing and syncing takes the words out of the account");
+  chk(server.texts.has(T3.id), "removing and syncing leaves the words in the account");
   const sent = await copyOf(A.deviceId);
-  chk(sent.texts.some((x) => x.id === T3.id && x.deleted === true), "and this device's copy carries the record of the delete");
+  chk(sent.texts.some((x) => x.id === T3.id && !x.deleted && !!x.removedAt), "and this device's copy carries the record, marked removed");
 
-  // The phone hears of it and deletes its copy, as today.
+  // The phone hears of it and moves its copy to Removed texts.
   await cycle(B);
-  chk(!ids(B).includes(T3.id), "the phone deletes its copy, as it does today");
-  chk(!!lget(B, "tt:sync-keep").gone["t:" + T3.id], "and keeps the note that it was deleted");
-  await cycle(B);   // sends its copy, which carries the delete
+  chk(!ids(B).includes(T3.id) && removedIds(B).includes(T3.id), "the phone moves its copy to Removed texts");
+  chk(!lget(B, "tt:sync-keep").gone["t:" + T3.id], "and keeps no note that it was deleted");
+  await cycle(B);
 
-  // A third device that heard of the delete long ago, and has not looked since.
-  server.copies.set(C.deviceId, { bytes: await pack(JSON.stringify({ v: 1, lists: [], links: [], progress: [], texts: [{ id: T3.id, at: sent.texts.find((x) => x.id === T3.id).at, deleted: true }] })), updatedAt: `t${++server.n}` });
+  // A third device that heard of a delete long ago, and has not looked since.
+  server.copies.set(C.deviceId, { bytes: await pack(JSON.stringify({ v: 1, lists: [], links: [], progress: [], texts: [{ id: T3.id, at: "2026-12-01T00:00:00.000Z", deleted: true }] })), updatedAt: `t${++server.n}` });
 
   // A puts it back and syncs: twice, so that every copy on the server is read again.
   use(A);
   const back = ct.restoreSaved(T3.id);
   await cycle(A);
-  chk(server.texts.has(T3.id), "putting back and syncing puts the words in the account again");
+  chk(server.texts.has(T3.id), "putting back and syncing leaves the words in the account");
   chk(ids(A).includes(T3.id), "and the text is on the list");
   const k = lget(A, "tt:sync-keep");
   chk(k.own["t:" + T3.id] === ACCT && !k.gone["t:" + T3.id], "as the account's own, with no note of a delete");
@@ -287,9 +287,9 @@ const C = browser("old", "dev-cccc");
   console.log("\n## D. Another device that heard of the removal");
   await cycle(B);
   const kbb = lget(B, "tt:sync-keep");
-  chk(!!(kbb.pull[ACCT] && kbb.pull[ACCT][T3.id]), "the phone has a record to pull: its words are fetched next");
-  chk(!kbb.gone["t:" + T3.id], "its note of the delete is cleared, so it will not delete the words from the account again");
-  chk(server.texts.has(T3.id), "and the account still has them");
+  chk(ids(B).includes(T3.id) && !removedIds(B).includes(T3.id), "the phone has the text on its list again");
+  chk(!kbb.gone["t:" + T3.id], "with no note of a delete");
+  chk(server.texts.has(T3.id), "and the account still has the words");
 }
 
 /* ══ E: delete for good ════════════════════════════════════════════ */
@@ -302,7 +302,7 @@ console.log("\n## E. Delete for good, from the removed list");
   eq(removedIds(A), [], "it leaves the removed list");
   chk(!ids(A).includes(T2.id), "and is not on the list");
   const k = lget(A, "tt:sync-keep");
-  chk(!k.own["t:" + T2.id] && !(k.texts && k.texts[T2.id]), "the account does not own it");
+  chk(!k.own["t:" + T2.id] && !(k.texts && k.texts[T2.id]) && !!k.gone["t:" + T2.id], "the account does not own it, and there is the note of a delete");
   await cycle(A);
   chk(!server.texts.has(T2.id), "its words are not in the account");
   chk(server.calls.length >= callsBefore, "the sync ran");
@@ -326,13 +326,13 @@ console.log("\n## F. A text with a folder syncs as before, and keeps its folder 
   A.ls.setItem(KEY_CUSTOM, JSON.stringify([TF, ...ct.listSaved()]));
   folders.addFolder("Poems");
   const set = folders.setFolder(TF.id, "Poems");
-  chk(set && set.folder === "Poems" && !("at" in set), "a text is put in a folder, and its record's time is not touched");
+  chk(set && set.folder === "Poems" && "at" in set, "a text is put in a folder, and its record's time is set, so the account takes the change");
   chk(lget(A, "tt:custom-folders").join() === "Poems", "the folders are a list of names, on this device");
   await cycle(A);
   chk(server.texts.has(TF.id), "the text syncs as before: its words are in the account");
   const sent = (await copyOf(A.deviceId)).texts.find((x) => x.id === TF.id);
-  chk(!!sent && !("folder" in sent) && !JSON.stringify(sent).includes("Poems"), "the account's copy lists the text without its folder, and the name is nowhere in it");
-  chk(!JSON.stringify([...server.texts.keys()]).includes("Poems") && !server.calls.some((c) => c.includes("Poems")), "and no call names the folder");
+  chk(!!sent && sent.folder === "Poems", "the account's copy lists the text with its folder");
+  chk(!JSON.stringify([...server.texts.keys()]).includes("Poems") && !server.calls.some((c) => c.includes("Poems")), "and no address names the folder");
   eq(lget(A, KEY_CUSTOM).find((x) => x.id === TF.id).folder, "Poems", "the text still has its folder after the sync");
   // Another device changes the title later: this device folds that record in.
   const later = { ...sent, title: "Renamed elsewhere", at: "2027-02-01T00:00:00.000Z" };

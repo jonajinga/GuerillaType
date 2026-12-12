@@ -316,7 +316,7 @@ function backfillWorks() {
   if (!raw || !raw.includes('"link"')) return;
   const count = (needle) => raw.split(needle).length - 1;
   const withRuns = count('"sessions":[{');
-  if (count('"worksPast"') >= withRuns && count('"textStatsAt"') >= withRuns) return;
+  if (count('"worksPast"') >= withRuns && count('"textPast"') >= withRuns) return;
   let ps;
   try { ps = JSON.parse(raw); } catch { return; }
   if (!Array.isArray(ps)) return;

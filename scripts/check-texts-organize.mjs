@@ -404,7 +404,7 @@ let gCtx = null, gP = null, gSeen = null;
   eq(await text(p, "#tp-folder"), "Folder: Zephyrine shelf", "G. one quiet line under the title names the folder");
   chk(!(await shown(p, "#tp-move")), "G. the panel closes after New folder");
   eq(await focusInfo(p), "tp-more", "G. and focus is back on More");
-  chk(!(await p.evaluate(() => { const r = JSON.parse(localStorage.getItem("tt:custom-texts")).find((x) => x.id === "c_harbor"); return "at" in r && r.at; })), "G. a folder does not touch the record's time (nothing about it goes to an account)");
+  chk(!!(await p.evaluate(() => { const r = JSON.parse(localStorage.getItem("tt:custom-texts")).find((x) => x.id === "c_harbor"); return "at" in r && r.at; })), "G. a folder sets the record's time, so an account takes the change and the later record wins (release 11)");
   /* Another text, into the folder just made, by the radio. */
   await openText(p, B, "c_zebra");
   await pressItem(p, "c_zebra", "folder");
@@ -730,6 +730,7 @@ console.log("\n## L. The guide");
   chk(/Search/.test(t) && /titles first/i.test(t) && /Recent \(.*\), Title \(.*\), Added \(.*\), Progress \(.*\) and Length/.test(t), "L. the guide says what search and the order are");
   chk(/Move to folder/.test(t) && /Delete folder/.test(t) && /one level/i.test(t), "L. and what folders are");
   chk(/kept in this browser/i.test(t) && /folders/.test(t), "L. and that the order and the folders are kept in this browser");
+  chk(/Signed in, your folders go to your account/.test(t) === ACCOUNTS, "L. and, with accounts, that the folders go to the account and the order does not");
   chk(/four texts/.test(t), "L. and when search and the order appear");
 }
 

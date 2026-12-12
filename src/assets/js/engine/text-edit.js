@@ -47,7 +47,7 @@ import { carryPlace } from "./text-carry.js";
 import { fits } from "./text-box.js";
 import { copyTitle } from "./text-title.js";
 import { customBookSlug, bookStructureSig } from "./book-structure.js";
-import { ensureTextStats } from "./text-stats.js";
+import { ensureTextStats, remapTextChapters } from "./text-stats.js";
 import { getProfiles, getActiveId, updateActive } from "../profiles.js";
 import { touched } from "../sync/keep-marks.js";
 import { kindOf, typedChapters } from "./text-kind.js";
@@ -91,9 +91,15 @@ const snapshotOf = (p, id) => {
   const prefix = `b:${slug}:`;
   const resume = {};
   for (const [k, v] of Object.entries((p.resume && typeof p.resume === "object") ? p.resume : {})) if (k.startsWith(prefix)) resume[k] = JSON.parse(JSON.stringify(v));
-  const textCh = {};
-  for (const [k, v] of Object.entries(p.textCh || {})) if (k.startsWith(`${id}#`)) textCh[k] = JSON.parse(JSON.stringify(v));
-  return { book: p.bookProgress && p.bookProgress[slug] ? JSON.parse(JSON.stringify(p.bookProgress[slug])) : null, resume, textCh };
+  const copy = (m) => {
+    const out = {};
+    for (const [k, v] of Object.entries(m || {})) if (k.startsWith(`${id}#`)) out[k] = JSON.parse(JSON.stringify(v));
+    return out;
+  };
+  /* The per-chapter numbers are kept in three places (release 490): the
+     live totals, what was folded in from the other devices, and the past. */
+  const pastC = p.textPast && p.textPast[id] && p.textPast[id].c ? JSON.parse(JSON.stringify(p.textPast[id].c)) : null;
+  return { book: p.bookProgress && p.bookProgress[slug] ? JSON.parse(JSON.stringify(p.bookProgress[slug])) : null, resume, textCh: copy(p.textCh), baseCh: copy(p.sync && p.sync.base && p.sync.base.textCh), pastC };
 };
 
 /* Carry one profile's place and per-chapter numbers for a text. Changes
@@ -134,17 +140,7 @@ export function carryInProfile(p, id, oldChapters, newChapters, now = new Date()
   }
   /* The numbers of each chapter follow the chapters. */
   ensureTextStats(p);
-  if (p.textCh && typeof p.textCh === "object") {
-    const keep = {};
-    for (const k of Object.keys(p.textCh)) {
-      if (!k.startsWith(`${id}#`)) continue;
-      const ch = Number(k.slice(id.length + 1));
-      const to = Number.isInteger(ch) ? r.chapterMap[ch] : null;
-      if (to !== null && to !== undefined) keep[`${id}#${to}`] = p.textCh[k];
-      delete p.textCh[k];
-    }
-    Object.assign(p.textCh, keep);
-  }
+  remapTextChapters(p, id, r.chapterMap);
   return r;
 }
 
@@ -158,6 +154,10 @@ async function restoreProfile(id, snap) {
       if (Object.keys(snap.resume).length) { p.resume = p.resume || {}; Object.assign(p.resume, snap.resume); }
       if (p.textCh) for (const k of Object.keys(p.textCh)) if (k.startsWith(`${id}#`)) delete p.textCh[k];
       if (Object.keys(snap.textCh).length) { p.textCh = p.textCh || {}; Object.assign(p.textCh, snap.textCh); }
+      const baseCh = p.sync && p.sync.base && p.sync.base.textCh;
+      if (baseCh) for (const k of Object.keys(baseCh)) if (k.startsWith(`${id}#`)) delete baseCh[k];
+      if (baseCh && snap.baseCh && Object.keys(snap.baseCh).length) Object.assign(baseCh, snap.baseCh);
+      if (p.textPast && p.textPast[id]) { if (snap.pastC) p.textPast[id].c = snap.pastC; else delete p.textPast[id].c; }
       return p;
     });
   } catch {}

@@ -2,7 +2,7 @@ import { SELF, env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { resolveUser } from "../src/db.js";
 import { mintSession } from "../src/auth/session.js";
-import { ACCOUNT_TEXT_CHARS, TEXT_MAX_CHARS, textChars } from "../src/sync/keep.js";
+import { ACCOUNT_TEXT_CHARS, TEXT_MAX_CHARS, MAX_TEXT_BYTES, MAX_TEXT_INFLATED, textChars } from "../src/sync/keep.js";
 
 /* What an account keeps beside its profiles (release 41c; src/sync/keep.ts):
    the account's own things per device, the words of a person's own texts
@@ -68,7 +68,10 @@ describe("the account's own things, one copy per device", () => {
     const m = await manifest(h);
     expect(m.profiles).toEqual([]);
     expect(m.deleted).toEqual([]);
-    expect(m.keep).toEqual({ devices: [], texts: [], replays: [] });
+    /* The caps it holds are stated, so a page can use the smaller of its own
+       and these; a Worker from before them states none. */
+    expect(m.keep).toEqual({ caps: { text: 2_000_000, account: 20_000_000 }, devices: [], texts: [], replays: [] });
+    expect(m.keep.caps).toEqual({ text: TEXT_MAX_CHARS, account: ACCOUNT_TEXT_CHARS });
   });
 });
 
@@ -95,7 +98,16 @@ describe("a person's own texts, under the owner's caps", () => {
     expect(Object.keys(results[0]).sort()).toEqual(["bytes", "chars", "text_id", "updated_at", "user_id"]);
   });
 
-  it("refuses a text over 100,000 characters, and takes one at exactly 100,000", async () => {
+  it("holds the caps of release 490: 2,000,000 characters a text, 20,000,000 in all, and the bytes to fit them", () => {
+    expect(TEXT_MAX_CHARS).toBe(2_000_000);
+    expect(ACCOUNT_TEXT_CHARS).toBe(20_000_000);
+    expect(MAX_TEXT_BYTES).toBe(4 * 1024 * 1024);
+    expect(MAX_TEXT_INFLATED).toBe(12 * 1024 * 1024);
+    // A whole text held twice (segments and chapters) at three bytes a character fits what is read.
+    expect(TEXT_MAX_CHARS * 2 * 3 + 64 * 1024).toBeLessThanOrEqual(MAX_TEXT_INFLATED);
+  });
+
+  it("refuses a text over 2,000,000 characters, and takes one at exactly 2,000,000, with its chapters too", async () => {
     const { h } = await signIn();
     const over = await putText("c_over01", await gzip(textBody([words(TEXT_MAX_CHARS + 1)])), h);
     expect(over.status).toBe(413);
@@ -104,9 +116,27 @@ describe("a person's own texts, under the owner's caps", () => {
     expect(chap.status).toBe(413);
     expect((await putText("c_exact1", await gzip(textBody([words(TEXT_MAX_CHARS)])), h)).status).toBe(200);
     expect((await manifest(h)).keep.texts.map((t: any) => t.id)).toEqual(["c_exact1"]);
+    // The words twice over, as a page sends a text with chapters, still read whole.
+    const both = await putText("c_exact2", await gzip(textBody([words(TEXT_MAX_CHARS)], [{ title: "T", paragraphs: [{ id: "p0", text: words(TEXT_MAX_CHARS) }] }])), h);
+    expect(both.status).toBe(200);
+    expect((await both.json<any>()).chars).toBe(TEXT_MAX_CHARS);
   });
 
-  it("holds an account to 1,000,000 characters; replacing a text counts it once", async () => {
+  it("holds the byte bounds: more than 4 MB sent, or 12 MB read, is refused as too long, before it is parsed", async () => {
+    const { h } = await signIn();
+    // Sent: a body over MAX_TEXT_BYTES is refused whatever it holds.
+    const big = new Uint8Array(MAX_TEXT_BYTES + 1);
+    for (let i = 0; i < big.length; i++) big[i] = (i * 2654435761) >>> 24;
+    const sent = await putText("c_bytes1", big, h);
+    expect(sent.status).toBe(413);
+    // Read: a small body that inflates past MAX_TEXT_INFLATED is stopped on the way.
+    const inflated = await putText("c_bytes2", await gzip(textBody([words(MAX_TEXT_INFLATED + 10)])), h);
+    expect(inflated.status).toBe(413);
+    expect((await inflated.json<any>()).error).toBe("text_too_long");
+    expect((await manifest(h)).keep.texts).toEqual([]);
+  });
+
+  it("holds an account to 20,000,000 characters; replacing a text counts it once", async () => {
     const { h } = await signIn();
     const each = await gzip(textBody([words(TEXT_MAX_CHARS)]));
     for (let i = 0; i < ACCOUNT_TEXT_CHARS / TEXT_MAX_CHARS; i++) {

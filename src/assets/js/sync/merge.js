@@ -66,7 +66,7 @@ import { TALLY_FIELDS } from "../engine/run-counts.js";
 import { DEEP_PREFERENCES, WHOLE_PARTS } from "../engine/pref-depth.js";
 import { cleanKeyboard } from "../keyboards/build.js";
 import { capWorks, mergePast, isWorkKey, parseChapterKey } from "../engine/work-stats.js";
-import { mergeTextTotals, mergeTextMissed } from "../engine/text-stats.js";
+import { mergeTextPast, mergeTextMissed, isTextId, isTextChKey, capChapters, TEXTS_PAST_CAP } from "../engine/text-stats.js";
 import { KEYED_LISTS, listOf, wholeOf, mergeKeyedList } from "../engine/keyed-lists.js";
 import { countsAsRun } from "../engine/run-counts.js";
 import { localDayIso, localHourKey } from "../util/format.js";
@@ -148,6 +148,13 @@ export const ADDITIVE = {
      day the smaller (`min`). */
   works:         { sum: ["n", "ms", "ch", "er", "ws", "as"], max: ["b", "d1"], min: ["d0"] },
   workCh:        { sum: ["n", "ms", "ws", "as"], max: ["d1"] },
+  /* The same for the texts of one's own (release 490; engine/text-stats.js):
+     per text and per chapter of one, the live totals, each device
+     uploading its own part. The runs kept before them are not a sum:
+     `textPast`, below, is the record of more runs. A key that is not a
+     text's is dropped, as a work's is. */
+  textStats:     { sum: ["n", "ms", "ch", "er", "ws", "as"], max: ["b", "d1"], min: ["d0"], key: isTextId },
+  textCh:        { sum: ["n", "ms", "ws", "as"], max: ["d1"], key: isTextChKey },
   /* Service (release 311; engine/service.js): each UTC week's service
      points, active time and runs, keyed by the week ("2026-W49"), so
      a week typed on two devices is the sum of both, and its milestones
@@ -671,6 +678,10 @@ export function toBlob(profile, deviceId, nowIso) {
        they existed (engine/work-stats.js). The live totals travel in
        `own` above, as sums. */
     worksPast: p.worksPast && typeof p.worksPast === "object" ? obj(p.worksPast) : null,
+    /* The same for the texts of one's own (release 490); their live totals
+       travel in `own`. The words missed in them, and the time the past
+       was taken, stay on the device. */
+    textPast: p.textPast && typeof p.textPast === "object" ? obj(p.textPast) : null,
     /* Letter practice (engine/letters.js): per language and layout, the
        letters unlocked and each letter's recent presses. */
     letters: obj(p.letters),
@@ -934,15 +945,9 @@ export function mergeSnapshot(local, imported, opts = {}) {
     P.lifetime = sparseLifetime(lifetime);
   }
   const out = foldShared(P, L, remotes, { deviceId: "", now: opts.now, epoch, localStale });
-  /* The totals of the person's own texts (engine/text-stats.js) stay on
-     the device, so toBlob does not carry them and the fold does not know
-     them. A backup file is this person's own file, so they are put back
-     by hand, as the missed words and pins are above: per text, the
-     record of more runs. */
-  for (const f of ["textStats", "textCh"]) {
-    const m = mergeTextTotals(L[f], I[f]);
-    if (Object.keys(m).length) out[f] = m; else delete out[f];
-  }
+  /* The totals of the person's own texts (engine/text-stats.js) are sums
+     like the works', so the fold above has them; only the time the past
+     was taken stays this device's. */
   if (str(L.textStatsAt) || str(I.textStatsAt)) out.textStatsAt = str(L.textStatsAt) || str(I.textStatsAt);
   /* The words missed in each text (release 488) are theirs alone too. */
   { const m = mergeTextMissed(L.textMissed, I.textMissed); if (Object.keys(m).length) out.textMissed = m; else delete out.textMissed; }
@@ -1056,6 +1061,24 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
     P.workCh = capped.workCh;
     const pasts = [L.worksPast, ...remotes.map((r) => r.worksPast)].filter((x) => x && typeof x === "object" && !Array.isArray(x));
     if (pasts.length) P.worksPast = pasts.reduce((a, b) => mergePast(a, b), {});
+  }
+  /* The totals of the person's own texts (release 490): the sums were
+     added by the caller; here a key is checked and the chapters are held
+     to their cap, the same on every device. The past is, per text, the
+     record of more runs. */
+  {
+    const textStats = {}, textCh = {};
+    for (const [k, v] of Object.entries(obj(P.textStats))) if (isTextId(k)) textStats[k] = v;
+    for (const [k, v] of Object.entries(obj(P.textCh))) if (isTextChKey(k)) textCh[k] = v;
+    const ids = Object.keys(textStats);
+    if (ids.length > TEXTS_PAST_CAP) {
+      const keep = new Set(ids.sort((a, b) => num(obj(textStats[b]).d1) - num(obj(textStats[a]).d1) || (a < b ? -1 : 1)).slice(0, TEXTS_PAST_CAP));
+      for (const k of Object.keys(textStats)) if (!keep.has(k)) delete textStats[k];
+    }
+    P.textStats = textStats;
+    P.textCh = capChapters(textCh);
+    const pasts = [L.textPast, ...remotes.map((r) => r.textPast)].filter((x) => x && typeof x === "object" && !Array.isArray(x));
+    if (pasts.length) P.textPast = pasts.reduce((a, b) => mergeTextPast(a, b), {});
   }
   /* The old XP (removed in schema 8): a local copy that has not
      migrated, or a lifetime carried over from it, loses it here, so no
@@ -1695,10 +1718,9 @@ export function comparable(profile) {
   delete p.sync;
   // Not shared by design: when THIS device last recorded keystrokes.
   delete p.modelAt;
-  /* Nor the totals of the person's own texts (engine/text-stats.js): they
-     stay on the device in this release. */
-  delete p.textStats;
-  delete p.textCh;
+  /* The totals of the person's own texts travel (release 490), as the
+     works' do. The time the past was taken, and the words missed in them,
+     stay on the device. */
   delete p.textStatsAt;
   delete p.textMissed;
   p.settings = without(p.settings, DEVICE_SETTINGS);

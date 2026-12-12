@@ -251,12 +251,15 @@ function paintLeftOff() {
 
 /* What the list shows, to tell whether a sync changed it. */
 let drawnSig = "";
-const listSig = (saved, here) => JSON.stringify(saved.map((it) => [it.id, it.title, !!it.forLesson, here.has(it.id), folderOf(it)]));
+const listSig = (saved, here) => JSON.stringify([saved.map((it) => [it.id, it.title, !!it.forLesson, here.has(it.id), folderOf(it)]), listRemoved().map((it) => it.id), listFolders()]);
 /* A sync can bring a text from another device, delete one, or mark one
    as kept here: the list is drawn again. */
 window.addEventListener("gt:synced", () => {
   if (listSig(listSaved(), deviceOnlyTexts()) === drawnSig) return;
   render();
+  /* A text removed or put back on another device (release 490) changes
+     the removed list too, which may be what is on show. */
+  if (viewOfHash() === "removed") paintRemoved();
 });
 
 /* The sample, shown on a first visit and not stored (release 191, the

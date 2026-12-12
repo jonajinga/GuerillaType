@@ -1289,9 +1289,10 @@ export function deleteSaved(id, { remember = true } = {}) {
   // Both copies: a deleted text is not kept as a way back.
   if (idbSupported()) { idbDelete(id).catch(() => {}); textsDb.deleteText(id).catch(() => {}); }
   /* A text in an account leaves a record of the delete, so it is deleted
-     on the account's other devices too (sync/keep-marks.js). A removed
-     text left that record when it was removed. */
-  if (live) noteGone("t", id);
+     on the account's other devices too (sync/keep-marks.js), and its words
+     leave the account. A text removed before release 490 left that record
+     when it was removed, and has no other. */
+  noteGone("t", id);
   /* The chapter reader's progress is not on the record. It lives on the
      PROFILE, under bookProgress["custom:<id>"], because a custom text
      read by chapter uses the library reader's storage exactly as a book
@@ -1323,6 +1324,15 @@ export function deleteSaved(id, { remember = true } = {}) {
   return true;
 }
 
+/* Is this text's record in an account (sync/keep-marks.js)? Only then does
+   its time matter to anyone. */
+function inAccount(id) {
+  try { return !!readKeep().own["t:" + id]; } catch { return false; }
+}
+/* A time, as ISO text, after `was` (a record's time, or none) and not
+   before `now`. */
+const laterThan = (was, now) => new Date(Math.max(now, (Date.parse(was) || 0) + 1)).toISOString();
+
 /* ── Remove and put back (release 485; plans/your-texts.md, "Edit,
    remove, export") ────────────────────────────────────────────────
    Remove takes a text off the list at once and keeps it, so it can be
@@ -1335,10 +1345,13 @@ export function deleteSaved(id, { remember = true } = {}) {
 
    Its place (the profile's bookProgress), its numbers and its lesson
    results are not touched: they go only when the text is deleted for
-   good (deleteSaved). With an account, removing does what deleting does
-   (noteGone): the account lets go of its copy, and its other devices
-   delete theirs. Putting back makes the account take it again as it
-   takes a new text (see restoreSaved).
+   good (deleteSaved). With an account (release 490), the text stays in it,
+   marked removed with the time, for its 30 days: its other devices move
+   it to their own Removed texts, Put back on any of them takes it back
+   on all, and deleting it for good, or the end of the 30 days, takes its
+   words out of the account (sync/keep.js). An account's note that the
+   text was deleted here, left by a removal before release 490, is
+   honored as it was (see restoreSaved).
 
    Every write is checked. The removed list is written first and the list
    second, so a browser that refuses either leaves the text where it was,
@@ -1349,6 +1362,9 @@ export function removeSaved(id, now = Date.now()) {
   if (at < 0) return null;
   const item = list[at];
   const rec = { ...item, removedAt: new Date(now).toISOString(), removedFrom: at };
+  /* In an account, the removal is a change of the record that beats every
+     earlier one, and its time is the time of the removal. */
+  if (inAccount(id)) rec.at = laterThan(item.at, now);
   const before = listRemoved();
   /* The bundled sample is marked dismissed at once, so it is not seeded
      again while it is removed or after. */
@@ -1363,7 +1379,11 @@ export function removeSaved(id, now = Date.now()) {
   }
   // The copy beside the words keeps the time too, so a cleared list cannot bring a removed text back (texts-move.js, recoverList).
   if (item.v === 2 && idbSupported()) textsDb.putRecord(rec).catch(() => {});
-  noteGone("t", id);
+  /* A text in an account stays there while it is removed (release 490),
+     marked with when it was removed, so the account's other devices move
+     it to their own Removed texts and a Put back anywhere takes it back
+     everywhere. Nothing is deleted until it is deleted for good. */
+  touched();
   return rec;
 }
 
@@ -1411,6 +1431,9 @@ export function restoreSaved(id, now = Date.now()) {
   if (item.folder) { const f = findFolder(item.folder); if (f) item.folder = f; else delete item.folder; }
   const stamp = putBackAt(id, now);
   if (stamp) item.at = stamp;
+  /* In an account, putting back is a change of the record that beats the
+     removal, so every device that heard of the removal takes it back. */
+  if (inAccount(id)) item.at = laterThan(new Date(Math.max(Date.parse(stamp) || 0, Date.parse(rec.at) || 0)).toISOString(), now);
   const list = listSaved();
   const place = Number.isInteger(removedFrom) ? Math.max(0, Math.min(list.length, removedFrom)) : 0;
   const marker = read(KEY_CUSTOM_SAMPLE, null);

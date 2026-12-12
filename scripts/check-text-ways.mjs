@@ -381,7 +381,7 @@ await seedTexts(p, [ONE, BOOK]);
   eq(after, before, "C. the place and every typed mark are exactly as they were");
   const prof = await profile(p);
   const runs = await sessionsOf(p, (s) => s.link && s.link.via === "passage");
-  chk(runs.length === 1 && runs[0].mode === "custom" && runs[0].link.customId === "c_one" && runs[0].tx === 1, "C. the run is recorded as a passage of this text, and counted", JSON.stringify(runs[0] && { mode: runs[0].mode, via: runs[0].link.via, tx: runs[0].tx }));
+  chk(runs.length === 1 && runs[0].mode === "custom" && runs[0].link.customId === "c_one" && runs[0].tx === 2, "C. the run is recorded as a passage of this text, and counted", JSON.stringify(runs[0] && { mode: runs[0].mode, via: runs[0].link.via, tx: runs[0].tx }));
   const tot = await p.evaluate(async () => { const { textTotals } = await import("/assets/js/engine/text-stats.js"); const { getActive } = await import("/assets/js/profiles.js"); return JSON.parse(JSON.stringify(textTotals(getActive(), "c_one"))); });
   chk(tot && tot.runs === 1 && tot.chapters.length === 0, "C. it counts toward the text's numbers and toward no chapter", JSON.stringify(tot && { runs: tot.runs, chapters: tot.chapters }));
   chk(!JSON.stringify(prof.textCh || {}).includes("c_one"), "C. …no chapter record was made");

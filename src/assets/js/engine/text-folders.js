@@ -9,12 +9,14 @@
    characters, its spaces trimmed and collapsed, and no two names are the
    same ignoring case.
 
-   Folders stay on this device for now. The record's `folder` is not one
-   of the fields the account takes (sync/keep.js, TEXT_FIELDS), and a
-   change of folder does not touch the record's time (`at`) or tell the
-   account, so nothing is sent and nothing a sync does removes it
-   (foldCopies copies the account's fields onto the local record and
-   leaves the rest). Release 11 carries folders to the account.
+   Folders go with the account (release 490). The record's `folder` is one
+   of the fields the account takes (sync/keep.js, TEXT_FIELDS), so a
+   change of folder sets the record's time (`at`) and tells the account;
+   the later record wins, as a title does. The list of folders is folded
+   between the devices too, empty ones and deleted ones included
+   (sync/keep-marks.js, noteFolder and noteFolderGone). The order Your
+   texts is shown in (KEY_CUSTOM_ORDER) is a preference of the device and
+   stays on it.
 
    Every write is checked, as the rest of the texts' writes are: a
    browser that refuses one gets `false`, and what was written before it
@@ -23,6 +25,7 @@
    its folder, or to none when the folder is gone by then. */
 
 import { read, write, remove, KEY_CUSTOM, KEY_CUSTOM_REMOVED, KEY_CUSTOM_FOLDERS } from "../storage.js";
+import { touched, noteFolder, noteFolderGone } from "../sync/keep-marks.js";
 
 export const FOLDER_NAME_MAX = 40;
 export const FOLDERS_MAX = 100;
@@ -90,13 +93,14 @@ export function addFolder(raw) {
   if (have) return { name: have, existed: true };
   if (folders.length >= FOLDERS_MAX) return "full";
   if (!writeFolders([...folders, name])) return false;
+  noteFolder(name);
   return { name };
 }
 
 /* Put a text in a folder, or in none (an empty name). The folder must
    exist. Resolves to the record, null for a text or folder that is not
    there, or false when the browser would not keep it. The record's time
-   is left alone: nothing about a folder goes to the account yet. */
+   is set, so the account takes the change. */
 export function setFolder(id, raw) {
   const list = read(KEY_CUSTOM, []);
   if (!Array.isArray(list)) return null;
@@ -107,9 +111,11 @@ export function setFolder(id, raw) {
   if (want && !name) return null;
   const next = { ...list[i] };
   if (name) next.folder = name; else delete next.folder;
+  next.at = new Date().toISOString();
   const copy = list.slice();
   copy[i] = next;
   if (!write(KEY_CUSTOM, copy)) return false;
+  touched();
   return next;
 }
 
@@ -118,10 +124,11 @@ export function setFolder(id, raw) {
    changed. */
 function remap(items, from, to) {
   let changed = false;
+  const at = new Date().toISOString();
   const out = (items || []).map((x) => {
     if (!x || typeof x !== "object" || folderKey(x.folder) !== folderKey(from) || !x.folder) return x;
     changed = true;
-    const next = { ...x };
+    const next = { ...x, at };
     if (to) next.folder = to; else delete next.folder;
     return next;
   });
@@ -153,6 +160,9 @@ export function renameFolder(from, raw) {
   if (live.changed && !write(KEY_CUSTOM, live.out)) { restore(before); return false; }
   if (gone.changed && !write(KEY_CUSTOM_REMOVED, gone.out)) { restore(before); return false; }
   if (!writeFolders(folders.map((f) => (f === old ? name : f)))) { restore(before); return false; }
+  if (folderKey(old) !== folderKey(name)) noteFolderGone(old);
+  noteFolder(name);
+  touched();
   return name;
 }
 
@@ -169,5 +179,7 @@ export function deleteFolder(from) {
   const live = remap(read(KEY_CUSTOM, []), old, "");
   if (live.changed && !write(KEY_CUSTOM, live.out)) { restore(before); return false; }
   if (!writeFolders(folders.filter((f) => f !== old))) { restore(before); return false; }
+  noteFolderGone(old);
+  touched();
   return true;
 }

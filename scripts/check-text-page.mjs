@@ -208,7 +208,7 @@ await typePage(p, BOOK.id, 0, 0);
 await openText(p, B, BOOK.id);
 const runs1 = await textRuns(p, BOOK.id);
 eq(runs1.length, 1, "D. one run is in the profile, with the text's id in its link");
-chk(runs1[0] && runs1[0].tx === 1 && !runs1[0].suspect, "D. …marked as counted", JSON.stringify(runs1));
+chk(runs1[0] && runs1[0].tx === 2 && !runs1[0].suspect, "D. …marked as counted live", JSON.stringify(runs1));
 const prof1 = await profile(p);
 eq(prof1.textStats[BOOK.id].n, 1, "D. p.textStats has the text with one run");
 chk(!!prof1.textCh[`${BOOK.id}#0`], "D. …and the chapter");
@@ -240,9 +240,9 @@ const sent = await p.evaluate(async () => {
   const prof = getActive();
   const blob = m.toBlob(prof, "gate-device");
   const dump = JSON.stringify(blob);
-  return { has: !!(prof.textStats && prof.textCh), leaks: /textStats|textCh|textStatsAt/.test(dump), cmp: /textStats|textCh|textStatsAt/.test(JSON.stringify(m.comparable(prof))) };
+  return { has: !!(prof.textStats && prof.textCh), leaks: /textStatsAt/.test(dump), own: !!(blob.own && blob.own.textStats), cmp: /textStatsAt/.test(JSON.stringify(m.comparable(prof))) };
 });
-eq(sent, { has: true, leaks: false, cmp: false }, "D. the totals are in the profile and out of toBlob and comparable");
+eq(sent, { has: true, leaks: false, own: true, cmp: false }, "D. the totals are in the profile and in what sync sends as this device's part (release 490), and the time the past was taken is not");
 
 console.log("\n## E. Speed by chapter, and the contents marks");
 await openText(p, B, BOOK.id);
@@ -280,7 +280,7 @@ await p.evaluate(async (id) => {
     const entry = { wpm: 10, acc: 90, chars: 200, errors: 20, ms: 240000 };
     addTextRun(pr, entry, { bookSlug: "custom:" + id, bookCh: 0 });
     pr.sessions = [{ ...entry, at: new Date().toISOString(), link: { v: 1, bookSlug: "custom:" + id, bookCh: 0 } }, ...(pr.sessions || [])];
-    pr.sessions[0].tx = 1;
+    pr.sessions[0].tx = 2;
     return pr;
   });
 }, ONE.id);
@@ -403,7 +403,7 @@ await p.evaluate(async (id) => {
   const at = new Date().toISOString();
   const mk = (wpm, ch, link, extra = {}) => ({ at, wpm, acc: 96, chars: 100, errors: 4, ms: 24000, link: { v: 1, ...link }, ...extra });
   updateActive((pr) => {
-    delete pr.textStats; delete pr.textCh; delete pr.textStatsAt;
+    delete pr.textStats; delete pr.textCh; delete pr.textStatsAt; delete pr.textPast;
     pr.sessions = [
       mk(40, 0, { bookSlug: "custom:" + id, bookCh: 0 }),
       mk(60, 1, { bookSlug: "custom:" + id, bookCh: 1 }),
@@ -418,13 +418,13 @@ await p.evaluate(async (id) => {
 await p.reload({ waitUntil: "domcontentloaded" });
 await p.waitForTimeout(800);
 const folded = await profile(p);
-eq([folded.textStats && folded.textStats[ONE.id] && folded.textStats[ONE.id].n, !!folded.textStatsAt], [2, true], "J. the two runs kept before are folded in, on the first load");
-chk(folded.sessions.filter((s) => s.link && s.link.bookSlug === "custom:" + ONE.id && !s.suspect).every((s) => s.tx === 1), "J. …each marked");
-chk(!folded.sessions.find((s) => s.link && s.link.customId === ONE.id).tx, "J. a word test is not counted");
-chk(!folded.sessions.find((s) => s.suspect).tx, "J. a flagged run is not counted");
+eq([folded.textPast && folded.textPast[ONE.id] && folded.textPast[ONE.id].n, !!folded.textStatsAt], [2, true], "J. the two runs kept before are taken into the past, on the first load");
+chk(!(folded.textStats && folded.textStats[ONE.id]), "J. …and are not in the live totals, which are the account's sums");
+chk(folded.sessions.find((s) => s.link && s.link.customId === ONE.id).tx === undefined, "J. a word test is not counted");
+chk(folded.sessions.find((s) => s.suspect).tx === undefined, "J. a flagged run is not counted");
 await p.reload({ waitUntil: "domcontentloaded" });
 await p.waitForTimeout(800);
-eq((await profile(p)).textStats[ONE.id].n, 2, "J. …and folded in once: a second load adds nothing");
+eq((await profile(p)).textPast[ONE.id].n, 2, "J. …and taken once: a second load adds nothing");
 await openText(p, B, ONE.id);
 chk(nearly((await numbers(p)).Speed.value, (40 + 60) / 2, 0.1), "J. the page shows them", (await numbers(p)).Speed.value);
 // A real word test is not counted.
@@ -432,7 +432,8 @@ await p.evaluate(async (id) => {
   const { setPlayConfig } = await import("/assets/js/engine/custom-text.js");
   setPlayConfig(id, { mode: "repeat", limit: { kind: "words", n: 4 }, filter: "" });
 }, ONE.id);
-const nBefore = (await profile(p)).textStats[ONE.id].n;
+const totalOf = async () => (await p.evaluate(async (id) => { const { getActive } = await import("/assets/js/profiles.js"); const { textTotals } = await import("/assets/js/engine/text-stats.js"); const t = textTotals(getActive(), id); return t ? t.runs : 0; }, ONE.id));
+const nBefore = await totalOf();
 const sBefore = (await profile(p)).sessions.length;
 await p.goto(`${B}/practice/?mode=custom&custom=${ONE.id}&cm=1`, { waitUntil: "domcontentloaded" });
 await p.waitForSelector("#tt-text .tt-char", { timeout: 30000 });
@@ -441,7 +442,7 @@ await p.focus("#tt-input").catch(() => {});
 await p.keyboard.type(await typingTarget(p), { delay: 70 });
 await p.waitForFunction(async (n) => { const { getActive } = await import("/assets/js/profiles.js"); return getActive().sessions.length > n; }, sBefore, { timeout: 30000 });
 await p.waitForTimeout(300);
-eq((await profile(p)).textStats[ONE.id].n, nBefore, "J. a word test typed for real is not counted");
+eq(await totalOf(), nBefore, "J. a word test typed for real is not counted");
 await ctx.close();
 
 // ══ K: 390 px ════════════════════════════════════════════════════
@@ -477,7 +478,7 @@ if (ACCOUNTS) {
   }, BOOK.id);
   await openText(p, B, BOOK.id);
   eq(await text(p, "#tp-here"), "On this device only", "L. signed in, a text the account keeps here says so");
-  chk(/100,000 characters/.test(await p.getAttribute("#tp-here", "data-tip")), "L. …with the reason in a tooltip", await p.getAttribute("#tp-here", "data-tip"));
+  chk(/2,000,000 characters/.test(await p.getAttribute("#tp-here", "data-tip")), "L. …with the reason in a tooltip", await p.getAttribute("#tp-here", "data-tip"));
 } else {
   console.log("  (the accounts build is not under test: the signed-in half is skipped)");
 }
