@@ -6,7 +6,8 @@
    out while it is empty: Waiting for you (GET /duels/waiting: a friend's duel
    or a rematch you have not typed, with Type), Your duels (your open
    duels, each with its speed, how many took it and passed it on, and
-   Copy link, or Type before it is typed), Your record (GET /duels/record:
+   Copy link, or Type before it is typed; then, from release 501, your
+   standing duels, "Beat 112 wpm on 25 words", with "Beaten 2/14"), Your record (GET /duels/record:
    a row for each person you dueled, written "3 to 1", yours first; a
    press opens the last ten results with them in a sheet, and, once you have
    typed one, a last row, Daily duels, written won of typed, "12/20") and
@@ -34,7 +35,7 @@
    one, an unknown code. */
 
 import { normalizeInvite } from "../social/invites.js";
-import { duelUrl, OPEN_DAYS } from "../social/open-duels.js";
+import { duelUrl, OPEN_DAYS, standingTitle, beatenText } from "../social/open-duels.js";
 import { signedInHandle } from "../social/add-friend.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { qrSvg } from "../og/qr.js";
@@ -159,8 +160,22 @@ export function takenText(m) {
   const said = joinLine(taken ? `Taken ${taken}` : "", passed ? `passed on ${passed}` : "");
   return joinLine(said || "Not taken yet", m.listed === false ? "not listed" : "");
 }
-function mineRows(mine) {
-  part("od-mine-box", "od-mine", (mine || []).map((m) => {
+/* A standing duel of yours (release 501, D10): "Beat 112 wpm on 25 words",
+   with "Beaten 2/14" under it, and Copy link. It has no closing day. */
+function standingRow(m) {
+  const { li, acts } = textRow({ name: standingTitle(m, speed(m.wpm)), sub: beatenText(m), href: `/d/${encodeURIComponent(m.code)}` });
+  li.classList.add("od-mine", "od-standing");
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "btn";
+  b.textContent = "Copy link";
+  b.addEventListener("click", () => copyOwn(m.code));
+  acts.append(b);
+  return li;
+}
+function mineRows(mine, standing) {
+  const own = (Array.isArray(standing) ? standing : []).filter((m) => m && typeof m.code === "string").map(standingRow);
+  part("od-mine-box", "od-mine", [...(mine || []).map((m) => {
     const typed = `/practice/?open=${encodeURIComponent(m.code)}`;
     const { li, acts } = m.made
       ? textRow({ name: joinLine(speed(m.wpm), testName(m)), sub: takenText(m), href: `/d/${encodeURIComponent(m.code)}` })
@@ -181,7 +196,7 @@ function mineRows(mine) {
       acts.append(a);
     }
     return li;
-  }));
+  }), ...own]);
 }
 
 /* Waiting for you: "Round 2 of 3 · 25 words", "Rematch · 25 words". */
@@ -337,7 +352,7 @@ async function listView() {
     }
     if (mine !== seq) return;
     rows = Array.isArray(r && r.duels) ? r.duels : [];
-    mineRows(r && r.mine);
+    mineRows(r && r.mine, r && r.standing);
     const tests = [...new Set(rows.map(testKind))];
     pop.setOptions([{ value: "", label: "Any test" }, ...tests.map((t) => ({ value: t, label: t }))]);
     if (test && !tests.includes(test)) { test = ""; }
@@ -373,30 +388,34 @@ function makerView(d) {
     return;
   }
   const url = duelUrl(d.code, location.origin);
-  show(`Your open duel: ${speed(d.maker.wpm)}`, d.ended ? "It has closed." : `Anyone with its link can take it until ${day(d.endsAt)}.`);
+  if (d.standing) show(`Your standing duel: ${speed(d.maker.wpm)}`, `${standingTitle({ words: wordsOfBoard(d.board) }, speed(d.maker.wpm))}. Anyone with its link can take it, and a faster best of yours replaces it.`);
+  else show(`Your open duel: ${speed(d.maker.wpm)}`, d.ended ? "It has closed." : `Anyone with its link can take it until ${day(d.endsAt)}.`);
   fromLine(d);
   /* How far it went: the duels made from it by Pass it on. */
   if (Number(d.passedOn) > 0) { $("od-passed").textContent = String(d.passedOn); $("od-passed-box").hidden = false; }
   if (!d.ended) {
-    /* On the list, or taken off it with its link kept. */
-    const box = $("od-listed-box"), sw = $("od-listed"), note = $("od-listed-note");
-    const paintNote = () => {
-      note.textContent = d.listing === false ? "List my open duels is off in Settings, under Privacy, so none of your open duels is on the list. Its link works all the same."
-        : sw.checked ? "Anyone can find it on the list of open duels, newest first." : "It is off the list. Its link still works.";
-    };
-    box.hidden = false;
-    sw.checked = d.listed !== false;
-    paintNote();
-    sw.addEventListener("change", async () => {
-      const want = sw.checked;
-      sw.disabled = true;
-      try { await (await api()).setOpenDuelListed(d.code, want); paintNote(); }
-      catch (e) { sw.checked = !want; status((await api()).inboxErrorText(e)); }
-      finally { sw.disabled = false; }
-    });
+    /* On the list, or taken off it with its link kept. A standing duel is
+       never on the list. */
+    if (!d.standing) {
+      const box = $("od-listed-box"), sw = $("od-listed"), note = $("od-listed-note");
+      const paintNote = () => {
+        note.textContent = d.listing === false ? "List my open duels is off in Settings, under Privacy, so none of your open duels is on the list. Its link works all the same."
+          : sw.checked ? "Anyone can find it on the list of open duels, newest first." : "It is off the list. Its link still works.";
+      };
+      box.hidden = false;
+      sw.checked = d.listed !== false;
+      paintNote();
+      sw.addEventListener("change", async () => {
+        const want = sw.checked;
+        sw.disabled = true;
+        try { await (await api()).setOpenDuelListed(d.code, want); paintNote(); }
+        catch (e) { sw.checked = !want; status((await api()).inboxErrorText(e)); }
+        finally { sw.disabled = false; }
+      });
+    }
     $("od-share").hidden = false;
     $("od-qr").innerHTML = qrSvg(url, { size: 200, ink: "#111111", paper: "#FFFFFF", margin: 4 });
-    const text = `Beat my ${speed(d.maker.wpm)} on GuerillaType.`;
+    const text = d.standing ? `Beat my best, ${speed(d.maker.wpm)} on ${wordsOfBoard(d.board)} words, on GuerillaType.` : `Beat my ${speed(d.maker.wpm)} on GuerillaType.`;
     $("od-share-btn").addEventListener("click", async () => {
       if (navigator.share) { try { await navigator.share({ title: "GuerillaType", text, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
       $("od-copy").click();

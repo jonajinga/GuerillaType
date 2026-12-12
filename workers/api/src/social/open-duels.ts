@@ -106,18 +106,18 @@ export async function ensureOpenDuels(env: Env): Promise<void> {
   made = true;
 }
 
-type Row = { code: string; maker_id: string; board: string; seed: number; maker_wpm: number | null; maker_acc: number | null; maker_at: string | null; created_at: string; ends_at: string; handle: string; told_takers: number; told_at: string | null; parent: string | null; words: string | null };
+export type Row = { code: string; maker_id: string; board: string; seed: number; maker_wpm: number | null; maker_acc: number | null; maker_at: string | null; created_at: string; ends_at: string; handle: string; told_takers: number; told_at: string | null; parent: string | null; words: string | null };
 /* The length of a duel's text, from its board: a quote's own board has
    the quote's own count (release 500, D9). */
-const wordsOf = (board: string): number => {
+export const wordsOf = (board: string): number => {
   if (isQuoteBoard(board)) return rankedText(board, 0).split(" ").length;
   return (boardSpec(board) as { words?: number } | null)?.words || 25;
 };
 /* `quote: true` beside a duel's `words` when its board is a quote, so a
    page names it a quote and not only a count. */
 const quoteOf = (board: string): { quote?: true } => (isQuoteBoard(board) ? { quote: true } : {});
-const gone = () => new HttpError(404, "no_duel", "That duel is not open. It may have ended.");
-const badWords = () => new HttpError(400, "bad_words", "That run cannot be a duel.");
+export const gone = () => new HttpError(404, "no_duel", "That duel is not open. It may have ended.");
+export const badWords = () => new HttpError(400, "bad_words", "That run cannot be a duel.");
 
 /* The text a replay of this duel's run is checked against, or undefined
    for the board's own text for its seed. Wherever a duel's text is built
@@ -125,16 +125,35 @@ const badWords = () => new HttpError(400, "bad_words", "That run cannot be a due
    is the one the service built from numbers it validated (duelText). */
 const targetOf = (d: { words: string | null }): string | undefined => duelText(d) ?? undefined;
 
-async function rowOf(env: Env, code: string): Promise<Row | null> {
+export async function rowOf(env: Env, code: string): Promise<Row | null> {
   const c = normalizeInvite(code);
   if (!c) return null;
   return env.DB.prepare(
     `SELECT d.*, u.handle FROM open_duels d JOIN users u ON u.id = d.maker_id WHERE d.code = ?`,
   ).bind(c).first<Row>();
 }
-const blockedEither = async (env: Env, a: string, b: string) => !!(await env.DB.prepare(
+export const blockedEither = async (env: Env, a: string, b: string) => !!(await env.DB.prepare(
   `SELECT 1 FROM blocks WHERE (user_id = ? AND blocked_id = ?) OR (user_id = ? AND blocked_id = ?)`,
 ).bind(a, b, b, a).first());
+
+/* A request's JSON body as an object, or {} when it has none. */
+export async function readRawBody(request: Request): Promise<Record<string, unknown>> {
+  const bytes = await readBodyCapped(request, MAX_LOG_CHARS + 1024, "Too much to send.");
+  let raw: Record<string, unknown> = {};
+  if (bytes.byteLength) {
+    try { raw = JSON.parse(new TextDecoder().decode(bytes)); } catch { raw = {}; }
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) raw = {};
+  }
+  return raw;
+}
+/* The text of a body { list, words }: its list is checked first (409), then
+   its words must be a plain words run of the site's own list (400). */
+export function typedText(raw: Record<string, unknown>): string {
+  checkList(raw.list);
+  const text = textOfNumbers(raw.words);
+  if (!text) throw badWords();
+  return text;
+}
 
 export async function make(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
@@ -147,17 +166,10 @@ export async function make(request: Request, env: Env, ctx: ExecutionContext): P
      the site's own list (engine/duel-words.js, whose version `list` names),
      with its keystroke log. */
   let board = DUEL_BOARD;
-  const bytes = await readBodyCapped(request, MAX_LOG_CHARS + 1024, "Too much to send.");
-  let raw: Record<string, unknown> = {};
-  if (bytes.byteLength) {
-    try { raw = JSON.parse(new TextDecoder().decode(bytes)); } catch { raw = {}; }
-    if (!raw || typeof raw !== "object" || Array.isArray(raw)) raw = {};
-  }
+  const raw = await readRawBody(request);
   const typed = raw.words !== undefined;
-  if (typed) checkList(raw.list);
-  const text = typed ? textOfNumbers(raw.words) : null;
+  const text = typed ? typedText(raw) : null;
   if (typed) {
-    if (!text) throw badWords();
     board = boardOfNumbers(raw.words)!;
   } else if (raw.board !== undefined) {
     /* A quote's own board (release 500, D9) as well as a length. */
@@ -168,7 +180,7 @@ export async function make(request: Request, env: Env, ctx: ExecutionContext): P
      can be made from: the frozen quote, whatever the seed. */
   const quoteRun = !typed && raw.log !== undefined;
   if (quoteRun && !isQuoteBoard(raw.board)) throw badWords();
-  const live = await env.DB.prepare(`SELECT COUNT(*) AS n FROM open_duels WHERE maker_id = ? AND ends_at > ?`).bind(user.id, nowIso()).first<{ n: number }>();
+  const live = await env.DB.prepare(`SELECT COUNT(*) AS n FROM open_duels WHERE maker_id = ? AND ends_at > ? AND standing = 0`).bind(user.id, nowIso()).first<{ n: number }>();
   if ((live?.n ?? 0) >= MAX_OPEN) throw new HttpError(409, "too_many", `You can have ${MAX_OPEN} open duels at a time.`);
   /* The run just typed (D5): replayed against the text the numbers
      build, and kept as the maker's run, so the duel is made already
@@ -204,13 +216,13 @@ export async function make(request: Request, env: Env, ctx: ExecutionContext): P
 async function view(env: Env, d: Row, viewer: string) {
   const now = nowIso();
   const mine = viewer === d.maker_id;
-  const ended = d.ends_at <= now;
+  const ended = !d.standing && d.ends_at <= now;
   const own = viewer && !mine
     ? await env.DB.prepare(`SELECT wpm, acc FROM open_duel_runs WHERE code = ? AND user_id = ?`).bind(d.code, viewer).first<{ wpm: number; acc: number }>()
     : null;
   const pics = await picturesFor(env, viewer || d.maker_id, [d.handle]);
   const out: Record<string, unknown> = {
-    id: d.code, code: d.code, board: d.board, seed: d.seed, endsAt: d.ends_at, ended,
+    id: d.code, code: d.code, board: d.board, seed: d.seed, ...(d.standing ? { standing: true } : { endsAt: d.ends_at }), ended,
     mine, made: !!d.maker_at,
     maker: { handle: d.handle, pic: pics.get(d.handle) ?? null, wpm: d.maker_wpm, acc: d.maker_acc },
     me: own ? { wpm: own.wpm, acc: own.acc } : null,
@@ -282,7 +294,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   const r = await env.DB.prepare(
     `SELECT d.code, d.board, d.maker_wpm AS wpm, d.maker_at AS at, d.ends_at AS endsAt, u.handle, u.pic
        FROM open_duels d JOIN users u ON u.id = d.maker_id
-      WHERE d.maker_at IS NOT NULL AND d.ends_at > ?1 AND d.maker_id != ?2
+      WHERE d.maker_at IS NOT NULL AND d.ends_at > ?1 AND d.maker_id != ?2 AND d.standing = 0
         AND ${notOptedOut("d.maker_id", "open_duels_listed")}
         AND NOT EXISTS (SELECT 1 FROM open_duel_unlisted x WHERE x.code = d.code)
         AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?2 AND b.blocked_id = d.maker_id) OR (b.user_id = d.maker_id AND b.blocked_id = ?2))
@@ -303,14 +315,38 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
                   AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?1 AND b.blocked_id = r.user_id) OR (b.user_id = r.user_id AND b.blocked_id = ?1))) AS takers,
               (SELECT COUNT(*) FROM open_duels c WHERE c.parent = d.code
                   AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?1 AND b.blocked_id = c.maker_id) OR (b.user_id = c.maker_id AND b.blocked_id = ?1))) AS passed
-         FROM open_duels d WHERE d.maker_id = ?1 AND d.ends_at > ?2 ORDER BY d.created_at DESC LIMIT ${MAX_OPEN}`,
+         FROM open_duels d WHERE d.maker_id = ?1 AND d.ends_at > ?2 AND d.standing = 0 ORDER BY d.created_at DESC LIMIT ${MAX_OPEN}`,
     ).bind(viewer, nowIso()).all<{ code: string; board: string; wpm: number | null; at: string | null; endsAt: string; unlisted: number; takers: number; passed: number }>();
     mineRows = (m.results ?? []).map((x) => ({ code: x.code, words: wordsOf(x.board), wpm: x.wpm, made: !!x.at, endsAt: x.endsAt, ...quoteOf(x.board), listed: !x.unlisted && !off, takers: x.takers ?? 0, passedOn: x.passed ?? 0 }));
   }
   return json({
     duels: (r.results ?? []).map((x) => ({ code: x.code, handle: x.handle, pic: x.pic || null, wpm: x.wpm, words: wordsOf(x.board), ...quoteOf(x.board), at: x.at, endsAt: x.endsAt })),
     mine: mineRows,
+    /* Your standing duels (release 501), apart from the open ones. */
+    standing: viewer ? await standingFor(env, viewer, viewer) : [],
   }, request, env, { headers: NO_STORE });
+}
+
+/* One person's standing duels (D10, release 501; standing-duels.ts), for
+   `viewer` (or "" for no one): { code, words, wpm, takers, beaten }, the
+   shortest test first. `takers` is the counted runs on it and `beaten`
+   those faster than its maker's, both without anyone a block stands
+   between the viewer and. Typed by its maker, since a standing duel is
+   made already typed. */
+export async function standingFor(env: Env, maker: string, viewer: string): Promise<{ code: string; words: number; wpm: number; takers: number; beaten: number }[]> {
+  const r = await env.DB.prepare(
+    `SELECT d.code, d.board, d.maker_wpm AS wpm,
+            (SELECT COUNT(*) FROM open_duel_runs r WHERE r.code = d.code
+                AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?2 AND b.blocked_id = r.user_id) OR (b.user_id = r.user_id AND b.blocked_id = ?2))) AS takers,
+            (SELECT COUNT(*) FROM open_duel_runs r WHERE r.code = d.code AND r.wpm > d.maker_wpm
+                AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?2 AND b.blocked_id = r.user_id) OR (b.user_id = r.user_id AND b.blocked_id = ?2))) AS beaten
+       FROM open_duels d
+      WHERE d.maker_id = ?1 AND d.standing = 1 AND d.maker_at IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?2 AND b.blocked_id = d.maker_id) OR (b.user_id = d.maker_id AND b.blocked_id = ?2))`,
+  ).bind(maker, viewer).all<{ code: string; board: string; wpm: number; takers: number; beaten: number }>();
+  return (r.results ?? [])
+    .map((x) => ({ code: x.code, words: wordsOf(x.board), wpm: x.wpm, takers: x.takers ?? 0, beaten: x.beaten ?? 0 }))
+    .sort((a, b) => a.words - b.words);
 }
 
 /* GET /duels/open/by/:handle (release 420, D8): one person's open duels as
@@ -327,11 +363,11 @@ export async function listBy(request: Request, env: Env, ctx: ExecutionContext, 
   if (viewer) await limitUser(env, viewer); else await limitClient(env, request);
   await Promise.all([ensureOpenDuels(env), ensureDefaults(env)]);
   const maker = await userIdByHandle(env, handle);
-  if (!maker) return json({ duels: [] }, request, env, { headers: NO_STORE });
+  if (!maker) return json({ duels: [], standing: [] }, request, env, { headers: NO_STORE });
   const r = await env.DB.prepare(
     `SELECT d.code, d.board, d.maker_wpm AS wpm, d.maker_at AS at, d.ends_at AS endsAt
        FROM open_duels d
-      WHERE d.maker_id = ?1 AND d.maker_id != ?2 AND d.maker_at IS NOT NULL AND d.ends_at > ?3
+      WHERE d.maker_id = ?1 AND d.maker_id != ?2 AND d.maker_at IS NOT NULL AND d.ends_at > ?3 AND d.standing = 0
         AND ${notOptedOut("d.maker_id", "open_duels_listed")}
         AND NOT EXISTS (SELECT 1 FROM open_duel_unlisted x WHERE x.code = d.code)
         AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?2 AND b.blocked_id = d.maker_id) OR (b.user_id = d.maker_id AND b.blocked_id = ?2))
@@ -339,6 +375,8 @@ export async function listBy(request: Request, env: Env, ctx: ExecutionContext, 
   ).bind(maker, viewer, nowIso()).all<{ code: string; board: string; wpm: number; at: string; endsAt: string }>();
   return json({
     duels: (r.results ?? []).map((x) => ({ code: x.code, wpm: x.wpm, words: wordsOf(x.board), ...quoteOf(x.board), at: x.at, endsAt: x.endsAt })),
+    /* Standing duels (release 501) are not counted in the limit of three. */
+    standing: maker === viewer ? [] : await standingFor(env, maker, viewer),
   }, request, env, { headers: NO_STORE });
 }
 
@@ -481,7 +519,7 @@ export async function pass(request: Request, env: Env, ctx: ExecutionContext, co
     `SELECT r.wpm, r.acc, r.at, l.log FROM open_duel_runs r JOIN open_duel_run_logs l ON l.code = r.code AND l.user_id = r.user_id WHERE r.code = ? AND r.user_id = ?`,
   ).bind(d.code, user.id).first<{ wpm: number; acc: number; at: string; log: string }>();
   if (!mine) throw new HttpError(404, "not_passable", "Only a run that was counted can be passed on.");
-  const live = await env.DB.prepare(`SELECT COUNT(*) AS n FROM open_duels WHERE maker_id = ? AND ends_at > ?`).bind(user.id, nowIso()).first<{ n: number }>();
+  const live = await env.DB.prepare(`SELECT COUNT(*) AS n FROM open_duels WHERE maker_id = ? AND ends_at > ? AND standing = 0`).bind(user.id, nowIso()).first<{ n: number }>();
   if ((live?.n ?? 0) >= MAX_OPEN) throw new HttpError(409, "too_many", `You can have ${MAX_OPEN} open duels at a time.`);
   const ends = isoIn(OPEN_DAYS * DAY_MS);
   for (let i = 0; i < 5; i++) {
@@ -554,7 +592,7 @@ export async function sweepOpenDuels(env: Env): Promise<void> {
   const now = nowIso();
   const gather = await env.DB.prepare(
     `SELECT d.code, d.maker_id, d.told_takers FROM open_duels d
-      WHERE d.ends_at > ?1 AND d.maker_at IS NOT NULL AND d.told_takers > 0
+      WHERE d.ends_at > ?1 AND d.standing = 0 AND d.maker_at IS NOT NULL AND d.told_takers > 0
         AND (d.told_at IS NULL OR d.told_at <= ?2)
         AND (SELECT COUNT(*) FROM open_duel_runs r WHERE r.code = d.code) > d.told_takers LIMIT 50`,
   ).bind(now, isoIn(-DAY_MS)).all<{ code: string; maker_id: string; told_takers: number }>();
@@ -573,7 +611,7 @@ export async function sweepOpenDuels(env: Env): Promise<void> {
     await putNotice(env, d.maker_id, d.maker_id, "open_duel_more", { more: fresh.length, best: { handle: best.handle, wpm: best.wpm } }, d.code);
   }
   const r = await env.DB.prepare(
-    `SELECT code, maker_id FROM open_duels WHERE ends_at <= ? AND told = 0 AND maker_at IS NOT NULL LIMIT 50`,
+    `SELECT code, maker_id FROM open_duels WHERE ends_at <= ? AND standing = 0 AND told = 0 AND maker_at IS NOT NULL LIMIT 50`,
   ).bind(now).all<{ code: string; maker_id: string }>();
   for (const d of r.results ?? []) {
     const best = await env.DB.prepare(
@@ -583,5 +621,5 @@ export async function sweepOpenDuels(env: Env): Promise<void> {
     await env.DB.prepare(`UPDATE open_duels SET told = 1 WHERE code = ?`).bind(d.code).run();
     await putNotice(env, d.maker_id, d.maker_id, "open_duel", { takers: n?.n ?? 0, best: best ? { handle: best.handle, wpm: best.wpm } : null }, d.code);
   }
-  await env.DB.prepare(`DELETE FROM open_duels WHERE ends_at < ?`).bind(isoIn(-30 * DAY_MS)).run();
+  await env.DB.prepare(`DELETE FROM open_duels WHERE ends_at < ? AND standing = 0`).bind(isoIn(-30 * DAY_MS)).run();
 }
