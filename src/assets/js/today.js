@@ -1,7 +1,9 @@
 /* Today's picks (src/_data/dailyPicks.js; release 27), on their own
    page, /today/ (src/today.njk), since 14 November 2026: a book, a
-   passage, a fact and a speech, the same for everyone, by the date in
-   UTC. One small file for the month, /data/daily/<MM>.json. Each row
+   passage, a fact and a speech, the same for everyone on a date, which
+   is the reader's own: the day changes at the reader's midnight, and On
+   this day agrees with it (the owner, December 12, 2026;
+   plans/todays-picks.md, decision 1). One small file for the month, /data/daily/<MM>.json. Each row
    keeps its kind's list as its address until the day's pick is known;
    then the row opens the pick, names it on its second line and gives
    its length and typing time on its third, lines that held their room
@@ -18,9 +20,15 @@ import { typeTime, typeShort, typeTip, DEFAULT_WPM } from "./util/time-text.js";
 
 /* The day's entry in a month's list: { book, passage, fact, speech }. */
 export function pickOf(days, date) {
-  return Array.isArray(days) ? days[date.getUTCDate() - 1] || null : null;
+  return Array.isArray(days) ? days[date.getDate() - 1] || null : null;
 }
-export const monthFile = (date) => `/data/daily/${String(date.getUTCMonth() + 1).padStart(2, "0")}.json`;
+export const monthFile = (date) => `/data/daily/${String(date.getMonth() + 1).padStart(2, "0")}.json`;
+
+/* The date under the title, in the reader's own day: "Saturday,
+   December 12" (plans/copy.md: the month's name, then the day). */
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+export const dateLine = (date) => `${WEEKDAYS[date.getDay()]}, ${MONTHS[date.getMonth()]} ${date.getDate()}`;
 
 /* On this day (release 99): a speech given on the reader's own date, in
    any year; with none, the nearest within three days ("This week in
@@ -59,6 +67,9 @@ export function authorDayLine(x) {
 }
 
 const el = typeof document !== "undefined" ? document.getElementById("today") : null;
+/* One moment for the whole page, so the date, the picks and On this day
+   are one day even when the page is opened at midnight. */
+const NOW = new Date();
 
 async function onThisDay(set) {
   const a = document.getElementById("today-onthisday");
@@ -66,7 +77,7 @@ async function onThisDay(set) {
   try {
     const res = await fetch("/data/on-this-day.json", { headers: { accept: "application/json" } });
     if (!res.ok) return;
-    const x = onThisDayPick(await res.json(), new Date());
+    const x = onThisDayPick(await res.json(), NOW);
     if (!x) {
       const line = a.querySelector("[data-today-pick]");
       if (line) line.textContent = "No speech in the library was given this week.";
@@ -95,6 +106,8 @@ async function onThisDay(set) {
 }
 
 if (el) {
+  const dateEl = document.getElementById("today-date");
+  if (dateEl) dateEl.textContent = dateLine(NOW);
   const set = (id, href, parts, size) => {
     const a = document.getElementById(id);
     const line = a && a.querySelector("[data-today-pick]");
@@ -128,7 +141,7 @@ if (el) {
   };
   const load = async () => {
     try {
-      const now = new Date();
+      const now = NOW;
       const res = await fetch(monthFile(now), { headers: { accept: "application/json" } });
       if (!res.ok) return;
       const t = pickOf(await res.json(), now);
@@ -138,7 +151,9 @@ if (el) {
       const whole = document.getElementById("today-book-whole");
       if (whole) whole.href = `/library/${slug}/`;
       set("today-passage", `/practice/?mode=quote&qid=${encodeURIComponent(t.passage.id)}`, [t.passage.author, t.passage.from && { title: t.passage.from }], t.passage);
-      set("today-fact", `/read/?fact=${encodeURIComponent(t.fact.id)}`, [t.fact.topic], t.fact);
+      /* The fact's first sentence, and the fact ready to type, as every
+         pick is (plans/todays-picks.md, fault 5). */
+      set("today-fact", `/practice/?book=fact:${encodeURIComponent(t.fact.id)}`, [t.fact.first || t.fact.topic], t.fact);
       /* A speech that fits is typed whole (its one page); a longer one,
          one paragraph of it. */
       const sp = t.speech, sslug = encodeURIComponent(sp.slug);

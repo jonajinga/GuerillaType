@@ -845,7 +845,7 @@
  },
  "/today/": {
   "title": "Today's book, passage, fact, and speech",
-  "description": "Read or type today's book, passage, fact, speech, and daily text, the same for everyone and new each day at midnight UTC."
+  "description": "Type today's book, passage, fact, speech, and daily text, the same for everyone, with new picks each day at your own midnight."
  },
  "/tongue-twisters/": {
   "title": "Tongue twisters",

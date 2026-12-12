@@ -3,7 +3,8 @@
    the year, the same for everyone. One file per month,
    /data/daily/<MM>.json (src/daily-data.njk), each a list of that
    month's days; assets/js/today.js reads the month's file and shows the
-   entry of the day, by the date in UTC.
+   entry of the day, by the reader's own date (the owner, December 12,
+   2026).
 
    Each pick is short enough to type at one sitting (the owner's
    decisions of 14 November 2026): at most MAX_WORDS words, as
@@ -14,6 +15,13 @@
    as one paragraph of it in the same way, with a link to the whole
    speech; a passage or a fact that does not fit is left out. Each pick carries its words and
    characters, so /today/ shows its length and its typing time.
+
+   A fact has no title, so its row shows its first sentence, whole
+   (`first`). The row keeps room for three lines on a phone, so the
+   day's fact is dealt from the facts whose first sentence is at most
+   FACT_LINE characters, which fit that room at 390 px (check-today
+   measures every one). Dealing is not filtering: every fact stays in the
+   Library, and no text is changed.
 
    Each kind is put in a fixed shuffled order and dealt out a day at a
    time, so nothing comes twice in a year while a kind has 366 items or
@@ -39,6 +47,9 @@ import { FRONT, BACK, open } from "../../scripts/lib/book-lines.mjs";
 const MAX_WORDS = 400;
 /* A book's passage is a real passage: no shorter than this. */
 const MIN_PASSAGE_WORDS = 80;
+/* The longest first sentence a fact's row shows, in characters. */
+const FACT_LINE = 72;
+const firstSentence = (text) => (String(text).match(/^.*?[.!?]["”’)]*(?=\s|$)/) || [String(text)])[0];
 const fits = (words, chars) => words <= MAX_WORDS && chars <= MAX_WORDS * 5;
 
 const DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -113,7 +124,7 @@ function load() {
     if (at) B.push({ b, at });
   }
   const P = dealt(quotes.filter((q) => q.opening && fits(countWords(q.text), q.text.length)), (q) => q.id, 23);
-  const F = dealt(facts.list.filter((f) => fits(countWords(f.text), f.text.length)), (f) => f.id, 37);
+  const F = dealt(facts.list.filter((f) => fits(countWords(f.text), f.text.length) && firstSentence(f.text).length <= FACT_LINE), (f) => f.id, 37);
   const S = dealt(speeches, (x) => x.slug, 41).map((x) => ({ s: x, at: speechPick(x) })).filter((x) => x.at);
   if (!B.length || !P.length || !F.length || !S.length) return [];
   const months = [];
@@ -125,7 +136,7 @@ function load() {
       days.push({
         book: { slug: b.slug, title: b.title, author: b.author, ch: at.ch, p: at.p, words: at.words, chars: at.chars },
         passage: { id: p.id, author: p.author || "", from: p.source || "", words: countWords(p.text), chars: p.text.length },
-        fact: { id: f.id, topic: topicName(f.topic), words: countWords(f.text), chars: f.text.length },
+        fact: { id: f.id, topic: topicName(f.topic), first: firstSentence(f.text), words: countWords(f.text), chars: f.text.length },
         speech: { slug: s.slug, title: s.title, author: s.author, whole: sp.whole, ch: sp.ch, ...(sp.whole ? {} : { p: sp.p }), words: sp.words, chars: sp.chars },
       });
     }
@@ -136,6 +147,8 @@ function load() {
      onThisDay.js). A named export would make Eleventy read the whole
      module instead. */
   Object.defineProperty(months, "speechPick", { value: speechPick });
+  Object.defineProperty(months, "factLine", { value: FACT_LINE });
+  Object.defineProperty(months, "firstSentence", { value: firstSentence });
   return Object.defineProperty(months, "maxWords", { value: MAX_WORDS });
 }
 
