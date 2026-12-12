@@ -51,7 +51,7 @@ Use this mode when you want a defined finish line rather than a clock.
 
 ### Quote
 
-{% if held.passages %}Type a curated literary quote. Lengths: short (under 80 characters), medium (under 200), long (under 400), very long, or any. **Very long** is a passage of 400 to about 2,000 characters from a book, a story or a speech on this site, chosen to read well on its own; **any** is a short, medium or long quote.{% else %}Type a curated literary quote. Lengths: short (under 80 characters), medium (under 200), long (under 400), or any.{% endif %} One quote a day is the same for everyone: Today's quote, in the Practice menu.
+{% if held.passages %}Type a curated literary quote. Lengths: short (under 80 characters), medium (under 200), long (under 400), very long, or any. **Very long** is a passage of 400 to about 2,000 characters from a book, a story or a speech on this site, chosen to read well on its own; **any** is a short, medium or long quote.{% else %}Type a curated literary quote. Lengths: short (under 80 characters), medium (under 200), long (under 400), or any.{% endif %} One quote a day is the same for everyone: Today's quote, in the Practice menu and on the [Today](/today/) page. It changes at your own midnight.
 
 **Previous quote** and **Next quote** sit beside Restart, and on a phone in a row over the quote. Previous quote goes back through the quotes you have had in this tab, and Next quote goes on again; past the newest, Next quote picks a new one of the length you chose, as Restart does. The card's Next quote does the same, and Details has Previous quote.
 

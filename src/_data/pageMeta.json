@@ -93,9 +93,13 @@
   "title": "Famous letters to type",
   "description": "Type famous public-domain letters, from Lincoln, Keats, Darwin, and Jane Austen among others, each one whole as it was written."
  },
- "/custom/": {
+ "/texts/": {
   "title": "Your texts",
   "description": "Type your own texts by pasting a chapter or adding a Word, EPUB, PDF, Markdown, or plain-text file, and whole books work by chapter or in short parts."
+ },
+ "/texts/add/": {
+  "title": "Add a text",
+  "description": "Add a text of your own to type: paste it, or add a Word, EPUB, PDF, Markdown or plain-text file. It stays in this browser."
  },
  "/d/": {
   "title": "Duels",
@@ -844,15 +848,15 @@
   "description": "Notes of thanks from typists, published only with their writers' permission, and a link to say thank you yourself."
  },
  "/today/": {
-  "title": "Today's book, passage, fact, and speech",
-  "description": "Read or type today's book, passage, fact, speech, and daily text, the same for everyone and new each day at midnight UTC."
+  "title": "Today's picks to type",
+  "description": "Type today's picks, the same for everyone: something short, a quote, verse, prose, a speech, and the daily text. New at your own midnight."
  },
  "/tongue-twisters/": {
   "title": "Tongue twisters",
   "description": "Read or type tongue twisters, all printed long ago, and filter them by sound, length, or whether you have typed them."
  },
  "/totals/": {
-  "title": "Everyone's totals",
+  "title": "Site stats",
   "description": "See what everyone has typed here together, in runs, characters, keystrokes, and time, for a day, week, month, year, or all time.",
   "accounts": true
  },

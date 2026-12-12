@@ -182,7 +182,7 @@ const CSS_ORDER = [
      others, so global.css keeps its budget and a page's own rules win. */
   "pages/apple.css",
   /* Your texts' uploader and saved lists (release 105 moved it out of
-     global.css): only /custom/ and Settings use it. */
+     global.css): only /texts/, /texts/add/ and Settings use it. */
   "pages/uploader.css",
   /* What's new's entries, and the stats page's and a public page's
      grid of days: out of global.css for its budget (release 112). */
@@ -328,7 +328,7 @@ const PAGE_BUNDLES = {
   /* The ranks page (release 211). */
   ranks: ["pages/apple.css", "pages/ranks.css"],
   /* The Coach (release 408). */
-  coach: ["pages/apple.css", "pages/coach.css"],
+  coach: ["pages/apple.css", "pages/coach.css", "pages/popup.css"],
   /* /leaderboards/ (release 22 gave it a sheet of its own). */
   /* Release 31: its Filters sheet is the list pages' (list-controls.css). */
   leaderboards: ["pages/apple.css", "pages/leaderboards.css", "pages/popup.css", "pages/profile.css", "pages/list-controls.css"],
@@ -378,7 +378,7 @@ const PAGE_BUNDLES = {
   article: ["pages/apple.css", "pages/article.css", "pages/guide-media.css", "pages/guide-wiki.css", "pages/site-pages.css"],
   notfound: ["pages/apple.css", "pages/404.css", "pages/site-pages.css"],
   /* The site's own pages that had no page partial (family G): privacy,
-     terms, Terrain, Why contribute and a shared run. Offline keeps none,
+     terms, Sitemap, Why contribute and a shared run. Offline keeps none,
      since the service worker keeps no page stylesheet for it. */
   site: ["pages/apple.css", "pages/article.css", "pages/site-pages.css"],
   /* A shared run (/r/) draws the results card, which the other site pages
@@ -421,7 +421,7 @@ const PAGE_CSS_RULES = [
   [/^\/settings\/([a-z-]+\/)?$/, "settings"],
   [/^\/highlights\/$/, "highlights"],
   [/^\/keyboard\/$/, "keyboard"],
-  [/^\/custom\/$/, "custom"],
+  [/^\/texts\/(add\/)?$/, "custom"],
   [/^\/contact\/$/, "contact"],
   [/^\/lessons\/$/, "lessons"],
   [/^\/drills\/$/, "drills"],

@@ -258,6 +258,9 @@ const DEFAULT_PREFERENCES = {
                          (release 221); off shows them sharp
        glarses           the results card hidden, the numbers in the console
        bestFireworks     a few seconds of fireworks on any new personal best
+       askCoach          the coach's field on /coach/, in the build with accounts
+                         (release 433); off, the field and every word of it
+                         leave the page and the account service is never asked
        coachCard         the Coaching section of the results card (release 408)
                          (fx/best-fireworks.js); never with reduced motion
        fpsLimit          0 (none) | 60 | 30 | 15: frames a second for the
@@ -281,6 +284,8 @@ const DEFAULT_PREFERENCES = {
   /* Ask the guide's button (plans/live-help.md, L1; help/switch.js), in
      the build with accounts. On. */
   helpButton: true,
+  /* The coach's field on /coach/ (release 433), in the build with accounts. On. */
+  askCoach: true,
 };
 
 /* One tolerant read of every cursor setting (util/cursor-look.js), for
@@ -356,7 +361,7 @@ export function testConfig(profile) {
    two decimal places"), and Fading key labels in release 312: a letter
    keeps its label until Stats shows the key is learned, so a beginner
    sees every label; a profile that chose Lowercase keeps it. */
-export const ON_BY_DEFAULT = Object.freeze({ statsSummary: true, breakReminder: "25", showDecimals: true, keyboardLabels: "fading", helpButton: true });
+export const ON_BY_DEFAULT = Object.freeze({ statsSummary: true, breakReminder: "25", showDecimals: true, keyboardLabels: "fading", helpButton: true, askCoach: true });
 export function withNewDefaults(p) {
   if (!p || typeof p !== "object" || !p.preferences || typeof p.preferences !== "object") return p;
   const at = (p.preferencesAt && typeof p.preferencesAt === "object") ? p.preferencesAt : {};
@@ -418,6 +423,8 @@ export function newProfile(name = "Default") {
     /* Endurance bests by length: { "t:1800": { wpm, acc, at } }
        (pages/endurance-run.js). */
     enduranceBests: {},
+    /* The day's picks typed (today/marks.js). */
+    todayPicks: {},
     /* The bests of the modes on /modes/ (release 114): { "proverb:standard":
        { wpm, acc, at } } (pages/puzzle-run.js); mental math's also hold
        ppm, the problems right a minute its best is judged by. */
@@ -450,6 +457,10 @@ export function newProfile(name = "Default") {
        a table per layout and kind of input, the last reading of each
        day, and the highest level reached. */
     skill: { tracks: {}, days: {}, peak: 0 },
+    /* The Coach (engine/coach/plan.js): what the person asked to work on,
+       the week's plan, and the last 12 weeks' results. A profile from
+       before has none, and every reader takes that as these defaults. */
+    coach: { aim: "auto", plan: null, log: [] },
   };
 }
 

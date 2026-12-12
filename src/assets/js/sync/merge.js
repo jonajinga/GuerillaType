@@ -62,6 +62,7 @@ import { upgradeCollection } from "../engine/collection-items.js";
 import { mergeLetters } from "../engine/letters.js";
 import { mergeDepot, emptyDepot, KITS_MAX } from "../engine/depot.js";
 import { GAME_FIELDS } from "../engine/missions.js";
+import { AIM_IDS } from "../engine/coach/kinds.js";
 import { TALLY_FIELDS } from "../engine/run-counts.js";
 import { DEEP_PREFERENCES, DROPPED_PARTS } from "../engine/pref-depth.js";
 import { cleanKeyboard } from "../keyboards/build.js";
@@ -662,6 +663,9 @@ export function toBlob(profile, deviceId, nowIso) {
     dailyChallenges: obj(p.dailyChallenges),
     yearText: obj(p.yearText),
     enduranceBests: obj(p.enduranceBests),
+    /* The marks of the day's picks (today/marks.js): the speed of the
+       fastest run of each pick typed, by its day and slot. */
+    todayPicks: obj(p.todayPicks),
     puzzleBests: obj(p.puzzleBests),
     sequenceBests: obj(p.sequenceBests),
     drillBests: obj(p.drillBests),
@@ -717,6 +721,10 @@ export function toBlob(profile, deviceId, nowIso) {
        each with the time it was joined or left. */
     dictionaryReview: obj(p.dictionaryReview),
     memberships: obj(p.memberships),
+
+    /* The Coach (release C2, engine/coach/plan.js): the aim, the week's
+       plan and the log of past weeks. Left out while it holds nothing. */
+    ...(emptyCoach(p.coach) ? {} : { coach: obj(p.coach) }),
 
     resets: obj(p.resets),
   };
@@ -1113,6 +1121,10 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   let yearText = obj(L.yearText);
   /* Endurance bests by length, { "t:1800": { wpm, acc, at } }: the faster. */
   let enduranceBests = obj(L.enduranceBests);
+  /* The day's picks typed, { "2026-12-12.short": { wpm, at } }
+     (today/marks.js): a pick typed on any device is marked, with the
+     faster of its runs. */
+  let todayPicks = obj(L.todayPicks);
   /* The bests of the modes on /modes/ (release 114), likewise; mental
      math's (keys "math:...") by problems right a minute, its `ppm`. */
   let puzzleBests = obj(L.puzzleBests);
@@ -1147,6 +1159,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
     dailies = mergeDailies(dailies, r.dailyChallenges);
     yearText = maxByField(yearText, r.yearText);
     enduranceBests = maxByField(enduranceBests, r.enduranceBests);
+    todayPicks = maxByField(todayPicks, r.todayPicks);
     puzzleBests = maxByField(puzzleBests, r.puzzleBests, puzzleRank);
     sequenceBests = maxByField(sequenceBests, r.sequenceBests, "rank");
     lessonBests = maxByField(lessonBests, r.lessonBests);
@@ -1171,6 +1184,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   P.dailyChallenges = dailies;
   P.yearText = yearText;
   P.enduranceBests = enduranceBests;
+  P.todayPicks = todayPicks;
   P.puzzleBests = puzzleBests;
   P.sequenceBests = sequenceBests;
   P.drillBests = drillBests;
@@ -1363,9 +1377,52 @@ const cleanRating = (e) => (e && typeof e === "object" && str(e.at) && isRating(
 const cleanFavorite = (f) => (f && typeof f === "object" && isQuoteId(f.id) && str(f.at) ? { id: f.id, at: str(f.at) } : null);
 const cleanItemFavorite = (f) => (f && typeof f === "object" && isItemKey(f.id) && str(f.at) ? { id: f.id, at: str(f.at) } : null);
 
+/* The Coach's stored state (release C2): { aim, plan, log }. The plan
+   with the newer week is kept, then the newer `made`, and the aim of the
+   side that holds it; the log is the union by week, newest first, 12 at
+   most. Nothing here is words a person typed: the shape is checked and
+   what does not fit is left out. */
+const COACH_LOG_WEEKS = 12;
+const isWeek = (w) => typeof w === "string" && /^\d{4}-\d{2}-\d{2}$/.test(w);
+const cleanCoachPlan = (x) => (x && typeof x === "object" && !Array.isArray(x) && isWeek(x.week) && Number.isFinite(x.made) && Array.isArray(x.steps) && x.steps.length >= 1 && x.steps.length <= 3 ? x : null);
+const cleanCoachLog = (x) => (x && typeof x === "object" && !Array.isArray(x) && isWeek(x.week) ? x : null);
+const cleanCoach = (c) => {
+  const o = c && typeof c === "object" && !Array.isArray(c) ? c : {};
+  return { aim: AIM_IDS.includes(o.aim) ? o.aim : "auto", plan: cleanCoachPlan(o.plan), log: arr(o.log).map(cleanCoachLog).filter(Boolean) };
+};
+function emptyCoach(c) {
+  if (!c || typeof c !== "object") return true;
+  const k = cleanCoach(c);
+  return k.aim === "auto" && !k.plan && !k.log.length;
+}
+const jsonOf = (x) => JSON.stringify(x);
+function foldCoach(sides) {
+  const all = sides.map(cleanCoach);
+  let best = null;
+  for (const c of all) {
+    if (!c.plan) continue;
+    if (!best) { best = c; continue; }
+    const a = best.plan, b = c.plan;
+    if (b.week > a.week || (b.week === a.week && (b.made > a.made || (b.made === a.made && jsonOf(c) > jsonOf(best))))) best = c;
+  }
+  /* With no plan anywhere, an aim somebody chose beats "auto"; between
+     two choices, the same one on every device. */
+  const aim = best ? best.aim : all.map((c) => c.aim).filter((x) => x !== "auto").sort()[0] || "auto";
+  const byWeek = new Map();
+  for (const c of all) for (const e of c.log) {
+    const have = byWeek.get(e.week);
+    if (!have || jsonOf(e) > jsonOf(have)) byWeek.set(e.week, e);
+  }
+  const log = [...byWeek.values()].sort((x, y) => y.week.localeCompare(x.week)).slice(0, COACH_LOG_WEEKS);
+  return { aim, plan: best ? best.plan : null, log };
+}
+
 function foldSocial(P, L, remotes, resets) {
   const all = [L, ...remotes];
   const put = (key, value, empty) => { if (empty) delete P[key]; else P[key] = value; };
+
+  const coach = foldCoach(all.map((s) => s.coach));
+  put("coach", coach, emptyCoach(coach));
 
   const tagDefs = lwwById(all.map((s) => s.tagDefs), isTagId, cleanTagDef);
   put("tagDefs", tagDefs, !Object.keys(tagDefs).length);
@@ -1698,6 +1755,7 @@ export function comparable(profile) {
   p.settingsAt = without(p.settingsAt, DEVICE_SETTINGS);
   p.preferences = without(p.preferences, DEVICE_PREFERENCES);
   p.preferencesAt = without(p.preferencesAt, DEVICE_PREFERENCES);
+  if (emptyCoach(p.coach)) delete p.coach;
   /* A pin of the person's own text stays on its device. */
   if (p.pins && typeof p.pins === "object") {
     const pins = {};

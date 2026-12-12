@@ -28,12 +28,12 @@ import { burst, busy, caps, counts, misuse, spend, strike, ABUSE_DAILY, MAX_QUES
    founder is here (L2). */
 
 export const DEFAULT_MODEL = "claude-haiku-5-5";
-const MODEL_API = "https://api.anthropic.com/v1/messages";
+export const MODEL_API = "https://api.anthropic.com/v1/messages";
 const MAX_BODY = 16 * 1024;
 const TOP = 5;
 const HISTORY = 4;
 const MAX_ANSWER = 700;
-const BROWSER_RE = /^[A-Za-z0-9_-]{16,64}$/;
+export const BROWSER_RE = /^[A-Za-z0-9_-]{16,64}$/;
 
 /* The instructions the model works under. Firm and short, in the site's
    voice (plans/copy.md). check-guide reads them with the voice rules. */
@@ -61,10 +61,10 @@ export const guideReady = (env: Env) => env.GUIDE_ON !== "0" && !!env.MODEL_KEY;
 
 const notReady = () => new HttpError(503, "guide_unavailable", "The guide is not ready yet. Send your question to the founder instead.");
 
-type Turn = { q: string; a: string };
-type Source = { url: string; title: string; heading: string };
+export type Turn = { q: string; a: string };
+export type Source = { url: string; title: string; heading: string };
 
-function readHistory(v: unknown): Turn[] {
+export function readHistory(v: unknown): Turn[] {
   if (!Array.isArray(v)) return [];
   return v.slice(-HISTORY).flatMap((t) => {
     const q = t && typeof t.q === "string" ? t.q.slice(0, MAX_QUESTION) : "";

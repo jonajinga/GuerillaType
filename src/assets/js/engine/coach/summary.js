@@ -33,7 +33,7 @@ import { runKinds, KINDS } from "../error-kinds.js";
 import { readSplits, fatigueOf } from "../endurance-analysis.js";
 import { MODE_NAMES } from "../../stats/mode-names.js";
 import { LAYOUT_LIST } from "../layouts.js";
-import { KIND_IDS, AIM_IDS, UNIT_IDS, FINDING_IDS, PER_WPM, AWAY_DAYS, AWAY_RUNS, RETURN_RUNS, LAYOUT_LAST, LAYOUT_SHARE, PHONE_LAST } from "./kinds.js";
+import { KIND_IDS, AIM_IDS, UNIT_IDS, FINDING_IDS, PRACTICE_IDS, MEASURE_IDS, PER_WPM, AWAY_DAYS, AWAY_RUNS, RETURN_RUNS, LAYOUT_LAST, LAYOUT_SHARE, PHONE_LAST } from "./kinds.js";
 
 const DAY = 86400000;
 /* Runs behind "now" and "before". */
@@ -327,6 +327,16 @@ const SCHEMA = {
   long: nums("minutes", "fade"),
   other: { obj: { layout: { id: LAYOUT_IDS }, wpm: NUM }, nullable: true },
   findings: { arr: { id: FINDING_IDS }, max: FINDING_IDS.length },
+  /* The week's plan (release 433): the ids of its steps with the runs done
+     today and the runs each asks for, the sittings, and last week's result
+     as one measure before and after. Added by engine/coach/ask.js. */
+  plan: {
+    obj: {
+      steps: { arr: { obj: { id: { id: PRACTICE_IDS }, done: NUM, of: NUM } }, max: 3 },
+      sittings: nums("done", "of"),
+      last: { obj: { followed: NUM, better: NUM, measure: { id: MEASURE_IDS }, before: NUM, after: NUM, done: NUM, of: NUM }, nullable: true },
+    },
+  },
 };
 /* The top-level fields a summary may hold. */
 export const SUMMARY_FIELDS = Object.keys(SCHEMA);

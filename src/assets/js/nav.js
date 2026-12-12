@@ -434,7 +434,28 @@ async function sayMissionCount() {
     });
   } catch {}
 }
-whenIdle(() => { workOutNextLesson(); sayMissionCount(); });
+/* Today's picks, the first step of the Library's menu: how many of the
+   day's set are typed, as "2/6" (plans/todays-picks.md, "Where it shows
+   elsewhere"; today/marks.js), counted in this browser from the open
+   profile, by the reader's own date. Fetched when the page is idle, and
+   only where the menu is. */
+async function sayTodayCount() {
+  const spots = doc.querySelectorAll("[data-today-count]");
+  if (!spots.length) return;
+  try {
+    const [marks, set] = await Promise.all([import("./today/marks.js"), import("./today/set.js")]);
+    const n = marks.countOf(getActive(), set.dayKey(new Date()));
+    spots.forEach((s) => {
+      s.textContent = marks.countText(n);
+      const said = doc.createElement("span");
+      said.className = "visually-hidden";
+      said.textContent = " picks typed";
+      s.appendChild(said);
+      s.hidden = false;
+    });
+  } catch {}
+}
+whenIdle(() => { workOutNextLesson(); sayMissionCount(); sayTodayCount(); });
 
 /* ---------------------------------------------------------------- *
  * The line beside Stats                                              *

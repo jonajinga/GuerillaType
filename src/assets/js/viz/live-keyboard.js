@@ -488,6 +488,25 @@ export function mountLiveKeyboard(layoutName = "qwerty", look) {
 export function showLiveKeyboard(visible) {
   const host = document.getElementById("tt-live-keyboard");
   if (host) host.hidden = !visible;
+  if (visible) setTimeout(warmBoldLegends, 0);
+}
+
+/* A marked key's legend is bold (live-aids.css: is-next, is-pressed,
+   is-missed), and the bold of its face loads the first time a key is
+   marked. With React the first mark is a key typed, so the face loaded
+   in the middle of a run and that key took four milliseconds and more
+   (release 460). Asked for once the keyboard shows, before any key. */
+const warmedFaces = new Set();
+function warmBoldLegends() {
+  if (!svg || !document.fonts || typeof document.fonts.load !== "function") return;
+  for (const el of [svg.querySelector(".live-kb__lbl:not(.live-kb__lbl--mod)"), svg.querySelector(".live-kb__lbl--mod")]) {
+    if (!el) continue;
+    let fam = "";
+    try { fam = getComputedStyle(el).fontFamily; } catch {}
+    if (!fam || warmedFaces.has(fam)) continue;
+    warmedFaces.add(fam);
+    document.fonts.load(`700 16px ${fam}`, el.textContent || "a").catch(() => {});
+  }
 }
 
 /* The caps that type a character. Space and Enter have no printable

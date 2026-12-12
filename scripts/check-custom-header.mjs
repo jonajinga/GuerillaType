@@ -144,7 +144,7 @@ const SEGS = ["Alpha segment one.", "Bravo segment two.", "Charlie segment three
    fallback path a browser with no IDB uses — so this is a real record,
    not a test-only shape. */
 async function seed(items) {
-  await page.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+  await page.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
   await page.evaluate((list) => localStorage.setItem("tt:custom-texts", JSON.stringify(list)), items);
 }
 
@@ -295,7 +295,7 @@ chk(!/Segment\s+\d+\s+of\s+\d+/i.test(one.aboveStage),
    and clicking the results screen's own restart button, whose markup is
    onclick="window.ttRestart && window.ttRestart()". Nothing here sets
    `state` by hand — the only thing touched is localStorage, which is
-   the app's real store and the same thing the /custom/ page's delete
+   the app's real store and the same thing the /texts/ page's delete
    button writes.
 
    NOT driven through the mode bar, which is what you would reach for

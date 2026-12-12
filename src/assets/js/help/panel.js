@@ -26,6 +26,8 @@ import { askGuide } from "../net/help-api.js";
 import { icon } from "../util/icons.js";
 import { FAQ } from "./faq.js";
 import { currentFounder, panelOpened, panelClosed, guideReady } from "./presence.js";
+import { aboutOwnStats } from "./coach-handover.js";
+import { getActive } from "../profiles.js";
 
 const CHAT = "gt:help:chat";
 const HANDOVER = "gt:help:handover";
@@ -190,6 +192,21 @@ function turnNode(turn) {
       item.append(a);
       ul.append(item);
     }
+    li.append(ul);
+  }
+  /* A question about your own stats goes to the coach, which answers it from
+     them; the guide never sees them (help/coach-handover.js). Not while the
+     coach's switch is off. */
+  const prefs = (getActive() || {}).preferences || {};
+  if (turn.q && aboutOwnStats(turn.q) && prefs.askCoach !== false) {
+    li.append(el("p", "help-panel__note", "The coach answers that from your stats."));
+    const ul = el("ul", "help-panel__sources");
+    const a = el("a", null, "Ask the coach");
+    a.href = "/coach/#ask";
+    a.addEventListener("click", () => { try { sessionStorage.setItem("gt:coach:draft", turn.q.slice(0, 500)); } catch {} });
+    const item = el("li");
+    item.append(a);
+    ul.append(item);
     li.append(ul);
   }
   if (!turn.found) {

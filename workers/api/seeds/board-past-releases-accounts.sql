@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 222 new posts, one feature each, oldest first.
+-- 229 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1358,14 +1358,56 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-435' AND title = 'XP and missed words find their places on the results card' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'Your quarters, a picture again', 'Your quarters are a picture of your room again. Each place in it is a button: press one and choose what stands there. The page has the site''s header and menus again, like every other page. Walking is gone, and so is moving things about the room yourself, and the gorilla that walked there. Your quarters start fresh, with nothing placed. Everything you own is in Your cache, and the steps you built, your kinds and styles, and your pet''s looks are as they were. Press a place to put a thing back. A person''s page shows their quarters as a picture. Visit is gone.', 'live', '["profiles"]', NULL, NULL, 'release-451', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-451' AND title = 'Your quarters, a picture again');
+  SELECT 'ideas', 'Plainer page names', 'The page that lists every page is called Sitemap. Searching for Terrain or site map still finds it. The page of what everyone has typed together is called Site stats. Searching for Everyone''s totals, Strength in Numbers, or site totals still finds it.', 'live', '["help"]', NULL, NULL, 'release-436', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-436' AND title = 'Plainer page names');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
-  WHERE changelog = 'release-451' AND title = 'Your quarters, a picture again' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+  WHERE changelog = 'release-436' AND title = 'Plainer page names' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'Plainer names', 'Three places have plainer names. Your quarters are now Your room, Your cache is Your items, and the Supply Depot is the Shop. Missions keeps its name. The Trading Post is now Trades. Each has a new address to match, and every old address still opens the right page. Search finds each place by its old name as well as its new one. Nothing you own, wear or have placed has changed.', 'live', '["profiles"]', NULL, NULL, 'release-453', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-453' AND title = 'Plainer names');
+  SELECT 'ideas', 'Today marks what you have typed', 'A pick you type to its end is marked on the Today page. Its row shows the speed of your run and a check, and you can type it again. A count beside the date says how many of the day''s picks you have typed, and the Library''s menu shows it too. Start the next pick opens the first pick you have not typed. The results card of a pick offers Next pick. After a paragraph of a book, a story, or a speech, its More menu opens the whole text. Where your profile is in your account, the marks follow it to your other devices.', 'live', '["library"]', NULL, NULL, 'release-444', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-444' AND title = 'Today marks what you have typed');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
-  WHERE changelog = 'release-453' AND title = 'Plainer names' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+  WHERE changelog = 'release-444' AND title = 'Today marks what you have typed' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Today, with everyone', 'The Today page has a group called With everyone, under the week. Today''s duel says where yours stands: To type, Won, Lost, Tied, or Nobody yet. Opening the page never starts a duel. Daily board shows your place among everyone on today''s board. The hardest word today sits in the same group.', 'live', '["library","compete"]', NULL, NULL, 'release-446', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-446' AND title = 'Today, with everyone');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-446' AND title = 'Today, with everyone' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Ask the coach', 'At the foot of Coach, Ask the coach answers questions about your own stats, such as why you are stuck or whether 15 minutes a day is enough. An answer is up to five short sentences, with buttons to practice what it suggests. No account is needed. Before your first question, What is sent shows the summary of your stats that goes with it. Nothing is sent until you press Ask with my summary, and What is sent stays beside the field. If an answer states a number your stats do not hold, Coach does not show it. It says so and shows what your own numbers say. Ask the guide points a question about your own stats to the coach. Settings, Privacy has an Ask the coach switch, on to start. Off, the field is gone and nothing is sent.', 'live', '["lessons","help"]', NULL, NULL, 'release-447', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-447' AND title = 'Ask the coach');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-447' AND title = 'Ask the coach' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your quarters, a picture again', 'Your quarters are a picture of your room again. Each place in it is a button: press one and choose what stands there. The page has the site''s header and menus again, like every other page. Walking is gone, and so is moving things about the room yourself, and the gorilla that walked there. Your quarters start fresh, with nothing placed. Everything you own is in Your cache, and the steps you built, your kinds and styles, and your pet''s looks are as they were. Press a place to put a thing back. A person''s page shows their quarters as a picture. Visit is gone.', 'live', '["profiles"]', NULL, NULL, 'release-450', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-450' AND title = 'Your quarters, a picture again');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-450' AND title = 'Your quarters, a picture again' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Plainer names', 'Three places have plainer names. Your quarters are now Your room, Your cache is Your items, and the Supply Depot is the Shop. Missions keeps its name. The Trading Post is now Trades. Each has a new address to match, and every old address still opens the right page. Search finds each place by its old name as well as its new one. Nothing you own, wear or have placed has changed.', 'live', '["profiles"]', NULL, NULL, 'release-452', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-452' AND title = 'Plainer names');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-452' AND title = 'Plainer names' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Today''s duel, easier to see', 'After a run of the daily text, the way to today''s duel is a clear button under your place on the board, centered with the rest of the card.', 'live', '["compete"]', NULL, NULL, 'release-453', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-453' AND title = 'Today''s duel, easier to see');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-453' AND title = 'Today''s duel, easier to see' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A word from me in chat', 'The Founder tab now says, in my own words, whether I''m online or away, and that my inbox always reaches me. I read and answer every message.', 'live', '["help"]', NULL, NULL, 'release-454', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-454' AND title = 'A word from me in chat');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-454' AND title = 'A word from me in chat' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A tidier card after a duel', 'After a duel with a friend, the card no longer repeats their name with a Friends button under its heading. With someone who is not your friend yet, Add friend sits centered under the heading.', 'live', '["compete"]', NULL, NULL, 'release-456', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-456' AND title = 'A tidier card after a duel');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-456' AND title = 'A tidier card after a duel' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

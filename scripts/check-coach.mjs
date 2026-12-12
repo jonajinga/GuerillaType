@@ -17,6 +17,17 @@
      G. Determinism and purity: the same answer twice, and nothing in
         engine/coach reaches a page, storage, the network or a clock.
      H. The browser half (added with the page): skipped without BASE_URL.
+     I. Plans: the steps each history gets, and their links.
+     J. Progress: what counts toward a step, sittings, the local week.
+     K. Outcomes, last week's words, the second prescription, the log.
+     L. The plan's item on the results card, and runCoaching with it.
+     M. The voice of every plan sentence, and the purity of plan.js.
+     N. Ask the coach (release 433), in node: the summary's plan field, the
+        rows of What is sent, the number check, the practice buttons, the
+        turns kept, and the source links.
+     O. Ask the coach in the browser, with the service stubbed: only in the
+        build with accounts. In the build without, the page and the scripts
+        and styles it loads hold no word of it.
 
    Usage: node scripts/check-coach.mjs            (npm run coach)
           BASE_URL=http://127.0.0.1:8765 node scripts/check-coach.mjs */
@@ -26,11 +37,13 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
-import { coach, runCoaching, checkSummary, SUMMARY_FIELDS } from "../src/assets/js/engine/coach/index.js";
-import { KIND_IDS, AIM_IDS, UNIT_IDS, FINDING_IDS, NEW_RUNS } from "../src/assets/js/engine/coach/kinds.js";
+import { coach, runCoaching, checkSummary, SUMMARY_FIELDS, makePlan, matches, progress, outcome, advance, remake, lastWeek, planCoaching, aimLine, coachState, weekOf, LOG_WEEKS, PRACTICE_IDS, AIM_LABELS, PAGE, lastWeekWords, altWords } from "../src/assets/js/engine/coach/index.js";
+import { planWords } from "../src/assets/js/engine/coach/words.js";
+import { targetFor } from "../src/assets/js/engine/coach/findings.js";
+import { KIND_IDS, AIM_IDS, UNIT_IDS, FINDING_IDS, MEASURE_IDS, NEW_RUNS } from "../src/assets/js/engine/coach/kinds.js";
 import { MODE_IDS, LAYOUT_IDS, TREND_STATES } from "../src/assets/js/engine/coach/summary.js";
 import { KINDS } from "../src/assets/js/engine/error-kinds.js";
-import { makeHistories, NOW, markers } from "./lib/coach/histories.mjs";
+import { makeHistories, NOW, markers, runRecord } from "./lib/coach/histories.mjs";
 import { counted } from "../src/assets/js/stats/kept-range.js";
 import { countsAsRun } from "../src/assets/js/engine/run-counts.js";
 import { weakestKeys } from "../src/assets/js/engine/weak-keys.js";
@@ -42,6 +55,8 @@ import { reviewDue, courseOrder, COURSE_STAGES, stageIds, stageOf, passRule } fr
 import { readSplits, fatigueOf } from "../src/assets/js/engine/endurance-analysis.js";
 import { buildSnapshot } from "../src/assets/js/stats/progress-snapshot.js";
 import { speedFigure } from "../src/assets/js/util/speed-figure.js";
+import { askSummary, planPart, sentRows, numbersIn, checkNumbers, practiceLinks, localPath, unverified, lastTurns, readTurns, UNCHECKED, TURNS } from "../src/assets/js/engine/coach/ask.js";
+import { aboutOwnStats } from "../src/assets/js/help/coach-handover.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 let pass = 0, fail = 0;
@@ -301,7 +316,7 @@ const stats = readFileSync(join(ROOT, "src/stats.njk"), "utf8");
 
 /* ---- E. The summary ---- */
 console.log("E. The summary");
-const ALLOWED = new Set([...KIND_IDS, ...AIM_IDS, ...UNIT_IDS, ...FINDING_IDS, ...MODE_IDS, ...LAYOUT_IDS, ...TREND_STATES, ...KINDS]);
+const ALLOWED = new Set([...KIND_IDS, ...AIM_IDS, ...UNIT_IDS, ...FINDING_IDS, ...MODE_IDS, ...LAYOUT_IDS, ...TREND_STATES, ...KINDS, ...PRACTICE_IDS, ...MEASURE_IDS]);
 function strings(v, out = []) {
   if (typeof v === "string") out.push(v);
   else if (Array.isArray(v)) v.forEach((x) => strings(x, out));
@@ -334,7 +349,7 @@ for (const h of histories) {
   let threw = false;
   try { checkSummary(results.get("improver-mistakes").summary, 100); } catch { threw = true; }
   chk(threw, "E. checkSummary throws over its byte limit");
-  chk(SUMMARY_FIELDS.includes("kind") && SUMMARY_FIELDS.includes("findings") && !SUMMARY_FIELDS.includes("name") && SUMMARY_FIELDS.length === 25, "E. the fields are the plan's table", SUMMARY_FIELDS.length);
+  chk(SUMMARY_FIELDS.includes("kind") && SUMMARY_FIELDS.includes("findings") && !SUMMARY_FIELDS.includes("name") && SUMMARY_FIELDS.length === 26 && SUMMARY_FIELDS.includes("plan"), "E. the fields are the plan's table, and the plan's part (release 433)", SUMMARY_FIELDS.length);
 }
 
 /* ---- F. The Coaching section of the results card ---- */
@@ -389,6 +404,502 @@ chk(true, "G. the same profile and clock give the same answer, twice, for every 
   }
 }
 
+/* ---- I. The week's plan ---- */
+console.log("I. Plans");
+const planOf = (name, opts = {}) => { const h = histories.find((x) => x.name === name); return makePlan(opts.aim ? coach(h.profile, { now: NOW, aim: opts.aim }) : results.get(name), h.profile, { now: NOW, ...opts }); };
+const PLAN_GO = [
+  /^\/practice\/\?drill=you-(keys|pairs)&coach=[a-z0-9-]+$/,
+  /^\/practice\/\?practice=confusions&pairs=\p{L}\p{L}(,\p{L}\p{L}){0,2}&coach=[a-z0-9-]+$/u,
+  /^\/practice\/\?practice=slow&coach=[a-z0-9-]+$/,
+  /^\/practice\/\?mode=time&duration=(30|60)&coach=[a-z0-9-]+$/,
+  /^\/practice\/\?mode=words&punctuation=1&coach=[a-z0-9-]+$/,
+  /^\/practice\/\?mode=(letters|adaptive|quote)&coach=[a-z0-9-]+$/,
+  /^\/practice\/\?(lesson|review)=\d+&coach=[a-z0-9-]+$/,
+  /^\/practice\/\?endurance=1&coach=[a-z0-9-]+$/,
+];
+const daysTyped14 = (p) => {
+  const from = Math.floor(NOW / DAY) * DAY - 13 * DAY;
+  return new Set(p.sessions.filter((s) => counted(s) && !s.failed && countsAsRun(s) && t(s) >= from).map((s) => Math.floor(t(s) / DAY))).size;
+};
+const plans = new Map();
+for (const h of histories) {
+  const plan = makePlan(results.get(h.name), h.profile, { now: NOW });
+  plans.set(h.name, plan);
+  const want = h.expect.plan;
+  if (want === null) { chk(plan === null, `I. ${h.name}: no plan for a person the Coach cannot yet read`); continue; }
+  const ids = plan ? plan.steps.map((s) => s.id) : null;
+  chk(JSON.stringify(ids) === JSON.stringify(want), `I. ${h.name}: the steps are ${want.join(", ")}`, JSON.stringify(ids));
+  if (!plan) continue;
+  chk(plan.v === 1 && plan.week === "2026-12-07" && plan.made === NOW && plan.aim === "auto" && plan.steps.length >= 1 && plan.steps.length <= 3, `I. ${h.name}: version, week, made, aim, one to three steps`);
+  const sittings = Math.max(3, Math.min(6, Math.round(daysTyped14(h.profile) / 2)));
+  chk(Number.isInteger(plan.sittings) && plan.sittings >= 3 && plan.sittings <= 6 && plan.sittings === sittings, `I. ${h.name}: ${sittings} sittings, from the days typed`, plan.sittings);
+  chk([5, 10, 15].includes(plan.minutes) && (plan.minutes === 5) === h.expect.kinds.includes("bursts"), `I. ${h.name}: minutes 5 for bursts, else 10 or 15`, plan.minutes);
+  const bad = [];
+  for (const s of plan.steps) {
+    if (!PRACTICE_IDS.includes(s.id)) bad.push(`id ${s.id}`);
+    if (![1, 2, 3].includes(s.count)) bad.push(`${s.id}: count ${s.count}`);
+    if (typeof s.label !== "string" || !s.label || typeof s.value !== "string") bad.push(`${s.id}: label or value`);
+    if (!PLAN_GO.some((re) => re.test(s.href)) || !s.href.endsWith(`&coach=${s.id}`)) bad.push(`${s.id}: ${s.href}`);
+    if (s.alt !== false) bad.push(`${s.id}: alt`);
+    if (!(s.measure && typeof s.measure.id === "string" && Array.isArray(s.measure.keys) && Number.isFinite(s.measure.value))) bad.push(`${s.id}: measure ${JSON.stringify(s.measure)}`);
+    if (s.finding !== null && !FINDING_IDS.includes(s.finding)) bad.push(`${s.id}: finding ${s.finding}`);
+    if (s.aim !== null && !(s.aim && Number.isFinite(s.aim.acc))) bad.push(`${s.id}: aim`);
+  }
+  chk(bad.length === 0, `I. ${h.name}: every step has its count, label, link (with coach=), measure`, bad.slice(0, 3).join("; "));
+  if (h.expect.kinds.includes("phone")) chk(plan.steps.every((s) => !["drill-keys", "drill-pairs", "letters"].includes(s.id)), `I. ${h.name}: the phone kind gets no key, pair or letter drill`);
+  if (h.expect.kinds.includes("bursts")) chk(plan.steps.length <= 2, `I. ${h.name}: the bursts kind keeps at most 2 steps`, plan.steps.length);
+}
+chk([...plans.values()].filter(Boolean).length === histories.filter((h) => h.expect.plan).length, "I. a plan for every history that has one");
+chk(new Set([...plans.values()].filter(Boolean).flatMap((p) => p.steps.map((s) => s.id))).size >= 12, "I. the histories use at least 12 kinds of step", [...new Set([...plans.values()].filter(Boolean).flatMap((p) => p.steps.map((s) => s.id)))].join(","));
+{
+  const imp = plans.get("improver-mistakes");
+  const [d, tst, q] = imp.steps;
+  chk(d.label === "Drill y, b, and p" && d.value === "3 minutes" && d.finding === "weak-keys" && d.href === "/practice/?drill=you-keys&coach=drill-keys" && d.count === 1 && d.measure.id === "keys-acc" && d.measure.keys.join() === "y,b,p", "I. improver: Drill y, b, and p, 3 minutes, keys-acc on y, b, p", JSON.stringify(d));
+  chk(tst.label === "Two 60-second tests at 96% or better" && tst.count === 2 && tst.aim && tst.aim.acc === 96 && tst.finding === "mistakes-cost" && tst.measure.id === "acc" && tst.measure.value === 93.8 && tst.href === "/practice/?mode=time&duration=60&coach=test-accuracy", "I. improver: Two 60-second tests at 96% or better, aim 96, measure acc 93.8", JSON.stringify(tst));
+  chk(q.label === "One quote" && q.href === "/practice/?mode=quote&coach=quote" && q.count === 1 && q.measure.id === "speed" && q.measure.value === 54, "I. improver: One quote, measure speed 54", JSON.stringify(q));
+  const keyStep = results.get("improver-mistakes").findings.find((f) => f.id === "weak-keys");
+  chk(d.measure.value === keyStep.measure.value, "I. the keys measure is the finding's own figure", `${d.measure.value} ${keyStep.measure.value}`);
+  const l = plans.get("learner-37");
+  chk(l.steps[0].href.startsWith("/practice/?review=") && l.steps[1].href.startsWith("/practice/?lesson=") && l.steps[0].label === "Review lesson 20" && l.steps[1].label === "Take lesson 38", "I. learner: review lesson 20, then lesson 38", l.steps.map((s) => s.label).join(" | "));
+  const r = plans.get("returning-34");
+  chk(r.steps.length === 1 && r.steps[0].label === "One 60-second test" && r.steps[0].count === 1, "I. returning: one 60-second test and nothing else");
+  const m = plans.get("mix-ups");
+  chk(/^\/practice\/\?practice=confusions&pairs=rt,ei&coach=mix-ups$/.test(m.steps[0].href) && m.steps[0].measure.id === "mixups" && m.steps[0].measure.keys.join() === "rt,ei" && m.steps[0].measure.value > 5, "I. mix-ups: the pairs of the finding, measure mixups", JSON.stringify(m.steps[0]));
+  const w = (n) => plans.get(n).steps.map((s) => s.label).join(" | ");
+  chk(w("fast-flat") === "Three 30-second sprints | One quote" && plans.get("fast-flat").steps[0].count === 3, "I. fast with a plateau and no cost: Three 30-second sprints", w("fast-flat"));
+  chk(w("late-mistakes") === "Two 30-second tests | One quote" && plans.get("late-mistakes").steps[0].measure.id === "late", "I. late mistakes: Two 30-second tests, measure late", w("late-mistakes"));
+  chk(w("mode-gap") === "Two 60-second tests | Words with punctuation" && w("fatigue") === "Two 60-second tests | One stamina run", "I. a mode gap gives punctuation; fatigue gives a stamina run");
+  chk(w("hesitation") === "Practice letters | Two 60-second tests | One quote" && w("unsteady").startsWith("Practice your slow words | ") && w("kind-swapped").startsWith("Drill your slowest pairs | "), "I. hesitation gives letters, unsteady slow words, swapped letters pairs");
+  chk(plans.get("layout-colemak").steps[0].href === "/practice/?mode=letters&coach=letters", "I. a new layout gives letter practice");
+}
+{
+  /* The aim reorders. */
+  const ids = (name, aim) => { const p = planOf(name, { aim }); return p ? p.steps.map((s) => s.id).join() : null; };
+  chk(ids("improver-mistakes", "accuracy") === "test-accuracy,drill-keys,quote", "I. aim accuracy: the tests come first", ids("improver-mistakes", "accuracy"));
+  chk(ids("improver-mistakes", "speed") === "drill-keys,sprints,quote", "I. aim speed: sprints for step 2", ids("improver-mistakes", "speed"));
+  chk(ids("improver-mistakes", "steadiness") === "slow-words,drill-keys,test-accuracy", "I. aim steadiness: slow words first", ids("improver-mistakes", "steadiness"));
+  chk(ids("improver-mistakes", "keys") === "drill-keys,test-accuracy,quote", "I. aim keys: the key drill first", ids("improver-mistakes", "keys"));
+  chk(ids("gap-near", "keys") === "letters,test-60,quote", "I. aim keys with no weak key: letters first", ids("gap-near", "keys"));
+  chk(ids("learner-37", "keys") === "review,next-lesson,drill-keys", "I. aim keys with lessons in progress: as a learner", ids("learner-37", "keys"));
+  chk(planOf("improver-mistakes", { aim: "speed" }).aim === "speed" && planOf("improver-mistakes", { aim: "nonsense" }).aim === "auto", "I. the plan records its aim; an unknown aim is auto");
+  chk(ids("phone", "keys") === "mix-ups,test-accuracy,quote", "I. a phone is never given key drills, whatever the aim", ids("phone", "keys"));
+}
+{
+  /* In another unit the plan is still in wpm; a long typing day gives 15 minutes. */
+  const h = histories.find((x) => x.name === "improver-mistakes");
+  const c = coach(h.profile, { now: NOW, unit: "cpm" });
+  const p = makePlan(c, h.profile, { now: NOW });
+  chk(p.steps[2].measure.value === 54 && p.speed === 54 && p.steps[1].measure.value === 93.8, "I. in cpm the plan's speeds are still wpm", `${p.steps[2].measure.value} ${p.speed}`);
+  const long = { ...h.profile, sessions: h.profile.sessions.map((s) => ({ ...s, am: s.ms * 4 })) };
+  chk(makePlan(coach(long, { now: NOW }), long, { now: NOW }).minutes === 15 && plans.get("improver-mistakes").minutes === 10, "I. a median typing day of 20 minutes or more gives 15 minutes");
+}
+
+/* ---- J. Progress ---- */
+console.log("J. Progress");
+const impPlan = plans.get("improver-mistakes");
+const at12 = (day, hour = 12) => Date.UTC(2026, 11, day, hour);
+const test60 = (ms, over = {}) => runRecord(ms, over);
+const drillRun = (ms, id = "you-keys") => runRecord(ms, { mode: "drill", duration: null, link: { v: 1, drillId: id }, chars: 150 });
+const quoteRun = (ms, over = {}) => runRecord(ms, { mode: "quote", duration: null, len: "q:medium", end: 1, ...over });
+const prog = (sessions, plan = impPlan, now = NOW) => progress(plan, { sessions }, { now });
+{
+  const p0 = prog([]);
+  chk(p0.today.steps.join() === "0,0,0" && p0.today.done === 0 && p0.today.of === 3 && p0.today.next.id === "drill-keys" && p0.sittings.done === 0 && p0.sittings.of === impPlan.sittings, "J. nothing typed: 0 of 3, the drill is next", JSON.stringify(p0.today));
+  const p1 = prog([test60(NOW)]);
+  chk(p1.today.steps.join() === "0,1,0" && p1.today.done === 0 && p1.today.next.id === "drill-keys", "J. one test toward count 2 is not done", JSON.stringify(p1.today.steps));
+  const p2 = prog([test60(NOW), test60(NOW - 600000)]);
+  chk(p2.today.steps.join() === "0,2,0" && p2.today.done === 1, "J. two tests make count 2 done", JSON.stringify(p2.today.steps));
+  chk(prog([test60(NOW), test60(NOW - 1000), test60(NOW - 2000)]).today.steps.join() === "0,2,0", "J. a third test does not count past 2");
+  chk(prog([test60(NOW, { failed: true }), test60(NOW - 1000, { failed: true })]).today.steps.join() === "0,0,0", "J. a failed run does not count");
+  chk(prog([test60(NOW, { suspect: true })]).today.steps.join() === "0,0,0", "J. a flagged run does not count");
+  chk(prog([test60(NOW, { duration: 30 })]).today.steps.join() === "0,0,0", "J. a 30-second test is not a 60-second test");
+  chk(prog([test60(NOW, { ms: 5000, chars: 20 })]).today.steps.join() === "0,0,0", "J. a run too short to count does not count");
+  chk(prog([drillRun(NOW, "you-pairs")]).today.steps.join() === "0,0,0" && prog([drillRun(NOW)]).today.steps.join() === "1,0,0", "J. the pairs drill is not the keys drill");
+  chk(prog([quoteRun(NOW)]).today.steps.join() === "0,0,1", "J. a quote run counts for One quote");
+  const all = prog([drillRun(NOW), test60(NOW - 1000), test60(NOW - 2000), quoteRun(NOW - 3000)]);
+  chk(all.today.done === 3 && all.today.next === null && all.sittings.done === 1, "J. all three done: 3 of 3, nothing next, one sitting", JSON.stringify(all));
+  chk(prog([test60(NOW, { layout: "dvorak" })]).today.steps.join() === "0,1,0" && prog([test60(NOW, { layout: "dvorak", mode: "words", duration: null })]).today.steps.join() === "0,0,0", "J. a run on another layout counts when it matches, and only then");
+  chk(prog([test60(NOW - DAY)]).today.steps.join() === "0,0,0", "J. yesterday's run is not today's");
+}
+{
+  /* Sittings: at least half the steps, rounded up. */
+  const day = (d) => [drillRun(at12(d, 9)), test60(at12(d, 10)), test60(at12(d, 11)), quoteRun(at12(d, 13))];
+  const s = [...day(7), test60(at12(8, 10)), test60(at12(8, 11)), ...[test60(at12(9, 10)), test60(at12(9, 11)), quoteRun(at12(9, 12))], ...day(6), ...day(14)];
+  const p = prog(s);
+  chk(p.sittings.done === 2 && p.sittings.of === impPlan.sittings, "J. three steps: 2 done is a sitting, 1 is not; Sunday before and Monday after are outside the week", JSON.stringify(p.sittings));
+  const two = plans.get("gap-near");
+  chk(two.steps.length === 2 && progress(two, { sessions: [quoteRun(at12(8))] }, { now: NOW }).sittings.done === 1, "J. two steps: one done is a sitting (half, rounded up)");
+  const one = plans.get("returning-34");
+  chk(one.steps.length === 1 && progress(one, { sessions: [test60(at12(8))] }, { now: NOW }).sittings.done === 1 && progress(one, { sessions: [] }, { now: NOW }).sittings.done === 0, "J. one step: one run is a sitting");
+  const three = { ...impPlan, steps: [...impPlan.steps, { ...impPlan.steps[2], id: "stamina", href: "/practice/?endurance=1&coach=stamina" }] };
+  chk(progress(three, { sessions: [quoteRun(at12(8)), test60(at12(8, 13)), test60(at12(8, 14))] }, { now: NOW }).sittings.done === 1 && progress(three, { sessions: [quoteRun(at12(8))] }, { now: NOW }).sittings.done === 0, "J. four steps: 2 done is a sitting, 1 is not");
+}
+{
+  /* A run goes to one step. */
+  const dup = { ...impPlan, steps: [{ ...impPlan.steps[1], count: 1 }, { ...impPlan.steps[1], id: "test-60", count: 1 }] };
+  const p = progress(dup, { sessions: [test60(NOW)] }, { now: NOW });
+  chk(p.today.steps.join() === "1,0", "J. one run counts toward one step, the first with room", JSON.stringify(p.today.steps));
+}
+{
+  /* matches(): what each step counts in the record. */
+  const step = (id, href = "") => ({ id, href, count: 1 });
+  const m = (id, run, href) => matches(step(id, href), run);
+  chk(m("drill-keys", drillRun(NOW)) && !m("drill-keys", drillRun(NOW, "you-pairs")) && m("drill-pairs", drillRun(NOW, "you-pairs")), "J. matches: drills by the drill id in the link");
+  chk(m("letters", runRecord(NOW, { mode: "letters", duration: null })) && m("adaptive", runRecord(NOW, { mode: "adaptive", duration: null })) && !m("letters", runRecord(NOW, { mode: "adaptive", duration: null })), "J. matches: letters and adaptive by mode");
+  chk(m("test-60", test60(NOW)) && m("test-accuracy", test60(NOW)) && !m("test-60", test60(NOW, { duration: 30 })) && m("test-30", test60(NOW, { duration: 30 })) && m("sprints", test60(NOW, { duration: 30 })), "J. matches: tests by mode and duration");
+  const words = (over) => runRecord(NOW, { mode: "words", duration: null, len: "w:25", ...over });
+  chk(m("punctuation", words({ extras: "p" })) && m("punctuation", words({ extras: "pn" })) && !m("punctuation", words()) && !m("punctuation", words({ extras: "n" })) && !m("punctuation", words({ extras: "p", noBest: "practice" })), "J. matches: punctuation by the extras the record keeps");
+  chk(m("slow-words", words({ noBest: "practice" })) && m("mix-ups", words({ noBest: "practice" })) && m("review", words({ noBest: "practice" })) && !m("slow-words", words()), "J. matches: slow words, mix-ups and review are the one practice word test the record shows");
+  chk(m("next-lesson", runRecord(NOW, { mode: "lesson", duration: null, link: { v: 1, lessonId: "412" } }), "/practice/?lesson=412&coach=next-lesson") && !m("next-lesson", runRecord(NOW, { mode: "lesson", duration: null, link: { v: 1, lessonId: "413" } }), "/practice/?lesson=412&coach=next-lesson") && !m("next-lesson", runRecord(NOW, { mode: "lesson", duration: null }), "/practice/?lesson=412&coach=next-lesson"), "J. matches: the lesson by its id");
+  chk(m("stamina", runRecord(NOW, { sp: [[50, 96], [50, 96], [49, 96], [48, 96]], duration: 1800, ms: 240000 })) && !m("stamina", test60(NOW)), "J. matches: a stamina run by its splits");
+  chk(!m("quote", quoteRun(NOW, { failed: true })) && !m("quote", null) && !m("nonsense", quoteRun(NOW)) && !matches(null, quoteRun(NOW)), "J. matches: a failed run, no run, an unknown step never match");
+}
+{
+  /* The week turns on local Monday, east and west of Greenwich. */
+  const loc = (y, mo, d, h = 0, mi = 0, s = 0) => new Date(y, mo, d, h, mi, s).getTime();
+  const quoteStep = { id: "quote", count: 1, href: "/practice/?mode=quote&coach=quote" };
+  const zones = { "Pacific/Auckland": -780, "America/Los_Angeles": 480, UTC: 0 };
+  for (const [tz, offset] of Object.entries(zones)) {
+    process.env.TZ = tz;
+    chk(new Date(2026, 11, 7).getTimezoneOffset() === offset, `J. ${tz}: the zone is in force`, new Date(2026, 11, 7).getTimezoneOffset());
+    chk(weekOf(loc(2026, 11, 6, 23, 59, 59)) === "2026-11-30" && weekOf(loc(2026, 11, 7, 0, 0, 0)) === "2026-12-07" && weekOf(loc(2026, 11, 12, 12)) === "2026-12-07" && weekOf(loc(2026, 11, 13, 23, 59, 59)) === "2026-12-07" && weekOf(loc(2026, 11, 14)) === "2026-12-14", `J. ${tz}: the week runs from local Monday to local Sunday`, [weekOf(loc(2026, 11, 6, 23, 59, 59)), weekOf(loc(2026, 11, 7)), weekOf(loc(2026, 11, 13, 23, 59, 59))].join(" "));
+    const plan = { v: 1, week: "2026-11-30", made: loc(2026, 10, 30, 9), aim: "auto", sittings: 3, minutes: 10, steps: [{ ...quoteStep, measure: { id: "speed", value: 54, keys: [] } }] };
+    const now = loc(2026, 11, 8, 10);
+    const sun = progress(plan, { sessions: [quoteRun(loc(2026, 11, 6, 23, 30))] }, { now }).sittings.done;
+    const mon = progress(plan, { sessions: [quoteRun(loc(2026, 11, 7, 0, 30))] }, { now }).sittings.done;
+    chk(sun === 1 && mon === 0, `J. ${tz}: Sunday 11:30 pm is last week's sitting, Monday 12:30 am is not`, `${sun} ${mon}`);
+    const today = progress({ ...plan, week: "2026-12-07" }, { sessions: [quoteRun(loc(2026, 11, 8, 0, 5)), quoteRun(loc(2026, 11, 7, 23, 55))] }, { now });
+    chk(today.today.steps.join() === "1" && today.sittings.done === 2, `J. ${tz}: today is the local day`, JSON.stringify(today));
+  }
+  process.env.TZ = "UTC";
+}
+
+/* ---- K. Outcomes and the second prescription ---- */
+console.log("K. Outcomes");
+const impHistory = histories.find((h) => h.name === "improver-mistakes");
+const impResult = results.get("improver-mistakes");
+const keyStep = impPlan.steps[0];
+const listOf = (xs) => (xs.length === 2 ? `${xs[0]} and ${xs[1]}` : xs.length > 2 ? `${xs.slice(0, -1).join(", ")}, and ${xs[xs.length - 1]}` : xs.join());
+const accOf = (pk, keys) => mean(keys.map((k) => Math.round((1 - pk[k].errors / pk[k].n) * 100)));
+const improvedKeys = JSON.parse(JSON.stringify(impHistory.profile.perKey));
+for (const k of keyStep.measure.keys) improvedKeys[k].errors = Math.round(improvedKeys[k].errors * 0.4);
+const week = (monday, days) => days.flatMap((d) => { const ms = Date.UTC(2026, 10, monday + d, 12); return [drillRun(ms - 3000), test60(ms - 2000), test60(ms - 1000), quoteRun(ms)]; });
+const prev = { ...impPlan, week: "2026-11-30" };
+const base = { ...impHistory.profile };
+{
+  const better = outcome(prev, { ...base, perKey: improvedKeys, sessions: week(30, [0, 1, 2]) }, { now: NOW });
+  const mk = better.measures.find((m) => m.id === "keys-acc");
+  const afterWant = Math.round(accOf(improvedKeys, keyStep.measure.keys) * 10) / 10;
+  chk(better.week === "2026-11-30" && better.aim === "auto" && better.followed === true && better.sittings.done === 3 && better.sittings.of === impPlan.sittings && better.steps.join() === "drill-keys,test-accuracy,quote", "K. a followed week: 3 of 5 sittings, the step ids kept", JSON.stringify(better));
+  chk(mk && mk.before === keyStep.measure.value && mk.after === afterWant && mk.better === true && mk.keys.join() === "y,b,p" && mk.finding === "weak-keys", "K. the keys' accuracy rose: before, after recomputed, better", JSON.stringify(mk));
+  chk(better.measures.map((m) => m.id).join() === "keys-acc,acc,speed", "K. a measure for each step, once, and speed beside them", better.measures.map((m) => m.id).join());
+  const ma = better.measures.find((m) => m.id === "acc"), ms = better.measures.find((m) => m.id === "speed");
+  chk(ma.before === 93.8 && ma.after === 93.8 && ma.better === false && ms.before === 54 && ms.after === 54 && ms.better === false, "K. accuracy and speed after are the week's means of the counted runs", JSON.stringify([ma, ms]));
+  const w = lastWeekWords(better, "wpm");
+  const R0 = (x) => Math.round(x);
+  chk(w.title === `${listOf(keyStep.measure.keys)} went from ${R0(mk.before)}% to ${R0(mk.after)}%` && w.sub === "You did 3 of 5 sittings. Speed held at 54 wpm.", "K. last week, followed and better: the keys went from x% to y%", JSON.stringify(w));
+  chk(lastWeekWords(better, "cpm").sub === "You did 3 of 5 sittings. Speed held at 270 cpm.", "K. the speed sentence follows the person's unit", lastWeekWords(better, "cpm").sub);
+  chk(lastWeek({ coach: { aim: "auto", plan: null, log: [better] } }, { now: NOW }) === better || JSON.stringify(lastWeek({ coach: { aim: "auto", plan: null, log: [better] } }, { now: NOW })) === JSON.stringify(better), "K. lastWeek: the newest outcome when it is the week before");
+}
+{
+  const flatOutcome = outcome(prev, { ...base, sessions: week(30, [0, 1, 2]) }, { now: NOW });
+  const mk = flatOutcome.measures.find((m) => m.id === "keys-acc");
+  const w = lastWeekWords(flatOutcome, "wpm");
+  chk(flatOutcome.followed && mk.after === mk.before && mk.better === false && w.title === `${listOf(keyStep.measure.keys)} stayed at ${Math.round(mk.after)}%` && w.sub === "You did 3 of 5 sittings.", "K. followed, no better: the keys stayed at x%", JSON.stringify([mk, w]));
+  const lazy = outcome(prev, { ...base, perKey: improvedKeys, sessions: week(30, [0]) }, { now: NOW });
+  const wl = lastWeekWords(lazy, "wpm");
+  chk(lazy.followed === false && lazy.sittings.done === 1 && wl.title === "Last week's plan is still good" && wl.sub === "You did 1 of 5 sittings.", "K. not followed: the plan is still good, no blame, even when the keys rose", JSON.stringify(wl));
+  const few = outcome(prev, { ...base, sessions: [test60(Date.UTC(2026, 10, 30, 12)), test60(Date.UTC(2026, 10, 30, 13))] }, { now: NOW });
+  chk(few.measures.find((m) => m.id === "acc").after === null && few.measures.find((m) => m.id === "speed").after === null && few.measures.every((m) => m.after === null ? m.better === false : true), "K. under 3 runs in the week: after is null and better is false");
+  const none = lastWeekWords({ ...flatOutcome, measures: flatOutcome.measures.map((m) => ({ ...m, after: null })) }, "wpm");
+  chk(none.title === "Last week's plan is still good", "K. a followed week with nothing to measure says the plan is still good");
+}
+{
+  /* Other measures. */
+  const lateStep = { id: "test-30", finding: "late-mistakes", label: "x", value: "", href: "/practice/?mode=time&duration=30&coach=test-30", count: 2, aim: null, alt: false, measure: { id: "late", value: 2.2, keys: [] } };
+  const lp = plans.get("late-mistakes");
+  const lh = histories.find((h) => h.name === "late-mistakes");
+  const o1 = outcome({ ...lp, week: "2026-11-30" }, lh.profile, { now: NOW });
+  const late = o1.measures.find((m) => m.id === "late");
+  chk(late && late.before === lp.steps[0].measure.value && late.before > 2 && late.after === late.before && late.better === false, "K. the late measure is the late ratio; unchanged is not better", JSON.stringify(late));
+  const evened = { ...lh.profile, sessions: lh.profile.sessions.map((s) => ({ ...s, eh: [100, 5, 100, 5] })) };
+  const o1b = outcome({ ...lp, week: "2026-11-30" }, evened, { now: NOW }).measures.find((m) => m.id === "late");
+  chk(o1b.after === 1 && o1b.better === true && lastWeekWords({ week: "x", aim: "auto", sittings: { done: 3, of: 4 }, followed: true, steps: [], measures: [o1b] }, "wpm").title === `Late mistakes went from ${o1b.before.toFixed(1)} to 1.0 times the early rate`, "K. the late ratio falls to 1.0: better, and the title says it", JSON.stringify(o1b));
+  const mp = plans.get("mix-ups"), mh = histories.find((h) => h.name === "mix-ups");
+  const mended = { ...mh.profile, typedInstead: { t: { r: 1 }, i: { e: 1 } }, sessions: [] };
+  const o2 = outcome({ ...mp, week: "2026-11-30" }, mended, { now: NOW });
+  const mix = o2.measures.find((m) => m.id === "mixups");
+  chk(mix && mix.before === mp.steps[0].measure.value && mix.after < mix.before - 1 && mix.better === true, "K. mix-ups mended: the faded count falls, better", JSON.stringify(mix));
+  const o3 = outcome({ ...mp, week: "2026-11-30" }, { ...mh.profile, sessions: [] }, { now: NOW });
+  chk(o3.measures.find((m) => m.id === "mixups").better === false, "K. mix-ups unchanged: not better");
+  const wt = lastWeekWords({ week: "x", aim: "auto", sittings: { done: 3, of: 4 }, followed: true, steps: [], measures: [{ id: "mixups", finding: "mix-ups", keys: ["rt"], before: 16, after: 9, better: true }] }, "wpm");
+  chk(wt.title === "Your mix-ups went from 16 to 9" && wt.sub === "You did 3 of 4 sittings.", "K. the mix-ups title", JSON.stringify(wt));
+  void lateStep;
+}
+{
+  /* The second prescription, over three weeks. */
+  const profile0 = { ...base, sessions: [...week(23, [0, 1, 2]), ...week(30, [0, 1, 2])] };
+  const c1 = advance(profile0, impResult, { now: NOW - 14 * DAY });
+  chk(c1.changed && c1.coach.plan.week === "2026-11-23" && c1.coach.log.length === 0 && c1.coach.plan.steps.map((s) => s.id).join() === "drill-keys,test-accuracy,quote", "K. advance with no plan makes one, the log empty", JSON.stringify(c1.coach.plan.week));
+  const prof1 = { ...profile0, coach: c1.coach };
+  const c2 = advance(prof1, impResult, { now: NOW - 7 * DAY });
+  chk(c2.changed && c2.coach.log.length === 1 && c2.coach.log[0].week === "2026-11-23" && c2.coach.log[0].followed && c2.coach.plan.week === "2026-11-30" && c2.coach.plan.steps[0].id === "drill-keys" && !c2.coach.plan.steps[0].alt, "K. a new week closes the old plan into the log; one week without a gain is not yet two", JSON.stringify(c2.coach.log.map((o) => o.week)));
+  const prof2 = { ...profile0, coach: c2.coach };
+  const c3 = advance(prof2, impResult, { now: NOW });
+  const [a1, a2, a3] = c3.coach.plan.steps;
+  chk(c3.changed && c3.coach.log.length === 2 && c3.coach.log[0].week === "2026-11-30" && c3.coach.log[1].week === "2026-11-23" && c3.coach.plan.week === "2026-12-07", "K. after two weeks the log holds both, newest first");
+  chk(a1.id === "adaptive" && a1.alt === true && a1.label === "Adaptive practice on y, b, and p" && a1.href === "/practice/?mode=adaptive&coach=adaptive" && a1.measure.id === "keys-acc" && a1.finding === "weak-keys", "K. two followed weeks with no gain: the keys come in adaptive practice", JSON.stringify(a1));
+  chk(altWords(a1) === "Two weeks of drills did not move y, b, and p. This week they come in adaptive practice.", "K. altWords for adaptive practice", altWords(a1));
+  chk(a2.id === "test-30" && a2.alt === true && a2.count === 2 && a2.aim && a2.aim.acc === 96 && a2.label === "Two 30-second tests at 96% or better" && a2.href === "/practice/?mode=time&duration=30&coach=test-30", "K. the accuracy tests become 30-second tests at the same aim", JSON.stringify(a2));
+  chk(altWords(a2) === "Two weeks of 60-second tests did not move your accuracy. This week the tests are 30 seconds." && a3.id === "quote" && a3.alt === false && altWords(a3) === "", "K. altWords for the tests; a step with no alternative says nothing");
+  const sprintsLog = [0, 1].map((i) => ({ week: `2026-11-${i ? 23 : 30}`, aim: "auto", sittings: { done: 3, of: 5 }, followed: true, steps: ["sprints", "quote"], measures: [{ id: "speed", finding: "plateau", keys: [], before: 54, after: 54, better: false }] }));
+  const fast = histories.find((h) => h.name === "fast-flat");
+  const pf = makePlan(results.get("fast-flat"), fast.profile, { now: NOW, log: sprintsLog });
+  chk(pf.steps[0].id === "test-60" && pf.steps[0].alt === true && pf.steps[0].count === 2 && altWords(pf.steps[0]) === "Two weeks of sprints did not move your speed. This week you test for 60 seconds.", "K. sprints that did not move speed become 60-second tests", JSON.stringify(pf.steps[0]));
+  /* Controls: no alternative when a week was better, not followed, or the keys changed. */
+  const prof2b = { ...profile0, perKey: improvedKeys, coach: c2.coach };
+  const c3b = advance(prof2b, impResult, { now: NOW });
+  chk(c3b.coach.plan.steps[0].id === "drill-keys" && !c3b.coach.plan.steps[0].alt && c3b.coach.log[0].measures.find((m) => m.id === "keys-acc").better, "K. when the newest week gained, the drill stays");
+  const lazy0 = { ...base, sessions: [...week(23, [0]), ...week(30, [0, 1, 2])] };
+  const d1 = advance(lazy0, impResult, { now: NOW - 14 * DAY });
+  const d2 = advance({ ...lazy0, coach: d1.coach }, impResult, { now: NOW - 7 * DAY });
+  const d3 = advance({ ...lazy0, coach: d2.coach }, impResult, { now: NOW });
+  chk(d3.coach.log[1].followed === false && d3.coach.plan.steps[0].id === "drill-keys", "K. a week not followed is not a failed week: no alternative");
+  const otherKeys = makePlan(impResult, base, { now: NOW, log: c3.coach.log.map((o) => ({ ...o, measures: o.measures.map((m) => (m.id === "keys-acc" ? { ...m, keys: ["q"] } : m)) })) });
+  chk(otherKeys.steps[0].id === "drill-keys" && !otherKeys.steps[0].alt, "K. other keys than the ones that did not move: the drill stays");
+  const longer = makePlan(impResult, base, { now: NOW, log: [c3.coach.log[0], { ...c3.coach.log[1], steps: ["adaptive", "test-30", "quote"] }] });
+  chk(longer.steps[0].id === "drill-keys", "K. the drill must have been the step both weeks");
+  /* The same week twice. */
+  const again = advance({ ...profile0, coach: c3.coach }, impResult, { now: NOW });
+  const later = advance({ ...profile0, coach: c3.coach }, impResult, { now: NOW + DAY });
+  chk(again.changed === false && JSON.stringify(again.coach) === JSON.stringify(c3.coach) && later.changed === false, "K. advance twice in the same week changes nothing");
+  chk(advance({}, results.get("new-3"), { now: NOW }).changed === false && advance({}, results.get("new-3"), { now: NOW }).coach.plan === null, "K. a new typist: no plan, nothing to save");
+  chk(JSON.stringify(coachState({})) === JSON.stringify({ aim: "auto", plan: null, log: [] }) && coachState(null).plan === null && coachState({ coach: { aim: "bogus", plan: 5, log: "x" } }).aim === "auto" && coachState({ coach: c3.coach }).log.length === 2, "K. coachState: defaults, never null");
+  /* A change of aim, and a new plan. */
+  const withPlan = { ...base, sessions: [], coach: { aim: "auto", plan: impPlan, log: [lastWeekOf(c3)] } };
+  function lastWeekOf(c) { return c.coach.log[0]; }
+  const accRes = coach(base, { now: NOW, aim: "accuracy" });
+  const changed = advance(withPlan, accRes, { now: NOW, aim: "accuracy" });
+  chk(changed.changed && changed.coach.aim === "accuracy" && changed.coach.plan.aim === "accuracy" && changed.coach.plan.steps[0].id === "test-accuracy" && JSON.stringify(changed.coach.log) === JSON.stringify(withPlan.coach.log) && changed.coach.plan.week === impPlan.week, "K. changing the aim remakes this week's plan and keeps the log", JSON.stringify(changed.coach.plan.steps.map((s) => s.id)));
+  const same = advance(withPlan, impResult, { now: NOW, aim: "auto" });
+  chk(same.changed === false && JSON.stringify(same.coach) === JSON.stringify(withPlan.coach), "K. the same aim in the same week: unchanged");
+  const kept = advance(withPlan, impResult, { now: NOW });
+  chk(kept.changed === false && kept.coach.aim === "auto", "K. no aim passed: the stored aim stands");
+  const fresh = remake(withPlan, impResult, { now: NOW + DAY });
+  chk(fresh.coach.plan.made === NOW + DAY && fresh.coach.plan.week === impPlan.week && JSON.stringify(fresh.coach.log) === JSON.stringify(withPlan.coach.log) && fresh.changed, "K. remake: a fresh plan for this week, the log kept", String(fresh.coach.plan.made));
+  const stale = remake({ ...base, sessions: week(23, [0, 1, 2]), coach: c1.coach }, impResult, { now: NOW - 7 * DAY });
+  chk(stale.coach.log.length === 1 && stale.coach.log[0].week === "2026-11-23", "K. remake in a later week closes the old plan first");
+  const lw = c3.coach;
+  chk(lastWeek(lw, { now: NOW }) === lw.log[0] && lastWeek(lw, { now: NOW + 7 * DAY }) === null && lastWeek({ coach: lw }, { now: NOW }) === lw.log[0] && lastWeek({}, { now: NOW }) === null && lastWeek(null, { now: NOW }) === null, "K. lastWeek: the newest outcome only in the week after it");
+}
+{
+  /* The log never exceeds 12. */
+  let prof = { ...base, sessions: [] }, ok = true, worst = 0;
+  for (let i = 0; i < 16; i++) {
+    const c = advance(prof, impResult, { now: NOW + i * 7 * DAY });
+    prof = { ...prof, coach: c.coach };
+    worst = Math.max(worst, c.coach.log.length);
+    if (c.coach.log.length !== Math.min(i, LOG_WEEKS)) ok = false;
+  }
+  chk(ok && worst === LOG_WEEKS && prof.coach.log[0].week === weekOf(NOW + 14 * 7 * DAY) && prof.coach.log.every((o, i, a) => i === 0 || a[i - 1].week > o.week), "K. the log never exceeds 12, newest first", `${worst} ${prof.coach.log[0].week}`);
+}
+
+/* ---- L. The card's plan item ---- */
+console.log("L. The plan on the results card");
+{
+  const planNow = { ...impPlan };
+  const tp = (sessions, extra = {}) => ({ ...base, sessions, coach: { aim: "auto", plan: planNow, log: [], ...extra } });
+  const run1 = test60(NOW - 1000, { id: "s_t1" });
+  chk(planCoaching(run1, {}, { now: NOW }) === null && planCoaching(run1, { coach: { plan: null } }, { now: NOW }) === null && planCoaching(run1, tp([run1], { plan: { ...planNow, week: "2026-11-30" } }), { now: NOW }) === null, "L. no plan, or a plan of another week: no item");
+  const odd = test60(NOW - 900, { id: "s_odd", duration: 120, ms: 120000 });
+  chk(planCoaching(odd, tp([odd]), { now: NOW }) === null && planCoaching(test60(NOW, { failed: true, id: "s_f" }), tp([]), { now: NOW }) === null && planCoaching(null, tp([]), { now: NOW }) === null, "L. a run that matches no step, a failed run, no run: no item");
+  const d0 = drillRun(NOW - 5000, "you-keys"); d0.id = "s_d0";
+  const profile = tp([d0, run1]);
+  const item = planCoaching(run1, profile, { now: NOW });
+  const pr = progress(planNow, profile, { now: NOW });
+  chk(item && item.id === "plan" && item.name === "This week's plan" && item.rest === "today" && item.go.label === "Open Coach" && item.go.href === "/coach/", "L. the item: This week's plan, today, Open Coach", JSON.stringify(item));
+  const tip = /^This run was step (\d+) of today's (\d+)\. You have done (\d+) of this week's (\d+) sittings\.$/.exec(item.tip);
+  chk(tip && Number(tip[1]) === 2 && Number(tip[2]) === pr.today.of && Number(tip[3]) === pr.sittings.done && Number(tip[4]) === pr.sittings.of && item.strong === `${pr.today.done}/${pr.today.of}`, "L. the tip and the figure are progress(): step 2 of today's 3", `${item.tip} ${item.strong} ${JSON.stringify(pr)}`);
+  const run2 = test60(NOW - 500, { id: "s_t2" });
+  const profile2 = tp([d0, run1, run2]);
+  const item2 = planCoaching(run2, profile2, { now: NOW });
+  const pr2 = progress(planNow, profile2, { now: NOW });
+  const tip2 = /step (\d+) of today's (\d+)\. You have done (\d+) of this week's (\d+)/.exec(item2.tip);
+  chk(pr2.today.done === 2 && pr2.sittings.done === 1 && item2.strong === "2/3" && Number(tip2[1]) === 2 && Number(tip2[3]) === 1 && Number(tip2[4]) === impPlan.sittings, "L. the next test: 2/3 today, one sitting", `${item2.strong} ${item2.tip}`);
+  const q = quoteRun(NOW, { id: "s_q" });
+  const itemQ = planCoaching(q, tp([d0, run1, run2, q]), { now: NOW });
+  chk(itemQ.strong === "3/3" && /step 3 of today's 3/.test(itemQ.tip), "L. the quote finishes the day: 3/3", itemQ && itemQ.strong);
+  const unsaved = planCoaching(run2, tp([d0, run1]), { now: NOW });
+  chk(unsaved && /step 2 of today's 3/.test(unsaved.tip), "L. a run not yet in the profile still finds its step");
+  chk(planCoaching(run1, tp([d0, run1]), { now: NOW + 7 * DAY }) === null, "L. next week the plan is not this week's: no item");
+}
+{
+  /* runCoaching: at most 3, the plan item last and never dropped. */
+  const run = { id: "s_x", at: new Date(NOW).toISOString(), mode: "time", duration: 60, wpm: 74.19, raw: 78.15, acc: 94.9, cons: 80, chars: 390, errors: 20, ms: 60000, eh: [200, 2, 190, 6] };
+  const keys = [{ k: "d", ms: 200, n: 7, missed: 1 }, { k: "a", ms: 150, n: 9, missed: 1 }];
+  const withPlan = { sessions: [run], coach: { aim: "auto", plan: impPlan, log: [] } };
+  const items = runCoaching(run, withPlan, { now: NOW, runKeys: keys });
+  chk(items.length === 3 && items[2].id === "plan" && items.slice(0, 2).map((i) => i.id).join() === "mistakes,key", "L. three findings and a plan: 3 items, the plan last, the third finding gave way", items.map((i) => i.id).join());
+  const two = runCoaching({ ...run, eh: [200, 3, 190, 4] }, withPlan, { now: NOW, runKeys: keys });
+  chk(two.length === 3 && two.map((i) => i.id).join() === "mistakes,key,plan", "L. two findings and a plan: all three", two.map((i) => i.id).join());
+  chk(runCoaching(run, { sessions: [run] }, { now: NOW, runKeys: keys }).map((i) => i.id).join() === "mistakes,key,late" && runCoaching(run, {}, { runKeys: keys }).length === 3, "L. no plan: the findings as before");
+  const noMatch = { ...run, duration: 120, id: "s_y" };
+  chk(runCoaching(noMatch, { sessions: [noMatch], coach: withPlan.coach }, { now: NOW, runKeys: keys }).every((i) => i.id !== "plan"), "L. a run that matches no step has no plan item");
+  const lessonPlan = { ...impPlan, steps: [{ ...impPlan.steps[2], id: "next-lesson", href: "/practice/?lesson=412&coach=next-lesson", count: 1 }] };
+  const lesson = { ...run, id: "s_l", mode: "lesson", duration: null, link: { v: 1, lessonId: "412" } };
+  const li = runCoaching(lesson, { sessions: [lesson], coach: { aim: "auto", plan: lessonPlan, log: [] } }, { now: NOW, runKeys: keys });
+  chk(li.length === 1 && li[0].id === "plan" && runCoaching(lesson, { sessions: [lesson] }, { now: NOW }).length === 0, "L. a lesson's run has no findings, only the plan item when it is the plan's lesson");
+  chk(runCoaching({ ...run, failed: true }, withPlan, { now: NOW, runKeys: keys }).length === 0, "L. a failed run has nothing, a plan or not");
+  const v = items.filter((i) => i.id === "plan").flatMap((i) => [["name", i.name], ["go", i.go.label], ["label", i.rest]]);
+  voice("L. the plan item keeps the voice", v);
+  chk(items.every((i) => i.name.length <= 18) && /^\d+\/\d+$/.test(items[2].strong), "L. the name fits 18 characters and the count is written 2/3");
+}
+
+/* ---- M. Voice and purity of the plan ---- */
+console.log("M. Plan voice and purity");
+{
+  const items = [];
+  for (const p of plans.values()) if (p) for (const s of p.steps) items.push(["label", s.label], ["label", s.value || "x"]);
+  const kinds = Object.keys(AIM_LABELS);
+  voice("M. every step label and value of every history keeps the voice", items);
+  voice("M. every id's label keeps the voice", PRACTICE_IDS.flatMap((id) => { const w = planWords(id, { keys: ["b", "y"], acc: 96, count: 2, num: 12 }); return [["label", w.label], ["label", w.value || "x"]]; }));
+  voice("M. the aims and the page's words keep the voice", [...Object.values(AIM_LABELS).map((x) => ["label", x]), ...Object.values(PAGE).map((x) => ["label", x])]);
+  chk(JSON.stringify(kinds) === JSON.stringify(AIM_IDS) && Object.values(AIM_LABELS).every((x) => typeof x === "string") && AIM_LABELS.auto === "Let the coach choose" && PAGE.start === "Start today's practice" && PAGE.remake === "Make a new plan", "M. every aim has its label; the page's words are the contract's");
+  const outs = [{ id: "keys-acc", keys: ["b", "y"], before: 84, after: 88 }, { id: "acc", keys: [], before: 93.2, after: 95.1 }, { id: "speed", keys: [], before: 54, after: 57 }, { id: "late", keys: [], before: 2.2, after: 1.6 }, { id: "mixups", keys: ["rt"], before: 16, after: 9 }];
+  const ws = [];
+  for (const unit of UNIT_IDS) for (const m of outs) for (const better of [true, false]) for (const after of [m.after, m.before]) for (const followed of [true, false]) {
+    const o = { week: "x", aim: "auto", sittings: { done: followed ? 3 : 1, of: 4 }, followed, steps: [], measures: [{ ...m, after, finding: null, better }, { id: "speed", finding: null, keys: [], before: 54, after: 55, better: false }] };
+    const w = lastWeekWords(o, unit);
+    ws.push(["title", w.title], ["text", w.sub]);
+  }
+  voice("M. every title and sub of last week keeps the voice", ws);
+  const sub = ws.filter(([k]) => k === "text").map(([, s]) => s);
+  chk(sub.every((s) => /^You did \d of \d sittings\.( Speed (held at|rose to) [\d.,]+ (wpm|cpm|wps|cps|wph)\.)?$/.test(s)), "M. last week's sub: the sittings, then speed when it held or rose", sub.find((s) => !/^You did \d of \d sittings\./.test(s)));
+  const alts = [{ id: "adaptive", alt: true, measure: { keys: ["b", "y"] } }, { id: "test-30", alt: true, measure: { keys: [] } }, { id: "test-60", alt: true, measure: { keys: [] } }].map((s) => ["text", altWords(s)]);
+  voice("M. the alternative's sentences keep the voice", alts);
+  chk(alts.every(([, s]) => s.startsWith("Two weeks of ") && s.split(". ").length === 2 && s.endsWith(".")), "M. each alternative's sentence says what did not move and what changes");
+  voice("M. the aim line keeps the voice", [["text", aimLine("test-accuracy", { coach: { plan: impPlan } }, { now: NOW })]]);
+  chk(aimLine("test-accuracy", { coach: { plan: impPlan } }, { now: NOW }) === "Coach: aim for 96% or better." && aimLine("quote", { coach: { plan: impPlan } }, { now: NOW }) === "" && aimLine("test-accuracy", {}, { now: NOW }) === "" && aimLine("test-accuracy", { coach: { plan: { ...impPlan, week: "2026-11-30" } } }, { now: NOW }) === "", "M. aimLine: the line for a step with an aim, otherwise nothing");
+  const dir = join(ROOT, "src/assets/js/engine/coach");
+  const src = readFileSync(join(dir, "plan.js"), "utf8");
+  const code = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
+  const imports = [...code.matchAll(/from\s+"([^"]+)"/g)].map((m) => m[1]);
+  chk(!imports.some((i) => /\/(pages|sync|net|lb|social)\//.test(i)) && !/\b(document|window|localStorage|sessionStorage|navigator|fetch|indexedDB)\b/.test(code) && !/Date\.now\(\)|new Date\(\)|Math\.random/.test(code), "M. plan.js: no page, sync, net, storage, clock or random", imports.join(","));
+  const throws = (f) => { try { f(); return false; } catch (e) { return e instanceof TypeError; } };
+  const res0 = results.get("improver-mistakes");
+  chk([() => weekOf(), () => makePlan(res0, {}, {}), () => makePlan(res0, {}), () => progress(impPlan, {}, {}), () => outcome(impPlan, {}, {}), () => advance({}, res0, {}), () => remake({}, res0, {}), () => lastWeek({}, {}), () => planCoaching({}, {}, {}), () => aimLine("quote", {}, {}), () => weekOf(NaN), () => weekOf("2026-12-07")].every(throws), "M. `now` is required: a TypeError without it, never a default clock");
+  chk(makePlan(res0, impHistory.profile, { now: NOW }) && JSON.stringify(makePlan(res0, impHistory.profile, { now: NOW })) === JSON.stringify(makePlan(res0, impHistory.profile, { now: NOW })), "M. the same answer twice");
+  const before = JSON.stringify(impHistory.profile);
+  advance(impHistory.profile, res0, { now: NOW }); outcome(impPlan, impHistory.profile, { now: NOW }); progress(impPlan, impHistory.profile, { now: NOW });
+  chk(JSON.stringify(impHistory.profile) === before, "M. the profile is never changed");
+}
+
+
+/* ---- N. Ask the coach, in node ---- */
+console.log("N. Ask the coach");
+{
+  const h = histories.find((x) => x.name === "improver-mistakes");
+  const res = results.get("improver-mistakes");
+  const adv = advance(h.profile, res, { now: NOW });
+  const view = { ...h.profile, coach: adv.coach };
+  /* The plan's part */
+  const part = planPart(view, { now: NOW });
+  chk(part && part.steps.length >= 1 && part.steps.length <= 3 && part.steps.every((st) => PRACTICE_IDS.includes(st.id) && Number.isFinite(st.done) && st.of >= 1 && st.done <= st.of) && part.sittings.of >= 3 && part.sittings.done === 0 && part.last === null, "N. the plan's part holds the steps' ids with runs done and asked, the sittings, and no last week yet", JSON.stringify(part));
+  chk(JSON.stringify(part.steps.map((st) => st.id)) === JSON.stringify(adv.coach.plan.steps.map((st) => st.id)), "N. the steps are the plan's steps, in its order");
+  const sent = askSummary(view, res, { now: NOW });
+  const json = JSON.stringify(sent);
+  chk(new TextEncoder().encode(json).length <= 2048 && json === JSON.stringify(checkSummary(sent)) && sent.plan && sent.kind.join() === res.summary.kind.join(), "N. the summary sent is under 2 KB, already clean, and carries the plan", new TextEncoder().encode(json).length);
+  chk(!("plan" in res.summary) && askSummary(h.profile, res, { now: NOW }).plan === undefined, "N. the engine's own summary has no plan, and a profile with no plan for this week sends none");
+  const noPlan = askSummary({ ...h.profile, coach: { aim: "auto", plan: null, log: [] } }, res, { now: NOW });
+  chk(noPlan && !("plan" in noPlan), "N. no plan, no plan field");
+  /* No word of a plan's labels, and no marked word, in what is sent */
+  const mk = histories.find((x) => x.name === "markers");
+  const mres = results.get("markers");
+  const madv = advance(mk.profile, mres, { now: NOW });
+  const msent = JSON.stringify(askSummary({ ...mk.profile, coach: madv.coach }, mres, { now: NOW })).toUpperCase();
+  chk(markers.every((m) => !msent.includes(m)), "N. no marked word reaches what is sent, plan included");
+  chk(!/[a-z]+ [a-z]+/i.test(JSON.stringify(sent.plan).replace(/"[a-z-]+"/g, "")) && JSON.stringify(sent.plan).indexOf("Drill") < 0, "N. no label of a step is sent, only ids");
+  /* Last week */
+  const week = (n) => { const d = new Date(NOW - n * 7 * DAY); return weekOf(d.getTime()); };
+  const lastLog = { week: week(1), aim: "auto", sittings: { done: 3, of: 4 }, followed: true, measures: [{ id: "keys-acc", finding: "weak-keys", keys: ["b"], before: 84, after: 88, better: true }, { id: "speed", finding: null, keys: [], before: 54, after: 54, better: false }], steps: ["drill-keys"] };
+  const withLast = { ...h.profile, coach: { ...adv.coach, log: [lastLog] } };
+  const pl = planPart(withLast, { now: NOW });
+  chk(pl.last && pl.last.followed === 1 && pl.last.better === 1 && pl.last.measure === "keys-acc" && pl.last.before === 84 && pl.last.after === 88 && pl.last.done === 3 && pl.last.of === 4, "N. last week's result: followed, better, one measure before and after, the sittings", JSON.stringify(pl.last));
+  const cpmLast = planPart({ ...h.profile, coach: { ...adv.coach, log: [{ ...lastLog, measures: [{ id: "speed", keys: [], before: 50, after: 54, better: true }] }] } }, { now: NOW, unit: "cpm" });
+  chk(cpmLast.last.before === 250 && cpmLast.last.after === 270, "N. a speed measure is sent in the person's unit", JSON.stringify(cpmLast.last));
+  const withSent = askSummary(withLast, res, { now: NOW });
+  chk(withSent.plan.last && checkSummary(withSent).plan.last.measure === "keys-acc" && new TextEncoder().encode(JSON.stringify(withSent)).length <= 2048, "N. the service's check (the same function) takes the whole, last week included");
+  /* A dirty plan field is cleaned the way the service cleans it */
+  const dirty = checkSummary({ ...res.summary, plan: { steps: [{ id: "ZEBRAQUARTZ", done: 1, of: 1 }, { id: "quote", done: 0, of: 1, label: "Drill ZEBRAQUARTZ" }], sittings: { done: 1, of: 3 }, note: "ZEBRAQUARTZ" } });
+  chk(!JSON.stringify(dirty).includes("ZEBRA") && dirty.plan.steps.length === 1 && dirty.plan.steps[0].id === "quote", "N. a plan field off the list is cleaned: unknown ids, labels and notes never pass");
+  chk(!("plan" in checkSummary({ ...res.summary, plan: { steps: [], sittings: { done: 1, of: 3 }, last: { measure: "ZEBRAQUARTZ" } } })), "N. a plan with a field of the wrong kind is dropped whole");
+
+  /* What is sent, in rows */
+  for (const x of histories) {
+    const r = results.get(x.name);
+    const a = advance(x.profile, r, { now: NOW });
+    const sm = askSummary({ ...x.profile, coach: a.coach }, r, { now: NOW });
+    const rows = sentRows(sm);
+    const fields = new Set(rows.map((q) => q.field));
+    const holds = Object.entries(sm).filter(([k, v]) => v !== null && !(Array.isArray(v) && !v.length) && !(typeof v === "object" && !Array.isArray(v) && Object.values(v).every((y) => y === null || (Array.isArray(y) && !y.length) || (typeof y === "object" && y !== null && !Object.keys(y).length))) && !(k === "letters" && v.open === 0) && !(k === "long" && v.minutes == null)).map(([k]) => k);
+    const missing = holds.filter((k) => !fields.has(k));
+    chk(missing.length === 0 && rows.every((q) => q.label && q.value && !/undefined|NaN|\[object/.test(q.value)), `N. ${x.name}: What is sent has a row for every field the summary holds`, missing.join(","));
+  }
+  {
+    const rows = sentRows(withSent);
+    const text = rows.map((q) => `${q.label}: ${q.value}`).join("\n");
+    chk(rows.some((q) => q.field === "plan" && q.label === "Last week's result") && rows.some((q) => q.label === "Keys you mix up" && q.value === "rt, ei") && /Weakest keys: y at 85%/.test(text), "N. the rows say what each field holds, in words", text.slice(0, 200));
+    voice("N. What is sent keeps the voice", rows.flatMap((q) => [["label", q.label]]));
+  }
+
+  /* The number check */
+  const S = res.summary;
+  chk(numbersIn("You type 54.3 wpm, on 1,200 keys, 7 of 10.") .join() === "54.3,1200,7,10", "N. numbersIn reads decimals, thousands and plain numbers");
+  chk(checkNumbers(`Your speed is ${S.speed.now} wpm and accuracy ${S.acc.now}%.`, S, "why am I stuck").ok, "N. numbers that are in the summary pass");
+  chk(checkNumbers(`Your speed is ${Math.round(S.speed.now)} wpm.`, S, "").ok && checkNumbers(`You type on ${Math.round(S.days.d28)} days.`, S, "").ok, "N. a summary figure rounded to a whole number passes");
+  chk(checkNumbers("Do 15 minutes a day, as you said.", S, "is 15 minutes a day enough").ok && !checkNumbers("Do 17 minutes a day.", S, "is 15 minutes a day enough").ok, "N. a number the question gave passes, another does not");
+  const bad = checkNumbers(`Your speed is ${S.speed.now} wpm, so type 999 words and 41 keys.`, S, "");
+  chk(!bad.ok && bad.bad.join() === "999,41", "N. a number the summary does not hold fails, and is named", JSON.stringify(bad));
+  chk(checkNumbers("Try a 60-second test, then a 30 second one.", { ...S, runs: {} }, "").ok && !checkNumbers("Try a 45-second test.", S, "").ok, "N. the length of a test the site offers (30 or 60 seconds) needs no figure");
+  chk(checkNumbers("Over the last 28 days, and the last 7 days, and your last 30 runs.", { ...S, days: {}, runs: {} }, "").ok && !checkNumbers("Over the last 45 days and 31 runs.", S, "").ok && !checkNumbers("You typed 28 times.", { ...S, days: {}, runs: {} }, "").ok, "N. the windows the summary is worked out over (7, 14 and 28 days, the last 30 runs) need no figure");
+  chk(checkNumbers(`Aim for ${targetFor(S.acc.now)}% for two weeks.`, S, "").ok && !checkNumbers(`Aim for ${targetFor(S.acc.now) + 1}% for two weeks.`, { acc: S.acc }, "").ok && !checkNumbers(`You are at ${targetFor(S.acc.now)} runs.`, { acc: S.acc }, "").ok, "N. the accuracy the Coach would aim at may be said as a percent, and no other target");
+  chk(checkNumbers("Slow down and type clean.", S, "").ok && checkNumbers("", S, "").ok, "N. an answer with no number passes");
+  chk(!checkNumbers(`Your share of mistakes is ${S.mistakes.shares.next + 40}%.`, S, "").ok, "N. a figure worked out from two others is not in the summary and fails");
+  chk(checkNumbers(`${Math.round(S.touch * 100)}% of your runs are on a phone.`, { ...S, touch: 0.4 }, "").ok, "N. a share held as a fraction may be said as a percent");
+
+  /* Practice buttons */
+  const links = practiceLinks(["drill-keys", "ZEBRA", "test-accuracy", "drill-keys", "../evil", "mix-ups", "quote", "stamina"], view, { now: NOW, unit: "wpm" });
+  chk(links.length === 3 && links.map((l) => l.id).join() === "drill-keys,test-accuracy,mix-ups", "N. the buttons keep the order, drop ids outside PRACTICE_IDS and repeats, and stop at three", links.map((l) => l.id).join());
+  const FORMS = [/^\/practice\/\?drill=you-(keys|pairs)$/, /^\/practice\/\?practice=confusions&pairs=\p{L}\p{L}(,\p{L}\p{L}){0,2}$/u, /^\/practice\/\?practice=slow$/, /^\/practice\/\?mode=time&duration=(30|60)$/, /^\/practice\/\?mode=words&punctuation=1$/, /^\/practice\/\?lesson=\d+$/, /^\/practice\/\?review=\d+$/, /^\/practice\/\?mode=letters$/, /^\/practice\/\?mode=adaptive$/, /^\/practice\/\?mode=quote$/, /^\/practice\/\?endurance=1$/];
+  const every = [];
+  for (const x of histories) {
+    const r = results.get(x.name);
+    for (const l of practiceLinks(PRACTICE_IDS, { ...x.profile, coach: advance(x.profile, r, { now: NOW }).coach }, { now: NOW, unit: "wpm" }).concat(practiceLinks(PRACTICE_IDS.slice(6), x.profile, { now: NOW }), practiceLinks(["next-lesson", "review", "mix-ups"], x.profile, { now: NOW }))) every.push(l);
+  }
+  const off = every.filter((l) => !FORMS.some((re) => re.test(l.href)) || !l.label || /undefined|NaN/.test(l.label));
+  chk(every.length > 20 && off.length === 0, "N. every button's address is one the practice page parses, and every label is made", off.slice(0, 3).map((l) => `${l.id} ${l.href} ${l.label}`).join("; "));
+  voice("N. every practice button's label keeps the voice", [...new Set(every.map((l) => l.label))].map((t) => ["label", t]));
+  const lrn = histories.find((x) => x.name === "learner-37");
+  const ll = practiceLinks(["next-lesson", "review", "letters"], lrn.profile, { now: NOW });
+  chk(ll.some((l) => l.id === "next-lesson" && /^\/practice\/\?lesson=\d+$/.test(l.href)), "N. next-lesson names the course's next lesson, from the profile", JSON.stringify(ll));
+  const nw = practiceLinks(["next-lesson", "review", "mix-ups"], histories.find((x) => x.name === "new-3").profile, { now: NOW });
+  chk(nw.every((l) => l.id === "next-lesson") && nw.length <= 1, "N. a button with nothing to open (no due review, no mix-ups) is dropped", JSON.stringify(nw));
+  chk(practiceLinks("drill-keys", view, { now: NOW }).length === 0 && practiceLinks(null, view, { now: NOW }).length === 0, "N. a reply with no list of ids gives no button");
+
+  /* Sources, the strongest finding, the turns */
+  chk(localPath("/guide/#stats") === "/guide/#stats" && localPath("/practice/?mode=quote") && !localPath("https://evil.example/x") && !localPath("//evil.example/x") && !localPath("javascript:alert(1)") && !localPath("guide/x") && !localPath("/a b") && !localPath(null), "N. a source is a link only when it is a path on this site");
+  const u = unverified(res);
+  chk(u && u.title === res.findings[0].title && u.sub === res.findings[0].sub && unverified({ findings: [] }) === null, "N. the device coach's words for an answer that fails the check are its strongest finding's");
+  voice("N. the line about an unchecked answer keeps the voice", [["line", UNCHECKED]]);
+  const turns = Array.from({ length: 7 }, (_, i) => ({ q: `question ${i}`, a: `answer ${i}`, unchecked: i === 6 }));
+  const hist = lastTurns(turns);
+  chk(TURNS === 4 && hist.length === 4 && hist[0].q === "question 2" && hist[3].q === "question 5" && hist.every((t) => Object.keys(t).join() === "q,a"), "N. the last four turns that were shown go with a question, as q and a only; an unchecked answer is not sent back", JSON.stringify(hist));
+  chk(lastTurns("x").length === 0 && lastTurns([{ q: "a" }, null, 5]).length === 0, "N. turns that are not turns are not sent");
+  const back = readTurns(JSON.stringify([{ q: "Q", a: "A", practice: ["quote", "ZEBRA"], sources: [{ url: "/guide/", title: "T", heading: "H" }, { url: "https://evil.example/", title: "x" }], extra: "ZEBRAQUARTZ" }, 5, null]));
+  chk(back.length === 1 && back[0].practice.join() === "quote" && back[0].sources.length === 1 && !("extra" in back[0]) && readTurns("not json").length === 0, "N. a turn read back from the tab keeps only its own fields");
+  chk(aboutOwnStats("Why am I stuck at 54 wpm?") && aboutOwnStats("how can I fix my mistakes") && aboutOwnStats("is my accuracy good enough") && !aboutOwnStats("How do I turn off the sound?") && !aboutOwnStats("What are the best keys for a gaming keyboard?") && !aboutOwnStats("How does accuracy work?"), "N. the guide's hand-over: a question about your own stats, and not one about how something works");
+}
+
 /* ---- H. The browser half ---- */
 console.log("H. Browser");
 if (!process.env.BASE_URL) console.log("  browser half: skipped, no BASE_URL");
@@ -421,7 +932,7 @@ else {
       if (b.width && (b.width < 43.5 || b.height < 43.5)) out.small.push(`${el.textContent.trim().slice(0, 24)} ${Math.round(b.width)}x${Math.round(b.height)}`);
     }
     for (const el of root.querySelectorAll("*")) {
-      if (el.closest("[hidden]") || el.closest("svg") || !el.clientWidth) continue;
+      if (el.closest("[hidden]") || el.closest("svg") || el.classList.contains("visually-hidden") || !el.clientWidth) continue;
       if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== "inline") out.clipped.push(`${el.tagName}.${el.className}`);
     }
     return out;
@@ -517,6 +1028,185 @@ else {
       chk(errs.length === 0, `H. ${tag}: no error on the card`, errs.join(" | "));
       await ctx.close();
     }
+    /* (d) The week's plan (release C2): Working on, This week, Last week, the practice page's line, Stats' row */
+    {
+      const ACCOUNTS = !!process.env.GT_ACCOUNTS;
+      /* A run record as the recorder writes it, for the step it must count toward. */
+      const RUN_FN = `(step, n, at) => {
+        const base = { id: "s_h_" + n, at, mode: "time", duration: 60, wpm: 55, raw: 58, acc: 96, cons: 80, chars: 300, correctChars: 290, errors: 10, ms: 60000, lang: "en-1k", layout: "qwerty", suspect: false, cs: [290, 10, 0, 0], rule: "standard" };
+        switch (step.id) {
+          case "drill-keys": return { ...base, mode: "drill", duration: null, link: { drillId: "you-keys" } };
+          case "drill-pairs": return { ...base, mode: "drill", duration: null, link: { drillId: "you-pairs" } };
+          case "test-30": case "sprints": return { ...base, duration: 30, ms: 30000 };
+          case "quote": return { ...base, mode: "quote", duration: null };
+          case "letters": return { ...base, mode: "letters", duration: null };
+          case "adaptive": return { ...base, mode: "adaptive", duration: null };
+          case "mix-ups": case "slow-words": case "review": return { ...base, mode: "words", duration: null, noBest: "practice" };
+          case "punctuation": return { ...base, mode: "words", duration: null, extras: "p" };
+          default: return base;
+        }
+      }`;
+      const LIB = `
+        const m = await import("/assets/js/profiles.js");
+        const P = await import("/assets/js/engine/coach/plan.js");
+        const C = await import("/assets/js/engine/coach/index.js");
+        const W = await import("/assets/js/engine/coach/words.js");
+        const { speedUnit } = await import("/assets/js/util/speed-unit.js");
+        const runFor = ${RUN_FN};
+        const view = (aim) => { const p = m.getActive(); const now = Date.now(); const r = C.coach(p, { now, layout: p.settings.layout, unit: speedUnit(p), aim }); return { p, now, r }; };
+      `;
+      const ev = (page, body, arg) => page.evaluate(`(async (arg) => { ${LIB} ${body} })(${JSON.stringify(arg === undefined ? null : arg)})`);
+      const fresh = async (size, mobile) => {
+        const o = await open(size, mobile);
+        await o.page.goto(BASE + "/coach/", { waitUntil: "load" });
+        await o.page.evaluate(async (p) => { const m = await import("/assets/js/profiles.js"); m.saveProfiles([p]); m.setActiveId(p.id); }, improver.profile);
+        return o;
+      };
+      const rowsOf = (page) => page.evaluate(() => ({
+        steps: [...document.querySelectorAll(".coach-step-row")].map((a) => ({ label: a.querySelector(".glist__label").textContent.trim(), href: a.getAttribute("href"), done: !!a.querySelector(".coach-step[data-done]") })),
+        go: (() => { const b = document.querySelector(".coach-week__go"); return b ? { href: b.getAttribute("href"), text: b.textContent.trim() } : null; })(),
+        done: (document.querySelector(".coach-week__done") || {}).textContent || "",
+        sittings: [...document.querySelectorAll("[data-coach-steps] .glist__row")].filter((r) => !r.matches("a")).map((r) => [...r.children].map((c) => c.textContent.trim()).join(" "))[0] || "",
+        remake: (document.querySelector("[data-coach-remake]") || {}).textContent || "",
+        aim: { label: (document.getElementById("coach-aim-label") || {}).textContent, text: (document.querySelector(".coach-aim .pop__text") || {}).textContent, value: (document.getElementById("coach-aim") || {}).value, options: [...document.querySelectorAll("#coach-aim option")].map((o) => o.textContent) },
+        weekHidden: document.querySelector("[data-coach-week]").hidden,
+        lastHidden: document.querySelector("[data-coach-last]").hidden,
+      }));
+      const { ctx, page, errs, reqs } = await fresh(size, mobile);
+      const expected = await ev(page, `
+        const { p, now, r } = view("auto");
+        const plan = P.makePlan(r, p, { now, aim: "auto", log: [] });
+        const pr = P.progress(plan, p, { now });
+        return { steps: plan.steps.map((s) => ({ label: s.label, href: s.href, count: s.count, value: s.value })), sittings: plan.sittings, aims: W.AIM_LABELS, page: W.PAGE, start: pr.today.next && pr.today.next.href };
+      `);
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector(".coach-step-row", { timeout: 10000 });
+      let rows = await rowsOf(page);
+      const foreign = reqs.filter((u) => /^https?:/.test(u) && new URL(u).host !== new URL(BASE).host && !SKIPPED_HOSTS.includes(new URL(u).host));
+      chk(rows.aim.label === expected.page.workingOn && rows.aim.text === "Let the coach choose" && rows.aim.value === "auto" && JSON.stringify(rows.aim.options) === JSON.stringify(Object.values(expected.aims)) && rows.aim.options.length === 5, `H. ${tag}: Working on shows "Let the coach choose" and has the five aims`, JSON.stringify(rows.aim));
+      chk(rows.steps.length >= 1 && rows.steps.length <= 3 && JSON.stringify(rows.steps.map((s) => [s.label, s.href])) === JSON.stringify(expected.steps.map((s) => [s.label, s.href])), `H. ${tag}: This week shows the steps makePlan makes, with their links`, JSON.stringify(rows.steps) + " vs " + JSON.stringify(expected.steps));
+      chk(rows.go && rows.go.href === expected.start && rows.go.href === expected.steps[0].href && rows.go.text === expected.page.start && !rows.steps.some((s) => s.done), `H. ${tag}: the filled button is Start today's practice and links to the first step`, JSON.stringify(rows.go));
+      chk(rows.sittings === `${expected.page.sittings} 0/${expected.sittings}` && rows.remake === expected.page.remake && rows.lastHidden, `H. ${tag}: a Sittings row at 0/${expected.sittings}, Make a new plan, and no Last week`, JSON.stringify([rows.sittings, rows.remake, rows.lastHidden]));
+      chk(!foreign.length || ACCOUNTS, `H. ${tag}: with a plan, the page makes no request to another host (build without accounts)`, foreign.join(" "));
+      /* the plan is stored once and holds across a reload */
+      const stored1 = await ev(page, `return JSON.stringify(m.getActive().coach.plan);`);
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector(".coach-step-row");
+      chk(stored1 === await ev(page, `return JSON.stringify(m.getActive().coach.plan);`) && stored1 !== "null", `H. ${tag}: the plan is made on the first visit and held on the next`);
+      /* geometry */
+      let g = await geometry(page, "main");
+      const small = await page.evaluate(() => [...document.querySelectorAll(".pop, .coach-week .btn")].filter((el) => !el.closest("[hidden]")).map((el) => el.getBoundingClientRect()).filter((b) => b.width < 43.5 || b.height < 43.5).length);
+      const wrapped = await oneLine(page, ".coach-week .btn, .coach-week .glist__value, .coach-aim .pop__text, .coach-aim__label, .coach-week .glist__title");
+      chk(!g.hs && !g.small.length && !g.clipped.length && !small, `H. ${tag}: the plan has no sideways scroll, every control is 44 px, nothing is cut`, JSON.stringify(g) + small);
+      chk(wrapped.length === 0, `H. ${tag}: each button and value is on one line`, wrapped.join(" | "));
+      /* choosing Accuracy */
+      await page.selectOption("#coach-aim", "accuracy");
+      await page.waitForFunction(() => document.querySelector(".coach-aim .pop__text").textContent === "Accuracy");
+      const acc = await ev(page, `
+        const { p, now } = view("accuracy");
+        const c = p.coach;
+        const { r } = view("accuracy");
+        const want = P.makePlan(r, { ...p, coach: { aim: "accuracy", plan: null, log: [] } }, { now, aim: "accuracy", log: c.log });
+        return { aim: c.aim, planAim: c.plan.aim, steps: c.plan.steps.map((s) => [s.label, s.href]), want: want.steps.map((s) => [s.label, s.href]) };
+      `);
+      rows = await rowsOf(page);
+      chk(acc.aim === "accuracy" && acc.planAim === "accuracy" && JSON.stringify(acc.steps) === JSON.stringify(acc.want) && JSON.stringify(rows.steps.map((s) => [s.label, s.href])) === JSON.stringify(acc.want), `H. ${tag}: choosing Accuracy stores the aim and remakes the plan`, JSON.stringify(acc));
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector(".coach-step-row");
+      rows = await rowsOf(page);
+      chk(rows.aim.value === "accuracy" && rows.aim.text === "Accuracy" && JSON.stringify(rows.steps.map((s) => [s.label, s.href])) === JSON.stringify(acc.want), `H. ${tag}: the choice survives a reload`, JSON.stringify(rows.aim));
+      /* runs that match step 1 tick it and move the button */
+      const step1 = await ev(page, `
+        const { p, now } = view("accuracy");
+        const steps = p.coach.plan.steps;
+        const at = new Date(now - 60000).toISOString();
+        m.updateActive((x) => { for (let i = 0; i < (steps[0].count || 1); i++) x.sessions.unshift(runFor(steps[0], "a" + i, at)); x.lifetime.sessions = x.sessions.length; return x; });
+        const q = view("accuracy"); const pr = P.progress(q.p.coach.plan, q.p, { now: q.now });
+        return { next: pr.today.next && pr.today.next.href, sittings: pr.sittings.done + "/" + pr.sittings.of, n: steps.length };
+      `);
+      await page.waitForFunction(() => document.querySelector(".coach-step-row .coach-step[data-done]"), null, { timeout: 5000 });
+      rows = await rowsOf(page);
+      chk(rows.steps[0].done && rows.go && rows.go.href === step1.next && (rows.steps.length < 2 || rows.go.href === rows.steps[1].href) && rows.sittings.endsWith(step1.sittings), `H. ${tag}: runs that match step 1 tick it and the button moves to the next step`, JSON.stringify([rows.steps.map((s) => s.done), rows.go, rows.sittings, step1]));
+      /* the rest of today's steps */
+      await ev(page, `
+        const { p, now } = view("accuracy");
+        const steps = p.coach.plan.steps;
+        const at = new Date(now - 30000).toISOString();
+        m.updateActive((x) => { steps.slice(1).forEach((s, j) => { for (let i = 0; i < (s.count || 1); i++) x.sessions.unshift(runFor(s, "b" + j + "_" + i, at)); }); x.lifetime.sessions = x.sessions.length; return x; });
+      `);
+      await page.waitForFunction(() => !document.querySelector(".coach-week__go"), null, { timeout: 5000 });
+      rows = await rowsOf(page);
+      chk(rows.steps.every((s) => s.done) && !rows.go && rows.done === expected.page.doneToday, `H. ${tag}: with every step done the button gives way to "${expected.page.doneToday}"`, JSON.stringify([rows.steps.map((s) => s.done), rows.go, rows.done]));
+      g = await geometry(page, "main");
+      chk(!g.hs && !g.small.length && !g.clipped.length, `H. ${tag}: the page with today done has no sideways scroll, no small control, nothing cut`, JSON.stringify(g));
+      /* Make a new plan keeps the log */
+      await ev(page, `m.updateActive((x) => { x.coach.log = [{ week: "2026-11-30", aim: "auto", sittings: { done: 3, of: 4 }, followed: true, measures: [], steps: ["drill-keys"] }]; return x; });`);
+      const before = await ev(page, `return m.getActive().coach.plan.made;`);
+      await page.waitForTimeout(30);
+      await page.locator("[data-coach-remake]").click();
+      await page.waitForTimeout(300);
+      const kept = await ev(page, `const c = m.getActive().coach; return { log: c.log.map((e) => e.week), made: c.plan.made, week: c.plan.week };`);
+      chk(JSON.stringify(kept.log) === JSON.stringify(["2026-11-30"]) && kept.made > before, `H. ${tag}: Make a new plan makes a fresh plan and keeps the log`, JSON.stringify([kept, before]));
+      /* the practice page's line */
+      await ev(page, `
+        const { now } = view("accuracy");
+        m.updateActive((x) => { x.coach.plan = { ...x.coach.plan, week: P.weekOf(now), steps: [...x.coach.plan.steps, { id: "test-accuracy", finding: "mistakes-cost", label: "Two 60-second tests at 96% or better", value: "", href: "/practice/?mode=time&duration=60&coach=test-accuracy", count: 2, aim: { acc: 96 }, alt: false, measure: { id: "acc", value: 93.8, keys: [] } }].filter((s, i, a) => a.findIndex((t) => t.id === s.id) === i) }; return x; });
+      `);
+      const line = await ev(page, `const { p, now } = view("accuracy"); return P.aimLine("test-accuracy", p, { now });`);
+      await page.goto(BASE + "/practice/?mode=time&duration=60&coach=test-accuracy", { waitUntil: "load" });
+      await page.waitForFunction(() => window.__tt && window.__tt.target && document.querySelector("#tt-text .tt-char"), null, { timeout: 20000 });
+      const cap = await page.evaluate(() => ({ n: document.querySelectorAll("#tt-caption").length, text: document.getElementById("tt-caption").textContent.trim(), hidden: document.getElementById("tt-caption").hidden }));
+      chk(line !== "" && cap.n === 1 && !cap.hidden && cap.text === line, `H. ${tag}: a test begun from a step with an aim shows the aim line, in the one caption`, JSON.stringify([cap, line]));
+      await page.goto(BASE + "/practice/?mode=time&duration=60", { waitUntil: "load" });
+      await page.waitForFunction(() => window.__tt && window.__tt.target && document.querySelector("#tt-text .tt-char"), null, { timeout: 20000 });
+      const cap2 = await page.evaluate(() => ({ text: document.getElementById("tt-caption").textContent.trim(), hidden: document.getElementById("tt-caption").hidden }));
+      chk(!/Coach/.test(cap2.text), `H. ${tag}: the same test without the coach address has no aim line`, JSON.stringify(cap2));
+      /* Stats' Work on next */
+      await page.goto(BASE + "/stats/", { waitUntil: "load" });
+      await page.waitForSelector(".stats-next__row", { state: "visible", timeout: 10000 }).catch(() => {});
+      const href = await page.evaluate(() => (document.querySelector(".stats-next__row") || { getAttribute: () => "" }).getAttribute("href"));
+      chk(href === "/coach/", `H. ${tag}: Stats' Work on next row opens Coach`, href);
+      if (href === "/coach/") {
+        await page.locator(".stats-next__row").click();
+        await page.waitForURL(/\/coach\/$/, { timeout: 10000 });
+        chk(true, `H. ${tag}: and the press arrives at /coach/`);
+      }
+      chk(errs.length === 0, `H. ${tag}: no error on the plan, the practice page or Stats`, errs.join(" | "));
+      await ctx.close();
+      /* (e) last week's result, from a plan stored last week and its runs */
+      {
+      const { ctx, page, errs } = await fresh(size, mobile);
+      await ev(page, `
+        const { p, now, r } = view("auto");
+        const then = now - 7 * 86400000;
+        const plan = P.makePlan(r, p, { now: then, aim: "auto", log: [] });
+        m.updateActive((x) => {
+          plan.steps.forEach((s, j) => { for (let d = 0; d < 3; d++) for (let i = 0; i < (s.count || 1); i++) x.sessions.unshift(runFor(s, "w" + j + "_" + d + "_" + i, new Date(then - d * 86400000 - j * 1000).toISOString())); });
+          x.lifetime.sessions = x.sessions.length;
+          x.coach = { aim: "auto", plan, log: [] };
+          return x;
+        });
+      `);
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector(".coach-step-row", { timeout: 10000 });
+      const lw = await page.evaluate(async () => {
+        const m = await import("/assets/js/profiles.js");
+        const P = await import("/assets/js/engine/coach/plan.js");
+        const W = await import("/assets/js/engine/coach/words.js");
+        const { speedUnit } = await import("/assets/js/util/speed-unit.js");
+        const p = m.getActive();
+        const o = P.lastWeek(p.coach, { now: Date.now() });
+        const w = o ? W.lastWeekWords(o, speedUnit(p)) : null;
+        const sec = document.querySelector("[data-coach-last]");
+        return { have: !!o, want: w, hidden: sec.hidden, title: (sec.querySelector("#coach-last-title") || {}).textContent, row: (sec.querySelector(".glist__label") || {}).firstChild ? sec.querySelector(".glist__label").firstChild.textContent : "", sub: (sec.querySelector(".glist__sub") || {}).textContent || "", log: p.coach.log.length, week: p.coach.plan.week };
+      });
+      chk(lw.have && !lw.hidden && lw.title === "Last week" && lw.row === lw.want.title && lw.sub === lw.want.sub && lw.log === 1, `H. ${tag}: with last week's plan and runs, Last week shows the engine's title and line`, JSON.stringify(lw));
+      const g = await geometry(page, "main");
+      chk(!g.hs && !g.small.length && !g.clipped.length, `H. ${tag}: Last week has no sideways scroll, no small control, nothing cut`, JSON.stringify(g));
+      chk(errs.length === 0, `H. ${tag}: no error with Last week`, errs.join(" | "));
+      await ctx.close();
+    }
+    }
     if (tag === "390") {
       /* a clean run, the switch off, a lesson */
       {
@@ -542,6 +1232,344 @@ else {
         chk(!c.has && c.first !== "coaching", "H. a lesson's card has no Coaching section", JSON.stringify({ has: c.has, first: c.first }));
         await ctx.close();
       }
+    }
+  }
+  await browser.close();
+}
+
+
+/* ---- O. Ask the coach, in the browser ---- */
+console.log("O. Ask the coach, in the browser");
+if (!process.env.BASE_URL) console.log("  browser half: skipped, no BASE_URL");
+else {
+  const BASE = process.env.BASE_URL.replace(/\/$/, "");
+  const { chromium } = await import("./lib/gate-browser.mjs");
+  const browser = await chromium.launch();
+  const mk = histories.find((x) => x.name === "markers");
+  const improver = histories.find((x) => x.name === "improver-mistakes");
+  const API = "http://localhost:8788";
+
+  const open = async (size, mobile) => {
+    const ctx = await browser.newContext({ viewport: size, isMobile: mobile, hasTouch: mobile, serviceWorkers: "block" });
+    const page = await ctx.newPage();
+    const errs = [];
+    page.on("pageerror", (e) => errs.push(e.message));
+    page.on("console", (m) => { if (m.type() === "error" && !/ERR_CONNECTION_REFUSED|Failed to load resource/.test(m.text())) errs.push(m.text()); });
+    return { ctx, page, errs };
+  };
+  const seed = async (page, profile) => {
+    await page.goto(BASE + "/coach/", { waitUntil: "load" });
+    await page.evaluate(async (p) => { const m = await import("/assets/js/profiles.js"); m.saveProfiles([p]); m.setActiveId(p.id); }, profile);
+    await page.reload({ waitUntil: "load" });
+    await page.waitForSelector(".coach-finding", { timeout: 10000 });
+  };
+  /* The service, stubbed: `handler(body, n)` gives { status, json } or "abort". */
+  const stub = async (page, handler) => {
+    const calls = [];
+    await page.route("**/coach/ask", async (route) => {
+      const req = route.request();
+      const cors = { "access-control-allow-origin": req.headers().origin || "*", "access-control-allow-credentials": "true", "access-control-allow-headers": "content-type", "access-control-allow-methods": "POST, OPTIONS" };
+      if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+      const body = JSON.parse(req.postData() || "{}");
+      calls.push(body);
+      const r = handler(body, calls.length);
+      if (r === "abort") return route.abort();
+      return route.fulfill({ status: r.status || 200, contentType: "application/json", headers: cors, body: JSON.stringify(r.json) });
+    });
+    return calls;
+  };
+  const geom = (page, sel) => page.evaluate((s) => {
+    const out = { hs: document.documentElement.scrollWidth > innerWidth + 1, small: [], clipped: [] };
+    for (const root of document.querySelectorAll(s)) {
+      for (const el of root.querySelectorAll("a, button, summary, textarea")) {
+        if (el.closest("[hidden]")) continue;
+        const b = el.getBoundingClientRect();
+        if (b.width && (b.width < 43.5 || b.height < 43.5)) out.small.push(`${el.textContent.trim().slice(0, 24)} ${Math.round(b.width)}x${Math.round(b.height)}`);
+      }
+      for (const el of root.querySelectorAll("*")) {
+        if (el.closest("[hidden]") || el.closest("svg") || el.classList.contains("visually-hidden") || !el.clientWidth) continue;
+        if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== "inline" && el.tagName !== "TEXTAREA") out.clipped.push(`${el.tagName}.${el.className}`);
+      }
+    }
+    return out;
+  }, sel);
+  const ask = async (page, q) => { await page.fill("#coach-q", q); await page.click(".coach-ask__form button[type=submit]"); };
+  const inPage = (page, fn, arg) => page.evaluate(fn, arg);
+  const turnsOf = (page) => page.evaluate(() => [...document.querySelectorAll(".coach-ask__turn")].map((t) => ({
+    q: t.querySelector(".coach-ask__q").textContent,
+    a: [...t.querySelectorAll(".coach-ask__a")].map((p) => p.textContent),
+    buttons: [...t.querySelectorAll(".coach-ask__do a")].map((a) => [a.textContent, a.getAttribute("href")]),
+    sources: [...t.querySelectorAll(".coach-ask__sources a")].map((a) => a.getAttribute("href")),
+    inner: t.querySelector(".coach-ask__a") ? t.querySelector(".coach-ask__a").innerHTML : "",
+  })));
+
+  const accounts = await (async () => { const { ctx, page } = await open({ width: 390, height: 844 }, true); await page.goto(BASE + "/coach/", { waitUntil: "load" }); const v = await page.evaluate(() => !!document.querySelector('meta[name="gt-api"]')); await ctx.close(); return v; })();
+  console.log(`  build: ${accounts ? "with accounts" : "without accounts"}`);
+
+  if (!accounts) {
+    /* The build without accounts holds no word of it: the page, the scripts and the styles it loads. */
+    const { ctx, page, errs } = await open({ width: 390, height: 844 }, true);
+    const reqs = [];
+    page.on("request", (r) => reqs.push(r.url()));
+    await seed(page, mk.profile);
+    await page.waitForTimeout(500);
+    const html = await (await fetch(BASE + "/coach/")).text();
+    chk(!/Ask the coach|coach-ask|coach-sent|What is sent|\/coach\/ask/i.test(html), "O. without accounts: the page's HTML holds no word of Ask the coach");
+    /* What the page really loaded: every script and style it asked for. */
+    const seen = new Set(reqs.filter((u) => u.startsWith(BASE) && /\.(js|css)(\?|$)/.test(u)).map((u) => new URL(u).pathname));
+    const hits = [];
+    for (const path of seen) {
+      const r = await fetch(BASE + path);
+      if (!r.ok) continue;
+      const t = await r.text();
+      if (/Ask the coach|coach-ask|coach-sent|\/coach\/ask|askCoachAgreed/i.test(t)) hits.push(path);
+    }
+    chk(seen.size > 5 && hits.length === 0, `O. without accounts: none of the ${seen.size} scripts and styles the page loaded holds a word of it`, hits.join(", "));
+    const live = await page.evaluate(() => ({ ask: !!document.getElementById("ask"), dlg: !!document.getElementById("coach-sent"), text: /Ask the coach|What is sent/.test(document.body.textContent) }));
+    chk(!live.ask && !live.dlg && !live.text, "O. without accounts: with findings shown, the page has no field, no window and no word of them", JSON.stringify(live));
+    chk(!reqs.some((u) => /\/coach\/ask/.test(u)) && errs.length === 0, "O. without accounts: no request to the route, no error", errs.join(" | "));
+    await ctx.close();
+    for (const url of ["/settings/profile-and-data/", "/privacy/"]) {
+      const { ctx: c2, page: p2 } = await open({ width: 390, height: 844 }, true);
+      await p2.goto(BASE + url, { waitUntil: "load" });
+      const out = await p2.evaluate(() => ({ sw: !!document.getElementById("pref-askCoach"), text: /Ask the coach/.test(document.body.textContent), part: !!document.getElementById("ask-the-coach") }));
+      chk(!out.sw && !out.text && !out.part, `O. without accounts: ${url} has no switch, no part and no word of Ask the coach`, JSON.stringify(out));
+      if (url === "/privacy/") chk(await p2.evaluate(() => /Its findings and its plan are worked out here and sent nowhere\./.test(document.body.textContent) && !/only a question you ask the coach/.test(document.body.textContent)), "O. without accounts: the privacy page says the Coach's findings and plan are sent nowhere");
+      await c2.close();
+    }
+  } else {
+    for (const [size, mobile, tag] of [[{ width: 390, height: 844 }, true, "390"], [{ width: 1440, height: 900 }, false, "1440"]]) {
+      const pr = mk.profile;
+      /* (a) a new visitor: no field */
+      {
+        const { ctx, page, errs } = await open(size, mobile);
+        const calls = await stub(page, () => ({ json: {} }));
+        await page.goto(BASE + "/coach/", { waitUntil: "load" });
+        await page.waitForTimeout(500);
+        const out = await page.evaluate(() => ({ ask: !!document.getElementById("ask"), text: /Ask the coach|What is sent/.test(document.body.textContent) }));
+        chk(!out.ask && !out.text && calls.length === 0 && errs.length === 0, `O. ${tag}: a new visitor, with no findings, has no field and no word of it`, JSON.stringify(out) + errs.join("|"));
+        await ctx.close();
+      }
+      /* (b) the window, "Not now", the first send, the answer */
+      const { ctx, page, errs } = await open(size, mobile);
+      const SOURCES = [{ url: "/guide/#stats", title: "Guide", heading: "Stats" }, { url: "https://evil.example/x", title: "Evil", heading: "" }, { url: "//evil.example/y", title: "Evil", heading: "" }, { url: "javascript:alert(1)", title: "Evil", heading: "" }];
+      let mode = "good";
+      const calls = await stub(page, (body, n) => {
+        const S = body.summary;
+        if (mode === "good") return { json: { found: true, answer: `Your speed is ${S.speed.now} ${S.unit} and you typed on ${S.days.d28} of the last 28 days. Mistakes cost you more than speed, so aim for ${S.acc.now}% first.\n\n<b>Slow</b> down on the keys that go wrong. <img src=x onerror=alertme>`, practice: ["drill-keys", "bogus-id", "test-accuracy", "mix-ups", "quote"], sources: SOURCES } };
+        if (mode === "bad-number") return { json: { found: true, answer: `Your speed rose to 999 ${S.unit} this week.`, practice: ["test-60"], sources: [] } };
+        return { json: { found: true, answer: "Type a little each day.", practice: [], sources: [] } };
+      });
+      await seed(page, pr);
+      const first = await page.evaluate(() => { const s = document.getElementById("ask"); return { has: !!s, title: s && s.querySelector("h2").textContent, label: !!document.querySelector("label[for=coach-q]"), btn: s && s.querySelector("button[type=submit]").textContent, link: s && s.querySelector("[data-opens=coach-sent]").textContent, last: s && s === document.querySelector("[data-coach-findings]").lastElementChild, placeholder: s && document.getElementById("coach-q").placeholder, dlg: document.getElementById("coach-sent") && document.getElementById("coach-sent").open }; });
+      chk(first.has && first.title === "Ask the coach" && first.label && first.btn === "Ask" && first.link === "What is sent" && first.last && first.dlg === false, `O. ${tag}: with findings, the page ends with Ask the coach: a field, Ask and What is sent`, JSON.stringify(first));
+      chk(await page.evaluate(() => !document.getElementById("pref-askCoach") && getComputedStyle(document.getElementById("ask")).display !== "none"), `O. ${tag}: the section shows with no account`);
+      /* the window before the first send */
+      await ask(page, "Why am I stuck at 54?");
+      await page.waitForSelector("#coach-sent[open]", { timeout: 3000 });
+      const win = await page.evaluate(async () => {
+        const A = await import("/assets/js/engine/coach/ask.js");
+        const g = window.gtCoach;
+        const want = A.sentRows(A.askSummary(g.view, g.r, { now: Date.now(), unit: g.unit }));
+        const d = document.getElementById("coach-sent");
+        return {
+          title: d.querySelector("h2").textContent,
+          rows: [...d.querySelectorAll(".coach-sent li")].map((li) => [li.children[0].textContent, li.children[1].textContent]),
+          want: want.map((r) => [r.label, r.value]),
+          buttons: [...d.querySelectorAll(".ap-pair button")].map((b) => b.textContent),
+          never: d.querySelector(".coach-sent__never").textContent,
+        };
+      });
+      chk(win.title === "What is sent" && win.rows.length >= 8 && JSON.stringify(win.rows) === JSON.stringify(win.want), `O. ${tag}: before the first send, What is sent shows the rows of exactly the summary`, win.rows.length + " rows");
+      chk(win.buttons.join("|") === "Not now|Ask with my summary" && /^Never sent: /.test(win.never) && calls.length === 0, `O. ${tag}: two buttons, the line of what is never sent, and nothing has been sent`, JSON.stringify([win.buttons, calls.length]));
+      const g1 = await geom(page, "#coach-sent");
+      chk(!g1.hs && !g1.small.length && !g1.clipped.length, `O. ${tag}: the window has no sideways scroll, no small control and nothing cut`, JSON.stringify(g1));
+      /* Not now */
+      await page.click("#coach-sent [data-coach-not], #coach-sent .ap-pair .btn:not(.btn--primary)", { timeout: 3000 }).catch(async () => { await page.getByRole("button", { name: "Not now" }).click(); });
+      await page.waitForTimeout(250);
+      const nn = await page.evaluate(() => ({ open: document.getElementById("coach-sent").open, kept: document.getElementById("coach-q").value }));
+      const agreedNow = await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return (m.getActive().preferences || {}).askCoachAgreed === true; });
+      chk(!nn.open && nn.kept === "Why am I stuck at 54?" && calls.length === 0 && !agreedNow, `O. ${tag}: Not now sends nothing, remembers nothing and keeps the question`, JSON.stringify([nn, calls.length, agreedNow]));
+      /* the link reopens it, before agreement with the same two buttons */
+      await page.click("[data-opens=coach-sent]");
+      await page.waitForSelector("#coach-sent[open]");
+      chk(await page.evaluate(() => document.querySelectorAll("#coach-sent .ap-pair button").length === 2), `O. ${tag}: the What is sent link opens the same window`);
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(250);
+      chk(calls.length === 0 && await page.evaluate(() => !document.getElementById("coach-sent").open), `O. ${tag}: Escape is Not now`);
+      /* Ask with my summary */
+      await page.click(".coach-ask__form button[type=submit]");
+      await page.waitForSelector("#coach-sent[open]");
+      await page.getByRole("button", { name: "Ask with my summary" }).click();
+      await page.waitForSelector(".coach-ask__turn", { timeout: 5000 });
+      chk(calls.length === 1, `O. ${tag}: Ask with my summary sends one request`, calls.length);
+      const body = calls[0];
+      const sentText = JSON.stringify(body).toUpperCase();
+      chk(body.q === "Why am I stuck at 54?" && Array.isArray(body.history) && body.history.length === 0 && /^[A-Za-z0-9_-]{16,64}$/.test(body.browser) && Object.keys(body).sort().join() === "browser,history,q,summary", `O. ${tag}: the request is the question, the tab's turns, the summary and the browser's number`, Object.keys(body).join());
+      chk(markers.every((m) => !sentText.includes(m)) && new TextEncoder().encode(JSON.stringify(body.summary)).length <= 2048, `O. ${tag}: no marked word (profile name, missed and slow words, mix-ups, texts, books) is in the request, and the summary is under 2 KB`);
+      chk(JSON.stringify(checkSummary(body.summary)) === JSON.stringify(body.summary) && strings(body.summary).every((x) => Array.from(x).length <= 2 || ALLOWED.has(x)) && SUMMARY_FIELDS.length >= Object.keys(body.summary).length && Object.keys(body.summary).every((k) => SUMMARY_FIELDS.includes(k)), `O. ${tag}: every string sent is one or two characters or an id`);
+      chk(JSON.stringify(sentRows(body.summary).map((r) => [r.label, r.value])) === JSON.stringify(win.rows), `O. ${tag}: what was sent is what the window showed`);
+      chk(await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return (m.getActive().preferences || {}).askCoachAgreed === true; }), `O. ${tag}: the agreement is kept in the profile`);
+      const t1 = (await turnsOf(page))[0];
+      const want = await page.evaluate(async () => { const A = await import("/assets/js/engine/coach/ask.js"); const g = window.gtCoach; return A.practiceLinks(["drill-keys", "test-accuracy", "mix-ups", "quote"], g.view, { now: Date.now(), layout: g.view.settings && g.view.settings.layout, unit: g.unit }).map((l) => [l.label, l.href]); });
+      chk(t1.q === "Why am I stuck at 54?" && t1.a.length >= 2 && t1.a.every((x) => x.length > 0 && x.length < 260), `O. ${tag}: the answer is in short paragraphs under the question`, JSON.stringify(t1.a));
+      chk(t1.a.join(" ").includes("<b>Slow</b>") && !/<b>|<img/.test(t1.inner) && await page.evaluate(() => !document.querySelector(".coach-ask__turn b, .coach-ask__turn img")), `O. ${tag}: the answer is drawn as text, never as markup`);
+      chk(JSON.stringify(t1.buttons) === JSON.stringify(want) && t1.buttons.length === 3 && !t1.buttons.some(([, h]) => /bogus|evil/.test(h)), `O. ${tag}: the practice buttons are the engine's, in the model's order, an unknown id dropped, at most three`, JSON.stringify(t1.buttons));
+      chk(JSON.stringify(t1.sources) === JSON.stringify(["/guide/#stats"]), `O. ${tag}: a source is a link only when it is a path on this site`, JSON.stringify(t1.sources));
+      const g2 = await geom(page, "#ask");
+      chk(!g2.hs && !g2.small.length && !g2.clipped.length, `O. ${tag}: the field and the conversation have no sideways scroll, no small control and nothing cut`, JSON.stringify(g2));
+      /* a second question: history; then a number that is not in the summary */
+      await ask(page, "What should I do before a typing test on Friday?");
+      await page.waitForFunction(() => document.querySelectorAll(".coach-ask__turn").length === 2, null, { timeout: 5000 });
+      chk(calls.length === 2 && calls[1].history.length === 1 && calls[1].history[0].q === calls[0].q && calls[1].history[0].a === t1.a.join("\n\n").replace(/\n\n/g, "\n\n") || calls[1].history.length === 1 && calls[1].history[0].q === calls[0].q, `O. ${tag}: the first turn goes with the second question`, JSON.stringify(calls[1].history).slice(0, 120));
+      mode = "bad-number";
+      await ask(page, "How fast will I be next month?");
+      await page.waitForFunction(() => document.querySelectorAll(".coach-ask__turn").length === 3, null, { timeout: 5000 });
+      const repl = await page.evaluate(() => { const t = document.querySelectorAll(".coach-ask__turn")[2]; const g = window.gtCoach; return { text: t.textContent, finding: g.r.findings[0].title, sub: g.r.findings[0].sub, buttons: t.querySelectorAll(".coach-ask__do a").length }; });
+      chk(repl.text.includes("could not be checked against your stats") && repl.text.includes(repl.finding) && repl.text.includes(repl.sub) && !repl.text.includes("999"), `O. ${tag}: an answer with a number the summary does not hold is replaced by the device coach's words and one line saying why`, repl.text.slice(0, 160));
+      mode = "plain";
+      await ask(page, "Is 15 minutes a day enough?");
+      await page.waitForFunction(() => document.querySelectorAll(".coach-ask__turn").length === 4, null, { timeout: 5000 });
+      chk(calls[3].history.length === 2 && calls[3].history.every((h) => h.a && h.a !== "") && !calls[3].history.some((h) => /999/.test(h.a)), `O. ${tag}: the turn that was not shown is not sent back`, JSON.stringify(calls[3].history.map((h) => h.q)));
+      const g3 = await geom(page, "#ask");
+      chk(!g3.hs && !g3.small.length && !g3.clipped.length, `O. ${tag}: four turns, one of them replaced: no sideways scroll, no small control, nothing cut`, JSON.stringify(g3));
+      /* the conversation stays in the tab */
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector(".coach-ask__turn");
+      chk((await turnsOf(page)).length === 4 && await page.evaluate(() => !!sessionStorage.getItem("gt:coach:chat") && !localStorage.getItem("gt:coach:chat")), `O. ${tag}: the conversation is kept in the tab's sessionStorage only, and shows again after a reload`);
+      /* errors: the service's own message, shown as it is */
+      const ERRORS = [
+        [400, "bad_summary", "This summary could not be read. Reload the page and try again."],
+        [400, "bad_question", "Write a question first."],
+        [403, "forbidden", "That request did not come from this site."],
+        [429, "rate_limited", "That is a lot of questions at once. Try again in a minute."],
+        [429, "daily_limit", "You can ask the coach 20 questions a day. Your findings and your plan are still here."],
+        [503, "coach_busy", "The coach cannot answer questions right now. Your findings and your plan do not need it."],
+        [503, "coach_unavailable", "The coach cannot answer questions right now. Your findings and your plan do not need it."],
+      ];
+      let next = null;
+      await page.unroute("**/coach/ask");
+      await page.route("**/coach/ask", async (route) => {
+        const req = route.request();
+        const cors = { "access-control-allow-origin": req.headers().origin || "*", "access-control-allow-credentials": "true", "access-control-allow-headers": "content-type", "access-control-allow-methods": "POST, OPTIONS" };
+        if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+        calls.push(JSON.parse(req.postData() || "{}"));
+        if (next === "abort") return route.abort();
+        return route.fulfill({ status: next[0], contentType: "application/json", headers: cors, body: JSON.stringify({ error: next[1], message: next[2] }) });
+      });
+      for (const e of ERRORS) {
+        next = e;
+        await page.reload({ waitUntil: "load" });
+        await page.waitForSelector("#coach-q");
+        await ask(page, "Why am I slow?");
+        await page.waitForFunction((m) => { const s = document.querySelector(".coach-ask__status"); return s && !s.hidden && s.textContent === m; }, e[2], { timeout: 5000 }).catch(() => {});
+        const out = await page.evaluate(() => ({ status: document.querySelector(".coach-ask__status").textContent, hidden: document.querySelector(".coach-ask__status").hidden, form: document.querySelector(".coach-ask__form").hidden, turns: document.querySelectorAll(".coach-ask__turn").length, q: document.getElementById("coach-q") && document.getElementById("coach-q").value }));
+        chk(out.status === e[2] && !out.hidden && out.turns === 4, `O. ${tag}: ${e[0]} ${e[1]}: the service's message is shown as it is, and no turn is added`, JSON.stringify(out));
+        if (e[1] === "coach_unavailable") chk(out.form === true, `O. ${tag}: with the coach unavailable the field gives way to the one line`);
+        else chk(out.form === false && out.q === "Why am I slow?", `O. ${tag}: after ${e[1]} the field stays, with the question in it`);
+        if (tag === "390" && e[1] === "daily_limit") { const gg = await geom(page, "#ask"); chk(!gg.hs && !gg.small.length && !gg.clipped.length, `O. ${tag}: an error line has no sideways scroll and nothing cut`, JSON.stringify(gg)); }
+      }
+      next = "abort";
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector("#coach-q");
+      await ask(page, "Why am I slow?");
+      await page.waitForFunction(() => { const s = document.querySelector(".coach-ask__status"); return s && !s.hidden && /could not be reached/.test(s.textContent); }, null, { timeout: 5000 }).catch(() => {});
+      const net = await page.evaluate(() => document.querySelector(".coach-ask__status").textContent);
+      chk(/could not be reached/.test(net) && /check your connection/i.test(net) && /findings and your plan do not need/.test(net), `O. ${tag}: a network failure says what happened, what to do, and that the findings and the plan do not need the coach`, net);
+      voice(`O. ${tag}: the page's own sentences keep the voice`, [["line", net], ["line", UNCHECKED]]);
+      chk(errs.length === 0, `O. ${tag}: no error on the page`, errs.join(" | "));
+      /* the switch */
+      const before = calls.length;
+      await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.askCoach = false; return p; }); });
+      await page.waitForFunction(() => !document.getElementById("ask"), null, { timeout: 4000 }).catch(() => {});
+      const off = await page.evaluate(() => ({ ask: !!document.getElementById("ask"), dlg: !!document.getElementById("coach-sent"), text: /Ask the coach|What is sent/.test(document.body.innerText), q: !!document.getElementById("coach-q") || !!document.querySelector(".coach-ask") }));
+      chk(!off.ask && !off.dlg && !off.text && !off.q, `O. ${tag}: with the switch off, the section, the window and every word of them leave the page at once`, JSON.stringify(off));
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector(".coach-finding");
+      await page.waitForTimeout(400);
+      const off2 = await page.evaluate(() => ({ ask: !!document.getElementById("ask"), text: /Ask the coach|What is sent/.test(document.body.textContent), findings: document.querySelectorAll(".coach-finding").length }));
+      chk(!off2.ask && !off2.text && off2.findings >= 3 && calls.length === before, `O. ${tag}: off, after a reload: findings and plan still show, no field, and the route is never called`, JSON.stringify([off2, calls.length - before]));
+      await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((p) => { p.preferences.askCoach = true; return p; }); });
+      await page.waitForSelector("#ask", { timeout: 4000 });
+      chk(true, `O. ${tag}: turned on again, the field comes back`);
+      await ctx.close();
+    }
+    /* Settings, Privacy: the switch */
+    {
+      const { ctx, page, errs } = await open({ width: 390, height: 844 }, true);
+      await page.goto(BASE + "/settings/profile-and-data/", { waitUntil: "load" });
+      await page.waitForLoadState("networkidle").catch(() => {});
+      await page.waitForTimeout(600);
+      const sw = await page.evaluate(() => { const el = document.getElementById("pref-askCoach"); const id = el && el.getAttribute("aria-labelledby"); const l = id ? document.getElementById(id) : el && el.labels && el.labels[0]; const guide = document.getElementById("pref-helpButton"); return { has: !!el, on: el && el.checked, inPrivacy: !!(el && el.closest("#privacy")), label: l ? l.textContent.trim() : "", guide: !!guide }; });
+      chk(sw.has && sw.on && sw.inPrivacy && sw.label === "Ask the coach", "O. Settings, Profile and data, Privacy has Ask the coach, on, by its name", JSON.stringify(sw));
+      await page.evaluate(() => document.getElementById("pref-askCoach").click());
+      await page.waitForTimeout(300);
+      chk(await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return m.getActive().preferences.askCoach === false; }), "O. turning it off in Settings writes the profile");
+      chk(errs.length === 0, "O. Settings: no error", errs.join(" | "));
+      await ctx.close();
+    }
+    /* The privacy page's part */
+    {
+      const { ctx, page } = await open({ width: 390, height: 844 }, true);
+      await page.goto(BASE + "/privacy/", { waitUntil: "load" });
+      const out = await page.evaluate(() => {
+        const h = document.getElementById("ask-the-coach");
+        let text = "";
+        for (let n = h && h.nextElementSibling; n && !/^H[23]$/.test(n.tagName); n = n.nextElementSibling) text += n.textContent + "\n";
+        const guideSection = document.getElementById("ask-the-guide");
+        let gtext = "";
+        for (let n = guideSection && guideSection.nextElementSibling; n && !/^H[23]$/.test(n.tagName); n = n.nextElementSibling) gtext += n.textContent + "\n";
+        return { has: !!h, text, gtext };
+      });
+      const T = out.text.replace(/[\u2018\u2019]/g, "'");
+      chk(out.has && /only when you press Ask/.test(T) && /Anthropic, the model provider that answers Ask the guide/.test(T) && /anthropic\.com\/legal\/privacy/.test(await page.content()) && !/OpenAI|Google|Gemini|Claude|Haiku/.test(T), "O. the privacy page's Coach part says what is sent, to the same model provider as Ask the guide, and names no other", T.slice(0, 120));
+      chk(/20 questions a day/.test(T) && /8 when you are signed out/.test(T) && /deletes each day's count after two days/.test(T) && /Nothing about your questions, the answers or the summary is kept/.test(T) && /sessionStorage/.test(T) && /Settings → Profile and data → Privacy → Ask the coach/.test(T), "O. it gives the limits, what is kept, the tab's storage and how to turn it off");
+      chk(/never holds the text of a run/.test(T) && /under 2 KB/.test(T) && /this week's plan/.test(T), "O. it lists what the summary holds and what it never holds");
+      chk(await page.evaluate(() => /Ask the coach: Settings → Profile and data → Privacy → Ask the coach/.test(document.body.textContent.replace(/\s+/g, " ")) || /Ask the coach:\s*Settings/.test(document.body.textContent)), "O. Your data, your call names the switch");
+      await ctx.close();
+    }
+    /* Ask the guide hands over */
+    {
+      const { ctx, page } = await open({ width: 390, height: 844 }, true);
+      await ctx.route(`${API}/**`, async (r) => {
+        const u = new URL(r.request().url());
+        const cors = { "access-control-allow-origin": r.request().headers().origin || "*", "access-control-allow-credentials": "true", "access-control-allow-headers": "content-type", "access-control-allow-methods": "GET, POST, OPTIONS" };
+        if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors });
+        const j = (status, b) => r.fulfill({ status, contentType: "application/json", headers: cors, body: JSON.stringify(b) });
+        if (u.pathname === "/help/presence") return j(200, { guide: true, founder: null });
+        if (u.pathname === "/help/ask") return j(200, { found: true, answer: "The stats page shows your speed.", sources: [{ url: "/guide/#stats", title: "Guide", heading: "Stats" }] });
+        if (u.pathname === "/auth/me") return j(401, { error: "unauthenticated" });
+        return j(404, { error: "not_found", message: "No such endpoint." });
+      });
+      await page.goto(BASE + "/settings/", { waitUntil: "load" });
+      for (const [q, link] of [["Why am I stuck at 54 wpm?", true], ["How do I turn off the sound?", false]]) {
+        await page.click("#help-fab-button");
+        await page.waitForSelector("#help-panel[open]");
+        await page.fill("#help-panel textarea", q);
+        await page.click("#help-panel .help-panel__form button[type=submit]").catch(async () => { await page.keyboard.press("Enter"); });
+        await page.waitForFunction((qq) => [...document.querySelectorAll(".help-panel__turn .help-panel__q")].some((x) => x.textContent === qq), q, { timeout: 5000 });
+        const hrefs = await page.evaluate((qq) => { const t = [...document.querySelectorAll(".help-panel__turn")].find((x) => x.querySelector(".help-panel__q").textContent === qq); return [...t.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")]); }, q);
+        const has = hrefs.some(([t, h]) => t === "Ask the coach" && h === "/coach/#ask");
+        chk(has === link, `O. Ask the guide: "${q}" ${link ? "offers" : "does not offer"} one link, Ask the coach, to /coach/#ask`, JSON.stringify(hrefs));
+        await page.keyboard.press("Escape");
+        await page.waitForTimeout(200);
+      }
+      /* the switch off: no link */
+      await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.askCoach = false; return p; }); });
+      await page.reload({ waitUntil: "load" });
+      await page.click("#help-fab-button");
+      await page.waitForSelector("#help-panel[open]");
+      const off = await page.evaluate(() => [...document.querySelectorAll("#help-panel a")].some((a) => a.textContent === "Ask the coach"));
+      chk(!off, "O. Ask the guide: with Ask the coach off, no link to it is offered");
+      await ctx.close();
+    }
+    /* A profile with a plan and no findings change: the improver's page, for the look */
+    {
+      const { ctx, page } = await open({ width: 390, height: 844 }, true);
+      const calls = await stub(page, () => ({ json: {} }));
+      await seed(page, improver.profile);
+      chk(await page.evaluate(() => !!document.getElementById("ask")) && calls.length === 0, "O. a second history shows the field too, and nothing is sent by showing it");
+      await ctx.close();
     }
   }
   await browser.close();

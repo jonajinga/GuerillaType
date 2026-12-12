@@ -180,8 +180,26 @@ let petFailed = false, petAsked = false, kbLoaded = false, kbFailed = false, kbA
 const again = () => window.dispatchEvent(new CustomEvent(QUARTERS_EVENT));
 const petReady = () => petArtLoaded() || petFailed;
 const kbReady = () => kbLoaded || kbFailed;
-function roomNeeds(places, deskKb, wornKey) {
+/* The picture in the art frame (the quarters fix of release 450): its file is fetched and decoded before the room is drawn, so the
+   frame never shows empty and then fills. With reduced motion the piece is there at once, in the room's first frame. */
+const pieceSeen = new Map();
+function pieceReady(id) {
+  if (!id) return true;
+  if (pieceSeen.get(id) === true) return true;
+  if (!pieceSeen.has(id)) {
+    pieceSeen.set(id, false);
+    const img = new Image();
+    const ok = () => { pieceSeen.set(id, true); again(); };
+    img.src = pieceThumb(id);
+    (typeof img.decode === "function" ? img.decode() : new Promise((res, rej) => { img.onload = res; img.onerror = rej; })).then(ok, ok);
+    /* kept, so the decoded picture is not let go before the room draws it */
+    pieceSeen.set(`${id}:img`, img);
+  }
+  return false;
+}
+function roomNeeds(places, deskKb, wornKey, piece) {
   let waiting = false;
+  if (!pieceReady(piece)) waiting = true;
   if (places[PET_PLACE] && petOfThing(places[PET_PLACE]) && !petReady()) { waiting = true; if (!petAsked) { petAsked = true; loadPetArt().then(again, () => { petFailed = true; again(); }); } }
   if (deskKb && !kbReady()) { waiting = true; if (!kbAsked) { kbAsked = true; loadKeyboardArt().then(() => { kbLoaded = true; again(); }, () => { kbFailed = true; again(); }); } }
   if (wornKey !== wornHere && !wornFailed) waiting = true;
@@ -193,7 +211,7 @@ function drawRoom(p, kind, step, places, values, art) {
   /* wait for what the room needs, then draw it once; the load asks for another paint when it is here */
   const box = q("[data-quarters-art]");
   /* data-waiting says so while it waits (the gates read it) */
-  if (roomNeeds(places, deskKb, JSON.stringify(myWorn(p)))) { box.dataset.waiting = "1"; return; }
+  if (roomNeeds(places, deskKb, JSON.stringify(myWorn(p)), artShown)) { box.dataset.waiting = "1"; return; }
   delete box.dataset.waiting;
   const w = Math.round(scene.getBoundingClientRect().width) || 360;
   /* the calendar and the mission card (release 299), from the profile */
@@ -494,7 +512,7 @@ function setView(v, { animate = true, focus = true } = {}) {
   };
   if (!animate || reduced() || typeof to.animate !== "function") return done();
   const cs = getComputedStyle(document.documentElement);
-  const ms = parseFloat(cs.getPropertyValue("--t-slow")) || 400;
+  const ms = parseFloat(cs.getPropertyValue("--t-enter")) || 350;
   const easing = cs.getPropertyValue("--ease").trim() || "ease-out";
   const origin = doorOrigin();
   from.style.transformOrigin = to.style.transformOrigin = origin;

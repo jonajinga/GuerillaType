@@ -171,7 +171,7 @@ if(!nx){g("next-lesson-label").textContent="The course";g("next-lesson-title").t
     stage.hidden = false;
     /* Resume where the reader got to. This card used to hard-code
        seg=0, so a pinned 481-segment book restarted from the beginning
-       every single time -- the bookmark that /custom/ writes on every
+       every single time -- the bookmark that /texts/ writes on every
        finished segment was being written and then ignored here. */
     grid.innerHTML = pinned.map((it) => {
       const count = segCountOf(it);

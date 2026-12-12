@@ -2,8 +2,13 @@
 release: 452
 date: 2026-12-12
 order: 480
-title: "GuerillaTown closes"
+title: "Plainer names"
 labels: [profiles]
 ---
-- Better: GuerillaTown is closed. Its addresses now open the Supply Depot, Your cache, Missions, and your quarters as pages.
-- Fixed: The links at the foot of Your cache wait for the list of what you own, so they no longer show and then move down.
+- Better: Three places have plainer names. Your quarters are now Your room, Your cache is Your items, and the Supply Depot is the Shop. Missions keeps its name.
+{% if site.accounts.enabled -%}
+- Better: The Trading Post is now Trades.
+{% endif -%}
+- Better: Each has a new address to match, and every old address still opens the right page.
+- Better: Search finds each place by its old name as well as its new one.
+- Better: Nothing you own, wear or have placed has changed.

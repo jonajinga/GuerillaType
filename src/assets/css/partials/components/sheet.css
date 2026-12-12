@@ -40,7 +40,7 @@
 .sheet__grip,.mode-sheet__grip{width:36px;height:5px;margin:8px auto 0;border-radius:999px;background:var(--rule-soft)}
 @keyframes sheet-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:no-preference){
-  .sheet[open],.mode-sheet[open]{animation:sheet-in var(--t-fast) var(--ease)}
+  .sheet[open],.mode-sheet[open]{animation:sheet-in var(--t-enter) var(--ease-spring)}
 }
 /* Under 640 px a dialog is a sheet. */
 @media (max-width:639.98px){
@@ -51,5 +51,24 @@
   :is(.dialog,.rules-dialog,.shortcuts-overlay):not(:has(> .sheet__grip),.ap-confirm)::before{content:"";display:block;width:36px;height:5px;margin:8px auto 0;border-radius:999px;background:var(--rule-soft)}
 }
 @media (prefers-reduced-motion:no-preference) and (max-width:639.98px){
-  .dialog[open],.rules-dialog[open],.shortcuts-overlay[open]{animation:sheet-in var(--t-fast) var(--ease)}
+  .dialog[open],.rules-dialog[open],.shortcuts-overlay[open]{animation:sheet-in var(--t-enter) var(--ease-spring)}
+}
+
+/* The fade out of every sheet and dialog that shares this frame. The test's
+   setup sheet is a flex column only while open (practice.css), so while it
+   fades it keeps the column: the layout moves to the base rule and the
+   closed state ends at display:none. */
+@supports (overlay:auto){
+  @media (prefers-reduced-motion:no-preference){
+    dialog.mode-sheet{display:flex;flex-direction:column;overflow:hidden}
+    dialog.mode-sheet:not([open]){display:none}
+  }
+}
+@supports (overlay:auto){
+  @media (prefers-reduced-motion:no-preference){
+    dialog:is(.sheet,.mode-sheet,.dialog,.rules-dialog,.shortcuts-overlay){transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
+    dialog:is(.sheet,.mode-sheet,.dialog,.rules-dialog,.shortcuts-overlay):not([open]){opacity:0}
+    dialog:is(.sheet,.mode-sheet,.dialog,.rules-dialog,.shortcuts-overlay)::backdrop{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
+    dialog:is(.sheet,.mode-sheet,.dialog,.rules-dialog,.shortcuts-overlay):not([open])::backdrop{opacity:0}
+  }
 }

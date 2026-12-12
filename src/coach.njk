@@ -11,21 +11,74 @@ permalink: /coach/
     The page writes only its fixed interface words. What the Coach is goes
     in its information button's window, not under the title. Until the
     script runs, and for anyone with fewer than 10 counted runs, the page
-    is its empty state. -#}
+    is its empty state. The week's plan, "Working on" and last week's result
+    (release C2) are drawn the same way, and every word of them comes from
+    engine/coach/words.js. -#}
 {% import "partials/apple.njk" as apple %}
 <div class="coach-page">
 {{ apple.title("Coach", { back: "Learn", backHref: "/menu/learn/", info: { label: "About the coach", guide: "adaptive", opens: "coach-about", tip: true } }) }}
 
 {{ apple.empty("The coach reads your runs. It needs 10 to say anything true.", "Start typing", { id: "coach-empty", href: "/" }) }}
 
+<div class="coach-aim" data-coach-aim hidden>
+  <span class="coach-aim__label" id="coach-aim-label"></span>
+  <label class="pop"><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select id="coach-aim" data-coach-select aria-labelledby="coach-aim-label"></select></label>
+</div>
+
 <div class="glist ap-rows" data-coach-findings hidden>
   <section class="glist__group" id="coach-findings" aria-labelledby="coach-findings-title">
     <h2 class="glist__title" id="coach-findings-title">What your stats say</h2>
     <ul class="glist__rows" data-coach-list></ul>
   </section>
+  <section class="glist__group coach-week" id="coach-week" aria-labelledby="coach-week-title" data-coach-week hidden>
+    <h2 class="glist__title" id="coach-week-title"></h2>
+    <div data-coach-go></div>
+    <ul class="glist__rows" data-coach-steps></ul>
+    <p class="glist__footnote" data-coach-foot hidden></p>
+    <button type="button" class="btn btn--quiet btn--block coach-week__remake" data-coach-remake></button>
+  </section>
+  <section class="glist__group" id="coach-last" aria-labelledby="coach-last-title" data-coach-last hidden>
+    <h2 class="glist__title" id="coach-last-title"></h2>
+    <ul class="glist__rows" data-coach-last-list></ul>
+  </section>
 </div>
 </div>
 {% infoSheet "coach-about", "About the coach", "adaptive" %}
-<p>I wrote the coach to say what stands out in your typing. It reads the stats kept in this browser and sends nothing. It says nothing until 10 runs are in, since less is a guess. Then it names what stands out, such as what mistakes cost you or your weakest keys, and gives one way to practice each. Press a finding to see the figures behind it.</p>
+<p>I wrote the coach to say what stands out in your typing. It reads the stats kept in this browser and sends nothing{% if site.accounts.enabled %}, unless you ask it a question below{% endif %}. It says nothing until 10 runs are in, since less is a guess. Then it names what stands out, such as what mistakes cost you or your weakest keys, and gives one way to practice each. Press a finding to see the figures behind it.</p>
+<p>The plan for the week is made on your first visit of the week and holds until the next. Its steps tick themselves from your runs, and the plan gives no coins or points.</p>
 {% endinfoSheet %}
 <script type="module" src="/assets/js/pages/coach-boot.js?v={{ cssVersion }}"></script>
+{%- if site.accounts.enabled %}
+{#- Ask the coach (release 433; plans/coach.md, section 5), in the build
+    with accounts only. The field, its conversation and its window are
+    drawn by pages/coach-ask.js, and only when the Coach has findings and
+    Settings, Privacy has the switch on, so this build's page holds none
+    of it until then, and the build without accounts holds none ever. -#}
+<style>
+.coach-ask{display:flex;flex-direction:column;gap:var(--space-3);padding:0 var(--space-4)}
+.coach-ask__log{display:flex;flex-direction:column;gap:var(--space-4);margin:0;padding:0;list-style:none}
+.coach-ask__log[hidden],.coach-ask__status[hidden]{display:none}
+.coach-ask__turn{display:flex;flex-direction:column;gap:var(--space-2)}
+.coach-ask__q{align-self:flex-end;max-width:85%;margin:0;padding:.5rem .75rem;border-radius:calc(var(--radius) * 1.5);background:var(--bg-2);color:var(--fg-0);font-family:var(--font-sans);overflow-wrap:anywhere}
+.coach-ask__a{margin:0;max-width:62ch;color:var(--fg-0);font-family:var(--font-sans);line-height:1.5;overflow-wrap:anywhere}
+.coach-ask__sub,.coach-ask__unchecked{color:var(--fg-1)}
+.coach-ask__finding{font-weight:var(--fw-semibold)}
+.coach-ask__do{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.coach-ask__do .btn{max-width:100%;height:auto;white-space:normal;text-align:center;line-height:1.25;overflow-wrap:anywhere}
+.coach-ask__sources{display:flex;flex-direction:column;margin:0;padding:0;list-style:none}
+.coach-ask__sources a{display:flex;align-items:center;min-height:44px;color:var(--accent);overflow-wrap:anywhere}
+.coach-ask__form{display:flex;gap:var(--space-2);align-items:flex-end}
+.coach-ask__form[hidden]{display:none}
+.coach-ask__input{flex:1 1 auto;min-width:0;min-height:44px;max-height:8rem;resize:none;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font-family:var(--font-sans);font-size:1rem}
+.coach-ask__status{margin:0;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;overflow-wrap:anywhere}
+.coach-ask__note{display:flex;flex-direction:column;align-items:flex-start;margin:0;color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200)}
+.coach-ask__sent{display:inline-flex;align-items:center;min-height:44px;color:var(--fg-1);text-decoration:underline}
+.coach-sent{margin:0;padding:0;list-style:none;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.coach-sent li{display:flex;justify-content:space-between;gap:var(--space-4);padding:8px 0;border-bottom:1px solid var(--rule-soft)}
+.coach-sent__label{min-width:0;overflow-wrap:anywhere}
+.coach-sent__value{min-width:0;text-align:right;color:var(--fg-0);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.coach-sent__never{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);line-height:1.5}
+.coach-sent-body{display:flex;flex-direction:column;gap:var(--space-3)}
+</style>
+<script type="module" src="/assets/js/pages/coach-ask.js?v={{ cssVersion }}"></script>
+{%- endif %}

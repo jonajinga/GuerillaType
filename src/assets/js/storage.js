@@ -21,6 +21,9 @@ export const KEY_CUSTOM = NS + "custom-texts";
 // Set to "dismissed" once the user deletes the bundled sample text, so
 // it is not seeded again. See engine/custom-sample.js.
 export const KEY_CUSTOM_SAMPLE = NS + "custom-sample";
+/* When each body that no saved text owns was first seen that way
+   (engine/custom-text.js, sweepOwnerless). */
+export const KEY_CUSTOM_OWNERLESS = NS + "custom-ownerless";
 export const KEY_META = NS + "meta";
 export const KEY_THEME = NS + "theme";
 export const KEY_DEVICE = NS + "device-id";

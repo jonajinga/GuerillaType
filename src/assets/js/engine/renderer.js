@@ -208,10 +208,29 @@ export class Renderer {
        long as this renderer lives. Font-size and line-width changes
        resize the container, which the ResizeObserver above already
        turns into a reflow. */
-    this._onFontsDone = () => this._onReflow();
+    /* Only a face the text itself is set in (release 460): the bold of a
+       key on the on-screen keyboard, arriving with the first space it
+       marks, re-measured every letter in the middle of a run, and the
+       keys around it took four to seven milliseconds. Read at the event,
+       not on a key, so a typing font chosen later is the one compared. */
+    this._onFontsDone = (e) => { if (this._usesFace(e && e.fontfaces)) this._onReflow(); };
     if (document.fonts && document.fonts.addEventListener) {
       document.fonts.addEventListener("loadingdone", this._onFontsDone);
     }
+  }
+
+  /* Whether any of the faces just loaded is one the text is set in: its
+     family is in the text's own list. Unknown (no list of faces, or a
+     style that cannot be read) counts as yes, as every load did before. */
+  _usesFace(faces) {
+    if (!faces || !faces.length) return true;
+    try {
+      const bare = (f) => String(f || "").trim().replace(/^["']|["']$/g, "").toLowerCase();
+      const first = this.container.querySelector(".tt-char");
+      const set = new Set();
+      for (const el of [this.container, first]) if (el) for (const f of getComputedStyle(el).fontFamily.split(",")) set.add(bare(f));
+      return faces.some((f) => set.has(bare(f.family)));
+    } catch { return true; }
   }
 
   /* Something reflowed the text box. Drop the cache and re-place the

@@ -447,7 +447,7 @@ if (B) {
         await q.context().close();
 
         console.log("\n## L. Your own text");
-        await p.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+        await p.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
         await p.evaluate(() => localStorage.setItem("tt:custom-texts", JSON.stringify([{ id: "c_gate", title: "Gate text", createdAt: new Date().toISOString(), bytes: 40, segCount: 1, lastSeg: 0, segments: ["one two three four five six"], meta: null }])));
         await p.goto(B + "/practice/?mode=custom&custom=c_gate&seg=0", { waitUntil: "load" });
         await typeRun(p);

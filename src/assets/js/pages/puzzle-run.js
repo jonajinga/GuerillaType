@@ -37,6 +37,9 @@ import { morseRound, MORSE_CHOICES, SPEEDS, HOW, saidCode, schedule, scheduleMs 
 import { mathRound, choicesFromParams, maxAnswerLength, scoreRun, perMinute, timeWords, choicesSaid } from "../puzzles/math.js";
 import { numpadRound, choicesFromParams as padChoicesFromParams, kph, choicesSaid as padSaid } from "../puzzles/numpad.js";
 
+/* Kinds whose results card adds nothing but a shown-words note. */
+const QUIET_CARD = new Set(["proverb", "riddle", "recipe"]);
+
 const files = new Map();
 function load(url) {
   if (!files.has(url)) {
@@ -641,6 +644,15 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
       if (o.pad) return padCard(o);
       const k = KINDS[o.kind];
       const r = o.round;
+      /* A proverb's, a riddle's and a recipe's card carry nothing of
+         their own (the owner, December 12, 2026: "this bunch of text here
+         shouldn't be there", then "remove the bulk text from riddles and
+         recipes too"): no heading, no answer or chapter line, no best
+         line, no credit, which each kind's own list keeps. Only a run
+         that showed words says so. */
+      if (QUIET_CARD.has(o.kind)) {
+        return o.shown ? `<section class="results__puzzle" id="tt-puzzle-card" data-kind="${esc(o.kind)}"><p class="results__note">${esc(`${o.shown} ${o.shown === 1 ? "word was" : "words were"} shown to you, so this run sets no best.`)}</p></section>` : "";
+      }
       const lines = [];
       if (r.verse) lines.push(`<span class="results__puzzle-verse">${esc(r.verse)}</span>`);
       if (r.revealHtml) lines.push(r.revealHtml);

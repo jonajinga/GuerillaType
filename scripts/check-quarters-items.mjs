@@ -532,6 +532,15 @@ if (!B || !built) {
     for (let i = 0; i < A.data.length; i += A.info.channels) { const d = Math.abs(A.data[i] - Bb.data[i]) + Math.abs(A.data[i + 1] - Bb.data[i + 1]) + Math.abs(A.data[i + 2] - Bb.data[i + 2]); if (d > 30) n++; }
     return n;
   }
+  /* Where two pictures differ: the box of the changed pixels, for a failure's detail. */
+  async function differBox(a, b) {
+    const A = await raw(a), Bb = await raw(b);
+    if (A.data.length !== Bb.data.length) return "sizes differ";
+    const W = A.info.width, ch = A.info.channels;
+    let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+    for (let i = 0, k = 0; i < A.data.length; i += ch, k++) { const d = Math.abs(A.data[i] - Bb.data[i]) + Math.abs(A.data[i + 1] - Bb.data[i + 1]) + Math.abs(A.data[i + 2] - Bb.data[i + 2]); if (d > 30) { const x = k % W, y = (k / W) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+    return x1 < 0 ? "none" : `x ${x0} to ${x1}, y ${y0} to ${y1} of ${W} by ${A.info.height}`;
+  }
   /* The painted part of an alone picture: pixels unlike the page's
      ground at the picture's corner. */
   async function inked(buf) {
@@ -657,6 +666,8 @@ if (!B || !built) {
       const clip = await p.evaluate(() => { const g = document.querySelector('[data-quarters-room] [data-q-place="art"] [data-art-layers]'); if (!g) return null; const r = g.getBoundingClientRect(); return { x: Math.floor(r.left), y: Math.floor(r.top + scrollY), width: Math.ceil(r.width), height: Math.ceil(r.height) }; });
       if (!clip) { fade.push(`${reduced ? "reduced" : "motion"}: no picture in the frame`); await ctx.close(); continue; }
       const first = await p.evaluate(() => [...document.querySelectorAll("[data-quarters-room] [data-art-piece]")].map((x) => x.dataset.artPiece));
+      const boxNow = () => p.evaluate(() => { const r = document.querySelector('[data-quarters-room] [data-q-place="art"] [data-art-layers]').getBoundingClientRect(); return `${(r.left + scrollX).toFixed(2)},${(r.top + scrollY).toFixed(2)} ${r.width.toFixed(2)}x${r.height.toFixed(2)}`; }).catch(() => "gone");
+      const b0 = await boxNow();
       const s0 = await p.screenshot({ clip });
       let ran = 0;
       for (let k = 0; k < 12 && !reduced; k++) { ran = Math.max(ran, await p.evaluate(() => document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.matches && a.effect.target.matches("[data-art-piece]")).length)); if (ran) break; await p.waitForTimeout(50); }
@@ -671,7 +682,7 @@ if (!B || !built) {
       const want = QA.pieceNow({ pieces: PIECES, every: "visit" }, at, at);
       const d01 = await differ(s0, s1), d12 = await differ(s1, s2);
       if (!reduced && !(first.length >= 1 && first[0] !== want && last.join() === want && ran > 0 && d01 > 40 && d12 <= 4)) fade.push(`motion: first ${first} last ${last} want ${want}, ${ran} running, ${d01} px changed, then ${d12}`);
-      if (reduced && !(first.join() === want && last.join() === want && ran === 0 && d01 <= 4 && d12 <= 4)) fade.push(`reduced: first ${first} last ${last} want ${want}, ${d01} and ${d12} px changed`);
+      if (reduced && !(first.join() === want && last.join() === want && ran === 0 && d01 <= 4 && d12 <= 4)) fade.push(`reduced: first ${first} last ${last} want ${want}, ${d01} and ${d12} px changed; changed at ${await differBox(s0, s1)}; the frame's box ${b0} then ${await boxNow()}`);
       await ctx.close();
     }
     chk(!fade.length, "Each visit: the visit's piece fades in over the last one (the picture's pixels change, then rest); with reduced motion it is there at once, with no fade", fade.join("; "));

@@ -375,8 +375,8 @@ for (const w of WIDTHS) {
       }));
       got.titles = got.titles || {};
       got.titles[id.replace("section-panel-", "")] = await page.$$eval("#" + id + " .mc-group__title", (els) => els.map((e) => { const b = e.getBoundingClientRect(); return { text: e.textContent.trim(), x: b.x, y: b.y, w: b.width, h: b.height }; }));
-      /* Measured once the panel has finished unrolling (about 220 ms). */
-      await page.waitForTimeout(400);
+      /* Measured once the panel has finished unrolling (about 350 ms). */
+      await page.waitForTimeout(550);
       got.heights = got.heights || {};
       got.heights[id.replace("section-panel-", "")] = Math.round(await page.$eval("#" + id, (el) => el.getBoundingClientRect().height));
       await page.keyboard.press("Escape");
@@ -427,9 +427,14 @@ for (const w of WIDTHS) {
 }
 
 /* "Make sure the menus accordion down nice and smooth" (the owner,
-   November 28, 2026): a menu unrolls in about 220 ms and rolls back up; with
-   reduced motion it opens and closes at once, with no transition. Measured
-   from the computed style of an open panel. */
+   November 28, 2026): a menu unrolls and rolls back up; with reduced
+   motion it opens and closes at once, with no transition. Measured from
+   the computed style of an open panel. It unrolled in about 220 ms from
+   release 188. The motion plan the owner approved on December 11, 2026
+   (plans/motion.md, "The owner's answers": --t-enter, 350 ms on the
+   spring, for something arriving, a menu named first; and the table of
+   places, header panels open on --t-enter) sets 350 ms, at the same
+   tolerance. */
 {
   const read = async (reduce) => {
     const c = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: reduce ? "reduce" : "no-preference", serviceWorkers: "block" });
@@ -437,7 +442,7 @@ for (const w of WIDTHS) {
     const p = await c.newPage();
     await p.goto(B + "/privacy/", { waitUntil: "load" });
     await p.click("#section-button-practice");
-    await p.waitForTimeout(400);
+    await p.waitForTimeout(550);
     const r = await p.evaluate(() => { const cs = getComputedStyle(document.getElementById("section-panel-practice")); return { dur: cs.transitionDuration, prop: cs.transitionProperty, hiddenAfter: false }; });
     await p.keyboard.press("Escape");
     const hidden = await p.evaluate(() => document.getElementById("section-panel-practice").hidden);
@@ -446,7 +451,7 @@ for (const w of WIDTHS) {
   };
   const on = await read(false), off = await read(true);
   const secs = (d) => d.split(",").map((x) => parseFloat(x) * (x.includes("ms") ? 0.001 : 1));
-  chk(secs(on.dur).some((x) => x >= 0.2 && x <= 0.25) && on.prop.includes("clip-path") && on.hidden, "G. a menu unrolls in about 220 ms and rolls back up (release 188, the owner, November 28, 2026)", JSON.stringify(on));
+  chk(secs(on.dur).some((x) => x >= 0.33 && x <= 0.38) && on.prop.includes("clip-path") && on.hidden, "G. a menu unrolls in about 350 ms and rolls back up (release 188, the owner, November 28, 2026; plans/motion.md, December 11, 2026)", JSON.stringify(on));
   chk((off.prop === "none" || secs(off.dur).every((x) => x < 0.001)) && off.hidden, "G. with reduced motion a menu opens and closes at once, with no transition", JSON.stringify(off));
 }
 const allFirst = (g) => [...g.menu, ...g.header, ...g.tabs, ...g.footer, ...g.logo, ...g.search];
@@ -709,7 +714,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   const menuWords = (m) => {
     const pn = m.section.page.panel, q = pn.quick;
     return [
-      ...(pn.first ? [pn.first.label, ...(pn.first.id === "mission" ? ["0/N tasks done"] : [])] : []),
+      ...(pn.first ? [pn.first.label, ...(pn.first.id === "mission" ? ["0/N tasks done"] : []), ...(pn.first.id === "today" ? ["0/N picks typed"] : [])] : []),
       ...(q && q.title ? [q.title] : []),
       ...(q ? q.rows.flatMap((r) => [r.label, ...r.chips.filter((c) => !c[3]).map((c) => c[0])]) : []),
       ...(q && q.join ? ["Sign in to get ranked"] : []),
@@ -860,7 +865,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
         if (twice.length) bad.repeat.push(`${where}: ${twice.join(" ")}`);
         if (got.menuSmall.length) bad.rowSize.push(`${where}: under 44 px: ${got.menuSmall.join(", ")}`);
         const allowed = [m.title, ...menuWords(m)].join(" ");
-        const words = got.words.replace(/\b0\/\d+ tasks done/, "0/N tasks done").trim();
+        const words = got.words.replace(/\b0\/\d+ tasks done/, "0/N tasks done").replace(/\b0\/\d+ picks typed/, "0/N picks typed").trim();
         if (words !== allowed) bad.words.push(`${where}: "${got.words.slice(0, 200)}" wanted "${allowed.slice(0, 200)}"`);
         if (got.back || got.find) bad.back.push(`${where}: a way back or a find field on a section's page`);
         if (size.name === "390x844") fitReport.push({ href: m.href, scroll: got.scroll, rowEnds: a ? Math.round(a.bottom) : 0, barTop: Math.round(got.barTop) });
@@ -1590,7 +1595,7 @@ chk(WIDTHS.filter((x) => x.how === "panels").every((w) => Object.entries(firstBy
    footer", "I'm good with it just there"). */
 /* The Assembly first (the owner, 22 November 2026: "positioned so
    people actually use it"); it is a row of You's too. */
-const FOOTER = [["Feedback", "/board/"], ["What's new", "/changelog/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ...(site.accounts.enabled ? [["Everyone's totals", "/totals/"]] : []), ["Terrain", "/sitemap/"]];
+const FOOTER = [["Feedback", "/board/"], ["What's new", "/changelog/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ...(site.accounts.enabled ? [["Site stats", "/totals/"]] : []), ["Sitemap", "/sitemap/"]];
 const footShown = nav.footer.filter((i) => !i.menuOnly);
 /* The footer is a directory since the Apple way (plans/apple-sitewide.md,
    phase 8): five groups, the last of them The site, which is the
@@ -1605,7 +1610,7 @@ chk(dir.every((g) => g.id === "site" || g.items.every((i) => panelItems.some((x)
   "G. every link of the footer's directory but The site's is a link the menus hold", "");
 chk(JSON.stringify(footShown.map((i) => [i.label, i.href])) === JSON.stringify(FOOTER)
   && nav.footer.some((i) => i.menuOnly && i.href === "/guide/"),
-  `G. the footer is Feedback, What's new, Contact, Privacy${site.accounts.enabled ? ", Everyone's totals" : ""} and Terrain (N.3; the owner's names of 22 November 2026), and the guide in the phone menu only`, nav.footer.map((i) => i.label).join(", "));
+  `G. the footer is Feedback, What's new, Contact, Privacy${site.accounts.enabled ? ", Site stats" : ""} and Sitemap (N.3; the owner's names of 22 November and December 12, 2026), and the guide in the phone menu only`, nav.footer.map((i) => i.label).join(", "));
 /* Terms and License, off the footer since N.3: on the site map and in
    a line at the foot of the privacy page, both one footer click away. */
 {

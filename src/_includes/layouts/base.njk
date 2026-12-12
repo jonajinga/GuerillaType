@@ -150,7 +150,30 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
 {# The Motion switch (Settings, Accessibility), copied from gt:motion to
    data-motion="off" before first paint, so the CSS twins of the
    reduced-motion rules apply from the first frame. #}
-<script>try{if(localStorage.getItem("gt:motion")==="off")document.documentElement.setAttribute("data-motion","off")}catch(e){}</script>
+{# The page change (release 451, plans/motion.md): the browser cross-fades
+   from one page to the next where it can, and where it cannot the page
+   changes as it always did. The rule sits in a style element of its own
+   so that the Motion switch can take it away (media="not all"); a device
+   that asks for less motion never has it. The script ends the fade on
+   the first key or press, so nobody who starts typing on arrival is
+   behind it, and never starts one away from a test that is running, or
+   from a page that marks its leaving plain (data-plain-leave: a page
+   turned by a swipe, whose text has already slid out, and an old
+   Settings address forwarded to its group's page), or for a forward
+   that replaces the address (location.replace, and any address changed
+   while a page is still loading): nobody chose that page change. The
+   browser may itself give a transition up (a page already shown, a
+   second page change on its heels) and reject its promises; the script
+   takes every such rejection, so the page change never raises an error.
+   A transition the browser gives up before the page is revealed is
+   never handed to the page at all, so its rejection can only be taken
+   where every unhandled one arrives, by its own words. #}
+<style id="gt-page-change" media="(prefers-reduced-motion: no-preference)">@view-transition{navigation:auto}</style>
+<script>try{if(localStorage.getItem("gt:motion")==="off"){document.documentElement.setAttribute("data-motion","off");document.getElementById("gt-page-change").media="not all"}}catch(e){}
+(function(){addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/^Transition was (aborted|skipped)/.test(String(r.message||"")))e.preventDefault()});
+var q=function(t){["ready","finished","updateCallbackDone"].forEach(function(k){try{t[k].catch(function(){})}catch(x){}})};
+addEventListener("pagereveal",function(e){var t=e.viewTransition;if(!t)return;q(t);var s=function(){try{t.skipTransition()}catch(x){}};addEventListener("keydown",s,{once:true,capture:true});addEventListener("pointerdown",s,{once:true,capture:true})});
+addEventListener("pageswap",function(e){var t=e.viewTransition;if(!t)return;q(t);try{var a=e.activation;if(a&&a.navigationType==="replace"||document.documentElement.hasAttribute("data-plain-leave")||document.body&&document.body.hasAttribute("data-running"))t.skipTransition()}catch(x){}});})();</script>
 
 {# The typing font, its size, the line width and the text layout
    (look.js), from the copy in tt:look, before anything paints: the

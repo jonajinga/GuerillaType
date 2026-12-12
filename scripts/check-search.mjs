@@ -56,7 +56,7 @@
         profile sees Continue with the real title; Recent lists what was
         opened from the page and Clear empties it; a result opened from
         the page is recorded; with no results it says Nothing matches
-        with the query in curly quotes and offers Try (Terrain, Ask the
+        with the query in curly quotes and offers Try (Sitemap, Ask the
         guide only with accounts, Contact). At 390 and 1440 every group
         title and title the site writes is on one line, nothing is cut,
         every link and button is 44 by 44 px, and the page does not
@@ -101,7 +101,7 @@
         dialog are listed newest first, at most three, Clear empties the
         list, with Recent searches off nothing is kept and the key is
         gone; the list is not in the profile and in no request. With no
-        results: Nothing matches, and the group Try (Terrain, Ask the
+        results: Nothing matches, and the group Try (Sitemap, Ask the
         guide only with accounts, Contact).
      L. Groups. Every group is role=group named by its title; typing
         shows at most three options a group and twelve in all, the first
@@ -1058,9 +1058,9 @@ const nowIso = () => new Date().toISOString();
   const n = await p.evaluate(() => ({ none: document.querySelector("#site-search .site-search__none").textContent, hidden: document.querySelector("#site-search .site-search__none").hidden, sel: document.querySelectorAll("#site-search [aria-selected=true]").length, active: document.querySelector(".site-search__input").hasAttribute("aria-activedescendant") }));
   const g = await groupsOf(p);
   chk(n.none === "Nothing matches “zzqxv”." && !n.hidden, "K. no results: the sentence says Nothing matches with the query in curly quotes", n.none);
-  const want = ["Terrain", ...(ACCOUNTS_BUILD ? ["Ask the guide"] : []), "Contact"];
+  const want = ["Sitemap", ...(ACCOUNTS_BUILD ? ["Ask the guide"] : []), "Contact"];
   chk(g.length === 1 && g[0].title === "Try" && JSON.stringify(g[0].rows.map((x) => x.title)) === JSON.stringify(want), `K. and one group, Try: ${want.join(", ")} (Ask the guide only in the build with accounts)`, JSON.stringify(g));
-  chk(g[0].rows[0].href === "/sitemap/" && g[0].rows.at(-1).href === "/contact/" && (!ACCOUNTS_BUILD || g[0].rows[1].sub === "About “zzqxv”"), "K. Terrain opens the site map, Contact the contact page, Ask the guide says About the query", JSON.stringify(g[0].rows));
+  chk(g[0].rows[0].href === "/sitemap/" && g[0].rows.at(-1).href === "/contact/" && (!ACCOUNTS_BUILD || g[0].rows[1].sub === "About “zzqxv”"), "K. Sitemap opens the site map, Contact the contact page, Ask the guide says About the query", JSON.stringify(g[0].rows));
   chk(n.sel === 0 && !n.active, "K. none of them is highlighted at first");
   await p.keyboard.press("ArrowDown");
   const dn = await p.evaluate(() => document.querySelector(".site-search__input").getAttribute("aria-activedescendant"));
@@ -1155,7 +1155,7 @@ console.log("\nI. the search page, nothing typed (the owner's decision of Decemb
     await p.waitForSelector(".search-nothing", { timeout: 15000 }).catch(() => {});
     const n = await p.evaluate(() => ({ sentence: (document.querySelector(".search-nothing .search-page__empty") || {}).textContent, rows: [...document.querySelectorAll(".search-nothing .site-search__row")].map((o) => ({ tag: o.tagName, title: o.querySelector(".site-search__title").textContent, sub: (o.querySelector(".site-search__sub") || {}).textContent, href: o.getAttribute("href") })), heading: (document.querySelector(".search-nothing h2") || {}).textContent, summary: document.getElementById("search-page-summary").textContent }));
     chk(n.sentence === "Nothing matches “zzqxv”." && n.heading === "Try", "I. no results: the sentence says Nothing matches with the query in curly quotes, and the group Try follows", JSON.stringify(n));
-    const want = ["Terrain", ...(ACCOUNTS_BUILD ? ["Ask the guide"] : []), "Contact"];
+    const want = ["Sitemap", ...(ACCOUNTS_BUILD ? ["Ask the guide"] : []), "Contact"];
     chk(JSON.stringify(n.rows.map((r) => r.title)) === JSON.stringify(want) && n.rows[0].tag === "A" && n.rows[0].href === "/sitemap/" && n.rows.at(-1).tag === "A" && n.rows.at(-1).href === "/contact/" && (!ACCOUNTS_BUILD || (n.rows[1].tag === "BUTTON" && n.rows[1].sub === "About “zzqxv”")), `I. Try: ${want.join(", ")} (Ask the guide, a button, only in the build with accounts)`, JSON.stringify(n.rows));
     if (ACCOUNTS_BUILD) {
       await p.click(".search-nothing button.site-search__row");

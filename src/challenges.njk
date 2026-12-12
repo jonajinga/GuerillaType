@@ -53,22 +53,21 @@ ogImageAlt: "Challenges on GuerillaType: goals for speed, accuracy and stamina"
     <ul class="glist__rows">
       {#- How far, "0/10", to see; the words and the days left for a screen
           reader, and the days left in a tooltip (the card rules of 9 December 2026). -#}
-      <li><div class="glist__row ch-daily__item" data-month><span class="glist__label"><span data-month-goal>{{ P.month.text }}</span><span class="glist__sub" data-month-tip data-tip="{{ P.month.ends }}" data-tip-touch data-tip-quiet><span class="ch-daily__state" aria-hidden="true" data-month-short>{{ P.month.short }}</span><span class="visually-hidden"><span data-month-done>{{ P.month.done }}.</span> <span data-month-ends>{{ P.month.ends }}</span></span></span></span></div></li>
+      <li><div class="glist__row ch-daily__item ch-period__goal" data-month><span class="glist__label"><span data-month-goal>{{ P.month.text }}</span></span><span class="glist__value" data-month-tip data-tip="{{ P.month.ends }}" data-tip-touch data-tip-quiet><span class="ch-daily__state" aria-hidden="true" data-month-short>{{ P.month.short }}</span><span class="visually-hidden"><span data-month-done>{{ P.month.done }}.</span> <span data-month-ends>{{ P.month.ends }}</span></span></span><span class="ch-bar" aria-hidden="true"><span class="ch-bar__fill"></span></span></div></li>
     </ul>
   </section>
   <section class="glist__group" aria-labelledby="ch-year">
-    <h2 class="glist__title" id="ch-year">This year</h2>
+    <h2 class="glist__title ch-period__title" id="ch-year">This year <span class="ch-period__ends" data-year-ends>{{ P.yearEnds }}</span></h2>
     <ul class="glist__rows">
       {%- for l in P.ladders %}
       {#- "0/100,000" to see, the words and the tiers reached for a screen
           reader, the tiers in a tooltip (the card rules of 9 December 2026). -#}
-      <li><div class="glist__row ch-daily__item ch-period__ladder" data-ladder="{{ l.kind }}"><span class="glist__label">{{ LABEL[l.kind] }}</span><span class="glist__value" data-ladder-tip data-tip="0 of {{ l.tiers }} tiers reached" data-tip-touch data-tip-quiet><span aria-hidden="true" data-ladder-short>{{ l.short }}</span><span class="visually-hidden"><span data-ladder-done>{{ l.done }}</span>, <span data-ladder-tiers>0 of {{ l.tiers }} tiers.</span></span></span></div></li>
+      <li><div class="glist__row ch-daily__item ch-period__goal ch-period__ladder" data-ladder="{{ l.kind }}"><span class="glist__label">{{ LABEL[l.kind] }}</span><span class="glist__value" data-ladder-tip data-tip="0 of {{ l.tiers }} tiers reached" data-tip-touch data-tip-quiet><span aria-hidden="true" data-ladder-short>{{ l.short }}</span><span class="visually-hidden"><span data-ladder-done>{{ l.done }}</span>, <span data-ladder-tiers>0 of {{ l.tiers }} tiers.</span></span></span><span class="ch-bar" aria-hidden="true"><span class="ch-bar__fill"></span></span></div></li>
       {%- endfor %}
       {%- if P.text %}
-      <li><div class="glist__row glist__row--stretch ch-daily__item ch-period__text" data-year-text="{{ P.text.id }}"><span class="glist__label"><a class="ch-daily__link glist__hit" href="/practice/?mode=quote&amp;quote=id&amp;qid={{ P.text.id | urlencode }}" data-year-text-link>{% if P.text.source %}{% if P.text.part %}“{{ P.text.source }}”{% else %}<i>{{ P.text.source }}</i>{% endif %}, by {% endif %}{{ P.text.author }}</a><span class="glist__sub">Text of the year. <span class="ch-daily__state" data-year-best>Your best run of it is kept here.</span></span></span></div></li>
+      <li><div class="glist__row glist__row--stretch ch-daily__item ch-period__text" data-year-text="{{ P.text.id }}"><span class="glist__label"><a class="ch-daily__link glist__hit" href="/practice/?mode=quote&amp;quote=id&amp;qid={{ P.text.id | urlencode }}" data-year-text-link>{% if P.text.source %}{% if P.text.part %}“{{ P.text.source }}”{% else %}<i>{{ P.text.source }}</i>{% endif %}, by {% endif %}{{ P.text.author }}</a><span class="glist__sub">Text of the year<span class="ch-daily__state ch-period__best" data-year-best></span></span></span></div></li>
       {%- endif %}
     </ul>
-    <p class="glist__footnote" data-year-ends>{{ P.yearEnds }}</p>
   </section>
 </div>
 

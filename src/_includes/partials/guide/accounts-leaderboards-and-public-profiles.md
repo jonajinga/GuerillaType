@@ -212,9 +212,9 @@ When the hour closes, the page shows its board: the top ten by speed and how man
 
 </details>
 
-### Everyone's totals
+### Site stats
 
-The [site totals](/totals/) page, under Library, shows what everyone has typed here together: runs, characters, keystrokes and time, for a day, a week, a month, a year, all time, or two dates you choose. A run counts when it ends, by the account service's own date (UTC). No name, no account and nothing typed is counted, apart from one word of the site's own lists (below).
+The [Site stats](/totals/) page, under Library, shows what everyone has typed here together: runs, characters, keystrokes and time, for a day, a week, a month, a year, all time, or two dates you choose. A run counts when it ends, by the account service's own date (UTC). No name, no account and nothing typed is counted, apart from one word of the site's own lists (below).
 
 Day, Week, Month and Year show today and the 7, 30 or 365 days that end today, and All time every day counted; or choose two dates in From and To and press Show. Every chart on the page follows the choice.
 

@@ -12,7 +12,11 @@
                                     opponent: { handle, pic, wpm, acc }, typed,
                                     endsAt, me? }, or { none: true, day, endsAt }
                                     when nobody has a counted run yet
-     GET  /duels/daily?peek=1       { day, typed, endsAt }: asks, chooses nothing
+     GET  /duels/daily?peek=1       { day, typed, chosen, endsAt }: asks, chooses
+                                    nothing; once typed, also { won, tie }; with
+                                    no duel yet and nobody to race, { none: true }
+                                    (the Today page's row: To type, Won, Lost,
+                                    Tied, Nobody yet)
      GET  /duels/daily/ghost        { log, wpm }: the opponent's kept log, for
                                     the second cursor
      POST /duels/daily/run { log }  your run, replayed against today's text, once
@@ -201,7 +205,18 @@ export async function today(request: Request, env: Env, ctx: ExecutionContext): 
   const day = periodFor(BOARD, Date.now())!;
   let row = await rowOf(env, user.id, day);
   if (url.searchParams.get("peek") === "1") {
-    return json({ day, typed: !!row && row.wpm !== null, chosen: !!row, endsAt: endsAtOf(day) }, request, env, { headers: NO_STORE });
+    /* It asks and chooses nothing. For the Today page's row it also says
+       how a typed duel ended, as viewOf does, and, where no duel is
+       chosen yet, whether there is nobody to race. */
+    const typed = !!row && row.wpm !== null;
+    const out: Record<string, unknown> = { day, typed, chosen: !!row, endsAt: endsAtOf(day) };
+    if (row && typed) {
+      out.won = row.won === 1;
+      out.tie = row.won !== 1 && Math.abs((row.wpm ?? 0) - row.opp_wpm) < TIE;
+    } else if (!row && (await eligible(env, user.id, day)).length === 0) {
+      out.none = true;
+    }
+    return json(out, request, env, { headers: NO_STORE });
   }
   if (row && row.wpm === null) {
     /* Not typed: it stays the same opponent for as long as they can still

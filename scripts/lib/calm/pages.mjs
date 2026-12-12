@@ -65,7 +65,9 @@ export const PAGES = [
      since release 182 (art/more-modes/plan.md): a pi run. /endless/ is
      only a page that forwards, so it is not measured. */
   { slug: "practice-pi", url: "/practice/?mode=pi", builds: BOTH },
-  { slug: "custom", url: "/custom/", builds: BOTH },
+  /* Your texts opens on the list (release 482); adding a text is a page of its own. */
+  { slug: "texts", url: "/texts/", builds: BOTH },
+  { slug: "texts-add", url: "/texts/add/", builds: BOTH },
   /* Learn */
   { slug: "lessons", url: "/lessons/", builds: BOTH },
   /* The lessons page's Training, with its keyboard map. */
@@ -154,6 +156,10 @@ export const PAGES = [
   { slug: "ranks", url: "/ranks/", builds: BOTH },
   /* The Coach (release 408): the new visitor's page, which says how many runs it needs. */
   { slug: "coach", url: "/coach/", builds: BOTH },
+  /* The Coach with a history that has findings (release C2): the page makes
+     the week's plan on this first visit, so it holds "Working on", the
+     findings and the plan with its button and steps. */
+  { slug: "coach-plan", url: "/coach/", builds: BOTH, seed: "coach", wait: ".coach-step-row" },
   /* The four reports of release 30 (plans/boards.md, S1 to S9), each as a
      new visitor opens it by its address. */
   { slug: "stats-errors", url: "/stats/#errors", builds: BOTH },

@@ -826,6 +826,8 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     const mark = pane.querySelector(".help-founder__mark");
     return { text: pane.textContent, mark: mark && mark.getAttribute("aria-label"), box: !pane.querySelector(".help-panel__form").hidden, button: [...pane.querySelectorAll("button")].filter((x) => x.getClientRects().length).map((x) => x.textContent.trim()) };
   });
+  chk(/I'm away right now, but you can still reach me\./.test(away.text) && /I read and answer every message\./.test(away.text),
+    "the founder away: a word from me says so, and that the inbox reaches me", JSON.stringify(away.text));
   chk(away.mark === "Founder" && !away.box && away.button.includes("Send to the founder's inbox") && /can be read only in this browser, at the private link the contact form gives you/.test(away.text),
     "the founder away: the Founder tab offers the inbox, and says a signed-out reply is read at the private link", JSON.stringify(away));
   await Promise.all([p.waitForURL(/\/contact\/\?about=question/), p.click("text=Send to the founder's inbox")]);
