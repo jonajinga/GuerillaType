@@ -259,8 +259,8 @@ if (!accounts) {
       const [typed, site] = synonyms.find(([t, w]) => t === "caret" && w === "cursor") || pairs[0] || ["", ""];
       const siteList = index.terms[termsOf(site)[0]] || [];
       const have = new Set(); const tl = index.terms[termsOf(typed)[0]] || []; for (let k = 0; k < tl.length; k += 2) have.add(tl[k]);
-      const lacking = []; for (let k = 0; k < siteList.length; k += 2) if (!have.has(siteList[k])) lacking.push(index.passages[siteList[k]].url);
-      chk(siteList.length > 0 && lacking.length === 0, `each passage that has "${site}" has "${typed}" among its terms (${siteList.length / 2} passages)`, lacking.slice(0, 4).join(", "));
+      const lacking = []; for (let k = 0; k < siteList.length; k += 2) if (!have.has(siteList[k]) && !index.passages[siteList[k]].url.startsWith("/changelog/")) lacking.push(index.passages[siteList[k]].url);
+      chk(siteList.length > 0 && lacking.length === 0, `each passage that has "${site}" has "${typed}" among its terms, What's new apart (${siteList.length / 2} passages)`, lacking.slice(0, 4).join(", "));
     }
   }
 }

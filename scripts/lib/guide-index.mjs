@@ -200,7 +200,9 @@ export function addKeys(passages, { asks = {}, synonyms = [] } = {}) {
     /* The asks count as the passage's own words here, so a passage that has
        the site's word only through an ask still gets the typed word. */
     const own = new Set([...termsOf(p.text), ...termsOf(p.heading), ...termsOf(p.title), ...keys.flatMap((k) => termsOf(k))]);
-    for (const pair of pairs) if (pair.site.every((t) => own.has(t))) keys.push(pair.typed.filter((t) => !own.has(t)).join(" "));
+    /* What's new is history: its entries keep their own words only, and
+       the other words go to the pages that explain how the site works. */
+    if (!p.url.startsWith("/changelog/")) for (const pair of pairs) if (pair.site.every((t) => own.has(t))) keys.push(pair.typed.filter((t) => !own.has(t)).join(" "));
     p.keys = keys.filter(Boolean).join(" ");
   }
   return passages;
@@ -224,7 +226,9 @@ export function buildIndex(passages, built = new Date().toISOString()) {
   });
   return {
     built,
-    passages: passages.map(({ id, url, title, heading, text }) => ({ id, url, title, heading, text })),
+    /* A passage is known by its place in this list (the terms table says
+       the place), so it carries no id of its own: one fewer field in each. */
+    passages: passages.map(({ url, title, heading, text }) => ({ url, title, heading, text })),
     terms: Object.fromEntries([...terms].sort((a, b) => (a[0] < b[0] ? -1 : 1))),
   };
 }
