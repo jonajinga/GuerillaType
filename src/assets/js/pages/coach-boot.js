@@ -12,6 +12,7 @@ import { getActive, updateActive } from "../profiles.js";
 import { speedUnit } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
 import { coach, NEW_RUNS } from "../engine/coach/index.js";
+import { AIM_IDS } from "../engine/coach/kinds.js";
 import { coachState, advance, remake, progress, lastWeek } from "../engine/coach/plan.js";
 import { AIM_LABELS, PAGE, lastWeekWords, altWords } from "../engine/coach/words.js";
 
@@ -37,7 +38,7 @@ const moreHtml = (n) => `<li class="coach-more"><button type="button" class="gli
 let revealed = false;
 let saving = false;
 
-const AIMS = Object.keys(AIM_LABELS);
+const AIMS = AIM_IDS;
 
 /* Save the Coach's state to the open profile, once, and only when the
    engine says it changed. The repaint the save causes changes nothing,
