@@ -189,6 +189,34 @@ crumbs:
 {% if site.accounts.enabled %}{% include "partials/guide/accounts-leaderboards-and-public-profiles.md" %}
 {% endif %}{% include "partials/guide/stats.md" %}
 {% include "partials/guide/settings.md" %}
+{% include "partials/guide/find-a-setting.md" %}
+{% include "partials/guide/changed-settings-and-reset.md" %}
+{% include "partials/guide/a-link-to-any-setting.md" %}
+{% if site.accounts.enabled %}{% include "partials/guide/account-settings.md" %}
+{% endif %}{% include "partials/guide/profile-and-data-settings.md" %}
+{% include "partials/guide/typing-test-settings.md" %}
+{% include "partials/guide/while-you-type-settings.md" %}
+{% include "partials/guide/text-and-cursor-settings.md" %}
+{% include "partials/guide/after-a-run-settings.md" %}
+{% include "partials/guide/look-settings.md" %}
+{% include "partials/guide/reading-settings.md" %}
+{% include "partials/guide/sound-settings.md" %}
+{% include "partials/guide/keyboard-settings.md" %}
+{% include "partials/guide/accessibility-settings.md" %}
+{% include "partials/guide/privacy-settings.md" %}
+{% include "partials/guide/themes.md" %}
+{% include "partials/guide/your-own-theme.md" %}
+{% include "partials/guide/background-pictures.md" %}
+{% include "partials/guide/typing-fonts.md" %}
+{% include "partials/guide/cursor-styles.md" %}
+{% include "partials/guide/key-sounds.md" %}
+{% include "partials/guide/background-sound.md" %}
+{% include "partials/guide/keyboard-layouts.md" %}
+{% include "partials/guide/emulate-a-layout.md" %}
+{% include "partials/guide/on-screen-keyboard.md" %}
+{% include "partials/guide/physical-keyboard-on-a-phone.md" %}
+{% include "partials/guide/results-card-layout.md" %}
+{% include "partials/guide/auto-advance.md" %}
 {% include "partials/guide/keyboard-shortcuts.md" %}
 {% include "partials/guide/fullscreen.md" %}
 {% include "partials/guide/offline-and-installing.md" %}
