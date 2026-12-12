@@ -453,3 +453,11 @@ Build sessions: Today's picks session_019d7yQyFvM8roDwpWsP9mWc, Shop items sessi
 ### December 12, 20:40 UTC: overnight authority
 
 The owner, going to bed: "make all desicions for me and get al releases live!" I decide everything and ship in order: 450 to 459 (train-450), 460 Shop speed, 461 guide W3, 462 the index in parts, then duels and live, Your texts, Shop A to F, Coach C5, Load R2, polish releases, the double requests fix. Decisions are recorded here as they are made.
+
+### December 12, 21:40 UTC: decisions made overnight
+
+- Polish board (16 changes): item 15, the lesson level label, dropped (fewer chips in lists); "New personal best" stays words with no mark (quiet redesign); the Drills link on /lessons/ gets a chevron (472). Polish 470 (details sheet) is ready; 471 to 474 follow.
+- Challenges page: the year goal's check shows only at the last tier (in 459).
+- Your texts hard test: all nine faults fixed in 11b; HTML-looking text in your own texts is kept; ligatures become plain letters; editing one chapter at a time is approved as the next release.
+- Help sheet: nine common questions answered in place (463), calm raise for Ask the guide's panel (words 34 to 60, first 11 to 16, accounts) approved; a check ties each fixed answer to its article.
+- Train 450 whole check: 390 passed, 16 flaky, 10 failed. Rebuilding with 453 to 459; rerunning the failed and touched gates. quarters-items is a real fault from 450 (reduced-motion visit piece changes once); the back-to-2D session is fixing it. scroll-jolt, swipe, stats-history and offline still to be explained.
