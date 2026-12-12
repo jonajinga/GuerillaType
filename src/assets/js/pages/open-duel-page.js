@@ -50,6 +50,9 @@ const api = () => import("../net/inbox-api.js");
 const speed = (w) => speedText(Number(w) || 0, speedUnit());
 /* The length of a duel's text, from its board. */
 const wordsOfBoard = (board) => { const sp = boardSpec(board); return (sp && sp.words) || 25; };
+/* What a duel's maker typed it on: "37 words", or "a quote" for a quote's
+   own board (release 500, D9), whose text this page does not load. */
+const testOfBoard = (board) => (/^q-/.test(String(board || "")) ? "a quote" : `${wordsOfBoard(board)} words`);
 const day = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric" });
 
 function show(title, lede) {
@@ -88,7 +91,11 @@ export function agoText(iso, now = Date.now()) {
   const d = Math.floor(h / 24);
   return `${d} ${d === 1 ? "day" : "days"} ago`;
 }
-const testName = (d) => `${d.words || 25} words`;
+/* "25 words", or for a quote with a board of its own (release 500, D9)
+   "Quote, 37 words". */
+const testName = (d) => (d.quote ? (d.words ? `Quote, ${d.words} words` : "Quote") : `${d.words || 25} words`);
+/* The Test filter groups every quote as one: "Quote", or the length. */
+const testKind = (d) => (d.quote ? "Quote" : testName(d));
 
 function dutyRow(d) {
   const { li, acts } = personRow({
@@ -179,7 +186,7 @@ function mineRows(mine) {
 
 /* Waiting for you: "Round 2 of 3 · 25 words", "Rematch · 25 words". */
 export function waitingText(d) {
-  return joinLine(d.best ? `Round ${d.round || 1} of ${d.best}` : "", d.rematch ? "Rematch" : "", d.handicap ? "Handicap" : "", d.words ? `${d.words} words` : "");
+  return joinLine(d.best ? `Round ${d.round || 1} of ${d.best}` : "", d.rematch ? "Rematch" : "", d.handicap ? "Handicap" : "", d.quote ? testName(d) : d.words ? `${d.words} words` : "");
 }
 function waitingRows(duels) {
   part("od-waiting-box", "od-waiting", (duels || []).map((d) => {
@@ -303,7 +310,7 @@ async function listView() {
   });
   $("od-test-pop").replaceWith(pop.el);
   function draw() {
-    const list = rows.filter((d) => !test || testName(d) === test);
+    const list = rows.filter((d) => !test || testKind(d) === test);
     const ul = $("od-list");
     ul.replaceChildren(...list.map(dutyRow));
     ul.removeAttribute("aria-busy");
@@ -331,7 +338,7 @@ async function listView() {
     if (mine !== seq) return;
     rows = Array.isArray(r && r.duels) ? r.duels : [];
     mineRows(r && r.mine);
-    const tests = [...new Set(rows.map(testName))];
+    const tests = [...new Set(rows.map(testKind))];
     pop.setOptions([{ value: "", label: "Any test" }, ...tests.map((t) => ({ value: t, label: t }))]);
     if (test && !tests.includes(test)) { test = ""; }
     pop.set(test);
@@ -435,7 +442,7 @@ function takerView(d) {
   if (!d.open) { show("This duel has ended", `An open duel stays open for ${OPEN_DAYS} days.`); return; }
   /* An open duel for a viewer who has not typed it goes to the text
      (boot); this is only the fallback if the page is drawn for one. */
-  show(`${them} challenges you`, `${them} typed ${speed(d.maker.wpm)} on ${wordsOfBoard(d.board)} words.`);
+  show(`${them} challenges you`, `${them} typed ${speed(d.maker.wpm)} on ${testOfBoard(d.board)}.`);
   const type = $("od-type");
   type.href = `/practice/?open=${encodeURIComponent(d.code)}`;
   type.hidden = false;

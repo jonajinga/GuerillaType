@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 500: Duel on a quote (2026-12-12)
+
+D9 of plans/duels-and-live-races.md, quotes first. A quote with a board of its own (`isQuoteBoard`, the frozen quote the service holds) could be a friends' duel only from a friend's shared run. Its results card now has Duel, and the run just typed is the duel, as release 419 did for words.
+
+- Duel on a quote's card: `paintQuoteDuel` in `practice-boot.js` adds the button, in the place Duel has after a words test, once `quoteDuelRun` (`social/duel-sheet.js`) accepts the run: the settings mask is 0, the service answered for the quote's board, and `lb/boards.js` `preflight` (the quote board's own check, which asks `verifyRun`) reads the card's numbers. A run the quote's board would not take has no Duel.
+- The sheet takes `{ quote, name, run, card }`. It reads "This run: a quote by <author>, 87 wpm", or "this quote" when there is no author; no length, no best of three, no handicap. Without a run, or when the service refuses it, the duel is made on the same quote and typed afresh.
+- `POST /duels/open { board, log }` and `POST /duels { to, board, log }` take a quote's board with the run: `checkedRun(board, 0, log)` replays it against the frozen quote (seed never matters for a quote's board), the maker's run and log are kept as D5 keeps them, and `words` stays null: the board names the quote. `{ board }` alone makes a duel its maker types afterward. A log with any other board is 400 `bad_words`; any other board is 400 `bad_board`. No migration.
+- A duel's `words` for a quote is the quote's own count, and `quote: true` rides beside it in the open list, a person's open duels, Your duels, the preview and Waiting for you, so the Duels page, `/d/<code>`, the duel's line above its text and a person's page say "Quote, 37 words" or "a quote".
+- Rematch (friends' and open) and Pass it on stay on the quote, as a friends' rematch of a quote did.
+- The daily, the weekly passage and the text of the year are not part of this release: see the plan.
+- Tests: `open-duels.test.ts` and `duels-part-two.test.ts`; `check-open-duels` R.
 ## Release 440: Export your texts, and bring them back (2026-12-12)
 
 Release 2 of plans/your-texts.md (finding 15). Placeholder number, set at ship. Nothing stored changes shape, and nothing is sent anywhere: both files are made in the browser.

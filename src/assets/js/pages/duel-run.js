@@ -29,7 +29,7 @@
    Signed out, or in a build without accounts, nothing is asked: the
    panel says what a duel or a race needs. */
 
-import { rankedText, boardSpec } from "../engine/ranked.js";
+import { rankedText, boardSpec, isQuoteBoard } from "../engine/ranked.js";
 import { openShare, reportLink } from "../social/duel-share.js";
 import { verifyRun } from "../engine/verify.js";
 import { encodeLog, toBase64Url, decodeLog, fromBase64Url } from "../share/codec.js";
@@ -54,8 +54,17 @@ const ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const REFUSED = new Set(["board", "empty", "too_long", "bad_log", "skip", "paused", "stopped", "short", "overrun", "speed"]);
 const speed = (wpm) => speedText(Number(wpm) || 0, speedUnit());
 /* The length of a duel's text, from its board (10, 25, 50 or 100 words;
-   25 when the board has no count of its own, as a quote's has none). */
-const wordsOfBoard = (board) => { const sp = boardSpec(board); return (sp && sp.words) || 25; };
+   25 when the board has no count of its own). A quote's own board
+   (release 500, D9) has the quote's own count, once its frozen text is
+   loaded, which a run's page does before it names the test. */
+const wordsOfBoard = (board) => {
+  try { if (isQuoteBoard(board)) return rankedText(board, 0).split(" ").length; } catch { /* the quote is not loaded: the usual count */ }
+  const sp = boardSpec(board);
+  return (sp && sp.words) || 25;
+};
+/* What the line above the text calls the test: "25 words", or for a quote
+   "Quote, 37 words". */
+const testOfDuel = (d) => `${/^q-/.test(String((d && d.board) || "")) ? "Quote, " : ""}${wordsOfDuel(d)} words`;
 /* A duel made from a run just typed (D5) carries its text: a string of
    the site's own lowercase words that the service built itself, from
    numbers it checked against its own list. It is typed as it is, once
@@ -342,7 +351,7 @@ function whoBox(them, rankNo, pic, wpm, d) {
   const name = document.createElement("span");
   name.className = "od-who__name";
   setCodename(name, them, rankNo);
-  facts.push([disc, name], [document.createTextNode(speed(wpm))], [document.createTextNode(`${wordsOfDuel(d)} words`)]);
+  facts.push([disc, name], [document.createTextNode(speed(wpm))], [document.createTextNode(testOfDuel(d))]);
   facts.forEach((nodes, i) => {
     const item = document.createElement("span");
     item.className = "od-who__item";

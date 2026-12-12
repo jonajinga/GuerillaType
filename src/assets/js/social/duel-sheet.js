@@ -22,6 +22,20 @@
      Anyone with the link   POST /duels/open { list, words, log }
      a friend               POST /duels { to, list, words, log }
 
+   A quote with a board of its own (release 500, D9; engine/ranked.js
+   isQuoteBoard) is a duel too. The sheet is given `quote`, the quote's
+   board id, and `name`, how the site names it ("a quote by Susan B.
+   Anthony"), else it says "this quote". Its length, a best of three and a
+   handicap do not apply, so none is offered. The run just typed is the
+   duel when the same check the quote's own board makes accepts it
+   (quoteDuelRun): the sheet is then given `run`, { log, wpm }, and sends
+   the board and the log, and the service replays it against the frozen
+   quote; without `run` the duel is made on the same quote and typed
+   afresh.
+
+     Anyone with the link   POST /duels/open { board, log }  or  { board }
+     a friend               POST /duels { to, board, log }   or  { to, board }
+
    The board is the length of the test just typed when a duel can be that
    long (10, 25, 50 or 100 words), and 25 words otherwise. Signed out,
    the sheet says what a duel needs and offers Sign in; nothing is asked
@@ -37,6 +51,7 @@ import { speedText, speedUnit } from "../util/speed-unit.js";
 import { DUEL_LIST, numbersOf, boardOfNumbers } from "../engine/word-numbers.js";
 import { verifyRun } from "../engine/verify.js";
 import { encodeLog, toBase64Url } from "../share/codec.js";
+import { rankedText } from "../engine/ranked.js";
 
 export const DUEL_LENGTHS = [10, 25, 50, 100];
 const MAX_FRIENDS = 5;
@@ -68,10 +83,38 @@ export function duelRunOf({ text, keylog, wpm } = {}) {
   } catch { return null; }
 }
 
-export function openDuelSheet({ words, run, card } = {}) {
-  /* A run that is the duel sets the length itself. */
-  const sent = run && Array.isArray(run.numbers) && run.log && card ? { list: DUEL_LIST, words: run.numbers, log: run.log } : null;
-  const board = sent ? boardOfNumbers(run.numbers) : boardForWords(words);
+/* The run just typed on a quote with a board of its own, as a duel
+   (release 500, D9): { board, log, wpm }, or null, and then there is no
+   Duel on that card. It is the rule the quote's own board uses: the run
+   was typed with the plain keys (`mask` 0, the settings mask), the
+   account service knows the quote's board, and the browser's replay of
+   the keystrokes against the frozen quote (lb/boards.js preflight, which
+   asks verifyRun) accepts the run and reads the speed and time the card
+   shows. `result` is the run, with its `keylog`; `wpm` is the card's. */
+export async function quoteDuelRun({ id, result, wpm, stopped = false, mask = 0 } = {}) {
+  try {
+    if (mask !== 0 || typeof id !== "string" || !result || !Array.isArray(result.keylog) || !result.keylog.length) return null;
+    const [q, b] = await Promise.all([import("../lb/quote-board.js"), import("../lb/boards.js")]);
+    if (!(await q.quoteBoard(id))) return null;
+    const check = b.preflight({ board: id, text: rankedText(id, 0), result, stopped });
+    return check.ok ? { board: id, log: check.log, wpm: Number(wpm) || check.claimed.wpm } : null;
+  } catch { return null; }
+}
+
+/* What a refusal of a quote's run means: the duel is made on the same
+   quote, typed afresh. */
+const QUOTE_REFUSED = new Set(["list", "refused", "bad_log", "bad_words"]);
+const sentence = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
+export function openDuelSheet({ words, run, card, quote, name } = {}) {
+  /* A quote with a board of its own is the board itself; a run that is
+     the duel sets the length itself. */
+  const isQuote = typeof quote === "string" && /^q-/.test(quote);
+  const noun = typeof name === "string" && name.trim() ? name.trim() : "this quote";
+  const sent = isQuote
+    ? (run && run.log && card ? { board: quote, log: run.log } : null)
+    : (run && Array.isArray(run.numbers) && run.log && card ? { list: DUEL_LIST, words: run.numbers, log: run.log } : null);
+  const board = isQuote ? quote : sent ? boardOfNumbers(run.numbers) : boardForWords(words);
   const opener = document.activeElement;
   const d = document.createElement("dialog");
   d.className = "dialog duel-sheet";
@@ -87,9 +130,10 @@ export function openDuelSheet({ words, run, card } = {}) {
       <div class="glist glist--inset" id="duel-sheet-groups"></div>
       <p class="glist__footnote" id="duel-sheet-status" role="status"></p>
     </div>`;
+  const what = isQuote ? noun : `${wordsOf(board)} words`;
   d.querySelector("#duel-sheet-test").textContent = sent
-    ? `This run: ${wordsOf(board)} words, ${speedText(Number(run.wpm) || 0, speedUnit())}`
-    : `${wordsOf(board)} words`;
+    ? `This run: ${what}, ${speedText(Number(run.wpm) || 0, speedUnit())}`
+    : isQuote ? sentence(what) : what;
   const groups = d.querySelector("#duel-sheet-groups");
   const status = d.querySelector("#duel-sheet-status");
   const say = (t) => { status.textContent = t || ""; };
@@ -130,10 +174,11 @@ export function openDuelSheet({ words, run, card } = {}) {
       let withRun = !!sent;
       try { made = await make(m, withRun); }
       catch (e) {
-        /* A site and a service built from different word lists: this
-           press makes a duel on a fresh text instead, as if the run were
-           not eligible, and the person is never stuck. */
-        if (!(withRun && e && e.code === "list")) throw e;
+        /* A site and a service built from different word lists, or a quote
+           run the service would not count: this press makes a duel on a
+           fresh text (the same quote, for a quote) instead, as if the run
+           were not eligible, and the person is never stuck. */
+        if (!(withRun && e && (e.code === "list" || (isQuote && QUOTE_REFUSED.has(e.code))))) throw e;
         withRun = false;
         say("Making your duel…");
         made = await make(m, false);
@@ -201,4 +246,4 @@ export function openDuelSheet({ words, run, card } = {}) {
   return d;
 }
 
-export default { openDuelSheet, duelRunOf, boardForWords, DUEL_LENGTHS };
+export default { openDuelSheet, duelRunOf, quoteDuelRun, boardForWords, DUEL_LENGTHS };
