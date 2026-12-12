@@ -879,7 +879,7 @@ if (B && built) {
     const runs = { load: [], shelf: [], keyboards: [], quarters: [], flags: [] };
     let closed = null, opened = null;
     for (let run = 0; run < 3; run++) {
-      const { ctx, p } = await open("/you/depot/", { width: 390, slow: true, seedWith: { own: OWN, worn: ["frame-rope"] } });
+      const { ctx, p } = await open("/you/shop/", { width: 390, slow: true, seedWith: { own: OWN, worn: ["frame-rope"] } });
       await p.waitForSelector(".depot-sec", { timeout: 20000 }).catch(() => {});
       await p.waitForTimeout(2500);
       const take = () => p.evaluate(() => window.__lt.splice(0));
