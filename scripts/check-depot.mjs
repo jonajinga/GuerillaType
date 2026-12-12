@@ -552,11 +552,13 @@ if (B && built) {
       });
     }, { own, worn, who, runsToday });
   }
-  async function open(path, { width = 390, theme = "light", reduced = false, seedWith = {}, partners = null, asked = null } = {}) {
+  async function open(path, { width = 390, theme = "light", reduced = false, seedWith = {}, partners = null, asked = null, slow = false } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 2, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference" });
     await ctx.addInitScript((t) => { try { localStorage.setItem("tt:theme", t); } catch {} }, theme);
     const p = await ctx.newPage();
     p.on("pageerror", (e) => errors.push(`${path}: ${String(e).slice(0, 200)}`));
+    /* slow: the CPU four times slower, and every long task kept (window.__lt, in ms), as a slow phone is. */
+    if (slow) await p.addInitScript(() => { window.__lt = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lt.push(Math.round(e.duration)); }).observe({ type: "longtask", buffered: true }); } catch {} });
     if (asked) p.on("request", (r) => { if (/keyboards\/partners/.test(r.url())) asked.push(r.url()); });
     if (API) {
       await p.route(`${API}/**`, async (r) => {
@@ -573,6 +575,7 @@ if (B && built) {
     await p.goto(`${B}/privacy/`, { waitUntil: "load" });
     if (API) await p.evaluate((me) => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u-1", handle: me }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })), ME);
     await seed(p, seedWith);
+    if (slow) await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
     await p.goto(B + path, { waitUntil: "load" });
     return { ctx, p };
   }
@@ -590,11 +593,11 @@ if (B && built) {
       await p.waitForSelector("[data-depot-me] svg", { timeout: 5000 }).catch(() => {});
       const first = await p.evaluate(() => ({
         heads: [...document.querySelectorAll("[data-depot-catalog] .depot-sec__title")].map((h) => h.textContent),
-        open: document.querySelectorAll(".depot-sec[open]").length, qheads: document.querySelectorAll("[data-depot-quarters] .depot-sec__title").length,
+        open: document.querySelectorAll(".depot-sec[open]").length, qheads: document.querySelectorAll("[data-depot-quarters] .depot-sec__title").length, kheads: document.querySelectorAll("[data-depot-keyboards] .depot-sec__title").length, cards: document.querySelectorAll(".depot-sec:not([open]) .depot-item:not(.depot-item--find)").length,
         me: !!document.querySelector("[data-depot-me] svg[data-outfit]"),
         gone: !document.querySelector("[data-depot-line]") && !document.querySelector("[data-depot-owned]") && !/\bGear \d|\bNothing yet\b|\d+ items?\b/.test(document.querySelector(".depot-side").textContent),
       }));
-      chk(JSON.stringify(first.heads) === JSON.stringify(ORDER) && first.open === 0 && first.qheads > 0, `the Shop (${where}): a shelf a slot, in the groups' one order everywhere (release 301), each closed to start, and Room behind the switch`, JSON.stringify(first));
+      chk(JSON.stringify(first.heads) === JSON.stringify(ORDER) && first.open === 0 && first.qheads === 0 && first.kheads === 0 && first.cards === 0, `the Shop (${where}): a shelf a slot, in the groups' one order everywhere (release 301), each closed to start with no card in it, and Keyboards and Room not drawn until the switch shows them`, JSON.stringify(first));
       chk(first.me && first.gone, "your character at the top, wearing what you wear, with no Gear line and no count of what you own (release 432)", JSON.stringify(first));
       /* The switch (release 301, WQ4): three parts, You, Keyboards and Quarters, and nothing that promises what is not there. */
       const sw = await p.evaluate(async () => {
@@ -603,10 +606,17 @@ if (B && built) {
           opts: [...document.querySelectorAll("#depot-part .seg__opt")].map((b) => `${b.textContent}:${b.getAttribute("aria-pressed")}`),
           youGroups: [...document.querySelectorAll('[data-depot-panel="you"] .depot-group__title')].map((h) => h.textContent),
           youShown: !document.querySelector('[data-depot-panel="you"]').hidden, qShown: !document.querySelector('[data-depot-panel="quarters"]').hidden,
-          qGroups: [...document.querySelectorAll('[data-depot-panel="quarters"] .depot-group__title')].map((h) => h.textContent),
-          qHeads: [...document.querySelectorAll('[data-depot-panel="quarters"] .depot-sec__title')].map((h) => h.textContent), want: Q.SECTIONS.map((x) => x.head),
+          want: Q.SECTIONS.map((x) => x.head),
         };
       });
+      /* The Quarters part is drawn when the switch first shows it (release 433). */
+      await p.click('#depot-part [data-part="quarters"]');
+      await p.waitForSelector("[data-depot-quarters] .depot-sec", { timeout: 10000 });
+      Object.assign(sw, await p.evaluate(() => ({
+        qGroups: [...document.querySelectorAll('[data-depot-panel="quarters"] .depot-group__title')].map((h) => h.textContent),
+        qHeads: [...document.querySelectorAll('[data-depot-panel="quarters"] .depot-sec__title')].map((h) => h.textContent),
+      })));
+      await p.click('#depot-part [data-part="you"]');
       chk(JSON.stringify(sw.opts) === '["You:true","Keyboards:false","Room:false"]' && JSON.stringify(sw.youGroups) === JSON.stringify(GROUP_ORDER) && sw.youShown && !sw.qShown, `the switch (${where}): You, Keyboards and Room only, You first, with the groups You, Your picture and Typing`, JSON.stringify(sw));
       chk(JSON.stringify(sw.qGroups) === '["Room"]' && JSON.stringify(sw.qHeads) === JSON.stringify(sw.want) && sw.want.join("|") === "Furniture|Walls and floors|Outside|Pets|Kinds and styles|Art frames", "Room holds the shelves Furniture, Walls and floors, Outside, Pets, Kinds and styles, and Art frames, in that order; a group with nothing for sale is not shown", JSON.stringify(sw));
       if (theme === "light" && width === 390) {
@@ -651,8 +661,12 @@ if (B && built) {
           await pk.p.waitForTimeout(API ? 1200 : 400);
           const shelf = await pk.p.evaluate(() => {
             const sec = document.getElementById("depot-sec-k-partners");
-            return { heads: [...document.querySelectorAll("[data-depot-keyboards] .depot-sec__title")].map((h) => h.textContent), cards: sec ? sec.querySelectorAll(".depot-item").length : 0, text: document.querySelector("[data-depot-keyboards]").textContent };
+            if (sec) sec.open = true;
+            return { heads: [...document.querySelectorAll("[data-depot-keyboards] .depot-sec__title")].map((h) => h.textContent), text: document.querySelector("[data-depot-keyboards]").textContent };
           });
+          /* A shelf's cards are made as it opens. */
+          if (API) await pk.p.waitForSelector("#depot-sec-k-partners .depot-item", { timeout: 5000 }).catch(() => {});
+          shelf.cards = await pk.p.evaluate(() => { const sec = document.getElementById("depot-sec-k-partners"); return sec ? sec.querySelectorAll(".depot-item").length : 0; });
           if (API) {
             chk(asked.length >= 1 && shelf.heads.join("|") === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests|Profiles|Voices|Lights|Desk mats|Made with partners" && shelf.cards === 1, "with accounts, the Keyboards part reads the list at run time and shows partner keyboards on a shelf of their own", JSON.stringify([asked.length, shelf.heads, shelf.cards]));
             chk(!/Example Keyworks/.test(shelf.text), "the maker's name is not on the shelf or the card", shelf.text.slice(0, 200));
@@ -686,6 +700,8 @@ if (B && built) {
             await rk.p.waitForSelector(".depot-sec", { timeout: 10000 }).catch(() => {});
             await rk.p.click('#depot-part [data-part="keyboards"]');
             await rk.p.waitForTimeout(1200);
+            await rk.p.evaluate(() => { document.getElementById("depot-sec-k-partners").open = true; });
+            await rk.p.waitForSelector("#depot-sec-k-partners .depot-item", { timeout: 5000 }).catch(() => {});
             const r = await rk.p.evaluate(() => [...document.querySelectorAll("#depot-sec-k-partners .depot-item")].map((c) => c.id + (c.querySelector("[data-buy-k]") ? ":buy" : "")));
             chk(r.join("|") === "item-example-keyworks-basecamp:buy", "a retired partner keyboard you own is not on the shelf, and one you do not own is not offered", JSON.stringify(r));
             await rk.ctx.close();
@@ -850,6 +866,62 @@ if (B && built) {
     }
   }
 
+  /* G3. No freeze on a slow phone (release 433; the owner's report). At 390 by 844 with the CPU four
+     times slower, a profile that owns a few things and every shelf closed: the longest task, on the
+     page's load, on opening the fullest shelf, on showing each other part of the switch, and on
+     opening the flags sheet, is 200 ms or less. Each is the middle of three runs, each from a cold
+     load. A closed shelf holds no card: its cards are made as it opens. */
+  {
+    const MAX_TASK = 200;
+    const OWN = ["head-cap", "neck-tags", "frame-rope", "flag-cc-fr", "q:shelf-bamboo", "keyboard-form-60"];
+    const middle = (a) => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
+    const worst = (a) => Math.max(0, ...a);
+    const runs = { load: [], shelf: [], keyboards: [], quarters: [], flags: [] };
+    let closed = null, opened = null;
+    for (let run = 0; run < 3; run++) {
+      const { ctx, p } = await open("/you/shop/", { width: 390, slow: true, seedWith: { own: OWN, worn: ["frame-rope"] } });
+      await p.waitForSelector(".depot-sec", { timeout: 20000 }).catch(() => {});
+      await p.waitForTimeout(2500);
+      const take = () => p.evaluate(() => window.__lt.splice(0));
+      runs.load.push(worst(await take()));
+      if (!run) closed = await p.evaluate(() => document.querySelectorAll(".depot-sec:not([open]) .depot-item:not(.depot-item--find), .depot-sec:not([open]) .depot-later__item").length);
+      const fullest = await p.evaluate(async () => {
+        const d = await import("/assets/js/engine/depot.js");
+        const { getActive } = await import("/assets/js/profiles.js");
+        const own = new Set(d.ownedIds(getActive()));
+        const by = new Map();
+        for (const it of d.catalogNow(new Date())) if (!it.country && it.slot !== "keyboard" && !own.has(it.id)) by.set(it.slot, (by.get(it.slot) || 0) + 1);
+        return [...by].filter(([slot]) => document.getElementById(`depot-sec-${slot}`)).sort((a, b) => b[1] - a[1])[0][0];
+      });
+      await p.click(`#depot-sec-${fullest} > summary`);
+      await p.waitForTimeout(2000);
+      runs.shelf.push(worst(await take()));
+      if (!run) opened = await p.evaluate((slot) => document.querySelectorAll(`#depot-sec-${slot} .depot-row .depot-item`).length, fullest);
+      for (const part of ["keyboards", "quarters"]) {
+        await p.click(`#depot-part [data-part="${part}"]`);
+        await p.waitForTimeout(2000);
+        runs[part].push(worst(await take()));
+      }
+      await p.click('#depot-part [data-part="you"]');
+      await p.waitForTimeout(500);
+      await take();
+      await p.click("#depot-sec-flag > summary");
+      await p.waitForTimeout(1500);
+      await take();
+      await p.click("#depot-sec-flag [data-depot-flags-open]");
+      await p.waitForSelector("#depot-flags[open] .depot-flag", { timeout: 10000 }).catch(() => {});
+      await p.waitForTimeout(2500);
+      runs.flags.push(worst(await take()));
+      await ctx.close();
+    }
+    const fig = Object.fromEntries(Object.entries(runs).map(([k, v]) => [k, middle(v)]));
+    console.log(`  depot, 4x slower CPU at 390 x 844, longest task in ms (middle of three; runs ${JSON.stringify(runs)})`);
+    chk(closed === 0 && opened > 0, "a closed shelf holds no card; its cards are made when it opens", JSON.stringify({ closed, opened }));
+    for (const [what, ms] of [["load", fig.load], ["opening the fullest shelf", fig.shelf], ["showing Keyboards", fig.keyboards], ["showing Room", fig.quarters], ["opening the flags sheet", fig.flags]]) {
+      chk(ms <= MAX_TASK, `no freeze on a slow phone: the longest task on ${what} is ${ms} ms, at most ${MAX_TASK}`, JSON.stringify(runs));
+    }
+  }
+
   /* G2. What you own is not in the Depot (release 432; the owner, December 11, 2026:
      "I don't want what someone owns to be shown in the supply depot"). A profile
      that owns something in every group, the gear, a flag, a thing for the quarters
@@ -881,6 +953,7 @@ if (B && built) {
     await p.click('#depot-part [data-part="you"]');
     await p.click("#depot-sec-flag [data-depot-flags-open]");
     await p.waitForSelector("#depot-flags[open] .depot-flag", { timeout: 5000 }).catch(() => {});
+    await p.waitForFunction(() => !document.querySelector("[data-depot-flags-list][aria-busy]"), null, { timeout: 5000 }).catch(() => {});
     const flagsAll = await p.evaluate(() => ({ rows: document.querySelectorAll("#depot-flags .depot-flag").length, france: !!document.getElementById("item-flag-cc-fr"), status: document.querySelector("[data-depot-flags-status]").textContent, text: document.getElementById("depot-flags").textContent }));
     await p.fill("#depot-flags-search", "France");
     await p.waitForTimeout(150);

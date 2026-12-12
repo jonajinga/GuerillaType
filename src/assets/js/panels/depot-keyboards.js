@@ -23,7 +23,7 @@
 import { getActive } from "../profiles.js";
 import { mount as mountDepot } from "./depot.js";
 import { partnerItems, partnerDef } from "../engine/partner-keyboards.js";
-import { ITEMS, itemById, priceOf as depotPrice, owns, forSale, countryWorn, GRADE_NAMES, FEATS } from "../engine/depot.js";
+import { ITEMS, itemById, priceOf as depotPrice, ownedIds, forSale, countryWorn, GRADE_NAMES, FEATS } from "../engine/depot.js";
 import { KEYBOARD_GROUPS } from "../engine/keyboard-catalog.js";
 import { kindOf, stepOf, STEPS, placesOf } from "../engine/quarters.js";
 import { placeThing, myKeyboards } from "../social/my-quarters.js";
@@ -57,14 +57,14 @@ export function buildNoteOf(id) {
 const lineOf = (it) => it.note || (it.partner && it.maker ? `Made with ${it.maker}.` : "") || (KEYBOARD_GROUPS.find((g) => g.id === it.group) || {}).note || "";
 
 /* What a shelf holds for this profile: { key, id, name, grade, mine, line }. */
-export function entriesOf(slot, p) {
+export function entriesOf(slot, p, own = new Set(ownedIds(p))) {
   const sec = SECTIONS.find((s) => s.slot === slot);
   if (!sec) return [];
-  return groupItems(sec.group).map((it) => ({ key: it.id, id: it.id, name: it.name, grade: it.grade, mine: owns(p, it.id), line: lineOf(it), ...(FEATS[it.id] ? { earn: FEATS[it.id].how } : {}) }));
+  return groupItems(sec.group, own).map((it) => ({ key: it.id, id: it.id, name: it.name, grade: it.grade, mine: own.has(it.id), line: lineOf(it), ...(FEATS[it.id] ? { earn: FEATS[it.id].how } : {}) }));
 }
 /* The partners' shelf holds what is on sale and what you own, retired or not. */
-const groupItems = (group) => (group === "partners" ? partnerItems().filter((it) => forSale(it, new Date()) || owns(getActive(), it.id)) : ITEMS.filter((it) => it.slot === "keyboard" && it.group === group));
-export const allEntries = (p) => SECTIONS.flatMap((s) => entriesOf(s.slot, p).map((e) => ({ ...e, slot: s.slot })));
+const groupItems = (group, own) => (group === "partners" ? partnerItems().filter((it) => forSale(it, new Date()) || own.has(it.id)) : ITEMS.filter((it) => it.slot === "keyboard" && it.group === group));
+export const allEntries = (p) => { const own = new Set(ownedIds(p)); return SECTIONS.flatMap((s) => entriesOf(s.slot, p, own).map((e) => ({ ...e, slot: s.slot }))); };
 export const findEntry = (key, p = getActive()) => allEntries(p).find((e) => e.key === key) || null;
 export const priceOf = (e) => depotPrice(itemById(e.key));
 
@@ -180,8 +180,9 @@ export function mountKeyboards(ctx) {
   if (!sheetCore()) return null;
   /* The shelves, for panels/depot.js to draw as it draws the gear's. */
   function sections(p) {
+    const own = new Set(ownedIds(p));
     return SECTIONS.map((s) => {
-      const all = entriesOf(s.slot, p);
+      const all = entriesOf(s.slot, p, own);
       if (!all.length) return null;
       /* The partners' shelf also holds what you own and is retired: that is not for sale, so it does not count here. */
       const sale = all.filter((e) => !e.earn && (s.group !== "partners" || forSale(itemById(e.key), new Date())));
