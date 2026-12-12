@@ -151,12 +151,20 @@ function* walk(dir) {
     else if (e.isFile()) yield p;
   }
 }
+/* The bundle (release 452) can put a word list or the quotes in a chunk
+   of its own, named by a hash. Its manifest names each file's sources: a
+   file whose sources are all third-party text is scanned as they are. */
+const bundleMap = (() => { try { return JSON.parse(readFileSync(join(SITE, ".js-bundle.json"), "utf8")).outputs; } catch { return {}; } })();
+function bundledFrom(rel) {
+  const ins = rel.startsWith("assets/js/") && bundleMap[rel.slice(10)]?.inputs;
+  return !!ins?.length && ins.every((i) => thirdRepo.some((re) => re.test(`src/assets/js/${i}`)));
+}
 let siteNote = "";
 if (BUILT) {
   if (existsSync(SITE)) {
     for (const abs of walk(SITE)) {
       const rel = relative(SITE, abs).split(sep).join("/");
-      const thirdParty = thirdSite.some((re) => re.test(rel));
+      const thirdParty = thirdSite.some((re) => re.test(rel)) || bundledFrom(rel);
       scanText(`_site/${rel} (its path)`, rel, { thirdParty, binary: false });
       scanFile(`_site/${rel}`, abs, thirdParty, supportSite.some((re) => re.test(rel)));
       siteFiles++;

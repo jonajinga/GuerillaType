@@ -40,8 +40,10 @@ const rel = (root, p) => relative(root, p).split("\\").join("/");
 const JS_OPTS = { minify: true, format: "esm", target: "es2022", legalComments: "inline", charset: "utf8" };
 const minJs = (s) => esbuild.transformSync(s, JS_OPTS).code;
 const minCss = (name, s) => lightningcss.transform({ filename: name, code: Buffer.from(s), minify: true, sourceMap: false }).code.toString("utf8");
-/* Minifying again saves under 3% of a file already minified. */
-const slack = (a, b) => b.length < a.length * 0.97;
+/* Minifying again saves under 3% of a file already minified. A bundle's
+   smallest files (a chunk that only passes names on) can lose a few bytes to
+   renaming alone, so a saving under 32 bytes never counts. */
+const slack = (a, b) => b.length < a.length * 0.97 && a.length - b.length >= 32;
 const why = (e) => String(e.message || e).split("\n").slice(0, 2).join(" ");
 
 console.log("A. scripts");

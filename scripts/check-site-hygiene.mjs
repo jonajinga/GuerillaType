@@ -104,7 +104,8 @@ console.log("\nG. every script and stylesheet address carries the build's ?v=");
      each; and a script's import of a path plus its version variable,
      read from window.__cssVersion (or Stats' VQ, made from it), which
      every page that loads the scripts sets before them, or from the
-     script's own address (import.meta.url, as a worker's is). */
+     script's own address (import.meta.url, as a worker's is). The
+     bundle (release 452) writes such names as absolute addresses. */
   const bad = [], noVersion = [], lateBad = [];
   let seen = 0, late = 0;
   for (const f of files) {
@@ -120,6 +121,10 @@ console.log("\nG. every script and stylesheet address carries the build's ?v=");
         seen++;
         if (m[2].startsWith("?v=")) continue;
         if (runtime && /^"\s*\+/.test(m[2])) continue;
+        /* In such a script, an address held as a plain string (Stats'
+           list of parts, a worker's URL) is a name the code versions when
+           it fetches it; only an import's own address must carry ?v=. */
+        if (runtime && !/(?:\bfrom|\bimport)\s*\(?\s*$/.test(text.slice(Math.max(0, m.index - 12), m.index))) continue;
         bad.push(`${f.slice(SITE.length)}: ${m[1]}${m[2]}`);
       }
     }

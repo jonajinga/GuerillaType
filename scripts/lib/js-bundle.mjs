@@ -84,6 +84,8 @@ export function rewrite(rel, text, found = new Set()) {
 /* A and B: the entries, as paths under src/assets/js. An address, not a
    path a build script reads ("src/assets/js/x.js", "../assets/js/x.js"). */
 const NAMED = /(?<![\w.])\/assets\/js\/([\w./-]+?\.js)\b/g;
+const LAZY = /\bimport\s*\(\s*(["'])(\.\.?\/[\w./-]+\.js)\1\s*\)/g;
+
 export function collectEntries() {
   const entries = new Set();
   const named = NAMED;
@@ -95,6 +97,13 @@ export function collectEntries() {
     const text = fs.readFileSync(path.join(JS_ROOT, rel), "utf8");
     rewrite(rel, text, entries);
     for (const m of text.matchAll(named)) if (exists(m[1])) entries.add(m[1]);
+    /* C. A module loaded later by name, import("./x.js"), keeps its own
+       file and address instead of a hashed chunk: the browser fetches it
+       on its own either way, and gates and readers know it by its name. */
+    for (const m of text.matchAll(LAZY)) {
+      const t = posix(path.join(path.posix.dirname(rel), m[2]));
+      if (!t.startsWith("..") && !SKIP_DIR.test(t) && exists(t)) entries.add(t);
+    }
   }
   return [...entries].sort();
 }
@@ -114,8 +123,13 @@ export async function bundle({ minify = true } = {}) {
          card, and kept byte for byte (check-share-local-png): imported
          at its own address, never bundled. */
       build.onResolve({ filter: /^\.\.?\// }, (a) => {
-        const t = posix(path.relative(JS_ROOT, path.resolve(a.resolveDir, a.path)));
-        return SKIP_DIR.test(t) ? { path: `/assets/js/${t}`, external: true } : null;
+        const abs = path.resolve(a.resolveDir, a.path);
+        const t = posix(path.relative(JS_ROOT, abs));
+        if (SKIP_DIR.test(t)) return { path: `/assets/js/${t}`, external: true };
+        /* Outside the scripts (satori, under vendor/): left at its own
+           address, since it finds its wasm beside itself. */
+        if (t.startsWith("..")) return { path: `/assets/${posix(path.relative(path.dirname(JS_ROOT), abs))}`, external: true };
+        return null;
       });
       build.onLoad({ filter: /\.js$/ }, (a) => {
         const rel = posix(path.relative(JS_ROOT, a.path));

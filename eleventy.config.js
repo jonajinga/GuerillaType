@@ -1211,15 +1211,15 @@ export default function (eleventyConfig) {
       const { readdir, readFile, writeFile } = await import("node:fs/promises");
       const { join, resolve } = await import("node:path");
       const ROOT = resolve(process.cwd(), "_site", "assets", "js");
-      /* Relative imports, and the bundle's imports of og/ by its address;
+      /* Relative imports, and the bundle's imports of og/ and satori by address;
          \s* because the bundle is minified (from"./chunks/x.js"). */
-      const STATIC_IMPORT = /(\bfrom\s*["'])((?:\.\.?\/|\/assets\/js\/)[^"'?]+\.js)(["'])/g;
-      const DYNAMIC_IMPORT = /(\bimport\s*\(\s*["'])((?:\.\.?\/|\/assets\/js\/)[^"'?]+\.js)(["']\s*\))/g;
+      const STATIC_IMPORT = /(\bfrom\s*["'])((?:\.\.?\/|\/assets\/js\/|\/assets\/vendor\/satori\/)[^"'?]+\.js)(["'])/g;
+      const DYNAMIC_IMPORT = /(\bimport\s*\(\s*["'])((?:\.\.?\/|\/assets\/js\/|\/assets\/vendor\/satori\/)[^"'?]+\.js)(["']\s*\))/g;
       /* `import "./nav.js";` -- a module loaded for its side effects.
          Left unstamped, a browser kept last build's copy beside this
          build's modules, and on 2026-10-08 a returning browser lost
          every menu and mode after a deploy until it was replaced. */
-      const SIDE_EFFECT_IMPORT = /(^[ \t]*import\s*["']|[;}]import\s*["'])((?:\.\.?\/|\/assets\/js\/)[^"'?]+\.js)(["'])/gm;
+      const SIDE_EFFECT_IMPORT = /(^[ \t]*import\s*["']|[;}]import\s*["'])((?:\.\.?\/|\/assets\/js\/|\/assets\/vendor\/satori\/)[^"'?]+\.js)(["'])/gm;
       let touched = 0, rewritten = 0;
       async function walk(dir) {
         let entries;
