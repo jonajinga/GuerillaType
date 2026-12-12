@@ -1,7 +1,7 @@
 ---
-release: 490
+release: 436
 date: 2026-12-12
-order: 518
+order: 464
 title: "Plainer page names"
 labels: [help]
 ---
