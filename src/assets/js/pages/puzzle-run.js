@@ -641,6 +641,13 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
       if (o.pad) return padCard(o);
       const k = KINDS[o.kind];
       const r = o.round;
+      /* A proverb's card carries nothing of its own (the owner, December
+         12, 2026: "this bunch of text here shouldn't be there"): no
+         heading, no filing note, no best line, no credit, which the
+         proverb's own list keeps. Only a run that showed words says so. */
+      if (o.kind === "proverb") {
+        return o.shown ? `<section class="results__puzzle" id="tt-puzzle-card" data-kind="proverb"><p class="results__note">${esc(`${o.shown} ${o.shown === 1 ? "word was" : "words were"} shown to you, so this run sets no best.`)}</p></section>` : "";
+      }
       const lines = [];
       if (r.verse) lines.push(`<span class="results__puzzle-verse">${esc(r.verse)}</span>`);
       if (r.revealHtml) lines.push(r.revealHtml);

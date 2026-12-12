@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 455: A quieter card after a proverb (2026-12-12)
+
+The owner, December 12, 2026, with a screenshot of a proverb's results card (the heading "A proverb", "Preston files it under small things.", "Your best for proverbs", and the book's credit): "this bunch of text here shouldn't be there."
+
+- `puzzle-run.js`: a proverb's card draws no block of its own; only a run that showed words says it sets no best. The best is still kept (`puzzleBests`), and /proverbs/ still credits Preston's book. Riddles and recipes keep theirs, since a riddle's answer is its point.
+- `check-proverbs.mjs` section C and D: the card carries no proverb block, and the best is still kept and kept by a slower run.
+
 ## Release 454: A word from me in chat (2026-12-12)
 
 The owner, December 12, 2026, with a screenshot of the Founder tab while away: "make this more personal from me. If I'm offline tell them so and that I can still be reached at my inbox and I read and respond to all messages. Same for when I'm online."
