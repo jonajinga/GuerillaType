@@ -15,15 +15,18 @@
     boards.md, "GuerillaCoin and the Supply Depot"; made again in release
     197 by the Depot redesign board, the owner's answers B1 to B24 of
     November 24, 2026, notes/decisions-2026-11-24.md), in both builds:
-    your character large, wearing what you wear, with your GuerillaCoin
-    and one line; Missions and Your cache; then a switch of three parts,
+    your character large, wearing what you wear, with your GuerillaCoin;
+    Missions and Your cache; then a switch of three parts,
     You, Keyboards and Quarters (release 301, Keyboards in 303), each its groups of shelves that start
     closed and open to a row of cards, and See all to every item of the
     shelf. A card opens the one sheet for every thing
     (partials/you/item-sheet.njk), and its Buy opens it with Buy ready. Everything is worked out in this browser from the open
     profile (engine/depot.js); pages/depot-page.js draws it, loading each
     section's drawings only as it opens. Coins are earned, never bought;
-    the site takes no payments of any kind. -#}
+    the site takes no payments of any kind. The Depot shows only what is
+    for sale (release 432; the owner, December 11, 2026): what you own is
+    in Your cache, and the picture above is the one place worn gear
+    shows. -#}
 {% import "partials/you/macros.njk" as you %}
 {% import "partials/apple.njk" as apple %}
 <div class="you-page depot-page" data-depot>
@@ -39,7 +42,6 @@
     <h2 class="visually-hidden" id="depot-me-h">Your GuerillaCoin</h2>
     <div class="depot-me__pic" data-depot-me aria-hidden="true"></div>
     <p class="depot-purse__count">{{ depotArt.coin(36, "GuerillaCoin") | safe }}<span class="depot-purse__num" data-depot-balance>0</span></p>
-    <p class="depot-me__line" data-depot-line data-tip="Press an item to try it on.">Gear <span aria-hidden="true">0/4</span><span class="visually-hidden">0 of 4 worn</span></p>
   </section>
 
   <div class="glist depot-rows">
@@ -90,7 +92,6 @@
     <div class="glist__rows">
       <a class="glist__row" href="/you/cache/">
         <span class="glist__label">Your cache</span>
-        <span class="glist__value" data-depot-owned>Nothing yet</span>
         <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
       </a>
       <a class="glist__row" href="/you/quarters/">

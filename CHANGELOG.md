@@ -39,6 +39,55 @@ The second release of plans/motion.md. The owner chose the browser alone on Dece
 - Closings are a 130 ms fade: search, sheets and dialogs (where the browser keeps a closing dialog on top, `@supports (overlay:auto)`; elsewhere they close at once, as before), the header's panels, toasts, and the picture menu, which already closed with motion.
 - `check-motion` gains part A, which holds the interface's stylesheets to the tokens, and now judges from what started and its declared length, not from what was still running two frames later, so a loaded machine cannot change the answer.
 
+## Release 435: XP and missed words find their places, and Ask the guide holds still (2026-12-12)
+
+The owner, December 12, 2026: "XP belongs in the earned section of the results card and missed words belongs in the word section," and, of Ask the guide on a phone, "Too much shifting here when doing different things with the help feature." The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- The results card: XP change and Missed words are no longer parts of the card (`util/results-layout.js`, `PARTS`); a stored layout that names them reads without them. XP is in Earned: its tally when the run raised it (release 346), and otherwise one row, `#results-xp-said`, a short figure such as "7,400, down 12" with every word of the old XP line in its tooltip (`stats/xp-view.js`, `xpEarnedFigure`). Missed words is a row of Words, `#results-missed-row`, a count such as 4/15 with the words in its tooltip (`util/results-card-view.js`, `missedCountHtml`). The Settings preview draws the same. The rows `pref-cardShow-xp` and `pref-cardShow-missed` leave Settings, with aliases to Earned's and Words' section switches.
+- Ask the guide (accounts build): the panel is a column of tabs, a scroll area and a foot that holds the question box. On a phone the sheet keeps one height, min(88svh, 40rem), for both tabs; when the keyboard opens, its top edge stays and its foot rises to the keyboard (`help/panel.js`, `fitKeyboard`, from the visual viewport). A new answer or message scrolls the area just far enough and moves nothing else. Measured at 390 by 844, before and after: a tab change moved the sheet 209 px, now 0; the keyboard covered the question box by 283 px, now 0; an answer grew the sheet 103 px, now 0.
+- Gates: `check-guide` holds the sheet still at 390 by 844 for each action; `check-results-card`, `check-results-settings`, `check-screen-reader` and `check-xp` pin the card's new places.
+
+## Release 434: Search finds the page before the guide, and main's gates pass again (2026-12-12)
+
+The failing gates on main, made to pass again (task/main-gates-1212). The release number is a placeholder; the coordinating session renumbers it at ship.
+
+Where the site was wrong:
+
+- Search (`src/search-pages.njk`): a guide topic's own article (Stats, Games, Settings) carries its name as title and as section, which scored it half as much again, above the page of the same name. It weighs 0.6 now, so "open stats" finds Your stats and "games" finds All games first; the article is still second. Fixes command-line.
+- Book pages (`eleventy.config.js`, bookShellJson; `partials/book-reader.njk`): each chapter is written as `[title, n, pages, c, w]` and the page makes the objects again, without five key names a chapter. Releases 425 to 435 added about 15 KB to every page, which took poetry-bierce (929 chapters) past book-reader's 200 KB budget; the budget is unchanged. check-book-reader reads the new form.
+- Support (`src/assets/support/words.js`, not built until the campaign): the question "Do I need an account?" was word for word the help's own, so the built help file read as giving. It asks "Do I need an account to give?".
+- Supply crates background (`art/depot/items1/backgrounds.mjs`, regenerated into `lib/og/depot-art.js` and `lib/og/depot-items/background-crates.js`): a square card shows a background's middle square (x 60 to 180, `xMidYMid slice` in `lib/og/item-views.js`), and its KEYS stencil ran from x 159 to 201, so the card cut it after "KE". The right-hand stack stands 32 to the left, the small crate beside it rather than over its letters, and the tarp's shade clear of them. check-depot's new section A2 holds every stencil legend on a background whole in the scene and wholly inside or outside the card's square and the shelf crop; it fails on the old drawing.
+
+The checks were wrong, pinning what releases changed on purpose:
+
+- teams, shared-boss, time-skill-boards: release 419 records a duel's run in `recordRun`; they read it through `scripts/lib/duel-recording.mjs`, which also requires every caller to pass a replay.
+- add-friend (release 420, the button held in `follow`), shared-test (release 403, no Send to a friend), quizzes (release 408, `translate="no"`), dispatcher (December 10: under Every mode only), ciphers and songs (the menus' contents of December 10), support-copy (December 10: the support places are back), settings-pages (settings added since November 21, each with its release), contents (Lessons hidden with no lesson run, December 9), families (an inline script's `font-family` read as a word), background-sound (the guide's front page made the clicked point a link).
+
+Load, measured robustly rather than loosened: settings-pages and quizzes wait for the condition they check instead of a fixed sleep; families looks again when its click came before the join page's script; background-sound raises the resource-timing buffer its other watches already raise.
+
+- apple: the menus' quick choices were pill links with the class `mc-chip`, and the Apple rules allow no chips. Decided by the coordinating session, as the owner wrote it ("Time | 15 - 30 - 60 - Custom"): plain words with a thin rule between them, each a 44 px target, the current one underlined and heavier (`navigation.css`). The classes are `mc-pick` and `mc-choice__picks` now (the template, `nav.js`, `menu-custom.js`, check-menu-coverage and check-menu-subtext); the check is unchanged.
+- Join a family (`src/families-join.njk`, `pages/family-join-page.js`): Find pressed before the page's script handled the form submitted it as a plain page load and lost the code. Find is built disabled and the script turns it on once the form is handled; check-families pins both.
+
+## Release 433: Everything in one place, for every section (2026-12-12)
+
+The owner, December 11, 2026: "The pages that hold 'Everything in Library' etc. are not full and complete. ... These pages should be exhaustive yet useable, offering easy and well organized choices", and "For mobile be sure to have the Everything in links lead to a page".
+
+- A page of everything for Practice, Compete (with accounts), the Library and Learn at `/menu/<section>/all/`, and one for the site at `/menu/site/` (`src/everything.njk`, `src/_data/everything.js`, `partials/menu/everything.njk`). Groups under headings, most used first; a row is a Lucide icon, a name on one line and a count the build computes; choices (a test's lengths, the shelves, the drills' languages, the kinds of challenge) are small round links; a row's detail is a tooltip. Names, addresses and icons the menus hold are looked up in `navigation.js`, so the build stops if a menu loses a link a page names.
+- A find field (`pages/everything.js`) narrows a page by name, tooltip and the search's keywords; with nothing left it offers the site's search with the same words. Hidden with scripts off.
+- A section's page (`/menu/<section>/`) is its menu at every width, ending with a link to its page of everything. The fold-out list of release 407, and the script that showed it alone from 768 px, are gone. Practice's menu, whose last row is Every mode, gains a second last row, Everything in Practice, in the header's panel and on its page (`page.panel.more`).
+- You's page keeps its grouped list and gains an icon on each row, counts beside Achievements and Ranks, a Settings group with each of its pages, and the find field.
+- The old group addresses (`/menu/library/long/` and the rest) redirect to the group on the page of everything. `nav-current.js` puts `/menu/<section>/all/` in its section.
+- Gates: `check-menu-coverage` J is rewritten for the new pages (links from the data in order, one row to a place, counts, the find field, 44 px targets, no name wrapped at 390 px, nothing cut, three columns at 1440 px, scripts off), and holds that every link a section's menus name is on its page of everything; `check-bottom-bar`, `check-rival`, `check-typing-hour` and `check-group-race` read the new rows; calm measures the five new pages.
+
+## Release 432: The Supply Depot sells, and Your cache keeps (2026-12-12)
+
+Release two of plans/back-to-2d.md. The owner, December 11, 2026: "I don't want what someone owns to be shown in the supply depot." The one exception is the owner's own: the try-on picture still wears what the person wears. Placeholder number, set at ship.
+
+- `panels/depot.js`, `depot-quarters.js`, `depot-keyboards.js`: a shelf lists only what is on sale and not owned. Its line reads "N on sale", "Nothing left to buy" or "Nothing on sale today"; "All owned", the Owned and Wearing marks and `data-owned` are gone from the Depot's page. The "Gear n/4" line and the count beside Your cache are gone (`you-depot.njk`). The flags sheet and the Flags card count only flags still to buy. Things earned and not yet yours stay under See all with how to earn each (the owner's answer to decision 5).
+- After a buy the sheet says "Bought" and "It is in Your cache.", with Your cache and Done (`social/item-sheet.js`, `keepOut`, passed by the Depot's page alone); the card leaves the shelf and the focus goes to the next card, else the one before, else the shelf's title.
+- On `/you/depot/`, `#item-<id>`, `#item-q-<key>` and a keyboard's id for a thing the person owns go to `/you/cache/#...` (`location.replace`), on arrival and on `hashchange`.
+- Gates: check-depot G2 (new) seeds a profile that owns gear, a flag, a quarters thing and a keyboard, opens every shelf of all three parts and the flags sheet, and finds no owned id, mark or count, and each owned id in Your cache; the Wear, Sell back, Place and Put away steps of check-depot and check-quarters moved to Your cache; check-flags counts the flags still to buy.
+
 ## Release 431: The Supply Depot, Missions, and Your cache are pages again (2026-12-11)
 
 Release one of plans/back-to-2d.md. The owner, December 11, 2026: "I'm afraid I went too far with the 3D work. I want to revert back to a simple 2D quarters, supply depot, cache, trading post, and missions board." The release number is a placeholder; the coordinating session renumbers it at ship.

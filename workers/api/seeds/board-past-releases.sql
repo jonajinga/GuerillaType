@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 312 new posts, one feature each, oldest first.
+-- 311 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1898,14 +1898,8 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-430' AND title = 'A coach that reads your stats' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'Smoother openings, and things that close as they came', 'Menus, search, sheets, and windows open with one gentle motion that settles into place, the same everywhere. What opens now closes with a short fade, where it used to vanish. Search, sheets, windows, and the menus in the header all do. The results card arrives on the same motion, and a toast rises in and fades out. Nothing new moves while you type, and the Motion switch in Settings still turns all of it off.', 'live', '["look-and-sound","accessibility"]', NULL, NULL, 'release-450', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-450' AND title = 'Smoother openings, and things that close as they came');
+  SELECT 'ideas', 'The Supply Depot sells, and Your cache keeps', 'The Supply Depot shows only what is for sale. A thing you buy leaves the shelf and goes to Your cache. Everything you own is in Your cache, where you wear it, place it, or sell it back. A link to a thing you own opens it there. When you try an item on, your picture still wears what you wear, so you can see the two together.', 'live', '["profiles"]', NULL, NULL, 'release-432', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-432' AND title = 'The Supply Depot sells, and Your cache keeps');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
-  WHERE changelog = 'release-450' AND title = 'Smoother openings, and things that close as they came' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
-INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'A soft change from page to page', 'Going from one page to the next is a soft cross-fade, where the browser can draw one. The header and the bottom bar hold still, and only what differs changes. The fade never makes you wait to type. Press a key as a page arrives and it ends at once. A page turned by a swipe changes without the fade, so the next swipe is taken right away. The Motion switch in Settings turns it off with the rest, and a device set to reduce motion never sees it. A browser that cannot draw it changes pages as before.', 'live', '["look-and-sound","accessibility"]', NULL, NULL, 'release-451', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-451' AND title = 'A soft change from page to page');
-INSERT INTO board_updates (id, post_id, status, body, at)
-  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
-  WHERE changelog = 'release-451' AND title = 'A soft change from page to page' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+  WHERE changelog = 'release-432' AND title = 'The Supply Depot sells, and Your cache keeps' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

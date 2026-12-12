@@ -221,8 +221,12 @@ console.log("\n## C. The page and its places");
   chk(data.calls === SCENARIOS.length && data.possible === 375 && data.fields.length === FIELDS.length && data.types.length === STREET_TYPES.length, "the build's data counts the calls, points and fields");
   const nav = (await import("../src/_data/navigation.js")).default;
   const other = nav.sections.find((s) => s.id === "practice").groups.find((g) => g.id === "other");
-  chk(other.items.map((i) => i.label).join() === "Endurance,Dictation,911 dispatcher,Every mode" && other.items.find((i) => i.href === "/dispatcher/").at === 3 && !/\d/.test(other.line),
-    "Practice's Other ways to type lists it after Dictation, and its line holds no number");
+  /* The owner, December 10, 2026: 911 dispatcher under Every mode only,
+     so its row keeps its place in the group (search and the section's page
+     read it) but takes no place in the header's panel. */
+  const disp = other.items.find((i) => i.href === "/dispatcher/");
+  chk(other.items.map((i) => i.label).join() === "Endurance,Dictation,911 dispatcher,Every mode" && disp && disp.panel === undefined && disp.at === undefined && !/\d/.test(other.line),
+    "Practice's Other ways to type lists it after Dictation, not in the panel, and its line holds no number");
   chk(/dispatcher\|modes\)\\\/\//.test(read("src/assets/js/nav-current.js")), "the page marks Practice's tab");
   const guide = read("src/_includes/partials/guide/dispatcher.md");
   chk(read("src/guide.md").includes('{% include "partials/guide/dispatcher.md" %}') && /^## Dispatcher\n/.test(guide) && /not training for the job and no qualification for it/.test(guide)

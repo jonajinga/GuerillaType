@@ -58,6 +58,7 @@ import {
   MIN_TYPISTS, TEAMS, TEAM_IDS, changeText, lastWeekText, leadersOf, pickForMe, rankTeams, scoreOf, scoreText, seasonDateText, standingText, teamRowText,
 } from "../src/assets/js/social/teams.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
+import { duelRecording, recordsAfterRefusal } from "./lib/duel-recording.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -123,8 +124,10 @@ const applyFn = routes.slice(routes.indexOf("export async function applyRun"), r
   chk(afterRefusals(subOnly) && applyFn.includes("await recordTeamRun(env, userId, r.correct, now)"),
     "a ranked run counts only after every refusal, by the replay's own characters");
   chk(!/recordTeamRun\([^)]*claimed/.test(routes + duels + races), "never by a number the browser claims");
-  const dRun = duels.slice(duels.indexOf("export async function run"));
-  chk(/const \{ wpm, acc, (?:ms, )?correctChars(?:, entries)? \} = checkedRun\(/.test(dRun) && dRun.indexOf("await recordTeamRun(env, user.id, correctChars)") > dRun.indexOf("checkedRun("), "a duel's run counts by the Worker's replay");
+  /* Since release 419 a duel's run, sent or just typed, is recorded in
+     one place, recordRun, from the replay (scripts/lib/duel-recording.mjs). */
+  const dRec = duelRecording(duels);
+  chk(recordsAfterRefusal(dRec, "await recordTeamRun(env, userId, correctChars);"), "a duel's run counts by the Worker's replay", dRec.problems.join("; "));
   const rRun = races.slice(races.indexOf("export async function run"));
   chk(/const \{ wpm, acc, (?:ms, )?correctChars(?:, entries)? \} = checkedRun\(/.test(rRun) && rRun.indexOf("await recordTeamRun(env, user.id, correctChars)") > rRun.indexOf("checkedRun("), "a group race's run counts by the Worker's replay");
   chk(/correctChars: v\.correctChars/.test(read("workers/api/src/social/replay.ts")), "the replay gives its characters typed correctly");
