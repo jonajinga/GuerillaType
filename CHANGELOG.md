@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 451: The page change (2026-12-12)
+
+The third release of plans/motion.md: the browser's cross-document view transition, a soft cross-fade from page to page (the owner's answer of December 11, 2026). It adds no script that draws anything.
+
+- The rule is one style element in the head of every page, `#gt-page-change`, whose `media` is the device's "no preference" for motion; the Motion switch sets it to `not all`, in the head before first paint and live from `setMotionPref`.
+- `base.css`: the old page and the new fade on one curve in `--t-page` (180 ms), so what is the same on both holds still; presses pass through the fade.
+- A line in the head ends the fade on the first key or press, and never starts one away from a test that is running.
+- Where the browser has no cross-document transitions the page changes as before. There is no fallback script.
+- `check-motion` part C: the rule obeys the switch; a page change is a transition of at most 250 ms; none with motion off; a key on arrival reaches the test; none away from a running test; no layout shift. Its first-frame cost is reported and is judged only once a budget from a real device is given.
+- **Not cleared to ship until a real phone is timed** (plans/motion.md, section 1): this container holds every top-level transition about 300 ms whatever the page.
+
 ## Release 450: One feel (2026-12-12)
 
 The second release of plans/motion.md. The owner chose the browser alone on December 11, 2026 and asked for the smoother feel of the animation library's prototype in it: "can we get that effect with the browser only build?" The library's spring (bounce 0.2, 350 ms) is sampled from its own code into a CSS `linear()` curve of 26 points; no library is added.
