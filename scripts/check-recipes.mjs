@@ -134,8 +134,7 @@ console.log("\n## E. The site's source");
   const cardSrc = KIND_CARDS.find((c) => c.out === "og/recipes.png");
   const piece = cardSrc ? await resolveSrcNode(cardSrc.src) : null;
   chk(piece && piece.kind === "recipe" && piece.title === "Quick Cake" && piece.lines.length > 3 && piece.author === "Fannie Merritt Farmer", "a link-preview card for the recipes, drawn from a recipe's own file", JSON.stringify(piece && { title: piece.title, n: piece.lines.length }));
-  const guide = read("src/_includes/partials/guide/more-modes.md");
-  const part = guide.slice(guide.indexOf('<h3 id="recipes-mode">'), guide.indexOf('<h3 id="capitals-mode">'));
+  const part = read("src/_includes/partials/guide/recipes.md");
   chk(part.length > 100 && /puzzleModes\.counts\.recipe/.test(part) && /1910/.test(part) && /1896/.test(part) && /slash/.test(part) && !DASH.test(part), "the guide: a section, its count from the data, the edition, the slash, no dash");
   /* The files a deployment gains (scripts/check-standard-ebooks.mjs,
      FILE_BUDGET): the recipes' files, the list page and its card. */

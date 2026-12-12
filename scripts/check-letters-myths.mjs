@@ -206,8 +206,8 @@ console.log("\n## D. Counts are computed");
   chk(panel.groups.flatMap((g) => g.rows).filter((x) => x.id === "correspondence" || x.id === "myth").map((x) => `${x.name} ${x.href}`).join(" | ") === "Correspondence /practice/?mode=correspondence | Myths /practice/?mode=myth", "the mode bar names both, each opening its mode");
   chk(cd.items.length === L.meta.ids.length && md.items.length === M.meta.ids.length && md.traditions.reduce((a, t) => a + t.count, 0) === M.meta.ids.length && cd.writers.length === new Set(L.items.map((x) => x.writer)).size,
     "the lists read every text, and the traditions' and writers' counts add up");
-  const guide = fs.readFileSync("src/_includes/partials/guide/more-modes.md", "utf8");
-  const pages = ["src/correspondence.njk", "src/myths.njk"].map((f) => fs.readFileSync(f, "utf8")).join("\n") + guide.slice(guide.indexOf('id="correspondence-mode"'), guide.indexOf('id="numbers-mode"'));
+  const guide = ["correspondence", "myths"].map((n) => fs.readFileSync(`src/_includes/partials/guide/${n}.md`, "utf8")).join("\n");
+  const pages = ["src/correspondence.njk", "src/myths.njk"].map((f) => fs.readFileSync(f, "utf8")).join("\n") + guide;
   chk(!/\b(60|314)\b/.test(pages.replace(/\{\{[^}]*\}\}/g, "")) && /correspondence\.items\.length \| num/.test(pages) && /myths\.items\.length \| num/.test(pages) && /puzzleModes\.counts\.correspondence/.test(pages) && /puzzleModes\.counts\.myth/.test(pages),
     "the pages and the guide write no count by hand: each is the data's");
   const search = fs.readFileSync("src/pd-texts-data.njk", "utf8");
