@@ -186,7 +186,45 @@ crumbs:
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/season-honors.md" %}
 {% endif %}
-{% if site.accounts.enabled %}{% include "partials/guide/accounts-leaderboards-and-public-profiles.md" %}
+{% if site.accounts.enabled %}{% include "partials/guide/accounts.md" %}
+{% include "partials/guide/signing-in.md" %}
+{% include "partials/guide/passkeys.md" %}
+{% include "partials/guide/your-codename.md" %}
+{% include "partials/guide/sync-between-devices.md" %}
+{% include "partials/guide/signing-out-and-deleting-an-account.md" %}
+{% include "partials/guide/your-public-page.md" %}
+{% include "partials/guide/what-others-can-see.md" %}
+{% include "partials/guide/notifications.md" %}
+{% include "partials/guide/the-inbox.md" %}
+{% include "partials/guide/leaderboards.md" %}
+{% include "partials/guide/ranked-runs.md" %}
+{% include "partials/guide/ranked-tests-on-the-main-page.md" %}
+{% include "partials/guide/share-the-daily.md" %}
+{% include "partials/guide/how-ranking-works.md" %}
+{% include "partials/guide/rating.md" %}
+{% include "partials/guide/weekly-leagues.md" %}
+{% include "partials/guide/weekly-hour.md" %}
+{% include "partials/guide/most-improved.md" %}
+{% include "partials/guide/time-typed-and-skill.md" %}
+{% include "partials/guide/everyones-totals.md" %}
+{% include "partials/guide/teams.md" %}
+{% include "partials/guide/duels.md" %}
+{% include "partials/guide/open-duels.md" %}
+{% include "partials/guide/handicap-duels.md" %}
+{% include "partials/guide/best-of-three.md" %}
+{% include "partials/guide/a-run-to-beat.md" %}
+{% include "partials/guide/friends.md" %}
+{% include "partials/guide/finding-people.md" %}
+{% include "partials/guide/invite-links.md" %}
+{% include "partials/guide/what-friends-did.md" %}
+{% include "partials/guide/study-partners-and-rivals.md" %}
+{% include "partials/guide/books-together.md" %}
+{% include "partials/guide/camps.md" %}
+{% include "partials/guide/camp-races-brackets-and-relays.md" %}
+{% include "partials/guide/a-shared-boss.md" %}
+{% include "partials/guide/camp-league.md" %}
+{% include "partials/guide/classes.md" %}
+{% include "partials/guide/families.md" %}
 {% endif %}{% include "partials/guide/stats.md" %}
 {% include "partials/guide/settings.md" %}
 {% include "partials/guide/keyboard-shortcuts.md" %}

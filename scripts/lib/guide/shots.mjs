@@ -55,5 +55,7 @@ export const SHOTS = [
   { name: "your-picture", url: "/you/picture/", sizes: ["phone", "computer"], steps: [["wait", 600]] },
   { name: "workbench", url: "/keyboard/", sizes: ["phone", "computer"], steps: [["waitFor", "#wb-line"], ["wait", 800], ["settle"]] },
   { name: "achievements", url: "/stats/#achievements", sizes: ["phone", "computer"], steps: [["waitFor", "#achievements-next li"], ["wait", 600]] },
+  { name: "sign-in", url: "/you/account/", sizes: ["phone", "computer"], builds: "on" },
+  { name: "join-class", url: "/classes/join/", sizes: ["phone", "computer"], builds: "on" },
 ];
 export const inBuild = (shot, build) => (shot.builds || "both") === "both" || shot.builds === build;
