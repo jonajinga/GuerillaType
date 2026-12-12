@@ -6,7 +6,7 @@ The Service book lists your service points week by week and run by run, with the
 
 Press the logbook beside your coins at the top of [You](/menu/you/), or the same logbook in your picture's menu. The page is [Service book](/you/service/), under You.
 
-### What the page shows
+### What the service book shows
 
 Four figures come first: This week, Last week, All time, and Next milestone, with a bar for how far you are from it and the coins it earns. Under them is a chart, The last twelve weeks, with Show as a table beside it for the same numbers in columns: the week, its points, its milestones and its coins.
 

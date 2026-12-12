@@ -4,7 +4,7 @@ A pet lives in your quarters, in the place called the pet's bed. It sleeps at ni
 
 ### Your first pet
 
-Build the Hut, the second step, and you choose a first pet, free. Choose from the {{ quartersGuide.pets.firstCount }} Standard pets: {{ quartersGuide.pets.firstNames }}. Then you give it a name from a list. The name is chosen, never typed, so no typed word can show on a public page. You can add other pets later. The first pet is never sold back, since you did not buy it.
+Build the Hut, the second step, and you choose a first pet, free. Choose from the {{ quartersGuide.pets.firstCount }} Standard pets: {{ quartersGuide.pets.firstNames }}. Then you give it a name from a list. The name is chosen, never typed{% if site.accounts.enabled %}, so no typed word can show on a public page{% endif %}. You can add other pets later. The first pet is never sold back, since you did not buy it.
 
 ### More pets
 
