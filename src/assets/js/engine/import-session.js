@@ -26,8 +26,9 @@ import { extract, compose } from "./import-prep.js";
 import { clipToSentence, chunk, countWords } from "./custom-text.js";
 import { buildChapters, PARAS_PER_PAGE, FULL_TEXT_TITLE } from "./chapter-detect.js";
 import { putDoc } from "./texts-db.js";
+import { guessKind, kindOf } from "./text-kind.js";
 
-const files = new Map();     // token -> { text, cleaned, chapters }
+const files = new Map();     // token -> { text, plain, cleaned, chapters }
 const records = new Map();   // token -> record
 let seq = 0;
 const KEEP_FILES = 2, KEEP_RECORDS = 6;
@@ -44,6 +45,7 @@ function summary(rec, token) {
     remote: true,
     perText: rec.perText,
     clean: rec.clean,
+    kind: kindOf(rec),
     bodyLength: rec.body.length,
     // Counted here, where the body is, for the text's card.
     words: countWords(rec.body),
@@ -84,9 +86,14 @@ function composeAndKeep(args) {
   if (args.ref) {
     const f = files.get(args.ref);
     if (!f) throw new Error("The file has gone from memory. Add it again.");
-    input = { ...args, raw: args.variant === "text" || f.cleaned == null ? f.text : f.cleaned, chapters: args.chapters === false ? null : f.chapters };
+    /* A file as verse, code or a list is made from its own lines, not
+       from the paragraphs put back (release 10). */
+    const kind = args.kind === "auto" ? guessKind(f.plain) : kindOf({ kind: args.kind });
+    input = { ...args, kind, raw: kind !== "prose" ? f.plain : args.variant === "text" || f.cleaned == null ? f.text : f.cleaned, chapters: args.chapters === false ? null : f.chapters };
   }
   const c = compose(input);
+  /* Chosen for the person, not asked for: the page says so. */
+  if (args.kind === "auto") c.guessed = true;
   const token = keep(records, KEEP_RECORDS, "r" + ++seq, c.record);
   return { ...c, record: summary(c.record, token) };
 }
@@ -95,9 +102,9 @@ export async function handle(op, args, progress) {
   if (op === "file") {
     const x = await extract(args, progress);
     if (progress) progress(0, 0, "preview");
-    const ref = keep(files, KEEP_FILES, "f" + ++seq, { text: x.text, cleaned: x.cleaned === x.text ? null : x.cleaned, chapters: x.chapters });
+    const ref = keep(files, KEEP_FILES, "f" + ++seq, { text: x.text, plain: x.plain, cleaned: x.cleaned === x.text ? null : x.cleaned, chapters: x.chapters });
     const useClean = args.clean !== false;
-    const c = composeAndKeep({ ref, variant: useClean ? "cleaned" : "text", clean: useClean, perText: args.perText, paste: true });
+    const c = composeAndKeep({ ref, variant: useClean ? "cleaned" : "text", clean: useClean, perText: args.perText, paste: true, kind: "auto" });
     const head = args.head || 50000;
     return {
       extract: {
@@ -110,6 +117,8 @@ export async function handle(op, args, progress) {
         hasChapters: x.chapters.length > 0,
         length: x.text.length,
         cleanedLength: x.cleaned.length,
+        plainLength: x.plain.length,
+        plainHead: x.plain.slice(0, head),
         textHead: x.text.slice(0, head),
         cleanedHead: x.cleaned === x.text ? null : x.cleaned.slice(0, head),
       },
@@ -135,7 +144,7 @@ export async function handle(op, args, progress) {
     if (rec.body.length <= args.chars) return { body: rec.body, segments: rec.segments, structure: rec.structure, clipped: false };
     const body = clipToSentence(rec.body, args.chars);
     let structure = [];
-    try { structure = buildChapters(body); } catch {}
+    try { structure = buildChapters(body, kindOf(rec)); } catch {}
     return { body, segments: chunk(body), structure, clipped: true };
   }
   throw new Error("Unknown request.");

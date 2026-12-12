@@ -43,6 +43,7 @@ import {
   setMoveOpen, moveTo, moveToNew, editText, duplicate,
 } from "./text-more.js";
 import { folderOf } from "../engine/text-folders.js";
+import { kindOf, typedChapters, KIND_LABEL } from "../engine/text-kind.js";
 
 const $ = (id) => document.getElementById(id);
 /* Rows of the contents drawn at first, and added by each press of Show more. */
@@ -249,7 +250,9 @@ async function render() {
   it = getSaved(id);
   if (!it) { showMissing(id); return; }
   currentId = id;
-  draw(it, chapters);
+  /* A place is an offset in the typed words, which leave a line's
+     indentation out (engine/text-kind.js). */
+  draw(it, typedChapters(chapters, kindOf(it)));
   /* Arriving from Edit or Duplicate: what was done is said, and focus is
      on the title, so a keyboard or a screen reader starts at the top. */
   const said = takeSaid();
@@ -284,6 +287,12 @@ function draw(it, chapters) {
     k.textContent = "Folder: ";
     folder.append(k, document.createTextNode(inFolder));
   }
+
+  /* How it is typed, when it is not prose (release 10): one short fact. */
+  const kindEl = $("tp-kind");
+  const kind = kindOf(it);
+  kindEl.hidden = kind === "prose";
+  kindEl.textContent = kind === "prose" ? "" : `Kind: ${KIND_LABEL[kind]}`;
 
   /* Where the account keeps it */
   const here = $("tp-here");

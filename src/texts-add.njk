@@ -84,6 +84,12 @@ permalink: /texts/add/
       <summary id="preview-changes-summary">Changed before you type</summary>
       <ul class="preview__change-list" id="preview-change-list"></ul>
     </details>
+    {#- The kind (release 10): Prose, Verse, Code or List, chosen from the
+        text and changed in a pop-up that pages/texts-add-boot.js draws. -#}
+    <div class="preview__kind">
+      <span id="preview-kind-host"></span>
+      <p class="preview__kind-note" id="preview-kind-note"></p>
+    </div>
   </section>
 
   <div class="ocr-panel" id="ocr-panel" hidden>

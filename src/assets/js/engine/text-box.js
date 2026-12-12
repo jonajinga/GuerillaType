@@ -31,6 +31,7 @@
    *, _ and lines that look like headings, and one from an EPUB. */
 
 import { FULL_TEXT_TITLE, OPENING_TITLE, paragraphsOf } from "./chapter-detect.js";
+import { kindParagraphs, hasChapters, isLineKind } from "./text-kind.js";
 
 /* The longest text the box takes whole. A text area holding more than a
    million characters stutters on every key. */
@@ -43,23 +44,40 @@ const HEAD = /^[ \t]{0,3}#{1,3}[ \t]+(\S.*)$/;
 
 const parasOf = (c) => ((c && c.paragraphs) || []).map((p) => String((p && p.text) || ""));
 
+/* A text of verse, code or a list (engine/text-kind.js, release 10) is
+   written as it is kept: a paragraph holds its lines and their
+   indentation, so a blank line is still the end of one. Code and a list
+   have no headings, so nothing is escaped and nothing is read as one; a
+   verse text's chapter titles are read as ever, and a line of a stanza
+   that starts with # or a backslash is escaped as a paragraph's start is. */
+const escLines = (p) => p.split("\n").map(esc).join("\n");
+const unescLines = (p) => p.split("\n").map(unesc).join("\n");
+
 /* The box's text for a list of chapters. */
-export function chaptersToBox(chapters) {
+export function chaptersToBox(chapters, kind = "prose") {
   const list = (chapters || []).filter((c) => parasOf(c).length);
   const plain = list.length === 1 && String(list[0].title || "") === FULL_TEXT_TITLE;
   const out = [];
+  const heads = hasChapters(kind);
   for (const c of list) {
-    if (!plain) out.push("## " + String(c.title || "").replace(/[\r\n]+/g, " "));
-    for (const p of parasOf(c)) out.push(esc(p));
+    if (!plain && heads) out.push("## " + String(c.title || "").replace(/[\r\n]+/g, " "));
+    for (const p of parasOf(c)) out.push(!heads ? p : isLineKind(kind) ? escLines(p) : esc(p));
   }
-  return out.join("\n\n");
+  /* A list is one item to a line, with no blank line between. */
+  return out.join(kind === "list" ? "\n" : "\n\n");
 }
 
 /* The box's text as chapters: [{ title, paragraphs: [text] }], the words
    of each as paragraphs of the text the person wrote. A paragraph of more
    than `maxChars` is cut at sentence ends, as the import cuts one
    (paragraphsOf); the chapters that hold no words are left out. */
-export function boxToChapters(text, maxChars = 500) {
+export function boxToChapters(text, maxChars = 500, kind = "prose") {
+  const lined = kind === "verse" || kind === "code" || kind === "list";
+  if (!hasChapters(kind)) {
+    /* No headings: one chapter of the lines as written. */
+    const paragraphs = kindParagraphs(text, kind);
+    return paragraphs.length ? [{ title: FULL_TEXT_TITLE, paragraphs }] : [];
+  }
   const lines = String(text == null ? "" : text).replace(/\r\n?/g, "\n").replace(/\n[ \t]*(?=\n)/g, "\n").split("\n");
   const chapters = [];
   let cur = null;
@@ -68,7 +86,7 @@ export function boxToChapters(text, maxChars = 500) {
   const flush = () => {
     if (!para.length) return;
     if (!cur) start(OPENING_TITLE);
-    cur.body.push(unesc(para.join("\n")));
+    cur.body.push(lined ? unescLines(para.join("\n")) : unesc(para.join("\n")));
     para = [];
   };
   for (const line of lines) {
@@ -83,7 +101,10 @@ export function boxToChapters(text, maxChars = 500) {
   const out = [];
   for (const c of chapters) {
     const paragraphs = [];
-    for (const b of c.body) for (const p of paragraphsOf(b, maxChars)) paragraphs.push(p.text);
+    for (const b of c.body) {
+      if (lined) paragraphs.push(...kindParagraphs(b, kind));
+      else for (const p of paragraphsOf(b, maxChars)) paragraphs.push(p.text);
+    }
     if (paragraphs.length) out.push({ title: c.title, paragraphs });
   }
   return out;
@@ -91,10 +112,10 @@ export function boxToChapters(text, maxChars = 500) {
 
 /* Would writing these chapters and reading them back give the same? The
    page opens a text for editing only when it would. */
-export function fits(chapters, maxChars = 500) {
+export function fits(chapters, maxChars = 500, kind = "prose") {
   const list = (chapters || []).filter((c) => parasOf(c).length);
   if (!list.length) return false;
-  const back = boxToChapters(chaptersToBox(list), maxChars);
+  const back = boxToChapters(chaptersToBox(list, kind), maxChars, kind);
   if (back.length !== list.length) return false;
   for (let i = 0; i < list.length; i++) {
     const a = parasOf(list[i]), b = back[i].paragraphs;

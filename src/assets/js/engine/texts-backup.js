@@ -71,7 +71,7 @@ export function fileStem(title) {
    a text with no chapters ("Full text") or for what comes before the
    first one ("Opening"). */
 const namedChapter = (c) => !!c && !!c.title && c.title !== FULL_TEXT_TITLE && c.title !== OPENING_TITLE;
-const parasOf = (c) => (c && Array.isArray(c.paragraphs) ? c.paragraphs : []).map((p) => String((p && p.text) || "").trim()).filter(Boolean);
+const parasOf = (c) => (c && Array.isArray(c.paragraphs) ? c.paragraphs : []).map((p) => String((p && p.text) || "").replace(/^\n+/, "").trimEnd()).filter((t) => t.trim());
 
 export function asPlainText(title, chapters) {
   const out = [String(title || "").trim()];
@@ -119,7 +119,7 @@ export async function exportText(id, format = "txt") {
 /* What of a record goes into the file: what the person made and where
    they are. Not `at` (this browser's stamp for the account) and
    nothing about which device holds what. */
-const RECORD_FIELDS = ["id", "title", "createdAt", "bytes", "segCount", "chapCount", "lastSeg", "meta", "clean", "play", "forLesson", "words", "sample", "sampleVersion", "typedAt", "typedBy", "folder", "pace"];
+const RECORD_FIELDS = ["id", "title", "createdAt", "bytes", "segCount", "chapCount", "lastSeg", "meta", "clean", "play", "forLesson", "words", "sample", "sampleVersion", "typedAt", "typedBy", "folder", "pace", "kind"];
 function recordForFile(item) {
   const out = {};
   for (const f of RECORD_FIELDS) if (item[f] !== undefined) out[f] = item[f];
@@ -248,6 +248,8 @@ export function checkEntry(raw) {
   if (typeof r.folder === "string" && cleanFolderName(r.folder)) record.folder = cleanFolderName(r.folder);
   /* How much at a time (release 488); a page, the default, is not kept. */
   if (r.pace === "chapter" || r.pace === "part") record.pace = r.pace;
+  /* verse, code or list (release 10); prose is kept as nothing. */
+  if (r.kind === "verse" || r.kind === "code" || r.kind === "list") record.kind = r.kind;
 
   const place = raw.place && typeof raw.place === "object" && !Array.isArray(raw.place) && JSON.stringify(raw.place).length <= 400000 ? raw.place : null;
   /* A version 1 file's place by segment, to be carried to the one

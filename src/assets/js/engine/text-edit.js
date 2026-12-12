@@ -50,6 +50,7 @@ import { customBookSlug, bookStructureSig } from "./book-structure.js";
 import { ensureTextStats } from "./text-stats.js";
 import { getProfiles, getActiveId, updateActive } from "../profiles.js";
 import { touched } from "../sync/keep-marks.js";
+import { kindOf, typedChapters } from "./text-kind.js";
 
 const nf = new Intl.NumberFormat("en-US");
 const TITLE_LIMIT = 80;
@@ -79,7 +80,7 @@ export async function openForEdit(id) {
   if (!now) return { ok: false, why: "gone" };
   if (!chapters.length) return { ok: false, why: "unreadable" };
   if (now.v !== 2) return { ok: false, why: "no-database" };
-  if (!fits(chapters)) return { ok: false, why: "unwritable" };
+  if (!fits(chapters, 500, kindOf(now))) return { ok: false, why: "unwritable" };
   return { ok: true, chapters, item: now };
 }
 
@@ -97,7 +98,11 @@ const snapshotOf = (p, id) => {
 
 /* Carry one profile's place and per-chapter numbers for a text. Changes
    `p` in place; returns what carryPlace answered. */
-export function carryInProfile(p, id, oldChapters, newChapters, now = new Date().toISOString()) {
+export function carryInProfile(p, id, oldChapters, newChapters, now = new Date().toISOString(), kinds = null) {
+  /* A place is an offset in the words as they are typed, which for verse
+     and code leave the indentation out (engine/text-kind.js), so a place
+     is carried across the typed words. */
+  if (kinds) { oldChapters = typedChapters(oldChapters, kinds.old); newChapters = typedChapters(newChapters, kinds.next); }
   const slug = customBookSlug(id);
   const prefix = `b:${slug}:`;
   const bp = p.bookProgress && p.bookProgress[slug];
@@ -173,14 +178,22 @@ const sameShape = (a, b) => {
 /* Save an edit: `structure` is the new chapters ([{ title, paragraphs:
    [{ id, text }] }]) and `title` the title the person wants. Resolves to
    { item, carried, kept, lost } or throws an Error whose message is a
-   sentence for the person; the old text is whole in that case. */
-export async function saveEdit(id, { title, structure, now = new Date().toISOString() }) {
+   sentence for the person; the old text is whole in that case.
+
+   `kind` (release 10) is the kind the text is saved in: "prose", "verse",
+   "code" or "list", or left out to keep the one it has. A change of kind
+   alone is an edit of the record, and the place is carried when the words
+   change with it. */
+export async function saveEdit(id, { title, structure, kind = null, now = new Date().toISOString() }) {
   const item = getSaved(id);
   if (!item) throw new Error("This text is not on your list any more. It may have been removed. Nothing was saved.");
   if (!idbSupported() || item.v !== 2) throw new Error("This browser keeps this text without a database, so it cannot be edited here. Nothing was changed.");
   const next = cleanTitle(title);
   if (!next) throw new Error("A text needs a title.");
   if (!Array.isArray(structure) || !structure.length || !parasOf(structure)) throw new Error("There is no text left once the formatting is taken out. Type or paste a text with words in it.");
+  const oldKind = kindOf(item);
+  const newKind = kind == null ? oldKind : kindOf({ kind });
+  const kinds = { old: oldKind, next: newKind };
   const bytes = bytesOf(structure);
   if (bytes > LIMITS.perText) throw new Error(`This text is ${nf.format(bytes)} characters, and one text can hold up to ${nf.format(LIMITS.perText)}. Shorten it, then save again. Nothing was changed.`);
   const others = listSaved().filter((x) => x && x.id !== id).reduce((n, x) => n + (x.bytes || 0), 0) + removedChars();
@@ -212,7 +225,7 @@ export async function saveEdit(id, { title, structure, now = new Date().toISOStr
     /* 3. The place, in the active profile. */
     snap = (() => { try { return snapshotOf(getProfilesActive(), id); } catch { return null; } })();
     const saved = (() => {
-      try { return updateActive((p) => { carry = carryInProfile(p, id, oldChapters, structure, now); return p; }); } catch { return null; }
+      try { return updateActive((p) => { carry = carryInProfile(p, id, oldChapters, structure, now, kinds); return p; }); } catch { return null; }
     })();
     if (!saved) {
       await putOld();
@@ -230,6 +243,10 @@ export async function saveEdit(id, { title, structure, now = new Date().toISOStr
   }
   const rec = { ...list[i], title: next };
   if (next !== list[i].title) rec.at = now;
+  if (newKind !== kindOf(list[i])) {
+    if (newKind === "prose") delete rec.kind; else rec.kind = newKind;
+    rec.at = now;
+  }
   if (!wordsSame) {
     Object.assign(rec, { bytes, segCount: parasOf(structure), chapCount: structure.length, words: wordsOf(structure), wordsAt: now, at: now });
     delete rec.chaptersUnavailable;
@@ -252,7 +269,7 @@ export async function saveEdit(id, { title, structure, now = new Date().toISOStr
     const active = getActiveId(getProfiles());
     for (const p of getProfiles()) {
       if (!p || p.id === active) continue;
-      try { updateActive((q) => { carryInProfile(q, id, oldChapters, structure, now); return q; }, { id: p.id }); } catch {}
+      try { updateActive((q) => { carryInProfile(q, id, oldChapters, structure, now, kinds); return q; }, { id: p.id }); } catch {}
     }
   } catch {}
   touched();

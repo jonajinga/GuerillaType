@@ -42,6 +42,7 @@ import {
 import * as textsDb from "./texts-db.js";
 import { moveText, setTidy } from "./texts-move.js";
 import { buildChapters, FULL_TEXT_TITLE } from "./chapter-detect.js";
+import { prepareKindText, kindOf } from "./text-kind.js";
 import { customBookSlug } from "./book-structure.js";
 import { ensureTextStats, dropText } from "./text-stats.js";
 import { updateActive, markReset } from "../profiles.js";
@@ -474,8 +475,8 @@ setTidy(tidyOld);
    import path. Pass `{ clean: false }` when the user has switched the
    import preview's checkbox off, and store that on the record (see
    saveText) so the display path honours the same choice. */
-export function sanitize(raw, { clean = true } = {}) {
-  return sanitizeReport(raw, { clean }).text;
+export function sanitize(raw, { clean = true, keepIndent = false } = {}) {
+  return sanitizeReport(raw, { clean, keepIndent }).text;
 }
 
 /* What each rule in sanitizeReport() is called in the import preview.
@@ -497,7 +498,7 @@ export const SANITIZE_LABELS = {
 /* sanitize(), with a count of what each step changed. The preview on
    /texts/add/ shows `changes`; saveText keeps `text`. One function, so
    the list a person reads is the list of what was done. */
-export function sanitizeReport(raw, { clean = true } = {}) {
+export function sanitizeReport(raw, { clean = true, keepIndent = false } = {}) {
   let s = String(raw || "");
   const counts = {};
   const add = (k) => () => { counts[k] = (counts[k] || 0) + 1; return ""; };
@@ -544,7 +545,9 @@ export function sanitizeReport(raw, { clean = true } = {}) {
   const changes = Object.keys(SANITIZE_LABELS)
     .filter((id) => counts[id] > 0)
     .map((id) => ({ id, label: SANITIZE_LABELS[id], count: counts[id] }));
-  return { text: s.trim(), changes, ocr };
+  /* A text of verse or code keeps the indentation of its first line
+     (engine/text-kind.js); every other text is trimmed as ever. */
+  return { text: keepIndent ? s.replace(/^\n+/, "").replace(/\s+$/, "") : s.trim(), changes, ocr };
 }
 
 /* Clip to a sentence boundary near the limit, so a truncated text ends
@@ -940,8 +943,14 @@ function setChapCount(id, n) {
    hand the result back to saveText() as `prepared` -- what was
    previewed is then what is saved, and a 5 MB book is not worked
    through twice on the page's own thread. */
-export function buildRecord({ raw, clean = true, chapters = null, perText = MAX_TEXT_CHARS }) {
-  const rep = sanitizeReport(raw, { clean });
+export function buildRecord({ raw, clean = true, chapters = null, perText = MAX_TEXT_CHARS, kind: asked = "prose" }) {
+  /* The kind (engine/text-kind.js): verse, code or a list keeps its lines
+     and, for verse and code, its indentation. Code is not a scanned book,
+     so the cleanup of scanner marks is not run on it, whatever the
+     person's answer for the text. */
+  const kind = kindOf({ kind: asked });
+  const lined = kind !== "prose";
+  const rep = sanitizeReport(lined ? prepareKindText(raw) : raw, { clean: clean && kind !== "code", keepIndent: lined });
   const content = rep.text;
 
   // Truncate here rather than in sanitize, so the result can say so.
@@ -974,16 +983,16 @@ export function buildRecord({ raw, clean = true, chapters = null, perText = MAX_
         ? chapters
             .map((c, i) => ({
               title: String((c && c.title) || "").replace(/\s+/g, " ").trim().slice(0, 120) || `Section ${i + 1}`,
-              body: sanitize((c && c.body) || "", { clean }),
+              body: sanitize(lined ? prepareKindText((c && c.body) || "") : ((c && c.body) || ""), { clean: clean && kind !== "code", keepIndent: lined }),
             }))
             .filter((c) => c.body)
         : null;
-      structure = buildChapters(supplied && supplied.length ? supplied : body);
+      structure = buildChapters(supplied && supplied.length ? supplied : body, kind);
     } catch {
       structure = [];
     }
   }
-  return { content, body, truncatedFrom, segments, structure, changes: rep.changes, ocr: rep.ocr, clean, perText };
+  return { content, body, truncatedFrom, segments, structure, changes: rep.changes, ocr: rep.ocr, clean, perText, kind };
 }
 
 /* The saved texts that saving `chars` more characters would delete to
@@ -1003,7 +1012,7 @@ export function planEviction(chars) {
   return out;
 }
 
-export async function saveText({ title, raw, meta, sample, sampleVersion, clean = true, chapters = null, prepared = null }) {
+export async function saveText({ title, raw, meta, sample, sampleVersion, clean = true, chapters = null, prepared = null, kind = "prose" }) {
   const useIdb = idbSupported();
   const perText = useIdb ? MAX_TEXT_CHARS : FALLBACK_TEXT_CHARS;
   /* A preview built for this browser's ceiling and this cleanup answer
@@ -1016,11 +1025,11 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
      held the page for most of a second on a slow phone. `remote.store(id)`
      writes the bodies; `remote.fallback(chars)` hands back a copy cut to
      `chars` for the no-database path, which keeps them inline. */
-  const fits = prepared && prepared.perText === perText && prepared.clean === clean;
+  const fits = prepared && prepared.perText === perText && prepared.clean === clean && kindOf({ kind: prepared.kind }) === kindOf({ kind });
   const remote = fits && prepared.remote ? prepared.remote : null;
   const rec = remote ? prepared
     : (fits && typeof prepared.body === "string") ? prepared
-    : buildRecord({ raw, clean, chapters, perText });
+    : buildRecord({ raw, clean, chapters, perText, kind });
   // A prepared record may leave `content` out when it is the same as
   // `body` (nothing was cut), to save copying a whole book twice.
   const content = remote ? null : (rec.content != null ? rec.content : rec.body);
@@ -1067,7 +1076,7 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
     truncatedFrom = content.length;
     body = clipToSentence(body, FALLBACK_TEXT_CHARS);
     segments = chunk(body);
-    try { structure = buildChapters(body); } catch { structure = []; }
+    try { structure = buildChapters(body, kindOf(rec)); } catch { structure = []; }
   }
   if (!storedInIdb) {
     bodyLength = body.length;
@@ -1103,6 +1112,8 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
      "old record" and "opted in" indistinguishable. */
   if (clean === false) item.clean = false;
   if (words != null) item.words = words;
+  /* verse, code or list (engine/text-kind.js); prose is kept as nothing. */
+  if (kindOf(rec) !== "prose") item.kind = kindOf(rec);
   // The bundled sample. Marked so the list can label it, so deleting it
   // can be remembered, and so a later build can tell that the copy in
   // this browser is out of date. See engine/custom-sample.js.

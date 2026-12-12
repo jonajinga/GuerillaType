@@ -118,7 +118,7 @@ function cleanLink(r) {
   return out;
 }
 /* A text's record: what the list of Your texts needs, never its words. */
-const TEXT_FIELDS = ["title", "createdAt", "bytes", "segCount", "chapCount", "meta", "clean", "play", "forLesson", "chaptersUnavailable", "wordsAt"];
+const TEXT_FIELDS = ["title", "createdAt", "bytes", "segCount", "chapCount", "meta", "clean", "play", "forLesson", "chaptersUnavailable", "wordsAt", "kind"];
 function cleanText(r) {
   if (!r || !TEXT_RE.test(str(r.id)) || !iso(r.at)) return null;
   if (r.deleted === true) return { id: r.id, at: r.at, deleted: true };
@@ -138,6 +138,9 @@ function cleanText(r) {
   if (r.play && typeof r.play === "object") out.play = r.play;
   if (r.forLesson === true) out.forLesson = true;
   if (r.chaptersUnavailable === true) out.chaptersUnavailable = true;
+  /* How the text is typed (release 10): verse, code or a list; prose is
+     kept as nothing. */
+  if (r.kind === "verse" || r.kind === "code" || r.kind === "list") out.kind = r.kind;
   /* When the words last changed (an edit, release 8). Two devices that
      differ in it have different words, whatever their length. */
   if (iso(r.wordsAt)) out.wordsAt = r.wordsAt;
@@ -319,7 +322,7 @@ function foldCopies(state, acct, copies, mine = []) {
       delete state.texts[id]; delete pull[id];
     } else if (inAccount) {
       const next = { ...texts[i] };
-      for (const f of ["title", "meta", "play", "forLesson", "clean"]) {
+      for (const f of ["title", "meta", "play", "forLesson", "clean", "kind"]) {
         if (r[f] === undefined) delete next[f]; else next[f] = r[f];
       }
       next.at = r.at;
@@ -472,7 +475,7 @@ export async function keepCycle(ctx) {
       const texts = readTexts();
       if (!want || texts.some((t) => t && t.id === id)) { delete s.pull[acct][id]; writeKeep(s); continue; }
       const item = { id, title: want.title, createdAt: want.createdAt, bytes: want.bytes, segCount: doc.segments.length, lastSeg: 0, meta: want.meta || null, at: want.at };
-      for (const f of ["clean", "play", "forLesson", "wordsAt"]) if (want[f] !== undefined) item[f] = want[f];
+      for (const f of ["clean", "play", "forLesson", "wordsAt", "kind"]) if (want[f] !== undefined) item[f] = want[f];
       const chapN = Array.isArray(doc.chapters) ? doc.chapters.length : 0;
       if (chapN) item.chapCount = chapN;
       if (!writeStore(KEY_CUSTOM, [item, ...texts])) { idbDelete(id).catch(() => {}); continue; }
@@ -619,7 +622,7 @@ async function refreshWords(acct, id, doc) {
       const { getProfiles, updateActive } = await import("../profiles.js");
       for (const p of getProfiles()) {
         if (!p || typeof p.id !== "string") continue;
-        try { updateActive((q) => { carryInProfile(q, id, old, next, str(want.wordsAt) || nowIso()); return q; }, { id: p.id }); } catch {}
+        try { updateActive((q) => { carryInProfile(q, id, old, next, str(want.wordsAt) || nowIso(), { old: item.kind, next: want.kind }); return q; }, { id: p.id }); } catch {}
       }
     }
   } catch {}

@@ -757,6 +757,7 @@ export class Renderer {
       const blockEl = document.createElement("div");
       blockEl.className = "tt-paragraph";
       if (prior.joins && prior.joins[k + droppedBefore]) blockEl.classList.add("tt-paragraph--joined");
+      if (prior.indents && prior.indents[k + droppedBefore]) this._indent(blockEl, prior.indents[k + droppedBefore]);
       this._paintWords(blockEl, para, Infinity);
       this.inner.appendChild(blockEl);
       const sep = document.createElement("span");
@@ -818,6 +819,11 @@ export class Renderer {
     this._quietMove = false;
   }
 
+  _indent(blockEl, n) {
+    blockEl.classList.add("tt-paragraph--indented");
+    blockEl.style.setProperty("--tt-indent", String(n));
+  }
+
   /* Block `bi` of a text of paragraphs, and the break after it. */
   _paintBlock(target, blocks, bi, isBlocks, lead) {
     const block = blocks[bi];
@@ -826,6 +832,9 @@ export class Renderer {
     /* A line of verse that runs on to another line of the same stanza
        (target.joins, practice-boot.js withLineJoins) sits close to it. */
     if (isBlocks && target.joins && target.joins[bi]) blockEl.classList.add("tt-paragraph--joined");
+    /* A line of verse or code starts in from the edge (target.indents,
+       practice-boot.js withLineJoins): drawn as space, never a character. */
+    if (isBlocks && target.indents && target.indents[bi]) this._indent(blockEl, target.indents[bi]);
 
     if (bi === 0 && lead) this._paintWords(blockEl, lead + String(block), lead.length);
     else this._paintWords(blockEl, block, 0);

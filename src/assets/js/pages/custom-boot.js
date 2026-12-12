@@ -41,6 +41,7 @@ import {
   FIND_FROM, ORDERS, orderTexts, savedOrder, saveOrder, makeIndex, foldQuery, fold,
 } from "./texts-find.js";
 import { textsPopup } from "./texts-menus.js";
+import { kindOf, typedChapters } from "../engine/text-kind.js";
 
 const list = $("#saved-list");
 const leftOff = $("#left-off");
@@ -207,7 +208,7 @@ async function refineText(id) {
   let chapters = [];
   try { chapters = await getChapters(id); } catch { chapters = []; }
   if (!chapters.length) return;
-  chapterCache.set(id, chapters);
+  chapterCache.set(id, typedChapters(chapters, kindOf(it)));
   const now = getSaved(id);
   if (now) { paintRow(now); paintLeftOff(); }
 }

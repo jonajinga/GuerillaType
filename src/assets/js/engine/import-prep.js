@@ -22,6 +22,7 @@ import { reflowText, reflowNotes } from "./reflow.js";
 import { buildRecord, sanitizeReport, ocrNoiseReport, countWords } from "./custom-text.js";
 import { detectChapters, paragraphsOf, FULL_TEXT_TITLE, OPENING_TITLE } from "./chapter-detect.js";
 import { boxToChapters } from "./text-box.js";
+import { guessKind, kindOf, prepareKindText, kindParagraphs, hasChapters } from "./text-kind.js";
 
 /* A file, as bytes (or a PDF already read into pages on the page). */
 export async function extract({ name, bytes, pdf }, onProgress) {
@@ -38,6 +39,10 @@ export async function extract({ name, bytes, pdf }, onProgress) {
     formatName: FORMAT_NAME[r.format] || "file",
     title: r.format === "txt" ? (firstLineTitle(flow.text) || r.title) : r.title,
     text: flow.text,
+    /* The file's own text with its lines as they were, before the
+       paragraphs were put back: what a text of verse, code or a list
+       is made from (release 10), and what its kind is guessed from. */
+    plain: String(r.text || ""),
     cleaned: ocr.text,
     ocr: { total: ocr.total, changes: ocr.changes },
     chapters,
@@ -83,12 +88,20 @@ export function titleFromText(text) {
    Returns { record, chapters, front, notes, ocr, stats }. `chapters` is
    the list the person can adjust, before the plan; `record` is the
    result after it, and is what saveText() stores. */
-export function compose({ raw, clean = true, chapters = null, plan = {}, perText, paste = false, edit = false }) {
-  if (edit) return composeEdit({ raw, clean, perText });
-  const flow = paste ? reflowText(raw) : { text: String(raw || ""), counts: {}, examples: {}, mode: "" };
+export function compose({ raw, clean = true, chapters: fileChapters = null, plan = {}, perText, paste = false, edit = false, kind: asked = "prose" }) {
+  /* The kind (engine/text-kind.js): "auto" is guessed from the words as
+     they were written, before any line was joined; verse, code and a list
+     keep their lines, so the paragraphs are not put back and the file's
+     own chapters are not used. */
+  const kind = asked === "auto" ? guessKind(raw) : kindOf({ kind: asked });
+  const lined = kind !== "prose";
+  if (edit) return { ...composeEdit({ raw, clean, perText, kind }), kind };
+  const chapters = lined ? null : fileChapters;
+  const flow = lined ? { text: prepareKindText(raw), counts: {}, examples: {}, mode: "" }
+    : paste ? reflowText(raw) : { text: String(raw || ""), counts: {}, examples: {}, mode: "" };
   const text = flow.text;
-  const san = sanitizeReport(text, { clean });
-  const ocr = ocrNoiseReport(text);
+  const san = sanitizeReport(text, { clean: clean && kind !== "code", keepIndent: lined });
+  const ocr = kind === "code" ? { total: 0, changes: [] } : ocrNoiseReport(text);
   const content = san.text;
 
   // The chapters a person can adjust: the format's, or found in the text.
@@ -96,7 +109,7 @@ export function compose({ raw, clean = true, chapters = null, plan = {}, perText
   if (Array.isArray(chapters) && chapters.length >= 2) {
     base = chapters.map((c) => ({ title: String(c.title || "").replace(/\s+/g, " ").trim(), body: String(c.body || ""), headInText: !!c.headInText, source: "file" }));
   } else {
-    base = detectChapters(content).map((c) => ({ ...c, headInText: c.title !== FULL_TEXT_TITLE && c.title !== OPENING_TITLE, source: "found" }));
+    base = (hasChapters(kind) ? detectChapters(content) : []).map((c) => ({ ...c, headInText: c.title !== FULL_TEXT_TITLE && c.title !== OPENING_TITLE, source: "found" }));
   }
   const found = base.length >= 2 ? base : [];
 
@@ -135,6 +148,7 @@ export function compose({ raw, clean = true, chapters = null, plan = {}, perText
     // structure saveText() would have found by itself.
     chapters: final,
     perText,
+    kind,
   });
 
   const notes = [
@@ -145,6 +159,8 @@ export function compose({ raw, clean = true, chapters = null, plan = {}, perText
     notes.push({ id: "truncated", label: `Too long to keep whole in this browser: the first ${record.body.length.toLocaleString("en-US")} of ${record.truncatedFrom.toLocaleString("en-US")} characters are kept`, count: 0, warn: true });
   }
   return {
+    kind,
+    guessed: asked === "auto",
     record,
     chapters: found.map((c) => ({ title: c.title, chars: c.body.length, source: c.source })),
     front,
@@ -186,26 +202,27 @@ function frontMatter(content, found) {
    key types (sanitize), and `clean` is the text's own answer about
    scanner marks. A text over the ceiling is not cut here: `truncatedFrom`
    says so and the page refuses, since an edit must never lose the end. */
-function composeEdit({ raw, clean = true, perText }) {
-  const list = boxToChapters(raw);
+function composeEdit({ raw, clean = true, perText, kind = "prose" }) {
+  const lined = kind !== "prose";
+  const list = boxToChapters(lined ? prepareKindText(raw) : raw, 500, kind);
   const structure = [];
   const notes = [];
   const byId = new Map();
   for (const c of list) {
-    const san = sanitizeReport(c.paragraphs.join("\n\n"), { clean });
+    const san = sanitizeReport(c.paragraphs.join("\n\n"), { clean: clean && kind !== "code", keepIndent: lined });
     for (const ch of san.changes) {
       const had = byId.get(ch.id);
       if (had) had.count = (had.count || 0) + (ch.count || 0);
       else { const n = { ...ch }; byId.set(ch.id, n); notes.push(n); }
     }
-    const paragraphs = paragraphsOf(san.text).map((p, j) => ({ id: `p${j}`, text: p.text }));
+    const paragraphs = (lined ? kindParagraphs(san.text, kind).map((text) => ({ text })) : paragraphsOf(san.text)).map((p, j) => ({ id: `p${j}`, text: p.text }));
     if (paragraphs.length) structure.push({ title: c.title || `Section ${structure.length + 1}`, paragraphs });
   }
   if (structure.length === 1 && !structure[0].title) structure[0].title = FULL_TEXT_TITLE;
   const body = structure.map((c) => c.paragraphs.map((p) => p.text).join("\n\n")).join("\n\n");
   const truncatedFrom = perText && body.length > perText ? body.length : 0;
   if (truncatedFrom) notes.push({ id: "truncated", label: `Too long to keep whole in this browser: ${body.length.toLocaleString("en-US")} characters, and it keeps up to ${perText.toLocaleString("en-US")} in one text`, count: 0, warn: true });
-  const record = { content: body, body, truncatedFrom, segments: [], structure, changes: notes, ocr: { total: 0, changes: [] }, clean, perText };
+  const record = { content: body, body, truncatedFrom, segments: [], structure, changes: notes, ocr: { total: 0, changes: [] }, clean, perText, kind };
   return {
     record,
     chapters: structure.map((c) => ({ title: c.title, chars: c.paragraphs.reduce((n, p) => n + p.text.length, 0), source: "edit" })),

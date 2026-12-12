@@ -28,6 +28,8 @@ import { reflowText } from "../engine/reflow.js";
 import { $, toast, htmlEscape } from "../util/dom.js";
 import { confirmModal } from "../util/modal.js";
 import { nf, plural, chapterUrl, TEXTS_URL, textUrl, rememberSaid, EDIT_PREFIX } from "./texts-shared.js";
+import { textsPopup } from "./texts-menus.js";
+import { KINDS, KIND_LABEL, kindOf } from "../engine/text-kind.js";
 
 const upload = $("#uploader");
 const file = $("#uploader-file");
@@ -63,6 +65,8 @@ const changesEl = $("#preview-changes");
 const changesSummary = $("#preview-changes-summary");
 const changeList = $("#preview-change-list");
 const doneEl = $("#import-done");
+const kindHost = $("#preview-kind-host");
+const kindNote = $("#preview-kind-note");
 
 /* Edit (release 8): /texts/add/#edit-<id> opens this page on a text that is
    saved. The box holds its words with its chapters (engine/text-box.js),
@@ -391,7 +395,7 @@ function runPasteScan() {
   if (text.length > PASTE_SCAN_MAX) return;
   /* Scanned with its paragraphs put back, as it will be saved: a list
      bullet from Word is formatting, not a scanner's stray mark. */
-  const report = text.trim()
+  const report = text.trim() && shownKind !== "code"
     ? ocrNoiseReport(reflowText(text).text)
     : { text: "", total: 0, changes: [] };
   applyPasteReport(report);
@@ -416,6 +420,65 @@ function applyPasteReport(report) {
   renderOcrPanel(report, "paste");
 }
 
+/* ── the kind (release 10) ──────────────────────────────────────── */
+
+/* Prose, verse, code or a list (engine/text-kind.js). "auto" until the
+   person chooses: the preview then says the kind guessed from the words
+   as they are in the box, and follows them as they change. A choice
+   stays until the form is cleared. An edit opens in the text's own kind. */
+let kindChoice = "auto";
+let shownKind = "prose";
+const KIND_NOTE = {
+  prose: "Typed as paragraphs.",
+  verse: "Every line is kept, and stanzas stay apart. A line's indentation is shown, and not typed.",
+  code: "Every line is kept, with its indentation, which is shown and not typed. A tab counts as 4 spaces.",
+  list: "Each line is its own part. Markers such as - and 1. are kept, and typed.",
+};
+/* The hint under the box of an edit: what a line and a blank line mean in this kind. */
+const EDIT_HINT_KIND = {
+  prose: "A line starting with ## is a chapter's title. A blank line starts a paragraph.",
+  verse: "A line starting with ## is a chapter's title. Every line is kept, and a blank line starts a stanza.",
+  code: "Every line is kept, with its indentation. A blank line is a break.",
+  list: "Each line is an item.",
+};
+const kindPop = textsPopup({ name: "Kind", className: "texts-pop--kind" });
+kindHost.append(kindPop.el);
+
+function paintKind(kind, guessed) {
+  const changed = kind !== shownKind;
+  shownKind = kind;
+  kindPop.paint({
+    buttonText: `Kind: ${KIND_LABEL[kind]}`,
+    buttonLabel: `Kind: ${KIND_LABEL[kind]}${guessed ? ", chosen for you" : ""}`,
+    groups: [{ id: "kind", label: "", choices: KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] })), value: kind, onChoose: chooseKind, actions: [] }],
+  });
+  /* Plain paragraphs, asked for, need no line: the kind's name says it. */
+  kindNote.hidden = kind === "prose" && !guessed;
+  kindNote.textContent = KIND_NOTE[kind] + (guessed ? " Chosen for you from the text." : "");
+  if (EDIT) $("#uploader-hint").textContent = EDIT_HINT_KIND[kind];
+  /* Code is not a scanned book, so no scanner marks are looked for in it. */
+  if (changed && !EDIT && !variants) runPasteScan();
+}
+function chooseKind(value) {
+  kindChoice = value;
+  paintKind(value, false);
+  fileBoxFor(value);
+  schedulePreview(0);
+}
+/* A file as verse, code or a list is made from its own lines, so while the
+   box still shows what the file put there it shows those; as prose it shows
+   the paragraphs put back. */
+let shownVariant = "cleaned";
+function fileBoxFor(kind) {
+  if (EDIT || !variants || !fileRef || textEl.value !== shownValue) return;
+  const want = kind !== "prose" ? "plain" : cleanChoice ? "cleaned" : "original";
+  if (want === shownVariant) return;
+  shownVariant = want;
+  if (want === "plain") showText(variants.plain, variants.plainLength);
+  else if (want === "cleaned") showText(variants.cleaned, variants.cleanedLength);
+  else showText(variants.original, variants.length);
+}
+
 /* ── the preview ────────────────────────────────────────────────── */
 
 /* The latest preview: its inputs and its result. The save button uses
@@ -436,15 +499,15 @@ function planOut() {
    worker holds, while the box still shows what the file put there, or
    else the box's own text. */
 function currentInput() {
-  if (EDIT) return { edit: true, clean: editClean, perText: perText(), raw: textEl.value };
-  const base = { clean: cleanChoice, plan: planOut(), perText: perText(), paste: true };
+  if (EDIT) return { edit: true, clean: editClean, perText: perText(), raw: textEl.value, kind: kindChoice };
+  const base = { clean: cleanChoice, plan: planOut(), perText: perText(), paste: true, kind: kindChoice };
   if (fileRef && textEl.value === shownValue) return { ...base, ref: fileRef.ref, variant: cleanChoice ? "cleaned" : "text" };
   return { ...base, raw: textEl.value };
 }
 const hasText = (input) => !!(input.ref || (input.raw && input.raw.trim()));
 const inputLength = (input) => (input.ref ? (input.variant === "text" ? fileRef.length : fileRef.cleanedLength) : input.raw.length);
 
-const sameInput = (a, b) => !!a && !!b && a.raw === b.raw && a.ref === b.ref && a.variant === b.variant && a.clean === b.clean
+const sameInput = (a, b) => !!a && !!b && a.raw === b.raw && a.ref === b.ref && a.variant === b.variant && a.clean === b.clean && a.kind === b.kind
   && JSON.stringify(a.plan) === JSON.stringify(b.plan) && a.perText === b.perText;
 
 function schedulePreview(ms = 250) {
@@ -486,6 +549,8 @@ function hidePreview() {
 function applyCompose(result, input) {
   const { record, stats } = result;
   previewEl.hidden = false;
+  paintKind(result.kind || "prose", !!result.guessed && kindChoice === "auto");
+  if (!EDIT) fileBoxFor(result.kind || "prose");
   if (EDIT) {
     /* An edit has no chapter finder to adjust: the headings are in the box. */
     adjustEl.hidden = true;
@@ -569,6 +634,7 @@ async function renderPreviewText(record) {
     more = "One paragraph, typed as one run.";
   }
   previewText.innerHTML = paras.map((p) => `<p dir="auto">${htmlEscape(p)}</p>`).join("");
+  previewText.dataset.kind = shownKind;
   previewText.dataset.view = kind;
   previewText.dataset.index = String(index);
   previewMore.textContent = more;
@@ -775,8 +841,9 @@ if (ocrClean) {
        and, past PREVIEW_CHARS, stash a preview in place of the whole
        paste. Toggling a paste changes cleanChoice and nothing else. */
     if (variants) {
-      if (cleanChoice) showText(variants.cleaned, variants.cleanedLength);
-      else showText(variants.original, variants.length);
+      if (shownKind !== "prose") shownVariant = "plain";
+      else if (cleanChoice) { shownVariant = "cleaned"; showText(variants.cleaned, variants.cleanedLength); }
+      else { shownVariant = "original"; showText(variants.original, variants.length); }
     }
     schedulePreview(0);
   });
@@ -795,6 +862,7 @@ function resetForm({ focus = false } = {}) {
   fileNotes = null;
   plan = { none: false, merged: new Set(), titles: {}, skipFront: false };
   planListSig = "";
+  kindChoice = "auto";
   clearPending();
   resetOcr();
   hidePreview();
@@ -912,7 +980,9 @@ async function ingestFile(f) {
        what the cleanup would do before it is saved, and let the user
        turn it off -- their file, their call. */
     const cleanedHead = x.cleanedHead == null ? x.textHead : x.cleanedHead;
-    variants = { cleaned: cleanedHead, original: x.textHead, cleanedLength: x.cleanedLength, length: x.length };
+    variants = { cleaned: cleanedHead, original: x.textHead, plain: x.plainHead, cleanedLength: x.cleanedLength, length: x.length, plainLength: x.plainLength };
+    shownVariant = "cleaned";
+    kindChoice = "auto";
     cleanChoice = true;
     if (ocrClean) ocrClean.checked = true;
     fileRef = { ref: x.ref, length: x.length, cleanedLength: x.cleanedLength };
@@ -983,7 +1053,7 @@ saveBtn.addEventListener("click", async () => {
        them; this page writes the index record. See saveText(). */
     const token = rec.token;
     const item = await saveText({
-      title, raw: input.raw || "", clean: input.clean,
+      title, raw: input.raw || "", clean: input.clean, kind: rec.kind,
       prepared: { ...rec, remote: {
         store: (id) => run("store", { token, id }),
         fallback: (chars) => run("fallback", { token, chars }),
@@ -1047,7 +1117,7 @@ upload.dataset.ready = "true";
 
 /* ── Edit ───────────────────────────────────────────────────────── */
 
-const EDIT_HINT = "A line that starts with ## is a chapter's title. A blank line starts a new paragraph.";
+const EDIT_HINT = "A line starting with ## is a chapter's title. A blank line starts a paragraph.";
 const WHY = {
   "no-database": "This browser keeps your texts without a database, so a text cannot be edited here.",
   unreadable: "This text could not be read back from this browser, so it cannot be edited. Reload the page and try again.",
@@ -1090,18 +1160,19 @@ async function startEdit() {
   }
   const item = got.item;
   back.querySelector("span").textContent = item.title;
-  const box = chaptersToBox(got.chapters);
+  const box = chaptersToBox(got.chapters, kindOf(item));
   if (boxLength(got.chapters) > EDIT_BOX_MAX) {
     refuseEdit(`This text is ${nf.format(boxLength(got.chapters))} characters, and the box holds up to ${nf.format(EDIT_BOX_MAX)} when you edit. It is too long to edit here yet.`);
     return;
   }
   editClean = item.clean !== false;
+  kindChoice = kindOf(item);
   titleEl.value = item.title;
   titleTouched = true;
   textEl.disabled = false;
   textEl.value = box;
   shownValue = box;
-  editBase = { box, title: item.title };
+  editBase = { box, title: item.title, kind: kindChoice };
   textEl.focus({ preventScroll: true });
   try { textEl.setSelectionRange(0, 0); } catch {}
   textEl.scrollTop = 0;
@@ -1128,7 +1199,7 @@ async function saveEditNow() {
     if (!rec.bodyLength) throw new Error("There is no text left once the formatting is taken out. Type or paste a text with words in it.");
     setStatus("Saving…", { progress: -1 });
     const structure = await run("structure", { token: rec.token });
-    const out = await saveEditedText(EDIT, { title: titleEl.value, structure });
+    const out = await saveEditedText(EDIT, { title: titleEl.value, structure, kind: rec.kind });
     editLeaving = true;
     rememberSaid(out.carried ? "Saved. Your place moved with the words." : "Saved.");
     keepStorage();
@@ -1142,7 +1213,7 @@ async function saveEditNow() {
 
 if (EDIT) {
   window.addEventListener("beforeunload", (e) => {
-    if (!editLeaving && editBase && (textEl.value !== editBase.box || titleEl.value !== editBase.title)) { e.preventDefault(); e.returnValue = ""; }
+    if (!editLeaving && editBase && (textEl.value !== editBase.box || titleEl.value !== editBase.title || kindChoice !== editBase.kind)) { e.preventDefault(); e.returnValue = ""; }
   });
   window.addEventListener("hashchange", () => location.reload());
   startEdit();

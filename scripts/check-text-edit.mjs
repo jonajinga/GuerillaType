@@ -481,7 +481,7 @@ const BOOK = { id: "c_editbook", title: "The Edit Book", folder: "School", forLe
   eq(await p.getAttribute("#edit-cancel", "href"), `/texts/text/#${BOOK.id}`, "E. and goes back to the text's page");
   chk(!(await shown(p, "#uploader-browse")) && !(await shown(p, "#import-clear")) && !(await shown(p, "#ocr-panel")) && !(await shown(p, "#chapter-adjust")), "E. no file to choose, no Clear, no cleanup panel and no chapter finder");
   chk(await p.evaluate(() => document.querySelector("#uploader-file").disabled), "E. the file input is off");
-  eq(await text(p, "#uploader-hint"), "A line that starts with ## is a chapter's title. A blank line starts a new paragraph.", "E. one line says how the box reads");
+  eq(await text(p, "#uploader-hint"), "A line starting with ## is a chapter's title. A blank line starts a paragraph.", "E. one line says how the box reads");
   chk(await p.evaluate(() => document.activeElement.id === "paste-text" && document.activeElement.selectionStart === 0 && document.querySelector("#paste-text").scrollTop === 0), "E. focus is in the box, at its start");
   await p.waitForSelector("#import-preview:not([hidden])", { timeout: 15000 });
   eq(await text(p, "#preview-stats"), "105 words · 3 chapters · 21 parts", "E. the preview counts what will be typed");

@@ -356,5 +356,41 @@ console.log("\n## F. A refused write");
   eq(ct.listSaved().length, 2, "F. and nothing was made");
 }
 
+console.log("\n## G. The kind of a text travels (release 10)");
+{
+  const P = browser("kind-a"), Q = browser("kind-b");
+  signIn(P, "acct-3"); signIn(Q, "acct-3");
+  const cycleAs = async (b) => { use(b); return keep.keepCycle({ account: "acct-3", deviceId: b.deviceId, manifest: await manifest(), profiles: () => [], isMine: () => true, failedIds: new Set(), still: () => true }); };
+  const settleAs = async (b, n = 4) => { for (let i = 0; i < n; i++) await cycleAs(b); };
+  use(P);
+  const made = await ct.saveText({ title: "Sample code", raw: "function add(a, b) {\n  const c = a + b;\n  return c;\n}", kind: "code" });
+  const id = made.id;
+  eq(ct.getSaved(id).kind, "code", "G. a text saved as code says so on its record");
+  eq((await ct.getChapters(id)).map((c) => c.paragraphs.map((x) => x.text)), [["function add(a, b) {\n  const c = a + b;\n  return c;\n}"]], "G. and keeps its lines and their indentation");
+  await settleAs(P);
+  await settleAs(Q);
+  eq((listed(Q, id) || {}).kind, "code", "G. another device has the text as code");
+  eq(flat(await chaptersOf(Q, id)), flat(await chaptersOf(P, id)), "G. with the same lines and the same indentation");
+  // A change of kind alone reaches the other device.
+  use(P);
+  const st = structureOf(await ct.getChapters(id));
+  await ed.saveEdit(id, { title: "Sample code", structure: st, kind: "verse", now: T(8) });
+  eq(ct.getSaved(id).kind, "verse", "G. a change of kind is saved on the record");
+  await settleAs(P);
+  await settleAs(Q);
+  eq((listed(Q, id) || {}).kind, "verse", "G. and the other device has it as verse");
+  // Back to prose: the field is dropped, not stored as "prose".
+  use(P);
+  const st2 = structureOf(await ct.getChapters(id));
+  await ed.saveEdit(id, { title: "Sample code", structure: st2, kind: "prose", now: T(9) });
+  chk(!("kind" in ct.getSaved(id)), "G. prose is kept as nothing");
+  await settleAs(P);
+  await settleAs(Q);
+  chk(!("kind" in (listed(Q, id) || { kind: 1 })), "G. and the other device has no kind either");
+  // The field is one of those the account keeps.
+  const src = (await import("node:fs")).readFileSync(new URL("../src/assets/js/sync/keep.js", import.meta.url), "utf8");
+  chk(/const TEXT_FIELDS = \[[^\]]*"kind"[^\]]*\]/.test(src), "G. kind is in TEXT_FIELDS");
+}
+
 console.log(`\ntext-edit-sync: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

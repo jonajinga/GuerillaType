@@ -46,6 +46,7 @@ import { createEmulator, createMismatchDetector } from "../engine/layout-emulati
 import { localeForList } from "../engine/case-fold.js";
 import { dirForList } from "../engine/text-direction.js";
 import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/piece-target.js";
+import { kindOf as ownKindOf, typedChapters, indentsOf } from "../engine/text-kind.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, customBookSlug, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf, isShortBookSlug, isEbBookSlug } from "../engine/book-structure.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning, playRelease, releaseSoundOn, keyboardSoundOn, refreshKeyboardVoice } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
@@ -1058,7 +1059,10 @@ async function ownWayText() {
   let chapters = [];
   try { chapters = await customText.getChapters(item.id); } catch {}
   const bp = (getActive().bookProgress || {})[customBookSlug(item.id)] || null;
-  const text = chapters.length ? customText.passageText(chapters, firstUntyped(chapters, bp), PASSAGE_CHARS) : null;
+  /* A passage is a minute of words in a row, so lines run on as words
+     do, and indentation is left out as it is when the text is typed. */
+  const own = ownKindOf(item);
+  const text = chapters.length ? (customText.passageText(typedChapters(chapters, own), firstUntyped(chapters, bp), PASSAGE_CHARS) || "").replace(/\n/g, " ") || null : null;
   if (!text) return "This text could not be read back from this browser's storage. Import it again under Your texts.";
   state._timeLimitSec = PASSAGE_SECONDS;
   return text;
@@ -1750,13 +1754,16 @@ let lastSpotKey = null;
    page opened part way through starts some blocks in, so the marks are
    cut to match: the blocks dropped from the front are counted from the
    end, since resuming only ever drops blocks from the front. */
-function withLineJoins(target, joins) {
+function withLineJoins(target, joins, indents = null) {
   /* The whole text's marks, for the paragraphs a resumed run draws
      ahead of it (spotBefore). */
   state._spotJoins = joins;
-  if (!Array.isArray(target) || !joins.some(Boolean)) return target;
-  const cut = joins.slice(joins.length - target.length);
-  Object.defineProperty(target, "joins", { value: cut, enumerable: false });
+  state._spotIndents = indents && indents.some(Boolean) ? indents : null;
+  if (!Array.isArray(target)) return target;
+  if (joins.some(Boolean)) Object.defineProperty(target, "joins", { value: joins.slice(joins.length - target.length), enumerable: false });
+  /* A line of verse or code that starts in from the edge: the space is
+     drawn, and is not in the words that are typed. */
+  if (state._spotIndents) Object.defineProperty(target, "indents", { value: indents.slice(indents.length - target.length), enumerable: false });
   return target;
 }
 /* Type this book (the reader, src/read.njk, and Read on this page; the
@@ -1868,6 +1875,7 @@ function spotBefore() {
   if (!state._spotResumed || !(state._resumeFrom > 0) || state._spotFull == null) return null;
   const b = textBefore(state._spotFull, state._resumeFrom);
   if (b && Array.isArray(state._spotJoins)) b.joins = state._spotJoins.slice(0, b.paras.length);
+  if (b && Array.isArray(state._spotIndents)) b.indents = state._spotIndents.slice(0, b.paras.length);
   return b;
 }
 
@@ -2905,7 +2913,11 @@ async function buildText() {
         const item = customText.getSaved(cid);
         /* How much at a time (release 488): a page, a chapter or a part. */
         state._pace = customText.paceOf(item);
-        const chapters = await customText.getChapters(cid).catch(() => []);
+        /* Verse, code or a list (release 10): typed a line at a time, and
+           for verse and code with the indentation left out of what is
+           typed and drawn as space (engine/text-kind.js). */
+        state._ownKind = ownKindOf(item);
+        const chapters = typedChapters(await customText.getChapters(cid).catch(() => []), state._ownKind);
         if (!chapters.length) {
           return "This text could not be read back from this browser's storage. Import it again under Your texts.";
         }
@@ -2984,7 +2996,7 @@ async function buildText() {
         ends.push(acc);
       });
       state._pageParaEnds = ends;
-      return withLineJoins(resumeAt(spotKey({ book: state.bookSlug, ch: chIx, page: state.bookPage }), slice.flatMap((p) => paragraphBlocks(p.text))), lineJoins(slice.map((p) => p.text)));
+      return withLineJoins(resumeAt(spotKey({ book: state.bookSlug, ch: chIx, page: state.bookPage }), slice.flatMap((p) => paragraphBlocks(p.text))), lineJoins(slice.map((p) => p.text)), indentsOf(slice));
     }
 
     // Single-paragraph mode (legacy click-a-paragraph).
@@ -2998,7 +3010,8 @@ async function buildText() {
        of it was (the owner's report of 1 November 2026). */
     state._pageParaEnds = [para.text.length];
     const blocks = paragraphBlocks(para.text);
-    return withLineJoins(resumeAt(spotKey({ book: state.bookSlug, ch: chIx, para: para.id }), blocks.length > 1 ? blocks : para.text), lineJoins([para.text]));
+    const ins = indentsOf([para]);
+    return withLineJoins(resumeAt(spotKey({ book: state.bookSlug, ch: chIx, para: para.id }), blocks.length > 1 || ins.some(Boolean) ? blocks : para.text), lineJoins([para.text]), ins);
   }
   if (state.mode === "drill") {
     // Drill content always comes from the drill itself. We explicitly do
@@ -3625,7 +3638,13 @@ function startEngine(target) {
   // Tag the typing surface with the literary kind so kind-specific
   // styling (e.g. a centered, italic moral on parables) can target
   // just the last .tt-paragraph block via CSS.
-  if (state.mode === "custom" && state._customMeta && state._customMeta.kind) {
+  if (state.mode === "book" && state._ownKind && state._ownKind !== "prose" && state.bookSlug && isCustomBook(state.bookSlug)) {
+    /* A text of verse is set as the site's poems are, and code in its
+       own face (typing-surface.css). */
+    if (state._ownKind === "verse") textEl.dataset.kind = "poem";
+    else if (state._ownKind === "code") textEl.dataset.kind = "code";
+    else delete textEl.dataset.kind;
+  } else if (state.mode === "custom" && state._customMeta && state._customMeta.kind) {
     textEl.dataset.kind = state._customMeta.kind;
   } else if (state.mode === "quote" || state.mode === "dialogue" || state.mode === "dictionary" || state.mode === "idiom"
           || state.mode === "poem" || state.mode === "parable") {
