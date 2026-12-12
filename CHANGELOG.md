@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 473: Clearer lines on Training and the Coach page (2026-12-12)
+
+- From the audit board of December 12; the last of its items. No words changed.
+- Training (pages/learn-training.js): the status line is written as HTML, with "6 of 26" in a <b>, the focus letter in a key's outline, and a 4 px bar under the line whose width is the share unlocked, green when every one is. The line is still the page's status region and reads aloud as before.
+- Coach (pages/coach-boot.js): figs() sets each figure with a unit (%, ms, a speed) in a finding's second line in a <b>.
+- Dropped from the board by decision: the lesson's level as a label (fewer chips in lists).
+
 ## Release 472: Progress you can see at a glance (2026-12-12)
 
 - From the audit board of December 12. No words changed.
