@@ -41,3 +41,13 @@ With the owner's leave to work in the hosting account, a command meant to make a
 ### Not begun
 
 Release 2 (one feel, the spring) and release 3 (the page change, which waits on a reading from a real phone). See plans/motion.md, "Where the work stopped".
+
+## December 12, 2026
+
+- The switch shipped (built as 431; the coordinating session numbers releases at ship).
+- Release 2, one feel: `task/motion-feel` at `684ace19`, accepted by the coordinating session, to ship after two releases ahead of it. Gates: motion 66 of 66 in both builds; picture-menu, search and tooltips pass. The picture menu's gate now pins 350 ms to open and 130 ms to close. The search box lost its scale on entry, because the gate caught a one-pixel change in height.
+- Release 3, the page change: `task/motion-page` at `627a5a2d`, stacked on release 2, reported ready. The owner decided on December 12 to ship it without a phone reading and test it live. Gates: motion 92 of 92 in both builds with part C run in a browser; swipe 73 of 73.
+- Learned in release 3: while a cross-fade plays, the browser sends every touch to the root. A page turned by a swipe therefore has no fade. A tap made during the 180 ms of the fade ends it and is not taken; forwarding that tap is possible and was not built.
+- Not measured on a real device: the first-frame cost, 295 ms added in this container. Part C7 of the gate prints it and judges it only when `MOTION_PAGE_ALLOWANCE_MS` is set.
+- Failing on main as well on December 12, not from this work: contents (/stats/#lesson-trends-svg), quarters (a timeout at the Depot's buy button), calm (/changelog/ at 1440), and the known typing-perf cases.
+- Not begun: release 4 of the plan, and the note in TODO.md about the count-up animation.
