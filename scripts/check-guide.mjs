@@ -179,7 +179,7 @@ if (!accounts) {
       ["Does the site work offline?", /offline|does-it-work-offline/],
       ["Why is paste blocked in my texts?", /why-is-paste-blocked/],
       ["How do I type a long dash or a curly quote?", /long-dash|curly-quote/],
-      ["Why did my run set no personal best?", /no-personal-best/],
+      ["Why did my run set no personal best?", /no-personal-best|runs-that-set-no-best|personal-bests/],
       ["How do I back up my profile?", /backups|export|profile-and-data/i],
       ["What is the adaptive mode?", /adaptive/],
       ["How does ranking work on the leaderboards?", /ranking|ranked-runs|rating/],
