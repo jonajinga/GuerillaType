@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 469: A clearer end to a game's round (2026-12-12)
+
+- The second pass of the audit of December 12: the pages at 1440 px, and the end of a game's round. (Numbered 469 as a placeholder; it follows 473 on its branch.)
+- At 1440 px the pages read cleanly. The one fault was this pass's own: Training's bar ran the width of the page. It is capped at 26 rem.
+- A game's end (games/shell.js): the best line and the service line were one run of sentences. They are two chips, the best through util/best-chip.js and on soft gold when the round set it, the service points with the gain in a <b>. The text of #gx-end-best is unchanged, space and all. The Result tile takes the good color when it reads Won.
+- Not done: a duel's card. A duel needs the account service and a second person, so it could not be seen here, and its places list was reworked in release 456.
+
 ## Release 473: Clearer lines on Training and the Coach page (2026-12-12)
 
 - From the audit board of December 12; the last of its items. No words changed.
