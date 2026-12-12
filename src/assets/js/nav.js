@@ -363,8 +363,9 @@ function passedLessons() {
 }
 function nameNextLesson() {
   doc.querySelectorAll("[data-next-lesson]").forEach((a) => {
-    /* On a section's page the label is a span of its own (src/menu.njk). */
-    const t = a.querySelector(".places__label, .section-panel__text") || a;
+    /* In a menu and on an Everything page the label is a span of its
+       own, beside the row's icon (menu-contents.njk, menu/everything.njk). */
+    const t = a.querySelector(".mc-row__label, .section-panel__text") || a;
     if (t.textContent !== NEXT_LESSON) t.textContent = NEXT_LESSON;
   });
 }

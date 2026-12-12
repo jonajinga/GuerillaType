@@ -26,6 +26,17 @@ The owner, December 12, 2026: the page at /sitemap/, called Terrain since Novemb
 - Gates updated with the names: check-menu-coverage, check-menu-subtext, check-search, check-voice, check-site-totals.
 - What's new: `src/changelog/release-490.md`, one line for each rename (the Site stats line only with accounts).
 
+## Release 433: Everything in one place, for every section (2026-12-12)
+
+The owner, December 11, 2026: "The pages that hold 'Everything in Library' etc. are not full and complete. ... These pages should be exhaustive yet useable, offering easy and well organized choices", and "For mobile be sure to have the Everything in links lead to a page".
+
+- A page of everything for Practice, Compete (with accounts), the Library and Learn at `/menu/<section>/all/`, and one for the site at `/menu/site/` (`src/everything.njk`, `src/_data/everything.js`, `partials/menu/everything.njk`). Groups under headings, most used first; a row is a Lucide icon, a name on one line and a count the build computes; choices (a test's lengths, the shelves, the drills' languages, the kinds of challenge) are small round links; a row's detail is a tooltip. Names, addresses and icons the menus hold are looked up in `navigation.js`, so the build stops if a menu loses a link a page names.
+- A find field (`pages/everything.js`) narrows a page by name, tooltip and the search's keywords; with nothing left it offers the site's search with the same words. Hidden with scripts off.
+- A section's page (`/menu/<section>/`) is its menu at every width, ending with a link to its page of everything. The fold-out list of release 407, and the script that showed it alone from 768 px, are gone. Practice's menu, whose last row is Every mode, gains a second last row, Everything in Practice, in the header's panel and on its page (`page.panel.more`).
+- You's page keeps its grouped list and gains an icon on each row, counts beside Achievements and Ranks, a Settings group with each of its pages, and the find field.
+- The old group addresses (`/menu/library/long/` and the rest) redirect to the group on the page of everything. `nav-current.js` puts `/menu/<section>/all/` in its section.
+- Gates: `check-menu-coverage` J is rewritten for the new pages (links from the data in order, one row to a place, counts, the find field, 44 px targets, no name wrapped at 390 px, nothing cut, three columns at 1440 px, scripts off), and holds that every link a section's menus name is on its page of everything; `check-bottom-bar`, `check-rival`, `check-typing-hour` and `check-group-race` read the new rows; calm measures the five new pages.
+
 ## Release 432: The Supply Depot sells, and Your cache keeps (2026-12-12)
 
 Release two of plans/back-to-2d.md. The owner, December 11, 2026: "I don't want what someone owns to be shown in the supply depot." The one exception is the owner's own: the try-on picture still wears what the person wears. Placeholder number, set at ship.

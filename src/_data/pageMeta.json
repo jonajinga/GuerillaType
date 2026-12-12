@@ -170,6 +170,10 @@
   "title": "English idioms",
   "description": "Browse English idioms with their meanings, search and filter them, and type any of them."
  },
+ "/keyboard/": {
+  "title": "Workbench",
+  "description": "Build the on-screen keyboard under your typing text: its form, legends, switches, lights and parts. Kept as builds, and ready to type on."
+ },
  "/last-lines/": {
   "title": "Last lines of books",
   "description": "Read the last sentence of the books in the library, filter by genre or length, and type any of them."
@@ -193,10 +197,6 @@
   "title": "Weekly leagues",
   "description": "Join a weekly board of typists near your speed, in leagues from Bronze to Diamond, where the top move up and the bottom move down.",
   "accounts": true
- },
- "/keyboard/": {
-  "title": "Workbench",
-  "description": "Build the on-screen keyboard under your typing text: its form, legends, switches, lights and parts. Kept as builds, and ready to type on."
  },
  "/lessons/": {
   "title": "Typing lessons",
@@ -299,17 +299,38 @@
   "description": "Duels, leaderboards, ranked runs, your rating, weekly leagues, the weekly hour, and your rival.",
   "accounts": true
  },
+ "/menu/compete/all/": {
+  "title": "Everything in Compete",
+  "description": "Find everything to compete in, in one list: ranked runs, every leaderboard, your rating, weekly leagues, duels, the weekly hour, and the games.",
+  "accounts": true
+ },
  "/menu/learn/": {
   "title": "Learn to type",
   "description": "Start your next lesson, or choose from all lessons, letter and adaptive practice, drills for each row, and five challenges."
+ },
+ "/menu/learn/all/": {
+  "title": "Everything in Learn",
+  "description": "Find everything to learn with in one list: your next lesson, the whole course, the coach, every drill and its languages, the challenges, and the guide."
  },
  "/menu/library/": {
   "title": "Library menu",
   "description": "Browse books, short stories, quotes, speeches, plays, poems, songs, word lists, the dictionary, and facts to read and type."
  },
+ "/menu/library/all/": {
+  "title": "Everything in the Library",
+  "description": "Find everything in the Library in one list: today's picks, every shelf, books, stories, speeches, plays, quotes, poems, songs, and the dictionary."
+ },
  "/menu/practice/": {
   "title": "Practice menu",
   "description": "Choose how to type a test: today's quote, your texts, dialogue, endurance, dictation, and modes from pi to Morse code."
+ },
+ "/menu/practice/all/": {
+  "title": "Everything in Practice",
+  "description": "Find every way to type a test in one list: the test and its lengths, your texts, dictation, endurance, every mode, and the settings a test reads."
+ },
+ "/menu/site/": {
+  "title": "Everything about the site",
+  "description": "Find everything about GuerillaType in one list: the guide, what is new, the roadmap, feedback, contact, reviews, and the legal pages."
  },
  "/menu/you/": {
   "title": "Your stats and settings",
