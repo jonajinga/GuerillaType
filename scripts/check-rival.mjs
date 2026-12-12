@@ -295,16 +295,16 @@ async function setSwitch(p, on) {
    its group, its label and its value as shown, "" when none shows. */
 async function competeRow(p, go = true) {
   if (go) {
-    await p.goto(B + "/menu/compete/", { waitUntil: "load" });
+    await p.goto(B + "/menu/compete/all/", { waitUntil: "load" });
     await p.waitForTimeout(1200);
   }
   return p.evaluate(() => {
-    const a = document.querySelector('main a.places__link[href="/you/rival/"]');
+    const a = document.querySelector('main a.mc-row[href="/you/rival/"]');
     if (!a) return null;
-    const v = a.querySelector(".places__value");
+    const v = a.querySelector(".mc-row__value");
     /* A link on Compete's page since release 125, under its group's
        title; plain text since the Apple way (22 November 2026). */
-    return { group: a.closest(".places__group").querySelector(".places__title").textContent.trim(), label: a.querySelector(".places__label").textContent, value: v && !v.hidden ? v.textContent.trim() : "" };
+    return { group: a.closest(".mc-group").querySelector(".mc-group__title").textContent.trim(), label: a.querySelector(".mc-row__label").textContent, value: v && !v.hidden ? v.textContent.trim() : "" };
   });
 }
 
@@ -354,7 +354,7 @@ try {
   chk(JSON.stringify(st.buttons) === JSON.stringify(["End pairing"]) && st.status === "", "the only thing to press is End pairing", JSON.stringify(st));
   let row = await competeRow(pA);
   chk(row && row.group === "This week" && row.label === "Your rival" && row.value === "Not yet today",
-    "Compete's Your rival row, in This week, says Not yet today (release 76, M.3)", JSON.stringify(row));
+    "the Your rival row on Compete's page of everything, in This week, says Not yet today (release 76, M.3; release 436)", JSON.stringify(row));
   row = await competeRow(pC);
   chk(row && row.value === "", "C, with the switch off, sees no value beside Your rival", JSON.stringify(row));
   st = await rivalPage(pB);
@@ -365,7 +365,7 @@ try {
   st = await rivalPage(pA);
   chk(st.today === "Yes", "and A's page says B practiced today", JSON.stringify(st));
   row = await competeRow(pA);
-  chk(row && row.value === "Practiced today", "and so does Compete's This week group", JSON.stringify(row));
+  chk(row && row.value === "Practiced today", "and so does the row on Compete's page of everything", JSON.stringify(row));
 
   console.log("\n## X. Nothing can be sent between rivals");
   await apiCall(pB, "PUT", "/inbox/prefs", { duels: true, runs: true, reactions: true, suggestions: true });

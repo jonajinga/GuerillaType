@@ -1,0 +1,66 @@
+{#- Everything in a section (src/_data/everything.js; the owner, December
+    11, 2026): the find field, the line of group names a phone jumps by,
+    and the groups. Used by src/everything.njk and, for You, src/menu.njk.
+
+    A row is one place: its icon, its name, and at the right its count
+    where the data has one, or on Compete the value the browser writes
+    (lb/compete-values.js). You's rows are the grouped list's
+    (partials/menu/rows.njk), with the values the browser writes there. Its detail is a tooltip, never
+    printed. Choices are small round links under the rows, named for a
+    screen reader by their row's label and their own words.
+
+    data-find holds what the field matches: the name, the tooltip and
+    the search's keywords, in lower case (pages/everything.js). The field
+    is in the page from the first paint, so nothing moves when its script
+    arrives; with scripts off a style leaves it out and the page is the
+    whole list. -#}
+{#- `jump` false leaves the line of group names out: You's page has few
+    groups, and each name stands over its rows a little way down. -#}
+{%- macro find(p, jump = true) -%}
+<noscript><style>.ev-find{display:none}</style></noscript>
+<div class="ev-find" role="search" data-everything-find>{% inlineSvg "search" %}<label class="visually-hidden" for="ev-find">{{ p.find }}</label><input class="ev-find__field" id="ev-find" type="search" placeholder="{{ p.find }}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
+{%- if jump %}
+<nav class="ev-jump" aria-label="Groups"><ul class="ev-jump__list">
+  {%- for g in p.groups %}
+  <li{% if g.signedIn %} data-signed-in-only{% endif %}><a href="#{{ g.id }}">{{ g.label }}</a></li>
+  {%- endfor %}
+</ul></nav>
+{%- endif %}
+<p class="ev-none" data-everything-none hidden>Nothing here by that name. <a href="/search/" data-everything-search>Search the whole site</a></p>
+{%- endmacro -%}
+{%- macro groups(p) -%}
+<div class="mc mc--page ev-groups" data-everything-groups>
+  {%- for g in p.groups %}
+  <section class="mc-group" id="{{ g.id }}" aria-labelledby="section-group-{{ g.id }}" data-everything-group{% if g.signedIn %} data-signed-in-only{% endif %}>
+    <h2 class="mc-group__title" id="section-group-{{ g.id }}">{{ g.label }}</h2>
+    <ul class="mc-rows" aria-labelledby="section-group-{{ g.id }}">
+      {%- for r in g.rows %}
+      {%- set tip = site.assemblyShort if r.note == "assembly" else r.tip %}
+      <li{% if r.signedIn %} data-signed-in-only{% endif %}{% if r.id %} data-nav-item="{{ r.id }}"{% endif %} data-find="{{ (r.label + " " + r.tip + " " + r.keywords) | lower }}"><a class="mc-row" href="{{ r.href }}"{% if tip %} data-tip="{{ tip }}"{% endif %}{% if r.id == "next-lesson" %} data-next-lesson{% endif %}>
+        {%- inlineSvg r.icon -%}
+        <span class="mc-row__label">{{ r.label }}</span>{{ " " }}
+        {%- if r.count %}<span class="mc-row__value">{{ r.count }}</span>
+        {%- elif p.id == "compete" %}<span class="mc-row__value" data-compete-value hidden></span>
+        {%- endif -%}
+      </a></li>
+      {%- endfor %}
+    </ul>
+    {%- if g.choices.length %}
+    <div class="ev-choices">
+      {%- for c in g.choices %}
+      {%- set cid = "ev-" + g.id + "-c" + loop.index %}
+      <div class="mc-choice" role="group" aria-labelledby="{{ cid }}">
+        <span class="mc-choice__label" id="{{ cid }}">{{ c.label }}</span>
+        <span class="mc-choice__picks">
+          {%- for x in c.chips %}
+          <a class="mc-pick" href="{{ x.href }}" data-find="{{ (c.label + " " + x.label) | lower }}"{% if x.unranked %} data-unranked-href="{{ x.unranked }}"{% endif %}{% if x.signedIn %} data-signed-in-only{% endif %}{% if "custom=duration" in x.href %} data-custom="duration"{% elif "custom=words" in x.href %} data-custom="words"{% endif %} aria-label="{{ c.label }}, {{ x.label }}{% if c.unit and x.label != "Custom" %} {{ c.unit }}{% endif %}">{{ x.label }}</a>
+          {%- endfor %}
+        </span>
+      </div>
+      {%- endfor %}
+    </div>
+    {%- endif %}
+  </section>
+  {%- endfor %}
+</div>
+{%- endmacro -%}

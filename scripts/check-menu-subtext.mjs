@@ -174,6 +174,9 @@ const panelWant = (s) => {
   }
   for (const i of pn.blocks.flatMap((b) => b.items).filter((i) => !i.headerButton)) out.push([curly(i.panelLabel || i.label), i.href]);
   out.push([curly(pn.last.label), pn.last.href]);
+  /* Release 436: where the last row is not the section's Everything
+     page (Practice's is Every mode), one more row leads there. */
+  if (pn.more) out.push([curly(pn.more.label), pn.more.href]);
   return out;
 };
 const expected = panelSections.flatMap(panelWant);
@@ -240,7 +243,7 @@ await page.click("#section-button-practice");
 await page.waitForTimeout(250);
 const geom = await page.evaluate(() => [...document.querySelectorAll("#section-panel-practice .section-panel__link")].filter((a) => a.getClientRects().length > 0).map((a) => {
   const r = a.getBoundingClientRect();
-  const isRow = a.classList.contains("mc-row"), isChip = a.classList.contains("mc-chip");
+  const isRow = a.classList.contains("mc-row"), isChip = a.classList.contains("mc-pick");
   /* A label may wrap but is never cut: no ellipsis, and no overflow
      hidden or clipped that hides any of it. */
   const cut = [a, ...a.querySelectorAll("*")].some((e) => {
@@ -266,22 +269,24 @@ chk(geom.filter((g) => g.aria !== null).every((g) => g.chip), "C. aria-label is 
   const pn = practice.page.panel;
   const want = panelWant(practice);
   const got = await page.$$eval("#section-panel-practice .section-panel__link", (els) => els.filter((a) => a.getClientRects().length > 0).map((a) => [a.getAttribute("aria-label") || (a.querySelector(".mc-lead__label") || a).textContent.trim(), a.getAttribute("href")]));
-  const chips = await page.$$eval("#section-panel-practice .mc-chip", (els) => els.filter((a) => a.getClientRects().length > 0).map((a) => [a.textContent.trim(), a.getAttribute("aria-label")]));
+  const chips = await page.$$eval("#section-panel-practice .mc-pick", (els) => els.filter((a) => a.getClientRects().length > 0).map((a) => [a.textContent.trim(), a.getAttribute("aria-label")]));
   const chipsWant = pn.quick.rows.flatMap((r) => r.chips.map((c) => [curly(c[0]), curly(chipName(r, c))]));
-  chk(JSON.stringify(got) === JSON.stringify(want) && want.length === 1 + 1 + pn.quick.rows.reduce((n, r) => n + r.chips.length, 0) + pn.blocks.reduce((n, b) => n + b.items.length, 0) + 1 && want[want.length - 1][1] === "/modes/",
-    "C. the Practice panel holds the first step, the quick title, every chip, every block row and, last, Every mode, counted from the data (release 407; the 911 dispatcher is on the page, release 265)", `${got.length} links of ${want.length}`);
+  chk(JSON.stringify(got) === JSON.stringify(want) && want.length === 1 + 1 + pn.quick.rows.reduce((n, r) => n + r.chips.length, 0) + pn.blocks.reduce((n, b) => n + b.items.length, 0) + 2 && want[want.length - 2][1] === "/modes/" && want[want.length - 1][1] === "/menu/practice/all/",
+    "C. the Practice panel holds the first step, the quick title, every chip, every block row and, last, Every mode and Everything in Practice, counted from the data (releases 407 and 436; the 911 dispatcher is on the page of everything, release 265)", `${got.length} links of ${want.length}`);
   chk(JSON.stringify(chips) === JSON.stringify(chipsWant) && chips.length > 0, "C. a chip's visible words are its data words, and its name is \"<row label>, <words>[ <unit>]\" (release 407)", JSON.stringify(chips.slice(0, 4)));
   const html = await (await fetch(`${B}/menu/practice/`)).text();
   const main = (html.match(/<main\b[\s\S]*?<\/main>/) || [""])[0];
   const hrefsOf = (t) => [...t.matchAll(/<a\b[^>]*?\bhref=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)].map((m) => (m[1] ?? m[2] ?? m[3]).replace(/&amp;/g, "&"));
-  const menuHtml = (main.match(/<div class="mc mc--page"[\s\S]*?(?=<details\b)/) || [""])[0];
-  const everyHtml = (main.match(/<details\b[\s\S]*?<\/details>/) || [""])[0];
-  const menuHrefs = hrefsOf(menuHtml), everyHrefs = hrefsOf(everyHtml);
-  const menuWant = [pn.first.href, pn.quick.href, ...pn.quick.rows.flatMap((r) => r.chips.map((c) => c[1])), ...pn.blocks.flatMap((b) => b.items.map((i) => i.href)), pn.last.href];
+  /* Release 436: the page is the menu alone, and Everything in Practice
+     is a page of its own, /menu/practice/all/. */
+  const everyPage = await (await fetch(`${B}/menu/practice/all/`)).text();
+  const everyMain = (everyPage.match(/<main\b[\s\S]*?<\/main>/) || [""])[0];
+  const menuHrefs = hrefsOf(main), everyHrefs = hrefsOf(everyMain);
+  const menuWant = [pn.first.href, pn.quick.href, ...pn.quick.rows.flatMap((r) => r.chips.map((c) => c[1])), ...pn.blocks.flatMap((b) => b.items.map((i) => i.href)), pn.last.href, pn.more.href];
   const isMode = (h) => /^\/practice\/\?mode=[a-z0-9]+$/.test(h) && !/mode=(quote|dialogue)\b/.test(h);
   const modesWant = practice.page.links.filter((i) => isMode(i.href)).length;
-  chk(menuWant.every((h) => menuHrefs.includes(h)) && practice.page.links.every((i) => everyHrefs.includes(i.href)) && everyHrefs.filter(isMode).length === modesWant && modesWant > 0,
-    "C. Practice's page, which Everything in Practice and the last row open, holds the menu's links from the data and, inside Everything, each of the section's page.links, every mode opening in the typing test (release 407; release 185)", `${practice.page.links.length} links, ${modesWant} modes, menu ${menuHrefs.length}, everything ${everyHrefs.length}`);
+  chk(JSON.stringify(menuHrefs) === JSON.stringify(menuWant) && !/<details\b/.test(main) && practice.page.links.every((i) => everyHrefs.includes(i.href)) && everyHrefs.filter(isMode).length >= modesWant && modesWant > 0,
+    "C. Practice's page holds the menu's links from the data and no other, and Everything in Practice, the page its last row opens, holds each of the section's page.links, every mode opening in the typing test (releases 185, 407 and 436)", `${practice.page.links.length} links, ${modesWant} modes, menu ${menuHrefs.length}, everything ${everyHrefs.length}`);
 }
 await page.close();
 

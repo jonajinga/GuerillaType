@@ -350,8 +350,8 @@ console.log("\n## F. The site's source");
   chk(/<div class="tt-quiz" id="tt-quiz" hidden>/.test(prompt) && /id="tt-quiz-label"/.test(prompt) && /id="tt-quiz-prompt"/.test(prompt) && /id="tt-quiz-last"/.test(prompt)
     && prompt.indexOf('id="tt-quiz-ask"') < prompt.indexOf('id="tt-quiz-area"') && prompt.indexOf('id="tt-quiz-prompt"') < prompt.indexOf('id="tt-quiz-area"') && prompt.indexOf('id="tt-quiz-last"') > prompt.indexOf('id="tt-quiz-prompt"'),
     "the question with its label comes above the area, and the last answer under the question");
-  chk(/<div class="tt-quiz__ask" id="tt-quiz-ask" aria-hidden="true">/.test(prompt) && /id="tt-quiz-said" aria-live="polite"/.test(prompt) && /aria-describedby="tt-quiz-said tt-quiz-status"/.test(prompt) && /id="tt-quiz-status" role="status"/.test(prompt) && /id="tt-quiz-area" aria-hidden="true"/.test(prompt),
-    "a screen reader: the prompt said once, politely, in words, the box described by it, and a status line; the drawn prompt and area are hidden from it");
+  chk(/<div class="tt-quiz__ask" id="tt-quiz-ask" aria-hidden="true">/.test(prompt) && /id="tt-quiz-said" aria-live="polite"/.test(prompt) && /aria-describedby="tt-quiz-said tt-quiz-status"/.test(prompt) && /id="tt-quiz-status" role="status"/.test(prompt) && /id="tt-quiz-area" translate="no" aria-hidden="true"/.test(prompt),
+    "a screen reader: the prompt said once, politely, in words, the box described by it, and a status line; the drawn prompt and area are hidden from it (and, since release 408, the area from a browser's translator)");
   chk(/id="tt-quiz-input"/.test(prompt) && /id="tt-quiz-again"[^>]*\shidden>/.test(prompt) && /id="tt-quiz-pass"/.test(prompt) && /id="tt-quiz-end"/.test(prompt) && ["tt-quiz-n1", "tt-quiz-u1", "tt-quiz-n2", "tt-quiz-u2", "tt-quiz-time"].every((id) => prompt.includes(`id="${id}"`)), "the answer box, Say it again (off until a quiz speaks), Pass, End the run, and the live numbers");
   chk(/data-quiz",m\)/.test(prompt) && /\(capitals\|elements\|spelling\|chain\|ladder\)/.test(prompt) && /data-puzzle-hide/.test(prompt) && /id="tt-puzzle"/.test(prompt) && /puzzleModes\.hiding/.test(prompt), "html[data-quiz] is set from the address before the first paint, beside the riddle's, Morse code's and math's prompt");
   const ids = [...shell.matchAll(/\sid="([\w-]+)"/g)].map((m) => m[1]);
@@ -603,7 +603,8 @@ if (B && built) {
   {
     const { ctx, p } = await open(390);
     await p.goto(`${B}/practice/?mode=spelling`, { waitUntil: "load" });
-    await p.waitForTimeout(2000);
+    /* The page waits up to 1.5 s for the voices (a11y/speech.js loadVoices) before it names the word or says there is no voice, so wait for either, not a fixed time. */
+    await p.waitForFunction(() => { const t = (id) => (document.getElementById(id) || {}).textContent || ""; return t("tt-quiz-label") || t("tt-quiz-status"); }, null, { timeout: 15000 }).catch(() => {});
     const status = await txt(p, "#tt-quiz-status"), label = await txt(p, "#tt-quiz-label"), again = await p.isVisible("#tt-quiz-again");
     chk((/^Word 1 of 10$/.test(label) && again && !/no English voice|cannot speak/.test(status)) || (/no English voice|cannot speak/.test(status) && !label), "Spelling bee names the word it is on and offers Say it again, or says there is no voice", `${label} / ${status} / ${again}`);
     chk(!/^Question/.test(await txt(p, "#tt-quiz-said")) || /Listen, and type the word\.$/.test(await txt(p, "#tt-quiz-said")), "and a spoken word is not spelled out to a screen reader");

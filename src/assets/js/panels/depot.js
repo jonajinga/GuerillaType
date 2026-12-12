@@ -23,20 +23,25 @@
    order, each a shelf that starts closed: opened, a row of cards that
    scrolls sideways, what you do not own first, and See all, which turns
    the row into the whole grid with the slot's items not on sale today
-   under it. A section you open or close stays so in this browser until
+   under it.
+
+   The Depot shows only what is for sale (release 432; the owner,
+   December 11, 2026: "I don't want what someone owns to be shown in the
+   supply depot"). A thing you buy leaves the shelf and is in Your cache
+   (panels/cache.js), where you wear it, place it or sell it back; a link
+   to one you own (#item-<id>) goes there. The one place worn gear still
+   shows is the picture of you at the top and the try-on in the sheet. A section you open or close stays so in this browser until
    something new goes on sale in it.
 
    A card tries its item on (social/item-sheet.js); its Buy opens the
-   same sheet with Buy ready, and an item you own opens "In your Cache",
-   with Sell back. Drawings load only as a section opens: each item's
+   same sheet with Buy ready. Drawings load only as a section opens: each item's
    own file (lib/og/outfit-lazy.js), never the whole catalog's. Drawn
    again after every save of the profile (a run in another tab, a
    sync). */
 
 import { tipButton } from "../util/tip-button.js";
-import { countHtml } from "../util/short-count.js";
 import { getActive } from "../profiles.js";
-import { ITEMS, catalogNow, priceOf, owns, ownedIds, forSale, gearCount, MAX_GEAR, SEASON_NAMES, SEASON_WHEN, FEATS, itemById } from "../engine/depot.js";
+import { ITEMS, catalogNow, priceOf, owns, forSale, SEASON_NAMES, SEASON_WHEN, FEATS, itemById } from "../engine/depot.js";
 import { myLedger, buyItem, recordBought, myWorn } from "../social/my-outfit.js";
 import { mountItemSheet, sellBackWhereKept } from "../social/item-sheet.js";
 import { parsePicture } from "../og/picture.js";
@@ -46,8 +51,8 @@ import { byName, flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { definePanel } from "./host.js";
-import { mountQuarters, shelfOf } from "./depot-quarters.js";
-import { mountKeyboards } from "./depot-keyboards.js";
+import { mountQuarters, shelfOf, findEntry as findQuartersEntry } from "./depot-quarters.js";
+import { mountKeyboards, findEntry as findKeyboardEntry } from "./depot-keyboards.js";
 import { knowPartnerKeyboards } from "../keyboards/draw.js";
 
 /* A panel (panels/host.js): the page's script, pages/depot-page.js, mounts
@@ -138,7 +143,7 @@ function paintGranted(coins) {
     el = document.createElement("p");
     el.className = "depot-me__line";
     el.setAttribute("data-depot-granted", "");
-    q("[data-depot-line]").after(el);
+    q("[data-depot-balance]").closest("p").after(el);
   }
   el.textContent = `Coins for testing: ${n(coins)}`;
 }
@@ -155,36 +160,34 @@ function paint() {
   q("[data-depot-balance]").textContent = n(l.balance);
   paintGranted(l.granted);
   const worn = myWorn(p);
-  /* "Gear 0/4", said in full to a screen reader; how to try an item on
-     is the line's tooltip (the declutter, December 9, 2026). */
-  const line = q("[data-depot-line]");
-  const lineHtml = `Gear ${countHtml(gearCount(worn), MAX_GEAR, "worn")}`;
-  if (line.innerHTML !== lineHtml) line.innerHTML = lineHtml;
-  const owned = ownedIds(p);
-  q("[data-depot-owned]").textContent = owned.length ? `${n(owned.length)} ${owned.length === 1 ? "item" : "items"}` : "Nothing yet";
   const w = wearer();
   const key = JSON.stringify([w, worn]);
   if (key !== drawnMe) {
     drawnMe = key;
     drawWorn(worn, { size: 240, seed: "dme" }).then((svg) => { if (drawnMe === key) q("[data-depot-me]").innerHTML = svg; }).catch(() => {});
   }
-  paintSections(p, worn);
+  paintSections(p);
   if (flagsDrawn) paintFlags();
 }
 
-function cardHtml(it, p, worn) {
-  const mine = owns(p, it.id);
-  const on = mine && worn.includes(it.id);
+/* A card of something for sale: the price and Buy. What you own is not
+   here (it is in Your cache). */
+function cardHtml(it) {
   const label = it.country ? flagOfText(it.country).replace(/^./, (c) => c.toUpperCase()) : it.name;
   const season = it.season ? `<span class="depot-item__season">${htmlEscape(SEASON_NAMES[it.season])} only</span>` : "";
   const price = priceOf(it);
-  const state = on ? `<span>Wearing</span>` : mine ? `<span>Owned</span>` : `${mark("coin")}<span>${n(price)}</span>`;
-  const buy = !mine && price != null ? `<button type="button" class="btn btn--small depot-item__buy" data-buy="${htmlEscape(it.id)}" aria-label="Buy ${htmlEscape(label)} for ${n(price)} GuerillaCoin">Buy</button>` : "";
-  return `<li class="shelf__item depot-item" id="item-${htmlEscape(it.id)}"${mine ? " data-owned" : ""}>`
+  const state = `${mark("coin")}<span>${n(price)}</span>`;
+  const buy = price != null ? `<button type="button" class="btn btn--small depot-item__buy" data-buy="${htmlEscape(it.id)}" aria-label="Buy ${htmlEscape(label)} for ${n(price)} GuerillaCoin">Buy</button>` : "";
+  return `<li class="shelf__item depot-item" id="item-${htmlEscape(it.id)}">`
     + `<button type="button" class="depot-item__btn" data-try="${htmlEscape(it.id)}">`
     + `<span class="depot-item__art" data-art="${htmlEscape(it.id)}" aria-hidden="true"></span>`
     + `<span class="depot-item__name">${htmlEscape(label)}</span>${season}`
     + `<span class="depot-item__price">${state}</span></button>${buy}</li>`;
+}
+/* The Flags shelf's first card, with the number of flags still to buy. */
+function findFlagMark(p, now) {
+  const left = catalogNow(now).filter((it) => it.country && !owns(p, it.id)).length;
+  return mark("find-flag").replace(/(data-flag-count(?:="")?>)[^<]*/, `$1${n(left)} ${left === 1 ? "flag" : "flags"}`);
 }
 /* Not on sale today, under See all (B8): when each is sold, or how it is
    earned. */
@@ -194,7 +197,7 @@ function laterHtml(it) {
     + `<span class="depot-item__name">${htmlEscape(it.name)}</span><span class="depot-later__when">${htmlEscape(whenOf(it))}</span></li>`;
 }
 
-function paintSections(p, worn) {
+function paintSections(p) {
   const now = new Date();
   const cat = q("[data-depot-catalog]");
   const had = document.activeElement && root.contains(document.activeElement) && document.activeElement.closest("[data-depot-catalog], [data-depot-keyboards], [data-depot-quarters]") ? document.activeElement : null;
@@ -205,13 +208,12 @@ function paintSections(p, worn) {
     /* A shelf with nothing in it is not shown (release 301). */
     if (!all.length) return "";
     const sale = all.filter((it) => forSale(it, now));
-    const mine = ITEMS.filter((it) => it.slot === slot && owns(p, it.id));
+    /* Only what is for sale and not yours. */
     const fresh = sale.filter((it) => !owns(p, it.id));
-    const shown = [...fresh, ...mine.filter((it) => !fresh.includes(it))];
     const later = all.filter((it) => !forSale(it, now) && !owns(p, it.id));
-    const state = !sale.length ? "Nothing on sale today" : !fresh.length ? "All owned" : `${n(fresh.length)} on sale`;
+    const state = !sale.length ? "Nothing on sale today" : !fresh.length ? "Nothing left to buy" : `${n(fresh.length)} on sale`;
     const flag = slot === "flag";
-    const cards = (flag ? `<li class="shelf__item depot-item depot-item--find">${mark("find-flag")}</li>` : "") + shown.map((it) => cardHtml(it, p, worn)).join("");
+    const cards = (flag ? `<li class="shelf__item depot-item depot-item--find">${findFlagMark(p, now)}</li>` : "") + fresh.map(cardHtml).join("");
     return sectionHtml({ slot, head: HEADS[slot], state, sig: sigOf(sale), cards, flag, later: later.map(laterHtml).join(""), none: false, note: NOTES[slot] });
   }).join(""))).join("");
   /* Keyboards, the middle part of the switch (pages/depot-keyboards.js). */
@@ -336,7 +338,7 @@ function wireCatalogs() {
    Every place in ISO 3166-1 (engine/countries.js), in a sheet: a search
    box, then rows by first letter, each the flag's own small drawing,
    loaded only as its row comes into view (loading="lazy"), its name, and
-   Buy or Owned. Every flag costs the same, which the sheet says once
+   Buy. A flag you own is not listed (it is in Your cache). Every flag costs the same, which the sheet says once
    above the list and each Buy says to a screen reader, so no row repeats
    a price. Drawn on the sheet's first opening, so the Depot itself loads
    no flag. */
@@ -351,7 +353,7 @@ function paintFlags() {
   const balance = balanceNow();
   const box = flagsSheet.querySelector("[data-depot-flags-list]");
   const term = fold(flagsSheet.querySelector("[data-depot-flags-search]").value.trim());
-  const sale = new Map(catalogNow(new Date()).filter((it) => it.country).map((it) => [it.country, it]));
+  const sale = new Map(catalogNow(new Date()).filter((it) => it.country && !owns(p, it.id)).map((it) => [it.country, it]));
   const shown = byName().filter(([cc, name]) => sale.has(cc) && (!term || fold(name).includes(term)));
   const letters = new Map();
   for (const c of shown) {
@@ -365,19 +367,17 @@ function paintFlags() {
     + list.map(([cc, name]) => {
       const it = sale.get(cc);
       const price = priceOf(it);
-      const mine = owns(p, it.id);
       const what = flagOfText(cc);
-      const action = mine
-        ? `<a class="depot-card__owned depot-flag__owned" href="/you/cache/#${htmlEscape(it.id)}">${icon("check")}<span>Owned</span><span class="visually-hidden">: ${htmlEscape(what)}, in your cache</span></a>`
-        : `<button type="button" class="btn btn--small depot-flag__buy" data-buy="${htmlEscape(it.id)}" aria-label="Buy ${htmlEscape(what)} for ${n(price)} GuerillaCoin"${balance < price ? " data-short" : ""}>Buy</button>`;
-      return `<li class="glist__row depot-flag" id="item-${htmlEscape(it.id)}"${mine ? " data-owned" : ""}>`
+      const action = `<button type="button" class="btn btn--small depot-flag__buy" data-buy="${htmlEscape(it.id)}" aria-label="Buy ${htmlEscape(what)} for ${n(price)} GuerillaCoin"${balance < price ? " data-short" : ""}>Buy</button>`;
+      return `<li class="glist__row depot-flag" id="item-${htmlEscape(it.id)}">`
         + `<img class="depot-flag__img" src="${flagSrc(cc)}" width="32" height="24" alt="" loading="lazy" decoding="async">`
         + `<span class="glist__label">${htmlEscape(name)}</span>`
         + action + `</li>`;
     }).join("") + `</ul></section>`).join("");
   const st = flagsSheet.querySelector("[data-depot-flags-status]");
   const all = sale.size;
-  st.textContent = !term ? `${n(all)} flags, A to Z.`
+  st.textContent = !all ? "Nothing left to buy."
+    : !term ? `${n(all)} flags, A to Z.`
     : shown.length ? `${n(shown.length)} of ${n(all)} ${shown.length === 1 ? "flag matches" : "flags match"}.`
     : "No country or territory has that name. Try a shorter part of it.";
   if (focusId) { const again = document.getElementById(focusId); const f = again && again.querySelector("button, a"); if (f) f.focus(); }
@@ -417,12 +417,45 @@ async function sellVia(it) {
   return r;
 }
 let sheet = null;
+/* A thing bought leaves its shelf, so the card that was pressed is gone
+   when the sheet closes. Where the focus goes then is worked out when the
+   card is pressed: the next card's button in its row, else the one
+   before, else the shelf's own title (the flags sheet: the next flag,
+   else the search box). */
+let after = null;
+const pressSel = (b) => {
+  const d = b.dataset;
+  const k = ["try", "buy", "seeQ", "buyQ", "seeK", "buyK"].find((x) => d[x] != null);
+  return k ? `[data-${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}="${CSS.escape(d[k])}"]` : "";
+};
+function rememberPress(b) {
+  const li = b.closest("li");
+  const self = pressSel(b);
+  after = null;
+  if (!li || !self) return;
+  const flag = li.classList.contains("depot-flag");
+  const pick = (el) => (el ? (flag ? el.querySelector("[data-buy]") : b.classList.contains("depot-item__buy") ? el.querySelector(".depot-item__buy") : el.querySelector(".depot-item__btn:not(.depot-item__btn--find)")) : null);
+  const near = [li.nextElementSibling, li.previousElementSibling].map(pick).filter(Boolean).map(pressSel).filter(Boolean);
+  const d = li.closest("details");
+  after = { self, next: near, fallback: flag ? "[data-depot-flags-search]" : d && d.id ? `#${d.id} > summary` : "" };
+}
+function settleFocus() {
+  const a = after;
+  after = null;
+  if (!a || !root || root.querySelector(a.self)) return;
+  for (const sel of [...a.next, a.fallback]) {
+    const el = sel && root.querySelector(sel);
+    if (el) { el.focus(); return; }
+  }
+}
+const sheetClosed = () => { openNow = ""; paint(); settleFocus(); };
 const sheetSpec = () => ({
   art: (id, o) => drawItem(id, o),
   picture: (worn, o) => drawWorn(worn, o),
   balanceNow, buyVia, sellVia, say,
+  keepOut: true,
   onChange: () => paint(),
-  onClose: () => { openNow = ""; paint(); },
+  onClose: sheetClosed,
 });
 function wireSheet() {
   sheet = mountItemSheet(sheetSpec());
@@ -432,6 +465,7 @@ function wireSheet() {
     if (!b || !sheet) return;
     const d = b.closest("details");
     if (d) openNow = d.dataset.slot;
+    rememberPress(b);
     if (b.dataset.seeQ || b.dataset.buyQ || b.dataset.seeK || b.dataset.buyK) return;
     sheet.tryIt(b.dataset.try || b.dataset.buy, !!b.dataset.buy);
   });
@@ -446,7 +480,7 @@ const mountQuartersHere = () => mountQuarters({
   balanceNow, purse: () => purse, loadSync, say, mark,
   sell: (key) => sellVia({ id: key }),
   onBought: async () => { if (purse) purse = (await loadSync()).keptPurse(); paint(); },
-  onClose: () => { openNow = ""; paint(); },
+  onClose: sheetClosed,
 });
 /* ---- Keyboards (release 303, WQ6; plans/keyboards.md) ----
    Whole keyboards in the Keyboards part (pages/depot-keyboards.js), bought
@@ -457,7 +491,7 @@ const mountKeyboardsHere = () => mountKeyboards({
   buy: (it) => buyVia(it),
   sell: (it) => sellVia(it),
   onBought: async () => { if (purse) purse = (await loadSync()).keptPurse(); paint(); },
-  onClose: () => { openNow = ""; paint(); },
+  onClose: sheetClosed,
 });
 /* Keyboards made with partners (release 307, WQ8): in a build with
    accounts, the list is read now and the shelf appears when it is here;
@@ -480,7 +514,19 @@ function setPart(next) {
   for (const pnl of root.querySelectorAll("[data-depot-panel]")) pnl.hidden = pnl.dataset.depotPanel !== part;
   for (const d of root.querySelectorAll(".depot-sec[open]")) if (!d.closest("[hidden]")) fillSection(d);
 }
+/* A link to something you own (#item-<id>, #item-q-<key>) goes to Your
+   cache, which is where it is now. */
+function ownedAddress(hash) {
+  const m = /^#item-([a-z0-9-]+)$/.exec(hash);
+  if (!m) return "";
+  const id = m[1], p = getActive();
+  if (id.startsWith("q-")) { const e = findQuartersEntry(id.slice(2), p); return e && e.mine ? `/you/cache/#${id}` : ""; }
+  if (id.startsWith("keyboard-")) { const e = findKeyboardEntry(id, p); return e && e.mine ? `/you/cache/#${id}` : ""; }
+  return owns(p, id) ? `/you/cache/#${id}` : "";
+}
 function openFromHash(hash) {
+  const mineAt = location.pathname.startsWith("/you/depot") ? ownedAddress(hash) : "";
+  if (mineAt) { location.replace(mineAt); return; }
   const want = partOfHash(hash);
   if (want && want !== part) setPart(want);
   /* A card of its own, as /you/depot/#item-q-kind-tree from a quarters

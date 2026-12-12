@@ -44,6 +44,14 @@ function say(text) { announce.textContent = ""; if (text) setTimeout(() => { ann
 
 /* The founder's name, picture and mark, with the dot while here. */
 let headStamp = 0;
+let scroller = null;
+/* A new message shows inside the conversation's scroll area, which
+   scrolls just far enough for it; the sheet itself never moves. */
+const reveal = (node) => {
+  if (!scroller || !node) return;
+  const want = Math.min(node.offsetTop, node.offsetTop + node.offsetHeight - scroller.clientHeight);
+  if (want > scroller.scrollTop) scroller.scrollTop = want;
+};
 async function paintHead() {
   /* Built aside, then put in at once: two paints at nearly the same
      moment drew the name twice (December 10, 2026). */
@@ -98,7 +106,7 @@ function addMessage(m, cid) {
   const node = messageNode(m);
   if (faint) faint.replaceWith(node); else log.append(node);
   messages.push(m);
-  node.scrollIntoView({ block: "nearest" });
+  reveal(node);
 }
 
 /* What shows, from the state: the box while the founder is here and the
@@ -225,7 +233,7 @@ async function send() {
   if (!ws || ws.readyState !== WebSocket.OPEN) { status.textContent = "Not connected yet. Try again in a moment."; return; }
   const cid = "c" + (++sent) + Date.now().toString(36);
   log.append(messageNode({ by: "visitor", body, cid }, true));
-  log.lastElementChild.scrollIntoView({ block: "nearest" });
+  reveal(log.lastElementChild);
   ws.send(JSON.stringify({ t: "say", body, cid }));
   input.value = "";
 }
@@ -289,7 +297,13 @@ function build(panel) {
   del.type = "button";
   del.addEventListener("click", removeConversation);
 
-  root.append(head, log, endedBox, status, waiting, form, away, del, announce);
+  /* As the Guide tab (help/panel.js): the conversation scrolls, and the
+     box, or the way to the inbox, stays pinned at the sheet's foot. */
+  scroller = el("div", "help-panel__scroll");
+  scroller.append(head, log, endedBox, status, del, announce);
+  const foot = el("div", "help-panel__foot");
+  foot.append(waiting, form, away);
+  root.append(scroller, foot);
   panel.append(root);
 }
 
