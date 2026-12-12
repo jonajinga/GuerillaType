@@ -54,7 +54,7 @@ const bodyCount = (page) => page.evaluate(() => new Promise((res) => {
   await p.click("#paste-save");
   await p.waitForSelector(".saved-item", { timeout: 60000 });
   const t = await p.textContent("#toast");
-  chk(/\bonly [\d,.]+ [KM]B of its [\d,.]+ [KM]B\b/i.test(t || ""), "no-IndexedDB browser is TOLD the text was trimmed", JSON.stringify((t || "").slice(0, 90)));
+  chk(/\bonly [\d,.]+ of its [\d,.]+ characters\b/i.test(t || ""), "no-IndexedDB browser is TOLD the text was trimmed", JSON.stringify((t || "").slice(0, 90)));
   // Trimming and saying so is what the OLD build did too. What is new is
   // naming the reason, so assert that -- otherwise this whole section
   // passes with the fix reverted and proves nothing.
@@ -126,7 +126,7 @@ const bodyCount = (page) => page.evaluate(() => new Promise((res) => {
   await p.click("#paste-save");
   await p.waitForSelector(".saved-item", { timeout: 60000 });
   const t = await p.textContent("#toast");
-  chk(/\bonly [\d,.]+ [KM]B of its [\d,.]+ [KM]B\b/i.test(t || ""), "a refused database is reported, not swallowed", JSON.stringify((t || "").slice(0, 70)));
+  chk(/\bonly [\d,.]+ of its [\d,.]+ characters\b/i.test(t || ""), "a refused database is reported, not swallowed", JSON.stringify((t || "").slice(0, 70)));
   const it = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0]);
   chk(!!it && Array.isArray(it.segments) && it.segments.length > 0,
     "refused write falls back to inline storage", it ? `${(it.segments || []).length} segments` : "(none)");
@@ -269,6 +269,15 @@ const bodyCount = (page) => page.evaluate(() => new Promise((res) => {
   chk(after < before / 100, "legacy inline text moves out of localStorage", `${before} chars -> ${after}`);
   const meta = await p.textContent(".saved-item__meta").catch(() => "");
   chk(/900 segments/.test(meta || ""), "migrated text still reports its segment count", JSON.stringify((meta || "").trim().slice(0, 50)));
+  /* Release 480: the card gives the text's words, counted once from
+     the body and kept on the record, where it gave "KB". 900 segments
+     of "Legacy segment N." and one run of x's are 3 words and 1. */
+  await p.waitForFunction(() => /words/.test((document.querySelector(".saved-item__size") || {}).textContent || ""), null, { timeout: 30000 }).catch(() => {});
+  const size = ((await p.textContent(".saved-item__size").catch(() => "")) || "").trim();
+  chk(size === "3,600 words", "a text saved before words were counted has them counted on its card", JSON.stringify(size));
+  chk(!/\bKB\b/.test((await p.textContent(".saved-item")) || ""), "…and no card says KB");
+  const kept = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0].words);
+  chk(kept === 3600, "…and the count is kept on the record, so it is worked out once", String(kept));
   // And it must still be typeable at the segment it was left on.
   await p.goto(B + "/practice/?mode=custom&custom=c_legacy&seg=700", { waitUntil: "domcontentloaded" });
   await p.waitForSelector(".tt-char", { timeout: 30000 });
@@ -332,6 +341,261 @@ const bodyCount = (page) => page.evaluate(() => new Promise((res) => {
   }));
   chk(after === 0, "wipe removed the IndexedDB body too", `${after} left`);
   await p.close();
+}
+
+// ══ Release 480: safe keeping ═══════════════════════════════════
+const fresh = async (init) => {
+  const ctx = await b.newContext({ viewport: { width: 1366, height: 900 }, serviceWorkers: "block" });
+  if (init) await ctx.addInitScript(init);
+  const p = await ctx.newPage();
+  p.on("pageerror", (e) => console.log("  PAGEERROR(480):", String(e).slice(0, 160)));
+  await p.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+  await p.waitForSelector(".saved-item, .stats-empty", { timeout: 30000 }).catch(() => {});
+  await p.evaluate(async () => {
+    localStorage.clear();
+    localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed"));
+    await new Promise((r) => { const q = indexedDB.deleteDatabase("tt-custom"); q.onsuccess = q.onerror = q.onblocked = () => r(); });
+  });
+  await p.reload({ waitUntil: "domcontentloaded" });
+  await p.waitForSelector(".saved-item, .stats-empty", { timeout: 30000 }).catch(() => {});
+  return { ctx, p };
+};
+const savePaste = async (p, title, text) => {
+  const had = await p.locator(".saved-item").count();
+  await p.fill("#paste-title", title);
+  await p.fill("#paste-text", text);
+  await p.click("#paste-save");
+  await p.waitForFunction((n) => document.querySelectorAll(".saved-item").length > n, had, { timeout: 60000 });
+};
+const records = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]"));
+const bodyIds = (p) => p.evaluate(() => new Promise((res) => {
+  const q = indexedDB.open("tt-custom");
+  q.onerror = q.onblocked = () => res(null);
+  q.onsuccess = () => {
+    try {
+      const g = q.result.transaction("segments", "readonly").objectStore("segments").getAllKeys();
+      g.onsuccess = () => { q.result.close(); res(g.result.map(String).sort()); };
+      g.onerror = () => res(null);
+    } catch { res(null); }
+  };
+}));
+const putBody = (p, id) => p.evaluate((id) => new Promise((res, rej) => {
+  const q = indexedDB.open("tt-custom", 1);
+  q.onupgradeneeded = () => { if (!q.result.objectStoreNames.contains("segments")) q.result.createObjectStore("segments", { keyPath: "id" }); };
+  q.onerror = () => rej(q.error);
+  q.onsuccess = () => {
+    const t = q.result.transaction("segments", "readwrite");
+    t.objectStore("segments").put({ id, segments: ["A body with no text to own it."] });
+    t.oncomplete = () => { q.result.close(); res(true); };
+    t.onerror = () => rej(t.error);
+  };
+}), id);
+const PROSE = (word) => Array.from({ length: 40 }, (_, i) => `${word} sentence ${i} has enough plain words in it to be prose.`).join(" ");
+
+// ── 6. Ids: twelve characters, and never one already in use ──────
+{
+  const { ctx, p } = await fresh();
+  await savePaste(p, "First", PROSE("First"));
+  await savePaste(p, "Second", PROSE("Second"));
+  const recs = await records(p);
+  chk(recs.length === 2 && recs.every((r) => /^c_[a-z0-9]{12}$/.test(r.id)) && recs[0].id !== recs[1].id,
+    "a saved text's id is c_ and twelve letters or digits", JSON.stringify(recs.map((r) => r.id)));
+  chk(recs.every((r) => typeof r.words === "number" && r.words > 100), "a new text's record keeps its word count", JSON.stringify(recs.map((r) => r.words)));
+  const size = ((await p.textContent(".saved-item__size")) || "").trim();
+  chk(/^[\d,]+ words$/.test(size) && size === `${recs[0].words.toLocaleString("en-US")} words`, "…and its card gives it in words", JSON.stringify(size));
+  const clash = await p.evaluate(async () => {
+    const m = await import("/assets/js/engine/custom-text.js");
+    const draws = ["aaaaaaaaaaaa", "aaaaaaaaaaaa", "bbbbbbbbbbbb"];
+    let n = 0;
+    const id = m.newTextId(new Set(["c_aaaaaaaaaaaa"]), () => draws[n++]);
+    const many = new Set(Array.from({ length: 2000 }, () => m.newTextId(new Set())));
+    return { id, n, many: many.size };
+  });
+  chk(clash.id === "c_bbbbbbbbbbbb" && clash.n === 3, "an id already in use is drawn again, never handed out", JSON.stringify(clash));
+  chk(clash.many === 2000, "2,000 ids from the browser's random source are all different", String(clash.many));
+  await ctx.close();
+}
+
+// ── 7. Every write is checked: a refused change says so ──────────
+{
+  const { ctx, p } = await fresh();
+  await savePaste(p, "Kept title", PROSE("Checked"));
+  const before = await records(p);
+  const bodiesBefore = await bodyIds(p);
+  // From here the browser refuses every write to the list of texts.
+  await p.evaluate(() => {
+    const real = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (k === "tt:custom-texts") throw new DOMException("full", "QuotaExceededError");
+      return real.call(this, k, v);
+    };
+  });
+  const toastText = async () => ((await p.textContent("#toast")) || "").replace(/\s+/g, " ").trim();
+
+  await p.click('[data-action="rename"]');
+  await p.fill('[data-action="rename-field"]', "A new title");
+  await p.click('[data-action="rename-save"]');
+  let t = await toastText();
+  chk(/^The new title was not kept\. This browser would not save it/.test(t) && /Delete a text you no longer need, then try again\.$/.test(t),
+    "a rename the browser refuses says what happened and what to do", JSON.stringify(t.slice(0, 120)));
+  chk(!/Renamed to/.test(t) && ((await p.textContent(".saved-item__title")) || "").trim() === "Kept title", "…and the card keeps the title that is stored");
+
+  await p.keyboard.press("Escape");
+  await p.click('[data-action="pin"]');
+  t = await toastText();
+  chk(/^The change to the lessons page was not kept\./.test(t), "Save as lesson, refused, says so", JSON.stringify(t.slice(0, 90)));
+  chk(!(await p.locator(".saved-item.is-pinned").count()), "…and the card is not marked as a lesson");
+
+  await p.click('[data-action="play"]');
+  await p.click('[data-play="start"]');
+  await p.waitForTimeout(400);
+  const playErr = ((await p.textContent('[data-play="error"]')) || "").trim();
+  chk(/^The word test's setup was not kept\./.test(playErr) && /\/custom\/$/.test(new URL(p.url()).pathname),
+    "a word test whose setup was refused says so and does not start", JSON.stringify(playErr.slice(0, 80)));
+
+  await p.click('[data-action="delete"]');
+  await confirmOk(p);
+  await p.waitForTimeout(400);
+  t = await toastText();
+  chk(/^The text was not deleted, and is still here\./.test(t), "a delete the browser refuses says the text is still there", JSON.stringify(t.slice(0, 90)));
+  const after = await records(p);
+  const bodiesAfter = await bodyIds(p);
+  chk(after.length === 1 && after[0].title === before[0].title && !after[0].forLesson && !after[0].play, "the stored record is as it was", JSON.stringify(after[0] && after[0].title));
+  chk(JSON.stringify(bodiesAfter) === JSON.stringify(bodiesBefore) && bodiesAfter.length === 1, "…and the body was not deleted under a text still on the list", JSON.stringify(bodiesAfter));
+  chk((await p.locator(".saved-item").count()) === 1, "…and its card is still on the page");
+
+  // The place, on the practice page.
+  await p.evaluate(() => { Storage.prototype.setItem = Object.getPrototypeOf(localStorage).setItem; });
+  await ctx.close();
+}
+{
+  const { ctx, p } = await fresh();
+  await savePaste(p, "Long enough", Array.from({ length: 60 }, (_, i) => `Place sentence ${i} is here so the text has more than one segment.`).join(" "));
+  const id = (await records(p))[0].id;
+  await p.goto(B + `/practice/?mode=custom&custom=${id}&seg=0`, { waitUntil: "domcontentloaded" });
+  await p.waitForSelector(".tt-char", { timeout: 30000 });
+  const said = await p.evaluate(async () => {
+    const m = await import("/assets/js/engine/custom-text.js");
+    const real = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (k === "tt:custom-texts") throw new DOMException("full", "QuotaExceededError");
+      return real.call(this, k, v);
+    };
+    const id = JSON.parse(localStorage.getItem("tt:custom-texts"))[0].id;
+    const refused = m.setSegProgress(id, 3);
+    Storage.prototype.setItem = real;
+    const ok = m.setSegProgress(id, 2);
+    return { refused, ok, lastSeg: JSON.parse(localStorage.getItem("tt:custom-texts"))[0].lastSeg, msg: m.notKept("Your place in this text") };
+  });
+  chk(said.refused === false && said.ok === true && said.lastSeg === 2, "keeping the place answers whether the browser took it", JSON.stringify(said));
+  chk(/^Your place in this text was not kept\. /.test(said.msg), "…and the practice page has a sentence for when it did not");
+  await ctx.close();
+}
+
+// ── 8. Ownerless bodies: deleted, but only on the second look ────
+{
+  const { ctx, p } = await fresh();
+  await savePaste(p, "Owned", PROSE("Owned"));
+  const owned = (await records(p))[0].id;
+  await putBody(p, "c_ownerless001");
+  await p.reload({ waitUntil: "domcontentloaded" });
+  await p.waitForSelector(".saved-item", { timeout: 30000 });
+  await p.waitForFunction(() => !!localStorage.getItem("tt:custom-ownerless"), null, { timeout: 15000 }).catch(() => {});
+  let ids = await bodyIds(p);
+  let note = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-ownerless") || "null"));
+  chk(ids.includes("c_ownerless001") && ids.includes(owned), "a body no text owns is NOT deleted the first time it is seen", JSON.stringify(ids));
+  chk(!!note && typeof note.c_ownerless001 === "number" && !(owned in note), "…its first sighting is written down, and an owned body is not on the note", JSON.stringify(note));
+
+  // Seen an hour ago: still too soon. A save in another tab may be between its two writes.
+  await p.evaluate(() => localStorage.setItem("tt:custom-ownerless", JSON.stringify({ c_ownerless001: Date.now() - 3600 * 1000 })));
+  await p.reload({ waitUntil: "domcontentloaded" });
+  await p.waitForSelector(".saved-item", { timeout: 30000 });
+  await p.waitForTimeout(800);
+  ids = await bodyIds(p);
+  chk(ids.includes("c_ownerless001"), "an hour later it is still kept", JSON.stringify(ids));
+
+  // A body noted two days ago that has since got its text is left alone.
+  await putBody(p, "c_claimed00001");
+  await p.evaluate(() => {
+    const two = Date.now() - 2 * 24 * 3600 * 1000;
+    localStorage.setItem("tt:custom-ownerless", JSON.stringify({ c_ownerless001: two, c_claimed00001: two }));
+    const list = JSON.parse(localStorage.getItem("tt:custom-texts"));
+    list.push({ id: "c_claimed00001", title: "Claimed", createdAt: new Date().toISOString(), bytes: 30, segCount: 1, lastSeg: 0, meta: null, words: 7 });
+    localStorage.setItem("tt:custom-texts", JSON.stringify(list));
+  });
+  await p.reload({ waitUntil: "domcontentloaded" });
+  await p.waitForSelector(".saved-item", { timeout: 30000 });
+  await p.waitForFunction(() => new Promise((res) => {
+    const q = indexedDB.open("tt-custom");
+    q.onsuccess = () => { const g = q.result.transaction("segments").objectStore("segments").getAllKeys(); g.onsuccess = () => { q.result.close(); res(!g.result.includes("c_ownerless001")); }; };
+    q.onerror = () => res(false);
+  }), null, { timeout: 15000 }).catch(() => {});
+  ids = await bodyIds(p);
+  note = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-ownerless") || "null"));
+  chk(!ids.includes("c_ownerless001"), "a day or more after the first sighting, the ownerless body is deleted", JSON.stringify(ids));
+  chk(ids.includes(owned) && ids.includes("c_claimed00001"), "…and every body a text owns is kept, one that was once on the note included", JSON.stringify(ids));
+  chk(!!note && !("c_ownerless001" in note) && !("c_claimed00001" in note), "…and the note is cleared of both", JSON.stringify(note));
+  await ctx.close();
+}
+
+// ── 9. A file too large is refused before any of it is read ──────
+{
+  const { ctx, p } = await fresh();
+  const out = await p.evaluate(async () => {
+    const m = await import("/assets/js/engine/import-formats.js");
+    let read = 0;
+    const fake = (name, type, size) => {
+      const f = new File(["a few words"], name, { type });
+      Object.defineProperty(f, "size", { value: size });
+      f.arrayBuffer = () => { read++; return Promise.resolve(new ArrayBuffer(0)); };
+      return f;
+    };
+    const drop = (f) => {
+      const zone = document.querySelector("#uploader") || document.querySelector(".uploader");
+      const dt = { files: [f], types: ["Files"], items: [] };
+      const ev = new Event("drop", { bubbles: true, cancelable: true });
+      Object.defineProperty(ev, "dataTransfer", { value: dt });
+      zone.dispatchEvent(ev);
+    };
+    drop(fake("war.txt", "text/plain", 61_200_000));
+    await new Promise((r) => setTimeout(r, 300));
+    const text = document.querySelector("#import-status-text").textContent.trim();
+    drop(fake("scan.pdf", "application/pdf", 310_000_000));
+    await new Promise((r) => setTimeout(r, 300));
+    const pdf = document.querySelector("#import-status-text").textContent.trim();
+    return {
+      text, pdf, read,
+      box: document.querySelector("#paste-text").value,
+      fits: [m.fileTooLarge("a.txt", "text/plain", 48_000_000), m.fileTooLarge("a.pdf", "application/pdf", 100_000_000), m.fileTooLarge("a.epub", "", 60_000_000)],
+      over: [!!m.fileTooLarge("a.md", "", 48_000_001), !!m.fileTooLarge("a.docx", "", 100_000_001), !!m.fileTooLarge("notes", "text/plain", 50_000_000)],
+    };
+  });
+  chk(out.text === "This file is 61.2 MB, and a text file over 48 MB holds more than one text can keep. Split it into smaller files, or paste the part you want.",
+    "a text file past 48 MB is refused with its size and the limit", JSON.stringify(out.text));
+  chk(out.pdf === "This file is 310 MB, and the largest file this page can read is 100 MB. Save the part you want as a smaller file, or paste the text instead.",
+    "a PDF past 100 MB is refused with its size and the limit", JSON.stringify(out.pdf));
+  chk(out.read === 0 && out.box === "", "…and neither was read: not one byte", `read=${out.read}`);
+  chk(out.fits.every((x) => x === "") && out.over.every(Boolean), "a file at the limit is read, and one byte past it is not", JSON.stringify([out.fits, out.over]));
+  await ctx.close();
+}
+
+// ── 10. The browser is asked to keep the storage, after a save ───
+{
+  const { ctx, p } = await fresh(() => {
+    window.__persist = 0;
+    try {
+      Object.defineProperty(navigator, "storage", { configurable: true, value: {
+        persisted: () => Promise.resolve(false),
+        persist: () => { window.__persist++; return Promise.resolve(true); },
+        estimate: () => Promise.resolve({ usage: 0, quota: 1e9 }),
+      } });
+    } catch {}
+  });
+  chk((await p.evaluate(() => window.__persist)) === 0, "opening the page asks the browser for nothing");
+  await savePaste(p, "Keep me", PROSE("Keep"));
+  await p.waitForFunction(() => window.__persist > 0, null, { timeout: 10000 }).catch(() => {});
+  chk((await p.evaluate(() => window.__persist)) === 1, "after a save, the browser is asked once to keep the site's storage", String(await p.evaluate(() => window.__persist)));
+  await ctx.close();
 }
 
 await b.close();

@@ -19,7 +19,7 @@
 
 import { parseBytes, pdfPagesToText, FORMAT_NAME } from "./import-parsers.js";
 import { reflowText, reflowNotes } from "./reflow.js";
-import { buildRecord, sanitizeReport, ocrNoiseReport } from "./custom-text.js";
+import { buildRecord, sanitizeReport, ocrNoiseReport, countWords } from "./custom-text.js";
 import { detectChapters, FULL_TEXT_TITLE, OPENING_TITLE } from "./chapter-detect.js";
 
 /* A file, as bytes (or a PDF already read into pages on the page). */
@@ -175,7 +175,3 @@ function frontMatter(content, found) {
   return { chars: at, sample: sample.length > 140 ? sample.slice(0, 140).replace(/\s+\S*$/, "") + "…" : sample, length: sample.length };
 }
 
-function countWords(s) {
-  const m = String(s || "").match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu);
-  return m ? m.length : 0;
-}

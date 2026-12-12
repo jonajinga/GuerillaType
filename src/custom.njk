@@ -29,7 +29,7 @@ description: "Type your own texts: paste a chapter, or add a Word, EPUB, PDF, Ma
       <button type="button" class="btn btn--small uploader__browse" id="uploader-browse">{% inlineSvg "file-plus" %}Choose a file</button>
       <span class="uploader__hint" id="uploader-hint">Plain text, Word, OpenDocument, RTF, Markdown, web page, EPUB or PDF. Or drop a file on the box.</span>
     </div>
-    <input class="uploader__file" id="uploader-file" type="file" tabindex="-1" aria-hidden="true" accept=".txt,.text,.md,.markdown,.docx,.odt,.rtf,.html,.htm,.xhtml,.epub,.pdf,text/plain,text/markdown,text/html,application/rtf,application/epub+zip,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text">
+    <input class="uploader__file" id="uploader-file" type="file" tabindex="-1" aria-hidden="true" accept=".txt,.text,.md,.markdown,.docx,.odt,.rtf,.html,.htm,.xhtml,.epub,.pdf,.json,application/json,text/plain,text/markdown,text/html,application/rtf,application/epub+zip,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text">
     <p class="uploader__over" aria-hidden="true">Drop the file to read it</p>
   </div>
 
@@ -162,6 +162,12 @@ description: "Type your own texts: paste a chapter, or add a Word, EPUB, PDF, Ma
 </section>
 
 <h2>Saved texts</h2>
+{# Every text in one file (release 481). Shown when there is a text to
+   save; the Add box above reads the file back. #}
+<div class="saved-tools" id="saved-tools" hidden>
+  <button type="button" class="btn btn--small" id="export-all">{% inlineSvg "download" %}Export all</button>
+  <span class="saved-tools__hint">One file with every text and your place in each. Add the file above to bring them back.</span>
+</div>
 <div id="saved-list" class="saved-list"></div>
 
 
