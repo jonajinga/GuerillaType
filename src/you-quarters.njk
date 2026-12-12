@@ -1,10 +1,10 @@
 ---js
 {
-  layout: "layouts/world.njk",
-  title: "Your quarters",
+  layout: "layouts/base.njk",
+  title: "Your room",
   description: "A place of your own that grows in five steps as you practice, furnished with things you buy with GuerillaCoin.",
   pageSlug: "you-quarters",
-  permalink: "/you/quarters/",
+  permalink: "/you/room/",
   noindex: true,
   eleventyExcludeFromCollections: true,
   hideBreadcrumbs: true,
@@ -24,21 +24,16 @@
     approved drawings' own code (assets/js/quarters/art) and places its
     buttons from quarters/spots.js. -#}
 {% import "partials/you/macros.njk" as you %}
-<div class="quarters-page" data-quarters>
-  <h1 class="visually-hidden" id="you-title" tabindex="-1">Your quarters</h1>
-  <p id="account-error" class="you-notice qnotice" data-kind="error" role="alert" hidden></p>
-  <p id="account-status" class="you-notice qnotice" role="status" hidden></p>
+{% import "partials/apple.njk" as apple %}
+<div class="you-page quarters-page" data-quarters>
+  {% call apple.title("Your room", { back: "You", backHref: "/menu/you/", id: "you-title", tabindex: true, cls: "quarters-title", info: { label: "How your room works", guide: "guerillacoin", opens: "quarters-help" } }) -%}
+    <button type="button" class="btn btn--small quarters-listview" aria-pressed="false" data-quarters-listview>List view</button>
+  {%- endcall %}
+  <p id="account-error" class="you-notice" data-kind="error" role="alert" hidden></p>
+  <p id="account-status" class="you-notice" role="status" hidden></p>
   <p class="visually-hidden" id="quarters-status" role="status" aria-live="polite"></p>
-  <p class="visually-hidden" data-quarters-step>Your quarters</p>
 
-  {#- The stage is the whole window (plans/world-town.md, section 5): the
-      outside fitted whole and centered on its ground, the inside covering
-      it. Its controls float over it as real buttons, outside the room's
-      own element (the room is the only role="application"). -#}
-  {#- Leave is first after the skip link, then the stage, then the rest of the controls (plans/world-town.md, "Focus and screen
-      readers"). It floats at the top left; the bar leaves room for it. -#}
-  <a class="btn btn--small btn--icon qbar__leave" href="/menu/you/" data-quarters-leave aria-label="Leave" data-tip="Leave" data-tip-quiet>{% inlineSvg "chevron-left" %}</a>
-  <div class="qscene" id="stage" tabindex="-1" data-quarters-scene data-view="outside">
+  <div class="qscene" data-quarters-scene data-view="outside">
     <div class="qscene__stage">
       <div class="qscene__view qscene__view--outside qart" data-quarters-outside role="group" aria-label="Outside" tabindex="-1">
         <div class="qscene__art" data-quarters-outside-art></div>
@@ -48,35 +43,15 @@
         <div class="qscene__art" data-quarters-art></div>
         <div class="qscene__spots" data-quarters-spots></div>
       </div>
+      {#- The note of what just happened, shown as the site's toast with the
+          scene; the words are said by #quarters-status above. -#}
+      <p class="toast qscene__toast" data-quarters-toast aria-hidden="true" hidden><svg class="icon toast__mark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span class="toast__text"></span></p>
     </div>
-  </div>
-
-  <div class="qbar" data-quarters-bar>
-    <div class="qbar__top">
-      <button type="button" class="btn btn--small btn--icon qscene__out" data-quarters-out aria-label="Step outside" data-tip="Step outside" data-tip-quiet hidden>{% inlineSvg "door-open" %}</button>
-      <div class="menu-anchor qbar__more">
-        <button type="button" class="btn btn--small btn--icon" id="quarters-more" aria-expanded="false" aria-controls="quarters-more-menu" aria-haspopup="true" aria-label="More" data-tip="More" data-tip-quiet>{% inlineSvg "ellipsis" %}</button>
-        <div class="more-menu qmenu" id="quarters-more-menu" role="group" aria-label="More" hidden data-quarters-more-menu>
-          <div class="qmenu__group" data-quarters-tools></div>
-          <div class="qmenu__group" data-quarters-menu-room-rows></div>
-          <button type="button" class="more-menu__item" data-quarters-look-open hidden>Look around</button>
-          <button type="button" class="more-menu__item" data-quarters-room-open hidden aria-haspopup="true"><span data-quarters-room-name>Room: Whole house</span></button>
-          <button type="button" class="more-menu__item" data-quarters-turn="-1" aria-label="Turn left" hidden>Turn left</button>
-          <button type="button" class="more-menu__item" data-quarters-turn="1" aria-label="Turn right" hidden>Turn right</button>
-          <button type="button" class="more-menu__item" aria-pressed="false" data-quarters-spots-toggle><span class="more-menu__label">Hide spots</span><span class="more-menu__check" aria-hidden="true">{% inlineSvg "check" %}</span></button>
-          <button type="button" class="more-menu__item" aria-pressed="false" data-quarters-listview><span class="more-menu__label">List view</span><span class="more-menu__check" aria-hidden="true">{% inlineSvg "check" %}</span></button>
-          <button type="button" class="more-menu__item" data-opens="quarters-help" aria-haspopup="dialog">How quarters work</button>
-          <button type="button" class="more-menu__item" data-quarters-fullscreen hidden>Full screen</button>
-        </div>
-        <div class="more-menu qmenu qmenu--pick" id="quarters-pick" role="group" aria-label="Look around" hidden data-quarters-pick></div>
-      </div>
-    </div>
-    {#- No step, no coins and no caption over the room (the owner, December 10, 2026: "There is entirely too much text"): the
-        step is said to a screen reader alone, what the gorilla is beside is said in the live regions, the coins are the
-        Supply Depot's, and how the room works is in How quarters work, in More. -#}
-    <div class="qbar__foot">
-      <div class="qbar__carry" data-quarters-carry></div>
-      <p class="qscene__describe qbar__describe" id="quarters-describe" hidden></p>
+    <div class="qscene__bar">
+      <button type="button" class="btn btn--small qscene__out" data-quarters-out hidden>{% inlineSvg "chevron-left" %}<span>Step outside</span></button>
+      <p class="qscene__step" data-quarters-step>Your room</p>
+      <div class="qscene__tools" data-quarters-tools></div>
+      <button type="button" class="btn btn--small btn--icon qscene__spots-btn" aria-pressed="false" data-quarters-spots-toggle data-tip="Hide spots" data-tip-quiet>{% inlineSvg "eye-off" %}<span class="visually-hidden">Hide spots</span></button>
     </div>
   </div>
 
@@ -103,15 +78,15 @@
 
     <div class="glist__group">
       <div class="glist__rows">
-        <a class="glist__row" href="/you/depot/#quarters">
-          <span class="glist__label">Supply Depot</span>
+        <a class="glist__row" href="/you/shop/#quarters">
+          <span class="glist__label">Shop</span>
           <span class="glist__value" data-quarters-balance>Buy things</span>
           <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
         </a>
       </div>
     </div>
   </div>
-  <noscript><p class="lib-empty">Your quarters need JavaScript: they are worked out in your browser.</p></noscript>
+  <noscript><p class="lib-empty">Your room needs JavaScript: it is worked out in your browser.</p></noscript>
 
   {#- The next step, from its scaffolding: what it needs, and Build. -#}
   <dialog class="sheet dialog quarters-sheet" id="quarters-next-sheet" aria-labelledby="quarters-next-sheet-title">
@@ -160,7 +135,7 @@
     <div class="sheet__body">
       <div class="qsheet__main" data-q-main>
         <fieldset class="quarters-sheet__set">
-          <legend class="visually-hidden" data-quarters-look-legend>How your quarters look</legend>
+          <legend class="visually-hidden" data-quarters-look-legend>How your room looks</legend>
           <div class="qgrid qgrid--scene" data-quarters-look-choices></div>
         </fieldset>
         <p class="qsheet__note" data-quarters-look-note role="status"></p>
@@ -249,25 +224,20 @@
     </div>
   </dialog>
   <template id="quarters-marks"><span data-mark="coin">{{ depotArt.coin(16) | safe }}</span></template>
-  {#- How quarters work is said here only (release 258, the quiet pass,
+  {#- How your room works is said here only (release 258, the quiet pass,
       plans/quiet.md): List view keeps no note of its own. -#}
   {%- set quartersHelp = [
-    ["Your quarters", "A place of your own that grows in five steps. Nothing in it changes how the site works."],
+    ["Your room", "A place of your own that grows in five steps. Nothing in it changes how the site works."],
     ["The steps", "The Tent comes with your first run. Each later step takes coins and practice, as its scaffolding shows."],
     ["Never lost", "A missed day never takes a step away, and coins are spent once, when you build."],
-    ["Arranging", "Turn on Arrange in More. Press a thing to hold it and press where it goes, or drag it there. Green squares fit, and red ones do not."],
-    ["Keys", "Arrow keys or WASD walk, or press the floor. E picks up, N chooses the next thing, R turns it, Enter sets it down, Escape puts it back, and L looks around."],
-    ["Spots", "Outside, each place opens when you press it. Hide spots, in More, takes away the dots."],
-    ["Things", "The Supply Depot sells things for each place at 50, 150 or 400 coins. The desk holds a keyboard you own."],
+    ["Spots", "Hide spots, under the picture, takes away the dots over its places. Each place still opens when you press it."],
+    ["Things", "The Shop sells things for each place at 50, 150 or 400 coins. Each place but Art holds one thing, and the desk holds a keyboard you own."],
     ["Pets", "Build the Hut to choose a first pet, free. A pet sleeps at night and never needs feeding."],
-    ["Kinds", "Twelve more kinds are in the Supply Depot, and two are earned. Changing kind keeps every step."],
-    ["The trophy shelf", "Your achievements stand on it, as many as your step holds: 1, 3, 4, 6 or 8."],
-    ["The desk lamp", "It is lit on a day you typed, and dark on a day you did not."],
-    ["Country flag", "The country flag you wear in your picture flies at your quarters, free. Choose Nothing to take it down."],
+    ["Kinds", "Twelve more kinds are in the Shop, and two are earned. Changing kind keeps every step and every thing in place."],
     ["Art", "From the Hut, the place under your picture holds art: the site's pictures you choose, in a frame, changing as often as you say."]
   ] %}
-  {%- if site.accounts.enabled %}{% set quartersHelp = quartersHelp.concat([["Your devices", "Signed in, your quarters reach your other devices with your profile."]]) %}{% else %}{% set quartersHelp = quartersHelp.concat([["Kept here", "Your quarters stay in this browser, with your profile."]]) %}{% endif %}
-  {{ you.help("quarters-help", "How quarters work", quartersHelp, "quarters-about", "guerillacoin") }}
+  {%- if site.accounts.enabled %}{% set quartersHelp = quartersHelp.concat([["Your devices", "Signed in, your room reaches your other devices with your profile."]]) %}{% else %}{% set quartersHelp = quartersHelp.concat([["Kept here", "Your room stays in this browser, with your profile."]]) %}{% endif %}
+  {{ you.help("quarters-help", "How your room works", quartersHelp, "quarters-about", "guerillacoin") }}
 </div>
 {% include "partials/you/item-sheet.njk" %}
 <script type="module" src="/assets/js/pages/quarters-page.js?v={{ cssVersion }}"></script>

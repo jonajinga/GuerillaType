@@ -15,7 +15,7 @@
      builds  "both" (default), "on" or "off": the builds the page is in
              (on: with accounts) */
 export const SHOTS = [
-  { name: "depot", url: "/you/depot/", sizes: ["phone", "computer"] },
+  { name: "depot", url: "/you/shop/", sizes: ["phone", "computer"] },
   { name: "missions", url: "/you/missions/", sizes: ["phone", "computer"] },
   { name: "practice", url: "/", sizes: ["phone", "computer"] },
   { name: "lessons", url: "/lessons/", sizes: ["phone", "computer"] },

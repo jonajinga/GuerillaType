@@ -495,4 +495,4 @@ function slotsOverlay() {
   }
   return s;
 }
-export const room = (o = {}) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label || "Your quarters, inside"}">${roomBody(o)}</svg>`;
+export const room = (o = {}) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label || "Your room, inside"}">${roomBody(o)}</svg>`;

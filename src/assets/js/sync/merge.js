@@ -64,7 +64,7 @@ import { mergeDepot, emptyDepot, KITS_MAX } from "../engine/depot.js";
 import { GAME_FIELDS } from "../engine/missions.js";
 import { AIM_IDS } from "../engine/coach/kinds.js";
 import { TALLY_FIELDS } from "../engine/run-counts.js";
-import { DEEP_PREFERENCES, WHOLE_PARTS } from "../engine/pref-depth.js";
+import { DEEP_PREFERENCES, DROPPED_PARTS } from "../engine/pref-depth.js";
 import { cleanKeyboard } from "../keyboards/build.js";
 import { capWorks, mergePast, isWorkKey, parseChapterKey } from "../engine/work-stats.js";
 import { KEYED_LISTS, listOf, wholeOf, mergeKeyedList } from "../engine/keyed-lists.js";
@@ -505,11 +505,13 @@ export function mergeDeep(k, va, vb, tsA, tsB, ts) {
   const out = {};
   for (const sub of keysOf(A, B)) {
     const p1 = k + "." + sub;
+    /* a part the site no longer has (engine/pref-depth.js DROPPED_PARTS, the arrangement of the old room) is not carried, and
+       its times go with it */
+    if (DROPPED_PARTS.includes(p1)) { for (const x of Object.keys(ts)) if (x === p1 || x.startsWith(p1 + ".")) delete ts[x]; continue; }
     const sa = sub in A, sb = sub in B;
     const ea = str(SA[p1]), eb = str(SB[p1]);
     const fa = ea || (sa ? ta : ""), fb = eb || (sb ? tb : "");
-    /* a part settled whole (engine/pref-depth.js WHOLE_PARTS, the layout inside) is one value with one stamp */
-    const deep = !WHOLE_PARTS.includes(p1) && (isMap(A[sub]) || !sa) && (isMap(B[sub]) || !sb);
+    const deep = (isMap(A[sub]) || !sa) && (isMap(B[sub]) || !sb);
     if (deep) {
       const la = isMap(A[sub]) ? A[sub] : {}, lb = isMap(B[sub]) ? B[sub] : {};
       const m = {};
@@ -521,6 +523,16 @@ export function mergeDeep(k, va, vb, tsA, tsB, ts) {
         if (pick.has) m[leaf] = pick.v;
         const t = later2(ga, gb);
         if (t) ts[p2] = t; else delete ts[p2];
+      }
+      /* The time of a place that is empty on both sides travels too (a clearing, as the fresh start of December 11, 2026
+         stamps every place, engine/pref-depth.js freshQuarters): otherwise a device that never held it would forget when
+         it was cleared, and a third device with an older copy could bring it back. */
+      for (const x of new Set([...Object.keys(SA), ...Object.keys(SB)])) {
+        if (!x.startsWith(p1 + ".")) continue;
+        const leaf = x.slice(p1.length + 1);
+        if (leaf.includes(".") || leaf in la || leaf in lb) continue;
+        const t = later2(str(SA[x]), str(SB[x]));
+        if (t) ts[x] = t;
       }
       out[sub] = m;
       const t = later2(fa, fb);

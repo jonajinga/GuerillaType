@@ -1,24 +1,12 @@
 #!/usr/bin/env node
-/* The panels (plans/world-town.md, section 3, "Panels"): the Supply Depot (with its Keyboards and Quarters parts), Your
-   cache, the Trading Post and Missions, each made to mount anywhere: mount(el, opts) in src/assets/js/panels/, with the
-   page's own script a thin wrapper that mounts it on the page.
+/* The panels: the Supply Depot (with its Keyboards and Quarters parts), Your cache, the Trading Post and Missions. Each is
+   mount(el, opts) in src/assets/js/panels/, with the page's own script a thin wrapper that mounts it on the page.
 
    The node half reads the files: each panel exports mount; no panel reads location.hash (its page's script reads it and
    passes what it means as an option); and each page's script mounts its panel.
 
-   The browser half serves the built site with a test page that is not part of it (scripts/fixtures/panels/page.js) at
-   /panels-gate/, on its own port, only while it runs. For each panel the test page opens a sheet, a <dialog>, and:
-
-     Mounts in the sheet        mount(el, { compact: true }) fetches the panel's page once, copies its markup in, and
-                                shows its main content, with the page's title block hidden
-     Leaves nothing behind      every listener, interval and observer added from the mount on is gone after destroy():
-                                on the window, the document, a media query, or any node still in the page; and the sheet
-                                is empty again
-     Mounts again               a second mount after a destroy shows the main content again
-     Mounts twice               a mount on an element that already holds the panel destroys the first: one copy, and
-                                after its destroy nothing is left either
-     Its own page               the page itself still mounts its panel on its own markup, with its title
-     No console errors
+   The browser half serves the built site on its own port, only while it runs, and opens each panel's page: the page
+   shows its title and its main content (the Trading Post only with accounts), with no console errors.
 
    The Trading Post is built only with accounts: without them, the gate checks it is absent and leaves it out.
    Both builds (release-check BOTH_BUILDS); run it against each build's _site. Needs a built site.
@@ -32,7 +20,7 @@ import { dirname, extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const SITE = join(ROOT, "_site"), FIXTURE = join(ROOT, "scripts", "fixtures", "panels");
+const SITE = join(ROOT, "_site");
 const PORT = Number(process.env.PORT) || 8894;
 const ACCOUNTS = process.env.GT_ACCOUNTS === "1";
 
@@ -43,11 +31,11 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8");
 /* Each panel: its page, its page's script, its own element, and what its main content is. The Cache shows the part last
    chosen in this visit, which the Depot shares, so any part's items or its empty line count. */
 const PANELS = [
-  { name: "depot", page: "/you/depot/", script: "depot-page.js", root: "[data-depot]", main: '[data-depot-panel="you"] [data-depot-catalog] .depot-sec' },
-  { name: "depot-keyboards", page: "/you/depot/", script: "depot-page.js", root: "[data-depot]", main: '[data-depot-panel="keyboards"] [data-depot-keyboards] .depot-sec' },
-  { name: "depot-quarters", page: "/you/depot/", script: "depot-page.js", root: "[data-depot]", main: '[data-depot-panel="quarters"] [data-depot-quarters] .depot-sec' },
-  { name: "cache", page: "/you/cache/", script: "cache-page.js", root: "[data-cache]", main: "[data-cache-panel] :is(.cache-items > *, [data-cache-empty], .cache-note)" },
-  { name: "trading-post", page: "/you/trading-post/", script: "trading-post-page.js", root: "[data-trading]", main: "[data-trading] :is(.trading-list, [data-trading-way-rows], #account-signed-out)", accounts: true },
+  { name: "depot", page: "/you/shop/", script: "depot-page.js", root: "[data-depot]", main: '[data-depot-panel="you"] [data-depot-catalog] .depot-sec' },
+  { name: "depot-keyboards", page: "/you/shop/", script: "depot-page.js", root: "[data-depot]", main: '[data-depot-panel="keyboards"] [data-depot-keyboards] .depot-sec' },
+  { name: "depot-quarters", page: "/you/shop/", script: "depot-page.js", root: "[data-depot]", main: '[data-depot-panel="quarters"] [data-depot-quarters] .depot-sec' },
+  { name: "cache", page: "/you/items/", script: "cache-page.js", root: "[data-cache]", main: "[data-cache-panel] :is(.cache-items > *, [data-cache-empty], .cache-note)" },
+  { name: "trading-post", page: "/you/trades/", script: "trading-post-page.js", root: "[data-trading]", main: "[data-trading] :is(.trading-list, [data-trading-way-rows], #account-signed-out)", accounts: true },
   { name: "missions", page: "/you/missions/", script: "missions-page.js", root: "[data-missions]", main: '[data-missions-tasks="daily"] > li' },
 ];
 
@@ -68,30 +56,20 @@ for (const s of [...new Set(PANELS.map((p) => p.script))]) {
 }
 
 /* ================= the browser half ================= */
-if (!existsSync(join(SITE, "you", "depot", "index.html"))) {
+if (!existsSync(join(SITE, "you", "shop", "index.html"))) {
   console.log("\n  No built site in _site: build it first (npm run build). The browser half needs it.");
   console.log(`\n${pass} passed, ${fail + 1} failed`);
   process.exit(1);
 }
-const built = existsSync(join(SITE, "you", "trading-post", "index.html"));
+const built = existsSync(join(SITE, "you", "trades", "index.html"));
 console.log("\nThe builds");
-chk(built === ACCOUNTS, ACCOUNTS ? "the Trading Post is built with accounts" : "the Trading Post is not built without accounts");
+chk(built === ACCOUNTS, ACCOUNTS ? "Trades is built with accounts" : "Trades is not built without accounts");
 
-/* The test page: the depot page's head (its stylesheets and, with accounts, the service's address), an empty body, and the
-   test page's script. */
-/* the built page is minified, with no <head> tag: what comes before <body is its head */
-const depotHtml = readFileSync(join(SITE, "you", "depot", "index.html"), "utf8");
-const head = depotHtml.slice(0, Math.max(0, depotHtml.search(/<body\b/)) || depotHtml.length);
-const keep = [...head.matchAll(/<link\b[^>]*\brel="?stylesheet\b[^>]*>|<meta\b[^>]*\bname="?gt-api\b[^>]*>/g)].map((m) => m[0]).filter((t) => !t.includes("'"));
-const pageHtml = `<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Panels test page</title>
-${keep.join("\n")}
-</head><body><main id="main"></main><script type="module" src="/panels-gate/page.js"></script></body></html>`;
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".ico": "image/x-icon", ".webp": "image/webp" };
 const server = createServer(async (req, res) => {
   try {
     const u = new URL(req.url, "http://x"), p = decodeURIComponent(u.pathname);
-    if (p === "/panels-gate/" || p === "/panels-gate/index.html") { res.writeHead(200, { "content-type": TYPES[".html"] }); return res.end(pageHtml); }
-    let file = p === "/panels-gate/page.js" ? join(FIXTURE, "page.js") : join(SITE, normalize(p).replace(/^(\.\.[/\\])+/, ""));
+    let file = join(SITE, normalize(p).replace(/^(\.\.[/\\])+/, ""));
     if ((await stat(file).catch(() => null))?.isDirectory()) file = join(file, "index.html");
     const body = await readFile(file);
     res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream" });
@@ -99,7 +77,7 @@ const server = createServer(async (req, res) => {
   } catch { res.writeHead(404, { "content-type": "text/plain" }); res.end("not found"); }
 });
 await new Promise((ok, no) => { server.on("error", no); server.listen(PORT, "127.0.0.1", ok); }).catch((e) => {
-  console.log(`  FAIL  could not serve the test page on 127.0.0.1:${PORT}: ${e.code || e.message}`);
+  console.log(`  FAIL  could not serve the site on 127.0.0.1:${PORT}: ${e.code || e.message}`);
   process.exit(1);
 });
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -119,25 +97,6 @@ async function open(ctx, url) {
 }
 try {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1, serviceWorkers: "block" });
-  const page = await open(ctx, "/panels-gate/");
-  await page.waitForFunction(() => window.__panels && window.__panels.ready, null, { timeout: 30000 });
-  for (const p of PANELS) {
-    if (p.accounts && !built) { console.log(`\n${p.name}: built only with accounts, left out`); continue; }
-    console.log(`\n${p.name}, in a sheet`);
-    const r = await page.evaluate(async ([name, main, root]) => {
-      try { return await window.__panels.run(name, main, root); } catch (e) { return { error: String(e && e.stack || e) }; }
-    }, [p.name, p.main, p.root]);
-    if (r.error) { chk(false, "mounts in the sheet", r.error); continue; }
-    chk(r.roots === 1 && r.content > 0, "mounts in the sheet and shows its main content", `${r.content} shown`);
-    chk(r.titleHidden, "compact: the page's title block is hidden");
-    chk(r.left.length === 0, "destroy leaves no listener, interval or observer behind", `${r.added} added; left: ${r.left.join(", ")}`);
-    chk(r.empty, "destroy empties the sheet");
-    chk(r.again > 0, "mounts again after a destroy", `${r.again} shown`);
-    chk(r.twice.roots === 1 && r.twice.content > 0, "a second mount on the same element destroys the first", JSON.stringify(r.twice));
-    chk(r.left2.length === 0 && r.empty2, "and after its destroy nothing is left", r.left2.join(", "));
-  }
-  await page.close();
-
   console.log("\nEach page, mounting its own panel");
   for (const p of PANELS.filter((x, i, a) => a.findIndex((y) => y.page === x.page) === i)) {
     if (p.accounts && !built) continue;

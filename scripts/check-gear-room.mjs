@@ -250,8 +250,8 @@ if (!BASE) {
   const SURFACES = [
     { name: "Your picture: the preview and its name", path: "/you/picture/", sel: "[data-picture-preview]", rank: 0 },
     { name: "You's head", path: "/menu/you/", sel: "[data-you-disc]", rank: 3 },
-    { name: "the Cache's preview", path: "/you/cache/", sel: "[data-cache-preview]", rank: 0 },
-    { name: "the Supply Depot's try-on", path: "/you/depot/", sel: "[data-depot-me]", depot: true },
+    { name: "your items's preview", path: "/you/items/", sel: "[data-cache-preview]", rank: 0 },
+    { name: "the Shop's try-on", path: "/you/shop/", sel: "[data-depot-me]", depot: true },
     ...(ACCOUNTS ? [
       { name: "the picture menu's card", path: "/practice/", sel: "[data-pm-disc]", rank: 3, menu: true },
       { name: "the results card's who typed it", path: "/practice/?mode=words&words=10", sel: ".results__who-pic", rank: 3, run: true },

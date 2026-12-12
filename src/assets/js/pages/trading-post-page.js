@@ -8,7 +8,7 @@ import { mount } from "../panels/trading-post.js";
 export function mountTrading() {
   const el = document.querySelector("[data-trading]");
   if (!el) return;
-  mount(el, { compact: false, hash: location.hash });
+  mount(el, { hash: location.hash });
 }
 
 export default { mountTrading };

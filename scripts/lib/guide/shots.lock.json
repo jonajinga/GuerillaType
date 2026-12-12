@@ -3,11 +3,11 @@
     "file": "depot-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 30292,
-    "sha": "f4e27b2cab71a1adede9bcf8b64caeadaa50fa140b3b746f007fbe17e7d8c1c1",
+    "bytes": 27614,
+    "sha": "51d0c84832eb8aea0cf384af947275028c26cb607682cb7b5cb59b10fea5816f",
     "fp": {
       "off": {
-        "hash": "27d9d6ee746e086edecee5525f5b13f98b660e06983c1697080a6e3d7133fe8b",
+        "hash": "59a904521c58f095335f1454282c93cb31e3b38358628b33dee87063a1264927",
         "n": 319,
         "texts": [
           "0",
@@ -32,17 +32,17 @@
           "Keyboards",
           "Missions",
           "Neck",
-          "Quarters",
+          "Room",
           "Round field glasses",
           "See all",
+          "Shop",
           "Studio headphones",
-          "Supply Depot",
           "You",
           "Your GuerillaCoin"
         ]
       },
       "on": {
-        "hash": "063e45ef1759bf2e1dcd851ed55743cac4e2b374c167a529be4d333480d2570e",
+        "hash": "f390cd43ae7b690b249dd50f8e1e72fddb3b7d6ec49f0e13bf5904a74fa6c97e",
         "n": 319,
         "texts": [
           "0",
@@ -67,11 +67,11 @@
           "Keyboards",
           "Missions",
           "Neck",
-          "Quarters",
+          "Room",
           "Round field glasses",
           "See all",
+          "Shop",
           "Studio headphones",
-          "Supply Depot",
           "You",
           "Your GuerillaCoin"
         ]
@@ -82,11 +82,11 @@
     "file": "depot-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 31230,
-    "sha": "e67d1e86053861ea32b94e607a44d87056ee2ccc8d2635a024c5c084c19371fc",
+    "bytes": 28668,
+    "sha": "445a19c9750955de61590fbc27c041f27e2202b0c793b7d48bd94fbeadeb7568",
     "fp": {
       "off": {
-        "hash": "558a82af3752b16d6227fbc1f0f3bdcea8c5ea3e157e1ecf784d71c4450b3df0",
+        "hash": "4c5cfbc9aaf6c706347756081b851fa598efd8c7c576366a1241d7b39b75e9e2",
         "n": 319,
         "texts": [
           "0",
@@ -111,17 +111,17 @@
           "Keyboards",
           "Missions",
           "Neck",
-          "Quarters",
+          "Room",
           "Round field glasses",
           "See all",
+          "Shop",
           "Studio headphones",
-          "Supply Depot",
           "You",
           "Your GuerillaCoin"
         ]
       },
       "on": {
-        "hash": "9b27548195f77b9e792268a69c716f33acfdf991875dc52afdd54d6c80d40db7",
+        "hash": "818f438094f85cdb2759441f84a13726403fbd9005395baa8cd217d0dff2296a",
         "n": 319,
         "texts": [
           "0",
@@ -146,11 +146,11 @@
           "Keyboards",
           "Missions",
           "Neck",
-          "Quarters",
+          "Room",
           "Round field glasses",
           "See all",
+          "Shop",
           "Studio headphones",
-          "Supply Depot",
           "You",
           "Your GuerillaCoin"
         ]
@@ -161,11 +161,11 @@
     "file": "depot-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 22846,
-    "sha": "551e3b40b6ceb663e730a4bb608eb00511ff888644e541bd2ae4dc9481c44262",
+    "bytes": 20702,
+    "sha": "11a341b4d2b4f6c53825b11d13b0f85ac8a7e8d9cc05b1d9e08c63bb651b5ff9",
     "fp": {
       "off": {
-        "hash": "a5bd13902543dcbfb4f6328a41210bbea93f08f889a8d6b934898103873e466b",
+        "hash": "e82739142813e6a53f9c629ff9d05ae7a9a7b4dc06c5192ec92e049f9eadcb16",
         "n": 150,
         "texts": [
           "0",
@@ -177,15 +177,15 @@
           "Keyboards",
           "Missions",
           "Neck",
-          "Quarters",
+          "Room",
           "See all",
-          "Supply Depot",
+          "Shop",
           "You",
           "Your GuerillaCoin"
         ]
       },
       "on": {
-        "hash": "adcd22d9d7c6067755dcc32d74400e529f4160c2771453efce5be9761a4ba53b",
+        "hash": "3c7df10127d78d4431399beea5d56f48e441a5e92f4ece416855290285acc64c",
         "n": 150,
         "texts": [
           "0",
@@ -197,9 +197,9 @@
           "Keyboards",
           "Missions",
           "Neck",
-          "Quarters",
+          "Room",
           "See all",
-          "Supply Depot",
+          "Shop",
           "You",
           "Your GuerillaCoin"
         ]
@@ -210,11 +210,11 @@
     "file": "depot-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 23632,
-    "sha": "a08b6aeedb7327a928c99b66de764d06b2b0eef0ee0a7082a66545e4ef95f979",
+    "bytes": 21480,
+    "sha": "1c7e68a5bf0e6d6f3a77395258741490478fb7d39dbc2a6a296fb7a7d1dd8cd3",
     "fp": {
       "off": {
-        "hash": "3869c873e5e96c5ebb7303049a73c81225854914ceb4728fff2683635f25f4ed",
+        "hash": "f1dd99d921cce6f02c264819819a8872e172da1ef594aba8957c4a40d14930ba",
         "n": 150,
         "texts": [
           "0",
@@ -226,15 +226,15 @@
           "Keyboards",
           "Missions",
           "Neck",
-          "Quarters",
+          "Room",
           "See all",
-          "Supply Depot",
+          "Shop",
           "You",
           "Your GuerillaCoin"
         ]
       },
       "on": {
-        "hash": "6d7406d375a08eba24a79ef3c891f8295c285e8130a93555a61e1eb826486d5b",
+        "hash": "132a1d5c4649353abc69038058051367fd08c1ebbfa773864ea0658e1f6af699",
         "n": 150,
         "texts": [
           "0",
@@ -246,9 +246,9 @@
           "Keyboards",
           "Missions",
           "Neck",
-          "Quarters",
+          "Room",
           "See all",
-          "Supply Depot",
+          "Shop",
           "You",
           "Your GuerillaCoin"
         ]

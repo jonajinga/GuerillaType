@@ -261,7 +261,7 @@ function ask(kind) {
 }
 
 /* The panel: draws the page and keeps it drawn. */
-export const mount = definePanel({ page: "/you/missions/", root: "[data-missions]", start });
+export const mount = definePanel({ root: "[data-missions]", start });
 
 function start(el, opts, scope) {
   root = el;

@@ -394,7 +394,7 @@ export function noticeText(n, titles, names) {
     case "trade":
       /* The Trading Post: an offer on your listing, a counter to your
          offer, or a trade finished by the other side. */
-      return [dispatchText(d.what, from, d.item), sub("Trading Post", day)];
+      return [dispatchText(d.what, from, d.item), sub("Trades", day)];
     case "lb_reset": {
       /* Starred boards reset (release 95): one notice for every starred
          board that reset in that hour, named. */
@@ -647,7 +647,7 @@ export function mountInbox() {
     } else if (n.kind === "trade") {
       const at = typeof n.trade === "string" && /^[A-Za-z0-9_-]{4,64}$/.test(n.trade) && n.data && n.data.what !== "done"
         ? `#${n.data.what === "counter" ? "out" : "offer"}-${encodeURIComponent(n.trade)}` : "";
-      box.append(action("Open", "open", { href: `/you/trading-post/${at}`, aria: "Open the Trading Post" }));
+      box.append(action("Open", "open", { href: `/you/trades/${at}`, aria: "Open Trades" }));
     } else if (n.kind === "lb_reset") {
       box.append(action("Open", "open", { href: "/leaderboards/", aria: "Open the leaderboards" }));
     } else if (n.kind === "shared") {

@@ -21,7 +21,7 @@
      E. The site's own drawing code loads and draws every pet, home and
         coat in light and dark: no console error, no drawing empty, the
         ink differs from the paper in each theme.
-     F. /you/quarters/ at the Hut: the first pet is chosen from a card
+     F. /you/room/ at the Hut: the first pet is chosen from a card
         and a name, kept, shown in the room's words and in the list, and
         its looks are changed from lists and kept.
 
@@ -37,7 +37,6 @@ import * as QP from "../src/assets/js/engine/quarters-public.js";
 import { isBlocked } from "../src/assets/js/engine/wordfilter.js";
 import { expected } from "./pets-art.mjs";
 import { expected as quartersExpected } from "./quarters-art.mjs";
-import { more } from "./lib/world-page.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -179,7 +178,7 @@ await KIT.loadMark?.();
 }
 
 /* ---------------------------------------------------------------- E-F */
-const built = existsSync(join(SITE, "you/quarters/index.html"));
+const built = existsSync(join(SITE, "you/room/index.html"));
 if (B && built) {
   console.log("\n## E to F. In a browser");
   const { chromium } = await import("./lib/gate-browser.mjs");
@@ -213,7 +212,7 @@ if (B && built) {
 
   /* E. The site's own drawing code, every pet, home and coat, both themes. */
   for (const theme of ["light", "dark"]) {
-    const { ctx, p } = await open("/you/quarters/", { theme });
+    const { ctx, p } = await open("/you/room/", { theme });
     const r = await p.evaluate(async () => {
       const D = await import("/assets/js/pets/draw.js");
       await D.loadPetArt();
@@ -249,11 +248,11 @@ if (B && built) {
 
   /* F. Choosing the first pet, naming it, and changing its looks. */
   for (const theme of ["light", "dark"]) {
-    const { ctx, p } = await open("/you/quarters/", { theme, seed: { own: ["q:step-2"] } });
-    await p.waitForSelector(".quarters-outside__svg", { state: "attached", timeout: 10000 }).catch(() => {});
+    const { ctx, p } = await open("/you/room/", { theme, seed: { own: ["q:step-2"] } });
+    await p.waitForSelector(".quarters-room__svg", { state: "attached", timeout: 10000 }).catch(() => {});
     const first = p.locator("[data-quarters-first-open]").first();
     chk(await first.count() > 0, `${theme}: at the Hut with no pet, Choose your first pet is offered`);
-    await more(p, "[data-quarters-first-open]");
+    await first.click();
     await p.waitForTimeout(300);
     const cards = await p.locator("[data-first-pet]").evaluateAll((l) => l.map((b) => b.dataset.firstPet));
     chk(JSON.stringify(cards) === '["dog","cat","tortoise","gecko","fish"]', `${theme}: the dialog offers the five Standard pets`, cards.join());
@@ -267,19 +266,14 @@ if (B && built) {
     await p.waitForTimeout(500);
     const st = await stored(p);
     chk(st.q.firstPet === "cat" && st.q.places && st.q.places.pet === "animal-cat" && st.q.pets && st.q.pets.cat && st.q.pets.cat.name === "Pepper" && !st.bought.some((k) => /animal-/.test(k)), `${theme}: kept as the first pet, in the Pet's bed place, and no purchase is stored`, JSON.stringify(st));
-    chk(await p.locator("[data-quarters-first-open]").count() === 0, `${theme}: once chosen, the choice is not offered again`);
-    /* Inside, the room (plans/world.md, phase 2): its words name the pet,
-       and the pet stands in the layout, painted on the canvas once its
-       picture is drawn (the room's data-world-drawn lists what is painted). */
-    await p.locator("[data-quarters-in]").click();
-    await p.waitForFunction(() => /(^| )animal-cat( |$)/.test(((document.querySelector(".qworld") || {}).dataset || {}).worldDrawn || ""), null, { timeout: 15000 }).catch(() => {});
-    const label = await p.evaluate(() => (document.getElementById("quarters-describe") || {}).textContent || "");
+    const label = await p.locator(".quarters-room__svg").getAttribute("aria-label").catch(() => "");
     chk(/Pepper, the (camp )?cat/i.test(label || ""), `${theme}: the room's words name the pet`, label);
-    chk(await p.evaluate(() => /(^| )animal-cat( |$)/.test(((document.querySelector(".qworld") || {}).dataset || {}).worldDrawn || "")), `${theme}: the pet is drawn in the room`);
+    chk(await p.locator("[data-quarters-first-open]").count() === 0, `${theme}: once chosen, the choice is not offered again`);
+    chk(await p.locator(".quarters-room__svg [data-q-item='animal-cat']").count() > 0, `${theme}: the pet is drawn in the room`);
     /* Your pet */
-    /* the place's sheet opens from its row of the page's list (the room has no place buttons of its own) */
-    await p.waitForSelector('button.glist__row[data-place="pet"]', { state: "attached", timeout: 5000 });
-    await p.evaluate(() => document.querySelector('button.glist__row[data-place="pet"]').click());
+    await p.locator("[data-quarters-in]").click();
+    await p.waitForSelector('.qspot[data-place="pet"]', { state: "visible", timeout: 5000 });
+    await p.locator('.qspot[data-place="pet"]').click();
     await p.locator("#quarters-sheet [data-quarters-pet-open]").click();
     await p.waitForTimeout(400);
     const fields = await p.locator("[data-pet-field]").evaluateAll((l) => l.map((e) => e.dataset.petField));
@@ -295,8 +289,8 @@ if (B && built) {
   }
   /* An earned pet and the Hut already built. */
   {
-    const { ctx, p } = await open("/you/quarters/", { seed: { own: ["q:step-2", "q:step-3"], achievements: ["days-10", "wpm-100"] } });
-    await p.waitForSelector(".quarters-outside__svg", { state: "attached", timeout: 10000 }).catch(() => {});
+    const { ctx, p } = await open("/you/room/", { seed: { own: ["q:step-2", "q:step-3"], achievements: ["days-10", "wpm-100"] } });
+    await p.waitForSelector(".quarters-room__svg", { state: "attached", timeout: 10000 }).catch(() => {});
     const own = await p.evaluate(async () => { const Q = await import("/assets/js/engine/quarters.js"); const m = await import("/assets/js/profiles.js"); return { owned: Q.petsOwned(m.getActive()), due: Q.firstPetDue(m.getActive()) }; });
     chk(own.owned.join() === "panther" && own.due, "Triple digits brings the panther with no purchase, and the first pet is still free to choose", JSON.stringify(own));
     await ctx.close();

@@ -1,17 +1,70 @@
 /* Where each place of your quarters sits in its drawing (plans/quarters.md,
-   QW1: the scene is the page). The buttons drawn over the outside are
-   placed from these, in the drawing's own units (240 by 150), so they
-   scale with the picture at every width and line up in light and dark
-   alike. The inside is the isometric house, whose places come from its
-   own grid (iso/grid.js). The door, roof and yard come from the kind's own
+   QW1: the scene is the page). The buttons drawn over the room and over
+   the outside are placed from these, in the drawings' own units (the
+   room 400 by 250, the outside 240 by 150), so they scale with the
+   picture at every width and line up in light and dark alike.
+
+   Inside, the boxes follow art/quarters/room.mjs: SLOTS and DESK, and
+   the tent's crate, book stack, cup and lantern at the first step. A
+   place the step does not draw yet (the tent has no window) keeps a
+   spot of its own on the open wall, so every place has its button at
+   every step. Outside, the door, roof and yard come from the kind's own
    drawing (its draw() returns them), so a new kind brings its spots
    with it. Each spot is { id, cx, cy, w, h }: a center and a size. */
 
+import { DESK } from "./art/room.js";
+import { ART_SPOT } from "./art/frames.js";
+import { ITEMS } from "./art/items.js";
 import { W as OW, H as OH, GY, countryFlagAt, FLAG_POLE } from "./art/kinds.js";
 
+export const ROOM = { w: 400, h: 250 };
 export const OUTSIDE = { w: OW, h: OH };
 
 const box = (x, y, w, h) => ({ cx: x + w / 2, cy: y + h / 2, w, h });
+
+/* The ten places in the order they are read: the top of the room left
+   to right (the Art place under the picture, beside the window), then
+   the desk, then the floor. */
+export function roomSpots(step, places = {}) {
+  const n = Math.max(1, step || 1);
+  const at = {};
+  if (n === 1) {
+    at.window = box(56, 70, 52, 52);       // the tent's left wall
+    at.light = box(180, 14, 40, 44);       // the lantern under the ridge
+    at.wall = box(292, 70, 52, 52);        // the tent's right wall
+    at.shelf = box(234, 122, 26, 32);      // the cup on the crate
+    at.library = box(200, 136, 28, 20);    // the stack of books
+    at.desk = box(198, 162, 58, 26);       // the crate
+    at.keyboard = box(266, 160, 32, 28);   // beside the crate
+    at.art = box(108, 104, 40, 34);        // the tent's left wall, under the window's spot
+  } else {
+    /* the Art place (release 253): its frame under your picture */
+    const a = ART_SPOT[n] || ART_SPOT[2];
+    at.art = box(a.x, a.y, a.w, a.h);
+    at.window = box(24, 34, 92, 100);
+    at.wall = box(191, 10, 46, 46);
+    at.light = box(247, 0, 50, 46);
+    if (n === 2) {
+      at.shelf = box(212, 66, 66, 34);
+      /* the wall shelf; down to the floor when a thing stands under it */
+      at.library = places.library ? box(316, 44, 72, 142) : box(316, 44, 72, 28);
+      at.desk = box(198, 160, 58, 26);
+      at.keyboard = box(266, 160, 32, 28);
+    } else {
+      at.shelf = n === 3 ? box(203, 66, 84, 34) : box(184, 66, 122, 34);
+      at.library = n === 3 ? box(312, 104, 76, 82) : box(318, 26, 68, 156);
+      at.desk = box(DESK.thing.x - 12, 112, 24, 28);
+      at.keyboard = box(DESK.keyboard.x - 2, DESK.keyboard.y - 4, DESK.keyboard.w + 4, DESK.keyboard.h + 8);
+    }
+  }
+  /* A light that stands sits on the window sill, or on the floor when
+     the Window place holds a thing (art/quarters/room.mjs place()). */
+  const lt = places.light && ITEMS.find((i) => i.id === places.light);
+  if (lt && (lt.anchor === "desk" || lt.anchor === "floor")) at.light = n === 1 ? box(161, 158, 30, 28) : places.window ? box(127, 172, 30, 30) : box(85, 94, 30, 30);
+  at.floor = box(10, 186, 60, 52);
+  at.pet = box(292, 202, 52, 44);
+  return ["window", "art", "light", "wall", "shelf", "library", "desk", "keyboard", "floor", "pet"].map((id) => ({ id, ...at[id] }));
+}
 
 /* The outside: the way in (a door, a flap, a hatch), the Door, Roof,
    Yard and Country flag places, and where the next step's scaffolding

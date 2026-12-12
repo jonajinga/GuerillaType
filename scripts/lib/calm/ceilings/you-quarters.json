@@ -1,16 +1,12 @@
 {
-  "page": "/you/quarters/",
+  "page": "/you/room/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 4, "first": 7, "screens": 1, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 0 },
-    "844": { "sideways": 0, "small": 0, "tiny": 0, "words": 4, "first": 7, "screens": 1, "wrapped": 0, "counts": 0, "twice": 0 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 4, "first": 7, "screens": 1, "wrapped": 0, "counts": 0, "twice": 0 },
-    "1920": { "sideways": 0, "small": 0, "tiny": 0, "words": 4, "first": 7, "screens": 1, "wrapped": 0, "counts": 0, "twice": 0 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 55, "first": 16, "screens": 2, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 79, "first": 16, "screens": 1.7, "wrapped": 0, "counts": 0, "twice": 0 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 4, "first": 7, "screens": 1, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 0 },
-    "844": { "sideways": 0, "small": 0, "tiny": 0, "words": 4, "first": 7, "screens": 1, "wrapped": 0, "counts": 0, "twice": 0 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 4, "first": 7, "screens": 1, "wrapped": 0, "counts": 0, "twice": 0 },
-    "1920": { "sideways": 0, "small": 0, "tiny": 0, "words": 4, "first": 7, "screens": 1, "wrapped": 0, "counts": 0, "twice": 0 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 59, "first": 17, "screens": 2, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 88, "first": 17, "screens": 1.7, "wrapped": 0, "counts": 0, "twice": 0 }
   }
 }

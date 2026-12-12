@@ -155,9 +155,7 @@ for (const f of files) {
   const url = "/" + relative(SITE, f).replace(/\\/g, "/").replace(/index\.html$/, "");
   const key = (body && attrOf(body[0], "data-page")) || `path:${url.replace(/[^/]*\.html$/, "")}`;
   const r = rules(raw);
-  /* A page built with worldPage (layouts/world.njk) is the whole window and has no header, so no large title; its h1 names it
-     for a screen reader (plans/world-town.md, section 5; the owner approved no header on world pages). */
-  if (NO_TITLE.has(key) || (body && /\bworld-page\b/.test(attrOf(body[0], "class") || ""))) r.T = "";
+  if (NO_TITLE.has(key)) r.T = "";
   const p = pages.get(key) || { key, n: 0, url, faults: {} };
   p.n++;
   for (const [k, v] of Object.entries(r)) if (v && !p.faults[k]) p.faults[k] = `${v} (${url})`;

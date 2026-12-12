@@ -47,10 +47,10 @@ const endOfDay = (iso) => { const d = dayOf(iso); return new Date(d.getFullYear(
 /* The book's kinds, as the filter names them, in its order. */
 export const PAY_KINDS = Object.freeze([
   ["mission", "Missions"], ["achievement", "Achievements"], ["drop", "Supply drops"], ["service", "Service milestones"],
-  ["depot", "Supply Depot"], ["quarters", "Quarters"], ["trade", "Trades"],
+  ["depot", "Shop"], ["quarters", "Room"], ["trade", "Trades"],
 ]);
 /* One kind's name in a CSV row. */
-const KIND_ONE = Object.freeze({ mission: "Mission", achievement: "Achievement", drop: "Supply drop", service: "Service milestone", depot: "Supply Depot", quarters: "Quarters", trade: "Trade" });
+const KIND_ONE = Object.freeze({ mission: "Mission", achievement: "Achievement", drop: "Supply drop", service: "Service milestone", depot: "Shop", quarters: "Room", trade: "Trade" });
 export const kindName = (k) => KIND_ONE[k] || "";
 
 /* "Time 60s", "Words 50", "Quote": what a run was, in a few words. */
@@ -152,11 +152,11 @@ export function payBook(profile, now = new Date(), { names = {}, modeName } = {}
   }
   for (const b of l.bought) {
     const it = itemById(b.id);
-    push({ key: `buy:${b.key}`, kind: "depot", at: b.at, coins: -(b.paid || b.price), what: `Bought ${the(it && it.name)}`, href: `/you/depot/#item-${b.id}` });
+    push({ key: `buy:${b.key}`, kind: "depot", at: b.at, coins: -(b.paid || b.price), what: `Bought ${the(it && it.name)}`, href: `/you/shop/#item-${b.id}` });
   }
   for (const x of l.sold) {
     const it = itemById(x.id);
-    push({ key: `sold:${x.key}`, kind: "depot", at: x.at, coins: x.coins, what: `Sold back ${the(it && it.name)}`, href: `/you/depot/#item-${x.id}` });
+    push({ key: `sold:${x.key}`, kind: "depot", at: x.at, coins: x.coins, what: `Sold back ${the(it && it.name)}`, href: `/you/shop/#item-${x.id}` });
   }
   /* Your quarters: every step, kind, style, thing and frame bought, each
      purchase of one after a sale back, and each sale back. */
@@ -166,13 +166,13 @@ export function payBook(profile, now = new Date(), { names = {}, modeName } = {}
     if (!price) return;
     seenQ.add(key);
     const n = quartersName(item);
-    push({ key: `buy:${key}`, kind: "quarters", at: typeof obj(r).at === "string" ? r.at : "", coins: -paidOf(r, price), what: n.step ? `Built step ${n.step} of your quarters` : `Bought ${the(n.name)} for your quarters`, href: "/you/quarters/" });
+    push({ key: `buy:${key}`, kind: "quarters", at: typeof obj(r).at === "string" ? r.at : "", coins: -paidOf(r, price), what: n.step ? `Built step ${n.step} of your room` : `Bought ${the(n.name)} for your room`, href: "/you/room/" });
   };
   for (const [k, r] of Object.entries(dep.bought)) if (k.startsWith(Q)) qBuy(k, k, r);
   for (const b of purchasesQ(p)) if (b.key !== b.id && !seenQ.has(b.key)) qBuy(b.key, b.id, dep.buys[b.key]);
   for (const x of salesQ(p)) {
     const n = quartersName(x.id);
-    push({ key: `sold:${x.key}`, kind: "quarters", at: x.at, coins: x.coins, what: `Sold back ${the(n.name)} from your quarters`, href: "/you/quarters/" });
+    push({ key: `sold:${x.key}`, kind: "quarters", at: x.at, coins: x.coins, what: `Sold back ${the(n.name)} from your room`, href: "/you/room/" });
   }
   /* Trades that moved coins (the Trading Post, with accounts). */
   for (const [tid, raw] of Object.entries(dep.trades)) {
@@ -181,7 +181,7 @@ export function payBook(profile, now = new Date(), { names = {}, modeName } = {}
     const gave = t.out.map(anyName).filter(Boolean).map((n) => `the ${n}`);
     const got = t.in.map(anyName).filter(Boolean).map((n) => `the ${n}`);
     const sub = [gave.length ? `Gave ${listOf(gave)}` : "", got.length ? `${gave.length ? "got" : "Got"} ${listOf(got)}` : ""].filter(Boolean).join(", ");
-    push({ key: `trade:${tid}`, kind: "trade", at: t.at, coins: t.coins, what: t.handle ? `Trade with ${t.handle}` : "Trade", sub, href: "/you/trading-post/" });
+    push({ key: `trade:${tid}`, kind: "trade", at: t.at, coins: t.coins, what: t.handle ? `Trade with ${t.handle}` : "Trade", sub, href: "/you/trades/" });
   }
 
   /* Newest first; an undated entry last. Entries at the same moment keep

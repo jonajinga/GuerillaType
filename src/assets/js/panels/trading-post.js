@@ -1,4 +1,4 @@
-/* The Trading Post, /you/trading-post/ (src/you-trading-post.njk;
+/* The Trading Post, /you/trades/ (src/you-trading-post.njk;
    plans/guerrilla-theme.md, "The Trading Post"). Builds with accounts
    only, mounted by pages/you-boot.js. Signed out, pages/account-panel.js
    shows the one Sign in row and nothing here asks anything.
@@ -40,7 +40,7 @@ const KEY = "tt:trading-filter";
 
 /* The panel. opts.hash is the page's address fragment (#list-<item id>,
    #offer-<id>, #out-<id>): where to land once the offers are read. */
-export const mount = definePanel({ page: "/you/trading-post/", root: "[data-trading]", start });
+export const mount = definePanel({ root: "[data-trading]", start });
 
 function start(root, opts, scope) {
   const hash = opts.hash || "";
@@ -231,7 +231,7 @@ function start(root, opts, scope) {
     fillQ(outRows);
     $("#trading-out").hidden = !(box.myOffers || []).length;
     paintList();
-    /* A dispatch's Open lands on its offer (/you/trading-post/#offer-<id>). */
+    /* A dispatch's Open lands on its offer (/you/trades/#offer-<id>). */
     /* "List on the Trading Post" in the one sheet (#list-<item id>) opens
        the new listing with that item chosen. */
     const want = /^#list-((?:q:)?[a-z0-9-]+)$/.exec(decodeURIComponent(hash));
@@ -361,7 +361,7 @@ function start(root, opts, scope) {
     const have = new Set(heldAll().map((h) => h.id));
     const cannot = have.has(l.item) || (l.want.item ? !readyItems().some((h) => h.id === l.want.item) : (box.coins < l.want.coins));
     const why = have.has(l.item) ? "You have this item already."
-      : l.want.item ? `Taking it needs the ${nameOf(l.want.item)}, ready to trade, in your cache. You can offer something else.`
+      : l.want.item ? `Taking it needs the ${nameOf(l.want.item)}, ready to trade, in your items. You can offer something else.`
       : `Taking it needs ${n(l.want.coins)} GuerillaCoin, and you have ${n(box.coins)}. You can offer something else.`;
     const who = own ? "You" : codenameText(l.handle, l.rankNo);
     const buttons = own ? [{ label: "Withdraw", act: "withdraw" }]
@@ -386,7 +386,7 @@ function start(root, opts, scope) {
         if (what === "take") {
           ask(`You give ${termsText(l.want)} and get the ${nameOf(l.item)}, from ${codenameText(l.handle, l.rankNo)}.`, () => {
             core.close();
-            return act((m) => m.makeOffer(l.id, l.want), `Traded. The ${nameOf(l.item)} is in your cache.`);
+            return act((m) => m.makeOffer(l.id, l.want), `Traded. The ${nameOf(l.item)} is in your items.`);
           });
         } else if (what === "offer") showListing(l, own, true);
         else if (what === "withdraw") {
@@ -402,7 +402,7 @@ function start(root, opts, scope) {
     const give = termsFrom(offerForm, "offer-kind", $("#trading-offer-item"), $("#trading-offer-coins"));
     if (!give) { say("Choose an item of yours, or an amount of GuerillaCoin."); return; }
     core.close();
-    act((m) => m.makeOffer(l.id, give), (v) => (v.traded ? `Traded. The ${nameOf(l.item)} is in your cache.` : `Offer sent: ${termsText(give)} for the ${nameOf(l.item)}. You hear in your inbox when it is answered.`));
+    act((m) => m.makeOffer(l.id, give), (v) => (v.traded ? `Traded. The ${nameOf(l.item)} is in your items.` : `Offer sent: ${termsText(give)} for the ${nameOf(l.item)}. You hear in your inbox when it is answered.`));
   });
 
   /* An offer: to you, or your own. */
@@ -435,7 +435,7 @@ function start(root, opts, scope) {
           const gets = mineOut ? `the ${nameOf(o.item)}` : termsText(o.give);
           ask(`You give ${gives} and get ${gets}, with ${codenameText(o.handle, o.rankNo)}.`, () => {
             core.close();
-            return act((m) => m.acceptOffer(o.id), mineOut ? `Traded. The ${nameOf(o.item)} is in your cache.` : `Traded. You received ${termsText(o.give)}.`);
+            return act((m) => m.acceptOffer(o.id), mineOut ? `Traded. The ${nameOf(o.item)} is in your items.` : `Traded. You received ${termsText(o.give)}.`);
           });
         } else if (what === "counter") showOffer(o, mineOut, true);
         else if (what === "decline") {
@@ -474,7 +474,7 @@ function start(root, opts, scope) {
     options(wantSel, CATALOG, "");
     pickWant();
     const note = newForm.querySelector("[data-new-note]");
-    note.textContent = !items.length ? "You have nothing to list yet. The Supply Depot sells gear and things for your quarters for the coins your missions earn."
+    note.textContent = !items.length ? "You have nothing to list yet. The Shop sells gear and things for your room for the coins your missions earn."
       : !first ? "What you own arrived in the last day. It can be listed 24 hours after it arrived." : "";
     newForm.querySelector('button[type="submit"]').disabled = !first;
     open(newSheet);

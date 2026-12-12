@@ -187,7 +187,7 @@ console.log("\n## C. The milestones");
   chk(after.earnedTotal - before.earnedTotal === 20 && depot.coinsEarned(before, after) === null, "a milestone adds 20 to the purse, with its own line on the card and not the coin line");
   chk(!JSON.stringify(depot.missionLog(profile, now)).includes("service:"), "the mission log leaves milestones out: they are no missions");
   const tp = await import("../src/assets/js/engine/trading-post.js");
-  chk(tp.periodEnd(`service:${last}:1`) === serviceIdEnd(`service:${last}:1`), "the Trading Post knows a milestone's week");
+  chk(tp.periodEnd(`service:${last}:1`) === serviceIdEnd(`service:${last}:1`), "Trades knows a milestone's week");
 
   /* Sync adds a week up across devices. */
   const { ADDITIVE, addMaps } = await import("../src/assets/js/sync/merge.js");

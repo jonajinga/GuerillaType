@@ -283,7 +283,6 @@ const CSS_ORDER = [
   "pages/profile.css",
   "pages/quarters-art.css",
   "pages/quarters.css",
-  "pages/world.css",
   /* The Pay book and the Service book (release 349). */
   "pages/books.css",
   /* The section pages under /menu/ (phase 2; plans/quiet.md, N7). */
@@ -336,8 +335,6 @@ const PAGE_BUNDLES = {
   /* A public profile (release 23 gave it a sheet of its own, with the
      list rows and covers of quotes.css for its library). */
   profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/public-profile.css", "pages/honors.css", "pages/quotes.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css"],
-  /* A page that is the whole window (layouts/world.njk, phase 3a of plans/world-town.md): a public profile's sheet, and its own. */
-  world: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/public-profile.css", "pages/honors.css", "pages/quotes.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css", "pages/world.css"],
   /* Your picture (release 38): the You pages' rows, the background
      picker for its sheet, and its own tiles. */
   picture: ["pages/apple.css", "pages/profile.css", "pages/background-picker.css", "pages/picture.css"],
@@ -458,9 +455,6 @@ const PAGE_CSS_RULES = [
   // An open duel (release 97), with the You pages' rows.
   [/^\/d\/$/, "profile"],
   // The You pages: Account, Passkeys, Friends, Your public page (accounts builds).
-  [/^\/you\/quarters\/$/, "world"],
-  [/^\/town\/$/, "world"],
-  [/^\/town\/visit\/$/, "world"],
   [/^\/you\/picture\/$/, "picture"],
   [/^\/you\/messages\/$/, "messages"],
   [/^\/you\/(pay|service)\/$/, "books"],
@@ -1128,20 +1122,9 @@ export default function (eleventyConfig) {
       const { writeFile } = await import("node:fs/promises");
       await writeFile("_site/.build-version", BUILD_VERSION);
     } catch {}
-    /* The world's baked drawings (scripts/world-bake.mjs; plans/world.md,
-       "Geometry in the build") are written into _site/assets/world/baked
-       here, for the reason the cards below are: Cloudflare Pages runs
-       Eleventy directly. A build with no change to the art copies them
-       from .cache/world-bake and computes nothing. A failure stops the
-       build: the world cannot be drawn without them. */
-    {
-      const { spawnSync } = await import("node:child_process");
-      const r = spawnSync(process.execPath, ["scripts/world-bake.mjs"], { stdio: "inherit", env: process.env });
-      if (r.status !== 0) throw new Error(`[11ty:world-bake] exited ${r.status}; the world's drawings were not baked`);
-    }
     /* Ask the guide's index (scripts/guide-index.mjs; plans/live-help.md,
        L1), written into _site/data/guide/index.json here, for the reason
-       the drawings and the cards are: Cloudflare Pages runs Eleventy
+       the cards are: Cloudflare Pages runs Eleventy
        directly, so a package.json step never runs there. Release 362 put
        it in `npm run build`, and the live site had no index, so every
        question to the guide was answered "busy" (December 10, 2026). It

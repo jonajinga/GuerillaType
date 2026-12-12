@@ -314,7 +314,7 @@ if (ONLY.has("E") && ACCOUNTS) {
     await Promise.all([p0.waitForURL((u) => u.origin === new URL(B).origin, { timeout: 20000 }), p0.click("button[type=submit]")]);
     await p0.waitForFunction(() => !!localStorage.getItem("tt:session.v1"), null, { timeout: 15000 });
     /* Let the first sync and the pages' own first answers settle. */
-    for (const path of ["/menu/you/", "/leaderboards/", "/ranked/", "/you/page/", "/town/cache/"]) { await p0.goto(B + path, { waitUntil: "load" }); await p0.waitForLoadState("networkidle").catch(() => {}); await p0.waitForTimeout(1200); }
+    for (const path of ["/menu/you/", "/leaderboards/", "/ranked/", "/you/page/", "/you/items/"]) { await p0.goto(B + path, { waitUntil: "load" }); await p0.waitForLoadState("networkidle").catch(() => {}); await p0.waitForTimeout(1200); }
     const signed = await ctx0.storageState();
     await ctx0.close();
 
@@ -323,7 +323,7 @@ if (ONLY.has("E") && ACCOUNTS) {
       ["the games' board", "/leaderboards/games/"],
       ["the endless board", "/leaderboards/endless/"],
       ["Ranked", "/ranked/"],
-      ["Your cache", "/town/cache/"],
+      ["Your items", "/you/items/"],
       ["Your page", "/you/page/"],
       ["Pinned", "/you/pinned/"],
     ];

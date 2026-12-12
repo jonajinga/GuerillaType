@@ -13,7 +13,7 @@ import "./shortcuts.js";
 import "./prefetch.js";
 import "./search.js";
 import "./picture-menu.js";
-/* An address from GuerillaTown comes back to its page with a marker in the query (src/_redirects, plans/back-to-2d.md): take the
+/* An address of the old town comes back to its page with a marker in the query (src/_redirects, plans/back-to-2d.md): take the
    marker out, so the address shown and shared is the page's own. */
 try { if (location.search === "?p=1") history.replaceState(history.state, "", location.pathname + location.hash); } catch {}
 import "./panel-links.js";

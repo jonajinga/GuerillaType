@@ -76,6 +76,8 @@ The owner: Quarters must be a mainstay that brings people back, front and center
 
 What remains: QW4 (You opening on your quarters, and a line on the results card that shows a new thing in its place), the inside drawings and remaining kinds of QW5, and a check of QW3's gorilla at the desk on a practice day.
 
+The owner returned the quarters to the flat picture on December 11, 2026 ([plans/back-to-2d.md](plans/back-to-2d.md)). The isometric outsides and the world are retired, the walking gorilla is gone, and what people had placed was cleared; what they own is kept. What remains above is judged against the flat page.
+
 ## Later: stars that twinkle on the new outsides (8 December 2026)
 
 Field's new isometric outsides (its five steps, from release 345) carry their own sky, drawn once, so their stars stand still at night; the Treehouse village's and the Houseboat's (release 347) lay the page's living sky behind them instead, so theirs already twinkle, and the kinds still to come can do the same; today's flat outsides have the living sky layer, whose stars twinkle and whose shooting stars cross it. The owner, December 8, 2026: "twinkling stars can come later." Give the new outsides' night sky the same life: twinkling stars and the odd shooting star, nothing moving under reduced motion, paused when the page is hidden, and within the 1,600-element limit. check-quarters' living-sky checks then move back from the Treehouse village's outside to a Field one.
