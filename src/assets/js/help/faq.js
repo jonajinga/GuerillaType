@@ -8,6 +8,6 @@
 export const FAQ = Object.freeze([
   { q: "Is it free?", url: "/guide/free/" },
   { q: "Where do I start?", url: "/guide/where-to-start/" },
-  { q: "How do I turn off sounds?", url: "/guide/settings/#sound-settings" },
+  { q: "How do I turn off sounds?", url: "/guide/sound-settings/" },
   { q: "Do I need an account?", url: "/guide/accounts/" },
 ]);

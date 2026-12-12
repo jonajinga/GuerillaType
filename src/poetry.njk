@@ -8,7 +8,7 @@ ogImageAlt: "Poems on GuerillaType: poems in the public domain to type"
 {% import "partials/list-controls.njk" as lc %}
 {% import "partials/apple.njk" as apple %}
 {% import "partials/time.njk" as time %}
-{{ apple.title("Poetry", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (poems.length | num) + " poems in the public domain, to read or type.", more: [time.basisText(timeDefaultWpm)], info: { label: "About the poems", guide: "quotes-idioms-parables-and-poems", tip: true } }) }}
+{{ apple.title("Poetry", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (poems.length | num) + " poems in the public domain, to read or type.", more: [time.basisText(timeDefaultWpm)], info: { label: "About the poems", guide: "poems", tip: true } }) }}
 
 {% set lib = { kind: "poem", search: "Search titles and poets", label: "Search poetry", random: "Random poem" } %}
 {% include "partials/corpus/list.njk" %}

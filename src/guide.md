@@ -135,19 +135,37 @@ crumbs:
 {% include "partials/guide/challenge-ladders.md" %}
 {% include "partials/guide/todays-and-this-weeks-challenge.md" %}
 {% include "partials/guide/the-month-and-the-year.md" %}
-{% include "partials/guide/your-texts.md" %}
 {% include "partials/guide/library.md" %}
 {% include "partials/guide/plays.md" %}
 {% include "partials/guide/short-stories.md" %}
 {% include "partials/guide/speeches.md" %}
-{% include "partials/guide/songs.md" %}
-{% include "partials/guide/self-talk.md" %}
-{% include "partials/guide/facts.md" %}
-{% include "partials/guide/rhymes-and-tongue-twisters.md" %}
 {% include "partials/guide/wikipedia.md" %}
 {% include "partials/guide/encyclopedia.md" %}
-{% include "partials/guide/quotes-idioms-parables-and-poems.md" %}
-{% include "partials/guide/reading.md" %}
+{% include "partials/guide/quotes.md" %}
+{% include "partials/guide/idioms.md" %}
+{% include "partials/guide/parables.md" %}
+{% include "partials/guide/poems.md" %}
+{% include "partials/guide/songs.md" %}
+{% include "partials/guide/rhymes-and-tongue-twisters.md" %}
+{% include "partials/guide/self-talk.md" %}
+{% include "partials/guide/facts.md" %}
+{% include "partials/guide/first-lines-and-last-lines.md" %}
+{% include "partials/guide/todays-picks.md" %}
+{% include "partials/guide/shelves.md" %}
+{% include "partials/guide/authors-and-sources.md" %}
+{% include "partials/guide/similar-books-and-recommendations.md" %}
+{% include "partials/guide/how-long-a-text-takes.md" %}
+{% if site.accounts.enabled %}{% include "partials/guide/the-sites-book.md" %}
+{% endif %}{% include "partials/guide/reading.md" %}
+{% include "partials/guide/zen-reading.md" %}
+{% include "partials/guide/highlights-and-notes.md" %}
+{% include "partials/guide/read-on-the-practice-page.md" %}
+{% include "partials/guide/restart-and-skip-in-a-long-text.md" %}
+{% include "partials/guide/your-texts.md" %}
+{% include "partials/guide/files-you-can-bring-in.md" %}
+{% include "partials/guide/your-word-lists.md" %}
+{% include "partials/guide/collections.md" %}
+{% include "partials/guide/completion-tracking-and-reset.md" %}
 {% include "partials/guide/xp-and-levels.md" %}
 {% include "partials/guide/ranks.md" %}
 {% include "partials/guide/service.md" %}
@@ -226,14 +244,70 @@ crumbs:
 {% include "partials/guide/classes.md" %}
 {% include "partials/guide/families.md" %}
 {% endif %}{% include "partials/guide/stats.md" %}
+{% include "partials/guide/time-ranges.md" %}
+{% include "partials/guide/printing-your-stats.md" %}
+{% if site.accounts.enabled %}{% include "partials/guide/share-my-progress.md" %}
+{% endif %}
+{% include "partials/guide/speed-trend.md" %}
+{% include "partials/guide/progress-over-time.md" %}
+{% include "partials/guide/accuracy.md" %}
+{% include "partials/guide/errors.md" %}
+{% include "partials/guide/keys-you-mix-up.md" %}
+{% include "partials/guide/keyboard-heatmap.md" %}
+{% include "partials/guide/slowest-keys.md" %}
+{% include "partials/guide/fingers.md" %}
+{% include "partials/guide/slowest-letter-pairs.md" %}
+{% include "partials/guide/missed-words.md" %}
+{% include "partials/guide/personal-bests-in-stats.md" %}
+{% include "partials/guide/run-detail.md" %}
+{% include "partials/guide/run-history.md" %}
+{% include "partials/guide/stats-totals.md" %}
+{% include "partials/guide/daily-activity.md" %}
+{% include "partials/guide/habits.md" %}
+{% include "partials/guide/by-kind-of-typing.md" %}
+{% include "partials/guide/by-work.md" %}
+{% include "partials/guide/library-report.md" %}
+{% include "partials/guide/lesson-trends.md" %}
+{% include "partials/guide/training-report.md" %}
+{% include "partials/guide/endurance-report.md" %}
+{% include "partials/guide/games-report.md" %}
+{% if site.accounts.enabled %}{% include "partials/guide/people-like-you.md" %}
+{% endif %}
 {% include "partials/guide/settings.md" %}
+{% include "partials/guide/find-a-setting.md" %}
+{% include "partials/guide/changed-settings-and-reset.md" %}
+{% include "partials/guide/a-link-to-any-setting.md" %}
+{% if site.accounts.enabled %}{% include "partials/guide/account-settings.md" %}
+{% endif %}{% include "partials/guide/profile-and-data-settings.md" %}
+{% include "partials/guide/typing-test-settings.md" %}
+{% include "partials/guide/while-you-type-settings.md" %}
+{% include "partials/guide/text-and-cursor-settings.md" %}
+{% include "partials/guide/after-a-run-settings.md" %}
+{% include "partials/guide/look-settings.md" %}
+{% include "partials/guide/reading-settings.md" %}
+{% include "partials/guide/sound-settings.md" %}
+{% include "partials/guide/keyboard-settings.md" %}
+{% include "partials/guide/accessibility-settings.md" %}
+{% include "partials/guide/privacy-settings.md" %}
+{% include "partials/guide/themes.md" %}
+{% include "partials/guide/your-own-theme.md" %}
+{% include "partials/guide/background-pictures.md" %}
+{% include "partials/guide/typing-fonts.md" %}
+{% include "partials/guide/cursor-styles.md" %}
+{% include "partials/guide/key-sounds.md" %}
+{% include "partials/guide/background-sound.md" %}
+{% include "partials/guide/keyboard-layouts.md" %}
+{% include "partials/guide/emulate-a-layout.md" %}
+{% include "partials/guide/on-screen-keyboard.md" %}
+{% include "partials/guide/physical-keyboard-on-a-phone.md" %}
+{% include "partials/guide/results-card-layout.md" %}
+{% include "partials/guide/auto-advance.md" %}
 {% include "partials/guide/keyboard-shortcuts.md" %}
 {% include "partials/guide/fullscreen.md" %}
 {% include "partials/guide/offline-and-installing.md" %}
 {% include "partials/guide/contact-and-suggestions.md" %}
 {% if site.accounts.enabled %}{% include "partials/guide/ask-the-guide.md" %}
-{% endif %}{% include "partials/guide/completion-tracking-and-reset.md" %}
-{% include "partials/guide/profiles.md" %}
+{% endif %}{% include "partials/guide/profiles.md" %}
 {% include "partials/guide/search.md" %}
 {% include "partials/guide/privacy.md" %}
 {% include "partials/guide/troubleshooting.md" %}

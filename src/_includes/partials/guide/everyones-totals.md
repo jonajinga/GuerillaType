@@ -30,6 +30,4 @@ Under the title, one line may say what someone did a few minutes ago: finished a
 
 The page ends with three lists worked out once a day from the synced profiles of people with an account: the achievements held by the most people, the books most often read to their end, and the letter pairs most often among a person's five hardest. Each row shows its true count, however small, and a list with no row is not shown. These lists are the latest day's, whatever the dates chosen above. [People like you](/stats/#people-like-you), in Stats, comes from the same profiles. The [privacy page](/privacy/#site-totals) says what your browser sends for them.
 
-### The site's book
-
-The site's book has [its own article](/guide/the-sites-book/).
+The site's book, which everyone types a little of, has [its own article](/guide/the-sites-book/).

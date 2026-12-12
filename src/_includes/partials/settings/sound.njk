@@ -26,7 +26,7 @@
        ..."), with its source and license in the i box beside it; or, when
        its file could not be loaded, "Did not load. Playing Click." Filled
        by settings-boot.js (release 296). #}
-    <p class="settings-note sound-credit" id="pref-soundTheme-credit" role="status" hidden><span id="pref-soundTheme-credit-text"></span><a class="info-btn info-btn--hang" id="pref-soundTheme-info" href="/guide/settings/" data-opens="sound-rights" aria-haspopup="dialog" aria-label="About this sound's source and license" hidden>{% inlineSvg "info" %}</a></p>
+    <p class="settings-note sound-credit" id="pref-soundTheme-credit" role="status" hidden><span id="pref-soundTheme-credit-text"></span><a class="info-btn info-btn--hang" id="pref-soundTheme-info" href="/guide/key-sounds/" data-opens="sound-rights" aria-haspopup="dialog" aria-label="About this sound's source and license" hidden>{% inlineSvg "info" %}</a></p>
     <div class="settings__row glist__row" data-kind="custom">
       <input type="text" id="sound-preview" class="sound-preview" placeholder="Type here to try the sound" autocomplete="off" aria-label="Type here to try the sound">
       <button type="button" class="btn btn--small" id="sound-sample">{% inlineSvg "play" %}Play a sample</button>
@@ -76,5 +76,5 @@
     {{ row.range("pref-bgVolume", { min: 0, max: 100, step: 5, value: 30, out: true }) }}
     {{ row.toggle("pref-bgFirstKey") }}
   {{ row.endgroup("background-sound") }}
-  {% infoSheet "sound-rights", "About this sound", "settings" %}<p id="sound-rights-text">Where the chosen recorded sound comes from, and the license that lets this site use it.</p>{% endinfoSheet %}
+  {% infoSheet "sound-rights", "About this sound", "key-sounds" %}<p id="sound-rights-text">Where the chosen recorded sound comes from, and the license that lets this site use it.</p>{% endinfoSheet %}
 </section>

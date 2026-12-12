@@ -449,18 +449,18 @@ if (!ONLY.length) {
   await ctx.close();
 }
 
-/* How to play in the guide: a closed section under each game's heading,
-   which the start screen's link opens (details.article-more, auto-toc.js). */
+/* How to play in the guide: each game is an article of its own, which opens
+   with a paragraph under its heading; the start screen's link leads to it. */
 if (!ONLY.length) {
   console.log("\nHow to play in the guide");
   const { ctx, p } = await newPage(VIEWS[0]);
   await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
   await p.waitForTimeout(300);
-  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "skyline-guard", "ciphers"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("details.article-more") && !d.open); }));
+  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "skyline-guard", "ciphers"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("p") && d.textContent.trim().length > 40); }));
   await p.goto(B + GUIDE_ALL + "#typing-race", { waitUntil: "load" });
   await p.waitForTimeout(900);
-  const opened = await p.evaluate(() => { const h = document.getElementById("typing-race"); const r = h.getBoundingClientRect(); return { open: h.nextElementSibling.open, top: Math.round(r.top), others: document.querySelectorAll("details.article-more[open]").length }; });
-  chk(shut.every(Boolean) && opened.open && opened.others === 1 && opened.top >= 0 && opened.top < 300, "How to play: a closed section under each game's heading; a link to the heading opens it and lands on it", JSON.stringify({ shut, opened }));
+  const opened = await p.evaluate(() => { const h = document.getElementById("typing-race"); const r = h.getBoundingClientRect(); return { top: Math.round(r.top) }; });
+  chk(shut.every(Boolean) && opened.top >= 0 && opened.top < 300, "How to play: each game's article opens with a paragraph under its heading; a link to the heading lands on it", JSON.stringify({ shut, opened }));
   await ctx.close();
 }
 
