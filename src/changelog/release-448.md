@@ -1,7 +1,7 @@
 ---
-release: 482
+release: 448
 date: 2026-12-12
-order: 510
+order: 476
 title: "Your texts opens on your texts"
 labels: [your-texts]
 ---

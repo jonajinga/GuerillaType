@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 482: Your texts opens on your texts (2026-12-12)
+## Release 448: Your texts opens on your texts (2026-12-12)
 
 Release 3 of plans/your-texts.md (findings 1 to 5 and 34). Placeholder number, set at ship. No change to how texts are stored; the record of a text gains two small fields.
 
@@ -30,8 +30,6 @@ Release 3 of plans/your-texts.md (findings 1 to 5 and 34). Placeholder number, s
 - Guide, page descriptions, search, the human sitemap and the tour name the new addresses; `release-482` is the What's new entry.
 - Gates: `check-custom-card` is rewritten for rows; a new `scripts/lib/texts-pages.mjs` holds `addText`, `openTexts` and `openMore`; the gates that drive the form open `/texts/add/`, and those that read the list open `/texts/`. `calm` measures `/texts/` and `/texts/add/` (`scripts/lib/calm/pages.mjs`); their ceilings are written by `CALM_WRITE=1`.
 
-## Release 481: Export your texts, and bring them back (2026-12-12)
-
 ## Release 447: Ask the coach (2026-12-12)
 
 The third release of the Coach (plans/coach.md, section 9, C3): the page half of Ask the coach, in the build with accounts only. The service half (`POST /coach/ask`, its limits and its summary check) was built before it.
@@ -41,8 +39,6 @@ The third release of the Coach (plans/coach.md, section 9, C3): the page half of
 - The number check: every number in an answer must be in the summary or the question, or be the length of a test the site offers (30 or 60 seconds). If not, the answer is not shown; the strongest finding's words are, with one line saying the answer could not be checked.
 - Settings, Profile and data, Privacy: "Ask the coach" (`askCoach`, on). The privacy page has the Coach's part and a sentence in both builds. Ask the guide offers "Ask the coach" for a question about your own stats (`help/coach-handover.js`).
 - Entry 433 in What's new, `accounts: true`.
-
-## Release 432: A plan for the week (2026-12-12)
 
 ## Release 446: Today, with everyone (2026-12-12)
 
@@ -89,8 +85,6 @@ T2 of plans/todays-picks.md, "The set of six". The release number is a placehold
 - A short text with no title (a proverb, an idiom, a fact, a riddle, a rhyme) is named by its own words, and is dealt only where that line is 60 characters or fewer, which fits two lines at 390 px: 1,553 proverbs, 715 idioms, 902 rhymes, 67 riddles and 65 facts.
 - The row is a grid: the kind's icon, the kind and the typing time on the first line, then the pick and its reason across the whole width. A row keeps its room before it is filled. The Fact, The whole book, The whole speech and On this day rows are gone; the whole text returns on the results card in T3.
 - The guide's section is rewritten from the table. `check-today` is rewritten (50 checks with a browser): the table, every day's set, lengths counted again from each kind's source, the deal, the date's picks, one quote, the never list, the built files, and the page at 390 px, where one pick of every kind opens ready to type. `check-author-dates`, `check-book-lines` and `check-ghost-crowd` follow.
-
-## Release 460: Today shows its date, and the day is your own (2026-12-12)
 
 ## Release 442: The page change (2026-12-12)
 
