@@ -5,7 +5,9 @@
 
    The values are written by lb/compete-values.js, which already writes
    a place on a board beside a link to it, and only for a person who is
-   signed in: an anonymous visit asks the account service for nothing.
+   signed in: signed out, neither the duel nor the board is asked for.
+   The hardest word is everyone's (engine/missed-words.js, release 53),
+   and is asked for either way, as it was before it moved here.
    The duel's state comes from a peek (GET /duels/daily?peek=1), which
    asks and chooses no opponent, so opening Today never starts a duel.
 

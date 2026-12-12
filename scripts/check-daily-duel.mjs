@@ -216,7 +216,8 @@ if (BASE && on) {
     const group = (page) => page.evaluate(() => {
       const box = document.querySelector(".today-everyone");
       if (!box) return null;
-      const val = (id) => { const v = document.querySelector(`#${id} .glist__value`); return v && !v.hidden ? v.textContent : ""; };
+      /* A value with a spoken form (util/count.js) shows the one and keeps the other for a screen reader. */
+      const val = (id) => { const v = document.querySelector(`#${id} .glist__value`); if (!v || v.hidden) return ""; const seen = v.querySelector("[aria-hidden]"); return seen ? `${seen.textContent} (${v.textContent.replace(seen.textContent, "").trim()})` : v.textContent; };
       const below = (a, b) => a.getBoundingClientRect().top >= b.getBoundingClientRect().bottom - 1;
       return { title: box.querySelector("h2").textContent, rows: [...box.querySelectorAll("a.glist__row")].map((a) => [a.id, a.querySelector(".glist__label").textContent.replace(/\u2019/g, "'"), a.getAttribute("href"), Math.round(a.getBoundingClientRect().height)]),
         duel: val("today-duel"), board: val("today-board"), under: below(box, document.getElementById("today-week")) && below(document.getElementById("today-week"), document.querySelector(".today-page__list")),
@@ -236,7 +237,7 @@ if (BASE && on) {
       const g = await group(v.page);
       if (want === "To type" && !answer.chosen) {
         chk(g && g.title === "With everyone" && JSON.stringify(g.rows.map((r) => r.slice(0, 3))) === JSON.stringify([["today-duel", "Today's duel", "/d/"], ["today-board", "Daily board", "/leaderboards/?board=daily"]]) && g.rows.every((r) => r[3] >= 44), "the group With everyone: Today's duel and the Daily board, each row 44 px or more", JSON.stringify(g));
-        chk(g && g.board === "41st/212" && g.under && g.oneLine, "the Daily board's row shows your place of all on it, the group stands under the week, and each label and value is one line at 390 px", JSON.stringify(g));
+        chk(g && g.board === "41st/212 (41st of 212)" && g.under && g.oneLine, "the Daily board's row shows your place of all on it, the group stands under the week, and each label and value is one line at 390 px", JSON.stringify(g));
         chk(v.asked.some((a) => a === "GET /duels/daily?peek=1") && !v.asked.some((a) => /^GET \/duels\/daily(\?wpm|$)/.test(a)), "the duel is only peeked at: opening Today chooses no opponent", v.asked.filter((a) => /duels/.test(a)).join(" | "));
       }
       chk(g && g.duel === want && !v.errors.length, `Today's duel says "${want}"`, JSON.stringify({ answer, got: g && g.duel, errors: v.errors }));
@@ -246,7 +247,8 @@ if (BASE && on) {
       const v = await visit({ path: "/today/", signed: false });
       await settle(v);
       const g = await group(v.page);
-      chk(g && g.rows.length === 2 && g.duel === "" && g.board === "" && v.asked.length === 0, "signed out: the rows are plain links, with no value, and the account service is asked for nothing", JSON.stringify({ g, asked: v.asked }));
+      /* The hardest word is everyone's, so it is asked for signed out too (release 53); the duel and the board are a person's, and are not. */
+      chk(g && g.rows.length === 2 && g.duel === "" && g.board === "" && !v.asked.some((a) => /\/duels|\/lb\//.test(a)), "signed out: the rows are plain links, with no value, and neither the duel nor the board is asked for", JSON.stringify({ g, asked: v.asked }));
       await v.ctx.close();
     }
   }

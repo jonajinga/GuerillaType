@@ -133,6 +133,22 @@ T1 is small and can ship alone. T2 changes the data's shape (`/data/daily/<MM>.j
 7. **Today's passage and Today's quote as one quote.** **Recommend yes.** One name should mean one thing.
 8. **The name.** The page is "Today" and the menu says "Today's picks". **Recommend keeping both:** the menu names what it leads to, and the page's title is the day.
 
+## 5. What is built
+
+The owner approved the plan as recommended on December 12, 2026, all eight decisions. T1 to T5 were built that day, one branch each, each on the one before: `task/today-t1` to `task/today-t5`. T6 is held. CHANGELOG.md has an entry for each, with its files.
+
+| | State | Where the build departs from this plan, and why |
+|---|---|---|
+| T1 | Built | The day's fact was dealt from the facts whose first sentence fits the row, until T2. |
+| T2 | Built | "A novel of 1863" is "Fiction of 1863", since the shelf holds novellas. "First printed 100 years ago" is "100 years old this year", only for a book, a story, a letter or a speech. "This week" is not a reason: a pick that held its slot for a week would come seven days running. A text with no title is named by its own words and dealt only where that line is 60 characters or fewer. The first day of the deal is November 1, 2026. |
+| T3 | Built | The marks are one map in the profile, a pick of a day to the speed of its fastest run, folded in sync as the other bests are. A run is taken for a pick only at the address the day's set gives it. |
+| T4 | Built | The rings carry no letters, so they add no words; they are one group for the Tab key. Share today shows once a pick is typed, and is the primary button once all six are. The opening lines are whole sentences or whole lines, 240 characters at most. |
+| T5 | Built | The board's place is written as Compete's rows write it, 41st/212. The duel's state is read by a peek, so opening Today chooses no opponent; the account service's peek gained how a typed duel ended and whether there is nobody to race. |
+
+Open with the owner: one entry in the never-featured list (a counting rhyme whose last line holds a slur), proposed in a commit of its own on `task/today-t4`; and the calm raises, each proposed with its measured numbers in plans/quiet.md.
+
+Not settled on the machine that built them: `results-card` did not finish inside 25 minutes (no check failed), and `typing-perf` misses by a little on the untouched main branch too, one run of two.
+
 ## The board
 
 The board is a private artifact: https://claude.ai/artifact/K2xZdqKkwBg4aYgF52uf9u. It shows the page of December 12, 2026 beside the design at 390 and 1440 px, light and dark, and one pair for the build with accounts. The design on the board is a drawing with the site's tokens and Lucide icons, using that day's real picks; the sandbox blocks the site's fonts, so both sides show a fallback face. Measured on the drawing at 390 px: every kind, reason, time, and button sits on one line, and only titles wrap.
