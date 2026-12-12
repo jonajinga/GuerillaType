@@ -137,7 +137,7 @@ const FABRIC = {
   "band-keys": ["#1E6E6A", () => scatter((x, y, i) => rect(x - 2.2, y - 1.6, 4.4, 4.2, 1, `fill="${i % 4 === 2 ? "#E2B227" : "#EDE6D2"}"`))],
 };
 function bandana(id) {
-  const [c, marks] = FABRIC[id], small = id === "band-woodland" ? () => blob(18, 15, 4, 2.6, "#3A5230", 20) + blob(27, 22, 3.4, 2.4, "#6E4D2C", 100) : marks;
+  const [c, marks] = FABRIC[id], small = id === "band-woodland" ? () => blob(18, 15, 4, 2.6, "#3A5230", 20) + blob(27, 22, 3.4, 2.4, "#6E4D2C", 100) : id === "band-night" ? () => rect(12, 13, 7, 4, 0, `fill="#97A6C6"`) + rect(24, 19, 7, 4, 0, `fill="#97A6C6"`) + rect(19, 27, 6, 4, 0, `fill="#C3CEE4"`) : marks;
   const s = p(TRI, c) + inside(TRI, (marks ? marks() : "") + p("M24 10.6Q34 10.8 43 12L25.6 40.4Q24.8 41.6 24 41.6Z", DARK, `opacity=".2"`) + p("M5 12Q24 9.6 43 12L40.4 16.2Q24 14 7.6 16.2Z", WHITE, `opacity=".2"`))
     + (marks ? "" : line("M10.6 19.6L23.6 37.6M37.4 19.6L24.6 37.6", isDark(c) ? rimOf(c) : CREAM, 0.9, `stroke-dasharray="1.6 1.6"`))
     + line("M7.6 16.2Q24 14 40.4 16.2", mix(c, DARK, 0.4), 1.1) + rimLine(TRI, c) + p(TRI, "none", ol());

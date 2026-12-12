@@ -114,7 +114,18 @@ console.log("\n## D. The line");
   /* Each element's fill, stroke and stroke width, as written. */
   /* An outline is written with round joins (the kit's ol()); a cord is a line of its color over a wider dark line, with no join named first. */
   /* A cord's dark line is wider than the color laid over it by about a unit a side. A drawing made of cords (a ring, a cable) takes the cord's line, and its small parts may be edged as finely. */
-  const marks = (s) => [...s.matchAll(/<(path|rect|circle|ellipse)\b[^>]*>/g)].map((m) => ({ cord: / fill="none" stroke="#3A2E12"/.test(m[0]) && !/ stroke-linejoin="round" stroke-linecap/.test(m[0].replace(/ stroke-linecap="round" stroke-linejoin="round"/, "")), outline: / stroke="[^"]*" stroke-width="[^"]*" stroke-linejoin="round"/.test(m[0]), stroke: (/ stroke="([^"]*)"/.exec(m[0]) || [])[1], w: Number((/ stroke-width="([^"]*)"/.exec(m[0]) || [])[1]) }));
+  /* Each drawn element with its line, the width read as it is shown: one set smaller or larger inside a group is multiplied by the group's scale. */
+  const marks = (s) => {
+    const out = [], scales = [];
+    for (const m of s.matchAll(/<g\b[^>]*>|<\/g>|<(?:path|rect|circle|ellipse)\b[^>]*>/g)) {
+      const tag = m[0];
+      if (tag === "</g>") { scales.pop(); continue; }
+      if (tag.startsWith("<g")) { scales.push(Number((/scale\(([\d.]+)/.exec(tag) || [0, 1])[1])); continue; }
+      const k = scales.reduce((a, b) => a * b, 1), bare = tag.replace(/ stroke-linecap="round" stroke-linejoin="round"/, "");
+      out.push({ cord: / fill="none" stroke="#3A2E12"/.test(tag) && !/ stroke-linejoin="round" stroke-linecap/.test(bare), outline: / stroke="[^"]*" stroke-width="[^"]*" stroke-linejoin="round"/.test(tag), stroke: (/ stroke="([^"]*)"/.exec(tag) || [])[1], w: Math.round(Number((/ stroke-width="([^"]*)"/.exec(tag) || [])[1]) * k * 20) / 20 });
+    }
+    return out;
+  };
   const bad = [];
   for (const id of NODE_IDS) for (const size of [48, 24]) {
     const ms = marks(ALL_ART[id][size]), edged = ms.filter((m) => m.stroke === EDGE);

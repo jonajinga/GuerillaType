@@ -16,8 +16,8 @@
 import { flagCode, flagSrc } from "../og/flags.js";
 
 /* Which file draws an id's portrait, or "" for a kind still on its old drawing. */
-const kindOf = (id) => (/^(head|face|neck|back)-/.test(String(id)) ? "gear" : /^(flag|look|band|frame)-/.test(String(id)) ? "picture" : "");
-const LOAD = { gear: () => import("../shop-art/gear.js"), picture: () => import("../shop-art/picture.js") };
+const kindOf = (id) => (/^(head|face|neck|back)-/.test(String(id)) ? "gear" : /^(flag|look|band|frame)-/.test(String(id)) ? "picture" : /^(nameplate|cursor|effect|background)-/.test(String(id)) ? "typing" : "");
+const LOAD = { gear: () => import("../shop-art/gear.js"), picture: () => import("../shop-art/picture.js"), typing: () => import("../shop-art/typing.js") };
 const mods = {};
 const load = (kind) => (mods[kind] ||= LOAD[kind]());
 

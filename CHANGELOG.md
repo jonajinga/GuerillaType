@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 473: Nameplates, cursors, effects, and backgrounds fill their cards (2026-12-12)
+
+Release D of plans/shop-items.md. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- `art/shop/typing.mjs` draws 51 portraits from four templates: seven nameplates as plates (upright, as a plate on a wall is, with chevrons and bars where a rank and a name go, and no words), ten cursors as tools held leaning, 23 personal best effects as bursts (the four flares and the four smoke screens each one drawing in its colors), and eleven backgrounds as framed backdrops in full color.
+- The card for Supply crates is a new drawing with no letters on it. The background itself, and the fix to its cut letters, are another session's and are untouched.
+- The gate reads an outline's width as it is shown, so a part drawn smaller inside a group is measured at its size on the card. The list of those still to draw goes from 186 to 135.
+- Only cards, rows and listings change. The cursor as you type, an effect as it plays, a nameplate on a profile and a background behind a picture are as they were.
+
 ## Release 472: Flags, bandanas, frames, and looks shown as things (2026-12-12)
 
 Release C of plans/shop-items.md. The release number is a placeholder; the coordinating session renumbers it at ship.
