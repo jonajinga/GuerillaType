@@ -49,7 +49,7 @@ T3 of plans/todays-picks.md, "Marks and the button". The release number is a pla
 - Sync: `todayPicks` travels in the blob and is folded as the other bests are, the faster run per pick (`sync/merge.js`). The account service stores the blob as it is and needs no change. The privacy page needs no new sentence: the marks travel only as the rest of the profile does.
 - `check-today` gains M and N (marks in node, and in the browser a pick typed to its end, the count, the button, the card and the menu). `check-sync-merge` gains a test for the marks.
 
-## Release 461: Today turns through the kinds of the Library (2026-12-12)
+## Release 443: Today turns through the kinds of the Library (2026-12-12)
 
 T2 of plans/todays-picks.md, "The set of six". The release number is a placeholder; the coordinating session renumbers it at ship.
 
