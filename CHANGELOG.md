@@ -28,7 +28,7 @@ T5 of plans/todays-picks.md, "With everyone", in the build with accounts only. T
 - The plan wrote the board's place as 41/212. It is shown as Compete's rows show it, 41st/212, so one thing has one form on the site.
 - `check-daily-duel` gains T (the group with a person signed in, each state of the duel, the place, and signed out). `check-today` gains Q. `check-missed-words` follows the row to its group.
 
-## Release 463: Today has a week, a day's address, and a picture to share (2026-12-12)
+## Release 445: Today has a week, a day's address, and a picture to share (2026-12-12)
 
 T4 of plans/todays-picks.md, "Days and sharing". The release number is a placeholder; the coordinating session renumbers it at ship.
 
