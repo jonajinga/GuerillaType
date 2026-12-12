@@ -16,7 +16,8 @@
      nothing is read from the guide's front page, its topics, its A to Z
      or /guide/all/ (the last holds every article's words a second
      time); no email address is in it; it is under
-     1.3 MB; an article's asks are terms of every one of its passages; a tab's
+     its ceiling, with the passages' texts in files beside it, each of the
+     index's own build; an article's asks are terms of every one of its passages; a tab's
      panel is read under its heading and the tab's name, and not with the
      name in its text; a table's rows are read with their headers; the words of
      the search plan's table of other words are terms of the passages that
@@ -74,7 +75,7 @@ import { passagesOf, joinIndex, PER } from "./lib/guide-index.mjs";
 /* The ceilings of the index in parts: the index a question reads, and one
    file of texts. Set at what the split needs and a little room (the
    coordinating session, December 12, 2026); the guide may grow under them. */
-const INDEX_CEILING = 0, PART_CEILING = 0; // set below from measured sizes
+const INDEX_CEILING = 640 * 1024, PART_CEILING = 100 * 1024;
 import synonyms from "../src/_data/searchSynonyms.js";
 import { low } from "../src/assets/js/search-core.js";
 import { parse } from "./lib/command-index.mjs";

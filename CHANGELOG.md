@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 461: The index in parts (2026-12-12)
+
+Ask the guide's index was 1,321 KB at release 460, 5 KB under its ceiling, and the guide is about to double. The coordinating session, December 12, 2026: build "the index in parts" as its own release before the next topics, the account service's change included, cut no content. The release number is a placeholder; the coordinating session renumbers at ship.
+
+- The build writes /data/guide/index.json without the passages' texts: the terms table, and each passage's address, title and heading, with `per` (100). The texts are in files beside it, /data/guide/text-<n>.json, 100 passages to a file, each stamped with the build. At this release the index weighs 550 KB and the 15 files of texts 766 KB in all, the largest 66 KB.
+- The account service ranks as before and then reads only the files that hold the passages it chose (workers/api/src/help/index-read.ts, withTexts), for Ask the guide and Ask the coach alike. It still reads an index whose passages carry their texts, so the service is deployed first and the site after, with no gap. A file of another build than the index is refused, and the answer is busy, with no call to the model.
+- check-guide holds the index under 640 KB and each file of texts under 100 KB, checks that no text is in the index and that every passage has its text in a file of the same build, and reads the index with its texts put back for its other checks. A later release of the guide sets the index's ceiling at its measured weight and a little room, and says the weights in its report.
+- workers/api: five new tests (the split form, the same passages to the model, only the chosen files read and each once, a file of another build, a missing file); the suite passes.
+
 ## Release 460: The guide's first three topics, written in full (2026-12-12)
 
 The owner, December 11, 2026: "conduct a world class overhaul of the User Guide. I want it built as a wiki and I want it extremely thorough so the AI agent can answer any question users may throw at it." This is release W3 of plans/guide-wiki.md. The release number is a placeholder; the coordinating session renumbers at ship.
