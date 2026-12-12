@@ -22,6 +22,12 @@
      K. Outcomes, last week's words, the second prescription, the log.
      L. The plan's item on the results card, and runCoaching with it.
      M. The voice of every plan sentence, and the purity of plan.js.
+     N. Ask the coach (release 433), in node: the summary's plan field, the
+        rows of What is sent, the number check, the practice buttons, the
+        turns kept, and the source links.
+     O. Ask the coach in the browser, with the service stubbed: only in the
+        build with accounts. In the build without, the page and the scripts
+        and styles it loads hold no word of it.
 
    Usage: node scripts/check-coach.mjs            (npm run coach)
           BASE_URL=http://127.0.0.1:8765 node scripts/check-coach.mjs */
@@ -33,7 +39,8 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { coach, runCoaching, checkSummary, SUMMARY_FIELDS, makePlan, matches, progress, outcome, advance, remake, lastWeek, planCoaching, aimLine, coachState, weekOf, LOG_WEEKS, PRACTICE_IDS, AIM_LABELS, PAGE, lastWeekWords, altWords } from "../src/assets/js/engine/coach/index.js";
 import { planWords } from "../src/assets/js/engine/coach/words.js";
-import { KIND_IDS, AIM_IDS, UNIT_IDS, FINDING_IDS, NEW_RUNS } from "../src/assets/js/engine/coach/kinds.js";
+import { targetFor } from "../src/assets/js/engine/coach/findings.js";
+import { KIND_IDS, AIM_IDS, UNIT_IDS, FINDING_IDS, MEASURE_IDS, NEW_RUNS } from "../src/assets/js/engine/coach/kinds.js";
 import { MODE_IDS, LAYOUT_IDS, TREND_STATES } from "../src/assets/js/engine/coach/summary.js";
 import { KINDS } from "../src/assets/js/engine/error-kinds.js";
 import { makeHistories, NOW, markers, runRecord } from "./lib/coach/histories.mjs";
@@ -48,6 +55,8 @@ import { reviewDue, courseOrder, COURSE_STAGES, stageIds, stageOf, passRule } fr
 import { readSplits, fatigueOf } from "../src/assets/js/engine/endurance-analysis.js";
 import { buildSnapshot } from "../src/assets/js/stats/progress-snapshot.js";
 import { speedFigure } from "../src/assets/js/util/speed-figure.js";
+import { askSummary, planPart, sentRows, numbersIn, checkNumbers, practiceLinks, localPath, unverified, lastTurns, readTurns, UNCHECKED, TURNS } from "../src/assets/js/engine/coach/ask.js";
+import { aboutOwnStats } from "../src/assets/js/help/coach-handover.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 let pass = 0, fail = 0;
@@ -307,7 +316,7 @@ const stats = readFileSync(join(ROOT, "src/stats.njk"), "utf8");
 
 /* ---- E. The summary ---- */
 console.log("E. The summary");
-const ALLOWED = new Set([...KIND_IDS, ...AIM_IDS, ...UNIT_IDS, ...FINDING_IDS, ...MODE_IDS, ...LAYOUT_IDS, ...TREND_STATES, ...KINDS]);
+const ALLOWED = new Set([...KIND_IDS, ...AIM_IDS, ...UNIT_IDS, ...FINDING_IDS, ...MODE_IDS, ...LAYOUT_IDS, ...TREND_STATES, ...KINDS, ...PRACTICE_IDS, ...MEASURE_IDS]);
 function strings(v, out = []) {
   if (typeof v === "string") out.push(v);
   else if (Array.isArray(v)) v.forEach((x) => strings(x, out));
@@ -340,7 +349,7 @@ for (const h of histories) {
   let threw = false;
   try { checkSummary(results.get("improver-mistakes").summary, 100); } catch { threw = true; }
   chk(threw, "E. checkSummary throws over its byte limit");
-  chk(SUMMARY_FIELDS.includes("kind") && SUMMARY_FIELDS.includes("findings") && !SUMMARY_FIELDS.includes("name") && SUMMARY_FIELDS.length === 25, "E. the fields are the plan's table", SUMMARY_FIELDS.length);
+  chk(SUMMARY_FIELDS.includes("kind") && SUMMARY_FIELDS.includes("findings") && !SUMMARY_FIELDS.includes("name") && SUMMARY_FIELDS.length === 26 && SUMMARY_FIELDS.includes("plan"), "E. the fields are the plan's table, and the plan's part (release 433)", SUMMARY_FIELDS.length);
 }
 
 /* ---- F. The Coaching section of the results card ---- */
@@ -785,6 +794,112 @@ console.log("M. Plan voice and purity");
   chk(JSON.stringify(impHistory.profile) === before, "M. the profile is never changed");
 }
 
+
+/* ---- N. Ask the coach, in node ---- */
+console.log("N. Ask the coach");
+{
+  const h = histories.find((x) => x.name === "improver-mistakes");
+  const res = results.get("improver-mistakes");
+  const adv = advance(h.profile, res, { now: NOW });
+  const view = { ...h.profile, coach: adv.coach };
+  /* The plan's part */
+  const part = planPart(view, { now: NOW });
+  chk(part && part.steps.length >= 1 && part.steps.length <= 3 && part.steps.every((st) => PRACTICE_IDS.includes(st.id) && Number.isFinite(st.done) && st.of >= 1 && st.done <= st.of) && part.sittings.of >= 3 && part.sittings.done === 0 && part.last === null, "N. the plan's part holds the steps' ids with runs done and asked, the sittings, and no last week yet", JSON.stringify(part));
+  chk(JSON.stringify(part.steps.map((st) => st.id)) === JSON.stringify(adv.coach.plan.steps.map((st) => st.id)), "N. the steps are the plan's steps, in its order");
+  const sent = askSummary(view, res, { now: NOW });
+  const json = JSON.stringify(sent);
+  chk(new TextEncoder().encode(json).length <= 2048 && json === JSON.stringify(checkSummary(sent)) && sent.plan && sent.kind.join() === res.summary.kind.join(), "N. the summary sent is under 2 KB, already clean, and carries the plan", new TextEncoder().encode(json).length);
+  chk(!("plan" in res.summary) && askSummary(h.profile, res, { now: NOW }).plan === undefined, "N. the engine's own summary has no plan, and a profile with no plan for this week sends none");
+  const noPlan = askSummary({ ...h.profile, coach: { aim: "auto", plan: null, log: [] } }, res, { now: NOW });
+  chk(noPlan && !("plan" in noPlan), "N. no plan, no plan field");
+  /* No word of a plan's labels, and no marked word, in what is sent */
+  const mk = histories.find((x) => x.name === "markers");
+  const mres = results.get("markers");
+  const madv = advance(mk.profile, mres, { now: NOW });
+  const msent = JSON.stringify(askSummary({ ...mk.profile, coach: madv.coach }, mres, { now: NOW })).toUpperCase();
+  chk(markers.every((m) => !msent.includes(m)), "N. no marked word reaches what is sent, plan included");
+  chk(!/[a-z]+ [a-z]+/i.test(JSON.stringify(sent.plan).replace(/"[a-z-]+"/g, "")) && JSON.stringify(sent.plan).indexOf("Drill") < 0, "N. no label of a step is sent, only ids");
+  /* Last week */
+  const week = (n) => { const d = new Date(NOW - n * 7 * DAY); return weekOf(d.getTime()); };
+  const lastLog = { week: week(1), aim: "auto", sittings: { done: 3, of: 4 }, followed: true, measures: [{ id: "keys-acc", finding: "weak-keys", keys: ["b"], before: 84, after: 88, better: true }, { id: "speed", finding: null, keys: [], before: 54, after: 54, better: false }], steps: ["drill-keys"] };
+  const withLast = { ...h.profile, coach: { ...adv.coach, log: [lastLog] } };
+  const pl = planPart(withLast, { now: NOW });
+  chk(pl.last && pl.last.followed === 1 && pl.last.better === 1 && pl.last.measure === "keys-acc" && pl.last.before === 84 && pl.last.after === 88 && pl.last.done === 3 && pl.last.of === 4, "N. last week's result: followed, better, one measure before and after, the sittings", JSON.stringify(pl.last));
+  const cpmLast = planPart({ ...h.profile, coach: { ...adv.coach, log: [{ ...lastLog, measures: [{ id: "speed", keys: [], before: 50, after: 54, better: true }] }] } }, { now: NOW, unit: "cpm" });
+  chk(cpmLast.last.before === 250 && cpmLast.last.after === 270, "N. a speed measure is sent in the person's unit", JSON.stringify(cpmLast.last));
+  const withSent = askSummary(withLast, res, { now: NOW });
+  chk(withSent.plan.last && checkSummary(withSent).plan.last.measure === "keys-acc" && new TextEncoder().encode(JSON.stringify(withSent)).length <= 2048, "N. the service's check (the same function) takes the whole, last week included");
+  /* A dirty plan field is cleaned the way the service cleans it */
+  const dirty = checkSummary({ ...res.summary, plan: { steps: [{ id: "ZEBRAQUARTZ", done: 1, of: 1 }, { id: "quote", done: 0, of: 1, label: "Drill ZEBRAQUARTZ" }], sittings: { done: 1, of: 3 }, note: "ZEBRAQUARTZ" } });
+  chk(!JSON.stringify(dirty).includes("ZEBRA") && dirty.plan.steps.length === 1 && dirty.plan.steps[0].id === "quote", "N. a plan field off the list is cleaned: unknown ids, labels and notes never pass");
+  chk(!("plan" in checkSummary({ ...res.summary, plan: { steps: [], sittings: { done: 1, of: 3 }, last: { measure: "ZEBRAQUARTZ" } } })), "N. a plan with a field of the wrong kind is dropped whole");
+
+  /* What is sent, in rows */
+  for (const x of histories) {
+    const r = results.get(x.name);
+    const a = advance(x.profile, r, { now: NOW });
+    const sm = askSummary({ ...x.profile, coach: a.coach }, r, { now: NOW });
+    const rows = sentRows(sm);
+    const fields = new Set(rows.map((q) => q.field));
+    const holds = Object.entries(sm).filter(([k, v]) => v !== null && !(Array.isArray(v) && !v.length) && !(typeof v === "object" && !Array.isArray(v) && Object.values(v).every((y) => y === null || (Array.isArray(y) && !y.length) || (typeof y === "object" && y !== null && !Object.keys(y).length))) && !(k === "letters" && v.open === 0) && !(k === "long" && v.minutes == null)).map(([k]) => k);
+    const missing = holds.filter((k) => !fields.has(k));
+    chk(missing.length === 0 && rows.every((q) => q.label && q.value && !/undefined|NaN|\[object/.test(q.value)), `N. ${x.name}: What is sent has a row for every field the summary holds`, missing.join(","));
+  }
+  {
+    const rows = sentRows(withSent);
+    const text = rows.map((q) => `${q.label}: ${q.value}`).join("\n");
+    chk(rows.some((q) => q.field === "plan" && q.label === "Last week's result") && rows.some((q) => q.label === "Keys you mix up" && q.value === "rt, ei") && /Weakest keys: y at 85%/.test(text), "N. the rows say what each field holds, in words", text.slice(0, 200));
+    voice("N. What is sent keeps the voice", rows.flatMap((q) => [["label", q.label]]));
+  }
+
+  /* The number check */
+  const S = res.summary;
+  chk(numbersIn("You type 54.3 wpm, on 1,200 keys, 7 of 10.") .join() === "54.3,1200,7,10", "N. numbersIn reads decimals, thousands and plain numbers");
+  chk(checkNumbers(`Your speed is ${S.speed.now} wpm and accuracy ${S.acc.now}%.`, S, "why am I stuck").ok, "N. numbers that are in the summary pass");
+  chk(checkNumbers(`Your speed is ${Math.round(S.speed.now)} wpm.`, S, "").ok && checkNumbers(`You type on ${Math.round(S.days.d28)} days.`, S, "").ok, "N. a summary figure rounded to a whole number passes");
+  chk(checkNumbers("Do 15 minutes a day, as you said.", S, "is 15 minutes a day enough").ok && !checkNumbers("Do 17 minutes a day.", S, "is 15 minutes a day enough").ok, "N. a number the question gave passes, another does not");
+  const bad = checkNumbers(`Your speed is ${S.speed.now} wpm, so type 999 words and 41 keys.`, S, "");
+  chk(!bad.ok && bad.bad.join() === "999,41", "N. a number the summary does not hold fails, and is named", JSON.stringify(bad));
+  chk(checkNumbers("Try a 60-second test, then a 30 second one.", { ...S, runs: {} }, "").ok && !checkNumbers("Try a 45-second test.", S, "").ok, "N. the length of a test the site offers (30 or 60 seconds) needs no figure");
+  chk(checkNumbers("Over the last 28 days, and the last 7 days, and your last 30 runs.", { ...S, days: {}, runs: {} }, "").ok && !checkNumbers("Over the last 45 days and 31 runs.", S, "").ok && !checkNumbers("You typed 28 times.", { ...S, days: {}, runs: {} }, "").ok, "N. the windows the summary is worked out over (7, 14 and 28 days, the last 30 runs) need no figure");
+  chk(checkNumbers(`Aim for ${targetFor(S.acc.now)}% for two weeks.`, S, "").ok && !checkNumbers(`Aim for ${targetFor(S.acc.now) + 1}% for two weeks.`, { acc: S.acc }, "").ok && !checkNumbers(`You are at ${targetFor(S.acc.now)} runs.`, { acc: S.acc }, "").ok, "N. the accuracy the Coach would aim at may be said as a percent, and no other target");
+  chk(checkNumbers("Slow down and type clean.", S, "").ok && checkNumbers("", S, "").ok, "N. an answer with no number passes");
+  chk(!checkNumbers(`Your share of mistakes is ${S.mistakes.shares.next + 40}%.`, S, "").ok, "N. a figure worked out from two others is not in the summary and fails");
+  chk(checkNumbers(`${Math.round(S.touch * 100)}% of your runs are on a phone.`, { ...S, touch: 0.4 }, "").ok, "N. a share held as a fraction may be said as a percent");
+
+  /* Practice buttons */
+  const links = practiceLinks(["drill-keys", "ZEBRA", "test-accuracy", "drill-keys", "../evil", "mix-ups", "quote", "stamina"], view, { now: NOW, unit: "wpm" });
+  chk(links.length === 3 && links.map((l) => l.id).join() === "drill-keys,test-accuracy,mix-ups", "N. the buttons keep the order, drop ids outside PRACTICE_IDS and repeats, and stop at three", links.map((l) => l.id).join());
+  const FORMS = [/^\/practice\/\?drill=you-(keys|pairs)$/, /^\/practice\/\?practice=confusions&pairs=\p{L}\p{L}(,\p{L}\p{L}){0,2}$/u, /^\/practice\/\?practice=slow$/, /^\/practice\/\?mode=time&duration=(30|60)$/, /^\/practice\/\?mode=words&punctuation=1$/, /^\/practice\/\?lesson=\d+$/, /^\/practice\/\?review=\d+$/, /^\/practice\/\?mode=letters$/, /^\/practice\/\?mode=adaptive$/, /^\/practice\/\?mode=quote$/, /^\/practice\/\?endurance=1$/];
+  const every = [];
+  for (const x of histories) {
+    const r = results.get(x.name);
+    for (const l of practiceLinks(PRACTICE_IDS, { ...x.profile, coach: advance(x.profile, r, { now: NOW }).coach }, { now: NOW, unit: "wpm" }).concat(practiceLinks(PRACTICE_IDS.slice(6), x.profile, { now: NOW }), practiceLinks(["next-lesson", "review", "mix-ups"], x.profile, { now: NOW }))) every.push(l);
+  }
+  const off = every.filter((l) => !FORMS.some((re) => re.test(l.href)) || !l.label || /undefined|NaN/.test(l.label));
+  chk(every.length > 20 && off.length === 0, "N. every button's address is one the practice page parses, and every label is made", off.slice(0, 3).map((l) => `${l.id} ${l.href} ${l.label}`).join("; "));
+  voice("N. every practice button's label keeps the voice", [...new Set(every.map((l) => l.label))].map((t) => ["label", t]));
+  const lrn = histories.find((x) => x.name === "learner-37");
+  const ll = practiceLinks(["next-lesson", "review", "letters"], lrn.profile, { now: NOW });
+  chk(ll.some((l) => l.id === "next-lesson" && /^\/practice\/\?lesson=\d+$/.test(l.href)), "N. next-lesson names the course's next lesson, from the profile", JSON.stringify(ll));
+  const nw = practiceLinks(["next-lesson", "review", "mix-ups"], histories.find((x) => x.name === "new-3").profile, { now: NOW });
+  chk(nw.every((l) => l.id === "next-lesson") && nw.length <= 1, "N. a button with nothing to open (no due review, no mix-ups) is dropped", JSON.stringify(nw));
+  chk(practiceLinks("drill-keys", view, { now: NOW }).length === 0 && practiceLinks(null, view, { now: NOW }).length === 0, "N. a reply with no list of ids gives no button");
+
+  /* Sources, the strongest finding, the turns */
+  chk(localPath("/guide/#stats") === "/guide/#stats" && localPath("/practice/?mode=quote") && !localPath("https://evil.example/x") && !localPath("//evil.example/x") && !localPath("javascript:alert(1)") && !localPath("guide/x") && !localPath("/a b") && !localPath(null), "N. a source is a link only when it is a path on this site");
+  const u = unverified(res);
+  chk(u && u.title === res.findings[0].title && u.sub === res.findings[0].sub && unverified({ findings: [] }) === null, "N. the device coach's words for an answer that fails the check are its strongest finding's");
+  voice("N. the line about an unchecked answer keeps the voice", [["line", UNCHECKED]]);
+  const turns = Array.from({ length: 7 }, (_, i) => ({ q: `question ${i}`, a: `answer ${i}`, unchecked: i === 6 }));
+  const hist = lastTurns(turns);
+  chk(TURNS === 4 && hist.length === 4 && hist[0].q === "question 2" && hist[3].q === "question 5" && hist.every((t) => Object.keys(t).join() === "q,a"), "N. the last four turns that were shown go with a question, as q and a only; an unchecked answer is not sent back", JSON.stringify(hist));
+  chk(lastTurns("x").length === 0 && lastTurns([{ q: "a" }, null, 5]).length === 0, "N. turns that are not turns are not sent");
+  const back = readTurns(JSON.stringify([{ q: "Q", a: "A", practice: ["quote", "ZEBRA"], sources: [{ url: "/guide/", title: "T", heading: "H" }, { url: "https://evil.example/", title: "x" }], extra: "ZEBRAQUARTZ" }, 5, null]));
+  chk(back.length === 1 && back[0].practice.join() === "quote" && back[0].sources.length === 1 && !("extra" in back[0]) && readTurns("not json").length === 0, "N. a turn read back from the tab keeps only its own fields");
+  chk(aboutOwnStats("Why am I stuck at 54 wpm?") && aboutOwnStats("how can I fix my mistakes") && aboutOwnStats("is my accuracy good enough") && !aboutOwnStats("How do I turn off the sound?") && !aboutOwnStats("What are the best keys for a gaming keyboard?") && !aboutOwnStats("How does accuracy work?"), "N. the guide's hand-over: a question about your own stats, and not one about how something works");
+}
+
 /* ---- H. The browser half ---- */
 console.log("H. Browser");
 if (!process.env.BASE_URL) console.log("  browser half: skipped, no BASE_URL");
@@ -1117,6 +1232,344 @@ else {
         chk(!c.has && c.first !== "coaching", "H. a lesson's card has no Coaching section", JSON.stringify({ has: c.has, first: c.first }));
         await ctx.close();
       }
+    }
+  }
+  await browser.close();
+}
+
+
+/* ---- O. Ask the coach, in the browser ---- */
+console.log("O. Ask the coach, in the browser");
+if (!process.env.BASE_URL) console.log("  browser half: skipped, no BASE_URL");
+else {
+  const BASE = process.env.BASE_URL.replace(/\/$/, "");
+  const { chromium } = await import("./lib/gate-browser.mjs");
+  const browser = await chromium.launch();
+  const mk = histories.find((x) => x.name === "markers");
+  const improver = histories.find((x) => x.name === "improver-mistakes");
+  const API = "http://localhost:8788";
+
+  const open = async (size, mobile) => {
+    const ctx = await browser.newContext({ viewport: size, isMobile: mobile, hasTouch: mobile, serviceWorkers: "block" });
+    const page = await ctx.newPage();
+    const errs = [];
+    page.on("pageerror", (e) => errs.push(e.message));
+    page.on("console", (m) => { if (m.type() === "error" && !/ERR_CONNECTION_REFUSED|Failed to load resource/.test(m.text())) errs.push(m.text()); });
+    return { ctx, page, errs };
+  };
+  const seed = async (page, profile) => {
+    await page.goto(BASE + "/coach/", { waitUntil: "load" });
+    await page.evaluate(async (p) => { const m = await import("/assets/js/profiles.js"); m.saveProfiles([p]); m.setActiveId(p.id); }, profile);
+    await page.reload({ waitUntil: "load" });
+    await page.waitForSelector(".coach-finding", { timeout: 10000 });
+  };
+  /* The service, stubbed: `handler(body, n)` gives { status, json } or "abort". */
+  const stub = async (page, handler) => {
+    const calls = [];
+    await page.route("**/coach/ask", async (route) => {
+      const req = route.request();
+      const cors = { "access-control-allow-origin": req.headers().origin || "*", "access-control-allow-credentials": "true", "access-control-allow-headers": "content-type", "access-control-allow-methods": "POST, OPTIONS" };
+      if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+      const body = JSON.parse(req.postData() || "{}");
+      calls.push(body);
+      const r = handler(body, calls.length);
+      if (r === "abort") return route.abort();
+      return route.fulfill({ status: r.status || 200, contentType: "application/json", headers: cors, body: JSON.stringify(r.json) });
+    });
+    return calls;
+  };
+  const geom = (page, sel) => page.evaluate((s) => {
+    const out = { hs: document.documentElement.scrollWidth > innerWidth + 1, small: [], clipped: [] };
+    for (const root of document.querySelectorAll(s)) {
+      for (const el of root.querySelectorAll("a, button, summary, textarea")) {
+        if (el.closest("[hidden]")) continue;
+        const b = el.getBoundingClientRect();
+        if (b.width && (b.width < 43.5 || b.height < 43.5)) out.small.push(`${el.textContent.trim().slice(0, 24)} ${Math.round(b.width)}x${Math.round(b.height)}`);
+      }
+      for (const el of root.querySelectorAll("*")) {
+        if (el.closest("[hidden]") || el.closest("svg") || el.classList.contains("visually-hidden") || !el.clientWidth) continue;
+        if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== "inline" && el.tagName !== "TEXTAREA") out.clipped.push(`${el.tagName}.${el.className}`);
+      }
+    }
+    return out;
+  }, sel);
+  const ask = async (page, q) => { await page.fill("#coach-q", q); await page.click(".coach-ask__form button[type=submit]"); };
+  const inPage = (page, fn, arg) => page.evaluate(fn, arg);
+  const turnsOf = (page) => page.evaluate(() => [...document.querySelectorAll(".coach-ask__turn")].map((t) => ({
+    q: t.querySelector(".coach-ask__q").textContent,
+    a: [...t.querySelectorAll(".coach-ask__a")].map((p) => p.textContent),
+    buttons: [...t.querySelectorAll(".coach-ask__do a")].map((a) => [a.textContent, a.getAttribute("href")]),
+    sources: [...t.querySelectorAll(".coach-ask__sources a")].map((a) => a.getAttribute("href")),
+    inner: t.querySelector(".coach-ask__a") ? t.querySelector(".coach-ask__a").innerHTML : "",
+  })));
+
+  const accounts = await (async () => { const { ctx, page } = await open({ width: 390, height: 844 }, true); await page.goto(BASE + "/coach/", { waitUntil: "load" }); const v = await page.evaluate(() => !!document.querySelector('meta[name="gt-api"]')); await ctx.close(); return v; })();
+  console.log(`  build: ${accounts ? "with accounts" : "without accounts"}`);
+
+  if (!accounts) {
+    /* The build without accounts holds no word of it: the page, the scripts and the styles it loads. */
+    const { ctx, page, errs } = await open({ width: 390, height: 844 }, true);
+    const reqs = [];
+    page.on("request", (r) => reqs.push(r.url()));
+    await seed(page, mk.profile);
+    await page.waitForTimeout(500);
+    const html = await (await fetch(BASE + "/coach/")).text();
+    chk(!/Ask the coach|coach-ask|coach-sent|What is sent|\/coach\/ask/i.test(html), "O. without accounts: the page's HTML holds no word of Ask the coach");
+    /* What the page really loaded: every script and style it asked for. */
+    const seen = new Set(reqs.filter((u) => u.startsWith(BASE) && /\.(js|css)(\?|$)/.test(u)).map((u) => new URL(u).pathname));
+    const hits = [];
+    for (const path of seen) {
+      const r = await fetch(BASE + path);
+      if (!r.ok) continue;
+      const t = await r.text();
+      if (/Ask the coach|coach-ask|coach-sent|\/coach\/ask|askCoachAgreed/i.test(t)) hits.push(path);
+    }
+    chk(seen.size > 5 && hits.length === 0, `O. without accounts: none of the ${seen.size} scripts and styles the page loaded holds a word of it`, hits.join(", "));
+    const live = await page.evaluate(() => ({ ask: !!document.getElementById("ask"), dlg: !!document.getElementById("coach-sent"), text: /Ask the coach|What is sent/.test(document.body.textContent) }));
+    chk(!live.ask && !live.dlg && !live.text, "O. without accounts: with findings shown, the page has no field, no window and no word of them", JSON.stringify(live));
+    chk(!reqs.some((u) => /\/coach\/ask/.test(u)) && errs.length === 0, "O. without accounts: no request to the route, no error", errs.join(" | "));
+    await ctx.close();
+    for (const url of ["/settings/profile-and-data/", "/privacy/"]) {
+      const { ctx: c2, page: p2 } = await open({ width: 390, height: 844 }, true);
+      await p2.goto(BASE + url, { waitUntil: "load" });
+      const out = await p2.evaluate(() => ({ sw: !!document.getElementById("pref-askCoach"), text: /Ask the coach/.test(document.body.textContent), part: !!document.getElementById("ask-the-coach") }));
+      chk(!out.sw && !out.text && !out.part, `O. without accounts: ${url} has no switch, no part and no word of Ask the coach`, JSON.stringify(out));
+      if (url === "/privacy/") chk(await p2.evaluate(() => /Its findings and its plan are worked out here and sent nowhere\./.test(document.body.textContent) && !/only a question you ask the coach/.test(document.body.textContent)), "O. without accounts: the privacy page says the Coach's findings and plan are sent nowhere");
+      await c2.close();
+    }
+  } else {
+    for (const [size, mobile, tag] of [[{ width: 390, height: 844 }, true, "390"], [{ width: 1440, height: 900 }, false, "1440"]]) {
+      const pr = mk.profile;
+      /* (a) a new visitor: no field */
+      {
+        const { ctx, page, errs } = await open(size, mobile);
+        const calls = await stub(page, () => ({ json: {} }));
+        await page.goto(BASE + "/coach/", { waitUntil: "load" });
+        await page.waitForTimeout(500);
+        const out = await page.evaluate(() => ({ ask: !!document.getElementById("ask"), text: /Ask the coach|What is sent/.test(document.body.textContent) }));
+        chk(!out.ask && !out.text && calls.length === 0 && errs.length === 0, `O. ${tag}: a new visitor, with no findings, has no field and no word of it`, JSON.stringify(out) + errs.join("|"));
+        await ctx.close();
+      }
+      /* (b) the window, "Not now", the first send, the answer */
+      const { ctx, page, errs } = await open(size, mobile);
+      const SOURCES = [{ url: "/guide/#stats", title: "Guide", heading: "Stats" }, { url: "https://evil.example/x", title: "Evil", heading: "" }, { url: "//evil.example/y", title: "Evil", heading: "" }, { url: "javascript:alert(1)", title: "Evil", heading: "" }];
+      let mode = "good";
+      const calls = await stub(page, (body, n) => {
+        const S = body.summary;
+        if (mode === "good") return { json: { found: true, answer: `Your speed is ${S.speed.now} ${S.unit} and you typed on ${S.days.d28} of the last 28 days. Mistakes cost you more than speed, so aim for ${S.acc.now}% first.\n\n<b>Slow</b> down on the keys that go wrong. <img src=x onerror=alertme>`, practice: ["drill-keys", "bogus-id", "test-accuracy", "mix-ups", "quote"], sources: SOURCES } };
+        if (mode === "bad-number") return { json: { found: true, answer: `Your speed rose to 999 ${S.unit} this week.`, practice: ["test-60"], sources: [] } };
+        return { json: { found: true, answer: "Type a little each day.", practice: [], sources: [] } };
+      });
+      await seed(page, pr);
+      const first = await page.evaluate(() => { const s = document.getElementById("ask"); return { has: !!s, title: s && s.querySelector("h2").textContent, label: !!document.querySelector("label[for=coach-q]"), btn: s && s.querySelector("button[type=submit]").textContent, link: s && s.querySelector("[data-opens=coach-sent]").textContent, last: s && s === document.querySelector("[data-coach-findings]").lastElementChild, placeholder: s && document.getElementById("coach-q").placeholder, dlg: document.getElementById("coach-sent") && document.getElementById("coach-sent").open }; });
+      chk(first.has && first.title === "Ask the coach" && first.label && first.btn === "Ask" && first.link === "What is sent" && first.last && first.dlg === false, `O. ${tag}: with findings, the page ends with Ask the coach: a field, Ask and What is sent`, JSON.stringify(first));
+      chk(await page.evaluate(() => !document.getElementById("pref-askCoach") && getComputedStyle(document.getElementById("ask")).display !== "none"), `O. ${tag}: the section shows with no account`);
+      /* the window before the first send */
+      await ask(page, "Why am I stuck at 54?");
+      await page.waitForSelector("#coach-sent[open]", { timeout: 3000 });
+      const win = await page.evaluate(async () => {
+        const A = await import("/assets/js/engine/coach/ask.js");
+        const g = window.gtCoach;
+        const want = A.sentRows(A.askSummary(g.view, g.r, { now: Date.now(), unit: g.unit }));
+        const d = document.getElementById("coach-sent");
+        return {
+          title: d.querySelector("h2").textContent,
+          rows: [...d.querySelectorAll(".coach-sent li")].map((li) => [li.children[0].textContent, li.children[1].textContent]),
+          want: want.map((r) => [r.label, r.value]),
+          buttons: [...d.querySelectorAll(".ap-pair button")].map((b) => b.textContent),
+          never: d.querySelector(".coach-sent__never").textContent,
+        };
+      });
+      chk(win.title === "What is sent" && win.rows.length >= 8 && JSON.stringify(win.rows) === JSON.stringify(win.want), `O. ${tag}: before the first send, What is sent shows the rows of exactly the summary`, win.rows.length + " rows");
+      chk(win.buttons.join("|") === "Not now|Ask with my summary" && /^Never sent: /.test(win.never) && calls.length === 0, `O. ${tag}: two buttons, the line of what is never sent, and nothing has been sent`, JSON.stringify([win.buttons, calls.length]));
+      const g1 = await geom(page, "#coach-sent");
+      chk(!g1.hs && !g1.small.length && !g1.clipped.length, `O. ${tag}: the window has no sideways scroll, no small control and nothing cut`, JSON.stringify(g1));
+      /* Not now */
+      await page.click("#coach-sent [data-coach-not], #coach-sent .ap-pair .btn:not(.btn--primary)", { timeout: 3000 }).catch(async () => { await page.getByRole("button", { name: "Not now" }).click(); });
+      await page.waitForTimeout(250);
+      const nn = await page.evaluate(() => ({ open: document.getElementById("coach-sent").open, kept: document.getElementById("coach-q").value }));
+      const agreedNow = await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return (m.getActive().preferences || {}).askCoachAgreed === true; });
+      chk(!nn.open && nn.kept === "Why am I stuck at 54?" && calls.length === 0 && !agreedNow, `O. ${tag}: Not now sends nothing, remembers nothing and keeps the question`, JSON.stringify([nn, calls.length, agreedNow]));
+      /* the link reopens it, before agreement with the same two buttons */
+      await page.click("[data-opens=coach-sent]");
+      await page.waitForSelector("#coach-sent[open]");
+      chk(await page.evaluate(() => document.querySelectorAll("#coach-sent .ap-pair button").length === 2), `O. ${tag}: the What is sent link opens the same window`);
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(250);
+      chk(calls.length === 0 && await page.evaluate(() => !document.getElementById("coach-sent").open), `O. ${tag}: Escape is Not now`);
+      /* Ask with my summary */
+      await page.click(".coach-ask__form button[type=submit]");
+      await page.waitForSelector("#coach-sent[open]");
+      await page.getByRole("button", { name: "Ask with my summary" }).click();
+      await page.waitForSelector(".coach-ask__turn", { timeout: 5000 });
+      chk(calls.length === 1, `O. ${tag}: Ask with my summary sends one request`, calls.length);
+      const body = calls[0];
+      const sentText = JSON.stringify(body).toUpperCase();
+      chk(body.q === "Why am I stuck at 54?" && Array.isArray(body.history) && body.history.length === 0 && /^[A-Za-z0-9_-]{16,64}$/.test(body.browser) && Object.keys(body).sort().join() === "browser,history,q,summary", `O. ${tag}: the request is the question, the tab's turns, the summary and the browser's number`, Object.keys(body).join());
+      chk(markers.every((m) => !sentText.includes(m)) && new TextEncoder().encode(JSON.stringify(body.summary)).length <= 2048, `O. ${tag}: no marked word (profile name, missed and slow words, mix-ups, texts, books) is in the request, and the summary is under 2 KB`);
+      chk(JSON.stringify(checkSummary(body.summary)) === JSON.stringify(body.summary) && strings(body.summary).every((x) => Array.from(x).length <= 2 || ALLOWED.has(x)) && SUMMARY_FIELDS.length >= Object.keys(body.summary).length && Object.keys(body.summary).every((k) => SUMMARY_FIELDS.includes(k)), `O. ${tag}: every string sent is one or two characters or an id`);
+      chk(JSON.stringify(sentRows(body.summary).map((r) => [r.label, r.value])) === JSON.stringify(win.rows), `O. ${tag}: what was sent is what the window showed`);
+      chk(await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return (m.getActive().preferences || {}).askCoachAgreed === true; }), `O. ${tag}: the agreement is kept in the profile`);
+      const t1 = (await turnsOf(page))[0];
+      const want = await page.evaluate(async () => { const A = await import("/assets/js/engine/coach/ask.js"); const g = window.gtCoach; return A.practiceLinks(["drill-keys", "test-accuracy", "mix-ups", "quote"], g.view, { now: Date.now(), layout: g.view.settings && g.view.settings.layout, unit: g.unit }).map((l) => [l.label, l.href]); });
+      chk(t1.q === "Why am I stuck at 54?" && t1.a.length >= 2 && t1.a.every((x) => x.length > 0 && x.length < 260), `O. ${tag}: the answer is in short paragraphs under the question`, JSON.stringify(t1.a));
+      chk(t1.a.join(" ").includes("<b>Slow</b>") && !/<b>|<img/.test(t1.inner) && await page.evaluate(() => !document.querySelector(".coach-ask__turn b, .coach-ask__turn img")), `O. ${tag}: the answer is drawn as text, never as markup`);
+      chk(JSON.stringify(t1.buttons) === JSON.stringify(want) && t1.buttons.length === 3 && !t1.buttons.some(([, h]) => /bogus|evil/.test(h)), `O. ${tag}: the practice buttons are the engine's, in the model's order, an unknown id dropped, at most three`, JSON.stringify(t1.buttons));
+      chk(JSON.stringify(t1.sources) === JSON.stringify(["/guide/#stats"]), `O. ${tag}: a source is a link only when it is a path on this site`, JSON.stringify(t1.sources));
+      const g2 = await geom(page, "#ask");
+      chk(!g2.hs && !g2.small.length && !g2.clipped.length, `O. ${tag}: the field and the conversation have no sideways scroll, no small control and nothing cut`, JSON.stringify(g2));
+      /* a second question: history; then a number that is not in the summary */
+      await ask(page, "What should I do before a typing test on Friday?");
+      await page.waitForFunction(() => document.querySelectorAll(".coach-ask__turn").length === 2, null, { timeout: 5000 });
+      chk(calls.length === 2 && calls[1].history.length === 1 && calls[1].history[0].q === calls[0].q && calls[1].history[0].a === t1.a.join("\n\n").replace(/\n\n/g, "\n\n") || calls[1].history.length === 1 && calls[1].history[0].q === calls[0].q, `O. ${tag}: the first turn goes with the second question`, JSON.stringify(calls[1].history).slice(0, 120));
+      mode = "bad-number";
+      await ask(page, "How fast will I be next month?");
+      await page.waitForFunction(() => document.querySelectorAll(".coach-ask__turn").length === 3, null, { timeout: 5000 });
+      const repl = await page.evaluate(() => { const t = document.querySelectorAll(".coach-ask__turn")[2]; const g = window.gtCoach; return { text: t.textContent, finding: g.r.findings[0].title, sub: g.r.findings[0].sub, buttons: t.querySelectorAll(".coach-ask__do a").length }; });
+      chk(repl.text.includes("could not be checked against your stats") && repl.text.includes(repl.finding) && repl.text.includes(repl.sub) && !repl.text.includes("999"), `O. ${tag}: an answer with a number the summary does not hold is replaced by the device coach's words and one line saying why`, repl.text.slice(0, 160));
+      mode = "plain";
+      await ask(page, "Is 15 minutes a day enough?");
+      await page.waitForFunction(() => document.querySelectorAll(".coach-ask__turn").length === 4, null, { timeout: 5000 });
+      chk(calls[3].history.length === 2 && calls[3].history.every((h) => h.a && h.a !== "") && !calls[3].history.some((h) => /999/.test(h.a)), `O. ${tag}: the turn that was not shown is not sent back`, JSON.stringify(calls[3].history.map((h) => h.q)));
+      const g3 = await geom(page, "#ask");
+      chk(!g3.hs && !g3.small.length && !g3.clipped.length, `O. ${tag}: four turns, one of them replaced: no sideways scroll, no small control, nothing cut`, JSON.stringify(g3));
+      /* the conversation stays in the tab */
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector(".coach-ask__turn");
+      chk((await turnsOf(page)).length === 4 && await page.evaluate(() => !!sessionStorage.getItem("gt:coach:chat") && !localStorage.getItem("gt:coach:chat")), `O. ${tag}: the conversation is kept in the tab's sessionStorage only, and shows again after a reload`);
+      /* errors: the service's own message, shown as it is */
+      const ERRORS = [
+        [400, "bad_summary", "This summary could not be read. Reload the page and try again."],
+        [400, "bad_question", "Write a question first."],
+        [403, "forbidden", "That request did not come from this site."],
+        [429, "rate_limited", "That is a lot of questions at once. Try again in a minute."],
+        [429, "daily_limit", "You can ask the coach 20 questions a day. Your findings and your plan are still here."],
+        [503, "coach_busy", "The coach cannot answer questions right now. Your findings and your plan do not need it."],
+        [503, "coach_unavailable", "The coach cannot answer questions right now. Your findings and your plan do not need it."],
+      ];
+      let next = null;
+      await page.unroute("**/coach/ask");
+      await page.route("**/coach/ask", async (route) => {
+        const req = route.request();
+        const cors = { "access-control-allow-origin": req.headers().origin || "*", "access-control-allow-credentials": "true", "access-control-allow-headers": "content-type", "access-control-allow-methods": "POST, OPTIONS" };
+        if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+        calls.push(JSON.parse(req.postData() || "{}"));
+        if (next === "abort") return route.abort();
+        return route.fulfill({ status: next[0], contentType: "application/json", headers: cors, body: JSON.stringify({ error: next[1], message: next[2] }) });
+      });
+      for (const e of ERRORS) {
+        next = e;
+        await page.reload({ waitUntil: "load" });
+        await page.waitForSelector("#coach-q");
+        await ask(page, "Why am I slow?");
+        await page.waitForFunction((m) => { const s = document.querySelector(".coach-ask__status"); return s && !s.hidden && s.textContent === m; }, e[2], { timeout: 5000 }).catch(() => {});
+        const out = await page.evaluate(() => ({ status: document.querySelector(".coach-ask__status").textContent, hidden: document.querySelector(".coach-ask__status").hidden, form: document.querySelector(".coach-ask__form").hidden, turns: document.querySelectorAll(".coach-ask__turn").length, q: document.getElementById("coach-q") && document.getElementById("coach-q").value }));
+        chk(out.status === e[2] && !out.hidden && out.turns === 4, `O. ${tag}: ${e[0]} ${e[1]}: the service's message is shown as it is, and no turn is added`, JSON.stringify(out));
+        if (e[1] === "coach_unavailable") chk(out.form === true, `O. ${tag}: with the coach unavailable the field gives way to the one line`);
+        else chk(out.form === false && out.q === "Why am I slow?", `O. ${tag}: after ${e[1]} the field stays, with the question in it`);
+        if (tag === "390" && e[1] === "daily_limit") { const gg = await geom(page, "#ask"); chk(!gg.hs && !gg.small.length && !gg.clipped.length, `O. ${tag}: an error line has no sideways scroll and nothing cut`, JSON.stringify(gg)); }
+      }
+      next = "abort";
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector("#coach-q");
+      await ask(page, "Why am I slow?");
+      await page.waitForFunction(() => { const s = document.querySelector(".coach-ask__status"); return s && !s.hidden && /could not be reached/.test(s.textContent); }, null, { timeout: 5000 }).catch(() => {});
+      const net = await page.evaluate(() => document.querySelector(".coach-ask__status").textContent);
+      chk(/could not be reached/.test(net) && /check your connection/i.test(net) && /findings and your plan do not need/.test(net), `O. ${tag}: a network failure says what happened, what to do, and that the findings and the plan do not need the coach`, net);
+      voice(`O. ${tag}: the page's own sentences keep the voice`, [["line", net], ["line", UNCHECKED]]);
+      chk(errs.length === 0, `O. ${tag}: no error on the page`, errs.join(" | "));
+      /* the switch */
+      const before = calls.length;
+      await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.askCoach = false; return p; }); });
+      await page.waitForFunction(() => !document.getElementById("ask"), null, { timeout: 4000 }).catch(() => {});
+      const off = await page.evaluate(() => ({ ask: !!document.getElementById("ask"), dlg: !!document.getElementById("coach-sent"), text: /Ask the coach|What is sent/.test(document.body.innerText), q: !!document.getElementById("coach-q") || !!document.querySelector(".coach-ask") }));
+      chk(!off.ask && !off.dlg && !off.text && !off.q, `O. ${tag}: with the switch off, the section, the window and every word of them leave the page at once`, JSON.stringify(off));
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector(".coach-finding");
+      await page.waitForTimeout(400);
+      const off2 = await page.evaluate(() => ({ ask: !!document.getElementById("ask"), text: /Ask the coach|What is sent/.test(document.body.textContent), findings: document.querySelectorAll(".coach-finding").length }));
+      chk(!off2.ask && !off2.text && off2.findings >= 3 && calls.length === before, `O. ${tag}: off, after a reload: findings and plan still show, no field, and the route is never called`, JSON.stringify([off2, calls.length - before]));
+      await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((p) => { p.preferences.askCoach = true; return p; }); });
+      await page.waitForSelector("#ask", { timeout: 4000 });
+      chk(true, `O. ${tag}: turned on again, the field comes back`);
+      await ctx.close();
+    }
+    /* Settings, Privacy: the switch */
+    {
+      const { ctx, page, errs } = await open({ width: 390, height: 844 }, true);
+      await page.goto(BASE + "/settings/profile-and-data/", { waitUntil: "load" });
+      await page.waitForLoadState("networkidle").catch(() => {});
+      await page.waitForTimeout(600);
+      const sw = await page.evaluate(() => { const el = document.getElementById("pref-askCoach"); const id = el && el.getAttribute("aria-labelledby"); const l = id ? document.getElementById(id) : el && el.labels && el.labels[0]; const guide = document.getElementById("pref-helpButton"); return { has: !!el, on: el && el.checked, inPrivacy: !!(el && el.closest("#privacy")), label: l ? l.textContent.trim() : "", guide: !!guide }; });
+      chk(sw.has && sw.on && sw.inPrivacy && sw.label === "Ask the coach", "O. Settings, Profile and data, Privacy has Ask the coach, on, by its name", JSON.stringify(sw));
+      await page.evaluate(() => document.getElementById("pref-askCoach").click());
+      await page.waitForTimeout(300);
+      chk(await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return m.getActive().preferences.askCoach === false; }), "O. turning it off in Settings writes the profile");
+      chk(errs.length === 0, "O. Settings: no error", errs.join(" | "));
+      await ctx.close();
+    }
+    /* The privacy page's part */
+    {
+      const { ctx, page } = await open({ width: 390, height: 844 }, true);
+      await page.goto(BASE + "/privacy/", { waitUntil: "load" });
+      const out = await page.evaluate(() => {
+        const h = document.getElementById("ask-the-coach");
+        let text = "";
+        for (let n = h && h.nextElementSibling; n && !/^H[23]$/.test(n.tagName); n = n.nextElementSibling) text += n.textContent + "\n";
+        const guideSection = document.getElementById("ask-the-guide");
+        let gtext = "";
+        for (let n = guideSection && guideSection.nextElementSibling; n && !/^H[23]$/.test(n.tagName); n = n.nextElementSibling) gtext += n.textContent + "\n";
+        return { has: !!h, text, gtext };
+      });
+      const T = out.text.replace(/[\u2018\u2019]/g, "'");
+      chk(out.has && /only when you press Ask/.test(T) && /Anthropic, the model provider that answers Ask the guide/.test(T) && /anthropic\.com\/legal\/privacy/.test(await page.content()) && !/OpenAI|Google|Gemini|Claude|Haiku/.test(T), "O. the privacy page's Coach part says what is sent, to the same model provider as Ask the guide, and names no other", T.slice(0, 120));
+      chk(/20 questions a day/.test(T) && /8 when you are signed out/.test(T) && /deletes each day's count after two days/.test(T) && /Nothing about your questions, the answers or the summary is kept/.test(T) && /sessionStorage/.test(T) && /Settings → Profile and data → Privacy → Ask the coach/.test(T), "O. it gives the limits, what is kept, the tab's storage and how to turn it off");
+      chk(/never holds the text of a run/.test(T) && /under 2 KB/.test(T) && /this week's plan/.test(T), "O. it lists what the summary holds and what it never holds");
+      chk(await page.evaluate(() => /Ask the coach: Settings → Profile and data → Privacy → Ask the coach/.test(document.body.textContent.replace(/\s+/g, " ")) || /Ask the coach:\s*Settings/.test(document.body.textContent)), "O. Your data, your call names the switch");
+      await ctx.close();
+    }
+    /* Ask the guide hands over */
+    {
+      const { ctx, page } = await open({ width: 390, height: 844 }, true);
+      await ctx.route(`${API}/**`, async (r) => {
+        const u = new URL(r.request().url());
+        const cors = { "access-control-allow-origin": r.request().headers().origin || "*", "access-control-allow-credentials": "true", "access-control-allow-headers": "content-type", "access-control-allow-methods": "GET, POST, OPTIONS" };
+        if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors });
+        const j = (status, b) => r.fulfill({ status, contentType: "application/json", headers: cors, body: JSON.stringify(b) });
+        if (u.pathname === "/help/presence") return j(200, { guide: true, founder: null });
+        if (u.pathname === "/help/ask") return j(200, { found: true, answer: "The stats page shows your speed.", sources: [{ url: "/guide/#stats", title: "Guide", heading: "Stats" }] });
+        if (u.pathname === "/auth/me") return j(401, { error: "unauthenticated" });
+        return j(404, { error: "not_found", message: "No such endpoint." });
+      });
+      await page.goto(BASE + "/settings/", { waitUntil: "load" });
+      for (const [q, link] of [["Why am I stuck at 54 wpm?", true], ["How do I turn off the sound?", false]]) {
+        await page.click("#help-fab-button");
+        await page.waitForSelector("#help-panel[open]");
+        await page.fill("#help-panel textarea", q);
+        await page.click("#help-panel .help-panel__form button[type=submit]").catch(async () => { await page.keyboard.press("Enter"); });
+        await page.waitForFunction((qq) => [...document.querySelectorAll(".help-panel__turn .help-panel__q")].some((x) => x.textContent === qq), q, { timeout: 5000 });
+        const hrefs = await page.evaluate((qq) => { const t = [...document.querySelectorAll(".help-panel__turn")].find((x) => x.querySelector(".help-panel__q").textContent === qq); return [...t.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")]); }, q);
+        const has = hrefs.some(([t, h]) => t === "Ask the coach" && h === "/coach/#ask");
+        chk(has === link, `O. Ask the guide: "${q}" ${link ? "offers" : "does not offer"} one link, Ask the coach, to /coach/#ask`, JSON.stringify(hrefs));
+        await page.keyboard.press("Escape");
+        await page.waitForTimeout(200);
+      }
+      /* the switch off: no link */
+      await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.askCoach = false; return p; }); });
+      await page.reload({ waitUntil: "load" });
+      await page.click("#help-fab-button");
+      await page.waitForSelector("#help-panel[open]");
+      const off = await page.evaluate(() => [...document.querySelectorAll("#help-panel a")].some((a) => a.textContent === "Ask the coach"));
+      chk(!off, "O. Ask the guide: with Ask the coach off, no link to it is offered");
+      await ctx.close();
+    }
+    /* A profile with a plan and no findings change: the improver's page, for the look */
+    {
+      const { ctx, page } = await open({ width: 390, height: 844 }, true);
+      const calls = await stub(page, () => ({ json: {} }));
+      await seed(page, improver.profile);
+      chk(await page.evaluate(() => !!document.getElementById("ask")) && calls.length === 0, "O. a second history shows the field too, and nothing is sent by showing it");
+      await ctx.close();
     }
   }
   await browser.close();

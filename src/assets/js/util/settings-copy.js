@@ -2226,6 +2226,15 @@ const PRIVACY = {
           oldNames: [],
           accountsOnly: true,
         },
+        /* Release 433 (plans/coach.md, section 5): the coach's field on
+           the Coach page, in the build with accounts. */
+        "pref-askCoach": {
+          label: "Ask the coach",
+          hint: "A field at the foot of the Coach page where you can ask about your own stats. Pressing Ask sends your question, the last few turns in that tab and a summary of your stats to the account service, which passes them to the model provider that answers Ask the guide. The summary is shown first, and no word of your texts is in it. Off, the field is gone and nothing is sent. On by default.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
       },
     },
     /* What shows you to other people (release 203; the owner's answers of

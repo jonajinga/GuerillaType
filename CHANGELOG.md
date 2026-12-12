@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 447: Ask the coach (2026-12-12)
+
+The third release of the Coach (plans/coach.md, section 9, C3): the page half of Ask the coach, in the build with accounts only. The service half (`POST /coach/ask`, its limits and its summary check) was built before it.
+
+- `/coach/` ends with "Ask the coach": a field and Ask, drawn by `pages/coach-ask.js` (loaded only with accounts) when the Coach has findings and the switch is on, so with it off nothing of the section stays on the page and the route is never called. No account is needed. The first Ask opens "What is sent" (the summary as it will go, in rows, with Ask with my summary and Not now); agreement is kept in the profile (`askCoachAgreed`), and What is sent stays beside the field.
+- `engine/coach/ask.js` (pure; the gate tests it in node): the summary with a `plan` field (the ids of this week's steps with runs done and runs asked, the sittings, last week's result as one measure; `checkSummary` takes it, so the service does too), the rows of What is sent, the number check, the practice buttons built from the engine's own table (an id outside `PRACTICE_IDS` is dropped), and the turns kept. The conversation is in `sessionStorage` (`gt:coach:chat`), the last four turns go with a question, and a source is a link only when its address is a path on this site.
+- The number check: every number in an answer must be in the summary or the question, or be the length of a test the site offers (30 or 60 seconds). If not, the answer is not shown; the strongest finding's words are, with one line saying the answer could not be checked.
+- Settings, Profile and data, Privacy: "Ask the coach" (`askCoach`, on). The privacy page has the Coach's part and a sentence in both builds. Ask the guide offers "Ask the coach" for a question about your own stats (`help/coach-handover.js`).
+- Entry 433 in What's new, `accounts: true`.
+
+## Release 432: A plan for the week (2026-12-12)
+
 ## Release 446: Today, with everyone (2026-12-12)
 
 T5 of plans/todays-picks.md, "With everyone", in the build with accounts only. The release number is a placeholder; the coordinating session renumbers it at ship.
