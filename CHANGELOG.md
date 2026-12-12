@@ -17,6 +17,26 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 454: Search finds the page before the guide, and main's gates pass again (2026-12-12)
+
+The failing gates on main, made to pass again (task/main-gates-1212). The release number is a placeholder; the coordinating session renumbers it at ship.
+
+The site was wrong in four places:
+
+- Search (`src/search-pages.njk`): a guide topic's own article (Stats, Games, Settings) carries its name as title and as section, which scored it half as much again, above the page of the same name. It weighs 0.6 now, so "open stats" finds Your stats and "games" finds All games first; the article is still second. Fixes command-line.
+- Book pages (`eleventy.config.js`, bookShellJson; `partials/book-reader.njk`): each chapter is written as `[title, n, pages, c, w]` and the page makes the objects again, without five key names a chapter. Releases 425 to 435 added about 15 KB to every page, which took poetry-bierce (929 chapters) past book-reader's 200 KB budget; the budget is unchanged. check-book-reader reads the new form.
+- Support (`src/assets/support/words.js`, not built until the campaign): the question "Do I need an account?" was word for word the help's own, so the built help file read as giving. It asks "Do I need an account to give?".
+- Guide pictures (`scripts/lib/guide/capture.mjs`, `shots.mjs`): Missions is drawn on a set day (December 1, 2026, noon UTC), since the day's missions change, and its four pictures are made again.
+
+The checks were wrong, pinning what releases changed on purpose:
+
+- teams, shared-boss, time-skill-boards: release 419 records a duel's run in `recordRun`; they read it through `scripts/lib/duel-recording.mjs`, which also requires every caller to pass a replay.
+- add-friend (release 420, the button held in `follow`), shared-test (release 403, no Send to a friend), quizzes (release 408, `translate="no"`), dispatcher (December 10: under Every mode only), ciphers and songs (the menus' contents of December 10), support-copy (December 10: the support places are back), settings-pages (settings added since November 21, each with its release), contents (Lessons hidden with no lesson run, December 9), families (an inline script's `font-family` read as a word), background-sound (the guide's front page made the clicked point a link).
+
+Load, measured robustly rather than loosened: settings-pages and quizzes wait for the condition they check instead of a fixed sleep; families looks again when its click came before the join page's script; background-sound raises the resource-timing buffer its other watches already raise.
+
+Not fixed: apple. The menus' quick choices (Time 15, 30, 60, Custom) are pill links with the class `mc-chip`, and the Apple rules allow no chips. That is a design question for the owner, not a check to change.
+
 ## Release 431: The Supply Depot, Missions, and Your cache are pages again (2026-12-11)
 
 Release one of plans/back-to-2d.md. The owner, December 11, 2026: "I'm afraid I went too far with the 3D work. I want to revert back to a simple 2D quarters, supply depot, cache, trading post, and missions board." The release number is a placeholder; the coordinating session renumbers it at ship.
