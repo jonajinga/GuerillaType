@@ -437,3 +437,8 @@ Build sessions: Today's picks session_019d7yQyFvM8roDwpWsP9mWc, Shop items sessi
 - 441 to 449 pushed to main (ae447b529); Worker deployed with the coach (version 3036d2b0). Deploy being watched.
 - To do, its own release after duels and live: 23 page scripts load twice on first view (the account event, then bootAccount().then), so GET /inbox, /friends and /blocks go out twice and spend the social limit twice. One fix in account.js; needs the whole release check. Found by the duels session.
 - Next train: back-to-2D 3, 4, 5 (apply migration 0091 first, whole check with upgrade).
+
+### December 12, 19:50 UTC
+
+- 441 to 449 live (ae447b529). Train task/train-450 in the whole check: 450 flat quarters, 451 GuerillaTown closes, 452 plain names, 453 Today's duel as a centered button on the daily card (owner's screenshot). Gate fixes for storage schema 10 and the What's new pace (3.483, accounts, 1440). Apply migration 0091 before its push; rebuild and rerun the failed gates and daily-duel first.
+- Then, in order: 454 Shop speed (task/shop-speed); duels and live (task/duels-live-ship d7f6b4587; migrations 0092 to 0094; LIVE vars and RACE_ROOM binding; read the Worker's daily request count first); guide W3 (placeholder 460) and the index in parts (461, Worker change, deploy the Worker first); Your texts 4 to 10 (task/texts-10 45c7a1d5); Shop A to F; Coach C4 and C5 (owner, December 12: Coaching closed by default, plain conversational answers with no fragments or repeats, real challenge names, neat layout, a plainer i sheet; task/coach-c5); Load R2; the double account requests fix.
