@@ -1,7 +1,7 @@
 ---
-release: 460
+release: 449
 date: 2026-12-12
-order: 488
+order: 477
 title: "Matching speeds, a steadier keyboard, and Read on time"
 labels: [stats, typing-test, library]
 ---
