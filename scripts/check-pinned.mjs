@@ -241,8 +241,8 @@ chk(/pins: sharedPins\(p\.pins\)/.test(read("src/assets/js/sync/merge.js")), "th
 const svg = read("src/assets/img/icons/pin.svg");
 chk(/lucide-static/.test(svg) && /lucide-pin"/.test(svg) && /<path d="M12 17v5" \/>/.test(svg), "the pin is Lucide's");
 const PINNED = [
-  ["src/_includes/partials/guide/tags-presets-and-favorites.md", "Recent stays on this device."],
-  ["src/_includes/partials/guide/tags-presets-and-favorites.md", "The presets you saved in Settings are pins now: one opens its test and puts back the settings it saved."],
+  ["src/_includes/partials/guide/pinned-and-recent.md", "Recent stays on this device."],
+  ["src/_includes/partials/guide/pinned-and-recent.md", "The presets you saved in Settings are pins now: one opens its test and puts back the settings it saved."],
   ["src/assets/js/util/settings-copy.js", "Your presets are pins now, under You, then Pinned. Each one opens its test and puts back the settings it saved."],
   ["src/you-pinned.njk", "The last five things you started, after your pins. Recent stays on this device."],
   ["src/_includes/partials/practice/shell/test-bar.njk", "Pin a setup to start it again in one press. The tests you start show here too, under Recent."],

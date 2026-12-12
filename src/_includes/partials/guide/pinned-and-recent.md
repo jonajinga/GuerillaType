@@ -39,4 +39,4 @@ Under Pinned, **Recent** lists the last 5 things you started, newest first. A lo
 
 ### Presets
 
-The presets you saved in Settings are pins now. One opens its test and puts back the settings it saved.
+The presets you saved in Settings are pins now: one opens its test and puts back the settings it saved.

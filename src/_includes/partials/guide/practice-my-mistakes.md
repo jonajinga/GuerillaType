@@ -20,4 +20,4 @@ After a run with no wrong key, there are no words to collect, so **Practice slow
 
 ### Rules that apply
 
-Difficulty and the minimums of Test rules apply to Practice my mistakes only if you add "Practice my mistakes and slow words" to them there. See [Test behavior](/guide/test-behavior/).
+Difficulty and the minimums of Test rules apply to Practice my mistakes only if you add "Practice my mistakes and slow words" to them there. See [Test rules](/guide/test-behavior/).

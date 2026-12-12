@@ -23,8 +23,8 @@ A text that has no modes to choose, such as a lesson, a drill, a book or a text 
 | --- | --- |
 | **Punctuation** and **Numbers** | Two switches for time and words tests. See [Punctuation and numbers](/guide/punctuation-and-numbers/). |
 | **Word list** | The words a test draws from. See [Word lists](/guide/word-lists/). |
-| **Rules** | One word for how strict the test is, such as standard. Opens Test rules. See [Test behavior](/guide/test-behavior/). |
-| **Modifiers** | Twists on the words or the view. Shows the count on, or None. See [Test modifiers](/guide/test-modifiers/). |
+| **Rules** | One word for how strict the test is, such as standard. Opens Test rules. See [Test rules](/guide/test-behavior/). |
+| **Modifiers** | Twists on the words or the view. Shows the count on, or None. See [Modifiers](/guide/test-modifiers/). |
 | **Auto-advance** | Skips the results card and starts the next run, for this kind of test. |
 | **Tape** | Shows the words as one scrolling line. See [Tape](/guide/tape/). |
 | **Pinned and recent** | On a phone, a row that opens the pinned and recent setups. See [Pinned and recent setups](/guide/pinned-and-recent/). |

@@ -187,7 +187,7 @@ if (!accounts) {
       ["How do I earn GuerillaCoin?", /guerillacoin|coin/i],
       ["What is the Trading Post?", /trading-post/],
       ["How do XP and levels work?", /xp-and-levels/],
-      ["What does zen mode do?", /#zen|practice-modes|readerZen/],
+      ["What does zen mode do?", /\/guide\/zen\/|#zen|practice-modes|readerZen/],
       ["How do I share a run?", /sharing-a-run/],
       ["How do I make my own word list?", /your-word-lists|your-texts/],
       ["How does the dictation mode work?", /dictation/],

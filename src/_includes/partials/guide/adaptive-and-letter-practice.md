@@ -2,11 +2,11 @@
 
 Adaptive practice and letter practice are two kinds of practice that train the keys you are weakest on. Neither is a test, so neither sets a personal best.
 
-In [Adaptive practice](/practice/?mode=adaptive), the engine watches every keystroke you've ever typed on this device and generates words biased toward the keys and bigrams you struggle with most. Cold start (no data yet) falls back to uniform sampling.
+[Adaptive practice](/practice/?mode=adaptive) reads the keys you have typed in this profile and gives you words that lean on the keys and pairs of letters you miss most. Until you have typed enough for it to judge, it draws words evenly from your word list.
 
-Use this once you've done a few runs in any other mode and want to drill your weak spots. Adaptive is practice, so it sets no personal best.
+Use it once you have typed a few runs of any other kind and want to work on your weak keys.
 
-The model keeps your recent speed and errors for every character and every pair of letters. A key is judged first on how often you miss it, and a key with few presses is drawn toward your own usual error rate, so one slip does not make it your weakest. Only then does speed count, and a key is called slow only against the other keys of the same finger. Adaptive words lean on the weakest keys your word list can give; these are the keys **Work on next** shows on the [stats page](/stats/).
+It keeps your recent speed and errors for every character and every pair of letters. A key is judged first on how often you miss it, and a key with few presses is drawn toward your own usual error rate, so one slip does not make it your weakest. Only then does speed count, and a key is called slow only against the other keys of the same finger. Adaptive words lean on the weakest keys your word list can give; these are the keys **Work on next** shows on the [stats page](/stats/).
 
 <h3 id="letters-mode">Letters</h3>
 

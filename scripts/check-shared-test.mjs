@@ -258,7 +258,7 @@ const PINNED = [
   ["src/_includes/partials/practice/typing-shell.njk", ". Your own settings stay as they are."],
   ["src/_includes/partials/practice/typing-shell.njk", "That link named someone's own text or word list, which cannot be shared. This is your usual test."],
   ["src/_includes/partials/practice/typing-shell.njk", "That setup link could not be read, so this is your usual test. Ask for the link again to try the setup."],
-  ["src/_includes/partials/guide/sharing-a-run.md", "**Share this test**, under Share on a results card, and **Share this setup**, in the test bar's Pinned and recent menu, send a link to the test as you set it up"],
+  ["src/_includes/partials/guide/sharing-a-run.md", "**Share this test**, in the results card's More, and **Share this setup**, in the test bar's [Pinned and recent](/guide/pinned-and-recent/) menu, send a link to the test as you set it up"],
   ["src/assets/js/pages/test-link.js", "Kept. This setup is your own now."],
 ];
 const lost = PINNED.filter(([f, s]) => !read(f).includes(s));

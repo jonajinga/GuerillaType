@@ -33,6 +33,12 @@ export async function openShot(browser, base, shot, size, theme) {
     else if (kind === "type") await page.fill(a, b);
     else if (kind === "wait") await page.waitForTimeout(a);
     else if (kind === "waitFor") await page.waitForSelector(a);
+    /* "settle": the pointer leaves the page and no tooltip stays up, so a
+       picture shows the page and not what the last click left hovering. */
+    else if (kind === "settle") {
+      await page.mouse.move(0, 0);
+      await page.evaluate(() => document.querySelectorAll("[data-tippy-root]").forEach((e) => e.remove()));
+    }
     else throw new Error(`${shot.name}: no step "${kind}"`);
   }
   await page.waitForTimeout(400);

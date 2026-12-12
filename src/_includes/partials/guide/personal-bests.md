@@ -25,24 +25,15 @@ beat -> best
 - A test that is faster than the best for its setup is a new personal best.
 {% endguideFlow %}
 
-### The rules, one by one
+### The rules in short
 
-A test sets a best only when every one of these holds:
-
-- It reached its own end: the bell, the last word, or the end of the quote. `Esc` or **End test** does not.
-- It is at least 15 seconds or 10 words long. A quote, a passage of dialogue or a dictionary entry may be any length.
-- You did not pause it.
-- A timed test had a key in its last 5 seconds.
-- It is not a **Repeat**, which types the same words again.
-- No [modifier](/guide/test-modifiers/) changed it, since a modified test is a different test.
-
-[Runs that set no best](/guide/runs-that-set-no-best/) goes through each reason. A test that sets no best is still saved. The results card says why, in a line such as "Paused, so this run sets no best", with what to do to set one.
+A test sets a best only when it reached its own end, was long enough, was not paused, and had no [modifier](/guide/test-modifiers/) on. [Runs that set no best](/guide/runs-that-set-no-best/) lists every rule and what the results card says for each. A test that sets no best is still saved, and the card says why, in a line such as "Paused, so this run sets no best", with what to do to set one.
 
 ### What a setup is
 
 Each setup keeps its own best. A setup is the kind and length of the test, its [word list](/guide/word-lists/), [punctuation and numbers](/guide/punctuation-and-numbers/), British spelling, its rules, and your keyboard layout. A 60-second test on English 1k with punctuation is one setup, and the same test without punctuation is another.
 
-The rules are one of five words: standard, assisted, strict, expert or master. A test is assisted when any assist is on. Otherwise it is expert or master by its difficulty, then strict with Opposite-hand Shift on, and otherwise standard. [Test behavior](/guide/test-behavior/) describes them.
+The rules are one of five words: standard, assisted, strict, expert or master. A test is assisted when any assist is on. Otherwise it is expert or master by its difficulty, then strict with Opposite-hand Shift on, and otherwise standard. [Rule levels](/guide/rule-levels/) describes them.
 
 ### Quotes, dialogue and dictionary
 

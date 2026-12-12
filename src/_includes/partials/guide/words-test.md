@@ -8,7 +8,7 @@ Press **Mode** and choose **Words**, or open [a 25-word test](/practice/?mode=wo
 
 ### How a words run goes
 
-The test ends after the last letter of the last word, whether or not it was right, unless you turned off **End on the last letter** in [Test behavior](/guide/test-behavior/).
+The test ends after the last letter of the last word, whether or not it was right, unless you turned off **End on the last letter** in [Test rules](/guide/test-behavior/).
 
 A test longer than its word list goes through the list again in a new order, so it always has every word you asked for. No word comes twice in a row when the list has a choice.
 
