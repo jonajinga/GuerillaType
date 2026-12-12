@@ -17,6 +17,28 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 451: The page change (2026-12-12)
+
+The third release of plans/motion.md: the browser's cross-document view transition, a soft cross-fade from page to page (the owner's answer of December 11, 2026). It adds no script that draws anything.
+
+- The rule is one style element in the head of every page, `#gt-page-change`, whose `media` is the device's "no preference" for motion; the Motion switch sets it to `not all`, in the head before first paint and live from `setMotionPref`.
+- `base.css`: the old page and the new fade on one curve in `--t-page` (180 ms), so what is the same on both holds still; presses pass through the fade.
+- A line in the head ends the fade on the first key or press, and never starts one away from a test that is running.
+- Where the browser has no cross-document transitions the page changes as before. There is no fallback script.
+- `check-motion` part C: the rule obeys the switch; a page change is a transition of at most 250 ms; none with motion off; a key on arrival reaches the test; none away from a running test; no layout shift. Its first-frame cost is reported and is judged only once a budget from a real device is given.
+- A page turned by a swipe has no fade (`util/page-swipe.js` marks the turn, and the head ends the transition as the page is left). While a fade plays the browser gives every touch to the page as a whole, so a swipe made as the next quote arrived was lost; the swipe gate caught it. The text has already slid out, so the turn keeps its motion.
+- A cost that remains: a tap made during the 180 ms of the fade ends the fade and is not itself taken. A key is always taken. An ended fade raises no error in the console.
+- Shipped without a reading from a real phone, by the owner's decision of December 12, 2026 ("Just get it live, I'll test it then"). What is known (plans/motion.md, section 1): this container holds every top-level transition about 300 ms whatever the page, which is believed to be the container's drawing and is not proven. If a phone shows the same, the Motion switch turns the fade off, and the first-frame cost is part C7 of the motion gate.
+
+## Release 450: One feel (2026-12-12)
+
+The second release of plans/motion.md. The owner chose the browser alone on December 11, 2026 and asked for the smoother feel of the animation library's prototype in it: "can we get that effect with the browser only build?" The library's spring (bounce 0.2, 350 ms) is sampled from its own code into a CSS `linear()` curve of 26 points; no library is added.
+
+- Tokens (`tokens.css`): `--t-enter` 350 ms on `--ease-spring`, `--t-exit` 130 ms on `--ease-exit`, `--t-page` 180 ms, `--move-near` and `--move-far`. `--ease-spring` is the site's old curve where a browser does not know `linear()`. `--t-med` and `--t-slow` are retired.
+- Openings ride the spring: the search panel, sheets and dialogs, the picture menu, the header's panels, the results card and toasts.
+- Closings are a 130 ms fade: search, sheets and dialogs (where the browser keeps a closing dialog on top, `@supports (overlay:auto)`; elsewhere they close at once, as before), the header's panels, toasts, and the picture menu, which already closed with motion.
+- `check-motion` gains part A, which holds the interface's stylesheets to the tokens, and now judges from what started and its declared length, not from what was still running two frames later, so a loaded machine cannot change the answer.
+
 ## Release 440: Export your texts, and bring them back (2026-12-12)
 
 Release 2 of plans/your-texts.md (finding 15). Placeholder number, set at ship. Nothing stored changes shape, and nothing is sent anywhere: both files are made in the browser.

@@ -61,6 +61,8 @@ export const setMotionPref = (on) => {
     if (on) document.documentElement.removeAttribute("data-motion");
     else document.documentElement.setAttribute("data-motion", "off");
   } catch {}
+  /* The page change's rule (the head of every page, release 451) goes with the switch. */
+  try { const pc = document.getElementById("gt-page-change"); if (pc) pc.media = on ? "(prefers-reduced-motion: no-preference)" : "not all"; } catch {}
   const was = switchOff;
   switchOff = !on;
   if (was !== switchOff) tell();

@@ -703,7 +703,7 @@ function setView(v, { animate = true, focus = true } = {}) {
   };
   if (!animate || reduced() || typeof to.animate !== "function") return done();
   const cs = getComputedStyle(document.documentElement);
-  const ms = parseFloat(cs.getPropertyValue("--t-slow")) || 400;
+  const ms = parseFloat(cs.getPropertyValue("--t-enter")) || 350;
   const easing = cs.getPropertyValue("--ease").trim() || "ease-out";
   const origin = doorOrigin();
   from.style.transformOrigin = to.style.transformOrigin = origin;

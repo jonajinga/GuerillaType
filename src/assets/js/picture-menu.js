@@ -8,7 +8,7 @@
    as what it holds, rising from the bottom (release 370;
    plans/menu-overhaul.md). A dismissal by the person (Escape, a press
    outside, Close, your picture again, a drag down on a phone) plays
-   the way in backward in 160 ms, and at once with reduced motion; a
+   a plain fade in 130 ms, and at once with reduced motion; a
    link followed, and the search, close it at once.
 
    - Search is a button drawn as a field (release 371): a press closes
@@ -113,15 +113,18 @@ export function openPictureMenu({ search = false } = {}) {
 }
 export function closePictureMenu() { if (menu && menu.open) { endClosing(); menu.close(); } }
 
-/* A dismissal by the person: the way in, backward, in 160 ms
-   (navigation.css, [data-closing]), then the dialog closes. With
+/* A dismissal by the person: a 130 ms fade (navigation.css,
+   [data-closing]), then the dialog closes when the animation ends, or
+   after a short timeout if it never reports an end. With
    reduced motion, or closed twice, it closes at once. `from` is how far
    a drag has already carried the sheet down. */
 let closing = 0;
+function onClosingEnd(e) { if (e.target === menu && closing) closePictureMenu(); }
 function endClosing() {
   clearTimeout(closing);
   closing = 0;
   if (!menu) return;
+  menu.removeEventListener("animationend", onClosingEnd);
   menu.removeAttribute("data-closing");
   menu.style.removeProperty("--pm-from");
   menu.style.removeProperty("transform");
@@ -135,7 +138,8 @@ export function dismissPictureMenu(from = 0) {
   menu.style.setProperty("--pm-from", `${Math.max(0, Math.round(from))}px`);
   menu.style.removeProperty("transform");
   menu.setAttribute("data-closing", "");
-  closing = setTimeout(closePictureMenu, 170);
+  menu.addEventListener("animationend", onClosingEnd);
+  closing = setTimeout(closePictureMenu, 160);
 }
 window.openPictureMenu = openPictureMenu;
 window.closePictureMenu = closePictureMenu;
