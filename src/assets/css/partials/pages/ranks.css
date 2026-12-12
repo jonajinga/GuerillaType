@@ -22,3 +22,7 @@
 /* A rank's starting speed is never cut: the label wraps instead. */
 .ranks-row .glist__value{flex:none;max-width:none;overflow:visible;font-weight:var(--fw-regular)}
 @media (min-width:700px){.ranks-row .glist__label{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.6em}}
+
+/* The speed a rank starts from, in bold, so the column reads as a scale
+   (the owner, December 12, 2026). */
+.ranks-fig{font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}

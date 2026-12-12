@@ -129,7 +129,8 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
     <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
   </div>
   <div class="dialog__body book-details__body">
-    {#- The head: the cover with its credit, the title above, the author and the year. -#}
+    {#- The head: the cover, and beside it the author, the year and how far
+        it is typed; the picture's credit on one line under the pair. -#}
     <div class="book-details__about{% if cv %} book-details__about--cover{% endif %}">
     {{ covers.sheet(cv, ("on the cover of " + cv.work) if cv and (cv.work | lower) != (book.title | lower) else "") }}
     <div class="book-details__facts">
@@ -156,9 +157,8 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
       button sits beside the cover, in room the cover leaves. -#}
   <button type="button" class="book-details__about-btn" id="book-about-open" data-opens="book-about" aria-haspopup="dialog">About this {{ noun }}</button>
   {%- endif %}
-    </div>
-    </div>
-    {#- How far it is typed: a thin bar with the share typed (and the read
+    {#- How far it is typed, at the foot of the facts, level with the
+        cover's foot on a phone (release 470): the share typed (and the read
         mark, engine/reading.js, [hidden] until the script below reads the
         profile), and the counts as small figures beside it. -#}
     <div class="book-details__progress">
@@ -170,11 +170,14 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
         </p>
       </div>
     </div>
+    </div>
     {#- How long it takes (partials/time.njk, util/time-fill.js): a row each
         for the whole text, this chapter and this page, the Read and Type
         columns at 40 wpm in the HTML, then at the person's recent speed,
         and the time left from their place once they have started. The
-        chapter's and the page's follow the page (the script below). -#}
+        chapter's and the page's follow the page (the script below). The
+        table is part of the head (release 470): beside the cover on a wide
+        screen, under it on a phone, where its cells would wrap. -#}
     {%- set firstPages = book | bookFirstPageCount %}
     {%- set fp = book | bookFirstPage | textSize %}
     {%- set ch0 = book.chapters[0] %}
@@ -190,6 +193,7 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
           <tr id="book-time-page" data-time-row data-time-chars="{{ fp.chars }}" data-time-words="{{ fp.words }}"{% if firstPages == 1 %} hidden{% endif %}><th scope="row">Page</th><td data-time-cell="read"></td><td data-time-cell="type"></td></tr>
         </tbody>
       </table>
+    </div>
     </div>
     {%- if site.accounts.enabled %}
     {#- Popular passages (release 74; plans/boards.md, "Release 74"): the

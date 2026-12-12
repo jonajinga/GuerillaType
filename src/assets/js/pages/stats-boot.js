@@ -429,8 +429,24 @@ const fromZero = graphsFromZero(profile.preferences);
 /* The one figure on a report's row; a report that is empty has none, and
    its row is left out until it has something to show (the declutter,
    December 9, 2026: an empty report is hidden until it has data). */
+/* A report's one line, with its figure in bold (the owner, December 12,
+   2026: "a figure that should be bold"): "Up 1.67 wpm", the gain in the
+   good color; "Best: 95.20 wpm" and "Slowest: 5, comma" after their
+   label; "300 missed words" by its count. The words are unchanged. One
+   span holds the line, since its place lays its children out in a
+   column. */
+const previewHtml = (text) => {
+  const t = String(text || "");
+  let m = /^(Up|Down) (.+)$/.exec(t);
+  if (m) return `${m[1]} <b class="stats-line__fig${m[1] === "Up" ? " stats-line__fig--up" : ""}">${htmlEscape(m[2])}</b>`;
+  m = /^([^:]+: )(.+)$/.exec(t);
+  if (m) return `${htmlEscape(m[1])}<b class="stats-line__fig">${htmlEscape(m[2])}</b>`;
+  m = /^([\d,.]+)( .+)$/.exec(t);
+  if (m) return `<b class="stats-line__fig">${htmlEscape(m[1])}</b>${htmlEscape(m[2])}`;
+  return htmlEscape(t);
+};
 const preview = (id, text) => {
-  root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => { el.textContent = text; });
+  root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => { el.innerHTML = `<span class="stats-line">${previewHtml(text)}</span>`; });
   root.querySelectorAll(`[data-report-row="${id}"]`).forEach((el) => { el.hidden = !text; });
 };
 const lt = profile.lifetime || {};

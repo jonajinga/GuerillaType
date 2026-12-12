@@ -143,6 +143,16 @@ async function showMarks(day, picks) {
     said.textContent = countSpoken(n);
     count.replaceChildren(seen, said);
     count.hidden = false;
+    /* The day filling, as a slim bar under the date and the count, once
+       a pick is typed; green with all of them typed (the owner, December
+       12, 2026). The count's own text gives the total, so the bar never
+       falls out of step with it. */
+    const head = count.closest(".today-page__head"), of = Number(countText(n).split("/")[1]) || 0;
+    if (head && of > 0) {
+      head.style.setProperty("--p", `${Math.min(100, Math.round((n / of) * 1000) / 10)}%`);
+      head.classList.toggle("is-begun", n > 0);
+      head.classList.toggle("is-done", n >= of);
+    }
   }
   const start = document.getElementById("today-start");
   if (start) {

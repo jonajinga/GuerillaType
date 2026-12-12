@@ -17,6 +17,36 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 467: Clearer lines on Training and the Coach page (2026-12-12)
+
+- From the audit board of December 12; the last of its items. No words changed.
+- Training (pages/learn-training.js): the status line is written as HTML, with "6 of 26" in a <b>, the focus letter in a key's outline, and a 4 px bar under the line whose width is the share unlocked, green when every one is. The line is still the page's status region and reads aloud as before.
+- Coach (pages/coach-boot.js): figs() sets each figure with a unit (%, ms, a speed) in a finding's second line in a <b>.
+- Dropped from the board by decision: the lesson's level as a label (fewer chips in lists).
+
+## Release 466: Progress you can see at a glance (2026-12-12)
+
+- From the audit board of December 12. No words changed.
+- A shared bar, .glist__bar (components/grouped-list.css): 3 px along the foot of a list row, its width from --p, hidden from screen readers, with no change to the row's height. Missions (panels/missions.js) draws it on a task under way; a task not begun has none and a task done keeps its check. The Coach's Sittings row draws it once a sitting is done, green at the full count.
+- Today: the head (date and "2/6") has a bar under it in the room its margin keeps, once a pick is typed, green at the full count (today.js sets --p and two classes).
+- Stats: preview() writes a report's line with its figure in a <b> (previewHtml): the gain after Up in the good color, the value after a label, or a leading count.
+- Lessons: "Drills" under the next-lesson card is a link to /drills/ in a heading's weight with nothing to mark it as a link, so at 390 px it read as an empty heading. It has a chevron after it now.
+- Ranks: "From 20 wpm" has the speed in a <b>, in the template and where ranks-page.js writes the person's unit.
+
+## Release 465: Finer lines on the results card (2026-12-12)
+
+- From the audit board of December 12 (the owner: "look for other opportunities to improve our presentation like that"). No words changed on the page; each line is restyled with spans, weight and a ground.
+- A new best's gain ("0.98 wpm faster than your old best, 252.43 wpm") has its figure in bold after a small rising line in the good color, and the old best is quieter (gainHtml). The New personal best label is as it was: the quiet redesign set it as words with no pill and no picture.
+- A lesson's line is the badge a challenge and a drill have (lessonVerdictHtml): the first sentence bold beside the green check when passed. A run short of the rule has a plain target on a plain ground, not the red cross, since the line says what to aim for.
+- A line that names a best is a chip with the figure in bold (util/best-chip.js), on soft gold when the best is first or new: a quote's best, mental math, the number pad, numbers and dates and the other puzzle kinds, and the sequences.
+- Mental math: the typing speed, the key accuracy and "200 of 200" are bold. Numbers and dates: each figure and its words in two columns. Keys: the run's average key time is bold.
+- Gate changed in this commit: check-engine-math pinned the source of "Your keys averaged ... ms"; it now pins the same sentence with the figure's <b>. The sentence a person reads is unchanged, and the browser half of the gate still reads it whole.
+- Left out after a closer look: the coaching rows already set their figures in bold, and Missed words stays "14/25" without a bar.
+
+## Release 464: A fuller head on a text's details (2026-12-12)
+
+- The details sheet of a book, story or play (partials/book-reader.njk) left the room beside the cover empty and ran the picture's credit down a 96 px column under it (the owner, December 12: "too much white space here now"). The head is now one grid: the cover, the facts beside it with the share typed and the counts at their foot, the credit on one line across, then the times. From 640 px the cover is 120 by 180 and the times sit beside it. On a phone the times stay under the pair, since their cells would wrap in the 250 px beside the cover. A story's sheet is 105 px shorter on a phone and 158 px shorter on a wide screen. A speech, which has no cover, is as it was. No words changed.
+
 ## Release 463: Common questions, answered where you ask (2026-12-12)
 
 The owner, December 12, 2026, with a phone screenshot of the help sheet's Guide tab: "I'd like more questions to fill that white space and I'd like these questions to be answered here instead of taking users to the user guide." The release number is a placeholder; the coordinating session renumbers at ship.

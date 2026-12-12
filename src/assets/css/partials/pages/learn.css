@@ -43,6 +43,10 @@
 .learn-front__more{margin:0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45;color:var(--fg-2)}
 .learn-front__link{display:flex;align-items:center;min-height:var(--tap-target);min-width:var(--tap-target);width:fit-content;font-size:var(--fs-400);font-weight:var(--fw-semibold);color:var(--fg-0);text-decoration:none}
 .learn-front__link:hover{color:var(--fg-2)}
+/* A chevron after the word, so it reads as the link it is and not as a
+   heading with nothing under it (December 12, 2026). */
+.learn-front__link{gap:.15rem}
+.learn-front__link .icon{width:18px;height:18px;flex:none;color:var(--fg-2)}
 /* The line runs through every dot; the first starts at its dot. */
 /* Open, the rest of the stages follow the first five, and the link to
    close them again comes after them. */
