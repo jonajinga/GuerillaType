@@ -47,6 +47,7 @@ import { seeded } from "../src/assets/js/puzzles/numbers.js";
 import { morseAddress, morseFromParams } from "../src/assets/js/puzzles/puzzle-bar.js";
 import { pageSource } from "./lib/page-source.mjs";
 import { counter, openBrowser, ready, typeRun, card, session, overflow } from "./lib/puzzle-gate.mjs";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 const B = process.env.BASE_URL || "";
 const { chk, done } = counter();
@@ -111,7 +112,7 @@ if (B) {
     await p.goto(B + "/practice/?mode=morse&morse=letters&how=both&speed=15", { waitUntil: "load" });
     await ready(p);
     chk(await p.evaluate(() => document.querySelectorAll("#tt-puzzle-prompt .tt-puzzle__item").length) === MORSE_LETTERS, "an address with the choices opens eight letters");
-    const guide = await (await p.goto(B + "/guide/")).text();
+    const guide = await (await p.goto(B + GUIDE_ALL)).text();
     chk(/id="?morse-mode/.test(guide) && /PARIS/.test(guide) && /assisted/.test(guide), "the guide's section tells how the mode works");
     await ctx.close();
   }

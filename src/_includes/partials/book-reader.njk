@@ -201,13 +201,13 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
     <section class="glist__group book-details__popular" id="book-popular" aria-labelledby="book-popular-title" hidden>
       <div class="book-details__sechead">
         <h3 class="glist__title" id="book-popular-title">Popular passages</h3>
-        <a class="info-btn info-btn--hang" href="/guide/#privacy-settings" data-opens="book-popular-about" aria-haspopup="dialog" aria-label="About popular passages">{% inlineSvg "info" %}</a>
+        <a class="info-btn info-btn--hang" href="/guide/settings/#privacy-settings" data-opens="book-popular-about" aria-haspopup="dialog" aria-label="About popular passages">{% inlineSvg "info" %}</a>
       </div>
       <ul class="glist__rows" id="book-popular-list"></ul>
     </section>
     {%- endif %}
     {#- The source, at the foot, in quiet type: one line and the i button. -#}
-    <p class="book-details__credit">{{ sourceLine | trim | safe }}{% if sourceRights | trim %} <a class="info-btn info-btn--hang" href="/guide/#authors-and-sources" data-opens="book-source-about" aria-haspopup="dialog" aria-label="About where this text comes from">{% inlineSvg "info" %}</a>{% endif %}</p>
+    <p class="book-details__credit">{{ sourceLine | trim | safe }}{% if sourceRights | trim %} <a class="info-btn info-btn--hang" href="/guide/library/#authors-and-sources" data-opens="book-source-about" aria-haspopup="dialog" aria-label="About where this text comes from">{% inlineSvg "info" %}</a>{% endif %}</p>
     <ul class="glist__rows book-details__actions">
       {# Wired by src/assets/js/share/share.js, which binds every
          button[data-share] on every page. Data only here. #}
@@ -756,7 +756,7 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
   }
 
   /* Back to the top of the page: a glide, at once with reduced motion. */
-  const glide = () => (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+  const glide = () => (document.documentElement.getAttribute("data-motion") === "off" || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) ? "auto" : "smooth");
   function nextPage() {
     const ch = CHAPTERS[chapterIx];
     if (pageIx < pagesIn(ch) - 1) { pageIx++; paint(); window.scrollTo({ top: 0, behavior: glide() }); return; }

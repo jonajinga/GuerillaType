@@ -1,0 +1,31 @@
+---
+layout: layouts/base.njk
+title: "Coach"
+description: "Reads the stats kept in this browser and names what stands out in your typing, with one way to practice each."
+pageSlug: coach
+permalink: /coach/
+---
+{#- The Coach (release 408, plans/coach.md). Every finding, and every
+    sentence under it, comes from engine/coach/ and is drawn in this browser
+    from the open profile (pages/coach-boot.js), the same in both builds.
+    The page writes only its fixed interface words. What the Coach is goes
+    in its information button's window, not under the title. Until the
+    script runs, and for anyone with fewer than 10 counted runs, the page
+    is its empty state. -#}
+{% import "partials/apple.njk" as apple %}
+<div class="coach-page">
+{{ apple.title("Coach", { back: "Learn", backHref: "/menu/learn/", info: { label: "About the coach", guide: "adaptive", opens: "coach-about", tip: true } }) }}
+
+{{ apple.empty("The coach reads your runs. It needs 10 to say anything true.", "Start typing", { id: "coach-empty", href: "/" }) }}
+
+<div class="glist ap-rows" data-coach-findings hidden>
+  <section class="glist__group" id="coach-findings" aria-labelledby="coach-findings-title">
+    <h2 class="glist__title" id="coach-findings-title">What your stats say</h2>
+    <ul class="glist__rows" data-coach-list></ul>
+  </section>
+</div>
+</div>
+{% infoSheet "coach-about", "About the coach", "adaptive" %}
+<p>I wrote the coach to say what stands out in your typing. It reads the stats kept in this browser and sends nothing. It says nothing until 10 runs are in, since less is a guess. Then it names what stands out, such as what mistakes cost you or your weakest keys, and gives one way to practice each. Press a finding to see the figures behind it.</p>
+{% endinfoSheet %}
+<script type="module" src="/assets/js/pages/coach-boot.js?v={{ cssVersion }}"></script>

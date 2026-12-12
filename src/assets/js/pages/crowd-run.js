@@ -22,6 +22,7 @@
    what the faint cursors are, until this browser has finished one run
    with them (59.4). */
 
+import { reducedMotion } from "../util/motion.js";
 import {
   CROWD_NOTE, SEEN_KEY, dayOfText, dailyLang, pickCrowd, boardRuns, boardGhost, placeAt, wordStep,
 } from "../engine/crowd.js";
@@ -100,9 +101,6 @@ export async function startCrowd({ engine, board, text, profile, current = () =>
   return new CrowdCursors(engine, tracks, { text: t, win });
 }
 
-function reducedMotion(win) {
-  try { return !!(win.matchMedia && win.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch { return false; }
-}
 function seen(win) {
   try { return win.localStorage.getItem(SEEN_KEY) === "1"; } catch { return false; }
 }
@@ -113,7 +111,7 @@ export class CrowdCursors {
     this.renderer = engine.renderer;
     this.text = text;
     this.win = win;
-    this.stepped = reducedMotion(win);
+    this.stepped = reducedMotion();
     this.doc = this.renderer.container.ownerDocument || document;
     this.shown = false;
     this.note = this.doc.getElementById("tt-crowd-note");

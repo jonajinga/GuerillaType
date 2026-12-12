@@ -49,6 +49,7 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { GUIDE_ALL, GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DIR = "src/changelog";
@@ -304,7 +305,7 @@ else {
   /* The minifier may write a tag's attributes in any order. */
   chk([...html.matchAll(/<link\b[^>]*>/g)].some(([t]) => /\brel="?alternate\b/.test(t) && /\btype="?application\/rss\+xml\b/.test(t) && /\bhref="?[^"\s>]*\/changelog\/feed\.xml\b/.test(t)), "the page's head links its feed");
   chk(/<footer\b[\s\S]*?href="?\/changelog\/"?[\s\S]*?<\/footer>/.test(html), "the footer links the page");
-  const guide = existsSync(join(SITE, "guide", "index.html")) ? readFileSync(join(SITE, "guide", "index.html"), "utf8") : "";
+  const guide = existsSync(join(SITE, GUIDE_ALL_FILE)) ? readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8") : "";
   chk(/<main\b[\s\S]*href="?\/changelog\/"?[\s\S]*<\/main>/.test(guide), "the guide links the page in its own words");
   const onKinds = expected.filter((e) => e.lines.some((l) => ACCOUNTS || !l.accounts));
   chk(onKinds.length === expected.length, "every entry of this build shows a line or more");
@@ -429,7 +430,7 @@ else {
       await page.goto(`${BASE}/privacy/`, { waitUntil: "load" });
       const foot = await page.$$eval(".site-footer a", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
       chk(foot.some(([t, h]) => h === "/changelog/" && /^What['’]s new$/.test(t)), `${tag} the footer of another page links What's new`, foot.map((f) => f[0]).join(", "));
-      await page.goto(`${BASE}/guide/`, { waitUntil: "load" });
+      await page.goto(`${BASE}${GUIDE_ALL}`, { waitUntil: "load" });
       chk(await page.$("main a[href='/changelog/']") != null, `${tag} the guide links What's new`);
       const feed = await page.evaluate(async () => {
         const t = await (await fetch("/changelog/feed.xml")).text();

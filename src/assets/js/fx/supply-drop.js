@@ -21,6 +21,7 @@
    simply shows. Under automation it moves only when a gate asks
    (window.__ttDrop), as the count-up does. */
 
+import { reducedMotion } from "../util/motion.js";
 import { coinMark } from "./coin-line.js";
 
 /* Seen from the side, flying right: a high wing over a deep body, an
@@ -94,7 +95,7 @@ export function dropNode(n) {
   return box;
 }
 
-const reduced = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const reduced = () => reducedMotion();
 
 /* Play the drop once. `still` draws it at once, as with reduced motion. */
 export function openDrop(box, still = false) {

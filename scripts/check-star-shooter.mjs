@@ -43,6 +43,7 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
+import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
@@ -131,14 +132,14 @@ console.log("\n## 2. The page");
   const d = await p.evaluate(() => ({
     title: document.title, slug: document.body.dataset.page, game: window.__ttGame.id,
     modes: [...document.querySelectorAll("[data-gx-mode]")].map((b) => b.dataset.gxMode),
-    howto: (document.querySelector('#gx-start .info-btn[href^="/guide/#"]') || {}).hash,
+    howto: (document.querySelector('#gx-start .info-btn[href^="/guide/"]') || document.body).getAttribute("href"),
   }));
   chk(resp.status() === 200 && /Star Shooter/.test(d.title) && d.slug === "practice-star-shooter" && d.game === "stars", `${URL_} is Star Shooter, in the games' shell`, JSON.stringify(d));
-  chk(d.modes.join() === "classic,sprint,survival" && d.howto === "#star-shooter", "three modes, Classic, Sprint and Survival, and How to play in the guide", JSON.stringify(d));
+  chk(d.modes.join() === "classic,sprint,survival" && d.howto === await guideHrefAt("star-shooter", B), "three modes, Classic, Sprint and Survival, and How to play in the guide", JSON.stringify(d));
   await p.goto(B + "/games/", { waitUntil: "load" });
   const g = await p.evaluate(() => ({ card: !!document.querySelector('.game-item[data-game-id="stars"] a[href="/practice/star-shooter/"]'), rows: [...document.querySelectorAll('.game-item[data-game-id="stars"] .game-mode')].map((a) => a.getAttribute("href")) }));
   chk(g.card && g.rows.join() === "/practice/star-shooter/,/practice/star-shooter/?mode=sprint,/practice/star-shooter/?mode=survival", "the games page lists it, a row for each mode", JSON.stringify(g));
-  await p.goto(B + "/guide/", { waitUntil: "load" });
+  await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
   const gd = await p.evaluate(() => { const h = document.getElementById("star-shooter"); return { h: !!h, d: !!(h && h.nextElementSibling && h.nextElementSibling.matches("details.article-more")), text: h && h.nextElementSibling ? h.nextElementSibling.textContent : "" }; });
   chk(gd.h && gd.d && /shield/.test(gd.text) && /splits/.test(gd.text), "the guide has its How to play", JSON.stringify({ h: gd.h, d: gd.d }));
   /* The menus hold at most 49 links (check-menu-coverage.mjs), so Star

@@ -31,6 +31,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { findsSetting } from "./lib/settings-pages.mjs";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
@@ -335,13 +336,13 @@ let sharedQuery = "";
      shows its name (plans/quiet.md, decision 3; the results card of 13
      November 2026). What a unit measures is said where it is chosen,
      Settings' Speed unit, and in the guide. */
-  const told = await p.evaluate(async () => {
+  const told = await p.evaluate(async (guideUrl) => {
     /* While you type's page holds it since release 128. */
     const doc = new DOMParser().parseFromString(await (await fetch("/settings/while-you-type/")).text(), "text/html");
     const opt = doc.querySelector('#pref-speedUnit option[value="cps"]');
-    const guide = await (await fetch("/guide/")).text();
+    const guide = await (await fetch(guideUrl)).text();
     return { option: opt ? opt.textContent.trim() : null, guide: /cps \(characters per second\)/.test(guide) };
-  });
+  }, GUIDE_ALL);
   chk(told.option === "cps: characters per second" && told.guide, "F. what the unit measures is said where it is chosen, and in the guide", JSON.stringify(told));
   /* The raw tile carries the unit before "raw" since release 283
      ("12.37 cps raw"). */

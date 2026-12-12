@@ -22,7 +22,7 @@ export default [
   { title: "Lessons", url: "/lessons/", section: "Learn" },
   { title: "Drills", url: "/drills/", section: "Learn" },
   { title: "Guide", url: "/guide/", section: "More", keywords: "guide help user guide" },
-  { title: "Questions and answers", url: "/guide/#faq", section: "More", keywords: "faq questions common answered" },
+  { title: "Questions and answers", url: "/guide/faq/", section: "More", keywords: "faq questions common answered" },
   { title: "Quotes", url: "/quotes/", section: "Library" },
   { title: "Books", url: "/library/", section: "Library" },
   { title: "Authors", url: "/authors/", section: "Library", keywords: "authors writers poets speakers who wrote by" },
@@ -88,7 +88,7 @@ export default [
   /* The test modifiers (engine/modifiers.js), under their own name and
      the names of the best known. */
   { title: "Test modifiers", url: "/settings/#modifiers", section: "You", keywords: "modifiers backward random capitals punctuation numbers made-up words letter held back mixed languages polyglot fade hidden one word mirrored upside down read ahead memory layout cycling layoutfluid" },
-  { title: "About this site", url: "/guide/#about", section: "More", keywords: "about why this exists free open public domain" },
+  { title: "About this site", url: "/guide/about/", section: "More", keywords: "about why this exists free open public domain" },
   { title: "Privacy", url: "/privacy/", section: "More" },
   /* Off the footer since release 76 (N.3), so their old description
      words live here now. */

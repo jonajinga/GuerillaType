@@ -54,3 +54,9 @@
   font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);
   line-height:1.4;letter-spacing:0;color:var(--fg-2);
 }
+
+/* The front page's search results, where the topics were: under the tour
+   row, with the section's name kept whole in the row's value. */
+.article-body .guide-results{margin:var(--space-5) 0 0}
+.article-body .guide-results .guide-lede{margin:0 0 var(--space-3);font-family:var(--font-sans);padding:0 var(--space-4);font-size:var(--fs-300);color:var(--fg-2)}
+.article-body .guide-results .glist__value{min-width:min-content}

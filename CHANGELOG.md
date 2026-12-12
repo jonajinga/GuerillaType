@@ -44,6 +44,74 @@ Release one of plans/back-to-2d.md. The owner, December 11, 2026: "I'm afraid I 
 - `src/_redirects`: `/town/depot/`, `/town/central/`, `/town/cache/` and `/town/trading-post/`, each with and without its slash, answer 302 to the page with `?p=1`. A browser that kept release 423's 301 for the page's address does not match the marked address, so it cannot loop; `main.js` takes the marker out of the address. The build without accounts has no Trading Post page, as before release 423, so its `/town/trading-post/` leads to the 404 page there; the live site has accounts.
 - Still as they were: the quarters, the green, and the halls, which are reached only by walking in from the green until release four. The Supply Depot still shows what a person owns; release two ends that.
 
+## Release 430: A coach that reads your stats (2026-12-11)
+
+The first release of the Coach (plans/coach.md, section 9, C1): the page, with the engine that works out its findings.
+
+- `/coach/` (`src/coach.njk`, `pages/coach-boot.js`, `pages/coach.css`): "What your stats say" shows the three strongest findings, each opening in place to its figures, one button that starts its practice and a link to the report in Stats; the rest sit under "More findings", with their count. With fewer than 10 counted runs the page says how many it still needs and offers Start typing.
+- Everything runs in the browser from the open profile and sends nothing (`engine/coach/`); every sentence comes from the engine, and the page writes none of its own.
+- Learn's menu has Coach first in Training (`clipboard-list`, a Lucide icon); the privacy page says what the Coach reads.
+- The results card's More about this run has a Coaching section, first and open (`engine/coach/run.js`, `coachingHtml` in `util/results-card-view.js`): up to three items from the run itself, each a name, one figure with its sentence as a tooltip, and one button. None for a failed, unsaved, short or lesson run. It has a switch in Settings, After a run (`coachCard`, on) and a row in the card editor (`pref-cardSection-coaching`).
+- Not in this release: the week's plan, "Working on", last week's result, Ask the coach.
+
+## Release 429: Pages hold still as they load (2026-12-11)
+
+Fix release C of the audit of December 11, 2026 (notes/audit-2026-12-11.md), with F6 and F11. F18, the end of a run, is split out: its cause is the run's end reading and parsing the stored profiles 77 times (730 kB with a year of runs), and one shared parse is not safe, since callers change what they read (`profiles.js`, readProfiles). Shifts measured with the CPU four times slower and slow 4G on a phone, and on a computer; before and after in the coordinator's report.
+
+- The header and the bottom bar paint whole (F6). `layouts/base.njk` sets `data-shell-wait` on `<html>` in the head and clears it in the line after the bar; while it is set, the header's contents and the bar are `visibility:hidden` with their room kept (`navigation.css`). Set by a script, so with scripts off nothing is held.
+- The You head's kept copy (`tt:you-head-kept`) is tied to `data-head-v`, a hash of `partials/you/header.njk` (`youHeadVersion` in `eleventy.config.js`), not to `cssVersion`, so it outlives a release (F5).
+- An article with no h2 or h3 has no contents list, decided at build time (`layouts/article.njk`, `.article-layout--plain`): the myths' credits page keeps its width from 1024 px (F9).
+- A myth's picture keeps its room from its width and height in the list (`myth-pic--sized`, `library-extras.css`) (F10).
+- Pinned writes its empty state in the markup and keeps room for the pins counted in the stored profile (F8).
+- Signed in, the leaderboards' Your place and Ranked's standing keep their room, unseen, until the account service answers (`data-painted`); a Ranked row keeps the room of its line under the name; the games' and the endless boards' loading line stands where the board will be, and the line under the board waits with it; Your public page shows View your page and Share from the first frame when the page was on last time (`tt:pub-on`); Your cache's links at the foot wait, unseen, for the first drawing (F8).
+- The Supply Depot works out what a profile holds once per task (`engine/depot.js`, `heldNow`), not once per item (F11). The part-by-part drawing written for the old Depot panel was dropped at merge, because release 423 moved the Depot into the town hall; the hall's freeze on a slow phone is to be measured again.
+- New gate `first-second` (both builds; the site's font files held back, since a face's swap is F7's): the header and the bar against HTML fed in pieces, You with a kept head, the myths, Pinned, and, with accounts, the signed-in pages with the account service answering 1.5 seconds late.
+
+## Release 428: Pages open sooner on a phone (2026-12-11)
+
+Release R1 of the loading work, from the audit of December 11 (`notes/audit-2026-12-11.md`, findings F2, F3 and F7). Release 434 (`plans/bundling.md`) bundles the scripts and waits for the owner.
+
+- Scripts and stylesheets (`/assets/js/*`, `/assets/css/*`) are kept a year, immutable, where they were kept five minutes and then asked for again, all hundred or more of a page's files. Every address of one carries the build's `?v=`, so a file at an address never changes. `/data/*` and the pages keep their five minutes. `site-hygiene` gains section G: every address in every built page, script and stylesheet carries `?v=`, or a version read as the page runs (`window.__cssVersion`, set by `base.njk` on every page that loads the scripts), and `src/_headers` says a year.
+- The module preloads of Stats, the Pay book and the Service book (`preloadModules`, release 395) are added once the first frame is drawn, by the same script the typing test's use (`base.njk`, `data-late-modules`). In the head they shared a slow phone's connection with the stylesheet and held the first paint. `book-speed` section A reads the list from that script, and checks that no module is preloaded in the head.
+- Inter at 400 (every page) and, on the typing test, JetBrains Mono at 400 are asked for and declared the moment the first frame is drawn (`src/_data/firstFonts.js`, which reads the rules from `fonts-site.css`), ahead of `fonts.css`, and the module preloads wait for them (`__gtFonts`, a second at most): asked for together, the scripts took an equal share of the connection and the faces still came at five seconds. They came 3.5 to 5 seconds after the text on a slow phone, behind the scripts. Nothing about fonts is asked for before the first frame: preloading them in the head cost the home page's first paint about 0.2 s, sharing the connection with the stylesheet. The typing face is asked for only when `tt:look` names no other font. `font-display: swap` and the size-matched fallbacks are unchanged, so text is readable from the first frame and nothing moves.
+
+## Release 427: A switch for motion (2026-12-11)
+
+The first release of plans/motion.md. The owner asked on December 11, 2026 whether to bring an animation library into the site for smooth transitions, liked the library's smoother feel, and chose the browser alone with that feel copied (the plan, section 1). This release adds no motion. It puts one switch over all the motion the site has, so that the releases that follow add theirs under it.
+
+- Settings, Accessibility, a new group Motion with one switch, `pref-motion`, on from the start. Off, it sets `data-motion="off"` on the page's root and keeps `gt:motion` on this device; a line in the page's head sets the attribute before first paint.
+- `reset.css` gives `:root[data-motion="off"]` the rule the device's reduced motion has (every animation and transition 0.01 ms, one iteration, no smooth scrolling); the copy in `base.css` is gone. The reduced-motion blocks that do more than stop an animation have a twin under the attribute.
+- `util/motion.js`: `motionAllowed()`, `reducedMotion()`, `onMotionChange()` and `setMotionPref()`. The scripts that each asked the browser about reduced motion in their own words ask it instead (plans/accessibility.md, item 14).
+- When the device asks for less motion the switch shows off, cannot be turned on, and says why.
+- The privacy page names the switch among what can be turned off.
+- New gate, `npm run motion` (`scripts/check-motion.mjs`): nothing starts a transition during a typing run but what is named; with the device's setting or the switch off nothing runs longer than 1 ms and everything still opens, closes and shows; focus moves within two frames; the switch sets and clears what it should.
+
+## Release 426: The theme and the background picture from the first frame (2026-12-11)
+
+The owner's report of December 11, 2026: "I have my settings so that it's dark mode and a background picture is in the back. However when I first open the app it is light mode and no background and it flashes to my settings about a second or two later."
+
+- The cause: the script at the top of every page read only `tt:theme`. The background picture, a theme built in Settings, and the page color for the phone's status bar (`meta theme-color`, fixed at the light paper) all waited for the page's modules, which on a cold open of the home-screen app take a second or two. A theme built in Settings was never copied to `tt:theme` at all.
+- `util/paint-mirror.js` keeps a copy of what is on screen in `tt:paint`: the theme it was taken on, the page color, `color-scheme`, a built theme's hex tokens, and the picture when it is one of the site's own files (its sources, dimming, blur, filters, fit and the contrast style). It is read from the page, not the profile, so every path that changes the look (Settings, the header's switch, a sync, an import, a reset, a random pick) writes it the same way, 300 ms after a change to `<html>`.
+- A second script in the head of `base.njk` puts the copy on before the first frame, only when it was taken on the theme `tt:theme` gives, so `tt:theme` stays the one authority for the theme. Every value is checked: hex colors, token names, numbers, and paths on this site; a style with `url(` is refused. The picture is preloaded with high priority, and a one-line script at the top of `<body>` lays its layer in place; `backdrop.js` takes the layer over (it is drawn with no fade while it carries `data-early`).
+- A picture since turned off is taken away by `look.js`, and a built theme no longer chosen by `main.js`. A sync (`gt:synced`) now puts the picture on again, so the copy follows a picture chosen on another device.
+- A picture of your own (kept in this browser) cannot be read before the first frame, so `backdrop.js` makes a small soft copy of it once it loads (32 px wide, blurred, WebP or JPEG, at most 4 KB as a data: URL) and the copy keeps it. The head script accepts only `data:image/(jpeg|webp);base64` under that size, shows it until the picture itself has loaded, and the picture fades in over it. A picture from another site is not copied, and comes once the modules run, as before.
+- New gate `early-paint` (both builds): holds every module back and checks the first frame for a dark theme and a picture from the profile alone, a picture changed by a sync, a picture turned off elsewhere, a built theme, a picture of your own and its soft copy, a copy from another theme, and seven damaged or hostile copies.
+
+## Release 425: The guide opens on its front page (2026-12-11)
+
+Release W2b of plans/guide-wiki.md, the flip. /guide/ is the guide's front page (a search, the tour, the topics, A to Z and a row for the whole guide); the whole guide on one page, every heading id it ever had, is /guide/all/.
+
+- `/guide/` (`src/guide-front.md`) carries a table of old addresses (`script#guide-moved`, from `guideWiki.moved`) and a script that, when the address has a `#id`, sends the visitor to the article that holds the id before the page is drawn. `/guide/topics/` redirects to `/guide/` (`src/_redirects`); a topic's page stays.
+- `/guide/all/` (`src/guide.md`) keeps its parts, its in-page search, and every heading id; it is `noindex, follow` (`noindexFollow` in `layouts/base.njk`, and out of the sitemap).
+- `src/assets/js/guide-find.js` searches `/data/guide/find.json` (an entry for each article and each heading in one) with the site search's own matcher.
+- The site's own links, 54 in 38 files, point at articles; a template that writes one from a variable uses the `guideHref` filter, which fails the accounts build when the id is nowhere.
+- Information sheets: a button's address is turned back into the heading it names and the words come from `/guide/all/`; More in the guide is the button's own address.
+- Contact page suggestions and the site map read the articles; `faqIndex` now reads `{% if site.accounts.enabled -%}` as a build condition.
+- Ask the guide's index is made from the articles (`/data/guide/articles.json`), never from `/guide/all/`.
+- The owner, December 11, 2026: "There's no simple way to read the guide, we should add this in our ? Menu in the guide section nicely." The Guide tab of the question mark's box (`help/panel.js`, with accounts) opens with one row, Read the guide, a link to `/guide/`; it stays once a question is asked. `check-guide` holds it.
+- The coins chart's title is "What each mission earns": "pays" tripped `check-depot`'s rule against any word of payment, which release 415 shipped with.
+- `check-anchors` holds the table: each kept id is on `/guide/all/` and in the table, and the table's address has it. Gates that read the guide's text read `/guide/all/` (`scripts/lib/guide/addresses.mjs`).
+
 ## Release 424: The next line stays in view (2026-12-11)
 
 The owner's report of December 11, 2026 (iPhone, Safari, time mode, the phone's keyboard open, a background picture): only the typed line and the current line showed, then the progress bar, so the typist could not read ahead.

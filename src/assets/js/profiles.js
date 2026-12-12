@@ -204,6 +204,10 @@ const DEFAULT_PREFERENCES = {
      mark and the next key does not pulse. Off; a device that asks for
      less motion gets it anyway (live-aids.css). */
   keyboardStill: false,
+  /* Motion (release 431): on. Off, every fade, slide and moving picture
+     comes to rest, as a device that asks for less motion already gets
+     (util/motion.js). */
+  motion: true,
   /* Hide the keyboard while I type (release 312): out of sight from the
      first key of a run, back at a mistake until two seconds without one
      (viz/live-keyboard.js). Off: a learner who turned the keyboard on to
@@ -254,6 +258,7 @@ const DEFAULT_PREFERENCES = {
                          (release 221); off shows them sharp
        glarses           the results card hidden, the numbers in the console
        bestFireworks     a few seconds of fireworks on any new personal best
+       coachCard         the Coaching section of the results card (release 408)
                          (fx/best-fireworks.js); never with reduced motion
        fpsLimit          0 (none) | 60 | 30 | 15: frames a second for the
                          live numbers, the timer bar and the pace cursor
@@ -267,7 +272,7 @@ const DEFAULT_PREFERENCES = {
        teasing           a teasing remark on the results card */
   lockCorrectWords: false, ignoreLeadSpace: false, minBurstMode: "fixed", quickEnd: true,
   hideExtraLetters: false, liveBurst: "seconds", timerFlash: false, tapeBy: "letter",
-  showKeyTips: true, focusWarning: false, focusBlur: true, glarses: false, bestFireworks: true, fpsLimit: 0,
+  showKeyTips: true, focusWarning: false, focusBlur: true, glarses: false, bestFireworks: true, coachCard: true, fpsLimit: 0,
   errorSoundAlone: false, backgroundFit: "cover", backgroundUrl: "",
   commandList: "flat", recentSearches: true, teasing: false,   // stayed off on 23 November 2026, as the daily goal did (notes/defaults.md)
   /* Ghosts on the daily text (release 59; engine/crowd.js): faint

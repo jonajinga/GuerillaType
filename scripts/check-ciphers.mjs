@@ -56,6 +56,7 @@
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { readFileSync } from "node:fs";
+import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -232,16 +233,16 @@ console.log("\n## 5. The page");
   const d = await p.evaluate(() => ({
     title: document.title, slug: document.body.dataset.page, game: window.__ttGame.id,
     modes: [...document.querySelectorAll("[data-gx-mode]")].map((b) => b.dataset.gxMode),
-    howto: (document.querySelector('#gx-start .info-btn[href^="/guide/#"]') || {}).hash,
+    howto: (document.querySelector('#gx-start .info-btn[href^="/guide/"]') || document.body).getAttribute("href"),
     lines: JSON.parse(document.getElementById("gx-ciphers").textContent),
   }));
   chk(resp.status() === 200 && /Ciphers/.test(d.title) && d.slug === "practice-ciphers" && d.game === "ciphers", `${URL_} is Ciphers, in the games' shell`, JSON.stringify({ ...d, lines: undefined }));
-  chk(d.modes.join() === "classic,sprint,daily" && d.howto === "#ciphers", "three modes, Classic, Sprint and Daily, and How to play in the guide", JSON.stringify(d.modes));
+  chk(d.modes.join() === "classic,sprint,daily" && d.howto === await guideHrefAt("ciphers", B), "three modes, Classic, Sprint and Daily, and How to play in the guide", JSON.stringify(d.modes));
   chk(JSON.stringify(d.lines) === JSON.stringify(POOL), "the page carries the game's lines, the ones Node made");
   await p.goto(B + "/games/", { waitUntil: "load" });
   const g = await p.evaluate(() => ({ feature: document.querySelectorAll(".game-feature").length, tile: !!document.querySelector('.game-grid > .game-tile[data-game-id="ciphers"]'), rows: [...document.querySelectorAll('.game-item[data-game-id="ciphers"] .game-mode')].map((a) => a.getAttribute("href")) }));
   chk(g.feature === 0 && g.tile && g.rows.join() === "/practice/ciphers/,/practice/ciphers/?mode=sprint,/practice/ciphers/?mode=daily", "the games page shows it as a tile like the rest, never large, with a row for each mode", JSON.stringify(g));
-  await p.goto(B + "/guide/", { waitUntil: "load" });
+  await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
   const gd = await p.evaluate(() => { const h = document.getElementById("ciphers"); const n = h && h.nextElementSibling; return { h: !!h, d: !!(n && n.matches("details.article-more")), text: n ? n.textContent : "" }; });
   chk(gd.h && gd.d && /cipher letter/.test(gd.text) && /Enter/.test(gd.text) && /midnight UTC/.test(gd.text), "the guide has its How to play", JSON.stringify({ h: gd.h, d: gd.d }));
   const html = await (await fetch(B + "/sitemap/")).text().catch(() => "");

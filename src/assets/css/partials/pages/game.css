@@ -329,6 +329,19 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
   .gx-boss__hpfill{transition:none}
   .gx-fireworks{display:none}
 }
+:root[data-motion="off"] .gx-count.is-tick,
+:root[data-motion="off"] .gx-fall.is-caught,
+:root[data-motion="off"] .gx-fall.is-missed,
+:root[data-motion="off"] .gx-float,
+:root[data-motion="off"] .gx-catch__ground.is-hit,
+:root[data-motion="off"] .gx-storm__gutter.is-hit,
+:root[data-motion="off"] .gx-boss__body.is-hit,
+:root[data-motion="off"] .gx-boss.is-struck,
+:root[data-motion="off"] .gx-stars.is-hit,
+:root[data-motion="off"] .gx-sky.is-hit,
+:root[data-motion="off"] .gx-ciph__cell.is-new .gx-ciph__p{animation:none}
+:root[data-motion="off"] .gx-boss__hpfill{transition:none}
+:root[data-motion="off"] .gx-fireworks{display:none}
 
 /* With reduced motion nothing on a game's stage moves or fades: every
    transition there is off too, not only the animations named above

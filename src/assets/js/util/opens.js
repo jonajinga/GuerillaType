@@ -1,7 +1,7 @@
 /* Opening and closing a dialog from markup (components/dialog.css):
 
      <button data-opens="about-x">        opens <dialog id="about-x">
-     <a href="/guide/#x" data-opens="about-x">
+     <a href="/guide/x/" data-opens="about-x">
                                           the same, where the control
                                           is a link that works with
                                           scripts off: an information

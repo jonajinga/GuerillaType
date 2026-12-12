@@ -54,6 +54,7 @@ import * as M from "../src/assets/js/engine/missions.js";
 import * as R from "../src/assets/js/engine/run-counts.js";
 import * as F from "../src/assets/js/engine/field-report.js";
 import { localDayIso } from "../src/assets/js/util/format.js";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -750,7 +751,7 @@ console.log("## R350. Missions on the results card (release 350)");
   const boot = read("src/assets/js/pages/practice-boot.js");
   chk(/missionsSnapBefore = missionSnap\(getActive\(\)/.test(boot) && /!result\.failed && rec\.saved !== false/.test(boot) && /r\._campaignDay && !r\.failed && !r\._notSaved/.test(boot) && /missions: earnedOk && r\._missionMoves/.test(boot), "the page takes the snapshot before the run is saved, and shows nothing for a failed or unsaved run");
   const lay = await import("../src/assets/js/util/results-layout.js");
-  chk(lay.SECTIONS.join() === "earned,missions,words,chart,keys,compared,run" && lay.SECTION_NAMES.missions === "Missions" && /RESULT_SECTIONS = \[\["earned", "Earned"\], \["missions", "Missions"\]/.test(read("src/assets/js/util/results-card-view.js")) && /RESULT_SECTIONS\b.*from "\.\.\/util\/results-card-view\.js"/.test(boot) && /pref-cardSection-missions/.test(read("src/_includes/partials/settings/after-a-run.njk")) && /"pref-cardSection-missions": true/.test(read("src/assets/js/util/settings-meta.js")), "Missions is a section of its own after Earned, and Settings can hide it like the rest");
+  chk(lay.SECTIONS.join() === "coaching,earned,missions,words,chart,keys,compared,run" && lay.SECTION_NAMES.missions === "Missions" && /RESULT_SECTIONS = \[\["coaching", "Coaching"\], \["earned", "Earned"\], \["missions", "Missions"\]/.test(read("src/assets/js/util/results-card-view.js")) && /RESULT_SECTIONS\b.*from "\.\.\/util\/results-card-view\.js"/.test(boot) && /pref-cardSection-missions/.test(read("src/_includes/partials/settings/after-a-run.njk")) && /"pref-cardSection-missions": true/.test(read("src/assets/js/util/settings-meta.js")), "Missions is a section of its own after Earned (Coaching comes first since release 430, by the owner's choice), and Settings can hide it like the rest");
 }
 
 /* Release 391 (the owner, December 10, 2026: "Finish 5 runs" and
@@ -824,8 +825,8 @@ if (built) {
     "Missions' page's way back reads You and goes to /menu/you/ (release 407)", (main(missionsPage).match(/<a href=[^>]* class=page-title__back>[\s\S]*?<\/a>/) || [""])[0].replace(/<svg[\s\S]*?<\/svg>/, "").slice(0, 120));
   chk(API ? !/id=section-panel-play\b/.test(home) && !/id=section-panel-play\b/.test(games) : /id=section-panel-play\b/.test(home) && !MISSIONS.test(panelOf(home, "play")),
     API ? "with accounts, there is no Play panel (release 385)" : "without accounts, there is a Play panel, with no Missions in it (release 407)");
-  const guide = readFileSync(join(SITE, "guide/index.html"), "utf8").replace(/<[^>]+>/g, "");
-  chk(/id=missions\b/.test(unq(readFileSync(join(SITE, "guide/index.html"), "utf8"))) && /Campaigns\./.test(guide), "the guide's Missions, with its anchor");
+  const guide = readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8").replace(/<[^>]+>/g, "");
+  chk(/id=missions\b/.test(unq(readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8"))) && /Campaigns\./.test(guide), "the guide's Missions, with its anchor");
   chk(API ? /The field report\./.test(guide) : !/field report/i.test(guide), API ? "with accounts, the guide's field report" : "without accounts, the guide never names a field report");
   chk(!API || existsSync(join(SITE, "ranked/index.html")), "with accounts, a ranked task's page, Ranked runs, is built");
   const changes = readFileSync(join(SITE, "changelog/index.html"), "utf8");

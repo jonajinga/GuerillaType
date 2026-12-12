@@ -210,7 +210,7 @@ console.log("\n## F. The rules in the code");
   chk(/book: siteBookRun\(\) \},\s*\{ onBook:/.test(boot) && /return runBookKey\(state\.bookSlug, state\._bookChIx\);/.test(boot), "the practice page names the chapter only through runBookKey");
   chk(/const line = cardLine\(r\._siteBook\);/.test(boot), "and the card's line only from the service's answer");
   const tpl = read("src/site-book.njk");
-  chk(/href="\/menu\/library\/"/.test(tpl) && /data-sb-line role="status"/.test(tpl) && /href="\/guide\/#the-sites-book"/.test(tpl), "the page goes back to Library, says its progress in a status line, and has its guide link");
+  chk(/href="\/menu\/library\/"/.test(tpl) && /data-sb-line role="status"/.test(tpl) && /href="\/guide\/accounts\/#the-sites-book"/.test(tpl), "the page goes back to Library, says its progress in a status line, and has its guide link");
   chk(/^### The site's book$/m.test(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md")), "the guide has The site's book, with accounts only");
   chk(/A run of \[this season's book\]\(\/site-book\/\) also names the book and the chapter; no other book is ever named\./.test(read("src/privacy.md")), "the privacy page says what a run of it sends");
   chk(/"site-book"/.test(read("scripts/release-check.mjs").split("const BOTH_BUILDS")[1].split(";")[0]), "release-check runs this gate in both builds");

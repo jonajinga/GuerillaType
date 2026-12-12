@@ -8,6 +8,7 @@
 
 import { chromium } from "playwright";
 import { storeDefault } from "./lib/stored-profile.mjs";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 const BASE = process.env.BASE_URL || "http://localhost:8765";
 const browser = await chromium.launch({ headless: true });
@@ -53,7 +54,7 @@ const PAGES = [
   "/quotes/", "/library/", "/idioms/", "/poetry/", "/parables/",
   "/wordlists/", "/wordlists/en-1k/", "/wordlists/code-js/",
   "/stats/", "/settings/", "/custom/",
-  "/license/", "/privacy/", "/terms/", "/contact/", "/guide/",
+  "/license/", "/privacy/", "/terms/", "/contact/", "/guide/", GUIDE_ALL,
   "/sitemap/", "/search/",
 ];
 for (const p of PAGES) {

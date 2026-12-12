@@ -25,10 +25,12 @@ try {
   if (new URLSearchParams(location.search).get("debug") === "1" || localStorage.getItem("tt:debug") === "true") import("./debug-overlay.js");
 } catch {}
 import { applyLook } from "./look.js";
+import { setMotionPref } from "./util/motion.js";
 import { paintCustomTheme, liftCustomTheme, isCustomThemeChoice } from "./util/custom-theme.js";
 import { readPair, writePair, modeNow } from "./util/theme-pair.js";
 import { loadThemeCss, themeCssReady, themeCssUrl } from "./util/theme-css.js";
 import { initThemeAuto } from "./theme-auto.js";
+import { watchPaint } from "./util/paint-mirror.js";
 import { speedUnit, fillUnitLabels } from "./util/speed-unit.js";
 import { wireOpens } from "./util/opens.js";
 
@@ -238,6 +240,13 @@ wireShareButtons();
      webfont the person chose. It also puts the background picture
      behind the page, when one is chosen. */
   applyLook(prefs);
+  /* The Motion switch (release 431): its copy for the next first paint
+     and this page now. A change made on another device, or in another
+     tab, is picked up when the profile is saved. */
+  setMotionPref(prefs.motion !== false);
+  window.addEventListener("gt:profiles-saved", () => {
+    try { setMotionPref(((getActive() || {}).preferences || {}).motion !== false); } catch {}
+  });
   // Theme preset: only override the no-flash script's choice if the
   // user explicitly picked one.
   if (prefs.themePreset) {
@@ -273,12 +282,21 @@ wireShareButtons();
   const customId = typeof prefs.theme === "string" && prefs.theme.indexOf("custom:") === 0
     ? prefs.theme.slice(7)
     : null;
-  if (customId && Array.isArray(prefs.customThemes)) {
-    const saved = prefs.customThemes.find((t) => t && t.id === customId);
-    paintCustomTheme((saved && saved.tokens) || null);
-  }
+  const saved = customId && Array.isArray(prefs.customThemes) ? prefs.customThemes.find((t) => t && t.id === customId) : null;
+  /* With no built theme chosen, any painted before the first frame from
+     the last page's copy (util/paint-mirror.js) comes off. */
+  if (saved && saved.tokens) paintCustomTheme(saved.tokens);
+  else liftCustomTheme();
   if (prefs.keyboardFingerColors) root.setAttribute("data-finger-colors", "true");
 })();
+
+/* A picture chosen on another device is put on when the sync brings it,
+   so this page, and the copy the next page paints first from, show it. */
+window.addEventListener("gt:synced", () => {
+  try { if (typeof window.applyBackground === "function") window.applyBackground((getActive() || {}).preferences || {}); } catch {}
+});
+/* The copy of the theme and picture the next page paints first from. */
+watchPaint();
 
 // ── Header height var ────────────────────────────────────────────
 // Sticky toolbars and section panels sit just below the header, and

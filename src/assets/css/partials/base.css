@@ -48,13 +48,7 @@ hr{border:0;border-top:1px solid var(--rule);margin:var(--space-7) 0}
 input:focus-visible, select:focus-visible, textarea:focus-visible,
 button:focus-visible, a:focus-visible, [tabindex]:focus-visible{outline:2px solid var(--focus);outline-offset:2px;box-shadow:none}
 
-/* Honour reduced-motion. */
-@media (prefers-reduced-motion: reduce){
-  *, *::before, *::after{
-    animation-duration:.01ms!important;animation-iteration-count:1!important;
-    transition-duration:.01ms!important;scroll-behavior:auto!important;
-  }
-}
+/* Reduced motion (and the Motion switch) is handled in reset.css. */
 
 /* Universal touch-target floor — overridable via data-touch="compact". */
 button, a.btn, [role="button"], summary{min-height:44px}

@@ -137,7 +137,11 @@ const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboar
    the Worker with an owner and publishes from the desk. */
 /* And release 48's votes: both halves drive a post's page against a
    stand-in service. */
-const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
+/* And release 435's first-second: the accounts-off half holds the
+   header, the bar, You, the myths and Pinned still; the accounts-on half
+   also starts the Worker, signs in, and holds the boards, Ranked, Your
+   cache and Your page still with the service answering late. */
+const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second"];
 /* Run against both builds: their sentences differ with accounts on, or
    (bottom-bar, signin-button, nav-scroll, keyboard-paths) the header
    and the bar hold Compete with accounts on; calm keeps a ceiling for
@@ -274,7 +278,7 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    service's choice and its rules, the row on Duels, the run against the
    opponent's log with a stand-in service, and, without accounts, that no
    page names it or its switch. */
-const BOTH_BUILDS = ["equal-height", "ribbons", "workbench", "panels", "page-meta", "ranks", "missions", "depot", "books", "book-speed", "service-mark", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
+const BOTH_BUILDS = ["early-paint", "coach", "equal-height", "ribbons", "workbench", "panels", "page-meta", "ranks", "missions", "depot", "books", "book-speed", "service-mark", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "no-cut", "targets", "anchors", "settings-copy", "settings-pages", "results-settings", "changelog", "pinned",
   "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "dialogue-page", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "dictionary-page", "friend-invites", "account-invite", "announcements", "open-duels", "daily-duel",
   /* Giving (plans/support.md): off, nothing of it is in the build; on, in a
@@ -369,7 +373,10 @@ const BOTH_BUILDS = ["equal-height", "ribbons", "workbench", "panels", "page-met
   "bar-layout",
   /* Nothing moves while a main page loads (release 285): the page of
      You is checked only in the build with accounts. */
-  "cls"];
+  "cls",
+  /* The Motion switch (release 431): the switch in Settings, its note
+     and the quiet it brings differ with accounts on (the picture menu). */
+  "motion"];
 /* keystroke and frame timings: nothing else running (quarters-perf slows the CPU four times and times a turn of the house;
    world slows it four times and times the world's first draw and its walking) */
 const ALONE = ["typing-perf", "quarters-perf", "world"];
@@ -423,7 +430,9 @@ function gatesFor(files) {
       for (const g of ["word-filter", "word-lists", "quotes", "idioms", "poetry", "parables", "book-chapters", "typeable-census", "og-images"]) add(g, f);
     }
     if (/^(src\/assets\/support\/|src\/support[^/]*\.njk$|src\/_data\/support\.js$|src\/_includes\/partials\/support-banner\.njk$|scripts\/lib\/tree-mirror\.mjs$)/.test(f)) add("support", f);
-    if (/^(scripts\/lib\/guide\/|scripts\/guide-shots\.mjs|src\/assets\/guide\/|src\/assets\/css\/partials\/pages\/guide-(?:media|wiki)\.css|src\/assets\/js\/guide-tabs\.js|src\/_includes\/partials\/guide\/|src\/guide(?:-[a-z-]+)?\.(?:md|11tydata\.js)|src\/_data\/guideWiki\.js)/.test(f)) add("guide-media", f);
+    if (/^(scripts\/lib\/guide\/|scripts\/guide-shots\.mjs|src\/assets\/guide\/|src\/assets\/css\/partials\/pages\/guide-(?:media|wiki)\.css|src\/assets\/js\/guide-(?:tabs|find)\.js|src\/guide-[a-z-]+-data\.njk|src\/_includes\/partials\/guide\/|src\/guide(?:-[a-z-]+)?\.(?:md|11tydata\.js)|src\/_data\/guideWiki\.js)/.test(f)) add("guide-media", f);
+    /* The front page's table of old addresses, the ids it holds, and the sheets' addresses. */
+    if (/^(src\/guide(?:-front)?\.md|src\/_data\/guideWiki\.js|scripts\/lib\/(?:guide\/addresses|guide-sheets)\.mjs|src\/guide-(?:find|articles)-data\.njk|src\/assets\/js\/guide-find\.js)/.test(f)) for (const g of ["anchors", "info-sheets", "guide", "tour"]) add(g, f);
     if (/\.(njk|md|html)$/.test(f) || /^src\/.*copy/.test(f)) add("voice", f);
     /* Every script and stylesheet must minify (release-check gate "minify"). */
     if (/^(scripts\/minify-js\.mjs|src\/assets\/(js|css)\/)/.test(f)) add("minify", f);
@@ -719,7 +728,11 @@ try {
       linkModules("node_modules");
       linkModules(join("workers", "api", "node_modules"));
       stamp(`accounts copy of the tree: up to date in ${clock(Date.now() - t)}`);
-      onBuilt = build(MIRROR, { ...onEnv, HTML_MIN_CACHE: HTML_CACHE }, "accounts");
+      /* GT_SERIAL_BUILDS=1 builds the accounts copy after the other, for a
+         machine short of memory: side by side, the two builds and the
+         world bake were killed on December 11, 2026. */
+      const onBuild = () => build(MIRROR, { ...onEnv, HTML_MIN_CACHE: HTML_CACHE }, "accounts");
+      onBuilt = process.env.GT_SERIAL_BUILDS ? offBuilt.then(onBuild, onBuild) : onBuild();
     }
   } else {
     if (needOn && !existsSync(join(MIRROR, "_site", "index.html"))) throw new Error("--no-build, but there is no accounts build yet. Run once without it.");

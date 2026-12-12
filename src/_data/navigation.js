@@ -651,10 +651,12 @@ const sections = [
       {
         id: "training",
         label: "Training",
-        line: "Letter practice, adaptive practice, and training",
+        line: "The coach, letter practice, adaptive practice, and training",
         items: [
-          { label: "Letter practice", href: "/practice/?mode=letters", panel: "Weak spots", at: 2, icon: "type", keywords: "letters unlock new letter focus letter one at a time beginner learn guided lessons" },
-          { label: "Adaptive practice", href: "/practice/?mode=adaptive", panel: "Weak spots", at: 1, icon: "brain", keywords: "weak keys letter pairs personalized adaptive" },
+          /* The Coach (release 408, plans/coach.md, section 6): advice from the person's own stats, and the way to practice each piece. */
+          { label: "Coach", href: "/coach/", panel: "Weak spots", at: 1, icon: "clipboard-list", keywords: "coach coaching advice findings what to practice improve weak keys plan" },
+          { label: "Letter practice", href: "/practice/?mode=letters", panel: "Weak spots", at: 3, icon: "type", keywords: "letters unlock new letter focus letter one at a time beginner learn guided lessons" },
+          { label: "Adaptive practice", href: "/practice/?mode=adaptive", panel: "Weak spots", at: 2, icon: "brain", keywords: "weak keys letter pairs personalized adaptive" },
           { label: "Training", href: "/lessons/?view=training", panel: "Lessons", at: 2, icon: "dumbbell", keywords: "training adaptive letters unlock focus letter target speed accuracy" },
         ],
       },

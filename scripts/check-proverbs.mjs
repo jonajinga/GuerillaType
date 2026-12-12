@@ -31,6 +31,7 @@ import { blockedIn } from "../src/assets/js/engine/wordfilter.js";
 import { typedOk } from "./lib/typeset.mjs";
 import { proverbRound, bestKey } from "../src/assets/js/puzzles/kinds.js";
 import { counter, openBrowser, ready, typeRun, card, session, overflow } from "./lib/puzzle-gate.mjs";
+import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
 
 const B = process.env.BASE_URL || "";
 const { chk, done } = counter();
@@ -74,8 +75,8 @@ if (B) {
     await p.goto(B + "/modes/", { waitUntil: "load" });
     const row = await p.evaluate(() => { const a = document.getElementById("modes-proverb"); return a ? { href: a.getAttribute("href"), text: a.textContent.replace(/\s+/g, " ").trim() } : null; });
     chk(!!row && row.href === "/practice/?mode=proverb" && row.text.includes(`${list.length.toLocaleString("en-US")} proverbs`), "More modes opens a proverb and counts them", JSON.stringify(row));
-    chk((await p.getAttribute("a.info-btn", "href")) === "/guide/#more-modes", "the information button opens the guide's section");
-    const guide = await (await p.goto(B + "/guide/")).text();
+    chk((await p.getAttribute("a.info-btn", "href")) === await guideHrefAt("more-modes", B), "the information button opens the guide's section");
+    const guide = await (await p.goto(B + GUIDE_ALL)).text();
     chk(/id="?more-modes/.test(guide) && /id="?proverbs-mode/.test(guide) && /Preston gives no meanings/.test(guide), "the guide has the section, with Proverbs in it");
     await ctx.close();
   }

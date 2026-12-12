@@ -538,8 +538,27 @@ export function coinsEarned(before, after) {
   return { n, reason, drop, rest };
 }
 
-export const owns = (profile, id) => heldOf(depotOf(profile), featsEarned(profile)).has(id);
-export const ownedIds = (profile) => [...heldOf(depotOf(profile), featsEarned(profile))];
+/* What a profile holds, worked out once for each profile object until
+   the current task ends (release 435; audit of December 11, 2026, F11).
+   The Depot asks for every item in turn, and each ask counted the whole
+   record and every feat's test again: with a year of runs, a 4.4 second
+   freeze on a slow phone. A record, runs or achievements that change size
+   in the same task are counted again. */
+let HELD = new WeakMap();
+let heldClearing = false;
+function heldNow(profile) {
+  const p = obj(profile), d = obj(p.depot);
+  const len = (v) => (Array.isArray(v) ? v.length : Object.keys(obj(v)).length);
+  const sig = [d.bought, d.buys, d.sold, d.trades, p.sessions, p.achievements, p.badges].map(len).join(",") + "," + (Number(obj(obj(p.skill).kept).n) || 0);
+  const hit = HELD.get(p);
+  if (hit && hit.depot === p.depot && hit.sig === sig) return hit.set;
+  const set = heldOf(depotOf(p), featsEarned(p));
+  HELD.set(p, { depot: p.depot, sig, set });
+  if (!heldClearing) { heldClearing = true; setTimeout(() => { HELD = new WeakMap(); heldClearing = false; }, 0); }
+  return set;
+}
+export const owns = (profile, id) => heldNow(profile).has(id);
+export const ownedIds = (profile) => [...heldNow(profile)];
 
 /* Keep every mission seen done and every achievement seen earned, so
    the cap on runs never takes coins back. Returns the profile changed, or null when there is nothing new. */

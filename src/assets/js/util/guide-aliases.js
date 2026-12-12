@@ -1,5 +1,5 @@
 /* Guide headings that changed their id, and the id each old address now
-   leads to (auto-toc.js follows them on /guide/).
+   leads to (auto-toc.js follows them on /guide/all/; the front page's table, /guide/, sends them to the article).
 
    On 14 November 2026 these headings of the guide shared their id with
    a group or a control of Settings or a section of Stats, which open

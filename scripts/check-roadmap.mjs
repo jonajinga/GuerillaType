@@ -40,6 +40,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -141,8 +142,8 @@ chk(copy ? state === "" : state === "No posts to show.", "the line above the gro
 const builtRedirects = read("_redirects") || "";
 chk(!/^\/roadmap\b/m.test(builtRedirects), "the built _redirects sends /roadmap nowhere");
 const linksRoadmap = (html) => /<a\b[^>]*href="?\/roadmap\/"?[\s>]/.test(html || "");
-chk(linksRoadmap(read("changelog/index.html")) && linksRoadmap(board) && linksRoadmap(read("guide/index.html")), "What's new, the board and the guide link /roadmap/");
-const footer = (/<footer\b[\s\S]*?<\/footer>/.exec(read("guide/index.html") || "") || [""])[0];
+chk(linksRoadmap(read("changelog/index.html")) && linksRoadmap(board) && linksRoadmap(read(GUIDE_ALL_FILE)), "What's new, the board and the guide link /roadmap/");
+const footer = (/<footer\b[\s\S]*?<\/footer>/.exec(read(GUIDE_ALL_FILE) || "") || [""])[0];
 chk(!!footer && !linksRoadmap(footer), "the footer does not (49.2 A)");
 /* Battle Plans since 22 November 2026 (the owner's rename): the page's
    title and heading say so, and the links to it in the site's words. */

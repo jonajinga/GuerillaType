@@ -182,7 +182,7 @@ const TIPS = [
   ["Two keys restart a test, and Esc ends it",
     ["Press Tab, then Enter, to restart the test you are on. Tab asks first, and any other key cancels, so you never restart by accident.",
       "Esc ends the run and saves it, and Enter on the results card starts the next test. Shift and ? opens a short list of the keyboard shortcuts when you are not typing."],
-    "/guide/#keyboard-shortcuts", "Which shortcut do you use most?"],
+    "/guide/all/#keyboard-shortcuts", "Which shortcut do you use most?"],
   ["Type the book you are reading, from your own file",
     ["Your texts takes a paste, or a file: plain text, Markdown, Word, OpenDocument, RTF, a saved web page, EPUB or PDF. A whole book is fine.",
       "Before you save, the page shows exactly what you will type and lists everything it changed and why. Your texts stay in this browser."],
@@ -278,7 +278,7 @@ const TIPS = [
   ["Type with no connection",
     ["Every page you open while you are connected is kept in your browser, with what it needs to run, so you can open it again offline.",
       "You can also install the site as an app. To get ready for a trip, open the pages you will want while you still have a connection."],
-    "/guide/#offline-and-installing", "Where do you practice when you are offline?"],
+    "/guide/all/#offline-and-installing", "Where do you practice when you are offline?"],
   ["Find anything with one key",
     ["Press / whenever no test or game is going, or Ctrl and K at any time, to search the site: pages, settings, books, quotes and the rest.",
       "In Settings, / searches the settings themselves."],
@@ -286,7 +286,7 @@ const TIPS = [
   ["Skip a sentence in a long text",
     ["In a book, a poem or one of your texts, Shift and Enter skips the rest of the sentence, Ctrl and Enter the rest of the paragraph, and Tab goes back to the start of the paragraph.",
       "Tab and then Enter still restarts the whole text."],
-    "/guide/#restart-and-skip-in-a-long-text", "Do you type a book straight through, or skip around?"],
+    "/guide/all/#restart-and-skip-in-a-long-text", "Do you type a book straight through, or skip around?"],
   ["Every author, with their books, stories and poems",
     ["Authors lists everyone with two texts or more in the library, each with their books, stories, poems and speeches.",
       "An author's name is a link to their entry wherever it shows."],
@@ -354,15 +354,15 @@ const TIPS = [
   ["Choose how strict a test is",
     ["The rules for a test are one of five words: standard, assisted, strict, expert or master. Press Rules in a test's Options to change them.",
       "An assist, such as forgive errors, makes a test assisted. Expert and master raise the bar on mistakes."],
-    "/guide/#rule-levels", "Which rules do you type under?"],
+    "/guide/all/#rule-levels", "Which rules do you type under?"],
   ["Accuracy first, then speed",
     ["The guide's advice for anyone new to touch typing is to get accurate before you get fast. A mistake costs the time to fix it, and the habit of making it.",
       "Accuracy on the results card is the share of keys you typed right the first time."],
-    "/guide/#accuracy-before-speed", "Did you learn accuracy first, or speed first?"],
+    "/guide/all/#accuracy-before-speed", "Did you learn accuracy first, or speed first?"],
   ["How you sit changes how you type",
     ["The guide's part on posture and the keyboard covers how to sit, where your wrists go, and how to rest your hands on the home row.",
       "Small changes there can do more than another hundred runs."],
-    "/guide/#posture-and-the-keyboard", "What changed your typing more: practice or your setup?"],
+    "/guide/all/#posture-and-the-keyboard", "What changed your typing more: practice or your setup?"],
   ["Highlight a passage and keep a note",
     ["In the reader you can highlight a passage and write a note on it. Highlights and notes, under You, lists them all, grouped by text, with search and export.",
       "Typing a book becomes reading it, with a pen in your hand."],
@@ -588,10 +588,10 @@ function knowList() {
       "It comes from your last few thousand keys, so one lucky run cannot raise it."], "/stats/#level-and-xp");
   add("Did you know two hyphens make a dash?",
     ["Many people type two hyphens for a dash. In the library's texts, a hyphen types a dash, and a second hyphen right after it is set aside: neither right nor wrong, and not counted as a key.",
-      "The plain ' and \" keys type curly quotation marks the same way, so you never need a special key."], "/guide/#how-do-i-type-a-long-dash-or-a-curly-quote");
+      "The plain ' and \" keys type curly quotation marks the same way, so you never need a special key."], "/guide/all/#how-do-i-type-a-long-dash-or-a-curly-quote");
   add("Did you know a mistake you fix still counts against your accuracy?",
     ["Accuracy here is the share of keys you typed right the first time. Fixing a wrong key makes the text right, but the first press still counts.",
-      "Raw speed counts every key, right or wrong. Settings, under After a run, can put it on the results card."], "/guide/#mistakes");
+      "Raw speed counts every key, right or wrong. Settings, under After a run, can put it on the results card."], "/guide/all/#mistakes");
   add("Did you know a dictionary word you miss comes back to you?",
     ["In Dictionary mode, a word you type under 95% accuracy comes back the next day. Type it well and it returns after 3 more days, then after 7, and then it is learned.",
       "It is the same idea as flash cards, built into a typing test."], "/practice/?mode=dictionary");
@@ -606,10 +606,10 @@ function knowList() {
       "The guide sets out the rule, from \"nineteen oh five\" to \"March third, nineteen twelve\"."], "/modes/");
   add("Did you know the site keeps working without a connection?",
     ["Every page you open while connected is kept in your browser, so you can open it again offline. That includes the word lists, lessons and books you have used.",
-      "Back online, each page is fetched fresh."], "/guide/#offline-and-installing");
+      "Back online, each page is fetched fresh."], "/guide/all/#offline-and-installing");
   add("Did you know a personal best needs the whole test?",
     ["A test sets a personal best only when you type it to the end, it is at least 15 seconds or 10 words long, and you did not pause it.",
-      "A timed test with no key in its last 5 seconds sets none. A test that sets no best is still saved, and the results card says why."], "/guide/#practice-modes");
+      "A timed test with no key in its last 5 seconds sets none. A test that sets no best is still saved, and the results card says why."], "/guide/all/#practice-modes");
   add("Did you know every key you type teaches the site something?",
     ["The site keeps your recent speed and errors for every character and every pair of letters. Adaptive practice builds words from the keys you miss most, then the slowest for their finger.",
       "A key with few presses is drawn toward your own usual error rate, so one slip does not count for too much."], "/practice/?mode=adaptive");
@@ -764,7 +764,7 @@ const THREADS = [
   ["Do you type with music?", ["Some people type to music, some to silence, some to the site's own background sound.", "Tell me what you play, if anything."], "/settings/sound/", "Does music make you faster or slower?"],
   ["Code typists: which language is hardest to type?", ["Code is full of brackets, quotes and symbols, and every language has its own mix.", "The site has code word lists for many languages, and code challenges on the challenges page."], "/challenges/", "Which language slows you down most, and why?"],
   ["What would you like to type that the site does not have?", ["A kind of text, a book, a language, a mode. Tell me here, and if you like, send it through the contact form so I can see it with the rest.", "I read every message."], "/contact/", "What should I add?"],
-  ["Speed or accuracy: which do you train first?", ["Some say get accurate and the speed will come. Some say push the speed and clean up later.", "Where do you stand, and what has worked for you?"], "/guide/#accuracy-before-speed", "Which do you train first?"],
+  ["Speed or accuracy: which do you train first?", ["Some say get accurate and the speed will come. Some say push the speed and clean up later.", "Where do you stand, and what has worked for you?"], "/guide/all/#accuracy-before-speed", "Which do you train first?"],
   ["What is the longest you have typed in one go?", ["Ten minutes, an hour, a whole chapter. The Endurance page goes up to 24 hours, though I do not recommend it.", "Tell me your longest run."], "/endurance/", "How long, and how did your speed hold up?"],
   ["Night owls and early birds: when do you type best?", ["The Habits report in Stats shows your speed by hour and by day.", "If you have enough runs, look at yours and tell me when you are fastest."], "/stats/#habits", "What time of day are you fastest?"],
   ["Which word always trips your fingers?", ["Everyone has one. A word with an awkward pair of letters, or one your fingers want to spell another way.", "Missed words, in Stats, may tell you yours."], "/stats/", "What is yours?"],
@@ -772,7 +772,7 @@ const THREADS = [
   ["Phone typists: is it the same skill?", ["Typing on a phone and typing on a keyboard feel like two different skills.", "The site works on both. Tell me how your numbers compare."], "/practice/", "How does your phone speed compare with your keyboard speed?"],
   ["Have you typed a whole book?", ["The library keeps your place paragraph by paragraph, so a book can be typed a little each day.", "If you have finished one, tell me which, and how long it took."], "/library/", "Which book, and would you do it again?"],
   ["Switching layouts: tell us how it went", ["Moving from QWERTY to Dvorak or Colemak means weeks of slow typing. Some stick with it, some go back.", "If you switched, or tried to, tell the story."], "/settings/keyboard/", "Was it worth it?"],
-  ["How do you sit when you type?", ["Desk height, chair, wrists, breaks. The guide has a part on posture, but your own habits matter more.", "What has made typing more comfortable for you?"], "/guide/#posture-and-the-keyboard", "What changed things most for you?"],
+  ["How do you sit when you type?", ["Desk height, chair, wrists, breaks. The guide has a part on posture, but your own habits matter more.", "What has made typing more comfortable for you?"], "/guide/all/#posture-and-the-keyboard", "What changed things most for you?"],
   ["Which modifier do you love, and which do you hate?", ["The site has dozens of modifiers, from Backward and Mirrored to Made-up words and Morse code.", "Some are practice, some are just for fun."], "/settings/typing-test/#modifiers", "Which one would you recommend, and which one is cruel?"],
   ["Where did you start, and where are you now?", ["Your first speed and your speed today. Stats keeps both, in Progress over time.", "Post the two numbers, and how long it took to get from one to the other."], "/stats/", "What was the biggest jump, and what caused it?"],
   ["Your favorite quote to type", ["The quotes page has thousands of quotes. Some feel good to type and some feel good to read.", "Post one you like to type."], "/quotes/", "Which one, and why that one?"],
@@ -822,7 +822,7 @@ const POLLS = [
   ["Which keyboard layout do you type on?", "The site trains every layout it has, from QWERTY to Canary.", ["QWERTY", "Dvorak", "Colemak or Colemak-DH", "Something else"], "/settings/keyboard/"],
   ["What do you practice most?", "Everything counts toward your stats, XP and streak, but we all have a favorite.", ["Timed tests", "Quotes", "Lessons and drills", "Books and your texts"], "/practice/"],
   ["What is the best length for a typing test?", "The mode bar offers 15, 30, 60 and 120 seconds, or a length of your own.", ["15 seconds", "30 seconds", "60 seconds", "120 seconds or more"], "/practice/?mode=time"],
-  ["Do you fix mistakes as you go?", "Some fix every wrong key, some type on and accept the cost.", ["I always fix them", "Only when I notice", "I type on", "It depends on the test"], "/guide/#mistakes"],
+  ["Do you fix mistakes as you go?", "Some fix every wrong key, some type on and accept the cost.", ["I always fix them", "Only when I notice", "I type on", "It depends on the test"], "/guide/all/#mistakes"],
   ["Which of the newest games do you play most?", `The games page has ${games.length} games. Here are the four newest.`, games.slice(-4).map((g) => g.title), "/games/"],
   ["Light theme or dark?", "Alt and T switches between them, and Settings has many of each.", ["Light", "Dark", "Whatever my system says", "I switch with the time of day"], "/settings/look/"],
   ["Do you type with sound on?", "The site has key sounds, error sounds and background sound, each with its own volume.", ["Key sounds on", "Background sound only", "Both", "Silence"], "/settings/sound/"],
@@ -835,7 +835,7 @@ const POLLS = [
   ["Which kind of book would you rather type?", "The library sorts its books by genre.", ["Mystery", "Adventure", "Science fiction", "Philosophy"], "/library/"],
   ["Which modifier sounds most fun?", "None of these sets a personal best, so there is nothing to lose.", ["Backward", "Mirrored", "Upside down", "Made-up words"], "/settings/typing-test/#modifiers"],
   ["What accuracy do you aim for?", "Accuracy is the share of keys you typed right the first time.", ["95%", "97%", "99%", "100%, every time"], "/challenges/"],
-  ["What do you type on?", "No brands, just the shape of the thing.", ["A laptop keyboard", "A full-size keyboard", "A compact keyboard", "A split keyboard"], "/guide/#posture-and-the-keyboard"],
+  ["What do you type on?", "No brands, just the shape of the thing.", ["A laptop keyboard", "A full-size keyboard", "A compact keyboard", "A split keyboard"], "/guide/all/#posture-and-the-keyboard"],
   ["Do you use the on-screen keyboard?", "It marks the next key under the text, and it starts off.", ["Always", "When learning a layout", "Never", "I did not know it was there"], "/settings/keyboard/"],
   ["Phone or computer?", "The site works on both, and phones have their own layout of the test.", ["Computer only", "Mostly computer", "Mostly phone", "Both equally"], "/practice/"],
   ["Which love story would you rather type?", "For Valentine's Day, four from the library.", ["Pride and Prejudice", "Jane Eyre", "Wuthering Heights", "Romeo and Juliet"], "/library/"],

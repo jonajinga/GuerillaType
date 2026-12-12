@@ -52,6 +52,12 @@ body[data-running] .help-fab{visibility:hidden}
 .help-panel__input{flex:1 1 auto;min-width:0;min-height:44px;max-height:8rem;resize:none}
 .help-panel__note{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
 .help-panel__status:empty{display:none}
+/* Read the guide: the first row of the tab, a link to the guide's front
+   page, with a chevron as a row that opens a page has. One line at 390 px;
+   it wraps before it would ever be cut. */
+.help-panel__read{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:44px;color:var(--fg-0);text-decoration:none;font-weight:var(--fw-medium);overflow-wrap:anywhere}
+.help-panel__read:hover,.help-panel__read:focus-visible{color:var(--accent)}
+.help-panel__read .icon{flex:0 0 auto;width:20px;height:20px;opacity:var(--ink-chevron)}
 /* Common questions, before the first question (help/faq.js): quiet rows,
    each a link to its answer in the guide. */
 .help-panel__faq{display:flex;flex-direction:column;margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}

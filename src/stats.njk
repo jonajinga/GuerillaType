@@ -27,7 +27,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 <div class="glist__row"><span class="glist__label">{{ label | safe }}{% if sub %}<span class="glist__sub" data-tip-sub data-{{ attr }}="{{ sub }}">{{ subInit | safe }}</span>{% endif %}</span><span class="glist__value" data-{{ attr }}="{{ key }}">{{ init }}</span></div>
 {%- endmacro -%}
 {%- macro head(id, title, guide, about, extra, lead) -%}
-<div class="stats-section__title"><h3 id="{{ id }}" tabindex="-1">{{ lead | safe }}{{ title }}</h3>{% if guide %}<a class="info-btn info-btn--hang" href="/guide/#{{ guide }}" aria-label="About {{ about }}">{% inlineSvg "info" %}</a>{% endif %}{{ extra | safe }}</div>
+<div class="stats-section__title"><h3 id="{{ id }}" tabindex="-1">{{ lead | safe }}{{ title }}</h3>{% if guide %}<a class="info-btn info-btn--hang" href="{{ guide | guideHref }}" aria-label="About {{ about }}">{% inlineSvg "info" %}</a>{% endif %}{{ extra | safe }}</div>
 {%- endmacro -%}
 {%- macro top(id, title) -%}
 <header class="page-title stats-view__head">
@@ -39,7 +39,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 <header class="page-title stats-view__head">
   <a class="page-title__back" href="#summary">{% inlineSvg "chevron-left" %}<span>Stats</span></a>
   <h2 class="page-title__heading" id="{{ id }}" tabindex="-1">{{ title }}</h2>
-  <div class="page-title__actions"><a class="info-btn" href="/guide/#{{ guide }}" aria-label="About {{ about }}">{% inlineSvg "info" %}</a></div>
+  <div class="page-title__actions"><a class="info-btn" href="{{ guide | guideHref }}" aria-label="About {{ about }}">{% inlineSvg "info" %}</a></div>
 </header>
 {%- endmacro -%}
 {#- A report's own time range (T5, S9): the summary's four choices,
@@ -160,7 +160,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     <script>{% minscript %}
 (function () { try { var d = document.querySelector("#stats-title [data-you-nav]"), h = document.querySelector("#site-header [data-you-nav]"); if (!d || !h) return; ["style", "data-pic", "data-tone"].forEach(function (a) { if (h.hasAttribute(a)) d.setAttribute(a, h.getAttribute(a)); }); d.innerHTML = h.innerHTML.replace(/pic-clip-you-[\w-]+/g, "pic-clip-you-stats"); } catch (e) {} })();
 {% endminscript %}</script>
-    <div class="page-title__actions"><a class="info-btn" href="/guide/#stats" aria-label="About Stats">{% inlineSvg "info" %}</a></div>
+    <div class="page-title__actions"><a class="info-btn" href="/guide/stats/" aria-label="About Stats">{% inlineSvg "info" %}</a></div>
   </header>
 
   {# With no runs yet: one line and one button. The short script above
@@ -707,7 +707,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   <header class="page-title stats-view__head">
     <a class="page-title__back" href="#summary">{% inlineSvg "chevron-left" %}<span>Stats</span></a>
     <h2 class="page-title__heading" id="achievements-title" tabindex="-1">Achievements</h2>
-    <div class="page-title__actions"><a class="info-btn" href="/guide/#games-and-achievements" aria-label="About achievements">{% inlineSvg "info" %}</a></div>
+    <div class="page-title__actions"><a class="info-btn" href="/guide/stats/#games-and-achievements" aria-label="About achievements">{% inlineSvg "info" %}</a></div>
   </header>
   <p class="ach-count" id="achievements-count"></p>
   <div class="ach-bar" aria-hidden="true"><span id="achievements-bar"></span></div>

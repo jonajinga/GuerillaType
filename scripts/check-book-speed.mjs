@@ -8,9 +8,12 @@
    weeks and of coins, with what it has done banked.
 
    The build (_site):
-     A. Each page lists its modules as <link rel="modulepreload">
+     A. Each page lists its modules for preloading
         (src/_data/pageModules.js), with the build's ?v=, and every
-        module listed is in the build.
+        module listed is in the build. Since release 433 the list is in
+        the head's script marked data-late-modules, which adds the
+        <link rel="modulepreload"> tags once the first frame is drawn;
+        no modulepreload link sits in the head ahead of that frame.
    Browser (BASE_URL), the heavy profile:
      B. The ledger is the same when the missions already banked are not
         worked out again (engine/depot.js ledgerOf, missionIdsDone's
@@ -86,10 +89,15 @@ if (built) {
   for (const pg of PAGES.filter((p, i, a) => a.findIndex((q) => q.path.split("#")[0] === p.path.split("#")[0]) === i)) {
     const file = join(SITE, pg.path.split("#")[0], "index.html");
     const html = readFileSync(file, "utf8");
-    const pre = [...html.matchAll(/<link\b[^>]*>/g)].map((m) => m[0]).filter((t) => /\brel=["']?modulepreload\b/.test(t)).map((t) => (t.match(/\bhref=["']?([^"'\s>]+)/) || [])[1]).filter(Boolean);
+    const head = html.split("</head>")[0];
+    const late = (head.match(/<script data-late-modules>([\s\S]*?)<\/script>/) || [])[1] || "";
+    const list = JSON.parse((late.match(/var m=(\[[^\]]*\])/) || [])[1] || "[]");
+    const v = (late.match(/v="(\?v=[\w.-]+)"/) || [])[1] || "";
+    const pre = list.map((m) => m + v);
     const want = lists[pg.list] || [];
-    chk(want.length > 10 && want.every((m) => pre.some((h) => h.split("?")[0] === m)), `${pg.name}: every module of "${pg.list}" is preloaded`, `${pre.length} links, ${want.length} modules`);
+    chk(want.length > 10 && want.every((m) => pre.some((h) => h.split("?")[0] === m)), `${pg.name}: every module of "${pg.list}" is preloaded`, `${pre.length} listed, ${want.length} modules`);
     chk(pre.length > 0 && pre.every((h) => /\?v=[\w.-]+$/.test(h)), `${pg.name}: each carries the build's ?v=`);
+    chk(!/<link\b[^>]*\brel=["']?modulepreload\b/.test(head), `${pg.name}: no module is preloaded ahead of the first frame (it would share the connection with the stylesheet)`);
     const missing = want.filter((m) => !existsSync(join(SITE, m)));
     chk(!missing.length, `${pg.name}: every module listed is in the build`, missing.join(", "));
   }

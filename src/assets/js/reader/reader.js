@@ -46,6 +46,7 @@
    Light: no typing engine, no charts; this, doc.js, reading.js and the
    small helpers they use. */
 
+import { reducedMotion } from "../util/motion.js";
 import { icon } from "../util/icons.js";
 import { getActive, updateActive, markReset } from "../profiles.js";
 import { readPlace, readRecord, saveReadPlace, markRead, isRead, clearRead } from "../engine/reading.js";
@@ -72,7 +73,7 @@ function rememberZen(on) {
 }
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduced = () => reducedMotion();
 const behavior = () => (reduced() ? "auto" : "smooth");
 const SAVE_AFTER_MS = 700;
 const READ_AFTER_MS = 1000;

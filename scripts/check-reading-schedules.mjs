@@ -49,6 +49,7 @@ import { fileURLToPath } from "node:url";
 import {
   addWeeks, barShare, chapterHref, dayText, markText, memberText, mondayOf, scheduleAt, scheduleText, startChoices, typedToEnd,
 } from "../src/assets/js/social/reading.js";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -171,7 +172,7 @@ if (!built) {
   console.log(`\n## E. The build, with accounts ${API ? "on" : "off"}`);
   const text = (html) => squash(html.replace(/<[^>]+>/g, " ")
     .replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/[‘’]/g, "'"));
-  const guide = text(site("guide/index.html"));
+  const guide = text(site(GUIDE_ALL_FILE));
   const priv = text(site("privacy/index.html"));
   const page = join(SITE, "camps", "reading", "index.html");
   if (!API) {

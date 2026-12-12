@@ -26,7 +26,7 @@
   <h1 class="page-title__heading" id="you-title" tabindex="-1">{{ heading }}</h1>
   {%- if infoId %}
   <div class="page-title__actions">
-    <a class="info-btn" href="/guide/#{{ guide }}" aria-label="{{ infoLabel }}" aria-haspopup="dialog" data-opens="{{ infoId }}">{% inlineSvg "info" %}</a>
+    <a class="info-btn" href="{{ guide | guideHref }}" aria-label="{{ infoLabel }}" aria-haspopup="dialog" data-opens="{{ infoId }}">{% inlineSvg "info" %}</a>
   </div>
   {%- endif %}
 </header>

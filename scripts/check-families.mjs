@@ -48,6 +48,7 @@ import { fileURLToPath } from "node:url";
 import * as C from "../src/assets/js/social/classes.js";
 import * as F from "../src/assets/js/social/families.js";
 import { buildSummary } from "../src/assets/js/stats/class-summary.js";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -175,7 +176,7 @@ if (!built) {
   console.log(`\n## D. The build, with accounts ${API ? "on" : "off"}`);
   const text = (html) => squash(html.replace(/<[^>]+>/g, " ")
     .replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/[‘’]/g, "'")).replace(/ ([,.;:])/g, "$1");
-  const guide = text(site("guide/index.html"));
+  const guide = text(site(GUIDE_ALL_FILE));
   const priv = text(site("privacy/index.html"));
   const pages = ["families/index.html", "families/family/index.html", "families/join/index.html"];
   if (!API) {

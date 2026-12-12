@@ -101,7 +101,7 @@ function footnote(id, vars) {
   return text ? fill(text, vars) : "";
 }
 
-/* The heading in the guide (/guide/#id) that a group's information
+/* The heading in the guide (heading ids are on /guide/all/#id) that a group's information
    button opens: the group's own `guide`, else the one most of its
    controls name, else the guide's chapter on settings. */
 function guide(id) {

@@ -19,6 +19,7 @@
    is built here. Drawn again after every save of the profile (a run in
    another tab, a sync). */
 
+import { reducedMotion } from "../util/motion.js";
 import { getActive } from "../profiles.js";
 import { THINGS, STEPS, PLACES, OUTSIDE, KINDS as KIND_LIST, STYLES as STYLE_LIST, NEED_NAMES, PREFIX, priceOfKey, stepOf, nextOf, placesOf, ownedThings, thingById, typedOn, kindOf, styleOf, ownsKind, ownsStyle, FRAMES, ART_PLACE, ART_EVERY, ART_MAX, frameById, ownsFrame, artIndex, artChangesIn,
   PET_PLACE, PET_ANIMALS, PET_SOLIDS, PET_PRINTS, PET_COLLARS, PET_NAMES, FIRST_PETS, petById, petOfThing, petLook, petLookOf, petsOwned, petAsleep, homesOf, homeById, firstPetDue } from "../engine/quarters.js";
@@ -152,7 +153,7 @@ const outView = q("[data-quarters-outside]"), inView = q("[data-quarters-room]")
 const outBtn = q("[data-quarters-out]");
 const pct = (v, of) => `${Math.round((v / of) * 10000) / 100}%`;
 const lower = (t) => t.replace(/^./, (c) => c.toLowerCase());
-const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduced = () => reducedMotion();
 /* A spot: a real button over its place in the drawing, its center and
    size in the drawing's units (quarters/spots.js), at least 44 px. Its
    words are its name ("Desk: nothing yet"), shown as a tag beside it on

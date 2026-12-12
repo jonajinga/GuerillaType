@@ -39,6 +39,7 @@ import { readLock, SHOT_DIR, SHOT_URL, THEMES, CEILING, keyOf } from "./lib/guid
 import { SHOTS, inBuild } from "./lib/guide/shots.mjs";
 import { openShot } from "./lib/guide/capture.mjs";
 import { describeDifference } from "./lib/guide/fingerprint.mjs";
+import { GUIDE_ALL, GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = resolve(process.env.SITE || join(ROOT, "_site"));
@@ -101,7 +102,7 @@ const lockFiles = new Map();   // file -> { sha, key, size }
 
 /* ---------------------------------------------------------------- B */
 console.log("\nB. the built guide");
-const guideFile = join(SITE, "guide", "index.html");
+const guideFile = join(SITE, GUIDE_ALL_FILE);
 const html = existsSync(guideFile) ? readFileSync(guideFile, "utf8") : "";
 chk(!!html, "the built guide is there", guideFile);
 const css = readFileSync(join(ROOT, "src/assets/css/partials/pages/guide-media.css"), "utf8");
@@ -208,7 +209,7 @@ const dupIds = (tk) => {
    on the article pages too, in the same markup, with the same rules. */
 const articlePages = existsSync(join(SITE, "guide"))
   ? readdirSync(join(SITE, "guide"), { withFileTypes: true })
-    .filter((e) => e.isDirectory() && !["topics", "a-z"].includes(e.name) && existsSync(join(SITE, "guide", e.name, "index.html")))
+    .filter((e) => e.isDirectory() && !["topics", "a-z", "all"].includes(e.name) && existsSync(join(SITE, "guide", e.name, "index.html")))
     .map((e) => e.name)
   : [];
 const articleHtml = new Map(articlePages.map((n) => [n, readFileSync(join(SITE, "guide", n, "index.html"), "utf8")]));
@@ -290,7 +291,7 @@ if (!B) {
       page.on("request", (r) => { if (r.url().includes(SHOT_URL)) asked.push(new URL(r.url()).pathname.split("/").pop()); });
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
-      await page.goto(B + "/guide/", { waitUntil: "networkidle" });
+      await page.goto(B + GUIDE_ALL, { waitUntil: "networkidle" });
       const h = await page.evaluate(() => document.documentElement.scrollHeight);
       for (let y = 0; y < h + 900; y += 600) { await page.evaluate((v) => window.scrollTo(0, v), y); await page.waitForTimeout(60); }
       await page.waitForLoadState("networkidle");
@@ -379,7 +380,7 @@ if (!B) {
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false, serviceWorkers: "block" });
     const page = await ctx.newPage();
-    await page.goto(B + "/guide/", { waitUntil: "load" });
+    await page.goto(B + GUIDE_ALL, { waitUntil: "load" });
     const panels = page.locator(".gw-tabs__panel");
     const n = await panels.count();
     let shown = 0;

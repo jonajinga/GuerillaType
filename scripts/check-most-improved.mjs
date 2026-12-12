@@ -43,6 +43,7 @@ import {
   MIN_RUNS, TOP, WEEKS_BEFORE, gainOf, gainPercent, isImprovedBoard, isListed, rankImproved, weeksBefore,
 } from "../src/assets/js/engine/improved.js";
 import { gainText, mineView, failText } from "../src/assets/js/lb/improved.js";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -135,7 +136,7 @@ console.log("\n## D. The site's source");
   chk(/\.\.\.\(ACCOUNTS \? \[[\s\S]*?id: "leaderboards"/.test(compete), "Compete's Leaderboards, with its rows, only with accounts");
   chk(/permalink: on \? "\/most-improved\/" : false/.test(read("src/most-improved.11tydata.js")), "the page is built only with accounts");
   const page = read("src/most-improved.njk");
-  chk(/href="\/guide\/#most-improved" aria-label="How the gain is measured"/.test(page), "the information button opens the guide's Most improved");
+  chk(/href="\/guide\/accounts\/#most-improved" aria-label="How the gain is measured"/.test(page), "the information button opens the guide's Most improved");
   chk(/"Nobody is on this week's board yet\."|>Nobody is on this week's board yet\.</.test(page), "an empty board says so");
   const guide = squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md"));
   const missingG = GUIDE.filter((s) => !guide.includes(s));
@@ -168,7 +169,7 @@ if (!built) {
   console.log(`\n## E. The build, with accounts ${API ? "on" : "off"}`);
   const text = (html) => squash(html.replace(/<[^>]+>/g, " ")
     .replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/[‘’]/g, "'"));
-  const guide = text(site("guide/index.html"));
+  const guide = text(site(GUIDE_ALL_FILE));
   const priv = text(site("privacy/index.html"));
   const page = join(SITE, "most-improved", "index.html");
   if (!API) {

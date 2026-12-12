@@ -38,6 +38,7 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
+import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
@@ -140,17 +141,17 @@ let build = "";
   const d = await p.evaluate(() => ({
     title: document.title, slug: document.body.dataset.page, game: window.__ttGame.id,
     modes: [...document.querySelectorAll("[data-gx-mode]")].map((b) => b.dataset.gxMode),
-    howto: (document.querySelector('#gx-start .info-btn[href^="/guide/#"]') || {}).hash,
+    howto: (document.querySelector('#gx-start .info-btn[href^="/guide/"]') || document.body).getAttribute("href"),
   }));
   chk(resp.status() === 200 && /Skyline Guard/.test(d.title) && d.slug === "practice-skyline-guard" && d.game === "skyline", `${URL_} is Skyline Guard, in the games' shell`, JSON.stringify(d));
-  chk(d.modes.join() === "classic,sprint" && d.howto === "#skyline-guard", "two modes, Classic and Sprint, and How to play in the guide", JSON.stringify(d));
+  chk(d.modes.join() === "classic,sprint" && d.howto === await guideHrefAt("skyline-guard", B), "two modes, Classic and Sprint, and How to play in the guide", JSON.stringify(d));
   await p.goto(B + "/games/", { waitUntil: "load" });
   const g = await p.evaluate(() => ({
     rows: [...document.querySelectorAll('.game-item[data-game-id="skyline"] .game-mode')].map((a) => a.getAttribute("href")),
     retired: /Word Snake|Word Stack/.test(document.querySelector("main").textContent) || !!document.querySelector('a[href*="word-snake"], a[href*="word-stack"]'),
   }));
   chk(g.rows.join() === "/practice/skyline-guard/,/practice/skyline-guard/?mode=sprint" && !g.retired, "the games page lists it, a row for each mode, and not the retired games", JSON.stringify(g));
-  await p.goto(B + "/guide/", { waitUntil: "load" });
+  await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
   const gd = await p.evaluate(() => { const h = document.getElementById("skyline-guard"); const main = document.querySelector("main").textContent; return { h: !!h, d: !!(h && h.nextElementSibling && h.nextElementSibling.matches("details.article-more")), text: h && h.nextElementSibling ? h.nextElementSibling.textContent : "", retired: /Word Snake|Word Stack/.test(main) }; });
   chk(gd.h && gd.d && /city/.test(gd.text) && /wave/.test(gd.text) && !gd.retired, "the guide has its How to play, and no word of the retired games", JSON.stringify({ h: gd.h, d: gd.d, retired: gd.retired }));
   const html = await (await fetch(B + "/sitemap/")).text().catch(() => "");

@@ -48,6 +48,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve, join, relative } from "node:path";
 import { pageSource, pageFiles } from "./lib/page-source.mjs";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const REPORT = process.argv.includes("--report");
@@ -413,7 +414,7 @@ console.log("\nL. the built pages set curly quotes");
      stay in code, keys and anything a reader types. Skipped, and said
      so, when there is no build to read. */
   const SITE = join(ROOT, "_site");
-  const PAGES = ["index.html", "guide/index.html", "privacy/index.html", "terms/index.html", "license/index.html", "contact/index.html", "settings/index.html", "stats/index.html", "offline/index.html", "games/index.html", "library/index.html", "custom/index.html"];
+  const PAGES = ["index.html", "guide/index.html", GUIDE_ALL_FILE, "privacy/index.html", "terms/index.html", "license/index.html", "contact/index.html", "settings/index.html", "stats/index.html", "offline/index.html", "games/index.html", "library/index.html", "custom/index.html"];
   let haveSite = true;
   try { readdirSync(SITE); } catch { haveSite = false; }
   if (!haveSite) console.log("  SKIP  no _site to read: build first (npm run build)");

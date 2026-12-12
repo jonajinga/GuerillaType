@@ -353,7 +353,7 @@ function paintLink() {
   seq++;
   current = null;
   el.boardBox.hidden = true;
-  el.stand.hidden = true;
+  el.stand.hidden = true; el.stand.setAttribute("data-painted", "");
   say("");
   const list = linkRows(kind);
   const one = list.find((x) => x.id === link) || list[0];
@@ -438,7 +438,7 @@ async function load() {
       return;
     }
     el.boardBox.hidden = true;
-    el.stand.hidden = true;
+    el.stand.hidden = true; el.stand.setAttribute("data-painted", "");
     el.play.hidden = true;
     say(err && err.offline ? "The boards could not be reached. Check the connection and try again." : errorText(err));
   }
@@ -551,7 +551,7 @@ function render(data) {
    gap in plain words, and one button for that run. The reset beside it
    is there for everyone. */
 function paintStand(data, closed) {
-  el.stand.hidden = false;
+  el.stand.hidden = false; el.stand.setAttribute("data-painted", "");
   const on = signedIn() && !friends && !closed && !legacy;
   el.standMain.hidden = !on;
   if (!on) return;
