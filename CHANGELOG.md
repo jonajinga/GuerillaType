@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 504: Guests and Say (2026-12-12)
+
+L3 of live races (`plans/duels-and-live-races.md`, Part B, B19). No Worker setting and no migration: the room already seated a guest and already passed on `say` and `mute`; this release is the browser's end of both.
+
+- A signed-out visitor who opens a live duel's link (`/d/<code>` with a room open, or `/practice/?live=<code>`) is let in as a guest. `pages/live-run.js` asks `GET /live/race/<code>` first (a room that is not an open lobby is the closed view, and a full one says so before a join is spent), then `POST /live/guest` for a codename and a token. The token is kept in the tab's session storage (`gt-live-guest:<code>`) for its two hours, so a reload does not spend another of the day's joins; it rides on the socket's address (`?g=`) and on the run (`g`). The guest is seated, listed in both lobbies, races, is replayed, and may race again. Their run is kept under the codename for 30 days and is tied to no account. Nothing of theirs counts in a duel record (the room already left it out), and Add friend is not offered to a guest or for one.
+- The daily limit for a signed-out browser answers with the service's own sentence (now computed from `LIVE_GUEST_DAILY`) on a page that offers Sign in and Take a test. Live races no longer send a signed-out visitor to Sign in.
+- Say (`src/assets/js/live/say.js`): a pop-up button of the site's phrases (`social/phrases.js`, the list the inbox uses), in the lobby and at the finish, never in the race. A choice sends `say` with the phrase's number. The button is `aria-disabled` for 3 seconds after a press, the room's own gap, so the focus stays on it. A phrase from another seat shows under that seat's row for 6 seconds and is said in the live region as "<codename>: <phrase>"; one that arrives during the countdown or the race is dropped.
+- Each other seat's row has a mute button (`volume-2` and `volume-x`, `aria-pressed`) that sends `mute`. The tab remembers the muted seat and its codename, so a reload keeps the mute and a stranger who takes the seat is not muted.
+- `check-live` gains the node checks for these pieces and, in the browser half, a signed-out guest who joins from the link, races to the end and is listed from the replay, a phrase that arrives in the row and the live region, a muted seat's phrase that does not, Say absent during the race, and 390 px.
+
 ## Release 503: The live duel (2026-12-12)
 
 L2 of live races (`plans/duels-and-live-races.md`, Part B, B19): the first release a visitor sees. `LIVE_ON` is "1" in `wrangler.jsonc`.
