@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 328 new posts, one feature each, oldest first.
+-- 329 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -2005,3 +2005,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-471' AND title = 'Finer lines on the results card' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Progress you can see at a glance', 'On Missions, a mission under way has a slim bar along the foot of its row that shows how far along it is. On Today, a slim bar under the date fills as you type the day''s picks, and turns green when all of them are typed. On Stats, the figure in each report''s one-line summary is in bold, and a gain in speed is green. On Ranks, the speed each rank starts from is in bold. On the Coach page, the week''s sittings have a slim bar that turns green when the week is done. On Lessons, the Drills link has an arrow after it, so it reads as a link and not as a heading with nothing under it.', 'live', '["profiles","stats","library","lessons"]', NULL, NULL, 'release-472', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-472' AND title = 'Progress you can see at a glance');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-472' AND title = 'Progress you can see at a glance' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
