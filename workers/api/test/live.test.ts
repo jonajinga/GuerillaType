@@ -716,6 +716,32 @@ describe("a signed-out guest", () => {
     expect([kept.user_id, kept.handle, !!kept.guest_id]).toEqual([null, minted.handle, true]);
   });
 
+  it("L3: lets a guest send phrases and mute, under the same gap as anyone", async () => {
+    const a = await signIn();
+    const { code } = await makeRoom(a);
+    const minted = (await call("POST", "/live/guest", { body: { code } })).body;
+    const A = (await seated(code, a)).s;
+    const G = await socket(`/live/race/${code}?g=${minted.token}`);
+    send(G, { t: "hello", v: 1 });
+    await G.next("room");
+    await A.next("seat");
+    send(G, { t: "say", k: 1 });
+    expect(await A.next("say")).toEqual({ t: "say", n: 1, k: 1 });
+    tick(1000);
+    send(G, { t: "say", k: 2 });
+    expect((await G.next("err")).code).toBe("rate");
+    send(A, { t: "mute", n: 1, on: true });
+    tick(3000);
+    send(G, { t: "say", k: 3 });
+    await settle();
+    expect(A.seen.filter((m) => m.t === "say")).toHaveLength(1);
+    send(G, { t: "mute", n: 0, on: true });
+    tick(3000);
+    send(A, { t: "say", k: 4 });
+    await settle();
+    expect(G.seen.filter((m) => m.t === "say")).toHaveLength(0);
+  });
+
   it("refuses a token for another room, a forged one, one past its two hours, and no token at all", async () => {
     const a = await signIn();
     const one = await makeRoom(a), two = await makeRoom(a);

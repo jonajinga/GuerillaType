@@ -15,7 +15,12 @@
      words"), a row for each seat (picture, codename, and a check when
      that person is ready; an empty seat reads "Waiting"), the link with
      Share and Copy link, then Ready, which has focus, Leave, and, for the
-     duel's maker, Type it now. Say is not here yet (L3).
+     duel's maker, Type it now, and Say (release 504, L3): a pop-up button
+     of the site's phrases, sent by number (live/say.js). Each other
+     seat's row has a mute button; a phrase from the other person shows
+     beside their row for a few seconds and is said in the live region as
+     "<codename>: <phrase>". Say is not in the race itself, only in the
+     lobby and at the finish.
    - The countdown: the room sends one message, "start at this time on
      my clock" (B5). nextText answers with the text at once; the text is
      drawn dimmed, keys are held, and a large number counts 3, 2, 1 over
@@ -36,7 +41,15 @@
    When the room cannot open (the socket does not open, the service answers
    404, the lobby closed), the page says so in one line and offers the
    recorded duel, which is the same duel: /practice/?open=<code> for its
-   maker and /d/<code> for anyone else. A person is never stuck. */
+   maker and /d/<code> for anyone else. A person is never stuck.
+
+   A signed-out visitor (release 504, L3) joins from the link as a guest:
+   the account service makes a codename for the visit and signs a token
+   (POST /live/guest), kept in this tab's session storage for its two
+   hours so a reload does not spend another of the day's joins; the token
+   rides on the socket's address and on the run. A guest races, may say
+   phrases and may race again; nothing of theirs counts in a duel record,
+   and there is no Add friend for or from a guest. */
 
 import { rankedText, boardSpec } from "../engine/ranked.js";
 import { RANKED_ENGINE } from "../lb/boards.js";
@@ -50,11 +63,15 @@ import { duelUrl } from "../social/open-duels.js";
 import { normalizeInvite } from "../social/invites.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
+import { PHRASES } from "../social/phrases.js";
+import { sayButton, SAID_MS } from "../live/say.js";
 
 const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
 /* What keeps a run from counting (workers/api/src/social/replay.ts). */
 const REFUSED = new Set(["board", "empty", "too_long", "bad_log", "skip", "paused", "stopped", "short", "overrun", "speed"]);
 const NOTE_KEY = "gt-live-note";
+const GUEST_KEY = "gt-live-guest:";
+const MUTE_KEY = "gt-live-mute:";
 /* A place is said at most once every 10 seconds (B10). */
 const PLACE_GAP_MS = 10_000;
 /* Positions are sent at most twice a second (B7). */
@@ -67,6 +84,20 @@ const speed = (wpm) => speedText(Number(wpm) || 0, speedUnit());
 const wordsOfBoard = (board) => { const sp = boardSpec(board); return (sp && sp.words) || 25; };
 const sessionGet = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
 const sessionPut = (k, v) => { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch { /* the note is for this page only */ } };
+/* The guest's token for this room, while it has more than a minute left. */
+function storedGuest(code) {
+  try {
+    const g = JSON.parse(sessionGet(GUEST_KEY + code) || "null");
+    if (g && typeof g.token === "string" && typeof g.handle === "string" && Date.parse(g.expiresAt) > Date.now() + 60_000) return g;
+  } catch { /* none */ }
+  return null;
+}
+function storedMutes(code) {
+  try {
+    const list = JSON.parse(sessionGet(MUTE_KEY + code) || "[]");
+    return new Map(list.filter((x) => Array.isArray(x) && Number.isInteger(x[0]) && typeof x[1] === "string"));
+  } catch { return new Map(); }
+}
 
 function el(tag, cls, text) {
   const n = document.createElement(tag);
@@ -88,6 +119,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     samples: [], theirFin: null, result: null, own: null, doneSent: false, againFrom: -1,
     engine: null, phase: "idle", lastSend: 0, lastI: -1, lastE: -1, frame: 0, ticker: 0,
     lastPlace: 0, lastPlaceAt: 0, lastRender: 0, lastSig: "", readyFocus: false, everOpen: false, lastThem: "", api: null,
+    guest: null, said: new Map(), saidTimer: 0, muted: storedMutes(code),
   };
   let stateRef = null;
   let account = null;
@@ -179,6 +211,71 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     if (hintEl) hintEl.textContent = "";
   }
 
+  /* ---- Say and mute (L3) ---- */
+  /* The one Say button, moved between the lobby and the finish so an open
+     list is not lost when a seat's row changes. */
+  const sayCtl = sayButton({ id: `${P}-phrase`, onSay: (k) => sendPhrase(k) });
+  function sendPhrase(k) {
+    if (!S.client || S.me < 0) return;
+    S.client.say(k);
+    markSaid(S.me, k);
+  }
+  /* A phrase stays beside its seat's row for a few seconds. */
+  function markSaid(n, k) {
+    S.said.set(n, { k, until: Date.now() + SAID_MS });
+    paintSaid();
+  }
+  function paintSaid() {
+    clearTimeout(S.saidTimer);
+    const now = Date.now();
+    for (const [n, v] of S.said) if (v.until <= now) S.said.delete(n);
+    for (const root of [panel, box]) {
+      if (!root) continue;
+      root.querySelectorAll(".live-said").forEach((x) => x.remove());
+      for (const [n, v] of S.said) {
+        const row = root.querySelector(`[data-n="${n}"]`);
+        if (!row) continue;
+        const t = el("span", "live-said", PHRASES[v.k]);
+        t.setAttribute("aria-hidden", "true");
+        row.append(t);
+      }
+    }
+    if (S.said.size) S.saidTimer = setTimeout(paintSaid, Math.max(100, Math.min(...[...S.said.values()].map((v) => v.until)) - now + 20));
+  }
+  function saveMutes() { sessionPut(MUTE_KEY + S.code, JSON.stringify([...S.muted])); }
+  function muteButton(n, s) {
+    const on = S.muted.has(n);
+    const b = btn(`${P}-mute-${n}`, "", "btn btn--icon live-mute");
+    b.setAttribute("aria-label", `Mute ${s.handle}`);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.innerHTML = icon(on ? "volume-x" : "volume-2");
+    b.addEventListener("click", () => toggleMute(n));
+    return b;
+  }
+  function toggleMute(n) {
+    const s = seatOf(n);
+    if (!s || n === S.me || !S.client) return;
+    const on = !S.muted.has(n);
+    if (on) { S.muted.set(n, s.handle); S.said.delete(n); } else S.muted.delete(n);
+    S.client.mute(n, on);
+    saveMutes();
+    say(on ? `Muted ${s.handle}.` : `Unmuted ${s.handle}.`);
+    if (S.phase === "finished" && box && box.isConnected && S.view !== "lobby") renderFinish(); else paintLobby();
+  }
+  /* A mute is the room's, kept for the seat; this page keeps the person's
+     codename beside it, so a stranger who takes the same seat is not muted
+     by mistake. */
+  function reconcileMutes() {
+    for (const [n, h] of [...S.muted]) {
+      const s = seatOf(n);
+      if (!s) continue;
+      if (s.handle === h) { if (S.client) S.client.mute(n, true); continue; }
+      S.muted.delete(n);
+      if (S.client) S.client.mute(n, false);
+    }
+    saveMutes();
+  }
+
   const seatRow = (n, s) => {
     const li = el("li", "live-seat");
     li.dataset.n = String(n);
@@ -201,6 +298,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       state.innerHTML = `${icon("check")}<span class="visually-hidden">Ready</span>`;
     }
     li.append(who, state);
+    if (n !== S.me && S.me >= 0) li.append(muteButton(n, s));
     return li;
   };
 
@@ -269,10 +367,10 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       main.append(ready);
       panel.append(main);
     }
-    const more = el("p", "ranked-panel__actions live-panel__more");
+    const more = el("div", "ranked-panel__actions live-panel__more");
     const leave = btn(`${P}-leave`, "Leave");
     leave.addEventListener("click", () => leaveNow());
-    more.append(leave);
+    more.append(sayCtl.el, leave);
     if (S.mine && !again) {
       const now = btn(`${P}-type-now`, "Type it now");
       now.addEventListener("click", () => typeItNow());
@@ -285,6 +383,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     bar.hidden = true;
     places.hidden = true;
     if (hintEl) hintEl.textContent = "";
+    paintSaid();
     /* Ready has focus in the lobby (B10); Race again at a finish. */
     const target = keep ? panel.querySelector(`#${keep}`) : null;
     if (target && !target.disabled) target.focus({ preventScroll: true });
@@ -314,9 +413,13 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     show(copy[0], copy[1], acts);
   }
 
-  function signInView() {
-    show("Live races need an account", "A live duel is between two signed-in people, so the site knows who is who.",
-      [link(`${P}-signin`, "/you/account/", "Sign in", "btn btn--primary"), link(`${P}-recorded`, `/d/${encodeURIComponent(S.code)}`, "Open the duel")]);
+  /* A signed-out browser has joined all the live races a day allows (B11):
+     the service's own sentence says so and what to do next. */
+  function guestLimitView(e) {
+    S.view = "closed";
+    settle(null);
+    show("No more live races today", S.api.liveErrorText(e),
+      [link(`${P}-signin`, "/you/account/", "Sign in", "btn btn--primary"), link(`${P}-recorded`, "/practice/", "Take a test")]);
   }
 
   /* ---- leaving, Type it now, Race again ---- */
@@ -521,6 +624,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     S.roomState = m.state;
     const t = them();
     if (t) S.lastThem = t.handle;
+    if (S.me >= 0) reconcileMutes();
     if (S.me < 0) {
       /* A watcher: not part of this release. */
       if (S.view !== "closed") closedView(m.state === "lobby" ? "full" : "started");
@@ -546,7 +650,11 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   function onSeat(m) {
     const was = S.seats.get(m.n);
     if (m.left) { if (was && m.n !== S.me) S.lastThem = was.handle; S.seats.delete(m.n); }
-    else if (m.join) { S.seats.set(m.n, m.join); if (m.n !== S.me) say(`${m.join.handle} joined.`); }
+    else if (m.join) {
+      S.seats.set(m.n, m.join);
+      if (m.n !== S.me) say(`${m.join.handle} joined.`);
+      reconcileMutes();
+    }
     else if (was) {
       const next = { ...was };
       for (const k of ["ready", "here", "away"]) if (k in m) next[k] = m[k];
@@ -598,6 +706,17 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       if (line && !S.asked) line.textContent = `${t.handle} wants to race again.`;
     }
   }
+  /* A phrase from another seat: shown beside their row and said in the live
+     region. Not in the race itself, where nothing but the text speaks; the
+     room has already left out a seat this person muted. */
+  function onSayMsg(m) {
+    if (m.n === S.me || S.muted.has(m.n)) return;
+    if (S.phase === "countdown" || S.phase === "racing") return;
+    const s = seatOf(m.n);
+    if (!s) return;
+    markSaid(m.n, m.k);
+    say(`${s.handle}: ${PHRASES[m.k]}`);
+  }
   function onErr(m) {
     if (m.code === "not_counted") { S.own = { ...(S.own || {}), refused: true }; renderFinish(); return; }
     if (m.code === "taken_over") { closedView("taken"); return; }
@@ -614,10 +733,10 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
 
   function connect() {
     const { liveSocketUrl } = S.api;
-    const c = createLiveClient({ code: S.code, url: liveSocketUrl(S.code), storage: (() => { try { return sessionStorage; } catch { return null; } })() });
+    const c = createLiveClient({ code: S.code, url: liveSocketUrl(S.code, S.guest && S.guest.token), storage: (() => { try { return sessionStorage; } catch { return null; } })() });
     c.on("room", (m) => { S.everOpen = true; onRoom(m); })
       .on("seat", onSeat).on("start", onStart).on("p", onPos).on("fin", onFin).on("result", onResult)
-      .on("again", onAgain).on("err", onErr).on("closed", onClosed)
+      .on("again", onAgain).on("say", onSayMsg).on("err", onErr).on("closed", onClosed)
       .on("status", (s) => {
         if (s === "reconnecting" && (S.phase === "racing" || S.phase === "countdown")) drawRaceList(true);
       });
@@ -639,17 +758,31 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     show("", "Starting…");
     const who = await signedIn();
     if (who === null) { show("Live races are not available here", "Live races are not part of this version of the site.", [link("", "/practice/", "Take a test", "btn btn--primary")]); return null; }
-    if (!who) { signInView(); return null; }
     if (!S.code) { show("This race is not open", "Its link is not one the site made.", [link("", "/practice/", "Take a test", "btn btn--primary")]); return null; }
     if (!S.api) S.api = await import("../net/live-api.js");
     if (!S.client) {
       /* Whose duel it is, for Type it now; and a 404 from the service
-         means live races are off, which is the recorded duel. */
-      inbox().then((m) => m.getOpenDuel(S.code)).then((d) => { S.mine = !!(d && d.mine); S.mineKnown = true; if (S.view === "closed") closedView(S.closedWhy || "fallback"); else paintLobby(); }, () => { S.mineKnown = true; });
+         means live races are off, which is the recorded duel. A guest has
+         no duel of their own. */
+      if (who) inbox().then((m) => m.getOpenDuel(S.code)).then((d) => { S.mine = !!(d && d.mine); S.mineKnown = true; if (S.view === "closed") closedView(S.closedWhy || "fallback"); else paintLobby(); }, () => { S.mineKnown = true; });
+      else S.mineKnown = true;
       /* A 404 means no such room or live races off: the recorded duel, with no socket tried. */
-      let gone = false;
-      try { await S.api.getLiveFacts(S.code); } catch (e) { gone = !!(e && e.status === 404); }
+      let gone = false, facts = null;
+      try { facts = await S.api.getLiveFacts(S.code); } catch (e) { gone = !!(e && e.status === 404); }
       if (gone) { closedView("fallback"); return null; }
+      if (!who) {
+        /* Signed out (L3): a guest may join only a lobby that is open, and
+           is given a codename for this visit. */
+        if (facts && facts.open === false) { closedView(facts.state === "countdown" || facts.state === "racing" ? "started" : facts.state === "finished" ? "over" : "fallback"); return null; }
+        const kept = storedGuest(S.code);
+        if (!kept && facts && facts.open && facts.cap > 0 && facts.seats >= facts.cap) { closedView("full"); return null; }
+        try { S.guest = kept || await joinGuest(); } catch (e) {
+          if (e && e.status === 404) closedView("fallback");
+          else if (e && e.code === "daily_limit") guestLimitView(e);
+          else { S.view = "closed"; settle(null); show("The live race could not open", S.api.liveErrorText(e), [link(`${P}-recorded`, recordedHref(), "Open the duel", "btn btn--primary")]); }
+          return null;
+        }
+      }
       S.view = "connecting";
       S.client = connect();
       show(`${S.words} words`, "Opening the race…");
@@ -672,6 +805,12 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     stage.hidden = false;
     return S.text;
   }
+  /* A codename for this visit, kept in the tab for the token's two hours. */
+  async function joinGuest() {
+    const g = await S.api.joinLiveAsGuest(S.code);
+    sessionPut(GUEST_KEY + S.code, JSON.stringify(g));
+    return g;
+  }
   function waitForStart() {
     if (S.start && S.start.n > S.consumed) return Promise.resolve(S.start);
     if (S.view === "closed") return Promise.resolve(null);
@@ -692,6 +831,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     places.hidden = false;
     confirmBox.hidden = true;
     placeBar();
+    sayCtl.close();
     stage.classList.add("is-live-hold");
     if (!overlay.isConnected) stage.append(overlay);
     stage.dataset.liveStart = String(Math.round(goAt()));
@@ -749,7 +889,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     return list.map((r) => {
       const s = seatOf(r.n);
       const row = {
-        place: r.state === "counted" ? (tie ? 1 : r.place) : list.length, handle: s ? s.handle : "A racer", pic: s ? s.pic : null,
+        n: r.n, place: r.state === "counted" ? (tie ? 1 : r.place) : list.length, handle: s ? s.handle : "A racer", pic: s ? s.pic : null,
         rankNo: s && s.rank ? s.rank : undefined, you: r.n === S.me, wpm: r.wpm, acc: r.acc,
         won: r.state === "counted" && counted.length === 2 && !tie && r.place === 1,
       };
@@ -762,16 +902,18 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   function ownRow(note) {
     const m = meSeat();
     const own = S.own || {};
-    return { place: 1, handle: m ? m.handle : "You", pic: m ? m.pic : null, rankNo: m && m.rank ? m.rank : undefined, you: true, wpm: own.wpm || 0, acc: own.acc || 0, note };
+    return { n: S.me, place: 1, handle: m ? m.handle : "You", pic: m ? m.pic : null, rankNo: m && m.rank ? m.rank : undefined, you: true, wpm: own.wpm || 0, acc: own.acc || 0, note };
   }
 
   function renderFinish() {
     if (!box) return;
     const holder = box.querySelector(`#${P}-list`) || (() => { const d = el("div", "live-list"); d.id = `${P}-list`; verdict.after(d); return d; })();
-    let ol;
+    let ol, rowsNow;
     const t = them();
+    const keep = document.activeElement && box.contains(document.activeElement) ? document.activeElement.id : "";
     if (S.result) {
       const rows = rowsFromResult();
+      rowsNow = rows;
       ol = placeList(rows);
       ol.querySelectorAll(".place-list__row").forEach((li, k) => {
         if (rows[k].figures === false) {
@@ -790,9 +932,10 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     } else {
       /* A moment of the browser's own figure, then the replay's. */
       const rows = [ownRow(S.own && S.own.refused ? "Not counted" : "")];
+      rowsNow = rows;
       if (t) {
         const tw = theirWpm();
-        rows.push({ place: 2, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, wpm: tw, acc: 0, note: S.theirFin !== null ? "Finished" : "Still typing" });
+        rows.push({ n: themN(), place: 2, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, wpm: tw, acc: 0, note: S.theirFin !== null ? "Finished" : "Still typing" });
       }
       ol = placeList(rows);
       ol.querySelectorAll(".place-list__row").forEach((li, k) => {
@@ -800,8 +943,19 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       });
     }
     ol.classList.add("place-list--finish");
+    /* Each row is its seat's: a phrase from that person shows beside it,
+       and every other seat's row has the mute button. */
+    ol.querySelectorAll(".place-list__row").forEach((li, k) => {
+      const r = rowsNow[k];
+      if (!r || !Number.isInteger(r.n)) return;
+      li.dataset.n = String(r.n);
+      const s = seatOf(r.n);
+      if (s && r.n !== S.me && S.me >= 0) (li.querySelector(".place-list__who") || li).append(muteButton(r.n, s));
+    });
     holder.replaceChildren(ol);
     renderActions();
+    paintSaid();
+    if (keep && keep !== document.activeElement.id) { const again = document.getElementById(keep); if (again) again.focus({ preventScroll: true }); }
   }
 
   function renderActions() {
@@ -810,14 +964,14 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     const t = them();
     if (!S.result) { if (row) row.remove(); return; }
     if (row) return;
-    row = el("p", "ranked-result__actions");
+    row = el("div", "ranked-result__actions");
     row.id = `${P}-actions`;
     const again = btn(`${P}-again`, "Race again", "btn btn--primary");
     again.addEventListener("click", () => {
       again.disabled = true;
       raceAgain();
     });
-    row.append(again);
+    row.append(again, sayCtl.el);
     box.append(row);
     const note = el("p", "ranked-result__friend-note");
     note.id = `${P}-again-note`;
@@ -826,7 +980,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     box.append(note);
     again.focus({ preventScroll: false });
     /* Add friend, when the two are not friends (the site's own button). */
-    if (t && /^[A-Za-z0-9-]{3,64}$/.test(t.handle) && !t.guest) {
+    if (t && !S.guest && /^[A-Za-z0-9-]{3,64}$/.test(t.handle) && !t.guest) {
       import("../social/add-friend.js").then(async (m) => {
         const states = await m.friendStates([t.handle]);
         const b = m.friendButton(t.handle, states || new Map([[t.handle, "none"]]), (msg) => { note.textContent = msg; });
@@ -871,7 +1025,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     renderFinish();
     (async () => {
       try {
-        const out = await S.api.sendLiveRun(S.code, toBase64Url(encodeLog(keylog, { quantum: 1 })));
+        const out = await S.api.sendLiveRun(S.code, toBase64Url(encodeLog(keylog, { quantum: 1 })), S.guest && S.guest.token);
         S.own = { wpm: out.wpm, acc: out.acc, ms: out.ms };
         if (!S.result) verdict.textContent = "Sent. Waiting for the result.";
         renderFinish();

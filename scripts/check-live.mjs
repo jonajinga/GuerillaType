@@ -1,11 +1,14 @@
 #!/usr/bin/env node
-/* Live races (release 502, L1, and release 503, L2; plans/duels-and-live-races.md,
-   Part B).
+/* Live races (release 502, L1, release 503, L2 and release 504, L3;
+   plans/duels-and-live-races.md, Part B).
 
    L1 put the race room in the account service. L2 (release 503) is the
    first release a visitor sees: the live duel between two signed-in
    people, on the typing page at /practice/?live=<code>. This gate holds
-   both halves.
+   both halves. L3 (release 504) lets a signed-out visitor join from the
+   link as a guest, with a codename the service makes for the visit, and
+   adds Say (the site's phrases, by number) and a mute button in the lobby
+   and at the finish.
 
    Node, always:
      A. The account service's wiring: LIVE_ON is "0" or "1" in
@@ -47,7 +50,13 @@
    recorded duel and closes the room; /d/<code> offers Join the race while
    a room is open and not after; a room that cannot open offers the
    recorded duel; the live region's sentences; reduced motion; 390 px
-   with no sideways scroll and no text cut off; no page errors. It skips,
+   with no sideways scroll and no text cut off; no page errors. From
+   L3 a signed-out browser joins from the link as a guest under a
+   generated codename, shows in both lobbies, races to the end and is
+   listed from the replay; a phrase sent by one arrives at the other, in
+   the seat's row and in the live region; a muted seat's phrase does not
+   arrive; Say is not there during the race; a signed-out browser past
+   the day's joins is told so; 390 px. It skips,
    saying why, in the build with accounts off (a gt-api tag is what says
    which build it is), and when there is no wrangler or no _site.
 
@@ -188,6 +197,7 @@ console.log("\n## E. The Worker tests");
   const t = exists("workers/api/test/live.test.ts") ? read("workers/api/test/live.test.ts") : "";
   chk(t.length > 0, "the Worker tests are workers/api/test/live.test.ts");
   chk(["L2: the status route", "L2: asking a friend to race now", "L2: the duel record", "L2: the maker leaves the lobby"].every((d) => t.includes(`describe("${d}"`)), "and they cover L2: the status route, the ask route and its refusals, the record on finish, the maker leaving");
+  chk(t.includes("L3: lets a guest send phrases and mute, under the same gap as anyone"), "and L3: a guest sends phrases and mutes under the room's own gap");
 }
 
 console.log("\n## F. The words");
@@ -201,7 +211,16 @@ console.log("\n## F. The words");
   const has = (text, bits) => bits.every((b) => text.includes(b));
   chk(has(run, ['"Ready"', '"Not ready"', '"Leave"', '"Type it now"', '"Waiting"', '"Race again"', '"Share"', '"Copy link"', '"Stay"', "Leave the race? Your run will not count.", '"Not counted"', '"Did not finish"']), "the lobby's buttons and lines: Ready, Leave, Type it now, Waiting, Share, Copy link, Race again, Leave the race?, Not counted");
   chk(has(run, ["`${m.join.handle} joined.`", "`Both ready. The race starts in ${", 'say("Go.")', "`You are ${ordinal(mine.place)} of ${rows.length}.`", "`You finished ${ordinal(mine.place)} of ${S.result.length}: ${speed(mine.wpm)}.`", "`${t.handle} wants to race again.`"]), "the live region says B10's sentences: joined, both ready, Go, You are 2nd of 2, You finished 2nd of 2: 84 wpm, and wants to race again");
-  chk(has(run, ["The live race could not open", "Nothing has gone wrong.", "Live races need an account"]) && /Type it now" : "Open the duel"/.test(run), "a room that cannot open says so in a line and offers the recorded duel, Type it now for its maker and Open the duel for anyone else; signed out is offered Sign in");
+  chk(has(run, ["The live race could not open", "Nothing has gone wrong."]) && /Type it now" : "Open the duel"/.test(run) && !run.includes("Live races need an account"), "a room that cannot open says so in a line and offers the recorded duel, Type it now for its maker and Open the duel for anyone else; a signed-out visitor is no longer sent away to sign in");
+  chk(has(run, ["No more live races today", '"Sign in"', '"Take a test"', "S.api.liveErrorText(e)"]) && /You can join \$\{liveCaps\(env\)\.guestRooms\} live races a day without signing in\. Try again tomorrow, or sign in\./.test(read("workers/api/src/live/routes.ts")), "a signed-out browser past the day's joins is told what happened and what to do next, with Sign in and Take a test, in the service's own sentence");
+  const say = read("src/assets/js/live/say.js");
+  const sayCode = say.replace(/\/\*[\s\S]*?\*\//g, "");
+  chk(/from "\.\.\/social\/phrases\.js"/.test(say) && /PHRASES\.forEach\(\(text, k\)/.test(sayCode) && /onSay\(k\)/.test(sayCode) && !/<input|<textarea|contenteditable/i.test(sayCode), "Say lists the site's own phrases (social/phrases.js, the inbox's list) and hands the page a number; it has no field to write in");
+  chk(/aria-haspopup", "menu"/.test(sayCode) && /aria-expanded", "false"/.test(sayCode) && /menuButton\(btn, menu\)/.test(sayCode) && /SAY_GAP_MS = 3_000/.test(sayCode) && /aria-disabled", "true"/.test(sayCode), "Say is a pop-up button (aria-haspopup and aria-expanded; the arrow keys and Escape are the menu button's), unavailable for the room's 3 seconds after a press");
+  chk(has(run, ["S.client.say(k)", "S.client.mute(n, on)", "`${s.handle}: ${PHRASES[m.k]}`", "`Muted ${s.handle}.`", "`Unmuted ${s.handle}.`", "`Mute ${s.handle}`", 'icon(on ? "volume-x" : "volume-2")']) && /\.on\("say", onSayMsg\)/.test(run) && /S\.phase === "countdown" \|\| S\.phase === "racing"\) return;/.test(run), "a phrase goes out by number, comes in beside its seat's row and in the live region as \"<codename>: <phrase>\", and not during the race; each other seat has a mute button");
+  chk(has(run, ["S.guest = kept || await joinGuest()", "storedGuest(", "liveSocketUrl(S.code, S.guest && S.guest.token)", "S.guest && S.guest.token);", "!S.guest && "]) && /joinLiveAsGuest = \(code\) => apiFetch\("\/live\/guest"/.test(read("src/assets/js/net/live-api.js")) && /\?g=\$\{enc\(guestToken\)\}/.test(read("src/assets/js/net/live-api.js")), "a signed-out visitor joins as a guest: the token is asked for once and kept in the tab, rides on the socket and on the run, and no Add friend is offered to a guest");
+  const icons = read("src/assets/js/util/icons.js");
+  chk(["message-square", "volume-2", "volume-x", "chevron-down"].every((n) => new RegExp(`"?${n}"?: '`).test(icons) && exists(`src/assets/img/icons/${n}.svg`)), "the icons are Lucide ones already on the site: message-square, volume-2, volume-x and chevron-down");
   chk(has(sheet, ['<span class="glist__label">Live</span>', "You race at the same time, on a fresh text.", "A recorded duel: you type it, and they type it when they like."]) && /getLiveStatus/.test(read("src/assets/js/net/live-api.js")), "the sheet's Live switch and its two lines");
   chk(/\$\{who\} asks you to race now\./.test(inbox) && /action\("Join", "join"/.test(inbox) && /case "live_duel": return `\$\{by\} asks you to race now\.`/.test(pushRules) && /live_duel: "duels"/.test(pushRules), "the inbox says \"<codename> asks you to race now\" with Join, and a push says the same, in Duels and races");
   chk(has(read("src/d.njk"), ['id="od-join"', "Join the race"]) && /show\("A live race is waiting"/.test(read("src/assets/js/pages/open-duel-page.js")), "/d/<code> has one action, Join the race, while a room is open");
@@ -209,6 +228,10 @@ console.log("\n## F. The words");
   const at = priv.indexOf("**Live duels.**");
   chk(at > priv.indexOf('<h2 id="site-totals">') && at < priv.lastIndexOf("{% endif %}", priv.indexOf("## Cookies")), "and it sits inside the accounts build's condition");
   chk(/\*\*Live duels\.\*\* When the Duel sheet shows Live, it starts on[^\n]*Type it now leaves the lobby and types the duel as a recording\./.test(guide) && /Live is a switch on the sheet, so any duel can be a recorded one\./.test(guide), "the guide says what Live does, and that any duel can be a recorded one");
+  chk(/\*\*Joining signed out\.\*\* You do not need an account to race a live duel[^\n]*codename for that visit[^\n]*tied to no account[^\n]*there is no Add friend/.test(guide) && /\*\*Say\.\*\* In the lobby, and when the race is over, Say opens a short list of phrases[^\n]*Nothing you type is ever sent, and Say is not there while you race\./.test(guide), "the guide says how to join signed out and what Say is");
+  chk(/Signed out, you can join a live duel from its link\. The site makes a codename for that visit, and your run is kept under that codename for 30 days and is tied to no account\./.test(priv) && /Say sends one of the site's own phrases by its number and nothing else/.test(priv) && priv.indexOf("Signed out, you can join a live duel") < priv.lastIndexOf("{% endif %}", priv.indexOf("## Cookies")), "the privacy page says what a signed-out visit keeps, inside the accounts condition");
+  const cl4 = exists("src/changelog/release-504.md") ? read("src/changelog/release-504.md") : "";
+  chk(/^release: 504$/m.test(cl4) && /^order: 532$/m.test(cl4) && /^accounts: true$/m.test(cl4) && /^- New: You can join a live duel from its link without signing in/m.test(cl4) && /^- New: Say, /m.test(cl4) && /## Release 504: Guests and Say/.test(read("CHANGELOG.md")), "What's new has release 504, about accounts alone, and CHANGELOG.md has Release 504");
   const cl = exists("src/changelog/release-503.md") ? read("src/changelog/release-503.md") : "";
   chk(/^release: 503$/m.test(cl) && /^order: 531$/m.test(cl) && /^accounts: true$/m.test(cl) && /^- New: Duel has a Live switch/m.test(cl), "What's new has release 503, about accounts alone");
   chk(/## Release 503: The live duel/.test(read("CHANGELOG.md")), "and CHANGELOG.md has Release 503");
@@ -340,9 +363,9 @@ async function browserHalf() {
       const page = await ctx.newPage();
       watchErrors("out", page);
       await page.goto(`${BASE}/practice/?live=ABCD-EFGH`, { waitUntil: "load" });
-      await page.waitForSelector("#tt-lr:not([hidden]) #tt-lr-signin", { timeout: 20000 });
-      const o = await page.evaluate(() => ({ title: document.querySelector("#tt-lr-title").textContent, rec: document.querySelector("#tt-lr-recorded").getAttribute("href"), sign: document.querySelector("#tt-lr-signin").getAttribute("href") }));
-      chk(o.title === "Live races need an account" && o.sign === "/you/account/" && o.rec === "/d/ABCD-EFGH", "signed out, ?live= offers Sign in and the recorded duel", JSON.stringify(o));
+      await page.waitForSelector("#tt-lr:not([hidden]) #tt-lr-recorded", { timeout: 20000 });
+      const o = await page.evaluate(() => ({ title: document.querySelector("#tt-lr-title").textContent, rec: document.querySelector("#tt-lr-recorded").getAttribute("href"), sign: !!document.querySelector("#tt-lr-signin") }));
+      chk(o.title === "The live race could not open" && !o.sign && o.rec === "/d/ABCD-EFGH", "signed out, a link with no room open is the recorded duel, as before, and is not sent to sign in", JSON.stringify(o));
       await ctx.close();
     }
 
@@ -387,7 +410,7 @@ async function browserHalf() {
       buttons: [...document.querySelectorAll("#tt-lr button, #tt-lr a.btn")].map((x) => x.textContent.trim()), stageHidden: document.getElementById("tt-stage").hidden,
     }));
     chk(lobbyA.title === "10 words" && lobbyA.seats.length === 2 && lobbyA.seats[0].includes(a.handle) && lobbyA.seats[1] === "Waiting", "the lobby stands where the text will be: the test, a row for A, and Waiting", JSON.stringify(lobbyA));
-    chk(lobbyA.link.endsWith(`/d/${code}`) && ["Share", "Copy link", "Ready", "Leave", "Type it now"].every((x) => lobbyA.buttons.includes(x)) && !lobbyA.buttons.includes("Say"), "with the link, Share, Copy link, Ready, Leave and (for its maker) Type it now, and no Say yet", JSON.stringify(lobbyA.buttons));
+    chk(lobbyA.link.endsWith(`/d/${code}`) && ["Share", "Copy link", "Ready", "Say", "Leave", "Type it now"].every((x) => lobbyA.buttons.includes(x)), "with the link, Share, Copy link, Ready, Say, Leave and (for its maker) Type it now", JSON.stringify(lobbyA.buttons));
     chk(lobbyA.focus === "tt-lr-ready" && lobbyA.stageHidden, "Ready has focus", lobbyA.focus);
     chk((await fits(pA, "#tt-lr")).length === 0, "the lobby fits at 390 px, with nothing cut off", (await fits(pA, "#tt-lr")).join(", "));
 
@@ -432,6 +455,7 @@ async function browserHalf() {
     for (const p of [pA, pB]) await p.waitForSelector("#tt-stage[data-live-go]", { timeout: 15000 });
     const go = await Promise.all([pA, pB].map((p) => p.$eval("#tt-stage", (e) => Number(e.dataset.liveGo))));
     chk(Math.abs(go[0] - go[1]) <= 150, `both reach the start within 150 ms of each other (${Math.abs(go[0] - go[1])} ms)`, JSON.stringify(go));
+    await pA.waitForFunction(() => window.__said.includes("Go."), null, { timeout: 3000 }).catch(() => {});
     chk((await pA.evaluate(() => window.__said)).includes("Go."), "the live region says \"Go.\"");
 
     console.log("  The race");
@@ -494,14 +518,15 @@ async function browserHalf() {
     /* A plain static server has no /d/<code> (the site serves one page for them all, and a page
        made up by the test could not reach the local Worker), so the page's own script is run
        again on /d/ with the address set to the code's. */
-    const openD = async (code) => {
-      await pB.goto(`${BASE}/d/`, { waitUntil: "load" });
-      await pB.evaluate(async (c) => {
+    const openDOn = async (pg, code) => {
+      await pg.goto(`${BASE}/d/`, { waitUntil: "load" });
+      await pg.evaluate(async (c) => {
         history.replaceState(null, "", `/d/${c}`);
         const src = document.querySelector('script[type="module"][src*="open-duel-page"]').src;
         await import(`${src}${src.includes("?") ? "&" : "?"}g=${Date.now()}`);
       }, code);
     };
+    const openD = (code) => openDOn(pB, code);
     await openD(made.code);
     await pB.waitForSelector("#od-join:not([hidden])", { timeout: 20000 });
     const joinInfo = await pB.evaluate(() => { const j = document.getElementById("od-join") || { textContent: "(none)", getAttribute: () => "(none)" }; return { page: location.pathname, text: j.textContent, href: j.getAttribute("href") }; });
@@ -517,6 +542,135 @@ async function browserHalf() {
     await pB.goto(`${BASE}/practice/?live=${made.code}`, { waitUntil: "load" });
     await pB.waitForSelector("#tt-lr-recorded", { timeout: 25000 });
     chk(await pB.evaluate(() => document.getElementById("tt-lr-recorded").getAttribute("href")) === `/d/${made.code}`, "and the closed room's address offers the recorded duel", await pB.evaluate(() => document.getElementById("tt-lr-title").textContent));
+
+    console.log("  A signed-out guest (L3)");
+    const recBefore = JSON.stringify((await apiCall(pB, "GET", "/duels/record")).body);
+    const made2 = (await apiCall(pB, "POST", "/duels/open", { board: "words-10" })).body;
+    chk((await apiCall(pB, "POST", "/live/race", { code: made2.code, kind: "duel", seats: 2 })).status === 200, "a room opens for the guest's race");
+    /* The maker takes the first seat, then the guest comes from the link. */
+    await pB.goto(`${BASE}/practice/?live=${made2.code}`, { waitUntil: "load" });
+    await pB.waitForSelector("#tt-lr-ready:not([disabled])", { timeout: 25000 });
+    const ctxG = await newCtx();
+    const pG = await ctxG.newPage();
+    watchErrors("G", pG);
+    const runsG = [];
+    pG.on("response", async (r) => { if (/\/live\/race\/[^/]+\/run$/.test(r.url()) && r.request().method() === "POST") { try { runsG.push(await r.json()); } catch {} } });
+    await openDOn(pG, made2.code);
+    await pG.waitForSelector("#od-join:not([hidden])", { timeout: 20000 });
+    chk(await pG.evaluate(() => document.getElementById("od-join").textContent === "Join the race"), "signed out, /d/<code> with a room open offers Join the race");
+    await Promise.all([pG.waitForURL(/\/practice\/\?live=/, { timeout: 15000 }), pG.click("#od-join")]);
+    await pG.waitForSelector("#tt-lr-ready:not([disabled])", { timeout: 25000 });
+    const guest = await pG.evaluate((c) => JSON.parse(sessionStorage.getItem(`gt-live-guest:${c}`) || "null"), made2.code);
+    chk(!!guest && /^[A-Z][a-z]+[A-Z][a-z]+\d{3}$/.test(guest.handle), "the visit has a codename the service made, kept in the tab", JSON.stringify(guest));
+    const rows = (p) => p.evaluate(() => [...document.querySelectorAll("#tt-lr-seats > li")].map((x) => x.textContent.replace(/\s+/g, " ").trim()));
+    await pB.waitForFunction((h) => document.getElementById("tt-lr-seats").textContent.includes(h), guest.handle, { timeout: 15000 });
+    const seatsB = await rows(pB), seatsG = await rows(pG);
+    chk(seatsB.length === 2 && seatsB.some((x) => x.includes(guest.handle)) && seatsG.length === 2 && seatsG.some((x) => x.includes(guest.handle) && x.includes("You")) && seatsG.some((x) => x.includes(b.handle)), "the guest shows in both lobbies under that codename", JSON.stringify([seatsB, seatsG]));
+    chk(await pB.evaluate(() => !!document.getElementById("tt-lr-mute-1")) && await pG.evaluate(() => !!document.getElementById("tt-lr-mute-0") && !document.getElementById("tt-lr-mute-1")), "each has a mute button on the other's row and none on its own");
+    chk((await fits(pG, "#tt-lr")).length === 0, "the guest's lobby fits at 390 px", (await fits(pG, "#tt-lr")).join(", "));
+
+    console.log("  Say, in the lobby");
+    const sayInfo = await pG.evaluate(() => { const b = document.getElementById("tt-lr-phrase"); return { name: b.getAttribute("aria-label"), pop: b.getAttribute("aria-haspopup"), exp: b.getAttribute("aria-expanded"), text: b.textContent.trim() }; });
+    chk(sayInfo.pop === "menu" && sayInfo.exp === "false" && sayInfo.text === "Say" && /^Say/.test(sayInfo.name), "Say is a pop-up button with an accessible name", JSON.stringify(sayInfo));
+    await pG.click("#tt-lr-phrase");
+    const open = await pG.evaluate(() => ({ exp: document.getElementById("tt-lr-phrase").getAttribute("aria-expanded"), items: document.querySelectorAll("#tt-lr-phrase-menu [role=menuitem]").length, focus: document.activeElement && document.activeElement.id }));
+    chk(open.exp === "true" && open.items === 15 && open.focus === "tt-lr-phrase-k0", "it opens the site's fifteen phrases, with focus on the first", JSON.stringify(open));
+    chk((await fits(pG, "#tt-lr")).length === 0, "the open list fits at 390 px with nothing cut off", (await fits(pG, "#tt-lr")).join(", "));
+    await pG.keyboard.press("ArrowDown");
+    chk(await pG.evaluate(() => document.activeElement.id) === "tt-lr-phrase-k1", "the arrow keys move between phrases");
+    await pG.keyboard.press("Escape");
+    const closed = await pG.evaluate(() => ({ exp: document.getElementById("tt-lr-phrase").getAttribute("aria-expanded"), focus: document.activeElement && document.activeElement.id }));
+    chk(closed.exp === "false" && closed.focus === "tt-lr-phrase", "Escape closes it and gives the focus back to the button", JSON.stringify(closed));
+    /* B says "Good game." (phrase 1). */
+    await pB.click("#tt-lr-phrase");
+    const pressed = Date.now();
+    await pB.click("#tt-lr-phrase-k1");
+    chk(await pB.evaluate(() => document.getElementById("tt-lr-phrase").getAttribute("aria-disabled")) === "true", "after a press the button is unavailable");
+    await pG.waitForSelector('#tt-lr-seats [data-n="0"] .live-said', { timeout: 10000 });
+    /* The sentence is written a moment after the row is drawn. */
+    await pG.waitForFunction((t) => window.__said.some((x) => x.endsWith(t)), ": Good game.", { timeout: 5000 }).catch(() => {});
+    const gotG = await pG.evaluate(() => ({ row: document.querySelector('#tt-lr-seats [data-n="0"] .live-said').textContent, said: window.__said.slice() }));
+    chk(gotG.row === "Good game." && gotG.said.includes(`${b.handle}: Good game.`), "the guest sees it beside the sender's row and hears \"<codename>: Good game.\"", JSON.stringify(gotG));
+    await pB.waitForFunction(() => !document.getElementById("tt-lr-phrase").hasAttribute("aria-disabled"), null, { timeout: 8000 });
+    const gap = Date.now() - pressed;
+    chk(gap >= 2800 && gap < 6000, `and available again after about 3 seconds (${gap} ms)`);
+    /* The guest says "That was close." (phrase 2): a guest may send. */
+    await pG.click("#tt-lr-phrase");
+    await pG.click("#tt-lr-phrase-k2");
+    await pB.waitForSelector('#tt-lr-seats [data-n="1"] .live-said', { timeout: 10000 });
+    /* The sentence is written a moment after the row is drawn. */
+    await pB.waitForFunction((t) => window.__said.some((x) => x.endsWith(t)), ": That was close.", { timeout: 5000 }).catch(() => {});
+    const gotB = await pB.evaluate(() => ({ row: document.querySelector('#tt-lr-seats [data-n="1"] .live-said').textContent, said: window.__said.slice() }));
+    chk(gotB.row === "That was close." && gotB.said.includes(`${guest.handle}: That was close.`), "a guest's phrase reaches the signed-in person, in the row and the live region", JSON.stringify(gotB));
+
+    console.log("  Muting");
+    await pG.click("#tt-lr-mute-0");
+    const muted = await pG.evaluate((c) => ({ pressed: document.getElementById("tt-lr-mute-0").getAttribute("aria-pressed"), name: document.getElementById("tt-lr-mute-0").getAttribute("aria-label"), kept: sessionStorage.getItem(`gt-live-mute:${c}`) }), made2.code);
+    chk(muted.pressed === "true" && muted.name === `Mute ${b.handle}` && /\[\[0,/.test(muted.kept || ""), "muting a seat shows it pressed and is kept for a reload", JSON.stringify(muted));
+    await pB.waitForFunction(() => !document.getElementById("tt-lr-phrase").hasAttribute("aria-disabled"), null, { timeout: 8000 });
+    await sleep(400);
+    await pB.click("#tt-lr-phrase");
+    await pB.click("#tt-lr-phrase-k3");
+    await sleep(1800);
+    const afterMute = await pG.evaluate(() => ({ shown: [...document.querySelectorAll(".live-said")].map((x) => x.textContent), said: window.__said.slice() }));
+    chk(!afterMute.shown.includes("Thank you.") && !afterMute.said.some((x) => /: Thank you\.$/.test(x)), "a muted seat's phrase does not arrive", JSON.stringify(afterMute));
+    chk((await fits(pG, "#tt-lr")).length === 0 && (await fits(pB, "#tt-lr")).length === 0, "with phrases showing, both lobbies still fit at 390 px", (await fits(pG, "#tt-lr")).concat(await fits(pB, "#tt-lr")).join(", "));
+
+    console.log("  The race, with no Say");
+    await pB.click("#tt-lr-ready");
+    await pG.click("#tt-lr-ready");
+    for (const p of [pB, pG]) await p.waitForSelector("#tt-stage.is-live-hold:not([hidden])", { timeout: 15000 });
+    const noSay = await Promise.all([pB, pG].map((p) => p.evaluate(() => { const b = document.getElementById("tt-lr-phrase"); return !b || !b.isConnected || !b.getClientRects().length; })));
+    chk(noSay.every(Boolean), "during the countdown and the race there is no Say on either page", JSON.stringify(noSay));
+    for (const p of [pB, pG]) await p.waitForSelector("#tt-stage[data-live-go]", { timeout: 15000 });
+    await Promise.all([typeIt(pB, 60, 220), typeIt(pG, 150, 400)]);
+    for (const p of [pB, pG]) await p.waitForSelector("#tt-lr-actions", { timeout: 40000 });
+    const finG = await pG.evaluate(() => ({
+      list: [...document.querySelectorAll("#tt-lr-list .place-list__row")].map((r) => r.getAttribute("aria-label")),
+      verdict: document.getElementById("tt-lr-verdict").textContent, wpm: (document.querySelector("#tt-lr-list [data-you] .place-list__wpm") || {}).textContent,
+      say: !!document.getElementById("tt-lr-phrase") && document.getElementById("tt-lr-actions").contains(document.getElementById("tt-lr-phrase")),
+    }));
+    chk(finG.list.length === 2 && finG.list[1].includes(guest.handle) && /^You finished 2nd of 2: [\d.]+ wpm\.$/.test(finG.verdict), "the guest races to the end and is listed from the replay", JSON.stringify(finG));
+    chk(runsG.length === 1 && Math.abs(parseFloat(finG.wpm) - runsG[0].wpm) < 0.6, "the guest's figure is the replay's", JSON.stringify([finG.wpm, runsG]));
+    chk(finG.say, "at the finish Say is there again, beside Race again");
+    await sleep(1500);
+    chk(await pB.evaluate(() => !document.getElementById("tt-lr-add-friend")) && await pG.evaluate(() => !document.getElementById("tt-lr-add-friend")), "there is no Add friend for a guest, or from one");
+    chk(JSON.stringify((await apiCall(pB, "GET", "/duels/record")).body) === recBefore, "a race with a guest adds nothing to a duel record");
+
+    console.log("  Say and muting, at the finish");
+    chk(await pG.evaluate(() => document.getElementById("tt-lr-mute-0").getAttribute("aria-pressed")) === "true", "the guest's mute is still on at the finish");
+    await pG.click("#tt-lr-mute-0");
+    chk(await pG.evaluate(() => document.getElementById("tt-lr-mute-0").getAttribute("aria-pressed")) === "false", "and is turned off again");
+    await pB.waitForFunction(() => !document.getElementById("tt-lr-phrase").hasAttribute("aria-disabled"), null, { timeout: 8000 });
+    await pB.click("#tt-lr-phrase");
+    await pB.click("#tt-lr-phrase-k0");
+    await pG.waitForSelector('#tt-lr-list [data-n="0"] .live-said', { timeout: 10000 });
+    /* The sentence is written a moment after the row is drawn. */
+    await pG.waitForFunction((t) => window.__said.some((x) => x.endsWith(t)), ": Nice run.", { timeout: 5000 }).catch(() => {});
+    const fin2 = await pG.evaluate(() => ({ row: document.querySelector('#tt-lr-list [data-n="0"] .live-said').textContent, said: window.__said.slice() }));
+    chk(fin2.row === "Nice run." && fin2.said.includes(`${b.handle}: Nice run.`), "at the finish a phrase shows beside the sender's row and is said in the live region", JSON.stringify(fin2));
+    chk((await fits(pG, "#tt-lr-result")).length === 0 && (await fits(pB, "#tt-lr-result")).length === 0, "the finish with a phrase and a mute button fits at 390 px", (await fits(pG, "#tt-lr-result")).join(", "));
+
+    console.log("  The day's limit for a signed-out browser");
+    const made3 = (await apiCall(pB, "POST", "/duels/open", { board: "words-10" })).body;
+    await apiCall(pB, "POST", "/live/race", { code: made3.code, kind: "duel", seats: 2 });
+    const ctxL = await newCtx();
+    const pL = await ctxL.newPage();
+    watchErrors("L", pL);
+    await pL.goto(`${BASE}/practice/`, { waitUntil: "load" });
+    let limited = null;
+    for (let i = 0; i < 12 && !limited; i++) {
+      const r = await apiCall(pL, "POST", "/live/guest", { code: made3.code });
+      if (r.status === 429) limited = r;
+    }
+    chk(!!limited && limited.body.error === "daily_limit" && /^You can join \d+ live races a day without signing in\. Try again tomorrow, or sign in\.$/.test(limited.body.message), "past the day's joins the service answers in one plain sentence", JSON.stringify(limited));
+    await pL.goto(`${BASE}/practice/?live=${made3.code}`, { waitUntil: "load" });
+    await pL.waitForSelector("#tt-lr:not([hidden]) #tt-lr-signin", { timeout: 25000 });
+    const lim = await pL.evaluate(() => ({ title: document.getElementById("tt-lr-title").textContent, body: document.getElementById("tt-lr-note-line").textContent, sign: document.getElementById("tt-lr-signin").getAttribute("href"), other: document.getElementById("tt-lr-recorded").textContent }));
+    chk(lim.title === "No more live races today" && /Try again tomorrow, or sign in\.$/.test(lim.body) && lim.sign === "/you/account/" && lim.other === "Take a test", "the page says so, and what to do next", JSON.stringify(lim));
+    chk((await fits(pL, "#tt-lr")).length === 0, "and fits at 390 px", (await fits(pL, "#tt-lr")).join(", "));
+    await ctxL.close();
+    await ctxG.close();
   } catch (e) {
     chk(false, "the two browsers ran to the end", e && e.stack ? e.stack.split("\n").slice(0, 4).join(" | ") : String(e));
   } finally {

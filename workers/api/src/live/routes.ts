@@ -251,7 +251,7 @@ async function guest(request: Request, env: Env): Promise<Response> {
   const code = cleanCode(body.code);
   if (!(await roomOf(env, code).facts()).open) throw notOpen();
   const who = await guestWho(request.headers.get("CF-Connecting-IP"));
-  await spendDaily(env, who, "live_guest", liveCaps(env).guestRooms, "You can join 10 live races a day without signing in. Try again tomorrow, or sign in.");
+  await spendDaily(env, who, "live_guest", liveCaps(env).guestRooms, `You can join ${liveCaps(env).guestRooms} live races a day without signing in. Try again tomorrow, or sign in.`);
   const exp = Date.now() + GUEST_TOKEN_MS;
   const g: GuestToken = { r: code, id: b64url(crypto.getRandomValues(new Uint8Array(9))), h: generateHandle(), exp };
   return json({ token: await signGuest(env, g), handle: g.h, expiresAt: new Date(exp).toISOString() }, request, env, { headers: NO_STORE });

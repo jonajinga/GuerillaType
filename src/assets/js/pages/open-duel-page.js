@@ -33,7 +33,8 @@
    A live race (release 503, L2; B2): when its maker has a room open for
    the code, this page asks GET /live/race/<code> first, and shows one
    primary action above all else, Join the race, to /practice/?live=<code>;
-   the link goes to the lobby while the maker is in it. With no room open
+   the link goes to the lobby while the maker is in it, for a signed-out
+   visitor too, who joins as a guest (L3, release 504). With no room open
    it is the page it was. This page shows the other states: a duel this viewer has typed, an ended
    one, an unknown code. */
 
