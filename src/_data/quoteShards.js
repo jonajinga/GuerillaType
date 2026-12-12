@@ -18,8 +18,13 @@ function load() {
   try { list = JSON.parse(fs.readFileSync(path.resolve("src/data/quotes.json"), "utf8")); } catch {}
   list = (Array.isArray(list) ? list : []).filter((q) => q && q.id && q.text);
   const counts = quoteWorkCounts(list);
+  /* A quote kept out of the day's picks (src/data/never-featured.json,
+     "quote:<id>") carries `nf`, which today's quote passes over
+     (engine/quotes.js, quoteOfDay). The quote stays in the Library. */
+  let never = new Set();
+  try { never = new Set((JSON.parse(fs.readFileSync(path.resolve("src/data/never-featured.json"), "utf8")).ids || []).filter((x) => String(x).startsWith("quote:")).map((x) => String(x).slice(6))); } catch {}
   const out = Array.from({ length: QUOTE_SHARDS }, (_, n) => ({ n, items: {} }));
-  list.forEach((q, i) => { out[quoteShardOf(q.id)].items[q.id] = { ...q, ...counts[i] }; });
+  list.forEach((q, i) => { out[quoteShardOf(q.id)].items[q.id] = { ...q, ...counts[i], ...(never.has(q.id) ? { nf: 1 } : {}) }; });
   return out;
 }
 

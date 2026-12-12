@@ -65,7 +65,7 @@ console.log("\nB. a word list of your own");
   const { ctx, page, errors } = await fresh();
   const sent = [];
   page.on("request", (r) => { if (r.method() !== "GET") sent.push(r.method() + " " + r.url()); });
-  await page.goto(`${B}/custom/`, { waitUntil: "networkidle" });
+  await page.goto(`${B}/texts/#word-lists`, { waitUntil: "networkidle" });
   await page.fill("#wl-name", "Gate verbs");
   await page.fill("#wl-words", "hablar | comer | vivir | tener calor");
   await page.selectOption("#wl-split", "pipe");

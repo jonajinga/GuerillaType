@@ -305,12 +305,18 @@
   --shadow-2: 0 8px 24px rgba(20,15,10,.10);
   --shadow-paper: 0 1px 2px rgba(20,15,10,.06);
 
-  /* Motion */
+  /* Motion (plans/motion.md): one spring for what opens, a short fade for
+     what closes. */
   --ease: cubic-bezier(.22, 1, .36, 1);
-  --ease-elastic: cubic-bezier(.34, 1.56, .64, 1);
-  --t-fast: 150ms;
-  --t-med: 250ms;
-  --t-slow: 400ms;
+  --ease-elastic: cubic-bezier(.34, 1.56, .64, 1); /* pictures and games only */
+  --ease-exit: ease-out;
+  --ease-spring: cubic-bezier(.22, 1, .36, 1); /* the fallback where linear() is not known */
+  --t-fast: 150ms;   /* a state changing in place */
+  --t-enter: 350ms;  /* something arriving, on --ease-spring */
+  --t-exit: 130ms;   /* the same thing leaving: a plain fade */
+  --t-page: 180ms;   /* a page change (release to come) */
+  --move-near: 4px;
+  --move-far: 8px;
 
   /* Targets (plans/quiet.md, standard 2): every control is at least
      44 by 44 px, and a row on a touch screen is 48 px (--tap-row, used
@@ -340,6 +346,9 @@
   --z-notice: 80;      /* a note pinned over the page: Resume, a swipe hint */
   --z-toast: 90;       /* a toast, over every notice */
   --z-skip: 100;       /* the skip link */
+}
+@supports (animation-timing-function:linear(0, 1)){
+  :root{--ease-spring:linear(0, 0.053, 0.176, 0.324, 0.474, 0.609, 0.723, 0.815, 0.884, 0.934, 0.969, 0.991, 1.005, 1.012, 1.015, 1.015, 1.014, 1.012, 1.009, 1.007, 1.005, 1.004, 1.002, 1.001, 1.001, 1)}
 }
 
 /* Phones and tablets: the reading box's tighter inset. */

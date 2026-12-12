@@ -3,7 +3,7 @@
 The [quotes](/quotes/), [idioms](/idioms/), [parables](/parables/) and [poetry](/poetry/) pages list every one the site has, all in the public domain, with a search, **Filters** and Random. A row opens the text ready to type; its **Read** opens a quote in the reader, and a poem, an idiom or a parable on its own page.
 
 - **Type** starts a test with exactly that text.
-- **Save to my texts**, in More, adds it to [your texts](/custom/), so you can type several in a row or come back to one later.
+- **Save to my texts**, in More, adds it to [your texts](/texts/), so you can type several in a row or come back to one later.
 - An entry you have typed is marked as done, and one you have read to the end in the reader is marked read. On an entry's page the marks show between Previous and Next, and More has a row to take each one off. **Clear all marks** on a list takes off every typed mark and every read mark on it.
 {% if site.accounts.enabled -%}
 - A quote typed with the plain keys has a [leaderboard](/guide/accounts/#how-ranking-works) of its own. Signed in, a run of it posts itself to that board when it ends, if the server would take it and Post my runs to the boards is on, and its results card says where it went or why it was not posted.

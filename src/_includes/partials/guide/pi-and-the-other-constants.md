@@ -6,10 +6,10 @@ Four numbers that never end are endless runs of their own: pi, e, the golden rat
 
 | Run | Starts as |
 |---|---|
-| [Pi](/practice/?mode=pi) | `3.14159` |
-| [e](/practice/?mode=e) | `2.71828` |
-| [The golden ratio](/practice/?mode=phi) | `1.61803` |
-| [The square root of 2](/practice/?mode=sqrt2) | `1.41421` |
+| Type [Pi](/practice/?mode=pi) | `3.14159` |
+| Type [e](/practice/?mode=e) | `2.71828` |
+| Type [The golden ratio](/practice/?mode=phi) | `1.61803` |
+| Type [The square root of 2](/practice/?mode=sqrt2) | `1.41421` |
 
 You type from the first digit, the whole number and the point with it. Digits are counted after the point.
 

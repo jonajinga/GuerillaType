@@ -250,8 +250,8 @@
   "day": "2027-01-05",
   "theme": "tip",
   "title": "Type the book you are reading, from your own file",
-  "body": "Your texts takes a paste, or a file: plain text, Markdown, Word, OpenDocument, RTF, a saved web page, EPUB or PDF. A whole book is fine.\n\nBefore you save, the page shows exactly what you will type and lists everything it changed and why. Your texts stay in this browser.\n\nhttps://guerillatype.com/custom/\n\nWhat would you type first if you could type anything?",
-  "link": "/custom/"
+  "body": "Your texts takes a paste, or a file: plain text, Markdown, Word, OpenDocument, RTF, a saved web page, EPUB or PDF. A whole book is fine.\n\nBefore you save, the page shows exactly what you will type and lists everything it changed and why. Your texts stay in this browser.\n\nhttps://guerillatype.com/texts/\n\nWhat would you type first if you could type anything?",
+  "link": "/texts/"
  },
  {
   "day": "2027-01-06",
@@ -299,8 +299,8 @@
   "day": "2027-01-12",
   "theme": "tip",
   "title": "Make a word list of your own",
-  "body": "Your word lists, on the Your texts page, takes your own words or phrases and types them in a time test or a word test, like any of the site's lists.\n\nChoose whether each word stands alone or each line stays together, and whether they come shuffled, at random, or in order. Each list keeps its own personal bests.\n\nhttps://guerillatype.com/custom/\n\nWhat would you put on yours: names, terms from work, or words you always misspell?",
-  "link": "/custom/"
+  "body": "Your word lists, on the Your texts page, takes your own words or phrases and types them in a time test or a word test, like any of the site's lists.\n\nChoose whether each word stands alone or each line stays together, and whether they come shuffled, at random, or in order. Each list keeps its own personal bests.\n\nhttps://guerillatype.com/texts/\n\nWhat would you put on yours: names, terms from work, or words you always misspell?",
+  "link": "/texts/"
  },
  {
   "day": "2027-01-13",
@@ -974,8 +974,8 @@
   "day": "2027-04-18",
   "theme": "poll",
   "title": "Poll: What do you type most at work?",
-  "body": "Practice that matches your work pays off soonest.\n\n- Email and messages\n- Code\n- Documents and reports\n- I do not type for work\n\nhttps://guerillatype.com/custom/\n\nVote, then tell me why in the replies. What made you choose it?",
-  "link": "/custom/"
+  "body": "Practice that matches your work pays off soonest.\n\n- Email and messages\n- Code\n- Documents and reports\n- I do not type for work\n\nhttps://guerillatype.com/texts/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/texts/"
  },
  {
   "day": "2027-04-19",
@@ -1902,8 +1902,8 @@
   "day": "2027-08-28",
   "theme": "thread",
   "title": "What would be on your own word list?",
-  "body": "Your word lists, on the Your texts page, take any words you choose: terms from work, names, words you misspell.\n\nShare what yours would hold.\n\nhttps://guerillatype.com/custom/\n\nWhat words do you type every day that a common word list does not have?",
-  "link": "/custom/"
+  "body": "Your word lists, on the Your texts page, take any words you choose: terms from work, names, words you misspell.\n\nShare what yours would hold.\n\nhttps://guerillatype.com/texts/\n\nWhat words do you type every day that a common word list does not have?",
+  "link": "/texts/"
  },
  {
   "day": "2027-08-29",
@@ -2198,8 +2198,8 @@
   "day": "2027-10-09",
   "theme": "thread",
   "title": "What do you type all day for work?",
-  "body": "Email, code, reports, chat, transcription. The kind of typing you do all day shapes what you should practice.\n\nTell me what yours is.\n\nhttps://guerillatype.com/custom/\n\nDoes practice here help you at work?",
-  "link": "/custom/"
+  "body": "Email, code, reports, chat, transcription. The kind of typing you do all day shapes what you should practice.\n\nTell me what yours is.\n\nhttps://guerillatype.com/texts/\n\nDoes practice here help you at work?",
+  "link": "/texts/"
  },
  {
   "day": "2027-10-10",

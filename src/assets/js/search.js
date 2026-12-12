@@ -656,7 +656,7 @@ function groupTyped(all, listing) {
    build with accounts, where its button is), and the contact page. One
    function for the dialog and the page. */
 function tryOffers(q) {
-  const offers = [{ key: "try-terrain", title: "Terrain", line: "Every page", url: "/sitemap/", icon: "map-pin" }];
+  const offers = [{ key: "try-sitemap", title: "Sitemap", line: "Every page", url: "/sitemap/", icon: "map-pin" }];
   if (helpAsked()) offers.push({ key: "try-guide", cmd: true, id: "ask-guide", ask: true, title: "Ask the guide", line: `About “${q}”`, icon: "message-square" });
   offers.push({ key: "try-contact", title: "Contact", line: "Say what is missing", url: "/contact/", icon: "message-square-quote" });
   return offers;

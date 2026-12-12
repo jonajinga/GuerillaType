@@ -449,7 +449,7 @@ async function browserHalf(B) {
       chk(await p.evaluate(() => !!document.querySelector('#tt-mode-sheet[open] [data-mode-row="dictionary"]')), "O. phone: the sheet lists Dictionary");
       await p.keyboard.press("Escape").catch(() => {});
     } else {
-      await p.goto(B + "/menu/library/", { waitUntil: "load" });
+      await p.goto(B + "/menu/library/all/", { waitUntil: "load" }); /* release 433: Everything in Library */
       const row = await p.evaluate(() => { const a = [...document.querySelectorAll("main #words a")].find((x) => x.textContent.trim().startsWith("Dictionary")); return a ? a.getAttribute("href") : ""; });
       chk(row === "/library/dictionary/", "O. the menu's Library page holds Dictionary, in Words and facts, which opens the dictionary, A to Z (release 214)", row);
       await p.goto(B + "/license/", { waitUntil: "load" });

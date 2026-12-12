@@ -1,8 +1,8 @@
 ## Your texts
 
-The [your texts page](/custom/) is where you add a text to type.
+The [your texts page](/texts/) opens on your texts. At the top, **Where you left off** shows the text you typed last, how far along it is and about how long it has left at your recent speed, with one button, **Continue**, to go on from your place. Under it, each text is a row: its title, its words and chapters, one fact (the percent typed, **New** when nothing is typed yet, or a check when all of it is) and one button, **Continue** or **Type**, with **More** for the rest: Start over, Choose segment, Choose chapter, Type by chapter, Word test, Save as lesson, Rename, Export and Delete.
 
-One box takes it in three ways:
+**Add**, beside **Export all**, opens [Add a text](/texts/add/), where you add a text to type. One box takes it in three ways:
 
 - **Paste:** copy a text from anywhere and paste it into the box. A paste from Word or Google Docs keeps its paragraphs, and so does text copied out of a PDF viewer: its lines are joined back into paragraphs and words broken at the end of a line are joined up.
 - **Choose a file**, or drop one on the box: plain text, Markdown, Word (`.docx`), OpenDocument (`.odt`), RTF, a saved web page, EPUB or PDF. A whole book is fine, and the page says how far it has got while it reads one.
@@ -12,18 +12,22 @@ Before you save, the page shows what you will type, exactly as the practice page
 
 Under Chapters you can join a chapter to the one before it, rename one, read the whole text as one, or leave out what comes before the first chapter, such as a contents list.
 
-Saved texts stay in this browser.{% if site.accounts.enabled %} Signed in, they go to your account too, up to 100,000 characters a text and 1,000,000 in all, so every device you sign in on has them. A text past that stays in this browser, and the list marks it On this device only.{% endif %} One text can hold up to 12 million characters, and all your texts together up to 60 million. {# The longest book in the library and how many there are, from the data (src/_data/books.js leaves out the books held back), so the sentence stays true as books come and go. #}{% set longest = books | sort(true, false, "charCount") | first %}That is about {{ (12000000 / longest.charCount) | round }} times the length of *{{ longest.title }}*, the longest of the {{ books.length }} books in the library, so whole books are fine: nothing is trimmed.
+The texts you save stay in this browser.{% if site.accounts.enabled %} Signed in, they go to your account too, up to 100,000 characters a text and 1,000,000 in all, so every device you sign in on has them. A text past that stays in this browser, and the list marks it On this device only.{% endif %} One text can hold up to 12 million characters, and all your texts together up to 60 million. {# The longest book in the library and how many there are, from the data (src/_data/books.js leaves out the books held back), so the sentence stays true as books come and go. #}{% set longest = books | sort(true, false, "charCount") | first %}That is about {{ (12000000 / longest.charCount) | round }} times the length of *{{ longest.title }}*, the longest of the {{ books.length }} books in the library, so whole books are fine: nothing is trimmed.
 
-The limit is measured on the text, not the file: a 6 MB PDF full of fonts and pictures often holds only a few hundred KB of prose. The texts are kept in the browser's database (IndexedDB), with only a small record of each (its title, its parts and where you stopped) in localStorage.
+The limit is measured on the text, not the file: a 6 MB PDF full of fonts and pictures often holds only a few hundred thousand characters of prose. A file too large to hold a text that fits is refused before it is read, with its size and the limit: a text file over 48 MB, or any other file over 100 MB. The texts are kept in the browser's database (IndexedDB), with only a small record of each (its title, its parts and where you stopped) in localStorage.
 
-If a browser refuses the site a database, as some locked-down private windows do, a text can hold 512 KB at most; a longer one is cut at the end of a sentence, and the page says by how much. If a new text would not fit, the page asks before it deletes your oldest texts to make room.
+If a browser refuses the site a database, as some locked-down private windows do, a text can hold about 512,000 characters at most; a longer one is cut at the end of a sentence, and the page says by how much. If a new text would not fit, the page asks before it deletes your oldest texts to make room.
 
-Each saved text can be typed two ways, and its card always offers both:
+After you save a text, the page asks your browser to keep the site's storage when your device runs low on space. Some browsers ask you first. If the browser cannot save a change to a text, such as a new title or your place in it, the page says so and says what to do.
 
-- **Segments:** one segment per run. Press Type, or Choose segment to start somewhere else.
-- **Chapters:** the text split at its own headings and shown six paragraphs to a page, with your place kept paragraph by paragraph, as in a [library](/library/) book. **Resume** goes on from the very character where you last typed, in whichever chapter that was, even one you left part way; opening a chapter without typing in it does not move it. An EPUB, a Word or OpenDocument file, a web page and a Markdown file bring their own chapters. In a plain text, lines such as `CHAPTER I`, `Part 2` or `Chapter One` start a chapter. A text with no headings is read as one long chapter. When you add a text, the page says how many chapters it found.
+Each text can be typed two ways, and More offers both:
 
-**Save as lesson** pins a text to the bottom of the [lessons page](/lessons/), so you can work through it over many days.
+- **Segments:** one segment per run. Press Continue or Type, or choose Choose segment in More to start somewhere else.
+- **Chapters:** the text split at its own headings and shown six paragraphs to a page, with your place kept paragraph by paragraph, as in a [library](/library/) book. **Resume by chapter**, in More, goes on from the very character where you last typed, in whichever chapter that was, even one you left part way; opening a chapter without typing in it does not move it. An EPUB, a Word or OpenDocument file, a web page and a Markdown file bring their own chapters. In a plain text, lines such as `CHAPTER I`, `Part 2` or `Chapter One` start a chapter. A text with no headings is read as one long chapter. When you add a text, the page says how many chapters it found.
+
+**Export**, in a text's More menu, saves that text as a file: plain text, or Markdown with its chapters as headings. **Export all**, beside Add, saves every text in one backup file, each with your place in it. To bring them back, in this browser or another, add that file on [Add a text](/texts/add/), in the same box that takes a text: a text already there is left as it is, and nothing is deleted to make room. The files are made on your device and go only where you put them. The profile backup in [Settings](/settings/) holds your profiles, not your texts; when you export it, it offers to save your texts as a second file.
+
+**Save as lesson**, in a text's More menu, pins a text to the bottom of the [lessons page](/lessons/), so you can work through it over many days.
 
 A PDF added as a file loses its running heads and page numbers. Text copied out of a PDF loses the page numbers between its lines, but a running head stays, so take it out of the box before you save. A scanned PDF with no text in it cannot be read: run it through a text-recognition (OCR) app first and add the result.
 
@@ -31,7 +35,7 @@ A PDF added as a file loses its running heads and page numbers. Text copied out 
 
 ### Your word lists
 
-Above the saved texts, **Your word lists** makes a list of your own words or phrases to type in a time test or a word test, like any of the site's word lists.
+Choose **Word lists** at the top of [Your texts](/texts/#word-lists), and **Your word lists** makes a list of your own words or phrases to type in a time test or a word test, like any of the site's word lists.
 
 Type or paste the words, or add a plain text file, and choose:
 

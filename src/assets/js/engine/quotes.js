@@ -55,21 +55,39 @@ async function yearPassageById(id) {
   }
 }
 
-/* Today's: the same for every visitor on the same day. The UTC day is
-   mixed first (a 32-bit hash), so one day's quote is no guide to the
-   next's: its low bits pick the file, the rest the quote in it. */
-function dayHash() {
-  const day = Math.floor(Date.now() / 86400000);
+/* Today's: the same for every visitor on the same date, which is the
+   reader's own (the owner, December 12, 2026: the day changes at the
+   reader's midnight). It is also the quote of the Today page's set
+   (src/_data/dailyPicks.js reads quoteOfDay), so "Today's quote" is one
+   quote wherever it is named (plans/todays-picks.md, decision 7).
+
+   The day's number (whole days since 1970 of the date itself, with no
+   time zone in it) is mixed first (a 32-bit hash), so one day's quote
+   is no guide to the next's: its low bits pick the file, the rest the
+   quote in it. Never a passage (a "very long" one): today's quote is a
+   quote. Nor one kept out of the day's picks (`nf`, which
+   src/_data/quoteShards.js writes from src/data/never-featured.json). */
+export function dayHashOf(day) {
   let h = Math.imul(day ^ 0x9e3779b9, 0x85ebca6b);
   h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
   h ^= h >>> 16;
   return h >>> 0;
 }
+/* The number of the reader's own date. */
+export const localDayNumber = (now = new Date()) => Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+/* The quote of day `day`, as its file keeps it: itemsOf(n) gives the
+   quotes of file n, in the file's order. The build and the page share
+   this, so they cannot disagree. */
+export function quoteOfDay(day, itemsOf) {
+  const h = dayHashOf(day);
+  const items = (itemsOf(h % QUOTE_SHARDS) || []).filter((q) => q && q.text && q.text.length < PASSAGE_MIN && !q.nf);
+  return items.length ? items[Math.floor(h / QUOTE_SHARDS) % items.length] : null;
+}
 export async function todaysQuote() {
-  const h = dayHash();
-  /* Never a passage (a "very long" one): today's quote is a quote. */
-  const items = Object.values(await loadShard(h % QUOTE_SHARDS)).filter((q) => q && q.text && q.text.length < PASSAGE_MIN);
-  return items.length ? normalize(items[Math.floor(h / QUOTE_SHARDS) % items.length]) : null;
+  const day = localDayNumber();
+  const items = Object.values(await loadShard(dayHashOf(day) % QUOTE_SHARDS));
+  const q = quoteOfDay(day, () => items);
+  return q ? normalize(q) : null;
 }
 
 /* One of a length ("short", "medium", "long", "very-long", "any" or

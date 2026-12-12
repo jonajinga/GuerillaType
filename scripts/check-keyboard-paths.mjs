@@ -224,7 +224,7 @@ console.log("\nE. Settings switches and text fields");
 }
 
 console.log("\nF. both file pickers can be reached by keyboard");
-for (const [path, sel] of [["/custom/", ".uploader__browse"], ["/settings/", "#profile-import-button"]]) {
+for (const [path, sel] of [["/texts/add/", ".uploader__browse"], ["/settings/", "#profile-import-button"]]) {
   const ctx = await fresh();
   const p = await ctx.newPage();
   /* Playwright catches file choosers only once a listener exists, and

@@ -50,6 +50,8 @@ if (!existsSync(indexFile)) {
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(1);
 }
+/* Ranking reads the terms and the addresses only, so the index is read
+   as it is, without the files of texts beside it. */
 const index = JSON.parse(readFileSync(indexFile, "utf8"));
 const questions = JSON.parse(readFileSync(join(ROOT, "scripts", "lib", "guide", "questions.json"), "utf8"));
 const guideWiki = (await import(join(ROOT, "src", "_data", "guideWiki.js"))).default;

@@ -306,7 +306,7 @@ async function browserHalf(B) {
       await p.keyboard.press("Escape").catch(() => {});
     } else {
       const rows = [];
-      for (const m of ["/menu/practice/", "/menu/library/"]) {
+      for (const m of ["/menu/practice/all/", "/menu/library/all/"]) { /* release 433: the Everything pages */
         await p.goto(B + m, { waitUntil: "load" });
         rows.push(await p.evaluate(() => { const a = [...document.querySelectorAll("main a")].find((x) => x.textContent.trim().startsWith("Dialogue")); return a ? a.getAttribute("href") : ""; }));
       }

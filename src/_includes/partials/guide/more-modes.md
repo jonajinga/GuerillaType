@@ -39,7 +39,7 @@ Guided practice has its own articles: [Adaptive practice](/guide/adaptive-practi
 {% set where = { proverb: "proverbs", riddle: "riddles", blank: "fill-in-the-blank", morse: "morse-code", correspondence: "correspondence", myth: "myths", encyclopedia: "encyclopedia-mode", recipe: "recipes", numbers: "numbers-and-dates", math: "mental-math", numpad: "number-pad", capitals: "capitals", elements: "element-symbols", spelling: "spelling-bee", chain: "word-chain", ladder: "word-ladder", pi: "pi-and-the-other-constants", e: "pi-and-the-other-constants", phi: "pi-and-the-other-constants", sqrt2: "pi-and-the-other-constants" } %}
 | Group | Mode | In a line |
 |---|---|---|
-{% for g in modeGroups %}{% for r in g.rows %}| {{ g.title }} | [{{ r.name }}](/guide/{{ where[r.id] or "endless-runs" }}/) | {{ r.line }} |
+{% for g in modeGroups %}{% for r in g.rows %}| {{ g.title }} | {{ r.name }} | {{ r.line }} See [{{ r.name }}](/guide/{{ where[r.id] or "endless-runs" }}/). |
 {% endfor %}{% endfor %}
 Correspondence, Myths and Recipes are long texts: [Correspondence](/guide/correspondence/), [Myths](/guide/myths/) and [Recipes](/guide/recipes/) tell how they run. [Encyclopedia mode](/guide/encyclopedia-mode/) types the opening paragraph of a 1911 article drawn at random.
 

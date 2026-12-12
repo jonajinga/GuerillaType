@@ -9,7 +9,7 @@
 
    What must hold:
 
-     A. The bundled Alice sample seeds itself on /custom/ with an
+     A. The bundled Alice sample seeds itself on /texts/ with an
         app-minted id (c_...) and a title -- the fixtures for everything
         below are the real ones the app makes, not ones a gate invented.
      B. Read by chapter (?book=custom:<id>&ch=0&page=0) the run is
@@ -213,7 +213,7 @@ console.log("\nA. the bundled sample, seeded by the app itself");
 /* The id has to be one the app minted, not one the gate wrote into
    localStorage: the whole question is what the app does with its own
    private identifiers. */
-await page.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+await page.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
 await page.evaluate(async () => {
   localStorage.clear();
   await new Promise((r) => {
@@ -221,7 +221,7 @@ await page.evaluate(async () => {
     q.onsuccess = q.onerror = q.onblocked = () => r();
   });
 });
-await page.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+await page.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
 await waitOr((t) => page.waitForSelector(".saved-item", { timeout: Math.max(t, 20000) }),
   "A. the sample seeded itself into an empty list");
 /* Since release 191 a first visit stores nothing: the sample is offered,
@@ -591,7 +591,7 @@ console.log("\nI. the tracker is told to drop the query string and the fragment"
    were careful to keep out of the props -- so this is read out of the
    BUILT html, on the pages where a private id or a private fragment can
    appear. */
-const TRACKER_PAGES = ["/practice/", "/custom/", "/library/"];
+const TRACKER_PAGES = ["/practice/", "/texts/", "/texts/add/", "/library/"];
 /* The build minifies: tinyHTML drops attribute quotes, so what is in
    _site is data-exclude-search=true, not ="true". Match either, or
    this check fails against a correct build -- which it did, first run. */

@@ -16,7 +16,7 @@ The words are cut into sentences of 4 to 12 words. Each sentence opens with a ca
 
 A list in Arabic, Persian or Urdu takes that language's own comma and question mark, since its keyboard has no key for the Latin ones. Persian also takes its own quotation marks and digits.
 
-### A setup of its own
+### What they do to a personal best
 
 Punctuation and numbers are part of a test's setup. A 60-second test with punctuation keeps a [personal best](/guide/personal-bests/) of its own, apart from the same test without it. The test bar's Options row for the word list is the other half of the setup; see [Word lists](/guide/word-lists/).
 

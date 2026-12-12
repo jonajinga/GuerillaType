@@ -10,7 +10,7 @@
         and there is no Search, Settings gear, Menu button, Sign in or
         phone menu any more; the test bar has no sound button.
      B. Opening: a press opens a modal dialog named You, hanging from the
-        picture under the header from 768 px, in about 220 ms, and at
+        picture under the header from 768 px, in about 350 ms, and at
         once with reduced motion. It holds, in order, (with accounts) the
         card, the search field, Settings and Sound side by side, (with
         accounts) the Field Post, then the groups of You's data (Yours,
@@ -188,7 +188,7 @@ console.log("\n## B. Opening");
   chk(b.open && b.modal && b.name === "You" && b.exp === "true", "a press opens a modal dialog named You, and the button says it is expanded", JSON.stringify({ open: b.open, modal: b.modal, name: b.name, exp: b.exp }));
   chk(b.under && b.right && b.inside, "it hangs from your picture, under the header, inside the window", JSON.stringify({ under: b.under, right: b.right, inside: b.inside }));
   const secs = parseFloat(b.anim) * (b.anim.includes("ms") ? 0.001 : 1);
-  chk(secs >= 0.2 && secs <= 0.25, "it opens in about 220 ms", b.anim);
+  chk(secs >= 0.33 && secs <= 0.38, "it opens in about 350 ms", b.anim);
   /* From 768 px Search is the header's (release 371), so the menu shows none. */
   /* Signed out, the foot holds only Account, which is not offered, so it
      does not show (release 381). */
@@ -381,11 +381,15 @@ console.log("\n## C. Closing");
   });
   chk(cols.right === cols.wantRight && cols.left === cols.wantLeft && cols.sameColumn && cols.notBeside && cols.up === cols.wantUp && cols.home === "/menu/you/" && cols.end === cols.wantEnd,
     "in the groups, Right and Left cross the columns on a row, Down and Up keep to a column, and Home and End reach the first control (the card's picture) and the last row", JSON.stringify(cols));
-  /* A dismissal plays the way in backward, in 160 ms (release 370). */
+  /* A dismissal is a plain fade, in 130 ms (release 450; it played the
+     way in backward, in 160 ms, from release 370). */
   await p.keyboard.press("Escape");
   const going = await p.evaluate(() => { const m = document.getElementById("picture-menu"); const cs = getComputedStyle(m); return { open: m.open, closing: m.hasAttribute("data-closing"), name: cs.animationName, dur: cs.animationDuration }; });
-  chk(going.open && going.closing && going.name === "pm-out" && parseFloat(going.dur) * (going.dur.includes("ms") ? 0.001 : 1) === 0.16, "Escape starts a 160 ms closing motion", JSON.stringify(going));
-  await p.waitForFunction(() => !document.getElementById("picture-menu").open, null, { timeout: 1000 }).catch(() => {});
+  chk(going.open && going.closing && going.name === "pm-out" && parseFloat(going.dur) * (going.dur.includes("ms") ? 0.001 : 1) === 0.13, "Escape starts a 130 ms closing motion", JSON.stringify(going));
+  /* The dialog now closes when its fade ends, inside a frame, and its
+     close event (which says the picture is no longer expanded) follows
+     a task later: wait for both, in the same second as before. */
+  await p.waitForFunction(() => !document.getElementById("picture-menu").open && document.getElementById("section-button-you").getAttribute("aria-expanded") === "false", null, { timeout: 1000 }).catch(() => {});
   const e = await p.evaluate(() => ({ open: document.getElementById("picture-menu").open, focus: document.activeElement.id, exp: document.getElementById("section-button-you").getAttribute("aria-expanded") }));
   chk(!e.open && e.focus === "section-button-you" && e.exp === "false", "Escape closes it, and focus is back on your picture", JSON.stringify(e));
   chk(await p.evaluate(() => !document.getElementById("picture-menu").hasAttribute("data-closing") && !document.getElementById("picture-menu").style.transform), "and leaves nothing of the motion behind");

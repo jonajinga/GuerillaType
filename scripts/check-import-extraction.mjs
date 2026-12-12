@@ -193,7 +193,7 @@ async function buildPdf(browser, ascii, tf = typeset) {
 
 /* ── Drive the real page: upload, save, read back. ─────────────────── */
 async function importAndRead(page, name, mimeType, buffer) {
-  await page.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+  await page.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
   await page.evaluate(async () => {
     localStorage.clear();
     localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed"));
@@ -202,13 +202,13 @@ async function importAndRead(page, name, mimeType, buffer) {
       r.onsuccess = r.onerror = r.onblocked = () => res();
     });
   });
-  await page.reload({ waitUntil: "domcontentloaded" });
-  await page.waitForSelector("#uploader-file", { state: "attached", timeout: 30000 });
+  await page.goto(B + "/texts/add/", { waitUntil: "domcontentloaded" });
+  await page.waitForSelector('#uploader[data-ready="true"]', { state: "attached", timeout: 30000 });
 
   await page.setInputFiles("#uploader-file", { name, mimeType, buffer });
   await page.waitForFunction(() => document.querySelector("#paste-text").value.length > 200, { timeout: 60000 });
   await page.click("#paste-save");
-  await page.waitForSelector(".saved-item", { timeout: 30000 });
+  await page.waitForSelector("#import-done:not([hidden])", { timeout: 30000 });
 
   const id = await page.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0].id);
   const segments = await page.evaluate(async (tid) => {

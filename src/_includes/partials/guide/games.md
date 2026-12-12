@@ -55,9 +55,9 @@ A round with fewer than 10 right keys is not kept, and the last screen says so. 
 |---|---|
 | A game's personal best and [Stats](/stats/), under Games | Yes: your best score, rounds, wins, and last play for each mode |
 | Your [daily goal](/settings/after-a-run/#pref-dailyGoal) | Yes: its minutes, words, and rounds |
-| [Missions](/guide/missions/) | Yes: missions can ask for rounds, minutes, or runs, and for rounds of one game by name |
+| Your [missions](/guide/missions/) | Yes: missions can ask for rounds, minutes, or runs, and for rounds of one game by name |
 | Achievements | Yes: the games have their own |
-| [Service](/guide/service/) | Yes: every round's typing earns service points, kept or not |
+| Your [service](/guide/service/) | Yes: every round's typing earns service points, kept or not |
 | Your level and XP | No: games add nothing to either |
 | Your streak | No: a day of games alone is not a day with a run |
 | GuerillaCoin | Only through missions and Service milestones: a game pays nothing for each round |

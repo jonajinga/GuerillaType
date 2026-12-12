@@ -6,7 +6,7 @@ A quote test is typing one curated quote from a book, a speech or a poem. It is 
 
 Press **Mode** and choose **Quote**. Then pick a length: **Short**, **Medium**, **Long**{% if held.passages %}, **Very long**{% endif %} or **Any**. A quote under 80 characters is short, under 200 is medium, and under 400 is long. {% if held.passages %}**Very long** is a passage of 400 characters or more from a book, a story or a speech on this site, chosen to read well on its own. **Any** is a short, medium or long quote, never a passage.{% else %}**Any** is a short, medium or long quote.{% endif %} Medium is the first choice. The author and the work show under the quote, and the work's name opens its page.
 
-**Today's quote**, in the footer, opens [the quote of the day](/practice/?mode=quote&quote=daily). It is the same for everyone that day.
+**Today's quote**, in the Practice menu and on the [Today](/today/) page, opens [the quote of the day](/practice/?mode=quote&quote=daily). It is the same for everyone that day, and it changes at your own midnight.
 
 ### Next, previous and search
 

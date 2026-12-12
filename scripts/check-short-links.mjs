@@ -744,7 +744,7 @@ console.log("\nH. a run of your own text never leaves the device");
 {
   const SECRET = "velvetmoose quietly ponders the brass lantern";
   const ID = "c_shortgate1";
-  await pageE.goto(`${B}/custom/`, { waitUntil: "domcontentloaded" });
+  await pageE.goto(`${B}/texts/`, { waitUntil: "domcontentloaded" });
   await pageE.evaluate(({ id, body }) => {
     localStorage.setItem("tt:custom-texts", JSON.stringify([{ id, title: "My diary", createdAt: new Date().toISOString(), bytes: body.length, lastSeg: 0, segments: [body], meta: null }]));
   }, { id: ID, body: SECRET });

@@ -229,7 +229,7 @@ console.log("\nB. the current tab");
     /* The games mark Play, and Games is Play's page; with accounts they
        mark Compete, whose last group they are (release 385), and Games
        is a page of Compete's like any other. */
-    ["/custom/", "practice", "true"], ["/games/", GAMES_TAB, ACCOUNTS ? "true" : "page"], ["/practice/race/", GAMES_TAB, "true"], ["/practice/storm/", GAMES_TAB, "true"], ["/practice/star-shooter/", GAMES_TAB, "true"], ["/practice/ciphers/", GAMES_TAB, "true"],
+    ["/texts/", "practice", "true"], ["/texts/add/", "practice", "true"], ["/games/", GAMES_TAB, ACCOUNTS ? "true" : "page"], ["/practice/race/", GAMES_TAB, "true"], ["/practice/storm/", GAMES_TAB, "true"], ["/practice/star-shooter/", GAMES_TAB, "true"], ["/practice/ciphers/", GAMES_TAB, "true"],
     ["/lessons/", "learn", "true"], ["/practice/?lesson=1", "learn", "true"], ["/drills/", "learn", "true"],
     ["/practice/?drill=home-row", "learn", "true"], ["/practice/?mode=letters", "learn", "true"], ["/practice/?mode=adaptive", "learn", "true"], ["/challenges/", "learn", "true"], ["/practice/?mode=time&duration=60&challenge=sprint", "learn", "true"],
     ["/library/", "library", "true"], [`/library/${books[0]}/`, "library", "true"], ["/quotes/", "library", "true"],

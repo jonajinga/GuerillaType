@@ -2,14 +2,14 @@
    will be saved, as plain functions with no DOM.
 
    Runs in workers/import-worker.js, so a 5 MB book never freezes
-   /custom/; and on the page itself when a browser cannot start a module
+   /texts/add/; and on the page itself when a browser cannot start a module
    worker. scripts/check-your-texts-import.mjs runs it in Node.
 
    Two steps, because they change at different times:
 
      extract(...)  once per file: the format's reader, then the
                    paragraphs put back (engine/reflow.js). Its text is
-                   what the box on /custom/ shows and can be edited.
+                   what the box on /texts/add/ shows and can be edited.
 
      compose(...)  on every change -- an edit in the box, the scanner
                    switch, a chapter merged or renamed: the text that
@@ -19,7 +19,7 @@
 
 import { parseBytes, pdfPagesToText, FORMAT_NAME } from "./import-parsers.js";
 import { reflowText, reflowNotes } from "./reflow.js";
-import { buildRecord, sanitizeReport, ocrNoiseReport } from "./custom-text.js";
+import { buildRecord, sanitizeReport, ocrNoiseReport, countWords } from "./custom-text.js";
 import { detectChapters, FULL_TEXT_TITLE, OPENING_TITLE } from "./chapter-detect.js";
 
 /* A file, as bytes (or a PDF already read into pages on the page). */
@@ -175,7 +175,3 @@ function frontMatter(content, found) {
   return { chars: at, sample: sample.length > 140 ? sample.slice(0, 140).replace(/\s+\S*$/, "") + "…" : sample, length: sample.length };
 }
 
-function countWords(s) {
-  const m = String(s || "").match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu);
-  return m ? m.length : 0;
-}
