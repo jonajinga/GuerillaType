@@ -132,10 +132,11 @@ if (root) {
     const m = monthProgress(p, monthKey(now));
     set("[data-month-goal]", goalText(m.goal));
     set("[data-month-done]", m.met ? `Met: ${amountText(m.goal.kind, m.done)} so far.` : `${doneText(m.goal.kind, m.done, m.goal.amount)}.`);
-    set("[data-month-short]", m.met ? `${icon("check")} Met` : doneShort(m.goal.kind, m.done, m.goal.amount));
+    set("[data-month-short]", m.met ? `<span class="ch-met">${icon("check")} Met</span>` : doneShort(m.goal.kind, m.done, m.goal.amount));
     const ends = endsText(monthEnd(now), now);
     set("[data-month-ends]", ends);
     tipOf(box.querySelector("[data-month-tip]"), m.met ? `${amountText(m.goal.kind, m.done)} so far. ${ends}` : ends);
+    barOf(box.querySelector("[data-month]"), m.met ? 1 : m.done / (m.goal.amount || 1), m.met);
     set("[data-year-ends]", endsText(yearEnd(now), now));
     for (const l of yearProgress(p, yearKey(now)).ladders) {
       const line = box.querySelector(`[data-ladder="${l.kind}"]`);
@@ -151,9 +152,18 @@ if (root) {
       const t = `${l.reached} of ${l.tiers.length} tiers.`;
       if (tiers.textContent !== t) tiers.textContent = t;
       tipOf(line.querySelector("[data-ladder-tip]"), `${l.reached} of ${l.tiers.length} tiers reached`);
+      barOf(line, l.next == null ? 1 : l.done / (l.next || 1), l.next == null);
     }
     drawYearText(p, now);
     drawPast(p, now);
+  }
+  /* A goal's bar under its row: how far, from 0 to 1, green once met. */
+  function barOf(row, frac, met) {
+    if (!row) return;
+    const f = Math.max(0, Math.min(1, Number(frac) || 0));
+    const v = `${Math.round(f * 1000) / 10}%`;
+    if (row.style.getPropertyValue("--ch-p") !== v) row.style.setProperty("--ch-p", v);
+    row.classList.toggle("is-met", !!met);
   }
   /* A tooltip's words, and the open one's with them. */
   function tipOf(el, t) {

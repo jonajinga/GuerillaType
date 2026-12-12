@@ -515,7 +515,20 @@
    as every line on the card does (owner, December 12, 2026: "bad
    formatting here too"); its width was capped with no margins, so it
    hung to the left. */
-.results--run .results__challenge{justify-content:center;flex-wrap:wrap;margin-inline:auto;padding:0;background:transparent;text-align:center}
+.results--run .results__challenge{display:flex;width:fit-content;max-width:100%;align-items:center;gap:.75rem;margin:var(--space-2) auto var(--space-4);padding:.6rem 1.1rem .6rem .65rem;border-radius:999px;text-align:left}
+.results--run .results__challenge--pass{background:color-mix(in oklab, var(--good) 14%, transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--good) 35%, transparent)}
+.results--run .results__challenge--fail{background:color-mix(in oklab, var(--bad) 12%, transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--bad) 32%, transparent)}
+.results__challenge-mark{flex:none;display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;color:#fff}
+.results__challenge--pass .results__challenge-mark{background:var(--good)}
+.results__challenge--fail .results__challenge-mark{background:var(--bad)}
+.results__challenge .results__challenge-mark .results__icon,.results__challenge-mark svg{width:1.1rem;height:1.1rem;color:#fff;stroke-width:3}
+.results__challenge-text{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.results__challenge-word{font-size:var(--fs-400);font-weight:var(--fw-bold);color:var(--fg-0);letter-spacing:-.01em}
+.results__challenge-name{font-size:var(--fs-200);color:var(--fg-1);overflow-wrap:anywhere}
+@media (prefers-reduced-motion:no-preference){.results--run .results__challenge{animation:gt-verdict-in .32s cubic-bezier(.2,.8,.3,1.2) both}}
+:root[data-motion="off"] .results--run .results__challenge{animation:none}
+@keyframes gt-verdict-in{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@media (forced-colors:active){.results__challenge-mark{background:CanvasText;color:Canvas}}
 .results--run .results__break{justify-content:center}
 .results--run :is(.results__chart, .results__details-body, .results__letters){text-align:left}
 

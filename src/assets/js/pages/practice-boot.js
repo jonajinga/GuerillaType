@@ -436,6 +436,13 @@ import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.j
 import { reviewStore } from "../dictionary-review.js";
 import { missionRowsHtml } from "../util/results-missions.js";
 import { RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, menuItemHtml, moreMenuHtml, detailRowHtml, sectionHtml, missedCountHtml, figureHtml, partsHtml, earnedStackNode } from "../util/results-card-view.js";
+/* A challenge's or a drill's verdict on the results card: a badge with
+   its mark in a filled circle, the verdict in bold, and under it the
+   challenge's name or what was missed (owner, December 12, 2026: "a
+   prettier/fancier more bold challenge cleared"). */
+function verdictHtml(pass, word, line) {
+  return `<p class="results__challenge ${pass ? "results__challenge--pass" : "results__challenge--fail"}"><span class="results__challenge-mark" aria-hidden="true">${pass ? RESULT_ICONS.check : RESULT_ICONS.x}</span><span class="results__challenge-text"><strong class="results__challenge-word">${htmlEscape(word)}</strong>${line ? `<span class="results__challenge-name">${htmlEscape(line)}</span>` : ""}</span></p>`;
+}
 import { runCoaching } from "../engine/coach/run.js";
 import { aimLine } from "../engine/coach/plan.js";
 import { doneIds as missionsDone, freshIds, missionSnap, moves as missionMoves, faceNotes } from "../engine/missions.js";
@@ -6847,8 +6854,8 @@ function renderResults(r) {
     ${r._dictation ? dictation.cardHtml(r._dictation) : ""}
     ${r._puzzle ? puzzle.cardHtml(r._puzzle) : ""}
     ${state.lessonId ? `<p class="results__note" id="tt-lesson-advice">${htmlEscape(lessonAdvice(r))}</p>` : ""}
-    ${r._drill ? `<p class="results__challenge ${r._drill.done ? "results__challenge--pass" : "results__challenge--fail"}">${r._drill.done ? ICONS.check + "Drill done" : ICONS.x + "Drill not done yet: " + htmlEscape((r._drill.reasons || []).join("; "))}</p>` : ""}
-    ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape(inUnit((r._challenge.reasons || []).join("; "), unitNow))}</p>` : ""}
+    ${r._drill ? verdictHtml(r._drill.done, r._drill.done ? "Drill done" : "Drill not done yet", r._drill.done ? "" : (r._drill.reasons || []).join("; ")) : ""}
+    ${r._challenge ? verdictHtml(r._challenge.passed, r._challenge.passed ? "Challenge cleared" : "Challenge missed", r._challenge.passed ? r._challenge.name : inUnit((r._challenge.reasons || []).join("; "), unitNow)) : ""}
     ${partsHtml({
       actions: row,
       afterActions: `${r._assembly ? `<p class="results__assembly" id="tt-assembly">Idea or problem? <a href="/board/">Feedback</a></p>` : ""}

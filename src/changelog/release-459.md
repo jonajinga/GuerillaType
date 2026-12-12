@@ -5,5 +5,5 @@ order: 487
 title: "A tidier This month and This year"
 labels: [lessons]
 ---
-- Better: On the challenges page, this month's goal reads like the year's rows, with its name on the left and how far you have come on the right, and "Met" on one line with its check.
-- Better: The text of the year shows your best beside its name once you have typed it, and nothing while you have not. The days left in the year line up with the rows above them.
+- Better: On the challenges page, this month's goal and each of the year's goals have a slim bar that fills as you go and turns green once the goal is met. "Met" is a small green badge.
+- Better: The days left in the year sit beside the This year heading, and the text of the year shows your best beside its name once you have typed it.

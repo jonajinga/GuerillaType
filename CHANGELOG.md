@@ -19,11 +19,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release 459: A tidier This month and This year (2026-12-12)
 
-The owner sent the challenges page's This month and This year groups as poor presentation. The month's goal stacked its name, a lone check and "Met" on three lines; it now uses the year rows' layout, name left and figure right. The text of the year drops "Your best run of it is kept here." and shows "Best 82.40 wpm at 100%" after a dot once there is one. The year's countdown takes the rows' inset. check-periodic reads the new best line.
+The owner sent the challenges page's This month and This year groups as poor presentation. The month's goal stacked its name, a lone check and "Met" on three lines; it now uses the year rows' layout, name left and figure right. The text of the year drops "Your best run of it is kept here." and shows "Best 82.40 wpm at 100%" after a dot once there is one. Then, at the owner's second word ("fancier/prettier and more clearly"), each goal row gained a 6 px progress bar (--ch-p, green with is-met), the month's Met became a green pill, and the year's countdown moved into the This year heading. check-periodic reads the new best line.
 
-## Release 458: A centered challenge line (2026-12-12)
+## Release 458: A badge for a cleared challenge (2026-12-12)
 
-The owner pointed out that the "Challenge cleared" line hung to the left of the results card. The line had the card's reading width but no auto margins, so its centered text sat in a box pinned to the left edge. It now takes margin-inline auto and wraps centered, for the drill line too.
+The owner pointed out that the "Challenge cleared" line hung to the left of the results card. The line had the card's reading width but no auto margins, so its centered text sat in a box pinned to the left edge. It is now a centered badge (owner, "a prettier/fancier more bold challenge cleared"): a 2rem circle in the good or bad color with a white check or cross, the verdict in bold, and the challenge's name or the reasons under it, with a short scale-in stilled by reduced motion and the Motion switch. A new verdictHtml in practice-boot.js draws it for drills too.
 
 ## Release 457: Quieter cards after riddles and recipes (2026-12-12)
 

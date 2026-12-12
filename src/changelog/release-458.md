@@ -2,7 +2,7 @@
 release: 458
 date: 2026-12-12
 order: 486
-title: "A centered challenge line"
+title: "A badge for a cleared challenge"
 labels: [typing-test, lessons]
 ---
-- Fixed: On the card after a challenge or a drill, the line that says whether you cleared it sits centered with the rest of the card, where it hung to the left.
+- Better: After a challenge or a drill, the card shows its verdict as a badge, centered: a check in a green circle, "Challenge cleared" in bold, and the challenge's name under it. A missed challenge shows a red badge with what fell short.
