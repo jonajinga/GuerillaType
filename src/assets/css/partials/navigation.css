@@ -131,7 +131,7 @@
 .section-panel::before,
 .section-panel::after{
   content:"";position:sticky;left:0;right:0;display:block;height:var(--space-5);
-  pointer-events:none;opacity:0;z-index:1;transition:opacity var(--t-fast) ease;
+  pointer-events:none;opacity:0;z-index:1;transition:opacity var(--t-fast) var(--ease);
 }
 .section-panel::before{top:calc(var(--space-2) * -1);margin-bottom:calc(var(--space-5) * -1);background:linear-gradient(to bottom, var(--bg-1), transparent)}
 .section-panel::after{bottom:calc(var(--space-2) * -1);margin-top:calc(var(--space-5) * -1);background:linear-gradient(to top, var(--bg-1), transparent)}
@@ -620,7 +620,7 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
   border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;
 }
 .site-footer__toggle > span:first-child{flex:1 1 auto}
-.site-footer__chevron{display:flex;color:var(--fg-2);transition:transform .2s ease}
+.site-footer__chevron{display:flex;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
 .site-footer__chevron .icon{width:18px;height:18px}
 .site-footer__toggle[aria-expanded="true"] .site-footer__chevron{transform:rotate(180deg)}
 .site-footer__toggle:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius-sm)}
@@ -863,7 +863,7 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
 .section-everything{margin-top:var(--space-4)}
 .section-everything__summary{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:52px;padding:0 .9rem;border-radius:16px;background:var(--bg-1);color:var(--fg-0);font-size:1rem;font-weight:var(--fw-medium);cursor:pointer;list-style:none}
 .section-everything__summary::-webkit-details-marker{display:none}
-.section-everything__summary .icon{flex:none;width:18px;height:18px;color:var(--fg-2);transition:transform .15s}
+.section-everything__summary .icon{flex:none;width:18px;height:18px;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
 .section-everything[open] > .section-everything__summary .icon{transform:rotate(180deg)}
 .section-everything[open] > .section-everything__summary{margin-bottom:var(--space-4)}
 @media (prefers-reduced-motion:reduce){.section-everything__summary .icon{transition:none}}
