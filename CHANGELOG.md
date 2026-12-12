@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 481: Export your texts, and bring them back (2026-12-12)
+## Release 442: Export your texts, and bring them back (2026-12-12)
 
 Release 2 of plans/your-texts.md (finding 15). Placeholder number, set at ship. Nothing stored changes shape, and nothing is sent anywhere: both files are made in the browser.
 
@@ -28,7 +28,7 @@ Release 2 of plans/your-texts.md (finding 15). Placeholder number, set at ship. 
 - `util/save-file.js`, new: one place that hands a made file to the browser.
 - New gate `texts-export` (sections A to G): both formats and the Markdown read back; the backup's shape; a restore into an empty browser, character for character, with the place and the lesson pin, typed on the practice page; a second add adds nothing; an id clash, entries that are not texts, a file cut short, a text that does not fit, a profile backup, a stray JSON file, a backup laid out again; no request made while exporting or restoring; the Settings dialog; 390 px.
 
-## Release 480: Your texts, kept more safely (2026-12-12)
+## Release 441: Your texts, kept more safely (2026-12-12)
 
 Release 1 of plans/your-texts.md (findings 6 and 24 to 28). Placeholder number, set at ship. No stored data changes shape: a record gains `words`, and one new key, `tt:custom-ownerless`.
 

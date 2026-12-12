@@ -1,7 +1,7 @@
 ---
-release: 481
+release: 442
 date: 2026-12-12
-order: 509
+order: 470
 title: "Export your texts, and bring them back"
 labels: [your-texts]
 ---
