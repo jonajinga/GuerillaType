@@ -603,7 +603,8 @@ if (B && built) {
   {
     const { ctx, p } = await open(390);
     await p.goto(`${B}/practice/?mode=spelling`, { waitUntil: "load" });
-    await p.waitForTimeout(2000);
+    /* The page waits up to 1.5 s for the voices (a11y/speech.js loadVoices) before it names the word or says there is no voice, so wait for either, not a fixed time. */
+    await p.waitForFunction(() => { const t = (id) => (document.getElementById(id) || {}).textContent || ""; return t("tt-quiz-label") || t("tt-quiz-status"); }, null, { timeout: 15000 }).catch(() => {});
     const status = await txt(p, "#tt-quiz-status"), label = await txt(p, "#tt-quiz-label"), again = await p.isVisible("#tt-quiz-again");
     chk((/^Word 1 of 10$/.test(label) && again && !/no English voice|cannot speak/.test(status)) || (/no English voice|cannot speak/.test(status) && !label), "Spelling bee names the word it is on and offers Say it again, or says there is no voice", `${label} / ${status} / ${again}`);
     chk(!/^Question/.test(await txt(p, "#tt-quiz-said")) || /Listen, and type the word\.$/.test(await txt(p, "#tt-quiz-said")), "and a spoken word is not spelled out to a screen reader");
