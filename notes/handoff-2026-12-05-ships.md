@@ -431,3 +431,9 @@ Build sessions: Today's picks session_019d7yQyFvM8roDwpWsP9mWc, Shop items sessi
 - Train task/train-441 (441 and 442 Motion, 443 to 446 Today T2 to T5, 447 Ask the coach, 448 Your texts 3, 449 main faults) is in its checks. Fixed on the branch: the coach switch now has its own accounts block in Settings, Privacy (popular-passages pins the Count passages block); the desk's planned posts link /texts/ in place of /custom/; alignment reads .texts-bar on /texts/ and .custom-form on /texts/add/; the desk gate waits for the sheet's closing animation. settings-page, combinations, cursor-fit, quarters and stats-load failed under load and are rerun alone.
 - Before the push: deploy the Worker (Coach vars, Today peek, the drafts' new links).
 - Your texts release 9 (ways to type, task/texts-9 84568ce3) is ready; its calm raise on the seeded text page was approved under the December 9 authority. Releases 4 to 10 of Your texts ship as one batch with the whole check, sync-e2e and upgrade.
+
+### December 12, 18:05 UTC
+
+- 441 to 449 pushed to main (ae447b529); Worker deployed with the coach (version 3036d2b0). Deploy being watched.
+- To do, its own release after duels and live: 23 page scripts load twice on first view (the account event, then bootAccount().then), so GET /inbox, /friends and /blocks go out twice and spend the social limit twice. One fix in account.js; needs the whole release check. Found by the duels session.
+- Next train: back-to-2D 3, 4, 5 (apply migration 0091 first, whole check with upgrade).
