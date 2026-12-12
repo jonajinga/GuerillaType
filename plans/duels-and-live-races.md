@@ -164,6 +164,7 @@ Before D1, one small step with no release: the owner's desk gains four counts fr
 
 - **Quotes first.** Each of the 3,904 quotes with a board of its own can already be a friends' duel, but only from a friend's shared run. The results card after such a quote gains Duel by D1's rule, and since the service holds the quote, the run just typed is the duel with no second run, without waiting for D5.
 - **Then the fixed texts:** the daily, the weekly passage and the text of the year, the same way.
+- **Release 500 shipped quotes:** a quote with a board of its own has Duel on its results card, and the run just typed is the duel (a friends' duel or an open one), with no migration. The fixed texts are not built: the practice page has an unranked run of the daily text only, none of the weekly passage or the text of the year, and the service would need a rule for which seeds a duel on those boards may take; the owner decides.
 - **Poems, parables, speeches and book pages** are not in the service today. They could be dueled if the service fetched the site's public file for a text and checked it against a list of hashes made by the build. That is a release of its own and is not ranked here; ask for it when quotes show whether people want it.
 
 #### D10. A standing duel on a personal best

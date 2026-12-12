@@ -6559,11 +6559,15 @@ function renderResults(r) {
      dictation, endurance, the daily or hourly text, or a short run made
      of your words. Its sheet (social/duel-sheet.js) is loaded when it is
      pressed. */
-  const duelOk = !r.failed && !r._notSaved && !!document.querySelector('meta[name="gt-api"]')
+  const duelBase = !r.failed && !r._notSaved && !!document.querySelector('meta[name="gt-api"]')
     && !rankedParam && !ranked && !duelParam && !openParam && !dailyDuelParam && !groupRaceParam && !bracketParam && !relayParam
-    && plain && plainTest() && (barMode() === "words" || barMode() === "time")
+    && plain && plainTest()
     && params.get("dictation") !== "1" && params.get("endurance") !== "1" && !params.has("daily") && params.get("hour") !== "1"
     && !state._dailyText && !state._hourText && !state._wordPractice && !state.customId && state.mode !== "custom";
+  const duelOk = duelBase && (barMode() === "words" || barMode() === "time");
+  /* A quote with a board of its own (release 500, D9) has Duel too, but
+     only once the quote board's own check accepts the run (paintQuoteDuel). */
+  const quoteDuelOk = duelBase && barMode() === "quote" && !!resultQuoteId();
   if (duelOk) {
     const at = row.findIndex((b) => b.includes(`id="tt-repeat"`));
     row.splice(at >= 0 ? at + 1 : Math.min(2, row.length), 0, wrap(ICONS.swords, "Duel", { attrs: `id="tt-duel" type="button" aria-haspopup="dialog"` }, "Challenge a friend, or anyone with a link, to the same length of test."));
@@ -6834,6 +6838,7 @@ function renderResults(r) {
       m.openDuelSheet(run ? { words, run, card: resultsEl } : { words });
     }).catch((err) => console.warn("[duel]", err));
   });
+  if (quoteDuelOk) paintQuoteDuel(r);
   /* Tags and the quote's marks. Mounted after the card is in the DOM;
      each draws from the profile and writes back through personal.js. */
   mountRunTags(document.getElementById("tt-run-tags"), r._sessionId);
@@ -7331,6 +7336,33 @@ function paintQuoteBoard(r) {
       isCurrent: () => resultsEl._card === card && !resultsEl.hidden,
     }))
     .catch(() => {});
+}
+
+/* Duel on a quote with a board of its own (release 500, D9): the same
+   button, in the same place, once the quote board's own check has
+   accepted this run (social/duel-sheet.js quoteDuelRun: plain keys, a
+   board the account service knows, a replay that reads the card's own
+   numbers). A run it would not take has no Duel. The run just typed is
+   the duel, so no second run is typed. */
+function paintQuoteDuel(r) {
+  const quoteId = resultQuoteId();
+  if (!quoteId || !r || r.failed || r._notSaved) return;
+  const card = resultsEl._card;
+  import("../social/duel-sheet.js").then(async (m) => {
+    const run = await m.quoteDuelRun({ id: quoteId, result: r, wpm: exactWpm(r), stopped: !!(engine && engine._stopped), mask: prefsMask(runPrefs) });
+    if (!run || resultsEl._card !== card || resultsEl.hidden || resultsEl.querySelector("#tt-duel")) return;
+    const row = resultsEl.querySelector(".results__actions");
+    if (!row) return;
+    const html = actionHtml(RESULT_ICONS.swords, "Duel", { attrs: `id="tt-duel" type="button" aria-haspopup="dialog"` }, false);
+    const at = row.querySelector("#tt-repeat");
+    const more = row.querySelector(".results__more-wrap");
+    if (at) at.insertAdjacentHTML("afterend", html);
+    else if (more) more.insertAdjacentHTML("beforebegin", html);
+    else row.insertAdjacentHTML("beforeend", html);
+    const cm = state._customMeta || {};
+    const name = cm.author ? `a quote by ${cm.author}` : "";
+    resultsEl.querySelector("#tt-duel").addEventListener("click", () => m.openDuelSheet({ quote: quoteId, name, run, card: resultsEl }));
+  }).catch((err) => console.warn("[duel]", err));
 }
 
 /* The chart's row in the Chart section is left out when the chart has

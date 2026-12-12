@@ -45,6 +45,13 @@
         gives; every place a duel's text is built uses the kept words; the
         browser's own replay decides whether a run is offered; the sheet and
         the share module; the privacy page; What's new release 419.
+     R. Duels on quotes (release 500; plans/duels-and-live-races.md, D9), the
+        source: a quote with a board of its own is an open duel and a friends'
+        duel, made with the run just typed ({ board, log }, replayed against
+        the frozen quote, no text kept) or without; no handicap or best of
+        three with a run; a rematch and Pass it on stay on the quote; the card
+        offers Duel only by the quote board's own rule; the sheet, the Duels
+        page, a duel's page and a person's page name a quote, not 25 words.
    A browser (with BASE_URL, against a build with accounts on):
      F. Signed out, /practice/?open=<code> with the account service
         answered by this gate: the second cursor is the maker's run from
@@ -139,7 +146,7 @@ console.log("\n## B. The account service");
   const ghost = od.slice(od.indexOf("export async function ghost"), od.indexOf("export const PREVIEW_CACHE"));
   chk(/!d\.maker_at \|\| d\.ends_at <= nowIso\(\)/.test(ghost) && /blockedEither\(env, viewer, d\.maker_id\)/.test(ghost), "the ghost: only once the maker typed it, while it is open, never to someone blocked");
   const prev = od.slice(od.indexOf("export async function preview"), od.indexOf("/* The hourly sweep"));
-  chk(/json\(\{ handle: d\.handle, wpm: d\.maker_wpm, words: wordsOf\(d\.board\) \}/.test(prev) && !/authenticate|picturesFor|open_duel_runs/.test(prev), "a preview: the handle, the speed and the length, nothing else, and no session read");
+  chk(/json\(\{ handle: d\.handle, wpm: d\.maker_wpm, words: wordsOf\(d\.board\), \.\.\.quoteOf\(d\.board\) \}/.test(prev) && !/authenticate|picturesFor|open_duel_runs/.test(prev), "a preview: the handle, the speed and the length, nothing else, and no session read");
   chk(/PREVIEW_CACHE = "public, max-age=300"/.test(od), "cached for five minutes");
   const duels = read("workers/api/src/social/duels.ts");
   chk(/export async function rematch[\s\S]{0,1600}not_over[\s\S]{0,400}askDuel\(env, user\.id, target/.test(duels), "a rematch: only once the duel is over, then every rule of a new duel (askDuel)");
@@ -180,7 +187,7 @@ console.log("\n## G. Duel on the results card (the source)");
   const od = read("workers/api/src/social/open-duels.ts");
   const ds = read("workers/api/src/social/duels.ts");
   chk(/DUEL_BOARDS = \["words-10", "words-25", "words-50", "words-100"\]/.test(ds), "a duel may be 10, 25, 50 or 100 words");
-  chk(/if \(!isDuelBoard\(raw\.board\)\) throw new HttpError\(400, "bad_board"/.test(od), "an open duel made on any other board is refused (bad_board)");
+  chk(/if \(!isDuelBoard\(raw\.board\) && !isQuoteBoard\(raw\.board\)\) throw new HttpError\(400, "bad_board"/.test(od), "an open duel made on any other board is refused (bad_board)");
   chk(!/words: 25/.test(od), "no answer of the open duels says 25 words by rote: each is the board's own length");
   const boot = read("src/assets/js/pages/practice-boot.js");
   chk(/wrap\(ICONS\.swords, "Duel", \{ attrs: `id="tt-duel"/.test(boot) && /Challenge a friend, or anyone with a link, to the same length of test\./.test(boot), "the card's quiet row has Duel, with the swords");
@@ -339,7 +346,7 @@ console.log("\n## P. The run just typed is the duel (the source; release 419, D5
   chk(/\.\.\.\(duelText\(d\) \? \{ text: duelText\(d\), byMe: d\.a_id === me \} : \{\}\)/.test(ds) && /\.bind\(id, me, target, board, seed, now, endsAt, kept\.text\)/.test(ds), "its view carries the text, and the text, not the numbers, is what the duel keeps");
   const sheet = read("src/assets/js/social/duel-sheet.js");
   chk(/export function duelRunOf/.test(sheet) && /verifyRun\(\{ target: text, log: keylog, board: boardOfNumbers\(numbers\) \}\)/.test(sheet) && /f\.startsWith\("bot_"\)/.test(sheet) && /<= 0\.5/.test(sheet), "the browser offers a run only when its own replay accepts it and reads the card's speed within 0.5 wpm");
-  chk(/This run: \$\{wordsOf\(board\)\} words, \$\{speedText\(/.test(sheet) && /duel-share\.js/.test(sheet) && /mountOpenShare\(card, made, run\.wpm\)/.test(sheet) && /mountAsked\(card, f\.handle\)/.test(sheet), "the sheet reads \"This run: 25 words, 87 wpm\", and shows the link or the asked line on the card");
+  chk(/This run: \$\{what\}, \$\{speedText\(/.test(sheet) && /duel-share\.js/.test(sheet) && /mountOpenShare\(card, made, run\.wpm\)/.test(sheet) && /mountAsked\(card, f\.handle\)/.test(sheet), "the sheet reads \"This run: 25 words, 87 wpm\", and shows the link or the asked line on the card");
   chk(/e\.code === "list"/.test(sheet) && /made = await make\(m, false\)/.test(sheet) && /list: DUEL_LIST/.test(sheet), "a 409 list from the service sends this press the fresh-text way, silently, and the request names the list");
   const share = read("src/assets/js/social/duel-share.js");
   chk(/export function openShare/.test(share) && /export function mountAsked/.test(share) && /has been asked\./.test(share) && !/function openShare/.test(read("src/assets/js/pages/duel-run.js")) && /from "\.\.\/social\/duel-share\.js"/.test(read("src/assets/js/pages/duel-run.js")), "openShare lives in social/duel-share.js, used by the sheet and by duel-run.js");
@@ -348,7 +355,7 @@ console.log("\n## P. The run just typed is the duel (the source; release 419, D5
   const boot = read("src/assets/js/pages/practice-boot.js");
   chk(/m\.duelRunOf\(\{ text: targetStr, keylog: r\.keylog, wpm: exactWpm\(r\) \}\)/.test(boot) && /barMode\(\) === "words" \? m\.duelRunOf/.test(boot) && /openDuelSheet\(run \? \{ words, run, card: resultsEl \} : \{ words \}\)/.test(boot), "the Duel button hands the sheet the run only for a words test, and only the length otherwise");
   const api = read("src/assets/js/net/inbox-api.js");
-  chk(/case "bad_words"/.test(api) && /words: board\.words, log: board\.log/.test(api), "the site's calls send { words, log }, and say bad_words in words");
+  chk(/case "bad_words"/.test(api) && /words: r\.words, log: r\.log/.test(api), "the site's calls send { words, log }, and say bad_words in words");
   const priv = read("src/privacy.md");
   chk(/When you choose a row in the Duel sheet for a run you just typed, the run's words are sent as their numbers in this site's own list of words, with the list's version and its keystroke log/.test(priv) && /Nothing is sent until you choose a row\./.test(priv) && priv.indexOf("**A run you just typed, as a duel.**") > priv.indexOf("**Open duels.**") && priv.indexOf("**A run you just typed, as a duel.**") < priv.indexOf("**The list of open duels.**"), "the privacy page says it, beside the open duels' sentences");
   chk(/It never carries the text you typed, the title of one of your texts, or your keystrokes\./.test(priv), "and What a link carries is still true");
@@ -362,6 +369,35 @@ console.log("\n## P. The run just typed is the duel (the source; release 419, D5
   chk(/text: duelText\(d\), byMe: d\.a_id === me/.test(ds), "a friends' duel's view says whether the viewer made it");
   chk(/Report on the finish of such a duel, for anyone but its maker, opens the contact form/.test(priv), "the privacy page says what a report sends");
   chk(existsSync(join(ROOT, "src/changelog/release-419.md")) && /Better: Duel uses the run you just typed\./.test(read("src/changelog/release-419.md")), "What's new release 419 is there");
+}
+
+console.log("\n## R. Duels on quotes (the source; release 500, D9)");
+{
+  const od = read("workers/api/src/social/open-duels.ts");
+  const ds = read("workers/api/src/social/duels.ts");
+  const dr0 = read("workers/api/src/social/duel-record.ts");
+  chk(/isQuoteBoard\(raw\.board\)\) throw badWords\(\)/.test(od) && /checkedRun\(board, 0, raw\.log, badWords\)/.test(od) && /typed \? text! : null/.test(od) && !/\.bind\(code, user\.id, board, seed, kept\.wpm, kept\.acc, at, at, ends, text!\)/.test(od), "an open duel takes a quote's board with the run just typed, replayed against the frozen quote, and keeps no text: the board names the quote");
+  chk(/const quoteRun = !typed && body\.log !== undefined/.test(ds) && /checkedRun\(board, 0, body\.log, badRun\)/.test(ds) && /kept\?: \{ text: string \| null; run: Checked \}/.test(ds) && /kept\.text \? \{ text: kept\.text \}/.test(ds), "a friends' duel takes { to, board, log } the same way, with no text kept");
+  chk(/if \(quoteRun\) \{[\s\S]{0,260}body\.handicap !== undefined \|\| body\.best !== undefined/.test(ds) && /handicap \|\| isQuoteBoard\(board\)\) throw new HttpError\(400, "bad_best"/.test(ds), "a run on a quote is a plain duel: no handicap, no best of three");
+  chk(/askOpenRematch\(env, user\.id, other, d\.board\)/.test(od) && /board: d\.board, handicap: !!d\.handicap/.test(ds), "a rematch asks on the same board, so a quote's stays on the quote");
+  chk(/isQuoteBoard\(board\)\) return rankedText\(board, 0\)\.split\(" "\)\.length/.test(od) && (od.match(/\.\.\.quoteOf\(/g) || []).length >= 4 && /isQuoteBoard\(x\.board\) \? \{ quote: true \}/.test(dr0), "every answer that gives a duel's length names a quote, with its own count");
+  const sheet = read("src/assets/js/social/duel-sheet.js");
+  chk(/export async function quoteDuelRun/.test(sheet) && /mask !== 0/.test(sheet) && /q\.quoteBoard\(id\)/.test(sheet) && /b\.preflight\(\{ board: id, text: rankedText\(id, 0\), result, stopped \}\)/.test(sheet), "a quote's run is offered by the quote board's own rule: plain keys, a board the service knows, and the replay that reads the card's numbers");
+  chk(/const isQuote = typeof quote === "string" && \/\^q-\/\.test\(quote\)/.test(sheet) && /\? \(run && run\.log && card \? \{ board: quote, log: run\.log \} : null\)/.test(sheet) && /isQuote && QUOTE_REFUSED\.has\(e\.code\)/.test(sheet) && /: "this quote"|"this quote"/.test(sheet), "the sheet names the quote, sends { board, log }, and falls back to the same quote typed afresh");
+  chk(/const what = isQuote \? noun : `\$\{wordsOf\(board\)\} words`/.test(sheet), "for a quote the sheet names the quote and never says a number of words");
+  const boot = read("src/assets/js/pages/practice-boot.js");
+  chk(/const quoteDuelOk = duelBase && barMode\(\) === "quote" && !!resultQuoteId\(\)/.test(boot) && /if \(quoteDuelOk\) paintQuoteDuel\(r\)/.test(boot) && /m\.quoteDuelRun\(\{ id: quoteId, result: r, wpm: exactWpm\(r\), stopped: !!\(engine && engine\._stopped\), mask: prefsMask\(runPrefs\) \}\)/.test(boot), "the card of a quote with a board has Duel under every exclusion of a words test's, once the quote board's rule accepts the run");
+  chk(/duelBase = !r\.failed && !r\._notSaved/.test(boot) && /const duelOk = duelBase && \(barMode\(\) === "words" \|\| barMode\(\) === "time"\)/.test(boot) && /openDuelSheet\(\{ quote: quoteId, name, run, card: resultsEl \}\)/.test(boot), "one list of exclusions serves both, and the button opens the sheet with the quote");
+  const api = read("src/assets/js/net/inbox-api.js");
+  chk(/runBody = \(r\) => \(r\.words \? \{ list: r\.list, words: r\.words, log: r\.log \} : \{ board: r\.board, log: r\.log \}\)/.test(api), "the site's calls send { board, log } for a quote");
+  const page = read("src/assets/js/pages/open-duel-page.js"), run = read("src/assets/js/pages/duel-run.js"), ub = read("src/assets/js/pages/u-boot.js");
+  chk(/d\.quote \? \(d\.words \? `Quote, \$\{d\.words\} words` : "Quote"\)/.test(page) && /"a quote"/.test(page) && /\? "Quote, " : ""/.test(run) && /isQuoteBoard\(board\)\) return rankedText\(board, 0\)/.test(run) && /d\.quote \? "a quote"/.test(ub), "the Duels page, a duel's page, the line above its text and a person's page name a quote, not 25 words");
+  chk(/loadQuoteBoards\(\)/.test(run) && /\^q-\/\.test\(String\(d\.board/.test(run), "a duel's run loads the frozen quote before it types, for an open duel as for a friends'");
+  const priv = read("src/privacy.md"), guide = read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md");
+  chk(/\*\*A quote you just typed, as a duel\.\*\*[^\n]*the quote's id and your keystroke log are sent/.test(priv) && /so does a saved quote that has a board of its own/.test(guide) && /no length to choose and no best of three/.test(guide), "the privacy page and the guide say what a duel can be typed on, quotes included");
+  const t = read("workers/api/test/open-duels.test.ts"), t2 = read("workers/api/test/duels-part-two.test.ts");
+  chk(t.includes("a quote with a board of its own is an open duel (release 500, D9)") && t2.includes("a quote with a board of its own is the friends' duel (release 500, D9)"), "the Worker tests are there");
+  chk(existsSync(join(ROOT, "src/changelog/release-500.md")) && /accounts: true/.test(read("src/changelog/release-500.md")), "What's new release 500 is there, for accounts alone");
 }
 
 console.log("\n## D. The link preview of /d/<code>");
@@ -987,6 +1023,73 @@ if (BASE && on) {
       chk(!v.asked.some((a) => /\/duels\/(waiting|record)/.test(a)), "and the service is not asked for what waits or the record", v.asked.join(", "));
       await v.ctx.close();
     }
+  }
+
+  /* ---- R. Duel on a quote with a board of its own (release 500; D9) ---- */
+  console.log("\n## R. A browser: Duel on a quote's results card");
+  {
+    const ME = "SwiftWren204", FRIEND = "CedarHeron219", NEW = "QUOT-2345";
+    const quote = (await import(join(ROOT, "src/assets/js/engine/ranked-quotes.js"))).default.medium[0];
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", permissions: ["clipboard-read", "clipboard-write"] });
+    const page = await ctx.newPage();
+    const asked = [];
+    const errors = [];
+    let openBody = null, friendBody = null, navigated = 0;
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("framenavigated", (f) => { if (f === page.mainFrame()) navigated++; });
+    await page.route((u) => API && u.href.startsWith(API), async (route) => {
+      const req = route.request();
+      const u = new URL(req.url());
+      asked.push(`${req.method()} ${u.pathname}`);
+      const send = (status, body) => route.fulfill({ status, contentType: "application/json", headers: { "Access-Control-Allow-Origin": BASE, "Access-Control-Allow-Credentials": "true" }, body: JSON.stringify(body) });
+      if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: { "Access-Control-Allow-Origin": BASE, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE" } });
+      if (u.pathname === "/auth/me") return send(200, { user: { id: "u-1", handle: ME }, expiresAt: new Date(Date.now() + 864e5).toISOString() });
+      if (u.pathname === "/friends") return send(200, { following: [{ handle: FRIEND, mutual: true, public: false, pic: null }], followers: [] });
+      /* The service knows the quote's board. */
+      if (req.method() === "GET" && u.pathname === `/lb/${quote.id}`) return send(200, { board: quote.id, entries: [] });
+      const ends = new Date(Date.now() + 7 * 864e5).toISOString();
+      if (req.method() === "POST" && u.pathname === "/duels/open") { openBody = JSON.parse(req.postData() || "{}"); return send(200, { code: NEW, board: quote.id, seed: 0, endsAt: ends, made: true }); }
+      if (req.method() === "POST" && u.pathname === "/duels") { friendBody = JSON.parse(req.postData() || "{}"); return send(200, { id: "FriendDuel43", board: quote.id, seed: 0, endsAt: ends, handicap: false, made: true }); }
+      return send(404, { error: "not_found", message: "Not here." });
+    });
+    await page.addInitScript((me) => { try { localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u-1", handle: me }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })); } catch {} }, ME);
+    const surface = () => page.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("").trim());
+    await page.goto(`${BASE}/practice/?mode=quote&qid=${encodeURIComponent(quote.id)}`, { waitUntil: "load" });
+    await page.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
+    const typed = await surface();
+    chk(typed === quote.text, "the quote's own text is what is typed", typed.slice(0, 60));
+    await page.click(".tt-stage").catch(() => {});
+    /* Gaps spread as a hand's do (the Worker refuses a narrow band). */
+    for (const ch of typed) await page.keyboard.type(ch, { delay: 70 + Math.floor(Math.random() * 180) });
+    await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 });
+    await page.waitForSelector("#tt-results #tt-duel", { timeout: 15000 }).catch(() => {});
+    const btn = await page.evaluate(() => {
+      const b = document.querySelector("#tt-results #tt-duel");
+      return b ? { label: b.getAttribute("aria-label"), inRow: !!b.closest(".results__actions"), inMore: !!document.querySelector("#tt-card-menu #tt-duel"), icon: !!b.querySelector("svg") } : null;
+    });
+    chk(!!btn && btn.label === "Duel" && btn.inRow && !btn.inMore && btn.icon, "the card of a quote with a board has Duel, with the swords, in the quiet row", JSON.stringify(btn));
+    await page.click("#tt-duel");
+    await page.waitForSelector("#duel-sheet[open]", { timeout: 10000 });
+    await page.waitForSelector(`#duel-sheet [data-handle="${FRIEND}"]`, { timeout: 10000 });
+    const sheet = await page.evaluate(() => {
+      const d = document.getElementById("duel-sheet");
+      return { test: d.querySelector("#duel-sheet-test").textContent, rows: [...d.querySelectorAll(".glist__row")].map((r) => r.textContent.trim().replace(/\s+/g, " ")), over: d.scrollWidth > d.clientWidth + 1 };
+    });
+    chk(/^This run: (this quote|a quote by .+), \d+(\.\d+)? wpm$/.test(sheet.test) && !/\bwords\b/.test(sheet.test), "the sheet names the quote and the speed, and says no number of words", sheet.test);
+    chk(sheet.rows[0] === "Anyone with the link" && sheet.rows.includes("All friends") && !sheet.rows.some((r) => /best of three|handicap|words/i.test(r)) && !sheet.over, "it offers the link and the friends, no length, no best of three, nothing cut off at 390 px", JSON.stringify(sheet));
+    const nav0 = navigated;
+    await page.click("#duel-anyone");
+    await page.waitForFunction(() => !!document.getElementById("tt-open-share") && !document.getElementById("duel-sheet"), null, { timeout: 15000 });
+    chk(!!openBody && openBody.board === quote.id && typeof openBody.log === "string" && openBody.log.length > 10 && openBody.words === undefined && openBody.list === undefined, "Anyone with the link posts the quote's board and the log, and no words", JSON.stringify(openBody).slice(0, 120));
+    chk(navigated === nav0 && new URL(page.url()).pathname === "/practice/", "no second run: the page does not navigate", page.url());
+    await page.click("#tt-duel");
+    await page.waitForSelector("#duel-sheet[open]", { timeout: 10000 });
+    await page.waitForSelector(`#duel-sheet [data-handle="${FRIEND}"]`, { timeout: 10000 });
+    await page.click(`#duel-sheet [data-handle="${FRIEND}"]`);
+    await page.waitForSelector("#tt-duel-asked", { timeout: 15000 });
+    chk(!!friendBody && friendBody.to === FRIEND && friendBody.board === quote.id && friendBody.log === openBody.log && friendBody.words === undefined, "a friend's row posts the same with the codename", JSON.stringify(friendBody).slice(0, 120));
+    chk(!errors.length, "no page errors", errors.join(" | "));
+    await ctx.close();
   }
 
   await browser.close();

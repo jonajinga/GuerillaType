@@ -926,7 +926,7 @@ async function paintOpenDuel(handle) {
     row.className = "glist__row";
     row.href = `/d/${encodeURIComponent(d.code)}`;
     row.innerHTML = '<span class="glist__label">Open duel</span><span class="glist__value"></span>';
-    row.lastChild.textContent = `${units.speedText(Number(d.wpm) || 0, units.speedUnit())} \u00b7 ${Number(d.words) || 25} words`;
+    row.lastChild.textContent = `${units.speedText(Number(d.wpm) || 0, units.speedUnit())} \u00b7 ${d.quote ? "a quote" : `${Number(d.words) || 25} words`}`;
     rows.append(row);
     box.append(rows);
     anchor.after(box);
