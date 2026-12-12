@@ -401,3 +401,11 @@ Build sessions: Today's picks session_019d7yQyFvM8roDwpWsP9mWc, Shop items sessi
 - 433's first deploy failed at the upload step after a 33-minute build; retried at 05:37.
 - Coach C2 (task/coach-c2, 1ff1104f8): write the coach-plan calm ceilings at merge, at the measured values; the session's permission check refuses to.
 - Ready and queued: Your texts 1 (b97a7810), plain names (50788333), Coach C2.
+
+### December 12, 08:25 UTC
+
+- Live: 433 (deploy e64ab1b34, on retry after a failed upload), 434 and 435 (ccec01e7d).
+- task/train-436 holds 436 Motion feel, 437 Motion page change, 438 Sitemap and Site stats names, 439 Coach plan (coach-plan ceilings written), 440 Today T1, 441 and 442 Your texts 1 and 2. Full release check running (/tmp/train436.log); gate fixes for 433's moved lists committed (songs, letters-myths, wikipedia, dictionary, dialogue).
+- Motion faults sent to the Motion session (task/motion-fix from train-436): view-transition "Page already revealed" errors; menu-coverage G 220 ms vs 350 ms. If slow, ship 438 to 442 without 436 and 437.
+- Still to merge into later trains: coach-c2 fix 29c44e588 (settings-pages), C3 f3db1be09 (Worker vars COACH_*; calm raises Profile and data +3, privacy 1440 +3, coach-plan words), Today T2 b9d7665b (never-featured rhyme approved), Texts 3 42cda23b, back-to-2D speed fix c8020b5a8, D9 4a3459932, D10 74d7d6436 (migration 0093), L1 c614da9c3 (migration 0092, RACE_ROOM binding, live-v1, LIVE_ON "0"), Shop A to F (after back-to-2D; F's two choices decided as recommended).
+- Decisions today: request count left to the coordinator (owner); never-featured rhyme; Shop looks drawn large; flag finder unchanged; preview builds were already off.
