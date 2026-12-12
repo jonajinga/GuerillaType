@@ -154,6 +154,10 @@ export const PAGES = [
   { slug: "ranks", url: "/ranks/", builds: BOTH },
   /* The Coach (release 408): the new visitor's page, which says how many runs it needs. */
   { slug: "coach", url: "/coach/", builds: BOTH },
+  /* The Coach with a history that has findings (release C2): the page makes
+     the week's plan on this first visit, so it holds "Working on", the
+     findings and the plan with its button and steps. */
+  { slug: "coach-plan", url: "/coach/", builds: BOTH, seed: "coach", wait: ".coach-step-row" },
   /* The four reports of release 30 (plans/boards.md, S1 to S9), each as a
      new visitor opens it by its address. */
   { slug: "stats-errors", url: "/stats/#errors", builds: BOTH },
