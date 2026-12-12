@@ -496,6 +496,8 @@ Each inside the accounts build's condition, and each pinned by the privacy page'
 | L8 | `RaceQueue`: open races matched by speed (outline below). | Yes |
 | L9 | Camp relay and class races. Not planned here. | |
 
+L1 is built as release 502 with `LIVE_ON` "0" (December 12, 2026): the room, its routes, the message shapes, the limits, migration 0091 for B14's two D1 tables, the Worker tests and the node half of `check-live`. The two-browser half of B18 comes with L2.
+
 ### B20. In outline: the live inbox and presence (L6, L7)
 
 - One `UserHub` for each account. A signed-in page that shows the inbox's count, Friends or Duels opens one socket to it. Other pages do not, which keeps the count of sockets near the number of people who are looking at something live.

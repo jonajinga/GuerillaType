@@ -17,6 +17,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 502: The race room, in the service and switched off (2026-12-12)
+
+L1 of live races (`plans/duels-and-live-races.md`, Part B, B19). A visitor sees nothing: every `/live/` address answers as an unknown address while `LIVE_ON` is "0", which is how it ships.
+
+- `RaceRoom` (`workers/api/src/live/room.ts`), a Durable Object for each race, named by the duel's code, on the Hibernation API with its own SQLite (`seat`, `race`, and small `mute` and `hide` tables). It holds seats, watchers (20 at most), the state (lobby, countdown, racing, finished) and the results; positions stay in memory. No timer: the countdown is a time in `start`, and the one alarm closes a lobby after 15 minutes, ends a race at its clock plus 30 seconds, and clears the room 10 minutes after the end.
+- Results come only from the replay: the Worker runs `checkedRun` and tells the room by one call (`submit`), and the room adds its own check, a log that claims two seconds less than the room saw pass is refused (B8). A run the replay refuses is listed last as not counted. Positions move cursors and decide nothing.
+- The messages of B12 as one plain module the Worker and, from L2, the browser share (`src/assets/js/live/messages.js`): strict shapes, a phrase is its number in `social/phrases.js`, never text. Over 256 bytes closes at once; over 4 a second or a bad shape is dropped, and the third closes (B8).
+- Routes under `/live/` (`workers/api/src/live/routes.ts`): make a room, the socket, the page's facts, the run, and a guest's signed token (two hours, one room). A blocked pair is hidden from each other in the room; the maker's block answers "not open".
+- Limits in `workers/api/src/live/limits.ts`, one place for every number of B11. The three daily counts are vars (`LIVE_ROOMS_DAILY`, `LIVE_RACES_DAILY`, `LIVE_GUEST_DAILY`) in the table the other daily limits use.
+- D1 migration 0091: `live_races` and `live_race_runs` (the numbers the replay gave and the kept log, for the replay of B4a), swept after 30 days.
+- Gate `npm run live` (`scripts/check-live.mjs`), node only until L2 adds the two browsers; Worker tests in `workers/api/test/live.test.ts`. No What's new entry, since nothing shows; 502 is on `NO_ENTRY` in `scripts/check-changelog.mjs`.
+- To switch on, at ship: the `wrangler.jsonc` changes (the `RACE_ROOM` binding, the `live-v1` migration tag, the vars) deploy with the service and migration 0091 applies with it; `LIVE_ON` stays "0" until L2.
+
 ## Release 433: Everything in one place, for every section (2026-12-12)
 
 The owner, December 11, 2026: "The pages that hold 'Everything in Library' etc. are not full and complete. ... These pages should be exhaustive yet useable, offering easy and well organized choices", and "For mobile be sure to have the Everything in links lead to a page".

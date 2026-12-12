@@ -23,6 +23,10 @@ export default defineConfig({
           GOOGLE_CLIENT_SECRET: "test-google-secret",
           GITHUB_CLIENT_ID: "test-github-id",
           GITHUB_CLIENT_SECRET: "test-github-secret",
+          // wrangler.jsonc ships LIVE_ON "0" (release 502); the live races'
+          // tests need the rooms open. The one test of the off switch
+          // passes its own env.
+          LIVE_ON: "1",
         },
       },
     }),

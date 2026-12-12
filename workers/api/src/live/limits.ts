@@ -1,0 +1,87 @@
+import { HttpError } from "../http.js";
+import { sha256Hex } from "../crypto.js";
+import { today } from "../help/limits.js";
+import type { Env } from "../env.js";
+
+/* Live races' limits (plans/duels-and-live-races.md, B11). Every number
+   the plan gives is here, and nowhere else: the room, the routes and the
+   tests read these names.
+
+   The three daily counts are vars in wrangler.jsonc (LIVE_ROOMS_DAILY,
+   LIVE_RACES_DAILY, LIVE_GUEST_DAILY), moved without a release as the
+   guide's and the chat's are. They live in help_counts, the table the
+   other daily limits use (B14), under the kinds "live_room", "live_race"
+   and "live_guest". */
+
+export const SEATS_DUEL = 2;
+export const SEATS_GROUP = 8;
+export const WATCHERS = 20;
+/* A lobby with one person in it closes after 15 minutes. */
+export const LOBBY_ALONE_MS = 15 * 60_000;
+/* A race's clock: the time the text takes at 20 wpm, plus 15 seconds. */
+export const CLOCK_WPM = 20;
+export const CLOCK_EXTRA_MS = 15_000;
+export const raceClockMs = (textChars: number): number => Math.ceil((textChars / 5 / CLOCK_WPM) * 60_000) + CLOCK_EXTRA_MS;
+/* B6: a finished run counts if it reaches the service before the room's
+   clock runs out plus 30 seconds, connected or not. */
+export const RUN_GRACE_MS = 30_000;
+/* B6: the browser tries for 30 seconds to take its seat back. The room
+   keeps a seat in a race for good; in a lobby it frees a seat whose person
+   has been gone longer than this, the next time anyone asks. */
+export const RECONNECT_GRACE_MS = 30_000;
+/* B5: five seconds from the call to the start. */
+export const COUNTDOWN_MS = 5_000;
+/* Messages from one socket: 4 a second; a message: 256 bytes. */
+export const MESSAGES_PER_SECOND = 4;
+export const MAX_FRAME_BYTES = 256;
+/* B8: a socket that misbehaves is closed at the third time. */
+export const STRIKES = 3;
+/* Phrases from one person: 1 every 3 seconds. */
+export const PHRASE_GAP_MS = 3_000;
+/* A room's own storage is cleared 10 minutes after the race ends. */
+export const CLEAR_AFTER_MS = 10 * 60_000;
+/* Results in D1: 30 days, as a duel's. */
+export const KEEP_DAYS = 30;
+/* B8: a log may claim up to two seconds less than the room saw pass. */
+export const TIME_ALLOWANCE_MS = 2_000;
+/* A guest's token is good for two hours, for one room (B13). */
+export const GUEST_TOKEN_MS = 2 * 3_600_000;
+
+export const DEFAULT_ROOMS = 30;
+export const DEFAULT_RACES = 100;
+export const DEFAULT_GUEST_ROOMS = 10;
+
+const num = (v: string | undefined, d: number) => {
+  const n = Number(v);
+  return v !== undefined && v !== "" && Number.isFinite(n) && n >= 0 ? Math.floor(n) : d;
+};
+export const liveCaps = (env: Env) => ({
+  rooms: num(env.LIVE_ROOMS_DAILY, DEFAULT_ROOMS),
+  races: num(env.LIVE_RACES_DAILY, DEFAULT_RACES),
+  guestRooms: num(env.LIVE_GUEST_DAILY, DEFAULT_GUEST_ROOMS),
+});
+
+/* The seats a kind of race has, and whether a count is allowed for it. */
+export const seatsFor = (kind: string): { min: number; max: number } =>
+  kind === "duel" ? { min: SEATS_DUEL, max: SEATS_DUEL } : { min: 2, max: SEATS_GROUP };
+
+/* B17: LIVE_ON "1" opens every room; anything else, or unset, closes them
+   all at once, as GUIDE_ON does for the guide. */
+export const liveOn = (env: Env): boolean => env.LIVE_ON === "1";
+
+export type DailyKind = "live_room" | "live_race" | "live_guest";
+
+/* One of a day's counts spent, or a refusal past its cap. Atomic: the
+   count rises only while under the cap, as chat/limits.ts spendMessage. */
+export async function spendDaily(env: Env, who: string, kind: DailyKind, cap: number, message: string): Promise<void> {
+  const r = cap > 0 ? await env.DB.prepare(
+    `INSERT INTO help_counts (day, who, kind, n) VALUES (?1, ?2, ?3, 1)
+     ON CONFLICT (day, who, kind) DO UPDATE SET n = n + 1 WHERE n < ?4
+     RETURNING n`,
+  ).bind(today(), who, kind, cap).first<{ n: number }>() : null;
+  if (!r) throw new HttpError(429, "daily_limit", message);
+}
+
+/* A signed-out browser is counted by its address, hashed, so the table
+   holds no address. */
+export const guestWho = async (address: string | null): Promise<string> => "g:" + (await sha256Hex("live-guest:" + (address || "anon"))).slice(0, 32);
