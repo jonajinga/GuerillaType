@@ -21,5 +21,6 @@ export const SHOTS = [
   { name: "lessons", url: "/lessons/", sizes: ["phone", "computer"] },
   { name: "games", url: "/games/", sizes: ["phone", "computer"] },
   { name: "library", url: "/library/", sizes: ["phone", "computer"], scale: { computer: 1.5 } },
+  { name: "tour", url: "/?tour", sizes: ["phone", "computer"], steps: [["waitFor", ".tour-card"], ["wait", 400]], chrome: true },
 ];
 export const inBuild = (shot, build) => (shot.builds || "both") === "both" || shot.builds === build;

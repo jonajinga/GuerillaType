@@ -759,7 +759,7 @@ for (const [route, sentence] of forThisBuild(SURVIVE)) {
 /* The FAQ is the guide's Questions and answers since 8 November 2026,
    and the about page its About this site. */
 const guideHtml = readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8");
-chk(/<h2 id="?faq"?[\s>]/.test(guideHtml) && /<h2 id="?about"?[\s>]/.test(guideHtml), "the guide has Questions and answers and About this site, by id");
+chk(/<h2 id="?faq"?[\s>]/.test(guideHtml) && /<h2 id="?who-it-is-for"?[\s>]/.test(guideHtml), "the guide has Questions and answers and Who it is for, by id");
 chk((pageText(GUIDE_ALL) || "").length > 60000, "the guide is a full page, not a stub", `${(pageText(GUIDE_ALL) || "").length} chars`);
 
 // ── F. the SVG share card is gone ───────────────────────────────────

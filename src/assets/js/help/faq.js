@@ -6,8 +6,8 @@
    box calm (the owner, December 10, 2026). check-guide holds
    that each address lands on a real heading of its page. */
 export const FAQ = Object.freeze([
-  { q: "Is it free?", url: "/guide/about/#free" },
-  { q: "Where do I start?", url: "/guide/new-to-touch-typing/#where-to-start" },
+  { q: "Is it free?", url: "/guide/free/" },
+  { q: "Where do I start?", url: "/guide/where-to-start/" },
   { q: "How do I turn off sounds?", url: "/guide/settings/#sound-settings" },
   { q: "Do I need an account?", url: "/guide/accounts/" },
 ]);

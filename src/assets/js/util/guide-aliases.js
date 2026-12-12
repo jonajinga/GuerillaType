@@ -60,4 +60,8 @@ export const GUIDE_ALIASES = {
      went with them. "character-report", "timeline-of-records" and
      "recent-runs" above lead where their parts went. */
   "keys-at-a-glance-and-per-finger-errors": "fingers-in-stats",
+  /* Start here (release W3): About this site and New to touch typing
+     became Who it is for and Where to start. */
+  "new-to-touch-typing": "where-to-start",
+  "about": "who-it-is-for",
 };

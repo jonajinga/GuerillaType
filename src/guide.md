@@ -39,8 +39,15 @@ crumbs:
 <script type="module" src="/assets/js/guide-tabs.js?v={{ cssVersion }}"></script>
 
 {% include "partials/guide/quick-start.md" %}
-{% include "partials/guide/about.md" %}
-{% include "partials/guide/new-to-touch-typing.md" %}
+{% include "partials/guide/take-the-tour.md" %}
+{% include "partials/guide/where-to-start.md" %}
+{% include "partials/guide/posture-and-the-keyboard.md" %}
+{% include "partials/guide/accuracy-before-speed.md" %}
+{% include "partials/guide/who-it-is-for.md" %}
+{% include "partials/guide/why-it-exists.md" %}
+{% include "partials/guide/free.md" %}
+{% include "partials/guide/accessibility.md" %}
+{% include "partials/guide/words-the-site-uses.md" %}
 {% include "partials/guide/practice-modes.md" %}
 {% include "partials/guide/dictation.md" %}
 {% include "partials/guide/dispatcher.md" %}
@@ -87,4 +94,3 @@ crumbs:
 {% include "partials/guide/privacy.md" %}
 {% include "partials/guide/troubleshooting.md" %}
 {% include "partials/guide/faq.md" %}
-{% include "partials/guide/where-to-go-next.md" %}
