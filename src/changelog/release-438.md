@@ -1,7 +1,7 @@
 ---
-release: 460
+release: 438
 date: 2026-12-12
-order: 488
+order: 466
 title: "Today shows its date, and the day is your own"
 labels: [library]
 ---
