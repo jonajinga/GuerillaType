@@ -498,6 +498,39 @@ export function parseRtf(src, filename = "") {
 export const UNREADABLE = (what) =>
   `This ${what} could not be read; it may be damaged. Save it again from the app that made it, or paste the text instead.`;
 
+/* A file refused for its size before a byte of it is read.
+
+   A file used to be read whole into memory first, whatever its size,
+   and only then looked at. Two limits, both in bytes of the file:
+
+     text   a file of words alone (plain text, Markdown, RTF, a web
+            page). One text keeps 12 million characters, and no
+            encoding spends more than 4 bytes on one, so a file past
+            48 MB cannot hold a text that fits.
+     other  everything else (PDF, EPUB, Word, OpenDocument), whose
+            size is mostly fonts and pictures. Past 100 MB the browser
+            runs out of memory on a phone before the text is found.
+
+   Told apart by the name and the type the browser gives, since the
+   first bytes have not been read yet. Returns the sentence to show, or
+   "" for a file small enough to read. A megabyte here is a million
+   bytes, as file managers count it. */
+export const FILE_LIMITS = Object.freeze({ text: 48 * 1000 * 1000, other: 100 * 1000 * 1000 });
+const TEXT_FILE = /\.(txt|text|md|markdown|rtf|html?|xhtml)$/i;
+const megabytes = (n) => {
+  const mb = n / 1e6;
+  return (mb >= 100 ? Math.round(mb) : Math.round(mb * 10) / 10).toLocaleString("en-US");
+};
+export function fileTooLarge(name, type, size) {
+  const bytes = Number(size) || 0;
+  const text = TEXT_FILE.test(String(name || "")) || /^text\//i.test(String(type || ""));
+  const limit = text ? FILE_LIMITS.text : FILE_LIMITS.other;
+  if (bytes <= limit) return "";
+  return text
+    ? `This file is ${megabytes(bytes)} MB, and a text file over ${megabytes(limit)} MB holds more than one text can keep. Split it into smaller files, or paste the part you want.`
+    : `This file is ${megabytes(bytes)} MB, and the largest file this page can read is ${megabytes(limit)} MB. Save the part you want as a smaller file, or paste the text instead.`;
+}
+
 /* What to say about a file that is not text at all, by what it is. */
 export function notTextMessage(kind) {
   if (kind === "image") return "This is a picture, not a text. If it is a photo of a page, turn it into text with a text-recognition (OCR) app first, then add the text here.";

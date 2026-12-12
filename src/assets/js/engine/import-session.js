@@ -23,7 +23,7 @@
    Nothing here reads or writes anything but the one IndexedDB record a
    save asks for. */
 import { extract, compose } from "./import-prep.js";
-import { clipToSentence, chunk } from "./custom-text.js";
+import { clipToSentence, chunk, countWords } from "./custom-text.js";
 import { buildChapters, PARAS_PER_PAGE } from "./chapter-detect.js";
 import { putSegments } from "./custom-store.js";
 
@@ -45,6 +45,8 @@ function summary(rec, token) {
     perText: rec.perText,
     clean: rec.clean,
     bodyLength: rec.body.length,
+    // Counted here, where the body is, for the text's card.
+    words: countWords(rec.body),
     contentLength: rec.content.length,
     truncatedFrom: rec.truncatedFrom,
     segCount: rec.segments.length,

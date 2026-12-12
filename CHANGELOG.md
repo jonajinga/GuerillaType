@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 480: Your texts, kept more safely (2026-12-12)
+
+Release 1 of plans/your-texts.md (findings 6 and 24 to 28). Placeholder number, set at ship. No stored data changes shape: a record gains `words`, and one new key, `tt:custom-ownerless`.
+
+- Checked writes (`engine/custom-text.js`): `renameSaved`, `setPlayConfig`, `togglePinAsLesson`, `deleteSaved` and `setSegProgress` answer `false` when the browser refuses the write to the list of texts; each used to report success whatever happened. The page says `notKept(...)` ("The new title was not kept. This browser would not save it, ...") and leaves the card as stored; the word test does not start on a setup that was not kept; the practice page says once that the place was not kept. `deleteSaved` writes the list first and deletes the body only when the list took it, so a refused delete can no longer leave a text that opens empty.
+- Ids: `newTextId()` gives "c_" and twelve letters or digits from the browser's random source and never one already on the list (it was six characters from Math.random with no check). The account service's pattern already takes 4 to 24, so nothing changes there.
+- Ownerless bodies: `sweepOwnerless()` runs when /custom/ opens. A body no text owns is deleted on the second look, a day or more after the first (`tt:custom-ownerless` holds the first sighting), because a save writes the body before the list, here and in `sync/keep.js`, and a sweep in another tab must not take a body between those two writes. If the note cannot be written, nothing is deleted.
+- Size before reading: `fileTooLarge()` in `engine/import-formats.js` refuses a text file over 48 MB (12 million characters at 4 bytes each, the most any encoding spends) and any other file over 100 MB, from the size the browser reports, before `arrayBuffer()` is called.
+- `keepStorage()` in `engine/custom-store.js` calls `navigator.storage.persist()` after a save and after keeping the sample, never on a visit, since one browser answers by asking the person.
+- Words for KB: the card's size line is the text's words (`words` on the record, counted by the import worker for a new text and by `fillWordCounts()` once for an older one, with the counter the import preview uses). The trimmed-save message gives characters. The guide's two "KB" figures are characters now, and it names the file limits and the request to keep storage.
+- Gates: `custom-storage-branches` gains sections 6 to 10 (ids, refused writes, the sweep's two looks, the size refusal with not one byte read, the storage request) and the word count on a migrated text; `custom-card` section A reads "141,107 words".
+
 ## Release 432: The Supply Depot sells, and Your cache keeps (2026-12-12)
 
 Release two of plans/back-to-2d.md. The owner, December 11, 2026: "I don't want what someone owns to be shown in the supply depot." The one exception is the owner's own: the try-on picture still wears what the person wears. Placeholder number, set at ship.
