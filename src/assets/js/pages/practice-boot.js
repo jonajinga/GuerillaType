@@ -121,7 +121,7 @@ import { paintView, startMemory, needsWordMarks, mountModsDialog, paintModsButto
    handleFinish waits for them in the rare case that a run ends first.
    The custom-text store (engine/custom-text.js) loads with them, and at
    once for a text of your own, which needs it to draw anything. */
-let recordSession, recheckAchievements, achievementsPassing, achievementsQuietHtml, mountRunDetail, xpResultHtml, xpTallyTip, levelPercent, mountRunTags, mountQuoteMarks,
+let recordSession, recheckAchievements, achievementsPassing, achievementsQuietHtml, mountRunDetail, xpEarnedFigure, xpTallyTip, levelPercent, mountRunTags, mountQuoteMarks,
   achievementById, achievementsCount, wireResultShare, setRunCard, isOwnTextOf, textHash, saveRunReplay, skillMod, skillRef;
 let lateLoaded = false;
 let lateLoading = null;
@@ -146,7 +146,7 @@ function loadLate() {
       for (const l of skillLangs()) skillRef.loadReference(l);
       ({ recordSession, recheckAchievements } = rec);
       ({ mountRunDetail } = detail);
-      ({ xpResultHtml, xpTallyTip, levelPercent } = xp);
+      ({ xpEarnedFigure, xpTallyTip, levelPercent } = xp);
       ({ mountRunTags, mountQuoteMarks } = marks);
       achievementById = ach.byId;
       achievementsPassing = ach.passing;
@@ -435,7 +435,7 @@ import { wordEffectOf, wordEffectOnOf } from "../engine/word-effects.js";
 import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.js";
 import { reviewStore } from "../dictionary-review.js";
 import { missionRowsHtml } from "../util/results-missions.js";
-import { RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, menuItemHtml, moreMenuHtml, detailRowHtml, sectionHtml, missedWordsHtml, partsHtml, earnedStackNode } from "../util/results-card-view.js";
+import { RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, menuItemHtml, moreMenuHtml, detailRowHtml, sectionHtml, missedCountHtml, figureHtml, partsHtml, earnedStackNode } from "../util/results-card-view.js";
 import { runCoaching } from "../engine/coach/run.js";
 import { doneIds as missionsDone, freshIds, missionSnap, moves as missionMoves, faceNotes } from "../engine/missions.js";
 import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, bankStamp, REWARDS } from "../engine/depot.js";
@@ -6590,7 +6590,6 @@ function renderResults(r) {
   const fixedText = leftNow == null ? "" : `${(errs - leftNow).toLocaleString("en-US")} fixed`;
   const detailRow = detailRowHtml;
   const hasPerWord = r.perWordWpm && r.perWordWpm.length >= 2;
-  const xpHtml = r.failed || r._notSaved ? "" : xpResultHtml(meta.xp, { suspect: !!r.suspect });
   const detailsOpen = resultDetailsOpen();
   const credits = sourceCreditLines();
   /* A riddle's answer, once the riddle is typed to its end (notes/rhymes.md). */
@@ -6657,9 +6656,14 @@ function renderResults(r) {
       ? ((getActive() || profile || {}).sessions || []).find((x) => x && x.id === r._sessionId) : null;
     if (rec) coachItems = runCoaching(rec, getActive() || profile, { unit: unitNow, runKeys: weak.map((k) => ({ k: k.ch, ms: k.ms, n: k.n, missed: k.missed })) });
   } catch { coachItems = []; }
+  /* XP in Earned (the owner, December 12, 2026): a rise is its tally
+     above; any other outcome is one row, a short figure with the words
+     in its tooltip, so XP is said once and only here. */
+  const xpFigure = earnedOk && !xpUp && xpEarnedFigure ? xpEarnedFigure(xpMeta) : null;
+  const xpRow = xpFigure ? detailRow("XP", figureHtml(xpFigure.value, xpFigure.tip), `id="results-xp-said"`) : "";
   const sectionRows = {
     coaching: coachItems.length ? [`<div class="results__row results__row--wide"><div class="results__row-body">${coachingHtml(coachItems)}</div></div>`] : [],
-    earned: [tallies],
+    earned: [tallies, xpRow],
     /* Release 350: a row for each mission task this run moved, and
        nothing at all (no section) when it moved none. */
     missions: earnedOk && r._missionMoves && r._missionMoves.rows.length ? [missionRowsHtml({ rows: r._missionMoves.rows, arrow: ICONS.next })] : [],
@@ -6669,6 +6673,10 @@ function renderResults(r) {
             <div class="results__metric" data-measure="errors"><span class="results__value">${errs.toLocaleString("en-US")}</span> <span class="results__label">${errs === 1 ? "mistake" : "mistakes"}</span>${fixedText ? `<span class="visually-hidden">,</span> <span class="results__fixed" id="tt-mistakes-fixed">${htmlEscape(fixedText)}</span>` : ""}</div>
           </div>`, `id="results-errors-row" data-errors-row`),
       lettersCard.detail ? detailRow("Letters", lettersCard.detail, `id="results-letters-row"`) : "",
+      /* Missed words (the owner, December 12, 2026: "missed words
+         belongs in the word section"), filled once the run is measured;
+         the word rows under it mark each one in place. */
+      detailRow("Missed words", "", `id="results-missed-row" hidden`),
       detailRow("Characters", `<div id="results-chars"></div>`, `id="results-chars-row" hidden`),
       detailRow("Each word", `
           ${hasPerWord ? `<div class="results__words-chart" role="img" aria-label="Your speed, word by word"><svg id="results-wpm-chart" class="chart__svg"></svg></div>` : ""}
@@ -6734,7 +6742,6 @@ function renderResults(r) {
     ${r._drill ? `<p class="results__challenge ${r._drill.done ? "results__challenge--pass" : "results__challenge--fail"}">${r._drill.done ? ICONS.check + "Drill done" : ICONS.x + "Drill not done yet: " + htmlEscape((r._drill.reasons || []).join("; "))}</p>` : ""}
     ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape(inUnit((r._challenge.reasons || []).join("; "), unitNow))}</p>` : ""}
     ${partsHtml({
-      xpHtml: xpHtml.replace(' id="tt-xp"', ""),
       actions: row,
       afterActions: `${r._assembly ? `<p class="results__assembly" id="tt-assembly">Idea or problem? <a href="/board/">Feedback</a></p>` : ""}
     ${r._quietAchievements > 0 && achievementsQuietHtml ? `<p class="results__note" id="tt-ach-quiet" data-count="${Number(r._quietAchievements)}">${achievementsQuietHtml(Number(r._quietAchievements))}</p>` : ""}`,
@@ -6767,7 +6774,6 @@ function renderResults(r) {
       xp: xpKnown ? { value: Math.round(Number(xp.xp)).toLocaleString("en-US"), label: "XP", tip: xp.change == null || !Math.round(xp.change) ? "" : `${xp.change > 0 ? "Up" : "Down"} ${Math.abs(Math.round(xp.change)).toLocaleString("en-US")}` } : null,
     },
     pbHtml: prBadge,
-    xpHtml: xpHtml.replace(' id="tt-xp"', ""),
     /* What the run was, in one short line over the speed, with the
        personal best beside it (util/results-layout.js, headHtml); the
        quiet lines under the numbers are added to metaHtml as they come. */
@@ -6944,15 +6950,16 @@ function renderResults(r) {
       watch.observe(slot);
     }
   }
-  /* Missed words: each word this run had a wrong key in, once, in the
-     order typed (engine/metrics.js, analyseRun). */
-  const missedBox = document.getElementById("tt-missed-words");
-  if (missedBox && detail && Array.isArray(detail.words)) {
+  /* Missed words: how many of the run's words had a wrong key, as 4/15,
+     and each such word once, in the order typed, in the tooltip
+     (engine/metrics.js, analyseRun). */
+  const missedRow = document.getElementById("results-missed-row");
+  if (missedRow && detail && Array.isArray(detail.words) && detail.words.length) {
     const seen = new Set();
-    const list = detail.words.filter((w) => w.errors > 0 && w.word && !seen.has(w.word) && seen.add(w.word)).map((w) => w.word);
-    const SHOWN = 30;
-    missedBox.innerHTML = missedWordsHtml(list);
-    missedBox.hidden = false;
+    const typed = detail.words.filter((w) => w && w.word);
+    const list = typed.filter((w) => w.errors > 0 && !seen.has(w.word) && seen.add(w.word)).map((w) => w.word);
+    missedRow.querySelector(".results__row-body").innerHTML = missedCountHtml(list, typed.filter((w) => w.errors > 0).length, typed.length);
+    missedRow.hidden = false;
     resultsEl._card.missed = list;
   }
   /* The run card (release 94; share/share.js setRunCard): the numbers
@@ -7373,7 +7380,7 @@ window.ttCardPreview = () => {
   const body = resultsEl.querySelector("#results-detail");
   let sectionsHtml = "";
   if (body) { const copy = body.cloneNode(true); copy.querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open")); sectionsHtml = copy.innerHTML; }
-  return { measures: c.measures, pbHtml: c.pbHtml, xpHtml: c.xpHtml, missed: c.missed || null, leadHtml: (c.leadHtml || "").replace(/ id="[^"]*"/g, ""), metaHtml: (c.metaHtml + (c.lateHtml || "")).replace(/ id="[^"]*"/g, ""), coins: c.coins || null, sectionsHtml, run: c.run || null };
+  return { measures: c.measures, pbHtml: c.pbHtml, missed: c.missed || null, leadHtml: (c.leadHtml || "").replace(/ id="[^"]*"/g, ""), metaHtml: (c.metaHtml + (c.lateHtml || "")).replace(/ id="[^"]*"/g, ""), coins: c.coins || null, sectionsHtml, run: c.run || null };
 };
 
 /* What a run was, in words, for the line over the speed on its card

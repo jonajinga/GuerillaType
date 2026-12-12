@@ -36,11 +36,16 @@ import { Analytics } from "../analytics.js";
 /* The parts, in the order of the owner's list. Five are numbers: each
    is shown in the top row when it is one of the top row's measures, and
    otherwise in a row of smaller numbers at its own place. */
-export const PARTS = ["speed", "accuracy", "raw", "consistency", "time", "xp", "pb", "missed", "details", "actions"];
+/* XP change and Missed words were parts until the owner's word of
+   December 12, 2026 ("XP belongs in the earned section of the results
+   card and missed words belongs in the word section"): XP is now a row
+   of Earned and Missed words a row of Words, in More about this run.
+   A stored layout that names them reads without them (readParts). */
+export const PARTS = ["speed", "accuracy", "raw", "consistency", "time", "pb", "details", "actions"];
 export const NUMBER_PARTS = new Set(["speed", "accuracy", "raw", "consistency", "time"]);
 export const PART_NAMES = {
   speed: "Speed", accuracy: "Accuracy", raw: "Raw speed", consistency: "Consistency", time: "Time",
-  xp: "XP change", pb: "Personal best", missed: "Missed words", details: "Details", actions: "Actions",
+  pb: "Personal best", details: "Details", actions: "Actions",
 };
 /* Every measure the top row can show. */
 export const MEASURES = ["speed", "cpm", "accuracy", "raw", "consistency", "errors", "time", "xp"];
@@ -63,22 +68,22 @@ const parts = (order, off) => order.map((id) => ({ id, on: !off.includes(id) }))
    (Details). Release 201 (the owner's approval of 28 November 2026):
    time takes mistakes' place under the speed, and Mistakes is the first
    row of Details. The time typed today shows in small text under the
-   time, in every layout (release 346); consistency and XP stay in
-   Details, as they were. */
-const STANDARD_ORDER = ["pb", "speed", "accuracy", "raw", "time", "actions", "consistency", "xp", "missed", "details"];
+   time, in every layout (release 346); consistency stays in Details,
+   and XP is in its Earned section. */
+const STANDARD_ORDER = ["pb", "speed", "accuracy", "raw", "time", "actions", "consistency", "details"];
 const LAYOUTS = {
   standard: {
-    parts: parts(STANDARD_ORDER, ["consistency", "xp", "missed"]),
+    parts: parts(STANDARD_ORDER, ["consistency"]),
     head: ["speed", "accuracy", "raw", "time"],
     chart: { ...DEFAULT_CHART },
   },
   minimal: {
-    parts: parts(STANDARD_ORDER, ["time", "raw", "consistency", "xp", "missed", "details"]),
+    parts: parts(STANDARD_ORDER, ["time", "raw", "consistency", "details"]),
     head: ["speed", "accuracy", "", ""],
     chart: { ...DEFAULT_CHART },
   },
   everything: {
-    parts: parts(["pb", "speed", "accuracy", "time", "raw", "consistency", "xp", "missed", "actions", "details"], []),
+    parts: parts(["pb", "speed", "accuracy", "time", "raw", "consistency", "actions", "details"], []),
     head: ["speed", "accuracy", "time", "errors"],
     chart: { ...DEFAULT_CHART },
   },
@@ -293,8 +298,8 @@ function headHtml(layout, data, pbInHead) {
 }
 
 /* Lay a drawn card out. `card` holds `.results__head` and
-   `.results__parts`, whose children carry data-part (the chart, xp,
-   missed, details, actions); the numbers and the personal best are made
+   `.results__parts`, whose children carry data-part (details,
+   actions); the numbers and the personal best are made
    here from `data` ({ measures, pbHtml, leadHtml, metaHtml }). A hidden part is
    kept, marked data-off, so its buttons still answer (Enter presses the
    first action whether the actions show or not) and the replay and
@@ -385,10 +390,6 @@ export function arrangeCard(card, layout, data) {
   if (layout.chart.height !== "medium") card.setAttribute("data-chart-height", layout.chart.height); else card.removeAttribute("data-chart-height");
   /* Mistakes is the first row of Details, unless the top row shows it. */
   card.querySelectorAll("[data-errors-row]").forEach((el) => { el.hidden = inHead.has("errors"); });
-  /* The XP gain is said once: by the earned row under the numbers when
-     it shows the XP, and then not again by the XP change part
-     (results-card.css). */
-  card.toggleAttribute("data-earned-xp", !!head.querySelector('[data-earned="compass"]'));
   card.dataset.layout = layout.preset;
 }
 /* What the chart is drawn with (stats/run-detail.js, mountRunDetail):
