@@ -7,12 +7,12 @@ These settings are for screen readers, speech and the keyboard, and they link to
 | Setting | What it does | Told in |
 |---|---|---|
 | **[Read the test aloud](/settings/accessibility/#pref-readAloud)** | Sets what a screen reader says while you type. The start and the end of a test are always said, and your speed is never read out during it. | [Accessibility](/guide/accessibility/) |
-| **[Read aloud while you type](/settings/accessibility/#pref-speech)** | Has your browser read the text aloud as you type, in a voice installed on your device, so nothing you type leaves it. A screen reader is then told only when a test starts and ends. | [Accessibility](/guide/accessibility/) |
+| **[Read aloud while you type](/settings/accessibility/#pref-speech)** | Has your browser read the text aloud as you type, in a voice installed on your device, so nothing you type leaves it. A screen reader is then told only when a test starts and ends, so the words, the keys and, if you chose every mistake under Read the test aloud, the mistakes come from the browser's voice. It works on the practice page: tests, lessons, drills, quotes, books and your texts. It can read each word as you reach it; each key and the finger that types it ("f, left index"), in lessons and drills only or in every test; or each sentence before you type it. A word list has no sentences, so it is read twelve words at a time. Pause, the end of a test, opening Settings or Stats over the page, and leaving the page all stop it. When your browser has no voice for a text's language, the page says so and the voice stays silent. Your browser may wait for your first key or tap before it speaks. To have the screen reader read everything, leave it off. | [Accessibility](/guide/accessibility/) |
 | **[Voice](/settings/accessibility/#pref-speechVoice)** | The voice, from those on your device for the language of your word list. Each language keeps its own choice. | [Accessibility](/guide/accessibility/) |
 | **[Speaking rate](/settings/accessibility/#pref-speechRate)** | How fast the voice speaks, from half its usual rate to twice it. | [Accessibility](/guide/accessibility/) |
 | **[Speaking volume](/settings/accessibility/#pref-speechVolume)** | The voice's volume, apart from the typing sounds. | [Accessibility](/guide/accessibility/) |
 
-**Hear a sample**, under these rows, plays a short sample in the voice you chose.
+**Hear a sample**, under these rows, plays a short sample in the voice you chose. Only voices that run on your device are offered.
 
 ### Shortcuts and motion
 
