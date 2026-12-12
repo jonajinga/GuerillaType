@@ -18,7 +18,9 @@
         (engine/popular-passages.js); it sends nothing while Count my
         visits is off. Only in the build with accounts (74.5 A). -#}
     {{ row.toggle("pref-countPassages", { checked: true }) }}
-    {#- The coach's field (release 433): on unless turned off; the build
+    {%- endif %}
+    {%- if site.accounts.enabled %}
+    {#- The coach's field (release 447): on unless turned off; the build
         with accounts only, where the account service answers it. -#}
     {{ row.toggle("pref-askCoach", { checked: true }) }}
     {%- endif %}
