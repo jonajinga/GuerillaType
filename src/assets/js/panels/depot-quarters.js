@@ -264,7 +264,8 @@ export function openQuarters(e, ctx, said = "") {
       /* A kind bought is lived in at once, every step kept. */
       if (e.what === "kind") chooseKind(e.id);
       /* In the Depot a thing bought leaves the shelf: say where it is. */
-      ctx.say(`Bought: ${square(e) ? low(e.name) : e.name}. It is in Your cache.`);
+      /* A thing's name is said in lower case; a kind or a style of quarters keeps its capital, though its card is now square too. */
+      ctx.say(`Bought: ${e.what === "thing" || e.what === "frame" || e.what === "home" ? low(e.name) : e.name}. It is in Your cache.`);
       if (ctx.changed) await ctx.changed();
       core.show({
         ...spec, state: "Bought", price: null, priceText: "", note: "", links: [], line: "It is in Your cache.",
