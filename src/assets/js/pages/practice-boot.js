@@ -690,6 +690,33 @@ if (!stage || !inputEl || !textEl || !hintEl || !resultsEl) {
 }
 
 const params = new URLSearchParams(location.search);
+/* A pick of the day's set (plans/todays-picks.md, T3): the Today page
+   names the pick in the address, pick=<day>.<slot> (today/marks.js).
+   The day's set is read once, here, so the end of the run can mark the
+   pick and the results card can offer the next one without waiting.
+   The run is taken for the pick only where this address is the one the
+   set gives that slot; any other address with the word in it marks
+   nothing. Loaded only for such an address, so a plain run pays
+   nothing for it. */
+let todayPick = null;
+if (params.get("pick")) {
+  Promise.all([import("../today/marks.js"), import("../today/set.js")]).then(async ([marks, set]) => {
+    const at = marks.parsePick(params.get("pick"));
+    if (!at) return;
+    const res = await fetch(set.monthFileOf(at.day), { headers: { accept: "application/json" } });
+    if (!res.ok) return;
+    const day = (await res.json())[set.dayOfMonth(at.day) - 1];
+    const picks = day && Array.isArray(day.p) ? day.p.filter(Boolean) : null;
+    if (!picks) return;
+    const hrefOf = (slot) => (slot === "daily" ? set.KINDS.daily.list : (picks.find((x) => x.s === slot) || {}).href);
+    const here = new URLSearchParams(location.search);
+    here.delete("pick");
+    const want = new URL(hrefOf(at.slot) || "/", location.origin);
+    const same = want.pathname === location.pathname && [...want.searchParams].every(([k, v]) => here.get(k) === v);
+    if (!same) return;
+    todayPick = { day: at.day, slot: at.slot, picks, marks, set, hrefOf };
+  }).catch(() => {});
+}
 const profile = getActive();
 const settings = profile.settings;
 
@@ -4733,6 +4760,15 @@ function handleFinish(result) {
      one place the person can learn that the run is gone. */
   result._notSaved = rec.saved === false;
   if (result._notSaved) result._autoAdvance = false;
+  /* A pick of the day's set, typed to its end and saved, is marked
+     (today/marks.js): its speed, kept with the profile as a run is. */
+  if (todayPick && !result._notSaved && !result.failed && (Number(result.endCursor) || 0) >= (Number(result.targetLen) || 0)) {
+    try {
+      const { marks, set, day, slot } = todayPick;
+      updateActive((p) => { marks.markPick(p, day, slot, result.wpm, set.dayKey(new Date())); return p; });
+      result._todayPick = { day, slot };
+    } catch (err) { console.warn("[today]", err); }
+  }
   /* File the keystroke log against this session, on this device only.
      Started here so it overlaps the bookkeeping below, and AWAITED
      before the card is drawn (see presentResults). Every failure
@@ -6338,6 +6374,27 @@ function renderResults(r) {
     return nextInCollection(entries, coll, at, back);
   }
 
+  /* A pick of the day's set (today/marks.js): the next pick of that
+     day not yet typed, in the page's order; after the last, the way
+     back to Today. Null for any other run. */
+  function todayStep() {
+    if (!todayPick) return null;
+    const { marks, set, day, hrefOf } = todayPick;
+    const next = marks.nextSlot(marks.marksOf(getActive() || profile, day));
+    const href = next && hrefOf(next);
+    if (!href) return { label: "Back to Today", href: "/today/", tip: "You have typed every pick of this day." };
+    const kind = next === "daily" ? set.KINDS.daily : set.KINDS[(todayPick.picks.find((x) => x.s === next) || {}).k];
+    return { label: "Next pick", href: marks.withPick(href, day, next), tip: `Type the next of the day's picks: ${kind ? kind.one : "the next one"}.` };
+  }
+  /* The whole text a pick is one paragraph of: a book, a story or a
+     speech (plans/todays-picks.md: the whole book and the whole speech
+     left the Today page's list for the pick's results card). */
+  function todayWhole() {
+    const pick = todayPick && todayPick.picks.find((x) => x.s === todayPick.slot);
+    const at = pick && { book: ["The whole book", "/library/", "Open the book this paragraph is from."], story: ["The whole story", "/stories/", "Open the story this paragraph is from."], speech: ["The whole speech", "/speeches/", "Open the speech on its own page."] }[pick.k];
+    return at ? { label: at[0], href: `${at[1]}${encodeURIComponent(pick.id)}/`, tip: at[2] } : null;
+  }
+
   function nextAction() {
     const fresh = (label, tip) => ({ icon: ICONS.next, label, tip, attrs: restartAttrs });
     const link = (label, href, tip) => ({ icon: ICONS.next, label, tip, href });
@@ -6457,7 +6514,16 @@ function renderResults(r) {
      the next page (the owner's request of 22 November 2026: a person
      can stop anywhere, so the button says Continue, not Next page). */
   const stoppedShort = (Number(r.endCursor) || 0) < (Number(r.targetLen) || 0) && (Number(r.endCursor) || 0) > 0;
-  if (state.bookSlug && !state._bookMissing) {
+  /* A pick of the day's set (today/marks.js), whatever its kind: the
+     next pick of that day, the same text again, and, after a paragraph
+     of a book, a story or a speech, the whole text in More. */
+  const pickStep = todayStep();
+  if (pickStep) {
+    row.push(wrap(ICONS.next, pickStep.label, { tag: "a", attrs: `id="tt-next-pick" href="${htmlEscape(pickStep.href)}"` }, pickStep.tip, true));
+    row.push(wrap(ICONS.repeat, "Repeat", { attrs: state.bookSlug ? `id="tt-repeat" ${restartAttrs}` : `id="tt-repeat" type="button" onclick="window.ttRepeat && window.ttRepeat()"` }, "Type this pick again from the start."));
+    const whole = todayWhole();
+    if (whole) more.push(moreBtn(whole.label, { attrs: `id="tt-today-whole" href="${htmlEscape(whole.href)}"` }, whole.tip));
+  } else if (state.bookSlug && !state._bookMissing) {
     // A book: the next page or paragraph, the same passage again, and
     // the chapter list in Details.
     const paraMode = state.bookPage == null;

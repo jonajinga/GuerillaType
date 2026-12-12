@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 462: Today marks what you have typed (2026-12-12)
+
+T3 of plans/todays-picks.md, "Marks and the button". The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- `src/assets/js/today/marks.js`: `profile.todayPicks`, one entry for a pick of a day, `"<day>.<slot>": { wpm, at }`, the speed of its fastest run. Marks of the last 35 days are kept. The page adds `pick=<day>.<slot>` to each row's address.
+- The practice page (`pages/practice-boot.js`) reads the day's set once for an address with `pick=`, and takes the run for that pick only where the address is the one the set gives the slot. A pick typed to its end and saved is marked. The results card's first action is Next pick, the first pick of that day not yet typed, and Back to Today after the last; the More menu gains The whole book, The whole story or The whole speech after a paragraph of one. A plain run loads none of this.
+- The Today page: the count beside the date ("2/6", spoken "2 of 6 typed"), the primary button Start the next pick, which keeps its room and is hidden when all six are typed, a typed row's speed in the person's unit in place of the time and a check in place of the chevron, and a rule at the edge of the next pick. Share today takes the button's place after the last pick in T4.
+- The Library's first card, in the menu and on the section page, shows the count, written by `nav.js` when the page is idle, as Practice's shows the mission's.
+- Sync: `todayPicks` travels in the blob and is folded as the other bests are, the faster run per pick (`sync/merge.js`). The account service stores the blob as it is and needs no change. The privacy page needs no new sentence: the marks travel only as the rest of the profile does.
+- `check-today` gains M and N (marks in node, and in the browser a pick typed to its end, the count, the button, the card and the menu). `check-sync-merge` gains a test for the marks.
+
 ## Release 461: Today turns through the kinds of the Library (2026-12-12)
 
 T2 of plans/todays-picks.md, "The set of six". The release number is a placeholder; the coordinating session renumbers it at ship.

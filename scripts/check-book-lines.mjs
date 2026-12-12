@@ -151,7 +151,7 @@ if (B) {
   const want = pickOf(JSON.parse(fs.readFileSync(path.join(SITE, monthFile(now)), "utf8")), now).p;
   const t = await p.evaluate(() => ({ h: document.querySelector("#today .glist").getBoundingClientRect().height, links: ["short", "passage", "verse", "prose", "speech"].map((k) => { const a = document.getElementById("today-" + k); return [a.getAttribute("href"), a.querySelector("[data-today-pick]").textContent, !!a.querySelector(".glist__chevron")]; }) }));
   chk(t.links.length === 5 && t.links.every((l) => l[2]), "a row for each pick of the day's set, with a chevron", JSON.stringify(t.links));
-  chk(want.every((w, i) => t.links[i][0] === w.href && t.links[i][1] === w.t.map((x) => (typeof x === "string" ? x : x.title)).join(", ")), "Today names the day's picks (something short, a quote, verse, prose and a speech), each a link that opens it to type", JSON.stringify(t.links));
+  chk(want.every((w, i) => t.links[i][0].startsWith(`${w.href}&pick=`) && t.links[i][1] === w.t.map((x) => (typeof x === "string" ? x : x.title)).join(", ")), "Today names the day's picks (something short, a quote, verse, prose and a speech), each a link that opens it to type", JSON.stringify(t.links));
   chk(before > 150 && Math.abs(t.h - before) < 0.5 && shifts.reduce((a, b) => a + b, 0) < 0.005, "the list keeps its room, and filling it moves nothing", JSON.stringify({ before, after: t.h, shifts }));
   await p.goto(B + "/", { waitUntil: "load" });
   chk(await p.evaluate(() => !document.getElementById("today") && !document.querySelector('script[src*="/today.js"]')), "the home page has no Today block");

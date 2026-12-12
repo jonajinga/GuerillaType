@@ -17,7 +17,8 @@
    which the page's information window names. */
 
 import { typeTime, typeShort, typeTip, DEFAULT_WPM } from "./util/time-text.js";
-import { KINDS, dayKey, monthFileOf, dayOfMonth } from "./today/set.js";
+import { KINDS, SLOTS, dayKey, monthFileOf, dayOfMonth } from "./today/set.js";
+import { marksOf, countText, countSpoken, nextSlot, withPick } from "./today/marks.js";
 
 /* The day's entry in a month's list, by the reader's own date. */
 export function pickOf(days, date) {
@@ -79,6 +80,55 @@ function fill(a, pick, icons) {
   }
 }
 
+/* The marks (plans/todays-picks.md, T3; today/marks.js): each row's
+   address names its pick, so the practice page can mark it; a typed row
+   shows the speed of its run in place of the time, in the person's
+   unit, and a check in place of the chevron, and can be typed again;
+   the first row not yet typed carries a rule at its edge; the count
+   stands beside the date, "2/6"; and the button opens the next pick.
+   Read from the open profile in this browser; nothing is asked of the
+   account service. */
+async function showMarks(day) {
+  const [{ getActive }, unit] = await Promise.all([import("./profiles.js"), import("./util/speed-unit.js")]);
+  const profile = getActive() || {};
+  const marks = marksOf(profile, day), next = nextSlot(marks);
+  const check = document.getElementById("today-check");
+  for (const slot of SLOTS) {
+    const a = document.getElementById(`today-${slot.id}`);
+    if (!a) continue;
+    if (!a.dataset.pick) { a.href = withPick(a.getAttribute("href"), day, slot.id); a.dataset.pick = slot.id; }
+    const m = marks[slot.id];
+    a.toggleAttribute("data-typed", !!m);
+    a.toggleAttribute("data-next", slot.id === next);
+    if (!m) continue;
+    const speed = unit.speedText(m.wpm, unit.speedUnit(profile));
+    const t = a.querySelector("[data-today-time]");
+    if (t) { t.textContent = speed; t.setAttribute("data-tip", `Typed at ${speed}. Press the row to type it again.`); t.hidden = false; }
+    const said = a.querySelector("[data-today-typed]");
+    if (said) said.textContent = `Typed at ${speed}.`;
+    const go = a.querySelector("[data-today-go]");
+    if (go && check && !go.querySelector(".icon--check")) go.replaceChildren(check.content.cloneNode(true));
+  }
+  const n = Object.keys(marks).length;
+  const count = document.getElementById("today-count");
+  if (count) {
+    const seen = document.createElement("span"), said = document.createElement("span");
+    seen.setAttribute("aria-hidden", "true");
+    seen.textContent = countText(n);
+    said.className = "visually-hidden";
+    said.textContent = countSpoken(n);
+    count.replaceChildren(seen, said);
+    count.hidden = false;
+  }
+  const start = document.getElementById("today-start");
+  if (start) {
+    const row = next && document.getElementById(`today-${next}`);
+    if (row) start.href = row.getAttribute("href");
+    start.hidden = !row;
+  }
+  el.dataset.marks = String(n);
+}
+
 if (el) {
   const dateEl = document.getElementById("today-date");
   if (dateEl) dateEl.textContent = dateLine(NOW);
@@ -94,12 +144,13 @@ if (el) {
         if (a) fill(a, pick, icons && icons.content);
       }
       el.dataset.day = dayKey(NOW);
+      await showMarks(dayKey(NOW)).catch(() => {});
       el.dataset.ready = "";
       /* The person's own speed, where they have one. */
       import("./util/time-fill.js").then((m) => {
         m.fillTimes(el);
         const sp = m.speedNow();
-        el.querySelectorAll("[data-today-time]:not([hidden])").forEach((t) => {
+        el.querySelectorAll("a:not([data-typed]) [data-today-time]:not([hidden])").forEach((t) => {
           const chars = Number(t.dataset.chars) || 0;
           t.textContent = typeShort(chars, sp.wpm);
           const w = Number(t.dataset.words) || 0;

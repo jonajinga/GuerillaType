@@ -40,7 +40,19 @@
         quote is the set's quote.
 
    Usage: node scripts/check-today.mjs
-          BASE_URL=http://127.0.0.1:8765 node scripts/check-today.mjs */
+          BASE_URL=http://127.0.0.1:8765 node scripts/check-today.mjs
+
+   Marks and the button (T3; assets/js/today/marks.js):
+     M. Node: a pick's name in an address, the marks of a day, the count
+        as "2/6", the next pick in the page's order, the faster run
+        kept, and marks older than 35 days dropped.
+     N. Browser: a new visitor sees 0/6, the button opens the first
+        pick, and every row's address names its pick. A pick typed to
+        its end is marked: its row shows the speed and a check, the
+        count is 1/6, the button and the rule move to the next pick,
+        the results card offers Next pick, and the Library's first card
+        shows the count. An address that only carries the word marks
+        nothing. With all six typed the button is gone. */
 
 import fs from "node:fs";
 import path from "node:path";
@@ -68,6 +80,7 @@ import { countWords, typeMinutes, typeTime } from "../src/assets/js/util/time-te
 import { monthFile, pickOf, dateLine } from "../src/assets/js/today.js";
 import { SLOTS, KINDS, DEALT, EPOCH, SET_SIZE, SET_SENTENCE, REASON_MAX, dayKey, dayNumber, dayIndex, parseDay } from "../src/assets/js/today/set.js";
 import { quoteOfDay, localDayNumber, QUOTE_SHARDS } from "../src/assets/js/engine/quotes.js";
+import { KEEP_DAYS, parsePick, pickParam, withPick, marksOf, countOf, countText, countSpoken, nextSlot, markPick } from "../src/assets/js/today/marks.js";
 
 const B = process.env.BASE_URL || "";
 const SITE = path.resolve("_site");
@@ -262,6 +275,28 @@ console.log("\n## F. Picks never featured");
   chk(read("src/_data/quoteShards.js").includes("never-featured.json") && read("src/_data/dailyPicks.js").includes("never-featured.json"), "the deal and today's quote both read the list");
 }
 
+console.log("\n## M. Marks");
+{
+  chk(JSON.stringify(parsePick("2026-12-12.short")) === '{"day":"2026-12-12","slot":"short"}' && parsePick("2026-02-30.short") === null && parsePick("2026-12-12.fact") === null && parsePick("") === null && parsePick("2026-12-12.daily").slot === "daily", "a pick is a real day and a slot of the set, and nothing else");
+  chk(pickParam("2026-12-12", "verse") === "pick=2026-12-12.verse" && withPick("/practice/?mode=poem&pid=x", "2026-12-12", "verse") === "/practice/?mode=poem&pid=x&pick=2026-12-12.verse" && withPick("/today/", "2026-12-12", "verse") === "/today/?pick=2026-12-12.verse", "a row's address names its pick");
+  const prof = {};
+  chk(countOf(prof, "2026-12-12") === 0 && nextSlot(marksOf(prof, "2026-12-12")) === "short" && countText(0) === `0/${SET_SIZE}`, "nothing typed: 0/6, and the next pick is the first");
+  const fresh = markPick(prof, "2026-12-12", "passage", 61.4, "2026-12-12", "2026-12-12T08:00:00.000Z");
+  markPick(prof, "2026-12-12", "short", 50, "2026-12-12", "2026-12-12T08:05:00.000Z");
+  chk(fresh === true && countOf(prof, "2026-12-12") === 2 && countText(2) === "2/6" && countSpoken(2) === "2 of 6 typed" && nextSlot(marksOf(prof, "2026-12-12")) === "verse" && countOf(prof, "2026-12-13") === 0, "two typed: 2/6, the next is the first not typed, and another day has none", JSON.stringify(prof));
+  const again = markPick(prof, "2026-12-12", "passage", 55, "2026-12-12", "2026-12-12T09:00:00.000Z");
+  const faster = markPick(prof, "2026-12-12", "passage", 70, "2026-12-12", "2026-12-12T10:00:00.000Z");
+  chk(again === false && faster === false && prof.todayPicks["2026-12-12.passage"].wpm === 70 && prof.todayPicks["2026-12-12.passage"].at === "2026-12-12T10:00:00.000Z", "typed again: the faster run is kept, and the pick is counted once");
+  for (const s of SLOTS) markPick(prof, "2026-12-12", s.id, 40, "2026-12-12");
+  chk(countOf(prof, "2026-12-12") === SET_SIZE && nextSlot(marksOf(prof, "2026-12-12")) === null, "all six typed: no next pick");
+  markPick(prof, "2027-01-20", "short", 40, "2027-01-20");
+  chk(KEEP_DAYS === 35 && countOf(prof, "2026-12-12") === 0 && countOf(prof, "2027-01-20") === 1 && Object.keys(prof.todayPicks).length === 1, "marks older than 35 days are dropped when a pick is marked");
+  chk(markPick(prof, "2027-01-20", "nothing", 40) === false && markPick(prof, "not-a-day", "short", 40) === false && Object.keys(prof.todayPicks).length === 1, "a slot or a day that is not real marks nothing");
+  const merge = read("src/assets/js/sync/merge.js"), boot = read("src/assets/js/pages/practice-boot.js");
+  chk(merge.includes("todayPicks: obj(p.todayPicks),") && merge.includes("todayPicks = maxByField(todayPicks, r.todayPicks);") && merge.includes("P.todayPicks = todayPicks;"), "the marks travel with the profile, the faster run of a pick kept (sync/merge.js; check-sync-merge)");
+  chk(boot.includes('if (params.get("pick")) {') && boot.includes("!result._notSaved && !result.failed && (Number(result.endCursor) || 0) >= (Number(result.targetLen) || 0)") && boot.includes('id="tt-today-whole"'), "the practice page marks a pick only when it is typed to its end and saved, and its card offers the whole book, story or speech");
+}
+
 console.log("\n## G. The built files");
 if (fs.existsSync(path.join(SITE, "data/daily"))) {
   const built = picks.map((m) => { try { return JSON.parse(fs.readFileSync(path.join(SITE, `data/daily/${m.month}.json`), "utf8")); } catch { return null; } });
@@ -305,11 +340,11 @@ if (B) {
   chk(shown.rows.map((r) => r.id).join() === SLOTS.map((s) => `today-${s.id}`).join() && shown.rows.every((r) => r.chevron), "six rows, in the order of the set, each with a chevron", shown.rows.map((r) => r.id).join());
   const rowsOk = want.every((w, i) => {
     const r = shown.rows[i], title = w.t.find((x) => typeof x !== "string");
-    return r.href === w.href && r.kind === KINDS[w.k].label && r.icon === KINDS[w.k].icon && r.name === w.t.map((x) => (typeof x === "string" ? x : x.title)).join(", ") && r.cite === (title ? title.title : null) && r.why === w.why && r.len === `${w.w} word${w.w === 1 ? "" : "s"} · ${typeTime(w.c, 40)}`;
+    return r.href === withPick(w.href, dayKey(now), w.s) && r.kind === KINDS[w.k].label && r.icon === KINDS[w.k].icon && r.name === w.t.map((x) => (typeof x === "string" ? x : x.title)).join(", ") && r.cite === (title ? title.title : null) && r.why === w.why && r.len === `${w.w} word${w.w === 1 ? "" : "s"} · ${typeTime(w.c, 40)}`;
   });
   chk(rowsOk, "each row has its pick's kind, the kind's icon, its name (a book's title in italics), its reason, its address, and its length with the typing time at 40 wpm", JSON.stringify({ rows: shown.rows.slice(0, 5), want }));
   const daily = shown.rows[5];
-  chk(daily.kind === "Daily text" && daily.icon === KINDS.daily.icon && daily.href === KINDS.daily.list && daily.name === null, "the sixth row is the daily text, a plain link", JSON.stringify(daily));
+  chk(daily.kind === "Daily text" && daily.icon === KINDS.daily.icon && daily.href === withPick(KINDS.daily.list, dayKey(now), "daily") && daily.name === null, "the sixth row is the daily text, a plain link", JSON.stringify(daily));
   chk(before > 300 && Math.abs(shown.height - before) < 0.5 && shifts.reduce((a, b) => a + b, 0) < 0.005, "the list keeps its room, and filling it moves nothing", JSON.stringify({ before, after: shown.height, shifts }));
   /* One line each: the time, beside a name that wraps; the reason, at
      its longest; the kind, at its longest. */
@@ -376,10 +411,75 @@ if (B) {
   const quote = await ready("/practice/?mode=quote&quote=daily");
   const q = SRC.quote.get(want[1].id);
   chk(quote && norm(q.text).slice(0, 30).replace(/[‘’]/g, "'") === quote.slice(0, 30).replace(/[‘’]/g, "'"), "Practice's Today's quote is the set's quote", `${quote.slice(0, 50)} | ${q.text.slice(0, 50)}`);
+
+  console.log("\n## N. Marks on the page");
+  {
+    const { typeRun } = await import("./lib/puzzle-gate.mjs");
+    const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+    const q = await ctx2.newPage();
+    q.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 700)));
+    const day = dayKey(new Date());
+    const openToday = async () => {
+      await q.goto(B + "/today/", { waitUntil: "load" });
+      await q.waitForFunction(() => document.getElementById("today").hasAttribute("data-ready"), null, { timeout: 10000 });
+      return q.evaluate(() => ({
+        count: document.querySelector("#today-count [aria-hidden]")?.textContent ?? null,
+        said: document.querySelector("#today-count .visually-hidden")?.textContent ?? null,
+        start: (() => { const a = document.getElementById("today-start"); if (a.hidden) return null; const r = document.createRange(); r.selectNodeContents(a); return [a.textContent.trim(), a.getAttribute("href"), new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size === 1]; })(),
+        rows: [...document.querySelectorAll("#today a.glist__row")].map((a) => ({
+          slot: a.id.replace("today-", ""), href: a.getAttribute("href"), typed: a.hasAttribute("data-typed"), next: a.hasAttribute("data-next"),
+          time: (() => { const t = a.querySelector("[data-today-time]"); return t && !t.hidden ? t.textContent : null; })(),
+          said: a.querySelector("[data-today-typed]").textContent, check: !!a.querySelector("[data-today-go] .icon--check"), chevron: !!a.querySelector("[data-today-go] .icon--chevron-right"),
+        })),
+      }));
+    };
+    const a0 = await openToday();
+    const slots = SLOTS.map((x) => x.id);
+    chk(a0.count === "0/6" && a0.said === "0 of 6 typed" && a0.rows.every((r) => !r.typed && r.chevron && !r.check && r.href.endsWith(`pick=${day}.${r.slot}`)) && a0.rows.map((r) => r.slot).join() === slots.join(), "a new visitor: 0/6, no row typed, and every row's address names its pick", JSON.stringify(a0).slice(0, 500));
+    chk(a0.start && a0.start[0] === "Start the next pick" && a0.start[1] === a0.rows[0].href && a0.start[2] && a0.rows[0].next && a0.rows.filter((r) => r.next).length === 1, "the button opens the first pick, which carries the rule", JSON.stringify(a0.start));
+    /* An address that only carries the word marks nothing. */
+    await q.goto(`${B}/practice/?mode=words&words=10&pick=${day}.verse`, { waitUntil: "load" });
+    await q.waitForFunction(() => window.__tt && window.__tt.target && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 20000 });
+    await typeRun(q, { pace: 60 });
+    await q.waitForSelector(".results__btn.btn--primary", { timeout: 15000 });
+    const stray = await q.evaluate(() => document.querySelector(".results__btn.btn--primary").textContent.trim());
+    const a1 = await openToday();
+    chk(a1.count === "0/6" && stray !== "Next pick", "a run at another address with the word in it marks nothing", JSON.stringify([a1.count, stray]));
+    /* The shortest pick of the day, typed to its end. */
+    const shortest = want.slice().sort((x, y) => x.c - y.c)[0];
+    const row = a1.rows.find((r) => r.slot === shortest.s);
+    await q.goto(B + row.href, { waitUntil: "load" });
+    await q.waitForFunction(() => window.__tt && window.__tt.target && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 20000 });
+    await q.waitForTimeout(600);
+    await typeRun(q, { pace: 110 });
+    await q.waitForSelector(".results__btn.btn--primary", { timeout: 20000 });
+    const cardNext = await q.evaluate(() => { const b = document.getElementById("tt-next-pick"); return b ? [b.querySelector(".results__btn-label").textContent.trim(), b.getAttribute("href"), b.classList.contains("btn--primary")] : []; });
+    const after = slots.find((x) => x !== shortest.s);
+    chk(cardNext[0] === "Next pick" && cardNext[2] && cardNext[1] && cardNext[1].endsWith(`pick=${day}.${after}`) && cardNext[1] === a1.rows.find((r) => r.slot === after).href, "the results card of a pick offers Next pick, the first not yet typed", JSON.stringify(cardNext));
+    const a2 = await openToday();
+    const r2 = a2.rows.find((r) => r.slot === shortest.s);
+    chk(a2.count === "1/6" && a2.said === "1 of 6 typed" && r2.typed && r2.check && !r2.chevron && /^[\d.,]+ wpm$/.test(r2.time || "") && r2.said === `Typed at ${r2.time}.` && a2.rows.filter((r) => r.typed).length === 1, `the ${shortest.k} typed to its end is marked: 1/6, its speed in place of the time, a check in place of the chevron`, JSON.stringify([a2.count, r2]));
+    chk(a2.start && a2.start[1] === a2.rows.find((r) => r.slot === after).href && a2.rows.find((r) => r.slot === after).next && a2.rows.filter((r) => r.next).length === 1, "the button and the rule move to the next pick", JSON.stringify(a2.start));
+    const oneLine = await q.evaluate(() => [...document.querySelectorAll("#today-count, #today [data-typed] [data-today-time], #today-date")].every((e) => e.getBoundingClientRect().height < parseFloat(getComputedStyle(e).fontSize) * 1.9));
+    chk(oneLine, "the date, the count and the speed each sit on one line at 390 px");
+    /* The Library's first card. */
+    await q.goto(B + "/menu/library/", { waitUntil: "load" });
+    await q.waitForFunction(() => { const s = document.querySelector("[data-today-count]"); return s && !s.hidden; }, null, { timeout: 10000 }).catch(() => {});
+    const card = await q.evaluate(() => [...document.querySelectorAll("[data-today-count]")].filter((s) => s.checkVisibility()).map((s) => s.textContent));
+    chk(card.length >= 1 && card.every((t) => t === "1/6 picks typed"), "the Library's first card shows the count, 1/6", JSON.stringify(card));
+    /* All six typed: the button is gone. */
+    await q.evaluate(async (d) => {
+      const m = await import("/assets/js/profiles.js"), k = await import("/assets/js/today/marks.js");
+      m.updateActive((p) => { for (const s of ["short", "passage", "verse", "prose", "speech", "daily"]) k.markPick(p, d, s, 60, d); return p; });
+    }, day);
+    const a3 = await openToday();
+    chk(a3.count === "6/6" && a3.start === null && a3.rows.every((r) => r.typed && r.check && r.time) && a3.rows.every((r) => !r.next), "with all six typed the count is 6/6, every row has its check and speed, and the button is gone", JSON.stringify([a3.count, a3.start]));
+    await ctx2.close();
+  }
   chk(!errors.length, "no page errors", errors.join(" | "));
   await browser.close();
 } else {
-  console.log("\n(BASE_URL not set: the browser checks H are skipped)");
+  console.log("\n(BASE_URL not set: the browser checks H and N are skipped)");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

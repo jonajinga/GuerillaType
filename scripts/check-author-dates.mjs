@@ -136,7 +136,7 @@ if (B) {
     return { href: a.getAttribute("href"), line: a.querySelector("[data-today-pick]").textContent, why: a.querySelector("[data-today-why]").textContent, kind: a.querySelector("[data-today-kind]").textContent };
   });
   const want = pickOf(await (await fetch(B + monthFile(when))).json(), when).p[3];
-  chk(row.line === "Pride and Prejudice, Jane Austen" && row.why === "Born on this day in 1775" && row.kind === "Book" && row.href === want.href, `${mdOf(when)}: "${row.line}", "${row.why}", opening ${row.href}`, JSON.stringify({ row, want }));
+  chk(row.line === "Pride and Prejudice, Jane Austen" && row.why === "Born on this day in 1775" && row.kind === "Book" && row.href === `${want.href}&pick=2026-12-16.prose`, `${mdOf(when)}: "${row.line}", "${row.why}", opening ${row.href}`, JSON.stringify({ row, want }));
   await p.clock.resume().catch(() => {});
   await p.goto(B + row.href, { waitUntil: "load" });
   const typed = await p.waitForFunction(() => window.__tt && window.__tt.target && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 20000 }).then(() => true, () => false);

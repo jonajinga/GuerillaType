@@ -46,7 +46,17 @@ permalink: "/today/"
   {{ apple.title("Today", { id: "today-title", back: "Library", backHref: "/menu/library/", lede: "The day's picks, shortest first: " + todaySet.sentence + ".", more: ["The same for everyone, and new each day at your own midnight. The daily text changes at midnight UTC.", "Each pick but the daily text comes from the Library, and the kind changes from day to day. A pick that belongs to the date comes first: a speech given on this day, or a text by an author born or died on it.", time.basisText(timeDefaultWpm)], info: { label: "About Today", guide: "todays-picks", tip: true } }) }}
   {#- The reader's date, "Saturday, December 12" (today.js); empty, with
       its room kept, until the script writes it. -#}
-  <p class="today-page__date" id="today-date"></p>
+  <div class="today-page__head">
+    <p class="today-page__date" id="today-date"></p>
+    {#- How many of the day's picks are typed, "2/6" (today/marks.js),
+        written by the script from the open profile. -#}
+    <p class="today-page__count" id="today-count" hidden></p>
+  </div>
+  {#- The one primary button (plans/todays-picks.md, "The page"): it opens
+      the first pick not yet typed. The script gives it its address and
+      shows it; its room is kept, so showing it moves nothing. With every
+      pick typed it stays hidden. -#}
+  <p class="today-page__start"><a class="btn btn--primary" id="today-start" href="/today/" hidden>Start the next pick</a></p>
   <div class="glist ap-rows">
     <div class="glist__group">
       <ul class="glist__rows" aria-labelledby="today-title">
@@ -64,8 +74,12 @@ permalink: "/today/"
                   2026), so it takes no room. -#}
               <span class="glist__sub visually-hidden" data-today-length></span>
               {%- endif %}</span>
-            {%- if not daily %}<span class="glist__value today-page__time" data-today-time aria-hidden="true" hidden></span>{% endif %}
-            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+            {#- The typing time; on a typed row, the speed of its run. The
+                daily text has no time, so its value shows only once typed. -#}
+            <span class="glist__value today-page__time" data-today-time aria-hidden="true" hidden></span>
+            {#- Heard, not seen: "Typed at 61 wpm." on a typed row. -#}
+            <span class="visually-hidden" data-today-typed></span>
+            <span class="glist__chevron" data-today-go aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
           </a>
         </li>
         {%- endfor %}
@@ -85,7 +99,9 @@ permalink: "/today/"
       </ul>
     </div>
   </div>
-  {#- The icon of every kind, for the script to set on a row. -#}
+  {#- The icon of every kind, for the script to set on a row, and the
+      check that takes the chevron's place on a typed row. -#}
+  <template id="today-check">{% inlineSvg "check" %}</template>
   <template id="today-icons">
     {%- for id, k in todaySet.kinds %}<span data-kind="{{ id }}">{% inlineSvg k.icon %}</span>{% endfor -%}
   </template>
