@@ -91,7 +91,7 @@ Use this for warm-ups, recovery runs, or just typing for its own sake. Zen is pr
 
 ### Custom
 
-Type your own text. Paste a chapter, or add a plain-text, Markdown, Word, OpenDocument, RTF, web page, EPUB or PDF file. It is split by chapter where headings can be found, and into segments of about 500 characters at the ends of sentences. Up to 12 million characters per text and 60 million in total.
+Type your own text. Paste a chapter, or add a plain-text, Markdown, Word, OpenDocument, RTF, web page, EPUB or PDF file. It is split by chapter where headings can be found, and into parts, one for each paragraph. Up to 12 million characters per text and 60 million in total.
 
 Use this when you want to practice on something you actually want to read.
 

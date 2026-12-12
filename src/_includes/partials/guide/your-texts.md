@@ -1,6 +1,6 @@
 ## Your texts
 
-The [your texts page](/texts/) opens on your texts. At the top, **Where you left off** shows the text you typed last, how far along it is and about how long it has left at your recent speed, with one button, **Continue**, to go on from your place. Under it, each text is a row: its title, its words and chapters, one fact (the percent typed, **New** when nothing is typed yet, or a check when all of it is) and one button, **Continue** or **Type**, with **More** for the rest: Start over, Choose segment, Choose chapter, Type by chapter, Word test, Save as lesson, Rename, Export and Delete.
+The [your texts page](/texts/) opens on your texts. At the top, **Where you left off** shows the text you typed last, how far along it is and about how long it has left at your recent speed, with one button, **Continue**, to go on from your place. Under it, each text is a row: its title, its words and chapters, one fact (the percent typed, **New** when nothing is typed yet, or a check when all of it is) and one button, **Continue** or **Type**, with **More** for the rest: Start over, Choose chapter, Choose part, Word test, Save as lesson, Rename, Export and Delete.
 
 **Add**, beside **Export all**, opens [Add a text](/texts/add/), where you add a text to type. One box takes it in three ways:
 
@@ -8,7 +8,7 @@ The [your texts page](/texts/) opens on your texts. At the top, **Where you left
 - **Choose a file**, or drop one on the box: plain text, Markdown, Word (`.docx`), OpenDocument (`.odt`), RTF, a saved web page, EPUB or PDF. A whole book is fine, and the page says how far it has got while it reads one.
 - **Title:** taken from the file, or from the first line of a paste. Change it if you like.
 
-Before you save, the page shows what you will type, exactly as the practice page will ask for it, by chapter or by segment, and lists everything it changed on the way and why: special spaces and tabs made into ordinary spaces, invisible characters taken out, emoji taken out (no key types them), and, in a scan, the marks a text-recognition app left behind.
+Before you save, the page shows what you will type, exactly as the practice page will ask for it, by chapter or by part, and lists everything it changed on the way and why: special spaces and tabs made into ordinary spaces, invisible characters taken out, emoji taken out (no key types them), and, in a scan, the marks a text-recognition app left behind.
 
 Under Chapters you can join a chapter to the one before it, rename one, read the whole text as one, or leave out what comes before the first chapter, such as a contents list.
 
@@ -20,10 +20,14 @@ If a browser refuses the site a database, as some locked-down private windows do
 
 After you save a text, the page asks your browser to keep the site's storage when your device runs low on space. Some browsers ask you first. If the browser cannot save a change to a text, such as a new title or your place in it, the page says so and says what to do.
 
-Each text can be typed two ways, and More offers both:
+Each text has one place: where you last stopped typing it. **Continue** always opens there, whether you stopped in the middle of a page or at the end of a chapter, and opening a chapter or a part without typing in it does not move your place. A text is typed a page or a part at a time:
 
-- **Segments:** one segment per run. Press Continue or Type, or choose Choose segment in More to start somewhere else.
-- **Chapters:** the text split at its own headings and shown six paragraphs to a page, with your place kept paragraph by paragraph, as in a [library](/library/) book. **Resume by chapter**, in More, goes on from the very character where you last typed, in whichever chapter that was, even one you left part way; opening a chapter without typing in it does not move it. An EPUB, a Word or OpenDocument file, a web page and a Markdown file bring their own chapters. In a plain text, lines such as `CHAPTER I`, `Part 2` or `Chapter One` start a chapter. A text with no headings is read as one long chapter. When you add a text, the page says how many chapters it found.
+- **Pages:** the text split at its own headings, each chapter shown six paragraphs to a page, with your place kept paragraph by paragraph, as in a [library](/library/) book. Continue goes on from the very character where you last stopped, in whichever chapter that was, even one you left part way. An EPUB, a Word or OpenDocument file, a web page and a Markdown file bring their own chapters. In a plain text, lines such as `CHAPTER I`, `Part 2` or `Chapter One` start a chapter. A text with no headings is read as one long chapter. When you add a text, the page says how many chapters it found.
+- **Parts:** a part is one paragraph, typed as one run. **Choose part**, in More, lists every part of a text with the start of its words and a check on each one you have typed, and opens the one you choose. Headings and the title are shown, and never typed.
+
+On the practice page a text of your own has one header, whichever way you type it. Its title is the way back to your texts. A text of more than one chapter shows "Chapter 4/15", which opens the list of its chapters; any chapter opens at its first page. A thin bar shows how much of the whole text you have typed. Under the text, the page says "Page 2/5" or, in parts, "Part 12/481", the part's number in the whole text.
+
+**Start over**, in a text's More menu, asks first, then clears your place and what you have typed of that text. The text stays.
 
 **Export**, in a text's More menu, saves that text as a file: plain text, or Markdown with its chapters as headings. **Export all**, beside Add, saves every text in one backup file, each with your place in it. To bring them back, in this browser or another, add that file on [Add a text](/texts/add/), in the same box that takes a text: a text already there is left as it is, and nothing is deleted to make room. The files are made on your device and go only where you put them. The profile backup in [Settings](/settings/) holds your profiles, not your texts; when you export it, it offers to save your texts as a second file.
 

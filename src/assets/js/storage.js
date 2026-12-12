@@ -22,6 +22,10 @@ export const KEY_CUSTOM_SAMPLE = NS + "custom-sample";
 /* When each body that no saved text owns was first seen that way
    (engine/custom-text.js, sweepOwnerless). */
 export const KEY_CUSTOM_OWNERLESS = NS + "custom-ownerless";
+/* Each text's record as it was before it moved to the new database
+   (engine/texts-move.js): the way back, kept until a later release
+   confirms the move. */
+export const KEY_CUSTOM_V1 = NS + "custom-texts-v1";
 export const KEY_META = NS + "meta";
 export const KEY_THEME = NS + "theme";
 export const KEY_DEVICE = NS + "device-id";

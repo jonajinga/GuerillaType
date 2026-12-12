@@ -5,13 +5,16 @@
      A. One text as a file: plain text and Markdown, the title first,
         each chapter under its own heading, every paragraph there, and
         a "*" in the words still a "*" when the Markdown is read again.
-     B. Export all: one file, ordinary JSON, one text to a line, each
-        with its record (place, Save as lesson), its words exactly as
-        stored, and its chapters.
+     B. Export all: one file, ordinary JSON (version 2), one text to a
+        line, each with its record (Save as lesson), its place, and its
+        chapters of paragraphs exactly as stored; no cut segments for a
+        text that has moved.
      C. Back again, in a browser that has nothing: the box on Add a text
         reads the file whole, and the status line offers a way to Your
         texts (the list is its own page since release 482). Same ids, same words, same place, and the text
-        types. Added a second time, nothing is added twice.
+        types. Added a second time, nothing is added twice. A version 1
+        file (a record and cut segments, with its place by segment) is
+        still read, and its place is carried to the text's one place.
      D. What a file must never do: a text already here is not replaced;
         an id in use by another text gets a new one; an entry that is
         not a text is passed over; a file cut short adds what came
@@ -54,12 +57,13 @@ const goAdd = async (p) => { if (!onPath(p, "/texts/add/")) await openAdd(p, B);
 const goList = async (p) => { if (!onPath(p, "/texts/")) await openTexts(p, B); };
 const savePaste = async (p, title, text) => { await addText(p, B, { title, text }); };
 const records = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]"));
+/* The words of every text, as the text database keeps them (since release 483): { id: { id, chapters } }. */
 const bodies = (p) => p.evaluate(() => new Promise((res) => {
-  const q = indexedDB.open("tt-custom");
+  const q = indexedDB.open("tt-texts");
   q.onerror = () => res(null);
   q.onsuccess = () => {
     try {
-      const g = q.result.transaction("segments", "readonly").objectStore("segments").getAll();
+      const g = q.result.transaction("docs", "readonly").objectStore("docs").getAll();
       g.onsuccess = () => { q.result.close(); res(Object.fromEntries(g.result.map((r) => [r.id, r]))); };
       g.onerror = () => res(null);
     } catch { res(null); }
@@ -97,12 +101,23 @@ const requests = [];
 src.p.on("request", (r) => requests.push(`${r.method()} ${r.url()}`));
 await savePaste(src.p, "The Little Book: a test", BOOK);
 await savePaste(src.p, "Plain notes", PLAIN);
-// A place and a lesson pin, to travel with the text.
-await src.p.evaluate(() => {
+// A place and a lesson pin, to travel with the text. The place is the
+// reader's marks: every paragraph of the first chapter is typed.
+const PLACE = await src.p.evaluate(async () => {
   const list = JSON.parse(localStorage.getItem("tt:custom-texts"));
   const book = list.find((x) => x.title.startsWith("The Little Book"));
-  book.lastSeg = 2; book.forLesson = true;
+  book.forLesson = true;
   localStorage.setItem("tt:custom-texts", JSON.stringify(list));
+  const { updateActive } = await import("/assets/js/profiles.js");
+  const { getDoc } = await import("/assets/js/engine/texts-db.js");
+  const n = (await getDoc(book.id))[0].paragraphs.length;
+  const at = "2026-12-10T09:00:00.000Z";
+  const typed = Object.fromEntries(Array.from({ length: n }, (_, i) => [`0:p${i}`, { wpm: 40, acc: 99, at }]));
+  updateActive((p) => {
+    p.bookProgress = { ...(p.bookProgress || {}), ["custom:" + book.id]: { typed, lastChapter: 0, lastPage: 0, lastParagraphId: `p${n - 1}` } };
+    return p;
+  });
+  return Object.keys(typed).sort().join();
 });
 await openTexts(src.p, B);
 const before = await records(src.p);
@@ -154,16 +169,18 @@ const all = await download(src.p, () => src.p.click("#export-all"));
 chk(/^guerillatype-texts-\d{4}-\d{2}-\d{2}\.json$/.test(all.name), "the backup is named for the site and the day", all.name);
 let parsed = null;
 try { parsed = JSON.parse(all.text); } catch {}
-chk(!!parsed && parsed.guerillatype === "texts" && parsed.version === 1 && Array.isArray(parsed.texts) && parsed.texts.length === 2 && !isNaN(Date.parse(parsed.exportedAt)),
+chk(!!parsed && parsed.guerillatype === "texts" && parsed.version === 2 && Array.isArray(parsed.texts) && parsed.texts.length === 2 && !isNaN(Date.parse(parsed.exportedAt)),
   "it is ordinary JSON: the mark, a version, the day and both texts");
 const lines = all.text.trimEnd().split("\n");
 chk(lines.length === 4 && /"texts":\[$/.test(lines[0]) && lines[3] === "]}", "…written one text to a line, so a shelf of any size is read a text at a time", `${lines.length} lines`);
 const stored = await bodies(src.p);
 const eBook = parsed && parsed.texts.find((t) => t.record.id === book.id);
-chk(!!eBook && eBook.record.lastSeg === 2 && eBook.record.forLesson === true && eBook.record.title === book.title && eBook.record.words === book.words,
-  "a text's record travels: its title, its place, Save as lesson, its words", JSON.stringify(eBook && eBook.record));
-chk(!!eBook && JSON.stringify(eBook.segments) === JSON.stringify(stored[book.id].segments) && JSON.stringify(eBook.chapters) === JSON.stringify(stored[book.id].chapters),
-  "…with its words and its chapters exactly as stored");
+chk(!!eBook && eBook.record.forLesson === true && !("lastSeg" in eBook.record) && eBook.record.title === book.title && eBook.record.words === book.words,
+  "a text's record travels: its title, Save as lesson, its words, and no old place by segment", JSON.stringify(eBook && eBook.record));
+chk(!!eBook && Object.keys((eBook.place || {}).typed || {}).sort().join() === PLACE,
+  "…and its one place travels beside it: the paragraphs typed", JSON.stringify(eBook && eBook.place));
+chk(!!eBook && !("segments" in eBook) && JSON.stringify(eBook.chapters) === JSON.stringify(stored[book.id].chapters),
+  "…with its chapters of paragraphs exactly as stored, and no cut segments");
 chk(!!eBook && !("at" in eBook.record), "…and without this browser's own bookkeeping");
 chk(JSON.stringify(parsed.texts.map((t) => t.record.id)) === JSON.stringify(before.map((x) => x.id)), "the texts are in the list's order");
 
@@ -187,12 +204,21 @@ chk(said === "Added 2 texts from the backup.", "the Add box reads the backup who
 const after = await records(dst.p);
 chk(JSON.stringify(after.map((x) => x.id)) === JSON.stringify(before.map((x) => x.id)), "the texts are back under their own ids, in the same order", JSON.stringify(after.map((x) => x.id)));
 const aBook = after.find((x) => x.id === book.id);
-chk(!!aBook && aBook.lastSeg === 2 && aBook.forLesson === true && aBook.title === book.title && aBook.segCount === book.segCount && aBook.chapCount === 3 && aBook.words === book.words,
-  "the book has its title, its place, its lesson pin, its chapters and its word count", JSON.stringify(aBook));
+/* The words are counted over what is typed: the three chapter headings (six
+   words) are shown and not typed, so a text read back from a file has
+   them no longer. */
+chk(!!aBook && aBook.v === 2 && aBook.forLesson === true && aBook.title === book.title && aBook.segCount === book.segCount && aBook.chapCount === 3 && book.words - aBook.words === 6,
+  "the book has its title, its lesson pin, its chapters and the words it types, as a text of the new kind", JSON.stringify([aBook, book.segCount, book.words]));
 const restored = await bodies(dst.p);
-chk(!!restored && JSON.stringify(restored[book.id].segments) === JSON.stringify(stored[book.id].segments) && JSON.stringify(restored[book.id].chapters) === JSON.stringify(stored[book.id].chapters)
-  && JSON.stringify(restored[plain.id].segments) === JSON.stringify(stored[plain.id].segments),
+chk(!!restored && JSON.stringify(restored[book.id].chapters) === JSON.stringify(stored[book.id].chapters)
+  && JSON.stringify(restored[plain.id].chapters) === JSON.stringify(stored[plain.id].chapters),
   "the words in the database are the words that were exported, character for character");
+const placeBack = await dst.p.evaluate((id) => {
+  const prof = JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {};
+  const bp = (prof.bookProgress || {})["custom:" + id];
+  return bp ? Object.keys(bp.typed || {}).sort().join() : null;
+}, book.id);
+chk(placeBack === PLACE, "the place came back with the text: the same paragraphs are marked typed", JSON.stringify(placeBack));
 
 said = await addFile(dst.p, all.name, all.text);
 chk(said === "All 2 texts in this backup are already here." && (await records(dst.p)).length === 2, "added a second time, nothing is added twice", JSON.stringify(said));
@@ -205,17 +231,17 @@ await goList(dst.p);
 chk((await dst.p.locator(".saved-item").count()) === 2 && (await dst.p.locator(`#text-${book.id}.is-pinned`).count()) === 1, "both rows are on Your texts, the book marked as a lesson");
 chk(/^[\d,]+ words$/.test(((await dst.p.textContent(`#text-${book.id} .saved-item__size`)) || "").trim()), "…each with its length in words");
 const typeHref = await dst.p.getAttribute(`#text-${book.id} .saved-item__go`, "href").catch(() => null);
-chk(/[?&]seg=2\b/.test(typeHref || ""), "the book's card goes on from the place that came with it", String(typeHref));
-await dst.p.goto(B + (typeHref || `/practice/?mode=custom&custom=${book.id}&seg=2`), { waitUntil: "domcontentloaded" });
-await dst.p.waitForSelector(".tt-char", { timeout: 30000 });
-const typed = (await dst.p.$$eval(".tt-char", (els) => els.map((e) => e.textContent).join(""))).replace(/\s+/g, " ");
-chk(typed.includes(String(stored[book.id].segments[2]).replace(/\s+/g, " ").slice(0, 40)), "the restored book opens to type at the place it was left", JSON.stringify(typed.slice(0, 40)));
+chk(typeHref === `/practice/?book=custom%3A${book.id}`, "the book's card goes on from the place that came with it", String(typeHref));
+await dst.p.goto(B + (typeHref || `/practice/?book=custom%3A${book.id}`), { waitUntil: "domcontentloaded" });
+await dst.p.waitForSelector(".tt-char:not(.tt-char--before)", { timeout: 30000 });
+const typed = (await dst.p.$$eval(".tt-char:not(.tt-char--before)", (els) => els.map((e) => e.textContent).join(""))).replace(/\s+/g, " ");
+chk(typed.startsWith("Beta sentence 0"), "the restored book opens to type at the place it was left: the first paragraph not typed", JSON.stringify(typed.slice(0, 40)));
 await openTexts(dst.p, B);
 
 // ══ D: what a file must never do ═════════════════════════════════
 console.log("\n## D. What a file must never do");
 const entry = (over = {}, segs = ["One short text from a file."]) => ({ record: { id: "c_fromfile0001", title: "From a file", createdAt: "2026-12-01T10:00:00.000Z", segCount: segs.length, lastSeg: 0, meta: null, ...over }, segments: segs });
-const fileOf = (texts) => `{"guerillatype":"texts","version":1,"exportedAt":"2026-12-12T00:00:00.000Z","texts":[\n${texts.map((t) => JSON.stringify(t)).join(",\n")}\n]}\n`;
+const fileOf = (texts, version = 1) => `{"guerillatype":"texts","version":${version},"exportedAt":"2026-12-12T00:00:00.000Z","texts":[\n${texts.map((t) => JSON.stringify(t)).join(",\n")}\n]}\n`;
 
 // The book's id, with other words: another text. The one here is not replaced.
 said = await addFile(dst.p, "clash.json", fileOf([entry({ id: book.id, title: "Another text under the same id" }, ["Different words entirely.", "And a second part."])]));
@@ -224,7 +250,7 @@ const kept = now.find((x) => x.id === book.id);
 const added = now.find((x) => x.title === "Another text under the same id");
 chk(said === "Added 1 text from the backup." && kept.title === book.title && !!added && added.id !== book.id && /^c_[a-z0-9]{12}$/.test(added.id),
   "a text in the file under an id in use here is added beside it, under a new id", JSON.stringify({ said, id: added && added.id }));
-chk(JSON.stringify((await bodies(dst.p))[book.id].segments) === JSON.stringify(stored[book.id].segments), "…and the text that was here keeps its words");
+chk(JSON.stringify((await bodies(dst.p))[book.id].chapters) === JSON.stringify(stored[book.id].chapters), "…and the text that was here keeps its words");
 
 // Entries that are not texts, among one that is.
 said = await addFile(dst.p, "mixed.json", fileOf([
@@ -235,7 +261,7 @@ said = await addFile(dst.p, "mixed.json", fileOf([
 now = await records(dst.p);
 const odd = now.find((x) => x.id === "c_fromfile0001");
 chk(said === "Added 1 text from the backup." && !now.some((x) => x.id === "c_notatext0001"), "an entry that is not a text is passed over, and the texts beside it are added", JSON.stringify(said));
-chk(!!odd && odd.lastSeg === 0 && odd.bytes === 27 && odd.forLesson === undefined && odd.play === undefined && odd.words === 6,
+chk(!!odd && odd.lastSeg === undefined && odd.v === 2 && odd.bytes === 27 && odd.forLesson === undefined && odd.play === undefined && odd.words === 6,
   "what a file says about a text is checked, not trusted: place, length, switches", JSON.stringify(odd));
 await goList(dst.p);
 chk((await dst.p.locator("img[src=x]").count()) === 0 && ((await dst.p.textContent(`#text-c_fromfile0001 .saved-item__title`)) || "").includes("<img"), "a title from a file is shown as words, never as markup");
@@ -262,6 +288,30 @@ chk(now.length === countBefore + 1 && !now.some((x) => x.id === "c_doesnotfit01"
 await dst.p.evaluate(() => {
   localStorage.setItem("tt:custom-texts", JSON.stringify(JSON.parse(localStorage.getItem("tt:custom-texts")).filter((x) => x.id !== "c_hugehugehuge")));
 });
+
+// A version 1 file: a record and cut segments, its place by segment. It is read,
+// and the place is carried to the one place a text has.
+const SIX = Array.from({ length: 6 }, (_, i) => para("Seg" + i, 8));
+said = await addFile(dst.p, "v1.json", fileOf([entry({ id: "c_versionone01", title: "From version one", lastSeg: 2, typedBy: "segment", typedAt: "2026-12-05T10:00:00.000Z" }, SIX)], 1));
+now = await records(dst.p);
+const v1 = now.find((x) => x.id === "c_versionone01");
+const v1marks = await dst.p.evaluate((id) => {
+  const prof = JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {};
+  const bp = (prof.bookProgress || {})["custom:" + id];
+  return bp ? Object.keys(bp.typed || {}).length : 0;
+}, "c_versionone01");
+chk(said === "Added 1 text from the backup." && !!v1 && v1.v === 2 && !("lastSeg" in v1) && !("segments" in v1),
+  "a version 1 file still restores, as a text of the new kind, with no cut segments kept", JSON.stringify({ said, v: v1 && v1.v }));
+chk(v1marks >= 1, "…and its place by segment is carried: the paragraphs before it are marked typed", `${v1marks} marked`);
+const v1body = (await bodies(dst.p))["c_versionone01"];
+chk(!!v1body && v1body.chapters.flatMap((c) => c.paragraphs.map((x) => x.text)).join(" ").replace(/\s+/g, " ") === SIX.join(" ").replace(/\s+/g, " "), "…and its words are all there", "");
+// A version 2 file: chapters of paragraphs, and the place beside them.
+said = await addFile(dst.p, "v2.json", fileOf([{ record: { id: "c_versiontwo01", title: "From version two", createdAt: "2026-12-02T10:00:00.000Z", meta: null },
+  chapters: [{ title: "One", paragraphs: [{ id: "p0", text: "First paragraph here." }, { id: "p1", text: "Second paragraph here." }] }, { title: "Two", paragraphs: [{ id: "p0", text: "Third paragraph here." }] }],
+  place: { typed: { "0:p0": { wpm: 40, acc: 99, at: "2026-12-05T10:00:00.000Z" } }, lastChapter: 0, lastPage: 0, lastParagraphId: "p0" } }], 2));
+now = await records(dst.p);
+const v2 = now.find((x) => x.id === "c_versiontwo01");
+chk(said === "Added 1 text from the backup." && !!v2 && v2.v === 2 && v2.segCount === 3 && v2.chapCount === 2, "a version 2 file restores: its chapters, its parts counted", JSON.stringify(v2));
 
 // Other JSON files, each named for what it is.
 said = await addFile(dst.p, "typing-tutor-profiles-2026-12-12.json", JSON.stringify({ version: 9, profiles: [{ id: "p1" }] }, null, 2), /profiles|JSON/);

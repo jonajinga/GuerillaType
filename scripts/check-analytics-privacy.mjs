@@ -16,9 +16,10 @@
         internally "book" mode and state.bookSlug IS the private id.
         session_start must report the KIND ("custom"), which is the
         substitution book_completion has always made.
-     C. Read by segment (?mode=custom&custom=<id>&seg=0) the same must
-        hold on a second URL shape.
-     D. A segment typed to the end, with deliberate errors, must not
+     C. The old address, ?mode=custom&custom=<id>&seg=0, goes on to the
+        reader (release 483), so what it sends is what the reader sends:
+        the kind, never the id, on a second URL shape.
+     D. A part typed to the end, with deliberate errors, must not
         emit worst_char or worst_word -- those props are a character and
         a word cut straight out of the target, so for an import they are
         a piece of the reader's document. worst_finger / finger_acc must
@@ -216,8 +217,8 @@ console.log("\nA. the bundled sample, seeded by the app itself");
 await page.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
 await page.evaluate(async () => {
   localStorage.clear();
-  await new Promise((r) => {
-    const q = indexedDB.deleteDatabase("tt-custom");
+  for (const name of ["tt-custom", "tt-texts"]) await new Promise((r) => {
+    const q = indexedDB.deleteDatabase(name);
     q.onsuccess = q.onerror = q.onblocked = () => r();
   });
 });
@@ -238,8 +239,8 @@ const sample = await page.evaluate(() => {
 chk(!!sample && /^c_[a-z0-9]{4,}/i.test(sample.id || ""), "A. it has an app-minted id", JSON.stringify(sample && sample.id));
 chk(!!sample && !!sample.title, "A. and a title of its own", JSON.stringify(sample && sample.title));
 chk(!!sample && sample.chapCount > 1 && sample.segCount > 1,
-  "A. and can be read both ways — by chapter and by segment",
-  `chapters=${sample && sample.chapCount} segments=${sample && sample.segCount}`);
+  "A. and has chapters and parts to read",
+  `chapters=${sample && sample.chapCount} parts=${sample && sample.segCount}`);
 if (!sample || !sample.id || !sample.title) await bail("A. no sample to test with");
 const SLUG = `custom:${sample.id}`;
 
@@ -306,25 +307,26 @@ chk(!!bCompletion && bCompletion.props.book === "custom",
   bCompletion ? JSON.stringify(bCompletion.props.book) : "no book_completion");
 
 // ================================================================ C
-console.log("\nC. the same text read by segment: ?mode=custom&custom=<id>&seg=0");
-const segText = await openPractice(`mode=custom&custom=${encodeURIComponent(sample.id)}&seg=0`, "C. segment 0");
-chk(segText.length > 40, "C. segment 0 is on the surface", `${segText.length} chars`);
+console.log("\nC. the same text by its old address: ?mode=custom&custom=<id>&seg=0");
+const segText = await openPractice(`mode=custom&custom=${encodeURIComponent(sample.id)}&seg=0`, "C. part 0");
+chk(segText.length > 40, "C. part 0 is on the surface", `${segText.length} chars`);
 /* A run that counts when Esc ends it: 24 keys over about 5.5 seconds. */
 await page.keyboard.type(segText.slice(0, 24), { delay: 240 });
 await page.keyboard.press("Escape");
 await waitOr((t) => page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: t }),
   "C. Esc ended the run and the card is up");
 const cEv = await snapshot("segment");
+chk(/book=custom/.test(page.url()), "C. the old address went on to the reader", page.url().split("?")[1] || "");
 const cStart = find(cEv, "session_start")[0];
 chk(!!cStart, "C. session_start was recorded", namesOf(cEv).join(","));
 chk(!!find(cEv, "session_finish").length, "C. and an end-of-run event was recorded");
-chk(!!cStart && (cStart.props.bookSlug == null),
-  "C. the segment reader names no book at all", cStart ? JSON.stringify(cStart.props.bookSlug) : "");
-chk(!!cStart && cStart.props.mode === "custom",
-  "C. and says only that the mode was custom", cStart ? JSON.stringify(cStart.props.mode) : "");
+chk(!!cStart && cStart.props.bookSlug === "custom" && !JSON.stringify(cStart.props).includes(sample.id),
+  "C. it names the kind of book, and never the text's id", cStart ? JSON.stringify(cStart.props.bookSlug) : "");
+chk(!!cStart && cStart.props.mode === "book",
+  "C. and says the mode was book, as the reader does", cStart ? JSON.stringify(cStart.props.mode) : "");
 
 // ================================================================ D
-console.log("\nD. a short segment typed to the end, with two deliberate errors");
+console.log("\nD. a short part typed to the end, with two deliberate errors");
 /* Which segment: the shortest one long enough to be a real run. At
    70 ms/key a 500-character segment is 35 seconds of gate, and the
    point of this phase is what fires at the end, not endurance. */

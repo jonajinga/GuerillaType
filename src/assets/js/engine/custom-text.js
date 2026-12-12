@@ -37,7 +37,9 @@ import {
   clearAll as idbClearAll,
   listIds as idbListIds,
 } from "./custom-store.js";
-import { buildChapters } from "./chapter-detect.js";
+import * as textsDb from "./texts-db.js";
+import { moveText, setTidy } from "./texts-move.js";
+import { buildChapters, FULL_TEXT_TITLE } from "./chapter-detect.js";
 import { customBookSlug } from "./book-structure.js";
 import { updateActive, markReset } from "../profiles.js";
 import { noteGone, touched } from "../sync/keep-marks.js";
@@ -456,6 +458,13 @@ export function cleanForDisplay(text, item) {
   return cleanOcrNoise(text);
 }
 
+/* The move to one copy of a text (texts-move.js) makes chapters from a
+   text that has none, and those are what the reader shows from then on,
+   so the cleanup the segment reader did at every display is done there,
+   once, by the same rule. */
+const tidyOld = (text, item) => normalizeTypeable(cleanForDisplay(text, item));
+setTidy(tidyOld);
+
 /* sanitize(raw, { clean })
 
    `clean` defaults to true: the OCR cleanup is part of the normal
@@ -643,6 +652,12 @@ export function listSaved() {
   return read(KEY_CUSTOM, []);
 }
 
+/* One chapter holding the given parts, for a text that has no chapter
+   structure to keep. */
+function oneChapter(parts) {
+  return [{ title: FULL_TEXT_TITLE, paragraphs: (parts || []).filter(Boolean).map((text, i) => ({ id: `p${i}`, text })) }];
+}
+
 /* A new text's name inside the site: "c_" and twelve letters or
    digits, from the browser's own random source, and never one a saved
    text already has. It was six characters from Math.random() with no
@@ -728,24 +743,32 @@ export async function fillWordCounts() {
 const OWNERLESS_WAIT_MS = 24 * 60 * 60 * 1000;
 export async function sweepOwnerless(now = Date.now()) {
   if (!idbSupported()) return 0;
+  /* Both databases since release 4: the old one under the text's id,
+     the new one under "2:" and the id. A text's old copy is owned by
+     the text for as long as the text is on the list, so the way back
+     is never swept. */
   let ids;
   try { ids = await idbListIds(); } catch { return 0; }
+  let ids2 = [];
+  try { ids2 = await textsDb.listDocIds(); } catch {}
   const owned = new Set(listSaved().map((x) => x && x.id));
   const prev = read(KEY_CUSTOM_OWNERLESS, {}) || {};
   const seen = {};
   const due = [];
-  for (const id of ids) {
+  for (const key of [...ids, ...ids2.map((id) => "2:" + id)]) {
+    const id = key.startsWith("2:") ? key.slice(2) : key;
     if (owned.has(id)) continue;
-    const first = Number(prev[id]) || 0;
-    if (first && now - first >= OWNERLESS_WAIT_MS) due.push(id);
-    else seen[id] = first || now;
+    const first = Number(prev[key]) || 0;
+    if (first && now - first >= OWNERLESS_WAIT_MS) due.push(key);
+    else seen[key] = first || now;
   }
   let gone = 0;
-  for (const id of due) {
+  for (const key of due) {
+    const id = key.startsWith("2:") ? key.slice(2) : key;
     // The list is read again for each one, at the last moment.
     if (listSaved().some((x) => x && x.id === id)) continue;
-    try { await idbDelete(id); gone++; }
-    catch { seen[id] = prev[id]; }
+    try { await (key.startsWith("2:") ? textsDb.deleteText(id) : idbDelete(id)); gone++; }
+    catch { seen[key] = prev[key]; }
   }
   if (Object.keys(seen).length || Object.keys(prev).length) {
     if (!write(KEY_CUSTOM_OWNERLESS, seen)) return gone;
@@ -766,6 +789,13 @@ export function segCountOf(item) {
    there. Returns [] rather than throwing -- the caller renders a
    message, it does not crash the practice page. */
 export async function getSegments(id) {
+  /* Since release 4 a text's parts are its paragraphs, read from the
+     new database (texts-db.js). A text not yet there is moved now, on
+     this first read (texts-move.js); if the move is refused, or the new
+     copy cannot be read, the old copy below still answers. */
+  await moveText(id);
+  const doc = await movedDoc(id);
+  if (doc) return doc.flatMap((c) => c.paragraphs.map((p) => p.text));
   const item = getSaved(id);
   if (item && Array.isArray(item.segments) && item.segments.length) return item.segments;
   if (!idbSupported()) return [];
@@ -810,7 +840,16 @@ export function chapCountOf(item) {
    in the /texts/ copy rather than hidden.
 
    Returns [] only when the body itself could not be read back. */
+async function movedDoc(id) {
+  const item = getSaved(id);
+  if (!item || item.v !== 2 || !idbSupported()) return null;
+  try { return await textsDb.getDoc(id); } catch { return null; }
+}
+
 export async function getChapters(id) {
+  await moveText(id);
+  const doc = await movedDoc(id);
+  if (doc) return doc;
   const item = getSaved(id);
   if (item && Array.isArray(item.chapters) && item.chapters.length) return item.chapters;
 
@@ -827,7 +866,7 @@ export async function getChapters(id) {
 
   const segs = await getSegments(id);
   if (!segs.length) return [];
-  const built = buildChapters(segs.join(" "));
+  const built = buildChapters(segs.map((x) => tidyOld(x, item) || x).join(" "));
   if (!built.length) return [];
 
   if (useIdb) {
@@ -961,8 +1000,12 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
   let fallbackReason = useIdb ? null : "unavailable";
   if (useIdb) {
     try {
+      /* The new database (release 4): the text as its paragraphs. The
+         import worker writes a remote record's itself. A text whose
+         chapters could not be built is kept as one chapter of its
+         parts, so it is never without words. */
       if (remote) await remote.store(id);
-      else await idbPut(id, segments, structure);
+      else await textsDb.putDoc(id, structure && structure.length ? structure : oneChapter(segments));
       storedInIdb = true;
     } catch {
       // The database exists and turned the write down -- almost always
@@ -1024,6 +1067,15 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
     item.sample = true;
     if (sampleVersion) item.sampleVersion = String(sampleVersion);
   }
+  /* In the new database a part is a paragraph, and the count the site
+     reads (`segCount`) is the count of parts. The inline fallback below
+     keeps the old shape, and is read the old way. */
+  if (storedInIdb) {
+    item.v = 2;
+    item.segCount = remote ? (typeof rec.partCount === "number" ? rec.partCount : segCount)
+      : (structure && structure.length ? structure : oneChapter(segments)).reduce((n, c) => n + c.paragraphs.length, 0);
+    delete item.lastSeg;
+  }
   // Only the fallback path keeps bodies in the index record.
   if (!storedInIdb) item.segments = segments;
 
@@ -1074,12 +1126,14 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
   // anything had been. Put the previous list back and say what happened.
   if (!write(KEY_CUSTOM, list)) {
     write(KEY_CUSTOM, previous);
-    if (storedInIdb) idbDelete(id).catch(() => {});
+    if (storedInIdb) textsDb.deleteText(id).catch(() => {});
     throw new Error("Your browser is out of storage for this site. Delete a saved text and try again.");
   }
 
   // The index is committed, so the evicted bodies are now unreachable.
-  for (const dead of evictedIds) { idbDelete(dead).catch(() => {}); noteGone("t", dead); }
+  for (const dead of evictedIds) { idbDelete(dead).catch(() => {}); textsDb.deleteText(dead).catch(() => {}); noteGone("t", dead); }
+  // A copy of the record beside the words, which brings the text back if the browser clears the list (texts-move.js, recoverList).
+  if (storedInIdb) textsDb.putRecord(item).catch(() => {});
   // Signed in, the account keeps it too, under its caps (sync/keep.js).
   touched();
 
@@ -1129,25 +1183,10 @@ export async function migrateInlineToIdb() {
   return moved.size;
 }
 
-/* Remember where the reader got to, so returning to a long import
-   resumes instead of restarting. Best-effort: losing a bookmark must
-   never cost someone the text itself. */
-export function setSegProgress(id, seg) {
-  const list = listSaved();
-  const i = list.findIndex((x) => x.id === id);
-  if (i < 0) return true;
-  list[i].lastSeg = Math.max(0, seg | 0);
-  /* When it was last typed, and the way (release 482): what "Where you
-     left off" on Your texts reads. Not `at`, which the account merges on. */
-  list[i].typedAt = new Date().toISOString();
-  list[i].typedBy = "segment";
-  // false when the browser would not keep it; the practice page says so.
-  return write(KEY_CUSTOM, list);
-}
-
-/* A run of a text read by chapter was recorded: note when, and the way,
-   beside the segment place. The chapter place itself is the profile's
-   (bookProgress); this only says which of the two was typed last. A
+/* A run of a text was recorded: note when (`typedAt`, which orders Where
+   you left off on Your texts). The place itself is the reader's, the
+   profile's bookProgress, and the way is always "chapter"; it is kept
+   only so a copy of the record from before release 483 still reads. A
    checked write like the rest: false when the browser would not keep it. */
 export function noteTyped(id, by) {
   const list = listSaved();
@@ -1156,11 +1195,6 @@ export function noteTyped(id, by) {
   list[i].typedAt = new Date().toISOString();
   list[i].typedBy = by === "chapter" ? "chapter" : "segment";
   return write(KEY_CUSTOM, list);
-}
-
-export function getSegProgress(id) {
-  const item = getSaved(id);
-  return item ? (item.lastSeg | 0) : 0;
 }
 
 export const LIMITS = {
@@ -1179,7 +1213,8 @@ export function deleteSaved(id, { remember = true } = {}) {
      there. A body whose own delete fails after this is found by
      sweepOwnerless(). */
   if (!write(KEY_CUSTOM, list)) return false;
-  if (idbSupported()) idbDelete(id).catch(() => {});
+  // Both copies: a deleted text is not kept as a way back.
+  if (idbSupported()) { idbDelete(id).catch(() => {}); textsDb.deleteText(id).catch(() => {}); }
   /* A text in an account leaves a record of the delete, so it is deleted
      on the account's other devices too (sync/keep-marks.js). */
   if (gone) noteGone("t", id);
@@ -1210,11 +1245,31 @@ export function deleteSaved(id, { remember = true } = {}) {
   return true;
 }
 
+/* Start a text over (release 483): clear its one place, the marks of
+   what was typed and the spot left part way in a page, so it opens at
+   the beginning with nothing typed. The text itself, its title and its
+   place on the list are not touched. A note of the reset goes with the
+   profile, as for a deleted text, so another device does not bring the
+   marks back. Resolves to true when the browser kept the change. */
+export function startOver(id) {
+  const slug = customBookSlug(id);
+  let saved = null;
+  try {
+    saved = updateActive((p) => {
+      if (p && p.bookProgress) delete p.bookProgress[slug];
+      if (p && p.resume) for (const k of Object.keys(p.resume)) if (k.startsWith(`b:${slug}:`)) delete p.resume[k];
+      return markReset(p, `book:${slug}`);
+    });
+  } catch { saved = null; }
+  return !!saved;
+}
+
 /* Used by the settings "wipe everything" button -- clearing the
    localStorage keys alone would leave every imported book on disk. */
 export async function deleteAllSaved() {
   if (!idbSupported()) return;
   try { await idbClearAll(); } catch {}
+  try { await textsDb.clearAll(); } catch {}
 }
 
 export function getSaved(id) {

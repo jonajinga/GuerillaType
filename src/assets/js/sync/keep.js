@@ -50,7 +50,7 @@ import { apiFetch, apiRaw, ApiError } from "../net/api.js";
 import { pack, unpack, isGzip } from "./bytes.js";
 import { readKeep, writeKeep, TEXT_MAX_CHARS, ACCOUNT_TEXT_CHARS, GONE_KEEP_MS } from "./keep-marks.js";
 import { read as readStore, write as writeStore, KEY_CUSTOM } from "../storage.js";
-import { getSegments as idbSegments, getChapters as idbChapters, putSegments as idbPut, deleteSegments as idbDelete, idbSupported } from "../engine/custom-store.js";
+import { getSegments as idbSegments, getChapters as idbChapters, putSegments as idbPut, deleteSegments as idbDelete, idbSupported } from "../engine/texts-io.js";
 import { list as listReplays, get as getReplay, saveBest, markBests } from "../engine/replay-store.js";
 import { progressView, foldProgress } from "../social/progress-keys.js";
 

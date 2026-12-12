@@ -16,7 +16,7 @@
    line still drawn between steps. Nothing a person imports leaves this
    browser. */
 
-import { saveText, ocrNoiseReport, planEviction, LIMITS, typedParagraphs } from "../engine/custom-text.js";
+import { saveText, ocrNoiseReport, planEviction, LIMITS } from "../engine/custom-text.js";
 import { idbSupported, keepStorage } from "../engine/custom-store.js";
 import { backupKind, restoreBackup } from "../engine/texts-backup.js";
 import { cleanFilenameTitle, readPdfPages, FORMAT_NAME } from "../engine/import-parsers.js";
@@ -25,7 +25,7 @@ import { titleFromText } from "../engine/import-prep.js";
 import { reflowText } from "../engine/reflow.js";
 import { $, toast, htmlEscape } from "../util/dom.js";
 import { confirmModal } from "../util/modal.js";
-import { nf, plural, practiceUrl, chapterUrl, TEXTS_URL } from "./texts-shared.js";
+import { nf, plural, chapterUrl, TEXTS_URL } from "./texts-shared.js";
 
 const upload = $("#uploader");
 const file = $("#uploader-file");
@@ -302,8 +302,8 @@ function setChapterNotice(n) {
     return;
   }
   chapterNotice.textContent = n > 1
-    ? `Found ${nf.format(n)} chapters. You can read this by chapter as well as by segment; merge or rename them under Chapters.`
-    : "No chapters found, so the chapter view reads it as one text.";
+    ? `Found ${nf.format(n)} chapters. Merge or rename them under Chapters.`
+    : "No chapters found, so it is read as one text.";
   chapterNotice.dataset.chapters = String(n);
   chapterNotice.hidden = false;
 }
@@ -488,7 +488,7 @@ function applyCompose(result, input) {
   statsEl.textContent = [
     plural(stats.words, "word"),
     plural(stats.chapters, "chapter"),
-    plural(stats.segments, "segment"),
+    plural(stats.paragraphs, "part"),
   ].join(" · ");
   renderPick(record);
   renderPreviewText(record);
@@ -503,7 +503,7 @@ function applyCompose(result, input) {
 }
 
 function renderPick(record) {
-  const n = previewBy === "chapter" ? record.chapCount : record.segCount;
+  const n = previewBy === "chapter" ? record.chapCount : record.partCount;
   if (previewIx >= n) previewIx = 0;
   const want = previewBy + ":" + n + ":" + (previewBy === "chapter" ? record.chapters.map((c) => c.title).join("\u0001") : "");
   if (pickEl.dataset.for !== want) {
@@ -512,7 +512,7 @@ function renderPick(record) {
     if (previewBy === "chapter") {
       record.chapters.forEach((c, i) => opts.push(`<option value="${i}">${htmlEscape(`${i + 1}. ${c.title}`.slice(0, 90))}</option>`));
     } else {
-      for (let i = 0; i < n; i++) opts.push(`<option value="${i}">Segment ${nf.format(i + 1)} of ${nf.format(n)}</option>`);
+      for (let i = 0; i < n; i++) opts.push(`<option value="${i}">Part ${nf.format(i + 1)} of ${nf.format(n)}</option>`);
     }
     pickEl.innerHTML = opts.join("");
   }
@@ -521,8 +521,8 @@ function renderPick(record) {
 }
 
 /* The paragraphs exactly as the practice page will ask for them: by
-   chapter, the reader's first page of the chosen chapter; by segment,
-   the segment as practice-boot.js's textToParagraphs() splits it.
+   chapter, the reader's first page of the chosen chapter; by part, the
+   paragraph the reader types as a part.
    The first of each comes with the preview; any other is asked of the
    worker, which holds the text. */
 let partSeq = 0;
@@ -540,8 +540,8 @@ async function renderPreviewText(record) {
     paras = got.texts;
     more = got.pages > 1 ? `Page 1 of ${nf.format(got.pages)} of this chapter.` : "The whole chapter.";
   } else if (got) {
-    paras = typedParagraphs(got.text);
-    more = "About 500 characters at a time, cut at the end of a sentence.";
+    paras = [got.text];
+    more = "One paragraph, typed as one run.";
   }
   previewText.innerHTML = paras.map((p) => `<p dir="auto">${htmlEscape(p)}</p>`).join("");
   previewText.dataset.view = kind;
@@ -961,16 +961,20 @@ saveBtn.addEventListener("click", async () => {
     // 900 KB book became 512 KB, they need to hear it now rather than
     // discover it two hours of typing later.
     let said;
+    /* A part is a paragraph. A browser with no database keeps the old cut
+       of the words, whose count is not parts, so it is told from the
+       preview. */
+    const parts = item.v === 2 ? item.segCount : (rec.partCount || item.segCount);
     if (item.truncatedFrom) {
       const kept = nf.format(item.bytes);
       const orig = nf.format(item.truncatedFrom);
       const why = item.fallbackReason === "refused"
         ? "this browser refused to store it in its database, usually meaning it is out of room"
         : "this browser does not give the site a database";
-      said = `Saved “${item.title}” in ${plural(item.segCount, "segment")}, but only ${kept} of its ${orig} characters: ${why}, so it had to fit the smaller space this browser allows.`;
+      said = `Saved “${item.title}” in ${plural(parts, "part")}, but only ${kept} of its ${orig} characters: ${why}, so it had to fit the smaller space this browser allows.`;
       toast(said, "bad");
     } else {
-      said = `Saved “${item.title}”: ${plural(item.segCount, "segment")}${item.chapCount > 1 ? `, ${plural(item.chapCount, "chapter")}` : ""}.`;
+      said = `Saved “${item.title}”: ${plural(parts, "part")}${item.chapCount > 1 ? `, ${plural(item.chapCount, "chapter")}` : ""}.`;
       toast(said);
     }
     if (item.evicted && item.evicted.length) {
@@ -1001,7 +1005,6 @@ function showDone(item, said) {
   a.textContent = "Your texts";
   lead.append(a, ".");
   $("#import-done-chapter").href = chapterUrl(item.id, 0, 0);
-  $("#import-done-segment").href = practiceUrl(item.id, 0);
   doneEl.hidden = false;
   doneEl.focus({ preventScroll: true });
   doneEl.scrollIntoView({ block: "nearest" });

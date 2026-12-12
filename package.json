@@ -225,6 +225,7 @@
     "custom-header": "node scripts/check-custom-header.mjs",
     "custom-card": "node scripts/check-custom-card.mjs",
     "texts-export": "node scripts/check-texts-export.mjs",
+    "texts-move": "node scripts/check-texts-move.mjs",
     "running-heads": "node scripts/check-running-heads.mjs",
     "auto-advance": "node scripts/check-auto-advance.mjs",
     "og-default": "node scripts/gen-og-default.mjs",

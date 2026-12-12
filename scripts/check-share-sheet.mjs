@@ -541,8 +541,8 @@ console.log("\nJ. the bundled sample, read by chapter: still your text");
 await page.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
 await page.evaluate(async () => {
   localStorage.clear();
-  await new Promise((r) => {
-    const q = indexedDB.deleteDatabase("tt-custom");
+  for (const name of ["tt-custom", "tt-texts"]) await new Promise((r) => {
+    const q = indexedDB.deleteDatabase(name);
     q.onsuccess = q.onerror = q.onblocked = () => r();
   });
 });

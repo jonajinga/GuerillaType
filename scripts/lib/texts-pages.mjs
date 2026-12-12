@@ -23,7 +23,8 @@ export async function openAdd(page, base, { waitUntil = "domcontentloaded", time
   await page.waitForSelector('#uploader[data-ready="true"]', { state: "attached", timeout });
 }
 
-/* A text's id from the address of its Type link on the done panel. */
+/* A text's id from the address of its Type it link on the done panel
+   (the reader's address, ?book=custom:<id>) or of an old one (?custom=<id>). */
 export const idOfHref = (href) => {
   const m = /[?&]custom=([^&]+)/.exec(href || "") || /[?&]book=custom%3A([^&]+)/.exec(href || "") || /[?&]book=custom:([^&]+)/.exec(href || "");
   return m ? decodeURIComponent(m[1]) : null;
@@ -44,7 +45,7 @@ export async function addText(page, base, { title = "", text, file = null, timeo
   if (title) await page.fill("#paste-title", title);
   await page.click("#paste-save");
   await page.waitForSelector("#import-done:not([hidden])", { timeout });
-  return idOfHref(await page.getAttribute("#import-done-segment", "href"));
+  return idOfHref(await page.getAttribute("#import-done-chapter", "href"));
 }
 
 /* A row's More menu: open it by its button, and press one of its rows
@@ -66,9 +67,53 @@ export async function clearTexts(page) {
   await page.evaluate(async () => {
     localStorage.clear();
     localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed"));
-    await new Promise((r) => {
-      const q = indexedDB.deleteDatabase("tt-custom");
-      q.onsuccess = q.onerror = q.onblocked = () => r();
-    });
+    /* Both places texts are kept: the old database and the one since
+       release 483. A database left behind would bring the texts back
+       onto the list (engine/texts-move.js, recoverList). */
+    for (const name of ["tt-custom", "tt-texts"]) {
+      await new Promise((r) => {
+        const q = indexedDB.deleteDatabase(name);
+        q.onsuccess = q.onerror = q.onblocked = () => r();
+      });
+    }
   });
+}
+
+/* Texts as the site keeps them since release 483 (engine/texts-db.js):
+   chapters of paragraphs in the new database, and a small record on the
+   list marked v 2. `texts` is [{ id, title, chapters: [{ title,
+   paragraphs: ["…"] }], ...fields of the record }]; a record field given
+   here (forLesson, typedAt, meta, play) goes onto the record. The page
+   must be on the site (any page); the old stores are left alone. Resolves
+   to the ids. */
+export async function seedTexts(page, texts, { replace = true } = {}) {
+  return page.evaluate(async ({ texts, replace }) => {
+    const db = await import("/assets/js/engine/texts-db.js");
+    const key = "tt:custom-texts";
+    const list = replace ? [] : JSON.parse(localStorage.getItem(key) || "[]");
+    for (const t of texts) {
+      const chapters = t.chapters.map((c) => ({ title: c.title, paragraphs: c.paragraphs.map((text, i) => ({ id: `p${i}`, text })) }));
+      const { id, title, chapters: _c, ...extra } = t;
+      const parts = chapters.reduce((n, c) => n + c.paragraphs.length, 0);
+      const chars = chapters.reduce((n, c) => n + c.paragraphs.reduce((m, p) => m + p.text.length, 0), 0);
+      const rec = { id, title, createdAt: new Date().toISOString(), bytes: chars, words: Math.round(chars / 6), segCount: parts, chapCount: chapters.length, meta: null, v: 2, ...extra };
+      await db.putText(id, chapters, rec);
+      list.unshift(rec);
+    }
+    localStorage.setItem(key, JSON.stringify(list));
+    return texts.map((t) => t.id);
+  }, { texts, replace });
+}
+
+/* The words still to type on the typing surface (a space for a space).
+   What a resumed page shows as already typed (tt-char--before) is not
+   part of it. */
+export const typingTarget = (page) => page.$$eval(".tt-char:not(.tt-char--before)", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+
+/* Type the whole visible target, as a person would. */
+export async function typeAll(page, { delay = 3 } = {}) {
+  await page.click(".tt-stage").catch(() => {});
+  const target = await typingTarget(page);
+  for (const ch of target) await page.keyboard.type(ch, { delay });
+  return target;
 }

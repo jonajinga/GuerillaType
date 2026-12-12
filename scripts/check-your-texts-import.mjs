@@ -18,14 +18,14 @@
         skin tones, joined families, flags, keycaps), U+FFFD;
      D. the preview's record is what saveText() would store, and the
         chapter adjustments (merge, rename, none, leave out the front)
-        do what they say; the segments keep their paragraph breaks.
+        do what they say; a part keeps its paragraph breaks.
 
    Browser half (BASE_URL, a built _site served):
 
      E. each file through the real page: status line, preview, title,
         save, and what is stored has no junk;
      F. the preview matches what the practice page asks for, character
-        for character, by chapter and by segment;
+        for character, by chapter and by part;
      G. a 5 MB book with the CPU slowed four times: the page keeps
         drawing frames while it is read (the Web Worker), and says how
         far it has got;
@@ -227,7 +227,7 @@ async function freshPage(viewport = { width: 1280, height: 800 }, touch = false)
   await page.evaluate(async () => {
     localStorage.clear();
     localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed"));
-    await new Promise((r) => { const q = indexedDB.deleteDatabase("tt-custom"); q.onsuccess = q.onerror = q.onblocked = () => r(); });
+    for (const n of ["tt-custom", "tt-texts"]) await new Promise((r) => { const q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = q.onblocked = () => r(); });
   });
   /* The box is on /texts/add/ since release 482. */
   await page.goto(BASE + "/texts/add/", { waitUntil: "domcontentloaded" });
@@ -249,12 +249,15 @@ async function saveNow() {
 }
 const storedFirst = () => page.evaluate(async () => {
   const it = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0];
+  /* Since release 483 a text is its chapters of paragraphs, in the text
+     database; its parts are the paragraphs, in order. */
   const rec = await new Promise((res) => {
-    const r = indexedDB.open("tt-custom");
-    r.onsuccess = () => { const g = r.result.transaction("segments").objectStore("segments").get(it.id); g.onsuccess = () => res(g.result); g.onerror = () => res(null); };
+    const r = indexedDB.open("tt-texts");
+    r.onsuccess = () => { const g = r.result.transaction("docs").objectStore("docs").get(it.id); g.onsuccess = () => res(g.result); g.onerror = () => res(null); };
     r.onerror = () => res(null);
   });
-  return { item: it, segments: rec ? rec.segments : [], chapters: rec ? rec.chapters : [] };
+  const chapters = rec ? rec.chapters : [];
+  return { item: it, segments: chapters.flatMap((c) => c.paragraphs.map((p) => p.text)), chapters };
 });
 const surfaceText = () => page.$$eval("#tt-text .tt-char", (els) =>
   els.filter((e) => !e.classList.contains("tt-char--extra"))
@@ -320,7 +323,7 @@ async function compareChapter(label) {
   const got = await surfaceText();
   chk(got === want, `F. ${label}: chapter one, page one, character for character`, got === want ? `${got.length} characters` : `preview ${JSON.stringify(want.slice(0, 80))} / typed ${JSON.stringify(got.slice(0, 80))}`);
 }
-async function compareSegment(label) {
+async function comparePart(label) {
   await page.click('label.seg__opt:has(input[name="preview-by"][value="segment"])');
   await page.selectOption("#preview-pick", "1").catch(() => {});
   await page.waitForFunction(() => { const t = document.getElementById("preview-text"); return t.dataset.view === "segment" && t.dataset.index === document.getElementById("preview-pick").value; });
@@ -328,14 +331,15 @@ async function compareSegment(label) {
   const want = (await previewParas()).join(" ");
   await saveNow();
   const id = await page.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0].id);
+  /* The old address, which goes on to the part in the reader. */
   await page.goto(`${BASE}/practice/?mode=custom&custom=${id}&seg=${ix}`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector("#tt-text .tt-char", { timeout: 30000 });
   const got = await surfaceText();
-  chk(got === want, `F. ${label}: segment ${ix + 1}, character for character`, got === want ? `${got.length} characters` : `preview ${JSON.stringify(want.slice(0, 80))} / typed ${JSON.stringify(got.slice(0, 80))}`);
+  chk(got === want, `F. ${label}: part ${ix + 1}, character for character`, got === want ? `${got.length} characters` : `preview ${JSON.stringify(want.slice(0, 80))} / typed ${JSON.stringify(got.slice(0, 80))}`);
 }
 await freshPage(); await upload("salt-road.epub", F.buildEpub()); await compareChapter("an EPUB");
 await freshPage(); await upload("salt-road.pdf", PDF); await compareChapter("a PDF");
-await freshPage(); await upload("salt-road.pdf", PDF); await compareSegment("a PDF");
+await freshPage(); await upload("salt-road.pdf", PDF); await comparePart("a PDF");
 await freshPage();
 await page.fill("#paste-text", F.fixture("word-paste.txt"));
 await page.waitForFunction(() => !document.getElementById("import-preview").hidden && document.querySelector("#preview-text p"));
@@ -346,7 +350,7 @@ await page.fill("#paste-text", F.fixture("scripts.txt"));
 await page.waitForFunction(() => !document.getElementById("import-preview").hidden && document.querySelector("#preview-text p"));
 const emojiRow = await page.textContent("#preview-change-list");
 chk(/Emoji taken out: no key types them/.test(emojiRow) && await page.evaluate(() => document.getElementById("preview-changes").open), "F. emoji are listed as taken out, and the list opens by itself", emojiRow.slice(0, 80));
-await compareSegment("other scripts and emoji");
+await comparePart("other scripts and emoji");
 
 console.log("\n## G. A 5 MB book on a slow phone");
 {
@@ -372,7 +376,7 @@ console.log("\n## G. A 5 MB book on a slow phone");
   chk(r.gap < 250, "G. the page keeps drawing while a 5 MB book is read (longest frame gap, CPU slowed 4x)", `${r.gap} ms over ${took} ms (was about 2,300 ms)`);
   chk(r.msgs.some((m) => /Reading|Finding chapters|paragraphs/.test(m)), "G. …and the status line says what it is doing", r.msgs.slice(0, 3).join(" / "));
   const stats = await page.textContent("#preview-stats");
-  chk(/chapters/.test(stats) && /segments/.test(stats), "G. …the preview counts its words, chapters and segments", stats);
+  chk(/chapters/.test(stats) && /parts/.test(stats) && !/segment/.test(stats), "G. …the preview counts its words, chapters and parts", stats);
   await page.evaluate(() => { window.__gap = 0; });
   await page.click("#paste-save");
   await page.waitForFunction(() => !document.getElementById("import-done").hidden, null, { timeout: 180000 });
@@ -440,8 +444,8 @@ console.log("\n## I. Keyboard and screen reader");
   chk(s.chapters.map((c) => c.title).join(" | ") === "CHAPTER I. The Well | Home again", "I. merging and renaming in the preview is what is saved", s.chapters.map((c) => c.title).join(" | "));
   const focusDone = await page.evaluate(() => document.activeElement && document.activeElement.id);
   chk(focusDone === "import-done", "L. after Save, focus moves to the way to start typing", focusDone);
-  const links = await page.evaluate(() => [document.getElementById("import-done-chapter").getAttribute("href"), document.getElementById("import-done-segment").getAttribute("href")]);
-  chk(/book=custom%3Ac_|book=custom:c_/.test(links[0]) && /mode=custom&custom=c_/.test(links[1]), "L. …with links to type it by chapter and by segment", links.join(" "));
+  const links = await page.evaluate(() => [document.getElementById("import-done-chapter").getAttribute("href"), !!document.getElementById("import-done-segment"), document.getElementById("import-done-chapter").textContent.trim()]);
+  chk(/book=custom%3Ac_|book=custom:c_/.test(links[0]) && links[1] === false && links[2] === "Type it", "L. …with one link to type it, in the reader, and no second way", links.join(" "));
 }
 
 console.log("\n## J. Rich paste and drop");

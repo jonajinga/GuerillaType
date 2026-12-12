@@ -31,10 +31,10 @@
      F. Default titles at import: the function, the call sites, and
         real imports through the real box on /texts/add/.
      G. The chapters-unavailable hint, and its chapter picker, remain.
-     H. Where you left off: the text typed most recently, by segment
-        and by chapter, with a Continue that goes to the right address;
-        a text without a time counts after those with one; nothing
-        typed, nothing shown.
+     H. Where you left off: the text typed most recently, with a
+        Continue that goes to the text's one place; a text without a
+        time counts after those with one; nothing typed, nothing shown;
+        the chapter for a text of several, the part for a text of one.
      I. Texts and Word lists: one view at a time, the address says
         which, choosing one writes it without a history step, and the
         older anchors open Word lists.
@@ -58,7 +58,7 @@ import { extname, join, normalize, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
 import { confirmOk } from "./lib/confirm-ok.mjs";
-import { openTexts, openAdd, addText, openMore, pressItem, clearTexts } from "./lib/texts-pages.mjs";
+import { openTexts, openAdd, addText, openMore, pressItem, clearTexts, seedTexts } from "./lib/texts-pages.mjs";
 
 const TASK = "custom-card";
 const PORT = Number(process.env.PORT)
@@ -182,6 +182,35 @@ async function seedRecords(records) {
   await need(".saved-item", "the seeded records rendered rows");
 }
 
+/* Texts as they are kept since release 483: a text has one place, the
+   reader's marks in the profile (bookProgress["custom:<id>"]). `bare`
+   are records with no words behind them, for layout, whose percent is
+   told from the chapter the place is in; `bodies` are real texts (their
+   chapters in the database); `marks` is { id: { typed: ["0:p0", …],
+   lastChapter, at } }. */
+async function seedAll({ bodies = [], bare = [], marks = {} }) {
+  await seedTexts(page, bodies);
+  await page.evaluate(async ({ bare, marks }) => {
+    localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed"));
+    const key = "tt:custom-texts";
+    const list = JSON.parse(localStorage.getItem(key) || "[]");
+    for (const r of bare) list.push({ v: 2, ...r });
+    localStorage.setItem(key, JSON.stringify(list));
+    const { updateActive } = await import("/assets/js/profiles.js");
+    updateActive((p) => {
+      p.bookProgress = p.bookProgress || {};
+      for (const [id, m] of Object.entries(marks)) {
+        const at = m.at || "2026-12-10T09:00:00.000Z";
+        p.bookProgress["custom:" + id] = { typed: Object.fromEntries((m.typed || []).map((k) => [k, { wpm: 40, acc: 99, at }])), lastChapter: m.lastChapter || 0, lastPage: 0, lastParagraphId: null };
+      }
+      return p;
+    });
+  }, { bare, marks });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await need(".saved-item", "the seeded texts rendered rows");
+}
+const chapters3 = (word) => [0, 1, 2].map((i) => ({ title: `Chapter ${i + 1}`, paragraphs: paras(word, 2) }));
+
 /* Import through the real box and the real save button, on /texts/add/,
    and read the record back. Leaves the page on /texts/add/. */
 async function importFile(name, mimeType, buffer) {
@@ -202,11 +231,11 @@ const ODY = {
   words: 141107,
   segCount: 2010,
   chapCount: 21,
-  lastSeg: 500,
   typedAt: "2026-12-10T09:00:00.000Z",
-  typedBy: "segment",
   meta: null,
 };
+/* Typed up to the sixth of twenty-one chapters: 5 of 21 chapters is 23%. */
+const ODY_MARKS = { c_ody: { typed: ["5:p0"], lastChapter: 5 } };
 const NASTY = "TheOdysseyHomerFullTextUnabridgedTranslatedCompleteEditionScannedCopy";
 const paras = (word, n) =>
   Array.from({ length: n }, (_, i) => `${word} paragraph ${i + 1} of this chapter, written plainly.`);
@@ -286,12 +315,15 @@ for (const width of [390, 1440]) {
   console.log(`\n## A. ${width} px: the rows`);
   await page.setViewportSize({ width, height: 940 });
   await freshTextsPage();
-  await seedRecords([
-    ODY,
-    { id: "c_nasty", title: NASTY, createdAt: "2026-09-17T09:00:00.000Z", bytes: 12345, words: 2100, segCount: 4, chapCount: 1, lastSeg: 0, meta: null },
-    { id: "c_part", title: "Second one", createdAt: "2026-09-18T09:00:00.000Z", bytes: 12345, words: 1204, segCount: 4, chapCount: 3, lastSeg: 2, typedAt: "2026-12-09T09:00:00.000Z", typedBy: "segment", meta: null, forLesson: true },
-    { id: "c_done", title: "Finished one", createdAt: "2026-09-19T09:00:00.000Z", bytes: 5000, words: 800, segCount: 3, chapCount: 1, lastSeg: 3, typedAt: "2026-12-08T09:00:00.000Z", typedBy: "segment", meta: null },
-  ]);
+  await seedAll({
+    bare: [ODY],
+    bodies: [
+      { id: "c_nasty", title: NASTY, createdAt: "2026-09-17T09:00:00.000Z", bytes: 12345, words: 2100, chapters: [{ title: "Full text", paragraphs: paras("Echo", 4) }] },
+      { id: "c_part", title: "Second one", createdAt: "2026-09-18T09:00:00.000Z", bytes: 12345, words: 1204, forLesson: true, typedAt: "2026-12-09T09:00:00.000Z", chapters: chapters3("Foxtrot") },
+      { id: "c_done", title: "Finished one", createdAt: "2026-09-19T09:00:00.000Z", bytes: 5000, words: 800, typedAt: "2026-12-08T09:00:00.000Z", chapters: [{ title: "Full text", paragraphs: paras("Golf", 3) }] },
+    ],
+    marks: { ...ODY_MARKS, c_part: { typed: ["0:p0"], at: "2026-12-09T09:00:00.000Z" }, c_done: { typed: ["0:p0", "0:p1", "0:p2"], at: "2026-12-08T09:00:00.000Z" } },
+  });
   const m = await measureRows();
   const by = Object.fromEntries(m.rows.map((r) => [r.id, r]));
   eq(m.rows.length, 4, `A. four texts, four rows`);
@@ -316,34 +348,34 @@ for (const width of [390, 1440]) {
   chk(by.c_nasty.title.lines >= 2 || width >= 1000, "A. the unbreakable title wraps onto more than one line at 390 px", `${by.c_nasty.title.lines} line boxes`);
   eq(by.c_ody.size.text, "141,107 words", "A. the size is in words");
   chk(by.c_ody.title.lines >= 1, "A. a filename title is shown whole", by.c_ody.title.text);
-  eq(by.c_ody.factText, "24% typed", "A. a text half through by segment says its percent (500 of 2,010 segments)");
+  eq(by.c_ody.factText, "23% typed", "A. a text part way through says its percent (the reader's place, in the sixth of 21 chapters)");
   eq(by.c_ody.factKind, "percent", "A. …as the percent fact");
   eq(by.c_ody.go, "Continue", "A. …with Continue");
-  eq(by.c_ody.goHref, "/practice/?mode=custom&custom=c_ody&seg=500", "A. …which goes on at the segment it is up to");
+  eq(by.c_ody.goHref, "/practice/?book=custom%3Ac_ody", "A. …which goes on at the text's one place, in the reader");
   eq(by.c_nasty.factText, "New", "A. a text with nothing typed says New");
   eq(by.c_nasty.go, "Type", "A. …with Type");
-  eq(by.c_nasty.goHref, "/practice/?mode=custom&custom=c_nasty&seg=0", "A. …which starts it from the first segment");
+  eq(by.c_nasty.goHref, "/practice/?book=custom%3Ac_nasty&ch=0&page=0", "A. …which starts it from the first page");
   eq(by.c_done.factKind, "done", "A. a text typed to its end shows the finished fact");
   chk(by.c_done.factHasIcon && /Finished/.test(by.c_done.factText) && !/%/.test(by.c_done.factText), "A. …a check icon with the hidden word Finished", by.c_done.factText);
   const tags = await page.evaluate(() => [...document.querySelectorAll("#text-c_part .saved-item__tags > *")].map((e) => e.textContent.trim()));
   eq(tags.join("|"), "1,204 words|· 3 chapters|Saved as lesson", "A. under the title: words, then chapters, then the badges");
   const noChap = await page.evaluate(() => document.querySelector("#text-c_nasty .saved-item__chapmeta").textContent.trim());
   eq(noChap, "", "A. a text of one chapter does not say so");
-  const gone = await page.evaluate(() => /Saved \w{3}|\d+ segments?\b|to type/.test(document.querySelector("#saved-list").textContent));
-  chk(!gone, "A. the row no longer carries the saved date, a count of segments or the time to type");
+  const gone = await page.evaluate(() => /Saved \w{3}|\d+ (segments?|parts?)\b|to type/.test(document.querySelector("#saved-list").textContent));
+  chk(!gone, "A. the row no longer carries the saved date, a count of parts or the time to type");
 }
 
 // ══════════════════════════════════ B. the More menu
-const ITEMS_TYPED = ["Start over", "Choose segment", "Choose chapter", "Type by chapter", "Word test", "Save as lesson", "Rename", "Export", "Delete"];
-const ACTIONS = { "Choose segment": "segments", "Choose chapter": "chapters", "Word test": "play", "Save as lesson": "pin", "Rename": "rename", "Export": "export", "Delete": "delete" };
+const ITEMS_TYPED = ["Start over", "Choose chapter", "Choose part", "Word test", "Save as lesson", "Rename", "Export", "Delete"];
+const ACTIONS = { "Start over": "start-over", "Choose part": "segments", "Choose chapter": "chapters", "Word test": "play", "Save as lesson": "pin", "Rename": "rename", "Export": "export", "Delete": "delete" };
 for (const width of [390, 1440]) {
   console.log(`\n## B. ${width} px: the More menu`);
   await page.setViewportSize({ width, height: 700 });
   await freshTextsPage();
-  await seedRecords([
-    ODY,
-    { id: "c_new", title: "Never typed", createdAt: "2026-09-17T09:00:00.000Z", bytes: 12345, words: 2100, segCount: 4, chapCount: 1, lastSeg: 0, meta: null },
-  ]);
+  await seedAll({
+    bare: [ODY, { id: "c_new", title: "Never typed", createdAt: "2026-09-17T09:00:00.000Z", bytes: 12345, words: 2100, segCount: 4, chapCount: 1, meta: null }],
+    marks: ODY_MARKS,
+  });
   const btn = await page.evaluate(() => {
     const b = document.querySelector("#more-c_ody");
     return { label: b.getAttribute("aria-label"), haspopup: b.getAttribute("aria-haspopup"), expanded: b.getAttribute("aria-expanded"), icon: !!b.querySelector("svg"), text: b.textContent.trim(), w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height };
@@ -381,16 +413,16 @@ for (const width of [390, 1440]) {
     "B. it sits inside the page, whole", JSON.stringify(open.rect) + ` in ${open.vw}x${open.vh}`);
   chk(open.corners.every(Boolean), "B. nothing clips or covers it: each corner is the menu's own", JSON.stringify(open.corners));
   chk(open.docSw <= open.vw + 0.5, "B. …and the page does not scroll sideways for it");
-  eq(open.labels.join("|"), ITEMS_TYPED.join("|").replace("Type by chapter", "Type by chapter"), "B. the rows are Start over, the two pickers, the chapter way, Word test, then Save as lesson, Rename, Export and Delete, in that order");
+  eq(open.labels.join("|"), ITEMS_TYPED.join("|"), "B. the rows are Start over, the two pickers, Word test, then Save as lesson, Rename, Export and Delete, in that order");
   eq(open.allItems, open.labels.length, "B. …and every row is a menu item");
   chk(Object.entries(ACTIONS).every(([label, a]) => open.actions[a] === "BUTTON"), "B. each keeps the data-action it has always had", JSON.stringify(open.actions));
-  chk(open.actions["chapter-start"] === "A" && open.actions["start-over"] === "A", "B. Type by chapter and Start over are links", JSON.stringify(open.actions));
+  chk(!open.actions["chapter-start"] && !open.actions["chapter-resume"], "B. there is no Resume by chapter or Type by chapter: a text has one place", JSON.stringify(open.actions));
   chk(open.focus === "Start over", "B. focus is on the first row", String(open.focus));
 
   /* The keyboard. */
   const focusText = () => page.evaluate(() => (document.activeElement.querySelector && document.activeElement.querySelector(".more-menu__label") ? document.activeElement.querySelector(".more-menu__label").textContent : document.activeElement.textContent).trim());
   await page.keyboard.press("ArrowDown");
-  eq(await focusText(), "Choose segment", "B. ArrowDown moves to the next row");
+  eq(await focusText(), "Choose chapter", "B. ArrowDown moves to the next row");
   await page.keyboard.press("End");
   eq(await focusText(), "Delete", "B. End goes to the last");
   await page.keyboard.press("ArrowDown");
@@ -418,7 +450,7 @@ for (const width of [390, 1440]) {
   await page.dispatchEvent("#more-c_new", "click");
   chk(await page.evaluate(() => document.querySelector("#menu-c_ody").hidden && !document.querySelector("#menu-c_new").hidden), "B. opening another row's menu closes the first");
   const newItems = await page.evaluate(() => [...document.querySelectorAll("#menu-c_new .more-menu__item")].map((e) => e.textContent.trim()));
-  chk(!newItems.includes("Start over") && newItems[0] === "Choose segment", "B. a text with nothing typed has no Start over", newItems.join("|"));
+  chk(!newItems.includes("Start over") && newItems[0] === "Choose chapter", "B. a text with nothing typed has no Start over", newItems.join("|"));
   await page.keyboard.press("Escape");
 
   /* Choosing a row closes the menu and does the row's work. */
@@ -493,7 +525,7 @@ for (const width of [390, 1440]) {
 console.log("\n## D. Delete, from More");
 await page.setViewportSize({ width: 1100, height: 940 });
 await freshTextsPage();
-await seedRecords([ODY]);
+await seedAll({ bare: [ODY], marks: ODY_MARKS });
 await pressItem(page, "c_ody", "delete");
 await confirmOk(page).catch(() => {});
 const goneEmpty = await page.waitForFunction(
@@ -534,13 +566,12 @@ await page.reload({ waitUntil: "domcontentloaded" });
 await need(".saved-item__title", "E. the list came back after a reload");
 eq((await page.textContent(".saved-item__title")).trim(), "Notes On A Borrowed Book", "E. the new title survives a reload");
 await page.goto(`${B}/practice/?mode=custom&custom=${encodeURIComponent(RID)}&seg=0`, { waitUntil: "domcontentloaded" });
-await need("#tt-custom-header .tt-custom-title", "E. the practice page painted its custom header");
-eq((await page.textContent("#tt-custom-header .tt-custom-title")).trim(), "Notes On A Borrowed Book", "E. the segment reader's header shows the renamed title");
+await need("#tt-book-header .tt-textbar", "E. the old address went on to the reader, and the practice page painted its header");
+eq((await page.textContent("#tt-back-link")).trim(), "Notes On A Borrowed Book", "E. the way back is the renamed title");
 await page.goto(`${B}/practice/?book=custom:${encodeURIComponent(RID)}&ch=0&page=0`, { waitUntil: "domcontentloaded" });
-await need("#tt-book-header", "E. the chapter reader painted its title");
-await need("#tt-caption .tt-book-title", "E. and its caption");
-const bookHdr = (await page.textContent("#tt-caption")).replace(/\s+/g, " ").trim();
-chk(bookHdr.includes("Notes On A Borrowed Book"), "E. the chapter reader's caption shows it too", JSON.stringify(bookHdr.slice(0, 80)));
+await need("#tt-book-header", "E. the reader painted its header");
+await page.waitForFunction(() => document.getElementById("tt-back-link") && document.getElementById("tt-back-link").textContent.trim() === "Notes On A Borrowed Book", null, { timeout: 8000 }).catch(() => {});
+eq((await page.textContent("#tt-back-link")).trim(), "Notes On A Borrowed Book", "E. …in page mode too");
 
 await openTexts(page, B);
 chk(await keyToItem(RID, "rename"), "E. back on /texts/, Rename is reached again");
@@ -814,7 +845,10 @@ chk(hint && hint.chaptersBtn, "G. the chapter picker is still offered, degraded 
 // ══════════════════════════════════ H. where you left off
 console.log("\n## H. Where you left off");
 await page.setViewportSize({ width: 390, height: 900 });
-const seg = (id, title, extra) => ({ id, title, createdAt: "2026-09-16T09:00:00.000Z", bytes: 481000, words: 80000, segCount: 481, chapCount: 1, lastSeg: 0, meta: null, ...extra });
+const seg = (id, title, extra) => ({ id, title, createdAt: "2026-09-16T09:00:00.000Z", bytes: 481000, words: 80000, meta: null,
+  chapters: [{ title: "Full text", paragraphs: Array.from({ length: 481 }, (_, i) => `Paragraph number ${i + 1} of this long text.`) }], ...extra });
+/* A text of one chapter and 481 parts, its place at part n: the reader has marked the first n parts typed. */
+const placeAt = (n, at = "2026-12-10T09:00:00.000Z") => ({ typed: Array.from({ length: n }, (_, i) => `0:p${i}`), at });
 const hidden = () => page.evaluate(() => document.querySelector("#left-off").hidden);
 const leftOff = () => page.evaluate(() => ({
   hidden: document.querySelector("#left-off").hidden,
@@ -828,33 +862,36 @@ const leftOff = () => page.evaluate(() => ({
   above: document.querySelector("#left-off").getBoundingClientRect().bottom <= document.querySelector("#saved-list").getBoundingClientRect().top + 0.5,
   wide: document.querySelector("#left-off").getBoundingClientRect().right <= document.documentElement.clientWidth + 0.5,
 }));
-await seedRecords([seg("c_new", "Never typed", {}), seg("c_old", "Older", { lastSeg: 40, typedAt: "2026-12-01T09:00:00.000Z", typedBy: "segment" })]);
+await seedAll({ bodies: [seg("c_new", "Never typed", {}), seg("c_old", "Older", { typedAt: "2026-12-01T09:00:00.000Z" })], marks: { c_old: placeAt(40) } });
 chk(!(await hidden()), "H. a typed text makes Where you left off appear");
 let lo = await leftOff();
 eq(lo.title, "Older", "H. …naming the text typed");
-await seedRecords([seg("c_new", "Never typed", {})]);
+await seedAll({ bodies: [seg("c_new", "Never typed", {})] });
 chk(await hidden(), "H. with nothing typed, there is no Where you left off");
-await seedRecords([
-  seg("c_a", "Older", { lastSeg: 40, typedAt: "2026-12-01T09:00:00.000Z", typedBy: "segment" }),
-  seg("c_b", "Newest", { lastSeg: 11, typedAt: "2026-12-11T09:00:00.000Z", typedBy: "segment" }),
-  seg("c_c", "No time kept", { lastSeg: 300 }),
-]);
+await seedAll({
+  bodies: [
+    seg("c_a", "Older", { typedAt: "2026-12-01T09:00:00.000Z" }),
+    seg("c_b", "Newest", { typedAt: "2026-12-11T09:00:00.000Z" }),
+    seg("c_c", "No time kept", {}),
+  ],
+  marks: { c_a: placeAt(40), c_b: placeAt(11), c_c: placeAt(300) },
+});
 lo = await leftOff();
 eq(lo.title, "Newest", "H. the text typed most recently is the one shown, whatever order the list is in");
 eq(lo.heading, "Where you left off", "H. under that heading");
-chk(/^Segment 12\/481 · (about [\d.,]+ (hours?|minutes?)|under a minute) left$/.test(lo.line), "H. one line: the segment it is up to, and the time left", JSON.stringify(lo.line));
+chk(/^Part 12\/481 · (about [\d.,]+ (hours?|minutes?)|under a minute) left$/.test(lo.line), "H. one line: for a text of one chapter, the part it is up to, and the time left", JSON.stringify(lo.line));
 eq(lo.go, "Continue", "H. ONE button, Continue");
 eq(lo.primaries, 1, "H. …and it is the only primary one");
-eq(lo.href, "/practice/?mode=custom&custom=c_b&seg=11", "H. …which goes to the same address a row's Continue does");
-eq(lo.bar, "2", "H. the bar says how far (11 of 481 segments, 2%)");
+eq(lo.href, "/practice/?book=custom%3Ac_b", "H. …which goes to the same address a row's Continue does");
+eq(lo.bar, "2", "H. the bar says how far (11 of 481 parts typed, 2%)");
 chk(lo.above && lo.wide, "H. it sits above the list, inside the screen");
-await seedRecords([seg("c_c", "No time kept", { lastSeg: 300 }), seg("c_n", "Never typed", {})]);
+await seedAll({ bodies: [seg("c_c", "No time kept", {}), seg("c_n", "Never typed", {})], marks: { c_c: placeAt(300) } });
 lo = await leftOff();
 eq(lo.title, "No time kept", "H. a text typed before the time was kept still counts as typed");
-await seedRecords([
-  seg("c_c", "No time kept", { lastSeg: 300 }),
-  seg("c_t", "With a time", { lastSeg: 3, typedAt: "2026-01-01T09:00:00.000Z", typedBy: "segment" }),
-]);
+await seedAll({
+  bodies: [seg("c_c", "No time kept", {}), seg("c_t", "With a time", { typedAt: "2026-01-01T09:00:00.000Z" })],
+  marks: { c_c: placeAt(300), c_t: placeAt(3) },
+});
 eq((await leftOff()).title, "With a time", "H. …but after one that has a time, however old");
 
 /* By chapter: a real text, and the reader's own place seeded as the
@@ -871,24 +908,24 @@ await page.evaluate(async (id) => {
     return p;
   });
   const recs = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]");
-  recs[0].typedAt = at; recs[0].typedBy = "chapter";
+  recs[0].typedAt = at;
   localStorage.setItem("tt:custom-texts", JSON.stringify(recs));
 }, chRec.id);
 await page.reload({ waitUntil: "domcontentloaded" });
-await need("#left-off:not([hidden])", "H. a text typed by chapter shows Where you left off");
+await need("#left-off:not([hidden])", "H. a text typed by page shows Where you left off");
 await page.waitForFunction(() => /^Chapter \d+\/3/.test(document.querySelector("#left-off-line").textContent), null, { timeout: 8000 }).catch(() => {});
 lo = await leftOff();
-chk(/^Chapter 1\/3 · (about [\d.,]+ (hours?|minutes?)|under a minute) left$/.test(lo.line), "H. by chapter, the line gives the chapter and how many there are", JSON.stringify(lo.line));
+chk(/^Chapter 1\/3 · (about [\d.,]+ (hours?|minutes?)|under a minute) left$/.test(lo.line), "H. for a text of three chapters, the line gives the chapter and how many there are", JSON.stringify(lo.line));
 eq(lo.href, `/practice/?book=${encodeURIComponent("custom:" + chRec.id)}`, "H. …and Continue goes where the chapter Resume goes");
 const rowFact = await page.evaluate((id) => {
   const row = (s) => document.querySelector(`#text-${id} ${s}`);
   const r = document.querySelector(`#menu-${id} [data-action="chapter-resume"]`);
   return { fact: row(".saved-item__fact").textContent.replace(/\s+/g, " ").trim(), go: row(".saved-item__go").textContent.trim(), href: row(".saved-item__go").getAttribute("href"), resume: r ? r.textContent.replace(/\s+/g, " ").trim() : null };
 }, chRec.id);
-chk(/^\d+% typed$/.test(rowFact.fact), "H. the row says the percent typed by the chapter reader", rowFact.fact);
+chk(/^\d+% typed$/.test(rowFact.fact), "H. the row says the percent typed", rowFact.fact);
 eq(rowFact.go, "Continue", "H. …with Continue");
 eq(rowFact.href, lo.href, "H. …to the same place as Where you left off");
-chk(/^Resume by chapter chapter 1, page \d+$/.test(rowFact.resume || ""), "H. More offers Resume by chapter, saying where", JSON.stringify(rowFact.resume));
+chk(rowFact.resume === null, "H. More has no Resume by chapter: the one Continue is the way", JSON.stringify(rowFact.resume));
 
 // ══════════════════════════════════ I. Texts and Word lists
 console.log("\n## I. Texts and Word lists");
@@ -947,7 +984,7 @@ eq(onTexts.h1, "Your texts", "J. the page is Your texts");
 chk(await page.evaluate(() => /No texts yet\. Paste one or add a file, and it will be listed here\./.test(document.querySelector("#saved-list").textContent) && !!document.querySelector('#saved-list a[href="/texts/add/"]')), "J. with none, the list says so and offers Add");
 await openAdd(page, B);
 const onAdd = await page.evaluate(() => ({
-  ids: ["uploader", "uploader-file", "uploader-browse", "paste-text", "paste-title", "paste-save", "import-status", "import-status-text", "import-preview", "chapter-adjust", "preview-changes", "import-done", "import-done-chapter", "import-done-segment", "import-done-again", "ocr-panel"].filter((i) => !document.getElementById(i)),
+  ids: ["uploader", "uploader-file", "uploader-browse", "paste-text", "paste-title", "paste-save", "import-status", "import-status-text", "import-preview", "chapter-adjust", "preview-changes", "import-done", "import-done-chapter", "import-done-again", "ocr-panel"].filter((i) => !document.getElementById(i)),
   noList: !document.querySelector("#saved-list") && !document.querySelector("#word-lists"),
   h1: document.querySelector("h1").textContent.trim(),
   back: (() => { const a = document.querySelector(".page-title__back"); return a ? { href: a.getAttribute("href"), text: a.textContent.trim() } : null; })(),

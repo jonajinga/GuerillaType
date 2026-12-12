@@ -163,6 +163,7 @@ One word for one thing, everywhere. Each entry is a recommendation for you to co
 | **cursor** | the marker showing where you are in the text | caret |
 | **practice page** | the page you type on | typing surface, practice surface, typing area |
 | **your texts** | texts you import or paste | custom text, imported texts, own texts |
+| **part** | one paragraph of a text of yours, typed as one run ("Part 12/481") | segment |
 | **library** | the books | corpus |
 | **collection** | a list you make of quotes, poems, idioms and parables (Your collections; release 44), or one of the site's own groups of texts in Library, such as the plays | (no other meaning) |
 | **stats** | the stats page, everywhere | insights, dashboard |

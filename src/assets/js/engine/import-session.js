@@ -5,7 +5,7 @@
    functions on the page. Either way the whole text, its segments and
    its chapters stay HERE, held under a token, and the page gets only
    what it shows: counts, titles, the first page of a chapter, one
-   segment. Copying a 5 MB book and its 13,000 segments to the page was
+   part (a paragraph). Copying a 5 MB book and its 13,000 segments to the page was
    most of a second of a slow phone's time with nothing moving; now the
    page never holds the book at all. When the person presses Save, the
    bodies are written to IndexedDB from here (store), and the page
@@ -15,7 +15,7 @@
      file     { name, bytes | pdf, clean, perText, head }  read a file, then compose
      compose  compose()'s arguments, with { ref, variant } in place of
               raw when the text is a file held here
-     part     { token, kind: "chapter" | "segment", index }
+     part     { token, kind: "chapter" | "segment", index }   ("segment" is a part, a paragraph)
      store    { token, id }   write the bodies to IndexedDB
      fallback { token, chars } the bodies cut to `chars`, for a browser
               with no database (they then live in localStorage)
@@ -24,8 +24,8 @@
    save asks for. */
 import { extract, compose } from "./import-prep.js";
 import { clipToSentence, chunk, countWords } from "./custom-text.js";
-import { buildChapters, PARAS_PER_PAGE } from "./chapter-detect.js";
-import { putSegments } from "./custom-store.js";
+import { buildChapters, PARAS_PER_PAGE, FULL_TEXT_TITLE } from "./chapter-detect.js";
+import { putDoc } from "./texts-db.js";
 
 const files = new Map();     // token -> { text, cleaned, chapters }
 const records = new Map();   // token -> record
@@ -50,6 +50,8 @@ function summary(rec, token) {
     contentLength: rec.content.length,
     truncatedFrom: rec.truncatedFrom,
     segCount: rec.segments.length,
+    // How many parts it is typed in: its paragraphs (release 4).
+    partCount: rec.structure.length ? rec.structure.reduce((n, c) => n + c.paragraphs.length, 0) : rec.segments.filter(Boolean).length,
     chapCount: rec.structure.length,
     chapters: rec.structure.map((c) => ({ title: c.title, paragraphs: c.paragraphs.length })),
     first: { chapter: part(rec, "chapter", 0), segment: part(rec, "segment", 0) },
@@ -63,7 +65,17 @@ function part(rec, kind, index) {
     const c = rec.structure[index];
     return c ? { index, title: c.title, pages: Math.max(1, Math.ceil(c.paragraphs.length / PARAS_PER_PAGE)), texts: c.paragraphs.slice(0, PARAS_PER_PAGE).map((p) => p.text) } : null;
   }
-  const s = rec.segments[index];
+  /* A part is a paragraph: the index-th of the chapters, in order. A
+     record with no chapter structure has its old cut, one part each. */
+  if (rec.structure.length) {
+    let left = Math.max(0, index | 0);
+    for (const c of rec.structure) {
+      if (left < c.paragraphs.length) return { index, text: c.paragraphs[left].text };
+      left -= c.paragraphs.length;
+    }
+    return null;
+  }
+  const s = rec.segments.filter(Boolean)[index];
   return s == null ? null : { index, text: s };
 }
 
@@ -108,7 +120,14 @@ export async function handle(op, args, progress) {
   const rec = records.get(args.token);
   if (!rec) throw new Error("The preview has gone from memory. Edit the text or add it again.");
   if (op === "part") return part(rec, args.kind, args.index);
-  if (op === "store") { await putSegments(args.id, rec.segments, rec.structure); return true; }
+  /* The new database (release 4): the text as its paragraphs. A record
+     with no chapter structure is kept as one chapter of its parts. */
+  if (op === "store") {
+    const chapters = rec.structure && rec.structure.length ? rec.structure
+      : [{ title: FULL_TEXT_TITLE, paragraphs: rec.segments.filter(Boolean).map((text, i) => ({ id: `p${i}`, text })) }];
+    await putDoc(args.id, chapters);
+    return true;
+  }
   if (op === "fallback") {
     if (rec.body.length <= args.chars) return { body: rec.body, segments: rec.segments, structure: rec.structure, clipped: false };
     const body = clipToSentence(rec.body, args.chars);

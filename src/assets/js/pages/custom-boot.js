@@ -6,11 +6,15 @@
    its own (pages/texts-add-boot.js, /texts/add/); your word lists are
    the other view of this page (pages/word-lists-ui.js).
 
-   The segment and chapter pickers, the word test's form, rename and
-   export open under the row they belong to, as they did on the card. */
+   The part and chapter pickers, the word test's form, rename and export
+   open under the row they belong to, as they did on the card.
+
+   A text has one place (release 483): where the reader stopped, which
+   the practice page keeps in the profile. Every button here that goes
+   on with a text goes there, and a part is one paragraph. */
 
 import {
-  listSaved, deleteSaved, togglePinAsLesson,
+  listSaved, deleteSaved, togglePinAsLesson, startOver,
   getSegments, segCountOf, migrateInlineToIdb,
   getChapters, chapCountOf, renameSaved,
   getSaved, normalizePlay, compileWordFilter, buildPlayText, setPlayConfig,
@@ -18,6 +22,7 @@ import {
 } from "../engine/custom-text.js";
 import { keepStorage } from "../engine/custom-store.js";
 import { exportText, exportAll } from "../engine/texts-backup.js";
+import { recoverList, moveAll, flatParts } from "../engine/texts-move.js";
 import { saveFile } from "../util/save-file.js";
 import { ensureSample, sampleOffer } from "../engine/custom-sample.js";
 import { PARAS_PER_PAGE } from "../engine/chapter-detect.js";
@@ -33,7 +38,7 @@ import { confirmModal } from "../util/modal.js";
 import { deviceOnlyTexts } from "../sync/keep-marks.js";
 /* Your word lists, the other view of this page. */
 import "./word-lists-ui.js";
-import { nf, plural, practiceUrl, chapterUrl, ADD_URL } from "./texts-shared.js";
+import { nf, plural, partUrl, placeUrl, chapterUrl, ADD_URL } from "./texts-shared.js";
 
 const list = $("#saved-list");
 const leftOff = $("#left-off");
@@ -71,19 +76,21 @@ window.addEventListener("hashchange", () => {
 });
 
 
-/* ── Segment picker ─────────────────────────────────────────────
-   A 600-page PDF becomes thousands of segments. "Start at the top and
-   press next" is not a way to find chapter 14, and hand-editing ?seg=
-   in the URL was the only alternative. One open picker at a time; the
-   bodies are fetched from IndexedDB only when it opens. */
+/* ── Part picker ────────────────────────────────────────────────
+   A 600-page PDF is thousands of parts, and a part is a paragraph.
+   "Start at the top and press next" is not a way to find chapter 14, so
+   this lists the parts, each with the start of its words, and each opens
+   in the reader's paragraph mode. A part already typed has a check. One
+   open picker at a time; the words are read from the database only when
+   it opens. */
 
 const PICKER_PAGE = 40;
-const pickers = new Map(); // id -> { segments, page, query, host }
+const pickers = new Map(); // id -> { parts, page, query, host, typed, current }
 
-function segPreview(s, q) {
+function partPreview(s, q) {
   const t = String(s || "").replace(/\s+/g, " ").trim();
   if (t.length <= 140) return t;
-  // A search hit deeper than 140 characters into a segment was invisible
+  // A search hit deeper than 140 characters into a part was invisible
   // in its own row -- the row matched, the preview did not show why.
   if (q) {
     const at = t.toLowerCase().indexOf(q.toLowerCase());
@@ -98,41 +105,44 @@ function segPreview(s, q) {
 function renderPicker(id) {
   const st = pickers.get(id);
   if (!st) return;
-  const item = listSaved().find((x) => x.id === id);
-  const bookmark = item ? (item.lastSeg | 0) : 0;
-
   const q = st.query.trim().toLowerCase();
   // Keep original indices — a filtered list that renumbers would send
   // the user to the wrong part of the book.
   const matches = [];
-  for (let i = 0; i < st.segments.length; i++) {
-    if (!q || st.segments[i].toLowerCase().includes(q)) matches.push(i);
+  for (let i = 0; i < st.parts.length; i++) {
+    if (!q || st.parts[i].text.toLowerCase().includes(q)) matches.push(i);
   }
   const pageCount = Math.max(1, Math.ceil(matches.length / PICKER_PAGE));
   if (st.page >= pageCount) st.page = pageCount - 1;
   const start = st.page * PICKER_PAGE;
   const shown = matches.slice(start, start + PICKER_PAGE);
 
-  const rows = shown.map((i) => `
+  const rows = shown.map((i) => {
+    const p = st.parts[i];
+    const done = st.typed.has(`${p.ch}:${p.id}`);
+    return `
     <li>
-      <a class="seg-picker__item${i === bookmark ? " is-current" : ""}" href="${practiceUrl(id, i)}" data-seg="${i}">
+      <a class="seg-picker__item${i === st.current ? " is-current" : ""}" href="${partUrl(id, p.ch, p.id)}" data-seg="${i}">
         <span class="seg-picker__n">${nf.format(i + 1)}</span>
-        <span class="seg-picker__preview">${htmlEscape(segPreview(st.segments[i], q))}</span>
+        <span class="seg-picker__preview">${htmlEscape(partPreview(p.text, q))}</span>${
+          done ? `<span class="seg-picker__done">${icon("check")}<span class="visually-hidden">Typed</span></span>` : ""
+        }
       </a>
-    </li>`).join("");
+    </li>`;
+  }).join("");
 
   st.host.innerHTML = `
     <div class="seg-picker__bar">
-      <input type="search" class="seg-picker__filter" id="segq-${id}" placeholder="Search this text…" value="${htmlEscape(st.query)}" aria-label="Search segments">
+      <input type="search" class="seg-picker__filter" id="segq-${id}" placeholder="Search this text…" value="${htmlEscape(st.query)}" aria-label="Search parts">
       <label class="seg-picker__jump">Go to
-        <input type="number" class="seg-picker__jumpnum" min="1" max="${st.segments.length}" placeholder="1" aria-label="Segment number">
+        <input type="number" class="seg-picker__jumpnum" min="1" max="${st.parts.length}" placeholder="1" aria-label="Part number">
       </label>
       <button type="button" class="btn btn--small" data-picker="jump">Go</button>
     </div>
     <p class="seg-picker__count">${
       matches.length
-        ? `Showing ${nf.format(start + 1)}–${nf.format(start + shown.length)} of ${nf.format(matches.length)}${q ? " matching" : ""} segment${matches.length === 1 ? "" : "s"}`
-        : "No segment contains that."
+        ? `Showing ${nf.format(start + 1)}–${nf.format(start + shown.length)} of ${nf.format(matches.length)}${q ? " matching" : ""} part${matches.length === 1 ? "" : "s"}`
+        : "No part contains that."
     }</p>
     <ol class="seg-picker__list">${rows}</ol>
     <div class="seg-picker__pager">
@@ -157,11 +167,12 @@ function renderPicker(id) {
   const jumpTo = () => {
     const numEl = st.host.querySelector(".seg-picker__jumpnum");
     const n = parseInt(numEl.value, 10);
-    if (!n || n < 1 || n > st.segments.length) {
-      toast(`Choose a segment between 1 and ${nf.format(st.segments.length)}.`, "bad");
+    if (!n || n < 1 || n > st.parts.length) {
+      toast(`Choose a part between 1 and ${nf.format(st.parts.length)}.`, "bad");
       return;
     }
-    window.location.href = practiceUrl(id, n - 1);
+    const p = st.parts[n - 1];
+    window.location.href = partUrl(id, p.ch, p.id);
   };
   st.host.querySelector('[data-picker="jump"]').addEventListener("click", jumpTo);
   st.host.querySelector(".seg-picker__jumpnum").addEventListener("keydown", (e) => {
@@ -203,27 +214,37 @@ const chapterCache = new Map();   // id -> chapters
    page of the last run (lastChapter, lastPage), as before. `chapters`
    is null until they are read back from storage; until then the page
    is told from the place alone (refineText puts it right).
-   Returns { ch, page, url }. */
+   Returns { ch, page, url, para }: `para` is the paragraph the place is
+   in, from 0 in its chapter, or null when it is not known yet. */
 function chapterResume(id, bp, chapters) {
   const slug = customBookSlug(id);
-  const place = bp ? bookPlace(getActive(), slug, chapters ? bookStructureSig(chapters) : bp.sig) : null;
+  const place = bookPlace(getActive(), slug, chapters ? bookStructureSig(chapters) : (bp && bp.sig) || null);
   if (!place) {
     const ch = bp ? (bp.lastChapter | 0) : 0, page = bp ? (bp.lastPage | 0) : 0;
-    return { ch, page, url: chapterUrl(id, ch, page) };
+    return { ch, page, para: null, url: chapterUrl(id, ch, page) };
   }
   const url = `/practice/?book=${encodeURIComponent(slug)}`;
   if (chapters) {
     const c = chapters[place.ch];
     const got = c && Array.isArray(c.paragraphs) ? placeInChapter(place, chapterParas(c.paragraphs.map((x) => x.text), slug)) : null;
-    if (got && !(got.next && !chapters[got.ch])) return { ch: got.ch, page: got.page, url };
-    return { ch: 0, page: 0, url };
+    if (got && !(got.next && !chapters[got.ch])) return { ch: got.ch, page: got.page, para: got.para, url };
+    return { ch: 0, page: 0, para: 0, url };
   }
   const m = place.kind === "spot" ? /^p(\d+)$/.exec(place.key || "") : null;
-  if (m) return { ch: place.ch, page: Number(m[1]), url };
-  if (place.kind === "after") return { ch: place.ch, page: Math.floor((place.para + 1) / PARAS_PER_PAGE), url };
-  return { ch: place.ch, page: 0, url };
+  if (m) return { ch: place.ch, page: Number(m[1]), para: Number(m[1]) * PARAS_PER_PAGE, url };
+  if (place.kind === "after") return { ch: place.ch, page: Math.floor((place.para + 1) / PARAS_PER_PAGE), para: place.para + 1, url };
+  return { ch: place.ch, page: 0, para: 0, url };
 }
-const resumeAt = (r) => `chapter ${nf.format(r.ch + 1)}, page ${nf.format(r.page + 1)}`;
+/* The number, from 0, of the part the place is in, over the whole text; -1
+   when nothing is typed. Before the chapters are read it is a guess from
+   the place alone (refineText puts it right). */
+function placePart(id, chapters, resume) {
+  if (!resume || resume.para == null) return -1;
+  if (!chapters) return resume.para;
+  let before = 0;
+  for (let i = 0; i < resume.ch && i < chapters.length; i++) before += (chapters[i].paragraphs || []).length;
+  return before + resume.para;
+}
 
 function pagesIn(chapter) {
   return Math.max(1, Math.ceil(((chapter && chapter.paragraphs) || []).length / PARAS_PER_PAGE));
@@ -309,93 +330,87 @@ async function togglePicker(id, host, btn) {
     host.hidden = true;
     if (card) card.dataset.picking = "false";
     pickers.delete(id);
-    if (btn) btn.textContent = "Choose segment";
+    if (btn) btn.textContent = "Choose part";
     return;
   }
   host.hidden = false;
   if (card) card.dataset.picking = "true";
-  host.innerHTML = '<p class="seg-picker__count">Loading segments…</p>';
-  if (btn) btn.textContent = "Hide segments";
-  const segments = await getSegments(id);
-  if (!segments.length) {
+  host.innerHTML = '<p class="seg-picker__count">Loading parts…</p>';
+  if (btn) btn.textContent = "Hide parts";
+  let chapters = [];
+  try { chapters = await getChapters(id); } catch { chapters = []; }
+  const parts = flatParts(chapters);
+  if (!parts.length) {
     host.innerHTML = '<p class="seg-picker__count">This text could not be read back from storage. Add it again from Add a text.</p>';
     return;
   }
-  const item = listSaved().find((x) => x.id === id);
-  const bookmark = item ? Math.min(item.lastSeg | 0, segments.length - 1) : 0;
+  chapterCache.set(id, chapters);
+  const bp = bookProgressFor(id, chapters);
+  const typed = new Set(Object.keys((bp && bp.typed) || {}));
+  const current = bp ? placePart(id, chapters, chapterResume(id, bp, chapters)) : -1;
   pickers.set(id, {
-    segments,
-    // Open on the page holding the bookmark, not on page 1 — resuming
-    // a book at segment 3,900 should not mean 98 clicks of "next".
-    page: Math.floor(Math.max(0, bookmark) / PICKER_PAGE),
+    parts,
+    // Open on the page holding the place, not on page 1 — resuming
+    // a book at part 3,900 should not mean 98 clicks of "next".
+    page: Math.floor(Math.max(0, current) / PICKER_PAGE),
     query: "",
     host,
+    typed,
+    current,
   });
   renderPicker(id);
 }
 
 /* ── What a row says ────────────────────────────────────────────
-   A text has two places, one for each way of reading it (segments, and
-   chapters): the segment it is up to, and the chapter reader's page and
-   character. The row follows the way last typed (typedBy, written by
-   engine/custom-text.js when a run is recorded). A text typed before
-   that was kept, or in both ways, follows whichever is further. */
+   A text has one place: where the reader stopped (engine/resume-spot.js,
+   bookPlace), and what is typed of it is the reader's marks
+   (typedShare). A row's button, Where you left off and the pickers all
+   go by that one place. The chapters are read back from the database a
+   moment after the list is drawn (refineText); until then the row tells
+   its place from what the profile keeps, and the rows are put right. */
 
 function infoOf(it) {
   const id = it.id;
   const count = segCountOf(it);
-  const lastSeg = it.lastSeg | 0;
-  const segHas = lastSeg > 0 && count > 1;
-  const segFrac = segHas ? Math.min(1, lastSeg / count) : 0;
   const chapters = chapterCache.get(id) || null;
   const bp = bookProgressFor(id, chapters);
   const chCount = chapters ? chapters.length : chapCountOf(it);
-  let chapHas = false, chapFrac = 0, chapDone = false;
-  if (bp) {
-    if (chapters) {
-      const counts = chapters.map((c) => (c.paragraphs || []).length);
-      const sh = typedShare(getActive(), customBookSlug(id), counts, bookStructureSig(chapters));
-      chapHas = sh.done > 0;
-      chapFrac = sh.total > 0 ? sh.done / sh.total : 0;
-      chapDone = sh.total > 0 && sh.done >= sh.total;
-    } else if (Object.keys(bp.typed || {}).length > 0) {
-      /* Until the chapters are read back, the chapter it is in over the
-         chapters there are; refineText puts it right. */
-      chapHas = true;
-      chapFrac = chCount > 0 ? Math.min(1, (bp.lastChapter | 0) / chCount) : 0;
-    }
+  const sig = chapters ? bookStructureSig(chapters) : (bp && bp.sig) || null;
+  const place = bookPlace(getActive(), customBookSlug(id), sig);
+  let frac = 0, done = false;
+  if (chapters) {
+    const counts = chapters.map((c) => (c.paragraphs || []).length);
+    const sh = typedShare(getActive(), customBookSlug(id), counts, sig);
+    frac = sh.total > 0 ? sh.done / sh.total : 0;
+    done = sh.total > 0 && sh.done >= sh.total;
+  } else if (bp && Object.keys(bp.typed || {}).length > 0) {
+    /* Until the chapters are read back, the chapter it is in over the
+       chapters there are; refineText puts it right. */
+    frac = chCount > 0 ? Math.min(1, (bp.lastChapter | 0) / chCount) : 0;
   }
-  let way = null;
-  if (segHas || chapHas) {
-    if (it.typedBy === "chapter" && chapHas) way = "chapter";
-    else if (it.typedBy === "segment" && segHas) way = "segment";
-    else if (segHas && !chapHas) way = "segment";
-    else if (chapHas && !segHas) way = "chapter";
-    else way = chapFrac > segFrac ? "chapter" : "segment";
-  }
+  const has = !!place || frac > 0;
   const resume = chapterResume(id, bp, chapters);
-  const frac = way === "chapter" ? chapFrac : way === "segment" ? segFrac : 0;
-  const done = way === "segment" ? lastSeg >= count : way === "chapter" ? chapDone : false;
-  const seg = Math.min(lastSeg, Math.max(0, count - 1));
+  const part = Math.max(0, placePart(id, chapters, resume));
   return {
-    id, count, lastSeg, chCount, bp, resume, way, frac, done,
+    id, count, chCount, bp, resume, has, frac, done,
+    /* The part the place is in, counted from 1, over every part. */
+    partNo: Math.min(count || 1, part + 1),
     /* A text that has been begun is never 0%, and one not finished is never 100%. */
-    pct: done ? 100 : Math.max(1, Math.min(99, Math.floor(frac * 100))),
-    url: way === "chapter" ? resume.url : practiceUrl(id, seg),
-    startUrl: way === "chapter" ? chapterUrl(id, 0, 0) : practiceUrl(id, 0),
+    pct: done ? 100 : has ? Math.max(1, Math.min(99, Math.floor(frac * 100))) : 0,
+    url: has ? resume.url : chapterUrl(id, 0, 0),
     estimated: !!bp && !chapters,
   };
 }
 
 /* The one fact at the right of a row. */
 function factHtml(inf) {
-  if (!inf.way) return '<span class="saved-item__fact" data-fact="new">New</span>';
+  if (!inf.has) return '<span class="saved-item__fact" data-fact="new">New</span>';
   if (inf.done) return `<span class="saved-item__fact" data-fact="done">${icon("check")}<span class="visually-hidden">Finished</span></span>`;
   return `<span class="saved-item__fact" data-fact="percent">${inf.pct}%<span class="visually-hidden"> typed</span></span>`;
 }
 
 /* How long what is left takes to type at the person's recent speed
-   ("about 2 hours left"), from the way last typed. */
+   ("about 2 hours left"). */
 function leftText(it, inf) {
   const chars = Number(it.bytes) || 0;
   if (!chars) return "";
@@ -428,22 +443,17 @@ async function countPending() {
   }
 }
 
-/* The menu's rows, in this order: what restarts it, the two pickers, the
-   other way of reading it, the word test, then what is done to the
-   text itself. Each keeps the data-action it has always had. */
+/* The menu's rows, in this order: Start over, the two pickers, the word
+   test, then what is done to the text itself. Each keeps the data-action
+   it has always had. */
 function menuItemsHtml(it, inf, here = {}) {
   const id = it.id;
   const b = (action, label, extra = "") =>
     `<button type="button" class="more-menu__item" role="menuitem" tabindex="-1" data-id="${id}" data-action="${action}"${extra}>${label}</button>`;
-  const count = inf.count;
   const rows = [];
-  if (inf.way) rows.push(`<a class="more-menu__item" role="menuitem" tabindex="-1" data-action="start-over" href="${inf.startUrl}">Start over</a>`);
-  if (count > 1) rows.push(b("segments", here.picking ? "Hide segments" : "Choose segment"));
+  if (inf.has) rows.push(b("start-over", "Start over"));
   rows.push(b("chapters", here.chapterPicking ? "Hide chapters" : "Choose chapter"));
-  const at = resumeAt(inf.resume);
-  rows.push(inf.bp
-    ? `<a class="more-menu__item" role="menuitem" tabindex="-1" data-action="chapter-resume" href="${inf.resume.url}"><span class="more-menu__label">Resume by chapter</span> <span class="saved-item__resume-at">${at}</span></a>`
-    : `<a class="more-menu__item" role="menuitem" tabindex="-1" data-action="chapter-start" href="${chapterUrl(id, 0, 0)}">Type by chapter</a>`);
+  if (inf.count > 1) rows.push(b("segments", here.picking ? "Hide parts" : "Choose part"));
   rows.push(b("play", "Word test", ` aria-expanded="${here.play ? "true" : "false"}" aria-controls="play-${id}"`));
   rows.push(b("pin", it.forLesson ? "Remove from lessons" : "Save as lesson"));
   rows.push(b("rename", "Rename"));
@@ -475,7 +485,7 @@ function savedItemHtml(it, here) {
   const inf = infoOf(it);
   const title = htmlEscape(it.title);
   const chCount = inf.chCount;
-  const go = inf.way ? "Continue" : "Type";
+  const go = inf.has ? "Continue" : "Type";
   return `
     <article class="saved-item saved-row${it.forLesson ? " is-pinned" : ""}" id="text-${it.id}"${chCount ? ` data-chap-count="${chCount}"` : ""}>
       <div class="saved-item__main">
@@ -510,15 +520,15 @@ function savedItemHtml(it, here) {
         <button class="btn btn--small btn--primary" type="button" data-id="${it.id}" data-action="rename-save">Save</button>
         <button class="btn btn--small" type="button" data-id="${it.id}" data-action="rename-cancel">Cancel</button>
       </div>${
-        it.sample ? '\n      <p class="saved-item__note">A sample so you can try this out — read it by chapter or pick any segment. Delete it and it stays gone.</p>' : ""
+        it.sample ? '\n      <p class="saved-item__note">A sample so you can try this out. Type it by page or pick any part. Delete it and it stays gone.</p>' : ""
       }${
         /* This browser had no database to keep the chapter structure in
            and the text was too long to carry it in the index record, so
-           what the picker shows is derived from the segments: one long
+           what the picker shows is derived from the old cut of the words: one long
            chapter, not the document's own. Say it here rather than let
            the list quietly disagree with the file. */
         it.chaptersUnavailable
-          ? `\n      <p class="saved-item__hint" data-hint="chapters-unavailable">This browser has no database for the site, so a text this long could not keep its chapters — the chapter view reads it as one text.</p>`
+          ? `\n      <p class="saved-item__hint" data-hint="chapters-unavailable">This browser has no database for the site, so a text this long could not keep its chapters, and it is read as one text.</p>`
           : ""
       }
       <div class="seg-picker" id="play-${it.id}" hidden></div>
@@ -541,7 +551,7 @@ function paintRow(it) {
   if (fact) fact.outerHTML = factHtml(inf);
   const go = card.querySelector(".saved-item__go");
   if (go) {
-    const word = inf.way ? "Continue" : "Type";
+    const word = inf.has ? "Continue" : "Type";
     go.setAttribute("href", inf.url);
     go.textContent = word;
     go.setAttribute("aria-label", `${word} ${it.title}`);
@@ -554,7 +564,7 @@ function paintRow(it) {
 
 async function refineText(id) {
   const it = getSaved(id);
-  if (!it || !bookProgressFor(id, null)) return;
+  if (!it || !infoOf(it).has) return;
   let chapters = [];
   try { chapters = await getChapters(id); } catch { chapters = []; }
   if (!chapters.length) return;
@@ -571,7 +581,7 @@ function paintLeftOff() {
   let best = null;
   listSaved().forEach((it, order) => {
     const inf = infoOf(it);
-    if (!inf.way) return;
+    if (!inf.has) return;
     const t = it.typedAt ? Date.parse(it.typedAt) : NaN;
     const key = Number.isNaN(t) ? -1 : t;
     if (!best || key > best.key) best = { it, inf, key, order };
@@ -580,16 +590,17 @@ function paintLeftOff() {
   if (!best) return;
   const { it, inf } = best;
   leftOff.dataset.id = it.id;
-  leftOff.dataset.way = inf.way;
   $("#left-off-title").textContent = it.title;
   const bar = $("#left-off-bar");
   bar.setAttribute("aria-valuenow", String(inf.pct));
   bar.setAttribute("aria-valuetext", inf.done ? "Finished" : `${inf.pct}% typed`);
   bar.setAttribute("aria-label", `Progress in ${it.title}`);
   bar.firstElementChild.style.width = `${inf.pct}%`;
-  const place = inf.way === "chapter"
-    ? `Chapter ${nf.format(inf.resume.ch + 1)}${inf.chCount > 0 ? `/${nf.format(inf.chCount)}` : ""}`
-    : `Segment ${nf.format(Math.min(inf.lastSeg + 1, inf.count))}/${nf.format(inf.count)}`;
+  /* The chapter for a text of more than one; the part for a text of one,
+     where a chapter says nothing. */
+  const place = inf.chCount > 1
+    ? `Chapter ${nf.format(inf.resume.ch + 1)}/${nf.format(inf.chCount)}`
+    : `Part ${nf.format(inf.partNo)}/${nf.format(inf.count)}`;
   const left = inf.done ? "finished" : leftText(it, inf);
   $("#left-off-line").textContent = [place, left].filter(Boolean).join(" · ");
   const go = $("#left-off-go");
@@ -638,7 +649,7 @@ function wireOffer() {
   const keep = async (go) => {
     const rec = await ensureSample({ keep: true });
     offer = null;
-    if (go && rec) { location.href = practiceUrl(rec.id, 0); return; }
+    if (go && rec) { location.href = placeUrl(rec.id); return; }
     render();
     if (!rec) toast("The sample could not be kept. Try again in a moment.");
     else keepStorage();
@@ -753,8 +764,8 @@ list.addEventListener("keydown", (e) => {
 /* ── What the buttons do ────────────────────────────────────────── */
 
 /* The word-test form: use a saved text as a word list (repeat, random
-   or shuffle), with a limit and an optional filter. Reading by segment
-   and by chapter is untouched; this is a third way in. The settings
+   or shuffle), with a limit and an optional filter. Typing the text by
+   page or by part is untouched; this is another way in. The settings
    are remembered on the saved text itself (setPlayConfig), and the
    practice link carries only "&cm=1". */
 function togglePlayForm(id, btn) {
@@ -775,7 +786,7 @@ function togglePlayForm(id, btn) {
         <select id="play-kind-${id}" data-play="kind">
           ${opt("words", "Words", cur.limit.kind)}
           ${opt("time", "Time (seconds)", cur.limit.kind)}
-          ${opt("sections", "Sections (segments of this text)", cur.limit.kind)}
+          ${opt("sections", "Parts (paragraphs of this text)", cur.limit.kind)}
         </select></div>
       <div class="field"><label for="play-n-${id}">How many</label>
         <input id="play-n-${id}" data-play="n" type="number" min="1" max="9999" step="1" inputmode="numeric" value="${cur.limit.n}"></div>
@@ -905,6 +916,27 @@ async function deleteText(id) {
   render();
 }
 
+/* Start a text over: its place and its typed marks are cleared, so it
+   opens at the beginning with nothing typed. The text, its title and its
+   word test stay. Asked first, since the marks do not come back. */
+async function startOverText(id) {
+  const it = getSaved(id);
+  if (!it) return;
+  const ok = await confirmModal({
+    title: `Start “${it.title}” over?`,
+    message: `Your place in “${it.title}” goes back to the beginning, and its typed marks are cleared. The text itself stays.`,
+    confirmLabel: "Start over",
+    danger: true,
+  });
+  if (!ok) return;
+  if (!startOver(id)) {
+    toast(notKept("Starting over"), "bad");
+    return;
+  }
+  toast(`“${it.title}” starts from the beginning.`);
+  render();
+}
+
 function pinText(id) {
   const it = togglePinAsLesson(id);
   if (it === false) { toast(notKept("The change to the lessons page"), "bad"); return; }
@@ -928,6 +960,7 @@ list.addEventListener("click", (e) => {
   if (t.classList.contains("more-menu__item")) closeMenu({ focus: true });
   const id = t.dataset.id;
   switch (t.dataset.action) {
+    case "start-over": startOverText(id); break;
     case "delete": deleteText(id); break;
     case "pin": pinText(id); break;
     case "segments": togglePicker(id, document.getElementById("pick-" + id), t); break;
@@ -955,7 +988,7 @@ list.addEventListener("keydown", (e) => {
 });
 
 /* The results screen links back here as /texts/#pick-<id> so "choose a
-   segment" is one click from finishing one, and as /texts/#chapters-<id>
+   part" is one click from finishing one, and as /texts/#chapters-<id>
    from the chapter reader's "Back to chapter list". */
 function openFromHash() {
   const hash = location.hash || "";
@@ -974,8 +1007,11 @@ function openFromHash() {
 }
 
 (async () => {
+  /* A browser that cleared the list and left the database: the texts
+     come back onto the list first (engine/texts-move.js). */
+  try { await recoverList(); } catch {}
   // Pull any pre-IndexedDB texts out of localStorage first, so the list
-  // below reports segment counts from one place and the quota comes back.
+  // below reports part counts from one place and the quota comes back.
   try { await migrateInlineToIdb(); } catch {}
   // Bodies that no saved text owns, deleted on the second look (custom-text.js).
   sweepOwnerless();
@@ -985,4 +1021,10 @@ function openFromHash() {
   try { offer = await sampleOffer(); } catch {}
   render();
   openFromHash();
+  /* Texts saved before release 483 move to where texts are kept now, one
+     after another behind the list; the list is drawn once more if any
+     moved, for the counts a part is. */
+  try {
+    if ((await moveAll()) > 0) { render(); openFromHash(); }
+  } catch {}
 })();
