@@ -101,22 +101,33 @@
   .places__group .places__title{margin:0 0 var(--space-1);line-height:1.4}
 }
 
-/* Today (src/today.njk): the day's pick and its length, a line each
-   under its kind, each holding its room before assets/js/today.js
-   fills it, so filling them moves nothing. A title of a work is in
-   italics (plans/copy.md). */
-.today-page__line{min-height:1.35em;overflow-wrap:anywhere}
+/* Today (src/today.njk; plans/todays-picks.md): every row of the day's
+   set has one shape. Its first line is the kind's icon, the kind, and
+   at its end the typing time; under it the pick, its title and author,
+   which wrap where they must; then its reason, one line. The pick and
+   the reason run the row's whole width, under the time, so a name has
+   room and a reason never wraps. The row is a grid, and the label's
+   own box is taken out (display:contents) so its lines are the grid's.
+
+   A row keeps its room before assets/js/today.js fills it, so filling
+   it moves nothing: the kind's line, two lines for the pick, and one
+   for the reason. A name of one line leaves its spare room under the
+   reason, not between the lines. A short text is named by its own
+   words, and the data deals only texts whose words fit two lines at
+   390 px (dailyPicks.js; check-today measures every one). The title of
+   a book is in italics (plans/copy.md). */
+.today-pick{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:auto auto 1fr;gap:0 var(--space-3);align-items:start;padding-top:10px;padding-bottom:10px}
+.today-pick[data-today-slot]{min-height:calc(20px + 1.5rem + 3 * 1.35 * var(--fs-200) + 4px)}
+/* On a wider screen a name is one line, so the row keeps one. */
+@media (min-width:40rem){.today-pick[data-today-slot]{min-height:calc(20px + 1.5rem + 2 * 1.35 * var(--fs-200) + 4px)}}
+.today-pick > .glist__icon{grid-column:1;grid-row:1;align-self:center}
+.today-pick > .glist__label{display:contents}
+.today-pick__kind{grid-column:2;grid-row:1;min-width:0;line-height:1.5}
+.today-pick > .today-page__time{grid-column:3;grid-row:1;margin-left:0;line-height:1.5}
+.today-pick > .glist__chevron{grid-column:4;grid-row:1 / -1;align-self:center}
+.today-pick .today-page__line{grid-column:2 / 4;grid-row:2;min-width:0;overflow-wrap:anywhere}
+.today-pick .today-page__why{grid-column:2 / 4;grid-row:3;min-width:0}
 .today-page__line cite{font-style:italic}
-/* The "On this day" line is a date, a speech and its speaker, which wraps
-   onto a second line on most days (words are never cut, so it wraps): its
-   room is kept for two lines, so the list does not grow when it is filled. */
-#today-onthisday [data-today-pick]{min-height:2.7em}
-/* The fact's line is its first sentence, beside "under 1 min": room
-   for three lines on a phone and two on a wider screen, and the data
-   deals only facts whose sentence fits them (dailyPicks.js;
-   check-today measures every one at 390 px). */
-#today-fact [data-today-pick]{min-height:4.05em}
-@media (min-width:40rem){#today-fact [data-today-pick]{min-height:2.7em}}
 /* The typing time is one piece, "9 min": it keeps its own room beside a
    line that wraps and never breaks (plans/todays-picks.md, fault 2). */
 .today-page__time{flex:none;max-width:none;white-space:nowrap}
