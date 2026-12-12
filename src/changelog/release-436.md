@@ -1,7 +1,7 @@
 ---
-release: 450
+release: 436
 date: 2026-12-12
-order: 478
+order: 464
 title: "Smoother openings, and things that close as they came"
 labels: [look-and-sound, accessibility]
 ---

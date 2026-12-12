@@ -30,7 +30,7 @@ The third release of plans/motion.md: the browser's cross-document view transiti
 - A cost that remains: a tap made during the 180 ms of the fade ends the fade and is not itself taken. A key is always taken. An ended fade raises no error in the console.
 - Shipped without a reading from a real phone, by the owner's decision of December 12, 2026 ("Just get it live, I'll test it then"). What is known (plans/motion.md, section 1): this container holds every top-level transition about 300 ms whatever the page, which is believed to be the container's drawing and is not proven. If a phone shows the same, the Motion switch turns the fade off, and the first-frame cost is part C7 of the motion gate.
 
-## Release 450: One feel (2026-12-12)
+## Release 436: One feel (2026-12-12)
 
 The second release of plans/motion.md. The owner chose the browser alone on December 11, 2026 and asked for the smoother feel of the animation library's prototype in it: "can we get that effect with the browser only build?" The library's spring (bounce 0.2, 350 ms) is sampled from its own code into a CSS `linear()` curve of 26 points; no library is added.
 
