@@ -17,7 +17,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-<<<<<<< HEAD
 ## Release 469: A coach that talks plainly (2026-12-12)
 
 Placeholder number, set at ship (the brief said 465; the changelog gate takes the next, 450, order 478).
@@ -98,7 +97,6 @@ The owner, December 11, 2026: "conduct a world class overhaul of the User Guide.
 - No link stands alone in a table's cell: calm counts such a link as a button, which must be 44 px, so each such cell has words beside its link.
 - Three fixes outside the guide, found while writing it and asked for by the coordinating session: the account service lets Ask the guide answer in up to five sentences (the owner, December 11, 2026; workers/api/src/help/guide.ts, to be deployed before the site); the Ask the guide button's hint in Settings describes the question mark in the header; Typing Race's spoken start line says the ghost starts when the countdown ends.
 - Calm: the ceilings of /guide/all/ and /guide/a-z/ are raised to their measured values in both builds (first, words at 1440, pace, and the A to Z page's height), approved by the coordinating session under the owner's standing authority of December 9, 2026; they come from the growth the owner asked for.
-=======
 ## Release 460: A Shop that does not stall (2026-12-12)
 
 The owner's report of a freeze on the Shop (then the Supply Depot), measured on December 12, 2026 at 390 by 844 with the CPU slowed four times, cold load, three runs: the longest task was 483, 474 and 535 ms on load and 310, 290 and 292 ms on opening the flags sheet, where other pages have 100 to 140 ms. Release 432 neither caused nor cured it. Placeholder number, set at ship.
@@ -107,7 +105,6 @@ The owner's report of a freeze on the Shop (then the Supply Depot), measured on 
 - After: load 119, 111 and 111 ms; the flags sheet 102, 100 and 115 ms; showing another part 85, 91 and 83 ms; opening a shelf, no long task.
 - check-depot G3 (new): at 390 by 844 with the CPU slowed four times, the middle of three runs of the load, the fullest shelf, each other part and the flags sheet is at most 200 ms, and a closed shelf has no card elements. Under a heavily loaded machine the load figure reached 193 to 196 ms, so a failure there on a busy machine is load first.
 
->>>>>>> origin/task/shop-speed
 ## Release 459: A tidier This month and This year (2026-12-12)
 
 The owner sent the challenges page's This month and This year groups as poor presentation. The month's goal stacked its name, a lone check and "Met" on three lines; it now uses the year rows' layout, name left and figure right. The text of the year drops "Your best run of it is kept here." and shows "Best 82.40 wpm at 100%" after a dot once there is one. Then, at the owner's second word ("fancier/prettier and more clearly"), each goal row gained a 6 px progress bar (--ch-p, green with is-met), the month's Met became a green pill, and the year's countdown moved into the This year heading. check-periodic reads the new best line.
