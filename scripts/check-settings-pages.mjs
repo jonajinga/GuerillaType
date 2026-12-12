@@ -78,6 +78,18 @@ process.env.GT_ACCOUNTS = ACCOUNTS ? "1" : "";
 const { default: SG } = await import(join(ROOT, "src/_data/settingsGroups.js"));
 const before = JSON.parse(readFileSync(join(ROOT, "scripts/lib/settings-pages/before.json"), "utf8"));
 const groups = SG.groups.map((g) => g.id);
+/* Settings added on purpose after the one page of November 21, 2026 that
+   before.json records; each group's page holds them as well. Not for a
+   setting that moved: only a new one, with the release that added it. */
+const later = {
+  "profile-and-data": ACCOUNTS ? [ /* Duels, release 410 (fbc195a3): who may rematch, the record, the daily duel */
+    "privacy-rematch-any", "privacy-duel-record", "privacy-daily-duel"] : [],
+  "after-a-run": [ /* The Coaching section of the results card (e4dfe824, 11 December 2026) */
+    "pref-coachCard", "pref-cardSection-coaching"],
+  "accessibility": [ /* Recent searches in Find a setting (release 413, 6006db98), the Motion switch (6ec4ddd5, 11 December 2026) */
+    "pref-recentSearches", "pref-motion"],
+};
+const laterIds = (g) => (later[g] || []).flatMap((id) => [id, `${id}-name`, ...(id === "pref-motion" ? ["pref-motion-note", "motion"] : [])]);
 chk(JSON.stringify(groups) === JSON.stringify(Object.keys(before[BUILD])), "the groups are the ones the one page had, in its order", `${groups.join(" ")} | ${Object.keys(before[BUILD]).join(" ")}`);
 /* The owner, November 22, 2026: no line under a group's name on the
    list. A group keeps a description for its page's meta tags only. */
@@ -117,7 +129,7 @@ for (const g of groups) {
   const panes = [...inside(root)].filter((n) => n.attrs["data-settings-pane"]);
   chk(panes.length === 1 && panes[0].attrs["data-settings-pane"] === g, `/settings/${g}/ holds its group, and no other`, panes.map((p) => p.attrs["data-settings-pane"]).join());
   paneIds[g] = panes.length ? [...inside(panes[0])].filter((n) => n.attrs.id).map((n) => n.attrs.id).filter(own) : [];
-  const want = new Set(before[BUILD][g].filter(own));
+  const want = new Set([...before[BUILD][g], ...laterIds(g)].filter(own));
   const have = new Set(paneIds[g]);
   const lost = [...want].filter((id) => !have.has(id));
   const extra = [...have].filter((id) => !want.has(id));
@@ -236,7 +248,7 @@ try {
     const font = r1.rows.find((r) => r.name === "Typing font" && r.href.endsWith("#pref-typingFont"));
     chk(!!font && font.href === "/settings/while-you-type/#pref-typingFont" && !r1.list && /match/.test(r1.status), "a setting is found by its label, with a link to its group's page at it, in the list's place", JSON.stringify(r1).slice(0, 300));
     await Promise.all([p.waitForURL((u) => u.pathname === "/settings/while-you-type/"), p.click(`#settings-results-list a[href="${font.href}"]`)]);
-    await p.waitForTimeout(800);
+    await p.waitForFunction(() => document.activeElement && document.activeElement.id === "pref-typingFont", null, { timeout: 8000 }).catch(() => {});
     const w1 = await at(p);
     const vis = await p.evaluate(() => { const r = document.getElementById("pref-typingFont").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; });
     chk(w1.hash === "#pref-typingFont" && w1.focus === "pref-typingFont" && vis, "choosing it opens the page, scrolled to the setting and focused on it", JSON.stringify(w1));
@@ -253,7 +265,7 @@ try {
       await p.focus("#settings-search");
       const firstHref = r2.rows[0] && r2.rows[0].href;
       await Promise.all([p.waitForURL((u) => u.pathname !== "/settings/"), p.keyboard.press("Enter")]);
-      await p.waitForTimeout(800);
+      await p.waitForFunction((id) => document.activeElement && document.activeElement.id === id, (firstHref || "").split("#")[1], { timeout: 8000 }).catch(() => {});
       const w2 = await at(p);
       chk(!!firstHref && w2.path + w2.hash === firstHref && w2.focus === firstHref.split("#")[1], "Enter opens the first match, focused on it", `${firstHref} -> ${JSON.stringify(w2)}`);
       await p.goto(B + "/settings/", { waitUntil: "load" });
@@ -283,7 +295,8 @@ try {
       if (!g) continue;
       await p.goto(`${B}/settings/#${id}`, { waitUntil: "load" });
       await p.waitForURL((u) => u.pathname !== "/settings/", { timeout: 6000 }).catch(() => {});
-      await p.waitForTimeout(700);
+      if (focus) await p.waitForFunction((id) => document.activeElement && document.activeElement.id === id, focus, { timeout: 8000 }).catch(() => {});
+      else await p.waitForTimeout(700);
       const w = await at(p);
       const ok = w.path === `/settings/${g}/` && (!focus || w.focus === focus);
       if (!ok) bad.push(`${id} -> ${JSON.stringify(w)}`);
@@ -470,7 +483,7 @@ try {
     }));
     chk(JSON.stringify(k1.rows) === JSON.stringify(["set-layout"]) && k1.reset === 1 && !k1.none, "on a group's page only the changed setting shows, with its Reset", JSON.stringify(k1));
     await p.goto(B + "/settings/", { waitUntil: "load" });
-    await p.waitForTimeout(700);
+    await p.waitForFunction(() => [...document.querySelectorAll("#start-here a[data-settings-group]")].filter((a) => a.getClientRects().length).length === 1, null, { timeout: 8000 }).catch(() => {});
     const l3 = await list();
     chk(l3.on && JSON.stringify(l3.shown) === JSON.stringify(["keyboard"]) && !l3.none && l3.tall <= l3.vh, "back on the list it is still on, and only Keyboard shows", JSON.stringify(l3));
     const line = await p.evaluate(() => { const a = [...document.querySelectorAll("#start-here a[data-settings-group]")].find((x) => x.getClientRects().length); if (!a) return "?"; const b = getComputedStyle(a, "::before"); return b.content === "none" || b.display === "none" ? "none" : b.content; });
