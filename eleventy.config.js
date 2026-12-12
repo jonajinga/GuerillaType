@@ -329,7 +329,7 @@ const PAGE_BUNDLES = {
   /* The ranks page (release 211). */
   ranks: ["pages/apple.css", "pages/ranks.css"],
   /* The Coach (release 408). */
-  coach: ["pages/apple.css", "pages/coach.css"],
+  coach: ["pages/apple.css", "pages/coach.css", "pages/popup.css"],
   /* /leaderboards/ (release 22 gave it a sheet of its own). */
   /* Release 31: its Filters sheet is the list pages' (list-controls.css). */
   leaderboards: ["pages/apple.css", "pages/leaderboards.css", "pages/popup.css", "pages/profile.css", "pages/list-controls.css"],

@@ -332,16 +332,16 @@ Each is built from origin/main on its own branch, with its What's new entry (num
 
 C1 is useful alone. C2 and C3 do not depend on each other and may ship in either order.
 
-## Where the work stands (December 11, 2026)
+## Where the work stands (December 12, 2026)
 
-The owner paused the work after the first release, close to the week's usage limit. Later releases wait for the week to reset.
-
-- **C1 is built** on `task/coach-c1`, from main at `0ad8e37b`, and not merged: the engine (`src/assets/js/engine/coach/`), the page at `/coach/`, the Coach row in Learn's Training group, the Coaching section of the results card with its switch (Settings, After a run, "Coaching on the results card"), the privacy lines, `npm run coach` with 26 made-up histories, and the What's new entry, numbered 408 for now because the changelog gate allows no gap after 407.
-- **Gates, in both builds:** coach 424 of 424, results-card, results-settings, settings-parity, settings-copy, settings-page, voice, changelog, anchors, no-cut, targets, screen-reader, menu-coverage and public-clean all pass. typing-perf fails 4 to 7 "keyboard on" cases on the 99th percentile of a key press in this container; main's own build fails the same 5 there, so it is the machine. It must pass on the owner's machine before the merge.
-- **Calm, waiting for approval, nothing written:** `/coach/` needs its first ceilings (words 54 and 78 without accounts, 58 and 87 with; 10 or 11 controls in the first screen; 2 and 1.6 or 1.7 screens). `/menu/learn/` is one word and one control over at both widths in both builds. `/settings/after-a-run/` is five words over at both widths in both builds. The results card is under its ceilings.
-- **Left out of C1 on purpose:** the week's plan, "Working on", last week's result, and the plan's item in the Coaching section (C2); Ask the coach (C3); the field report's line and speed by quarter (C4). The `coach=<id>` on a test's link is written by C1 and read by nothing until C2.
-- **Known limits of C1,** from what the profile stores: weak keys and pairs are not kept apart by layout or by touch and keyboard, so those findings mix a person's kinds of typing; a learner's weak keys are those with 20 presses, not "the keys taught so far"; fatigue is read from endurance runs only.
-- **Next:** C2 from origin/main, after C1 is merged.
+- **C1 is live** as release 430: the engine (`src/assets/js/engine/coach/`), the page at `/coach/`, the Coach row in Learn's Training group, the Coaching section of the results card with its switch (Settings, After a run, "Coaching on the results card"), the privacy lines, and `npm run coach`.
+- **C2 is built** on `task/coach-c2`, from main at `73281148`, and not merged: the plan's rules (`engine/coach/plan.js`), the profile's `coach` part (`{ aim, plan, log }`) and its merge between devices, "Working on", This week with its one button, its steps and its sittings, Make a new plan, Last week, the Coach's line under the text of a run begun from a step, the plan's item in the Coaching section, and Work on next in Stats, which now opens the Coach. Its What's new entry is numbered 432 for now.
+- **Gates for C2, in both builds:** coach 731 of 731, voice, public-clean, changelog, anchors, stats-numbers, results-card, no-cut, targets, screen-reader and sync-merge all pass. typing-perf was run without accounts only and fails 3 "keyboard on" cases, as main does in this container. sync-e2e was not run.
+- **Calm for C2, measured and not written:** the Coach with a plan is a new seeded page, `coach-plan`, and has no ceiling yet. At 390 and 1440 it measures 128 and 152 words, 18 and 19 controls in the first screen, and 2.1 and 1.6 screens without accounts; 132 and 161 words, 19 and 20 controls, and 2.1 and 1.7 screens with. The cause is the plan itself: a title, a button, up to three steps, the sittings row, Make a new plan, and "Working on".
+- **Known limits of C2,** from what a run stores: a run from the slow-words drill, the mix-ups drill or a lesson review is saved as words practice with nothing to say which it was, so any of the three ticks a step that asks for one of them; a test step ticks without checking the accuracy it aims at; the plan's aim id for steady typing is `steadiness`.
+- **C3's service half is built** on `task/coach-c3` (`workers/api/src/coach/`, 22 tests): `POST /coach/ask`, the limits of 20 and 8 a day and 1,000 in all, and the summary's check. The page half follows C2.
+- **Known limits of C1,** still true: weak keys and pairs are not kept apart by layout or by touch and keyboard; a learner's weak keys are those with 20 presses, not "the keys taught so far"; fatigue is read from endurance runs only.
+- **Next:** C3's page half, then C4.
 
 ## 10. Decisions (December 11, 2026)
 

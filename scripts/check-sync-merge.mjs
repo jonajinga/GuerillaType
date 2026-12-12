@@ -1507,3 +1507,77 @@ test("256 a profile from before keeps its shape: no slow words appear, and a blo
   assert.ok(!("slowWords" in a.p) && !("slowRetired" in a.p));
   eq(a.p.typedInstead, {});
 });
+
+/* ---------------- release C2: the Coach's plan ---------------- */
+
+const cplan = (week, made, extra = {}) => ({ v: 1, week, made, aim: "auto", sittings: 4, minutes: 10, steps: [{ id: "drill-keys", label: "Drill b, y, and p", href: "/practice/?drill=you-keys&coach=drill-keys", count: 1 }], ...extra });
+const clog = (week, followed = true) => ({ week, aim: "auto", sittings: { done: 3, of: 4 }, followed, measures: [], steps: ["drill-keys"] });
+
+test("C2 the plan with the newer week is kept, with the aim that chose it", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.coach = { aim: "speed", plan: cplan("2026-12-07", 5000), log: [] };
+  b.p.coach = { aim: "accuracy", plan: cplan("2026-12-14", 1000), log: [] };
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  for (const d of [a, b]) {
+    assert.equal(d.p.coach.plan.week, "2026-12-14", d.id);
+    assert.equal(d.p.coach.aim, "accuracy", d.id);
+  }
+});
+
+test("C2 in the same week the newer plan is kept, and its aim", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.coach = { aim: "speed", plan: cplan("2026-12-07", 5000, { aim: "speed" }), log: [] };
+  b.p.coach = { aim: "keys", plan: cplan("2026-12-07", 9000, { aim: "keys" }), log: [] };
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  for (const d of [a, b]) {
+    assert.equal(d.p.coach.plan.made, 9000, d.id);
+    assert.equal(d.p.coach.aim, "keys", d.id);
+  }
+});
+
+test("C2 the log is the union by week, newest first, at most 12", () => {
+  const a = device("devA"), b = device("devB");
+  const weeks = (from, n) => Array.from({ length: n }, (_, i) => { const d = new Date(Date.UTC(2026, 0, 5 + 7 * (from + i))); return d.toISOString().slice(0, 10); });
+  a.p.coach = { aim: "auto", plan: null, log: weeks(0, 8).reverse().map((w) => clog(w)) };
+  b.p.coach = { aim: "auto", plan: null, log: weeks(5, 8).reverse().map((w) => clog(w, false)) };
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  const all = new Set([...weeks(0, 8), ...weeks(5, 8)]);
+  for (const d of [a, b]) {
+    const got = d.p.coach.log.map((e) => e.week);
+    assert.equal(got.length, 12, d.id);
+    eq(got, [...all].sort().reverse().slice(0, 12), d.id);
+  }
+  eq(a.p.coach, b.p.coach);
+});
+
+test("C2 the same week on two devices is one entry, the same on both", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.coach = { aim: "auto", plan: null, log: [clog("2026-11-30", true)] };
+  b.p.coach = { aim: "auto", plan: null, log: [clog("2026-11-30", false)] };
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  assert.equal(a.p.coach.log.length, 1);
+  eq(a.p.coach.log, b.p.coach.log);
+});
+
+test("C2 a profile with an empty Coach, or none, gets none; a blob from before changes nothing", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.coach = { aim: "auto", plan: null, log: [] };
+  const blob = upload(b);
+  assert.ok(!("coach" in blob) && !("coach" in upload(a)));
+  catchUp(a, [blob]);
+  assert.ok(!("coach" in a.p));
+  a.p.coach = { aim: "accuracy", plan: cplan("2026-12-07", 5000), log: [clog("2026-11-30")] };
+  catchUp(a, [blob]);
+  assert.equal(a.p.coach.plan.week, "2026-12-07");
+  // And a device that has seen both agrees with a copy that never had the field.
+  assert.ok(!("coach" in comparable({ coach: { aim: "auto", plan: null, log: [] } })));
+});
+
+test("C2 a damaged plan or log entry from another device is left out", () => {
+  const a = device("devA"), b = device("devB");
+  b.p.coach = { aim: "nonsense", plan: { week: "soon", made: "now", steps: [] }, log: [{ week: 5 }, { nothing: true }, clog("2026-12-07")] };
+  catchUp(a, [upload(b)]);
+  assert.equal(a.p.coach.aim, "auto");
+  assert.equal(a.p.coach.plan, null);
+  eq(a.p.coach.log.map((e) => e.week), ["2026-12-07"]);
+});
