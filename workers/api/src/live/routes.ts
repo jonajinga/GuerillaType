@@ -4,7 +4,7 @@ import { DAY_MS, b64url, hmacSha256, isoIn, nowIso, timingSafeEqual, b64urlText,
 import { NO_STORE, limitClient, limitUser, readJsonObject, userIdByHandle } from "../social/common.js";
 import { areFriends, blockedEitherWay, prefsOf, putNotice, spendSend } from "../social/inbox.js";
 import { ensureDefaults, optedOut, setOptOut } from "../social/defaults.js";
-import { pictureFor } from "../social/pictures.js";
+import { pictureFor, picturesFor } from "../social/pictures.js";
 import { ranksByHandle } from "../social/ranks.js";
 import { ensureOpenDuels } from "../social/open-duels.js";
 import { isDuelBoard } from "../social/duels.js";
@@ -52,6 +52,24 @@ import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendD
        (L5): a watcher, who has no seat, takes none of the day's guest
        joins and can only watch.
 
+     GET /live/replay/<code>?round=N&list=1&g=<token> -> the replay of a
+       finished race (L5, second half, release 507; B4a). The round is the
+       latest by default; `list=1` answers only the rounds that may be
+       replayed. { rounds, round, kind, board, seed, endedAt, racers } with
+       each racer's codename, picture, rank, place, speed, accuracy, ms and
+       keystroke log (the log only for a racer who has Let others replay
+       my races on, or who is the viewer). Who may fetch it: whoever could
+       have watched the race live. A race that was not open to watch
+       (live_races.open_watch, migration 0094) is served only to a person
+       who raced it, by their session or their guest token. A run the
+       replay refused was never kept, so it is never served. The results
+       and their logs go together at 30 days (sweepLive).
+     GET and PUT /live/replay-switch -> { on }
+       (Release 507.) Let others replay my races, on from the start (an
+       opt_outs row, live_replay, only when turned off). Off, the person's
+       cursor and log are left out of replays other people fetch, and their
+       row shows the result alone; they still see their own.
+
    While LIVE_ON is not "1" every one of these answers as an unknown route
    does (B17): `route` returns null and index.ts falls through to its 404. */
 
@@ -59,6 +77,7 @@ const ID_PREFIX = "/live/";
 const MAX_BODY = 1024;
 
 const notOpen = () => new HttpError(404, "not_open", "This race is not open.");
+const notFound = () => new HttpError(404, "no_replay", "There is no replay of this race.");
 const roomOf = (env: Env, code: string) => env.RACE_ROOM!.get(env.RACE_ROOM!.idFromName(code));
 
 function assertSocketOrigin(request: Request, env: Env) {
@@ -291,6 +310,88 @@ async function setWatch(request: Request, env: Env, ctx: ExecutionContext): Prom
   return json({ on: body.on }, request, env, { headers: NO_STORE });
 }
 
+/* GET /live/replay/<code> (B4a). */
+type RoundRow = { id: string; round: number; kind: string; board: string; seed: number; maker_id: string | null; ended_at: string; open_watch: number };
+type RunRow = { user_id: string | null; guest_id: string | null; handle: string; place: number; wpm: number; acc: number; ms: number; log: string };
+
+async function replay(request: Request, env: Env, ctx: ExecutionContext, rawCode: string): Promise<Response> {
+  await limitClient(env, request);
+  const code = cleanCode(rawCode);
+  const q = new URL(request.url).searchParams;
+  /* Anyone may ask: the session or the guest token, if there is one, says
+     who they are; nobody at all is a visitor who only watches. */
+  const who = await whoIs(env, request, ctx, code, q.get("g"));
+  const { results } = await env.DB.prepare(
+    `SELECT id, round, kind, board, seed, maker_id, ended_at, open_watch FROM live_races
+      WHERE code = ? AND ended_at IS NOT NULL AND started_at >= ? ORDER BY round`,
+  ).bind(code, isoIn(-KEEP_DAYS * DAY_MS)).all<RoundRow>();
+  const all = results ?? [];
+  if (!all.length) throw notFound();
+  /* A person who is blocked by the room's maker is told it is not open,
+     as at the socket. */
+  const maker = all[0]!.maker_id;
+  if (who && who.user && maker && who.user !== maker && (await blockedEitherWay(env, who.user, maker))) throw notFound();
+  /* The rounds this viewer may replay: the open ones, and any they raced. */
+  const mineOf = new Set<string>();
+  if (who) {
+    const ids = all.map((r) => r.id);
+    const marks = ids.map(() => "?").join(", ");
+    const mine = await env.DB.prepare(
+      `SELECT DISTINCT race_id FROM live_race_runs WHERE race_id IN (${marks}) AND ${who.guest ? "guest_id" : "user_id"} = ?`,
+    ).bind(...ids, who.guest ? who.key.slice(2) : who.user).all<{ race_id: string }>();
+    for (const r of mine.results ?? []) mineOf.add(r.race_id);
+  }
+  const allowed = all.filter((r) => r.open_watch !== 0 || mineOf.has(r.id));
+  if (!allowed.length) throw notFound();
+  const rounds = allowed.map((r) => ({ round: r.round, endedAt: r.ended_at }));
+  if (q.get("list") === "1") return json({ rounds }, request, env, { headers: NO_STORE });
+  const want = q.get("round");
+  let pick: RoundRow | undefined = allowed[allowed.length - 1];
+  if (want !== null) {
+    const n = /^\d{1,4}$/.test(want) ? Number(want) : -1;
+    pick = allowed.find((r) => r.round === n);
+  }
+  if (!pick) throw notFound();
+  const runs = ((await env.DB.prepare(
+    `SELECT user_id, guest_id, handle, place, wpm, acc, ms, log FROM live_race_runs WHERE race_id = ? AND place IS NOT NULL ORDER BY place`,
+  ).bind(pick.id).all<RunRow>()).results ?? []);
+  const viewerId = who && who.user ? who.user : "";
+  const racers: Record<string, unknown>[] = [];
+  const names = runs.filter((r) => r.user_id).map((r) => r.handle);
+  const pics = names.length ? await picturesFor(env, viewerId, names) : new Map<string, string | null>();
+  const ranks = names.length ? await ranksByHandle(env, names) : new Map<string, number>();
+  for (const r of runs) {
+    const you = !!who && (who.guest ? !!r.guest_id && r.guest_id === who.key.slice(2) : !!r.user_id && r.user_id === who.user);
+    /* A pair of whom one blocked the other see nothing of each other (B13). */
+    if (!you && viewerId && r.user_id && (await blockedEitherWay(env, viewerId, r.user_id))) continue;
+    /* Let others replay my races, off: the result alone, to anyone else. */
+    const shown = you || !r.user_id || !(await optedOut(env, r.user_id, "live_replay"));
+    racers.push({
+      handle: r.handle, pic: r.user_id ? pics.get(r.handle) ?? null : null, rank: r.user_id ? ranks.get(r.handle) ?? null : null,
+      guest: !r.user_id, place: r.place, wpm: r.wpm, acc: r.acc, ms: r.ms, you, shown, log: shown ? r.log : null,
+    });
+  }
+  return json({ code, round: pick.round, rounds, kind: pick.kind, board: pick.board, seed: pick.seed, endedAt: pick.ended_at, racers },
+    request, env, { headers: NO_STORE });
+}
+
+/* GET and PUT /live/replay-switch: Let others replay my races, on from the start. */
+async function getReplaySwitch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  return json({ on: !(await optedOut(env, user.id, "live_replay")) }, request, env, { headers: NO_STORE });
+}
+async function setReplaySwitch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const body = await readJsonObject(request, 256, "Too much to save.");
+  if (Object.keys(body).some((k) => k !== "on") || typeof body.on !== "boolean") throw new HttpError(400, "bad_replay", "It is on or off.");
+  await ensureDefaults(env);
+  await setOptOut(env, user.id, "live_replay", !body.on).run();
+  return json({ on: body.on }, request, env, { headers: NO_STORE });
+}
+
 /* The one entry index.ts calls. null: not a live route, or live races are
    off, and the caller answers its ordinary 404. */
 export async function route(request: Request, env: Env, ctx: ExecutionContext, pathname: string): Promise<Response | null> {
@@ -303,6 +404,9 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   if (m === "GET" && parts.length === 2 && parts[1] === "status") return status(request, env);
   if (parts.length === 2 && parts[1] === "watch" && m === "GET") return getWatch(request, env, ctx);
   if (parts.length === 2 && parts[1] === "watch" && m === "PUT") return setWatch(request, env, ctx);
+  if (parts.length === 2 && parts[1] === "replay-switch" && m === "GET") return getReplaySwitch(request, env, ctx);
+  if (parts.length === 2 && parts[1] === "replay-switch" && m === "PUT") return setReplaySwitch(request, env, ctx);
+  if (parts[1] === "replay" && parts.length === 3 && m === "GET") return replay(request, env, ctx, parts[2]!);
   if (parts[1] === "race" && parts.length === 3 && m === "GET") {
     return request.headers.get("Upgrade") === "websocket" ? socket(request, env, ctx, parts[2]!) : facts(request, env, parts[2]!);
   }

@@ -7,7 +7,8 @@
    room, a watcher who sees positions and cannot send one; a socket that
    drops and returns; away; every limit; guests; blocks; the alarms; Race
    again; a group race (L4): Start and its refusals, seats that sit a round out,
-   eight seats.
+   eight seats; watching (L5); and replays (release 507): who may fetch one, the
+   switch, a refused run, a guest's log, and the sweep.
 
    The room reads Date.now() for its clock (it runs no timer), so these
    tests move it by hand and a race that takes half a minute takes none. */
@@ -1437,5 +1438,182 @@ describe("L5: watching", () => {
     expect((await V.next("err")).code).toBe("no_seat");
     expect(L.first.seats).toHaveLength(1);
     expect((await call("GET", `/live/race/${lobby.code}`)).body).toMatchObject({ seats: 1, watching: 1 });
+  });
+});
+
+describe("L5, second half: replays (B4a)", () => {
+  /* A duel between a and b, made after `before` has run (a switch turned off, say),
+     both typed and replayed, the race over and its rows written. */
+  async function replayed(before?: (a: Person, b: Person) => Promise<void>, opts: { refuseB?: boolean } = {}) {
+    const a = await signIn(), b = await signIn();
+    if (before) await before(a, b);
+    const { code, board } = await makeRoom(a);
+    const A = await seated(code, a), B = await seated(code, b);
+    send(A.s, { t: "ready", on: true });
+    send(B.s, { t: "ready", on: true });
+    const start = await A.s.next("start");
+    await B.s.next("start");
+    t = start.at + 50;
+    const text = rankedText(board, start.seed);
+    const ra = runOf(text, board, 3), rb = runOf(text, board, 9, (r) => 150 + Math.floor(r() * 260));
+    tick(ra.ms);
+    send(A.s, { t: "done", ms: ra.ms });
+    tick(rb.ms - ra.ms);
+    send(B.s, { t: "done", ms: rb.ms });
+    expect((await submit(code, a, ra.log)).status).toBe(200);
+    const sb = await submit(code, b, opts.refuseB ? pack(rb.log.slice(0, 8)) : rb.log);
+    expect(sb.status).toBe(opts.refuseB ? 422 : 200);
+    await A.s.next("result");
+    await settle();
+    return { a, b, code, board, start, ra, rb, A: A.s, B: B.s };
+  }
+  const fetchReplay = (code: string, p?: Person, q = "") => call("GET", `/live/replay/${code}${q}`, { h: p ? p.h : {} });
+
+  it("serves each racer's log, with the board, the seed and the results, to anyone for a race that was open to watch", async () => {
+    const x = await replayed();
+    const r = await fetchReplay(x.code);
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({ code: x.code, round: 1, kind: "duel", board: x.board, seed: x.start.seed, rounds: [{ round: 1 }] });
+    expect(r.body.racers.map((q: any) => [q.handle, q.place, q.guest, q.shown, q.you])).toEqual([[x.a.u.handle, 1, false, true, false], [x.b.u.handle, 2, false, true, false]]);
+    expect(r.body.racers[0]).toMatchObject({ wpm: expect.any(Number), acc: expect.any(Number), ms: expect.any(Number) });
+    expect(r.body.racers[0].log).toBe(pack(x.ra.log));
+    expect(r.body.racers[1].log).toBe(pack(x.rb.log));
+    /* The viewer's own row is theirs. */
+    expect((await fetchReplay(x.code, x.b)).body.racers.map((q: any) => q.you)).toEqual([false, true]);
+    /* The list asks for the rounds and nothing more. */
+    expect((await fetchReplay(x.code, undefined, "?list=1")).body).toEqual({ rounds: [{ round: 1, endedAt: expect.any(String) }] });
+    /* A round that was not run, a malformed one, and a code with no race. */
+    expect((await fetchReplay(x.code, undefined, "?round=2")).status).toBe(404);
+    expect((await fetchReplay(x.code, undefined, "?round=x")).status).toBe(404);
+    expect((await fetchReplay("ZZZZ-ZZZ2")).status).toBe(404);
+    expect((await fetchReplay("not a code")).status).toBe(404);
+  });
+
+  it("holds several rounds, the latest by default, each by its number", async () => {
+    const x = await replayed();
+    /* A second round's row, as Race again writes it. */
+    const round2 = `${x.code}.2`;
+    await env.DB.prepare(`INSERT INTO live_races (id, code, round, kind, board, seed, maker_id, started_at, ended_at, open_watch) SELECT ?, code, 2, kind, board, 77, maker_id, started_at, ?, 1 FROM live_races WHERE id = ?`)
+      .bind(round2, new Date().toISOString(), `${x.code}.1`).run();
+    await env.DB.prepare(`INSERT INTO live_race_runs (race_id, user_id, handle, place, wpm, acc, ms, log) SELECT ?, user_id, handle, place, wpm, acc, ms, log FROM live_race_runs WHERE race_id = ?`)
+      .bind(round2, `${x.code}.1`).run();
+    const latest = await fetchReplay(x.code);
+    expect([latest.body.round, latest.body.seed, latest.body.rounds.map((r: any) => r.round)]).toEqual([2, 77, [1, 2]]);
+    const first = await fetchReplay(x.code, undefined, "?round=1");
+    expect([first.body.round, first.body.seed]).toEqual([1, x.start.seed]);
+  });
+
+  it("serves a race that was closed to watching only to the people who raced it", async () => {
+    const x = await replayed(async (a) => { expect((await call("PUT", "/live/watch", { h: a.h, body: { on: false } })).status).toBe(200); });
+    expect((await env.DB.prepare("SELECT open_watch FROM live_races").first<any>()).open_watch).toBe(0);
+    const outsider = await signIn();
+    expect((await fetchReplay(x.code)).status).toBe(404);
+    expect((await fetchReplay(x.code, outsider)).status).toBe(404);
+    expect((await fetchReplay(x.code, outsider, "?list=1")).status).toBe(404);
+    const mine = await fetchReplay(x.code, x.b);
+    expect(mine.status).toBe(200);
+    expect(mine.body.racers.map((q: any) => q.log !== null)).toEqual([true, true]);
+    expect((await fetchReplay(x.code, x.a)).status).toBe(200);
+  });
+
+  it("serves nothing to a person the maker blocked", async () => {
+    const x = await replayed();
+    const c = await signIn();
+    expect((await call("POST", `/blocks/${c.u.handle}`, { h: x.a.h })).status).toBeLessThan(300);
+    expect((await fetchReplay(x.code, c)).status).toBe(404);
+  });
+
+  it("Let others replay my races: off leaves a person's log out for others and keeps it for themselves", async () => {
+    expect((await call("GET", "/live/replay-switch")).status).toBe(401);
+    const x = await replayed(async (_a, b) => {
+      expect((await call("GET", "/live/replay-switch", { h: b.h })).body).toEqual({ on: true });
+      expect((await call("PUT", "/live/replay-switch", { h: b.h, body: { on: "no" } })).status).toBe(400);
+      expect((await call("PUT", "/live/replay-switch", { h: b.h, body: { on: false, x: 1 } })).status).toBe(400);
+      expect((await call("PUT", "/live/replay-switch", { body: { on: false } })).status).toBe(401);
+      expect((await call("PUT", "/live/replay-switch", { h: b.h, body: { on: false } })).body).toEqual({ on: false });
+      expect((await call("GET", "/live/replay-switch", { h: b.h })).body).toEqual({ on: false });
+    });
+    /* An outsider and the other racer: b's row is the result alone. */
+    for (const viewer of [undefined, await signIn(), x.a]) {
+      const r = await fetchReplay(x.code, viewer);
+      expect(r.status).toBe(200);
+      const [ra, rb] = r.body.racers;
+      expect(ra.log).toBe(pack(x.ra.log));
+      expect([rb.shown, rb.log, rb.place, rb.you]).toEqual([false, null, 2, false]);
+      expect(rb.wpm).toBeGreaterThan(0);
+    }
+    /* b still sees their own. */
+    const mine = (await fetchReplay(x.code, x.b)).body.racers[1];
+    expect([mine.shown, mine.you, mine.log]).toEqual([true, true, pack(x.rb.log)]);
+    /* The other switch is its own: turned on again, the log returns. */
+    expect((await call("PUT", "/live/replay-switch", { h: x.b.h, body: { on: true } })).body).toEqual({ on: true });
+    expect((await fetchReplay(x.code)).body.racers[1].log).toBe(pack(x.rb.log));
+  });
+
+  it("does not serve a run the replay refused", async () => {
+    const x = await replayed(undefined, { refuseB: true });
+    const r = await fetchReplay(x.code);
+    expect(r.status).toBe(200);
+    expect(r.body.racers.map((q: any) => q.handle)).toEqual([x.a.u.handle]);
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM live_race_runs").first<any>()).n).toBe(1);
+  });
+
+  it("keeps a guest's log under the codename made for the visit, and serves it", async () => {
+    const a = await signIn();
+    await call("PUT", "/live/watch", { h: a.h, body: { on: false } });
+    const { code, board } = await makeRoom(a);
+    const minted = (await call("POST", "/live/guest", { body: { code } })).body;
+    const A = (await seated(code, a)).s;
+    const G = await socket(`/live/race/${code}?g=${minted.token}`);
+    send(G, { t: "hello", v: 1 });
+    await G.next("room");
+    send(A, { t: "ready", on: true });
+    send(G, { t: "ready", on: true });
+    const start = await G.next("start");
+    t = start.at + 100;
+    const text = rankedText(board, start.seed);
+    const ra = runOf(text, board, 3), rg = runOf(text, board, 5, (r) => 140 + Math.floor(r() * 240));
+    tick(ra.ms);
+    send(A, { t: "done", ms: ra.ms });
+    tick(rg.ms - ra.ms);
+    send(G, { t: "done", ms: rg.ms });
+    expect((await submit(code, a, ra.log)).status).toBe(200);
+    expect((await call("POST", `/live/race/${code}/run`, { body: { log: pack(rg.log), g: minted.token } })).status).toBe(200);
+    await A.next("result");
+    await settle();
+    /* The race was closed to watching: an outsider has nothing, the guest has the race. */
+    expect((await fetchReplay(code)).status).toBe(404);
+    expect((await fetchReplay(code, undefined, `?g=${minted.token}`)).status).toBe(200);
+    const other = (await call("POST", "/live/guest", { body: { code: (await makeRoom(await signIn())).code } })).body;
+    expect((await fetchReplay(code, undefined, `?g=${other.token}`)).status).toBe(404);
+    /* Open to watch again for the rest: the guest's row, by codename, tied to no account. */
+    await env.DB.prepare("UPDATE live_races SET open_watch = 1").run();
+    const r = await fetchReplay(code);
+    const row = r.body.racers.find((q: any) => q.guest);
+    expect([row.handle, row.pic, row.rank, row.shown, row.log]).toEqual([minted.handle, null, null, true, pack(rg.log)]);
+    const kept = await env.DB.prepare("SELECT user_id FROM live_race_runs WHERE handle = ?").bind(minted.handle).first<any>();
+    expect(kept.user_id).toBeNull();
+    /* The guest's own row is theirs. */
+    expect((await fetchReplay(code, undefined, `?g=${minted.token}`)).body.racers.find((q: any) => q.guest).you).toBe(true);
+  });
+
+  it("serves nothing once the sweep has run, and nothing older than 30 days before it", async () => {
+    const x = await replayed();
+    expect((await fetchReplay(x.code)).status).toBe(200);
+    await env.DB.prepare("UPDATE live_races SET started_at = ?").bind(new Date(realNow() - 31 * 86_400_000).toISOString()).run();
+    expect((await fetchReplay(x.code)).status).toBe(404);
+    const { sweepLive } = await import("../src/live/routes.js");
+    expect(await sweepLive(env as any)).toBeGreaterThan(0);
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM live_race_runs").first<any>()).n).toBe(0);
+    expect((await fetchReplay(x.code)).status).toBe(404);
+  });
+
+  it("is an unknown route while LIVE_ON is not 1", async () => {
+    const x = await replayed();
+    const unknown = await call("GET", "/no/such/route");
+    const r = await call("GET", `/live/replay/${x.code}`, { envOver: { LIVE_ON: "0" } });
+    expect([r.status, r.body]).toEqual([404, unknown.body]);
+    const s = await call("GET", "/live/replay-switch", { h: x.a.h, envOver: { LIVE_ON: "0" } });
+    expect([s.status, s.body]).toEqual([404, unknown.body]);
   });
 });

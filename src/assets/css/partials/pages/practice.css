@@ -644,6 +644,31 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 @media (forced-colors:active){
   .live-watch__cursor{border-left-color:Highlight}
 }
+/* The replay of a live race (release 507, L5; B4a): the watching view played
+   from the kept logs, with its controls on one line under the text. The
+   controls wrap on a narrow screen and nothing in them is cut off. A cursor
+   whose last key was a mistake is heavier and dotted, so it is not told by
+   color alone. */
+.live-replay{margin:var(--space-4) 0 0;max-width:62ch}
+.live-replay__head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3)}
+.live-replay__title{margin:0;font-size:var(--fs-400, 1.125rem);flex:1 1 auto;overflow-wrap:anywhere}
+.live-replay__rounds{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.live-replay__controls{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);margin:var(--space-3) 0 0}
+.live-replay__play{min-width:44px;min-height:44px;gap:var(--space-2);white-space:normal}
+.live-replay__play .icon{width:18px;height:18px;flex:none}
+.live-replay__scrub{flex:1 1 10rem;display:flex;align-items:center;min-width:8rem}
+.live-replay__bar{flex:1 1 auto;width:100%;height:44px;margin:0;cursor:pointer}
+.live-replay__time{flex:none;font-family:var(--font-mono, ui-monospace, monospace);font-size:var(--fs-200);color:var(--fg-1);white-space:nowrap}
+.live-replay__speed{flex:none}
+.live-replay__note,.live-replay__hint{margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-2);overflow-wrap:anywhere}
+.live-replay__note:empty{display:none}
+.live-watch--driven .live-watch__cursor{transition:transform .1s linear}
+.live-watch__cursor[data-wrong="1"]{border-left-width:5px;border-left-style:dotted}
+@media (prefers-reduced-motion:reduce){
+  .live-watch--driven .live-watch__cursor{transition:none}
+}
+:root[data-motion="off"] .live-watch--driven .live-watch__cursor{transition:none}
+.live-replay-host{margin:var(--space-3) 0 0}
 /* The other cursor's picture rides on it (16 px), above the letter. */
 .tt-pace-caret .tt-pace-caret__who{position:absolute;left:0;bottom:100%;width:16px;height:16px;margin:0 0 2px -7px;font-size:.75rem;line-height:1;pointer-events:none}
 /* The countdown: the text is dimmed and held, and a large number counts

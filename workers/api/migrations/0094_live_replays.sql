@@ -1,0 +1,19 @@
+-- Replays of live races (plans/duels-and-live-races.md, B4a, L5 second half;
+-- src/live/routes.ts, GET /live/replay/<code>).
+--
+-- A replay is served to whoever could have watched the race live. A race
+-- that was not open to watch is served only to the people who were in it, so
+-- the race has to remember whether it was open when it began. Its racers are
+-- already known: a counted run is a row of live_race_runs, whose user_id (or
+-- guest_id, for a signed-out visit) is who raced.
+--
+-- live_races.open_watch: 1 when the race was open to watch (the lobby's Open
+--   to watch, and the maker's Let others watch my races) at the moment its
+--   countdown began, 0 when it was not. The switch cannot change while a
+--   race is under way, so this is the answer for the whole round. A race
+--   made before this column is read as open, as the room reads a room that
+--   has no switch.
+--
+-- Safe to apply before the Worker that uses it: the column has a default,
+-- and the Worker that does not know of it writes no value for it.
+ALTER TABLE live_races ADD COLUMN open_watch INTEGER NOT NULL DEFAULT 1;

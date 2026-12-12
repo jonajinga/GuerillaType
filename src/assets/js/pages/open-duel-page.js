@@ -36,7 +36,11 @@
    primary action above all else, Join the race, to /practice/?live=<code>;
    the link goes to the lobby while the maker is in it, for a signed-out
    visitor too, who joins as a guest (L3, release 504). With no room open
-   it is the page it was. This page shows the other states: a duel this viewer has typed, an ended
+   it is the page it was. Once the race is over and its room is gone (release
+   507, L5; B4a), the link offers both doors where both are true: Watch the
+   replay, kept 30 days for whoever could have watched the race, to
+   /practice/?live=<code>&replay=1, and the recorded duel, which is still
+   there to be taken. Neither takes the other's place. This page shows the other states: a duel this viewer has typed, an ended
    one, an unknown code. */
 
 import { normalizeInvite } from "../social/invites.js";
@@ -490,6 +494,21 @@ function watchRace(code, f) {
   const n = Math.max(0, Number(f.watching) || 0);
   status(n > 0 ? `${n} watching.` : "");
 }
+/* The rounds of this race that may be replayed (release 507), or none. Quiet:
+   a service with live races off, or a race with nothing kept, answers 404. */
+async function replayRounds(code) {
+  if (!code) return [];
+  try {
+    const r = await (await import("../net/live-api.js")).getLiveReplayRounds(code);
+    return r && Array.isArray(r.rounds) ? r.rounds : [];
+  } catch { return []; }
+}
+function replayLink(code) {
+  const a = $("od-replay");
+  a.href = `/practice/?live=${encodeURIComponent(code)}&replay=1`;
+  a.hidden = false;
+  return a;
+}
 function joinRace(code, f) {
   const a = $("od-join");
   a.href = `/practice/?live=${encodeURIComponent(code)}`;
@@ -507,10 +526,14 @@ async function boot() {
   const room = facts && facts.open === true ? facts : null;
   let d = null;
   try { if (code) d = await (await api()).getOpenDuel(code); } catch { d = null; }
+  /* A race that has ended may be watched again (release 507). */
+  const rounds = room || (facts && facts.open === false && ["countdown", "racing"].includes(facts.state)) ? [] : await replayRounds(code);
+  const again = rounds.length > 0;
   if (watchable(facts) && !(d && d.mine)) {
     show(facts.state === "finished" ? "A live race has just ended" : "A live race is under way",
       "Anyone with this link can watch it.");
     watchRace(code, facts);
+    if (again) { replayLink(code); $("od-replay").classList.remove("btn--primary"); }
     $("od-join").focus();
     return;
   }
@@ -522,13 +545,34 @@ async function boot() {
     $("od-join").focus();
     return;
   }
+  if (!d && again) {
+    show("This race is over", "It can be watched again for 30 days.");
+    replayLink(code).classList.add("btn--primary");
+    $("od-replay").focus();
+    return;
+  }
   if (!d) { show("This duel is not open", "It may have ended, or the link is not one the site made."); return; }
+  /* A live race that is over, whose duel is still there to be taken: both
+     doors, the replay first (release 507). */
+  if (again && !d.mine && d.open && !d.me) {
+    show("This race is over", "You can watch it again, or take the duel as a recording.");
+    replayLink(code).classList.add("btn--primary");
+    const type = $("od-type");
+    type.href = `/practice/?open=${encodeURIComponent(d.code || code)}`;
+    type.textContent = "Take the recorded duel";
+    type.classList.remove("btn--primary");
+    type.hidden = false;
+    $("od-replay").focus();
+    return;
+  }
   /* The link opens on the text (release 404; plans/duels-and-live-races.md,
      D3): anyone but its maker, with the duel open and not typed yet, goes
      straight to the run, and Back does not bounce. Every other state
      keeps this page. */
   if (!d.mine && d.open && !d.me) { location.replace(`/practice/?open=${encodeURIComponent(d.code || code)}`); return; }
   if (d.mine) makerView(d); else takerView(d);
+  /* The same race, for a person who made it or has typed it already. */
+  if (again) replayLink(code);
 }
 
 boot();

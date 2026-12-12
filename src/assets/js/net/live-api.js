@@ -35,6 +35,27 @@ export const joinLiveAsGuest = (code) => apiFetch("/live/guest", { method: "POST
 export const getLiveWatch = () => apiFetch("/live/watch", { quiet: true });
 export const setLiveWatch = (on) => apiFetch("/live/watch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
 
+/* GET and PUT /live/replay-switch -> { on } (release 507): Let others replay
+   my races, on from the start; off, the person's cursor and log are left
+   out of replays other people watch. */
+export const getLiveReplaySwitch = () => apiFetch("/live/replay-switch", { quiet: true });
+export const setLiveReplaySwitch = (on) => apiFetch("/live/replay-switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
+
+/* GET /live/replay/<code>?round=N&g=<token> -> the replay of a finished
+   race: { code, round, rounds, kind, board, seed, endedAt, racers }, or a
+   404 when there is none, or it was not open to this person (release 507;
+   B4a). Quiet: a page that asks only to see whether there is one. */
+export function getLiveReplay(code, { round, guestToken } = {}) {
+  const q = [];
+  if (round) q.push(`round=${enc(round)}`);
+  if (guestToken) q.push(`g=${enc(guestToken)}`);
+  return apiFetch(`/live/replay/${enc(code)}${q.length ? "?" + q.join("&") : ""}`, { quiet: true });
+}
+/* The same, only the rounds that may be replayed: { rounds }. */
+export function getLiveReplayRounds(code, guestToken) {
+  return apiFetch(`/live/replay/${enc(code)}?list=1${guestToken ? `&g=${enc(guestToken)}` : ""}`, { quiet: true });
+}
+
 /* The socket's address; a guest's token rides on it. `watchOnly` (L5) is a
    signed-out visitor who only watches: no token, no seat, no guest join. */
 export function liveSocketUrl(code, guestToken, watchOnly = false) {
