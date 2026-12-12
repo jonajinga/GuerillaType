@@ -808,6 +808,10 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
 @media (min-width:900px){.mc--panel{min-height:314px}.mc--panel .mc-choice__chips{flex-wrap:nowrap}}
 .mc--panel .mc-first{grid-column:1;grid-row:1}
 .mc--panel .mc-all{grid-column:1;grid-row:2}
+/* Two last rows side by side (Practice: Every mode, then Everything in
+   Practice; release 436); they wrap before either is cut. */
+.mc-foot{display:flex;flex-wrap:wrap;gap:0 .75rem;min-width:0}
+.mc--panel .mc-foot{grid-column:1;grid-row:2}
 .mc--panel .mc-groups{grid-column:2;grid-row:1 / span 2;display:grid;grid-template-columns:repeat(3,minmax(0,13rem));gap:.75rem 1.5rem;align-items:start}
 .mc--panel .mc-groups[data-groups="2"]{grid-template-columns:repeat(2,minmax(0,13rem))}
 .mc--panel:not(:has(.mc-first)){grid-template-columns:minmax(0,1fr)}
@@ -820,7 +824,7 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
 }
 @media (max-width:899.98px){
   .mc--panel{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
-  .mc--panel .mc-groups,.mc--panel .mc-all{grid-column:1;grid-row:auto}
+  .mc--panel .mc-groups,.mc--panel .mc-all,.mc--panel .mc-foot{grid-column:1;grid-row:auto}
 }
 /* On the section's page: one column on a phone, each group a rounded
    list with a hairline between its rows and a chevron at the right. */
@@ -836,6 +840,7 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
 .mc--page .mc-row{position:relative;min-height:52px;padding:.4rem .9rem;border-radius:0;font-size:1rem}
 .mc--page li + li .mc-row::before{content:"";position:absolute;top:0;left:2.75rem;right:0;height:1px;background:var(--rule-soft)}
 .mc--page .mc-row::after{content:"";flex:none;margin-left:auto;width:7px;height:7px;border-right:1.5px solid var(--fg-2);border-top:1.5px solid var(--fg-2);transform:rotate(45deg);opacity:.7}
+.mc--page .mc-foot{display:grid;gap:var(--space-4)}
 .mc--page .mc-all{justify-self:stretch;justify-content:space-between;min-height:52px;padding:0 .9rem;border-radius:16px;background:var(--bg-1);color:var(--fg-0);font-size:1rem}
 @media (min-width:768px){
   .mc--page .mc-groups{grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
@@ -855,3 +860,11 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
    say everything twice. */
 [data-everything-alone] > .mc--page,[data-everything-alone] > .section-everything > .section-everything__summary{display:none}
 [data-everything-alone] > .section-everything{margin-top:0}
+
+/* The header and the bar paint whole (release 435; audit of December 11,
+   2026, F6): while the page's markup is still arriving, their contents
+   are held unseen with their room kept, until the line after the bar
+   removes data-shell-wait (layouts/base.njk). The header's own band
+   shows from the first frame. */
+html[data-shell-wait] .site-header__inner,
+html[data-shell-wait] .tab-bar{visibility:hidden}

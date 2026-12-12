@@ -27,6 +27,7 @@
           BASE_URL=http://127.0.0.1:8765 node scripts/check-dictation.mjs */
 
 import { parts, partAt, wordsOf, wordAt, report, WORDS_AT_A_TIME, SENTENCE_WORDS } from "../src/assets/js/pages/dictation-run.js";
+import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
 
 const B = process.env.BASE_URL || "";
 let pass = 0, fail = 0;
@@ -134,8 +135,8 @@ if (B) {
     }
     await p.setViewportSize({ width: 1280, height: 900 });
     const about = await p.goto(B + "/dictation/", { waitUntil: "load" }).then(() => p.getAttribute("a.info-btn", "href"));
-    const text = await (await ctx.newPage()).goto(B + "/guide/").then((r) => r.text());
-    chk(about === "/guide/#dictation" && /stays hidden until the end/.test(text) && /never leaves it/.test(text) && /counts as assisted/.test(text), "the page opens the guide's section, which says the text is hidden, stays on the device, and that such a run is assisted", about);
+    const text = await (await ctx.newPage()).goto(B + GUIDE_ALL).then((r) => r.text());
+    chk(about === await guideHrefAt("dictation", B) && /stays hidden until the end/.test(text) && /never leaves it/.test(text) && /counts as assisted/.test(text), "the page opens the guide's section, which says the text is hidden, stays on the device, and that such a run is assisted", about);
     await ctx.close();
   }
 

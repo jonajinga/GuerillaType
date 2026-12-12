@@ -37,6 +37,7 @@ import { typedOk } from "../src/assets/js/util/typeset.js";
 import { plainKey, baseLetter } from "../src/assets/js/engine/plain-keys.js";
 import { shortShard as pageShard, SHORTS } from "../src/assets/js/shorts/data.js";
 import { shortShard as cardShard, SHORT_FILES } from "../lib/og/resolve.js";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
@@ -120,7 +121,7 @@ if (!fs.existsSync(path.join(SITE, "self-talk", "index.html"))) {
   chk(cards.every((f) => f === "self-talk.png" || f === path.join("run", "selftalk.png")), "no line has a card of its own (one card, /og/self-talk.png, and the mode's run card)", some(cards));
   const human = fs.readFileSync(path.join(SITE, "sitemap", "index.html"), "utf8");
   chk(/href="?\/self-talk\/"?/.test(human), "the site map describes self-talk");
-  const guide = fs.readFileSync(path.join(SITE, "guide", "index.html"), "utf8");
+  const guide = fs.readFileSync(path.join(SITE, GUIDE_ALL_FILE), "utf8");
   chk(/>Self-talk<\/h2>/.test(guide) && guide.includes("/self-talk/"), "the guide has a section on self-talk");
   const license = fs.readFileSync(path.join(SITE, "license", "index.html"), "utf8");
   chk(/id="?self-talk/.test(license) && M.sources.every((s) => license.includes(`ebooks/${s.ebook}`) && (!s.checkedAgainst || license.includes(s.checkedAgainst))), "the license page credits every book and printing the lines come from", `${M.sources.length} books`);

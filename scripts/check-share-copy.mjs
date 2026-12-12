@@ -50,6 +50,7 @@ import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join, basename } from "node:path";
 import { pageFiles } from "./lib/page-source.mjs";
+import { GUIDE_ALL, GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 /* The build sets the site's own words with curly quotes (eleventy.config.js
    curly-copy; plans/copy.md, Typography), so a pinned sentence is looked
    for as the build sets it. */
@@ -368,7 +369,7 @@ const MUST = [
   /* A group race (release 41e): what it keeps, who sees it, how long. */
   ["/privacy/", "A camp race keeps each member's speed, which the server works out by replaying the keystrokes, and only the camp sees it.", "on"],
   ["/privacy/", "and a race in it is deleted 30 days after it began;", "on"],
-  ["/guide/", "Each camp has a Camp race row:", "on"],
+  [GUIDE_ALL, "Each camp has a Camp race row:", "on"],
   ["/you/friends/", "On from the start. Your friends see the kinds you leave on beneath it. Turning it, or one kind, off deletes what it shared.", "on"],
   ["/you/friends/", "Each item is deleted after 14 days.", "on"],
   /* Study partners and books together (release 39, F9 and F10). */
@@ -378,7 +379,7 @@ const MUST = [
   ["/privacy/", "Only the two of you see it, on Books together and on the book's page.", "on"],
   ["/privacy/", "A study partner, and a book typed together, stays until either of you ends it or deletes their account, or until you stop being friends; Block deletes every one between you.", "on"],
   ["/you/books/", "Either of you can leave, which deletes it for both.", "on"],
-  ["/guide/", "Yours go to your friends while Share with friends is on there, as it starts, and the switches beneath it choose which kinds go.", "on"],
+  [GUIDE_ALL, "Yours go to your friends while Share with friends is on there, as it starts, and the switches beneath it choose which kinds go.", "on"],
   /* Social-lite (M9): what the profile holds besides runs, and that none
      of it is words; and that following is by exact handle, with no
      directory. */
@@ -397,22 +398,22 @@ const MUST = [
   ["/terms/", "Remove my entries, under More on the leaderboards page, takes all of it down at any time.", "on"],
   /* The FAQ joined the guide on 8 November 2026: its answers are in the
      sections they repeated, and the rest are under Questions and answers. */
-  ["/guide/", "Accounts, leaderboards and public profiles", "on"],
-  ["/guide/", "Any other run is sent as soon as it ends: the server replays your keystrokes, puts its own numbers on the board", "on"],
-  ["/guide/", "Why no leaderboards?", "off"],
+  [GUIDE_ALL, "Accounts, leaderboards and public profiles", "on"],
+  [GUIDE_ALL, "Any other run is sent as soon as it ends: the server replays your keystrokes, puts its own numbers on the board", "on"],
+  [GUIDE_ALL, "Why no leaderboards?", "off"],
   // Moved from the leaderboards heading to the guide on 31 October 2026.
-  ["/guide/", "Every number on a board was measured by the server", "on"],
+  [GUIDE_ALL, "Every number on a board was measured by the server", "on"],
   // The ranked runs' rules, from the practice page's Start panel to the
   // guide, behind the Ranked runs page's information button (quiet sweep).
-  ["/guide/", "There is no pause. Esc or End test ends a ranked run, and a run ended early does not go on a board.", "on"],
-  ["/guide/", "There are no leaderboards and no online scoring", "off"],
-  ["/guide/", "Sign in on both devices", "on"],
-  ["/guide/", "Other keystroke replays and your background picture stay on the device they were made on.", "on"],
-  ["/guide/", "To keep a profile on one device only, turn its switch off under Profiles in your account, on You → Account.", "on"],
+  [GUIDE_ALL, "There is no pause. Esc or End test ends a ranked run, and a run ended early does not go on a board.", "on"],
+  [GUIDE_ALL, "There are no leaderboards and no online scoring", "off"],
+  [GUIDE_ALL, "Sign in on both devices", "on"],
+  [GUIDE_ALL, "Other keystroke replays and your background picture stay on the device they were made on.", "on"],
+  [GUIDE_ALL, "To keep a profile on one device only, turn its switch off under Profiles in your account, on You → Account.", "on"],
   ["/you/account/", "Sync now", "on"],
   ["/you/account/", "Profiles in your account", "on"],
   ["/you/account/", "Switch a profile off to keep it on this device only.", "on"],
-  ["/guide/", "That is a convenience, not a backup", "on"],  // the backup post's sentence, in the guide since 31 October 2026
+  [GUIDE_ALL, "That is a convenience, not a backup", "on"],  // the backup post's sentence, in the guide since 31 October 2026
   ["/privacy/", "the words ride in the fragment, the part of a link after #"],
   /* A shared run carries your picture, in both builds, and signed in it
      names you by default, with Share without my name to leave the handle
@@ -425,7 +426,7 @@ const MUST = [
   ["/privacy/", "Signed out, a run carries your picture, unless you chose No picture, and no name.", "on"],
   ["/privacy/", "A run you share carries your picture, unless you chose No picture, and no name, and the page it opens shows it.", "off"],
   ["/privacy/", "Your friends see it always, wherever they see you", "on"],
-  ["/guide/", "Share without my name", "on"],
+  [GUIDE_ALL, "Share without my name", "on"],
   ["/privacy/", "That is everything the site puts before the #."],
   ["/privacy/", "It never carries the text you typed, the title of one of your texts, or your keystrokes."],
   /* Release 244: one card for each kind of text and each mode since release 218. */
@@ -442,32 +443,32 @@ const MUST = [
   ["/privacy/", "Umami is the only analytics this site runs."],
   /* The about page and the FAQ joined the guide on 8 November 2026:
      its Sharing a run section holds the FAQ's two answers on links. */
-  ["/guide/", "The site counts page views with Umami, cookieless and without personal data"],
-  ["/guide/", "Browsers never send that part to this site."],
-  ["/guide/", "it travels with the link, so it goes wherever you send it."],
-  ["/guide/", "Sharing a run"],
-  ["/guide/", "What is in a link. Two parts, and the difference is the whole privacy story."],
-  ["/guide/", "Your own texts. The words travel in the part of the link after the #."],
-  ["/guide/", "So a long link never shows this site your words. Where you send the link is your choice, and whoever opens it sees everything in it."],
-  ["/guide/", "Nothing is shared until you press Share."],
-  ["/guide/", "the mode, the word list, the keyboard layout, whether it was a personal best, whether a challenge was cleared, the date, a version number for the link format"],
-  ["/guide/", "The page that opens a share link loads no analytics at all, so nothing about the run is counted or reported."],
-  ["/guide/", "unless you press Share"],
-  ["/guide/", "Nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site.", "off"],
+  [GUIDE_ALL, "The site counts page views with Umami, cookieless and without personal data"],
+  [GUIDE_ALL, "Browsers never send that part to this site."],
+  [GUIDE_ALL, "it travels with the link, so it goes wherever you send it."],
+  [GUIDE_ALL, "Sharing a run"],
+  [GUIDE_ALL, "What is in a link. Two parts, and the difference is the whole privacy story."],
+  [GUIDE_ALL, "Your own texts. The words travel in the part of the link after the #."],
+  [GUIDE_ALL, "So a long link never shows this site your words. Where you send the link is your choice, and whoever opens it sees everything in it."],
+  [GUIDE_ALL, "Nothing is shared until you press Share."],
+  [GUIDE_ALL, "the mode, the word list, the keyboard layout, whether it was a personal best, whether a challenge was cleared, the date, a version number for the link format"],
+  [GUIDE_ALL, "The page that opens a share link loads no analytics at all, so nothing about the run is counted or reported."],
+  [GUIDE_ALL, "unless you press Share"],
+  [GUIDE_ALL, "Nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site.", "off"],
   /* Release 72 added the quiet ticker's note of a book read to its end
      or a lesson stage passed. */
   /* Release 363: asking the guide and writing to me in chat send what you write. */
-  ["/guide/", "Signed out, nothing leaves your device unless you press Share, make a progress link, join a class or a family, look up a Wikipedia article, choose a background picture from another site, ask the guide a question, or write to me in chat, apart from an anonymous count of each run for the site totals, which may name one word of the site's own word lists, an anonymous note when you read a book of the library to its end or pass a lesson stage, and anonymous requests for what everyone shares, such as how a ranked board is spread across speeds, the typical typist's speed on a text, the day's count of personal bests, the words everyone misses or the runs on today's daily board, which carry nothing you typed.", "on"],
+  [GUIDE_ALL, "Signed out, nothing leaves your device unless you press Share, make a progress link, join a class or a family, look up a Wikipedia article, choose a background picture from another site, ask the guide a question, or write to me in chat, apart from an anonymous count of each run for the site totals, which may name one word of the site's own word lists, an anonymous note when you read a book of the library to its end or pass a lesson stage, and anonymous requests for what everyone shares, such as how a ranked board is spread across speeds, the typical typist's speed on a text, the day's count of personal bests, the words everyone misses or the runs on today's daily board, which carry nothing you typed.", "on"],
   ["/why-contribute/", "The one other way is a run that goes to a leaderboard: signed in, a ranked run posts itself when it ends", "on"],
-  ["/guide/", "The one way the words travel is a share link you build yourself"],
-  ["/guide/", "The text stays on your device unless you share a run of it", "off"],
-  ["/guide/", "The text stays on your device, and signed in in your own account, where nobody else can open it, unless you share a run of it.", "on"],
+  [GUIDE_ALL, "The one way the words travel is a share link you build yourself"],
+  [GUIDE_ALL, "The text stays on your device unless you share a run of it", "off"],
+  [GUIDE_ALL, "The text stays on your device, and signed in in your own account, where nobody else can open it, unless you share a run of it.", "on"],
   /* Settings' Backup and transfer said "Everything stays on your device
      until you export it, or share a result" until release 41a, part 2,
      which took privacy sentences off the screens (plans/boards.md,
      41a.4); the privacy page and the guide keep the fact. */
   ["/why-contribute/", "nothing you actually type ever leaves your browser unless you press Share or search Wikipedia here"],
-  ["/guide/", "the words ride in the part of the link after the #"],
+  [GUIDE_ALL, "the words ride in the part of the link after the #"],
   /* Short links (1 November 2026): a run of a public text may be kept
      on this site so its link can be short. Every one of these is true
      with the store bound and without it: "may", and the fallback said
@@ -489,13 +490,13 @@ const MUST = [
   ["/privacy/", "deletes the run from this site at once; for about a minute after, a copy can still open in other parts of Cloudflare's network."],
   ["/privacy/", "A run of one of your texts never gets a short link, so sharing it never sends its words to this site."],
   ["/privacy/", "Analytics never hear a short link or its code."],
-  ["/guide/", "To make it, Share sends this site the whole run, the part after the # included"],
-  ["/guide/", "and the site keeps it for a year so that the short link can open it. It holds no account and no address."],
-  ["/guide/", "A run of one of your texts never gets one."],
-  ["/guide/", "A run of your own text never gets a short link."],
-  ["/guide/", "a short link keeps a run of a public text on this site for a year"],
-  ["/guide/", "A run of one of your texts keeps the long link, with its words after the #."],
-  ["/guide/", "A run of a public text, such as a word list, a quote or a lesson, may get a short link instead"],
+  [GUIDE_ALL, "To make it, Share sends this site the whole run, the part after the # included"],
+  [GUIDE_ALL, "and the site keeps it for a year so that the short link can open it. It holds no account and no address."],
+  [GUIDE_ALL, "A run of one of your texts never gets one."],
+  [GUIDE_ALL, "A run of your own text never gets a short link."],
+  [GUIDE_ALL, "a short link keeps a run of a public text on this site for a year"],
+  [GUIDE_ALL, "A run of one of your texts keeps the long link, with its words after the #."],
+  [GUIDE_ALL, "A run of a public text, such as a word list, a quote or a lesson, may get a short link instead"],
   /* Release 41a, part 2 (plans/boards.md, 41a.4): privacy sentences came
      off the screens, down to one plain fact where a person must act or
      could lose something. Each fact a screen gave up stays here. */
@@ -508,7 +509,7 @@ const MUST = [
   ["/privacy/", "The Mastodon server you share to, if you gave one."],
   ["/privacy/", "Wikipedia sees this site's request, not your address"],
   /* Release 46: the form sends to this site, which keeps the message. */
-  ["/guide/", "Your message is kept on this site, where only you and I can read it, and my reply appears beside it, under You, then Messages."],
+  [GUIDE_ALL, "Your message is kept on this site, where only you and I can read it, and my reply appears beside it, under You, then Messages."],
   ["/privacy/", "No IP address and nothing about your browser is kept with it."],
   ["/privacy/", "When a message arrives, the service tells me its topic and its reference, never its words."],
 ];
@@ -647,7 +648,7 @@ chk(missingBits.length === 0,
 
 
 /* The FAQ's answer, in the guide's Sharing a run since 8 November 2026. */
-const faqFrag = (pageText("/guide/") || "");
+const faqFrag = (pageText(GUIDE_ALL) || "");
 const faqStart = faqFrag.indexOf("After the # comes anything the site cannot look up for itself");
 const faqPara = faqStart === -1 ? "" : faqFrag.slice(faqStart, faqStart + 400);
 const faqMissing = prefBits.map((k) => PREF_PHRASES[k]).filter(Boolean)
@@ -716,16 +717,16 @@ for (const cs of CALL_SITES) {
   chk(days > 0 && codeLen > 0, "read the short link's lifetime and code length out of lib/og/short-run.js", `${days} days, ${codeLen} characters`);
   const yearWords = days === 365 ? "for a year" : null;
   const codeWords = `${NUMWORDS[codeLen] || codeLen} letters and digits`;
-  const shortPages = [["/privacy/", priv], ["/guide/", pageText("/guide/") || ""]];
+  const shortPages = [["/privacy/", priv], [GUIDE_ALL, pageText(GUIDE_ALL) || ""]];
   for (const [route, t] of shortPages) {
     chk(!!yearWords && t.includes(yearWords), `${route} says how long a short link lasts in the words the code allows ("${yearWords}")`);
   }
-  chk(priv.includes(codeWords) && (pageText("/guide/") || "").includes(codeWords), `the privacy page and the guide say a code is ${codeWords}`);
+  chk(priv.includes(codeWords) && (pageText(GUIDE_ALL) || "").includes(codeWords), `the privacy page and the guide say a code is ${codeWords}`);
 }
 
 /* The about page's old analytics claim, checked on its own because it
    was the one a task named; the about page is a section of the guide now. */
-const about = pageText("/guide/") || "";
+const about = pageText(GUIDE_ALL) || "";
 chk(!/disabled by default/i.test(about), "the guide does not say analytics are disabled by default");
 chk(!/Umami and Cloudflare Web Analytics are wired in/i.test(about), "the guide does not lump Umami in with the switched-off one");
 
@@ -739,15 +740,15 @@ const SURVIVE = [
   ["/privacy/", "Signed out, this site uses no cookies.", "on"],
   ["/privacy/", "None of these include user-typed text"],
   ["/privacy/", "Export: Settings → Export JSON gives you your full profile, with its highlights and notes."],
-  ["/guide/", "Profiles, runs, daily activity, your texts"],
-  ["/guide/", "Where your data is."],
-  ["/guide/", "Why is paste blocked?"],
-  ["/guide/", "There is no sync between devices, by design.", "off"],
-  ["/guide/", "Sync. Sign in on both devices, and your profiles are kept the same everywhere you sign in.", "on"],
-  ["/guide/", "No cookies for tracking, sessions, or fingerprinting.", "off"],
-  ["/guide/", "No cookies for tracking or fingerprinting.", "on"],
-  ["/guide/", "There is no upload, no sync, no telemetry.", "off"],
-  ["/guide/", "There is no telemetry.", "on"],
+  [GUIDE_ALL, "Profiles, runs, daily activity, your texts"],
+  [GUIDE_ALL, "Where your data is."],
+  [GUIDE_ALL, "Why is paste blocked?"],
+  [GUIDE_ALL, "There is no sync between devices, by design.", "off"],
+  [GUIDE_ALL, "Sync. Sign in on both devices, and your profiles are kept the same everywhere you sign in.", "on"],
+  [GUIDE_ALL, "No cookies for tracking, sessions, or fingerprinting.", "off"],
+  [GUIDE_ALL, "No cookies for tracking or fingerprinting.", "on"],
+  [GUIDE_ALL, "There is no upload, no sync, no telemetry.", "off"],
+  [GUIDE_ALL, "There is no telemetry.", "on"],
 ];
 for (const [route, sentence] of forThisBuild(SURVIVE)) {
   const t = pageText(route);
@@ -757,9 +758,9 @@ for (const [route, sentence] of forThisBuild(SURVIVE)) {
 
 /* The FAQ is the guide's Questions and answers since 8 November 2026,
    and the about page its About this site. */
-const guideHtml = readFileSync(join(SITE, "guide", "index.html"), "utf8");
+const guideHtml = readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8");
 chk(/<h2 id="?faq"?[\s>]/.test(guideHtml) && /<h2 id="?about"?[\s>]/.test(guideHtml), "the guide has Questions and answers and About this site, by id");
-chk((pageText("/guide/") || "").length > 60000, "the guide is a full page, not a stub", `${(pageText("/guide/") || "").length} chars`);
+chk((pageText(GUIDE_ALL) || "").length > 60000, "the guide is a full page, not a stub", `${(pageText(GUIDE_ALL) || "").length} chars`);
 
 // ── F. the SVG share card is gone ───────────────────────────────────
 console.log("\nF. og-default.svg");

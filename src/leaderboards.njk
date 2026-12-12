@@ -63,7 +63,7 @@ pageSlug: leaderboards
     <a class="page-title__back lb__back" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
     <h1 class="page-title__heading">Leaderboards</h1>
     <div class="page-title__actions">
-      <a class="info-btn" href="/guide/#how-ranking-works" aria-label="How ranking works">{% inlineSvg "info" %}</a>
+      <a class="info-btn" href="/guide/accounts/#how-ranking-works" aria-label="How ranking works">{% inlineSvg "info" %}</a>
     </div>
   </header>
 
@@ -83,6 +83,9 @@ pageSlug: leaderboards
       <p class="lb-stand__last" id="lb-stand-last" hidden></p>
     </div>
   </section>
+  {#- Time typed and Skill have no place in it: nothing is kept for one
+      there (leaderboards.css, release 435). -#}
+  <script>try{if(/^(time-typed|skill(-[a-z]{2,3})?)$/.test(new URLSearchParams(location.search).get("board")||""))document.getElementById("lb-stand").setAttribute("data-painted","")}catch(e){}</script>
 
   {#- Your boards (signed in): one line of up to four buttons, each
       showing one of your boards here. -#}

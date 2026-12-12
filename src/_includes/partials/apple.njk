@@ -45,7 +45,7 @@
   <div class="page-title__actions">
     {{- caller() if caller }}
     {%- set opens = o.info.opens or ("page-about" if o.lede else "") if o.info else "" %}
-    {%- if o.info %}<a class="info-btn" href="/guide/#{{ o.info.guide }}" aria-label="{{ o.info.label }}"{% if o.info.tip %} data-tip="{{ o.info.label }}"{% endif %}{% if opens %} aria-haspopup="dialog" data-opens="{{ opens }}"{% endif %}>{% inlineSvg "info" %}</a>{% endif %}
+    {%- if o.info %}<a class="info-btn" href="{{ o.info.guide | guideHref }}" aria-label="{{ o.info.label }}"{% if o.info.tip %} data-tip="{{ o.info.label }}"{% endif %}{% if opens %} aria-haspopup="dialog" data-opens="{{ opens }}"{% endif %}>{% inlineSvg "info" %}</a>{% endif %}
   </div>
   {%- endif %}
 </header>

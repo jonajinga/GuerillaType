@@ -7,7 +7,7 @@
    works with scripts off. With scripts on it opens the information
    sheet, below, on the page.
 
-     <a class="info-btn" href="/guide/#test-rules" aria-label="About test rules">
+     <a class="info-btn" href="/guide/test-behavior/" aria-label="About test rules">
        {% inlineSvg "info" %}
      </a>
 
@@ -42,7 +42,7 @@
        </div>
        <div class="dialog__body info-sheet__body">
          <div class="info-sheet__text"><p>…</p></div>
-         <p class="info-sheet__more"><a class="info-sheet__link" href="/guide/#sound-settings">More in the Field Manual</a></p>
+         <p class="info-sheet__more"><a class="info-sheet__link" href="/guide/settings/#sound-settings">More in the Field Manual</a></p>
        </div>
      </dialog>
 

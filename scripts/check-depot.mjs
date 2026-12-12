@@ -66,6 +66,7 @@ import { DEPOT_ART } from "../lib/og/depot-art.js";
 import { flagSrc } from "../lib/og/flags.js";
 import { CHARACTERS } from "../lib/og/picture.js";
 import { artSource, catalogSource, anchorsSource, itemSources, ART_JS, CATALOG_JS, ANCHORS_JS, ITEMS_DIR } from "./depot-art.mjs";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -467,7 +468,7 @@ if (built) {
   const dp = readFileSync(join(SITE, "you/depot/index.html"), "utf8");
   chk(/href="?\/you\/cache\/"?/.test(dp), "the Depot has a row to Your cache (the third press from the menu)");
   chk(API ? /Signed in, your coins and your gear reach your other devices/.test(dp) : !/Signed in/.test(dp) && /stay in this browser/.test(dp), "the help's line about other devices only with accounts");
-  const guideHtml = readFileSync(join(SITE, "guide/index.html"), "utf8");
+  const guideHtml = readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8");
   chk(/id="?guerillacoin"?/.test(guideHtml), "the guide's section, with its anchor");
   const changes = readFileSync(join(SITE, "changelog/index.html"), "utf8");
   chk(API ? /reach your other devices with your profile/.test(changes) : !/Signed in, your coins/.test(changes), "What's new names other devices only with accounts");

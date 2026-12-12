@@ -9,8 +9,13 @@
      site's voice: no dashes in their own words, the founder, not the
      owner;
    - with a built site: the index is there only in the build with
-     accounts; every passage's address is on the allow list and lands on
-     a real id of its built page; no email address is in it; it is under
+     accounts; every passage's address is on the allow list (the fixed
+     pages of terms.js, and the articles of the guide, listed in
+     /data/guide/articles.json) and lands on a real id of its built
+     page; every article has passages, each under the article's title;
+     nothing is read from the guide's front page, its topics, its A to Z
+     or /guide/all/ (the last holds every article's words a second
+     time); no email address is in it; it is under
      1.2 MB; and a set of fixed questions finds the page that answers
      each in the top three (a guard for the keyword scoring).
 
@@ -53,6 +58,7 @@
    - the privacy page and the guide have Talk with the founder; the
      build without accounts says nothing of it. */
 import { existsSync, readFileSync, statSync, readdirSync } from "node:fs";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fold, slugify, rank, ALLOWED_PAGES } from "../src/assets/js/help/terms.js";
@@ -113,8 +119,18 @@ if (!accounts) {
     index = JSON.parse(readFileSync(INDEX, "utf8"));
     chk(Array.isArray(index.passages) && index.passages.length > 300 && index.terms && typeof index.terms === "object", `it holds passages and terms (${index.passages.length} passages)`);
     const pages = new Set(index.passages.map((p) => p.url.split("#")[0]));
-    const off = [...pages].filter((u) => !ALLOWED_PAGES.includes(u) && u !== "/settings/");
-    chk(!off.length, "every passage is from a page on the allow list, or from Settings' words", off.join(", "));
+    const listFile = join(SITE, "data", "guide", "articles.json");
+    const articles = existsSync(listFile) ? JSON.parse(readFileSync(listFile, "utf8")) : [];
+    chk(articles.length >= 40 && articles.every((a) => /^\/guide\/[\w-]+\/$/.test(a.url) && a.title && a.topic) && !articles.some((a) => ["topics", "a-z", "all"].includes(a.url.split("/")[2])), `the build lists its articles for the index (${articles.length})`);
+    const allowed = new Set([...ALLOWED_PAGES, ...articles.map((a) => a.url)]);
+    const off = [...pages].filter((u) => !allowed.has(u) && u !== "/settings/");
+    chk(!off.length, "every passage is from a page on the allow list (the fixed pages and the guide's articles), or from Settings' words", off.join(", "));
+    chk(!ALLOWED_PAGES.some((u) => u.startsWith("/guide/")) && ![...pages].some((u) => /^\/guide\/(topics\/|a-z\/|all\/)?$/.test(u)), "nothing is read from the guide's front page, topics, A to Z or the whole guide on one page");
+    const given = new Set(index.passages.filter((p) => allowed.has(p.url.split("#")[0]) && p.url.startsWith("/guide/")).map((p) => p.url.split("#")[0]));
+    const without = articles.filter((a) => !given.has(a.url)).map((a) => a.url);
+    chk(without.length === 0, "every article of the guide has passages in the index", without.join(", "));
+    const titled = index.passages.filter((p) => p.url.startsWith("/guide/") && p.title !== (articles.find((a) => a.url === p.url.split("#")[0]) || {}).title).map((p) => p.url);
+    chk(titled.length === 0, "each passage of an article is under the article's own title", [...new Set(titled)].slice(0, 6).join(", "));
     chk(!/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(JSON.stringify(index.passages)), "no email address is in it");
     /* Every address lands on a real id of its built page. */
     const idsOf = new Map();
@@ -217,7 +233,7 @@ if (!accounts) {
   }
   await p.goto(B + "/settings/", { waitUntil: "load" });
   chk(await p.evaluate(() => !document.getElementById("pref-helpButton")), "Settings has no Ask the guide button row");
-  for (const path of ["/guide/", "/privacy/", "/settings/", "/changelog/"]) {
+  for (const path of ["/guide/", GUIDE_ALL, "/privacy/", "/settings/", "/changelog/"]) {
     await p.goto(B + path, { waitUntil: "load" });
     chk(await p.evaluate(() => !/ask the guide|talk with the founder|founder tab/i.test(document.body.textContent)), `${path} says nothing about the guide or the chat`);
   }
@@ -243,7 +259,7 @@ const ANSWER = {
   found: true,
   answer: "Open Settings, then Look, and choose None for the picture behind the page.",
   sources: [
-    { url: "/guide/#look-settings", title: "Guide", heading: "Look" },
+    { url: "/guide/settings/#look-settings", title: "Settings", heading: "Look" },
     { url: "/settings/#pref-background", title: "Settings", heading: "Look: Picture behind the page" },
     { url: "https://elsewhere.example/#x", title: "Elsewhere", heading: "Not this site" },
     { url: "//elsewhere.example/", title: "Elsewhere", heading: "Not this site either" },
@@ -562,7 +578,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     return { links, cut, live, answer: d.querySelector(".help-panel__a").textContent };
   });
   chk(ans.answer === ANSWER.answer && ans.live === "polite", `at ${w}: the answer shows, in a polite live region`);
-  chk(JSON.stringify(ans.links) === JSON.stringify(["/guide/#look-settings", "/settings/#pref-background"]), `at ${w}: its sources are links to this site only`, JSON.stringify(ans.links));
+  chk(JSON.stringify(ans.links) === JSON.stringify(["/guide/settings/#look-settings", "/settings/#pref-background"]), `at ${w}: its sources are links to this site only`, JSON.stringify(ans.links));
   chk(!ans.cut.length, `at ${w}: no text in the panel is cut off`, ans.cut.join(", "));
   const sent = asked.find((x) => x.path === "/help/ask");
   chk(sent && sent.body.q === "How do I turn off the background picture?" && /^[A-Za-z0-9_-]{16,64}$/.test(sent.body.browser) && Array.isArray(sent.body.history), `at ${w}: the question goes with the browser's number and the tab's turns`);
@@ -595,12 +611,17 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   await p.click("#help-fab-button");
   await p.waitForSelector("#help-panel[open]");
   const rows = await p.evaluate(() => { const ul = document.querySelector(".help-panel__faq"); return { shown: !!ul && !ul.hidden && ul.getClientRects().length > 0, name: ul && ul.getAttribute("aria-label"), links: [...(ul ? ul.querySelectorAll("a") : [])].map((a) => [a.textContent, a.getAttribute("href")]) }; });
-  chk(rows.shown && rows.name === "Common questions" && JSON.stringify(rows.links) === JSON.stringify(FAQ.map((f) => [f.q, f.url])) && FAQ.length >= 4 && FAQ.every((f) => /^\/guide\/#[a-z0-9-]+$/.test(f.url)),
+  chk(rows.shown && rows.name === "Common questions" && JSON.stringify(rows.links) === JSON.stringify(FAQ.map((f) => [f.q, f.url])) && FAQ.length >= 4 && FAQ.every((f) => /^\/guide\/[a-z0-9-]+\/(#[a-z0-9-]+)?$/.test(f.url)),
     "before the first question, the common questions, each a link into the guide", JSON.stringify(rows));
+  /* Read the guide (the owner, December 11, 2026): the tab's first row
+     opens the guide's front page, and stays once a question is asked. */
+  const read = await p.evaluate(() => { const a = document.querySelector("#help-pane-guide > .help-panel__read"); const r = a && a.getBoundingClientRect(); return a && { first: a === a.parentElement.firstElementChild, href: a.getAttribute("href"), text: a.textContent.trim(), h: Math.round(r.height), lines: Math.round(a.querySelector("span").getBoundingClientRect().height / parseFloat(getComputedStyle(a).lineHeight)) }; });
+  chk(read && read.first && read.href === "/guide/" && read.text === "Read the guide" && read.h >= 44 && read.lines === 1, "the Guide tab opens with Read the guide, a link to the guide's front page, 44 px, on one line", JSON.stringify(read));
   await p.fill("#help-panel-q", "How do I turn off the background picture?");
   await p.click(".help-panel__form button[type=submit]");
   await p.waitForSelector(".help-panel__speak", { timeout: 8000 }).catch(() => {});
   const sp = await p.evaluate(() => { const b = document.querySelector(".help-panel__speak"); return { faq: document.querySelector(".help-panel__faq").hidden, name: b && b.getAttribute("aria-label"), w: b ? b.getBoundingClientRect().width : 0 }; });
+  chk(await p.evaluate(() => { const a = document.querySelector(".help-panel__read"); return !!a && a.getClientRects().length > 0; }), "once asked, Read the guide is still there");
   chk(sp.faq && sp.name === "Read the answer aloud" && sp.w >= 44, "once asked, the common questions go, and the answer has Read the answer aloud, 44 px", JSON.stringify(sp));
   await p.click(".help-panel__speak");
   const first = await p.evaluate(() => ({ said: window.__said.slice(), pressed: document.querySelector(".help-panel__speak").getAttribute("aria-pressed") }));
@@ -631,7 +652,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   chk(await p.evaluate(() => !document.querySelector(".help-panel__mic")), "a browser without speech recognition shows no microphone");
   for (const f of FAQ) {
     await p.goto(B + f.url, { waitUntil: "load" });
-    chk(await p.evaluate((id) => !!document.getElementById(id), f.url.split("#")[1]), `${f.q} lands on a real heading (${f.url})`);
+    chk(await p.evaluate((id) => (id ? !!document.getElementById(id) : !!document.querySelector("main h1")), f.url.split("#")[1]), `${f.q} lands on a real heading, or on the article (${f.url})`);
   }
   await ctx.close();
 }
@@ -813,7 +834,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   /* The privacy page and the guide say what the build does. */
   const { ctx, p } = await open("/privacy/");
   chk(await p.evaluate(() => !!document.getElementById("ask-the-guide") && /Anthropic/.test(document.querySelector("main").textContent)), "the privacy page has Ask the guide, naming the model provider");
-  await p.goto(B + "/guide/", { waitUntil: "load" });
+  await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
   chk(await p.evaluate(() => !!document.getElementById("ask-the-guide")), "the guide has its section");
   chk(await p.evaluate(() => !!document.getElementById("talk-with-the-founder")), "and Talk with the founder");
   await p.goto(B + "/privacy/", { waitUntil: "load" });

@@ -211,7 +211,7 @@ function show(n, { focus = true } = {}) {
   card.querySelector("#tour-title").textContent = s.title;
   card.querySelector("#tour-text").textContent = finished && s.thenText ? s.thenText : s.text;
   const more = card.querySelector("#tour-more");
-  more.href = s.guide ? `/guide/#${s.guide}` : "/guide/";
+  more.href = s.guide || "/guide/";
   card.querySelector("#tour-more-line").hidden = !s.guide;
   const back = card.querySelector("#tour-back");
   back.disabled = step === 0;

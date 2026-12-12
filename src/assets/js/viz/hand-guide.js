@@ -27,6 +27,7 @@
    is told the keys and their fingers by the lesson's header and, when
    it is on, by Spoken words (a11y/speech.js). */
 
+import { reducedMotion } from "../util/motion.js";
 import { keyCellFor, getLayout, layoutRows, NUMPAD_KEYS } from "../engine/layouts.js";
 import { REGISTRY } from "../engine/layout-registry.js";
 import { handGuideLesson } from "../engine/course.js";
@@ -159,7 +160,7 @@ const THUMB = { x: 126, y: 120, angle: 55, len: 48, w: 20 };
 const PALM = "M30 78Q30 70 38 70L124 70Q134 70 134 80L130 126Q128 142 112 142L48 142Q32 142 31 128Z";
 
 let host = null, svg = null, layout = "qwerty", current = null;
-const still = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const still = () => reducedMotion();
 
 function el(tag, attrs = {}, parent) {
   const e = document.createElementNS(NS, tag);

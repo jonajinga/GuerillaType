@@ -39,6 +39,7 @@
    every listener on the window and the document off again, and stops
    every timer, when the dialog closes. */
 
+import { reducedMotion } from "../util/motion.js";
 import { getActive } from "../profiles.js";
 import { fitCursor } from "../engine/cursor-fit.js";
 import { isCustomThemeChoice } from "../util/custom-theme.js";
@@ -54,7 +55,7 @@ import { mountFind, settingAddress } from "./settings-find.js";
 import { changedOnly, setChangedOnly, mountSideList } from "./settings-changed.js";
 
 
-const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduceMotion = () => reducedMotion();
 /* Ids that left the page with the redesign, and the id each address
    now leads to (scripts/lib/anchors/settings-ids.json, "aliases", holds
    the same list; check-anchors keeps the two together). A hint's id

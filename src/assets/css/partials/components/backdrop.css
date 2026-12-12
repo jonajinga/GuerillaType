@@ -17,6 +17,9 @@
 /* The picture's opacity (Settings, Opacity): the page color shows
    through it, under the dimming layer. */
 .backdrop__img.is-loaded{opacity:var(--backdrop-opacity,1)}
+/* Laid in place before the first frame (base.njk): the picture is drawn
+   as it arrives, with no fade, as if it had always been there. */
+.backdrop[data-early] .backdrop__img{opacity:var(--backdrop-opacity,1);transition:none}
 /* Blurred, the picture is drawn a little larger, so its soft edges
    stay off the screen. Brightness and saturation (backdrop.js sets
    data-backdrop-filter when either is not 100 percent) go through the

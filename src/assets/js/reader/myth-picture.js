@@ -39,7 +39,13 @@ export async function mythPicture(id) {
   if (!p) return null;
   const mat = p.kind !== "painting";
   const fig = document.createElement("figure");
-  fig.className = `myth-pic${mat ? " myth-pic--mat" : ""}`;
+  /* Its room is kept from its size in the list, before the file has
+     loaded (myth-pic--sized, library-extras.css): until release 435 the
+     picture took no room until it arrived and pushed the text down
+     (audit of December 11, 2026, F10). */
+  const sized = p.w > 0 && p.h > 0;
+  fig.className = `myth-pic${mat ? " myth-pic--mat" : ""}${sized ? " myth-pic--sized" : ""}`;
+  if (sized) { fig.style.setProperty("--pw", String(p.w)); fig.style.setProperty("--ph", String(p.h)); }
   fig.innerHTML = `<button type="button" class="myth-pic__open" data-picture data-tip="View larger"><span class="visually-hidden">View larger: </span><img class="myth-pic__img" decoding="async"></button>
     <div class="myth-pic__line"><button type="button" class="info-btn myth-pic__info" data-opens="myth-pic-rights" aria-haspopup="dialog" aria-label="About this picture's rights" data-tip="About this picture's rights">${icon("info")}</button></div>`;
   const open = fig.querySelector(".myth-pic__open");

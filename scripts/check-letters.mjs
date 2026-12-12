@@ -58,6 +58,7 @@ import { BLOCKED_BY_LANG } from "../src/assets/js/engine/wordfilter-langs.js";
 import { mulberry32 } from "../src/assets/js/util/rng.js";
 import { SHOWN_LISTS } from "../lib/wordlist-registry.js";
 import { confirmOk } from "./lib/confirm-ok.mjs";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => {
@@ -437,7 +438,7 @@ if (!B) {
   /* The mode bar's choices are names without tips since the quiet
      redesign (plans/quiet.md, decision 3); that letters is chosen from Learn
      (release 192) is said in the guide. */
-  bar.guide = await p.evaluate(async () => /Letter practice<\/a> and <a [^>]*>Adaptive practice<\/a> are chosen from Learn/.test(await (await fetch("/guide/")).text()));
+  bar.guide = await p.evaluate(async (guideUrl) => /Letter practice<\/a> and <a [^>]*>Adaptive practice<\/a> are chosen from Learn/.test(await (await fetch(guideUrl)).text()), GUIDE_ALL);
   chk(bar.checked === "true" && bar.guide && bar.list && bar.summary === "Letters", "the mode button names Letter practice (no Letters button in the bar), with the word list beside it, and the guide says it is chosen from Learn", JSON.stringify(bar));
   const cap = await p.evaluate(() => {
     const c = document.getElementById("tt-caption");

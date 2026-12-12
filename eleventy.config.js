@@ -1,4 +1,5 @@
 import { DateTime } from "luxon";
+import crypto from "node:crypto";
 import nunjucks from "nunjucks";
 import fs from "node:fs";
 import path from "node:path";
@@ -44,6 +45,7 @@ import { writeDictionaryAz } from "./lib/dictionary-az.js";
 import { authorLinksHtml, workLinkHtml, sourceHref as linkHref } from "./src/assets/js/util/work-links.js";
 import { register as registerGuideMedia } from "./scripts/lib/guide/shortcodes.mjs";
 import { articleBody as guideArticleBody } from "./scripts/lib/guide/article.mjs";
+import guideWikiData from "./src/_data/guideWiki.js";
 const themesCss = themesData.themesCss;
 
 /* OneDrive + Eleventy race-condition guard. On Windows with this
@@ -275,6 +277,8 @@ const CSS_ORDER = [
   "pages/search.css",
   /* /ranks/ (release 211): the ranks, their insignia and your own. */
   "pages/ranks.css",
+  /* /coach/ (release 408): what your stats say, in a grouped list. */
+  "pages/coach.css",
   /* Phase 6's You pages and public profile (a stub until then). */
   "pages/profile.css",
   "pages/quarters-art.css",
@@ -324,6 +328,8 @@ const PAGE_BUNDLES = {
   search: ["pages/apple.css", "pages/search.css"],
   /* The ranks page (release 211). */
   ranks: ["pages/apple.css", "pages/ranks.css"],
+  /* The Coach (release 408). */
+  coach: ["pages/apple.css", "pages/coach.css"],
   /* /leaderboards/ (release 22 gave it a sheet of its own). */
   /* Release 31: its Filters sheet is the list pages' (list-controls.css). */
   leaderboards: ["pages/apple.css", "pages/leaderboards.css", "pages/popup.css", "pages/profile.css", "pages/list-controls.css"],
@@ -427,6 +433,7 @@ const PAGE_CSS_RULES = [
   [/^\/challenges\/$/, "challenges"],
   [/^\/totals\/$/, "totals"],
   [/^\/ranks\/$/, "ranks"],
+  [/^\/coach\/$/, "coach"],
   [/^\/search\/$/, "search"],
   // The site's book (release 64) shares the totals' sheet.
   [/^\/site-book\/$/, "totals"],
@@ -936,8 +943,13 @@ export default function (eleventyConfig) {
        command line's index below reads the pages as they ship. A
        section that cannot give a sheet its words fails the build. */
     {
-      const guideOut = results.find((r) => r.url === "/guide/");
-      const guideHtml = guideOut ? guideOut.content : (fs.existsSync("_site/guide/index.html") ? fs.readFileSync("_site/guide/index.html", "utf8") : "");
+      /* The words come from the whole guide on one page, where every
+         heading is; a button's address is an article's, turned back into
+         the id it names. */
+      const guideOut = results.find((r) => r.url === "/guide/all/");
+      const guideHtml = guideOut ? guideOut.content : (fs.existsSync("_site/guide/all/index.html") ? fs.readFileSync("_site/guide/all/index.html", "utf8") : "");
+      const idAt = new Map(Object.entries(guideWikiData.idMap).map(([id, to]) => [to, id]));
+      const idOf = (href) => idAt.get(href) || null;
       const sections = new Map();
       const section = (id) => {
         if (!sections.has(id)) sections.set(id, guideHtml ? guideSection(guideHtml, id) : { problem: "the guide was not built" });
@@ -955,7 +967,7 @@ export default function (eleventyConfig) {
           for (const p of o.problems) problems.set(p, [...(problems.get(p) || []), r.url]);
           if (o.filled) { r.content = o.html; opened = o.filled; }
         }
-        const out = fillGuideSheets(r.content, r.url, section, chevron);
+        const out = fillGuideSheets(r.content, r.url, section, chevron, idOf);
         for (const p of out.problems) problems.set(p, [...(problems.get(p) || []), r.url]);
         if (out.made.length || opened) { fs.writeFileSync(r.outputPath, out.html); r.content = out.html; pages++; }
       }
@@ -1096,6 +1108,16 @@ export default function (eleventyConfig) {
   // stale module landing in a fresh module chain.
   const BUILD_VERSION = String(Date.now());
   eleventyConfig.addGlobalData("cssVersion", () => BUILD_VERSION);
+
+  // The You head's kept copy (partials/you/header.njk, pages/you-head.js)
+  // is tied to this, not to the build: a hash of the partial that holds
+  // the head's markup, so a copy kept before a release is still put back
+  // after it, and only a change to the head itself throws it away. Tied
+  // to cssVersion until release 435, the head was drawn late and the
+  // rows under it moved on the first visit after every release (audit
+  // of December 11, 2026, F5).
+  const YOU_HEAD_VERSION = crypto.createHash("sha256").update(fs.readFileSync("src/_includes/partials/you/header.njk")).digest("hex").slice(0, 12);
+  eleventyConfig.addGlobalData("youHeadVersion", () => YOU_HEAD_VERSION);
 
   // Expose the build version to post-build scripts (postbuild npm
   // hook). The versioner runs as a separate process AFTER 11ty's
@@ -1583,6 +1605,21 @@ export default function (eleventyConfig) {
      moved up, and its links to other places in the guide pointed at the
      pages those places now also are (scripts/lib/guide/article.mjs). */
   eleventyConfig.addFilter("guideArticleBody", (raw, article, idMap) => guideArticleBody(raw, article, idMap));
+  eleventyConfig.addFilter("guideArticleList", (list) => list.map((x) => ({ url: x.url, title: x.title, topic: x.topic.title })));
+  /* The address in the guide of an id the guide's headings have (or had:
+     an old id follows its alias). A link written with this fails the
+     build with accounts when the id is nowhere, so it cannot go stale. In
+     the build without them the guide has no part about accounts, and a
+     template that is not written in that build (a bracket, a duel) is
+     still read: an id the guide lacks there leads to the guide's front
+     page. */
+  const guideAddress = (id) => {
+    const to = guideWikiData.hrefOf(String(id));
+    if (to) return to;
+    if (process.env.GT_ACCOUNTS !== "1") return "/guide/";
+    throw new Error(`guideHref: "${id}" is no heading of the guide`);
+  };
+  eleventyConfig.addFilter("guideHref", guideAddress);
   /* An information sheet a page writes itself, around words of its own
      (the You pages' terms, a word list's About), in the markup of the
      sheets the build gives every other information button
@@ -1596,7 +1633,7 @@ export default function (eleventyConfig) {
      with data-opens="account-help". */
   eleventyConfig.addPairedShortcode("infoSheet", (body, id, title, guide) => {
     if (!id || !title || !guide) throw new Error(`infoSheet: give it an id, a title and a section of the guide (got ${JSON.stringify([id, title, guide])})`);
-    return guideSheet({ id, guide, title: String(title).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c])), body: body.trim(), chevron: inlineIcon("chevron-right") });
+    return guideSheet({ id, guide, href: guideAddress(guide), title: String(title).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c])), body: body.trim(), chevron: inlineIcon("chevron-right") });
   });
   /* The same drawing as a <symbol>, for a template that shows one icon
      many times (the theme grid's star, once per theme): the path is

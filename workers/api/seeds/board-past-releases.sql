@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 307 new posts, one feature each, oldest first.
+-- 311 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1874,8 +1874,32 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-424' AND title = 'The next line stays in view' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'The Supply Depot sells, and Your cache keeps', 'The Supply Depot shows only what is for sale. A thing you buy leaves the shelf and goes to Your cache. Everything you own is in Your cache, where you wear it, place it, or sell it back. A link to a thing you own opens it there. When you try an item on, your picture still wears what you wear, so you can see the two together.', 'live', '["profiles"]', NULL, NULL, 'release-432', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-432' AND title = 'The Supply Depot sells, and Your cache keeps');
+  SELECT 'problems', 'No flash of the light theme', 'Your theme and background picture show from the first moment a page opens, with no flash of the light theme. A picture of your own shows softly from the first moment and sharpens as it loads. A picture from another site still comes a moment later.', 'live', '["look-and-sound"]', NULL, NULL, 'release-426', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-426' AND title = 'No flash of the light theme');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-426' AND title = 'No flash of the light theme' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A switch for motion', 'Settings has a Motion switch, under Accessibility. It starts on. Turn it off and everything changes at once: no fades, no slides, and the pictures that move hold still. A device set to reduce motion already got this. The switch gives the same to everyone, on any device. With motion off, the on-screen keyboard is still as well, and a count shows its final number at once.', 'live', '["accessibility","settings"]', NULL, NULL, 'release-427', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-427' AND title = 'A switch for motion');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-427' AND title = 'A switch for motion' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Pages open sooner on a phone', 'Pages you come back to open faster. Your browser now keeps the site''s scripts and styles until they change, where it asked for each of them again after five minutes. Stats, the Pay book, and the Service book show their page sooner on a phone. On a slow connection the site''s letters arrive with the page, so text no longer changes its look a few seconds after you start to read it.', 'live', '["stats","profiles","typing-test"]', NULL, NULL, 'release-428', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-428' AND title = 'Pages open sooner on a phone');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-428' AND title = 'Pages open sooner on a phone' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A coach that reads your stats', 'Coach, in the Learn menu, reads your runs and names what stands out: what mistakes cost you, your weakest keys, a flat stretch. Each finding opens to show the figures behind it. Each finding has one button that starts the practice for it. Until you have 10 runs, Coach says so and tells you how many more it needs. It reads only the stats kept in this browser. After a run, More about this run has a Coaching section when the run has something to show: what mistakes cost you, your most missed key, and one button to practice each. Settings, After a run, can turn it off.', 'live', '["lessons","stats"]', NULL, NULL, 'release-430', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-430' AND title = 'A coach that reads your stats');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-430' AND title = 'A coach that reads your stats' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The Supply Depot sells, and Your cache keeps', 'The Supply Depot shows only what is for sale. A thing you buy leaves the shelf and goes to Your cache. Everything you own is in Your cache, where you wear it, place it, or sell it back. A link to a thing you own opens it there. When you try an item on, your picture still wears what you wear, so you can see the two together.', 'live', '["profiles"]', NULL, NULL, 'release-432', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-432' AND title = 'The Supply Depot sells, and Your cache keeps');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-432' AND title = 'The Supply Depot sells, and Your cache keeps' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

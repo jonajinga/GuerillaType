@@ -33,6 +33,7 @@ import { typedOk } from "../../src/assets/js/util/typeset.js";
 import { plainKey, baseLetter } from "../../src/assets/js/engine/plain-keys.js";
 import { SETS as PAGE_SETS, shardOf as pageShard } from "../../src/assets/js/rhymes/data.js";
 import { RHYME_SETS as CARD_SETS, rhymeShard as cardShard } from "../../lib/og/resolve.js";
+import { GUIDE_ALL_FILE } from "./guide/addresses.mjs";
 
 export async function run(kind, spec) {
   let pass = 0, fail = 0;
@@ -172,7 +173,7 @@ export async function run(kind, spec) {
     chk(shipped.length === set.shards && shipped.every((f) => /^\d+\.json$/.test(f)), `the ${nouns} ship in ${set.shards} file${set.shards === 1 ? "" : "s"}`, `${shipped.length}`);
     const human = fs.readFileSync(path.join(SITE, "sitemap", "index.html"), "utf8");
     chk(new RegExp(`href="?${spec.page}"?`).test(human), `the site map links the ${nouns}`);
-    const guide = fs.readFileSync(path.join(SITE, "guide", "index.html"), "utf8");
+    const guide = fs.readFileSync(path.join(SITE, GUIDE_ALL_FILE), "utf8");
     chk(/>Rhymes and tongue twisters<\/h2>/.test(guide) && guide.includes(spec.page), `the guide has a section on the ${nouns}`);
     const license = fs.readFileSync(path.join(SITE, "license", "index.html"), "utf8");
     const used = [...new Set(M.map((s) => s.src))].map((k) => sources[k]);

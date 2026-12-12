@@ -12,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { run } from "./lib/check-rhyme-set.mjs";
 import { soundsOf } from "../lib/rhyme-list.js";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const fail = await run("twister", {
   noun: "tongue twister", nouns: "tongue twisters", Mode: "Tongue twister", page: "/tongue-twisters/", min: 20,
@@ -27,7 +28,7 @@ const fail = await run("twister", {
     chk(/href="?\/tongue-twisters\/"?/.test(drills), "the Drills page links the tongue twisters");
     /* The lists' closing notes, which held these links, moved into the
        guide on 14 November 2026 (plans/quiet.md, section 7, answer 4). */
-    const guide = fs.readFileSync(path.join(SITE, "guide", "index.html"), "utf8");
+    const guide = fs.readFileSync(path.join(SITE, GUIDE_ALL_FILE), "utf8");
     const at = guide.search(/id="?rhymes-and-tongue-twisters"?[\s>]/);
     const part = at < 0 ? "" : guide.slice(at);
     const end = part.indexOf("<h2", 10);

@@ -4,7 +4,9 @@
    button opens a sheet on its page: a bottom sheet on a phone, the
    site's dialog on a wider screen, with a title, the opening paragraph
    of the guide's section, More in the guide and Close. With scripts off
-   the button is a link to that section. The build writes the sheets
+   the button is a link to that section, at its article's address:
+   /guide/<article>/ or /guide/<article>/#<id> (release 421; the words
+   are those of the section on the whole guide, /guide/all/). The build writes the sheets
    (scripts/lib/guide-sheets.mjs, from eleventy.config.js); util/opens.js
    opens them.
 
@@ -15,10 +17,12 @@
         out; a section that opens with a list, leads into one, or runs
         past three sentences is refused, and says so.
      B. The built site (SITE, or _site): on every page, every information
-        button is a link to /guide/#<id>, an id the built guide has, and
-        names a sheet on the same page (data-opens); each sheet is a
-        .dialog.info-sheet labelled by its title, with words, More in the
-        guide to /guide/#<its section> and Close, inside <main> (so the
+        button is a link to an article, /guide/<article>/ or
+        /guide/<article>/#<id>, a built page that has the id (or, with no
+        id, an article whose first heading is a section of the whole
+        guide), and names a sheet on the same page (data-opens); each
+        sheet is a .dialog.info-sheet labelled by its title, with words,
+        More in the guide to the button's own address and Close, inside <main> (so the
         copy of Settings or Stats that opens over another page carries
         it), and no id is on a page twice. A sheet the build wrote holds
         its section's opening paragraph to the letter.
@@ -29,14 +33,14 @@
         pressing
         each button that shows opens its sheet on the same page, at the
         same address, with a heading, words, and More in the guide to
-        /guide/#<id> on the built guide, and focus in the sheet. Under
+        the button's address, and focus in the sheet. Under
         640 px it sits at the foot of the screen, the full width; wider,
         in the middle. More in the guide and Close are 44 px targets, and
         no text is under 12 px. Escape closes it, and so does Close, and
         focus is back on the button each time.
      D. The sheet's words are the opening paragraph of the section, as
-        the guide page shows it.
-     E. More in the guide opens the guide at its section in the same
+        the whole guide page shows it.
+     E. More in the guide opens the article at its section in the same
         tab, and Back returns to the page.
      F. Settings over another page: an information button opens its
         sheet over Settings, and Escape closes the sheet and leaves
@@ -54,6 +58,7 @@ import { join, resolve, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { guideSection, sentences, MAX_SENTENCES } from "./lib/guide-sheets.mjs";
 import { parse } from "./lib/command-index.mjs";
+import { GUIDE_ALL, GUIDE_ALL_FILE, guideTable } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = resolve(process.env.SITE || join(ROOT, "_site"));
@@ -105,10 +110,27 @@ const files = [];
   }
 })(SITE);
 const urlOf = (f) => "/" + relative(SITE, f).replace(/\\/g, "/").replace(/index\.html$/, "");
-const guideFile = join(SITE, "guide", "index.html");
+const guideFile = join(SITE, GUIDE_ALL_FILE);
 const guideHtml = existsSync(guideFile) ? readFileSync(guideFile, "utf8") : "";
-chk(!!guideHtml, `the built guide is read (${SITE})`, "build the site first");
+chk(!!guideHtml, `the built whole guide is read (${SITE})`, "build the site first");
+/* An article's address, and the section of the whole guide it names: the
+   id after the #, or, for the article's own page, the id the front
+   page's table (script#guide-moved) sends to it with no # of its own. */
+const frontFile = join(SITE, "guide", "index.html");
+const table = existsSync(frontFile) ? guideTable(readFileSync(frontFile, "utf8")) : {};
+const ARTICLE = /^\/guide\/([\w-]+)\/(?:#([\w-]+))?$/;
+const articleIds = new Map();
+const idsOfArticle = (slug) => {
+  if (!articleIds.has(slug)) {
+    const f = join(SITE, "guide", slug, "index.html");
+    articleIds.set(slug, existsSync(f) ? new Set([...readFileSync(f, "utf8").matchAll(/\sid=(?:"([^"]+)"|([^\s>"]+))/g)].map((m) => m[1] || m[2])) : null);
+  }
+  return articleIds.get(slug);
+};
 const guideIds = new Set([...guideHtml.matchAll(/\sid=(?:"([^"]+)"|([^\s>"]+))/g)].map((m) => m[1] || m[2]));
+const firstOf = new Map();
+for (const [id, v] of Object.entries(table)) if (typeof v === "string" && !v.includes("#") && guideIds.has(id)) firstOf.set(v, id);
+const sectionOf = (href) => { const m = ARTICLE.exec(href); return m ? (m[2] || firstOf.get(m[1]) || null) : null; };
 /* The minifier may write the attributes in either order. */
 const builtAccounts = /<meta\b[^>]*\bname="?gt-api\b/.test(guideHtml);
 chk(builtAccounts === ACCOUNTS, `the build is the one asked for (accounts ${ACCOUNTS ? "on" : "off"})`, `the built guide is from a build with accounts ${builtAccounts ? "on" : "off"}`);
@@ -144,12 +166,14 @@ for (const f of files) {
     }
     n++; buttons++;
     const href = a.attrs.href || "";
-    const hm = /^\/guide\/#([\w-]+)$/.exec(href);
-    if (a.tag !== "a" || !hm) { bad.link.push(`${url} <${a.tag}> ${href || "(no href)"}`); continue; }
-    if (!guideIds.has(hm[1])) bad.target.push(`${url} #${hm[1]}`);
+    const hm = ARTICLE.exec(href);
+    if (a.tag !== "a" || !hm || ["topics", "a-z", "all"].includes(hm[1])) { bad.link.push(`${url} <${a.tag}> ${href || "(no href)"}`); continue; }
+    const section = sectionOf(href);
+    const there = idsOfArticle(hm[1]);
+    if (!there || (hm[2] && !there.has(hm[2])) || !section || !guideIds.has(section)) bad.target.push(`${url} ${href}`);
     const opens = a.attrs["data-opens"];
     const d = opens && (ids.get(opens) || [])[0];
-    if (!opens || !d || d.tag !== "dialog") { bad.sheet.push(`${url} #${hm[1]}: ${opens ? `no sheet #${opens}` : "names no sheet"}`); continue; }
+    if (!opens || !d || d.tag !== "dialog") { bad.sheet.push(`${url} ${href}: ${opens ? `no sheet #${opens}` : "names no sheet"}`); continue; }
     if (!inside(d, "main")) bad.main.push(`${url} #${opens}`);
     const guide = d.attrs["data-guide"];
     const parts = [...walk(d)];
@@ -160,7 +184,7 @@ for (const f of files) {
     const shape = {
       dialog: cls(d, "dialog") && cls(d, "info-sheet"), label: d.attrs["aria-labelledby"] === `${opens}-title`,
       guide: !!guide && guideIds.has(guide), title: !!(title && clean(textOf(title))), text: !!(text && clean(textOf(text))),
-      more: !!(more && more.attrs.href === `/guide/#${guide}` && clean(textOf(more)) === "More in the guide"), close: !!close,
+      more: !!(more && more.attrs.href === href && clean(textOf(more)) === "More in the guide"), close: !!close,
     };
     if (Object.values(shape).some((v) => !v)) { bad.shape.push(`${url} #${opens} ${JSON.stringify(shape)}`); continue; }
     /* A sheet the build wrote: its section's title and opening paragraph,
@@ -213,7 +237,7 @@ if (B && pages.length) {
   const shown = new Map();
   {
     const { ctx, p } = await newPage(SIZES[1]);
-    await p.goto(B + "/guide/", { waitUntil: "load" });
+    await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
     const all = [...new Set(guideIds)];
     const got = await p.evaluate((ids) => {
       const out = {};
@@ -283,8 +307,8 @@ if (B && pages.length) {
           };
         }, { id: b.opens, before });
         C.seen++;
-        const moreId = (st.more || "").replace(/^\/guide\/#/, "");
-        if (!s || st.none || !st.open || !st.modal || !st.same || !st.title || !st.label || !st.words || !/^\/guide\/#[\w-]+$/.test(st.more || "") || !guideIds.has(moreId) || !st.focus) C.open.push(`${tag}: ${JSON.stringify(st)}`);
+        const moreId = sectionOf(st.more || "");
+        if (!s || st.none || !st.open || !st.modal || !st.same || !st.title || !st.label || !st.words || st.more !== b.href || !moreId || !guideIds.has(moreId) || !st.focus) C.open.push(`${tag}: ${JSON.stringify(st)}`);
         const placed = vw < 640 ? (st.bottom <= 1 && st.left <= 1 && st.right <= 1) : (st.left > 40 && Math.abs(st.left - st.right) <= 2 && st.bottom > 0 && st.top > 0);
         if (!placed) C.where.push(`${tag}: ${JSON.stringify({ left: st.left, right: st.right, top: st.top, bottom: st.bottom })}`);
         for (const h of st.help || []) {
@@ -381,11 +405,11 @@ if (B && pages.length) {
     await p.waitForSelector(`#${id}[open]`);
     const href = await p.getAttribute(`#${id} .info-sheet__more a`, "href");
     await Promise.all([p.waitForNavigation({ waitUntil: "load" }), p.click(`#${id} .info-sheet__more a`)]);
-    const at = await p.evaluate(() => ({ path: location.pathname, hash: location.hash, there: !!document.getElementById(location.hash.slice(1)) }));
+    const at = await p.evaluate(() => ({ path: location.pathname, hash: location.hash, there: location.hash ? !!document.getElementById(location.hash.slice(1)) : !!document.querySelector("main h1") }));
     const tabs = ctx.pages().length;
     await p.goBack({ waitUntil: "load" });
     const backAt = await p.evaluate(() => location.pathname);
-    chk(at.path === "/guide/" && "#" + href.split("#")[1] === at.hash && at.there && tabs === 1, `it opens the guide at the section, in the same tab (${url} to ${href})`, JSON.stringify({ ...at, tabs }));
+    chk(at.path + at.hash === href && ARTICLE.test(href) && at.there && tabs === 1, `it opens the article at the section, in the same tab (${url} to ${href})`, JSON.stringify({ ...at, tabs }));
     chk(backAt === url, "Back returns to the page", backAt);
     await ctx.close();
   }
@@ -422,7 +446,7 @@ if (B && pages.length) {
     for (const [, url] of pageKinds) {
       await p.goto(B + url, { waitUntil: "load" });
       const list = await p.$$eval("a.info-btn", (els) => els.map((a) => ({ tag: a.tagName, href: a.getAttribute("href"), shows: a.getClientRects().length > 0 })));
-      if (!list.length || list.some((x) => x.tag !== "A" || !/^\/guide\/#[\w-]+$/.test(x.href || ""))) { wrong.push(`${url}: ${JSON.stringify(list.slice(0, 2))}`); continue; }
+      if (!list.length || list.some((x) => x.tag !== "A" || !ARTICLE.test(x.href || ""))) { wrong.push(`${url}: ${JSON.stringify(list.slice(0, 2))}`); continue; }
       const first = list.findIndex((x) => x.shows);
       if (first < 0) continue;
       const href = list[first].href;

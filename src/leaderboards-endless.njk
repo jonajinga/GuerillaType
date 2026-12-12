@@ -23,7 +23,7 @@ hideBreadcrumbs: true
     <a class="page-title__back" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
     <h1 class="page-title__heading">Endless boards</h1>
     <div class="page-title__actions">
-      <a class="info-btn" href="/guide/#endless-runs" aria-label="How the endless runs work" data-opens="lbs-about" aria-haspopup="dialog">{% inlineSvg "info" %}</a>
+      <a class="info-btn" href="/guide/endless-runs/" aria-label="How the endless runs work" data-opens="lbs-about" aria-haspopup="dialog">{% inlineSvg "info" %}</a>
     </div>
   </header>
 
@@ -67,9 +67,11 @@ hideBreadcrumbs: true
     </div>
   </div>
 
-  <p class="lb__status" id="lbs-status" role="status">Loading the board…</p>
-
+  {#- The loading line stands where the board will be, inside the list,
+      and the line under the board shows with it, so nothing moves when
+      the board arrives (release 435; audit of December 11, 2026, F8). -#}
   <div class="glist">
+    <p class="lb__status" id="lbs-status" role="status">Loading the board…</p>
     <section class="glist__group cp-hero" id="lbs-mine" aria-labelledby="lbs-mine-h" hidden>
       <h2 class="cp-hero__label" id="lbs-mine-h">Your place</h2>
       <p class="cp-hero__big" id="lbs-big"></p>

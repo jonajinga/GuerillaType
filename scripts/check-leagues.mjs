@@ -49,6 +49,7 @@ import { isImprovedBoard } from "../src/assets/js/engine/improved.js";
 import {
   EMPTY, GROUPS, NOTE, NO_BOARD, SIGNED_OUT, UNLISTED, entryLabel, failText, groupsOf, introText, leagueName, movedText,
 } from "../src/assets/js/lb/leagues.js";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -156,7 +157,7 @@ console.log("\n## D. The site's source");
   chk(/\.\.\.\(ACCOUNTS \? \[[\s\S]*?id: "leaderboards"/.test(compete), "Compete's Leaderboards, with its rows, only with accounts");
   chk(/permalink: on \? "\/leagues\/" : false/.test(read("src/leagues.11tydata.js")), "the page is built only with accounts");
   const page = read("src/leagues.njk");
-  chk(/href="\/guide\/#weekly-leagues" aria-label="How the leagues work"/.test(page), "the information button opens the guide's Weekly leagues");
+  chk(/href="\/guide\/accounts\/#weekly-leagues" aria-label="How the leagues work"/.test(page), "the information button opens the guide's Weekly leagues");
   chk(/>Join weekly leagues</.test(page) && />Leave weekly leagues</.test(page), "Join and Leave, one press each");
   chk(GROUPS.every(([k, label]) => page.includes(`id="wl-${k}-h">${label}<`)), "the three groups' headings");
   chk(!/<a [^>]*class="[^"]*glist__row/.test(page) && !/inlineSvg "(?!chevron-left|info)/.test(page), "no row opens anything, and the only icons are Back and the information button (Lucide)");
@@ -192,7 +193,7 @@ if (!built) {
   console.log(`\n## E. The build, with accounts ${API ? "on" : "off"}`);
   const text = (html) => squash(html.replace(/<[^>]+>/g, " ")
     .replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/[‘’]/g, "'"));
-  const guide = text(site("guide/index.html"));
+  const guide = text(site(GUIDE_ALL_FILE));
   const priv = text(site("privacy/index.html"));
   const page = join(SITE, "leagues", "index.html");
   if (!API) {

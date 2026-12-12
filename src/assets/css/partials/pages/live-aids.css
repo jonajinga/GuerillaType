@@ -241,6 +241,9 @@
   .live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__artisan){transform:none}
   .live-kb[data-feel] .live-kb__cap,.live-kb[data-feel][data-light="trail"] .live-kb__cap{transition:none}
 }
+:root[data-motion="off"] .live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__artisan){transform:none}
+:root[data-motion="off"] .live-kb[data-feel] .live-kb__cap,
+:root[data-motion="off"] .live-kb[data-feel][data-light="trail"] .live-kb__cap{transition:none}
 .live-kb[data-still][data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__artisan){transform:none}
 .live-kb[data-still][data-feel] .live-kb__cap,.live-kb[data-still][data-feel][data-light="trail"] .live-kb__cap{transition:none}
 
@@ -434,6 +437,9 @@
   .hand__finger.is-next,.hand__finger.is-shift{transform:none !important;animation:none !important}
   .hand__key.is-on{animation:none !important}
 }
+:root[data-motion="off"] .hand__finger.is-next,
+:root[data-motion="off"] .hand__finger.is-shift{transform:none !important;animation:none !important}
+:root[data-motion="off"] .hand__key.is-on{animation:none !important}
 @media (forced-colors:active){
   .hand__shape,.hand__palm{fill:Canvas;stroke:CanvasText}
   .hand__finger.is-next .hand__shape{fill:Highlight;stroke:CanvasText}

@@ -1,0 +1,8 @@
+---
+permalink: /data/guide/find.json
+eleventyExcludeFromCollections: true
+---
+{#- What the search on the guide's front page looks in
+    (src/assets/js/guide-find.js): an entry for each article of this
+    build and one for each heading inside it. -#}
+{{ { pages: guideWiki.finds } | dump | safe }}

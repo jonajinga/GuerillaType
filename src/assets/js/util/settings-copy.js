@@ -72,7 +72,7 @@
                           the hint is kept so that Search still finds a
                           setting by its words
                 guide     the id of the nearest heading in the guide
-                          (/guide/#id): the one whose text names the
+                          (its address, /guide/<article>/#id): the one whose text names the
                           setting, else its category's; null where
                           none fits
                 oldNames  names it had before, which Search still finds
@@ -1814,6 +1814,13 @@ const AFTER_A_RUN = {
           guide: "after-a-run-settings",
           oldNames: [],
         },
+        "pref-cardSection-coaching": {
+          label: "Coaching",
+          spoken: " in More about this run",
+          hint: "Sections of More about this run.",
+          guide: "after-a-run-settings",
+          oldNames: [],
+        },
         "pref-cardSection-earned": {
           label: "Earned",
           spoken: " in More about this run",
@@ -2027,6 +2034,12 @@ const AFTER_A_RUN = {
           guide: "after-a-run-settings",
           oldNames: [],
         },
+        "pref-coachCard": {
+          label: "Coaching on the results card",
+          hint: "A section in More about this run that says what a run's mistakes cost you and which key you missed most, with a button to practice each. It reads only the run you just typed, and sends nothing. On by default.",
+          guide: "after-a-run-settings",
+          oldNames: [],
+        },
         "pref-glarses": {
           label: "Results in the console",
           hint: "The card hides your speed, accuracy and chart, and writes them to your browser's console instead, for when you would rather not see them after each run. The run is saved as usual, and your stats show it. Off by default.",
@@ -2167,6 +2180,20 @@ const ACCESSIBILITY = {
         "pref-recentSearches": {
           label: "Recent searches",
           hint: "Search lists the last three results you opened, so you can open one again. They are kept in this browser only, never in your profile, and never sent anywhere. Turn this off and none are kept or shown, and the list is cleared. On by default.",
+          guide: "accessibility-settings",
+          oldNames: [],
+        },
+      },
+    },
+    {
+      id: "motion",
+      title: "Motion",
+      sub: null,
+      footnote: null,
+      controls: {
+        "pref-motion": {
+          label: "Motion",
+          hint: "Fades and slides when pages, menus and windows open, and the pictures that move. Off, everything changes at once. A device set to reduce motion gets this already.",
           guide: "accessibility-settings",
           oldNames: [],
         },

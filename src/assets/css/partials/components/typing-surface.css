@@ -27,6 +27,7 @@
 .tt-last-run__stat b{color:var(--fg-0);font-weight:500}
 @keyframes ttLastRunIn{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.tt-last-run{animation:none;text-transform:none;letter-spacing:normal}}
+:root[data-motion="off"] .tt-last-run{animation:none;text-transform:none;letter-spacing:normal}
 
 /* Restart-armed indicator: when the user presses Tab on the typing
    surface, this banner appears prompting Enter to confirm. It auto-
@@ -582,6 +583,14 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
   :is([data-word-fx="burn"],[data-word-fx="explode"],[data-word-fx="float"],[data-word-fx="shrink"],[data-word-fx="balloon"],[data-word-fx="firecracker"],[data-word-fx="gravity"],[data-word-fx="ice"],[data-word-fx="sand"]) .tt-char--done{opacity:.35}
   [data-word-fx] .tt-word,[data-word-fx] .tt-char--done{transition:none}
 }
+:root[data-motion="off"] [data-word-fx="burn"] .tt-word--done,
+:root[data-motion="off"] [data-word-fx="explode"] .tt-word--done,
+:root[data-motion="off"] [data-word-fx="float"] .tt-word--done,
+:root[data-motion="off"] [data-word-fx="shrink"] .tt-word--done,
+:root[data-motion="off"] :is([data-word-fx="balloon"],[data-word-fx="firecracker"],[data-word-fx="gravity"],[data-word-fx="ice"],[data-word-fx="sand"]) .tt-word--done,
+:root[data-motion="off"] :is([data-word-fx="burn"],[data-word-fx="explode"],[data-word-fx="float"],[data-word-fx="shrink"],[data-word-fx="balloon"],[data-word-fx="firecracker"],[data-word-fx="gravity"],[data-word-fx="ice"],[data-word-fx="sand"]) .tt-char--done{opacity:.35}
+:root[data-motion="off"] [data-word-fx] .tt-word,
+:root[data-motion="off"] [data-word-fx] .tt-char--done{transition:none}
 /* High contrast: finished words stay readable. Hide still hides, as
    chosen; the rest keep their letters at full strength. */
 @media (forced-colors:active){

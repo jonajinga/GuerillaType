@@ -41,7 +41,10 @@ description: "Every page and section on GuerillaType, in one list."
     <summary><h2>Sections</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
       {% for s in navigation.sectionPages %}
-      <li><a href="{{ s.page.href }}">{{ s.label }}</a>: every place in this section, under its groups.</li>
+      <li><a href="{{ s.page.href }}">{{ s.label }}</a>: {% if s.page.all %}the section's menu.{% else %}every place in this section, under its groups.{% endif %}</li>
+      {% endfor %}
+      {% for e in everything.built %}
+      <li><a href="{{ e.href }}">{{ e.title }}</a>: every place, under its groups.</li>
       {% endfor %}
     </ul>
   </details>
@@ -275,23 +278,20 @@ description: "Every page and section on GuerillaType, in one list."
     </ul>
   </details>
 
-  {#- The guide's sections, read from src/guide.md (src/_data/faqIndex.js),
-      so a section cannot be added there without showing up here. -#}
+  {#- The guide's pages (plans/guide-wiki.md): the front page, the A to Z
+      and the whole guide on one page, then each topic and, under it,
+      every article (src/_data/guideWiki.js), so a page cannot be added
+      there without showing up here. -#}
   <details class="sitemap-section">
     <summary><h2>Guide</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
       <li><a href="/guide/">Guide</a>: how to use every part of the site, what it is, and answers to common questions.</li>
+      <li><a href="/guide/a-z/">A to Z</a>: every article of the guide in alphabetical order.</li>
+      <li><a href="/guide/all/">The whole guide</a>: every article on one page.</li>
       <li><a href="/changelog/">What's new</a>: every change you would notice, newest first.</li>
-      {% for h in faqIndex %}{% if h.level == 2 %}
-      <li><a href="/guide/#{{ h.anchor }}">{{ h.q }}</a></li>
-      {% endif %}{% endfor %}
     </ul>
-    {#- The guide's pages (plans/guide-wiki.md): its topics and A to Z,
-        and every article under its topic (src/_data/guideWiki.js). -#}
     <h3>Guide topics</h3>
     <ul>
-      <li><a href="/guide/topics/">Topics</a>: the guide one topic at a time.</li>
-      <li><a href="/guide/a-z/">A to Z</a>: every article of the guide in alphabetical order.</li>
       {%- for t in guideWiki.topics %}
       <li><a href="{{ t.url }}">{{ t.title }}</a>: {{ t.line }}</li>
       {%- endfor %}

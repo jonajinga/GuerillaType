@@ -91,6 +91,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
 import { settled, engineReady } from "./lib/settled.mjs";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -242,7 +243,7 @@ console.log("\nB. the current tab");
     /* The dictionary, A to Z (release 214). */
     ["/library/dictionary/", "library", "true"],
     ["/stats/", "you", "true"], ["/settings/", "you", "true"], ["/highlights/", "you", "true"],
-    ["/guide/", null, null], ["/privacy/", null, null],
+    ["/guide/", null, null], [GUIDE_ALL, null, null], ["/privacy/", null, null],
   ];
   if (ACCOUNTS) SAMPLE.push(["/menu/compete/", "compete", "page"], ["/leaderboards/", "compete", "true"], ["/ranked/", "compete", "true"], ["/practice/?ranked=daily", "compete", "true"], ["/totals/", "library", "true"], ["/weekly-hour/", "compete", "true"], ["/teams/", "you", "true"], ["/camps/", "you", "true"] /* You's since 22 November 2026, and since release 400 they mark the You tab */, ["/you/rival/", "compete", "true"], ["/d/", "compete", "true"]);
   const ctx = await phoneCtx();
@@ -598,20 +599,26 @@ console.log("\nH. no tab opens a sheet");
   chk(landed.url === "/menu/library/" && landed.tab === "page" && landed.dialogs === 0 && landed.h1 === "Library" && landed.len === len0 + 1, "a press on Library opens its section's page, one step on in the history, with nothing over it", JSON.stringify({ ...landed, len0 }));
   /* Release 125: a link on the section's page opens its page. Release
      401 (the menus' contents, the owner, December 10, 2026): the page
-     opens with the section's menu and holds Everything in the Library
-     closed on a phone, so Songs, a link under Poems and songs there, is
-     the bar, a press on Everything, then Songs: three presses. */
-  const closed = await p.evaluate(() => { const d = document.querySelector("main details#everything"); const a = d && d.querySelector('a.places__link[href="/songs/"]'); return { has: !!d, open: d && d.open, songsShown: !!a && a.checkVisibility(), menu: !!document.querySelector("main .mc--page") }; });
-  chk(closed.has && closed.menu && !closed.open && !closed.songsShown, "on a phone the Library page opens with its menu and holds Everything in the Library closed, so Songs is not shown yet", JSON.stringify(closed));
-  await p.tap("main details#everything > summary");
-  await p.waitForSelector('main details#everything[open] a.places__link[href="/songs/"]', { state: "visible", timeout: 5000 }).catch(() => {});
-  await Promise.all([p.waitForURL(/\/songs\/$/, { timeout: 8000 }).catch(() => {}), p.tap('main details#everything a.places__link[href="/songs/"]')]);
+     opens with the section's menu. Release 436 (the owner, December 11,
+     2026: "have the Everything in links lead to a page"): its last row,
+     Everything in the Library, is a link to a page of its own, so Songs,
+     a row under Verse there, is the bar, Everything, then Songs: three
+     presses, each a page. */
+  const closed = await p.evaluate(() => { const a = document.querySelector("main .mc--page > a.mc-all"); return { row: a ? a.getAttribute("href") : "", fold: !!document.querySelector("main details"), songsShown: !!document.querySelector('main a[href="/songs/"]'), menu: !!document.querySelector("main .mc--page") }; });
+  chk(closed.row === "/menu/library/all/" && closed.menu && !closed.fold && !closed.songsShown, "on a phone the Library page is its menu, whose last row leads to Everything in the Library, a page of its own; nothing folds open, and Songs is not on the menu", JSON.stringify(closed));
+  await Promise.all([p.waitForURL(/\/menu\/library\/all\/$/, { timeout: 8000 }).catch(() => {}), p.tap("main .mc--page > a.mc-all")]);
+  await p.waitForLoadState("load");
+  const every = await p.evaluate(() => ({ url: location.pathname, tab: document.querySelector('#tab-bar [data-tab="library"]').getAttribute("aria-current"), h1: document.querySelector("h1").textContent.trim(), dialogs: document.querySelectorAll("dialog[open]").length }));
+  chk(every.url === "/menu/library/all/" && every.tab === "true" && every.h1 === "Everything in the Library" && every.dialogs === 0, "a press on it opens that page, with nothing over it, and Library stays current in the bar", JSON.stringify(every));
+  await p.waitForSelector('main [data-everything-groups] a.mc-row[href="/songs/"]', { state: "visible", timeout: 5000 }).catch(() => {});
+  await Promise.all([p.waitForURL(/\/songs\/$/, { timeout: 8000 }).catch(() => {}), p.tap('main [data-everything-groups] a.mc-row[href="/songs/"]')]);
   await p.waitForLoadState("load");
   const deeper = await p.evaluate(() => ({ url: location.pathname, tab: document.querySelector('#tab-bar [data-tab="library"]').getAttribute("aria-current") }));
-  chk(deeper.url === "/songs/" && deeper.tab === "true", "and Songs, a link under Poems and songs inside Everything in the Library, opens its page, where Library is current: the bar, Everything, then Songs", JSON.stringify(deeper));
+  chk(deeper.url === "/songs/" && deeper.tab === "true", "and Songs, a row under Verse on that page, opens its page, where Library is current: the bar, Everything, then Songs", JSON.stringify(deeper));
   await p.goBack({ waitUntil: "load" });
   await p.goBack({ waitUntil: "load" });
-  chk(new URL(p.url()).pathname === "/quotes/", "and Back, twice, returns to the page the tab was pressed on", p.url());
+  await p.goBack({ waitUntil: "load" });
+  chk(new URL(p.url()).pathname === "/quotes/", "and Back, three times (Songs, Everything, the section's page), returns to the page the tab was pressed on", p.url());
 
   /* A history entry an old sheet left behind (a restored browser tab):
      nothing reads it, Back returns to the same page, and no error. */

@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 215 new posts, one feature each, oldest first.
+-- 218 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1322,8 +1322,26 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-423' AND title = 'The Supply Depot, Missions, and your cache open in GuerillaTown' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The guide opens on its front page', 'The guide opens on a front page with a search, the tour, and its topics. Search the guide finds a page, or a heading inside one, as you type. The whole guide is still on one page, under The whole guide, for printing and for finding a word. Information buttons and links across the site lead straight to the page about their subject, and an old link into the guide, or a bookmark of one, goes to the page that holds its place now. The question mark''s box opens with Read the guide, one press from the guide''s front page.', 'live', '["help"]', NULL, NULL, 'release-425', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-425' AND title = 'The guide opens on its front page');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-425' AND title = 'The guide opens on its front page' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Pages hold still as they load', 'On a slow connection, the header and the bar at the foot of a phone''s screen now appear whole, never half drawn. You no longer jumps the first time you open it after the site is updated. Your picture, ribbons, and numbers appear with the rest. The leaderboards, the game boards, the endless boards, Ranked, Your cache, and Your public page no longer jump when your place and your items arrive. Pinned keeps room for your pins, so nothing under them moves when they appear. A myth''s picture keeps its room while it loads, so the story no longer jumps down when it arrives. The page of credits for the myths'' pictures uses the whole width of a wide screen again.', 'live', '["profiles","library"]', NULL, NULL, 'release-429', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-429' AND title = 'Pages hold still as they load');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-429' AND title = 'Pages hold still as they load' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'The Supply Depot, Missions, and Your cache are pages again', 'I moved the Supply Depot, Your cache, and Missions into a town you had to walk through, and it got in the way. They are plain pages again, at the addresses they had before. Missions is back under Progress in your menu. Each of these pages has its information button again. The Trading Post is a page again too.', 'live', '["profiles"]', NULL, NULL, 'release-431', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-431' AND title = 'The Supply Depot, Missions, and Your cache are pages again');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-431' AND title = 'The Supply Depot, Missions, and Your cache are pages again' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Everything in one place, for every section', 'Each section has a page that lists everything in it. Practice has every mode and every length of test, the Library has every shelf and every kind of text, and Learn has every drill, by row and by language. Each of those pages has a field at the top that finds a place by name as you type. A row shows how much is behind it: the number of books, quotes, lessons, drills, and the rest. The site has such a page too, with the guide, the roadmap, the reviews, and the legal pages. On a phone, Everything in Practice, in the Library, and in Learn each open a page of their own, where they used to unfold in place. Practice''s menu has a row for Everything in Practice, beside Every mode. You lists each page of Settings, and shows an icon on every row. Compete has a page of everything too: every ranked run, every board, duels, and all the games.', 'live', '["typing-test","library","lessons","help"]', NULL, NULL, 'release-433', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-433' AND title = 'Everything in one place, for every section');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-433' AND title = 'Everything in one place, for every section' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

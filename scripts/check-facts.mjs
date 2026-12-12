@@ -35,6 +35,7 @@ import { plainKey, baseLetter } from "../src/assets/js/engine/plain-keys.js";
 import { blockedIn } from "../src/assets/js/engine/wordfilter.js";
 import { shortShard as pageShard, SHORTS } from "../src/assets/js/shorts/data.js";
 import { shortShard as cardShard, SHORT_FILES } from "../lib/og/resolve.js";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
@@ -121,7 +122,7 @@ if (!fs.existsSync(path.join(SITE, "facts", "index.html"))) {
   chk(cards.every((f) => f === "facts.png"), "no fact has a card of its own (one card, /og/facts.png)", some(cards));
   const human = fs.readFileSync(path.join(SITE, "sitemap", "index.html"), "utf8");
   chk(/href="?\/facts\/"?/.test(human), "the site map describes the facts");
-  const guide = fs.readFileSync(path.join(SITE, "guide", "index.html"), "utf8");
+  const guide = fs.readFileSync(path.join(SITE, GUIDE_ALL_FILE), "utf8");
   chk(/>Facts<\/h2>/.test(guide) && guide.includes("/facts/"), "the guide has a section on facts");
   const license = fs.readFileSync(path.join(SITE, "license", "index.html"), "utf8");
   chk(/id="?facts/.test(license) && license.includes("/data/fact-sources.json"), "the license page describes the facts and links their sources");

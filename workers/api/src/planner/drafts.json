@@ -200,8 +200,8 @@
   "day": "2026-12-29",
   "theme": "tip",
   "title": "Two keys restart a test, and Esc ends it",
-  "body": "Press Tab, then Enter, to restart the test you are on. Tab asks first, and any other key cancels, so you never restart by accident.\n\nEsc ends the run and saves it, and Enter on the results card starts the next test. Shift and ? opens a short list of the keyboard shortcuts when you are not typing.\n\nhttps://guerillatype.com/guide/#keyboard-shortcuts\n\nWhich shortcut do you use most?",
-  "link": "/guide/#keyboard-shortcuts"
+  "body": "Press Tab, then Enter, to restart the test you are on. Tab asks first, and any other key cancels, so you never restart by accident.\n\nEsc ends the run and saves it, and Enter on the results card starts the next test. Shift and ? opens a short list of the keyboard shortcuts when you are not typing.\n\nhttps://guerillatype.com/guide/all/#keyboard-shortcuts\n\nWhich shortcut do you use most?",
+  "link": "/guide/all/#keyboard-shortcuts"
  },
  {
   "day": "2026-12-30",
@@ -334,8 +334,8 @@
   "day": "2027-01-17",
   "theme": "poll",
   "title": "Poll: Do you fix mistakes as you go?",
-  "body": "Some fix every wrong key, some type on and accept the cost.\n\n- I always fix them\n- Only when I notice\n- I type on\n- It depends on the test\n\nhttps://guerillatype.com/guide/#mistakes\n\nVote, then tell me why in the replies. What made you choose it?",
-  "link": "/guide/#mistakes"
+  "body": "Some fix every wrong key, some type on and accept the cost.\n\n- I always fix them\n- Only when I notice\n- I type on\n- It depends on the test\n\nhttps://guerillatype.com/guide/all/#mistakes\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/guide/all/#mistakes"
  },
  {
   "day": "2027-01-18",
@@ -707,8 +707,8 @@
   "day": "2027-03-11",
   "theme": "know",
   "title": "Did you know two hyphens make a dash?",
-  "body": "Many people type two hyphens for a dash. In the library's texts, a hyphen types a dash, and a second hyphen right after it is set aside: neither right nor wrong, and not counted as a key.\n\nThe plain ' and \" keys type curly quotation marks the same way, so you never need a special key.\n\nhttps://guerillatype.com/guide/#how-do-i-type-a-long-dash-or-a-curly-quote\n\nDo you know a better one?",
-  "link": "/guide/#how-do-i-type-a-long-dash-or-a-curly-quote"
+  "body": "Many people type two hyphens for a dash. In the library's texts, a hyphen types a dash, and a second hyphen right after it is set aside: neither right nor wrong, and not counted as a key.\n\nThe plain ' and \" keys type curly quotation marks the same way, so you never need a special key.\n\nhttps://guerillatype.com/guide/all/#how-do-i-type-a-long-dash-or-a-curly-quote\n\nDo you know a better one?",
+  "link": "/guide/all/#how-do-i-type-a-long-dash-or-a-curly-quote"
  },
  {
   "day": "2027-03-12",
@@ -756,8 +756,8 @@
   "day": "2027-03-18",
   "theme": "know",
   "title": "Did you know a mistake you fix still counts against your accuracy?",
-  "body": "Accuracy here is the share of keys you typed right the first time. Fixing a wrong key makes the text right, but the first press still counts.\n\nRaw speed counts every key, right or wrong. Settings, under After a run, can put it on the results card.\n\nhttps://guerillatype.com/guide/#mistakes\n\nDoes that match how it feels under your fingers?",
-  "link": "/guide/#mistakes"
+  "body": "Accuracy here is the share of keys you typed right the first time. Fixing a wrong key makes the text right, but the first press still counts.\n\nRaw speed counts every key, right or wrong. Settings, under After a run, can put it on the results card.\n\nhttps://guerillatype.com/guide/all/#mistakes\n\nDoes that match how it feels under your fingers?",
+  "link": "/guide/all/#mistakes"
  },
  {
   "day": "2027-03-19",
@@ -967,8 +967,8 @@
   "day": "2027-04-17",
   "theme": "thread",
   "title": "Speed or accuracy: which do you train first?",
-  "body": "Some say get accurate and the speed will come. Some say push the speed and clean up later.\n\nWhere do you stand, and what has worked for you?\n\nhttps://guerillatype.com/guide/#accuracy-before-speed\n\nWhich do you train first?",
-  "link": "/guide/#accuracy-before-speed"
+  "body": "Some say get accurate and the speed will come. Some say push the speed and clean up later.\n\nWhere do you stand, and what has worked for you?\n\nhttps://guerillatype.com/guide/all/#accuracy-before-speed\n\nWhich do you train first?",
+  "link": "/guide/all/#accuracy-before-speed"
  },
  {
   "day": "2027-04-18",
@@ -1002,8 +1002,8 @@
   "day": "2027-04-22",
   "theme": "know",
   "title": "Did you know the site keeps working without a connection?",
-  "body": "Every page you open while connected is kept in your browser, so you can open it again offline. That includes the word lists, lessons and books you have used.\n\nBack online, each page is fetched fresh.\n\nhttps://guerillatype.com/guide/#offline-and-installing\n\nDid that surprise you?",
-  "link": "/guide/#offline-and-installing"
+  "body": "Every page you open while connected is kept in your browser, so you can open it again offline. That includes the word lists, lessons and books you have used.\n\nBack online, each page is fetched fresh.\n\nhttps://guerillatype.com/guide/all/#offline-and-installing\n\nDid that surprise you?",
+  "link": "/guide/all/#offline-and-installing"
  },
  {
   "day": "2027-04-23",
@@ -1051,8 +1051,8 @@
   "day": "2027-04-29",
   "theme": "know",
   "title": "Did you know a personal best needs the whole test?",
-  "body": "A test sets a personal best only when you type it to the end, it is at least 15 seconds or 10 words long, and you did not pause it.\n\nA timed test with no key in its last 5 seconds sets none. A test that sets no best is still saved, and the results card says why.\n\nhttps://guerillatype.com/guide/#practice-modes\n\nWhat would you have guessed?",
-  "link": "/guide/#practice-modes"
+  "body": "A test sets a personal best only when you type it to the end, it is at least 15 seconds or 10 words long, and you did not pause it.\n\nA timed test with no key in its last 5 seconds sets none. A test that sets no best is still saved, and the results card says why.\n\nhttps://guerillatype.com/guide/all/#practice-modes\n\nWhat would you have guessed?",
+  "link": "/guide/all/#practice-modes"
  },
  {
   "day": "2027-04-30",
@@ -1220,8 +1220,8 @@
   "day": "2027-05-23",
   "theme": "poll",
   "title": "Poll: What do you type on?",
-  "body": "No brands, just the shape of the thing.\n\n- A laptop keyboard\n- A full-size keyboard\n- A compact keyboard\n- A split keyboard\n\nhttps://guerillatype.com/guide/#posture-and-the-keyboard\n\nVote, then tell me why in the replies. What made you choose it?",
-  "link": "/guide/#posture-and-the-keyboard"
+  "body": "No brands, just the shape of the thing.\n\n- A laptop keyboard\n- A full-size keyboard\n- A compact keyboard\n- A split keyboard\n\nhttps://guerillatype.com/guide/all/#posture-and-the-keyboard\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/guide/all/#posture-and-the-keyboard"
  },
  {
   "day": "2027-05-24",
@@ -1382,8 +1382,8 @@
   "day": "2027-06-15",
   "theme": "tip",
   "title": "Type with no connection",
-  "body": "Every page you open while you are connected is kept in your browser, with what it needs to run, so you can open it again offline.\n\nYou can also install the site as an app. To get ready for a trip, open the pages you will want while you still have a connection.\n\nhttps://guerillatype.com/guide/#offline-and-installing\n\nWhere do you practice when you are offline?",
-  "link": "/guide/#offline-and-installing"
+  "body": "Every page you open while you are connected is kept in your browser, with what it needs to run, so you can open it again offline.\n\nYou can also install the site as an app. To get ready for a trip, open the pages you will want while you still have a connection.\n\nhttps://guerillatype.com/guide/all/#offline-and-installing\n\nWhere do you practice when you are offline?",
+  "link": "/guide/all/#offline-and-installing"
  },
  {
   "day": "2027-06-16",
@@ -1459,8 +1459,8 @@
   "day": "2027-06-26",
   "theme": "thread",
   "title": "How do you sit when you type?",
-  "body": "Desk height, chair, wrists, breaks. The guide has a part on posture, but your own habits matter more.\n\nWhat has made typing more comfortable for you?\n\nhttps://guerillatype.com/guide/#posture-and-the-keyboard\n\nWhat changed things most for you?",
-  "link": "/guide/#posture-and-the-keyboard"
+  "body": "Desk height, chair, wrists, breaks. The guide has a part on posture, but your own habits matter more.\n\nWhat has made typing more comfortable for you?\n\nhttps://guerillatype.com/guide/all/#posture-and-the-keyboard\n\nWhat changed things most for you?",
+  "link": "/guide/all/#posture-and-the-keyboard"
  },
  {
   "day": "2027-06-27",
@@ -1480,8 +1480,8 @@
   "day": "2027-06-29",
   "theme": "tip",
   "title": "Skip a sentence in a long text",
-  "body": "In a book, a poem or one of your texts, Shift and Enter skips the rest of the sentence, Ctrl and Enter the rest of the paragraph, and Tab goes back to the start of the paragraph.\n\nTab and then Enter still restarts the whole text.\n\nhttps://guerillatype.com/guide/#restart-and-skip-in-a-long-text\n\nDo you type a book straight through, or skip around?",
-  "link": "/guide/#restart-and-skip-in-a-long-text"
+  "body": "In a book, a poem or one of your texts, Shift and Enter skips the rest of the sentence, Ctrl and Enter the rest of the paragraph, and Tab goes back to the start of the paragraph.\n\nTab and then Enter still restarts the whole text.\n\nhttps://guerillatype.com/guide/all/#restart-and-skip-in-a-long-text\n\nDo you type a book straight through, or skip around?",
+  "link": "/guide/all/#restart-and-skip-in-a-long-text"
  },
  {
   "day": "2027-06-30",
@@ -2317,8 +2317,8 @@
   "day": "2027-10-26",
   "theme": "tip",
   "title": "Choose how strict a test is",
-  "body": "The rules for a test are one of five words: standard, assisted, strict, expert or master. Press Rules in a test's Options to change them.\n\nAn assist, such as forgive errors, makes a test assisted. Expert and master raise the bar on mistakes.\n\nhttps://guerillatype.com/guide/#rule-levels\n\nWhich rules do you type under?",
-  "link": "/guide/#rule-levels"
+  "body": "The rules for a test are one of five words: standard, assisted, strict, expert or master. Press Rules in a test's Options to change them.\n\nAn assist, such as forgive errors, makes a test assisted. Expert and master raise the bar on mistakes.\n\nhttps://guerillatype.com/guide/all/#rule-levels\n\nWhich rules do you type under?",
+  "link": "/guide/all/#rule-levels"
  },
  {
   "day": "2027-10-27",
@@ -2366,8 +2366,8 @@
   "day": "2027-11-02",
   "theme": "tip",
   "title": "Accuracy first, then speed",
-  "body": "The guide's advice for anyone new to touch typing is to get accurate before you get fast. A mistake costs the time to fix it, and the habit of making it.\n\nAccuracy on the results card is the share of keys you typed right the first time.\n\nhttps://guerillatype.com/guide/#accuracy-before-speed\n\nDid you learn accuracy first, or speed first?",
-  "link": "/guide/#accuracy-before-speed"
+  "body": "The guide's advice for anyone new to touch typing is to get accurate before you get fast. A mistake costs the time to fix it, and the habit of making it.\n\nAccuracy on the results card is the share of keys you typed right the first time.\n\nhttps://guerillatype.com/guide/all/#accuracy-before-speed\n\nDid you learn accuracy first, or speed first?",
+  "link": "/guide/all/#accuracy-before-speed"
  },
  {
   "day": "2027-11-03",
@@ -2416,8 +2416,8 @@
   "day": "2027-11-09",
   "theme": "tip",
   "title": "How you sit changes how you type",
-  "body": "The guide's part on posture and the keyboard covers how to sit, where your wrists go, and how to rest your hands on the home row.\n\nSmall changes there can do more than another hundred runs.\n\nhttps://guerillatype.com/guide/#posture-and-the-keyboard\n\nWhat changed your typing more: practice or your setup?",
-  "link": "/guide/#posture-and-the-keyboard"
+  "body": "The guide's part on posture and the keyboard covers how to sit, where your wrists go, and how to rest your hands on the home row.\n\nSmall changes there can do more than another hundred runs.\n\nhttps://guerillatype.com/guide/all/#posture-and-the-keyboard\n\nWhat changed your typing more: practice or your setup?",
+  "link": "/guide/all/#posture-and-the-keyboard"
  },
  {
   "day": "2027-11-10",

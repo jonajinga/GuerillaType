@@ -651,10 +651,12 @@ const sections = [
       {
         id: "training",
         label: "Training",
-        line: "Letter practice, adaptive practice, and training",
+        line: "The coach, letter practice, adaptive practice, and training",
         items: [
-          { label: "Letter practice", href: "/practice/?mode=letters", panel: "Weak spots", at: 2, icon: "type", keywords: "letters unlock new letter focus letter one at a time beginner learn guided lessons" },
-          { label: "Adaptive practice", href: "/practice/?mode=adaptive", panel: "Weak spots", at: 1, icon: "brain", keywords: "weak keys letter pairs personalized adaptive" },
+          /* The Coach (release 408, plans/coach.md, section 6): advice from the person's own stats, and the way to practice each piece. */
+          { label: "Coach", href: "/coach/", panel: "Weak spots", at: 1, icon: "clipboard-list", keywords: "coach coaching advice findings what to practice improve weak keys plan" },
+          { label: "Letter practice", href: "/practice/?mode=letters", panel: "Weak spots", at: 3, icon: "type", keywords: "letters unlock new letter focus letter one at a time beginner learn guided lessons" },
+          { label: "Adaptive practice", href: "/practice/?mode=adaptive", panel: "Weak spots", at: 2, icon: "brain", keywords: "weak keys letter pairs personalized adaptive" },
           { label: "Training", href: "/lessons/?view=training", panel: "Lessons", at: 2, icon: "dumbbell", keywords: "training adaptive letters unlock focus letter target speed accuracy" },
         ],
       },
@@ -936,6 +938,11 @@ const footer = [
                    tools (those marked panelTool). */
 for (const s of sections) {
   if (!s.page) continue;
+  /* Everything in <section> has a page of its own since release 436 (the
+     owner, December 11, 2026: "have the Everything in links lead to a
+     page"): src/everything.njk, from src/_data/everything.js. You's is
+     its section page itself, as before. */
+  if (s.everything && !s.tool) s.page.all = `${s.page.href}all/`;
   const all = s.groups.flatMap((g) => g.items);
   const big = all.filter((i) => i.big).sort((a, b) => a.big - b.big);
   const under = all.find((i) => i.under) || null;
@@ -997,7 +1004,7 @@ for (const s of sections) {
      People and Gear until then). */
   const tools = all.filter((i) => i.panelTool && !i.headerButton);
   if (s.panelCols) {
-    const last = all.find((i) => i.panel === "last") || { label: s.everything, href: s.page.href };
+    const last = all.find((i) => i.panel === "last") || { label: s.everything, href: s.page.all || s.page.href };
     /* You's Field Post (release 227, accounts only): one row of its own
        over the groups, with the count of what waits there. */
     const post = all.find((i) => i.panel === "post") || null;
@@ -1013,7 +1020,10 @@ for (const s of sections) {
     if (blocks.length < 1 || blocks.length > 5 || blocks.reduce((n, b) => n + b.cols, 0) > 5 && s.id !== "play") throw new Error(`navigation: ${s.id}'s panel holds at most five columns of four`);
     /* The menu's first step and quick choices, as the section gives
        them (the menus' contents, December 10, 2026). */
-    s.page.panel = { blocks, last, tools, post, news, account, first: s.first || null, quick: s.quick || null };
+    /* Where the last row is not the section's Everything page (Practice's
+       is Every mode), one more row leads there (release 436). */
+    const more = s.page.all && last.href !== s.page.all ? { label: s.everything, href: s.page.all } : null;
+    s.page.panel = { blocks, last, more, tools, post, news, account, first: s.first || null, quick: s.quick || null };
     continue;
   }
   s.page.panel = {

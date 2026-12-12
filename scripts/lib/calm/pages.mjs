@@ -152,6 +152,8 @@ export const PAGES = [
   { slug: "stats", url: "/stats/", builds: BOTH },
   /* The ranks (release 211): every rank, what it takes, and your own. */
   { slug: "ranks", url: "/ranks/", builds: BOTH },
+  /* The Coach (release 408): the new visitor's page, which says how many runs it needs. */
+  { slug: "coach", url: "/coach/", builds: BOTH },
   /* The four reports of release 30 (plans/boards.md, S1 to S9), each as a
      new visitor opens it by its address. */
   { slug: "stats-errors", url: "/stats/#errors", builds: BOTH },
@@ -335,6 +337,14 @@ export const PAGES = [
   /* Compete (release 125, back): with accounts only. */
   { slug: "menu-compete", url: "/menu/compete/", builds: ON },
   { slug: "menu-you", url: "/menu/you/", builds: BOTH },
+  /* Everything in a section (release 436; src/everything.njk): a page of
+     its own for each section but You, whose page above is its own, and
+     one for the site. Exhaustive by design, so longer than a menu. */
+  { slug: "everything-practice", url: "/menu/practice/all/", builds: BOTH },
+  { slug: "everything-learn", url: "/menu/learn/all/", builds: BOTH },
+  { slug: "everything-library", url: "/menu/library/all/", builds: BOTH },
+  { slug: "everything-compete", url: "/menu/compete/all/", builds: ON },
+  { slug: "everything-site", url: "/menu/site/", builds: BOTH },
   /* You with ribbons worn (the board "Ribbons on You", December 9,
      2026): the rack under the codename, twelve at wear size. */
   { slug: "menu-you-ribbons", url: "/menu/you/", builds: BOTH, seed: "ribbons", wait: "[data-you-rack]:not([hidden]) svg" },
@@ -345,11 +355,12 @@ export const PAGES = [
      line, an entry. Their height is held for each 1,000 words of their
      content (grows: check-calm.mjs, "pace"), not in screens, so a new
      entry does not fail calm and a looser layout still does. */
-  { slug: "guide", url: "/guide/", builds: BOTH, grows: true },
-  /* The guide as pages (plans/guide-wiki.md): an article grows with its
-     part, as the guide does; the topics, a topic and the A to Z are lists. */
+  { slug: "guide-all", url: "/guide/all/", builds: BOTH, grows: true },
+  /* The guide as pages (plans/guide-wiki.md): the front page (search, the
+     tour and the lists of topics) and a topic and the A to Z are lists; an
+     article grows with its part, as the whole guide does. */
+  { slug: "guide", url: "/guide/", builds: BOTH },
   { slug: "guide-article", url: "/guide/games/", builds: BOTH, grows: true },
-  { slug: "guide-topics", url: "/guide/topics/", builds: BOTH },
   { slug: "guide-topic", url: "/guide/topics/library-and-reading/", builds: BOTH },
   { slug: "guide-a-z", url: "/guide/a-z/", builds: BOTH },
   { slug: "privacy", url: "/privacy/", builds: BOTH },
@@ -640,7 +651,7 @@ export const MAX_DEPTH = 2;
    scroll (plans/quiet.md, standard 11 as restated), and nothing in the
    navigation is more than this many presses from the bar: a tab and
    then a link. */
-export const MENU_PAGE = /^\/menu\//;
+export const MENU_PAGE = /^\/menu\/(?!site\/)[a-z]+\/$/;
 export const MAX_PRESSES = 2;
 /* The list of Settings' groups (release 128, plans/menus.md, answer 3)
    fits one phone screen, 390 by 844, without scrolling. */

@@ -11,9 +11,10 @@
    and under automation it moves only when a gate asks
    (window.__ttCoin), as the supply drop does. */
 
+import { reducedMotion } from "../util/motion.js";
 import { ANIME_URL } from "./count-up.js";
 
-const reduced = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const reduced = () => reducedMotion();
 
 /* The coin drawing: the page's own copy of art/depot/items/coin.svg
    (the template in partials/practice/shell/results-card.njk), its

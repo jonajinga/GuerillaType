@@ -38,6 +38,7 @@
      body[data-running] is the one mark of a run in progress
      (util/run-state.js). */
 
+import { reducedMotion } from "./util/motion.js";
 import { sectionOf, pageKey } from "./nav-current.js";
 import { getActive } from "./profiles.js";
 import { mainTrack } from "./engine/skill-summary.js";
@@ -49,7 +50,7 @@ import { speedUnit, speedText } from "./util/speed-unit.js";
 const doc = document;
 const body = doc.body;
 const header = doc.getElementById("site-header");
-const reduceMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduceMotion = () => reducedMotion();
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || "");
 
 /* ---------------------------------------------------------------- *
@@ -362,8 +363,9 @@ function passedLessons() {
 }
 function nameNextLesson() {
   doc.querySelectorAll("[data-next-lesson]").forEach((a) => {
-    /* On a section's page the label is a span of its own (src/menu.njk). */
-    const t = a.querySelector(".places__label, .section-panel__text") || a;
+    /* In a menu and on an Everything page the label is a span of its
+       own, beside the row's icon (menu-contents.njk, menu/everything.njk). */
+    const t = a.querySelector(".mc-row__label, .section-panel__text") || a;
     if (t.textContent !== NEXT_LESSON) t.textContent = NEXT_LESSON;
   });
 }

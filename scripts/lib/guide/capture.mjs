@@ -1,7 +1,7 @@
 /* Opening a picture's state, for the maker and the gate alike, so they
    cannot drift: a new context for each picture, at its size and theme,
    with the motion reduced and the help button off; the page opened to
-   network idle; the random numbers seeded; the steps; a pause; the site's header, tab bar and help button taken
+   network idle; the random numbers seeded and the day fixed; the steps; a pause; the site's header, tab bar and help button taken
    out of the picture; then the fingerprint of what the picture shows. */
 import { fingerprint } from "./fingerprint.mjs";
 
@@ -17,6 +17,15 @@ export async function openShot(browser, base, shot, size, theme) {
   /* A page that draws words or tips at random draws the same ones every
      time, so the picture and the gate see one state. */
   await ctx.addInitScript(() => { let a = 0x9e3779b9; Math.random = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; });
+  /* A page that follows the calendar (today's mission, today's picks, a
+     streak) is photographed on one fixed day, noon on December 11, 2026,
+     so its picture does not go stale at midnight. Only the date read
+     with no argument is fixed; timers run as ever. */
+  await ctx.addInitScript(() => {
+    const T = Date.UTC(2026, 11, 11, 12, 0, 0), Real = Date;
+    class Fixed extends Real { constructor(...a) { if (a.length) super(...a); else super(T); } static now() { return T; } }
+    window.Date = Fixed;
+  });
   const page = await ctx.newPage();
   await page.goto(base.replace(/\/$/, "") + shot.url, { waitUntil: "networkidle" });
   for (const [kind, a, b] of shot.steps || []) {
