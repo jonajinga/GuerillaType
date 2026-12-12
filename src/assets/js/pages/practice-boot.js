@@ -10141,6 +10141,9 @@ if (readBtn) {
     if (readCtl || readOpening) { readToken++; closeRead({ focus: true }); }
     else openRead();
   });
+  /* From here this listener answers; the button's own onclick (the
+     test bar) keeps a press made before it, for the first boot below. */
+  window.ttReadReady = true;
 }
 /* Escape while reading switches back to the text. */
 document.addEventListener("keydown", (e) => {
@@ -10384,4 +10387,10 @@ puzzle = createPuzzle({ params, state, blocked: () => !!(ranked || rankedParam |
 dictation = createDictation({ params, state, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId), esc: htmlEscape });
 endurance = createEndurance({ params, state, restart: () => boot(), updateActive, getActive, speedText: (w) => sp(w), speedValue: (w) => spv(w), esc: htmlEscape });
 takeKeptMath();
-boot();
+/* Read pressed while the page was still loading (the test bar keeps the
+   press): it opens once the first text is set up. */
+boot().then(() => {
+  if (!window.ttReadAsked) return;
+  window.ttReadAsked = false;
+  openRead();
+});

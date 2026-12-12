@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 460: Matching speeds, a steadier keyboard, and Read on time (2026-12-12)
+
+Placeholder number, set at ship. Three faults that failed on main (speed-units, swipe, typing-perf).
+
+- Stats' best tile (`pages/stats-boot.js` bestTestSpeed) let the lifetime best stand in when the exact best, rounded to a tenth, was below it. The lifetime best has kept hundredths since release 346, so about half of runs showed the hundredth instead of the exact speed: 16.2348 cps beside a lifetime 194.82 wpm (16.235 cps) read 16.24 on the tile and 16.23 on the card. The exact best is now compared at hundredths. Every speed already rounds once, through `util/speed-figure.js`; the two places differed in the number they started from, not in the rounding. speed-units F holds a best on that edge.
+- Read on the practice page: the head draws the text and marks the stage ready before `practice-boot.js` listens, so a press on Read in that moment was lost (swipe timed out waiting for the reader). The button's own onclick keeps the press, and the first boot opens Read once the text is set up.
+- The on-screen keyboard with React: a marked key's legend is bold, and the bold face loaded with the first key marked, in the middle of a run; every font load then made the renderer re-measure the whole text. The renderer now re-measures only for a face its text is set in (`engine/renderer.js` _usesFace), and the keyboard asks for its bold faces when it shows (`viz/live-keyboard.js` warmBoldLegends). Quote, keyboard on (React), keydown p99 3.9 to 5.0 ms before; see the report for after.
+
 ## Release 440: Export your texts, and bring them back (2026-12-12)
 
 Release 2 of plans/your-texts.md (finding 15). Placeholder number, set at ship. Nothing stored changes shape, and nothing is sent anywhere: both files are made in the browser.

@@ -393,6 +393,26 @@ let sharedQuery = "";
   chk(head[8] === "cps" && head[9] === "raw_cps", "F. the CSV's headers say cps", head.slice(8, 10).join(","));
   chk(Math.abs(Number(row[8]) - U.toUnit(U.runWpm(s), "cps")) < 0.001 && U.speedValue(U.fromUnit(Number(row[8]), "cps"), "cps") === card.num, "F. and its number is the run's, in cps, agreeing with the card", row[8]);
 
+  /* A best on the edge (release 460): 500 characters in 30,798 ms is
+     194.8178 wpm, 16.2348 cps, so the card reads 16.23; its lifetime
+     best keeps the hundredth, 194.82 wpm, which is 16.235 cps, a 5 at
+     the third decimal, and would read 16.24. The tile shows the exact
+     best, as the card does, and never the hundredth. */
+  {
+    const edgeWpm = (500 / 5) / (30798 / 60000);
+    await p.evaluate(() => {
+      const all = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
+      const me = all.find((x) => x.id === JSON.parse(localStorage.getItem("tt:active-profile")));
+      for (const [k, b] of Object.entries(me.testBests || {})) if (!k.startsWith("qid:")) Object.assign(b, { wpm: 194.82, nc: 500, ms: 30798 });
+      me.lifetime.bestTestWpm = 194.82;
+      localStorage.setItem("tt:profiles", JSON.stringify(all));
+    });
+    await p.goto(B + "/stats/", { waitUntil: "load" });
+    await p.waitForFunction(() => /\d/.test((document.querySelector('[data-tile="bestWpm"]') || {}).textContent || ""), null, { timeout: 20000 });
+    const edge = await p.evaluate(() => document.querySelector('[data-tile="bestWpm"]').textContent.trim());
+    chk(U.speedValue(edgeWpm, "cps") === "16.23" && edge === "16.23", "F. a best of 16.2348 cps beside a lifetime best of 16.235 cps reads 16.23 on the tile, as on its card, never 16.24", `${edge} / card ${U.speedValue(edgeWpm, "cps")}`);
+  }
+
   /* The share page, in this reader's unit. */
   await p.goto(B + "/r/?" + sharedQuery, { waitUntil: "load" });
   await p.waitForSelector("#tt-shared:not([hidden])", { timeout: 10000 });
