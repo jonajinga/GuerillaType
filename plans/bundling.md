@@ -82,3 +82,24 @@ What it gave, at 390 px with four times slower CPU and slow 4G, cold, two sample
 **Why the files are still many.** esbuild puts a module in a chunk of its own for each different set of entries that reach it. A page's own code is shared with the parts it loads later (`main.js` alone loads 63 of them as they are needed), so the page's code is split by which of those parts share each module, and `main.js` alone comes to 35 files. esbuild cannot know that those parts always come after the page. Making every part also import the whole shell (what `main.js` loads on every page) did not help, because twelve of the shell's modules are entries themselves (inline page scripts import `profiles.js` and others by address), and joining them would make import cycles whose order of running cannot be promised.
 
 **Recommendation, for the owner.** Rollup (MIT, build time only, no runtime) keeps a module with the page when every part that shares it is loaded only after the page, which is the case here; it would bring a page to its entry and a handful of chunks. It is a new dependency, so it is the owner's choice. Without it, this release keeps its gain (scripts ready 0.2 to 0.8 seconds sooner) and the rest of F1 (section 6, phase 3: load tooltips, the share sheet, search and the picture menu's windows on first use) is the next step.
+
+### Gates and the bundle (December 12, 2026)
+
+The full gate run found what the bundle changes for a gate, and each is
+now settled:
+
+- A module loaded later by name, `import("./x.js")`, is an entry and
+  keeps its own file, so a gate that watches for it by name finds it.
+- A gate that wants the page's own copy of a module imports it with the
+  page's version, `"?v=" + window.__cssVersion`. That works only for an
+  entry; `viz/hand-guide.js` is kept as one for its gate (`GATE_ENTRIES`
+  in `scripts/lib/js-bundle.mjs`).
+- A gate that imports a module without the version used to get a copy
+  of its own. In the bundle the file shares the page's chunks, so it is
+  the page's copy. typed-confirm relied on the old way and was changed.
+- A gate cannot stub a module by its address when the module sits in a
+  chunk. open-duels now makes a run that cannot be rebuilt by typing
+  punctuation, which is true in either build.
+- Gates that read shipped files follow the bundle's imports, absolute
+  ones included (share-flow, share-local-png), and public-clean maps a
+  chunk to its sources through `_site/.js-bundle.json`.

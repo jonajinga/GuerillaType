@@ -105,8 +105,14 @@ export function collectEntries() {
       if (!t.startsWith("..") && !SKIP_DIR.test(t) && exists(t)) entries.add(t);
     }
   }
+  /* D. Modules a gate reaches inside the page, as the page's own copy,
+     by their address and the page's version: an entry keeps that
+     address. The file is small and only passes names on; pages still
+     load the chunk. */
+  for (const rel of GATE_ENTRIES) if (exists(rel)) entries.add(rel);
   return [...entries].sort();
 }
+const GATE_ENTRIES = ["viz/hand-guide.js"];
 
 /* The bundle: writes OUT_DIR and MANIFEST. Returns the manifest. */
 export async function bundle({ minify = true } = {}) {

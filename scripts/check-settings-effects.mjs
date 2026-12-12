@@ -161,13 +161,10 @@ const seen = (sel) => page.evaluate((s) => {
   return cs.display !== "none" && cs.visibility !== "hidden" && r.width > 0 && r.height > 0;
 }, sel);
 const audio = () => page.evaluate(() => ({ osc: window.__gtAudio.osc.length, types: window.__gtAudio.osc.map((o) => o.type), buf: window.__gtAudio.buf, vib: window.__gtAudio.vib }));
-/* The sound module this page loaded (with its build's ?v=), and what
-   it was told. */
-const soundPrefs = () => page.evaluate(async () => {
-  const e = performance.getEntriesByType("resource").find((r) => /\/engine\/sounds\.js/.test(r.name));
-  if (!e) return null;
-  return (await import(e.name)).getSoundPrefs();
-});
+/* The sound module this page loaded (with its build's ?v=, the page's
+   version, which the bundle also uses for the chunk that holds it), and
+   what it was told. */
+const soundPrefs = () => page.evaluate(async () => (await import("/assets/js/engine/sounds.js?v=" + window.__cssVersion)).getSoundPrefs());
 
 /* ---------------- the Settings page, as a person uses it ---------------- */
 

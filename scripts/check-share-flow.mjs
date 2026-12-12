@@ -38,7 +38,7 @@
 */
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
-import { extname, join, normalize, resolve } from "node:path";
+import { dirname, extname, join, normalize, resolve } from "node:path";
 import { chromium } from "./lib/gate-browser.mjs";
 /* The quiet redesign (plans/quiet.md, S5 and S8): the press that reaches a control now one level down. */
 import { pressShare } from "./lib/test-bar.mjs";
@@ -96,7 +96,21 @@ const ORIGIN = new URL(B).origin;
   const probe = await fetch(B + "/r/").then((r) => r.text()).catch(() => "");
   const served = await fetch(B + "/assets/js/share/share.js").then((r) => r.text()).catch(() => "");
   const mine = await readFile(join(ROOT, "assets", "js", "share", "share.js"), "utf8").catch(() => "");
-  const ok = /id=["']?tt-shared["'\s>]/.test(probe) && served === mine && /data-share-more/.test(mine);
+  /* The bundle (release 452) can move share.js's code into a chunk it
+     imports, so its words are looked for in the module and every file
+     it imports. */
+  const withImports = async (abs, seen = new Set()) => {
+    if (seen.has(abs)) return "";
+    seen.add(abs);
+    const text = await readFile(abs, "utf8").catch(() => "");
+    let all = text;
+    for (const m of text.matchAll(/(?:\bfrom|\bimport)\s*["']((?:\.|\/assets\/js\/)[^"'?]+)/g)) {
+      all += await withImports(m[1].startsWith("/") ? join(ROOT, m[1].slice(1)) : resolve(dirname(abs), m[1]), seen);
+    }
+    return all;
+  };
+  const code = await withImports(join(ROOT, "assets", "js", "share", "share.js"));
+  const ok = /id=["']?tt-shared["'\s>]/.test(probe) && served === mine && /data-share-more/.test(code);
   chk(ok, `the server on ${PORT} is this build, with the one-press share in it`);
   if (!ok) { server.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(1); }
 }

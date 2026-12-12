@@ -698,10 +698,13 @@ async function follow(fileAbs) {
   seen.add(fileAbs);
   let text;
   try { text = await readFile(fileAbs, "utf8"); } catch { unresolved.push(fileAbs); return; }
-  const specs = [...text.matchAll(/\bfrom\s*["'](\.[^"']+)["']/g)].map((m) => m[1]);
+  /* Relative, or by address as the bundle writes og/ and satori (release
+     452), and the bare import"..." of a chunk. */
+  const specs = [...text.matchAll(/(?:\bfrom|\bimport)\s*["']((?:\.|\/assets\/)[^"']+)["']/g)].map((m) => m[1]);
   for (const spec of specs) {
     followed++;
-    const next = resolve(dirname(fileAbs), spec.replace(/\?.*$/, ""));
+    const bare = spec.replace(/\?.*$/, "");
+    const next = bare.startsWith("/") ? join(ROOT, bare.slice(1)) : resolve(dirname(fileAbs), bare);
     if (!next.startsWith(ROOT)) { unresolved.push(`${spec} escapes _site`); continue; }
     await follow(next);
   }

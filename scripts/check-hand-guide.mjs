@@ -194,7 +194,7 @@ const state = (p) => p.evaluate(() => {
    instance), told the key. */
 const letterState = async (p, ch) => {
   await p.evaluate(async (c) => {
-    const src = [...document.querySelectorAll('link[rel="modulepreload"], script[type="module"]')].map((e) => e.href || e.src).find((u) => /hand-guide/.test(u || "")) || "/assets/js/viz/hand-guide.js";
+    const src = [...document.querySelectorAll('link[rel="modulepreload"], script[type="module"]')].map((e) => e.href || e.src).find((u) => /hand-guide/.test(u || "")) || "/assets/js/viz/hand-guide.js?v=" + window.__cssVersion;
     const m = await import(src);
     m.handGuideNext(c);
   }, ch);

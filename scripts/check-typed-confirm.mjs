@@ -112,7 +112,7 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
   p.on("pageerror", (e) => errors.push(String(e).slice(0, 160)));
   await p.goto(B + "/settings/", { waitUntil: "load" });
   await p.evaluate(async () => {
-    const m = await import("/assets/js/util/modal.js");
+    const m = await import("/assets/js/util/modal.js?v=" + window.__cssVersion);
     window.__typed = m.confirmModal({ title: "Delete this thing?", message: "It goes from this browser.", confirmLabel: "Delete thing", danger: true, typed: "delete" });
     window.__typed.then((v) => { window.__answer = v; });
   });
@@ -158,7 +158,7 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
 
   /* Without typed: as before, Cancel has focus and OK works. */
   await p.evaluate(async () => {
-    const m = await import("/assets/js/util/modal.js");
+    const m = await import("/assets/js/util/modal.js?v=" + window.__cssVersion);
     window.__answer = undefined;
     m.confirmModal({ title: "Block someone?", confirmLabel: "Block", danger: true }).then((v) => { window.__answer = v; });
   });
@@ -174,10 +174,9 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
 
   if (w === 1280) {
     console.log("\nC. Delete everything on /settings/");
-    /* The dialogs above came from a second copy of modal.js (the site
-       loads it with a version query), so they made their own element
-       with the same id. It goes, leaving the site's own. */
-    await p.evaluate(() => { document.querySelectorAll("#confirm-modal").forEach((d) => d.remove()); localStorage.setItem("tt:typed-confirm-probe", "1"); });
+    /* The dialogs above came from the site's own modal.js, imported with
+       the page's version, so the button below reuses their element. */
+    await p.evaluate(() => { localStorage.setItem("tt:typed-confirm-probe", "1"); });
     await p.click("#reset-all");
     await p.waitForSelector("#confirm-modal[open]", { timeout: 10000 }).catch(() => {});
     const real = await st();

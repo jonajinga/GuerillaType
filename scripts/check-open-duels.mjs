@@ -450,11 +450,10 @@ if (BASE && on) {
   {
     const ME = "SwiftWren204", FRIEND = "CedarHeron219", NEW = "WXYZ-2345", NEWSEED = 777;
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", permissions: ["clipboard-read", "clipboard-write"] });
-    /* A run whose words cannot be numbers (release 419): the site's own
-       module, answered here with one that finds no word in the list, so
-       Duel does what it did before the run could be the duel. */
-    await ctx.route(/\/word-numbers[^/]*\.js(\?.*)?$/, (route) => route.fulfill({ status: 200, contentType: "text/javascript",
-      body: "export const DUEL_LIST=\"stub\";export const WORD_COUNTS=[10,25,50,100];export const numbersOf=()=>null;export const validNumbers=()=>false;export const textOfNumbers=()=>null;export const boardOfNumbers=()=>null;export default{numbersOf,textOfNumbers,boardOfNumbers,validNumbers,WORD_COUNTS};" }));
+    /* A run whose words cannot be numbers (release 419): punctuation, which
+       the duel's list never holds, so Duel does what it did before the
+       run could be the duel. (A stub of word-numbers.js by its address
+       no longer reaches it: the bundle holds it in a chunk, release 452.) */
     const page = await ctx.newPage();
     const asked = [];
     const errors = [];
@@ -481,7 +480,7 @@ if (BASE && on) {
       /* Gaps spread as a hand's do (the Worker refuses a narrow band). */
       for (const ch of t) await page.keyboard.type(ch, { delay: 70 + Math.floor(Math.random() * 180) });
     };
-    await page.goto(`${BASE}/practice/?mode=words&words=10`, { waitUntil: "load" });
+    await page.goto(`${BASE}/practice/?mode=words&words=10&punctuation=1`, { waitUntil: "load" });
     await page.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
     await typeIt(await surface());
     await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 });

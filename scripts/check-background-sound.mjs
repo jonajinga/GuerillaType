@@ -581,7 +581,7 @@ console.log("\nM. music");
   const row = bgById(s.track);
   chk(row && media.title === row.name, "the system's media controls know the track", JSON.stringify(media));
   const first = s.track;
-  await p.evaluate(async () => { const m = await import(performance.getEntriesByType("resource").map((r) => r.name).find((n) => /engine\/bg-sound\.js/.test(n))); m.bgNext(); });
+  await p.evaluate(async () => { const m = await import("/assets/js/engine/bg-sound.js?v=" + window.__cssVersion); m.bgNext(); });
   s = await until(p, (x) => x.track && x.track !== first && x.status === "playing");
   chk(s.track !== first && s.status === "playing", "Next track moves on", `${first} -> ${s.track}`);
   /* Every piece of music decodes and plays from the built site, as long
@@ -894,7 +894,7 @@ console.log("\nS. from page to page (Chrome's own autoplay rule)");
     await away(p);
     s = await waitFor(p, (x) => x.status === "playing", 6000);
     chk(s.status === "playing" && order && s.track === order[0], "shuffled music goes on with the same track", `${order && order[0]} -> ${s.track}`);
-    await p.evaluate(async () => { const m = await import(performance.getEntriesByType("resource").map((r) => r.name).find((n) => /engine\/bg-sound\.js/.test(n))); m.bgNext(); });
+    await p.evaluate(async () => { const m = await import("/assets/js/engine/bg-sound.js?v=" + window.__cssVersion); m.bgNext(); });
     s = await waitFor(p, (x) => x.track && order && x.track !== order[0], 6000);
     chk(order && s.track === order[1], "and its next track is the one that was next", `${order && order[1]} -> ${s.track}`);
     await ctx.close();
