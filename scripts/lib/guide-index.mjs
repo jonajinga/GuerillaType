@@ -149,7 +149,11 @@ export function passagesOf(url, html, { article = false } = {}) {
     if (article && !s.heading) s.heading = title;
     /* A scrap of a few words, such as a page's own line before its first
        heading, answers nothing. */
-    for (const text of cut(s.text)) if (text.split(" ").length >= 8) out.push({ url: s.id ? `${url}#${s.id}` : url, title, heading: s.heading, text });
+    /* A passage that opens with its own heading's words has them once: the
+       heading is kept beside the text, and saying it twice only weighs the
+       index down (the index's ceiling, check-guide). */
+    const lead = (t) => { for (const h of [s.heading, title]) if (h && (t.startsWith(h + " ") || t.startsWith(h + "\n"))) return t.slice(h.length + 1); return t; };
+    for (const text of cut(s.text)) if (text.split(" ").length >= 8) out.push({ url: s.id ? `${url}#${s.id}` : url, title, heading: s.heading, text: lead(text) });
   }
   return out;
 }

@@ -16,7 +16,7 @@
      nothing is read from the guide's front page, its topics, its A to Z
      or /guide/all/ (the last holds every article's words a second
      time); no email address is in it; it is under
-     3 MB; an article's asks are terms of every one of its passages; a tab's
+     1.3 MB; an article's asks are terms of every one of its passages; a tab's
      panel is read under its heading and the tab's name, and not with the
      name in its text; a table's rows are read with their headers; the words of
      the search plan's table of other words are terms of the passages that
@@ -125,7 +125,7 @@ if (!accounts) {
   chk(existsSync(INDEX), "the build with accounts has /data/guide/index.json");
   if (existsSync(INDEX)) {
     const size = statSync(INDEX).size;
-    chk(size < 3 * 1024 * 1024, `it is under 3 MB (${Math.round(size / 1024)} KB)`);
+    chk(size < 1.3 * 1024 * 1024, `it is under 1.3 MB (${Math.round(size / 1024)} KB)`);
     index = JSON.parse(readFileSync(INDEX, "utf8"));
     chk(Array.isArray(index.passages) && index.passages.length > 300 && index.terms && typeof index.terms === "object", `it holds passages and terms (${index.passages.length} passages)`);
     const pages = new Set(index.passages.map((p) => p.url.split("#")[0]));
