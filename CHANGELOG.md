@@ -26,6 +26,7 @@ Release four of plans/back-to-2d.md. The owner, December 11, 2026: "Get rid of t
 - `src/_redirects`: `/town`, `/town/` and, last, `/town/*` answer 302 to `/you/quarters/`, after the four places' own lines.
 - Gates removed: `world`, `world-quick`, `quarters-arrange`, `quarters-quick`, `room-rules`, `quarters-house`, with their npm scripts. The hold on the built site's file count (under 19,000 of the host's 20,000) moved from `quarters-quick` to `menu-coverage`. Calm lost the town's five ceilings and the two extra window sizes only world pages were measured at. The town's sections left screen-reader, trading-post, public-profile and apple; check-panels lost the half that mounted a panel in a sheet.
 - `plans/world.md` and `plans/world-town.md` say at the top that they are retired.
+- `first-second` measured Your cache at its town address, which is gone; it now measures `/you/cache/`. There the foot links showed before the first drawing and were pushed down by it (0.104 on a phone, signed in, against a limit of 0.05). `you-cache.njk` now sets `data-hold` on the page from a script in its first line, which the rule of release 435 in `profile.css` was written for and nothing set; the mark goes after four seconds whatever happens.
 
 ## Release 451: Your quarters, a picture again (2026-12-12)
 

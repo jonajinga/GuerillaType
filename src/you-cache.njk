@@ -21,6 +21,11 @@
 {% import "partials/you/macros.njk" as you %}
 {% import "partials/apple.njk" as apple %}
 <div class="you-page cache-page" data-cache>
+  {#- The links at the foot wait, unseen, for the first drawing of what
+      you own, so they do not show and then move down (profile.css).
+      Set by a script, so a browser without scripts still shows them;
+      four seconds on they show whatever has happened. -#}
+  <script>(function(s){try{var h=s.parentNode;h.setAttribute("data-hold","");setTimeout(function(){h.removeAttribute("data-hold")},4000)}catch(e){}})(document.currentScript)</script>
   {{ you.title("Your cache", "You", "/menu/you/", "cache-help", "How outfitting works", "guerillacoin") }}
 
   <figure class="cache-wear">
