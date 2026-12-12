@@ -757,6 +757,8 @@ try {
       chk(sheet.join("|") === "Today 6|Messages 1 new|Chat|Board 3|Planner 3|Keyboards|Test coins|Stats", `${w}: the list holds Today first, then the others, each with its count`, sheet.join("|"));
       await t.click('#desk-places-sheet a[data-sheet-place="messages"]');
       await t.waitForFunction(() => location.hash === "#messages" && document.getElementById("desk-placepick-name").textContent === "Messages" && !document.getElementById("desk-places-sheet").open, null, { timeout: 5000 }).catch(() => {});
+      /* Sheets close with a short animation since Motion (release 442). */
+      await t.waitForSelector("#desk-places-sheet", { state: "hidden", timeout: 2000 }).catch(() => {});
       chk((await t.evaluate("document.getElementById('desk-placepick-name').textContent")) === "Messages" && !(await t.isVisible("#desk-places-sheet")), `${w}: choosing Messages closes the list and names it`);
       await t.goto(BASE + "/desk/#today", { waitUntil: "load" });
       await t.waitForFunction(() => document.querySelectorAll("#desk-today-list a.desk-row").length === 6, null, { timeout: 8000 }).catch(() => {});

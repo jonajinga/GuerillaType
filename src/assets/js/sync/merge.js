@@ -651,6 +651,9 @@ export function toBlob(profile, deviceId, nowIso) {
     dailyChallenges: obj(p.dailyChallenges),
     yearText: obj(p.yearText),
     enduranceBests: obj(p.enduranceBests),
+    /* The marks of the day's picks (today/marks.js): the speed of the
+       fastest run of each pick typed, by its day and slot. */
+    todayPicks: obj(p.todayPicks),
     puzzleBests: obj(p.puzzleBests),
     sequenceBests: obj(p.sequenceBests),
     drillBests: obj(p.drillBests),
@@ -1106,6 +1109,10 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   let yearText = obj(L.yearText);
   /* Endurance bests by length, { "t:1800": { wpm, acc, at } }: the faster. */
   let enduranceBests = obj(L.enduranceBests);
+  /* The day's picks typed, { "2026-12-12.short": { wpm, at } }
+     (today/marks.js): a pick typed on any device is marked, with the
+     faster of its runs. */
+  let todayPicks = obj(L.todayPicks);
   /* The bests of the modes on /modes/ (release 114), likewise; mental
      math's (keys "math:...") by problems right a minute, its `ppm`. */
   let puzzleBests = obj(L.puzzleBests);
@@ -1140,6 +1147,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
     dailies = mergeDailies(dailies, r.dailyChallenges);
     yearText = maxByField(yearText, r.yearText);
     enduranceBests = maxByField(enduranceBests, r.enduranceBests);
+    todayPicks = maxByField(todayPicks, r.todayPicks);
     puzzleBests = maxByField(puzzleBests, r.puzzleBests, puzzleRank);
     sequenceBests = maxByField(sequenceBests, r.sequenceBests, "rank");
     lessonBests = maxByField(lessonBests, r.lessonBests);
@@ -1164,6 +1172,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   P.dailyChallenges = dailies;
   P.yearText = yearText;
   P.enduranceBests = enduranceBests;
+  P.todayPicks = todayPicks;
   P.puzzleBests = puzzleBests;
   P.sequenceBests = sequenceBests;
   P.drillBests = drillBests;

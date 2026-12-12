@@ -23,9 +23,26 @@
 .site-search[open]{display:flex;flex-direction:column}
 .site-search::backdrop{background:rgba(0,0,0,.4)}
 @media (prefers-reduced-motion:no-preference){
-  .site-search[open]{animation:site-search-in var(--t-fast) var(--ease)}
+  .site-search[open]{animation:site-search-in var(--t-enter) var(--ease-spring)}
 }
-@keyframes site-search-in{from{opacity:0}to{opacity:1}}
+@keyframes site-search-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+/* The fade out. The flex layout moves to the base rule and the closed state
+   ends at display:none, so a closing dialog keeps its column for the 130 ms. */
+@supports (overlay:auto){
+  @media (prefers-reduced-motion:no-preference){
+    dialog.site-search{display:flex;flex-direction:column}
+    dialog.site-search:not([open]){display:none}
+  }
+}
+@supports (overlay:auto){
+  @media (prefers-reduced-motion:no-preference){
+    dialog.site-search{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
+    dialog.site-search:not([open]){opacity:0}
+    dialog.site-search::backdrop{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
+    dialog.site-search:not([open])::backdrop{opacity:0}
+  }
+}
+
 .site-search__head{
   display:flex;align-items:center;gap:.625rem;flex:0 0 auto;
   height:56px;padding:0 .375rem 0 1rem;

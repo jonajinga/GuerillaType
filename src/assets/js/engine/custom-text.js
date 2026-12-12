@@ -84,7 +84,7 @@ const FALLBACK_TOTAL_CHARS = 1024 * 1024;
 export function normalizeTypeable(input, counts = null) {
   let s = String(input || "");
   /* `counts`, when given, is told how many characters each rule below
-     changed. It is how the import preview on /custom/ lists what will
+     changed. It is how the import preview on /texts/add/ lists what will
      change before anything is saved: the preview counts with the very
      replacements that do the work, so the two cannot disagree. */
   const tally = (key, fn) => (m, ...rest) => { if (counts) counts[key] = (counts[key] || 0) + 1; return fn(m, ...rest); };
@@ -217,7 +217,7 @@ const QUOTE_LOOKALIKES = {
    which is what a user saw on the typing surface and reported.
 
    Both spellings of that space have to be handled, because this
-   function runs at two different points in the pipeline. /custom/
+   function runs at two different points in the pipeline. /texts/
    calls it on the parser's own output, where the space is still
    U+202F or U+00A0; sanitize() calls it after normalizeTypeable has
    already turned those into an ordinary one. A file that arrives with
@@ -483,7 +483,7 @@ export const SANITIZE_LABELS = {
 };
 
 /* sanitize(), with a count of what each step changed. The preview on
-   /custom/ shows `changes`; saveText keeps `text`. One function, so
+   /texts/add/ shows `changes`; saveText keeps `text`. One function, so
    the list a person reads is the list of what was done. */
 export function sanitizeReport(raw, { clean = true } = {}) {
   let s = String(raw || "");
@@ -626,7 +626,7 @@ export function chunk(text, maxLen = 500) {
    blank lines, a single line break inside one read as a space.
 
    The same steps as textToParagraphs() in pages/practice-boot.js, which
-   is what the practice page calls. The import preview on /custom/ uses
+   is what the practice page calls. The import preview on /texts/add/ uses
    this one to show a segment exactly as it will be typed, and
    scripts/check-your-texts-import.mjs holds the two to the same
    characters on the practice page itself. */
@@ -797,7 +797,7 @@ export function chapCountOf(item) {
 
    Case 3 is why this is async and why it writes. A text saved last
    month has segments and nothing else; re-deriving its chapters on
-   every visit to /custom/ would walk a whole book's worth of text each
+   every visit to /texts/ would walk a whole book's worth of text each
    time, so the result is stored once and the index record's chapCount
    is filled in to match.
 
@@ -807,7 +807,7 @@ export function chapCountOf(item) {
    on its own line usually no longer does, and the honest answer for
    those texts is one "Full text" chapter read six paragraphs at a
    time. Re-importing the file gets the real chapters. This is stated
-   in the /custom/ copy rather than hidden.
+   in the /texts/ copy rather than hidden.
 
    Returns [] only when the body itself could not be read back. */
 export async function getChapters(id) {
@@ -839,7 +839,7 @@ export async function getChapters(id) {
 }
 
 /* Record the chapter count on the index record, best-effort. Losing it
-   costs a label on /custom/, never the text. */
+   costs a label on /texts/, never the text. */
 function setChapCount(id, n) {
   const list = listSaved();
   const i = list.findIndex((x) => x.id === id);
@@ -1048,7 +1048,7 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
      still produce something readable from the segments, but it will be
      one "Full text" chapter rather than this text's real chapters, and
      a chapter list that silently disagrees with the document is worse
-     than one that explains itself. /custom/ reads this flag and puts a
+     than one that explains itself. /texts/ reads this flag and puts a
      line on the card. */
   if (!stored) item.chaptersUnavailable = true;
 
@@ -1091,10 +1091,10 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
    Best-effort per item: a text that fails to move keeps its inline
    segments and stays readable.
 
-   Only /custom/ calls this, so someone who never opens that page keeps
+   Only /texts/ calls this, so someone who never opens that page keeps
    their inline bodies indefinitely. That is fine -- getSegments() reads
    both shapes -- it just means the quota comes back on a visit to
-   /custom/, not on the next page load anywhere. */
+   /texts/, not on the next page load anywhere. */
 export async function migrateInlineToIdb() {
   if (!idbSupported()) return 0;
   const list = listSaved();
@@ -1137,7 +1137,24 @@ export function setSegProgress(id, seg) {
   const i = list.findIndex((x) => x.id === id);
   if (i < 0) return true;
   list[i].lastSeg = Math.max(0, seg | 0);
+  /* When it was last typed, and the way (release 482): what "Where you
+     left off" on Your texts reads. Not `at`, which the account merges on. */
+  list[i].typedAt = new Date().toISOString();
+  list[i].typedBy = "segment";
   // false when the browser would not keep it; the practice page says so.
+  return write(KEY_CUSTOM, list);
+}
+
+/* A run of a text read by chapter was recorded: note when, and the way,
+   beside the segment place. The chapter place itself is the profile's
+   (bookProgress); this only says which of the two was typed last. A
+   checked write like the rest: false when the browser would not keep it. */
+export function noteTyped(id, by) {
+  const list = listSaved();
+  const i = list.findIndex((x) => x.id === id);
+  if (i < 0) return true;
+  list[i].typedAt = new Date().toISOString();
+  list[i].typedBy = by === "chapter" ? "chapter" : "segment";
   return write(KEY_CUSTOM, list);
 }
 

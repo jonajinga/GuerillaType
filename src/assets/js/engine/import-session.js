@@ -1,4 +1,4 @@
-/* The import worker's side of /custom/: requests in, small answers out.
+/* The import worker's side of /texts/add/: requests in, small answers out.
 
    workers/import-worker.js runs this beside the page; when a browser
    cannot start a module worker, pages/custom-boot.js runs the same

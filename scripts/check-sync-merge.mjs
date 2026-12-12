@@ -508,6 +508,23 @@ test("personal bests per setup: the faster whole run per key, across devices", (
   eq(mergeRemote(a.p, [bb], { deviceId: "devA" }).testBests, a.p.testBests, "idempotent");
 });
 
+test("the day's picks typed: a pick marked on either device is marked on both, with its faster run", () => {
+  /* today/marks.js: { "<day>.<slot>": { wpm, at } }. */
+  const a = device("devA"), b = device("devB");
+  a.p.todayPicks = { "2026-12-12.short": { wpm: 61, at: "2026-12-12T08:00:00.000Z" }, "2026-12-12.passage": { wpm: 58, at: "2026-12-12T08:05:00.000Z" } };
+  b.p.todayPicks = { "2026-12-12.short": { wpm: 70, at: "2026-12-12T20:00:00.000Z" }, "2026-12-12.verse": { wpm: 52, at: "2026-12-12T20:10:00.000Z" } };
+  const ba = upload(a), bb = upload(b);
+  eq(ba.todayPicks, a.p.todayPicks, "a blob carries the marks");
+  catchUp(a, [bb]); catchUp(b, [ba]);
+  assert.equal(Object.keys(a.p.todayPicks).length, 3, "three picks of the day are marked");
+  assert.equal(a.p.todayPicks["2026-12-12.short"].wpm, 70, "the faster run of a pick typed on both");
+  eq(a.p.todayPicks, b.p.todayPicks, "convergent");
+  eq(mergeRemote(a.p, [bb], { deviceId: "devA" }).todayPicks, a.p.todayPicks, "idempotent");
+  const fresh = device("devC");
+  catchUp(fresh, [ba]);
+  eq(fresh.p.todayPicks, ba.todayPicks, "a device that never typed a pick takes the marks");
+});
+
 test("a quote's own best: the faster whole run per quote, rules and layout, its name with it", () => {
   /* qid keys share testBests with the setup bests (engine/test-rules.js,
      quoteBestKey), so they merge the same way: per key, the faster run

@@ -44,6 +44,14 @@
     "GUIDE_DAILY_SIGNED_IN": "40",
     "GUIDE_DAILY_SIGNED_OUT": "15",
     "GUIDE_DAILY_TOTAL": "2000",
+    // Ask the coach (plans/coach.md, section 5; src/coach/). "0" stops
+    // every Coach model call at once. Questions a day: each account, each
+    // browser signed out, and all of them together. Past the total, the
+    // Coach says it cannot answer; the device coach is unaffected.
+    "COACH_ON": "1",
+    "COACH_DAILY_SIGNED_IN": "20",
+    "COACH_DAILY_SIGNED_OUT": "8",
+    "COACH_DAILY_TOTAL": "1000",
     // Talk with the founder (L2): chat messages a day for each account,
     // and for each browser signed out.
     "CHAT_DAILY_SIGNED_IN": "100",

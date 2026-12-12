@@ -91,7 +91,7 @@
     { "text": "gutenberg\\.org\\/(license|donate|contact)", "why": "the book ingester's pattern for Project Gutenberg's boilerplate, which it strips" }
   ],
   "thirdParty": {
-    "_about": "Paths, as globs, whose words are not the project's to change: public-domain books, the books' descriptions from their Standard Ebooks editions (CC0), stories, speeches, songs, rhymes, tongue twisters, self-talk lines, poems, parables, quotes (and the files of the authors' pages, which carry each author's first quotes; their notes are checked in src/_data/authorNotes.json) and idioms, word lists' own words, the 1911 encyclopedia's articles (src/data/eb1911, public domain), vendored libraries, dependency lock files and fixtures copied from books. Only scope \"all\" is scanned in them.",
+    "_about": "Paths, as globs, whose words are not the project's to change: public-domain books, the day's picks on /today/ (data/daily: each pick's title, its name where it is named by its own words, and how it opens, all taken from the texts as written), the books' descriptions from their Standard Ebooks editions (CC0), stories, speeches, songs, rhymes, tongue twisters, self-talk lines, poems, parables, quotes (and the files of the authors' pages, which carry each author's first quotes; their notes are checked in src/_data/authorNotes.json) and idioms, word lists' own words, the 1911 encyclopedia's articles (src/data/eb1911, public domain), vendored libraries, dependency lock files and fixtures copied from books. Only scope \"all\" is scanned in them.",
     "repo": [
       "src/data/**",
       "src/_data/bookDescriptions.json",
@@ -118,6 +118,7 @@
       "notes/quotes-wikiquote.md"
     ],
     "site": [
+      "data/daily/**",
       "data/books/**",
       "data/authors/*.json",
       "data/stories/**",

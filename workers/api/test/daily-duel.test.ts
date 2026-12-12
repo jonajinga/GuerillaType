@@ -138,6 +138,15 @@ describe("choosing an opponent", () => {
     const me = await signIn();
     const p = await (await call("GET", "/duels/daily?peek=1", me.h)).json<any>();
     expect(p).toMatchObject({ day: day(), typed: false, chosen: false });
+    expect(p.none).toBeUndefined();
+    expect(p.won).toBeUndefined();
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM daily_duels").first<any>()).n).toBe(0);
+  });
+
+  it("peeks at nobody to race, and still writes nothing", async () => {
+    const me = await signIn();
+    const p = await (await call("GET", "/duels/daily?peek=1", me.h)).json<any>();
+    expect(p).toMatchObject({ day: day(), typed: false, chosen: false, none: true });
     expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM daily_duels").first<any>()).n).toBe(0);
   });
 
@@ -190,6 +199,10 @@ describe("typing it", () => {
     const again = await ask(me, 60);
     expect(again).toMatchObject({ typed: true, me: { won: true } });
     expect(again.opponent.handle).toBe(opp.u.handle);
+    /* A peek says how it ended, and names nobody. */
+    const p = await (await call("GET", "/duels/daily?peek=1", me.h)).json<any>();
+    expect(p).toMatchObject({ typed: true, chosen: true, won: true, tie: false });
+    expect(p.opponent).toBeUndefined();
   });
 
   it("is lost to a faster opponent, and a tie within half a point is not a win", async () => {
@@ -198,6 +211,7 @@ describe("typing it", () => {
     await ask(me, 60);
     const d = await (await call("POST", "/duels/daily/run", me.h, { log: mine(slow) })).json<any>();
     expect(d.me.won).toBe(false);
+    expect(await (await call("GET", "/duels/daily?peek=1", me.h)).json<any>()).toMatchObject({ typed: true, won: false, tie: false });
     expect(d.me.tie).toBe(false);
     /* A tie: the opponent's own speed is set to the run's, to a tenth. */
     const tie = await signIn();

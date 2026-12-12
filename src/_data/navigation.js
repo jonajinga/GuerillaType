@@ -204,7 +204,7 @@ const sections = [
              (plans/dialogue.md, DL2), as the Library's Dialogue does: one
              label, one place. The mode stays on the mode bar. */
           { label: "Dialogue", href: "/dialogue/", panel: "Ways to type", at: 4, icon: "message-square-quote", big: 4, keywords: "dialogue conversation conversations exchanges spoken lines speech said characters books stories" },
-          { label: "Your texts", href: "/custom/", panel: "Ways to type", at: 1, icon: "file-plus", big: 3, keywords: "paste upload file chapter your own text" },
+          { label: "Your texts", href: "/texts/", panel: "Ways to type", at: 1, icon: "file-plus", big: 3, keywords: "paste upload file chapter your own text" },
         ],
       },
       {
@@ -1074,7 +1074,7 @@ function parentOf(url) {
    2026); a page of no section (the guide, the legal pages) opens The
    site, and a page of You's opens none. */
 const DIRECTORY = [
-  { id: "practice", label: "Practice", section: ["practice"], items: [["/"], ["/practice/?mode=quote&quote=daily"], ["/custom/"], ["/dialogue/"], ["/modes/"]] },
+  { id: "practice", label: "Practice", section: ["practice"], items: [["/"], ["/practice/?mode=quote&quote=daily"], ["/texts/"], ["/dialogue/"], ["/modes/"]] },
   { id: "play", label: ACCOUNTS ? "Play and Compete" : "Play", section: ["play", "compete"], items: [["/games/", "Games"], ...(ACCOUNTS ? [["/ranked/"], ["/leaderboards/"], ["/leagues/"]] : [])] },
   { id: "library", label: "Library", section: ["library"], items: [["/library/"], ["/stories/"], ["/quotes/"], ["/poetry/"], ["/shelves/"]] },
   { id: "learn", label: "Learn", section: ["learn"], items: [["/lessons/", "Lessons"], ["/lessons/?view=training"], ["/drills/", "Drills"], ["/challenges/", "Challenges"]] },

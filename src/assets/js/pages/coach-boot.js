@@ -93,6 +93,15 @@ function paintLast(root, c, unit, now) {
   wrap.hidden = false;
 }
 
+/* What the page last drew, for anything that works on the same page (the
+   build with accounts adds a part of its own): the engine's answer, the
+   profile with this week's plan, and the unit. Announced after each
+   paint. */
+function announce(r, view, unit, now) {
+  window.gtCoach = { r, view, unit, now };
+  document.dispatchEvent(new CustomEvent("gt:coach-painted"));
+}
+
 /* `change`: { aim } when the person chose a new aim, { remake: true } for
    Make a new plan; otherwise the page only reads, and makes this week's
    plan if it is the first visit of the week. */
@@ -135,6 +144,7 @@ export function paintCoach(root = document, profile = getActive(), change = null
     wrap.hidden = true;
     list.innerHTML = "";
     hideCoach();
+    announce(null, view, unit, now);
     return r;
   }
   const open = new Set([...list.querySelectorAll("details[open]")].map((d) => d.dataset.finding));
@@ -150,6 +160,7 @@ export function paintCoach(root = document, profile = getActive(), change = null
     paintWeek(root, c, view, now);
     paintLast(root, c, unit, now);
   } else hideCoach();
+  announce(r, view, unit, now);
   return r;
 }
 

@@ -110,7 +110,7 @@ const ICONS = {
    plain sentence each, true in both builds. */
 const TIPS = {
   "/": "The typing test, by time, by words, or a quote.",
-  "/custom/": "Paste or upload a text of your own and type it.",
+  "/texts/": "Paste or upload a text of your own and type it.",
   "/dialogue/": "Spoken lines from the books and stories.",
   "/endurance/": "Long runs with a split for every minute.",
   "/dictation/": "The device reads, and you type what you hear.",
@@ -233,7 +233,7 @@ const pages = [];
         row("Zen", "/practice/?mode=zen", "infinity", "No timer and no end. Type until you stop."),
       ], quick("practice")),
       group("other", "Ways to type", [
-        nav("practice", "/custom/"),
+        nav("practice", "/texts/"),
         nav("practice", "/dialogue/"),
         nav("practice", "/endurance/"),
         nav("practice", "/dictation/"),
@@ -341,7 +341,7 @@ if (ACCOUNTS) {
       group("yours", "Yours", [
         nav("you", "/highlights/"),
         nav("you", "/you/collections/"),
-        nav("practice", "/custom/"),
+        nav("practice", "/texts/"),
         ACCOUNTS ? nav("you", "/you/books/") : null,
         row("Reading settings", "/settings/reading/", "book-open", "The reader, highlights, and notes."),
       ]),

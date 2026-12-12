@@ -36,7 +36,7 @@ const LIST = [
   { id: "a-2027-02-01-board", start: "2027-02-01", end: "2027-02-07", text: "Have an idea for the site? Post it on the board, and vote on others.", href: "/board/", label: "The board" },
   { id: "a-2027-02-08-poems", start: "2027-02-08", end: "2027-02-14", text: "Love poems for the week of Valentine's Day, from Shakespeare to Browning.", href: "/poetry/", label: "Poetry" },
   { id: "a-2027-02-15-duels", start: "2027-02-15", end: "2027-02-21", text: "Challenge a friend to a duel: the same text, and the faster typist wins.", href: "/you/friends/", label: "Friends", accounts: true },
-  { id: "a-2027-02-22-your-texts", start: "2027-02-22", end: "2027-02-28", text: "Practice on your own words: paste a text, or import a file, in Your texts.", href: "/custom/", label: "Your texts" },
+  { id: "a-2027-02-22-your-texts", start: "2027-02-22", end: "2027-02-28", text: "Practice on your own words: paste a text, or import a file, in Your texts.", href: "/texts/", label: "Your texts" },
   { id: "a-2027-03-01-languages", start: "2027-03-01", end: "2027-03-07", text: "Learning a language? Type its common words to learn them by hand.", href: "/wordlists/", label: "Word lists" },
   { id: "a-2027-03-08-speeches", start: "2027-03-08", end: "2027-03-14", text: "Type the great speeches, word for word, from Lincoln to Douglass.", href: "/speeches/", label: "Speeches" },
   { id: "a-2027-03-15-drills", start: "2027-03-15", end: "2027-03-21", text: "Short drills for the keys that slow you down.", href: "/drills/", label: "Drills" },
