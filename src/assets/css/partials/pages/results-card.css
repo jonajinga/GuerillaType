@@ -121,9 +121,9 @@
    Its buttons stay dimmed while the card's guard holds (practice-boot.js,
    cardGuarded) and wake when keys still being typed can no longer land
    on them. */
-#tt-results:not([hidden]){animation:results-arrive 320ms cubic-bezier(.2,.7,.2,1) both}
-@keyframes results-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-#tt-results :is(.results__actions, .results__more){transition:opacity 200ms ease-out}
+#tt-results:not([hidden]){animation:results-arrive var(--t-enter) var(--ease-spring) both}
+@keyframes results-arrive{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#tt-results :is(.results__actions, .results__more){transition:opacity var(--t-enter) var(--ease)}
 #tt-results[data-guard] :is(.results__actions, .results__more){opacity:.45}
 #tt-results[data-guard] :is(a[href], button, summary, input, select, label, [role='button'], [role='tab']){pointer-events:none}
 
