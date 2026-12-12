@@ -27,7 +27,7 @@
 
 import { getActive } from "../profiles.js";
 import { mount as mountDepot } from "./depot.js";
-import { THINGS, PLACES, OUTSIDE, KINDS, STYLES, STEPS, PREFIX, GRADE_NAMES, NEED_NAMES, FRAMES, FREE_FRAME, priceOfKey, ownsThing, ownsKind, ownsStyle, ownsFrame, stepOf, placesOf, thingById, kindOf, styleOf, artOf, petOfThing, petLookOf, homeById, PET_PLACE } from "../engine/quarters.js";
+import { THINGS, PLACES, OUTSIDE, KINDS, STYLES, STEPS, PREFIX, GRADE_NAMES, NEED_NAMES, FRAMES, FREE_FRAME, priceOfKey, ownsThing, ownedThings, ownsKind, ownsStyle, ownsFrame, stepOf, placesOf, thingById, kindOf, styleOf, artOf, petOfThing, petLookOf, homeById, PET_PLACE } from "../engine/quarters.js";
 import { countryWorn } from "../engine/depot.js";
 import { buyQuartersThing, buyQuartersLook, buyQuartersFrame, chooseKind, chooseStyle, chooseArt, placeThing, myKeyboards, clearPlacedKey } from "../social/my-quarters.js";
 import { mySellable } from "../social/my-outfit.js";
@@ -69,7 +69,7 @@ export function shelfOf(legacy) {
 
 /* What a shelf holds for this profile: { key, id, name, grade, mine,
    earn, what, step, line }. `key` is what depot.bought keeps after q:. */
-export function entriesOf(slot, p) {
+export function entriesOf(slot, p, things = new Set(ownedThings(p))) {
   const step = Math.max(1, stepOf(p));
   if (slot === "q-kinds") {
     return [
@@ -85,14 +85,14 @@ export function entriesOf(slot, p) {
     const pl = [...PLACES, ...OUTSIDE].find((x) => x.id === place) || { name: "Pet's bed" };
     for (const t of THINGS.filter((x) => x.place === place)) {
       const a = petOfThing(t.id);
-      out.push({ key: t.id, id: t.id, name: t.name, grade: t.grade, ...(t.earn ? { earn: t.earn } : {}), mine: ownsThing(p, t.id), what: t.kind === "home" ? "home" : "thing", place,
+      out.push({ key: t.id, id: t.id, name: t.name, grade: t.grade, ...(t.earn ? { earn: t.earn } : {}), mine: things.has(t.id), what: t.kind === "home" ? "home" : "thing", place,
         line: a ? `${a.line} Lives in ${low(a.lives)}.` : t.kind === "home" ? `A bed or home for ${t.home === "bamboo" || t.home === "ring" ? "a parrot" : "a dog, a cat, a tortoise, a panther cub or a gorilla pup"}. Choose it under Your pet.` : `For the ${low(pl.name)} place.` });
     }
   }
   return out;
 }
 /* Everything, for a link to one card. */
-export const allEntries = (p) => SECTIONS.flatMap((s) => entriesOf(s.slot, p).map((e) => ({ ...e, slot: s.slot })));
+export const allEntries = (p) => { const things = new Set(ownedThings(p)); return SECTIONS.flatMap((s) => entriesOf(s.slot, p, things).map((e) => ({ ...e, slot: s.slot }))); };
 export function findEntry(key, p = getActive()) { return allEntries(p).find((e) => e.key === key) || null; }
 /* A quarters thing or frame by its key ("q:desk-mug", release 302, WQ5),
    for the Trading Post: its entry (name, grade, where it goes, the shelf
@@ -283,8 +283,9 @@ export function mountQuarters(ctx) {
   if (!sheetCore()) return null;
   /* The shelves, for panels/depot.js to draw as it draws the gear's. */
   function sections(p) {
+    const things = new Set(ownedThings(p));
     return SECTIONS.map((s) => {
-      const all = entriesOf(s.slot, p);
+      const all = entriesOf(s.slot, p, things);
       const sale = all.filter((e) => !e.earn);
       const fresh = sale.filter((e) => !e.mine);
       const later = all.filter((e) => !e.mine && e.earn);
