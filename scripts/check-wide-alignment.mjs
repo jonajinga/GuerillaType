@@ -54,7 +54,7 @@ const PAGES = [
   /* Play's page is Games itself since release 375. */
   ["games", "/games/"],
   ["you", "/menu/you/"],
-  ["depot", "/you/depot/"],
+  ["depot", "/you/shop/"],
   ["guide", "/guide/"],
   ["guide-all", GUIDE_ALL],
   ["changelog", "/changelog/"],

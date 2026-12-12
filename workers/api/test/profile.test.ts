@@ -417,7 +417,7 @@ describe("public profile: the pet (release 308, WQ9)", () => {
     expect(q.pet!.home).not.toBe("tank");
     expect(q.pet!.coat).not.toBe("plaid");
   });
-  it("has no pet part with no pet in the place, and none when Show my quarters is off", () => {
+  it("has no pet part with no pet in the place, and none when Show my room is off", () => {
     expect(pet({ shelf: "shelf-brass" }, { name: "Pepper" })!.pet).toBeUndefined();
     expect(pet({ pet: "pet-dog" }, { name: "Pepper" })!.pet).toBeUndefined();
     expect(pet({ pet: "animal-cat" }, { name: "Pepper" }, false)).toBeUndefined();

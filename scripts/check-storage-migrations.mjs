@@ -816,7 +816,7 @@ console.log("\n## L. Schema 9: a collection holds any of the site's texts, and q
 }
 
 /* ------------------------------------------------------------------ */
-console.log("\n## M. Schema 10: your quarters start fresh (plans/back-to-2d.md, section 4)");
+console.log("\n## M. Schema 10: your room start fresh (plans/back-to-2d.md, section 4)");
 {
   const { QUARTERS_PLACE_IDS, DROPPED_PARTS, freshQuarters } = await mod("src/assets/js/engine/pref-depth.js");
   const { PLACES, OUTSIDE } = await mod("src/assets/js/engine/quarters.js");

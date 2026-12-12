@@ -1,4 +1,4 @@
-/* Your quarters, /you/quarters/ (src/you-quarters.njk; plans/quarters.md,
+/* Your quarters, /you/room/ (src/you-quarters.njk; plans/quarters.md,
    phases Q1, Q2 and QW1). Both builds.
 
    The scene is the page (QW1; the owner, November 29, 2026): your
@@ -140,7 +140,7 @@ function roomLabel(kind, step, places, art = null, state = null) {
   const bests = state ? state.bests.slice(0, free).map((b) => ` ${b.line}`).join("") : "";
   const ribbon = state && state.reading && n >= FIXED_FROM.ribbon ? ` ${readingLine(state.reading)}` : "";
   const pet = petWords ? ` Your pet: ${petWords}.` : "";
-  return `Your quarters, the ${stepName(kind, n)}.${what}${things.length ? ` In it: ${things.join(", ")}.` : ""}${pet}${hung}${days}${mission}${bests}${ribbon}`;
+  return `Your room, the ${stepName(kind, n)}.${what}${things.length ? ` In it: ${things.join(", ")}.` : ""}${pet}${hung}${days}${mission}${bests}${ribbon}`;
 }
 
 /* ---- the scene ----
@@ -312,7 +312,7 @@ function drawOutside(p, kind, step, places, values, nx, bal) {
   const names = OUTSIDE.filter((pl) => places[pl.id]).map((pl) => lower(nameOf(pl.id, places[pl.id])));
   const here = style ? style.name : stepName(kind, sn);
   const hour = sky ? `, ${sky.words((artKind(kind.id).scene || {}).ground)}` : "";
-  const label = `Your quarters from outside: the ${here}${names.length ? `, with ${names.join(", ")}` : ""}${nx ? `, and scaffolding for the ${stepName(kind, nx.step.n)} beside it` : ""}${hour}.`;
+  const label = `Your room from outside: the ${here}${names.length ? `, with ${names.join(", ")}` : ""}${nx ? `, and scaffolding for the ${stepName(kind, nx.step.n)} beside it` : ""}${hour}.`;
   const band = bandOf(p);
   const fill = nx ? ((nx.coins ? Math.min(1, bal / nx.coins) : 1) + nx.needs.filter((x) => x.done).length) / (1 + nx.needs.length) : 0;
   /* Drawn again only when something it shows has changed: the same words, places and scaffolding are the same outside. */
@@ -661,7 +661,7 @@ function cardHtml(e, group) {
       + `${pic}<span class="qcard__check">${icon("check")}</span></span><span class="qcard__name">${htmlEscape(e.name)}</span></label>`;
   }
   const badge = e.earn ? `<span class="qcard__badge">${icon("award")}</span>` : `<span class="qcard__badge">${coin()}<span>${n(e.price)}</span></span>`;
-  const label = e.earn ? `${e.name}, earned with ${NEED_NAMES[e.earn] || "an achievement"}` : `${e.name}, ${GRADE[e.grade]}, ${n(e.price)} GuerillaCoin in the Supply Depot`;
+  const label = e.earn ? `${e.name}, earned with ${NEED_NAMES[e.earn] || "an achievement"}` : `${e.name}, ${GRADE[e.grade]}, ${n(e.price)} GuerillaCoin in the Shop`;
   return `<button type="button" class="qcard is-locked" data-q-see="${htmlEscape(e.key)}" aria-label="${htmlEscape(label)}">`
     + `${pic}${badge}<span class="qcard__lock">${icon("lock")}</span></span><span class="qcard__name">${htmlEscape(e.name)}</span></button>`;
 }
@@ -704,7 +704,7 @@ function paintSheet(place) {
   if (isFlag) {
     const have = ownedIds(p).some((id) => /^flag-cc-[a-z]{2}$/.test(id));
     lead = cc ? `Your flag is ${htmlEscape(flagOfText(cc))}, the one you wear in your picture.`
-      : `Wear a country flag in your picture and it flies here. ${have ? `<a href="/you/cache/">Your cache</a> holds the flags you own.` : `<a href="/you/depot/#depot-sec-flag">The Supply Depot</a> sells them.`}`;
+      : `Wear a country flag in your picture and it flies here. ${have ? `<a href="/you/items/">Your items</a> holds the flags you own.` : `<a href="/you/shop/#depot-sec-flag">The Shop</a> sells them.`}`;
   }
   sheet.querySelector("[data-quarters-sheet-lead]").innerHTML = [where, lead].filter(Boolean).join(" ");
   /* Pressing the trophy shelf or the library still opens the sheet that
@@ -718,7 +718,7 @@ function paintSheet(place) {
     : isKey ? `<a class="btn qsheet__go" href="/keyboard/">Build your keyboard</a>`
     : rd ? `<a class="btn qsheet__go" href="${htmlEscape(rd.href)}">Open your book at your place</a>` : "";
   sheet.querySelector("[data-quarters-sheet-foot]").innerHTML = (sale.length
-    ? `<a class="btn${mine.length ? "" : " btn--primary"} qsheet__shop" href="/you/depot/#depot-sec-q-${place}">Shop ${SHOP[place] || "more"} in the Supply Depot</a>`
+    ? `<a class="btn${mine.length ? "" : " btn--primary"} qsheet__shop" href="/you/shop/#depot-sec-q-${place}">Get ${SHOP[place] || "more"} in the Shop</a>`
     : "") + go;
 }
 /* The spots and rows are drawn again as you choose, so on closing, the
@@ -779,7 +779,7 @@ sheet.addEventListener("change", (e) => {
   if (!r || !sheetPlace) return;
   const ok = placeThing(sheetPlace, r.value || null);
   const pl = [...PLACES, ...OUTSIDE].find((x) => x.id === sheetPlace);
-  const msg = !ok ? "This browser could not save that. Try again." : r.value ? (sheetPlace === "flag" ? `${nameOf(sheetPlace, r.value)} flies beside your quarters.` : `${nameOf(sheetPlace, r.value)} stands in the ${pl.name.toLowerCase()} place.`) : `The ${pl.name.toLowerCase()} place is empty.`;
+  const msg = !ok ? "This browser could not save that. Try again." : r.value ? (sheetPlace === "flag" ? `${nameOf(sheetPlace, r.value)} flies beside your room.` : `${nameOf(sheetPlace, r.value)} stands in the ${pl.name.toLowerCase()} place.`) : `The ${pl.name.toLowerCase()} place is empty.`;
   say(msg);
   sheet.querySelector("[data-quarters-sheet-note]").textContent = msg;
   paint();
@@ -797,7 +797,7 @@ function paintLook(what) {
   const step = Math.max(1, stepOf(p)), band = bandOf(p);
   const isKind = what === "kind";
   document.getElementById("quarters-look-title").textContent = isKind ? "Kind" : `Outside: the ${STEPS[step - 1].name}`;
-  look.querySelector("[data-quarters-look-legend]").textContent = isKind ? "How your quarters look" : `The outside of the ${STEPS[step - 1].name}`;
+  look.querySelector("[data-quarters-look-legend]").textContent = isKind ? "How your room looks" : `The outside of the ${STEPS[step - 1].name}`;
   const list = isKind ? KIND_LIST : [{ id: "", name: "As built", grade: "free", step }, ...STYLE_LIST.filter((x) => x.step === step)];
   const here = isKind ? kindOf(p).id : (styleOf(p, step) || { id: "" }).id;
   const entries = list.map((x) => {
@@ -848,7 +848,7 @@ function paintArt(full) {
   entries.sort((a, b) => (a.mine === b.mine ? 0 : a.mine ? -1 : 1));
   fillGrid(artSheet, artSheet.querySelector("[data-quarters-art-frames]"), entries, "quarters-frame");
   artSheet.querySelector("[data-quarters-art-shop]").innerHTML = entries.some((e) => !e.mine)
-    ? `<a class="btn qsheet__shop" href="/you/depot/#depot-sec-q-art">Shop frames in the Supply Depot</a>` : "";
+    ? `<a class="btn qsheet__shop" href="/you/shop/#depot-sec-q-art">Get frames in the Shop</a>` : "";
   const fname = frameById(art.frame).name;
   artSheet.querySelector("[data-quarters-art-frame-name]").textContent = fname;
   artSheet.querySelector("[data-quarters-art-frame-swatch]").innerHTML = `<svg viewBox="4 6 40 36" width="32" height="29" aria-hidden="true" focusable="false">${framePreview(art.frame)}</svg>`;
@@ -971,7 +971,7 @@ function paintPet() {
   petDlg.querySelector("[data-quarters-pet-fields]").innerHTML = fields.join("");
   if (was) { const f = petDlg.querySelector(`[data-pet-field="${was}"]`); if (f) f.focus({ preventScroll: true }); }
   const more = PET_ANIMALS.some((x) => !owned.includes(x.id));
-  petDlg.querySelector("[data-quarters-pet-foot]").innerHTML = more ? `<a class="btn qsheet__shop" href="/you/depot/#depot-sec-q-pets">Shop pets and homes in the Supply Depot</a>` : "";
+  petDlg.querySelector("[data-quarters-pet-foot]").innerHTML = more ? `<a class="btn qsheet__shop" href="/you/shop/#depot-sec-q-pets">Get pets and homes in the Shop</a>` : "";
 }
 petDlg.addEventListener("change", (e) => {
   const f = e.target.closest("[data-pet-field]");
@@ -1046,7 +1046,7 @@ function openDetail(d, key) {
     name: e.name, grade: e.earn ? "" : GRADE[e.grade], price: e.earn ? null : e.price,
     priceText: e.earn ? `Earned with ${NEED_NAMES[e.earn] || "an achievement"}` : "",
     where: e.line || "", state: "Not yours yet", pic: e.pic, wide: !!e.scene,
-    buttons: [e.earn ? { label: "See achievements", href: "/stats/#achievements" } : { label: "Get it in the Supply Depot", href: `/you/depot/#item-q-${e.key}` }],
+    buttons: [e.earn ? { label: "See achievements", href: "/stats/#achievements" } : { label: "Get it in the Shop", href: `/you/shop/#item-q-${e.key}` }],
   });
 }
 for (const d of [sheet, look, artSheet]) {
@@ -1061,7 +1061,7 @@ look.addEventListener("change", (e) => {
   const p = getActive(), step = Math.max(1, stepOf(p));
   const ok = lookWhat === "kind" ? chooseKind(r.value) : chooseStyle(step, r.value || null);
   const name = lookWhat === "kind" ? (KIND_LIST.find((k) => k.id === r.value) || {}).name : r.value ? (STYLE_LIST.find((s) => s.id === r.value) || {}).name : "the look it came with";
-  const msg = !ok ? "This browser could not save that. Try again." : lookWhat === "kind" ? `Your quarters are the ${name} now, every step kept.` : `Outside: ${name}.`;
+  const msg = !ok ? "This browser could not save that. Try again." : lookWhat === "kind" ? `Your room is the ${name} now, every step kept.` : `Outside: ${name}.`;
   say(msg);
   look.querySelector("[data-quarters-look-note]").textContent = msg;
   paint();

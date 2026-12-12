@@ -106,7 +106,7 @@ function roomWords({ kind, step, st, o }, { handle = "", art = null, keyboard = 
   const petNow = o.pet && step >= (PET_FROM[o.pet.slot] || 1) && pet.name ? ` ${pet.name}, the ${pet.kind}, is ${pet.asleep ? "asleep" : "awake"}.` : "";
   const onDesk = o.keyboard && step >= 3 && keyboard.name ? ` On the desk: ${keyboard.name.replace(/^./, (c) => c.toLowerCase())}.` : "";
   const bestsDrawn = o.bests && o.bests.length && step >= 2 ? o.bests.slice(0, Math.max(0, st.trophies - o.trophies)).map((b) => b.line).join(" ") : "";
-  return `${handle ? `${handle}'s quarters` : "Quarters"}, the ${name}${kind.id === "field" ? "" : `, ${kind.name}`}.${things.length ? ` In it: ${things.join(", ")}.` : ""}${petNow}${hung}${onDesk}${o.calendar ? ` ${calendarName(o.calendar)}` : ""}${bestsDrawn ? ` ${bestsDrawn}` : ""}`;
+  return `${handle ? `${handle}'s room` : "Room"}, the ${name}${kind.id === "field" ? "" : `, ${kind.name}`}.${things.length ? ` In it: ${things.join(", ")}.` : ""}${petNow}${hung}${onDesk}${o.calendar ? ` ${calendarName(o.calendar)}` : ""}${bestsDrawn ? ` ${bestsDrawn}` : ""}`;
 }
 
 /* What the summary carries for the room beyond its places, made whole again here, for the profile (pages/u-boot.js): the
@@ -183,7 +183,7 @@ export function publicOutside(q, { pic = "", handle = "" } = {}) {
   const band = bandOf(pic);
   const here = style && style.step === step ? style.name : stepName(kind, step);
   const names = OUTSIDE.filter((pl) => places[pl.id]).map((pl) => (pl.id === "flag" ? flagOfText(places.flag.slice(8)) : thingById(places[pl.id]).name.replace(/^./, (c) => c.toLowerCase())));
-  const label = `${handle ? `${handle}'s quarters` : "Quarters"} from outside: the ${here}${names.length ? `, with ${names.join(", ")}` : ""}.`;
+  const label = `${handle ? `${handle}'s room` : "Room"} from outside: the ${here}${names.length ? `, with ${names.join(", ")}` : ""}.`;
   const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
   const geo = outsideSpots(art, step, { band, places });
   const e = geo.spots.find((x) => x.id === "enter");

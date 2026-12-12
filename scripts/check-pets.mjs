@@ -21,7 +21,7 @@
      E. The site's own drawing code loads and draws every pet, home and
         coat in light and dark: no console error, no drawing empty, the
         ink differs from the paper in each theme.
-     F. /you/quarters/ at the Hut: the first pet is chosen from a card
+     F. /you/room/ at the Hut: the first pet is chosen from a card
         and a name, kept, shown in the room's words and in the list, and
         its looks are changed from lists and kept.
 
@@ -178,7 +178,7 @@ await KIT.loadMark?.();
 }
 
 /* ---------------------------------------------------------------- E-F */
-const built = existsSync(join(SITE, "you/quarters/index.html"));
+const built = existsSync(join(SITE, "you/room/index.html"));
 if (B && built) {
   console.log("\n## E to F. In a browser");
   const { chromium } = await import("./lib/gate-browser.mjs");
@@ -212,7 +212,7 @@ if (B && built) {
 
   /* E. The site's own drawing code, every pet, home and coat, both themes. */
   for (const theme of ["light", "dark"]) {
-    const { ctx, p } = await open("/you/quarters/", { theme });
+    const { ctx, p } = await open("/you/room/", { theme });
     const r = await p.evaluate(async () => {
       const D = await import("/assets/js/pets/draw.js");
       await D.loadPetArt();
@@ -248,7 +248,7 @@ if (B && built) {
 
   /* F. Choosing the first pet, naming it, and changing its looks. */
   for (const theme of ["light", "dark"]) {
-    const { ctx, p } = await open("/you/quarters/", { theme, seed: { own: ["q:step-2"] } });
+    const { ctx, p } = await open("/you/room/", { theme, seed: { own: ["q:step-2"] } });
     await p.waitForSelector(".quarters-room__svg", { state: "attached", timeout: 10000 }).catch(() => {});
     const first = p.locator("[data-quarters-first-open]").first();
     chk(await first.count() > 0, `${theme}: at the Hut with no pet, Choose your first pet is offered`);
@@ -289,7 +289,7 @@ if (B && built) {
   }
   /* An earned pet and the Hut already built. */
   {
-    const { ctx, p } = await open("/you/quarters/", { seed: { own: ["q:step-2", "q:step-3"], achievements: ["days-10", "wpm-100"] } });
+    const { ctx, p } = await open("/you/room/", { seed: { own: ["q:step-2", "q:step-3"], achievements: ["days-10", "wpm-100"] } });
     await p.waitForSelector(".quarters-room__svg", { state: "attached", timeout: 10000 }).catch(() => {});
     const own = await p.evaluate(async () => { const Q = await import("/assets/js/engine/quarters.js"); const m = await import("/assets/js/profiles.js"); return { owned: Q.petsOwned(m.getActive()), due: Q.firstPetDue(m.getActive()) }; });
     chk(own.owned.join() === "panther" && own.due, "Triple digits brings the panther with no purchase, and the first pet is still free to choose", JSON.stringify(own));

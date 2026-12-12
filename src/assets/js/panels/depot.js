@@ -1,4 +1,4 @@
-/* The Supply Depot, /you/depot/ (src/you-depot.njk; plans/guerrilla-
+/* The Supply Depot, /you/shop/ (src/you-depot.njk; plans/guerrilla-
    theme.md, items 5 and 6; made again in release 196 by the Depot
    redesign board, the owner's answers B1 to B24 of November 24, 2026,
    notes/decisions-2026-11-24.md). Both builds.
@@ -221,7 +221,7 @@ function paintSections(p) {
   if (kcat && keyboards) kcat.innerHTML = groupHtml("Keyboards", keyboards.sections(p).map((s) => sectionHtml({ ...s, cards: s.shown.map(keyboards.cardHtml).join(""), later: s.later.map(keyboards.laterHtml).join("") })).join(""));
   /* Quarters, the other part of the switch (pages/depot-quarters.js). */
   const qcat = q("[data-depot-quarters]");
-  if (qcat && quarters) qcat.innerHTML = groupHtml("Quarters", quarters.sections(p).map((s) => sectionHtml({ ...s, cards: s.shown.map(quarters.cardHtml).join(""), later: s.later.map(quarters.laterHtml).join("") })).join(""));
+  if (qcat && quarters) qcat.innerHTML = groupHtml("Room", quarters.sections(p).map((s) => sectionHtml({ ...s, cards: s.shown.map(quarters.cardHtml).join(""), later: s.later.map(quarters.laterHtml).join("") })).join(""));
   for (const d of root.querySelectorAll(".depot-sec[open]")) if (!d.closest("[hidden]")) fillSection(d);
   if (hadKey) { const again = root.querySelector(hadKey); if (again) again.focus(); }
 }
@@ -474,7 +474,7 @@ function wireSheet() {
 /* ---- Quarters (plans/quarters.md; the owner, November 29, 2026) ----
    Things, kinds and styles for your quarters, in sections of their own
    under the Gear (pages/depot-quarters.js); a link to one of them, such
-   as /you/depot/#depot-sec-q-kind from Your quarters, opens it. */
+   as /you/shop/#depot-sec-q-kind from Your quarters, opens it. */
 const mountQuartersHere = () => mountQuarters({
   signal: scope.signal,
   balanceNow, purse: () => purse, loadSync, say, mark,
@@ -520,18 +520,18 @@ function ownedAddress(hash) {
   const m = /^#item-([a-z0-9-]+)$/.exec(hash);
   if (!m) return "";
   const id = m[1], p = getActive();
-  if (id.startsWith("q-")) { const e = findQuartersEntry(id.slice(2), p); return e && e.mine ? `/you/cache/#${id}` : ""; }
-  if (id.startsWith("keyboard-")) { const e = findKeyboardEntry(id, p); return e && e.mine ? `/you/cache/#${id}` : ""; }
-  return owns(p, id) ? `/you/cache/#${id}` : "";
+  if (id.startsWith("q-")) { const e = findQuartersEntry(id.slice(2), p); return e && e.mine ? `/you/items/#${id}` : ""; }
+  if (id.startsWith("keyboard-")) { const e = findKeyboardEntry(id, p); return e && e.mine ? `/you/items/#${id}` : ""; }
+  return owns(p, id) ? `/you/items/#${id}` : "";
 }
 function openFromHash(hash) {
-  const mineAt = location.pathname.startsWith("/you/depot") ? ownedAddress(hash) : "";
+  const mineAt = location.pathname.startsWith("/you/shop") ? ownedAddress(hash) : "";
   if (mineAt) { location.replace(mineAt); return; }
   const want = partOfHash(hash);
   if (want && want !== part) setPart(want);
-  /* A card of its own, as /you/depot/#item-q-kind-tree from a quarters
+  /* A card of its own, as /you/shop/#item-q-kind-tree from a quarters
      card not yet yours (release 230), or a gear item's, as
-     /you/depot/#item-band-woodland from the list of coins earned and
+     /you/shop/#item-band-woodland from the list of coins earned and
      spent (release 349): its shelf opens, and the card comes into view
      with the focus on it. */
   const card = /^#item-[a-z0-9-]+$/.test(hash) ? document.getElementById(hash.slice(1)) : null;

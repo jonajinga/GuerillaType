@@ -252,5 +252,5 @@ export function dispatchText(what, by, item) {
   if (what === "offer") return `${who} made an offer for your ${name}.`;
   if (what === "counter") return `${who} countered your offer for the ${name}.`;
   if (what === "done") return `Your trade with ${who} for the ${name} is done.`;
-  return "Something new at the Trading Post.";
+  return "Something new in Trades.";
 }

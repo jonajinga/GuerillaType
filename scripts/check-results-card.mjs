@@ -941,7 +941,7 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
    and under the fireworks, neither starting the other over (the owner,
    December 5, 2026). A slow run, then a quicker one that beats it, with
    the effect worn and the fireworks allowed under the browser's driver. */
-console.log("\nP. the personal best's own line, and the Depot effect");
+console.log("\nP. the personal best's own line, and the Shop effect");
 for (const [w, theme] of [[320, "light"], [360, "light"], [390, "light"], [390, "dark"], [768, "light"], [1280, "light"], [1280, "dark"], [1440, "light"]]) {
   const phone = w < 640;
   const tag = `${w}px ${theme}`;

@@ -1,4 +1,4 @@
-/* The Cache, /you/cache/ (src/you-cache.njk; plans/guerrilla-theme.md,
+/* The Cache, /you/items/ (src/you-cache.njk; plans/guerrilla-theme.md,
    "Outfitting, kits and holidays"). Both builds.
 
    Your picture large, wearing what you chose, with the gear counted

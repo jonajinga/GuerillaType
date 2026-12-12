@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 453: Plainer names (2026-12-12)
+
+Release five of plans/back-to-2d.md. The owner, December 11, 2026: Quarters becomes "Your room", Your cache "Your items", the Supply Depot "Shop" and the Trading Post "Trades"; Missions keeps its name. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- The four pages answer at `/you/room/`, `/you/items/`, `/you/shop/` and `/you/trades/`. `src/_redirects` sends each old `/you/` address there with a 301, and the town's addresses to the new ones; a fragment such as `#item-...` rides along. `check-menu-coverage.mjs` reads the redirects and fails if an old address has no line or a new page is missing.
+- The names changed in every sentence a visitor reads: pages, menus, sheets, messages, the guide, the privacy page and the account service's error strings. Older What's new entries keep their words.
+- Code names and stored keys are as they were (`depot.bought`, `preferences.quarters`, `tt:thing-part`, the file names, the gates' names), so nothing owned or saved moves.
+- Search: `searchSynonyms.js` pairs each old name with its new one, and the menu's keywords hold both; `check-search.mjs` has a new section O that looks each place up by both names.
+- Left as they are, for the owner to decide: the kinds of home named "Field quarters", "Field headquarters", "Bunker headquarters" and "Lighthouse headquarters", which are names of things people own.
+
 ## Release 452: GuerillaTown closes (2026-12-12)
 
 Release four of plans/back-to-2d.md. The owner, December 11, 2026: "Get rid of the walking gorilla entirely as well as town ... Remove the 3D code entirely." No switch and no dormant copy is kept; git holds the last tree with it at main's 59b0dad75. Placeholder number, set at ship.

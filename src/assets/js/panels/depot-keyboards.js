@@ -104,7 +104,7 @@ export function openKeyboard(e, ctx, said = "") {
     sale = mySellable(e.id);
     if (sale.ok && ctx.sell) {
       spec.links.push({ label: `Sell back for ${n(sale.coins)} GuerillaCoin`, act: "sell" });
-      if (withAccounts() && tradable(e.id)) spec.links.push({ label: "List on the Trading Post", href: `/you/trading-post/#list-${e.id}` });
+      if (withAccounts() && tradable(e.id)) spec.links.push({ label: "List in Trades", href: `/you/trades/#list-${e.id}` });
     } else if (!sale.ok && sale.reason === "earned") {
       spec.note = "Earned things are never sold back.";
     } else if (!sale.ok && sale.reason === "cooldown") {
@@ -114,7 +114,7 @@ export function openKeyboard(e, ctx, said = "") {
     spec.state = "Not yours yet";
     if (e.earn) { spec.line = `${e.earn}, never sold.`; spec.buttons.push({ label: "See achievements", href: "/stats/#achievements" }); }
     else if (!forSale(it, new Date())) spec.line = "Not on sale today.";
-    else if (!ctx.buy) spec.buttons.push({ label: "Get it in the Supply Depot", href: `/you/depot/#item-${e.key}` });
+    else if (!ctx.buy) spec.buttons.push({ label: "Get it in the Shop", href: `/you/shop/#item-${e.key}` });
     else if (balance < price) {
       spec.line = `You have ${n(balance)}. Missions, achievements, and supply drops earn more.`;
       spec.buttons.push({ label: "Missions", href: "/you/missions/" });
@@ -129,7 +129,7 @@ export function openKeyboard(e, ctx, said = "") {
       const placed = stateOf(e, getActive()).placed;
       core.show({
         ...spec, state: "Sell it back?", price: null, priceText: "", links: [], note: "",
-        line: `Sell back the ${low(e.name)} for ${n(sale.coins)} GuerillaCoin? It leaves your Cache${placed ? " and your desk" : ""}. Buying it again costs ${n(price)}.`,
+        line: `Sell back the ${low(e.name)} for ${n(sale.coins)} GuerillaCoin? It leaves your items${placed ? " and your desk" : ""}. Buying it again costs ${n(price)}.`,
         buttons: [{ label: "Sell back", act: "sold" }, { label: "Keep it", act: "keep" }], focus: "[data-act=sold]",
       });
       return;
@@ -158,11 +158,11 @@ export function openKeyboard(e, ctx, said = "") {
     try { r = await ctx.buy(it); } finally { busy = false; }
     if (r.ok) {
       /* In the Depot a keyboard bought leaves the shelf: say where it is. */
-      ctx.say(`Bought: the ${low(e.name)}. It is in Your cache.`);
+      ctx.say(`Bought: the ${low(e.name)}. It is in Your items.`);
       if (ctx.changed) await ctx.changed();
       core.show({
-        ...spec, state: "Bought", price: null, priceText: "", note: "", links: [], line: "It is in Your cache.",
-        buttons: [{ label: "Your cache", href: `/you/cache/#${e.key}` }, { label: "Done", act: "done" }],
+        ...spec, state: "Bought", price: null, priceText: "", note: "", links: [], line: "It is in Your items.",
+        buttons: [{ label: "Your items", href: `/you/items/#${e.key}` }, { label: "Done", act: "done" }],
       });
       return;
     }
@@ -216,7 +216,7 @@ export function mountKeyboards(ctx) {
     if (!b || !b.closest("[data-depot-keyboards]")) return;
     const e = findEntry(b.dataset.buyK || b.dataset.seeK);
     /* Something you own is not shown in the Depot: it is in Your cache. */
-    if (e && e.mine) { location.assign(`/you/cache/#${e.key}`); return; }
+    if (e && e.mine) { location.assign(`/you/items/#${e.key}`); return; }
     if (e) openKeyboard(e, sheetCtx);
   }, ctx.signal ? { signal: ctx.signal } : undefined);
   return { sections, cardHtml, laterHtml, fill };

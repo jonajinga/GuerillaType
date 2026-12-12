@@ -179,7 +179,7 @@ if (!accounts) {
       ["How does ranking work on the leaderboards?", /ranking|ranked-runs|rating/],
       ["What are weekly leagues?", /weekly-leagues|leagues/],
       ["How do I earn GuerillaCoin?", /guerillacoin|coin/i],
-      ["What is the Trading Post?", /trading-post/],
+      ["What is Trades?", /trading-post/],
       ["How do XP and levels work?", /xp-and-levels/],
       ["What does zen mode do?", /#zen|practice-modes|readerZen/],
       ["How do I share a run?", /sharing-a-run/],

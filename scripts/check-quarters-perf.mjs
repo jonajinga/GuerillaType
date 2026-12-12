@@ -82,7 +82,7 @@ async function fillAll(page) {
   return picks;
 }
 
-const URL_Q = "/you/quarters/?qtime=23:30&qdate=2026-12-25#inside";
+const URL_Q = "/you/room/?qtime=23:30&qdate=2026-12-25#inside";
 const results = [];
 for (const width of [390, 1280]) {
   const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: "no-preference" });

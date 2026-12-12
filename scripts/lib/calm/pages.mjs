@@ -202,20 +202,20 @@ export const PAGES = [
   /* The Supply Depot and the Cache (plans/guerrilla-theme.md, items 5
      and 6), in both builds, as a new visitor meets them: no coins yet,
      the gear on sale today, and nothing in the Cache. */
-  { slug: "you-depot", url: "/you/depot/", builds: BOTH },
+  { slug: "you-depot", url: "/you/shop/", builds: BOTH },
   /* The workbench (release K3): the keyboard, a line to type on, the
      build's name, one button and the parts' rows closed. */
   { slug: "keyboard", url: "/keyboard/", builds: BOTH },
-  { slug: "you-cache", url: "/you/cache/", builds: BOTH },
+  { slug: "you-cache", url: "/you/items/", builds: BOTH },
   /* Your quarters (plans/quarters.md, Q1), in both builds, as a new
      visitor meets it: before a first run, nothing bought. */
-  { slug: "you-quarters", url: "/you/quarters/", builds: BOTH },
+  { slug: "you-quarters", url: "/you/room/", builds: BOTH },
   /* The inside, opened by its address (#inside): the flat picture of the room. It has its own ceiling, held to the page's
      first screen. */
-  { slug: "you-quarters-inside", url: "/you/quarters/#inside", builds: BOTH },
+  { slug: "you-quarters-inside", url: "/you/room/#inside", builds: BOTH },
   /* The Trading Post (plans/guerrilla-theme.md), with accounts only:
      signed out, the Sign in row, as each account page meets a visitor. */
-  { slug: "you-trading-post", url: "/you/trading-post/", builds: ON },
+  { slug: "you-trading-post", url: "/you/trades/", builds: ON },
   /* Your picture (release 38): the picture page, in both builds. */
   { slug: "you-picture", url: "/you/picture/", builds: BOTH },
   /* Messages (release 46): a row on You in both builds, as a new
@@ -501,14 +501,14 @@ export const STATES = [
      sheet, its terms. */
   { slug: "open-pinned-help", name: "How pins work", url: "/you/pinned/", builds: BOTH, scope: "#pinned-help",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] } } },
-  { slug: "open-depot-help", name: "How GuerillaCoin works", url: "/you/depot/", builds: BOTH, scope: "#depot-help",
+  { slug: "open-depot-help", name: "How GuerillaCoin works", url: "/you/shop/", builds: BOTH, scope: "#depot-help",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='depot-help']", opens: "#depot-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='depot-help']", opens: "#depot-help[open]" }] } } },
-  /* How quarters work: the information button's sheet, one press. */
-  { slug: "open-quarters-help", name: "How quarters work", url: "/you/quarters/", builds: BOTH, scope: "#quarters-help",
+  /* How your room works: the information button's sheet, one press. */
+  { slug: "open-quarters-help", name: "How your room works", url: "/you/room/", builds: BOTH, scope: "#quarters-help",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='quarters-help']", opens: "#quarters-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='quarters-help']", opens: "#quarters-help[open]" }] } } },
   /* Trying on (release 196, the Depot redesign board, B11 to B15): a
      section opened, then a card pressed. */
-  { slug: "open-depot-try", name: "Trying on", url: "/you/depot/", builds: BOTH, scope: "#item-sheet",
+  { slug: "open-depot-try", name: "Trying on", url: "/you/shop/", builds: BOTH, scope: "#item-sheet",
     at: { 390: { depth: 2, steps: [{ press: "#depot-sec-frame > summary", opens: "#depot-sec-frame[open]" }, { press: "#depot-sec-frame [data-try]", opens: "#item-sheet[open]" }] }, 1440: { depth: 2, steps: [{ press: "#depot-sec-frame > summary", opens: "#depot-sec-frame[open]" }, { press: "#depot-sec-frame [data-try]", opens: "#item-sheet[open]" }] } } },
   { slug: "open-missions-help", name: "How missions work", url: "/you/missions/", builds: BOTH, scope: "#missions-help",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='missions-help']", opens: "#missions-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='missions-help']", opens: "#missions-help[open]" }] } } },

@@ -47,6 +47,14 @@ const ALL = [
   ["one minute", "60 second"],
   ["1 minute", "60 second"],
   ["two minutes", "120 second"],
+  ["supply depot", "shop"],
+  ["depot", "shop"],
+  ["store", "shop"],
+  ["your cache", "your items"],
+  ["cache", "items"],
+  ["inventory", "your items"],
+  ["your quarters", "your room"],
+  ["quarters", "room"],
   ["sitemap", "terrain"],
   ["site map", "terrain"],
   ["feedback", "contact"],
@@ -58,6 +66,8 @@ const ALL = [
   ["rankings", "leaderboards", true],
   ["ranking", "leaderboards", true],
   ["scoreboard", "leaderboards", true],
+  ["trading post", "trades", true],
+  ["trade", "trades", true],
 ];
 
 const accounts = process.env.GT_ACCOUNTS === "1";

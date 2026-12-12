@@ -449,7 +449,7 @@ if (!B) {
     chk(await menu.count() === 1 && await menu.getByRole("menuitem").count() === 2 && await menu.getByRole("menuitem", { name: "Share this test" }).count() === 1 && await edit.count() === 1 && (await edit.getAttribute("href")) === "/settings/#results-card", "its menu is named More and holds two items, Share this test and Edit this card; Edit this card leads to the card's layout in Settings");
   }
 
-  console.log("\nQ. Your quarters, the flat picture");
+  console.log("\nQ. Your room, the flat picture");
   {
     /* a person with the Bungalow, a stove, a lantern, a mug, a shelf and a dog: the room has its ten places with spots, and the
        outside its way in, three places and the next step's scaffolding */
@@ -465,7 +465,7 @@ if (!B) {
         return x;
       });
     });
-    await page.goto(B + "/you/quarters/", { waitUntil: "load" });
+    await page.goto(B + "/you/room/", { waitUntil: "load" });
     await page.waitForSelector(".quarters-outside__svg", { timeout: 15000 }).catch(() => {});
     /* the way in, the status line and the information button */
     const outside = await page.evaluate(() => {
@@ -474,7 +474,7 @@ if (!B) {
       const heard = (b) => { const c = b.cloneNode(true); for (const h of c.querySelectorAll('[aria-hidden="true"]')) h.remove(); return c.textContent.trim(); };
       const st = document.getElementById("quarters-status"), info = document.querySelector("a.info-btn[data-opens='quarters-help']");
       return {
-        role: view.getAttribute("role"), name: view.getAttribute("aria-label"), img: !!svg && svg.getAttribute("role") === "img" && /^Your quarters from outside/.test(svg.getAttribute("aria-label") || ""),
+        role: view.getAttribute("role"), name: view.getAttribute("aria-label"), img: !!svg && svg.getAttribute("role") === "img" && /^Your room from outside/.test(svg.getAttribute("aria-label") || ""),
         spots: spots.length, names: spots.map(heard), buttons: spots.every((b) => b.tagName === "BUTTON"),
         popups: spots.filter((b) => b.dataset.place || b.hasAttribute("data-quarters-scaffold")).every((b) => b.getAttribute("aria-haspopup") === "dialog"),
         status: st && st.getAttribute("role"), live: st && st.getAttribute("aria-live"), statusHidden: !!st && st.classList.contains("visually-hidden"),
@@ -485,7 +485,7 @@ if (!B) {
     chk(outside.spots >= 5 && outside.buttons && outside.names.every((n) => n.length > 3) && outside.names.some((n) => /^Go inside the /.test(n)) && ["Door", "Roof", "Yard"].every((k) => outside.names.some((n) => n.startsWith(`${k}: `))), "the way in and each place outside is a real button with a name", JSON.stringify(outside.names));
     chk(outside.popups && outside.names.some((n) => /^[A-Z][A-Za-z ]+: [\d,]+ of [\d,]+ coins, /.test(n)), "a place and the scaffolding say they open a dialog, and the scaffolding is read in words (a count short to the eye is said in full)", JSON.stringify(outside.names));
     chk(outside.status === "status" && outside.live === "polite" && outside.statusHidden, "the page's own words (#quarters-status) are a polite live region for a screen reader, not shown");
-    chk(outside.info === "How quarters work" && outside.infoPopup === "dialog", "the information button is named How quarters work and says it opens a dialog", JSON.stringify([outside.info, outside.infoPopup]));
+    chk(outside.info === "How your room works" && outside.infoPopup === "dialog", "the information button is named How your room works and says it opens a dialog", JSON.stringify([outside.info, outside.infoPopup]));
     /* the door: Enter goes in, the focus on the room, and the room is a named group of buttons */
     await page.focus("[data-quarters-in]");
     await page.keyboard.press("Enter");
@@ -496,7 +496,7 @@ if (!B) {
       const view = document.querySelector("[data-quarters-room]"), svg = view.querySelector("svg.quarters-room__svg"), spots = [...view.querySelectorAll(".qspot")];
       return {
         hash: location.hash, role: view.getAttribute("role"), name: view.getAttribute("aria-label"), focus: document.activeElement === view, hiddenOut: document.querySelector("[data-quarters-outside]").hidden,
-        img: !!svg && svg.getAttribute("role") === "img" && /^Your quarters, the Bungalow\./.test(svg.getAttribute("aria-label") || ""),
+        img: !!svg && svg.getAttribute("role") === "img" && /^Your room, the Bungalow\./.test(svg.getAttribute("aria-label") || ""),
         n: spots.length, named: spots.every((b) => b.tagName === "BUTTON" && /^[A-Z][^:]*: .+/.test(b.textContent.trim()) && b.getAttribute("aria-haspopup") === "dialog"),
       };
     });
@@ -553,7 +553,7 @@ if (!B) {
       return out;
     });
     let total = 0;
-    for (const path of ["/you/missions/", "/you/depot/", "/stats/#progress", "/you/quarters/", "/settings/after-a-run/"]) {
+    for (const path of ["/you/missions/", "/you/shop/", "/stats/#progress", "/you/room/", "/settings/after-a-run/"]) {
       await rp.goto(B + path, { waitUntil: "load" });
       await rp.waitForTimeout(1200);
       const r = await scan();

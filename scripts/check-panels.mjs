@@ -31,11 +31,11 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8");
 /* Each panel: its page, its page's script, its own element, and what its main content is. The Cache shows the part last
    chosen in this visit, which the Depot shares, so any part's items or its empty line count. */
 const PANELS = [
-  { name: "depot", page: "/you/depot/", script: "depot-page.js", root: "[data-depot]", main: '[data-depot-panel="you"] [data-depot-catalog] .depot-sec' },
-  { name: "depot-keyboards", page: "/you/depot/", script: "depot-page.js", root: "[data-depot]", main: '[data-depot-panel="keyboards"] [data-depot-keyboards] .depot-sec' },
-  { name: "depot-quarters", page: "/you/depot/", script: "depot-page.js", root: "[data-depot]", main: '[data-depot-panel="quarters"] [data-depot-quarters] .depot-sec' },
-  { name: "cache", page: "/you/cache/", script: "cache-page.js", root: "[data-cache]", main: "[data-cache-panel] :is(.cache-items > *, [data-cache-empty], .cache-note)" },
-  { name: "trading-post", page: "/you/trading-post/", script: "trading-post-page.js", root: "[data-trading]", main: "[data-trading] :is(.trading-list, [data-trading-way-rows], #account-signed-out)", accounts: true },
+  { name: "depot", page: "/you/shop/", script: "depot-page.js", root: "[data-depot]", main: '[data-depot-panel="you"] [data-depot-catalog] .depot-sec' },
+  { name: "depot-keyboards", page: "/you/shop/", script: "depot-page.js", root: "[data-depot]", main: '[data-depot-panel="keyboards"] [data-depot-keyboards] .depot-sec' },
+  { name: "depot-quarters", page: "/you/shop/", script: "depot-page.js", root: "[data-depot]", main: '[data-depot-panel="quarters"] [data-depot-quarters] .depot-sec' },
+  { name: "cache", page: "/you/items/", script: "cache-page.js", root: "[data-cache]", main: "[data-cache-panel] :is(.cache-items > *, [data-cache-empty], .cache-note)" },
+  { name: "trading-post", page: "/you/trades/", script: "trading-post-page.js", root: "[data-trading]", main: "[data-trading] :is(.trading-list, [data-trading-way-rows], #account-signed-out)", accounts: true },
   { name: "missions", page: "/you/missions/", script: "missions-page.js", root: "[data-missions]", main: '[data-missions-tasks="daily"] > li' },
 ];
 
@@ -56,14 +56,14 @@ for (const s of [...new Set(PANELS.map((p) => p.script))]) {
 }
 
 /* ================= the browser half ================= */
-if (!existsSync(join(SITE, "you", "depot", "index.html"))) {
+if (!existsSync(join(SITE, "you", "shop", "index.html"))) {
   console.log("\n  No built site in _site: build it first (npm run build). The browser half needs it.");
   console.log(`\n${pass} passed, ${fail + 1} failed`);
   process.exit(1);
 }
-const built = existsSync(join(SITE, "you", "trading-post", "index.html"));
+const built = existsSync(join(SITE, "you", "trades", "index.html"));
 console.log("\nThe builds");
-chk(built === ACCOUNTS, ACCOUNTS ? "the Trading Post is built with accounts" : "the Trading Post is not built without accounts");
+chk(built === ACCOUNTS, ACCOUNTS ? "Trades is built with accounts" : "Trades is not built without accounts");
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".ico": "image/x-icon", ".webp": "image/webp" };
 const server = createServer(async (req, res) => {

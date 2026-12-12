@@ -319,7 +319,7 @@ if (!up) { stopApi(); die("The local Worker did not come up on " + API + ".\n" +
 
 const { buildSummary, showOf } = await mod("src/assets/js/engine/public-summary.js");
 /* Your quarters' part (plans/quarters.md, Q2b), which sync/publish.js
-   adds to the summary while Show my quarters is on. */
+   adds to the summary while Show my room is on. */
 const { withQuarters } = await mod("src/assets/js/engine/quarters-public.js");
 const { localDayIso } = await mod("src/assets/js/util/format.js");
 
@@ -471,7 +471,7 @@ try {
   chk(JSON.stringify(Object.keys(putBody).sort()) === '["auto","profileId","summary"]' && putBody.auto === true && putBody.profileId === PROFILE_ID, "it carries the profile id, the summary and that it is the browser's own publish, nothing else", Object.keys(putBody).join(","));
   /* A profile that never chose a picture carries the default one, like a
      chosen picture (release 151, util/default-picture.js). */
-  chk(JSON.stringify(Object.keys(putBody.summary || {}).sort()) === '["achievements","activity","bests","pic","quarters","show","skill","streakDays"]', "the summary has exactly the listed keys (with which parts show, release 23, the default picture, release 151, and your quarters, Q2b), and none of the old XP", Object.keys(putBody.summary || {}).join(","));
+  chk(JSON.stringify(Object.keys(putBody.summary || {}).sort()) === '["achievements","activity","bests","pic","quarters","show","skill","streakDays"]', "the summary has exactly the listed keys (with which parts show, release 23, the default picture, release 151, and your room, Q2b), and none of the old XP", Object.keys(putBody.summary || {}).join(","));
   chk(/^m:head:original:[a-z]+$/.test((putBody.summary || {}).pic || ""), "the picture is the default one: the gorilla's head in a bandana from the profile's id", (putBody.summary || {}).pic);
   chk(JSON.stringify(putBody.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard"}', "the level, its XP, its layout and its kind of input", JSON.stringify(putBody.summary.skill));
   chk(!JSON.stringify(putBody).includes(SECRET_NAME) && !/quote:/.test(JSON.stringify(putBody)), "never the profile's name, and no quote best");
@@ -479,7 +479,7 @@ try {
   chk(apiCalls.filter((c) => c.path === "/me/public" && c.method === "PUT").length === 1, "exactly one PUT", apiCalls.map((c) => c.method + " " + c.path).join(", "));
   chk(st.checked && st.linkShown && st.href === `/u/${handle}`, "the switch is on, and the card links to /u/<handle>", JSON.stringify({ checked: st.checked, href: st.href }));
   chk(/your level with the keyboard layout it is on, its XP, your current streak, how many achievements you have, and any leaderboard runs the server replayed itself\./.test(st.text)
-    && /Your best speed and accuracy for timed and word-count tests, how many runs you typed on each of the last 365 days, the books you typed in, your achievements and the ribbons you wear, your favorites, your best speed for each length from 1 minute to 1 hour, your places on the leaderboards, and your quarters\. Each starts on, and each has its own switch to turn it off\./.test(st.text)
+    && /Your best speed and accuracy for timed and word-count tests, how many runs you typed on each of the last 365 days, the books you typed in, your achievements and the ribbons you wear, your favorites, your best speed for each length from 1 minute to 1 hour, your places on the leaderboards, and your room\. Each starts on, and each has its own switch to turn it off\./.test(st.text)
     && /Your page starts on when you sign in, with every part on\. Turn off Public page to delete it; it stays off, on every device, until you turn it on again\./.test(st.text)
     && /A profile name, an email address, or text you typed\./.test(st.text), "the list behind the information button says exactly what is published, and that it starts on");
 
@@ -825,7 +825,7 @@ try {
   await page.waitForSelector("#account-public-parts:not([hidden])", { timeout: 10000 });
   await page.waitForFunction(() => document.querySelector('[data-pub-fav="layout"]').options.length > 1, null, { timeout: 10000 });
   const partsAt = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-pub-part]")].map((b) => [b.dataset.pubPart, b.checked])));
-  chk(JSON.stringify(partsAt) === '{"records":true,"curve":false,"ranks":false,"activity":true,"achievements":false,"favorites":false,"library":false,"quarters":true,"keyboard":true,"service":true}', "the parts as this profile chose them before every part started on: best runs and activity on, the rest off; Show my quarters, Show my keyboard and Show my service points, which came later, start on", JSON.stringify(partsAt));
+  chk(JSON.stringify(partsAt) === '{"records":true,"curve":false,"ranks":false,"activity":true,"achievements":false,"favorites":false,"library":false,"quarters":true,"keyboard":true,"service":true}', "the parts as this profile chose them before every part started on: best runs and activity on, the rest off; Show my room, Show my keyboard and Show my service points, which came later, start on", JSON.stringify(partsAt));
   /* A part's switch is pressed by its row, which is its label. */
   const putNext = () => page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 });
   await Promise.all([putNext(), page.click('label:has([data-pub-part="achievements"])')]);
@@ -845,7 +845,7 @@ try {
   chk(sent.show && sent.show.achievements && sent.show.favorites && !sent.show.activity && JSON.stringify(sent.activity) === "{}", "the summary says which parts show, and carries no activity once it is off", JSON.stringify(sent.show));
   chk(Array.isArray(sent.ach) && sent.ach.length === 3 && JSON.stringify(sent.pinned) === JSON.stringify([firstAch]) && sent.fav && sent.fav.layout === "dvorak", "the achievements by id, the pin and the favorite layout", JSON.stringify({ ach: sent.ach, pinned: sent.pinned, fav: sent.fav }));
   chk(!("library" in sent), "the library, still off, is not sent");
-  chk(sent.quarters && sent.quarters.step === 1 && sent.quarters.kind === "field" && JSON.stringify(sent.quarters.places) === "{}" && sent.quarters.day === day(0), "your quarters, as ids and days: the tent, the field quarters, nothing placed, typed today", JSON.stringify(sent.quarters));
+  chk(sent.quarters && sent.quarters.step === 1 && sent.quarters.kind === "field" && JSON.stringify(sent.quarters.places) === "{}" && sent.quarters.day === day(0), "your room, as ids and days: the tent, the field quarters, nothing placed, typed today", JSON.stringify(sent.quarters));
   await sleep(1200);
   const v2 = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
   const vp = await v2.newPage();
@@ -894,7 +894,7 @@ try {
   /* Your quarters (plans/quarters.md, Q2b): the profile has run, so its
      tent is up; the first trophy of the shelf is the pin, and the
      library shelf stays hidden with Show my library off. */
-  chk(seen.room && /quarters, the Tent\./.test(seen.roomLabel) && seen.step === "Tent", "a visitor sees the room at its step, under the figures", JSON.stringify({ label: seen.roomLabel, step: seen.step }));
+  chk(seen.room && /room, the Tent\./.test(seen.roomLabel) && seen.step === "Tent", "a visitor sees the room at its step, under the figures", JSON.stringify({ label: seen.roomLabel, step: seen.step }));
   /* The quarters on a profile are the flat picture, as on Your quarters (the owner, December 11, 2026): the room is one
      picture, an img with the words of what stands in it, nothing in it to focus; no canvas, no walking, no house, no turn
      buttons. */
@@ -967,7 +967,7 @@ try {
   await vp.locator(".u-quarters").scrollIntoViewIfNeeded();
   const q1 = await qview(vp);
   chk(q1.fw >= q1.sw - 2 && q1.fw > 600 && Math.abs(q1.sh - q1.fw * 5 / 8) <= 2, "at 1280 px the quarters fill the column, 8 by 5", JSON.stringify(q1));
-  chk(q1.view === "outside" && q1.out && !q1.inn && /quarters from outside: the Tent\./.test(q1.outLabel) && q1.text === "Go inside" && q1.step === "Tent", "they open on the outside, named, with Go inside and the caption", JSON.stringify(q1));
+  chk(q1.view === "outside" && q1.out && !q1.inn && /room from outside: the Tent\./.test(q1.outLabel) && q1.text === "Go inside" && q1.step === "Tent", "they open on the outside, named, with Go inside and the caption", JSON.stringify(q1));
   await vp.locator("#u-quarters-toggle").focus();
   await vp.keyboard.press("Enter");
   await vp.waitForTimeout(600);

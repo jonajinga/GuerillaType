@@ -43,7 +43,7 @@ export const notReady = (err) => !!err && ((err.status === 404 && err.message ==
 /* An ApiError from these routes, as a sentence. */
 export function tradeErrorText(err) {
   if (err && err.offline) return "The account service could not be reached. Check the connection and try again.";
-  if (notReady(err)) return "The Trading Post is not ready yet. Try again later.";
+  if (notReady(err)) return "Trades is not ready yet. Try again later.";
   if (err && err.code === "rate_limited") return "Too many requests just now. Wait a minute and try again.";
   if (err && err.code === "unauthenticated") return "You are signed out. Sign in again to trade.";
   /* The service's own refusals say what happened and what to do. */

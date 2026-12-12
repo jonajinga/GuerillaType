@@ -847,17 +847,17 @@ const sections = [
       {
         id: "gear",
         label: "Gear",
-        line: ACCOUNTS ? "Supply Depot, your cache, your quarters, and the Trading Post" : "The Supply Depot, your cache, and your quarters",
+        line: ACCOUNTS ? "Shop, your items, your room, and Trades" : "The Shop, your items, and your room",
         items: [
-          { label: "Supply Depot", href: "/you/depot/", panel: "Gear", at: 2, icon: "store", keywords: "supply depot shop store guerillacoin coins coin gear flair buy hats frames bandanas face paint holiday gear" },
-          { label: "Your cache", href: "/you/cache/", panel: "Gear", at: 3, icon: "package", keywords: "your cache the cache inventory gear owned outfit outfitting wear kits loadout equip picture items" },
+          { label: "Shop", href: "/you/shop/", panel: "Gear", at: 2, icon: "store", keywords: "shop supply depot depot store guerillacoin coins coin gear flair buy hats frames bandanas face paint holiday gear" },
+          { label: "Your items", href: "/you/items/", panel: "Gear", at: 3, icon: "package", keywords: "your items cache your cache the cache inventory gear owned outfit outfitting wear kits loadout equip picture items" },
           /* Your quarters (plans/quarters.md, phase Q1), in both builds: a
              place of your own that grows in five steps, furnished from the
              Supply Depot. */
-          { label: "Your quarters", href: "/you/quarters/", panel: "Gear", at: 1, icon: "house", keywords: "your quarters quarters room home house tent hut bungalow lodge headquarters furnishings furniture trophy shelf library shelf decorate build step" },
+          { label: "Your room", href: "/you/room/", panel: "Gear", at: 1, icon: "house", keywords: "your room your quarters quarters room home house tent hut bungalow lodge headquarters furnishings furniture trophy shelf library shelf decorate build step" },
           /* The Trading Post (plans/guerrilla-theme.md), with accounts
              only: gear changes hands between accounts. */
-          ...(ACCOUNTS ? [{ label: "Trading Post", href: "/you/trading-post/", panel: "Gear", at: 4, icon: "arrow-left-right", keywords: "trading post trade trades swap barter exchange offer offers listing listings sell gear guerillacoin rare unique revolutionary" }] : []),
+          ...(ACCOUNTS ? [{ label: "Trades", href: "/you/trades/", panel: "Gear", at: 4, icon: "arrow-left-right", keywords: "trades trading post trade swap barter exchange offer offers listing listings sell gear guerillacoin rare unique revolutionary" }] : []),
         ],
       },
       /* The account, with accounts only. */

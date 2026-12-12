@@ -1,10 +1,10 @@
 ---js
 {
   layout: "layouts/base.njk",
-  title: "Your quarters",
+  title: "Your room",
   description: "A place of your own that grows in five steps as you practice, furnished with things you buy with GuerillaCoin.",
   pageSlug: "you-quarters",
-  permalink: "/you/quarters/",
+  permalink: "/you/room/",
   noindex: true,
   eleventyExcludeFromCollections: true,
   hideBreadcrumbs: true,
@@ -26,7 +26,7 @@
 {% import "partials/you/macros.njk" as you %}
 {% import "partials/apple.njk" as apple %}
 <div class="you-page quarters-page" data-quarters>
-  {% call apple.title("Your quarters", { back: "You", backHref: "/menu/you/", id: "you-title", tabindex: true, cls: "quarters-title", info: { label: "How quarters work", guide: "guerillacoin", opens: "quarters-help" } }) -%}
+  {% call apple.title("Your room", { back: "You", backHref: "/menu/you/", id: "you-title", tabindex: true, cls: "quarters-title", info: { label: "How your room works", guide: "guerillacoin", opens: "quarters-help" } }) -%}
     <button type="button" class="btn btn--small quarters-listview" aria-pressed="false" data-quarters-listview>List view</button>
   {%- endcall %}
   <p id="account-error" class="you-notice" data-kind="error" role="alert" hidden></p>
@@ -49,7 +49,7 @@
     </div>
     <div class="qscene__bar">
       <button type="button" class="btn btn--small qscene__out" data-quarters-out hidden>{% inlineSvg "chevron-left" %}<span>Step outside</span></button>
-      <p class="qscene__step" data-quarters-step>Your quarters</p>
+      <p class="qscene__step" data-quarters-step>Your room</p>
       <div class="qscene__tools" data-quarters-tools></div>
       <button type="button" class="btn btn--small btn--icon qscene__spots-btn" aria-pressed="false" data-quarters-spots-toggle data-tip="Hide spots" data-tip-quiet>{% inlineSvg "eye-off" %}<span class="visually-hidden">Hide spots</span></button>
     </div>
@@ -78,15 +78,15 @@
 
     <div class="glist__group">
       <div class="glist__rows">
-        <a class="glist__row" href="/you/depot/#quarters">
-          <span class="glist__label">Supply Depot</span>
+        <a class="glist__row" href="/you/shop/#quarters">
+          <span class="glist__label">Shop</span>
           <span class="glist__value" data-quarters-balance>Buy things</span>
           <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
         </a>
       </div>
     </div>
   </div>
-  <noscript><p class="lib-empty">Your quarters need JavaScript: they are worked out in your browser.</p></noscript>
+  <noscript><p class="lib-empty">Your room needs JavaScript: it is worked out in your browser.</p></noscript>
 
   {#- The next step, from its scaffolding: what it needs, and Build. -#}
   <dialog class="sheet dialog quarters-sheet" id="quarters-next-sheet" aria-labelledby="quarters-next-sheet-title">
@@ -135,7 +135,7 @@
     <div class="sheet__body">
       <div class="qsheet__main" data-q-main>
         <fieldset class="quarters-sheet__set">
-          <legend class="visually-hidden" data-quarters-look-legend>How your quarters look</legend>
+          <legend class="visually-hidden" data-quarters-look-legend>How your room looks</legend>
           <div class="qgrid qgrid--scene" data-quarters-look-choices></div>
         </fieldset>
         <p class="qsheet__note" data-quarters-look-note role="status"></p>
@@ -224,20 +224,20 @@
     </div>
   </dialog>
   <template id="quarters-marks"><span data-mark="coin">{{ depotArt.coin(16) | safe }}</span></template>
-  {#- How quarters work is said here only (release 258, the quiet pass,
+  {#- How your room works is said here only (release 258, the quiet pass,
       plans/quiet.md): List view keeps no note of its own. -#}
   {%- set quartersHelp = [
-    ["Your quarters", "A place of your own that grows in five steps. Nothing in it changes how the site works."],
+    ["Your room", "A place of your own that grows in five steps. Nothing in it changes how the site works."],
     ["The steps", "The Tent comes with your first run. Each later step takes coins and practice, as its scaffolding shows."],
     ["Never lost", "A missed day never takes a step away, and coins are spent once, when you build."],
     ["Spots", "Hide spots, under the picture, takes away the dots over its places. Each place still opens when you press it."],
-    ["Things", "The Supply Depot sells things for each place at 50, 150 or 400 coins. Each place but Art holds one thing, and the desk holds a keyboard you own."],
+    ["Things", "The Shop sells things for each place at 50, 150 or 400 coins. Each place but Art holds one thing, and the desk holds a keyboard you own."],
     ["Pets", "Build the Hut to choose a first pet, free. A pet sleeps at night and never needs feeding."],
-    ["Kinds", "Twelve more kinds are in the Supply Depot, and two are earned. Changing kind keeps every step and every thing in place."],
+    ["Kinds", "Twelve more kinds are in the Shop, and two are earned. Changing kind keeps every step and every thing in place."],
     ["Art", "From the Hut, the place under your picture holds art: the site's pictures you choose, in a frame, changing as often as you say."]
   ] %}
-  {%- if site.accounts.enabled %}{% set quartersHelp = quartersHelp.concat([["Your devices", "Signed in, your quarters reach your other devices with your profile."]]) %}{% else %}{% set quartersHelp = quartersHelp.concat([["Kept here", "Your quarters stay in this browser, with your profile."]]) %}{% endif %}
-  {{ you.help("quarters-help", "How quarters work", quartersHelp, "quarters-about", "guerillacoin") }}
+  {%- if site.accounts.enabled %}{% set quartersHelp = quartersHelp.concat([["Your devices", "Signed in, your room reaches your other devices with your profile."]]) %}{% else %}{% set quartersHelp = quartersHelp.concat([["Kept here", "Your room stays in this browser, with your profile."]]) %}{% endif %}
+  {{ you.help("quarters-help", "How your room works", quartersHelp, "quarters-about", "guerillacoin") }}
 </div>
 {% include "partials/you/item-sheet.njk" %}
 <script type="module" src="/assets/js/pages/quarters-page.js?v={{ cssVersion }}"></script>

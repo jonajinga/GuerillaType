@@ -171,9 +171,9 @@ chk(!noRule.length, "every part drawn to move (a class in a drawing) has a motio
 console.log(`    ${Object.values(moves).filter(Boolean).length} things move: ${Object.keys(moves).filter((k) => moves[k]).join(", ")}`);
 
 /* ---------------------------------------------------------------- B-E */
-const built = existsSync(join(SITE, "you/quarters/index.html"));
+const built = existsSync(join(SITE, "you/room/index.html"));
 if (!B || !built) {
-  console.log(`\n(browser half skipped: ${!B ? "no BASE_URL" : "no built page at _site/you/quarters/"})`);
+  console.log(`\n(browser half skipped: ${!B ? "no BASE_URL" : "no built page at _site/you/room/"})`);
 } else {
   const html = readFileSync(join(SITE, "index.html"), "utf8");
   const tag = (html.match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [])[0];
@@ -187,7 +187,7 @@ if (!B || !built) {
   const cors = API ? { "access-control-allow-origin": new URL(B).origin, "access-control-allow-credentials": "true", "access-control-allow-headers": "Content-Type", "access-control-allow-methods": "GET,POST,PUT,DELETE" } : {};
   const json = (r, body, status = 200) => r.fulfill({ status, contentType: "application/json", headers: cors, body: JSON.stringify(body) });
   /* A fixed day, so the sky is the same in every picture. */
-  const PAGE = "/you/quarters/?qtime=12:00&qdate=2026-06-15";
+  const PAGE = "/you/room/?qtime=12:00&qdate=2026-06-15";
   async function open({ width = 1280, theme = "light", reduced = true } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference" });
     await ctx.addInitScript((th) => { try { localStorage.setItem("tt:theme", th); } catch {} }, theme);
@@ -437,10 +437,10 @@ if (!B || !built) {
           return { cards: [...d.querySelectorAll(".qcard")].map((c) => c.querySelector(".qcard__name").textContent), flag: !!d.querySelector('.qcard input[value="flag-cc-fr"]:checked') && !!d.querySelector('.qcard [data-q-fixed="country-flag"] image'), lead: d.querySelector("[data-quarters-sheet-lead]").textContent, link: (d.querySelector("[data-quarters-sheet-lead] a") || {}).href || "" };
         });
         if (worn && !(r.cards.join() === "Nothing,Your flag" && r.flag && /the flag of France/.test(r.lead))) fl.push(`worn: ${JSON.stringify(r)}`);
-        if (!worn && !(r.cards.length === 0 && /Wear a country flag/.test(r.lead) && /\/you\/depot\/#depot-sec-flag$/.test(r.link))) fl.push(`none: ${JSON.stringify(r)}`);
+        if (!worn && !(r.cards.length === 0 && /Wear a country flag/.test(r.lead) && /\/you\/shop\/#depot-sec-flag$/.test(r.link))) fl.push(`none: ${JSON.stringify(r)}`);
         await p.keyboard.press("Escape");
       }
-      chk(!fl.length, "the Country flag's sheet: Your flag, drawn, up from the first wear; with none worn, a line to the Supply Depot", fl.join("; "));
+      chk(!fl.length, "the Country flag's sheet: Your flag, drawn, up from the first wear; with none worn, a line to the Shop", fl.join("; "));
       await view(p, "inside");
     }
     /* The trophies earned: as many as the step holds, each on the shelf. */

@@ -184,7 +184,7 @@ const PARTS = {
    Supply Depot with its price. A build keeps the id of a light it no longer
    owns, so buying it back wears it again (keyboards/parts.js). */
 /* Where a part is in the Supply Depot: its card, or for a part that is earned and not on sale, its shelf (it waits under See all with how it is earned). */
-const depotHref = (id) => (FEATS[id] ? `/you/depot/#depot-sec-k-${(itemById(id) || {}).group}` : `/you/depot/#item-${id}`);
+const depotHref = (id) => (FEATS[id] ? `/you/shop/#depot-sec-k-${(itemById(id) || {}).group}` : `/you/shop/#item-${id}`);
 const soldPart = (mode) => partsOfKind("lights").find((p) => p.value === mode) || null;
 /* The light a partner keyboard on the desk names plays with it, owned or not, while the build leaves its light unset. */
 const deskLight = (mode) => !!(deskBuild && deskBuild.lights && deskBuild.lights.mode === mode && soldPart(mode));
@@ -206,7 +206,7 @@ function lightRows(value) {
     if (part && !owned.has(part.id) && !deskLight(v)) {
       const it = itemById(part.id), price = it ? priceOf(it) : null;
       const price$ = price ? `${GRADE_NAMES[part.grade] || part.grade}, ${n(price)} GuerillaCoin` : FEATS[part.id] ? FEATS[part.id].how : GRADE_NAMES[part.grade] || part.grade;
-      ul.append(h("li", {}, h("a", { class: "glist__row wb-unowned", href: depotHref(part.id), "data-v": v, "aria-label": `${LIGHT_NAMES[v]}. Not yours yet. ${price$}. Opens the Supply Depot.` },
+      ul.append(h("li", {}, h("a", { class: "glist__row wb-unowned", href: depotHref(part.id), "data-v": v, "aria-label": `${LIGHT_NAMES[v]}. Not yours yet. ${price$}. Opens the Shop.` },
         h("span", { class: "glist__label", text: LIGHT_NAMES[v] }), h("span", { class: "glist__value", text: price$ }))));
       continue;
     }
@@ -257,7 +257,7 @@ function partRows(kind, r) {
   for (const p of items.filter((x) => !owned.has(x.id))) {
     const it = itemById(p.id), price = it ? priceOf(it) : null;
     const price$ = price ? `${GRADE_NAMES[p.grade] || p.grade}, ${n(price)} GuerillaCoin` : FEATS[p.id] ? FEATS[p.id].how : GRADE_NAMES[p.grade] || p.grade;
-    ul.append(h("li", {}, h("a", { class: "glist__row wb-unowned", href: depotHref(p.id), "aria-label": `${short(p)}. Not yours yet. ${price$}. Opens the Supply Depot.` },
+    ul.append(h("li", {}, h("a", { class: "glist__row wb-unowned", href: depotHref(p.id), "aria-label": `${short(p)}. Not yours yet. ${price$}. Opens the Shop.` },
       h("span", { class: "glist__label", text: short(p) }), h("span", { class: "glist__value", text: price$ }))));
   }
   return ul;

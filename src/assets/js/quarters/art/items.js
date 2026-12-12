@@ -23,7 +23,7 @@ const SEASON = {
 export const SEASONS = SEASON;
 export const howOf = (it) => it.how || (it.grade === "revolutionary" ? "Earned, never sold"
   : it.season ? `${PRICE[it.grade]} GuerillaCoin, sold ${SEASON[it.season][1]}; then out each year on those dates`
-    : PRICE[it.grade] ? `${PRICE[it.grade]} GuerillaCoin in the Supply Depot` : "");
+    : PRICE[it.grade] ? `${PRICE[it.grade]} GuerillaCoin in the Shop` : "");
 const WIN = { x: 10, y: 8, w: 28, h: 28 };
 export const WINDOW_BOX = WIN;
 export const DOOR_BOX = { x: 14, y: 6, w: 20, h: 38 };
@@ -188,11 +188,11 @@ export const ITEMS = [
     draw: () => contact(24, 44, 11) + sh(`M15,44C15,41 19,40 24,40C29,40 33,41 33,44Z`, "iron", { lo: [0.8, 0.6], hi: [0.5, 0.4] }) + sh(rect(22.6, 28, 2.8, 13), "iron", { lo: [0.8, 0], hi: 0 })
       + fl(ell(24, 22, 13), "steel-hi") + [0, 1, 2].map((i) => `<path transform="rotate(${i * 120 + 20} 24 22)" d="M24,22C22,16 24,11 28,10.4C30,14 28,19 24,22Z" fill="${C("steel")}"/>`).join("")
       + ln(ell(24, 22, 13), C("steel", 2), 0.8) + at(1, ln(`M11,22H37M24,9V35`, C("steel", 2), 0.4)) + sh(ell(24, 22, 2.4), "brass", { lo: [0.5, 0.5], hi: 0 }) }),
-  it({ id: "desk-lamp", fam: "furniture", place: "desk", name: "Desk lamp", grade: "standard", anchor: "desk", motion: "lamp", how: "50 GuerillaCoin in the Supply Depot (board 1). Lit on a day you typed, dark on a day you did not",
+  it({ id: "desk-lamp", fam: "furniture", place: "desk", name: "Desk lamp", grade: "standard", anchor: "desk", motion: "lamp", how: "50 GuerillaCoin in the Shop (board 1). Lit on a day you typed, dark on a day you did not",
     draw: () => `<g class="lamp-light">${glow(32, 30, 18, "#FFD978", 0.7)}<path class="glow" d="M28,30L36,27L46,44H30Z" fill="#FFE7A0" fill-opacity=".35"/></g>` + contact(14, 44, 9)
       + metal(`M6,44C6,42 10,41 14,41C18,41 22,42 22,44Z`, "brass") + ln("M14,42L16,20L29,16", C("brass"), 1.6) + sh(ell(16, 20, 1.6), "brass", { hi: 0 })
       + `<path class="lamp-bulb" d="${ell(32.4, 28, 3, 2.2)}" fill="#FFF2BF" transform="rotate(30 32.4 28)"/>` + sh(`M22,17C24,12 30,11 34,14L41,21C39,25 33,30 29,31Z`, "#2A6450", { lo: [1.6, 1.6], hi: [1, 1] }) }),
-  it({ id: "desk-radio", fam: "furniture", place: "desk", name: "Radio", grade: "standard", anchor: "desk", how: "50 GuerillaCoin in the Supply Depot (board 1). Off the air until the site's stations exist",
+  it({ id: "desk-radio", fam: "furniture", place: "desk", name: "Radio", grade: "standard", anchor: "desk", how: "50 GuerillaCoin in the Shop (board 1). Off the air until the site's stations exist",
     draw: () => contact(24, 44, 17) + sh(`M8,44V22C8,17 12,14 17,14H31C36,14 40,17 40,22V44Z`, "wood", { lo: [1.6, 1.2], hi: [1, 0.8] }) + fl(rect(11, 19, 26, 14, 2), "cloth-lo")
       + at(1, Array.from({ length: 6 }, (_, i) => fl(rect(12, 20.6 + i * 2.2, 24, 0.7), "cloth")).join("")) + fl(rect(11, 35, 26, 5, 1), "cream") + fl(rect(23.4, 35, 0.8, 5), "red")
       + sh(ell(14, 37.5, 2), "woodDark", { lo: [0.4, 0.4], hi: 0 }) + sh(ell(34, 37.5, 2), "woodDark", { lo: [0.4, 0.4], hi: 0 }) + ln("M33,14L40,4", C("steel"), 0.8) + fl(ell(40, 4, 0.9), "steel") }),
@@ -204,7 +204,7 @@ export const ITEMS = [
     draw: () => castOn(`M16,6H32V30A8,8 0 0 1 16,30Z`) + sh(`M16,6C16,4 18,2 24,2C30,2 32,4 32,6V34A8,8 0 0 1 16,34Z`, "woodDark", { lo: [1.4, 1.4], hi: [0.9, 0.9] })
       + metal(ell(24, 34, 6.4), "brass") + fl(ell(24, 34, 5), "cream") + ln("M24,34L20.6,30.6", C("iron"), 0.8) + fl(rect(23, 7, 2, 18, 1), "cream") + fl(rect(23.4, 14, 1.2, 10.6), "red")
       + at(1, [9, 12, 15, 18, 21].map((y) => fl(rect(25.6, y, 2, 0.5), "iron")).join("")) + fl(ell(24, 25, 1.6), "red") }),
-  it({ id: "wall-pennants", fam: "furniture", place: "wall", name: "Pennant string", grade: "standard", anchor: "wall", motion: "sway", how: "50 GuerillaCoin in the Supply Depot. Its flags fly the eight bandana colors",
+  it({ id: "wall-pennants", fam: "furniture", place: "wall", name: "Pennant string", grade: "standard", anchor: "wall", motion: "sway", how: "50 GuerillaCoin in the Shop. Its flags fly the eight bandana colors",
     draw: () => {
       let s = hook(3, 14) + hook(45, 14) + ln(`M3,14Q24,26 45,14`, C("rope", 2), 0.7);
       BAND_IDS.slice(0, 6).forEach((b, i) => { const u = (i + 0.7) / 6.4, [x, y] = sagAt(3, 14, 45, 14, 6, u); s += `<g class="sway" style="transform-origin:${r2(x)}px ${r2(y)}px;animation-delay:-${i * 0.4}s">` + sh(poly([[x - 3, y], [x + 3, y], [x, y + 9]]), bandHex(b), { lo: [0.8, 0], hi: [0.5, 0] }) + `</g>`; });
@@ -228,24 +228,24 @@ export const ITEMS = [
       s += `<path fill-rule="evenodd" d="${ell(24, 24, 13)}${ell(24, 24, 10.4)}" fill="${C("wood")}"/>` + at(1, `<path fill-rule="evenodd" d="${ell(24.8, 24.8, 13)}${ell(24, 24, 13)}" fill="${C("wood", 2)}"/>`);
       return s + sh(ell(24, 24, 5), "wood", { lo: [1, 1], hi: [0.6, 0.6] }) + metal(ell(24, 24, 2.4), "brass");
     } }),
-  it({ id: "wall-keycap", fam: "furniture", place: "wall", name: "Framed key cap", grade: "rare", anchor: "wall", how: "150 GuerillaCoin in the Supply Depot. The key is the site's own, its G in the theme's ink and paper",
+  it({ id: "wall-keycap", fam: "furniture", place: "wall", name: "Framed key cap", grade: "rare", anchor: "wall", how: "150 GuerillaCoin in the Shop. The key is the site's own, its G in the theme's ink and paper",
     draw: () => castOn(rect(8, 8, 32, 32)) + sh(rect(7, 7, 34, 34, 0.6), "woodDark", { lo: [1, 1], hi: [0.6, 0.6] }) + fl(rect(9.6, 9.6, 28.8, 28.8), "cream") + fl(rect(9.6, 9.6, 28.8, 1.4), "var(--vb-shadow)")
       + `<g data-part="ink">` + keycap({ ink: INK, paper: PAPER }, { x: 14, y: 14, w: 20, h: 19, legend: "G" }) + `</g>` + fl(rect(17, 35.4, 14, 1.2), "brass") }),
-  it({ id: "wall-calendar", fam: "furniture", place: "wall", name: "Wall calendar", grade: "standard", anchor: "wall", how: "50 GuerillaCoin in the Supply Depot. It shows today's month; nothing is counted on it",
+  it({ id: "wall-calendar", fam: "furniture", place: "wall", name: "Wall calendar", grade: "standard", anchor: "wall", how: "50 GuerillaCoin in the Shop. It shows today's month; nothing is counted on it",
     draw: () => {
       let s = hook(24, 4) + castOn(rect(10, 6, 28, 36)) + sh(rect(10, 6, 28, 36, 0.6), "page", { lo: [0.8, 0.8], hi: [0.5, 0.5] }) + fl(rect(10, 6, 28, 13), "#5A6630") + at(1, fl(poly([[12, 17], [20, 9], [26, 15], [30, 11], [36, 17]]), "#7D8B45"));
       let cells = ""; for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) if (!(r === 2 && c === 3)) cells += rect(12.4 + c * 4, 22 + r * 4.6, 2.6, 2.4);
       s += fl(cells, "stone") + fl(rect(24.4, 31.2, 2.6, 2.4), "red");
       return s + fl(rect(10, 18.4, 28, 1.2), "iron") + Array.from({ length: 6 }, (_, i) => fl(ell(13 + i * 4.4, 6, 0.7), "iron")).join("");
     } }),
-  it({ id: "wall-notice", fam: "furniture", place: "wall", name: "Notice board", grade: "standard", anchor: "wall", how: "50 GuerillaCoin in the Supply Depot (board 1). Only you see its notes",
+  it({ id: "wall-notice", fam: "furniture", place: "wall", name: "Notice board", grade: "standard", anchor: "wall", how: "50 GuerillaCoin in the Shop (board 1). Only you see its notes",
     draw: () => castOn(rect(5, 9, 38, 30)) + sh(rect(5, 9, 38, 30, 0.8), "woodDark", { lo: [1, 1], hi: [0.6, 0.6] }) + sh(rect(7.4, 11.4, 33.2, 25.2), "cork", { lo: [-0.8, -0.8], hi: 0 })
       + [[10, 14, 11, 9, "page", -4], [24, 13, 13, 8, "#F3DC8C", 3], [12, 25, 12, 9, "#CFE6EE", 2], [27, 24, 10, 10, "page", -3]].map(([x, y, w, h, c, r]) => `<g transform="rotate(${r} ${x + w / 2} ${y})">` + sh(rect(x, y, w, h), c, { lo: [0.6, 0.6], hi: 0 }) + at(2, fl(rect(x + 1.4, y + 3, w - 3, 0.6), "var(--vb-text-line)") + fl(rect(x + 1.4, y + 5, w - 5, 0.6), "var(--vb-text-line)")) + fl(ell(x + w / 2, y + 1, 0.9), "red") + `</g>`).join("") }),
-  it({ id: "wall-map", fam: "furniture", place: "wall", name: "Map", grade: "standard", anchor: "wall", how: "50 GuerillaCoin in the Supply Depot (board 1)",
+  it({ id: "wall-map", fam: "furniture", place: "wall", name: "Map", grade: "standard", anchor: "wall", how: "50 GuerillaCoin in the Shop (board 1)",
     draw: () => castOn(rect(6, 10, 36, 28)) + sh(`M6,10L18,12L30,9L42,11V38L30,36L18,39L6,37Z`, "cream", { lo: [0.8, 0.8], hi: [0.5, 0.5] }) + fl(`M18,12V39L6,37V10Z`, "cream-lo") + at(1, fl(`M30,9V36L42,38V11Z`, "cream-lo"))
       + sh(`M9,20C12,16 18,17 20,20C24,19 26,23 24,26C26,30 20,32 17,30C13,32 9,28 11,25C8,24 8,21 9,20Z`, "#9CC466", { lo: [0.6, 0.6], hi: 0 }) + at(1, ln("M22,28C27,26 30,22 36,20", "#C8372D", 0.7, ` stroke-dasharray="1.6 1"`)) + fl(star(36, 19.4, 1.8), "red")
       + at(2, ln("M28,30C31,28 34,29 37,27", "#4E89A8", 0.6)) + hook(7, 10) + hook(41, 11) }),
-  it({ id: "win-curtains", fam: "furniture", place: "window", name: "Curtains", grade: "standard", anchor: "window", how: "50 GuerillaCoin in the Supply Depot. In your bandana's color",
+  it({ id: "win-curtains", fam: "furniture", place: "window", name: "Curtains", grade: "standard", anchor: "window", how: "50 GuerillaCoin in the Shop. In your bandana's color",
     draw: (o) => (o.ctx ? winCtx() : "") + metal(rect(4, 4.4, 40, 1.4, 0.7), "brass") + [4, 44].map((x) => fl(ell(x, 5.1, 1.4), "brass")).join("")
       + [[6, 1], [42, -1]].map(([x, d]) => { const t = bandTones(bandHex(o.band || "red")), w = 11 * d; return sh(`M${x},5.4H${x + w}C${x + w * 0.8},14 ${x + w * 0.3},22 ${x + w * 0.5},30C${x + w * 0.7},34 ${x + w * 0.9},38 ${x + w * 0.9},41H${x}Z`, t, { lo: [d > 0 ? 1.4 : -1.4, 0], hi: [d > 0 ? 0.9 : -0.9, 0] }) + at(2, ln(`M${x + w * 0.35},6C${x + w * 0.3},16 ${x + w * 0.2},28 ${x + w * 0.4},40`, t[2], 0.6)) + fl(rect(Math.min(x, x + w * 0.4), 27, Math.abs(w * 0.6), 1.6, 0.6), "brass"); }).join("") }),
   it({ id: "win-shutters", fam: "furniture", place: "window", name: "Shutters", grade: "standard", anchor: "window",
@@ -276,14 +276,14 @@ export const ITEMS = [
       + metal(rect(20, 19, 8, 1.6, 0.8), "brass") }),
   it({ id: "floor-palm", fam: "furniture", place: "floor", name: "Potted palm", grade: "standard", anchor: "floor",
     draw: () => contact(24, 44, 9) + fronds([-150, -115, -78, -42].map((a, i) => [24, 28, a, 17 + (i % 2) * 4, 3, 0.3])) + pot(24, 44, 14, 14) }),
-  it({ id: "floor-cushion", fam: "furniture", place: "floor", name: "Floor cushion", grade: "standard", anchor: "floor", how: "50 GuerillaCoin in the Supply Depot. In your bandana's color",
+  it({ id: "floor-cushion", fam: "furniture", place: "floor", name: "Floor cushion", grade: "standard", anchor: "floor", how: "50 GuerillaCoin in the Shop. In your bandana's color",
     draw: (o) => { const t = bandTones(bandHex(o.band || "orange")); return contact(24, 44, 19) + sh(`M5,40C5,33 13,30 24,30C35,30 43,33 43,40C43,44 35,45 24,45C13,45 5,44 5,40Z`, t, { lo: [1, 1.6], hi: [0.8, 0.8] }) + at(1, ln("M10,36Q24,41 38,36", t[2], 0.6) + fl(ell(24, 37, 1.6, 1), t[2])); } }),
-  ...BAND_IDS.map((b) => it({ id: `floor-rug-${b}`, fam: "furniture", place: "floor", name: `Rug, ${b}`, grade: "standard", anchor: "floor", how: "50 GuerillaCoin in the Supply Depot (board 1), in each of the eight bandana colors",
+  ...BAND_IDS.map((b) => it({ id: `floor-rug-${b}`, fam: "furniture", place: "floor", name: `Rug, ${b}`, grade: "standard", anchor: "floor", how: "50 GuerillaCoin in the Shop (board 1), in each of the eight bandana colors",
     draw: () => rug(24, 40, 22, 5, b) })),
-  it({ id: "floor-chest", fam: "furniture", place: "floor", name: "Chest", grade: "standard", anchor: "floor", how: "50 GuerillaCoin in the Supply Depot (board 1)",
+  it({ id: "floor-chest", fam: "furniture", place: "floor", name: "Chest", grade: "standard", anchor: "floor", how: "50 GuerillaCoin in the Shop (board 1)",
     draw: () => contact(24, 44, 18) + sh(rect(7, 28, 34, 16, 1), "wood", { lo: [1.6, 1.6], hi: [1, 1] }) + sh(`M7,30C7,22 14,18 24,18C34,18 41,22 41,30Z`, "wood", { lo: [1.2, 1.4], hi: [0.8, 0.8] })
       + [11, 34].map((x) => metal(rect(x, 19.4, 3, 24.6), "iron", [0, 0, 1, 0])).join("") + metal(rect(7, 29, 34, 1.8), "iron") + metal(rect(21.6, 29, 4.8, 6, 0.8), "brass") + fl(ell(24, 32.4, 0.8), "hole") }),
-  it({ id: "floor-plant", fam: "furniture", place: "floor", name: "Plant", grade: "standard", anchor: "floor", how: "50 GuerillaCoin in the Supply Depot (board 1)",
+  it({ id: "floor-plant", fam: "furniture", place: "floor", name: "Plant", grade: "standard", anchor: "floor", how: "50 GuerillaCoin in the Shop (board 1)",
     draw: () => contact(24, 44, 9) + leaves([[-120, 18], [-95, 22], [-70, 18], [-140, 12], [-40, 12]].map(([a, l]) => [24, 32, a, l, l * 0.22])) + pot(24, 44, 13, 12) }),
   it({ id: "door-plank", fam: "places", place: "door", name: "Plank door", grade: "standard", anchor: "door",
     draw: (o) => (o.ctx ? doorCtx() + within(doorAt(14, 6, 20, 38, "plank")) : doorAt(14, 6, 20, 38, "plank")) }),
@@ -295,7 +295,7 @@ export const ITEMS = [
     draw: (o) => (o.ctx ? doorCtx() + within(doorAt(14, 6, 20, 38, "plank")) : "") + shipBell(40, 8) }),
   it({ id: "roof-vane", fam: "places", place: "roof", name: "Arrow weather vane", grade: "standard", anchor: "roof",
     draw: (o) => (o.ctx ? roofCtx() : "") + vane(24, 40, false) }),
-  it({ id: "roof-gorilla", fam: "places", place: "roof", name: "Gorilla weather vane", grade: "unique", anchor: "roof", how: "400 GuerillaCoin in the Supply Depot. The mark's own outline, cut from iron",
+  it({ id: "roof-gorilla", fam: "places", place: "roof", name: "Gorilla weather vane", grade: "unique", anchor: "roof", how: "400 GuerillaCoin in the Shop. The mark's own outline, cut from iron",
     draw: (o) => (o.ctx ? roofCtx() : "") + vane(24, 40, true, o) }),
   it({ id: "roof-solar", fam: "places", place: "roof", name: "Solar panel", grade: "standard", anchor: "roof",
     draw: (o) => (o.ctx ? roofCtx() : "") + fl(poly([[12, 38], [14, 40], [34, 30], [32, 28]]), "steel") + sh(poly([[6, 34], [30, 22], [42, 28], [18, 40]]), "#24345C", { lo: [0.6, 1], hi: [0.4, 0.6] })
@@ -343,16 +343,16 @@ export const ITEMS = [
   it({ id: "light-paper", fam: "places", place: "light", name: "Paper lantern", grade: "standard", anchor: "hang", motion: "sway",
     draw: () => hook(24, 2) + `<g class="sway" style="transform-origin:24px 2px">` + ln("M24,2V10", C("iron"), 0.5) + glow(24, 24, 15, "#FFD978", 0.4) + sh(smooth([[24, 10], [33, 13], [36, 24], [33, 35], [24, 38], [15, 35], [12, 24], [15, 13]]), "cloth", { lo: [1.6, 1.6], hi: [1, 1] })
       + at(1, [16, 21, 26, 31].map((y) => ln(`M${y < 24 ? 14 + (21 - y) * 0.2 : 13}, ${y}Q24,${y + 1.4} ${y < 24 ? 34 - (21 - y) * 0.2 : 35},${y}`, C("cloth", 2), 0.5)).join("")) + sh(rect(20, 9, 8, 2.4, 0.6), "iron", { lo: 0, hi: 0 }) + sh(rect(20, 37, 8, 2.4, 0.6), "iron", { lo: 0, hi: 0 }) + `</g>` }),
-  it({ id: "pet-dog", fam: "places", place: "pet", name: "Dog bed", grade: "standard", anchor: "floor", motion: "breathe", how: "50 GuerillaCoin in the Supply Depot. The dog sleeps and never needs feeding",
+  it({ id: "pet-dog", fam: "places", place: "pet", name: "Dog bed", grade: "standard", anchor: "floor", motion: "breathe", how: "50 GuerillaCoin in the Shop. The dog sleeps and never needs feeding",
     draw: () => contact(24, 44, 21) + sh(`M3,40C3,32 10,30 24,30C38,30 45,32 45,40C45,44 38,45 24,45C10,45 3,44 3,40Z`, "#8A3B2E", { lo: [1, 1.4], hi: [0.6, 0.6] }) + fl(ell(24, 37.6, 17, 4.4), "#6E2E24")
       + `<g data-part="ink" class="breathe" style="transform-origin:24px 40px"><path d="M10,37C10,30 16,26 24,26C31,26 36,29 37,33C40,31 43,33 42,36C41,39 37,39 34,38H12C10,38 10,37.6 10,37Z" fill="${INK}"/><path d="M33,30.4C35,27 38,27.4 38.4,30C37,31.6 35,31.6 33,30.4Z" fill="${INK}"/><path d="M36.6,34.6C37.6,34 38.6,34 39.4,34.6" fill="none" stroke="${PAPER}" stroke-width=".7" stroke-linecap="round"/><path d="M14,33.4C17,31 21,30.4 25,31" fill="none" stroke="${PAPER}" stroke-width=".5" stroke-linecap="round"/></g>` }),
-  it({ id: "pet-cat", fam: "places", place: "pet", name: "Cat basket", grade: "standard", anchor: "floor", motion: "breathe", how: "50 GuerillaCoin in the Supply Depot. The cat sleeps and never needs feeding",
+  it({ id: "pet-cat", fam: "places", place: "pet", name: "Cat basket", grade: "standard", anchor: "floor", motion: "breathe", how: "50 GuerillaCoin in the Shop. The cat sleeps and never needs feeding",
     draw: () => contact(24, 44, 18) + `<g data-part="ink" class="breathe" style="transform-origin:24px 40px"><path d="M13,34C13,28 18,25 24,25C28,25 31,27 32,29L33,25.6L35.6,28.6C36.6,30 36.6,32 35.6,34Z" fill="${INK}"/><path d="M14,33C10,33 9,30 11,28" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><path d="M31.4,31.4C32.4,30.8 33.4,30.8 34.2,31.4" fill="none" stroke="${PAPER}" stroke-width=".6" stroke-linecap="round"/></g>`
       + sh(`M7,32H41L38,44H10Z`, "straw", { lo: [1.4, 1], hi: [0.8, 0.6] }) + at(1, [35, 38, 41].map((y) => fl(rect(8 + (y - 32) * 0.24, y, 32 - (y - 32) * 0.5, 0.8), "straw-lo")).join("")) + sh(rect(6, 30.4, 36, 3, 1.5), "straw", { lo: [0, 0.8], hi: [0, 0.5] }) }),
-  it({ id: "pet-parrot", fam: "places", place: "pet", name: "Parrot perch", grade: "rare", anchor: "floor", motion: "breathe", how: "150 GuerillaCoin in the Supply Depot. The parrot dozes and never needs feeding",
+  it({ id: "pet-parrot", fam: "places", place: "pet", name: "Parrot perch", grade: "rare", anchor: "floor", motion: "breathe", how: "150 GuerillaCoin in the Shop. The parrot dozes and never needs feeding",
     draw: () => contact(24, 44, 9) + sh(`M17,44C17,42 20,41 24,41C28,41 31,42 31,44Z`, "woodDark", { lo: [0.6, 0.5], hi: 0 }) + sh(rect(23, 14, 2, 28), "wood", { lo: [0.6, 0], hi: 0 }) + sh(rect(10, 13, 22, 2.2, 1), "wood", { lo: [0, 0.8], hi: 0 })
       + `<g data-part="ink" class="breathe" style="transform-origin:18px 13px"><path d="M14,13C12,8 13,3 17,2C20,1 22,3 22,6C22,9 21,11 19,13Z" fill="${INK}"/><path d="M14.6,12.6L12,24L15,20L16.6,13Z" fill="${INK}"/><path d="M21,4.6C23,4.4 24,6 23,8C22.4,7 21.6,6.6 20.8,6.6Z" fill="${INK}"/><path d="M17.6,4.6C18.4,4.2 19.2,4.2 19.8,4.6" fill="none" stroke="${PAPER}" stroke-width=".6" stroke-linecap="round"/><path d="M15,8C16.4,9.6 18,10.2 20,10" fill="none" stroke="${PAPER}" stroke-width=".45" stroke-linecap="round"/></g>` }),
-  it({ id: "pet-bowl", fam: "places", place: "pet", name: "Fish bowl", grade: "standard", anchor: "desk", motion: "swim", how: "50 GuerillaCoin in the Supply Depot. The fish swims slowly and never needs feeding",
+  it({ id: "pet-bowl", fam: "places", place: "pet", name: "Fish bowl", grade: "standard", anchor: "desk", motion: "swim", how: "50 GuerillaCoin in the Shop. The fish swims slowly and never needs feeding",
     draw: () => { const d = `M16,16C8,20 7,34 13,40C16,43 32,43 35,40C41,34 40,20 32,16Z`; return contact(24, 44, 11) + sh(`M14,44C14,42 18,41 24,41C30,41 34,42 34,44Z`, "woodDark", { lo: [0, 0.5], hi: 0 })
       + `<path d="${d}" fill="var(--vb-glass-hi)" fill-opacity=".3"/>` + inside(d, `<path d="M7.6,22H40.4C41.6,28 40,36 35,40C32,43 16,43 13,40C8,36 6.4,28 7.6,22Z" fill="${C("water")}" fill-opacity=".55"/><path d="${rect(7, 22, 34, 1)}" fill="${C("water", 0)}"/>` + `<g data-part="ink" class="swim"><path d="M20,31C22,28 27,28 29,31C27,34 22,34 20,31ZM29,31L33,28V34Z" fill="${INK}"/><path d="${ell(22.4, 30.4, 0.6)}" fill="${PAPER}"/></g>` + leaf(15, 41, -80, 9, 1.6, "pine") + leaf(17, 41, -100, 7, 1.4, "pine"))
       + `<path d="${d}" fill="none" stroke="var(--vb-glass-lo)" stroke-width=".7"/>` + glint(`M13,26C13,22 15,19 17,18L17.6,19C16,20.4 14.6,23 14.4,26Z`); } }),
@@ -570,7 +570,7 @@ function burst(cx, cy, r, colors, delay = 0, t = 3) {
   return `<g class="burst" style="transform-origin:${cx}px ${cy}px;--t:${t}s;animation-delay:-${r2(delay)}s">` + Object.entries(lines).map(([c, d]) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${r2(Math.max(0.6, r * 0.07))}" stroke-linecap="round"/><path d="${dots[c]}" fill="${c}"/>`).join("") + `<path d="${ell(cx, cy, r * 0.12)}" fill="${colors[0]}"/></g>`;
 }
 export const CELEBRATIONS = [
-  { id: "celebrate-step", name: "A new step of your quarters", time: 4, quiet: "Built today, November 24, 2026.", colors: ["#E2B227", "#C8372D", "#F3DC8C", "#1F8585"] },
+  { id: "celebrate-step", name: "A new step of your room", time: 4, quiet: "Built today, November 24, 2026.", colors: ["#E2B227", "#C8372D", "#F3DC8C", "#1F8585"] },
   { id: "celebrate-rare", name: "A rare trophy", time: 2.5, quiet: "A rare trophy for your shelf.", colors: ["#CFA032", "#B8322B", "#F3DC8C"] },
   { id: "celebrate-week", name: "Your camp's good week", time: 3, quiet: "A good week for your camp.", accounts: true, colors: ["#1F8585", "#E2B227", "#C94C78", "#2F6FD0"] },
   { id: "celebrate-best", name: "A new personal best, or a first place on a board", time: 3.2, quiet: "A new personal best: 72 wpm.", colors: ["#C8372D", "#E2B227", "#3E8E4F", "#8350C8"] },

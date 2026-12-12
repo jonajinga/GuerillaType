@@ -98,9 +98,9 @@ for (let d = new Date(2026, 0, 1); d < new Date(2028, 0, 1); d = new Date(d.getF
   if (on.size !== flags.length) offDays++;
 }
 chk(!offDays, "every country flag on sale on every day of 2026 and 2027");
-chk(flags.every((it) => T.tradable(it.id)), "every country flag trades at the Trading Post like any Standard item");
+chk(flags.every((it) => T.tradable(it.id)), "every country flag trades in Trades like any Standard item");
 const plan = T.importPlan({ bought: { "flag-cc-fr": { at: "2026-11-20T00:00:00Z" }, "flag-cc-zz": { at: "2026-11-20T00:00:00Z" } }, earned: [], drops: {} }, Date.parse("2026-11-24T12:00:00Z"));
-chk(plan && plan.items.some((x) => x.id === "flag-cc-fr") && !plan.items.some((x) => x.id === "flag-cc-zz"), "the Trading Post's import takes a flag bought, and no flag of a code not on the list", JSON.stringify(plan && plan.items));
+chk(plan && plan.items.some((x) => x.id === "flag-cc-fr") && !plan.items.some((x) => x.id === "flag-cc-zz"), "Trades' import takes a flag bought, and no flag of a code not on the list", JSON.stringify(plan && plan.items));
 
 /* ---------------------------------------------------------------- C */
 console.log("\n## C. The drawings and their licence");
@@ -157,9 +157,9 @@ chk(/noteFlags\(body\)/.test(api) && /putMyFlag = \(flag\) =>\s*apiFetch\("\/me\
 chk(/putMyFlag\(flag\)/.test(read("src/assets/js/social/picture-account.js")) && /flagNode\(flagFor\(codename\)\)/.test(read("src/assets/js/social/rank-tag.js")), "the browser sends it with the picture, and every codename shows it");
 const cache = read("src/you-cache.njk");
 const flagRow = (cache.match(/\{%- if site\.accounts\.enabled %\}\s*\{#-[\s\S]*?#\}\s*<div class="glist cache-flag"[\s\S]*?\{%- endif %\}/) || [""])[0];
-chk(/Show my flag beside my codename/.test(flagRow) && /<input type="checkbox" id="cache-flag-toggle"[^>]*\bchecked\b/.test(flagRow), "Your cache has Show my flag beside my codename, checked, with accounts only");
+chk(/Show my flag beside my codename/.test(flagRow) && /<input type="checkbox" id="cache-flag-toggle"[^>]*\bchecked\b/.test(flagRow), "Your items has Show my flag beside my codename, checked, with accounts only");
 const worker = read("workers/api/src/social/codename-flag.ts");
-chk(/pathname === "\/me\/flag"\) return codenameFlag\.putFlag/.test(read("workers/api/src/index.ts")) && /isCountry\(raw\)/.test(worker) && /trade_holdings/.test(worker), "the account service takes a listed code or none, and checks the Trading Post's ledger");
+chk(/pathname === "\/me\/flag"\) return codenameFlag\.putFlag/.test(read("workers/api/src/index.ts")) && /isCountry\(raw\)/.test(worker) && /trade_holdings/.test(worker), "the account service takes a listed code or none, and checks Trades' ledger");
 const ranks = read("workers/api/src/social/ranks.ts");
 chk(/handle: "flagCc", from: "fromFlagCc", with: "withFlagCc"/.test(ranks) && /flagsByHandle/.test(ranks), "and stamps the flag beside every codename it names");
 const mig = existsSync(join(ROOT, "workers/api/migrations/0067_codename_flag.sql")) ? read("workers/api/migrations/0067_codename_flag.sql") : "";
@@ -172,14 +172,14 @@ const guide = read("src/_includes/partials/guide/supply-depot.md");
 const depot = read("src/you-depot.njk");
 chk(guide.includes(NOWHERE) && /in the ISO 3166-1 list/.test(guide), "the guide: every place in the ISO 3166-1 list, and a flag says nothing about where you live");
 chk(/\{% if site\.accounts\.enabled %\} While you wear one, a small flag shows beside your codename[^{]*Turn off Show my flag beside my codename[^{]*\{% endif %\}/.test(guide), "the guide says how to turn the flag beside the codename off, with accounts only");
-chk(strip(depot).includes("A flag says nothing about where you live") && /\["Country flags", "[^"]*A flag says nothing about where you live/.test(depot), "the Depot's sheet and its help say it");
-chk(/\["Country flags", "[^"]*A flag says nothing about where you live/.test(cache), "Your cache's help says it");
-chk(/<span class="depot-item__price" data-flag-count>\{\{ depotArt\.flags \}\} flags<\/span>/.test(depot) && /flags: COUNTRIES\.length/.test(read("src/_data/depotArt.js")), "the Depot's count of flags is the list's own");
+chk(strip(depot).includes("A flag says nothing about where you live") && /\["Country flags", "[^"]*A flag says nothing about where you live/.test(depot), "the Shop's sheet and its help say it");
+chk(/\["Country flags", "[^"]*A flag says nothing about where you live/.test(cache), "Your items' help says it");
+chk(/<span class="depot-item__price" data-flag-count>\{\{ depotArt\.flags \}\} flags<\/span>/.test(depot) && /flags: COUNTRIES\.length/.test(read("src/_data/depotArt.js")), "the Shop's count of flags is the list's own");
 const priv = read("src/privacy.md");
 const privPara = (priv.match(/\*\*Your flag beside your codename\.\*\*[^\n]*/) || [""])[0];
 const acctStart = priv.indexOf('{% if site.accounts.enabled %}<h2 id="site-totals">'), acctEnd = priv.indexOf("{% endif %}## Cookies");
 const at = priv.indexOf("**Your flag beside your codename.**");
-chk(privPara && /Show my flag beside my codename, in You → Gear → Your cache, starts on; turn it off/.test(privPara) && /says nothing about where you live/.test(privPara) && at > acctStart && at < acctEnd, "the privacy page says what is kept and how to turn it off, with accounts only");
+chk(privPara && /Show my flag beside my codename, in You → Gear → Your items, starts on; turn it off/.test(privPara) && /says nothing about where you live/.test(privPara) && at > acctStart && at < acctEnd, "the privacy page says what is kept and how to turn it off, with accounts only");
 const entry = existsSync(join(ROOT, "src/changelog/release-flags.md")) ? read("src/changelog/release-flags.md") : (readdirSync(join(ROOT, "src/changelog")).map((f) => read(`src/changelog/${f}`)).find((s) => /^title: "Country flags"$/m.test(s)) || "");
 chk(/^title: "Country flags"$/m.test(entry) && /^date: 2026-11-24$/m.test(entry) && /\{% if site\.accounts\.enabled -%\}\n- New: While you wear a country flag/.test(entry) && !/Apple|service|gate|deploy|migration/i.test(entry), "What's new: the entry, the codename's line with accounts only, nothing behind the scenes");
 const words = [guide, depot, cache, privPara, entry, read("src/assets/js/panels/depot.js"), read("src/assets/js/panels/cache.js")].map(strip);
@@ -206,12 +206,12 @@ else {
   const site = (p) => (existsSync(join(SITE, p)) ? readFileSync(join(SITE, p), "utf8") : "");
   ACC = apiOf(site("index.html"));
   console.log(`\n## The build, with accounts ${ACC ? "on" : "off"}`);
-  const dep = site("you/depot/index.html"), cch = site("you/cache/index.html"), prv = site("privacy/index.html");
-  chk(new RegExp(`Find a flag</span>\\s*<span class="?depot-item__price"? data-flag-count>${COUNTRIES.length} flags<`).test(dep) && /id="?depot-flags"?[\s>]/.test(dep), "the Depot: the Flags shelf's Find a flag, with the list's count, and its sheet (release 196)");
+  const dep = site("you/shop/index.html"), cch = site("you/items/index.html"), prv = site("privacy/index.html");
+  chk(new RegExp(`Find a flag</span>\\s*<span class="?depot-item__price"? data-flag-count>${COUNTRIES.length} flags<`).test(dep) && /id="?depot-flags"?[\s>]/.test(dep), "the Shop: the Flags shelf's Find a flag, with the list's count, and its sheet (release 196)");
   chk(existsSync(join(SITE, `assets/vendor/flags-${FLAG_VERSION}/fr.svg`)) && existsSync(join(SITE, `assets/vendor/flags-${FLAG_VERSION}/LICENSE`)), "the drawings and their licence are served");
   const every = ["index.html", GUIDE_ALL_FILE, "you/index.html"].map(site).join("\n");
   chk(!/flags-7\.6\.0\/[a-z]{2}\.svg/.test(every + dep + cch), "no page names a flag drawing in its HTML: each is loaded only where one shows");
-  if (ACC) chk(/id="?cache-flag-toggle"?[\s>]/.test(cch) && /Your flag beside your codename/.test(prv), "with accounts: Your cache's switch and the privacy paragraph");
+  if (ACC) chk(/id="?cache-flag-toggle"?[\s>]/.test(cch) && /Your flag beside your codename/.test(prv), "with accounts: Your items' switch and the privacy paragraph");
   else chk(!/cache-flag-toggle/.test(cch) && !/beside your codename/.test(prv + site(GUIDE_ALL_FILE)), "without accounts: no switch, and no word of a codename's flag");
 }
 
@@ -247,8 +247,8 @@ if (B && built) {
   for (const theme of ["light", "dark"]) {
     for (const width of [390, 1440]) {
       const where = `${theme}, ${width} px`;
-      const { ctx, p, flagLoads } = await open("/you/depot/", { width, theme, own: ["flag-cc-fr"] });
-      chk(flagLoads.length === 0, `the Depot (${where}) loads no flag before its sheet opens`, flagLoads.length);
+      const { ctx, p, flagLoads } = await open("/you/shop/", { width, theme, own: ["flag-cc-fr"] });
+      chk(flagLoads.length === 0, `the Shop (${where}) loads no flag before its sheet opens`, flagLoads.length);
       /* The Flags section opens on its first card, Find a flag (release 196). */
       await p.waitForSelector("#depot-sec-flag > summary", { timeout: 10000 }).catch(() => {});
       await p.click("#depot-sec-flag > summary");
@@ -271,7 +271,7 @@ if (B && built) {
       });
       chk(got.rows === COUNTRIES.length - 1 && /^ABC/.test(got.letters), `every flag you can still buy, by letter (${got.rows})`, got.letters);
       chk(!got.owned && got.names && got.count === `${COUNTRIES.length - 1} flags`, "a flag you own is not listed, and is not counted on the Flags card; every Buy names the flag and its price", JSON.stringify([got.owned, got.count]));
-      chk(!got.note.includes("says nothing about where you live"), "the sheet says it once, in the Depot's i box, not again here (release 296)");
+      chk(!got.note.includes("says nothing about where you live"), "the sheet says it once, in the Shop's i box, not again here (release 296)");
       chk(flagLoads.length > 0 && flagLoads.length < 80, `only the flags in view are loaded (${flagLoads.length})`);
       chk(!got.small44.length && !got.wide, "every target 44 px or more, and no sideways scroll", JSON.stringify(got.small44));
       await p.fill("#depot-flags-search", "cote");
@@ -286,12 +286,12 @@ if (B && built) {
     }
   }
   {
-    const { ctx, p } = await open("/you/cache/", { width: 390, own: ["flag-cc-jp"], worn: ["flag-cc-jp"] });
+    const { ctx, p } = await open("/you/items/", { width: 390, own: ["flag-cc-jp"], worn: ["flag-cc-jp"] });
     await p.waitForTimeout(600);
     /* With a pole drawn (accounts), the worn flag is the pole and no second
        flag is drawn inside the picture (December 7, 2026); with none, it is
        drawn on the picture. */
-    chk(await p.evaluate((acc) => acc ? !!document.querySelector('[data-cache-preview] .disc__pole[data-flag="jp"]') && !document.querySelector('[data-cache-preview] svg image[data-flag]') : !!document.querySelector('[data-cache-preview] svg image[data-flag="jp"]'), ACC), "Your cache: your picture wears the flag (on its pole with accounts, on the picture without)");
+    chk(await p.evaluate((acc) => acc ? !!document.querySelector('[data-cache-preview] .disc__pole[data-flag="jp"]') && !document.querySelector('[data-cache-preview] svg image[data-flag]') : !!document.querySelector('[data-cache-preview] svg image[data-flag="jp"]'), ACC), "Your items: your picture wears the flag (on its pole with accounts, on the picture without)");
     if (ACC) {
       chk(await p.isChecked("#cache-flag-toggle") && await p.isVisible("#cache-flag-toggle").catch(() => true), "Show my flag beside my codename is there, and on");
       const line = await p.evaluate(async (me) => {
@@ -328,7 +328,7 @@ if (B && built) {
      takes at its left, at 390 and 1440 px, light and dark. */
   if (ACC) {
     for (const theme of ["light", "dark"]) for (const width of [390, 1440]) {
-      const { ctx, p } = await open("/you/cache/", { width, theme, own: ["flag-cc-jp"], worn: ["flag-cc-jp"] });
+      const { ctx, p } = await open("/you/items/", { width, theme, own: ["flag-cc-jp"], worn: ["flag-cc-jp"] });
       await p.waitForTimeout(400);
       const got = await p.evaluate(async (me) => {
         /* The page's own copy of person.js (the build versions its
@@ -381,7 +381,7 @@ if (B && built) {
      results line, and the rest of the picture classes. */
   if (ACC) {
     const places = [
-      ["/you/cache/", [["you head", "you-head__pic", "disc disc--you"], ["picture", "", "disc"], ["big", "", "disc disc--big"]]],
+      ["/you/items/", [["you head", "you-head__pic", "disc disc--you"], ["picture", "", "disc"], ["big", "", "disc disc--big"]]],
       ["/leaderboards/", [["leaderboard row", "", "lb__disc"], ["big", "", "disc disc--big"]]],
       ["/practice/", [["results line", "results__who-line", "disc results__who-pic"], ["huge", "", "disc disc--huge"]]],
     ];
@@ -428,8 +428,8 @@ if (B && built) {
      the pole's box does not change when the gear arrives. */
   if (ACC) {
     for (const [name, path, wrap, cls, px] of [
-      ["You's head", "/you/cache/", "you-head__pic", "disc disc--you", 120],
-      ["the picture page", "/you/cache/", "", "disc cache-wear__pic", 144],
+      ["You's head", "/you/items/", "you-head__pic", "disc disc--you", 120],
+      ["the picture page", "/you/items/", "", "disc cache-wear__pic", 144],
     ]) {
       const { ctx, p } = await open(path, { width: 1440, theme: "light", own: ["flag-cc-jp"], worn: ["flag-cc-jp"] });
       await p.waitForTimeout(300);
@@ -476,7 +476,7 @@ if (B && built) {
 {
   const depotPage = read("src/you-depot.njk"), cachePage = read("src/you-cache.njk");
   const visible = (t) => t.replace(/\{#[\s\S]*?#\}/g, "").replace(/\{%-? set (?:depotHelp|cacheHelp) = \[[\s\S]*?\n\s*\] %\}/g, "");
-  chk(!/says nothing about where you live/.test(visible(depotPage)) && !/says nothing about where you live/.test(visible(cachePage)), "no sentence on the Depot or Your cache says it outside the i box");
+  chk(!/says nothing about where you live/.test(visible(depotPage)) && !/says nothing about where you live/.test(visible(cachePage)), "no sentence on the Shop or Your items says it outside the i box");
   chk((depotPage.match(/says nothing about where you live/g) || []).length === 1 && (cachePage.match(/says nothing about where you live/g) || []).length === 1, "each page says it once, in its i box");
 }
 

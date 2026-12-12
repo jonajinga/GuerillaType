@@ -12,7 +12,7 @@
    the country flag worn ("flag-cc-<code>"), so a public page flies it.
    The Art place (release 253) holds { pieces, frame, every } in place of
    an id, so a visitor sees the piece up at their visit. Ids from the site's own
-   lists and dates, never words. Sent only while Show my quarters is on
+   lists and dates, never words. Sent only while Show my room is on
    (summary.show.quarters), and only once the tent is up. The first
    three trophies and Reading now come from the achievements and
    library parts, each behind its own switch as well (decisions 19 and
