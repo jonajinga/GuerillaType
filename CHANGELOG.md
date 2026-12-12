@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 450: One feel (2026-12-12)
+
+The second release of plans/motion.md. The owner chose the browser alone on December 11, 2026 and asked for the smoother feel of the animation library's prototype in it: "can we get that effect with the browser only build?" The library's spring (bounce 0.2, 350 ms) is sampled from its own code into a CSS `linear()` curve of 26 points; no library is added.
+
+- Tokens (`tokens.css`): `--t-enter` 350 ms on `--ease-spring`, `--t-exit` 130 ms on `--ease-exit`, `--t-page` 180 ms, `--move-near` and `--move-far`. `--ease-spring` is the site's old curve where a browser does not know `linear()`. `--t-med` and `--t-slow` are retired.
+- Openings ride the spring: the search panel, sheets and dialogs, the picture menu, the header's panels, the results card and toasts.
+- Closings are a 130 ms fade: search, sheets and dialogs (where the browser keeps a closing dialog on top, `@supports (overlay:auto)`; elsewhere they close at once, as before), the header's panels, toasts, and the picture menu, which already closed with motion.
+- `check-motion` gains part A, which holds the interface's stylesheets to the tokens, and now judges from what started and its declared length, not from what was still running two frames later, so a loaded machine cannot change the answer.
+
 ## Release 431: The Supply Depot, Missions, and Your cache are pages again (2026-12-11)
 
 Release one of plans/back-to-2d.md. The owner, December 11, 2026: "I'm afraid I went too far with the 3D work. I want to revert back to a simple 2D quarters, supply depot, cache, trading post, and missions board." The release number is a placeholder; the coordinating session renumbers it at ship.
