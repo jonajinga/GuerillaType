@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 459: A tidier This month and This year (2026-12-12)
+
+The owner sent the challenges page's This month and This year groups as poor presentation. The month's goal stacked its name, a lone check and "Met" on three lines; it now uses the year rows' layout, name left and figure right. The text of the year drops "Your best run of it is kept here." and shows "Best 82.40 wpm at 100%" after a dot once there is one. The year's countdown takes the rows' inset. check-periodic reads the new best line.
+
 ## Release 458: A centered challenge line (2026-12-12)
 
 The owner pointed out that the "Challenge cleared" line hung to the left of the results card. The line had the card's reading width but no auto margins, so its centered text sat in a box pinned to the left edge. It now takes margin-inline auto and wraps centered, for the drill line too.

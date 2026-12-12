@@ -70,3 +70,12 @@
 .ch-now .glist__title{font-size:var(--fs-400);font-weight:var(--fw-bold);color:var(--fg-0)}
 .ch-now.glist--plain .glist__row{padding-inline:var(--space-1)}
 .ch-now.glist--plain .glist__title{padding-inline:var(--space-1)}
+/* The month's goal reads as the year's rows do: its name on the left,
+   how far on the right, "✓ Met" on one line; the year's countdown lines
+   up with the rows; the year's text adds its best after a dot, and
+   nothing while there is none (owner, December 12, 2026: "poor
+   presentation here"). */
+.ch-period .glist__value .icon{display:inline-block}
+.ch-period .glist__value{white-space:nowrap}
+.ch-now.glist--plain .glist__footnote{padding-inline:var(--space-1)}
+.ch-period__best:not(:empty)::before{content:"\00b7";margin-inline:.4em;color:var(--fg-2)}
