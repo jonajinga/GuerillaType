@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 457: Quieter cards after riddles and recipes (2026-12-12)
+
+The owner asked for the riddle and recipe cards to lose their block of text, as the proverb card did in release 455. A riddle's, recipe's or proverb's results card now adds nothing but the note that words were shown, when they were. The guide's three sentences about what those cards said are gone. The riddle and recipe gates read the quiet card through a new helper in scripts/lib/puzzle-gate.mjs.
+
 ## Release 456: A tidier card after a duel (2026-12-12)
 
 The owner, December 12, 2026, with a screenshot of a sent duel's card ("Duel with Platoon Leader OliveKestrel725", "Sent. Its result reaches ...", then a left-aligned row with the same name and a dim Friends button): "poor formatting with the block of text here after a duel."

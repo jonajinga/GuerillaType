@@ -152,7 +152,8 @@ export function proverbRound(item, source) {
    together as a list (`joins`, the renderer's verse lines: a joined
    block sits close to the block after it, so every ingredient but the
    last is joined, and a blank line parts the list from the method).
-   The card says which chapter it is from. */
+   Its chapter line is kept with the round; the results card no longer
+   shows it (release 457). */
 export function recipeRound(item, chapter, source) {
   if (!item || typeof item.title !== "string" || !Array.isArray(item.ingredients) || !Array.isArray(item.method)) return null;
   const text = [item.title, ...item.ingredients, ...item.method];
@@ -172,7 +173,8 @@ export const recipeChapter = (id) => { const m = /^(\d{1,2})-/.exec(String(id ||
 
 /* A riddle: the riddle is shown, its answer typed (the book's answer in
    lower case, without its article; scripts/import-riddles.mjs), and the
-   card shows the riddle in full with the answer as the book prints it. */
+   round keeps the answer as the book prints it; the results card no
+   longer shows it (release 457). */
 export function riddleRound(item, source) {
   if (!item || typeof item.typed !== "string" || typeof item.text !== "string") return null;
   return {

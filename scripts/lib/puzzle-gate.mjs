@@ -61,6 +61,19 @@ export async function typeRun(p, { wrong = false, fix = true, lower = false, onK
   return target;
 }
 
+/* A quiet card's end (proverbs, riddles and recipes since release 457):
+   waits for the results buttons, then says whether the puzzle block is
+   there and what notes it holds. */
+export async function quietCard(p) {
+  await p.waitForSelector(".results__btn.btn--primary", { timeout: 15000 });
+  return p.evaluate(() => ({
+    block: !!document.getElementById("tt-puzzle-card"),
+    notes: [...document.querySelectorAll("#tt-puzzle-card .results__note")].map((x) => x.textContent),
+    title: !!document.getElementById("tt-puzzle-title"),
+    credit: !!document.getElementById("tt-puzzle-credit"),
+  }));
+}
+
 /* The card, once it is drawn. */
 export async function card(p) {
   await p.waitForSelector("#tt-puzzle-card", { timeout: 15000 });
