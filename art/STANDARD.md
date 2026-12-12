@@ -143,6 +143,6 @@ Added December 12, 2026, from `plans/shop-items.md`, which the owner approved as
 
 **How it is made and held**
 
-- Written by script from one kit (`art/shop/kit.mjs`), never placed by hand. `scripts/shop-art.mjs` writes the site's copy and `lib/og/shop-art.js`.
+- Written by script from one kit (`art/shop/kit.mjs`), never placed by hand. `scripts/shop-art.mjs` writes the site's copy and `art/shop/drawn.js`.
 - Under 6 KB on the 48 grid and under 3 KB at 24 px. No point closer than 0.25 units to the next, no zero-length segment, every fill closed.
 - `npm run shop-art` (`scripts/check-shop-art.mjs`) holds every rule above that can be measured, and `scripts/lib/shop-art-todo.json` lists the items still on their old drawing. That list only gets shorter.
