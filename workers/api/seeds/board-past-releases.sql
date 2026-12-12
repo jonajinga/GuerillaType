@@ -1898,7 +1898,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-430' AND title = 'A coach that reads your stats' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'Search finds the page before the guide', 'Searching for "stats" or "games" finds Your stats or All games first, and the guide''s article about it second. A book with hundreds of chapters has a lighter page, so it opens a little sooner.', 'live', '["help","library"]', NULL, NULL, 'release-454', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  SELECT 'ideas', 'Search finds the page before the guide', 'Searching for "stats" or "games" finds Your stats or All games first, and the guide''s article about it second. A book with hundreds of chapters has a lighter page, so it opens a little sooner. The Supply crates background shows the word KEYS whole on its card in the Supply Depot.', 'live', '["help","library","profiles"]', NULL, NULL, 'release-454', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-454' AND title = 'Search finds the page before the guide');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
