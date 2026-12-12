@@ -10,10 +10,10 @@ Typing test lists the rules in four groups, and each group has an article.
 
 | Group in Settings | What it holds | Article |
 |---|---|---|
-| Rules | **Level**, the five levels as one choice | [Rule levels](/guide/rule-levels/) |
-| Assists | Five kinds of help | [Assists](/guide/assists/) |
-| Difficulty | Difficulty, Opposite-hand Shift, and the minimums | [Difficulty and minimums](/guide/difficulty-and-minimums/) |
-| Mistakes | What a wrong key does, and how it shows | [Mistakes](/guide/mistakes/) |
+| Rules | **Level**, the five levels as one choice | See [Rule levels](/guide/rule-levels/). |
+| Assists | Five kinds of help | See [Assists](/guide/assists/). |
+| Difficulty | Difficulty, Opposite-hand Shift, and the minimums | See [Difficulty and minimums](/guide/difficulty-and-minimums/). |
+| Mistakes | What a wrong key does, and how it shows | See [Mistakes](/guide/mistakes/). |
 
 Which runs can set a personal best is in [Runs that set no best](/guide/runs-that-set-no-best/). The twists you can add to a test are in [Modifiers](/guide/test-modifiers/).
 

@@ -64,6 +64,3 @@
 .article-body .guide-results{margin:var(--space-5) 0 0}
 .article-body .guide-results .guide-lede{margin:0 0 var(--space-3);font-family:var(--font-sans);padding:0 var(--space-4);font-size:var(--fs-300);color:var(--fg-2)}
 .article-body .guide-results .glist__value{min-width:min-content}
-/* A link in a table's cell: a little taller than its line, so that links
-   stacked in one column, row under row, are each 24 px to press. */
-.article-body td a,.article-body th a{display:inline-block;padding-block:2px}

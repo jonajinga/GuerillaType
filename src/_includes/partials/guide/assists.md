@@ -8,11 +8,11 @@ They are the rows of Assists in [Typing test](/settings/typing-test/), in Settin
 
 | Assist | What it does |
 |---|---|
-| **[Forgive errors](/settings/typing-test/#pref-forgiveErrors)** | You miss a letter and type the next one. The test counts the miss on the skipped letter and carries on. |
-| **[Space skips words](/settings/typing-test/#pref-spaceSkipsWords)** | A space typed in the middle of a word jumps to the start of the next word. The letters you skipped count as mistakes. |
-| **[Ignore capitalization](/settings/typing-test/#pref-ignoreCapitalization)** | `A` and `a` count as the same key. It turns Opposite-hand Shift off. |
-| **[Skip punctuation](/settings/typing-test/#pref-skipPunctuation)** | The marks `.` `,` `;` `:` `?` `!` `'` `"` in the text are passed over for you, and so are hyphens, dashes, the minus sign, and curly quotes. |
-| **[Accents optional](/settings/typing-test/#pref-lazyMode)** | `e` counts for `é`, and so on for the other accented letters. The text keeps its accents. |
+| **Forgive errors** | You miss a letter and type the next one. The test counts the miss on the skipped letter and carries on. Its switch is [Forgive errors](/settings/typing-test/#pref-forgiveErrors). |
+| **Space skips words** | A space typed in the middle of a word jumps to the start of the next word. The letters you skipped count as mistakes. Its switch is [Space skips words](/settings/typing-test/#pref-spaceSkipsWords). |
+| **Ignore capitalization** | `A` and `a` count as the same key. It turns Opposite-hand Shift off. Its switch is [Ignore capitalization](/settings/typing-test/#pref-ignoreCapitalization). |
+| **Skip punctuation** | The marks `.` `,` `;` `:` `?` `!` `'` `"` in the text are passed over for you, and so are hyphens, dashes, the minus sign, and curly quotes. Its switch is [Skip punctuation](/settings/typing-test/#pref-skipPunctuation). |
+| **Accents optional** | `e` counts for `é`, and so on for the other accented letters. The text keeps its accents. Its switch is [Accents optional](/settings/typing-test/#pref-lazyMode). |
 
 ### What an assist does to the test
 
