@@ -65,7 +65,15 @@
         shows that day's date, set and marks, and a day not yet come
         shows today; Share today opens the sheet with the picture; on a
         wide screen the next pick's opening lines stand beside the
-        list. */
+        list.
+
+   With everyone (T5; check-daily-duel holds the page with a person
+   signed in):
+     Q. Node: what Today's duel says for each answer of the peek; the
+        group is in the build with accounts only; the duel is peeked at
+        and never asked for; the service's peek says how a typed duel
+        ended and whether there is nobody to race. With a build in
+        _site: the group is there with accounts and nowhere without. */
 
 import fs from "node:fs";
 import path from "node:path";
@@ -91,6 +99,7 @@ import correspondence from "../src/_data/correspondence.js";
 import { readAuthorDates } from "../lib/author-dates.js";
 import { countWords, typeMinutes, typeTime } from "../src/assets/js/util/time-text.js";
 import { monthFile, pickOf, dateLine, shownDay, dayHref, weekDays, ringName } from "../src/assets/js/today.js";
+import { duelState } from "../src/assets/js/today/everyone.js";
 import { todayModel, pictureAlt, drawToday, TITLE as PICTURE_TITLE, LEGEND as PICTURE_LEGEND } from "../src/assets/js/share/today-picture.js";
 import { SLOTS, KINDS, DEALT, EPOCH, SET_SIZE, SET_SENTENCE, REASON_MAX, dayKey, dayNumber, dayIndex, parseDay } from "../src/assets/js/today/set.js";
 import { quoteOfDay, localDayNumber, QUOTE_SHARDS } from "../src/assets/js/engine/quotes.js";
@@ -338,6 +347,21 @@ console.log("\n## O. Days and sharing");
   chk(drawn.length === 6 + 6 + 2 && drawn.every((x) => allowed.has(x)), "only the picture's own strings are drawn: no name, no handle and none of the words of a pick", JSON.stringify(drawn));
   const share = read("src/assets/js/share/today-share.js"), boot = read("src/assets/js/pages/practice-boot.js");
   chk(share.includes("`${origin}/today/?day=${day}`") && !/fetch\(|sendBeacon|XMLHttpRequest/.test(share + read("src/assets/js/share/today-picture.js")) && boot.includes('label: "Share today", href: `/today/?day=${day}&share=1`'), "the link is the day's address, nothing about the picture is sent to the site, and the card of the last pick leads to Share today");
+}
+
+console.log("\n## Q. With everyone");
+{
+  const says = [[null, ""], [{ typed: false }, "To type"], [{ typed: false, chosen: true }, "To type"], [{ typed: false, none: true }, "Nobody yet"], [{ typed: true, won: true, tie: false }, "Won"], [{ typed: true, won: false, tie: false }, "Lost"], [{ typed: true, won: false, tie: true }, "Tied"], [{ typed: true }, "Typed"]];
+  chk(says.every(([d, want]) => duelState(d) === want), "Today's duel says To type, Won, Lost, Tied or Nobody yet, and Typed for a service that does not say how it ended", says.filter(([d, want]) => duelState(d) !== want).map(([d]) => JSON.stringify(d)).join(" | "));
+  const page = read("src/today.njk"), values = read("src/assets/js/lb/compete-values.js"), service = read("workers/api/src/social/daily-duel.ts");
+  const group = /\{%- if site\.accounts\.enabled %\}\s*<div class="glist ap-rows today-everyone">[\s\S]*?<\/div>\s*\{%- endif %\}/.exec(page);
+  chk(group && page.split("With everyone</h2>").length === 2 && group[0].includes("With everyone</h2>") && group[0].includes('id="today-duel" href="/d/"') && group[0].includes('data-compete-value="daily-duel"') && group[0].includes('id="today-board" href="/leaderboards/?board=daily"') && group[0].includes('id="today-hardest" hidden'), "the group With everyone is in the build with accounts only: Today's duel, the Daily board, and the hardest word");
+  chk(/\{%- if site\.accounts\.enabled %\}\s*<script type="module" src="\/assets\/js\/lb\/compete-values\.js/.test(page) && values.includes('if (slot.dataset.competeValue === "daily-duel") return { kind: "duel" };') && /async function paintDuel[\s\S]{0,200}peekDailyDuel\(\)/.test(values) && !/paintDuel[\s\S]{0,400}getDailyDuel\(/.test(values), "its values are written only with accounts, and the duel is peeked at, never asked for: opening Today chooses no opponent");
+  chk(/out\.won = row\.won === 1;/.test(service) && /out\.tie = /.test(service) && /else if \(!row && \(await eligible\(env, user\.id, day\)\)\.length === 0\) \{\s*out\.none = true;/.test(service), "the service's peek says how a typed duel ended and whether there is nobody to race, and still chooses nothing");
+  if (fs.existsSync(path.join(SITE, "today/index.html"))) {
+    const built = fs.readFileSync(path.join(SITE, "today/index.html"), "utf8"), on = /<meta\b[^>]*name=["']?gt-api/.test(built);
+    chk(on ? built.includes("With everyone") && built.includes("today-duel") && built.includes("compete-values.js") : !built.includes("With everyone") && !built.includes("today-duel") && !built.includes("today-hardest") && !built.includes("compete-values.js"), on ? "the build with accounts has the group" : "the build without accounts has no such group, no row of it, and no script for it");
+  }
 }
 
 console.log("\n## G. The built files");

@@ -154,6 +154,10 @@
 .today-week__fill{stroke:currentColor}
 .today-week__day[aria-current]{background:var(--bg-2)}
 @media (hover:hover){.today-week__day:hover{background:var(--bg-2)}}
+/* With everyone (T5; accounts only): a group of its own under the day's
+   set and the week. */
+.today-everyone{margin-top:var(--space-6)}
+@media (min-width:64rem){.today-everyone{max-width:calc(100% - 19rem - var(--space-6))}}
 /* How the next pick opens, in the reading face: on a wide screen only,
    where there is a second column for it. */
 .today-open{display:none}

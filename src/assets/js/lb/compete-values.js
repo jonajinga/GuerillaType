@@ -7,6 +7,9 @@
    What a row shows is read from where the row leads, so the list of
    rows stays in src/_data/navigation.js and nothing is named twice:
 
+   - on the Today page (T5), the row marked for the duel of the day:
+     "To type", "Won", "Lost", "Tied" or "Nobody yet" (GET
+     /duels/daily?peek=1, which chooses no opponent);
    - a row to one board (/leaderboards/?board=<id>): your place on it,
      "41st", on a daily board "14th/64" (spoken "14th of 64"), or "Not entered";
    - the row to the leaderboards as a whole (/leaderboards/): your best
@@ -62,6 +65,9 @@ function resolve(b) {
 
 /* What a row asks for, from its address. */
 function wants(slot) {
+  /* The Today page's row for the duel of the day says so itself; the
+     Duels row of Compete's page, to the same address, shows nothing. */
+  if (slot.dataset.competeValue === "daily-duel") return { kind: "duel" };
   const a = slot.closest("a[href]");
   if (!a) return null;
   let u;
@@ -91,6 +97,16 @@ async function paintRival(list, who) {
   const r = box && box.rival;
   const text = r ? (practicedToday(r.day, todayIso()) ? "Practiced today" : "Not yet today") : box && box.on ? SPAR_NAME : "";
   for (const slot of list) set(slot, text);
+}
+
+/* Today's duel, on the Today page (T5; today/everyone.js): To type,
+   Won, Lost, Tied or Nobody yet, from a peek that chooses no opponent. */
+async function paintDuel(list, who) {
+  let d = null;
+  try { d = await (await import("../net/inbox-api.js")).peekDailyDuel(); } catch { d = null; }
+  if (handle() !== who) return;
+  const { duelState } = await import("../today/everyone.js");
+  for (const slot of list) set(slot, duelState(d));
 }
 
 /* The Teams row: your team and where it stands this week. */
@@ -175,6 +191,8 @@ async function paint() {
   if (!who) { for (const slot of slots) if (!hours.includes(slot)) set(slot, ""); return; }
   const rivals = rows.filter((r) => r.w.kind === "rival").map((r) => r.slot);
   const teams = rows.filter((r) => r.w.kind === "team").map((r) => r.slot);
+  const duels = rows.filter((r) => r.w.kind === "duel").map((r) => r.slot);
+  if (duels.length) paintDuel(duels, who);
   if (rivals.length) paintRival(rivals, who);
   if (teams.length) paintTeam(teams, who);
   const need = new Set();

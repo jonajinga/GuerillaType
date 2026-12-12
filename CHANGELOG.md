@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 464: Today, with everyone (2026-12-12)
+
+T5 of plans/todays-picks.md, "With everyone", in the build with accounts only. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- `src/today.njk`: a group under the week, With everyone, inside `site.accounts.enabled`: Today's duel (to Duels, `/d/`), Daily board (to `/leaderboards/?board=daily`), and the hardest word today, which moves here from the end of the set's list. The build without accounts has no such group, no row of it, and no script for it.
+- The values are written by `lb/compete-values.js`, which the page loads with accounts: the board's place as Compete's rows show it ("41st/212", spoken "41st of 212", or "Not entered"), and a new kind for the row marked `data-compete-value="daily-duel"`. Signed out, the rows are plain links and the account service is asked for nothing.
+- Today's duel says To type, Won, Lost, Tied or Nobody yet (`today/everyone.js`, `duelState`). It reads `GET /duels/daily?peek=1`, which chooses no opponent, so opening Today never starts a duel.
+- **The account service changes, and ships with this release** (`workers/api/src/social/daily-duel.ts`): the peek's answer gains `won` and `tie` once the duel is typed, and `none: true` where no duel is chosen yet and nobody has a run to race. Nothing is written and no opponent is named. The change is additive: the site before it ignores the new fields, and this site against the service before it says "Typed" for a typed duel and "To type" otherwise. No migration. The service's own tests cover it (`test/daily-duel.test.ts`, 22 passing).
+- The plan wrote the board's place as 41/212. It is shown as Compete's rows show it, 41st/212, so one thing has one form on the site.
+- `check-daily-duel` gains T (the group with a person signed in, each state of the duel, the place, and signed out). `check-today` gains Q. `check-missed-words` follows the row to its group.
+
 ## Release 463: Today has a week, a day's address, and a picture to share (2026-12-12)
 
 T4 of plans/todays-picks.md, "Days and sharing". The release number is a placeholder; the coordinating session renumbers it at ship.

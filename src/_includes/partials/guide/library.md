@@ -85,7 +85,9 @@ A pick that belongs to the date comes first: a speech given on this day, or a te
 
 Under the list, a ring for each of the last seven days fills as you type that day's picks, and a ring opens its day: every day has an address of its own, and a past day can still be typed. There is no streak to keep. Once you have typed a pick, **Share today** makes a picture of the day, with the date, which picks you typed, and your speeds, and a link to that day's picks. The picture is made in your browser and has no name and none of the words. On a wide screen, the opening lines of the next pick stand beside the list.
 
-The picks are the same for everyone on a date and change at your own midnight, and the page gives the date under its title. The daily text, 50 common words, changes at midnight UTC. {% if site.accounts.enabled %}On the daily text, runs already sent to today's daily board near your speed race with you as faint cursors, with no names (Settings, under While you type, turns them off). {% endif %}A daily text sets no personal best, since the same words come back all day.
+{% if site.accounts.enabled %}Under the week, **With everyone** has three rows. **Today's duel** says where yours stands: To type, Won, Lost, Tied, or Nobody yet, when nobody has a run to race. Opening the page never starts a duel; the row opens Duels. **Daily board** shows your place among everyone on today's board, such as 41st/212, or Not entered. **Hardest word today** is the word typists missed most. The duel and the board show a value only when you are signed in.
+
+{% endif %}The picks are the same for everyone on a date and change at your own midnight, and the page gives the date under its title. The daily text, 50 common words, changes at midnight UTC. {% if site.accounts.enabled %}On the daily text, runs already sent to today's daily board near your speed race with you as faint cursors, with no names (Settings, under While you type, turns them off). {% endif %}A daily text sets no personal best, since the same words come back all day.
 
 <details class="article-more" id="shelves">
 <summary>Shelves</summary>

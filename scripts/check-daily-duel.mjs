@@ -164,7 +164,7 @@ if (BASE && on) {
   const session = (me) => { try { localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u-1", handle: me }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })); } catch {} };
   const CORS = { "Access-Control-Allow-Origin": BASE, "Access-Control-Allow-Credentials": "true" };
   /* One visit with the service answered here. A signed-in stand-in answers 404, never 401, for a route it does not know: a 401 would sign the page out. */
-  async function visit({ path, width = 390, signed = true, daily = CHOSEN(), record = { rows: [] }, withLog = true }) {
+  async function visit({ path, width = 390, signed = true, daily = CHOSEN(), record = { rows: [] }, withLog = true, mine = null }) {
     const ctx = await browser.newContext({ viewport: { width, height: 844 }, serviceWorkers: "block" });
     const page = await ctx.newPage();
     const out = { page, ctx, asked: [], errors: [], runBody: null };
@@ -180,6 +180,8 @@ if (BASE && on) {
       if (signed && req.method() === "GET" && u.pathname === "/duels/waiting") return send(200, { duels: [] });
       if (signed && req.method() === "GET" && u.pathname === "/duels/record") return send(200, record);
       if (signed && req.method() === "GET" && u.pathname === "/duels/daily") return daily ? send(200, daily) : send(404, { error: "not_found", message: "Not here." });
+      /* Your places on the boards, for the Today page's Daily board row. */
+      if (signed && mine && req.method() === "GET" && u.pathname === "/lb/mine") return send(200, mine);
       if (signed && req.method() === "GET" && u.pathname === "/duels/daily/ghost") return send(200, { log: withLog ? LOG : null, wpm: 118.2, board: "daily", seed: SEED });
       if (signed && req.method() === "POST" && u.pathname === "/duels/daily/run") { out.runBody = JSON.parse(req.postData() || "{}"); return send(200, TYPED()); }
       if (signed && req.method() === "GET" && u.pathname === "/friends/state") return send(200, { states: { [THEM]: "none" } });
@@ -207,6 +209,47 @@ if (BASE && on) {
   const clean = (c) => !!c && !c.clipped.length && !c.tiny.length && !c.ell && c.wide <= 0;
   const human = async (page, t) => { for (const ch of t) await page.keyboard.type(ch, { delay: 70 + Math.floor(Math.random() * 180) }); };
   const speedRe = (n) => `${n}(\\.\\d+)? wpm`;
+
+  /* ---- T. The Today page's group, With everyone (plans/todays-picks.md, T5) ---- */
+  console.log("\n## T. A browser: With everyone, on Today");
+  {
+    const group = (page) => page.evaluate(() => {
+      const box = document.querySelector(".today-everyone");
+      if (!box) return null;
+      const val = (id) => { const v = document.querySelector(`#${id} .glist__value`); return v && !v.hidden ? v.textContent : ""; };
+      const below = (a, b) => a.getBoundingClientRect().top >= b.getBoundingClientRect().bottom - 1;
+      return { title: box.querySelector("h2").textContent, rows: [...box.querySelectorAll("a.glist__row")].map((a) => [a.id, a.querySelector(".glist__label").textContent.replace(/\u2019/g, "'"), a.getAttribute("href"), Math.round(a.getBoundingClientRect().height)]),
+        duel: val("today-duel"), board: val("today-board"), under: below(box, document.getElementById("today-week")) && below(document.getElementById("today-week"), document.querySelector(".today-page__list")),
+        oneLine: [...box.querySelectorAll(".glist__label, .glist__value:not([hidden])")].every((e) => e.getBoundingClientRect().height < parseFloat(getComputedStyle(e).fontSize) * 1.9) };
+    });
+    const settle = (v) => v.page.waitForFunction(() => document.getElementById("today").hasAttribute("data-ready"), null, { timeout: 15000 }).then(() => new Promise((r) => setTimeout(r, 900))).catch(() => {});
+    const MINE = { now: new Date().toISOString(), entries: [{ board: "daily", rank: 41, total: 212 }] };
+    const peek = (more) => ({ day: DAY, typed: false, chosen: false, endsAt: ends(), ...more });
+    const cases = [
+      [peek({}), "To type"], [peek({ chosen: true }), "To type"], [peek({ none: true }), "Nobody yet"],
+      [peek({ typed: true, chosen: true, won: true, tie: false }), "Won"], [peek({ typed: true, chosen: true, won: false, tie: false }), "Lost"],
+      [peek({ typed: true, chosen: true, won: false, tie: true }), "Tied"], [peek({ typed: true, chosen: true }), "Typed"],
+    ];
+    for (const [answer, want] of cases) {
+      const v = await visit({ path: "/today/", daily: answer, mine: MINE });
+      await settle(v);
+      const g = await group(v.page);
+      if (want === "To type" && !answer.chosen) {
+        chk(g && g.title === "With everyone" && JSON.stringify(g.rows.map((r) => r.slice(0, 3))) === JSON.stringify([["today-duel", "Today's duel", "/d/"], ["today-board", "Daily board", "/leaderboards/?board=daily"]]) && g.rows.every((r) => r[3] >= 44), "the group With everyone: Today's duel and the Daily board, each row 44 px or more", JSON.stringify(g));
+        chk(g && g.board === "41st/212" && g.under && g.oneLine, "the Daily board's row shows your place of all on it, the group stands under the week, and each label and value is one line at 390 px", JSON.stringify(g));
+        chk(v.asked.some((a) => a === "GET /duels/daily?peek=1") && !v.asked.some((a) => /^GET \/duels\/daily(\?wpm|$)/.test(a)), "the duel is only peeked at: opening Today chooses no opponent", v.asked.filter((a) => /duels/.test(a)).join(" | "));
+      }
+      chk(g && g.duel === want && !v.errors.length, `Today's duel says "${want}"`, JSON.stringify({ answer, got: g && g.duel, errors: v.errors }));
+      await v.ctx.close();
+    }
+    {
+      const v = await visit({ path: "/today/", signed: false });
+      await settle(v);
+      const g = await group(v.page);
+      chk(g && g.rows.length === 2 && g.duel === "" && g.board === "" && v.asked.length === 0, "signed out: the rows are plain links, with no value, and the account service is asked for nothing", JSON.stringify({ g, asked: v.asked }));
+      await v.ctx.close();
+    }
+  }
 
   /* ---- D. Duels ---- */
   console.log("\n## D. A browser: Duels, and Today's duel");
