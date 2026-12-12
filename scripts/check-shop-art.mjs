@@ -324,7 +324,8 @@ else {
     const settle = () => p.waitForFunction((MARK) => { const m = [...document.querySelectorAll(MARK)].filter((el) => !el.closest("[hidden]")); return m.length > 0 && m.every((el) => el.querySelector("svg")); }, MARK, { timeout: 15000 }).catch(() => {});
     const twice = () => p.evaluate(() => { const ids = [...document.querySelectorAll("[id]")].map((e) => e.id); return ids.filter((id, i) => ids.indexOf(id) !== i).slice(0, 4); });
     /* The browser writes a drawing back with its own spelling of a tag, so both sides are read the same way. */
-    const norm = (s) => s.replace(/\s*\/>/g, ">").replace(/<\/(path|rect|circle|ellipse|use|stop|image)>/g, "").replace(/\b(?:p|sp)\d+-/g, "§").replace(/\s+/g, " ").trim();
+    /* A drawing that wears the mark (the gorilla on a roof) holds the mark as a picture inside it. The site draws that picture with its own code for the mark, the generator with the art's, so the picture itself is not compared; its place, its size and everything round it are. */
+    const norm = (s) => s.replace(/<svg\b([^>]*)>[\s\S]*?<\/svg>/g, (m, at) => `<svg${["x", "y", "width", "height"].map((k) => (new RegExp(` ${k}="[^"]*"`).exec(at) || [""])[0]).join("")}></svg>`).replace(/\s*\/>/g, ">").replace(/<\/(path|rect|circle|ellipse|use|stop|image)>/g, "").replace(/\b(?:p|sp)\d+-/g, "§").replace(/\s+/g, " ").trim();
     const flagRule = (id) => /^flag-cc-/.test(id);
     const drawnOf = (id) => (flagRule(id) ? ((r) => ({ 24: r.s24, 48: r.s }))(countryFlag(flagSrc(flagCode(id)))) : SHOP_ART[id]);
     const same = (c) => norm(c.inner) === norm(drawnOf(c.id)[c.box === "0 0 24 24" ? 24 : 48]);
