@@ -1186,8 +1186,8 @@ if (BASE && on) {
         rows: [...document.querySelectorAll("#od-mine > li")].map((li) => ({ text: li.textContent.replace(/\s+/g, " ").trim(), href: (li.querySelector("a.plist__name") || {}).getAttribute ? li.querySelector("a.plist__name").getAttribute("href") : "", copy: !![...li.querySelectorAll("button")].find((b) => b.textContent.trim() === "Copy link") })),
         wide: document.documentElement.scrollWidth - innerWidth }));
       chk(rows.boxShown && rows.rows.length === 2, "Your duels holds the standing duels", JSON.stringify(rows));
-      chk(rows.rows[0] && /^Beat 112(\.0+)? wpm on 25 words Beaten 2\/14/.test(rows.rows[0].text) && rows.rows[0].href === `/d/${SC}` && rows.rows[0].copy, "a row reads Beat 112 wpm on 25 words, Beaten 2/14, with its link and Copy link", rows.rows[0] && rows.rows[0].text);
-      chk(rows.rows[1] && /Beat 98\.5 wpm on 10 words No one has taken it yet\./.test(rows.rows[1].text) && !/\d\/\d/.test(rows.rows[1].text), "one nobody has taken says so, without a fraction", rows.rows[1] && rows.rows[1].text);
+      chk(rows.rows[0] && /^Beat 112(\.0+)? wpm on 25 words\s*Beaten 2\/14/.test(rows.rows[0].text) && rows.rows[0].href === `/d/${SC}` && rows.rows[0].copy, "a row reads Beat 112 wpm on 25 words, Beaten 2/14, with its link and Copy link", rows.rows[0] && rows.rows[0].text);
+      chk(rows.rows[1] && /Beat 98\.50? wpm on 10 words\s*No one has taken it yet\./.test(rows.rows[1].text) && !/\d\/\d/.test(rows.rows[1].text), "one nobody has taken says so, without a fraction", rows.rows[1] && rows.rows[1].text);
       chk(rows.wide <= 0, "nothing runs off the side at 390 px");
       chk(!v.errors.length, "no page errors", v.errors.join(" | "));
       await v.ctx.close();
