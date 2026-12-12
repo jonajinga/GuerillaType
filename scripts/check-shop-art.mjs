@@ -271,7 +271,8 @@ else {
     }, own);
     /* A card is a place a page marks for an item's drawing: a keyboard's, a shelf's, a row's or the stock list's. */
     const MARK = "[data-kb], [data-art], [data-shop-art]";
-    const cards = () => p.evaluate((MARK) => [...document.querySelectorAll(MARK)].map((el) => {
+    /* A card inside a part of the page that is not shown (what waits under See all, a shelf of another season) is drawn when it is shown, so it is not read here. */
+    const cards = () => p.evaluate((MARK) => [...document.querySelectorAll(MARK)].filter((el) => !el.closest("[hidden]")).map((el) => {
       const svg = el.querySelector("svg"), row = el.closest("li, button, a");
       return { id: el.dataset.kb || el.dataset.art || el.dataset.shopArt, old: el.dataset.kb ? el.dataset.kbView !== "portrait" : false, portrait: !!svg && svg.classList.contains("shop-art"), inner: svg ? svg.innerHTML : "", box: svg ? svg.getAttribute("viewBox") : "", hidden: !!svg && (svg.getAttribute("aria-hidden") === "true" || el.getAttribute("aria-hidden") === "true"), focus: svg ? svg.getAttribute("focusable") : "", tab: !!svg && svg.hasAttribute("tabindex"), name: row ? row.textContent.trim().slice(0, 80) : "" };
     }), MARK);
