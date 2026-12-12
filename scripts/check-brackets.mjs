@@ -59,6 +59,7 @@ import {
 } from "../src/assets/js/social/bracket.js";
 import { MIN_MEMBERS, RELAY_BOARD, TURN_HOURS, nextAfter, partRow, partsOf, timeText, totalMs } from "../src/assets/js/social/relay.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
+import { competePart } from "./lib/guide-compete.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -200,7 +201,7 @@ console.log("\n## C. The site's source");
   chk(api.includes('"Brackets are not ready yet. Try again later."') && api.includes('"Relays are not ready yet. Try again later."'), "an older service: not ready, said plainly");
   const ib = read("src/assets/js/pages/inbox-page.js");
   chk(/case "bracket":/.test(ib) && /case "relay":/.test(ib) && /\/practice\/\?bracket=/.test(ib) && /\/practice\/\?relay=/.test(ib), "the inbox says each notice, with Type it when it is your turn");
-  const guide = squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md").replace(/\[(bracket|relay)\]\(\/(bracket|relay)\/\)/g, "$1"));
+  const guide = squash(competePart("camp-races-brackets-and-relays").replace(/\[(bracket|relay)\]\(\/(bracket|relay)\/\)/g, "$1"));
   const missingG = GUIDE.filter((s) => !guide.includes(s));
   chk(!missingG.length, "the guide says how a bracket and a relay work", missingG.join(" | "));
   const priv = squash(read("src/privacy.md"));

@@ -24,7 +24,7 @@
     mounts it). Signing in is optional and locks nothing. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="account">
-  {{ you.title("Account", "You", "/menu/you/", "account-help", "About accounts") }}
+  {{ you.title("Account", "You", "/menu/you/", "account-help", "About accounts", "accounts") }}
 
   <div id="account-signed-out" class="glist">
     {#- What an account adds, first and in three lines (release 106).
@@ -186,7 +186,7 @@
     ["Your codename", "Generated, never typed. A new codename changes the address of your public page."],
     ["Sync", "Your profiles, word lists and texts stay up to date on every device you sign in on. Switch a profile off to keep it on this device only."],
     ["Boards", "A ranked run or a quote run the boards would take posts itself. Turn off Post my runs to the boards to keep every run off them, on every device. Off, a run counts toward no rating, no league and no time typed either, and entries already on a board stay until you remove them."]
-  ]) }}
+  ], "", "accounts") }}
   <script type="module" src="/assets/js/pages/post-runs-switch.js?v={{ cssVersion }}"></script>
   <script>if(window.PublicKeyCredential)for(const e of document.querySelectorAll("[data-account-root] [data-needs-passkey]"))e.hidden=false</script>
 </div>

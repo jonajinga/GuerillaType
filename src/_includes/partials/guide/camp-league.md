@@ -16,4 +16,4 @@ Everyone signed in sees each camp's name, place and score, and nobody sees who i
 
 ### The camp's name
 
-Until a camp first enters, the person who made it can get a new name for it; after that, the name stays, even if the camp leaves.
+Until a camp first enters, the person who made it can get a new name for it; after that, the name stays. It stays even if the camp leaves.

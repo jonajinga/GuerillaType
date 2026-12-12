@@ -22,4 +22,4 @@ A run with fewer than 10 right keys is not posted. Neither is a run faster than 
 
 ### Turning posting off
 
-Post my runs to the boards is on [Account](/you/account/). Off, a run goes to no board, and entries already on a board stay until you remove them. [Leaderboards](/guide/accounts/) tells how the other boards work.
+Post my runs to the boards is on [Account](/you/account/). Off, a run goes to no board, and entries already on a board stay until you remove them. [Leaderboards](/guide/leaderboards/) tells how the other boards work.

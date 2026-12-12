@@ -69,10 +69,10 @@ const squash = (s) => s.replace(/\s+/g, " ");
 
 /* The sentences the guide and the privacy page hold, accounts on. */
 const GUIDE = [
-  "Four achievements are earned by two friends together, and both of you earn one at the same moment:",
-  "once each of you has typed every paragraph of a chapter, or of the whole book, of a book you type together, after you both joined it.",
-  "The one who finishes a duel sees it on the result, and the other gets a notice in the inbox; for a book, both get one.",
-  "Nothing is taken away once earned, even if you stop being friends.",
+  "Two friends earn {{ achievementFamilies.shared }} achievements together, and both of you earn one at the same moment.",
+  "A chapter or a book counts once each of you has typed every paragraph of it after you both joined the book.",
+  "The one who finishes a duel sees it on the result, and the other gets a notice in the inbox. For a book, both get one.",
+  "### If you stop being friends\n\nNothing is taken away once earned.",
 ];
 const PRIVACY = [
   "Four achievements are earned by two friends together:",
@@ -160,7 +160,7 @@ console.log("\n## D. The site");
   const inbox = read("src/assets/js/pages/inbox-page.js");
   chk(/case "shared":[\s\S]{0,300}earnedLine\(\[d\.ach\], n\.from\)/.test(inbox) && /n\.kind === "shared"\) \{\s*(?:li|box)\.append\(action\("Open", "open", \{ href: "\/stats\/#achievements-together"/.test(inbox),
     "the inbox names it, with Open to the section");
-  const guide = squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md"));
+  const guide = read("src/_includes/partials/guide/achievements-together.md");
   const gMissing = GUIDE.filter((s) => !guide.includes(s));
   chk(!gMissing.length, "the guide's paragraph is as pinned", gMissing.join(" | "));
   const priv = squash(read("src/privacy.md"));
@@ -196,7 +196,7 @@ if (!built) {
     chk(!/Achievements together/.test(guide) && !/Achievements together|achievement earned together/.test(priv), "the guide and the privacy page say nothing of it");
   } else {
     chk(/id="?achievements-together"? hidden/.test(statsHtml), "Stats has the Together section, hidden");
-    chk(GUIDE.every((s) => guide.includes(s)), "the guide's paragraph is there");
+    chk(GUIDE.map((s) => s.replace("{{ achievementFamilies.shared }}", String(SHARED_ACHIEVEMENTS.length)).replace("### If you stop being friends\n\n", "")).every((s) => guide.includes(s)), "the guide's paragraph is there");
     chk(PRIVACY.every((s) => priv.includes(s)), "and the privacy page's sentences", PRIVACY.filter((s) => !priv.includes(s)).join(" | "));
   }
 }

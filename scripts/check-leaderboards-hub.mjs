@@ -58,6 +58,7 @@ import { KINDS, kindOfBoard, kindOfTest, testOptions, hasWordList, boardOfChoice
 import * as ST from "../src/assets/js/lb/standing.js";
 import { boardSpec, periodOf } from "../src/assets/js/engine/ranked.js";
 import { speedText } from "../src/assets/js/util/speed-unit.js";
+import { competePart } from "./lib/guide-compete.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -225,7 +226,7 @@ console.log("\n## C. The site's source");
   const css = read("src/assets/css/partials/pages/leaderboards.css");
   chk(!/\.chips?[{:\[ ,]/.test(css) && /\.lb-find \.lb__pop\{[^}]*align-self:flex-start/.test(css) && !/\.lb__pop\{[^}]*(text-overflow|overflow:hidden)/.test(css), "no row of chips: What, Which and Language are pop-up lists, and their words are never cut");
   chk(/\.lb-grid tr\.is-me > \*\{position:sticky;top:[^;]+;bottom:0/.test(css), "your row stays in view");
-  const guide = squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md"));
+  const guide = squash(competePart("leaderboards"));
   chk(guide.includes("page opens on a board, this week's 60 seconds or the board chosen last, in the word list chosen last, with you on it.") && guide.includes("Change board, beside the board's name, opens every board in one sheet. There, a board is three choices away") && guide.includes("Choosing a board closes the sheet and shows it.") && guide.includes("Your boards is one line of up to four boards") && guide.includes("marked Open, with a button to take first place"), "the guide says what the page opens on, your boards, Change board with its three choices, and the open boards");
   chk(squash(read("src/privacy.md")).includes("asks the account service for the board on screen: its entries. It also asks for the same board's period before, for how it finished, and for the boards listed under Change board") && squash(read("src/privacy.md")).includes("Signed in, each carries your sign-in cookie, for your own entry and your blocks. Signed in, the [Ranked runs](/ranked/) page asks in the same way for your places and your rating."), "the privacy page says what the page asks for, and no more");
   const entry = read("src/changelog/release-202.md");

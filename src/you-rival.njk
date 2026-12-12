@@ -28,7 +28,7 @@
     and wired by pages/rival-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="rival">
-  {{ you.title("Your rival", "Compete", "/menu/compete/", "rival-help", "How a rival works") }}
+  {{ you.title("Your rival", "Compete", "/menu/compete/", "rival-help", "How a rival works", "study-partners-and-rivals") }}
 
   {{ you.signedOut("A rival is paired between accounts, so the site knows whose speeds are whose.") }}
 
@@ -80,5 +80,5 @@
     ["What each of you sees", "The other's rank and codename, their speed this week, the change since last week, and whether they practiced today. Nothing else."],
     ["Nothing to send", "Being rivals gives neither of you a way to write to the other. To become friends, you would both have to follow each other, as with anyone."],
     ["Ending", "End pairing ends it at once, for both of you, and your rival is told only that it ended. Each of you gets someone else if anyone is free, and the two of you are not paired again that week. Turning the switch off ends it too, and deletes what was kept for it. If your speeds move apart and someone nearer is free, each of you gets a new rival on Monday."]
-  ]) }}
+  ], "", "study-partners-and-rivals") }}
 </div>

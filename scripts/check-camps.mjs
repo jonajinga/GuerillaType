@@ -54,6 +54,7 @@ import * as C from "../src/assets/js/social/camps.js";
 import { BANDANAS, MARK_BANDANA, bannerSvg } from "../lib/og/picture.js";
 import { DEFAULT_PICTURE_BANDS } from "../src/assets/js/util/default-picture.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
+import { competePart } from "./lib/guide-compete.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -220,9 +221,8 @@ console.log("\n## C. The site's source");
     "net/groups-api.js", "social/group-league.js", "social/shared-boss.js", "social/push-rules.js", "pages/inbox-page.js", "pages/duel-run.js", "pages/find-friends.js", "pages/leaderboards-time-skill.js"];
   const scriptSaid = scripts.flatMap((f) => scriptWords(read(`src/assets/js/${f}`)).filter((s) => GROUP.test(s)).map((s) => `${f}: ${s.slice(0, 80)}`));
   chk(!scriptSaid.length, "no script of camps, the Field Post or a notification says group", scriptSaid.join(" | "));
-  const guideFile = read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md");
-  const guideParas = guideFile.split("\n").filter((l) => /^\*\*(Camps|Camp league|Brackets and relays|A shared boss)\.\*\*/.test(l));
-  chk(guideParas.length === 4 && guideParas.every((l) => !GROUP.test(l)), "the guide's paragraphs say camp", guideParas.map((l) => l.slice(0, 30)).join(" | "));
+  const guideParas = ["camps", "camp-league", "camp-races-brackets-and-relays", "a-shared-boss"].map(competePart);
+  chk(guideParas.length === 4 && guideParas.every((l) => !GROUP.test(l)), "the guide's four camp articles say camp", guideParas.map((l) => l.slice(0, 30)).join(" | "));
   const camps = squash(guideParas[0] || "");
   chk(/Each has a banner, its bandana in the camp's color/.test(camps) && /This week: the camp's time typed, runs and best run since Monday/.test(camps) && /with no one named or ranked/.test(camps) && /Count me in camp totals, at the foot of Camps, is on until you turn it off/.test(camps),
     "the guide says the banner, This week, and the switch");

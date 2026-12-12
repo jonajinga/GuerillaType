@@ -59,6 +59,7 @@ import {
 } from "../src/assets/js/social/teams.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 import { duelRecording, recordsAfterRefusal } from "./lib/duel-recording.mjs";
+import { competePart } from "./lib/guide-compete.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -165,7 +166,7 @@ console.log("\n## C. The site's source");
   chk(!existsSync(join(ROOT, "src/assets/js/social/team-row.js")) && !/team-row\.js/.test(read("src/menu.njk")), "and the menu pages draw no group of their own for it");
   chk(teamRowText(null) === "" && teamRowText({ mine: { team: null } }) === "Choose a team" && teamRowText({ mine: { team: "gold" }, teams: [{ id: "gold", place: 1 }] }) === "Gold, 1st this week" && teamRowText({ mine: { team: "red" }, teams: [{ id: "red", place: null }] }) === "Red, too few typed yet",
     "the row's value: Gold, 1st this week; Red, too few typed yet; Choose a team");
-  const guide = squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md").replace(/\[Teams\]\(\/teams\/\)/g, "Teams"));
+  const guide = squash(competePart("teams").replace(/\[Teams\]\(\/teams\/\)/g, "Teams"));
   const missingG = GUIDE.filter((s) => !guide.includes(s));
   chk(!missingG.length, "the guide says how teams work", missingG.join(" | "));
   const priv = squash(read("src/privacy.md"));

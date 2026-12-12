@@ -46,6 +46,7 @@ import {
 import { HUB_GROUPS, hubName, hubBoardFor } from "../src/assets/js/lb/boards.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 import { duelRecording, recordsAfterRefusal } from "./lib/duel-recording.mjs";
+import { competePart } from "./lib/guide-compete.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -137,8 +138,8 @@ console.log("\n## C. The site's source");
   chk(js.includes(TIME_NOTE) && /so it can differ from the XP on your Stats\./.test(js), "each board says how its figure is measured");
   chk(/is not ready yet\. Try again later\./.test(js), "an older service: the board is not ready yet");
   chk(!/addEventListener\("click", \(\) => openEntry|lb__open/.test(js), "a row has nothing to press");
-  const guide = squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md"));
-  chk(guide.includes("### Time typed and skill") && guide.includes(GUIDE_TIME) && guide.includes(GUIDE_SKILL) && guide.includes(GUIDE_WHO), "the guide says what counts, its limit, and who is listed");
+  const guide = squash(competePart("time-typed-and-skill"));
+  chk(guide.includes('<h2 id="time-typed-and-skill">Time typed and skill</h2>') && guide.includes(GUIDE_TIME) && guide.includes(GUIDE_SKILL) && guide.includes(GUIDE_WHO), "the guide says what counts, its limit, and who is listed");
   const privacy = squash(read("src/privacy.md"));
   chk(privacy.includes(PRIVACY) && privacy.includes(PRIVACY_LONG), "the privacy page says what is kept, for how long, and who sees it");
   const entry = read("src/changelog/release-88.md");

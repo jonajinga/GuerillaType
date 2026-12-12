@@ -1,6 +1,6 @@
 ## Camps
 
-A camp is a small group of friends, up to eight people, that the site names. [Camps](/camps/) shows what the camp typed this week, with no one named or ranked.
+A camp is up to eight friends together, and the site names it. [Camps](/camps/) shows what the camp typed this week, with no one named or ranked.
 
 ### Make a camp
 
