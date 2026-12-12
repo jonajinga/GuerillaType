@@ -29,7 +29,7 @@
      L. Challenges run under their declared rules; the comeback is
         scored on its second half.
      M. Custom text word tests: repeat, random, shuffle, the three
-        limits, the filter and its error, and the form on /custom/.
+        limits, the filter and its error, and the form on /texts/.
      N. The share mask: old masks decode unchanged, lazy mode travels.
      O. Settings: one card, and the two stop-on-error controls agree.
         Test rules, beside the test, writes the same fields: a switch
@@ -477,14 +477,16 @@ await page.evaluate(async () => {
   const ct = await import("/assets/js/engine/custom-text.js");
   await ct.saveText({ title: "Word test", raw: "The quick brown fox jumps over the lazy dog. A small cat naps while every eager otter swims under seven bridges. Many happy rabbits gather fresh clover beside quiet water, and later they rest." });
 });
-await page.goto(BASE + "/custom/");
+await page.goto(BASE + "/texts/");
 {
-  await seen('[data-action="play"]', { timeout: 15000 });
-  await page.click('[data-action="play"]');
+  /* Word test is a row of the text's More menu. */
+  await seen(".saved-item__morebtn", { timeout: 15000 });
+  await page.click(".saved-item__morebtn");
+  await page.click('.saved-item [data-action="play"]');
   await page.fill('[data-play="filter"]', "(");
   await page.click('[data-play="start"]');
   await seen('[data-play="error"]:not([hidden])');
-  chk(/not a valid regular expression/.test(await page.textContent('[data-play="error"]')) && page.url().includes("/custom/"),
+  chk(/not a valid regular expression/.test(await page.textContent('[data-play="error"]')) && page.url().includes("/texts/"),
     "M. the form shows the error for an invalid pattern and goes nowhere");
   await page.fill('[data-play="filter"]', "^[A-Za-z]{4,}$");
   await page.selectOption('[data-play="mode"]', "shuffle");

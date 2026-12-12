@@ -569,7 +569,7 @@ try {
   const textsOf = (d) => d.page.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]"));
   /* What Your texts shows for each text: its title and its tags. */
   const yourTexts = async (d) => {
-    await d.page.goto(B + "/custom/", { waitUntil: "load" });
+    await d.page.goto(B + "/texts/", { waitUntil: "load" });
     await d.page.waitForSelector("#saved-list .saved-item, #saved-list .stats-empty, .saved-item", { timeout: 15000 }).catch(() => {});
     await settle(400);
     return d.page.evaluate(() => Object.fromEntries([...document.querySelectorAll(".saved-item[id^='text-']")].map((a) => [a.id.slice(5), (a.querySelector(".saved-item__tags") || {}).textContent || ""])));

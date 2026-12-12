@@ -38,7 +38,7 @@
    Practice's, and so is each mode, at /practice/?mode=<id>, which the
    practice page's rule below already gives Practice. */
 
-const PRACTICE = /^\/(custom|endurance|dictation|dispatcher|modes)\//;
+const PRACTICE = /^\/(texts|endurance|dictation|dispatcher|modes)\//;
 const LEARN = /^\/(lessons|drills|challenges)\//;
 const LIBRARY = /^\/(today|shelves|site-book|totals|library|stories|speeches|plays|collections|songs|rhymes|tongue-twisters|self-talk|facts|quotes|poetry|idioms|parables|proverbs|riddles|dialogue|correspondence|myths|recipes|wikipedia|wordlists|first-lines|last-lines|authors)\//;
 const YOU = /^\/(stats|settings|highlights|camps|camp-boss|camp-league|groups|group-boss|teams|classes|families)\//;

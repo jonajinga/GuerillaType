@@ -1000,9 +1000,9 @@ const bookPage = params.get("page") != null ? parseInt(params.get("page"), 10) :
    about what a custom slug looks like. */
 /* Where "back to the chapter list" goes for an imported text. There is
    no /library/<slug>/ page for one, so it is the card for this text on
-   /custom/, opened straight onto its chapter picker. */
+   /texts/, opened straight onto its chapter picker. */
 const customChapterListUrl = () =>
-  `/custom/#chapters-${encodeURIComponent(customBookId(state.bookSlug))}`;
+  `/texts/#chapters-${encodeURIComponent(customBookId(state.bookSlug))}`;
 /* Anything that arrived in the query string is a string a visitor
    chose, and session_start puts four of them on the wire: mode, lang,
    quote and drill. A real one is a slug -- "time", "en-1k", "medium",
@@ -4534,7 +4534,7 @@ function handleFinish(result) {
       bp.lastChapter = state.bookCh;
       /* Which PAGE the reader was on, not only which paragraph. The
          library page recomputes a page from lastParagraphId when it
-         opens, but /custom/ paints its "Resume" link before it has the
+         opens, but /texts/ paints its "Resume" link before it has the
          chapters in hand, and a resume that always landed on page 1 of
          the right chapter is not a resume. Written in page mode only;
          paragraph mode has no page to record. */
@@ -4542,6 +4542,16 @@ function handleFinish(result) {
       if (completedIds.length) bp.lastParagraphId = completedIds[completedIds.length - 1];
       return p;
     });
+    /* A run of one of your texts, read by chapter: note when, so Your
+       texts can open on the one typed last (engine/custom-text.js). */
+    if (isCustomBook(state.bookSlug) && customText) {
+      try {
+        if (customText.noteTyped(customBookId(state.bookSlug), "chapter") === false && !state._placeNotKeptSaid) {
+          state._placeNotKeptSaid = true;
+          toast(customText.notKept("Your place in this text"), "bad");
+        }
+      } catch {}
+    }
   }
   // Auto-advance is an opt-in, per-mode preference (the Auto button
   // in the toolbar, or /settings/). Never on a run the user ended
@@ -5326,7 +5336,7 @@ function renderBackLink() {
      (release 284; util/back-trail.js). */
   let listBack = false;
   // ?from= tells us the corpus page the user came from when they
-  // clicked "Type this" — overrides the generic /custom/ fallback.
+  // clicked "Type this" — overrides the generic /texts/ fallback.
   const from = params.get("from");
   if (from === "idiom") { place = "idioms"; href = "/idioms/"; listBack = true; }
   else if (from === "parable") { place = "parables"; href = "/parables/"; listBack = true; }
@@ -5363,7 +5373,7 @@ function renderBackLink() {
     else { place = state._bookAlone || state._bookTitle || "book"; href = bookHome(state.bookSlug); }
   } else if (state.lessonId != null) { place = "lessons"; href = "/lessons/"; }
   else if (state.drillId) { place = "drills"; href = "/drills/"; }
-  else if (state.customId) { place = "your texts"; href = "/custom/"; }
+  else if (state.customId) { place = "your texts"; href = "/texts/"; }
   else if (activeChallenge) { place = "challenges"; href = "/challenges/"; }
   else if (state.mode === "idiom") { place = "idioms"; href = "/idioms/"; listBack = true; }
   else if (state.mode === "poem") { place = "poetry"; href = "/poetry/"; listBack = true; }
@@ -6502,10 +6512,10 @@ function renderResults(r) {
     const nextUrl = stoppedShort ? `/practice/?mode=custom&custom=${encodeURIComponent(state.customId)}&seg=${state.customSeg || 0}` : nextCustomUrl();
     row.push(nextUrl
       ? wrap(ICONS.next, "Continue", { tag: "a", attrs: `id="tt-next-seg" href="${nextUrl}"` }, stoppedShort ? "Go on from where you stopped." : "Go on to the next part of this text.", true)
-      : wrap(ICONS.check, "Text finished", { tag: "a", attrs: `href="/custom/"` }, "You have typed every segment of this text.", true));
+      : wrap(ICONS.check, "Text finished", { tag: "a", attrs: `href="/texts/"` }, "You have typed every segment of this text.", true));
     row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, "Type this segment again from the start."));
-    more.push(moreBtn("Choose a segment", { attrs: `id="tt-pick-seg" href="/custom/#pick-${encodeURIComponent(state.customId)}"` }, "Jump to any segment of this text."));
-    more.push(moreBtn("All saved texts", { attrs: `href="/custom/"` }, "Back to your saved texts."));
+    more.push(moreBtn("Choose a segment", { attrs: `id="tt-pick-seg" href="/texts/#pick-${encodeURIComponent(state.customId)}"` }, "Jump to any segment of this text."));
+    more.push(moreBtn("Your texts", { attrs: `href="/texts/"` }, "Back to your texts."));
   } else {
     const nx = nextAction();
     row.push(wrap(nx.icon, nx.label, { tag: nx.href ? "a" : "button", attrs: nx.href ? `href="${nx.href}"` : nx.attrs }, nx.tip, true));

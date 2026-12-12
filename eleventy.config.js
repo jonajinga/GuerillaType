@@ -182,7 +182,7 @@ const CSS_ORDER = [
      others, so global.css keeps its budget and a page's own rules win. */
   "pages/apple.css",
   /* Your texts' uploader and saved lists (release 105 moved it out of
-     global.css): only /custom/ and Settings use it. */
+     global.css): only /texts/, /texts/add/ and Settings use it. */
   "pages/uploader.css",
   /* What's new's entries, and the stats page's and a public page's
      grid of days: out of global.css for its budget (release 112). */
@@ -424,7 +424,7 @@ const PAGE_CSS_RULES = [
   [/^\/settings\/([a-z-]+\/)?$/, "settings"],
   [/^\/highlights\/$/, "highlights"],
   [/^\/keyboard\/$/, "keyboard"],
-  [/^\/custom\/$/, "custom"],
+  [/^\/texts\/(add\/)?$/, "custom"],
   [/^\/contact\/$/, "contact"],
   [/^\/lessons\/$/, "lessons"],
   [/^\/drills\/$/, "drills"],

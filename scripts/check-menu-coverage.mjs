@@ -822,7 +822,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       const wantMenu = hasEv && !wide ? menuShown(m) : [], wantEvery = expectedShown(m);
       if (JSON.stringify(got.links) !== JSON.stringify([...wantMenu, ...wantEvery]) || JSON.stringify(got.menuLinks) !== JSON.stringify(wantMenu) || JSON.stringify(got.everyLinks) !== JSON.stringify(hasEv ? wantEvery : []) || got.controls !== got.links.length + (hasEv && !wide ? 1 : 0)) bad.links.push(`${where}: menu ${JSON.stringify(got.menuLinks)}, everything ${JSON.stringify(got.everyLinks)}, ${got.controls} controls`);
       /* An address twice in the menu, or twice inside Everything, is a
-         fault; one in both is meant (/custom/ is a chip and a row). */
+         fault; one in both is meant (/texts/ is a chip and a row). */
       const inMenu = repeats(got.menuLinks.map(([, h]) => h)), inEvery = repeats((hasEv ? got.everyLinks : got.links).map(([, h]) => h));
       if (inMenu.length || inEvery.length) bad.repeat.push(`${where}: twice in the menu ${inMenu.join(" ") || "none"}; twice in Everything ${inEvery.join(" ") || "none"}`);
       /* No explanation: the title, the button, the groups' titles and

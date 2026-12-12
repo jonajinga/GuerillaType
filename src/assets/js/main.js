@@ -510,6 +510,8 @@ const map = {
   drills: () => import("./pages/drills-boot.js" + _v),
   wordlists: () => import("./pages/wordlists-boot.js" + _v),
   custom: () => import("./pages/custom-boot.js" + _v),
+  /* Adding a text, its own page since release 482 (/texts/add/). */
+  "texts-add": () => import("./pages/texts-add-boot.js" + _v),
   /* These two also open over any page (panel-links.js, panels.js), so
      their modules wait to be called. */
   settings: () => import("./pages/settings-boot.js" + _v).then((m) => m.mountSettings()),

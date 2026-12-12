@@ -8,8 +8,9 @@
      B. Export all: one file, ordinary JSON, one text to a line, each
         with its record (place, Save as lesson), its words exactly as
         stored, and its chapters.
-     C. Back again, in a browser that has nothing: the Add box reads the
-        file whole. Same ids, same words, same place, and the text
+     C. Back again, in a browser that has nothing: the box on Add a text
+        reads the file whole, and the status line offers a way to Your
+        texts (the list is its own page since release 482). Same ids, same words, same place, and the text
         types. Added a second time, nothing is added twice.
      D. What a file must never do: a text already here is not replaced;
         an id in use by another text gets a new one; an entry that is
@@ -21,12 +22,13 @@
         or while reading a backup.
      F. Settings: Export JSON says the backup holds no texts and offers
         them as a second file; with no texts saved it asks nothing.
-     G. At 390 px nothing on a card with Export open, or in the Export
-        all line, reaches past its box.
+     G. At 390 px nothing on a row with Export open, or in the line of
+        Add and Export all, reaches past its box.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-texts-export.mjs */
 import { readFile } from "node:fs/promises";
 import { chromium } from "./lib/gate-browser.mjs";
+import { openTexts, openAdd, addText, pressItem } from "./lib/texts-pages.mjs";
 
 const B = process.env.BASE_URL;
 if (!B) { console.log("texts-export: needs BASE_URL (a built site, served); skipped"); process.exit(0); }
@@ -38,20 +40,19 @@ const open = async (width = 1366) => {
   const ctx = await b.newContext({ viewport: { width, height: 900 }, serviceWorkers: "block", acceptDownloads: true });
   const p = await ctx.newPage();
   p.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 200)));
-  await p.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+  await p.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
   await p.waitForSelector(".saved-item, .stats-empty", { timeout: 30000 }).catch(() => {});
   await p.evaluate(() => localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed")));
   await p.reload({ waitUntil: "domcontentloaded" });
   await p.waitForSelector(".saved-item, .stats-empty", { timeout: 30000 }).catch(() => {});
   return { ctx, p };
 };
-const savePaste = async (p, title, text) => {
-  const had = await p.locator(".saved-item").count();
-  await p.fill("#paste-title", title);
-  await p.fill("#paste-text", text);
-  await p.click("#paste-save");
-  await p.waitForFunction((n) => document.querySelectorAll(".saved-item").length > n, had, { timeout: 60000 });
-};
+/* The box is on /texts/add/, the list on /texts/: each helper goes to
+   the page it needs, and leaves the page there. */
+const onPath = (p, path) => new URL(p.url()).pathname === path;
+const goAdd = async (p) => { if (!onPath(p, "/texts/add/")) await openAdd(p, B); };
+const goList = async (p) => { if (!onPath(p, "/texts/")) await openTexts(p, B); };
+const savePaste = async (p, title, text) => { await addText(p, B, { title, text }); };
 const records = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]"));
 const bodies = (p) => p.evaluate(() => new Promise((res) => {
   const q = indexedDB.open("tt-custom");
@@ -70,10 +71,13 @@ const download = async (p, act) => {
 };
 const status = async (p) => ((await p.textContent("#import-status-text")) || "").replace(/\s+/g, " ").trim();
 const addFile = async (p, name, text, wait = /backup|JSON|texts/i) => {
+  await goAdd(p);
+  // The line is emptied first, so what is read after is this file's news and not the last one's.
+  await p.evaluate(() => { document.querySelector("#import-status-text").textContent = ""; });
   await p.setInputFiles("#uploader-file", { name, mimeType: "application/json", buffer: Buffer.from(text, "utf8") });
   await p.waitForFunction((src) => {
     const t = document.querySelector("#import-status-text").textContent;
-    return new RegExp(src, "i").test(t) && !/Adding the texts/.test(t) && document.querySelector("#uploader").dataset.busy !== "true";
+    return new RegExp(src, "i").test(t) && !/Adding the texts|Reading the file/.test(t) && document.querySelector("#uploader").dataset.busy !== "true";
   }, wait.source, { timeout: 60000 }).catch(() => {});
   return status(p);
 };
@@ -100,8 +104,7 @@ await src.p.evaluate(() => {
   book.lastSeg = 2; book.forLesson = true;
   localStorage.setItem("tt:custom-texts", JSON.stringify(list));
 });
-await src.p.reload({ waitUntil: "domcontentloaded" });
-await src.p.waitForSelector(".saved-item", { timeout: 30000 });
+await openTexts(src.p, B);
 const before = await records(src.p);
 const book = before.find((x) => x.title.startsWith("The Little Book"));
 const plain = before.find((x) => x.title === "Plain notes");
@@ -110,7 +113,7 @@ requests.length = 0;
 
 const card = `#text-${book.id}`;
 chk(!(await src.p.locator(`${card} .saved-item__export`).isVisible()), "the formats are closed until Export is pressed");
-await src.p.click(`${card} [data-action="export"]`);
+await pressItem(src.p, book.id, "export");
 chk(await src.p.locator(`${card} .saved-item__export`).isVisible()
   && (await src.p.getAttribute(`${card} [data-action="export"]`, "aria-expanded")) === "true"
   && (await src.p.evaluate(() => document.activeElement && document.activeElement.dataset.action)) === "export-txt",
@@ -122,10 +125,10 @@ chk(tl[0] === "The Little Book: a test" && tl[1] === "CHAPTER I" && txt.text.inc
   "plain text: the title first, then each chapter under its heading", JSON.stringify(tl.slice(0, 2)));
 chk(txt.text.includes("A line with 5*3 and an _underline_ in it.") && txt.text.includes("Delta sentence 11 has enough plain words in it to be prose."),
   "plain text: the words as they were saved, to the last sentence");
-chk((await src.p.evaluate(() => document.activeElement && document.activeElement.dataset.action)) === "export" && !(await src.p.locator(`${card} .saved-item__export`).isVisible()),
-  "after the file is made the formats close and focus returns to Export");
+chk((await src.p.evaluate(() => document.activeElement && document.activeElement.id)) === `more-${book.id}` && !(await src.p.locator(`${card} .saved-item__export`).isVisible()),
+  "after the file is made the formats close and focus returns to More, which Export is under");
 
-await src.p.click(`${card} [data-action="export"]`);
+await pressItem(src.p, book.id, "export");
 const md = await download(src.p, () => src.p.click(`${card} [data-action="export-md"]`));
 chk(md.name === "The-Little-Book-a-test.md" && md.text.startsWith("# The Little Book: a test\n\n## CHAPTER I\n\n") && md.text.includes("\n\n## CHAPTER III\n\n"),
   "Markdown: the title as a heading and each chapter as a heading under it", JSON.stringify(md.text.slice(0, 44)));
@@ -138,15 +141,15 @@ const back = await src.p.evaluate(async (text) => {
 chk(back.title === "The Little Book: a test" && JSON.stringify(back.chapters) === JSON.stringify(["CHAPTER I", "CHAPTER II", "CHAPTER III"]) && back.star,
   "read again as Markdown, it has the same title, the same chapters and the same words", JSON.stringify(back));
 
-await src.p.click(`#text-${plain.id} [data-action="export"]`);
+await pressItem(src.p, plain.id, "export");
 await src.p.keyboard.press("Escape");
 chk(!(await src.p.locator(`#text-${plain.id} .saved-item__export`).isVisible()), "Escape closes the formats");
-await src.p.click(`#text-${plain.id} [data-action="export"]`);
+await pressItem(src.p, plain.id, "export");
 const ptxt = await download(src.p, () => src.p.click(`#text-${plain.id} [data-action="export-txt"]`));
 chk(ptxt.text.startsWith("Plain notes\n\nPlain sentence 0") && !/Full text/.test(ptxt.text), "a text with no chapters has no made-up heading in its file", JSON.stringify(ptxt.text.slice(0, 40)));
 
 console.log("\n## B. Export all");
-chk(await src.p.locator("#saved-tools").isVisible(), "Export all is offered when there is a text to save");
+chk(await src.p.locator("#export-all").isVisible(), "Export all is offered when there is a text to save");
 const all = await download(src.p, () => src.p.click("#export-all"));
 chk(/^guerillatype-texts-\d{4}-\d{2}-\d{2}\.json$/.test(all.name), "the backup is named for the site and the day", all.name);
 let parsed = null;
@@ -171,10 +174,15 @@ chk(sent.length === 0, "exporting one text and every text sends nothing anywhere
 // ══ C: back again, in a browser with nothing ═════════════════════
 console.log("\n## C. Back again");
 const dst = await open();
+chk(!(await dst.p.locator("#export-all").isVisible()), "with no texts, Export all is not shown");
+/* The page is opened before the requests are counted: loading a page is
+   not reading a backup. */
+await goAdd(dst.p);
 const dstReq = [];
 dst.p.on("request", (r) => dstReq.push(`${r.method()} ${r.url()}`));
-chk(!(await dst.p.locator("#saved-tools").isVisible()), "with no texts, Export all is not shown");
 let said = await addFile(dst.p, all.name, all.text);
+const backLink = await dst.p.evaluate(() => { const a = document.querySelector("#import-status-link"); return a && !a.hidden ? [a.getAttribute("href"), a.textContent.trim()] : null; });
+chk(!!backLink && backLink[0] === "/texts/" && backLink[1] === "Your texts", "after a backup is read, a link to Your texts sits beside the status line", JSON.stringify(backLink));
 chk(said === "Added 2 texts from the backup.", "the Add box reads the backup whole and says what it added", JSON.stringify(said));
 const after = await records(dst.p);
 chk(JSON.stringify(after.map((x) => x.id)) === JSON.stringify(before.map((x) => x.id)), "the texts are back under their own ids, in the same order", JSON.stringify(after.map((x) => x.id)));
@@ -185,8 +193,6 @@ const restored = await bodies(dst.p);
 chk(!!restored && JSON.stringify(restored[book.id].segments) === JSON.stringify(stored[book.id].segments) && JSON.stringify(restored[book.id].chapters) === JSON.stringify(stored[book.id].chapters)
   && JSON.stringify(restored[plain.id].segments) === JSON.stringify(stored[plain.id].segments),
   "the words in the database are the words that were exported, character for character");
-chk((await dst.p.locator(".saved-item").count()) === 2 && (await dst.p.locator(`#text-${book.id}.is-pinned`).count()) === 1, "both cards are on the page, the book marked as a lesson");
-chk(/^[\d,]+ words$/.test(((await dst.p.textContent(`#text-${book.id} .saved-item__size`)) || "").trim()), "…each with its length in words");
 
 said = await addFile(dst.p, all.name, all.text);
 chk(said === "All 2 texts in this backup are already here." && (await records(dst.p)).length === 2, "added a second time, nothing is added twice", JSON.stringify(said));
@@ -194,14 +200,17 @@ chk(said === "All 2 texts in this backup are already here." && (await records(ds
 const netC = dstReq.filter((r) => !/^GET /.test(r) || !r.includes(new URL(B).host));
 chk(netC.length === 0, "E. reading a backup sends nothing anywhere", netC.slice(0, 3).join(" | "));
 
-const typeHref = await dst.p.getAttribute(`#text-${book.id} .saved-item__actions--segment a.btn--primary`, "href").catch(() => null);
+/* Every page is opened after the requests above were counted. */
+await goList(dst.p);
+chk((await dst.p.locator(".saved-item").count()) === 2 && (await dst.p.locator(`#text-${book.id}.is-pinned`).count()) === 1, "both rows are on Your texts, the book marked as a lesson");
+chk(/^[\d,]+ words$/.test(((await dst.p.textContent(`#text-${book.id} .saved-item__size`)) || "").trim()), "…each with its length in words");
+const typeHref = await dst.p.getAttribute(`#text-${book.id} .saved-item__go`, "href").catch(() => null);
 chk(/[?&]seg=2\b/.test(typeHref || ""), "the book's card goes on from the place that came with it", String(typeHref));
 await dst.p.goto(B + (typeHref || `/practice/?mode=custom&custom=${book.id}&seg=2`), { waitUntil: "domcontentloaded" });
 await dst.p.waitForSelector(".tt-char", { timeout: 30000 });
 const typed = (await dst.p.$$eval(".tt-char", (els) => els.map((e) => e.textContent).join(""))).replace(/\s+/g, " ");
 chk(typed.includes(String(stored[book.id].segments[2]).replace(/\s+/g, " ").slice(0, 40)), "the restored book opens to type at the place it was left", JSON.stringify(typed.slice(0, 40)));
-await dst.p.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
-await dst.p.waitForSelector(".saved-item", { timeout: 30000 });
+await openTexts(dst.p, B);
 
 // ══ D: what a file must never do ═════════════════════════════════
 console.log("\n## D. What a file must never do");
@@ -228,6 +237,7 @@ const odd = now.find((x) => x.id === "c_fromfile0001");
 chk(said === "Added 1 text from the backup." && !now.some((x) => x.id === "c_notatext0001"), "an entry that is not a text is passed over, and the texts beside it are added", JSON.stringify(said));
 chk(!!odd && odd.lastSeg === 0 && odd.bytes === 27 && odd.forLesson === undefined && odd.play === undefined && odd.words === 6,
   "what a file says about a text is checked, not trusted: place, length, switches", JSON.stringify(odd));
+await goList(dst.p);
 chk((await dst.p.locator("img[src=x]").count()) === 0 && ((await dst.p.textContent(`#text-c_fromfile0001 .saved-item__title`)) || "").includes("<img"), "a title from a file is shown as words, never as markup");
 
 // Cut short: what came before the cut is added.
@@ -244,8 +254,6 @@ await dst.p.evaluate(() => {
   list.push({ id: "c_hugehugehuge", title: "Filler", createdAt: new Date().toISOString(), bytes: 59999990, segCount: 1, lastSeg: 0, meta: null, words: 1 });
   localStorage.setItem("tt:custom-texts", JSON.stringify(list));
 });
-await dst.p.reload({ waitUntil: "domcontentloaded" });
-await dst.p.waitForSelector(".saved-item", { timeout: 30000 });
 said = await addFile(dst.p, "room.json", fileOf([entry({ id: "c_doesnotfit01", title: "Too much" }, [para("Room", 400)])]));
 now = await records(dst.p);
 chk(/^One text did not fit under this browser's limit for your texts: Too much\. Delete a text you no longer need, then add the backup again\.$/.test(said),
@@ -257,6 +265,7 @@ await dst.p.evaluate(() => {
 
 // Other JSON files, each named for what it is.
 said = await addFile(dst.p, "typing-tutor-profiles-2026-12-12.json", JSON.stringify({ version: 9, profiles: [{ id: "p1" }] }, null, 2), /profiles|JSON/);
+chk(await dst.p.evaluate(() => document.querySelector("#import-status-link").hidden), "a backup of something else offers no way to Your texts: nothing was added");
 chk(said === "This is a backup of your profiles, not of your texts. Import it in Settings, under Profile and data.", "a profile backup is named, with where it goes", JSON.stringify(said));
 said = await addFile(dst.p, "package.json", JSON.stringify({ name: "something" }), /JSON/);
 chk(said === "This JSON file is not a backup of your texts. Choose a file saved with Export all, or add a text file.", "a stray JSON file is named, with what to add in its place", JSON.stringify(said));
@@ -300,20 +309,22 @@ await src.ctx.close();
 console.log("\n## G. 390 px");
 const phone = await open(390);
 await savePaste(phone.p, "A title long enough to wrap onto a second line on a phone", PLAIN);
-await phone.p.click('[data-action="export"]');
+await openTexts(phone.p, B);
+await pressItem(phone.p, (await records(phone.p))[0].id, "export");
 const fit = await phone.p.evaluate(() => {
   const inside = (el, box) => { const a = el.getBoundingClientRect(), c = box.getBoundingClientRect(); return a.left >= c.left - 0.5 && a.right <= c.right + 0.5; };
   const card = document.querySelector(".saved-item");
-  const tools = document.querySelector("#saved-tools");
-  const hint = tools.querySelector(".saved-tools__hint");
+  const tools = document.querySelector("#texts-bar");
+  const btns = [...tools.querySelectorAll(".btn")];
+  const mids = btns.map((el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; });
   return {
     buttons: [...card.querySelectorAll(".saved-item__export > *")].every((el) => inside(el, card) && el.scrollWidth <= el.clientWidth + 1),
-    tools: inside(tools.querySelector("button"), tools) && inside(hint, tools) && hint.scrollWidth <= hint.clientWidth + 1 && getComputedStyle(hint).textOverflow !== "ellipsis",
+    tools: btns.length === 2 && btns.every((el) => inside(el, tools) && el.scrollWidth <= el.clientWidth + 1 && getComputedStyle(el).textOverflow !== "ellipsis") && Math.max(...mids) - Math.min(...mids) < 2,
     sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
   };
 });
 chk(fit.buttons, "the formats sit inside the card, none cut off");
-chk(fit.tools, "Export all and its sentence sit inside the page, the sentence wrapped and whole");
+chk(fit.tools, "Add and Export all sit inside the page on one line, neither cut off");
 chk(!fit.sideways, "nothing scrolls sideways");
 await phone.ctx.close();
 

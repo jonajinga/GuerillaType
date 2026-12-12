@@ -6,6 +6,7 @@
    Usage: node scripts/check-custom-sample.mjs  (needs _site served on 8765) */
 import { chromium } from "./lib/gate-browser.mjs";
 import { confirmOk } from "./lib/confirm-ok.mjs";
+import { openMore, pressItem } from "./lib/texts-pages.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -33,7 +34,7 @@ p.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 200)));
    sample. Wait for the list to have actually rendered instead: a card
    or the empty state both mean custom-boot finished. */
 const openCustom = async () => {
-  await p.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+  await p.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
   await p.waitForSelector(".saved-item, .stats-empty", { timeout: 30000 }).catch(() => {});
 };
 
@@ -59,7 +60,7 @@ await p.reload({ waitUntil: "domcontentloaded" });
 await p.waitForSelector('[data-action="sample-keep"]', { timeout: 30000 }).catch(() => {});
 chk((await saved()).length === 0, "and a second visit still stores nothing");
 await p.click('[data-action="sample-keep"]').catch(() => {});
-await p.waitForSelector('.saved-item [data-action="segments"]', { timeout: 30000 }).catch(() => {});
+await p.waitForSelector('.saved-item .saved-item__morebtn', { timeout: 30000 }).catch(() => {});
 
 let list = await saved();
 chk(list.length === 1 && list[0].sample === true, "keeping the sample stores it",
@@ -79,7 +80,7 @@ chk(!emptyMsg, "the 'no saved texts yet' empty state is gone");
 const sampleId = list.length ? list[0].id : "none";
 const hadSample = list.length === 1 && list[0].sample === true;
 chk(!!(await p.$('[data-action="segments"]')), "the sample is segment-pickable");
-await p.click('[data-action="segments"]').catch(() => {});
+await pressItem(p, sampleId, "segments").catch(() => {});
 await p.waitForSelector(".seg-picker__item", { timeout: 30000 }).catch(() => {});
 const rows = await p.$$eval(".seg-picker__item", (e) => e.length).catch(() => 0);
 chk(rows > 1, "the picker lists its segments", `${rows} rows`);
@@ -129,7 +130,7 @@ if (lastCh) {
   chk(/CHAPTER XII/.test(t), "the final chapter types",
     `${t.length} chars rendered, heading ${t.indexOf("CHAPTER XII") >= 0 ? "at " + t.indexOf("CHAPTER XII") : "absent"}`);
   await openCustom();
-  await p.click('[data-action="segments"]').catch(() => {});
+  await pressItem(p, sampleId, "segments").catch(() => {});
   await p.waitForSelector(".seg-picker__item", { timeout: 30000 }).catch(() => {});
 }
 
@@ -150,7 +151,7 @@ await p.goto(`${B}/practice/?mode=custom&custom=${sampleId}&seg=2`, { waitUntil:
 await p.waitForSelector(".tt-char", { timeout: 30000 }).catch(() => {});
 const typed = (await p.$$eval(".tt-char", (els) => els.slice(0, 40).map((e) => e.textContent).join("")).catch(() => "")).replace(/\s+/g, " ");
 // Compare against the STORED segment. "longer than 20 characters" passed
-// on the page's own "Add a custom text on the /custom/ page first."
+// on the page's own "Add a custom text on the /texts/ page first."
 const want = (segs[2] || "").replace(/\s+/g, " ").slice(0, 40);
 chk(!!want && typed.startsWith(want.slice(0, 30)), "the sample actually types, and types segment 3",
   JSON.stringify(typed.slice(0, 44)));
@@ -171,8 +172,8 @@ chk(chapters === 12, "all twelve chapters are present", `${chapters} chapter hea
 
 // ── Deleting it must STICK ───────────────────────────────────────
 await openCustom();
-await p.waitForSelector('[data-action="delete"]', { timeout: 30000 }).catch(() => {});
-await p.click('[data-action="delete"]').catch(() => {});
+await p.waitForSelector('[data-action="delete"]', { state: "attached", timeout: 30000 }).catch(() => {});
+await pressItem(p, sampleId, "delete").catch(() => {});
 // confirmModal() builds a <dialog> with [data-title] / [data-message].
 await p.waitForSelector("dialog[open] [data-message]", { timeout: 15000 }).catch(() => {});
 const dTitle = (await p.textContent("dialog[open] [data-title]").catch(() => "")) || "";
