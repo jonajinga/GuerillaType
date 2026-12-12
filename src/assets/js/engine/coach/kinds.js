@@ -40,6 +40,10 @@ export const AIM_IDS = ["auto", "keys", "speed", "accuracy", "steadiness"];
 export const UNIT_IDS = ["wpm", "cpm", "wps", "cps", "wph"];
 /* Each unit per wpm (util/speed-unit.js keeps the same table). */
 export const PER_WPM = { wpm: 1, cpm: 5, wps: 1 / 60, cps: 5 / 60, wph: 60 };
+/* The ids of the practice a plan's step, or an answer, may name. */
+export const PRACTICE_IDS = ["drill-keys", "drill-pairs", "mix-ups", "slow-words", "letters", "adaptive", "test-60", "test-30", "test-accuracy", "sprints", "punctuation", "quote", "next-lesson", "review", "stamina"];
+/* The measures a week's outcome reads (plan.js). */
+export const MEASURE_IDS = ["keys-acc", "acc", "speed", "late", "mixups"];
 export const FINDING_IDS = [
   "mistakes-cost", "weak-keys", "weak-pairs", "mix-ups", "kind-of-mistake", "late-mistakes", "hesitation", "unsteady",
   "plateau", "rising", "slipping", "short-runs", "few-days", "mode-gap", "fatigue", "review-due", "next-lesson",

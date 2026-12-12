@@ -22,7 +22,7 @@
    Pure: no page, no storage, and `now` is always passed. */
 
 import { qualifies, gather } from "./summary.js";
-import { AIM_IDS, PER_WPM } from "./kinds.js";
+import { AIM_IDS, PER_WPM, PRACTICE_IDS } from "./kinds.js";
 import { targetFor, TARGET_ACC } from "./findings.js";
 import { localDay, daysBack } from "../../stats/kept-range.js";
 import { confusionPairs } from "../confusions.js";
@@ -30,7 +30,7 @@ import { dayNumber } from "../typed-instead.js";
 import * as W from "./words.js";
 
 export const LOG_WEEKS = 12;
-export const PRACTICE_IDS = ["drill-keys", "drill-pairs", "mix-ups", "slow-words", "letters", "adaptive", "test-60", "test-30", "test-accuracy", "sprints", "punctuation", "quote", "next-lesson", "review", "stamina"];
+export { PRACTICE_IDS };
 /* Sittings a week: half the days typed in the last 14, between these. */
 export const SITTINGS_MIN = 3;
 export const SITTINGS_MAX = 6;

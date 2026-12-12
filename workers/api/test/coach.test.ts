@@ -169,6 +169,31 @@ describe("no raw text reaches the model", () => {
     expect(modelCalls[0]!.raw).toMatch(/\\"kind\\":\[\\"improver\\"\]/);
   });
 
+  it("takes the plan's part of the summary (step ids, counts, sittings, last week) and drops anything else in it", async () => {
+    const plan = {
+      steps: [{ id: "drill-keys", done: 0, of: 1 }, { id: "test-accuracy", done: 1, of: 2 }, { id: "quote", done: 0, of: 1 }, { id: "stamina", done: 0, of: 1 }],
+      sittings: { done: 2, of: 4 },
+      last: { followed: 1, better: 1, measure: "keys-acc", before: 84, after: 88, done: 3, of: 4 },
+    };
+    const r = await coach(Q, { summary: { ...SUMMARY, plan } });
+    expect(r.status).toBe(200);
+    const sent = modelCalls[0]!.raw;
+    expect(sent).toMatch(/\\"plan\\":\{\\"steps\\":\[\{\\"id\\":\\"drill-keys\\",\\"done\\":0,\\"of\\":1\}/);
+    expect(sent).toMatch(/\\"sittings\\":\{\\"done\\":2,\\"of\\":4\}/);
+    expect(sent).toMatch(/\\"measure\\":\\"keys-acc\\"/);
+    /* At most three steps. */
+    expect(sent).not.toMatch(/\\"id\\":\\"stamina\\"/);
+    const dirty = readSummary({ ...SUMMARY, plan: { ...plan, label: "ZEBRAQUARTZ", steps: [{ id: "ZEBRAQUARTZ", done: 1, of: 1 }, { id: "quote", done: 0, of: 1, label: "ZEBRAQUARTZ" }], last: { ...plan.last, measure: "OXJUMPVELD" } } }) as any;
+    expect(JSON.stringify(dirty)).not.toMatch(/ZEBRAQUARTZ|OXJUMPVELD/);
+    expect(dirty.plan).toBeUndefined();
+  });
+
+  it("a plan that is not an object, or holds a long string, is dropped or refused, never passed on", () => {
+    expect(readSummary({ ...SUMMARY, plan: "ZEBRAQUARTZ" })).not.toHaveProperty("plan");
+    expect(readSummary({ ...SUMMARY, plan: ["x"] })).not.toHaveProperty("plan");
+    expect(readSummary({ ...SUMMARY, plan: { steps: "ZEBRAQUARTZ", sittings: { done: 1, of: 3 } } })).not.toHaveProperty("plan");
+  });
+
   it("refuses a missing or non-object summary with 400 bad_summary, and calls no model", async () => {
     for (const summary of [undefined, null, "text", 5, [1, 2]]) {
       const r = await coach(Q, { summary });
