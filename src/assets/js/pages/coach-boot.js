@@ -113,7 +113,7 @@ export function paintCoach(root = document, profile = getActive(), change = null
       const aim = change && change.aim ? change.aim : stored.aim;
       r = coach(profile, { now, layout, unit, aim });
       if (r && r.enough) {
-        const out = change && change.remake ? { coach: remake(profile, r, { now, aim }), changed: true } : advance(profile, r, { now, aim });
+        const out = change && change.remake ? remake(profile, r, { now, aim }) : advance(profile, r, { now, aim });
         c = out.coach;
         if (out.changed && !saving) keep(c);
         view = { ...profile, coach: c };

@@ -817,7 +817,7 @@ else {
       if (b.width && (b.width < 43.5 || b.height < 43.5)) out.small.push(`${el.textContent.trim().slice(0, 24)} ${Math.round(b.width)}x${Math.round(b.height)}`);
     }
     for (const el of root.querySelectorAll("*")) {
-      if (el.closest("[hidden]") || el.closest("svg") || !el.clientWidth) continue;
+      if (el.closest("[hidden]") || el.closest("svg") || el.classList.contains("visually-hidden") || !el.clientWidth) continue;
       if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== "inline") out.clipped.push(`${el.tagName}.${el.className}`);
     }
     return out;
@@ -912,6 +912,185 @@ else {
       chk(kept === false, `H. ${tag}: Coaching can be closed`);
       chk(errs.length === 0, `H. ${tag}: no error on the card`, errs.join(" | "));
       await ctx.close();
+    }
+    /* (d) The week's plan (release C2): Working on, This week, Last week, the practice page's line, Stats' row */
+    {
+      const ACCOUNTS = !!process.env.GT_ACCOUNTS;
+      /* A run record as the recorder writes it, for the step it must count toward. */
+      const RUN_FN = `(step, n, at) => {
+        const base = { id: "s_h_" + n, at, mode: "time", duration: 60, wpm: 55, raw: 58, acc: 96, cons: 80, chars: 300, correctChars: 290, errors: 10, ms: 60000, lang: "en-1k", layout: "qwerty", suspect: false, cs: [290, 10, 0, 0], rule: "standard" };
+        switch (step.id) {
+          case "drill-keys": return { ...base, mode: "drill", duration: null, link: { drillId: "you-keys" } };
+          case "drill-pairs": return { ...base, mode: "drill", duration: null, link: { drillId: "you-pairs" } };
+          case "test-30": case "sprints": return { ...base, duration: 30, ms: 30000 };
+          case "quote": return { ...base, mode: "quote", duration: null };
+          case "letters": return { ...base, mode: "letters", duration: null };
+          case "adaptive": return { ...base, mode: "adaptive", duration: null };
+          case "mix-ups": case "slow-words": case "review": return { ...base, mode: "words", duration: null, noBest: "practice" };
+          case "punctuation": return { ...base, mode: "words", duration: null, extras: "p" };
+          default: return base;
+        }
+      }`;
+      const LIB = `
+        const m = await import("/assets/js/profiles.js");
+        const P = await import("/assets/js/engine/coach/plan.js");
+        const C = await import("/assets/js/engine/coach/index.js");
+        const W = await import("/assets/js/engine/coach/words.js");
+        const { speedUnit } = await import("/assets/js/util/speed-unit.js");
+        const runFor = ${RUN_FN};
+        const view = (aim) => { const p = m.getActive(); const now = Date.now(); const r = C.coach(p, { now, layout: p.settings.layout, unit: speedUnit(p), aim }); return { p, now, r }; };
+      `;
+      const ev = (page, body, arg) => page.evaluate(`(async (arg) => { ${LIB} ${body} })(${JSON.stringify(arg === undefined ? null : arg)})`);
+      const fresh = async (size, mobile) => {
+        const o = await open(size, mobile);
+        await o.page.goto(BASE + "/coach/", { waitUntil: "load" });
+        await o.page.evaluate(async (p) => { const m = await import("/assets/js/profiles.js"); m.saveProfiles([p]); m.setActiveId(p.id); }, improver.profile);
+        return o;
+      };
+      const rowsOf = (page) => page.evaluate(() => ({
+        steps: [...document.querySelectorAll(".coach-step-row")].map((a) => ({ label: a.querySelector(".glist__label").textContent.trim(), href: a.getAttribute("href"), done: !!a.querySelector(".coach-step[data-done]") })),
+        go: (() => { const b = document.querySelector(".coach-week__go"); return b ? { href: b.getAttribute("href"), text: b.textContent.trim() } : null; })(),
+        done: (document.querySelector(".coach-week__done") || {}).textContent || "",
+        sittings: [...document.querySelectorAll("[data-coach-steps] .glist__row")].filter((r) => !r.matches("a")).map((r) => [...r.children].map((c) => c.textContent.trim()).join(" "))[0] || "",
+        remake: (document.querySelector("[data-coach-remake]") || {}).textContent || "",
+        aim: { label: (document.getElementById("coach-aim-label") || {}).textContent, text: (document.querySelector(".coach-aim .pop__text") || {}).textContent, value: (document.getElementById("coach-aim") || {}).value, options: [...document.querySelectorAll("#coach-aim option")].map((o) => o.textContent) },
+        weekHidden: document.querySelector("[data-coach-week]").hidden,
+        lastHidden: document.querySelector("[data-coach-last]").hidden,
+      }));
+      const { ctx, page, errs, reqs } = await fresh(size, mobile);
+      const expected = await ev(page, `
+        const { p, now, r } = view("auto");
+        const plan = P.makePlan(r, p, { now, aim: "auto", log: [] });
+        const pr = P.progress(plan, p, { now });
+        return { steps: plan.steps.map((s) => ({ label: s.label, href: s.href, count: s.count, value: s.value })), sittings: plan.sittings, aims: W.AIM_LABELS, page: W.PAGE, start: pr.today.next && pr.today.next.href };
+      `);
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector(".coach-step-row", { timeout: 10000 });
+      let rows = await rowsOf(page);
+      const foreign = reqs.filter((u) => /^https?:/.test(u) && new URL(u).host !== new URL(BASE).host && !SKIPPED_HOSTS.includes(new URL(u).host));
+      chk(rows.aim.label === expected.page.workingOn && rows.aim.text === "Let the coach choose" && rows.aim.value === "auto" && JSON.stringify(rows.aim.options) === JSON.stringify(Object.values(expected.aims)) && rows.aim.options.length === 5, `H. ${tag}: Working on shows "Let the coach choose" and has the five aims`, JSON.stringify(rows.aim));
+      chk(rows.steps.length >= 1 && rows.steps.length <= 3 && JSON.stringify(rows.steps.map((s) => [s.label, s.href])) === JSON.stringify(expected.steps.map((s) => [s.label, s.href])), `H. ${tag}: This week shows the steps makePlan makes, with their links`, JSON.stringify(rows.steps) + " vs " + JSON.stringify(expected.steps));
+      chk(rows.go && rows.go.href === expected.start && rows.go.href === expected.steps[0].href && rows.go.text === expected.page.start && !rows.steps.some((s) => s.done), `H. ${tag}: the filled button is Start today's practice and links to the first step`, JSON.stringify(rows.go));
+      chk(rows.sittings === `${expected.page.sittings} 0/${expected.sittings}` && rows.remake === expected.page.remake && rows.lastHidden, `H. ${tag}: a Sittings row at 0/${expected.sittings}, Make a new plan, and no Last week`, JSON.stringify([rows.sittings, rows.remake, rows.lastHidden]));
+      chk(!foreign.length || ACCOUNTS, `H. ${tag}: with a plan, the page makes no request to another host (build without accounts)`, foreign.join(" "));
+      /* the plan is stored once and holds across a reload */
+      const stored1 = await ev(page, `return JSON.stringify(m.getActive().coach.plan);`);
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector(".coach-step-row");
+      chk(stored1 === await ev(page, `return JSON.stringify(m.getActive().coach.plan);`) && stored1 !== "null", `H. ${tag}: the plan is made on the first visit and held on the next`);
+      /* geometry */
+      let g = await geometry(page, "main");
+      const small = await page.evaluate(() => [...document.querySelectorAll(".pop, .coach-week .btn")].filter((el) => !el.closest("[hidden]")).map((el) => el.getBoundingClientRect()).filter((b) => b.width < 43.5 || b.height < 43.5).length);
+      const wrapped = await oneLine(page, ".coach-week .btn, .coach-week .glist__value, .coach-aim .pop__text, .coach-aim__label, .coach-week .glist__title");
+      chk(!g.hs && !g.small.length && !g.clipped.length && !small, `H. ${tag}: the plan has no sideways scroll, every control is 44 px, nothing is cut`, JSON.stringify(g) + small);
+      chk(wrapped.length === 0, `H. ${tag}: each button and value is on one line`, wrapped.join(" | "));
+      /* choosing Accuracy */
+      await page.selectOption("#coach-aim", "accuracy");
+      await page.waitForFunction(() => document.querySelector(".coach-aim .pop__text").textContent === "Accuracy");
+      const acc = await ev(page, `
+        const { p, now } = view("accuracy");
+        const c = p.coach;
+        const { r } = view("accuracy");
+        const want = P.makePlan(r, { ...p, coach: { aim: "accuracy", plan: null, log: [] } }, { now, aim: "accuracy", log: c.log });
+        return { aim: c.aim, planAim: c.plan.aim, steps: c.plan.steps.map((s) => [s.label, s.href]), want: want.steps.map((s) => [s.label, s.href]) };
+      `);
+      rows = await rowsOf(page);
+      chk(acc.aim === "accuracy" && acc.planAim === "accuracy" && JSON.stringify(acc.steps) === JSON.stringify(acc.want) && JSON.stringify(rows.steps.map((s) => [s.label, s.href])) === JSON.stringify(acc.want), `H. ${tag}: choosing Accuracy stores the aim and remakes the plan`, JSON.stringify(acc));
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector(".coach-step-row");
+      rows = await rowsOf(page);
+      chk(rows.aim.value === "accuracy" && rows.aim.text === "Accuracy" && JSON.stringify(rows.steps.map((s) => [s.label, s.href])) === JSON.stringify(acc.want), `H. ${tag}: the choice survives a reload`, JSON.stringify(rows.aim));
+      /* runs that match step 1 tick it and move the button */
+      const step1 = await ev(page, `
+        const { p, now } = view("accuracy");
+        const steps = p.coach.plan.steps;
+        const at = new Date(now - 60000).toISOString();
+        m.updateActive((x) => { for (let i = 0; i < (steps[0].count || 1); i++) x.sessions.unshift(runFor(steps[0], "a" + i, at)); x.lifetime.sessions = x.sessions.length; return x; });
+        const q = view("accuracy"); const pr = P.progress(q.p.coach.plan, q.p, { now: q.now });
+        return { next: pr.today.next && pr.today.next.href, sittings: pr.sittings.done + "/" + pr.sittings.of, n: steps.length };
+      `);
+      await page.waitForFunction(() => document.querySelector(".coach-step-row .coach-step[data-done]"), null, { timeout: 5000 });
+      rows = await rowsOf(page);
+      chk(rows.steps[0].done && rows.go && rows.go.href === step1.next && (rows.steps.length < 2 || rows.go.href === rows.steps[1].href) && rows.sittings.endsWith(step1.sittings), `H. ${tag}: runs that match step 1 tick it and the button moves to the next step`, JSON.stringify([rows.steps.map((s) => s.done), rows.go, rows.sittings, step1]));
+      /* the rest of today's steps */
+      await ev(page, `
+        const { p, now } = view("accuracy");
+        const steps = p.coach.plan.steps;
+        const at = new Date(now - 30000).toISOString();
+        m.updateActive((x) => { steps.slice(1).forEach((s, j) => { for (let i = 0; i < (s.count || 1); i++) x.sessions.unshift(runFor(s, "b" + j + "_" + i, at)); }); x.lifetime.sessions = x.sessions.length; return x; });
+      `);
+      await page.waitForFunction(() => !document.querySelector(".coach-week__go"), null, { timeout: 5000 });
+      rows = await rowsOf(page);
+      chk(rows.steps.every((s) => s.done) && !rows.go && rows.done === expected.page.doneToday, `H. ${tag}: with every step done the button gives way to "${expected.page.doneToday}"`, JSON.stringify([rows.steps.map((s) => s.done), rows.go, rows.done]));
+      g = await geometry(page, "main");
+      chk(!g.hs && !g.small.length && !g.clipped.length, `H. ${tag}: the page with today done has no sideways scroll, no small control, nothing cut`, JSON.stringify(g));
+      /* Make a new plan keeps the log */
+      await ev(page, `m.updateActive((x) => { x.coach.log = [{ week: "2026-11-30", aim: "auto", sittings: { done: 3, of: 4 }, followed: true, measures: [], steps: ["drill-keys"] }]; return x; });`);
+      const before = await ev(page, `return m.getActive().coach.plan.made;`);
+      await page.waitForTimeout(30);
+      await page.locator("[data-coach-remake]").click();
+      await page.waitForTimeout(300);
+      const kept = await ev(page, `const c = m.getActive().coach; return { log: c.log.map((e) => e.week), made: c.plan.made, week: c.plan.week };`);
+      chk(JSON.stringify(kept.log) === JSON.stringify(["2026-11-30"]) && kept.made > before, `H. ${tag}: Make a new plan makes a fresh plan and keeps the log`, JSON.stringify([kept, before]));
+      /* the practice page's line */
+      await ev(page, `
+        const { now } = view("accuracy");
+        m.updateActive((x) => { x.coach.plan = { ...x.coach.plan, week: P.weekOf(now), steps: [...x.coach.plan.steps, { id: "test-accuracy", finding: "mistakes-cost", label: "Two 60-second tests at 96% or better", value: "", href: "/practice/?mode=time&duration=60&coach=test-accuracy", count: 2, aim: { acc: 96 }, alt: false, measure: { id: "acc", value: 93.8, keys: [] } }].filter((s, i, a) => a.findIndex((t) => t.id === s.id) === i) }; return x; });
+      `);
+      const line = await ev(page, `const { p, now } = view("accuracy"); return P.aimLine("test-accuracy", p, { now });`);
+      await page.goto(BASE + "/practice/?mode=time&duration=60&coach=test-accuracy", { waitUntil: "load" });
+      await page.waitForFunction(() => window.__tt && window.__tt.target && document.querySelector("#tt-text .tt-char"), null, { timeout: 20000 });
+      const cap = await page.evaluate(() => ({ n: document.querySelectorAll("#tt-caption").length, text: document.getElementById("tt-caption").textContent.trim(), hidden: document.getElementById("tt-caption").hidden }));
+      chk(line !== "" && cap.n === 1 && !cap.hidden && cap.text === line, `H. ${tag}: a test begun from a step with an aim shows the aim line, in the one caption`, JSON.stringify([cap, line]));
+      await page.goto(BASE + "/practice/?mode=time&duration=60", { waitUntil: "load" });
+      await page.waitForFunction(() => window.__tt && window.__tt.target && document.querySelector("#tt-text .tt-char"), null, { timeout: 20000 });
+      const cap2 = await page.evaluate(() => ({ text: document.getElementById("tt-caption").textContent.trim(), hidden: document.getElementById("tt-caption").hidden }));
+      chk(!/Coach/.test(cap2.text), `H. ${tag}: the same test without the coach address has no aim line`, JSON.stringify(cap2));
+      /* Stats' Work on next */
+      await page.goto(BASE + "/stats/", { waitUntil: "load" });
+      await page.waitForSelector(".stats-next__row", { state: "visible", timeout: 10000 }).catch(() => {});
+      const href = await page.evaluate(() => (document.querySelector(".stats-next__row") || { getAttribute: () => "" }).getAttribute("href"));
+      chk(href === "/coach/", `H. ${tag}: Stats' Work on next row opens Coach`, href);
+      if (href === "/coach/") {
+        await page.locator(".stats-next__row").click();
+        await page.waitForURL(/\/coach\/$/, { timeout: 10000 });
+        chk(true, `H. ${tag}: and the press arrives at /coach/`);
+      }
+      chk(errs.length === 0, `H. ${tag}: no error on the plan, the practice page or Stats`, errs.join(" | "));
+      await ctx.close();
+      /* (e) last week's result, from a plan stored last week and its runs */
+      {
+      const { ctx, page, errs } = await fresh(size, mobile);
+      await ev(page, `
+        const { p, now, r } = view("auto");
+        const then = now - 7 * 86400000;
+        const plan = P.makePlan(r, p, { now: then, aim: "auto", log: [] });
+        m.updateActive((x) => {
+          plan.steps.forEach((s, j) => { for (let d = 0; d < 3; d++) for (let i = 0; i < (s.count || 1); i++) x.sessions.unshift(runFor(s, "w" + j + "_" + d + "_" + i, new Date(then - d * 86400000 - j * 1000).toISOString())); });
+          x.lifetime.sessions = x.sessions.length;
+          x.coach = { aim: "auto", plan, log: [] };
+          return x;
+        });
+      `);
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector(".coach-step-row", { timeout: 10000 });
+      const lw = await page.evaluate(async () => {
+        const m = await import("/assets/js/profiles.js");
+        const P = await import("/assets/js/engine/coach/plan.js");
+        const W = await import("/assets/js/engine/coach/words.js");
+        const { speedUnit } = await import("/assets/js/util/speed-unit.js");
+        const p = m.getActive();
+        const o = P.lastWeek(p.coach, { now: Date.now() });
+        const w = o ? W.lastWeekWords(o, speedUnit(p)) : null;
+        const sec = document.querySelector("[data-coach-last]");
+        return { have: !!o, want: w, hidden: sec.hidden, title: (sec.querySelector("#coach-last-title") || {}).textContent, row: (sec.querySelector(".glist__label") || {}).firstChild ? sec.querySelector(".glist__label").firstChild.textContent : "", sub: (sec.querySelector(".glist__sub") || {}).textContent || "", log: p.coach.log.length, week: p.coach.plan.week };
+      });
+      chk(lw.have && !lw.hidden && lw.title === "Last week" && lw.row === lw.want.title && lw.sub === lw.want.sub && lw.log === 1, `H. ${tag}: with last week's plan and runs, Last week shows the engine's title and line`, JSON.stringify(lw));
+      const g = await geometry(page, "main");
+      chk(!g.hs && !g.small.length && !g.clipped.length, `H. ${tag}: Last week has no sideways scroll, no small control, nothing cut`, JSON.stringify(g));
+      chk(errs.length === 0, `H. ${tag}: no error with Last week`, errs.join(" | "));
+      await ctx.close();
+    }
     }
     if (tag === "390") {
       /* a clean run, the switch off, a lesson */
