@@ -321,13 +321,16 @@ try {
     await p.waitForTimeout(800);
     const after = await p.evaluate(() => ({ v: document.getElementById("set-layout").value, mark: document.getElementById("set-layout").closest(".settings__row").hasAttribute("data-changed"), reset: !!document.querySelector("#set-layout") && [...document.getElementById("set-layout").closest(".settings__row").querySelectorAll(".settings-reset")].some((b) => !b.hidden && b.getClientRects().length) }));
     chk(after.v === to && after.mark && after.reset, `a list changed on Keyboard's page (${was} to ${to}) is saved, and shown on reload with its mark and Reset`, JSON.stringify(after));
+    /* Each read waits for the page to have mounted its settings
+       (settings-page.js marks the shell data-mounted), not a set time. */
+    const mounted = () => p.waitForSelector("#settings-shell[data-mounted]", { timeout: 8000 }).catch(() => {});
     await p.goto(B + "/settings/sound/", { waitUntil: "load" });
-    await p.waitForTimeout(500);
+    await mounted();
     const t0 = await p.$eval("#pref-haptics", (c) => c.checked);
     await p.click("label:has(> #pref-haptics)").catch(async () => { await p.$eval("#pref-haptics", (c) => { c.checked = !c.checked; c.dispatchEvent(new Event("change", { bubbles: true })); }); });
     await p.waitForTimeout(400);
     await p.reload({ waitUntil: "load" });
-    await p.waitForTimeout(600);
+    await mounted();
     const t1 = await p.$eval("#pref-haptics", (c) => c.checked);
     chk(t1 === !t0, "a switch changed on Sound's page is saved, and shown on reload", `${t0} -> ${t1}`);
     await ctx.close();
@@ -448,14 +451,21 @@ try {
   console.log("\nG. Show only changed");
   {
     const { ctx, p } = await open("/settings/");
-    await p.waitForTimeout(400);
+    /* A click before the list is mounted is lost (settings-find.js marks
+       the shell data-mounted once its list is mounted). */
+    await p.waitForSelector("#settings-shell[data-mounted]", { timeout: 8000 }).catch(() => {});
     const list = () => p.evaluate(() => ({
       shown: [...document.querySelectorAll("#start-here a[data-settings-group]")].filter((a) => a.getClientRects().length).map((a) => a.dataset.settingsGroup),
       none: (() => { const n = document.getElementById("settings-changed-none"); return n && !n.hidden && n.getClientRects().length ? n.textContent.trim() : ""; })(),
       on: document.getElementById("settings-changed-only").checked,
       tall: document.documentElement.scrollHeight, vh: innerHeight,
     }));
-    const flip = async () => { await p.click("label:has(> .switch > #settings-changed-only), label:has(#settings-changed-only)"); await p.waitForTimeout(700); };
+    /* The list marks itself data-changed-only once the filter is applied,
+       which waits on the settings it reads (settings-changed.js, show). */
+    const flip = async () => {
+      await p.click("label:has(> .switch > #settings-changed-only), label:has(#settings-changed-only)");
+      await p.waitForFunction(() => { const b = document.getElementById("settings-changed-only"), l = document.getElementById("start-here"); return b && l && b.checked === l.hasAttribute("data-changed-only"); }, null, { timeout: 8000 }).catch(() => {});
+    };
     const l0 = await list();
     chk(!l0.on && l0.shown.length === groups.length, "it is off at first, and every group shows", JSON.stringify(l0));
     await flip();
@@ -467,7 +477,7 @@ try {
     await flip();
     /* A change on Keyboard's page, with the switch still on. */
     await p.goto(B + "/settings/keyboard/", { waitUntil: "load" });
-    await p.waitForTimeout(600);
+    await p.waitForSelector("#settings-shell[data-mounted]", { timeout: 8000 }).catch(() => {});
     const k0 = await p.evaluate(() => ({ bar: !document.getElementById("settings-changed-bar").hidden, on: document.getElementById("settings-changed-only").checked, none: !document.getElementById("settings-changed-none").hidden, rows: [...document.querySelectorAll(".settings__row")].filter((r) => r.getClientRects().length).length }));
     chk(k0.bar && k0.on && k0.none && k0.rows === 0, "it holds on a group's page: its row at the top, on, and with nothing changed no setting shows, with the sentence", JSON.stringify(k0));
     await p.click("label:has(#settings-changed-only)");
@@ -500,7 +510,7 @@ try {
     await p2.close();
     /* Reset on the page: the setting leaves it, and the page says so. */
     await p.goto(B + "/settings/keyboard/", { waitUntil: "load" });
-    await p.waitForTimeout(600);
+    await p.waitForSelector("#settings-shell[data-mounted]", { timeout: 8000 }).catch(() => {});
     await p.click(".settings__row:has(#set-layout) .settings-reset");
     await p.waitForTimeout(500);
     const k2 = await p.evaluate(() => ({ v: document.getElementById("set-layout").value, rows: [...document.querySelectorAll(".settings__row")].filter((r) => r.getClientRects().length).length, none: !document.getElementById("settings-changed-none").hidden, focus: document.activeElement && document.activeElement.id }));
@@ -541,7 +551,7 @@ try {
       if (await p.evaluate(() => !!document.querySelector(".settings-pane [data-changed]"))) marked.add(g);
       await p.evaluate(() => sessionStorage.setItem("tt:settings-changed-only", "1"));
       await p.goto(`${B}/settings/`, { waitUntil: "load" });
-      await p.waitForTimeout(800);
+      await p.waitForSelector("#start-here[data-changed-only]", { timeout: 8000 }).catch(() => {});
       const shown = await p.evaluate(() => [...document.querySelectorAll("#start-here a[data-settings-group]")].filter((a) => a.getClientRects().length).map((a) => a.dataset.settingsGroup));
       const want = groups.filter((x) => marked.has(x));
       if (JSON.stringify(shown) !== JSON.stringify(want)) bad.push(`after ${changed || "nothing"} on ${g}: list ${shown.join(" ")} | pages ${want.join(" ")}`);
