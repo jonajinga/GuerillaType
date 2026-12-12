@@ -38,7 +38,7 @@ T4 of plans/todays-picks.md, "Days and sharing". The release number is a placeho
 - How a pick opens: each pick in `/data/daily/<YYYY>-<MM>.json` gains `o`, whole sentences of its first paragraph or whole lines of its first verse, 240 characters at most, never cut and never ending on the author's own ellipsis; left out where the first sentence alone is longer and where the pick is named by those words. On a wide screen the next pick's opening stands beside the list in the reading face.
 - `check-today` gains O and P: the day's address, the week, the openings, the picture's model and that only its own strings are drawn, and on the page the rings, a past day, a day not yet come, the sheet, and the wide layout.
 
-## Release 462: Today marks what you have typed (2026-12-12)
+## Release 444: Today marks what you have typed (2026-12-12)
 
 T3 of plans/todays-picks.md, "Marks and the button". The release number is a placeholder; the coordinating session renumbers it at ship.
 
