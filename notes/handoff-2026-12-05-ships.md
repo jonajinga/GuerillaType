@@ -387,3 +387,8 @@ Live: 425 to 431 (431 deploy 732811483). Sessions now working, each reports read
 - Help sheet holds still, and XP into Earned and missed words into Words (items 16, 18; session_019d7yQykT6Ls5NY57nyJrUe): 453.
 - Gates failing on main (session_019d7yQzX4hfBUNgRUEdsQap): 454.
 - Fable plans with boards, waiting for the owner before building: Your texts (session_019d7yQwY2Aw8YCr4zbbTgri), Shop items (session_019d7yQx2wDpe3bUeZVDhRGN), Today's picks (session_019d7yQwmhC4p2muzsoquXRR).
+
+### December 12, 05:10 UTC
+Live: 432 (Shop sells only), guide pictures date fix (bd1cb415c). Deploying: 433 (section pages). Gates running: 434 (main's gates, mc-pick for quick choices and the section pages) and 435 (help sheet, XP and missed words), on task/train-434. Next: Motion 2 (task/motion-feel 684ace19) then Motion 3, then back-to-2D (speed fix, flat room, town deletion, renames), load R2, Sitemap and Site stats names.
+Owner decisions today: Today's picks, Shop items and Your texts plans approved as recommended; Your texts shares by file only (no hosted links, for copyright); Motion fade ships without a phone reading ("Just get it live I'll test it then"); Terrain becomes Sitemap, Everyone's totals becomes Site stats.
+Build sessions: Today's picks session_019d7yQyFvM8roDwpWsP9mWc, Shop items session_019d7yQzJcbs49bKuoUW7Hsq, Your texts session_019d7yQxpa7acQUuotEfitgt, names session_019d7yQx48ASt89KVceuMoXc. The three plan-only sessions declined relayed approvals; new build sessions carry the owner's decisions in their briefs.
