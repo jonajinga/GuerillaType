@@ -31,7 +31,7 @@ let made = 0;
 export function openCustom(chip) {
   const kind = chip.dataset.custom;
   const row = chip.closest(".mc-choice");
-  const chips = row && row.querySelector(".mc-choice__chips");
+  const chips = row && row.querySelector(".mc-choice__picks");
   const w = WORDS[kind];
   if (!w || !chips || row.querySelector(".mc-custom")) return;
   const id = `mc-custom-${++made}`;

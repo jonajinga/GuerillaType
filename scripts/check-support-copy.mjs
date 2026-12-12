@@ -82,8 +82,18 @@ for (const [from, to] of [
   chk(new RegExp(`^${esc(from)}\\s+${esc(to)}\\s+301$`, "m").test(redirects)
     && new RegExp(`^${esc(from.replace(/\/$/, ""))}\\s+${esc(to)}\\s+301$`, "m").test(redirects), `${from} redirects to ${to}, with and without its slash`);
 }
-for (const f of ["src/_data/support.js", "src/_data/supporters.js", "src/_data/announcements.js", "src/support.njk", "src/supporters.njk", "src/inbox.njk", "src/about.md", "src/faq.md"]) {
+for (const f of ["src/_data/supporters.js", "src/_data/announcements.js", "src/supporters.njk", "src/inbox.njk", "src/about.md", "src/faq.md"]) {
   chk(!existsSync(join(ROOT, f)), `${f} is gone`);
+}
+/* The owner, December 10, 2026: free, with one gift link (plans/support.md).
+   The switch and the page came back as the support places, which build
+   nothing until the switch is on (npm run support proves that); they are
+   the files public-clean names under "support", and no others. */
+{
+  const terms = JSON.parse(readFileSync(join(ROOT, "scripts", "lib", "public-clean-terms.json"), "utf8"));
+  const repo = (terms.support && terms.support.repo) || [];
+  const places = repo.includes("src/_data/support.js") && repo.includes("src/support.njk");
+  chk(places, "src/_data/support.js and src/support.njk are back only as support places, named in public-clean's support list");
 }
 const guide = page(GUIDE_ALL) || "";
 chk(/\sid="?about["\s>]/.test(guide) && /\sid="?faq["\s>]/.test(guide), "the guide has the two sections the old addresses lead to, by id");
