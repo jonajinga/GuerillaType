@@ -461,3 +461,9 @@ The owner, going to bed: "make all desicions for me and get al releases live!" I
 - Your texts hard test: all nine faults fixed in 11b; HTML-looking text in your own texts is kept; ligatures become plain letters; editing one chapter at a time is approved as the next release.
 - Help sheet: nine common questions answered in place (463), calm raise for Ask the guide's panel (words 34 to 60, first 11 to 16, accounts) approved; a check ties each fixed answer to its article.
 - Train 450 whole check: 390 passed, 16 flaky, 10 failed. Rebuilding with 453 to 459; rerunning the failed and touched gates. quarters-items is a real fault from 450 (reduced-motion visit piece changes once); the back-to-2D session is fixing it. scroll-jolt, swipe, stats-history and offline still to be explained.
+
+### December 12, 22:45 UTC
+- 450 to 459 pushed to main (7b84533f5), deploying. Migration 0091 applied to D1; Worker deployed (version a5ad7f97) first. Quarters reduced-motion fix (7e31ced55, the room waits for the art frame's picture) merged; quarters-items passed in the rerun.
+- scroll-jolt (A: page jumps to the top as the results card appears) and stats-history (word strip tooltip: the chart's "Speed per second" stays) fail on main too (built ae447b529 and checked): not from this train. They passed before 449 and 7ebca9a8d reached main. Sent to a new session, task/main-faults-1212b (placeholder 461).
+- Proverbs gate: steps E, F and the list step waited for #tt-puzzle-card, removed by 455; fixed (1e6ec0dc3).
+- Next train from main: 460 Shop speed (back-to-2D session renumbers after my word), then W3, index in parts, help questions (Worker first for W3 and parts), renumbered at ship.
