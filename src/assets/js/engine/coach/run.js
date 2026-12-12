@@ -6,13 +6,16 @@
    card already works out for each key, [{ k, ms, n, missed }]. No item
    for a failed run, a run that does not count (under 15 seconds or 10
    words, engine/run-counts.js), or a lesson's run, where the lesson's
-   own advice stands. Nothing here reads the profile's history: the run
-   itself is the evidence.
+   own advice stands. The findings read nothing of the profile's history:
+   the run itself is the evidence. The one other item is the week's plan
+   (plan.js), when this run is one of its steps; it comes last and is
+   always kept, and it alone may stand on a lesson's card.
 
    Pure: no page, no storage. */
 
 import { countsAsRun } from "../run-counts.js";
 import { targetFor } from "./findings.js";
+import { planCoaching } from "./plan.js";
 import * as W from "./words.js";
 
 /* A run's raw speed less its speed, as a reader sees them, at least this
@@ -30,8 +33,13 @@ const at = (x) => `/practice/?${x}`;
 const finite = (x) => x !== null && x !== "" && Number.isFinite(Number(x));
 
 export function runCoaching(run, profile, { now, layout, unit = "wpm", runKeys = null } = {}) {
-  if (!run || typeof run !== "object" || run.failed || run.mode === "lesson" || !countsAsRun(run)) return [];
+  if (!run || typeof run !== "object" || run.failed) return [];
+  /* The week's plan, when this run is one of its steps (plan.js): last,
+     and kept whatever else is shown. A lesson's run has no findings, only
+     this. */
+  const plan = Number.isFinite(now) && profile && typeof profile === "object" ? planCoaching(run, profile, { now }) : null;
   const items = [];
+  if (run.mode === "lesson" || !countsAsRun(run)) return plan ? [plan] : [];
 
   if (finite(run.raw) && finite(run.wpm)) {
     const gap = Number(W.gapFig(Number(run.raw), Number(run.wpm), "wpm"));
@@ -59,5 +67,5 @@ export function runCoaching(run, profile, { now, layout, unit = "wpm", runKeys =
       items.push({ id: "late", name: w.name, strong: w.strong, rest: w.rest, tip: w.tip, go: { label: w.go, href: at("mode=time&duration=30&coach=late") } });
     }
   }
-  return items.slice(0, RUN_ITEMS);
+  return plan ? [...items.slice(0, RUN_ITEMS - 1), plan] : items.slice(0, RUN_ITEMS);
 }

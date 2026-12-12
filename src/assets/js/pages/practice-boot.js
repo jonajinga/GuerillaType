@@ -437,6 +437,7 @@ import { reviewStore } from "../dictionary-review.js";
 import { missionRowsHtml } from "../util/results-missions.js";
 import { RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, menuItemHtml, moreMenuHtml, detailRowHtml, sectionHtml, missedCountHtml, figureHtml, partsHtml, earnedStackNode } from "../util/results-card-view.js";
 import { runCoaching } from "../engine/coach/run.js";
+import { aimLine } from "../engine/coach/plan.js";
 import { doneIds as missionsDone, freshIds, missionSnap, moves as missionMoves, faceNotes } from "../engine/missions.js";
 import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, bankStamp, REWARDS } from "../engine/depot.js";
 import { openDrop } from "../fx/supply-drop.js";
@@ -5684,6 +5685,23 @@ function modsCredit() {
   const ids = state._mods || [];
   return modSource && ids.includes(modSource.kind) ? modSource.credit() : "";
 }
+/* The Coach's one line (engine/coach/plan.js aimLine), for a run begun
+   from a step of the week's plan (?coach=<step id>): "Coach: aim for 96%
+   or better." Read once, when the caption is first drawn; it is the
+   caption's only line when nothing else fills it, so there is never a
+   second caption, and nothing here runs for a key press. */
+let coachLineText = null;
+function coachLine() {
+  if (coachLineText !== null) return coachLineText;
+  coachLineText = "";
+  const id = params.get("coach");
+  if (!id) return coachLineText;
+  try {
+    const t = aimLine(id, getActive() || profile, { now: Date.now() });
+    if (typeof t === "string") coachLineText = t;
+  } catch { coachLineText = ""; }
+  return coachLineText;
+}
 function renderCaption() {
   const cap = document.getElementById("tt-caption");
   if (!cap) return;
@@ -5692,6 +5710,10 @@ function renderCaption() {
   if (mods) parts.push(["tt-mods-note", htmlEscape(mods)]);
   const credit = modsCredit();
   if (credit) parts.push(["tt-mods-note tt-mods-credit", credit]);
+  if (!parts.some((p) => p && p[1])) {
+    const line = coachLine();
+    if (line) parts.push(["tt-mods-note tt-coach-line", htmlEscape(line)]);
+  }
   const html = parts.filter((p) => p && p[1]).map(([cls, h]) => `<span class="${cls}">${h}</span>`).join("");
   cap.innerHTML = html;
   cap.hidden = !html;
@@ -6648,13 +6670,14 @@ function renderResults(r) {
           return `<span class="results__weakkey" data-tip="'${name}': ${tip}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
         }).join("")}</div>${slowKeyboardHtml(weak, drawnLayout(prefs, runLayout()))}<p class="results__weakavg">Your keys averaged ${slowKeys.meanMs} ms in this run, not counting pauses over ${KEY_PAUSE_MS / 1000} seconds.</p></div></div>` : "";
   /* Coaching (release 408): up to three items from this run's saved
-     record and its own keys, none for a failed, unsaved, short or
-     lesson run, nor with the switch off. */
+     record and its own keys, none for a failed or unsaved run, nor with
+     the switch off; a short or lesson run has only its place in the week's
+     plan, when it is one of its steps. */
   let coachItems = [];
   try {
-    const rec = earnedOk && r._sessionId && state.mode !== "lesson" && resultPrefs().coachCard !== false
+    const rec = earnedOk && r._sessionId && resultPrefs().coachCard !== false
       ? ((getActive() || profile || {}).sessions || []).find((x) => x && x.id === r._sessionId) : null;
-    if (rec) coachItems = runCoaching(rec, getActive() || profile, { unit: unitNow, runKeys: weak.map((k) => ({ k: k.ch, ms: k.ms, n: k.n, missed: k.missed })) });
+    if (rec) coachItems = runCoaching(rec, getActive() || profile, { now: Date.now(), unit: unitNow, runKeys: weak.map((k) => ({ k: k.ch, ms: k.ms, n: k.n, missed: k.missed })) });
   } catch { coachItems = []; }
   /* XP in Earned (the owner, December 12, 2026): a rise is its tally
      above; any other outcome is one row, a short figure with the words

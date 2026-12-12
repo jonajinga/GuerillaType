@@ -293,3 +293,112 @@ export function runLate({ late, total }) {
     go: "Test for 30 seconds",
   };
 }
+
+/* ── The week's plan (plans/coach.md, section 4: C2) ───────────────── */
+
+/* The aims a person may choose, by id (summary.js, AIM_IDS). */
+export const AIM_LABELS = { auto: "Let the coach choose", keys: "Learning the keys", speed: "Speed", accuracy: "Accuracy", steadiness: "Steadiness" };
+/* The page's own words. */
+export const PAGE = { workingOn: "Working on", thisWeek: "This week", lastWeek: "Last week", start: "Start today's practice", sittings: "Sittings", remake: "Make a new plan", doneToday: "Today's practice is done" };
+
+const NUMBER_WORDS = ["Zero", "One", "Two", "Three"];
+const countWord = (n) => NUMBER_WORDS[n] || String(n);
+
+/* The label and the figure on the right of one step of a plan. `o` holds
+   what the step needs: keys (a list of one-character strings), acc (the
+   accuracy a test aims at), count (how many runs), num (a lesson's
+   number). Every label is one line with no period. */
+export function planWords(id, o = {}) {
+  const count = o.count || 1;
+  const keys = Array.isArray(o.keys) ? o.keys : [];
+  switch (id) {
+    case "drill-keys": return { label: `Drill ${list(keys)}`, value: "3 minutes" };
+    case "drill-pairs": return { label: "Drill your slowest pairs", value: "" };
+    case "mix-ups": return { label: "Practice the keys you mix up", value: "" };
+    case "slow-words": return { label: "Practice your slow words", value: "" };
+    case "letters": return { label: "Practice letters", value: "" };
+    case "adaptive": return { label: `Adaptive practice on ${list(keys)}`, value: "" };
+    case "test-60": return { label: `${countWord(count)} 60-second ${plural(count, "test", "tests")}`, value: "" };
+    case "test-30": return { label: `${countWord(count)} 30-second ${plural(count, "test", "tests")}${o.acc ? ` at ${o.acc}% or better` : ""}`, value: "" };
+    case "test-accuracy": return { label: `${countWord(count)} 60-second ${plural(count, "test", "tests")} at ${o.acc}% or better`, value: "" };
+    case "sprints": return { label: `${countWord(count)} 30-second ${plural(count, "sprint", "sprints")}`, value: "" };
+    case "punctuation": return { label: "Words with punctuation", value: "" };
+    case "quote": return { label: "One quote", value: "" };
+    case "stamina": return { label: "One stamina run", value: "" };
+    case "next-lesson": return { label: `Take lesson ${o.num}`, value: "" };
+    case "review": return { label: `Review lesson ${o.num}`, value: "" };
+    default: return { label: "Practice", value: "" };
+  }
+}
+
+/* The practice page's one line for a step that has an aim. */
+export function aimWords({ acc }) {
+  return `Coach: aim for ${acc}% or better.`;
+}
+
+/* A sitting count, "3 of 4 sittings". */
+const sittingsText = (s) => `${s.done} of ${s.of} ${plural(s.of, "sitting", "sittings")}`;
+
+/* How far a measure must move, in its own figure, to count as moved. */
+export const MOVE = { "keys-acc": 1, acc: 1, speed: 1, late: 0.2, mixups: 1 };
+
+/* What one measure of a week's outcome says, before and after, in
+   words: "b went from 84% to 88%", "Accuracy stayed at 95.0%". */
+function measureText(m, unit) {
+  const shown = (v) => {
+    switch (m.id) {
+      case "keys-acc": return pct0(v);
+      case "acc": return pct1(v);
+      case "speed": return sp(v, unit);
+      case "late": return `${(Math.round(v * 10) / 10).toFixed(1)}`;
+      default: return String(whole(v));
+    }
+  };
+  const subject = m.id === "keys-acc" ? list(m.keys) : m.id === "acc" ? "Accuracy" : m.id === "speed" ? "Speed" : m.id === "late" ? "Late mistakes" : "Your mix-ups";
+  const tail = m.id === "late" ? " times the early rate" : "";
+  const moved = Math.abs(m.after - m.before) >= MOVE[m.id];
+  if (!moved) return `${subject} stayed at ${shown(m.after)}${tail}`;
+  return `${subject} went from ${shown(m.before)} to ${shown(m.after)}${tail}`;
+}
+
+/* The line about last week, from an outcome (plan.js, outcome()):
+   { title, sub }. Never blame: a week not followed says the plan is
+   still good. */
+export function lastWeekWords(outcome, unit = "wpm") {
+  const o = outcome || {};
+  const s = o.sittings || { done: 0, of: 0 };
+  const did = `You did ${sittingsText(s)}.`;
+  const measures = Array.isArray(o.measures) ? o.measures : [];
+  const m = measures.find((x) => x && Number.isFinite(x.after) && Number.isFinite(x.before));
+  if (!o.followed || !m) return { title: "Last week's plan is still good", sub: did };
+  const title = measureText(m, unit);
+  const speed = measures.find((x) => x && x.id === "speed" && x !== m && Number.isFinite(x.after) && Number.isFinite(x.before));
+  if (m.better && speed) {
+    const held = Math.abs(speed.after - speed.before) < MOVE.speed;
+    if (held) return { title, sub: `${did} Speed held at ${sp(speed.after, unit)}.` };
+    if (speed.after > speed.before) return { title, sub: `${did} Speed rose to ${sp(speed.after, unit)}.` };
+  }
+  return { title, sub: did };
+}
+
+/* The second prescription (plan.js, makePlan): why a step is not what it
+   was. `step` is the alternative step, alt: true. */
+export function altWords(step) {
+  if (!step || !step.alt) return "";
+  const keys = step.measure && Array.isArray(step.measure.keys) ? step.measure.keys : [];
+  if (step.id === "adaptive") return `Two weeks of drills did not move ${list(keys)}. This week they come in adaptive practice.`;
+  if (step.id === "test-30") return "Two weeks of 60-second tests did not move your accuracy. This week the tests are 30 seconds.";
+  if (step.id === "test-60") return "Two weeks of sprints did not move your speed. This week you test for 60 seconds.";
+  return "";
+}
+
+/* The results card's item for the week's plan. */
+export function planItemWords({ step, of, done, sittings }) {
+  return {
+    name: "This week's plan",
+    strong: `${done}/${of}`,
+    rest: "today",
+    tip: `This run was step ${step} of today's ${of}. You have done ${sittings.done} of this week's ${sittings.of} ${plural(sittings.of, "sitting", "sittings")}.`,
+    go: "Open Coach",
+  };
+}

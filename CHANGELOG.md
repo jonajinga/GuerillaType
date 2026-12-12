@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 437: A plan for the week (2026-12-12)
+
+The second release of the Coach (plans/coach.md, section 9, C2): the week's plan, "Working on", last week's result, and the plan's place on the results card.
+
+- `/coach/` (`src/coach.njk`, `pages/coach-boot.js`, `coach.css`): "Working on" is a pop-up button over a real select (five aims from `engine/coach/words.js`); "This week" has the filled button Start today's practice (the first step not done today, or a quiet line when all are done), the steps as rows that link to their practice, and a Sittings row; "Make a new plan" remakes the plan and keeps the log; "Last week" is one row. The page calls `advance` on load and saves `profile.coach` only when it changed. All sentences come from the engine.
+- The profile holds `coach` ({ aim, plan, log }), kept on every device with an account (`sync/merge.js`): the plan with the newer week wins, then the newer `made`; the aim follows it; the log is the union by week, newest first, 12 at most.
+- The practice page shows the engine's one line (`aimLine`) for `?coach=<step id>`, in the caption's place and only when the caption is otherwise empty. The results card's Coaching section ends with the plan item.
+- Stats: Work on next links to `/coach/`.
+
 ## Release 436: Sitemap and Site stats (2026-12-12)
 
 The owner, December 12, 2026: the page at /sitemap/, called Terrain since November 22, is called Sitemap, and the page at /totals/, called Everyone's totals since December 10 (Strength in Numbers before), is called Site stats. Each person's own page keeps the name Stats. Addresses do not change. Placeholder number, set at ship.

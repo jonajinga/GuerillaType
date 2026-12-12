@@ -450,6 +450,10 @@ export function newProfile(name = "Default") {
        a table per layout and kind of input, the last reading of each
        day, and the highest level reached. */
     skill: { tracks: {}, days: {}, peak: 0 },
+    /* The Coach (engine/coach/plan.js): what the person asked to work on,
+       the week's plan, and the last 12 weeks' results. A profile from
+       before has none, and every reader takes that as these defaults. */
+    coach: { aim: "auto", plan: null, log: [] },
   };
 }
 
