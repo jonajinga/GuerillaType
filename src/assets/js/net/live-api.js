@@ -41,6 +41,13 @@ export const setLiveWatch = (on) => apiFetch("/live/watch", { method: "PUT", bod
 export const getLiveReplaySwitch = () => apiFetch("/live/replay-switch", { quiet: true });
 export const setLiveReplaySwitch = (on) => apiFetch("/live/replay-switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
 
+/* GET and PUT /live/names-switch -> { on } (release 508): Show my codename
+   on others' result cards, on from the start; off, the person's row in
+   another person's replay, and in the video of it, reads "A racer" with no
+   picture. */
+export const getLiveNamesSwitch = () => apiFetch("/live/names-switch", { quiet: true });
+export const setLiveNamesSwitch = (on) => apiFetch("/live/names-switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
+
 /* GET /live/replay/<code>?round=N&g=<token> -> the replay of a finished
    race: { code, round, rounds, kind, board, seed, endedAt, racers }, or a
    404 when there is none, or it was not open to this person (release 507;

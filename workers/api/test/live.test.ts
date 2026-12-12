@@ -1550,6 +1550,32 @@ describe("L5, second half: replays (B4a)", () => {
     expect((await fetchReplay(x.code)).body.racers[1].log).toBe(pack(x.rb.log));
   });
 
+  it("Show my codename on others' result cards: off, a person's row in another's replay reads A racer, with no picture", async () => {
+    expect((await call("GET", "/live/names-switch")).status).toBe(401);
+    const x = await replayed(async (_a, b) => {
+      expect((await call("GET", "/live/names-switch", { h: b.h })).body).toEqual({ on: true });
+      expect((await call("PUT", "/live/names-switch", { h: b.h, body: { on: "no" } })).status).toBe(400);
+      expect((await call("PUT", "/live/names-switch", { h: b.h, body: { on: false, x: 1 } })).status).toBe(400);
+      expect((await call("PUT", "/live/names-switch", { body: { on: false } })).status).toBe(401);
+      expect((await call("PUT", "/live/names-switch", { h: b.h, body: { on: false } })).body).toEqual({ on: false });
+      expect((await call("GET", "/live/names-switch", { h: b.h })).body).toEqual({ on: false });
+    });
+    for (const viewer of [undefined, await signIn(), x.a]) {
+      const r = await fetchReplay(x.code, viewer);
+      expect(r.status).toBe(200);
+      const [ra, rb] = r.body.racers;
+      expect(ra.handle).toBe(x.a.u.handle);
+      expect([rb.handle, rb.pic, rb.rank]).toEqual(["A racer", null, null]);
+      /* The other switch is its own: the log is still there to play. */
+      expect(rb.log).toBe(pack(x.rb.log));
+    }
+    /* b sees their own name. */
+    expect((await fetchReplay(x.code, x.b)).body.racers[1].handle).toBe(x.b.u.handle);
+    /* On again, the name returns. */
+    expect((await call("PUT", "/live/names-switch", { h: x.b.h, body: { on: true } })).body).toEqual({ on: true });
+    expect((await fetchReplay(x.code)).body.racers[1].handle).toBe(x.b.u.handle);
+  });
+
   it("does not serve a run the replay refused", async () => {
     const x = await replayed(undefined, { refuseB: true });
     const r = await fetchReplay(x.code);
@@ -1615,5 +1641,7 @@ describe("L5, second half: replays (B4a)", () => {
     expect([r.status, r.body]).toEqual([404, unknown.body]);
     const s = await call("GET", "/live/replay-switch", { h: x.a.h, envOver: { LIVE_ON: "0" } });
     expect([s.status, s.body]).toEqual([404, unknown.body]);
+    const n = await call("GET", "/live/names-switch", { h: x.a.h, envOver: { LIVE_ON: "0" } });
+    expect([n.status, n.body]).toEqual([404, unknown.body]);
   });
 });

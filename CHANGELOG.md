@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 508: A race as a video (2026-12-12)
+
+L5 of live races, the video (`plans/duels-and-live-races.md`, A7, question 18). No migration. No Worker setting. The Worker gains one switch.
+
+- Make a video, under a race's replay (`live/replay-view.js`): the replay drawn in the browser by the run's own recorder (`share/run-video.js` `recordCanvas`, now shared: the format choice, progress, the empty-file failure, and an AbortSignal for Cancel). Frames come from the replay's plan (`live/race-frames.js`, pure: `planOf`, `frameAt`, `geometry`, `drawFrame`) and the canvas and recorder from `live/race-video.js`. Timing and wrapping moved to `share/video-common.js` and are re-exported by `run-video.js`, so a run's video is drawn as before.
+- Sizes: the share sheet's Wide (1280 by 720), Square (720 by 720) and Story (720 by 1280), kept in the same place (`tt:share-size`). A race longer than 20 seconds plays faster with its speed on the frame, as a run's does, and says so before it is made. Progress is said politely at the start, each quarter and the end. Cancel stops the recorder and returns focus to Make a video. A browser that cannot record gets the run's sentence, for a race. The file is `guerillatype-race.<ext>`.
+- Names: the video draws the racers the replay was given, so a racer left out of the replay is left out of the video, and a result-only row shows only on the result. Share without my name (the sheet's switch, shown beside Make a video) makes the sharer's own row read "A racer". Pictures are not drawn.
+- Show my codename on others' result cards: `GET` and `PUT /live/names-switch`, an `opt_outs` row `live_names` (no migration), Settings under Privacy. Off, the person's row in the replay another person fetches reads "A racer" with no picture or rank, so the replay and its video both follow it.
+- Privacy page and guide: a sentence and a paragraph.
+
 ## Release 507: Watch the replay (2026-12-12)
 
 Second half of L5 of live races (`plans/duels-and-live-races.md`, Part B, B4a, B19): replays of live races. One migration, `0094_live_replays.sql` (adds `live_races.open_watch`, default 1, safe to apply before the Worker). No Worker setting.

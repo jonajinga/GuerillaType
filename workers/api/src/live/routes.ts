@@ -69,6 +69,12 @@ import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendD
        opt_outs row, live_replay, only when turned off). Off, the person's
        cursor and log are left out of replays other people fetch, and their
        row shows the result alone; they still see their own.
+     GET and PUT /live/names-switch -> { on }
+       (Release 508.) Show my codename on others' result cards, on from the
+       start (an opt_outs row, live_names, only when turned off). Off, the
+       person's row in a replay another person fetches reads "A racer",
+       with no picture and no rank, and so does the video that replay is
+       drawn into; they still see their own name.
 
    While LIVE_ON is not "1" every one of these answers as an unknown route
    does (B17): `route` returns null and index.ts falls through to its 404. */
@@ -366,8 +372,10 @@ async function replay(request: Request, env: Env, ctx: ExecutionContext, rawCode
     if (!you && viewerId && r.user_id && (await blockedEitherWay(env, viewerId, r.user_id))) continue;
     /* Let others replay my races, off: the result alone, to anyone else. */
     const shown = you || !r.user_id || !(await optedOut(env, r.user_id, "live_replay"));
+    /* Show my codename on others' result cards, off: "A racer", no picture. */
+    const named = you || !r.user_id || !(await optedOut(env, r.user_id, "live_names"));
     racers.push({
-      handle: r.handle, pic: r.user_id ? pics.get(r.handle) ?? null : null, rank: r.user_id ? ranks.get(r.handle) ?? null : null,
+      handle: named ? r.handle : "A racer", pic: named && r.user_id ? pics.get(r.handle) ?? null : null, rank: named && r.user_id ? ranks.get(r.handle) ?? null : null,
       guest: !r.user_id, place: r.place, wpm: r.wpm, acc: r.acc, ms: r.ms, you, shown, log: shown ? r.log : null,
     });
   }
@@ -392,6 +400,23 @@ async function setReplaySwitch(request: Request, env: Env, ctx: ExecutionContext
   return json({ on: body.on }, request, env, { headers: NO_STORE });
 }
 
+/* GET and PUT /live/names-switch: Show my codename on others' result cards, on from the start. */
+async function getNamesSwitch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  return json({ on: !(await optedOut(env, user.id, "live_names")) }, request, env, { headers: NO_STORE });
+}
+async function setNamesSwitch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const body = await readJsonObject(request, 256, "Too much to save.");
+  if (Object.keys(body).some((k) => k !== "on") || typeof body.on !== "boolean") throw new HttpError(400, "bad_names", "It is on or off.");
+  await ensureDefaults(env);
+  await setOptOut(env, user.id, "live_names", !body.on).run();
+  return json({ on: body.on }, request, env, { headers: NO_STORE });
+}
+
 /* The one entry index.ts calls. null: not a live route, or live races are
    off, and the caller answers its ordinary 404. */
 export async function route(request: Request, env: Env, ctx: ExecutionContext, pathname: string): Promise<Response | null> {
@@ -406,6 +431,8 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   if (parts.length === 2 && parts[1] === "watch" && m === "PUT") return setWatch(request, env, ctx);
   if (parts.length === 2 && parts[1] === "replay-switch" && m === "GET") return getReplaySwitch(request, env, ctx);
   if (parts.length === 2 && parts[1] === "replay-switch" && m === "PUT") return setReplaySwitch(request, env, ctx);
+  if (parts.length === 2 && parts[1] === "names-switch" && m === "GET") return getNamesSwitch(request, env, ctx);
+  if (parts.length === 2 && parts[1] === "names-switch" && m === "PUT") return setNamesSwitch(request, env, ctx);
   if (parts[1] === "replay" && parts.length === 3 && m === "GET") return replay(request, env, ctx, parts[2]!);
   if (parts[1] === "race" && parts.length === 3 && m === "GET") {
     return request.headers.get("Upgrade") === "websocket" ? socket(request, env, ctx, parts[2]!) : facts(request, env, parts[2]!);

@@ -28,26 +28,11 @@ import { videoSupport } from "./share.js";
 import { dirForList } from "../engine/text-direction.js";
 import { wholeAccuracy } from "../util/number-look.js";
 import { speedFigure } from "../util/speed-figure.js";
+import { FPS, INTRO_MS, TYPING_MS_MAX, RESULT_MS, videoTiming, wrapLines as wrap } from "./video-common.js";
 
-export const SIZE = 720;
-const FPS = 30;
-const INTRO_MS = 500;
-const TYPING_MS_MAX = 20000;
-const RESULT_MS = 2600;
+export { FPS, INTRO_MS, TYPING_MS_MAX, RESULT_MS, videoTiming };
 const PAD = 56;
-
-/* How long each part lasts, for a run of `runMs` of typing: real time up
-   to TYPING_MS_MAX, and only as much faster as a longer run needs. */
-export function videoTiming(runMs) {
-  const ms = Math.max(1, Number(runMs) || 0);
-  const speed = Math.max(1, ms / TYPING_MS_MAX);
-  const typingMs = ms / speed;
-  /* Said on the frame whenever the typing is faster than it was typed,
-     to one decimal place: "1.5× speed", "3× speed". */
-  const shown = Math.round(speed * 10) / 10;
-  const label = speed > 1 ? `${shown}× speed` : null;
-  return { speed, typingMs, totalMs: INTRO_MS + typingMs + RESULT_MS, label };
-}
+export const SIZE = 720;
 
 /* Black and white, with color only where it means something: red for a
    wrong letter, as on the typing surface. */
@@ -71,25 +56,6 @@ async function loadMark() {
   img.decoding = "async";
   img.src = src;
   try { await img.decode(); return img; } catch { return null; }
-}
-
-/* Lines of the text, wrapped at spaces to `perLine` characters, as
-   [start, end) indices into the text. */
-function wrap(text, perLine) {
-  const lines = [];
-  let i = 0;
-  const n = text.length;
-  while (i < n) {
-    let end = Math.min(n, i + perLine);
-    if (end < n) {
-      const sp = text.lastIndexOf(" ", end);
-      if (sp > i) end = sp + 1;
-    }
-    lines.push([i, end]);
-    i = end;
-  }
-  if (!lines.length) lines.push([0, 0]);
-  return lines;
 }
 
 function fit(ctx, text, maxW, font, sizes) {
@@ -324,11 +290,30 @@ export async function makeRunVideo({ url, onProgress } = {}) {
     }
   }
 
+  const out = await recordCanvas({ canvas, draw, totalMs, support, onProgress });
+  head.destroy();
+  return { ...out, ms: Math.round(totalMs), wpm: finalWpm, acc: finalAcc };
+}
+
+/* Records `canvas` for `totalMs` of real time, calling `draw(v)` with the
+   time into the video (ms) for every frame, and returns { blob, type, ext }.
+   The recorder, the choice of format, the progress and the "empty" failure
+   are the run's video's own, shared by the video of a race
+   (live/race-video.js). `signal` (an AbortSignal) stops it early: the
+   recorder is stopped, nothing is kept, and the promise rejects with an
+   AbortError. A timer, not animation frames, drives it: the recorder
+   timestamps what it sees, and a frame still comes when the sheet is
+   behind the system share menu. */
+export async function recordCanvas({ canvas, draw, totalMs, support, onProgress, signal } = {}) {
+  const sup = support || videoSupport();
+  if (!sup.ok) throw new Error(`video: ${sup.reason}`);
+  const aborted = () => { const e = new Error("video: cancelled"); e.name = "AbortError"; return e; };
+  if (signal && signal.aborted) throw aborted();
   draw(0);
   const stream = canvas.captureStream(FPS);
   let rec;
   try {
-    rec = new MediaRecorder(stream, { mimeType: support.type, videoBitsPerSecond: 2_500_000 });
+    rec = new MediaRecorder(stream, { mimeType: sup.type, videoBitsPerSecond: 2_500_000 });
   } catch {
     rec = new MediaRecorder(stream);
   }
@@ -337,12 +322,12 @@ export async function makeRunVideo({ url, onProgress } = {}) {
   const stopped = new Promise((res) => { rec.onstop = res; });
   rec.start(250);
 
-  /* Real time drives the frames: the recorder timestamps what it sees.
-     A timer rather than animation frames, so a frame still comes when
-     the sheet is behind the system share menu. */
+  /* Real time drives the frames: the recorder timestamps what it sees. */
   const t0 = performance.now();
+  let cancelled = false;
   await new Promise((resolve) => {
     const step = () => {
+      if (signal && signal.aborted) { cancelled = true; resolve(); return; }
       const v = performance.now() - t0;
       draw(Math.min(v, totalMs));
       if (typeof onProgress === "function") onProgress(Math.min(1, v / totalMs));
@@ -351,14 +336,14 @@ export async function makeRunVideo({ url, onProgress } = {}) {
     };
     step();
   });
-  rec.stop();
+  try { rec.stop(); } catch {}
   await stopped;
   for (const tr of stream.getTracks()) { try { tr.stop(); } catch {} }
-  head.destroy();
-  const type = (rec.mimeType || support.type).split(";")[0] || "video/webm";
+  if (cancelled) throw aborted();
+  const type = (rec.mimeType || sup.type).split(";")[0] || "video/webm";
   const blob = new Blob(chunks, { type });
   if (!blob.size) throw new Error("video: empty");
-  return { blob, type, ext: /mp4/.test(type) ? "mp4" : "webm", ms: Math.round(totalMs), wpm: finalWpm, acc: finalAcc };
+  return { blob, type, ext: /mp4/.test(type) ? "mp4" : "webm" };
 }
 
 export default makeRunVideo;
