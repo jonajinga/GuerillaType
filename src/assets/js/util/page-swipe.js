@@ -46,7 +46,7 @@ const IN_MS = 180;
 const BLOCK = "input, textarea, select, [contenteditable=''], [contenteditable='true'], dialog, [role='dialog'], [role='menu'], [role='toolbar'], .hl-bar, .hl-panel, [data-no-swipe]";
 
 /* A page brought back by the browser's Back starts clean. */
-if (typeof addEventListener === "function") addEventListener("pageshow", () => document.documentElement.removeAttribute("data-swipe-turn"));
+if (typeof addEventListener === "function") addEventListener("pageshow", () => document.documentElement.removeAttribute("data-plain-leave"));
 
 export function swipeOn(profile) {
   try {
@@ -158,10 +158,10 @@ export function swipePages(area, opts) {
          (base.njk, pageswap), so the page that arrives takes a swipe at
          once; a fade holds every touch until it ends (release 451). */
       const root = document.documentElement;
-      root.setAttribute("data-swipe-turn", "");
+      root.setAttribute("data-plain-leave", "");
       const r = await o.go(d);
       if (r === "leave") return;
-      root.removeAttribute("data-swipe-turn");
+      root.removeAttribute("data-plain-leave");
       /* The new text comes in from the side the finger came from. */
       const inn = movers(d);
       clear(out.filter((el) => !inn.includes(el)));
@@ -173,7 +173,7 @@ export function swipePages(area, opts) {
       moved = [];
     } catch (err) {
       console.error(err);
-      document.documentElement.removeAttribute("data-swipe-turn");
+      document.documentElement.removeAttribute("data-plain-leave");
       clear(moved);
       moved = [];
     } finally {
