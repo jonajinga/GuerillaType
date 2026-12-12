@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 454: A word from me in chat (2026-12-12)
+
+The owner, December 12, 2026, with a screenshot of the Founder tab while away: "make this more personal from me. If I'm offline tell them so and that I can still be reached at my inbox and I read and respond to all messages. Same for when I'm online."
+
+- `help/chat.js`: a short greeting under the founder's name, in the owner's voice, until the first message of a conversation. Away: "I'm away right now, but you can still reach me." and "Send your message to my inbox, and I'll answer it there. I read and answer every message." Online: "I'm online now. Write to me here, and I'll answer as soon as I can." and a line that the contact form reaches the inbox at any time. The button and the note under it are unchanged. `help.css` spaces it.
+
 ## Release 453: Today's duel, easier to see (2026-12-12)
 
 The owner, December 12, 2026, with a screenshot of a daily run's card: the "Today's duel" link was poorly formatted, a lone underlined link at the card's left edge.
