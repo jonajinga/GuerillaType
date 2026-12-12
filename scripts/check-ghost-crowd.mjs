@@ -276,7 +276,8 @@ if (B) {
   const sw = await probe.evaluate(() => { const el = document.getElementById("pref-crowdGhosts"); const n = document.getElementById("pref-crowdGhosts-name"); return el ? { on: el.checked, name: n && n.textContent.trim(), group: !!el.closest('[id="while-you-type"]') } : null; });
   await probe.close();
   console.log(`\n  (a build with accounts ${accounts ? "on" : "off"})`);
-  chk(row && row.href === "/practice/?mode=words&words=50&lang=en-1k&daily=1" && /Daily text/.test(row.text), "the Today page has the Daily text row", JSON.stringify(row));
+  /* The row's address names its pick too (today/marks.js). */
+  chk(row && /^\/practice\/\?mode=words&words=50&lang=en-1k&daily=1(&pick=\d{4}-\d{2}-\d{2}\.daily)?$/.test(row.href) && /Daily text/.test(row.text), "the Today page has the Daily text row", JSON.stringify(row));
 
   if (accounts) {
     console.log("\n## G. Accounts on: a crowd from today's board");
