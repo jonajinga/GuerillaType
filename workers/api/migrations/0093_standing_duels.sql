@@ -1,0 +1,21 @@
+-- A standing duel on a personal best (plans/duels-and-live-races.md, D10;
+-- src/social/standing-duels.ts).
+--
+-- One duel for each person and test length that does not close. It is an
+-- open duel in every way the code treats one, so its link, its takers and
+-- its place list work as they do, with these differences, which the Worker
+-- keeps: it does not count toward the open duels a person may hold, it is
+-- never on the public list, and the sweep neither closes nor deletes it.
+--
+-- open_duels.standing: 1 for a standing duel, 0 for every other. Its
+--   ends_at is a day that never comes (9999-12-31). Its run is the one
+--   that set the person's personal best on that test; a faster one
+--   replaces it in place, keeping the code, and clears the takers' runs.
+-- The unique index holds one standing duel for each maker and board.
+--
+-- Being made at all is a switch, Standing duels (an opt_outs row,
+-- `standing_duel`, on until turned off), so it needs no migration. Turning
+-- it off deletes the person's standing duels, with their takers' runs and
+-- logs.
+ALTER TABLE open_duels ADD COLUMN standing INTEGER NOT NULL DEFAULT 0;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_open_duels_standing ON open_duels(maker_id, board) WHERE standing = 1;

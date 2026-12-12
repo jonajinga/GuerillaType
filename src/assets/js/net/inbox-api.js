@@ -130,6 +130,17 @@ export const listOpenDuels = (show = "all", wpm = 0) =>
    their public page: at most 3, newest first. An account service from
    before it answers 404, which is read as none. */
 export const listOpenDuelsBy = (handle) => apiFetch(`/duels/open/by/${enc(handle)}`, { quiet: true });
+/* A standing duel on a personal best (release 501, D10;
+   workers/api/src/social/standing-duels.ts). POST /duels/standing
+   { list, words, log } -> { code, board, wpm, replaced, kept }, or { off:
+   true } when the person turned Standing duels off. Sent without being
+   asked, so it is quiet: no error is shown and nothing is tried again.
+   GET /duels/open/by/:handle and GET /duels/open also answer `standing:
+   [{ code, words, wpm, takers, beaten }]`. GET and PUT /duels/standing/switch
+   -> { on }: Standing duels, on from the start; off, they are deleted. */
+export const makeStandingDuel = ({ list, words, log }) => apiFetch("/duels/standing", { method: "POST", body: JSON.stringify({ list, words, log }), quiet: true });
+export const getStandingDuels = () => apiFetch("/duels/standing/switch", { quiet: true });
+export const setStandingDuels = (on) => apiFetch("/duels/standing/switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
 /* PUT /duels/open/:code/listed { listed }: its maker takes one duel off
    the list, or back on; the link works either way. */
 export const setOpenDuelListed = (code, listed) => apiFetch(`/duels/open/${enc(code)}/listed`, { method: "PUT", body: JSON.stringify({ listed: !!listed }) });

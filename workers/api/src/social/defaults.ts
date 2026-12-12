@@ -20,14 +20,15 @@ import type { Env } from "../env.js";
    and release 403 Rematches from people I dueled (`duel_rematch_any`,
    social/duels.ts), and release 417 Keep my duel record (`duel_record`,
    social/duel-record.ts), and release 418 Let others duel my daily run
-   (`daily_duel`, social/daily-duel.ts).
+   (`daily_duel`, social/daily-duel.ts), and release 501 Standing duels
+   (`standing_duel`, social/standing-duels.ts).
 
    prefs_written marks a person's inbox_prefs or feed_prefs row as
    written since everything started on, so its values are all theirs.
    A row from before holds every switch, the untouched ones at their
    old default; one at its old default of off is read as on. */
 
-export type OptOut = "public_page" | "rating" | "known" | "leagues" | "boards" | "camp_totals" | "discover" | "open_duels_listed" | "honors" | "duel_rematch_any" | "duel_record" | "daily_duel";
+export type OptOut = "public_page" | "rating" | "known" | "leagues" | "boards" | "camp_totals" | "discover" | "open_duels_listed" | "honors" | "duel_rematch_any" | "duel_record" | "daily_duel" | "standing_duel";
 export type PrefsTable = "inbox" | "feed";
 
 const CREATE = [

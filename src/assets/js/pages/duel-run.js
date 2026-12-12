@@ -367,6 +367,15 @@ function whoBox(them, rankNo, pic, wpm, d) {
     if (i < facts.length - 1) line.append(" ");
   });
   box.append(line);
+  /* A standing duel (release 501, D10) is its maker's personal best, and has
+     no closing day to say. */
+  if (d && d.standing) {
+    const best = document.createElement("p");
+    best.className = "od-who__note";
+    best.id = "tt-open-standing";
+    best.textContent = `Beat ${them}'s best: ${speed(wpm)} on ${wordsOfDuel(d)} words.`;
+    box.append(best);
+  }
   import("../social/person.js").then((m) => {
     const dc = m.discNode(them, "od-who__disc", pic, rankNo, { patch: false });
     facts[0][0].prepend(dc);
@@ -430,6 +439,7 @@ const OPEN = {
   gone: ["This duel is not open", "Its link is not one the site made.", "It may have ended, or its maker has not typed it yet.", "Its text is not one this version of the site has."],
   closed: (d) => (d.mine ? ["You have typed your duel", "Share its link, and see who took it, on the duel's page."]
     : d.me ? ["You have typed this duel", openVerdict(d.me.wpm, d)]
+    : d && d.standing ? ["This duel is not open", "Its maker may have turned Standing duels off."]
     : ["This duel has ended", "An open duel stays open for 7 days."]),
   name: (d) => (d && d.mine ? "Your open duel" : `Open duel${d && d.maker ? ` from ${d.maker.handle}` : ""}`),
   sent: (d) => (d.mine ? "" : `Sent. ${openVerdict(d.me && d.me.wpm, d)}${d.me && d.me.counted === false ? " Not counted, as you chose." : ""}`),

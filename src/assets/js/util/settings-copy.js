@@ -2297,6 +2297,15 @@ const PRIVACY = {
           oldNames: [],
           accountsOnly: true,
         },
+        /* Release 501 (plans/duels-and-live-races.md, D10): kept by the
+           account service (GET and PUT /duels/standing/switch). */
+        "privacy-standing-duel": {
+          label: "Standing duels",
+          hint: "On, when you set a personal best on a words test of 10, 25, 50 or 100 words, the site makes a duel from that run, one for each length, and anyone with its link or on your public page can take it. A faster best replaces it. Off, none is made, and the ones you have are deleted with the runs taken against them.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
         /* Release 270 (plans/coins.md, C2): the same switch as on Your
            public page (pages/honors-switch.js), kept by the account
            service (GET /honors/me, PUT /honors/public). */

@@ -173,6 +173,7 @@ Before D1, one small step with no release: the owner's desk gains four counts fr
 - Its recording is the run that set the personal best, when that run can be rebuilt by D5's rule. A new best replaces it.
 - It counts takers the way an open duel does, and the page says how many beat it: "Beaten 2/14".
 - It starts on, by the owner's rule of November 23, 2026, and is turned off on Edit public page.
+- Built as release 501. The switch, Standing duels, sits in Settings under Privacy beside the other duel switches, not on Edit public page.
 
 ### A6. Words and rules that hold through Part A
 

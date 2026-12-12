@@ -1437,6 +1437,22 @@ function slowPracticeWords() {
 /* The pairs a finished run's slips belong to that are worth a drill
    (release 260): its keys typed in another's place (errorKinds' tx),
    read against the profile's map, which this run has joined. */
+/* A standing duel (release 501): runs already sent, and this tab's memory
+   that Standing duels is off. Nothing here is shown or retried. */
+const standingSent = new WeakSet();
+const STANDING_OFF = "gt-standing-off";
+function sendStanding(run) {
+  try { if (sessionStorage.getItem(STANDING_OFF) === "1") return; } catch { /* no storage: ask the service */ }
+  Promise.all([import("../social/duel-sheet.js"), import("../social/add-friend.js"), import("../engine/word-numbers.js")]).then(async ([m, who, wn]) => {
+    if (!who.signedInHandle()) return;
+    const sent = m.duelRunOf(run);
+    if (!sent) return;
+    const a = await import("../net/inbox-api.js");
+    const out = await a.makeStandingDuel({ list: wn.DUEL_LIST, words: sent.numbers, log: sent.log });
+    if (out && out.off) { try { sessionStorage.setItem(STANDING_OFF, "1"); } catch { /* the service answers off again */ } }
+  }).catch(() => { /* quiet: a standing duel is never worth an error */ });
+}
+
 function mixedPairs(r) {
   try {
     const tx = r && r.errorKinds && Array.isArray(r.errorKinds.tx) ? r.errorKinds.tx : null;
@@ -6571,6 +6587,16 @@ function renderResults(r) {
   if (duelOk) {
     const at = row.findIndex((b) => b.includes(`id="tt-repeat"`));
     row.splice(at >= 0 ? at + 1 : Math.min(2, row.length), 0, wrap(ICONS.swords, "Duel", { attrs: `id="tt-duel" type="button" aria-haspopup="dialog"` }, "Challenge a friend, or anyone with a link, to the same length of test."));
+  }
+  /* A standing duel (release 501, D10): a personal best on a plain words test
+     of 10, 25, 50 or 100 words, under every exclusion of the Duel button,
+     is sent to the account service without being asked, quietly: no line
+     on the card, no error shown, no second try. The service replays it and
+     judges whether it is the best; a person who turned Standing duels off
+     is answered `off`, which this tab then remembers. */
+  if (duelOk && meta.newBest && barMode() === "words" && !standingSent.has(r)) {
+    standingSent.add(r);
+    sendStanding({ text: targetStr, keylog: r.keylog, wpm: exactWpm(r) });
   }
   /* More: Share this test, Suggest to a friend, and Edit this
      card (which opens the card's layout in Settings, over the card:

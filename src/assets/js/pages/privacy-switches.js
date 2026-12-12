@@ -1,9 +1,10 @@
 /* Settings, Privacy, What shows you to other people (release 203):
    Show me in Discover and List my open duels, and Show my season honors
-   (release 270), and Rematches from people I dueled (release 403), and Keep my duel record (release 417), and Let others duel my daily run (release 418). Each
+   (release 270), and Rematches from people I dueled (release 403), and Keep my duel record (release 417), and Let others duel my daily run (release 418), and Standing duels
+   (release 501). Each
    is on from the start and kept by the account service (GET and PUT
    /friends/discover/pref, GET and PUT /duels/listing, GET and PUT
-   /duels/rematches, GET and PUT /duels/recording, GET and PUT /duels/daily/sharing), so a switch here and the same switch on
+   /duels/rematches, GET and PUT /duels/recording, GET and PUT /duels/daily/sharing, GET and PUT /duels/standing/switch), so a switch here and the same switch on
    Discover are one. With accounts only, signed in only; each is put back
    if its save fails. */
 
@@ -18,6 +19,8 @@ const SWITCHES = [
   { id: "privacy-duel-record", read: (m) => m.getDuelRecording, write: (m) => m.setDuelRecording, api: "../net/inbox-api.js" },
   /* Release 418: Let others duel my daily run (GET and PUT /duels/daily/sharing). */
   { id: "privacy-daily-duel", read: (m) => m.getDailySharing, write: (m) => m.setDailySharing, api: "../net/inbox-api.js" },
+  /* Release 501: Standing duels (GET and PUT /duels/standing/switch). */
+  { id: "privacy-standing-duel", read: (m) => m.getStandingDuels, write: (m) => m.setStandingDuels, api: "../net/inbox-api.js" },
   /* Release 270: Show my season honors, the switch on Your public page. */
   { id: "privacy-honors", read: (m) => m.getMyHonors, write: (m) => m.setHonorsPublic, api: "../net/lb-api.js" },
 ];

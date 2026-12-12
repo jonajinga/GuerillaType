@@ -29,6 +29,18 @@ D9 of plans/duels-and-live-races.md, quotes first. A quote with a board of its o
 - The daily, the weekly passage and the text of the year are not part of this release: see the plan.
 - Tests: `open-duels.test.ts` and `duels-part-two.test.ts`; `check-open-duels` R.
 
+## Release 501: A standing duel on your best (2026-12-12)
+
+D10 of plans/duels-and-live-races.md. A personal best is the run most worth racing, and the person had to make a duel from it by hand each time. Now a personal best on a plain words test of 10, 25, 50 or 100 words makes the duel, once for each length, and a new best replaces it.
+
+- Migration `0093_standing_duels.sql`: `open_duels.standing INTEGER NOT NULL DEFAULT 0` and a unique partial index on `(maker_id, board) WHERE standing = 1`. A standing duel is an `open_duels` row with an `ends_at` of 9999-12-31, so `/d/<code>`, taking it, the place list, the ghost, Pass it on and Rematch work through the code open duels have. The Worker adds no column at run time.
+- New route `POST /duels/standing { list, words, log }` (`workers/api/src/social/standing-duels.ts`): checks the list, rebuilds the text, replays the log with `checkedRun` as D5's make does, and then makes the duel, or replaces the run in place when the replayed speed beats the stored one (code kept; new words, speed, accuracy and log; takers' runs and their logs deleted; the first-taker notice allowed again), or changes nothing. Answers `{ code, board, wpm, replaced, kept }`, or `{ off: true }` with nothing stored. Only the service's stored speed judges a best. `GET` and `PUT /duels/standing/switch { on }` is the switch Standing duels (`opt_outs` `standing_duel`, on from the start); off deletes the person's standing duels with their takers' runs and logs.
+- Not an open duel in these ways: not counted toward `MAX_OPEN` (make, Pass it on), never in `GET /duels/open` or its `mine`, never gathered, closed or deleted by `sweepOpenDuels`, no daily "more took it" notice. The first-taker notice, "took your duel: A to your B", is true for it and is kept. Pass it on and Rematch from a standing duel work as for any open duel; a passed-on duel is an ordinary open duel. `view` says `standing: true` and gives no `endsAt`; nothing on the site prints an end for one.
+- `GET /duels/open/by/:handle` and `GET /duels/open` also answer `standing: [{ code, words, wpm, takers, beaten }]`, apart from the limit of three; `takers` counts counted runs, `beaten` those faster than the maker's, both without anyone a block stands between. Your own page lists none; Duels does.
+- Browser: `pages/practice-boot.js` sends the run, quietly, when a plain words run sets a personal best, under every exclusion of the Duel button, signed in, and `duelRunOf` accepts it; no line is added to the results card. `pages/u-boot.js` and `pages/open-duel-page.js` show the rows; `pages/duel-run.js` says "Beat <codename>'s best: 112 wpm on 25 words." above the text; `social/duel-share.js` prints no closing day without an `endsAt`. The switch is in Settings under Privacy beside the other duel switches (`pages/privacy-switches.js`, `util/settings-copy.js`, `partials/settings/privacy.njk`), the place where release 417's and 418's are.
+- Words: What's new release 501, the privacy page (Standing duels), the guide (Standing duels).
+- Gates: `open-duels` (new section), the Worker tests (`standing-duels.test.ts`, `open-duels.test.ts`).
+
 ## Release 433: Everything in one place, for every section (2026-12-12)
 
 The owner, December 11, 2026: "The pages that hold 'Everything in Library' etc. are not full and complete. ... These pages should be exhaustive yet useable, offering easy and well organized choices", and "For mobile be sure to have the Everything in links lead to a page".

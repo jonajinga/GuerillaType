@@ -12,6 +12,7 @@ import * as lbReview from "./lb/review.js";
 import * as lbStars from "./lb/stars.js";
 import * as invites from "./social/invites.js";
 import * as openDuels from "./social/open-duels.js";
+import * as standingDuels from "./social/standing-duels.js";
 import * as discover from "./social/discover.js";
 import * as rating from "./lb/rating.js";
 import * as honors from "./lb/honors.js";
@@ -292,6 +293,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/duels/average") return duels.average(request, env, ctx);
   // Open duels (release 97), before /duels/:id. See src/social/open-duels.ts.
   if (m === "POST" && pathname === "/duels/open") return openDuels.make(request, env, ctx);
+  // A standing duel on a personal best (release 501, D10), and its switch.
+  if (m === "POST" && pathname === "/duels/standing") return standingDuels.make(request, env, ctx);
+  if (m === "GET" && pathname === "/duels/standing/switch") return standingDuels.getSwitch(request, env, ctx);
+  if (m === "PUT" && pathname === "/duels/standing/switch") return standingDuels.setSwitch(request, env, ctx);
   // The list of open duels (release 203), and List my open duels.
   if (m === "GET" && pathname === "/duels/open") return openDuels.list(request, env, ctx);
   // One person's listed open duels, for their public page (release 420, D8): above /duels/open/:code.
