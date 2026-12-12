@@ -28,7 +28,7 @@ Release 2 of plans/your-texts.md (finding 15). Placeholder number, set at ship. 
 - `util/save-file.js`, new: one place that hands a made file to the browser.
 - New gate `texts-export` (sections A to G): both formats and the Markdown read back; the backup's shape; a restore into an empty browser, character for character, with the place and the lesson pin, typed on the practice page; a second add adds nothing; an id clash, entries that are not texts, a file cut short, a text that does not fit, a profile backup, a stray JSON file, a backup laid out again; no request made while exporting or restoring; the Settings dialog; 390 px.
 
-## Release 480: Your texts, kept more safely (2026-12-12)
+## Release 439: Your texts, kept more safely (2026-12-12)
 
 Release 1 of plans/your-texts.md (findings 6 and 24 to 28). Placeholder number, set at ship. No stored data changes shape: a record gains `words`, and one new key, `tt:custom-ownerless`.
 

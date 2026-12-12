@@ -1,7 +1,7 @@
 ---
-release: 480
+release: 439
 date: 2026-12-12
-order: 508
+order: 467
 title: "Your texts, kept more safely"
 labels: [your-texts]
 ---
