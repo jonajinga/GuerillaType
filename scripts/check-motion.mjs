@@ -540,6 +540,27 @@ async function pressToGo(p, sz, tab, linkRe) {
   await p.waitForFunction(() => !!window.__vt && window.__vt.revealed, null, { timeout: 15000 });
   return true;
 }
+/* A link followed where it stands, whether or not it is on screen: a
+   running test puts the header and the bar away, and a phone's tabs
+   lead to menus, so parts C4 and C5 follow a link by its own click. It
+   is the same navigation a press makes. */
+async function followLink(p, re) {
+  p.on("dialog", (d) => d.accept().catch(() => {}));
+  const before = await p.evaluate(() => performance.timeOrigin);
+  const href = await p.evaluate((src) => {
+    const re = new RegExp(src);
+    for (const a of document.querySelectorAll("a[href]")) {
+      const u = new URL(a.href, location.href);
+      if (u.origin !== location.origin || u.pathname === location.pathname || a.target || a.hasAttribute("download")) continue;
+      if (re.test(u.pathname)) { a.click(); return u.pathname; }
+    }
+    return null;
+  }, re.source);
+  if (!href) return null;
+  await p.waitForFunction((t) => performance.timeOrigin !== t, before, { timeout: 15000 });
+  await p.waitForFunction(() => !!window.__vt && window.__vt.revealed, null, { timeout: 15000 });
+  return href;
+}
 const settledVT = async (p) => { await p.waitForFunction(() => window.__vt && window.__vt.settled, null, { timeout: 15000 }).catch(() => {}); return p.evaluate(() => window.__vt); };
 const median = (a) => { const b = [...a].sort((x, y) => x - y); return b.length ? (b.length % 2 ? b[(b.length - 1) / 2] : (b[b.length / 2 - 1] + b[b.length / 2]) / 2) : NaN; };
 /* The switch turned off in Settings, as a visitor does. */
@@ -608,7 +629,7 @@ async function partC(browser) {
       await p.goto(`${BASE}/lessons/`, { waitUntil: "load" });
       if (!(await canVT(p))) { skip(`${L}: C4`, "this browser has no pagereveal event or view transitions"); return; }
       await p.waitForTimeout(500);
-      const went = await pressToGo(p, sz, "practice", /^\/(practice\/)?$/);
+      const went = await followLink(p, /^\/(practice\/)?$/);
       if (!went) { skip(`${L}: C4`, "no link to the typing test was found"); return; }
       await p.waitForSelector(".tt-char", { state: "attached", timeout: 15000 });
       await p.waitForFunction(() => /^(ready|idle)$/.test((document.getElementById("tt-stage") || {}).dataset?.state || ""), null, { timeout: 15000 }).catch(() => {});
@@ -635,10 +656,20 @@ async function partC(browser) {
       for (const ch of text.slice(0, 5)) { await p.keyboard.type(ch); await p.waitForTimeout(83); }
       const running = await p.evaluate(() => document.body.hasAttribute("data-running"));
       chk(running, `${L}: C5. the test is running (data-running) before the page is left`);
-      const went = await pressToGo(p, sz, "library", /^\/(?!practice)/);
-      if (!went) { skip(`${L}: C5`, "no link or tab to press was found"); return; }
+      const went = await followLink(p, /^\/lessons\/$/);
+      if (!went) { skip(`${L}: C5`, "no link to follow was found"); return; }
       const v = await settledVT(p);
-      chk(v.revealed && v.vt === false, `${L}: C5. leaving a running test has pagereveal with no view transition`, JSON.stringify({ revealed: v.revealed, vt: v.vt }));
+      chk(v.revealed && v.vt === false, `${L}: C5. leaving a running test has pagereveal with no view transition`, JSON.stringify({ revealed: v.revealed, vt: v.vt, to: went }));
+    }));
+    /* C5's control: the same link from the same page with no test
+       running is a view transition, so C5 is the running test's doing. */
+    await attempt(`${L}, C5 control`, () => withPage(browser, { ...sz, init: VT_INIT }, async (p) => {
+      await openTest(p, 25);
+      if (!(await canVT(p))) return;
+      const went = await followLink(p, /^\/lessons\/$/);
+      if (!went) { skip(`${L}: C5 control`, "no link to follow was found"); return; }
+      const v = await settledVT(p);
+      chk(v.revealed && v.vt === true, `${L}: C5. control: the same link with no test running is a view transition`, JSON.stringify({ revealed: v.revealed, vt: v.vt, to: went }));
     }));
   }
 

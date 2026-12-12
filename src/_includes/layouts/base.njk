@@ -159,8 +159,8 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
    behind it, and never starts one away from a test that is running. #}
 <style id="gt-page-change" media="(prefers-reduced-motion: no-preference)">@view-transition{navigation:auto}</style>
 <script>try{if(localStorage.getItem("gt:motion")==="off"){document.documentElement.setAttribute("data-motion","off");document.getElementById("gt-page-change").media="not all"}}catch(e){}
-addEventListener("pagereveal",function(e){var t=e.viewTransition;if(!t)return;var s=function(){try{t.skipTransition()}catch(x){}};addEventListener("keydown",s,{once:true,capture:true});addEventListener("pointerdown",s,{once:true,capture:true})});
-addEventListener("pageswap",function(e){try{if(e.viewTransition&&document.body&&document.body.hasAttribute("data-running"))e.viewTransition.skipTransition()}catch(x){}});</script>
+addEventListener("pagereveal",function(e){var t=e.viewTransition;if(!t)return;var s=function(){try{t.ready.catch(function(){});t.skipTransition()}catch(x){}};addEventListener("keydown",s,{once:true,capture:true});addEventListener("pointerdown",s,{once:true,capture:true})});
+addEventListener("pageswap",function(e){try{if(e.viewTransition&&(document.documentElement.hasAttribute("data-swipe-turn")||document.body&&document.body.hasAttribute("data-running"))){e.viewTransition.ready.catch(function(){});e.viewTransition.skipTransition()}}catch(x){}});</script>
 
 {# The typing font, its size, the line width and the text layout
    (look.js), from the copy in tt:look, before anything paints: the
