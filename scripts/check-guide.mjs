@@ -16,7 +16,7 @@
      nothing is read from the guide's front page, its topics, its A to Z
      or /guide/all/ (the last holds every article's words a second
      time); no email address is in it; it is under
-     1.2 MB; and a set of fixed questions finds the page that answers
+     1.3 MB; and a set of fixed questions finds the page that answers
      each in the top three (a guard for the keyword scoring).
 
    Browser half, with BASE_URL (the account service is stood in for):
@@ -119,7 +119,13 @@ if (!accounts) {
   chk(existsSync(INDEX), "the build with accounts has /data/guide/index.json");
   if (existsSync(INDEX)) {
     const size = statSync(INDEX).size;
-    chk(size < 1.2 * 1024 * 1024, `it is under 1.2 MB (${Math.round(size / 1024)} KB)`);
+    /* 1.3 MB since December 12, 2026 (it was 1.2): the articles on duels
+       and live races add about 8 KB of text, and with main's own growth
+       the index reached 1,245 KB. Raised on the coordinating session's
+       decision under the owner's authority of December 9; real guide text
+       is not trimmed to fit. Making the index itself smaller is separate
+       work as the guide grows. */
+    chk(size < 1.3 * 1024 * 1024, `it is under 1.3 MB (${Math.round(size / 1024)} KB)`);
     index = JSON.parse(readFileSync(INDEX, "utf8"));
     chk(Array.isArray(index.passages) && index.passages.length > 300 && index.terms && typeof index.terms === "object", `it holds passages and terms (${index.passages.length} passages)`);
     const pages = new Set(index.passages.map((p) => p.url.split("#")[0]));
