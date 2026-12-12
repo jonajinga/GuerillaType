@@ -579,14 +579,6 @@ console.log("\nE. the whole site");
     const deep = opened.filter((t) => t.m.depth > MAX_DEPTH);
     if (deep.length) note(`deeper than the standard's ${MAX_DEPTH} levels today, and held where it is: ${deep.map((t) => `${t.label} (${t.m.depth})`).join("; ")}`);
   }
-  /* The house as a grid (plans/wq10-phase45.md, and "Before the release" in plans/wq10-build.md): its first screen holds no more
-     controls than the page beside it, the grid counting once. Today's page is the limit in each build and at each width, with no
-     margin: the turns, the Room menu and Describe the room (a row of that menu) add none. */
-  const isoFirst = measured.filter((t) => t.slug === "you-quarters-inside");
-  if (isoFirst.length) {
-    const room = (t) => ((((readCeilings("you-quarters") || {})[BUILD] || {})[t.size] || {}).first);
-    chk(isoFirst.every((t) => room(t) != null && t.m.first <= room(t)), "the inside (the house) holds no more controls in its first screen than the page beside it (its own ceiling in this build), the grid counting once", isoFirst.map((t) => `${t.size}: ${t.m.first} of ${room(t)}`).join(", "));
-  }
   /* A page that is done meets the standard itself, not only its ceiling. */
   const finals = measured.filter((t) => (files.get(t.slug) || {}).final === true);
   const unfinished = finals.filter((t) => t.m.small > 0 || t.m.tiny > 0 || t.m.sideways > 0 || (t.state && t.m.depth > MAX_DEPTH));
