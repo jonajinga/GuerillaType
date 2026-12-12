@@ -499,7 +499,7 @@ try {
     const line = await p.evaluate(() => { const a = [...document.querySelectorAll("#start-here a[data-settings-group]")].find((x) => x.getClientRects().length); if (!a) return "?"; const b = getComputedStyle(a, "::before"); return b.content === "none" || b.display === "none" ? "none" : b.content; });
     chk(line === "none", "the row that shows first has no line above it", line);
     await p.reload({ waitUntil: "load" });
-    await p.waitForTimeout(700);
+    await p.waitForSelector("#start-here[data-changed-only]", { timeout: 8000 }).catch(() => {});
     const l4 = await list();
     chk(l4.on && JSON.stringify(l4.shown) === JSON.stringify(["keyboard"]), "it holds across a reload in the same tab", JSON.stringify(l4));
     const p2 = await ctx.newPage();
