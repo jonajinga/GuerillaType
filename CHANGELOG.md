@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 475: Small pictures in the Pay book, and worn gear in the same line (2026-12-12)
+
+Release F of plans/shop-items.md, the last. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- The Pay book (`src/assets/js/pages/books-page.js`, `engine/books.js`). An entry for a purchase, a sale back or a trade now carries the item's id, and its row shows that item's 24 px drawing in the place of the kind's mark. A trade shows the first thing received, or else the first thing given. A keyboard's drawing comes from the keyboards' own code, loaded only when the book lists one. A step of the quarters, and any row whose drawing cannot be made, keeps the kind's mark.
+- The worn drawings (`art/depot/items1/kit.mjs`, `edge`). Their edge line was the material's own hue, darker in the light theme and lighter in the dark. It is now the family's one outline, `#3A2E12`, as on a card. In the dark theme that outline cannot be seen against the page, so a material that does not itself stand 3:1 from the dark grounds takes the portrait's rim light in its place: its color mixed toward white, half way or as far as it takes to stand 3.2:1. The three tones were already the family's. Nothing moved: `depot-fit` places the same 673 fits.
+- Seventeen thin things of the quarters (the pencil cup, the pennants, the notice board, the floor cushion, the two weather vanes, the signpost, the paper lantern, four kinds and two styles of house, and three pet homes) have a 24 px drawing made by hand (`art/shop/quarters.mjs`, `SMALL`): a few full shapes in middle tones with the 1.5 line, where the room's forms made flat were mostly outline.
+- The two lists are deleted, `scripts/lib/shop-art-todo.json` and `scripts/lib/shop-art-small-todo.json`, with their checks: every id the catalogs sell or award has a portrait or a rule, and every 24 px drawing passes check I.
+
 ## Release 474: Quarters things in one line, with no white edge (2026-12-12)
 
 Release E of plans/shop-items.md. The release number is a placeholder; the coordinating session renumbers it at ship.

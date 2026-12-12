@@ -19,6 +19,7 @@ import { bankInto } from "../engine/depot.js";
 import { payBook, serviceBook, payCsv, serviceCsv, dayKey, weekLabel, MILESTONE_POINTS, MILESTONE_COINS, WEEK_COIN_CAP, MILESTONES_A_WEEK } from "../engine/books.js";
 import { modeName } from "../stats/mode-names.js";
 import { htmlEscape } from "../util/dom.js";
+import { hasPortrait, portraitMark, fillPortraits } from "../util/shop-portrait.js";
 import { localDayIso } from "../util/format.js";
 
 const root = document.querySelector("[data-book]");
@@ -85,6 +86,23 @@ function showFull(full) {
   if (empty) empty.hidden = full;
 }
 
+/* The mark of a purchase, a sale back or a trade (plans/shop-items.md,
+   release F): the thing itself, its 24 px drawing, where the Shop has
+   drawn one; a keyboard's comes from the keyboards' own code, loaded only
+   when the book lists one. Until it is drawn, and for anything else, the
+   row keeps its kind's mark. */
+const itemMark = (e) => (!e.item ? mark(e.kind)
+  : hasPortrait(e.item) ? portraitMark(e.item, 24).replace("></span>", `>${mark(e.kind)}</span>`)
+  : `<span class="shop-art-mark" data-kb-art="${htmlEscape(e.item)}">${mark(e.kind)}</span>`);
+async function fillMarks(list) {
+  fillPortraits(list);
+  const kbs = [...list.querySelectorAll("[data-kb-art]")];
+  if (!kbs.length) return;
+  try {
+    const { portraitSvg } = await import("../keyboards/draw.js");
+    for (const el of kbs) { const svg = await portraitSvg(el.dataset.kbArt, 24); if (el.isConnected && svg) { el.setAttribute("translate", "no"); el.innerHTML = svg; } }
+  } catch { /* the kind's mark stays */ }
+}
 /* One row of a list: a link where the entry came from, or a plain row. */
 function rowHtml({ href, mark: m, what, sub, n, bal, said, here }) {
   const tag = href ? "a" : "div";
@@ -141,7 +159,7 @@ function drawPay() {
   const some = shown.slice(0, pay.shown);
   const groups = [...groupBy(some, (e) => dayKey(e.at))].map(([key, es]) => [key, dayTitle(key), es.map((e) => rowHtml({
     href: e.href,
-    mark: mark(e.kind),
+    mark: itemMark(e),
     what: htmlEscape(e.what),
     sub: [e.at ? timeOf(e.at) : "", htmlEscape(e.sub)],
     n: signed(e.coins),
@@ -151,6 +169,7 @@ function drawPay() {
   list.innerHTML = (some.length ? `<p class="book-heads" aria-hidden="true"><span>Coins<br>Balance after</span></p>` : "")
     + groupsHtml(groups, "pay")
     + (shown.length > some.length ? `<button type="button" class="btn btn--quiet book-more" data-book-more>Show more</button>` : "");
+  fillMarks(list);
 }
 function wirePay() {
   for (const b of root.querySelectorAll(".seg__opt[data-way]")) {

@@ -432,7 +432,7 @@ function gatesFor(files) {
     if (/^(src\/data\/|src\/_data\/|src\/assets\/js\/engine\/wordfilter)/.test(f)) {
       for (const g of ["word-filter", "word-lists", "quotes", "idioms", "poetry", "parables", "book-chapters", "typeable-census", "og-images"]) add(g, f);
     }
-    /* The Shop's portraits: their drawings, their generated copies and the list of those still to draw. */
+    /* The Shop's portraits: their drawings and their generated copies. */
     if (/^(art\/shop\/|src\/assets\/js\/shop-art\/|scripts\/shop-art\.mjs$|scripts\/lib\/shop-art-)/.test(f)) add("shop-art", f);
     if (/^(src\/assets\/support\/|src\/support[^/]*\.njk$|src\/_data\/support\.js$|src\/_includes\/partials\/support-banner\.njk$|scripts\/lib\/tree-mirror\.mjs$)/.test(f)) add("support", f);
     if (/^(scripts\/lib\/guide\/|scripts\/guide-shots\.mjs|src\/assets\/guide\/|src\/assets\/css\/partials\/pages\/guide-(?:media|wiki)\.css|src\/assets\/js\/guide-(?:tabs|find)\.js|src\/guide-[a-z-]+-data\.njk|src\/_includes\/partials\/guide\/|src\/guide(?:-[a-z-]+)?\.(?:md|11tydata\.js)|src\/_data\/guideWiki\.js)/.test(f)) add("guide-media", f);

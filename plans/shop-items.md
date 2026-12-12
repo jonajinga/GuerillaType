@@ -209,7 +209,7 @@ A new gate, `scripts/check-shop-art.mjs`, with the npm script `shop-art`, built 
 Node, always:
 
 - **A. Fresh.** The generated file is what the script writes from the drawings. A stale file fails.
-- **B. Every item has its portrait.** Each id the catalogs sell or award has a drawing at 24, 48 and 96 px. Until the redraw is done, `scripts/lib/shop-art-todo.json` lists the ids still on their old drawing. That list only gets shorter: an id added to a catalog without a portrait fails, and so does an id put back on the list.
+- **B. Every item has its portrait.** Each id the catalogs sell or award has a drawing at 24, 48 and 96 px. The list of ids still on their old drawing, kept while the redraw went on, was emptied and deleted by release F: an id added to a catalog without a portrait fails.
 - **C. Budget and fixed colors.** Each size is under its budget; no `<title>`, `<text>`, `currentColor`, `var(` or `class=`.
 - **D. The line.** The outline's color and width are the standard's, read from the drawing.
 - **E. Both themes.** From the body, outline and rim each drawing declares: told apart at 3:1 on the page and on a card, light and dark. A body under 3:1 on the dark card must declare a rim.

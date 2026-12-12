@@ -145,4 +145,4 @@ Added December 12, 2026, from `plans/shop-items.md`, which the owner approved as
 
 - Written by script from one kit (`art/shop/kit.mjs`), never placed by hand. `scripts/shop-art.mjs` writes the site's copy and `art/shop/drawn.js`.
 - Under 6 KB on the 48 grid and under 3 KB at 24 px. No point closer than 0.25 units to the next, no zero-length segment, every fill closed.
-- `npm run shop-art` (`scripts/check-shop-art.mjs`) holds every rule above that can be measured, and `scripts/lib/shop-art-todo.json` lists the items still on their old drawing. That list only gets shorter.
+- `npm run shop-art` (`scripts/check-shop-art.mjs`) holds every rule above that can be measured. Every item the Shop sells or awards has its portrait; the list of those still to draw is gone (release F).

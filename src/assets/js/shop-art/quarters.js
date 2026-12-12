@@ -6,7 +6,7 @@ import { FRAMES, framePreview } from "../quarters/art/frames.js";
 import { WALLPAPERS, FLOORINGS, wallFill, floorFill } from "../quarters/art/room.js";
 import * as PH from "../pets/art/homes.js";
 import { FIT } from "./quarters-fit.js";
-import { EDGE, f, hi, lo, rimOf, rimLine, inside, isDark, ol, p, line, tilt, box, star, declare, mix, contrast, SAND, CREAM } from "./kit.js";
+import { EDGE, f, hi, lo, rimOf, rimLine, inside, isDark, ol, p, line, tilt, box, star, circ, declare, mix, contrast, SAND, CREAM } from "./kit.js";
 const DARK = "#1A0E06";
 const CLOTH = { ...PH.fabricVars("teal"), ...PH.collarVars("teal") };
 const fixed = (s) => s
@@ -20,6 +20,36 @@ function bodyOf(s) {
   delete by[EDGE];
   return Object.entries(by).sort((a, b) => b[1] - a[1]).map(([c]) => c)[0] || "#8A6A4A";
 }
+function mid(main) {
+  let tone = main;
+  for (let t = 0.05; t <= 1 && contrast(tone, "#1A1A1A") < 4.3; t += 0.05) tone = mix(main, "#FFFFFF", t);
+  for (let t = 0.05; t <= 1 && contrast(tone, "#F4F4F3") < 3.05; t += 0.05) tone = mix(main, "#1A0E06", t);
+  return tone;
+}
+const F = (d, c) => p(d, c) + p(d, "none", ol(1.5));
+const B = (x, y, w, h, r, c) => F(box(x, y, w, h, r), c);
+const thick = (d, c, w = 2) => line(d, EDGE, w + 1.5) + line(d, c, w);
+const RED = mid("#C8372D"), GREEN = mid("#3E8E4F"), BLUE = mid("#2F6FD0"), GOLD = mid("#B08A12"), TEAL = mid("#1F8585"), TIMBER = mid("#A47A48"), HIDE = mid("#7A4E2D"), IRON = mid("#8C949B"), PAPER = "#F1E6C8";
+const pennant = (x, y, c) => F(`M${x} ${y}L${x + 3.6} ${f(y + 1.2)}L${x} ${f(y + 2.4)}Z`, c);
+const SMALL = {
+  "desk-pencils": () => F("M7.6 11.6V5L9 2.6L10.4 5V11.6Z", RED) + F("M10.6 11.6V4.4L12 2.2L13.4 4.4V11.6Z", GREEN) + F("M13.6 11.6V5L15 2.6L16.4 5V11.6Z", BLUE) + B(6.4, 11, 11.2, 10.4, 1.8, HIDE) + line("M8.4 13.6H15.6", hi(hi(HIDE)), 1),
+  "wall-pennants": () => line("M2.6 4.6Q12 7.6 21.4 4.6", EDGE, 1.5) + F("M2.4 4.6L9.4 6.4L5 20Z", hi(RED)) + F("M8.6 6.4L15.4 6.4L12 21.6Z", hi(GOLD)) + F("M14.6 6.4L21.6 4.6L19 20Z", hi(BLUE)),
+  "wall-notice": () => B(2.6, 4, 18.8, 16, 1.6, TIMBER) + `<rect x="5.2" y="6.6" width="13.6" height="10.8" rx=".6" fill="${hi(hi(TIMBER))}" stroke="${EDGE}" stroke-width="1"/>` + p("M6.8 8H11V11.6H6.8ZM13 12.2H17.2V15.8H13Z", PAPER) + circ(8.9, 8.6, 1, `fill="${RED}"`) + circ(15.1, 12.8, 1, `fill="${RED}"`),
+  "floor-cushion": () => F("M2.4 13C2.4 9 6.8 6.6 12 6.6C17.2 6.6 21.6 9 21.6 13C21.6 16.6 17.2 18.6 12 18.6C6.8 18.6 2.4 16.6 2.4 13Z", TEAL) + line("M5.4 15.4Q12 18.4 18.6 15.4", lo(TEAL), 1.2) + circ(12, 12, 1.2, `fill="${hi(hi(TEAL))}"`),
+  "roof-vane": () => B(10.2, 8, 3.6, 13.6, 0.8, IRON) + B(5, 13.4, 14, 3.4, 1.4, IRON) + F("M2.6 3.4H14.4V1.9L21.6 6L14.4 10.1V8.6H2.6Z", IRON),
+  "roof-gorilla": () => B(10.9, 12.6, 2.2, 9, 0.6, IRON) + B(5.6, 16, 12.8, 2.2, 1, IRON) + F("M7.2 9.8C6.4 5.4 9.2 2.4 12.8 2.4C16.4 2.4 18.6 5 18 8C19.2 8.6 19.2 10.4 17.8 11C17 12.6 15 13 13.4 12.6L12.8 13.8H9.2Z", IRON) + circ(15, 7, 0.9, `fill="${EDGE}"`) + line("M14 10.4Q15.6 11 17 10", EDGE, 0.9),
+  "yard-sign": () => B(10.8, 2.4, 2.4, 19.2, 0.6, HIDE) + F("M4 4H16.4L19.6 6.4L16.4 8.8H4Z", TIMBER) + F("M20 9.8H7.6L4.4 12.2L7.6 14.6H20Z", TIMBER) + F("M5 15.6H15.4L18.6 18L15.4 20.4H5Z", TIMBER),
+  "light-paper": () => { const d = "M12 5.4C16.6 5.4 19 8.6 19 12.6C19 16.6 16.6 19.8 12 19.8C7.4 19.8 5 16.6 5 12.6C5 8.6 7.4 5.4 12 5.4Z"; return line("M12 3.8V2.2", EDGE, 1.5) + p(d, PAPER) + inside(d, line("M4 9.2H20M4 12.6H20M4 16H20", mid("#C9B67A"), 1.6)) + p(d, "none", ol(1.5)) + B(9, 3.6, 6, 2.4, 0.6, HIDE) + B(9, 19, 6, 2.4, 0.6, HIDE); },
+  "kind-desert": () => { const c = mid("#D9B98A"); return line("M18.6 8V3", EDGE, 1.4) + F("M18.6 2.6L22 3.9L18.6 5.2Z", TEAL) + F("M2.6 21.4V9.6H5.8V7.6H9V9.6H12V7.6H15.2V9.6H18.2V7.6H21.4V21.4Z", c) + p("M10.2 21.4V16.6C10.2 14.4 13.8 14.4 13.8 16.6V21.4Z", EDGE) + p("M5.4 12.4H7.8V15H5.4ZM16.2 12.4H18.6V15H16.2Z", PAPER); },
+  "kind-train": () => B(2.6, 7.4, 18.8, 10.4, 1.6, RED) + B(2.2, 5.2, 19.6, 2.6, 1.2, lo(RED)) + p("M5 10H8V13.4H5ZM10.5 10H13.5V13.4H10.5ZM16 10H19V13.4H16Z", PAPER) + circ(7, 19.2, 2.2, `fill="${IRON}" ${ol(1.5)}`) + circ(17, 19.2, 2.2, `fill="${IRON}" ${ol(1.5)}`),
+  "kind-airship": () => F("M18.6 6.4L21.8 4.6V14.2L18.6 12.4Z", TEAL) + F("M2.4 9.4C2.4 5.6 7 3.4 12.2 3.4C17.4 3.4 20.6 6 20.6 9.4C20.6 12.8 17.4 15.4 12.2 15.4C7 15.4 2.4 13.2 2.4 9.4Z", mid("#8FA0B4")) + line("M3 9.4H20", lo(mid("#8FA0B4")), 1) + line("M9.8 15.2V17.4M14.2 15.2V17.4", EDGE, 1.2) + B(8, 17.2, 8, 3.8, 1, TIMBER),
+  "kind-sub": () => { const c = mid("#E0A81C"); return line("M13.4 5.4V2.8H16", EDGE, 1.5) + B(9.6, 5, 5.4, 5, 1, c) + F("M2.4 14C2.4 10.6 5.4 9 9 9H16.6C19.8 9 21.6 11 21.6 14C21.6 17 19.8 19 16.6 19H9C5.4 19 2.4 17.4 2.4 14Z", c) + [7.6, 12, 16.4].map((x) => circ(x, 14, 1.3, `fill="${PAPER}" stroke="${EDGE}" stroke-width=".8"`)).join(""); },
+  "style-bunker": () => line("M5.4 10V3.2", EDGE, 1.4) + F("M5.4 2.8L9.2 4.1L5.4 5.4Z", GREEN) + F("M2.6 19.4V15.2C2.6 9.8 7 7.2 12 7.2C17 7.2 21.4 9.8 21.4 15.2V19.4Z", mid("#9A9A8E")) + `<rect x="7.4" y="12.2" width="9.2" height="2.4" rx=".6" fill="${EDGE}"/>` + B(2.2, 18.4, 19.6, 3, 1.2, mid("#68763F")),
+  "style-stockade": () => line("M12 7V2.6", EDGE, 1.4) + F("M12 2.2L15.8 3.5L12 4.8Z", TEAL) + [2.6, 6.4, 10.2, 14, 17.8].map((x, i) => F(`M${x} 21.4V9.4L${f(x + 1.8)} 6.8L${f(x + 3.6)} 9.4V21.4Z`, i % 2 ? hi(TIMBER) : TIMBER)).join("") + `<rect x="2.6" y="13.4" width="18.8" height="2" fill="${lo(HIDE)}"/>`,
+  "home-cot": () => thick("M5.4 13L10.4 20.4M10.4 13L5.4 20.4M13.6 13L18.6 20.4M18.6 13L13.6 20.4", TIMBER, 1.9) + B(2.4, 8.8, 19.2, 4.6, 1.4, TEAL) + B(3.6, 6.2, 6, 3.4, 1.4, PAPER),
+  "home-bamboo": () => { const c = mid("#B9A44C"); return B(3.4, 4, 3.8, 17, 0.8, c) + B(16.8, 4, 3.8, 17, 0.8, c) + F("M7.2 8.4Q12 14.6 16.8 8.4V12.6Q12 19.6 7.2 12.6Z", TEAL) + B(2.4, 2.4, 19.2, 3.8, 1.4, c) + B(2.4, 18.4, 19.2, 3.4, 1.2, c); },
+  "home-ring": () => { const c = mid("#CFA032"); return line("M12 4V2.4", EDGE, 1.5) + `<circle cx="12" cy="10.4" r="6.6" fill="none" stroke="${EDGE}" stroke-width="4.5"/><circle cx="12" cy="10.4" r="6.6" fill="none" stroke="${c}" stroke-width="3"/>` + B(6.2, 12.4, 11.6, 2.2, 1, TEAL) + B(11, 17.4, 2, 3, 0.4, c) + B(6.6, 19.6, 10.8, 2.2, 1, c); },
+};
 function reinked(key, draw) {
   const seed = `§${key.replace(/[^a-z0-9]/gi, "")}`;
   K.idSpace(seed);
@@ -28,11 +58,9 @@ function reinked(key, draw) {
   const under = (c, kw) => `<g fill="${c}" stroke="${c}" stroke-width="${f(kw)}" stroke-linejoin="round" stroke-linecap="round">${K.keyCopy(body, kw)}</g>`;
   const s = `<g transform="translate(${f(x)} ${f(y)}) scale(${+k.toFixed(4)})">${fixed(under(EDGE, 4 / k) + (dark ? under(rim, 1.7 / k) : "") + body)}</g>`;
   const k2 = k / 2, flat = fixed(K.keyCopy(body, 0)).replace(/ stroke-width="[^"]*"/g, "");
-  let tone = main;
-  for (let t = 0.05; t <= 1 && contrast(tone, "#1A1A1A") < 4.3; t += 0.05) tone = mix(main, "#FFFFFF", t);
-  for (let t = 0.05; t <= 1 && contrast(tone, "#F4F4F3") < 3.05; t += 0.05) tone = mix(main, "#1A0E06", t);
+  const tone = mid(main);
   const s24 = `<g transform="translate(${f(x / 2)} ${f(y / 2)}) scale(${+k2.toFixed(4)})"><defs><g id="${seed}f">${flat}</g></defs><use href="#${seed}f" fill="${EDGE}" stroke="${EDGE}" stroke-width="${f(3 / k2)}" stroke-linejoin="round" stroke-linecap="round"/><use href="#${seed}f" fill="${tone}" stroke="${tone}" stroke-width="${f(1 / k2)}" stroke-linejoin="round" stroke-linecap="round"/></g>`;
-  return { s, s24, ...declare(main) };
+  return { s, s24: SMALL[key] ? SMALL[key]() : s24, ...declare(main) };
 }
 const TIER = { kind: 1, style: 1 };
 const both = (key, draw) => reinked(key, draw);

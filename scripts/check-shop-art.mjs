@@ -10,11 +10,8 @@
         (src/assets/js/shop-art) are what scripts/shop-art.mjs writes from
         art/shop. A stale file fails.
      B. Every item has its portrait. Each id the catalogs sell or award
-        has one at 24 px and on the 48 grid, or is on the list of those
-        still on their old drawing (scripts/lib/shop-art-todo.json). That
-        list only gets shorter: an id with a portrait may not stay on it,
-        an id the catalogs do not have may not be on it, and it may not
-        hold more than its own ceiling, which only goes down.
+        has one at 24 px and on the 48 grid. There is no list of those
+        still to draw: release F drew the last and deleted it.
      C. Budget and fixed colors. Under 6 KB on the 48 grid and 3 KB at
         24 px; no title, no text, no currentColor, no var(), no class.
      D. The line. The outline is #3A2E12, 2 units wide on the 48 grid and
@@ -78,15 +75,9 @@ const art = (id) => ({ s: SHOP_ART[id][48], s24: SHOP_ART[id][24] });
 /* ---------------------------------------------------------------- B */
 console.log("\n## B. Every item has its portrait");
 {
-  const todo = JSON.parse(readFileSync(join(ROOT, "scripts/lib/shop-art-todo.json"), "utf8"));
-  const waiting = new Set(todo.ids), all = catalogIds(), known = new Set(all);
-  const none = all.filter((id) => !SHOP_ART[id] && !waiting.has(id) && !byRule(id));
-  chk(none.length === 0, "each id the catalogs sell or award has a portrait, or is on the list of those still to draw", few(none));
-  const both = todo.ids.filter((id) => SHOP_ART[id]);
-  chk(both.length === 0, "no id with a portrait is still on the list", few(both));
-  const gone = todo.ids.filter((id) => !known.has(id));
-  chk(gone.length === 0, "the list holds only ids the catalogs have", few(gone));
-  chk(todo.ids.length <= todo.ceiling && new Set(todo.ids).size === todo.ids.length, `the list is no longer than its ceiling (${todo.ids.length} of ${todo.ceiling}), which only goes down`);
+  const all = catalogIds(), known = new Set(all);
+  const none = all.filter((id) => !SHOP_ART[id] && !byRule(id));
+  chk(none.length === 0, "each id the catalogs sell or award has a portrait", few(none));
   /* A country's flag is drawn by rule: the one pole and cloth, with the flag's own picture, a file the site serves, laid on the cloth. */
   const pets = all.filter((id) => /^q:animal-/.test(id));
   chk(pets.length > 0 && pets.every((id) => !SHOP_ART[id]), `the ${pets.length} pets are characters: each stays the theme's ink and paper, drawn by the pets' own code, and has no portrait in fixed colors`);
@@ -287,13 +278,10 @@ else {
   const least = out.pairs.reduce((m, q) => (q.share < m.share ? q : m), { share: 1 });
   chk(alike.length === 0, `H. within each shelf, every pair at 48 px differs in at least 8 percent of pixels (${out.pairs.length} pairs; the closest, ${least.a} and ${least.b}, differ in ${(least.share * 100).toFixed(1)} percent)`, few(alike));
   const names = ["the light page", "the light card", "the dark page", "the dark card"];
-  /* A thin thing of the quarters (a string of pennants, a sign on a post), re-inked and made flat, is mostly its outline at 24 px, and on a dark ground its color is under the 30 percent. Those are listed (scripts/lib/shop-art-small-todo.json) until release F, which puts the 24 px drawings into the lists and draws these by hand. That list only gets shorter. */
-  const smallTodo = JSON.parse(readFileSync(join(ROOT, "scripts/lib/shop-art-small-todo.json"), "utf8")), later = new Set(smallTodo.ids);
+  /* A thin thing of the quarters (a string of pennants, a sign on a post), re-inked and made flat, would be mostly its outline at 24 px; release F drew each of those by hand (art/shop/quarters.mjs, SMALL). */
   const lowOf = (sm) => sm.shares.map((v, i) => (v < 0.3 ? `${sm.id} on ${names[i]} ${(v * 100).toFixed(0)}%` : null)).filter(Boolean);
-  const faint = out.small.filter((sm) => !later.has(sm.id)).flatMap(lowOf);
-  chk(faint.length === 0, `I. at 24 px, on each of the four grounds, at least 30 percent of the painted pixels are 3:1 against the ground (${smallTodo.ids.length} thin things of the quarters wait on the list)`, few(faint));
-  const cured = smallTodo.ids.filter((id) => { const sm = out.small.find((x) => x.id === id); return !sm || lowOf(sm).length === 0; });
-  chk(cured.length === 0 && smallTodo.ids.length <= smallTodo.ceiling && smallTodo.ids.every((id) => SHOP_ART[id] && SHOP_ART[id].make), "I. the list of small drawings that wait holds only re-inked drawings that still fall short, and is no longer than its ceiling", few(cured));
+  const faint = out.small.flatMap(lowOf);
+  chk(faint.length === 0, "I. at 24 px, on each of the four grounds, at least 30 percent of the painted pixels are 3:1 against the ground", few(faint));
   if (process.env.SHOP_ART_SMALL) console.log("SMALL " + JSON.stringify([...new Set(out.small.filter((sm) => lowOf(sm).length).map((sm) => sm.id))]));
 
   /* -------------------------------------------------------------- J */
