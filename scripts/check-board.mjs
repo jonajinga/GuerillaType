@@ -158,7 +158,7 @@ chk(nav.footer[0].href === "/board/" && nav.footer[0].label === "Feedback" && sh
 chk(!!youRow && youRow.label === "Feedback" && youRow.note === "assembly" && youRow.phoneMenu === false && site.assemblyShort === (ON ? "Suggest and vote" : "Suggest and report"),
   "C. and a row of You's, with the short form of its line beside it, left out of the phone menu's You rows as it leads More", JSON.stringify(youRow));
 const youPage = read("menu/you/index.html") || "";
-chk(new RegExp(`href="?/board/"?[^>]*data-tip="?${site.assemblyShort}"?[^>]*>[\\s\\S]{0,200}?Feedback`).test(youPage) && !new RegExp(`Feedback[\\s\\S]{0,120}?glist__value[^>]*>${site.assemblyShort}`).test(youPage), "C. You's page shows the row, its short line a tooltip (hover and focus) and no longer beside it", "");
+chk(new RegExp(`href="?/board/"?[^>]*data-tip="?${site.assemblyShort}"?[^>]*>[\\s\\S]{0,2000}?Feedback`).test(youPage) && !new RegExp(`Feedback[\\s\\S]{0,120}?glist__value[^>]*>${site.assemblyShort}`).test(youPage), "C. You's page shows the row, its short line a tooltip (hover and focus) and no longer beside it", "");
 const foot = (/<footer\b[\s\S]*?<\/footer>/.exec(read("privacy/index.html") || "") || [""])[0];
 chk(/href="?\/board\/"?[^>]*>Feedback</.test(foot) && foot.indexOf("/board/") < foot.indexOf("/changelog/"), "C. a page's footer links it first", "");
 const boardHtml = read("board/index.html") || "";

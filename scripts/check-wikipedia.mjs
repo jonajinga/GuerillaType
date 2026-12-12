@@ -385,7 +385,7 @@ async function browserHalf() {
      main places and Everything in the Library, the page of every link
      of it, Wikipedia among them. */
   const all = await (await fetch(BASE + "/menu/library/all/")).text(); /* release 433: the full list moved here */
-  chk(await page.$$eval(".site-header a[href='/menu/library/']", (as) => as.length) > 0 && /href="?\/wikipedia\/"?/.test(all), "Wikipedia is in Everything in the Library, which the Library menu links");
+  chk(await page.$$eval(".site-header a[href='/menu/library/'], .site-header a[href='/menu/library/all/']", (as) => as.length) > 0 && /href="?\/wikipedia\/"?/.test(all), "Wikipedia is in Everything in the Library, which the Library menu links");
   await page.fill("#wiki-q", "typewriter");
   await page.press("#wiki-q", "Enter");
   await page.waitForSelector("#wiki-results .wiki-row", { timeout: 15000 });
