@@ -416,3 +416,11 @@ Build sessions: Today's picks session_019d7yQyFvM8roDwpWsP9mWc, Shop items sessi
 - Rebuilt the train without Motion as task/train-436b: 436 Sitemap and Site stats, 437 Coach C2, 438 Today T1, 439 and 440 Your texts 1 and 2. The self-talk gate now reads /menu/library/all/. Full release check running (/tmp/train436b.log).
 - Next train: Motion (task/motion-fix-main, 450 and 451; menu-coverage G pinned at 350 ms per plans/motion.md), Today T2 to T5 (tip 8dc9bd71; T5 changes GET /duels/daily?peek=1, deploy the Worker first; run results-card and the browser half of today), Coach C3 and C4, Your texts 3.
 - Approved the T5 calm raise on /today/ (accounts build) under the owner's authority of December 9.
+
+## December 12, 14:25 UTC
+
+- LIVE: 436 Sitemap and Site stats, 437 Coach C2, 438 Today T1, 439 and 440 Your texts 1 and 2 (deploy 15b8b975f). Nine gates updated for 433's Everything pages (songs, letters-myths, wikipedia, dictionary, dialogue, self-talk, site-book, board, most-improved).
+- The accounts build was killed for want of memory while gates ran beside it. Now: build off, then accounts alone (scratchpad onbuild.sh, NODE_OPTIONS=--max-old-space-size=8192), then release-check --no-build (scratchpad train441.sh).
+- Known failures that also fail on main: typing-perf quote with keyboard on (4.1 to 4.3 ms against 4.0 quiet), swipe practice-reader timeout, speed-units cps rounding (13.095 shows 13.10 on Stats and 13.09 on the card). Each needs a fix release.
+- task/train-441 (441 and 442 Motion, 443 to 446 Today T2 to T5, 447 Ask the coach, 448 Your texts 3) in its full check. Everything pages now name /texts/. Before its push: deploy the Worker with COACH_ON and the coach limits, and T5's daily-duel peek.
+- Ready after it: back-to-2D 3, 4 and 5 (8bcf622ee; migration 0091 first; owner kept homes' names, "store" and "trade" in search, and capitals); Your texts 4 to 7 (ce789233); load R2 (054f9813); guide W3 (when reported); duels D9 and D10; live L1 to L5 (a971790a1; settings-pages counts privacy-live-watch); shop A to F.
