@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 463: Common questions, answered where you ask (2026-12-12)
+
+The owner, December 12, 2026, with a phone screenshot of the help sheet's Guide tab: "I'd like more questions to fill that white space and I'd like these questions to be answered here instead of taking users to the user guide." The release number is a placeholder; the coordinating session renumbers at ship.
+
+- The Guide tab lists nine common questions under Read the guide, where it had four: Is it free, Where do I start, Do I need an account, Where is my progress kept, What does wpm mean, How do I restart a test, Why did my run set no best, How do I turn off sounds, Does it work offline. At 390 by 844 the nine and Read the guide fill the sheet to the question box with nothing to scroll.
+- Each is a button with a fixed answer written from its article and built into the page (src/assets/js/help/faq.js). A press shows the question and the answer among the questions and answers, with the article's link under it and Read the answer aloud beside it: no request to the account service, no model, signed in or not. The list stays where it is, so nothing above the answer moves; a second press shows the answer it already has. A typed question goes to the model as before, and the list goes then.
+- A common question is not handed to the coach, whatever its words.
+- The question box is set in the site's own face; a text area elsewhere keeps the typing font (forms.css).
+- check-guide: the list's size and fit at 390 px, a press (the fixed answer, its link, no request, no navigation, nothing added by a second press), each address on a real heading, and each title its article's. Nothing checks an answer's words against its article: when an article changes, its answer in faq.js changes with it.
+
 ## Release 461: The index in parts (2026-12-12)
 
 Ask the guide's index was 1,321 KB at release 460, 5 KB under its ceiling, and the guide is about to double. The coordinating session, December 12, 2026: build "the index in parts" as its own release before the next topics, the account service's change included, cut no content. The release number is a placeholder; the coordinating session renumbers at ship.
