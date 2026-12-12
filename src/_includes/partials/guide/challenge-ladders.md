@@ -50,7 +50,7 @@ A challenge runs under its own rules, whatever your settings say. It turns your 
 
 ### Finding a ladder
 
-**Search challenges** finds a ladder by its name. **Filters** narrow the list by Kind, Length (Under 2 minutes, 2 to 10 minutes, Over 10 minutes), and Progress: Every tier cleared, A tier cleared, Not every tier cleared, or Tried, none cleared. The sort offers Default order, Name, A to Z, Easiest first, Your best first, and Recently played.
+**Search challenges** finds a ladder by its name. **Filters** narrow the list by Kind, Length (Under 2 minutes, 2 to 10 minutes, Over 10 minutes), and Progress: Every tier cleared, A tier cleared, Not every tier cleared, or Tried, none cleared. The sort offers Default order; Name, A to Z; Easiest first; Your best first; and Recently played.
 
 ### Five to start with
 

@@ -16,7 +16,7 @@ The [challenges page](/challenges/) opens on today's challenge and this week's, 
 
 | On the page | What it is |
 | --- | --- |
-| Today's challenge and this week's | One challenge for the day and one for the week, the same for everyone. See [Today's and this week's challenge](/guide/todays-and-this-weeks-challenge/). |
+| Today's challenge and this week's | One challenge for the day and one for the week, the same for everyone on the same date. See [Today's and this week's challenge](/guide/todays-and-this-weeks-challenge/). |
 | This month and This year | A goal for the month and three ladders for the year. See [The month and the year](/guide/the-month-and-the-year/). |
 | Every ladder | A list of all the ladders, with search and filters. See [Challenge ladders](/guide/challenge-ladders/). |
 

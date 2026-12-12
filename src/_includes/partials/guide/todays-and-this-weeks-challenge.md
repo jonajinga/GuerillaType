@@ -1,6 +1,6 @@
 ## Today's and this week's challenge
 
-The challenges page opens on one challenge for the day and one for the week. Everyone sees the same two, and they change on their own.
+The challenges page opens on one challenge for the day and one for the week. Everyone with the same date sees the same two, and they change on their own.
 
 ### Where to find them
 
