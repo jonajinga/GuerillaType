@@ -64,4 +64,8 @@ export const GUIDE_ALIASES = {
      became Who it is for and Where to start. */
   "new-to-touch-typing": "where-to-start",
   "about": "who-it-is-for",
+  /* Typing tests (release W3): Custom and Idioms and poems, two sections of
+     Practice modes, lead to the articles that hold their subjects. */
+  "custom": "your-texts",
+  "idioms-and-poems": "quotes-idioms-parables-and-poems",
 };
