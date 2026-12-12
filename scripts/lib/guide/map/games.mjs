@@ -10,7 +10,7 @@ export default {
     { title: "Games", articles: [
       { slug: "games", title: "Games",
         summary: "The typing games, how each is played, and how a round is counted.",
-        asks: ["typing games", "play a game", "game modes", "how do I play Catch the Word", "game personal best"] },
+        asks: ["typing games", "do games count toward my level", "play a game", "game modes", "how do I play Catch the Word", "game personal best"] },
     ] },
   ],
 };
