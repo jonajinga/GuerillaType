@@ -449,3 +449,7 @@ Build sessions: Today's picks session_019d7yQyFvM8roDwpWsP9mWc, Shop items sessi
 - Train task/train-450 holds 450 to 459: 450 flat quarters, 451 GuerillaTown closes, 452 plain names, 453 today's duel link, 454 the founder's greeting in chat, 455 to 457 quiet cards after proverbs, riddles and recipes, 458 the challenge and drill verdict badge, 459 goal bars on the challenges page. The whole release check is finishing on the build before 453; then rebuild, rerun the touched and failed gates, apply migration 0091, deploy the Worker, push.
 - Shop speed (back-to-2D session) is now 460, waiting for 450 to 459 to be live.
 - Coach C5 (task/coach-c5): plainer answers, Coaching closed by default, the "What is sent" sheet becomes an i panel with one line under the box.
+
+### December 12, 20:40 UTC: overnight authority
+
+The owner, going to bed: "make all desicions for me and get al releases live!" I decide everything and ship in order: 450 to 459 (train-450), 460 Shop speed, 461 guide W3, 462 the index in parts, then duels and live, Your texts, Shop A to F, Coach C5, Load R2, polish releases, the double requests fix. Decisions are recorded here as they are made.
