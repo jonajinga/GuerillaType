@@ -116,6 +116,44 @@ chk(new Set(D.ITEMS.map((it) => it.id)).size === D.ITEMS.length, "no two items s
 chk(!/var\(--ink\)|class="/.test(readFileSync(ART_JS, "utf8")), "the drawings' ink and paper are inline var(--ink-c) and var(--paper-c), with no class left");
 
 /* ---------------------------------------------------------------- B */
+console.log("\n## A2. A background's stencil letters are never cut");
+{
+  /* A background is shown whole (2 by 1), through its shelf crop (its
+     `crop`), and on a square card through its middle square
+     (lib/og/item-views.js, preserveAspectRatio xMidYMid slice: x 60 to
+     180). Text is never cut off (the owner, November 29, 2026): each
+     stencil legend (art/parts/legends.mjs) lies wholly inside or wholly
+     outside each of those, and wholly inside the 240 by 120 scene. */
+  const { ITEMS: BG } = await import("../art/depot/items1/backgrounds.mjs");
+  const boxOf = (path) => {
+    const t = /transform="translate\(([-\d.]+) ([-\d.]+)\)scale\(([-\d.]+)\)"/.exec(path);
+    const d = /\sd="([^"]+)"/.exec(path);
+    if (!t || !d) return null;
+    const [tx, ty, k] = t.slice(1).map(Number);
+    const n = d[1].match(/-?[\d.]+/g).map(Number);
+    const xs = n.filter((_, i) => i % 2 === 0).map((x) => tx + x * k), ys = n.filter((_, i) => i % 2 === 1).map((y) => ty + y * k);
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  };
+  const inside = (b, [x, y, w, h]) => b[0] >= x && b[1] >= y && b[2] <= x + w && b[3] <= y + h;
+  const apart = (b, [x, y, w, h]) => b[2] <= x || b[0] >= x + w || b[3] <= y || b[1] >= y + h;
+  const bad = [];
+  let legends = 0;
+  for (const it of BG) {
+    const svg = it.piece(2);
+    const crops = [[0, 0, 240, 120, "scene", true], [60, 0, 120, 120, "card's square"], [...it.crop.split(" ").map(Number), "shelf"]];
+    for (const path of svg.match(/<path [^>]*stroke-linecap="round" stroke-linejoin="round"[^>]*>/g) || []) {
+      const b = boxOf(path);
+      if (!b) continue;
+      legends++;
+      for (const [x, y, w, h, name, whole] of crops) {
+        const r = [x, y, w, h];
+        if (!(inside(b, r) || (!whole && apart(b, r)))) bad.push(`${it.id}: a legend at ${b.map((v) => Math.round(v)).join(",")} is cut by the ${name}`);
+      }
+    }
+  }
+  chk(legends >= 2 && !bad.length, "every stencil legend on a background is whole in the scene, and wholly in or out of the card's square and the shelf crop", `${legends} legends; ${bad.join(" | ")}`);
+}
+
 console.log("\n## B. What is on sale");
 let soldWrong = [], seasonWrong = [], soldDays = 0;
 for (let d = new Date(2026, 0, 1); d < new Date(2028, 0, 1); d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
