@@ -4,7 +4,7 @@ The [search page](/search/) looks through the whole site at once: pages, authors
 
 Search is in the header of every page. Press it, or press `/` whenever no test or game is going, and the quick search opens.
 
-A page, a book, or a poem opens its own page, where you can read it and type it; a quote, a song, a rhyme, a tongue twister, a self-talk line, or a fact opens in the reader. The [site map](/sitemap/), at the foot of every page, lists every page and section in one place.
+A page, a book, or a poem opens its own page, where you can read it and type it; a quote, a song, a rhyme, a tongue twister, a self-talk line, or a fact opens in the reader. The [Sitemap](/sitemap/), at the foot of every page, lists every page and section in one place.
 
 Search is also a command line. Type a setting's name or one of its values, and the result says what Enter will do: "dark" offers **Theme: Dark**, "dvorak" offers **Keyboard layout: Dvorak**, "blind" offers **Turn on blind mode**, "60" starts a 60-second test and "words 50" a 50-word test.
 
