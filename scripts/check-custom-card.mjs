@@ -363,8 +363,8 @@ for (const width of [390, 1440]) {
 }
 
 // ══════════════════════════════════ B. the More menu, on the text's page
-const ITEMS_TYPED = ["Start over", "Word test", "Rename", "Export", "Delete"];
-const ACTIONS = { "Start over": "start-over", "Word test": "play", "Rename": "rename", "Export": "export", "Delete": "delete" };
+const ITEMS_TYPED = ["Start over", "Word test", "Rename", "Export", "Remove"];
+const ACTIONS = { "Start over": "start-over", "Word test": "play", "Rename": "rename", "Export": "export", "Remove": "remove" };
 for (const width of [390, 1440]) {
   console.log(`\n## B. ${width} px: the More menu, on the text's page`);
   await page.setViewportSize({ width, height: 700 });
@@ -422,7 +422,7 @@ for (const width of [390, 1440]) {
   eq(await focusText(), "Word test", "B. ArrowDown moves to the next row");
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("ArrowUp");
-  eq(await focusText(), "Delete", "B. ArrowUp from the first wraps to the last");
+  eq(await focusText(), "Remove", "B. ArrowUp from the first wraps to the last");
   await page.keyboard.press("ArrowDown");
   eq(await focusText(), "Start over", "B. ArrowDown from the last wraps to the first");
   await page.keyboard.press("Escape");
@@ -492,19 +492,28 @@ for (const width of [390, 1440]) {
   chk(rowsC.every((r) => /^\d+ pages?$/.test(r.sideText)), `C. ${width}: a chapter not begun says its pages`, rowsC[0].sideText);
 }
 
-// ══════════════════════════════════ D. delete, from More
-console.log("\n## D. Delete, from More");
+// ══════════════════════════════════ D. remove, from More
+console.log("\n## D. Remove, from More, and Delete for good");
 await page.setViewportSize({ width: 1100, height: 940 });
 await freshTextsPage();
 await seedAll({ bare: [ODY], marks: ODY_MARKS });
-await pressItem(page, "c_ody", "delete", { base: B });
-await confirmOk(page).catch(() => {});
-const goneEmpty = await page.waitForFunction(
+await pressItem(page, "c_ody", "remove", { base: B });
+const noAsk = await page.waitForFunction(
   () => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]").length === 0,
   null, { timeout: 8000 }).then(() => true).catch(() => false);
-chk(goneEmpty, "D. Delete still deletes: the menu row, the confirmation and the real deleteSaved path");
+chk(noAsk && !(await page.$("dialog[open]")), "D. Remove takes the text off the list at once, with no question");
 await page.waitForURL((u) => new URL(u).pathname === "/texts/", { timeout: 15000 }).catch(() => {});
 await need(".stats-empty", "D. …the page goes back to the list, which says there are none");
+await need("#removed-undo", "D. …with a message that has Undo");
+await page.click("#removed-link");
+await need("#removed-c_ody", "D. …and Removed texts holds it");
+await page.click('#removed-c_ody [data-action="delete-for-good"]');
+await need("dialog[open] [data-ok]", "D. Delete asks first", 15000);
+await page.click("dialog[open] [data-ok]");
+const goneEmpty = await page.waitForFunction(
+  () => !localStorage.getItem("tt:custom-removed") && JSON.parse(localStorage.getItem("tt:custom-texts") || "[]").length === 0,
+  null, { timeout: 8000 }).then(() => true).catch(() => false);
+chk(goneEmpty, "D. Delete for good still deletes: the removed list's button, the confirmation and the real deleteSaved path");
 
 // ══════════════════════════════════ E. rename, from the keyboard
 console.log("\n## E. Rename, driven by the keyboard only");

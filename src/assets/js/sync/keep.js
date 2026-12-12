@@ -323,6 +323,12 @@ function foldCopies(state, acct, copies, mine = []) {
       texts[i] = next; textsChanged = true;
     } else if (i < 0) {
       pull[id] = r;
+      /* The account has a record later than this device's note that the
+         text was deleted here: it was put back (release 485) or changed
+         on another device. The note has done its work; left, it would
+         delete the words from the account again as soon as they are
+         fetched, and the other device would send them again. */
+      if (gone && gone.a === acct) delete state.gone[key];
     }
   }
 

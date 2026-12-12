@@ -25,8 +25,8 @@
      H. Save as lesson is a switch that survives a reload and lists the
         text under Lessons.
      I. More: Start over keeps the numbers and clears the place; Rename;
-        Export downloads a file; Delete goes back to the list and takes
-        the totals.
+        Export downloads a file; Remove goes back to the list and keeps
+        the totals, which only Delete for good takes.
      J. Runs from before: sessions with a link and no mark are folded in
         once; a word test is not counted; a flagged run is not counted.
      K. 390 px: nothing sideways, no title or chapter name cut.
@@ -355,7 +355,7 @@ await p.evaluate(async (id) => {
 await openText(p, B, BOOK.id);
 await p.click("#tp-more");
 const items = await p.$$eval("#tp-menu .more-menu__item", (e) => e.map((x) => x.textContent.trim()));
-eq(items, ["Start over", "Word test", "Rename", "Export", "Delete"], "I. More holds Start over (begun), Word test, Rename, Export, Delete");
+eq(items, ["Start over", "Word test", "Rename", "Export", "Remove"], "I. More holds Start over (begun), Word test, Rename, Export, Remove");
 chk(await p.evaluate(() => document.activeElement.closest("#tp-menu") !== null), "I. …focus goes into the menu");
 await p.keyboard.press("Escape");
 eq(await p.evaluate(() => document.activeElement.id), "tp-more", "I. Escape closes it and focus is back on More");
@@ -383,13 +383,19 @@ const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 30000 }), 
 const body = await readFile(await dl.path(), "utf8");
 chk(/A New Name/.test(body) && /Alpha one two three 0\./.test(body), "I. Export as plain text downloads the text", dl.suggestedFilename());
 eq(await p.evaluate(() => document.activeElement.id), "tp-more", "I. …and focus goes back to More");
-// Delete
-await pressItem(p, BOOK.id, "delete");
-await confirmOk(p);
+// Remove, then Delete for good (release 485)
+const kept = await profile(p);
+await pressItem(p, BOOK.id, "remove");
 await p.waitForURL((u) => new URL(u).pathname === "/texts/", { timeout: 20000 });
+const afterRemove = await profile(p);
+chk(!(await p.evaluate((id) => JSON.parse(localStorage.getItem("tt:custom-texts")).some((x) => x.id === id), BOOK.id)), "I. Remove goes back to the list, and the text is off it");
+eq(afterRemove.textStats && afterRemove.textStats[BOOK.id], kept.textStats && kept.textStats[BOOK.id], "I. …and its totals stay while it is removed");
+await p.click("#removed-link");
+await p.click(`#removed-${BOOK.id} [data-action="delete-for-good"]`);
+await confirmOk(p);
+await p.waitForSelector("#removed-empty", { timeout: 20000 });
 const gone = await profile(p);
-chk(!(gone.textStats && gone.textStats[BOOK.id]) && !Object.keys(gone.textCh || {}).some((k) => k.startsWith(BOOK.id + "#")), "I. Delete goes back to the list and removes the totals");
-chk(!(await p.evaluate((id) => JSON.parse(localStorage.getItem("tt:custom-texts")).some((x) => x.id === id), BOOK.id)), "I. …and the text");
+chk(!(gone.textStats && gone.textStats[BOOK.id]) && !Object.keys(gone.textCh || {}).some((k) => k.startsWith(BOOK.id + "#")), "I. Delete for good removes the totals");
 
 console.log("\n## J. Runs from before are folded in once");
 await p.evaluate(async (id) => {

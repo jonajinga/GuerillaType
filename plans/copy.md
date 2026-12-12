@@ -168,10 +168,11 @@ One word for one thing, everywhere. Each entry is a recommendation for you to co
 | **collection** | a list you make of quotes, poems, idioms and parables (Your collections; release 44), or one of the site's own groups of texts in Library, such as the plays | (no other meaning) |
 | **stats** | the stats page, everywhere | insights, dashboard |
 | **keyboard layout** | QWERTY, Dvorak and the rest | layout (alone, on first mention) |
-| **delete** | gone for good (a profile, a text, an account) | wipe, remove |
+| **delete** | gone for good (a profile, a text, an account, a removed text deleted for good from Removed texts) | wipe, remove |
 | **clear** | empty a list and keep it (missed words, a filter) | reset, wipe |
 | **reset** | put back to how it started (settings, a book) | clear |
-| **remove** | take out of a list without destroying it (from favorites) | delete |
+| **remove** | take out of a list without destroying it (from favorites; a text on Your texts, which Removed texts keeps for 30 days) | delete |
+| **put back** | return a removed text to Your texts, from Removed texts or with Undo on the message after Remove | restore, recover |
 | **kept the same on every device** | what an account does with a profile | (in prose; "sync" only as a short label in Settings) |
 
 ## Before and after

@@ -30,6 +30,10 @@
         that is there and empty stays empty.
      J. Sync reads a moved text's words through engine/texts-io.js.
      K. Two reads at once move a text once.
+     L. A removed text (release 485) carries its removal in the database's
+        copy of its record, so a cleared list that is brought back sends it
+        to the removed list and never to the list; put back, it is a text
+        of the list again.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-texts-move.mjs */
 import { chromium } from "./lib/gate-browser.mjs";
@@ -344,6 +348,43 @@ console.log("\n## J. Sync reads a moved text");
   chk(r.a === 24 && !r.aHead && r.ac === 3, "a moved text's parts and chapters come from the new database");
   chk(r.b === 24 && r.bHead && r.stillV1, "a text not yet moved is read from the old one, and reading it for sync does not move it");
   chk(r.gone[0] === null && r.gone[1] === null, "sync's delete takes both copies");
+  await ctx.close();
+}
+
+console.log("\n## L. A removed text goes to the removed list, not the list");
+{
+  const { ctx, p } = await open();
+  const r = await p.evaluate(async (FIXsrc) => {
+    const { chapters, segments } = eval(FIXsrc);
+    await T.seedOld({ id: "c_stay1", title: "Stays", createdAt: "2026-10-01T10:00:00.000Z", bytes: 9000, segCount: segments.length, chapCount: 3, lastSeg: 0, meta: null }, { segments, chapters });
+    await T.seedOld({ id: "c_goes1", title: "Removed", createdAt: "2026-11-01T10:00:00.000Z", bytes: 9000, segCount: segments.length, chapCount: 3, lastSeg: 0, meta: null, forLesson: true }, { segments, chapters });
+    const m = await T.mod("custom-text");
+    const mv = await T.mod("texts-move");
+    await mv.moveAll();
+    await new Promise((res) => setTimeout(res, 300));
+    m.removeSaved("c_goes1");
+    await new Promise((res) => setTimeout(res, 300));
+    const copy = await T.newRec("c_goes1");
+    localStorage.removeItem("tt:custom-texts");
+    localStorage.removeItem("tt:custom-removed");
+    const back = await mv.recoverList();
+    const first = { list: T.list().map((x) => x.id), removed: JSON.parse(localStorage.getItem("tt:custom-removed") || "[]").map((x) => x.id), at: (JSON.parse(localStorage.getItem("tt:custom-removed") || "[]")[0] || {}).removedAt, listRemoved: m.listRemoved().map((x) => x.id), pin: (JSON.parse(localStorage.getItem("tt:custom-removed") || "[]")[0] || {}).forLesson };
+    const sweepSafe = (await m.getChapters("c_goes1")).length;
+    m.restoreSaved("c_goes1");
+    await new Promise((res) => setTimeout(res, 300));
+    const copy2 = await T.newRec("c_goes1");
+    localStorage.removeItem("tt:custom-texts");
+    localStorage.removeItem("tt:custom-removed");
+    const back2 = await mv.recoverList();
+    return { copyRemoved: !!(copy && copy.removedAt), back, first, copy2Removed: !!(copy2 && copy2.removedAt), back2, list2: T.list().map((x) => x.id).sort(), removed2: localStorage.getItem("tt:custom-removed"), sweepSafe };
+  }, FIX);
+  chk(r.copyRemoved, "removing writes the time into the database's copy of the record");
+  chk(r.back === 1 && JSON.stringify(r.first.list) === JSON.stringify(["c_stay1"]), "a cleared list comes back with the text that was on it", JSON.stringify(r.first.list));
+  chk(JSON.stringify(r.first.removed) === JSON.stringify(["c_goes1"]) && !!r.first.at && r.first.pin === true, "the removed text goes to the removed list, with the time it was removed and its record", JSON.stringify(r.first));
+  chk(JSON.stringify(r.first.listRemoved) === JSON.stringify(["c_goes1"]), "and listRemoved() finds it");
+  chk(r.sweepSafe === 3, "its words are still there to read once it is put back");
+  chk(!r.copy2Removed, "putting it back takes the time out of that copy");
+  chk(r.back2 === 2 && JSON.stringify(r.list2) === JSON.stringify(["c_goes1", "c_stay1"]) && r.removed2 === null, "so a cleared list now brings both back onto the list", JSON.stringify(r));
   await ctx.close();
 }
 

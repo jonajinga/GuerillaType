@@ -16,7 +16,10 @@
 import {
   listSaved, migrateInlineToIdb, getChapters,
   getSaved, countWords, fillWordCounts, sweepOwnerless,
+  listRemoved, restoreSaved, deleteSaved, purgeRemoved, notKept,
 } from "../engine/custom-text.js";
+import { REMOVED_KEEP_DAYS } from "../engine/limits.js";
+import { confirmModal } from "../util/modal.js";
 import { keepStorage } from "../engine/custom-store.js";
 import { exportAll } from "../engine/texts-backup.js";
 import { recoverList, moveAll } from "../engine/texts-move.js";
@@ -29,7 +32,7 @@ import { icon } from "../util/icons.js";
 import { deviceOnlyTexts } from "../sync/keep-marks.js";
 /* Your word lists, the other view of this page. */
 import "./word-lists-ui.js";
-import { nf, plural, placeUrl, textUrl, ADD_URL } from "./texts-shared.js";
+import { nf, plural, placeUrl, textUrl, ADD_URL, TEXTS_URL, takeRemoval, dateWords } from "./texts-shared.js";
 import { infoOf as placeInfo } from "./text-place.js";
 
 const list = $("#saved-list");
@@ -44,14 +47,23 @@ const exportAllBtn = $("#export-all");
    word lists' own script finds its form on screen. */
 const viewTexts = $("#view-texts");
 const viewLists = $("#word-lists");
+const viewRemoved = $("#view-removed");
+const viewsBar = $("#texts-views");
 const viewRadios = [...document.querySelectorAll('input[name="texts-view"]')];
 const WORD_LISTS_HASH = /^#(word-lists|word-lists-title|wl-[\w-]*)$/;
-const viewOfHash = () => (WORD_LISTS_HASH.test(location.hash || "") ? "word-lists" : "texts");
+/* Removed texts (release 485) is a third view, reached by its link under
+   the list, at #removed. */
+const REMOVED_HASH = /^#removed$/;
+const viewOfHash = () => (REMOVED_HASH.test(location.hash || "") ? "removed" : WORD_LISTS_HASH.test(location.hash || "") ? "word-lists" : "texts");
 function showView(which, { writeHash = false } = {}) {
   const lists = which === "word-lists";
-  if (viewTexts) viewTexts.hidden = lists;
+  const gone = which === "removed";
+  if (viewTexts) viewTexts.hidden = lists || gone;
   if (viewLists) viewLists.hidden = !lists;
+  if (viewRemoved) viewRemoved.hidden = !gone;
+  if (viewsBar) viewsBar.hidden = gone;
   for (const r of viewRadios) r.checked = r.value === which;
+  if (gone) paintRemoved();
   if (writeHash) {
     try { history.replaceState(history.state, "", location.pathname + location.search + (lists ? "#word-lists" : "")); } catch {}
   }
@@ -60,11 +72,15 @@ for (const r of viewRadios) r.addEventListener("change", () => { if (r.checked) 
 if (!oldHashGoes()) showView(viewOfHash());
 window.addEventListener("hashchange", () => {
   if (oldHashGoes()) return;
-  showView(viewOfHash());
+  const which = viewOfHash();
+  showView(which);
   /* A link to #word-lists from this very page lands on the form, as a
      load of the address does (pages/word-lists-ui.js). */
   const first = location.hash === "#word-lists" ? $("#wl-name") : null;
   if (first) first.focus({ preventScroll: true });
+  /* Opened by its link: focus is on the view's heading, so the next key
+     press reads it. */
+  if (which === "removed") { const h = $("#removed-title"); if (h) h.focus(); }
 });
 
 
@@ -143,7 +159,7 @@ function savedItemHtml(it, here) {
         </span>
         <span class="saved-item__side">${factHtml(inf)}</span>
       </a>${
-        it.sample ? '\n      <p class="saved-item__note">A sample so you can try this out. Open it to type it by page or by part. Delete it and it stays gone.</p>' : ""
+        it.sample ? '\n      <p class="saved-item__note">A sample so you can try this out. Open it to type it by page or by part. Remove it and it is not added again.</p>' : ""
       }${
         /* This browser had no database to keep the chapter structure in
            and the text was too long to carry it in the index record, so
@@ -287,8 +303,166 @@ if (exportAllBtn) exportAllBtn.addEventListener("click", async () => {
   }
 });
 
+/* ── Removed texts (release 485) ────────────────────────────────
+   A text removed from its page is kept 30 days in this browser
+   (engine/custom-text.js, removeSaved). The view lists each with its
+   words and two dates, and two buttons: Put back, and Delete, which asks
+   with the site's confirmation (no typed word) and then deletes the text
+   for good, with its place and its numbers. */
+const noteHost = $("#removed-note");
+const removedLinkRow = $("#removed-link-row");
+
+function paintRemovedLink() {
+  if (removedLinkRow) removedLinkRow.hidden = !listRemoved().length;
+}
+
+/* "Removed December 12, 2026. Kept until January 11, 2027." */
+function keptWords(iso) {
+  const from = new Date(iso);
+  const until = new Date(from);
+  until.setDate(until.getDate() + REMOVED_KEEP_DAYS);
+  return `Removed ${dateWords(from)}. Kept until ${dateWords(until)}.`;
+}
+
+function removedRowHtml(it) {
+  const title = htmlEscape(it.title);
+  const words = sizeText(it.words);
+  const label = htmlEscape(`“${it.title}”`);
+  return `
+    <article class="saved-item removed-row" id="removed-${htmlEscape(it.id)}" data-id="${htmlEscape(it.id)}">
+      <div class="saved-item__head">
+        <h3 class="saved-item__title">${title}</h3>
+        ${words ? `<p class="saved-item__tags"><span class="saved-item__size">${words}</span></p>` : ""}
+      </div>
+      <p class="removed-row__when">${keptWords(it.removedAt)}</p>
+      <div class="removed-row__ways">
+        <button type="button" class="btn btn--small" data-action="put-back" aria-label="Put back ${label}">Put back</button>
+        <button type="button" class="btn btn--small" data-action="delete-for-good" aria-label="Delete ${label} for good">Delete</button>
+      </div>
+    </article>`;
+}
+
+function paintRemoved() {
+  const host = $("#removed-list");
+  const lead = $("#removed-lead");
+  if (!host) return;
+  const items = listRemoved();
+  if (lead) lead.textContent = items.length ? `A removed text is kept ${REMOVED_KEEP_DAYS} days in this browser, then deleted for good.` : "";
+  host.innerHTML = items.length
+    ? items.map(removedRowHtml).join("")
+    : `<p class="removed-empty" id="removed-empty">No removed texts. <a href="${TEXTS_URL}" data-action="to-list">Back to your texts</a>.</p>`;
+}
+
+/* After a text leaves the view, focus goes to the next one's Put back
+   (or the one before it), and with none left to the way back. */
+function focusAfter(index) {
+  const rows = [...document.querySelectorAll("#removed-list .removed-row")];
+  const row = rows[Math.min(index, rows.length - 1)];
+  const target = row ? row.querySelector('[data-action="put-back"]') : $("#removed-empty a") || $("#removed-back");
+  if (target) target.focus();
+}
+
+/* To the list: the view closes without a new load, and focus goes to the
+   link that opened it, or to Add when there is none. */
+function leaveRemoved() {
+  try { history.pushState(history.state, "", location.pathname + location.search); } catch {}
+  showView("texts");
+  const go = (removedLinkRow && !removedLinkRow.hidden ? $("#removed-link") : null) || $("#texts-add");
+  if (go) go.focus();
+}
+
+const removedBack = $("#removed-back");
+if (removedBack) removedBack.addEventListener("click", (e) => { e.preventDefault(); leaveRemoved(); });
+
+if (viewRemoved) viewRemoved.addEventListener("click", async (e) => {
+  const lead = e.target.closest && e.target.closest("a[data-action='to-list']");
+  if (lead) { e.preventDefault(); leaveRemoved(); return; }
+  const btn = e.target.closest && e.target.closest("button[data-action]");
+  const row = btn && btn.closest(".removed-row");
+  if (!btn || !row) return;
+  const id = row.dataset.id;
+  const index = [...document.querySelectorAll("#removed-list .removed-row")].indexOf(row);
+  const it = listRemoved().find((x) => x.id === id);
+  if (!it) { paintRemoved(); paintRemovedLink(); focusAfter(index); return; }
+  if (btn.dataset.action === "put-back") {
+    const back = restoreSaved(id);
+    if (back === false) { toast(`The text is still in Removed texts. ${notKept("Putting it back")}`, "bad"); btn.focus(); return; }
+    paintRemoved(); paintRemovedLink(); render();
+    if (back) toast(`Put back “${back.title}”.`);
+    focusAfter(index);
+    return;
+  }
+  if (btn.dataset.action === "delete-for-good") {
+    const ok = await confirmModal({
+      title: `Delete “${it.title}” for good?`,
+      message: "It cannot be put back.",
+      confirmLabel: "Delete for good",
+      danger: true,
+    });
+    if (!ok) { btn.focus(); return; }
+    if (deleteSaved(id) === false) {
+      toast("The text was not deleted, and is still here. This browser would not save the change. Reload the page and try again.", "bad");
+      btn.focus();
+      return;
+    }
+    paintRemoved(); paintRemovedLink();
+    toast(`Deleted “${it.title}” for good.`);
+    focusAfter(index);
+  }
+});
+
+/* ── The message after a text is removed ────────────────────────
+   One message with Undo, in a polite live region, that stays until the
+   next action: a click or a key press anywhere but on it, or leaving the
+   page. It wraps like any text. Undo puts the text back as it was and
+   focus goes to its row. */
+let noteOff = null;
+function clearNote() {
+  if (noteHost) noteHost.textContent = "";
+  if (noteOff) { noteOff(); noteOff = null; }
+}
+function showNote(rec) {
+  if (!noteHost) return;
+  clearNote();
+  const box = document.createElement("div");
+  box.className = "removed-note";
+  const words = document.createElement("p");
+  words.className = "removed-note__text";
+  words.textContent = `Removed “${rec.title}”.`;
+  const undo = document.createElement("button");
+  undo.type = "button";
+  undo.className = "btn btn--small";
+  undo.id = "removed-undo";
+  undo.textContent = "Undo";
+  undo.dataset.id = rec.id;
+  box.append(words, undo);
+  noteHost.append(box);
+  undo.addEventListener("click", () => {
+    const back = restoreSaved(rec.id);
+    if (back === false) { toast(`The text is still removed. ${notKept("Putting it back")}`, "bad"); undo.focus(); return; }
+    clearNote();
+    render();
+    paintRemovedLink();
+    if (back) {
+      toast(`Put back “${back.title}”.`);
+      const link = document.querySelector(`#text-${CSS.escape(back.id)} .saved-item__link`);
+      if (link) link.focus();
+    }
+  });
+  const away = (e) => {
+    if (noteHost.contains(e.target)) return;
+    if (e.type === "keydown" && ["Tab", "Shift", "Control", "Alt", "Meta", "CapsLock"].includes(e.key)) return;
+    clearNote();
+  };
+  document.addEventListener("click", away, true);
+  document.addEventListener("keydown", away, true);
+  noteOff = () => { document.removeEventListener("click", away, true); document.removeEventListener("keydown", away, true); };
+  undo.focus({ preventScroll: true });
+}
+
 function render() {
   const saved = listSaved();
+  paintRemovedLink();
   /* Export all is shown when there is a text to save. */
   if (exportAllBtn) exportAllBtn.hidden = !saved.length;
   if (!saved.length) {
@@ -330,6 +504,8 @@ function oldHashGoes() {
   /* A browser that cleared the list and left the database: the texts
      come back onto the list first (engine/texts-move.js). */
   try { await recoverList(); } catch {}
+  // A text removed more than 30 days ago is deleted for good, silently.
+  try { purgeRemoved(); } catch {}
   // Pull any pre-IndexedDB texts out of localStorage first, so the list
   // below reports part counts from one place and the quota comes back.
   try { await migrateInlineToIdb(); } catch {}
@@ -340,6 +516,10 @@ function oldHashGoes() {
   try { await ensureSample(); } catch {}
   try { offer = await sampleOffer(); } catch {}
   render();
+  if (viewOfHash() === "removed") paintRemoved();
+  /* Sent here by Remove on a text's page: say so, with Undo. */
+  const removedId = takeRemoval();
+  if (removedId) { const rec = listRemoved().find((x) => x.id === removedId); if (rec) showNote(rec); }
   /* Texts saved before release 483 move to where texts are kept now, one
      after another behind the list; the list is drawn once more if any
      moved, for the counts a part is. */

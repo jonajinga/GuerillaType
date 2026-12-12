@@ -135,17 +135,13 @@ chk(full.length > 100000 && !leaked, "no Project Gutenberg boilerplate in the te
 const chapters = doc.filter((c) => /^CHAPTER [IVX]+\./.test(c.title)).length;
 chk(chapters === 12 && !/CHAPTER [IVX]+\./.test(full), "all twelve chapters are present, and no heading is a part to type", `${chapters} chapter titles`);
 
-// ── Deleting it must STICK ───────────────────────────────────────
-await pressItem(p, sampleId, "delete", { base: B }).catch(() => {});
-// confirmModal() builds a <dialog> with [data-title] / [data-message].
-await p.waitForSelector("dialog[open] [data-message]", { timeout: 15000 }).catch(() => {});
-const dTitle = (await p.textContent("dialog[open] [data-title]").catch(() => "")) || "";
-const dMsg = (await p.textContent("dialog[open] [data-message]").catch(() => "")) || "";
-chk(/sample/i.test(dTitle), "the confirm names it as the sample", JSON.stringify(dTitle.trim()));
-chk(/not come back/i.test(dMsg), "the confirm says it will not come back", JSON.stringify(dMsg.trim().slice(0, 70)));
-await confirmOk(p, "dialog[open] [data-ok]").catch(() => {});
+// ── Removing it must STICK (release 485: Remove, no question, kept 30 days) ──
+await pressItem(p, sampleId, "remove", { base: B }).catch(() => {});
+await p.waitForURL((u) => new URL(u).pathname === "/texts/", { timeout: 15000 }).catch(() => {});
+chk(!(await p.$("dialog[open]")), "removing the sample asks nothing");
 await p.waitForFunction(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]").length === 0, null, { timeout: 30000 }).catch(() => {});
-chk(hadSample && (await saved()).length === 0, "deleting the sample removes it",
+chk(hadSample && (await p.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-sample") || "null"))) === "dismissed", "removing it marks it dismissed at once, so it is not seeded again");
+chk(hadSample && (await saved()).length === 0, "removing the sample takes it off the list",
   hadSample ? "" : "nothing was seeded, so there was nothing to delete");
 
 // The whole point: reload, and it must not grow back.

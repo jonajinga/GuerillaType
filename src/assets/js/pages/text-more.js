@@ -1,5 +1,5 @@
 /* What More holds on a text's page (pages/text-page.js): Start over, Word
-   test, Rename, Export and Delete. They were the buttons of a row's More
+   test, Rename, Export and Remove. They were the buttons of a row's More
    menu on Your texts until release 484, and keep their behavior, their
    words, their confirmations, their focus and their checked-write
    messages: a write the browser refuses is said, and the page is left as
@@ -11,14 +11,14 @@
    #tp-more, where focus comes back to. */
 
 import {
-  deleteSaved, startOver, getSegments, getSaved, listSaved, renameSaved,
+  removeSaved, startOver, getSegments, getSaved, listSaved, renameSaved,
   normalizePlay, compileWordFilter, buildPlayText, setPlayConfig, notKept,
 } from "../engine/custom-text.js";
 import { exportText } from "../engine/texts-backup.js";
 import { saveFile } from "../util/save-file.js";
 import { toast, htmlEscape } from "../util/dom.js";
 import { confirmModal } from "../util/modal.js";
-import { TEXTS_URL } from "./texts-shared.js";
+import { TEXTS_URL, rememberRemoval } from "./texts-shared.js";
 
 const $ = (id) => document.getElementById(id);
 const moreButton = () => $("tp-more");
@@ -35,7 +35,7 @@ export function menuItemsHtml(it, has, here = {}) {
   rows.push(b("play", "Word test", ` aria-expanded="${here.play ? "true" : "false"}" aria-controls="tp-play"`));
   rows.push(b("rename", "Rename"));
   rows.push(b("export", "Export", ` aria-expanded="${here.export ? "true" : "false"}" aria-controls="tp-export"`));
-  rows.push(b("delete", "Delete"));
+  rows.push(b("remove", "Remove"));
   return rows.join("\n");
 }
 
@@ -179,25 +179,22 @@ export async function exportOne(id, format) {
   toast(`Exported as ${out.name}.`);
 }
 
-/* ── Delete. The text is gone from this browser, and so are its place
-   and its numbers (engine/custom-text.js, deleteSaved); the page goes
-   back to the list. */
-export async function deleteText(id) {
-  const isSample = (listSaved().find((x) => x.id === id) || {}).sample;
-  const ok = await confirmModal({
-    title: isSample ? "Delete the sample text?" : "Delete this text?",
-    message: isSample
-      ? "It will not come back. You can always add a text of your own."
-      : "The text is deleted from this browser.",
-    confirmLabel: "Delete text",
-    danger: true,
-    typed: "delete",
-  });
-  if (!ok) return;
-  if (deleteSaved(id) === false) {
-    toast("The text was not deleted, and is still here. This browser would not save the change. Reload the page and try again.", "bad");
+/* ── Remove (release 485). No question and no typed word: the text
+   leaves the list at once and the page goes to Your texts, where a
+   message with Undo stays until the next action, and Removed texts keeps
+   it for 30 days (engine/custom-text.js, removeSaved). Its place and its
+   numbers are not touched; only Delete for good, in Removed texts, takes
+   them. A browser that would not keep the change is told so, and the text
+   stays where it was. */
+export function removeText(id) {
+  const it = getSaved(id);
+  if (!it) return;
+  if (!removeSaved(id)) {
+    toast(`The text is still on your list. ${notKept("The removal")}`, "bad");
+    focusMore();
     return;
   }
+  rememberRemoval(id);
   location.replace(TEXTS_URL);
 }
 

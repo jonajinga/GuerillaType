@@ -225,6 +225,8 @@
     "custom-header": "node scripts/check-custom-header.mjs",
     "custom-card": "node scripts/check-custom-card.mjs",
     "text-page": "node scripts/check-text-page.mjs",
+    "texts-remove": "node scripts/check-texts-remove.mjs",
+    "texts-remove-sync": "node scripts/check-texts-remove-sync.mjs",
     "texts-export": "node scripts/check-texts-export.mjs",
     "texts-move": "node scripts/check-texts-move.mjs",
     "running-heads": "node scripts/check-running-heads.mjs",

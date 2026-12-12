@@ -12,6 +12,27 @@ export const ADD_URL = "/texts/add/";
 export const TEXT_URL = "/texts/text/";
 export const textUrl = (id) => `${TEXT_URL}#${encodeURIComponent(String(id || ""))}`;
 
+/* The list of removed texts is a view of Your texts (release 485). */
+export const REMOVED_URL = "/texts/#removed";
+
+/* The page that removed a text tells Your texts which, so the message
+   with Undo can be shown there. Only the id, only in this tab's session
+   storage, and never in an address. Read once: it is gone when read. */
+const NOTE_KEY = "tt:removed-note";
+export function rememberRemoval(id) {
+  try { sessionStorage.setItem(NOTE_KEY, String(id)); } catch {}
+}
+export function takeRemoval() {
+  try {
+    const v = sessionStorage.getItem(NOTE_KEY);
+    sessionStorage.removeItem(NOTE_KEY);
+    return v || "";
+  } catch { return ""; }
+}
+
+/* A date in words, as the site writes one: "December 12, 2026". */
+export const dateWords = (d) => new Date(d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+
 export const nf = new Intl.NumberFormat();
 export const plural = (n, one, many = one + "s") => `${nf.format(n)} ${n === 1 ? one : many}`;
 

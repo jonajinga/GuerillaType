@@ -16,7 +16,7 @@
    line still drawn between steps. Nothing a person imports leaves this
    browser. */
 
-import { saveText, ocrNoiseReport, planEviction, LIMITS } from "../engine/custom-text.js";
+import { saveText, ocrNoiseReport, planEviction, removedRoomNote, removedTakeRoom, LIMITS } from "../engine/custom-text.js";
 import { idbSupported, keepStorage } from "../engine/custom-store.js";
 import { backupKind, restoreBackup } from "../engine/texts-backup.js";
 import { cleanFilenameTitle, readPdfPages, FORMAT_NAME } from "../engine/import-parsers.js";
@@ -787,7 +787,7 @@ function backupSaid(r) {
   const n = r.added.length, h = r.here.length;
   if (n) said.push(`Added ${plural(n, "text")} from the backup.`);
   if (h) said.push(n ? `${plural(h, "text")} ${h === 1 ? "was" : "were"} already here.` : (h === 1 ? "The text in this backup is already here." : `All ${nf.format(h)} texts in this backup are already here.`));
-  if (r.room.length) said.push(`${r.room.length === 1 ? "One text" : `${nf.format(r.room.length)} texts`} did not fit under this browser's limit for your texts: ${names(r.room)}. Delete a text you no longer need, then add the backup again.`);
+  if (r.room.length) said.push(`${r.room.length === 1 ? "One text" : `${nf.format(r.room.length)} texts`} did not fit under this browser's limit for your texts: ${names(r.room)}. Delete a text you no longer need, then add the backup again.${removedRoomNote()}`);
   if (r.failed.length) said.push(`This browser would not store ${r.failed.length === 1 ? "one text" : `${nf.format(r.failed.length)} texts`}: ${names(r.failed)}. Free some space on the device, then add the backup again.`);
   if (!said.length) said.push("This backup holds no texts.");
   return said.join(" ");
@@ -930,16 +930,20 @@ saveBtn.addEventListener("click", async () => {
     if (!rec.bodyLength) throw new Error("There is no text left once the formatting is taken out. Paste or choose a text with words in it.");
     /* Room is made by deleting the oldest saved texts. That used to
        happen first and be reported after; now it is asked. */
+    if (removedTakeRoom(rec.bodyLength)) {
+      setStatus(`There is no room in this browser for this text, even with the texts on your list deleted.${removedRoomNote()}`, { kind: "bad" });
+      return;
+    }
     const evict = planEviction(rec.bodyLength);
     if (evict.length) {
       const ok = await confirmModal({
         title: "Delete older texts to make room?",
-        message: `This browser keeps up to ${nf.format(LIMITS.total)} characters of your texts. To save this one, ${evict.length === 1 ? "the oldest text" : `the ${nf.format(evict.length)} oldest texts`} would be deleted: ${evict.join(", ")}.`,
+        message: `This browser keeps up to ${nf.format(LIMITS.total)} characters of your texts. To save this one, ${evict.length === 1 ? "the oldest text" : `the ${nf.format(evict.length)} oldest texts`} would be deleted: ${evict.join(", ")}.${removedRoomNote()}`,
         confirmLabel: evict.length === 1 ? "Delete it and save" : "Delete them and save",
         danger: true,
         typed: "delete",
       });
-      if (!ok) { setStatus("Nothing was saved, and nothing was deleted. Delete a saved text you no longer need, then save again.", { kind: "warn" }); return; }
+      if (!ok) { setStatus(`Nothing was saved, and nothing was deleted. Delete a saved text you no longer need, then save again.${removedRoomNote()}`, { kind: "warn" }); return; }
     }
     setStatus("Saving…", { progress: -1 });
     const title = titleEl.value.trim() || titleFromText(rec.head) || "Untitled";
@@ -986,7 +990,7 @@ saveBtn.addEventListener("click", async () => {
        when the device runs low (engine/custom-store.js). */
     keepStorage();
   } catch (e) {
-    const msg = e.message || "The text could not be saved. Try again; if it fails again, delete a saved text to make room.";
+    const msg = e.message || `The text could not be saved. Try again; if it fails again, delete a saved text to make room.${removedRoomNote()}`;
     setStatus(msg, { kind: "bad" });
     toast(msg, "bad");
   } finally {

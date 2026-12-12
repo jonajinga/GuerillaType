@@ -27,6 +27,12 @@ export const KEY_CUSTOM_OWNERLESS = NS + "custom-ownerless";
    (engine/texts-move.js): the way back, kept until a later release
    confirms the move. */
 export const KEY_CUSTOM_V1 = NS + "custom-texts-v1";
+/* The texts a person has removed and may put back (release 485,
+   engine/custom-text.js, removeSaved): a list of the same records as
+   KEY_CUSTOM, each with `removedAt` and `removedFrom` (its place on the
+   list). Their words stay where they are, in the databases. Every text
+   there is kept REMOVED_KEEP_DAYS days (engine/limits.js). */
+export const KEY_CUSTOM_REMOVED = NS + "custom-removed";
 export const KEY_META = NS + "meta";
 export const KEY_THEME = NS + "theme";
 export const KEY_DEVICE = NS + "device-id";

@@ -120,3 +120,10 @@ export const WORK_CHAPTERS_CAP = 1000;
    itself (about 100 characters) need no cap: one for each text, and
    there are at most as many as the texts the browser holds. */
 export const TEXT_CHAPTERS_CAP = 3000;
+
+/* How long a text a person has removed is kept in this browser before it
+   is deleted for good (engine/custom-text.js, purgeRemoved; release 485).
+   Thirty days, from plans/your-texts.md ("Edit, remove, export"). One
+   number, for the engine that deletes, the page that says when, and the
+   gate. */
+export const REMOVED_KEEP_DAYS = 30;

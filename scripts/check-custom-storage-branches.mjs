@@ -297,6 +297,10 @@ const bodyCount = (page) => page.evaluate(() => new Promise((res) => {
     for (const n of ["tt-custom", "tt-texts"]) await new Promise((r) => { const q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = q.onblocked = () => r(); });
   });
   await addText(p, B, { title: "Wipe me", text: Array.from({ length: 60 }, (_, i) => `Wipe sentence ${i} here.`).join(" ") });
+  /* A removed text is wiped too, and its words (release 485). */
+  const wiped2 = await addText(p, B, { title: "Wipe me too", text: Array.from({ length: 60 }, (_, i) => `Removed wipe sentence ${i} here.`).join(" ") });
+  await p.evaluate(async (id) => { const ct = await import("/assets/js/engine/custom-text.js"); ct.removeSaved(id); }, wiped2);
+  chk(await p.evaluate(() => (JSON.parse(localStorage.getItem("tt:custom-removed") || "[]")).length === 1), "a removed text is on the removed list before the wipe");
   const before = await p.evaluate(() => new Promise((res) => {
     const q = indexedDB.open("tt-texts");
     q.onerror = q.onblocked = () => res(-1);
@@ -309,7 +313,7 @@ const bodyCount = (page) => page.evaluate(() => new Promise((res) => {
   }));
   // Not an exact count: /texts/ also seeds a sample text into an empty
   // list, so the store legitimately holds more than the one just saved.
-  chk(before >= 1, "a body is in IndexedDB before the wipe", `${before}`);
+  chk(before >= 2, "a body is in IndexedDB before the wipe, for the listed text and the removed one", `${before}`);
   await p.goto(B + "/settings/", { waitUntil: "domcontentloaded" });
   /* Settings wires its controls in three short tasks after the module
      loads; the changed count is filled in last, once every control is
@@ -333,7 +337,8 @@ const bodyCount = (page) => page.evaluate(() => new Promise((res) => {
       } catch { res(-1); }
     };
   }));
-  chk(after === 0, "wipe removed the IndexedDB body too", `${after} left`);
+  chk(after === 0, "wipe removed the IndexedDB body too, a removed text's included", `${after} left`);
+  chk(await p.evaluate(() => localStorage.getItem("tt:custom-removed") === null && localStorage.getItem("tt:custom-texts") === null), "…and the list of removed texts, with the list");
   await p.close();
 }
 
@@ -459,11 +464,11 @@ const PROSE = (word) => Array.from({ length: 40 }, (_, i) => `${word} sentence $
   chk(/^The word test's setup was not kept\./.test(playErr) && /\/texts\/text\/$/.test(new URL(p.url()).pathname),
     "a word test whose setup was refused says so and does not start", JSON.stringify(playErr.slice(0, 80)));
 
-  await pressItem(p, tid, "delete");
-  await confirmOk(p);
+  await pressItem(p, tid, "remove");
   await p.waitForTimeout(400);
   t = await toastText();
-  chk(/^The text was not deleted, and is still here\./.test(t), "a delete the browser refuses says the text is still there", JSON.stringify(t.slice(0, 90)));
+  chk(/^The text is still on your list\. The removal was not kept\./.test(t), "a removal the browser refuses says the text is still there", JSON.stringify(t.slice(0, 90)));
+  chk((await p.evaluate(() => localStorage.getItem("tt:custom-removed"))) === null, "…and the removed list is as it was: nothing is half done");
   const after = await records(p);
   const bodiesAfter = await bodyIds(p);
   chk(after.length === 1 && after[0].title === before[0].title && !after[0].forLesson && !after[0].play, "the stored record is as it was", JSON.stringify(after[0] && after[0].title));

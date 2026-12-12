@@ -26,7 +26,8 @@
    browser), saving falls back to the old inline-in-localStorage path
    with the old small ceiling, and says so rather than pretending. */
 
-import { read, write, KEY_CUSTOM, KEY_CUSTOM_SAMPLE, KEY_CUSTOM_OWNERLESS } from "../storage.js";
+import { read, write, remove, KEY_CUSTOM, KEY_CUSTOM_SAMPLE, KEY_CUSTOM_OWNERLESS, KEY_CUSTOM_REMOVED } from "../storage.js";
+import { REMOVED_KEEP_DAYS } from "./limits.js";
 import {
   idbSupported,
   putSegments as idbPut,
@@ -43,7 +44,7 @@ import { buildChapters, FULL_TEXT_TITLE } from "./chapter-detect.js";
 import { customBookSlug } from "./book-structure.js";
 import { ensureTextStats, dropText } from "./text-stats.js";
 import { updateActive, markReset } from "../profiles.js";
-import { noteGone, touched } from "../sync/keep-marks.js";
+import { noteGone, touched, readKeep } from "../sync/keep-marks.js";
 
 /* Limits, in CHARACTERS -- not file bytes. What gets stored is the
    extracted, sanitized text, so a 6 MB PDF full of fonts and images is
@@ -653,6 +654,44 @@ export function listSaved() {
   return read(KEY_CUSTOM, []);
 }
 
+/* The texts a person has removed and may put back (release 485), newest
+   removal first: the same records as the list, each with `removedAt`
+   (when) and `removedFrom` (its place on the list). They are not on the
+   list, so every reader of the list leaves them out. An entry whose id
+   is on the list again (a backup or a sync brought the text back) is
+   stale and is left out here, and dropped at the next write. */
+export function listRemoved() {
+  const v = read(KEY_CUSTOM_REMOVED, []);
+  if (!Array.isArray(v) || !v.length) return [];
+  const live = new Set((listSaved() || []).map((x) => x && x.id));
+  return v.filter((x) => x && typeof x.id === "string" && !live.has(x.id));
+}
+
+/* The characters the removed texts take: they still count toward the
+   browser's total. */
+export function removedChars() {
+  return listRemoved().reduce((n, x) => n + (x.bytes || 0), 0);
+}
+
+/* One sentence for a message that says there is no room, when removed
+   texts are part of why. Empty when there are none. */
+export function removedRoomNote() {
+  return listRemoved().length ? " Removed texts still take room. Deleting them for good, from Removed texts on Your texts, frees it." : "";
+}
+
+/* Would a text of `chars` characters not fit even with every text on the
+   list deleted, because the removed texts take the room? */
+export function removedTakeRoom(chars) {
+  const perTotal = idbSupported() ? MAX_TOTAL_CHARS : FALLBACK_TOTAL_CHARS;
+  return removedChars() + (chars | 0) > perTotal;
+}
+
+/* The list of removed texts, written. None is no key at all. */
+function saveRemoved(items) {
+  if (!items.length) { remove(KEY_CUSTOM_REMOVED); return true; }
+  return write(KEY_CUSTOM_REMOVED, items);
+}
+
 /* One chapter holding the given parts, for a text that has no chapter
    structure to keep. */
 function oneChapter(parts) {
@@ -687,7 +726,7 @@ export function newTextId(taken = null, random = null) {
    report success whatever the browser answered. `what` is the thing
    that was not kept, as the subject of the sentence. */
 export function notKept(what) {
-  return `${what} was not kept. This browser would not save it, which usually means it is out of room for this site. Delete a text you no longer need, then try again.`;
+  return `${what} was not kept. This browser would not save it, which usually means it is out of room for this site. Delete a text you no longer need, then try again.${removedRoomNote()}`;
 }
 
 /* The words in a text, counted as the import preview counts them
@@ -752,7 +791,9 @@ export async function sweepOwnerless(now = Date.now()) {
   try { ids = await idbListIds(); } catch { return 0; }
   let ids2 = [];
   try { ids2 = await textsDb.listDocIds(); } catch {}
-  const owned = new Set(listSaved().map((x) => x && x.id));
+  /* A removed text is owned too: its words stay until it is deleted for
+     good or put back (release 485). */
+  const owned = new Set([...listSaved(), ...listRemoved()].map((x) => x && x.id));
   const prev = read(KEY_CUSTOM_OWNERLESS, {}) || {};
   const seen = {};
   const due = [];
@@ -767,7 +808,7 @@ export async function sweepOwnerless(now = Date.now()) {
   for (const key of due) {
     const id = key.startsWith("2:") ? key.slice(2) : key;
     // The list is read again for each one, at the last moment.
-    if (listSaved().some((x) => x && x.id === id)) continue;
+    if (listSaved().some((x) => x && x.id === id) || listRemoved().some((x) => x && x.id === id)) continue;
     try { await (key.startsWith("2:") ? textsDb.deleteText(id) : idbDelete(id)); gone++; }
     catch { seen[key] = prev[key]; }
   }
@@ -951,7 +992,7 @@ export function buildRecord({ raw, clean = true, chapters = null, perText = MAX_
 export function planEviction(chars) {
   const perTotal = idbSupported() ? MAX_TOTAL_CHARS : FALLBACK_TOTAL_CHARS;
   const list = listSaved().slice();
-  let total = list.reduce((n, x) => n + (x.bytes || 0), 0) + (chars | 0);
+  let total = list.reduce((n, x) => n + (x.bytes || 0), 0) + removedChars() + (chars | 0);
   const out = [];
   while (total > perTotal && list.length) {
     const drop = list.pop();
@@ -1114,12 +1155,19 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
   const perTotal = useIdb ? MAX_TOTAL_CHARS : FALLBACK_TOTAL_CHARS;
   const evicted = [];
   const evictedIds = [];
-  let total = list.reduce((s, x) => s + (x.bytes || 0), 0);
+  let total = list.reduce((s, x) => s + (x.bytes || 0), 0) + removedChars();
   while (total > perTotal && list.length > 1) {
     const drop = list.pop();
     total -= drop.bytes || 0;
     evicted.push(drop.title);
     evictedIds.push(drop.id);
+  }
+
+  /* Even with every other text gone the removed ones leave no room: say
+     so, and what frees it, and keep nothing. */
+  if (total > perTotal && removedChars()) {
+    if (storedInIdb) textsDb.deleteText(id).catch(() => {});
+    throw new Error("There is no room in this browser for this text." + removedRoomNote());
   }
 
   // write() returns false when the browser refuses the quota, and the
@@ -1128,7 +1176,7 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
   if (!write(KEY_CUSTOM, list)) {
     write(KEY_CUSTOM, previous);
     if (storedInIdb) textsDb.deleteText(id).catch(() => {});
-    throw new Error("Your browser is out of storage for this site. Delete a saved text and try again.");
+    throw new Error("Your browser is out of storage for this site. Delete a saved text and try again." + removedRoomNote());
   }
 
   // The index is committed, so the evicted bodies are now unreachable.
@@ -1206,19 +1254,32 @@ export const LIMITS = {
 };
 
 export function deleteSaved(id, { remember = true } = {}) {
-  const gone = getSaved(id);
-  const list = listSaved().filter((x) => x.id !== id);
+  /* A text on the list, or one that was removed and is deleted for good
+     now (release 485). Either way it is gone from this browser, with its
+     words, its place and its numbers. */
+  const live = getSaved(id);
+  const removed = live ? null : listRemoved().find((x) => x.id === id) || null;
+  const gone = live || removed;
   /* The list first, and nothing else unless the browser took it: a
      body deleted under a text still on the list would be a text that
      opens empty. Returns false, and the page says the text is still
      there. A body whose own delete fails after this is found by
-     sweepOwnerless(). */
-  if (!write(KEY_CUSTOM, list)) return false;
+     sweepOwnerless(). A removed text is dropped from its own list the
+     same way. */
+  if (removed) {
+    if (!saveRemoved(listRemoved().filter((x) => x.id !== id))) return false;
+  } else {
+    const list = listSaved().filter((x) => x.id !== id);
+    if (!write(KEY_CUSTOM, list)) return false;
+    // A stale entry for the same id (the text came back) goes too, if the browser lets it.
+    if (live && read(KEY_CUSTOM_REMOVED, null)) saveRemoved(listRemoved().filter((x) => x.id !== id));
+  }
   // Both copies: a deleted text is not kept as a way back.
   if (idbSupported()) { idbDelete(id).catch(() => {}); textsDb.deleteText(id).catch(() => {}); }
   /* A text in an account leaves a record of the delete, so it is deleted
-     on the account's other devices too (sync/keep-marks.js). */
-  if (gone) noteGone("t", id);
+     on the account's other devices too (sync/keep-marks.js). A removed
+     text left that record when it was removed. */
+  if (live) noteGone("t", id);
   /* The chapter reader's progress is not on the record. It lives on the
      PROFILE, under bookProgress["custom:<id>"], because a custom text
      read by chapter uses the library reader's storage exactly as a book
@@ -1248,6 +1309,129 @@ export function deleteSaved(id, { remember = true } = {}) {
   // make an upgrade look like a deletion.
   if (remember && gone && gone.sample) write(KEY_CUSTOM_SAMPLE, "dismissed");
   return true;
+}
+
+/* ── Remove and put back (release 485; plans/your-texts.md, "Edit,
+   remove, export") ────────────────────────────────────────────────
+   Remove takes a text off the list at once and keeps it, so it can be
+   put back (Undo, or Removed texts) for REMOVED_KEEP_DAYS days. What
+   moves is the text's RECORD: from the list (KEY_CUSTOM) to
+   KEY_CUSTOM_REMOVED, with the time it was removed and the place it had
+   on the list. Its words stay where they are, in the databases. So every
+   reader of the list (the lessons, Where you left off, Export all, the
+   word lists, Stats) leaves a removed text out without a change.
+
+   Its place (the profile's bookProgress), its numbers and its lesson
+   results are not touched: they go only when the text is deleted for
+   good (deleteSaved). With an account, removing does what deleting does
+   (noteGone): the account lets go of its copy, and its other devices
+   delete theirs. Putting back makes the account take it again as it
+   takes a new text (see restoreSaved).
+
+   Every write is checked. The removed list is written first and the list
+   second, so a browser that refuses either leaves the text where it was,
+   and says so. */
+export function removeSaved(id, now = Date.now()) {
+  const list = listSaved();
+  const at = list.findIndex((x) => x && x.id === id);
+  if (at < 0) return null;
+  const item = list[at];
+  const rec = { ...item, removedAt: new Date(now).toISOString(), removedFrom: at };
+  const before = listRemoved();
+  /* The bundled sample is marked dismissed at once, so it is not seeded
+     again while it is removed or after. */
+  const marker = read(KEY_CUSTOM_SAMPLE, null);
+  const undoMarker = () => { if (item.sample) { if (marker === null) remove(KEY_CUSTOM_SAMPLE); else write(KEY_CUSTOM_SAMPLE, marker); } };
+  if (item.sample && !write(KEY_CUSTOM_SAMPLE, "dismissed")) return false;
+  if (!saveRemoved([rec, ...before.filter((x) => x.id !== id)])) { undoMarker(); return false; }
+  if (!write(KEY_CUSTOM, list.filter((_, i) => i !== at))) {
+    saveRemoved(before);
+    undoMarker();
+    return false;
+  }
+  // The copy beside the words keeps the time too, so a cleared list cannot bring a removed text back (texts-move.js, recoverList).
+  if (item.v === 2 && idbSupported()) textsDb.putRecord(rec).catch(() => {});
+  noteGone("t", id);
+  return rec;
+}
+
+/* Drop a removed text's entry, nothing else: its words are not touched.
+   For a text that came back by another way (a backup file). True when the
+   browser kept the change. */
+export function dropRemoved(id) {
+  const raw = read(KEY_CUSTOM_REMOVED, []);
+  const items = Array.isArray(raw) ? raw.filter((x) => x && typeof x.id === "string") : [];
+  if (!items.some((x) => x.id === id)) return true;
+  return saveRemoved(items.filter((x) => x.id !== id));
+}
+
+/* The time to give a text that is put back, when the account has a note
+   that it was deleted here: a time after that note, so the text's record
+   is the later one wherever the two meet (sync/keep.js, later()). Null
+   when there is no such note, and the record keeps the time it had. */
+export function putBackAt(id, now = Date.now()) {
+  try {
+    const g = readKeep().gone["t:" + id];
+    if (!g) return null;
+    return new Date(Math.max(now, (Date.parse(g.at) || 0) + 1)).toISOString();
+  } catch { return null; }
+}
+
+/* Put a removed text back on the list, as it was: at the place it had
+   (or the last, when the list is shorter now), with its title, words,
+   numbers, place and lesson switch. Resolves to the record, null when
+   no such removed text is here, or false when the browser would not
+   keep the change (nothing is then changed).
+
+   With an account: the note that the text was deleted here stays until
+   the text's words are sent again, as it does for a new text, and the
+   record is given a time after it (putBackAt), so no device that heard
+   of the removal deletes the text again, and every one that did takes it
+   back. Nothing here deletes the text on this device: that happens only
+   to a text the account owns, and removing let go of it
+   (sync/keep-marks.js, noteGone). */
+export function restoreSaved(id, now = Date.now()) {
+  const removed = listRemoved();
+  const rec = removed.find((x) => x.id === id);
+  if (!rec) return null;
+  const { removedAt, removedFrom, ...item } = rec;
+  const stamp = putBackAt(id, now);
+  if (stamp) item.at = stamp;
+  const list = listSaved();
+  const place = Number.isInteger(removedFrom) ? Math.max(0, Math.min(list.length, removedFrom)) : 0;
+  const marker = read(KEY_CUSTOM_SAMPLE, null);
+  if (item.sample && marker !== null) remove(KEY_CUSTOM_SAMPLE);
+  const undoMarker = () => { if (item.sample && marker !== null) write(KEY_CUSTOM_SAMPLE, marker); };
+  const next = [...list.slice(0, place), item, ...list.slice(place)];
+  if (!write(KEY_CUSTOM, next)) { undoMarker(); return false; }
+  if (!saveRemoved(removed.filter((x) => x.id !== id))) {
+    write(KEY_CUSTOM, list);
+    undoMarker();
+    return false;
+  }
+  if (item.v === 2 && idbSupported()) textsDb.putRecord(item).catch(() => {});
+  touched();
+  return item;
+}
+
+/* Delete for good every removed text kept longer than REMOVED_KEEP_DAYS,
+   and drop entries that came back onto the list. Silent. A text whose
+   removal has no readable time is given today's, so it is kept the full
+   time. Resolves to how many were deleted. */
+export function purgeRemoved(now = Date.now()) {
+  const raw = read(KEY_CUSTOM_REMOVED, []);
+  if (!Array.isArray(raw) || !raw.length) return 0;
+  const items = listRemoved();
+  const cutoff = now - REMOVED_KEEP_DAYS * 24 * 60 * 60 * 1000;
+  let fixed = false;
+  for (const x of items) if (Number.isNaN(Date.parse(x.removedAt))) { x.removedAt = new Date(now).toISOString(); fixed = true; }
+  if (fixed || items.length !== raw.length) saveRemoved(items);
+  let n = 0;
+  for (const x of items) {
+    if (Date.parse(x.removedAt) > cutoff) continue;
+    if (deleteSaved(x.id)) n++;
+  }
+  return n;
 }
 
 /* Start a text over (release 483): clear its one place, the marks of

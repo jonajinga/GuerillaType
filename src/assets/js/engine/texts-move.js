@@ -40,7 +40,7 @@
    and if the new copy cannot be read the old one still answers
    (custom-text.js, getChapters). */
 
-import { read, write, KEY_CUSTOM, KEY_CUSTOM_V1 } from "../storage.js";
+import { read, write, KEY_CUSTOM, KEY_CUSTOM_V1, KEY_CUSTOM_REMOVED } from "../storage.js";
 import {
   idbSupported,
   getSegments as oldSegments,
@@ -306,7 +306,11 @@ export async function moveAll() {
    database: localStorage and IndexedDB are cleared apart by some
    browsers and by some cleaning tools. Only when the list is not there
    at all; a list that is there and empty is a person who deleted their
-   texts. Resolves to how many texts came back. */
+   texts. Resolves to how many texts came back onto the list.
+
+   A text that was removed (release 485) carries `removedAt` on its copy
+   in the database, so it goes back to the removed list, where it can be
+   put back or deleted for good, and never onto the list. */
 export async function recoverList() {
   if (!idbSupported()) return 0;
   let raw = "";
@@ -315,10 +319,20 @@ export async function recoverList() {
   let recs = [], ids = [];
   try { [recs, ids] = await Promise.all([db.listRecords(), db.listDocIds()]); } catch { return 0; }
   const have = new Set(ids);
-  const list = recs
-    .filter((r) => r && typeof r.id === "string" && have.has(r.id) && typeof r.title === "string")
-    .map((r) => ({ ...r, v: 2 }))
-    .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+  const ok = recs.filter((r) => r && typeof r.id === "string" && have.has(r.id) && typeof r.title === "string");
+  const isRemoved = (r) => typeof r.removedAt === "string" && !Number.isNaN(Date.parse(r.removedAt));
+  const byNew = (a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+  const list = ok.filter((r) => !isRemoved(r)).map((r) => ({ ...r, v: 2 })).sort(byNew);
+  const gone = ok.filter(isRemoved).map((r) => ({ ...r, v: 2 })).sort((a, b) => String(b.removedAt).localeCompare(String(a.removedAt)));
+  if (gone.length) {
+    /* The removed list first, as removing writes it. The ones it already
+       has are kept as they are. */
+    const have2 = read(KEY_CUSTOM_REMOVED, []);
+    const mine = Array.isArray(have2) ? have2.filter((x) => x && typeof x.id === "string") : [];
+    const known = new Set(mine.map((x) => x.id));
+    const merged = [...mine, ...gone.filter((r) => !known.has(r.id))];
+    if (merged.length !== mine.length) write(KEY_CUSTOM_REMOVED, merged);
+  }
   if (!list.length) return 0;
   return write(KEY_CUSTOM, list) ? list.length : 0;
 }

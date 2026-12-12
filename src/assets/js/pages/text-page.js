@@ -6,7 +6,7 @@
    a sentence and links back to Your texts.
 
    Top to bottom: the title and More (Start over, Word test, Rename,
-   Export, Delete: pages/text-more.js); Continue, beside a bar and one
+   Export, Remove: pages/text-more.js); Continue, beside a bar and one
    line ("Chapter 4/15 · 38%"); four numbers (Speed, Accuracy, Typed,
    Left), each with a tooltip that says how it is worked out; Speed by
    chapter; the contents; and Save as lesson, a switch.
@@ -18,7 +18,8 @@
    Nothing about a text is sent anywhere, and the document's title stays
    "Your text": an analytics tracker sends it. */
 
-import { getSaved, getChapters, togglePinAsLesson, notKept } from "../engine/custom-text.js";
+import { getSaved, getChapters, togglePinAsLesson, notKept, listRemoved } from "../engine/custom-text.js";
+import { REMOVED_KEEP_DAYS } from "../engine/limits.js";
 import { recoverList } from "../engine/texts-move.js";
 import { textTotals } from "../engine/text-stats.js";
 import { PARAS_PER_PAGE } from "../engine/chapter-detect.js";
@@ -37,7 +38,7 @@ import { nf, plural, chapterUrl } from "./texts-shared.js";
 import { infoOf, pagesIn, typedByChapter } from "./text-place.js";
 import {
   menuItemsHtml, openStateOf, closePanels, togglePlayForm, openRename, closeRename, commitRename,
-  setExportOpen, exportOne, deleteText, startOverText,
+  setExportOpen, exportOne, removeText, startOverText,
 } from "./text-more.js";
 
 const $ = (id) => document.getElementById(id);
@@ -158,7 +159,14 @@ let currentId = "";
 let drawToken = 0;
 let menuBound = false;
 
-function showMissing() {
+/* The sentence for a text this page cannot show. The text may be one
+   removed a while ago, which Removed texts still holds (release 485). */
+const MISSING_HTML = $("tp-missing") ? $("tp-missing").innerHTML : "";
+function showMissing(id) {
+  const kept = id && listRemoved().some((x) => x.id === id);
+  $("tp-missing").innerHTML = kept
+    ? `That text was removed. You can put it back from <a href="/texts/#removed">Removed texts</a>, which keeps a text for ${REMOVED_KEEP_DAYS} days.`
+    : MISSING_HTML;
   $("tp-missing").hidden = false;
   $("tp-body").hidden = true;
   $("tp-more-wrap").hidden = true;
@@ -179,12 +187,12 @@ async function render() {
     if (token !== drawToken) return;
     it = getSaved(id);
   }
-  if (!it) { showMissing(); return; }
+  if (!it) { showMissing(id); return; }
   let chapters = [];
   try { chapters = await getChapters(id); } catch { chapters = []; }
   if (token !== drawToken) return;
   it = getSaved(id);
-  if (!it) { showMissing(); return; }
+  if (!it) { showMissing(id); return; }
   currentId = id;
   draw(it, chapters);
 }
@@ -267,7 +275,7 @@ document.addEventListener("click", (e) => {
   if (!id) return;
   switch (t.dataset.action) {
     case "start-over": startOverText(id, render); break;
-    case "delete": deleteText(id); break;
+    case "remove": removeText(id); break;
     case "play": togglePlayForm(id, t); break;
     case "rename": openRename(id); break;
     case "export": setExportOpen($("tp-export").hidden, false); break;

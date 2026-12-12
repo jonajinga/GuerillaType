@@ -39,6 +39,28 @@ export const SEEDS = {
       });
     },
   },
+  /* Two texts a person removed (release 485): Removed texts at
+     /texts/#removed, with each text's title, words, both dates and its two
+     buttons. The list is empty, so the page's link is what is measured
+     elsewhere with a text in it (texts-seeded has none removed). */
+  removed: {
+    arg: {},
+    run: async () => {
+      const db = await import("/assets/js/engine/texts-db.js");
+      const day = 24 * 3600 * 1000;
+      const list = [];
+      for (const [i, title] of ["A Quiet Book", "Notes for the autumn term"].entries()) {
+        const id = "c_calm" + i;
+        const chapters = [{ title: "One", paragraphs: Array.from({ length: 6 }, (_, k) => ({ id: `p${k}`, text: `Paragraph ${k} has a few plain words in it.` })) }];
+        const rec = { id, title, createdAt: new Date().toISOString(), bytes: 1800, words: 360, segCount: 6, chapCount: 1, meta: null, v: 2, removedAt: new Date(Date.now() - (i + 1) * 3 * day).toISOString(), removedFrom: i };
+        await db.putText(id, chapters, rec);
+        list.push(rec);
+      }
+      localStorage.setItem("tt:custom-texts", "[]");
+      localStorage.setItem("tt:custom-removed", JSON.stringify(list));
+      localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed"));
+    },
+  },
   missions: {
     arg: { todayRuns: 3 },
     run: async ({ todayRuns }) => {

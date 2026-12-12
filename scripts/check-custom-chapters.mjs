@@ -663,16 +663,21 @@ const segText = await surfaceText();
 eq(segText, CH1[0], "H. the part is the first paragraph: no heading is typed");
 
 // ══════════ L. deleting the text takes its chapter progress with it
-console.log("\n## L. Deleting a text clears the progress the reader saved for it");
+console.log("\n## L. Deleting a text for good clears the progress the reader saved for it");
 await page.goto(`${B}/texts/`, { waitUntil: "domcontentloaded" });
 await need(`#text-${id}`, "L. the text is still in the list", 20000);
 const beforeDelete = await progressKeys();
 chk(beforeDelete.includes(`custom:${id}`), "L. its progress is in bookProgress before the delete",
   JSON.stringify(beforeDelete));
-await pressItem(page, id, "delete", { base: B });
+await pressItem(page, id, "remove", { base: B });
+await page.waitForURL((u) => new URL(u).pathname === "/texts/", { timeout: 20000 });
+chk((await progressKeys()).includes(`custom:${id}`), "L. removed, its progress is still there: only Delete for good takes it");
+await need("#removed-link", "L. Removed texts is linked", 15000);
+await page.click("#removed-link");
+await page.click(`#removed-${id} [data-action="delete-for-good"]`);
 await need("dialog[open] [data-ok]", "L. the delete confirmation opened", 15000);
 await confirmOk(page, "dialog[open] [data-ok]");
-await page.waitForURL((u) => new URL(u).pathname === "/texts/", { timeout: 20000 });
+await need("#removed-empty", "L. the removed list is empty", 20000);
 const afterDelete = await progressKeys();
 chk(!afterDelete.includes(`custom:${id}`),
   "L. and it is gone afterwards — a deleted text leaves no progress behind",

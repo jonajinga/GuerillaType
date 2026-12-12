@@ -41,7 +41,7 @@
 
 import { read, write, KEY_CUSTOM } from "../storage.js";
 import {
-  listSaved, getSaved, getSegments, getChapters, segCountOf, newTextId, countWords, LIMITS,
+  listSaved, listRemoved, removedChars, dropRemoved, putBackAt, getSaved, getSegments, getChapters, segCountOf, newTextId, countWords, LIMITS,
 } from "./custom-text.js";
 import { idbSupported } from "./custom-store.js";
 import * as textsDb from "./texts-db.js";
@@ -267,7 +267,11 @@ export async function restoreEntry(entry) {
   const perText = useIdb ? LIMITS.perText : LIMITS.fallbackPerText;
   const perTotal = useIdb ? LIMITS.total : LIMITS.fallbackTotal;
   const list = listSaved();
-  const total = list.reduce((n, x) => n + ((x && x.bytes) || 0), 0);
+  /* Removed texts still take room (release 485). The id of one of them
+     is the same text: it comes back onto the list, and its entry in
+     Removed texts goes. */
+  const wasRemoved = !!record.id && listRemoved().some((x) => x.id === record.id);
+  const total = list.reduce((n, x) => n + ((x && x.bytes) || 0), 0) + removedChars() - (wasRemoved ? ((listRemoved().find((x) => x.id === record.id) || {}).bytes || 0) : 0);
   if (record.bytes > perText || total + record.bytes > perTotal) return "room";
 
   /* The id it had, so that what the profile keeps under it (its place
@@ -278,13 +282,28 @@ export async function restoreEntry(entry) {
   let id = record.id;
   let gone = false;
   try { gone = !!(readKeep().gone || {})["t:" + id]; } catch {}
-  if (!id || gone || list.some((x) => x && x.id === id)) id = newTextId();
+  /* The note that a removed text was deleted here is the one Put back
+     handles (engine/custom-text.js, restoreSaved), so it is no reason
+     for another id. */
+  if (!id || (gone && !wasRemoved) || list.some((x) => x && x.id === id)) id = newTextId();
+  else if (wasRemoved) {
+    const stamp = putBackAt(id);
+    if (stamp) record.at = stamp;
+  }
 
   const item = { ...record, id };
+  const removedRec = wasRemoved && id === record.id ? listRemoved().find((x) => x.id === id) : null;
+  /* What a refused write puts right: a new text's words go; a removed
+     text's stay, with the copy of its record as it was. */
+  const undoBody = () => {
+    if (!useIdb) return;
+    if (removedRec) textsDb.putRecord(removedRec).catch(() => {});
+    else textsDb.deleteText(id).catch(() => {});
+  };
   if (useIdb) {
     item.v = 2;
     try { await textsDb.putText(id, chapters, item); }
-    catch { return "failed"; }
+    catch { undoBody(); return "failed"; }
   } else {
     // No database here: the old inline shape, read the old way.
     item.segments = chapters.flatMap((c) => c.paragraphs.map((p) => p.text));
@@ -295,9 +314,11 @@ export async function restoreEntry(entry) {
   // After the texts already here, in the file's own order. Read again: the body took a moment.
   const fresh = read(KEY_CUSTOM, []) || [];
   if (fresh.some((x) => x && x.id === id) || !write(KEY_CUSTOM, [...fresh, item])) {
-    if (useIdb) textsDb.deleteText(id).catch(() => {});
+    undoBody();
     return "failed";
   }
+  // The text is back on the list: its entry in Removed texts is done with. The list has it, so a refusal here leaves a stale entry the page leaves out.
+  if (removedRec) dropRemoved(id);
   if (place) {
     try {
       const slug = customBookSlug(id);

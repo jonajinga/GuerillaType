@@ -631,6 +631,44 @@ for (const p of TRACKER_PAGES) {
   chk(leak.length === 0, "J. no request and no event names the text, its id or a word of its title", leak.join(","));
 }
 
+/* K. Remove, Undo and Removed texts (release 485). The page that removes
+   a text tells Your texts which in this tab's session storage, never in
+   the address, and Removed texts is /texts/#removed. Driven with the
+   sample, whose id and title are the app's own: no request, no event and
+   no address of these pages carries the id or a word of the title. */
+{
+  const seen = [];
+  const addrs = [];
+  const evAll = [];
+  const grab = async () => { evAll.push(...(await page.evaluate(() => window.__ttEvents.slice()))); };
+  const onReq = (r) => { seen.push(`${r.method()} ${r.url()} ${r.postData() || ""}`); };
+  page.on("request", onReq);
+  await page.goto(`${B}/texts/text/#${encodeURIComponent(sample.id)}`, { waitUntil: "networkidle" });
+  await page.waitForSelector("#tp-body:not([hidden])", { timeout: 20000 }).catch(() => {});
+  await grab();
+  await page.click("#tp-more");
+  await page.click('#tp-menu [data-action="remove"]');
+  await page.waitForSelector("#removed-note .removed-note", { timeout: 20000 }).catch(() => {});
+  addrs.push(page.url());
+  await grab();
+  chk(!!(await page.$("#removed-note .removed-note")), "K. removing the sample from its page lands on Your texts with the message");
+  await page.click("#removed-undo").catch(() => {});
+  await page.waitForSelector(`#text-${sample.id}`, { timeout: 8000 }).catch(() => {});
+  await page.evaluate(async (id) => { const ct = await import("/assets/js/engine/custom-text.js"); ct.removeSaved(id); }, sample.id);
+  await page.goto(`${B}/texts/#removed`, { waitUntil: "networkidle" });
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForSelector("#removed-list .removed-row", { timeout: 20000 }).catch(() => {});
+  addrs.push(page.url());
+  chk(!!(await page.$("#removed-list .removed-row")), "K. Removed texts lists it");
+  await page.click('#removed-list [data-action="put-back"]').catch(() => {});
+  await grab();
+  page.off("request", onReq);
+  const blob = (JSON.stringify(evAll) + "\n" + seen.join("\n") + "\n" + addrs.join("\n")).toLowerCase();
+  const leak = [sample.id.toLowerCase(), encodeURIComponent(sample.id).toLowerCase(), "custom:", "custom%3a", ...TITLE_WORDS.filter((w) => w !== "sample")].filter((t) => blob.includes(t));
+  chk(leak.length === 0, "K. no request, no event and no address names the text, its id or a word of its title", leak.join(","));
+  chk(addrs.every((a) => new URL(a).pathname === "/texts/" && new URL(a).search === ""), "K. the addresses of Your texts after Remove and of Removed texts carry nothing of the text", addrs.join(" "));
+}
+
 /* /r/ is the exception, and it is an exception in the safe direction.
    This section used to demand a tracker on it too. That page's address
    carries what somebody typed and the record of how they typed it, and
