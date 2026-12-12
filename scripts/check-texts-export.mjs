@@ -70,10 +70,12 @@ const download = async (p, act) => {
 };
 const status = async (p) => ((await p.textContent("#import-status-text")) || "").replace(/\s+/g, " ").trim();
 const addFile = async (p, name, text, wait = /backup|JSON|texts/i) => {
+  // The line is emptied first, so what is read after is this file's news and not the last one's.
+  await p.evaluate(() => { document.querySelector("#import-status-text").textContent = ""; });
   await p.setInputFiles("#uploader-file", { name, mimeType: "application/json", buffer: Buffer.from(text, "utf8") });
   await p.waitForFunction((src) => {
     const t = document.querySelector("#import-status-text").textContent;
-    return new RegExp(src, "i").test(t) && !/Adding the texts/.test(t) && document.querySelector("#uploader").dataset.busy !== "true";
+    return new RegExp(src, "i").test(t) && !/Adding the texts|Reading the file/.test(t) && document.querySelector("#uploader").dataset.busy !== "true";
   }, wait.source, { timeout: 60000 }).catch(() => {});
   return status(p);
 };

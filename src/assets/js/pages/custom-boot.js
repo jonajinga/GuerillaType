@@ -809,9 +809,13 @@ function backupSaid(r) {
   return said.join(" ");
 }
 async function ingestBackup(f) {
+  // Said at once, before the first look at the file, so the line never shows the last file's news.
+  upload.dataset.busy = "true";
+  setStatus("Reading the file…", { progress: -1 });
   let kind = "";
   try { kind = backupKind(await f.slice(0, 4096).text()); } catch {}
   if (kind !== "texts") {
+    upload.dataset.busy = "false";
     const msg = kind === "profiles"
       ? "This is a backup of your profiles, not of your texts. Import it in Settings, under Profile and data."
       : "This JSON file is not a backup of your texts. Choose a file saved with Export all, or add a text file.";
@@ -819,7 +823,6 @@ async function ingestBackup(f) {
     toast(msg, "bad");
     return;
   }
-  upload.dataset.busy = "true";
   setStatus("Adding the texts from the backup…", { progress: -1 });
   try {
     const r = await restoreBackup(f, (rep) => setStatus(`Adding the texts from the backup: ${nf.format(rep.added.length)} so far…`, { progress: -1 }));
