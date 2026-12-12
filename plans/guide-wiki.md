@@ -425,17 +425,18 @@ W2 ships on today's search and takes the search plan's index when its release S1
 
 Each release is built from origin/main on its own branch, `task/guide-w<N>`, and numbered 418 onward until the coordinating session renumbers at ship.
 
-## 7b. Where the work stopped, December 11, 2026
+## 7b. Where the work stands
 
-The owner paused the work on December 11, 2026, near the week's usage limit, and later the same day said to go on with the next release: W2a ships as release 416, and W2b is being built on `task/guide-w2b` (numbered 421 until renumbered), after which the work stops again. W3 and every later release wait.
+The owner paused the work on December 11, 2026, near the week's usage limit, and set it going again for December 12: "At 0400 12 Dec Berlin time execute and get live all remaining work." W3 onward are built in plan order, one release to a branch (`task/guide-w<N>`), numbered from 437 until renumbered at ship.
 
 | Release | State | Where |
 |---|---|---|
 | W0, the corrections | Live, as release 412 | main |
 | W1, pictures in the guide | Live, as release 415 | main |
 | W2a, a page for each part | Live, as release 416 | main |
-| W2b, the flip, with Read the guide in the question mark's box | Ready, not merged; numbered 421 until renumbered | `task/guide-w2b`, one commit on main at 936159315 |
-| W3 to W11 | Not started | |
+| W2b, the front page, with Read the guide in the question mark's box | Live, as release 425 | main |
+| W3, Start here, Typing tests, Rules and modifiers | Being built | `task/guide-w3` |
+| W4 to W11 | Not started | |
 
 **W2 was split in two**, with the coordinating session's agreement. W2a is additive: each of the guide's 50 parts has a page at `/guide/<article>/` (48 without accounts), in 12 topics, with breadcrumbs, `/guide/topics/`, a page for each topic and `/guide/a-z/`; `/guide/` keeps every word and id and gains one row, Topics. The articles are today's parts, not yet the 283 of the appendix: a part becomes several articles when its topic is rewritten (W3 to W10).
 
