@@ -174,7 +174,9 @@ if (!built) {
   const site = (p) => readFileSync(join(SITE, p), "utf8");
   API = apiOf(site("index.html"));
   console.log(`\n## D. The build, with accounts ${API ? "on" : "off"}`);
-  const text = (html) => squash(html.replace(/<[^>]+>/g, " ")
+  /* The page's words: not a script's or a style's text, where a font
+     rule's "font-family" is no family. */
+  const text = (html) => squash(html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ")
     .replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/[‘’]/g, "'")).replace(/ ([,.;:])/g, "$1");
   const guide = text(site(GUIDE_ALL_FILE));
   const priv = text(site("privacy/index.html"));
@@ -333,6 +335,19 @@ const keptIn = (p, kind) => p.evaluate((k) => {
       await ctx.close();
     }
 
+    /* Find a family by its code once the page's script has mounted. Under
+       load the click can come first and the form then submits as a plain
+       page load, so look again until the found box or a message shows. */
+    const findFamily = async (p, code) => {
+      for (let i = 0; i < 4; i++) {
+        await p.fill("#fjoin-code", code);
+        await p.click("#fjoin-find");
+        const done = await p.waitForFunction(() => { const f = document.getElementById("fjoin-found"), s = document.getElementById("fjoin-status"); return (f && !f.hidden) || (s && s.textContent); }, null, { timeout: 4000 }).catch(() => null);
+        if (done) return;
+        await p.waitForLoadState("load");
+      }
+    };
+
     /* A child joins with no account; Practice; leaving. */
     {
       let joined = null, left = null;
@@ -346,8 +361,7 @@ const keptIn = (p, kind) => p.evaluate((k) => {
       }, { signedIn: false, url: "/families/join/" });
       const top = await p.evaluate(() => { const t = document.getElementById("fjoin-told"); return t && t.offsetParent !== null ? t.textContent.replace(/’/g, "'") : ""; });
       chk(top === TOLD, "the notice is the first thing on Join a family (70.3 A)", top);
-      await p.fill("#fjoin-code", "fam 2493");
-      await p.click("#fjoin-find");
+      await findFamily(p, "fam 2493");
       await p.waitForSelector("#fjoin-found:not([hidden])", { timeout: 5000 }).catch(() => {});
       chk((await p.textContent("#fjoin-found-name")) === "Bright Lantern" && (await p.textContent("#fjoin-found-goal")) === "60 minutes a week each"
         && (await p.textContent("#fjoin-how")) === "No account is needed. The site picks your name in the family.", "the code finds the family, its goal, and says no account is needed");
@@ -388,8 +402,7 @@ const keptIn = (p, kind) => p.evaluate((k) => {
         if (q.method === "PUT" && q.path === "/families/f1/me") { mine.push(q.body); return { body: { family: "f1", name: "Bright Lantern", me: "Amber Otter", goal: 60, work: null } }; }
         return null;
       }, { url: "/families/join/" });
-      await p.fill("#fjoin-code", "FAM-2493");
-      await p.click("#fjoin-find");
+      await findFamily(p, "FAM-2493");
       await p.waitForSelector("#fjoin-found:not([hidden])", { timeout: 5000 }).catch(() => {});
       chk((await p.textContent("#fjoin-how")) === "You join with your account.", "signed in, you join with your account (70.6 A)");
       await p.click("#fjoin-go");
@@ -414,8 +427,7 @@ const keptIn = (p, kind) => p.evaluate((k) => {
     }
     {
       const { ctx, p } = await open(() => null, { signedIn: false, url: "/families/join/" });
-      await p.fill("#fjoin-code", "FAM-2493");
-      await p.click("#fjoin-find");
+      await findFamily(p, "FAM-2493");
       await p.waitForFunction(() => !document.getElementById("fjoin-status").hidden, null, { timeout: 5000 }).catch(() => {});
       chk((await p.textContent("#fjoin-status")) === "Families are not ready yet. Try again later." && !(await p.isVisible("#fjoin-found")), "a service from before release 70: not ready, said plainly");
       await ctx.close();

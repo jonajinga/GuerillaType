@@ -174,8 +174,11 @@ if (!fs.existsSync(path.join(SITE, "songs", "index.html"))) {
   chk(/id="?songs/.test(license) && books.every((n) => license.includes(`ebooks/${n}`)), "the license page credits every collection the songs come from", `${books.length} collections`);
   const notices = fs.readFileSync("THIRD-PARTY-NOTICES.md", "utf8");
   chk(/Songs \(`\/songs\/`\)/.test(notices) && books.every((n) => notices.includes(String(n))), "THIRD-PARTY-NOTICES.md records the sources of the songs");
-  const nav = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
-  chk(nav.includes('href="/songs/"') || nav.includes("href=/songs/"), "the menus link the songs");
+  /* Since the menus' contents (the owner, December 10, 2026) the header's
+     Library panel holds three small groups, without Songs; Library's own
+     page, /menu/library/, lists every link of the section, Songs too. */
+  const nav = fs.readFileSync(path.join(SITE, "menu", "library", "index.html"), "utf8");
+  chk(nav.includes('href="/songs/"') || nav.includes("href=/songs/"), "Library's page links the songs");
 }
 
 const B = process.env.BASE_URL;
