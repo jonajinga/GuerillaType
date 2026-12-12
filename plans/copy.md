@@ -173,6 +173,8 @@ One word for one thing, everywhere. Each entry is a recommendation for you to co
 | **reset** | put back to how it started (settings, a book) | clear |
 | **remove** | take out of a list without destroying it (from favorites; a text on Your texts, which Removed texts keeps for 30 days) | delete |
 | **folder** | a place on Your texts that holds texts, one level deep; a text is in one folder or none. Deleting a folder deletes only the folder: its texts stay on the list, in no folder | tag, category, label, group |
+| **copy** | a second text made from one on Your texts (More, Duplicate), titled "Copy of" and the title, with no place and no numbers | duplicate (in prose; Duplicate is the button's label), clone |
+| **edit** | change the words of a saved text in the add page's box; its place goes with the words | modify, revise |
 | **put back** | return a removed text to Your texts, from Removed texts or with Undo on the message after Remove | restore, recover |
 | **kept the same on every device** | what an account does with a profile | (in prose; "sync" only as a short label in Settings) |
 

@@ -17,7 +17,7 @@ import {
   putSegments,
   deleteSegments as oldDelete,
 } from "./custom-store.js";
-import { getDoc, deleteText } from "./texts-db.js";
+import { getDoc, putDoc, deleteText } from "./texts-db.js";
 
 const moved = (id) => { const it = (read(KEY_CUSTOM, []) || []).find((x) => x && x.id === id); return !!it && it.v === 2; };
 
@@ -36,6 +36,14 @@ export async function getSegments(id) {
 export async function getChapters(id) {
   const doc = await docOf(id);
   return doc || oldChapters(id);
+}
+
+/* New words for a text that is here already (another device edited it):
+   written where the text is kept, in the new database for one that has
+   moved, in the old one for one that has not. */
+export async function putWords(id, segments, chapters) {
+  if (moved(id)) return putDoc(id, chapters);
+  return putSegments(id, segments, chapters);
 }
 
 /* Both copies: a deleted text is not kept as a way back. */

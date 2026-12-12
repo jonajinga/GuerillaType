@@ -39,6 +39,24 @@ export const SEEDS = {
       });
     },
   },
+  /* A short text of two chapters, for Edit (release 8): Add a text
+     opened on it, so what is measured is the page's own words and
+     controls, not a book in the box. Follows seedTexts
+     (scripts/lib/texts-pages.mjs). */
+  edit: {
+    arg: { id: "c_calm" },
+    run: async ({ id }) => {
+      const db = await import("/assets/js/engine/texts-db.js");
+      const chapters = [
+        { title: "The harbor", paragraphs: ["The boats came in before the rain.", "Nobody on the quay said a word."].map((text, i) => ({ id: `p${i}`, text })) },
+        { title: "A letter from home", paragraphs: ["The letter was short and plain.", "It said the garden was doing well."].map((text, i) => ({ id: `p${i}`, text })) },
+      ];
+      const rec = { id, title: "A Quiet Book", createdAt: new Date().toISOString(), bytes: 140, words: 26, segCount: 4, chapCount: 2, meta: null, v: 2 };
+      await db.putText(id, chapters, rec);
+      localStorage.setItem("tt:custom-texts", JSON.stringify([rec]));
+      localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed"));
+    },
+  },
   /* Five texts, two folders and one text typed (release 7, Find and
      file): the list with every control drawn, the search field, the
      order, the folder and Add, and a row with its folder under its

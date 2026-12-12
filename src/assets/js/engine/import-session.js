@@ -120,6 +120,9 @@ export async function handle(op, args, progress) {
   const rec = records.get(args.token);
   if (!rec) throw new Error("The preview has gone from memory. Edit the text or add it again.");
   if (op === "part") return part(rec, args.kind, args.index);
+  /* An edit's new chapters, whole: the page works out where the place
+     goes from them (engine/text-carry.js) and writes them. */
+  if (op === "structure") return rec.structure;
   /* The new database (release 4): the text as its paragraphs. A record
      with no chapter structure is kept as one chapter of its parts. */
   if (op === "store") {

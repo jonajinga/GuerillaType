@@ -727,6 +727,58 @@ for (const p of TRACKER_PAGES) {
   chk(new URL(page.url()).search === "" && new URL(page.url()).hash === "", "L. the address of Your texts carries nothing of either");
 }
 
+/* M. Edit and Duplicate (release 8). The words and the title of a text
+   being edited are a person's own: the box is /texts/add/ with the id
+   after the # (which no server sees), the document's title is the page's,
+   and no request, no event, no address and no stored key but the list
+   holds a word or the title. The edit is saved, then the text is copied. */
+{
+  const seen = [];
+  const evAll = [];
+  const onReq = (r) => { seen.push(`${r.method()} ${r.url()} ${r.postData() || ""}`); };
+  page.on("request", onReq);
+  await page.goto(`${B}/texts/`, { waitUntil: "networkidle" });
+  await page.evaluate(async () => {
+    const db = await import("/assets/js/engine/texts-db.js");
+    const list = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]");
+    const id = "c_editx0abcd";
+    const chapters = [{ title: "Gryphonwort Gate", paragraphs: [{ id: "p0", text: "Mumblecrust and the zanzibarish harp." }, { id: "p1", text: "Some more words about the harp." }] }];
+    const rec = { id, title: "Quibblesnort Almanac", createdAt: new Date().toISOString(), bytes: 70, words: 12, segCount: 2, chapCount: 1, meta: null, v: 2 };
+    await db.putText(id, chapters, rec);
+    list.unshift(rec);
+    localStorage.setItem("tt:custom-texts", JSON.stringify(list));
+    window.__ttEvents.length = 0;
+  });
+  await page.goto(`${B}/texts/add/#edit-c_editx0abcd`, { waitUntil: "networkidle" });
+  await page.waitForFunction(() => document.querySelector("#paste-text").value.length > 0, null, { timeout: 30000 });
+  await page.fill("#paste-text", (await page.inputValue("#paste-text")).replace("harp.", "harp, strung."));
+  await page.waitForSelector("#import-preview:not([hidden])", { timeout: 20000 });
+  const editAddr = page.url() + " " + (await page.title());
+  await page.click("#paste-save");
+  await page.waitForURL("**/texts/text/#c_editx0abcd", { timeout: 30000 });
+  await page.waitForSelector("#tp-body:not([hidden])", { timeout: 20000 });
+  await page.click("#tp-more");
+  await page.click('#tp-menu [data-action="duplicate"]');
+  await page.waitForFunction(() => location.hash.slice(1) !== "c_editx0abcd", null, { timeout: 20000 });
+  await page.waitForSelector("#tp-body:not([hidden])", { timeout: 20000 });
+  evAll.push(...(await page.evaluate(() => window.__ttEvents.slice())));
+  const stored = await page.evaluate(() => {
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k === "tt:custom-texts") continue; out.push(k + "=" + localStorage.getItem(k)); }
+    for (let i = 0; i < sessionStorage.length; i++) { const k = sessionStorage.key(i); out.push(k + "=" + sessionStorage.getItem(k)); }
+    return out.join("\n");
+  });
+  page.off("request", onReq);
+  const addr = editAddr + " " + page.url() + " " + (await page.title());
+  const wire = (JSON.stringify(evAll) + "\n" + seen.join("\n")).toLowerCase();
+  const blob = wire + "\n" + addr.toLowerCase().replace(/#[^ ]*/g, "");
+  const leak = ["gryphonwort", "mumblecrust", "zanzibarish", "quibblesnort", "strung"].filter((t) => blob.includes(t));
+  chk(leak.length === 0, "M. no request, no event, no address and no title holds the title or a word of a text that was edited and copied", leak.join(","));
+  chk(!wire.includes("c_editx0abcd"), "M. and no request or event carries its id (it is only after the # in an address)");
+  chk(!/gryphonwort|mumblecrust|zanzibarish|quibblesnort|strung/i.test(stored), "M. and no stored key but the list of texts holds its words or its title (the sentence kept for the next page is only Made a copy.)");
+  chk(new URL(editAddr.split(" ")[0]).pathname === "/texts/add/" && new URL(editAddr.split(" ")[0]).search === "", "M. the address of the edit is /texts/add/ and the id after the #, nothing in the query");
+}
+
 /* /r/ is the exception, and it is an exception in the safe direction.
    This section used to demand a tracker on it too. That page's address
    carries what somebody typed and the record of how they typed it, and

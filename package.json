@@ -228,6 +228,8 @@
     "texts-remove": "node scripts/check-texts-remove.mjs",
     "texts-remove-sync": "node scripts/check-texts-remove-sync.mjs",
     "texts-organize": "node scripts/check-texts-organize.mjs",
+    "text-edit": "node scripts/check-text-edit.mjs",
+    "text-edit-sync": "node scripts/check-text-edit-sync.mjs",
     "texts-export": "node scripts/check-texts-export.mjs",
     "texts-move": "node scripts/check-texts-move.mjs",
     "running-heads": "node scripts/check-running-heads.mjs",

@@ -4,13 +4,19 @@ title: "Add a text"
 description: "Add a text of your own to type: paste it, or add a Word, EPUB, PDF, Markdown or plain-text file. It stays in this browser."
 permalink: /texts/add/
 ---
-{#- Adding a text (plans/your-texts.md, release 3): the box that takes a
+{#- Adding a text (plans/your-texts.md, release 3), and editing one (release
+    8): the address /texts/add/#edit-<id> opens the same page on a text that
+    is already saved. The id rides after the #, so no server sees it; the
+    heading, the back link, the buttons and the box's words are changed by
+    pages/texts-add-boot.js, and the ways of adding a file are left out.
+
+    Adding a text (plans/your-texts.md, release 3): the box that takes a
     text, moved here from the top of Your texts so that page can open on
     the texts. What a file may be, how chapters are found, what is changed
     on the way and where texts are kept is told in the guide, behind the
     information button. -#}
 <header class="page-title ap-title">
-  <a class="page-title__back" href="/texts/">{% inlineSvg "chevron-left" %}<span>Your texts</span></a>
+  <a class="page-title__back" id="add-back" href="/texts/">{% inlineSvg "chevron-left" %}<span id="add-back-text">Your texts</span></a>
   <h1 class="page-title__heading" id="add-text">Add a text</h1>
   <div class="page-title__actions">
     <a class="info-btn" href="/guide/your-texts/" aria-label="About adding a text">{% inlineSvg "info" %}</a>
@@ -97,6 +103,9 @@ permalink: /texts/add/
   <div class="custom-form__row">
     <button type="button" class="btn btn--primary" id="paste-save">Save text</button>
     <button type="button" class="btn" id="import-clear" hidden>Clear</button>
+    {#- Edit (release 8): the way back to the text's page, changing nothing.
+        Shown only when the address names a text to edit. -#}
+    <a class="btn" id="edit-cancel" href="/texts/" hidden>Cancel</a>
   </div>
 
   {# After a save: the way to start typing it, in the place the eye

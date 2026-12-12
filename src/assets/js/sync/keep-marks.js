@@ -24,10 +24,11 @@
             delete reaches the account's other devices and none of them
             brings the thing back: a year, or for a short link until the
             link would have expired anyway (e).
-     texts  { "<id>": { a, bytes } }  a text whose words are in that
-            account, with the length it had when they went (or came).
-            A text whose length changes afterwards is sent again, or,
-            past the cap, leaves the account (41c.3).
+     texts  { "<id>": { a, bytes, w } }  a text whose words are in that
+            account, with the length it had when they went (or came) and
+            `w`, the time they last changed (the record's `wordsAt`, set
+            by an edit). A text whose length or `w` changes afterwards is
+            sent again, or, past the cap, leaves the account (41c.3).
      away   { "<account>": { "<id>": "cap" | "full" | "left" } }  texts
             of that account kept on this device only: past 100,000
             characters, no room left in the account's 1,000,000, or

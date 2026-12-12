@@ -50,7 +50,7 @@ import { apiFetch, apiRaw, ApiError } from "../net/api.js";
 import { pack, unpack, isGzip } from "./bytes.js";
 import { readKeep, writeKeep, TEXT_MAX_CHARS, ACCOUNT_TEXT_CHARS, GONE_KEEP_MS } from "./keep-marks.js";
 import { read as readStore, write as writeStore, KEY_CUSTOM } from "../storage.js";
-import { getSegments as idbSegments, getChapters as idbChapters, putSegments as idbPut, deleteSegments as idbDelete, idbSupported } from "../engine/texts-io.js";
+import { getSegments as idbSegments, getChapters as idbChapters, putSegments as idbPut, putWords, deleteSegments as idbDelete, idbSupported } from "../engine/texts-io.js";
 import { list as listReplays, get as getReplay, saveBest, markBests } from "../engine/replay-store.js";
 import { progressView, foldProgress } from "../social/progress-keys.js";
 
@@ -118,7 +118,7 @@ function cleanLink(r) {
   return out;
 }
 /* A text's record: what the list of Your texts needs, never its words. */
-const TEXT_FIELDS = ["title", "createdAt", "bytes", "segCount", "chapCount", "meta", "clean", "play", "forLesson", "chaptersUnavailable"];
+const TEXT_FIELDS = ["title", "createdAt", "bytes", "segCount", "chapCount", "meta", "clean", "play", "forLesson", "chaptersUnavailable", "wordsAt"];
 function cleanText(r) {
   if (!r || !TEXT_RE.test(str(r.id)) || !iso(r.at)) return null;
   if (r.deleted === true) return { id: r.id, at: r.at, deleted: true };
@@ -138,6 +138,9 @@ function cleanText(r) {
   if (r.play && typeof r.play === "object") out.play = r.play;
   if (r.forLesson === true) out.forLesson = true;
   if (r.chaptersUnavailable === true) out.chaptersUnavailable = true;
+  /* When the words last changed (an edit, release 8). Two devices that
+     differ in it have different words, whatever their length. */
+  if (iso(r.wordsAt)) out.wordsAt = r.wordsAt;
   return out;
 }
 /* A local index record as its account record. */
@@ -321,6 +324,10 @@ function foldCopies(state, acct, copies, mine = []) {
       }
       next.at = r.at;
       texts[i] = next; textsChanged = true;
+      /* The words were changed on another device (an edit): they are
+         fetched, and the place carried, in the next step. The copy here
+         keeps its own `wordsAt` until then. */
+      if (r.wordsAt && r.wordsAt > str(texts[i].wordsAt)) pull[id] = { ...r, refresh: true };
     } else if (i < 0) {
       pull[id] = r;
       /* The account has a record later than this device's note that the
@@ -443,6 +450,19 @@ export async function keepCycle(ctx) {
         throw e;
       }
       if (!doc || !Array.isArray(doc.segments)) continue;
+      /* A text here whose words were changed on another device: take the
+         new words, and carry this device's place across them. */
+      if (r && r.refresh) {
+        const done = await refreshWords(acct, id, doc);
+        if (!still()) return { more: false, failed: null };
+        if (done) {
+          const s5 = readKeep();
+          s5.pull[acct] = { ...obj(s5.pull[acct]) };
+          delete s5.pull[acct][id];
+          writeKeep(s5);
+        }
+        continue;
+      }
       await idbPut(id, doc.segments.map(String), Array.isArray(doc.chapters) ? doc.chapters : undefined);
       if (!still()) return { more: false, failed: null };
       // Then the record, read and written in one step.
@@ -452,12 +472,12 @@ export async function keepCycle(ctx) {
       const texts = readTexts();
       if (!want || texts.some((t) => t && t.id === id)) { delete s.pull[acct][id]; writeKeep(s); continue; }
       const item = { id, title: want.title, createdAt: want.createdAt, bytes: want.bytes, segCount: doc.segments.length, lastSeg: 0, meta: want.meta || null, at: want.at };
-      for (const f of ["clean", "play", "forLesson"]) if (want[f] !== undefined) item[f] = want[f];
+      for (const f of ["clean", "play", "forLesson", "wordsAt"]) if (want[f] !== undefined) item[f] = want[f];
       const chapN = Array.isArray(doc.chapters) ? doc.chapters.length : 0;
       if (chapN) item.chapCount = chapN;
       if (!writeStore(KEY_CUSTOM, [item, ...texts])) { idbDelete(id).catch(() => {}); continue; }
       s.own["t:" + id] = acct;
-      s.texts[id] = { a: acct, bytes: item.bytes };
+      s.texts[id] = { a: acct, bytes: item.bytes, w: str(item.wordsAt) };
       delete s.pull[acct][id];
       writeKeep(s);
     }
@@ -484,7 +504,10 @@ export async function keepCycle(ctx) {
       const sent = s.texts[item.id];
       const inAccount = !!(sent && sent.a === acct);
       const bytes = Number(item.bytes) || 0;
-      const same = inAccount && sent.bytes === bytes && listed.has(item.id);
+      /* The same words are not sent again: the same length, and the words
+         last changed at the time the account was last sent them. An edit
+         that kept the length has a new `wordsAt` (engine/text-edit.js). */
+      const same = inAccount && sent.bytes === bytes && str(sent.w) === str(item.wordsAt) && listed.has(item.id);
       if (same) continue;
       const markAway = (why) => {
         const s3 = readKeep();
@@ -529,7 +552,7 @@ export async function keepCycle(ctx) {
       // Deleted while its words were on their way: the delete is sent next time.
       if (!readTexts().some((t) => t && t.id === item.id)) continue;
       s4.own[key] = acct;
-      s4.texts[item.id] = { a: acct, bytes };
+      s4.texts[item.id] = { a: acct, bytes, w: str(item.wordsAt) };
       delete s4.gone[key];
       writeKeep(s4);
     }
@@ -568,6 +591,51 @@ export async function keepCycle(ctx) {
     }
   }
   return { more, failed: null };
+}
+
+/* The words of a text that another device edited, taken in (release 8).
+   The paragraphs of this device's copy and the new ones go to the place
+   carrier (engine/text-edit.js), so this device's typed marks follow the
+   words as the other device's did; the record takes the new counts and the
+   time the words changed. Not done (false) when the account's copy has no
+   chapters to carry across, or the words cannot be written here: the next
+   cycle looks again. */
+async function refreshWords(acct, id, doc) {
+  const next = Array.isArray(doc.chapters) && doc.chapters.length ? doc.chapters : null;
+  if (!next) return false;
+  const s = readKeep();
+  const want = obj(s.pull[acct])[id];
+  const item = readTexts().find((t) => t && t.id === id);
+  if (!want || !item) return false;
+  let old = null;
+  try { old = await idbChapters(id); } catch { old = null; }
+  try { await putWords(id, doc.segments.map(String), next); } catch { return false; }
+  /* Each profile of this browser carries its own place. A failure of that
+     costs a place, never the words: the reader ignores marks made for
+     another structure. */
+  try {
+    if (Array.isArray(old) && old.length) {
+      const { carryInProfile } = await import("../engine/text-edit.js");
+      const { getProfiles, updateActive } = await import("../profiles.js");
+      for (const p of getProfiles()) {
+        if (!p || typeof p.id !== "string") continue;
+        try { updateActive((q) => { carryInProfile(q, id, old, next, str(want.wordsAt) || nowIso()); return q; }, { id: p.id }); } catch {}
+      }
+    }
+  } catch {}
+  const list = readTexts();
+  const i = list.findIndex((t) => t && t.id === id);
+  if (i < 0) return false;
+  const paras = next.reduce((n, c) => n + arr(c && c.paragraphs).length, 0);
+  const rec = { ...list[i], bytes: want.bytes, segCount: paras, chapCount: next.length, wordsAt: str(want.wordsAt) || nowIso(), at: want.at };
+  delete rec.words;
+  delete rec.chaptersUnavailable;
+  list[i] = rec;
+  if (!writeStore(KEY_CUSTOM, list)) return false;
+  const s2 = readKeep();
+  s2.texts[id] = { a: acct, bytes: want.bytes, w: str(want.wordsAt) };
+  writeKeep(s2);
+  return true;
 }
 
 /* A text in the account that has grown past the cap (41c.3): its words

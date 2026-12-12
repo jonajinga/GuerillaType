@@ -20,7 +20,8 @@
 import { parseBytes, pdfPagesToText, FORMAT_NAME } from "./import-parsers.js";
 import { reflowText, reflowNotes } from "./reflow.js";
 import { buildRecord, sanitizeReport, ocrNoiseReport, countWords } from "./custom-text.js";
-import { detectChapters, FULL_TEXT_TITLE, OPENING_TITLE } from "./chapter-detect.js";
+import { detectChapters, paragraphsOf, FULL_TEXT_TITLE, OPENING_TITLE } from "./chapter-detect.js";
+import { boxToChapters } from "./text-box.js";
 
 /* A file, as bytes (or a PDF already read into pages on the page). */
 export async function extract({ name, bytes, pdf }, onProgress) {
@@ -82,7 +83,8 @@ export function titleFromText(text) {
    Returns { record, chapters, front, notes, ocr, stats }. `chapters` is
    the list the person can adjust, before the plan; `record` is the
    result after it, and is what saveText() stores. */
-export function compose({ raw, clean = true, chapters = null, plan = {}, perText, paste = false }) {
+export function compose({ raw, clean = true, chapters = null, plan = {}, perText, paste = false, edit = false }) {
+  if (edit) return composeEdit({ raw, clean, perText });
   const flow = paste ? reflowText(raw) : { text: String(raw || ""), counts: {}, examples: {}, mode: "" };
   const text = flow.text;
   const san = sanitizeReport(text, { clean });
@@ -175,3 +177,47 @@ function frontMatter(content, found) {
   return { chars: at, sample: sample.length > 140 ? sample.slice(0, 140).replace(/\s+\S*$/, "") + "…" : sample, length: sample.length };
 }
 
+
+
+/* The box of an edit (engine/text-box.js): the chapters are exactly the
+   headings the box holds, the paragraphs exactly its blocks. Nothing is
+   found, guessed, merged or left out, so a text saved without a change is
+   the text it was. The words still pass the same cleanup of characters no
+   key types (sanitize), and `clean` is the text's own answer about
+   scanner marks. A text over the ceiling is not cut here: `truncatedFrom`
+   says so and the page refuses, since an edit must never lose the end. */
+function composeEdit({ raw, clean = true, perText }) {
+  const list = boxToChapters(raw);
+  const structure = [];
+  const notes = [];
+  const byId = new Map();
+  for (const c of list) {
+    const san = sanitizeReport(c.paragraphs.join("\n\n"), { clean });
+    for (const ch of san.changes) {
+      const had = byId.get(ch.id);
+      if (had) had.count = (had.count || 0) + (ch.count || 0);
+      else { const n = { ...ch }; byId.set(ch.id, n); notes.push(n); }
+    }
+    const paragraphs = paragraphsOf(san.text).map((p, j) => ({ id: `p${j}`, text: p.text }));
+    if (paragraphs.length) structure.push({ title: c.title || `Section ${structure.length + 1}`, paragraphs });
+  }
+  if (structure.length === 1 && !structure[0].title) structure[0].title = FULL_TEXT_TITLE;
+  const body = structure.map((c) => c.paragraphs.map((p) => p.text).join("\n\n")).join("\n\n");
+  const truncatedFrom = perText && body.length > perText ? body.length : 0;
+  if (truncatedFrom) notes.push({ id: "truncated", label: `Too long to keep whole in this browser: ${body.length.toLocaleString("en-US")} characters, and it keeps up to ${perText.toLocaleString("en-US")} in one text`, count: 0, warn: true });
+  const record = { content: body, body, truncatedFrom, segments: [], structure, changes: notes, ocr: { total: 0, changes: [] }, clean, perText };
+  return {
+    record,
+    chapters: structure.map((c) => ({ title: c.title, chars: c.paragraphs.reduce((n, p) => n + p.text.length, 0), source: "edit" })),
+    front: null,
+    notes,
+    ocr: { total: 0, changes: [] },
+    stats: {
+      chars: body.length,
+      words: countWords(body),
+      segments: 0,
+      chapters: structure.length,
+      paragraphs: structure.reduce((n, c) => n + c.paragraphs.length, 0),
+    },
+  };
+}

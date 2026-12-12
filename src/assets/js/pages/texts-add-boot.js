@@ -16,7 +16,9 @@
    line still drawn between steps. Nothing a person imports leaves this
    browser. */
 
-import { saveText, ocrNoiseReport, planEviction, removedRoomNote, removedTakeRoom, LIMITS } from "../engine/custom-text.js";
+import { saveText, ocrNoiseReport, planEviction, removedRoomNote, removedTakeRoom, listRemoved, LIMITS } from "../engine/custom-text.js";
+import { openForEdit, saveEdit as saveEditedText } from "../engine/text-edit.js";
+import { chaptersToBox, EDIT_BOX_MAX, boxLength } from "../engine/text-box.js";
 import { idbSupported, keepStorage } from "../engine/custom-store.js";
 import { backupKind, restoreBackup } from "../engine/texts-backup.js";
 import { cleanFilenameTitle, readPdfPages, FORMAT_NAME } from "../engine/import-parsers.js";
@@ -25,7 +27,7 @@ import { titleFromText } from "../engine/import-prep.js";
 import { reflowText } from "../engine/reflow.js";
 import { $, toast, htmlEscape } from "../util/dom.js";
 import { confirmModal } from "../util/modal.js";
-import { nf, plural, chapterUrl, TEXTS_URL } from "./texts-shared.js";
+import { nf, plural, chapterUrl, TEXTS_URL, textUrl, rememberSaid, EDIT_PREFIX } from "./texts-shared.js";
 
 const upload = $("#uploader");
 const file = $("#uploader-file");
@@ -61,6 +63,17 @@ const changesEl = $("#preview-changes");
 const changesSummary = $("#preview-changes-summary");
 const changeList = $("#preview-change-list");
 const doneEl = $("#import-done");
+
+/* Edit (release 8): /texts/add/#edit-<id> opens this page on a text that is
+   saved. The box holds its words with its chapters (engine/text-box.js),
+   Save changes replaces them (engine/text-edit.js, which carries the
+   place), and the ways of adding a file are left out: an edit replaces
+   the words of this one text. The id is after the #, so no server sees it. */
+const EDIT = (() => { const m = new RegExp(`^#${EDIT_PREFIX}(c_[a-z0-9]{4,24})$`).exec(location.hash || ""); return m ? m[1] : ""; })();
+/* The box and the title as they were opened, to tell a change from none. */
+let editBase = null;
+let editClean = true;
+let editLeaving = false;
 
 /* A textarea holding two million characters is a browser that stutters
    on every keypress. Show a readable head, keep the whole thing in the
@@ -348,6 +361,7 @@ function renderOcrPanel(report, source) {
 }
 
 function schedulePasteScan() {
+  if (EDIT) return;
   clearTimeout(pasteTimer);
   pasteTimer = setTimeout(runPasteScan, PASTE_SCAN_MS);
 }
@@ -422,6 +436,7 @@ function planOut() {
    worker holds, while the box still shows what the file put there, or
    else the box's own text. */
 function currentInput() {
+  if (EDIT) return { edit: true, clean: editClean, perText: perText(), raw: textEl.value };
   const base = { clean: cleanChoice, plan: planOut(), perText: perText(), paste: true };
   if (fileRef && textEl.value === shownValue) return { ...base, ref: fileRef.ref, variant: cleanChoice ? "cleaned" : "text" };
   return { ...base, raw: textEl.value };
@@ -471,6 +486,16 @@ function hidePreview() {
 function applyCompose(result, input) {
   const { record, stats } = result;
   previewEl.hidden = false;
+  if (EDIT) {
+    /* An edit has no chapter finder to adjust: the headings are in the box. */
+    adjustEl.hidden = true;
+    setChapterNotice(null);
+    statsEl.textContent = [plural(stats.words, "word"), plural(stats.chapters, "chapter"), plural(stats.paragraphs, "part")].join(" · ");
+    renderPick(record);
+    renderPreviewText(record);
+    renderChanges(result, input);
+    return;
+  }
   clearBtn.hidden = false;
   // The list the person can adjust. A different list clears the plan.
   const sig = result.chapters.map((c) => c.title).join("\u0001");
@@ -632,7 +657,7 @@ chapterListEl.addEventListener("keydown", (e) => {
 
 /* ── ways in ────────────────────────────────────────────────────── */
 
-browse.addEventListener("click", () => file.click());
+browse.addEventListener("click", () => { if (!EDIT) file.click(); });
 /* The whole box takes a dropped file. A drag over the page shows where
    it can go; a file dropped elsewhere on the page is not opened by the
    browser in place of the page. */
@@ -647,6 +672,7 @@ upload.addEventListener("drop", async (e) => {
   upload.dataset.drag = "false";
   if (!f) return;   // dropped text goes into the box as usual
   e.preventDefault();
+  if (EDIT) { setStatus("A file cannot be added while you edit a text. Use Add a text for that.", { kind: "warn" }); return; }
   if (e.dataTransfer.files.length > 1) setStatus("Only the first file was read. Add the others one at a time.", { kind: "warn" });
   await ingestFile(f);
 });
@@ -906,6 +932,7 @@ async function ingestFile(f) {
 }
 
 saveBtn.addEventListener("click", async () => {
+  if (EDIT) { await saveEditNow(); return; }
   /* Saving within PASTE_SCAN_MS of the last keystroke would otherwise
      save against a choice the panel had not caught up with. Run the
      pending scan now so what is saved is what the panel says. */
@@ -1017,3 +1044,106 @@ function showDone(item, said) {
 
 /* The page is wired: a paste, a drop or a file is read from here on. */
 upload.dataset.ready = "true";
+
+/* ── Edit ───────────────────────────────────────────────────────── */
+
+const EDIT_HINT = "A line that starts with ## is a chapter's title. A blank line starts a new paragraph.";
+const WHY = {
+  "no-database": "This browser keeps your texts without a database, so a text cannot be edited here.",
+  unreadable: "This text could not be read back from this browser, so it cannot be edited. Reload the page and try again.",
+  unwritable: "This text has paragraphs or chapter titles that the box cannot hold as they are, so it cannot be edited here yet. Nothing was changed.",
+};
+
+function refuseEdit(msg) {
+  setStatus(msg, { kind: "bad", link: true });
+  textEl.disabled = true;
+  titleEl.disabled = true;
+  saveBtn.disabled = true;
+  upload.dataset.ready = "true";
+}
+
+async function startEdit() {
+  upload.dataset.ready = "false";
+  document.documentElement.dataset.textEdit = "true";
+  $("#add-text").textContent = "Edit text";
+  const back = $("#add-back");
+  back.href = textUrl(EDIT);
+  const cancel = $("#edit-cancel");
+  cancel.href = textUrl(EDIT);
+  cancel.hidden = false;
+  clearBtn.hidden = true;
+  browse.hidden = true;
+  file.disabled = true;
+  document.querySelector(".uploader__label").textContent = "The text";
+  $("#uploader-hint").textContent = EDIT_HINT;
+  saveBtn.textContent = "Save changes";
+  ocrPanel.hidden = true;
+  textEl.disabled = true;
+  const got = await openForEdit(EDIT);
+  if (!got.ok) {
+    refuseEdit(got.why === "gone"
+      ? (listRemoved().some((x) => x.id === EDIT)
+        ? "That text was removed, so it cannot be edited. Put it back from Removed texts on Your texts, then edit it."
+        : "That text is not in this browser, so there is nothing to edit.")
+      : WHY[got.why] || WHY.unreadable);
+    return;
+  }
+  const item = got.item;
+  back.querySelector("span").textContent = item.title;
+  const box = chaptersToBox(got.chapters);
+  if (boxLength(got.chapters) > EDIT_BOX_MAX) {
+    refuseEdit(`This text is ${nf.format(boxLength(got.chapters))} characters, and the box holds up to ${nf.format(EDIT_BOX_MAX)} when you edit. It is too long to edit here yet.`);
+    return;
+  }
+  editClean = item.clean !== false;
+  titleEl.value = item.title;
+  titleTouched = true;
+  textEl.disabled = false;
+  textEl.value = box;
+  shownValue = box;
+  editBase = { box, title: item.title };
+  textEl.focus({ preventScroll: true });
+  try { textEl.setSelectionRange(0, 0); } catch {}
+  textEl.scrollTop = 0;
+  schedulePreview(0);
+  upload.dataset.ready = "true";
+}
+
+async function saveEditNow() {
+  const fail = (msg) => { setStatus(msg, { kind: "bad" }); toast(msg, "bad"); };
+  const input = currentInput();
+  if (!hasText(input)) { fail("A text needs words. Type or paste some, or choose Cancel."); textEl.focus(); return; }
+  if (!titleEl.value.trim()) { fail("A text needs a title."); titleEl.focus(); return; }
+  saveBtn.disabled = true;
+  try {
+    let result = latest && sameInput(latest.input, input) ? latest.result : null;
+    if (!result) {
+      setStatus("Preparing the text…", { progress: -1 });
+      result = await run("compose", input);
+      latest = { input, result };
+      applyCompose(result, input);
+    }
+    const rec = result.record;
+    if (rec.truncatedFrom) throw new Error(`This text is ${nf.format(rec.truncatedFrom)} characters, and one text can hold up to ${nf.format(perText())}. Shorten it, then save again. Nothing was changed.`);
+    if (!rec.bodyLength) throw new Error("There is no text left once the formatting is taken out. Type or paste a text with words in it.");
+    setStatus("Saving…", { progress: -1 });
+    const structure = await run("structure", { token: rec.token });
+    const out = await saveEditedText(EDIT, { title: titleEl.value, structure });
+    editLeaving = true;
+    rememberSaid(out.carried ? "Saved. Your place moved with the words." : "Saved.");
+    keepStorage();
+    location.href = textUrl(EDIT);
+  } catch (e) {
+    fail((e && e.message) || `The text could not be saved. Nothing was changed.${removedRoomNote()}`);
+  } finally {
+    saveBtn.disabled = false;
+  }
+}
+
+if (EDIT) {
+  window.addEventListener("beforeunload", (e) => {
+    if (!editLeaving && editBase && (textEl.value !== editBase.box || titleEl.value !== editBase.title)) { e.preventDefault(); e.returnValue = ""; }
+  });
+  window.addEventListener("hashchange", () => location.reload());
+  startEdit();
+}

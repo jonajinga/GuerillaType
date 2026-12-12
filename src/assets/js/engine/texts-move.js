@@ -334,5 +334,9 @@ export async function recoverList() {
     if (merged.length !== mine.length) write(KEY_CUSTOM_REMOVED, merged);
   }
   if (!list.length) return 0;
+  /* Looked at again, at the last moment: the database was read in between,
+     and a list written meanwhile (a text added in another tab) is the
+     person's own order and must not be written over with this one. */
+  try { if (localStorage.getItem(KEY_CUSTOM) !== null) return 0; } catch { return 0; }
   return write(KEY_CUSTOM, list) ? list.length : 0;
 }

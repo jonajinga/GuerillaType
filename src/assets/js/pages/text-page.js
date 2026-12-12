@@ -34,12 +34,12 @@ import { icon } from "../util/icons.js";
 import { countHtml } from "../util/short-count.js";
 import { signedInAccount, readKeep, deviceOnlyTexts, TEXT_MAX_CHARS, ACCOUNT_TEXT_CHARS } from "../sync/keep-marks.js";
 import { workCard, drawSpeedByChapter, timeWords } from "./work-typing.js";
-import { nf, plural, chapterUrl } from "./texts-shared.js";
+import { nf, plural, chapterUrl, takeSaid } from "./texts-shared.js";
 import { infoOf, pagesIn, typedByChapter } from "./text-place.js";
 import {
   menuItemsHtml, openStateOf, closePanels, togglePlayForm, openRename, closeRename, commitRename,
   setExportOpen, exportOne, removeText, startOverText,
-  setMoveOpen, moveTo, moveToNew,
+  setMoveOpen, moveTo, moveToNew, editText, duplicate,
 } from "./text-more.js";
 import { folderOf } from "../engine/text-folders.js";
 
@@ -197,6 +197,14 @@ async function render() {
   if (!it) { showMissing(id); return; }
   currentId = id;
   draw(it, chapters);
+  /* Arriving from Edit or Duplicate: what was done is said, and focus is
+     on the title, so a keyboard or a screen reader starts at the top. */
+  const said = takeSaid();
+  if (said) {
+    const h = $("tp-title");
+    if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+    toast(said);
+  }
 }
 
 function draw(it, chapters) {
@@ -292,6 +300,8 @@ document.addEventListener("click", (e) => {
     case "remove": removeText(id); break;
     case "play": togglePlayForm(id, t); break;
     case "rename": openRename(id); break;
+    case "edit": editText(id); break;
+    case "duplicate": duplicate(id); break;
     case "export": setExportOpen($("tp-export").hidden, false); break;
     case "export-txt": exportOne(id, "txt"); break;
     case "export-md": exportOne(id, "md"); break;

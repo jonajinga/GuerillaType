@@ -19,14 +19,16 @@ import { listFolders, folderOf, addFolder, setFolder, cleanFolderName, FOLDERS_M
 import { saveFile } from "../util/save-file.js";
 import { toast, htmlEscape } from "../util/dom.js";
 import { confirmModal } from "../util/modal.js";
-import { TEXTS_URL, rememberRemoval } from "./texts-shared.js";
+import { duplicateText } from "../engine/text-edit.js";
+import { TEXTS_URL, rememberRemoval, rememberSaid, editUrl, textUrl } from "./texts-shared.js";
 
 const $ = (id) => document.getElementById(id);
 const moreButton = () => $("tp-more");
 const focusMore = () => { const b = moreButton(); if (b) b.focus(); };
 
 /* The menu's rows, in this order: Start over (only when a text is
-   begun), the word test, then what is done to the text itself. */
+   begun), the word test, Edit and Duplicate, then what is done to the
+   text itself (folder, title, export, remove). */
 export function menuItemsHtml(it, has, here = {}) {
   const id = it.id;
   const b = (action, label, extra = "") =>
@@ -34,8 +36,10 @@ export function menuItemsHtml(it, has, here = {}) {
   const rows = [];
   if (has) rows.push(b("start-over", "Start over"));
   rows.push(b("play", "Word test", ` aria-expanded="${here.play ? "true" : "false"}" aria-controls="tp-play"`));
-  rows.push(b("rename", "Rename"));
+  rows.push(b("edit", "Edit"));
+  rows.push(b("duplicate", "Duplicate"));
   rows.push(b("folder", "Move to folder", ` aria-expanded="${here.folder ? "true" : "false"}" aria-controls="tp-move"`));
+  rows.push(b("rename", "Rename"));
   rows.push(b("export", "Export", ` aria-expanded="${here.export ? "true" : "false"}" aria-controls="tp-export"`));
   rows.push(b("remove", "Remove"));
   return rows.join("\n");
@@ -283,4 +287,29 @@ export async function startOverText(id, onDone) {
   }
   toast(`“${it.title}” starts from the beginning.`);
   if (onDone) onDone();
+}
+
+/* ── Edit and Duplicate (release 8) ─────────────────────────────────
+   Edit opens the text in Add a text, in its box with its chapters; the
+   id rides after the #, so it reaches no server, and no title is ever
+   put in an address. Duplicate makes a second text and opens its page. */
+export function editText(id) {
+  if (!getSaved(id)) return;
+  location.href = editUrl(id);
+}
+
+let duplicating = false;
+export async function duplicate(id) {
+  if (duplicating || !getSaved(id)) return;
+  duplicating = true;
+  try {
+    const made = await duplicateText(id);
+    rememberSaid("Made a copy.");
+    location.href = textUrl(made.id);
+  } catch (e) {
+    toast((e && e.message) || notKept("The copy"), "bad");
+    focusMore();
+  } finally {
+    duplicating = false;
+  }
 }

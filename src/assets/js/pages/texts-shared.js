@@ -30,6 +30,23 @@ export function takeRemoval() {
   } catch { return ""; }
 }
 
+/* A page that did something to a text (an edit saved, a copy made) says so
+   on the text's page, where it goes next. Only the sentence, only in this
+   tab's session storage, never in an address. Read once. */
+const SAID_KEY = "tt:text-said";
+export const EDIT_PREFIX = "edit-";
+export const editUrl = (id) => `${ADD_URL}#${EDIT_PREFIX}${encodeURIComponent(String(id || ""))}`;
+export function rememberSaid(msg) {
+  try { sessionStorage.setItem(SAID_KEY, String(msg)); } catch {}
+}
+export function takeSaid() {
+  try {
+    const v = sessionStorage.getItem(SAID_KEY);
+    sessionStorage.removeItem(SAID_KEY);
+    return v || "";
+  } catch { return ""; }
+}
+
 /* A date in words, as the site writes one: "December 12, 2026". */
 export const dateWords = (d) => new Date(d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
