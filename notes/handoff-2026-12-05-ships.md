@@ -374,3 +374,16 @@ The owner, in their words: "I'm afraid I went too far with the 3D work. I want t
 21. Today's picks plan (owner, December 11): "also have an agent make the todays picks world class/best in class." The page is /today/ (src/_data/dailyPicks.js, src/assets/js/today.js, plans/content-modes.md section 6). After the reset, one Fable session audits it and writes a plan with a board and decisions, each with a recommendation; nothing built before approval. Points for the brief: what a reason to come back each day looks like (a varied daily set across the Library's kinds, a short reason each was picked, one-press start, a mark for what you typed today); picks the same for everyone, so they can be shared and compared; fits the section pages session's Library page and the card and tooltip rules; true in both builds; the word filter does not touch literature.
 
 Owner, December 11: "At 0400 12 Dec Berlin time execute and get live all remaining work." A scheduled task fires into this session at 03:00 UTC on December 12 (04:00 Berlin). From then the usage hold ends: start every item above under "Waiting for the week to reset", the cleanup list, and the held releases, and ship until all is live. Plans with boards still go to the owner before building.
+
+## December 12, 04:00 Berlin: the hold ended, all remaining work started
+
+Live: 425 to 431 (431 deploy 732811483). Sessions now working, each reports ready to the coordinator, which renumbers and ships in order:
+- back-to-2D (session_019d7yQxcFSvXYNvc1gDqauw): releases two to five, placeholders 432 to 435; release two also measures the Shop freeze (item 17).
+- Section pages (session_019d7yQwVD1RdXrWtDNdNXz5): 436, all six board decisions approved under the owner's authority.
+- Guide wiki W3 onward (session_019d7yQwyrBoww8xJFji3K8L): placeholders from 437.
+- Coach after C1 (session_019d7yR1CAvmNUcxNa8mw1Bn): from 445.
+- Motion 2 and 3 (session_019d7yQzvWbrR54J8AUKcss4): 450, 451.
+- Bundling R2 (session_019d7yQweKw7PV9TYHSSn1rt): 452; needs the whole release check at ship.
+- Help sheet holds still, and XP into Earned and missed words into Words (items 16, 18; session_019d7yQykT6Ls5NY57nyJrUe): 453.
+- Gates failing on main (session_019d7yQzX4hfBUNgRUEdsQap): 454.
+- Fable plans with boards, waiting for the owner before building: Your texts (session_019d7yQwY2Aw8YCr4zbbTgri), Shop items (session_019d7yQx2wDpe3bUeZVDhRGN), Today's picks (session_019d7yQwmhC4p2muzsoquXRR).
