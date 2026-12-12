@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 454: A Shop that does not stall (2026-12-12)
+
+The owner's report of a freeze on the Shop (then the Supply Depot), measured on December 12, 2026 at 390 by 844 with the CPU slowed four times, cold load, three runs: the longest task was 483, 474 and 535 ms on load and 310, 290 and 292 ms on opening the flags sheet, where other pages have 100 to 140 ms. Release 432 neither caused nor cured it. Placeholder number, set at ship.
+
+- `panels/depot.js`: the catalog is read once for each paint (one pass by slot, one set of owned ids, one set on sale); a closed shelf holds no cards, and its line is counted without building them; cards are made when the shelf opens; a link to an item opens its shelf first; the Keyboards and Room parts are drawn when first shown, or at load when the address asks for one; a repaint redraws only the shelves that changed. The flags sheet opens first and builds its rows in slices (12, then 20 at a time, `aria-busy` while it fills); a search of 60 rows or fewer is built at once; a bought flag's row is removed, not the list rebuilt. `depot-quarters.js` and `depot-keyboards.js` read ownership as one set; `engine/countries.js` keeps one collator and the sorted list.
+- After: load 119, 111 and 111 ms; the flags sheet 102, 100 and 115 ms; showing another part 85, 91 and 83 ms; opening a shelf, no long task.
+- check-depot G3 (new): at 390 by 844 with the CPU slowed four times, the middle of three runs of the load, the fullest shelf, each other part and the flags sheet is at most 200 ms, and a closed shelf has no card elements. Under a heavily loaded machine the load figure reached 193 to 196 ms, so a failure there on a busy machine is load first.
+
 ## Release 453: Plainer names (2026-12-12)
 
 Release five of plans/back-to-2d.md. The owner, December 11, 2026: Quarters becomes "Your room", Your cache "Your items", the Supply Depot "Shop" and the Trading Post "Trades"; Missions keeps its name. The release number is a placeholder; the coordinating session renumbers it at ship.
