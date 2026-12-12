@@ -44,8 +44,16 @@ permalink: /coach/
 </div>
 </div>
 {% infoSheet "coach-about", "About the coach", "adaptive" %}
-<p>I wrote the coach to say what stands out in your typing. It reads the stats kept in this browser and sends nothing{% if site.accounts.enabled %}, unless you ask it a question below{% endif %}. It says nothing until 10 runs are in, since less is a guess. Then it names what stands out, such as what mistakes cost you or your weakest keys, and gives one way to practice each. Press a finding to see the figures behind it.</p>
-<p>The plan for the week is made on your first visit of the week and holds until the next. Its steps tick themselves from your runs, and the plan gives no coins or points.</p>
+<p class="info-sheet__lede">The coach reads your runs and tells you what stands out. For each thing, it gives you one way to practice. It waits until you have 10 runs, because fewer would be a guess.</p>
+<dl class="you-help">
+  <div><dt>What it uses</dt><dd>Only the stats kept in this browser: your speed, your accuracy, and the keys that slow you down or go wrong. Press a finding to see the numbers behind it.</dd></div>
+  <div><dt>Your week</dt><dd>On your first visit each week, the coach makes a short plan. The steps tick themselves as you type. The plan gives no coins or points.</dd></div>
+  {%- if site.accounts.enabled %}
+  <div><dt>When you ask a question</dt><dd>Your question goes out with a summary of your stats, never the words of a run. The information button under the field shows the whole summary. To turn questions off, go to Settings, then Profile and data, then Privacy, and turn off Ask the coach.</dd></div>
+  {%- else %}
+  <div><dt>What is sent</dt><dd>Nothing. The coach works in this browser.</dd></div>
+  {%- endif %}
+</dl>
 {% endinfoSheet %}
 <script type="module" src="/assets/js/pages/coach-boot.js?v={{ cssVersion }}"></script>
 {%- if site.accounts.enabled %}
@@ -61,6 +69,10 @@ permalink: /coach/
 .coach-ask__turn{display:flex;flex-direction:column;gap:var(--space-2)}
 .coach-ask__q{align-self:flex-end;max-width:85%;margin:0;padding:.5rem .75rem;border-radius:calc(var(--radius) * 1.5);background:var(--bg-2);color:var(--fg-0);font-family:var(--font-sans);overflow-wrap:anywhere}
 .coach-ask__a{margin:0;max-width:62ch;color:var(--fg-0);font-family:var(--font-sans);line-height:1.5;overflow-wrap:anywhere}
+.coach-ask__steps{display:flex;flex-direction:column;gap:var(--space-3);margin:0;padding:0 0 0 1.5em;list-style:decimal outside;color:var(--fg-1);font-family:var(--font-sans)}
+.coach-ask__step{display:list-item;padding-left:.25em;overflow-wrap:anywhere}
+.coach-ask__step::marker{color:var(--fg-1);font-variant-numeric:tabular-nums}
+.coach-ask__step > * + *{margin-top:var(--space-2)}
 .coach-ask__sub,.coach-ask__unchecked{color:var(--fg-1)}
 .coach-ask__finding{font-weight:var(--fw-semibold)}
 .coach-ask__do{display:flex;flex-wrap:wrap;gap:var(--space-2)}
@@ -71,14 +83,16 @@ permalink: /coach/
 .coach-ask__form[hidden]{display:none}
 .coach-ask__input{flex:1 1 auto;min-width:0;min-height:44px;max-height:8rem;resize:none;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font-family:var(--font-sans);font-size:1rem}
 .coach-ask__status{margin:0;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;overflow-wrap:anywhere}
-.coach-ask__note{display:flex;flex-direction:column;align-items:flex-start;margin:0;color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200)}
-.coach-ask__sent{display:inline-flex;align-items:center;min-height:44px;color:var(--fg-1);text-decoration:underline}
+.coach-ask__note{display:flex;align-items:center;gap:var(--space-1);margin:0;color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200)}
+.coach-ask__noteText{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .coach-sent{margin:0;padding:0;list-style:none;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
 .coach-sent li{display:flex;justify-content:space-between;gap:var(--space-4);padding:8px 0;border-bottom:1px solid var(--rule-soft)}
 .coach-sent__label{min-width:0;overflow-wrap:anywhere}
 .coach-sent__value{min-width:0;text-align:right;color:var(--fg-0);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.coach-sent li.coach-sent__list{flex-direction:column;gap:var(--space-1)}
+.coach-sent__list .coach-sent__value{display:flex;flex-direction:column;gap:var(--space-1);text-align:left}
+.coach-sent__line{display:block;overflow-wrap:anywhere}
 .coach-sent__never{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);line-height:1.5}
-.coach-sent-body{display:flex;flex-direction:column;gap:var(--space-3)}
 </style>
 <script type="module" src="/assets/js/pages/coach-ask.js?v={{ cssVersion }}"></script>
 {%- endif %}

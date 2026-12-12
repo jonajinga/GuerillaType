@@ -5973,22 +5973,26 @@ function rememberResultDetails(open) {
 
 /* The sections of More about this run, in order (December 7, 2026; Missions joined them in release 350, after Earned).
    Each is a <details>; whether it opens when the card is drawn is kept
-   per section in the preference resultSections ({ id: true|false }), and
+   per section in the preference resultSections ({ id: true|false }), except
+   Coaching, which starts closed each time and is not kept, and
    a section can be hidden for good in Settings, After a run, Results card
    (cardSections, the ids hidden). */
 /* RESULT_SECTIONS: util/results-card-view.js. */
 const resultPrefs = () => ((getActive() || profile || {}).preferences) || {};
 function sectionOpen(id) {
+  /* Coaching starts closed each time, like the rest, and its open state is
+     not kept (the owner, December 12, 2026; release 430 had it open). */
+  if (id === "coaching") return false;
   const v = resultPrefs().resultSections;
   if (v && typeof v === "object" && typeof v[id] === "boolean") return v[id];
-  /* Coaching is the one section that starts open (plans/coach.md). */
-  return id === "coaching";
+  return false;
 }
 function cardSectionHidden(id) {
   const v = resultPrefs().cardSections;
   return Array.isArray(v) && v.includes(id);
 }
 function rememberSection(id, open) {
+  if (id === "coaching") return;
   if (sectionOpen(id) === !!open) return;
   updateActive((p) => {
     p.preferences = p.preferences || {};

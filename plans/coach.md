@@ -175,7 +175,7 @@ Every button is a link to the practice page that today's code already parses (`p
 
 ### Coaching on the results card
 
-The owner, December 11, 2026: "I want 'Coaching' as its own section in the results card and make sure it is nicely formatted not a wall of text." So the card gains a section, Coaching, among the sections of More about this run (`RESULT_SECTIONS`, `util/results-card-view.js`), first in the list and open when the list is opened. It replaces the single line first drawn.
+The owner, December 11, 2026: "I want 'Coaching' as its own section in the results card and make sure it is nicely formatted not a wall of text." So the card gains a section, Coaching, among the sections of More about this run (`RESULT_SECTIONS`, `util/results-card-view.js`), first in the list. It starts closed each time and is not remembered (December 12, 2026, below). It replaces the single line first drawn.
 
 - Two or three items, never more. Each is a short name, one figure, and one press: "Mistakes", "4 wpm lost", "Test at 96%".
 - The sentence behind a figure is its tooltip ("You typed at 78 wpm and scored 74."), which a screen reader hears as the figure's description. The section holds no sentence of its own.
@@ -384,3 +384,12 @@ Each with the choice recommended and the reason.
 10. **The plan and missions.** Recommended: keep them apart. A plan's step that is also a mission's task counts for the mission, as any run does; the Coach gives nothing of its own. A coach that paid coins would be followed for the coins.
 11. **The Coach on a public page or a progress link.** Recommended: never. Findings name a person's weak spots, and the progress link already shows the weakest keys by the person's own choice.
 12. **The name.** Recommended: "Coach" for the page and the row, "the coach" in sentences, "Ask the coach" for the field, matching "Ask the guide".
+
+## December 12, 2026: answers that read like a coach (release 450)
+
+The owner: "I want the coaching section of the results card to be closed by default. Also the responses to coach questions aren't coming out clearly and in plain conversational language, and they aren't formatted neatly/cleanly for easy reading. The i modal for the coach explaining it also needs to be plain conversational language and formatted better." And, on the What is sent sheet: "dont have users see this full text when they first use coach, just put it in an i modal."
+
+- **The fragments.** `paragraphs()` matched sentences with `/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g`. A point followed by a digit does not end a sentence there, so nothing matched from the start of "Your accuracy is 93.4% now." and the page showed "4% now.". The page now cuts nothing: a line break starts a paragraph, and no character is dropped (`answerLines`).
+- **The shape.** The model returns `{ opening, steps: [{ text, practice, challenge }], used }`, with 0 to 3 steps. The page draws the opening as a paragraph and the steps as a numbered list, each with at most one button; a challenge button is built by the page from the site's own list. The service shows the model 40 challenges, one ladder of each kind first, and of each ladder the tier at or just above the person's speed, so nobody at 40 wpm is offered a 90 wpm challenge. The reply keeps `answer` and `practice` for a page from before, and a reply of the old shape still draws. Earlier answers go back as history in full, so the coach does not repeat itself; the summary gains `last`, the newest run.
+- **The Coaching section** of the results card starts closed each time and is not remembered. This overrules release 430.
+- **No window before the first question.** This overrules decision 2 of section 10, "the first press shows what is sent". The first Ask sends at once. A line under the field, "Asking sends your question and a summary of your stats.", and the site's information button beside it show exactly what goes. The agreement the window kept (`askCoachAgreed`) is no longer read or written.
