@@ -55,5 +55,8 @@ export const SHOTS = [
   { name: "your-picture", url: "/you/picture/", sizes: ["phone", "computer"], steps: [["wait", 600]] },
   { name: "workbench", url: "/keyboard/", sizes: ["phone", "computer"], steps: [["waitFor", "#wb-line"], ["wait", 800], ["settle"]] },
   { name: "achievements", url: "/stats/#achievements", sizes: ["phone", "computer"], steps: [["waitFor", "#achievements-next li"], ["wait", 600]] },
+  { name: "contact", url: "/contact/", sizes: ["phone", "computer"], frame: "#contact-form", steps: [["waitFor", ".contact__topics-head"], ["click", ".glist__group:first-child .contact__topics-head"], ["wait", 400], ["settle"]] },
+  { name: "help-panel", url: "/library/", sizes: ["phone", "computer"], frame: "#help-panel", builds: "on", steps: [["click", "#help-fab-button"], ["waitFor", "#help-panel[open]"], ["wait", 600], ["settle"]] },
+  { name: "search-panel", url: "/", sizes: ["phone", "computer"], frame: "dialog.site-search", steps: [["click", "#header-search"], ["waitFor", "dialog.site-search[open] .site-search__input, dialog.site-search[open] input"], ["wait", 900], ["settle"]] },
 ];
 export const inBuild = (shot, build) => (shot.builds || "both") === "both" || shot.builds === build;
