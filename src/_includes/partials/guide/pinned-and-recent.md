@@ -37,6 +37,6 @@ Under Pinned, **Recent** lists the last 5 things you started, newest first. A lo
 
 **Share this setup**, in the same menu, makes a link to the test as you set it up and nothing about you or a run. [Sharing a run](/guide/sharing-a-run/) tells what the link carries and how it opens.
 
-### Presets
+### Presets from before
 
 The presets you saved in Settings are pins now: one opens its test and puts back the settings it saved.

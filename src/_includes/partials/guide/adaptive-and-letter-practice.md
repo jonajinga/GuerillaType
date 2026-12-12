@@ -1,6 +1,6 @@
 <h2 id="adaptive">Adaptive and letter practice</h2>
 
-Adaptive practice and letter practice are two kinds of practice that train the keys you are weakest on. Neither is a test, so neither sets a personal best.
+Adaptive practice and letter practice are two kinds of practice that train the keys you are weakest on. Neither is a test, so neither sets a personal best. [Letter practice](/practice/?mode=letters) and [Adaptive practice](/practice/?mode=adaptive) are chosen from Learn.
 
 [Adaptive practice](/practice/?mode=adaptive) reads the keys you have typed in this profile and gives you words that lean on the keys and pairs of letters you miss most. Until you have typed enough for it to judge, it draws words evenly from your word list.
 

@@ -1,4 +1,4 @@
-<h2 id="personal-bests">Personal bests</h2>
+<h2 id="test-personal-bests">Personal bests</h2>
 
 A personal best is the fastest counted test you have typed on one setup. Only a test can set one, and only when it meets a few rules, so a best always compares like with like.
 

@@ -6,7 +6,7 @@ The results card opens when a test or a run ends. It shows your speed and accura
 
 At the top, a line names the run, such as "15 seconds · English 1k". When the run set a personal best, the words **New personal best** show above it. Your speed is in large type. Under it are your accuracy, your raw speed, and the time of the run, with the time you have typed today in small text beneath. A line of coins, service points and achievements shows what the run earned, with a [supply drop](/guide/supply-drops/) when the run found one.
 
-A run you end early shows the same card. One shorter than 20 keystrokes and 5 seconds says **Too short to count**.
+A run you end early shows the same card. One with fewer than 20 keystrokes, or under 5 seconds of typing, says **Too short to count**.
 
 ### The buttons
 

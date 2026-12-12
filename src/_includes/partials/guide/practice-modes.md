@@ -27,11 +27,13 @@ A timed, word, quote, dialogue or dictionary test chosen in the mode bar is a te
 
 Practice is saved. It counts toward your stats, XP and streak. It never sets a test's personal best, and it never fails for a test's difficulty or minimums unless you add that kind of practice to them in Test rules. [Personal bests](/guide/personal-bests/) tells when a test sets one.
 
+Difficulty and the minimums in **Test rules** apply to tests only, unless you add a kind of practice to them; see [Difficulty and minimums](/guide/difficulty-and-minimums/).
+
 ### What the address remembers
 
 The address follows your choice, with the word list, punctuation and numbers, so you can bookmark a test or send it to someone and it opens the same. An address opens its test without changing your own choices. Choose a list, or switch punctuation or numbers, in Options to keep that choice. Your last mode and length are kept for your next visit.
 
-### While you type
+### What the page does while you type
 
 On a computer, everything but the text fades while you type: the header, the bar, the footer, and the buttons in the line above the text. The time, or the words left, stays in that line at half strength, and nothing moves. Move the mouse, press `Tab` to reach the buttons, pause, or end the run, and everything comes back.
 

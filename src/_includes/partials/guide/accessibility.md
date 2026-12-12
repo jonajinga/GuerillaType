@@ -20,7 +20,7 @@ You can use the site with the keyboard alone. The test takes the keyboard when y
 
 In a lesson, the screen reader is also told the lesson's keys and the fingers that type them. The typing test is built so a screen reader can follow it, and the site's own checks of it pass. Testing with real screen readers is still to come; if you use one and something gets in your way, say so through the [contact page](/contact/).
 
-### Spoken words
+### Words spoken by your browser
 
 The settings under **Spoken words** have your browser read the text aloud in a voice on your device, so nothing you type leaves it. With them on, a screen reader is told only when a test starts and ends, so two voices never talk at once.
 

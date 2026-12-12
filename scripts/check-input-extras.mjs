@@ -529,8 +529,8 @@ console.log("\nE. Settings");
   /* A row is a name and a value (plans/quiet.md, decision 3): the
      explanation is in the guide, which the settings data names. */
   const copy = await import(pathToFileURL(resolve(ROOT, "src/assets/js/util/settings-copy.js")).href);
-  const guide = readFileSync(resolve(ROOT, "src/_includes/partials/guide/test-behavior.md"), "utf8") + readFileSync(resolve(ROOT, "src/_includes/partials/guide/settings.md"), "utf8");
-  chk(defaults.hints.every((h) => h === false) && ["pref-oppositeShift", "pref-deleteOnError", "pref-britishSpelling", "pref-highlightWord"].every((id) => copy.controls[id].hint === null && copy.controls[id].guide && guide.includes(`**${copy.controls[id].label}`)),
+  const guide = ["difficulty-and-minimums", "mistakes", "settings"].map((n) => readFileSync(resolve(ROOT, `src/_includes/partials/guide/${n}.md`), "utf8")).join("\n");
+  chk(defaults.hints.every((h) => h === false) && ["pref-oppositeShift", "pref-deleteOnError", "pref-britishSpelling", "pref-highlightWord"].every((id) => copy.controls[id].hint === null && copy.controls[id].guide && (guide.includes(`**${copy.controls[id].label}`) || guide.includes(`**[${copy.controls[id].label}]`))),
     "E. none has a hint on the page: each is explained in the guide, by name");
   await sp.evaluate(() => document.getElementById("pref-oppositeShift").click());
   await sp.selectOption("#pref-deleteOnError", "word");

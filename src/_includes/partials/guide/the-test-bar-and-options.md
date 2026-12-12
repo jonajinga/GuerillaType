@@ -31,10 +31,10 @@ A text that has no modes to choose, such as a lesson, a drill, a book or a text 
 
 A row that has no use for the test you chose is not shown. A quote, for example, has no word list.
 
-### Auto-advance
+### Going straight to the next test
 
 With **Auto-advance** on, a run that ends goes straight into the next one with new text, and a tap or a key starts it. It is a separate switch for each kind of test, and all are off at first. `Esc` or **End test** still shows your results. [Settings, After a run](/settings/after-a-run/#pref-autoAdvance-time) has one switch for each kind.
 
 ### Restart, Pause and End test
 
-Restart, Pause and End test are buttons too. On a computer, Pause and End test are in the line above the text while you type; on a phone they are in the header. [Restart keys](/guide/restart-keys/) has the keys.
+**Settings** is in You's menu, or the Menu on a phone, and opens over the test, leaving it as it was. Restart, Pause and End test are buttons too. On a computer, Pause and End test are in the line above the text while you type; on a phone they are in the header. [Restart keys](/guide/restart-keys/) has the keys.

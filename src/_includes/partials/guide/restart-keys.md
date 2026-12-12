@@ -20,6 +20,6 @@ In a book, a poem, or one of your texts, `Tab` takes the cursor back to the star
 
 A restart picks another quote of your length. With **Repeat quotes** on in [Settings](/settings/typing-test/#pref-repeatQuotes), a restart in the middle of a quote brings the same quote back as a fresh try. Before the first key, and once the quote is finished, a restart still moves on. See [Quote test](/guide/quote-test/).
 
-### After a run
+### On the results card
 
 On the results card, `Enter` presses the first button, such as **Next test**. **Repeat** types the same words again. [The results card](/guide/the-results-card/) lists the buttons.

@@ -13,6 +13,6 @@ This is advice about your body, not about the site: how to sit, where to put the
 
 Pain in the wrists, forearms or fingers usually means bent wrists, raised shoulders, or too long without a break. Stop, stretch, fix the chair or the screen, and come back. Pain that returns the next day, or lasts more than a few hours, is worth a visit to a doctor.
 
-### Breaks
+### When to take a break
 
 Take breaks. Every twenty minutes, look at something twenty feet away for twenty seconds. Every hour, stand up and walk for a minute.
