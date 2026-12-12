@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 432: The Supply Depot sells, and Your cache keeps (2026-12-11)
+## Release 432: The Supply Depot sells, and Your cache keeps (2026-12-12)
 
 Release two of plans/back-to-2d.md. The owner, December 11, 2026: "I don't want what someone owns to be shown in the supply depot." The one exception is the owner's own: the try-on picture still wears what the person wears. Placeholder number, set at ship.
 
