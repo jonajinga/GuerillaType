@@ -1258,7 +1258,10 @@ const relayParam = duelParam || groupRaceParam || bracketParam ? null : params.g
 const openParam = duelParam || groupRaceParam || bracketParam || relayParam ? null : params.get("open");
 /* The duel of the day (release 418): /practice/?dailyduel=1. */
 const dailyDuelParam = duelParam || groupRaceParam || bracketParam || relayParam || openParam ? null : params.get("dailyduel");
-const rankedParam = params.get("ranked") || (duelParam ? "duel" : groupRaceParam ? "grouprace" : bracketParam ? "bracket" : relayParam ? "relay" : openParam ? "open" : dailyDuelParam ? "dailyduel" : null);
+/* A live duel (release 503, L2): /practice/?live=<code>, run by
+   pages/live-run.js, which is imported only when the address asks for it. */
+const liveParam = duelParam || groupRaceParam || bracketParam || relayParam || openParam || dailyDuelParam ? null : params.get("live");
+const rankedParam = params.get("ranked") || (duelParam ? "duel" : groupRaceParam ? "grouprace" : bracketParam ? "bracket" : relayParam ? "relay" : openParam ? "open" : dailyDuelParam ? "dailyduel" : liveParam ? "live" : null);
 let ranked = null;
 let rankedTried = false;
 async function loadRanked() {
@@ -1271,6 +1274,7 @@ async function loadRanked() {
     else if (relayParam) ranked = (await import("./duel-run.js")).createRelayRun({ id: relayParam, stage, hintEl });
     else if (openParam) ranked = (await import("./duel-run.js")).createOpenDuelRun({ id: openParam, stage, hintEl });
     else if (dailyDuelParam) ranked = (await import("./duel-run.js")).createDailyDuelRun({ id: dailyDuelParam, stage, hintEl });
+    else if (liveParam) ranked = (await import("./live-run.js")).createLiveRun({ id: liveParam, stage, hintEl });
     else ranked = (await import("./ranked-run.js")).createRankedRun({ board: rankedParam, stage, hintEl });
     if (ranked) ranked.applyState(state);
   } catch (err) {
@@ -3854,6 +3858,8 @@ function startEngine(target) {
     if (duelGhost && engine.renderer) {
       paceCaret = new PaceCaret(engine, duelGhost.wpm, cursorLook(pacePrefs, paceProfile.settings).pace, duelGhost.charsAt);
       paceCaret.duel = duelGhost.from;
+      /* A live duel puts the other person's picture on their cursor. */
+      if (typeof duelGhost.decorate === "function") duelGhost.decorate(paceCaret.el);
     } else if (trainPace && engine.renderer) paceCaret = new PaceCaret(engine, trainPace.wpm, cursorLook(pacePrefs, paceProfile.settings).pace, trainPace.charsAt);
     else if (paceWpm > 0 && engine.renderer) paceCaret = new PaceCaret(engine, paceWpm, cursorLook(pacePrefs, paceProfile.settings).pace);
     window.__ttPaceCaret = paceCaret;
@@ -6605,7 +6611,7 @@ function renderResults(r) {
      of your words. Its sheet (social/duel-sheet.js) is loaded when it is
      pressed. */
   const duelBase = !r.failed && !r._notSaved && !!document.querySelector('meta[name="gt-api"]')
-    && !rankedParam && !ranked && !duelParam && !openParam && !dailyDuelParam && !groupRaceParam && !bracketParam && !relayParam
+    && !rankedParam && !ranked && !duelParam && !openParam && !liveParam && !dailyDuelParam && !groupRaceParam && !bracketParam && !relayParam
     && plain && plainTest()
     && params.get("dictation") !== "1" && params.get("endurance") !== "1" && !params.has("daily") && params.get("hour") !== "1"
     && !state._dailyText && !state._hourText && !state._wordPractice && !state.customId && state.mode !== "custom";
@@ -8240,7 +8246,7 @@ function addressFor() {
    it. A duel is one run between two people, and is not kept, nor is a
    bracket's duel or a relay's part (release 68). */
 function pinTarget() {
-  if (duelParam || bracketParam || relayParam || openParam || dailyDuelParam) return null;
+  if (duelParam || bracketParam || relayParam || openParam || dailyDuelParam || liveParam) return null;
   /* The daily text (release 59): its own address, which brings the day's
      words back, and its name. */
   if (state._dailyText && params.has("daily")) return { url: "/practice/" + location.search, label: state._dailyLabel || "Daily text" };

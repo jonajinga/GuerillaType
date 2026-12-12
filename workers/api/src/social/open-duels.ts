@@ -180,7 +180,11 @@ export async function make(request: Request, env: Env, ctx: ExecutionContext): P
      can be made from: the frozen quote, whatever the seed. */
   const quoteRun = !typed && raw.log !== undefined;
   if (quoteRun && !isQuoteBoard(raw.board)) throw badWords();
-  const live = await env.DB.prepare(`SELECT COUNT(*) AS n FROM open_duels WHERE maker_id = ? AND ends_at > ? AND standing = 0`).bind(user.id, nowIso()).first<{ n: number }>();
+  /* A duel its maker has not typed counts for 15 minutes, as long as a lobby with one person in it stays open: a live race's
+     duel (live/routes.ts, release 503) is made with no run, and one
+     whose lobby closed must not hold a place for a week. */
+  const live = await env.DB.prepare(`SELECT COUNT(*) AS n FROM open_duels WHERE maker_id = ? AND ends_at > ? AND standing = 0 AND (maker_at IS NOT NULL OR created_at > ?)`)
+    .bind(user.id, nowIso(), isoIn(-15 * 60_000)).first<{ n: number }>();
   if ((live?.n ?? 0) >= MAX_OPEN) throw new HttpError(409, "too_many", `You can have ${MAX_OPEN} open duels at a time.`);
   /* The run just typed (D5): replayed against the text the numbers
      build, and kept as the maker's run, so the duel is made already
@@ -519,7 +523,11 @@ export async function pass(request: Request, env: Env, ctx: ExecutionContext, co
     `SELECT r.wpm, r.acc, r.at, l.log FROM open_duel_runs r JOIN open_duel_run_logs l ON l.code = r.code AND l.user_id = r.user_id WHERE r.code = ? AND r.user_id = ?`,
   ).bind(d.code, user.id).first<{ wpm: number; acc: number; at: string; log: string }>();
   if (!mine) throw new HttpError(404, "not_passable", "Only a run that was counted can be passed on.");
-  const live = await env.DB.prepare(`SELECT COUNT(*) AS n FROM open_duels WHERE maker_id = ? AND ends_at > ? AND standing = 0`).bind(user.id, nowIso()).first<{ n: number }>();
+  /* A duel its maker has not typed counts for 15 minutes, as long as a lobby with one person in it stays open: a live race's
+     duel (live/routes.ts, release 503) is made with no run, and one
+     whose lobby closed must not hold a place for a week. */
+  const live = await env.DB.prepare(`SELECT COUNT(*) AS n FROM open_duels WHERE maker_id = ? AND ends_at > ? AND standing = 0 AND (maker_at IS NOT NULL OR created_at > ?)`)
+    .bind(user.id, nowIso(), isoIn(-15 * 60_000)).first<{ n: number }>();
   if ((live?.n ?? 0) >= MAX_OPEN) throw new HttpError(409, "too_many", `You can have ${MAX_OPEN} open duels at a time.`);
   const ends = isoIn(OPEN_DAYS * DAY_MS);
   for (let i = 0; i < 5; i++) {
