@@ -26,7 +26,7 @@ The third release of plans/motion.md: the browser's cross-document view transiti
 - A line in the head ends the fade on the first key or press, and never starts one away from a test that is running.
 - Where the browser has no cross-document transitions the page changes as before. There is no fallback script.
 - `check-motion` part C: the rule obeys the switch; a page change is a transition of at most 250 ms; none with motion off; a key on arrival reaches the test; none away from a running test; no layout shift. Its first-frame cost is reported and is judged only once a budget from a real device is given.
-- **Not cleared to ship until a real phone is timed** (plans/motion.md, section 1): this container holds every top-level transition about 300 ms whatever the page.
+- Shipped without a reading from a real phone, by the owner's decision of December 12, 2026 ("Just get it live, I'll test it then"). What is known (plans/motion.md, section 1): this container holds every top-level transition about 300 ms whatever the page, which is believed to be the container's drawing and is not proven. If a phone shows the same, the Motion switch turns the fade off, and the first-frame cost is part C7 of the motion gate.
 
 ## Release 450: One feel (2026-12-12)
 
