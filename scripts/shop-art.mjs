@@ -4,10 +4,13 @@
 //   src/assets/js/shop-art/*.js   the drawing code itself (the kit and each
 //                                 kind's drawings), comments taken out, loaded
 //                                 only by a page that shows a portrait
-//   lib/og/shop-art.js            every portrait as it is drawn, at 24 px and
+//   art/shop/drawn.js             every portrait as it is drawn, at 24 px and
 //                                 on the 48 grid (96 and 112 px show that grid
 //                                 larger), with the body and rim it declares;
-//                                 scripts/check-shop-art.mjs reads it
+//                                 scripts/check-shop-art.mjs reads it. It is
+//                                 kept in art/, which is never served: the
+//                                 build copies all of lib/og into the site, and
+//                                 no page uses this file
 //
 // Run: node scripts/shop-art.mjs (or --check, which exits 1 when a file is
 // stale; scripts/check-shop-art.mjs holds the same). A keyboard made with a
@@ -27,7 +30,7 @@ import { portrait as picturePortrait, PICTURE_IDS } from "../art/shop/picture.mj
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ART = join(ROOT, "art/shop");
 export const OUT_DIR = join(ROOT, "src/assets/js/shop-art");
-export const OUT = join(ROOT, "lib/og/shop-art.js");
+export const OUT = join(ROOT, "art/shop/drawn.js");
 
 const TOKENS = "../quarters/art/art-tokens.js";
 /* [source under art/shop, file in the site, [[import as written, as it is in the site]]] */

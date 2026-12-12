@@ -6,7 +6,7 @@
    moved to a portrait to it.
 
    Node, always:
-     A. Fresh. lib/og/shop-art.js and the site's drawing code
+     A. Fresh. art/shop/drawn.js and the site's drawing code
         (src/assets/js/shop-art) are what scripts/shop-art.mjs writes from
         art/shop. A stale file fails.
      B. Every item has its portrait. Each id the catalogs sell or award
@@ -67,7 +67,7 @@ const few = (list) => (list.length ? `${list.length}: ${list.slice(0, process.en
 console.log("## A. Fresh");
 const stale = Object.entries(expected()).filter(([p, t]) => !existsSync(p) || readFileSync(p, "utf8") !== t).map(([p]) => p.replace(ROOT + "/", ""));
 chk(stale.length === 0, "the generated files are what scripts/shop-art.mjs writes from art/shop (run it again if not)", stale.join(", "));
-const { SHOP_ART } = await import("../lib/og/shop-art.js");
+const { SHOP_ART } = await import("../art/shop/drawn.js");
 /* The rule's own drawing is held to the node checks as every portrait is, under a name of its own; it stands on no shelf, since what tells two country flags apart is the picture each lays on. */
 const RULE = "flag-cc (the rule)";
 const ruleArt = countryFlag(`${FLAG_DIR}xx.svg`);
