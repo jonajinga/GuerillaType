@@ -243,7 +243,7 @@ console.log("\nG. defaults");
   chk(includesIt("src/_includes/partials/practice/shell/modifiers.njk"), "and so does the dialog");
   chk(M.MODIFIER_GROUPS.length === 6 && M.MODIFIER_GROUPS.every((g) => g.title && g.tests) && M.MODIFIER_GROUPS.filter((g) => g.footnote).map((g) => g.kind).join() === "motion" && /^Warning: /.test(M.MODIFIER_GROUPS.find((g) => g.kind === "motion").footnote),
     "six groups, as data, and only Motion keeps a footnote: its warning");
-  chk(/for m in g\.items[\s\S]{0,80}\{\{ m\.hint \}\}/.test(read("src/_includes/partials/guide/test-modifiers.md")), "the guide prints every modifier's hint in a loop");
+  chk(/for m in g\.items[\s\S]{0,80}\{\{ m\.hint \}\}/.test(pageSource("src/guide.md")), "the guide prints every modifier's hint in a loop");
   chk(/"modifiers":\s*"node scripts\/check-modifiers\.mjs"/.test(read("package.json")), "npm run modifiers runs this gate");
   chk(/\/settings\/#modifiers/.test(read("src/_data/searchPages.js")), "site search finds the modifiers");
   chk(/## .*[Mm]odifiers/.test(pageSource("src/guide.md")), "the guide has a section on them");

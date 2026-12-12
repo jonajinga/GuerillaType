@@ -290,6 +290,12 @@ const BOTH_BUILDS = ["early-paint", "coach", "equal-height", "ribbons", "workben
      a picture shows the page of the build it was made from, so each build
      compares its own fingerprints. */
   "guide-media",
+  /* Which of the site's features an article of the guide covers, from the
+     source (plans/guide-wiki.md, 4.2): the keys differ by build. */
+  "guide-coverage",
+  /* The questions the guide must answer (4.3): the build with accounts holds
+     the index; the other build says so and passes. */
+  "guide-questions",
   /* The results card holds still when late answers come (state F of
      practice-shift): the answers come only with accounts. */
   "practice-shift",
@@ -426,7 +432,8 @@ function gatesFor(files) {
       for (const g of ["word-filter", "word-lists", "quotes", "idioms", "poetry", "parables", "book-chapters", "typeable-census", "og-images"]) add(g, f);
     }
     if (/^(src\/assets\/support\/|src\/support[^/]*\.njk$|src\/_data\/support\.js$|src\/_includes\/partials\/support-banner\.njk$|scripts\/lib\/tree-mirror\.mjs$)/.test(f)) add("support", f);
-    if (/^(scripts\/lib\/guide\/|scripts\/guide-shots\.mjs|src\/assets\/guide\/|src\/assets\/css\/partials\/pages\/guide-(?:media|wiki)\.css|src\/assets\/js\/guide-(?:tabs|find)\.js|src\/guide-[a-z-]+-data\.njk|src\/_includes\/partials\/guide\/|src\/guide(?:-[a-z-]+)?\.(?:md|11tydata\.js)|src\/_data\/guideWiki\.js)/.test(f)) add("guide-media", f);
+    if (/^(scripts\/lib\/guide\/|scripts\/guide-shots\.mjs|src\/assets\/guide\/|src\/assets\/css\/partials\/pages\/guide-(?:media|wiki)\.css|src\/assets\/js\/guide-(?:tabs|find)\.js|src\/guide-[a-z-]+-data\.njk|src\/_includes\/partials\/guide\/|src\/guide(?:-[a-z-]+)?\.(?:md|11tydata\.js)|src\/_data\/guideWiki\.js)/.test(f)) for (const g of ["guide-media", "guide-coverage", "guide-questions"]) add(g, f);
+    if (/^(scripts\/lib\/guide-index\.mjs|scripts\/guide-index\.mjs|src\/assets\/js\/help\/terms\.js|src\/_data\/searchSynonyms\.js)/.test(f)) add("guide-questions", f);
     /* The front page's table of old addresses, the ids it holds, and the sheets' addresses. */
     if (/^(src\/guide(?:-front)?\.md|src\/_data\/guideWiki\.js|scripts\/lib\/(?:guide\/addresses|guide-sheets)\.mjs|src\/guide-(?:find|articles)-data\.njk|src\/assets\/js\/guide-find\.js)/.test(f)) for (const g of ["anchors", "info-sheets", "guide", "tour"]) add(g, f);
     if (/\.(njk|md|html)$/.test(f) || /^src\/.*copy/.test(f)) add("voice", f);

@@ -1,6 +1,9 @@
 /* The guide as a set of pages (plans/guide-wiki.md, sections 2 and 5):
    twelve topics, and under them one article for each part of the guide.
 
+   The map itself, topics, groups and articles, is one file a topic in
+   scripts/lib/guide/map/.
+
    The parts in src/_includes/partials/guide/ stay the one source of the
    words. /guide/ still includes every one of them, in page order
    (src/guide.md); an article page (src/guide-article.md) includes one,
@@ -33,78 +36,68 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { forThisBuild, headingsOf, slugify, accountsOn } from "../../scripts/lib/guide/heads.mjs";
 import games from "./games.js";
+import MAP from "../../scripts/lib/guide/map/index.mjs";
 
+const KEPT = JSON.parse(readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "scripts", "lib", "anchors", "guide-articles.json"), "utf8"));
 const PARTS = resolve(dirname(fileURLToPath(import.meta.url)), "..", "_includes", "partials", "guide");
 
-/* [slug, part file (the slug and ".md" when left out), title (the part's
-   own first heading when left out), accounts] */
-const a = (slug, part, title, accounts) => ({ slug, part: part || `${slug}.md`, title, accounts: !!accounts });
+/* The map is one file a topic (scripts/lib/guide/map/<topic-id>.mjs, listed in
+   map/index.mjs). An article entry is
+     { slug, title, part? ("<slug>.md" when left out), accounts?, summary?,
+       asks?: [phrases a person would type], covers?: [feature keys],
+       also?: [slugs], open?: [{ label, href }] }
+   `asks` and `summary` go to Ask the guide's index, `covers` to
+   scripts/check-guide-coverage.mjs, `also` to the See also list at the foot
+   of the article, and `open` to the way in under its opening paragraph. */
+const TOPICS = MAP;
 
-const TOPICS = [
-  { id: "start-here", title: "Start here", line: "The first ten minutes, and what the site is.", groups: [
-    { title: "First steps", articles: [a("quick-start", 0, "Quick start"), a("new-to-touch-typing", 0, "New to touch typing"), a("where-to-go-next", 0, "Where to go next")] },
-    { title: "About the site", articles: [a("about", 0, "About this site")] },
-  ] },
-  { id: "typing-tests", title: "Typing tests", line: "The test on the first page, and what follows a run.", groups: [
-    { title: "The test", articles: [a("practice-modes", 0, "Practice modes"), a("sharing-a-run", 0, "Sharing a run"), a("tags-pins-and-favorites", "tags-presets-and-favorites.md", "Tags, pins and favorites")] },
-  ] },
-  { id: "rules-and-modifiers", title: "Rules and modifiers", line: "How strict a test is, and the twists you can add to it.", groups: [
-    { title: "Rules and modifiers", articles: [a("test-behavior", 0, "Test behavior"), a("test-modifiers", 0, "Test modifiers")] },
-  ] },
-  { id: "more-ways-to-practice", title: "More ways to practice", line: "Every mode beyond the plain test.", groups: [
-    { title: "Modes", articles: [a("dictation", 0, "Dictation"), a("dispatcher", 0, "Dispatcher"), a("more-modes", 0, "More modes"), a("endless-runs", 0, "Endless runs"), a("endurance", 0, "Endurance")] },
-  ] },
-  { id: "lessons-drills-and-challenges", title: "Lessons, drills, and challenges", line: "The course, and the short work around it.", groups: [
-    { title: "Learn", articles: [a("lessons", 0, "Lessons"), a("drills", 0, "Drills"), a("challenges", 0, "Challenges")] },
-  ] },
-  { id: "games", title: "Games", line: "The typing games, and why they are here.", groups: [
-    { title: "Games", articles: [a("games", 0, "Games")] },
-  ] },
-  { id: "library-and-reading", title: "Library and reading", line: "Books and every other text to type or read.", groups: [
-    { title: "Long texts", articles: [a("library", 0, "Library"), a("plays", 0, "Plays"), a("short-stories", 0, "Short stories"), a("speeches", 0, "Speeches"), a("wikipedia", 0, "Wikipedia"), a("1911-encyclopedia", "encyclopedia.md", "The 1911 encyclopedia")] },
-    { title: "Short texts", articles: [a("quotes-idioms-parables-and-poems", 0, "Quotes, idioms, parables, and poems"), a("songs", 0, "Songs"), a("rhymes-and-tongue-twisters", 0, "Rhymes and tongue twisters"), a("self-talk", 0, "Self-talk"), a("facts", 0, "Facts")] },
-    { title: "Reading", articles: [a("reading", 0, "Reading")] },
-    { title: "Your own", articles: [a("your-texts", 0, "Your texts"), a("completion-tracking-and-reset", 0, "Completion tracking and reset")] },
-  ] },
-  { id: "progress-and-rewards", title: "Progress and rewards", line: "What practice earns, and where it shows.", groups: [
-    { title: "Levels", articles: [a("xp-and-levels", 0, "XP and levels"), a("service", 0, "Service")] },
-    { title: "Missions and coins", articles: [a("missions", 0, "Missions"), a("guerillacoin", "supply-depot.md", "GuerillaCoin")] },
-  ] },
-  { id: "stats", title: "Stats", line: "Every report on the Stats page, and how to read it.", groups: [
-    { title: "Stats", articles: [a("stats", 0, "Stats")] },
-  ] },
-  { id: "settings", title: "Settings", line: "Every setting, group by group.", groups: [
-    { title: "Settings", articles: [a("settings", 0, "Settings")] },
-  ] },
-  { id: "compete-and-people", title: "Compete and people", accounts: true, line: "Boards, duels, friends, and camps.", groups: [
-    { title: "Accounts", articles: [a("accounts", "accounts-leaderboards-and-public-profiles.md", "Accounts, leaderboards and public profiles", true)] },
-  ] },
-  { id: "your-data-and-help", title: "Your data and help", line: "Profiles, privacy, devices, and where to ask.", groups: [
-    { title: "Your data", articles: [a("profiles", 0, "Profiles"), a("privacy", 0, "Privacy")] },
-    { title: "Devices", articles: [a("mobile", 0, "Mobile"), a("offline-and-installing", 0, "Offline and installing"), a("fullscreen", 0, "Fullscreen")] },
-    { title: "Finding things", articles: [a("search", 0, "Search"), a("keyboard-shortcuts", 0, "Keyboard shortcuts")] },
-    { title: "Help", articles: [a("contact-and-suggestions", 0, "Contact and suggestions"), a("ask-the-guide", 0, "Ask the guide", true), a("troubleshooting", 0, "Troubleshooting"), a("faq", 0, "Questions and answers")] },
-  ] },
-];
-
-/* ---- every part, once */
+/* ---- every part, once, and every field well formed */
 {
   const files = readdirSync(PARTS).filter((f) => f.endsWith(".md")).sort();
   const seen = new Map();
-  for (const t of TOPICS) for (const g of t.groups) for (const x of g.articles) {
-    if (!existsSync(resolve(PARTS, x.part))) throw new Error(`guideWiki: the article "${x.slug}" names ${x.part}, which is not in partials/guide/`);
-    if (seen.has(x.part)) throw new Error(`guideWiki: ${x.part} is named twice, by "${seen.get(x.part)}" and "${x.slug}"`);
-    seen.set(x.part, x.slug);
+  const slugs = new Set();
+  const here = (t, x) => `guideWiki: the article "${x.slug}" (map/${t.id}.mjs)`;
+  const ids = new Set();
+  for (const t of TOPICS) {
+    if (ids.has(t.id)) throw new Error(`guideWiki: the topic "${t.id}" is in the map twice`);
+    ids.add(t.id);
+    for (const g of t.groups) for (const x of g.articles) {
+      if (!x.slug || !/^[a-z0-9-]+$/.test(x.slug)) throw new Error(`guideWiki: map/${t.id}.mjs has an article with the slug ${JSON.stringify(x.slug)}; a slug is lower case words joined by hyphens`);
+      if (!x.title) throw new Error(`${here(t, x)} has no title`);
+      x.part = x.part || `${x.slug}.md`;
+      x.accounts = !!x.accounts;
+      if (!existsSync(resolve(PARTS, x.part))) throw new Error(`${here(t, x)} names ${x.part}, which is not in partials/guide/`);
+      if (seen.has(x.part)) throw new Error(`guideWiki: ${x.part} is named twice, by "${seen.get(x.part)}" and "${x.slug}"`);
+      seen.set(x.part, x.slug);
+      if (Object.hasOwn(KEPT.moved || {}, x.slug)) throw new Error(`${here(t, x)}: "${x.slug}" is a key of "moved" in scripts/lib/anchors/guide-articles.json, so it was an address that now leads elsewhere; choose another slug`);
+      if (slugs.has(x.slug)) throw new Error(`guideWiki: the address /guide/${x.slug}/ is used twice`);
+      slugs.add(x.slug);
+    }
   }
   const loose = files.filter((f) => !seen.has(f));
-  if (loose.length) throw new Error(`guideWiki: ${loose.join(", ")} in partials/guide/ ${loose.length === 1 ? "is" : "are"} in no article; add ${loose.length === 1 ? "it" : "them"} to src/_data/guideWiki.js`);
-  const slugs = new Set();
+  if (loose.length) throw new Error(`guideWiki: ${loose.join(", ")} in partials/guide/ ${loose.length === 1 ? "is" : "are"} in no article; add ${loose.length === 1 ? "it" : "them"} to its topic's file in scripts/lib/guide/map/`);
+  const reserved = ["topics", "a-z", "all"];
+  for (const s of slugs) if (reserved.includes(s)) throw new Error(`guideWiki: "${s}" is an address of the guide's own pages`);
+  const strings = (x, t, key) => {
+    const v = x[key];
+    if (v === undefined) return;
+    if (!Array.isArray(v) || v.some((e) => typeof e !== "string" || !e.trim())) throw new Error(`${here(t, x)}: \`${key}\` must be an array of non-empty strings`);
+  };
   for (const t of TOPICS) for (const g of t.groups) for (const x of g.articles) {
-    if (slugs.has(x.slug)) throw new Error(`guideWiki: the address /guide/${x.slug}/ is used twice`);
-    slugs.add(x.slug);
+    for (const key of ["asks", "covers", "also"]) strings(x, t, key);
+    if (x.summary !== undefined && (typeof x.summary !== "string" || !x.summary.trim())) throw new Error(`${here(t, x)}: \`summary\` must be a non-empty string`);
+    for (const y of x.also || []) {
+      if (!slugs.has(y)) throw new Error(`${here(t, x)}: \`also\` names "${y}", which is no article`);
+      if (y === x.slug) throw new Error(`${here(t, x)}: \`also\` names the article itself`);
+    }
+    if (x.open !== undefined) {
+      if (!Array.isArray(x.open) || !x.open.length) throw new Error(`${here(t, x)}: \`open\` must be a list of { label, href }`);
+      for (const o of x.open) {
+        if (!o || typeof o.label !== "string" || !o.label.trim()) throw new Error(`${here(t, x)}: an \`open\` entry has no label`);
+        if (typeof o.href !== "string" || !/^\/(?!\/)[^\s"'<>]*$/.test(o.href)) throw new Error(`${here(t, x)}: the \`open\` href ${JSON.stringify(o.href)} is not a path on this site (it starts with a single "/")`);
+      }
+    }
   }
-  const reserved = ["topics", "a-z"];
-  for (const s of slugs) if (reserved.includes(s)) throw new Error(`guideWiki: "${s}" is an address of the topics pages`);
 }
 
 const accounts = accountsOn();
@@ -180,6 +173,11 @@ for (const t of TOPICS) {
         slug: x.slug, title: x.title, part: x.part, url,
         topic: { id: t.id, title: t.title, url: topic.url },
         group: g.title,
+        summary: x.summary || "",
+        asks: x.asks || [],
+        covers: x.covers || [],
+        also: x.also || [],
+        open: x.open || [],
         first: first.anchor,
         sections: inner.length,
         ids: [...new Set(ids)],
@@ -203,6 +201,20 @@ for (const t of TOPICS) {
 
 /* The other articles of an article's topic, in the topic's order: what
    the page offers after its words. */
+/* See also: an article's own `also`, in order, then the articles that name
+   it, in map order; no repeats, only articles of this build, eight at most.
+   When there is one, it takes the place of "More in <topic>". */
+{
+  const by = new Map(articles.map((x) => [x.slug, x]));
+  for (const x of articles) {
+    const list = [];
+    const add = (y) => { if (y && y !== x && !list.includes(y)) list.push(y); };
+    for (const s of x.also) add(by.get(s));
+    for (const y of articles) if (y.also.includes(x.slug)) add(y);
+    x.seeAlso = list.slice(0, 8).map((y) => ({ title: y.title, url: y.url }));
+  }
+}
+
 for (const t of topics) for (const x of t.articles) x.more = t.articles.filter((y) => y !== x).map((y) => ({ title: y.title, url: y.url }));
 
 /* The A to Z: a leading "The ", "A " or "An " is passed over, and a

@@ -16,7 +16,12 @@
      nothing is read from the guide's front page, its topics, its A to Z
      or /guide/all/ (the last holds every article's words a second
      time); no email address is in it; it is under
-     1.2 MB; and a set of fixed questions finds the page that answers
+     its ceiling, with the passages' texts in files beside it, each of the
+     index's own build; an article's asks are terms of every one of its passages; a tab's
+     panel is read under its heading and the tab's name, and not with the
+     name in its text; a table's rows are read with their headers; the words of
+     the search plan's table of other words are terms of the passages that
+     have the site's word (plans/guide-wiki.md, 4.1); and a set of fixed questions finds the page that answers
      each in the top three (a guard for the keyword scoring).
 
    Browser half, with BASE_URL (the account service is stood in for):
@@ -64,8 +69,14 @@
 import { existsSync, readFileSync, statSync, readdirSync } from "node:fs";
 import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { fold, slugify, rank, ALLOWED_PAGES } from "../src/assets/js/help/terms.js";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { fold, slugify, rank, termsOf, ALLOWED_PAGES } from "../src/assets/js/help/terms.js";
+import { passagesOf, joinIndex, PER } from "./lib/guide-index.mjs";
+/* The ceilings of the index in parts: the index a question reads, and one
+   file of texts. Set at what the split needs and a little room (the
+   coordinating session, December 12, 2026); the guide may grow under them. */
+const INDEX_CEILING = 640 * 1024, PART_CEILING = 100 * 1024;
+import synonyms from "../src/_data/searchSynonyms.js";
 import { low } from "../src/assets/js/search-core.js";
 import { parse } from "./lib/command-index.mjs";
 import { FAQ } from "../src/assets/js/help/faq.js";
@@ -114,13 +125,27 @@ const INDEX = join(SITE, "data", "guide", "index.json");
 console.log(`\n## The index (accounts ${accounts ? "on" : "off"})`);
 let index = null;
 if (!accounts) {
-  chk(!existsSync(INDEX), "the build without accounts has no index");
+  chk(!existsSync(INDEX) && !(existsSync(dirname(INDEX)) && readdirSync(dirname(INDEX)).some((f) => /^text-\d+\.json$/.test(f))), "the build without accounts has no index and no file of texts");
 } else {
   chk(existsSync(INDEX), "the build with accounts has /data/guide/index.json");
   if (existsSync(INDEX)) {
     const size = statSync(INDEX).size;
-    chk(size < 1.2 * 1024 * 1024, `it is under 1.2 MB (${Math.round(size / 1024)} KB)`);
-    index = JSON.parse(readFileSync(INDEX, "utf8"));
+    chk(size < INDEX_CEILING, `it is under ${Math.round(INDEX_CEILING / 1024)} KB (${Math.round(size / 1024)} KB)`);
+    const bare = JSON.parse(readFileSync(INDEX, "utf8"));
+    /* The index in parts: the passages' texts are in files beside the
+       index, PER passages to a file, each of the index's own build, and
+       none is large. The checks below read the index with its texts put
+       back (joinIndex), as the account service reads the ones it needs. */
+    const partFile = (n) => join(dirname(INDEX), `text-${n}.json`);
+    const count = Math.ceil(bare.passages.length / PER);
+    const files = readdirSync(dirname(INDEX)).filter((f) => /^text-\d+\.json$/.test(f));
+    const sizes = files.map((f) => statSync(join(dirname(INDEX), f)).size);
+    chk(bare.per === PER && bare.passages.every((x) => !("text" in x)) && files.length === count && Array.from({ length: count }, (_, n) => existsSync(partFile(n))).every(Boolean),
+      `the passages' texts are in ${count} files beside it, ${PER} passages to a file, and none is in the index`, `${files.length} files, per ${bare.per}`);
+    chk(sizes.every((b) => b < PART_CEILING), `each file of texts is under ${Math.round(PART_CEILING / 1024)} KB (the largest is ${Math.round(Math.max(0, ...sizes) / 1024)} KB, all ${Math.round(sizes.reduce((a, b) => a + b, 0) / 1024)} KB)`);
+    try { index = joinIndex(bare, (n) => (existsSync(partFile(n)) ? JSON.parse(readFileSync(partFile(n), "utf8")) : null)); }
+    catch (e) { chk(false, "every file of texts is of the index's own build, a text for each passage", e.message); index = { ...bare, passages: bare.passages.map((x) => ({ ...x, text: "" })) }; }
+    chk(index.passages.every((x) => typeof x.text === "string" && x.text.length > 0), "and every passage has its text there");
     chk(Array.isArray(index.passages) && index.passages.length > 300 && index.terms && typeof index.terms === "object", `it holds passages and terms (${index.passages.length} passages)`);
     const pages = new Set(index.passages.map((p) => p.url.split("#")[0]));
     const listFile = join(SITE, "data", "guide", "articles.json");
@@ -173,7 +198,7 @@ if (!accounts) {
       ["Does the site work offline?", /offline|does-it-work-offline/],
       ["Why is paste blocked in my texts?", /why-is-paste-blocked/],
       ["How do I type a long dash or a curly quote?", /long-dash|curly-quote/],
-      ["Why did my run set no personal best?", /no-personal-best/],
+      ["Why did my run set no personal best?", /no-personal-best|runs-that-set-no-best|personal-bests/],
       ["How do I back up my profile?", /backups|export|profile-and-data/i],
       ["What is the adaptive mode?", /adaptive/],
       ["How does ranking work on the leaderboards?", /ranking|ranked-runs|rating/],
@@ -181,7 +206,7 @@ if (!accounts) {
       ["How do I earn GuerillaCoin?", /guerillacoin|coin/i],
       ["What is Trades?", /trading-post/],
       ["How do XP and levels work?", /xp-and-levels/],
-      ["What does zen mode do?", /#zen|practice-modes|readerZen/],
+      ["What does zen mode do?", /\/guide\/zen\/|#zen|practice-modes|readerZen/],
       ["How do I share a run?", /sharing-a-run/],
       ["How do I make my own word list?", /your-word-lists|your-texts/],
       ["How does the dictation mode work?", /dictation/],
@@ -208,6 +233,54 @@ if (!accounts) {
     }
     chk(missed.length === 0, `${QUESTIONS.length} fixed questions each find their page in the top three`, missed.join("\n        "));
     chk(rank(index, "Quantum chromodynamics of zebras", 1).length === 0, "a question about nothing on the site finds nothing");
+
+    /* What the index reads of an article (plans/guide-wiki.md, 4.1). */
+    console.log("\n## What the index reads");
+    const idxOf = (url) => index.passages.map((p, i) => [p, i]).filter(([p]) => p.url.split("#")[0] === url).map(([, i]) => i);
+    const holds = (term, ids) => { const l = index.terms[term] || []; const at = new Set(); for (let k = 0; k < l.length; k += 2) at.add(l[k]); return ids.filter((i) => !at.has(i)); };
+    /* 1. An article's asks are terms of each of its passages. */
+    const asked = articles.filter((a) => a.asks && a.asks.length);
+    chk(asked.length >= 4, `the build lists articles with asks (${asked.length})`);
+    const noAsk = [];
+    for (const a of asked) {
+      const ids = idxOf(a.url);
+      for (const t of new Set(termsOf(a.asks.join(" ")))) { const lack = holds(t, ids); if (lack.length) noAsk.push(`${a.url}: "${t}" is missing from ${lack.length} of ${ids.length} passages`); }
+    }
+    chk(noAsk.length === 0, "every term of an article's asks is a term of every passage of the article", noAsk.slice(0, 4).join("\n        "));
+    /* 2. Tabs: a panel's words go under the heading and the tab's name. Today
+       each panel of the guide holds a picture only, which the index leaves
+       out, so the real page is read with one sentence added to a panel. */
+    {
+      const coin = join(SITE, "guide", "guerillacoin", "index.html");
+      const html = readFileSync(coin, "utf8");
+      const marker = /(<p class=["']?gw-tabs__name["']?>On a phone)(?=<)/.exec(html);
+      chk(!!marker, "the GuerillaCoin page has a tab named On a phone");
+      if (marker) {
+        const line = "Press Depot in the You menu to open the Supply Depot on a phone.";
+        const ps = passagesOf("/guide/guerillacoin/", html.replace(marker[0], `${marker[0]}<p>${line}</p>`), { article: true });
+        const tabbed = ps.filter((p) => p.text.includes(line));
+        chk(tabbed.length === 1 && tabbed[0].heading === "GuerillaCoin, on a phone", "a tab panel's words are under the heading and the tab's name in lower case", tabbed.map((p) => p.heading).join(" | ") || "the sentence is in no passage");
+        chk(tabbed.length === 1 && !/^On a phone\b/.test(tabbed[0].text) && !ps.some((p) => p.text.includes("On a phone")), "and the tab's name is not repeated in the text");
+      }
+      const named = index.passages.filter((p) => /, on a (phone|computer)$/.test(p.heading) && /^On a (phone|computer)\b/.test(p.text)).map((p) => p.url);
+      chk(named.length === 0, "no passage of the index opens with its tab's name", named.join(", "));
+    }
+    /* 3. Tables: each row with its headers. */
+    {
+      const coin = index.passages.filter((p) => p.url.split("#")[0] === "/guide/guerillacoin/");
+      chk(coin.some((p) => p.text.includes("What you finish: A weekly mission. Coins: 50.")) && coin.some((p) => p.text.includes("What you finish: The year’s mission. Coins: 1,000.")), "a table's body rows are written with their headers (GuerillaCoin, what each mission earns)");
+      chk(!coin.some((p) => /What you finishCoins/.test(p.text)), "and the cells are not run together");
+    }
+    /* 4. The table of other words: a passage with the site's word has the typed one. */
+    {
+      const pairs = synonyms.filter(([typed, site]) => termsOf(site).length === 1 && termsOf(typed).length === 1 && (index.terms[termsOf(site)[0]] || []).length >= 20);
+      chk(pairs.length >= 1 && synonyms.some(([t, w]) => t === "caret" && w === "cursor"), `the search plan's table of other words is read (${synonyms.length} pairs)`);
+      const [typed, site] = synonyms.find(([t, w]) => t === "caret" && w === "cursor") || pairs[0] || ["", ""];
+      const siteList = index.terms[termsOf(site)[0]] || [];
+      const have = new Set(); const tl = index.terms[termsOf(typed)[0]] || []; for (let k = 0; k < tl.length; k += 2) have.add(tl[k]);
+      const lacking = []; for (let k = 0; k < siteList.length; k += 2) if (!have.has(siteList[k]) && !index.passages[siteList[k]].url.startsWith("/changelog/")) lacking.push(index.passages[siteList[k]].url);
+      chk(siteList.length > 0 && lacking.length === 0, `each passage that has "${site}" has "${typed}" among its terms, What's new apart (${siteList.length / 2} passages)`, lacking.slice(0, 4).join(", "));
+    }
   }
 }
 
@@ -241,7 +314,7 @@ if (!accounts) {
     await p.goto(B + path, { waitUntil: "load" });
     chk(await p.evaluate(() => !/ask the guide|talk with the founder|founder tab/i.test(document.body.textContent)), `${path} says nothing about the guide or the chat`);
   }
-  chk((await p.request.get(B + "/data/guide/index.json")).status() === 404, "and no index is served");
+  chk((await p.request.get(B + "/data/guide/index.json")).status() === 404 && (await p.request.get(B + "/data/guide/text-0.json")).status() === 404, "and no index or file of texts is served");
   await ctx.close();
   chk(!errors.length, "no page errors", errors.join(" | "));
   await browser.close();
@@ -649,9 +722,9 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
 }
 
 {
-  /* Common questions (the owner, December 10, 2026): before the first
-     question, links to this site's guide only, each landing on a real
-     id; gone once a question is asked. And Read aloud beside an answer,
+  /* Common questions (the owner, December 10 and 12, 2026): before the
+     first typed question, answered in the sheet, each with the address of
+     a real heading of this site's guide; gone once a question is typed. And Read aloud beside an answer,
      with the device's own voice (speechSynthesis), stopped when pressed
      again or when the panel closes. */
   const { ctx, p } = await open("/library/", { width: 390, height: 844, init: () => {
@@ -669,21 +742,60 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   } });
   await p.click("#help-fab-button");
   await p.waitForSelector("#help-panel[open]");
-  const rows = await p.evaluate(() => { const ul = document.querySelector(".help-panel__faq"); return { shown: !!ul && !ul.hidden && ul.getClientRects().length > 0, name: ul && ul.getAttribute("aria-label"), links: [...(ul ? ul.querySelectorAll("a") : [])].map((a) => [a.textContent, a.getAttribute("href")]) }; });
-  chk(rows.shown && rows.name === "Common questions" && JSON.stringify(rows.links) === JSON.stringify(FAQ.map((f) => [f.q, f.url])) && FAQ.length >= 4 && FAQ.every((f) => /^\/guide\/[a-z0-9-]+\/(#[a-z0-9-]+)?$/.test(f.url)),
-    "before the first question, the common questions, each a link into the guide", JSON.stringify(rows));
+  /* Common questions answered in the sheet (the owner, December 12, 2026:
+     "I'd like more questions to fill that white space and I'd like these
+     questions to be answered here instead of taking users to the user
+     guide"): eight to ten buttons, each on one line and 44 px, the whole
+     list above the question box with nothing to scroll; a press shows the
+     fixed answer and its article's link at once, with no request to the
+     account service; the list stays, and a second press adds nothing. */
+  let asked = 0;
+  p.on("request", (r) => { if (/\/help\/ask\b/.test(r.url())) asked++; });
+  const rows = await p.evaluate(() => {
+    const ul = document.querySelector(".help-panel__faq"), sc = document.querySelector(".help-panel__scroll"), box = document.getElementById("help-panel-q");
+    const bs = [...(ul ? ul.querySelectorAll("button") : [])];
+    const last = bs.length ? bs[bs.length - 1].getBoundingClientRect() : null;
+    return { shown: !!ul && !ul.hidden && ul.getClientRects().length > 0, name: ul && ul.getAttribute("aria-label"), links: ul ? ul.querySelectorAll("a").length : -1,
+      qs: bs.map((x) => x.textContent), h: bs.map((x) => Math.round(x.getBoundingClientRect().height)), lines: bs.map((x) => Math.round(x.getBoundingClientRect().height / 44)),
+      noScroll: !!sc && sc.scrollHeight <= sc.clientHeight + 1, above: !!last && !!box && last.bottom <= box.getBoundingClientRect().top + 1,
+      face: box ? getComputedStyle(box).fontFamily === getComputedStyle(document.querySelector(".help-panel__read")).fontFamily : false };
+  });
+  chk(rows.shown && rows.name === "Common questions" && rows.links === 0 && JSON.stringify(rows.qs) === JSON.stringify(FAQ.map((f) => f.q)) && FAQ.length >= 8 && FAQ.length <= 10,
+    `before the first question, the common questions, each a button (${FAQ.length})`, JSON.stringify(rows.qs));
+  chk(rows.h.every((h) => h >= 44) && rows.lines.every((n) => n === 1) && rows.noScroll && rows.above, "at 390 px each is 44 px on one line, and the whole list sits above the question box with nothing to scroll", JSON.stringify({ h: rows.h, noScroll: rows.noScroll, above: rows.above }));
+  chk(rows.face, "the question box is set in the site's own face, not the typing font");
+  chk(FAQ.every((f) => /^\/guide\/[a-z0-9-]+\/(#[a-z0-9-]+)?$/.test(f.url) && typeof f.a === "string" && f.a.length > 20 && f.a.length < 400 && !/[\u2013\u2014!]/.test(f.a)),
+    "each has an address in the guide and a short answer of its own, in the site's voice");
+  {
+    const wiki = (await import(pathToFileURL(join(ROOT, "src", "_data", "guideWiki.js")).href)).default;
+    const wrong = FAQ.filter((f) => { const a = wiki.articles.find((x) => x.url === f.url.split("#")[0]); return !a || a.title !== f.title; }).map((f) => f.q);
+    chk(wrong.length === 0, "each names its article by the article's own title", wrong.join(" | "));
+  }
+  const f0 = FAQ[3];
+  const here = p.url();
+  await p.click(`.help-panel__faq li:nth-child(4) button`);
+  const one = await p.evaluate(() => { const t = document.querySelectorAll(".help-panel__turn"); const li = t[t.length - 1]; const sc = document.querySelector(".help-panel__scroll"); const r = li && li.getBoundingClientRect(), s = sc.getBoundingClientRect();
+    return li && { n: t.length, q: li.querySelector(".help-panel__q").textContent, a: li.querySelector(".help-panel__a").textContent, src: [...li.querySelectorAll(".help-panel__sources a")].map((x) => [x.textContent, x.getAttribute("href"), Math.round(x.getBoundingClientRect().height)]),
+      seen: r.top >= s.top - 1 && r.top < s.bottom, faq: !document.querySelector(".help-panel__faq").hidden, hand: !!li.querySelector(".help-panel__hand") || !!li.querySelector(".help-panel__note") }; });
+  chk(one && one.n === 1 && one.q === f0.q && one.a === f0.a && one.faq && !one.hand && asked === 0 && p.url() === here,
+    "pressing one shows its question and its fixed answer in the sheet, at once, with no request, no leaving the page and no handing on, and the list stays", JSON.stringify(one) + ` asked ${asked}`);
+  chk(one && one.src.length === 1 && one.src[0][1] === f0.url && one.src[0][0] === (f0.heading ? `${f0.title}: ${f0.heading}` : f0.title) && one.src[0][2] >= 44 && one.seen,
+    "its article's link is under the answer, 44 px, and the answer is brought into view", JSON.stringify(one && one.src));
+  await p.click(`.help-panel__faq li:nth-child(4) button`);
+  chk(await p.evaluate(() => document.querySelectorAll(".help-panel__turn").length) === 1 && asked === 0, "pressing it again adds nothing");
+  await p.evaluate(() => { document.querySelector(".help-panel__scroll").scrollTop = 0; });
   /* Read the guide (the owner, December 11, 2026): the tab's first row
      opens the guide's front page, and stays once a question is asked. */
   const read = await p.evaluate(() => { const a = document.querySelector("#help-pane-guide > .help-panel__scroll > .help-panel__read"); const r = a && a.getBoundingClientRect(); return a && { first: a === a.parentElement.firstElementChild, href: a.getAttribute("href"), text: a.textContent.trim(), h: Math.round(r.height), lines: Math.round(a.querySelector("span").getBoundingClientRect().height / parseFloat(getComputedStyle(a).lineHeight)) }; });
   chk(read && read.first && read.href === "/guide/" && read.text === "Read the guide" && read.h >= 44 && read.lines === 1, "the Guide tab opens with Read the guide, a link to the guide's front page, 44 px, on one line", JSON.stringify(read));
   await p.fill("#help-panel-q", "How do I turn off the background picture?");
   await p.click(".help-panel__form button[type=submit]");
-  await p.waitForSelector(".help-panel__speak", { timeout: 8000 }).catch(() => {});
-  const sp = await p.evaluate(() => { const b = document.querySelector(".help-panel__speak"); return { faq: document.querySelector(".help-panel__faq").hidden, name: b && b.getAttribute("aria-label"), w: b ? b.getBoundingClientRect().width : 0 }; });
+  await p.waitForSelector(".help-panel__turn:nth-child(2) .help-panel__speak", { timeout: 8000 }).catch(() => {});
+  const sp = await p.evaluate(() => { const b = document.querySelector(".help-panel__turn:nth-child(2) .help-panel__speak"); return { faq: document.querySelector(".help-panel__faq").hidden, name: b && b.getAttribute("aria-label"), w: b ? b.getBoundingClientRect().width : 0 }; });
   chk(await p.evaluate(() => { const a = document.querySelector(".help-panel__read"); return !!a && a.getClientRects().length > 0; }), "once asked, Read the guide is still there");
-  chk(sp.faq && sp.name === "Read the answer aloud" && sp.w >= 44, "once asked, the common questions go, and the answer has Read the answer aloud, 44 px", JSON.stringify(sp));
-  await p.click(".help-panel__speak");
-  const first = await p.evaluate(() => ({ said: window.__said.slice(), pressed: document.querySelector(".help-panel__speak").getAttribute("aria-pressed") }));
+  chk(sp.faq && sp.name === "Read the answer aloud" && sp.w >= 44 && asked === 1, "once a question is typed, it goes to the guide, the common questions go, and the answer has Read the answer aloud, 44 px", JSON.stringify(sp) + ` asked ${asked}`);
+  await p.click(".help-panel__turn:nth-child(2) .help-panel__speak");
+  const first = await p.evaluate(() => ({ said: window.__said.slice(), pressed: document.querySelector(".help-panel__turn:nth-child(2) .help-panel__speak").getAttribute("aria-pressed") }));
   chk(first.said.includes(ANSWER.answer) && first.pressed === "true", "pressed, it reads the answer with the device's own voice", JSON.stringify(first));
   await p.keyboard.press("Escape");
   await p.waitForTimeout(150);

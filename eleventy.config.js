@@ -1590,8 +1590,8 @@ export default function (eleventyConfig) {
   /* A guide part as an article's body: its first heading off, the others
      moved up, and its links to other places in the guide pointed at the
      pages those places now also are (scripts/lib/guide/article.mjs). */
-  eleventyConfig.addFilter("guideArticleBody", (raw, article, idMap) => guideArticleBody(raw, article, idMap));
-  eleventyConfig.addFilter("guideArticleList", (list) => list.map((x) => ({ url: x.url, title: x.title, topic: x.topic.title })));
+  eleventyConfig.addFilter("guideArticleBody", (raw, article, idMap, chevron) => guideArticleBody(raw, article, idMap, chevron));
+  eleventyConfig.addFilter("guideArticleList", (list) => list.map((x) => ({ url: x.url, title: x.title, topic: x.topic.title, ...(x.summary ? { summary: x.summary } : {}), ...(x.asks.length ? { asks: x.asks } : {}) })));
   /* The address in the guide of an id the guide's headings have (or had:
      an old id follows its alias). A link written with this fails the
      build with accounts when the id is nowhere, so it cannot go stale. In

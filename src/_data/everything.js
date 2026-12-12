@@ -379,7 +379,7 @@ if (ACCOUNTS) {
       ], [{ label: "Kinds", unit: "", chips: s.groups.find((g) => g.id === "challenges").items.filter((i) => i.href !== "/challenges/").map((i) => ({ label: i.label, href: i.href, unranked: "", signedIn: false })) }]),
       group("help", "Help", [
         row("Guide", "/guide/", "compass", "How everything here works."),
-        guide("new-to-touch-typing", "footprints"),
+        guide("where-to-start", "footprints"),
         guide("quick-start", "rocket"),
         guide("keyboard-shortcuts", "keyboard"),
       ]),
@@ -435,7 +435,7 @@ if (ACCOUNTS) {
         row("Why contribute", "/why-contribute/", "sprout", "How to help the site grow."),
       ]),
       group("about", "About", [
-        guide("about", "info"),
+        guide("who-it-is-for", "info"),
         row(foot("/privacy/").label, "/privacy/", "shield", "What the site keeps, and what it never does."),
         row("Terms", "/terms/", "scale", "The terms of use."),
         row("License", "/license/", "copy", "The licenses of the texts, pictures, and code."),

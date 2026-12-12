@@ -339,6 +339,8 @@
     "anchors": "node scripts/check-anchors.mjs",
     "info-sheets": "node scripts/check-info-sheets.mjs",
     "guide-media": "node scripts/check-guide-media.mjs",
+    "guide-coverage": "node scripts/check-guide-coverage.mjs",
+    "guide-questions": "node scripts/check-guide-questions.mjs",
     "guide-shots": "node scripts/guide-shots.mjs",
     "settings-copy": "node scripts/check-settings-copy.mjs",
     "coach": "node scripts/check-coach.mjs"

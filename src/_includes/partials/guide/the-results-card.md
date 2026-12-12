@@ -1,0 +1,46 @@
+<h2 id="the-results-card">The results card</h2>
+
+The results card opens when a test or a run ends. It shows your speed and accuracy, what the run earned, and the buttons for what to do next. Everything else about the run is under **More about this run**.
+
+### What the card shows
+
+At the top, a line names the run, such as "15 seconds · English 1k". When the run set a personal best, the words **New personal best** show above it. Your speed is in large type. Under it are your accuracy, your raw speed, and the time of the run, with the time you have typed today in small text beneath. A line of coins, service points and achievements shows what the run earned, with a [supply drop](/guide/supply-drops/) when the run found one.
+
+A run you end early shows the same card. One with fewer than 20 keystrokes, or under 5 seconds of typing, says **Too short to count**.
+
+### The buttons
+
+**Next test**, the first button, is the one `Enter` presses. On another kind of run it says what comes next: **Next quote**, **Next passage**, **Next word**, **Next lesson**, **Drill again**, **New words**, **Try again** or **Continue**. Where only the same text can come next, it is **Repeat**.
+
+**Share** makes a link, a picture and, for some runs, a video; see [Sharing a run](/guide/sharing-a-run/). **Repeat** types the same words again. **Practice my mistakes** is a short run of the words you hit a wrong key in; after a run with none, **Practice slow words** takes its place. [Practice my mistakes](/guide/practice-my-mistakes/) tells the rest.
+
+**More** holds **Edit this card**, which opens the card's settings, and other actions such as **Previous quote** and **Practice weak keys**.
+
+### More about this run
+
+Press **More about this run** under the buttons. Its sections open one at a time, and the card keeps them open on later runs if you leave them open.
+
+The sections, in order:
+
+| Section | What it shows |
+| --- | --- |
+| **Coaching** | Your most missed key in the run, with a button to drill it. |
+| **Earned** | The coins, service points and achievements the run earned, and what each was for. |
+| **Missions** | How far the run moved your missions. |
+| **Words** | Your mistakes and characters, the speed of each word, and the words you missed. |
+| **Chart** | Your speed through the run, with the raw line and the mistakes marked. |
+| **Keys** | The keys that slowed you down, on a keyboard. The warmer the key, the slower it was; a dashed edge means you missed it. |
+| **Compared with you** | The run against your own runs of the same test: the gap to your personal best, and your speed and accuracy against your recent average once you have enough runs{% if site.accounts.enabled %}, with lines about other typists{% endif %}. |
+| **This run** | A replay you can play at 0.5x to 4x, tags for the run, and more actions. |
+
+Tags are words such as "warm-up" or "tired" that you put on a run. See [Tags, pins and favorites](/guide/tags-pins-and-favorites/).
+
+### Choose what the card shows
+
+**Edit this card**, or [Settings, After a run](/settings/after-a-run/#pref-resultsCard), picks a layout: Minimal, Standard, Everything or Custom. Standard is the first choice. Custom lets you choose which numbers sit in the top row, which parts show, and how the chart is drawn.
+
+A new personal best can set off fireworks, and the card can show coaching; each has a switch in [Settings, After a run](/settings/after-a-run/#pref-bestFireworks).
+
+### Why a run set no best
+
+When a test sets no personal best, the card says why in a line, and what to do to set one. [Personal bests](/guide/personal-bests/) lists the reasons.

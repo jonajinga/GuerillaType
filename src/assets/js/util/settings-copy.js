@@ -985,7 +985,7 @@ const LOOK = {
       controls: {
         "pref-helpButton": {
           label: "Ask the guide button",
-          hint: "The round button with the gorilla at the bottom right of every page. It opens a box where you can ask how something on this site works, and get a short answer with links to the pages it came from. Off, the button is gone. On by default.",
+          hint: "The question mark in the header of every page. It opens a box where you can ask how something on this site works, and get a short answer with links to the pages it came from. Off, the button is gone. On by default.",
           guide: "ask-the-guide",
           oldNames: [],
           accountsOnly: true,

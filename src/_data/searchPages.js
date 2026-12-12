@@ -89,7 +89,7 @@ export default [
   /* The test modifiers (engine/modifiers.js), under their own name and
      the names of the best known. */
   { title: "Test modifiers", url: "/settings/#modifiers", section: "You", keywords: "modifiers backward random capitals punctuation numbers made-up words letter held back mixed languages polyglot fade hidden one word mirrored upside down read ahead memory layout cycling layoutfluid" },
-  { title: "About this site", url: "/guide/about/", section: "More", keywords: "about why this exists free open public domain" },
+  { title: "About this site", url: "/guide/who-it-is-for/", section: "More", keywords: "about why this exists free open public domain" },
   { title: "Privacy", url: "/privacy/", section: "More" },
   /* Off the footer since release 76 (N.3), so their old description
      words live here now. */

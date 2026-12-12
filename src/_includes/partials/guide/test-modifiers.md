@@ -1,20 +1,51 @@
-## Test modifiers
+<h2 id="test-modifiers">Modifiers</h2>
 
-{% if held.modifiers %}A modifier changes a test's words, its view, its keys, or how the words reach you. Open **Modifiers** from Options in the test bar; [Modifiers in Settings](/settings/#modifiers), under Typing test, is the same picker.
+A modifier changes a test without changing what the test is: its words, how the text looks or moves, how the words reach you, or the keys. You can turn several on at once, and a run with one on sets no personal best.
 
-It lists the modifiers by name in six groups that open in place, with a search above them. Press a name to read its one line. The modifiers that are on are listed above the groups under On: press **Turn off** beside one to turn it off. Several can be on at once. A run with any modifier on is labeled with it on its card and in your history (**with backward, mirrored**), sets no personal best and earns no speed achievement. Its share link carries the modifiers, so **Type this test** types it under them, and the address carries them too.{% else %}A modifier changes a test's words, its view or its keyboard layout. Open **Modifiers** from Options in the test bar; [Modifiers in Settings](/settings/#modifiers), under Typing test, is the same picker.
+### Turn a modifier on
 
-It lists the modifiers by name in six groups that open in place, with a search above them. Press a name to read its one line. The modifiers that are on are listed above the groups under On: press **Turn off** beside one to turn it off. Several can be on at once. A run with any modifier on is labeled with it on its card and in your history (**with backward, mirrored**), sets no personal best and earns no speed achievement. Its share link carries the modifiers, so **Type this test** types it under them, and the address carries them too.{% endif %}
+{% guideTabs "Device" %}
+{% guideTab "On a phone" %}
+{% guideShot "modifiers", "phone", "The Modifiers sheet on a phone: a search field, an On list with Mirrored and a Turn off button, and the groups The words and The view, with The view open and its switches below, Mirrored switched on.", "The Modifiers sheet on a phone, with Mirrored on." %}
+{% endguideTab %}
+{% guideTab "On a computer" %}
+{% guideShot "modifiers", "computer", "The Modifiers window on a computer: a search field, an On list with Mirrored and a Turn off button, and the groups The words and The view, with The view open and its switches below, Mirrored switched on.", "The Modifiers window on a computer, with Mirrored on." %}
+{% endguideTab %}
+{% endguideTabs %}
 
-What each one does, group by group:
+1. Press **Options**, then **Modifiers**. On a phone, press the name of the test at the top, then **Modifiers**.
+2. Press a group to open it, or type in **Search modifiers**.
+3. Press a name to read its one line, and switch it on.
+4. Close it. The test starts again, with the same words if it had not begun and only the view or the layout changed, and with new words otherwise.
 
-{% for g in modifiers.groups %}**{{ g.title }}.** {{ g.tests }}{% if g.footnote %} {{ g.footnote }}{% endif %}
+The modifiers that are on are listed at the top under **On**. Press **Turn off** beside one to turn it off. [Modifiers in Settings](/settings/typing-test/#modifiers), under Typing test, is the same picker. A modifier stays on, for this profile, until you turn it off, and the Modifiers row in Options names the ones that are on.
 
-{% for m in g.items %}- **{{ m.name }}.** {{ m.hint }}
+### The groups
+
+The picker lists the modifiers by name in {{ modifiers.groups.length }} groups, {{ modifiers.list.length }} modifiers in all. Each group but the last has an article.
+
+| Group | Modifiers | Article |
+|---|---|---|
+{% for g in modifiers.groups %}| {{ g.title }} | {{ g.items.length }} | {% if g.kind != "run" %}See {% endif %}{% if g.kind == "words" %}[Word modifiers](/guide/word-modifiers/){% elif g.kind == "view" %}[View modifiers](/guide/view-modifiers/){% elif g.kind == "motion" %}[Motion modifiers](/guide/motion-modifiers/){% elif g.kind == "listen" %}[Listening modifiers](/guide/listening-modifiers/){% elif g.kind == "layout" %}[Layout modifiers](/guide/layout-modifiers/){% else %}This article{% endif %} |
 {% endfor %}
-{% endfor %}
-{% if held.modifiers %}Some cannot be on together, because one undoes the other or together they would hide every word: growing and shrinking words; one word at a time with next words hidden, read ahead or memory; next words hidden with read ahead or memory; read ahead with memory; any two that make all of a test's words, such as random letters, binary or poems; any two that set the case of every letter, such as all capitals and alternating case; Morse code with anything that changes case, marks or numbers; hear each word with listen only; no spaces with underscores; mirrored keys with layout cycling; swaying, turning and shaking text with one another, and each of them and a moving background with breathing text; letters in reverse with shuffled letters; every other word hidden and blurred words ahead with one word at a time or listen only, and blurred words ahead with next words hidden; letters in reverse, shuffled letters and missing letters with listen only; and wavy letters with turning letters. Turning one on turns the other off, and the picker says so. A modifier that does nothing in a test says why, such as a words modifier on a quote.{% else %}Some cannot be on together, because one undoes the other or together they would hide every word: growing and shrinking words; one word at a time with next words hidden, read ahead or memory; next words hidden with read ahead or memory; read ahead with memory. Turning one on turns the other off, and the picker says so. A modifier that does nothing in a test says why, such as a words modifier on a quote.{% endif %}
+{% for g in modifiers.groups %}{% if g.kind == "run" %}{% for m in g.items %}**{{ m.name }}** is the only modifier in {{ g.title }}. {{ m.hint }}{% endfor %} During a run it says once, in a message, that a restart is refused.{% endif %}{% endfor %}
 
-{% if held.modifiers %}Layout cycling reads your keys through each layout's key map, whatever your computer's own layout is, and the on-screen keyboard and the line under the text follow each change. Mirrored keys reads each key as the key across the keyboard from it, on the layout you use. Mixed languages takes two to four word lists, and a letter held back leaves out the letter with or without an accent. The word filter still reads every word a modifier makes from a word list, in its list's language. Poems and Wikipedia type a text as it was written, word by word, and the line under the text names the poem or the article; the next run goes on where the last one stopped. Wikipedia fetches a vital article through this site, as the [Wikipedia](/wikipedia/) page does, and credits it under the text. Hear each word and Listen only use only your device's own voices, so the words are not sent anywhere; a device with none says nothing. No restart refuses the restart keys and buttons during a run, but Esc and End test still end it, so you can always stop.{% else %}Layout cycling reads your keys through each layout's key map, whatever your computer's own layout is, and the on-screen keyboard and the line under the text follow each change. Mixed languages takes two to four word lists, and a letter held back leaves out the letter with or without an accent. The word filter still reads every word a modifier makes, in its list's language.{% endif %}
+### Which tests take modifiers
 
-{% if held.modifiers %}Nothing in a modifier flashes. The ones under **Motion** move the text or the page all through a run, which can make people with vestibular disorders or motion sickness dizzy or ill, so each is off until you turn it on, under a warning in its group, and none moves while your device is set to reduce motion. Words that fade, and the words Memory hides, go over a short fade, and at once with reduced motion. A screen reader hears the modifiers before the run starts, and its line of words still names the word to type, however the text is drawn. Letters in reverse, shuffled letters and missing letters change only how a word looks: you type the word as it is spelled, and that is what counts as right.{% else %}Nothing in a modifier flashes or shakes. Words that fade, and the words Memory hides, go over a short fade, and at once with reduced motion. A screen reader hears the modifiers before the run starts, and its line of words still names the word to type, however the text is drawn.{% endif %}
+Modifiers apply to the tests in the test bar: the timed, word, quote, dialogue, and dictionary tests, and zen and adaptive practice. A lesson, a drill, a book, a text of your own, a challenge, and Letters practice are typed without them{% if site.accounts.enabled %}, and so is a ranked run{% endif %}.
+
+The word modifiers change the words of a timed test, a word test, zen, and adaptive practice. A quote, a dialogue passage, and a dictionary entry keep their own words. The other groups work in every one of those tests, except that Memory needs a word test, a quote, a dialogue passage, or a dictionary entry. A modifier that is on and does nothing in the test you are in says why, in italics under its row, for example "A quote keeps its own words."
+
+### What a modifier does to a run
+
+A run with any modifier on is named with it on its results card, in your history, and in a line under the text, for example **with backward, mirrored**. It sets no personal best and earns no speed achievement. See [Runs that set no best](/guide/runs-that-set-no-best/).
+
+The address of a test carries its modifiers, so a test you pin opens with them on. The link to a shared run carries them too, so **Type this test** types it under them. See [Sharing a run](/guide/sharing-a-run/).
+
+### Modifiers that cannot be on together
+
+Some pairs cannot be on together, because one undoes the other or together they would hide every word. Turning one on turns the other off, and the picker says so, for example "Mirrored keys and Layout cycling cannot be on together, so Layout cycling is now off." Each family's article lists its own pairs.
+
+### Safety and screen readers
+
+Nothing in a modifier flashes. A screen reader hears the modifiers before the run starts, and its line of words still names the word to type, however the text is drawn. See [Motion modifiers](/guide/motion-modifiers/) for the ones that move.

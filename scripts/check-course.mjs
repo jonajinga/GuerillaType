@@ -311,8 +311,8 @@ if (!B) {
      (31 October 2026); it is now three sections of the guide. Each
      anchor must be in the guide's HTML as built, not added by its
      table-of-contents script, so the link lands with scripts off too. */
-  const READING = ["new-to-touch-typing", "where-to-start", "posture-and-the-keyboard", "accuracy-before-speed"];
-  chk(lp.reading.length === 1 && lp.reading[0] === await guideHrefAt("new-to-touch-typing", B), "it links the guide's section for beginners", lp.reading.join(" "));
+  const READING = ["where-to-start", "posture-and-the-keyboard", "accuracy-before-speed"];
+  chk(lp.reading.length === 1 && lp.reading[0] === await guideHrefAt("where-to-start", B), "it links the guide's section for beginners", lp.reading.join(" "));
   const guideHtml = await (await page.request.get(B + GUIDE_ALL)).text();
   const noAnchor = READING.filter((id) => !new RegExp(`\\sid=["']?${id}["'\\s>]`).test(guideHtml));
   chk(noAnchor.length === 0, "and the guide has each of those sections, by id, in its HTML", noAnchor.join(" ") || READING.join(" "));

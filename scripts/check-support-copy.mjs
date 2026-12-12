@@ -75,7 +75,7 @@ console.log("\nA. the pages that went are gone, and their addresses lead on");
 const redirects = readFileSync(join(ROOT, "src", "_redirects"), "utf8");
 for (const [from, to] of [
   ["/support/", "/contact/"], ["/supporters/", "/contact/"],
-  ["/about/", guideHref("about", SITE)], ["/faq/", guideHref("faq", SITE)], ["/inbox/", "/"],
+  ["/about/", guideHref("who-it-is-for", SITE)], ["/faq/", guideHref("faq", SITE)], ["/inbox/", "/"],
 ]) {
   chk(!existsSync(join(SITE, from, "index.html")), `${from} is not built`);
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\/#]/g, "\\$&");
@@ -96,7 +96,7 @@ for (const f of ["src/_data/supporters.js", "src/_data/announcements.js", "src/s
   chk(places, "src/_data/support.js and src/support.njk are back only as support places, named in public-clean's support list");
 }
 const guide = page(GUIDE_ALL) || "";
-chk(/\sid="?about["\s>]/.test(guide) && /\sid="?faq["\s>]/.test(guide), "the guide has the two sections the old addresses lead to, by id");
+chk(/\sid="?who-it-is-for["\s>]/.test(guide) && /\sid="?faq["\s>]/.test(guide), "the guide has the two sections the old addresses lead to, by id");
 
 console.log("\nB. no page asks for money");
 const all = [];

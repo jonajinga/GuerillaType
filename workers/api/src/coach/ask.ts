@@ -5,7 +5,7 @@ import { readJsonObject } from "../social/common.js";
 import type { Env } from "../env.js";
 import { rank, FLOOR } from "../../../../src/assets/js/help/terms.js";
 import { checkSummary } from "../../../../src/assets/js/engine/coach/summary.js";
-import { readIndex, type Passage } from "../help/index-read.js";
+import { readIndex, withTexts, type Passage } from "../help/index-read.js";
 import { burst, misuse, strike, ABUSE_DAILY } from "../help/limits.js";
 import { DEFAULT_MODEL, MODEL_API, BROWSER_RE, readHistory, sourcesOf, keepUsed, type Turn } from "../help/guide.js";
 import { coachCaps, coachCounts, coachSpend, coachBusy, unavailable } from "./limits.js";
@@ -165,10 +165,9 @@ export async function ask(request: Request, env: Env, ctx: ExecutionContext): Pr
   try {
     const index = await readIndex(env);
     const lookup = history.length && q.split(" ").length < 6 ? `${q} ${history[history.length - 1]!.q}` : q;
-    passages = rank(index, lookup, PASSAGES)
+    passages = await withTexts(env, index, rank(index, lookup, PASSAGES)
       .filter((h: { score: number }) => h.score >= FLOOR)
-      .map((h: { i: number }) => index.passages[h.i]!)
-      .filter(Boolean);
+      .map((h: { i: number }) => h.i));
   } catch { passages = []; }
 
   const out = await askModel(env, userMessage(summary, passages, history, q), passages.length);

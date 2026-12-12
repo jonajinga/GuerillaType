@@ -448,7 +448,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
          (components/page-title.css: "One short sentence, if the title
          needs it"), as the renamed pages carry since release 134: one
          sentence, no more. */
-      .replace(new RegExp(String.raw`<p[^>]*\blessons-reading\b[^>]*>New to touch typing\? <a[^>]*href="?\/guide\/new-to-touch-typing\/"?[^>]*>Start with the guide<\/a>\.` + pEnd), "")
+      .replace(new RegExp(String.raw`<p[^>]*\blessons-reading\b[^>]*>New to touch typing\? <a[^>]*href="?\/guide\/where-to-start\/"?[^>]*>Start with the guide<\/a>\.` + pEnd), "")
       .replace(new RegExp(String.raw`<p[^>]*\bpage-title__lede\b[^>]*>([^.!?]*[.!?])\s*` + pEnd), "")
       .replace(/<!--[\s\S]*?-->/g, "").replace(/\s+/g, "");
     if (left) extras.push(`${path}: ${left.slice(0, 90)}`);

@@ -39,9 +39,36 @@ crumbs:
 <script type="module" src="/assets/js/guide-tabs.js?v={{ cssVersion }}"></script>
 
 {% include "partials/guide/quick-start.md" %}
-{% include "partials/guide/about.md" %}
-{% include "partials/guide/new-to-touch-typing.md" %}
+{% include "partials/guide/take-the-tour.md" %}
+{% include "partials/guide/where-to-start.md" %}
+{% include "partials/guide/posture-and-the-keyboard.md" %}
+{% include "partials/guide/accuracy-before-speed.md" %}
+{% include "partials/guide/who-it-is-for.md" %}
+{% include "partials/guide/why-it-exists.md" %}
+{% include "partials/guide/free.md" %}
+{% include "partials/guide/accessibility.md" %}
+{% include "partials/guide/words-the-site-uses.md" %}
 {% include "partials/guide/practice-modes.md" %}
+{% include "partials/guide/time-test.md" %}
+{% include "partials/guide/words-test.md" %}
+{% include "partials/guide/quote-test.md" %}
+{% include "partials/guide/dialogue-test.md" %}
+{% include "partials/guide/dictionary-test.md" %}
+{% include "partials/guide/zen.md" %}
+{% include "partials/guide/tape.md" %}
+{% include "partials/guide/adaptive-and-letter-practice.md" %}
+{% include "partials/guide/the-test-bar-and-options.md" %}
+{% include "partials/guide/punctuation-and-numbers.md" %}
+{% include "partials/guide/word-lists.md" %}
+{% include "partials/guide/pinned-and-recent.md" %}
+{% include "partials/guide/restart-keys.md" %}
+{% include "partials/guide/the-results-card.md" %}
+{% include "partials/guide/personal-bests.md" %}
+{% include "partials/guide/practice-my-mistakes.md" %}
+{% include "partials/guide/supply-drops.md" %}
+{% include "partials/guide/sharing-a-run.md" %}
+{% include "partials/guide/link-previews.md" %}
+{% include "partials/guide/tags-pins-and-favorites.md" %}
 {% include "partials/guide/dictation.md" %}
 {% include "partials/guide/dispatcher.md" %}
 {% include "partials/guide/more-modes.md" %}
@@ -49,7 +76,17 @@ crumbs:
 {% include "partials/guide/endurance.md" %}
 {% include "partials/guide/games.md" %}
 {% include "partials/guide/test-behavior.md" %}
+{% include "partials/guide/rule-levels.md" %}
+{% include "partials/guide/assists.md" %}
+{% include "partials/guide/difficulty-and-minimums.md" %}
+{% include "partials/guide/mistakes.md" %}
+{% include "partials/guide/runs-that-set-no-best.md" %}
 {% include "partials/guide/test-modifiers.md" %}
+{% include "partials/guide/word-modifiers.md" %}
+{% include "partials/guide/view-modifiers.md" %}
+{% include "partials/guide/motion-modifiers.md" %}
+{% include "partials/guide/listening-modifiers.md" %}
+{% include "partials/guide/layout-modifiers.md" %}
 {% include "partials/guide/mobile.md" %}
 {% include "partials/guide/lessons.md" %}
 {% include "partials/guide/drills.md" %}
@@ -67,7 +104,6 @@ crumbs:
 {% include "partials/guide/encyclopedia.md" %}
 {% include "partials/guide/quotes-idioms-parables-and-poems.md" %}
 {% include "partials/guide/reading.md" %}
-{% include "partials/guide/tags-presets-and-favorites.md" %}
 {% include "partials/guide/xp-and-levels.md" %}
 {% include "partials/guide/missions.md" %}
 {% include "partials/guide/supply-depot.md" %}
@@ -83,8 +119,6 @@ crumbs:
 {% endif %}{% include "partials/guide/completion-tracking-and-reset.md" %}
 {% include "partials/guide/profiles.md" %}
 {% include "partials/guide/search.md" %}
-{% include "partials/guide/sharing-a-run.md" %}
 {% include "partials/guide/privacy.md" %}
 {% include "partials/guide/troubleshooting.md" %}
 {% include "partials/guide/faq.md" %}
-{% include "partials/guide/where-to-go-next.md" %}

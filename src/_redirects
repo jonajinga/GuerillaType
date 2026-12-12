@@ -81,11 +81,18 @@
 # 421); a topic's own page, /guide/topics/<topic>/, stays.
 /guide/topics /guide/ 301
 /guide/topics/ /guide/ 301
+# Start here (release W3): three articles moved on.
+/guide/new-to-touch-typing /guide/where-to-start/ 301
+/guide/new-to-touch-typing/ /guide/where-to-start/ 301
+/guide/where-to-go-next /guide/quick-start/ 301
+/guide/where-to-go-next/ /guide/quick-start/ 301
+/guide/about /guide/who-it-is-for/ 301
+/guide/about/ /guide/who-it-is-for/ 301
 
 # The features page folded into the about page and the guide (phase 3 of the copy plan, 2026-10-17),
 # and the about page into the guide (the owner's decision of 8 November 2026).
-/features /guide/about/ 301
-/features/ /guide/about/ 301
+/features /guide/who-it-is-for/ 301
+/features/ /guide/who-it-is-for/ 301
 
 # Pages taken off the public site (owner decision, 2026-10-08). A rule
 # here is read before Pages looks for a file, which also gets past the
@@ -98,8 +105,8 @@
 /analytics/ /privacy/ 301
 /community-stats / 301
 /community-stats/ / 301
-/tech-stack /guide/about/ 301
-/tech-stack/ /guide/about/ 301
+/tech-stack /guide/who-it-is-for/ 301
+/tech-stack/ /guide/who-it-is-for/ 301
 /style-guide / 301
 /style-guide/ / 301
 
@@ -687,8 +694,8 @@
 # are sections of the guide now; the site takes no payments, so the
 # support page and its wall of names are gone; and the inbox is gone with
 # its announcements.
-/about /guide/about/ 301
-/about/ /guide/about/ 301
+/about /guide/who-it-is-for/ 301
+/about/ /guide/who-it-is-for/ 301
 /faq /guide/faq/ 301
 /faq/ /guide/faq/ 301
 /support /contact/ 301
