@@ -102,8 +102,11 @@ const WAITING = [268];
    public site with the rest of the desk, and 126 is the desk's
    Planner, the owner's drafts of a post a day. 190 is the desk made
    again (Today, and Stats with how people use the site), the owner's own
-   page, never linked. */
-const NO_ENTRY = [77, 79, 85, 86, 109, 126, 190];
+   page, never linked. 502 is the race room, L1 of live races (plans/
+   duels-and-live-races.md, B19): in the account service and switched
+   off, so a visitor sees nothing, and its entry in CHANGELOG.md says so;
+   the first release a visitor sees of it (L2) has the entry. */
+const NO_ENTRY = [77, 79, 85, 86, 109, 126, 190, 502];
 
 /* Words of the machinery and of the work behind it. An entry says what a
    visitor sees and does; these belong in CHANGELOG.md. */
