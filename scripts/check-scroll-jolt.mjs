@@ -80,7 +80,7 @@ const page = await browser.newPage({ viewport: { width: 1100, height: 700 }, ser
 page.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 160)));
 
 async function seed(autoScroll) {
-  await page.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+  await page.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
   await page.evaluate(() => localStorage.clear());
   await page.evaluate(async ({ text, autoScroll }) => {
     localStorage.setItem("tt:custom-texts", JSON.stringify([{

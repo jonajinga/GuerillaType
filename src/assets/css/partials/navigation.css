@@ -131,14 +131,22 @@
 .section-panel::before,
 .section-panel::after{
   content:"";position:sticky;left:0;right:0;display:block;height:var(--space-5);
-  pointer-events:none;opacity:0;z-index:1;transition:opacity var(--t-fast) ease;
+  pointer-events:none;opacity:0;z-index:1;transition:opacity var(--t-fast) var(--ease);
 }
 .section-panel::before{top:calc(var(--space-2) * -1);margin-bottom:calc(var(--space-5) * -1);background:linear-gradient(to bottom, var(--bg-1), transparent)}
 .section-panel::after{bottom:calc(var(--space-2) * -1);margin-top:calc(var(--space-5) * -1);background:linear-gradient(to top, var(--bg-1), transparent)}
 .section-panel[data-overflowing="true"]:not([data-at-top="true"])::before{opacity:1}
 .section-panel[data-overflowing="true"]:not([data-at-end="true"])::after{opacity:1}
 @media (prefers-reduced-motion:no-preference){
-  .section-panel:not([hidden]){animation:section-panel-in var(--t-fast) var(--ease)}
+  .section-panel:not([hidden]){animation:section-panel-in var(--t-enter) var(--ease-spring)}
+}
+/* The narrow panels fade out in 130 ms (release 450). The transition runs
+   only when [hidden] is added, so it does not meet the entry animation. */
+@media (prefers-reduced-motion:no-preference){
+  @supports (transition-behavior:allow-discrete){
+    .section-panel:not(.section-panel--cols){transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete}
+    .section-panel:not(.section-panel--cols)[hidden]{opacity:0;pointer-events:none}
+  }
 }
 @keyframes section-panel-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 
@@ -415,9 +423,17 @@ html:has(.tab-sheet[open]){overflow:hidden}
   touch-action:pan-y;
 }
 @media (prefers-reduced-motion:no-preference){
-  .tab-sheet[open] .tab-sheet__inner{animation:tab-sheet-in var(--t-fast) var(--ease)}
+  .tab-sheet[open] .tab-sheet__inner{animation:tab-sheet-in var(--t-enter) var(--ease-spring)}
 }
 @keyframes tab-sheet-in{from{transform:translateY(100%)}to{transform:none}}
+@supports (overlay:auto){
+  @media (prefers-reduced-motion:no-preference){
+    dialog.tab-sheet{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
+    dialog.tab-sheet:not([open]){opacity:0}
+    dialog.tab-sheet::backdrop{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
+    dialog.tab-sheet:not([open])::backdrop{opacity:0}
+  }
+}
 .tab-sheet__handle{display:block;width:36px;height:5px;margin:var(--space-2) auto var(--space-1);border-radius:var(--radius-pill);background:var(--rule-soft)}
 .tab-sheet__top{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding-left:var(--space-3)}
 .tab-sheet__title{margin:0;font-family:var(--font-sans);font-size:1.375rem;font-weight:var(--fw-bold);letter-spacing:-.015em}
@@ -438,7 +454,7 @@ html:has(.tab-sheet[open]){overflow:hidden}
 /* ---- Your picture's menu (release 200; partials/nav/picture-menu.njk) ----
    From 768 px it hangs from your picture, 22rem wide (picture-menu.js
    sets its top and right); below, it is a sheet from the bottom. It
-   opens in 220 ms, a fade and a short drop, at once with reduced motion.
+   opens in 350 ms, a fade and a short drop, at once with reduced motion.
    Every row is at least 44 px (48 px on a touch screen); a label that
    does not fit wraps and is never cut off (CLAUDE.md). */
 .picture-menu{
@@ -453,11 +469,11 @@ html:has(.tab-sheet[open]){overflow:hidden}
 @keyframes pm-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @keyframes pm-sheet-in{from{transform:translateY(32px);opacity:.6}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:no-preference){
-  .picture-menu[open]{animation:pm-in 220ms var(--ease)}
-  /* A dismissal plays the way in backward, in 160 ms (release 370). */
-  .picture-menu[open][data-closing]{animation:pm-out 160ms var(--ease) forwards}
+  .picture-menu[open]{animation:pm-in var(--t-enter) var(--ease-spring)}
+  /* A dismissal is a plain fade, in 130 ms (release 450; plans/motion.md). */
+  .picture-menu[open][data-closing]{animation:pm-out var(--t-exit) var(--ease-exit) forwards}
 }
-@keyframes pm-out{to{opacity:0;transform:translateY(-6px)}}
+@keyframes pm-out{to{opacity:0}}
 .pm__top{display:none}
 .pm-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--space-3);padding:var(--space-2)}
 .pm-card__pic{display:block;width:44px;height:44px;border-radius:50%}
@@ -571,10 +587,11 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
   .pm-row{min-height:var(--tap-row)}
 }
 @media (max-width:767.98px) and (prefers-reduced-motion:no-preference){
-  .picture-menu[open]{animation:pm-sheet-in 220ms var(--ease)}
-  .picture-menu[open][data-closing]{animation:pm-sheet-out 160ms var(--ease) forwards}
+  .picture-menu[open]{animation:pm-sheet-in var(--t-enter) var(--ease-spring)}
+  .picture-menu[open][data-closing]{animation:pm-sheet-out var(--t-exit) var(--ease-exit) forwards}
 }
-@keyframes pm-sheet-out{from{transform:translateY(var(--pm-from, 0px))}to{transform:translateY(100%)}}
+/* The sheet fades where a drag left it; it does not travel on the way out. */
+@keyframes pm-sheet-out{from{transform:translateY(var(--pm-from, 0px));opacity:1}to{transform:translateY(var(--pm-from, 0px));opacity:0}}
 @media (forced-colors:active){
   .picture-menu{border:1px solid CanvasText}
   .pm__top::before{background:CanvasText}
@@ -603,7 +620,7 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
   border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;
 }
 .site-footer__toggle > span:first-child{flex:1 1 auto}
-.site-footer__chevron{display:flex;color:var(--fg-2);transition:transform .2s ease}
+.site-footer__chevron{display:flex;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
 .site-footer__chevron .icon{width:18px;height:18px}
 .site-footer__toggle[aria-expanded="true"] .site-footer__chevron{transform:rotate(180deg)}
 .site-footer__toggle:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius-sm)}
@@ -711,8 +728,8 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
 .section-panel--cols .section-panel__more .section-panel__link:hover{color:var(--fg-0)}
 .section-panel--cols .section-panel__more .section-panel__link svg{width:15px;height:15px;flex:0 0 auto}
 
-/* Opening a menu unrolls it from under the header in about 220 ms, and
-   closing rolls it back up; the panel lies over the page, so nothing
+/* Opening a menu unrolls it from under the header on the spring (350 ms),
+   and closing rolls it back up in a 130 ms fade (release 450); the panel lies over the page, so nothing
    under the header moves. Switching to another menu, which is the same
    height, only crossfades its contents in about 160 ms (nav.js sets
    data-menu-switch for the moment). The hidden panel stays drawn while it
@@ -720,16 +737,16 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
    motion it opens and closes at once, with no transition. */
 .section-panel--cols{
   clip-path:inset(0 -40px -60px -40px);
-  transition:clip-path 220ms cubic-bezier(.2,.7,.2,1), opacity 160ms ease, display 220ms allow-discrete;
+  transition:clip-path var(--t-enter) var(--ease-spring), opacity var(--t-enter) var(--ease-spring), display var(--t-enter) allow-discrete;
 }
-.section-panel--cols[hidden]{clip-path:inset(0 -40px 100% -40px)}
+.section-panel--cols[hidden]{clip-path:inset(0 -40px 100% -40px);transition:clip-path var(--t-exit) var(--ease-exit), opacity var(--t-exit) var(--ease-exit), display var(--t-exit) allow-discrete}
 @starting-style{.section-panel--cols:not([hidden]){clip-path:inset(0 -40px 100% -40px)}}
 .section-panel--cols:not([hidden]){animation:none}
-html[data-menu-switch] .section-panel--cols{clip-path:inset(0 -40px -60px -40px);transition:opacity 160ms ease, display 160ms allow-discrete}
+html[data-menu-switch] .section-panel--cols{clip-path:inset(0 -40px -60px -40px);transition:opacity var(--t-fast) var(--ease-exit), display var(--t-fast) allow-discrete}
 html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:none}
 @starting-style{html[data-menu-switch] .section-panel--cols:not([hidden]){clip-path:inset(0 -40px -60px -40px);opacity:0}}
 @media (prefers-reduced-motion:reduce){
-  .section-panel--cols,html[data-menu-switch] .section-panel--cols{transition:none}
+  .section-panel--cols,.section-panel--cols[hidden],html[data-menu-switch] .section-panel--cols{transition:none}
 }
 
 /* The menus' contents (the owner, December 10, 2026; plans/menu-overhaul.md,
@@ -855,7 +872,7 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
 .section-everything{margin-top:var(--space-4)}
 .section-everything__summary{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:52px;padding:0 .9rem;border-radius:16px;background:var(--bg-1);color:var(--fg-0);font-size:1rem;font-weight:var(--fw-medium);cursor:pointer;list-style:none}
 .section-everything__summary::-webkit-details-marker{display:none}
-.section-everything__summary .icon{flex:none;width:18px;height:18px;color:var(--fg-2);transition:transform .15s}
+.section-everything__summary .icon{flex:none;width:18px;height:18px;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
 .section-everything[open] > .section-everything__summary .icon{transform:rotate(180deg)}
 .section-everything[open] > .section-everything__summary{margin-bottom:var(--space-4)}
 @media (prefers-reduced-motion:reduce){.section-everything__summary .icon{transition:none}}

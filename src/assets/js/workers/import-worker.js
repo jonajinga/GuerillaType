@@ -1,4 +1,4 @@
-/* The import worker for /custom/: reading a file and drawing its
+/* The import worker for /texts/add/: reading a file and drawing its
    preview, off the page's own thread.
 
    A 5 MB book took the page away for about five seconds on a slow

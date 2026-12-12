@@ -247,7 +247,55 @@ export function makeHistories() {
     },
   }, { kinds: ["improver"], has: ["mistakes-cost", "weak-keys", "weak-pairs", "mix-ups"], first: "mistakes-cost" });
 
+  for (const h of H) if (h.name in PLANS) h.expect.plan = PLANS[h.name];
   return H;
 }
 
 export const markers = ["ZEBRAQUARTZ", "OXJUMPVELD"];
+
+/* ── The plans (C2) ────────────────────────────────────────────────── */
+
+/* The step ids the rules of plans/coach.md, section 4 ("The week's
+   plan") give each history, in order; null where there is no plan. */
+export const PLANS = {
+  "new-3": null,
+  "new-9": null,
+  "learner-37": ["review", "next-lesson", "drill-keys"],
+  "learner-letters": ["letters"],
+  "improver-mistakes": ["drill-keys", "test-accuracy", "quote"],
+  "fast-flat": ["sprints", "quote"],
+  "returning-34": ["test-60"],
+  "layout-colemak": ["letters"],
+  phone: ["mix-ups", "test-accuracy", "quote"],
+  "bursts-15": ["test-accuracy", "quote"],
+  "late-mistakes": ["test-30", "quote"],
+  "late-near": ["test-60", "quote"],
+  "mix-ups": ["mix-ups", "test-60", "quote"],
+  "mix-ups-near": ["test-60", "quote"],
+  "gap-near": ["test-60", "quote"],
+  "kind-swapped": ["drill-pairs", "test-60", "quote"],
+  unsteady: ["slow-words", "test-60", "quote"],
+  rising: ["test-60", "quote"],
+  slipping: ["test-60", "quote"],
+  "plateau-costs": ["test-accuracy", "quote"],
+  "few-days": ["test-60", "quote"],
+  "mode-gap": ["test-60", "punctuation"],
+  fatigue: ["test-60", "stamina"],
+  hesitation: ["letters", "test-60", "quote"],
+  "weak-pairs": ["drill-pairs", "test-60", "quote"],
+  "weak-keys": ["drill-keys", "test-60", "quote"],
+  markers: ["drill-keys", "test-accuracy", "quote"],
+};
+
+/* One saved run as the recorder writes it (engine/session-recorder.js):
+   a 60-second test at 54 wpm unless `over` says otherwise. `at` is an
+   ISO string or a number of milliseconds. */
+let runSeq = 0;
+export function runRecord(at, over = {}) {
+  const t = typeof at === "number" ? new Date(at).toISOString() : at;
+  return {
+    id: `s_plan_${++runSeq}`, at: t, mode: "time", duration: 60,
+    wpm: 54, raw: 56, acc: 93.8, cons: 80, chars: 270, correctChars: 255, errors: 15,
+    lang: "en-1k", layout: "qwerty", suspect: false, ms: 60000, ...over,
+  };
+}

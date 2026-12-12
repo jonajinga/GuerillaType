@@ -223,14 +223,15 @@ async function freshPage(viewport = { width: 1280, height: 800 }, touch = false)
   ctx = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch, serviceWorkers: "block" });
   page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
-  await page.goto(BASE + "/custom/", { waitUntil: "domcontentloaded" });
+  await page.goto(BASE + "/texts/", { waitUntil: "domcontentloaded" });
   await page.evaluate(async () => {
     localStorage.clear();
     localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed"));
     await new Promise((r) => { const q = indexedDB.deleteDatabase("tt-custom"); q.onsuccess = q.onerror = q.onblocked = () => r(); });
   });
-  await page.reload({ waitUntil: "domcontentloaded" });
-  await page.waitForSelector(".saved-item, .stats-empty", { timeout: 30000 });
+  /* The box is on /texts/add/ since release 482. */
+  await page.goto(BASE + "/texts/add/", { waitUntil: "domcontentloaded" });
+  await page.waitForSelector('#uploader[data-ready="true"]', { state: "attached", timeout: 30000 });
 }
 const status = () => page.evaluate(() => ({ text: document.getElementById("import-status-text").textContent, kind: document.getElementById("import-status").dataset.kind || "" }));
 async function upload(name, buffer, mimeType = "application/octet-stream") {

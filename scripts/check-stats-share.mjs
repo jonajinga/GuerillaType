@@ -532,7 +532,7 @@ for (const [url, want, label] of [
 
 // =============================================================== C
 console.log("\nC. a text of your own: the words travel, the title and the id never do");
-await page.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+await page.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
 await page.evaluate(({ title, body, id }) => {
   localStorage.setItem("tt:custom-texts", JSON.stringify([{
     id, title, createdAt: new Date().toISOString(), bytes: body.length,
@@ -604,7 +604,7 @@ if (!customRow2) await bail("C. the row is still there after the text was delete
 }
 
 // =============================================================== C2
-console.log("\nC2. a published quote read through /custom/ keeps nothing");
+console.log("\nC2. a published quote read through /texts/ keeps nothing");
 /* The one case where "a text of your own" and "a public piece" are the
    same run: a quote, idiom, poem or parable opened from its own page is
    saved as a custom text carrying meta.kind and meta.sourceId, so
@@ -613,7 +613,7 @@ console.log("\nC2. a published quote read through /custom/ keeps nothing");
    published quote for fifty runs. It shares by id, so it must not. */
 const CORPUS_TEXT_ID = "c_corpusquote";
 const CORPUS_BODY = "The only way to have a friend is to be one.";
-await page.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+await page.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
 await page.evaluate(({ id, body }) => {
   localStorage.setItem("tt:custom-texts", JSON.stringify([{
     id, title: "Ralph Waldo Emerson", createdAt: new Date().toISOString(), bytes: body.length,

@@ -1,67 +1,45 @@
 #!/usr/bin/env node
-/* The "Saved texts" card on /custom/.
+/* A saved text is a row on /texts/ (release 482; it was a card on
+   /custom/, and this gate began with one screenshot of it: an imported
+   PDF on a phone, and four things wrong with the card showing it).
 
-   This gate exists because of one screenshot: an imported PDF on a
-   phone, and four separate things wrong with the card showing it.
+   What the screenshot taught still holds, now for rows: a size is one
+   token and one line; a title is the raw filename and must wrap, never
+   be cut; the text-level actions are not mixed with the ways to read;
+   a long unbreakable name must not push the row off the page.
 
-     - "826.8 KB" sat inside the <h3> as a flex sibling of the title,
-       pushed apart by justify-content:space-between. On a narrow card
-       the two children could not share a line and the SIZE broke:
-       "826.8" on one line, "KB" on the next. A measured value is one
-       token and a layout is not allowed to hyphenate it.
-     - the title was the raw download filename,
-       "The-Odyssey-Homer-Full-text-pdf".
-     - "Save as lesson" and "Delete" were the tail of the BY SEGMENT
-       row, so on a phone they wrapped underneath it and read as two
-       more segment controls. They act on the whole text.
-     - the two ways of reading the same text did not look like a pair:
-       different primary buttons, non-parallel labels, and eyebrows
-       reading BY SEGMENT / BY CHAPTER in caps at body size, wide
-       enough to push the buttons onto a second line.
+   The gate measures; it does not assert markup. WHAT IS ASSERTED:
 
-   WHAT IS ASSERTED, and why none of it passes by accident:
-
-     A. At 430 css px the size is ONE line box. Measured with a Range
-        over its text and counting client rects, so a value split
-        across two lines is counted as two and fails. Its width is
-        held under its container's and under the card's, and it is
-        asserted NOT to be a descendant of the heading -- the shape
-        that caused the break in the first place.
-     B. The two rows' primary buttons share a computed background
-        colour and a left edge, to the pixel. Same colour with
-        different x is two buttons that do not line up; same x with
-        different colour is a primary and an afterthought. Both are
-        required. At 1100 px every button in a row shares one top,
-        i.e. the row is on one line.
-     C. Save as lesson, Rename and Delete are outside BOTH way-to-read
-        rows and inside the text-level row, which sits below them. The
-        delete path is then exercised for real, confirm modal included.
-     D. At 375 px no element of the card sticks out of the card, with a
-        title that is one unbreakable 40-character token -- the worst
-        case a filename can produce. The page itself must not scroll
-        sideways. The label column survives: both labels are visible,
-        the same width, and both button groups start at the same x.
-     E. Rename, driven by the KEYBOARD only: Tab-focus, Enter to open,
-        type, Enter to save. The stored record changes, the card
-        changes without a reload, it survives a reload, and the
-        practice page shows the new title in both its headers -- the
-        segment reader's and the chapter reader's. Escape cancels and
-        returns focus. Whitespace-only is refused, surrounding
-        whitespace is trimmed.
-     F. Default titles at import. The pure function is asserted on the
-        names from the report AND on a name it must leave alone
-        ("How to read a PDF.pdf" -- the last word is the subject, not
-        a leftover). Then two REAL imports through the real file input,
-        a .txt and an EPUB with no <dc:title>, prove the function is
-        actually wired into the parser rather than merely exported.
-        And the shipped module is read to prove no filename fallback
-        was left behind: a helper wired into two of three call sites
-        is this codebase's signature near-miss.
-        The PDF path is covered by the function assertion and by that
-        call-site sweep, NOT by a real PDF import -- hand-rolling a PDF with an extractable text layer
-        would test the fixture, not the card. Said out loud because a
-        verifier should know which of the seven is indirect.
-     G. The chapters-unavailable hint still belongs to the chapter row.
+     A. At 390 and 1440 px, for every row: the title wraps and is not cut
+        (nothing reaches past the row or the screen, no ellipsis); the
+        size is one line; the fact, the one primary button and More sit
+        on the title's row or wrap under it as one group; there is
+        exactly one primary button; the list is one column; the page
+        does not scroll sideways.
+     B. The More menu, at both widths: it opens under its button inside
+        the page, nothing clips it, its rows are menu items in the
+        order the plan gives, it opens and closes from the keyboard
+        (Enter, the arrows, Home and End, Escape and focus back on
+        More), closes on a press outside and on choosing, and only one
+        is open at a time.
+     C. Opening a picker under a row does not change the row's width.
+        The chapter picker's rows, at 390 px, are left-aligned: the
+        number, then the title, and the pages and percent typed to the
+        right of the title or under it, never centered.
+     D. Delete, from More, with the confirmation.
+     E. Rename, driven by the keyboard only, from More.
+     F. Default titles at import: the function, the call sites, and
+        real imports through the real box on /texts/add/.
+     G. The chapters-unavailable hint, and its chapter picker, remain.
+     H. Where you left off: the text typed most recently, by segment
+        and by chapter, with a Continue that goes to the right address;
+        a text without a time counts after those with one; nothing
+        typed, nothing shown.
+     I. Texts and Word lists: one view at a time, the address says
+        which, choosing one writes it without a history step, and the
+        older anchors open Word lists.
+     J. /texts/add/ holds the form; saving there puts the text on
+        /texts/; one line of controls (Add, Export all) at 390 px.
 
    Section F's EPUB uses fflate, which the site serves itself since 31
    October 2026, so it needs no network.
@@ -80,6 +58,7 @@ import { extname, join, normalize, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
 import { confirmOk } from "./lib/confirm-ok.mjs";
+import { openTexts, openAdd, addText, openMore, pressItem, clearTexts } from "./lib/texts-pages.mjs";
 
 const TASK = "custom-card";
 const PORT = Number(process.env.PORT)
@@ -117,7 +96,8 @@ const TYPES = {
 };
 
 try {
-  await stat(join(ROOT, "custom", "index.html"));
+  await stat(join(ROOT, "texts", "index.html"));
+  await stat(join(ROOT, "texts", "add", "index.html"));
 } catch {
   console.log("  FAIL  _site is not built — run `OG_SKIP=1 npm run build` first");
   process.exit(1);
@@ -150,16 +130,19 @@ await new Promise((ok, no) => {
 });
 const B = `http://127.0.0.1:${PORT}`;
 
-const probe = await fetch(B + "/custom/").then((r) => r.text()).catch(() => "");
+const probe = await fetch(B + "/texts/").then((r) => r.text()).catch(() => "");
+const probeAdd = await fetch(B + "/texts/add/").then((r) => r.text()).catch(() => "");
 const isThisProject = /<title>[^<]*GuerillaType[^<]*<\/title>/.test(probe)
-  && /id=["']?uploader-file["'\s>]/.test(probe);
-chk(isThisProject, `server on ${PORT} is this project's /custom/`,
+  && /id=["']?saved-list["'\s>]/.test(probe)
+  && /id=["']?uploader-file["'\s>]/.test(probeAdd);
+chk(isThisProject, `server on ${PORT} is this project's /texts/ and /texts/add/`,
   isThisProject ? "" : `got ${probe.length} bytes`);
 if (!isThisProject) {
   console.log("\nRUN ABORTED — refusing to test something that is not this build.");
   server.close();
   process.exit(1);
 }
+
 
 // ---------------------------------------------------------------- browser
 const browser = await chromium.launch();
@@ -178,433 +161,416 @@ async function need(selector, why, timeout = 30000) {
   process.exit(1);
 }
 
-/* An empty /custom/ with the bundled sample dismissed, so "the first
-   card" below is always the one this gate put there. */
-async function freshCustomPage() {
-  await page.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
-  await page.evaluate(async () => {
-    localStorage.clear();
-    localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed"));
-    await new Promise((r) => {
-      const q = indexedDB.deleteDatabase("tt-custom");
-      q.onsuccess = q.onerror = q.onblocked = () => r();
-    });
-  });
+/* An empty /texts/ with the bundled sample dismissed, so "the first
+   row" below is always the one this gate put there. */
+async function freshTextsPage() {
+  await page.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
+  await clearTexts(page);
   await page.reload({ waitUntil: "domcontentloaded" });
-  await need(".saved-item, .stats-empty", "/custom/ finished booting");
+  await need(".saved-item, .stats-empty", "/texts/ finished booting");
 }
 
-/* Put an index record on the page without an import. Layout sections
-   want a card with exact, reproducible numbers -- the ones from the
-   screenshot -- and an import cannot produce 826.8 KB on demand. */
+/* Put index records on the page without an import. Layout sections
+   want rows with exact, reproducible numbers -- the ones from the
+   screenshot -- and an import cannot produce 141,107 words on demand. */
 async function seedRecords(records) {
   await page.evaluate(async (recs) => {
     localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed"));
     localStorage.setItem("tt:custom-texts", JSON.stringify(recs));
   }, records);
   await page.reload({ waitUntil: "domcontentloaded" });
-  await need(".saved-item", "the seeded record rendered a card");
+  await need(".saved-item", "the seeded records rendered rows");
 }
 
-/* Import through the real file input and the real save button. */
+/* Import through the real box and the real save button, on /texts/add/,
+   and read the record back. Leaves the page on /texts/add/. */
 async function importFile(name, mimeType, buffer) {
-  await page.waitForSelector("#uploader-file", { state: "attached", timeout: 30000 });
-  await page.setInputFiles("#uploader-file", { name, mimeType, buffer });
-  await page.waitForFunction(() => document.querySelector("#paste-text").value.length > 50, { timeout: 60000 })
-    .catch(() => {});
-  await page.click("#paste-save");
-  await need(".saved-item", `the import of ${name} produced a saved text`);
-  return page.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0]);
+  const id = await addText(page, B, { file: { name, mimeType, buffer } });
+  return page.evaluate((tid) => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]").find((x) => x.id === tid), id);
 }
+async function importPaste(title, text) {
+  const id = await addText(page, B, { title, text });
+  return page.evaluate((tid) => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]").find((x) => x.id === tid), id);
+}
+const records = () => page.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]"));
 
 const ODY = {
   id: "c_ody",
   title: "The-Odyssey-Homer-Full-text-pdf",
   createdAt: "2026-09-16T09:00:00.000Z",
-  bytes: 846643,          // 826.8 KB, the figure from the screenshot
+  bytes: 846643,          // "826.8 KB" in the screenshot
+  words: 141107,
   segCount: 2010,
   chapCount: 21,
-  lastSeg: 0,
+  lastSeg: 500,
+  typedAt: "2026-12-10T09:00:00.000Z",
+  typedBy: "segment",
   meta: null,
 };
+const NASTY = "TheOdysseyHomerFullTextUnabridgedTranslatedCompleteEditionScannedCopy";
+const paras = (word, n) =>
+  Array.from({ length: n }, (_, i) => `${word} paragraph ${i + 1} of this chapter, written plainly.`);
+const BOOK = [
+  "CHAPTER I. THE ARRIVAL", "", paras("Alpha", 7).join("\n\n"), "",
+  "CHAPTER II. THE VERY LONG DEPARTURE FROM THE HARBOR OF A CITY WITH A NAME NOBODY CAN SAY", "", paras("Bravo", 7).join("\n\n"), "",
+  "CHAPTER III. END", "", paras("Charlie", 7).join("\n\n"), "",
+].join("\n");
 
-// ══════════════════════════════════ A. the size, at phone width
-console.log("\n## A. 430 px: the size is one line and stays inside the card");
-await freshCustomPage();
-await seedRecords([ODY]);
-
-const sizeBox = await page.evaluate(() => {
-  const card = document.querySelector(".saved-item");
-  const el = card.querySelector(".saved-item__size");
-  if (!el) return null;
-  const r = document.createRange();
-  r.selectNodeContents(el);
-  const lines = [...r.getClientRects()].filter((x) => x.width > 0.5 && x.height > 0.5);
-  const b = el.getBoundingClientRect();
-  const parent = el.parentElement.getBoundingClientRect();
-  const cs = getComputedStyle(card);
-  const cb = card.getBoundingClientRect();
-  return {
-    text: el.textContent.trim(),
-    lines: lines.length,
-    height: b.height,
-    lineHeight: parseFloat(getComputedStyle(el).lineHeight) || 0,
-    width: b.width,
-    parentWidth: parent.width,
-    right: b.right,
-    contentRight: cb.right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth),
-    whiteSpace: getComputedStyle(el).whiteSpace,
-    insideHeading: !!el.closest(".saved-item__title, h3"),
+/* The rows, measured in the page. Every number is a rect or a computed
+   style; no markup is read except the class names the page is built
+   with. */
+const measureRows = () => page.evaluate(() => {
+  const vw = document.documentElement.clientWidth;
+  const lines = (el) => {
+    const r = document.createRange();
+    r.selectNodeContents(el);
+    return [...r.getClientRects()].filter((x) => x.width > 0.5 && x.height > 0.5);
   };
-});
-chk(!!sizeBox, "A. the card has a size element of its own");
-/* Deliberately NOT an abort. A build without the fix has no size
-   element, and a gate that stops at the first missing node tells a
-   verifier one thing when it could tell them seven. Every measurement
-   below is written against a stand-in that fails each assertion on its
-   own, so the reverted run reports the true breadth of the damage
-   instead of a single line. */
-const S = sizeBox || {
-  text: null, lines: 0, height: Infinity, lineHeight: 0, width: Infinity,
-  parentWidth: 0, right: Infinity, contentRight: 0, whiteSpace: null, insideHeading: true,
-};
-eq(S.text, "826.8 KB", "A. it reads the size the screenshot showed");
-eq(S.lines, 1, "A. …as ONE line box — a value split over two lines counts as two");
-chk(S.height <= S.lineHeight * 1.5 + 1,
-  "A. …and is one line tall by measurement too",
-  `height=${S.height.toFixed(1)} line-height=${S.lineHeight.toFixed(1)}`);
-eq(S.whiteSpace, "nowrap", "A. it is told not to wrap, so a narrower card cannot break it either");
-chk(S.width <= S.parentWidth + 0.5,
-  "A. it is no wider than the line it sits on",
-  `${S.width.toFixed(1)} vs ${S.parentWidth.toFixed(1)}`);
-chk(S.right <= S.contentRight + 0.5,
-  "A. …and does not reach past the card's padding",
-  `right=${S.right.toFixed(1)} limit=${S.contentRight.toFixed(1)}`);
-chk(!S.insideHeading,
-  "A. it is NOT inside the heading — the arrangement that broke it");
-
-const metaLine = ((await page.textContent(".saved-item__meta")) || "").replace(/\s+/g, " ").trim();
-/* Since release 8 the time to type sits after the segments. */
-chk(/^2,010 segments · (about [\d,.]+ (hours?|minutes?)|under a minute) to type · 21 chapters · Saved /.test(metaLine),
-  "A. the meta line carries both counts and a save date", JSON.stringify(metaLine));
-chk(/[A-Za-z]{3}/.test(metaLine.replace(/^.*Saved /, "")),
-  "A. …and the date has a month NAME, so 9/16 and 16/9 cannot be confused",
-  JSON.stringify(metaLine.replace(/^.*Saved /, "")));
-
-// ══════════════════════════════════ B. the two ways read as a pair
-console.log("\n## B. The segment and chapter rows are a matched pair");
-const pair = await page.evaluate(() => {
-  const card = document.querySelector(".saved-item");
-  const rows = [...card.querySelectorAll(".saved-item__actions")];
-  const read = (row) => {
-    const prims = [...row.querySelectorAll(".btn--primary")];
-    const p = prims[0];
+  const rows = [...document.querySelectorAll("#saved-list .saved-item")].map((row) => {
+    const rb = row.getBoundingClientRect();
+    const title = row.querySelector(".saved-item__title");
+    const size = row.querySelector(".saved-item__size");
+    const fact = row.querySelector(".saved-item__fact");
+    const go = row.querySelector(".saved-item__go");
+    const more = row.querySelector(".saved-item__morebtn");
+    const tb = title.getBoundingClientRect();
+    const mid = (el) => { const b = el.getBoundingClientRect(); return b.top + b.height / 2; };
+    const side = [fact, go, more].filter(Boolean);
+    const sideTop = Math.min(...side.map((e) => e.getBoundingClientRect().top));
+    const sideMids = side.map(mid);
+    const spill = [];
+    const cs = getComputedStyle(row);
+    const content = { left: rb.left + parseFloat(cs.paddingLeft), right: rb.right - parseFloat(cs.paddingRight) };
+    for (const el of row.querySelectorAll("*")) {
+      if (el.closest("[hidden]")) continue;
+      const b = el.getBoundingClientRect();
+      if (b.width < 0.5 && b.height < 0.5) continue;
+      if (getComputedStyle(el).position === "fixed") continue;
+      if (b.right > rb.right + 0.5 || b.left < rb.left - 0.5) spill.push(`${el.className || el.tagName}`);
+    }
     return {
-      label: row.querySelector(".saved-item__how")
-        ? row.querySelector(".saved-item__how").textContent.trim() : null,
-      primaries: prims.length,
-      text: p ? p.textContent.trim() : null,
-      bg: p ? getComputedStyle(p).backgroundColor : null,
-      border: p ? getComputedStyle(p).borderTopColor : null,
-      borderW: p ? parseFloat(getComputedStyle(p).borderTopWidth) : 0,
-      ink: p ? getComputedStyle(p).color : null,
-      left: p ? p.getBoundingClientRect().left : null,
-      labelWidth: row.querySelector(".saved-item__how")
-        ? row.querySelector(".saved-item__how").getBoundingClientRect().width : null,
+      id: row.id.replace(/^text-/, ""),
+      left: rb.left, right: rb.right, top: rb.top, bottom: rb.bottom, width: rb.width,
+      title: {
+        text: title.textContent.trim(),
+        lines: lines(title).length,
+        widest: lines(title).reduce((m, x) => Math.max(m, x.right), 0),
+        scrollW: title.scrollWidth, clientW: title.clientWidth,
+        overflow: getComputedStyle(title).textOverflow,
+        top: tb.top, bottom: tb.bottom,
+        wrap: getComputedStyle(title).overflowWrap,
+      },
+      size: size ? { text: size.textContent.trim(), lines: lines(size).length, ws: getComputedStyle(size).whiteSpace, ellipsis: getComputedStyle(size).textOverflow } : null,
+      side: {
+        sameLine: Math.max(...sideMids) - Math.min(...sideMids) <= 2,
+        onTitleRow: sideTop < tb.bottom - 1,
+        underTitle: sideTop >= tb.bottom - 1,
+        right: Math.max(...side.map((e) => e.getBoundingClientRect().right)),
+        count: side.length,
+      },
+      factText: fact ? fact.textContent.replace(/\s+/g, " ").trim() : null,
+      factKind: fact ? fact.dataset.fact : null,
+      factHasIcon: !!(fact && fact.querySelector("svg")),
+      go: go ? go.textContent.trim() : null,
+      goHref: go ? go.getAttribute("href") : null,
+      primaries: [...row.querySelectorAll(".btn--primary")].filter((e) => e.getClientRects().length).length,
+      spill,
+      content,
     };
-  };
-  return { count: rows.length, rows: rows.map(read) };
+  });
+  return { vw, doc: { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }, rows };
 });
-eq(pair.count, 2, "B. the card offers exactly two ways to read");
-eq(pair.rows[0] && pair.rows[0].label, "Segments", "B. the first row is labelled quietly, in sentence case");
-eq(pair.rows[1] && pair.rows[1].label, "Chapters", "B. …and so is the second");
-eq(pair.rows[0] && pair.rows[0].primaries, 1, "B. the segment row has one primary");
-eq(pair.rows[1] && pair.rows[1].primaries, 1, "B. the chapter row has one primary");
-eq(pair.rows[0] && pair.rows[0].text, "Type", "B. and the two labels are the same word");
-eq(pair.rows[1] && pair.rows[1].text, "Type", "B. …on both rows");
-eq(pair.rows[1] && pair.rows[1].bg, pair.rows[0] && pair.rows[0].bg,
-  "B. the two primaries are the same computed colour");
-eq(pair.rows[1] && pair.rows[1].border, pair.rows[0] && pair.rows[0].border,
-  "B. …with the same border colour");
-eq(pair.rows[1] && pair.rows[1].ink, pair.rows[0] && pair.rows[0].ink,
-  "B. …and the same text colour");
-/* Since the flat look of 31 October 2026 (plans/app.md, step 2) a
-   button is filled and has no outline; before it, a small primary was
-   an outline with a transparent fill. What must not happen either way
-   is the two matching only because neither is drawn: there has to be a
-   visible border or a visible fill. */
-{
-  const r = pair.rows[0] || {};
-  const seen = (c) => c && c !== "rgba(0, 0, 0, 0)" && c !== "transparent";
-  chk((r.borderW >= 1 && seen(r.border)) || seen(r.bg),
-    "B. …and the button is really drawn: a visible border or fill, not two invisible matches", `${r.borderW}px ${r.border}, fill ${r.bg}`);
+
+// ══════════════════════════════════ A. the rows, at phone and desktop width
+for (const width of [390, 1440]) {
+  console.log(`\n## A. ${width} px: the rows`);
+  await page.setViewportSize({ width, height: 940 });
+  await freshTextsPage();
+  await seedRecords([
+    ODY,
+    { id: "c_nasty", title: NASTY, createdAt: "2026-09-17T09:00:00.000Z", bytes: 12345, words: 2100, segCount: 4, chapCount: 1, lastSeg: 0, meta: null },
+    { id: "c_part", title: "Second one", createdAt: "2026-09-18T09:00:00.000Z", bytes: 12345, words: 1204, segCount: 4, chapCount: 3, lastSeg: 2, typedAt: "2026-12-09T09:00:00.000Z", typedBy: "segment", meta: null, forLesson: true },
+    { id: "c_done", title: "Finished one", createdAt: "2026-09-19T09:00:00.000Z", bytes: 5000, words: 800, segCount: 3, chapCount: 1, lastSeg: 3, typedAt: "2026-12-08T09:00:00.000Z", typedBy: "segment", meta: null },
+  ]);
+  const m = await measureRows();
+  const by = Object.fromEntries(m.rows.map((r) => [r.id, r]));
+  eq(m.rows.length, 4, `A. four texts, four rows`);
+  chk(m.doc.sw <= m.doc.cw + 0.5, "A. the page does not scroll sideways", `${m.doc.sw} vs ${m.doc.cw}`);
+  chk(m.rows.every((r, i) => i === 0 || (Math.abs(r.left - m.rows[0].left) < 0.5 && Math.abs(r.width - m.rows[0].width) < 0.5 && r.top >= m.rows[i - 1].bottom - 0.5)),
+    "A. the list is one column: the rows share a left edge and a width, one under the next",
+    JSON.stringify(m.rows.map((r) => [Math.round(r.left), Math.round(r.width), Math.round(r.top)])));
+  chk(m.rows.every((r) => r.right <= m.vw + 0.5), "A. …and none reaches off the right edge", JSON.stringify(m.rows.map((r) => Math.round(r.right))));
+  for (const r of m.rows) {
+    const who = `${r.title.text.slice(0, 20)}…`;
+    eq(r.spill.length, 0, `A. ${who} nothing in the row reaches past the row's own edge`);
+    chk(r.title.widest <= r.content.right + 0.5, `A. ${who} no line of the title runs past the row's padding`, `${Math.round(r.title.widest)} vs ${Math.round(r.content.right)}`);
+    chk(r.title.scrollW <= r.title.clientW + 1, `A. ${who} the title is not cut (nothing hidden beyond its box)`, `${r.title.scrollW} vs ${r.title.clientW}`);
+    chk(r.title.overflow !== "ellipsis", `A. ${who} …and has no ellipsis`, r.title.overflow);
+    chk(r.size && r.size.lines <= 1 && r.size.ws === "nowrap" && r.size.ellipsis !== "ellipsis", `A. ${who} the size is one line, told not to wrap`, JSON.stringify(r.size));
+    eq(r.primaries, 1, `A. ${who} exactly one primary button`);
+    eq(r.side.count, 3, `A. ${who} a fact, a button and More`);
+    chk(r.side.sameLine, `A. ${who} the fact, the button and More sit on one line together`);
+    chk(r.side.onTitleRow || r.side.underTitle, `A. ${who} …on the title's row, or wrapped whole under it`);
+    chk(r.side.right <= r.content.right + 0.5, `A. ${who} …and inside the row's padding`);
+  }
+  chk(by.c_nasty.title.lines >= 2 || width >= 1000, "A. the unbreakable title wraps onto more than one line at 390 px", `${by.c_nasty.title.lines} line boxes`);
+  eq(by.c_ody.size.text, "141,107 words", "A. the size is in words");
+  chk(by.c_ody.title.lines >= 1, "A. a filename title is shown whole", by.c_ody.title.text);
+  eq(by.c_ody.factText, "24% typed", "A. a text half through by segment says its percent (500 of 2,010 segments)");
+  eq(by.c_ody.factKind, "percent", "A. …as the percent fact");
+  eq(by.c_ody.go, "Continue", "A. …with Continue");
+  eq(by.c_ody.goHref, "/practice/?mode=custom&custom=c_ody&seg=500", "A. …which goes on at the segment it is up to");
+  eq(by.c_nasty.factText, "New", "A. a text with nothing typed says New");
+  eq(by.c_nasty.go, "Type", "A. …with Type");
+  eq(by.c_nasty.goHref, "/practice/?mode=custom&custom=c_nasty&seg=0", "A. …which starts it from the first segment");
+  eq(by.c_done.factKind, "done", "A. a text typed to its end shows the finished fact");
+  chk(by.c_done.factHasIcon && /Finished/.test(by.c_done.factText) && !/%/.test(by.c_done.factText), "A. …a check icon with the hidden word Finished", by.c_done.factText);
+  const tags = await page.evaluate(() => [...document.querySelectorAll("#text-c_part .saved-item__tags > *")].map((e) => e.textContent.trim()));
+  eq(tags.join("|"), "1,204 words|· 3 chapters|Saved as lesson", "A. under the title: words, then chapters, then the badges");
+  const noChap = await page.evaluate(() => document.querySelector("#text-c_nasty .saved-item__chapmeta").textContent.trim());
+  eq(noChap, "", "A. a text of one chapter does not say so");
+  const gone = await page.evaluate(() => /Saved \w{3}|\d+ segments?\b|to type/.test(document.querySelector("#saved-list").textContent));
+  chk(!gone, "A. the row no longer carries the saved date, a count of segments or the time to type");
 }
-near(pair.rows[0].left, pair.rows[1].left, "B. the two primaries share a left edge");
-near(pair.rows[0].labelWidth, pair.rows[1].labelWidth, "B. the label column is one width for both rows");
 
-// ══════════════════════════════════ C. the text-level actions
-console.log("\n## C. Pin, rename and delete are not segment controls");
-const manage = await page.evaluate(() => {
-  const card = document.querySelector(".saved-item");
-  const of = (a) => {
-    const el = card.querySelector(`[data-action="${a}"]`);
-    if (!el) return null;
+// ══════════════════════════════════ B. the More menu
+const ITEMS_TYPED = ["Start over", "Choose segment", "Choose chapter", "Type by chapter", "Word test", "Save as lesson", "Rename", "Export", "Delete"];
+const ACTIONS = { "Choose segment": "segments", "Choose chapter": "chapters", "Word test": "play", "Save as lesson": "pin", "Rename": "rename", "Export": "export", "Delete": "delete" };
+for (const width of [390, 1440]) {
+  console.log(`\n## B. ${width} px: the More menu`);
+  await page.setViewportSize({ width, height: 700 });
+  await freshTextsPage();
+  await seedRecords([
+    ODY,
+    { id: "c_new", title: "Never typed", createdAt: "2026-09-17T09:00:00.000Z", bytes: 12345, words: 2100, segCount: 4, chapCount: 1, lastSeg: 0, meta: null },
+  ]);
+  const btn = await page.evaluate(() => {
+    const b = document.querySelector("#more-c_ody");
+    return { label: b.getAttribute("aria-label"), haspopup: b.getAttribute("aria-haspopup"), expanded: b.getAttribute("aria-expanded"), icon: !!b.querySelector("svg"), text: b.textContent.trim(), w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height };
+  });
+  eq(btn.label, "More for The-Odyssey-Homer-Full-text-pdf", "B. More is named for its text");
+  eq(btn.haspopup, "menu", "B. …and says it opens a menu");
+  eq(btn.expanded, "false", "B. …closed");
+  chk(btn.icon && btn.text === "", "B. …drawn as an icon, with no words");
+  chk(btn.w >= 43.5 && btn.h >= 43.5, "B. …a 44 px target", `${btn.w}x${btn.h}`);
+
+  await page.click("#more-c_ody");
+  /* On a phone the menu rises from the bottom; measure it once it has stopped. */
+  await page.waitForTimeout(450);
+  const open = await page.evaluate(() => {
+    const m = document.querySelector("#menu-c_ody");
+    const b = m.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    const hit = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && m.contains(e); };
     return {
-      inWayRow: !!el.closest(".saved-item__actions"),
-      inManage: !!el.closest(".saved-item__manage"),
-      text: el.textContent.trim(),
-      top: el.getBoundingClientRect().top,
+      hidden: m.hidden, role: m.getAttribute("role"),
+      rect: { l: b.left, r: b.right, t: b.top, b: b.bottom }, vw, vh,
+      corners: [hit(b.left + 3, b.top + 3), hit(b.right - 3, b.top + 3), hit(b.left + 3, b.bottom - 3), hit(b.right - 3, b.bottom - 3)],
+      labels: [...m.querySelectorAll('[role="menuitem"]')].map((e) => e.querySelector(".more-menu__label") ? e.querySelector(".more-menu__label").textContent.trim() : e.textContent.trim()),
+      actions: Object.fromEntries([...m.querySelectorAll("[data-action]")].map((e) => [e.dataset.action, e.tagName])),
+      allItems: m.querySelectorAll(".more-menu__item").length,
+      focus: document.activeElement && document.activeElement.closest("#menu-c_ody") ? document.activeElement.textContent.trim() : null,
+      expanded: document.querySelector("#more-c_ody").getAttribute("aria-expanded"),
+      docSw: document.documentElement.scrollWidth,
     };
-  };
-  const rows = [...card.querySelectorAll(".saved-item__actions")];
-  return {
-    pin: of("pin"), del: of("delete"), rename: of("rename"),
-    lastRowBottom: rows.length ? rows[rows.length - 1].getBoundingClientRect().bottom : 0,
-  };
-});
-chk(manage.pin && !manage.pin.inWayRow, "C. ‘Save as lesson’ is not inside a way-to-read row");
-chk(manage.del && !manage.del.inWayRow, "C. ‘Delete’ is not inside a way-to-read row");
-chk(manage.rename && !manage.rename.inWayRow, "C. ‘Rename’ is not inside a way-to-read row");
-chk(manage.pin && manage.pin.inManage, "C. …‘Save as lesson’ is on the text-level row");
-chk(manage.del && manage.del.inManage, "C. …so is ‘Delete’");
-chk(manage.rename && manage.rename.inManage, "C. …so is ‘Rename’");
-eq(manage.pin && manage.pin.text, "Save as lesson", "C. the pin control still says what it does");
-chk(manage.del && manage.del.top >= manage.lastRowBottom - 0.5,
-  "C. the text-level row comes after both ways of reading, not between them",
-  manage.del ? `${manage.del.top.toFixed(1)} vs ${manage.lastRowBottom.toFixed(1)}` : "");
+  });
+  eq(open.hidden, false, "B. a press on More opens the menu");
+  eq(open.role, "menu", "B. …which is a menu");
+  eq(open.expanded, "true", "B. …and More says it is open");
+  chk(open.rect.l >= -0.5 && open.rect.r <= open.vw + 0.5 && open.rect.t >= -0.5 && open.rect.b <= open.vh + 0.5,
+    "B. it sits inside the page, whole", JSON.stringify(open.rect) + ` in ${open.vw}x${open.vh}`);
+  chk(open.corners.every(Boolean), "B. nothing clips or covers it: each corner is the menu's own", JSON.stringify(open.corners));
+  chk(open.docSw <= open.vw + 0.5, "B. …and the page does not scroll sideways for it");
+  eq(open.labels.join("|"), ITEMS_TYPED.join("|").replace("Type by chapter", "Type by chapter"), "B. the rows are Start over, the two pickers, the chapter way, Word test, then Save as lesson, Rename, Export and Delete, in that order");
+  eq(open.allItems, open.labels.length, "B. …and every row is a menu item");
+  chk(Object.entries(ACTIONS).every(([label, a]) => open.actions[a] === "BUTTON"), "B. each keeps the data-action it has always had", JSON.stringify(open.actions));
+  chk(open.actions["chapter-start"] === "A" && open.actions["start-over"] === "A", "B. Type by chapter and Start over are links", JSON.stringify(open.actions));
+  chk(open.focus === "Start over", "B. focus is on the first row", String(open.focus));
 
-// The delete path itself — confirm modal and all — still works.
-page.once("dialog", (d) => d.accept());
-await page.click('[data-action="delete"][data-id="c_ody"]');
-/* Wait for the confirmation's own button, not for any button in any
-   dialog: the navigation has dialogs of its own (31 October 2026), and
-   matching one of those returned before the confirmation was drawn. */
-/* Since release 5 the button waits for a typed word (confirmOk). */
+  /* The keyboard. */
+  const focusText = () => page.evaluate(() => (document.activeElement.querySelector && document.activeElement.querySelector(".more-menu__label") ? document.activeElement.querySelector(".more-menu__label").textContent : document.activeElement.textContent).trim());
+  await page.keyboard.press("ArrowDown");
+  eq(await focusText(), "Choose segment", "B. ArrowDown moves to the next row");
+  await page.keyboard.press("End");
+  eq(await focusText(), "Delete", "B. End goes to the last");
+  await page.keyboard.press("ArrowDown");
+  eq(await focusText(), "Start over", "B. ArrowDown from the last wraps to the first");
+  await page.keyboard.press("ArrowUp");
+  eq(await focusText(), "Delete", "B. ArrowUp from the first wraps to the last");
+  await page.keyboard.press("Home");
+  eq(await focusText(), "Start over", "B. Home goes to the first");
+  await page.keyboard.press("Escape");
+  const esc = await page.evaluate(() => ({ hidden: document.querySelector("#menu-c_ody").hidden, focus: document.activeElement.id, expanded: document.querySelector("#more-c_ody").getAttribute("aria-expanded") }));
+  chk(esc.hidden && esc.expanded === "false", "B. Escape closes it");
+  eq(esc.focus, "more-c_ody", "B. …and puts focus back on More");
+  await page.keyboard.press("Enter");
+  chk(await page.evaluate(() => !document.querySelector("#menu-c_ody").hidden && !!document.activeElement.closest("#menu-c_ody")), "B. Enter on More opens it and moves focus in");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Space");
+  chk(await page.evaluate(() => !document.querySelector("#menu-c_ody").hidden), "B. Space on More opens it too");
+
+  /* A press outside, and only one at a time. */
+  await page.mouse.click(5, 130);   // the margin beside the title: nothing there
+  chk(await page.evaluate(() => document.querySelector("#menu-c_ody").hidden), "B. a press outside closes it");
+  await page.click("#more-c_ody");
+  /* On a phone the open sheet covers the other rows, so the second More is
+     pressed as a script presses it; what is tested is that one is open. */
+  await page.dispatchEvent("#more-c_new", "click");
+  chk(await page.evaluate(() => document.querySelector("#menu-c_ody").hidden && !document.querySelector("#menu-c_new").hidden), "B. opening another row's menu closes the first");
+  const newItems = await page.evaluate(() => [...document.querySelectorAll("#menu-c_new .more-menu__item")].map((e) => e.textContent.trim()));
+  chk(!newItems.includes("Start over") && newItems[0] === "Choose segment", "B. a text with nothing typed has no Start over", newItems.join("|"));
+  await page.keyboard.press("Escape");
+
+  /* Choosing a row closes the menu and does the row's work. */
+  await page.click("#more-c_new");
+  await page.click('#menu-c_new [data-action="play"]');
+  const chose = await page.evaluate(() => ({ hidden: document.querySelector("#menu-c_new").hidden, form: !document.querySelector("#play-c_new").hidden, focus: document.activeElement.id }));
+  chk(chose.hidden && chose.form, "B. choosing Word test closes the menu and opens the form under the row");
+  eq(chose.focus, "more-c_new", "B. …and focus is on More, not lost");
+}
+
+// ══════════════════════════════════ C. a picker does not change the row; the chapter list reads from the left
+console.log("\n## C. Pickers open under the row; the chapter list is left-aligned");
+for (const width of [390, 1440]) {
+  await page.setViewportSize({ width, height: 900 });
+  await freshTextsPage();
+  const rec = await importPaste("A Borrowed Book", BOOK);
+  await openTexts(page, B);
+  const id = rec.id;
+  const w0 = await page.evaluate((i) => document.querySelector(`#text-${i}`).getBoundingClientRect().width, id);
+  await pressItem(page, id, "segments");
+  await need(`#pick-${id} .seg-picker__item`, `C. ${width}: the segment picker opened`);
+  const w1 = await page.evaluate((i) => document.querySelector(`#text-${i}`).getBoundingClientRect().width, id);
+  near(w1, w0, `C. ${width}: opening the segment picker leaves the row as wide as it was`);
+  const lay = await page.evaluate((i) => {
+    const row = document.querySelector(`#text-${i}`).getBoundingClientRect();
+    const p = document.querySelector(`#pick-${i}`).getBoundingClientRect();
+    const main = document.querySelector(`#text-${i} .saved-item__main`).getBoundingClientRect();
+    return { under: p.top >= main.bottom - 0.5, full: p.width >= row.width - 80, inside: p.right <= row.right + 0.5 };
+  }, id);
+  chk(lay.under && lay.inside, `C. ${width}: the picker is under the row's band, inside the row`, JSON.stringify(lay));
+  await pressItem(page, id, "chapters");
+  await need(`#chapters-${id} .seg-picker__item--chapter`, `C. ${width}: the chapter picker opened`);
+  const w2 = await page.evaluate((i) => document.querySelector(`#text-${i}`).getBoundingClientRect().width, id);
+  near(w2, w0, `C. ${width}: …and so does the chapter picker`);
+  const rowsC = await page.evaluate((i) => {
+    const out = [];
+    for (const a of document.querySelectorAll(`#chapters-${i} .seg-picker__item--chapter`)) {
+      const ab = a.getBoundingClientRect();
+      const cs = getComputedStyle(a);
+      const left = ab.left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth);
+      const n = a.querySelector(".seg-picker__n"), t = a.querySelector(".seg-picker__preview"), mt = a.querySelector(".seg-picker__meta");
+      const nb = n.getBoundingClientRect(), tb = t.getBoundingClientRect(), mb = mt.getBoundingClientRect();
+      const lines = (el) => { const r = document.createRange(); r.selectNodeContents(el); return [...r.getClientRects()].filter((x) => x.width > 0.5).length; };
+      out.push({
+        text: t.textContent.trim().slice(0, 24),
+        nOff: nb.left - left, tAfterN: tb.left - nb.right,
+        align: [getComputedStyle(n).textAlign, getComputedStyle(t).textAlign, getComputedStyle(mt).textAlign, cs.textAlign],
+        sameLine: Math.abs((mb.top + mb.height / 2) - (tb.top + tb.height / 2)) < Math.max(tb.height, mb.height) * 0.6 && mb.left >= tb.left,
+        under: mb.top >= tb.bottom - 2,
+        metaLeftOffTitle: mb.left - tb.left,
+        metaRightInside: mb.right <= ab.right + 0.5,
+        metaLines: lines(mt),
+        metaText: mt.textContent.trim(),
+      });
+    }
+    return out;
+  }, id);
+  eq(rowsC.length, 3, `C. ${width}: three chapters, three rows`);
+  chk(rowsC.every((r) => r.nOff >= -0.5 && r.nOff < 12), `C. ${width}: each number sits at the left edge of its row`, JSON.stringify(rowsC.map((r) => Math.round(r.nOff))));
+  chk(rowsC.every((r) => r.tAfterN >= 0 && r.tAfterN < 40), `C. ${width}: …with its title right after it`, JSON.stringify(rowsC.map((r) => Math.round(r.tAfterN))));
+  chk(rowsC.every((r) => r.align.every((a) => a !== "center" && a !== "right")), `C. ${width}: nothing is centered or right-aligned`, JSON.stringify(rowsC[0].align));
+  chk(rowsC.every((r) => r.sameLine || (r.under && Math.abs(r.metaLeftOffTitle) <= 2)), `C. ${width}: the pages and percent are beside the title, or under it from the title's own left edge`, JSON.stringify(rowsC.map((r) => ({ s: r.sameLine, u: r.under, d: Math.round(r.metaLeftOffTitle) }))));
+  chk(rowsC.every((r) => r.metaRightInside && r.metaLines === 1), `C. ${width}: …and each is one line inside the row`);
+  chk(rowsC.every((r) => /^\d+ pages? · \d+% typed$/.test(r.metaText)), `C. ${width}: they read "N pages · N% typed"`, rowsC[0].metaText);
+  if (width === 390) {
+    chk(rowsC.some((r) => r.under), "C. 390: a long title pushes its facts under it", JSON.stringify(rowsC.map((r) => r.under)));
+    chk(rowsC.some((r) => r.sameLine), "C. 390: a short one keeps them beside it", JSON.stringify(rowsC.map((r) => r.sameLine)));
+  }
+}
+
+// ══════════════════════════════════ D. delete, from More
+console.log("\n## D. Delete, from More");
+await page.setViewportSize({ width: 1100, height: 940 });
+await freshTextsPage();
+await seedRecords([ODY]);
+await pressItem(page, "c_ody", "delete");
 await confirmOk(page).catch(() => {});
 const goneEmpty = await page.waitForFunction(
   () => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]").length === 0,
   null, { timeout: 8000 }).then(() => true).catch(() => false);
-chk(goneEmpty, "C. Delete still deletes — confirm dialog and the real deleteSaved path");
-
-// ══════════════════════════════════ D. 375 px: nothing sticks out
-console.log("\n## D. 375 px: no overflow, and the label column survives");
-await page.setViewportSize({ width: 375, height: 940 });
-/* The worst case a filename can produce: seventy-odd characters with
-   no space and no hyphen, so nothing in the string offers a break and
-   the only thing that can save the card is overflow-wrap. */
-const NASTY = "TheOdysseyHomerFullTextUnabridgedTranslatedCompleteEditionScannedCopy";
-await seedRecords([
-  { ...ODY, title: NASTY },
-  { ...ODY, id: "c_two", title: "Second one", bytes: 12345, segCount: 4, chapCount: 3, lastSeg: 1 },
-]);
-const narrow = await page.evaluate(() => {
-  const out = [];
-  for (const card of document.querySelectorAll(".saved-item")) {
-    const cb = card.getBoundingClientRect();
-    for (const el of card.querySelectorAll("*")) {
-      if (el.offsetParent === null && getComputedStyle(el).position !== "fixed") continue;
-      const b = el.getBoundingClientRect();
-      if (b.width < 0.5 && b.height < 0.5) continue;
-      if (b.right > cb.right + 0.5 || b.left < cb.left - 0.5) {
-        out.push(`${el.className || el.tagName} ${b.left.toFixed(0)}..${b.right.toFixed(0)} (card ${cb.left.toFixed(0)}..${cb.right.toFixed(0)})`);
-      }
-    }
-  }
-  const hows = [...document.querySelectorAll(".saved-item")[0].querySelectorAll(".saved-item__how")];
-  const ways = [...document.querySelectorAll(".saved-item")[0].querySelectorAll(".saved-item__ways")];
-  return {
-    over: out,
-    doc: { scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth },
-    /* The card measured against what HOLDS it, not against itself.
-       Everything above compares a child to its card -- and on the build
-       this gate was written against, the card was the thing that blew
-       out: an unbreakable 69-character title stretched the grid column
-       to 689 px inside a 375 px viewport, so every child was still
-       "inside the card" and the card was off the side of the screen.
-       A containment check whose reference frame moves with the failure
-       measures nothing. */
-    cards: [...document.querySelectorAll(".saved-item")].map((c) => ({
-      w: c.getBoundingClientRect().width,
-      right: c.getBoundingClientRect().right,
-    })),
-    listW: document.querySelector(".saved-list").getBoundingClientRect().width,
-    /* The saved date, measured the same way the size is. At 375 px the
-       meta line was breaking after "Sep 16," and leaving "2026" alone
-       on a line -- the same fault as the size, one measurement torn in
-       half by a line break that cannot tell it is one. The meta line
-       may still wrap BEFORE the date; the date itself may not. */
-    when: (() => {
-      const el = document.querySelector(".saved-item__when");
-      if (!el) return null;
-      const r = document.createRange();
-      r.selectNodeContents(el);
-      return {
-        text: el.textContent.trim(),
-        lines: [...r.getClientRects()].filter((x) => x.width > 0.5 && x.height > 0.5).length,
-        whiteSpace: getComputedStyle(el).whiteSpace,
-      };
-    })(),
-    viewportW: document.documentElement.clientWidth,
-    hows: hows.map((h) => ({ w: h.getBoundingClientRect().width, vis: h.getBoundingClientRect().width > 1, t: h.textContent.trim() })),
-    wayLefts: ways.map((w) => w.getBoundingClientRect().left),
-    /* A Range over the CONTENTS, not the element. An <h3> is a block
-       box and getClientRects() on the element returns exactly one rect
-       however many lines of text are inside it -- which is how this
-       assertion first read a wrapped title as unwrapped. */
-    title: (() => {
-      const r = document.createRange();
-      r.selectNodeContents(document.querySelector(".saved-item__title"));
-      const rects = [...r.getClientRects()].filter((x) => x.width > 0.5 && x.height > 0.5);
-      return {
-        lines: rects.length,
-        widest: rects.reduce((m, x) => Math.max(m, x.right), 0),
-      };
-    })(),
-  };
-});
-eq(narrow.over.length, 0, "D. nothing in either card reaches past the card's own edge");
-chk(narrow.cards.every((c) => c.w <= narrow.listW + 0.5),
-  "D. …and no card is wider than the list holding it",
-  JSON.stringify({ cards: narrow.cards.map((c) => Math.round(c.w)), list: Math.round(narrow.listW) }));
-chk(narrow.cards.every((c) => c.right <= narrow.viewportW + 0.5),
-  "D. …nor off the right edge of a 375 px screen",
-  JSON.stringify({ rights: narrow.cards.map((c) => Math.round(c.right)), viewport: narrow.viewportW }));
-if (narrow.over.length) console.log("        " + narrow.over.slice(0, 6).join("\n        "));
-chk(narrow.doc.scrollWidth <= narrow.doc.clientWidth + 0.5,
-  "D. and the page itself does not scroll sideways",
-  `${narrow.doc.scrollWidth} vs ${narrow.doc.clientWidth}`);
-eq(narrow.hows.length, 2, "D. both way-to-read labels are still rendered");
-chk(narrow.hows.every((h) => h.vis), "D. …and both still take up room — the column did not collapse",
-  JSON.stringify(narrow.hows));
-near(narrow.hows[0].w, narrow.hows[1].w, "D. …at the same width");
-near(narrow.wayLefts[0], narrow.wayLefts[1], "D. both button groups still start at the same x");
-chk(narrow.title.lines >= 2, "D. the unbreakable title wrapped instead of running on",
-  `${narrow.title.lines} line boxes`);
-chk(!!narrow.when, "D. the saved date is an element of its own, so it can be held together");
-eq(narrow.when ? narrow.when.lines : 0, 1,
-  "D. …and it is ONE line box at 375 px — not ‘Sep 16,’ over ‘2026’");
-eq(narrow.when ? narrow.when.whiteSpace : null, "nowrap",
-  "D. …because it is told not to wrap");
-chk(narrow.title.widest <= narrow.viewportW + 0.5,
-  "D. …and no line of it reaches off the screen",
-  `widest right=${Math.round(narrow.title.widest)} viewport=${narrow.viewportW}`);
-
-console.log("\n## D(b). 1100 px: each way-to-read row is one line");
-await page.setViewportSize({ width: 1100, height: 940 });
-await page.waitForTimeout(120);
-const wide = await page.evaluate(() => {
-  const card = document.querySelector(".saved-item");
-  return [...card.querySelectorAll(".saved-item__ways")].map((w) => {
-    const bs = [...w.querySelectorAll(".btn")].map((b) => b.getBoundingClientRect());
-    /* Centres, not tops. The row centres its items, so two controls of
-       different heights on the SAME line have different tops -- which
-       is exactly what this used to measure, and it read a level row as
-       a wrapped one. Heights are asserted separately below, because
-       two controls the same height is the thing the eye actually
-       notices. */
-    const mids = bs.map((b) => Math.round(b.top + b.height / 2));
-    const heights = bs.map((b) => Math.round(b.height));
-    return { n: bs.length, lines: [...new Set(mids)].length, heights: [...new Set(heights)].length };
-  });
-});
-chk(wide.length === 2 && wide.every((w) => w.n >= 2 && w.lines === 1),
-  "D(b). every button in a row sits on one line — the row did not wrap", JSON.stringify(wide));
-chk(wide.length === 2 && wide.every((w) => w.heights === 1),
-  "D(b). …and every control in a row is the same height, link or button", JSON.stringify(wide));
+chk(goneEmpty, "D. Delete still deletes: the menu row, the confirmation and the real deleteSaved path");
+chk(await page.evaluate(() => !!document.querySelector(".stats-empty")), "D. …and the list says there are none");
 
 // ══════════════════════════════════ E. rename, from the keyboard
 console.log("\n## E. Rename, driven by the keyboard only");
-await page.setViewportSize({ width: 1100, height: 940 });
-await freshCustomPage();
-const paras = (word, n) =>
-  Array.from({ length: n }, (_, i) => `${word} paragraph ${i + 1} of this chapter, written plainly.`);
-const TXT = [
-  "CHAPTER I. THE ARRIVAL", "", paras("Alpha", 7).join("\n\n"), "",
-  "CHAPTER II. THE DEPARTURE", "", paras("Bravo", 7).join("\n\n"), "",
-].join("\n");
-const imported = await importFile("A-Borrowed-Book-txt.txt", "text/plain", Buffer.from(TXT, "utf8"));
+await freshTextsPage();
+const imported = await importFile("A-Borrowed-Book-txt.txt", "text/plain", Buffer.from(BOOK, "utf8"));
 const RID = imported.id;
-eq(imported.title, "A Borrowed Book",
-  "E. the import is titled from its filename, so the rename below has something to change");
-
-/* A soft check, not need(). A build without Rename should report every
-   other thing this gate knows how to measure -- sections F and G do not
-   depend on it -- so a missing button skips this section instead of
-   ending the run. */
-const hasRename = await page.$(`[data-action="rename"][data-id="${RID}"]`) !== null;
-chk(hasRename, "E. the card offers Rename");
-if (!hasRename) {
-  chk(false, "E. SKIPPED — every rename assertion below needs that button");
-} else {
-  await page.focus(`[data-action="rename"][data-id="${RID}"]`);
+eq(imported.title, "A Borrowed Book", "E. the import is titled from its filename, so the rename below has something to change");
+await openTexts(page, B);
+/* Walk to a menu row with the arrows, as a person without a mouse would. */
+async function keyToItem(id, action) {
+  await page.focus(`#more-${id}`);
   await page.keyboard.press("Enter");
-  await need(`#rename-${RID}:not([hidden])`, "E. Enter on Rename opens the field");
-  const focusedId = await page.evaluate(() => document.activeElement.id);
-  eq(focusedId, `rename-field-${RID}`, "E. …and focus moves into it, so a keyboard user can just type");
-  await page.keyboard.type("  Notes On A Borrowed Book  ");
-  await page.keyboard.press("Enter");
-  await page.waitForTimeout(250);
-
-  const afterSave = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0].title);
-  eq(afterSave, "Notes On A Borrowed Book", "E. Enter saves the new title, trimmed");
-  eq((await page.textContent(".saved-item__title")).trim(), "Notes On A Borrowed Book",
-    "E. …and the card says so without a reload");
-  const savedToast = ((await page.textContent("#toast")) || "").trim();
-  chk(/Renamed to "Notes On A Borrowed Book"/.test(savedToast),
-    "E. …with a toast naming the new title", JSON.stringify(savedToast));
-  await page.reload({ waitUntil: "domcontentloaded" });
-  await need(".saved-item__title", "E. the list came back after a reload");
-  eq((await page.textContent(".saved-item__title")).trim(), "Notes On A Borrowed Book",
-    "E. the new title survives a reload — it was really written, not just painted");
-
-  await page.goto(`${B}/practice/?mode=custom&custom=${encodeURIComponent(RID)}&seg=0`,
-    { waitUntil: "domcontentloaded" });
-  await need("#tt-custom-header .tt-custom-title", "E. the practice page painted its custom header");
-  eq((await page.textContent("#tt-custom-header .tt-custom-title")).trim(), "Notes On A Borrowed Book",
-    "E. the segment reader's header shows the renamed title");
-  await page.goto(`${B}/practice/?book=custom:${encodeURIComponent(RID)}&ch=0&page=0`,
-    { waitUntil: "domcontentloaded" });
-  await need("#tt-book-header", "E. the chapter reader painted its title");
-  /* The chapter is the title line; the text's own title is in the
-     caption under the text (1 November 2026). */
-  await need("#tt-caption .tt-book-title", "E. and its caption");
-  const bookHdr = (await page.textContent("#tt-caption")).replace(/\s+/g, " ").trim();
-  chk(bookHdr.includes("Notes On A Borrowed Book"),
-    "E. the chapter reader's caption shows it too", JSON.stringify(bookHdr.slice(0, 80)));
-
-  await page.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
-  await need(`[data-action="rename"][data-id="${RID}"]`, "E. back on /custom/");
-  await page.focus(`[data-action="rename"][data-id="${RID}"]`);
-  await page.keyboard.press("Enter");
-  await need(`#rename-${RID}:not([hidden])`, "E. the field opened again");
-  await page.keyboard.press("Control+a");
-  await page.keyboard.type("Something Else Entirely");
-  await page.keyboard.press("Escape");
-  await page.waitForTimeout(200);
-  const afterEsc = await page.evaluate(() => ({
-    title: JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0].title,
-    hidden: document.querySelector(".saved-item__rename").hidden,
-    focus: document.activeElement.getAttribute("data-action"),
-  }));
-  eq(afterEsc.title, "Notes On A Borrowed Book", "E. Escape throws the edit away");
-  eq(afterEsc.hidden, true, "E. …and closes the field");
-  eq(afterEsc.focus, "rename", "E. …and gives focus back to the button that opened it");
-
-  await page.keyboard.press("Enter");
-  await need(`#rename-${RID}:not([hidden])`, "E. the field opened a third time");
-  await page.fill(`#rename-field-${RID}`, "     ");
-  await page.keyboard.press("Enter");
-  await page.waitForTimeout(200);
-  const afterBlank = await page.evaluate(() => ({
-    title: JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0].title,
-    toast: (document.getElementById("toast") || {}).textContent || "",
-  }));
-  eq(afterBlank.title, "Notes On A Borrowed Book", "E. a blank title is refused, not saved");
-  chk(/needs a title/i.test(afterBlank.toast), "E. …and the refusal is said out loud",
-    JSON.stringify(afterBlank.toast.trim()));
-  await page.keyboard.press("Escape");
+  for (let i = 0; i < 12; i++) {
+    if (await page.evaluate((a) => document.activeElement.dataset.action === a, action)) return true;
+    await page.keyboard.press("ArrowDown");
+  }
+  return false;
 }
+chk(await keyToItem(RID, "rename"), "E. Rename is reached from More with the arrow keys");
+await page.keyboard.press("Enter");
+await need(`#rename-${RID}:not([hidden])`, "E. Enter on Rename opens the field");
+eq(await page.evaluate(() => document.activeElement.id), `rename-field-${RID}`, "E. …and focus moves into it, so a keyboard user can just type");
+await page.keyboard.type("  Notes On A Borrowed Book  ");
+await page.keyboard.press("Enter");
+await page.waitForTimeout(250);
+eq((await records())[0].title, "Notes On A Borrowed Book", "E. Enter saves the new title, trimmed");
+eq((await page.textContent(".saved-item__title")).trim(), "Notes On A Borrowed Book", "E. …and the row says so without a reload");
+const savedToast = ((await page.textContent("#toast")) || "").trim();
+chk(/Renamed to "Notes On A Borrowed Book"/.test(savedToast), "E. …with a toast naming the new title", JSON.stringify(savedToast));
+await page.reload({ waitUntil: "domcontentloaded" });
+await need(".saved-item__title", "E. the list came back after a reload");
+eq((await page.textContent(".saved-item__title")).trim(), "Notes On A Borrowed Book", "E. the new title survives a reload");
+await page.goto(`${B}/practice/?mode=custom&custom=${encodeURIComponent(RID)}&seg=0`, { waitUntil: "domcontentloaded" });
+await need("#tt-custom-header .tt-custom-title", "E. the practice page painted its custom header");
+eq((await page.textContent("#tt-custom-header .tt-custom-title")).trim(), "Notes On A Borrowed Book", "E. the segment reader's header shows the renamed title");
+await page.goto(`${B}/practice/?book=custom:${encodeURIComponent(RID)}&ch=0&page=0`, { waitUntil: "domcontentloaded" });
+await need("#tt-book-header", "E. the chapter reader painted its title");
+await need("#tt-caption .tt-book-title", "E. and its caption");
+const bookHdr = (await page.textContent("#tt-caption")).replace(/\s+/g, " ").trim();
+chk(bookHdr.includes("Notes On A Borrowed Book"), "E. the chapter reader's caption shows it too", JSON.stringify(bookHdr.slice(0, 80)));
+
+await openTexts(page, B);
+chk(await keyToItem(RID, "rename"), "E. back on /texts/, Rename is reached again");
+await page.keyboard.press("Enter");
+await need(`#rename-${RID}:not([hidden])`, "E. the field opened again");
+await page.keyboard.press("Control+a");
+await page.keyboard.type("Something Else Entirely");
+await page.keyboard.press("Escape");
+await page.waitForTimeout(200);
+const afterEsc = await page.evaluate(() => ({
+  title: JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0].title,
+  hidden: document.querySelector(".saved-item__rename").hidden,
+  focus: document.activeElement.id,
+}));
+eq(afterEsc.title, "Notes On A Borrowed Book", "E. Escape throws the edit away");
+eq(afterEsc.hidden, true, "E. …and closes the field");
+eq(afterEsc.focus, `more-${RID}`, "E. …and gives focus back to More, which the menu row came from");
+chk(await keyToItem(RID, "rename"), "E. Rename is reached a third time");
+await page.keyboard.press("Enter");
+await need(`#rename-${RID}:not([hidden])`, "E. the field opened a third time");
+await page.fill(`#rename-field-${RID}`, "     ");
+await page.keyboard.press("Enter");
+await page.waitForTimeout(200);
+const afterBlank = await page.evaluate(() => ({
+  title: JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0].title,
+  toast: (document.getElementById("toast") || {}).textContent || "",
+}));
+eq(afterBlank.title, "Notes On A Borrowed Book", "E. a blank title is refused, not saved");
+chk(/needs a title/i.test(afterBlank.toast), "E. …and the refusal is said out loud", JSON.stringify(afterBlank.toast.trim()));
+await page.keyboard.press("Escape");
 
 // ══════════════════════════════════ F. default titles at import
 console.log("\n## F. What a file is called when nothing inside it says");
@@ -674,12 +640,13 @@ if (typeof cleanFilenameTitle === "function") {
    fallback sat in pages/custom-boot.js writing the parser's title
    into #paste-title, with its own copy of the strip-the-extension
    rule. A sweep that only looks where the author was looking cannot
-   find the one they missed, so this one names both files. */
+   find the one they missed, so this one names every file. */
 /* The source, not _site: since 1 November 2026 the build minifies every
    script (scripts/minify-js.mjs), which renames the locals this sweep
    reads. */
 const SWEEP = [
   ["engine/import-parsers.js", resolve("src", "assets", "js", "engine", "import-parsers.js")],
+  ["pages/texts-add-boot.js", resolve("src", "assets", "js", "pages", "texts-add-boot.js")],
   ["pages/custom-boot.js", resolve("src", "assets", "js", "pages", "custom-boot.js")],
 ];
 let wiredTotal = 0;
@@ -697,7 +664,7 @@ for (const [label, file] of SWEEP) {
    every format's title now goes through (parseBytes and parseFile, for
    plain text, Markdown, Word, OpenDocument, RTF, web pages and PDF;
    November 2026), the EPUB with no usable <dc:title>, and
-   custom-boot's fallback. */
+   the form's fallback (texts-add-boot.js). */
 chk(wiredTotal >= 4, "F. every fallback in both files calls the helper", `${wiredTotal} calls`);
 
 /* Real imports, through the real file input and the real save button.
@@ -722,7 +689,7 @@ const IMPORTS = [
     "F. and ‘Already Titled.txt’ keeps its title untouched"],
 ];
 for (const [name, want, why] of IMPORTS) {
-  await freshCustomPage();
+  await freshTextsPage();
   const rec = await importFile(name, "text/plain", BODY);
   eq(rec.title, want, why);
 }
@@ -807,12 +774,12 @@ ${titleEl}<dc:identifier id="id">urn:uuid:untitled</dc:identifier>
     ["OEBPS/ch1.xhtml", doc(paras("Epsilon", 8))],
   ]);
 }
-await freshCustomPage();
+await freshTextsPage();
 const epubRec = await importFile("My-Book-epub.epub", "application/epub+zip", buildUntitledEpub());
 eq(epubRec.title, "My Book",
   "F. an EPUB with no <dc:title> falls back through the same helper");
 
-await freshCustomPage();
+await freshTextsPage();
 const epubBlank = await importFile("My-Book-epub.epub", "application/epub+zip",
   buildUntitledEpub("<dc:title>   </dc:title>\n"));
 eq(epubBlank.title, "My Book",
@@ -820,28 +787,189 @@ eq(epubBlank.title, "My Book",
 
 /* A title already on disk is a title someone may have chosen. The
    import-time cleanup must not reach back and rewrite it. */
+await openTexts(page, B);
 await seedRecords([{ ...ODY, id: "c_old", title: "An-Old-Record-pdf" }]);
 eq((await page.textContent(".saved-item__title")).trim(), "An-Old-Record-pdf",
   "F. a title already stored is left exactly as it is");
 
+
 // ══════════════════════════════════ G. the chapters-unavailable hint
-console.log("\n## G. The chapters-unavailable hint still belongs to the chapter row");
+console.log("\n## G. The chapters-unavailable hint stays, and the chapter picker with it");
 await seedRecords([{ ...ODY, id: "c_nodb", chaptersUnavailable: true }]);
 const hint = await page.evaluate(() => {
   const el = document.querySelector('[data-hint="chapters-unavailable"]');
   if (!el) return null;
-  const row = el.closest(".saved-item__actions");
   return {
     text: el.textContent.replace(/\s+/g, " ").trim(),
-    inChapterRow: !!(row && row.classList.contains("saved-item__actions--chapter")),
+    inRow: !!el.closest("#text-c_nodb"),
+    underBand: el.getBoundingClientRect().top >= document.querySelector("#text-c_nodb .saved-item__main").getBoundingClientRect().bottom - 0.5,
     chaptersBtn: !!document.querySelector('[data-action="chapters"][data-id="c_nodb"]'),
   };
 });
 chk(!!hint, "G. the hint is rendered");
-chk(hint && /no database/i.test(hint.text), "G. …and says why",
-  hint ? JSON.stringify(hint.text.slice(0, 60)) : "");
-chk(hint && hint.inChapterRow, "G. …on the chapter row, not loose in the card");
-chk(hint && hint.chaptersBtn, "G. the row still works — degraded, not removed");
+chk(hint && /no database/i.test(hint.text), "G. …and says why", hint ? JSON.stringify(hint.text.slice(0, 60)) : "");
+chk(hint && hint.inRow && hint.underBand, "G. …in its row, under the band of title and buttons");
+chk(hint && hint.chaptersBtn, "G. the chapter picker is still offered, degraded and not removed");
+
+// ══════════════════════════════════ H. where you left off
+console.log("\n## H. Where you left off");
+await page.setViewportSize({ width: 390, height: 900 });
+const seg = (id, title, extra) => ({ id, title, createdAt: "2026-09-16T09:00:00.000Z", bytes: 481000, words: 80000, segCount: 481, chapCount: 1, lastSeg: 0, meta: null, ...extra });
+const hidden = () => page.evaluate(() => document.querySelector("#left-off").hidden);
+const leftOff = () => page.evaluate(() => ({
+  hidden: document.querySelector("#left-off").hidden,
+  title: document.querySelector("#left-off-title").textContent.trim(),
+  line: document.querySelector("#left-off-line").textContent.trim(),
+  href: document.querySelector("#left-off-go").getAttribute("href"),
+  go: document.querySelector("#left-off-go").textContent.trim(),
+  bar: document.querySelector("#left-off-bar").getAttribute("aria-valuenow"),
+  primaries: [...document.querySelectorAll("#left-off .btn--primary")].length,
+  heading: document.querySelector("#left-off-label").textContent.trim(),
+  above: document.querySelector("#left-off").getBoundingClientRect().bottom <= document.querySelector("#saved-list").getBoundingClientRect().top + 0.5,
+  wide: document.querySelector("#left-off").getBoundingClientRect().right <= document.documentElement.clientWidth + 0.5,
+}));
+await seedRecords([seg("c_new", "Never typed", {}), seg("c_old", "Older", { lastSeg: 40, typedAt: "2026-12-01T09:00:00.000Z", typedBy: "segment" })]);
+chk(!(await hidden()), "H. a typed text makes Where you left off appear");
+let lo = await leftOff();
+eq(lo.title, "Older", "H. …naming the text typed");
+await seedRecords([seg("c_new", "Never typed", {})]);
+chk(await hidden(), "H. with nothing typed, there is no Where you left off");
+await seedRecords([
+  seg("c_a", "Older", { lastSeg: 40, typedAt: "2026-12-01T09:00:00.000Z", typedBy: "segment" }),
+  seg("c_b", "Newest", { lastSeg: 11, typedAt: "2026-12-11T09:00:00.000Z", typedBy: "segment" }),
+  seg("c_c", "No time kept", { lastSeg: 300 }),
+]);
+lo = await leftOff();
+eq(lo.title, "Newest", "H. the text typed most recently is the one shown, whatever order the list is in");
+eq(lo.heading, "Where you left off", "H. under that heading");
+chk(/^Segment 12\/481 · (about [\d.,]+ (hours?|minutes?)|under a minute) left$/.test(lo.line), "H. one line: the segment it is up to, and the time left", JSON.stringify(lo.line));
+eq(lo.go, "Continue", "H. ONE button, Continue");
+eq(lo.primaries, 1, "H. …and it is the only primary one");
+eq(lo.href, "/practice/?mode=custom&custom=c_b&seg=11", "H. …which goes to the same address a row's Continue does");
+eq(lo.bar, "2", "H. the bar says how far (11 of 481 segments, 2%)");
+chk(lo.above && lo.wide, "H. it sits above the list, inside the screen");
+await seedRecords([seg("c_c", "No time kept", { lastSeg: 300 }), seg("c_n", "Never typed", {})]);
+lo = await leftOff();
+eq(lo.title, "No time kept", "H. a text typed before the time was kept still counts as typed");
+await seedRecords([
+  seg("c_c", "No time kept", { lastSeg: 300 }),
+  seg("c_t", "With a time", { lastSeg: 3, typedAt: "2026-01-01T09:00:00.000Z", typedBy: "segment" }),
+]);
+eq((await leftOff()).title, "With a time", "H. …but after one that has a time, however old");
+
+/* By chapter: a real text, and the reader's own place seeded as the
+   practice page would write it. */
+await freshTextsPage();
+const chRec = await importPaste("By the chapter", BOOK);
+await openTexts(page, B);
+await page.evaluate(async (id) => {
+  const at = new Date().toISOString();
+  const { updateActive } = await import("/assets/js/profiles.js");
+  updateActive((p) => {
+    p.bookProgress = p.bookProgress || {};
+    p.bookProgress["custom:" + id] = { typed: { "0:p0": { wpm: 40, acc: 99, at: "2026-12-11T08:00:00.000Z" }, "0:p1": { wpm: 40, acc: 99, at } }, lastChapter: 0, lastPage: 0, lastParagraphId: "p1" };
+    return p;
+  });
+  const recs = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]");
+  recs[0].typedAt = at; recs[0].typedBy = "chapter";
+  localStorage.setItem("tt:custom-texts", JSON.stringify(recs));
+}, chRec.id);
+await page.reload({ waitUntil: "domcontentloaded" });
+await need("#left-off:not([hidden])", "H. a text typed by chapter shows Where you left off");
+await page.waitForFunction(() => /^Chapter \d+\/3/.test(document.querySelector("#left-off-line").textContent), null, { timeout: 8000 }).catch(() => {});
+lo = await leftOff();
+chk(/^Chapter 1\/3 · (about [\d.,]+ (hours?|minutes?)|under a minute) left$/.test(lo.line), "H. by chapter, the line gives the chapter and how many there are", JSON.stringify(lo.line));
+eq(lo.href, `/practice/?book=${encodeURIComponent("custom:" + chRec.id)}`, "H. …and Continue goes where the chapter Resume goes");
+const rowFact = await page.evaluate((id) => {
+  const row = (s) => document.querySelector(`#text-${id} ${s}`);
+  const r = document.querySelector(`#menu-${id} [data-action="chapter-resume"]`);
+  return { fact: row(".saved-item__fact").textContent.replace(/\s+/g, " ").trim(), go: row(".saved-item__go").textContent.trim(), href: row(".saved-item__go").getAttribute("href"), resume: r ? r.textContent.replace(/\s+/g, " ").trim() : null };
+}, chRec.id);
+chk(/^\d+% typed$/.test(rowFact.fact), "H. the row says the percent typed by the chapter reader", rowFact.fact);
+eq(rowFact.go, "Continue", "H. …with Continue");
+eq(rowFact.href, lo.href, "H. …to the same place as Where you left off");
+chk(/^Resume by chapter chapter 1, page \d+$/.test(rowFact.resume || ""), "H. More offers Resume by chapter, saying where", JSON.stringify(rowFact.resume));
+
+// ══════════════════════════════════ I. Texts and Word lists
+console.log("\n## I. Texts and Word lists");
+await page.setViewportSize({ width: 390, height: 900 });
+await freshTextsPage();
+const vis = () => page.evaluate(() => ({
+  texts: !document.querySelector("#view-texts").hidden,
+  lists: !document.querySelector("#word-lists").hidden,
+  hash: location.hash,
+  hist: history.length,
+  checked: [...document.querySelectorAll('input[name="texts-view"]')].find((r) => r.checked).value,
+  seg: !!document.querySelector("#texts-views.seg"),
+  radios: document.querySelectorAll('#texts-views input[type="radio"]').length,
+}));
+let v = await vis();
+chk(v.texts && !v.lists && v.checked === "texts", "I. the page opens on Texts, and the word lists are hidden");
+eq(v.radios, 2, "I. a segmented control with two choices");
+chk(v.seg, "I. …the site's own segmented control");
+const h0 = v.hist;
+await page.click('#texts-views label:has(input[value="word-lists"])');
+v = await vis();
+chk(!v.texts && v.lists && v.checked === "word-lists", "I. choosing Word lists shows them and hides the texts");
+eq(v.hash, "#word-lists", "I. …and writes #word-lists");
+eq(v.hist, h0, "I. …without a step in the history");
+chk(await page.evaluate(() => document.querySelector("#wl-name").getClientRects().length > 0), "I. …and the word list form is there to use");
+await page.click('#texts-views label:has(input[value="texts"])');
+v = await vis();
+chk(v.texts && !v.lists, "I. choosing Texts brings them back");
+eq(v.hash, "", "I. …and clears the address's hash");
+eq(v.hist, h0, "I. …still without a step in the history");
+for (const hash of ["#word-lists", "#word-lists-title", "#wl-form"]) {
+  await page.goto(`${B}/texts/${hash}`, { waitUntil: "domcontentloaded" });
+  await need("#word-lists:not([hidden])", `I. ${hash} opens the Word lists view`);
+  v = await vis();
+  chk(!v.texts && v.lists && v.checked === "word-lists", `I. ${hash} shows Word lists and not the texts`);
+}
+await page.goto(`${B}/texts/#word-lists`, { waitUntil: "domcontentloaded" });
+await need("#wl-name", "I. #word-lists lands on the form");
+await page.waitForFunction(() => document.activeElement && document.activeElement.id === "wl-name", null, { timeout: 5000 }).catch(() => {});
+eq(await page.evaluate(() => document.activeElement.id), "wl-name", "I. …with the cursor in its first field");
+
+// ══════════════════════════════════ J. Add a text is its own page
+console.log("\n## J. /texts/add/ and the line of controls");
+await page.setViewportSize({ width: 390, height: 900 });
+await freshTextsPage();
+const onTexts = await page.evaluate(() => ({
+  noBox: !document.querySelector("#paste-text") && !document.querySelector("#uploader"),
+  add: (() => { const a = document.querySelector("#texts-add"); return a ? { href: a.getAttribute("href"), text: a.textContent.trim(), icon: !!a.querySelector("svg"), primary: a.classList.contains("btn--primary") } : null; })(),
+  exportHidden: document.querySelector("#export-all").hidden,
+  h1: document.querySelector("h1").textContent.trim(),
+}));
+chk(onTexts.noBox, "J. /texts/ has no box to paste into");
+chk(onTexts.add && onTexts.add.href === "/texts/add/" && onTexts.add.text === "Add" && onTexts.add.icon && onTexts.add.primary, "J. Add is a primary link to /texts/add/, with a plus", JSON.stringify(onTexts.add));
+eq(onTexts.exportHidden, true, "J. Export all is not offered while there is nothing to export");
+eq(onTexts.h1, "Your texts", "J. the page is Your texts");
+chk(await page.evaluate(() => /No texts yet\. Paste one or add a file, and it will be listed here\./.test(document.querySelector("#saved-list").textContent) && !!document.querySelector('#saved-list a[href="/texts/add/"]')), "J. with none, the list says so and offers Add");
+await openAdd(page, B);
+const onAdd = await page.evaluate(() => ({
+  ids: ["uploader", "uploader-file", "uploader-browse", "paste-text", "paste-title", "paste-save", "import-status", "import-status-text", "import-preview", "chapter-adjust", "preview-changes", "import-done", "import-done-chapter", "import-done-segment", "import-done-again", "ocr-panel"].filter((i) => !document.getElementById(i)),
+  noList: !document.querySelector("#saved-list") && !document.querySelector("#word-lists"),
+  h1: document.querySelector("h1").textContent.trim(),
+  back: (() => { const a = document.querySelector(".page-title__back"); return a ? { href: a.getAttribute("href"), text: a.textContent.trim() } : null; })(),
+  info: document.querySelector(".info-btn") && document.querySelector(".info-btn").getAttribute("href"),
+}));
+eq(onAdd.ids.join(","), "", "J. every part of the form is on /texts/add/, with its id");
+chk(onAdd.noList, "J. …and neither the list nor the word lists are");
+eq(onAdd.h1, "Add a text", "J. the page is Add a text");
+chk(onAdd.back && onAdd.back.href === "/texts/" && onAdd.back.text === "Your texts", "J. its back link goes to Your texts", JSON.stringify(onAdd.back));
+eq(onAdd.info, "/guide/your-texts/", "J. …and its information button to the guide");
+const savedId = await addText(page, B, { title: "Added on its own page", text: paras("Delta", 6).join("\n\n") });
+const doneLink = await page.evaluate(() => ({ lead: document.querySelector("#import-done-lead").textContent, a: (() => { const a = document.querySelector("#import-done-lead a"); return a ? [a.getAttribute("href"), a.textContent] : null; })() }));
+chk(/find it any time in Your texts\.$/.test(doneLink.lead) && doneLink.a && doneLink.a[0] === "/texts/", "J. the done panel's own words are true: it links to Your texts", JSON.stringify(doneLink));
+await openTexts(page, B);
+chk(await page.evaluate((i) => !!document.querySelector(`#text-${i}`) && document.querySelector(`#text-${i} .saved-item__title`).textContent.trim() === "Added on its own page", savedId), "J. the text saved there is a row on /texts/");
+const bar = await page.evaluate(() => {
+  const a = document.querySelector("#texts-add").getBoundingClientRect(), e = document.querySelector("#export-all").getBoundingClientRect();
+  return { hidden: document.querySelector("#export-all").hidden, sameLine: Math.abs((a.top + a.height / 2) - (e.top + e.height / 2)) < 2, right: e.right, vw: document.documentElement.clientWidth, noSentence: !document.querySelector(".saved-tools__hint") };
+});
+chk(!bar.hidden, "J. with a text, Export all is offered");
+chk(bar.sameLine && bar.right <= bar.vw, "J. Add and Export all are one line at 390 px", JSON.stringify(bar));
+chk(bar.noSentence, "J. …with no sentence beside them");
 
 chk(pageErrors.length === 0, "no uncaught page errors", pageErrors.slice(0, 3).join(" ; "));
 

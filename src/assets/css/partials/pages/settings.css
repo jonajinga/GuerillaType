@@ -397,7 +397,7 @@ mark.settings-mark{background:var(--bg-3);color:inherit;box-shadow:inset 0 -2px 
 }
 .settings-card__quota-fill{
   height:100%;background:var(--fg-0);
-  transition:width var(--t-med) var(--ease);width:0%;
+  transition:width var(--t-enter) var(--ease);width:0%;
 }
 .settings-card__quota-text{
   font-family:var(--font-sans);font-size:var(--fs-200);

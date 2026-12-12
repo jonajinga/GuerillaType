@@ -38,7 +38,7 @@
    FAILS if any of them can satisfy it.
 
    Sections A-G need no browser, no server and no node_modules.
-   Section H does: it drives the real /custom/ page, because the panel
+   Section H does: it drives the real /texts/add/ page, because the panel
    and its off-switch live in the page, not in the engine, and the gap
    this file was extended to close -- a PASTE getting no preview -- is
    invisible from the engine side. It serves the built _site itself, on
@@ -69,7 +69,7 @@ if (typeof globalThis.localStorage === "undefined") {
 }
 
 const ct = await import("../src/assets/js/engine/custom-text.js");
-/* What /custom/ does to a text before it is cleaned or saved: its
+/* What /texts/add/ does to a text before it is cleaned or saved: its
    paragraphs put back (engine/reflow.js, November 2026). A scanned
    page's lines are joined into sentences, so the box and the stored
    text are the passage with its wraps joined; the scanner's marks are
@@ -634,7 +634,7 @@ eq(normalizeTypeable(P.reported).includes("»Avex?..*"), true,
    Markdown lost "*italic*"; someone pasting a Windows path lost the
    backslash out of "C:\Users"; neither was told.
 
-   So this half drives the real /custom/ page in a real browser: the
+   So this half drives the real /texts/add/ page in a real browser: the
    real textarea, the real checkbox, the real save button, the real
    IndexedDB.
 
@@ -668,8 +668,8 @@ console.log("\n## H. The page: a paste is an import, and gets the same preview")
 const ROOT_DIR = fileURLToPath(new URL("..", import.meta.url));
 const SITE_DIR = join(ROOT_DIR, "_site");
 const SRC_JS_DIR = join(ROOT_DIR, "src", "assets", "js");
-const SHELL = join(SITE_DIR, "custom", "index.html");
-const BOOT_SRC = join(SRC_JS_DIR, "pages", "custom-boot.js");
+const SHELL = join(SITE_DIR, "texts", "add", "index.html");
+const BOOT_SRC = join(SRC_JS_DIR, "pages", "texts-add-boot.js");
 /* Chosen for this task, not out of habit. 8080/8181/8765/8229 are all
    in use by other gates or other repositories on this machine. */
 const PORT = Number(process.env.OCR_PORT || 8934);
@@ -681,7 +681,7 @@ function finish(code) {
 }
 
 if (!existsSync(SHELL)) {
-  chk(false, "_site is built (the HTML shell for /custom/ exists)",
+  chk(false, "_site is built (the HTML shell for /texts/add/ exists)",
     `missing ${SHELL} — run: npm run build`);
   finish(1);
 }
@@ -761,17 +761,17 @@ await new Promise((res, rej) => {
    rather than on a quoted attribute -- and match the heading too, so a
    200 from some other project's dev server on this port cannot pass
    for this page. */
-const shellHtml = await (await fetch(BASE + "/custom/")).text();
+const shellHtml = await (await fetch(BASE + "/texts/add/")).text();
 const hasId = (id) => new RegExp(`id=["']?${id}["'\\s>]`).test(shellHtml);
-chk(/<h1[^>]*>Your texts<\/h1>/.test(shellHtml) && hasId("ocr-panel"),
-  `the page answering ${BASE}/custom/ is this project's custom-text page`,
+chk(/<h1[^>]*>Add a text<\/h1>/.test(shellHtml) && hasId("ocr-panel"),
+  `the page answering ${BASE}/texts/add/ is this project's Add a text page`,
   shellHtml.slice(0, 80).replace(/\n/g, " "));
 chk(hasId("ocr-clean") && hasId("paste-text") && shellHtml.includes("ocr-panel__hint"),
   "…and the shell has the off-switch, the textarea and the hint line this section drives");
 
-const servedBoot = await (await fetch(BASE + "/assets/js/pages/custom-boot.js")).text();
+const servedBoot = await (await fetch(BASE + "/assets/js/pages/texts-add-boot.js")).text();
 chk(servedBoot === readFileSync(BOOT_SRC, "utf8"),
-  "the browser is served the custom-boot.js that is on disk right now, byte for byte",
+  "the browser is served the texts-add-boot.js that is on disk right now, byte for byte",
   servedBoot === readFileSync(BOOT_SRC, "utf8") ? ""
     : "the overlay is not live — this section would be testing a stale _site copy");
 
@@ -798,11 +798,11 @@ process.on("uncaughtException", abort);
 
 /* ── driving helpers ───────────────────────────────────────────── */
 
-/* Wait for custom-boot.js to have RUN, not merely for the DOM. The
-   saved-texts list is rendered by it, so "No saved texts yet." is the
-   only honest readiness signal on this page. */
+/* Wait for texts-add-boot.js to have RUN, not merely for the DOM: the
+   uploader says so itself (data-ready) once the page is wired. The
+   storage is cleared from /texts/, then the box is opened. */
 async function freshPage() {
-  await page.goto(BASE + "/custom/", { waitUntil: "domcontentloaded" });
+  await page.goto(BASE + "/texts/", { waitUntil: "domcontentloaded" });
   await page.waitForSelector(".saved-item, .stats-empty", { timeout: 30000 });
   await page.evaluate(async () => {
     localStorage.clear();
@@ -814,8 +814,8 @@ async function freshPage() {
       r.onsuccess = r.onerror = r.onblocked = () => res();
     });
   });
-  await page.reload({ waitUntil: "domcontentloaded" });
-  await page.waitForSelector(".stats-empty", { timeout: 30000 });
+  await page.goto(BASE + "/texts/add/", { waitUntil: "domcontentloaded" });
+  await page.waitForSelector('#uploader[data-ready="true"]', { state: "attached", timeout: 30000 });
 }
 
 const panelState = () => page.evaluate(() => {
@@ -907,7 +907,7 @@ async function storedTop(needles = []) {
 
 async function awaitSaved(needles) {
   try {
-    await page.waitForSelector(".saved-item", { timeout: 60000 });
+    await page.waitForSelector("#import-done:not([hidden])", { timeout: 60000 });
     await page.waitForFunction(() => !document.querySelector("#paste-save").disabled, null, { timeout: 60000 });
   } catch (e) {
     chk(false, "the save button saved something", String(e.message).split("\n")[0]);

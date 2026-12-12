@@ -462,12 +462,16 @@ fillUnitLabels(document, UNIT);
 /* The best counted test's speed, exact where its record keeps the
    run's characters (release 257): the fastest of the setups' bests,
    which the card and Personal bests show the same way. The lifetime
-   tenth stands in when no best record says more. */
+   best stands in only when no best record says more. It has kept
+   hundredths since release 346 (tenths before), so the exact best is
+   compared at hundredths: compared at tenths, a run of 13.0949 cps
+   lost to its own lifetime 157.14 wpm (13.095 cps) and the tile read
+   13.10 beside the card's 13.09. */
 function bestTestSpeed(p) {
   const life = Number(lifetimeBest(p).wpm) || 0;
   let top = 0;
   for (const [k, b] of Object.entries((p && p.testBests) || {})) if (b && !k.startsWith("qid:")) top = Math.max(top, runWpm(b));
-  return Math.round(top * 10) / 10 >= life ? top : life;
+  return Math.round(top * 100) / 100 >= life ? top : life;
 }
 $('[data-tile="bestWpm"]').textContent = spv(bestTestSpeed(profile));
 const acc = accuracySummary(profile.sessions);

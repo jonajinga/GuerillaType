@@ -15,7 +15,7 @@ A day with a speech near keeps its speech. Where several authors are equally nea
 
 ## How it stays off
 
-The entries are in `src/data/author-dates.json`, read by `src/_data/authorDays.js` (through `lib/author-dates.js`). Each carries `"review": true`. An entry under review is built only when the build is given `GT_AUTHOR_DATES=1`, so the live site's `/data/on-this-day.json` is the speeches alone, byte for byte as before. To put an entry live, check its date and text below and set its `review` to `false`; once all are checked, the flag is no longer needed. A public What's new entry goes with the first live entry.
+The entries are in `src/data/author-dates.json`, read by `src/_data/dailyPicks.js` (through `lib/author-dates.js`; until the day's set of December 12, 2026 by `src/_data/authorDays.js`, for a row of its own). Each carries `"review": true`. An entry under review is built only when the build is given `GT_AUTHOR_DATES=1`, so the live site's `/data/on-this-day.json` is the speeches alone, byte for byte as before. To put an entry live, check its date and text below and set its `review` to `false`; once all are checked, the flag is no longer needed. A public What's new entry goes with the first live entry.
 
 `npm run author-dates` (`scripts/check-author-dates.mjs`) checks the list: every date real, every author and text in the library with a page, every entry in this note, and with the flag on every one of the empty days filled and every link a page of the build. With a build in `_site` and a server at `BASE_URL`, it also opens /today/ with the clock set to December 16 and to March 27.
 

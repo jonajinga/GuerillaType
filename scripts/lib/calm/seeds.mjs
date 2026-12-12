@@ -63,4 +63,55 @@ export const SEEDS = {
       });
     },
   },
+  /* The Coach with a history that has findings (release C2): the made-up
+     "improver-mistakes" of scripts/lib/coach/histories.mjs, written out
+     here since a seed runs in the page and cannot import it: 120 runs of
+     60 seconds a little over a month back from today, raw 61 and 54 wpm at
+     93.8%, a model whose b, y and p slip, and the pairs th and ou slow.
+     The page then makes the week's plan itself, on its first visit. */
+  coach: {
+    arg: { n: 120, wpm: 54, raw: 61, acc: 93.8, weak: { b: 7, y: 7, p: 8 }, slow: { th: 320, ou: 320 }, mix: [["t", "r", 9], ["i", "e", 7]] },
+    run: async (a) => {
+      const [m, ad, ty] = await Promise.all([import("/assets/js/profiles.js"), import("/assets/js/engine/adaptive.js"), import("/assets/js/engine/typed-instead.js")]);
+      const WORDS = "the of and to in is that for it as was with be by on not he this are or his from at which but have an had they you were their one all we can her has there been if more when will would who so no said what up its about than into them only other new some could time these two may then do first any my now such like our over man me even most made after also did many before must through back years where much your way well down should because each just those people how too little state good very make world still own see men work long get here between both life being under never day same another know while last might us great old year off come since against go came right used take three".split(" ");
+      const model = new ad.AdaptiveModel({}, { layout: "qwerty" });
+      const count = {};
+      let prev = null, prev2 = null;
+      for (let i = 0; i < 1400; i++) {
+        for (const ch of Array.from(WORDS[(i * 17) % WORDS.length] + " ")) {
+          const c = (count[ch] = (count[ch] || 0) + 1);
+          const ev = a.weak[ch] || 33;
+          let ms = 150 + (c % 5) * 4;
+          if (prev && a.slow[prev + ch]) ms = a.slow[prev + ch];
+          model.record(prev, ch, c % ev !== Math.floor(ev / 2), ms, prev2);
+          prev2 = prev; prev = ch;
+        }
+      }
+      const now = Date.now(), DAY = 86400000;
+      const MAG = [2.0, 1.2, 0.6, 1.6];
+      const sessions = [];
+      for (let i = 0; i < a.n; i++) {
+        const k = Math.floor(i / 6), r = i % 6;
+        const off = Math.floor(k / 5) * 7 + Math.floor(((k % 5) * 7) / 5);
+        const sign = i % 2 ? -1 : 1, mag = MAG[(i >> 1) % 4];
+        const raw = a.raw + sign * mag, acc = a.acc + sign * mag * 0.1;
+        const chars = Math.round((raw * 60000) / 12000), errors = Math.round((chars * (100 - acc)) / 100);
+        const k1 = Math.floor(chars / 2), w1 = Math.round(errors / 2);
+        sessions.push({ id: `s_c_${i}`, at: new Date(now - (1 + off) * DAY - r * 600000).toISOString(), mode: "time", duration: 60, wpm: a.wpm + sign * mag, raw, acc, cons: 78 + sign * mag, chars, correctChars: chars - errors, errors, lang: "en-1k", layout: "qwerty", suspect: false, ms: 60000, cs: [chars - errors, errors, 0, 0], eh: [k1, w1, chars - k1, errors - w1], ek: [Math.round(errors * 0.3), Math.round(errors * 0.2), Math.round(errors * 0.15), Math.round(errors * 0.1), Math.round(errors * 0.1), Math.round(errors * 0.1), 0], rule: "standard" });
+      }
+      sessions.sort((x, y) => (x.at < y.at ? 1 : -1));
+      m.updateActive((x) => {
+        x.sessions = sessions;
+        x.lifetime = { ...(x.lifetime || {}), sessions: sessions.length };
+        for (const f of ["perKey", "perBigram", "perTrigram", "perFinger", "perCharDetail"]) x[f] = model[f];
+        for (const e of Object.values(x.perCharDetail || {})) { e.lastSeen = now; if (e.lastError) e.lastError = now; }
+        x.typedInstead = {}; x.typedInsteadDay = {};
+        for (const [want, typed, n] of a.mix) {
+          (x.typedInstead[want] = x.typedInstead[want] || {})[typed] = n;
+          (x.typedInsteadDay[want] = x.typedInsteadDay[want] || {})[typed] = ty.dayNumber(now - 2 * DAY);
+        }
+        return x;
+      });
+    },
+  },
 };

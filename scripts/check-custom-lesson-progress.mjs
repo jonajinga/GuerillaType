@@ -22,6 +22,7 @@
 
    Usage: node scripts/check-custom-lesson-progress.mjs  (needs _site served on 8765) */
 import { chromium } from "./lib/gate-browser.mjs";
+import { openTexts, openAdd, pressItem } from "./lib/texts-pages.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 
@@ -55,7 +56,7 @@ const readProfile = () => p.evaluate(async () => {
 });
 
 async function reset() {
-  await p.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+  await p.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
   await p.evaluate(async () => {
     localStorage.clear();
     localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed"));
@@ -68,8 +69,7 @@ async function reset() {
 }
 
 async function importText(title, body, { pin }) {
-  await p.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
-  await p.waitForSelector("#uploader-file", { state: "attached", timeout: 30000 });
+  await openAdd(p, B);
   await p.evaluate((t) => { document.querySelector("#paste-title").value = t; }, title);
   await p.evaluate((t) => {
     const el = document.querySelector("#paste-text");
@@ -79,9 +79,9 @@ async function importText(title, body, { pin }) {
   /* Wait for the COUNT to grow, not for ".saved-item" to exist — with a
      text already saved the selector matches instantly and the read below
      races the write. */
-  const wasCount = await p.$$eval(".saved-item", (els) => els.length).catch(() => 0);
+  const wasCount = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]").length);
   await p.click("#paste-save");
-  await p.waitForFunction((n) => document.querySelectorAll(".saved-item").length > n,
+  await p.waitForFunction((n) => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]").length > n,
     wasCount, { timeout: 30000 });
   const found = await p.evaluate((t) => {
     const all = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]");
@@ -91,7 +91,8 @@ async function importText(title, body, { pin }) {
   if (!found.id) throw new Error(`saved text "${title}" not found; stored titles: ${JSON.stringify(found.titles)}`);
   const id = found.id;
   if (pin) {
-    await p.click(`#text-${id} [data-action="pin"]`);
+    await openTexts(p, B);
+    await pressItem(p, id, "pin");
     /* Wait for the flag to actually flip, not for a fixed 300ms. The
        list re-renders after the click, and under load the sleep was
        finishing first — which silently ran the whole suite against an
@@ -228,7 +229,7 @@ const backLink = await p.evaluate(() => {
   const a = document.getElementById("tt-back-link");
   return { href: a ? a.getAttribute("href") : null, hidden: a ? a.hidden : true };
 });
-chk(backLink.href === "/custom/", "the back link still points at the custom page, not /lessons/",
+chk(backLink.href === "/texts/", "the back link still points at Your texts, not /lessons/",
   JSON.stringify(backLink));
 const html = await p.content();
 chk(!/lesson=custom/.test(html), "no \"?lesson=custom:...\" link was generated anywhere on the page");

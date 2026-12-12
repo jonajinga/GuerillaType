@@ -33,3 +33,5 @@ export function coach(profile, { now = Date.now(), layout = (profile && profile.
 export { summarize, checkSummary, SUMMARY_FIELDS } from "./summary.js";
 export { runCoaching } from "./run.js";
 export { kindsOf, NEW_RUNS } from "./kinds.js";
+export { LOG_WEEKS, PRACTICE_IDS, coachState, weekOf, makePlan, matches, progress, outcome, advance, remake, lastWeek, planCoaching, aimLine } from "./plan.js";
+export { AIM_LABELS, PAGE, lastWeekWords, altWords } from "./words.js";
