@@ -4352,7 +4352,14 @@ function handleFinish(result) {
   // to a 481-segment import resumes rather than restarting. Best-effort:
   // losing a bookmark must never cost someone the session that earned it.
   if (state.mode === "custom" && state.customId && (state._customSegCount || 0) > 1) {
-    try { customText.setSegProgress(state.customId, (state.customSeg || 0) + 1); } catch {}
+    /* Said when the browser would not keep it (release 480): the place
+       used to be lost without a word. Once a page, not after every run. */
+    try {
+      if (customText.setSegProgress(state.customId, (state.customSeg || 0) + 1) === false && !state._placeNotKeptSaid) {
+        state._placeNotKeptSaid = true;
+        toast(customText.notKept("Your place in this text"), "bad");
+      }
+    } catch {}
   }
 
   if (state.bookSlug) {

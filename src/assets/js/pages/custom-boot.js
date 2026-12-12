@@ -21,11 +21,14 @@ import {
   getSegments, segCountOf, migrateInlineToIdb, ocrNoiseReport,
   getChapters, chapCountOf, renameSaved, planEviction, LIMITS, typedParagraphs,
   getSaved, normalizePlay, compileWordFilter, buildPlayText, setPlayConfig,
+  notKept, countWords, fillWordCounts, sweepOwnerless,
 } from "../engine/custom-text.js";
-import { idbSupported } from "../engine/custom-store.js";
+import { idbSupported, keepStorage } from "../engine/custom-store.js";
+import { exportText, exportAll, backupKind, restoreBackup } from "../engine/texts-backup.js";
+import { saveFile } from "../util/save-file.js";
 import { ensureSample, sampleOffer } from "../engine/custom-sample.js";
 import { cleanFilenameTitle, readPdfPages, FORMAT_NAME } from "../engine/import-parsers.js";
-import { sniffFormat, notTextMessage } from "../engine/import-formats.js";
+import { sniffFormat, notTextMessage, fileTooLarge } from "../engine/import-formats.js";
 import { titleFromText } from "../engine/import-prep.js";
 import { reflowText } from "../engine/reflow.js";
 import { PARAS_PER_PAGE } from "../engine/chapter-detect.js";
@@ -789,8 +792,69 @@ function resetForm({ focus = false } = {}) {
   if (focus) textEl.focus();
 }
 
+/* A backup of every text, made with Export all (engine/texts-backup.js),
+   read back whole: each text is added with its place, a text already
+   here is left as it is, and nothing is deleted to make room. A JSON
+   file that is something else is named for what it is. */
+const isJsonFile = (f) => /\.json$/i.test(f.name || "") || /^application\/json\b/i.test(f.type || "");
+function backupSaid(r) {
+  const names = (a) => a.join(", ");
+  const said = [];
+  const n = r.added.length, h = r.here.length;
+  if (n) said.push(`Added ${plural(n, "text")} from the backup.`);
+  if (h) said.push(n ? `${plural(h, "text")} ${h === 1 ? "was" : "were"} already here.` : (h === 1 ? "The text in this backup is already here." : `All ${nf.format(h)} texts in this backup are already here.`));
+  if (r.room.length) said.push(`${r.room.length === 1 ? "One text" : `${nf.format(r.room.length)} texts`} did not fit under this browser's limit for your texts: ${names(r.room)}. Delete a text you no longer need, then add the backup again.`);
+  if (r.failed.length) said.push(`This browser would not store ${r.failed.length === 1 ? "one text" : `${nf.format(r.failed.length)} texts`}: ${names(r.failed)}. Free some space on the device, then add the backup again.`);
+  if (!said.length) said.push("This backup holds no texts.");
+  return said.join(" ");
+}
+async function ingestBackup(f) {
+  // Said at once, before the first look at the file, so the line never shows the last file's news.
+  upload.dataset.busy = "true";
+  setStatus("Reading the file…", { progress: -1 });
+  let kind = "";
+  try { kind = backupKind(await f.slice(0, 4096).text()); } catch {}
+  if (kind !== "texts") {
+    upload.dataset.busy = "false";
+    const msg = kind === "profiles"
+      ? "This is a backup of your profiles, not of your texts. Import it in Settings, under Profile and data."
+      : "This JSON file is not a backup of your texts. Choose a file saved with Export all, or add a text file.";
+    setStatus(msg, { kind: "bad" });
+    toast(msg, "bad");
+    return;
+  }
+  setStatus("Adding the texts from the backup…", { progress: -1 });
+  try {
+    const r = await restoreBackup(f, (rep) => setStatus(`Adding the texts from the backup: ${nf.format(rep.added.length)} so far…`, { progress: -1 }));
+    render();
+    const msg = backupSaid(r);
+    const bad = r.room.length || r.failed.length;
+    setStatus(msg, { kind: bad ? "bad" : "ok" });
+    toast(msg, bad ? "bad" : undefined);
+    if (r.added.length) keepStorage();
+  } catch (err) {
+    render();
+    const msg = err && err.message === "not-lines"
+      ? "This backup was changed by another app and is too large to read that way. Use Export all again in the browser that has the texts, and add that file."
+      : "This backup could not be read to the end; it may be damaged. The texts read before that were added. Use Export all again in the browser that has the texts.";
+    setStatus(msg, { kind: "bad" });
+    toast(msg, "bad");
+  } finally {
+    upload.dataset.busy = "false";
+  }
+}
+
 async function ingestFile(f) {
-  const kb = f.size / 1024;
+  if (isJsonFile(f)) { await ingestBackup(f); return; }
+  /* Too large to hold a text that fits: refused here, by the size the
+     browser already knows, before any of it is read into memory. The
+     form is left as it was. */
+  const tooLarge = fileTooLarge(f.name, f.type, f.size);
+  if (tooLarge) {
+    setStatus(tooLarge, { kind: "bad" });
+    toast(tooLarge, "bad");
+    return;
+  }
   clearPending();
   resetOcr();
   doneEl.hidden = true;
@@ -916,12 +980,12 @@ saveBtn.addEventListener("click", async () => {
     // discover it two hours of typing later.
     let said;
     if (item.truncatedFrom) {
-      const kept = (item.bytes / 1024).toFixed(0);
-      const orig = (item.truncatedFrom / 1024).toFixed(0);
+      const kept = nf.format(item.bytes);
+      const orig = nf.format(item.truncatedFrom);
       const why = item.fallbackReason === "refused"
         ? "this browser refused to store it in its database, usually meaning it is out of room"
         : "this browser does not give the site a database";
-      said = `Saved “${item.title}” in ${plural(item.segCount, "segment")}, but only ${kept} KB of its ${orig} KB: ${why}, so it had to fit the smaller space this browser allows.`;
+      said = `Saved “${item.title}” in ${plural(item.segCount, "segment")}, but only ${kept} of its ${orig} characters: ${why}, so it had to fit the smaller space this browser allows.`;
       toast(said, "bad");
     } else {
       said = `Saved “${item.title}”: ${plural(item.segCount, "segment")}${item.chapCount > 1 ? `, ${plural(item.chapCount, "chapter")}` : ""}.`;
@@ -933,6 +997,9 @@ saveBtn.addEventListener("click", async () => {
     resetForm();
     render();
     showDone(item, said);
+    /* A text is saved, so ask the browser to keep the site's storage
+       when the device runs low (engine/custom-store.js). */
+    keepStorage();
   } catch (e) {
     const msg = e.message || "The text could not be saved. Try again; if it fails again, delete a saved text to make room.";
     setStatus(msg, { kind: "bad" });
@@ -1277,6 +1344,32 @@ function timeText(it, count, resuming) {
   return ` · <span class="saved-item__time">${typeTime(chars, wpm, left)}</span>`;
 }
 
+/* How much there is of a text, in the unit a reader has: its words.
+   (Its chapters are on the line under the title.) It was a count of
+   characters divided by 1,024 and called KB, which is no file's size
+   and nothing a person needs. Empty until the words are counted (a
+   text saved before the count was kept; see countPending). */
+function sizeText(words) {
+  return typeof words === "number" ? plural(words, "word") : "";
+}
+
+/* Count the words of the texts that have no count yet, and fill their
+   cards in as each answer comes. One pass at a time. */
+let counting = false;
+async function countPending() {
+  if (counting) return;
+  counting = true;
+  try {
+    const counts = await fillWordCounts();
+    for (const [id, n] of Object.entries(counts)) {
+      const el = list.querySelector(`#text-${CSS.escape(id)} .saved-item__size`);
+      if (el) el.textContent = sizeText(n);
+    }
+  } catch {} finally {
+    counting = false;
+  }
+}
+
 function savedItemHtml(it, here) {
   const count = segCountOf(it);
   const seg = Math.min(it.lastSeg | 0, Math.max(0, count - 1));
@@ -1294,11 +1387,17 @@ function savedItemHtml(it, here) {
     <article class="saved-item${it.forLesson ? " is-pinned" : ""}" id="text-${it.id}"${chCount ? ` data-chap-count="${chCount}"` : ""}>
       <div class="saved-item__head">
         <h3 class="saved-item__title">${title}</h3>
-        <p class="saved-item__tags"><span class="saved-item__size">${(it.bytes / 1024).toFixed(1)} KB</span>${
+        <p class="saved-item__tags"><span class="saved-item__size">${sizeText(it.words)}</span>${
         it.forLesson ? '<span class="saved-item__pin">Saved as lesson</span>' : ""
       }${it.sample ? '<span class="saved-item__sample">Sample</span>' : ""}${
         here && here.has(it.id) ? '<span class="saved-item__here">On this device only</span>' : ""
       }</p>
+      </div>
+      <div class="saved-item__rename saved-item__export" id="export-${it.id}" hidden>
+        <span class="saved-item__exportlabel" id="export-label-${it.id}">Export as</span>
+        <button class="btn btn--small" type="button" data-id="${it.id}" data-action="export-txt" aria-describedby="export-label-${it.id}">Plain text</button>
+        <button class="btn btn--small" type="button" data-id="${it.id}" data-action="export-md" aria-describedby="export-label-${it.id}">Markdown</button>
+        <button class="btn btn--small" type="button" data-id="${it.id}" data-action="export-cancel">Cancel</button>
       </div>
       <div class="saved-item__rename" id="rename-${it.id}" hidden>
         <label class="visually-hidden" for="rename-field-${it.id}">New title for ${title}</label>
@@ -1346,6 +1445,7 @@ function savedItemHtml(it, here) {
       <div class="saved-item__manage">
         <button class="btn btn--small" data-id="${it.id}" data-action="pin">${it.forLesson ? "Remove from lessons" : "Save as lesson"}</button>
         <button class="btn btn--small" data-id="${it.id}" data-action="rename">Rename</button>
+        <button class="btn btn--small" data-id="${it.id}" data-action="export" aria-expanded="false" aria-controls="export-${it.id}">Export</button>
         <button class="btn btn--small" data-id="${it.id}" data-action="delete">Delete</button>
         <button class="btn btn--small" data-id="${it.id}" data-action="play" aria-expanded="false" aria-controls="play-${it.id}">Word test</button>
       </div>
@@ -1404,7 +1504,9 @@ function togglePlayForm(id, btn) {
     }
     if (problem) { errEl.textContent = problem; errEl.hidden = false; return; }
     errEl.hidden = true;
-    setPlayConfig(id, play);
+    /* The practice page reads the setup from the text's record. Not
+       kept, the test would start with the old one, so say so and stay. */
+    if (setPlayConfig(id, play) === false) { errEl.textContent = notKept("The word test's setup"); errEl.hidden = false; return; }
     location.href = `/practice/?mode=custom&custom=${encodeURIComponent(id)}&cm=1`;
   });
 }
@@ -1428,12 +1530,12 @@ let offer = null;
 
 function offerHtml(data) {
   const title = htmlEscape(`${data.title || "Sample"} (sample)`);
-  const kb = (data.text.length / 1024).toFixed(1);
+  const size = sizeText(countWords(data.text));
   return `
     <article class="saved-item" id="text-sample-offer">
       <div class="saved-item__head">
         <h3 class="saved-item__title">${title}</h3>
-        <p class="saved-item__tags"><span class="saved-item__size">${kb} KB</span><span class="saved-item__sample">Sample</span></p>
+        <p class="saved-item__tags"><span class="saved-item__size">${size}</span><span class="saved-item__sample">Sample</span></p>
       </div>
       <p class="saved-item__note">A sample so you can try this out. It is not saved until you keep it or start typing it.</p>
       <div class="saved-item__actions saved-item__actions--segment">
@@ -1453,13 +1555,35 @@ function wireOffer() {
     if (go && rec) { location.href = practiceUrl(rec.id, 0); return; }
     render();
     if (!rec) toast("The sample could not be kept. Try again in a moment.");
+    else keepStorage();
   };
   list.querySelector('[data-action="sample-type"]').addEventListener("click", () => keep(true));
   list.querySelector('[data-action="sample-keep"]').addEventListener("click", () => keep(false));
 }
 
+/* Export all: every text in one file (engine/texts-backup.js). */
+const tools = $("#saved-tools");
+const exportAllBtn = $("#export-all");
+if (exportAllBtn) exportAllBtn.addEventListener("click", async () => {
+  exportAllBtn.disabled = true;
+  try {
+    const out = await exportAll();
+    if (!out.count) { toast("None of your texts could be read back from this browser, so no backup was made. Reload the page and try again.", "bad"); return; }
+    saveFile(out.blob, out.name);
+    const left = out.missing.length
+      ? ` ${out.missing.length === 1 ? "One text" : `${nf.format(out.missing.length)} texts`} could not be read back and ${out.missing.length === 1 ? "is" : "are"} not in it: ${out.missing.join(", ")}.`
+      : "";
+    toast(`Exported ${plural(out.count, "text")} as ${out.name}.${left}`, left ? "bad" : undefined);
+  } catch {
+    toast("The backup could not be made. Reload the page and try again.", "bad");
+  } finally {
+    exportAllBtn.disabled = false;
+  }
+});
+
 function render() {
   const saved = listSaved();
+  if (tools) tools.hidden = !saved.length;
   if (!saved.length) {
     if (offer) {
       list.innerHTML = offerHtml(offer);
@@ -1476,6 +1600,7 @@ function render() {
   drawnSig = listSig(saved, here);
   list.innerHTML = saved.map((it) => savedItemHtml(it, here)).join("");
   saved.forEach((it) => { refineResume(it.id); });
+  if (saved.some((it) => typeof it.words !== "number")) countPending();
   list.querySelectorAll('[data-action="delete"]').forEach((b) => {
     b.addEventListener("click", async () => {
       const isSample = (listSaved().find((x) => x.id === b.dataset.id) || {}).sample;
@@ -1489,7 +1614,10 @@ function render() {
         typed: "delete",
       });
       if (!ok) return;
-      deleteSaved(b.dataset.id);
+      if (deleteSaved(b.dataset.id) === false) {
+        toast("The text was not deleted, and is still here. This browser would not save the change. Reload the page and try again.", "bad");
+        return;
+      }
       pickers.delete(b.dataset.id);
       render();
     });
@@ -1498,9 +1626,10 @@ function render() {
     b.addEventListener("click", () => {
       const id = b.dataset.id;
       const it = togglePinAsLesson(id);
+      if (it === false) { toast(notKept("The change to the lessons page"), "bad"); return; }
       if (it && it.forLesson) toast(`Saved "${it.title}" as a lesson, on the lessons page.`);
       /* Taking it off the lessons page can be undone, in the toast. */
-      else toast("Removed from the lessons page.", null, { action: { label: "Undo", run: () => { togglePinAsLesson(id); render(); toast("Back on the lessons page."); } } });
+      else toast("Removed from the lessons page.", null, { action: { label: "Undo", run: () => { const back = togglePinAsLesson(id); render(); if (back === false) toast(notKept("The change to the lessons page"), "bad"); else toast("Back on the lessons page."); } } });
       render();
     });
   });
@@ -1556,6 +1685,11 @@ function render() {
     if (!field) return;
     const before = (listSaved().find((x) => x.id === id) || {}).title;
     const rec = renameSaved(id, field.value);
+    if (rec === false) {
+      toast(notKept("The new title"), "bad");
+      field.focus();
+      return;
+    }
     // Blank or whitespace-only: leave the title alone and say nothing
     // was changed, rather than silently saving "" or "Untitled".
     if (!rec) {
@@ -1573,6 +1707,37 @@ function render() {
   }
   list.querySelectorAll('[data-action="rename"]').forEach((b) => {
     b.addEventListener("click", () => openRename(b.dataset.id));
+  });
+
+  /* Export one text, as a file to read or to add somewhere else
+     (release 481). The button opens the two formats in the card, as
+     Rename opens its field. */
+  const exportBtn = (id) => list.querySelector(`[data-action="export"][data-id="${CSS.escape(id)}"]`);
+  function setExportOpen(id, open, focusBack) {
+    const box = document.getElementById("export-" + id);
+    const btn = exportBtn(id);
+    if (!box || !btn) return;
+    box.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) box.querySelector("button").focus();
+    else if (focusBack) btn.focus();
+  }
+  async function exportOne(id, format) {
+    let out = null;
+    try { out = await exportText(id, format); } catch {}
+    if (!out) { toast("This text could not be read back from this browser, so there is nothing to export. Reload the page and try again.", "bad"); return; }
+    saveFile(out.blob, out.name);
+    setExportOpen(id, false, true);
+    toast(`Exported as ${out.name}.`);
+  }
+  list.querySelectorAll('[data-action="export"]').forEach((b) => {
+    b.addEventListener("click", () => setExportOpen(b.dataset.id, b.getAttribute("aria-expanded") !== "true", false));
+  });
+  list.querySelectorAll('[data-action="export-txt"]').forEach((b) => b.addEventListener("click", () => exportOne(b.dataset.id, "txt")));
+  list.querySelectorAll('[data-action="export-md"]').forEach((b) => b.addEventListener("click", () => exportOne(b.dataset.id, "md")));
+  list.querySelectorAll('[data-action="export-cancel"]').forEach((b) => b.addEventListener("click", () => setExportOpen(b.dataset.id, false, true)));
+  list.querySelectorAll(".saved-item__export").forEach((box) => {
+    box.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); setExportOpen(box.id.slice("export-".length), false, true); } });
   });
   list.querySelectorAll('[data-action="rename-save"]').forEach((b) => {
     b.addEventListener("click", () => commitRename(b.dataset.id));
@@ -1611,6 +1776,8 @@ function openFromHash() {
   // Pull any pre-IndexedDB texts out of localStorage first, so the list
   // below reports segment counts from one place and the quota comes back.
   try { await migrateInlineToIdb(); } catch {}
+  // Bodies that no saved text owns, deleted on the second look (custom-text.js).
+  sweepOwnerless();
   // Brings a kept sample up to date. A first visit stores nothing: the
   // sample is shown, and stored when the person keeps it or types it.
   try { await ensureSample(); } catch {}

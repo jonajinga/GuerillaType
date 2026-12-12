@@ -153,7 +153,30 @@ export async function mountSettings({ signal } = {}) {
     settleTheme(before);
     window.location.reload();
   });
-  $("#profile-export")?.addEventListener("click", () => { Analytics.statsExported({ source: "settings" }); void exportJson(); });
+  $("#profile-export")?.addEventListener("click", async () => {
+    Analytics.statsExported({ source: "settings" });
+    await exportJson();
+    /* The backup holds profiles, and never held your texts. With texts
+       saved, say so and offer them as a file of their own (release 481;
+       engine/texts-backup.js makes it, and Your texts reads it back). */
+    try {
+      const { listSaved } = await import("../engine/custom-text.js");
+      const n = listSaved().length;
+      if (!n) return;
+      const ok = await confirmModal({
+        title: "Save your texts too?",
+        message: `The backup holds your profiles. Your texts are not in it. They can be saved as a second file, which the Your texts page reads back: ${n.toLocaleString("en-US")} ${n === 1 ? "text" : "texts"}.`,
+        confirmLabel: "Save texts too",
+        cancelLabel: "Profiles only",
+      });
+      if (!ok) return;
+      const [{ exportAll }, { saveFile }] = await Promise.all([import("../engine/texts-backup.js"), import("../util/save-file.js")]);
+      const out = await exportAll();
+      if (!out.count) { toast("Your texts could not be read back from this browser, so they were not saved. Open Your texts and use Export all.", "bad"); return; }
+      saveFile(out.blob, out.name);
+      toast(`Exported ${out.count.toLocaleString("en-US")} ${out.count === 1 ? "text" : "texts"} as ${out.name}.`);
+    } catch {}
+  });
   {
     const importButton = $("#profile-import-button");
     if (importButton) importButton.addEventListener("click", () => $("#profile-import").click());

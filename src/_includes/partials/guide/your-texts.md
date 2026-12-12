@@ -14,14 +14,18 @@ Under Chapters you can join a chapter to the one before it, rename one, read the
 
 Saved texts stay in this browser.{% if site.accounts.enabled %} Signed in, they go to your account too, up to 100,000 characters a text and 1,000,000 in all, so every device you sign in on has them. A text past that stays in this browser, and the list marks it On this device only.{% endif %} One text can hold up to 12 million characters, and all your texts together up to 60 million. {# The longest book in the library and how many there are, from the data (src/_data/books.js leaves out the books held back), so the sentence stays true as books come and go. #}{% set longest = books | sort(true, false, "charCount") | first %}That is about {{ (12000000 / longest.charCount) | round }} times the length of *{{ longest.title }}*, the longest of the {{ books.length }} books in the library, so whole books are fine: nothing is trimmed.
 
-The limit is measured on the text, not the file: a 6 MB PDF full of fonts and pictures often holds only a few hundred KB of prose. The texts are kept in the browser's database (IndexedDB), with only a small record of each (its title, its parts and where you stopped) in localStorage.
+The limit is measured on the text, not the file: a 6 MB PDF full of fonts and pictures often holds only a few hundred thousand characters of prose. A file too large to hold a text that fits is refused before it is read, with its size and the limit: a text file over 48 MB, or any other file over 100 MB. The texts are kept in the browser's database (IndexedDB), with only a small record of each (its title, its parts and where you stopped) in localStorage.
 
-If a browser refuses the site a database, as some locked-down private windows do, a text can hold 512 KB at most; a longer one is cut at the end of a sentence, and the page says by how much. If a new text would not fit, the page asks before it deletes your oldest texts to make room.
+If a browser refuses the site a database, as some locked-down private windows do, a text can hold about 512,000 characters at most; a longer one is cut at the end of a sentence, and the page says by how much. If a new text would not fit, the page asks before it deletes your oldest texts to make room.
+
+After you save a text, the page asks your browser to keep the site's storage when your device runs low on space. Some browsers ask you first. If the browser cannot save a change to a text, such as a new title or your place in it, the page says so and says what to do.
 
 Each saved text can be typed two ways, and its card always offers both:
 
 - **Segments:** one segment per run. Press Type, or Choose segment to start somewhere else.
 - **Chapters:** the text split at its own headings and shown six paragraphs to a page, with your place kept paragraph by paragraph, as in a [library](/library/) book. **Resume** goes on from the very character where you last typed, in whichever chapter that was, even one you left part way; opening a chapter without typing in it does not move it. An EPUB, a Word or OpenDocument file, a web page and a Markdown file bring their own chapters. In a plain text, lines such as `CHAPTER I`, `Part 2` or `Chapter One` start a chapter. A text with no headings is read as one long chapter. When you add a text, the page says how many chapters it found.
+
+**Export**, on a text's card, saves that text as a file: plain text, or Markdown with its chapters as headings. **Export all**, over the list, saves every text in one backup file, each with your place in it. To bring them back, in this browser or another, add that file in the same box that takes a text: a text already there is left as it is, and nothing is deleted to make room. The files are made on your device and go only where you put them. The profile backup in [Settings](/settings/) holds your profiles, not your texts; when you export it, it offers to save your texts as a second file.
 
 **Save as lesson** pins a text to the bottom of the [lessons page](/lessons/), so you can work through it over many days.
 

@@ -221,7 +221,8 @@ const ODY = {
   id: "c_ody",
   title: "The-Odyssey-Homer-Full-text-pdf",
   createdAt: "2026-09-16T09:00:00.000Z",
-  bytes: 846643,          // 826.8 KB, the figure from the screenshot
+  bytes: 846643,          // "826.8 KB" in the screenshot
+  words: 141107,          // what the card gives since release 480
   segCount: 2010,
   chapCount: 21,
   lastSeg: 0,
@@ -268,7 +269,9 @@ const S = sizeBox || {
   text: null, lines: 0, height: Infinity, lineHeight: 0, width: Infinity,
   parentWidth: 0, right: Infinity, contentRight: 0, whiteSpace: null, insideHeading: true,
 };
-eq(S.text, "826.8 KB", "A. it reads the size the screenshot showed");
+/* Release 480: words, where the screenshot showed "826.8 KB" (a count
+   of characters divided by 1,024, which was no file's size). */
+eq(S.text, "141,107 words", "A. it gives the size in words");
 eq(S.lines, 1, "A. …as ONE line box — a value split over two lines counts as two");
 chk(S.height <= S.lineHeight * 1.5 + 1,
   "A. …and is one line tall by measurement too",

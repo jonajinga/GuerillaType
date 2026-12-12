@@ -26,7 +26,7 @@
    browser), saving falls back to the old inline-in-localStorage path
    with the old small ceiling, and says so rather than pretending. */
 
-import { read, write, KEY_CUSTOM, KEY_CUSTOM_SAMPLE } from "../storage.js";
+import { read, write, KEY_CUSTOM, KEY_CUSTOM_SAMPLE, KEY_CUSTOM_OWNERLESS } from "../storage.js";
 import {
   idbSupported,
   putSegments as idbPut,
@@ -35,6 +35,7 @@ import {
   getChapters as idbGetChapters,
   deleteSegments as idbDelete,
   clearAll as idbClearAll,
+  listIds as idbListIds,
 } from "./custom-store.js";
 import { buildChapters } from "./chapter-detect.js";
 import { customBookSlug } from "./book-structure.js";
@@ -642,6 +643,116 @@ export function listSaved() {
   return read(KEY_CUSTOM, []);
 }
 
+/* A new text's name inside the site: "c_" and twelve letters or
+   digits, from the browser's own random source, and never one a saved
+   text already has. It was six characters from Math.random() with no
+   look at the list, and saving under an id in use would have written
+   one text over another. Twelve fits what the account service takes
+   (sync/keep.js, TEXT_RE: 4 to 24). `taken` and `random` are for
+   scripts/check-custom-storage-branches.mjs. */
+const ID_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789";
+export function newTextId(taken = null, random = null) {
+  const used = taken || new Set(listSaved().map((x) => x && x.id));
+  const draw = random || (() => {
+    const b = new Uint8Array(12);
+    crypto.getRandomValues(b);
+    // 252 is the largest multiple of 36 a byte holds: no letter is likelier than another.
+    return Array.from(b, (v) => (v < 252 ? ID_CHARS[v % 36] : ID_CHARS[Math.floor(Math.random() * 36)])).join("");
+  });
+  for (;;) {
+    const id = "c_" + draw();
+    if (!used.has(id)) return id;
+  }
+}
+
+/* What to say when the browser would not keep a change to a saved
+   text. Every write to the list of texts is checked now (rename, the
+   place, the word test's setup, Save as lesson, delete); each used to
+   report success whatever the browser answered. `what` is the thing
+   that was not kept, as the subject of the sentence. */
+export function notKept(what) {
+  return `${what} was not kept. This browser would not save it, which usually means it is out of room for this site. Delete a text you no longer need, then try again.`;
+}
+
+/* The words in a text, counted as the import preview counts them
+   (engine/import-prep.js), so a card and the preview agree. */
+export function countWords(s) {
+  const m = String(s || "").match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu);
+  return m ? m.length : 0;
+}
+
+/* Count the words of saved texts that have no count yet: every text
+   saved before the count existed, and one that came from the account.
+   The count is kept on the text's record so it is worked out once.
+   Resolves to { id: words } for the texts it counted; a text whose
+   words could not be read is left out and tried again next time. */
+export async function fillWordCounts() {
+  const out = {};
+  for (const it of listSaved()) {
+    if (!it || typeof it.words === "number") continue;
+    const segs = await getSegments(it.id);
+    if (!segs.length) continue;
+    let n = 0;
+    for (const s of segs) n += countWords(s);
+    out[it.id] = n;
+  }
+  const ids = Object.keys(out);
+  if (!ids.length) return out;
+  // Read again: the list may have changed while the bodies were read.
+  const fresh = listSaved();
+  let changed = false;
+  for (const x of fresh) {
+    if (x && out[x.id] != null && typeof x.words !== "number") { x.words = out[x.id]; changed = true; }
+  }
+  // Not kept is no loss: the count is worked out again on the next visit.
+  if (changed) write(KEY_CUSTOM, fresh);
+  return out;
+}
+
+/* Delete the bodies no saved text owns.
+
+   A body is ownerless when its delete failed after the list had
+   already let go of it, or when a save was interrupted between the
+   body and the list. It counts against no limit and shows nowhere, and
+   it takes room that the next save may need.
+
+   It is deleted only on the SECOND look, a day or more after the
+   first. A save writes the body first and the list after, here and in
+   sync/keep.js, so a body can be ownerless for a moment while another
+   tab is saving it, and deleting it then would lose a text. Nothing
+   takes a day to save. The first look writes the time down; if that
+   note cannot be written, nothing is ever deleted, which is the safe
+   way to fail.
+
+   Resolves to how many bodies were deleted. Never rejects. */
+const OWNERLESS_WAIT_MS = 24 * 60 * 60 * 1000;
+export async function sweepOwnerless(now = Date.now()) {
+  if (!idbSupported()) return 0;
+  let ids;
+  try { ids = await idbListIds(); } catch { return 0; }
+  const owned = new Set(listSaved().map((x) => x && x.id));
+  const prev = read(KEY_CUSTOM_OWNERLESS, {}) || {};
+  const seen = {};
+  const due = [];
+  for (const id of ids) {
+    if (owned.has(id)) continue;
+    const first = Number(prev[id]) || 0;
+    if (first && now - first >= OWNERLESS_WAIT_MS) due.push(id);
+    else seen[id] = first || now;
+  }
+  let gone = 0;
+  for (const id of due) {
+    // The list is read again for each one, at the last moment.
+    if (listSaved().some((x) => x && x.id === id)) continue;
+    try { await idbDelete(id); gone++; }
+    catch { seen[id] = prev[id]; }
+  }
+  if (Object.keys(seen).length || Object.keys(prev).length) {
+    if (!write(KEY_CUSTOM_OWNERLESS, seen)) return gone;
+  }
+  return gone;
+}
+
 /* How many segments a saved item has, whether it is a new index record
    (segCount) or a legacy one with the bodies still inline (segments). */
 export function segCountOf(item) {
@@ -732,9 +843,12 @@ export async function getChapters(id) {
 function setChapCount(id, n) {
   const list = listSaved();
   const i = list.findIndex((x) => x.id === id);
-  if (i < 0 || list[i].chapCount === n) return;
+  if (i < 0 || list[i].chapCount === n) return true;
   list[i].chapCount = n;
-  write(KEY_CUSTOM, list);
+  /* Not kept is no loss and needs no message: the chapters themselves
+     are in the database, and the count is filled in again on the next
+     read. */
+  return write(KEY_CUSTOM, list);
 }
 
 /* Everything saveText() works out about a text before it stores it:
@@ -838,7 +952,7 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
   let segCount = remote ? rec.segCount : segments.length;
   let chapTotal = remote ? rec.chapCount : structure.length;
 
-  const id = "c_" + Math.random().toString(36).slice(2, 8);
+  const id = newTextId();
 
   // Try IndexedDB first. A rejection here is a real event -- quota,
   // private mode, a corrupt database -- so fall back to the old inline
@@ -874,6 +988,12 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
     segCount = segments.length;
     chapTotal = structure.length;
   }
+  /* How many words, for the card. The import worker has counted a
+     remote record's (import-session.js); a body on this thread is
+     counted here. Left off when unknown, and fillWordCounts() counts
+     it on the page. */
+  const words = (!remote || !storedInIdb) && typeof body === "string" ? countWords(body)
+    : typeof rec.words === "number" ? rec.words : null;
 
   const item = {
     id,
@@ -896,6 +1016,7 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
      `clean: true` would be noise in every index record and would make
      "old record" and "opted in" indistinguishable. */
   if (clean === false) item.clean = false;
+  if (words != null) item.words = words;
   // The bundled sample. Marked so the list can label it, so deleting it
   // can be remembered, and so a later build can tell that the copy in
   // this browser is out of date. See engine/custom-sample.js.
@@ -1014,9 +1135,10 @@ export async function migrateInlineToIdb() {
 export function setSegProgress(id, seg) {
   const list = listSaved();
   const i = list.findIndex((x) => x.id === id);
-  if (i < 0) return;
+  if (i < 0) return true;
   list[i].lastSeg = Math.max(0, seg | 0);
-  write(KEY_CUSTOM, list);
+  // false when the browser would not keep it; the practice page says so.
+  return write(KEY_CUSTOM, list);
 }
 
 export function getSegProgress(id) {
@@ -1034,7 +1156,12 @@ export const LIMITS = {
 export function deleteSaved(id, { remember = true } = {}) {
   const gone = getSaved(id);
   const list = listSaved().filter((x) => x.id !== id);
-  write(KEY_CUSTOM, list);
+  /* The list first, and nothing else unless the browser took it: a
+     body deleted under a text still on the list would be a text that
+     opens empty. Returns false, and the page says the text is still
+     there. A body whose own delete fails after this is found by
+     sweepOwnerless(). */
+  if (!write(KEY_CUSTOM, list)) return false;
   if (idbSupported()) idbDelete(id).catch(() => {});
   /* A text in an account leaves a record of the delete, so it is deleted
      on the account's other devices too (sync/keep-marks.js). */
@@ -1063,6 +1190,7 @@ export function deleteSaved(id, { remember = true } = {}) {
   // one -- that is not the user deleting it, and tombstoning there would
   // make an upgrade look like a deletion.
   if (remember && gone && gone.sample) write(KEY_CUSTOM_SAMPLE, "dismissed");
+  return true;
 }
 
 /* Used by the settings "wipe everything" button -- clearing the
@@ -1102,7 +1230,7 @@ export function renameSaved(id, title) {
   list[i].title = next;
   // When it last changed, so the latest change wins across devices.
   list[i].at = new Date().toISOString();
-  write(KEY_CUSTOM, list);
+  if (!write(KEY_CUSTOM, list)) return false;
   touched();
   return list[i];
 }
@@ -1163,7 +1291,7 @@ export function setPlayConfig(id, play) {
   if (i < 0) return null;
   list[i].play = normalizePlay(play);
   list[i].at = new Date().toISOString();
-  write(KEY_CUSTOM, list);
+  if (!write(KEY_CUSTOM, list)) return false;
   touched();
   return list[i].play;
 }
@@ -1212,7 +1340,7 @@ export function togglePinAsLesson(id) {
   if (i < 0) return null;
   list[i].forLesson = !list[i].forLesson;
   list[i].at = new Date().toISOString();
-  write(KEY_CUSTOM, list);
+  if (!write(KEY_CUSTOM, list)) return false;
   touched();
   return list[i];
 }
