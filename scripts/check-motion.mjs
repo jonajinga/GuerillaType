@@ -311,7 +311,14 @@ async function panelsD(p, sz, label) {
     const btn = p.locator(".section-nav__button").first();
     const panelId = await btn.getAttribute("aria-controls");
     await resetStarts(p);
-    await btn.click();
+    /* Opened from the keyboard, with the pointer parked off the header:
+       a pointer resting on the button starts the header's own
+       open-on-hover timer (nav.js), which on a loaded machine can fire
+       after Escape and open the panel again, so the closing was never
+       seen (two runs of the release check, December 12, 2026). */
+    await p.mouse.move(720, 700);
+    await btn.focus();
+    await p.keyboard.press("Enter");
     await p.waitForFunction((id) => { const e = document.getElementById(id); return !!e && !e.hidden; }, panelId, { timeout: 15000 });
     await check("section panel opened");
     await resetStarts(p);
