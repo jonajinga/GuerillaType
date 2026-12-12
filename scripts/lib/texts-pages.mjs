@@ -71,8 +71,9 @@ const onText = (page, id) => {
 
 /* A text's More menu, on its page: open it by its button, and press one
    of its rows by its data-action. A page that is not on the text is
-   taken there first. The rows are Start over, Word test, Rename, Export
-   and Delete; Save as lesson is the switch on the page (pin), and the
+   taken there first. The rows are Start over, Edit, Duplicate, Move to
+   folder, Rename, Export and Remove (the word test is a row of Ways to
+   type: pressItem(..., "play") presses it); Save as lesson is the switch on the page (pin), and the
    chapters and parts are the page's contents. */
 export async function openMore(page, id, { base = null } = {}) {
   if (!onText(page, id)) {
@@ -88,6 +89,13 @@ export async function pressItem(page, id, action, opts = {}) {
   if (action === "pin") {
     if (!onText(page, id)) await openText(page, opts.base || new URL(page.url()).origin, id);
     await page.click("#tp-lesson");
+    return;
+  }
+  /* The word test is a row of Ways to type on the text's page (release
+     488), no longer a row of More. */
+  if (action === "play") {
+    if (!onText(page, id)) await openText(page, opts.base || new URL(page.url()).origin, id);
+    await page.click("#tp-way-words");
     return;
   }
   if (action === "chapters" || action === "segments") {

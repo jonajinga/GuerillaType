@@ -121,6 +121,23 @@ export const WORK_CHAPTERS_CAP = 1000;
    there are at most as many as the texts the browser holds. */
 export const TEXT_CHAPTERS_CAP = 3000;
 
+/* The words a person missed in a text of their own, kept for each text
+   (engine/text-stats.js, textMissed; release 488), on this device only.
+   At most TEXT_MISSED_PER_TEXT words for a text and TEXT_MISSED_TOTAL
+   across all the texts: the least missed go first, and of those the
+   oldest. A word is about 40 characters, so the total is about 120,000
+   characters on this device. Hard words is a link from HARD_WORDS_MIN
+   words on, and its drill holds the HARD_WORDS_DRILL most missed. */
+export const TEXT_MISSED_PER_TEXT = 200;
+export const TEXT_MISSED_TOTAL = 3000;
+export const HARD_WORDS_MIN = 5;
+export const HARD_WORDS_DRILL = 20;
+
+/* How long a run of a text's own words lasts as a passage (release 488),
+   and how many characters it is cut from: enough for a minute at 300 wpm. */
+export const PASSAGE_SECONDS = 60;
+export const PASSAGE_CHARS = 2000;
+
 /* How long a text a person has removed is kept in this browser before it
    is deleted for good (engine/custom-text.js, purgeRemoved; release 485).
    Thirty days, from plans/your-texts.md ("Edit, remove, export"). One

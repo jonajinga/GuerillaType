@@ -66,7 +66,7 @@ import { TALLY_FIELDS } from "../engine/run-counts.js";
 import { DEEP_PREFERENCES, WHOLE_PARTS } from "../engine/pref-depth.js";
 import { cleanKeyboard } from "../keyboards/build.js";
 import { capWorks, mergePast, isWorkKey, parseChapterKey } from "../engine/work-stats.js";
-import { mergeTextTotals } from "../engine/text-stats.js";
+import { mergeTextTotals, mergeTextMissed } from "../engine/text-stats.js";
 import { KEYED_LISTS, listOf, wholeOf, mergeKeyedList } from "../engine/keyed-lists.js";
 import { countsAsRun } from "../engine/run-counts.js";
 import { localDayIso, localHourKey } from "../util/format.js";
@@ -944,6 +944,8 @@ export function mergeSnapshot(local, imported, opts = {}) {
     if (Object.keys(m).length) out[f] = m; else delete out[f];
   }
   if (str(L.textStatsAt) || str(I.textStatsAt)) out.textStatsAt = str(L.textStatsAt) || str(I.textStatsAt);
+  /* The words missed in each text (release 488) are theirs alone too. */
+  { const m = mergeTextMissed(L.textMissed, I.textMissed); if (Object.keys(m).length) out.textMissed = m; else delete out.textMissed; }
   if (L.sync) out.sync = L.sync; else delete out.sync;
   return out;
 }
@@ -1698,6 +1700,7 @@ export function comparable(profile) {
   delete p.textStats;
   delete p.textCh;
   delete p.textStatsAt;
+  delete p.textMissed;
   p.settings = without(p.settings, DEVICE_SETTINGS);
   p.settingsAt = without(p.settingsAt, DEVICE_SETTINGS);
   p.preferences = without(p.preferences, DEVICE_PREFERENCES);

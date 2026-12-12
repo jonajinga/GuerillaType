@@ -119,7 +119,7 @@ export async function exportText(id, format = "txt") {
 /* What of a record goes into the file: what the person made and where
    they are. Not `at` (this browser's stamp for the account) and
    nothing about which device holds what. */
-const RECORD_FIELDS = ["id", "title", "createdAt", "bytes", "segCount", "chapCount", "lastSeg", "meta", "clean", "play", "forLesson", "words", "sample", "sampleVersion", "typedAt", "typedBy", "folder"];
+const RECORD_FIELDS = ["id", "title", "createdAt", "bytes", "segCount", "chapCount", "lastSeg", "meta", "clean", "play", "forLesson", "words", "sample", "sampleVersion", "typedAt", "typedBy", "folder", "pace"];
 function recordForFile(item) {
   const out = {};
   for (const f of RECORD_FIELDS) if (item[f] !== undefined) out[f] = item[f];
@@ -246,6 +246,8 @@ export function checkEntry(raw) {
   if (typeof r.typedAt === "string" && !isNaN(Date.parse(r.typedAt))) record.typedAt = new Date(r.typedAt).toISOString();
   if (r.typedBy === "segment" || r.typedBy === "chapter") record.typedBy = r.typedBy;
   if (typeof r.folder === "string" && cleanFolderName(r.folder)) record.folder = cleanFolderName(r.folder);
+  /* How much at a time (release 488); a page, the default, is not kept. */
+  if (r.pace === "chapter" || r.pace === "part") record.pace = r.pace;
 
   const place = raw.place && typeof raw.place === "object" && !Array.isArray(raw.place) && JSON.stringify(raw.place).length <= 400000 ? raw.place : null;
   /* A version 1 file's place by segment, to be carried to the one

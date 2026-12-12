@@ -13,7 +13,8 @@ import { celebrateBest } from "../fx/best-fireworks.js";
 import { offerAccount } from "../social/account-invite.js";
 import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
 import { readLog, PIECE_MS } from "../engine/active-time.js";
-import { FLAG_WPM } from "../engine/limits.js";
+import { FLAG_WPM, PASSAGE_SECONDS, PASSAGE_CHARS, HARD_WORDS_DRILL } from "../engine/limits.js";
+import { hardWords, firstUntyped } from "../engine/text-stats.js";
 import { readCustomLength } from "../engine/custom-length.js";
 import { reportService, markRunPoints } from "../service-report.js";
 import { percentileExpected } from "../lb/percentile.js";
@@ -224,24 +225,41 @@ const wikiReadUrl = (slug) => `/read/?wiki=${encodeURIComponent(String(slug || s
    start for a text not typed yet, or typed to its end. The address then
    names that page, so a reload, a new tab or Back comes to it again. */
 function continueBook(book) {
-  let ch = 0, page = 0, at = 0;
+  let ch = 0, page = 0, at = 0, paraId = null;
   const place = bookPlace(getActive(), state.bookSlug, bookSig(book));
   const c = place && book.chapters[place.ch];
   if (c && Array.isArray(c.paragraphs)) {
     const got = placeInChapter(place, chapterParas(c.paragraphs.map((p) => p.text), state.bookSlug));
-    if (got && !(got.next && !book.chapters[got.ch])) ({ ch, page, at } = got);
+    if (got && !(got.next && !book.chapters[got.ch])) {
+      ({ ch, page, at } = got);
+      /* A text of your own typed a chapter or a part at a time: the same
+         place (a paragraph and a character in it), told in that unit. */
+      const own = isCustomBook(state.bookSlug) && state._pace !== "page" ? book.chapters[got.ch] : null;
+      if (own && Array.isArray(own.paragraphs)) {
+        if (state._pace === "part") {
+          const para = own.paragraphs[got.para];
+          if (para) { paraId = para.id; page = null; at = got.char; }
+        } else {
+          let start = 0;
+          for (let i = 0; i < got.para; i++) start += String(own.paragraphs[i].text).length + 1;
+          page = 0;
+          at = start + got.char;
+        }
+      }
+    }
   }
   state.bookCh = ch;
-  state.bookPage = page;
+  state.bookPage = paraId == null ? page : null;
+  state.bookParaId = paraId;
   params.set("ch", String(ch));
-  params.set("page", String(page));
+  if (paraId == null) { params.set("page", String(page)); params.delete("p"); } else { params.set("p", paraId); params.delete("page"); }
   try {
     const u = new URL(location.href);
     u.searchParams.set("ch", String(ch));
-    u.searchParams.set("page", String(page));
+    if (paraId == null) { u.searchParams.set("page", String(page)); u.searchParams.delete("p"); } else { u.searchParams.set("p", paraId); u.searchParams.delete("page"); }
     history.replaceState(history.state, "", u.pathname + u.search + u.hash);
   } catch {}
-  if (at > 0) startAt = { key: spotKey({ book: state.bookSlug, ch, page }), at, back: true };
+  if (at > 0) startAt = { key: spotKey(paraId == null ? { book: state.bookSlug, ch, page } : { book: state.bookSlug, ch, para: paraId }), at, back: true };
 }
 /* How far through the article typing is: "Page 3 of 12, part 2 of 4 ·
    41% typed". A Wikipedia article's pages are its sections; a long
@@ -362,6 +380,9 @@ function linkRecordFor(result, challengeOutcome) {
     lessonId: state.lessonId,
     drillId: state.drillId || null,
     customId: state.customId || null,
+    /* How a text of your own was typed when it was not read as a book: a
+       word test, a passage or Hard words. */
+    via: state.mode === "custom" && state.customId ? (ownWay() || (params.get("cm") === "1" ? "words" : null)) : null,
     // The recorder's privacy decision, made by the same rule sharing
     // and analytics use. Not stored with the run.
     own: isOwnText(),
@@ -622,6 +643,9 @@ const chapterSize = (c) => (c ? (Array.isArray(c.paragraphs) ? c.paragraphs.leng
 function chapterPageStarts(c) {
   if (!c) return [0];
   if (isCustomBook(state.bookSlug)) {
+    /* A text typed a chapter at a time: the chapter is one page (release
+       488, "How much at a time"). */
+    if (state._pace === "chapter") return [0];
     const s = [];
     for (let i = 0; i < Math.max(chapterSize(c), 1); i += PARAS_PER_PAGE) s.push(i);
     return s;
@@ -1005,6 +1029,40 @@ const bookPage = params.get("page") != null ? parseInt(params.get("page"), 10) :
    (release 484, /texts/text/#<id>), whose Contents lists its chapters
    and pages. The id rides after the #, so no server sees it. */
 const customChapterListUrl = () => textUrl(customBookId(state.bookSlug));
+
+/* Ways to type a text of your own that are not reading it (release 488):
+   a passage, "p", and Hard words, "h". The address names the text by its id
+   and the way, nothing of its words. Null for anything else. */
+function ownWay() {
+  if (state.mode !== "custom") return null;
+  const cm = params.get("cm");
+  return cm === "p" ? "passage" : cm === "h" ? "hard" : null;
+}
+/* The words of a passage or of Hard words, or the sentence that says why
+   there are none. A passage is a minute of the text from the first
+   paragraph not yet typed (the start when none is, or all are); it is a
+   timed test of the word test's kind, so it moves no place and marks no
+   paragraph typed. Hard words are the words missed most in this text,
+   most missed first, each once. */
+async function ownWayText() {
+  const item = customText.getSaved(state.customId);
+  if (!item) return "That text is not in this browser. Your texts lists the ones that are.";
+  state._customTitle = item.title;
+  state._customMeta = null;
+  state._timeLimitSec = 0;
+  if (ownWay() === "hard") {
+    const words = hardWords(getActive(), item.id).slice(0, HARD_WORDS_DRILL).map((w) => w.word);
+    if (!words.length) return "No hard words in this text yet. Miss a few words in it and they are listed here.";
+    return words.join(" ");
+  }
+  let chapters = [];
+  try { chapters = await customText.getChapters(item.id); } catch {}
+  const bp = (getActive().bookProgress || {})[customBookSlug(item.id)] || null;
+  const text = chapters.length ? customText.passageText(chapters, firstUntyped(chapters, bp), PASSAGE_CHARS) : null;
+  if (!text) return "This text could not be read back from this browser's storage. Import it again under Your texts.";
+  state._timeLimitSec = PASSAGE_SECONDS;
+  return text;
+}
 
 /* The book reader's address for an old ?mode=custom&custom=<id> address
    (release 483): the text's place, or, with ?seg=N, part N (a part is a
@@ -1623,7 +1681,7 @@ function ruleScope() {
 function longTextRun() {
   if (ranked || rankedParam || activeChallenge || challengeId) return false;
   if (state._wordPractice || state.lessonId != null || state.drillId) return false;
-  if (state.mode === "custom" && params.get("cm") === "1") return false;
+  if (state.mode === "custom" && (params.get("cm") === "1" || ownWay())) return false;
   return !!(state.bookSlug || state.customId || TEXT_MODES.has(state.mode) || LONG_PD_MODES.has(state.mode));
 }
 
@@ -2630,6 +2688,9 @@ async function buildText() {
     // localStorage directly here would see the index record only and
     // report every imported book as empty.
     await loadCustomText();
+    /* A passage (&cm=p) or Hard words (&cm=h) of a text, named by its id
+       alone; the words are read from this browser's store (release 488). */
+    if (ownWay()) return await ownWayText();
     const item = customText.getSaved(state.customId) || customText.listSaved()[0];
     if (!item) return "You have no texts of your own yet. Add one under Your texts, then come back.";
     /* A text of yours is read one way, the book reader (release 483).
@@ -2842,6 +2903,8 @@ async function buildText() {
         const cid = customBookId(state.bookSlug);
         await loadCustomText();
         const item = customText.getSaved(cid);
+        /* How much at a time (release 488): a page, a chapter or a part. */
+        state._pace = customText.paceOf(item);
         const chapters = await customText.getChapters(cid).catch(() => []);
         if (!chapters.length) {
           return "This text could not be read back from this browser's storage. Import it again under Your texts.";
@@ -5253,7 +5316,7 @@ function lastRunSummary(result, action) {
   if (action.kind === "book") {
     const pos = bookParaPos();
     const part = isCustomBook(state.bookSlug) ? ownPartPos() : null;
-    label = part ? `Part ${part.n} of ${part.total} done` : pos ? `Paragraph ${pos.n} of ${pos.total} done` : isWiki() ? `${wikiWhere()} done` : `Page ${(state.bookPage || 0) + 1} of ${state._totalPages || "?"} done`;
+    label = part ? `Part ${part.n} of ${part.total} done` : pos ? `Paragraph ${pos.n} of ${pos.total} done` : isWiki() ? `${wikiWhere()} done` : isCustomBook(state.bookSlug) && state._pace === "chapter" ? `Chapter ${(state.bookCh || 0) + 1} of ${state._book ? state._book.chapters.length : "?"} done` : `Page ${(state.bookPage || 0) + 1} of ${state._totalPages || "?"} done`;
   }
   else if (action.kind === "lesson" && state.lessonId == null) label = "Review done";
   else if (action.kind === "lesson" || action.kind === "review") {
@@ -5373,6 +5436,9 @@ function renderBackLink() {
     else { place = state._bookAlone || state._bookTitle || "book"; href = bookHome(state.bookSlug); }
   } else if (state.lessonId != null) { place = "lessons"; href = "/lessons/"; }
   else if (state.drillId) { place = "drills"; href = "/drills/"; }
+  /* A passage or Hard words of a text: the title is the way back to the
+     text's page, as for a text read as a book. */
+  else if (state.customId && ownWay() && state._customTitle) { place = state._customTitle; href = textUrl(state.customId); ownLabel = true; }
   else if (state.customId) { place = "your texts"; href = "/texts/"; }
   else if (activeChallenge) { place = "challenges"; href = "/challenges/"; }
   else if (state.mode === "idiom") { place = "idioms"; href = "/idioms/"; listBack = true; }
@@ -5539,7 +5605,12 @@ function paintOwnNow(el) {
   if (!el || !book || !isCustomBook(state.bookSlug)) return;
   el.setAttribute("data-mine", "");
   const slug = encodeURIComponent(state.bookSlug);
-  paintOwnHead(el, { chapters: book.chapters, ch: state._bookChIx || 0, href: (i) => `/practice/?book=${slug}&ch=${i}&page=0` });
+  paintOwnHead(el, { chapters: book.chapters, ch: state._bookChIx || 0, href: (i) => {
+    /* A chapter opens at its first run: its first page (a chapter is one
+       page when typed a chapter at a time), or its first part. */
+    const first = state._pace === "part" && book.chapters[i] && Array.isArray(book.chapters[i].paragraphs) ? book.chapters[i].paragraphs[0] : null;
+    return first ? `/practice/?book=${slug}&ch=${i}&p=${encodeURIComponent(first.id)}` : `/practice/?book=${slug}&ch=${i}&page=0`;
+  } });
   paintOwnBar(el, { title: book.title, pct: ownTextPct() });
 }
 /* The part on the page, over every part of the whole text: { n, total },
@@ -5560,6 +5631,9 @@ function ownCounter() {
   const nf = (n) => Number(n).toLocaleString("en-US");
   const part = ownPartPos();
   if (part) return `Part ${nf(part.n)}/${nf(part.total)}`;
+  /* Typed a chapter at a time, the counter is the chapter's, as the
+     text's page says it (pages/text-place.js, whereOf). */
+  if (state._pace === "chapter") return `Chapter ${nf((state.bookCh || 0) + 1)}/${nf(book.chapters.length)}`;
   return `Page ${nf((state.bookPage != null ? state.bookPage : 0) + 1)}/${nf(state._totalPages || 1)}`;
 }
 
@@ -5676,6 +5750,11 @@ function captionParts() {
        (plans/copy.md, Typography). */
     return [["tt-book-title", bookTitleHtml()], ["tt-book-author", bookAuthorHtml()], ["tt-book-page", counter]];
   }
+  /* A passage or Hard words of a text of your own: the caption says which
+     it is, and what stays as it was. */
+  if (state.mode === "custom" && ownWay()) {
+    return [["tt-book-page", ownWay() === "passage" ? "A passage. One minute, and your place stays." : "Hard words, most missed first."]];
+  }
   const meta = state._customMeta;
   /* A dictionary entry (release 90): the dictionary, as the early
      script draws it (typing-shell.njk), and whether the word is today's
@@ -5758,6 +5837,9 @@ function testLabelPlain() {
   if (activeChallenge) return `Challenge: ${activeChallenge.name}`;
   if (state.drillId) return "Drill";
   if (state.bookSlug) return [state._bookAlone || state._bookTitle, state._chapterTitle].filter(Boolean).join(", ") || "A book";
+  /* Named without the text's title: the tab's title is what an analytics
+     tracker reads. */
+  if (state.mode === "custom" && ownWay()) return ownWay() === "passage" ? "A passage from your text" : "Hard words from your text";
   if (state.mode === "custom") return state._customTitle ? `Your text: ${state._customTitle}` : "Your text";
   /* Tape is a way of showing a test (decision 16), and the name says so. */
   const tape = tapeOn() ? "on tape" : "";
@@ -5817,8 +5899,19 @@ function nextBookPos() {
     return null;
   }
   const page = state.bookPage;
-  const pagesInChapter = chapterPageStarts(chapter).length;
-  if (page + 1 < pagesInChapter) return { ch, page: page + 1 };
+  const starts = chapterPageStarts(chapter);
+  /* A text typed a part at a time, reached by a page (an old link, or a
+     chapter's first page): what follows is the paragraph after the last
+     of this page, and then the chapters' first paragraphs. */
+  if (isCustomBook(state.bookSlug) && state._pace === "part") {
+    const paras = chapter.paragraphs || [];
+    const last = (page + 1 < starts.length ? starts[page + 1] : paras.length) - 1;
+    if (last + 1 < paras.length) return { ch, para: paras[last + 1].id };
+    const nextCh = book.chapters[ch + 1];
+    if (chapterSize(nextCh) > 0) return { ch: ch + 1, para: Array.isArray(nextCh.paragraphs) ? nextCh.paragraphs[0].id : "p0" };
+    return null;
+  }
+  if (page + 1 < starts.length) return { ch, page: page + 1 };
   if (ch + 1 < book.chapters.length) return { ch: ch + 1, page: 0 };
   return null;
 }
@@ -6434,6 +6527,8 @@ function renderResults(r) {
       return params.get(pin) ? link(`Next ${noun}`, `/practice/?mode=${mode}`, tip) : fresh(`Next ${noun}`, tip);
     }
     if (state.mode === "custom") {
+      if (ownWay() === "passage") return again("Type this passage again from the start.");
+      if (ownWay() === "hard") return fresh("Drill again", "The words you missed most in this text, again, with any you have mastered gone.");
       return params.get("cm") === "1" ? fresh("New words", "Another draw of words from this text.") : again("Type this text again from the start.");
     }
     return fresh("Next test", "Start again, with the same kind of test, length and word list.");
@@ -6497,8 +6592,8 @@ function renderResults(r) {
       row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, parts ? "Type this part again from the start." : "Type this page again from the start."));
     } else {
     const ownBook = isCustomBook(state.bookSlug);
-    row.push(wrap(ICONS.next, "Continue", { tag: "a", attrs: `id="tt-next-page" href="${stoppedShort ? hereBookUrl() : nextBookUrl()}"` }, stoppedShort ? "Go on from where you stopped." : ownBook && paraMode ? "Go on to the next part of this text." : paraMode ? `Go on to the next ${isSong() || isRhyme() ? "verse" : "paragraph"} in this ${isWiki() ? "page" : isEb() ? (state._book && state._book.chapters.length > 1 ? "section" : whole) : isStory() || isSpeech() || isPlay() || isSong() || isRhyme() ? whole : "chapter"}.` : `Go on to the next page in this ${whole}.`, true));
-    row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, paraMode ? `Type this ${ownBook ? "part" : "paragraph"} again from the start.` : "Type this page again from the start."));
+    row.push(wrap(ICONS.next, "Continue", { tag: "a", attrs: `id="tt-next-page" href="${stoppedShort ? hereBookUrl() : nextBookUrl()}"` }, stoppedShort ? "Go on from where you stopped." : ownBook && paraMode ? "Go on to the next part of this text." : paraMode ? `Go on to the next ${isSong() || isRhyme() ? "verse" : "paragraph"} in this ${isWiki() ? "page" : isEb() ? (state._book && state._book.chapters.length > 1 ? "section" : whole) : isStory() || isSpeech() || isPlay() || isSong() || isRhyme() ? whole : "chapter"}.` : ownBook && state._pace === "chapter" ? "Go on to the next chapter of this text." : `Go on to the next page in this ${whole}.`, true));
+    row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, paraMode ? `Type this ${ownBook ? "part" : "paragraph"} again from the start.` : ownBook && state._pace === "chapter" ? "Type this chapter again from the start." : "Type this page again from the start."));
     }
     if (isStory() || isSpeech() || isPlay()) more.push(moreBtn(`Back to the ${whole}`, { attrs: `href="${bookHome(state.bookSlug)}"` }, `Return to the ${whole}'s page.`));
     else if (isWiki()) more.push(moreBtn("Back to the article", { attrs: `href="${bookHome(state.bookSlug)}"` }, "Return to the article in the reader."));

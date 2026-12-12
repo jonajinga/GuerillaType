@@ -363,8 +363,8 @@ for (const width of [390, 1440]) {
 }
 
 // ══════════════════════════════════ B. the More menu, on the text's page
-const ITEMS_TYPED = ["Start over", "Word test", "Edit", "Duplicate", "Move to folder", "Rename", "Export", "Remove"];
-const ACTIONS = { "Start over": "start-over", "Word test": "play", "Edit": "edit", "Duplicate": "duplicate", "Move to folder": "folder", "Rename": "rename", "Export": "export", "Remove": "remove" };
+const ITEMS_TYPED = ["Start over", "Edit", "Duplicate", "Move to folder", "Rename", "Export", "Remove"];
+const ACTIONS = { "Start over": "start-over", "Edit": "edit", "Duplicate": "duplicate", "Move to folder": "folder", "Rename": "rename", "Export": "export", "Remove": "remove" };
 for (const width of [390, 1440]) {
   console.log(`\n## B. ${width} px: the More menu, on the text's page`);
   await page.setViewportSize({ width, height: 700 });
@@ -411,7 +411,7 @@ for (const width of [390, 1440]) {
     "B. it sits inside the page, whole", JSON.stringify(open.rect) + ` in ${open.vw}x${open.vh}`);
   chk(open.corners.every(Boolean), "B. nothing clips or covers it: each corner is the menu's own", JSON.stringify(open.corners));
   chk(open.docSw <= open.vw + 0.5, "B. …and the page does not scroll sideways for it");
-  eq(open.labels.join("|"), ITEMS_TYPED.join("|"), "B. the rows are Start over, Word test, Edit, Duplicate, Move to folder, Rename, Export and Remove, in that order");
+  eq(open.labels.join("|"), ITEMS_TYPED.join("|"), "B. the rows are Start over, Edit, Duplicate, Move to folder, Rename, Export and Remove, in that order (the word test is a row of Ways to type, release 488)");
   chk(Object.entries(ACTIONS).every(([label, a]) => open.actions[a] === "BUTTON"), "B. each keeps the data-action it has always had", JSON.stringify(open.actions));
   chk(!open.actions["pin"] && !open.actions["chapters"] && !open.actions["segments"] && !open.actions["chapter-start"] && !open.actions["chapter-resume"], "B. Save as lesson is a switch on the page, the pickers are the contents, and a text has one place", JSON.stringify(open.actions));
   chk(open.focus === "Start over", "B. focus is on the first row", String(open.focus));
@@ -419,7 +419,7 @@ for (const width of [390, 1440]) {
   /* The keyboard. */
   const focusText = () => page.evaluate(() => (document.activeElement.querySelector && document.activeElement.querySelector(".more-menu__label") ? document.activeElement.querySelector(".more-menu__label").textContent : document.activeElement.textContent).trim());
   await page.keyboard.press("ArrowDown");
-  eq(await focusText(), "Word test", "B. ArrowDown moves to the next row");
+  eq(await focusText(), "Edit", "B. ArrowDown moves to the next row");
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("ArrowUp");
   eq(await focusText(), "Remove", "B. ArrowUp from the first wraps to the last");
@@ -443,15 +443,15 @@ for (const width of [390, 1440]) {
   await openText(page, B, "c_new");
   await page.click("#tp-more");
   const newItems = await page.evaluate(() => [...document.querySelectorAll("#tp-menu .more-menu__item")].map((e) => e.textContent.trim()));
-  chk(!newItems.includes("Start over") && newItems[0] === "Word test", "B. a text with nothing typed has no Start over", newItems.join("|"));
+  chk(!newItems.includes("Start over") && newItems[0] === "Edit", "B. a text with nothing typed has no Start over", newItems.join("|"));
   await page.keyboard.press("Escape");
 
   /* Choosing a row closes the menu and does the row's work. */
   await page.click("#tp-more");
-  await page.click('#tp-menu [data-action="play"]');
-  const chose = await page.evaluate(() => ({ hidden: document.querySelector("#tp-menu").hidden, form: !document.querySelector("#tp-play").hidden, focus: document.activeElement.id }));
-  chk(chose.hidden && chose.form, "B. choosing Word test closes the menu and opens the form under the title");
-  eq(chose.focus, "tp-more", "B. …and focus is on More, not lost");
+  await page.click('#tp-menu [data-action="export"]');
+  const chose = await page.evaluate(() => ({ hidden: document.querySelector("#tp-menu").hidden, form: !document.querySelector("#tp-export").hidden, inside: !!document.activeElement.closest("#tp-export") }));
+  chk(chose.hidden && chose.form, "B. choosing Export closes the menu and opens the formats under the title");
+  chk(chose.inside, "B. …and focus is in them, not lost");
 }
 
 // ══════════════════════════════════ C. the contents read from the left
@@ -862,7 +862,7 @@ await seedAll({
 lo = await leftOff();
 eq(lo.title, "Newest", "H. the text typed most recently is the one shown, whatever order the list is in");
 eq(lo.heading, "Where you left off", "H. under that heading");
-chk(/^Part 12\/481 · (about [\d.,]+ (hours?|minutes?)|under a minute) left$/.test(lo.line), "H. one line: for a text of one chapter, the part it is up to, and the time left", JSON.stringify(lo.line));
+chk(/^Page 2\/81 · (about [\d.,]+ (hours?|minutes?)|under a minute) left$/.test(lo.line), "H. one line: for a text of one chapter, the page it is up to (as its own page says it, release 488; it said Part 12/481), and the time left", JSON.stringify(lo.line));
 eq(lo.go, "Continue", "H. ONE button, Continue");
 eq(lo.primaries, 1, "H. …and it is the only primary one");
 eq(lo.href, "/practice/?book=custom%3Ac_b", "H. …which goes to the same address a row's Continue does");

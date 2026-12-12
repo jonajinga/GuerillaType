@@ -175,6 +175,10 @@ One word for one thing, everywhere. Each entry is a recommendation for you to co
 | **folder** | a place on Your texts that holds texts, one level deep; a text is in one folder or none. Deleting a folder deletes only the folder: its texts stay on the list, in no folder | tag, category, label, group |
 | **copy** | a second text made from one on Your texts (More, Duplicate), titled "Copy of" and the title, with no place and no numbers | duplicate (in prose; Duplicate is the button's label), clone |
 | **edit** | change the words of a saved text in the add page's box; its place goes with the words | modify, revise |
+| **passage** | one minute of a text's own words, from the first paragraph not yet typed, as a timed test (Ways to type); it moves no place | excerpt, sample, snippet |
+| **hard words** | the words missed most in one text, as a short drill (Ways to type); a word leaves the list after three clean typings | weak words, problem words, trouble words |
+| **how much at a time** | the setting that makes one run of a text a page, a chapter or a part; nothing else changes | pace, chunk size, run length (in prose; `pace` is the field's name in code) |
+| **only words that match** | the word test's filter: a pattern, such as `ing` or `^un`, that words must match to be used | regular expression, regex, word filter (the word filter is the site's own, for lists) |
 | **put back** | return a removed text to Your texts, from Removed texts or with Undo on the message after Remove | restore, recover |
 | **kept the same on every device** | what an account does with a profile | (in prose; "sync" only as a short label in Settings) |
 

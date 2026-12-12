@@ -1510,7 +1510,8 @@ export function renameSaved(id, title) {
      limit   { kind: "words", n }     that many words
              { kind: "time", n }      n seconds; the engine ends the run
              { kind: "sections", n }  the first n segments of the text
-     filter  optional regular expression; only matching words are used
+     filter  optional pattern ("Only words that match"); only matching
+             words are used
 
    The choice is stored on the saved text's own index record (`play`),
    not in the practice URL: a filter is something the reader typed, and
@@ -1533,7 +1534,7 @@ export function compileWordFilter(src) {
     return { re: new RegExp(s, "u"), error: null };
   } catch (err) {
     const why = err && err.message ? String(err.message).replace(/^Invalid regular expression:\s*/i, "") : "";
-    return { re: null, error: "That is not a valid regular expression" + (why ? ": " + why : ".") };
+    return { re: null, error: "That is not a valid pattern" + (why ? ": " + why : ".") };
   }
 }
 
@@ -1594,6 +1595,50 @@ export function buildPlayText(segments, play, rng = Math.random) {
     for (let i = 0; out.length < want; i++) out.push(pool[i % pool.length]);
   }
   return { text: out.join(" "), words: pool.length, timeSec: cfg.limit.kind === "time" ? cfg.limit.n : 0, error: null };
+}
+
+/* ── How much at a time (release 488) ─────────────────────────────
+   What one run of a text is: a page (six paragraphs, the default), a
+   chapter, or a part (one paragraph). It is a setting of the text, kept on
+   its record as `pace` (nothing is stored for a page, the default), and it
+   changes what one run is, and where Continue, the Contents and Next go,
+   and nothing else. A text has one place, a character in a paragraph,
+   whichever is chosen, so a change never loses the place or a typed mark.
+   It stays on this device, as the word test's setup does, and Export all
+   carries it. */
+export const PACES = ["page", "chapter", "part"];
+export const paceOf = (item) => (item && PACES.indexOf(item.pace) !== -1 ? item.pace : "page");
+
+export function setPace(id, pace) {
+  if (PACES.indexOf(pace) === -1) return null;
+  const list = listSaved();
+  const i = list.findIndex((x) => x.id === id);
+  if (i < 0) return null;
+  if (paceOf(list[i]) === pace) return pace;
+  if (pace === "page") delete list[i].pace; else list[i].pace = pace;
+  if (!write(KEY_CUSTOM, list)) return false;
+  return pace;
+}
+
+/* The words of a passage: whole paragraphs from the one at `from` (an
+   index over every paragraph of the text, in order), in one string, up to
+   `chars` characters, but never fewer than one paragraph; one longer than
+   that is cut at a sentence end. Null when there is nothing there. Pure. */
+export function passageText(chapters, from, chars) {
+  const paras = [];
+  for (const c of Array.isArray(chapters) ? chapters : []) for (const p of (c && c.paragraphs) || []) paras.push(String((p && p.text) || ""));
+  const out = [];
+  let n = 0;
+  for (let i = Math.max(0, from | 0); i < paras.length; i++) {
+    const t = paras[i].trim();
+    if (!t) continue;
+    if (out.length && n + 1 + t.length > chars) break;
+    out.push(t);
+    n += (out.length > 1 ? 1 : 0) + t.length;
+  }
+  if (!out.length) return null;
+  const text = out.join(" ");
+  return text.length > chars ? clipToSentence(text, chars) : text;
 }
 
 /* Pin a saved custom text as a personal lesson — appears on the

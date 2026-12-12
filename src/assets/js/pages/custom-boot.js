@@ -33,7 +33,7 @@ import { deviceOnlyTexts } from "../sync/keep-marks.js";
 /* Your word lists, the other view of this page. */
 import "./word-lists-ui.js";
 import { nf, plural, placeUrl, textUrl, ADD_URL, TEXTS_URL, takeRemoval, dateWords } from "./texts-shared.js";
-import { infoOf as placeInfo } from "./text-place.js";
+import { infoOf as placeInfo, whereText } from "./text-place.js";
 import {
   listFolders, findFolder, folderOf, folderCounts, renameFolder, deleteFolder, cleanFolderName,
 } from "../engine/text-folders.js";
@@ -237,11 +237,10 @@ function paintLeftOff() {
   bar.setAttribute("aria-valuetext", inf.done ? "Finished" : `${inf.pct}% typed`);
   bar.setAttribute("aria-label", `Progress in ${it.title}`);
   bar.firstElementChild.style.width = `${inf.pct}%`;
-  /* The chapter for a text of more than one; the part for a text of one,
-     where a chapter says nothing. */
-  const place = inf.chCount > 1
-    ? `Chapter ${nf.format(inf.resume.ch + 1)}/${nf.format(inf.chCount)}`
-    : `Part ${nf.format(inf.partNo)}/${nf.format(inf.count)}`;
+  /* Where the place is, in the unit the text is typed in ("Page 2/5",
+     "Chapter 4/15" or "Part 12/481"): the one answer a text's page gives
+     (pages/text-place.js, whereOf). */
+  const place = whereText(inf.where, (n) => nf.format(n));
   const left = inf.done ? "finished" : leftText(it, inf);
   $("#left-off-line").textContent = [place, left].filter(Boolean).join(" · ");
   const go = $("#left-off-go");

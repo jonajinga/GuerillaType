@@ -81,3 +81,19 @@
 .tp-move__opt{display:flex;align-items:center;gap:.6rem;min-height:44px;font-size:var(--fs-300);overflow-wrap:anywhere;cursor:pointer}
 .tp-move__opt input{flex:none;width:20px;height:20px;margin:0}
 .tp-move__new{margin:0}
+
+/* Ways to type (release 488): three rows of the grouped list, the word
+   test's form under them, and How much at a time, one row with a choice
+   of three. A row's name and its line wrap; a row that is not a link (Hard
+   words with too few words) shows no chevron. */
+.tp-ways{margin:0 0 var(--space-6)}
+.tp-ways__rows{margin:0 0 var(--space-3)}
+.tp-ways__rows:last-child{margin-bottom:0}
+.tp-ways .glist__label{font-size:var(--fs-300)}
+.tp-ways .tp-panel{margin:0 0 var(--space-3)}
+.tp-ways a.glist__row[aria-disabled="true"] .glist__chevron{display:none}
+.tp-pace .glist__row{padding-top:var(--space-2);padding-bottom:var(--space-2)}
+.tp-pace__seg{flex:none;margin-left:auto}
+@media (max-width:480px){.tp-pace__seg{margin-left:0;width:100%}.tp-pace__seg .seg__opt{flex:1 1 0;padding:0 .4rem}}
+.tp-ways .tp-panel .btn,.tp-ways .tp-panel .btn--small{min-height:var(--tap-target)}
+.tp-ways .tp-panel select,.tp-ways .tp-panel input[type=text],.tp-ways .tp-panel input[type=number]{min-height:var(--tap-target)}

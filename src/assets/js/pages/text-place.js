@@ -19,11 +19,11 @@
 
 import { PARAS_PER_PAGE } from "../engine/chapter-detect.js";
 import { bookStructureSig, customBookSlug } from "../engine/book-structure.js";
-import { segCountOf, chapCountOf } from "../engine/custom-text.js";
+import { segCountOf, chapCountOf, paceOf } from "../engine/custom-text.js";
 import { bookPlace, typedShare } from "../engine/resume-spot.js";
 import { chapterParas, placeInChapter } from "../reader/doc.js";
 import { getActive } from "../profiles.js";
-import { chapterUrl } from "./texts-shared.js";
+import { chapterUrl, partUrl } from "./texts-shared.js";
 
 /* Where Continue goes on from (the owner's decision of 8 November 2026):
    the page and character where typing last stopped, in whichever chapter
@@ -67,6 +67,34 @@ export function placePart(id, chapters, resume) {
   return before + resume.para;
 }
 
+/* Where the place is, in the unit the text is typed in (release 488, "How
+   much at a time"): { unit, n, total } for "Page 2/5", "Chapter 4/15" or
+   "Part 12/481". A text typed a page at a time says the chapter it is in
+   when it has several (the page is then drawn under the text, in the
+   chapter), and the page when it has one. One place, so a row, Where you
+   left off, a text's page and the practice page cannot disagree. */
+export function whereOf(pace, { chCount, resume, part, parts, chapters, count }) {
+  if (pace === "part") return { unit: "Part", n: Math.min(parts || 1, Math.max(0, part) + 1), total: Math.max(1, parts || count || 1) };
+  if (pace === "chapter" || chCount > 1) return { unit: "Chapter", n: Math.min(chCount || 1, (resume ? resume.ch : 0) + 1), total: Math.max(1, chCount || 1) };
+  const total = chapters && chapters.length ? pagesIn(chapters[0]) : Math.max(1, Math.ceil((count || 1) / PARAS_PER_PAGE));
+  return { unit: "Page", n: Math.min(total, (resume ? resume.page : 0) + 1), total };
+}
+/* The words, plain: "Page 2/5". */
+export const whereText = (w, nf = (n) => String(n)) => `${w.unit} ${nf(w.n)}/${nf(w.total)}`;
+
+/* The address that opens chapter `ch` at its first run, in the way the
+   text is typed: its first page (a chapter is one page when typed a
+   chapter at a time, which the practice page works out), or its first
+   part. */
+export function runUrl(id, pace, ch, chapters) {
+  if (pace === "part") {
+    const c = chapters && chapters[ch];
+    const first = c && c.paragraphs && c.paragraphs[0];
+    return partUrl(id, ch, first && first.id != null ? first.id : "p0");
+  }
+  return chapterUrl(id, ch, 0);
+}
+
 /* How many pages a chapter makes: six paragraphs to a page. */
 export function pagesIn(chapter) {
   return Math.max(1, Math.ceil(((chapter && chapter.paragraphs) || []).length / PARAS_PER_PAGE));
@@ -107,13 +135,18 @@ export function infoOf(it, chapters = null) {
   const has = !!place || frac > 0;
   const resume = chapterResume(id, bp, chapters);
   const part = Math.max(0, placePart(id, chapters, resume));
+  const pace = paceOf(it);
+  /* Every part there is: the paragraphs once they are read back, and
+     the record's count until then. */
+  const parts = chapters ? chapters.reduce((n, c) => n + (c.paragraphs || []).length, 0) : count;
+  const where = whereOf(pace, { chCount, resume, part, parts, chapters, count });
   return {
-    id, count, chCount, bp, resume, has, frac, done,
+    id, count, chCount, bp, resume, has, frac, done, pace, where, parts,
     /* The part the place is in, counted from 1, over every part. */
-    partNo: Math.min(count || 1, part + 1),
+    partNo: Math.min(parts || 1, part + 1),
     /* A text that has been begun is never 0%, and one not finished is never 100%. */
     pct: done ? 100 : has ? Math.max(1, Math.min(99, Math.floor(frac * 100))) : 0,
-    url: has ? resume.url : chapterUrl(id, 0, 0),
+    url: has ? resume.url : runUrl(id, pace, 0, chapters),
     estimated: !!bp && !chapters,
   };
 }

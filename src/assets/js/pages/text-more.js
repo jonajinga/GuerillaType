@@ -1,5 +1,6 @@
-/* What More holds on a text's page (pages/text-page.js): Start over, Word
-   test, Rename, Export and Remove. They were the buttons of a row's More
+/* What More holds on a text's page (pages/text-page.js): Start over, Edit,
+   Duplicate, Move to folder, Rename, Export and Remove. (The word test is
+   a row of Ways to type since release 488.) They were the buttons of a row's More
    menu on Your texts until release 484, and keep their behavior, their
    words, their confirmations, their focus and their checked-write
    messages: a write the browser refuses is said, and the page is left as
@@ -27,15 +28,14 @@ const moreButton = () => $("tp-more");
 const focusMore = () => { const b = moreButton(); if (b) b.focus(); };
 
 /* The menu's rows, in this order: Start over (only when a text is
-   begun), the word test, Edit and Duplicate, then what is done to the
-   text itself (folder, title, export, remove). */
+   begun), Edit and Duplicate, then what is done to the text itself
+   (folder, title, export, remove). */
 export function menuItemsHtml(it, has, here = {}) {
   const id = it.id;
   const b = (action, label, extra = "") =>
     `<button type="button" class="more-menu__item" data-id="${id}" data-action="${action}"${extra}><span class="more-menu__label">${label}</span></button>`;
   const rows = [];
   if (has) rows.push(b("start-over", "Start over"));
-  rows.push(b("play", "Word test", ` aria-expanded="${here.play ? "true" : "false"}" aria-controls="tp-play"`));
   rows.push(b("edit", "Edit"));
   rows.push(b("duplicate", "Duplicate"));
   rows.push(b("folder", "Move to folder", ` aria-expanded="${here.folder ? "true" : "false"}" aria-controls="tp-move"`));
@@ -47,7 +47,6 @@ export function menuItemsHtml(it, has, here = {}) {
 
 /* What is open, so a menu drawn again says so. */
 export const openStateOf = () => ({
-  play: !!$("tp-play") && !$("tp-play").hidden,
   export: !!$("tp-export") && !$("tp-export").hidden,
   folder: !!$("tp-move") && !$("tp-move").hidden,
 });
@@ -59,10 +58,11 @@ export function closePanels() {
 
 /* ── Word test ──────────────────────────────────────────────────────
    Use a saved text as a word list (repeat, random or shuffle), with a
-   limit and an optional filter. Typing the text by page or by part is
-   untouched; this is another way in. The settings are remembered on the
-   saved text itself (setPlayConfig), and the practice link carries only
-   "&cm=1". */
+   limit and an optional filter ("Only words that match"). Typing the text
+   by page, chapter or part is untouched; this is another way in. It is a
+   row of Ways to type (release 488), and the form opens under the rows.
+   The settings are remembered on the saved text itself (setPlayConfig),
+   and the practice link carries only "&cm=1". */
 export function togglePlayForm(id, btn) {
   const host = $("tp-play");
   if (!host) return;
@@ -85,15 +85,17 @@ export function togglePlayForm(id, btn) {
         </select></div>
       <div class="field"><label for="play-n-${id}">How many</label>
         <input id="play-n-${id}" data-play="n" type="number" min="1" max="9999" step="1" inputmode="numeric" value="${cur.limit.n}"></div>
-      <div class="field"><label for="play-filter-${id}">Word filter (optional)</label>
-        <input id="play-filter-${id}" data-play="filter" type="text" maxlength="200" autocomplete="off" spellcheck="false" value="${htmlEscape(cur.filter)}" placeholder="For example, ^th or ing$">
-        <span class="field__hint">A regular expression. Only the words it matches are used.</span></div>
+      <div class="field"><label for="play-filter-${id}">Only words that match</label>
+        <input id="play-filter-${id}" data-play="filter" type="text" maxlength="200" autocomplete="off" spellcheck="false" value="${htmlEscape(cur.filter)}" placeholder="For example, ing or ^un" aria-describedby="play-help-${id}">
+        <span class="field__hint" id="play-help-${id}">Leave it empty to use every word. <code>ing</code> keeps words that hold "ing". A pattern such as <code>^un</code> keeps words that start with "un".</span></div>
       <p class="tp-panel__hint" data-play="error" role="alert" hidden></p>
       <button class="btn btn--small btn--primary" type="submit" data-play="start">Start word test</button>
     </form>`;
   host.hidden = false;
   if (btn) btn.setAttribute("aria-expanded", "true");
   const form = host.querySelector("form");
+  const first = form.querySelector("select");
+  if (first) first.focus();
   const q = (k) => form.querySelector(`[data-play="${k}"]`);
   const errEl = q("error");
   form.addEventListener("submit", async (e) => {

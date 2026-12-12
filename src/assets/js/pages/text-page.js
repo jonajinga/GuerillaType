@@ -5,11 +5,12 @@
    hash. With no id, or an id this browser does not have, it says so in
    a sentence and links back to Your texts.
 
-   Top to bottom: the title and More (Start over, Word test, Rename,
-   Export, Remove: pages/text-more.js); Continue, beside a bar and one
+   Top to bottom: the title and More (Start over, Edit, Duplicate, Move
+   to folder, Rename, Export, Remove: pages/text-more.js); Continue, beside a bar and one
    line ("Chapter 4/15 · 38%"); four numbers (Speed, Accuracy, Typed,
    Left), each with a tooltip that says how it is worked out; Speed by
-   chapter; the contents; and Save as lesson, a switch.
+   chapter; the contents; Ways to type (a passage, Hard words, the word
+   test) with How much at a time; and Save as lesson, a switch.
 
    The numbers are the totals of the runs of this text
    (engine/text-stats.js), kept on this device. They are drawn by the
@@ -18,10 +19,10 @@
    Nothing about a text is sent anywhere, and the document's title stays
    "Your text": an analytics tracker sends it. */
 
-import { getSaved, getChapters, togglePinAsLesson, notKept, listRemoved } from "../engine/custom-text.js";
-import { REMOVED_KEEP_DAYS } from "../engine/limits.js";
+import { getSaved, getChapters, togglePinAsLesson, notKept, listRemoved, setPace, PACES } from "../engine/custom-text.js";
+import { REMOVED_KEEP_DAYS, HARD_WORDS_MIN } from "../engine/limits.js";
 import { recoverList } from "../engine/texts-move.js";
-import { textTotals } from "../engine/text-stats.js";
+import { textTotals, hardWords } from "../engine/text-stats.js";
 import { PARAS_PER_PAGE } from "../engine/chapter-detect.js";
 import { getActive } from "../profiles.js";
 import { speedNow } from "../util/time-fill.js";
@@ -34,8 +35,8 @@ import { icon } from "../util/icons.js";
 import { countHtml } from "../util/short-count.js";
 import { signedInAccount, readKeep, deviceOnlyTexts, TEXT_MAX_CHARS, ACCOUNT_TEXT_CHARS } from "../sync/keep-marks.js";
 import { workCard, drawSpeedByChapter, timeWords } from "./work-typing.js";
-import { nf, plural, chapterUrl, takeSaid } from "./texts-shared.js";
-import { infoOf, pagesIn, typedByChapter } from "./text-place.js";
+import { nf, plural, chapterUrl, partUrl, takeSaid } from "./texts-shared.js";
+import { infoOf, pagesIn, typedByChapter, runUrl } from "./text-place.js";
 import {
   menuItemsHtml, openStateOf, closePanels, togglePlayForm, openRename, closeRename, commitRename,
   setExportOpen, exportOne, removeText, startOverText,
@@ -105,36 +106,55 @@ let rowModel = []; // [{ href, label, state, side, current }]
 
 function buildRows(it, inf, chapters, t) {
   const id = it.id;
+  const pace = inf.pace;
   const unit = speedUnit();
   const typed = typedByChapter(id, chapters);
   const stat = new Map((t ? t.chapters : []).map((c) => [c.ch, c]));
   const rows = [];
+  const doneSide = (extra = "") => `<span class="tp-row__done">${icon("check")}<span class="visually-hidden">Typed</span></span>${extra}`;
+  const barSide = (got, paras, label) => {
+    const pct = Math.max(1, Math.min(99, Math.floor((got / paras) * 100)));
+    return `<span class="tt-textbar tp-row__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${pct}% typed" aria-label="Typed in ${htmlEscape(label)}"><span class="tt-textbar__fill" style="width:${pct}%"></span></span>`;
+  };
   if (chapters.length > 1) {
     chapters.forEach((c, i) => {
       const paras = (c.paragraphs || []).length;
       const got = typed.byChapter.get(i) || 0;
       const done = paras > 0 && got >= paras;
+      const label = c.title || `Chapter ${i + 1}`;
       let side;
       if (done) {
         const s = stat.get(i);
-        side = `<span class="tp-row__done">${icon("check")}<span class="visually-hidden">Typed</span></span>${s ? `<span class="tp-row__stat">${htmlEscape(speedValue(s.wpm, unit))} ${htmlEscape(unit)} · ${wholeAccuracy(s.acc)}%</span>` : ""}`;
+        side = doneSide(s ? `<span class="tp-row__stat">${htmlEscape(speedValue(s.wpm, unit))} ${htmlEscape(unit)} · ${wholeAccuracy(s.acc)}%</span>` : "");
       } else if (got > 0) {
-        const pct = Math.max(1, Math.min(99, Math.floor((got / paras) * 100)));
-        side = `<span class="tt-textbar tp-row__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${pct}% typed" aria-label="Typed in ${htmlEscape(c.title || `Chapter ${i + 1}`)}"><span class="tt-textbar__fill" style="width:${pct}%"></span></span>`;
+        side = barSide(got, paras, label);
       } else {
-        side = `<span class="tp-row__pages">${htmlEscape(plural(pagesIn(c), "page"))}</span>`;
+        side = `<span class="tp-row__pages">${htmlEscape(pace === "part" ? plural(paras, "part") : plural(pagesIn(c), "page"))}</span>`;
       }
-      rows.push({ n: i + 1, href: chapterUrl(id, i, 0), label: c.title || `Chapter ${i + 1}`, side, current: inf.has && inf.resume.ch === i });
+      rows.push({ n: i + 1, href: runUrl(id, pace, i, chapters), label, side, current: inf.has && inf.resume.ch === i });
     });
   } else if (chapters.length === 1) {
-    const paras = (chapters[0].paragraphs || []).length;
-    const pages = pagesIn(chapters[0]);
-    for (let k = 0; k < pages; k++) {
-      const from = k * PARAS_PER_PAGE, to = Math.min(paras, from + PARAS_PER_PAGE);
-      let all = to > from;
-      for (let p = from; p < to && all; p++) if (!typed.has(0, p)) all = false;
-      const side = all ? `<span class="tp-row__done">${icon("check")}<span class="visually-hidden">Typed</span></span>` : "";
-      rows.push({ n: k + 1, href: chapterUrl(id, 0, k), label: `Page ${nf.format(k + 1)}`, side, current: inf.has && inf.resume.page === k });
+    const c = chapters[0];
+    const paras = (c.paragraphs || []).length;
+    if (pace === "chapter") {
+      /* A text of one chapter, typed a chapter at a time: the one row. */
+      const got = typed.byChapter.get(0) || 0;
+      const label = c.title || "Chapter 1";
+      const side = paras > 0 && got >= paras ? doneSide() : got > 0 ? barSide(got, paras, label) : "";
+      rows.push({ n: 1, href: chapterUrl(id, 0, 0), label, side, current: inf.has });
+    } else if (pace === "part") {
+      for (let k = 0; k < paras; k++) {
+        const pid = c.paragraphs[k] && c.paragraphs[k].id != null ? c.paragraphs[k].id : `p${k}`;
+        rows.push({ n: k + 1, href: partUrl(id, 0, pid), label: `Part ${nf.format(k + 1)}`, side: typed.has(0, k) ? doneSide() : "", current: inf.has && inf.resume.para === k });
+      }
+    } else {
+      const pages = pagesIn(c);
+      for (let k = 0; k < pages; k++) {
+        const from = k * PARAS_PER_PAGE, to = Math.min(paras, from + PARAS_PER_PAGE);
+        let all = to > from;
+        for (let p = from; p < to && all; p++) if (!typed.has(0, p)) all = false;
+        rows.push({ n: k + 1, href: chapterUrl(id, 0, k), label: `Page ${nf.format(k + 1)}`, side: all ? doneSide() : "", current: inf.has && inf.resume.page === k });
+      }
     }
   }
   return rows;
@@ -154,6 +174,39 @@ function paintRows({ focusFrom = -1 } = {}) {
   more.hidden = left <= 0;
   if (left > 0) $("tp-show-more").textContent = `Show ${nf.format(Math.min(ROWS_AT_A_TIME, left))} more`;
   if (focusFrom >= 0) { const a = ol.querySelectorAll("a.tp-row")[focusFrom]; if (a) a.focus({ preventScroll: false }); }
+}
+
+/* ── Ways to type ───────────────────────────────────────────────── */
+const PACE_HELP = {
+  page: "A page is six paragraphs.",
+  chapter: "A chapter is the whole chapter, as one run.",
+  part: "A part is one paragraph.",
+};
+/* The addresses name the text by its id and say how it is typed: nothing
+   of its words or its title. The practice page reads the words from this
+   browser's own store. */
+const waysUrl = (id, cm) => `/practice/?mode=custom&custom=${encodeURIComponent(id)}&cm=${cm}`;
+
+function drawWays(it, inf) {
+  const id = it.id;
+  $("tp-way-passage").setAttribute("href", waysUrl(id, "p"));
+
+  const hard = hardWords(getActive(), id);
+  const row = $("tp-way-hard");
+  const sub = $("tp-way-hard-sub");
+  if (hard.length >= HARD_WORDS_MIN) {
+    row.setAttribute("href", waysUrl(id, "h"));
+    row.removeAttribute("aria-disabled");
+    sub.textContent = `${plural(hard.length, "word")} you missed most, as a short drill.`;
+  } else {
+    row.removeAttribute("href");
+    row.setAttribute("aria-disabled", "true");
+    sub.textContent = "Miss a few words in this text and they are listed here.";
+  }
+
+  /* How much at a time: the radio of the text's pace is the checked one. */
+  for (const r of document.querySelectorAll("#tp-pace input[data-pace]")) r.checked = r.value === inf.pace;
+  $("tp-pace-help").textContent = PACE_HELP[inf.pace];
 }
 
 /* ── Drawing the page ───────────────────────────────────────────── */
@@ -242,21 +295,20 @@ function draw(it, chapters) {
      its start; any other goes on from the place. */
   const go = $("tp-continue");
   go.textContent = inf.done ? "Type again" : inf.has ? "Continue" : "Start";
-  go.setAttribute("href", inf.done ? chapterUrl(id, 0, 0) : inf.url);
+  go.setAttribute("href", inf.done ? runUrl(id, inf.pace, 0, chapters) : inf.url);
   go.setAttribute("aria-label", `${go.textContent} ${it.title}`);
   const bar = $("tp-bar");
   bar.setAttribute("aria-valuenow", String(inf.pct));
   bar.setAttribute("aria-valuetext", inf.done ? "Finished" : `${inf.pct}% typed`);
   bar.setAttribute("aria-label", `Progress in ${it.title}`);
   bar.firstElementChild.style.width = `${inf.pct}%`;
-  const several = inf.chCount > 1;
-  const pages = chapters.length ? pagesIn(chapters[0]) : 1;
   /* "Chapter 4/15" to the eye, "Chapter 4 of 15" to a screen reader
-     (util/short-count.js). */
-  const where = several
-    ? `Chapter ${countHtml(inf.resume.ch + 1, inf.chCount)}`
-    : `Page ${countHtml(Math.min(pages, inf.resume.page + 1), pages)}`;
-  $("tp-line").innerHTML = `${where} · ${inf.pct}%`;
+     (util/short-count.js); "Page 2/5" and "Part 12/481" the same way. The
+     unit follows how much is typed at a time (release 488). */
+  const w = inf.where;
+  $("tp-line").innerHTML = `${w.unit} ${countHtml(w.n, w.total)} · ${inf.pct}%`;
+
+  drawWays(it, inf);
 
   /* The numbers and Speed by chapter */
   $("tp-typing").querySelector("[data-wt-cards]").innerHTML = numbersHtml(it, inf, chapters, t);
@@ -314,10 +366,16 @@ document.addEventListener("click", (e) => {
     default: break;
   }
 });
-/* A folder chosen moves the text at once. */
+/* A folder chosen moves the text at once; so does a choice of how much to
+   type at a time. The place and the typed marks are not touched: only the
+   record's `pace`, and what is drawn from it. */
 document.addEventListener("change", (e) => {
   const f = e.target;
   if (f && f.dataset && f.dataset.action === "move-to" && currentId) moveTo(currentId, f.value, render);
+  if (f && f.matches && f.matches("#tp-pace input[data-pace]") && currentId && PACES.includes(f.value)) {
+    if (setPace(currentId, f.value) === false) toast(notKept("The change to how much you type at a time"), "bad");
+    render();
+  }
 });
 document.addEventListener("keydown", (e) => {
   const f = e.target;

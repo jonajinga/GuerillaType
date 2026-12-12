@@ -41,7 +41,7 @@
 
     <p class="tp-here" id="tp-here" tabindex="0" hidden>On this device only</p>
 
-    {#- The open panels of More: Rename, Export and the word test. -#}
+    {#- The open panels of More: Rename, Move to folder and Export. -#}
     <div class="tp-panel tp-panel--row" id="tp-rename" hidden>
       <label class="visually-hidden" for="tp-rename-field" id="tp-rename-label">New title</label>
       <input class="tp-panel__field" id="tp-rename-field" type="text" maxlength="80" autocomplete="off" data-action="rename-field">
@@ -67,7 +67,6 @@
       <button class="btn btn--small" type="button" data-action="export-md" aria-describedby="tp-export-label">Markdown</button>
       <button class="btn btn--small" type="button" data-action="export-cancel">Cancel</button>
     </div>
-    <div class="tp-panel" id="tp-play" hidden></div>
 
     <section class="tp-go" aria-label="Where you are">
       <div class="tp-go__row">
@@ -97,6 +96,40 @@
       <h2 class="tp-contents__title" id="tp-contents-title">Contents</h2>
       <ol class="tp-rows" id="tp-rows"></ol>
       <p class="tp-contents__more" id="tp-more-rows" hidden><button type="button" class="btn" id="tp-show-more">Show 60 more</button></p>
+    </section>
+
+    {#- Ways to type (release 488): a passage, Hard words and the word test,
+        in the grouped list Save as lesson uses, and How much at a time, the
+        text's one setting. Each row is one link or one button with its
+        line under it; the script fills the lines, the links and the
+        count, from this browser's own store. The word test's form opens
+        under the rows, where it was pressed. -#}
+    <section class="tp-ways" id="tp-ways" aria-labelledby="tp-ways-title">
+      <h2 class="tp-contents__title" id="tp-ways-title">Ways to type</h2>
+      <ul class="glist__rows tp-ways__rows">
+        <li><a class="glist__row" id="tp-way-passage" href="/texts/" aria-describedby="tp-way-passage-sub">
+          <span class="glist__label">A passage<span class="glist__sub" id="tp-way-passage-sub">One minute from a place you have not typed. Your place stays.</span></span>
+          <span class="glist__chevron">{% inlineSvg "chevron-right" %}</span>
+        </a></li>
+        <li><a class="glist__row" id="tp-way-hard" href="/texts/" aria-describedby="tp-way-hard-sub">
+          <span class="glist__label">Hard words<span class="glist__sub" id="tp-way-hard-sub">Miss a few words in this text and they are listed here.</span></span>
+          <span class="glist__chevron">{% inlineSvg "chevron-right" %}</span>
+        </a></li>
+        <li><button type="button" class="glist__row" id="tp-way-words" data-action="play" aria-expanded="false" aria-controls="tp-play" aria-describedby="tp-way-words-sub">
+          <span class="glist__label">Word test<span class="glist__sub" id="tp-way-words-sub">Words from this text, drawn as a list you set up.</span></span>
+        </button></li>
+      </ul>
+      <div class="tp-panel" id="tp-play" hidden></div>
+      <ul class="glist__rows tp-ways__rows tp-pace" id="tp-pace">
+        <li><div class="glist__row glist__row--offer" role="radiogroup" aria-labelledby="tp-pace-label" aria-describedby="tp-pace-help">
+          <span class="glist__label"><span id="tp-pace-label">How much at a time</span><span class="glist__sub" id="tp-pace-help" aria-live="polite">A page is six paragraphs.</span></span>
+          <span class="seg tp-pace__seg">
+            <label class="seg__opt"><input type="radio" name="tp-pace" value="page" data-pace><span>A page</span></label>
+            <label class="seg__opt"><input type="radio" name="tp-pace" value="chapter" data-pace><span>A chapter</span></label>
+            <label class="seg__opt"><input type="radio" name="tp-pace" value="part" data-pace><span>A part</span></label>
+          </span>
+        </div></li>
+      </ul>
     </section>
 
     <section class="tp-lesson">
