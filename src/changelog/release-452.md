@@ -1,7 +1,7 @@
 ---
 release: 452
 date: 2026-12-12
-order: 462
+order: 464
 title: "Pages are ready sooner on a phone"
 labels: [typing-test, lessons, library, settings]
 ---
