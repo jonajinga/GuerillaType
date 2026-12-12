@@ -467,3 +467,9 @@ The owner, going to bed: "make all desicions for me and get al releases live!" I
 - scroll-jolt (A: page jumps to the top as the results card appears) and stats-history (word strip tooltip: the chart's "Speed per second" stays) fail on main too (built ae447b529 and checked): not from this train. They passed before 449 and 7ebca9a8d reached main. Sent to a new session, task/main-faults-1212b (placeholder 461).
 - Proverbs gate: steps E, F and the list step waited for #tt-puzzle-card, removed by 455; fixed (1e6ec0dc3).
 - Next train from main: 460 Shop speed (back-to-2D session renumbers after my word), then W3, index in parts, help questions (Worker first for W3 and parts), renumbered at ship.
+
+### December 12, 23:25 UTC
+- 450 to 459 live (7b84533f5). Worker tests 1190/1190.
+- task/train-460 holds 461 guide W3, 462 index in parts, 463 help questions, 464 to 467 polish 1 to 4, 468 one tooltip at a time (fixes the stats-history and scroll-jolt faults that also failed on main). Waits on 460 Shop speed (back-to-2D session, gates running). Worker deploy first (help/index-read.ts).
+- Polish second pass (1440 px, game and duel cards) on task/polish-5 as 469.
+- Your texts 11b ready (task/texts-11b 7c900880). Decided for the owner: o types ø, ß and œ unchanged; the plain letter is accepted in passage and Hard words runs as in chapter reads (in 11c). Texts 4 to 11b ship after 469.
