@@ -409,3 +409,10 @@ Build sessions: Today's picks session_019d7yQyFvM8roDwpWsP9mWc, Shop items sessi
 - Motion faults sent to the Motion session (task/motion-fix from train-436): view-transition "Page already revealed" errors; menu-coverage G 220 ms vs 350 ms. If slow, ship 438 to 442 without 436 and 437.
 - Still to merge into later trains: coach-c2 fix 29c44e588 (settings-pages), C3 f3db1be09 (Worker vars COACH_*; calm raises Profile and data +3, privacy 1440 +3, coach-plan words), Today T2 b9d7665b (never-featured rhyme approved), Texts 3 42cda23b, back-to-2D speed fix c8020b5a8, D9 4a3459932, D10 74d7d6436 (migration 0093), L1 c614da9c3 (migration 0092, RACE_ROOM binding, live-v1, LIVE_ON "0"), Shop A to F (after back-to-2D; F's two choices decided as recommended).
 - Decisions today: request count left to the coordinator (owner); never-featured rhyme; Shop looks drawn large; flag finder unchanged; preview builds were already off.
+
+## December 12, 10:25 UTC
+
+- The full check for train-436 failed because the disk filled (accounts build "Killed"). Cleared .cache/html-min (26 GB, a rebuildable cache), .cache/support-on and two stale site copies in /tmp/claude-0; the disk is now about 57% used.
+- Rebuilt the train without Motion as task/train-436b: 436 Sitemap and Site stats, 437 Coach C2, 438 Today T1, 439 and 440 Your texts 1 and 2. The self-talk gate now reads /menu/library/all/. Full release check running (/tmp/train436b.log).
+- Next train: Motion (task/motion-fix-main, 450 and 451; menu-coverage G pinned at 350 ms per plans/motion.md), Today T2 to T5 (tip 8dc9bd71; T5 changes GET /duels/daily?peek=1, deploy the Worker first; run results-card and the browser half of today), Coach C3 and C4, Your texts 3.
+- Approved the T5 calm raise on /today/ (accounts build) under the owner's authority of December 9.
