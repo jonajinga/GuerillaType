@@ -110,7 +110,7 @@ body:has(.book-header) .breadcrumbs__link .icon{display:none}
    Share and Reset progress as a grouped list. */
 @media (min-width:640px){.book-details{width:min(34rem,92vw)}}
 .book-details__about{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-3);margin-bottom:var(--space-2)}
-/* With a cover (release 470): the cover at the left and the facts beside
+/* With a cover (release 464): the cover at the left and the facts beside
    it, as tall as the cover, so the share typed sits level with its foot;
    the picture's credit on one line under the pair, the full width, where
    it was a narrow column under the cover; then the times. The figure is
