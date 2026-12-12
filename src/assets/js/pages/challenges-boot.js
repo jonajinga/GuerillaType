@@ -146,8 +146,11 @@ if (root) {
       const short = line.querySelector("[data-ladder-short]");
       const html = l.next == null ? amountText(l.kind, l.done) : doneText(l.kind, l.done, l.next);
       if (done.innerHTML !== html) done.innerHTML = html;
-      /* A check once a tier is reached, then how far, short. */
-      const sh = `${l.reached ? `${icon("check")} ` : ""}${l.next == null ? amountText(l.kind, l.done) : doneShort(l.kind, l.done, l.next)}`;
+      /* How far toward the next tier, short. A check shows only once the
+         last tier is reached: beside an unfinished "236,553/500,000" it
+         read as done (December 12, 2026). The tiers reached are in the
+         tooltip, and the bar under the row shows the way to the next. */
+      const sh = `${l.next == null ? `${icon("check")} ` : ""}${l.next == null ? amountText(l.kind, l.done) : doneShort(l.kind, l.done, l.next)}`;
       if (short && short.innerHTML !== sh) short.innerHTML = sh;
       const t = `${l.reached} of ${l.tiers.length} tiers.`;
       if (tiers.textContent !== t) tiers.textContent = t;
