@@ -489,7 +489,9 @@ if (!B) {
     /* the door: Enter goes in, the focus on the room, and the room is a named group of buttons */
     await page.focus("[data-quarters-in]");
     await page.keyboard.press("Enter");
-    await page.waitForSelector("[data-quarters-room]:not([hidden]) .qspot", { timeout: 5000 }).catch(() => {});
+    /* the door's move takes its own time: the outside is hidden when it ends, and the focus is on the room then */
+    await page.waitForSelector("[data-quarters-outside][hidden]", { state: "attached", timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(150);
     const inside = await page.evaluate(() => {
       const view = document.querySelector("[data-quarters-room]"), svg = view.querySelector("svg.quarters-room__svg"), spots = [...view.querySelectorAll(".qspot")];
       return {
@@ -518,7 +520,7 @@ if (!B) {
     chk(toggles.length === 2 && toggles.every((t) => t.tag === "BUTTON" && t.pressed === "false") && toggles.some((t) => t.name === "Hide spots") && toggles.some((t) => t.name === "List view"), "Hide spots and List view are buttons that say they are not pressed", JSON.stringify(toggles));
     await page.locator("[data-quarters-listview]").click();
     const list = await page.evaluate(() => ({ pressed: document.querySelector("[data-quarters-listview]").getAttribute("aria-pressed"), sceneHidden: document.querySelector("[data-quarters-scene]").hidden, rows: [...document.querySelectorAll("[data-quarters-places] button")].filter((b) => b.offsetParent && b.textContent.trim().length > 0 && b.getAttribute("aria-haspopup") === "dialog").length, headings: [...document.querySelectorAll("[data-quarters-list] h2")].filter((h) => h.offsetParent).length }));
-    chk(list.pressed === "true" && list.sceneHidden && list.rows === 12 && list.headings >= 3, "List view, pressed, shows the twelve places as named buttons under headings, and the scene is out of the reader's way", JSON.stringify(list));
+    chk(list.pressed === "true" && list.sceneHidden && list.rows >= 12 && list.headings >= 3, "List view, pressed, shows the twelve places (and a pet's row when there is a pet) as named buttons under headings, and the scene is out of the reader's way", JSON.stringify(list));
     await page.locator("[data-quarters-listview]").click();
     chk(await page.evaluate(() => !document.querySelector("[data-quarters-scene]").hidden), "List view, pressed again, brings the scene back");
   }

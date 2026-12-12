@@ -247,6 +247,11 @@ if (!B || !built) {
       for (const el of document.querySelectorAll("[data-quarters-art],[data-quarters-outside-art]")) o.observe(el, { childList: true });
       requestAnimationFrame(() => requestAnimationFrame(() => { t = setTimeout(done, 120); }));
     }));
+    /* and the room waits for the pet's and the keyboard's drawings, then draws once (pages/quarters-page.js roomNeeds) */
+    if (repaint && await p.evaluate(() => !!document.querySelector("[data-quarters-art][data-waiting]"))) {
+      await p.waitForFunction(() => !document.querySelector("[data-quarters-art][data-waiting]"), null, { timeout: 15000 }).catch(() => {});
+      await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150)))));
+    }
   }
   async function view(p, v) {
     await p.evaluate((v) => { if (v === "inside" && location.hash !== "#inside") location.hash = "#inside"; if (v === "outside" && location.hash) location.hash = ""; }, v);
