@@ -196,7 +196,6 @@ crumbs:
 {% include "partials/guide/kinds-and-styles.md" %}
 {% include "partials/guide/pets.md" %}
 {% include "partials/guide/quarters-art.md" %}
-{% include "partials/guide/guerillatown.md" %}
 {% include "partials/guide/keyboards-you-own.md" %}
 {% include "partials/guide/the-workbench.md" %}
 {% include "partials/guide/keyboard-lights.md" %}

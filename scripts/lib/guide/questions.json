@@ -245,8 +245,6 @@
   { "q": "Which pets cannot be bought and how do I earn them?", "article": "pets" },
   { "q": "How do I put a painting on the wall of my room?", "article": "quarters-art" },
   { "q": "Can the pictures on my wall change by themselves each day?", "article": "quarters-art" },
-  { "q": "What is the green and how do I walk to the other buildings?", "article": "guerillatown" },
-  { "q": "How do I look inside another person's room?", "article": "guerillatown" },
   { "q": "How do I get a keyboard onto my desk and does it change my typing keyboard?", "article": "keyboards-you-own" },
   { "q": "Does the gorilla in my picture hold the keyboard I own?", "article": "keyboards-you-own" },
   { "q": "How many keyboard builds can I save, and how do I make a new one?", "article": "the-workbench" },

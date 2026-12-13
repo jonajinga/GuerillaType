@@ -160,11 +160,6 @@ export default {
         asks: ["art on my wall", "frame for my art", "change the pictures", "background pictures in my room", "painting in my room"],
         also: ["your-quarters", "supply-depot", "your-picture"],
         open: [{ label: "Open Your room", href: "/you/room/" }] },
-      { slug: "guerillatown", title: "GuerillaTown",
-        summary: "The green and the places around it, how to walk in town, and visiting a room.",
-        asks: ["the green", "guerillatown", "walk to the supply depot", "guerilla central", "visit someone's quarters", "town map"],
-        also: ["your-quarters", "supply-depot", "your-cache", "missions"],
-        open: [{ label: "Open Your room", href: "/you/room/" }] },
     ] },
     { title: "Keyboards", articles: [
       { slug: "keyboards-you-own", title: "Keyboards you own",
