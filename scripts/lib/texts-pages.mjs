@@ -1,6 +1,6 @@
 /* Your texts is three pages: /texts/ holds the list (release 482),
    /texts/add/ holds the box that takes a text, and /texts/text/#<id> is
-   one text's own page (release 484). The gates that add a
+   one text's own page (release 487). The gates that add a
    text or read the list go through these, so a wait is written once.
 
    The local test server does not read src/_redirects, so a gate never
@@ -49,7 +49,7 @@ export async function addText(page, base, { title = "", text, file = null, timeo
   return idOfHref(await page.getAttribute("#import-done-chapter", "href"));
 }
 
-/* A text's own page (release 484): open /texts/text/#<id> and wait until
+/* A text's own page (release 487): open /texts/text/#<id> and wait until
    it is drawn (the text's body, or the sentence that says it is not
    here). A page already there is left, and the address is changed by
    going through a blank page, so the wait cannot be met by the last text
@@ -99,7 +99,7 @@ export async function pressItem(page, id, action, opts = {}) {
     return;
   }
   if (action === "chapters" || action === "segments") {
-    throw new Error(`pressItem(${action}): the pickers are gone (release 484); the contents are on the text's page`);
+    throw new Error(`pressItem(${action}): the pickers are gone (release 487); the contents are on the text's page`);
   }
   await openMore(page, id, opts);
   await page.click(`#tp-menu [data-action="${action}"]`);
@@ -112,7 +112,7 @@ export async function clearTexts(page) {
     localStorage.clear();
     localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed"));
     /* Both places texts are kept: the old database and the one since
-       release 483. A database left behind would bring the texts back
+       release 486. A database left behind would bring the texts back
        onto the list (engine/texts-move.js, recoverList). */
     for (const name of ["tt-custom", "tt-texts"]) {
       await new Promise((r) => {
@@ -123,7 +123,7 @@ export async function clearTexts(page) {
   });
 }
 
-/* Texts as the site keeps them since release 483 (engine/texts-db.js):
+/* Texts as the site keeps them since release 486 (engine/texts-db.js):
    chapters of paragraphs in the new database, and a small record on the
    list marked v 2. `texts` is [{ id, title, chapters: [{ title,
    paragraphs: ["…"] }], ...fields of the record }]; a record field given

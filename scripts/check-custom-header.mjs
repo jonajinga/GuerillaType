@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* The one header of a text of yours on the practice page (release 483;
+/* The one header of a text of yours on the practice page (release 486;
    plans/your-texts.md, "Typing a text").
 
    Whichever way a text is typed, by page or by part, its header is the

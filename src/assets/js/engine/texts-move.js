@@ -308,7 +308,7 @@ export async function moveAll() {
    at all; a list that is there and empty is a person who deleted their
    texts. Resolves to how many texts came back onto the list.
 
-   A text that was removed (release 485) carries `removedAt` on its copy
+   A text that was removed (release 488) carries `removedAt` on its copy
    in the database, so it goes back to the removed list, where it can be
    put back or deleted for good, and never onto the list. */
 export async function recoverList() {

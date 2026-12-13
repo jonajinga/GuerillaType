@@ -500,7 +500,7 @@
         else if (q.has("drill")) { L = "drills"; H = "/drills/"; }
         else if (q.has("custom")) {
           L = "your texts"; H = "/texts/";
-          /* A passage or Hard words of a text (release 488): the text's own
+          /* A passage or Hard words of a text (release 491): the text's own
              title is the way back, to its page, as a text read by chapter. */
           if (mode === "custom" && /^[ph]$/.test(q.get("cm") || "")) {
             try { var cl = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]") || []; for (var ci = 0; ci < cl.length; ci++) if (cl[ci] && cl[ci].id === q.get("custom") && cl[ci].title) { L = String(cl[ci].title); P = 1; H = "/texts/text/#" + encodeURIComponent(cl[ci].id); break; } } catch (e4) {}

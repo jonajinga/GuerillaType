@@ -479,7 +479,7 @@ await page.evaluate(async () => {
 });
 await page.goto(BASE + "/texts/");
 {
-  /* Word test is a row of Ways to type on the text's own page (release 488). */
+  /* Word test is a row of Ways to type on the text's own page (release 491). */
   await seen(".saved-item__link", { timeout: 15000 });
   await page.click(".saved-item__link");
   await seen("#tp-way-words", { timeout: 15000 });

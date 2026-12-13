@@ -148,7 +148,7 @@ export const ADDITIVE = {
      day the smaller (`min`). */
   works:         { sum: ["n", "ms", "ch", "er", "ws", "as"], max: ["b", "d1"], min: ["d0"] },
   workCh:        { sum: ["n", "ms", "ws", "as"], max: ["d1"] },
-  /* The same for the texts of one's own (release 490; engine/text-stats.js):
+  /* The same for the texts of one's own (release 493; engine/text-stats.js):
      per text and per chapter of one, the live totals, each device
      uploading its own part. The runs kept before them are not a sum:
      `textPast`, below, is the record of more runs. A key that is not a
@@ -678,7 +678,7 @@ export function toBlob(profile, deviceId, nowIso) {
        they existed (engine/work-stats.js). The live totals travel in
        `own` above, as sums. */
     worksPast: p.worksPast && typeof p.worksPast === "object" ? obj(p.worksPast) : null,
-    /* The same for the texts of one's own (release 490); their live totals
+    /* The same for the texts of one's own (release 493); their live totals
        travel in `own`. The words missed in them, and the time the past
        was taken, stay on the device. */
     textPast: p.textPast && typeof p.textPast === "object" ? obj(p.textPast) : null,
@@ -949,7 +949,7 @@ export function mergeSnapshot(local, imported, opts = {}) {
      like the works', so the fold above has them; only the time the past
      was taken stays this device's. */
   if (str(L.textStatsAt) || str(I.textStatsAt)) out.textStatsAt = str(L.textStatsAt) || str(I.textStatsAt);
-  /* The words missed in each text (release 488) are theirs alone too. */
+  /* The words missed in each text (release 491) are theirs alone too. */
   { const m = mergeTextMissed(L.textMissed, I.textMissed); if (Object.keys(m).length) out.textMissed = m; else delete out.textMissed; }
   if (L.sync) out.sync = L.sync; else delete out.sync;
   return out;
@@ -1062,7 +1062,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
     const pasts = [L.worksPast, ...remotes.map((r) => r.worksPast)].filter((x) => x && typeof x === "object" && !Array.isArray(x));
     if (pasts.length) P.worksPast = pasts.reduce((a, b) => mergePast(a, b), {});
   }
-  /* The totals of the person's own texts (release 490): the sums were
+  /* The totals of the person's own texts (release 493): the sums were
      added by the caller; here a key is checked and the chapters are held
      to their cap, the same on every device. The past is, per text, the
      record of more runs. */
@@ -1718,7 +1718,7 @@ export function comparable(profile) {
   delete p.sync;
   // Not shared by design: when THIS device last recorded keystrokes.
   delete p.modelAt;
-  /* The totals of the person's own texts travel (release 490), as the
+  /* The totals of the person's own texts travel (release 493), as the
      works' do. The time the past was taken, and the words missed in them,
      stay on the device. */
   delete p.textStatsAt;

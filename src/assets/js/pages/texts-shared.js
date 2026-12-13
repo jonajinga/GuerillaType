@@ -7,12 +7,12 @@ import { customBookSlug } from "../engine/book-structure.js";
 
 export const TEXTS_URL = "/texts/";
 export const ADD_URL = "/texts/add/";
-/* A text's own page (release 484). One built page serves every text; the
+/* A text's own page (release 487). One built page serves every text; the
    id rides after the #, so no id reaches a server log. */
 export const TEXT_URL = "/texts/text/";
 export const textUrl = (id) => `${TEXT_URL}#${encodeURIComponent(String(id || ""))}`;
 
-/* The list of removed texts is a view of Your texts (release 485). */
+/* The list of removed texts is a view of Your texts (release 488). */
 export const REMOVED_URL = "/texts/#removed";
 
 /* The page that removed a text tells Your texts which, so the message

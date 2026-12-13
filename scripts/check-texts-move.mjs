@@ -30,7 +30,7 @@
         that is there and empty stays empty.
      J. Sync reads a moved text's words through engine/texts-io.js.
      K. Two reads at once move a text once.
-     L. A removed text (release 485) carries its removal in the database's
+     L. A removed text (release 488) carries its removal in the database's
         copy of its record, so a cleared list that is brought back sends it
         to the removed list and never to the list; put back, it is a text
         of the list again.

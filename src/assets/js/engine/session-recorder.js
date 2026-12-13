@@ -82,7 +82,7 @@ function linkRecord(result, link) {
   put("drillId", str(l.drillId, 80));
   put("customId", str(l.customId, 80));
   /* How a text of one's own was typed when it was not read as a book: a
-     word test, a passage or Hard words (release 488). A setting, never
+     word test, a passage or Hard words (release 491). A setting, never
      words. */
   put("via", ["words", "passage", "hard"].includes(l.via) ? l.via : null);
   put("kind", str(l.kind, 40));

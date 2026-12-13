@@ -1027,11 +1027,11 @@ const bookPage = params.get("page") != null ? parseInt(params.get("page"), 10) :
    about what a custom slug looks like. */
 /* Where "back to the chapter list" goes for an imported text. There is
    no /library/<slug>/ page for one, so it is the text's own page
-   (release 484, /texts/text/#<id>), whose Contents lists its chapters
+   (release 487, /texts/text/#<id>), whose Contents lists its chapters
    and pages. The id rides after the #, so no server sees it. */
 const customChapterListUrl = () => textUrl(customBookId(state.bookSlug));
 
-/* Ways to type a text of your own that are not reading it (release 488):
+/* Ways to type a text of your own that are not reading it (release 491):
    a passage, "p", and Hard words, "h". The address names the text by its id
    and the way, nothing of its words. Null for anything else. */
 function ownWay() {
@@ -1069,7 +1069,7 @@ async function ownWayText() {
 }
 
 /* The book reader's address for an old ?mode=custom&custom=<id> address
-   (release 483): the text's place, or, with ?seg=N, part N (a part is a
+   (release 486): the text's place, or, with ?seg=N, part N (a part is a
    paragraph) in the reader's paragraph mode, N counted from 0 over every
    paragraph of the text and held to the last. A text not moved yet still
    has its old segments, so N is turned into the part those words are in
@@ -2724,11 +2724,11 @@ async function buildText() {
     // report every imported book as empty.
     await loadCustomText();
     /* A passage (&cm=p) or Hard words (&cm=h) of a text, named by its id
-       alone; the words are read from this browser's store (release 488). */
+       alone; the words are read from this browser's store (release 491). */
     if (ownWay()) return await ownWayText();
     const item = customText.getSaved(state.customId) || customText.listSaved()[0];
     if (!item) return "You have no texts of your own yet. Add one under Your texts, then come back.";
-    /* A text of yours is read one way, the book reader (release 483).
+    /* A text of yours is read one way, the book reader (release 486).
        The old address, ?mode=custom&custom=<id>&seg=N, which bookmarks,
        pinned lessons and results links still carry, opens part N of the
        text in the reader; with no part named, the text's place. Only the
@@ -2938,7 +2938,7 @@ async function buildText() {
         const cid = customBookId(state.bookSlug);
         await loadCustomText();
         const item = customText.getSaved(cid);
-        /* How much at a time (release 488): a page, a chapter or a part. */
+        /* How much at a time (release 491): a page, a chapter or a part. */
         state._pace = customText.paceOf(item);
         /* Verse, code or a list (release 10): typed a line at a time, and
            for verse and code with the indentation left out of what is
@@ -6658,7 +6658,7 @@ function renderResults(r) {
     else if (isRhyme()) more.push(moreBtn(`Back to the ${rhymeNames().noun}`, { attrs: `href="${bookHome(state.bookSlug)}"` }, `Return to the ${rhymeNames().noun} in the reader.`));
     else {
       /* A text of yours has one way back: its page, where the chapters
-         and the pages are listed (release 484). */
+         and the pages are listed (release 487). */
       if (isCustomBook(state.bookSlug)) more.push(moreBtn("Contents", { attrs: `id="tt-contents" href="${customChapterListUrl()}"` }, "Open this text's page, with its chapters and pages."));
       else more.push(moreBtn("Back to chapter list", { attrs: `href="${bookHome(state.bookSlug)}"` }, "Return to the book's chapter index."));
     }

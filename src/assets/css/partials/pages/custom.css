@@ -122,7 +122,7 @@ html[data-text-edit] #import-clear{display:none}
 .left-off__titlelink:hover{text-decoration:underline}
 .left-off__titlelink:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
 
-/* Remove and put back (release 485): the message with Undo that stays
+/* Remove and put back (release 488): the message with Undo that stays
    until the next action, the link under the list, and the view of
    removed texts. Every title and message wraps; nothing is cut. */
 .removed-note-host{max-width:720px}

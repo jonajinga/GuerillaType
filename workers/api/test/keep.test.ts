@@ -98,7 +98,7 @@ describe("a person's own texts, under the owner's caps", () => {
     expect(Object.keys(results[0]).sort()).toEqual(["bytes", "chars", "text_id", "updated_at", "user_id"]);
   });
 
-  it("holds the caps of release 490: 2,000,000 characters a text, 20,000,000 in all, and the bytes to fit them", () => {
+  it("holds the caps of release 493: 2,000,000 characters a text, 20,000,000 in all, and the bytes to fit them", () => {
     expect(TEXT_MAX_CHARS).toBe(2_000_000);
     expect(ACCOUNT_TEXT_CHARS).toBe(20_000_000);
     expect(MAX_TEXT_BYTES).toBe(4 * 1024 * 1024);

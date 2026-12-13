@@ -27,7 +27,7 @@ export const KEY_CUSTOM_OWNERLESS = NS + "custom-ownerless";
    (engine/texts-move.js): the way back, kept until a later release
    confirms the move. */
 export const KEY_CUSTOM_V1 = NS + "custom-texts-v1";
-/* The texts a person has removed and may put back (release 485,
+/* The texts a person has removed and may put back (release 488,
    engine/custom-text.js, removeSaved): a list of the same records as
    KEY_CUSTOM, each with `removedAt` and `removedFrom` (its place on the
    list). Their words stay where they are, in the databases. Every text

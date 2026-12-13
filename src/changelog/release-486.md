@@ -2,12 +2,10 @@
 release: 486
 date: 2026-12-12
 order: 514
-title: "Find and file your texts"
+title: "One place in each of your texts"
 labels: [your-texts]
 ---
-- New: Search, on Your texts, looks in titles first and then inside your texts. A text that holds your words says where, with the chapter or the page and the whole sentence. Capitals and accents do not matter, and what you type is kept nowhere.
-- New: The order of your list is a pop-up: Recent, Title, Added, Progress or Length. Your choice is kept in this browser. Search and the order appear once you have four texts.
-- New: Folders. Move to folder, in More on a text's page, files a text in one folder. Your list has a folder pop-up with counts, and Rename folder and Delete folder. Deleting a folder keeps its texts.
-- New: Export all carries each text's folder and your list of folders, and adding that file makes them again.
-- Better: On a phone the line above your list stays Search, the order and Add, and the folder moves into the order's pop-up.
-- Better: A removed text keeps its folder, and Put back returns it there.
+- New: Each of your texts has one place, where you stopped, and Continue always opens it. Start over, in More, clears it after it asks.
+- Better: A part is one paragraph, and Choose part lists them all with a check on the ones you have typed. Headings and titles are shown, and never typed.
+- Better: One header for every text of yours on the practice page: its title takes you back, Chapter 4/15 opens the list of chapters, and a thin bar shows how much of the whole text you have typed.
+- Better: Under the text, the page says Page 2/5, or Part 12/481 when you type by part. Part is the word everywhere, in place of segment.

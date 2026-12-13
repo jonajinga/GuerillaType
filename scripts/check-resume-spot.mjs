@@ -419,7 +419,7 @@ const own = await p.evaluate(async () => {
   const r = await ct.saveText({ title: "Rain at the window", raw });
   return { id: r.id, segs: (await ct.getSegments(r.id)).length };
 });
-/* The old address of part 2, which goes on to the reader (release 483). */
+/* The old address of part 2, which goes on to the reader (release 486). */
 const segUrl = `/practice/?mode=custom&custom=${encodeURIComponent(own.id)}&seg=1`;
 const ownKey = `b:custom:${own.id}:0:p1`;
 await p.goto(B + segUrl, { waitUntil: "load" });

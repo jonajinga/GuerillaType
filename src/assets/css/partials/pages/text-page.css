@@ -1,4 +1,4 @@
-/* A text's page (/texts/text/#<id>; pages/text-page.js, release 484).
+/* A text's page (/texts/text/#<id>; pages/text-page.js, release 487).
 
    One column as wide as the list of texts. Everything wraps: a title, a
    chapter's name and a line of the tooltip's reason are never cut. On a
@@ -82,7 +82,7 @@
 .tp-move__opt input{flex:none;width:20px;height:20px;margin:0}
 .tp-move__new{margin:0}
 
-/* Ways to type (release 488): three rows of the grouped list, the word
+/* Ways to type (release 491): three rows of the grouped list, the word
    test's form under them, and How much at a time, one row with a choice
    of three. A row's name and its line wrap; a row that is not a link (Hard
    words with too few words) shows no chevron. */

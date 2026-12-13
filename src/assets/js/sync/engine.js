@@ -229,7 +229,7 @@ const compactManifest = (m) => {
   const k = m && m.keep;
   if (k && typeof k === "object" && !Array.isArray(k)) {
     out.keep = {
-      /* The caps the Worker holds for the texts (release 490); none from a
+      /* The caps the Worker holds for the texts (release 493); none from a
          Worker before it, and the page then takes the old ones. */
       ...(k.caps && typeof k.caps === "object" && !Array.isArray(k.caps) ? { caps: { text: Number(k.caps.text) || 0, account: Number(k.caps.account) || 0 } } : {}),
       devices: list(k.devices).filter((d) => d && typeof d.deviceId === "string").map((d) => ({ deviceId: d.deviceId, updatedAt: d.updatedAt })),

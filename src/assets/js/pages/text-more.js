@@ -1,7 +1,7 @@
 /* What More holds on a text's page (pages/text-page.js): Start over, Edit,
    Duplicate, Move to folder, Rename, Export and Remove. (The word test is
-   a row of Ways to type since release 488.) They were the buttons of a row's More
-   menu on Your texts until release 484, and keep their behavior, their
+   a row of Ways to type since release 491.) They were the buttons of a row's More
+   menu on Your texts until release 487, and keep their behavior, their
    words, their confirmations, their focus and their checked-write
    messages: a write the browser refuses is said, and the page is left as
    stored.
@@ -60,7 +60,7 @@ export function closePanels() {
    Use a saved text as a word list (repeat, random or shuffle), with a
    limit and an optional filter ("Only words that match"). Typing the text
    by page, chapter or part is untouched; this is another way in. It is a
-   row of Ways to type (release 488), and the form opens under the rows.
+   row of Ways to type (release 491), and the form opens under the rows.
    The settings are remembered on the saved text itself (setPlayConfig),
    and the practice link carries only "&cm=1". */
 export function togglePlayForm(id, btn) {
@@ -250,7 +250,7 @@ export async function exportOne(id, format) {
   toast(`Exported as ${out.name}.`);
 }
 
-/* ── Remove (release 485). No question and no typed word: the text
+/* ── Remove (release 488). No question and no typed word: the text
    leaves the list at once and the page goes to Your texts, where a
    message with Undo stays until the next action, and Removed texts keeps
    it for 30 days (engine/custom-text.js, removeSaved). Its place and its

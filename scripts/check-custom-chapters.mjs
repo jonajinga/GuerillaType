@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Reading an imported text BY CHAPTER, the one way a text of yours is
-   read since release 483 (before it, a text could also be read a
+   read since release 486 (before it, a text could also be read a
    segment at a time; a part is a paragraph now, typed in the same reader).
 
    The design that this gate exists to hold up: a custom text with
@@ -18,7 +18,7 @@
         preview says how many chapters it found before anything is
         saved. chapCount lands on the index record and the chapters
         land in the text database, as paragraphs.
-     B. The contents on the text's page (release 484; the list's picker
+     B. The contents on the text's page (release 487; the list's picker
         is gone) list the titles and the page counts. Titles are asserted
         exactly: a list showing "Chapter 1, Chapter 2, Chapter 3" would
         pass a count and prove nothing about detection.
@@ -506,7 +506,7 @@ eq(JSON.stringify(prog2 && prog2.keys),
 eq(prog2 && prog2.lastChapter, 0, "E. lastChapter is where the finished run was");
 eq(prog2 && prog2.lastPage, 1, "E. lastPage too");
 
-/* A text has one place (release 483): Continue goes on from where
+/* A text has one place (release 486): Continue goes on from where
    typing last stopped, to the character, and its address names no page:
    the practice page finds the place (continueBook). It is the row's one
    button and Where you left off, and More has no second way. Asserted

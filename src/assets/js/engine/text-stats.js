@@ -1,4 +1,4 @@
-/* Typing totals for each text of your own (release 484, plans/your-texts.md,
+/* Typing totals for each text of your own (release 487, plans/your-texts.md,
    release 5: "Runs carry the text's id"). A text of yours is read as a
    book (?book=custom:<id>), so a finished run of it already carries the
    text in its link: link.bookSlug is "custom:<id>" and link.bookCh the
@@ -22,7 +22,7 @@
    (?mode=custom&cm=1) and a quote or poem kept as a text have no
    bookSlug and are not counted. A flagged run counts toward nothing.
 
-   WHAT TRAVELS (release 490). An account's other devices get a text's
+   WHAT TRAVELS (release 493). An account's other devices get a text's
    numbers the way they get the library works' (engine/work-stats.js):
    p.textStats and p.textCh are ADDITIVE in sync/merge.js (rule 1), each
    device uploading only its own part, so folding the same copy twice
@@ -53,7 +53,7 @@
    Start over does not clear them: it clears the place only. Deleting a
    text drops its totals (dropText), as it drops its place.
 
-   A passage (release 488) is a minute of the text's own words from a place
+   A passage (release 491) is a minute of the text's own words from a place
    not yet typed, typed on the practice page as a timed test of the word
    test's kind (?mode=custom&custom=<id>&cm=p). Its run says so in its
    link (`via: "passage"`), and counts for the text and for no chapter:

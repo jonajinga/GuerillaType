@@ -1508,7 +1508,7 @@ test("256 a profile from before keeps its shape: no slow words appear, and a blo
   eq(a.p.typedInstead, {});
 });
 
-/* ---- release 490: the numbers of a text of one's own travel ---- */
+/* ---- release 493: the numbers of a text of one's own travel ---- */
 
 const textRec = (n, wpm, day) => ({ n, ms: n * 60000, ch: n * 300, er: n * 3, ws: n * wpm * 10, as: n * 950, b: wpm * 10, d0: day, d1: day });
 const chRec = (n, wpm, day) => ({ n, ms: n * 60000, ws: n * wpm * 10, as: n * 950, d1: day });

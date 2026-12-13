@@ -27,7 +27,7 @@
         backfill takes the copy with more runs, a backup takes the larger,
         and a key that is not a work's is dropped.
      F. By work's rows, sorted and narrowed by kind.
-     T. Texts of your own (release 484, engine/text-stats.js): a run
+     T. Texts of your own (release 487, engine/text-stats.js): a run
         whose link carries a custom book slug counts toward its text and
         chapter, marked `tx`, and never toward p.works; the word test, a
         flagged run and a library book do not count; the runs a profile
@@ -250,7 +250,7 @@ console.log("\n## T. Texts of your own");
   for (let i = 0; i < lim.TEXT_CHAPTERS_CAP + 40; i++) q[`c_x#${i}`] = { n: 1, ms: 1, ws: 1, as: 1, d1: 20260000 + (i % 300) };
   const capped = T.capChapters(q);
   chk(Object.keys(capped).length === lim.TEXT_CHAPTERS_CAP && lim.TEXT_CHAPTERS_CAP === 3000, "the chapter records are capped at 3,000, the oldest last day going first");
-  // They travel with the profile (release 490), as the works' do; the time the past was taken stays.
+  // They travel with the profile (release 493), as the works' do; the time the past was taken stays.
   const prof = { id: "p1", sessions: [], textStats: { c_one: { n: 2, ms: 1, ch: 1, er: 0, ws: 1, as: 1, b: 1, d0: 20261212, d1: 20261212 } }, textCh: { "c_one#0": { n: 1, ms: 1, ws: 1, as: 1, d1: 20261212 } }, textPast: { c_one: { n: 4, ms: 1, ch: 1, er: 0, ws: 1, as: 1, d1: 20261201 } }, textStatsAt: "2026-12-12T00:00:00.000Z" };
   const blob = M.toBlob(prof, "dev-1");
   chk(blob.own.textStats.c_one.n === 2 && blob.own.textCh["c_one#0"].n === 1 && blob.textPast.c_one.n === 4 && !/textStatsAt/.test(j(blob)), "toBlob carries the live totals as this device's own part, and the past");
@@ -260,7 +260,7 @@ console.log("\n## T. Texts of your own");
   const both = M.mergeSnapshot({ id: "p1", sessions: [], textStats: { c_one: { n: 5, ms: 1, ch: 1, er: 0, ws: 1, as: 1, d1: 20261213 } } }, prof);
   chk(both.textStats.c_one.n === 5, "…and where this browser has more runs, it keeps its own");
 
-  /* A passage (release 488): a run of the text's own words counts for the text and for no chapter. */
+  /* A passage (release 491): a run of the text's own words counts for the text and for no chapter. */
   const pa = { sessions: [] };
   const pr = mk({ wpm: 60, acc: 99, errors: 2, ms: 60000 });
   chk(T.addTextRun(pa, pr, { mode: "custom", customId: "c_one", via: "passage" }, new Date(2026, 11, 12)) === "c_one" && pr.tx === 2, "a passage counts toward its text, and is marked");

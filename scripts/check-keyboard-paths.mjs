@@ -52,7 +52,7 @@
       Escape closes it, focus back on the picture; one is open at a time.
    L. During a run, Escape with a panel open closes the panel and the run
       goes on; a second Escape ends the run.
-   M. A text's own page (release 484): More opens with Enter and puts
+   M. A text's own page (release 487): More opens with Enter and puts
       focus on its first row, the arrows move through the rows, Escape
       closes it and focus goes back to More; Rename takes Enter and
       Escape; Save as lesson is a real switch and Space turns it; the

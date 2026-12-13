@@ -3,7 +3,7 @@
 
    The card on /lessons/ hard-coded seg=0, so a pinned 481-segment book
    restarted from the start every time it was opened from there. Since
-   release 483 a text has one place, the reader's, and the card links to
+   release 486 a text has one place, the reader's, and the card links to
    it: the address names the text and no page, and the practice page goes
    on from where typing stopped. The card says how much is typed.
 

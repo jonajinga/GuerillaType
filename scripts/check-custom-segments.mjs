@@ -1,5 +1,5 @@
 /* Parts. A part of a text of yours is one paragraph, typed in the book
-   reader's paragraph mode (release 483); a segment is no longer a thing a
+   reader's paragraph mode (release 486); a segment is no longer a thing a
    person meets. This holds down what that means:
 
      A. A part is a paragraph: the old address ?mode=custom&custom=<id>&seg=N
@@ -11,7 +11,7 @@
         the text's page says so (its Continue opens where typing stopped,
         the line and the contents), and Where you left off names it.
      D. The address with no seg opens the text's place.
-     E. Parts are not listed on their own any more (release 484): the
+     E. Parts are not listed on their own any more (release 487): the
         text's page lists its chapters, each a link to its first page,
         with a bar on the one part typed, and never says "segment".
      F. The last part ends the text: Continue goes back to the text's page.

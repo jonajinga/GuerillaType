@@ -3,7 +3,7 @@
    from it, and a text's own page (text-page.js) draws Continue, the bar
    and Contents: one copy, so they cannot disagree.
 
-   A text has one place (release 483): where the reader stopped, which
+   A text has one place (release 486): where the reader stopped, which
    the practice page keeps in the profile (engine/resume-spot.js,
    bookPlace). What is typed of it is the reader's marks, keyed
    "<chapter>:<paragraph id>" exactly like a library book's, under
@@ -67,7 +67,7 @@ export function placePart(id, chapters, resume) {
   return before + resume.para;
 }
 
-/* Where the place is, in the unit the text is typed in (release 488, "How
+/* Where the place is, in the unit the text is typed in (release 491, "How
    much at a time"): { unit, n, total } for "Page 2/5", "Chapter 4/15" or
    "Part 12/481". A text typed a page at a time says the chapter it is in
    when it has several (the page is then drawn under the text, in the

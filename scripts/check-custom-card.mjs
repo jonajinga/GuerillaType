@@ -2,7 +2,7 @@
 /* A saved text is a row on /texts/ (release 482; it was a card on
    /custom/, and this gate began with one screenshot of it: an imported
    PDF on a phone, and four things wrong with the card showing it). Since
-   release 484 a row is one link to the text's own page and holds no
+   release 487 a row is one link to the text's own page and holds no
    button; More, rename, export, the word test and Delete are on that
    page (the sections that drove them there are B, D and E).
 
@@ -183,7 +183,7 @@ async function seedRecords(records) {
   await need(".saved-item", "the seeded records rendered rows");
 }
 
-/* Texts as they are kept since release 483: a text has one place, the
+/* Texts as they are kept since release 486: a text has one place, the
    reader's marks in the profile (bookProgress["custom:<id>"]). `bare`
    are records with no words behind them, for layout, whose percent is
    told from the chapter the place is in; `bodies` are real texts (their
@@ -411,7 +411,7 @@ for (const width of [390, 1440]) {
     "B. it sits inside the page, whole", JSON.stringify(open.rect) + ` in ${open.vw}x${open.vh}`);
   chk(open.corners.every(Boolean), "B. nothing clips or covers it: each corner is the menu's own", JSON.stringify(open.corners));
   chk(open.docSw <= open.vw + 0.5, "B. …and the page does not scroll sideways for it");
-  eq(open.labels.join("|"), ITEMS_TYPED.join("|"), "B. the rows are Start over, Edit, Duplicate, Move to folder, Rename, Export and Remove, in that order (the word test is a row of Ways to type, release 488)");
+  eq(open.labels.join("|"), ITEMS_TYPED.join("|"), "B. the rows are Start over, Edit, Duplicate, Move to folder, Rename, Export and Remove, in that order (the word test is a row of Ways to type, release 491)");
   chk(Object.entries(ACTIONS).every(([label, a]) => open.actions[a] === "BUTTON"), "B. each keeps the data-action it has always had", JSON.stringify(open.actions));
   chk(!open.actions["pin"] && !open.actions["chapters"] && !open.actions["segments"] && !open.actions["chapter-start"] && !open.actions["chapter-resume"], "B. Save as lesson is a switch on the page, the pickers are the contents, and a text has one place", JSON.stringify(open.actions));
   chk(open.focus === "Start over", "B. focus is on the first row", String(open.focus));
@@ -862,7 +862,7 @@ await seedAll({
 lo = await leftOff();
 eq(lo.title, "Newest", "H. the text typed most recently is the one shown, whatever order the list is in");
 eq(lo.heading, "Where you left off", "H. under that heading");
-chk(/^Page 2\/81 · (about [\d.,]+ (hours?|minutes?)|under a minute) left$/.test(lo.line), "H. one line: for a text of one chapter, the page it is up to (as its own page says it, release 488; it said Part 12/481), and the time left", JSON.stringify(lo.line));
+chk(/^Page 2\/81 · (about [\d.,]+ (hours?|minutes?)|under a minute) left$/.test(lo.line), "H. one line: for a text of one chapter, the page it is up to (as its own page says it, release 491; it said Part 12/481), and the time left", JSON.stringify(lo.line));
 eq(lo.go, "Continue", "H. ONE button, Continue");
 eq(lo.primaries, 1, "H. …and it is the only primary one");
 eq(lo.href, "/practice/?book=custom%3Ac_b", "H. …which goes to the same address a row's Continue does");

@@ -36,7 +36,7 @@ const followMax = (vh, line, min) => Math.max(min + line, Math.min(vh - Math.max
 
 /* A text of paragraphs longer than LAZY_OVER characters (a whole chapter
    of a text of your own, typed a chapter at a time; plans/your-texts.md,
-   release 488) is drawn in parts. The first LAZY_FIRST characters are made
+   release 491) is drawn in parts. The first LAZY_FIRST characters are made
    at once, and the rest is added, whole paragraphs at a time, LAZY_SLICE
    characters in each slice, in the browser's idle time and never fewer
    than LAZY_AHEAD characters ahead of the cursor. Making 200,000 spans at

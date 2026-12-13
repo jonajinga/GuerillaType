@@ -245,7 +245,7 @@ const CSS_ORDER = [
   "pages/quotes.css",
   /* Your typing: a work's page and a text of yours's page. */
   "pages/work-typing.css",
-  /* A text of yours's own page (release 484). */
+  /* A text of yours's own page (release 487). */
   "pages/text-page.css",
   "pages/corpus-detail.css",
   "pages/library.css",

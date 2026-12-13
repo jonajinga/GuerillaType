@@ -29,7 +29,7 @@
             `w`, the time they last changed (the record's `wordsAt`, set
             by an edit). A text whose length or `w` changes afterwards is
             sent again, or, past the cap, leaves the account (41c.3). A
-            removed text (release 490) is in it too, for its 30 days.
+            removed text (release 493) is in it too, for its 30 days.
      away   { "<account>": { "<id>": "cap" | "full" | "left" } }  texts
             of that account kept on this device only: past the caps below
             (TEXT_MAX_CHARS a text, ACCOUNT_TEXT_CHARS in all), or taken
@@ -46,7 +46,7 @@
             refusal is not asked again every cycle.
      fat    { "<folder key>": time }  when each of the folders of Your
             texts last changed here, and the deletes of folders are `gone`
-            records under "f:<key>" (release 490). The list of folders is
+            records under "f:<key>" (release 493). The list of folders is
             folded between devices; the order Your texts is shown in is a
             preference of the device and does not travel.
      seen   { "<account>": { "<device>": updatedAt } }  the other
@@ -68,7 +68,7 @@ export const CHANGED_EVENT = "gt:keep-changed";
    visitor is shown comes from here. */
 export const TEXT_MAX_CHARS = 2000000;
 export const ACCOUNT_TEXT_CHARS = 20000000;
-/* What an account service from before release 490 holds, and says
+/* What an account service from before release 493 holds, and says
    nothing of in its manifest. The service and the site deploy apart, so
    the page takes the smaller of its own caps and the service's, and these
    where the service states none. */
@@ -170,7 +170,7 @@ export function noteGone(kind, id, extra = {}) {
 export const folderKeyOf = (name) => String(name == null ? "" : name).replace(/\s+/g, " ").trim().normalize("NFC").toLocaleLowerCase();
 
 /* A folder of Your texts was made or renamed to this here: the account's
-   record of it is as new as now (release 490). Nothing to tell anyone
+   record of it is as new as now (release 493). Nothing to tell anyone
    when nobody is signed in: a folder with no time joins the account as
    the oldest. */
 export function noteFolder(name) {

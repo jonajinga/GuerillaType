@@ -17,7 +17,7 @@
         session_start must report the KIND ("custom"), which is the
         substitution book_completion has always made.
      C. The old address, ?mode=custom&custom=<id>&seg=0, goes on to the
-        reader (release 483), so what it sends is what the reader sends:
+        reader (release 486), so what it sends is what the reader sends:
         the kind, never the id, on a second URL shape.
      D. A part typed to the end, with deliberate errors, must not
         emit worst_char or worst_word -- those props are a character and
@@ -608,7 +608,7 @@ for (const p of TRACKER_PAGES) {
     tag ? tag.replace(/data-website-id="[^"]*"/, 'data-website-id="…"') : "");
 }
 
-/* J. A text's own page (release 484, /texts/text/#<id>). The id rides
+/* J. A text's own page (release 487, /texts/text/#<id>). The id rides
    after the #, which the tracker drops (I), and the document's title
    stays "Your text", since the tracker sends the title. Opened here with
    the sample, whose id and title are the app's own: no request the page
@@ -631,7 +631,7 @@ for (const p of TRACKER_PAGES) {
   chk(leak.length === 0, "J. no request and no event names the text, its id or a word of its title", leak.join(","));
 }
 
-/* K. Remove, Undo and Removed texts (release 485). The page that removes
+/* K. Remove, Undo and Removed texts (release 488). The page that removes
    a text tells Your texts which in this tab's session storage, never in
    the address, and Removed texts is /texts/#removed. Driven with the
    sample, whose id and title are the app's own: no request, no event and

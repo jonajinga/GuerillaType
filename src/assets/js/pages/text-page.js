@@ -219,7 +219,7 @@ let drawToken = 0;
 let menuBound = false;
 
 /* The sentence for a text this page cannot show. The text may be one
-   removed a while ago, which Removed texts still holds (release 485). */
+   removed a while ago, which Removed texts still holds (release 488). */
 const MISSING_HTML = $("tp-missing") ? $("tp-missing").innerHTML : "";
 function showMissing(id) {
   const kept = id && listRemoved().some((x) => x.id === id);
@@ -316,7 +316,7 @@ function draw(it, chapters) {
   bar.firstElementChild.style.width = `${inf.pct}%`;
   /* "Chapter 4/15" to the eye, "Chapter 4 of 15" to a screen reader
      (util/short-count.js); "Page 2/5" and "Part 12/481" the same way. The
-     unit follows how much is typed at a time (release 488). */
+     unit follows how much is typed at a time (release 491). */
   const w = inf.where;
   $("tp-line").innerHTML = `${w.unit} ${countHtml(w.n, w.total)} · ${inf.pct}%`;
 

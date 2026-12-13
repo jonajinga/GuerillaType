@@ -170,7 +170,7 @@
 .saved-item__fact{display:inline-flex;align-items:center;justify-content:flex-end;min-width:2.5rem;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums;white-space:nowrap}
 .saved-item__fact .icon{width:20px;height:20px;color:var(--fg-0)}
 .saved-item__fact[data-fact="new"]{color:var(--fg-2)}
-/* A row is one link to the text's page (release 484): the link holds the
+/* A row is one link to the text's page (release 487): the link holds the
    row's padding, so the whole row is the target, and a note under it
    keeps the row's own. */
 .saved-row{padding:0;gap:0}

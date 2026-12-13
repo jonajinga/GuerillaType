@@ -3,7 +3,7 @@
    to be silently cut off at the old 512k-character localStorage
    ceiling, and there was no way to pick which part of a long text to
    type other than hand-editing ?seg= in the URL. (A part is a paragraph
-   since release 483; a text with no paragraph breaks is cut into
+   since release 486; a text with no paragraph breaks is cut into
    paragraphs of a few hundred characters.)
 
    Drives the real UI -- real file input, real save button, the text's page.
@@ -113,7 +113,7 @@ const toastText = await p.textContent("#toast").catch(() => "");
 chk(!/trim/i.test(toastText || ""), "nothing reported as trimmed", JSON.stringify((toastText || "").slice(0, 80)));
 
 // ── The text's page: a text this long lists its pages 60 at a time ──
-/* The part picker (search, Go to) went in release 484: the text's page
+/* The part picker (search, Go to) went in release 487: the text's page
    has the contents, and the reader is reached by address. */
 await openTexts(p, B);
 chk(!!(await p.$("#text-" + saved.id + " a.saved-item__link")), "the list has one link for the text, and no ‘Choose part’ control");

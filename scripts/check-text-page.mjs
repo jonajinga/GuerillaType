@@ -242,7 +242,7 @@ const sent = await p.evaluate(async () => {
   const dump = JSON.stringify(blob);
   return { has: !!(prof.textStats && prof.textCh), leaks: /textStatsAt/.test(dump), own: !!(blob.own && blob.own.textStats), cmp: /textStatsAt/.test(JSON.stringify(m.comparable(prof))) };
 });
-eq(sent, { has: true, leaks: false, own: true, cmp: false }, "D. the totals are in the profile and in what sync sends as this device's part (release 490), and the time the past was taken is not");
+eq(sent, { has: true, leaks: false, own: true, cmp: false }, "D. the totals are in the profile and in what sync sends as this device's part (release 493), and the time the past was taken is not");
 
 console.log("\n## E. Speed by chapter, and the contents marks");
 await openText(p, B, BOOK.id);
@@ -383,7 +383,7 @@ const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 30000 }), 
 const body = await readFile(await dl.path(), "utf8");
 chk(/A New Name/.test(body) && /Alpha one two three 0\./.test(body), "I. Export as plain text downloads the text", dl.suggestedFilename());
 eq(await p.evaluate(() => document.activeElement.id), "tp-more", "I. …and focus goes back to More");
-// Remove, then Delete for good (release 485)
+// Remove, then Delete for good (release 488)
 const kept = await profile(p);
 await pressItem(p, BOOK.id, "remove");
 await p.waitForURL((u) => new URL(u).pathname === "/texts/", { timeout: 20000 });

@@ -322,7 +322,7 @@ async function saveNow() {
 }
 const storedFirst = () => page.evaluate(async () => {
   const it = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0];
-  /* Since release 483 a text is its chapters of paragraphs, in the text
+  /* Since release 486 a text is its chapters of paragraphs, in the text
      database; its parts are the paragraphs, in order. */
   const rec = await new Promise((res) => {
     const r = indexedDB.open("tt-texts");

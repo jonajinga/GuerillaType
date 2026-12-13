@@ -442,7 +442,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
       /* The shared large title's way back (partials/apple.njk, title),
          on the Library's lists since release 159. */
       .replace(/<a[^>]*\bpage-title__back\b[^>]*>[\s\S]*?<\/a>/g, "")
-      /* Actions that hold a More menu (a text's page, release 484): the
+      /* Actions that hold a More menu (a text's page, release 487): the
          menu's own box is nested inside, so the first </div> is not the
          end. */
       .replace(/<div[^>]*class="?[^>]*\bpage-title__actions\b[^>]*>(?:(?!<\/div>)[\s\S])*?<div[^>]*\bmore-menu\b[^>]*>[\s\S]*?<\/div>\s*<\/div>/g, "")

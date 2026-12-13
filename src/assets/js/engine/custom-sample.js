@@ -129,7 +129,7 @@ export async function ensureSample({ keep = false } = {}) {
 
   // Carry the place and the lesson pin across an upgrade. The text's one
   // place is the reader's, kept in the profile under the text's slug; the
-  // old copy is read first, so a sample from before release 483 moves and
+  // old copy is read first, so a sample from before release 486 moves and
   // brings its place with it (engine/texts-move.js). The new text opens
   // with the same words, so the place is carried when its chapters are
   // the same ones, and the text starts from the top when they are not.

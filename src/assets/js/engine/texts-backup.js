@@ -250,7 +250,7 @@ export function checkEntry(raw) {
   if (typeof r.typedAt === "string" && !isNaN(Date.parse(r.typedAt))) record.typedAt = new Date(r.typedAt).toISOString();
   if (r.typedBy === "segment" || r.typedBy === "chapter") record.typedBy = r.typedBy;
   if (typeof r.folder === "string" && cleanFolderName(r.folder)) record.folder = cleanFolderName(r.folder);
-  /* How much at a time (release 488); a page, the default, is not kept. */
+  /* How much at a time (release 491); a page, the default, is not kept. */
   if (r.pace === "chapter" || r.pace === "part") record.pace = r.pace;
   /* verse, code or list (release 10); prose is kept as nothing. */
   if (r.kind === "verse" || r.kind === "code" || r.kind === "list") record.kind = r.kind;
@@ -281,7 +281,7 @@ export async function restoreEntry(entry) {
   const perText = useIdb ? LIMITS.perText : LIMITS.fallbackPerText;
   const perTotal = useIdb ? LIMITS.total : LIMITS.fallbackTotal;
   const list = listSaved();
-  /* Removed texts still take room (release 485). The id of one of them
+  /* Removed texts still take room (release 488). The id of one of them
      is the same text: it comes back onto the list, and its entry in
      Removed texts goes. */
   const wasRemoved = !!record.id && listRemoved().some((x) => x.id === record.id);

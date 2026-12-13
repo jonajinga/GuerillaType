@@ -99,7 +99,7 @@ async function seed(autoScroll) {
 }
 
 async function typeAndSample() {
-  /* A text of yours is read in the book reader (release 483): its first
+  /* A text of yours is read in the book reader (release 486): its first
      page, which holds the three paragraphs. */
   await page.goto(`${B}/practice/?book=custom%3Ac_jolt&ch=0&page=0`, { waitUntil: "networkidle" });
   await page.waitForSelector(".tt-char", { timeout: 8000 });
@@ -143,7 +143,7 @@ async function typeAndSample() {
 // ── Auto-scroll on ───────────────────────────────────────────────
 await seed(true);
 let { info, samples } = await typeAndSample();
-/* Since release 483 the text is read in the book reader, whose page is
+/* Since release 486 the text is read in the book reader, whose page is
    the text's paragraphs as its chapters hold them (a line of its own is
    a paragraph there), so the page has three blocks or more. The last
    keystroke ends the run and the card takes the text's place, so A reads

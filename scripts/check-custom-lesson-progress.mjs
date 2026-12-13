@@ -93,7 +93,7 @@ async function importText(title, body, { pin }) {
   if (!found.id) throw new Error(`saved text "${title}" not found; stored titles: ${JSON.stringify(found.titles)}`);
   const id = found.id;
   if (pin) {
-    /* Save as lesson is a switch on the text's own page (release 484). */
+    /* Save as lesson is a switch on the text's own page (release 487). */
     await openText(p, B, id);
     await p.click("#tp-lesson");
     /* Wait for the flag to actually flip, not for a fixed 300ms. The

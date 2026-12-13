@@ -2,14 +2,17 @@
 release: 487
 date: 2026-12-12
 order: 515
-title: "Edit and copy your texts"
+title: "A page for each text"
 labels: [your-texts]
 ---
-- New: Edit, in More on a text's page, opens the text in the box that adds one, with its chapters as headings. Fix a typo, change a title, add a paragraph, then press Save changes.
-- New: Your place goes with the words. A paragraph you did not change keeps its mark as typed, and Continue opens at the same words. Only what you changed is untyped again, and your numbers stay.
-- New: Duplicate, in More, makes a second text titled "Copy of" and the title, with the same words, chapters and folder, at the top of your list.
-- New: Cancel goes back to the text's page and changes nothing. If something is changed and not saved, the browser asks before you leave.
-- New: A highlight on words you changed is listed under Not found in the current text, with its note, and you can attach it again.
+- New: Each of your texts has a page of its own. Press a row on Your texts to open it. At the top are Continue, a bar that shows how far you are, and More, which holds Start over, Word test, Rename, Export and Delete.
+- New: Four numbers for each text: Speed, Accuracy, Typed and Left. Point at one to see how it is worked out. A text of several chapters also shows Speed by chapter, one bar for each chapter you have typed.
+- New: Contents lists every chapter. Each has a check, its speed and its accuracy when you have typed all of it, a small bar while you are part of the way through, and its length in pages before you begin. A text of one chapter lists its pages, 60 at a time.
+- Better: Save as lesson is a switch on the text's page. A text no longer needs it to have numbers of its own.
+- Better: A row on Your texts is one link, with no buttons. Choose chapter and Choose part are gone, since the contents do the same work.
+- Better: On the results card, Contents takes you to the text's page, and a text's title on the practice page takes you there too.
+- Better: Add a text and a text's page show one link back to Your texts, where Add a text had shown two.
+- Better: Stats files a run of one of your texts under Your texts, where it had been under Books and stories.
 {% if site.accounts.enabled -%}
-- Better: Signed in, an edit goes to your account, and your other devices fetch the new words and move their own place with them.
+- Better: Signed in, a text your account keeps on this device only says so under its title, and why when you point at it.
 {% endif -%}

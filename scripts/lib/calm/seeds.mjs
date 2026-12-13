@@ -5,7 +5,7 @@
  * They follow check-missions.mjs (seed) and check-achievements.mjs
  * (section M). */
 export const SEEDS = {
-  /* A text of your own with a place and runs in it (release 484): the
+  /* A text of your own with a place and runs in it (release 487): the
      text's page with its four numbers, Speed by chapter and a contents of
      six chapters, one done, one part typed. Follows seedTexts
      (scripts/lib/texts-pages.mjs) and check-text-page.mjs. */
@@ -90,7 +90,7 @@ export const SEEDS = {
       });
     },
   },
-  /* Two texts a person removed (release 485): Removed texts at
+  /* Two texts a person removed (release 488): Removed texts at
      /texts/#removed, with each text's title, words, both dates and its two
      buttons. The list is empty, so the page's link is what is measured
      elsewhere with a text in it (texts-seeded has none removed). */

@@ -9,7 +9,7 @@
      they belong to the browser as a whole and not to one profile.
    - A PERSON'S OWN TEXTS (engine/custom-text.js) sync up to
      TEXT_MAX_CHARS characters a text and ACCOUNT_TEXT_CHARS an account
-     (sync/keep-marks.js: 2,000,000 and 20,000,000 since release 490);
+     (sync/keep-marks.js: 2,000,000 and 20,000,000 since release 493);
      the server holds the same caps (workers/api/src/sync/keep.ts) and
      states them in its manifest, and this page uses the smaller of its
      own and the service's, and the old 100,000 and 1,000,000 where the
@@ -25,7 +25,7 @@
      because of the old ones. The site's bundled sample is the site's, not
      the person's, and does not sync.
 
-     What goes with a text (release 490): its record carries its title,
+     What goes with a text (release 493): its record carries its title,
      settings, folder and, for a removed one, when it was removed; the
      later record wins. The list of folders, empty ones and deleted ones
      included, is folded between devices. A removed text stays in the
@@ -177,7 +177,7 @@ function cleanText(r) {
   /* When the words last changed (an edit, release 8). Two devices that
      differ in it have different words, whatever their length. */
   if (iso(r.wordsAt)) out.wordsAt = r.wordsAt;
-  /* The folder it is in (release 490), and, for a removed text, when it was
+  /* The folder it is in (release 493), and, for a removed text, when it was
      removed: it is kept in the account its 30 days. */
   if (typeof r.folder === "string" && cleanFolderName(r.folder)) out.folder = cleanFolderName(r.folder);
   if (iso(r.removedAt)) out.removedAt = r.removedAt;
@@ -266,7 +266,7 @@ function viewOf(state, acct, mine = []) {
   }
   const away = obj(state.away[acct]);
   /* The texts on the list, and the removed ones: a removed text is kept in
-     the account its 30 days (release 490), and its record says so. */
+     the account its 30 days (release 493), and its record says so. */
   for (const t of [...readTexts(), ...readRemoved()]) {
     const sent = state.texts[t && t.id];
     if (!t || !sent || sent.a !== acct || away[t.id] || texts.has(t.id)) continue;
@@ -363,7 +363,7 @@ function foldCopies(state, acct, copies, mine = []) {
     }
   }
 
-  /* Folders (release 490): the later record wins, a delete included. A
+  /* Folders (release 493): the later record wins, a delete included. A
      folder deleted on another device is deleted here, and the texts in it
      are in no folder; one made or renamed there is made here. */
   const folderWin = new Map();
@@ -481,7 +481,7 @@ function foldCopies(state, acct, copies, mine = []) {
     } else if (!here) {
       pull[id] = r;
       /* The account has a record later than this device's note that the
-         text was deleted here: it was put back (release 485) or changed
+         text was deleted here: it was put back (release 488) or changed
          on another device. The note has done its work; left, it would
          delete the words from the account again as soon as they are
          fetched, and the other device would send them again. */
@@ -678,7 +678,7 @@ export async function keepCycle(ctx) {
   /* 5. This device's texts: those in the account that changed length
      (sent again, or past the cap they leave it, 41c.3), then those not
      in it yet, oldest first, as many as the caps let in. The removed texts
-     are texts too, for their 30 days (release 490). */
+     are texts too, for their 30 days (release 493). */
   {
     /* The caps in force: the smaller of this page's and the service's, and
        the old ones where the service states none. */
@@ -691,7 +691,7 @@ export async function keepCycle(ctx) {
     s.caps[acct] = { t: caps.text, a: caps.account };
     writeKeep(s);
     let used = [...listed.values()].reduce((a, b) => a + b, 0);
-    /* A text removed before release 490 left a note that it was deleted
+    /* A text removed before release 493 left a note that it was deleted
        here, and its words are not in the account: it stays on this device
        until it is put back, as it did. */
     const legacyRemoved = (t) => { const g = obj(readKeep().gone)["t:" + t.id]; return !!g && g.a === acct && !g.left && !readKeep().own["t:" + t.id]; };
@@ -865,7 +865,7 @@ async function refreshWords(acct, id, doc) {
   if (!next) return false;
   const s = readKeep();
   const want = obj(s.pull[acct])[id];
-  /* On the list, or removed (release 490): the words are the same either
+  /* On the list, or removed (release 493): the words are the same either
      way. */
   const item = readTexts().find((t) => t && t.id === id) || readRemoved().find((t) => t.id === id);
   if (!want || !item) return false;

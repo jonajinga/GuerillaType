@@ -26,7 +26,7 @@ permalink: /texts/
 </div>
 
 <div class="texts-view" id="view-texts">
-  {#- After a text is removed (release 485): one message with Undo, drawn
+  {#- After a text is removed (release 488): one message with Undo, drawn
       by the script, that stays until the next action. The region is here
       from the start and empty, so what is put in it is read aloud. -#}
   <div class="removed-note-host" id="removed-note" role="status" aria-live="polite"></div>
@@ -78,7 +78,7 @@ permalink: /texts/
   <p class="removed-link" id="removed-link-row" hidden><a href="/texts/#removed" id="removed-link">Removed texts</a></p>
 </div>
 
-{#- Removed texts (release 485): each can be put back or deleted for good.
+{#- Removed texts (release 488): each can be put back or deleted for good.
     The address is /texts/#removed; pages/custom-boot.js shows it. -#}
 <section class="texts-view removed-view" id="view-removed" aria-labelledby="removed-title" hidden>
   <p class="removed-back"><a id="removed-back" href="/texts/">{% inlineSvg "chevron-left" %}<span>Your texts</span></a></p>

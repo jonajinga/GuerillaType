@@ -19,7 +19,7 @@ const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x
    worker, so the honest thing is to take it out of the picture. */
 const b = await chromium.launch();
 
-/* Bodies in the text database (since release 483: "tt-texts", store
+/* Bodies in the text database (since release 486: "tt-texts", store
    "docs"), or -1 when the store does not exist. -1 is what a build that
    never uses IndexedDB looks like, so this is what separates "fell back
    after trying" from "never tried". */
@@ -297,7 +297,7 @@ const bodyCount = (page) => page.evaluate(() => new Promise((res) => {
     for (const n of ["tt-custom", "tt-texts"]) await new Promise((r) => { const q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = q.onblocked = () => r(); });
   });
   await addText(p, B, { title: "Wipe me", text: Array.from({ length: 60 }, (_, i) => `Wipe sentence ${i} here.`).join(" ") });
-  /* A removed text is wiped too, and its words (release 485). */
+  /* A removed text is wiped too, and its words (release 488). */
   const wiped2 = await addText(p, B, { title: "Wipe me too", text: Array.from({ length: 60 }, (_, i) => `Removed wipe sentence ${i} here.`).join(" ") });
   await p.evaluate(async (id) => { const ct = await import("/assets/js/engine/custom-text.js"); ct.removeSaved(id); }, wiped2);
   chk(await p.evaluate(() => (JSON.parse(localStorage.getItem("tt:custom-removed") || "[]")).length === 1), "a removed text is on the removed list before the wipe");
@@ -430,7 +430,7 @@ const PROSE = (word) => Array.from({ length: 40 }, (_, i) => `${word} sentence $
   const before = await records(p);
   const tid = before[0].id;
   const bodiesBefore = await bodyIds(p);
-  /* More is on the text's own page (release 484): open it first, since a
+  /* More is on the text's own page (release 487): open it first, since a
      new page would lose the patch below. */
   await openText(p, B, tid);
   // From here the browser refuses every write to the list of texts.

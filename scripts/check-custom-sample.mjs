@@ -80,7 +80,7 @@ chk(!emptyMsg, "the 'no saved texts yet' empty state is gone");
 // ── It behaves like any other import ─────────────────────────────
 const sampleId = list.length ? list[0].id : "none";
 const hadSample = list.length === 1 && list[0].sample === true;
-/* Parts are not listed on their own any more (release 484): the sample's
+/* Parts are not listed on their own any more (release 487): the sample's
    page lists its twelve chapters, and each opens in the reader. */
 await openText(p, B, sampleId);
 await p.waitForSelector("#tp-rows a.tp-row", { timeout: 30000 }).catch(() => {});
@@ -135,7 +135,7 @@ chk(full.length > 100000 && !leaked, "no Project Gutenberg boilerplate in the te
 const chapters = doc.filter((c) => /^CHAPTER [IVX]+\./.test(c.title)).length;
 chk(chapters === 12 && !/CHAPTER [IVX]+\./.test(full), "all twelve chapters are present, and no heading is a part to type", `${chapters} chapter titles`);
 
-// ── Removing it must STICK (release 485: Remove, no question, kept 30 days) ──
+// ── Removing it must STICK (release 488: Remove, no question, kept 30 days) ──
 await pressItem(p, sampleId, "remove", { base: B }).catch(() => {});
 await p.waitForURL((u) => new URL(u).pathname === "/texts/", { timeout: 15000 }).catch(() => {});
 chk(!(await p.$("dialog[open]")), "removing the sample asks nothing");

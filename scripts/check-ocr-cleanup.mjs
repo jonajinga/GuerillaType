@@ -623,7 +623,7 @@ chk(/import\s*\{[^}]*\bcleanForDisplay\b[^}]*\}\s*from\s*"\.\.\/engine\/custom-t
 /* Since the resume spot (8 November 2026) the paragraphs are handed to
    resumeAt(), which starts a segment left part way at its spot; what
    it is handed is still the cleaned segment. */
-/* Since release 483 a text is read one way, by its chapters, and the
+/* Since release 486 a text is read one way, by its chapters, and the
    segment reader that cleaned at every display is gone. A text with no
    chapters of its own gets them at the move (engine/texts-move.js), and
    the move tidies it first by this same rule, with the saved record. */
@@ -897,7 +897,7 @@ async function storedTop(needles = []) {
     if (!segs) {
       segs = await new Promise((res) => {
         let req;
-        /* Since release 483 the body is one copy, its chapters of
+        /* Since release 486 the body is one copy, its chapters of
            paragraphs, in the database "tt-texts" (engine/texts-db.js). */
         try { req = indexedDB.open("tt-texts"); } catch { res(null); return; }
         req.onerror = req.onblocked = () => res(null);

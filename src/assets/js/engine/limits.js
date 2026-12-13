@@ -114,7 +114,7 @@ export const WORKS_SHORT_CAP = 300;
 export const WORK_CHAPTERS_CAP = 1000;
 
 /* The speed-by-chapter sums of the texts of a person's own
-   (engine/text-stats.js, release 484), across them all, the oldest last
+   (engine/text-stats.js, release 487), across them all, the oldest last
    day going first. A chapter's record is about 75 characters, so the
    cap is about 225,000 characters on this device. The totals of a text
    itself (about 100 characters) need no cap: one for each text, and
@@ -122,7 +122,7 @@ export const WORK_CHAPTERS_CAP = 1000;
 export const TEXT_CHAPTERS_CAP = 3000;
 
 /* The words a person missed in a text of their own, kept for each text
-   (engine/text-stats.js, textMissed; release 488), on this device only.
+   (engine/text-stats.js, textMissed; release 491), on this device only.
    At most TEXT_MISSED_PER_TEXT words for a text and TEXT_MISSED_TOTAL
    across all the texts: the least missed go first, and of those the
    oldest. A word is about 40 characters, so the total is about 120,000
@@ -133,13 +133,13 @@ export const TEXT_MISSED_TOTAL = 3000;
 export const HARD_WORDS_MIN = 5;
 export const HARD_WORDS_DRILL = 20;
 
-/* How long a run of a text's own words lasts as a passage (release 488),
+/* How long a run of a text's own words lasts as a passage (release 491),
    and how many characters it is cut from: enough for a minute at 300 wpm. */
 export const PASSAGE_SECONDS = 60;
 export const PASSAGE_CHARS = 2000;
 
 /* How long a text a person has removed is kept in this browser before it
-   is deleted for good (engine/custom-text.js, purgeRemoved; release 485).
+   is deleted for good (engine/custom-text.js, purgeRemoved; release 488).
    Thirty days, from plans/your-texts.md ("Edit, remove, export"). One
    number, for the engine that deletes, the page that says when, and the
    gate. */

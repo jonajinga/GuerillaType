@@ -102,7 +102,7 @@ const goAdd = async (p) => { if (!onPath(p, "/texts/add/")) await openAdd(p, B);
 const goList = async (p) => { if (!onPath(p, "/texts/")) await openTexts(p, B); };
 const savePaste = async (p, title, text) => { await addText(p, B, { title, text }); };
 const records = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]"));
-/* The words of every text, as the text database keeps them (since release 483): { id: { id, chapters } }. */
+/* The words of every text, as the text database keeps them (since release 486): { id: { id, chapters } }. */
 const bodies = (p) => p.evaluate(() => new Promise((res) => {
   const q = indexedDB.open("tt-texts");
   q.onerror = () => res(null);
@@ -171,7 +171,7 @@ const plain = before.find((x) => x.title === "Plain notes");
 chk(!!book && book.chapCount === 3, "the test book was saved with its three chapters", JSON.stringify(book && book.chapCount));
 requests.length = 0;
 
-/* One text's Export is in More on its own page (release 484). */
+/* One text's Export is in More on its own page (release 487). */
 chk(!(await src.p.locator(`#text-${book.id} button`).count()), "the list's rows have no Export: it is on the text's page");
 await openText(src.p, B, book.id);
 chk(!(await src.p.locator("#tp-export").isVisible()), "the formats are closed until Export is pressed");

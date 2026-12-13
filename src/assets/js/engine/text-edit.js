@@ -96,7 +96,7 @@ const snapshotOf = (p, id) => {
     for (const [k, v] of Object.entries(m || {})) if (k.startsWith(`${id}#`)) out[k] = JSON.parse(JSON.stringify(v));
     return out;
   };
-  /* The per-chapter numbers are kept in three places (release 490): the
+  /* The per-chapter numbers are kept in three places (release 493): the
      live totals, what was folded in from the other devices, and the past. */
   const pastC = p.textPast && p.textPast[id] && p.textPast[id].c ? JSON.parse(JSON.stringify(p.textPast[id].c)) : null;
   return { book: p.bookProgress && p.bookProgress[slug] ? JSON.parse(JSON.stringify(p.bookProgress[slug])) : null, resume, textCh: copy(p.textCh), baseCh: copy(p.sync && p.sync.base && p.sync.base.textCh), pastC };

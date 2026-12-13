@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 492: Edit a chapter at a time (2026-12-13)
+## Release 495: Edit a chapter at a time (2026-12-13)
 
 Placeholder number (order 520); the coordinator renumbers. Editing a text opens the whole text in the add page's box, which holds up to 1,000,000 characters, so a novel could not be edited. A text of chapters is now edited one chapter at a time. No calm ceiling was raised or written (see the measure below).
 
@@ -32,7 +32,7 @@ Placeholder number (order 520); the coordinator renumbers. Editing a text opens 
 - A plain o types ø and O types Ø (`engine/plain-keys.js`, `STROKED`, in `baseLetter`), wherever the plain-letter rule already applies: library modes, lessons, and a text of your own read by chapter. ß and œ stay as they are (two letters each, no one key). `wikipedia/clean.js` `typeableChar` now counts ø as typeable; the gates for it pass. The FAQ sentence on accents says so.
 - A passage and Hard words of a person's own text take the plain letter (`pages/practice-boot.js`: `plainLetters: LIBRARY_MODES.has(state.mode) || !!ownWay()`, the first-key hint, and `plainLetters` handed to the run's character stats, error kinds and run detail so the replay agrees). Found: mode `custom` also covers a library item opened from its own page (`from=quote` and so on, `_customMeta.kind`), a text's word test (`cm=1`) and a lesson's text, so the rule keys on `ownWay()` (`cm=p` and `cm=h`) and not on the mode; the word test, word lists, lessons and drills keep their present rule. Gate: `check-text-kinds` B2 (ø to o) and new B3 (passage and Hard words, in both builds: é, ñ, ü, ç and ø by their plain letters and by the exact letters, ß not by s, the word test unchanged).
 
-## Release 491: Hard texts read true (2026-12-12)
+## Release 494: Hard texts read true (2026-12-12)
 
 Fixes from the hard test of Your texts (nine items). The page's own words change only where a sentence had to stay true: the guide's Your texts page (the place after an edit, the cleanup of pasted scans) and the cleanup panel's lead. No calm ceiling was raised.
 
@@ -47,7 +47,7 @@ Fixes from the hard test of Your texts (nine items). The page's own words change
 - PDF title (`engine/import-parsers.js`, `pdfTitleOf`): a title that is an address or the program's placeholder is ignored. The preview's word count and the stored words split on spaces differ by 0.2% on the novel: the count is of letters and numbers (`countWords`, also used by the card), so "word—word" is two words and a bare dash is none; both are right by their own rule, and nothing changed.
 - Gates: `check-text-kinds` (code kept, kinds, edits in code and verse, accents), `check-text-edit` (the place, the guide), `check-texts-export` (round trip), `check-your-texts-import` (clutter, ligatures, markup, PDF title), `check-ocr-cleanup` (the footnote line), `check-import-whitespace` (markup only for markup), `check-resume-spot` (C3, two visits).
 
-## Release 490: Accounts keep the whole text (2026-12-12)
+## Release 493: Accounts keep the whole text (2026-12-12)
 
 Release 11 of plans/your-texts.md (findings 19 to 22). Placeholder number, set at ship. Accounts build only: with accounts off no page changes (every new sentence sits inside `{% if site.accounts.enabled %}`, and the numbers in the guide and the privacy page come from `src/_data/textCaps.js`, which reads the constants). **The account service needs code only: no migration, no setting. Deploy the service first, then the site** (see "Order", below).
 
@@ -59,9 +59,9 @@ Release 11 of plans/your-texts.md (findings 19 to 22). Placeholder number, set a
 - Copy. The privacy page and the guide say exactly how a synced text is kept (finding 21): stored by the account service, compressed; not locked with a key only the person holds, so the service could read it; no other visitor can open it; used for nothing else; deleted when the text is deleted for good or the account is. The notes agree with the code (finding 22): `TODO.md`, `plans/boards.md` and `notes/reading-features-plan.md` said highlights on one's own texts sync, or never leave the device; the truth (`highlights/fold.js`, held by `check-sync-e2e`) is that they go with the profile while the text itself is in the account, and never leave for a text kept on this device only.
 - Order. The service first: with the page first, the page uses the old caps until the service states its own, and loses nothing. With the service first, an older page keeps its own caps; a text over them, put in the account by a newer device, is fetched by the older one and leaves the account again (41c.3), and the newer device sends it again on its next cycle (the `left` rule above).
 - Tests and gates: new `texts-account` (node: two or three browsers against an imitation of the routes, with an in-memory IndexedDB; sections A to E); `sync-merge` has the three laws for the text totals; `check-texts-remove-sync` is rewritten for the new removal; `share-copy` pins the new sentences; the service's `keep.test.ts` holds the caps, the manifest's caps and the byte bounds. `check-sync-e2e` has the new caps in its expectations (unrun in this container: it starts `wrangler dev`).
-- What's new: `src/changelog/release-490.md`.
+- What's new: `src/changelog/release-493.md`.
 
-## Release 489: Verse, code and lists (2026-12-12)
+## Release 492: Verse, code and lists (2026-12-12)
 
 Release 10 of plans/your-texts.md. Placeholder number, set at ship. The kind of a text: prose, verse, code or a list. The account service is untouched (workers/ and functions/); the one change under `sync/` is that `kind` is a field of a text's record (`TEXT_FIELDS`, and where `keep.js` validates, copies and carries it).
 
@@ -72,9 +72,9 @@ Release 10 of plans/your-texts.md. Placeholder number, set at ship. The kind of 
 - Add a text: a Kind pop-up (`pages/texts-menus.js`, as the order and folder pop-ups) in the preview, with one line under it; the preview follows the kind; an edit opens in the text's own kind, and a change of kind alone is an edit of the record. The text's page has one short fact, "Kind: Verse".
 - Sync: `kind` is in `TEXT_FIELDS`, validated in `cleanText`, copied when the account's record is the later one and when a text is first pulled. Texts export and read back with `kind` (`RECORD_FIELDS`, `checkEntry`).
 - Gates: new `text-kinds` (node half and browser half; in `BOTH_BUILDS`); `text-edit-sync` has section G.
-- What's new: `src/changelog/release-489.md`.
+- What's new: `src/changelog/release-492.md`.
 
-## Release 488: Ways to type (2026-12-12)
+## Release 491: Ways to type (2026-12-12)
 
 Release 9 of plans/your-texts.md (finding 7). Placeholder number, set at ship. A passage, Hard words, the word test in plain words, and how much at a time, on a text's page. The account service is untouched (workers/ and functions/); `toBlob` and `ADDITIVE` are as they were.
 
@@ -86,7 +86,7 @@ Release 9 of plans/your-texts.md (finding 7). Placeholder number, set at ship. A
 - `scripts/check-text-ways.mjs` (new gate, `npm run text-ways`), and the gates the move of the word test and the new words touch (`custom-card`, `test-config`, `custom-storage-branches`, `text-page`, `book-stats`, `analytics-privacy`).
 - Calm: one ceiling rises, `texts-text-seeded` (a text's page with a text in it), for the new section of about 60 words. At 390 px, words 146 to 206 and screens 2.7 to 3.2; at 1440 px, words 167 to 227 and screens 1.9 to 2.3 (with accounts: words 148 to 208 and 176 to 236, screens 2.7 to 3.2 and 2 to 2.3). `first` and `small` are as they were, and no other ceiling moves. Approved on December 12, 2026, under the owner's standing authority of December 9, 2026, for the Ways to type section and nothing else.
 
-## Release 487: Edit and duplicate (2026-12-12)
+## Release 490: Edit and duplicate (2026-12-12)
 
 Release 8 of plans/your-texts.md (findings 13 and 16). Placeholder number, set at ship. Edit and Duplicate in More on a text's page. Nothing about the account service changes (workers/ and functions/ are untouched; `toBlob` and `ADDITIVE` are as they were).
 
@@ -99,10 +99,10 @@ Release 8 of plans/your-texts.md (findings 13 and 16). Placeholder number, set a
 - `scripts/check-text-edit.mjs` (new gate, `npm run text-edit`), `scripts/check-text-edit-sync.mjs` (new, `npm run text-edit-sync`, with `scripts/lib/fake-idb.mjs`, a small stand-in for IndexedDB for node), and a calm entry for the edit page (`texts-edit`).
 - `src/_includes/partials/guide/your-texts.md`: Edit, the place, highlights and Duplicate.
 
-- A race in the recovery of the list, from release 483, is closed (`engine/texts-move.js`, `recoverList`): it saw that the list was not there, read the database, and wrote the list without looking again, so a list written in between (a text added in another tab) could be written over in another order. It looks again at the last moment. `text-edit` section H caught it with six browsers running.
+- A race in the recovery of the list, from release 486, is closed (`engine/texts-move.js`, `recoverList`): it saw that the list was not there, read the database, and wrote the list without looking again, so a list written in between (a text added in another tab) could be written over in another order. It looks again at the last moment. `text-edit` section H caught it with six browsers running.
 - `text-edit-sync` takes its times from the clock, an hour apart and ahead of it. With fixed times of day it passed only until that hour had gone by, since the later record wins.
 
-## Release 486: Find and file (2026-12-12)
+## Release 489: Find and file (2026-12-12)
 
 Release 7 of plans/your-texts.md (finding 12). Placeholder number, set at ship. Search, the order and folders on Your texts. The page is as quiet as before for a person with fewer than four texts and no folder. Nothing about the account service changes.
 
@@ -114,7 +114,7 @@ Release 7 of plans/your-texts.md (finding 12). Placeholder number, set at ship. 
 - `scripts/check-texts-organize.mjs` (new gate, `npm run texts-organize`), and the sync node check gains a section for a text with a folder.
 - `plans/copy.md`: "folder" in the glossary.
 
-## Release 485: Remove and put back (2026-12-12)
+## Release 488: Remove and put back (2026-12-12)
 
 Release 6 of plans/your-texts.md (finding 14). Placeholder number, set at ship. Delete asked for a typed word and could not be undone; Remove can be, for 30 days. Nothing about the account service changes.
 
@@ -129,7 +129,7 @@ Release 6 of plans/your-texts.md (finding 14). Placeholder number, set at ship. 
 - Guide (Your texts): More lists Remove; a paragraph says Remove, Undo, the 30 days, Removed texts, Put back, Delete and room; the accounts sentence is inside `{% if site.accounts.enabled %}`. `plans/copy.md` glossary: remove (a text, kept 30 days), delete (for good), and a new entry, put back.
 - Gates: new `texts-remove` (`scripts/check-texts-remove.mjs`; sections A to R: Remove asks nothing, Undo, the message and the next action, the view and its dates, Put back, Delete for good in both databases with the place and the numbers, thirty days at 31 and 29, the sweep, a cleared list, Export all and a backup with the id, room, the sample, a refused write, no database, the keyboard, 390 px, no request or event naming the text, and the guide in each build; registered in `package.json`, `scripts/lib/gate-timings.json` and, as it differs by build, `BOTH_BUILDS` in `release-check.mjs`) and `texts-remove-sync` (`scripts/check-texts-remove-sync.mjs`, node only: the real `keep.js` and `custom-text.js` against an in-memory account with two devices, proving remove, sync, put back, sync; no existing node gate ran `keep.js`, since only `sync-e2e` does and it needs the Worker). Brought up to date: `custom-card` (B, D), `custom-chapters` (L), `custom-sample`, `custom-storage-branches` (a refused removal; the wipe takes a removed text), `text-page` (I), `texts-move` (L, recoverList), `storage-migrations` (the key survives), `analytics-privacy` (K). `calm` gains `texts-removed` (the view with two texts in it), seeded by `removed`; the ceilings of every other page are unchanged.
 
-## Release 484: A page for each text (2026-12-12)
+## Release 487: A page for each text (2026-12-12)
 
 Release 5 of plans/your-texts.md (findings 17 and 18). Placeholder number, set at ship. No stored text changes shape. The profile gains three fields that stay on the device: `textStats`, `textCh` and `textStatsAt`.
 
@@ -147,7 +147,7 @@ Release 5 of plans/your-texts.md (findings 17 and 18). Placeholder number, set a
 - One way back. The pages under Your texts (`/texts/add/` since release 482, and `/texts/text/`) drew the site's breadcrumb, "Your texts", above their own link of the same words. `_data/navigation.js` lists `/texts/` in `OWN_WAY_BACK`, as Settings is, so `parentOf` gives them no breadcrumb and no BreadcrumbList; `check-menu-coverage` section I says the same. The calm ceilings of `texts-add`, `texts-text` and `texts-text-seeded` went down by the two words and the one control (for `/texts/add/` at 390 with accounts off: words 94 to 92, first 14 to 13, screens 2.1 to 2).
 - The guide's Your texts describes the row as a link and the page; "Choose part" is gone from it.
 
-## Release 483: One place in each of your texts (2026-12-12)
+## Release 486: One place in each of your texts (2026-12-12)
 
 Release 4 of plans/your-texts.md (findings 8 to 11 and 29). Placeholder number, set at ship.
 

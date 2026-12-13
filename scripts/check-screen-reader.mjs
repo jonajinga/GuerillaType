@@ -45,7 +45,7 @@
         and out of reach, and the card's Edit is a named link.
      R. Short counts: every visible "4/15" has its words, "4 of 15",
         for a screen reader.
-     T. A text's own page (release 484): one heading, a named More that
+     T. A text's own page (release 487): one heading, a named More that
         says it opens, a named switch with its line, progress bars with
         names and values, the numbers with their tooltips in words, the
         place as "4 of 15", and a check that says Typed.

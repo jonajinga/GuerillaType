@@ -9,7 +9,7 @@
    characters, its spaces trimmed and collapsed, and no two names are the
    same ignoring case.
 
-   Folders go with the account (release 490). The record's `folder` is one
+   Folders go with the account (release 493). The record's `folder` is one
    of the fields the account takes (sync/keep.js, TEXT_FIELDS), so a
    change of folder sets the record's time (`at`) and tells the account;
    the later record wins, as a title does. The list of folders is folded

@@ -11,7 +11,7 @@
    section stays hidden for someone who has never typed the work.
 
    The same cards and the same chart serve a text of your own, on its
-   page (pages/text-page.js, release 484): it hands in the totals of
+   page (pages/text-page.js, release 487): it hands in the totals of
    engine/text-stats.js, which have the same shape, and draws its own
    four cards with workCard and the chart with drawSpeedByChapter.
 

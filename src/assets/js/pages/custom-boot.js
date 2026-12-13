@@ -9,7 +9,7 @@
    /texts/add/); your word lists are the other view of this page
    (pages/word-lists-ui.js).
 
-   A text has one place (release 483): where the reader stopped, which
+   A text has one place (release 486): where the reader stopped, which
    the practice page keeps in the profile. Where you left off goes
    there, and a part is one paragraph. */
 
@@ -59,7 +59,7 @@ const viewRemoved = $("#view-removed");
 const viewsBar = $("#texts-views");
 const viewRadios = [...document.querySelectorAll('input[name="texts-view"]')];
 const WORD_LISTS_HASH = /^#(word-lists|word-lists-title|wl-[\w-]*)$/;
-/* Removed texts (release 485) is a third view, reached by its link under
+/* Removed texts (release 488) is a third view, reached by its link under
    the list, at #removed. */
 const REMOVED_HASH = /^#removed$/;
 const viewOfHash = () => (REMOVED_HASH.test(location.hash || "") ? "removed" : WORD_LISTS_HASH.test(location.hash || "") ? "word-lists" : "texts");
@@ -257,7 +257,7 @@ const listSig = (saved, here) => JSON.stringify([saved.map((it) => [it.id, it.ti
 window.addEventListener("gt:synced", () => {
   if (listSig(listSaved(), deviceOnlyTexts()) === drawnSig) return;
   render();
-  /* A text removed or put back on another device (release 490) changes
+  /* A text removed or put back on another device (release 493) changes
      the removed list too, which may be what is on show. */
   if (viewOfHash() === "removed") paintRemoved();
 });
@@ -319,7 +319,7 @@ if (exportAllBtn) exportAllBtn.addEventListener("click", async () => {
   }
 });
 
-/* ── Removed texts (release 485) ────────────────────────────────
+/* ── Removed texts (release 488) ────────────────────────────────
    A text removed from its page is kept 30 days in this browser
    (engine/custom-text.js, removeSaved). The view lists each with its
    words and two dates, and two buttons: Put back, and Delete, which asks
@@ -768,7 +768,7 @@ function render() {
 
 /* The old addresses of a text's pickers, /texts/#chapters-<id> and
    /texts/#pick-<id> (the practice page's links back to this page before
-   release 484, and any a person kept), go on to the text's page, where
+   release 487, and any a person kept), go on to the text's page, where
    Contents is. */
 function oldHashGoes() {
   const m = /^#(?:pick|chapters)-(.+)$/.exec(location.hash || "");
@@ -799,7 +799,7 @@ function oldHashGoes() {
   /* Sent here by Remove on a text's page: say so, with Undo. */
   const removedId = takeRemoval();
   if (removedId) { const rec = listRemoved().find((x) => x.id === removedId); if (rec) showNote(rec); }
-  /* Texts saved before release 483 move to where texts are kept now, one
+  /* Texts saved before release 486 move to where texts are kept now, one
      after another behind the list; the list is drawn once more if any
      moved, for the counts a part is. */
   try {

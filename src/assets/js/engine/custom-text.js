@@ -682,7 +682,7 @@ export function listSaved() {
   return read(KEY_CUSTOM, []);
 }
 
-/* The texts a person has removed and may put back (release 485), newest
+/* The texts a person has removed and may put back (release 488), newest
    removal first: the same records as the list, each with `removedAt`
    (when) and `removedFrom` (its place on the list). They are not on the
    list, so every reader of the list leaves them out. An entry whose id
@@ -820,7 +820,7 @@ export async function sweepOwnerless(now = Date.now()) {
   let ids2 = [];
   try { ids2 = await textsDb.listDocIds(); } catch {}
   /* A removed text is owned too: its words stay until it is deleted for
-     good or put back (release 485). */
+     good or put back (release 488). */
   const owned = new Set([...listSaved(), ...listRemoved()].map((x) => x && x.id));
   const prev = read(KEY_CUSTOM_OWNERLESS, {}) || {};
   const seen = {};
@@ -1271,7 +1271,7 @@ export async function migrateInlineToIdb() {
 /* A run of a text was recorded: note when (`typedAt`, which orders Where
    you left off on Your texts). The place itself is the reader's, the
    profile's bookProgress, and the way is always "chapter"; it is kept
-   only so a copy of the record from before release 483 still reads. A
+   only so a copy of the record from before release 486 still reads. A
    checked write like the rest: false when the browser would not keep it. */
 export function noteTyped(id, by) {
   const list = listSaved();
@@ -1291,7 +1291,7 @@ export const LIMITS = {
 
 export function deleteSaved(id, { remember = true } = {}) {
   /* A text on the list, or one that was removed and is deleted for good
-     now (release 485). Either way it is gone from this browser, with its
+     now (release 488). Either way it is gone from this browser, with its
      words, its place and its numbers. */
   const live = getSaved(id);
   const removed = live ? null : listRemoved().find((x) => x.id === id) || null;
@@ -1314,7 +1314,7 @@ export function deleteSaved(id, { remember = true } = {}) {
   if (idbSupported()) { idbDelete(id).catch(() => {}); textsDb.deleteText(id).catch(() => {}); }
   /* A text in an account leaves a record of the delete, so it is deleted
      on the account's other devices too (sync/keep-marks.js), and its words
-     leave the account. A text removed before release 490 left that record
+     leave the account. A text removed before release 493 left that record
      when it was removed, and has no other. */
   noteGone("t", id);
   /* The chapter reader's progress is not on the record. It lives on the
@@ -1357,7 +1357,7 @@ function inAccount(id) {
    before `now`. */
 const laterThan = (was, now) => new Date(Math.max(now, (Date.parse(was) || 0) + 1)).toISOString();
 
-/* ── Remove and put back (release 485; plans/your-texts.md, "Edit,
+/* ── Remove and put back (release 488; plans/your-texts.md, "Edit,
    remove, export") ────────────────────────────────────────────────
    Remove takes a text off the list at once and keeps it, so it can be
    put back (Undo, or Removed texts) for REMOVED_KEEP_DAYS days. What
@@ -1369,12 +1369,12 @@ const laterThan = (was, now) => new Date(Math.max(now, (Date.parse(was) || 0) + 
 
    Its place (the profile's bookProgress), its numbers and its lesson
    results are not touched: they go only when the text is deleted for
-   good (deleteSaved). With an account (release 490), the text stays in it,
+   good (deleteSaved). With an account (release 493), the text stays in it,
    marked removed with the time, for its 30 days: its other devices move
    it to their own Removed texts, Put back on any of them takes it back
    on all, and deleting it for good, or the end of the 30 days, takes its
    words out of the account (sync/keep.js). An account's note that the
-   text was deleted here, left by a removal before release 490, is
+   text was deleted here, left by a removal before release 493, is
    honored as it was (see restoreSaved).
 
    Every write is checked. The removed list is written first and the list
@@ -1403,7 +1403,7 @@ export function removeSaved(id, now = Date.now()) {
   }
   // The copy beside the words keeps the time too, so a cleared list cannot bring a removed text back (texts-move.js, recoverList).
   if (item.v === 2 && idbSupported()) textsDb.putRecord(rec).catch(() => {});
-  /* A text in an account stays there while it is removed (release 490),
+  /* A text in an account stays there while it is removed (release 493),
      marked with when it was removed, so the account's other devices move
      it to their own Removed texts and a Put back anywhere takes it back
      everywhere. Nothing is deleted until it is deleted for good. */
@@ -1495,7 +1495,7 @@ export function purgeRemoved(now = Date.now()) {
   return n;
 }
 
-/* Start a text over (release 483): clear its one place, the marks of
+/* Start a text over (release 486): clear its one place, the marks of
    what was typed and the spot left part way in a page, so it opens at
    the beginning with nothing typed. The text itself, its title and its
    place on the list are not touched. A note of the reset goes with the
@@ -1655,7 +1655,7 @@ export function buildPlayText(segments, play, rng = Math.random) {
   return { text: out.join(" "), words: pool.length, timeSec: cfg.limit.kind === "time" ? cfg.limit.n : 0, error: null };
 }
 
-/* ── How much at a time (release 488) ─────────────────────────────
+/* ── How much at a time (release 491) ─────────────────────────────
    What one run of a text is: a page (six paragraphs, the default), a
    chapter, or a part (one paragraph). It is a setting of the text, kept on
    its record as `pace` (nothing is stored for a page, the default), and it
