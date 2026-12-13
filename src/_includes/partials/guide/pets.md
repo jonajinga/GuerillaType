@@ -18,7 +18,7 @@ Each pet has a home that suits it: a bed, a tank, a hammock, a perch, a box, a s
 
 ### How to dress a pet
 
-Press the pet's bed in your room, or its row in List view, to open **Your pet**. There you can choose:
+Press the pet's bed in your room, then **Your pet**, or press the **Your pet** row in List view. There you can choose:
 
 - its name, from a list of {{ quartersGuide.pets.namesCount }};
 - its coat, such as plain, spotted or striped;

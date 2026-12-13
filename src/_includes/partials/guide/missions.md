@@ -13,7 +13,7 @@
 
 ### How a mission is chosen
 
-Until November 29, 2026, any one task completed a mission; those missions still count, and coins a mission already earned stay yours. The date chooses each mission, so everyone has the same one on the same day, and no two days of a week have the same daily mission.
+A mission for a day before November 29, 2026, a week before the week of November 23, or a month before November 2026 was done by any one task; those missions still count, and coins a mission already earned stay yours. The date chooses each mission, so everyone has the same one on the same day, and no two days of a week have the same daily mission.
 
 ### What the tasks ask for
 
@@ -30,7 +30,7 @@ A few tasks measure you against yourself, so they are as hard for a beginner as 
 
 ### Swapping a mission
 
-Each mission has a second one, chosen by the date as the first is, so everyone has the same pair. Once for each mission, before it is done, you may swap it for the second one: Swap mission, under its tasks on the Missions page, names the second mission and asks before it swaps. The reward stays the same, and a swap cannot be undone.
+Each mission has a second one, chosen by the date as the first is, so everyone has the same pair. Once for each mission, before it is done, you may swap it for the second one: the shuffle button at the mission's heading on the Missions page names the second mission and asks before it swaps. The reward stays the same, and a swap cannot be undone.
 
 ### What a mission earns
 
@@ -50,7 +50,7 @@ Each mission and campaign earns its coins once, shown beside it on the Missions 
 
 Everything you type that is saved counts, as it does for the daily goal: tests, lessons, drills, challenges, books, quotes, poems, your texts and the rounds of the games. Since November 29, 2026, a run counts toward a mission or an achievement when it lasts 15 seconds, types 10 words, or finishes a whole text, such as a quote, an idiom, or a poem. A run that fails a rule is not saved and does not count, and neither does a run flagged as faster than a person types. A day of practice is a day with a run in it; a day of games alone is not one, as with your [streak](/guide/streaks/). The day, week, month and year begin at midnight by your device's clock.
 
-When a run completes a mission, one line on its results card says so, such as "Daily mission done: 4 of 7 days.", with the coins it earns beside it. It links to Missions.
+When a run completes a mission, one line on its results card says so, such as "Weekly mission done." or, for the daily mission, "Tuesday's campaign day done.", with the coins it earns beside it. It links to Missions.
 
 ### Where your missions are counted
 

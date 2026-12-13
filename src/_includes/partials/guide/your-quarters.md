@@ -27,7 +27,8 @@ Each place holds one thing you own, apart from Art, which has [a page of its own
 Some of the room is yours without buying a thing.
 
 - The trophy shelf holds your [achievements](/guide/achievements/), as many as your step has room for: {{ quartersGuide.steps[0].trophies }} in the {{ quartersGuide.steps[0].name }} and {{ quartersGuide.steps[4].trophies }} at {{ quartersGuide.steps[4].name }}.
-- Your picture hangs on the wall from the Hut up, and a calendar marks the days of this month you practiced.
+- A calendar marks the days of this month you practiced, from your first run.
+- Your picture hangs on the wall from the Hut up.
 - From the Hut, your best speeds stand on the shelf beside the trophies, and a ribbon marks your place in the book you are reading.
 - From the Bungalow, a board shows today's mission and how many of its tasks are done.
 - The desk lamp is lit on a day you typed.
