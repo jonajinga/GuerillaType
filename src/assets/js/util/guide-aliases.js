@@ -72,7 +72,9 @@ export const GUIDE_ALIASES = {
   "custom": "your-texts",
   "idioms-and-poems": "quotes-idioms-parables-and-poems",
   /* Stats (release W7): the old section on games and achievements and the one on ribbons lead to the articles that hold them. */
-  "games-and-achievements": "achievements",
+  "games-and-achievements": "achievements-you-earn",
+  /* W7: the Achievements section of the old Stats article is the Achievements article. */
+  "achievements": "achievements-you-earn",
   "ribbons": "ribbons-and-medals",
   "idioms-and-poems": "idioms",
   /* The guide as a wiki (release W5): Quotes, idioms, parables, and poems became four articles. */
