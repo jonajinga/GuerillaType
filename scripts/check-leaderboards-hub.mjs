@@ -231,7 +231,7 @@ console.log("\n## C. The site's source");
   const entry = read("src/changelog/release-202.md");
   chk(/^release: 202$/m.test(entry) && /^order: 224$/m.test(entry) && /^accounts: true$/m.test(entry), "202's entry on What's new is about accounts, order 224");
   const ranked = read("src/ranked.njk"), rb = read("src/assets/js/pages/ranked-boot.js");
-  chk(/id="ranked-test"/.test(ranked) && /id="ranked-length"/.test(ranked) && /id="ranked-pn"/.test(ranked) && /<li class="rk-card ranked__run" id="ranked-\{\{ id \}\}" data-ranked-row="\{\{ id \}\}">/.test(ranked) && ["daily", "weekly", "time-60", "time-15", "words-50", "year"].every((b) => ranked.includes(`card("${b}"`)) && /\{% call card\("choice"/.test(ranked), "Ranked runs: a card per run (release 508), and Another run with the test, length and punctuation");
+  chk(/id="ranked-test"/.test(ranked) && /id="ranked-length"/.test(ranked) && /id="ranked-pn"/.test(ranked) && /<li class="rk-run ranked__run" id="ranked-\{\{ id \}\}" data-ranked-row="\{\{ id \}\}">/.test(ranked) && ["daily", "weekly", "time-60", "time-15", "words-50", "year"].every((b) => ranked.includes(`card("${b}"`)) && /\{% call card\("choice"/.test(ranked), "Ranked runs: a card per run (release 508), and Another run with the test, length and punctuation");
   chk(!/getMyRating/.test(rb) && /lb\.getMine\(\)/.test(rb) && /goalLabel\(me\)/.test(rb) && /out \? "Sign in"/.test(rb), "it asks for the places, and a card's button is named for its goal, Sign in signed out");
 }
 

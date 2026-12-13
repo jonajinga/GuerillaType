@@ -363,7 +363,7 @@ try {
   await ap.goto(B + "/ranked/", { waitUntil: "load" });
   await ap.waitForTimeout(900);
   const rk = await ap.evaluate(() => ({
-    cards: [...document.querySelectorAll(".rk-card [data-ranked-go]")].map((a) => [a.getAttribute("href"), a.textContent.trim()]),
+    cards: [...document.querySelectorAll(".rk-run [data-ranked-go]")].map((a) => [a.getAttribute("href"), a.textContent.trim()]),
     start: (document.querySelector("#ranked-choice [data-ranked-name]") || {}).textContent || "",
     standing: !document.getElementById("ranked-standing"),
     reset: (document.querySelector("[data-ranked-reset]") || {}).textContent || "",
@@ -624,7 +624,7 @@ try {
   /* Every ranked run there is is a choice or a row (release 202; a row
      per run since release 275). */
   const reach = await pa.evaluate(async () => {
-    const seen = new Set([...document.querySelectorAll(".rk-card:not(#ranked-choice) [data-ranked-go]")].map((a) => new URL(a.href).searchParams.get("ranked")));
+    const seen = new Set([...document.querySelectorAll(".rk-run:not(#ranked-choice) [data-ranked-go]")].map((a) => new URL(a.href).searchParams.get("ranked")));
     const t = document.getElementById("ranked-test"), l = document.getElementById("ranked-length"), pn = document.getElementById("ranked-pn");
     const set = (el, v) => { el.value = v; el.dispatchEvent(new Event("change", { bubbles: true })); };
     for (const test of [...t.options].map((o) => o.value)) {

@@ -31,18 +31,18 @@ pageSlug: ranked
   under the cards says the two that keep a run off a board.
 #}
 {%- macro card(id, name, what, href) -%}
-      <li class="rk-card ranked__run" id="ranked-{{ id }}" data-ranked-row="{{ id }}">
-        <div class="rk-card__head"><h2 class="rk-card__title" id="ranked-{{ id }}-name" data-ranked-name>{{ name }}</h2><p class="rk-card__reset" data-ranked-reset hidden></p></div>
-        <p class="rk-card__what" data-ranked-what>{{ what }}</p>
+      <li class="rk-run ranked__run" id="ranked-{{ id }}" data-ranked-row="{{ id }}">
+        <div class="rk-run__head"><h2 class="rk-run__title" id="ranked-{{ id }}-name" data-ranked-name>{{ name }}</h2><p class="rk-run__reset" data-ranked-reset hidden></p></div>
+        <p class="rk-run__what" data-ranked-what>{{ what }}</p>
         {{- caller() if caller }}
-        <dl class="rk-card__figs">
+        <dl class="rk-run__figs">
           <div><dt>Your best</dt><dd data-ranked-best>None yet</dd></div>
           <div><dt>Your place</dt><dd data-ranked-place>Not ranked</dd></div>
         </dl>
-        <p class="rk-card__next" data-ranked-next hidden></p>
-        <div class="rk-card__acts">
-          <a class="btn btn--primary rk-card__go" data-ranked-go href="/practice/?ranked={{ href }}" aria-describedby="ranked-{{ id }}-name">Get ranked</a>
-          <a class="btn rk-card__board" data-ranked-board href="/leaderboards/?board={{ href }}" aria-describedby="ranked-{{ id }}-name">See the board</a>
+        <p class="rk-run__next" data-ranked-next hidden></p>
+        <div class="rk-run__acts">
+          <a class="btn btn--primary rk-run__go" data-ranked-go href="/practice/?ranked={{ href }}" aria-describedby="ranked-{{ id }}-name">Get ranked</a>
+          <a class="btn rk-run__board" data-ranked-board href="/leaderboards/?board={{ href }}" aria-describedby="ranked-{{ id }}-name">See the board</a>
         </div>
       </li>
 {%- endmacro %}
@@ -58,7 +58,7 @@ pageSlug: ranked
     <p class="rk-intro">The server picks the text and replays every keystroke, so every place is true. Each card says what the run is, when its board starts again, and where you stand.</p>
     {#- Signed out, the first button is Sign in, and this line says why. -#}
     <p class="rk-note" id="ranked-signed-out" hidden>A ranked run needs an account.</p>
-    <ul class="rk-cards" id="ranked-cards">
+    <ul class="rk-runs" id="ranked-cards">
       {{ card("daily", "Daily 50 words", "50 words, the same text for everyone today.", "daily") }}
       {{ card("weekly", "Weekly challenge", "One passage for the week, the same for everyone.", "weekly") }}
       {{ card("time-60", "60 seconds", "Fresh words on every run, from the 1,000-word list.", "time-60") }}
@@ -79,6 +79,11 @@ pageSlug: ranked
         <p class="rk-start__note" id="ranked-lang-note" hidden></p>
       {% endcall %}
     </ul>
+    {#- Each card's reset, written before the first paint, so its line
+        has its words and its room at once and nothing moves when the
+        page's script arrives (the same words as lb/reset-text.js; the
+        script writes them again each minute, by the service's clock). -#}
+    <script>(function(){try{var n=Date.now(),D=864e5,day=Math.floor(n/D)*D+D,mon=(Math.floor((n-4*D)/(7*D))+1)*7*D+4*D,yr=Date.UTC(new Date(n).getUTCFullYear()+1,0,1);function t(ms){var m=Math.max(1,Math.ceil(ms/6e4)),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return"Resets in "+(d?d+" d "+h+" h":h?h+" h "+m%60+" min":m%60+" min")}var c=document.querySelectorAll("[data-ranked-row]");for(var i=0;i<c.length;i++){var id=c[i].getAttribute("data-ranked-row"),r=c[i].querySelector("[data-ranked-reset]");if(r){r.textContent=t((id==="daily"?day:id==="year"?yr:mon)-n);r.hidden=false}}}catch(e){}})();</script>
     <p class="rk-foot">A run under 95% accuracy, or one ended early, is not posted. Every other run posts itself. Post my runs to the boards, on Account, turns that off.</p>
   </div>
 </div>

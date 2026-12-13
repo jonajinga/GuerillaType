@@ -65,17 +65,19 @@ console.log("\n## A. The source");
   const njk = read("src/ranked.njk");
   const macro = (njk.match(/\{%-? macro card\([^)]*\) ?-?%\}[\s\S]*?\{%-? endmacro/) || [""])[0];
   const calls = [...njk.matchAll(/\{\{ card\("([a-z0-9-]+)"|\{% call card\("([a-z0-9-]+)"/g)].map((m) => m[1] || m[2]);
-  chk(calls.join() === "daily,weekly,time-60,time-15,words-50,year,choice" && /\{% call card\("choice"/.test(njk) && /<ul class="rk-cards" id="ranked-cards">/.test(njk), "seven cards in a list, in order: the Daily, the Weekly challenge, 60 seconds, 15 seconds, 50 words, the Text of the year and Another run", calls.join());
-  chk(/<li class="rk-card ranked__run" id="ranked-\{\{ id \}\}" data-ranked-row="\{\{ id \}\}">/.test(macro) && !/rk-group|rk-standing|rk-row|data-ranked-(group|line|goal|when)\b|\/rating\//.test(njk), "each card is one list item, written the same way by one macro, with no group, no standing line and no row", macro.slice(0, 200));
+  chk(calls.join() === "daily,weekly,time-60,time-15,words-50,year,choice" && /\{% call card\("choice"/.test(njk) && /<ul class="rk-runs" id="ranked-cards">/.test(njk), "seven cards in a list, in order: the Daily, the Weekly challenge, 60 seconds, 15 seconds, 50 words, the Text of the year and Another run", calls.join());
+  chk(/<li class="rk-run ranked__run" id="ranked-\{\{ id \}\}" data-ranked-row="\{\{ id \}\}">/.test(macro) && !/rk-group|rk-standing|rk-row|data-ranked-(group|line|goal|when)\b|\/rating\//.test(njk), "each card is one list item, written the same way by one macro, with no group, no standing line and no row", macro.slice(0, 200));
   const parts = ["name", "reset", "what", "best", "place", "next", "go", "board"];
   chk(parts.every((x) => (macro.match(new RegExp(`data-ranked-${x}\\b`, "g")) || []).length === 1) && (njk.match(/data-ranked-go\b/g) || []).length === 1 && (njk.match(/data-ranked-board\b/g) || []).length === 1, "the macro writes every card's name, reset, what, best, place, next line, go button and board button", parts.map((x) => `${x}:${(macro.match(new RegExp(`data-ranked-${x}\\b`, "g")) || []).length}`).join(" "));
-  chk(/<h2 class="rk-card__title" id="ranked-\{\{ id \}\}-name" data-ranked-name>/.test(macro) && /<a class="btn btn--primary rk-card__go" data-ranked-go href="[^"]*" aria-describedby="ranked-\{\{ id \}\}-name">/.test(macro) && /<a class="btn rk-card__board" data-ranked-board href="\/leaderboards\/\?board=\{\{ href \}\}" aria-describedby="ranked-\{\{ id \}\}-name">See the board<\/a>/.test(macro), "the name is a heading, and both buttons say which card they belong to");
+  chk(/<h2 class="rk-run__title" id="ranked-\{\{ id \}\}-name" data-ranked-name>/.test(macro) && /<a class="btn btn--primary rk-run__go" data-ranked-go href="[^"]*" aria-describedby="ranked-\{\{ id \}\}-name">/.test(macro) && /<a class="btn rk-run__board" data-ranked-board href="\/leaderboards\/\?board=\{\{ href \}\}" aria-describedby="ranked-\{\{ id \}\}-name">See the board<\/a>/.test(macro), "the name is a heading, and both buttons say which card they belong to");
   chk(/<a class="info-btn" href="\/guide\/accounts\/#ranked-runs" aria-label="How ranked runs work">\{% inlineSvg "info" %\}<\/a>/.test(njk), "the rules are behind the information button");
   chk(/<p class="rk-intro">The server picks the text and replays every keystroke, so every place is true\./.test(njk) && /<p class="rk-foot">A run under 95% accuracy, or one ended early, is not posted\./.test(njk), "a paragraph says what a ranked run is, and the line under the cards says what keeps a run off a board");
   const css = read("src/assets/css/partials/pages/leaderboards.css");
-  const rules = css.split("\n").filter((l) => /^(@media[^{]*\{)?\.rk-(card|cards)/.test(l));
+  const rules = css.split("\n").filter((l) => /^(@media[^{]*\{)?\.rk-(run|runs)/.test(l));
   chk(rules.length >= 10 && !rules.some((l) => /white-space:nowrap|text-overflow|overflow:(hidden|clip)|-webkit-line-clamp/.test(l)), "no rule of a card keeps its text to one line or cuts it", rules.filter((l) => /nowrap|text-overflow|overflow:(hidden|clip)|line-clamp/.test(l)).join(" | "));
-  chk(/\.rk-card__acts \.btn\{min-height:48px/.test(css), "a card's buttons are at least 48 px tall");
+  chk(/\.rk-run__acts \.btn\{min-height:48px/.test(css), "a card's buttons are at least 48 px tall");
+  /* Nothing moves when the script and the service answer (check-first-second, E). */
+  chk(/\.rk-run__next\{min-height:2lh\}/.test(css) && /\.rk-run__next\[hidden\]\{display:block;visibility:hidden\}/.test(css) && /<script>\(function\(\)\{try\{var n=Date\.now\(\)[^<]*data-ranked-reset[^<]*<\/script>/.test(njk), "the next line keeps its two lines from the first paint, and each reset is written before the first paint");
   const boot = read("src/assets/js/pages/ranked-boot.js");
   chk(/s\.rb !== board/.test(boot) && /periodOf\(win, at\) !== period/.test(boot), "the result is your best saved run on the card's board in its period");
   chk(/mine\.got\[b\]\.period === period/.test(boot), "the place is the service's, only for this period");
@@ -255,7 +257,7 @@ if (B && built && API) {
   const measure = (p) => p.evaluate(() => {
     const root = document.querySelector(".ranked");
     const bad = [];
-    const box = (el) => el.closest(".glist__row, .rk-card, .page-title") || root;
+    const box = (el) => el.closest(".glist__row, .rk-run, .page-title") || root;
     for (const el of root.querySelectorAll("*")) {
       if (el.closest("[hidden]") || el.tagName === "SELECT" || el.tagName === "OPTION" || el.closest("svg")) continue;
       const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
@@ -281,10 +283,10 @@ if (B && built && API) {
       const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.3;
       return range.getBoundingClientRect().height < lh * 1.5;
     };
-    const cards = [...document.querySelectorAll(".rk-card")].map((a) => {
+    const cards = [...document.querySelectorAll(".rk-run")].map((a) => {
       const r = a.getBoundingClientRect();
-      const parts = [...a.querySelectorAll("[data-ranked-name], [data-ranked-reset]:not([hidden]), [data-ranked-what], [data-ranked-best], [data-ranked-place], [data-ranked-next]:not([hidden]), [data-ranked-go], [data-ranked-board], .rk-card__figs")];
-      const btns = [...a.querySelectorAll(".rk-card__acts .btn")];
+      const parts = [...a.querySelectorAll("[data-ranked-name], [data-ranked-reset]:not([hidden]), [data-ranked-what], [data-ranked-best], [data-ranked-place], [data-ranked-next]:not([hidden]), [data-ranked-go], [data-ranked-board], .rk-run__figs")];
+      const btns = [...a.querySelectorAll(".rk-run__acts .btn")];
       return {
         id: a.dataset.rankedRow, top: Math.round(r.top + scrollY), left: Math.round(r.left),
         inside: parts.every((n) => within(n, r)),
