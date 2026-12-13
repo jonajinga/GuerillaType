@@ -487,3 +487,9 @@ The owner, going to bed: "make all desicions for me and get al releases live!" I
 - The whole release check of task/train-460 (460 to 469) ran 420 gate runs: 395 passed, 17 flaky but passed alone, 8 failed. Fixed in source: the anchors (old /you/depot/ links in two guide parts and two guide maps), motion (the verdict badge now uses --t-enter and --ease-spring), and changelog (release fields after renumbering). board needs the rebuilt seeds. guide-media needs the Lessons phone pictures remade (466 added an arrow after Drills); I remake them with guide-shots --stale after the rebuild.
 - Approved raise: /everything/site/ words by one in each build and width, because 461 renamed an article to "Who it is for".
 - Next trains in order: 470 polish-5, then Your texts 4 to 11c, then Coach 480 to 482 (renumbered; Worker deploy with the site), then guide W4.
+
+### December 13, 03:50 UTC
+
+- Train 460 to 469: the seeds and the four Lessons guide pictures are committed on task/train-460; a rebuild reruns guide-media, board, guide and anchors in both builds. Then the Worker deploy and main.
+- Train 470 to 498 is merged and pushed on task/train-470 (worktree /home/user/gt-next): Shop A to F 470 to 475, duels and live races 476 to 484 (478 is the switched-off race room, no entry), polish 485, Your texts 486 to 495, Coach 496 to 498. Migrations 0092 to 0094 and the RACE_ROOM Durable Object come with it. Worker tests pass. Needs both builds and the whole release check; watch depot, pay-book, keyboards, texts-*, custom-*, live, open-duels, screen-reader, sync-merge and shared-test.
+- Guide W4 (task/guide-w4, 19540b639) ships next as 499, order 527. Your texts release 12 follows.
