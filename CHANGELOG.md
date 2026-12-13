@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 514: Your rank marks your XP (2026-12-13)
+
+The owner, December 13, 2026: use the person's current rank as XP's mark on the results card, as coins, service and achievements have theirs. XP sets the level and a rank is a band of levels, so the insignia belongs to XP and grows with the person. fx/coin-line.js draws the kept rank's insignia (social/rank-tag.js, ownRankNo; the Recruit's before a first rank) in place of the brass compass, in the earned line and in the Earned section's XP row. The compass template is gone from the page and from /data/results-marks.json.
+
 ## Release 513: Read a scanned PDF (2026-12-13)
 
 Placeholder number (order 532); the coordinator renumbers. Finding 31 and decision 12 of plans/your-texts.md: a PDF that holds only pictures of pages is read, in English, by a text reader that runs on the device. No change to workers/api or functions/. No calm ceiling was edited, raised or written (`git status --short scripts/lib/calm` is empty).
