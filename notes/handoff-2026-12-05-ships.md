@@ -477,3 +477,7 @@ The owner, going to bed: "make all desicions for me and get al releases live!" I
 ### December 12, 23:45 UTC
 - task/train-460 complete: 460 Shop speed, 461 guide W3, 462 index in parts, 463 help questions, 464 to 467 polish 1 to 4, 468 one tooltip at a time, 469 Coach C5. Whole release check running (/tmp/train460.log). Worker deploy first (help/index-read.ts, coach/ask.ts). depot G3 may trip under load: rerun alone.
 - Next: polish second pass (task/polish-5, named 474 there; ship as 470); Your texts 4 to 11b (texts-11b 7c900880); Coach 480 (challenge numbers in answers, plan's numbers) and 481 (drill runs marked) approved under the owner's authority; Coach limit (1), weak keys by layout and touch, is left for the owner.
+
+### December 13, 01:45 UTC
+- Train 460 (460 to 469) whole check in its retries. Fixed on the train: the guide linked /you/depot/ and named the Supply Depot (now Shop, /you/shop/); /menu/site/ +1 word in both builds at both widths (461 renamed About to Who it is for), approved under the owner's authority. Rebuild and rerun the failed gates after the check ends.
+- Ready for the next train, in order: polish second pass (task/polish-5 362da220, ship as 470); Your texts 4 to 11c (task/texts-11c 5a46898d; 12, send by file, under way); Coach 480 (task/coach-c6 f6ad3c0bd, Worker), 481 (task/coach-c7 a11a9c231), 482 = C4 (task/coach-c8, building); guide W4 (54 articles, raises approved; standing approval to raise /guide/all/ and /guide/a-z/ for W5 to W10, report after; the terms table in parts when index.json passes 1 MB or at W10).
