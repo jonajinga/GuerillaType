@@ -513,3 +513,12 @@ The owner, going to bed: "make all desicions for me and get al releases live!" I
 - Owner, December 13, on Today's picks T6: "Do what you recommend." Themed days are being built (task/today-t6, placeholder 507). Friends who typed today waits until friends are used more. No home page row, ever.
 - Owner, December 13, About page (task/about-board): build as recommended (home link to everyone, /about/ a landing page, pictures on phones). Comparison table: "Name them, break the rule for this work." The rule against naming other typing sites gets one exception, the About page's comparison table, written into CLAUDE.md and scoped in public-clean like the support exception; facts only from each site's own pages, dated, sources kept in plans/. Placeholder 508. Also on that session: the Stats title clipped at 1024 px. Coach empty-line wording (task/coach-empty-words, owner-asked) merges with the next train.
 - Today T6: owner wants the week's rings under the heading ("Yeah those"); being added to task/today-t6.
+
+### December 13, 13:10 UTC: stopping point (owner near the week's usage limit)
+Owner: "Get done what you can (live and builds) and stop at a good stopping point." Hourly check-ins disabled (trig_012FXC4DwpNfuTAxCaPz6xHX).
+
+To ship train 499 to 506 (task/train-499, tree /home/user/GuerillaType, builds in _site and .cache/release-check/accounts/_site):
+1. Read /tmp/train499b.log (release-check --only rerun of the failed list). Known load flakes: cursor-fit, combinations, quarters-items, support@accounts, depot@accounts, guide-media (900 s timeouts), mode-pages J3 timing, board@accounts (stale mirror seed; main tree's seeds are right). Look at teams@accounts and brackets@accounts if they still fail on retry.
+2. Release 506 (guide W6) changes the account service (help/index-read.ts, guide.ts): deploy the Worker first from workers/api (no migrations), then push task/train-499 to main, tell the Quarters session, watch the deploy with waitdeploy.sh.
+Next train (all built, accepted): Your texts 14b (task/texts-15) and 15 (task/texts-16, upgrade must run), Coach C9 (task/coach-c9), Today T6 with the rings moved (task/today-t6), Coach empty line (task/coach-empty-words). Then About and compare pages (task/about-board, placeholder 508; owner's scope: small table on /about/, /compare/, a page per site, exception written into CLAUDE.md and public-clean), and guide W7 when its session reports.
+Saved for later: the avatar plan. Held: Origins, languages beyond translate-safe, Today friends.
