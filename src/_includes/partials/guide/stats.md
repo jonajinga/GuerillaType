@@ -19,7 +19,7 @@ Under the numbers is a chart of your speed by day, week or month, drawn from zer
 
 ### What Work on next names
 
-**Work on next** names the three keys you most need to practice. They come from your recent typing, about the last 200 presses of each key: keys with the most errors first, then keys slow against the other keys under the same finger. It names only keys that the word list behind **Practice these keys** can give. That button starts [adaptive practice](/guide/adaptive-practice/).
+**Work on next** names up to three keys you most need to practice. The row and its button are left out when no key stands out from your usual. They come from your recent typing, about the last 200 presses of each key: keys with the most errors first, then keys slow against the other keys under the same finger. It names only keys that the word list behind **Practice these keys** can give. That button starts [adaptive practice](/guide/adaptive-practice/). The **Work on next** row itself opens the [Coach](/coach/), which names more of what stands out in your typing.
 
 [Slowest keys](/guide/slowest-keys/) ranks by speed over everything you have typed, so its first keys can differ.
 

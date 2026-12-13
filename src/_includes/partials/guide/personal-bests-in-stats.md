@@ -24,4 +24,4 @@ A run that sets a best says "New personal best" and then what it beat, such as "
 
 ### Where the best speed shows elsewhere
 
-The **Best** figure in [Totals](/guide/stats-totals/) is the fastest of these bests. On the list of reports, the row for Runs and bests says "Best:" and that speed. [History](/guide/run-history/) marks the fastest kept run of each setup.
+The **Best** figure in [Totals](/guide/stats-totals/) is the fastest of these bests, leaving out the ones under **By quote**. On the list of reports, the row for Runs and bests says "Best:" and that speed. [History](/guide/run-history/) marks the fastest kept run of each setup.

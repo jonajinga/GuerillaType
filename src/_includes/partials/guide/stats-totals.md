@@ -11,7 +11,7 @@ Open [Stats](/stats/#totals) and choose **Runs and bests**, under Records. Total
 | Figure | What it counts |
 | --- | --- |
 | **Runs** | The runs you have typed, flagged runs not included. |
-| **Best** | Your fastest test that could set a personal best, in your speed unit. |
+| **Best** | The fastest of your personal bests, in your speed unit. A best for one quote under **By quote** is not counted. |
 | **Accuracy, last 30 runs** | The mean accuracy of your last 30 counted runs, to one decimal. The label says how many when you have fewer. |
 | **Days practiced** | The days on which you typed at least one run. |
 
