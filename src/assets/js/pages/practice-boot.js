@@ -6686,10 +6686,15 @@ function renderResults(r) {
     const again = (tip) => ({ icon: ICONS.repeat, label: "Repeat", tip, attrs: repeatAttrs, repeat: true });
     if (ranked) return fresh("Next test", "Start again, with the same kind of test, length and word list.");
     // A challenge, lesson or drill is what the run is, whatever text it uses.
+    /* Cleared or done, the next one takes the first place and Enter, and
+       Try again or Drill again moves to where Next stood (the owner's
+       request of December 13, 2026). */
+    if (activeChallenge && r._challenge && r._challenge.passed) return { icon: ICONS.next, label: "Next challenge", tip: "Move on to the next challenge in the list.", attrs: `id="tt-next-challenge" type="button" onclick="window.ttAdvance && window.ttAdvance('challenge')"`, cleared: true };
     if (activeChallenge) return fresh("Try again", "Take the same challenge again.");
     if (state.lessonId) {
       return lessonSetsText(state._lesson) ? again("Type this lesson again from the start.") : fresh("New words", "The same lesson again, with new words.");
     }
+    if (state.drillId && r._drill && r._drill.done) return { icon: ICONS.next, label: "Next drill", tip: "Move on to the next drill in the list.", attrs: `id="tt-next-drill" type="button" onclick="window.ttAdvance && window.ttAdvance('drill')"`, cleared: true };
     if (state.drillId) return fresh("Drill again", "The same drill again, in a new order.");
     /* Training (the letters mode; release 24): the next lesson at once. */
     if (state.mode === "letters") return fresh("Next lesson", "The next training lesson, with the focus letter in every word.");
@@ -6864,10 +6869,12 @@ function renderResults(r) {
       if (after != null) row.push(wrap(ICONS.skip, "Next lesson", { tag: "a", attrs: `href="/practice/?lesson=${after}"` }, "Move on to the next lesson in the course."));
       more.push(moreBtn("All lessons", { attrs: `href="/lessons/"` }, "See every lesson available."));
     } else if (state.drillId) {
-      row.push(wrap(ICONS.skip, "Next drill", { attrs: `id="tt-next-drill" type="button" onclick="window.ttAdvance && window.ttAdvance('drill')"` }, "Move on to the next drill in the list."));
+      if (nx.cleared) row.push(wrap(ICONS.repeat, "Drill again", { attrs: restartAttrs }, "The same drill again, in a new order."));
+      else row.push(wrap(ICONS.skip, "Next drill", { attrs: `id="tt-next-drill" type="button" onclick="window.ttAdvance && window.ttAdvance('drill')"` }, "Move on to the next drill in the list."));
       more.push(moreBtn("All drills", { attrs: `href="/drills/"` }, "See every drill available."));
     } else if (activeChallenge) {
-      row.push(wrap(ICONS.skip, "Next challenge", { attrs: `id="tt-next-challenge" type="button" onclick="window.ttAdvance && window.ttAdvance('challenge')"` }, "Move on to the next challenge in the list."));
+      if (nx.cleared) row.push(wrap(ICONS.repeat, "Try again", { attrs: restartAttrs }, "Take the same challenge again."));
+      else row.push(wrap(ICONS.skip, "Next challenge", { attrs: `id="tt-next-challenge" type="button" onclick="window.ttAdvance && window.ttAdvance('challenge')"` }, "Move on to the next challenge in the list."));
       more.push(moreBtn("All challenges", { attrs: `href="/challenges/"` }, "See every challenge available."));
     } else if (!ranked) {
       /* Previous quote, in Details: back through the quotes of this
