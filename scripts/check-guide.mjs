@@ -201,7 +201,7 @@ if (!accounts) {
     /* Fixed questions, and the page that answers each. */
     const QUESTIONS = [
       ["How do I turn off the background picture?", /pref-background|look-settings/],
-      ["Where can I see my slowest keys?", /slowest-keys-in-stats|keyboard-heatmap/],
+      ["Where can I see my slowest keys?", /slowest-keys|keyboard-heatmap/],
       ["How do I start with the lessons as a beginner?", /lessons|where-to-start|quick-start/],
       ["Does the site work offline?", /offline|does-it-work-offline/],
       ["Why is paste blocked in my texts?", /why-is-paste-blocked/],

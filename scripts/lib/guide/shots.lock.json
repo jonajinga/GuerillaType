@@ -10857,6 +10857,106 @@
       }
     }
   },
+  "stats-first-computer-dark": {
+    "file": "stats-first-computer-dark.webp",
+    "width": 1858,
+    "height": 642,
+    "bytes": 10896,
+    "sha": "bb7c8a360ab4ccf8bd6997eed6403785bac88e14820c0151ba3940df10d6ce76",
+    "fp": {
+      "off": {
+        "hash": "8bd503a4352f891e372515a990a14c42f686be1d979183e1d8d4c84ec36c1383",
+        "n": 3,
+        "texts": [
+          "Start a 30-second test",
+          "Type your first test and your stats will"
+        ]
+      },
+      "on": {
+        "hash": "8bd503a4352f891e372515a990a14c42f686be1d979183e1d8d4c84ec36c1383",
+        "n": 3,
+        "texts": [
+          "Start a 30-second test",
+          "Type your first test and your stats will"
+        ]
+      }
+    }
+  },
+  "stats-first-computer-light": {
+    "file": "stats-first-computer-light.webp",
+    "width": 1858,
+    "height": 642,
+    "bytes": 11274,
+    "sha": "2bed87bfd664f66ce9eec4402aa4df7f236c82f4fa0edde58497e3ae16d6966a",
+    "fp": {
+      "off": {
+        "hash": "2b88fe5a2831dfc3f6abc4a8fd27b4e0a70e9b9d6270a0724e4600cc3681664b",
+        "n": 3,
+        "texts": [
+          "Start a 30-second test",
+          "Type your first test and your stats will"
+        ]
+      },
+      "on": {
+        "hash": "2b88fe5a2831dfc3f6abc4a8fd27b4e0a70e9b9d6270a0724e4600cc3681664b",
+        "n": 3,
+        "texts": [
+          "Start a 30-second test",
+          "Type your first test and your stats will"
+        ]
+      }
+    }
+  },
+  "stats-first-phone-dark": {
+    "file": "stats-first-phone-dark.webp",
+    "width": 716,
+    "height": 764,
+    "bytes": 9508,
+    "sha": "e126e2f054c1c465ab24ef3310ac6c6d6ba3572592c97c70f4c552b80b9777fa",
+    "fp": {
+      "off": {
+        "hash": "2f6cc6f7c7c465a17a6ae7fb499f50fda7f6e9af63288bba44f06a8f226aa0ef",
+        "n": 3,
+        "texts": [
+          "Start a 30-second test",
+          "Type your first test and your stats will"
+        ]
+      },
+      "on": {
+        "hash": "2f6cc6f7c7c465a17a6ae7fb499f50fda7f6e9af63288bba44f06a8f226aa0ef",
+        "n": 3,
+        "texts": [
+          "Start a 30-second test",
+          "Type your first test and your stats will"
+        ]
+      }
+    }
+  },
+  "stats-first-phone-light": {
+    "file": "stats-first-phone-light.webp",
+    "width": 716,
+    "height": 764,
+    "bytes": 9844,
+    "sha": "12a77c16b7d4f72681e599c29db208c8d474d69c02e6eeae4a6d6e3220674adb",
+    "fp": {
+      "off": {
+        "hash": "7a74cee1db06934282bebc28eaa90da6bd6e7d0122038dc700293471bdd631f1",
+        "n": 3,
+        "texts": [
+          "Start a 30-second test",
+          "Type your first test and your stats will"
+        ]
+      },
+      "on": {
+        "hash": "7a74cee1db06934282bebc28eaa90da6bd6e7d0122038dc700293471bdd631f1",
+        "n": 3,
+        "texts": [
+          "Start a 30-second test",
+          "Type your first test and your stats will"
+        ]
+      }
+    }
+  },
   "stories-computer-dark": {
     "file": "stories-computer-dark.webp",
     "width": 1382,

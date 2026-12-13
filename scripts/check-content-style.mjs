@@ -490,7 +490,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   const { ctx, p } = await open("/stats/");
   const html = await p.content();
   const text = await p.evaluate(() => document.body.textContent.replace(/\s+/g, " "));
-  chk(/href="?\/guide\/stats\/#keyboard-heatmap/.test(html), "J1 /stats/ links to the guide's account of the heatmap");
+  chk(/href="?\/guide\/keyboard-heatmap\//.test(html), "J1 /stats/ links to the guide's account of the heatmap");
   chk(!/Green keys|Red keys|Gray keys/.test(text), "J1 /stats/ says nothing of Green, Red or Gray keys");
   await ctx.close();
 }

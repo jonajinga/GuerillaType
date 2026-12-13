@@ -22,7 +22,7 @@ Under the heading, a line says which group you are looking at and how many typis
 
 ### What sends your numbers
 
-When you are signed in and your profile syncs, this browser sends a few facts about your profile: the average speed of each of your first five weeks, the achievements you hold, the books you have read to the end, and your five hardest letter pairs. It sends no name, no date, and nothing you typed. It sends nothing while [Count my visits](/settings/privacy/#pref-countVisits) is off, or while your browser asks sites not to track you, and it deletes what it sent before. [Accounts](/guide/accounts/) says what else an account holds.
+When you are signed in and your profile syncs, this browser sends a few facts about your profile: the average speed of each of your first five weeks, the achievements you hold, the books you have read to the end, and your five hardest letter pairs. It sends no name, no date, and nothing you typed. It sends nothing while [Count my visits](/settings/profile-and-data/#pref-countVisits) is off, or while your browser asks sites not to track you, and it deletes what it sent before. [Accounts](/guide/accounts/) says what else an account holds.
 
 ### Using your line
 

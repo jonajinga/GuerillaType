@@ -37,10 +37,16 @@ Under the summary, the reports stand in three groups, and each row shows one fig
 {%- if site.accounts.enabled %}
 | Speed and progress | **People like you** | [People like you](/guide/people-like-you/) |
 {%- endif %}
-| Keys and errors | **Keys and fingers** | [Keyboard heatmap](/guide/keyboard-heatmap/), [Slowest keys](/guide/slowest-keys/), [Fingers](/guide/fingers/) |
-| Keys and errors | **Errors** | [Errors](/guide/errors/), [Keys you mix up](/guide/keys-you-mix-up/) |
-| Keys and errors | **Letters and words** | [Slowest letter pairs](/guide/slowest-letter-pairs/), [Missed words](/guide/missed-words/) |
-| Records | **Runs and bests** | [Personal bests in Stats](/guide/personal-bests-in-stats/), [History](/guide/run-history/), [Totals](/guide/stats-totals/) |
+| Keys and errors | **Keys and fingers** | [Keyboard heatmap](/guide/keyboard-heatmap/) |
+| Keys and errors | **Keys and fingers** | [Slowest keys](/guide/slowest-keys/) |
+| Keys and errors | **Keys and fingers** | [Fingers](/guide/fingers/) |
+| Keys and errors | **Errors** | [Errors](/guide/errors/) |
+| Keys and errors | **Errors** | [Keys you mix up](/guide/keys-you-mix-up/) |
+| Keys and errors | **Letters and words** | [Slowest letter pairs](/guide/slowest-letter-pairs/) |
+| Keys and errors | **Letters and words** | [Missed words](/guide/missed-words/) |
+| Records | **Runs and bests** | [Personal bests in Stats](/guide/personal-bests-in-stats/) |
+| Records | **Runs and bests** | [History](/guide/run-history/) |
+| Records | **Runs and bests** | [Totals](/guide/stats-totals/) |
 | Records | **Library** | [Library report](/guide/library-report/) |
 | Records | **By work** | [By work](/guide/by-work/) |
 | Records | **Games** | [Games report](/guide/games-report/) |
