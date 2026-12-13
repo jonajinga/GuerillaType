@@ -33,6 +33,7 @@ import { runKinds, runQ4, KINDS } from "../error-kinds.js";
 import { readSplits, fatigueOf } from "../endurance-analysis.js";
 import { MODE_NAMES } from "../../stats/mode-names.js";
 import { LAYOUT_LIST } from "../layouts.js";
+import { keyMaps } from "../keys-by.js";
 import { KIND_IDS, AIM_IDS, UNIT_IDS, FINDING_IDS, PRACTICE_IDS, MEASURE_IDS, PER_WPM, AWAY_DAYS, AWAY_RUNS, RETURN_RUNS, LAYOUT_LAST, LAYOUT_SHARE, PHONE_LAST } from "./kinds.js";
 
 const DAY = 86400000;
@@ -137,12 +138,16 @@ export function gather(profile, opts = {}) {
   for (const m of ["quote", "book", "custom"]) textRuns[m] = scoped.filter((s) => s.mode === m).slice(0, WINDOW);
 
   /* Keys. */
-  const perKey = p.perKey && typeof p.perKey === "object" ? p.perKey : {};
+  /* The keys and pairs of the layout and the kind of input the newest run
+     was typed on, from that track (engine/keys-by.js, release 483); the
+     whole profile's table until the track has enough presses to speak. */
+  const maps = keyMaps(p, { layout, touch, script: newest && newest.scr });
+  const perKey = maps.perKey;
   let keyN = 0, keyErr = 0;
   for (const e of Object.values(perKey)) { if (e && typeof e === "object") { keyN += Number(e.n) || 0; keyErr += Math.min(Number(e.n) || 0, Number(e.errors) || 0); } }
   const keysAcc = keyN > 0 ? (1 - keyErr / keyN) * 100 : null;
   const keyRows = weakestKeys(perKey, { layout, max: 8 }).filter((r) => r.n >= KEY_MIN_PRESSES);
-  const pairs = slowPairs(p.perBigram);
+  const pairs = slowPairs(maps.perBigram);
   const pairRows = pairs.rows.filter((r) => r.timed >= PAIR_MIN_TIMED && r.shrunkMs >= PAIR_SLOW * pairs.usual);
   const mixRows = confusionPairs(p.typedInstead, { layout, last: p.typedInsteadDay, today: dayNumber(now) });
   const detail = keyNumbers(p.perCharDetail, p.perKey);
@@ -266,7 +271,7 @@ export function gather(profile, opts = {}) {
     p, now, layout, unit, aim, all, scoped, recent, touch,
     speed, acc, steady, consRuns, speedNow: speed.now, speedRaw: speed.raw,
     runs, days, minutes, since, last: all[0] || null, firstAge, touchShare, length, modes, plainRuns, textRuns,
-    keyRows, keysAcc, pairRows, pairsUsual: pairs.usual, mixRows, pauseRows, ownShare,
+    keyRows, keysAcc, keysScoped: maps.scoped, pairRows, pairsUsual: pairs.usual, mixRows, pauseRows, ownShare,
     counts, mistakeTotal, shares, halves, late, kindRuns: kindRuns.length, fade,
     trend, runsInWeeks, enduro, long, lessons, lettersOpen,
     otherLayout, layoutInfo, away, order,

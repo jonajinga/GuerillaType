@@ -28,6 +28,7 @@ import { isPuzzleMode } from "../puzzles/kinds.js";
 import { normalChoices } from "../puzzles/math.js";
 import { hasMathChoices, mathFromParams, keptMath, toggleOp, mathAddress, mathPill, mathOptionsWord, morseFromParams, morseAddress, morseOptionsWord, padFromParams, padAddress, padPill, padOptionsWord } from "../puzzles/puzzle-bar.js";
 import { isSeqMode, choicesFromParams as seqChoicesFromParams, seqOfMode, modeOfSeq, variantOf, variantWords, pillText, seqAddress } from "../sequences/seq-modes.js";
+import { keyMaps } from "../engine/keys-by.js";
 import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MIN_COUNTED_KEYS } from "../engine/typing-engine.js";
 import { AdaptiveModel } from "../engine/adaptive.js";
 import { setPaused } from "../util/run-state.js";
@@ -3002,7 +3003,15 @@ async function buildText() {
       try {
         words = recipe.list === "lang" ? await drillWords(lay) : recipe.list ? await loadWordlist(recipe.list) : [];
       } catch (e) { console.warn("[drill] list", recipe.list, e); }
-      const text = generatedDrillText(state.drillId, { layout: lay, words, model, picker: (n) => buildPicker(words, model).next(n) });
+      /* A drill on your own keys or pairs reads the keys of this layout
+         and this kind of input (engine/keys-by.js, release 483), as the
+         Coach does, so the drill types the keys the Coach named. */
+      let drillModel = model;
+      if (recipe.family === "yours") {
+        const km = keyMaps(getActive() || profile, { layout: lay, touch: isMobileLike() });
+        if (km.scoped) drillModel = new AdaptiveModel({ perKey: km.perKey, perBigram: km.perBigram }, { layout: lay });
+      }
+      const text = generatedDrillText(state.drillId, { layout: lay, words, model: drillModel, picker: (n) => buildPicker(words, drillModel).next(n) });
       if (lay !== "numpad") {
         const missing = untypeable(text, lay, keyCellFor);
         if (missing.length) {

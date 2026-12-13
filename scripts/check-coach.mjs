@@ -50,6 +50,8 @@ import { planWords } from "../src/assets/js/engine/coach/words.js";
 import { targetFor } from "../src/assets/js/engine/coach/findings.js";
 import { KIND_IDS, AIM_IDS, UNIT_IDS, FINDING_IDS, MEASURE_IDS, NEW_RUNS } from "../src/assets/js/engine/coach/kinds.js";
 import { MODE_IDS, LAYOUT_IDS, TREND_STATES, summarize } from "../src/assets/js/engine/coach/summary.js";
+import { scopedMaps, keyMaps, scopeId, SCOPE_MIN } from "../src/assets/js/engine/keys-by.js";
+import { feedRun, newTrack } from "../src/assets/js/engine/skill.js";
 import { KINDS } from "../src/assets/js/engine/error-kinds.js";
 import { makeHistories, NOW, markers, runRecord } from "./lib/coach/histories.mjs";
 import { counted } from "../src/assets/js/stats/kept-range.js";
@@ -1129,6 +1131,52 @@ console.log("Q. Speed by quarter");
   chk(item({ ...run0, mode: "lesson", q4: [60, 58, 56, 40] }) === undefined && runCoaching({ ...run0, failed: true, q4: [60, 58, 56, 40] }, {}, {}).length === 0, "Q. a lesson's run and a failed run have no item");
   voice("Q. the card's item keeps the voice", [["name", fi.name], ["tip", fi.tip], ["go", fi.go.label], ["label", fi.strong], ["label", fi.rest]]);
   chk(fi.name.length <= 18, "Q. its name is at most 18 characters");
+}
+
+/* ---- R. Weak keys and pairs by layout and by input (release 483) ---- */
+console.log("R. Keys by layout and input");
+{
+  const TEXT = "the quick brown fox jumps over the lazy dog and packs my box with five dozen liquor jugs ";
+  const pressesOf = (weak, slowPair) => {
+    const out = []; let prev = null, k = 0;
+    for (const ch of TEXT.repeat(4)) {
+      const miss = ch === weak && (k++ % 3 === 0);
+      out.push({ prev, ch, ok: !miss, ms: prev && prev + ch === slowPair ? 520 : 200 });
+      prev = ch;
+    }
+    return out;
+  };
+  const trackOf = (weak, slowPair, runs = 6) => {
+    let t = newTrack();
+    for (let i = 0; i < runs; i++) {
+      const keys = pressesOf(weak, slowPair);
+      t = feedRun(t, { keys, seconds: keys.length * 0.2, at: NOW - (runs - i) * 6e5, cons: 80, lang: "en", script: "latn", suspect: false, failed: false, rule: "standard", mods: "" }).track;
+    }
+    return t;
+  };
+  const kb = trackOf("q", "ox"), touch = trackOf("p", "th"), thin = trackOf("z", "la", 1);
+  const prof = { skill: { tracks: { "qwerty|keyboard": kb, "qwerty|touch": touch, "dvorak|keyboard": thin } }, perKey: { x: { n: 300, errors: 150, sumMs: 60000 } }, perBigram: {} };
+  const K = scopedMaps(prof, { layout: "qwerty", touch: false }), T = scopedMaps(prof, { layout: "qwerty", touch: true });
+  chk(K && T && K.id === "qwerty|keyboard" && T.id === "qwerty|touch" && K.presses >= SCOPE_MIN, "R. a track with enough presses is read for its layout and input", K && K.presses);
+  const top = (m) => weakestKeys(m.perKey, { layout: "qwerty", max: 3 }).map((r) => r.ch);
+  chk(top(K)[0] === "q" && !top(K).includes("p") && top(T)[0] === "p" && !top(T).includes("q"), "R. the key missed on the keyboard is weak there, the key missed on the phone is weak there, and neither on the other", JSON.stringify([top(K), top(T)]));
+  chk(Math.abs(K.perKey.q.errors / K.perKey.q.n - 18 / 48) < 0.01 && K.perKey.e.errors === 0, "R. presses and misses are the track's own", JSON.stringify(K.perKey.q));
+  chk(Math.abs(K.perKey.e.sumMs / K.perKey.e.n - 200) < 5, "R. a key typed at 200 ms reads as 200 ms", K.perKey.e.sumMs / K.perKey.e.n);
+  const sp = (m) => slowPairs(m.perBigram).rows[0];
+  chk(sp(K).ab === "ox" && sp(T).ab === "th" && Math.abs(sp(K).ms - 520) < 30 && Math.abs(slowPairs(K.perBigram).usual - 200) < 15, "R. the slow pair of each is its own, near the time it was typed at", JSON.stringify([sp(K), sp(T)]));
+  chk(scopedMaps(prof, { layout: "dvorak" }) === null && scopedMaps(prof, { layout: "colemak" }) === null && scopedMaps({}, { layout: "qwerty" }) === null && scopedMaps(null, {}) === null, "R. a track still provisional, or no track, gives nothing");
+  const fall = keyMaps(prof, { layout: "dvorak" });
+  chk(fall.scoped === false && fall.perKey === prof.perKey && keyMaps(prof, { layout: "qwerty" }).scoped === true, "R. without a track that can speak, the profile's own table is read, as before");
+  chk(scopeId("qwerty", true) === "qwerty|touch" && scopeId("dvorak", false, "cyrl") === "dvorak|keyboard|cyrl", "R. a scope is the level system's track id");
+  chk(scopedMaps({ skill: { tracks: { "qwerty|keyboard": { pace: kb.pace, keys: { a: "x", b: [1, 2], cd: kb.keys.e, e: kb.keys.e }, bg: { th: null, abc: kb.bg.th } } } } }, { layout: "qwerty" }).perKey.e && Object.keys(scopedMaps({ skill: { tracks: { "qwerty|keyboard": { pace: kb.pace, keys: { a: "x", b: [1, 2], cd: kb.keys.e, e: kb.keys.e }, bg: { th: null, abc: kb.bg.th } } } } }, { layout: "qwerty" }).perKey).join() === "e", "R. an entry that is not six numbers, or not one key, is left out");
+  /* The Coach reads the track of the newest run's layout and input. */
+  const h = histories.find((x) => x.name === "improver-mistakes");
+  const withTracks = (tch) => ({ ...h.profile, sessions: h.profile.sessions.map((s) => { const r = { ...s }; if (tch) r.tch = 1; else delete r.tch; return r; }), skill: { tracks: { "qwerty|keyboard": kb, "qwerty|touch": touch } } });
+  const onKb = coach(withTracks(false), { now: NOW }), onTouch = coach(withTracks(true), { now: NOW }), plain = coach(h.profile, { now: NOW });
+  const ks = (x) => (x.summary.keys || []).map((k) => k.k);
+  chk(ks(onKb)[0] === "q" && !ks(onKb).includes("p") && ks(onTouch)[0] === "p" && !ks(onTouch).includes("q"), "R. the Coach names the keyboard's weak key at the keyboard and the phone's on the phone", JSON.stringify([ks(onKb), ks(onTouch)]));
+  chk(JSON.stringify(ks(plain)) !== JSON.stringify(ks(onKb)) && ks(plain).length > 0, "R. a profile with no track reads its whole table, as before", JSON.stringify(ks(plain)));
+  chk((onKb.summary.pairs || []).some((x) => x.p === "ox") && !(onKb.summary.pairs || []).some((x) => x.p === "th"), "R. and the slow pairs likewise", JSON.stringify(onKb.summary.pairs));
 }
 
 /* ---- H. The browser half ---- */
