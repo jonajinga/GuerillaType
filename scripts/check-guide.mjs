@@ -794,6 +794,26 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   const sp = await p.evaluate(() => { const b = document.querySelector(".help-panel__turn:nth-child(2) .help-panel__speak"); return { faq: document.querySelector(".help-panel__faq").hidden, name: b && b.getAttribute("aria-label"), w: b ? b.getBoundingClientRect().width : 0 }; });
   chk(await p.evaluate(() => { const a = document.querySelector(".help-panel__read"); return !!a && a.getClientRects().length > 0; }), "once asked, Read the guide is still there");
   chk(sp.faq && sp.name === "Read the answer aloud" && sp.w >= 44 && asked === 1, "once a question is typed, it goes to the guide, the common questions go, and the answer has Read the answer aloud, 44 px", JSON.stringify(sp) + ` asked ${asked}`);
+  /* Folding (the owner, December 13, 2026): a question is a button that
+     folds its answer away; the newest answer is open and the earlier
+     ones fold; folding moves neither the sheet nor the question box. */
+  const foldState = () => p.evaluate(() => { const d = document.getElementById("help-panel"); const f = d.querySelector(".help-panel__form").getBoundingClientRect(), dr = d.getBoundingClientRect();
+    return { turns: [...d.querySelectorAll(".help-panel__turn")].map((li) => { const b = li.querySelector(".help-panel__fold"), part = li.querySelector(".help-panel__part"); const r = b.getBoundingClientRect();
+      return { open: b.getAttribute("aria-expanded"), shown: !part.hidden && part.getClientRects().length > 0, controls: b.getAttribute("aria-controls") === part.id, h: Math.round(r.height), w: Math.round(r.width), words: b.textContent === li.querySelector(".help-panel__q").textContent, chevron: !!b.querySelector("svg.icon"), inside: !!part.querySelector(".help-panel__a") && !!part.querySelector(".help-panel__sources a") }; }),
+      form: Math.round(f.top), top: Math.round(dr.top), bottom: Math.round(dr.bottom), focus: document.activeElement && document.activeElement.className }; });
+  const f1 = await foldState();
+  chk(f1.turns.length === 2 && f1.turns[0].open === "false" && !f1.turns[0].shown && f1.turns[1].open === "true" && f1.turns[1].shown, "the newest answer is open and the earlier one is folded", JSON.stringify(f1.turns));
+  chk(f1.turns.every((t) => t.controls && t.h >= 44 && t.w >= 44 && t.words && t.chevron && t.inside), "each question is a button of 44 px that names its answer's part, with the question's words alone, a chevron, and the answer and its links inside the part", JSON.stringify(f1.turns));
+  await p.focus(".help-panel__turn:nth-child(1) .help-panel__fold");
+  await p.keyboard.press("Enter");
+  const f2 = await foldState();
+  chk(f2.turns[0].open === "true" && f2.turns[0].shown && f2.turns[1].open === "true" && /help-panel__fold/.test(f2.focus || ""), "Enter on a folded question opens its answer, and focus stays on the question", JSON.stringify(f2));
+  await p.keyboard.press("Space");
+  await p.click(".help-panel__turn:nth-child(2) .help-panel__fold");
+  const f3 = await foldState();
+  chk(f3.turns.every((t) => t.open === "false" && !t.shown), "pressed again, each folds", JSON.stringify(f3.turns));
+  chk([f2, f3].every((f) => f.form === f1.form && f.top === f1.top && f.bottom === f1.bottom), "folding and opening move neither the sheet nor the question box", JSON.stringify([f1, f2, f3].map((f) => [f.top, f.form, f.bottom])));
+  await p.click(".help-panel__turn:nth-child(2) .help-panel__fold");
   await p.click(".help-panel__turn:nth-child(2) .help-panel__speak");
   const first = await p.evaluate(() => ({ said: window.__said.slice(), pressed: document.querySelector(".help-panel__turn:nth-child(2) .help-panel__speak").getAttribute("aria-pressed") }));
   chk(first.said.includes(ANSWER.answer) && first.pressed === "true", "pressed, it reads the answer with the device's own voice", JSON.stringify(first));
