@@ -61,7 +61,8 @@
         share picture's model, its words, and that only its own strings
         are drawn.
      P. Browser: the week's rings (seven, named, one stop for the Tab
-        key, 44 px each, filled by what is typed); a past day's address
+        key, 44 px each, filled by what is typed, under the heading and
+        above the picks at 390 and 1440 px); a past day's address
         shows that day's date, set and marks, and a day not yet come
         shows today; Share today opens the sheet with the picture; on a
         wide screen the next pick's opening lines stand beside the
@@ -596,13 +597,14 @@ if (B) {
     const week = await q.evaluate(() => { const box = document.getElementById("today-week"); return {
       shown: !box.hidden, role: box.getAttribute("role"), name: box.getAttribute("aria-label"), grid: box.hasAttribute("data-calm-grid"),
       days: [...box.querySelectorAll("a")].map((a) => ({ day: a.dataset.day, href: a.getAttribute("href"), name: a.getAttribute("aria-label"), count: a.dataset.count, tab: a.tabIndex, current: a.getAttribute("aria-current"), w: Math.round(a.getBoundingClientRect().width), h: Math.round(a.getBoundingClientRect().height), dash: a.querySelector(".today-week__fill").getAttribute("stroke-dasharray") })),
-      below: box.getBoundingClientRect().top >= document.querySelector("#today .glist").getBoundingClientRect().bottom, wide: box.getBoundingClientRect().right <= document.documentElement.clientWidth,
+      /* Under the heading (the date, and the author's-day line), above the button and the picks. */
+      below: box.getBoundingClientRect().top >= document.getElementById("today-theme").getBoundingClientRect().bottom - 1 && box.getBoundingClientRect().bottom <= document.querySelector(".today-page__start").getBoundingClientRect().top + 1 && box.getBoundingClientRect().bottom <= document.querySelector("#today .glist").getBoundingClientRect().top, wide: box.getBoundingClientRect().right <= document.documentElement.clientWidth,
     }; });
     const nowD = new Date(), wantDays = weekDays(nowD).filter((d) => dayNumber(d) >= dayNumber(EPOCH));
     chk(week.shown && week.role === "group" && week.name === "The last seven days" && week.grid && week.days.map((d) => d.day).join() === wantDays.join() && week.days.length === 7, "the week: seven rings in one named group, oldest first, ending today", JSON.stringify(week).slice(0, 400));
     const last = week.days[week.days.length - 1];
     chk(last.current === "date" && last.href === "/today/" && last.count === "6" && last.name === ringName(day, 6) && week.days.slice(0, -1).every((d) => d.count === "0" && d.href === `/today/?day=${d.day}` && d.name === ringName(d.day, 0) && d.current === null) && parseFloat(last.dash) > 80 && parseFloat(week.days[0].dash) === 0, "each ring is named by its date and count, opens its day, and is filled by what was typed; today's is marked", JSON.stringify([last, week.days[0]]));
-    chk(week.days.filter((d) => d.tab === 0).length === 1 && last.tab === 0 && week.days.every((d) => d.w >= 44 && d.h >= 44) && week.below && week.wide, "one stop for the Tab key, each ring a target of 44 px, under the list and within the page at 390 px", JSON.stringify(week.days.map((d) => [d.tab, d.w, d.h])));
+    chk(week.days.filter((d) => d.tab === 0).length === 1 && last.tab === 0 && week.days.every((d) => d.w >= 44 && d.h >= 44) && week.below && week.wide, "one stop for the Tab key, each ring a target of 44 px, under the heading and above the picks, within the page at 390 px", JSON.stringify(week.days.map((d) => [d.tab, d.w, d.h])));
     await q.focus("#today-week a[tabindex='0']");
     await q.keyboard.press("ArrowLeft");
     const moved = await q.evaluate(() => [document.activeElement.dataset.day, [...document.querySelectorAll("#today-week a")].filter((a) => a.tabIndex === 0).length]);
@@ -634,9 +636,9 @@ if (B) {
     w.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 700)));
     await w.goto(B + "/today/", { waitUntil: "load" });
     await w.waitForFunction(() => document.getElementById("today").hasAttribute("data-ready"), null, { timeout: 10000 });
-    const wide = await w.evaluate(() => { const o = document.getElementById("today-open"), l = document.querySelector("#today .glist").getBoundingClientRect(), r = (e) => e.getBoundingClientRect(); return { open: o.hidden ? null : o.textContent, beside: !o.hidden && r(o).left >= l.right, start: r(document.getElementById("today-start")).left >= l.right, week: r(document.getElementById("today-week")).left >= l.right, serif: getComputedStyle(o).fontFamily.includes("Garamond"), fits: r(document.getElementById("today-week")).right <= document.documentElement.clientWidth }; });
+    const wide = await w.evaluate(() => { const o = document.getElementById("today-open"), l = document.querySelector("#today .glist").getBoundingClientRect(), r = (e) => e.getBoundingClientRect(); return { open: o.hidden ? null : o.textContent, beside: !o.hidden && r(o).left >= l.right, start: r(document.getElementById("today-start")).left >= l.right, week: r(document.getElementById("today-week")).bottom <= l.top && r(document.getElementById("today-week")).top >= r(document.getElementById("today-date")).bottom - 1, serif: getComputedStyle(o).fontFamily.includes("Garamond"), fits: r(document.getElementById("today-week")).right <= document.documentElement.clientWidth }; });
     const first = want[0];
-    chk((first.o ? wide.open === first.o && wide.beside && wide.serif : wide.open === null) && wide.start && wide.week && wide.fits, "at 1440 px a second column holds how the next pick opens, in the reading face, the button and the week", JSON.stringify(wide).slice(0, 300));
+    chk((first.o ? wide.open === first.o && wide.beside && wide.serif : wide.open === null) && wide.start && wide.week && wide.fits, "at 1440 px a second column holds how the next pick opens, in the reading face, and the button, and the week stands under the heading, above the picks", JSON.stringify(wide).slice(0, 300));
     await ctx3.close();
   }
 

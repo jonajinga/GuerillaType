@@ -220,7 +220,7 @@ if (BASE && on) {
       const val = (id) => { const v = document.querySelector(`#${id} .glist__value`); if (!v || v.hidden) return ""; const seen = v.querySelector("[aria-hidden]"); return seen ? `${seen.textContent} (${v.textContent.replace(seen.textContent, "").trim()})` : v.textContent; };
       const below = (a, b) => a.getBoundingClientRect().top >= b.getBoundingClientRect().bottom - 1;
       return { title: box.querySelector("h2").textContent, rows: [...box.querySelectorAll("a.glist__row")].map((a) => [a.id, a.querySelector(".glist__label").textContent.replace(/\u2019/g, "'"), a.getAttribute("href"), Math.round(a.getBoundingClientRect().height)]),
-        duel: val("today-duel"), board: val("today-board"), under: below(box, document.getElementById("today-week")) && below(document.getElementById("today-week"), document.querySelector(".today-page__list")),
+        duel: val("today-duel"), board: val("today-board"), under: below(box, document.querySelector(".today-page__list")) && below(document.querySelector(".today-page__list"), document.getElementById("today-week")),
         oneLine: [...box.querySelectorAll(".glist__label, .glist__value:not([hidden])")].every((e) => e.getBoundingClientRect().height < parseFloat(getComputedStyle(e).fontSize) * 1.9) };
     });
     const settle = (v) => v.page.waitForFunction(() => document.getElementById("today").hasAttribute("data-ready"), null, { timeout: 15000 }).then(() => new Promise((r) => setTimeout(r, 900))).catch(() => {});
@@ -237,7 +237,7 @@ if (BASE && on) {
       const g = await group(v.page);
       if (want === "To type" && !answer.chosen) {
         chk(g && g.title === "With everyone" && JSON.stringify(g.rows.map((r) => r.slice(0, 3))) === JSON.stringify([["today-duel", "Today's duel", "/d/"], ["today-board", "Daily board", "/leaderboards/?board=daily"]]) && g.rows.every((r) => r[3] >= 44), "the group With everyone: Today's duel and the Daily board, each row 44 px or more", JSON.stringify(g));
-        chk(g && g.board === "41st/212 (41st of 212)" && g.under && g.oneLine, "the Daily board's row shows your place of all on it, the group stands under the week, and each label and value is one line at 390 px", JSON.stringify(g));
+        chk(g && g.board === "41st/212 (41st of 212)" && g.under && g.oneLine, "the Daily board's row shows your place of all on it, the group stands under the day's picks, which stand under the week, and each label and value is one line at 390 px", JSON.stringify(g));
         chk(v.asked.some((a) => a === "GET /duels/daily?peek=1") && !v.asked.some((a) => /^GET \/duels\/daily(\?wpm|$)/.test(a)), "the duel is only peeked at: opening Today chooses no opponent", v.asked.filter((a) => /duels/.test(a)).join(" | "));
       }
       chk(g && g.duel === want && !v.errors.length, `Today's duel says "${want}"`, JSON.stringify({ answer, got: g && g.duel, errors: v.errors }));

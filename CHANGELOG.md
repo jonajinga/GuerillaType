@@ -26,6 +26,7 @@ T6 of plans/todays-picks.md, themed days. The owner, December 13, 2026: build th
 - A day with no theme is dealt exactly as before. On a themed day each slot is first dealt as usual and then given to the author, so every kind's turn moves on as it would have; `check-today` compares the whole deal with the same deal made with no themes.
 - The page: one line under the date, "A day of Abraham Lincoln", one line at 390 px; its tooltip, which a screen reader hears with it, names the picks: "The quote, the prose, and the speech are by Abraham Lincoln." The line's room is kept on every day, so a themed day moves nothing. It is the reason for the day's picks and is marked as content, as a row's reason is.
 - One quote for the day still holds. A themed day's quote is the author's, so Today's quote in Practice must be too: `quoteOfDay` takes a table of those days (the day's number to the quote's file and id), the practice page carries the days from two back to 120 on (`todaySet.themeQuotes`, written into `early-data.njk`), and the hand copy in `typing-shell.njk` reads it.
+- The week's rings move up (the owner, December 13, 2026: "the progress circles should be near the top under the heading or so"): they stand under the date, and under the author's-day line when there is one, above the button and the picks, at 390 and 1440 px, where they stood under the list on a phone and in the second column on a wide screen. `check-today` and `check-daily-duel` pin the new place.
 - `check-today` gains R and S.
 
 ## Release 498: Speed by quarter of a test (2026-12-13)
