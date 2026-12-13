@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 481: A plan step counts only its own practice (2026-12-12)
+
+Placeholder number, set at ship.
+
+- A word-practice run now says which practice it was: `pk` on the session entry, one of `missed` (Practice my mistakes), `slow`, `mixups`, `review` (engine/session-recorder.js, `PRACTICE_KINDS`; set in practice-boot.js where each practice starts). The Coach's plan (`matches`, engine/coach/plan.js) counts a marked run only for its own step, where any of the three steps took any practice run, Practice my mistakes included.
+- No storage step: the field is new and optional, a session entry syncs whole, and a run saved before this has no `pk` and counts as it did.
+
 ## Release 480: The coach can say what a challenge asks (2026-12-12)
 
 Placeholder number, set at ship.

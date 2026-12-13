@@ -2048,6 +2048,9 @@ async function buildText() {
   state._mods = plainTest() ? activeIds(state._modSet, state.mode) : [];
   state._repeatAsked = false;
   state._wordPractice = false;
+  /* Which word practice this is, kept on the run (release 481): "missed",
+     "slow", "mixups" or "review". */
+  state._practiceKind = "";
   /* The daily text (release 59), set below when the address asks for it. */
   state._dailyText = null;
   state._dailyLabel = null;
@@ -2092,6 +2095,7 @@ async function buildText() {
     /* Practice, though it runs as a word test: its words are the ones
        this person just missed, so it sets no test best. */
     state._wordPractice = true;
+    state._practiceKind = "missed";
     return text;
   }
 
@@ -2106,6 +2110,7 @@ async function buildText() {
       state.mode = "words";
       state._mods = [];
       state._wordPractice = true;
+      state._practiceKind = "slow";
       state.words = text.split(" ").length;
       return text;
     }
@@ -2123,6 +2128,7 @@ async function buildText() {
       state.mode = "words";
       state._mods = [];
       state._wordPractice = true;
+      state._practiceKind = "mixups";
       state.words = text.split(" ").length;
       return text;
     }
@@ -2142,6 +2148,7 @@ async function buildText() {
       state.mode = "words";
       state._mods = [];
       state._wordPractice = true;
+      state._practiceKind = "review";
       state.words = text.split(" ").length;
       return text;
     }
@@ -4649,6 +4656,8 @@ function handleFinish(result) {
   result.touch = isMobileLike();
   result.ime = !!result.ime && !result.touch;
   result.rule = state._runRule || "standard";
+  /* Which word practice the run was, for the Coach's plan (engine/coach/plan.js). */
+  if (state._wordPractice && state._practiceKind) result.practiceKind = state._practiceKind;
   result.extras = state._extras || "";
   /* Which of the site's quotes a quote test typed, for that quote's own
      best (engine/test-rules.js, quoteBestKey), and its author to name

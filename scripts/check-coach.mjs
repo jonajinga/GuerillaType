@@ -60,6 +60,7 @@ import { reviewDue, courseOrder, COURSE_STAGES, stageIds, stageOf, passRule } fr
 import { readSplits, fatigueOf } from "../src/assets/js/engine/endurance-analysis.js";
 import { buildSnapshot } from "../src/assets/js/stats/progress-snapshot.js";
 import { speedFigure } from "../src/assets/js/util/speed-figure.js";
+import { PRACTICE_KINDS } from "../src/assets/js/engine/session-recorder.js";
 import { askSummary, planPart, sentRows, numbersIn, checkNumbers, practiceLinks, localPath, unverified, lastTurns, readTurns, answerLines, cleanSteps, readReply, spoken, sameWords, challengeButton, challengeFigures, turnParts, UNCHECKED, TURNS } from "../src/assets/js/engine/coach/ask.js";
 import { build as buildChallenges, aimOf, LIMIT as CHALLENGE_LIMIT } from "./coach-challenges.mjs";
 import { aboutOwnStats } from "../src/assets/js/help/coach-handover.js";
@@ -556,6 +557,13 @@ const prog = (sessions, plan = impPlan, now = NOW) => progress(plan, { sessions 
   const words = (over) => runRecord(NOW, { mode: "words", duration: null, len: "w:25", ...over });
   chk(m("punctuation", words({ extras: "p" })) && m("punctuation", words({ extras: "pn" })) && !m("punctuation", words()) && !m("punctuation", words({ extras: "n" })) && !m("punctuation", words({ extras: "p", noBest: "practice" })), "J. matches: punctuation by the extras the record keeps");
   chk(m("slow-words", words({ noBest: "practice" })) && m("mix-ups", words({ noBest: "practice" })) && m("review", words({ noBest: "practice" })) && !m("slow-words", words()), "J. matches: slow words, mix-ups and review are the one practice word test the record shows");
+  /* release 481: a practice run says which practice it was */
+  const pk = (k) => words({ noBest: "practice", pk: k });
+  chk(m("slow-words", pk("slow")) && m("mix-ups", pk("mixups")) && m("review", pk("review")), "J. matches: a marked practice run counts for its own step");
+  chk(!m("slow-words", pk("mixups")) && !m("slow-words", pk("review")) && !m("mix-ups", pk("slow")) && !m("mix-ups", pk("review")) && !m("review", pk("slow")) && !m("review", pk("mixups")), "J. matches: and for neither of the other two");
+  chk(!m("slow-words", pk("missed")) && !m("mix-ups", pk("missed")) && !m("review", pk("missed")) && !m("slow-words", pk("other")), "J. matches: Practice my mistakes, or a kind not known, counts for none of the three");
+  chk(!m("slow-words", words({ pk: "slow" })) && !m("punctuation", pk("slow")), "J. matches: the mark alone, on a run that is not practice, counts for nothing");
+  chk(PRACTICE_KINDS.join() === "missed,slow,mixups,review", "J. the kinds a run may be marked as are the four word practices");
   chk(m("next-lesson", runRecord(NOW, { mode: "lesson", duration: null, link: { v: 1, lessonId: "412" } }), "/practice/?lesson=412&coach=next-lesson") && !m("next-lesson", runRecord(NOW, { mode: "lesson", duration: null, link: { v: 1, lessonId: "413" } }), "/practice/?lesson=412&coach=next-lesson") && !m("next-lesson", runRecord(NOW, { mode: "lesson", duration: null }), "/practice/?lesson=412&coach=next-lesson"), "J. matches: the lesson by its id");
   chk(m("stamina", runRecord(NOW, { sp: [[50, 96], [50, 96], [49, 96], [48, 96]], duration: 1800, ms: 240000 })) && !m("stamina", test60(NOW)), "J. matches: a stamina run by its splits");
   chk(!m("quote", quoteRun(NOW, { failed: true })) && !m("quote", null) && !m("nonsense", quoteRun(NOW)) && !matches(null, quoteRun(NOW)), "J. matches: a failed run, no run, an unknown step never match");
@@ -1371,6 +1379,26 @@ else {
         await ctx.close();
       }
     }
+  }
+  /* release 481: a practice run is saved with its kind */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: "block" });
+    const page = await ctx.newPage();
+    const typed = async (url) => {
+      await page.goto(BASE + url, { waitUntil: "networkidle" });
+      await page.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+      await page.waitForFunction(() => window.__tt && window.__tt.target && !/^Loading/.test(document.getElementById("tt-hint").textContent));
+      await page.click(".tt-stage").catch(() => {});
+      const t = await page.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+      for (const c of t) await page.keyboard.type(c, { delay: 60 });
+      await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
+      return page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); const all = (m.getActive().sessions || []).slice().sort((a, b) => (b.ts || b.t || 0) - (a.ts || a.t || 0)); const r = all[0] || {}; return { mode: r.mode, noBest: r.noBest || "", pk: r.pk || "", n: all.length }; });
+    };
+    const mix = await typed("/practice/?practice=confusions&pairs=rt,ei");
+    chk(mix.mode === "words" && mix.noBest === "practice" && mix.pk === "mixups", "J. in the page: a mix-ups run is saved as word practice marked mixups", JSON.stringify(mix));
+    const plain = await typed("/practice/?mode=words&words=10");
+    chk(plain.mode === "words" && plain.pk === "" && plain.n === 2, "J. in the page: a word test has no mark", JSON.stringify(plain));
+    await ctx.close();
   }
   await browser.close();
 }

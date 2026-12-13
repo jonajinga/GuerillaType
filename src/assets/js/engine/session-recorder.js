@@ -23,6 +23,8 @@ import { countsAsRun as countsForMissions, WHOLE_TEXT_MODES, tallyRun } from "./
 import { keyCellFor } from "./layouts.js";
 import { bucket as quoteBucket } from "./quotes.js";
 import { runWpm } from "../util/speed-unit.js";
+/* The kinds of word practice a run may be marked as (entry.pk). */
+export const PRACTICE_KINDS = ["missed", "slow", "mixups", "review"];
 import { noBestReason, TEST_MODES, RULE_WORDS, testKey, setupOfRun, quoteBestKey, countsForQuoteBest, quoteOpening } from "./test-rules.js";
 
 /* How many of each list a profile keeps is in limits.js, because the
@@ -372,6 +374,13 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
      whole by sync, so the word it would carry is left off. */
   const noBest = noBestReason(result);
   if (noBest && TEST_MODES.has(entry.mode)) entry.noBest = noBest;
+  /* Which word practice this was (release 481): practice on the words just
+     missed, on slow words, on keys mixed up, or a lesson's review. All four
+     run as a word test typed as practice, and without this the record
+     could not tell them apart, so any of them ticked a step of the Coach's
+     plan that asked for one. One word from a fixed list; a run from before
+     this has none. */
+  if (entry.mode === "words" && PRACTICE_KINDS.includes(result.practiceKind)) entry.pk = result.practiceKind;
   /* A whole text typed to its end (a quote, an idiom, a poem), so the
      run counts toward a mission however short (engine/missions.js,
      countsForMissions; release 206). */

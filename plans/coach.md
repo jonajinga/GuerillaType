@@ -340,10 +340,11 @@ C1 is useful alone. C2 and C3 do not depend on each other and may ship in either
 - **C4 is built** on `task/coach-c4` and not merged: the week's result in the weekly field report, the speed of each quarter of a run (`q4`), and the finding it makes possible. It was cut before releases 437 to 480 and must be brought up to the release train before it merges.
 - **C5 shipped** as release 469: answers as an opening and numbered steps, real challenges that fit the person's speed, no window before the first question, and the Coaching section closed at first (the part dated December 12, below).
 - **Release 480:** an answer may say the figures of a challenge it offers. The page's number check lets through the numbers in the name and the blurb of each challenge the answer's steps carry, read from the site's own list; any other figure still hides the answer.
-- **Known limits of C2,** from what a run stores: a run from the slow-words drill, the mix-ups drill or a lesson review is saved as words practice with nothing to say which it was, so any of the three ticks a step that asks for one of them; a test step ticks without checking the accuracy it aims at; the plan's aim id for steady typing is `steadiness`.
+- **Known limits of C2,** from what a run stores: (the three kinds of word practice are told apart since release 481); a test step ticks without checking the accuracy it aims at; the plan's aim id for steady typing is `steadiness`.
 - **How C3 departs from section 5:** the plan's part of the summary sends step ids, not labels; the number check also lets through the fixed figures the Coach itself uses (7, 14 and 28 days, the last 30 runs, 30 and 60 seconds, the accuracy aimed at); the guide tells a question about a person's own stats by its words, a first-person word and a stats word together.
 - **Known limits of C1,** still true: weak keys and pairs are not kept apart by layout or by touch and keyboard; a learner's weak keys are those with 20 presses, not "the keys taught so far"; fatigue is read from endurance runs only.
-- **Next:** mark the runs of the slow-words drill, the mix-ups drill and a lesson review, so a plan's step can tell them apart (release 481).
+- **Release 481:** a word-practice run says which practice it was (`pk`: missed, slow, mixups or review), and a step of the plan counts only its own. A run saved before has no mark and counts for any of the three, as it did.
+- **Next:** bring C4 up to the release train.
 - **Left for the owner:** whether weak keys and pairs are kept apart by layout and by touch and keyboard.
 
 ## 10. Decisions (December 11, 2026)
