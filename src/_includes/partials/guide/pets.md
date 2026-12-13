@@ -1,6 +1,6 @@
 ## Pets
 
-A pet lives in your quarters, in the place called the pet's bed. It sleeps at night, wakes in the day, and never needs feeding. Your first pet is free.
+A pet lives in your room, in the place called the pet's bed. It sleeps at night, wakes in the day, and never needs feeding. Your first pet is free.
 
 ### Your first pet
 
@@ -8,7 +8,7 @@ Build the Hut, the second step, and you choose a first pet, free. Choose from th
 
 ### More pets
 
-The [Supply Depot](/guide/supply-depot/) sells the {{ quartersGuide.pets.soldCount }} others, at {{ quartersGuide.prices.rare }} or {{ quartersGuide.prices.unique }} coins by grade: the {{ quartersGuide.pets.soldNames }}. A pet you buy can be placed in your quarters, sells back at half its price, and is traded like any thing.
+The [Shop](/guide/supply-depot/) sells the {{ quartersGuide.pets.soldCount }} others, at {{ quartersGuide.prices.rare }} or {{ quartersGuide.prices.unique }} coins by grade: the {{ quartersGuide.pets.soldNames }}. A pet you buy can be placed in your room, sells back at half its price, and is traded like any thing.
 
 The pets that are earned and never sold, each with an achievement, are:
 
@@ -18,7 +18,7 @@ Each pet has a home that suits it: a bed, a tank, a hammock, a perch, a box, a s
 
 ### How to dress a pet
 
-Press the pet's bed in your quarters, or its row in List view, to open **Your pet**. There you can choose:
+Press the pet's bed in your room, or its row in List view, to open **Your pet**. There you can choose:
 
 - its name, from a list of {{ quartersGuide.pets.namesCount }};
 - its coat, such as plain, spotted or striped;
@@ -32,4 +32,4 @@ Each pet keeps its own choices, so changing the dog does not change the cat.
 
 By night, from 9 in the evening to 7 in the morning on your own clock, a pet sleeps. The {{ quartersGuide.pets.nightNames }} sleep by day and wake at night.
 
-{% if site.accounts.enabled %}Your public page shows your pet with your quarters while Show my quarters is on.{% endif %}
+{% if site.accounts.enabled %}Your public page shows your pet with your room while Show my room is on.{% endif %}

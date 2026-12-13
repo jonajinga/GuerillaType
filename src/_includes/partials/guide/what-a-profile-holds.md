@@ -29,5 +29,5 @@ Your texts, your word lists, the keystroke replays, your own background picture 
 {% if site.accounts.enabled %}
 ### A profile in your account
 
-Signed in, each profile is kept in your account as well, unless you keep it on this device only, under You, Account. [Accounts, leaderboards and public profiles](/guide/accounts/) says what the account holds.
+Signed in, each profile is kept in your account as well, unless you keep it on this device only, under You, Account. [Accounts](/guide/accounts/) says what the account holds.
 {% endif %}

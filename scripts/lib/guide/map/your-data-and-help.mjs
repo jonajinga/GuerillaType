@@ -66,9 +66,9 @@ export default {
       },
       {
         slug: "fullscreen", title: "Fullscreen",
-        summary: "How to hide the browser's bars with its own full screen, and where the site goes full screen for you.",
+        summary: "How to hide the browser's bars with its own full screen, and where the reader goes full screen for you.",
         asks: ["full screen", "f11", "hide the browser bars", "exit full screen", "zen full screen"],
-        also: ["reader-keys", "reading", "your-quarters", "guerillatown"],
+        also: ["reader-keys", "reading", "mobile"],
       },
       {
         slug: "reduced-motion", title: "Reduced motion",
@@ -88,11 +88,11 @@ export default {
     { title: "Finding things", articles: [
       {
         slug: "search", title: "Search",
-        summary: "How to open Search, what it finds, how it forgives a misspelling, and where the site map is.",
+        summary: "How to open Search, what it finds, how it forgives a misspelling, and where the Sitemap is.",
         asks: ["search the site", "find a page", "slash key", "ctrl k", "recent searches", "site map", "find a book"],
         covers: ["page:/sitemap/"],
         also: ["the-command-line", "keyboard-shortcuts", "accessibility"],
-        open: [{ label: "Open the search page", href: "/search/" }, { label: "Open the site map", href: "/sitemap/" }],
+        open: [{ label: "Open the search page", href: "/search/" }, { label: "Open the Sitemap", href: "/sitemap/" }],
       },
       {
         slug: "the-command-line", title: "The command line",

@@ -34,6 +34,10 @@ known -> merged
 
 The file holds every profile in full, and each profile's highlights and notes. It does not hold your texts or keystroke replays, nor your word lists, your own background picture or your own font file. [What is kept in this browser](/guide/kept-in-this-browser/) says where those live.
 
+### Your texts as a second file
+
+When you have texts saved, **Export JSON** asks once the profile file is saved whether to save your texts too. **Save texts too** writes them as a second file, and **Profiles only** leaves them out. **Export all** on the [Your texts](/texts/) page makes the same file. The [Add a text](/texts/add/) page reads it back, and a text already there is left as it is.
+
 ### Put a backup back
 
 1. Press [Import JSON](/settings/profile-and-data/#profile-import-button) and choose the file.

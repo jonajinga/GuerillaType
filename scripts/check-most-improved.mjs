@@ -184,7 +184,7 @@ if (!built) {
     const sel = (/<select[^>]*id="?mi-test"?[\s\S]*?<\/select>/.exec(html) || [""])[0];
     const opts = [...sel.matchAll(/value="?([a-z0-9-]+)"?/g)].map((m) => m[1]);
     chk(opts.length > 10 && opts.every(isImprovedBoard) && !opts.some((o) => ["daily", "weekly", "year"].includes(o)), "Filters lists only the runs that count", opts.join(" "));
-    const compete = existsSync(join(SITE, "menu", "compete", "index.html")) ? (site("menu/compete/index.html").match(/<main\b[\s\S]*?<\/main>/) || [""])[0] : "";
+    const compete = existsSync(join(SITE, "menu", "compete", "all", "index.html")) ? (site("menu/compete/all/index.html").match(/<main\b[\s\S]*?<\/main>/) || [""])[0] : "";
     chk(/href="?\/ranked\/"?[\s\S]*?href="?\/most-improved\/"?/.test(compete), "Compete's page has Most improved after Ranked runs, under Leaderboards");
     chk(GUIDE.every((s) => guide.includes(s)), "the guide's section is there");
     chk(PRIVACY.every((s) => priv.includes(s)), "and the privacy paragraph");

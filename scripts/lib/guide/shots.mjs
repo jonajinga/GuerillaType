@@ -11,11 +11,13 @@
              | ["wait", ms] | ["waitFor", sel] | ["settle"] (pointer away, tooltips gone)
      chrome  true keeps the whole viewport, the site's header and bar too; by
              default a picture is the page's content, from the header down
+     out     a CSS selector for parts the picture leaves out, because they
+             differ from one device to the next
      scale   deviceScaleFactor by size (default 2), for a picture over its ceiling
      builds  "both" (default), "on" or "off": the builds the page is in
              (on: with accounts) */
 export const SHOTS = [
-  { name: "depot", url: "/you/depot/", sizes: ["phone", "computer"] },
+  { name: "depot", url: "/you/shop/", sizes: ["phone", "computer"] },
   { name: "missions", url: "/you/missions/", sizes: ["phone", "computer"] },
   { name: "ranks", url: "/ranks/", sizes: ["phone", "computer"] },
   { name: "practice", url: "/", sizes: ["phone", "computer"] },
@@ -41,7 +43,7 @@ export const SHOTS = [
   { name: "game-skyline", url: "/practice/skyline-guard/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "game-ciphers", url: "/practice/ciphers/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "endurance", url: "/endurance/", sizes: ["phone", "computer"] },
-  { name: "dispatcher", url: "/dispatcher/", sizes: ["phone", "computer"] },
+  { name: "dispatcher", url: "/dispatcher/", sizes: ["phone", "computer"], out: "section[aria-labelledby=\"dispatcher-voice-title\"]" },
   { name: "library", url: "/library/", sizes: ["phone", "computer"], scale: { computer: 1.5 } },
   { name: "book-page", url: "/library/pride-and-prejudice/", sizes: ["phone", "computer"], steps: [["waitFor", "#book-resume"], ["wait", 400]] },
   { name: "plays", url: "/plays/", sizes: ["phone", "computer"] },
@@ -76,7 +78,7 @@ export const SHOTS = [
   { name: "sign-in", url: "/you/account/", sizes: ["phone", "computer"], builds: "on" },
   { name: "join-class", url: "/classes/join/", sizes: ["phone", "computer"], builds: "on" },
   { name: "shelves", url: "/shelves/", sizes: ["phone", "computer"] },
-  { name: "custom", url: "/custom/", sizes: ["phone", "computer"], steps: [["wait", 800]] },
+  { name: "custom", url: "/texts/add/", sizes: ["phone", "computer"], steps: [["wait", 800]] },
   { name: "reader-more", url: "/read/?book=alice-in-wonderland&ch=0", sizes: ["computer"], steps: [["waitFor", ".reader__more"], ["click", ".reader__more"], ["wait", 600], ["settle"]] },
 ];
 export const inBuild = (shot, build) => (shot.builds || "both") === "both" || shot.builds === build;

@@ -205,8 +205,8 @@ function duelNext(d, box, loadApi) {
 
 /* Add friend on a duel's result (release 83): the one you dueled, with
    Friends, Request sent, Accept request or Add friend beside their
-   handle (social/add-friend.js). A plain duel is between friends, so it
-   says Friends; a bracket's duel may be with anyone in the group. Not
+   handle (social/add-friend.js), only when you are not friends yet: a
+   friend's name is already in the card's heading. Not
    for a handle the service hid, nor anyone either of you has blocked. */
 const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
 async function addFriendTo(box, d) {
@@ -216,6 +216,10 @@ async function addFriendTo(box, d) {
   import("../social/met.js").then((x) => x.noteMet(them, "duel")).catch(() => {});
   const m = await import("../social/add-friend.js");
   const states = await m.friendStates([them]);
+  /* Already friends: the card's heading names them, so the row would
+     only repeat it (the owner, December 12, 2026: "poor formatting with
+     the block of text here after a duel"). */
+  if (states && states.get(them) === "friends") return;
   const note = document.createElement("p");
   note.className = "ranked-result__friend-note";
   note.setAttribute("role", "status");

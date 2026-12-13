@@ -16,7 +16,7 @@ Under **Show on my page** on [Your public page](/you/page/), you choose the rest
 | Pinned achievements | Up to three, shown first |
 | Show my favorites | The favorites you choose: a book, a layout, a language and up to three test modifiers |
 | Show my library | The books you typed in |
-| Show my quarters | Your room, with its trophy shelf and library shelf |
+| Show my room | Your room, with its trophy shelf and library shelf |
 | Show my keyboard | The keyboard on your desk and the build you type on |
 | Show my service points | This week's and all time's service points |
 

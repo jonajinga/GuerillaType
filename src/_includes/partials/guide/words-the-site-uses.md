@@ -19,7 +19,7 @@ The site uses a few words for its own things, and uses each in one sense everywh
 | **XP** | A number that adds up your measured speed, the speed of your keys and words, and your consistency. It rises when you improve and falls when you slip. See [XP and levels](/guide/xp-and-levels/). |
 | **Rank** | A name for a band of levels, {{ ranks.length }} in all, from {{ ranks[0].name }} to {{ ranks[ranks.length - 1].name }}. You earn a rank with ten qualifying runs at its first level or above, and you keep it for good. See [XP and levels](/guide/xp-and-levels/). |
 | **Mission** | A set of two or three tasks for a day, a week, a month or a year. It is done when all its tasks are done. See [Missions](/guide/missions/). |
-| **GuerillaCoin** | The site's coin. Missions, achievements, service milestones and supply drops earn it, and it buys gear and things for your quarters in the [Supply Depot](/you/depot/). No coin is ever sold for money. See [GuerillaCoin](/guide/guerillacoin/). |
+| **GuerillaCoin** | The site's coin. Missions, achievements, service milestones and supply drops earn it, and it buys gear and things for your room in the [Shop](/you/shop/). No coin is ever sold for money. See [GuerillaCoin](/guide/guerillacoin/). |
 {% if site.accounts.enabled -%}
 | **Codename** | The name the site makes for you when you sign in. You never type one. It shows on leaderboards and on your public page. See [Your codename](/guide/your-codename/). |
 | **Account** | Your optional sign-in. It keeps your runs on every device you sign in on and puts your runs on the leaderboards, and it locks nothing. See [Accounts](/guide/accounts/). |

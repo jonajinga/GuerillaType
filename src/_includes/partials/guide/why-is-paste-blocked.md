@@ -1,6 +1,6 @@
 <h2 id="why-is-paste-blocked">Paste is blocked</h2>
 
-The typing test refuses a paste and says "You can't paste into a test: it would not be typing." To type a text of your own, put it on the Your texts page.
+The typing test refuses a paste and says "You can't paste into a test: it would not be typing." To type a text of your own, put it on the [Add a text](/texts/add/) page.
 
 ### Why the test refuses a paste
 
@@ -8,7 +8,7 @@ Pasted words are not typed. Pasting would let you "type" thousands of words in a
 
 ### Type a text of your own
 
-1. Open [Your texts](/custom/).
+1. Open [Add a text](/texts/add/).
 2. Paste the text into the box, or add a file.
 3. Choose to type it.
 

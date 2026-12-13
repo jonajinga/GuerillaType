@@ -64,3 +64,7 @@
 .article-body .guide-results{margin:var(--space-5) 0 0}
 .article-body .guide-results .guide-lede{margin:0 0 var(--space-3);font-family:var(--font-sans);padding:0 var(--space-4);font-size:var(--fs-300);color:var(--fg-2)}
 .article-body .guide-results .glist__value{min-width:min-content}
+
+/* A link alone in a table's cell (the build marks it, eleventy.config.js,
+   "cell-links"): a control of its own, so it is 44 px to press. */
+.article-body td .cell-link,.article-body th .cell-link{display:inline-flex;align-items:center;min-block-size:44px;min-inline-size:44px}

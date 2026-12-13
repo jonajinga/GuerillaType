@@ -16,9 +16,9 @@ There are {{ keyboardsGuide.lights.count }} lights: {{ keyboardsGuide.lights.all
 | Breathing | The glow brightens and dims slowly. | Free |
 | Finger zones | A color for each finger, as in the [hand guide](/guide/the-hand-guide/). | Free |
 | Heat | A warm glow on the keys you miss most, from your own stats. It shows once you have typed a few runs. | Free |
-| Ripple | A soft ring spreads from each key you press. | Rare item in the [Supply Depot](/guide/supply-depot/) |
-| Wave | Two colors of your choice drift across the board. | Rare item in the Depot |
-| Color cycle | The whole board turns slowly through colors. | Rare item in the Depot |
+| Ripple | A soft ring spreads from each key you press. | Rare item in the [Shop](/guide/supply-depot/) |
+| Wave | Two colors of your choice drift across the board. | Rare item in the Shop |
+| Color cycle | The whole board turns slowly through colors. | Rare item in the Shop |
 | Afterglow | Each key you press leaves a warm gold glow that fades slowly. | Earned with a spotless run at 80 wpm, never sold |
 
 A light you do not own is listed in the Lights row with its price, and cannot be chosen until it is yours. {{ keyboardsGuide.lights.soldCount }} lights are sold, and {{ keyboardsGuide.lights.free }} are free.

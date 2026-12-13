@@ -6,22 +6,22 @@ The question mark in the header, beside your picture, opens a box where you can 
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "help-panel", "phone", "The Guide tab of the help box on a phone: a Guide and Founder switch, a Read the guide row, four common questions, and a question box with a microphone button and Ask.", "The help box on a phone, before a first question." %}
+{% guideShot "help-panel", "phone", "The Guide tab of the help box on a phone: a Guide and Founder switch, a Read the guide row, nine common questions, and a question box with a microphone button and Ask.", "The help box on a phone, before a first question." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "help-panel", "computer", "The Guide tab of the help box on a computer: a Guide and Founder switch, a Read the guide row, four common questions, and a question box with a microphone button and Ask.", "The help box on a computer, before a first question." %}
+{% guideShot "help-panel", "computer", "The Guide tab of the help box on a computer: a Guide and Founder switch, a Read the guide row, nine common questions, and a question box with a microphone button and Ask.", "The help box on a computer, before a first question." %}
 {% endguideTab %}
 {% endguideTabs %}
 
-The box has two tabs. **Guide** is for questions to the guide. **Founder** is for [talking with me](/guide/talk-with-the-founder/). The Guide tab opens with **Read the guide**, which opens this guide's front page. Before your first question, it also lists common questions, and each opens its answer in the guide at once. [Search](/guide/search/) offers **Ask the guide** too, and puts your words in the box without sending them.
+The box has two tabs. **Guide** is for questions to the guide. **Founder** is for [talking with me](/guide/talk-with-the-founder/). The Guide tab opens with **Read the guide**, which opens this guide's front page. Before your first typed question, it also lists nine common questions, such as whether the site is free and whether it works offline. Press one and its answer appears at once in the box, with a link to the guide page it comes from. These answers are fixed and written ahead, so nothing is sent when you press one, and the list goes once you type a question of your own. [Search](/guide/search/) offers **Ask the guide** too, and puts your words in the box without sending them.
 
 ### Where its answers come from
 
-The guide answers only from this site's own pages: this guide, the [privacy page](/privacy/), the [terms](/terms/), What's new, the [lessons](/lessons/) page and the words of Settings. It does not guess. Each answer lists the pages it used, as links under it.
+The guide answers only from this site's own pages: this guide, the [privacy page](/privacy/), the [terms](/terms/), What's new, the [lessons](/lessons/) page and the words of Settings. It does not guess. Each answer lists the pages it used, as links under it. A question about your own stats is pointed to the coach, which answers it from your stats, unless you have turned the coach off.
 
 ### How long an answer is
 
-An answer is at most three short sentences, with no lists and no links inside them. A question can be up to 500 characters and hold two links at most. A short follow-up, such as "and on a phone?", is read together with your last question.
+An answer to a typed question is at most five short sentences, with no lists and no links inside them. A question can be up to 500 characters and hold two links at most. A short follow-up, such as "and on a phone?", is read together with your last question.
 
 Beside an answer, the speaker button, **Read the answer aloud**, reads it in your device's own voice. To speak a question, press the microphone button, **Speak your question**. It shows only in browsers that can turn speech into words. The words go in the box, and nothing is sent until you press **Ask**.
 

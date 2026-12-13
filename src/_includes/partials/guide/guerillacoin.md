@@ -1,6 +1,6 @@
 ## GuerillaCoin
 
-Missions, campaigns, achievements, [Service](/guide/service/) milestones, and supply drops earn **GuerillaCoin**. Coins are earned, never bought: no coin is ever sold for money, and the site takes no payments of any kind. They buy gear for your picture and things for your quarters in the [Supply Depot](/you/depot/), in You, and nothing they buy changes how the site works.
+Missions, campaigns, achievements, [Service](/guide/service/) milestones, and supply drops earn **GuerillaCoin**. Coins are earned, never bought: no coin is ever sold for money, and the site takes no payments of any kind. They buy gear for your picture and things for your room in the [Shop](/you/shop/), in You, and nothing they buy changes how the site works.
 
 ### How coins are earned
 
@@ -14,19 +14,19 @@ Now and then after a good run, a crate on the results card holds some coins, at 
 
 ### How your coins are worked out
 
-Your coins are the sum of what you earned, less what you spent, worked out in your browser from your missions, your achievements, and the runs your profile keeps. The [Pay book](/guide/the-pay-book/) lists every entry, by day, with your balance after each.{% if site.accounts.enabled %} Signed in, your coins reach your other devices with your profile. Once you have opened the [Trading Post](/guide/trading-post/), the account service keeps your coins and checks each one.{% endif %}
+Your coins are the sum of what you earned, less what you spent, worked out in your browser from your missions, your achievements, and the runs your profile keeps. The [Pay book](/guide/the-pay-book/) lists every entry, by day, with your balance after each.{% if site.accounts.enabled %} Signed in, your coins reach your other devices with your profile. Once you have opened [Trades](/guide/trading-post/), the account service keeps your coins and checks each one.{% endif %}
 
 ### Where a coin goes
 
 {% guideFlow "How a coin is earned and spent" %}
 earn: Missions and campaigns | Achievements | Service milestones | Supply drops [group]
 coins: Your coins [strong]
-buy: Buy in the | Supply Depot
-cache: Your cache
+buy: Buy in the | Shop
+cache: Your items
 wear: Wear it or | place it
 sell: Sell back | for half
 {% if site.accounts.enabled -%}
-trade: List at the | Trading Post
+trade: List in | Trades
 {% endif -%}
 earn -> coins
 coins -> buy
@@ -39,13 +39,13 @@ cache -> trade
 sell => coins
 - Missions, campaigns, achievements, service milestones and supply drops earn coins.
 - The coins you earned, less the coins you spent, are your coins.
-- Buy spends coins in the Supply Depot at once.
-- What you buy goes to your cache.
-- From your cache, wear a piece of gear or place a thing in your quarters.
+- Buy spends coins in the Shop at once.
+- What you buy goes to your items.
+- From your items, wear a piece of gear or place a thing in your room.
 - Or sell back what you bought for half its price, and the coins return.
 {% if site.accounts.enabled -%}
-- Or list it at the Trading Post for another item or for coins.
+- Or list it in Trades for another item or for coins.
 {% endif -%}
 {% endguideFlow %}
 
-The [Supply Depot](/guide/supply-depot/) sells, [Your cache](/guide/your-cache/) holds what you own, and [Selling back](/guide/selling-back/) returns an item for half its price.
+The [Shop](/guide/supply-depot/) sells, [Your items](/guide/your-cache/) holds what you own, and [Selling back](/guide/selling-back/) returns an item for half its price.

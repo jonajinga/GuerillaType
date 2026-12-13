@@ -11,7 +11,7 @@ Account is the group for signing in and for notifications on this device. An acc
 | **[Your public page](/settings/account/#account-page-open)** | Opens your public page. It shows once you are signed in. | A link. |
 | **[Notifications](/settings/account/#push-open)** | Opens the notifications for this device, below. It shows once you are signed in. | Opens a page of settings. |
 
-All four are told in [Accounts, leaderboards and public profiles](/guide/accounts/).
+All four are told in [Accounts](/guide/accounts/).
 
 ### Notifications on this device
 

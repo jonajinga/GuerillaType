@@ -16,7 +16,7 @@ The book prints a fraction as one sign, such as ½, and no key types that sign. 
 
 The {{ puzzleModes.counts.recipe | num }} recipes are from Fannie Merritt Farmer's *The Boston Cooking-School Cook Book*, the revised edition of 1910, in the public domain. The book was first printed in 1896.
 
-A recipe with a sign no key types, such as a degree sign, is left out, and so is a note with no list of ingredients. The results card says which chapter the recipe is from.
+A recipe with a sign no key types, such as a degree sign, is left out, and so is a note with no list of ingredients.
 
 ### The bar for a recipe
 

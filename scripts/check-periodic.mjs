@@ -293,7 +293,7 @@ if (B) {
     await p.goto(B + "/challenges/", { waitUntil: "load" });
     await p.waitForTimeout(1200);
     const line = await p.evaluate(() => document.querySelector("[data-year-best]").textContent.trim());
-    chk(/^Your best this year: \d+\.\d\d wpm at 100% accuracy\.$/.test(line), "the challenges page shows it", line);
+    chk(/^Best \d+\.\d\d wpm at 100%$/.test(line), "the challenges page shows it, after Text of the year", line);
     await ctx.close();
   }
   chk(!errors.length, "no page errors", errors.join(" | "));

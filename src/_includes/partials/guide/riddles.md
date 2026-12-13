@@ -1,6 +1,6 @@
 <h2 id="riddles-mode">Riddles</h2>
 
-Riddles mode shows you an old riddle, and you type its answer. The answer stays hidden while you type, and the results card shows the riddle in full with its answer.
+Riddles mode shows you an old riddle, and you type its answer. The answer stays hidden while you type, and the results card adds nothing of its own, except a note when you showed words.
 
 {% guideTabs "Device" %}
 
@@ -26,7 +26,7 @@ Capitals and punctuation do not count, so a riddle's run is assisted. Type the a
 
 ### When you are stuck on a riddle
 
-**Show the word**, or <kbd>Ctrl</kbd> <kbd>Enter</kbd>, shows the word you are on, and the card counts it. A run with a word shown sets no best. At the end the card shows the riddle in full, with its answer as the book prints it. **Next riddle** brings another.
+**Show the word**, or <kbd>Ctrl</kbd> <kbd>Enter</kbd>, shows the word you are on, and the card counts it. A run with a word shown sets no best. The card then says how many words were shown. **Next riddle** brings another.
 
 ### Where the riddles come from
 

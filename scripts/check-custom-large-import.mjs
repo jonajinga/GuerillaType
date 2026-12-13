@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Reproduces the reported bug: uploading a whole book to /custom/ used
+/* Reproduces the reported bug: uploading a whole book to /texts/add/ used
    to be silently cut off at the old 512k-character localStorage
    ceiling, and there was no way to pick which part of a long text to
    type other than hand-editing ?seg= in the URL.
@@ -7,6 +7,7 @@
    Drives the real UI -- real file input, real save button, real picker.
    Usage: node scripts/check-custom-large-import.mjs  (needs _site served on 8765) */
 import { chromium } from "./lib/gate-browser.mjs";
+import { openTexts, openAdd, pressItem } from "./lib/texts-pages.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 const OLD_CEILING = 512 * 1024;   // what the bug used to trim to
@@ -44,7 +45,7 @@ p.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 200)));
 
 console.log(`  (uploading ${BOOK.length.toLocaleString()} characters — old ceiling was ${OLD_CEILING.toLocaleString()})`);
 
-await p.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+await p.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
   await p.waitForSelector(".saved-item, .stats-empty", { timeout: 30000 }).catch(() => {});
 await p.evaluate(async () => {
   localStorage.clear();
@@ -54,8 +55,7 @@ await p.evaluate(async () => {
     r.onsuccess = r.onerror = r.onblocked = () => res();
   });
 });
-await p.reload({ waitUntil: "domcontentloaded" });
-  await p.waitForSelector(".saved-item, .stats-empty", { timeout: 30000 }).catch(() => {});
+await openAdd(p, B);
 
 // ── Upload through the real file input ──────────────────────────
 await p.setInputFiles("#uploader-file", {
@@ -69,7 +69,7 @@ const notice = await p.textContent("#paste-notice").catch(() => "");
 chk(/whole text is saved/i.test(notice || ""), "big upload says the whole text is kept, not the preview", JSON.stringify((notice || "").slice(0, 60)));
 
 await p.click("#paste-save");
-await p.waitForSelector(".saved-item", { timeout: 60000 });
+await p.waitForSelector("#import-done:not([hidden])", { timeout: 60000 });
 await p.waitForFunction(() => !document.querySelector("#paste-save").disabled, null, { timeout: 60000 });
 
 // ── The text was not cut off ────────────────────────────────────
@@ -107,11 +107,12 @@ const toastText = await p.textContent("#toast").catch(() => "");
 chk(!/trim/i.test(toastText || ""), "nothing reported as trimmed", JSON.stringify((toastText || "").slice(0, 80)));
 
 // ── The segment picker: choose which part to work on ────────────
+await openTexts(p, B);
 const pickerBtn = await p.$('[data-action="segments"]');
 chk(!!pickerBtn, "‘Choose segment’ control exists");
 if (!pickerBtn) { await b.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(1); }
 
-await pickerBtn.click();
+await pressItem(p, saved.id, "segments");
 await p.waitForSelector(".seg-picker__item", { timeout: 30000 });
 const firstPreview = await p.textContent(".seg-picker__item .seg-picker__preview");
 chk(!!firstPreview && firstPreview.trim().length > 10, "picker lists segments with previews",
@@ -148,16 +149,16 @@ if (hitSeg) {
 }
 
 // ── Jump-to-number, and survival across a reload ────────────────
-await p.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+await p.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
   await p.waitForSelector(".saved-item, .stats-empty", { timeout: 30000 }).catch(() => {});
-await p.waitForSelector('[data-action="segments"]', { timeout: 30000 });
+await p.waitForSelector('[data-action="segments"]', { state: "attached", timeout: 30000 });
 const stillFull = await p.evaluate(() => {
   const it = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0];
   return it ? it.bytes : 0;
 });
 chk(stillFull > OLD_CEILING * 2, "still full size after a reload", `${stillFull.toLocaleString()} chars`);
 
-await p.click('[data-action="segments"]');
+await pressItem(p, saved.id, "segments");
 await p.waitForSelector(".seg-picker__jumpnum", { timeout: 30000 });
 await p.fill(".seg-picker__jumpnum", "1200");
 await p.click('[data-picker="jump"]');

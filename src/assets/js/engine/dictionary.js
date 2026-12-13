@@ -70,8 +70,9 @@ export function inDictionaryBand(item, choice) {
 
 /* -- the word of the day ---------------------------------------------- */
 
-/* The same for everyone on the same UTC day, as Today's quote is
-   (engine/quotes.js): the day is mixed first, with a salt of its own so
+/* The same for everyone on the same UTC day, by the hash Today's
+   quote uses (engine/quotes.js; the quote's own day is the reader's
+   date since December 12, 2026): the day is mixed first, with a salt of its own so
    the word is no guide to the quote, its low bits pick the file and the
    rest the entry in it. `now` is for the gates. */
 export function dayOf(now = Date.now()) {

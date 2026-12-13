@@ -91,3 +91,14 @@ sup{font-size:max(.55em, var(--fs-100));vertical-align:super;line-height:0;font-
 /* The flat and quiet look (the owner's decisions of 31 October 2026,
    plans/app.md 3 to 5), folded in from look.css on 1 November. */
 :root{--shadow-1:0 1px 2px rgba(0,0,0,.06);--shadow-2:0 10px 30px rgba(0,0,0,.10)}
+
+
+/* The page change (release 451, plans/motion.md): a soft cross-fade of
+   the whole page in --t-page. The old page and the new one fade on the
+   same curve, so whatever is the same on both, the header and the bottom
+   bar among it, holds still and only what differs is seen to change.
+   Presses go through to the page under the fade. The rule that turns it
+   on is in the page's head (layouts/base.njk), where the Motion switch
+   and the device's setting can take it away. */
+::view-transition{pointer-events:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:var(--t-page);animation-timing-function:var(--ease)}

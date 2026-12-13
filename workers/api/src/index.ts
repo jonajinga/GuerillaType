@@ -64,6 +64,7 @@ import * as classes from "./social/classes.js";
 import * as families from "./social/families.js";
 import * as push from "./push/routes.js";
 import * as guide from "./help/guide.js";
+import * as coach from "./coach/ask.js";
 import * as chat from "./chat/routes.js";
 import { withRanks, putMyRank } from "./social/ranks.js";
 import type { Env } from "./env.js";
@@ -623,6 +624,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   // Ask the guide (plans/live-help.md, L1). See src/help/guide.ts.
   if (m === "POST" && pathname === "/help/ask") return guide.ask(request, env, ctx);
   if (m === "GET" && pathname === "/help/presence") return guide.presence(request, env);
+  // Ask the coach (plans/coach.md, section 5). See src/coach/ask.ts.
+  if (m === "POST" && pathname === "/coach/ask") return coach.ask(request, env, ctx);
   // Talk with the founder (plans/live-help.md, L2). See src/chat/routes.ts.
   if (m === "POST" && pathname === "/help/chat/start") return chat.start(request, env, ctx);
   if (m === "GET" && pathname === "/help/chat") return chat.socket(request, env, ctx);

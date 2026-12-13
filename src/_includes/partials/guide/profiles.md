@@ -20,7 +20,7 @@ A run going in another tab blocks a switch, and the page says so. Finish the run
 
 ### Moving a profile to another device
 
-To move profiles between devices: Export JSON on device A, then Import JSON on device B.{% if site.accounts.enabled %} Or sign in on both, and it stays the same on each (see [Accounts, leaderboards and public profiles](/guide/accounts/)).{% else %} There is no sync between devices, by design.{% endif %} [Backups](/guide/backups/) says how the file works.
+To move profiles between devices: Export JSON on device A, then Import JSON on device B.{% if site.accounts.enabled %} Or sign in on both, and it stays the same on each (see [Accounts](/guide/accounts/)).{% else %} There is no sync between devices, by design.{% endif %} [Backups](/guide/backups/) says how the file works.
 
 ### What lives in a profile
 

@@ -56,7 +56,7 @@
         profile sees Continue with the real title; Recent lists what was
         opened from the page and Clear empties it; a result opened from
         the page is recorded; with no results it says Nothing matches
-        with the query in curly quotes and offers Try (Terrain, Ask the
+        with the query in curly quotes and offers Try (Sitemap, Ask the
         guide only with accounts, Contact). At 390 and 1440 every group
         title and title the site writes is on one line, nothing is cut,
         every link and button is 44 by 44 px, and the page does not
@@ -101,7 +101,7 @@
         dialog are listed newest first, at most three, Clear empties the
         list, with Recent searches off nothing is kept and the key is
         gone; the list is not in the profile and in no request. With no
-        results: Nothing matches, and the group Try (Terrain, Ask the
+        results: Nothing matches, and the group Try (Sitemap, Ask the
         guide only with accounts, Contact).
      L. Groups. Every group is role=group named by its title; typing
         shows at most three options a group and twelve in all, the first
@@ -910,7 +910,23 @@ const seedProfile = (p, o) => p.evaluate(async (o) => {
   });
 }, o);
 const order = json("course-order.json");
-const pagesFile = json("search-pages.json").pages;
+const searchData = json("search-pages.json");
+const pagesFile = searchData.pages;
+{
+  /* O. The four places were renamed on December 11, 2026 (Shop, Your
+     items, Your room, Trades): the old names still find them, in the
+     pages' own words and in the table of other words. */
+  const at = (url) => pagesFile.find((x) => x.url === url) || {};
+  const words = (x) => `${x.title || ""} ${x.keywords || ""}`.toLowerCase();
+  const syn = (from, to) => (searchData.synonyms || []).some((s) => s[0] === from && s[1] === to);
+  chk(at("/you/shop/").title === "Shop" && /supply depot/.test(words(at("/you/shop/"))) && /\bdepot\b/.test(words(at("/you/shop/"))) && /\bstore\b/.test(words(at("/you/shop/"))), "O. Shop is found by Supply Depot, depot and store", words(at("/you/shop/")).slice(0, 80));
+  chk(at("/you/items/").title === "Your items" && /your cache/.test(words(at("/you/items/"))) && /inventory/.test(words(at("/you/items/"))), "O. Your items is found by cache, your cache and inventory", words(at("/you/items/")).slice(0, 80));
+  chk(at("/you/room/").title === "Your room" && /your quarters/.test(words(at("/you/room/"))), "O. Your room is found by quarters and your quarters", words(at("/you/room/")).slice(0, 80));
+  const tr = at("/you/trades/");
+  chk(!tr.url || (tr.title === "Trades" && /trading post/.test(words(tr)) && /\btrade\b/.test(words(tr))), "O. Trades, where the build has it, is found by Trading Post and trade", words(tr).slice(0, 80));
+  chk(syn("supply depot", "shop") && syn("depot", "shop") && syn("store", "shop") && syn("cache", "items") && syn("your cache", "your items") && syn("inventory", "your items") && syn("quarters", "room") && syn("your quarters", "your room"), "O. the table of other words has the old names of Shop, Your items and Your room");
+  chk(pagesFile.every((x) => !/^\/you\/(depot|cache|quarters|trading-post)\//.test(x.url)), "O. no search entry opens an old address");
+}
 const lessonName = (id) => (pagesFile.find((x) => x.url === `/practice/?lesson=${id}` && /^(Lesson|Drill|Challenge)$/.test(x.sub || "")) || pagesFile.find((x) => x.url === `/practice/?lesson=${id}`) || {}).title;
 const books = json("library.json");
 const book = books.find((b) => /christmas carol/i.test(b.title) && b.author) || books.find((b) => b.author && /^[a-z0-9-]+$/.test(b.slug));
@@ -1042,9 +1058,9 @@ const nowIso = () => new Date().toISOString();
   const n = await p.evaluate(() => ({ none: document.querySelector("#site-search .site-search__none").textContent, hidden: document.querySelector("#site-search .site-search__none").hidden, sel: document.querySelectorAll("#site-search [aria-selected=true]").length, active: document.querySelector(".site-search__input").hasAttribute("aria-activedescendant") }));
   const g = await groupsOf(p);
   chk(n.none === "Nothing matches “zzqxv”." && !n.hidden, "K. no results: the sentence says Nothing matches with the query in curly quotes", n.none);
-  const want = ["Terrain", ...(ACCOUNTS_BUILD ? ["Ask the guide"] : []), "Contact"];
+  const want = ["Sitemap", ...(ACCOUNTS_BUILD ? ["Ask the guide"] : []), "Contact"];
   chk(g.length === 1 && g[0].title === "Try" && JSON.stringify(g[0].rows.map((x) => x.title)) === JSON.stringify(want), `K. and one group, Try: ${want.join(", ")} (Ask the guide only in the build with accounts)`, JSON.stringify(g));
-  chk(g[0].rows[0].href === "/sitemap/" && g[0].rows.at(-1).href === "/contact/" && (!ACCOUNTS_BUILD || g[0].rows[1].sub === "About “zzqxv”"), "K. Terrain opens the site map, Contact the contact page, Ask the guide says About the query", JSON.stringify(g[0].rows));
+  chk(g[0].rows[0].href === "/sitemap/" && g[0].rows.at(-1).href === "/contact/" && (!ACCOUNTS_BUILD || g[0].rows[1].sub === "About “zzqxv”"), "K. Sitemap opens the site map, Contact the contact page, Ask the guide says About the query", JSON.stringify(g[0].rows));
   chk(n.sel === 0 && !n.active, "K. none of them is highlighted at first");
   await p.keyboard.press("ArrowDown");
   const dn = await p.evaluate(() => document.querySelector(".site-search__input").getAttribute("aria-activedescendant"));
@@ -1139,7 +1155,7 @@ console.log("\nI. the search page, nothing typed (the owner's decision of Decemb
     await p.waitForSelector(".search-nothing", { timeout: 15000 }).catch(() => {});
     const n = await p.evaluate(() => ({ sentence: (document.querySelector(".search-nothing .search-page__empty") || {}).textContent, rows: [...document.querySelectorAll(".search-nothing .site-search__row")].map((o) => ({ tag: o.tagName, title: o.querySelector(".site-search__title").textContent, sub: (o.querySelector(".site-search__sub") || {}).textContent, href: o.getAttribute("href") })), heading: (document.querySelector(".search-nothing h2") || {}).textContent, summary: document.getElementById("search-page-summary").textContent }));
     chk(n.sentence === "Nothing matches “zzqxv”." && n.heading === "Try", "I. no results: the sentence says Nothing matches with the query in curly quotes, and the group Try follows", JSON.stringify(n));
-    const want = ["Terrain", ...(ACCOUNTS_BUILD ? ["Ask the guide"] : []), "Contact"];
+    const want = ["Sitemap", ...(ACCOUNTS_BUILD ? ["Ask the guide"] : []), "Contact"];
     chk(JSON.stringify(n.rows.map((r) => r.title)) === JSON.stringify(want) && n.rows[0].tag === "A" && n.rows[0].href === "/sitemap/" && n.rows.at(-1).tag === "A" && n.rows.at(-1).href === "/contact/" && (!ACCOUNTS_BUILD || (n.rows[1].tag === "BUTTON" && n.rows[1].sub === "About “zzqxv”")), `I. Try: ${want.join(", ")} (Ask the guide, a button, only in the build with accounts)`, JSON.stringify(n.rows));
     if (ACCOUNTS_BUILD) {
       await p.click(".search-nothing button.site-search__row");

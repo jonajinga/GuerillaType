@@ -8,6 +8,8 @@ Press the question mark in the header, then the **Founder** tab. When I am onlin
 
 If the guide could not answer, **Ask the founder** opens this tab with your question in the box, and with the guide's answers, so I can see what it already told you. See [Ask the guide](/guide/ask-the-guide/).
 
+Until the first message of a conversation, the tab greets you in my words. Online, it says to write to me here and that the contact form reaches my inbox at any time. Away, it says I am away and that you can still reach me by sending your message to my inbox. Either way it says that I read and answer every message.
+
 ### What you can send
 
 A message is 1 to 1,000 characters, made of words, with two links at most. A conversation holds 200 messages. Each day has a limit on messages, higher when you are signed in, and the box says so when you reach it. Nothing is sent until you press **Send**.

@@ -78,7 +78,7 @@ function sampleCard() {
 /* The sample run's Coaching items, from the engine itself. */
 function sampleCoaching() {
   return runCoaching({ wpm: 66, raw: 76, acc: 92, ms: 30000, chars: 190, mode: "time", eh: [4, 3, 3, 6] },
-    {}, { unit: speedUnit(), runKeys: [{ k: "d", ms: 310, n: 9, missed: 3 }, { k: "m", ms: 280, n: 7, missed: 2 }, { k: "a", ms: 250, n: 12, missed: 2 }] });
+    {}, { now: Date.now(), unit: speedUnit(), runKeys: [{ k: "d", ms: 310, n: 9, missed: 3 }, { k: "m", ms: 280, n: 7, missed: 2 }, { k: "a", ms: 250, n: 12, missed: 2 }] });
 }
 /* The sample's sections of More about this run, closed, as the card
    draws them. */

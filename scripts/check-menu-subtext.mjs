@@ -230,7 +230,7 @@ await page.waitForSelector("#site-search .site-search__input", { timeout: 8000 }
 await page.waitForTimeout(800);
 /* The owner's renames of 22 November 2026: each old name still finds
    its page under the new one. */
-for (const [word, label] of [["copyright", "License"], ["cookies", "Privacy"], ["answered", "Guide"], ["changelog", "What's new"], ["contact", "Contact"], ["sitemap", "Terrain"]]) {
+for (const [word, label] of [["copyright", "License"], ["cookies", "Privacy"], ["answered", "Guide"], ["changelog", "What's new"], ["contact", "Contact"], ["sitemap", "Sitemap"]]) {
   await page.fill("#site-search .site-search__input", word);
   await page.waitForTimeout(250);
   const titles = await page.$$eval("#site-search .site-search__title", (els) => els.map((e) => e.textContent.trim()));

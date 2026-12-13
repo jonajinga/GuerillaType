@@ -30,8 +30,11 @@
 
    F7 -- .saved-item__how on /custom/ ("Segments"/"Chapters") had no
    font-family and inherited the page's serif default. Must be Inter.
+   Those labels went with the cards (release 482, rows on /texts/); the
+   row's own quiet words, the size under the title, are held to Inter in
+   their place.
 
-   F8 -- .saved-item__sample ("SAMPLE" badge) on /custom/ had a solid
+   F8 -- .saved-item__sample ("SAMPLE" badge) on /texts/ had a solid
    --fg-2 fill. It was then an outline; since the flat look of 31
    October 2026 (plans/app.md, decision 3) it is a chip: a quiet fill
    that differs from the card, readable text, and no outline.
@@ -126,28 +129,28 @@ for (const theme of THEMES) {
 }
 
 for (const theme of THEMES) {
-  console.log(`\nC. /custom/ -- ${theme} theme`);
+  console.log(`\nC. /texts/ -- ${theme} theme`);
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
   await ctx.addInitScript((t) => { try { localStorage.setItem("tt:theme", t); } catch {} }, theme);
   const p = await ctx.newPage();
   p.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 140)));
-  await p.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
-  /* The sample card is drawn by the page's module, which on a busy
+  await p.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
+  /* The sample row is drawn by the page's module, which on a busy
      machine can take longer than a fixed pause; wait for it (the checks
      below still require it). */
-  await p.waitForSelector(".saved-item__how", { timeout: 8000 }).catch(() => {});
+  await p.waitForSelector(".saved-item__size", { timeout: 8000 }).catch(() => {});
   await p.waitForTimeout(150);
-  // The sample card ships statically in the saved-texts list (no upload
-  // needed): confirm it is there before trusting a null/empty read.
-  const hows = await p.evaluate(() => [...document.querySelectorAll(".saved-item__how")].map((el) => {
+  // The sample is offered in the list (no upload needed): confirm it is
+  // there before trusting a null/empty read.
+  const hows = await p.evaluate(() => [...document.querySelectorAll(".saved-item__size")].map((el) => {
     const cs = getComputedStyle(el);
     return { family: cs.fontFamily, text: el.textContent.trim() };
   }));
-  chk(hows.length > 0, `/custom/ [${theme}] at least one .saved-item__how label is on the page (the sample card)`, `${hows.length} found`);
+  chk(hows.length > 0, `/texts/ [${theme}] at least one .saved-item__size line is on the page (the sample row)`, `${hows.length} found`);
   for (const h of hows) {
     const firstFace = h.family.split(",")[0].replace(/["']/g, "").trim();
     chk(/^Inter( GT)?$/.test(firstFace),
-      `/custom/ [${theme}] F7: .saved-item__how "${h.text}" renders in Inter, not serif`, h.family);
+      `/texts/ [${theme}] F7: .saved-item__size "${h.text}" renders in Inter, not serif`, h.family);
   }
 
   const samples = await p.evaluate(() => [...document.querySelectorAll(".saved-item__sample")].map((el) => {
@@ -159,12 +162,12 @@ for (const theme of THEMES) {
     return { bg: cs.backgroundColor, cardBg: card ? getComputedStyle(card).backgroundColor : "", ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
       borderWidth: cs.borderTopWidth, borderColor: cs.borderTopColor, text: el.textContent.trim() };
   }));
-  chk(samples.length > 0, `/custom/ [${theme}] at least one .saved-item__sample badge is on the page`, `${samples.length} found`);
+  chk(samples.length > 0, `/texts/ [${theme}] at least one .saved-item__sample badge is on the page`, `${samples.length} found`);
   for (const s of samples) {
-    chk(s.bg !== "rgba(0, 0, 0, 0)" && s.bg !== s.cardBg, `/custom/ [${theme}] F8: .saved-item__sample "${s.text}" has a fill of its own`, `${s.bg} on ${s.cardBg}`);
-    chk(s.ratio >= 4.5, `/custom/ [${theme}] F8: and its text is readable on it`, `${s.ratio.toFixed(2)}:1`);
+    chk(s.bg !== "rgba(0, 0, 0, 0)" && s.bg !== s.cardBg, `/texts/ [${theme}] F8: .saved-item__sample "${s.text}" has a fill of its own`, `${s.bg} on ${s.cardBg}`);
+    chk(s.ratio >= 4.5, `/texts/ [${theme}] F8: and its text is readable on it`, `${s.ratio.toFixed(2)}:1`);
     chk(parseFloat(s.borderWidth) === 0 || s.borderColor === "rgba(0, 0, 0, 0)",
-      `/custom/ [${theme}] F8: and it has no outline`, `${s.borderWidth} ${s.borderColor}`);
+      `/texts/ [${theme}] F8: and it has no outline`, `${s.borderWidth} ${s.borderColor}`);
   }
   await p.close();
   await ctx.close();

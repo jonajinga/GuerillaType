@@ -18,6 +18,7 @@ import {
   mergeRemote, mergeSnapshot, toBlob, ownOf, comparable, recomputeStreak, unionById, maxByField, lwwFields,
   ADDITIVE, DEVICE_SETTINGS, DEVICE_PREFERENCES,
 } from "../src/assets/js/sync/merge.js";
+import { freshQuarters } from "../src/assets/js/engine/pref-depth.js";
 import { SESSIONS_CAP, MISSED_WORDS_CAP, SLOW_WORDS_CAP, TYPED_INSTEAD_TOP } from "../src/assets/js/engine/limits.js";
 import { addTyped, addDays, dayNumber } from "../src/assets/js/engine/typed-instead.js";
 import { feedRun, newTrack, curOf, reading, buildReference, cleanSkill } from "../src/assets/js/engine/skill.js";
@@ -506,6 +507,23 @@ test("personal bests per setup: the faster whole run per key, across devices", (
   assert.equal(a.p.testBests[kq].wpm, 66);
   eq(comparable(a.p).testBests, comparable(b.p).testBests, "convergent");
   eq(mergeRemote(a.p, [bb], { deviceId: "devA" }).testBests, a.p.testBests, "idempotent");
+});
+
+test("the day's picks typed: a pick marked on either device is marked on both, with its faster run", () => {
+  /* today/marks.js: { "<day>.<slot>": { wpm, at } }. */
+  const a = device("devA"), b = device("devB");
+  a.p.todayPicks = { "2026-12-12.short": { wpm: 61, at: "2026-12-12T08:00:00.000Z" }, "2026-12-12.passage": { wpm: 58, at: "2026-12-12T08:05:00.000Z" } };
+  b.p.todayPicks = { "2026-12-12.short": { wpm: 70, at: "2026-12-12T20:00:00.000Z" }, "2026-12-12.verse": { wpm: 52, at: "2026-12-12T20:10:00.000Z" } };
+  const ba = upload(a), bb = upload(b);
+  eq(ba.todayPicks, a.p.todayPicks, "a blob carries the marks");
+  catchUp(a, [bb]); catchUp(b, [ba]);
+  assert.equal(Object.keys(a.p.todayPicks).length, 3, "three picks of the day are marked");
+  assert.equal(a.p.todayPicks["2026-12-12.short"].wpm, 70, "the faster run of a pick typed on both");
+  eq(a.p.todayPicks, b.p.todayPicks, "convergent");
+  eq(mergeRemote(a.p, [bb], { deviceId: "devA" }).todayPicks, a.p.todayPicks, "idempotent");
+  const fresh = device("devC");
+  catchUp(fresh, [ba]);
+  eq(fresh.p.todayPicks, ba.todayPicks, "a device that never typed a pick takes the marks");
 });
 
 test("a quote's own best: the faster whole run per quote, rules and layout, its name with it", () => {
@@ -1180,6 +1198,44 @@ test("253 quarters: a later change of the art travels; an earlier one does not w
   for (const d of [a, b]) eq(d.p.preferences.quarters.places, { art: late, wall: "wall-map" }, d.id);
 });
 
+/* The fresh start of December 11, 2026 (plans/back-to-2d.md, section 4; storage.js schema 10): the arrangement is dropped
+   wherever it is met, and a cleared place beats an older copy of it on another device. */
+test("quarters fresh start: a device that cleared its places beats an older device, even for a place it never held", () => {
+  const a = device("devA"), old = device("devOld");
+  Object.assign(old.p, Qprefs({ places: { desk: "desk-mug", wall: "wall-fern", art: { pieces: ["alps"], frame: "frame-wood", every: "day" } }, kind: "field" },
+    { quarters: at(2), "quarters.places": at(2), "quarters.places.desk": at(2), "quarters.places.art": at(1), "quarters.kind": at(2) }));
+  Object.assign(a.p, Qprefs({ places: { desk: "desk-mug" }, kind: "sub" }, { quarters: at(1), "quarters.places": at(1), "quarters.places.desk": at(1), "quarters.kind": at(1) }));
+  assert.equal(freshQuarters(a.p, at(10)), true);
+  catchUp(a, [upload(old)]); catchUp(old, [upload(a)]);
+  for (const d of [a, old]) { eq(d.p.preferences.quarters.places, {}, d.id); assert.equal(d.p.preferences.quarters.kind, "field", d.id + " keeps the later choice of kind: the step does not move the kind's time"); }
+  eq(comparable(a.p).preferencesAt, comparable(old.p).preferencesAt, "and the two agree on every time");
+});
+
+test("quarters fresh start: a thing placed after the step, on either device, stays", () => {
+  const a = device("devA"), b = device("devB");
+  Object.assign(a.p, Qprefs({ places: { desk: "desk-mug" } }, { quarters: at(1), "quarters.places": at(1), "quarters.places.desk": at(1) }));
+  Object.assign(b.p, Qprefs({ places: { desk: "desk-mug", wall: "wall-fern" } }, { quarters: at(1), "quarters.places": at(1), "quarters.places.desk": at(1), "quarters.places.wall": at(1) }));
+  freshQuarters(a.p, at(10)); freshQuarters(b.p, at(11));
+  a.p.preferences.quarters.places = { roof: "roof-vane" }; a.p.preferencesAt["quarters.places.roof"] = at(20);
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  for (const d of [a, b]) eq(d.p.preferences.quarters.places, { roof: "roof-vane" }, d.id);
+});
+
+test("quarters fresh start: an arrangement met in a merge is dropped, from either side, with its times", () => {
+  const layout = { v: 1, kind: "field", step: 3, things: [{ id: "desk-mug", x: 1, y: 2, r: 0 }] };
+  const a = device("devA"), old = device("devOld");
+  Object.assign(old.p, Qprefs({ places: {}, layout }, { quarters: at(9), "quarters.places": at(9), "quarters.layout": at(9) }));
+  Object.assign(a.p, Qprefs({ places: {}, layout }, { quarters: at(3), "quarters.places": at(3), "quarters.layout": at(3) }));
+  catchUp(a, [upload(old)]);
+  assert.ok(!("layout" in a.p.preferences.quarters), "dropped");
+  assert.ok(!Object.keys(a.p.preferencesAt).some((k) => k.startsWith("quarters.layout")), "and its time with it");
+  // Only the other side has one, and only this side has any quarters at all.
+  const c = device("devC"), d = device("devD");
+  Object.assign(d.p, Qprefs({ places: { desk: "desk-mug" }, layout }, { quarters: at(4), "quarters.places": at(4) }));
+  catchUp(c, [upload(d)]);
+  eq(c.p.preferences.quarters, { places: { desk: "desk-mug" } }, "a layout alone on the other side is not taken");
+});
+
 test("248 a map taken whole keeps its parts' times", () => {
   const r = lwwFields({}, { autoAdvance: { book: true } }, {}, { autoAdvance: at(3), "autoAdvance.book": at(3) });
   assert.equal(r.ts["autoAdvance.book"], at(3));
@@ -1506,4 +1562,78 @@ test("256 a profile from before keeps its shape: no slow words appear, and a blo
   catchUp(a, [b]);
   assert.ok(!("slowWords" in a.p) && !("slowRetired" in a.p));
   eq(a.p.typedInstead, {});
+});
+
+/* ---------------- release C2: the Coach's plan ---------------- */
+
+const cplan = (week, made, extra = {}) => ({ v: 1, week, made, aim: "auto", sittings: 4, minutes: 10, steps: [{ id: "drill-keys", label: "Drill b, y, and p", href: "/practice/?drill=you-keys&coach=drill-keys", count: 1 }], ...extra });
+const clog = (week, followed = true) => ({ week, aim: "auto", sittings: { done: 3, of: 4 }, followed, measures: [], steps: ["drill-keys"] });
+
+test("C2 the plan with the newer week is kept, with the aim that chose it", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.coach = { aim: "speed", plan: cplan("2026-12-07", 5000), log: [] };
+  b.p.coach = { aim: "accuracy", plan: cplan("2026-12-14", 1000), log: [] };
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  for (const d of [a, b]) {
+    assert.equal(d.p.coach.plan.week, "2026-12-14", d.id);
+    assert.equal(d.p.coach.aim, "accuracy", d.id);
+  }
+});
+
+test("C2 in the same week the newer plan is kept, and its aim", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.coach = { aim: "speed", plan: cplan("2026-12-07", 5000, { aim: "speed" }), log: [] };
+  b.p.coach = { aim: "keys", plan: cplan("2026-12-07", 9000, { aim: "keys" }), log: [] };
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  for (const d of [a, b]) {
+    assert.equal(d.p.coach.plan.made, 9000, d.id);
+    assert.equal(d.p.coach.aim, "keys", d.id);
+  }
+});
+
+test("C2 the log is the union by week, newest first, at most 12", () => {
+  const a = device("devA"), b = device("devB");
+  const weeks = (from, n) => Array.from({ length: n }, (_, i) => { const d = new Date(Date.UTC(2026, 0, 5 + 7 * (from + i))); return d.toISOString().slice(0, 10); });
+  a.p.coach = { aim: "auto", plan: null, log: weeks(0, 8).reverse().map((w) => clog(w)) };
+  b.p.coach = { aim: "auto", plan: null, log: weeks(5, 8).reverse().map((w) => clog(w, false)) };
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  const all = new Set([...weeks(0, 8), ...weeks(5, 8)]);
+  for (const d of [a, b]) {
+    const got = d.p.coach.log.map((e) => e.week);
+    assert.equal(got.length, 12, d.id);
+    eq(got, [...all].sort().reverse().slice(0, 12), d.id);
+  }
+  eq(a.p.coach, b.p.coach);
+});
+
+test("C2 the same week on two devices is one entry, the same on both", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.coach = { aim: "auto", plan: null, log: [clog("2026-11-30", true)] };
+  b.p.coach = { aim: "auto", plan: null, log: [clog("2026-11-30", false)] };
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  assert.equal(a.p.coach.log.length, 1);
+  eq(a.p.coach.log, b.p.coach.log);
+});
+
+test("C2 a profile with an empty Coach, or none, gets none; a blob from before changes nothing", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.coach = { aim: "auto", plan: null, log: [] };
+  const blob = upload(b);
+  assert.ok(!("coach" in blob) && !("coach" in upload(a)));
+  catchUp(a, [blob]);
+  assert.ok(!("coach" in a.p));
+  a.p.coach = { aim: "accuracy", plan: cplan("2026-12-07", 5000), log: [clog("2026-11-30")] };
+  catchUp(a, [blob]);
+  assert.equal(a.p.coach.plan.week, "2026-12-07");
+  // And a device that has seen both agrees with a copy that never had the field.
+  assert.ok(!("coach" in comparable({ coach: { aim: "auto", plan: null, log: [] } })));
+});
+
+test("C2 a damaged plan or log entry from another device is left out", () => {
+  const a = device("devA"), b = device("devB");
+  b.p.coach = { aim: "nonsense", plan: { week: "soon", made: "now", steps: [] }, log: [{ week: 5 }, { nothing: true }, clog("2026-12-07")] };
+  catchUp(a, [upload(b)]);
+  assert.equal(a.p.coach.aim, "auto");
+  assert.equal(a.p.coach.plan, null);
+  eq(a.p.coach.log.map((e) => e.week), ["2026-12-07"]);
 });

@@ -25,7 +25,7 @@ Notices are listed newest first, one row each, with who it is from, the subject 
 | Replies | My reply to a message you sent from the contact form. Open shows it beside your message. |
 | Posts you follow | A post on the board you vote for or follow changed its status or has an update. |
 | Starred boards reset | When leaderboards you starred reset, one notice says so, however many reset at once. |
-| Trading Post | An offer on gear you listed, a counter to your offer, or a trade the other trader finished. |
+| Trades | An offer on gear you listed, a counter to your offer, or a trade the other trader finished. |
 | Suggestions | A friend suggests a book, a quote, a poem, a shelf, a theme or a test from the site. A friend can send five a day. |
 | Achievements together | You and a friend earned an achievement together. |
 | Field reports | Each Monday, a briefing on the week before: the time you typed, your best run, your rank, one key to work on, and your missions. |

@@ -34,4 +34,4 @@ A title or an author matches letters in order, so "chrstmas" still finds A Chris
 
 ### Finding a page by looking
 
-[Terrain](/sitemap/), in the footer's last group, lists every page and section in one place. [The command line](/guide/the-command-line/) tells how Search also changes settings.
+The [Sitemap](/sitemap/), in the footer, lists every page and section in one place. [The command line](/guide/the-command-line/) tells how Search also changes settings.

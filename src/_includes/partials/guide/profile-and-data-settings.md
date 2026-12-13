@@ -18,7 +18,7 @@ A profile keeps its own settings, runs, stats and achievements. See [Profiles](/
 
 | Setting | What it does | Choices |
 |---|---|---|
-| **[Export JSON](/settings/profile-and-data/#profile-export)** | Downloads every profile as a single file, with each profile's highlights and notes. Your texts and keystroke replays are not in it. | A button. |
+| **[Export JSON](/settings/profile-and-data/#profile-export)** | Downloads every profile as a single file, with each profile's highlights and notes. Your texts and keystroke replays are not in it. When texts are saved, a window then offers them as a second file, **Save texts too**, which the Your texts page reads back. | A button. |
 | **[Import JSON](/settings/profile-and-data/#profile-import-button)** | Loads a file made by Export JSON. A profile this browser does not have is added, and one it already has is merged with the file, keeping the runs and bests of both. Importing never throws runs away. | A button. |
 | **[Export settings](/settings/profile-and-data/#settings-export)** | Downloads the settings alone, as a small file, without runs or stats. Saved themes are not in it, and your own background picture never leaves the browser it was chosen in. | A button. |
 | **[Import settings](/settings/profile-and-data/#settings-import-button)** | Loads a settings file onto another device or another profile, or back onto this one. | A button. |
@@ -33,6 +33,6 @@ Each of these asks you to confirm first, and none can be undone.
 
 | Setting | What it does | Choices |
 |---|---|---|
-| **[Reset settings](/settings/profile-and-data/#reset-settings)** | Puts every setting back to its default, the theme included. The keyboard layout, Emulate this layout and This device has a physical keyboard stay as they are, and so do your runs, personal bests, presets, result tags, saved themes, the filters you saved in Stats, your picture and what it wears, your kits, your quarters, and your keyboard builds. | A button. |
+| **[Reset settings](/settings/profile-and-data/#reset-settings)** | Puts every setting back to its default, the theme included. The keyboard layout, Emulate this layout and This device has a physical keyboard stay as they are, and so do your runs, personal bests, presets, result tags, saved themes, the filters you saved in Stats, your picture and what it wears, your kits, your room, and your keyboard builds. | A button. |
 | **[Forget weak keys](/settings/profile-and-data/#reset-model)** | Clears what the site has learned about the keys and letter pairs that give you trouble. Your runs, achievements and personal bests stay. You type `forget` to confirm. | A button. |
 | **[Delete everything](/settings/profile-and-data/#reset-all)** | Deletes everything this site keeps in this browser: every profile, run, achievement, replay and saved text, with your theme, your background picture, the Wikipedia articles kept here and lesson bests. You type `delete` to confirm.{% if site.accounts.enabled %} Signed in, it also signs you out on this device. Your account is not touched: the profiles in it stay there and come back when you sign in again.{% endif %} Short links you made stay on this site until they expire, and this browser can no longer delete them. | A button. |

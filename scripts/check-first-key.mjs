@@ -170,7 +170,7 @@ const ready = () => p.waitForFunction(() => window.__tt && window.__tt.target &&
 /* ---------------------------------------------------------------- D */
 console.log("\nD. one of your texts that begins with \"/\"");
 {
-  await p.goto(B + "/custom/", { waitUntil: "load" });
+  await p.goto(B + "/texts/", { waitUntil: "load" });
   const id = await p.evaluate(async () => { const ct = await import("/assets/js/engine/custom-text.js"); const r = await ct.saveText({ title: "Comments", raw: "// note the loop below\nfor (let i = 0; i < 3; i++) {}", clean: false }); return r.id; });
   await p.goto(B + `/practice/?mode=custom&custom=${id}`, { waitUntil: "load" });
   await ready();
