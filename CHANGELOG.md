@@ -84,6 +84,16 @@ The owner, December 13, 2026: the leaderboards and Ranked runs "redesigned live 
 - Gates: check-ranked-cards rewritten for the cards; check-service for the four windows and the new card; check-leaderboards-hub and check-leaderboards follow the new place card and caption.
 - Left for the owner: the board's finder draws Your boards as four cards with places, and What and Which as rows of chips. Your boards stays one line of buttons and What and Which stay pop-up lists (the owner's rule of November 28: no chips, one line of controls). The board's olive and gold are the site's own black, white and grays.
 
+## Release 507: Next first, and whole words in lists (2026-12-13)
+
+The owner's reports of December 13, 2026, each a small fix.
+
+- Results card (pages/practice-boot.js): after a cleared challenge or a done drill, Next challenge or Next drill is the first action, on Enter; Try again or Drill again stands where Next stood.
+- Lists (components/grouped-list.css): a row's label keeps its longest word whole (min-width auto, overflow-wrap break-word), so Teams and Endurance no longer break.
+- Coach (engine/coach/plan.js, run.js, findings.js; engine/catalog.js keysDrillText): the weakest-keys drill's links carry the keys (&keys=), and the drill makes each word hold one, symbols and capitals included.
+- You (section-page.css): from 1024 px the head stands in the middle and the find field under it; a worn background fills the whole head (social.css, pages/you-head.js) with a veil over its lower part.
+- Trades (engine/trading-post.js): ten listings at once; no wait before gear just received is listed (COOLDOWN_HOURS 0); selling traded gear back keeps a day's wait (SELLBACK_HOURS); the three figures under Your listings are gone. The account service must deploy with the site.
+
 ## Release 506: The guide's pages on progress and rewards (2026-12-13)
 
 The sixth release of the guide as a wiki (plans/guide-wiki.md, W6). The release number is a placeholder; the coordinating session renumbers at ship. The account service changes, and ships before the site: it must read the terms from their files before a build without terms in its index goes live. The service still reads an index that carries its terms, so it can ship at any time before.
