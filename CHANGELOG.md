@@ -24,6 +24,8 @@ The fifth release of the guide as a wiki (plans/guide-wiki.md, W5). The release 
 - 31 articles in one topic, Library and reading, in five groups: long texts, short texts, finding a text, reading, and your own. Each kind of text has an article of its own, written from the code.
 - The articles follow the release train: Your texts is a list at /texts/ with its own page for adding a text at /texts/add/, word lists are a view of that page, and a book's details sheet is as release 464 laid it out.
 - Two gates (site-book, ghost-crowd) read the new articles where they pinned sentences of the old sections, and several pages' guide links lead to the new articles.
+- The search index is 690 KB (the ceiling is 700 KiB) and the passages are 877 KB in 19 files, the largest 71 KB. Calm: /guide/all/ and /guide/a-z/ raised to their measured values under the coordinating session's standing approval of December 13, 2026.
+- Found by the gates and corrected: an alias the train left beside the new ones, two links to addresses that had moved, the five new articles that information buttons open added to the kept ids, the shelves named in plain words where a row of short links crowded, and six questions the search missed given phrases of their own.
 - Calm: the whole guide on one page and A to Z are raised to their measured values under the coordinating session's standing approval of December 13, 2026 for W5 to W10.
 
 ## Release 483: The guide's pages on practice, lessons, and games (2026-12-12)

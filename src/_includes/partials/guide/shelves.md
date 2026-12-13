@@ -17,7 +17,7 @@ There are {{ shelves.all.length | num }} shelves, in {{ shelves.groups.length | 
 
 | Group | Shelves |
 | --- | --- |
-{% for g in shelves.groups %}| {{ g.label }} | {% for s in g.shelves %}[{{ s.name }}]({{ s.permalink }}){% if not loop.last %}, {% endif %}{% endfor %} |
+{% for g in shelves.groups %}| {{ g.label }} | {% for s in g.shelves %}{{ s.name }}{% if not loop.last %}, {% endif %}{% endfor %} |
 {% endfor %}
 
 ### What a shelf holds
