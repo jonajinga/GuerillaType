@@ -508,3 +508,5 @@ The owner, going to bed: "make all desicions for me and get al releases live!" I
 - Avatar engine plan final (task/avatar-engine-plan); decisions 10 to 12 wait for the owner. Build nothing.
 - Owner, December 13: "Save the avatar plan for later." The avatar engine plan (task/avatar-engine-plan, plans/avatar-engine.md) is saved for later: build nothing, and do not ask decisions 10 to 12 until the owner brings it back.
 - Owner to the avatar session, December 13: "No illustrator in the plans." Option D (full redraw) is set aside in plans/avatar-engine.md; C stands. The plan stays saved for later.
+- Owner to the Coach session, December 13: "Yes" to weak keys and slow pairs kept apart by layout and by touch. Built as Coach C9 (task/coach-c9); ships in the train after 506 with Your texts 14b (task/texts-15) and 15 (task/texts-16).
+- Train 499: fixes since the run: tooltips check (25 words, most frequent letter slowed), mode-bar sub-pixel, guide W6 merged as 506 (account service must deploy before the site), list rows drawn on dictionary and mode pages (2612c8d1d). Next: rebuild both, remake guide pictures, rerun the failed list.
