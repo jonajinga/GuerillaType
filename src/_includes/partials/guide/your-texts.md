@@ -76,17 +76,4 @@ A PDF added as a file loses its running heads and page numbers. Prose pasted or 
 
 {% if site.accounts.enabled %}The text stays on your device. Signed in, the account service stores its words too, compressed, so your other devices can fetch them. They are not locked with a key that only you hold, so the service that stores them could read them. No other visitor can open them, I use them for nothing else, and removing a text for good, or deleting your account, deletes them. There is no telemetry.{% else %}The text stays on your device unless you share a run of it or send it as a file. There is no upload, no sync, no telemetry.{% endif %} The words reach anyone else only by a file you send or a share link you build yourself. In a link the words ride in the part of the link after the #, which browsers never send to this site. The link carries them wherever you send it, and anyone with the link can read them, so share a text only if you would publish it.
 
-### Your word lists
-
-Choose **Word lists** at the top of [Your texts](/texts/#word-lists), and **Your word lists** makes a list of your own words or phrases to type in a time test or a word test, like any of the site's word lists.
-
-Type or paste the words, or add a plain text file, and choose:
-
-- **What stays together:** nothing (each word on its own), each line, or the words between `|` signs, as in `good morning | thank you | see you soon`. A phrase kept together counts as one in a word test.
-- **Order in a test:** shuffled (each once, then shuffled again), random (any of them at any time), or in order (as written, from the start).
-
-Each list's card has **Type for 30 seconds** and **Type 25 words**; after that, the list is under **Word list** on the practice page, in **Your word lists**, with every length, punctuation and numbers, the rules and the modifiers.
-
-Each list keeps its own personal bests, setup by setup, and its runs count toward your stats. **Edit** changes a list and **Delete** deletes it. A list holds up to 10,000 words or phrases, and this browser keeps up to 50 lists.
-
-Your word lists stay in this browser{% if site.accounts.enabled %}, and signed in they go to your account too, so every device you sign in on has them{% endif %}. A run you share on one keeps the long link, with its words after the #, as a run of one of your texts does. The word filter never reads them: your words are your own.
+[Your word lists](/guide/your-word-lists/) makes a list of your own words or phrases to type in a time test or a word test.
