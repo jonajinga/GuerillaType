@@ -18,4 +18,4 @@ The crate holds from 5 to 25 coins. The run itself decides how many, so running 
 
 ### Where the coins go
 
-Coins from a drop are part of your GuerillaCoin. [GuerillaCoin](/guide/guerillacoin/) tells how to earn and spend them, and the [Supply Depot](/you/depot/) is where they buy gear.
+Coins from a drop are part of your GuerillaCoin. [GuerillaCoin](/guide/guerillacoin/) tells how to earn and spend them, and the [Shop](/you/shop/) is where they buy gear.

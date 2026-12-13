@@ -256,7 +256,7 @@ if (!accounts) {
       const marker = /(<p class=["']?gw-tabs__name["']?>On a phone)(?=<)/.exec(html);
       chk(!!marker, "the GuerillaCoin page has a tab named On a phone");
       if (marker) {
-        const line = "Press Depot in the You menu to open the Supply Depot on a phone.";
+        const line = "Press Shop in the You menu to open the Shop on a phone.";
         const ps = passagesOf("/guide/guerillacoin/", html.replace(marker[0], `${marker[0]}<p>${line}</p>`), { article: true });
         const tabbed = ps.filter((p) => p.text.includes(line));
         chk(tabbed.length === 1 && tabbed[0].heading === "GuerillaCoin, on a phone", "a tab panel's words are under the heading and the tab's name in lower case", tabbed.map((p) => p.heading).join(" | ") || "the sentence is in no passage");

@@ -21,7 +21,7 @@ export default {
         summary: "What coins are, how they are earned, and where they go.",
         asks: ["how do I get coins", "buy coins", "supply drop", "what can I spend coins on", "sell back gear", "supply depot"],
         also: ["missions", "xp-and-levels"],
-        open: [{ label: "Open the Supply Depot", href: "/you/depot/" }, { label: "Open your missions", href: "/you/missions/" }] },
+        open: [{ label: "Open the Shop", href: "/you/shop/" }, { label: "Open your missions", href: "/you/missions/" }] },
     ] },
   ],
 };
