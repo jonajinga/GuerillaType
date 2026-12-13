@@ -85,8 +85,59 @@ self.addEventListener("activate", (event) => {
   })());
 });
 
+/* Another app's Share menu (release 503; src/site.webmanifest.njk,
+   share_target). The share is a POST with the words or a file in its
+   body, and a person's texts are private: it is answered here, on this
+   device, and never passed to the network. What was shared is written to
+   a small database of its own (pages/texts-add-boot.js takes it out once
+   and engine/text-share.js reads it; a share older than five minutes is
+   dropped), and the page is sent to Add a text with a 303. A failure
+   sends the page there with a note that nothing arrived; it never falls
+   back to fetch(). The database is not the texts' and is not the caches
+   above, so a new build's activate leaves it be. */
+const SHARE_PATH = "/texts/add/shared/";
+const SHARE_DB = "gt-shared";
+const SHARE_STORE = "share";
+const SHARE_KEY = "latest";
+
+function shareRedirect(hash) {
+  return Response.redirect(new URL("/texts/add/#" + hash, self.location.origin).href, 303);
+}
+
+async function keepShare(req) {
+  try {
+    const form = await req.formData();
+    const str = (k) => { const v = form.get(k); return typeof v === "string" ? v : ""; };
+    const files = form.getAll("files").filter((f) => f && typeof f !== "string" && f.size > 0);
+    const rec = { at: Date.now(), title: str("title").slice(0, 1000), text: str("text"), url: str("url").slice(0, 4000), files: files.length, file: files[0] || null };
+    const db = await new Promise((resolve, reject) => {
+      const rq = indexedDB.open(SHARE_DB, 1);
+      rq.onupgradeneeded = () => { if (!rq.result.objectStoreNames.contains(SHARE_STORE)) rq.result.createObjectStore(SHARE_STORE); };
+      rq.onsuccess = () => resolve(rq.result);
+      rq.onerror = () => reject(rq.error);
+    });
+    try {
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(SHARE_STORE, "readwrite");
+        tx.objectStore(SHARE_STORE).put(rec, SHARE_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = tx.onabort = () => reject(tx.error);
+      });
+    } finally { db.close(); }
+    return shareRedirect("shared");
+  } catch (err) {
+    return shareRedirect("shared-failed");
+  }
+}
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
+  if (req.method === "POST") {
+    if (new URL(req.url).origin === self.location.origin && new URL(req.url).pathname === SHARE_PATH) {
+      event.respondWith(keepShare(req));
+    }
+    return;
+  }
   // Only handle GET. Anything else (a message's POST, etc.) goes
   // straight to the network.
   if (req.method !== "GET") return;

@@ -24,6 +24,7 @@ import { getProfiles, getActiveId } from "../profiles.js";
 import { idbSupported, keepStorage } from "../engine/custom-store.js";
 import { backupKind, restoreBackup } from "../engine/texts-backup.js";
 import { holdOnce, ONCE_ADDRESS } from "../engine/text-once.js";
+import { takeShare, dropOldShare, readShare, SHARE_SAYS } from "../engine/text-share.js";
 import { cleanFilenameTitle, readPdfPages, FORMAT_NAME } from "../engine/import-parsers.js";
 import { sniffFormat, notTextMessage, fileTooLarge } from "../engine/import-formats.js";
 import { titleFromText, isMarkup, scanReport } from "../engine/import-prep.js";
@@ -1461,3 +1462,29 @@ if (EDIT) {
   window.addEventListener("hashchange", () => location.reload());
   startEdit();
 }
+
+/* ── from another app's Share menu (release 503; engine/text-share.js) ──
+   The installed app's worker keeps what was shared on this device and sends
+   the page here with #shared. It is taken once and treated as the box treats
+   its own inputs: a file as a chosen file, words as a paste. Nothing is saved
+   until Save text is pressed, and a web address alone is never fetched. */
+async function fromShare() {
+  const hash = location.hash;
+  if (hash !== "#shared" && hash !== "#shared-failed") { dropOldShare(); return; }
+  const say = (msg) => setStatus(msg, { kind: "warn" });
+  const taken = hash === "#shared" ? readShare(await takeShare()) : { kind: "none" };
+  try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+  if (taken.kind === "none") { say(SHARE_SAYS.gone); return; }
+  if (taken.kind === "address") { say(SHARE_SAYS.address); return; }
+  if (taken.kind === "file") {
+    await ingestFile(taken.file);
+    if (taken.extra) setNotice(SHARE_SAYS.more);
+    return;
+  }
+  titleEl.value = taken.title;
+  if (taken.title) titleEl.dataset.auto = "true";
+  textEl.value = taken.text;
+  textEl.dispatchEvent(new Event("input", { bubbles: true }));
+  setStatus(SHARE_SAYS.words, { kind: "ok" });
+}
+if (!EDIT) fromShare();
