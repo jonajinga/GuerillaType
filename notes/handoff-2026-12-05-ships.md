@@ -506,3 +506,4 @@ The owner, going to bed: "make all desicions for me and get al releases live!" I
 - Train 499 to 505 (task/train-499): whole check running. Fixed guide-questions (accounts): the chapter question now reads "How do I type my own essay one chapter at a time?" (06c17f386). Timeouts under load: cursor-fit, combinations, quarters-items; support@accounts CORS flake as before.
 - Next: Texts 14b share target (task/texts-15 60cb5241, with the POST fallback function), then Texts 15 (scanned PDFs), then guide W6.
 - Avatar engine plan final (task/avatar-engine-plan); decisions 10 to 12 wait for the owner. Build nothing.
+- Owner, December 13: "Save the avatar plan for later." The avatar engine plan (task/avatar-engine-plan, plans/avatar-engine.md) is saved for later: build nothing, and do not ask decisions 10 to 12 until the owner brings it back.
