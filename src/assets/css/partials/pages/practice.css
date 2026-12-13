@@ -142,7 +142,7 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .tt-text .tt-char--blank.tt-char--incorrect[data-target]::after{content:none!important}
 .results__puzzle-verse{display:block;white-space:pre-line}
 .results__puzzle-credit{color:var(--fg-2);font-size:var(--fs-200)}
-.dictation-text{max-width:none;margin:.5rem 0 0;line-height:1.7;text-align:left}
+.dictation-text{max-width:none;margin:.5rem 0 0;line-height:1.7;text-align:start}
 .dictation-miss{text-decoration:underline;text-decoration-color:var(--bad);text-decoration-thickness:2px;text-underline-offset:3px}
 .dictation-told{font-style:italic;color:var(--fg-1)}
 /* /dictation/ and /endurance/: setup pages, each the section page's

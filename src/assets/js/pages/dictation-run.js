@@ -22,6 +22,10 @@
            not matter (the engine's two assists), since a voice says
            neither. Such a run is "assisted" and keeps bests of its own
            (engine/test-rules.js).
+   LINES   A text of lines (verse, a list; release 505) is read a line at
+           a time: a voice cannot say a line break, so the break is
+           neither said nor typed, and each line is its own part. The page
+           passes o.lines, and the engine's paragraphs say where each ends.
    VOICE   Only the device's own voices (a11y/speech.js). A browser that
            cannot speak, or has no voice for the text's language, says
            so in words and shows the text.
@@ -40,11 +44,15 @@ const PAUSES = /[,;:.!?…—]["'”’)\]]?$/;
 
 /* The parts of a text, as [start, end) spans over its characters.
    `chars` is the engine's array (one entry per place); `by` is
-   "sentence", "words" or "word". */
-export function parts(chars, by = "sentence") {
+   "sentence", "words" or "word". `ends`, for a text of lines (verse, a
+   list; release 505), is the set of places of the spaces that stand where
+   a line ended: a part never runs past one, and a sentence at a time is a
+   line at a time. */
+export function parts(chars, by = "sentence", ends = null) {
   const t = Array.isArray(chars) ? chars : Array.from(String(chars || ""));
   const cap = by === "word" ? 1 : by === "words" ? WORDS_AT_A_TIME : SENTENCE_WORDS;
   const stop = by === "words" ? PAUSES : ENDS;
+  const lines = !!(ends && ends.size) && by === "sentence";
   const out = [];
   let start = 0, words = 0, inWord = false, word = "";
   const push = (end) => {
@@ -58,7 +66,7 @@ export function parts(chars, by = "sentence") {
     if (!SPACE.test(ch)) { if (!inWord) { inWord = true; words++; word = ""; } word += ch; continue; }
     if (!inWord) { if (ch === "\n") push(i + 1); continue; }
     inWord = false;
-    if (ch === "\n" || stop.test(word) || words >= cap) push(i + 1);
+    if (ch === "\n" || (ends && ends.has(i)) || (!lines && (stop.test(word) || words >= cap))) push(i + 1);
   }
   push(t.length);
   return out;
@@ -108,6 +116,18 @@ export function report(chars, cursor, errored, shown) {
   return { words, total: words.length, clean: count("clean"), missed: count("missed"), shown: count("shown") };
 }
 
+/* Where the lines of a text of lines end: the places of the spaces the
+   engine puts between its paragraphs (one paragraph for each line), or
+   null for any other text. */
+function lineEnds(eng, yes) {
+  const paras = yes && eng && Array.isArray(eng._paragraphs) ? eng._paragraphs : null;
+  if (!paras || paras.length < 2) return null;
+  const out = new Set();
+  let at = 0;
+  for (let i = 0; i < paras.length - 1; i++) { at += Array.from(String(paras[i])).length; out.add(at); at += 1; }
+  return out;
+}
+
 const times = (n) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times`);
 export const NO_SPEECH = "This browser cannot speak, so there is no dictation here. The text is shown instead.";
 export const noVoiceText = (lang) => `Your browser has no voice for ${languageName(lang)} on this device, so there is no dictation for this text. It is shown instead.`;
@@ -119,7 +139,7 @@ export function createDictation({ params, state, blocked, esc }) {
   const strict = params.get("marks") === "1";
   const root = document.documentElement;
   const el = (id) => document.getElementById(id);
-  let engine = null, speaker = null, spans = [], spansFor = -1, said = -1;
+  let engine = null, speaker = null, spans = [], spansFor = -1, said = -1, ends = null;
   let again = 0, shown = new Set(), told = null, cannot = "", waitingKey = false, ended = false;
 
   const on = () => asked && !NO_TEXT_MODES.has(state.mode) && !(blocked && blocked());
@@ -133,7 +153,7 @@ export function createDictation({ params, state, blocked, esc }) {
   }
   function measure() {
     const n = engine.targetArr.length;
-    if (n !== spansFor) { spans = parts(engine.targetArr, by); spansFor = n; }
+    if (n !== spansFor) { spans = parts(engine.targetArr, by, ends); spansFor = n; }
   }
   const active = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
   function say(i) {
@@ -142,7 +162,7 @@ export function createDictation({ params, state, blocked, esc }) {
     if (!active()) { waitingKey = true; status("Press any key, or tap the text, to hear the first part."); return; }
     waitingKey = false;
     speaker.say(t);
-    status(by === "word" ? "Type the word you hear." : by === "words" ? "Type the words you hear." : "Type the sentence you hear.");
+    status(by === "word" ? "Type the word you hear." : by === "words" ? "Type the words you hear." : ends && ends.size ? "Type the line you hear." : "Type the sentence you hear.");
   }
   function failed(message) {
     cannot = message;
@@ -167,7 +187,7 @@ export function createDictation({ params, state, blocked, esc }) {
        the page, with a stop() that silences the dictation. */
     start(eng, o = {}) {
       engine = eng;
-      spans = []; spansFor = -1; said = -1; again = 0; shown = new Set(); told = null; cannot = ""; ended = false; waitingKey = false;
+      spans = []; spansFor = -1; said = -1; ends = lineEnds(eng, o.lines); again = 0; shown = new Set(); told = null; cannot = ""; ended = false; waitingKey = false;
       if (speaker) speaker.stop();
       speaker = null;
       if (!on()) { root.removeAttribute("data-dictation"); return null; }
@@ -242,7 +262,7 @@ export function createDictation({ params, state, blocked, esc }) {
       return `<section class="results__dictation" id="tt-dictation-card" aria-labelledby="tt-dictation-title">
       <h3 class="results__letters-title" id="tt-dictation-title">Dictation</h3>
       ${lines.map((t) => `<p class="results__note">${esc(t)}</p>`).join("")}
-      ${o.words.length && !o.cannot ? `${key}<p class="dictation-text" id="tt-dictation-text">${body}</p>` : ""}
+      ${o.words.length && !o.cannot ? `${key}<p class="dictation-text" id="tt-dictation-text" dir="auto">${body}</p>` : ""}
     </section>`;
     },
   };

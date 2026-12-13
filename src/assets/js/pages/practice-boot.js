@@ -13,7 +13,7 @@ import { celebrateBest } from "../fx/best-fireworks.js";
 import { offerAccount } from "../social/account-invite.js";
 import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
 import { readLog, PIECE_MS } from "../engine/active-time.js";
-import { FLAG_WPM, PASSAGE_SECONDS, PASSAGE_CHARS, HARD_WORDS_DRILL } from "../engine/limits.js";
+import { FLAG_WPM, PASSAGE_SECONDS, PASSAGE_CHARS, DICTATION_CHARS, HARD_WORDS_DRILL } from "../engine/limits.js";
 import { hardWords, firstUntyped } from "../engine/text-stats.js";
 import { readOnce } from "../engine/text-once.js";
 import { readCustomLength } from "../engine/custom-length.js";
@@ -1071,12 +1071,13 @@ const bookPage = params.get("page") != null ? parseInt(params.get("page"), 10) :
 const customChapterListUrl = () => textUrl(customBookId(state.bookSlug));
 
 /* Ways to type a text of your own that are not reading it (release 491):
-   a passage, "p", and Hard words, "h". The address names the text by its id
-   and the way, nothing of its words. Null for anything else. */
+   a passage, "p", and Hard words, "h"; and a dictation, "d" (release 505,
+   with ?dictation=1). The address names the text by its id and the way,
+   nothing of its words. Null for anything else. */
 function ownWay() {
   if (state.mode !== "custom") return null;
   const cm = params.get("cm");
-  return cm === "p" ? "passage" : cm === "h" ? "hard" : cm === "o" ? "once" : null;
+  return cm === "p" ? "passage" : cm === "h" ? "hard" : cm === "o" ? "once" : cm === "d" ? "dictation" : null;
 }
 /* A text sent as a file and typed once (release 12): held in this tab's
    session storage (engine/text-once.js), never in the texts' store, and
@@ -1099,11 +1100,16 @@ async function ownWayText() {
     return held.blocks.length > 1 ? held.blocks : held.blocks[0];
   }
   const item = customText.getSaved(state.customId);
+  /* A dictation of a text that is gone or cannot be said speaks nothing:
+     the sentence is shown, as it is for a passage. */
+  state._dictLines = false;
+  state._dictBlocked = ownWay() === "dictation";
   if (!item) return "That text is not in this browser. Your texts lists the ones that are.";
   state._customTitle = item.title;
   state._customMeta = null;
   state._timeLimitSec = 0;
   state._ownKind = ownKindOf(item);
+  if (ownWay() === "dictation" && state._ownKind === "code") return "A voice cannot say code, so there is no dictation for this text.";
   if (ownWay() === "hard") {
     const words = hardWords(getActive(), item.id).slice(0, HARD_WORDS_DRILL).map((w) => w.word);
     if (!words.length) return "No hard words in this text yet. Miss a few words in it and they are listed here.";
@@ -1115,6 +1121,18 @@ async function ownWayText() {
   /* A passage is a minute of words in a row, so lines run on as words
      do, and indentation is left out as it is when the text is typed. */
   const own = ownKindOf(item);
+  /* A dictation: a few sentences, or a few lines of verse or a list,
+     from the first paragraph not yet typed (the start when none is, or all
+     are); untimed, it moves no place and marks no paragraph typed. A line
+     break is neither said nor typed, and a chapter's title is not among the
+     paragraphs. */
+  if (ownWay() === "dictation") {
+    const said = chapters.length ? customText.dictationText(typedChapters(chapters, own), firstUntyped(chapters, bp), own, DICTATION_CHARS) : null;
+    if (!said) return "This text could not be read back from this browser's storage. Import it again under Your texts.";
+    state._dictBlocked = false;
+    state._dictLines = Array.isArray(said);
+    return said;
+  }
   const text = chapters.length ? (customText.passageText(typedChapters(chapters, own), firstUntyped(chapters, bp), PASSAGE_CHARS) || "").replace(/\n/g, " ") || null : null;
   if (!text) return "This text could not be read back from this browser's storage. Import it again under Your texts.";
   state._timeLimitSec = PASSAGE_SECONDS;
@@ -4204,7 +4222,7 @@ function startEngine(target) {
     });
     if (speaker) speaker.stop();
     /* In a dictation the one voice is the dictation's own. */
-    const dictSpeaker = dictation ? dictation.start(engine, { lang: textLang(), prefs: nowPrefs }) : null;
+    const dictSpeaker = dictation ? dictation.start(engine, { lang: textLang(), prefs: nowPrefs, lines: !!state._dictLines }) : null;
     speaker = dictSpeaker || createSpeaker({
       ...sp, mode: state.mode, lang: textLang(), layout: runLayout(),
       mistakes: speaking && readAloudLevel(nowPrefs) === "words-errors",
@@ -5915,6 +5933,7 @@ function captionParts() {
      it is, and what stays as it was. */
   if (state.mode === "custom" && ownWay()) {
     if (ownWay() === "once") return [["tt-book-page", "A text from a file. It is not saved."]];
+    if (ownWay() === "dictation") return [["tt-book-page", "Dictation. Your place stays."]];
     return [["tt-book-page", ownWay() === "passage" ? "A passage. One minute, and your place stays." : "Hard words, most missed first."]];
   }
   const meta = state._customMeta;
@@ -6023,7 +6042,7 @@ function testLabelPlain() {
   /* Named without the text's title: the tab's title is what an analytics
      tracker reads. */
   if (state.mode === "custom" && ownWay() === "once") return "A text from a file";
-  if (state.mode === "custom" && ownWay()) return ownWay() === "passage" ? "A passage from your text" : "Hard words from your text";
+  if (state.mode === "custom" && ownWay()) return ownWay() === "passage" ? "A passage from your text" : ownWay() === "dictation" ? "Dictation from your text" : "Hard words from your text";
   if (state.mode === "custom") return state._customTitle ? `Your text: ${state._customTitle}` : "Your text";
   /* Tape is a way of showing a test (decision 16), and the name says so. */
   const tape = tapeOn() ? "on tape" : "";
@@ -6739,6 +6758,7 @@ function renderResults(r) {
     }
     if (state.mode === "custom") {
       if (ownWay() === "passage") return again("Type this passage again from the start.");
+      if (ownWay() === "dictation") return again("Hear this dictation and type it again from the start.");
       if (ownWay() === "once") return again("Type this text again from the start.");
       if (ownWay() === "hard") return fresh("Drill again", "The words you missed most in this text, again, with any you have mastered gone.");
       return params.get("cm") === "1" ? fresh("New words", "Another draw of words from this text.") : again("Type this text again from the start.");
@@ -10761,7 +10781,7 @@ for (const el of quoteStepEls) {
 }
 
 puzzle = createPuzzle({ params, state, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId), esc: htmlEscape, speed: (w) => sp(w), onMissing: (t) => { state._missingText = t; }, refuse: (mode) => (mode === "math" && mathNone ? MATH_NONE : "") });
-dictation = createDictation({ params, state, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId), esc: htmlEscape });
+dictation = createDictation({ params, state, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId || state._dictBlocked), esc: htmlEscape });
 endurance = createEndurance({ params, state, restart: () => boot(), updateActive, getActive, speedText: (w) => sp(w), speedValue: (w) => spv(w), esc: htmlEscape });
 takeKeptMath();
 /* Read pressed while the page was still loading (the test bar keeps the

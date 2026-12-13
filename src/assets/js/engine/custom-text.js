@@ -1699,6 +1699,39 @@ export function passageText(chapters, from, chars) {
   return text.length > chars ? clipToSentence(text, chars) : text;
 }
 
+/* What a dictation of a text reads and has typed (release 505), from the
+   paragraph at `from` (an index over every paragraph, as passageText
+   counts), by the text's kind. Prose is one string cut at sentence ends,
+   as passageText cuts a passage, up to `chars`. Verse and a list are an
+   array of lines, one for each line, for a voice cannot say a line break:
+   each line is its own piece, and the break is neither said nor typed;
+   whole lines up to `chars`, never fewer than one. Code is null (a voice
+   cannot say code), and so is a text with nothing from `from` on. The
+   chapters are as they are typed (text-kind.js, typedChapters), so a
+   chapter's title is not among the paragraphs and is never read. Pure. */
+export function dictationText(chapters, from, kind, chars) {
+  if (kind === "code") return null;
+  if (kind === "verse" || kind === "list") {
+    const lines = [];
+    let n = 0, i = 0;
+    for (const c of Array.isArray(chapters) ? chapters : []) {
+      for (const p of (c && c.paragraphs) || []) {
+        if (i++ < Math.max(0, from | 0)) continue;
+        for (const raw of String((p && p.text) || "").split("\n")) {
+          const t = raw.trim();
+          if (!t) continue;
+          if (lines.length && n + 1 + t.length > chars) return lines;
+          lines.push(t);
+          n += (lines.length > 1 ? 1 : 0) + t.length;
+        }
+      }
+    }
+    return lines.length ? lines : null;
+  }
+  const t = passageText(chapters, from, chars);
+  return t ? t.replace(/\s*\n\s*/g, " ") : null;
+}
+
 /* Pin a saved custom text as a personal lesson — appears on the
    /lessons/ page in a "Your custom lessons" section. */
 export function togglePinAsLesson(id) {

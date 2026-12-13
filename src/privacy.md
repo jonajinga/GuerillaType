@@ -164,6 +164,8 @@ Umami can be turned off for your device in Settings, under Privacy: with Count m
 
 {% if held.modifiers %}**Words said aloud.** The Hear each word and Listen only modifiers use only your device's own voices, so the words of a test are not sent anywhere to be spoken.{% endif %}
 
+**Dictation.** Dictation uses only the voices your browser lists as your device's own, so a quote, a list of words or one of your texts is not sent anywhere to be spoken.
+
 Umami is the only analytics this site runs.
 
 </details>
