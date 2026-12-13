@@ -18,6 +18,7 @@ version can never be mixed with a cached old one.
 | `pdfjs-4.5.136/` | importing a PDF, same file |
 | `animejs-4.5.0/` | Star Shooter's motion: the ship's turn, the shots and the bursts (`src/assets/js/games/stars.js`) |
 | `fireworks-2.10.8/` | Star Shooter's new personal best, same file |
+| `tesseract-7.0.0/` | reading a PDF that holds pictures of pages, on Add a text: only when a person presses Read the pages (`src/assets/js/engine/scan-read.js`, the one module that names this folder) |
 
 ## D3, Tippy, fflate, PDF.js, anime.js and fireworks-js
 
@@ -46,6 +47,41 @@ To change a version, edit `LIBS` in the script, then:
 
 and change the path where the table above says it loads, and the
 folder's rule in `src/_headers`.
+
+## `tesseract-7.0.0/`: the text reader for a scanned PDF, 9.0 MB
+
+Added in release 504 (notes/scanned-pdfs.md). `scripts/vendor-libs.mjs`
+copies, unmodified, from three packages installed at pinned versions:
+
+- `tesseract.js@7.0.0` (Apache-2.0): `tesseract.esm.min.js` (63,220 bytes,
+  the wrapper, as an ES module) and `worker.min.js` (111,307 bytes, its
+  worker).
+- `tesseract.js-core@7.0.0` (Apache-2.0; the version the wrapper asks for,
+  pinned exactly): the engine in the two LSTM-only builds a browser may
+  need, each a loader and a WebAssembly file. With the faster instructions
+  (SIMD): `tesseract-core-simd-lstm.js` (89,271) and `.wasm` (2,857,601).
+  Without: `tesseract-core-lstm.js` (89,261) and `.wasm` (2,855,361).
+- `@tesseract.js-data/eng@1.0.0` (MIT package, Apache-2.0 data):
+  `eng.traineddata.gz` (2,952,873), the English data at the smaller
+  quality, `4.0.0_best_int`. The larger data in the same package (10.9 MB)
+  reads a little better and is not served.
+
+Licences and notices: `LICENSE`, `LICENSE-core` and `NOTICES.txt`
+(2 x 11 KB and 1.7 KB). No source maps, docs or other languages.
+
+A browser fetches 6.07 MB the first time (the wrapper, the worker, one
+build of the engine and the data), once, and only after a person has
+asked: nothing loads it with a page, and nothing precaches it. The page
+keeps the files in a cache of its own, `gt-scan-reader-7.0.0`, which the
+service worker answers from and leaves alone when it updates.
+
+The wrapper's defaults point at a CDN. `engine/scan-read.js` sets the
+worker, the engine and the data path to this folder, turns the wrapper's
+own database cache off (`cacheMethod: "none"`) and runs the worker from
+its address, not a blob (`workerBlobURL: false`), because the engine
+looks for its `.wasm` beside the worker's own address. The folder is flat
+for that reason. `scripts/check-scan-read.mjs` fails on any request to
+another origin during a read.
 
 ## `satori/satori.browser.js` — 542 KB
 

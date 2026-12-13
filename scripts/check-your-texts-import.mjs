@@ -373,13 +373,18 @@ for (const [name, buf, wantTitle, wantCh] of [
 }
 {
   await freshPage();
-  const st = await upload("scan-only.pdf", SCAN);
-  chk(st.kind === "bad" && /pictures of pages/.test(st.text), "E. a scanned PDF with no text says so, on the page", st.text);
+  /* A PDF with no text in it is no longer refused (release 504): the page
+     asks whether to read the pictures, and fetches nothing until it is
+     answered (scripts/check-scan-read.mjs reads one). */
+  await page.setInputFiles("#uploader-file", { name: "scan-only.pdf", mimeType: "application/octet-stream", buffer: SCAN });
+  await page.waitForSelector("#scan-ask:not([hidden])", { timeout: 60000 });
+  const ask = await page.$eval("#scan-ask-text", (e) => e.textContent);
+  chk(/^This PDF holds pictures of pages, not text\./.test(ask), "E. a scanned PDF with no text says so, on the page, and asks", ask);
   await page.waitForTimeout(3000);
-  const later = await status();
-  chk(later.text === st.text, "E. …and the message stays after the toast has gone");
+  chk(await page.$eval("#scan-ask-text", (e) => e.textContent) === ask && !(await page.$eval("#scan-ask", (e) => e.hidden)), "E. …and the question stays after the toast has gone");
   const none = await page.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]").length);
   chk(none === 0 && await page.isHidden("#import-preview"), "E. …nothing is saved and no preview is drawn");
+  await page.click("#scan-cancel");
   const pic = await upload("photo.jpg", Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]));
   chk(pic.kind === "bad" && /picture/.test(pic.text), "E. a picture is turned away", pic.text);
   const empty = await upload("empty.txt", Buffer.from(""));

@@ -16,6 +16,7 @@ eleventyExcludeFromCollections: true
 const CACHE_VERSION = "{{ cssVersion }}";
 const SHELL_CACHE = "gt-shell-" + CACHE_VERSION;
 const RUNTIME_CACHE = "gt-runtime-" + CACHE_VERSION;
+const SCAN_CACHE_PREFIX = "gt-scan-reader-";
 
 // Pre-cache the bare-minimum offline shell. Everything else is
 // fetched lazily and added to RUNTIME_CACHE on first hit.
@@ -78,8 +79,13 @@ self.addEventListener("activate", (event) => {
         }
       }
     } catch {}
+    /* The text reader for a scanned PDF keeps its files in a cache of its
+       own, named for the version of its folder (gt-scan-reader-<version>,
+       engine/scan-read.js). They cost a visitor several megabytes and were
+       asked for, so a new build leaves them be; the page deletes a cache
+       of an older version once the new one is whole. */
     await Promise.all(
-      keys.filter((k) => k !== SHELL_CACHE && k !== RUNTIME_CACHE).map((k) => caches.delete(k))
+      keys.filter((k) => k !== SHELL_CACHE && k !== RUNTIME_CACHE && !k.startsWith(SCAN_CACHE_PREFIX)).map((k) => caches.delete(k))
     );
     await self.clients.claim();
   })());
@@ -262,7 +268,26 @@ self.addEventListener("fetch", (event) => {
   // gives these a day. (The card's own modules live under
   // /assets/js/og/ and are already covered by the /assets/js/ rule
   // above, which is what puts the build's ?v= on them.)
-  if (url.pathname.startsWith("/assets/vendor/")) {
+  const keptVendor = url.pathname.startsWith("/assets/vendor/tesseract-") || url.pathname.startsWith("/assets/vendor/pdfjs-");
+  if (url.pathname.startsWith("/assets/vendor/") && !keptVendor) {
+    return;
+  }
+
+  // The text reader for a scanned PDF (engine/scan-read.js) and the PDF.js
+  // files a read of it needs: what a
+  // person asked for and the page kept in its own cache (gt-scan-reader-*)
+  // is answered from there, with no network; anything else goes to the
+  // network, as every vendored file does. Nothing is put in a cache here:
+  // the page keeps the files when the person agrees to the download, and
+  // no list of files every visitor fetches names them.
+  if (keptVendor) {
+    event.respondWith((async () => {
+      try {
+        const kept = await caches.match(req, { ignoreSearch: true });
+        if (kept) return kept;
+      } catch {}
+      return fetch(req);
+    })());
     return;
   }
 
