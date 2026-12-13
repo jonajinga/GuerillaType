@@ -83,13 +83,13 @@ export const hasChapters = (kind) => kind !== "code" && kind !== "list";
 /* A text of verse, code or a list before its characters are cleaned:
    line ends made "\n", a tab of indentation made TAB_WIDTH spaces, the
    end of each line trimmed, and the indentation every line shares taken
-   off. */
-export function prepareKindText(raw) {
+   off (`dedent` false leaves it, for one chapter of a longer text). */
+export function prepareKindText(raw, dedent = true) {
   const lines = String(raw == null ? "" : raw).replace(/\r\n?/g, "\n").split("\n")
     .map((l) => l.replace(/^[ \t ]+/, (m) => m.replace(/\t/g, " ".repeat(TAB_WIDTH)).replace(/ /g, " ")).replace(/[ \t ]+$/, ""));
   let min = Infinity;
   for (const l of lines) if (l.trim()) min = Math.min(min, l.length - l.replace(/^ +/, "").length);
-  if (min > 0 && min !== Infinity) return lines.map((l) => l.slice(Math.min(min, l.length - l.replace(/^ +/, "").length))).join("\n");
+  if (dedent && min > 0 && min !== Infinity) return lines.map((l) => l.slice(Math.min(min, l.length - l.replace(/^ +/, "").length))).join("\n");
   return lines.join("\n");
 }
 

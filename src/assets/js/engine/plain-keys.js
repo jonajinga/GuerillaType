@@ -11,8 +11,8 @@
      - ' types a curly apostrophe or single quotation mark;
      - " types a curly double quotation mark;
      - in library texts (a book, story, quote, poem, parable or idiom)
-       and in lessons,
-       a plain letter types its accented form (e types é).
+       and in lessons, and in a passage or Hard words run of a text of your
+       own, a plain letter types its accented form (e types é), and o types ø.
 
    The character typed with its own key is right too. The ellipsis is
    not here: one glyph for three keys would make a character no longer
@@ -56,9 +56,15 @@ export function plainKey(ch) {
   return PLAIN.get(ch) || ch;
 }
 
-/* A letter without its accents ("é" to "e"); anything else unchanged. */
+/* Letters that have no decomposition, but one key stands for: ø is an o
+   with a stroke through it, not an o and a mark, so it is named here. ß and
+   œ are two letters each and have no one key; they are typed as themselves. */
+const STROKED = new Map([["\u00F8", "o"], ["\u00D8", "O"]]);
+
+/* A letter without its accents ("é" to "e", "ø" to "o"); anything else unchanged. */
 export function baseLetter(ch) {
   if (typeof ch !== "string" || ch.charCodeAt(0) < 128) return ch;
+  if (STROKED.has(ch)) return STROKED.get(ch);
   const b = ch.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   return b.length === 1 ? b : ch;
 }

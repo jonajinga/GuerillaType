@@ -184,7 +184,7 @@ const sameShape = (a, b) => {
    "code" or "list", or left out to keep the one it has. A change of kind
    alone is an edit of the record, and the place is carried when the words
    change with it. */
-export async function saveEdit(id, { title, structure, kind = null, now = new Date().toISOString() }) {
+export async function saveEdit(id, { title, structure, kind = null, now = new Date().toISOString(), oldChapters: given = null }) {
   const item = getSaved(id);
   if (!item) throw new Error("This text is not on your list any more. It may have been removed. Nothing was saved.");
   if (!idbSupported() || item.v !== 2) throw new Error("This browser keeps this text without a database, so it cannot be edited here. Nothing was changed.");
@@ -200,8 +200,9 @@ export async function saveEdit(id, { title, structure, kind = null, now = new Da
   if (bytes > (Number(item.bytes) || 0) && others + bytes > LIMITS.total) {
     throw new Error(`There is no room in this browser for the text as long as it is now. It keeps up to ${nf.format(LIMITS.total)} characters of your texts in all, and with this one the total would be ${nf.format(others + bytes)}. Delete a text you no longer need, then save again. Nothing was changed.${removedRoomNote()}`);
   }
-  let oldChapters = [];
-  try { oldChapters = await getChapters(id); } catch { oldChapters = []; }
+  /* A chapter at a time (saveChapterEdit) has read the chapters already. */
+  let oldChapters = given || [];
+  if (!given) try { oldChapters = await getChapters(id); } catch { oldChapters = []; }
   if (!oldChapters.length) throw new Error("This text could not be read back from this browser, so it cannot be changed. Reload the page and try again. Nothing was changed.");
 
   /* Words that did not change are not written again, and nothing about
@@ -276,6 +277,55 @@ export async function saveEdit(id, { title, structure, kind = null, now = new Da
   const placed = !!(carry && carry.place && !(carry.place.flat === 0 && !carry.place.char));
   return { item: rec, carried: placed, kept: carry ? carry.kept : 0, lost: carry ? carry.lost : 0, wordsSame };
 }
+/* ── one chapter at a time (release 11c) ───────────────────────── */
+
+/* What identifies a chapter when it was opened: its title, the number of
+   its paragraphs and the length of its words. Saving a chapter checks that
+   the stored chapter is still this one. */
+export const chapterSig = (c) => ({
+  title: String((c && c.title) || ""),
+  paragraphs: ((c && c.paragraphs) || []).length,
+  length: ((c && c.paragraphs) || []).reduce((n, p) => n + String((p && p.text) || "").length, 0),
+});
+const sameSig = (a, b) => !!a && !!b && a.title === b.title && a.paragraphs === b.paragraphs && a.length === b.length;
+
+/* The whole text's chapters with chapter `index` taken out and `edited`
+   (none, one or more) put in its place. Paragraph ids are p0, p1, ... in
+   each chapter, as a whole-text edit makes them (engine/import-prep.js,
+   composeEdit); a chapter that already has them is kept as it is. */
+export function spliceChapter(chapters, index, edited) {
+  const withIds = (c) => (c.paragraphs.every((p, j) => p && p.id === `p${j}`) ? c : { ...c, paragraphs: c.paragraphs.map((p, j) => ({ ...p, id: `p${j}` })) });
+  const out = [];
+  chapters.forEach((c, i) => {
+    if (i !== index) out.push(withIds(c));
+    else for (const e of edited || []) out.push(withIds(e));
+  });
+  return out;
+}
+
+/* Save one chapter of a text. `structure` is what the chapter's box was
+   read as: one chapter or more (a second heading splits it), or none to
+   delete the chapter. `opened` is chapterSig of the chapter as it was
+   opened; a text that changed since (another tab) is refused. Everything
+   else is saveEdit's, which gets the whole new text: the room, the read
+   back, the place carried, the record, the sync note and the other
+   profiles. The words that come of it are the words a whole-text edit with
+   the same chapters would store. */
+export async function saveChapterEdit(id, index, { title, structure, kind = null, opened = null, now = new Date().toISOString() }) {
+  const item = getSaved(id);
+  if (!item) throw new Error("This text is not on your list any more. It may have been removed. Nothing was saved.");
+  let oldChapters = [];
+  try { oldChapters = await getChapters(id); } catch { oldChapters = []; }
+  if (!oldChapters.length) throw new Error("This text could not be read back from this browser, so it cannot be changed. Reload the page and try again. Nothing was changed.");
+  if (!oldChapters[index] || !sameSig(opened, chapterSig(oldChapters[index]))) {
+    throw new Error("This text changed since this page opened it, perhaps in another tab. Reload the page to see it as it is now. Nothing was changed.");
+  }
+  const edited = Array.isArray(structure) ? structure.filter((c) => c && (c.paragraphs || []).length) : [];
+  const next = spliceChapter(oldChapters, index, edited);
+  if (!next.length) throw new Error("A text needs words. Type or paste some, or choose Cancel.");
+  return saveEdit(id, { title, structure: next, kind, now, oldChapters });
+}
+
 const getProfilesActive = () => {
   const ps = getProfiles();
   const a = getActiveId(ps);

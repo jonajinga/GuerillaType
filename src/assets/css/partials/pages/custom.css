@@ -69,6 +69,11 @@
 
 .import-done{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3);border-left:2px solid var(--fg-0);background:var(--bg-1);border-radius:var(--radius)}
 .import-done[hidden]{display:none}
+/* Edit one chapter at a time (release 11c): the chooser is as wide as the form, and a title too long for it is told in full beneath. */
+.edit-which[hidden]{display:none}
+.edit-which select{field-sizing:fixed;width:100%;max-width:100%}
+.edit-which__title{margin:0;font-size:var(--fs-200);color:var(--fg-1);overflow-wrap:anywhere}
+.edit-which__title[hidden]{display:none}
 /* Edit (release 8): Add a text opened on a saved text has no Clear; Cancel is its way out. */
 html[data-text-edit] #import-clear{display:none}
 .import-done:focus{outline:none}

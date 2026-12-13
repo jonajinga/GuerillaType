@@ -3822,6 +3822,9 @@ function startEngine(target) {
     hintEl,
     timerEl: timerFill,
     mode: state.mode,
+    /* A library text takes the plain letter for an accented one; so do a
+       passage and Hard words of a text of your own (release 11c). */
+    plainLetters: LIBRARY_MODES.has(state.mode) || !!ownWay(),
     durationSec: state.duration,
     words: state.words,
     freedom: rc.freedom,
@@ -4142,7 +4145,7 @@ function startEngine(target) {
   const prefs = (freshProfile && freshProfile.preferences) || profile.preferences || {};
   const typingKb = prefs.mobileKeyboard === true || params.get("vkbd") === "1";
   // target may be a string or paragraph array — derive first char.
-  const firstCh = hintKey(keyFor(Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]), LIBRARY_MODES.has(state.mode)));
+  const firstCh = hintKey(keyFor(Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]), LIBRARY_MODES.has(state.mode) || !!ownWay()));
   /* The typing keyboard takes the drawing's place: it marks the next
      key itself, and two keyboards would only push the text up. */
   if (prefs.showVirtualKeyboard && !typingKb) {
@@ -4710,10 +4713,10 @@ function handleFinish(result) {
      keystroke log the same way the card below reads it, so the row
      and the card cannot disagree. Four small integers, which is all
      a stored session has room for. */
-  try { result.charStats = charStats(result.keylog, result.target, { ms: result.ms, prefs: runPrefs, locale: runLocale(), mode: state.mode }); } catch {}
+  try { result.charStats = charStats(result.keylog, result.target, { ms: result.ms, prefs: runPrefs, locale: runLocale(), mode: state.mode, plainLetters: engine ? engine.plainLetters : undefined }); } catch {}
   /* The kinds of error (engine/error-kinds.js; release 30), read off
      the same log: each wrong key named, kept with the run. */
-  try { result.errorKinds = errorKinds(result.keylog, result.target, { ms: result.ms, prefs: runPrefs, locale: runLocale(), mode: state.mode, layout: runLayout() }); } catch {}
+  try { result.errorKinds = errorKinds(result.keylog, result.target, { ms: result.ms, prefs: runPrefs, locale: runLocale(), mode: state.mode, layout: runLayout(), plainLetters: engine ? engine.plainLetters : undefined }); } catch {}
   result.context = runContext();
   /* A ranked run's board (release 235), so the Ranked runs page can show
      your result on its card: only a run started from ?ranked=, not a
@@ -7065,7 +7068,7 @@ function renderResults(r) {
      the card is the one place its numbers are ever seen. Without a log
      the per-word chart takes the first screen instead. */
   let detail = null;
-  const runInput = { keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(), unit: unitNow, fromZero: graphsFromZero(prefs), mode: state.mode };
+  const runInput = { keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(), unit: unitNow, fromZero: graphsFromZero(prefs), mode: state.mode, plainLetters: engine ? engine.plainLetters : undefined };
   const chartNow = () => chartInput(cardLayout((getActive() || profile).preferences));
   try {
     detail = mountRunDetail(null, {

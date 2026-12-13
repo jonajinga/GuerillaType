@@ -549,7 +549,7 @@ console.log("\n## B2. Accented letters, as in a library book");
 {
   /* A text of your own typed by chapter is a book: a plain letter types its accented
      form (e for \u00e9, n for \u00f1, u for \u00fc, c for \u00e7), as in the site's library, and a letter with
-     no such base (\u00f8, \u00df, \u0153) needs its own character (engine/plain-keys.js). */
+     no such base (\u00df, \u0153) needs its own character; \u00f8 is typed with o (engine/plain-keys.js). */
   ({ ctx, p } = await open(1440));
   const ACC = { id: "c_acc", title: "Zanzibar Accents", chapters: [{ title: "Full text", paragraphs: ["Caf\u00e9 ni\u00f1o \u00fcber fa\u00e7ade."] }] };
   await seedTexts(p, [ACC]);
@@ -562,7 +562,48 @@ console.log("\n## B2. Accented letters, as in a library book");
   const st = await p.evaluate(() => ({ errors: window.__tt.errors, done: !!window.__tt.finished || document.getElementById("tt-stage").dataset.state === "done" }));
   chk(st.errors === 0 && st.done, "B2. \"Cafe nino uber facade.\" types \"Caf\u00e9 ni\u00f1o \u00fcber fa\u00e7ade.\" with no error", JSON.stringify(st));
   const { baseLetter } = await import("../src/assets/js/engine/plain-keys.js");
-  eq(["\u00e9", "\u00f1", "\u00fc", "\u00e7", "\u00f8", "\u00df", "\u0153"].map(baseLetter), ["e", "n", "u", "c", "\u00f8", "\u00df", "\u0153"], "B2. a plain letter stands for \u00e9, \u00f1, \u00fc and \u00e7; \u00f8, \u00df and \u0153 are typed as themselves, in a library book and in your text alike");
+  eq(["\u00e9", "\u00f1", "\u00fc", "\u00e7", "\u00f8", "\u00d8", "\u00df", "\u0153"].map(baseLetter), ["e", "n", "u", "c", "o", "O", "\u00df", "\u0153"], "B2. a plain letter stands for \u00e9, \u00f1, \u00fc, \u00e7 and \u00f8 (o); \u00df and \u0153 need their own key, in a library book and in your text alike");
+  await ctx.close();
+}
+
+
+console.log("\n## B3. A passage and Hard words of your text take the plain letter, as a chapter read does");
+{
+  ({ ctx, p } = await open(1440));
+  const ACC2 = { id: "c_acc2", title: "Zanzibar Words", chapters: [{ title: "Full text", paragraphs: ["Caf\u00e9 ni\u00f1o \u00fcber fa\u00e7ade S\u00f8ren \u00d8st."] }] };
+  await seedTexts(p, [ACC2]);
+  const seedHard = (words) => p.evaluate(async ([id, words]) => {
+    const { updateActive } = await import("/assets/js/profiles.js");
+    updateActive((pr) => { const m = {}; words.forEach((w, i) => { m[w] = { n: 5 - i, last: 1700000000000 + i }; }); pr.textMissed = { [id]: m }; return pr; });
+  }, [ACC2.id, words]);
+  const run = async (url, keys) => {
+    await goPractice(p, url);
+    await p.click("#tt-stage").catch(() => {});
+    await p.focus("#tt-input").catch(() => {});
+    /* A key the keyboard has no name for is sent as the key event the browser sends for it. */
+    for (const ch of keys) {
+      if (ch.charCodeAt(0) < 128) await p.keyboard.type(ch, { delay: 15 });
+      else await p.evaluate((k) => document.getElementById("tt-input").dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true })), ch);
+    }
+    await p.waitForTimeout(400);
+    return p.evaluate(() => ({ errors: window.__tt.errors, plain: window.__tt.plainLetters, done: !!window.__tt.finished || document.getElementById("tt-stage").dataset.state === "done" }));
+  };
+  const passage = await run("/practice/?mode=custom&custom=c_acc2&cm=p", "Cafe nino uber facade Soren Ost.");
+  chk(passage.plain === true && passage.errors === 0 && passage.done, "B3. a passage: e, n, u, c and o type \u00e9, \u00f1, \u00fc, \u00e7 and \u00f8 (and O types \u00d8)", JSON.stringify(passage));
+  const exact = await run("/practice/?mode=custom&custom=c_acc2&cm=p", "Caf\u00e9 ni\u00f1o \u00fcber fa\u00e7ade S\u00f8ren \u00d8st.");
+  chk(exact.errors === 0 && exact.done, "B3. a passage still takes the exact letters", JSON.stringify(exact));
+  const sharp = await run("/practice/?mode=custom&custom=c_acc2&cm=p", "Cafe nino uber facade Sxren");
+  chk(sharp.errors > 0, "B3. a passage: x does not type \u00f8", JSON.stringify(sharp));
+  await seedHard(["caf\u00e9", "ni\u00f1o", "\u00fcber", "fa\u00e7ade", "s\u00f8ren"]);
+  const hard = await run("/practice/?mode=custom&custom=c_acc2&cm=h", "cafe nino uber facade soren");
+  chk(hard.plain === true && hard.errors === 0 && hard.done, "B3. Hard words: e, n, u, c and o type \u00e9, \u00f1, \u00fc, \u00e7 and \u00f8", JSON.stringify(hard));
+  const hardExact = await run("/practice/?mode=custom&custom=c_acc2&cm=h", "caf\u00e9 ni\u00f1o \u00fcber fa\u00e7ade s\u00f8ren");
+  chk(hardExact.errors === 0 && hardExact.done, "B3. Hard words still takes the exact letters", JSON.stringify(hardExact));
+  await seedHard(["stra\u00dfe", "m\u0153urs"]);
+  const sz = await run("/practice/?mode=custom&custom=c_acc2&cm=h", "strase");
+  chk(sz.errors > 0, "B3. Hard words: s does not type \u00df", JSON.stringify(sz));
+  const wordTest = await (async () => { await goPractice(p, "/practice/?mode=custom&custom=c_acc2&cm=1"); return p.evaluate(() => window.__tt.plainLetters); })();
+  chk(wordTest === false, "B3. the word test of the text keeps its present rule", String(wordTest));
   await ctx.close();
 }
 

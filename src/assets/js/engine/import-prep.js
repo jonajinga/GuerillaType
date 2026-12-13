@@ -123,14 +123,14 @@ export function titleFromText(text) {
    Returns { record, chapters, front, notes, ocr, stats }. `chapters` is
    the list the person can adjust, before the plan; `record` is the
    result after it, and is what saveText() stores. */
-export function compose({ raw, clean = true, chapters: fileChapters = null, plan = {}, perText, paste = false, edit = false, kind: asked = "prose", markup = false }) {
+export function compose({ raw, clean = true, chapters: fileChapters = null, plan = {}, perText, paste = false, edit = false, kind: asked = "prose", markup = false, chapterTitle = null }) {
   /* The kind (engine/text-kind.js): "auto" is guessed from the words as
      they were written, before any line was joined; verse, code and a list
      keep their lines, so the paragraphs are not put back and the file's
      own chapters are not used. */
   const kind = asked === "auto" ? guessKind(raw) : kindOf({ kind: asked });
   const lined = kind !== "prose";
-  if (edit) return { ...composeEdit({ raw, clean, perText, kind, markup }), kind };
+  if (edit) return { ...composeEdit({ raw, clean, perText, kind, markup, chapterTitle }), kind };
   const chapters = lined ? null : fileChapters;
   /* A scan's running heads, page numbers and dotted contents lines, in a
      paste of prose, are found on its own lines before they are joined
@@ -244,9 +244,13 @@ function frontMatter(content, found) {
    key types (sanitize), and `clean` is the text's own answer about
    scanner marks. A text over the ceiling is not cut here: `truncatedFrom`
    says so and the page refuses, since an edit must never lose the end. */
-function composeEdit({ raw, clean = true, perText, kind = "prose", markup = false }) {
+function composeEdit({ raw, clean = true, perText, kind = "prose", markup = false, chapterTitle = null }) {
   const lined = kind !== "prose";
-  const list = boxToChapters(lined ? prepareKindText(raw) : raw, 500, kind);
+  /* One chapter of a longer text (release 11c): words above its first
+     heading stay under the title the chapter had, and the indentation the
+     lines of this chapter share is not taken off, since the whole text
+     does not share it. */
+  const list = boxToChapters(lined ? prepareKindText(raw, chapterTitle == null) : raw, 500, kind, chapterTitle);
   const structure = [];
   const notes = [];
   const byId = new Map();

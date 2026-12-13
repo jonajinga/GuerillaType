@@ -17,8 +17,10 @@
    browser. */
 
 import { saveText, planEviction, removedRoomNote, removedTakeRoom, listRemoved, LIMITS } from "../engine/custom-text.js";
-import { openForEdit, saveEdit as saveEditedText } from "../engine/text-edit.js";
-import { chaptersToBox, EDIT_BOX_MAX, boxLength } from "../engine/text-box.js";
+import { openForEdit, saveEdit as saveEditedText, saveChapterEdit, chapterSig } from "../engine/text-edit.js";
+import { chaptersToBox, EDIT_BOX_MAX, CHAPTER_CHOICE_MIN, boxLength, fits } from "../engine/text-box.js";
+import { customBookSlug } from "../engine/book-structure.js";
+import { getProfiles, getActiveId } from "../profiles.js";
 import { idbSupported, keepStorage } from "../engine/custom-store.js";
 import { backupKind, restoreBackup } from "../engine/texts-backup.js";
 import { cleanFilenameTitle, readPdfPages, FORMAT_NAME } from "../engine/import-parsers.js";
@@ -26,9 +28,9 @@ import { sniffFormat, notTextMessage, fileTooLarge } from "../engine/import-form
 import { titleFromText, isMarkup, scanReport } from "../engine/import-prep.js";
 import { $, toast, htmlEscape } from "../util/dom.js";
 import { confirmModal } from "../util/modal.js";
-import { nf, plural, chapterUrl, TEXTS_URL, textUrl, rememberSaid, EDIT_PREFIX } from "./texts-shared.js";
+import { nf, plural, chapterUrl, TEXTS_URL, textUrl, rememberSaid, EDIT_PREFIX, editUrl, editChapterUrl } from "./texts-shared.js";
 import { textsPopup } from "./texts-menus.js";
-import { KINDS, KIND_LABEL, kindOf } from "../engine/text-kind.js";
+import { KINDS, KIND_LABEL, kindOf, hasChapters } from "../engine/text-kind.js";
 
 const upload = $("#uploader");
 const file = $("#uploader-file");
@@ -72,11 +74,21 @@ const kindNote = $("#preview-kind-note");
    Save changes replaces them (engine/text-edit.js, which carries the
    place), and the ways of adding a file are left out: an edit replaces
    the words of this one text. The id is after the #, so no server sees it. */
-const EDIT = (() => { const m = new RegExp(`^#${EDIT_PREFIX}(c_[a-z0-9]{4,24})$`).exec(location.hash || ""); return m ? m[1] : ""; })();
+const EDIT_HASH = new RegExp(`^#${EDIT_PREFIX}(c_[a-z0-9]{4,24})(?:-chapter-([0-9]{1,6}))?$`).exec(location.hash || "");
+const EDIT = EDIT_HASH ? EDIT_HASH[1] : "";
+/* #edit-<id>-chapter-<n> edits chapter n alone (release 11c). */
+const EDIT_CHAPTER = EDIT_HASH && EDIT_HASH[2] ? Number(EDIT_HASH[2]) : 0;
 /* The box and the title as they were opened, to tell a change from none. */
 let editBase = null;
 let editClean = true;
 let editLeaving = false;
+/* The chapter being edited (release 11c): its number from 1, the stored
+   chapters, the chapter as it was opened (checked again when saving), and
+   the sentence that says why the whole text is not offered. */
+let editChapter = 0;
+let editChapters = [];
+let editOpened = null;
+let editNote = "";
 
 /* A textarea holding two million characters is a browser that stutters
    on every keypress. Show a readable head, keep the whole thing in the
@@ -442,6 +454,10 @@ const KIND_NOTE = {
   list: "Each line is its own part. Markers such as - and 1. are kept, and typed.",
 };
 /* The hint under the box of an edit: what a line and a blank line mean in this kind. */
+const EDIT_CHAPTER_HINT_KIND = {
+  prose: "This is one chapter of the text. The first line starting with ## is its title, and another ## line splits it into two chapters. A blank line starts a paragraph.",
+  verse: "This is one chapter of the text. The first line starting with ## is its title, and another ## line splits it into two chapters. Every line is kept, and a blank line starts a stanza.",
+};
 const EDIT_HINT_KIND = {
   prose: "A line starting with ## is a chapter's title. A blank line starts a paragraph.",
   verse: "A line starting with ## is a chapter's title. Every line is kept, and a blank line starts a stanza.",
@@ -462,7 +478,7 @@ function paintKind(kind, guessed) {
   /* Plain paragraphs, asked for, need no line: the kind's name says it. */
   kindNote.hidden = kind === "prose" && !guessed;
   kindNote.textContent = KIND_NOTE[kind] + (guessed ? " Chosen for you from the text." : "");
-  if (EDIT) $("#uploader-hint").textContent = EDIT_HINT_KIND[kind];
+  if (EDIT) $("#uploader-hint").textContent = editChapter ? EDIT_CHAPTER_HINT_KIND[kind] || EDIT_CHAPTER_HINT_KIND.prose : EDIT_HINT_KIND[kind];
   /* Code is not a scanned book, so no scanner marks are looked for in it. */
   if (changed && !EDIT && !variants) runPasteScan();
 }
@@ -506,7 +522,7 @@ function planOut() {
    worker holds, while the box still shows what the file put there, or
    else the box's own text. */
 function currentInput() {
-  if (EDIT) return { edit: true, clean: editClean, perText: perText(), raw: textEl.value, kind: kindChoice };
+  if (EDIT) return { edit: true, clean: editClean, perText: perText(), raw: textEl.value, kind: kindChoice, chapterTitle: editChapter ? editOpened.title : null };
   const base = { clean: cleanChoice, plan: planOut(), perText: perText(), paste: true, kind: kindChoice, markup: isMarkup(fileFormat) };
   if (fileRef && textEl.value === shownValue) return { ...base, ref: fileRef.ref, variant: cleanChoice ? "cleaned" : "text" };
   return { ...base, raw: textEl.value };
@@ -538,7 +554,7 @@ async function refreshPreview() {
     if (seq !== composeSeq) return result;
     latest = { input, result };
     applyCompose(result, input);
-    if (long) setStatus("");
+    if (long) setStatus(editNote);
     return result;
   } catch (err) {
     if (seq === composeSeq) setStatus(err.message || "The preview could not be drawn. Edit the text or try again.", { kind: "bad" });
@@ -607,7 +623,7 @@ function renderPick(record) {
     pickEl.dataset.for = want;
     const opts = [];
     if (previewBy === "chapter") {
-      record.chapters.forEach((c, i) => opts.push(`<option value="${i}">${htmlEscape(`${i + 1}. ${c.title}`.slice(0, 90))}</option>`));
+      record.chapters.forEach((c, i) => opts.push(`<option value="${i}">${htmlEscape(`${i + 1}. ${c.title}`)}</option>`));
     } else {
       for (let i = 0; i < n; i++) opts.push(`<option value="${i}">Part ${nf.format(i + 1)} of ${nf.format(n)}</option>`);
     }
@@ -1139,6 +1155,73 @@ function refuseEdit(msg) {
   upload.dataset.ready = "true";
 }
 
+/* ── one chapter at a time (release 11c) ── */
+
+const chapterName = (c, i) => `${i + 1}. ${String((c && c.title) || "").replace(/\s+/g, " ").trim()}`;
+const chooserEl = $("#edit-chapter");
+const chooserWrap = $("#edit-which");
+const chooserTitle = $("#edit-chapter-title");
+
+/* The chapter the person is at in the active profile, or the first. */
+function placeChapter(id, chapters) {
+  try {
+    const ps = getProfiles();
+    const p = ps.find((x) => x && x.id === getActiveId(ps)) || ps[0];
+    const bp = p && p.bookProgress && p.bookProgress[customBookSlug(id)];
+    if (bp && Number.isInteger(bp.lastChapter) && bp.lastChapter >= 0 && bp.lastChapter < chapters.length) return bp.lastChapter + 1;
+  } catch {}
+  return 1;
+}
+
+/* The width of the chosen label against the control: when the closed
+   select cannot show a whole title, the title is told in full beneath it. */
+let measureCanvas = null;
+function paintChooserTitle() {
+  const opt = chooserEl.selectedOptions[0];
+  const text = opt ? opt.textContent : "";
+  let wide = false;
+  /* A browser that draws the closed select with the site's own button wraps the label; the line is for the others. */
+  try { if (CSS.supports("appearance", "base-select")) { chooserTitle.hidden = true; chooserTitle.textContent = ""; return; } } catch {}
+  try {
+    measureCanvas = measureCanvas || document.createElement("canvas");
+    const ctx = measureCanvas.getContext("2d");
+    const cs = getComputedStyle(chooserEl);
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const room = chooserEl.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 40;
+    wide = ctx.measureText(text).width > room;
+  } catch { wide = text.length > 28; }
+  chooserTitle.hidden = !(editChapter && wide);
+  chooserTitle.textContent = chooserTitle.hidden ? "" : text;
+}
+
+function drawChooser(chapters, whole) {
+  const opts = [];
+  if (whole) opts.push(`<option value="0">The whole text</option>`);
+  chapters.forEach((c, i) => opts.push(`<option value="${i + 1}">${htmlEscape(chapterName(c, i))}</option>`));
+  chooserEl.innerHTML = opts.join("");
+  chooserEl.value = String(editChapter);
+  chooserWrap.hidden = false;
+  paintChooserTitle();
+  window.addEventListener("resize", paintChooserTitle);
+}
+
+const editDirty = () => !!editBase && (textEl.value !== editBase.box || titleEl.value !== editBase.title || kindChoice !== editBase.kind);
+
+chooserEl.addEventListener("change", async () => {
+  const want = Number(chooserEl.value) || 0;
+  if (want === editChapter) return;
+  if (editDirty()) {
+    const ok = await confirmModal({
+      title: "Go to another part of the text?",
+      message: `Your changes to ${editChapter ? "this chapter" : "this text"} are lost if you go on. They have not been saved.`,
+      confirmLabel: "Go on without saving",
+    });
+    if (!ok) { chooserEl.value = String(editChapter); paintChooserTitle(); return; }
+  }
+  editLeaving = true;
+  location.hash = (want ? editChapterUrl(EDIT, want) : editUrl(EDIT)).split("#")[1];
+});
+
 async function startEdit() {
   upload.dataset.ready = "false";
   document.documentElement.dataset.textEdit = "true";
@@ -1166,19 +1249,57 @@ async function startEdit() {
     return;
   }
   const item = got.item;
+  const kind = kindOf(item);
   back.querySelector("span").textContent = item.title;
-  const box = chaptersToBox(got.chapters, kindOf(item));
-  if (boxLength(got.chapters) > EDIT_BOX_MAX) {
-    refuseEdit(`This text is ${nf.format(boxLength(got.chapters))} characters, and the box holds up to ${nf.format(EDIT_BOX_MAX)} when you edit. It is too long to edit here yet.`);
-    return;
+  const many = hasChapters(kind) && got.chapters.length >= 2;
+  const wholeLength = boxLength(got.chapters);
+  const wholeOk = wholeLength <= EDIT_BOX_MAX;
+  /* Which part: the chapter the address names; else the whole text when
+     the box takes it; else, for a text of chapters, the chapter the person
+     is at (or the first), with the reason said. */
+  let mode = 0;
+  if (many && EDIT_CHAPTER >= 1 && EDIT_CHAPTER <= got.chapters.length) mode = EDIT_CHAPTER;
+  else if (!wholeOk) {
+    if (!many) {
+      refuseEdit(`This text is ${nf.format(wholeLength)} characters, and the box holds up to ${nf.format(EDIT_BOX_MAX)} when you edit. It is too long to edit here yet.`);
+      return;
+    }
+    mode = placeChapter(EDIT, got.chapters);
+  }
+  if (many && mode !== EDIT_CHAPTER) { try { history.replaceState(null, "", mode ? editChapterUrl(EDIT, mode) : editUrl(EDIT)); } catch {} }
+  editChapter = mode;
+  if (many) {
+    if (!wholeOk) editNote = `This text is ${nf.format(wholeLength)} characters, too long for the box whole, so it is edited one chapter at a time.`;
+    /* Drawn only where it is needed: a long text, or a chapter address. */
+    if (wholeLength > CHAPTER_CHOICE_MIN || mode) drawChooser(got.chapters, wholeOk);
   }
   editClean = item.clean !== false;
-  kindChoice = kindOf(item);
+  kindChoice = kind;
   titleEl.value = item.title;
   titleTouched = true;
+  if (editNote) setStatus(editNote);
+
+  let box;
+  if (mode) {
+    const chapter = got.chapters[mode - 1];
+    editOpened = chapterSig(chapter);
+    document.querySelector(".uploader__label").textContent = "The chapter";
+    $("#uploader-hint").textContent = EDIT_CHAPTER_HINT_KIND[kind] || EDIT_CHAPTER_HINT_KIND.prose;
+    kindHost.hidden = true;
+    const length = boxLength([chapter]);
+    if (length > EDIT_BOX_MAX) {
+      refuseEdit(`Chapter ${nf.format(mode)} (“${chapterName(chapter, mode - 1).replace(/^\d+\.\s*/, "")}”) is ${nf.format(length)} characters, and the box holds up to ${nf.format(EDIT_BOX_MAX)} when you edit. It is too long to edit here. You can edit the other chapters.`);
+      return;
+    }
+    if (!fits([chapter], 500, kind, true)) { refuseEdit(WHY.unwritable); return; }
+    box = chaptersToBox([chapter], kind, true);
+  } else {
+    box = chaptersToBox(got.chapters, kind);
+  }
   textEl.disabled = false;
   textEl.value = box;
   shownValue = box;
+  editChapters = got.chapters;
   editBase = { box, title: item.title, kind: kindChoice };
   textEl.focus({ preventScroll: true });
   try { textEl.setSelectionRange(0, 0); } catch {}
@@ -1190,23 +1311,43 @@ async function startEdit() {
 async function saveEditNow() {
   const fail = (msg) => { setStatus(msg, { kind: "bad" }); toast(msg, "bad"); };
   const input = currentInput();
-  if (!hasText(input)) { fail("A text needs words. Type or paste some, or choose Cancel."); textEl.focus(); return; }
+  if (!editChapter && !hasText(input)) { fail("A text needs words. Type or paste some, or choose Cancel."); textEl.focus(); return; }
   if (!titleEl.value.trim()) { fail("A text needs a title."); titleEl.focus(); return; }
   saveBtn.disabled = true;
   try {
     let result = latest && sameInput(latest.input, input) ? latest.result : null;
-    if (!result) {
+    if (!result && hasText(input)) {
       setStatus("Preparing the text…", { progress: -1 });
       result = await run("compose", input);
       latest = { input, result };
       applyCompose(result, input);
     }
-    const rec = result.record;
-    if (rec.truncatedFrom) throw new Error(`This text is ${nf.format(rec.truncatedFrom)} characters, and one text can hold up to ${nf.format(perText())}. Shorten it, then save again. Nothing was changed.`);
-    if (!rec.bodyLength) throw new Error("There is no text left once the formatting is taken out. Type or paste a text with words in it.");
-    setStatus("Saving…", { progress: -1 });
-    const structure = await run("structure", { token: rec.token });
-    const out = await saveEditedText(EDIT, { title: titleEl.value, structure, kind: rec.kind });
+    const rec = result && result.record;
+    if (rec && rec.truncatedFrom) throw new Error(`This text is ${nf.format(rec.truncatedFrom)} characters, and one text can hold up to ${nf.format(perText())}. Shorten it, then save again. Nothing was changed.`);
+    const empty = !rec || !rec.bodyLength;
+    if (empty && !editChapter) throw new Error("There is no text left once the formatting is taken out. Type or paste a text with words in it.");
+    let out;
+    if (editChapter) {
+      /* An emptied chapter is deleted, once the person says so. */
+      if (empty) {
+        if (editChapters.length < 2) throw new Error("A text needs words. Type or paste some, or choose Cancel.");
+        setStatus(editNote);
+        const ok = await confirmModal({
+          title: `Delete chapter ${nf.format(editChapter)}?`,
+          message: `Chapter ${nf.format(editChapter)} (“${String(editOpened.title).replace(/\s+/g, " ").trim()}”) has no words left. Its words are gone for good. The rest of the text is kept.`,
+          confirmLabel: "Delete chapter",
+          danger: true,
+        });
+        if (!ok) return;
+      }
+      setStatus("Saving…", { progress: -1 });
+      const structure = empty ? [] : await run("structure", { token: rec.token });
+      out = await saveChapterEdit(EDIT, editChapter - 1, { title: titleEl.value, structure, opened: editOpened });
+    } else {
+      setStatus("Saving…", { progress: -1 });
+      const structure = await run("structure", { token: rec.token });
+      out = await saveEditedText(EDIT, { title: titleEl.value, structure, kind: rec.kind });
+    }
     editLeaving = true;
     rememberSaid(out.carried ? "Saved. Your place moved with the words." : "Saved.");
     keepStorage();
@@ -1220,7 +1361,7 @@ async function saveEditNow() {
 
 if (EDIT) {
   window.addEventListener("beforeunload", (e) => {
-    if (!editLeaving && editBase && (textEl.value !== editBase.box || titleEl.value !== editBase.title || kindChoice !== editBase.kind)) { e.preventDefault(); e.returnValue = ""; }
+    if (!editLeaving && editDirty()) { e.preventDefault(); e.returnValue = ""; }
   });
   window.addEventListener("hashchange", () => location.reload());
   startEdit();

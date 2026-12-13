@@ -36,6 +36,11 @@ import { kindParagraphs, hasChapters, isLineKind } from "./text-kind.js";
 /* The longest text the box takes whole. A text area holding more than a
    million characters stutters on every key. */
 export const EDIT_BOX_MAX = 1000000;
+/* The chapter choice on the Edit page (release 11c) is drawn for a text of
+   two or more chapters only when it is needed: the whole text is longer
+   than this, or the address names a chapter. A shorter text opens whole,
+   with the page as it was before the choice existed. */
+export const CHAPTER_CHOICE_MIN = 200000;
 export const TITLE_MAX = 200;
 
 const esc = (p) => (/^[\\#]/.test(p) ? "\\" + p : p);
@@ -53,10 +58,13 @@ const parasOf = (c) => ((c && c.paragraphs) || []).map((p) => String((p && p.tex
 const escLines = (p) => p.split("\n").map(esc).join("\n");
 const unescLines = (p) => p.split("\n").map(unesc).join("\n");
 
-/* The box's text for a list of chapters. */
-export function chaptersToBox(chapters, kind = "prose") {
+/* The box's text for a list of chapters. `forceHead` (release 11c) writes
+   a chapter's title line always: the box of one chapter of a longer text
+   (editing a chapter at a time) names it, even when the site named it
+   "Full text" or "Opening". */
+export function chaptersToBox(chapters, kind = "prose", forceHead = false) {
   const list = (chapters || []).filter((c) => parasOf(c).length);
-  const plain = list.length === 1 && String(list[0].title || "") === FULL_TEXT_TITLE;
+  const plain = !forceHead && list.length === 1 && String(list[0].title || "") === FULL_TEXT_TITLE;
   const out = [];
   const heads = hasChapters(kind);
   for (const c of list) {
@@ -70,8 +78,14 @@ export function chaptersToBox(chapters, kind = "prose") {
 /* The box's text as chapters: [{ title, paragraphs: [text] }], the words
    of each as paragraphs of the text the person wrote. A paragraph of more
    than `maxChars` is cut at sentence ends, as the import cuts one
-   (paragraphsOf); the chapters that hold no words are left out. */
-export function boxToChapters(text, maxChars = 500, kind = "prose") {
+   (paragraphsOf); the chapters that hold no words are left out.
+
+   `firstTitle` is for the box of one chapter of a longer text (release
+   11c): words above the first heading stay in the chapter under the title
+   it had, and a lone chapter is never renamed. Without it, words above
+   the first heading are the chapter "Opening", and a text with no
+   heading at all is "Full text". */
+export function boxToChapters(text, maxChars = 500, kind = "prose", firstTitle = null) {
   const lined = kind === "verse" || kind === "code" || kind === "list";
   if (!hasChapters(kind)) {
     /* No headings: one chapter of the lines as written. */
@@ -85,7 +99,7 @@ export function boxToChapters(text, maxChars = 500, kind = "prose") {
   const start = (title) => { cur = { title, body: [] }; chapters.push(cur); };
   const flush = () => {
     if (!para.length) return;
-    if (!cur) start(OPENING_TITLE);
+    if (!cur) start(firstTitle == null ? OPENING_TITLE : firstTitle);
     cur.body.push(lined ? unescLines(para.join("\n")) : unesc(para.join("\n")));
     para = [];
   };
@@ -97,7 +111,7 @@ export function boxToChapters(text, maxChars = 500, kind = "prose") {
   }
   flush();
   /* No heading anywhere: the one chapter the site names itself. */
-  if (chapters.length === 1 && chapters[0].title === OPENING_TITLE) chapters[0].title = FULL_TEXT_TITLE;
+  if (firstTitle == null && chapters.length === 1 && chapters[0].title === OPENING_TITLE) chapters[0].title = FULL_TEXT_TITLE;
   const out = [];
   for (const c of chapters) {
     const paragraphs = [];
@@ -112,14 +126,14 @@ export function boxToChapters(text, maxChars = 500, kind = "prose") {
 
 /* Would writing these chapters and reading them back give the same? The
    page opens a text for editing only when it would. */
-export function fits(chapters, maxChars = 500, kind = "prose") {
+export function fits(chapters, maxChars = 500, kind = "prose", forceHead = false) {
   const list = (chapters || []).filter((c) => parasOf(c).length);
   if (!list.length) return false;
-  const back = boxToChapters(chaptersToBox(list, kind), maxChars, kind);
+  const back = boxToChapters(chaptersToBox(list, kind, forceHead), maxChars, kind, forceHead ? String(list[0].title || "") : null);
   if (back.length !== list.length) return false;
   for (let i = 0; i < list.length; i++) {
     const a = parasOf(list[i]), b = back[i].paragraphs;
-    const titleOk = list.length === 1 && String(list[i].title || "") === FULL_TEXT_TITLE
+    const titleOk = !forceHead && list.length === 1 && String(list[i].title || "") === FULL_TEXT_TITLE
       ? back[i].title === FULL_TEXT_TITLE
       : String(list[i].title || "") === back[i].title;
     if (!titleOk || a.length !== b.length) return false;

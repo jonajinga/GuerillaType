@@ -183,7 +183,7 @@ console.log("\n## A. The caps");
   const data = (await import("../src/_data/textCaps.js")).default;
   eq(data, { text: "2,000,000", account: "20,000,000" }, "A. the data the pages read is the constants, with commas");
   for (const f of ["src/privacy.md", "src/_includes/partials/guide/your-texts.md", "src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md"]) {
-    chk(!/(2,000,000|20,000,000|100,000 characters|1,000,000 in all)/.test(src(f).replace(/1,000,000 characters can be edited/g, "")), `A. ${f} types no cap a second time`);
+    chk(!/(2,000,000|20,000,000|100,000 characters|1,000,000 in all)/.test(src(f).replace(/1,000,000 characters/g, "")), `A. ${f} types no cap a second time`);
   }
 
   // A text over the old cap, with a service that states no caps: it stays on the device.

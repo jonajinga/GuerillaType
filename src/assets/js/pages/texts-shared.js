@@ -36,6 +36,8 @@ export function takeRemoval() {
 const SAID_KEY = "tt:text-said";
 export const EDIT_PREFIX = "edit-";
 export const editUrl = (id) => `${ADD_URL}#${EDIT_PREFIX}${encodeURIComponent(String(id || ""))}`;
+/* One chapter of a text, edited alone (release 11c): n counts from 1. */
+export const editChapterUrl = (id, n) => `${editUrl(id)}-chapter-${Math.max(1, Math.floor(Number(n)) || 1)}`;
 export function rememberSaid(msg) {
   try { sessionStorage.setItem(SAID_KEY, String(msg)); } catch {}
 }

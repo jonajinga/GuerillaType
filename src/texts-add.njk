@@ -28,6 +28,14 @@ permalink: /texts/add/
      file anywhere on it, or choose one. The drop zone is the whole box,
      so a file dropped on the text area is read rather than pasted in as
      its name. #}
+  {#- Edit one chapter at a time (release 11c): shown by pages/texts-add-boot.js
+      only for a text of two or more chapters. The line under it gives the
+      chosen chapter's whole title when the control cannot. -#}
+  <div class="field edit-which" id="edit-which" hidden>
+    <label for="edit-chapter">Edit</label>
+    <select id="edit-chapter"></select>
+    <p class="edit-which__title" id="edit-chapter-title" hidden></p>
+  </div>
   <div class="uploader" id="uploader" data-drag="false">
     <label class="uploader__label" for="paste-text">Paste a text here, or add a file</label>
     <textarea id="paste-text" class="uploader__box" placeholder="Paste or type a text here." spellcheck="false" aria-describedby="uploader-hint"></textarea>
