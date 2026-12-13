@@ -88,6 +88,8 @@ The owner, December 13, 2026: the leaderboards and Ranked runs "redesigned live 
 
 The owner's reports of December 13, 2026, each a small fix.
 
+- Smooth cursor motion and its glide speed now apply at once when changed from the command line (practice-boot.js, QUICK_LOOK left them out). Settings and the guide now say that Motion off in Accessibility, like a system set to reduce motion, stills the cursor's glide and the lines' slide.
+
 - Results card (pages/practice-boot.js): after a cleared challenge or a done drill, Next challenge or Next drill is the first action, on Enter; Try again or Drill again stands where Next stood.
 - Lists (components/grouped-list.css): a row's label keeps its longest word whole (min-width auto, overflow-wrap break-word), so Teams and Endurance no longer break.
 - Coach (engine/coach/plan.js, run.js, findings.js; engine/catalog.js keysDrillText): the weakest-keys drill's links carry the keys (&keys=), and the drill makes each word hold one, symbols and capitals included.

@@ -9612,7 +9612,9 @@ const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "
   "keyboardShape", "keyboardLabels", "keyboardKeys", "keyboardLayout", "mobileKeyboard", "handGuide", "plainKeyboard", "keyboardHidden", "keyboard",
   /* Justify puts gaps between the words as they are drawn (renderer.js). */
   "textJustify"]);
-const QUICK_LOOK = new Set(["speedUnit", "showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "liveColor", "liveFade", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect", "wordEffectOn"]);
+const QUICK_LOOK = new Set(["speedUnit", "showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "liveColor", "liveFade", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect", "wordEffectOn",
+  /* The cursor's glide (applyLookPrefs), which the command line can turn on or off. */
+  "smoothCaret", "caretSmoothSpeed"]);
 function quickChanged(key) {
   const fresh = getActive() || profile;
   /* The module's own copy, read at load, is what the rest of this file
