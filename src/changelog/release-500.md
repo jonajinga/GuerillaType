@@ -1,7 +1,7 @@
 ---
-release: 499
+release: 500
 date: 2026-12-13
-order: 527
+order: 528
 title: "Send a text as a file"
 labels: [your-texts]
 ---

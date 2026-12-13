@@ -29,7 +29,7 @@ Placeholder number (order 529); the coordinator renumbers. Finding 30 of plans/y
 - Measured: see the report of this release (the mixed Hebrew line: the cursor on all 76 characters as typed).
 - Known, and left: inside a mixed line, a run of words of the other side is one inline of its own, so the hide-ahead and read-ahead modifiers, whose styles pick the next word by its position, were not tested there; a comma after a Latin word in a Hebrew line stays on the word's right; the missed-words tooltip and highlight notes are laid out by the browser.
 
-## Release 499: Send a text as a file (2026-12-13)
+## Release 500: Send a text as a file (2026-12-13)
 
 Placeholder number (order 527); the coordinator renumbers. The owner decided that a text may be sent only as a file the person saves and passes on, so the site never stores a text for others and never serves one by link: there is no "Copy a link" for a text (the plan's Send a text, section "Send a text", is changed to match). No change to workers/api or functions/. No calm ceiling was raised or written.
 
