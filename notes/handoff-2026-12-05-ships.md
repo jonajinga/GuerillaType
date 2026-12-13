@@ -533,3 +533,11 @@ Saved for later: the avatar plan. Held: Origins, languages beyond translate-safe
 
 - The custom time field in the test's settings should take hours and minutes as well as seconds, such as "1h30m", "90m" or "45s", and say so in one short line under the field.
 - Typing 0 in the custom time or word field starts an endless test (zen), ended by the person; say so in the same line. Check that an endless run never posts to a board or counts as a personal best, and that every sentence stays true in both builds.
+
+### For later (owner, December 13): tags, presets and result saving
+
+The owner wants all three. What the site has now, and what is missing:
+
+- Tags: a fixed list of 24 (engine/social.js TAGS), offered on the results card after a run and chosen in Settings, After a run. Missing: tags chosen before a test, shown above the typing text while active, kept until the person turns them off (or the page is reloaded, as the owner's example does), and compared in Stats by tag. Decide with the owner whether people may write their own tag names, which the fixed list was meant to avoid.
+- Presets: since release 43 the eight lettered presets are pins (/you/pinned/), which start a mode. Missing: a preset that saves the whole set of settings (look, sound, test options) under a name and applies it in one press, with a plain note that it does not save itself after later changes.
+- Result saving: missing. A switch that, when off, keeps new runs from being saved or counted in Stats, personal bests, boards, missions, coins and streaks; shown plainly near the test while off so nobody forgets it. It starts on, by the rule that every feature starts on.
