@@ -1,7 +1,7 @@
 ---
-release: 503
+release: 504
 date: 2026-12-13
-order: 531
+order: 532
 title: "The Library's lists open faster"
 labels: [library]
 ---
