@@ -266,7 +266,7 @@
   .section-page[data-section-page="you"]{--page-col:64rem}
   .section-page[data-section-page="you"] > .glist.ap-rows{display:block;columns:3;column-gap:var(--space-5)}
   .section-page[data-section-page="you"] > .glist.ap-rows > .glist__group{break-inside:avoid;margin-bottom:var(--space-5)}
-  .section-page[data-section-page="you"] > :is(.you-head, .you-partner, .you-honors, .you-head-signin){max-width:34rem}
+  .section-page[data-section-page="you"] > :is(.you-head, .you-partner, .you-honors, .you-head-signin){max-width:34rem;margin-inline:auto}
 }
 
 /* Continue, on the Library's page (the section pages, third part): one
@@ -327,9 +327,10 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
    leaves no room. */
 .section-page[data-section-page="you"] .glist__row > .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
 .section-page[data-section-page="you"] :is(.glist__group, .glist__rows > li)[hidden]{display:none}
-/* From 1024 px You's find field stands at the right of the title's line,
-   so the three columns under it stay in view at 1440 by 900. */
+/* From 1024 px who you are stands in the middle of the page, and the
+   find field under it, in the middle too, just over the lists it
+   searches (the owner's request of December 13, 2026; it stood at the
+   right of the title's line, beside nothing it searched). */
 @media (min-width:1024px){
-  .section-page[data-section-page="you"]{position:relative}
-  .section-page[data-section-page="you"] > .ev-find{position:absolute;top:.75rem;right:0;width:22rem;margin:0}
+  .section-page[data-section-page="you"] > .ev-find{margin-inline:auto}
 }
