@@ -59,7 +59,7 @@ export default {
     { title: "Words and sayings", articles: [
       {
         slug: "proverbs", title: "Proverbs",
-        summary: "Type an old English proverb from Preston's dictionary: how to open one, where they come from, what the card says, and what a run counts for.",
+        summary: "Type an old English proverb from Preston's dictionary: how to open one, where they come from, what the card adds, and what a run counts for.",
         asks: ["proverbs", "type a proverb", "old sayings", "list of proverbs", "preston's proverbs", "what does the proverb mean", "why was a proverb left out"],
         covers: ["mode:proverb", "page:/proverbs/"],
         also: ["riddles", "dialogue-test", "dictionary-test", "quotes-idioms-parables-and-poems", "personal-bests"],
