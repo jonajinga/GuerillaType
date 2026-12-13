@@ -528,3 +528,8 @@ Saved for later: the avatar plan. Held: Origins, languages beyond translate-safe
   Then deploy the Worker (506 needs it first), push to main, tell the Quarters session.
 - Child sessions all stopped at clean points: about (task/about-board da21a8d0, notes/handoff-2026-12-13-about.md), guide W7 (task/guide-w7 aa02dff80, plans/guide-wiki.md 7b).
 - Owner, December 13: expected new leaderboard and Ranked run pages from a design board with better layouts. That board is "Boards, Redesigned" (December 1, private artifact); built as task/boards-redesign and boards-redesign-2 (live about December 6), the second quieting them to calm ceilings. First new item next week: compare each leaderboard and Ranked page with the board, list what was dropped, recommend restoring or not, owner decides.
+
+### For later (owner, December 13): custom length fields
+
+- The custom time field in the test's settings should take hours and minutes as well as seconds, such as "1h30m", "90m" or "45s", and say so in one short line under the field.
+- Typing 0 in the custom time or word field starts an endless test (zen), ended by the person; say so in the same line. Check that an endless run never posts to a board or counts as a personal best, and that every sentence stays true in both builds.
