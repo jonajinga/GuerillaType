@@ -11,7 +11,7 @@ export default {
       {
         slug: "practice-modes", title: "Tests and practice",
         summary: "What the typing test and its mode bar hold, the list of modes, and what counts as a test as against practice.",
-        asks: ["how does the typing test work", "what is the mode bar", "test or practice", "what counts as a test", "list of modes", "where do I choose a test", "the address of my test"],
+        asks: ["difference between a test and practice", "pick the kind of test", "how long a test lasts", "how does the typing test work", "what is the mode bar", "test or practice", "what counts as a test", "list of modes", "where do I choose a test", "the address of my test"],
                 also: ["the-test-bar-and-options", "personal-bests", "more-modes", "test-behavior"],
         open: [{ label: "Open the typing test", href: "/" }],
       },
@@ -83,14 +83,14 @@ export default {
       {
         slug: "punctuation-and-numbers", title: "Punctuation and numbers",
         summary: "The two switches that add sentence punctuation and numbers to a time or words test, and what each adds.",
-        asks: ["add punctuation to the test", "numbers in the test", "type capitals and commas", "practice the number row", "why is my best different with punctuation"],
+        asks: ["numbers and my personal best", "add punctuation to the test", "numbers in the test", "type capitals and commas", "practice the number row", "why is my best different with punctuation"],
         also: ["word-lists", "test-modifiers", "personal-bests"],
         open: [{ label: "Open the typing test", href: "/" }],
       },
       {
         slug: "word-lists", title: "Word lists",
         summary: "The lists a test draws words from, how to choose one, the groups, British spelling, and your missed words.",
-        asks: ["change the word list", "type in another language", "code word lists", "English 1k", "british spelling", "my missed words", "which word list"],
+        asks: ["how many word lists", "switch word list", "change the word list", "type in another language", "code word lists", "English 1k", "british spelling", "my missed words", "which word list"],
         covers: ["page:/wordlists/", "setting:set-language", "setting:pref-britishSpelling"],
         also: ["punctuation-and-numbers", "your-texts", "the-test-bar-and-options"],
         open: [{ label: "Open the word lists", href: "/wordlists/" }, { label: "Open Settings, Typing test", href: "/settings/typing-test/" }],
@@ -130,7 +130,7 @@ export default {
       {
         slug: "practice-my-mistakes", title: "Practice my mistakes",
         summary: "The button that makes a short run from the words you missed, when it turns into slow words, and what it sets.",
-        asks: ["practice my mistakes", "practice slow words", "retype missed words", "practice weak keys", "drill my errors"],
+        asks: ["type again the words I got wrong", "practice my mistakes", "practice slow words", "retype missed words", "practice weak keys", "drill my errors"],
         also: ["the-results-card", "adaptive-practice", "letter-practice", "word-lists"],
         open: [{ label: "Open the typing test", href: "/" }],
       },
@@ -139,7 +139,7 @@ export default {
         summary: "The crate of coins that falls onto the results card after a good run, what counts as good, and how many coins it holds.",
         asks: ["crate on the results card", "parachute", "coins after a run", "free coins", "how do supply drops work", "why no supply drop"],
         also: ["guerillacoin", "the-results-card", "personal-bests"],
-        open: [{ label: "Open the Supply Depot", href: "/you/depot/" }],
+        open: [{ label: "Open the Shop", href: "/you/shop/" }],
       },
       {
         slug: "sharing-a-run", title: "Sharing a run",

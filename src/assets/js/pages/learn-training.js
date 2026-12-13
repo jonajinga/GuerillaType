@@ -90,7 +90,12 @@ async function drawMap() {
      "Next letter in about 3 lessons.", once five lessons since the last
      letter opened give a rise to go on. */
   const est = next && Letters.keyStage(next) === "letters" ? nextLetterLine(lessonsToNextLetter(rec && rec.r)) : "";
-  status.textContent = [`${lead}${open.length} of ${rows.length} ${many} unlocked.`, focus ? `Focus ${one}: ${iso(focus.ch)}.` : "", est, switched.trim()].filter(Boolean).join(" ");
+  /* The count in bold over a slim bar, and the focus letter drawn as the
+     key it is on the map below (the owner, December 12, 2026); the
+     sentence's words are unchanged. */
+  const share = rows.length ? Math.round((open.length / rows.length) * 1000) / 10 : 0;
+  status.innerHTML = [`${esc(lead)}<b class="train-fig">${open.length} of ${rows.length}</b> ${esc(many)} unlocked.`, focus ? `Focus ${esc(one)}: <span class="train-focus">${esc(iso(focus.ch))}</span>.` : "", esc(est), esc(switched.trim())].filter(Boolean).join(" ")
+    + `<span class="train-bar" aria-hidden="true" style="--p:${share}%"${open.length >= rows.length ? " data-met" : ""}></span>`;
 }
 
 function languageName(lang) {

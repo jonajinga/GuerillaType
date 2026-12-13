@@ -87,7 +87,7 @@ function build() {
     </div>
     <div class="dialog__body">
       <div class="daily-result" id="daily-share-picture"></div>
-      <p class="glist__footnote" id="daily-share-about">The picture shows your speed, your accuracy and the blocks. It has no name and none of the words.</p>
+      <p class="glist__footnote" id="daily-share-about"></p>
       <div class="glist glist--inset">
         <ul class="glist__rows" aria-labelledby="daily-share-title">
           <li><button type="button" class="glist__row" id="daily-share-both"><span class="glist__label">${icon("copy")} Copy picture and link</span></button></li>
@@ -103,8 +103,13 @@ function build() {
   return d;
 }
 
-export function openSheet({ blob, url, link, day, returnTo, picture = null }) {
+/* `about` and `file` are for another picture shared through this sheet
+   (share/today-share.js): its sentence under the picture, and the name
+   of its saved file. The daily run's are the defaults. */
+const DAILY_ABOUT = "The picture shows your speed, your accuracy and the blocks. It has no name and none of the words.";
+export function openSheet({ blob, url, link, day, returnTo, picture = null, about = DAILY_ABOUT, file = fileName(day) }) {
   sheet ||= build();
+  sheet.querySelector("#daily-share-about").textContent = about;
   /* The picture being shared, with its words for a screen reader. */
   const room = sheet.querySelector("#daily-share-picture");
   room.replaceChildren(...(picture ? [picture] : []));
@@ -114,7 +119,7 @@ export function openSheet({ blob, url, link, day, returnTo, picture = null }) {
   say("");
   const save = sheet.querySelector("#daily-share-save");
   save.href = url || URL.createObjectURL(blob);
-  save.setAttribute("download", fileName(day));
+  save.setAttribute("download", file);
   const both = sheet.querySelector("#daily-share-both");
   const only = sheet.querySelector("#daily-share-link");
   const copyLink = async () => { await navigator.clipboard.writeText(link); };

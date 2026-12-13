@@ -81,7 +81,7 @@ import type { Env } from "../env.js";
    With accounts off none of this exists: the Depot, the Cache and
    wearing gear stay in the browser. */
 
-const NOT_READY = () => new HttpError(503, "not_ready", "The Trading Post is not ready yet. Try again later.");
+const NOT_READY = () => new HttpError(503, "not_ready", "Trades is not ready yet. Try again later.");
 const isMissingTable = (e: unknown) => /no such table/i.test(String((e as Error)?.message ?? e));
 
 async function guarded<T>(f: () => Promise<T>): Promise<T> {
@@ -216,7 +216,7 @@ async function purseOf(env: Env, userId: string): Promise<Purse | null> {
 }
 async function needPurse(env: Env, userId: string): Promise<Purse> {
   const p = await purseOf(env, userId);
-  if (!p) throw new HttpError(409, "not_started", "Open the Trading Post first, so it can count what you own.");
+  if (!p) throw new HttpError(409, "not_started", "Open Trades first, so it can count what you own.");
   return p;
 }
 
@@ -256,7 +256,7 @@ async function canGive(env: Env, who: string, t: Terms, nowMs: number, mine: boo
   if ("item" in t) {
     if (isSellableKey(t.item)) await promoteQuarters(env, who);
     const h = await holdingOf(env, who, t.item);
-    if (!h) throw mine ? new HttpError(409, "not_owned", "You do not own that item. Only gear in your cache can be traded.") : new HttpError(409, "not_theirs", "They do not have that item to trade.");
+    if (!h) throw mine ? new HttpError(409, "not_owned", "You do not own that item. Only gear in your items can be traded.") : new HttpError(409, "not_theirs", "They do not have that item to trade.");
     if (Date.parse(h.got_at) + COOLDOWN_MS > nowMs) {
       throw mine ? new HttpError(409, "cooldown", `That item just came to you. It can be traded ${COOLDOWN_HOURS} hours after it arrived.`, { readyAt: readyAt(h.got_at) })
         : new HttpError(409, "cooldown_theirs", "They received that item too recently to trade it.");
@@ -641,7 +641,7 @@ export async function buyQuarters(request: Request, env: Env, ctx: ExecutionCont
     const body = await readJsonObject(request, 1024, "Too much to buy.");
     const key = typeof body.key === "string" ? body.key : "";
     const price = priceOfKey(key);
-    if (!price) throw new HttpError(409, "not_sold", "That is not sold for your quarters.");
+    if (!price) throw new HttpError(409, "not_sold", "That is not sold for your room.");
     const nowMs = Date.now(), now = iso(nowMs);
     const have = new Set((await quartersOf(env, user.id)).map((q) => q.key));
     if (have.has(key)) return json(await view(env, user.id, nowMs), request, env);
@@ -686,17 +686,17 @@ export async function sell(request: Request, env: Env, ctx: ExecutionContext): P
     const nowMs = Date.now(), now = iso(nowMs);
     const q = id.startsWith("q:");
     const price = it ? priceOf(it) : sellPriceOfKey(id);
-    if (q && price == null) throw new HttpError(409, "not_sellable", "A step, a kind, or a style of your quarters, and anything earned, is never sold back.");
+    if (q && price == null) throw new HttpError(409, "not_sellable", "A step, a kind, or a style of your room, and anything earned, is never sold back.");
     if (price == null) throw new HttpError(409, "not_sellable", "Gear earned by a feat is never sold back.");
     const h = await holdingOf(env, user.id, id);
-    if (!h) throw new HttpError(409, "not_held", "That item is no longer in your cache.");
+    if (!h) throw new HttpError(409, "not_held", "That item is no longer in your items.");
     const cutoff = iso(nowMs - COOLDOWN_MS);
     if (h.how === "trade" && h.got_at > cutoff) { const hrs = Math.max(1, Math.ceil((Date.parse(h.got_at) + COOLDOWN_MS - nowMs) / 3600000)); throw new HttpError(409, "cooldown", `Just received. It can be sold back in ${hrs} ${hrs === 1 ? "hour" : "hours"}.`); }
     const busy = await env.DB.prepare(`SELECT
         (SELECT COUNT(*) FROM trade_listings WHERE user_id = ?1 AND item = ?2 AND closed_at IS NULL) AS listed,
         (SELECT COUNT(*) FROM trade_offers WHERE from_id = ?1 AND give_item = ?2 AND state IN ('open', 'countered')) AS offered`).bind(user.id, id).first<{ listed: number; offered: number }>();
-    if (busy && busy.listed) throw new HttpError(409, "listed", "It is listed at the Trading Post. Withdraw the listing first.");
-    if (busy && busy.offered) throw new HttpError(409, "offered", "It is in an open offer at the Trading Post. Withdraw the offer first.");
+    if (busy && busy.listed) throw new HttpError(409, "listed", "It is listed in Trades. Withdraw the listing first.");
+    if (busy && busy.offered) throw new HttpError(409, "offered", "It is in an open offer in Trades. Withdraw the offer first.");
     const coins = Math.floor(price / 2);
     const saleId = randomToken(12);
     await env.DB.batch([
@@ -710,7 +710,7 @@ export async function sell(request: Request, env: Env, ctx: ExecutionContext): P
       env.DB.prepare(`DELETE FROM trade_holdings WHERE user_id = ?1 AND item = ?2 AND EXISTS (SELECT 1 FROM trade_sales WHERE id = ?3)`).bind(user.id, id, saleId),
     ]);
     const done = await env.DB.prepare(`SELECT coins FROM trade_sales WHERE id = ?`).bind(saleId).first<{ coins: number }>();
-    if (!done) throw new HttpError(409, "not_held", "That item is no longer in your cache.");
+    if (!done) throw new HttpError(409, "not_held", "That item is no longer in your items.");
     return json({ ...(await view(env, user.id, nowMs)), sold: { item: id, coins } }, request, env);
   });
 }

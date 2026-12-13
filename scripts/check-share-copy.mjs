@@ -263,7 +263,7 @@ const MUST = [
   /* A private progress link (release 73) sends a few stats when it is
      made, with or without an account. */
   /* Release 363: the guide and chat send what you write; the box asks whether I am online. */
-  ["/privacy/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), choose a background picture from another site's address, ask the guide a question, or write to me in chat, apart from the anonymous requests for the site totals, whether I am online to chat, a ranked board's spread of speeds, a quote's board, today's daily board and the weekly hour's text.", "on"],
+  ["/privacy/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), choose a background picture from another site's address, ask the guide or the coach a question, or write to me in chat, apart from the anonymous requests for the site totals, whether I am online to chat, a ranked board's spread of speeds, a quote's board, today's daily board and the weekly hour's text.", "on"],
   ["/privacy/", "Making a progress link, or being in a class or a family, sends a few of your stats, with or without an account.", "on"],
   ["/privacy/", "Signed out, pressing Share, making a progress link and being in a class or a family are the only ways anything about your typing leaves this device", "on"],
   ["/privacy/", "Wikipedia sees this site's request, not your address, your browser, your cookies or anything else about you: nothing from your request is passed on. This site keeps no record of who asked for what."],

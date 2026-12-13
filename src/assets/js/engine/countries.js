@@ -285,4 +285,6 @@ export function flagOfText(cc) {
 }
 /* The countries in the order a person looks for them: by name, as
    letters are read, so Åland Islands sits among the A's. */
-export const byName = () => [...COUNTRIES].sort((a, b) => a[1].localeCompare(b[1], "en", { sensitivity: "base" }));
+const BY_NAME = new Intl.Collator("en", { sensitivity: "base" });
+let sortedByName = null;
+export const byName = () => (sortedByName ||= [...COUNTRIES].sort((a, b) => BY_NAME.compare(a[1], b[1]))).slice();

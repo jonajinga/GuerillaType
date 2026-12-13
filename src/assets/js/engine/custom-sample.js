@@ -1,6 +1,6 @@
 /* The sample custom text.
 
-   /custom/ used to open on "No saved texts yet.", which shows nothing
+   /texts/ used to open on "No saved texts yet.", which shows nothing
    about what the page does: that a whole book is split into segments,
    that you pick the one you want, and that it remembers where you
    stopped. So a real book ships with the app -- the whole of Alice's
@@ -8,7 +8,7 @@
    143,000 characters across 12 chapters.
 
    It is FETCHED, not embedded. custom-boot.js imports this module on
-   every visit to /custom/, so 143 KB of book baked into it would be 143
+   every visit to /texts/, so 143 KB of book baked into it would be 143
    KB in the module every visitor downloads forever, including the ones
    who deleted the sample a year ago.
 

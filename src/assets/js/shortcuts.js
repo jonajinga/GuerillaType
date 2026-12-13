@@ -111,7 +111,7 @@ function rows() {
 const ROUTES = {
   h: "/", p: "/practice/", l: "/lessons/", d: "/drills/",
   c: "/challenges/", q: "/quotes/", b: "/library/",
-  s: "/stats/", u: "/guide/", x: "/custom/",
+  s: "/stats/", u: "/guide/", x: "/texts/",
 };
 
 const kbd = (k) => `<kbd>${escapeHtml(k)}</kbd>`;

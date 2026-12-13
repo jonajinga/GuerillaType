@@ -1,4 +1,4 @@
-/* The one place a text comes in on /custom/: a box to paste into, a
+/* The one place a text comes in, /texts/add/: a box to paste into, a
    button for a file, and the whole box as a drop target. */
 .uploader{position:relative;display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3);background:transparent;border:1px dashed var(--rule);border-radius:var(--radius);color:var(--fg-2);transition:border-color var(--t-fast), background var(--t-fast)}
 .uploader[data-drag="true"]{border-color:var(--fg-0);background:var(--bg-2)}
@@ -15,8 +15,9 @@
 .uploader__over{display:none;position:absolute;inset:0;margin:0;align-items:center;justify-content:center;background:var(--bg-2);color:var(--fg-0);font-size:var(--fs-500);border-radius:var(--radius);pointer-events:none}
 .uploader[data-drag="true"] .uploader__over{display:flex}
 
-.saved-list{display:grid;gap:var(--space-3);grid-template-columns:1fr;margin-top:var(--space-5)}
-@media (min-width:640px){.saved-list{grid-template-columns:repeat(2,1fr)}}
+/* One column at every width: a row never changes width when something
+   opens under it (release 482). */
+.saved-list{display:flex;flex-direction:column;gap:var(--space-2);max-width:720px;margin-top:var(--space-4)}
 .saved-item{display:flex;flex-direction:column;gap:.4rem;padding:var(--space-3);background:transparent;border:1px solid var(--rule)}
 
 /* Band 1: what the text is.
@@ -108,6 +109,7 @@
    told to be a flex item instead. */
 .saved-item__rename{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
 .saved-item__rename[hidden]{display:none}
+.saved-item__exportlabel{font-size:var(--fs-300);color:var(--fg-1)}
 .saved-item__renamefield{flex:1 1 9rem;width:auto;min-width:0;min-height:0;padding:.35rem .5rem;font-size:var(--fs-300)}
 
 .saved-item__pin,.saved-item__sample,.saved-item__here{padding:.05rem .4rem;font-size:var(--fs-200);font-weight:600;font-family:var(--font-sans);white-space:nowrap}
@@ -123,7 +125,6 @@
 /* Segment picker. A 600-page import is thousands of segments, so the
    open card takes the full grid width and pages through them rather
    than rendering the lot. */
-.saved-item[data-picking="true"],.saved-item[data-chapter-picking="true"]{grid-column:1 / -1}
 .seg-picker{margin-top:var(--space-3);padding-top:var(--space-3);border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:var(--space-2)}
 .seg-picker[hidden]{display:none}
 .seg-picker__bar{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
@@ -148,3 +149,45 @@
    plans/app.md 3 to 5), folded in from look.css on 1 November. */
 .saved-item{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
 .saved-item__sample,.saved-item__here{background:var(--bg-2);border-color:transparent;border-radius:var(--radius-pill);color:var(--fg-0)}
+
+/* A text as a row (release 482).
+
+   The main band holds who it is, on the left, and three things at the
+   right that stay together: one fact (the percent typed, New, or a
+   check), one button, and More. They sit on the title's row; when the
+   title would be squeezed under 11rem they wrap as one group onto a
+   row of their own, at the right. The title wraps like prose and is
+   never cut. A row has no width of its own to change: the list is one
+   column, and what a menu item opens goes under the band, full width. */
+.saved-item__main{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-3)}
+.saved-item__main .saved-item__head{flex:1 1 11rem;min-width:0}
+.saved-item__side{display:flex;align-items:center;gap:var(--space-2);margin-left:auto}
+.saved-item__chapmeta{white-space:nowrap}
+.saved-item__chapmeta:empty{display:none}
+/* The fact is one short token and never breaks. */
+.saved-item__fact{display:inline-flex;align-items:center;justify-content:flex-end;min-width:2.5rem;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums;white-space:nowrap}
+.saved-item__fact .icon{width:20px;height:20px;color:var(--fg-0)}
+.saved-item__fact[data-fact="new"]{color:var(--fg-2)}
+.saved-item__go{flex:0 0 auto}
+.saved-item__more{position:relative;flex:0 0 auto}
+.saved-item__morebtn{min-width:44px;padding-inline:.5rem;display:inline-flex;align-items:center;justify-content:center}
+.saved-item__morebtn .icon{width:20px;height:20px}
+/* The menu opens under the button and stays inside the page: on a phone
+   it rises from the bottom, as every More menu does (test-bar.css). */
+.saved-item__menu{z-index:var(--z-popover)}
+@media (min-width:640px){.saved-item__menu.is-up{top:auto;bottom:calc(100% + 4px)}}
+.saved-item__menu .more-menu__label{flex:0 1 auto}
+.saved-item__menu .saved-item__resume-at{margin-left:auto;padding-left:.75rem;color:var(--fg-2);font-size:var(--fs-200)}
+.saved-empty__add{margin:var(--space-2) 0 0}
+
+/* The chapter picker's rows read from the left: the number, then a body
+   that holds the title and, to its right when they fit, the pages and
+   the percent typed. When they do not fit they wrap under the title,
+   from the title's own left edge, because they are wrapped inside the
+   body, not the row. Never centered; the number is not pushed away from
+   the edge. */
+.seg-picker__item--chapter{justify-content:flex-start;text-align:left;column-gap:.5rem}
+.seg-picker__item--chapter .seg-picker__n{flex:0 0 2rem;text-align:left}
+.seg-picker__body{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 .5rem;text-align:left}
+.seg-picker__body .seg-picker__preview{flex:1 1 auto;min-width:0;text-align:left}
+.seg-picker__body .seg-picker__meta{flex:0 0 auto;font-size:var(--fs-200);white-space:nowrap}

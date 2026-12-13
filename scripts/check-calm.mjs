@@ -138,7 +138,7 @@ import { chromium, settingsAsBuilt } from "./lib/gate-browser.mjs";
 /* Settings is measured as a visitor has it: one group at a time. */
 settingsAsBuilt();
 import { PAGES, STATES, CONTENT, BAR, MAX_BAR_TABS, MAX_DEPTH, MENU_PAGE, MAX_PRESSES, ONE_SCREEN_PAGE, MAX_MENU_SCREENS } from "./lib/calm/pages.mjs";
-import { CARD_RULES, SIZES, BASE_SIZES, WORLD_SIZES, DAY, BROWSER_ARGS, SAME_DICE, SAME_DAY, LATER, measureInPage, scrollThrough, nextFrame, watchNetwork, measureAtRest } from "./lib/calm/measure.mjs";
+import { CARD_RULES, SIZES, BASE_SIZES, DAY, BROWSER_ARGS, SAME_DICE, SAME_DAY, LATER, measureInPage, scrollThrough, nextFrame, watchNetwork, measureAtRest } from "./lib/calm/measure.mjs";
 import { FIXTURE, EXPECT, TEXT, textFixture } from "./lib/calm/fixture.mjs";
 import { SEEDS } from "./lib/calm/seeds.mjs";
 
@@ -474,7 +474,7 @@ const tasks = [];
 const brief = (url) => (url.length > 44 ? `${url.slice(0, 43)}…` : url);
 for (const p of PAGES) {
   if (!p.builds.includes(BUILD) || (ONLY && !ONLY.includes(p.slug))) continue;
-  for (const size of [...BASE_SIZES, ...(p.world ? WORLD_SIZES : [])]) tasks.push({ world: !!p.world, slug: p.slug, url: p.url, size, seed: p.seed || null, wait: p.wait || null, land: !!p.land, test: !!p.test, grows: !!p.grows, steady: p.steady || null, label: `${brief(p.url)} at ${size}`, shown: p.url });
+  for (const size of BASE_SIZES) tasks.push({ slug: p.slug, url: p.url, size, seed: p.seed || null, wait: p.wait || null, land: !!p.land, test: !!p.test, grows: !!p.grows, steady: p.steady || null, label: `${brief(p.url)} at ${size}`, shown: p.url });
 }
 for (const s of STATES) {
   if (!s.builds.includes(BUILD) || (ONLY && !ONLY.includes(s.slug))) continue;
@@ -555,8 +555,6 @@ function judge(task) {
 const section = (title, list) => { if (!list.length) return; console.log(`\n${title}`); for (const t of list) judge(t); };
 section("B. every page at 390x844", tasks.filter((t) => !t.state && t.size === "390"));
 section("C. every page at 1440x900", tasks.filter((t) => !t.state && t.size === "1440"));
-section("C2. a world page, a phone on its side, 844x390", tasks.filter((t) => !t.state && t.size === "844"));
-section("C3. a world page, a large screen, 1920x1080", tasks.filter((t) => !t.state && t.size === "1920"));
 section("D. everything that opens over a page", tasks.filter((t) => t.state));
 
 console.log("\nE. the whole site");
@@ -568,8 +566,7 @@ console.log("\nE. the whole site");
   if (phones.length) {
     const many = phones.filter((t) => t.m.tabs > MAX_BAR_TABS);
     chk(many.length === 0, `the phone's bar holds at most ${MAX_BAR_TABS} tabs`, many.length ? many.map((t) => `${t.shown}: ${t.m.tabs}`).join("; ") : `${Math.max(...phones.map((t) => t.m.tabs))} today`);
-    /* a world page (layouts/world.njk) is the whole window and has no tab bar, so it holds none to find */
-    const none = phones.filter((t) => t.m.tabs === 0 && !t.world);
+    const none = phones.filter((t) => t.m.tabs === 0);
     chk(none.length === 0, "and it is found on every page (BAR in pages.mjs names it)", none.map((t) => t.shown).join("; "));
   }
   const opened = measured.filter((t) => t.state);
@@ -578,14 +575,6 @@ console.log("\nE. the whole site");
     chk(wrong.length === 0, "everything that opens is as many levels down as pages.mjs says", wrong.map((t) => `${t.label}: ${t.m.depth}, declared ${t.declared}`).join("; "));
     const deep = opened.filter((t) => t.m.depth > MAX_DEPTH);
     if (deep.length) note(`deeper than the standard's ${MAX_DEPTH} levels today, and held where it is: ${deep.map((t) => `${t.label} (${t.m.depth})`).join("; ")}`);
-  }
-  /* The house as a grid (plans/wq10-phase45.md, and "Before the release" in plans/wq10-build.md): its first screen holds no more
-     controls than the page beside it, the grid counting once. Today's page is the limit in each build and at each width, with no
-     margin: the turns, the Room menu and Describe the room (a row of that menu) add none. */
-  const isoFirst = measured.filter((t) => t.slug === "you-quarters-inside");
-  if (isoFirst.length) {
-    const room = (t) => ((((readCeilings("you-quarters") || {})[BUILD] || {})[t.size] || {}).first);
-    chk(isoFirst.every((t) => room(t) != null && t.m.first <= room(t)), "the inside (the house) holds no more controls in its first screen than the page beside it (its own ceiling in this build), the grid counting once", isoFirst.map((t) => `${t.size}: ${t.m.first} of ${room(t)}`).join(", "));
   }
   /* A page that is done meets the standard itself, not only its ceiling. */
   const finals = measured.filter((t) => (files.get(t.slug) || {}).final === true);

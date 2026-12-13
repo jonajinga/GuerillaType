@@ -23,7 +23,7 @@
 import { getActive } from "../profiles.js";
 import { mount as mountDepot } from "./depot.js";
 import { partnerItems, partnerDef } from "../engine/partner-keyboards.js";
-import { ITEMS, itemById, priceOf as depotPrice, owns, forSale, countryWorn, GRADE_NAMES, FEATS } from "../engine/depot.js";
+import { ITEMS, itemById, priceOf as depotPrice, ownedIds, forSale, countryWorn, GRADE_NAMES, FEATS } from "../engine/depot.js";
 import { KEYBOARD_GROUPS } from "../engine/keyboard-catalog.js";
 import { kindOf, stepOf, STEPS, placesOf } from "../engine/quarters.js";
 import { placeThing, myKeyboards } from "../social/my-quarters.js";
@@ -57,14 +57,14 @@ export function buildNoteOf(id) {
 const lineOf = (it) => it.note || (it.partner && it.maker ? `Made with ${it.maker}.` : "") || (KEYBOARD_GROUPS.find((g) => g.id === it.group) || {}).note || "";
 
 /* What a shelf holds for this profile: { key, id, name, grade, mine, line }. */
-export function entriesOf(slot, p) {
+export function entriesOf(slot, p, own = new Set(ownedIds(p))) {
   const sec = SECTIONS.find((s) => s.slot === slot);
   if (!sec) return [];
-  return groupItems(sec.group).map((it) => ({ key: it.id, id: it.id, name: it.name, grade: it.grade, mine: owns(p, it.id), line: lineOf(it), ...(FEATS[it.id] ? { earn: FEATS[it.id].how } : {}) }));
+  return groupItems(sec.group, own).map((it) => ({ key: it.id, id: it.id, name: it.name, grade: it.grade, mine: own.has(it.id), line: lineOf(it), ...(FEATS[it.id] ? { earn: FEATS[it.id].how } : {}) }));
 }
 /* The partners' shelf holds what is on sale and what you own, retired or not. */
-const groupItems = (group) => (group === "partners" ? partnerItems().filter((it) => forSale(it, new Date()) || owns(getActive(), it.id)) : ITEMS.filter((it) => it.slot === "keyboard" && it.group === group));
-export const allEntries = (p) => SECTIONS.flatMap((s) => entriesOf(s.slot, p).map((e) => ({ ...e, slot: s.slot })));
+const groupItems = (group, own) => (group === "partners" ? partnerItems().filter((it) => forSale(it, new Date()) || own.has(it.id)) : ITEMS.filter((it) => it.slot === "keyboard" && it.group === group));
+export const allEntries = (p) => { const own = new Set(ownedIds(p)); return SECTIONS.flatMap((s) => entriesOf(s.slot, p, own).map((e) => ({ ...e, slot: s.slot }))); };
 export const findEntry = (key, p = getActive()) => allEntries(p).find((e) => e.key === key) || null;
 export const priceOf = (e) => depotPrice(itemById(e.key));
 
@@ -104,7 +104,7 @@ export function openKeyboard(e, ctx, said = "") {
     sale = mySellable(e.id);
     if (sale.ok && ctx.sell) {
       spec.links.push({ label: `Sell back for ${n(sale.coins)} GuerillaCoin`, act: "sell" });
-      if (withAccounts() && tradable(e.id)) spec.links.push({ label: "List on the Trading Post", href: `/you/trading-post/#list-${e.id}` });
+      if (withAccounts() && tradable(e.id)) spec.links.push({ label: "List in Trades", href: `/you/trades/#list-${e.id}` });
     } else if (!sale.ok && sale.reason === "earned") {
       spec.note = "Earned things are never sold back.";
     } else if (!sale.ok && sale.reason === "cooldown") {
@@ -114,7 +114,7 @@ export function openKeyboard(e, ctx, said = "") {
     spec.state = "Not yours yet";
     if (e.earn) { spec.line = `${e.earn}, never sold.`; spec.buttons.push({ label: "See achievements", href: "/stats/#achievements" }); }
     else if (!forSale(it, new Date())) spec.line = "Not on sale today.";
-    else if (!ctx.buy) spec.buttons.push({ label: "Get it in the Supply Depot", href: `/you/depot/#item-${e.key}` });
+    else if (!ctx.buy) spec.buttons.push({ label: "Get it in the Shop", href: `/you/shop/#item-${e.key}` });
     else if (balance < price) {
       spec.line = `You have ${n(balance)}. Missions, achievements, and supply drops earn more.`;
       spec.buttons.push({ label: "Missions", href: "/you/missions/" });
@@ -129,7 +129,7 @@ export function openKeyboard(e, ctx, said = "") {
       const placed = stateOf(e, getActive()).placed;
       core.show({
         ...spec, state: "Sell it back?", price: null, priceText: "", links: [], note: "",
-        line: `Sell back the ${low(e.name)} for ${n(sale.coins)} GuerillaCoin? It leaves your Cache${placed ? " and your desk" : ""}. Buying it again costs ${n(price)}.`,
+        line: `Sell back the ${low(e.name)} for ${n(sale.coins)} GuerillaCoin? It leaves your items${placed ? " and your desk" : ""}. Buying it again costs ${n(price)}.`,
         buttons: [{ label: "Sell back", act: "sold" }, { label: "Keep it", act: "keep" }], focus: "[data-act=sold]",
       });
       return;
@@ -158,11 +158,11 @@ export function openKeyboard(e, ctx, said = "") {
     try { r = await ctx.buy(it); } finally { busy = false; }
     if (r.ok) {
       /* In the Depot a keyboard bought leaves the shelf: say where it is. */
-      ctx.say(`Bought: the ${low(e.name)}. It is in Your cache.`);
+      ctx.say(`Bought: the ${low(e.name)}. It is in Your items.`);
       if (ctx.changed) await ctx.changed();
       core.show({
-        ...spec, state: "Bought", price: null, priceText: "", note: "", links: [], line: "It is in Your cache.",
-        buttons: [{ label: "Your cache", href: `/you/cache/#${e.key}` }, { label: "Done", act: "done" }],
+        ...spec, state: "Bought", price: null, priceText: "", note: "", links: [], line: "It is in Your items.",
+        buttons: [{ label: "Your items", href: `/you/items/#${e.key}` }, { label: "Done", act: "done" }],
       });
       return;
     }
@@ -180,8 +180,9 @@ export function mountKeyboards(ctx) {
   if (!sheetCore()) return null;
   /* The shelves, for panels/depot.js to draw as it draws the gear's. */
   function sections(p) {
+    const own = new Set(ownedIds(p));
     return SECTIONS.map((s) => {
-      const all = entriesOf(s.slot, p);
+      const all = entriesOf(s.slot, p, own);
       if (!all.length) return null;
       /* The partners' shelf also holds what you own and is retired: that is not for sale, so it does not count here. */
       const sale = all.filter((e) => !e.earn && (s.group !== "partners" || forSale(itemById(e.key), new Date())));
@@ -216,7 +217,7 @@ export function mountKeyboards(ctx) {
     if (!b || !b.closest("[data-depot-keyboards]")) return;
     const e = findEntry(b.dataset.buyK || b.dataset.seeK);
     /* Something you own is not shown in the Depot: it is in Your cache. */
-    if (e && e.mine) { location.assign(`/you/cache/#${e.key}`); return; }
+    if (e && e.mine) { location.assign(`/you/items/#${e.key}`); return; }
     if (e) openKeyboard(e, sheetCtx);
   }, ctx.signal ? { signal: ctx.signal } : undefined);
   return { sections, cardHtml, laterHtml, fill };

@@ -367,6 +367,10 @@ export function mountSettingsPage({ signal } = {}) {
     settingAddress(id).then((href) => {
       if (!href || (signal && signal.aborted)) return;
       if (main.closest("dialog") && window.gtOpenPanel && window.gtOpenPanel(href, null)) return;
+      /* A forward, not a page chosen: it leaves without the page
+         change's fade (base.njk, pageswap), so the setting is in place
+         as soon as its page is. */
+      document.documentElement.setAttribute("data-plain-leave", "");
       location.href = href;
     });
   }

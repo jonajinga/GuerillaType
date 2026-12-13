@@ -182,7 +182,7 @@ const CSS_ORDER = [
      others, so global.css keeps its budget and a page's own rules win. */
   "pages/apple.css",
   /* Your texts' uploader and saved lists (release 105 moved it out of
-     global.css): only /custom/ and Settings use it. */
+     global.css): only /texts/, /texts/add/ and Settings use it. */
   "pages/uploader.css",
   /* What's new's entries, and the stats page's and a public page's
      grid of days: out of global.css for its budget (release 112). */
@@ -283,7 +283,6 @@ const CSS_ORDER = [
   "pages/profile.css",
   "pages/quarters-art.css",
   "pages/quarters.css",
-  "pages/world.css",
   /* The Pay book and the Service book (release 349). */
   "pages/books.css",
   /* The section pages under /menu/ (phase 2; plans/quiet.md, N7). */
@@ -329,15 +328,13 @@ const PAGE_BUNDLES = {
   /* The ranks page (release 211). */
   ranks: ["pages/apple.css", "pages/ranks.css"],
   /* The Coach (release 408). */
-  coach: ["pages/apple.css", "pages/coach.css"],
+  coach: ["pages/apple.css", "pages/coach.css", "pages/popup.css"],
   /* /leaderboards/ (release 22 gave it a sheet of its own). */
   /* Release 31: its Filters sheet is the list pages' (list-controls.css). */
   leaderboards: ["pages/apple.css", "pages/leaderboards.css", "pages/popup.css", "pages/profile.css", "pages/list-controls.css"],
   /* A public profile (release 23 gave it a sheet of its own, with the
      list rows and covers of quotes.css for its library). */
   profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/public-profile.css", "pages/honors.css", "pages/quotes.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css"],
-  /* A page that is the whole window (layouts/world.njk, phase 3a of plans/world-town.md): a public profile's sheet, and its own. */
-  world: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/public-profile.css", "pages/honors.css", "pages/quotes.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css", "pages/world.css"],
   /* Your picture (release 38): the You pages' rows, the background
      picker for its sheet, and its own tiles. */
   picture: ["pages/apple.css", "pages/profile.css", "pages/background-picker.css", "pages/picture.css"],
@@ -381,7 +378,7 @@ const PAGE_BUNDLES = {
   article: ["pages/apple.css", "pages/article.css", "pages/guide-media.css", "pages/guide-wiki.css", "pages/site-pages.css"],
   notfound: ["pages/apple.css", "pages/404.css", "pages/site-pages.css"],
   /* The site's own pages that had no page partial (family G): privacy,
-     terms, Terrain, Why contribute and a shared run. Offline keeps none,
+     terms, Sitemap, Why contribute and a shared run. Offline keeps none,
      since the service worker keeps no page stylesheet for it. */
   site: ["pages/apple.css", "pages/article.css", "pages/site-pages.css"],
   /* A shared run (/r/) draws the results card, which the other site pages
@@ -424,7 +421,7 @@ const PAGE_CSS_RULES = [
   [/^\/settings\/([a-z-]+\/)?$/, "settings"],
   [/^\/highlights\/$/, "highlights"],
   [/^\/keyboard\/$/, "keyboard"],
-  [/^\/custom\/$/, "custom"],
+  [/^\/texts\/(add\/)?$/, "custom"],
   [/^\/contact\/$/, "contact"],
   [/^\/lessons\/$/, "lessons"],
   [/^\/drills\/$/, "drills"],
@@ -458,9 +455,6 @@ const PAGE_CSS_RULES = [
   // An open duel (release 97), with the You pages' rows.
   [/^\/d\/$/, "profile"],
   // The You pages: Account, Passkeys, Friends, Your public page (accounts builds).
-  [/^\/you\/quarters\/$/, "world"],
-  [/^\/town\/$/, "world"],
-  [/^\/town\/visit\/$/, "world"],
   [/^\/you\/picture\/$/, "picture"],
   [/^\/you\/messages\/$/, "messages"],
   [/^\/you\/(pay|service)\/$/, "books"],
@@ -1128,20 +1122,9 @@ export default function (eleventyConfig) {
       const { writeFile } = await import("node:fs/promises");
       await writeFile("_site/.build-version", BUILD_VERSION);
     } catch {}
-    /* The world's baked drawings (scripts/world-bake.mjs; plans/world.md,
-       "Geometry in the build") are written into _site/assets/world/baked
-       here, for the reason the cards below are: Cloudflare Pages runs
-       Eleventy directly. A build with no change to the art copies them
-       from .cache/world-bake and computes nothing. A failure stops the
-       build: the world cannot be drawn without them. */
-    {
-      const { spawnSync } = await import("node:child_process");
-      const r = spawnSync(process.execPath, ["scripts/world-bake.mjs"], { stdio: "inherit", env: process.env });
-      if (r.status !== 0) throw new Error(`[11ty:world-bake] exited ${r.status}; the world's drawings were not baked`);
-    }
     /* Ask the guide's index (scripts/guide-index.mjs; plans/live-help.md,
        L1), written into _site/data/guide/index.json here, for the reason
-       the drawings and the cards are: Cloudflare Pages runs Eleventy
+       the cards are: Cloudflare Pages runs Eleventy
        directly, so a package.json step never runs there. Release 362 put
        it in `npm run build`, and the live site had no index, so every
        question to the guide was answered "busy" (December 10, 2026). It
@@ -1404,6 +1387,21 @@ export default function (eleventyConfig) {
      together), so no address changes. A heading whose words make no
      id is left to auto-toc.js. */
   eleventyConfig.amendLibrary("md", (md) => {
+    /* A link that stands alone in a table's cell (a name that leads to its
+       setting, a row that leads to its article) is a control of its own, not
+       a link in a line of text, so it gets the class that makes it 44 px to
+       press (pages/guide-wiki.css, .cell-link; calm counts it so). */
+    md.core.ruler.push("cell-links", (state) => {
+      /* The guide's pages only: their tables are the ones built this way. */
+      if (!/\/guide(-article)?\.md$/.test((state.env && state.env.page && state.env.page.inputPath) || "")) return;
+      const t = state.tokens;
+      for (let i = 1; i < t.length - 1; i++) {
+        if (t[i].type !== "inline" || !/^t[dh]_open$/.test(t[i - 1].type)) continue;
+        const kids = (t[i].children || []).filter((c) => !(c.type === "text" && !c.content.trim()) && c.type !== "strong_open" && c.type !== "strong_close");
+        if (kids.length < 3 || kids[0].type !== "link_open" || kids[kids.length - 1].type !== "link_close" || kids.slice(1, -1).some((c) => c.type === "link_open" || c.type === "link_close")) continue;
+        kids[0].attrJoin("class", "cell-link");
+      }
+    });
     md.core.ruler.push("heading-ids", (state) => {
       const t = state.tokens;
       for (let i = 0; i < t.length - 1; i++) {

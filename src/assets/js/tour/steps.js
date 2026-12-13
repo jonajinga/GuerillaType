@@ -81,7 +81,7 @@ export const STEPS = Object.freeze([
   },
   {
     id: "texts",
-    path: "/custom/",
+    path: "/texts/add/",
     targets: [".uploader"],
     title: "Your texts",
     text: "Paste a text or choose a file, such as an EPUB, a PDF or a Word file, and type it here. Your texts stay in this browser.",

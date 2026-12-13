@@ -57,13 +57,21 @@ body[data-running] .help-fab{visibility:hidden}
   .help-panel.dialog{bottom:var(--help-kb, 0px);height:min(calc(min(88svh, 40rem) - var(--help-kb, 0px)), calc(var(--help-vv, 100svh) - var(--space-2)));max-height:none}
 }
 .help-panel__log{display:flex;flex-direction:column;gap:var(--space-3);margin:0;padding:0;list-style:none}
+/* Before any question the list of answers is empty and takes no room, and
+   the common questions sit a little closer under Read the guide, so that
+   nine of them and the row above fit the phone's sheet with nothing to
+   scroll (help/faq.js; check-guide). */
+.help-panel__log:empty{display:none}
+.help-panel__read + .help-panel__faq{margin-top:calc(var(--space-2) - var(--space-3))}
 .help-panel__q{align-self:flex-end;max-width:85%;margin:0;padding:.5rem .75rem;border-radius:calc(var(--radius) * 1.5);background:var(--bg-2);color:var(--fg-0);overflow-wrap:anywhere}
 .help-panel__a{margin:0;color:var(--fg-0);line-height:1.5;overflow-wrap:anywhere}
 .help-panel__sources{display:flex;flex-direction:column;gap:0;margin:var(--space-1) 0 0;padding:0;list-style:none}
 .help-panel__sources a{display:flex;align-items:center;min-height:44px;color:var(--accent);overflow-wrap:anywhere}
 .help-panel__hand{align-self:flex-start}
 .help-panel__form{display:flex;gap:var(--space-2);align-items:flex-end}
-.help-panel__input{flex:1 1 auto;min-width:0;min-height:44px;max-height:8rem;resize:none}
+/* The question box is the site's own face, not the typing font a text
+   area takes elsewhere (forms.css). */
+.help-panel__input{flex:1 1 auto;min-width:0;min-height:44px;max-height:8rem;resize:none;font-family:var(--font-sans)}
 .help-panel__note{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
 .help-panel__status:empty{display:none}
 /* Read the guide: the first row of the tab, a link to the guide's front
@@ -77,8 +85,10 @@ body[data-running] .help-fab{visibility:hidden}
 .help-panel__faq{display:flex;flex-direction:column;margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
 .help-panel__faq[hidden]{display:none}
 .help-panel__faq li{border-bottom:1px solid var(--rule)}
-.help-panel__faq a{display:flex;align-items:center;min-height:44px;color:var(--fg-0);text-decoration:none;overflow-wrap:anywhere}
-.help-panel__faq a:hover,.help-panel__faq a:focus-visible{color:var(--accent)}
+/* A common question is a button: it answers in the sheet (help/panel.js,
+   answerCommon), and takes nobody away to the guide. */
+.help-panel__faq-q{display:flex;align-items:center;width:100%;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;text-align:start;cursor:pointer;overflow-wrap:anywhere}
+.help-panel__faq-q:hover,.help-panel__faq-q:focus-visible{color:var(--accent)}
 /* Speak a question: a 44 px microphone beside Ask; while it listens it
    takes the accent, with no motion. */
 .help-panel__mic{display:inline-flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--rule);border-radius:var(--radius-pill);background:none;color:var(--fg-1);cursor:pointer}
@@ -113,6 +123,9 @@ body[data-running] .help-fab{visibility:hidden}
 .help-founder__name{overflow-wrap:anywhere}
 .help-founder__mark{display:inline-flex;color:var(--accent)}
 .help-founder__mark .icon{width:16px;height:16px}
+.help-founder__greet{margin:var(--space-2) 0 var(--space-3);color:var(--fg-1);line-height:1.5}
+.help-founder__line{margin:0}
+.help-founder__line + .help-founder__line{margin-top:var(--space-2)}
 .help-founder .help-founder__dot{width:10px;height:10px;right:0;bottom:0}
 .help-chat__log{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;list-style:none}
 .help-chat__log:empty{display:none}

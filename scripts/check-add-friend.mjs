@@ -94,6 +94,9 @@ console.log("\n## A. The account service");
 console.log("\n## B. The site's source");
 {
   const mod = read("src/assets/js/social/add-friend.js");
+  /* The owner, December 12, 2026: after a duel with a friend, the card
+     does not repeat their name beside Friends. */
+  chk(/if \(states && states\.get\(them\) === "friends"\) return;/.test(read("src/assets/js/pages/duel-run.js")), "a duel's card offers Add friend only to someone who is not a friend yet");
   chk(/none: \(h\) => \["Add friend"/.test(mod) && /asked: \(h\) => \["Request sent"/.test(mod) && /asks_you: \(h\) => \["Accept request"/.test(mod) && /friends: \(h\) => \["Friends"/.test(mod),
     "one module, four words: Add friend, Request sent, Accept request, Friends");
   chk(/if \(settled\(state\)\) btn\.setAttribute\("aria-disabled", "true"\);/.test(mod) && /if \(settled\(now\) \|\| btn\.dataset\.busy\) return;/.test(mod), "Request sent and Friends keep their focus and do nothing when pressed");

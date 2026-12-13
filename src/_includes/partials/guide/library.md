@@ -40,7 +40,7 @@ Under the text, **Type this page** types the page in front of you. Pressing a pa
 
 ### What a book's details hold
 
-The cover opens the book's details. They show the cover and its credit, the title, the author, and the year. **About this book** opens the description from its Standard Ebooks edition where it has one. Under it are how much you have typed, the book's size, and a small table of how long the book, its chapter, and its page take to read and to type.
+The cover opens the book's details. They show the cover with the author and the year beside it. **About this book** opens the description from its Standard Ebooks edition where it has one. Beside the cover, too, are how much you have typed and the book's size in chapters and paragraphs. The cover's credit runs on one line under them, and then comes a small table of how long the book, its chapter, and its page take to read and to type.
 
 At the foot, one line says where the text comes from, with an i button where the text's rights need saying. **Share** gives a link to the book. **Reset progress** clears your typed place in that book. It is there once you have something to reset, and it asks first, since it cannot be undone. It leaves your place in the reader and the read mark alone. See [Completion tracking and reset](/guide/completion-tracking-and-reset/).
 {% if site.accounts.enabled %}

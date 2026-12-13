@@ -6,7 +6,8 @@ pagination:
 permalink: "/data/daily/{{ dm.month }}.json"
 eleventyExcludeFromCollections: true
 ---
-{#- Today's picks for one month (src/_data/dailyPicks.js; release 27): the
-    book, passage, fact and speech of each day, read by assets/js/today.js
-    on /today/ (src/today.njk). -#}
+{#- The day's set for one month of the calendar (src/_data/dailyPicks.js;
+    plans/todays-picks.md): /data/daily/<YYYY>-<MM>.json, a list of that
+    month's days, each with a pick for each dealt slot, read by
+    assets/js/today.js on /today/ (src/today.njk). -#}
 {{ dm.days | dump | safe }}

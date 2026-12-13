@@ -20,8 +20,8 @@
         the link-preview card, the guide, and the files a deployment gains.
    Browser (BASE_URL; Chromium through scripts/lib/gate-browser.mjs):
      F. A recipe in the typing test: its blocks, the ingredients drawn
-        close, typed to its end with fractions as 1/2, the card naming its
-        chapter and the book, and the list marked.
+        close, typed to its end with fractions as 1/2, the card adding no recipe
+        block (release 457), and the list marked.
      G. /recipes/: a row for each recipe, the chapter filter, and a row
         opening its recipe.
 
@@ -35,7 +35,7 @@ import { typedOk } from "./lib/typeset.mjs";
 import { KINDS, recipeRound, recipeChapter } from "../src/assets/js/puzzles/kinds.js";
 import { LIBRARY_MODES, keyFor } from "../src/assets/js/engine/plain-keys.js";
 import { pageSource } from "./lib/page-source.mjs";
-import { counter, openBrowser, ready, card, typeRun } from "./lib/puzzle-gate.mjs";
+import { counter, openBrowser, ready, quietCard, typeRun } from "./lib/puzzle-gate.mjs";
 
 const B = process.env.BASE_URL || "";
 const { chk, done } = counter();
@@ -153,8 +153,8 @@ if (B) {
     const st = await p.evaluate(() => ({ target: window.__tt.target, paras: [...document.querySelectorAll("#tt-text .tt-paragraph")].length, joined: document.querySelectorAll("#tt-text .tt-paragraph--joined").length }));
     chk(st.target === linesOf(r).join(" ") && st.paras === linesOf(r).length && st.joined === r.ingredients.length - 1, "the recipe's blocks: its title, each ingredient, drawn close, and its method", JSON.stringify({ paras: st.paras, joined: st.joined }));
     await typeRun(p, { pace: 50 });
-    const c = await card(p);
-    chk(c.kind === "recipe" && c.title === "Quick Cake" && c.notes[0] === "From chapter XXXI, Cake." && /The Boston Cooking-School Cook Book/.test(c.credit) && /Fannie Merritt Farmer/.test(c.credit), "the card names the recipe, its chapter and the book", JSON.stringify(c));
+    const c = await quietCard(p);
+    chk(!c.block, "the card adds no recipe block: no chapter line, best line or credit (release 457)", JSON.stringify(c));
     const mark = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return Object.keys(((m.getActive().corpusProgress || {}).recipe) || {}); });
     chk(mark.includes("31-quick-cake"), "typed to its end, it is marked on the list", JSON.stringify(mark));
     await ctx.close();

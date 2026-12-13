@@ -13,7 +13,7 @@ import "./shortcuts.js";
 import "./prefetch.js";
 import "./search.js";
 import "./picture-menu.js";
-/* An address from GuerillaTown comes back to its page with a marker in the query (src/_redirects, plans/back-to-2d.md): take the
+/* An address of the old town comes back to its page with a marker in the query (src/_redirects, plans/back-to-2d.md): take the
    marker out, so the address shown and shared is the page's own. */
 try { if (location.search === "?p=1") history.replaceState(history.state, "", location.pathname + location.hash); } catch {}
 import "./panel-links.js";
@@ -510,6 +510,8 @@ const map = {
   drills: () => import("./pages/drills-boot.js" + _v),
   wordlists: () => import("./pages/wordlists-boot.js" + _v),
   custom: () => import("./pages/custom-boot.js" + _v),
+  /* Adding a text, its own page since release 482 (/texts/add/). */
+  "texts-add": () => import("./pages/texts-add-boot.js" + _v),
   /* These two also open over any page (panel-links.js, panels.js), so
      their modules wait to be called. */
   settings: () => import("./pages/settings-boot.js" + _v).then((m) => m.mountSettings()),

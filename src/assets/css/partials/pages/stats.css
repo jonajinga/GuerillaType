@@ -197,7 +197,7 @@ td .session-row__link{justify-content:flex-end}
 }
 .chart-table__bar-fill{
   display:block;height:100%;
-  transition:width var(--t-med) var(--ease, ease-out);
+  transition:width var(--t-enter) var(--ease);
 }
 .chart-table__bar-val{
   font-size:var(--fs-100);color:var(--fg-2);min-width:3em;text-align:right;

@@ -1,3 +1,5 @@
+Retired on December 11, 2026: plans/back-to-2d.md replaced this plan, and the code it describes was removed.
+
 # GuerillaTown: phases 3 to 6 and the full-screen world
 
 Written December 9, 2026, as an independent read of `plans/world.md` and the code on `task/world-plan`. The owner approved it on December 9, 2026, with the recommendations below ("You can execute the fable plan with your recommendations"). It replaces the phases 3 to 6 of `plans/world.md`; that plan's decisions stand.

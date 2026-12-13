@@ -100,6 +100,15 @@ export interface Env {
   GUIDE_DAILY_SIGNED_IN?: string;
   GUIDE_DAILY_SIGNED_OUT?: string;
   GUIDE_DAILY_TOTAL?: string;
+  /* The Coach's questions (plans/coach.md, section 5; src/coach/). "0"
+     stops every Coach model call at once. Questions a day for each
+     account, each browser signed out, and in all. Unset: the defaults in
+     src/coach/limits.ts (20, 8 and 1,000). It shares MODEL_KEY,
+     GUIDE_MODEL and GUIDE_LIMIT with the guide. */
+  COACH_ON?: string;
+  COACH_DAILY_SIGNED_IN?: string;
+  COACH_DAILY_SIGNED_OUT?: string;
+  COACH_DAILY_TOTAL?: string;
 
   /* Talk with the founder (plans/live-help.md, L2; src/chat/). One
      ChatRoom for each conversation and one FounderHub (wrangler.jsonc,

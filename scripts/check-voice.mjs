@@ -504,7 +504,7 @@ console.log("\nO. a page's lede is in its i box");
     const src = read(f);
     return /page-title__lede/.test(src) || !/class="info-btn"[^>]*data-opens="page-about"/.test(src) || !src.includes(`{% infoSheet "page-about",`) || !src.includes(`<p class="info-sheet__lede">${line}</p>{% endinfoSheet %}`);
   }).map(([f]) => f);
-  chk(!unmoved.length, "Dictation, Endurance, Everyone's totals and a game's start screen print no line under the title: it is the first line of the information window", unmoved.join(", "));
+  chk(!unmoved.length, "Dictation, Endurance, Site stats and a game's start screen print no line under the title: it is the first line of the information window", unmoved.join(", "));
   const files = [];
   (function walk(dir) {
     for (const e of readdirSync(join(ROOT, dir), { withFileTypes: true })) {

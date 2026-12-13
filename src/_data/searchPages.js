@@ -18,7 +18,8 @@ export default [
   { title: "Zen mode", url: "/practice/?mode=zen", section: "Practice" },
   { title: "Adaptive practice", url: "/practice/?mode=adaptive", section: "Learn" },
   { title: "Letter practice", url: "/practice/?mode=letters", section: "Learn", keywords: "letters unlock new letter focus letter one at a time beginner learn guided lessons" },
-  { title: "Your texts", url: "/custom/", section: "Practice" },
+  { title: "Your texts", url: "/texts/", section: "Practice" },
+  { title: "Add a text", url: "/texts/add/", section: "Practice", keywords: "paste upload file chapter your own text epub pdf word" },
   { title: "Lessons", url: "/lessons/", section: "Learn" },
   { title: "Drills", url: "/drills/", section: "Learn" },
   { title: "Guide", url: "/guide/", section: "More", keywords: "guide help user guide" },
@@ -94,8 +95,8 @@ export default [
      words live here now. */
   { title: "Terms", url: "/terms/", section: "More", keywords: "terms of use plain-english" },
   { title: "License", url: "/license/", section: "More", keywords: "license cc0 public domain dedication copyright code open free third party credits" },
-  /* Terrain and the Dead Drop since 22 November 2026 (the owner's
-     renames), found by their old names too. */
-  { title: "Terrain", url: "/sitemap/", section: "More", keywords: "site map sitemap every page" },
+  /* Sitemap (Terrain from 22 November 2026) and the Dead Drop since
+     22 November 2026 (the owner's renames), found by their old names too. */
+  { title: "Sitemap", url: "/sitemap/", section: "More", keywords: "terrain site map every page" },
   { title: "Contact", url: "/contact/", section: "More", keywords: "contact feedback write to me" },
 ];

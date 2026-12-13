@@ -455,7 +455,7 @@ chk(/^dr:/.test(drillSrc || ""), "I. a drill links back to the drill", drillSrc)
 console.log("\nH. a custom text: the numbers travel, the text never does");
 const SENTINEL_TITLE = "ZEBRAQUARTZ private notes";
 const SENTINEL_BODY = "velvetmoose gallopingly through the pumpernickel orchard";
-await page.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+await page.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
 await page.evaluate(({ title, body }) => {
   localStorage.setItem("tt:custom-texts", JSON.stringify([{
     id: "c_share", title, createdAt: new Date().toISOString(), bytes: body.length,
@@ -538,7 +538,7 @@ console.log("\nJ. the bundled sample, read by chapter: still your text");
    link builder would put it in every intent url — that is the leak
    this section exists for, and it was real. The sample is used rather
    than a seeded record because the id has to be one the app minted. */
-await page.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+await page.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
 await page.evaluate(async () => {
   localStorage.clear();
   await new Promise((r) => {
@@ -546,13 +546,13 @@ await page.evaluate(async () => {
     q.onsuccess = q.onerror = q.onblocked = () => r();
   });
 });
-await page.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+await page.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
 /* Since release 191 a first visit shows the sample and stores nothing;
    Keep stores it, with the id the app mints. */
 await waitOr((t) => page.waitForSelector('[data-action="sample-keep"]', { timeout: Math.max(t, 20000) }),
   "J. the bundled sample is offered to an empty list");
 await page.click('[data-action="sample-keep"]');
-await waitOr((t) => page.waitForSelector('.saved-item [data-action="segments"]', { timeout: Math.max(t, 20000) }),
+await waitOr((t) => page.waitForSelector('.saved-item .saved-item__go', { timeout: Math.max(t, 20000) }),
   "J. Keep stores it");
 const sample = await page.evaluate(() => {
   const list = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]");

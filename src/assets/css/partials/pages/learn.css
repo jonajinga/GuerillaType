@@ -43,6 +43,10 @@
 .learn-front__more{margin:0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45;color:var(--fg-2)}
 .learn-front__link{display:flex;align-items:center;min-height:var(--tap-target);min-width:var(--tap-target);width:fit-content;font-size:var(--fs-400);font-weight:var(--fw-semibold);color:var(--fg-0);text-decoration:none}
 .learn-front__link:hover{color:var(--fg-2)}
+/* A chevron after the word, so it reads as the link it is and not as a
+   heading with nothing under it (December 12, 2026). */
+.learn-front__link{gap:.15rem}
+.learn-front__link .icon{width:18px;height:18px;flex:none;color:var(--fg-2)}
 /* The line runs through every dot; the first starts at its dot. */
 /* Open, the rest of the stages follow the first five, and the link to
    close them again comes after them. */
@@ -63,7 +67,7 @@
    Library's are, on the lessons, the drills (and each language's), the
    challenges, More modes, your texts, dictation, the 911 dispatcher,
    endurance and a long run. */
-body:is([data-page="lessons"],[data-page="drills"],[data-page="challenges"],[data-page="modes"],[data-page="custom"],[data-page="dictation"],[data-page="dispatcher"],[data-page="endurance"],[data-page="long-run"]) .page-title__heading{font-weight:var(--fw-bold);letter-spacing:-.025em}
+body:is([data-page="lessons"],[data-page="drills"],[data-page="challenges"],[data-page="modes"],[data-page="custom"],[data-page="texts-add"],[data-page="dictation"],[data-page="dispatcher"],[data-page="endurance"],[data-page="long-run"]) .page-title__heading{font-weight:var(--fw-bold);letter-spacing:-.025em}
 @media (min-width:1024px){
   body:is([data-page="lessons"],[data-page="drills"],[data-page="challenges"]) .page-title__heading{font-size:var(--fs-display)}
 }

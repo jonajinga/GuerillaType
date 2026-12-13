@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /* check-author-dates: the authors' birth and death dates for On this day
-   (TODO.md, "Authors' dates for On this day"; src/_data/authorDays.js,
-   src/data/author-dates.json, notes/authors-dates.md). The list is a
+   (TODO.md, "Authors' dates for On this day"; lib/author-dates.js,
+   src/data/author-dates.json, notes/authors-dates.md). Since the day's
+   set (plans/todays-picks.md) they are no longer a row of their own:
+   an author's text takes its slot of the set on the author's day. The list is a
    draft for the owner's review: an entry marked `review: true` is built
    only with GT_AUTHOR_DATES=1.
 
@@ -11,29 +13,28 @@
         that has a page here (lib/authors.js), by its own title. No
         author is born or dies twice, and each entry is in
         notes/authors-dates.md.
-     B. With the flag on, every day of the year with no speech within
-        three days (notes/on-this-day.md: 33 on November 21, 2026) takes
-        an author's date (today.js onThisDayPick), and a day with a
-        speech near keeps its speech. With it off, only the entries out
-        of review are built: none while every entry is under review.
-     C. With a build in _site: /data/on-this-day.json holds the speeches
-        and exactly the entries the build was given, and each author's
-        link is a page of that build. A build without the flag is the
-        speeches alone, as before.
-   Browser (BASE_URL), with the clock set to a day with no speech near:
-     D. A build with the flag shows "Born on this day in <year>, <name>"
-        (or "Died", or "this week" when the date is near), the text's
-        title on the line under it, and the row opens the text. A build
-        without it says no speech in the library was given this week.
+     B. In the day's set (src/_data/dailyPicks.js; plans/todays-picks.md,
+        "The date comes first"), a text of an author takes its slot on
+        the day they were born or died, with "Born on this day in
+        <year>" or "Died on this day in <year>" as its reason: a book or
+        a story the prose, a poem the verse, a speech the speech. Where
+        two authors share a day and a slot, they take the years in
+        turn. Only the entries out of review are built, unless the build
+        is given GT_AUTHOR_DATES=1.
+     C. With a build in _site: each author's link is a page of that
+        build, and the built month holds the pick.
+   Browser (BASE_URL), with the clock set to an author's day:
+     D. /today/ shows the author's text in its row, with the reason
+        under it, and the row opens the text ready to type.
 
    Usage: node scripts/check-author-dates.mjs
           BASE_URL=http://127.0.0.1:8845 node scripts/check-author-dates.mjs */
 
 import fs from "node:fs";
 import path from "node:path";
-import otd from "../src/_data/onThisDay.js";
+import picks from "../src/_data/dailyPicks.js";
 import { readAuthorDates, FLAG } from "../lib/author-dates.js";
-import { onThisDayPick, authorDayLine } from "../src/assets/js/today.js";
+import { monthFile, pickOf } from "../src/assets/js/today.js";
 import { buildAuthorIndex } from "../lib/authors.js";
 
 const SITE = path.resolve("_site");
@@ -48,12 +49,8 @@ const RAW = JSON.parse(fs.readFileSync(path.resolve("src/data/author-dates.json"
 const ON = readAuthorDates(true);
 const OFF = readAuthorDates(false);
 const DAYS_IN = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const reasonOf = (r) => `${r.ev === "born" ? "Born" : "Died"} on this day in ${r.year}`;
 const mdOf = (d) => `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-/* Every day of a leap year, as the reader's own date (2028 is a leap
-   year, so its year turns each day's choice as any year would). */
-const YEAR = [];
-for (let d = new Date(2028, 0, 1); d.getFullYear() === 2028; d.setDate(d.getDate() + 1)) YEAR.push(new Date(d));
-
 console.log("## A. The entries");
 {
   const x = buildAuthorIndex();
@@ -74,43 +71,49 @@ console.log("## A. The entries");
   const notes = fs.readFileSync(path.resolve("notes/authors-dates.md"), "utf8");
   const unlisted = RAW.filter((r) => !notes.includes(r.author) || !notes.includes(r.title));
   chk(unlisted.length === 0, "each is in notes/authors-dates.md, with its text", unlisted.map((r) => r.author).join(", "));
-  const dash = RAW.filter((r) => /[–—]/.test(authorDayLine({ ...r, exact: true })));
+  const dash = RAW.filter((r) => /[–—]/.test(reasonOf(r)));
   chk(dash.length === 0, "no line has an em or en dash");
 }
 
-console.log("\n## B. The year, with the flag on and off");
-const speechesOnly = otd.slice();
-const empty = YEAR.filter((d) => !onThisDayPick(speechesOnly, d));
-console.log(`  (${empty.length} days with no speech within three days)`);
+console.log("\n## B. The day's set");
+/* Every built day, with its date. */
+const DAYS = [];
+for (const m of picks) m.days.forEach((d, i) => DAYS.push({ key: `${m.month}-${String(i + 1).padStart(2, "0")}`, p: d.p }));
+const BUILT = process.env[FLAG] === "1" ? ON : OFF;
+const SLOT_OF = (href) => (/^\/library\/|^\/stories\//.test(href) ? "prose" : /^\/poetry\//.test(href) ? "verse" : "speech");
+const idOf = (href) => href.split("/").filter(Boolean).pop();
 {
-  const both = speechesOnly.concat(ON);
-  const unfilled = empty.filter((d) => { const p = onThisDayPick(both, d); return !p || !p.ev; });
-  chk(empty.length >= 1 && unfilled.length === 0, `with ${FLAG}=1, every one of the ${empty.length} days takes an author's date`, unfilled.map(mdOf).join(" "));
-  const exact = empty.filter((d) => onThisDayPick(both, d).exact).length;
-  console.log(`       (${exact} on the day itself, ${empty.length - exact} within three days)`);
-  const moved = YEAR.filter((d) => { const a = onThisDayPick(speechesOnly, d); return a && JSON.stringify(onThisDayPick(both, d)) !== JSON.stringify(a); });
-  chk(moved.length === 0, "a day with a speech near keeps its speech", moved.map(mdOf).join(" "));
   chk(JSON.stringify(OFF) === JSON.stringify(ON.filter((r) => !RAW.find((s) => s.author === r.author && s.ev === r.ev).review)), "without the flag, only the entries out of review are built");
-  chk(RAW.every((r) => r.review) ? OFF.length === 0 : true, `while every entry waits for review, the build without the flag has none (${OFF.length})`);
-  /* Eleventy takes a data file's named exports as its data, so the
-     file the build reads has a default export alone. */
-  const mod = await import("../src/_data/authorDays.js");
-  chk(Object.keys(mod).join() === "default" && JSON.stringify(mod.default) === JSON.stringify(process.env[FLAG] === "1" ? ON : OFF), "the build reads the list from a default export alone, by the flag of this run");
+  const onDay = (key) => BUILT.filter((r) => r.md === key.slice(5));
+  const days = DAYS.filter((d) => onDay(d.key).length);
+  /* A day's author is in the set unless their text gives nothing to
+     type (a play, a book of verse with no paragraph that stands alone)
+     or another pick of the date holds the slot. */
+  const held = [], lost = [];
+  for (const d of days) for (const r of onDay(d.key)) {
+    const p = d.p.find((x) => x.s === SLOT_OF(r.href));
+    if (p.id === idOf(r.href) && p.why === reasonOf(r)) held.push(`${d.key} ${r.author}`);
+    else lost.push({ day: d.key, r, p });
+  }
+  const unexplained = lost.filter(({ p }) => !/^(Given|Born|Died) on this day in \d+$/.test(p.why));
+  const noText = unexplained.filter(({ r }) => SLOT_OF(r.href) === "prose" && !picks.some((m) => m.days.some((d) => d.p.some((x) => x.id === idOf(r.href)))));
+  console.log(`       (${days.length} days of ${DAYS.length} are an author's; ${held.length} picks held, ${lost.length} not: ${lost.length - unexplained.length} gave way to another pick of the date, ${noText.length} have no paragraph that stands alone)`);
+  chk(held.length > 0 && unexplained.length === noText.length, "on the day an author was born or died, a text of theirs takes its slot with that reason, unless another pick of the date holds it or the text gives no paragraph", unexplained.filter((x) => !noText.includes(x)).map(({ day, r }) => `${day} ${r.author}`).join(" | "));
+  const wrong = DAYS.flatMap((d) => d.p.filter((p) => /^(Born|Died) on this day/.test(p.why)).filter((p) => !onDay(d.key).some((r) => idOf(r.href) === p.id && reasonOf(r) === p.why)).map((p) => `${d.key} ${p.id}`));
+  chk(wrong.length === 0, "and no pick says an author was born or died on a day the list does not give", wrong.slice(0, 4).join(" | "));
+  const shared = days.filter((d) => onDay(d.key).filter((r) => SLOT_OF(r.href) === "prose").length > 1).map((d) => d.key.slice(5));
+  const turns = [...new Set(shared)].filter((md) => new Set(DAYS.filter((d) => d.key.slice(5) === md).map((d) => d.p[3].id)).size > 1);
+  console.log(`       (${new Set(shared).size} dates are shared by two authors of prose; ${turns.length} built for two years, where they take turns)`);
   const env = process.env[FLAG];
   console.log(`       (this run: ${FLAG}=${env === undefined ? "(unset)" : env})`);
 }
 
-console.log("\n## C. The built file");
-const builtFile = path.join(SITE, "data/on-this-day.json");
-let built = null;
-if (fs.existsSync(builtFile)) {
-  built = JSON.parse(fs.readFileSync(builtFile, "utf8"));
-  const sp = built.filter((x) => !x.ev), au = built.filter((x) => x.ev);
-  chk(JSON.stringify(sp) === JSON.stringify(speechesOnly), "/data/on-this-day.json holds the speeches, as before");
-  const flagOn = au.length > 0;
-  chk(JSON.stringify(au) === JSON.stringify(flagOn ? ON : OFF), flagOn ? `and the ${au.length} authors' dates of a build with ${FLAG}=1` : "and no author's date: a build without the flag is the speeches alone");
-  const missing = au.filter((r) => !fs.existsSync(path.join(SITE, r.href, "index.html")));
-  chk(missing.length === 0, `each author's link is a page of the build (${au.length})`, missing.map((r) => r.href).join(" "));
+console.log("\n## C. The built files");
+if (fs.existsSync(path.join(SITE, "data/daily"))) {
+  const missing = BUILT.filter((r) => !fs.existsSync(path.join(SITE, r.href, "index.html")));
+  chk(missing.length === 0, `each author's link is a page of the build (${BUILT.length})`, missing.map((r) => r.href).join(" "));
+  const dec16 = JSON.parse(fs.readFileSync(path.join(SITE, "data/daily/2026-12.json"), "utf8"))[15].p[3];
+  chk(dec16.id === "pride-and-prejudice" && dec16.why === "Born on this day in 1775", "the built month holds December 16, 2026: Pride and Prejudice, born on this day in 1775", JSON.stringify(dec16));
 } else {
   console.log("  (no build in _site: C is skipped)");
 }
@@ -118,34 +121,27 @@ if (fs.existsSync(builtFile)) {
 if (B) {
   console.log("\n## D. /today/");
   const { chromium } = await import("./lib/gate-browser.mjs");
-  const served = await (await fetch(B + "/data/on-this-day.json")).json();
-  const flagOn = served.some((x) => x.ev);
   const browser = await chromium.launch();
   const errors = [];
-  /* An exact date and a near one: December 16 and March 27 in 2026. */
-  for (const when of [new Date(2026, 11, 16, 12), new Date(2026, 2, 27, 12)]) {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
-    const p = await ctx.newPage();
-    p.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 700)));
-    await p.clock.setFixedTime(when);
-    await p.goto(B + "/today/", { waitUntil: "load" });
-    await p.waitForFunction(() => document.getElementById("today").hasAttribute("data-ready"), null, { timeout: 10000 });
-    const row = await p.evaluate(() => {
-      const a = document.getElementById("today-onthisday");
-      return { href: a.getAttribute("href"), line: a.querySelector("[data-today-pick]").textContent, sub: a.querySelector("[data-today-length]").textContent };
-    });
-    const want = onThisDayPick(served, when);
-    if (flagOn) {
-      chk(want && want.ev && row.line === authorDayLine(want) && row.sub === want.title && row.href === want.href,
-        `${mdOf(when)}: "${row.line}", "${row.sub}", opening ${row.href}`, JSON.stringify({ row, want }));
-      const res = await fetch(B + row.href);
-      await res.arrayBuffer();
-      chk(res.ok, `${mdOf(when)}: the text it opens is there (${res.status})`);
-    } else {
-      chk(!want && row.line === "No speech in the library was given this week." && row.href === "/speeches/", `${mdOf(when)}: without the flag, the row says no speech was given this week, as before`, JSON.stringify(row));
-    }
-    await ctx.close();
-  }
+  /* An author's day: December 16, 2026. */
+  const when = new Date(2026, 11, 16, 12);
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  const p = await ctx.newPage();
+  p.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 700)));
+  await p.clock.setFixedTime(when);
+  await p.goto(B + "/today/", { waitUntil: "load" });
+  await p.waitForFunction(() => document.getElementById("today").hasAttribute("data-ready"), null, { timeout: 10000 });
+  const row = await p.evaluate(() => {
+    const a = document.getElementById("today-prose");
+    return { href: a.getAttribute("href"), line: a.querySelector("[data-today-pick]").textContent, why: a.querySelector("[data-today-why]").textContent, kind: a.querySelector("[data-today-kind]").textContent };
+  });
+  const want = pickOf(await (await fetch(B + monthFile(when))).json(), when).p[3];
+  chk(row.line === "Pride and Prejudice, Jane Austen" && row.why === "Born on this day in 1775" && row.kind === "Book" && row.href === `${want.href}&pick=2026-12-16.prose`, `${mdOf(when)}: "${row.line}", "${row.why}", opening ${row.href}`, JSON.stringify({ row, want }));
+  await p.clock.resume().catch(() => {});
+  await p.goto(B + row.href, { waitUntil: "load" });
+  const typed = await p.waitForFunction(() => window.__tt && window.__tt.target && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 20000 }).then(() => true, () => false);
+  chk(typed, `${mdOf(when)}: the text it opens is ready to type`);
+  await ctx.close();
   await browser.close();
   chk(errors.length === 0, "no page errors", errors.join("\n"));
 } else {

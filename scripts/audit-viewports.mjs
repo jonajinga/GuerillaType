@@ -15,7 +15,7 @@ const VIEWPORTS = [
   { w: 1280, h: 800, name: "1280" },
 ];
 const URLS = [
-  "/", "/practice/", "/lessons/", "/challenges/", "/drills/", "/custom/",
+  "/", "/practice/", "/lessons/", "/challenges/", "/drills/", "/texts/", "/texts/add/",
   "/stats/", "/settings/", "/privacy/", "/terms/",
 ];
 

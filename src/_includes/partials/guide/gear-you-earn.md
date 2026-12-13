@@ -16,12 +16,12 @@ The streak is a run of days with a run on each: see [Streaks](/guide/streaks/). 
 
 ### Where earned gear waits
 
-In the [Supply Depot](/you/depot/), an earned item waits under See all, in the list of what is not on sale today, with how to earn it. Once the feat is done the item is in your [cache](/you/cache/), and you wear it or place it like anything you bought.
+In the [Shop](/you/shop/), an earned item waits under See all, in the list of what is not on sale today, with how to earn it. Once the feat is done the item is in your [items](/you/items/), and you wear it or place it like anything you bought.
 
 ### What you cannot do with earned gear
 
-Gear earned by a feat is never sold back{% if site.accounts.enabled %} and never listed at the Trading Post{% endif %}. [Selling back](/guide/selling-back/) tells what can be sold.
+Gear earned by a feat is never sold back{% if site.accounts.enabled %} and never listed in Trades{% endif %}. [Selling back](/guide/selling-back/) tells what can be sold.
 
 ### Earned things beyond gear
 
-Some pets and some kinds and styles of your quarters are earned the same way, and are never sold. Your [quarters](/you/quarters/) show which.
+Some pets and some kinds and styles of your room are earned the same way, and are never sold. Your [room](/you/room/) shows which.
