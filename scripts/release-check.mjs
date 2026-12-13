@@ -377,6 +377,9 @@ const BOTH_BUILDS = ["early-paint", "coach", "equal-height", "ribbons", "workben
   /* Nothing moves while a main page loads (release 285): the page of
      You is checked only in the build with accounts. */
   "cls",
+  /* The Shop's portraits (plans/shop-items.md): the cards that show them
+     are drawn in both builds, and the Trading Post only with accounts. */
+  "shop-art",
   /* The Motion switch (release 431): the switch in Settings, its note
      and the quiet it brings differ with accounts on (the picture menu). */
   "motion"];
@@ -431,6 +434,8 @@ function gatesFor(files) {
     if (/^(src\/data\/|src\/_data\/|src\/assets\/js\/engine\/wordfilter)/.test(f)) {
       for (const g of ["word-filter", "word-lists", "quotes", "idioms", "poetry", "parables", "book-chapters", "typeable-census", "og-images"]) add(g, f);
     }
+    /* The Shop's portraits: their drawings and their generated copies. */
+    if (/^(art\/shop\/|src\/assets\/js\/shop-art\/|scripts\/shop-art\.mjs$|scripts\/lib\/shop-art-)/.test(f)) add("shop-art", f);
     if (/^(src\/assets\/support\/|src\/support[^/]*\.njk$|src\/_data\/support\.js$|src\/_includes\/partials\/support-banner\.njk$|scripts\/lib\/tree-mirror\.mjs$)/.test(f)) add("support", f);
     if (/^(scripts\/lib\/guide\/|scripts\/guide-shots\.mjs|src\/assets\/guide\/|src\/assets\/css\/partials\/pages\/guide-(?:media|wiki)\.css|src\/assets\/js\/guide-(?:tabs|find)\.js|src\/guide-[a-z-]+-data\.njk|src\/_includes\/partials\/guide\/|src\/guide(?:-[a-z-]+)?\.(?:md|11tydata\.js)|src\/_data\/guideWiki\.js)/.test(f)) for (const g of ["guide-media", "guide-coverage", "guide-questions"]) add(g, f);
     if (/^(scripts\/lib\/guide-index\.mjs|scripts\/guide-index\.mjs|src\/assets\/js\/help\/terms\.js|src\/_data\/searchSynonyms\.js)/.test(f)) add("guide-questions", f);

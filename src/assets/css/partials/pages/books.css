@@ -30,6 +30,8 @@
 .book-row__mark{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;color:var(--fg-1)}
 .book-row__mark svg{display:block;width:24px;height:24px}
 .book-row__mark .icon{width:20px;height:20px}
+/* A purchase, a sale back or a trade shows the thing itself (release 475). */
+.book-row__mark .shop-art-mark{display:contents}
 .book-row__fig{flex:none;display:flex;flex-direction:column;align-items:flex-end;margin-left:auto;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .book-row__n{font-weight:var(--fw-semibold);color:var(--fg-0)}
 .book-row__bal{font-size:var(--fs-200);color:var(--fg-2)}

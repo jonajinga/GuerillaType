@@ -674,6 +674,8 @@ if (B && built) {
             await pk.p.waitForSelector('#depot-sec-k-partners .kb-art svg', { timeout: 10000 }).catch(() => {});
             await pk.p.click('#depot-sec-k-partners [data-see-k]');
             await pk.p.waitForSelector("#item-sheet[open]", { timeout: 5000 }).catch(() => {});
+            /* The shelf's cards are portraits now (plans/shop-items.md), so the sheet is the first to load the drawing of a keyboard from above. */
+            await pk.p.waitForSelector("#item-sheet [data-item-pic] svg", { timeout: 8000 }).catch(() => {});
             const sheet = await pk.p.evaluate(() => ({ text: document.querySelector("#item-sheet").textContent, price: document.querySelector("[data-item-price]") && document.querySelector("[data-item-price]").textContent, art: !!document.querySelector("#item-sheet [data-item-pic] svg") }));
             chk(/Made with Example Keyworks\./.test(sheet.text) && /150/.test(sheet.price || "") && sheet.art, "the maker's name is on that keyboard's own sheet, priced by its grade, drawn from its definition", JSON.stringify(sheet).slice(0, 300));
             chk(/Its voice and lights play when it is on your desk\. You do not need to buy them separately\./.test(sheet.text), "a partner keyboard with a build says, on its own sheet, that its voice and lights play on the desk without buying them", sheet.text.slice(0, 300));

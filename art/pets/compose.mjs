@@ -2,7 +2,7 @@
    pet's corner (wall, floor, home, bowl and toy) for the customizer and
    the board. Every part is the drawing in animals.mjs and homes.mjs. */
 
-import { PETS, pet, zzz, sparks, hello } from "./animals.mjs";
+import { PETS, pet, zzz, sparks, hello, bold } from "./animals.mjs";
 import { homeOf, HOME_OF, BOWLS, TOYS } from "./homes.mjs";
 import { fl, rect, r2, sh, contact } from "../quarters/kit.mjs";
 
@@ -50,6 +50,8 @@ export function atHome(id, o = {}) {
 }
 /* The pet alone, on its own (the 32 px drawing, the companion). */
 export function alone(id, o = {}) {
+  /* o.lines: the inner lines' weight, for a card (animals.mjs, bold). */
+  if (o.lines && o.lines !== 1) { const { lines, ...rest } = o; return bold(lines, () => alone(id, rest)); }
   const po = { ...o, collar: o.collar ?? ["dog", "cat", "panther"].includes(id) };
   if (id === "fish") return pet("fish", { ...po, x: 24, y: 26, k: 2.3 });
   return pet(id, po) + (o.extras ? extras(id, o.state, null) : "");

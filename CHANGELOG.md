@@ -17,6 +17,67 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 475: Small pictures in the Pay book, and worn gear in the same line (2026-12-12)
+
+Release F of plans/shop-items.md, the last. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- The Pay book (`src/assets/js/pages/books-page.js`, `engine/books.js`). An entry for a purchase, a sale back or a trade now carries the item's id, and its row shows that item's 24 px drawing in the place of the kind's mark. A trade shows the first thing received, or else the first thing given. A keyboard's drawing comes from the keyboards' own code, loaded only when the book lists one. A step of the quarters, and any row whose drawing cannot be made, keeps the kind's mark.
+- The worn drawings (`art/depot/items1/kit.mjs`, `edge`). Their edge line was the material's own hue, darker in the light theme and lighter in the dark. It is now the family's one outline, `#3A2E12`, as on a card. In the dark theme that outline cannot be seen against the page, so a material that does not itself stand 3:1 from the dark grounds takes the portrait's rim light in its place: its color mixed toward white, half way or as far as it takes to stand 3.2:1. The three tones were already the family's. Nothing moved: `depot-fit` places the same 673 fits.
+- Seventeen thin things of the quarters (the pencil cup, the pennants, the notice board, the floor cushion, the two weather vanes, the signpost, the paper lantern, four kinds and two styles of house, and three pet homes) have a 24 px drawing made by hand (`art/shop/quarters.mjs`, `SMALL`): a few full shapes in middle tones with the 1.5 line, where the room's forms made flat were mostly outline.
+- The two lists are deleted, `scripts/lib/shop-art-todo.json` and `scripts/lib/shop-art-small-todo.json`, with their checks: every id the catalogs sell or award has a portrait or a rule, and every 24 px drawing passes check I.
+
+## Release 474: Room things in one line, with no white edge (2026-12-12)
+
+Release E of plans/shop-items.md. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- `art/shop/quarters.mjs`. Furniture, things for outside, things for pets, pet homes and art frames are re-inked, not redrawn: the room's own drawing, with the family's outline (`#3A2E12`, two units all round) in place of the theme's ink, which was a white edge on a dark page; its colors fixed at their light values; no drop shadow; and, for a thing of the roof or the yard, no slab of roof or strip of ground. A dark thing takes a rim light between the outline and its forms.
+- Rugs and the woven mat are new drawings, seen whole from above, where they were slivers at the foot of a card. The 14 walls and floors are sample chips with a turned corner, each pattern at the room's own scale.
+- A kind or a style of quarters is its house alone, with no sky, hill or water: the house's own drawing from the scene, re-inked. A kind is shown at its third step.
+- `scripts/shop-art-fit.mjs` measures each of these drawings and writes where it sits in its box (`art/shop/quarters-fit.mjs`), so its long side fills the box inside the margin, whatever box the room drew it for.
+- Pets stay black and white, drawn by the pets' own code (the owner's decision 6): `shop-art` holds that none has a portrait in fixed colors. On a card their inner lines are 1.7 times as heavy (`art/pets/animals.mjs`, `bold`), so the gecko, the fish and the bat keep their lines.
+- The gate: a re-inked drawing is held to the room's weight (a thing under 10 KB and 4 KB, a house under 26 KB and 8 KB), where a portrait drawn for the Shop stays under 6 and 3; its outline is read from the forms laid under it; and its paths are the room's, which the quarters' gates hold. The page check covers the Quarters part of the Shop and of the list of what a person owns.
+- The list of those still to draw is empty: every id the catalogs sell or award has a portrait or a rule. A second, shorter list, `scripts/lib/shop-art-small-todo.json`, names 17 thin things of the quarters whose 24 px drawing is mostly outline and reads under 30 percent on a dark ground; release F, which puts the 24 px drawings into the lists, draws those by hand.
+
+## Release 473: Nameplates, cursors, effects, and backgrounds fill their cards (2026-12-12)
+
+Release D of plans/shop-items.md. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- `art/shop/typing.mjs` draws 51 portraits from four templates: seven nameplates as plates (upright, as a plate on a wall is, with chevrons and bars where a rank and a name go, and no words), ten cursors as tools held leaning, 23 personal best effects as bursts (the four flares and the four smoke screens each one drawing in its colors), and eleven backgrounds as framed backdrops in full color.
+- The card for Supply crates is a new drawing with no letters on it. The background itself, and the fix to its cut letters, are another session's and are untouched.
+- The gate reads an outline's width as it is shown, so a part drawn smaller inside a group is measured at its size on the card. The list of those still to draw goes from 186 to 135.
+- Only cards, rows and listings change. The cursor as you type, an effect as it plays, a nameplate on a profile and a background behind a picture are as they were.
+
+## Release 472: Flags, bandanas, frames, and looks shown as things (2026-12-12)
+
+Release C of plans/shop-items.md. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- `art/shop/picture.mjs` draws four kinds, each one drawing with its data: nine camp flags on one pole (three cuts of cloth, with emblems), 21 folded bandanas (nine plain, twelve patterned), 16 frames as rings, and 12 looks.
+- Country flags are drawn by rule (the owner's decision 5): the same pole and cloth, with the flag's own picture, a file the site already serves, laid on the cloth, clipped to it and shaded by its fold. `shop-art` checks the rule's drawing as it checks every portrait, and that each of the 249 has its picture.
+- Looks: a tattoo is a flash card. A beard, a mustache, sideburns or a scar is drawn large in ink on a barber's card, with a small close view of the mark's own face beside it and the look in its place. A first version showed only the close view; the gate measured those nine cards as 2 to 6 percent apart at 48 px, under the standard's 8, so a buyer could not tell them apart. The look now carries the card and the close view says where it sits. The card is paper with the mark printed on it in ink, the same in both themes, as a tattoo's card is.
+- The gate's rule for the line now says what a drawing made of cords does: a ring or a cable takes the cord's line, and its small parts may be edged as finely. An ink line inside a drawing is not an outline.
+- Cards, rows and listings show these portraits through `util/shop-portrait.js`, as gear's do. The list of those still to draw goes from 493 to 186.
+
+## Release 471: Hats, glasses, and gear shown as things (2026-12-12)
+
+Release B of plans/shop-items.md. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- `art/shop/gear.mjs` draws the 56 portraits of the Head, Face, Neck and Back shelves by hand from the kit: 17 hats, 15 things for the face, 13 for the neck, 11 for the back. Things that come in kinds share one drawing with colors as data (four berets, three brimmed hats, two monocles, three face paints, five scarves, two medals, two bandoliers, two pack straps, two antennas). Face paint is drawn as its tin, and glowing eyes as the mask they glow through, since neither can lie on a table as it is worn.
+- A shelf's card, a row in the list of what a person owns, the stock list and a Trading Post listing show the portrait (`util/shop-portrait.js`, which loads one file of drawing code for a kind when a page first asks). The item's sheet shows the portrait when the thing is seen alone, and the picture with the thing worn when it is tried on, as before. Trying on is unchanged, and the worn drawings are untouched.
+- The kit gains `inside()`, which keeps a pattern inside its cloth.
+- The gate: `shop-art` holds the 105 portraits so far, and its page check now covers every card of a thing that has a portrait, on the You shelves as well as the Keyboards shelves. It also says which drawing is not well formed, after a line written with one attribute twice drew in a page and not as a picture. The list of those still to draw goes from 549 to 493.
+
+## Release 470: Keyboard parts shown as the parts they are (2026-12-12)
+
+Release A of plans/shop-items.md (the owner approved the plan as recommended on December 12, 2026). The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- The portrait: each thing on the Keyboards shelves drawn alone, in fixed colors of its own, the same drawing in both themes, with the family's outline (`#3A2E12`, 2 units on a 48 grid), three tones to a form, and a rim light on a dark thing in place of a white edge. `art/STANDARD.md` has the rules as section 11.
+- `art/shop/kit.mjs` is the kit every portrait is written from, and `art/shop/keyboards.mjs` draws the 49 keyboards and parts: a whole keyboard from its definition (seven forms, the three with something alive in them, the hundred-day board), and each part as that part (a set of keycaps, an empty case, one artisan key, a coiled cable, a wrist rest, a row of caps from the side, a switch and its sound, lit keys, a desk mat). Colors are data, so ten drawings make all 49. A keyboard made with a partner is drawn from its definition by the same code, in the browser, and is never in the repository.
+- `scripts/shop-art.mjs` writes the site's copy of that code (`src/assets/js/shop-art/`) and every portrait as drawn (`art/shop/drawn.js`). The plan named `lib/og/shop-art.js` for that file; the build copies all of `lib/og` into the site, where no page would use it, and it will pass a megabyte by release F, so it is kept in `art/`, which is never served.
+- The gate, `npm run shop-art` (`scripts/check-shop-art.mjs`): fresh files; a portrait for every id the catalogs sell or award, or a place on `scripts/lib/shop-art-todo.json`, a list of 549 that only gets shorter; budgets and fixed colors; the line; both themes; clean paths; and, in Chromium, fill and margin at 96 px, every pair on a shelf told apart at 48 px (the closest pair, the 60 percent and the ortholinear boards, differ in 10.2 percent of pixels), and the 24 px drawing readable on four grounds. In a build it opens the Keyboards shelves and the list of what a person owns, and holds each card's drawing to the generated file.
+- The cards of the Keyboards shelves, the rows of keyboards a person owns, the stock list, and the Trading Post's listings ask for `data-kb-view="portrait"` (`keyboards/draw.js`). A whole keyboard's sheet still shows it from above, as it is typed on; a part's sheet shows the part.
+- The shelves' notes for keycaps, cases, artisan keys, cables, and wrist rests no longer describe a whole keyboard: the card shows the part.
+- Not changed: the keyboard on the desk, the live keyboard's skin, the showcase on a public page, and every other shelf, which wait for releases B to F.
+
 ## Release 469: A coach that talks plainly (2026-12-12)
 
 Placeholder number, set at ship (the brief said 465; the changelog gate takes the next, 450, order 478).
@@ -309,7 +370,6 @@ T1 of plans/todays-picks.md, "Mend the page". The owner approved the plan as rec
 - The typing time keeps its own room and never wraps (`.today-page__time`).
 - The fact's entry in `/data/daily/<MM>.json` gains `first`, its first sentence, whole. The row shows it in a line with room for two lines and opens `/practice/?book=fact:<id>`, where it opened the reader. So that the sentence always fits, the day's fact is dealt from the 130 facts whose first sentence is 72 characters or fewer, so a fact comes about three times a year until the set of six (T2) deals across years. No fact leaves the Library.
 - `check-today` pins the date line, the reader's date, the order of the rows, the time on one line at 390 px, the fact's sentence and address, every fact's sentence within two lines, and the daily text's tooltip. `check-book-lines` reads the fact's new address and line.
-
 
 ## Release 437: A plan for the week (2026-12-12)
 
@@ -956,7 +1016,6 @@ The owner's choice of December 10, 2026 (option A of the mockup, notes/you-sub-o
 
 Also in this release:
 
-
 A full release run on main found gates failing. Four were stale since release 375 removed /menu/play/ (ciphers, depot, missions, wide-alignment) and were corrected first; each now checks Games and Play's panel. Five more failed for other reasons. Two of those were faults a visitor sees, and three were gates left behind by the quieter You area of December 9.
 
 - **Today (book-lines).** Each row kept a second line's room for the pick's length. Since December 9 that line is heard and not seen, so a filled row was about 22 px shorter than an empty one, and the list closed up as it loaded. The line now takes no room from the start (`src/today.njk`); the one row that shows it, an author's day, brings it into view itself as before.
@@ -964,7 +1023,6 @@ A full release run on main found gates failing. Four were stale since release 37
 - **settings-pages.** `settings-side-find`, the Find a setting field in the list of groups, stands before `#settings-main` on every group's page, where the check of old addresses did not look. The check now counts the list of groups as part of every group's page.
 - **book-stats.** A Stats report with nothing in it stays out of the list since December 9, so Games is absent for a profile that has played none. The check now says so, and still holds By work between Library and Achievements.
 - **stats-history.** With no personal best the section is left out, with no sentence in its place. The gate's last case waited for the panel to show and for "No personal bests yet"; it now checks that the section is out and holds no words.
-
 
 ## Release 379: Four quieter titles (2026-12-10)
 
@@ -974,7 +1032,6 @@ The lede release (211) moved the line under a title into the information window 
 - `check-site-totals`: the allowance for a line under the title is gone, and the window's first words are checked at each width.
 - `check-games`: on every game, nothing stands under the title and the window's first line is the game's goal from `src/_data/games.js`.
 - The Strength in Numbers window is written after the page's wrapper, so "no paragraph of explanation" still counts the page alone.
-
 
 ## Release 378: Step out onto the green (2026-12-10)
 
@@ -1010,7 +1067,6 @@ The second of the two ribbons and medals releases (plans/ranks-and-honors.md, th
 - The guide: Stats, Ribbons, on medals and Dress.
 - Gates: `check-ribbons` I (the rule at 90 percent, campaigns, a run's medal, Dress, the public part, eleven distinct shapes in two sizes, no gorilla) and J (in a browser, Medals, Everyday and Dress, Dress kept, and You wearing it); Worker test `ribbons.test.ts` (medals and Dress in the public part).
 
-
 ## Release 375: Play opens Games, You fits the window, and the Library remembers your book (2026-12-10)
 
 The second and third parts of the section pages (plans/menu-overhaul.md, section 10), shipped as one release.
@@ -1026,7 +1082,6 @@ Play's page and You's page (questions 6 and 9):
 - Play's section page is Games (`/games/`): the data marks it `page.own`, `navigation.menuPages` is what `src/menu.njk` builds, the tab and the menus open Games, and `/menu/play` redirects there with a 301. Missions is a row at the top of Games.
 - You's page from 1024 px: its groups in three columns (`pages/section-page.css`), each group whole, the page's order kept.
 - Gates changed with it: `check-menu-coverage` J (a page under /menu/ for each section but Play; Games holds every link Play's data lists; the redirect; You's three columns in view at 1440 by 900), `check-bottom-bar` (the Play tab opens and marks Games), `check-calm` (the menu pages it measures; `/menu/play/` is no longer one).
-
 
 ## Release 374: Your quarters fill the window (2026-12-10)
 
@@ -1211,7 +1266,6 @@ Small fixes to the results card, decided by the owner on December 9, 2026.
 - Every figure of the earned row starts with "+" (`.results__fig-n::before`, alt text empty so a screen reader still hears "34 XP", not "plus"; the text and tooltips are unchanged).
 - Earned figures: only the one hovered is underlined, and the focus ring and underline show on the keyboard. The Earned section's totals lost their permanent dotted underline; the one hovered or focused shows it.
 - Mission rows: progress reads "12/15" in whole numbers (never a decimal), the "N to go" chip is left out when the finishing link shows, and the Missions heading lost its target icon (markup and `.results__section-mark` CSS removed; `check-missions` now asserts no icon).
-
 
 ## Release 356: Your picture is ready when the menu opens (2026-12-09)
 
@@ -3810,7 +3864,6 @@ From the owner's iPhone screenshots of 21 November 2026 (plans in the session's 
 - Caches: Cloudflare keeps no copy of the Worker's answers (nothing is put in its cache), so there is nothing to delete or purge there, and no token is needed. A proof (GET /lb/:board/proof/:handle) is now `no-store`, so a removed one is a 404 for everyone at once. The answers that list entries (a board, the hub, the weekly hour, Most improved, the rating, Time typed and Skill) are now `private, max-age=60` (`boardHeaders` in `social/common.ts`): the browser that asked keeps its minute, and no shared cache keeps them.
 - The privacy page (Leaderboards; Reports, blocks and friends; How long) and What's new (release 89). Gate: `check-share-copy` pins the new sentences. Tests in `workers/api/test/reports.test.ts`.
 
-
 ## Release 88: Time typed and skill boards (2026-11-17)
 
 - Accounts on only (TODO's "XP leaderboards"; the owner's decision of 17 November 2026; every choice in plans/boards.md, "Release 88, Time typed and skill boards"). Two boards in a sixth group of the leaderboards hub, Time and skill, each opening a board view at /leaderboards/?board=time-typed or ?board=skill (skill-<lang>), painted by `pages/leaderboards-time-skill.js`, with its own Filters (the window for Time typed; the language and layout for Skill) and pinned row. The rules are in `engine/time-skill.js`, shared by the page and the Worker.
@@ -4827,7 +4880,6 @@ All of this shows only with accounts on.
 - The Library menu sets its ten links in four groups now: Long texts (Books, Short stories, Speeches and Wikipedia), Short texts (Quotes, Idioms, and Fables and parables), Poems and songs (Poetry and Songs), and Words (Word lists).
 - A page of verse left part way and finished after a reload is marked typed. Its stanzas were not, in a book of poems too.
 
-
 ## Speeches (2026-11-08)
 
 - A new Library section, Speeches, at /speeches/: 452 speeches to type, from Pericles over the Athenian dead to the State of the Union address of 2026. Orations of Greece and Rome, sermons, speeches in parliaments and from the dock, every inaugural address, the State of the Union addresses that were spoken, the fireside chats, and speeches of presidents and other officials in office.
@@ -5271,7 +5323,6 @@ All of this shows only with accounts on.
 - Pages that are only read (a book's page, a poem's, a quote's, a parable's, an idiom's) set an ellipsis as "…" and a chapter title with real dashes and curly quotes; the practice page shows a book's title in italics.
 - The site's own words have curly quotation marks and apostrophes (keys and code keep straight ones), the serial comma, and buttons and settings named in bold rather than in quotation marks.
 - A place you had saved in a page of a book that gained a real dash starts that page from its beginning; the marks of typed paragraphs stay.
-
 
 ## Word lists from proven sources, and a few held back (2026-11-07)
 

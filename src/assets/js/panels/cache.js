@@ -25,6 +25,7 @@ import { fillKeyboards, knowPartnerKeyboards } from "../keyboards/draw.js";
 import { myPicture } from "../social/my-picture.js";
 import { parsePicture } from "../og/picture.js";
 import { itemArtSvg, outfitSvg } from "../og/outfit.js";
+import { hasPortrait, portraitSvg, portraitMark, fillPortraits } from "../util/shop-portrait.js";
 import { fillDisc } from "../social/person.js";
 import { readSessionCache } from "../util/session-cache.js";
 import { htmlEscape } from "../util/dom.js";
@@ -92,7 +93,7 @@ function paint() {
     const rows = ids.map((id) => {
       const it = itemById(id);
       const on = worn.includes(id);
-      const art = itemArtSvg(id, { who: w.who, face: w.face, band: w.band, cut: "head", size: 96, seed: `ca${id}`, tight: true });
+      const art = hasPortrait(id) ? portraitMark(id, 48) : itemArtSvg(id, { who: w.who, face: w.face, band: w.band, cut: "head", size: 96, seed: `ca${id}`, tight: true });
       return `<li id="${htmlEscape(id)}"><button type="button" class="glist__row cache-row" data-more="${htmlEscape(id)}" aria-haspopup="dialog">`
         + `<span class="cache-row__art" aria-hidden="true">${art}</span>`
         + `<span class="glist__label cache-row__name">${htmlEscape(it.name)}</span>`
@@ -115,7 +116,7 @@ function paint() {
     const gid = `cache-${sec.slot}-h`;
     return `<section class="glist ap-rows cache-group" aria-labelledby="${gid}"><div class="glist__group"><h2 class="glist__title" id="${gid}">${htmlEscape(sec.head)}</h2><ul class="glist__rows">`
       + mine.map((e) => { const st = keyboardState(e, p); return `<li id="${htmlEscape(e.key)}"><button type="button" class="glist__row cache-row" data-keyboard="${htmlEscape(e.key)}" aria-haspopup="dialog">`
-        + `<span class="cache-row__art cache-row__art--kb kb-art" data-kb="${htmlEscape(e.key)}" data-kb-view="card" data-kb-width="96" aria-hidden="true"></span>`
+        + `<span class="cache-row__art cache-row__art--kb kb-art" data-kb="${htmlEscape(e.key)}" data-kb-view="portrait" data-kb-width="48" aria-hidden="true"></span>`
         + `<span class="glist__label cache-row__name">${htmlEscape(e.name)}</span>`
         + `<span class="glist__value cache-row__state">${st.placed ? "On your desk" : `<span class="visually-hidden">Not on your desk</span>`}</span></button></li>`; }).join("")
       + `</ul></div></section>`;
@@ -123,6 +124,7 @@ function paint() {
   q("[data-cache-keyboards-empty]").hidden = mineK.length > 0 || part !== "keyboards";
   if (kFocus) { const b = kEl.querySelector(`[data-keyboard="${CSS.escape(kFocus)}"]`); if (b) b.focus(); }
   fillKeyboards(kEl);
+  fillPortraits(itemsEl);
 
   /* What you own for your quarters (the Quarters part): the things, the
      kinds, the styles and the frames, each with where it is. */
@@ -195,7 +197,7 @@ function start(el, opts, scope) {
   if (ACCOUNTS) import("../social/trade-sync.js").then((m) => { const v = m.keptPurse(); purseCoins = v ? v.coins : null; }).catch(() => {});
   const sheetWho = () => { const w = wearer() || { who: "gorilla", face: "original", band: "own" }; return { who: w.who, face: w.face, band: w.band, cut: "head" }; };
   const sheet = mountItemSheet({
-    art: async (id, o) => itemArtSvg(id, { ...sheetWho(), tight: true, ...o }),
+    art: async (id, o) => (hasPortrait(id) ? portraitSvg(id, (o && o.size) || 112) : itemArtSvg(id, { ...sheetWho(), tight: true, ...o })),
     picture: async (worn, o) => outfitSvg({ ...sheetWho(), worn, ...o }),
     balanceNow: () => (purseCoins != null ? purseCoins : (myLedger() || { balance: 0 }).balance),
     buyVia: async () => ({ ok: false, reason: "not-sold" }),
