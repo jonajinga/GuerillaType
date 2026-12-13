@@ -50,6 +50,8 @@ if (!existsSync(indexFile)) {
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(1);
 }
+/* Ranking reads the terms and the addresses only, so the index is read
+   as it is, without the files of texts beside it. */
 const index = JSON.parse(readFileSync(indexFile, "utf8"));
 const questions = JSON.parse(readFileSync(join(ROOT, "scripts", "lib", "guide", "questions.json"), "utf8"));
 const guideWiki = (await import(join(ROOT, "src", "_data", "guideWiki.js"))).default;
@@ -80,6 +82,33 @@ for (const x of questions) {
 }
 chk(wrong.length === 0, `each question has a passage of its article among the best five (${questions.length - wrong.length} of ${questions.length})`, wrong.join("\n"));
 chk(low.length === 0, `each question's best score is at least ${FLOOR}`, low.join("\n"));
+
+/* The common questions' fixed answers (src/assets/js/help/faq.js; the
+   coordinating session, December 12, 2026): each names a real article of
+   the guide, and each answer shares a run of at least four words with
+   that article's page as built, so an answer cannot drift from its
+   source unnoticed. Rewrite the answer from the article when this fails. */
+{
+  const { FAQ } = await import(join(ROOT, "src", "assets", "js", "help", "faq.js"));
+  const RUN = 4;
+  const words = (t) => fold(t).replace(/&[a-z#0-9]+;/g, " ").replace(/[^a-z0-9']+/g, " ").trim().split(" ").filter(Boolean);
+  const noArticle = [], apart = [];
+  for (const f of FAQ) {
+    const path = f.url.split("#")[0];
+    const a = guideWiki.articles.find((x) => x.url === path);
+    const file = join(SITE, path, "index.html");
+    if (!a || !existsSync(file)) { noArticle.push(`${f.q} (${f.url})`); continue; }
+    const html = readFileSync(file, "utf8");
+    const main = html.slice(html.indexOf("<main"), html.lastIndexOf("</main>")).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ");
+    const text = ` ${words(main).join(" ")} `;
+    const w = words(f.a);
+    let shared = false;
+    for (let i = 0; i + RUN <= w.length && !shared; i++) shared = text.includes(` ${w.slice(i, i + RUN).join(" ")} `);
+    if (!shared) apart.push(`${f.q} (${f.url})`);
+  }
+  chk(noArticle.length === 0, `each common question's link is an article of the guide, in this build (${FAQ.length})`, noArticle.join(" | "));
+  chk(apart.length === 0, `each fixed answer shares a run of ${RUN} words with its article's page`, apart.join(" | "));
+}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -1,7 +1,7 @@
 ---js
 {
   layout: "layouts/base.njk",
-  title: "Trading Post",
+  title: "Trades",
   description: "Trade your gear with other people for other gear or for GuerillaCoin. Coins are earned, never bought.",
   pageSlug: "you-trading-post",
   noindex: true,
@@ -9,7 +9,7 @@
   hideBreadcrumbs: true,
   hidePageHeader: true,
   eleventyComputed: {
-    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/you/trading-post/" : false),
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/you/trades/" : false),
   },
 }
 ---
@@ -32,16 +32,16 @@
   ["Your picture", [["frame", "Frame"], ["bandana", "Bandana"], ["background", "Background"], ["nameplate", "Nameplate"]]],
   ["Typing", [["cursor", "Cursor"], ["effect", "Effects"]]],
   ["Keyboards", [["keyboard", "All keyboards"]]],
-  ["Quarters", [["q-furniture", "Furniture"], ["q-walls", "Walls and floors"], ["q-outside", "Outside"], ["q-pets", "Pets"], ["q-art", "Art frames"]]]
+  ["Room", [["q-furniture", "Furniture"], ["q-walls", "Walls and floors"], ["q-outside", "Outside"], ["q-pets", "Pets"], ["q-art", "Art frames"]]]
 ] %}
 <div class="you-page trading-page" data-account-root data-you-page="trading-post" data-trading>
-  {{ you.title("Trading Post", "You", "/menu/you/", "trading-help", "How the Trading Post works", "trading-post") }}
+  {{ you.title("Trades", "You", "/menu/you/", "trading-help", "How Trades works", "trading-post") }}
 
-  {{ you.signedOut("Gear changes hands between accounts, so the Trading Post needs one. The Supply Depot and your cache work without.") }}
+  {{ you.signedOut("Gear changes hands between accounts, so Trades needs one. The Shop and your items work without.") }}
 
   <div id="account-signed-in" class="glist trading-body" hidden>
     {% call apple.tiles({ cls: "trading-tiles", id: "trading-tiles" }) %}
-      {{ apple.tile("Your coins", depotArt.coin(24, "GuerillaCoin") + '<span data-trading-coins>0</span>', "", '<a href="/you/depot/">Supply Depot</a>') }}
+      {{ apple.tile("Your coins", depotArt.coin(24, "GuerillaCoin") + '<span data-trading-coins>0</span>', "", '<a href="/you/shop/">Shop</a>') }}
       {{ apple.tile("Your listings", '<span data-trading-open>0</span>', "", '<span data-trading-cap>of ' + tradingRules.cap + ' open</span>') }}
       {{ apple.tile("Offers to you", '<span data-trading-to-me-count>0</span>', "", '<span data-trading-to-me-sub>&nbsp;</span>') }}
     {% endcall %}
@@ -182,13 +182,13 @@
   {{ apple.confirm("trading-confirm", "Make this trade?", "", { label: "Trade", id: "trading-confirm-yes" }) }}
 
   {%- set tradingHelp = [
-    ["The Trading Post", "Trade your gear with other people, item for item or item for GuerillaCoin. Coins are earned, never bought, and nothing here is ever sold for money."],
+    ["Trades", "Trade your gear with other people, item for item or item for GuerillaCoin. Coins are earned, never bought, and nothing here is ever sold for money."],
     ["A listing", "One item of yours, what you want for it, and who sees it: everyone, or friends only. Others see the item, its grade, what you want, and your codename and rank. Up to " + tradingRules.cap + " open at once."],
     ["Offers", "Take a listing as it is, or offer something else. The trader takes your offer, counters it once with an item or an amount of coins, or declines. There is no chat."],
     ["The trade", "Both sides confirm, and the items change hands at once, all together, or not at all. Coins you receive arrive " + tradingRules.holdDays + " days later, and until then they cannot be spent or traded."],
-    ["Just received", "An item that just came to you, from a trade or the Supply Depot, can be traded " + tradingRules.cooldownHours + " hours after it arrived."],
+    ["Just received", "An item that just came to you, from a trade or the Shop, can be traded " + tradingRules.cooldownHours + " hours after it arrived."],
     ["Grades", "Standard, Rare, Unique and Revolutionary, each with its mark."],
-    ["Counted by the service", "The first time you open the Trading Post, the gear and coins your browser counted come with you, once. A new account gets up to " + tradingRules.importStart + " of those coins at first and " + tradingRules.importDay + " more each day until all have arrived. From then on the account service keeps what you own and checks every purchase, coin and trade."]
+    ["Counted by the service", "The first time you open Trades, the gear and coins your browser counted come with you, once. A new account gets up to " + tradingRules.importStart + " of those coins at first and " + tradingRules.importDay + " more each day until all have arrived. From then on the account service keeps what you own and checks every purchase, coin and trade."]
   ] %}
-  {{ you.help("trading-help", "How the Trading Post works", tradingHelp, "trading-about", "trading-post") }}
+  {{ you.help("trading-help", "How Trades works", tradingHelp, "trading-about", "trading-post") }}
 </div>

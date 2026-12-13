@@ -1151,7 +1151,7 @@ function mount() {
 
   const PERIOD_NAME = { 7: "7 days", 30: "30 days", 90: "90 days", 365: "a year" };
   const FIRST_WEEK = { run: "Made a ranked run", friend: "Added a friend", camp: "Joined a camp", duel: "Played a duel", notifications: "Turned on notifications", vote: "Voted on the board" };
-  const FEATURES = { boards: "Leaderboards", friends: "Friends", duels: "Duels", camps: "Camps", trading: "Trading Post", votes: "Board votes" };
+  const FEATURES = { boards: "Leaderboards", friends: "Friends", duels: "Duels", camps: "Camps", trading: "Trades", votes: "Board votes" };
   const SIGN_IN = { google: "Google", github: "GitHub", link: "Link by mail", passkey: "Passkey" };
   const OFF = {
     public_page: "Public page", rating: "Show my rating", known: "People your friends know", leagues: "Weekly leagues",

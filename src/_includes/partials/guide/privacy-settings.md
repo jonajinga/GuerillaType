@@ -1,6 +1,6 @@
 <h2 id="privacy-settings">Privacy settings</h2>
 
-These settings decide what this site counts, and, with an account, what shows you to other people. The privacy page and [Privacy](/guide/privacy/) say what each count holds.
+These settings decide what this site counts, and, with an account, what the coach is sent and what shows you to other people. The privacy page and [Privacy](/guide/privacy/) say what each count holds.
 
 ### What the site counts
 
@@ -9,6 +9,8 @@ These settings decide what this site counts, and, with an account, what shows yo
 | **[Count my visits](/settings/profile-and-data/#pref-countVisits)** | Covers what this site counts: visits and each run's kind, speed and accuracy, through Umami, with no cookie and nothing you type{% if site.accounts.enabled %}, and the anonymous count of each run for the [site totals](/totals/), with the books read to their end and the lesson stages passed for the line at the top of that page, and the facts your browser sends for them from your synced profiles when you sign in{% endif %}. Turned off, your device does not load Umami at all{% if site.accounts.enabled %} and sends no count of its runs, no book or stage, and none of those facts{% endif %}. | On or off. Starts on. |
 {%- if site.accounts.enabled %}
 | **[Count passages](/settings/profile-and-data/#pref-countPassages)** | Counts a passage of a book on this site once on this device when you highlight it or type it to the end, by the book and the passage's number alone, for the popular passages in a book's details. It sends nothing while Count my visits is off. | On or off. Starts on. |{% endif %}
+{%- if site.accounts.enabled %}
+| **[Ask the coach](/settings/profile-and-data/#pref-askCoach)** | A field at the foot of the Coach page where you can ask about your own stats. Pressing Ask sends your question, the last few turns in that tab and a summary of your stats to the account service, which passes them to the model provider that answers Ask the guide. The summary is shown first, and no word of your texts is in it. Off, the field is gone and nothing is sent. | On or off. Starts on. |{% endif %}
 | **[The privacy page](/settings/profile-and-data/#privacy-page-link)** | Opens [the privacy page](/privacy/). | A link. |
 
 This site sets no tracking cookie, so it asks for no consent, and it has no ads.

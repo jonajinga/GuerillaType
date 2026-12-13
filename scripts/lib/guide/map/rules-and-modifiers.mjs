@@ -11,7 +11,7 @@ export default {
       {
         slug: "test-behavior", title: "Test rules",
         summary: "Where the rules of a test are, what starts on, and which rules apply in a test, in practice, in a challenge and in an endless run.",
-        asks: ["test rules", "how strict is a test", "where are the typing rules", "rules in practice", "what is on by default", "test behavior"],
+        asks: ["which rules are turned on at first", "rules before I change anything", "test rules", "how strict is a test", "where are the typing rules", "rules in practice", "what is on by default", "test behavior"],
         also: ["rule-levels", "assists", "difficulty-and-minimums", "mistakes", "runs-that-set-no-best"],
         open: [{ label: "Open Settings, Typing test", href: "/settings/typing-test/" }, { label: "Open the typing test", href: "/" }],
       },
@@ -26,7 +26,7 @@ export default {
       {
         slug: "assists", title: "Assists",
         summary: "The five assists that make a test more forgiving, what each does, and when one does nothing.",
-        asks: ["forgive errors", "space skips words", "ignore capitalization", "skip punctuation", "accents optional", "lazy mode", "make typing easier"],
+        asks: ["ignore capital letters", "let a missed letter pass", "forgive errors", "space skips words", "ignore capitalization", "skip punctuation", "accents optional", "lazy mode", "make typing easier"],
         covers: ["setting:pref-forgiveErrors", "setting:pref-spaceSkipsWords", "setting:pref-ignoreCapitalization", "setting:pref-skipPunctuation", "setting:pref-lazyMode"],
         also: ["rule-levels", "mistakes", "difficulty-and-minimums", "test-behavior"],
         open: [{ label: "Open Settings, Typing test", href: "/settings/typing-test/" }],
@@ -34,7 +34,7 @@ export default {
       {
         slug: "difficulty-and-minimums", title: "Difficulty and minimums",
         summary: "What fails a test: Expert and Master, Opposite-hand Shift, and the minimum speed, accuracy and burst, and where they apply.",
-        asks: ["expert difficulty", "master difficulty", "minimum speed", "minimum accuracy", "minimum burst", "opposite hand shift", "why did my test fail", "fail a test on purpose"],
+        asks: ["expert difficulty", "master difficulty", "minimum speed", "minimum accuracy", "minimum burst", "opposite hand shift", "why did my test fail", "fail a test on purpose", "a speed that ends the test when I slow down"],
         covers: ["setting:pref-difficulty", "setting:pref-oppositeShift", "setting:pref-minWpm", "setting:pref-minAcc", "setting:pref-minBurst", "setting:pref-minBurstMode", "setting:pref-failRulesAlso"],
         also: ["rule-levels", "mistakes", "runs-that-set-no-best", "test-behavior"],
         open: [{ label: "Open Settings, Typing test", href: "/settings/typing-test/" }],
@@ -59,7 +59,7 @@ export default {
       {
         slug: "test-modifiers", title: "Modifiers",
         summary: "What a modifier is, how to turn one on, which tests take them, and what a run with one on does.",
-        asks: ["modifiers", "test modifiers", "turn on a modifier", "turn off a modifier", "modifiers on", "no restart", "twists on a test", "modifier clash"],
+        asks: ["two modifiers at the same time", "combine modifiers", "modifiers", "test modifiers", "turn on a modifier", "turn off a modifier", "modifiers on", "no restart", "twists on a test", "modifier clash"],
         covers: ["modifier:noRestart"],
         also: ["word-modifiers", "view-modifiers", "motion-modifiers", "listening-modifiers", "layout-modifiers", "runs-that-set-no-best"],
         open: [{ label: "Open Settings, Modifiers", href: "/settings/typing-test/#modifiers" }, { label: "Open the typing test", href: "/" }],
@@ -91,7 +91,7 @@ export default {
       {
         slug: "listening-modifiers", title: "Listening modifiers",
         summary: "The two modifiers that say each word aloud, whose voice they use, and what they do not go with.",
-        asks: ["hear each word", "listen only", "say the words aloud", "type what I hear", "speak the words", "no voice"],
+        asks: ["read each word out loud", "hear each word", "listen only", "say the words aloud", "type what I hear", "speak the words", "no voice"],
         covers: ["modifier:speak", "modifier:listenOnly"],
         also: ["test-modifiers", "view-modifiers", "dictation"],
         open: [{ label: "Open Settings, Modifiers", href: "/settings/typing-test/#modifiers" }],

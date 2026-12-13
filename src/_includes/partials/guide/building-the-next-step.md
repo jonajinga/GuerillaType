@@ -1,6 +1,6 @@
 ## Building the next step
 
-Each step of your quarters after the first takes coins and practice together, so coins alone cannot rush one. The next step stands beside your quarters as scaffolding, and you press it to build.
+Each step of your room after the first takes coins and practice together, so coins alone cannot rush one. The next step stands beside your room as scaffolding, and you press it to build.
 
 ### What each step asks for
 
@@ -23,19 +23,19 @@ coins -> build
 practice -> build
 build -> built
 - The step needs its coins and its achievements, both at once.
-- The scaffolding beside your quarters fills with planks as your coins and practice come closer to the step.
-- When both are met, press the scaffolding and then **Build**.
+- The scaffolding beside your room fills with planks as your coins and practice come closer to the step.
+- When both are met, press the scaffolding and then the button that says Build, with the step's name after it.
 - The step is yours, and its coins are spent once.
 {% endguideFlow %}
 
-1. Open [Your quarters](/you/quarters/) and press the scaffolding. A sheet titled **Next step** lists what the step needs, with each achievement marked done or not.
-2. When both coins and achievements are met, **Build** is ready. Press it.
+1. Open [Your room](/you/room/) and press the scaffolding. A sheet titled with the step, such as **Next: the Hut**, lists what the step needs, with each achievement marked done or not.
+2. When both coins and achievements are met, the button, such as **Build the Hut**, is ready. Press it.
 3. The coins are spent at once, and the new step stands in place of the old one.
 
 Your coins come from missions, achievements and supply drops. [GuerillaCoin](/guide/guerillacoin/) says how they are earned.
 
 ### What building keeps and gives
 
-No step is ever lost, and what you placed stays in its place. Building the Hut lets you choose a first pet, free: see [Pets](/guide/pets/). A step also opens new places in the room and holds more trophies: [Your quarters](/guide/your-quarters/) lists them.
+No step is ever lost, and what you placed stays in its place. Building the Hut lets you choose a first pet, free: see [Pets](/guide/pets/). A step also opens new places in the room and holds more trophies: [Your room](/guide/your-quarters/) lists them.
 
 At Field headquarters there is no next step, and no scaffolding stands beside it.

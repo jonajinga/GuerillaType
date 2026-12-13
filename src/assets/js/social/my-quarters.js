@@ -63,18 +63,6 @@ export function placeThing(place, id) {
   return !!saved;
 }
 
-/* Keep where things stand inside (plans/world.md, phase 2): the layout the room's Arrange made, whole. The world's layout.js
-   cleaned it against the catalog and what the profile owns before it came here. */
-export function saveLayout(layout) {
-  if (!layout || layout.v !== 1 || !Array.isArray(layout.things)) return false;
-  const saved = updateActive((q) => {
-    const prefs = q.preferences || {}, quarters = prefs.quarters && typeof prefs.quarters === "object" ? prefs.quarters : {};
-    q.preferences = { ...prefs, quarters: { ...quarters, layout: { v: 1, kind: layout.kind, step: layout.step, things: layout.things.map((e) => ({ ...e })) } } };
-    return q;
-  });
-  return !!saved;
-}
-
 /* Buy a kind of quarters or a style of a step ("kind-<id>" or the
    style's id): { ok, reason, balance, price }. Asking twice buys once. */
 export function buyQuartersLook(key, now = new Date()) {

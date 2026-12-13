@@ -12,8 +12,8 @@
    Browser (BASE_URL):
      B. /modes/ opens a proverb, and the guide says how the mode works.
      C. A proverb loads with no error and is typed to its end: the card
-        says where Preston files it and names the book, the run is kept
-        as a proverb, and it sets a best under its rules.
+        carries no proverb block (the owner, December 12, 2026), the run
+        is kept as a proverb, and it sets a best under its rules.
      D. A wrong key is counted, and a slower run keeps the best.
      E. ?pz=<id> opens that proverb, and Next then brings a fresh one.
      F. At a phone's width (390 px) nothing is wider than the screen.
@@ -30,7 +30,7 @@ import { build, SOURCE_FILE, OUT, LEFT_OUT, MAX_CHARS } from "./import-proverbs.
 import { blockedIn } from "../src/assets/js/engine/wordfilter.js";
 import { typedOk } from "./lib/typeset.mjs";
 import { proverbRound, bestKey } from "../src/assets/js/puzzles/kinds.js";
-import { counter, openBrowser, ready, typeRun, card, session, overflow } from "./lib/puzzle-gate.mjs";
+import { counter, openBrowser, ready, typeRun, session, overflow } from "./lib/puzzle-gate.mjs";
 import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
 
 const B = process.env.BASE_URL || "";
@@ -90,10 +90,9 @@ if (B) {
   chk(!!item && first.mode === "proverb" && first.kind === "proverb", "the text is one of the proverbs", first.target);
   chk(!first.hide && first.box, "a proverb is shown as any text is, with no prompt over it");
   await typeRun(p, { pace: 90 });
-  const c = await card(p);
-  chk(c.kind === "proverb" && c.notes[0] === `Preston files it under ${item.subject.toLowerCase()}.`, "the card says where Preston files it", c.notes.join(" | "));
-  chk(/^From A Dictionary of English Proverbs and Proverbial Phrases, by Thomas Preston, Whittaker and Co\., London, 1880, Project Gutenberg\. Printed in 1880, so in the public domain in the United States\.$/.test(c.credit) && c.creditLink === "https://www.gutenberg.org/ebooks/39281", "and names the book, its printing and its rights", c.credit);
-  chk(c.notes.some((t) => /^Your first best for proverbs: \d+\.\d{2} wpm\.$/.test(t)), "the first run sets a best", c.notes.join(" | "));
+  await p.waitForSelector(".results__btn.btn--primary", { timeout: 15000 });
+  const c = await p.evaluate(() => ({ block: !!document.getElementById("tt-puzzle-card"), next: (document.querySelector(".results__btn.btn--primary") || {}).textContent || "" }));
+  chk(!c.block, "the card carries no proverb block: no filing note, best line or credit (the owner, December 12, 2026)", JSON.stringify(c));
   chk(/Next proverb/.test(c.next), "Next brings another proverb", c.next);
   const s1 = await session(p);
   chk(s1.mode === "proverb" && s1.errors === 0 && s1.bests["proverb:standard"] && s1.bests["proverb:standard"].wpm === s1.wpm && /^\d+(\.\d{1,2})?$/.test(String(s1.wpm)), "the run is kept as a proverb, and its speed is the best for proverbs under standard rules", JSON.stringify(s1));
@@ -103,10 +102,10 @@ if (B) {
   await ready(p);
   await p.waitForFunction(() => window.__tt.cursor === 0, null, { timeout: 5000 });
   await typeRun(p, { wrong: true, fix: true, pace: 220 });
-  const c2 = await card(p);
+  await p.waitForSelector(".results__btn.btn--primary", { timeout: 15000 });
   const s2 = await session(p);
   chk(s2.count === 2 && s2.errors >= 1, "the wrong key is counted", JSON.stringify(s2));
-  chk(s2.bests["proverb:standard"].wpm === s1.bests["proverb:standard"].wpm && c2.notes.some((t) => t === `Your best for proverbs: ${s1.bests["proverb:standard"].wpm.toFixed(2)} wpm.`), "a slower run keeps the best, and the card says it", c2.notes.join(" | "));
+  chk(s2.bests["proverb:standard"].wpm === s1.bests["proverb:standard"].wpm, "a slower run keeps the best", JSON.stringify(s2.bests));
   await ctx.close();
 
   console.log("\n## E. A proverb by its id");
@@ -117,7 +116,7 @@ if (B) {
     await ready(p);
     chk((await p.evaluate(() => window.__tt.target)) === pick.text, "?pz= opens that proverb", pick.id);
     await typeRun(p);
-    await card(p);
+    await p.waitForSelector(".results__btn.btn--primary", { timeout: 15000 });
     chk((await p.getAttribute(".results__btn.btn--primary", "href")) === "/practice/?mode=proverb", "and Next is a fresh one");
     await ctx.close();
   }
@@ -130,7 +129,7 @@ if (B) {
     const o1 = await overflow(p);
     chk(!o1.scroll && !o1.wide.length, "the practice page fits at 390 px", JSON.stringify(o1));
     await typeRun(p);
-    await card(p);
+    await p.waitForSelector(".results__btn.btn--primary", { timeout: 15000 });
     const o2 = await overflow(p);
     chk(!o2.scroll && !o2.wide.length, "and so does its card", JSON.stringify(o2));
     await p.goto(B + "/modes/", { waitUntil: "load" });
@@ -178,7 +177,7 @@ if (B) {
       await ready(p);
       chk((await p.evaluate(() => window.__tt.target)) === pick.text && (await p.textContent("#tt-back-link .tt-back-link__label")) === "Back to proverbs", "a row's link types that proverb, with Back to proverbs");
       await typeRun(p, { pace: 90 });
-      await card(p);
+      await p.waitForSelector(".results__btn.btn--primary", { timeout: 15000 });
       await p.goto(B + "/proverbs/", { waitUntil: "load" });
       await p.waitForTimeout(500);
       chk(!!(await p.$(`.lib-item[data-id="${pick.id}"] .lib-item__mark--done`)), "and once typed to its end, its row has the check");

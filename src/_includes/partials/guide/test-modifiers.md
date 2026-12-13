@@ -26,7 +26,7 @@ The picker lists the modifiers by name in {{ modifiers.groups.length }} groups, 
 
 | Group | Modifiers | Article |
 |---|---|---|
-{% for g in modifiers.groups %}| {{ g.title }} | {{ g.items.length }} | {% if g.kind == "words" %}[Word modifiers](/guide/word-modifiers/){% elif g.kind == "view" %}[View modifiers](/guide/view-modifiers/){% elif g.kind == "motion" %}[Motion modifiers](/guide/motion-modifiers/){% elif g.kind == "listen" %}[Listening modifiers](/guide/listening-modifiers/){% elif g.kind == "layout" %}[Layout modifiers](/guide/layout-modifiers/){% else %}This article{% endif %} |
+{% for g in modifiers.groups %}| {{ g.title }} | {{ g.items.length }} | {% if g.kind != "run" %}See {% endif %}{% if g.kind == "words" %}[Word modifiers](/guide/word-modifiers/){% elif g.kind == "view" %}[View modifiers](/guide/view-modifiers/){% elif g.kind == "motion" %}[Motion modifiers](/guide/motion-modifiers/){% elif g.kind == "listen" %}[Listening modifiers](/guide/listening-modifiers/){% elif g.kind == "layout" %}[Layout modifiers](/guide/layout-modifiers/){% else %}This article{% endif %} |
 {% endfor %}
 {% for g in modifiers.groups %}{% if g.kind == "run" %}{% for m in g.items %}**{{ m.name }}** is the only modifier in {{ g.title }}. {{ m.hint }}{% endfor %} During a run it says once, in a message, that a restart is refused.{% endif %}{% endfor %}
 

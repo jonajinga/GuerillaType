@@ -19,6 +19,11 @@
         visits is off. Only in the build with accounts (74.5 A). -#}
     {{ row.toggle("pref-countPassages", { checked: true }) }}
     {%- endif %}
+    {%- if site.accounts.enabled %}
+    {#- The coach's field (release 447): on unless turned off; the build
+        with accounts only, where the account service answers it. -#}
+    {{ row.toggle("pref-askCoach", { checked: true }) }}
+    {%- endif %}
     {{ row.opens("privacy-page-link", { label: "The privacy page", href: "/privacy/" }) }}
   {#- Its note, "No tracking cookie...", was #privacy-kept under these
       rows; since release 222 it is a line of the page's i box, and the

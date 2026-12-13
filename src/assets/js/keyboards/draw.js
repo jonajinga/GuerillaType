@@ -55,8 +55,7 @@ async function knowPartners(ids) {
 /* The definition a desk draws for a keyboard: the keyboard's own, with the
    cable, wrist rest and desk mat of the person's build laid over it (release
    K5; keyboards/parts.js) and then the whole build's parts (release K7), or
-   null for an id this page does not know. The room's desk, in 2D and in the
-   isometric house, draws this. */
+   null for an id this page does not know. The room's desk draws this. */
 export function deskDef(id, extras, worn) {
   const base = defOfId(id);
   if (!base) return null;
@@ -106,6 +105,14 @@ export async function keyboardSvg(id, view = "card", o = {}) {
   const m = keyboardMarkup(id, view, o);
   return view === "desk" ? m : unique(m);
 }
+/* The desk keyboard for a room, once the code is here; "" until then, and
+   `again` is called when it has loaded. */
+export function deskMarkup(id, again, extras, worn) {
+  if (!id || (id !== PLAIN_ID && !isKeyboardId(id))) return "";
+  if (!views) { loadKeyboardArt().then(() => again && again()).catch(() => {}); return ""; }
+  return keyboardMarkup(id, "desk", { extras, worn });
+}
+
 /* Fill every mark under `root`. */
 export async function fillKeyboards(root = document) {
   const marks = [...root.querySelectorAll("[data-kb]")];

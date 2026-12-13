@@ -196,7 +196,7 @@ console.log("\n## F. The rules in the code, and the sentences");
   chk(/pacePrefs\.crowdGhosts !== false && document\.querySelector\('meta\[name="gt-api"\]'\)/.test(boot) && /ranked\.spec && ranked\.spec\.daily \? ranked\.board : null\) : state\._dailyText/.test(boot), "the crowd comes on the daily text only, ranked or not, with the switch on and the service in the build");
   chk(/if \(params\.has\("daily"\) && state\.mode === "words" && !challengeId\)/.test(boot), "the daily text is a words test the address asks for");
   const today = read("src/today.njk");
-  chk(today.includes(`["daily", "Daily text", "/practice/?mode=words&words=50&lang=en-1k&daily=1", false]`), "the Today page leads to the daily text, in both builds");
+  chk(read("src/assets/js/today/set.js").includes(`daily: { label: "Daily text", one: "the daily text", icon: "keyboard", list: "/practice/?mode=words&words=50&lang=en-1k&daily=1" }`) && today.includes('href="{{ first.list }}"') && !today.includes("site.accounts.enabled %}\n        {%- for s in todaySet.slots"), "the Today page leads to the daily text, in both builds");
   const rr = read("src/assets/js/pages/ranked-run.js");
   chk(/if \(spec\.daily\) return `\/practice\/\?mode=words&words=\$\{spec\.words \|\| 50\}&lang=\$\{spec\.lang \|\| "en"\}-1k&daily=\$\{encodeURIComponent\(spec\.id\)\}`;/.test(rr), "the ranked Daily's ordinary test is the same day's words, with no account");
   const guide = read("src/_includes/partials/guide/while-you-type-settings.md");
@@ -277,7 +277,8 @@ if (B) {
   const sw = await probe.evaluate(() => { const el = document.getElementById("pref-crowdGhosts"); const n = document.getElementById("pref-crowdGhosts-name"); return el ? { on: el.checked, name: n && n.textContent.trim(), group: !!el.closest('[id="while-you-type"]') } : null; });
   await probe.close();
   console.log(`\n  (a build with accounts ${accounts ? "on" : "off"})`);
-  chk(row && row.href === "/practice/?mode=words&words=50&lang=en-1k&daily=1" && /Daily text/.test(row.text), "the Today page has the Daily text row", JSON.stringify(row));
+  /* The row's address names its pick too (today/marks.js). */
+  chk(row && /^\/practice\/\?mode=words&words=50&lang=en-1k&daily=1(&pick=\d{4}-\d{2}-\d{2}\.daily)?$/.test(row.href) && /Daily text/.test(row.text), "the Today page has the Daily text row", JSON.stringify(row));
 
   if (accounts) {
     console.log("\n## G. Accounts on: a crowd from today's board");

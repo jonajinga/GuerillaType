@@ -16,8 +16,8 @@ Stats, under Progress, shows your service points this week, last week and all ti
 
 ### The Service board
 
-Signed in, each run's points and time also go to the account service, which checks them and puts you on the [Service board](/leaderboards/service/): this week, last week and all time, with each typist's service points and time typed. The board earns no coins. The Trading Post credits a milestone only when the account service counted that week's points itself. Post my runs to the boards off keeps you off the board, and Remove my entries takes your points off it.{% endif %}
+Signed in, each run's points and time also go to the account service, which checks them and puts you on the [Service board](/leaderboards/service/): this week, last week and all time, with each typist's service points and time typed. The board earns no coins. Trades credits a milestone only when the account service counted that week's points itself. Post my runs to the boards off keeps you off the board, and Remove my entries takes your points off it.{% endif %}
 
 ### How time typed is measured
 
-Since December 2026 the site counts time typed one way: the gaps between keys, each one second at most, and nothing while paused. Your totals in Stats, the daily goal, missions{% if site.accounts.enabled %}, Everyone's totals, the time-typed board{% endif %}, and Service all use it. A long run counts in pieces of about {{ service.pieceMinutes }} minutes as it goes, so no run is too long to count.
+Since December 2026 the site counts time typed one way: the gaps between keys, each one second at most, and nothing while paused. Your totals in Stats, the daily goal, missions{% if site.accounts.enabled %}, Site stats, the time-typed board{% endif %}, and Service all use it. A long run counts in pieces of about {{ service.pieceMinutes }} minutes as it goes, so no run is too long to count.

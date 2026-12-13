@@ -74,8 +74,8 @@ if (!ON) {
   const playAll = (play.match(/class="[^"]*mc-all[^"]*"[^>]*><span>([^<]*)</) || [])[1];
   const gameTitles = (await import("../src/_data/games.js")).default.map((g) => g.title);
   const eight = ["Catch the Word", "Star Shooter", "Skyline Guard", "Punctuation Storm", "Typing Race", "Boss Battle", "Typing Golf", "Ciphers"];
-  chk(!/leaderboards/.test(play) && !/href="?\/you\/depot\/"?/.test(play) && !/href="?\/you\/missions\/"?/.test(play) && JSON.stringify(playGroups) === JSON.stringify(["Arcade", "Race and puzzle"]) && JSON.stringify(playRows) === JSON.stringify(eight) && eight.every((t) => gameTitles.includes(t)) && eight.length === gameTitles.length && playAll === "All games",
-    "Play's panel is the eight games in Arcade and Race and puzzle, then All games at the foot, with no Missions, no leaderboard and no Supply Depot (release 407)", JSON.stringify({ playGroups, playRows, playAll }));
+  chk(!/leaderboards/.test(play) && !/href="?\/you\/shop\/"?/.test(play) && !/href="?\/you\/missions\/"?/.test(play) && JSON.stringify(playGroups) === JSON.stringify(["Arcade", "Race and puzzle"]) && JSON.stringify(playRows) === JSON.stringify(eight) && eight.every((t) => gameTitles.includes(t)) && eight.length === gameTitles.length && playAll === "All games",
+    "Play's panel is the eight games in Arcade and Race and puzzle, then All games at the foot, with no Missions, no leaderboard and no Shop (release 407)", JSON.stringify({ playGroups, playRows, playAll }));
   chk(sectionOf("/leaderboards/") === "compete", "the address still belongs to Compete in the data");
   const you = await (await fetch(B + "/menu/you/")).text();
   chk(!/data-account-line/.test(you) && !/#account-card/.test(you.split("<main")[1].split("</main>")[0]), "the You page has no Account row");

@@ -146,3 +146,31 @@ export function deleteSegments(id) {
 export function clearAll() {
   return tx("readwrite", (store) => { store.clear(); return true; });
 }
+
+/* The id of every body in the store, without reading a body. The sweep
+   in custom-text.js (sweepOwnerless) asks for these to find a body
+   that no saved text owns. */
+export function listIds() {
+  return tx("readonly", (store) => {
+    const req = store.getAllKeys();
+    return () => (Array.isArray(req.result) ? req.result.map(String) : []);
+  });
+}
+
+/* Ask the browser to keep this site's storage when the device runs
+   low. Without the request a browser may clear the whole database to
+   make room, and every saved text goes with it. Asked after a save,
+   never on a visit: one browser answers by asking the person, and a
+   question out of nowhere is worse than none. Resolves to true when
+   the storage is kept, false when the browser said no or has no way
+   to say yes. Never rejects. */
+export async function keepStorage() {
+  try {
+    const s = typeof navigator !== "undefined" ? navigator.storage : null;
+    if (!s || typeof s.persist !== "function") return false;
+    if (typeof s.persisted === "function" && await s.persisted()) return true;
+    return !!(await s.persist());
+  } catch {
+    return false;
+  }
+}

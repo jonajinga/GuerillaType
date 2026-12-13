@@ -12,9 +12,10 @@
         end) of the paragraph its Type link opens, in the book's own
         file; the list's count is the number of rows; no book is listed
         twice.
-     C. The built picks: twelve files, a day for every day of the year
-        (366), each naming a book, a passage, a fact and a speech that
-        exist; no book twice in the year.
+     C. The built picks (the day's set; check-today holds what they
+        are): a file for each month of the calendar, a day for each of
+        its dates, five picks a day, and the leap day by the reader's
+        own date.
    Browser (BASE_URL):
      D. The page: the search narrows a list and the count follows; the
         segmented control moves between the two lists; a row opens a run
@@ -94,26 +95,23 @@ else {
   }
 
   console.log("\n## C. The built picks");
-  const lib = new Set(JSON.parse(fs.readFileSync(path.join(SITE, "data/library.json"), "utf8")).map((b) => b.slug));
-  const passages = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(SITE, "data/quotes-passages.json"), "utf8"))));
-  const facts = new Set(JSON.parse(fs.readFileSync(path.join(SITE, "data/facts.json"), "utf8")).map((f) => f.id));
-  const speeches = new Set(JSON.parse(fs.readFileSync(path.join(SITE, "data/speeches.json"), "utf8")).map((s) => s.slug));
-  let days = 0;
-  const wrong = [], booksSeen = [];
-  for (let m = 1; m <= 12; m++) {
-    const f = path.join(SITE, `data/daily/${String(m).padStart(2, "0")}.json`);
-    const list = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : [];
-    days += list.length;
-    for (const d of list) {
-      if (!lib.has(d.book.slug) || !d.book.title || !passages.has(d.passage.id) || !d.passage.author || !facts.has(d.fact.id) || !d.fact.topic || !speeches.has(d.speech.slug) || !d.speech.title) wrong.push(`${m}: ${JSON.stringify(d).slice(0, 120)}`);
-      booksSeen.push(d.book.slug);
-    }
+  /* The day's set (plans/todays-picks.md): a file for each month of the
+     calendar, a day for each of its dates, and five picks a day, each
+     with an address to type and a name. What the picks are, and that
+     each is a text of the Library, is check-today's. */
+  const dir = path.join(SITE, "data/daily");
+  const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^\d{4}-\d{2}\.json$/.test(f)).sort() : [];
+  const short = [], wrong = [];
+  for (const f of files) {
+    const [y, m] = f.slice(0, 7).split("-").map(Number);
+    const list = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
+    if (list.length !== new Date(y, m, 0).getDate()) short.push(`${f}: ${list.length} days`);
+    for (const d of list) if (!Array.isArray(d.p) || d.p.length !== 5 || d.p.some((x) => !x || !/^\/practice\/\?/.test(x.href) || !Array.isArray(x.t) || !x.t.length || !x.why)) wrong.push(`${f}: ${JSON.stringify(d).slice(0, 120)}`);
   }
-  chk(days === 366, "a day for every day of the year, leap day included", String(days));
-  chk(wrong.length === 0, "every pick names a book, a passage, a fact and a speech on the site", wrong.slice(0, 3).join(" | "));
-  chk(new Set(booksSeen).size === booksSeen.length, "no book comes twice in the year");
-  const feb = JSON.parse(fs.readFileSync(path.join(SITE, "data/daily/02.json"), "utf8"));
-  chk(monthFile(new Date("2028-02-29T23:59:00Z")) === "/data/daily/02.json" && pickOf(feb, new Date("2028-02-29T23:59:00Z")) === feb[28] && pickOf(feb, new Date("2027-03-01T00:00:00Z")) === feb[0], "the day is the date in UTC");
+  chk(files.length >= 13 && short.length === 0, `a file for each month of the calendar, and a day for each of its dates (${files.length} months)`, short.join(" | "));
+  chk(wrong.length === 0, "every day has five picks, each with an address to type, a name and a reason", wrong.slice(0, 3).join(" | "));
+  const feb = JSON.parse(fs.readFileSync(path.join(dir, "2028-02.json"), "utf8"));
+  chk(feb.length === 29 && monthFile(new Date(2028, 1, 29, 23, 59)) === "/data/daily/2028-02.json" && pickOf(feb, new Date(2028, 1, 29, 23, 59)) === feb[28] && pickOf(feb, new Date(2028, 1, 1, 0, 0)) === feb[0], "the leap day has its set, and the day is the reader's own date");
 }
 
 if (B) {
@@ -150,10 +148,10 @@ if (B) {
   await p.waitForFunction(() => document.getElementById("today").hasAttribute("data-ready"), null, { timeout: 10000 });
   await p.waitForTimeout(500);
   const now = new Date();
-  const want = JSON.parse(fs.readFileSync(path.join(SITE, monthFile(now)), "utf8"))[now.getUTCDate() - 1];
-  const t = await p.evaluate(() => ({ h: document.querySelector("#today .glist").getBoundingClientRect().height, links: ["book", "passage", "fact", "speech"].map((k) => { const a = document.getElementById("today-" + k); return [a.getAttribute("href"), a.querySelector("[data-today-pick]").textContent, a.querySelector(".glist__label").firstChild.textContent.trim(), !!a.querySelector(".glist__chevron")]; }) }));
-  chk(JSON.stringify(t.links.map((l) => l[2])) === JSON.stringify(["Book", "Passage", "Fact", "Speech"]) && t.links.every((l) => l[3]), "a row for each pick, its kind and a chevron", JSON.stringify(t.links.map((l) => l[2])));
-  chk(t.links[0][0] === `/practice/?book=${want.book.slug}&ch=${want.book.ch}&p=${want.book.p}` && t.links[0][1] === `${want.book.title}, ${want.book.author}` && t.links[1][0].endsWith(`qid=${want.passage.id}`) && t.links[2][0] === `/read/?fact=${want.fact.id}` && t.links[2][1] === want.fact.topic && t.links[3][0] === `/practice/?book=${want.speech.slug}&ch=${want.speech.ch}&${want.speech.whole ? "page=0" : `p=${want.speech.p}`}`, "Today names the day's book (its paragraph to type), passage, fact and speech, each a link", JSON.stringify(t.links));
+  const want = pickOf(JSON.parse(fs.readFileSync(path.join(SITE, monthFile(now)), "utf8")), now).p;
+  const t = await p.evaluate(() => ({ h: document.querySelector("#today .glist").getBoundingClientRect().height, links: ["short", "passage", "verse", "prose", "speech"].map((k) => { const a = document.getElementById("today-" + k); return [a.getAttribute("href"), a.querySelector("[data-today-pick]").textContent, !!a.querySelector(".glist__chevron")]; }) }));
+  chk(t.links.length === 5 && t.links.every((l) => l[2]), "a row for each pick of the day's set, with a chevron", JSON.stringify(t.links));
+  chk(want.every((w, i) => t.links[i][0].startsWith(`${w.href}&pick=`) && t.links[i][1] === w.t.map((x) => (typeof x === "string" ? x : x.title)).join(", ")), "Today names the day's picks (something short, a quote, verse, prose and a speech), each a link that opens it to type", JSON.stringify(t.links));
   chk(before > 150 && Math.abs(t.h - before) < 0.5 && shifts.reduce((a, b) => a + b, 0) < 0.005, "the list keeps its room, and filling it moves nothing", JSON.stringify({ before, after: t.h, shifts }));
   await p.goto(B + "/", { waitUntil: "load" });
   chk(await p.evaluate(() => !document.getElementById("today") && !document.querySelector('script[src*="/today.js"]')), "the home page has no Today block");

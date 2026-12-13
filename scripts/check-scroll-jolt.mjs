@@ -80,7 +80,7 @@ const page = await browser.newPage({ viewport: { width: 1100, height: 700 }, ser
 page.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 160)));
 
 async function seed(autoScroll) {
-  await page.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+  await page.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
   await page.evaluate(() => localStorage.clear());
   await page.evaluate(async ({ text, autoScroll }) => {
     localStorage.setItem("tt:custom-texts", JSON.stringify([{
@@ -143,7 +143,11 @@ await seed(true);
 let { info, samples } = await typeAndSample();
 chk(info.paragraphs === 3, "three paragraph blocks rendered", `paragraphs=${info.paragraphs}`);
 chk(info.breaks.length === 2, "two paragraph breaks in the passage", `breaks=${JSON.stringify(info.breaks)}`);
-chk(samples[samples.length - 1].scrollY > samples[0].scrollY + info.lineH * 2, "A. the page did follow the caret down", `scrollY ${Math.round(samples[0].scrollY)} -> ${Math.round(samples[samples.length - 1].scrollY)}`);
+/* The last sample is taken after the key that ends the run, when the
+   results card is placing itself (below); "did follow" is judged at the
+   last key typed before it, the last word of the passage's last line. */
+const lastTyped = samples[samples.length - 2];
+chk(lastTyped.scrollY > samples[0].scrollY + info.lineH * 2, "A. the page did follow the caret down", `scrollY ${Math.round(samples[0].scrollY)} -> ${Math.round(lastTyped.scrollY)}`);
 let drops = 0, worstDrop = 0, biggest = 0, biggestAt = -1;
 /* The last keystroke ends the run, and the results card takes the
    text's place (plans/app.md, 4a): the page moves up to it. That is the

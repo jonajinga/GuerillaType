@@ -93,9 +93,13 @@
   "title": "Famous letters to type",
   "description": "Type famous public-domain letters, from Lincoln, Keats, Darwin, and Jane Austen among others, each one whole as it was written."
  },
- "/custom/": {
+ "/texts/": {
   "title": "Your texts",
   "description": "Type your own texts by pasting a chapter or adding a Word, EPUB, PDF, Markdown, or plain-text file, and whole books work by chapter or in short parts."
+ },
+ "/texts/add/": {
+  "title": "Add a text",
+  "description": "Add a text of your own to type: paste it, or add a Word, EPUB, PDF, Markdown or plain-text file. It stays in this browser."
  },
  "/d/": {
   "title": "Duels",
@@ -844,15 +848,15 @@
   "description": "Notes of thanks from typists, published only with their writers' permission, and a link to say thank you yourself."
  },
  "/today/": {
-  "title": "Today's book, passage, fact, and speech",
-  "description": "Read or type today's book, passage, fact, speech, and daily text, the same for everyone and new each day at midnight UTC."
+  "title": "Today's picks to type",
+  "description": "Type today's picks, the same for everyone: something short, a quote, verse, prose, a speech, and the daily text. New at your own midnight."
  },
  "/tongue-twisters/": {
   "title": "Tongue twisters",
   "description": "Read or type tongue twisters, all printed long ago, and filter them by sound, length, or whether you have typed them."
  },
  "/totals/": {
-  "title": "Everyone's totals",
+  "title": "Site stats",
   "description": "See what everyone has typed here together, in runs, characters, keystrokes, and time, for a day, week, month, year, or all time.",
   "accounts": true
  },
@@ -893,17 +897,17 @@
   "description": "Books you type with a friend, with the chapter each of you has reached, seen only by the two of you.",
   "accounts": true
  },
- "/you/cache/": {
-  "title": "Your cache",
-  "description": "See every item you bought in the Supply Depot, wear it on your picture, and save outfits as kits."
+ "/you/items/": {
+  "title": "Your items",
+  "description": "See every item you bought in the Shop, wear it on your picture, and save outfits as kits."
  },
  "/you/collections/": {
   "title": "Your collections",
   "description": "Lists of quotes, poems, idioms, and parables you choose, typed in the order you set and shared by a link, kept in this browser."
  },
- "/you/depot/": {
-  "title": "Supply Depot",
-  "description": "Spend the GuerillaCoin you earn on gear for your picture and your quarters, from country flags to rare and unique items."
+ "/you/shop/": {
+  "title": "Shop",
+  "description": "Spend the GuerillaCoin you earn on gear for your picture and your room, from country flags to rare and unique items."
  },
  "/you/friends/": {
   "title": "Your friends",
@@ -955,8 +959,8 @@
   "description": "Make a read-only link to your weakest keys, speed, and accuracy for a teacher, a parent, or a friend, and withdraw it any time.",
   "accounts": true
  },
- "/you/quarters/": {
-  "title": "Your quarters",
+ "/you/room/": {
+  "title": "Your room",
   "description": "Build a place of your own in five steps as you practice, and furnish it with things you buy with GuerillaCoin."
  },
  "/you/rival/": {
@@ -968,8 +972,8 @@
   "title": "Service book",
   "description": "See your service points run by run and week by week, the last twelve weeks as a chart, and download them as a CSV file."
  },
- "/you/trading-post/": {
-  "title": "Trading Post",
+ "/you/trades/": {
+  "title": "Trades",
   "description": "List your gear and trade it with other people, item for item or item for GuerillaCoin.",
   "accounts": true
  }

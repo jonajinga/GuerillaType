@@ -429,6 +429,7 @@ function _practiceVolumeBucket(sessions) {
 }
 import { $, htmlEscape, toast } from "../util/dom.js";
 import { icon } from "../util/icons.js";
+import { bestChipHtml } from "../util/best-chip.js";
 import { lookTokens, firstPaintLook, readableAccent, highlightOf } from "../util/text-look.js";
 import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor, firstPaintCursor } from "../util/cursor-look.js";
 import { wordEffectOf, wordEffectOnOf } from "../engine/word-effects.js";
@@ -436,7 +437,15 @@ import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.j
 import { reviewStore } from "../dictionary-review.js";
 import { missionRowsHtml } from "../util/results-missions.js";
 import { RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, menuItemHtml, moreMenuHtml, detailRowHtml, sectionHtml, missedCountHtml, figureHtml, partsHtml, earnedStackNode } from "../util/results-card-view.js";
+/* A challenge's or a drill's verdict on the results card: a badge with
+   its mark in a filled circle, the verdict in bold, and under it the
+   challenge's name or what was missed (owner, December 12, 2026: "a
+   prettier/fancier more bold challenge cleared"). */
+function verdictHtml(pass, word, line) {
+  return `<p class="results__challenge ${pass ? "results__challenge--pass" : "results__challenge--fail"}"><span class="results__challenge-mark" aria-hidden="true">${pass ? RESULT_ICONS.check : RESULT_ICONS.x}</span><span class="results__challenge-text"><strong class="results__challenge-word">${htmlEscape(word)}</strong>${line ? `<span class="results__challenge-name">${htmlEscape(line)}</span>` : ""}</span></p>`;
+}
 import { runCoaching } from "../engine/coach/run.js";
+import { aimLine } from "../engine/coach/plan.js";
 import { doneIds as missionsDone, freshIds, missionSnap, moves as missionMoves, faceNotes } from "../engine/missions.js";
 import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, bankStamp, REWARDS } from "../engine/depot.js";
 import { openDrop } from "../fx/supply-drop.js";
@@ -690,6 +699,33 @@ if (!stage || !inputEl || !textEl || !hintEl || !resultsEl) {
 }
 
 const params = new URLSearchParams(location.search);
+/* A pick of the day's set (plans/todays-picks.md, T3): the Today page
+   names the pick in the address, pick=<day>.<slot> (today/marks.js).
+   The day's set is read once, here, so the end of the run can mark the
+   pick and the results card can offer the next one without waiting.
+   The run is taken for the pick only where this address is the one the
+   set gives that slot; any other address with the word in it marks
+   nothing. Loaded only for such an address, so a plain run pays
+   nothing for it. */
+let todayPick = null;
+if (params.get("pick")) {
+  Promise.all([import("../today/marks.js"), import("../today/set.js")]).then(async ([marks, set]) => {
+    const at = marks.parsePick(params.get("pick"));
+    if (!at) return;
+    const res = await fetch(set.monthFileOf(at.day), { headers: { accept: "application/json" } });
+    if (!res.ok) return;
+    const day = (await res.json())[set.dayOfMonth(at.day) - 1];
+    const picks = day && Array.isArray(day.p) ? day.p.filter(Boolean) : null;
+    if (!picks) return;
+    const hrefOf = (slot) => (slot === "daily" ? set.KINDS.daily.list : (picks.find((x) => x.s === slot) || {}).href);
+    const here = new URLSearchParams(location.search);
+    here.delete("pick");
+    const want = new URL(hrefOf(at.slot) || "/", location.origin);
+    const same = want.pathname === location.pathname && [...want.searchParams].every(([k, v]) => here.get(k) === v);
+    if (!same) return;
+    todayPick = { day: at.day, slot: at.slot, picks, marks, set, hrefOf };
+  }).catch(() => {});
+}
 const profile = getActive();
 const settings = profile.settings;
 
@@ -1000,9 +1036,9 @@ const bookPage = params.get("page") != null ? parseInt(params.get("page"), 10) :
    about what a custom slug looks like. */
 /* Where "back to the chapter list" goes for an imported text. There is
    no /library/<slug>/ page for one, so it is the card for this text on
-   /custom/, opened straight onto its chapter picker. */
+   /texts/, opened straight onto its chapter picker. */
 const customChapterListUrl = () =>
-  `/custom/#chapters-${encodeURIComponent(customBookId(state.bookSlug))}`;
+  `/texts/#chapters-${encodeURIComponent(customBookId(state.bookSlug))}`;
 /* Anything that arrived in the query string is a string a visitor
    chose, and session_start puts four of them on the wire: mode, lang,
    quote and drill. A real one is a slug -- "time", "en-1k", "medium",
@@ -4351,7 +4387,14 @@ function handleFinish(result) {
   // to a 481-segment import resumes rather than restarting. Best-effort:
   // losing a bookmark must never cost someone the session that earned it.
   if (state.mode === "custom" && state.customId && (state._customSegCount || 0) > 1) {
-    try { customText.setSegProgress(state.customId, (state.customSeg || 0) + 1); } catch {}
+    /* Said when the browser would not keep it (release 480): the place
+       used to be lost without a word. Once a page, not after every run. */
+    try {
+      if (customText.setSegProgress(state.customId, (state.customSeg || 0) + 1) === false && !state._placeNotKeptSaid) {
+        state._placeNotKeptSaid = true;
+        toast(customText.notKept("Your place in this text"), "bad");
+      }
+    } catch {}
   }
 
   if (state.bookSlug) {
@@ -4527,7 +4570,7 @@ function handleFinish(result) {
       bp.lastChapter = state.bookCh;
       /* Which PAGE the reader was on, not only which paragraph. The
          library page recomputes a page from lastParagraphId when it
-         opens, but /custom/ paints its "Resume" link before it has the
+         opens, but /texts/ paints its "Resume" link before it has the
          chapters in hand, and a resume that always landed on page 1 of
          the right chapter is not a resume. Written in page mode only;
          paragraph mode has no page to record. */
@@ -4535,6 +4578,16 @@ function handleFinish(result) {
       if (completedIds.length) bp.lastParagraphId = completedIds[completedIds.length - 1];
       return p;
     });
+    /* A run of one of your texts, read by chapter: note when, so Your
+       texts can open on the one typed last (engine/custom-text.js). */
+    if (isCustomBook(state.bookSlug) && customText) {
+      try {
+        if (customText.noteTyped(customBookId(state.bookSlug), "chapter") === false && !state._placeNotKeptSaid) {
+          state._placeNotKeptSaid = true;
+          toast(customText.notKept("Your place in this text"), "bad");
+        }
+      } catch {}
+    }
   }
   // Auto-advance is an opt-in, per-mode preference (the Auto button
   // in the toolbar, or /settings/). Never on a run the user ended
@@ -4733,6 +4786,15 @@ function handleFinish(result) {
      one place the person can learn that the run is gone. */
   result._notSaved = rec.saved === false;
   if (result._notSaved) result._autoAdvance = false;
+  /* A pick of the day's set, typed to its end and saved, is marked
+     (today/marks.js): its speed, kept with the profile as a run is. */
+  if (todayPick && !result._notSaved && !result.failed && (Number(result.endCursor) || 0) >= (Number(result.targetLen) || 0)) {
+    try {
+      const { marks, set, day, slot } = todayPick;
+      updateActive((p) => { marks.markPick(p, day, slot, result.wpm, set.dayKey(new Date())); return p; });
+      result._todayPick = { day, slot };
+    } catch (err) { console.warn("[today]", err); }
+  }
   /* File the keystroke log against this session, on this device only.
      Started here so it overlaps the bookkeeping below, and AWAITED
      before the card is drawn (see presentResults). Every failure
@@ -5319,7 +5381,7 @@ function renderBackLink() {
      (release 284; util/back-trail.js). */
   let listBack = false;
   // ?from= tells us the corpus page the user came from when they
-  // clicked "Type this" — overrides the generic /custom/ fallback.
+  // clicked "Type this" — overrides the generic /texts/ fallback.
   const from = params.get("from");
   if (from === "idiom") { place = "idioms"; href = "/idioms/"; listBack = true; }
   else if (from === "parable") { place = "parables"; href = "/parables/"; listBack = true; }
@@ -5356,7 +5418,7 @@ function renderBackLink() {
     else { place = state._bookAlone || state._bookTitle || "book"; href = bookHome(state.bookSlug); }
   } else if (state.lessonId != null) { place = "lessons"; href = "/lessons/"; }
   else if (state.drillId) { place = "drills"; href = "/drills/"; }
-  else if (state.customId) { place = "your texts"; href = "/custom/"; }
+  else if (state.customId) { place = "your texts"; href = "/texts/"; }
   else if (activeChallenge) { place = "challenges"; href = "/challenges/"; }
   else if (state.mode === "idiom") { place = "idioms"; href = "/idioms/"; listBack = true; }
   else if (state.mode === "poem") { place = "poetry"; href = "/poetry/"; listBack = true; }
@@ -5684,6 +5746,23 @@ function modsCredit() {
   const ids = state._mods || [];
   return modSource && ids.includes(modSource.kind) ? modSource.credit() : "";
 }
+/* The Coach's one line (engine/coach/plan.js aimLine), for a run begun
+   from a step of the week's plan (?coach=<step id>): "Coach: aim for 96%
+   or better." Read once, when the caption is first drawn; it is the
+   caption's only line when nothing else fills it, so there is never a
+   second caption, and nothing here runs for a key press. */
+let coachLineText = null;
+function coachLine() {
+  if (coachLineText !== null) return coachLineText;
+  coachLineText = "";
+  const id = params.get("coach");
+  if (!id) return coachLineText;
+  try {
+    const t = aimLine(id, getActive() || profile, { now: Date.now() });
+    if (typeof t === "string") coachLineText = t;
+  } catch { coachLineText = ""; }
+  return coachLineText;
+}
 function renderCaption() {
   const cap = document.getElementById("tt-caption");
   if (!cap) return;
@@ -5692,6 +5771,10 @@ function renderCaption() {
   if (mods) parts.push(["tt-mods-note", htmlEscape(mods)]);
   const credit = modsCredit();
   if (credit) parts.push(["tt-mods-note tt-mods-credit", credit]);
+  if (!parts.some((p) => p && p[1])) {
+    const line = coachLine();
+    if (line) parts.push(["tt-mods-note tt-coach-line", htmlEscape(line)]);
+  }
   const html = parts.filter((p) => p && p[1]).map(([cls, h]) => `<span class="${cls}">${h}</span>`).join("");
   cap.innerHTML = html;
   cap.hidden = !html;
@@ -5898,22 +5981,26 @@ function rememberResultDetails(open) {
 
 /* The sections of More about this run, in order (December 7, 2026; Missions joined them in release 350, after Earned).
    Each is a <details>; whether it opens when the card is drawn is kept
-   per section in the preference resultSections ({ id: true|false }), and
+   per section in the preference resultSections ({ id: true|false }), except
+   Coaching, which starts closed each time and is not kept, and
    a section can be hidden for good in Settings, After a run, Results card
    (cardSections, the ids hidden). */
 /* RESULT_SECTIONS: util/results-card-view.js. */
 const resultPrefs = () => ((getActive() || profile || {}).preferences) || {};
 function sectionOpen(id) {
+  /* Coaching starts closed each time, like the rest, and its open state is
+     not kept (the owner, December 12, 2026; release 430 had it open). */
+  if (id === "coaching") return false;
   const v = resultPrefs().resultSections;
   if (v && typeof v === "object" && typeof v[id] === "boolean") return v[id];
-  /* Coaching is the one section that starts open (plans/coach.md). */
-  return id === "coaching";
+  return false;
 }
 function cardSectionHidden(id) {
   const v = resultPrefs().cardSections;
   return Array.isArray(v) && v.includes(id);
 }
 function rememberSection(id, open) {
+  if (id === "coaching") return;
   if (sectionOpen(id) === !!open) return;
   updateActive((p) => {
     p.preferences = p.preferences || {};
@@ -6246,8 +6333,8 @@ function renderResults(r) {
      64." (bestUsualLine). */
   const gain = meta.newBest && !r.failed && !r._notSaved ? bestGainText(r, meta) : "";
   const prBadge = meta.newBest
-    ? `<span class="results__pr results__pr--lifetime">New personal best</span>${gain ? `<span class="results__gain" id="tt-best-gain">${htmlEscape(gain)}</span>` : ""}`
-    : (() => { const u = r.failed || r._notSaved ? "" : bestUsualLine(r, meta); return u ? `<span class="results__usual" id="tt-best-usual">${htmlEscape(u)}</span>` : ""; })();
+    ? `<span class="results__pr results__pr--lifetime">New personal best</span>${gain ? `<span class="results__gain" id="tt-best-gain">${gainHtml(gain)}</span>` : ""}`
+    : (() => { const u = r.failed || r._notSaved ? "" : bestUsualLine(r, meta); return u ? `<span class="results__usual" id="tt-best-usual">${usualHtml(u)}</span>` : ""; })();
   /* A test that set no best says why, and what would set one
      (engine/test-rules.js). Practice keeps its own words. A run that
      is saved and has nothing else to say says nothing: the guide says
@@ -6336,6 +6423,29 @@ function renderResults(r) {
     const typed = state.mode === "quote" ? resultQuoteId() : state.mode === "idiom" ? params.get("iid") : params.get("pid");
     if (!here || here.kind !== state.mode || here.id !== typed) return null;
     return nextInCollection(entries, coll, at, back);
+  }
+
+  /* A pick of the day's set (today/marks.js): the next pick of that
+     day not yet typed, in the page's order; after the last, the way
+     back to Today. Null for any other run. */
+  function todayStep() {
+    if (!todayPick) return null;
+    const { marks, set, day, hrefOf } = todayPick;
+    const next = marks.nextSlot(marks.marksOf(getActive() || profile, day));
+    const href = next && hrefOf(next);
+    /* After the last pick: Share today, on the Today page of that day,
+       where the button waits in view (T4). */
+    if (!href) return { label: "Share today", href: `/today/?day=${day}&share=1`, tip: "You have typed every pick of this day. Open it to share a picture of it." };
+    const kind = next === "daily" ? set.KINDS.daily : set.KINDS[(todayPick.picks.find((x) => x.s === next) || {}).k];
+    return { label: "Next pick", href: marks.withPick(href, day, next), tip: `Type the next of the day's picks: ${kind ? kind.one : "the next one"}.` };
+  }
+  /* The whole text a pick is one paragraph of: a book, a story or a
+     speech (plans/todays-picks.md: the whole book and the whole speech
+     left the Today page's list for the pick's results card). */
+  function todayWhole() {
+    const pick = todayPick && todayPick.picks.find((x) => x.s === todayPick.slot);
+    const at = pick && { book: ["The whole book", "/library/", "Open the book this paragraph is from."], story: ["The whole story", "/stories/", "Open the story this paragraph is from."], speech: ["The whole speech", "/speeches/", "Open the speech on its own page."] }[pick.k];
+    return at ? { label: at[0], href: `${at[1]}${encodeURIComponent(pick.id)}/`, tip: at[2] } : null;
   }
 
   function nextAction() {
@@ -6457,7 +6567,16 @@ function renderResults(r) {
      the next page (the owner's request of 22 November 2026: a person
      can stop anywhere, so the button says Continue, not Next page). */
   const stoppedShort = (Number(r.endCursor) || 0) < (Number(r.targetLen) || 0) && (Number(r.endCursor) || 0) > 0;
-  if (state.bookSlug && !state._bookMissing) {
+  /* A pick of the day's set (today/marks.js), whatever its kind: the
+     next pick of that day, the same text again, and, after a paragraph
+     of a book, a story or a speech, the whole text in More. */
+  const pickStep = todayStep();
+  if (pickStep) {
+    row.push(wrap(ICONS.next, pickStep.label, { tag: "a", attrs: `id="tt-next-pick" href="${htmlEscape(pickStep.href)}"` }, pickStep.tip, true));
+    row.push(wrap(ICONS.repeat, "Repeat", { attrs: state.bookSlug ? `id="tt-repeat" ${restartAttrs}` : `id="tt-repeat" type="button" onclick="window.ttRepeat && window.ttRepeat()"` }, "Type this pick again from the start."));
+    const whole = todayWhole();
+    if (whole) more.push(moreBtn(whole.label, { attrs: `id="tt-today-whole" href="${htmlEscape(whole.href)}"` }, whole.tip));
+  } else if (state.bookSlug && !state._bookMissing) {
     // A book: the next page or paragraph, the same passage again, and
     // the chapter list in Details.
     const paraMode = state.bookPage == null;
@@ -6495,10 +6614,10 @@ function renderResults(r) {
     const nextUrl = stoppedShort ? `/practice/?mode=custom&custom=${encodeURIComponent(state.customId)}&seg=${state.customSeg || 0}` : nextCustomUrl();
     row.push(nextUrl
       ? wrap(ICONS.next, "Continue", { tag: "a", attrs: `id="tt-next-seg" href="${nextUrl}"` }, stoppedShort ? "Go on from where you stopped." : "Go on to the next part of this text.", true)
-      : wrap(ICONS.check, "Text finished", { tag: "a", attrs: `href="/custom/"` }, "You have typed every segment of this text.", true));
+      : wrap(ICONS.check, "Text finished", { tag: "a", attrs: `href="/texts/"` }, "You have typed every segment of this text.", true));
     row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, "Type this segment again from the start."));
-    more.push(moreBtn("Choose a segment", { attrs: `id="tt-pick-seg" href="/custom/#pick-${encodeURIComponent(state.customId)}"` }, "Jump to any segment of this text."));
-    more.push(moreBtn("All saved texts", { attrs: `href="/custom/"` }, "Back to your saved texts."));
+    more.push(moreBtn("Choose a segment", { attrs: `id="tt-pick-seg" href="/texts/#pick-${encodeURIComponent(state.customId)}"` }, "Jump to any segment of this text."));
+    more.push(moreBtn("Your texts", { attrs: `href="/texts/"` }, "Back to your texts."));
   } else {
     const nx = nextAction();
     row.push(wrap(nx.icon, nx.label, { tag: nx.href ? "a" : "button", attrs: nx.href ? `href="${nx.href}"` : nx.attrs }, nx.tip, true));
@@ -6646,15 +6765,16 @@ function renderResults(r) {
              the line under the keys gives the average of them all. */
           const tip = [k.ms ? `${k.ms} ms` : "", k.missed ? `missed ${k.missed} of ${k.n}` : `${k.n} typed, none missed`].filter(Boolean).join(", ");
           return `<span class="results__weakkey" data-tip="'${name}': ${tip}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
-        }).join("")}</div>${slowKeyboardHtml(weak, drawnLayout(prefs, runLayout()))}<p class="results__weakavg">Your keys averaged ${slowKeys.meanMs} ms in this run, not counting pauses over ${KEY_PAUSE_MS / 1000} seconds.</p></div></div>` : "";
+        }).join("")}</div>${slowKeyboardHtml(weak, drawnLayout(prefs, runLayout()))}<p class="results__weakavg">Your keys averaged <b class="results__fig">${slowKeys.meanMs} ms</b> in this run, not counting pauses over ${KEY_PAUSE_MS / 1000} seconds.</p></div></div>` : "";
   /* Coaching (release 408): up to three items from this run's saved
-     record and its own keys, none for a failed, unsaved, short or
-     lesson run, nor with the switch off. */
+     record and its own keys, none for a failed or unsaved run, nor with
+     the switch off; a short or lesson run has only its place in the week's
+     plan, when it is one of its steps. */
   let coachItems = [];
   try {
-    const rec = earnedOk && r._sessionId && state.mode !== "lesson" && resultPrefs().coachCard !== false
+    const rec = earnedOk && r._sessionId && resultPrefs().coachCard !== false
       ? ((getActive() || profile || {}).sessions || []).find((x) => x && x.id === r._sessionId) : null;
-    if (rec) coachItems = runCoaching(rec, getActive() || profile, { unit: unitNow, runKeys: weak.map((k) => ({ k: k.ch, ms: k.ms, n: k.n, missed: k.missed })) });
+    if (rec) coachItems = runCoaching(rec, getActive() || profile, { now: Date.now(), unit: unitNow, runKeys: weak.map((k) => ({ k: k.ch, ms: k.ms, n: k.n, missed: k.missed })) });
   } catch { coachItems = []; }
   /* XP in Earned (the owner, December 12, 2026): a rise is its tally
      above; any other outcome is one row, a short figure with the words
@@ -6726,7 +6846,7 @@ function renderResults(r) {
     <div class="results__head"></div>
     ${teasingOn ? `<p class="results__note results__tease" id="tt-tease" hidden></p>` : ""}
     ${glarsesOn ? `<p class="results__note results__glarses" id="tt-glarses">The results are hidden: Results in the console is on. Open your browser's console to read them, or turn it off in Settings, under After a run.</p>` : ""}
-    ${quoteBestLine ? `<p class="results__note" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${htmlEscape(quoteBestLine)}</p>` : ""}
+    ${quoteBestLine ? `<p class="results__note results__bestline" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${bestChipHtml(quoteBestLine)}</p>` : ""}
     ${riddleLine ? `<p class="results__note" id="tt-riddle-answer">${htmlEscape(riddleLine)}</p>` : ""}
     ${goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""}
     ${r._missionLine && !r.failed && !r._notSaved ? `<p class="results__note results__mission" id="tt-mission-note"><a href="/you/missions/">${htmlEscape(r._missionLine)}</a>${r._missionCoins > 0 ? ` ${coinFigure(r._missionCoins)}` : ""}</p>` : ""}
@@ -6738,9 +6858,9 @@ function renderResults(r) {
     ${r._endurance ? endurance.cardHtml(r._endurance, r._sessionId) : ""}
     ${r._dictation ? dictation.cardHtml(r._dictation) : ""}
     ${r._puzzle ? puzzle.cardHtml(r._puzzle) : ""}
-    ${state.lessonId ? `<p class="results__note" id="tt-lesson-advice">${htmlEscape(lessonAdvice(r))}</p>` : ""}
-    ${r._drill ? `<p class="results__challenge ${r._drill.done ? "results__challenge--pass" : "results__challenge--fail"}">${r._drill.done ? ICONS.check + "Drill done" : ICONS.x + "Drill not done yet: " + htmlEscape((r._drill.reasons || []).join("; "))}</p>` : ""}
-    ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape(inUnit((r._challenge.reasons || []).join("; "), unitNow))}</p>` : ""}
+    ${state.lessonId ? lessonVerdictHtml(r) : ""}
+    ${r._drill ? verdictHtml(r._drill.done, r._drill.done ? "Drill done" : "Drill not done yet", r._drill.done ? "" : (r._drill.reasons || []).join("; ")) : ""}
+    ${r._challenge ? verdictHtml(r._challenge.passed, r._challenge.passed ? "Challenge cleared" : "Challenge missed", r._challenge.passed ? r._challenge.name : inUnit((r._challenge.reasons || []).join("; "), unitNow)) : ""}
     ${partsHtml({
       actions: row,
       afterActions: `${r._assembly ? `<p class="results__assembly" id="tt-assembly">Idea or problem? <a href="/board/">Feedback</a></p>` : ""}
@@ -6798,7 +6918,7 @@ function renderResults(r) {
     const share = mathRun.answered ? Math.round((mathRun.right / mathRun.answered) * 100) : 0;
     resultsEl._card.measures.speed = { value: cardNumber(mathRun.ppm), label: "problems a minute" };
     resultsEl._card.measures.accuracy = { value: `${share}%`, label: "answers right" };
-    resultsEl._card.metaHtml = `<p class="results__meta" id="tt-math-typing">Typed at ${htmlEscape(cardSpeed(r.wpm, r._wpmExact))} ${htmlEscape(unitNow)}, with ${htmlEscape(shownAccuracy(r.accuracy, showDecimals(prefs)))}% of keys right.</p>`;
+    resultsEl._card.metaHtml = `<p class="results__meta" id="tt-math-typing">Typed at <b class="results__fig">${htmlEscape(cardSpeed(r.wpm, r._wpmExact))} ${htmlEscape(unitNow)}</b>, with <b class="results__fig">${htmlEscape(shownAccuracy(r.accuracy, showDecimals(prefs)))}%</b> of keys right.</p>`;
   }
   /* Who typed it, and what the run added to the purse (the card's first
      line, and the line under its numbers); both are nodes that
@@ -7167,7 +7287,11 @@ function paintPercentile(r) {
     .then((m) => m.percentileLine({ board: ranked ? ranked.board : null, run, wpm: r.wpm }))
     .then((line) => {
       if (!line || resultsEl._card !== card || resultsEl.hidden) return;
-      addLate(card, `<p class="results__meta results__rank" id="tt-percentile">${htmlEscape(line)}</p>`, "percentile");
+      /* The share in bold, beside a rising line (owner, December 12,
+         2026: "fancier/prettier yet still subtle"); the words are
+         unchanged. */
+      const lineHtml = htmlEscape(line).replace(/(\d+%|everyone)/, '<strong class="results__rank-fig">$1</strong>');
+      addLate(card, `<p class="results__meta results__rank" id="tt-percentile"><span class="results__rank-mark" aria-hidden="true">${icon("trending-up")}</span><span>${lineHtml}</span></p>`, "percentile");
     })
     .catch(() => {});
 }
@@ -7405,6 +7529,20 @@ function lessonAdvice(r) {
   if (miss.includes("wpm")) { const [v, m] = speedBelow(exactWpm(r), rule.wpm, unitNow); return `Speed was ${v}. Keep your accuracy and aim for ${m}.`; }
   return "This run is not counted as a pass.";
 }
+/* The lesson's line as a badge, as a challenge's and a drill's verdict
+   are (release 470s; the owner, December 12, 2026): its first sentence
+   in bold beside a mark, the rest under it. A pass has the green check.
+   A run short of the rule has a plain target, not a red cross: the line
+   says what to aim for, and a learner is not marked wrong. The words
+   and the id are the same, with the space between the sentences kept,
+   so the line reads and is read aloud as before. */
+function lessonVerdictHtml(r) {
+  const text = lessonAdvice(r);
+  const cut = text.indexOf(". ");
+  const head = cut < 0 ? text : text.slice(0, cut + 1), rest = cut < 0 ? "" : text.slice(cut + 2);
+  const pass = !!r.lessonPassed;
+  return `<p class="results__note results__challenge ${pass ? "results__challenge--pass" : "results__challenge--aim"}" id="tt-lesson-advice"><span class="results__challenge-mark" aria-hidden="true">${pass ? RESULT_ICONS.check : icon("target")}</span><span class="results__challenge-text"><strong class="results__challenge-word">${htmlEscape(head)}</strong>${rest ? ` <span class="results__challenge-name">${htmlEscape(rest)}</span>` : ""}</span></p>`;
+}
 function shiftLineFor(r) {
   const n = Number(r && r.shiftJudged) || 0;
   if (!n) return "";
@@ -7516,6 +7654,14 @@ function practiceTextFrom(list) {
    "2.47 wpm faster than your old best, 68.00 wpm", in the person's unit. The gain is the run's exact
    speed less the old best, the tenth the record keeps, rounded once as
    every speed is (release 257). Empty for a first best. */
+/* That line drawn: the gain in bold after a small rising line, the old
+   best quieter (the owner, December 12, 2026: "fancier/prettier yet
+   still subtle"). The words are bestGainText's, unchanged. */
+function gainHtml(text) {
+  const m = /^(.+?) (faster) (than your old best, .+)$/.exec(String(text));
+  if (!m) return htmlEscape(text);
+  return `<span class="results__gain-mark" aria-hidden="true">${icon("trending-up")}</span><strong class="results__gain-fig">${htmlEscape(m[1])}</strong> ${m[2]} <span class="results__gain-old">${htmlEscape(m[3])}</span>`;
+}
 function bestGainText(r, meta) {
   const prev = Number(meta.prevBest);
   if (!(prev > 0)) return "";
@@ -7542,6 +7688,16 @@ function recentRunsOfTest(r, meta) {
     if (runs.length >= USUAL_RUNS) break;
   }
   return runs;
+}
+/* "Your best here: 72. Usual: 64." drawn as two soft chips, each
+   figure in bold; the words, colons and stops are all still there, the
+   stops and colons hidden from sight only (owner, December 12, 2026). */
+function usualHtml(text) {
+  return String(text).split(/(?<=\.)\s+/).map((part) => {
+    const m = /^(.*?)(:)\s*(.+?)(\.)$/.exec(part);
+    if (!m) return `<span class="results__chip">${htmlEscape(part)}</span>`;
+    return `<span class="results__chip"><span class="results__chip-k">${htmlEscape(m[1])}</span><span class="visually-hidden">:</span> <b class="results__chip-v">${htmlEscape(m[3])}</b><span class="visually-hidden">.</span></span>`;
+  }).join(" ");
 }
 function bestUsualLine(r, meta) {
   const prev = Number(meta.prevBest);
@@ -10111,6 +10267,9 @@ if (readBtn) {
     if (readCtl || readOpening) { readToken++; closeRead({ focus: true }); }
     else openRead();
   });
+  /* From here this listener answers; the button's own onclick (the
+     test bar) keeps a press made before it, for the first boot below. */
+  window.ttReadReady = true;
 }
 /* Escape while reading switches back to the text. */
 document.addEventListener("keydown", (e) => {
@@ -10354,4 +10513,10 @@ puzzle = createPuzzle({ params, state, blocked: () => !!(ranked || rankedParam |
 dictation = createDictation({ params, state, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId), esc: htmlEscape });
 endurance = createEndurance({ params, state, restart: () => boot(), updateActive, getActive, speedText: (w) => sp(w), speedValue: (w) => spv(w), esc: htmlEscape });
 takeKeptMath();
-boot();
+/* Read pressed while the page was still loading (the test bar keeps the
+   press): it opens once the first text is set up. */
+boot().then(() => {
+  if (!window.ttReadAsked) return;
+  window.ttReadAsked = false;
+  openRead();
+});

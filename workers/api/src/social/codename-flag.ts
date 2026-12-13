@@ -52,7 +52,7 @@ export async function putFlag(request: Request, env: Env, ctx: ExecutionContext)
         `SELECT EXISTS (SELECT 1 FROM trade_purses WHERE user_id = ?1) AS purse,
                 EXISTS (SELECT 1 FROM trade_holdings WHERE user_id = ?1 AND item = ?2) AS held`,
       ).bind(user.id, FLAG_PREFIX + flag).first<{ purse: number; held: number }>();
-      if (r && r.purse && !r.held) throw new HttpError(409, "not_owned", "That flag is not yours yet. Buy it in the Supply Depot first.");
+      if (r && r.purse && !r.held) throw new HttpError(409, "not_owned", "That flag is not yours yet. Buy it in the Shop first.");
     }
     await env.DB.prepare(`UPDATE users SET flag = ? WHERE id = ?`).bind(flag, user.id).run();
   } catch (e) {

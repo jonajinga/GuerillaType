@@ -13,11 +13,11 @@
         answer can be read before it is typed, the screen reader is kept
         out of the text and the input is described by the riddle, and
         no key hint gives the next letter away.
-     D. The answer typed in lower case ends the run: the card shows the
-        riddle in full and the answer as the book prints it, names the
-        book, keeps the run as a riddle (assisted) and sets a best.
+     D. The answer typed in lower case ends the run: the card adds no
+        riddle block (release 457), and the run is kept as a riddle
+        (assisted) with a best.
      E. A wrong key is counted; Show the word shows the answer's word,
-        the card counts it, and the run sets no best.
+        the card says only that, and the run sets no best.
      F. At a phone's width (390 px) nothing is wider than the screen.
      G. The list, /riddles/ (release 215), at 1440 and 390 px: every
         riddle a row that types it, its book named, its answer hidden
@@ -31,7 +31,7 @@
 import fs from "node:fs";
 import { build, OUT, RIVERS, RIVERS_FILE, typedAnswer } from "./import-riddles.mjs";
 import { riddleRound } from "../src/assets/js/puzzles/kinds.js";
-import { counter, openBrowser, ready, typeRun, card, session, overflow } from "./lib/puzzle-gate.mjs";
+import { counter, openBrowser, ready, typeRun, quietCard, session, overflow } from "./lib/puzzle-gate.mjs";
 import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 const B = process.env.BASE_URL || "";
@@ -105,10 +105,8 @@ if (B) {
   let early = [];
   await typeRun(p, { pace: 90, lower: true, onKey: async (c) => { const v = await seen(p); const bad = v.filter((k) => k > c + 1); if (bad.length) early.push(...bad); } });
   chk(!early.length, "at no key was a letter shown before it was typed", early.slice(0, 5).join());
-  const c = await card(p);
-  chk(c.kind === "riddle" && c.notes[0] === item.text && c.notes.includes(`The answer: ${item.answer}`), "the card shows the riddle in full and the answer as printed", c.notes.join(" | "));
-  chk(/public domain in the United States/.test(c.credit) && /gutenberg\.org\/ebooks\//.test(c.creditLink), "and names the book and its rights", c.credit);
-  chk(c.notes.some((t) => /^Your first best for riddles: \d+\.\d{2} wpm\.$/.test(t)), "the first answer sets a best", c.notes.join(" | "));
+  const c = await quietCard(p);
+  chk(!c.block, "the card adds no riddle block: no answer line, best line or credit (release 457)", JSON.stringify(c));
   const s1 = await session(p);
   chk(s1.mode === "riddle" && s1.rule === "assisted" && s1.bests["riddle:assisted"], "the run is kept as a riddle, assisted, with its best under those rules", JSON.stringify(s1));
   chk((await p.evaluate(() => document.getElementById("tt-text").getAttribute("aria-hidden"))) === null, "the answer is shown and read once the run ends");
@@ -128,10 +126,10 @@ if (B) {
     await p.waitForTimeout(80);
     chk((await seen(p)).includes(0) && (await p.textContent("#tt-puzzle-status")) === "The word is shown. The card will count it.", "Ctrl Enter shows the word, and says the card will count it");
     await typeRun(p, { pace: 90, lower: true });
-    const c2 = await card(p);
+    const c2 = await quietCard(p);
     const s2 = await session(p);
     chk(s2.errors >= 1, "the wrong key is counted", JSON.stringify(s2));
-    chk(c2.notes.includes("1 word was shown to you, so this run sets no best.") && !s2.bests["riddle:assisted"], "the card counts the word shown, and the run sets no best", c2.notes.join(" | "));
+    chk(c2.block && !c2.title && !c2.credit && JSON.stringify(c2.notes) === JSON.stringify(["1 word was shown to you, so this run sets no best."]) && !s2.bests["riddle:assisted"], "the card counts the word shown, and the run sets no best", c2.notes.join(" | "));
     await ctx.close();
   }
 
@@ -144,7 +142,7 @@ if (B) {
     const o1 = await overflow(p);
     chk(!o1.scroll && !o1.wide.length, "the longest riddle fits at 390 px", JSON.stringify(o1));
     await typeRun(p, { lower: true });
-    await card(p);
+    await quietCard(p);
     const o2 = await overflow(p);
     chk(!o2.scroll && !o2.wide.length, "and so does its card", JSON.stringify(o2));
     await ctx.close();
@@ -192,7 +190,7 @@ if (B) {
       await ready(p);
       chk((await p.evaluate(() => window.__tt.target)) === pick.typed && (await p.textContent("#tt-back-link .tt-back-link__label")) === "Back to riddles", "a row's link opens that riddle, with Back to riddles");
       await typeRun(p, { pace: 90, lower: true });
-      await card(p);
+      await quietCard(p);
       await p.goto(B + "/riddles/", { waitUntil: "load" });
       await p.waitForTimeout(500);
       chk(!!(await p.$(`.lib-item[data-id="${pick.id}"] .lib-item__mark--done`)), "and once answered to its end, its row has the check");

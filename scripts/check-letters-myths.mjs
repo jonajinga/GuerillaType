@@ -349,8 +349,8 @@ if (B) {
   }
   {
     const { ctx, p } = await page();
-    await p.goto(B + "/menu/library/", { waitUntil: "load" });
-    chk(!!(await p.$('a[href="/correspondence/"]')) && !!(await p.$('a[href="/myths/"]')), "the Library's page links both lists");
+    await p.goto(B + "/menu/library/all/", { waitUntil: "load" });
+    chk(!!(await p.$('a[href="/correspondence/"]')) && !!(await p.$('a[href="/myths/"]')), "Everything in Library links both lists");
     const lists = await Promise.all(["/data/correspondence-list.json", "/data/myths-list.json"].map((u) => p.evaluate((x) => fetch(x).then((r) => r.json()), u)));
     chk(lists[0].map((x) => x.id).join() === L.meta.ids.join() && lists[1].map((x) => x.id).join() === M.meta.ids.join(), "the search's lists name every letter and myth");
     await ctx.close();

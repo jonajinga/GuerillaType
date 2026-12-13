@@ -4,7 +4,7 @@ A kit is an outfit saved with a name, so that you can wear it again with one pre
 
 ### How to save a kit
 
-1. Open [Your cache](/you/cache/) and wear what you want in the outfit.
+1. Open [Your items](/you/items/) and wear what you want in the outfit.
 2. Under Kits, type a name in **Name this outfit**.
 3. Press **Save as a kit**.
 

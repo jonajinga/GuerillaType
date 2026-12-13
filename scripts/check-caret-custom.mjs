@@ -34,7 +34,7 @@ p.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 140)));
 
 /* The sample's id is generated per browser profile, so discover the
    link rather than hard-coding an id that dies on the next profile. */
-await p.goto(`${B}/custom/`, { waitUntil: "networkidle" });
+await p.goto(`${B}/texts/`, { waitUntil: "networkidle" });
 await p.waitForTimeout(1500);
 /* Since release 191 (the owner's answer F12) a first visit is offered
    the sample without storing it: its Type button keeps it and opens it

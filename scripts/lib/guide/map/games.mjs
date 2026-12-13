@@ -36,7 +36,7 @@ export default {
         open: [{ label: "Open Boss Battle", href: "/practice/boss/" }] },
       { slug: "punctuation-storm", title: "Punctuation Storm",
         summary: "How to clear falling fragments of punctuation, the three modes, shields, and how a round is scored.",
-        asks: ["punctuation storm", "practice punctuation game", "falling punctuation", "code fragments game", "shields", "skip punctuation in games"],
+        asks: ["punctuation storm", "practice punctuation game", "falling punctuation", "code fragments game", "shields", "skip punctuation in games", "type brackets and quotation marks in a game"],
         covers: ["game:storm", "page:/practice/storm/"],
         also: ["games", "game-bests", "punctuation-and-numbers", "typing-golf"],
         open: [{ label: "Open Punctuation Storm", href: "/practice/storm/" }] },
@@ -68,7 +68,7 @@ export default {
     { title: "Around the games", articles: [
       { slug: "why-games", title: "Why games",
         summary: "What each game trains, why the games bring back your missed words, and how to suggest a game.",
-        asks: ["why play games", "are games good practice", "what does each game train", "suggest a game", "games and missed words"],
+        asks: ["why play games", "are games good practice", "what does each game train", "suggest a game", "games and missed words", "ask for a game I would like to see"],
         also: ["games", "practice-my-mistakes", "contact-and-suggestions"],
         open: [{ label: "Suggest a game", href: "/contact/?about=game" }] },
       { slug: "game-bests", title: "Game bests",

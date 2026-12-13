@@ -3,7 +3,7 @@
   "page": "/privacy/",
   "final": false,
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 34, "first": 11, "screens": 0.8, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 34, "first": 11, "screens": 0.4, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 60, "first": 16, "screens": 0.8, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 60, "first": 16, "screens": 0.4, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 }
   }
 }

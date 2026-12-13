@@ -39,5 +39,5 @@ The picture is left off when you print, and when your system uses a high contras
 
 | Setting | What it does | Choices |
 |---|---|---|
-| **[Ask the guide button](/settings/look/#pref-helpButton)** | The round button with the gorilla at the bottom right of every page, which opens Ask the guide. Off, the button is gone. Told in [Ask the guide](/guide/ask-the-guide/). | On or off. Starts on. |
+| **[Ask the guide button](/settings/look/#pref-helpButton)** | The question mark in the header of every page, which opens Ask the guide. Off, the button is gone. Told in [Ask the guide](/guide/ask-the-guide/). | On or off. Starts on. |
 {% endif %}

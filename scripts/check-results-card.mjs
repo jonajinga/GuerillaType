@@ -384,8 +384,8 @@ for (const size of [
   chk(ach.names.length <= held1.length, `C. ${size.name}: no more lines than achievements this profile holds`, `${ach.names.length} of ${held1.length}`);
   /* The line's link opens More about this run at Earned and moves focus
      to its heading. */
-  const closedAtFirst = await p.evaluate(() => [...document.querySelectorAll(".results__section")].every((s) => s.open === (s.dataset.section === "coaching")));
-  chk(closedAtFirst, `C. ${size.name}: with no choice remembered, every section starts closed but Coaching (release 408)`, closedAtFirst);
+  const closedAtFirst = await p.evaluate(() => [...document.querySelectorAll(".results__section")].every((s) => s.open === false));
+  chk(closedAtFirst, `C. ${size.name}: with no choice remembered, every section starts closed, Coaching too (release 450)`, closedAtFirst);
   const control = await p.evaluate(() => { const b = document.querySelector(".results__earned-link"); const d = b && document.getElementById(b.getAttribute("aria-describedby")); return { tag: b && b.tagName, text: b && b.getAttribute("aria-label"), line: [...b.querySelectorAll(".results__fig")].map((f) => f.getAttribute("data-tip")).join(" | "), hint: d ? d.textContent.trim() : "", links: document.querySelectorAll(".results__earned-box a").length }; });
   chk(control.tag === "BUTTON" && /^Earned .+\.$/.test(control.text) && control.line.length > 0 && control.line.split(" | ").every((tip) => control.text.includes(tip.split(" ")[0])) && /what each was for/i.test(control.hint) && control.links === 0, `C. ${size.name}: the earned line is the button that opens Earned, described by a hidden sentence`, JSON.stringify(control));
   /* December 9, 2026 (the owner): only the figure pointed at is underlined, never all of them at once; on the keyboard the line's focus ring shows and its figures show their underline. */
@@ -941,7 +941,7 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
    and under the fireworks, neither starting the other over (the owner,
    December 5, 2026). A slow run, then a quicker one that beats it, with
    the effect worn and the fireworks allowed under the browser's driver. */
-console.log("\nP. the personal best's own line, and the Depot effect");
+console.log("\nP. the personal best's own line, and the Shop effect");
 for (const [w, theme] of [[320, "light"], [360, "light"], [390, "light"], [390, "dark"], [768, "light"], [1280, "light"], [1280, "dark"], [1440, "light"]]) {
   const phone = w < 640;
   const tag = `${w}px ${theme}`;
