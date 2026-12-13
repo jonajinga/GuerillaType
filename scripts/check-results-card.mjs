@@ -662,7 +662,7 @@ for (const size of [
   const pinned = await firstAction(`/practice/?mode=quote&qid=${encodeURIComponent(qid)}`);
   chk(pinned && pinned.label === "Next quote" && /mode=quote&quote=random/.test(pinned.href || ""), "I. a quote opened from its page links to a fresh one, not the same again", JSON.stringify(pinned));
   const dr = await firstAction("/practice/?mode=words&words=10&drill=home-row");
-  chk(dr && dr.label === "Drill again", "I. a drill's is Drill again", JSON.stringify(dr));
+  chk(dr && dr.label === "Next drill" && dr.repeats === 1, "I. a finished drill's is Next drill, with Drill again beside it", JSON.stringify(dr));
   const le = await firstAction("/practice/?lesson=1");
   chk(le && (le.label === "New words" || (le.label === "Repeat" && le.repeats === 1)), "I. a lesson's is New words (or Repeat, alone, for a lesson that sets its text)", JSON.stringify(le));
   const w = await firstAction("/practice/?mode=words&words=10");
