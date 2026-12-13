@@ -46,3 +46,45 @@
 .about-gift svg{width:18px;height:18px;flex:none;margin-top:.25em}
 .about-start{margin:0;padding:var(--space-2) 0 var(--space-8)}
 .about-start .btn{min-width:14rem}
+
+/* ---- The comparison (src/compare.njk, src/compare-site.njk, and the
+   small table on the About page; plans/compare.md). A table of plain
+   words: each cell is an answer in bold and, where it helps, one short
+   line under it. The whole comparison is wider than a phone, so it
+   scrolls sideways in its own box; the page never does. This site's
+   column is tinted, not colored, and no answer is marked good or bad. */
+.cmp-scroll{overflow-x:auto;border:1px solid var(--sep);border-radius:12px;background:var(--bg-0)}
+.cmp-scroll:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.cmp-table{border-collapse:collapse;width:100%;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-1)}
+.cmp-table th,.cmp-table td{padding:var(--space-3);text-align:left;vertical-align:top;border-bottom:1px solid var(--sep)}
+.cmp-table thead th{font-weight:var(--fw-semibold);color:var(--fg-0);vertical-align:bottom}
+.cmp-table tbody th[scope="row"]{font-weight:var(--fw-medium, 500);color:var(--fg-0)}
+.cmp-table td strong{display:block;color:var(--fg-0);font-weight:var(--fw-semibold)}
+.cmp-table td span{display:block;margin-top:2px}
+.cmp-table .cmp-ours,.cmp-table tr.cmp-ours > *{background:var(--bg-1)}
+.cmp-table .cmp-unknown strong{color:var(--fg-2);font-weight:var(--fw-regular, 400)}
+.cmp-group th{padding-top:var(--space-5);font-size:var(--fs-150);font-weight:var(--fw-semibold);letter-spacing:.02em;color:var(--fg-2);background:var(--bg-0)}
+.cmp-table tbody:last-child tr:last-child > *{border-bottom:0}
+.cmp-table--all{min-width:120rem}
+.cmp-table--all th[scope="row"],.cmp-table--all thead td{position:sticky;left:0;z-index:1;background:var(--bg-0);min-width:9rem;max-width:11rem}
+.cmp-table--all td,.cmp-table--all thead th{min-width:9.5rem}
+.cmp-table--two th[scope="row"]{width:28%}
+.cmp-table--two td{width:36%}
+.cmp-sites{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:0 var(--space-5)}
+.cmp-well{margin:0;padding-left:1.25rem;max-width:40rem;font-size:var(--fs-400);line-height:1.6;color:var(--fg-1)}
+.cmp-fix{margin-top:var(--space-4)}
+/* The small table on the About page: a site to a row, four answers. */
+.cmp-table--short{max-width:40rem;margin-top:var(--space-4)}
+.cmp-table--short th,.cmp-table--short td{padding:var(--space-2) var(--space-1)}
+.cmp-table--short thead th,.cmp-table--short td{text-align:center;white-space:nowrap}
+.cmp-table--short tbody th{white-space:nowrap}
+.cmp-mark{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;color:var(--fg-0)}
+.cmp-mark svg{width:18px;height:18px}
+.cmp-mark--no,.cmp-mark--unknown{color:var(--fg-2)}
+.cmp-mark--partly{font-size:var(--fs-150)}
+.cmp-key{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-4);margin-top:var(--space-3)!important;font-family:var(--font-sans);font-size:var(--fs-150)!important;color:var(--fg-2)!important}
+.cmp-key span{white-space:nowrap}
+@media (max-width:767.98px){
+  .cmp-table--two{font-size:var(--fs-150)}
+  .cmp-table--two th,.cmp-table--two td{padding:var(--space-2)}
+}

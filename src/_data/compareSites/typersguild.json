@@ -1,0 +1,161 @@
+{
+  "name": "Typersguild",
+  "url": "https://typersguild.com/",
+  "checked": "2026-12-13",
+  "rows": {
+    "free": {
+      "mark": "partly",
+      "text": "A free plan covers public books, Wikipedia, themes, and sounds.",
+      "source": "https://typersguild.com/pricing"
+    },
+    "paid_plan": {
+      "mark": "yes",
+      "text": "Premium adds books, file upload, cloud sync, and custom themes.",
+      "source": "https://typersguild.com/pricing"
+    },
+    "ads": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "account_needed": {
+      "mark": "unknown",
+      "text": "",
+      "source": "https://typersguild.com/faq"
+    },
+    "signin_methods": {
+      "mark": "yes",
+      "text": "Google, Discord, and Twitter.",
+      "source": "https://typersguild.com/faq"
+    },
+    "lessons": {
+      "mark": "no",
+      "text": "",
+      "source": "https://typersguild.com/about"
+    },
+    "adaptive": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "timed_tests": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "word_tests": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "quotes": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "punct_numbers": {
+      "mark": "partly",
+      "text": "Settings can skip symbols and numbers.",
+      "source": "https://typersguild.com/settings"
+    },
+    "books": {
+      "mark": "yes",
+      "text": "More than 100 public-domain classics.",
+      "source": "https://typersguild.com/about"
+    },
+    "own_text": {
+      "mark": "partly",
+      "text": "Premium can upload EPUB and TXT files or paste text.",
+      "source": "https://typersguild.com/type-your-own-book"
+    },
+    "code": {
+      "mark": "no",
+      "text": "The site says it is not for code practice.",
+      "source": "https://typersguild.com/about"
+    },
+    "games": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "live_races": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "duels": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "leaderboards": {
+      "mark": "yes",
+      "text": "Top 25 by XP.",
+      "source": "https://typersguild.com/leaderboard"
+    },
+    "stats_history": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "key_stats": {
+      "mark": "partly",
+      "text": "Analysis of the letter pairs that slow you down.",
+      "source": "https://typersguild.com/"
+    },
+    "export": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "layouts": {
+      "mark": "yes",
+      "text": "13 layouts, including Dvorak and Colemak.",
+      "source": "https://typersguild.com/settings"
+    },
+    "languages": {
+      "mark": "partly",
+      "text": "Wikipedia articles in 8 languages.",
+      "source": "https://typersguild.com/wiki"
+    },
+    "themes": {
+      "mark": "yes",
+      "text": "29 presets. Premium adds custom themes.",
+      "source": "https://typersguild.com/themes"
+    },
+    "sounds": {
+      "mark": "yes",
+      "text": "12 switch sounds and 8 ambient sounds.",
+      "source": "https://typersguild.com/themes"
+    },
+    "offline": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "mobile": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "open_source": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "classes": {
+      "mark": "partly",
+      "text": "A Business plan for teams and schools.",
+      "source": "https://typersguild.com/pricing"
+    },
+    "privacy_notes": {
+      "mark": "yes",
+      "text": "Collects email, name, speed, accuracy, and typed content. Says it never sells data.",
+      "source": "https://typersguild.com/privacy-policy"
+    }
+  },
+  "strengths": [
+    "Types whole classic books, with more than 100 public-domain titles.",
+    "13 keyboard layouts, 12 switch sounds, and ambient sounds."
+  ]
+}

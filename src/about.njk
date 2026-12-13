@@ -85,6 +85,37 @@ permalink: "/about/"
     </div>
   </section>
 
+  {#- The small comparison (the owner, December 13, 2026): four plain
+      rows for each site, from the same cells as the whole comparison at
+      /compare/. A mark is an icon with its word for a screen reader, and
+      the line under the table says what each icon means. -#}
+  {%- set CMP_WORD = { yes: "Yes", no: "No", partly: "Partly", unknown: "Not checked" } %}
+  {%- set CMP_ICON = { yes: "check", no: "minus", unknown: "circle-help" } %}
+  {%- macro mark(m) %}{% if m == "partly" %}<span class="cmp-mark cmp-mark--partly">Partly</span>{% else %}<span class="cmp-mark cmp-mark--{{ m }}">{% inlineSvg CMP_ICON[m] %}<span class="visually-hidden">{{ CMP_WORD[m] }}</span></span>{% endif %}{% endmacro %}
+  <section class="about-plain" aria-labelledby="about-compare">
+    <h2 class="about-place__name" id="about-compare">Beside other typing sites</h2>
+    <div data-calm-content>
+      <p>Four things, checked on each site itself on {{ compareSites[compare.order[0]].checked | readableDate }}. Several of these sites do things this one does not.</p>
+      <table class="cmp-table cmp-table--short">
+        <thead><tr><td></td>{% for col in compare.short %}<th scope="col">{{ col[1] }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          <tr class="cmp-ours"><th scope="row">GuerillaType</th>{% for col in compare.short %}<td>{{ mark("yes") }}</td>{% endfor %}</tr>
+          {%- for slug in compare.order %}{% set s = compareSites[slug] %}
+          <tr><th scope="row">{{ s.name }}</th>
+            {%- for col in compare.short %}{% set c = s.rows[col[0]] %}{% set m = c.mark if c else "unknown" %}
+            {#- The last column asks for no ads, so the ads cell is turned round. -#}
+            {%- if col[0] == "ads" %}{% set m = "no" if m == "yes" else ("yes" if m == "no" else m) %}{% endif %}
+            <td>{{ mark(m) }}</td>
+            {%- endfor %}
+          </tr>
+          {%- endfor %}
+        </tbody>
+      </table>
+      <p class="cmp-key"><span>{{ mark("yes") }} Yes</span> <span>{{ mark("no") }} No</span> <span>{{ mark("unknown") }} Not checked</span> <span>Partly: in part, or with a paid plan</span></p>
+    </div>
+    <p class="about-place__go"><a class="about-go" href="/compare/">See the whole comparison{% inlineSvg "chevron-right" %}</a></p>
+  </section>
+
   <section class="about-plain" aria-labelledby="about-promise">
     <h2 class="about-place__name" id="about-promise">What I promise</h2>
     <ul class="about-promises" data-calm-content>

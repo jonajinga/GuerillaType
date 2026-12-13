@@ -505,6 +505,8 @@ const PAGE_CSS_RULES = [
   [/^\/r\/$/, "share"],
   [/^\/(privacy|terms|sitemap|why-contribute)\/$/, "site"],
   [/^\/about\/$/, "about"],
+  // The comparison and a site's own page (plans/compare.md) share the About page's sheet.
+  [/^\/compare\/([a-z0-9-]+\/)?$/, "about"],
   [/^\/(search|offline)\/$/, ""],
 ];
 export function pageCssFor(url) {

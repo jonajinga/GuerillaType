@@ -48,9 +48,13 @@ export const GROUPS = [
   { id: "look", label: "Look and sound", rows: [ ["themes", "Themes"], ["sounds", "Sounds"] ] },
   { id: "runs", label: "Where it runs", rows: [ ["offline", "Offline, or installed as an app"], ["mobile", "On a phone"] ] },
   { id: "open", label: "Openness and privacy", rows: [
-    ["open_source", "Open source"], ["trackers", "Other parties' scripts"], ["privacy_notes", "What it collects"] ] },
+    ["open_source", "Open source"], ["privacy_notes", "What it collects"] ] },
   { id: "schools", label: "Schools", rows: [ ["classes", "Classes and teachers"] ] },
 ];
+
+/* The sites, in the order the tables list them: the four the owner named
+   first, then the rest by name. Each is a file in compareSites/. */
+export const ORDER = ["monkeytype", "typegg", "typersguild", "typelit", "10fastfingers", "keybr", "ratatype", "typeracer", "typingclub", "typingcom"];
 
 /* The About page's small table: four plain rows a reader can check. */
 export const SHORT = [["lessons", "Lessons"], ["books", "Books"], ["own_text", "Your texts"], ["ads", "No ads"]];
@@ -94,9 +98,11 @@ export default async function () {
     offline: { value: "Yes", note: "It can be installed, and what you have opened works offline." },
     mobile: { value: "Yes", note: "The site works on a phone; there is no app in a store." },
     open_source: { value: "Yes", note: "The source is public, and the site's own words are in the public domain." },
-    trackers: { value: "One", note: "Umami counts visits without cookies. No ad or social scripts." },
-    privacy_notes: { value: "Pages opened and how runs went", note: "Never what you typed. A switch in Settings turns the count off." },
+    privacy_notes: { value: "Pages opened and how runs went", note: "Never what you typed, and with no cookies. A switch in Settings turns the count off." },
     classes: ACCOUNTS ? { value: "Yes", note: "Classes and families, with a progress link." } : { value: "No", note: "" },
   };
-  return { groups: GROUPS, short: SHORT, ours, accounts: ACCOUNTS };
+  /* A mark for each of this site's cells, as the other sites' cells have:
+     "No" answers no, "None" too; everything else is yes. */
+  for (const k of Object.keys(ours)) ours[k].mark = /^(No|None)\b/.test(ours[k].value) ? "no" : "yes";
+  return { groups: GROUPS, short: SHORT, order: ORDER, ours, accounts: ACCOUNTS };
 }

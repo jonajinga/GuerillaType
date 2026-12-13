@@ -1,0 +1,162 @@
+{
+  "name": "TypeLit",
+  "url": "https://www.typelit.io/",
+  "checked": "2026-12-13",
+  "rows": {
+    "free": {
+      "mark": "partly",
+      "text": "The core is free. Premium adds more.",
+      "source": "https://www.typelit.io/faq"
+    },
+    "paid_plan": {
+      "mark": "yes",
+      "text": "Premium adds file import, custom text, effects, themes, backgrounds, and fonts.",
+      "source": "https://www.typelit.io/bring-your-own-books/import"
+    },
+    "ads": {
+      "mark": "no",
+      "text": "",
+      "source": "https://www.typelit.io/"
+    },
+    "account_needed": {
+      "mark": "no",
+      "text": "An account saves your progress across devices.",
+      "source": "https://www.typelit.io/typing-test"
+    },
+    "signin_methods": {
+      "mark": "yes",
+      "text": "Google, Discord, Twitch, Spotify, or an emailed sign-in link.",
+      "source": "https://www.typelit.io/api/auth/signin"
+    },
+    "lessons": {
+      "mark": "no",
+      "text": "",
+      "source": "https://www.typelit.io/faq"
+    },
+    "adaptive": {
+      "mark": "no",
+      "text": "",
+      "source": "https://www.typelit.io/faq"
+    },
+    "timed_tests": {
+      "mark": "yes",
+      "text": "15 seconds, 30 seconds, 1, 2, or 5 minutes, or a full passage.",
+      "source": "https://www.typelit.io/typing-test"
+    },
+    "word_tests": {
+      "mark": "no",
+      "text": "Tests are by time or full passage.",
+      "source": "https://www.typelit.io/typing-test"
+    },
+    "quotes": {
+      "mark": "no",
+      "text": "Tests use passages from classic books.",
+      "source": "https://www.typelit.io/typing-test"
+    },
+    "punct_numbers": {
+      "mark": "partly",
+      "text": "Toggles to ignore capitals and skip punctuation.",
+      "source": "https://www.typelit.io/typing-console/Alice_in_Wonderland/0/11"
+    },
+    "books": {
+      "mark": "yes",
+      "text": "More than 80 public domain books in 9 languages.",
+      "source": "https://www.typelit.io/"
+    },
+    "own_text": {
+      "mark": "partly",
+      "text": "Paste text or import EPUB, PDF, or TXT with Premium.",
+      "source": "https://www.typelit.io/bring-your-own-books/import"
+    },
+    "code": {
+      "mark": "no",
+      "text": "",
+      "source": "https://www.typelit.io/"
+    },
+    "games": {
+      "mark": "no",
+      "text": "",
+      "source": "https://www.typelit.io/"
+    },
+    "live_races": {
+      "mark": "no",
+      "text": "",
+      "source": "https://www.typelit.io/faq"
+    },
+    "duels": {
+      "mark": "no",
+      "text": "",
+      "source": "https://www.typelit.io/"
+    },
+    "leaderboards": {
+      "mark": "no",
+      "text": "",
+      "source": "https://www.typelit.io/faq"
+    },
+    "stats_history": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "key_stats": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "export": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "layouts": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "languages": {
+      "mark": "yes",
+      "text": "9 languages.",
+      "source": "https://www.typelit.io/"
+    },
+    "themes": {
+      "mark": "partly",
+      "text": "Customizable themes need Premium.",
+      "source": "https://www.typelit.io/typing-console/Alice_in_Wonderland/0/11"
+    },
+    "sounds": {
+      "mark": "no",
+      "text": "",
+      "source": "https://www.typelit.io/typing-console/Alice_in_Wonderland/0/11"
+    },
+    "offline": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "mobile": {
+      "mark": "yes",
+      "text": "Works on phones and tablets.",
+      "source": "https://www.typelit.io/typing-test"
+    },
+    "open_source": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "classes": {
+      "mark": "no",
+      "text": "",
+      "source": "https://www.typelit.io/about"
+    },
+    "privacy_notes": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    }
+  },
+  "strengths": [
+    "Lets you type whole classic books, chapter by chapter.",
+    "Offers books in 9 languages.",
+    "Has a free typing test with timed lengths and no account."
+  ]
+}
