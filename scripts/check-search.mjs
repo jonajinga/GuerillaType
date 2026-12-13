@@ -910,7 +910,23 @@ const seedProfile = (p, o) => p.evaluate(async (o) => {
   });
 }, o);
 const order = json("course-order.json");
-const pagesFile = json("search-pages.json").pages;
+const searchData = json("search-pages.json");
+const pagesFile = searchData.pages;
+{
+  /* O. The four places were renamed on December 11, 2026 (Shop, Your
+     items, Your room, Trades): the old names still find them, in the
+     pages' own words and in the table of other words. */
+  const at = (url) => pagesFile.find((x) => x.url === url) || {};
+  const words = (x) => `${x.title || ""} ${x.keywords || ""}`.toLowerCase();
+  const syn = (from, to) => (searchData.synonyms || []).some((s) => s[0] === from && s[1] === to);
+  chk(at("/you/shop/").title === "Shop" && /supply depot/.test(words(at("/you/shop/"))) && /\bdepot\b/.test(words(at("/you/shop/"))) && /\bstore\b/.test(words(at("/you/shop/"))), "O. Shop is found by Supply Depot, depot and store", words(at("/you/shop/")).slice(0, 80));
+  chk(at("/you/items/").title === "Your items" && /your cache/.test(words(at("/you/items/"))) && /inventory/.test(words(at("/you/items/"))), "O. Your items is found by cache, your cache and inventory", words(at("/you/items/")).slice(0, 80));
+  chk(at("/you/room/").title === "Your room" && /your quarters/.test(words(at("/you/room/"))), "O. Your room is found by quarters and your quarters", words(at("/you/room/")).slice(0, 80));
+  const tr = at("/you/trades/");
+  chk(!tr.url || (tr.title === "Trades" && /trading post/.test(words(tr)) && /\btrade\b/.test(words(tr))), "O. Trades, where the build has it, is found by Trading Post and trade", words(tr).slice(0, 80));
+  chk(syn("supply depot", "shop") && syn("depot", "shop") && syn("store", "shop") && syn("cache", "items") && syn("your cache", "your items") && syn("inventory", "your items") && syn("quarters", "room") && syn("your quarters", "your room"), "O. the table of other words has the old names of Shop, Your items and Your room");
+  chk(pagesFile.every((x) => !/^\/you\/(depot|cache|quarters|trading-post)\//.test(x.url)), "O. no search entry opens an old address");
+}
 const lessonName = (id) => (pagesFile.find((x) => x.url === `/practice/?lesson=${id}` && /^(Lesson|Drill|Challenge)$/.test(x.sub || "")) || pagesFile.find((x) => x.url === `/practice/?lesson=${id}`) || {}).title;
 const books = json("library.json");
 const book = books.find((b) => /christmas carol/i.test(b.title) && b.author) || books.find((b) => b.author && /^[a-z0-9-]+$/.test(b.slug));

@@ -23,7 +23,14 @@ export function paintRanks(root = document, profile = getActive()) {
   const none = root.querySelector("[data-ranks-none]");
   if (!card || !none) return null;
   const unit = speedUnit(profile);
-  for (const el of root.querySelectorAll("[data-ranks-wpm]")) el.textContent = `From ${ruleText(Number(el.dataset.ranksWpm), unit)}`;
+  for (const el of root.querySelectorAll("[data-ranks-wpm]")) {
+    /* The speed in bold, so the column reads as a scale (December 12,
+       2026); ruleText gives a number and a unit, nothing to escape. */
+    const b = document.createElement("b");
+    b.className = "ranks-fig";
+    b.textContent = ruleText(Number(el.dataset.ranksWpm), unit);
+    el.replaceChildren("From ", b);
+  }
 
   const tid = profile && mainTrack(profile);
   const cur = tid && profile.skill && profile.skill.tracks && profile.skill.tracks[tid] && profile.skill.tracks[tid].cur;

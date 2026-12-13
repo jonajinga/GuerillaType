@@ -16,28 +16,41 @@
         scene: a door, a roof and a yard from the kind's own drawing, and
         a pole or a staff for the country flag (kinds.js COUNTRY_FLAG).
    Browser (BASE_URL), in the build served there, accounts on or off:
-     B. A place the step does not draw yet (the Tent has no window)
-        says from which step it shows, in its sheet, opened from its row in
-        List view. The inside itself is the house (WQ10, phase 7): the
-        flat room this gate once measured is no longer on the page, so
-        what stands inside is held by check-quarters.mjs (A2 to A4 and K).
+     B. Inside, at every step (and at the first step of every shelter and
+        with every window shape at the last), every thing of every place,
+        placed in rounds so each place holds one of its things at once:
+          (a) it draws: its group is there, its box is not empty, nothing
+              hides it, and some of it is painted;
+          (b) it sits right: inside the scene, over or beside its place's
+              spot, and not covered by another thing, the wall or the
+              desk (hit-tested at a grid of points over its box: where it
+              paints, the top paint is its own or see-through); the
+              trophies, the open book, the lamp, the book stack and your
+              picture are not covered either;
+        a place the step does not draw yet (the Tent has no window) draws
+        nothing there, and its sheet says from which step it shows.
      C. Outside, every kind at every step and every style, every thing of
         the Door, Roof and Yard, and the country flag: the same (a) and
         (b), and the kind's own flag or pennant, the scaffolding and the
         country flag are never covered (the owner: "the birdhouse covers
         my flag"). Every place has its spot in every scene and its thing
         drawn there (release 261), the country flag on its pole or staff.
-     D. Each thing alone outside, at the last step: (c) a thing that moves moves
+     D. Each thing alone, at the last step: (c) a thing that moves moves
         (two pictures of its box 600 ms apart differ) and stands still
         with reduced motion; (d) it draws in light and in dark, about as
         much of it in each.
      E. The note that something was placed is said to a screen reader
-        (politely) and shown as a toast with the scene, not above it; an
-        outside place's choices open beside its spot and stay inside the
-        scene at every width from 640 to 1600 px. Dropped (December 9, 2026):
-        the same for the inside's places, which were the SVG grid's spots;
-        the room on its canvas has none, and a place's choices open from
-        its row in List view as a sheet.
+        (politely) and shown as a toast with the scene, not above it; a
+        place's choices open beside its spot and stay inside the scene at
+        every width from 640 to 1600 px.
+     F. The Art place (release 253): at every step and kind above, a
+        painting hangs in its frame in its spot from the Hut, drawn,
+        uncovered and covering nothing (B measures it with the rest, a
+        frame a round); each of the frames draws in light and in dark;
+        with several pieces and Each visit (the clock set by ?qtime and
+        ?qdate), the visit's piece fades in over the last one, changing
+        the picture's pixels; with reduced motion it is there at once,
+        with no fade. A contact sheet of the frames goes with the others.
    A contact sheet of every thing, light and dark side by side and named,
    goes to $QUARTERS_ITEMS_LOGS (default ../gt-qitems-logs, beside this
    checkout), for a person to look over by eye.
@@ -49,6 +62,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as Q from "../src/assets/js/engine/quarters.js";
+import * as QA from "../src/assets/js/engine/quarters-art.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -157,9 +171,9 @@ chk(!noRule.length, "every part drawn to move (a class in a drawing) has a motio
 console.log(`    ${Object.values(moves).filter(Boolean).length} things move: ${Object.keys(moves).filter((k) => moves[k]).join(", ")}`);
 
 /* ---------------------------------------------------------------- B-E */
-const built = existsSync(join(SITE, "you/quarters/index.html"));
+const built = existsSync(join(SITE, "you/room/index.html"));
 if (!B || !built) {
-  console.log(`\n(browser half skipped: ${!B ? "no BASE_URL" : "no built page at _site/you/quarters/"})`);
+  console.log(`\n(browser half skipped: ${!B ? "no BASE_URL" : "no built page at _site/you/room/"})`);
 } else {
   const html = readFileSync(join(SITE, "index.html"), "utf8");
   const tag = (html.match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [])[0];
@@ -173,7 +187,7 @@ if (!B || !built) {
   const cors = API ? { "access-control-allow-origin": new URL(B).origin, "access-control-allow-credentials": "true", "access-control-allow-headers": "Content-Type", "access-control-allow-methods": "GET,POST,PUT,DELETE" } : {};
   const json = (r, body, status = 200) => r.fulfill({ status, contentType: "application/json", headers: cors, body: JSON.stringify(body) });
   /* A fixed day, so the sky is the same in every picture. */
-  const PAGE = "/you/quarters/?qtime=12:00&qdate=2026-06-15";
+  const PAGE = "/you/room/?qtime=12:00&qdate=2026-06-15";
   async function open({ width = 1280, theme = "light", reduced = true } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference" });
     await ctx.addInitScript((th) => { try { localStorage.setItem("tt:theme", th); } catch {} }, theme);
@@ -194,7 +208,7 @@ if (!B || !built) {
     await p.goto(`${B}/privacy/`, { waitUntil: "load" });
     await state(p, { step: 1 }, false);
     await p.goto(B + PAGE, { waitUntil: "load" });
-    await p.waitForSelector(".quarters-outside__svg", { state: "attached", timeout: 15000 });
+    await p.waitForSelector(".quarters-room__svg", { state: "attached", timeout: 15000 });
     /* the spots' dots and tags would sit in every picture */
     await p.addStyleTag({ content: ".qscene__spots{visibility:hidden!important}" });
     return { ctx, p };
@@ -233,14 +247,11 @@ if (!B || !built) {
       for (const el of document.querySelectorAll("[data-quarters-art],[data-quarters-outside-art]")) o.observe(el, { childList: true });
       requestAnimationFrame(() => requestAnimationFrame(() => { t = setTimeout(done, 120); }));
     }));
-  }
-  /* Field's, the Treehouse village's and the Houseboat's new outsides (every step, with no style) draw the things of the Door, the Roof and the Yard from a chunk of its
-     own, fetched once the outside is drawn: wait until each placed thing is named in the drawing */
-  async function thingsDrawn(p, s, places) {
-    if (!["field", "tree", "boat", "mountain", "desert"].includes(s.kind || "field") || s.style || ![1, 2, 3, 4, 5].includes(s.step)) return;
-    const ids = Object.values(places || {}).filter((id) => /^(door|roof|yard)-/.test(id) && id !== "yard-garden");
-    if (!ids.length) return;
-    await p.waitForFunction((ids) => { const g = document.querySelector("[data-quarters-outside-art] svg"); return !!g && ids.every((id) => g.querySelector(`[data-q-item="${id}"]`)); }, ids, { timeout: 15000 }).catch(() => {});
+    /* and the room waits for the pet's and the keyboard's drawings, then draws once (pages/quarters-page.js roomNeeds) */
+    if (repaint && await p.evaluate(() => !!document.querySelector("[data-quarters-art][data-waiting]"))) {
+      await p.waitForFunction(() => !document.querySelector("[data-quarters-art][data-waiting]"), null, { timeout: 15000 }).catch(() => {});
+      await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150)))));
+    }
   }
   async function view(p, v) {
     await p.evaluate((v) => { if (v === "inside" && location.hash !== "#inside") location.hash = "#inside"; if (v === "outside" && location.hash) location.hash = ""; }, v);
@@ -293,7 +304,7 @@ if (!B || !built) {
     const items = [...svg.querySelectorAll("[data-q-item]")].map((g) => ({ id: g.dataset.qItem, place: g.dataset.qPlace, ...look(g, `item:${g.dataset.qItem}`) }));
     const fixed = [...svg.querySelectorAll(protect.map((f) => (f === "trophy" ? "[data-q-trophy]" : f === "scaffold" ? ".qscaffold" : `[data-q-fixed="${f}"]`)).join(","))].map((g) => look(g, g.classList.contains("qscaffold") ? "scaffold" : g.dataset.qTrophy != null ? `trophy:${g.dataset.qTrophy}` : `fixed:${g.dataset.qFixed}`));
     const spots = [...view.querySelectorAll(".qspot[data-place]")].map((b) => ({ place: b.dataset.place, cx: Number(b.dataset.cx), cy: Number(b.dataset.cy), w: parseFloat(b.style.getPropertyValue("--w")) / 100 * vb.width, h: parseFloat(b.style.getPropertyValue("--h")) / 100 * vb.height }));
-    return { items, fixed, spots, vb: [vb.width, vb.height], iso: svg.classList.contains("quarters-outside__svg--iso") };
+    return { items, fixed, spots, vb: [vb.width, vb.height] };
   }, { which, protect });
   const COVER = 0.12;
   /* (a) and (b) for one view's measure. `want`: { place: id } placed;
@@ -305,16 +316,12 @@ if (!B || !built) {
       const tagName = `${id} in ${place}`;
       const els = m.items.filter((x) => x.id === id && x.place === place);
       if (!drawn(place)) { if (els.length) note(`${tagName}: drawn where the step has no ${place}`, where); continue; }
-      /* the vegetable patch is the garden bed Field's new outside always draws, not a thing of its own */
-      if (m.iso && id === "yard-garden") continue;
       if (!els.length) { note(`${tagName}: not drawn`, where); continue; }
       for (const e of els) {
         const [x, y, w, h] = e.box;
         if (e.hidden || w < 1 || h < 1 || !e.painted) note(`${tagName}: draws nothing to see`, `${where} ${JSON.stringify(e.box)} painted ${e.painted}`);
         if (x < -1 || y < -1 || x + w > m.vb[0] + 1 || y + h > m.vb[1] + 1) note(`${tagName}: runs out of the scene`, `${where} ${JSON.stringify(e.box)}`);
-        /* on Field's new outside (release 335) a thing stands where the art puts it (art/quarters/iso/outside-things.mjs),
-           and its place's spot stays where it was: check-quarters.mjs, section M, holds the spots there */
-        const sp = !m.iso && m.spots.find((s) => s.place === place);
+        const sp = m.spots.find((s) => s.place === place);
         if (sp) {
           /* the Door place's button stands beside the way in, over the door */
           const pad = place === "door" ? 26 : 12, sx0 = sp.cx - sp.w / 2 - pad, sx1 = sp.cx + sp.w / 2 + pad, sy0 = sp.cy - sp.h / 2 - pad, sy1 = sp.cy + sp.h / 2 + pad;
@@ -338,21 +345,77 @@ if (!B || !built) {
   /* Rounds: each place holds its r-th thing (wrapping), so every thing is
      placed once a step and every place is full. */
   const rounds = (places) => { const n = Math.max(...places.map((p) => THINGS(p).length)); return Array.from({ length: n }, (_, r) => Object.fromEntries(places.filter((p) => THINGS(p).length).map((p) => [p, THINGS(p)[r % THINGS(p).length]]))); };
+  const INSIDE_THINGS = INSIDE.filter((p) => THINGS(p).length);
   const OUT_THINGS = OUTSIDE.filter((p) => THINGS(p).length);
+  const shelterKinds = [...new Map(KD.KINDS.map((k) => [(k.room && k.room.shelter) || "tent", k])).values()];
+  const windowKinds = [...new Map(KD.KINDS.map((k) => [(k.room && k.room.win) || "square", k])).values()];
   const FROM = R.PLACE_FROM || {};
+  const shows = (step) => (pl) => step >= (FROM[pl] || 1);
 
   {
     const { ctx, p } = await open({ theme: "light" });
-    /* The inside is the house (WQ10, phase 7), which the house's own checks hold: check-quarters.mjs A2 to A4 and K, and the
-       perf and screen reader gates. What this gate measured inside (every thing placed, covered or not, in the page's flat room) is
-       no longer on the page, so it measures the outside and the sheets alone. */
+    await view(p, "inside");
+    const PROTECT_IN = ["trophy", "book", "lamp", "books", "cup", "picture", "calendar", "mission", "best", "ribbon"];
+    /* B. inside */
+    let states = 0;
+    const stepsIn = [1, 2, 3, 4, 5].map((n) => ({ kind: "field", step: n })).concat(shelterKinds.filter((k) => k.id !== "field").map((k) => ({ kind: k.id, step: 1 }))).concat(windowKinds.filter((k) => k.id !== "field").map((k) => ({ kind: k.id, step: 5 })));
+    /* the Art place (release 253): a painting in each round, the frames
+       in turn, two pieces so a frame is never empty */
+    const FRAME_IDS = Q.FRAMES.map((f) => f.id), PIECES = QA.ART_PIECES.slice(0, 2).map((b) => b.id);
+    for (const st of stepsIn) {
+      for (const [r, places] of rounds(INSIDE_THINGS).entries()) {
+        const frame = FRAME_IDS[r % FRAME_IDS.length];
+        await state(p, { ...st, own: Object.values(places), frames: [frame], places: { ...places, art: { pieces: PIECES, frame, every: "never" } } });
+        judge(await measure(p, "inside", PROTECT_IN), { ...places, art: frame }, `${st.kind} step ${st.step}`, { drawn: shows(st.step) });
+        states++;
+      }
+    }
+    report(`inside: every thing of ${INSIDE_THINGS.length} places and the Art place's frames drawn, in its place and uncovered, at ${stepsIn.length} steps and kinds (${states} rooms)`);
+    /* The calendar and the mission card (release 299): fixed parts, drawn
+       from the Tent and from the Bungalow, painted, whole and inside the
+       room, whatever kind and step; the rounds above judge that no thing
+       covers them. */
+    const fixedOwn = [];
+    for (const st of stepsIn) {
+      await state(p, { ...st, own: [], places: {} });
+      const m = await measure(p, "inside", ["calendar", "mission"]);
+      const cal = m.fixed.filter((f) => f.key === "fixed:calendar"), mis = m.fixed.filter((f) => f.key === "fixed:mission");
+      const whole = (f) => f.painted > 20 && !f.hidden && f.box[0] >= 0 && f.box[1] >= 0 && f.box[0] + f.box[2] <= m.vb[0] && f.box[1] + f.box[3] <= m.vb[1];
+      if (cal.length !== 1 || !whole(cal[0])) fixedOwn.push(`${st.kind} step ${st.step}: calendar ${JSON.stringify(cal)}`);
+      if (st.step < 3 ? mis.length !== 0 : (mis.length !== 1 || !whole(mis[0]))) fixedOwn.push(`${st.kind} step ${st.step}: mission ${JSON.stringify(mis)}`);
+    }
+    chk(!fixedOwn.length, `the calendar hangs at every step and kind, drawn whole and in the room, the mission card only from step 3 (${stepsIn.length} kinds and steps)`, fixedOwn.slice(0, 3).join("; "));
+    /* The bests' plaques and the reading ribbon (release 300): drawn
+       painted, whole and inside the room, each plaque in the row of the
+       trophy shelf and nothing covering them, at every step from the Hut
+       up and with each library; the Tent draws neither. */
+    {
+      const TB = { "time:15|en-1k|-|standard|qwerty": { wpm: 81, acc: 96, at: "2026-12-01T10:00:00Z" }, "time:60|en-1k|-|standard|qwerty": { wpm: 72, acc: 97, at: "2026-12-01T10:00:00Z" }, "words:10|en-1k|-|standard|qwerty": { wpm: 70, acc: 97, at: "2026-12-01T10:00:00Z" }, "words:25|en-1k|-|standard|qwerty": { wpm: 64, acc: 98, at: "2026-12-01T10:00:00Z" }, "words:50|en-1k|-|standard|qwerty": { wpm: 60, acc: 98, at: "2026-12-01T10:00:00Z" }, "time:120|en-1k|-|standard|qwerty": { wpm: 66, acc: 98, at: "2026-12-01T10:00:00Z" } };
+      const RD = { "book:pride-and-prejudice": { at: "2026-12-02T10:00:00Z", ch: 3, para: 4 } };
+      const sizes = [];
+      for (const step of [2, 3, 4, 5]) for (const lib of ["", "lib-crate"]) {
+        const st = { kind: "field", step, trophies: 2, own: lib ? [`q:${lib}`] : [], places: lib ? { library: lib } : {}, testBests: TB, reading: RD };
+        await state(p, st);
+        const m = await measure(p, "inside", PROTECT_IN);
+        const best = m.fixed.filter((f) => f.key === "fixed:best"), rib = m.fixed.filter((f) => f.key === "fixed:ribbon");
+        const whole = (f) => f.painted > 8 && !f.hidden && f.box[0] >= 0 && f.box[1] >= 0 && f.box[0] + f.box[2] <= m.vb[0] && f.box[1] + f.box[3] <= m.vb[1];
+        const want = Math.min(6, [3, 4, 6, 8][step - 2] - 2);
+        if (best.length !== want || !best.every(whole)) sizes.push(`step ${step} ${lib || "case"}: ${best.length} plaques of ${want}, ${JSON.stringify(best.filter((f) => !whole(f)).slice(0, 1))}`);
+        if (rib.length !== 1 || !whole(rib[0])) sizes.push(`step ${step} ${lib || "case"}: ribbon ${JSON.stringify(rib)}`);
+        judge(m, {}, `bests and ribbon, step ${step} ${lib || "case"}`);
+      }
+      report("the bests' plaques and the reading ribbon: drawn whole in the room and uncovered at every step from the Hut up, with each library");
+      chk(!sizes.length, "a plaque stands in each place the trophies leave free (2 trophies, 6 bests: 1, 2, 4, 6 plaques) and one ribbon hangs from a book of the library, at every step and library", sizes.slice(0, 3).join("; "));
+      await state(p, { kind: "field", step: 1, testBests: TB, reading: RD });
+      const t = await measure(p, "inside", ["best", "ribbon"]);
+      chk(!t.fixed.length, "the Tent draws neither plaque nor ribbon", JSON.stringify(t.fixed.map((f) => f.key)));
+    }
     /* A place the Tent does not draw yet says so in its sheet. */
     const notYet = [];
     for (const [pl, from] of Object.entries(FROM)) {
-      if (!THINGS(pl).length) continue;
+      if (!THINGS(pl).length || pl === "wallpaper") continue; // the Wallpaper has a row in List view, not a spot (release 288)
       await state(p, { kind: "field", step: from - 1, own: [THINGS(pl)[0]], places: { [pl]: THINGS(pl)[0] } });
-      /* a place the step does not draw has no button in the house, so its row in List view opens the choices */
-      await p.evaluate((pl) => { const b = document.querySelector(`[data-quarters-places] [data-place="${pl}"]`); b.click(); }, pl);
+      await p.evaluate((pl) => { const b = document.querySelector(`.qspot[data-place="${pl}"]`); b.click(); }, pl);
       await p.waitForSelector("#quarters-sheet[open]", { timeout: 3000 }).catch(() => {});
       /* said in the sheet's lead line, over the grid of cards (release 230) */
       const t = await p.locator("#quarters-sheet [data-quarters-sheet-lead]").textContent().catch(() => "");
@@ -363,6 +426,7 @@ if (!B || !built) {
     if (FLAG) {
       /* The Country flag's sheet: Your flag as a card, drawn, beside
          Nothing; with no flag worn, the lead line and its link instead. */
+      await view(p, "outside");
       const fl = [];
       for (const worn of [true, false]) {
         await state(p, { kind: "field", step: 3, own: worn ? ["flag-cc-fr"] : [], outfit: worn ? ["flag-cc-fr"] : [], places: {} });
@@ -373,11 +437,27 @@ if (!B || !built) {
           return { cards: [...d.querySelectorAll(".qcard")].map((c) => c.querySelector(".qcard__name").textContent), flag: !!d.querySelector('.qcard input[value="flag-cc-fr"]:checked') && !!d.querySelector('.qcard [data-q-fixed="country-flag"] image'), lead: d.querySelector("[data-quarters-sheet-lead]").textContent, link: (d.querySelector("[data-quarters-sheet-lead] a") || {}).href || "" };
         });
         if (worn && !(r.cards.join() === "Nothing,Your flag" && r.flag && /the flag of France/.test(r.lead))) fl.push(`worn: ${JSON.stringify(r)}`);
-        if (!worn && !(r.cards.length === 0 && /Wear a country flag/.test(r.lead) && /\/you\/depot\/#depot-sec-flag$/.test(r.link))) fl.push(`none: ${JSON.stringify(r)}`);
+        if (!worn && !(r.cards.length === 0 && /Wear a country flag/.test(r.lead) && /\/you\/shop\/#depot-sec-flag$/.test(r.link))) fl.push(`none: ${JSON.stringify(r)}`);
         await p.keyboard.press("Escape");
       }
-      chk(!fl.length, "the Country flag's sheet: Your flag, drawn, up from the first wear; with none worn, a line to the Supply Depot", fl.join("; "));
+      chk(!fl.length, "the Country flag's sheet: Your flag, drawn, up from the first wear; with none worn, a line to the Shop", fl.join("; "));
+      await view(p, "inside");
     }
+    /* The trophies earned: as many as the step holds, each on the shelf. */
+    const tro = [];
+    for (const n of [2, 3, 4, 5]) for (const shelf of [null, ...THINGS("shelf")]) {
+      await state(p, { kind: "field", step: n, own: shelf ? [shelf] : [], places: shelf ? { shelf } : {}, trophies: 9 });
+      const m = await measure(p, "inside", ["trophy"]);
+      const t = m.fixed.filter((f) => f.key.startsWith("trophy:"));
+      if (t.length !== Q.STEPS[n - 1].trophies) tro.push(`step ${n} ${shelf || "plain"}: ${t.length} trophies`);
+      const sh = shelf ? m.items.find((x) => x.place === "shelf") : null;
+      for (const f of t) {
+        if (!f.painted) tro.push(`step ${n} ${shelf || "plain"}: ${f.key} draws nothing`);
+        if (sh) { const [x, y, w, h] = f.box, [sx, sy, sw, shh] = sh.box; if (x < sx - 2 || x + w > sx + sw + 2 || y + h > sy + shh + 2) tro.push(`step ${n} ${shelf}: ${f.key} stands off its shelf ${JSON.stringify(f.box)} in ${JSON.stringify(sh.box)}`); }
+        if (f.painted && f.covered / f.painted > COVER) tro.push(`step ${n} ${shelf || "plain"}: ${f.key} covered by ${Object.keys(f.by).join()}`);
+      }
+    }
+    chk(!tro.length, "the trophies earned stand on every shelf, as many as each step holds, none covered or off its shelf", tro.join("; "));
 
     /* C. outside */
     await view(p, "outside");
@@ -389,7 +469,6 @@ if (!B || !built) {
     const flagCases = FLAG ? [{ outfit: ["flag-cc-fr"], own: ["flag-cc-fr"] }, {}] : [{}];
     for (const sc of scenes) for (const [r, places] of rounds(OUT_THINGS).entries()) for (const fc of r === 0 ? flagCases : flagCases.slice(0, 1)) {
       await state(p, { ...sc, own: [...Object.values(places), ...(fc.own || [])], places, outfit: fc.outfit });
-      await thingsDrawn(p, sc, places);
       const m = await measure(p, "outside", PROTECT_OUT);
       /* every place has its spot at every kind and step (release 261) */
       for (const pl of OUTSIDE) if (!m.spots.some((x) => x.place === pl)) note(`the ${pl} place: no spot`, sc.where);
@@ -410,23 +489,16 @@ if (!B || !built) {
      for the contact sheet. */
   mkdirSync(LOGS, { recursive: true });
   const shots = {};
-  const OTHER_KIND = Q.KINDS.find((k) => k.id === "lighthouse" && !k.earn).id; // a kind that still has today's outside
   const canon = (id) => {
     const place = BYID[id].place, inside = INSIDE.includes(place);
-    /* Outside, Field headquarters (release 335), which draws the things of the Door, the Roof and the Yard itself, standing
-       still as the whole drawing does; the vegetable patch is its garden bed, with no drawing of its own to measure, so it is
-       measured on another kind's outside. */
-    const field = !inside && id !== "yard-garden";
-    return { view: inside ? "inside" : "outside", still: field, s: inside || field ? { kind: "field", step: 5, own: [id], places: { [place]: id } } : { kind: OTHER_KIND, step: 5, own: [id], places: { [place]: id } } };
+    return { view: inside ? "inside" : "outside", s: { kind: "field", step: 5, own: [id], places: { [place]: id } } };
   };
   async function alone(p, id, place, { full = false } = {}) {
     return p.evaluate(({ id, place, full }) => {
       const view = document.querySelector(`[data-quarters-scene]`).dataset.view === "inside" ? document.querySelector("[data-quarters-room]") : document.querySelector("[data-quarters-outside]");
       const svg = view.querySelector(".qscene__art svg");
       const g = svg.querySelector(`[data-q-item="${id}"][data-q-place="${place}"]`) || (id === "country-flag" ? svg.querySelector('[data-q-fixed="country-flag"]') : null);
-      /* everything but the thing is hidden, at every level down to it (on Field's new outside the thing stands deep in the drawing) */
-      for (const e of svg.querySelectorAll("[data-alone-hid]")) { e.style.visibility = ""; e.removeAttribute("data-alone-hid"); }
-      if (!full && g) for (let n = g; n && n !== svg; n = n.parentElement) for (const c of n.parentElement.children) if (c !== n && !/^(defs|style|clipPath)$/i.test(c.tagName)) { c.style.visibility = "hidden"; c.setAttribute("data-alone-hid", ""); }
+      for (const c of svg.children) c.style.visibility = full || !g || c === g || c.contains(g) ? "" : "hidden";
       /* alone, on a plain ground no drawing uses, so pale steam or a
          firefly shows against it in either theme */
       svg.style.background = full ? "" : "#ff00ff";
@@ -460,6 +532,15 @@ if (!B || !built) {
     for (let i = 0; i < A.data.length; i += A.info.channels) { const d = Math.abs(A.data[i] - Bb.data[i]) + Math.abs(A.data[i + 1] - Bb.data[i + 1]) + Math.abs(A.data[i + 2] - Bb.data[i + 2]); if (d > 30) n++; }
     return n;
   }
+  /* Where two pictures differ: the box of the changed pixels, for a failure's detail. */
+  async function differBox(a, b) {
+    const A = await raw(a), Bb = await raw(b);
+    if (A.data.length !== Bb.data.length) return "sizes differ";
+    const W = A.info.width, ch = A.info.channels;
+    let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+    for (let i = 0, k = 0; i < A.data.length; i += ch, k++) { const d = Math.abs(A.data[i] - Bb.data[i]) + Math.abs(A.data[i + 1] - Bb.data[i + 1]) + Math.abs(A.data[i + 2] - Bb.data[i + 2]); if (d > 30) { const x = k % W, y = (k / W) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+    return x1 < 0 ? "none" : `x ${x0} to ${x1}, y ${y0} to ${y1} of ${W} by ${A.info.height}`;
+  }
   /* The painted part of an alone picture: pixels unlike the page's
      ground at the picture's corner. */
   async function inked(buf) {
@@ -469,10 +550,8 @@ if (!B || !built) {
     for (let i = 0; i < data.length; i += c) if (Math.abs(data[i] - bg[0]) + Math.abs(data[i + 1] - bg[1]) + Math.abs(data[i + 2] - bg[2]) > 40) n++;
     return n;
   }
-  /* the flat room is no longer on the page, so what is drawn alone is what is drawn outside */
-  const allIds = [...Q.THINGS.filter((t) => BYID[t.id] && OUTSIDE.includes(BYID[t.id].place)).map((t) => t.id), ...(FLAG ? ["country-flag"] : [])];
-  /* the country flag on another kind's outside, where it waves; the new outside's own flag is checked in check-quarters, section M */
-  const stateFor = (id) => (id === "country-flag" ? { view: "outside", s: { kind: OTHER_KIND, step: 5, own: ["flag-cc-fr"], outfit: ["flag-cc-fr"], places: {} } } : canon(id));
+  const allIds = [...Q.THINGS.filter((t) => BYID[t.id]).map((t) => t.id), ...(FLAG ? ["country-flag"] : [])];
+  const stateFor = (id) => (id === "country-flag" ? { view: "outside", s: { kind: "field", step: 5, own: ["flag-cc-fr"], outfit: ["flag-cc-fr"], places: {} } } : canon(id));
   const ink = { light: {}, dark: {} };
   for (const theme of ["light", "dark"]) {
     const { ctx, p } = await open({ theme });
@@ -480,7 +559,6 @@ if (!B || !built) {
       const c = stateFor(id), place = id === "country-flag" ? "flag" : BYID[id].place;
       await view(p, c.view);
       await state(p, c.s);
-      await thingsDrawn(p, c.s, c.s.places);
       const box = await alone(p, id, place, { full: true });
       if (box) { (shots[id] ||= {})[theme] = await p.screenshot({ clip: box }); }
       ink[theme][id] = await aloneInk(p, id, place);
@@ -497,13 +575,11 @@ if (!B || !built) {
     const { ctx, p } = await open({ theme: "light", reduced });
     const wrong = [];
     for (const id of allIds) {
-      const c = stateFor(id), place = id === "country-flag" ? "flag" : BYID[id].place;
-      /* nothing in Field's new outside moves (plans/wq10-phase7-outside.md) */
-      const should = id === "country-flag" ? true : !c.still && moves[id];
+      const should = id === "country-flag" ? true : moves[id];
       if (!should && reduced) continue;
+      const c = stateFor(id), place = id === "country-flag" ? "flag" : BYID[id].place;
       await view(p, c.view);
       await state(p, c.s);
-      await thingsDrawn(p, c.s, c.s.places);
       await p.waitForTimeout(150);
       const a = await alone(p, id, place);
       if (!a) { wrong.push(`${id}: not drawn`); continue; }
@@ -530,7 +606,7 @@ if (!B || !built) {
   {
     const CELL_W = 300, CELL_H = 150, LABEL = 22, COLS = 5;
     const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-    for (const [name, ids] of [["outside", allIds.filter((id) => id === "country-flag" || OUTSIDE.includes(BYID[id].place))]]) {
+    for (const [name, ids] of [["inside", allIds.filter((id) => id !== "country-flag" && INSIDE.includes(BYID[id].place))], ["outside", allIds.filter((id) => id === "country-flag" || OUTSIDE.includes(BYID[id].place))]]) {
       const rows = Math.ceil(ids.length / COLS);
       const comps = [];
       for (let i = 0; i < ids.length; i++) {
@@ -550,40 +626,118 @@ if (!B || !built) {
     }
   }
 
+  /* F. The Art place (release 253): each frame in light and dark, its
+     picture for the contact sheet; the crossfade of Each visit; and no
+     fade with reduced motion. */
+  {
+    const FRAME_IDS = Q.FRAMES.map((f) => f.id), PIECES = QA.ART_PIECES.slice(0, 3).map((b) => b.id);
+    const artState = (frame, every = "never", pieces = PIECES) => ({ kind: "field", step: 5, frames: [frame], places: { art: { pieces, frame, every } } });
+    const fshots = {}, fink = { light: {}, dark: {} };
+    for (const theme of ["light", "dark"]) {
+      const { ctx, p } = await open({ theme });
+      await view(p, "inside");
+      for (const id of FRAME_IDS) {
+        await state(p, artState(id));
+        await p.waitForFunction(() => [...document.querySelectorAll("[data-quarters-room] [data-art-piece]")].every((i) => i.getBBox().width > 0), null, { timeout: 3000 }).catch(() => {});
+        await p.waitForTimeout(150);
+        const box = await alone(p, id, "art", { full: true });
+        if (box) (fshots[id] ||= {})[theme] = await p.screenshot({ clip: box });
+        fink[theme][id] = await aloneInk(p, id, "art");
+        await alone(p, id, "art", { full: true });
+      }
+      await ctx.close();
+    }
+    const paleF = FRAME_IDS.filter((id) => !(fink.light[id] > 20 && fink.dark[id] > 20 && fink.dark[id] / fink.light[id] > 0.5 && fink.dark[id] / fink.light[id] < 2));
+    chk(!paleF.length, `each of the ${FRAME_IDS.length} frames draws with its picture in light and in dark`, paleF.map((id) => `${id} (light ${fink.light[id]}, dark ${fink.dark[id]})`).join(", "));
+    /* Each visit: the clock is the page's own ?qtime and ?qdate, so the
+       piece of this visit and of the last are known; the last shows
+       first and the visit's fades in over it. */
+    const fade = [];
+    for (const reduced of [false, true]) {
+      const { ctx, p } = await open({ theme: "light", reduced });
+      await state(p, artState("frame-gilt", "visit"), false);
+      /* A whole new load: from the page itself, a goto to its own
+         address with #inside only changes the hash, and the page would
+         never read the state just set. */
+      await p.goto(`${B}/privacy/`, { waitUntil: "load" });
+      await p.goto(`${B}${PAGE}#inside`, { waitUntil: "load" });
+      await p.waitForSelector("[data-quarters-room] [data-art-piece]", { state: "attached", timeout: 15000 }).catch(() => {});
+      await p.addStyleTag({ content: ".qscene__spots{visibility:hidden!important}" });
+      const clip = await p.evaluate(() => { const g = document.querySelector('[data-quarters-room] [data-q-place="art"] [data-art-layers]'); if (!g) return null; const r = g.getBoundingClientRect(); return { x: Math.floor(r.left), y: Math.floor(r.top + scrollY), width: Math.ceil(r.width), height: Math.ceil(r.height) }; });
+      if (!clip) { fade.push(`${reduced ? "reduced" : "motion"}: no picture in the frame`); await ctx.close(); continue; }
+      const first = await p.evaluate(() => [...document.querySelectorAll("[data-quarters-room] [data-art-piece]")].map((x) => x.dataset.artPiece));
+      const boxNow = () => p.evaluate(() => { const r = document.querySelector('[data-quarters-room] [data-q-place="art"] [data-art-layers]').getBoundingClientRect(); return `${(r.left + scrollX).toFixed(2)},${(r.top + scrollY).toFixed(2)} ${r.width.toFixed(2)}x${r.height.toFixed(2)}`; }).catch(() => "gone");
+      const b0 = await boxNow();
+      const s0 = await p.screenshot({ clip });
+      let ran = 0;
+      for (let k = 0; k < 12 && !reduced; k++) { ran = Math.max(ran, await p.evaluate(() => document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.matches && a.effect.target.matches("[data-art-piece]")).length)); if (ran) break; await p.waitForTimeout(50); }
+      await p.waitForTimeout(1400);
+      const last = await p.evaluate(() => [...document.querySelectorAll("[data-quarters-room] [data-art-piece]")].map((x) => x.dataset.artPiece));
+      const s1 = await p.screenshot({ clip });
+      await p.waitForTimeout(700);
+      const s2 = await p.screenshot({ clip });
+      const visit = await p.evaluate(() => { const q = new URLSearchParams(location.search); return `${q.get("qdate")}T${q.get("qtime")}`; });
+      const [Y, M, Dd] = visit.slice(0, 10).split("-").map(Number), [h, mi] = visit.slice(11).split(":").map(Number);
+      const at = new Date(Y, M - 1, Dd, h, mi);
+      const want = QA.pieceNow({ pieces: PIECES, every: "visit" }, at, at);
+      const d01 = await differ(s0, s1), d12 = await differ(s1, s2);
+      if (!reduced && !(first.length >= 1 && first[0] !== want && last.join() === want && ran > 0 && d01 > 40 && d12 <= 4)) fade.push(`motion: first ${first} last ${last} want ${want}, ${ran} running, ${d01} px changed, then ${d12}`);
+      if (reduced && !(first.join() === want && last.join() === want && ran === 0 && d01 <= 4 && d12 <= 4)) fade.push(`reduced: first ${first} last ${last} want ${want}, ${d01} and ${d12} px changed; changed at ${await differBox(s0, s1)}; the frame's box ${b0} then ${await boxNow()}`);
+      await ctx.close();
+    }
+    chk(!fade.length, "Each visit: the visit's piece fades in over the last one (the picture's pixels change, then rest); with reduced motion it is there at once, with no fade", fade.join("; "));
+    /* the frames' contact sheet */
+    const CELL_W = 300, CELL_H = 150, LABEL = 22, COLS = 3;
+    const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const comps = [];
+    FRAME_IDS.forEach((id, i) => {
+      const x0 = (i % COLS) * CELL_W, y0 = Math.floor(i / COLS) * (CELL_H + LABEL);
+      comps.push({ id, i, x0, y0 });
+    });
+    const parts = [];
+    for (const c of comps) {
+      for (const [j, theme] of ["light", "dark"].entries()) {
+        const b = fshots[c.id] && fshots[c.id][theme];
+        if (!b) continue;
+        parts.push({ input: await sharp(b).resize({ width: CELL_W / 2 - 6, height: CELL_H - 6, fit: "contain", background: theme === "dark" ? "#111" : "#fff" }).png().toBuffer(), left: c.x0 + j * (CELL_W / 2) + 3, top: c.y0 + 3 });
+      }
+      const f = Q.FRAMES.find((x) => x.id === c.id);
+      parts.push({ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${CELL_W}" height="${LABEL}"><text x="6" y="15" font-family="sans-serif" font-size="12" fill="#222">${esc(`${f.name} (${f.grade})`)}</text></svg>`), left: c.x0, top: c.y0 + CELL_H });
+    }
+    const outF = join(LOGS, `quarters-items-frames${API ? "-accounts" : ""}.png`);
+    await sharp({ create: { width: COLS * CELL_W, height: Math.ceil(FRAME_IDS.length / COLS) * (CELL_H + LABEL), channels: 3, background: "#e8e8e8" } }).composite(parts).png().toFile(outF);
+    console.log(`    contact sheet: ${outF}`);
+  }
+
   /* E. The note and the popover. */
   {
     const { ctx, p } = await open({ theme: "light", reduced: true, width: 1280 });
     await state(p, { kind: "field", step: 2, own: ["desk-mug", "lib-ladder"], places: {} });
     await view(p, "inside");
-    await p.waitForFunction(() => { const e = document.querySelector("[data-quarters-room] .qworld"); return !!(e && e.dataset.worldDrawn != null); }, null, { timeout: 15000 }).catch(() => {});
-    /* the desk's sheet, opened by its List view row's own handler while the room is in view, so the note lands with the scene */
-    await p.evaluate(() => document.querySelector('[data-quarters-places] [data-place="desk"]').dispatchEvent(new MouseEvent("click", { bubbles: true })));
+    await p.evaluate(() => document.querySelector('.qspot[data-place="desk"]').click());
     await p.waitForSelector("#quarters-sheet[open]", { timeout: 3000 }).catch(() => {});
     await p.locator('#quarters-sheet label.qcard:has(input[value="desk-mug"])').click();
     await p.waitForTimeout(120);
     const n = await p.evaluate(() => {
       const st = document.getElementById("quarters-status"), scene = document.querySelector("[data-quarters-scene]").getBoundingClientRect();
-      const t = document.querySelector("[data-quarters-caption]");
+      const t = document.querySelector("[data-quarters-toast]");
       const tr = t && t.getBoundingClientRect();
       return { said: st.textContent, polite: st.getAttribute("role") === "status" || st.getAttribute("aria-live") === "polite", srOnly: st.classList.contains("visually-hidden"), toast: t ? t.textContent : "", shown: !!t && !t.hidden && tr.width > 0, inScene: !!tr && tr.left >= scene.left - 1 && tr.right <= scene.right + 1 && tr.top >= scene.top - 1 && tr.bottom <= scene.bottom + 1, aria: t ? t.getAttribute("aria-hidden") : null };
     });
     chk(/^Tin mug stands in the desk place\.$/.test(n.said) && n.polite && n.srOnly, "the note is said politely to a screen reader, and not shown above the scene", JSON.stringify(n));
-    chk(!n.shown && !n.toast, "and not shown over the room as a caption either (release 396)", JSON.stringify(n));
+    chk(n.shown && n.inScene && n.toast === n.said && n.aria === "true", "and shown as a toast with the scene", JSON.stringify(n));
     await p.keyboard.press("Escape");
     await ctx.close();
     const out = [];
     for (const width of [640, 800, 1024, 1280, 1600]) {
       const { ctx, p } = await open({ theme: "light", reduced: true, width });
       await state(p, { kind: "field", step: 5, own: ["lib-ladder", "wall-clock"], places: {} });
-      /* outside only: the room inside has no spots for a popover to open beside (see the top of this file) */
-      for (const v of ["outside"]) {
+      for (const v of ["inside", "outside"]) {
         await view(p, v);
-        const spot = ".qspot";
-        const ids = await p.evaluate(({ v, spot }) => [...document.querySelectorAll(`${v === "inside" ? "[data-quarters-room]" : "[data-quarters-outside]"} ${spot}[data-place]`)].map((b) => b.dataset.place), { v, spot });
+        const ids = await p.evaluate((v) => [...document.querySelectorAll(`${v === "inside" ? "[data-quarters-room]" : "[data-quarters-outside]"} .qspot[data-place]`)].map((b) => b.dataset.place), v);
         for (const pl of ids) {
-          await p.evaluate(({ v, pl, spot }) => document.querySelector(`${v === "inside" ? "[data-quarters-room]" : "[data-quarters-outside]"} ${spot}[data-place="${pl}"]`).dispatchEvent(new MouseEvent("click", { bubbles: true })), { v, pl, spot });
+          await p.evaluate(({ v, pl }) => document.querySelector(`${v === "inside" ? "[data-quarters-room]" : "[data-quarters-outside]"} .qspot[data-place="${pl}"]`).click(), { v, pl });
           await p.waitForSelector("#quarters-sheet[open]", { timeout: 3000 }).catch(() => {});
-          /* the house draws its sheet's place in two frames (the popover is placed again once its choices are in) */
           await p.waitForTimeout(60);
           const r = await p.evaluate(() => {
             const d = document.getElementById("quarters-sheet"), s = document.querySelector("[data-quarters-scene]").getBoundingClientRect(), b = d.getBoundingClientRect();
@@ -598,7 +752,7 @@ if (!B || !built) {
       }
       await ctx.close();
     }
-    chk(!out.length, "every outside place's choices open beside its spot and stay inside the scene, 640 to 1600 px", out.join("; "));
+    chk(!out.length, "every place's choices open beside its spot and stay inside the scene, 640 to 1600 px", out.join("; "));
   }
   chk(!errors.length, "no page or console error", [...new Set(errors)].slice(0, 6).join(" | "));
   await browser.close();

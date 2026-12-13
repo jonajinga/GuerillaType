@@ -20,11 +20,15 @@ const SHOWN = 3;
 const NEEDED = NEW_RUNS;
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+/* A finding's second line with its figures in bold (the owner, December
+   12, 2026): "81% on 8, against 95% on all keys." The words are the
+   coach's own (engine/coach/words.js), unchanged. */
+const figs = (s) => esc(s).replace(/(\d[\d,.]*\s?(?:%|ms\b|wpm\b|cpm\b|wps\b|cps\b|wph\b))/g, '<b class="coach-fig">$1</b>');
 
 const findingHtml = (f) => {
   const facts = (f.facts || []).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
   return `<li><details class="coach-finding" id="coach-f-${esc(f.id)}" data-finding="${esc(f.id)}">
-  <summary class="glist__row"><span class="glist__label">${esc(f.title)}<span class="glist__sub">${esc(f.sub)}</span></span>${icon("chevron-down")}</summary>
+  <summary class="glist__row"><span class="glist__label">${esc(f.title)}<span class="glist__sub">${figs(f.sub)}</span></span>${icon("chevron-down")}</summary>
   <div class="coach-finding__body">
     ${facts ? `<dl class="coach-facts">${facts}</dl>` : ""}
     ${f.go ? `<a class="btn btn--primary btn--block coach-finding__go" href="${esc(f.go.href)}">${esc(f.go.label)}</a>` : ""}
@@ -73,7 +77,7 @@ function paintWeek(root, c, view, now) {
   go.innerHTML = next ? `<a class="btn btn--primary btn--block coach-week__go" href="${esc(next.href)}">${esc(PAGE.start)}</a>` : `<p class="coach-week__done">${esc(PAGE.doneToday)}</p>`;
   const counts = (pr.today && pr.today.steps) || [];
   wrap.querySelector("[data-coach-steps]").innerHTML = plan.steps.map((st, i) => stepHtml(st, i, (counts[i] || 0) >= (st.count || 1))).join("")
-    + `<li><div class="glist__row"><span class="glist__label">${esc(PAGE.sittings)}</span><span class="glist__value">${esc(`${pr.sittings.done}/${pr.sittings.of}`)}</span></div></li>`;
+    + `<li><div class="glist__row"><span class="glist__label">${esc(PAGE.sittings)}</span><span class="glist__value">${esc(`${pr.sittings.done}/${pr.sittings.of}`)}</span>${pr.sittings.done > 0 && pr.sittings.of > 0 ? `<span class="glist__bar" aria-hidden="true"${pr.sittings.done >= pr.sittings.of ? " data-met" : ""} style="--p:${Math.min(100, Math.round((pr.sittings.done / pr.sittings.of) * 1000) / 10)}%"></span>` : ""}</div></li>`;
   const alt = plan.steps.find((st) => st && st.alt);
   const foot = wrap.querySelector("[data-coach-foot]");
   foot.textContent = alt ? altWords(alt) : "";

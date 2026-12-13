@@ -27,6 +27,50 @@ The fourth release of the guide as a wiki (plans/guide-wiki.md, W4). The release
 - Pictures: 84 new ones of the real site in both themes, taken by scripts/guide-shots.mjs. A picture can now be cut to one part of the page (`out` in the registry), used for the dispatcher's voice section.
 - Ask the guide: 198 questions each find a passage of their article among the best five, with accounts. The index weighs 633 KB and its ceiling is now 700 KB; the 18 files of texts weigh 828 KB in all, the largest 68 KB. The check that a passage sits under its article's title reads a typeset apostrophe as a plain one.
 - /custom/ in an article and the lessons map is /texts/, where the page lives since the move on main.
+## Release 469: A coach that talks plainly (2026-12-12)
+
+Placeholder number, set at ship (the brief said 465; the changelog gate takes the next, 450, order 478).
+
+- Ask the coach answers in two parts, an opening and up to three numbered steps, each with at most one button (a practice button, or a challenge button with the challenge's real name and its own address). The service's reply is `{ opening, steps, sources, answer, practice }`: `answer` and `practice` are kept for a page from before this release, and a reply of the old shape (`answer`, `practice`) is read as an opening with its buttons under it. New system prompt (15 lines), new output schema, 40 of the site's 599 challenges in the message, of each ladder the tier at or just above the person's own speed (`scripts/coach-challenges.mjs` makes `workers/api/src/coach/challenges.gen.ts`, which holds the 40 ladders whole).
+- Fixed: `paragraphs()` in `pages/coach-ask.js` cut text into sentences with a pattern that matched nothing before a decimal point, so "Your accuracy is 93.4% now." showed as "4% now." The page no longer cuts sentences: `answerLines()` (engine/coach/ask.js) splits on line breaks only and drops no character.
+- The summary gains `last`, the newest counted run (speed in the person's unit, accuracy, seconds, kind as an id, whole days since), a row in What is sent, and a sentence on the privacy page.
+- Earlier answers go back as history in full (the opening and the steps' texts, one to a line). The guide's `readHistory` keeps 700 characters of each earlier answer; not changed.
+- The Coaching section of the results card starts closed each time, and its open state is not remembered (the owner, December 12, 2026).
+- The first question to the coach goes at once. The window before it, its two buttons and the stored agreement (`askCoachAgreed`, no longer read or written; an old value is left alone) are gone. A line under the field and the site's information button beside it open What is sent as an information sheet, one line for each kind of typing, key, pair, mix-up, finding and plan step, scrolling to its last row.
+- The coach's information sheet is shorter and plainer, and says what is true in each build.
+## Release 468: One tooltip at a time (2026-12-12)
+
+A tooltip asked for by focus showed 80 ms later if its element was still pointed at or focused. On the results card the chart sat under a resting pointer, so when the focus passed from the chart to the word strip within those 80 ms, the chart's tooltip opened anyway, over the word's, and no blur came to close it (check-stats-history failed on it). tooltips.js now asks after what brought the tooltip: one wanted for focus shows only while the focus is still there. check-scroll-jolt's "did follow the caret down" read the sample taken after the final key, when the results card places itself at the top by design; it now reads the last key typed before that. A build from before release 449 failed it the same way, so that release did not cause it.
+
+## Release 467: Clearer lines on Training and the Coach page (2026-12-12)
+
+- From the audit board of December 12; the last of its items. No words changed.
+- Training (pages/learn-training.js): the status line is written as HTML, with "6 of 26" in a <b>, the focus letter in a key's outline, and a 4 px bar under the line whose width is the share unlocked, green when every one is. The line is still the page's status region and reads aloud as before.
+- Coach (pages/coach-boot.js): figs() sets each figure with a unit (%, ms, a speed) in a finding's second line in a <b>.
+- Dropped from the board by decision: the lesson's level as a label (fewer chips in lists).
+
+## Release 466: Progress you can see at a glance (2026-12-12)
+
+- From the audit board of December 12. No words changed.
+- A shared bar, .glist__bar (components/grouped-list.css): 3 px along the foot of a list row, its width from --p, hidden from screen readers, with no change to the row's height. Missions (panels/missions.js) draws it on a task under way; a task not begun has none and a task done keeps its check. The Coach's Sittings row draws it once a sitting is done, green at the full count.
+- Today: the head (date and "2/6") has a bar under it in the room its margin keeps, once a pick is typed, green at the full count (today.js sets --p and two classes).
+- Stats: preview() writes a report's line with its figure in a <b> (previewHtml): the gain after Up in the good color, the value after a label, or a leading count.
+- Lessons: "Drills" under the next-lesson card is a link to /drills/ in a heading's weight with nothing to mark it as a link, so at 390 px it read as an empty heading. It has a chevron after it now.
+- Ranks: "From 20 wpm" has the speed in a <b>, in the template and where ranks-page.js writes the person's unit.
+
+## Release 465: Finer lines on the results card (2026-12-12)
+
+- From the audit board of December 12 (the owner: "look for other opportunities to improve our presentation like that"). No words changed on the page; each line is restyled with spans, weight and a ground.
+- A new best's gain ("0.98 wpm faster than your old best, 252.43 wpm") has its figure in bold after a small rising line in the good color, and the old best is quieter (gainHtml). The New personal best label is as it was: the quiet redesign set it as words with no pill and no picture.
+- A lesson's line is the badge a challenge and a drill have (lessonVerdictHtml): the first sentence bold beside the green check when passed. A run short of the rule has a plain target on a plain ground, not the red cross, since the line says what to aim for.
+- A line that names a best is a chip with the figure in bold (util/best-chip.js), on soft gold when the best is first or new: a quote's best, mental math, the number pad, numbers and dates and the other puzzle kinds, and the sequences.
+- Mental math: the typing speed, the key accuracy and "200 of 200" are bold. Numbers and dates: each figure and its words in two columns. Keys: the run's average key time is bold.
+- Gate changed in this commit: check-engine-math pinned the source of "Your keys averaged ... ms"; it now pins the same sentence with the figure's <b>. The sentence a person reads is unchanged, and the browser half of the gate still reads it whole.
+- Left out after a closer look: the coaching rows already set their figures in bold, and Missed words stays "14/25" without a bar.
+
+## Release 464: A fuller head on a text's details (2026-12-12)
+
+- The details sheet of a book, story or play (partials/book-reader.njk) left the room beside the cover empty and ran the picture's credit down a 96 px column under it (the owner, December 12: "too much white space here now"). The head is now one grid: the cover, the facts beside it with the share typed and the counts at their foot, the credit on one line across, then the times. From 640 px the cover is 120 by 180 and the times sit beside it. On a phone the times stay under the pair, since their cells would wrap in the 250 px beside the cover. A story's sheet is 105 px shorter on a phone and 158 px shorter on a wide screen. A speech, which has no cover, is as it was. No words changed.
 
 ## Release 463: Common questions, answered where you ask (2026-12-12)
 
@@ -39,7 +83,7 @@ The owner, December 12, 2026, with a phone screenshot of the help sheet's Guide 
 - check-guide: the list's size and fit at 390 px, a press (the fixed answer, its link, no request, no navigation, nothing added by a second press), each address on a real heading, and each title its article's. check-guide-questions holds that each answer's link is a real article and that each answer shares a run of four words with its article's page, so an answer cannot drift from its source unnoticed.
 - Calm: Ask the guide's panel, with accounts, at both widths: words 34 to 60 and controls in the first screen 11 to 16, for the five more questions. Approved by the coordinating session under the owner's standing authority of December 9, 2026, and the owner's request of December 12 for more questions.
 
-## Release 461: The index in parts (2026-12-12)
+## Release 462: The index in parts (2026-12-12)
 
 Ask the guide's index was 1,321 KB at release 460, 5 KB under its ceiling, and the guide is about to double. The coordinating session, December 12, 2026: build "the index in parts" as its own release before the next topics, the account service's change included, cut no content. The release number is a placeholder; the coordinating session renumbers at ship.
 
@@ -48,7 +92,7 @@ Ask the guide's index was 1,321 KB at release 460, 5 KB under its ceiling, and t
 - check-guide holds the index under 640 KB and each file of texts under 100 KB, checks that no text is in the index and that every passage has its text in a file of the same build, and reads the index with its texts put back for its other checks. A later release of the guide sets the index's ceiling at its measured weight and a little room, and says the weights in its report.
 - workers/api: five new tests (the split form, the same passages to the model, only the chosen files read and each once, a file of another build, a missing file); the suite passes.
 
-## Release 460: The guide's first three topics, written in full (2026-12-12)
+## Release 461: The guide's first three topics, written in full (2026-12-12)
 
 The owner, December 11, 2026: "conduct a world class overhaul of the User Guide. I want it built as a wiki and I want it extremely thorough so the AI agent can answer any question users may throw at it." This is release W3 of plans/guide-wiki.md. The release number is a placeholder; the coordinating session renumbers at ship.
 
@@ -63,6 +107,85 @@ The owner, December 11, 2026: "conduct a world class overhaul of the User Guide.
 - No link stands alone in a table's cell: calm counts such a link as a button, which must be 44 px, so each such cell has words beside its link.
 - Three fixes outside the guide, found while writing it and asked for by the coordinating session: the account service lets Ask the guide answer in up to five sentences (the owner, December 11, 2026; workers/api/src/help/guide.ts, to be deployed before the site); the Ask the guide button's hint in Settings describes the question mark in the header; Typing Race's spoken start line says the ghost starts when the countdown ends.
 - Calm: the ceilings of /guide/all/ and /guide/a-z/ are raised to their measured values in both builds (first, words at 1440, pace, and the A to Z page's height), approved by the coordinating session under the owner's standing authority of December 9, 2026; they come from the growth the owner asked for.
+## Release 460: A Shop that does not stall (2026-12-12)
+
+The owner's report of a freeze on the Shop (then the Supply Depot), measured on December 12, 2026 at 390 by 844 with the CPU slowed four times, cold load, three runs: the longest task was 483, 474 and 535 ms on load and 310, 290 and 292 ms on opening the flags sheet, where other pages have 100 to 140 ms. Release 432 neither caused nor cured it. Placeholder number, set at ship.
+
+- `panels/depot.js`: the catalog is read once for each paint (one pass by slot, one set of owned ids, one set on sale); a closed shelf holds no cards, and its line is counted without building them; cards are made when the shelf opens; a link to an item opens its shelf first; the Keyboards and Room parts are drawn when first shown, or at load when the address asks for one; a repaint redraws only the shelves that changed. The flags sheet opens first and builds its rows in slices (12, then 20 at a time, `aria-busy` while it fills); a search of 60 rows or fewer is built at once; a bought flag's row is removed, not the list rebuilt. `depot-quarters.js` and `depot-keyboards.js` read ownership as one set; `engine/countries.js` keeps one collator and the sorted list.
+- After: load 119, 111 and 111 ms; the flags sheet 102, 100 and 115 ms; showing another part 85, 91 and 83 ms; opening a shelf, no long task.
+- check-depot G3 (new): at 390 by 844 with the CPU slowed four times, the middle of three runs of the load, the fullest shelf, each other part and the flags sheet is at most 200 ms, and a closed shelf has no card elements. Under a heavily loaded machine the load figure reached 193 to 196 ms, so a failure there on a busy machine is load first.
+
+## Release 459: A tidier This month and This year (2026-12-12)
+
+The owner sent the challenges page's This month and This year groups as poor presentation. The month's goal stacked its name, a lone check and "Met" on three lines; it now uses the year rows' layout, name left and figure right. The text of the year drops "Your best run of it is kept here." and shows "Best 82.40 wpm at 100%" after a dot once there is one. Then, at the owner's second word ("fancier/prettier and more clearly"), each goal row gained a 6 px progress bar (--ch-p, green with is-met), the month's Met became a green pill, and the year's countdown moved into the This year heading. check-periodic reads the new best line.
+
+## Release 458: A badge for a cleared challenge, and finer lines (2026-12-12)
+
+The owner pointed out that the "Challenge cleared" line hung to the left of the results card. The line had the card's reading width but no auto margins, so its centered text sat in a box pinned to the left edge. It is now a centered badge (owner, "a prettier/fancier more bold challenge cleared"): a 2rem circle in the good or bad color with a white check or cross, the verdict in bold, and the challenge's name or the reasons under it, with a short scale-in stilled by reduced motion and the Motion switch. A new verdictHtml in practice-boot.js draws it for drills too. The owner then asked for the percentile, best and usual, and ranked lines to be "fancier/prettier yet still subtle": best and usual became two chips (usualHtml, figures bold, colons and stops visually hidden so the text is unchanged), the percentile got a trending-up mark (new Lucide icon) and a bold share, and the ranked eyebrow a trophy mark in small capitals, with the posted place bold and gold for first.
+
+## Release 457: Quieter cards after riddles and recipes (2026-12-12)
+
+The owner asked for the riddle and recipe cards to lose their block of text, as the proverb card did in release 455. A riddle's, recipe's or proverb's results card now adds nothing but the note that words were shown, when they were. The guide's three sentences about what those cards said are gone. The riddle and recipe gates read the quiet card through a new helper in scripts/lib/puzzle-gate.mjs.
+
+## Release 456: A tidier card after a duel (2026-12-12)
+
+The owner, December 12, 2026, with a screenshot of a sent duel's card ("Duel with Platoon Leader OliveKestrel725", "Sent. Its result reaches ...", then a left-aligned row with the same name and a dim Friends button): "poor formatting with the block of text here after a duel."
+
+- `duel-run.js` (addFriendTo): no row when the two are already friends, since the heading names them. Someone not yet a friend (a bracket's duel) still gets Add friend, Request sent or Accept request.
+- `social.css`: that row and its note are centered and wrap.
+- `check-add-friend.mjs` pins the rule.
+
+## Release 455: A quieter card after a proverb (2026-12-12)
+
+The owner, December 12, 2026, with a screenshot of a proverb's results card (the heading "A proverb", "Preston files it under small things.", "Your best for proverbs", and the book's credit): "this bunch of text here shouldn't be there."
+
+- `puzzle-run.js`: a proverb's card draws no block of its own; only a run that showed words says it sets no best. The best is still kept (`puzzleBests`), and /proverbs/ still credits Preston's book. Riddles and recipes keep theirs, since a riddle's answer is its point.
+- `check-proverbs.mjs` section C and D: the card carries no proverb block, and the best is still kept and kept by a slower run.
+
+## Release 454: A word from me in chat (2026-12-12)
+
+The owner, December 12, 2026, with a screenshot of the Founder tab while away: "make this more personal from me. If I'm offline tell them so and that I can still be reached at my inbox and I read and respond to all messages. Same for when I'm online."
+
+- `help/chat.js`: a short greeting under the founder's name, in the owner's voice, until the first message of a conversation. Away: "I'm away right now, but you can still reach me." and "Send your message to my inbox, and I'll answer it there. I read and answer every message." Online: "I'm online now. Write to me here, and I'll answer as soon as I can." and a line that the contact form reaches the inbox at any time. The button and the note under it are unchanged. `help.css` spaces it.
+
+## Release 453: Today's duel, easier to see (2026-12-12)
+
+The owner, December 12, 2026, with a screenshot of a daily run's card: the "Today's duel" link was poorly formatted, a lone underlined link at the card's left edge.
+
+- `ranked-run.js`: the line is centered and its link is a rounded outlined button with Lucide's swords icon, reading "Type today's duel"; it keeps the 44 px height and the same address. `practice.css` styles it; `check-daily-duel.mjs` pins the new label.
+
+## Release 452: Plainer names (2026-12-12)
+
+Release five of plans/back-to-2d.md. The owner, December 11, 2026: Quarters becomes "Your room", Your cache "Your items", the Supply Depot "Shop" and the Trading Post "Trades"; Missions keeps its name. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- The four pages answer at `/you/room/`, `/you/items/`, `/you/shop/` and `/you/trades/`. `src/_redirects` sends each old `/you/` address there with a 301, and the town's addresses to the new ones; a fragment such as `#item-...` rides along. `check-menu-coverage.mjs` reads the redirects and fails if an old address has no line or a new page is missing.
+- The names changed in every sentence a visitor reads: pages, menus, sheets, messages, the guide, the privacy page and the account service's error strings. Older What's new entries keep their words.
+- Code names and stored keys are as they were (`depot.bought`, `preferences.quarters`, `tt:thing-part`, the file names, the gates' names), so nothing owned or saved moves.
+- Search: `searchSynonyms.js` pairs each old name with its new one, and the menu's keywords hold both; `check-search.mjs` has a new section O that looks each place up by both names.
+- Left as they are, for the owner to decide: the kinds of home named "Field quarters", "Field headquarters", "Bunker headquarters" and "Lighthouse headquarters", which are names of things people own.
+
+## Release 451: GuerillaTown closes (2026-12-12)
+
+Release four of plans/back-to-2d.md. The owner, December 11, 2026: "Get rid of the walking gorilla entirely as well as town ... Remove the 3D code entirely." No switch and no dormant copy is kept; git holds the last tree with it at main's 59b0dad75. Placeholder number, set at ship.
+
+- Gone: the town's five pages and `partials/town/`, `layouts/world.njk`, `pages/world.css` and every `worldPage` branch of `base.njk`; `src/assets/js/world/`, `pages/town-page.js`, `panels/depot-stock.js`, `engine/depot-stands.js`, `engine/layout-public.js`; `quarters/iso/` whole (the house, its grid and camera, the angled outsides, their art), which nothing that stays imported; `scripts/world-bake.mjs`, its helpers and fixtures, and the bake step in `eleventy.config.js`, so a build no longer writes `_site/assets/world/baked` (211 files, 11 MB); `art/quarters/world/`, `art/quarters/iso/` and `art/avatars/` (the walking gorilla's body and its poses). No library goes: the world was drawn on the browser's own canvas.
+- `panels/host.js` mounts a panel in its own page only; the path that fetched a page and copied its panel into a town sheet is gone, with `itemSheetStock` and Back in the item sheet.
+- `src/_redirects`: `/town`, `/town/` and, last, `/town/*` answer 302 to `/you/quarters/`, after the four places' own lines.
+- Gates removed: `world`, `world-quick`, `quarters-arrange`, `quarters-quick`, `room-rules`, `quarters-house`, with their npm scripts. The hold on the built site's file count (under 19,000 of the host's 20,000) moved from `quarters-quick` to `menu-coverage`. Calm lost the town's five ceilings and the two extra window sizes only world pages were measured at. The town's sections left screen-reader, trading-post, public-profile and apple; check-panels lost the half that mounted a panel in a sheet.
+- `plans/world.md` and `plans/world-town.md` say at the top that they are retired.
+- `first-second` measured Your cache at its town address, which is gone; it now measures `/you/cache/`. There the foot links showed before the first drawing and were pushed down by it (0.104 on a phone, signed in, against a limit of 0.05). `you-cache.njk` now sets `data-hold` on the page from a script in its first line, which the rule of release 435 in `profile.css` was written for and nothing set; the mark goes after four seconds whatever happens.
+
+## Release 450: Your quarters, a picture again (2026-12-12)
+
+Release three of plans/back-to-2d.md. The owner, December 11, 2026: the Flat quarters of release 334; "Get rid of the walking gorilla entirely ... and remove entirely whatever quarters people had"; clear the arrangement and every place, keep the steps built, kinds, styles and pets. Placeholder number (451, clear of the numbers in use), set at ship.
+
+- `/you/quarters/` is an ordinary page again (`layouts/base.njk`, the `profile` style group): `you-quarters.njk` and `pages/quarters-page.js` from release 334 (commit 536f29f69), with `roomSpots` and `ROOM` back in `quarters/spots.js` and `deskMarkup` in `keyboards/draw.js`, the short counts of a7dd3449c, today's way back and information button, and without 334's hidden `?iso=1` house. The outside is the flat drawing for every kind and style. The page imports nothing from `world/` or `quarters/iso/`.
+- The fresh start, in the browser: schema 10 (`storage.js` `migrateV9ToV10`, `engine/pref-depth.js` `freshQuarters`) deletes `preferences.quarters.layout` and empties `quarters.places` in every profile, stamping each of the sixteen places with the step's time so an older copy on another device cannot bring a thing back; `quarters.kind`, the styles, `pets` and `firstPet` are untouched, and nothing in `depot.bought` is. `sync/merge.js` drops any layout it meets (`DROPPED_PARTS`) and carries the stamp of a place empty on both sides. A backup made before this release loses its layout on import and keeps its places.
+- The account service: `cleanQuarters` no longer reads or returns `layout`. Migration `0091_quarters_fresh.sql` removes `$.quarters.layout` and `$.quarters.pet` and empties `$.quarters.places` in every stored public summary; no table or column changes. It was not applied from this branch. The pet leaves the summary only because its place is cleared; its name and looks stay in the person's profile.
+- A person's page draws the flat room and outside (`publicRoom`, `publicOutside`); `publicWorld`, `publicHouse` and Visit are gone, with `town-visit.njk` and `pages/visit-page.js`. `/town/visit/` answers 302 to `/leaderboards/`: a profile's address holds the handle in its path, which a redirect rule cannot make from the visit's query.
+- Gates: check-quarters, quarters-items and pets are release 334's, brought to today's seeds and paths; quarters-perf is new for the flat page (each drawing painted within 500 ms of its start, all within 4,000 ms, CPU slowed four times); public-profile and screen-reader read the flat pictures; storage-migrations and sync-merge test the step and the merge; the Worker's test covers the migration. `quarters-arrange`, `room-rules` and `world` no longer run (`RETIRED` in release-check): the page they open is gone, and their files leave with release four.
+- Calm: the owner's one reset for this page, approved through the coordinating session under the owner's standing authority. The full-window page's ceilings (4 words, 7 controls on the first screen) are replaced by the flat page's first measurement, named in the commit.
+
 ## Release 449: Matching speeds, a steadier keyboard, and Read on time (2026-12-12)
 
 Placeholder number, set at ship. Three faults that failed on main (speed-units, swipe, typing-perf).

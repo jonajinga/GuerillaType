@@ -54,8 +54,8 @@
           <option value="achievement">Achievements</option>
           <option value="drop">Supply drops</option>
           <option value="service">Service milestones</option>
-          <option value="depot">Supply Depot</option>
-          <option value="quarters">Quarters</option>
+          <option value="depot">Shop</option>
+          <option value="quarters">Room</option>
           {%- if site.accounts.enabled %}
           <option value="trade">Trades</option>
           {%- endif %}
@@ -84,8 +84,8 @@
   {%- set payHelp = [
     ["Balance", "The GuerillaCoin you have now: what you earned, less what you spent, with what you sold back" + (" or traded." if site.accounts.enabled else ".")],
     ["Earned", "Coins from missions, campaigns, achievements, supply drops, and Service milestones."],
-    ["Spent", "Coins paid for gear in the Supply Depot and for your quarters."],
-    ["Traded or sold" if site.accounts.enabled else "Sold back", ("Coins from items sold back to the Supply Depot, and coins given or taken in trades at the Trading Post." if site.accounts.enabled else "Coins from items sold back to the Supply Depot.")],
+    ["Spent", "Coins paid for gear in the Shop and for your room."],
+    ["Traded or sold" if site.accounts.enabled else "Sold back", ("Coins from items sold back to the Shop, and coins given or taken in trades in Trades." if site.accounts.enabled else "Coins from items sold back to the Shop.")],
     ["Dates", "Each entry shows when it was counted. Older missions sit at the end of their day, week, month, or year, and older achievements under Earlier."],
     ["Balance after", "The figure under each amount is your balance once that entry was counted."],
     ["Counted here", "In your browser, from your profile. Export CSV downloads the entries the filter shows."]

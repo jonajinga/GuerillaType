@@ -136,6 +136,14 @@
 /* The date and, at the right, the count of the set typed, "2/6". */
 .today-page__head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);margin:0 0 var(--space-3)}
 .today-page__head .today-page__date{margin:0}
+/* The day filling: a slim bar under the line, in the room the line's
+   margin already keeps, so nothing moves when it appears. */
+.today-page__head{position:relative}
+.today-page__head.is-begun::before,.today-page__head.is-begun::after{content:"";position:absolute;left:0;bottom:-7px;height:3px;border-radius:999px}
+.today-page__head.is-begun::before{right:0;background:color-mix(in oklab, var(--fg-0) 10%, transparent)}
+.today-page__head.is-begun::after{width:var(--p,0%);background:var(--fg-0)}
+.today-page__head.is-done::after{background:var(--good)}
+@media (forced-colors:active){.today-page__head.is-begun::before{background:Canvas;outline:1px solid CanvasText}.today-page__head.is-begun::after{background:CanvasText}}
 .today-page__count{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4;color:var(--fg-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 /* The button's room is kept before the script shows it. Share today
    stands beside it once a pick is typed. */

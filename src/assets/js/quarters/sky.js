@@ -186,8 +186,8 @@ export function livingSky({ scene, outView, inView, tokens: light = {}, clock = 
     const k = amount * (dark ? 0.6 : 1);
     const base = (n) => cs.getPropertyValue(`--${n}`).trim();
     /* Every color is read first and written after: a write to the drawing between two reads makes the browser work out the
-       styles again for each read, and in the full-window page (pages/world.css) the view sits in a size container, so each of
-       those is a style and layout pass over the whole drawing. The view's own values do not change with the drawing's. */
+       styles again for each read, and each of those is a style and layout pass over the whole drawing. The view's own values do
+       not change with the drawing's. */
     const out = MATS.map((n) => {
       let v = extra[n] ? extra[n](base) : base(n);
       if (!/^#[0-9a-f]{6}$/i.test(v)) return [n, null];
@@ -212,24 +212,11 @@ export function livingSky({ scene, outView, inView, tokens: light = {}, clock = 
     return out;
   }
 
-  /* the colors the window is filled with beside the outside's drawing, and, inside, around a room smaller than the window */
-  function setGround(top, low) {
-    for (const v of [outView, inView]) {
-      if (!v) continue;
-      if (top) { v.style.setProperty("--q-sky", top); v.style.setProperty("--q-sky-low", low); } else { v.style.removeProperty("--q-sky"); v.style.removeProperty("--q-sky-low"); }
-    }
-  }
   function paintOutside() {
     const svg = outView.querySelector(".qscene__art svg");
     const live = !!(svg && svg.querySelector("[data-sky]"));
     layer.hidden = !live;
     if (!svg) return;
-    /* the window is not the drawing's shape (pages/world.css): what lies beside or above and below the drawing is its own sky, so
-       a drawing with a sky of its own gives it as the colors the page fills the rest with */
-    if (!live) {
-      const own = getComputedStyle(svg.querySelector("g.ox") || svg).getPropertyValue("--vb-campSky").trim();
-      if (/^#[0-9a-f]{6}$/i.test(own)) { setGround(own, own); } else setGround(null);
-    }
     if (live) {
       svg.style.setProperty("--vb-campSky", "transparent");
       svg.style.setProperty("--vb-campSky-hi", paperMix(st.cloud, st.night > 0.5 ? 12 : 22));
@@ -268,7 +255,6 @@ export function livingSky({ scene, outView, inView, tokens: light = {}, clock = 
     layer.classList.toggle("is-gliding", smooth);
     const topC = paperMix(st.top, st.night > 0.5 ? 8 : 18), lowC = paperMix(st.low, st.night > 0.5 ? 10 : 20);
     layer.style.background = `linear-gradient(180deg, ${topC} 0%, ${lowC} 82%)`;
-    if (!layer.hidden) setGround(topC, lowC);
     starsEl.style.opacity = Math.pow(st.night, 1.6).toFixed(3);
     /* By day the stars are out of sight, so they rest. */
     layer.classList.toggle("is-day", st.night < 0.03);

@@ -264,7 +264,7 @@ export function lineFor(n, who) {
       if (d.what === "offer") return `${by} made an offer on your listing.`;
       if (d.what === "counter") return `${by} countered your offer.`;
       if (d.what === "done") return `Your trade with ${by === "Someone" ? "another trader" : by} is done.`;
-      return "Something new at the Trading Post.";
+      return "Something new in Trades.";
     case "open_duel_taken": return `${typeof d.handle === "string" && HANDLE.test(d.handle) ? d.handle : by} took your open duel.`;
     case "open_duel_more": {
       const m = Number(d.more) || 0;

@@ -1,10 +1,10 @@
 ---js
 {
   layout: "layouts/base.njk",
-  title: "Your cache",
-  description: "Every item you own from the Supply Depot. Wear it on your picture, and save outfits as kits.",
+  title: "Your items",
+  description: "Every item you own from the Shop. Wear it on your picture, and save outfits as kits.",
   pageSlug: "you-cache",
-  permalink: "/you/cache/",
+  permalink: "/you/items/",
   noindex: true,
   eleventyExcludeFromCollections: true,
   hideBreadcrumbs: true,
@@ -21,7 +21,12 @@
 {% import "partials/you/macros.njk" as you %}
 {% import "partials/apple.njk" as apple %}
 <div class="you-page cache-page" data-cache>
-  {{ you.title("Your cache", "You", "/menu/you/", "cache-help", "How outfitting works", "guerillacoin") }}
+  {#- The links at the foot wait, unseen, for the first drawing of what
+      you own, so they do not show and then move down (profile.css).
+      Set by a script, so a browser without scripts still shows them;
+      four seconds on they show whatever has happened. -#}
+  <script>(function(s){try{var h=s.parentNode;h.setAttribute("data-hold","");setTimeout(function(){h.removeAttribute("data-hold")},4000)}catch(e){}})(document.currentScript)</script>
+  {{ you.title("Your items", "You", "/menu/you/", "cache-help", "How outfitting works", "guerillacoin") }}
 
   <figure class="cache-wear">
     <span class="disc cache-wear__pic" data-cache-preview aria-hidden="true"></span>
@@ -59,10 +64,10 @@
       filter (a quiet row holding a list). The one shown is kept for the
       visit and shared with the Supply Depot. A thing's row opens the one
       sheet for every thing, so a row has no chevron. -#}
-  {{ apple.seg("Part of your cache", [["you", "You"], ["keyboards", "Keyboards"], ["quarters", "Quarters"]], "you", "part", { id: "cache-part", cls: "cache-part" }) }}
+  {{ apple.seg("Part of your items", [["you", "You"], ["keyboards", "Keyboards"], ["quarters", "Room"]], "you", "part", { id: "cache-part", cls: "cache-part" }) }}
   <div data-cache-panel="you">
     <div class="cache-items" data-cache-items></div>
-    {{ apple.empty("Nothing here yet. The Supply Depot sells gear for the GuerillaCoin your missions earn.", "Supply Depot", { href: "/you/depot/", hidden: true, cls: "ap-empty--in cache-empty", attrs: "data-cache-empty" }) }}
+    {{ apple.empty("Nothing here yet. The Shop sells gear for the GuerillaCoin your missions earn.", "Shop", { href: "/you/shop/", hidden: true, cls: "ap-empty--in cache-empty", attrs: "data-cache-empty" }) }}
     <section class="glist cache-kits" data-cache-kits hidden aria-labelledby="cache-kits-h">
       <div class="glist__group">
         <h2 class="glist__title" id="cache-kits-h">Kits</h2>
@@ -80,11 +85,11 @@
       each row its drawing, its name and whether it is on your desk. -#}
   <div data-cache-panel="keyboards" hidden>
     <div class="cache-items" data-cache-keyboards></div>
-    <p class="cache-note" data-cache-keyboards-empty hidden>You own no keyboard yet. The Supply Depot sells them.</p>
+    <p class="cache-note" data-cache-keyboards-empty hidden>You own no keyboard yet. The Shop sells them.</p>
   </div>
   <div data-cache-panel="quarters" hidden>
     <div class="cache-items" data-cache-quarters></div>
-    <p class="cache-note" data-cache-quarters-empty hidden>You own nothing for your quarters yet. The Supply Depot sells things for them.</p>
+    <p class="cache-note" data-cache-quarters-empty hidden>You own nothing for your room yet. The Shop sells things for it.</p>
   </div>
 
   {#- Where to go from here: the Supply Depot, and with accounts the
@@ -92,19 +97,19 @@
   <div class="glist ap-rows cache-foot">
     <div class="glist__group">
       <ul class="glist__rows">
-        <li><a class="glist__row" href="/you/depot/"><span class="glist__label">Supply Depot</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+        <li><a class="glist__row" href="/you/shop/"><span class="glist__label">Shop</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
         {%- if site.accounts.enabled %}
-        <li><a class="glist__row" href="/you/trading-post/"><span class="glist__label">Trading Post</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+        <li><a class="glist__row" href="/you/trades/"><span class="glist__label">Trades</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
         {%- endif %}
       </ul>
     </div>
   </div>
-  <noscript><p class="lib-empty">Your cache needs JavaScript: what you own is kept in your browser.</p></noscript>
+  <noscript><p class="lib-empty">Your items needs JavaScript: what you own is kept in your browser.</p></noscript>
 
   {%- set cacheHelp = [
-    ["Your cache", "Every item you bought in the Supply Depot. The switch at the top shows You, Keyboards or Quarters. Press a thing to open it: wear it on your picture or take it off, or sell it back."],
-    ["Keyboards", "The keyboards you own, each with whether it is on your desk. Press one to put it on the desk of your quarters or take it off, or to sell it back. One keyboard sits on the desk at a time, and your gorilla keeps its own."],
-    ["Quarters", "The things, kinds, styles and frames you own for your quarters, each with where it is. Press one to place it in your quarters or put it away, or to sell back a thing or frame you bought."],
+    ["Your items", "Every item you bought in the Shop. The switch at the top shows You, Keyboards or Room. Press a thing to open it: wear it on your picture or take it off, or sell it back."],
+    ["Keyboards", "The keyboards you own, each with whether it is on your desk. Press one to put it on the desk of your room or take it off, or to sell it back. One keyboard sits on the desk at a time, and your gorilla keeps its own."],
+    ["Room", "The things, kinds, styles and frames you own for your room, each with where it is. Press one to place it in your room or put it away, or to sell back a thing or frame you bought."],
     ["Gear", "Hats, glasses, things at the neck and on the back, and flags: a camp flag or a country flag. Four pieces at most, worn at once, plus a frame, a bandana and your rank's patch."],
     ["Country flags", "A country flag flies in place of a camp flag, one flag at a time. A flag says nothing about where you live: anyone may fly any flag, and none is shown unless you put it on."],
     ["Small pictures", "Gear that breaks the circle shows on pictures of 96 pixels and up, such as Your picture and the head of You. A frame, a bandana, face paint and the face-and-body details show everywhere, even on the You button."],
@@ -112,7 +117,7 @@
     ["Kits", "An outfit saved with a name, worn again with one press. Up to six."],
     ["Who sees it", "Only you, wherever this browser draws your own picture. " + ("Friends, your public page and the runs you share" if site.accounts.enabled else "The runs you share") + " show your picture without its gear for now."]
   ] %}
-  {%- if site.accounts.enabled %}{% set cacheHelp = cacheHelp.concat([["Your devices", "Signed in, what you own and what you wear reach your other devices with your profile."], ["Your flag and codename", "While you wear a country flag, a small flag shows beside your codename wherever it is shown, on a flagpole beside your picture where that shows too. Turn off Show my flag beside my codename, here in the Cache, to show none."]]) %}{% endif %}
+  {%- if site.accounts.enabled %}{% set cacheHelp = cacheHelp.concat([["Your devices", "Signed in, what you own and what you wear reach your other devices with your profile."], ["Your flag and codename", "While you wear a country flag, a small flag shows beside your codename wherever it is shown, on a flagpole beside your picture where that shows too. Turn off Show my flag beside my codename, here in your items, to show none."]]) %}{% endif %}
   {{ you.help("cache-help", "How outfitting works", cacheHelp, "cache-about", "guerillacoin") }}
 </div>
 {% include "partials/you/item-sheet.njk" %}

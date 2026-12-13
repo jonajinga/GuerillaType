@@ -204,7 +204,7 @@ if (!accounts) {
       ["How does ranking work on the leaderboards?", /ranking|ranked-runs|rating/],
       ["What are weekly leagues?", /weekly-leagues|leagues/],
       ["How do I earn GuerillaCoin?", /guerillacoin|coin/i],
-      ["What is the Trading Post?", /trading-post/],
+      ["What is Trades?", /trading-post/],
       ["How do XP and levels work?", /xp-and-levels/],
       ["What does zen mode do?", /\/guide\/zen\/|#zen|practice-modes|readerZen/],
       ["How do I share a run?", /sharing-a-run/],
@@ -256,7 +256,7 @@ if (!accounts) {
       const marker = /(<p class=["']?gw-tabs__name["']?>On a phone)(?=<)/.exec(html);
       chk(!!marker, "the GuerillaCoin page has a tab named On a phone");
       if (marker) {
-        const line = "Press Depot in the You menu to open the Supply Depot on a phone.";
+        const line = "Press Shop in the You menu to open the Shop on a phone.";
         const ps = passagesOf("/guide/guerillacoin/", html.replace(marker[0], `${marker[0]}<p>${line}</p>`), { article: true });
         const tabbed = ps.filter((p) => p.text.includes(line));
         chk(tabbed.length === 1 && tabbed[0].heading === "GuerillaCoin, on a phone", "a tab panel's words are under the heading and the tab's name in lower case", tabbed.map((p) => p.heading).join(" | ") || "the sentence is in no passage");
@@ -938,6 +938,8 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     const mark = pane.querySelector(".help-founder__mark");
     return { text: pane.textContent, mark: mark && mark.getAttribute("aria-label"), box: !pane.querySelector(".help-panel__form").hidden, button: [...pane.querySelectorAll("button")].filter((x) => x.getClientRects().length).map((x) => x.textContent.trim()) };
   });
+  chk(/I'm away right now, but you can still reach me\./.test(away.text) && /I read and answer every message\./.test(away.text),
+    "the founder away: a word from me says so, and that the inbox reaches me", JSON.stringify(away.text));
   chk(away.mark === "Founder" && !away.box && away.button.includes("Send to the founder's inbox") && /can be read only in this browser, at the private link the contact form gives you/.test(away.text),
     "the founder away: the Founder tab offers the inbox, and says a signed-out reply is read at the private link", JSON.stringify(away));
   await Promise.all([p.waitForURL(/\/contact\/\?about=question/), p.click("text=Send to the founder's inbox")]);

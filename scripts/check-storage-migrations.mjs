@@ -135,7 +135,7 @@ function v4Profile(id, name, over = {}) {
 }
 const BEST = (wpm) => ({ wpm, acc: 95, at: "2026-06-02T00:00:00.000Z" });
 
-chk(SCHEMA_VERSION === 9, "this gate was written for schema 9 (extend it with the schema)", SCHEMA_VERSION);
+chk(SCHEMA_VERSION === 10, "this gate was written for schema 10 (extend it with the schema)", SCHEMA_VERSION);
 
 /* ------------------------------------------------------------------ */
 console.log("\n## A. The silent skip: a browser with data and no version marker");
@@ -764,7 +764,7 @@ console.log("\n## L. Schema 9: a collection holds any of the site's texts, and q
   const before = get("tt:profiles");
   migrate();
   const ps = get("tt:profiles");
-  chk(get("tt:meta").version === 9 && ps[0].version === 9 && ps[1].version === 9 && ps[2] === null, "a browser at 8 is migrated to 9, stepping over a null entry");
+  chk(get("tt:meta").version === SCHEMA_VERSION && ps[0].version === SCHEMA_VERSION && ps[1].version === SCHEMA_VERSION && ps[2] === null, "a browser at 8 is migrated to the current schema (9, then 10), stepping over a null entry");
   const want = [
     { id: "c_aaaaaa", name: "Stoics", createdAt: "2026-06-01T00:00:00.000Z", items: [{ kind: "quote", id: "q-seneca-a" }, { kind: "quote", id: "q-aurelius-b" }, { kind: "quote", id: "q-epictetus-c" }] },
     { id: "c_bbbbbb", name: "Empty", createdAt: "2026-06-01T00:00:00.000Z", items: [] },
@@ -791,7 +791,7 @@ console.log("\n## L. Schema 9: a collection holds any of the site's texts, and q
   chk(same(profiles.getCollections(), want), "meanwhile the page reads the old shape as the new");
   store.refuse = null;
   migrate();
-  chk(get("tt:meta").version === 9 && same(get("tt:profiles")[0].collections, want), "and the next load finishes schema 9");
+  chk(get("tt:meta").version === SCHEMA_VERSION && same(get("tt:profiles")[0].collections, want), "and the next load finishes schema 9 and takes schema 10");
 
   // A tab still on the old build writes a quote collection in the old shape.
   profiles.updateActive((p) => { p.collections = [...p.collections, quoteColl("c_cccccc", "Old tab", ["q-x"])]; return p; });
@@ -813,6 +813,66 @@ console.log("\n## L. Schema 9: a collection holds any of the site's texts, and q
   chk(evaluate(pm, null).unlocked.includes("quote-collector"), "a fifth quote earns it");
   pm.collections = [quoteColl("c_old5", "Old", ["q1", "q2", "q3", "q4", "q5"])];
   chk(evaluate(pm, null).unlocked.includes("quote-collector"), "and so do five quotes in the old shape");
+}
+
+/* ------------------------------------------------------------------ */
+console.log("\n## M. Schema 10: your room start fresh (plans/back-to-2d.md, section 4)");
+{
+  const { QUARTERS_PLACE_IDS, DROPPED_PARTS, freshQuarters } = await mod("src/assets/js/engine/pref-depth.js");
+  const { PLACES, OUTSIDE } = await mod("src/assets/js/engine/quarters.js");
+  chk(same([...QUARTERS_PLACE_IDS].sort(), [...PLACES, ...OUTSIDE].map((x) => x.id).sort()), "the places the step stamps are the engine's, all sixteen of them");
+  const layout = { v: 1, kind: "field", step: 3, things: [{ id: "desk-mug", x: 4, y: 5, r: 0 }] };
+  const quarters = { kind: "treehouse", style: { 2: "style-a" }, pets: { dog: { coat: "gold" } }, firstPet: "dog", places: { desk: "desk-mug", art: { pieces: ["alps"], frame: "frame-wood", every: "day" }, flag: "flag-cc-de" }, layout };
+  const bought = { items: ["q:desk-mug", "q:step-2"] };
+  const v9 = (id, name, over = {}) => ({ ...v4Profile(id, name), version: 9, testBests: {}, skill: { tracks: {}, days: {}, peak: 0 }, collections: [], ...over });
+  reset({
+    "tt:profiles": [
+      v9("p_aaaaaa", "Default", { depot: { bought }, preferences: { showVirtualKeyboard: true, quarters }, preferencesAt: { quarters: "2026-12-01T00:00:00.000Z", "quarters.layout": "2026-12-01T00:00:00.000Z", "quarters.places.desk": "2026-12-01T00:00:00.000Z", "quarters.kind": "2026-11-20T00:00:00.000Z" }, sync: { mode: "account", base: { preferences: { quarters: { layout, places: { desk: "desk-mug" } } }, lifetime: { sessions: 1 } } } }),
+      v9("p_bbbbbb", "Work"),
+      null,
+    ],
+    "tt:active-profile": "p_aaaaaa", "tt:meta": { version: 9 },
+  });
+  const t0 = Date.now();
+  migrate();
+  const ps = get("tt:profiles"), a = ps[0], q = a.preferences.quarters;
+  chk(get("tt:meta").version === 10 && a.version === 10 && ps[1].version === 10 && ps[2] === null, "a browser at 9 is migrated to 10, stepping over a null entry");
+  chk(!("layout" in q) && same(q.places, {}), "the arrangement is gone and every place is cleared, the Art place and the flag too", JSON.stringify(q));
+  chk(q.kind === "treehouse" && same(q.style, { 2: "style-a" }) && q.firstPet === "dog" && same(q.pets, { dog: { coat: "gold" } }), "the kind, the styles, the pets and the first pet stay");
+  chk(same(a.depot, { bought }) && a.preferences.showVirtualKeyboard === true, "everything owned and every other preference stay");
+  const ts = a.preferencesAt;
+  chk(QUARTERS_PLACE_IDS.every((id) => ts["quarters.places." + id] === ts["quarters.places"] && Date.parse(ts["quarters.places"]) >= t0 - 1000) && !("quarters.layout" in ts), "each of the sixteen places is stamped with the time of the step, and the layout's stamp is gone", JSON.stringify(ts));
+  chk(ts.quarters === "2026-12-01T00:00:00.000Z" && ts["quarters.kind"] === "2026-11-20T00:00:00.000Z", "the map's own time and the kind's time are not moved, so a later choice elsewhere is not outdone");
+  chk(!("layout" in a.sync.base.preferences.quarters) && same(a.sync.base.preferences.quarters.places, {}), "sync's stored copy is cleared the same way");
+  chk(!("quarters" in ps[1].preferences) && !("preferencesAt" in ps[1] && "quarters.places" in ps[1].preferencesAt), "a profile with no quarters is not given any");
+  const after = store.getItem("tt:profiles");
+  migrate();
+  chk(store.getItem("tt:profiles") === after, "a second load writes nothing");
+
+  // A refused write leaves the marker at 9 for the next load.
+  reset({ "tt:profiles": [v9("p_aaaaaa", "Default", { preferences: { quarters } })], "tt:active-profile": "p_aaaaaa", "tt:meta": { version: 9 } });
+  const untouched = store.getItem("tt:profiles");
+  store.refuse = () => true;
+  let threw = false;
+  try { migrate(); } catch { threw = true; }
+  chk(threw && get("tt:meta").version === 9 && store.getItem("tt:profiles") === untouched, "a refused write leaves the profiles and the marker at 9");
+  store.refuse = null;
+  migrate();
+  chk(get("tt:meta").version === 10 && same(get("tt:profiles")[0].preferences.quarters.places, {}), "and the next load takes schema 10");
+
+  // A backup from before: the arrangement is dropped, the places are the file's own.
+  const up = profiles.upgradeProfile(v9("p_cccccc", "Old backup", { preferences: { quarters: { places: { desk: "desk-mug" }, layout } } }));
+  chk(up.version === 10 && !("layout" in up.preferences.quarters) && same(up.preferences.quarters.places, { desk: "desk-mug" }), "a backup from schema 9 is read without its arrangement, and keeps its places");
+  chk(same(DROPPED_PARTS, ["quarters.layout"]), "the layout is the one dropped part");
+
+  // The stamp after the step: a thing placed now is stamped later, and stays.
+  reset({ "tt:profiles": [v9("p_aaaaaa", "Default", { preferences: { quarters } })], "tt:active-profile": "p_aaaaaa", "tt:meta": { version: 9 } });
+  migrate();
+  const stepAt = get("tt:profiles")[0].preferencesAt["quarters.places.desk"];
+  await new Promise((r) => setTimeout(r, 5));
+  profiles.updateActive((p) => { p.preferences = { ...p.preferences, quarters: { ...p.preferences.quarters, places: { desk: "desk-mug" } } }; return p; });
+  const now = get("tt:profiles")[0];
+  chk(same(now.preferences.quarters.places, { desk: "desk-mug" }) && now.preferencesAt["quarters.places.desk"] > stepAt, "a place set after the step is stamped later than the step");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

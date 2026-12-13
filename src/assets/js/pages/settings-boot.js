@@ -283,7 +283,7 @@ export async function mountSettings({ signal } = {}) {
     try { ids = ownedIds(p).filter(isDepotCursor); } catch { ids = []; }
     if (!ids.length) return;
     g = document.createElement("optgroup");
-    g.label = "From the Supply Depot";
+    g.label = "From the Shop";
     g.dataset.depot = "";
     for (const id of ids) {
       const it = itemById(id);

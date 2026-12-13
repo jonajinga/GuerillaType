@@ -897,17 +897,17 @@
   "description": "Books you type with a friend, with the chapter each of you has reached, seen only by the two of you.",
   "accounts": true
  },
- "/you/cache/": {
-  "title": "Your cache",
-  "description": "See every item you bought in the Supply Depot, wear it on your picture, and save outfits as kits."
+ "/you/items/": {
+  "title": "Your items",
+  "description": "See every item you bought in the Shop, wear it on your picture, and save outfits as kits."
  },
  "/you/collections/": {
   "title": "Your collections",
   "description": "Lists of quotes, poems, idioms, and parables you choose, typed in the order you set and shared by a link, kept in this browser."
  },
- "/you/depot/": {
-  "title": "Supply Depot",
-  "description": "Spend the GuerillaCoin you earn on gear for your picture and your quarters, from country flags to rare and unique items."
+ "/you/shop/": {
+  "title": "Shop",
+  "description": "Spend the GuerillaCoin you earn on gear for your picture and your room, from country flags to rare and unique items."
  },
  "/you/friends/": {
   "title": "Your friends",
@@ -959,8 +959,8 @@
   "description": "Make a read-only link to your weakest keys, speed, and accuracy for a teacher, a parent, or a friend, and withdraw it any time.",
   "accounts": true
  },
- "/you/quarters/": {
-  "title": "Your quarters",
+ "/you/room/": {
+  "title": "Your room",
   "description": "Build a place of your own in five steps as you practice, and furnish it with things you buy with GuerillaCoin."
  },
  "/you/rival/": {
@@ -972,8 +972,8 @@
   "title": "Service book",
   "description": "See your service points run by run and week by week, the last twelve weeks as a chart, and download them as a CSV file."
  },
- "/you/trading-post/": {
-  "title": "Trading Post",
+ "/you/trades/": {
+  "title": "Trades",
   "description": "List your gear and trade it with other people, item for item or item for GuerillaCoin.",
   "accounts": true
  }

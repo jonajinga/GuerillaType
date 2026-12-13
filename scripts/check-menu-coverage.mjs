@@ -193,7 +193,7 @@
 */
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { extname, join, normalize, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
@@ -214,6 +214,19 @@ process.on("unhandledRejection", (err) => {
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(1);
 });
+
+/* The built site stays under Cloudflare Pages' 20,000 files in one
+   deployment (scripts/check-standard-ebooks.mjs, FILE_LIMIT), with a
+   margin. This check came from check-quarters-quick.mjs, which went with
+   the town (plans/back-to-2d.md, release four). It needs no browser. */
+{
+  const SITE_MAX = 19000;
+  const filesIn = (d) => readdirSync(d, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? filesIn(join(d, e.name)) : 1), 0);
+  if (existsSync(join(ROOT, "index.html"))) {
+    const n = filesIn(ROOT);
+    chk(n < SITE_MAX, `the built site has fewer than ${SITE_MAX.toLocaleString("en-US")} files (Cloudflare Pages takes 20,000 in a deployment)`, `${n.toLocaleString("en-US")} files`);
+  } else console.log("  (the built site's file count skipped: there is no _site. Run npm run build to check it.)");
+}
 
 /* Pages that are fine to leave out of the menu, and why. */
 const EXEMPT = {
@@ -549,6 +562,18 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     chk(unsent.length === 0, "J. each old group page, with and without its slash, redirects with a 301 to its group on its section's Everything page, /menu/<section>/all/#<group> (You's at /menu/you/#<group>; release 436) (Play's Games to Games itself; Duels, Leaderboards and This week on Compete's, Together on You's since the owner's answer to the menu review, 22 November 2026)", unsent.join(" "));
     chk(!rules.has("/menu/compete") && !rules.has("/menu/compete/") && JSON.stringify(rules.get("/menu/play")) === JSON.stringify(["/games/", "301"]) && JSON.stringify(rules.get("/menu/play/")) === JSON.stringify(["/games/", "301"]),
       "J. /menu/compete/ is a page with no rule of its own, and /menu/play, with and without its slash, redirects with a 301 to Games (release 375)", JSON.stringify([rules.get("/menu/play"), rules.get("/menu/play/")]));
+    /* The four places have plain names (the owner, December 11, 2026):
+       each old address, with and without its slash, opens the new page
+       with a 301, and the town's addresses go to the new ones (302). */
+    {
+      const all = new Map([...redirects.matchAll(/^(\/\S+)\s+(\S+)\s+(\d{3})\s*$/gm)].map((m) => [m[1], [m[2], m[3]]]));
+      const MOVE = { depot: "shop", cache: "items", "trading-post": "trades", quarters: "room" };
+      const bad = Object.entries(MOVE).flatMap(([from, to]) => [`/you/${from}`, `/you/${from}/`].filter((f) => JSON.stringify(all.get(f)) !== JSON.stringify([`/you/${to}/`, "301"])));
+      chk(bad.length === 0, "J. /you/depot, /you/cache, /you/trading-post and /you/quarters, with and without their slash, redirect with a 301 to /you/shop/, /you/items/, /you/trades/ and /you/room/", bad.join(" "));
+      const town = { "/town/depot": "/you/shop/?p=1", "/town/cache": "/you/items/?p=1", "/town/trading-post": "/you/trades/?p=1", "/town/central": "/you/missions/?p=1", "/town": "/you/room/", "/town/*": "/you/room/" };
+      const unmoved = Object.entries(town).flatMap(([from, to]) => (from.endsWith("*") ? [from] : [from, from + "/"]).filter((f) => JSON.stringify(all.get(f)) !== JSON.stringify([to, "302"])));
+      chk(unmoved.length === 0, "J. every address under /town/ goes with a 302 to a page that is built now (the Shop, Your items, Trades, Missions or Your room)", unmoved.join(" "));
+    }
     const ids = secPages.flatMap((s) => s.page.groups.map((g) => [s.id, g.id]));
     /* Release 185 adds Practice's Endless runs, Numbers, Quizzes and
        Words and sayings: new groups, with no old page to redirect. So
@@ -1406,7 +1431,7 @@ const ROWS = [
      group from 23 November 2026, You's Gear group since release 188 (the
      owner, November 28, 2026), and The Cache is Your cache; Your
      quarters beside them (plans/quarters.md, Q1). */
-  ["you", "Gear", site.accounts.enabled ? ["Supply Depot", "Your cache", "Your quarters", "Trading Post"] : ["Supply Depot", "Your cache", "Your quarters"]],
+  ["you", "Gear", site.accounts.enabled ? ["Shop", "Your items", "Your room", "Trades"] : ["Shop", "Your items", "Your room"]],
   ...(site.accounts.enabled ? [["you", "Account", ["Account", "Settings"]]] : []),
 ];
 const wrongRows = ROWS.filter(([sec, grp, want]) => JSON.stringify(rowsOf(sec, grp)) !== JSON.stringify(want)).map(([sec, grp]) => `${sec}/${grp}: ${rowsOf(sec, grp).join(", ")}`);
@@ -1758,7 +1783,6 @@ console.log("\n## K. One name, one way back");
     "/leaderboards/games/": "a kind of board: back to the boards",
     "/dialogue/": "listed under Practice too, it is the Library's: back to the Library",
     "/site-book/": "the season's book opens as a book does",
-    "/you/quarters/": "the room fills the window since release 374: Leave, at its top left, goes back to You",
   };
   /* A title that is not the link's label, and why. */
   const OWN_TITLE = {

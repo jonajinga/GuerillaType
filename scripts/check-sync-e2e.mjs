@@ -495,7 +495,7 @@ try {
 
   /* ================================================================ K */
   /* ================================================================ Q */
-  console.log("\n## Q. Your quarters and your day, on both devices");
+  console.log("\n## Q. Your room and your day, on both devices");
   {
     /* As the Depot and the Trading Post's fold record a purchase (the
        depot record), then placed as the quarters page places it
@@ -518,7 +518,7 @@ try {
     await openSettings(phone); await syncNow(phone);
     await openSettings(laptop); await syncNow(laptop);
     const roomRows = async (d) => {
-      await d.page.goto(B + "/you/quarters/", { waitUntil: "load" });
+      await d.page.goto(B + "/you/room/", { waitUntil: "load" });
       /* The rows are drawn while the list view is closed, so they are
          waited for in the page, not on the screen. */
       await d.page.waitForSelector("[data-quarters-places] .glist__row", { state: "attached" });
@@ -529,7 +529,7 @@ try {
     for (const d of [phone, laptop]) {
       const rows = await roomRows(d);
       const missing = Object.entries(wantNames).filter(([pl, name]) => !(rows[pl] || "").includes(name)).map(([pl]) => pl);
-      chk(!missing.length, `${d.name}: Your quarters shows all six things, inside and outside`, missing.length ? "missing " + missing.join(", ") + " " + JSON.stringify(rows) : "");
+      chk(!missing.length, `${d.name}: Your room shows all six things, inside and outside`, missing.length ? "missing " + missing.join(", ") + " " + JSON.stringify(rows) : "");
     }
 
     /* The phone has just looked (opening Your quarters). The laptop types

@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 224 new posts, one feature each, oldest first.
+-- 233 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1381,3 +1381,57 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-447' AND title = 'Ask the coach' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your quarters, a picture again', 'Your quarters are a picture of your room again. Each place in it is a button: press one and choose what stands there. The page has the site''s header and menus again, like every other page. Walking is gone, and so is moving things about the room yourself, and the gorilla that walked there. Your quarters start fresh, with nothing placed. Everything you own is in Your cache, and the steps you built, your kinds and styles, and your pet''s looks are as they were. Press a place to put a thing back. A person''s page shows their quarters as a picture. Visit is gone.', 'live', '["profiles"]', NULL, NULL, 'release-450', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-450' AND title = 'Your quarters, a picture again');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-450' AND title = 'Your quarters, a picture again' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Plainer names', 'Three places have plainer names. Your quarters are now Your room, Your cache is Your items, and the Supply Depot is the Shop. Missions keeps its name. The Trading Post is now Trades. Each has a new address to match, and every old address still opens the right page. Search finds each place by its old name as well as its new one. Nothing you own, wear or have placed has changed.', 'live', '["profiles"]', NULL, NULL, 'release-452', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-452' AND title = 'Plainer names');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-452' AND title = 'Plainer names' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Today''s duel, easier to see', 'After a run of the daily text, the way to today''s duel is a clear button under your place on the board, centered with the rest of the card.', 'live', '["compete"]', NULL, NULL, 'release-453', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-453' AND title = 'Today''s duel, easier to see');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-453' AND title = 'Today''s duel, easier to see' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A word from me in chat', 'The Founder tab now says, in my own words, whether I''m online or away, and that my inbox always reaches me. I read and answer every message.', 'live', '["help"]', NULL, NULL, 'release-454', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-454' AND title = 'A word from me in chat');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-454' AND title = 'A word from me in chat' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A tidier card after a duel', 'After a duel with a friend, the card no longer repeats their name with a Friends button under its heading. With someone who is not your friend yet, Add friend sits centered under the heading.', 'live', '["compete"]', NULL, NULL, 'release-456', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-456' AND title = 'A tidier card after a duel');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-456' AND title = 'A tidier card after a duel' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The guide''s first three topics, written in full', 'Start here, Typing tests, and Rules and modifiers are each written as short pages, one subject to a page, with pictures of the real site and flow charts beside the words. Each of these pages opens with links into the place it describes, and ends with the pages to read next. Typing tests has a page for each kind of test, and for the test bar, word lists, pinned setups, the results card, personal bests, supply drops, and sharing. Rules and modifiers has a page for the rule levels, the assists, difficulty, mistakes, the runs that set no best, and each family of modifiers. A link or bookmark to a page that was split leads to the page that continues it. Typing Race tells a screen reader that the ghost starts when the countdown ends, which is when it does. Ask the guide finds these pages by the words people use, such as "how do I restart" or "is it free". An answer from Ask the guide may run to five sentences, where it stopped at three. The Ask the guide button setting describes the button as it is, a question mark in the header.', 'live', '["help"]', NULL, NULL, 'release-461', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-461' AND title = 'The guide''s first three topics, written in full');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-461' AND title = 'The guide''s first three topics, written in full' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Ask the guide keeps up with a longer guide', 'Ask the guide reads only the parts of the guide a question needs, so it answers as quickly as the guide grows.', 'live', '["help"]', NULL, NULL, 'release-462', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-462' AND title = 'Ask the guide keeps up with a longer guide');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-462' AND title = 'Ask the guide keeps up with a longer guide' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Common questions, answered where you ask', 'The Guide tab of the help box lists nine common questions, where it had four. Press a common question and its answer shows right there, with a link to the page it comes from. Nothing is sent, and it works signed in or not. The question box is set in the site''s own font, not the typing font.', 'live', '["help"]', NULL, NULL, 'release-463', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-463' AND title = 'Common questions, answered where you ask');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-463' AND title = 'Common questions, answered where you ask' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A coach that talks plainly', 'The Coaching section of a run''s card now starts closed, like the others. Coach''s information box is shorter and plainer. The coach''s answers are laid out to read quickly: one short sentence, then up to three numbered steps, each with its own button. Ask for challenges and the coach names real ones, each with a button to it. The coach follows the conversation and does not repeat an answer it already gave. Your first question to the coach now goes at once. A line under the field says a summary of your stats goes with it, and its information button shows the whole summary. The coach can see your most recent run, so "what should I do after this run" gets an answer about that run. An answer with a decimal in it, such as 93.4%, no longer loses the start of its sentence.', 'live', '["lessons","help"]', NULL, NULL, 'release-469', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-469' AND title = 'A coach that talks plainly');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-469' AND title = 'A coach that talks plainly' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

@@ -249,12 +249,27 @@ export function gather(profile, opts = {}) {
   return {
     p, now, layout, unit, aim, all, scoped, recent, touch,
     speed, acc, steady, consRuns, speedNow: speed.now, speedRaw: speed.raw,
-    runs, days, minutes, since, firstAge, touchShare, length, modes, plainRuns, textRuns,
+    runs, days, minutes, since, last: all[0] || null, firstAge, touchShare, length, modes, plainRuns, textRuns,
     keyRows, keysAcc, pairRows, pairsUsual: pairs.usual, mixRows, pauseRows, ownShare,
     counts, mistakeTotal, shares, halves, late, kindRuns: kindRuns.length,
     trend, runsInWeeks, enduro, long, lessons, lettersOpen,
     otherLayout, layoutInfo, away, order,
   };
+}
+
+/* The newest counted run, in the person's unit: its speed, its accuracy, its
+   length in seconds, its kind as an id from MODE_NAMES, and the whole days
+   since it. Numbers and one id, never a date or a time of day. A field the
+   run does not hold is left out. */
+function lastRun(s, per, days) {
+  const out = {};
+  if (finite(s.wpm)) out.wpm = r1(Number(s.wpm) * per);
+  if (finite(s.acc)) out.acc = r1(Number(s.acc));
+  const secs = seconds(s);
+  if (secs > 0) out.secs = Math.round(secs);
+  if (MODE_IDS.includes(String(s.mode || ""))) out.mode = String(s.mode);
+  out.days = days == null ? 0 : days;
+  return out;
 }
 
 /* The summary, in the person's unit. `kind` and `findings` are filled by
@@ -273,6 +288,7 @@ export function buildSummary(g) {
     days: { ...g.days },
     minutes: { d7: r1(g.minutes.d7), d28: r1(g.minutes.d28) },
     since: g.since,
+    last: g.last ? lastRun(g.last, per, g.since) : null,
     speed: { now: u(g.speed.now), prev: u(g.speed.prev), best: u(g.speed.best), raw: u(g.speed.raw) },
     acc: { now: g.acc.now == null ? null : r1(g.acc.now), prev: g.acc.prev == null ? null : r1(g.acc.prev) },
     steady: { now: g.steady == null ? null : r1(g.steady) },
@@ -311,6 +327,9 @@ const SCHEMA = {
   days: nums("d14", "d28"),
   minutes: nums("d7", "d28"),
   since: NUM,
+  /* The newest counted run: speed, accuracy, seconds, kind and whole days
+     since it (release 469). */
+  last: { obj: { wpm: NUM, acc: NUM, secs: NUM, mode: { id: MODE_IDS }, days: NUM }, nullable: true },
   speed: nums("now", "prev", "best", "raw"),
   acc: nums("now", "prev"),
   steady: nums("now"),

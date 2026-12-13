@@ -100,7 +100,7 @@ console.log("\n## B. The site's source");
   const njk = read("src/d.njk");
   chk(njk.indexOf('id="od-daily-box"') > 0 && njk.indexOf('id="od-daily-box"') < njk.indexOf('id="od-waiting-box"') && /\["Today's duel", "/.test(njk), "the row is the first part, above Waiting for you, and the help sheet has a part for it");
   const ranked = read("src/assets/js/pages/ranked-run.js");
-  chk(/board === "daily" && !quiet && !stopped && r && !r\.failed && apiTagged\(\) && userId/.test(ranked) && /peekDailyDuel\(\)/.test(ranked) && /if \(!d \|\| d\.typed/.test(ranked) && /a\.href = "\/practice\/\?dailyduel=1"/.test(ranked) && /a\.textContent = "Today's duel"/.test(ranked), "the daily run's card has one quiet link, only signed in and only until it is typed");
+  chk(/board === "daily" && !quiet && !stopped && r && !r\.failed && apiTagged\(\) && userId/.test(ranked) && /peekDailyDuel\(\)/.test(ranked) && /if \(!d \|\| d\.typed/.test(ranked) && /a\.href = "\/practice\/\?dailyduel=1"/.test(ranked) && /a\.innerHTML = `\$\{icon\("swords"\)\}<span>Type today's duel<\/span>`/.test(ranked), "the daily run's card has one quiet link, only signed in and only until it is typed");
   const sc = read("src/assets/js/util/settings-copy.js"), sw = read("src/assets/js/pages/privacy-switches.js");
   chk(/"privacy-daily-duel": \{\s+label: "Let others duel my daily run"/.test(sc) && /id: "privacy-daily-duel", read: \(m\) => m\.getDailySharing, write: \(m\) => m\.setDailySharing/.test(sw) && /row\.toggle\("privacy-daily-duel"/.test(read("src/_includes/partials/settings/privacy.njk")), "Settings, under Privacy, has Let others duel my daily run, wired to the service");
   const priv = read("src/privacy.md");

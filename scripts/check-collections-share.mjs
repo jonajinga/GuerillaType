@@ -114,7 +114,7 @@ console.log("\n## B. The schema raise keeps quote collections unchanged");
   chk(same(up.items, old.ids.map((id) => ({ kind: "quote", id }))) && !("ids" in up), "each quote becomes { kind: \"quote\", id }, in its place, and `ids` goes", JSON.stringify(up.items));
   chk(C.upgradeCollection(up) === up, "a collection already moved is left as it is");
   chk(same(C.quoteIdsOf(old), old.ids) && same(C.quoteIdsOf(up), old.ids), "its quotes read the same in either shape");
-  chk(storage.SCHEMA_VERSION === 9, "the schema is 9", storage.SCHEMA_VERSION);
+  chk(storage.SCHEMA_VERSION === 10, "the schema is 10", storage.SCHEMA_VERSION);
   /* A browser at 8 with a quote collection, through migrate(). */
   localStorage.clear();
   const p = { ...profiles.newProfile("Default"), version: 8, collections: [old] };
@@ -122,7 +122,7 @@ console.log("\n## B. The schema raise keeps quote collections unchanged");
   localStorage.setItem("tt:active-profile", JSON.stringify(p.id));
   localStorage.setItem("tt:meta", JSON.stringify({ version: 8 }));
   storage.migrate();
-  chk(same(profiles.getCollections(), [up]) && JSON.parse(localStorage.getItem("tt:meta")).version === 9, "a browser at 8 opens with the same collection, moved over", JSON.stringify(profiles.getCollections()));
+  chk(same(profiles.getCollections(), [up]) && JSON.parse(localStorage.getItem("tt:meta")).version === 10, "a browser at 8 opens with the same collection, moved over", JSON.stringify(profiles.getCollections()));
 }
 
 /* ------------------------------------------------------------------ */

@@ -893,7 +893,7 @@ try {
     chk(got.back["Back the next day"] === "38%" && got.back["Back within 7 days"] === "52%" && got.back["Active after 30 days"] === "7.3%" && got.back["Days active a week"] === "2.4", `${w}: Do they come back?: the service's shares and days a week`, JSON.stringify(got.back));
     chk(got.cohortRows.length === 7 && got.cohortRows[0].split(",").length === 10 && /^[A-Z][a-z]{2} \d+,\d+,100%,/.test(got.cohortRows[0]), `${w}: the cohort table: a row a week of new accounts (the empty week left out), a share a week after`, got.cohortRows[0]);
     chk(got.first.join("|") === "Made a ranked run=41%|Added a friend=22%|Joined a camp=14%|Played a duel=11%|Turned on notifications=9%|Voted on the board=5%", `${w}: First week of a new account`, got.first.join("|"));
-    chk(got.features.join("|") === "Leaderboards=48%|Friends=29%|Duels=18%|Camps=16%|Board votes=8.8%|Trading Post=7%", `${w}: Features used`, got.features.join("|"));
+    chk(got.features.join("|") === "Leaderboards=48%|Friends=29%|Duels=18%|Camps=16%|Board votes=8.8%|Trades=7%", `${w}: Features used`, got.features.join("|"));
     chk(got.signin.join("|") === "Google=58%|Link by mail=24%|GitHub=11%|Passkey=7%", `${w}: How people sign in`, got.signin.join("|"));
     chk(got.off[0] === "Race notices=11%" && got.off.includes("Public page=9%") && got.off.includes("Posts you follow=6.5%") && got.off.length === 13, `${w}: Switches turned off, the largest first`, got.off.join("|"));
     chk(got.competing["Ranked runs"] === "5,678" && got.competing.Duels === "41" && got.competing["Open duels"] === "9" && got.competing["In weekly leagues"] === "402", `${w}: Competing`, JSON.stringify(got.competing));

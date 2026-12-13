@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 321 new posts, one feature each, oldest first.
+-- 332 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1963,3 +1963,69 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-449' AND title = 'Matching speeds, a steadier keyboard, and Read on time' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'GuerillaTown closes', 'GuerillaTown is closed. Its addresses now open the Supply Depot, Your cache, Missions, and your quarters as pages. The links at the foot of Your cache wait for the list of what you own, so they no longer show and then move down.', 'live', '["profiles"]', NULL, NULL, 'release-451', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-451' AND title = 'GuerillaTown closes');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-451' AND title = 'GuerillaTown closes' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A quieter card after a proverb', 'The card after a proverb no longer carries a block of notes about the proverb and its book. The proverbs list still names the book each one comes from.', 'live', '["library"]', NULL, NULL, 'release-455', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-455' AND title = 'A quieter card after a proverb');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-455' AND title = 'A quieter card after a proverb' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Quieter cards after riddles and recipes', 'The card after a riddle or a recipe no longer carries a block of notes, as the card after a proverb no longer does. The riddles list still shows each answer when you ask for it, and the recipes list still names each chapter.', 'live', '["library"]', NULL, NULL, 'release-457', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-457' AND title = 'Quieter cards after riddles and recipes');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-457' AND title = 'Quieter cards after riddles and recipes' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A badge for a cleared challenge, and finer lines', 'After a challenge or a drill, the card shows its verdict as a badge, centered: a check in a green circle, "Challenge cleared" in bold, and the challenge''s name under it. A missed challenge shows a red badge with what fell short. The quieter lines on the card are a little finer: your best and your usual speed sit in two soft chips with their figures in bold, the share of a board you beat is in bold beside a rising line, and a ranked run''s place is in bold, in gold when you are first.', 'live', '["typing-test","lessons"]', NULL, NULL, 'release-458', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-458' AND title = 'A badge for a cleared challenge, and finer lines');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-458' AND title = 'A badge for a cleared challenge, and finer lines' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A tidier This month and This year', 'On the challenges page, this month''s goal and each of the year''s goals have a slim bar that fills as you go and turns green once the goal is met. "Met" is a small green badge. The days left in the year sit beside the This year heading, and the text of the year shows your best beside its name once you have typed it. A year''s goal no longer shows a check beside a number still short of its next tier; the check comes once the last tier is reached.', 'live', '["lessons"]', NULL, NULL, 'release-459', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-459' AND title = 'A tidier This month and This year');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-459' AND title = 'A tidier This month and This year' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'A Shop that does not stall', 'The Shop no longer stalls on a slow phone as it opens. A shelf draws its things when you open it, and the Keyboards and Room parts when you first show them. The list of country flags opens at once and fills as you look, and search still finds every flag.', 'live', '["profiles"]', NULL, NULL, 'release-460', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-460' AND title = 'A Shop that does not stall');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-460' AND title = 'A Shop that does not stall' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A fuller head on a text''s details', 'In the details of a book, a story or a play, the share you have typed and the count of words or chapters sit beside the cover, where there was an empty space. The picture''s credit is one line under the cover and the facts, where it ran down a narrow column. On a wide screen the cover in the details is larger, and the Read and Type times sit beside it.', 'live', '["library"]', NULL, NULL, 'release-464', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-464' AND title = 'A fuller head on a text''s details');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-464' AND title = 'A fuller head on a text''s details' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Finer lines on the results card', 'When you set a new personal best, the gain over your old best is in bold beside a small rising line. After a lesson, "Lesson passed." is a badge with a green check, as a cleared challenge is. A run short of the lesson''s rule shows a target beside what to aim for. A line that names a best, such as a quote''s best or your first best in mental math, is a soft chip with the figure in bold, on gold when the best is new. After numbers and dates, each figure and its words sit in two columns. After mental math, the figures in each line are in bold. Under Keys, the run''s average key time is in bold.', 'live', '["typing-test","lessons"]', NULL, NULL, 'release-465', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-465' AND title = 'Finer lines on the results card');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-465' AND title = 'Finer lines on the results card' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Progress you can see at a glance', 'On Missions, a mission under way has a slim bar along the foot of its row that shows how far along it is. On Today, a slim bar under the date fills as you type the day''s picks, and turns green when all of them are typed. On Stats, the figure in each report''s one-line summary is in bold, and a gain in speed is green. On Ranks, the speed each rank starts from is in bold. On the Coach page, the week''s sittings have a slim bar that turns green when the week is done. On Lessons, the Drills link has an arrow after it, so it reads as a link and not as a heading with nothing under it.', 'live', '["profiles","stats","library","lessons"]', NULL, NULL, 'release-466', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-466' AND title = 'Progress you can see at a glance');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-466' AND title = 'Progress you can see at a glance' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Clearer lines on Training and the Coach page', 'On Training, the count of letters unlocked is in bold over a slim bar, and the focus letter is drawn as its key. On the Coach page, the figures in what your stats say are in bold.', 'live', '["lessons","stats"]', NULL, NULL, 'release-467', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-467' AND title = 'Clearer lines on Training and the Coach page');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-467' AND title = 'Clearer lines on Training and the Coach page' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'One tooltip at a time', 'Moving from the chart to the words below it with the keyboard no longer leaves the chart''s tooltip open over the word''s. A tooltip opened by the keyboard shows only while its place still has the focus.', 'live', '["typing-test","accessibility"]', NULL, NULL, 'release-468', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-468' AND title = 'One tooltip at a time');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-468' AND title = 'One tooltip at a time' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

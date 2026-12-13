@@ -426,7 +426,7 @@ addEventListener("pageswap",function(e){var t=e.viewTransition;if(!t)return;q(t)
     are held unseen, with their room kept (navigation.css), until the
     line after the bar in the body says they are complete. Set by a
     script, so a browser without scripts never holds them. -#}
-{%- if not worldPage %}<script>document.documentElement.setAttribute("data-shell-wait","")</script>{% endif %}
+<script>document.documentElement.setAttribute("data-shell-wait","")</script>
 {#- With fonts.css, at the same moment and ahead of it, the faces the
     first screen is drawn in (src/_data/firstFonts.js, release 433): the
     interface's Inter, and on the typing test JetBrains Mono unless
@@ -487,19 +487,13 @@ addEventListener("pageswap",function(e){var t=e.viewTransition;if(!t)return;q(t)
 {% include "partials/analytics/cf-web-analytics.njk" %}
 {% endif %}
 </head>
-{#- worldPage: true (layouts/world.njk) makes the page the whole window
-    (plans/world-town.md, section 5): no announcement, header, tab bar,
-    breadcrumbs, footer or back-to-top button, and a main that is as tall
-    as the window. The head above is the same, so the page still has the
-    site's theme, accounts, sync and sheets. -#}
-<body data-page="{{ pageSlug or page.fileSlug or 'page' }}"{% if worldPage %} class="world-page"{% endif %}{% if noThirdPartyScripts %} data-no-third-party="true"{% endif %}>
+<body data-page="{{ pageSlug or page.fileSlug or 'page' }}"{% if noThirdPartyScripts %} data-no-third-party="true"{% endif %}>
 {# The background picture laid in place before anything else in the
    body, so it is there from the first frame (the copy read in the head;
    backdrop.js takes the layer over). #}
 <script>(function(){var l=window.gtEarlyBackdrop;if(l){try{delete window.gtEarlyBackdrop;document.body.prepend(l);}catch(e){}}})();</script>
 
-<a class="skip-link" href="{% if worldPage %}#stage{% else %}#main{% endif %}">{% if worldPage %}Skip to the scene{% else %}Skip to content{% endif %}</a>
-{% if not worldPage %}
+<a class="skip-link" href="#main">Skip to content</a>
 {% if not noAnnounce %}{% include "partials/announcement.njk" %}{% endif %}{#- Giving (plans/support.md): off, it adds nothing. Never on a typing page: the home page and /practice/ (preloadPractice), a game (gameId), or a page that sets noGift. -#}{% set giftOn = support.on and not (preloadPractice or gameId or noGift) %}{% if giftOn %}{% include "partials/support-banner.njk" %}{% endif %}
 
 {% include "partials/nav/header.njk" %}
@@ -520,11 +514,6 @@ addEventListener("pageswap",function(e){var t=e.viewTransition;if(!t)return;q(t)
 {% include "partials/footer/site-footer.njk" %}
 
 <button type="button" id="back-to-top" class="back-to-top" aria-label="Back to top" hidden onclick="window.scrollTo({top:0,behavior:(document.documentElement.getAttribute('data-motion')==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches)?'auto':'smooth'})">↑</button>
-{% else %}
-<main id="main" class="world-main">
-  {{ content | safe }}
-</main>
-{% endif %}
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 

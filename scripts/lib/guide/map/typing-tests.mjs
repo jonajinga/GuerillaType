@@ -139,7 +139,7 @@ export default {
         summary: "The crate of coins that falls onto the results card after a good run, what counts as good, and how many coins it holds.",
         asks: ["crate on the results card", "parachute", "coins after a run", "free coins", "how do supply drops work", "why no supply drop"],
         also: ["guerillacoin", "the-results-card", "personal-bests"],
-        open: [{ label: "Open the Supply Depot", href: "/you/depot/" }],
+        open: [{ label: "Open the Shop", href: "/you/shop/" }],
       },
       {
         slug: "sharing-a-run", title: "Sharing a run",

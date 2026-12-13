@@ -18,6 +18,7 @@ import {
   mergeRemote, mergeSnapshot, toBlob, ownOf, comparable, recomputeStreak, unionById, maxByField, lwwFields,
   ADDITIVE, DEVICE_SETTINGS, DEVICE_PREFERENCES,
 } from "../src/assets/js/sync/merge.js";
+import { freshQuarters } from "../src/assets/js/engine/pref-depth.js";
 import { SESSIONS_CAP, MISSED_WORDS_CAP, SLOW_WORDS_CAP, TYPED_INSTEAD_TOP } from "../src/assets/js/engine/limits.js";
 import { addTyped, addDays, dayNumber } from "../src/assets/js/engine/typed-instead.js";
 import { feedRun, newTrack, curOf, reading, buildReference, cleanSkill } from "../src/assets/js/engine/skill.js";
@@ -1195,6 +1196,44 @@ test("253 quarters: a later change of the art travels; an earlier one does not w
   Object.assign(b.p, Qprefs({ places: { art: old, wall: "wall-map" } }, { quarters: at(4), "quarters.places": at(4), "quarters.places.art": at(4), "quarters.places.wall": at(4) }));
   catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
   for (const d of [a, b]) eq(d.p.preferences.quarters.places, { art: late, wall: "wall-map" }, d.id);
+});
+
+/* The fresh start of December 11, 2026 (plans/back-to-2d.md, section 4; storage.js schema 10): the arrangement is dropped
+   wherever it is met, and a cleared place beats an older copy of it on another device. */
+test("quarters fresh start: a device that cleared its places beats an older device, even for a place it never held", () => {
+  const a = device("devA"), old = device("devOld");
+  Object.assign(old.p, Qprefs({ places: { desk: "desk-mug", wall: "wall-fern", art: { pieces: ["alps"], frame: "frame-wood", every: "day" } }, kind: "field" },
+    { quarters: at(2), "quarters.places": at(2), "quarters.places.desk": at(2), "quarters.places.art": at(1), "quarters.kind": at(2) }));
+  Object.assign(a.p, Qprefs({ places: { desk: "desk-mug" }, kind: "sub" }, { quarters: at(1), "quarters.places": at(1), "quarters.places.desk": at(1), "quarters.kind": at(1) }));
+  assert.equal(freshQuarters(a.p, at(10)), true);
+  catchUp(a, [upload(old)]); catchUp(old, [upload(a)]);
+  for (const d of [a, old]) { eq(d.p.preferences.quarters.places, {}, d.id); assert.equal(d.p.preferences.quarters.kind, "field", d.id + " keeps the later choice of kind: the step does not move the kind's time"); }
+  eq(comparable(a.p).preferencesAt, comparable(old.p).preferencesAt, "and the two agree on every time");
+});
+
+test("quarters fresh start: a thing placed after the step, on either device, stays", () => {
+  const a = device("devA"), b = device("devB");
+  Object.assign(a.p, Qprefs({ places: { desk: "desk-mug" } }, { quarters: at(1), "quarters.places": at(1), "quarters.places.desk": at(1) }));
+  Object.assign(b.p, Qprefs({ places: { desk: "desk-mug", wall: "wall-fern" } }, { quarters: at(1), "quarters.places": at(1), "quarters.places.desk": at(1), "quarters.places.wall": at(1) }));
+  freshQuarters(a.p, at(10)); freshQuarters(b.p, at(11));
+  a.p.preferences.quarters.places = { roof: "roof-vane" }; a.p.preferencesAt["quarters.places.roof"] = at(20);
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  for (const d of [a, b]) eq(d.p.preferences.quarters.places, { roof: "roof-vane" }, d.id);
+});
+
+test("quarters fresh start: an arrangement met in a merge is dropped, from either side, with its times", () => {
+  const layout = { v: 1, kind: "field", step: 3, things: [{ id: "desk-mug", x: 1, y: 2, r: 0 }] };
+  const a = device("devA"), old = device("devOld");
+  Object.assign(old.p, Qprefs({ places: {}, layout }, { quarters: at(9), "quarters.places": at(9), "quarters.layout": at(9) }));
+  Object.assign(a.p, Qprefs({ places: {}, layout }, { quarters: at(3), "quarters.places": at(3), "quarters.layout": at(3) }));
+  catchUp(a, [upload(old)]);
+  assert.ok(!("layout" in a.p.preferences.quarters), "dropped");
+  assert.ok(!Object.keys(a.p.preferencesAt).some((k) => k.startsWith("quarters.layout")), "and its time with it");
+  // Only the other side has one, and only this side has any quarters at all.
+  const c = device("devC"), d = device("devD");
+  Object.assign(d.p, Qprefs({ places: { desk: "desk-mug" }, layout }, { quarters: at(4), "quarters.places": at(4) }));
+  catchUp(c, [upload(d)]);
+  eq(c.p.preferences.quarters, { places: { desk: "desk-mug" } }, "a layout alone on the other side is not taken");
 });
 
 test("248 a map taken whole keeps its parts' times", () => {

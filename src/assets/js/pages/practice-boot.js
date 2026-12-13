@@ -429,6 +429,7 @@ function _practiceVolumeBucket(sessions) {
 }
 import { $, htmlEscape, toast } from "../util/dom.js";
 import { icon } from "../util/icons.js";
+import { bestChipHtml } from "../util/best-chip.js";
 import { lookTokens, firstPaintLook, readableAccent, highlightOf } from "../util/text-look.js";
 import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor, firstPaintCursor } from "../util/cursor-look.js";
 import { wordEffectOf, wordEffectOnOf } from "../engine/word-effects.js";
@@ -436,6 +437,13 @@ import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.j
 import { reviewStore } from "../dictionary-review.js";
 import { missionRowsHtml } from "../util/results-missions.js";
 import { RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, menuItemHtml, moreMenuHtml, detailRowHtml, sectionHtml, missedCountHtml, figureHtml, partsHtml, earnedStackNode } from "../util/results-card-view.js";
+/* A challenge's or a drill's verdict on the results card: a badge with
+   its mark in a filled circle, the verdict in bold, and under it the
+   challenge's name or what was missed (owner, December 12, 2026: "a
+   prettier/fancier more bold challenge cleared"). */
+function verdictHtml(pass, word, line) {
+  return `<p class="results__challenge ${pass ? "results__challenge--pass" : "results__challenge--fail"}"><span class="results__challenge-mark" aria-hidden="true">${pass ? RESULT_ICONS.check : RESULT_ICONS.x}</span><span class="results__challenge-text"><strong class="results__challenge-word">${htmlEscape(word)}</strong>${line ? `<span class="results__challenge-name">${htmlEscape(line)}</span>` : ""}</span></p>`;
+}
 import { runCoaching } from "../engine/coach/run.js";
 import { aimLine } from "../engine/coach/plan.js";
 import { doneIds as missionsDone, freshIds, missionSnap, moves as missionMoves, faceNotes } from "../engine/missions.js";
@@ -5973,22 +5981,26 @@ function rememberResultDetails(open) {
 
 /* The sections of More about this run, in order (December 7, 2026; Missions joined them in release 350, after Earned).
    Each is a <details>; whether it opens when the card is drawn is kept
-   per section in the preference resultSections ({ id: true|false }), and
+   per section in the preference resultSections ({ id: true|false }), except
+   Coaching, which starts closed each time and is not kept, and
    a section can be hidden for good in Settings, After a run, Results card
    (cardSections, the ids hidden). */
 /* RESULT_SECTIONS: util/results-card-view.js. */
 const resultPrefs = () => ((getActive() || profile || {}).preferences) || {};
 function sectionOpen(id) {
+  /* Coaching starts closed each time, like the rest, and its open state is
+     not kept (the owner, December 12, 2026; release 430 had it open). */
+  if (id === "coaching") return false;
   const v = resultPrefs().resultSections;
   if (v && typeof v === "object" && typeof v[id] === "boolean") return v[id];
-  /* Coaching is the one section that starts open (plans/coach.md). */
-  return id === "coaching";
+  return false;
 }
 function cardSectionHidden(id) {
   const v = resultPrefs().cardSections;
   return Array.isArray(v) && v.includes(id);
 }
 function rememberSection(id, open) {
+  if (id === "coaching") return;
   if (sectionOpen(id) === !!open) return;
   updateActive((p) => {
     p.preferences = p.preferences || {};
@@ -6321,8 +6333,8 @@ function renderResults(r) {
      64." (bestUsualLine). */
   const gain = meta.newBest && !r.failed && !r._notSaved ? bestGainText(r, meta) : "";
   const prBadge = meta.newBest
-    ? `<span class="results__pr results__pr--lifetime">New personal best</span>${gain ? `<span class="results__gain" id="tt-best-gain">${htmlEscape(gain)}</span>` : ""}`
-    : (() => { const u = r.failed || r._notSaved ? "" : bestUsualLine(r, meta); return u ? `<span class="results__usual" id="tt-best-usual">${htmlEscape(u)}</span>` : ""; })();
+    ? `<span class="results__pr results__pr--lifetime">New personal best</span>${gain ? `<span class="results__gain" id="tt-best-gain">${gainHtml(gain)}</span>` : ""}`
+    : (() => { const u = r.failed || r._notSaved ? "" : bestUsualLine(r, meta); return u ? `<span class="results__usual" id="tt-best-usual">${usualHtml(u)}</span>` : ""; })();
   /* A test that set no best says why, and what would set one
      (engine/test-rules.js). Practice keeps its own words. A run that
      is saved and has nothing else to say says nothing: the guide says
@@ -6753,7 +6765,7 @@ function renderResults(r) {
              the line under the keys gives the average of them all. */
           const tip = [k.ms ? `${k.ms} ms` : "", k.missed ? `missed ${k.missed} of ${k.n}` : `${k.n} typed, none missed`].filter(Boolean).join(", ");
           return `<span class="results__weakkey" data-tip="'${name}': ${tip}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
-        }).join("")}</div>${slowKeyboardHtml(weak, drawnLayout(prefs, runLayout()))}<p class="results__weakavg">Your keys averaged ${slowKeys.meanMs} ms in this run, not counting pauses over ${KEY_PAUSE_MS / 1000} seconds.</p></div></div>` : "";
+        }).join("")}</div>${slowKeyboardHtml(weak, drawnLayout(prefs, runLayout()))}<p class="results__weakavg">Your keys averaged <b class="results__fig">${slowKeys.meanMs} ms</b> in this run, not counting pauses over ${KEY_PAUSE_MS / 1000} seconds.</p></div></div>` : "";
   /* Coaching (release 408): up to three items from this run's saved
      record and its own keys, none for a failed or unsaved run, nor with
      the switch off; a short or lesson run has only its place in the week's
@@ -6834,7 +6846,7 @@ function renderResults(r) {
     <div class="results__head"></div>
     ${teasingOn ? `<p class="results__note results__tease" id="tt-tease" hidden></p>` : ""}
     ${glarsesOn ? `<p class="results__note results__glarses" id="tt-glarses">The results are hidden: Results in the console is on. Open your browser's console to read them, or turn it off in Settings, under After a run.</p>` : ""}
-    ${quoteBestLine ? `<p class="results__note" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${htmlEscape(quoteBestLine)}</p>` : ""}
+    ${quoteBestLine ? `<p class="results__note results__bestline" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${bestChipHtml(quoteBestLine)}</p>` : ""}
     ${riddleLine ? `<p class="results__note" id="tt-riddle-answer">${htmlEscape(riddleLine)}</p>` : ""}
     ${goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""}
     ${r._missionLine && !r.failed && !r._notSaved ? `<p class="results__note results__mission" id="tt-mission-note"><a href="/you/missions/">${htmlEscape(r._missionLine)}</a>${r._missionCoins > 0 ? ` ${coinFigure(r._missionCoins)}` : ""}</p>` : ""}
@@ -6846,9 +6858,9 @@ function renderResults(r) {
     ${r._endurance ? endurance.cardHtml(r._endurance, r._sessionId) : ""}
     ${r._dictation ? dictation.cardHtml(r._dictation) : ""}
     ${r._puzzle ? puzzle.cardHtml(r._puzzle) : ""}
-    ${state.lessonId ? `<p class="results__note" id="tt-lesson-advice">${htmlEscape(lessonAdvice(r))}</p>` : ""}
-    ${r._drill ? `<p class="results__challenge ${r._drill.done ? "results__challenge--pass" : "results__challenge--fail"}">${r._drill.done ? ICONS.check + "Drill done" : ICONS.x + "Drill not done yet: " + htmlEscape((r._drill.reasons || []).join("; "))}</p>` : ""}
-    ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape(inUnit((r._challenge.reasons || []).join("; "), unitNow))}</p>` : ""}
+    ${state.lessonId ? lessonVerdictHtml(r) : ""}
+    ${r._drill ? verdictHtml(r._drill.done, r._drill.done ? "Drill done" : "Drill not done yet", r._drill.done ? "" : (r._drill.reasons || []).join("; ")) : ""}
+    ${r._challenge ? verdictHtml(r._challenge.passed, r._challenge.passed ? "Challenge cleared" : "Challenge missed", r._challenge.passed ? r._challenge.name : inUnit((r._challenge.reasons || []).join("; "), unitNow)) : ""}
     ${partsHtml({
       actions: row,
       afterActions: `${r._assembly ? `<p class="results__assembly" id="tt-assembly">Idea or problem? <a href="/board/">Feedback</a></p>` : ""}
@@ -6906,7 +6918,7 @@ function renderResults(r) {
     const share = mathRun.answered ? Math.round((mathRun.right / mathRun.answered) * 100) : 0;
     resultsEl._card.measures.speed = { value: cardNumber(mathRun.ppm), label: "problems a minute" };
     resultsEl._card.measures.accuracy = { value: `${share}%`, label: "answers right" };
-    resultsEl._card.metaHtml = `<p class="results__meta" id="tt-math-typing">Typed at ${htmlEscape(cardSpeed(r.wpm, r._wpmExact))} ${htmlEscape(unitNow)}, with ${htmlEscape(shownAccuracy(r.accuracy, showDecimals(prefs)))}% of keys right.</p>`;
+    resultsEl._card.metaHtml = `<p class="results__meta" id="tt-math-typing">Typed at <b class="results__fig">${htmlEscape(cardSpeed(r.wpm, r._wpmExact))} ${htmlEscape(unitNow)}</b>, with <b class="results__fig">${htmlEscape(shownAccuracy(r.accuracy, showDecimals(prefs)))}%</b> of keys right.</p>`;
   }
   /* Who typed it, and what the run added to the purse (the card's first
      line, and the line under its numbers); both are nodes that
@@ -7275,7 +7287,11 @@ function paintPercentile(r) {
     .then((m) => m.percentileLine({ board: ranked ? ranked.board : null, run, wpm: r.wpm }))
     .then((line) => {
       if (!line || resultsEl._card !== card || resultsEl.hidden) return;
-      addLate(card, `<p class="results__meta results__rank" id="tt-percentile">${htmlEscape(line)}</p>`, "percentile");
+      /* The share in bold, beside a rising line (owner, December 12,
+         2026: "fancier/prettier yet still subtle"); the words are
+         unchanged. */
+      const lineHtml = htmlEscape(line).replace(/(\d+%|everyone)/, '<strong class="results__rank-fig">$1</strong>');
+      addLate(card, `<p class="results__meta results__rank" id="tt-percentile"><span class="results__rank-mark" aria-hidden="true">${icon("trending-up")}</span><span>${lineHtml}</span></p>`, "percentile");
     })
     .catch(() => {});
 }
@@ -7513,6 +7529,20 @@ function lessonAdvice(r) {
   if (miss.includes("wpm")) { const [v, m] = speedBelow(exactWpm(r), rule.wpm, unitNow); return `Speed was ${v}. Keep your accuracy and aim for ${m}.`; }
   return "This run is not counted as a pass.";
 }
+/* The lesson's line as a badge, as a challenge's and a drill's verdict
+   are (release 470s; the owner, December 12, 2026): its first sentence
+   in bold beside a mark, the rest under it. A pass has the green check.
+   A run short of the rule has a plain target, not a red cross: the line
+   says what to aim for, and a learner is not marked wrong. The words
+   and the id are the same, with the space between the sentences kept,
+   so the line reads and is read aloud as before. */
+function lessonVerdictHtml(r) {
+  const text = lessonAdvice(r);
+  const cut = text.indexOf(". ");
+  const head = cut < 0 ? text : text.slice(0, cut + 1), rest = cut < 0 ? "" : text.slice(cut + 2);
+  const pass = !!r.lessonPassed;
+  return `<p class="results__note results__challenge ${pass ? "results__challenge--pass" : "results__challenge--aim"}" id="tt-lesson-advice"><span class="results__challenge-mark" aria-hidden="true">${pass ? RESULT_ICONS.check : icon("target")}</span><span class="results__challenge-text"><strong class="results__challenge-word">${htmlEscape(head)}</strong>${rest ? ` <span class="results__challenge-name">${htmlEscape(rest)}</span>` : ""}</span></p>`;
+}
 function shiftLineFor(r) {
   const n = Number(r && r.shiftJudged) || 0;
   if (!n) return "";
@@ -7624,6 +7654,14 @@ function practiceTextFrom(list) {
    "2.47 wpm faster than your old best, 68.00 wpm", in the person's unit. The gain is the run's exact
    speed less the old best, the tenth the record keeps, rounded once as
    every speed is (release 257). Empty for a first best. */
+/* That line drawn: the gain in bold after a small rising line, the old
+   best quieter (the owner, December 12, 2026: "fancier/prettier yet
+   still subtle"). The words are bestGainText's, unchanged. */
+function gainHtml(text) {
+  const m = /^(.+?) (faster) (than your old best, .+)$/.exec(String(text));
+  if (!m) return htmlEscape(text);
+  return `<span class="results__gain-mark" aria-hidden="true">${icon("trending-up")}</span><strong class="results__gain-fig">${htmlEscape(m[1])}</strong> ${m[2]} <span class="results__gain-old">${htmlEscape(m[3])}</span>`;
+}
 function bestGainText(r, meta) {
   const prev = Number(meta.prevBest);
   if (!(prev > 0)) return "";
@@ -7650,6 +7688,16 @@ function recentRunsOfTest(r, meta) {
     if (runs.length >= USUAL_RUNS) break;
   }
   return runs;
+}
+/* "Your best here: 72. Usual: 64." drawn as two soft chips, each
+   figure in bold; the words, colons and stops are all still there, the
+   stops and colons hidden from sight only (owner, December 12, 2026). */
+function usualHtml(text) {
+  return String(text).split(/(?<=\.)\s+/).map((part) => {
+    const m = /^(.*?)(:)\s*(.+?)(\.)$/.exec(part);
+    if (!m) return `<span class="results__chip">${htmlEscape(part)}</span>`;
+    return `<span class="results__chip"><span class="results__chip-k">${htmlEscape(m[1])}</span><span class="visually-hidden">:</span> <b class="results__chip-v">${htmlEscape(m[3])}</b><span class="visually-hidden">.</span></span>`;
+  }).join(" ");
 }
 function bestUsualLine(r, meta) {
   const prev = Number(meta.prevBest);

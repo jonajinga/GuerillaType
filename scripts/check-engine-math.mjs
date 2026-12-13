@@ -315,7 +315,7 @@ console.log("\n## 9. Raw is never below speed, for every assist");
 console.log("\n## 10 and 11. The words that describe them");
 {
   const boot = readFileSync(join(ROOT, "src/assets/js/pages/practice-boot.js"), "utf8");
-  chk(boot.includes("Your keys averaged ${slowKeys.meanMs} ms in this run, not counting pauses over ${KEY_PAUSE_MS / 1000} seconds.") && !boot.includes("All your keys averaged"), "the slow keys' line says what it averages");
+  chk(boot.includes('Your keys averaged <b class="results__fig">${slowKeys.meanMs} ms</b> in this run, not counting pauses over ${KEY_PAUSE_MS / 1000} seconds.') && !boot.includes("All your keys averaged"), "the slow keys' line says what it averages");
   chk(/allMs \/ allN/.test(boot), "and averages every keystroke, spaces included");
   const dict = readFileSync(join(ROOT, "src/assets/js/pages/dictation-run.js"), "utf8");
   const guide = readFileSync(join(ROOT, "src/_includes/partials/guide/dictation.md"), "utf8");
