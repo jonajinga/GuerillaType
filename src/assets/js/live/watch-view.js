@@ -1,4 +1,4 @@
-/* The race as a watcher sees it (release 506, L5; plans/duels-and-live-
+/* The race as a watcher sees it (release 482, L5; plans/duels-and-live-
    races.md, B4): the text, every racer's cursor moving through it, and the
    place list. A watcher has no cursor of their own and no input, so this is
    drawn by hand and not by the typing engine: the text is a paragraph of
@@ -19,7 +19,7 @@
    Nothing here decides anything. It reads positions and draws them.
    Pure of the network: the page feeds it.
 
-   A replay (release 507, L5; B4a) is this same view, driven from outside:
+   A replay (release 483, L5; B4a) is this same view, driven from outside:
    `beginDriven` draws the text and nobody's positions, `setCursor` puts a
    racer's cursor on a letter (with a mark when the last key was a
    mistake), and `showRows` draws the place list from rows the caller
@@ -248,7 +248,7 @@ export function createWatchRace({ id, speed, racers, say, goAt }) {
       if (tr.base === null || base < tr.base) tr.base = base;
       drawList(true);
     },
-    /* A replay (release 507): the text, and nobody's positions. The view
+    /* A replay (release 483): the text, and nobody's positions. The view
        runs no frame loop of its own; the caller moves the cursors. */
     beginDriven(t) {
       text = t;

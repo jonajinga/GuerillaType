@@ -6,7 +6,7 @@
    out while it is empty: Waiting for you (GET /duels/waiting: a friend's duel
    or a rematch you have not typed, with Type), Your duels (your open
    duels, each with its speed, how many took it and passed it on, and
-   Copy link, or Type before it is typed; then, from release 501, your
+   Copy link, or Type before it is typed; then, from release 477, your
    standing duels, "Beat 112 wpm on 25 words", with "Beaten 2/14"), Your record (GET /duels/record:
    a row for each person you dueled, written "3 to 1", yours first; a
    press opens the last ten results with them in a sheet, and, once you have
@@ -31,13 +31,13 @@
    and length stand above it, against the maker's run as a second cursor
    (part two), with Count my run, signed in, on to begin with (the
    owner's answer Q11), or where a signed-out run stays (pages/duel-run.js).
-   A live race (release 503, L2; B2): when its maker has a room open for
+   A live race (release 479, L2; B2): when its maker has a room open for
    the code, this page asks GET /live/race/<code> first, and shows one
    primary action above all else, Join the race, to /practice/?live=<code>;
    the link goes to the lobby while the maker is in it, for a signed-out
-   visitor too, who joins as a guest (L3, release 504). With no room open
+   visitor too, who joins as a guest (L3, release 480). With no room open
    it is the page it was. Once the race is over and its room is gone (release
-   507, L5; B4a), the link offers both doors where both are true: Watch the
+   483, L5; B4a), the link offers both doors where both are true: Watch the
    replay, kept 30 days for whoever could have watched the race, to
    /practice/?live=<code>&replay=1, and the recorded duel, which is still
    there to be taken. Neither takes the other's place. This page shows the other states: a duel this viewer has typed, an ended
@@ -61,7 +61,7 @@ const speed = (w) => speedText(Number(w) || 0, speedUnit());
 /* The length of a duel's text, from its board. */
 const wordsOfBoard = (board) => { const sp = boardSpec(board); return (sp && sp.words) || 25; };
 /* What a duel's maker typed it on: "37 words", or "a quote" for a quote's
-   own board (release 500, D9), whose text this page does not load. */
+   own board (release 476, D9), whose text this page does not load. */
 const testOfBoard = (board) => (/^q-/.test(String(board || "")) ? "a quote" : `${wordsOfBoard(board)} words`);
 const day = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric" });
 
@@ -101,7 +101,7 @@ export function agoText(iso, now = Date.now()) {
   const d = Math.floor(h / 24);
   return `${d} ${d === 1 ? "day" : "days"} ago`;
 }
-/* "25 words", or for a quote with a board of its own (release 500, D9)
+/* "25 words", or for a quote with a board of its own (release 476, D9)
    "Quote, 37 words". */
 const testName = (d) => (d.quote ? (d.words ? `Quote, ${d.words} words` : "Quote") : `${d.words || 25} words`);
 /* The Test filter groups every quote as one: "Quote", or the length. */
@@ -169,7 +169,7 @@ export function takenText(m) {
   const said = joinLine(taken ? `Taken ${taken}` : "", passed ? `passed on ${passed}` : "");
   return joinLine(said || "Not taken yet", m.listed === false ? "not listed" : "");
 }
-/* A standing duel of yours (release 501, D10): "Beat 112 wpm on 25 words",
+/* A standing duel of yours (release 477, D10): "Beat 112 wpm on 25 words",
    with "Beaten 2/14" under it, and Copy link. It has no closing day. */
 function standingRow(m) {
   const { li, acts } = textRow({ name: standingTitle(m, speed(m.wpm)), sub: beatenText(m), href: `/d/${encodeURIComponent(m.code)}` });
@@ -494,7 +494,7 @@ function watchRace(code, f) {
   const n = Math.max(0, Number(f.watching) || 0);
   status(n > 0 ? `${n} watching.` : "");
 }
-/* The rounds of this race that may be replayed (release 507), or none. Quiet:
+/* The rounds of this race that may be replayed (release 483), or none. Quiet:
    a service with live races off, or a race with nothing kept, answers 404. */
 async function replayRounds(code) {
   if (!code) return [];
@@ -526,7 +526,7 @@ async function boot() {
   const room = facts && facts.open === true ? facts : null;
   let d = null;
   try { if (code) d = await (await api()).getOpenDuel(code); } catch { d = null; }
-  /* A race that has ended may be watched again (release 507). */
+  /* A race that has ended may be watched again (release 483). */
   const rounds = room || (facts && facts.open === false && ["countdown", "racing"].includes(facts.state)) ? [] : await replayRounds(code);
   const again = rounds.length > 0;
   if (watchable(facts) && !(d && d.mine)) {
@@ -553,7 +553,7 @@ async function boot() {
   }
   if (!d) { show("This duel is not open", "It may have ended, or the link is not one the site made."); return; }
   /* A live race that is over, whose duel is still there to be taken: both
-     doors, the replay first (release 507). */
+     doors, the replay first (release 483). */
   if (again && !d.mine && d.open && !d.me) {
     show("This race is over", "You can watch it again, or take the duel as a recording.");
     replayLink(code).classList.add("btn--primary");

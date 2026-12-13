@@ -1,7 +1,7 @@
 ---
-release: 505
+release: 481
 date: 2026-12-12
-order: 533
+order: 509
 title: "Race with several friends"
 labels: [compete, friends]
 accounts: true

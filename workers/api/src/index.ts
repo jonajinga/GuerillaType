@@ -295,7 +295,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/duels/average") return duels.average(request, env, ctx);
   // Open duels (release 97), before /duels/:id. See src/social/open-duels.ts.
   if (m === "POST" && pathname === "/duels/open") return openDuels.make(request, env, ctx);
-  // A standing duel on a personal best (release 501, D10), and its switch.
+  // A standing duel on a personal best (release 477, D10), and its switch.
   if (m === "POST" && pathname === "/duels/standing") return standingDuels.make(request, env, ctx);
   if (m === "GET" && pathname === "/duels/standing/switch") return standingDuels.getSwitch(request, env, ctx);
   if (m === "PUT" && pathname === "/duels/standing/switch") return standingDuels.setSwitch(request, env, ctx);

@@ -1,7 +1,7 @@
 ---
-release: 506
+release: 482
 date: 2026-12-12
-order: 534
+order: 510
 title: "Watch a live race"
 labels: [compete, friends]
 accounts: true

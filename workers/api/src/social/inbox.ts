@@ -317,7 +317,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     if (r.kind === "owner_friend") out.ownerFriend = ownerFriendDispatch(r.handle);
     /* An open duel that closed (release 97): which one. */
     if (r.kind === "open_duel" || r.kind === "open_duel_taken" || r.kind === "open_duel_more") out.openDuel = r.ref;
-    /* A friend asks you to race now (release 503, live/routes.ts): the
+    /* A friend asks you to race now (release 479, live/routes.ts): the
        duel's code, which is the room's. */
     if (r.kind === "live_duel") out.liveDuel = r.ref;
     /* The Trading Post: the offer or listing it is about. */

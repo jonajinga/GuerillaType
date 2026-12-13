@@ -1,4 +1,4 @@
-/* Live races (release 502, L1; plans/duels-and-live-races.md, Part B;
+/* Live races (release 478, L1; plans/duels-and-live-races.md, Part B;
    src/live/). Each rule has a test, with scripted sockets in the manner of
    chat.test.ts: the routes are an unknown route while LIVE_ON is "0"; the
    message shapes and their refusals; two seats join, sync, ready, count
@@ -7,7 +7,7 @@
    room, a watcher who sees positions and cannot send one; a socket that
    drops and returns; away; every limit; guests; blocks; the alarms; Race
    again; a group race (L4): Start and its refusals, seats that sit a round out,
-   eight seats; watching (L5); and replays (release 507): who may fetch one, the
+   eight seats; watching (L5); and replays (release 483): who may fetch one, the
    switch, a refused run, a guest's log, and the sweep.
 
    The room reads Date.now() for its clock (it runs no timer), so these
@@ -795,7 +795,7 @@ describe("sockets are let in by the Worker", () => {
   });
 });
 
-/* Release 503 (L2): the status route, asking a friend to race now, and the
+/* Release 479 (L2): the status route, asking a friend to race now, and the
    duel record on a finished live duel. */
 describe("L2: the status route", () => {
   it("answers { on: true } while live races are on, and as an unknown route when they are not", async () => {

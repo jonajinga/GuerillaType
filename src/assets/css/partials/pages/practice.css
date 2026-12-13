@@ -549,7 +549,7 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
   .results--run #tt-letters-card .letter-strip__key{height:24px}
 }
 
-/* A live duel (release 503, L2; pages/live-run.js; plans/duels-and-live-races.md,
+/* A live duel (release 479, L2; pages/live-run.js; plans/duels-and-live-races.md,
    B3 and B10). The lobby stands where the typing text will be, in the same
    panel a ranked run waits in; the countdown dims the text and counts over
    it; the race has a bar (the word Live, Leave) and a place list above the
@@ -570,7 +570,7 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .live-link{margin:var(--space-3) 0 0}
 .live-link .duel-share__link{overflow-wrap:anywhere}
 .live-panel__more{margin-top:var(--space-2);align-items:center}
-/* Say and mute (release 504, L3): Say is a pop-up button of the site's
+/* Say and mute (release 480, L3): Say is a pop-up button of the site's
    phrases, unavailable for the room's 3 seconds after a press (aria-disabled,
    so the focus stays); a phrase stands under its seat's row for a few
    seconds; the mute button is a 44 px icon at the row's end. A phrase wraps,
@@ -615,7 +615,7 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .live-list .place-list{max-width:none}
 .live-result .ranked-result__actions{justify-content:center;gap:var(--space-2)}
 .live-result .ranked-result__actions .btn{flex:1 1 9rem;min-width:0;white-space:normal;overflow-wrap:anywhere}
-/* Watching (release 506, L5; B4). The eye and how many watch sit beside the
+/* Watching (release 482, L5; B4). The eye and how many watch sit beside the
    word Live; Open to watch is a switch in the lobby; a watcher's race is the
    text with each racer's cursor laid over the letter they have reached, a
    picture riding on it, and the place list above it on a computer and under
@@ -644,7 +644,7 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 @media (forced-colors:active){
   .live-watch__cursor{border-left-color:Highlight}
 }
-/* The replay of a live race (release 507, L5; B4a): the watching view played
+/* The replay of a live race (release 483, L5; B4a): the watching view played
    from the kept logs, with its controls on one line under the text. The
    controls wrap on a narrow screen and nothing in them is cut off. A cursor
    whose last key was a mistake is heavier and dotted, so it is not told by

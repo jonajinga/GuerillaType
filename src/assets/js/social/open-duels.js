@@ -7,7 +7,7 @@ export const OPEN_DAYS = 7;
 export const MAX_OPEN = 3;
 export const duelUrl = (code, origin = "https://guerillatype.com") => `${String(origin).replace(/\/$/, "")}/d/${code}`;
 
-/* A standing duel (release 501, D10; plans/duels-and-live-races.md): one for
+/* A standing duel (release 477, D10; plans/duels-and-live-races.md): one for
    each person and test length, on their personal best, that never closes.
    `speed` is the speed already written in the viewer's unit ("112 wpm"). */
 export const standingTitle = (d, speed) => `Beat ${speed} on ${Number(d && d.words) || 25} words`;

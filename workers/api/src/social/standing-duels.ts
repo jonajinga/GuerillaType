@@ -1,4 +1,4 @@
-/* A standing duel on a personal best (release 501; plans/duels-and-live-races.md,
+/* A standing duel on a personal best (release 477; plans/duels-and-live-races.md,
    D10; migration 0093).
 
    One duel for each person and test length (10, 25, 50 or 100 words)

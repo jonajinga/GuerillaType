@@ -1285,7 +1285,7 @@ const relayParam = duelParam || groupRaceParam || bracketParam ? null : params.g
 const openParam = duelParam || groupRaceParam || bracketParam || relayParam ? null : params.get("open");
 /* The duel of the day (release 418): /practice/?dailyduel=1. */
 const dailyDuelParam = duelParam || groupRaceParam || bracketParam || relayParam || openParam ? null : params.get("dailyduel");
-/* A live duel (release 503, L2): /practice/?live=<code>, run by
+/* A live duel (release 479, L2): /practice/?live=<code>, run by
    pages/live-run.js, which is imported only when the address asks for it. */
 const liveParam = duelParam || groupRaceParam || bracketParam || relayParam || openParam || dailyDuelParam ? null : params.get("live");
 const rankedParam = params.get("ranked") || (duelParam ? "duel" : groupRaceParam ? "grouprace" : bracketParam ? "bracket" : relayParam ? "relay" : openParam ? "open" : dailyDuelParam ? "dailyduel" : liveParam ? "live" : null);
@@ -1469,7 +1469,7 @@ function slowPracticeWords() {
 /* The pairs a finished run's slips belong to that are worth a drill
    (release 260): its keys typed in another's place (errorKinds' tx),
    read against the profile's map, which this run has joined. */
-/* A standing duel (release 501): runs already sent, and this tab's memory
+/* A standing duel (release 477): runs already sent, and this tab's memory
    that Standing duels is off. Nothing here is shown or retried. */
 const standingSent = new WeakSet();
 const STANDING_OFF = "gt-standing-off";
@@ -6694,14 +6694,14 @@ function renderResults(r) {
     && params.get("dictation") !== "1" && params.get("endurance") !== "1" && !params.has("daily") && params.get("hour") !== "1"
     && !state._dailyText && !state._hourText && !state._wordPractice && !state.customId && state.mode !== "custom";
   const duelOk = duelBase && (barMode() === "words" || barMode() === "time");
-  /* A quote with a board of its own (release 500, D9) has Duel too, but
+  /* A quote with a board of its own (release 476, D9) has Duel too, but
      only once the quote board's own check accepts the run (paintQuoteDuel). */
   const quoteDuelOk = duelBase && barMode() === "quote" && !!resultQuoteId();
   if (duelOk) {
     const at = row.findIndex((b) => b.includes(`id="tt-repeat"`));
     row.splice(at >= 0 ? at + 1 : Math.min(2, row.length), 0, wrap(ICONS.swords, "Duel", { attrs: `id="tt-duel" type="button" aria-haspopup="dialog"` }, "Challenge a friend, or anyone with a link, to the same length of test."));
   }
-  /* A standing duel (release 501, D10): a personal best on a plain words test
+  /* A standing duel (release 477, D10): a personal best on a plain words test
      of 10, 25, 50 or 100 words, under every exclusion of the Duel button,
      is sent to the account service without being asked, quietly: no line
      on the card, no error shown, no second try. The service replays it and
@@ -7485,7 +7485,7 @@ function paintQuoteBoard(r) {
     .catch(() => {});
 }
 
-/* Duel on a quote with a board of its own (release 500, D9): the same
+/* Duel on a quote with a board of its own (release 476, D9): the same
    button, in the same place, once the quote board's own check has
    accepted this run (social/duel-sheet.js quoteDuelRun: plain keys, a
    board the account service knows, a replay that reads the card's own

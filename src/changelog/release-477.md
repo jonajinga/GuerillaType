@@ -1,7 +1,7 @@
 ---
-release: 501
+release: 477
 date: 2026-12-12
-order: 529
+order: 505
 title: "A duel on your best"
 labels: [compete, friends]
 accounts: true

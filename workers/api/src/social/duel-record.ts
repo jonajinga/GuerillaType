@@ -255,7 +255,7 @@ export async function waiting(request: Request, env: Env, ctx: ExecutionContext)
       return {
         id: x.id, with: x.handle, pic: pics.get(x.handle) ?? null,
         ...(words ? { words } : {}),
-        /* A duel on a quote's own board (release 500, D9) is named a quote. */
+        /* A duel on a quote's own board (release 476, D9) is named a quote. */
         ...(isQuoteBoard(x.board) ? { quote: true } : {}),
         ...(x.series_id ? { round: x.round, best: 3 } : {}),
         ...(note.rematch ? { rematch: true } : {}),

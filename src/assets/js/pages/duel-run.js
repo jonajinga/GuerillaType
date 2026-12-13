@@ -55,7 +55,7 @@ const REFUSED = new Set(["board", "empty", "too_long", "bad_log", "skip", "pause
 const speed = (wpm) => speedText(Number(wpm) || 0, speedUnit());
 /* The length of a duel's text, from its board (10, 25, 50 or 100 words;
    25 when the board has no count of its own). A quote's own board
-   (release 500, D9) has the quote's own count, once its frozen text is
+   (release 476, D9) has the quote's own count, once its frozen text is
    loaded, which a run's page does before it names the test. */
 const wordsOfBoard = (board) => {
   try { if (isQuoteBoard(board)) return rankedText(board, 0).split(" ").length; } catch { /* the quote is not loaded: the usual count */ }
@@ -367,7 +367,7 @@ function whoBox(them, rankNo, pic, wpm, d) {
     if (i < facts.length - 1) line.append(" ");
   });
   box.append(line);
-  /* A standing duel (release 501, D10) is its maker's personal best, and has
+  /* A standing duel (release 477, D10) is its maker's personal best, and has
      no closing day to say. */
   if (d && d.standing) {
     const best = document.createElement("p");

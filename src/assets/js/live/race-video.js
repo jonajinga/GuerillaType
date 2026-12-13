@@ -1,4 +1,4 @@
-/* A race's replay as a video, made in this browser (release 508, L5;
+/* A race's replay as a video, made in this browser (release 484, L5;
    plans/duels-and-live-races.md, A7 and question 18). Nothing is sent
    anywhere: the replay already holds every racer's timeline, and this draws
    them.

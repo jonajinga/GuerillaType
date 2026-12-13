@@ -144,7 +144,7 @@ export async function average(request: Request, env: Env, ctx: ExecutionContext)
    POST /duels { to, board?, handicap?, avg?, best? } -> { id, board, seed, endsAt, handicap, series? }.
    `board`, when given, is a quote's own board or one of DUEL_BOARDS;
    without it, DUEL_BOARD. `{ to, board: <a quote's board>, log }` (release
-   500, D9) is the run just typed on that quote: the log is replayed
+   476, D9) is the run just typed on that quote: the log is replayed
    against the frozen quote, the duel is made with the sender's run
    recorded, and nothing is stored but the board, which names the quote.
    Not with a handicap or a best of three.
@@ -160,7 +160,7 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
   const body = await readJsonObject(request, MAX_LOG_CHARS + 1024, "Too much to send.");
   let board = DUEL_BOARD;
   const typed = body.words !== undefined;
-  /* A quote's own board with a log (release 500, D9): the run just typed
+  /* A quote's own board with a log (release 476, D9): the run just typed
      is the duel, replayed against the frozen quote. */
   const quoteRun = !typed && body.log !== undefined;
   if (typed) checkList(body.list);

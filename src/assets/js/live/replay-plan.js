@@ -1,5 +1,5 @@
 /* What a replay of a live race works out from the kept keystroke logs
-   (release 507, L5; plans/duels-and-live-races.md, B4a).
+   (release 483, L5; plans/duels-and-live-races.md, B4a).
 
    A racer's log is played once, through the real typing engine with nothing
    on screen (share/replay.js HeadlessRun, as the ghost in a recorded duel

@@ -1,4 +1,4 @@
-/* The replay of a live race (release 507, L5; plans/duels-and-live-races.md,
+/* The replay of a live race (release 483, L5; plans/duels-and-live-races.md,
    B4a): the watching view (live/watch-view.js) played from each racer's kept
    keystroke log, on one shared clock that starts with each racer's first
    key, as the result was judged. Every cursor moves, errs and corrects as
@@ -30,7 +30,7 @@
    from `t` alone, so moving the bar is the same as playing to that point.
    Nothing here touches the network.
 
-   Make a video (release 508): under the controls, the replay can be drawn as
+   Make a video (release 484): under the controls, the replay can be drawn as
    a video in this browser (live/race-video.js), in the share sheet's three
    sizes, by the recorder the run's video uses. It draws what this view was
    given and nothing else, so a racer the replay leaves out is left out of
@@ -283,7 +283,7 @@ export function createReplayView({ id, data, speed, say, onRound, onClose }) {
   }
   window.addEventListener("resize", relayout);
 
-  /* ---- Make a video (release 508) ---- */
+  /* ---- Make a video (release 484) ---- */
   let sh = null;            // share/share.js, once loaded: sizes, support, words, file names
   let handle = null;        // share/share-handle.js
   let vsize = "wide";

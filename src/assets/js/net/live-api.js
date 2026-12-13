@@ -29,19 +29,19 @@ export const sendLiveRun = (code, log, g) => apiFetch(`/live/race/${enc(code)}/r
    day's joins for a signed-out browser. */
 export const joinLiveAsGuest = (code) => apiFetch("/live/guest", { method: "POST", quiet: true, anonymous: true, body: JSON.stringify({ code }) });
 
-/* GET and PUT /live/watch -> { on } (L5, release 506): Let others watch my
+/* GET and PUT /live/watch -> { on } (L5, release 482): Let others watch my
    races, on from the start; off, every room the person makes starts closed
    to watching. */
 export const getLiveWatch = () => apiFetch("/live/watch", { quiet: true });
 export const setLiveWatch = (on) => apiFetch("/live/watch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
 
-/* GET and PUT /live/replay-switch -> { on } (release 507): Let others replay
+/* GET and PUT /live/replay-switch -> { on } (release 483): Let others replay
    my races, on from the start; off, the person's cursor and log are left
    out of replays other people watch. */
 export const getLiveReplaySwitch = () => apiFetch("/live/replay-switch", { quiet: true });
 export const setLiveReplaySwitch = (on) => apiFetch("/live/replay-switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
 
-/* GET and PUT /live/names-switch -> { on } (release 508): Show my codename
+/* GET and PUT /live/names-switch -> { on } (release 484): Show my codename
    on others' result cards, on from the start; off, the person's row in
    another person's replay, and in the video of it, reads "A racer" with no
    picture. */
@@ -50,7 +50,7 @@ export const setLiveNamesSwitch = (on) => apiFetch("/live/names-switch", { metho
 
 /* GET /live/replay/<code>?round=N&g=<token> -> the replay of a finished
    race: { code, round, rounds, kind, board, seed, endedAt, racers }, or a
-   404 when there is none, or it was not open to this person (release 507;
+   404 when there is none, or it was not open to this person (release 483;
    B4a). Quiet: a page that asks only to see whether there is one. */
 export function getLiveReplay(code, { round, guestToken } = {}) {
   const q = [];

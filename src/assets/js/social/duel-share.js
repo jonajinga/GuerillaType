@@ -14,7 +14,7 @@ import { htmlEscape } from "../util/dom.js";
 const speed = (wpm) => speedText(Number(wpm) || 0, speedUnit());
 const dayText = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric" });
 
-/* `d` is { code, endsAt, maker: { wpm } } (a standing duel, release 501, has
+/* `d` is { code, endsAt, maker: { wpm } } (a standing duel, release 477, has
    no endsAt, and the block then says nothing of a closing day); `box` takes the block, and
    `verdict`, when there is one, is hidden. */
 export function openShare(d, box, verdict) {

@@ -1,18 +1,18 @@
 #!/usr/bin/env node
-/* Live races (release 502, L1, release 503, L2 and release 504, L3;
+/* Live races (release 478, L1, release 479, L2 and release 480, L3;
    plans/duels-and-live-races.md, Part B).
 
-   L1 put the race room in the account service. L2 (release 503) is the
+   L1 put the race room in the account service. L2 (release 479) is the
    first release a visitor sees: the live duel between two signed-in
    people, on the typing page at /practice/?live=<code>. This gate holds
-   both halves. L3 (release 504) lets a signed-out visitor join from the
+   both halves. L3 (release 480) lets a signed-out visitor join from the
    link as a guest, with a codename the service makes for the visit, and
    adds Say (the site's phrases, by number) and a mute button in the lobby
    and at the finish.
 
    Node, always:
      A. The account service's wiring: LIVE_ON is "0" or "1" in
-        wrangler.jsonc ("1" from release 503); the RACE_ROOM binding; the
+        wrangler.jsonc ("1" from release 479); the RACE_ROOM binding; the
         migration tag live-v1 for RaceRoom, after chat-v1; the three daily
         counts as vars; the class exported by the Worker; the routes
         answering as an unknown route while LIVE_ON is not "1", with the
@@ -60,7 +60,7 @@
    saying why, in the build with accounts off (a gt-api tag is what says
    which build it is), and when there is no wrangler or no _site.
 
-   L4 (release 505) adds the live group race: node checks that the room
+   L4 (release 481) adds the live group race: node checks that the room
    never starts a group by itself and that Start is the maker's message,
    the sheet's Race several friends, the lobby's, the race's and the
    finish's words, and a browser section with three contexts in one group
@@ -72,7 +72,7 @@
    ahead, the place list holds three rows and never scrolls, and the finish
    lists all three from the replay.
 
-   L5, first half (release 506) adds watching: node checks on the room's
+   L5, first half (release 482) adds watching: node checks on the room's
    `watch` and `sit` messages and the seed and start it sends a late
    arrival, Open to watch and its refusals, the signed-out watcher's `?w=1`,
    Let others watch my races (GET and PUT /live/watch, the `live_watch`
@@ -111,7 +111,7 @@ const MESSAGES = "src/assets/js/live/messages.js";
 console.log("## A. The account service");
 {
   const w = read("workers/api/wrangler.jsonc");
-  chk(/"LIVE_ON":\s*"[01]"/.test(w), 'LIVE_ON is "0" or "1" in wrangler.jsonc ("1" from release 503): "0" turns every room off at once');
+  chk(/"LIVE_ON":\s*"[01]"/.test(w), 'LIVE_ON is "0" or "1" in wrangler.jsonc ("1" from release 479): "0" turns every room off at once');
   chk(/"LIVE_ROOMS_DAILY":\s*"30"/.test(w) && /"LIVE_RACES_DAILY":\s*"100"/.test(w) && /"LIVE_GUEST_DAILY":\s*"10"/.test(w), "the three daily counts are vars: 30 rooms, 100 races, 10 rooms for a signed-out browser");
   chk(/\{\s*"name":\s*"RACE_ROOM",\s*"class_name":\s*"RaceRoom"\s*\}/.test(w), "the RACE_ROOM binding names RaceRoom");
   const chat = w.indexOf('"tag": "chat-v1"'), live = w.indexOf('"tag": "live-v1"');
@@ -270,17 +270,17 @@ console.log("\n## F. The words");
   chk(has(run, ['"Start"', "The race has started. You can join the next one.", "`The race starts in ${secs} seconds.`", "Start needs at least two ready seats.", "Waiting for the maker to start.", "Every seat is taken."]) && /S\.client\.start\(\)/.test(run), "a group's lobby has Start for the maker, a line for a seat sitting a round out, and the live region says \"The race starts in 5 seconds.\"");
   chk(has(run, ["function showNearest()", "wide.matches", "new PaceCaret(engine, 40", 'car.el.style.display', "function finishList("]) && /others\(\)/.test(run), "a computer draws every other cursor, a phone the one just ahead and the one just behind; the finish lists everyone who raced");
   chk(/private passMaker\(/.test(room4) && /handed = r\.kind === "group" && this\.passMaker\(s\.n, ws\)/.test(room4) && /this\.fanout\(\{ t: "seat", n: next\.n, maker: true \}/.test(room4) && /"maker\?": \(v\) => v === true/.test(read(MESSAGES)) && has(run, ["const isMaker = ", "can start the next race.", '"You can start the next race."']), "when a group's maker goes, the lowest seat still here takes over and everyone is told; the page gives it Start and says so once; with nobody else here the room closes");
-  const cl5 = exists("src/changelog/release-505.md") ? read("src/changelog/release-505.md") : "";
-  chk(/^release: 505$/m.test(cl5) && /^order: 533$/m.test(cl5) && /^accounts: true$/m.test(cl5) && /^- New: On the Duel sheet, Race several friends/m.test(cl5) && /## Release 505: The live group race/.test(read("CHANGELOG.md")), "What's new has release 505, about accounts alone, and CHANGELOG.md has Release 505");
+  const cl5 = exists("src/changelog/release-481.md") ? read("src/changelog/release-481.md") : "";
+  chk(/^release: 481$/m.test(cl5) && /^order: 509$/m.test(cl5) && /^accounts: true$/m.test(cl5) && /^- New: On the Duel sheet, Race several friends/m.test(cl5) && /## Release 481: The live group race/.test(read("CHANGELOG.md")), "What's new has release 481, about accounts alone, and CHANGELOG.md has Release 481");
   chk(/A group race works the same way: up to eight people[^\n]*A group race adds nothing to a duel record\./.test(priv) && /\*\*Racing with several friends\.\*\*[^\n]*Race several friends[^\n]*Start[^\n]*does not count in your duel record\./.test(guide), "the privacy page and the guide say what a group race is");
-  const cl4 = exists("src/changelog/release-504.md") ? read("src/changelog/release-504.md") : "";
-  chk(/^release: 504$/m.test(cl4) && /^order: 532$/m.test(cl4) && /^accounts: true$/m.test(cl4) && /^- New: You can join a live duel from its link without signing in/m.test(cl4) && /^- New: Say, /m.test(cl4) && /## Release 504: Guests and Say/.test(read("CHANGELOG.md")), "What's new has release 504, about accounts alone, and CHANGELOG.md has Release 504");
-  const cl = exists("src/changelog/release-503.md") ? read("src/changelog/release-503.md") : "";
-  chk(/^release: 503$/m.test(cl) && /^order: 531$/m.test(cl) && /^accounts: true$/m.test(cl) && /^- New: Duel has a Live switch/m.test(cl), "What's new has release 503, about accounts alone");
-  chk(/## Release 503: The live duel/.test(read("CHANGELOG.md")), "and CHANGELOG.md has Release 503");
+  const cl4 = exists("src/changelog/release-480.md") ? read("src/changelog/release-480.md") : "";
+  chk(/^release: 480$/m.test(cl4) && /^order: 508$/m.test(cl4) && /^accounts: true$/m.test(cl4) && /^- New: You can join a live duel from its link without signing in/m.test(cl4) && /^- New: Say, /m.test(cl4) && /## Release 480: Guests and Say/.test(read("CHANGELOG.md")), "What's new has release 480, about accounts alone, and CHANGELOG.md has Release 480");
+  const cl = exists("src/changelog/release-479.md") ? read("src/changelog/release-479.md") : "";
+  chk(/^release: 479$/m.test(cl) && /^order: 507$/m.test(cl) && /^accounts: true$/m.test(cl) && /^- New: Duel has a Live switch/m.test(cl), "What's new has release 479, about accounts alone");
+  chk(/## Release 479: The live duel/.test(read("CHANGELOG.md")), "and CHANGELOG.md has Release 479");
 }
 
-console.log("\n## F2. Watching (L5, release 506)");
+console.log("\n## F2. Watching (L5, release 482)");
 {
   const strip = (t) => t.replace(/\/\*[\s\S]*?\*\//g, "");
   const room = strip(read("workers/api/src/live/room.ts"));
@@ -312,20 +312,20 @@ console.log("\n## F2. Watching (L5, release 506)");
   const racing = run.slice(run.indexOf("function started(engine)"), run.indexOf("function applyState"));
   chk(!/watching|eye/i.test(racing), "nothing about watchers is added to a racer's race screen");
   chk(!/from "\.\.\/engine\//.test(wvCode) && !/\b(fetch|WebSocket|localStorage)\b/.test(wvCode) && /from "\.\.\/social\/place-list\.js"/.test(wvCode) && /position:absolute|live-watch__cursor/.test(wvCode), "the watcher's view is drawn by hand: it loads no typing engine and reads no network");
-  chk(!/replay/i.test(read("src/changelog/release-506.md")) && !/replay/i.test(run.slice(run.indexOf("Watching (release 506"), run.indexOf("import { rankedText"))), "no sentence of this release promises replays");
+  chk(!/replay/i.test(read("src/changelog/release-482.md")) && !/replay/i.test(run.slice(run.indexOf("Watching (release 482"), run.indexOf("import { rankedText"))), "no sentence of this release promises replays");
   const icons = read("src/assets/js/util/icons.js");
   chk(["eye", "eye-off"].every((n) => new RegExp(`"?${n}"?: '`).test(icons) && exists(`src/assets/img/icons/${n}.svg`)), "the eye icon and eye-off are Lucide ones already on the site");
   const css = read("src/assets/css/partials/pages/practice.css");
   chk(/\.live-watch__cursor\{/.test(css) && !/text-overflow:ellipsis/.test(css.slice(css.indexOf(".live-watching{"), css.indexOf(".tt-pace-caret__who{"))), "the watcher's styles are there, and no ellipsis in them");
-  const cl6 = exists("src/changelog/release-506.md") ? read("src/changelog/release-506.md") : "";
-  chk(/^release: 506$/m.test(cl6) && /^order: 534$/m.test(cl6) && /^accounts: true$/m.test(cl6) && /^- New: Anyone with a live race's link can watch it\./m.test(cl6) && /^- New: Open to watch /m.test(cl6) && /^- New: Let others watch my races/m.test(cl6) && /## Release 506: Watching a live race/.test(read("CHANGELOG.md")), "What's new has release 506, about accounts alone, and CHANGELOG.md has Release 506");
+  const cl6 = exists("src/changelog/release-482.md") ? read("src/changelog/release-482.md") : "";
+  chk(/^release: 482$/m.test(cl6) && /^order: 510$/m.test(cl6) && /^accounts: true$/m.test(cl6) && /^- New: Anyone with a live race's link can watch it\./m.test(cl6) && /^- New: Open to watch /m.test(cl6) && /^- New: Let others watch my races/m.test(cl6) && /## Release 482: Watching a live race/.test(read("CHANGELOG.md")), "What's new has release 482, about accounts alone, and CHANGELOG.md has Release 482");
   const plan = read("plans/duels-and-live-races.md");
-  chk(/L5, first half, is built as release 506/.test(plan) && /replays, which follow/.test(plan), "the plan says what the first half of L5 built, and that replays follow");
+  chk(/L5, first half, is built as release 482/.test(plan) && /replays, which follow/.test(plan), "the plan says what the first half of L5 built, and that replays follow");
   const od = read("src/assets/js/pages/open-duel-page.js");
   chk(/const watchable = /.test(od) && has(od, ['"Watch the race"', '"A live race is under way"']), "/d/<code> offers Watch the race while a race is under way");
 }
 
-console.log("\n## F3. Replays (L5, second half, release 507)");
+console.log("\n## F3. Replays (L5, second half, release 483)");
 {
   const strip = (t) => t.replace(/\/\*[\s\S]*?\*\//g, "");
   const room = strip(read("workers/api/src/live/room.ts"));
@@ -384,12 +384,12 @@ console.log("\n## F3. Replays (L5, second half, release 507)");
   chk(at > priv.indexOf("**Live duels.**") && at < priv.lastIndexOf("{% endif %}", priv.indexOf("## Cookies")), "the privacy page says it in B16's words, inside the accounts condition");
   chk(/Your run is kept under that codename for 30 days, so the race can be watched again, and is tied to no account\./.test(priv), "and says a guest's run is kept so the race can be watched again");
   chk(/\*\*Watching a race again\.\*\* When a live race has ended, Watch the replay[^\n]*0\.5x, 1x or 2x[^\n]*Space plays and pauses[^\n]*Let others replay my races, in Settings under Privacy/.test(guide), "the guide has a paragraph on watching again");
-  const cl7 = exists("src/changelog/release-507.md") ? read("src/changelog/release-507.md") : "";
-  chk(/^release: 507$/m.test(cl7) && /^order: 535$/m.test(cl7) && /^accounts: true$/m.test(cl7) && /^- New: Watch the replay/m.test(cl7) && /^- New: Let others replay my races/m.test(cl7) && /## Release 507: Watch the replay/.test(read("CHANGELOG.md")), "What's new has release 507, about accounts alone, and CHANGELOG.md has Release 507");
+  const cl7 = exists("src/changelog/release-483.md") ? read("src/changelog/release-483.md") : "";
+  chk(/^release: 483$/m.test(cl7) && /^order: 511$/m.test(cl7) && /^accounts: true$/m.test(cl7) && /^- New: Watch the replay/m.test(cl7) && /^- New: Let others replay my races/m.test(cl7) && /## Release 483: Watch the replay/.test(read("CHANGELOG.md")), "What's new has release 483, about accounts alone, and CHANGELOG.md has Release 483");
   const words = [cl7, sentence, priv.slice(priv.indexOf("**Live duels.**"), priv.indexOf("**Today's duel.**")), guide.slice(guide.indexOf("**Watching a race again.**"), guide.indexOf("**Joining signed out.**")), rv.match(/"[^"\n]{12,}"/g)?.join(" ") || ""].join("\n");
   chk(!/[–—]/.test(words) && !/\bcaret\b/i.test(words) && !/[\u{1F300}-\u{1FAFF}]/u.test(words), "none of the new words has an em or en dash, the word caret, or an emoji");
   chk(!/replay of (a|the) (recorded )?duel|duels? can be (watched|replayed)/i.test(cl7 + sentence + words), "no sentence promises the replay of a recorded duel, which is left out");
-  chk(/L5, second half, is built as release 507/.test(plan) && /Left out: the replay of a recorded duel/.test(plan) && /replay does not take the duel's place/.test(plan), "the plan says what the second half of L5 built and what it left out");
+  chk(/L5, second half, is built as release 483/.test(plan) && /Left out: the replay of a recorded duel/.test(plan) && /replay does not take the duel's place/.test(plan), "the plan says what the second half of L5 built and what it left out");
   const icons = read("src/assets/js/util/icons.js");
   chk(["play", "pause", "x"].every((n) => new RegExp(`"?${n}"?: '`).test(icons) && exists(`src/assets/img/icons/${n}.svg`)), "the icons are Lucide ones already on the site (play, pause)");
   const css = read("src/assets/css/partials/pages/practice.css");
@@ -398,7 +398,7 @@ console.log("\n## F3. Replays (L5, second half, release 507)");
   chk(!/tt-lr-replay[^"']*ellipsis/.test(run) && /\.js-replay-open/.test(run), "the replay's page ids keep the tt-lr prefix");
 }
 
-console.log("\n## F4. A race as a video (release 508)");
+console.log("\n## F4. A race as a video (release 484)");
 {
   const strip = (t) => t.replace(/\/\*[\s\S]*?\*\//g, "");
   const rvid = read("src/assets/js/live/race-video.js"), rvidCode = strip(rvid);
@@ -503,9 +503,9 @@ console.log("\n## F4. A race as a video (release 508)");
   const vat = priv.indexOf(vsent);
   chk(vat > priv.indexOf("**Live duels.**") && vat < priv.lastIndexOf("{% endif %}", priv.indexOf("## Cookies")) && /Show my codename on others' result cards in Settings, under Privacy: your row then reads A racer in their replay and in their video\./.test(priv) && /Share without my name does the same for your own row\./.test(priv), "the privacy page says, inside the accounts condition, that the video is drawn on the device from the replay, whom it names, and how to keep out of it");
   chk(/\*\*A race as a video\.\*\* Under a replay, Make a video[^\n]*Wide, Square or Story[^\n]*Nothing is sent to make it[^\n]*Cancel stops it[^\n]*Show my codename on others' result cards, in Settings under Privacy/.test(guide), "the guide has a paragraph on the video");
-  const cl8 = read("src/changelog/release-508.md");
-  chk(/^release: 508$/m.test(cl8) && /^order: 536$/m.test(cl8) && /^accounts: true$/m.test(cl8) && /^- New: Make a video/m.test(cl8) && !/[–—]/.test(cl8) && /## Release 508: A race as a video/.test(read("CHANGELOG.md")), "What's new has release 508, about accounts alone, and CHANGELOG.md has Release 508");
-  chk(/A race as a video \(A7, question 18\) is built as release 508/.test(plan) && /Left out: racers' pictures/.test(plan), "the plan says what the video built and what it left out");
+  const cl8 = read("src/changelog/release-484.md");
+  chk(/^release: 484$/m.test(cl8) && /^order: 512$/m.test(cl8) && /^accounts: true$/m.test(cl8) && /^- New: Make a video/m.test(cl8) && !/[–—]/.test(cl8) && /## Release 484: A race as a video/.test(read("CHANGELOG.md")), "What's new has release 484, about accounts alone, and CHANGELOG.md has Release 484");
+  chk(/A race as a video \(A7, question 18\) is built as release 484/.test(plan) && /Left out: racers' pictures/.test(plan), "the plan says what the video built and what it left out");
   const css = read("src/assets/css/partials/pages/practice.css");
   const vcss = css.slice(css.indexOf(".live-replay__video{"), css.indexOf(".live-watch--driven .live-watch__cursor{transition:transform"));
   chk(vcss.length > 100 && !/text-overflow:ellipsis/.test(vcss) && !/animation|@keyframes/.test(vcss) && /\.live-replay__video-row\{display:flex;flex-wrap:wrap/.test(vcss), "the video panel wraps and nothing is cut, with no ellipsis and no animation of its own");
@@ -1059,7 +1059,7 @@ async function browserHalf() {
     await pK.waitForFunction(() => !document.querySelector(".live-result .live-watching"), null, { timeout: 10000 });
     chk(true, "when the watcher goes the count goes with them");
 
-    console.log("  The replay (release 507)");
+    console.log("  The replay (release 483)");
     {
       const places = (p, sel) => p.evaluate((q) => [...document.querySelectorAll(q + " .place-list__row")].map((r) => ({ name: r.querySelector(".place-list__name").textContent.replace(/\s+/g, " ").trim(), wpm: (r.querySelector(".place-list__wpm") || {}).textContent })), sel);
       const rv = (p, f) => p.evaluate(f);
@@ -1161,8 +1161,8 @@ async function browserHalf() {
       await pK.click("#tt-lr-replay-open");
       await pK.waitForFunction(() => document.querySelectorAll("#tt-lr-replay .live-watch__cursor").length === 2, null, { timeout: 30000 });
       chk(parseFloat(await glide(pK)) > 0.05, "and without it they glide a little between keys", await glide(pK));
-      /* Make a video (release 508): drawn here from the replay, nothing sent. */
-      console.log("  A race as a video (release 508)");
+      /* Make a video (release 484): drawn here from the replay, nothing sent. */
+      console.log("  A race as a video (release 484)");
       await pK.waitForFunction(() => { const b = document.getElementById("tt-lr-replay-video"); return !!b && b.dataset.video !== "loading"; }, null, { timeout: 20000 });
       const v0 = await pK.evaluate(() => {
         const box = document.getElementById("tt-lr-replay-video"), mk = document.getElementById("tt-lr-replay-video-make");

@@ -1,4 +1,4 @@
-/* A live duel on the practice page: /practice/?live=<code> (release 503,
+/* A live duel on the practice page: /practice/?live=<code> (release 479,
    L2; plans/duels-and-live-races.md, B2, B3, B5 to B7, B10).
 
    The whole live duel runs here, on the typing page, and the page loads
@@ -15,7 +15,7 @@
      words"), a row for each seat (picture, codename, and a check when
      that person is ready; an empty seat reads "Waiting"), the link with
      Share and Copy link, then Ready, which has focus, Leave, and, for the
-     duel's maker, Type it now, and Say (release 504, L3): a pop-up button
+     duel's maker, Type it now, and Say (release 480, L3): a pop-up button
      of the site's phrases, sent by number (live/say.js). Each other
      seat's row has a mute button; a phrase from the other person shows
      beside their row for a few seconds and is said in the live region as
@@ -43,7 +43,7 @@
    recorded duel, which is the same duel: /practice/?open=<code> for its
    maker and /d/<code> for anyone else. A person is never stuck.
 
-   A group race (release 505, L4) is the same page with two to eight seats.
+   A group race (release 481, L4) is the same page with two to eight seats.
    Its lobby lists every seat, one row each; the maker presses Start once
    at least two seats are ready (live/messages.js, "start"), and a seat not
    ready when the countdown ends sits that round out: the page says "The
@@ -55,7 +55,7 @@
    Race again is a seat's Ready for the next round, and the maker's Start
    begins it. A group race adds nothing to a duel record.
 
-   A signed-out visitor (release 504, L3) joins from the link as a guest:
+   A signed-out visitor (release 480, L3) joins from the link as a guest:
    the account service makes a codename for the visit and signs a token
    (POST /live/guest), kept in this tab's session storage for its two
    hours so a reload does not spend another of the day's joins; the token
@@ -63,7 +63,7 @@
    phrases and may race again; nothing of theirs counts in a duel record,
    and there is no Add friend for or from a guest.
 
-   Watching (release 506, L5; B4). Anyone with the link who arrives after the
+   Watching (release 482, L5; B4). Anyone with the link who arrives after the
    race has started, who comes when every seat is taken, or whose seat was
    not ready at Start, watches: the page draws the text, every racer's
    cursor and the place list by hand (live/watch-view.js; the typing engine
@@ -93,7 +93,7 @@ import { sayButton, SAID_MS } from "../live/say.js";
 import { PaceCaret } from "../engine/pace-caret.js";
 import { createWatchRace } from "../live/watch-view.js";
 
-/* The replay (release 507, L5; B4a). The finish, for a racer and for a
+/* The replay (release 483, L5; B4a). The finish, for a racer and for a
    watcher, has Watch the replay: the watching view played from each racer's
    kept keystroke log, with Play or Pause, a bar, the time and a speed
    button (live/replay-view.js), fetched from GET /live/replay/<code>. It
@@ -563,7 +563,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     const acts = [link(`${P}-recorded`, recordedHref(), S.mine ? "Type it now" : "Open the duel", "btn btn--primary")];
     show(copy[0], copy[1], acts);
     /* A race that has run is kept 30 days: the replay is offered beside the
-       recorded duel, and neither door is lost (release 507). */
+       recorded duel, and neither door is lost (release 483). */
     if (why !== "taken" && why !== "left") probeReplay(why);
   }
 
@@ -836,7 +836,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     }
   }
 
-  /* ---- the replay (release 507) ---- */
+  /* ---- the replay (release 483) ---- */
   const replayHost = el("div", "live-replay-host");
   replayHost.id = `${P}-replay-host`;
   let rview = null;

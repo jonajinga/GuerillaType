@@ -19,7 +19,7 @@
    typing at once, are not this (Q13).
 
      POST /duels/open                    { code, board, seed, endsAt }: a new one
-                                         (release 500, D9: `board` may be a quote's own
+                                         (release 476, D9: `board` may be a quote's own
                                          board, with `log`, the run just typed, or alone)
      GET  /duels/open/:code              the duel as the viewer may see it (public)
      POST /duels/open/:code/run { log, count }   your run, replayed
@@ -108,7 +108,7 @@ export async function ensureOpenDuels(env: Env): Promise<void> {
 
 export type Row = { code: string; maker_id: string; board: string; seed: number; maker_wpm: number | null; maker_acc: number | null; maker_at: string | null; created_at: string; ends_at: string; handle: string; told_takers: number; told_at: string | null; parent: string | null; words: string | null };
 /* The length of a duel's text, from its board: a quote's own board has
-   the quote's own count (release 500, D9). */
+   the quote's own count (release 476, D9). */
 export const wordsOf = (board: string): number => {
   if (isQuoteBoard(board)) return rankedText(board, 0).split(" ").length;
   return (boardSpec(board) as { words?: number } | null)?.words || 25;
@@ -172,7 +172,7 @@ export async function make(request: Request, env: Env, ctx: ExecutionContext): P
   if (typed) {
     board = boardOfNumbers(raw.words)!;
   } else if (raw.board !== undefined) {
-    /* A quote's own board (release 500, D9) as well as a length. */
+    /* A quote's own board (release 476, D9) as well as a length. */
     if (!isDuelBoard(raw.board) && !isQuoteBoard(raw.board)) throw new HttpError(400, "bad_board", "A duel cannot be typed on that text.");
     board = raw.board as string;
   }
@@ -181,7 +181,7 @@ export async function make(request: Request, env: Env, ctx: ExecutionContext): P
   const quoteRun = !typed && raw.log !== undefined;
   if (quoteRun && !isQuoteBoard(raw.board)) throw badWords();
   /* A duel its maker has not typed counts for 15 minutes, as long as a lobby with one person in it stays open: a live race's
-     duel (live/routes.ts, release 503) is made with no run, and one
+     duel (live/routes.ts, release 479) is made with no run, and one
      whose lobby closed must not hold a place for a week. */
   const live = await env.DB.prepare(`SELECT COUNT(*) AS n FROM open_duels WHERE maker_id = ? AND ends_at > ? AND standing = 0 AND (maker_at IS NOT NULL OR created_at > ?)`)
     .bind(user.id, nowIso(), isoIn(-15 * 60_000)).first<{ n: number }>();
@@ -326,12 +326,12 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   return json({
     duels: (r.results ?? []).map((x) => ({ code: x.code, handle: x.handle, pic: x.pic || null, wpm: x.wpm, words: wordsOf(x.board), ...quoteOf(x.board), at: x.at, endsAt: x.endsAt })),
     mine: mineRows,
-    /* Your standing duels (release 501), apart from the open ones. */
+    /* Your standing duels (release 477), apart from the open ones. */
     standing: viewer ? await standingFor(env, viewer, viewer) : [],
   }, request, env, { headers: NO_STORE });
 }
 
-/* One person's standing duels (D10, release 501; standing-duels.ts), for
+/* One person's standing duels (D10, release 477; standing-duels.ts), for
    `viewer` (or "" for no one): { code, words, wpm, takers, beaten }, the
    shortest test first. `takers` is the counted runs on it and `beaten`
    those faster than its maker's, both without anyone a block stands
@@ -379,7 +379,7 @@ export async function listBy(request: Request, env: Env, ctx: ExecutionContext, 
   ).bind(maker, viewer, nowIso()).all<{ code: string; board: string; wpm: number; at: string; endsAt: string }>();
   return json({
     duels: (r.results ?? []).map((x) => ({ code: x.code, wpm: x.wpm, words: wordsOf(x.board), ...quoteOf(x.board), at: x.at, endsAt: x.endsAt })),
-    /* Standing duels (release 501) are not counted in the limit of three. */
+    /* Standing duels (release 477) are not counted in the limit of three. */
     standing: maker === viewer ? [] : await standingFor(env, maker, viewer),
   }, request, env, { headers: NO_STORE });
 }
@@ -524,7 +524,7 @@ export async function pass(request: Request, env: Env, ctx: ExecutionContext, co
   ).bind(d.code, user.id).first<{ wpm: number; acc: number; at: string; log: string }>();
   if (!mine) throw new HttpError(404, "not_passable", "Only a run that was counted can be passed on.");
   /* A duel its maker has not typed counts for 15 minutes, as long as a lobby with one person in it stays open: a live race's
-     duel (live/routes.ts, release 503) is made with no run, and one
+     duel (live/routes.ts, release 479) is made with no run, and one
      whose lobby closed must not hold a place for a week. */
   const live = await env.DB.prepare(`SELECT COUNT(*) AS n FROM open_duels WHERE maker_id = ? AND ends_at > ? AND standing = 0 AND (maker_at IS NOT NULL OR created_at > ?)`)
     .bind(user.id, nowIso(), isoIn(-15 * 60_000)).first<{ n: number }>();

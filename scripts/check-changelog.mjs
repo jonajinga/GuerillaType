@@ -102,17 +102,15 @@ const WAITING = [268];
    public site with the rest of the desk, and 126 is the desk's
    Planner, the owner's drafts of a post a day. 190 is the desk made
    again (Today, and Stats with how people use the site), the owner's own
-   page, never linked. 502 is the race room, L1 of live races (plans/
+   page, never linked. 478 is the race room, L1 of live races (plans/
    duels-and-live-races.md, B19): in the account service and switched
    off, so a visitor sees nothing, and its entry in CHANGELOG.md says so;
-   the first release a visitor sees of it (L2, release 503) has the entry. */
-const NO_ENTRY = [77, 79, 85, 86, 109, 126, 190, 502];
+   the first release a visitor sees of it (L2, release 479) has the entry. */
+const NO_ENTRY = [77, 79, 85, 86, 109, 126, 190, 478];
 
-/* Numbers that were never used: the releases between 433 and 502 were
-   renumbered at ship (git log, "Renumber at ship"), so What's new goes
-   from 433 to 503, the first live release (L2). A number here has no
-   entry and is no gap. */
-const UNUSED = Array.from({ length: 502 - 434 }, (_, i) => 434 + i);
+/* Numbers that were never used. None at present: every placeholder is
+   renumbered at ship (git log, "Renumber at ship"). */
+const UNUSED = [];
 
 /* Words of the machinery and of the work behind it. An entry says what a
    visitor sees and does; these belong in CHANGELOG.md. */

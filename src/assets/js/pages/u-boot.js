@@ -908,7 +908,7 @@ function wireDuel(btn, handle, note) {
    duel", with the speed to beat and its length, and the whole row a link
    to it. The service answers with what the list on Duels already shows
    (GET /duels/open/by/:handle), so it is made here, after the page, and
-   only for someone signed in. Release 501 (D10) adds their standing
+   only for someone signed in. Release 477 (D10) adds their standing
    duels from the same answer, each a row, "Beat 112 wpm on 25 words", with
    how many beat it, "Beaten 2/14", and its link. */
 async function paintOpenDuel(handle) {

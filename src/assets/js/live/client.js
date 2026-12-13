@@ -1,5 +1,5 @@
 /* The browser's end of a live race's socket (plans/duels-and-live-races.md,
-   B5 to B7, B12; release 503, L2).
+   B5 to B7, B12; release 479, L2).
 
    createLiveClient({ code, url }) opens the room's socket and speaks the
    messages of live/messages.js: one typed sender for each message a

@@ -1,4 +1,4 @@
-/* Say, in a live race's lobby and at its finish (release 504, L3;
+/* Say, in a live race's lobby and at its finish (release 480, L3;
    plans/duels-and-live-races.md, B3, B10, B11, B12).
 
    The phrases are the site's own list (social/phrases.js, the one the

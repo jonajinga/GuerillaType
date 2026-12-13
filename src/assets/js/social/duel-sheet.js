@@ -22,7 +22,7 @@
      Anyone with the link   POST /duels/open { list, words, log }
      a friend               POST /duels { to, list, words, log }
 
-   A quote with a board of its own (release 500, D9; engine/ranked.js
+   A quote with a board of its own (release 476, D9; engine/ranked.js
    isQuoteBoard) is a duel too. The sheet is given `quote`, the quote's
    board id, and `name`, how the site names it ("a quote by Susan B.
    Anthony"), else it says "this quote". Its length, a best of three and a
@@ -41,7 +41,7 @@
    the sheet says what a duel needs and offers Sign in; nothing is asked
    of the account service.
 
-   Live (release 503, L2; plans/duels-and-live-races.md, B2, B3). Once, when
+   Live (release 479, L2; plans/duels-and-live-races.md, B2, B3). Once, when
    the sheet opens, the sheet asks the account service whether live races
    are on (GET /live/status, quiet, remembered for the tab). On a yes a
    switch, Live, shows on top, and starts on. With it on, a duel is a live
@@ -52,7 +52,7 @@
      a friend               the same, then POST /live/race/<code>/ask { to }
                             (one inbox notice: "<codename> asks you to race now")
 
-   With Live on and more than one friend wanted (release 505, L4), a row
+   With Live on and more than one friend wanted (release 481, L4), a row
    under the friends, Race several friends, turns the friends into a
    choice of two to seven and Make the race makes a group room of up to
    eight seats (POST /live/race { code, kind: "group", seats: 8 }) and
@@ -127,7 +127,7 @@ export function duelRunOf({ text, keylog, wpm } = {}) {
 }
 
 /* The run just typed on a quote with a board of its own, as a duel
-   (release 500, D9): { board, log, wpm }, or null, and then there is no
+   (release 476, D9): { board, log, wpm }, or null, and then there is no
    Duel on that card. It is the rule the quote's own board uses: the run
    was typed with the plain keys (`mask` 0, the settings mask), the
    account service knows the quote's board, and the browser's replay of

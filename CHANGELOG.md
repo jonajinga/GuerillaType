@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 508: A race as a video (2026-12-12)
+## Release 484: A race as a video (2026-12-12)
 
 L5 of live races, the video (`plans/duels-and-live-races.md`, A7, question 18). No migration. No Worker setting. The Worker gains one switch.
 
@@ -27,7 +27,7 @@ L5 of live races, the video (`plans/duels-and-live-races.md`, A7, question 18). 
 - Show my codename on others' result cards: `GET` and `PUT /live/names-switch`, an `opt_outs` row `live_names` (no migration), Settings under Privacy. Off, the person's row in the replay another person fetches reads "A racer" with no picture or rank, so the replay and its video both follow it.
 - Privacy page and guide: a sentence and a paragraph.
 
-## Release 507: Watch the replay (2026-12-12)
+## Release 483: Watch the replay (2026-12-12)
 
 Second half of L5 of live races (`plans/duels-and-live-races.md`, Part B, B4a, B19): replays of live races. One migration, `0094_live_replays.sql` (adds `live_races.open_watch`, default 1, safe to apply before the Worker). No Worker setting.
 
@@ -39,7 +39,7 @@ Second half of L5 of live races (`plans/duels-and-live-races.md`, Part B, B4a, B
 - Left out: the replay of a recorded duel (see the plan, B19). Not promised in any sentence.
 - Privacy page and guide: B16's replay sentence, the guest sentence now says the run is kept so the race can be watched again, and a guide paragraph.
 
-## Release 506: Watching a live race (2026-12-12)
+## Release 482: Watching a live race (2026-12-12)
 
 First half of L5 of live races (`plans/duels-and-live-races.md`, Part B, B4, B19). Watching only; replays are a later release. No migration (the switch is an `opt_outs` row, `live_watch`, no row meaning on). No Worker setting.
 
@@ -50,7 +50,7 @@ First half of L5 of live races (`plans/duels-and-live-races.md`, Part B, B4, B19
 - The page: a watcher's view is drawn by hand (`live/watch-view.js`): the text, each racer's cursor with its picture on the letter reached, the place list, the eye and "N watching" in the header, Take a seat and Leave. A racer sees the count in the lobby and at the finish and never in the race. A seat sitting a group round out watches that round. `/d/<code>` offers Watch the race while a race is under way.
 - Privacy page and guide: the sentence of B16 on watching, the live paragraph now says positions go to the others in the race and to anyone watching, and a guide paragraph on watching.
 
-## Release 505: The live group race (2026-12-12)
+## Release 481: The live group race (2026-12-12)
 
 L4 of live races (`plans/duels-and-live-races.md`, Part B, B19). No Worker setting and no migration.
 
@@ -61,7 +61,7 @@ L4 of live races (`plans/duels-and-live-races.md`, Part B, B19). No Worker setti
 - Left out: a camp's Races page. Today's group race there is a 24-hour recorded race of a group, its text and its runs kept by `social/group-races.ts`; a live room is named by an open duel's code and keeps its results in `live_race_runs`, so a Live choice there would need a second result path. Watching and replays are L5.
 - Privacy page and guide each gain a sentence for groups.
 
-## Release 504: Guests and Say (2026-12-12)
+## Release 480: Guests and Say (2026-12-12)
 
 L3 of live races (`plans/duels-and-live-races.md`, Part B, B19). No Worker setting and no migration: the room already seated a guest and already passed on `say` and `mute`; this release is the browser's end of both.
 
@@ -71,7 +71,7 @@ L3 of live races (`plans/duels-and-live-races.md`, Part B, B19). No Worker setti
 - Each other seat's row has a mute button (`volume-2` and `volume-x`, `aria-pressed`) that sends `mute`. The tab remembers the muted seat and its codename, so a reload keeps the mute and a stranger who takes the seat is not muted.
 - `check-live` gains the node checks for these pieces and, in the browser half, a signed-out guest who joins from the link, races to the end and is listed from the replay, a phrase that arrives in the row and the live region, a muted seat's phrase that does not, Say absent during the race, and 390 px.
 
-## Release 503: The live duel (2026-12-12)
+## Release 479: The live duel (2026-12-12)
 
 L2 of live races (`plans/duels-and-live-races.md`, Part B, B19): the first release a visitor sees. `LIVE_ON` is "1" in `wrangler.jsonc`.
 
@@ -83,11 +83,11 @@ L2 of live races (`plans/duels-and-live-races.md`, Part B, B19): the first relea
 - A finished live duel between two signed-in people with counted runs goes into the duel record in the Worker, where the room writes its results to D1 (`recordResult`, kind "duel"); Keep my duel record and a block still apply.
 - An open duel that its maker has not typed counts against the three open duels at a time for 15 minutes only (`open-duels.ts`), so a live duel whose lobby closed does not hold a place for a week.
 - `wifi-off` and `radio` join the site's Lucide icons (`util/icons.js`, `img/icons/`).
-- Words: the privacy page ("Live duels") and the guide ("Live duels") say what a live race sends, who sees it, how long it is kept and that Live can be turned off on the sheet; What's new, release 503.
+- Words: the privacy page ("Live duels") and the guide ("Live duels") say what a live race sends, who sees it, how long it is kept and that Live can be turned off on the sheet; What's new, release 479.
 - Gate `npm run live` now runs two signed-in browsers against a local Worker (B18, as far as L2 goes) and is a lane gate; Worker tests in `workers/api/test/live.test.ts` ("L2:"). `scripts/check-changelog.mjs` knows the numbers between 433 and 502 were never used.
 - Not here (L3 to L5): signed-out guests, Say and muting, groups, watching, replays.
 
-## Release 502: The race room, in the service and switched off (2026-12-12)
+## Release 478: The race room, in the service and switched off (2026-12-12)
 
 L1 of live races (`plans/duels-and-live-races.md`, Part B, B19). A visitor sees nothing: every `/live/` address answers as an unknown address while `LIVE_ON` is "0", which is how it ships.
 
@@ -97,10 +97,21 @@ L1 of live races (`plans/duels-and-live-races.md`, Part B, B19). A visitor sees 
 - Routes under `/live/` (`workers/api/src/live/routes.ts`): make a room, the socket, the page's facts, the run, and a guest's signed token (two hours, one room). A blocked pair is hidden from each other in the room; the maker's block answers "not open".
 - Limits in `workers/api/src/live/limits.ts`, one place for every number of B11. The three daily counts are vars (`LIVE_ROOMS_DAILY`, `LIVE_RACES_DAILY`, `LIVE_GUEST_DAILY`) in the table the other daily limits use.
 - D1 migration 0092: `live_races` and `live_race_runs` (the numbers the replay gave and the kept log, for the replay of B4a), swept after 30 days.
-- Gate `npm run live` (`scripts/check-live.mjs`), node only until L2 adds the two browsers; Worker tests in `workers/api/test/live.test.ts`. No What's new entry, since nothing shows; 502 is on `NO_ENTRY` in `scripts/check-changelog.mjs`.
+- Gate `npm run live` (`scripts/check-live.mjs`), node only until L2 adds the two browsers; Worker tests in `workers/api/test/live.test.ts`. No What's new entry, since nothing shows; 478 is on `NO_ENTRY` in `scripts/check-changelog.mjs`.
 - To switch on, at ship: the `wrangler.jsonc` changes (the `RACE_ROOM` binding, the `live-v1` migration tag, the vars) deploy with the service and migration 0092 applies with it; `LIVE_ON` stays "0" until L2.
-- To switch on, at ship: the `wrangler.jsonc` changes (the `RACE_ROOM` binding, the `live-v1` migration tag, the vars) deploy with the service and migration 0091 applies with it; `LIVE_ON` stays "0" until L2.
-## Release 500: Duel on a quote (2026-12-12)
+## Release 477: A standing duel on your best (2026-12-12)
+
+D10 of plans/duels-and-live-races.md. A personal best is the run most worth racing, and the person had to make a duel from it by hand each time. Now a personal best on a plain words test of 10, 25, 50 or 100 words makes the duel, once for each length, and a new best replaces it.
+
+- Migration `0093_standing_duels.sql`: `open_duels.standing INTEGER NOT NULL DEFAULT 0` and a unique partial index on `(maker_id, board) WHERE standing = 1`. A standing duel is an `open_duels` row with an `ends_at` of 9999-12-31, so `/d/<code>`, taking it, the place list, the ghost, Pass it on and Rematch work through the code open duels have. The Worker adds no column at run time.
+- New route `POST /duels/standing { list, words, log }` (`workers/api/src/social/standing-duels.ts`): checks the list, rebuilds the text, replays the log with `checkedRun` as D5's make does, and then makes the duel, or replaces the run in place when the replayed speed beats the stored one (code kept; new words, speed, accuracy and log; takers' runs and their logs deleted; the first-taker notice allowed again), or changes nothing. Answers `{ code, board, wpm, replaced, kept }`, or `{ off: true }` with nothing stored. Only the service's stored speed judges a best. `GET` and `PUT /duels/standing/switch { on }` is the switch Standing duels (`opt_outs` `standing_duel`, on from the start); off deletes the person's standing duels with their takers' runs and logs.
+- Not an open duel in these ways: not counted toward `MAX_OPEN` (make, Pass it on), never in `GET /duels/open` or its `mine`, never gathered, closed or deleted by `sweepOpenDuels`, no daily "more took it" notice. The first-taker notice, "took your duel: A to your B", is true for it and is kept. Pass it on and Rematch from a standing duel work as for any open duel; a passed-on duel is an ordinary open duel. `view` says `standing: true` and gives no `endsAt`; nothing on the site prints an end for one.
+- `GET /duels/open/by/:handle` and `GET /duels/open` also answer `standing: [{ code, words, wpm, takers, beaten }]`, apart from the limit of three; `takers` counts counted runs, `beaten` those faster than the maker's, both without anyone a block stands between. Your own page lists none; Duels does.
+- Browser: `pages/practice-boot.js` sends the run, quietly, when a plain words run sets a personal best, under every exclusion of the Duel button, signed in, and `duelRunOf` accepts it; no line is added to the results card. `pages/u-boot.js` and `pages/open-duel-page.js` show the rows; `pages/duel-run.js` says "Beat <codename>'s best: 112 wpm on 25 words." above the text; `social/duel-share.js` prints no closing day without an `endsAt`. The switch is in Settings under Privacy beside the other duel switches (`pages/privacy-switches.js`, `util/settings-copy.js`, `partials/settings/privacy.njk`), the place where release 417's and 418's are.
+- Words: What's new release 477, the privacy page (Standing duels), the guide (Standing duels).
+- Gates: `open-duels` (new section), the Worker tests (`standing-duels.test.ts`, `open-duels.test.ts`).
+
+## Release 476: Duel on a quote (2026-12-12)
 
 D9 of plans/duels-and-live-races.md, quotes first. A quote with a board of its own (`isQuoteBoard`, the frozen quote the service holds) could be a friends' duel only from a friend's shared run. Its results card now has Duel, and the run just typed is the duel, as release 419 did for words.
 
@@ -290,18 +301,6 @@ Load, measured robustly rather than loosened: settings-pages and quizzes wait fo
 
 - apple: the menus' quick choices were pill links with the class `mc-chip`, and the Apple rules allow no chips. Decided by the coordinating session, as the owner wrote it ("Time | 15 - 30 - 60 - Custom"): plain words with a thin rule between them, each a 44 px target, the current one underlined and heavier (`navigation.css`). The classes are `mc-pick` and `mc-choice__picks` now (the template, `nav.js`, `menu-custom.js`, check-menu-coverage and check-menu-subtext); the check is unchanged.
 - Join a family (`src/families-join.njk`, `pages/family-join-page.js`): Find pressed before the page's script handled the form submitted it as a plain page load and lost the code. Find is built disabled and the script turns it on once the form is handled; check-families pins both.
-
-## Release 501: A standing duel on your best (2026-12-12)
-
-D10 of plans/duels-and-live-races.md. A personal best is the run most worth racing, and the person had to make a duel from it by hand each time. Now a personal best on a plain words test of 10, 25, 50 or 100 words makes the duel, once for each length, and a new best replaces it.
-
-- Migration `0093_standing_duels.sql`: `open_duels.standing INTEGER NOT NULL DEFAULT 0` and a unique partial index on `(maker_id, board) WHERE standing = 1`. A standing duel is an `open_duels` row with an `ends_at` of 9999-12-31, so `/d/<code>`, taking it, the place list, the ghost, Pass it on and Rematch work through the code open duels have. The Worker adds no column at run time.
-- New route `POST /duels/standing { list, words, log }` (`workers/api/src/social/standing-duels.ts`): checks the list, rebuilds the text, replays the log with `checkedRun` as D5's make does, and then makes the duel, or replaces the run in place when the replayed speed beats the stored one (code kept; new words, speed, accuracy and log; takers' runs and their logs deleted; the first-taker notice allowed again), or changes nothing. Answers `{ code, board, wpm, replaced, kept }`, or `{ off: true }` with nothing stored. Only the service's stored speed judges a best. `GET` and `PUT /duels/standing/switch { on }` is the switch Standing duels (`opt_outs` `standing_duel`, on from the start); off deletes the person's standing duels with their takers' runs and logs.
-- Not an open duel in these ways: not counted toward `MAX_OPEN` (make, Pass it on), never in `GET /duels/open` or its `mine`, never gathered, closed or deleted by `sweepOpenDuels`, no daily "more took it" notice. The first-taker notice, "took your duel: A to your B", is true for it and is kept. Pass it on and Rematch from a standing duel work as for any open duel; a passed-on duel is an ordinary open duel. `view` says `standing: true` and gives no `endsAt`; nothing on the site prints an end for one.
-- `GET /duels/open/by/:handle` and `GET /duels/open` also answer `standing: [{ code, words, wpm, takers, beaten }]`, apart from the limit of three; `takers` counts counted runs, `beaten` those faster than the maker's, both without anyone a block stands between. Your own page lists none; Duels does.
-- Browser: `pages/practice-boot.js` sends the run, quietly, when a plain words run sets a personal best, under every exclusion of the Duel button, signed in, and `duelRunOf` accepts it; no line is added to the results card. `pages/u-boot.js` and `pages/open-duel-page.js` show the rows; `pages/duel-run.js` says "Beat <codename>'s best: 112 wpm on 25 words." above the text; `social/duel-share.js` prints no closing day without an `endsAt`. The switch is in Settings under Privacy beside the other duel switches (`pages/privacy-switches.js`, `util/settings-copy.js`, `partials/settings/privacy.njk`), the place where release 417's and 418's are.
-- Words: What's new release 501, the privacy page (Standing duels), the guide (Standing duels).
-- Gates: `open-duels` (new section), the Worker tests (`standing-duels.test.ts`, `open-duels.test.ts`).
 
 ## Release 433: Everything in one place, for every section (2026-12-12)
 

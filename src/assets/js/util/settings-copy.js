@@ -2292,7 +2292,7 @@ const PRIVACY = {
           oldNames: [],
           accountsOnly: true,
         },
-        /* Release 501 (plans/duels-and-live-races.md, D10): kept by the
+        /* Release 477 (plans/duels-and-live-races.md, D10): kept by the
            account service (GET and PUT /duels/standing/switch). */
         "privacy-standing-duel": {
           label: "Standing duels",
@@ -2301,7 +2301,7 @@ const PRIVACY = {
           oldNames: [],
           accountsOnly: true,
         },
-        /* Release 506 (plans/duels-and-live-races.md, L5): kept by the
+        /* Release 482 (plans/duels-and-live-races.md, L5): kept by the
            account service (GET and PUT /live/watch). */
         "privacy-live-watch": {
           label: "Let others watch my races",
@@ -2310,7 +2310,7 @@ const PRIVACY = {
           oldNames: [],
           accountsOnly: true,
         },
-        /* Release 507 (plans/duels-and-live-races.md, L5): kept by the
+        /* Release 483 (plans/duels-and-live-races.md, L5): kept by the
            account service (GET and PUT /live/replay-switch). */
         "privacy-live-replay": {
           label: "Let others replay my races",
@@ -2319,7 +2319,7 @@ const PRIVACY = {
           oldNames: [],
           accountsOnly: true,
         },
-        /* Release 508 (plans/duels-and-live-races.md, A7): kept by the
+        /* Release 484 (plans/duels-and-live-races.md, A7): kept by the
            account service (GET and PUT /live/names-switch). */
         "privacy-live-names": {
           label: "Show my codename on others' result cards",

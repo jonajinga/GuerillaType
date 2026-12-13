@@ -1,7 +1,7 @@
 ---
-release: 503
+release: 479
 date: 2026-12-12
-order: 531
+order: 507
 title: "Duel at the same time"
 labels: [compete, friends]
 accounts: true

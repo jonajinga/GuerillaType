@@ -330,7 +330,7 @@ describe("the run just typed is the friends' duel (D5, migration 0090)", () => {
   });
 });
 
-describe("a quote with a board of its own is the friends' duel (release 500, D9)", () => {
+describe("a quote with a board of its own is the friends' duel (release 476, D9)", () => {
   const QUOTE = "q-anthony-failure";
   const quoteLog = (seed = 7) => pack(typeRun(rankedText(QUOTE, 0), QUOTE, { seed }));
 

@@ -1,4 +1,4 @@
-/* The frames of a race's video (release 508, L5; plans/duels-and-live-races.md,
+/* The frames of a race's video (release 484, L5; plans/duels-and-live-races.md,
    A7, "A race as a video"), worked out and drawn from the replay's own
    timeline (live/replay-plan.js), so the video and the replay can never
    disagree: the same positions, the same place list at the same clock, and

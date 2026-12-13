@@ -138,7 +138,7 @@ const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboar
    header, the bar, You, the myths and Pinned still; the accounts-on half
    also starts the Worker, signs in, and holds the boards, Ranked, Your
    cache and Your page still with the service answering late. */
-/* And release 503's live duel: the accounts-off half holds that the build
+/* And release 479's live duel: the accounts-off half holds that the build
    has no live code, link or sentence; the accounts-on half starts the
    Worker with live races on and drives two signed-in browsers. */
 const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second", "live"];
@@ -278,7 +278,7 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second", 
    service's choice and its rules, the row on Duels, the run against the
    opponent's log with a stand-in service, and, without accounts, that no
    page names it or its switch;
-   live (a lane gate since release 503, in LANE_BOTH above) holds live
+   live (a lane gate since release 479, in LANE_BOTH above) holds live
    races: the race room's wiring in the account service, B12's message
    types, B11's numbers, that no page's first load holds live code, and
    with accounts, two signed-in browsers against wrangler dev. */

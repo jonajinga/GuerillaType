@@ -84,9 +84,9 @@ const groups = SG.groups.map((g) => g.id);
 const later = {
   "profile-and-data": ACCOUNTS ? [ /* Duels, release 410 (fbc195a3): who may rematch, the record, the daily duel */
     "privacy-rematch-any", "privacy-duel-record", "privacy-daily-duel",
-    /* Standing duels (release 501), then the live races' three: Let others
-       watch my races (506), Let others replay my races (507), and Show my
-       codename on others' result cards (508) */
+    /* Standing duels (release 477), then the live races' three: Let others
+       watch my races (482), Let others replay my races (483), and Show my
+       codename on others' result cards (484) */
     "privacy-standing-duel", "privacy-live-watch", "privacy-live-replay", "privacy-live-names"] : [],
   "after-a-run": [ /* The Coaching section of the results card (e4dfe824, 11 December 2026) */
     "pref-coachCard", "pref-cardSection-coaching"],

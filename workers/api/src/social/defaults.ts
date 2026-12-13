@@ -20,10 +20,10 @@ import type { Env } from "../env.js";
    and release 403 Rematches from people I dueled (`duel_rematch_any`,
    social/duels.ts), and release 417 Keep my duel record (`duel_record`,
    social/duel-record.ts), and release 418 Let others duel my daily run
-   (`daily_duel`, social/daily-duel.ts), and release 501 Standing duels
-   (`standing_duel`, social/standing-duels.ts), and release 506 Let others watch
-   my races (`live_watch`, live/routes.ts), and release 507 Let others
-   replay my races (`live_replay`, live/routes.ts), and release 508 Show
+   (`daily_duel`, social/daily-duel.ts), and release 477 Standing duels
+   (`standing_duel`, social/standing-duels.ts), and release 482 Let others watch
+   my races (`live_watch`, live/routes.ts), and release 483 Let others
+   replay my races (`live_replay`, live/routes.ts), and release 484 Show
    my codename on others' result cards (`live_names`, live/routes.ts).
 
    prefs_written marks a person's inbox_prefs or feed_prefs row as

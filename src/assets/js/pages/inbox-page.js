@@ -374,7 +374,7 @@ export function noticeText(n, titles, names) {
       return [s ? s[0] : `${who} suggested something this site no longer has.`, day];
     }
     case "live_duel":
-      /* A friend asks you to race now (release 503, L2): one fixed sentence. */
+      /* A friend asks you to race now (release 479, L2): one fixed sentence. */
       return [`${who} asks you to race now.`, day];
     case "open_duel_taken": {
       /* Someone took your open duel and was counted (D2): who, their

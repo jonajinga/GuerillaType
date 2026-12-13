@@ -1,7 +1,7 @@
 ---
-release: 504
+release: 480
 date: 2026-12-12
-order: 532
+order: 508
 title: "Race without an account"
 labels: [compete, friends]
 accounts: true

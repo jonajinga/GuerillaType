@@ -1,4 +1,4 @@
-/* A standing duel on a personal best (release 501; src/social/standing-duels.ts,
+/* A standing duel on a personal best (release 477; src/social/standing-duels.ts,
    migration 0093; plans/duels-and-live-races.md, D10). Each rule has a test:
    made on a first best; replaced in place by a faster run, the code kept and
    the takers cleared; a slower run changes nothing; one for each board; not

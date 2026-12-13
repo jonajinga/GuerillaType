@@ -1,7 +1,7 @@
 ---
-release: 508
+release: 484
 date: 2026-12-12
-order: 536
+order: 512
 title: "A race as a video"
 labels: [compete, friends]
 accounts: true

@@ -45,7 +45,7 @@
         gives; every place a duel's text is built uses the kept words; the
         browser's own replay decides whether a run is offered; the sheet and
         the share module; the privacy page; What's new release 419.
-     R. Duels on quotes (release 500; plans/duels-and-live-races.md, D9), the
+     R. Duels on quotes (release 476; plans/duels-and-live-races.md, D9), the
         source: a quote with a board of its own is an open duel and a friends'
         duel, made with the run just typed ({ board, log }, replayed against
         the frozen quote, no text kept) or without; no handicap or best of
@@ -371,7 +371,7 @@ console.log("\n## P. The run just typed is the duel (the source; release 419, D5
   chk(existsSync(join(ROOT, "src/changelog/release-419.md")) && /Better: Duel uses the run you just typed\./.test(read("src/changelog/release-419.md")), "What's new release 419 is there");
 }
 
-console.log("\n## R. Duels on quotes (the source; release 500, D9)");
+console.log("\n## R. Duels on quotes (the source; release 476, D9)");
 {
   const od = read("workers/api/src/social/open-duels.ts");
   const ds = read("workers/api/src/social/duels.ts");
@@ -396,10 +396,10 @@ console.log("\n## R. Duels on quotes (the source; release 500, D9)");
   const priv = read("src/privacy.md"), guide = read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md");
   chk(/\*\*A quote you just typed, as a duel\.\*\*[^\n]*the quote's id and your keystroke log are sent/.test(priv) && /so does a saved quote that has a board of its own/.test(guide) && /no length to choose and no best of three/.test(guide), "the privacy page and the guide say what a duel can be typed on, quotes included");
   const t = read("workers/api/test/open-duels.test.ts"), t2 = read("workers/api/test/duels-part-two.test.ts");
-  chk(t.includes("a quote with a board of its own is an open duel (release 500, D9)") && t2.includes("a quote with a board of its own is the friends' duel (release 500, D9)"), "the Worker tests are there");
-  chk(existsSync(join(ROOT, "src/changelog/release-500.md")) && /accounts: true/.test(read("src/changelog/release-500.md")), "What's new release 500 is there, for accounts alone");
+  chk(t.includes("a quote with a board of its own is an open duel (release 476, D9)") && t2.includes("a quote with a board of its own is the friends' duel (release 476, D9)"), "the Worker tests are there");
+  chk(existsSync(join(ROOT, "src/changelog/release-476.md")) && /accounts: true/.test(read("src/changelog/release-476.md")), "What's new release 476 is there, for accounts alone");
 }
-console.log("\n## S. A standing duel on a personal best (the source; release 501, D10)");
+console.log("\n## S. A standing duel on a personal best (the source; release 477, D10)");
 {
   const od = read("workers/api/src/social/open-duels.ts");
   const sd = existsSync(join(ROOT, "workers/api/src/social/standing-duels.ts")) ? read("workers/api/src/social/standing-duels.ts") : "";
@@ -440,8 +440,8 @@ console.log("\n## S. A standing duel on a personal best (the source; release 501
   const priv = read("src/privacy.md");
   chk(/\*\*Standing duels\.\*\* It starts on: while Standing duels is on/.test(priv) && /Turn Standing duels off, in Settings under Privacy, and yours are deleted at once/.test(priv) && /Anyone with its link can take it/.test(priv) && priv.indexOf("**Standing duels.**") > priv.indexOf("**A run you just typed, as a duel.**"), "the privacy page says what a standing duel keeps, who can take it, and that turning it off deletes them");
   chk(/\*\*Standing duels\.\*\*/.test(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md")), "the guide says it beside Duel after a test");
-  const cl = existsSync(join(ROOT, "src/changelog/release-501.md")) ? read("src/changelog/release-501.md") : "";
-  chk(/^release: 501$/m.test(cl) && /^order: 529$/m.test(cl) && /^accounts: true$/m.test(cl) && /- New: Set a personal best/.test(cl) && /- New: Standing duels, in Settings under Privacy/.test(cl) && !/[–—]/.test(cl), "What's new release 501 is there");
+  const cl = existsSync(join(ROOT, "src/changelog/release-477.md")) ? read("src/changelog/release-477.md") : "";
+  chk(/^release: 477$/m.test(cl) && /^order: 505$/m.test(cl) && /^accounts: true$/m.test(cl) && /- New: Set a personal best/.test(cl) && /- New: Standing duels, in Settings under Privacy/.test(cl) && !/[–—]/.test(cl), "What's new release 477 is there");
 }
 
 console.log("\n## D. The link preview of /d/<code>");
@@ -1069,7 +1069,7 @@ if (BASE && on) {
     }
   }
 
-  /* ---- R. Duel on a quote with a board of its own (release 500; D9) ---- */
+  /* ---- R. Duel on a quote with a board of its own (release 476; D9) ---- */
   console.log("\n## R. A browser: Duel on a quote's results card");
   {
     const ME = "SwiftWren204", FRIEND = "CedarHeron219", NEW = "QUOT-2345";
@@ -1135,7 +1135,7 @@ if (BASE && on) {
     chk(!errors.length, "no page errors", errors.join(" | "));
     await ctx.close();
   }
-  /* ---- S. A standing duel (release 501; D10), the service answered here ---- */
+  /* ---- S. A standing duel (release 477; D10), the service answered here ---- */
   console.log("\n## S. A browser: a standing duel");
   {
     const ME = "SwiftWren204", SC = "STND-2345", MINE_CODE = "STND-3456";

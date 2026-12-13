@@ -16,7 +16,7 @@ import type { Env } from "../env.js";
 import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendDaily } from "./limits.js";
 
 /* Live races: the routes (plans/duels-and-live-races.md, B13), all under
-   /live/. Seen by visitors from release 503 (L2), when LIVE_ON is "1".
+   /live/. Seen by visitors from release 479 (L2), when LIVE_ON is "1".
 
      POST /live/race { code, kind, seats } -> { code, kind, seats, board }
        Makes the room for a duel's code. Signed in, and only the duel's
@@ -33,7 +33,7 @@ import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendD
        result in one call. The replay runs here and not in the room, so the
        room's work on each message stays tiny.
      POST /live/race/<code>/ask { to } -> { ok: true }
-       (L2, release 503.) The maker asks a friend to race now: one inbox
+       (L2, release 479.) The maker asks a friend to race now: one inbox
        notice, "live_duel", under the day's sends a friend's duel uses.
        A friend only; refused for a blocked pair, for a friend with Duels
        turned off, and once the room is not open.
@@ -44,7 +44,7 @@ import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendD
        A codename and a signed token for a signed-out visit, good for two
        hours, for one room.
      GET and PUT /live/watch -> { on }
-       (L5, release 506.) Let others watch my races, on from the start (an
+       (L5, release 482.) Let others watch my races, on from the start (an
        opt_outs row, live_watch, only when turned off). Off, every room the
        person makes starts with Open to watch off, and its lobby switch
        cannot turn it on.
@@ -53,7 +53,7 @@ import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendD
        joins and can only watch.
 
      GET /live/replay/<code>?round=N&list=1&g=<token> -> the replay of a
-       finished race (L5, second half, release 507; B4a). The round is the
+       finished race (L5, second half, release 483; B4a). The round is the
        latest by default; `list=1` answers only the rounds that may be
        replayed. { rounds, round, kind, board, seed, endedAt, racers } with
        each racer's codename, picture, rank, place, speed, accuracy, ms and
@@ -65,12 +65,12 @@ import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendD
        replay refused was never kept, so it is never served. The results
        and their logs go together at 30 days (sweepLive).
      GET and PUT /live/replay-switch -> { on }
-       (Release 507.) Let others replay my races, on from the start (an
+       (Release 483.) Let others replay my races, on from the start (an
        opt_outs row, live_replay, only when turned off). Off, the person's
        cursor and log are left out of replays other people fetch, and their
        row shows the result alone; they still see their own.
      GET and PUT /live/names-switch -> { on }
-       (Release 508.) Show my codename on others' result cards, on from the
+       (Release 484.) Show my codename on others' result cards, on from the
        start (an opt_outs row, live_names, only when turned off). Off, the
        person's row in a replay another person fetches reads "A racer",
        with no picture and no rank, and so does the video that replay is

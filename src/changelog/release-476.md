@@ -1,7 +1,7 @@
 ---
-release: 500
+release: 476
 date: 2026-12-12
-order: 528
+order: 504
 title: "Duel on a quote"
 labels: [compete, friends, library]
 accounts: true

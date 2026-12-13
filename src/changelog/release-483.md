@@ -1,7 +1,7 @@
 ---
-release: 507
+release: 483
 date: 2026-12-12
-order: 535
+order: 511
 title: "Watch a live race again"
 labels: [compete, friends]
 accounts: true

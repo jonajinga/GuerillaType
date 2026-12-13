@@ -705,7 +705,7 @@ describe("the run just typed is the open duel (D5, migration 0090)", () => {
   });
 });
 
-describe("a quote with a board of its own is an open duel (release 500, D9)", () => {
+describe("a quote with a board of its own is an open duel (release 476, D9)", () => {
   const QUOTE = "q-anthony-failure";
   const make = (who: { h: Record<string, string> }, body: unknown) => call("POST", "/duels/open", { h: who.h, body });
   const quoteLog = (seed = 7) => pack(typeRun(rankedText(QUOTE, 0), QUOTE, { seed }));

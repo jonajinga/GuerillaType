@@ -76,7 +76,7 @@ export const KIND_GROUP = Object.freeze({
   /* Someone took your open duel, and the later ones in one notice a day (D2). */
   open_duel_taken: "duels",
   open_duel_more: "duels",
-  /* A friend asks you to race now (release 503, L2). */
+  /* A friend asks you to race now (release 479, L2). */
   live_duel: "duels",
   /* The welcome dispatch (22 November 2026), in my words like a reply.
      It is made with the account, before any device can turn
