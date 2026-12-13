@@ -616,7 +616,7 @@ const DAILY = {
   needAccount: ["Today's duel needs an account", "It is typed against someone else's run, so the site has to know who you are."],
   gone: ["Today's duel is gone", "Its link is not one the site made.", "It could not be found. Open Duels to ask for it again.", "Its text is not one this version of the site has."],
   closed: (d) => (d.none
-    ? ["Nobody has typed today's text yet", "Be the first: type it as a ranked run, and come back."]
+    ? ["No one else has typed today's text yet", "When someone else types it as a ranked run, their run becomes your duel."]
     : ["You have typed today's duel", `A new one opens ${whenText(Date.parse(d.endsAt))}.`]),
   name: () => "Today's duel",
   sent: (d) => `Sent. You typed ${speed(d.me && d.me.wpm)}${d.opponent ? `; ${d.opponent.handle} typed ${speed(d.opponent.wpm)}` : ""}.`,

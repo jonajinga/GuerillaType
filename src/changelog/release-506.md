@@ -13,8 +13,6 @@ labels: [help, compete, stats]
 - New: Achievements, achievement families, and ribbons and medals each have a page.
 {% if site.accounts.enabled -%}
 - New: Trades, achievements together, and season honors each have a page.
-{% endif -%}
-{% if site.accounts.enabled -%}
-- Fixed: The button to today's duel sits in the middle of the results card, under the daily board's line.
+- Fixed: Today's duel is offered only when someone else's run of the daily text is there to race, its button sits in the middle of the results card, and the Duels page no longer says nobody has typed the text when you have.
 {% endif -%}
 - Fixed: Stats no longer shows its first-test message over the stats of someone who has typed.
