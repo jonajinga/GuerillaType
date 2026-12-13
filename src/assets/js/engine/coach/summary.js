@@ -29,7 +29,7 @@ import { confusionPairs } from "../confusions.js";
 import { dayNumber } from "../typed-instead.js";
 import { measuredReadings, trendOf } from "../../stats/measured-view.js";
 import { reviewDue, courseOrder, stageOf, COURSE_STAGES, stageIds } from "../course.js";
-import { runKinds, KINDS } from "../error-kinds.js";
+import { runKinds, runQ4, KINDS } from "../error-kinds.js";
 import { readSplits, fatigueOf } from "../endurance-analysis.js";
 import { MODE_NAMES } from "../../stats/mode-names.js";
 import { LAYOUT_LIST } from "../layouts.js";
@@ -40,6 +40,12 @@ const DAY = 86400000;
 export const WINDOW = 30;
 /* Runs "before" needs to be said. */
 export const PREV_MIN = 10;
+/* The speed of each quarter (plans/coach.md, C4): the newest FADE_RUNS
+   counted runs that hold it and last FADE_SECONDS or more, endurance runs
+   left out (they have their own reading), and as many as FADE_MIN. */
+export const FADE_RUNS = 30;
+export const FADE_MIN = 8;
+export const FADE_SECONDS = 30;
 /* Presses a key or pair needs before the Coach names it. */
 export const KEY_MIN_PRESSES = 20;
 export const PAIR_MIN_TIMED = 8;
@@ -164,6 +170,16 @@ export function gather(profile, opts = {}) {
   const halves = { k1: h[0], w1: h[1], k2: h[2], w2: h[3], runs: kindRuns.length };
   const late = h[0] > 0 && h[2] > 0 && h[1] > 0 ? h[3] / h[2] / (h[1] / h[0]) : null;
 
+  /* The speed of the first and last quarter of a run, over the newest
+     runs that know it. */
+  const quartered = scoped.filter((s) => !Array.isArray(s.sp) && seconds(s) >= FADE_SECONDS && runQ4(s)).slice(0, FADE_RUNS);
+  const fade = { runs: quartered.length, first: null, last: null, pct: null };
+  if (quartered.length) {
+    fade.first = mean(quartered.map((s) => s.q4[0]));
+    fade.last = mean(quartered.map((s) => s.q4[3]));
+    fade.pct = fade.first > 0 ? ((fade.first - fade.last) / fade.first) * 100 : null;
+  }
+
   /* The trend, from the measured readings Stats draws. */
   const trendRaw = trendOf(measuredReadings(p, now).points, now);
   const trend = trendRaw.state ? { state: trendRaw.state === "steady" ? "flat" : trendRaw.state, weeks: trendRaw.weeks, slopeWeek: trendRaw.slope * 7 } : null;
@@ -251,7 +267,7 @@ export function gather(profile, opts = {}) {
     speed, acc, steady, consRuns, speedNow: speed.now, speedRaw: speed.raw,
     runs, days, minutes, since, last: all[0] || null, firstAge, touchShare, length, modes, plainRuns, textRuns,
     keyRows, keysAcc, pairRows, pairsUsual: pairs.usual, mixRows, pauseRows, ownShare,
-    counts, mistakeTotal, shares, halves, late, kindRuns: kindRuns.length,
+    counts, mistakeTotal, shares, halves, late, kindRuns: kindRuns.length, fade,
     trend, runsInWeeks, enduro, long, lessons, lettersOpen,
     otherLayout, layoutInfo, away, order,
   };
@@ -299,6 +315,7 @@ export function buildSummary(g) {
     pairs: g.pairRows.slice(0, 5).map((r) => ({ p: r.ab, ms: r.ms })),
     mixups: g.mixRows.slice(0, 3).map((r) => r.id),
     mistakes: { shares: { ...g.shares }, late: g.late == null ? null : r1(g.late) },
+    fade: g.fade.runs >= FADE_MIN && g.fade.first != null ? { first: u(g.fade.first), last: u(g.fade.last) } : null,
     pauses: g.pauseRows.slice(0, 3).map((r) => r.k),
     lessons: { passed: g.lessons.passed, stage: g.lessons.stage, reviewDue: g.lessons.reviewDue },
     letters: { open: g.lettersOpen },
@@ -340,6 +357,7 @@ const SCHEMA = {
   pairs: { arr: { obj: { p: one, ms: NUM } }, max: 5 },
   mixups: { arr: one, max: 3 },
   mistakes: { obj: { shares: { map: KINDS }, late: NUM } },
+  fade: { obj: { first: NUM, last: NUM }, nullable: true },
   pauses: { arr: one, max: 3 },
   lessons: nums("passed", "stage", "reviewDue"),
   letters: nums("open"),

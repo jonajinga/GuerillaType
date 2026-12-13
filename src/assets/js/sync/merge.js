@@ -63,6 +63,7 @@ import { mergeLetters } from "../engine/letters.js";
 import { mergeDepot, emptyDepot, KITS_MAX } from "../engine/depot.js";
 import { GAME_FIELDS } from "../engine/missions.js";
 import { AIM_IDS } from "../engine/coach/kinds.js";
+import { runQ4 } from "../engine/error-kinds.js";
 import { TALLY_FIELDS } from "../engine/run-counts.js";
 import { DEEP_PREFERENCES, DROPPED_PARTS } from "../engine/pref-depth.js";
 import { cleanKeyboard } from "../keyboards/build.js";
@@ -1210,7 +1211,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
     if (str(r.createdAt) && (!createdAt || str(r.createdAt) < createdAt)) createdAt = str(r.createdAt);
     version = max(version, r.version);
   }
-  P.sessions = unionById(sessions, [], "id", SESSIONS_CAP);
+  P.sessions = unionById(sessions, [], "id", SESSIONS_CAP).map(cleanRun);
   P.lessonResults = unionById(lessonResults, [], "sessionId", LESSON_RESULTS_CAP);
   P.sessionsByLesson = indexByLesson(P.lessonResults);
   P.testBests = testBests;
@@ -1532,6 +1533,16 @@ function foldSocial(P, L, remotes, resets) {
       return { ...r, tags: t.tags, tagsAt: t.at };
     });
   }
+}
+
+/* A run from another device, cleaned (release 498): `q4`, the speed of
+   each quarter of the run, stays only as an array of four whole numbers
+   from 0 to 500 (engine/error-kinds.js, runQ4); anything else is left
+   off, and the run is read as not knowing it, like a run from before. */
+export function cleanRun(r) {
+  if (!r || typeof r !== "object" || !("q4" in r) || runQ4(r)) return r;
+  const { q4, ...rest } = r;
+  return rest;
 }
 
 /* sessionsByLesson is an index into lessonResults, so it is rebuilt from

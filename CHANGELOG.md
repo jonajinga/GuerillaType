@@ -17,6 +17,33 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 498: Speed by quarter of a test (2026-12-13)
+
+Placeholder number, set at ship. Built on December 12 as the Coach's fourth release and brought up to the release train here; it was never merged under its first number.
+
+The fourth release of the Coach (plans/coach.md, section 9, C4; decision 3 and question 9): a run keeps the speed of each quarter of its time, and the Coach speaks of a speed that fades. Both builds, except the field report's line and the summary's field, which are in the build with accounts.
+
+- A run's record gains `q4`, four whole numbers: the net speed (wpm) of each quarter of its time. `analyseRun` works it out beside the halves (`quartersOf`, once, from the events the walk already made, nothing during typing), `errorKinds` keeps it, and `session-recorder.js` writes it beside `eh`. Left out under 20 seconds or 40 keys, and wherever `eh` is. Sync's `cleanRun` keeps `q4` only as four whole numbers from 0 to 500 (`runQ4`, engine/error-kinds.js); an older run has none and every reader takes that as not known.
+- `fades` (engine/coach/findings.js), placed after `late-mistakes` in `FINDING_IDS`, weight 0.66: over the newest 30 counted runs of 30 seconds or more that hold `q4` (endurance runs left out), at least 8 of them, the last quarter's mean is 6% or more under the first's. Its practice is the stamina step (the plan's third step, as for `fatigue`). When late mistakes also hold, `late-mistakes` speaks of both (its title and sub change) and `fades` stays quiet; with `q4` but no fall, `late-mistakes` gains the speed as a fourth fact.
+- The summary gains `fade: { first, last }` (the two means, in the person's unit, null under 8 runs); What is sent has its row; the privacy page's summary sentence names it.
+- The results card's Coaching gains "Late in the run" (the run's own last quarter 10% or more under its first), still at most three items.
+- The field report (accounts): one line, "From the Coach: " and the Coach's own words for that week's result (`lastWeekWords`), linked to /coach/, when the Coach's log holds the week. It shows only in the Field Post, which only the signed-in person sees, from their own profile; nothing is sent.
+- Entry 482 in What's new.
+
+## Release 497: A plan step counts only its own practice (2026-12-12)
+
+Placeholder number, set at ship.
+
+- A word-practice run now says which practice it was: `pk` on the session entry, one of `missed` (Practice my mistakes), `slow`, `mixups`, `review` (engine/session-recorder.js, `PRACTICE_KINDS`; set in practice-boot.js where each practice starts). The Coach's plan (`matches`, engine/coach/plan.js) counts a marked run only for its own step, where any of the three steps took any practice run, Practice my mistakes included.
+- No storage step: the field is new and optional, a session entry syncs whole, and a run saved before this has no `pk` and counts as it did.
+
+## Release 496: The coach can say what a challenge asks (2026-12-12)
+
+Placeholder number, set at ship.
+
+- The page's number check (`checkNumbers`, engine/coach/ask.js) hid any answer with a number the summary did not hold, which included a challenge's own target ("asks for 97% at 40 wpm"). It now also lets through the numbers in the name and the blurb of each challenge the answer's steps carry, read from the site's own list (`challengeFigures`). The list is read before the check; if it cannot be read, the figures stay unknown and the answer is not shown. The prompt allows such a figure in the step that carries the challenge.
+- plans/coach.md, "Where the work stands", is brought up to date.
+
 ## Release 495: Edit a chapter at a time (2026-12-13)
 
 Placeholder number (order 520); the coordinator renumbers. Editing a text opens the whole text in the add page's box, which holds up to 1,000,000 characters, so a novel could not be edited. A text of chapters is now edited one chapter at a time. No calm ceiling was raised or written (see the measure below).
@@ -518,7 +545,7 @@ Release 3 of plans/your-texts.md (findings 1 to 5 and 34). Placeholder number, s
 - Where you left off: the text typed most recently, with a progress bar, "Segment 12/481 · about 2 hours left" or "Chapter 4/15 · about 2 hours left", and one Continue. `engine/custom-text.js` writes `typedAt` and `typedBy` to a text's record in `setSegProgress` and in the new `noteTyped(id, "chapter")`, which `practice-boot.js` calls when a run of a custom book is recorded; both are checked writes. `at`, which the account merges on, is not touched, and `sync/keep.js` does not carry the new fields.
 - Rows in place of cards: one column at every width; the title, one quiet line (words, chapters, badges), one fact (percent, New, or a check), one primary button (Continue, or Type for a new text) and a More menu holding today's actions with their `data-action` values. One menu handler for the whole list (arrow keys, Home and End, Escape, a press outside), using the `.more-menu` styles. Pickers, the word test, rename and export open under the row at its width. The time to type and the saved date left the row; the time left is in Where you left off.
 - The chapter picker's rows read from the left at every width (finding 5): number, title, and the pages and percent typed beside the title or under it.
-- Guide, page descriptions, search, the human sitemap and the tour name the new addresses; `release-482` is the What's new entry.
+- Guide, page descriptions, search, the human sitemap and the tour name the new addresses; `release-498` is the What's new entry.
 - Gates: `check-custom-card` is rewritten for rows; a new `scripts/lib/texts-pages.mjs` holds `addText`, `openTexts` and `openMore`; the gates that drive the form open `/texts/add/`, and those that read the list open `/texts/`. `calm` measures `/texts/` and `/texts/add/` (`scripts/lib/calm/pages.mjs`); their ceilings are written by `CALM_WRITE=1`.
 
 ## Release 447: Ask the coach (2026-12-12)

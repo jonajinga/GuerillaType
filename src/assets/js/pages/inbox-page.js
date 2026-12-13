@@ -65,7 +65,7 @@ import { placeText, untilText } from "../social/group-race.js";
 import { timeText as relayTime } from "../social/relay.js";
 import { ownerFriendDispatch, welcomeDispatch } from "../social/welcome.js";
 import { getActive, updateActive } from "../profiles.js";
-import { fieldReports, markGone, markSeen, reportOn, FIELD_REPORT_KIND } from "../engine/field-report.js";
+import { fieldReports, markGone, markSeen, reportOn, FIELD_REPORT_KIND, COACH_LABEL } from "../engine/field-report.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/inbox-api.js"));
@@ -854,6 +854,14 @@ export function mountInbox() {
       p.append(k, `, typed right ${r.key.acc}% of the time.`);
     }
     if (r.missions) para(r.missions);
+    /* The Coach's result for the week: its words, linked to the Coach. */
+    if (r.coach) {
+      const p = para(COACH_LABEL);
+      const a = document.createElement("a");
+      a.href = r.coach.href;
+      a.textContent = r.coach.text;
+      p.append(a, ".");
+    }
     para(r.close);
     const body = mailRow(li, head, [what], false);
     body.append(action("Open", "open", { href: "/you/missions/", aria: "Open Missions" }));

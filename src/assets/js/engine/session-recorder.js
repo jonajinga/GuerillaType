@@ -24,6 +24,8 @@ import { countsAsRun as countsForMissions, WHOLE_TEXT_MODES, tallyRun } from "./
 import { keyCellFor } from "./layouts.js";
 import { bucket as quoteBucket } from "./quotes.js";
 import { runWpm } from "../util/speed-unit.js";
+/* The kinds of word practice a run may be marked as (entry.pk). */
+export const PRACTICE_KINDS = ["missed", "slow", "mixups", "review"];
 import { noBestReason, TEST_MODES, RULE_WORDS, testKey, setupOfRun, quoteBestKey, countsForQuoteBest, quoteOpening } from "./test-rules.js";
 
 /* How many of each list a profile keeps is in limits.js, because the
@@ -347,6 +349,10 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
   if (kinds && typeof kinds === "object" && Array.isArray(kinds.eh) && kinds.eh.length === 4) {
     const whole = (n) => Math.max(0, Math.round(Number(n) || 0));
     entry.eh = kinds.eh.map(whole);
+    /* The speed of each quarter of the run, wpm (release 498): four whole
+       numbers, left out where the run was too short for them. An older
+       run has none, and every reader takes that as not known. */
+    if (Array.isArray(kinds.q4) && kinds.q4.length === 4) entry.q4 = kinds.q4.map((n) => Math.min(500, whole(n)));
     if (Array.isArray(kinds.ek) && kinds.ek.length === 7) entry.ek = kinds.ek.map(whole);
     if (Array.isArray(kinds.ex) && kinds.ex.length) entry.ex = kinds.ex.slice(0, 8).map((x) => [Math.min(5, whole(x[0])), String(x[1] || "").slice(0, 2), String(x[2] || "").slice(0, 2)]);
   }
@@ -377,6 +383,13 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
      whole by sync, so the word it would carry is left off. */
   const noBest = noBestReason(result);
   if (noBest && TEST_MODES.has(entry.mode)) entry.noBest = noBest;
+  /* Which word practice this was (release 497): practice on the words just
+     missed, on slow words, on keys mixed up, or a lesson's review. All four
+     run as a word test typed as practice, and without this the record
+     could not tell them apart, so any of them ticked a step of the Coach's
+     plan that asked for one. One word from a fixed list; a run from before
+     this has none. */
+  if (entry.mode === "words" && PRACTICE_KINDS.includes(result.practiceKind)) entry.pk = result.practiceKind;
   /* A whole text typed to its end (a quote, an idiom, a poem), so the
      run counts toward a mission however short (engine/missions.js,
      countsForMissions; release 206). */
