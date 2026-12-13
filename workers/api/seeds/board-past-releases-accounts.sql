@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 252 new posts, one feature each, oldest first.
+-- 254 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1549,3 +1549,15 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-13T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-506' AND title = 'The guide''s pages on progress and rewards' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Next first, and whole words in lists', 'Once a challenge is cleared or a drill is done, the results card offers the next one first, on Enter, with Try again or Drill again beside it. The coach''s drill of your weakest keys types those keys, symbols and capitals included, where it typed only common words. A row''s name in a list keeps its words whole, such as Teams on Compete and Endurance in Stats, and a long value beside it wraps instead. On a wide screen, who you are stands in the middle of You''s page, with its search just under it, over the lists it searches. A background you wear holds the whole top of You''s page: your picture, your plate, your level, your ribbons, your coins, and your speed and streak. You can have 10 listings open in Trades at once, up from 5, and gear that just came to you can be listed at once.', 'live', '["typing-test","lessons","compete","stats"]', NULL, NULL, 'release-507', 0, NULL, NULL, '2026-12-13T12:00:00.000Z', '2026-12-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-507' AND title = 'Next first, and whole words in lists');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-507' AND title = 'Next first, and whole words in lists' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The boards, drawn as designed', 'The leaderboards open on your place in large figures, with what the next place takes and one button that starts the run. The time left before the board starts again has a card beside it. Period, Test, Language, Layout, and Who are on the page, each a list that opens where it stands. More filters keeps the month and the earlier periods. The board is a card with its caption on the page: the period, the test, the language, who is shown, and how many typists. The place above yours is marked as your target. On a phone each row is a card, with accuracy and the day under the name. Ranked runs is a card for each run: what the run is, when its board starts again, your best, your place, what the next place takes, a button named for the goal, and See the board. Service has a Today board, first in its row, which starts again at 00:00 UTC. It counts from today on. Service shows your last run''s points and how they were counted in a card beside the board, with your week and the next milestone under them.', 'live', '["compete"]', NULL, NULL, 'release-508', 0, NULL, NULL, '2026-12-13T12:00:00.000Z', '2026-12-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-508' AND title = 'The boards, drawn as designed');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-508' AND title = 'The boards, drawn as designed' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

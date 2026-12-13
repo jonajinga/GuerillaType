@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 349 new posts, one feature each, oldest first.
+-- 354 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -2131,3 +2131,33 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-13T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-505' AND title = 'Dictation for your texts' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Some days on Today are an author''s day', 'Some days on the Today page are an author''s day. When the date brings a speech an author gave, or a text by an author born or died on it, the quote, the verse, the prose, or the speech are theirs too, wherever the Library has one. On such a day a line under the date says whose day it is, and its tooltip names the picks. Today''s quote in Practice is the same quote on an author''s day. The week''s rings sit under the date, above the day''s picks.', 'live', '["library"]', NULL, NULL, 'release-509', 0, NULL, NULL, '2026-12-13T12:00:00.000Z', '2026-12-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-509' AND title = 'Some days on Today are an author''s day');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-509' AND title = 'Some days on Today are an author''s day' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Weak keys for the keyboard in front of you', 'Coach now names the weak keys and slow pairs of the layout and the kind of keyboard you are typing on. A key that is weak only on your phone is no longer named at your desk, and a layout you are learning no longer colors the one you know. The drills on your weakest keys and your weakest pairs follow the same rule, so a drill types the keys Coach named. Until a layout or a device has 800 presses, Coach reads all your typing, as before.', 'live', '["lessons","stats"]', NULL, NULL, 'release-510', 0, NULL, NULL, '2026-12-13T12:00:00.000Z', '2026-12-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-510' AND title = 'Weak keys for the keyboard in front of you');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-510' AND title = 'Weak keys for the keyboard in front of you' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The coach''s first line, in plain words', 'Before you have enough runs, Coach now says "The coach needs 10 runs before it can tell you what to practice." and, once you have some, how many you have so far.', 'live', '["stats","lessons"]', NULL, NULL, 'release-511', 0, NULL, NULL, '2026-12-13T12:00:00.000Z', '2026-12-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-511' AND title = 'The coach''s first line, in plain words');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-511' AND title = 'The coach''s first line, in plain words' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Add a text from the share menu', 'Where your browser and device allow it, the installed app now shows in another app''s Share menu. Share some words or a file, and Add a text opens with them in the box and the preview drawn. Nothing is saved until you press Save text, and the app takes what you share on your device. A share is kept for five minutes and taken once. A page''s address cannot be added. If that is all you share, Add a text says so and asks you to paste the words from the page.', 'live', '["your-texts","sharing"]', NULL, NULL, 'release-512', 0, NULL, NULL, '2026-12-13T12:00:00.000Z', '2026-12-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-512' AND title = 'Add a text from the share menu');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-512' AND title = 'Add a text from the share menu' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Read a scanned PDF', 'A PDF that holds only pictures of pages can now be added. Add a text asks first, says how big the text reader is, and fetches it only when you press Read the pages. It reads English, on your device, one page at a time, and shows the page it is on. Stop keeps the pages read so far and goes on to the preview with them. The reader is kept in this browser, so the next scan fetches nothing and works with no connection. A page that cannot be read is left out, and Add a text says how many. The preview says once that the words were read from pictures and may hold mistakes, and Edit can fix them.', 'live', '["your-texts"]', NULL, NULL, 'release-513', 0, NULL, NULL, '2026-12-13T12:00:00.000Z', '2026-12-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-513' AND title = 'Read a scanned PDF');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-513' AND title = 'Read a scanned PDF' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
