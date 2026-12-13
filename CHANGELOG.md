@@ -58,6 +58,8 @@ A tooltip asked for by focus showed 80 ms later if its element was still pointed
 - Gate changed in this commit: check-engine-math pinned the source of "Your keys averaged ... ms"; it now pins the same sentence with the figure's <b>. The sentence a person reads is unchanged, and the browser half of the gate still reads it whole.
 - Left out after a closer look: the coaching rows already set their figures in bold, and Missed words stays "14/25" without a bar.
 
+- `pages/puzzle-run.js`: after fill in the blank, the missing word is set in bold (`results__fig`); the line's text is unchanged, so check-blank still reads it whole. Suggested by the presentation pass.
+
 ## Release 464: A fuller head on a text's details (2026-12-12)
 
 - The details sheet of a book, story or play (partials/book-reader.njk) left the room beside the cover empty and ran the picture's credit down a 96 px column under it (the owner, December 12: "too much white space here now"). The head is now one grid: the cover, the facts beside it with the share typed and the counts at their foot, the credit on one line across, then the times. From 640 px the cover is 120 by 180 and the times sit beside it. On a phone the times stay under the pair, since their cells would wrap in the 250 px beside the cover. A story's sheet is 105 px shorter on a phone and 158 px shorter on a wide screen. A speech, which has no cover, is as it was. No words changed.

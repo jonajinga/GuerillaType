@@ -1,5 +1,5 @@
 ---
-release: 470
+release: 464
 date: 2026-12-12
 order: 492
 title: "A fuller head on a text's details"
