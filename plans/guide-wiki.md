@@ -435,8 +435,25 @@ The owner paused the work on December 11, 2026, near the week's usage limit, and
 | W1, pictures in the guide | Live, as release 415 | main |
 | W2a, a page for each part | Live, as release 416 | main |
 | W2b, the front page, with Read the guide in the question mark's box | Live, as release 425 | main |
-| W3, Start here, Typing tests, Rules and modifiers | Being built | `task/guide-w3` |
-| W4 to W11 | Not started | |
+| W3, Start here, Typing tests, Rules and modifiers (43 articles) | Shipped on the train of December 12 | main |
+| The index in parts | Shipped on the same train | main |
+| Common questions answered in the help sheet (nine) | Shipped on the same train | main |
+| W4, More ways to practice, Lessons drills and challenges, Games (54 articles) | Built, gated and accepted on December 13; ships after the next train | `task/guide-w4` |
+| W5, Library and reading (31) | Being built and gated | `task/guide-w5` |
+| W6, Progress and rewards (35) | Written, corrected against the code, not built | `task/guide-w6` |
+| W7, Stats (28) | Written, corrected against the code, not built | `task/guide-w7` |
+| W8, Settings (29) | Written, corrected against the code, not built | `task/guide-w8` |
+| W9, Compete and people (39) | Written, not yet read against the code a second time, not built | `task/guide-w9` |
+| W10, Your data and help (30) | Written, corrected against the code, not built | `task/guide-w10` |
+| W11, things that move | Not started | |
+
+Each branch from W5 on holds the one before it, so W10's tree is the whole guide. Each was merged forward on December 13 onto the release train of December 12, and the train's changes (the Shop, Trades, Your items and Your room by their new names, the room as a picture, GuerillaTown closed, Your texts as a list with its own page for adding) were carried into the articles. The article on GuerillaTown was removed with the town.
+
+**How a release is built.** Merge the branch before it; a helper reads every article against the code and corrects it; build both builds; take the pictures (`scripts/guide-shots.mjs`; a picture over the size limit takes a smaller `scale` in the registry); build again; run the guide's gates and every gate that pins a sentence of the topic, in both builds; calm, with the whole guide and A to Z raised to their measured values under the coordinating session's standing approval of December 13 and any other page asked first; What's new and the private note; push; report.
+
+**The index in parts.** Ask the guide's index outgrew its ceiling at W3 (1,321 KB of 1.3 MB). Since that release the build writes `index.json` without the passages' texts and puts the texts in files of 100 passages beside it; the account service ranks on the index and reads only the files that hold the passages it chose. With W4 the index is 639 KB (ceiling 700 KB) and the 18 files of texts 834 KB, the largest 69 KB. The terms table goes into parts too, as its own release, when `index.json` passes 1 MB or at W10, whichever comes first (the coordinating session, December 13).
+
+**Still owed at W10.** `check-guide-coverage` is report-only until every thing it lists is claimed: five endless modes need their links in Endless runs, What's new needs an article or a claim, and the owner-only setting `push-owner` needs the gate to skip it.
 
 **W2 was split in two**, with the coordinating session's agreement. W2a is additive: each of the guide's 50 parts has a page at `/guide/<article>/` (48 without accounts), in 12 topics, with breadcrumbs, `/guide/topics/`, a page for each topic and `/guide/a-z/`; `/guide/` keeps every word and id and gains one row, Topics. The articles are today's parts, not yet the 283 of the appendix: a part becomes several articles when its topic is rewritten (W3 to W10).
 
