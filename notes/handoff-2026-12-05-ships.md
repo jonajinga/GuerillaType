@@ -507,3 +507,4 @@ The owner, going to bed: "make all desicions for me and get al releases live!" I
 - Next: Texts 14b share target (task/texts-15 60cb5241, with the POST fallback function), then Texts 15 (scanned PDFs), then guide W6.
 - Avatar engine plan final (task/avatar-engine-plan); decisions 10 to 12 wait for the owner. Build nothing.
 - Owner, December 13: "Save the avatar plan for later." The avatar engine plan (task/avatar-engine-plan, plans/avatar-engine.md) is saved for later: build nothing, and do not ask decisions 10 to 12 until the owner brings it back.
+- Owner to the avatar session, December 13: "No illustrator in the plans." Option D (full redraw) is set aside in plans/avatar-engine.md; C stands. The plan stays saved for later.
