@@ -187,6 +187,8 @@ Effort is in releases of the usual size. Each option includes the ones before it
 | **D. A full rebuild** | Every drawing made again in a new format by a new tool, kits retired. | 25 or more | Nothing beyond C, and months of art re-approved from boards. | High: the approved family is put at risk for no gain a visitor sees. |
 | **E. Use the library itself** | Its engine and some of its styles in place of ours. | 2 to 3 | Pictures in a style that is not ours, the same in both themes. | Breaks the art standard (original, one family, right in both themes); some styles require credit wherever shown; none knows items. Not recommended in any form. |
 
+**D is set aside.** The owner asked on December 13, 2026 what D would give. Its one real gain is drawings made by hand in a design tool, which matters only with an illustrator, and the owner answered: "No illustrator in the plans." Once C's format exists, any one family can still be redrawn into it when it needs it.
+
 **Recommended: C.** We are behind in a seed, a format, an address and showing what is worn. We are ahead in the drawings, the themes, the items and the gates. C closes the first list without redrawing anything in the second, and every phase ships something on its own.
 
 ## 5. Decisions for the owner
