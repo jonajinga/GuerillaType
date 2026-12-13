@@ -352,7 +352,11 @@ if (!B) {
       page.on("pageerror", (e) => errors.push(e.message));
       const bad = [];
       for (const n of withTabs) {
-        await page.goto(`${B}/guide/${n}/`, { waitUntil: "networkidle" });
+        /* Ready when the tabs say so: networkidle waited half a second on
+           each of 55 articles at two sizes, past the release run's 15
+           minutes once the guide grew. */
+        await page.goto(`${B}/guide/${n}/`, { waitUntil: "domcontentloaded" });
+        await page.waitForSelector("[data-gw-tabs][data-ready]", { timeout: 10000 }).catch(() => {});
         const t = await page.evaluate(() => {
           const root = document.querySelector("[data-gw-tabs]");
           const tabs = [...root.querySelectorAll("[role=tab]")];
