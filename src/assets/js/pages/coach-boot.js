@@ -143,7 +143,7 @@ export function paintCoach(root = document, profile = getActive(), change = null
   if (!r || !r.enough || !r.findings || !r.findings.length) {
     const have = r ? Math.max(0, NEEDED - (Number(r.runsToGo) || 0)) : 0;
     if (r && r.enough) line.textContent = "Nothing stands out in your runs yet.";
-    else line.textContent = have > 0 ? `The coach reads your runs. It needs ${NEEDED} to say anything true, and you have ${have}.` : `The coach reads your runs. It needs ${NEEDED} to say anything true.`;
+    else line.textContent = have > 0 ? `The coach needs ${NEEDED} runs before it can tell you what to practice. You have ${have} so far.` : `The coach needs ${NEEDED} runs before it can tell you what to practice.`;
     empty.hidden = false;
     wrap.hidden = true;
     list.innerHTML = "";

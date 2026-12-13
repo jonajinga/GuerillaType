@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 499: The coach's first line, in plain words (2026-12-13)
+
+Placeholder number, set at ship. The owner, December 13, 2026: "to say anything true" is not how people talk. Both builds.
+
+- Coach's empty page (src/coach.njk, pages/coach-boot.js) read "The coach reads your runs. It needs 10 to say anything true." It now reads "The coach needs 10 runs before it can tell you what to practice.", and with some runs typed it adds "You have N so far." `check-coach`, H, pins the new line.
+- The instruction that tells the coach's answers what to say for a new typist (workers/api/src/coach/ask.ts) no longer holds the old phrase, so an answer does not repeat it.
+
 ## Release 498: Speed by quarter of a test (2026-12-13)
 
 Placeholder number, set at ship. Built on December 12 as the Coach's fourth release and brought up to the release train here; it was never merged under its first number.
