@@ -119,6 +119,18 @@ html[data-text-edit] #import-clear{display:none}
 .left-off__row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-3)}
 .left-off__line{flex:1 1 11rem;min-width:0;margin:0;color:var(--fg-1);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
 .left-off__go{flex:0 0 auto;margin-left:auto}
+/* A PDF of pictures: the question before the text reader is fetched, and
+   how far it has got (pages/texts-add-boot.js, engine/scan-read.js). The
+   same quiet rule as the notice above, and it wraps rather than cuts. */
+.scan-ask{display:flex;flex-direction:column;gap:var(--space-2);margin:0;padding:var(--space-2) var(--space-3);border:1px solid var(--rule);border-left:2px solid var(--fg-0);color:var(--fg-1);font-size:var(--fs-200)}
+.scan-ask[hidden]{display:none}
+.scan-ask__text{margin:0;overflow-wrap:anywhere}
+.scan-ask__bar{width:100%;max-width:24rem;height:.5rem;accent-color:var(--fg-0)}
+.scan-ask__bar[hidden]{display:none}
+.scan-ask__row{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.scan-ask__row .btn[hidden]{display:none}
+.preview__scan-note{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
+.preview__scan-note[hidden]{display:none}
 .import-status__link{flex:0 0 auto;font-size:var(--fs-200)}
 .import-status__link[hidden]{display:none}
 .left-off__titlelink{display:inline-flex;align-items:center;min-height:var(--tap-target);color:inherit;text-decoration:none}

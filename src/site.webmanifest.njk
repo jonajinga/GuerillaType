@@ -22,6 +22,22 @@ eleventyExcludeFromCollections: true
     { "src": "/assets/img/gt-maskable-192.png",     "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
     { "src": "/assets/img/gt-maskable-512.png",     "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
+  "share_target": {
+    "action": "/texts/add/shared/",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "files",
+          "accept": [".txt", ".text", ".md", ".markdown", ".docx", ".odt", ".rtf", ".html", ".htm", ".xhtml", ".epub", ".pdf", ".json", "application/json", "text/plain", "text/markdown", "text/html", "application/rtf", "application/epub+zip", "application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.oasis.opendocument.text"]
+        }
+      ]
+    }
+  },
   "shortcuts": [
     { "name": "Today's quote", "short_name": "Quote", "url": "/practice/?mode=quote&quote=daily" },
     { "name": "30-second test", "short_name": "30s", "url": "/practice/?mode=time&duration=30" },

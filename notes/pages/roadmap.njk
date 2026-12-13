@@ -18,6 +18,7 @@ pageSlug: roadmap
 
 <h2 id="recently-shipped">Recently shipped</h2>
 <ul>
+  <li><strong>Scanned PDFs are read.</strong> A PDF that holds only pictures of pages is now read on <a href="/texts/add/">Add a text</a>, in English, on your device. The page asks first, says how much the text reader is to fetch, and fetches it only when you press Read the pages; after that it is kept in this browser.</li>
   <li><strong>Bigram chord diagram.</strong> A ring on <a href="/stats/">Stats</a> showing which letter follows which, with each ribbon coloured by how often that bigram comes out wrong. Click a ribbon and it opens the trigrams that bigram chains into. The open question when this was in flight was whether the per-trigram data it needs was recorded anywhere; it was not, so the engine now records rolling per-trigram samples, and the panel says plainly when a profile has none recorded yet.</li>
   {% if site.accounts.enabled %}<li><strong>Optional accounts and sync.</strong> Sign in with Google, GitHub or an emailed link (<a href="/settings/#account-card">Settings</a>), add a profile to your account, and it stays the same on every device you sign in on. Your typing is saved in the browser first and uploaded afterwards, so nothing waits on the network; two devices typing on the same day add up once, not twice. Keystroke replays, imported texts and the words you mistype in them never leave the device. Signing in is optional and locks nothing; your name on the site is a generated handle, not something you type. What is stored, and for how long, is on the <a href="/privacy/#if-you-sign-in">privacy page</a>.</li>{% endif %}
   {% if site.accounts.enabled %}<li><strong>Leaderboards and public profiles.</strong> Ranked runs on four boards, a daily one among them, replayed by the server and submitted only when you press Submit; and an opt-in public profile with your level, streak, bests and activity, numbers only.</li>{% endif %}
@@ -77,7 +78,6 @@ pageSlug: roadmap
 
 <h2 id="planned">Planned</h2>
 <ul>
-  <li>OCR for scanned PDFs. Import reads a PDF's text layer, so a scanned, image-only PDF has nothing to extract and is refused with a message rather than silently importing an empty text. Running OCR in the browser is a much larger piece of work than the parser it would sit behind.</li>
   <li>Corpus follow-ups: two books whose source texts look mismatched (<em>Penguin Island</em>, <em>John Barleycorn</em>), stray <code>&lt;i&gt;</code> tags reaching the typing surface in two others, and a duplicated <em>Turn of the Screw</em>.</li>
   <li>More games — Word Boss variants, and Punctuation Storm variants (a code-only pool, and a "quotes and brackets" pool).</li>
   <li>Theme sharing — a way to publish a saved theme so other people can import it, without needing an account.</li>

@@ -221,6 +221,7 @@ Each has my recommendation and its reason. The first three shape everything afte
 10. **A teacher's own text in a class.** The class pages exist, and a passage set for a class is what teachers will ask for first. Recommended: not in this plan. Release 12's link does the job with nothing kept by the site; a set text inside a class would be free text the site holds for others, which is decision 9's line.
 11. **Adding a page from the web by its address.** The site would have to fetch the page itself, which means the address passes through the site. Recommended: no. Copying the page, or sharing it to the installed app (release 14), keeps the rule that nothing about a text reaches the site.
 12. **Scanned PDFs.** Reading them needs a text-recognition library of several megabytes, loaded only when a scan is added, served from the site, under a licence that is not GPL or AGPL. Recommended: yes, last, and only after the library's licence and size are checked in a note.
+    The note is `notes/scanned-pdfs.md` (December 13, 2026): the licences and sizes of the libraries looked at, and what it would cost a person. Nothing is added to the site by it.
 13. **Save as lesson.** Recommended: keep it as a switch on the text's page that lists the text under Lessons, but no longer the door to tracking, since every text will have its stats.
 
 ## What this plan leaves alone

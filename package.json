@@ -229,6 +229,8 @@
     "text-edit-chapter": "node scripts/check-text-edit-chapter.mjs",
     "text-send": "node scripts/check-text-send.mjs",
     "text-rtl": "node scripts/check-text-rtl.mjs",
+    "text-share": "node scripts/check-text-share.mjs",
+    "scan-read": "node scripts/check-scan-read.mjs",
     "text-edit-sync": "node scripts/check-text-edit-sync.mjs",
     "texts-account": "node scripts/check-texts-account.mjs",
     "text-ways": "node scripts/check-text-ways.mjs",
