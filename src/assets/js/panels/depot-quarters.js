@@ -27,7 +27,7 @@
 
 import { getActive } from "../profiles.js";
 import { mount as mountDepot } from "./depot.js";
-import { THINGS, PLACES, OUTSIDE, KINDS, STYLES, STEPS, PREFIX, GRADE_NAMES, NEED_NAMES, FRAMES, FREE_FRAME, priceOfKey, ownsThing, ownsKind, ownsStyle, ownsFrame, stepOf, placesOf, thingById, kindOf, styleOf, artOf, petOfThing, petLookOf, homeById, PET_PLACE } from "../engine/quarters.js";
+import { THINGS, PLACES, OUTSIDE, KINDS, STYLES, STEPS, PREFIX, GRADE_NAMES, NEED_NAMES, FRAMES, FREE_FRAME, priceOfKey, ownsThing, ownedThings, ownsKind, ownsStyle, ownsFrame, stepOf, placesOf, thingById, kindOf, styleOf, artOf, petOfThing, petLookOf, homeById, PET_PLACE } from "../engine/quarters.js";
 import { countryWorn } from "../engine/depot.js";
 import { buyQuartersThing, buyQuartersLook, buyQuartersFrame, chooseKind, chooseStyle, chooseArt, placeThing, myKeyboards, clearPlacedKey } from "../social/my-quarters.js";
 import { mySellable } from "../social/my-outfit.js";
@@ -50,10 +50,10 @@ const shelf = (slot, head, places, note) => ({ slot, head, places: places.filter
 export const SECTIONS = [
   shelf("q-furniture", "Furniture", ["shelf", "library", "desk", "wall", "window", "floor", "light"], "Things for the trophy shelf, the library shelf, the desk, the wall, the window, the floor and the lights. Each says where it goes."),
   shelf("q-walls", "Walls and floors", ["wallpaper", "flooring"], "Wallpaper for the walls and flooring for the floor."),
-  shelf("q-outside", "Outside", ["door", "roof", "yard"], "What visitors see with your quarters: the door, the roof and the yard."),
-  shelf("q-pets", "Pets", ["pet", "home"], "Pets for your quarters, and beds and homes for them. A pet is yours to name, and sleeps at night. Three pets are earned, never sold."),
-  { slot: "q-kinds", head: "Kinds and styles", note: "A kind changes how your quarters look, inside and out, at all five steps, and keeps every step and every thing in its place. A style changes only the outside of one step of the field quarters." },
-  { slot: "q-art", head: "Art frames", note: "A frame holds the art on your quarters' wall. The plain wood frame is yours already." },
+  shelf("q-outside", "Outside", ["door", "roof", "yard"], "What visitors see with your room: the door, the roof and the yard."),
+  shelf("q-pets", "Pets", ["pet", "home"], "Pets for your room, and beds and homes for them. A pet is yours to name, and sleeps at night. Three pets are earned, never sold."),
+  { slot: "q-kinds", head: "Kinds and styles", note: "A kind changes how your room looks, inside and out, at all five steps, and keeps every step and every thing in its place. A style changes only the outside of one step of the field quarters." },
+  { slot: "q-art", head: "Art frames", note: "A frame holds the art on your room's wall. The plain wood frame is yours already." },
 ].filter((s) => s.places === undefined || s.places.length);
 /* The old section ids, as a link from Your quarters or an old address
    names them (#depot-sec-q-kind, #depot-sec-q-shelf): the shelf now
@@ -69,11 +69,11 @@ export function shelfOf(legacy) {
 
 /* What a shelf holds for this profile: { key, id, name, grade, mine,
    earn, what, step, line }. `key` is what depot.bought keeps after q:. */
-export function entriesOf(slot, p) {
+export function entriesOf(slot, p, things = new Set(ownedThings(p))) {
   const step = Math.max(1, stepOf(p));
   if (slot === "q-kinds") {
     return [
-      ...KINDS.filter((k) => k.grade !== "free").map((k) => ({ key: `kind-${k.id}`, id: k.id, name: k.name, grade: k.grade, earn: k.earn, mine: ownsKind(p, k.id), what: "kind", step, line: `A kind of quarters: the ${k.steps[step - 1]} at your step.` })),
+      ...KINDS.filter((k) => k.grade !== "free").map((k) => ({ key: `kind-${k.id}`, id: k.id, name: k.name, grade: k.grade, earn: k.earn, mine: ownsKind(p, k.id), what: "kind", step, line: `A kind of room: the ${k.steps[step - 1]} at your step.` })),
       ...STYLES.map((s) => ({ key: s.id, id: s.id, name: s.name, grade: s.grade, earn: s.earn, mine: ownsStyle(p, s.id), what: "style", step: s.step, line: `A style for the outside of the ${STEPS[s.step - 1].name}.` })),
     ];
   }
@@ -85,14 +85,14 @@ export function entriesOf(slot, p) {
     const pl = [...PLACES, ...OUTSIDE].find((x) => x.id === place) || { name: "Pet's bed" };
     for (const t of THINGS.filter((x) => x.place === place)) {
       const a = petOfThing(t.id);
-      out.push({ key: t.id, id: t.id, name: t.name, grade: t.grade, ...(t.earn ? { earn: t.earn } : {}), mine: ownsThing(p, t.id), what: t.kind === "home" ? "home" : "thing", place,
+      out.push({ key: t.id, id: t.id, name: t.name, grade: t.grade, ...(t.earn ? { earn: t.earn } : {}), mine: things.has(t.id), what: t.kind === "home" ? "home" : "thing", place,
         line: a ? `${a.line} Lives in ${low(a.lives)}.` : t.kind === "home" ? `A bed or home for ${t.home === "bamboo" || t.home === "ring" ? "a parrot" : "a dog, a cat, a tortoise, a panther cub or a gorilla pup"}. Choose it under Your pet.` : `For the ${low(pl.name)} place.` });
     }
   }
   return out;
 }
 /* Everything, for a link to one card. */
-export const allEntries = (p) => SECTIONS.flatMap((s) => entriesOf(s.slot, p).map((e) => ({ ...e, slot: s.slot })));
+export const allEntries = (p) => { const things = new Set(ownedThings(p)); return SECTIONS.flatMap((s) => entriesOf(s.slot, p, things).map((e) => ({ ...e, slot: s.slot }))); };
 export function findEntry(key, p = getActive()) { return allEntries(p).find((e) => e.key === key) || null; }
 /* A quarters thing or frame by its key ("q:desk-mug", release 302, WQ5),
    for the Trading Post: its entry (name, grade, where it goes, the shelf
@@ -105,13 +105,13 @@ export const square = (e) => e.what === "thing" || e.what === "frame" || e.what 
 export const priceOf = (e) => (e.earn ? null : priceOfKey(PREFIX + e.key));
 
 /* ---- where a thing is, in words ---- */
-const PLACE_TEXT = { shelf: "On your trophy shelf", library: "On your library shelf", desk: "On your desk", wall: "On your wall", wallpaper: "On your walls", window: "In your window", floor: "On your floor", flooring: "On your floor", light: "Lighting your quarters", pet: "At your pet's bed", door: "On your door", roof: "On your roof", yard: "In your yard" };
+const PLACE_TEXT = { shelf: "On your trophy shelf", library: "On your library shelf", desk: "On your desk", wall: "On your wall", wallpaper: "On your walls", window: "In your window", floor: "On your floor", flooring: "On your floor", light: "Lighting your room", pet: "At your pet's bed", door: "On your door", roof: "On your roof", yard: "In your yard" };
 /* { placed, text } for a thing you own: "On your desk", or "Not placed". */
 export function stateOf(e, p = getActive()) {
   let placed = false, text = "";
   if (e.what === "thing") { placed = placesOf(p, myKeyboards(p), countryWorn(p))[e.place] === e.id; text = e.place === PET_PLACE && petOfThing(e.id) ? "In your pet's bed place" : PLACE_TEXT[e.place] || "Placed"; }
   else if (e.what === "home") { const t = thingById(e.id), look = (id) => petLookOf(p, id).home; placed = !!t && ownedPetUses(p, t.home, look); text = "Your pet lives in it"; }
-  else if (e.what === "kind") { placed = kindOf(p) === e.id; text = "Your quarters wear this"; }
+  else if (e.what === "kind") { placed = kindOf(p) === e.id; text = "Your room wears this"; }
   else if (e.what === "style") { placed = styleOf(p, e.step) === e.id; text = `Outside the ${low(STEPS[e.step - 1].name)}`; }
   else if (e.what === "frame") { placed = artOf(p).frame === e.id; text = "Holds your art"; }
   return { placed, text: placed ? text : "Not placed" };
@@ -130,7 +130,7 @@ function placeIt(e, on) {
 }
 function placedLine(e, on) {
   if (e.what === "thing") { const pl = [...PLACES, ...OUTSIDE].find((x) => x.id === e.place); return on ? `${e.name} stands in the ${low(pl.name)} place.` : `The ${low(pl.name)} place is empty.`; }
-  if (e.what === "kind") return `Your quarters are the ${e.name} now, every step kept.`;
+  if (e.what === "kind") return `Your room is the ${e.name} now, every step kept.`;
   if (e.what === "style") return on ? `Outside: ${e.name}.` : "Outside: the look it came with.";
   return on ? `${e.name} holds your art now.` : "The plain wood frame holds your art.";
 }
@@ -192,29 +192,29 @@ export function openQuarters(e, ctx, said = "") {
   if (e.mine) {
     const st = stateOf(e, p);
     spec.state = e.what === "home" ? (st.placed ? st.text : "Yours") : st.text;
-    if (e.what === "home") spec.buttons.push({ label: "Choose it for your pet", href: "/you/quarters/" });
+    if (e.what === "home") spec.buttons.push({ label: "Choose it for your pet", href: "/you/room/" });
     else if (st.placed) {
-      spec.buttons.push({ label: "Move in your quarters", href: "/you/quarters/" });
+      spec.buttons.push({ label: "Move in your room", href: "/you/room/" });
       if (e.what !== "kind") spec.buttons.push({ label: "Put away", act: "away" });
-    } else spec.buttons.push({ label: "Place in your quarters", act: "place" });
+    } else spec.buttons.push({ label: "Place in your room", act: "place" });
     /* Sell back, and list on the Trading Post: a bought thing or frame.
        A kind, a style and anything earned says why not, in one line. */
     sale = mySellable(key);
     if (sale.ok && ctx.sell) {
       spec.links.push({ label: `Sell back for ${n(sale.coins)} GuerillaCoin`, act: "sell" });
-      if (withAccounts() && tradable(key)) spec.links.push({ label: "List on the Trading Post", href: `/you/trading-post/#list-${key}` });
+      if (withAccounts() && tradable(key)) spec.links.push({ label: "List in Trades", href: `/you/trades/#list-${key}` });
     } else if (!sale.ok) {
       spec.note = e.earn ? "Earned things are never sold back."
         : e.what === "home" && sale.reason !== "cooldown" ? "A bed or home that came with your pet is never sold back."
         : petOfThing(e.id) && sale.reason !== "cooldown" ? "Your first pet is free and yours to keep, so it is never sold back."
-        : e.what === "kind" ? "A kind shapes every step of your quarters, so it is never sold back."
+        : e.what === "kind" ? "A kind shapes every step of your room, so it is never sold back."
         : e.what === "style" ? "A style shapes the outside of a step, so it is never sold back."
         : sale.reason === "cooldown" ? `Just received in a trade. It can be sold back ${new Date(sale.ready).toDateString() === new Date().toDateString() ? "later today" : `on ${new Date(sale.ready).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}`}.` : "";
     }
   } else {
     spec.state = "Not yours yet";
     if (e.earn) spec.buttons.push({ label: "See achievements", href: "/stats/#achievements" });
-    else if (!ctx.buy) spec.buttons.push({ label: "Get it in the Supply Depot", href: `/you/depot/#item-q-${e.key}` });
+    else if (!ctx.buy) spec.buttons.push({ label: "Get it in the Shop", href: `/you/shop/#item-q-${e.key}` });
     else if (balance < price) {
       spec.line = `You have ${n(balance)}. Missions, achievements, and supply drops earn more.`;
       spec.buttons.push({ label: "Missions", href: "/you/missions/" });
@@ -229,7 +229,7 @@ export function openQuarters(e, ctx, said = "") {
       const again = priceOf(e) != null ? ` Buying it again costs ${n(priceOf(e))}.` : "";
       core.show({
         ...spec, state: "Sell it back?", price: null, priceText: "", links: [], note: "",
-        line: `Sell back the ${low(e.name)} for ${n(sale.coins)} GuerillaCoin? It leaves your Cache${placed ? " and your quarters" : ""}.${again}`,
+        line: `Sell back the ${low(e.name)} for ${n(sale.coins)} GuerillaCoin? It leaves your items${placed ? " and your room" : ""}.${again}`,
         buttons: [{ label: "Sell back", act: "sold" }, { label: "Keep it", act: "keep" }], focus: "[data-act=sold]",
       });
       return;
@@ -261,11 +261,11 @@ export function openQuarters(e, ctx, said = "") {
       /* A kind bought is lived in at once, every step kept. */
       if (e.what === "kind") chooseKind(e.id);
       /* In the Depot a thing bought leaves the shelf: say where it is. */
-      ctx.say(`Bought: ${square(e) ? low(e.name) : e.name}. It is in Your cache.`);
+      ctx.say(`Bought: ${square(e) ? low(e.name) : e.name}. It is in Your items.`);
       if (ctx.changed) await ctx.changed();
       core.show({
-        ...spec, state: "Bought", price: null, priceText: "", note: "", links: [], line: "It is in Your cache.",
-        buttons: [{ label: "Your cache", href: `/you/cache/#q-${e.key}` }, { label: "Done", act: "done" }],
+        ...spec, state: "Bought", price: null, priceText: "", note: "", links: [], line: "It is in Your items.",
+        buttons: [{ label: "Your items", href: `/you/items/#q-${e.key}` }, { label: "Done", act: "done" }],
       });
       return;
     }
@@ -283,8 +283,9 @@ export function mountQuarters(ctx) {
   if (!sheetCore()) return null;
   /* The shelves, for panels/depot.js to draw as it draws the gear's. */
   function sections(p) {
+    const things = new Set(ownedThings(p));
     return SECTIONS.map((s) => {
-      const all = entriesOf(s.slot, p);
+      const all = entriesOf(s.slot, p, things);
       const sale = all.filter((e) => !e.earn);
       const fresh = sale.filter((e) => !e.mine);
       const later = all.filter((e) => !e.mine && e.earn);
@@ -333,7 +334,7 @@ export function mountQuarters(ctx) {
     if (!b || !b.closest("[data-depot-quarters]")) return;
     const e = findEntry(b.dataset.buyQ || b.dataset.seeQ);
     /* Something you own is not shown in the Depot: it is in Your cache. */
-    if (e && e.mine) { location.assign(`/you/cache/#q-${e.key}`); return; }
+    if (e && e.mine) { location.assign(`/you/items/#q-${e.key}`); return; }
     if (e) openQuarters(e, sheetCtx);
   }, ctx.signal ? { signal: ctx.signal } : undefined);
   return { sections, cardHtml, laterHtml, fill };

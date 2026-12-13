@@ -177,7 +177,7 @@ console.log("\n## F. The site's source");
   const guide = read("src/_includes/partials/guide/word-ladder.md");
   const part = guide;
   chk(guide.includes('<h2 id="word-ladder-mode">Word ladder</h2>') && /puzzleModes\.counts\.ladder/.test(part) && !DASH.test(part) && !/board/i.test(part.replace(/\{% if site\.accounts\.enabled %\}[\s\S]*?\{% endif %\}/g, "")), "the guide: a section, its count from the data, no dash, the board only with accounts");
-  chk(/\*\*Word ladder\.\*\*/.test(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md")) && /today's Word ladder the server also keeps the day/.test(read("src/privacy.md")), "Game boards says how a ladder is checked, and the privacy page what is kept");
+  chk(/\*\*Word ladder\.\*\*/.test(read("src/_includes/partials/guide/game-boards.md")) && /today's Word ladder the server also keeps the day/.test(read("src/privacy.md")), "Game boards says how a ladder is checked, and the privacy page what is kept");
 }
 
 if (B) {

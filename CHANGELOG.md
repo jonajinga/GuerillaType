@@ -17,6 +17,326 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 483: The guide's pages on practice, lessons, and games (2026-12-12)
+
+The fourth release of the guide as a wiki (plans/guide-wiki.md, W4). The release number is a placeholder; the coordinating session renumbers at ship. No change to the account service: the site can ship alone.
+
+- 54 articles in three topics: More ways to practice (29), Lessons, drills, and challenges (13), and Games (12). Each kind of practice, each kind of drill and challenge, and each game has an article of its own, written from the code and checked against it by a second reading.
+- The holding article on adaptive practice is now two, Adaptive practice and Letter practice. Game boards is an article in Games; the section it had in Accounts is a pointer to it, and the leaderboards' games page links there. Two gates (ladders, quizzes) read Game boards where it is now, and eleven gates that pinned sentences of the old sections read the new articles.
+- A link that stands alone in a cell of a guide table is given a full-size target by a rule in the build (eleventy.config.js, `cell-links`, guide pages only) and one style in guide-wiki.css, so calm counts no small control and the writers need not word around it.
+- Pictures: 84 new ones of the real site in both themes, taken by scripts/guide-shots.mjs. A picture can now be cut to one part of the page (`out` in the registry), used for the dispatcher's voice section.
+- Ask the guide: 198 questions each find a passage of their article among the best five, with accounts. The index weighs 633 KB and its ceiling is now 700 KB; the 18 files of texts weigh 828 KB in all, the largest 68 KB. The check that a passage sits under its article's title reads a typeset apostrophe as a plain one.
+- /custom/ in an article and the lessons map is /texts/, where the page lives since the move on main.
+## Release 469: A coach that talks plainly (2026-12-12)
+
+Placeholder number, set at ship (the brief said 465; the changelog gate takes the next, 450, order 478).
+
+- Ask the coach answers in two parts, an opening and up to three numbered steps, each with at most one button (a practice button, or a challenge button with the challenge's real name and its own address). The service's reply is `{ opening, steps, sources, answer, practice }`: `answer` and `practice` are kept for a page from before this release, and a reply of the old shape (`answer`, `practice`) is read as an opening with its buttons under it. New system prompt (15 lines), new output schema, 40 of the site's 599 challenges in the message, of each ladder the tier at or just above the person's own speed (`scripts/coach-challenges.mjs` makes `workers/api/src/coach/challenges.gen.ts`, which holds the 40 ladders whole).
+- Fixed: `paragraphs()` in `pages/coach-ask.js` cut text into sentences with a pattern that matched nothing before a decimal point, so "Your accuracy is 93.4% now." showed as "4% now." The page no longer cuts sentences: `answerLines()` (engine/coach/ask.js) splits on line breaks only and drops no character.
+- The summary gains `last`, the newest counted run (speed in the person's unit, accuracy, seconds, kind as an id, whole days since), a row in What is sent, and a sentence on the privacy page.
+- Earlier answers go back as history in full (the opening and the steps' texts, one to a line). The guide's `readHistory` keeps 700 characters of each earlier answer; not changed.
+- The Coaching section of the results card starts closed each time, and its open state is not remembered (the owner, December 12, 2026).
+- The first question to the coach goes at once. The window before it, its two buttons and the stored agreement (`askCoachAgreed`, no longer read or written; an old value is left alone) are gone. A line under the field and the site's information button beside it open What is sent as an information sheet, one line for each kind of typing, key, pair, mix-up, finding and plan step, scrolling to its last row.
+- The coach's information sheet is shorter and plainer, and says what is true in each build.
+## Release 468: One tooltip at a time (2026-12-12)
+
+A tooltip asked for by focus showed 80 ms later if its element was still pointed at or focused. On the results card the chart sat under a resting pointer, so when the focus passed from the chart to the word strip within those 80 ms, the chart's tooltip opened anyway, over the word's, and no blur came to close it (check-stats-history failed on it). tooltips.js now asks after what brought the tooltip: one wanted for focus shows only while the focus is still there. check-scroll-jolt's "did follow the caret down" read the sample taken after the final key, when the results card places itself at the top by design; it now reads the last key typed before that. A build from before release 449 failed it the same way, so that release did not cause it.
+
+## Release 467: Clearer lines on Training and the Coach page (2026-12-12)
+
+- From the audit board of December 12; the last of its items. No words changed.
+- Training (pages/learn-training.js): the status line is written as HTML, with "6 of 26" in a <b>, the focus letter in a key's outline, and a 4 px bar under the line whose width is the share unlocked, green when every one is. The line is still the page's status region and reads aloud as before.
+- Coach (pages/coach-boot.js): figs() sets each figure with a unit (%, ms, a speed) in a finding's second line in a <b>.
+- Dropped from the board by decision: the lesson's level as a label (fewer chips in lists).
+
+## Release 466: Progress you can see at a glance (2026-12-12)
+
+- From the audit board of December 12. No words changed.
+- A shared bar, .glist__bar (components/grouped-list.css): 3 px along the foot of a list row, its width from --p, hidden from screen readers, with no change to the row's height. Missions (panels/missions.js) draws it on a task under way; a task not begun has none and a task done keeps its check. The Coach's Sittings row draws it once a sitting is done, green at the full count.
+- Today: the head (date and "2/6") has a bar under it in the room its margin keeps, once a pick is typed, green at the full count (today.js sets --p and two classes).
+- Stats: preview() writes a report's line with its figure in a <b> (previewHtml): the gain after Up in the good color, the value after a label, or a leading count.
+- Lessons: "Drills" under the next-lesson card is a link to /drills/ in a heading's weight with nothing to mark it as a link, so at 390 px it read as an empty heading. It has a chevron after it now.
+- Ranks: "From 20 wpm" has the speed in a <b>, in the template and where ranks-page.js writes the person's unit.
+
+## Release 465: Finer lines on the results card (2026-12-12)
+
+- From the audit board of December 12 (the owner: "look for other opportunities to improve our presentation like that"). No words changed on the page; each line is restyled with spans, weight and a ground.
+- A new best's gain ("0.98 wpm faster than your old best, 252.43 wpm") has its figure in bold after a small rising line in the good color, and the old best is quieter (gainHtml). The New personal best label is as it was: the quiet redesign set it as words with no pill and no picture.
+- A lesson's line is the badge a challenge and a drill have (lessonVerdictHtml): the first sentence bold beside the green check when passed. A run short of the rule has a plain target on a plain ground, not the red cross, since the line says what to aim for.
+- A line that names a best is a chip with the figure in bold (util/best-chip.js), on soft gold when the best is first or new: a quote's best, mental math, the number pad, numbers and dates and the other puzzle kinds, and the sequences.
+- Mental math: the typing speed, the key accuracy and "200 of 200" are bold. Numbers and dates: each figure and its words in two columns. Keys: the run's average key time is bold.
+- Gate changed in this commit: check-engine-math pinned the source of "Your keys averaged ... ms"; it now pins the same sentence with the figure's <b>. The sentence a person reads is unchanged, and the browser half of the gate still reads it whole.
+- Left out after a closer look: the coaching rows already set their figures in bold, and Missed words stays "14/25" without a bar.
+
+## Release 464: A fuller head on a text's details (2026-12-12)
+
+- The details sheet of a book, story or play (partials/book-reader.njk) left the room beside the cover empty and ran the picture's credit down a 96 px column under it (the owner, December 12: "too much white space here now"). The head is now one grid: the cover, the facts beside it with the share typed and the counts at their foot, the credit on one line across, then the times. From 640 px the cover is 120 by 180 and the times sit beside it. On a phone the times stay under the pair, since their cells would wrap in the 250 px beside the cover. A story's sheet is 105 px shorter on a phone and 158 px shorter on a wide screen. A speech, which has no cover, is as it was. No words changed.
+
+## Release 463: Common questions, answered where you ask (2026-12-12)
+
+The owner, December 12, 2026, with a phone screenshot of the help sheet's Guide tab: "I'd like more questions to fill that white space and I'd like these questions to be answered here instead of taking users to the user guide." The release number is a placeholder; the coordinating session renumbers at ship.
+
+- The Guide tab lists nine common questions under Read the guide, where it had four: Is it free, Where do I start, Do I need an account, Where is my progress kept, What does wpm mean, How do I restart a test, Why did my run set no best, How do I turn off sounds, Does it work offline. At 390 by 844 the nine and Read the guide fill the sheet to the question box with nothing to scroll.
+- Each is a button with a fixed answer written from its article and built into the page (src/assets/js/help/faq.js). A press shows the question and the answer among the questions and answers, with the article's link under it and Read the answer aloud beside it: no request to the account service, no model, signed in or not. The list stays where it is, so nothing above the answer moves; a second press shows the answer it already has. A typed question goes to the model as before, and the list goes then.
+- A common question is not handed to the coach, whatever its words.
+- The question box is set in the site's own face; a text area elsewhere keeps the typing font (forms.css).
+- check-guide: the list's size and fit at 390 px, a press (the fixed answer, its link, no request, no navigation, nothing added by a second press), each address on a real heading, and each title its article's. check-guide-questions holds that each answer's link is a real article and that each answer shares a run of four words with its article's page, so an answer cannot drift from its source unnoticed.
+- Calm: Ask the guide's panel, with accounts, at both widths: words 34 to 60 and controls in the first screen 11 to 16, for the five more questions. Approved by the coordinating session under the owner's standing authority of December 9, 2026, and the owner's request of December 12 for more questions.
+
+## Release 462: The index in parts (2026-12-12)
+
+Ask the guide's index was 1,321 KB at release 460, 5 KB under its ceiling, and the guide is about to double. The coordinating session, December 12, 2026: build "the index in parts" as its own release before the next topics, the account service's change included, cut no content. The release number is a placeholder; the coordinating session renumbers at ship.
+
+- The build writes /data/guide/index.json without the passages' texts: the terms table, and each passage's address, title and heading, with `per` (100). The texts are in files beside it, /data/guide/text-<n>.json, 100 passages to a file, each stamped with the build. At this release the index weighs 550 KB and the 15 files of texts 766 KB in all, the largest 66 KB.
+- The account service ranks as before and then reads only the files that hold the passages it chose (workers/api/src/help/index-read.ts, withTexts), for Ask the guide and Ask the coach alike. It still reads an index whose passages carry their texts, so the service is deployed first and the site after, with no gap. A file of another build than the index is refused, and the answer is busy, with no call to the model.
+- check-guide holds the index under 640 KB and each file of texts under 100 KB, checks that no text is in the index and that every passage has its text in a file of the same build, and reads the index with its texts put back for its other checks. A later release of the guide sets the index's ceiling at its measured weight and a little room, and says the weights in its report.
+- workers/api: five new tests (the split form, the same passages to the model, only the chosen files read and each once, a file of another build, a missing file); the suite passes.
+
+## Release 461: The guide's first three topics, written in full (2026-12-12)
+
+The owner, December 11, 2026: "conduct a world class overhaul of the User Guide. I want it built as a wiki and I want it extremely thorough so the AI agent can answer any question users may throw at it." This is release W3 of plans/guide-wiki.md. The release number is a placeholder; the coordinating session renumbers at ship.
+
+- Start here is ten articles (Quick start, Take the tour, Where to start, Posture and the keyboard, Accuracy before speed, Who it is for, Why it exists, Free, Accessibility, Words the site uses). Typing tests is twenty-one (one for each kind of test, the test bar and Options, punctuation and numbers, word lists, pinned and recent setups, restart keys, the results card, personal bests, Practice my mistakes, supply drops, sharing, link previews). Rules and modifiers is twelve (Test rules, Rule levels, Assists, Difficulty and minimums, Mistakes, Runs that set no best, Modifiers, and one for each family of modifiers). Every fact was taken from the source, not from the old text.
+- The map of the guide is one file a topic (scripts/lib/guide/map/). An article may carry a summary, the words people ask for it by, the features it is the home of, the articles to read next, and links into the page it describes. The article page shows the links under its first paragraph and "See also" at its foot.
+- Ask the guide's index takes an article's asks as words of every passage of it, the names of tabs as headings, and a table's header with each row. The index stays under its size ceiling (check-guide).
+- Two new gates. guide-coverage lists every page, setting, mode, game, modifier, rule, rank, achievement family and stats report with no article as its home; it reports and does not fail until the last topic is written. guide-questions (with accounts) asks a list of real questions and fails when the article that answers one is not among the five passages the search would hand the model.
+- Old addresses keep working: New to touch typing leads to Where to start, About this site to Who it is for, Where to go next to Quick start, by a redirect and an alias each; check-anchors, section E, holds every article address that was ever live.
+- Twenty-six new pictures of the site (the tour, Options, the mode sheet, Pinned and recent, the word lists page, a shared run's page, Test rules, Modifiers, a mirrored test), made by npm run guide-shots, which gained a "settle" step that moves the pointer away so no tooltip is in a picture.
+- Corrected against the source: the tour has 14 steps with accounts and 12 without; Stop on error's choice is Each letter; the Pin switch is in Pinned and recent, not Options; an early end counts with 20 keystrokes and 5 seconds of typing; a modifier stops a personal best; Share this test is in the results card's More.
+- Sentences that gates pin were kept word for word or moved with their gate in this commit (course, content-style, share-copy, support-copy, modifiers, input-extras, pinned, shared-test, rules-scope, guide). Headings whose ids matched ids on Settings were renamed (check-overlay-panels).
+- No link stands alone in a table's cell: calm counts such a link as a button, which must be 44 px, so each such cell has words beside its link.
+- Three fixes outside the guide, found while writing it and asked for by the coordinating session: the account service lets Ask the guide answer in up to five sentences (the owner, December 11, 2026; workers/api/src/help/guide.ts, to be deployed before the site); the Ask the guide button's hint in Settings describes the question mark in the header; Typing Race's spoken start line says the ghost starts when the countdown ends.
+- Calm: the ceilings of /guide/all/ and /guide/a-z/ are raised to their measured values in both builds (first, words at 1440, pace, and the A to Z page's height), approved by the coordinating session under the owner's standing authority of December 9, 2026; they come from the growth the owner asked for.
+## Release 460: A Shop that does not stall (2026-12-12)
+
+The owner's report of a freeze on the Shop (then the Supply Depot), measured on December 12, 2026 at 390 by 844 with the CPU slowed four times, cold load, three runs: the longest task was 483, 474 and 535 ms on load and 310, 290 and 292 ms on opening the flags sheet, where other pages have 100 to 140 ms. Release 432 neither caused nor cured it. Placeholder number, set at ship.
+
+- `panels/depot.js`: the catalog is read once for each paint (one pass by slot, one set of owned ids, one set on sale); a closed shelf holds no cards, and its line is counted without building them; cards are made when the shelf opens; a link to an item opens its shelf first; the Keyboards and Room parts are drawn when first shown, or at load when the address asks for one; a repaint redraws only the shelves that changed. The flags sheet opens first and builds its rows in slices (12, then 20 at a time, `aria-busy` while it fills); a search of 60 rows or fewer is built at once; a bought flag's row is removed, not the list rebuilt. `depot-quarters.js` and `depot-keyboards.js` read ownership as one set; `engine/countries.js` keeps one collator and the sorted list.
+- After: load 119, 111 and 111 ms; the flags sheet 102, 100 and 115 ms; showing another part 85, 91 and 83 ms; opening a shelf, no long task.
+- check-depot G3 (new): at 390 by 844 with the CPU slowed four times, the middle of three runs of the load, the fullest shelf, each other part and the flags sheet is at most 200 ms, and a closed shelf has no card elements. Under a heavily loaded machine the load figure reached 193 to 196 ms, so a failure there on a busy machine is load first.
+
+## Release 459: A tidier This month and This year (2026-12-12)
+
+The owner sent the challenges page's This month and This year groups as poor presentation. The month's goal stacked its name, a lone check and "Met" on three lines; it now uses the year rows' layout, name left and figure right. The text of the year drops "Your best run of it is kept here." and shows "Best 82.40 wpm at 100%" after a dot once there is one. Then, at the owner's second word ("fancier/prettier and more clearly"), each goal row gained a 6 px progress bar (--ch-p, green with is-met), the month's Met became a green pill, and the year's countdown moved into the This year heading. check-periodic reads the new best line.
+
+## Release 458: A badge for a cleared challenge, and finer lines (2026-12-12)
+
+The owner pointed out that the "Challenge cleared" line hung to the left of the results card. The line had the card's reading width but no auto margins, so its centered text sat in a box pinned to the left edge. It is now a centered badge (owner, "a prettier/fancier more bold challenge cleared"): a 2rem circle in the good or bad color with a white check or cross, the verdict in bold, and the challenge's name or the reasons under it, with a short scale-in stilled by reduced motion and the Motion switch. A new verdictHtml in practice-boot.js draws it for drills too. The owner then asked for the percentile, best and usual, and ranked lines to be "fancier/prettier yet still subtle": best and usual became two chips (usualHtml, figures bold, colons and stops visually hidden so the text is unchanged), the percentile got a trending-up mark (new Lucide icon) and a bold share, and the ranked eyebrow a trophy mark in small capitals, with the posted place bold and gold for first.
+
+## Release 457: Quieter cards after riddles and recipes (2026-12-12)
+
+The owner asked for the riddle and recipe cards to lose their block of text, as the proverb card did in release 455. A riddle's, recipe's or proverb's results card now adds nothing but the note that words were shown, when they were. The guide's three sentences about what those cards said are gone. The riddle and recipe gates read the quiet card through a new helper in scripts/lib/puzzle-gate.mjs.
+
+## Release 456: A tidier card after a duel (2026-12-12)
+
+The owner, December 12, 2026, with a screenshot of a sent duel's card ("Duel with Platoon Leader OliveKestrel725", "Sent. Its result reaches ...", then a left-aligned row with the same name and a dim Friends button): "poor formatting with the block of text here after a duel."
+
+- `duel-run.js` (addFriendTo): no row when the two are already friends, since the heading names them. Someone not yet a friend (a bracket's duel) still gets Add friend, Request sent or Accept request.
+- `social.css`: that row and its note are centered and wrap.
+- `check-add-friend.mjs` pins the rule.
+
+## Release 455: A quieter card after a proverb (2026-12-12)
+
+The owner, December 12, 2026, with a screenshot of a proverb's results card (the heading "A proverb", "Preston files it under small things.", "Your best for proverbs", and the book's credit): "this bunch of text here shouldn't be there."
+
+- `puzzle-run.js`: a proverb's card draws no block of its own; only a run that showed words says it sets no best. The best is still kept (`puzzleBests`), and /proverbs/ still credits Preston's book. Riddles and recipes keep theirs, since a riddle's answer is its point.
+- `check-proverbs.mjs` section C and D: the card carries no proverb block, and the best is still kept and kept by a slower run.
+
+## Release 454: A word from me in chat (2026-12-12)
+
+The owner, December 12, 2026, with a screenshot of the Founder tab while away: "make this more personal from me. If I'm offline tell them so and that I can still be reached at my inbox and I read and respond to all messages. Same for when I'm online."
+
+- `help/chat.js`: a short greeting under the founder's name, in the owner's voice, until the first message of a conversation. Away: "I'm away right now, but you can still reach me." and "Send your message to my inbox, and I'll answer it there. I read and answer every message." Online: "I'm online now. Write to me here, and I'll answer as soon as I can." and a line that the contact form reaches the inbox at any time. The button and the note under it are unchanged. `help.css` spaces it.
+
+## Release 453: Today's duel, easier to see (2026-12-12)
+
+The owner, December 12, 2026, with a screenshot of a daily run's card: the "Today's duel" link was poorly formatted, a lone underlined link at the card's left edge.
+
+- `ranked-run.js`: the line is centered and its link is a rounded outlined button with Lucide's swords icon, reading "Type today's duel"; it keeps the 44 px height and the same address. `practice.css` styles it; `check-daily-duel.mjs` pins the new label.
+
+## Release 452: Plainer names (2026-12-12)
+
+Release five of plans/back-to-2d.md. The owner, December 11, 2026: Quarters becomes "Your room", Your cache "Your items", the Supply Depot "Shop" and the Trading Post "Trades"; Missions keeps its name. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- The four pages answer at `/you/room/`, `/you/items/`, `/you/shop/` and `/you/trades/`. `src/_redirects` sends each old `/you/` address there with a 301, and the town's addresses to the new ones; a fragment such as `#item-...` rides along. `check-menu-coverage.mjs` reads the redirects and fails if an old address has no line or a new page is missing.
+- The names changed in every sentence a visitor reads: pages, menus, sheets, messages, the guide, the privacy page and the account service's error strings. Older What's new entries keep their words.
+- Code names and stored keys are as they were (`depot.bought`, `preferences.quarters`, `tt:thing-part`, the file names, the gates' names), so nothing owned or saved moves.
+- Search: `searchSynonyms.js` pairs each old name with its new one, and the menu's keywords hold both; `check-search.mjs` has a new section O that looks each place up by both names.
+- Left as they are, for the owner to decide: the kinds of home named "Field quarters", "Field headquarters", "Bunker headquarters" and "Lighthouse headquarters", which are names of things people own.
+
+## Release 451: GuerillaTown closes (2026-12-12)
+
+Release four of plans/back-to-2d.md. The owner, December 11, 2026: "Get rid of the walking gorilla entirely as well as town ... Remove the 3D code entirely." No switch and no dormant copy is kept; git holds the last tree with it at main's 59b0dad75. Placeholder number, set at ship.
+
+- Gone: the town's five pages and `partials/town/`, `layouts/world.njk`, `pages/world.css` and every `worldPage` branch of `base.njk`; `src/assets/js/world/`, `pages/town-page.js`, `panels/depot-stock.js`, `engine/depot-stands.js`, `engine/layout-public.js`; `quarters/iso/` whole (the house, its grid and camera, the angled outsides, their art), which nothing that stays imported; `scripts/world-bake.mjs`, its helpers and fixtures, and the bake step in `eleventy.config.js`, so a build no longer writes `_site/assets/world/baked` (211 files, 11 MB); `art/quarters/world/`, `art/quarters/iso/` and `art/avatars/` (the walking gorilla's body and its poses). No library goes: the world was drawn on the browser's own canvas.
+- `panels/host.js` mounts a panel in its own page only; the path that fetched a page and copied its panel into a town sheet is gone, with `itemSheetStock` and Back in the item sheet.
+- `src/_redirects`: `/town`, `/town/` and, last, `/town/*` answer 302 to `/you/quarters/`, after the four places' own lines.
+- Gates removed: `world`, `world-quick`, `quarters-arrange`, `quarters-quick`, `room-rules`, `quarters-house`, with their npm scripts. The hold on the built site's file count (under 19,000 of the host's 20,000) moved from `quarters-quick` to `menu-coverage`. Calm lost the town's five ceilings and the two extra window sizes only world pages were measured at. The town's sections left screen-reader, trading-post, public-profile and apple; check-panels lost the half that mounted a panel in a sheet.
+- `plans/world.md` and `plans/world-town.md` say at the top that they are retired.
+- `first-second` measured Your cache at its town address, which is gone; it now measures `/you/cache/`. There the foot links showed before the first drawing and were pushed down by it (0.104 on a phone, signed in, against a limit of 0.05). `you-cache.njk` now sets `data-hold` on the page from a script in its first line, which the rule of release 435 in `profile.css` was written for and nothing set; the mark goes after four seconds whatever happens.
+
+## Release 450: Your quarters, a picture again (2026-12-12)
+
+Release three of plans/back-to-2d.md. The owner, December 11, 2026: the Flat quarters of release 334; "Get rid of the walking gorilla entirely ... and remove entirely whatever quarters people had"; clear the arrangement and every place, keep the steps built, kinds, styles and pets. Placeholder number (451, clear of the numbers in use), set at ship.
+
+- `/you/quarters/` is an ordinary page again (`layouts/base.njk`, the `profile` style group): `you-quarters.njk` and `pages/quarters-page.js` from release 334 (commit 536f29f69), with `roomSpots` and `ROOM` back in `quarters/spots.js` and `deskMarkup` in `keyboards/draw.js`, the short counts of a7dd3449c, today's way back and information button, and without 334's hidden `?iso=1` house. The outside is the flat drawing for every kind and style. The page imports nothing from `world/` or `quarters/iso/`.
+- The fresh start, in the browser: schema 10 (`storage.js` `migrateV9ToV10`, `engine/pref-depth.js` `freshQuarters`) deletes `preferences.quarters.layout` and empties `quarters.places` in every profile, stamping each of the sixteen places with the step's time so an older copy on another device cannot bring a thing back; `quarters.kind`, the styles, `pets` and `firstPet` are untouched, and nothing in `depot.bought` is. `sync/merge.js` drops any layout it meets (`DROPPED_PARTS`) and carries the stamp of a place empty on both sides. A backup made before this release loses its layout on import and keeps its places.
+- The account service: `cleanQuarters` no longer reads or returns `layout`. Migration `0091_quarters_fresh.sql` removes `$.quarters.layout` and `$.quarters.pet` and empties `$.quarters.places` in every stored public summary; no table or column changes. It was not applied from this branch. The pet leaves the summary only because its place is cleared; its name and looks stay in the person's profile.
+- A person's page draws the flat room and outside (`publicRoom`, `publicOutside`); `publicWorld`, `publicHouse` and Visit are gone, with `town-visit.njk` and `pages/visit-page.js`. `/town/visit/` answers 302 to `/leaderboards/`: a profile's address holds the handle in its path, which a redirect rule cannot make from the visit's query.
+- Gates: check-quarters, quarters-items and pets are release 334's, brought to today's seeds and paths; quarters-perf is new for the flat page (each drawing painted within 500 ms of its start, all within 4,000 ms, CPU slowed four times); public-profile and screen-reader read the flat pictures; storage-migrations and sync-merge test the step and the merge; the Worker's test covers the migration. `quarters-arrange`, `room-rules` and `world` no longer run (`RETIRED` in release-check): the page they open is gone, and their files leave with release four.
+- Calm: the owner's one reset for this page, approved through the coordinating session under the owner's standing authority. The full-window page's ceilings (4 words, 7 controls on the first screen) are replaced by the flat page's first measurement, named in the commit.
+
+## Release 449: Matching speeds, a steadier keyboard, and Read on time (2026-12-12)
+
+Placeholder number, set at ship. Three faults that failed on main (speed-units, swipe, typing-perf).
+
+- Stats' best tile (`pages/stats-boot.js` bestTestSpeed) let the lifetime best stand in when the exact best, rounded to a tenth, was below it. The lifetime best has kept hundredths since release 346, so about half of runs showed the hundredth instead of the exact speed: 16.2348 cps beside a lifetime 194.82 wpm (16.235 cps) read 16.24 on the tile and 16.23 on the card. The exact best is now compared at hundredths. Every speed already rounds once, through `util/speed-figure.js`; the two places differed in the number they started from, not in the rounding. speed-units F holds a best on that edge.
+- Read on the practice page: the head draws the text and marks the stage ready before `practice-boot.js` listens, so a press on Read in that moment was lost (swipe timed out waiting for the reader). The button's own onclick keeps the press, and the first boot opens Read once the text is set up.
+- The on-screen keyboard with React: a marked key's legend is bold, and the bold face loaded with the first key marked, in the middle of a run; every font load then made the renderer re-measure the whole text. The renderer now re-measures only for a face its text is set in (`engine/renderer.js` _usesFace), and the keyboard asks for its bold faces when it shows (`viz/live-keyboard.js` warmBoldLegends). Quote, keyboard on (React), keydown p99 3.9 to 5.0 ms before; see the report for after.
+
+## Release 448: Your texts opens on your texts (2026-12-12)
+
+Release 3 of plans/your-texts.md (findings 1 to 5 and 34). Placeholder number, set at ship. No change to how texts are stored; the record of a text gains two small fields.
+
+- The page moves from `/custom/` to `/texts/` (`src/custom.njk` keeps its name, with `permalink: /texts/`, so the page's script and styles keep theirs). `src/_redirects` sends `/custom` and `/custom/` to `/texts/` for good. Every link and string in `src/` that named `/custom/` names `/texts/` (navigation, search, news lines, the guide, the practice page's links back, the tour, shortcuts); `/texts/#pick-<id>` and `/texts/#chapters-<id>` open a text's pickers as before. Names in code (files, classes, storage keys, `mode=custom`) are unchanged.
+- `/texts/add/` (`src/texts-add.njk`, `pages/texts-add-boot.js`), new: the whole of Add a text, moved over with its markup, ids and behavior (file intake, paste scan, preview, chapters, changes, OCR panel, save, the done panel, the backup's `ingestBackup`). After a backup is read, a link to Your texts sits beside the status line. The done panel's links go to `/texts/`. `pages/texts-shared.js`, new, holds what both pages share (`nf`, `plural`, `practiceUrl`, `chapterUrl`).
+- `/texts/` (`pages/custom-boot.js`) keeps the list only. A segmented control, Texts and Word lists, shows one view at a time; `#word-lists` (and the older `#word-lists-title`, `#wl-form`) opens Word lists, and choosing a view rewrites the hash without a history entry. One line of controls: Add (a link to `/texts/add/`) and Export all.
+- Where you left off: the text typed most recently, with a progress bar, "Segment 12/481 · about 2 hours left" or "Chapter 4/15 · about 2 hours left", and one Continue. `engine/custom-text.js` writes `typedAt` and `typedBy` to a text's record in `setSegProgress` and in the new `noteTyped(id, "chapter")`, which `practice-boot.js` calls when a run of a custom book is recorded; both are checked writes. `at`, which the account merges on, is not touched, and `sync/keep.js` does not carry the new fields.
+- Rows in place of cards: one column at every width; the title, one quiet line (words, chapters, badges), one fact (percent, New, or a check), one primary button (Continue, or Type for a new text) and a More menu holding today's actions with their `data-action` values. One menu handler for the whole list (arrow keys, Home and End, Escape, a press outside), using the `.more-menu` styles. Pickers, the word test, rename and export open under the row at its width. The time to type and the saved date left the row; the time left is in Where you left off.
+- The chapter picker's rows read from the left at every width (finding 5): number, title, and the pages and percent typed beside the title or under it.
+- Guide, page descriptions, search, the human sitemap and the tour name the new addresses; `release-482` is the What's new entry.
+- Gates: `check-custom-card` is rewritten for rows; a new `scripts/lib/texts-pages.mjs` holds `addText`, `openTexts` and `openMore`; the gates that drive the form open `/texts/add/`, and those that read the list open `/texts/`. `calm` measures `/texts/` and `/texts/add/` (`scripts/lib/calm/pages.mjs`); their ceilings are written by `CALM_WRITE=1`.
+
+## Release 447: Ask the coach (2026-12-12)
+
+The third release of the Coach (plans/coach.md, section 9, C3): the page half of Ask the coach, in the build with accounts only. The service half (`POST /coach/ask`, its limits and its summary check) was built before it.
+
+- `/coach/` ends with "Ask the coach": a field and Ask, drawn by `pages/coach-ask.js` (loaded only with accounts) when the Coach has findings and the switch is on, so with it off nothing of the section stays on the page and the route is never called. No account is needed. The first Ask opens "What is sent" (the summary as it will go, in rows, with Ask with my summary and Not now); agreement is kept in the profile (`askCoachAgreed`), and What is sent stays beside the field.
+- `engine/coach/ask.js` (pure; the gate tests it in node): the summary with a `plan` field (the ids of this week's steps with runs done and runs asked, the sittings, last week's result as one measure; `checkSummary` takes it, so the service does too), the rows of What is sent, the number check, the practice buttons built from the engine's own table (an id outside `PRACTICE_IDS` is dropped), and the turns kept. The conversation is in `sessionStorage` (`gt:coach:chat`), the last four turns go with a question, and a source is a link only when its address is a path on this site.
+- The number check: every number in an answer must be in the summary or the question, or be the length of a test the site offers (30 or 60 seconds). If not, the answer is not shown; the strongest finding's words are, with one line saying the answer could not be checked.
+- Settings, Profile and data, Privacy: "Ask the coach" (`askCoach`, on). The privacy page has the Coach's part and a sentence in both builds. Ask the guide offers "Ask the coach" for a question about your own stats (`help/coach-handover.js`).
+- Entry 433 in What's new, `accounts: true`.
+
+## Release 446: Today, with everyone (2026-12-12)
+
+T5 of plans/todays-picks.md, "With everyone", in the build with accounts only. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- `src/today.njk`: a group under the week, With everyone, inside `site.accounts.enabled`: Today's duel (to Duels, `/d/`), Daily board (to `/leaderboards/?board=daily`), and the hardest word today, which moves here from the end of the set's list. The build without accounts has no such group, no row of it, and no script for it.
+- The values are written by `lb/compete-values.js`, which the page loads with accounts: the board's place as Compete's rows show it ("41st/212", spoken "41st of 212", or "Not entered"), and a new kind for the row marked `data-compete-value="daily-duel"`. Signed out, those two rows are plain links and neither is asked for; the hardest word is everyone's and is asked for either way, as before.
+- Today's duel says To type, Won, Lost, Tied or Nobody yet (`today/everyone.js`, `duelState`). It reads `GET /duels/daily?peek=1`, which chooses no opponent, so opening Today never starts a duel.
+- **The account service changes, and ships with this release** (`workers/api/src/social/daily-duel.ts`): the peek's answer gains `won` and `tie` once the duel is typed, and `none: true` where no duel is chosen yet and nobody has a run to race. Nothing is written and no opponent is named. The change is additive: the site before it ignores the new fields, and this site against the service before it says "Typed" for a typed duel and "To type" otherwise. No migration. The service's own tests cover it (`test/daily-duel.test.ts`, 22 passing).
+- The plan wrote the board's place as 41/212. It is shown as Compete's rows show it, 41st/212, so one thing has one form on the site.
+- `check-daily-duel` gains T (the group with a person signed in, each state of the duel, the place, and signed out). `check-today` gains Q. `check-missed-words` follows the row to its group.
+
+## Release 445: Today has a week, a day's address, and a picture to share (2026-12-12)
+
+T4 of plans/todays-picks.md, "Days and sharing". The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- A day's address: `/today/?day=<date>` opens that day's set, its date under the title, and its own marks. A day that is not real, is before the first day of the deal, or has not come yet for the reader opens today (`shownDay` in `today.js`).
+- The week: seven rings under the list (beside it at 64rem and wider), one for each of the last seven days, each filled by the share of that day's set typed and named "Monday, December 7: 2 of 6 typed". A ring opens its day, and the day shown is marked. The rings are one group with one stop for the Tab key, and the arrow keys move among them, so the calm gate counts them as one control. No streak, by decision 4.
+- Share today (`share/today-share.js`, `share/today-picture.js`): shown once a pick is typed, and the primary button once all six are. It shares a square picture drawn in the browser, as the daily run's is: the title, the date, the count, a row for each pick with a block, its kind and its speed, and the site's address. The model has no place for a name or for any word of a pick. Where the device has no share of its own, the daily run's sheet opens, which now takes its sentence and its file's name from the caller. The results card of the last pick says Share today and opens the day with the button in view.
+- How a pick opens: each pick in `/data/daily/<YYYY>-<MM>.json` gains `o`, whole sentences of its first paragraph or whole lines of its first verse, 240 characters at most, never cut and never ending on the author's own ellipsis; left out where the first sentence alone is longer and where the pick is named by those words. On a wide screen the next pick's opening stands beside the list in the reading face.
+- `check-today` gains O and P: the day's address, the week, the openings, the picture's model and that only its own strings are drawn, and on the page the rings, a past day, a day not yet come, the sheet, and the wide layout.
+
+## Release 444: Today marks what you have typed (2026-12-12)
+
+T3 of plans/todays-picks.md, "Marks and the button". The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- `src/assets/js/today/marks.js`: `profile.todayPicks`, one entry for a pick of a day, `"<day>.<slot>": { wpm, at }`, the speed of its fastest run. Marks of the last 35 days are kept. The page adds `pick=<day>.<slot>` to each row's address.
+- The practice page (`pages/practice-boot.js`) reads the day's set once for an address with `pick=`, and takes the run for that pick only where the address is the one the set gives the slot. A pick typed to its end and saved is marked. The results card's first action is Next pick, the first pick of that day not yet typed, and Back to Today after the last; the More menu gains The whole book, The whole story or The whole speech after a paragraph of one. A plain run loads none of this.
+- The Today page: the count beside the date ("2/6", spoken "2 of 6 typed"), the primary button Start the next pick, which keeps its room and is hidden when all six are typed, a typed row's speed in the person's unit in place of the time and a check in place of the chevron, and a rule at the edge of the next pick. Share today takes the button's place after the last pick in T4.
+- The Library's first card, in the menu and on the section page, shows the count, written by `nav.js` when the page is idle, as Practice's shows the mission's.
+- Sync: `todayPicks` travels in the blob and is folded as the other bests are, the faster run per pick (`sync/merge.js`). The account service stores the blob as it is and needs no change. The privacy page needs no new sentence: the marks travel only as the rest of the profile does.
+- `check-today` gains M and N (marks in node, and in the browser a pick typed to its end, the count, the button, the card and the menu). `check-sync-merge` gains a test for the marks.
+
+## Release 443: Today turns through the kinds of the Library (2026-12-12)
+
+T2 of plans/todays-picks.md, "The set of six". The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- The set is one table, `src/assets/js/today/set.js`: six slots (something short, a quote, verse, prose, a speech, the daily text), the kinds of each, a word, a phrase, a Lucide icon and a list for every kind, and the caps (60 words for something short, 400 for the rest). The page, the data, the guide and the gate read it, so the sentence that names the set and the count of kinds are computed.
+- `src/_data/dailyPicks.js` is rewritten. Days are counted from November 1, 2026, and dealt one after another: a slot turns through its kinds by the day and takes the next of that kind in a fixed shuffled order, so nothing comes twice until its kind has been all used. The date comes first: a speech given on the date is the day's speech (145 dates of the year), and a text of an author born or died on the date takes its slot (35 entries). Each pick carries its address, the parts of its name, its reason, and its words and characters. The files are `/data/daily/<YYYY>-<MM>.json`, from November 2026 to a year and two months past the build; the twelve files by month and `/data/on-this-day.json` are gone, with `onThisDay.js` and `authorDays.js`.
+- Reasons, the first that holds: the date ("Given on this day in 1826", "Born on this day in 1775"); a round year, only where the year is surely the work's own, a book's, a story's, a letter's or a speech's ("100 years old this year", "Given 150 years ago"); the work's own facts ("A poem of 1891", "Fiction of 1863", "Collected in 1884", "A Norse myth", a fact's topic). At most 28 characters; the longest today is 25.
+- Departures from the plan's wording, each for truth. "A novel of 1863" is "Fiction of 1863", since the shelf holds novellas too. "First printed 100 years ago" is "100 years old this year". "This week" is not a reason: a pick that took its slot for a week would come seven days running, so only the date itself counts. A riddle's pick types its answer, as Riddles mode does, so its length is the answer's.
+- One quote for the day (decision 7): the set's quote is Today's quote, by one rule, `quoteOfDay` in `engine/quotes.js`, which the build and the page share. Its day is now the reader's own date, in the engine and in the two hand copies for the first paint (`early-data.njk`, `typing-shell.njk`).
+- Picks never featured (decision 6): `src/data/never-featured.json`, empty. An id there is kept out of the deal and out of the date's picks; a quote there carries `nf` in its file and Today's quote passes it over. No text is changed and the text stays in the Library.
+- A short text with no title (a proverb, an idiom, a fact, a riddle, a rhyme) is named by its own words, and is dealt only where that line is 60 characters or fewer, which fits two lines at 390 px: 1,553 proverbs, 715 idioms, 902 rhymes, 67 riddles and 65 facts.
+- The row is a grid: the kind's icon, the kind and the typing time on the first line, then the pick and its reason across the whole width. A row keeps its room before it is filled. The Fact, The whole book, The whole speech and On this day rows are gone; the whole text returns on the results card in T3.
+- The guide's section is rewritten from the table. `check-today` is rewritten (50 checks with a browser): the table, every day's set, lengths counted again from each kind's source, the deal, the date's picks, one quote, the never list, the built files, and the page at 390 px, where one pick of every kind opens ready to type. `check-author-dates`, `check-book-lines` and `check-ghost-crowd` follow.
+
+## Release 442: The page change (2026-12-12)
+
+The third release of plans/motion.md: the browser's cross-document view transition, a soft cross-fade from page to page (the owner's answer of December 11, 2026). It adds no script that draws anything.
+
+- The rule is one style element in the head of every page, `#gt-page-change`, whose `media` is the device's "no preference" for motion; the Motion switch sets it to `not all`, in the head before first paint and live from `setMotionPref`.
+- `base.css`: the old page and the new fade on one curve in `--t-page` (180 ms), so what is the same on both holds still; presses pass through the fade.
+- A line in the head ends the fade on the first key or press, and never starts one away from a test that is running.
+- Where the browser has no cross-document transitions the page changes as before. There is no fallback script.
+- `check-motion` part C: the rule obeys the switch; a page change is a transition of at most 250 ms; none with motion off; a key on arrival reaches the test; none away from a running test; no layout shift. Its first-frame cost is reported and is judged only once a budget from a real device is given.
+- A page turned by a swipe has no fade (`util/page-swipe.js` marks the turn, and the head ends the transition as the page is left). While a fade plays the browser gives every touch to the page as a whole, so a swipe made as the next quote arrived was lost; the swipe gate caught it. The text has already slid out, so the turn keeps its motion.
+- A cost that remains: a tap made during the 180 ms of the fade ends the fade and is not itself taken. A key is always taken. An ended fade raises no error in the console.
+- Shipped without a reading from a real phone, by the owner's decision of December 12, 2026 ("Just get it live, I'll test it then"). What is known (plans/motion.md, section 1): this container holds every top-level transition about 300 ms whatever the page, which is believed to be the container's drawing and is not proven. If a phone shows the same, the Motion switch turns the fade off, and the first-frame cost is part C7 of the motion gate.
+
+## Release 441: One feel (2026-12-12)
+
+The second release of plans/motion.md. The owner chose the browser alone on December 11, 2026 and asked for the smoother feel of the animation library's prototype in it: "can we get that effect with the browser only build?" The library's spring (bounce 0.2, 350 ms) is sampled from its own code into a CSS `linear()` curve of 26 points; no library is added.
+
+- Tokens (`tokens.css`): `--t-enter` 350 ms on `--ease-spring`, `--t-exit` 130 ms on `--ease-exit`, `--t-page` 180 ms, `--move-near` and `--move-far`. `--ease-spring` is the site's old curve where a browser does not know `linear()`. `--t-med` and `--t-slow` are retired.
+- Openings ride the spring: the search panel, sheets and dialogs, the picture menu, the header's panels, the results card and toasts.
+- Closings are a 130 ms fade: search, sheets and dialogs (where the browser keeps a closing dialog on top, `@supports (overlay:auto)`; elsewhere they close at once, as before), the header's panels, toasts, and the picture menu, which already closed with motion.
+- `check-motion` gains part A, which holds the interface's stylesheets to the tokens, and now judges from what started and its declared length, not from what was still running two frames later, so a loaded machine cannot change the answer.
+
+## Release 440: Export your texts, and bring them back (2026-12-12)
+
+Release 2 of plans/your-texts.md (finding 15). Placeholder number, set at ship. Nothing stored changes shape, and nothing is sent anywhere: both files are made in the browser.
+
+- `engine/texts-backup.js`, new. `exportText(id, "txt" | "md")` writes one text from its chapters: the title, each chapter under its heading (none for the made-up "Full text" and "Opening"), every paragraph; Markdown escapes the marks the site's own Markdown reader takes out, so the file reads back to the same words. `exportAll()` writes every text to one JSON file, `{"guerillatype":"texts","version":1,...,"texts":[`, one text to a line: its record (title, place, word test setup, Save as lesson, words; not `at`), its segments and chapters exactly as stored, and its place in the chapter view from the profile. One text to a line so that reading it back holds one text in memory at a time, since a shelf may be 60 million characters.
+- Reading it back: `/custom/` takes `.json`. `backupKind()` looks at the first 4,096 characters: a texts backup is read (`restoreBackup`, by the line through `file.stream()`, or whole when another tool has laid it out again and it is under 50 MB); a profile backup is named and sent to Settings; any other JSON is refused in words. `checkEntry()` trusts nothing in the file: segments must all be strings, the place is held inside the text, the length and word count are worked out again, switches must be real booleans, a title is cut to 80 characters and shown as words. `restoreEntry()` never replaces and never evicts: the same id with the same number of parts is "already here"; an id in use by another text, or one this account has a delete note for, gets a new id; a text over the limits is named and left out; the body is written before the list, and a refused list write takes the body back out.
+- The card has Export, which opens Plain text, Markdown and Cancel in the card as Rename opens its field (Escape closes; focus returns to Export). Export all sits over the list with one sentence, shown only when there is a text.
+- Settings, Export JSON: after the profiles are saved, and only when texts are saved, a dialog says the backup holds no texts and offers them as a second file (Save texts too, Profiles only). The profile backup's own format and import are unchanged.
+- `util/save-file.js`, new: one place that hands a made file to the browser.
+- New gate `texts-export` (sections A to G): both formats and the Markdown read back; the backup's shape; a restore into an empty browser, character for character, with the place and the lesson pin, typed on the practice page; a second add adds nothing; an id clash, entries that are not texts, a file cut short, a text that does not fit, a profile backup, a stray JSON file, a backup laid out again; no request made while exporting or restoring; the Settings dialog; 390 px.
+
+## Release 439: Your texts, kept more safely (2026-12-12)
+
+Release 1 of plans/your-texts.md (findings 6 and 24 to 28). Placeholder number, set at ship. No stored data changes shape: a record gains `words`, and one new key, `tt:custom-ownerless`.
+
+- Checked writes (`engine/custom-text.js`): `renameSaved`, `setPlayConfig`, `togglePinAsLesson`, `deleteSaved` and `setSegProgress` answer `false` when the browser refuses the write to the list of texts; each used to report success whatever happened. The page says `notKept(...)` ("The new title was not kept. This browser would not save it, ...") and leaves the card as stored; the word test does not start on a setup that was not kept; the practice page says once that the place was not kept. `deleteSaved` writes the list first and deletes the body only when the list took it, so a refused delete can no longer leave a text that opens empty.
+- Ids: `newTextId()` gives "c_" and twelve letters or digits from the browser's random source and never one already on the list (it was six characters from Math.random with no check). The account service's pattern already takes 4 to 24, so nothing changes there.
+- Ownerless bodies: `sweepOwnerless()` runs when /custom/ opens. A body no text owns is deleted on the second look, a day or more after the first (`tt:custom-ownerless` holds the first sighting), because a save writes the body before the list, here and in `sync/keep.js`, and a sweep in another tab must not take a body between those two writes. If the note cannot be written, nothing is deleted.
+- Size before reading: `fileTooLarge()` in `engine/import-formats.js` refuses a text file over 48 MB (12 million characters at 4 bytes each, the most any encoding spends) and any other file over 100 MB, from the size the browser reports, before `arrayBuffer()` is called.
+- `keepStorage()` in `engine/custom-store.js` calls `navigator.storage.persist()` after a save and after keeping the sample, never on a visit, since one browser answers by asking the person.
+- Words for KB: the card's size line is the text's words (`words` on the record, counted by the import worker for a new text and by `fillWordCounts()` once for an older one, with the counter the import preview uses). The trimmed-save message gives characters. The guide's two "KB" figures are characters now, and it names the file limits and the request to keep storage.
+- Gates: `custom-storage-branches` gains sections 6 to 10 (ids, refused writes, the sweep's two looks, the size refusal with not one byte read, the storage request) and the word count on a migrated text; `custom-card` section A reads "141,107 words".
+
+## Release 438: Today shows its date, and the day is your own (2026-12-12)
+
+T1 of plans/todays-picks.md, "Mend the page". The owner approved the plan as recommended on December 12, 2026. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- The day is the reader's own (decision 1): `today.js` reads the month's file and the day's entry by the local date, where it read the date in UTC, and takes one moment for the date, the picks and On this day. The date stands under the title ("Saturday, December 12"), written by the browser in a line that keeps its room. The information window, the guide and the page's description say the picks change at the reader's midnight; the daily text keeps the board's UTC day, and its row carries a tooltip that says so.
+- The rows run Book, The whole book, Passage, Fact, Speech, The whole speech, On this day, Daily text, so each whole-text row sits under its own pick.
+- The typing time keeps its own room and never wraps (`.today-page__time`).
+- The fact's entry in `/data/daily/<MM>.json` gains `first`, its first sentence, whole. The row shows it in a line with room for two lines and opens `/practice/?book=fact:<id>`, where it opened the reader. So that the sentence always fits, the day's fact is dealt from the 130 facts whose first sentence is 72 characters or fewer, so a fact comes about three times a year until the set of six (T2) deals across years. No fact leaves the Library.
+- `check-today` pins the date line, the reader's date, the order of the rows, the time on one line at 390 px, the fact's sentence and address, every fact's sentence within two lines, and the daily text's tooltip. `check-book-lines` reads the fact's new address and line.
+
+
+## Release 437: A plan for the week (2026-12-12)
+
+The second release of the Coach (plans/coach.md, section 9, C2): the week's plan, "Working on", last week's result, and the plan's place on the results card.
+
+- `/coach/` (`src/coach.njk`, `pages/coach-boot.js`, `coach.css`): "Working on" is a pop-up button over a real select (five aims from `engine/coach/words.js`); "This week" has the filled button Start today's practice (the first step not done today, or a quiet line when all are done), the steps as rows that link to their practice, and a Sittings row; "Make a new plan" remakes the plan and keeps the log; "Last week" is one row. The page calls `advance` on load and saves `profile.coach` only when it changed. All sentences come from the engine.
+- The profile holds `coach` ({ aim, plan, log }), kept on every device with an account (`sync/merge.js`): the plan with the newer week wins, then the newer `made`; the aim follows it; the log is the union by week, newest first, 12 at most.
+- The practice page shows the engine's one line (`aimLine`) for `?coach=<step id>`, in the caption's place and only when the caption is otherwise empty. The results card's Coaching section ends with the plan item.
+- Stats: Work on next links to `/coach/`.
+
+## Release 436: Sitemap and Site stats (2026-12-12)
+
+The owner, December 12, 2026: the page at /sitemap/, called Terrain since November 22, is called Sitemap, and the page at /totals/, called Everyone's totals since December 10 (Strength in Numbers before), is called Site stats. Each person's own page keeps the name Stats. Addresses do not change. Placeholder number, set at ship.
+
+- Names changed in `src/sitemap-human.njk`, `src/totals.njk`, `src/_data/pageMeta.json`, the footer links and search entries (`navigation.js`, `searchPages.js`, `searchSynonyms.js`, `search.js`), the guide's heading "Site stats" and its mentions, and the privacy page. Old names stay among the search keywords and synonyms (Terrain, site map, Everyone's totals, Strength in Numbers, site totals).
+- Guide aliases: `everyones-totals`, `strength-in-numbers` and `site-totals` all lead to `site-stats` (`util/guide-aliases.js`, `scripts/lib/anchors/guide-ids.json`).
+- Gates updated with the names: check-menu-coverage, check-menu-subtext, check-search, check-voice, check-site-totals.
+- What's new: `src/changelog/release-490.md`, one line for each rename (the Site stats line only with accounts).
+
 ## Release 435: XP and missed words find their places, and Ask the guide holds still (2026-12-12)
 
 The owner, December 12, 2026: "XP belongs in the earned section of the results card and missed words belongs in the word section," and, of Ask the guide on a phone, "Too much shifting here when doing different things with the help feature." The release number is a placeholder; the coordinating session renumbers it at ship.

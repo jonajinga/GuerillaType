@@ -27,10 +27,6 @@
      D. Accounts off: no page, no row, and no word of the Trading Post in
         the guide, the privacy page or What's new. Accounts on: all of
         them.
-     The town (plans/world-town.md, phase 5b): /town/trading-post/ in
-        both builds. Accounts off: the green at the shuttered stall, its
-        sign's sentence, and no hall or its help. Accounts on: the hall
-        and its help, and no shuttered sign.
    Browser (BASE_URL, accounts on; the service is answered by the gate
    itself, with page.route):
      E. Signed out: the Sign in row and nothing asked. Signed in, first
@@ -41,10 +37,6 @@
         and a counter sent; a new listing, Everyone by default; rows of
         44 px or more, no text cut off, no horizontal scroll, and the
         page in Dark. TRADING_SHOTS=<dir> saves the owner's screenshots.
-        In the town's hall: the counter says it opens the Trading Post,
-        and opens it in the one sheet, signed in, with the listings; a
-        listing shows in the same sheet with Back, and Back returns to
-        the Trading Post, the focus on the listing.
 
    Usage: node scripts/check-trading-post.mjs
           BASE_URL=http://127.0.0.1:8765 node scripts/check-trading-post.mjs */
@@ -82,7 +74,7 @@ console.log("\n## A. The rules");
     earned: ["daily:2026-11-20", "daily:2026-11-20", "weekly:2026-11-16", "daily:2099-01-01", "daily:2001-05-05", "bonus:2026"],
     drops: { "2026-11-21": { n: 12 }, "2026-11-22": { n: 99 } },
   }, now);
-  chk(JSON.stringify(plan.items.map((i) => i.id)) === '["frame-rope","frame-brass","neck-tags"]' && plan.items[2].at === new Date(now).toISOString(), "the import keeps the items the Depot sells (every grade but Revolutionary, the brass frame Unique), never an id outside the catalog, and no purchase after now", JSON.stringify(plan.items));
+  chk(JSON.stringify(plan.items.map((i) => i.id)) === '["frame-rope","frame-brass","neck-tags"]' && plan.items[2].at === new Date(now).toISOString(), "the import keeps the items the Shop sells (every grade but Revolutionary, the brass frame Unique), never an id outside the catalog, and no purchase after now", JSON.stringify(plan.items));
   chk(plan.earned === 10 + 50 + 12 && plan.spent === 50 + 400 + 50 && plan.coins === 0 && plan.credits.length === 3, "each mission once at the table's reward, a drop of 5 to 25, nothing in the future or before 2025; coins never below zero", JSON.stringify(plan));
   /* Your quarters (engine/quarters.js): what they cost is spent before
      the coins carry over, at the tables' price, so the service starts
@@ -91,7 +83,7 @@ console.log("\n## A. The rules");
   const qProfile = { depot: { bought: { "q:step-2": { at: "2026-11-20T00:00:00Z", price: 1 }, "q:shelf-brass": { at: "2026-11-20T00:00:00Z", price: 150 }, "frame-rope": { at: "2026-11-20T00:00:00Z", price: 50 } }, banked: Object.fromEntries(Array.from({ length: 50 }, (_, k) => [`daily:${new Date(Date.UTC(2026, 9, 1 + k)).toISOString().slice(0, 10)}`, 1])), drops: {} } };
   const devBal = D.ledgerOf(qProfile, new Date(now)).balance;
   chk(qp.spent === 250 + 150 + 50 && qp.coins === 500 - 450 && qp.coins === devBal && JSON.stringify(qp.items.map((i) => i.id)) === '["frame-rope"]' && qp.quarters.length === 2,
-    "the import counts your quarters' steps and things as spent, at the tables' price, so the coins carried over are the device's", JSON.stringify({ spent: qp.spent, coins: qp.coins, devBal }));
+    "the import counts your room's steps and things as spent, at the tables' price, so the coins carried over are the device's", JSON.stringify({ spent: qp.spent, coins: qp.coins, devBal }));
   /* Release 302 (WQ5): a bought thing or frame of your quarters may be listed, offered and wanted, by its "q:" key; the rest of
      your quarters never. */
   const QT = await import("../src/assets/js/engine/quarters.js");
@@ -137,7 +129,7 @@ console.log("\n## A. The rules");
 {
   const ts = read("src/assets/js/social/trade-sync.js");
   chk(/export async function refreshFromService\(/.test(ts) && /i\.how === "buy"/.test(ts) && /earnTrade\(/.test(ts.slice(ts.indexOf("refreshFromService"))), "the service's coins and items reach this browser without waiting for sync, with this browser's credits reported");
-  chk(["src/assets/js/panels/depot.js", "src/assets/js/panels/cache.js"].every((f) => { const t = read(f); return /refreshFromService\(\)/.test(t) && /visibilitychange/.test(t); }), "the Depot and Your cache ask the service when they open and when they come back into view");
+  chk(["src/assets/js/panels/depot.js", "src/assets/js/panels/cache.js"].every((f) => { const t = read(f); return /refreshFromService\(\)/.test(t) && /visibilitychange/.test(t); }), "the Shop and Your items ask the service when they open and when they come back into view");
 }
 
 console.log("\n## B. The account service");
@@ -157,9 +149,9 @@ console.log("\n## B. The account service");
     "the guard checks the listing, each side's items, the cooldown, the coins and the offer again, inside the batch");
   /* Release 171: a trade's dispatch has its own switch, on to begin with. */
   const sw = existsSync(join(ROOT, "workers/api/migrations/0066_trade_switch.sql")) ? read("workers/api/migrations/0066_trade_switch.sql").replace(/--.*$/gm, "").trim() : "";
-  chk(sw === "ALTER TABLE inbox_prefs ADD COLUMN trades INTEGER NOT NULL DEFAULT 1;", "migration 0066 adds the Trading Post switch, on, and nothing else");
+  chk(sw === "ALTER TABLE inbox_prefs ADD COLUMN trades INTEGER NOT NULL DEFAULT 1;", "migration 0066 adds Trades switch, on, and nothing else");
   chk((src.match(/await putNotice\(/g) || []).length === 1 && (src.match(/await tradeNotice\(/g) || []).length === 4 && /if \(!\(await prefsOf\(env, to\)\)\.trades\) return;/.test(src), "every trade dispatch waits on its recipient's switch");
-  chk(/data-inbox-pref="trades"/.test(read("src/you-inbox.njk")) && /turn off Trading Post under What can reach you/.test(read("src/privacy.md")), "the inbox has the switch, and the privacy page says how to turn it off");
+  chk(/data-inbox-pref="trades"/.test(read("src/you-inbox.njk")) && /turn off Trades under What can reach you/.test(read("src/privacy.md")), "the inbox has the switch, and the privacy page says how to turn it off");
   chk(/importPlan\(body, nowMs\)/.test(src) && /if \(await purseOf\(env, user\.id\)\) return json\(await view/.test(src), "the import is the shared rule's, once");
   chk(/creditOf\("mission", id, \{ from, nowMs \}\)/.test(src) && /forSale\(it, new Date\(nowMs\)\)/.test(src), "a credit and a purchase are checked by the shared rules");
   chk(/audience = 'everyone' OR \(SELECT COUNT\(\*\) FROM follows/.test(src) && /NOT EXISTS \(SELECT 1 FROM blocks/.test(src), "a listing is seen by everyone, or by friends only, never across a block");
@@ -180,10 +172,10 @@ console.log("\n## C. The site's source");
 {
   const nav = read("src/_data/navigation.js");
   const supply = nav.slice(nav.indexOf('id: "gear"'), nav.indexOf("/* The account, with accounts only. */"));
-  chk(/\.\.\.\(ACCOUNTS \? \[\{ label: "Trading Post", href: "\/you\/trading-post\/"/.test(supply), "a row in You's Gear group (release 188; Play's Supply group before it), with accounts only");
+  chk(/\.\.\.\(ACCOUNTS \? \[\{ label: "Trades", href: "\/you\/trades\/"/.test(supply), "a row in You's Gear group (release 188; Play's Supply group before it), with accounts only");
   const page = read("src/you-trading-post.njk");
-  chk(/permalink: \(data\) => \(data\.site && data\.site\.accounts && data\.site\.accounts\.enabled \? "\/you\/trading-post\/" : false\)/.test(page), "the page is built only with accounts");
-  chk(/you\.title\("Trading Post"/.test(page) && /apple\.tiles\(/.test(page) && /\{% include "partials\/you\/item-sheet\.njk" %\}/.test(page) && /apple\.sheet\("trading-new"/.test(page) && /apple\.confirm\("trading-confirm"/.test(page) && /apple\.empty\(/.test(page) && /you\.signedOut\(/.test(page),
+  chk(/permalink: \(data\) => \(data\.site && data\.site\.accounts && data\.site\.accounts\.enabled \? "\/you\/trades\/" : false\)/.test(page), "the page is built only with accounts");
+  chk(/you\.title\("Trades"/.test(page) && /apple\.tiles\(/.test(page) && /\{% include "partials\/you\/item-sheet\.njk" %\}/.test(page) && /apple\.sheet\("trading-new"/.test(page) && /apple\.confirm\("trading-confirm"/.test(page) && /apple\.empty\(/.test(page) && /you\.signedOut\(/.test(page),
     "the shared parts: the large title, tiles, the one sheet for every thing, the new-listing sheet, the confirmation, the empty state, and Sign in");
   /* Release 246: the page says the rule in a sentence, and lists the coins on the way. */
   chk(/Coins you receive in a trade arrive \{\{ tradingRules\.holdDays \}\} days later, and until then they cannot be spent or traded\./.test(page) && /data-trading-way-rows/.test(page) && /arrivesText\(/.test(read("src/assets/js/panels/trading-post.js")),
@@ -191,11 +183,11 @@ console.log("\n## C. The site's source");
   chk(/value="everyone" checked/.test(page) && /value="friends"/.test(page), "a new listing is for Everyone unless Friends only is chosen");
   chk(/data-you-page="trading-post"/.test(page) && /trading-post-page\.js/.test(read("src/assets/js/pages/you-boot.js")) && /"you-trading-post": \(\) => import\("\.\/pages\/you-boot\.js"/.test(read("src/assets/js/main.js")), "mounted as the You pages are");
   const sec = read("src/_includes/partials/guide/trading-post.md");
-  chk(/^## Trading Post/.test(sec) && /\{% if site\.accounts\.enabled %\}\{% include "partials\/guide\/trading-post\.md" %\}\n\{% endif %\}/.test(read("src/guide.md")), "the guide's section, only with accounts");
+  chk(/^<h2 id="trading-post">Trades<\/h2>/.test(sec) && /\{% if site\.accounts\.enabled %\}\{% include "partials\/guide\/trading-post\.md" %\}\n\{% endif %\}/.test(read("src/guide.md")), "the guide's section, only with accounts");
   chk(new RegExp(`Coins you receive in a trade arrive ${T.HOLD_DAYS} days later`).test(sec) && /1,000 of those coins at first and 250 more/.test(sec), "the guide says when a trade's coins arrive, and how a new account's import arrives");
   chk(/ever sold for money/.test(sec) && /friends only/.test(sec) && !/beret/i.test(sec) && /24 hours/.test(sec) && /5 listings/.test(sec) && !DASH.test(sec), "and it says how it works, with the rules' own numbers, without a dash");
   const priv = read("src/privacy.md");
-  const para = (priv.match(/\*\*The Trading Post\.\*\*[^\n]+/) || [""])[0];
+  const para = (priv.match(/\*\*Trades\.\*\*[^\n]+/) || [""])[0];
   chk(para && priv.indexOf(para) > priv.indexOf('id="if-you-sign-in"') && priv.indexOf(para) < priv.indexOf("{% endif %}## Cookies") && /codename and rank/.test(para) && /once/.test(para) && /friends only/.test(para) && !DASH.test(para),
     "the privacy page says what is kept and what others see, only with accounts");
   const entry = read("src/changelog/release-170.md");
@@ -222,24 +214,18 @@ if (!built) {
   const guide = text(site(GUIDE_ALL_FILE)), priv = text(site("privacy/index.html"));
   const changes = existsSync(join(SITE, "changelog/index.html")) ? text(site("changelog/index.html")) : "";
   const play = existsSync(join(SITE, "menu/you/index.html")) ? site("menu/you/index.html") : "";
-  const page = join(SITE, "you/trading-post/index.html");
+  const page = join(SITE, "you/trades/index.html");
   if (!API) {
-    chk(!existsSync(page), "no Trading Post page");
-    chk(!/trading-post/.test(play) && !/Trading Post/.test(guide + priv + changes), "no row, and no word of it in the guide, the privacy page or What's new");
+    chk(!existsSync(page), "no Trades page");
+    chk(!/trading-post/.test(play) && !/Trades/.test(guide + priv + changes), "no row, and no word of it in the guide, the privacy page or What's new");
   } else {
     chk(existsSync(page), "the page is built");
-    const html = existsSync(page) ? site("you/trading-post/index.html") : "";
+    const html = existsSync(page) ? site("you/trades/index.html") : "";
     const ids = [...html.matchAll(/\sid="?([\w-]+)"?/g)].map((m) => m[1]);
     chk(ids.length === new Set(ids).size, "no id twice in the page", ids.filter((x, i) => ids.indexOf(x) !== i).slice(0, 5).join(" "));
-    chk(/href="?\/you\/trading-post\/"?/.test(play), "You's page lists it in Gear");
-    chk(/Trading Post/.test(guide) && /The Trading Post\./.test(priv) && /The Trading Post/.test(changes), "the guide, the privacy page and What's new say how it works");
+    chk(/href="?\/you\/trades\/"?/.test(play), "You's page lists it in Gear");
+    chk(/Trades/.test(guide) && /Trades\./.test(priv) && /Trades/.test(changes), "the guide, the privacy page and What's new say how it works");
   }
-  /* the town's Trading Post: a hall with accounts; without them, the green at the shuttered stall, whose sign says why */
-  const town = join(SITE, "town/trading-post/index.html");
-  const th = existsSync(town) ? site("town/trading-post/index.html") : "";
-  const shut = /data-town-stall="?shut"?>Trading Post\. Trading needs an account, which this site does not offer\.</.test(th);
-  if (!API) chk(!!th && shut && /data-town="?green"?[\s>]/.test(th) && !/How the Trading Post works|trading-hall-help/.test(th), "the town's Trading Post is the green at the shuttered stall, its sign saying why, with no hall", th ? "" : "not built");
-  else chk(!!th && !shut && /data-town="?trading-post"?[\s>]/.test(th) && /How the Trading Post works/.test(th) && /data-town-stall="?open"?[\s>]/.test(th), "the town's Trading Post is its hall, with its help, and no shuttered sign", th ? "" : "not built");
 }
 
 /* ================================================================ browser */
@@ -267,7 +253,7 @@ if (B && built && API) {
   });
   const viewOf = (s) => (s.started ? { started: true, cap: 5, offerCap: 10, cooldownHours: 24, coins: s.coins, holdDays: 3, arriving: s.arriving || [], carried: null, importedAt: s.imported, items: s.items, things: s.things || [], listings: s.listings, mine: s.mine, offersToMe: s.offersToMe, myOffers: s.myOffers, trades: s.trades, version: 1 } : { started: false, cap: 5, offerCap: 10, cooldownHours: 24, version: 1 });
 
-  async function open({ signedIn = true, width = 390, theme = "light", state = fresh(), url = "/you/trading-post/" } = {}) {
+  async function open({ signedIn = true, width = 390, theme = "light", state = fresh(), url = "/you/trades/" } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: SHOTS ? 2 : 1, serviceWorkers: "block" });
     await ctx.addInitScript((t) => { try { localStorage.setItem("tt:theme", t); } catch {} }, theme);
     const p = await ctx.newPage();
@@ -359,38 +345,8 @@ if (B && built && API) {
 
   {
     const { ctx, p, asked } = await open({ signedIn: false });
-    chk(await vis(p, "#account-signed-out") && !(await vis(p, "#trading-tiles")), "signed out: the Sign in row, and nothing of the Trading Post");
+    chk(await vis(p, "#account-signed-out") && !(await vis(p, "#trading-tiles")), "signed out: the Sign in row, and nothing of Trades");
     chk(!asked.length, "and nothing asked of the service", asked.join(" | "));
-    await ctx.close();
-  }
-  /* The town's hall (plans/world-town.md, phase 5b): its counter opens the Trading Post in the one sheet, and a listing shows in
-     the same sheet with Back to the Trading Post. */
-  {
-    const { ctx, p } = await open({ width: 1440, url: "/town/trading-post/" });
-    await p.waitForSelector(".qworld[data-world-drawn]", { timeout: 30000 }).catch(() => {});
-    await p.waitForFunction(() => document.documentElement.dataset.townReady === "1", null, { timeout: 30000 }).catch(() => {});
-    const arrive = await txt(p, "#town-status");
-    chk(/^Trading Post: the counter\. Door to the green\. Enter goes out\.$/.test(arrive) && await p.evaluate(() => document.documentElement.dataset.townPlace === "trading-post" && /^Trading Post \|/.test(document.title)), "the town's Trading Post opens in its hall, at its door, and says so", arrive);
-    await p.locator(".qworld").focus();
-    await p.keyboard.press("l");
-    const look = (await p.locator("[data-town-pick] .more-menu__item").allTextContents()).map((x) => x.trim());
-    chk(look.length === 2 && look[0] === "Door to the green, beside you" && /^Counter, to the /.test(look[1]), "Look around lists the door and the counter", look.join(" | "));
-    await p.locator('[data-look="counter"]').click();
-    await p.waitForFunction(() => /^Counter\./.test(document.getElementById("town-status").textContent), null, { timeout: 30000 }).catch(() => {});
-    chk(await txt(p, "#town-status") === "Counter. Enter opens the Trading Post.", "walking up to the counter says it opens the Trading Post", await txt(p, "#town-status"));
-    await p.keyboard.press("Enter");
-    await p.waitForSelector("#item-sheet[open] [data-trading-list] .trading-row", { timeout: 15000 }).catch(() => {});
-    const sh = await p.evaluate(() => ({ title: document.getElementById("item-sheet-title").textContent, focus: document.activeElement && document.activeElement.id, rows: document.querySelectorAll("#item-sheet [data-trading-list] .trading-row").length, sheets: document.querySelectorAll("#item-sheet").length, signedIn: !document.querySelector("#item-sheet #account-signed-in").hidden, dialogs: document.querySelectorAll("dialog[open]").length }));
-    chk(sh.title === "Trading Post" && sh.focus === "item-sheet-title" && sh.rows === 4 && sh.sheets === 1 && sh.signedIn && sh.dialogs === 1, "Enter opens the one sheet on the Trading Post, signed in, with the open listings, and no second sheet on the page", JSON.stringify(sh));
-    await p.locator('#item-sheet [data-listing="L1aaaaaaaaaaaaaa"]').click();
-    await p.waitForTimeout(400);
-    const item = await p.evaluate(() => ({ title: document.getElementById("item-sheet-title").textContent, back: !document.querySelector("[data-item-back]").hidden, dialogs: document.querySelectorAll("dialog[open]").length, panel: !document.querySelector("[data-town-panel]").hidden }));
-    chk(item.title === "Field cap" && item.back && item.dialogs === 1 && !item.panel, "a listing shows in the same sheet, with Back", JSON.stringify(item));
-    await p.locator("[data-item-back]").click();
-    const again = await p.evaluate(() => ({ title: document.getElementById("item-sheet-title").textContent, focus: document.activeElement && document.activeElement.dataset.listing }));
-    chk(again.title === "Trading Post" && again.focus === "L1aaaaaaaaaaaaaa", "Back returns to the Trading Post, the focus on the listing", JSON.stringify(again));
-    await p.keyboard.press("Escape");
-    chk(await p.evaluate(() => !document.querySelector("dialog[open]") && document.activeElement.classList.contains("qworld")), "Escape closes the sheet, and the focus returns to the stage");
     await ctx.close();
   }
   for (const [width, theme] of [[390, "light"], [390, "dark"], [1440, "light"], [1440, "dark"]]) {
@@ -447,9 +403,9 @@ if (B && built && API) {
       await p.click("#trading-confirm-yes");
       await p.waitForTimeout(500);
       chk(asked.includes('POST /trade/listings/L1aaaaaaaaaaaaaa/offer {"give":{"coins":40}}'), "and then sends the listing's own terms", asked.slice(-2).join(" | "));
-      chk((await txt(p, "#trading-status")) === "Traded. The Field cap is in your cache.", "the trade is said");
+      chk((await txt(p, "#trading-status")) === "Traded. The Field cap is in your items.", "the trade is said");
       const owned = await p.evaluate(async () => (await import("/assets/js/engine/depot.js")).ownedIds((await import("/assets/js/profiles.js")).getActive()).sort());
-      chk(owned.includes("head-cap"), "and the profile keeps the trade, so Your cache shows it", JSON.stringify(owned));
+      chk(owned.includes("head-cap"), "and the profile keeps the trade, so Your items shows it", JSON.stringify(owned));
     } else {
       await p.keyboard.press("Escape");
     }
@@ -489,10 +445,10 @@ if (B && built && API) {
     st.started = true; st.imported = hoursAgo(72); st.coins = 300;
     st.listings = [{ id: "L5eeeeeeeeeeeeee", item: "q:shelf-brass", serial: null, want: { coins: 80 }, audience: "everyone", at: hoursAgo(3), handle: "BrassKestrel482", rankNo: 4, offered: null }, ...st.listings.slice(0, 1)];
     st.things = [{ key: "q:desk-mug", gotAt: hoursAgo(48), readyAt: "", how: "buy", listed: null }];
-    const { ctx, p, asked } = await open({ state: st, url: "/you/trading-post/#list-q:desk-mug" });
+    const { ctx, p, asked } = await open({ state: st, url: "/you/trades/#list-q:desk-mug" });
     await p.waitForSelector("#trading-new[open]", { timeout: 5000 }).catch(() => {});
     const pre = await p.evaluate(() => { const sel = document.getElementById("trading-new-item"); return { value: sel.value, text: [...sel.options].map((o) => `${o.value}|${o.textContent}`) }; });
-    chk(pre.value === "q:desk-mug" && pre.text.includes("q:desk-mug|Tin mug"), "List on the Trading Post from the sheet (#list-q:desk-mug) opens the new listing with that thing chosen", JSON.stringify(pre));
+    chk(pre.value === "q:desk-mug" && pre.text.includes("q:desk-mug|Tin mug"), "List in Trades from the sheet (#list-q:desk-mug) opens the new listing with that thing chosen", JSON.stringify(pre));
     chk(await p.evaluate(() => [...document.querySelectorAll("#trading-new-want option")].some((o) => o.value === "q:shelf-brass" && o.textContent === "Brass rail shelf") && ![...document.querySelectorAll("#trading-new-want option")].some((o) => /^q:(kind|step|style)-/.test(o.value) || o.value === "q:frame-wood")), "a listing may want a quarters thing, and never a kind, a step or a style");
     await p.check('#trading-new-form input[value="coins"]').catch(() => {});
     await p.fill("#trading-new-coins", "70");
@@ -504,7 +460,7 @@ if (B && built && API) {
     const rows = await p.$$eval("[data-trading-list] .trading-row", (bs) => bs.map((b) => `${b.querySelector(".trading-row__name").textContent}|${b.querySelectorAll(".trading-row__art svg").length}|${(b.querySelector(".depot-grade") || {}).textContent || ""}`));
     chk(rows.length === 2 && rows[0] === "Brass rail shelf|1|Rare", "a listing of a quarters thing shows its name, its drawing and its grade", JSON.stringify(rows));
     await p.selectOption("#trading-slot", "q-furniture");
-    chk((await p.$$("[data-trading-list] .trading-row")).length === 1, "the Quarters group in Slot filters to quarters things (Furniture: one)");
+    chk((await p.$$("[data-trading-list] .trading-row")).length === 1, "the Room group in Slot filters to room things (Furniture: one)");
     await p.selectOption("#trading-slot", "head");
     chk((await p.$$("[data-trading-list] .trading-row")).length === 1, "and Head shows only the gear");
     await p.selectOption("#trading-slot", "all");
@@ -527,7 +483,7 @@ if (B && built && API) {
 {
   const page = read("src/you-trading-post.njk");
   const figs = (page.match(/<dl class="figs"[^>]*>[\s\S]*?<\/dl>/) || [""])[0];
-  chk(/aria-label="Limits on listings"/.test(figs) && (figs.match(/<div><dt>/g) || []).length === 3 && /\{\{ tradingRules\.cap \}\}/.test(figs) && /\{\{ tradingRules\.cooldownHours \}\}/.test(figs) && /\{\{ tradingRules\.holdDays \}\}/.test(figs), "the Trading Post's limits are three figures, from the rules and not typed in");
+  chk(/aria-label="Limits on listings"/.test(figs) && (figs.match(/<div><dt>/g) || []).length === 3 && /\{\{ tradingRules\.cap \}\}/.test(figs) && /\{\{ tradingRules\.cooldownHours \}\}/.test(figs) && /\{\{ tradingRules\.holdDays \}\}/.test(figs), "Trades' limits are three figures, from the rules and not typed in");
   chk(!/Up to \{\{ tradingRules\.cap \}\} at once\./.test(page), "and no longer a sentence under Your listings");
 }
 

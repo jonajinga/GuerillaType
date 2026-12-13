@@ -1,6 +1,6 @@
 <h2 id="proverbs-mode">Proverbs</h2>
 
-Proverbs mode gives you one old English proverb to type, drawn from Thomas Preston's dictionary of 1880. When you finish, the results card says the word Preston files the proverb under.
+Proverbs mode gives you one old English proverb to type, drawn from Thomas Preston's dictionary of 1880. The results card adds nothing of its own, except a note when you showed words.
 
 ### How to open a proverb
 
@@ -16,10 +16,10 @@ Some are left out: proverbs set as rhymes, those the [idioms](/idioms/) already 
 
 ### What the card says about a proverb
 
-Preston gives no meanings, so the card says the word he files the proverb under and, where he explains an old word, what it means. It also names the book.
+Nothing about the proverb itself. The list of proverbs keeps the word Preston files each one under and the book's credit. The card adds one line only when you showed words: it says how many were shown and that the run sets no best.
 
 ### What a proverb run counts for
 
 The rules are your own, so a run is assisted only when an assist of yours is on. See [Assists](/guide/assists/). A proverb run is practice: it is saved, it counts toward your stats, XP and streak, and it is kept as its own mode in your history.
 
-Proverbs keeps a best of its own for each set of rules: your fastest run typed to its end. The card says when a run sets one. It is kept apart from your test bests; [Personal bests](/guide/personal-bests/) tells how those are set.
+Proverbs keeps a best of its own for each set of rules: your fastest run typed to its end. A run with words shown sets none. It is kept apart from your test bests; [Personal bests](/guide/personal-bests/) tells how those are set.

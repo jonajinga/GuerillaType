@@ -193,7 +193,7 @@
 */
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { extname, join, normalize, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
@@ -214,6 +214,19 @@ process.on("unhandledRejection", (err) => {
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(1);
 });
+
+/* The built site stays under Cloudflare Pages' 20,000 files in one
+   deployment (scripts/check-standard-ebooks.mjs, FILE_LIMIT), with a
+   margin. This check came from check-quarters-quick.mjs, which went with
+   the town (plans/back-to-2d.md, release four). It needs no browser. */
+{
+  const SITE_MAX = 19000;
+  const filesIn = (d) => readdirSync(d, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? filesIn(join(d, e.name)) : 1), 0);
+  if (existsSync(join(ROOT, "index.html"))) {
+    const n = filesIn(ROOT);
+    chk(n < SITE_MAX, `the built site has fewer than ${SITE_MAX.toLocaleString("en-US")} files (Cloudflare Pages takes 20,000 in a deployment)`, `${n.toLocaleString("en-US")} files`);
+  } else console.log("  (the built site's file count skipped: there is no _site. Run npm run build to check it.)");
+}
 
 /* Pages that are fine to leave out of the menu, and why. */
 const EXEMPT = {
@@ -362,8 +375,8 @@ for (const w of WIDTHS) {
       }));
       got.titles = got.titles || {};
       got.titles[id.replace("section-panel-", "")] = await page.$$eval("#" + id + " .mc-group__title", (els) => els.map((e) => { const b = e.getBoundingClientRect(); return { text: e.textContent.trim(), x: b.x, y: b.y, w: b.width, h: b.height }; }));
-      /* Measured once the panel has finished unrolling (about 220 ms). */
-      await page.waitForTimeout(400);
+      /* Measured once the panel has finished unrolling (about 350 ms). */
+      await page.waitForTimeout(550);
       got.heights = got.heights || {};
       got.heights[id.replace("section-panel-", "")] = Math.round(await page.$eval("#" + id, (el) => el.getBoundingClientRect().height));
       await page.keyboard.press("Escape");
@@ -414,9 +427,14 @@ for (const w of WIDTHS) {
 }
 
 /* "Make sure the menus accordion down nice and smooth" (the owner,
-   November 28, 2026): a menu unrolls in about 220 ms and rolls back up; with
-   reduced motion it opens and closes at once, with no transition. Measured
-   from the computed style of an open panel. */
+   November 28, 2026): a menu unrolls and rolls back up; with reduced
+   motion it opens and closes at once, with no transition. Measured from
+   the computed style of an open panel. It unrolled in about 220 ms from
+   release 188. The motion plan the owner approved on December 11, 2026
+   (plans/motion.md, "The owner's answers": --t-enter, 350 ms on the
+   spring, for something arriving, a menu named first; and the table of
+   places, header panels open on --t-enter) sets 350 ms, at the same
+   tolerance. */
 {
   const read = async (reduce) => {
     const c = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: reduce ? "reduce" : "no-preference", serviceWorkers: "block" });
@@ -424,7 +442,7 @@ for (const w of WIDTHS) {
     const p = await c.newPage();
     await p.goto(B + "/privacy/", { waitUntil: "load" });
     await p.click("#section-button-practice");
-    await p.waitForTimeout(400);
+    await p.waitForTimeout(550);
     const r = await p.evaluate(() => { const cs = getComputedStyle(document.getElementById("section-panel-practice")); return { dur: cs.transitionDuration, prop: cs.transitionProperty, hiddenAfter: false }; });
     await p.keyboard.press("Escape");
     const hidden = await p.evaluate(() => document.getElementById("section-panel-practice").hidden);
@@ -433,7 +451,7 @@ for (const w of WIDTHS) {
   };
   const on = await read(false), off = await read(true);
   const secs = (d) => d.split(",").map((x) => parseFloat(x) * (x.includes("ms") ? 0.001 : 1));
-  chk(secs(on.dur).some((x) => x >= 0.2 && x <= 0.25) && on.prop.includes("clip-path") && on.hidden, "G. a menu unrolls in about 220 ms and rolls back up (release 188, the owner, November 28, 2026)", JSON.stringify(on));
+  chk(secs(on.dur).some((x) => x >= 0.33 && x <= 0.38) && on.prop.includes("clip-path") && on.hidden, "G. a menu unrolls in about 350 ms and rolls back up (release 188, the owner, November 28, 2026; plans/motion.md, December 11, 2026)", JSON.stringify(on));
   chk((off.prop === "none" || secs(off.dur).every((x) => x < 0.001)) && off.hidden, "G. with reduced motion a menu opens and closes at once, with no transition", JSON.stringify(off));
 }
 const allFirst = (g) => [...g.menu, ...g.header, ...g.tabs, ...g.footer, ...g.logo, ...g.search];
@@ -544,6 +562,18 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     chk(unsent.length === 0, "J. each old group page, with and without its slash, redirects with a 301 to its group on its section's Everything page, /menu/<section>/all/#<group> (You's at /menu/you/#<group>; release 436) (Play's Games to Games itself; Duels, Leaderboards and This week on Compete's, Together on You's since the owner's answer to the menu review, 22 November 2026)", unsent.join(" "));
     chk(!rules.has("/menu/compete") && !rules.has("/menu/compete/") && JSON.stringify(rules.get("/menu/play")) === JSON.stringify(["/games/", "301"]) && JSON.stringify(rules.get("/menu/play/")) === JSON.stringify(["/games/", "301"]),
       "J. /menu/compete/ is a page with no rule of its own, and /menu/play, with and without its slash, redirects with a 301 to Games (release 375)", JSON.stringify([rules.get("/menu/play"), rules.get("/menu/play/")]));
+    /* The four places have plain names (the owner, December 11, 2026):
+       each old address, with and without its slash, opens the new page
+       with a 301, and the town's addresses go to the new ones (302). */
+    {
+      const all = new Map([...redirects.matchAll(/^(\/\S+)\s+(\S+)\s+(\d{3})\s*$/gm)].map((m) => [m[1], [m[2], m[3]]]));
+      const MOVE = { depot: "shop", cache: "items", "trading-post": "trades", quarters: "room" };
+      const bad = Object.entries(MOVE).flatMap(([from, to]) => [`/you/${from}`, `/you/${from}/`].filter((f) => JSON.stringify(all.get(f)) !== JSON.stringify([`/you/${to}/`, "301"])));
+      chk(bad.length === 0, "J. /you/depot, /you/cache, /you/trading-post and /you/quarters, with and without their slash, redirect with a 301 to /you/shop/, /you/items/, /you/trades/ and /you/room/", bad.join(" "));
+      const town = { "/town/depot": "/you/shop/?p=1", "/town/cache": "/you/items/?p=1", "/town/trading-post": "/you/trades/?p=1", "/town/central": "/you/missions/?p=1", "/town": "/you/room/", "/town/*": "/you/room/" };
+      const unmoved = Object.entries(town).flatMap(([from, to]) => (from.endsWith("*") ? [from] : [from, from + "/"]).filter((f) => JSON.stringify(all.get(f)) !== JSON.stringify([to, "302"])));
+      chk(unmoved.length === 0, "J. every address under /town/ goes with a 302 to a page that is built now (the Shop, Your items, Trades, Missions or Your room)", unmoved.join(" "));
+    }
     const ids = secPages.flatMap((s) => s.page.groups.map((g) => [s.id, g.id]));
     /* Release 185 adds Practice's Endless runs, Numbers, Quizzes and
        Words and sayings: new groups, with no old page to redirect. So
@@ -684,7 +714,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   const menuWords = (m) => {
     const pn = m.section.page.panel, q = pn.quick;
     return [
-      ...(pn.first ? [pn.first.label, ...(pn.first.id === "mission" ? ["0/N tasks done"] : [])] : []),
+      ...(pn.first ? [pn.first.label, ...(pn.first.id === "mission" ? ["0/N tasks done"] : []), ...(pn.first.id === "today" ? ["0/N picks typed"] : [])] : []),
       ...(q && q.title ? [q.title] : []),
       ...(q ? q.rows.flatMap((r) => [r.label, ...r.chips.filter((c) => !c[3]).map((c) => c[0])]) : []),
       ...(q && q.join ? ["Sign in to get ranked"] : []),
@@ -835,7 +865,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
         if (twice.length) bad.repeat.push(`${where}: ${twice.join(" ")}`);
         if (got.menuSmall.length) bad.rowSize.push(`${where}: under 44 px: ${got.menuSmall.join(", ")}`);
         const allowed = [m.title, ...menuWords(m)].join(" ");
-        const words = got.words.replace(/\b0\/\d+ tasks done/, "0/N tasks done").trim();
+        const words = got.words.replace(/\b0\/\d+ tasks done/, "0/N tasks done").replace(/\b0\/\d+ picks typed/, "0/N picks typed").trim();
         if (words !== allowed) bad.words.push(`${where}: "${got.words.slice(0, 200)}" wanted "${allowed.slice(0, 200)}"`);
         if (got.back || got.find) bad.back.push(`${where}: a way back or a find field on a section's page`);
         if (size.name === "390x844") fitReport.push({ href: m.href, scroll: got.scroll, rowEnds: a ? Math.round(a.bottom) : 0, barTop: Math.round(got.barTop) });
@@ -1401,7 +1431,7 @@ const ROWS = [
      group from 23 November 2026, You's Gear group since release 188 (the
      owner, November 28, 2026), and The Cache is Your cache; Your
      quarters beside them (plans/quarters.md, Q1). */
-  ["you", "Gear", site.accounts.enabled ? ["Supply Depot", "Your cache", "Your quarters", "Trading Post"] : ["Supply Depot", "Your cache", "Your quarters"]],
+  ["you", "Gear", site.accounts.enabled ? ["Shop", "Your items", "Your room", "Trades"] : ["Shop", "Your items", "Your room"]],
   ...(site.accounts.enabled ? [["you", "Account", ["Account", "Settings"]]] : []),
 ];
 const wrongRows = ROWS.filter(([sec, grp, want]) => JSON.stringify(rowsOf(sec, grp)) !== JSON.stringify(want)).map(([sec, grp]) => `${sec}/${grp}: ${rowsOf(sec, grp).join(", ")}`);
@@ -1565,7 +1595,7 @@ chk(WIDTHS.filter((x) => x.how === "panels").every((w) => Object.entries(firstBy
    footer", "I'm good with it just there"). */
 /* The Assembly first (the owner, 22 November 2026: "positioned so
    people actually use it"); it is a row of You's too. */
-const FOOTER = [["Feedback", "/board/"], ["What's new", "/changelog/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ...(site.accounts.enabled ? [["Everyone's totals", "/totals/"]] : []), ["Terrain", "/sitemap/"]];
+const FOOTER = [["Feedback", "/board/"], ["What's new", "/changelog/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ...(site.accounts.enabled ? [["Site stats", "/totals/"]] : []), ["Sitemap", "/sitemap/"]];
 const footShown = nav.footer.filter((i) => !i.menuOnly);
 /* The footer is a directory since the Apple way (plans/apple-sitewide.md,
    phase 8): five groups, the last of them The site, which is the
@@ -1580,7 +1610,7 @@ chk(dir.every((g) => g.id === "site" || g.items.every((i) => panelItems.some((x)
   "G. every link of the footer's directory but The site's is a link the menus hold", "");
 chk(JSON.stringify(footShown.map((i) => [i.label, i.href])) === JSON.stringify(FOOTER)
   && nav.footer.some((i) => i.menuOnly && i.href === "/guide/"),
-  `G. the footer is Feedback, What's new, Contact, Privacy${site.accounts.enabled ? ", Everyone's totals" : ""} and Terrain (N.3; the owner's names of 22 November 2026), and the guide in the phone menu only`, nav.footer.map((i) => i.label).join(", "));
+  `G. the footer is Feedback, What's new, Contact, Privacy${site.accounts.enabled ? ", Site stats" : ""} and Sitemap (N.3; the owner's names of 22 November and December 12, 2026), and the guide in the phone menu only`, nav.footer.map((i) => i.label).join(", "));
 /* Terms and License, off the footer since N.3: on the site map and in
    a line at the foot of the privacy page, both one footer click away. */
 {
@@ -1753,7 +1783,6 @@ console.log("\n## K. One name, one way back");
     "/leaderboards/games/": "a kind of board: back to the boards",
     "/dialogue/": "listed under Practice too, it is the Library's: back to the Library",
     "/site-book/": "the season's book opens as a book does",
-    "/you/quarters/": "the room fills the window since release 374: Leave, at its top left, goes back to You",
   };
   /* A title that is not the link's label, and why. */
   const OWN_TITLE = {

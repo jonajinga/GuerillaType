@@ -30,7 +30,7 @@ Four rows hold the free choices, which every build can use:
 - **Switches**: how a key goes down, {{ keyboardsGuide.feels }}, and how deep, {{ keyboardsGuide.depths }}.
 - **Lights**: see [Keyboard lights](/guide/keyboard-lights/).
 
-Under **Parts**, a build can also wear {{ keyboardsGuide.partNames }}. Each is a choice among the site's own, which are free, and the parts you own from the [Supply Depot](/guide/supply-depot/). A part you do not own is listed with its grade, its price and a link to the Depot, and cannot be chosen until it is yours. If you sell a part, your builds go back to the site's own until you have it again.
+Under **Parts**, a build can also wear {{ keyboardsGuide.partNames }}. Each is a choice among the site's own, which are free, and the parts you own from the [Shop](/guide/supply-depot/). A part you do not own is listed with its grade, its price and a link to the Shop, and cannot be chosen until it is yours. If you sell a part, your builds go back to the site's own until you have it again.
 
 ### Which choice wins
 

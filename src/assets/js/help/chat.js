@@ -26,7 +26,7 @@ const CONV = "gt:help:chat-id";
 const HANDOVER = "gt:help:handover";
 const BACKOFF = [1000, 2000, 5000, 10000, 30000];
 
-let root = null, head = null, log = null, status = null, note = null, form = null, input = null, sendBtn = null, away = null, endedBox = null, del = null, announce = null;
+let root = null, head = null, greet = null, log = null, status = null, note = null, form = null, input = null, sendBtn = null, away = null, endedBox = null, del = null, announce = null;
 let ws = null, wanted = false, tries = 0, retry = 0, ping = 0, lost = false;
 let founder = null, ended = null, blocked = false, messages = [], pendingGuide = null, sent = 0, waiting = null;
 
@@ -129,6 +129,19 @@ function paint() {
       again.type = "button";
       again.addEventListener("click", () => { setConv(""); ended = null; messages = []; log.replaceChildren(); paint(); connect(); input.focus(); });
       endedBox.append(again);
+    }
+  }
+  greet.hidden = blocked || !!ended || messages.length > 0;
+  if (!greet.hidden) {
+    const lines = founder
+      ? ["I'm online now. Write to me here, and I'll answer as soon as I can.", "You can also reach me any time through the contact form, which goes to my inbox. I read and answer every message."]
+      : ["I'm away right now, but you can still reach me.", "Send your message to my inbox, and I'll answer it there. I read and answer every message."];
+    greet.replaceChildren(...lines.map((t) => el("p", "help-founder__line", t)));
+    if (founder) {
+      const p2 = greet.lastChild;
+      const a = el("a", "", "contact form");
+      a.href = "/contact/?about=question";
+      p2.replaceChildren("You can also reach me any time through the ", a, ", which goes to my inbox. I read and answer every message.");
     }
   }
   del.hidden = !convId() || blocked;
@@ -258,6 +271,10 @@ async function removeConversation() {
 function build(panel) {
   root = el("div", "help-chat");
   head = el("p", "help-founder");
+  /* A word from the founder, in the owner's own voice (December 12,
+     2026: "make this more personal from me"), saying whether I am here
+     and that the inbox always reaches me. */
+  greet = el("div", "help-founder__greet");
   log = el("ol", "help-chat__log");
   log.setAttribute("aria-label", "Conversation with the founder");
   log.setAttribute("aria-live", "polite");
@@ -300,7 +317,7 @@ function build(panel) {
   /* As the Guide tab (help/panel.js): the conversation scrolls, and the
      box, or the way to the inbox, stays pinned at the sheet's foot. */
   scroller = el("div", "help-panel__scroll");
-  scroller.append(head, log, endedBox, status, del, announce);
+  scroller.append(head, greet, log, endedBox, status, del, announce);
   const foot = el("div", "help-panel__foot");
   foot.append(waiting, form, away);
   root.append(scroller, foot);

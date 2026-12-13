@@ -985,7 +985,7 @@ const LOOK = {
       controls: {
         "pref-helpButton": {
           label: "Ask the guide button",
-          hint: "The round button with the gorilla at the bottom right of every page. It opens a box where you can ask how something on this site works, and get a short answer with links to the pages it came from. Off, the button is gone. On by default.",
+          hint: "The question mark in the header of every page. It opens a box where you can ask how something on this site works, and get a short answer with links to the pages it came from. Off, the button is gone. On by default.",
           guide: "ask-the-guide",
           oldNames: [],
           accountsOnly: true,
@@ -2222,6 +2222,15 @@ const PRIVACY = {
         "pref-countPassages": {
           label: "Count passages",
           hint: "On, this device counts a passage of a book on this site once when you highlight it or type it to the end, for the popular passages in a book's details. It sends the book and the passage's number, never a name, an account or any text. It sends nothing while Count my visits is off. On by default, and kept on this device only.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
+        /* Release 433 (plans/coach.md, section 5): the coach's field on
+           the Coach page, in the build with accounts. */
+        "pref-askCoach": {
+          label: "Ask the coach",
+          hint: "A field at the foot of the Coach page where you can ask about your own stats. Pressing Ask sends your question, the last few turns in that tab and a summary of your stats to the account service, which passes them to the model provider that answers Ask the guide. The summary is shown first, and no word of your texts is in it. Off, the field is gone and nothing is sent. On by default.",
           guide: "privacy-settings",
           oldNames: [],
           accountsOnly: true,

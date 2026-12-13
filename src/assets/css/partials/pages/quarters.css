@@ -16,10 +16,6 @@
 .quarters-list,.quarters-page > .you-notice{max-width:34rem;margin-inline:auto}
 .qscene{margin:0 0 var(--space-5)}
 .qscene__stage{position:relative;width:100%;aspect-ratio:8/5;border-radius:var(--radius);overflow:hidden;background:var(--bg-1);isolation:isolate}
-/* inside on a narrow screen, the room you walk in is taller than wide, and its camera follows the gorilla (world/room-page.js) */
-@media (max-width:699px){.qscene[data-view="inside"] .qscene__stage{aspect-ratio:3/4}}
-/* the stage changes shape at once, never by a transition (the site's reduced-motion rule shortens transitions to .01ms, which still runs one) */
-.qscene__stage{transition-property:none}
 .qscene__view{position:absolute;inset:0;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
 .qscene__view:focus{outline:none}
 .qscene__art{position:absolute;inset:0;line-height:0}
@@ -27,7 +23,7 @@
    at the foot of the scene's picture while the scene shows. */
 .qscene__stage > .qscene__toast{position:absolute;bottom:var(--space-3);max-width:min(440px, calc(100% - 2rem))}
 .qscene__art svg{display:block;width:100%;height:100%}
-.qscene__spots{position:absolute;inset:0;pointer-events:none}.qscene__spots>*{pointer-events:auto}
+.qscene__spots{position:absolute;inset:0}
 .qscene.is-moving{pointer-events:none}
 /* A spot: the place's whole box, at least 44 px each way, with a dot at
    its middle so a touch screen shows where to press, and its name as a
@@ -140,7 +136,7 @@
 .u-qview.quarters-room__art{max-width:none;aspect-ratio:auto;border-radius:0}
 .u-qview svg{display:block;width:100%;height:100%}
 .u-quarters[data-view="outside"] .u-qview--inside,.u-quarters[data-view="inside"] .u-qview--outside{opacity:0;visibility:hidden}
-@media (prefers-reduced-motion:no-preference){.u-qview{transition:opacity var(--t-slow, 400ms) var(--ease, ease-out),visibility 0s linear var(--t-slow, 400ms)}.u-quarters[data-view="outside"] .u-qview--outside,.u-quarters[data-view="inside"] .u-qview--inside{transition:opacity var(--t-slow, 400ms) var(--ease, ease-out),visibility 0s}}
+@media (prefers-reduced-motion:no-preference){.u-qview{transition:opacity var(--t-enter) var(--ease),visibility 0s linear var(--t-enter)}.u-quarters[data-view="outside"] .u-qview--outside,.u-quarters[data-view="inside"] .u-qview--inside{transition:opacity var(--t-enter) var(--ease),visibility 0s}}
 /* The door: a place to press over the way in, with nothing drawn on it. */
 .u-qdoor{position:absolute;left:var(--x);top:var(--y);width:max(44px, var(--w));height:max(44px, var(--h));transform:translate(-50%,-50%);border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .u-qbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-3);width:100%}

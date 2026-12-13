@@ -26,6 +26,8 @@ import { askGuide } from "../net/help-api.js";
 import { icon } from "../util/icons.js";
 import { FAQ } from "./faq.js";
 import { currentFounder, panelOpened, panelClosed, guideReady } from "./presence.js";
+import { aboutOwnStats } from "./coach-handover.js";
+import { getActive } from "../profiles.js";
 
 const CHAT = "gt:help:chat";
 const HANDOVER = "gt:help:handover";
@@ -192,6 +194,22 @@ function turnNode(turn) {
     }
     li.append(ul);
   }
+  /* A question about your own stats goes to the coach, which answers it from
+     them; the guide never sees them (help/coach-handover.js). Not while the
+     coach's switch is off. */
+  const prefs = (getActive() || {}).preferences || {};
+  /* A common question has its answer already, so it is not handed on. */
+  if (turn.q && !turn.common && aboutOwnStats(turn.q) && prefs.askCoach !== false) {
+    li.append(el("p", "help-panel__note", "The coach answers that from your stats."));
+    const ul = el("ul", "help-panel__sources");
+    const a = el("a", null, "Ask the coach");
+    a.href = "/coach/#ask";
+    a.addEventListener("click", () => { try { sessionStorage.setItem("gt:coach:draft", turn.q.slice(0, 500)); } catch {} });
+    const item = el("li");
+    item.append(a);
+    ul.append(item);
+    li.append(ul);
+  }
   if (!turn.found) {
     const b = el("button", "btn btn--small help-panel__hand", "Ask the founder");
     b.type = "button";
@@ -284,10 +302,11 @@ function build() {
   faq = el("ul", "help-panel__faq");
   faq.setAttribute("aria-label", "Common questions");
   for (const f of FAQ) {
-    const a = el("a", null, f.q);
-    a.href = f.url;
+    const b = el("button", "help-panel__faq-q", f.q);
+    b.type = "button";
+    b.addEventListener("click", () => answerCommon(f));
     const item = el("li");
-    item.append(a);
+    item.append(b);
     faq.append(item);
   }
   /* Read the guide (the owner, December 11, 2026: "There's no simple way
@@ -319,7 +338,30 @@ function build() {
   });
   document.body.append(dialog);
   for (const t of readChat()) log.append(turnNode(t));
-  faq.hidden = log.children.length > 0;
+  faq.hidden = readChat().some((t) => !t.common);
+}
+
+/* A common question (help/faq.js) answers at once, from the page itself:
+   its question and its fixed answer join the questions and answers like
+   any other, with the article's link under them, and no request is made.
+   The list stays where it is, so nothing above the answer moves; it goes
+   only when a question is typed. A question pressed again shows the
+   answer it already has. */
+function answerCommon(f) {
+  const turns = readChat();
+  let at = turns.findIndex((t) => t.common && t.q === f.q);
+  if (at < 0) {
+    const turn = { q: f.q, a: f.a, found: true, common: true, sources: [{ url: f.url, title: f.title, heading: f.heading || "" }] };
+    writeChat([...turns, turn]);
+    log.append(turnNode(turn));
+    at = log.children.length - 1;
+  } else {
+    /* The kept list may have dropped older turns: find it among what is shown. */
+    at = [...log.children].findIndex((li) => { const q = li.querySelector(".help-panel__q"); return q && q.textContent === f.q; });
+  }
+  status.textContent = "";
+  const node = log.children[at] || log.lastElementChild;
+  if (node) revealIn(scroller, node);
 }
 
 async function send() {

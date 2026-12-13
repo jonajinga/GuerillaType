@@ -9,6 +9,6 @@ wireOpens();
 
 const el = document.querySelector("[data-depot]");
 if (el) {
-  const p = mount(el, { compact: false, hash: location.hash });
+  const p = mount(el, { hash: location.hash });
   window.addEventListener("hashchange", () => p.api && p.api.openHash(location.hash));
 }

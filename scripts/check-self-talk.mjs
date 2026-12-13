@@ -131,7 +131,7 @@ if (!fs.existsSync(path.join(SITE, "self-talk", "index.html"))) {
      main places and a last row, Everything in the Library, to the page
      that lists every link of it, self-talk among them. */
   const nav = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
-  const all = fs.readFileSync(path.join(SITE, "menu", "library", "index.html"), "utf8");
+  const all = fs.readFileSync(path.join(SITE, "menu", "library", "all", "index.html"), "utf8");
   chk(/href="?\/menu\/library\/"?/.test(nav) && /href="?\/self-talk\/"?/.test(all), "the Library's menu links Everything in the Library, which links self-talk");
 }
 

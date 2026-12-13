@@ -101,16 +101,89 @@
   .places__group .places__title{margin:0 0 var(--space-1);line-height:1.4}
 }
 
-/* Today (src/today.njk): the day's pick and its length, a line each
-   under its kind, each holding its room before assets/js/today.js
-   fills it, so filling them moves nothing. A title of a work is in
-   italics (plans/copy.md). */
-.today-page__line{min-height:1.35em;overflow-wrap:anywhere}
+/* Today (src/today.njk; plans/todays-picks.md): every row of the day's
+   set has one shape. Its first line is the kind's icon, the kind, and
+   at its end the typing time; under it the pick, its title and author,
+   which wrap where they must; then its reason, one line. The pick and
+   the reason run the row's whole width, under the time, so a name has
+   room and a reason never wraps. The row is a grid, and the label's
+   own box is taken out (display:contents) so its lines are the grid's.
+
+   A row keeps its room before assets/js/today.js fills it, so filling
+   it moves nothing: the kind's line, two lines for the pick, and one
+   for the reason. A name of one line leaves its spare room under the
+   reason, not between the lines. A short text is named by its own
+   words, and the data deals only texts whose words fit two lines at
+   390 px (dailyPicks.js; check-today measures every one). The title of
+   a book is in italics (plans/copy.md). */
+.today-pick{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:auto auto 1fr;gap:0 var(--space-3);align-items:start;padding-top:10px;padding-bottom:10px}
+.today-pick[data-today-slot]{min-height:calc(20px + 1.5rem + 3 * 1.35 * var(--fs-200) + 4px)}
+/* On a wider screen a name is one line, so the row keeps one. */
+@media (min-width:40rem){.today-pick[data-today-slot]{min-height:calc(20px + 1.5rem + 2 * 1.35 * var(--fs-200) + 4px)}}
+.today-pick > .glist__icon{grid-column:1;grid-row:1;align-self:center}
+.today-pick > .glist__label{display:contents}
+.today-pick__kind{grid-column:2;grid-row:1;min-width:0;line-height:1.5}
+.today-pick > .today-page__time{grid-column:3;grid-row:1;margin-left:0;line-height:1.5}
+.today-pick > .glist__chevron{grid-column:4;grid-row:1 / -1;align-self:center}
+.today-pick .today-page__line{grid-column:2 / 4;grid-row:2;min-width:0;overflow-wrap:anywhere}
+.today-pick .today-page__why{grid-column:2 / 4;grid-row:3;min-width:0}
 .today-page__line cite{font-style:italic}
-/* The "On this day" line is a date, a speech and its speaker, which wraps
-   onto a second line on most days (words are never cut, so it wraps): its
-   room is kept for two lines, so the list does not grow when it is filled. */
-#today-onthisday [data-today-pick]{min-height:2.7em}
+/* A typed row (today/marks.js): a check where the chevron was, and the
+   speed of its run where the time was. The next pick to type carries a
+   rule at its left edge. */
+.today-pick[data-typed] > .glist__chevron{color:var(--fg-1)}
+.today-pick[data-next]{box-shadow:inset 3px 0 0 var(--fg-0)}
+/* The date and, at the right, the count of the set typed, "2/6". */
+.today-page__head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);margin:0 0 var(--space-3)}
+.today-page__head .today-page__date{margin:0}
+/* The day filling: a slim bar under the line, in the room the line's
+   margin already keeps, so nothing moves when it appears. */
+.today-page__head{position:relative}
+.today-page__head.is-begun::before,.today-page__head.is-begun::after{content:"";position:absolute;left:0;bottom:-7px;height:3px;border-radius:999px}
+.today-page__head.is-begun::before{right:0;background:color-mix(in oklab, var(--fg-0) 10%, transparent)}
+.today-page__head.is-begun::after{width:var(--p,0%);background:var(--fg-0)}
+.today-page__head.is-done::after{background:var(--good)}
+@media (forced-colors:active){.today-page__head.is-begun::before{background:Canvas;outline:1px solid CanvasText}.today-page__head.is-begun::after{background:CanvasText}}
+.today-page__count{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4;color:var(--fg-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* The button's room is kept before the script shows it. Share today
+   stands beside it once a pick is typed. */
+.today-page__start{display:flex;flex-wrap:wrap;gap:var(--space-2);min-height:var(--tap-target);margin:0 0 var(--space-4)}
+.today-page__start .btn{margin:0}
+.today-page__start .btn[hidden]{display:none}
+/* The week (T4): a ring for each of the last seven days, filled by the
+   share of that day's set typed. Each ring is a target of 44 px; the
+   day shown stands on a disc. Under the list on a phone, with its
+   room kept before the script draws it. */
+.today-week{display:flex;gap:var(--space-1);min-height:var(--tap-target);margin:var(--space-4) 0 0}
+.today-week[hidden]{display:flex;visibility:hidden}
+.today-week__day{display:inline-flex;align-items:center;justify-content:center;width:var(--tap-target);height:var(--tap-target);border-radius:50%;color:var(--fg-0)}
+.today-week__day:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.today-week__track{stroke:var(--sep)}
+.today-week__fill{stroke:currentColor}
+.today-week__day[aria-current]{background:var(--bg-2)}
+@media (hover:hover){.today-week__day:hover{background:var(--bg-2)}}
+/* With everyone (T5; accounts only): a group of its own under the day's
+   set and the week. */
+.today-everyone{margin-top:var(--space-6)}
+@media (min-width:64rem){.today-everyone{max-width:calc(100% - 19rem - var(--space-6))}}
+/* How the next pick opens, in the reading face: on a wide screen only,
+   where there is a second column for it. */
+.today-open{display:none}
+@media (min-width:64rem){
+  .today-page{--page-col:60rem}
+  .today-page__body{display:grid;grid-template-columns:minmax(0,1fr) 19rem;grid-template-rows:auto auto 1fr;column-gap:var(--space-6);align-items:start}
+  .today-page__list{grid-column:1;grid-row:1 / -1}
+  .today-page__start{grid-column:2;grid-row:2}
+  .today-open{display:block;grid-column:2;grid-row:1;margin:0 0 var(--space-4);padding:0;border:0;font-family:var(--font-reading);font-size:var(--fs-400);line-height:1.5;color:var(--fg-0);white-space:pre-line;overflow-wrap:anywhere}
+  .today-open[hidden]{display:none}
+  .today-week{grid-column:2;grid-row:3;margin-top:0}
+}
+/* The typing time is one piece, "9 min": it keeps its own room beside a
+   line that wraps and never breaks (plans/todays-picks.md, fault 2). */
+.today-page__time{flex:none;max-width:none;white-space:nowrap}
+/* The reader's date under the title, its room kept before today.js
+   writes it. */
+.today-page__date{min-height:1.4em;margin:0 0 var(--space-4);font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4;color:var(--fg-2)}
 
 /* A shared collection (src/collections-shared.njk; release 44): the
    site's name for the list under "A shared collection", Save and Type in

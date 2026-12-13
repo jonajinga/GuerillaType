@@ -1,7 +1,7 @@
 /* Paragraphs back out of text whose line breaks were made by something
    other than its writer.
 
-   Three sources reach /custom/ with the wrong line breaks:
+   Three sources reach /texts/add/ with the wrong line breaks:
 
      - A PDF viewer, or a plain-text book wrapped at 70 columns: every
        line ends where the page or the file wrapped it, and a word

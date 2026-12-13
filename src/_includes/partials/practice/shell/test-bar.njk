@@ -392,7 +392,10 @@
       <button type="button" class="test-bar__btn test-bar__long" id="tt-skip-sentence" data-long-text-action="skip-sentence" aria-label="Skip sentence" aria-keyshortcuts="Shift+Enter" data-tip="Skip sentence">{% inlineSvg "step-forward" %}</button>
       <button type="button" class="test-bar__btn test-bar__long" id="tt-skip-para" data-long-text-action="skip-paragraph" aria-label="Skip paragraph" aria-keyshortcuts="Control+Enter Meta+Enter" data-tip="Skip paragraph">{% inlineSvg "fast-forward" %}</button>
       </span>
-      <button type="button" class="test-bar__btn test-bar__read" id="tt-read-btn" aria-pressed="false" aria-controls="tt-read" data-tip="Read">{% inlineSvg "book-open-text" %}<span class="test-bar__read-word">Read</span></button>
+      {#- A press before practice-boot.js listens (the head draws the text
+          and shows this button first) is kept, and Read opens once the
+          text is set up (release 460). Before, that press did nothing. -#}
+      <button type="button" class="test-bar__btn test-bar__read" id="tt-read-btn" aria-pressed="false" aria-controls="tt-read" data-tip="Read" onclick="window.ttReadReady || (window.ttReadAsked = true)">{% inlineSvg "book-open-text" %}<span class="test-bar__read-word">Read</span></button>
       {#- Restart. On a phone only once typing begins (release 80, H.1):
           before a run there is nothing to restart, and a new text is
           one tap on the mode. -#}

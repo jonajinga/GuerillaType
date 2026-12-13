@@ -45,4 +45,4 @@ Hover or focus a card, a mark or a line to see what it asks for and the day you 
 
 ### Where else they show
 
-Your achievements stand on the trophy shelf in your [quarters](/guide/your-quarters/).{% if site.accounts.enabled %} Your public page lists how many you have, and your friends see yours from the last 14 days under **What friends did**, while Show my achievements and Share with friends are on.{% endif %}
+Your achievements stand on the trophy shelf in your [room](/guide/your-quarters/).{% if site.accounts.enabled %} Your public page lists how many you have, and your friends see yours from the last 14 days under **What friends did**, while Show my achievements and Share with friends are on.{% endif %}

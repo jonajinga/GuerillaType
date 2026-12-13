@@ -23,7 +23,7 @@ Under **More**, **A picture or a book cover** opens every background picture and
 
 ### Gear on your picture
 
-Under **More**, **Gear** opens [your cache](/guide/your-cache/), where you put on what you own and take it off again. What you wear shows on your picture wherever it is drawn large. [GuerillaCoin](/guide/guerillacoin/) and the [Supply Depot](/guide/supply-depot/) explain where gear comes from.
+Under **More**, **Gear** opens [your items](/guide/your-cache/), where you put on what you own and take it off again. What you wear shows on your picture wherever it is drawn large. [GuerillaCoin](/guide/guerillacoin/) and the [Shop](/guide/supply-depot/) explain where gear comes from.
 
 ### Who sees your picture
 

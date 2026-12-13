@@ -265,8 +265,6 @@
     "tags-presets-and-favorites": "tags-pins-and-favorites",
     "notifications": "your-notifications",
     "people-like-you": "people-like-you-in-stats",
-    "site-totals": "everyones-totals",
-    "strength-in-numbers": "everyones-totals",
     "keys-at-a-glance-and-per-finger-errors": "fingers-in-stats",
     "new-to-touch-typing": "where-to-start",
     "about": "who-it-is-for",
@@ -275,6 +273,11 @@
     "games-and-achievements": "achievements",
     "ribbons": "ribbons-and-medals",
     "idioms-and-poems": "idioms",
-    "quotes-idioms-parables-and-poems": "quotes"
+    "quotes-idioms-parables-and-poems": "quotes",
+    "idioms-and-poems": "quotes-idioms-parables-and-poems",
+    "site-totals": "site-stats",
+    "strength-in-numbers": "site-stats",
+    "everyones-totals": "site-stats",
+    "keys-at-a-glance-and-per-finger-errors": "fingers-in-stats"
   }
 }

@@ -4,4 +4,4 @@
 import { mount } from "../panels/missions.js";
 
 const el = document.querySelector("[data-missions]");
-if (el) mount(el, { compact: false });
+if (el) mount(el);

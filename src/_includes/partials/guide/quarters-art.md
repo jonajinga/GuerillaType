@@ -1,6 +1,6 @@
-## Art in your quarters
+<h2 id="quarters-art">Art in your room</h2>
 
-From the Hut, your quarters have a place for art on the wall under your picture. You choose pictures from the site's own backgrounds, put them in a frame, and say how often they change.
+From the Hut, your room has a place for art on the wall under your picture. You choose pictures from the site's own backgrounds, put them in a frame, and say how often they change.
 
 ### Choosing the pictures
 
@@ -8,7 +8,7 @@ Press the Art place to open **Art**. The pictures the site already has fill a ga
 
 ### The frame
 
-**Frame**, at the top of the sheet, opens the frames. The {{ quartersGuide.art.free }} is yours from the start, and the [Supply Depot](/guide/supply-depot/) sells {{ quartersFrames.line }}. A frame you buy sells back at half its price.
+**Frame**, at the top of the sheet, opens the frames. The {{ quartersGuide.art.free }} is yours from the start, and the [Shop](/guide/supply-depot/) sells {{ quartersFrames.line }}. A frame you buy sells back at half its price.
 
 ### How often the art changes
 
@@ -16,6 +16,6 @@ Press the Art place to open **Art**. The pictures the site already has fill a ga
 
 {% if site.accounts.enabled %}### Who sees the art
 
-Your public page shows the picture that is up when someone visits, while Show my quarters is on.
+Your public page shows the picture that is up when someone visits, while Show my room is on.
 
-{% endif %}[Your quarters](/guide/your-quarters/) lists the other places in the room.
+{% endif %}[Your room](/guide/your-quarters/) lists the other places in the room.

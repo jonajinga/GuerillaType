@@ -36,3 +36,12 @@ html[data-course-latin="no"] [data-learn-view="course"] > :not(.course-latin){di
 .train-key--focus{border:3px solid var(--fg-0)}
 @media (max-width:600px){.train-key{height:2.25rem}.train-key__pct{display:none}.train-map{min-height:calc(4 * 2.25rem + 12px)}}
 
+
+/* Training's line (the owner, December 12, 2026): the count in bold over
+   a slim bar, and the focus letter drawn as its key on the map below. */
+.train-fig{font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
+.train-focus{display:inline-block;min-width:1.6em;padding:0 .35em;border:2px solid var(--fg-0);border-radius:var(--radius-sm);font-family:var(--font-mono);font-weight:var(--fw-medium);line-height:1.35;text-align:center;color:var(--fg-0)}
+.train-bar{display:block;height:4px;margin-top:var(--space-2);border-radius:999px;background:color-mix(in oklab, var(--fg-0) 10%, transparent);overflow:hidden}
+.train-bar::after{content:"";display:block;width:var(--p,0%);height:100%;border-radius:inherit;background:var(--fg-0)}
+.train-bar[data-met]::after{background:var(--good)}
+@media (forced-colors:active){.train-bar{background:Canvas;border:1px solid CanvasText}.train-bar::after,.train-bar[data-met]::after{background:CanvasText}}

@@ -1,6 +1,6 @@
 <h2 id="your-word-lists">Your word lists</h2>
 
-**Your word lists**, on the [your texts page](/custom/), makes a list of your own words or phrases to type in a time test or a word test, like any of the site's word lists.
+**Your word lists**, the **Word lists** view of the [your texts page](/texts/#word-lists), makes a list of your own words or phrases to type in a time test or a word test, like any of the site's word lists.
 
 ### Making a list
 

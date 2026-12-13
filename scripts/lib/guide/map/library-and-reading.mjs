@@ -221,25 +221,25 @@ export default {
     { title: "Your own", articles: [
       {
         slug: "your-texts", title: "Your texts",
-        summary: "How to add a text of your own, type it by segment or chapter, use it as a word list, and where it is kept.",
+        summary: "How to add a text of your own, type it by segment or chapter from the list of your texts, use it as a word list, and where it is kept.",
         asks: ["type my own text", "paste a text", "upload a book", "save a text", "type a chapter of my own", "use my text as a word list", "delete my text", "how long can my text be"],
-        covers: ["mode:custom", "page:/custom/"],
+        covers: ["mode:custom", "page:/texts/", "page:/texts/add/"],
         also: ["files-you-can-bring-in", "your-word-lists", "your-own-lessons", "privacy", "collections"],
-        open: [{ label: "Open Your texts", href: "/custom/" }],
+        open: [{ label: "Open Your texts", href: "/texts/" }, { label: "Add a text", href: "/texts/add/" }],
       },
       {
         slug: "files-you-can-bring-in", title: "Files you can bring in",
         summary: "The kinds of file the page reads, what it changes before you type, how it finds chapters, and how it treats scans and PDFs.",
         asks: ["epub", "docx", "pdf", "import a file", "scanned pdf", "paste from word", "drop a file", "what changes when I add a text"],
         also: ["your-texts", "your-word-lists", "library"],
-        open: [{ label: "Open Your texts", href: "/custom/" }],
+        open: [{ label: "Add a text", href: "/texts/add/" }],
       },
       {
         slug: "your-word-lists", title: "Your word lists",
         summary: "How to make a list of your own words or phrases, choose its order, type it, and what it keeps.",
         asks: ["make a word list", "my own words", "phrases to type", "vocabulary list", "word list from a file", "order of words in a test", "delete a word list"],
         also: ["your-texts", "word-lists", "time-test", "words-test"],
-        open: [{ label: "Open Your texts", href: "/custom/" }],
+        open: [{ label: "Open your word lists", href: "/texts/#word-lists" }],
       },
       {
         slug: "collections", title: "Collections",
