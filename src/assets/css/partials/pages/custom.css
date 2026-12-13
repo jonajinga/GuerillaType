@@ -1,6 +1,9 @@
 .custom-form{display:flex;flex-direction:column;gap:var(--space-3);max-width:720px;margin-bottom:var(--space-5)}
 .custom-form__row{display:flex;gap:var(--space-2);flex-wrap:wrap}
 .custom-form__row > *{flex:1}
+/* A text someone sent as a file (release 12): three buttons, the first
+   on a line of its own, so no label is cut off or wraps. */
+.custom-form__row[data-sent] > #paste-save{flex:1 1 100%}
 .custom-form__notice{margin:0;padding:var(--space-2) var(--space-3);background:transparent;border:1px solid var(--rule);border-left:2px solid var(--fg-0);color:var(--fg-1);font-size:var(--fs-200)}
 .uploader[data-busy="true"]{opacity:.7;pointer-events:none}
 

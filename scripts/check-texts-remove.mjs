@@ -578,7 +578,7 @@ console.log("\n## R. The guide");
 {
   const html = await (await fetch(B + "/guide/your-texts/")).text();
   const text = html.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").replace(/\s+([,.;:])/g, "$1");
-  chk(/More, which holds Start over, Edit, Duplicate, Move to folder, Rename, Export and Remove\./.test(text), "R. the guide lists Remove in More");
+  chk(/More, which holds Start over, Edit, Duplicate, Move to folder, Rename, Export, Send as a file and Remove\./.test(text), "R. the guide lists Remove in More");
   chk(!/Export and Delete\b/.test(text), "R. and not Delete");
   chk(new RegExp(`kept ${REMOVED_KEEP_DAYS} days`).test(text), `R. it says a removed text is kept ${REMOVED_KEEP_DAYS} days, as the engine does`);
   chk(/Put back/.test(text) && /Delete for good|for good/.test(text), "R. it says what Put back and Delete do");

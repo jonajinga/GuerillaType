@@ -484,7 +484,7 @@ const BOOK = { id: "c_editbook", title: "The Edit Book", folder: "School", forLe
   await p.keyboard.press("Enter");
   await p.waitForSelector("#tp-menu:not([hidden])");
   const labels = await p.$$eval("#tp-menu .more-menu__label", (els) => els.map((e) => e.textContent.trim()));
-  eq(labels, ["Edit", "Duplicate", "Move to folder", "Rename", "Export", "Remove"], "E. More holds Edit, Duplicate, Move to folder, Rename, Export and Remove (Start over once begun)");
+  eq(labels, ["Edit", "Duplicate", "Move to folder", "Rename", "Export", "Send as a file", "Remove"], "E. More holds Edit, Duplicate, Move to folder, Rename, Export, Send as a file and Remove (Start over once begun)");
   const edit = await p.$('#tp-menu [data-action="edit"]');
   await edit.focus();
   await p.keyboard.press("Enter");
@@ -932,7 +932,7 @@ console.log("\n## P. A removed text, and the guide");
   await p.goto(B + "/guide/your-texts/", { waitUntil: "domcontentloaded" });
   const guide = (await p.evaluate(() => document.body.textContent)).replace(/\s+/g, " ").replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"');
   for (const sentence of [
-    "More, which holds Start over, Edit, Duplicate, Move to folder, Rename, Export and Remove.",
+    "More, which holds Start over, Edit, Duplicate, Move to folder, Rename, Export, Send as a file and Remove.",
     "Edit, in More on a text's page, opens the text in the same box that adds one.",
     "Your place goes with the words.",
     "A paragraph you changed, added or split is untyped again.",

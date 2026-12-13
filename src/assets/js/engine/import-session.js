@@ -15,6 +15,9 @@
      file     { name, bytes | pdf, clean, perText, head }  read a file, then compose
      compose  compose()'s arguments, with { ref, variant } in place of
               raw when the text is a file held here
+     sent     { file, perText }  read a text sent as a file (engine/sent-text.js):
+              checked, held under a token, answered as a summary
+     once     { token }  what Type once types: the held text's blocks, or null when too long
      part     { token, kind: "chapter" | "segment", index }   ("segment" is a part, a paragraph)
      store    { token, id }   write the bodies to IndexedDB
      fallback { token, chars } the bodies cut to `chars`, for a browser
@@ -27,6 +30,7 @@ import { clipToSentence, chunk, countWords } from "./custom-text.js";
 import { buildChapters, PARAS_PER_PAGE, FULL_TEXT_TITLE } from "./chapter-detect.js";
 import { putDoc } from "./texts-db.js";
 import { guessKind, kindOf } from "./text-kind.js";
+import { readSent, onceBlocks, sentFileMax, MSG as SENT_MSG } from "./sent-text.js";
 
 const files = new Map();     // token -> { text, plain, cleaned, chapters }
 const records = new Map();   // token -> record
@@ -126,9 +130,21 @@ export async function handle(op, args, progress) {
     };
   }
   if (op === "compose") return composeAndKeep(args);
+  /* A text sent as a file (release 12): read and checked here, held as a
+     record under a token as a paste is, and answered as a summary. The
+     page saves it with "store", as it saves any other text. */
+  if (op === "sent") {
+    const f = args.file;
+    if (!f || typeof f.text !== "function") throw new Error(SENT_MSG.damaged);
+    if (f.size > sentFileMax(args.perText)) throw new Error(SENT_MSG.tooBig(f.size, args.perText));
+    const s = readSent(await f.text(), { perText: args.perText });
+    const token = keep(records, KEEP_RECORDS, "r" + ++seq, s.record);
+    return { title: s.title, kind: s.kind, onceOk: !!onceBlocks(s.structure, s.kind), record: summary(s.record, token) };
+  }
   const rec = records.get(args.token);
   if (!rec) throw new Error("The preview has gone from memory. Edit the text or add it again.");
   if (op === "part") return part(rec, args.kind, args.index);
+  if (op === "once") return { blocks: onceBlocks(rec.structure, rec.kind) };
   /* An edit's new chapters, whole: the page works out where the place
      goes from them (engine/text-carry.js) and writes them. */
   if (op === "structure") return rec.structure;

@@ -23,6 +23,7 @@ import { customBookSlug } from "../engine/book-structure.js";
 import { getProfiles, getActiveId } from "../profiles.js";
 import { idbSupported, keepStorage } from "../engine/custom-store.js";
 import { backupKind, restoreBackup } from "../engine/texts-backup.js";
+import { holdOnce, ONCE_ADDRESS } from "../engine/text-once.js";
 import { cleanFilenameTitle, readPdfPages, FORMAT_NAME } from "../engine/import-parsers.js";
 import { sniffFormat, notTextMessage, fileTooLarge } from "../engine/import-formats.js";
 import { titleFromText, isMarkup, scanReport } from "../engine/import-prep.js";
@@ -39,6 +40,7 @@ const titleEl = $("#paste-title");
 const textEl = $("#paste-text");
 const notice = $("#paste-notice");
 const saveBtn = $("#paste-save");
+const onceBtn = $("#paste-once");
 const clearBtn = $("#import-clear");
 const ocrPanel = $("#ocr-panel");
 const ocrSummary = $("#ocr-summary");
@@ -713,16 +715,20 @@ function renderChanges(result, input) {
 }
 let fileNotes = null;
 
+/* The record the preview is drawn from: the text sent as a file, or the last compose. */
+const shownRecord = () => (sent ? sent.record : latest ? latest.result.record : null);
 pickEl.addEventListener("change", () => {
   previewIx = Number(pickEl.value) || 0;
-  if (latest) renderPreviewText(latest.result.record);
+  const rec = shownRecord();
+  if (rec) renderPreviewText(rec);
 });
 for (const r of document.querySelectorAll('input[name="preview-by"]')) {
   r.addEventListener("change", () => {
     if (!r.checked) return;
     previewBy = r.value;
     previewIx = 0;
-    if (latest) { renderPick(latest.result.record); renderPreviewText(latest.result.record); }
+    const rec = shownRecord();
+    if (rec) { renderPick(rec); renderPreviewText(rec); }
   });
 }
 noneEl.addEventListener("change", () => { plan.none = noneEl.checked; schedulePreview(0); });
@@ -829,6 +835,8 @@ textEl.addEventListener("paste", (e) => {
 textEl.addEventListener("input", () => {
   doneEl.hidden = true;
   if (textEl.value === shownValue) return;
+  /* Typing in the box leaves the text that was sent: the box is the text now. */
+  if (sent) { clearSent(); latest = null; }
   // The box no longer shows what the file put there: from here on the
   // preview and the save use what the box holds.
   if (fileRef) clearPending();
@@ -886,6 +894,7 @@ function resetForm({ focus = false } = {}) {
   plan = { none: false, merged: new Set(), titles: {}, skipFront: false };
   planListSig = "";
   kindChoice = "auto";
+  clearSent();
   clearPending();
   resetOcr();
   hidePreview();
@@ -944,8 +953,94 @@ async function ingestBackup(f) {
   }
 }
 
+/* ── a text sent as a file (release 12; engine/sent-text.js) ─────────
+   The file is read and checked in the import worker, which holds the text
+   as it holds a paste. Nothing is stored until Save to your texts or Type
+   once is pressed: the page draws the first lines and two buttons. */
+let sent = null;   // { title, kind, onceOk, record }
+const sentRow = saveBtn.closest(".custom-form__row");
+const SENT_LINE = "This is a text someone sent as a file. Nothing is saved until you choose.";
+const SENT_TOO_LONG = "This text is too long to type without saving it. Save it to your texts to type it.";
+function clearSent() {
+  if (!sent) return;
+  sent = null;
+  kindHost.hidden = false;
+  saveBtn.textContent = "Save text";
+  onceBtn.hidden = true;
+  if (sentRow) delete sentRow.dataset.sent;
+  setNotice("");
+}
+function showSent() {
+  const rec = sent.record;
+  previewEl.hidden = false;
+  shownKind = sent.kind;
+  /* The kind is the sender's: the pop-up that changes it is not offered. */
+  kindHost.hidden = true;
+  kindNote.hidden = false;
+  kindNote.textContent = `${KIND_LABEL[sent.kind]}. ${KIND_NOTE[sent.kind]}`;
+  adjustEl.hidden = true;
+  changesEl.hidden = true;
+  setChapterNotice(null);
+  statsEl.textContent = [plural(rec.words, "word"), plural(rec.chapCount, "chapter"), plural(rec.partCount, "part")].join(" · ");
+  previewBy = "chapter";
+  const by = document.querySelector('input[name="preview-by"][value="chapter"]');
+  if (by) by.checked = true;
+  previewIx = 0;
+  pickEl.dataset.for = "";
+  renderPick(rec);
+  renderPreviewText(rec);
+  clearBtn.hidden = false;
+  saveBtn.textContent = "Save to your texts";
+  onceBtn.hidden = !sent.onceOk;
+  if (sentRow) sentRow.dataset.sent = "true";
+  setNotice(sent.onceOk ? SENT_LINE : `${SENT_LINE} ${SENT_TOO_LONG}`);
+}
+async function ingestSent(f) {
+  upload.dataset.busy = "true";
+  setStatus("Reading the file…", { progress: -1 });
+  try {
+    const out = await run("sent", { file: f, perText: perText() });
+    resetForm();
+    sent = out;
+    titleEl.value = out.title;
+    titleEl.dataset.auto = "true";
+    showSent();
+    setStatus(`Read “${out.title}”: ${plural(out.record.words, "word")}. Check the preview, then choose.`, { kind: "ok" });
+    setNotice(sent.onceOk ? SENT_LINE : `${SENT_LINE} ${SENT_TOO_LONG}`);
+  } catch (err) {
+    const msg = (err && err.message) || "This file could not be read. Ask the sender to save it again.";
+    setStatus(msg, { kind: "bad" });
+    toast(msg, "bad");
+  } finally {
+    upload.dataset.busy = "false";
+  }
+}
+onceBtn.addEventListener("click", async () => {
+  if (!sent) return;
+  onceBtn.disabled = true;
+  const say = (m) => { setStatus(m, { kind: "bad" }); toast(m, "bad"); };
+  try {
+    const { blocks } = await run("once", { token: sent.record.token });
+    if (!blocks) { say(SENT_TOO_LONG); return; }
+    if (!holdOnce({ title: titleEl.value.trim() || sent.title, kind: sent.kind, blocks })) {
+      say("This browser would not hold the text for one run. Save it to your texts to type it.");
+      return;
+    }
+    location.href = ONCE_ADDRESS;
+  } catch (err) {
+    say((err && err.message) || "The text could not be opened for one run. Save it to your texts to type it.");
+  } finally {
+    onceBtn.disabled = false;
+  }
+});
+
 async function ingestFile(f) {
-  if (isJsonFile(f)) { await ingestBackup(f); return; }
+  if (isJsonFile(f)) {
+    let kind = "";
+    try { kind = backupKind(await f.slice(0, 4096).text()); } catch {}
+    if (kind === "text") await ingestSent(f); else await ingestBackup(f);
+    return;
+  }
   /* Too large to hold a text that fits: refused here, by the size the
      browser already knows, before any of it is read into memory. The
      form is left as it was. */
@@ -1030,8 +1125,8 @@ saveBtn.addEventListener("click", async () => {
      save against a choice the panel had not caught up with. Run the
      pending scan now so what is saved is what the panel says. */
   if (pasteTimer) runPasteScan();
-  const input = currentInput();
-  if (!hasText(input)) {
+  const input = sent ? { raw: "", clean: true, kind: sent.kind } : currentInput();
+  if (!sent && !hasText(input)) {
     setStatus("Paste a text, or choose a file, first.", { kind: "bad" });
     toast("Paste a text, or choose a file, first.", "bad");
     textEl.focus();
@@ -1040,7 +1135,7 @@ saveBtn.addEventListener("click", async () => {
   saveBtn.disabled = true;
   try {
     // What the preview showed, or the same work done now.
-    let result = latest && sameInput(latest.input, input) ? latest.result : null;
+    let result = sent ? { record: sent.record } : latest && sameInput(latest.input, input) ? latest.result : null;
     if (!result) {
       setStatus("Preparing the text…", { progress: -1 });
       result = await run("compose", input);
