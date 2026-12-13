@@ -52,7 +52,7 @@ pageSlug: ranks
             reader: the rank's name already stands for it (the card rules of
             9 December 2026). -#}
         <span class="glist__label" data-tip="Level {{ r.from }}" data-tip-touch data-tip-quiet>{{ r.name }}<span class="visually-hidden">, level {{ r.from }}</span><span class="glist__sub ranks-row__yours" data-ranks-yours hidden>Your rank</span></span>
-        <span class="glist__value"{% if r.fromWpm %} data-ranks-wpm="{{ r.fromWpm }}"{% endif %}>{% if r.fromWpm %}From {{ r.fromWpm }} wpm{% else %}Where you start{% endif %}</span>
+        <span class="glist__value"{% if r.fromWpm %} data-ranks-wpm="{{ r.fromWpm }}"{% endif %}>{% if r.fromWpm %}From <b class="ranks-fig">{{ r.fromWpm }} wpm</b>{% else %}Where you start{% endif %}</span>
       </div></li>
       {%- endfor %}
     </ol>

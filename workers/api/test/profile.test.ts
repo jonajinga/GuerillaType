@@ -289,30 +289,12 @@ describe("public profile: your quarters (plans/quarters.md, Q2b)", () => {
     expect(cleanSummary({ show: { quarters: false }, quarters: { step: 2, kind: "field" } }).quarters).toBeUndefined();
   });
 
-  it("keeps where each thing stands as ids and small whole numbers only (plans/world.md, phase 2)", () => {
-    const lay = (l: unknown) => cleanSummary({ show: { quarters: true }, quarters: { step: 3, kind: "field", layout: l } }).quarters!.layout;
-    expect(lay({ v: 1, step: 3, kind: "field", note: "hi", things: [
-      { id: "hero-desk", room: "main", at: [3, 0], r: 0, extra: 1 },
-      { id: "shelf-bamboo", room: "main", wall: "N", k: 0, z: 1.5 },
-      { id: "desk-mug", desk: [4, 0] },
-      { id: "desk-mug", desk: [1, 1] },
-      { id: "Not An Id", room: "main", at: [1, 1], r: 0 },
-      { id: "floor-mat", room: "main", at: [1.5, 1], r: 0 },
-      { id: "floor-chest", room: "main", at: [1, 1], r: 7 },
-      { id: "wall-clock", room: "main", wall: "X", k: 1, z: 1 },
-      "floor-stove",
-    ] })).toEqual({ v: 1, step: 3, things: [
-      { id: "hero-desk", room: "main", at: [3, 0], r: 0 },
-      { id: "shelf-bamboo", room: "main", wall: "N", k: 0, z10: 15 },
-      { id: "desk-mug", desk: [4, 0] },
-    ] });
-    // A layout of another version, a step out of range, or one with nothing left: none.
-    expect(lay({ v: 2, step: 3, things: [{ id: "desk-mug", desk: [0, 0] }] })).toBeUndefined();
-    expect(lay({ v: 1, step: 9, things: [{ id: "desk-mug", desk: [0, 0] }] })).toBeUndefined();
-    expect(lay({ v: 1, step: 3, things: [{ id: "desk-mug", desk: [12, 0] }] })).toBeUndefined();
-    // At most 128 things (engine/layout-public.js, MAX_THINGS: a full room holds 86).
-    const many = Array.from({ length: 200 }, (_, i) => ({ id: `thing-${i}`, room: "main", at: [i % 10, 0], r: 0 }));
-    expect((lay({ v: 1, step: 3, things: many }) as { things: unknown[] }).things.length).toBe(128);
+  it("keeps no arrangement: a layout, which the old room made, is dropped without an error (plans/back-to-2d.md, section 4)", () => {
+    // A tab still open on the old site may send one; the cleaner keeps only the fields it knows.
+    const layout = { v: 1, step: 3, kind: "field", things: [{ id: "desk-mug", desk: [4, 0] }, { id: "hero-desk", room: "main", at: [3, 0], r: 0 }] };
+    const got = cleanSummary({ show: { quarters: true }, quarters: { step: 3, kind: "field", places: { shelf: "shelf-brass" }, layout } }).quarters!;
+    expect(got).toEqual({ step: 3, kind: "field", places: { shelf: "shelf-brass" } });
+    expect("layout" in got).toBe(false);
   });
 
   it("keeps the Art place's pictures and frame from the site's lists only, at most 50 (release 253)", () => {
@@ -435,7 +417,7 @@ describe("public profile: the pet (release 308, WQ9)", () => {
     expect(q.pet!.home).not.toBe("tank");
     expect(q.pet!.coat).not.toBe("plaid");
   });
-  it("has no pet part with no pet in the place, and none when Show my quarters is off", () => {
+  it("has no pet part with no pet in the place, and none when Show my room is off", () => {
     expect(pet({ shelf: "shelf-brass" }, { name: "Pepper" })!.pet).toBeUndefined();
     expect(pet({ pet: "pet-dog" }, { name: "Pepper" })!.pet).toBeUndefined();
     expect(pet({ pet: "animal-cat" }, { name: "Pepper" }, false)).toBeUndefined();
@@ -477,5 +459,28 @@ describe("public profile: your service points (release 323)", () => {
     await call("PUT", "/me/public", other.h, { profileId: "11111111-2222-4333-8444-666666666666", summary: { streakDays: 1, show: { service: true } } });
     const none = await (await call("GET", `/u/${other.u.handle}`, anonHeaders())).json<any>();
     expect(none.service).toEqual({ week: 0, all: 0 });
+  });
+});
+
+describe("migration 0091 starts every quarters fresh (plans/back-to-2d.md, section 4)", () => {
+  /* The statement the migration runs, as the test pool read it. */
+  const migration = ((env as any).TEST_MIGRATIONS as { name: string; queries: string[] }[]).find((m) => m.name.startsWith("0091_"))!;
+  const sql = migration.queries.find((q) => q.includes("UPDATE public_profiles"))!;
+  const put = (id: string, summary: unknown) => env.DB.prepare("INSERT OR REPLACE INTO public_profiles (user_id, profile_id, summary, updated_at) VALUES (?, ?, ?, ?)").bind(id, PROFILE, JSON.stringify(summary), "2026-12-01T00:00:00.000Z");
+  const read = async (id: string) => JSON.parse((await env.DB.prepare("SELECT summary FROM public_profiles WHERE user_id = ?").bind(id).first<{ summary: string }>())!.summary);
+
+  it("removes the layout and the pet, empties the places, and keeps the rest, rows with no quarters included", async () => {
+    const a = await signIn(), b = await signIn();
+    await env.DB.batch([
+      put(a.u.id, { streakDays: 3, quarters: { step: 3, kind: "field", style: "style-treehut", places: { shelf: "shelf-brass" }, pet: { name: "Biscuit" }, layout: { v: 1, step: 3, things: [] }, since: "2026-11-20", day: "2026-11-28" } }),
+      put(b.u.id, { streakDays: 5 }),
+    ]);
+    await env.DB.prepare(sql).run();
+    expect(await read(a.u.id)).toEqual({ streakDays: 3, quarters: { step: 3, kind: "field", style: "style-treehut", places: {}, since: "2026-11-20", day: "2026-11-28" } });
+    expect(await read(b.u.id)).toEqual({ streakDays: 5 });
+    // Its time is not moved, and running it again changes nothing.
+    expect((await env.DB.prepare("SELECT updated_at FROM public_profiles WHERE user_id = ?").bind(a.u.id).first<{ updated_at: string }>())!.updated_at).toBe("2026-12-01T00:00:00.000Z");
+    await env.DB.prepare(sql).run();
+    expect((await read(a.u.id)).quarters.places).toEqual({});
   });
 });

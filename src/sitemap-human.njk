@@ -1,6 +1,6 @@
 ---
 layout: layouts/base.njk
-title: "Terrain"
+title: "Sitemap"
 permalink: /sitemap/
 description: "Every page and section on GuerillaType, in one list."
 ---
@@ -17,8 +17,8 @@ description: "Every page and section on GuerillaType, in one list."
    its own table of contents, so "On this page" would list them twice. #}
 <header class="page-title ap-title sitemap-head">
   <h1 class="page-title__heading">{{ title }}</h1>
-  {#- Terrain since 22 November 2026 (the owner's rename), with one
-      line to say what the page is. -#}
+  {#- Sitemap since December 12, 2026 (the owner's plain name; Terrain
+      from 22 November), with one line to say what the page is. -#}
   <p class="page-title__lede">Every page on the site.</p>
 </header>
 <article class="article-body sitemap-page">
@@ -73,7 +73,8 @@ description: "Every page and section on GuerillaType, in one list."
       <li><a href="/practice/?mode=zen">Zen mode</a>: untimed, endless.</li>
       <li><a href="/practice/?mode=adaptive">Adaptive mode</a>: words biased toward your weak keys.</li>
       <li><a href="/practice/?mode=letters">Letters mode</a>: start with six letters and unlock the next as they get fast.</li>
-      <li><a href="/custom/">Your texts</a>: upload, paste or save a text to type.</li>
+      <li><a href="/texts/">Your texts</a>: the texts you have saved, to go on with or type again.</li>
+      <li><a href="/texts/add/">Add a text</a>: paste a text, or add a file, to type.</li>
       <li><a href="/modes/">Every mode</a>: short runs with a twist, each with a best of its own.</li>
       <li><a href="/practice/?mode=pi">Endless runs</a>: pi, counting, and sprints, typed for as long as you can keep them right.</li>
       {%- for k in puzzleModes.list %}
@@ -250,7 +251,7 @@ description: "Every page and section on GuerillaType, in one list."
     <h3>Your things</h3>
     <ul>
       <li><a href="/highlights/">Highlights and notes</a>: every passage you highlighted, with its notes, to search and export.</li>
-      <li><a href="/custom/">Your texts</a>: manage the texts you have saved.</li>
+      <li><a href="/texts/">Your texts</a>: manage the texts you have saved, and your word lists.</li>
     </ul>
     <h3>Settings</h3>
     <ul>
@@ -341,7 +342,7 @@ description: "Every page and section on GuerillaType, in one list."
     <ul>
       <li><a href="/search/">Search</a>: search every page on the site.</li>
       <li><a href="/offline/">Offline page</a>: shown when the network is down.</li>
-      <li><a href="/sitemap/">Terrain (this page)</a></li>
+      <li><a href="/sitemap/">Sitemap (this page)</a></li>
     </ul>
   </details>
 

@@ -53,7 +53,7 @@ const PAGES = [
   "/", "/practice/", "/lessons/", "/drills/", "/challenges/",
   "/quotes/", "/library/", "/idioms/", "/poetry/", "/parables/",
   "/wordlists/", "/wordlists/en-1k/", "/wordlists/code-js/",
-  "/stats/", "/settings/", "/custom/",
+  "/stats/", "/settings/", "/texts/", "/texts/add/",
   "/license/", "/privacy/", "/terms/", "/contact/", "/guide/", GUIDE_ALL,
   "/sitemap/", "/search/",
 ];
@@ -214,7 +214,7 @@ const pageLabel = await page.$eval("#book-page-label", (el) => el.textContent ||
 check("book reader: page label shows 'Page N of M'", /Page \d+ of \d+/.test(pageLabel), pageLabel);
 
 console.log("\n## 12. Custom imports — uploader accepts new formats\n");
-await visit("/custom/");
+await visit("/texts/add/");
 const fileInput = await page.$eval("#uploader-file", (el) => el.accept || "");
 check("custom: file input accepts .epub", fileInput.includes(".epub"), fileInput);
 check("custom: file input accepts .pdf", fileInput.includes(".pdf"), fileInput);

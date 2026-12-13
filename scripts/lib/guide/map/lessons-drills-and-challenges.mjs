@@ -50,16 +50,16 @@ export default {
       {
         slug: "your-own-lessons", title: "Your own lessons",
         summary: "How to make a lesson of a text of your own, where it shows on the lessons page, and the rule it is passed by.",
-        asks: ["my own lesson", "save a text as a lesson", "custom lessons", "remove from lessons", "make a lesson from my text", "pin a text"],
+        asks: ["my own lesson", "save a text as a lesson", "custom lessons", "remove from lessons", "make a lesson from my text", "pin a text", "turn a pasted text into a lesson I come back to"],
         also: ["your-texts", "lessons", "passing-a-lesson"],
-        open: [{ label: "Open Your texts", href: "/custom/" }, { label: "Open the lessons", href: "/lessons/" }],
+        open: [{ label: "Open Your texts", href: "/texts/" }, { label: "Open the lessons", href: "/lessons/" }],
       },
     ] },
     { title: "Drills", articles: [
       {
         slug: "drills", title: "Drills",
         summary: "The drills page, what the drills hold, when a drill is done, and how drills fit your keyboard layout.",
-        asks: ["drills", "home row drill", "practice one key", "finger drills", "numpad drills", "code drills", "when is a drill done", "words everyone misses"],
+        asks: ["drills", "home row drill", "practice one key", "finger drills", "numpad drills", "code drills", "when is a drill done", "words everyone misses", "drills missing on my phone"],
         covers: ["page:/drills/", "page:/practice/?drill=home-row", "page:/practice/?drill=top-row", "page:/practice/?drill=bottom-row", "setting:pref-autoAdvance-drill"],
         also: ["drills-made-from-your-typing", "drills-by-language", "rhymes-and-tongue-twisters", "lessons", "challenges", "word-lists"],
         open: [{ label: "Open the drills", href: "/drills/" }, { label: "Open Settings, After a run", href: "/settings/after-a-run/" }],

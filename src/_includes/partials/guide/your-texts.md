@@ -1,6 +1,6 @@
 ## Your texts
 
-The [your texts page](/custom/) is where you add a text of your own to type: a chapter, an essay, a whole book. You can save it, type it by segment or by chapter, and use its words in a word test.
+The [your texts page](/texts/) is where you add a text of your own to type: a chapter, an essay, a whole book. You can save it, type it by segment or by chapter, and use its words in a word test.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}

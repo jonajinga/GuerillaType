@@ -27,7 +27,7 @@ export default {
       {
         slug: "where-to-start", title: "Where to start",
         summary: "Where to begin if you are new to touch typing, and where if you can already touch type.",
-        asks: ["new to touch typing", "learn touch typing", "home row", "which finger on which key", "how to start typing lessons", "beginner"],
+        asks: ["never learned to type properly", "where should I begin", "new to touch typing", "learn touch typing", "home row", "which finger on which key", "how to start typing lessons", "beginner"],
         also: ["posture-and-the-keyboard", "accuracy-before-speed", "lessons", "quick-start"],
         open: [{ label: "Open the lessons", href: "/lessons/" }, { label: "Take a one-minute test", href: "/practice/?mode=time&duration=60" }],
       },
@@ -49,7 +49,7 @@ export default {
       {
         slug: "who-it-is-for", title: "Who it is for", part: "who-it-is-for.md",
         summary: "Who the site is for, and where each kind of typist can begin.",
-        asks: ["who is this site for", "is it for beginners", "is it for programmers", "what is GuerillaType", "about this site"],
+        asks: ["who is this site for", "is it for beginners", "is it for programmers", "what is GuerillaType", "about this site", "can I practice typing code"],
         also: ["why-it-exists", "quick-start", "where-to-start"],
         open: [{ label: "Open the typing test", href: "/" }],
       },

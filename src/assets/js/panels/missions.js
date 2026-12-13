@@ -67,13 +67,23 @@ function detail(t, speed, kind) {
    Done is for the screen reader. The full wording and what a task is
    measured against are the row's tooltip (the declutter, December 9,
    2026). */
+/* A task under way has a slim bar along the foot of its row, as far
+   along as its count (the owner, December 12, 2026: progress as a bar).
+   A task not begun has none, and a task done has its check. The bar is
+   for the eye only: the count beside it says the same in figures. */
+function bar(t) {
+  const n = Number(t.n) || 0, c = Math.min(Number(t.count) || 0, n);
+  if (t.met || !(n > 0) || !(c > 0)) return "";
+  return `<span class="glist__bar" aria-hidden="true" style="--p:${Math.round((c / n) * 1000) / 10}%"></span>`;
+}
 function rows(m, speed, big) {
   return m.tasks.map((t) => {
     const more = detail(t, speed, m.kind);
     const tip = [t.full && t.full !== t.text ? `${t.full}.` : "", more].filter(Boolean).join(" ");
     const inner = `<span class="glist__label"><span class="missions-task__text">${htmlEscape(t.text)}</span></span>`
       + `<span class="glist__value missions-task__count"${t.met ? " data-met" : ""}>${t.met ? `${icon("check")}<span class="visually-hidden">Done</span>` : countHtml(Math.min(t.count, t.n), t.n, t.unit)}</span>`
-      + (t.href ? `<span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span>` : "");
+      + (t.href ? `<span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span>` : "")
+      + bar(t);
     const cls = `glist__row missions-task${big ? " missions-task--big" : ""}`;
     const tipAttr = tip ? ` data-tip="${htmlEscape(tip)}"` : "";
     return `<li${t.met ? " data-met" : ""}>${t.href ? `<a class="${cls}" href="${htmlEscape(t.href)}"${tipAttr}>${inner}</a>` : `<div class="${cls}"${tipAttr}>${inner}</div>`}</li>`;
@@ -261,7 +271,7 @@ function ask(kind) {
 }
 
 /* The panel: draws the page and keeps it drawn. */
-export const mount = definePanel({ page: "/you/missions/", root: "[data-missions]", start });
+export const mount = definePanel({ root: "[data-missions]", start });
 
 function start(el, opts, scope) {
   root = el;

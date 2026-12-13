@@ -149,7 +149,11 @@ export function passagesOf(url, html, { article = false } = {}) {
     if (article && !s.heading) s.heading = title;
     /* A scrap of a few words, such as a page's own line before its first
        heading, answers nothing. */
-    for (const text of cut(s.text)) if (text.split(" ").length >= 8) out.push({ url: s.id ? `${url}#${s.id}` : url, title, heading: s.heading, text });
+    /* A passage that opens with its own heading's words has them once: the
+       heading is kept beside the text, and saying it twice only weighs the
+       index down (the index's ceiling, check-guide). */
+    const lead = (t) => { for (const h of [s.heading, title]) if (h && (t.startsWith(h + " ") || t.startsWith(h + "\n"))) return t.slice(h.length + 1); return t; };
+    for (const text of cut(s.text)) if (text.split(" ").length >= 8) out.push({ url: s.id ? `${url}#${s.id}` : url, title, heading: s.heading, text: lead(text) });
   }
   return out;
 }
@@ -192,9 +196,13 @@ export function settingsPassages(copy, accounts, keywords = {}) {
 export function addKeys(passages, { asks = {}, synonyms = [] } = {}) {
   const pairs = synonyms.map(([typed, site]) => ({ typed: [...new Set(termsOf(typed))], site: [...new Set(termsOf(site))] })).filter((p) => p.typed.length && p.site.length);
   for (const p of passages) {
-    const own = new Set([...termsOf(p.text), ...termsOf(p.heading), ...termsOf(p.title)]);
     const keys = [p.keys || "", ...(asks[p.url.split("#")[0]] || [])];
-    for (const pair of pairs) if (pair.site.every((t) => own.has(t))) keys.push(pair.typed.filter((t) => !own.has(t)).join(" "));
+    /* The asks count as the passage's own words here, so a passage that has
+       the site's word only through an ask still gets the typed word. */
+    const own = new Set([...termsOf(p.text), ...termsOf(p.heading), ...termsOf(p.title), ...keys.flatMap((k) => termsOf(k))]);
+    /* What's new is history: its entries keep their own words only, and
+       the other words go to the pages that explain how the site works. */
+    if (!p.url.startsWith("/changelog/")) for (const pair of pairs) if (pair.site.every((t) => own.has(t))) keys.push(pair.typed.filter((t) => !own.has(t)).join(" "));
     p.keys = keys.filter(Boolean).join(" ");
   }
   return passages;
@@ -218,7 +226,34 @@ export function buildIndex(passages, built = new Date().toISOString()) {
   });
   return {
     built,
-    passages: passages.map(({ id, url, title, heading, text }) => ({ id, url, title, heading, text })),
+    /* A passage is known by its place in this list (the terms table says
+       the place), so it carries no id of its own: one fewer field in each. */
+    passages: passages.map(({ url, title, heading, text }) => ({ url, title, heading, text })),
     terms: Object.fromEntries([...terms].sort((a, b) => (a[0] < b[0] ? -1 : 1))),
   };
+}
+
+/* The index in parts (plans/guide-wiki.md, "The index in parts"): the
+   passages' texts leave the index for files of their own, PER passages
+   to a file, so the index a question reads stays small however long the
+   guide grows. The account service reads the files of the passages a
+   question chose (workers/api/src/help/index-read.ts, withTexts), and
+   still reads an index whose passages carry their texts. */
+export const PER = 100;
+export function splitIndex(index, per = PER) {
+  const parts = [];
+  for (let i = 0; i < index.passages.length; i += per) parts.push({ built: index.built, texts: index.passages.slice(i, i + per).map((p) => p.text) });
+  return {
+    index: { built: index.built, per, passages: index.passages.map(({ url, title, heading }) => ({ url, title, heading })), terms: index.terms },
+    parts,
+  };
+}
+/* The whole index again, texts and all, from the index and its parts:
+   what the gates read. */
+export function joinIndex(index, readPart) {
+  if (!index.per) return index;
+  const texts = [];
+  for (let n = 0; n * index.per < index.passages.length; n++) { const part = readPart(n); if (!part || part.built !== index.built) throw new Error(`guide index: part ${n} is missing or of another build`); texts.push(...part.texts); }
+  if (texts.length !== index.passages.length) throw new Error(`guide index: ${texts.length} texts for ${index.passages.length} passages`);
+  return { ...index, passages: index.passages.map((p, i) => ({ ...p, text: texts[i] })) };
 }

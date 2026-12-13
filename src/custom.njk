@@ -2,11 +2,13 @@
 layout: layouts/base.njk
 title: "Your texts"
 description: "Type your own texts: paste a chapter, or add a Word, EPUB, PDF, Markdown or plain-text file. Whole books work, read by chapter or in short parts, and they stay in this browser."
+permalink: /texts/
 ---
-{#- The quiet redesign (plans/quiet.md, decisions 2 and 3): the page
-    opens on the box that takes a text. What a file may be, how chapters
-    are found, what is changed on the way and where texts are kept is
-    told in the guide, behind the information buttons. -#}
+{#- Your texts (plans/your-texts.md, release 3): the page opens on your
+    texts, with the text you were in on top and one button to go on. The
+    page was /custom/. Adding a text is its own page, /texts/add/
+    (src/texts-add.njk). The file keeps its old name, which the page's
+    script and styles are named for. -#}
 <header class="page-title ap-title">
   <a class="page-title__back" href="/menu/practice/">{% inlineSvg "chevron-left" %}<span>Practice</span></a>
   <h1 class="page-title__heading">Your texts</h1>
@@ -15,105 +17,44 @@ description: "Type your own texts: paste a chapter, or add a Word, EPUB, PDF, Ma
   </div>
 </header>
 
-<section class="custom-form" aria-labelledby="add-text">
-  <h2 class="custom-form__heading" id="add-text">Add a text</h2>
-  {# One place for all three ways in: paste or type into the box, drop a
-     file anywhere on it, or choose one. The drop zone is the whole box,
-     so a file dropped on the text area is read rather than pasted in as
-     its name. #}
-  <div class="uploader" id="uploader" data-drag="false">
-    <label class="uploader__label" for="paste-text">Paste a text here, or add a file</label>
-    <textarea id="paste-text" class="uploader__box" placeholder="Paste or type a text here." spellcheck="false" aria-describedby="uploader-hint"></textarea>
-    <div class="uploader__row">
-      {# A real button, so the file picker can be reached by keyboard. #}
-      <button type="button" class="btn btn--small uploader__browse" id="uploader-browse">{% inlineSvg "file-plus" %}Choose a file</button>
-      <span class="uploader__hint" id="uploader-hint">Plain text, Word, OpenDocument, RTF, Markdown, web page, EPUB or PDF. Or drop a file on the box.</span>
-    </div>
-    <input class="uploader__file" id="uploader-file" type="file" tabindex="-1" aria-hidden="true" accept=".txt,.text,.md,.markdown,.docx,.odt,.rtf,.html,.htm,.xhtml,.epub,.pdf,text/plain,text/markdown,text/html,application/rtf,application/epub+zip,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text">
-    <p class="uploader__over" aria-hidden="true">Drop the file to read it</p>
+{#- Two views of one page, one at a time: the texts, and the word lists.
+    The address says which (#word-lists); pages/custom-boot.js shows one
+    and hides the other. -#}
+<div class="seg texts-views" id="texts-views" role="radiogroup" aria-label="Show">
+  <label class="seg__opt"><input type="radio" name="texts-view" value="texts" checked><span>Texts</span></label>
+  <label class="seg__opt"><input type="radio" name="texts-view" value="word-lists"><span>Word lists</span></label>
+</div>
+
+<div class="texts-view" id="view-texts">
+  {#- One line of controls. Export all (release 481) is shown when there
+      is a text to save; Add reads its file back. -#}
+  <div class="texts-bar" id="texts-bar">
+    <a class="btn btn--primary texts-bar__add" id="texts-add" href="/texts/add/">{% inlineSvg "plus" %}Add</a>
+    <button type="button" class="btn texts-bar__export" id="export-all" hidden>{% inlineSvg "download" %}Export all</button>
   </div>
 
-  {# Progress and errors, in the page and in words, where they stay until
-     the next step. The line keeps its height when empty, so nothing
-     below it moves when it fills. #}
-  <div class="import-status" id="import-status" role="status" aria-live="polite">
-    <progress class="import-status__bar" id="import-progress" max="100" hidden></progress>
-    <span class="import-status__text" id="import-status-text"></span>
-  </div>
-  <p class="custom-form__notice" id="paste-notice" hidden></p>
-
-  <section class="preview" id="import-preview" aria-labelledby="preview-heading" hidden>
-    <h3 class="preview__heading" id="preview-heading">What you will type</h3>
-    <p class="preview__stats" id="preview-stats"></p>
-    <p class="preview__chapters-line" id="chapter-notice" hidden></p>
-    <div class="preview__view">
-      <div class="seg preview__switch" id="preview-switch" role="radiogroup" aria-label="Show the text">
-        <label class="seg__opt"><input type="radio" name="preview-by" value="chapter" checked><span>By chapter</span></label>
-        <label class="seg__opt"><input type="radio" name="preview-by" value="segment"><span>By segment</span></label>
-      </div>
-      <label class="preview__pick-label" for="preview-pick"><span class="visually-hidden">Which part to show</span>
-        <select id="preview-pick" class="preview__pick"></select>
-      </label>
+  {#- The text typed most recently, with one button to go on. Drawn by
+      the script; hidden until a text has been typed. -#}
+  <section class="left-off" id="left-off" aria-labelledby="left-off-label" hidden>
+    <h2 class="left-off__label" id="left-off-label">Where you left off</h2>
+    <p class="left-off__title" id="left-off-title"></p>
+    <div class="left-off__bar" id="left-off-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+    <div class="left-off__row">
+      <p class="left-off__line" id="left-off-line"></p>
+      <a class="btn btn--primary left-off__go" id="left-off-go" href="/texts/">Continue</a>
     </div>
-    {# Exactly what the practice page will ask for: the same paragraphs,
-       the same characters. Its own scroll box at a fixed height, so the
-       controls under it stay where they are while the text changes. #}
-    <div class="preview__text" id="preview-text" tabindex="0" role="region" aria-labelledby="preview-heading"></div>
-    <p class="preview__more" id="preview-more"></p>
-
-    <details class="preview__adjust" id="chapter-adjust">
-      <summary id="chapter-adjust-summary">Chapters</summary>
-      <div class="preview__adjust-body">
-        <label class="preview__option"><input type="checkbox" id="chapters-none"> Read it as one text, with no chapters</label>
-        <label class="preview__option" id="front-option" hidden><input type="checkbox" id="chapters-skip-front"> <span id="front-label">Leave out what comes before the first chapter</span></label>
-        <p class="preview__hint">Untick a heading to make it part of the chapter before it. Change a title to rename the chapter.</p>
-        <ol class="preview__chapter-list" id="chapter-list"></ol>
-      </div>
-    </details>
-
-    <details class="preview__changes" id="preview-changes" hidden>
-      <summary id="preview-changes-summary">Changed before you type</summary>
-      <ul class="preview__change-list" id="preview-change-list"></ul>
-    </details>
   </section>
 
-  <div class="ocr-panel" id="ocr-panel" hidden>
-    <p class="ocr-panel__lead" id="ocr-summary"></p>
-    <ul class="ocr-panel__list" id="ocr-changes"></ul>
-    <label class="ocr-panel__toggle">
-      <input type="checkbox" id="ocr-clean" checked>
-      <span>Clean up OCR noise</span>
-    </label>
-    <p class="ocr-panel__hint">Untick to keep the file exactly as it came, here and every time you type it.</p>
-  </div>
-
-  <div class="field">
-    <label for="paste-title">Title</label>
-    <input type="text" id="paste-title" maxlength="80" autocomplete="off" placeholder="Taken from the file or the first line">
-  </div>
-  <div class="custom-form__row">
-    <button type="button" class="btn btn--primary" id="paste-save">Save text</button>
-    <button type="button" class="btn" id="import-clear" hidden>Clear</button>
-  </div>
-
-  {# After a save: the way to start typing it, in the place the eye
-     already is. Focus moves here, so a screen reader hears it. #}
-  <div class="import-done" id="import-done" tabindex="-1" hidden>
-    <p class="import-done__lead" id="import-done-lead"></p>
-    <div class="import-done__ways">
-      <a class="btn btn--primary" id="import-done-chapter" href="/custom/">Type by chapter</a>
-      <a class="btn" id="import-done-segment" href="/custom/">Type by segment</a>
-      <button type="button" class="btn" id="import-done-again">Add another text</button>
-    </div>
-  </div>
-</section>
+  <h2 class="visually-hidden" id="saved-list-title">All texts</h2>
+  <div id="saved-list" class="saved-list"></div>
+</div>
 
 {#- Your word lists (engine/own-lists.js; pages/word-lists-ui.js; the
     owner's request of 9 November 2026): words or phrases typed at
     random in a time or word test, chosen from the practice page's Word
-    list menu. Kept in this browser, like the texts below. Above the saved texts,
-    which are drawn after load, so nothing here moves when they arrive. -#}
-<section class="word-lists" id="word-lists" aria-labelledby="word-lists-title">
+    list menu. Kept in this browser, like the texts. The other view of
+    the page, shown one at a time with the texts (pages/custom-boot.js). -#}
+<section class="word-lists" id="word-lists" aria-labelledby="word-lists-title" hidden>
   <div class="word-lists__head">
     <h2 id="word-lists-title">Your word lists</h2>
     <a class="info-btn" href="/guide/your-word-lists/" aria-label="About your word lists">{% inlineSvg "info" %}</a>
@@ -160,8 +101,3 @@ description: "Type your own texts: paste a chapter, or add a Word, EPUB, PDF, Ma
   </form>
   <div class="word-lists__saved" id="wl-saved" aria-live="polite"></div>
 </section>
-
-<h2>Saved texts</h2>
-<div id="saved-list" class="saved-list"></div>
-
-

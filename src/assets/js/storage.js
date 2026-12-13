@@ -5,6 +5,8 @@
 import { upgradeCollections } from "./engine/collection-items.js";
 import { ensureWorks } from "./engine/work-stats.js";
 import { backfillKept } from "./engine/kept-rank.js";
+import { freshQuarters } from "./engine/pref-depth.js";
+import { nowIso } from "./util/clock.js";
 
 const NS = "tt:";
 export const KEY_PROFILES = NS + "profiles";
@@ -19,6 +21,9 @@ export const KEY_CUSTOM = NS + "custom-texts";
 // Set to "dismissed" once the user deletes the bundled sample text, so
 // it is not seeded again. See engine/custom-sample.js.
 export const KEY_CUSTOM_SAMPLE = NS + "custom-sample";
+/* When each body that no saved text owns was first seen that way
+   (engine/custom-text.js, sweepOwnerless). */
+export const KEY_CUSTOM_OWNERLESS = NS + "custom-ownerless";
 export const KEY_META = NS + "meta";
 export const KEY_THEME = NS + "theme";
 export const KEY_DEVICE = NS + "device-id";
@@ -46,7 +51,7 @@ export function keepDamaged(raw) {
   } catch { return false; }
 }
 
-export const SCHEMA_VERSION = 9;
+export const SCHEMA_VERSION = 10;
 
 /* What follows a person and what stays with a browser.
 
@@ -239,6 +244,7 @@ const STEPS = [
   [7, () => migrateV6ToV7()],
   [8, () => migrateV7ToV8()],
   [9, () => migrateV8ToV9()],
+  [10, () => migrateV9ToV10()],
 ];
 /* Fields of things the site no longer has, taken out of every profile
    quietly on load, whatever the schema version, so no bump is needed and
@@ -352,6 +358,42 @@ export function migrate() {
     if (to < SCHEMA_VERSION) setMeta({ version: to, migratedAt: new Date().toISOString() });
   }
   setMeta({ version: SCHEMA_VERSION, migratedAt: new Date().toISOString() });
+}
+
+/* v9 -> v10: your quarters start fresh.
+
+   The owner's decision of December 11, 2026 (plans/back-to-2d.md, section
+   4): the quarters went back to a flat picture, and "whatever quarters
+   people had" is removed. The saved arrangement
+   (preferences.quarters.layout) is deleted and every place is cleared
+   (preferences.quarters.places becomes empty). Kept: everything owned
+   (depot.bought, the steps built, the kinds, styles, frames and things),
+   the kind and the style chosen, the pets and their looks, and the first
+   pet.
+
+   Each place is stamped with the time of this step, so a device that
+   still holds an older arrangement loses to it when the two sync (the
+   reasoning is with freshQuarters in engine/pref-depth.js; sync/merge.js
+   drops a layout it meets). The same time is used for every profile in
+   the browser, so the step is one moment.
+
+   Written with setItem, not write(), so a refused write throws and the
+   marker stays at 9 for the next load to try again. Run twice it gives
+   the same profile but a later stamp, which only moves the clearing
+   forward. */
+function migrateV9ToV10() {
+  const raw = localStorage.getItem(KEY_PROFILES);
+  if (!raw) return;
+  let ps;
+  try { ps = JSON.parse(raw); } catch { return; }
+  if (!Array.isArray(ps)) return;
+  const at = nowIso();
+  for (const p of ps) {
+    if (!p || typeof p !== "object") continue;
+    freshQuarters(p, at);
+    p.version = 10;
+  }
+  localStorage.setItem(KEY_PROFILES, JSON.stringify(ps));
 }
 
 /* v8 -> v9: a collection holds any of the site's texts.

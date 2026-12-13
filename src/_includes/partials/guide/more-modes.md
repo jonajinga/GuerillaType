@@ -39,12 +39,12 @@ Guided practice has its own articles: [Adaptive practice](/guide/adaptive-practi
 {% set where = { proverb: "proverbs", riddle: "riddles", blank: "fill-in-the-blank", morse: "morse-code", correspondence: "correspondence", myth: "myths", encyclopedia: "encyclopedia-mode", recipe: "recipes", numbers: "numbers-and-dates", math: "mental-math", numpad: "number-pad", capitals: "capitals", elements: "element-symbols", spelling: "spelling-bee", chain: "word-chain", ladder: "word-ladder", pi: "pi-and-the-other-constants", e: "pi-and-the-other-constants", phi: "pi-and-the-other-constants", sqrt2: "pi-and-the-other-constants" } %}
 | Group | Mode | In a line |
 |---|---|---|
-{% for g in modeGroups %}{% for r in g.rows %}| {{ g.title }} | [{{ r.name }}](/guide/{{ where[r.id] or "endless-runs" }}/) | {{ r.line }} |
+{% for g in modeGroups %}{% for r in g.rows %}| {{ g.title }} | {{ r.name }} | {{ r.line }} See [{{ r.name }}](/guide/{{ where[r.id] or "endless-runs" }}/). |
 {% endfor %}{% endfor %}
 Correspondence, Myths and Recipes are long texts: [Correspondence](/guide/correspondence/), [Myths](/guide/myths/) and [Recipes](/guide/recipes/) tell how they run. [Encyclopedia mode](/guide/encyclopedia-mode/) types the opening paragraph of a 1911 article drawn at random.
 
 ### What a mode keeps
 
-Proverbs, Riddles, Fill in the blank, Morse code, Correspondence, Myths and Recipes run under your own rules, and **Next** on the results card brings another of the same kind. Their runs are practice: saved, counted toward your stats, XP and streak, and kept as their own mode in your history. Each keeps a best of its own for each set of rules, and the results card says when a run sets one.
+Proverbs, Riddles, Fill in the blank, Morse code, Correspondence, Myths and Recipes run under your own rules, and **Next** on the results card brings another of the same kind. Their runs are practice: saved, counted toward your stats, XP and streak, and kept as their own mode in your history. Each keeps a best of its own for each set of rules. The cards for Proverbs, Riddles and Recipes add only a note when you showed words.
 
 An [endless run](/guide/endless-runs/) keeps only a best. [Quizzes](/guide/quizzes/) say what they keep in their own article.

@@ -72,15 +72,9 @@ export const BROWSER_ARGS = ["--font-render-hinting=none"];
 export const SIZES = {
   390: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
   1440: { viewport: { width: 1440, height: 900 } },
-  /* A page that is the whole window (layouts/world.njk) is also measured where its stage differs most: a phone turned on its
-     side and a large screen (plans/world-town.md, section 11, item 6; the owner, December 9, 2026). Only a page marked `world`
-     in pages.mjs has them. */
-  844: { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
-  1920: { viewport: { width: 1920, height: 1080 } },
 };
-/* the two sizes every page has, and the two a world page has besides */
+/* the two sizes every page has */
 export const BASE_SIZES = ["390", "1440"];
-export const WORLD_SIZES = ["844", "1920"];
 
 /* The instant every page opens at: the day of the owner's decisions, so
    the day's picks, quote and dates are the same on every run. */

@@ -384,7 +384,7 @@ console.log("\n## F. The site's source");
   const quizPart = guide;
   chk(["capitals-mode", "elements-mode", "spelling-bee-mode", "word-chain-mode"].every((id) => guide.includes(`<h2 id="${id}">`)) && !DASH.test(quizPart), "the guide has a section for each, without a dash");
   chk(/\{% if site\.accounts\.enabled %\} Signed in, a chain goes on the \[Word chain board\]/.test(quizPart) && !/board/i.test(quizPart.replace(/\{% if site\.accounts\.enabled %\}[\s\S]*?\{% endif %\}/g, "")), "the guide names the board only with accounts");
-  chk(/\*\*Word chain\.\*\*/.test(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md")) && /a run of Word chain, or a climb of today's Word ladder asks the account service/.test(read("src/privacy.md")), "Game boards says how a chain is checked, and the privacy page that it posts as a round does");
+  chk(/\*\*Word chain\.\*\*/.test(read("src/_includes/partials/guide/game-boards.md")) && /a run of Word chain, or a climb of today's Word ladder asks the account service/.test(read("src/privacy.md")), "Game boards says how a chain is checked, and the privacy page that it posts as a round does");
   const labels = (await import("../src/_data/changeLabels.js")).default.labels.map((l) => l.id);
   for (const [n, date, board] of [[177, "2026-11-24", true], [183, "2026-11-28", false]]) {
     const entry = read(`src/changelog/release-${n}.md`);

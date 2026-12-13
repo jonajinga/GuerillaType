@@ -15,7 +15,7 @@ Press **Learn**, then **Drills**, or open the [drills page](/drills/). The Learn
 {% endguideTab %}
 {% endguideTabs %}
 
-Each row gives a drill's name, a line about it when it needs one, its kind and its keys, your result, and **Type**. **Search drills and keys** finds a drill by its name or by a key. **Filters** narrow the list by Kind, Row, Hand, Finger, Keyboard layout, and Progress. The sort offers Default order, Name, A to Z, Newest first, Your best first, and Recently played. Below the list, **Suggest a drill** opens the [contact form](/contact/?about=type&kind=drill).
+Each row gives a drill's name, a line about it when it needs one, its kind and its keys, your result, and **Type**. **Search drills and keys** finds a drill by its name or by a key. **Filters** narrow the list by Kind, Row, Hand, Finger, Keyboard layout, and Progress. The sort offers Default order; Name, A to Z; Newest first; Your best first; and Recently played. Below the list, **Suggest a drill** opens the [contact form](/contact/?about=type&kind=drill).
 
 ### What the drills hold
 

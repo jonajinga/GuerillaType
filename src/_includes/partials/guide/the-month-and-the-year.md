@@ -14,7 +14,7 @@ Under today's challenge, the challenges page keeps a goal for the month and thre
 - **Hours** typed: {% for n in periodic.tiers.hours %}{% if loop.last %}and {% endif %}{{ n | num }}{% if not loop.last %}, {% endif %}{% endfor %}.
 - **Days** practiced: {% for n in periodic.tiers.days %}{% if loop.last %}and {% endif %}{{ n | num }}{% if not loop.last %}, {% endif %}{% endfor %}.
 
-Each row shows how far you are toward the next tier, with a check once you have reached a tier. At the foot, the page says how many days are left in the year.
+Each row shows how far you are toward the next tier, with a bar under it, and a check once you have reached the last tier. Hovering or pressing a row says how many tiers you have reached. Beside the heading, the page says how many days are left in the year.
 
 ### What counts
 
@@ -30,7 +30,7 @@ Each year stays readable under **Earlier years** at the foot of the page, once y
 
 ### The text of the year
 
-The **text of the year** is one passage, the same for everyone all year, shown under This year with its title and author. Press it to type it. Type it as often as you like. Your best run of it in the year is kept, by the same rules as the best of a quote, and the row says "Your best this year" with the speed and accuracy.
+The **text of the year** is one passage, the same for everyone all year, shown under This year with its title and author. Press it to type it. Type it as often as you like. Your best run of it in the year is kept, by the same rules as the best of a quote, and the row shows your best with a check, such as "Best 82.40 wpm at 100%", once you have one.
 
 ### What the month and the year earn
 

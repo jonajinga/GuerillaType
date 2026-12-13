@@ -229,7 +229,7 @@ const PAGES = [
     { side: "left", items: [["the head", ".page-title", "box"], ["the search", ".search-page", "box"], ["the field", ".search-page__field", "box"]] },
     { side: "right", items: [["the head", ".page-title", "box"], ["the search", ".search-page", "box"]] }] },
   /* Full-column pages: the head's hairline and the content on the column. */
-  ...[["custom", ".custom-form", "box"]].map(([n, sel, kind]) => ({
+  ...[["texts", ".texts-bar", "box"], ["texts/add", ".custom-form", "box"]].map(([n, sel, kind]) => ({
     name: n, url: `/${n}/`,
     checks: () => [{ side: "left", items: [COL, ["the head", ".page-title", "box"], ["the content", sel, kind]] },
       { side: "right", items: [COL, ["the head", ".page-title", "box"]] }] })),
