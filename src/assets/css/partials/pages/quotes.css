@@ -84,6 +84,10 @@
 .lib-list > .song-row{contain-intrinsic-size:auto 6rem}
 #quotes-rows > .lib-item{contain-intrinsic-size:auto 6rem}
 @media (max-width:767px){#quotes-rows > .lib-item{contain-intrinsic-size:auto 10.5rem}}
+/* A list a person jumps into (to its end, or to an entry by its address)
+   lays every shown row out, so nothing on screen moves after the jump.
+   Only the longest lists (recipes, proverbs, songs) keep the skip. */
+main:not(:has([data-lc=recipe],[data-lc=proverb],[data-lc=songs])) .lib-list > .lc-row,.lib-list > .dict-row{content-visibility:visible}
 /* Only where there is a pointer to rest on it: a tap would leave it lit. */
 @media (hover:hover){
   .lib-item:hover{background:var(--bg-1)}
