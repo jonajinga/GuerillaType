@@ -453,6 +453,7 @@ console.log("\n## H. Emptying the box deletes the chapter");
   chk(!(await p.evaluate(() => document.querySelector("#paste-save").disabled)), "H. and the save button works again");
   await p.click("#paste-save");
   await p.waitForSelector("#confirm-modal[open]", { timeout: 10000 });
+  await p.fill("#confirm-modal-typed", "delete"); /* deleting a chapter asks for the word (typed-confirm) */
   await p.click("#confirm-modal [data-ok]");
   await p.waitForURL(`**/texts/text/#${D.id}`, { timeout: 30000 });
   await p.waitForSelector("#tp-body:not([hidden])", { timeout: 15000 });
@@ -485,6 +486,7 @@ console.log("\n## H. Emptying the box deletes the chapter");
   await p.fill("#paste-text", "");
   await p.click("#paste-save");
   await p.waitForSelector("#confirm-modal[open]", { timeout: 10000 });
+  await p.fill("#confirm-modal-typed", "delete"); /* deleting a chapter asks for the word (typed-confirm) */
   await p.click("#confirm-modal [data-ok]");
   await p.waitForURL(`**/texts/text/#${T.id}`, { timeout: 30000 });
   eq((await docOf(p, T.id)).map((c) => c.title), ["A"], "H. two chapters become one");

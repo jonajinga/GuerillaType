@@ -1337,6 +1337,7 @@ async function saveEditNow() {
           message: `Chapter ${nf.format(editChapter)} (“${String(editOpened.title).replace(/\s+/g, " ").trim()}”) has no words left. Its words are gone for good. The rest of the text is kept.`,
           confirmLabel: "Delete chapter",
           danger: true,
+          typed: "delete",
         });
         if (!ok) return;
       }
