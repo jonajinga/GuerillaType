@@ -340,4 +340,11 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
      wide screen it is kept for screen readers only, and every group stays
      in view at 1440 by 900 (check-menu-coverage, J). */
   .section-page[data-section-page="you"]:has(> .you-head:not([hidden])) > .ap-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  /* Signed out, the Sign in row and the find field stand side by side
+     under the title, so every group stays in view at 1440 by 900
+     (check-menu-coverage, J). */
+  html:not([data-signed-in]) .section-page[data-section-page="you"]:has(> .you-head-signin){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--space-5);align-items:start}
+  html:not([data-signed-in]) .section-page[data-section-page="you"]:has(> .you-head-signin) > *{grid-column:1 / -1}
+  html:not([data-signed-in]) .section-page[data-section-page="you"] > .you-head-signin{grid-column:1;justify-self:end;width:100%;max-width:26rem;margin:0 0 var(--space-4)}
+  html:not([data-signed-in]) .section-page[data-section-page="you"]:has(> .you-head-signin) > .ev-find{grid-column:2;justify-self:start;width:100%;margin:0 0 var(--space-4)}
 }
