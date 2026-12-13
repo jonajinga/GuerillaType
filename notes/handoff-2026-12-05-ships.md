@@ -500,3 +500,9 @@ The owner, going to bed: "make all desicions for me and get al releases live!" I
 - Train 470 to 498 (task/train-470, main tree): the whole check's first pass found real faults, fixed on task/train-470-fix and task/sync-e2e-fix and merged (speed-units, typed-confirm exceptions for Removed texts and folders, global.css under 44 KB by moving the own-text head to pages/own-head.css, text-kinds' marker, translate-safe's anchor, sync-e2e's growing step via saveEdit, live client's emit renamed fire). I stopped the slow retries and am rerunning 32 failed and affected gates after a rebuild (/tmp/train470b.log). Open: live@accounts overflow at 390, quarters-items string lights.
 - Ready after it, in order: guide W4, Your texts 12 and 13, guide W5, fold-away answers (being finished), Library speed (session started 06:00).
 - Approved: guide-topic ceiling raise for W5 to W10, links only. Guide index stays under 700 KiB: W6 moves its largest part into an on-demand file.
+
+### December 13, 08:55 UTC
+- 470 to 498 live (main 036991ab6; account service 760c9b4c with the race room; migrations 0092 to 0094 applied). Quarters session told.
+- Train 499 to 505 (task/train-499): whole check running. Fixed guide-questions (accounts): the chapter question now reads "How do I type my own essay one chapter at a time?" (06c17f386). Timeouts under load: cursor-fit, combinations, quarters-items; support@accounts CORS flake as before.
+- Next: Texts 14b share target (task/texts-15 60cb5241, with the POST fallback function), then Texts 15 (scanned PDFs), then guide W6.
+- Avatar engine plan final (task/avatar-engine-plan); decisions 10 to 12 wait for the owner. Build nothing.
