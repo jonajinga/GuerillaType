@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 503: The Library's lists open faster (2026-12-13)
+
+Placeholder number, set at ship (order 531).
+
+- The cause, measured at 390 px with the CPU slowed four times: a whole-page restyle on a list of a thousand rows (Recipes, Proverbs, Songs, Books) took 200 to 460 ms, and the page did several while it loaded. Two of them came from variables written on `<html>` after the first paint: `--header-h` (main.js) and `--font-typing` and `--typing-advance` at their default values (look.js). The Books list also put its 1,466 other books in at once, a 400 ms task.
+- `.lib-list > .lib-item` has `content-visibility: auto` with `contain-intrinsic-size: auto 4.5rem` (6rem for songs, 6rem and 10.5rem at phone width for quotes) in quotes.css, so a restyle costs the rows near the screen. A skipped row stays in the page, for find in page, a screen reader, the keyboard and the search.
+- base.njk measures the header just after it, while the page holds little else; main.js writes `--header-h` again only when it changed. look.js writes a variable only when the page would change (`putProp`): the default font and its advance are already the stylesheet's.
+- pages/library-boot.js puts the other books in 250 at a time, with `scheduler.yield()` (or a task) between.
+- New gate: `npm run library-speed` (scripts/check-library-speed.mjs), in both builds.
+
 ## Release 469: A coach that talks plainly (2026-12-12)
 
 Placeholder number, set at ship (the brief said 465; the changelog gate takes the next, 450, order 478).

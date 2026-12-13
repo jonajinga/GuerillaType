@@ -302,9 +302,15 @@ watchPaint();
 // Sticky toolbars and section panels sit just below the header, and
 // links to a part of a page land below it. Its height varies with the
 // width and the fonts, so measure it and expose it as --header-h.
+// The first measure is taken in base.njk, just after the header, before
+// the rest of the page is in. A variable changed on <html> restyles every
+// element on the page, so only a height that changed is written.
 function syncHeaderHeight() {
   const h = document.querySelector(".site-header");
-  if (h) document.documentElement.style.setProperty("--header-h", h.offsetHeight + "px");
+  if (!h) return;
+  const v = h.offsetHeight + "px";
+  const s = document.documentElement.style;
+  if (s.getPropertyValue("--header-h") !== v) s.setProperty("--header-h", v);
 }
 syncHeaderHeight();
 window.addEventListener("load", syncHeaderHeight);

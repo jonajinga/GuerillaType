@@ -71,6 +71,19 @@
 }
 @media (pointer:coarse){.lib-item{min-height:var(--tap-row)}}
 .lib-item[hidden]{display:none}
+/* A long list draws only the rows near the screen (the owner, December
+   13, 2026: the Library's lists loaded too slowly). The browser skips
+   the style and layout of a row out of sight, so a change that touches
+   every element (the page's fonts arriving, a theme) costs the rows on
+   screen, not the thousand below. A skipped row is still in the page:
+   find in page, a screen reader, the keyboard and the search all reach
+   it. Its height until drawn is a typical row's, and once drawn, its
+   own. The focus ring sits inside the row (outline-offset below), so
+   nothing a row draws is cut by its edge. */
+.lib-list > .lib-item{content-visibility:auto;contain-intrinsic-size:auto 4.5rem}
+.lib-list > .song-row{contain-intrinsic-size:auto 6rem}
+#quotes-rows > .lib-item{contain-intrinsic-size:auto 6rem}
+@media (max-width:767px){#quotes-rows > .lib-item{contain-intrinsic-size:auto 10.5rem}}
 /* Only where there is a pointer to rest on it: a tap would leave it lit. */
 @media (hover:hover){
   .lib-item:hover{background:var(--bg-1)}

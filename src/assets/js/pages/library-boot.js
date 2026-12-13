@@ -51,9 +51,9 @@ function start() {
     countEl.textContent = `${pageCount}. The rest of the list did not load, so search and the filters are off. Check your connection, then reload the page.`;
   });
 
-  function mount(data) {
-    const typed = search.value;
+  async function mount(data) {
     const front = mountShelves(frontEl, data);
+    await pause();
     const sortSel = root.querySelector("[data-lc-sort]");
     const filterSels = [...root.querySelectorAll("[data-lc-filter]")];
     const GENRE = data.genres || {};
@@ -82,7 +82,10 @@ function start() {
     }
 
     /* Every book in the list's order: the page's own rows where they
-       are, the rest drawn around them, hidden until shown. */
+       are, the rest drawn around them, hidden until shown. They go in a
+       few hundred at a time, with a pause between for the page to
+       answer: all fifteen hundred at once held a phone still for half a
+       second (December 13, 2026). */
     const before = [], after = [];
     let seenOwn = false;
     for (const b of data.books || []) {
@@ -91,8 +94,14 @@ function start() {
       if (el) { seenOwn = true; const { id, ...rest } = f; Object.assign(el.dataset, rest); continue; }
       (seenOwn ? after : before).push(row(b, f));
     }
-    if (before.length) list.insertAdjacentHTML("afterbegin", before.join(""));
-    if (after.length) list.insertAdjacentHTML("beforeend", after.join(""));
+    const ref = list.firstElementChild;
+    for (const [rows, put] of [[before, (h) => (ref ? ref.insertAdjacentHTML("beforebegin", h) : list.insertAdjacentHTML("beforeend", h))], [after, (h) => list.insertAdjacentHTML("beforeend", h)]]) {
+      for (let i = 0; i < rows.length; i += CHUNK) {
+        await pause();
+        put(rows.slice(i, i + CHUNK).join(""));
+      }
+    }
+    await pause();
 
     /* The authors, by surname, for the Author filter. */
     const sel = root.querySelector('[data-lc-filter="by"]');
@@ -113,6 +122,10 @@ function start() {
     }, { rootMargin: "600px 0px" }) : null;
     for (const el of list.querySelectorAll(".lib-item__cover[data-sheet]")) { if (io) io.observe(el); else draw(el); }
 
+    await pause();
+    /* Letters typed into the search before the list was whole, kept
+       over the first draw (below). */
+    const typed = search.value;
     const READ = `<span class="library-row__read" role="img" aria-label="Read" data-tip="You read this book to its end">${icon("book-open-check")}</span>`;
     const CHECK = icon("check");
     mountListControls({
@@ -143,12 +156,15 @@ function start() {
         const progMap = active.bookProgress || {};
         const read = readIds(active, "book");
         const out = new Map();
+        /* The rows that show a time left, found once: one look in each of
+           fifteen hundred rows held a phone still (December 13, 2026). */
+        const left = new Map([...list.querySelectorAll("[data-time-left]")].map((t) => [t.closest(".lc-row"), t]));
         for (const el of list.querySelectorAll(".library-row__progress")) {
           const slug = el.dataset.slug;
           const prog = progMap[slug];
           const has = read.has(slug);
           if (!prog && !has) {
-            const tt0 = el.parentNode && el.parentNode.querySelector("[data-time-left]");
+            const tt0 = left.get(el.parentNode);
             if (tt0) tt0.removeAttribute("data-time-left");
             if (el.firstChild) { el.textContent = ""; el.classList.remove("is-done"); }
             continue;
@@ -192,6 +208,11 @@ function start() {
     if (typed && !search.value) { search.value = typed; search.dispatchEvent(new Event("input")); }
   }
 }
+
+/* Rows put in at a time, and the pause between: the browser's own
+   yield where it has one, else a task of its own. */
+const CHUNK = 250;
+const pause = () => (globalThis.scheduler && typeof scheduler.yield === "function" ? scheduler.yield() : new Promise((ok) => setTimeout(ok, 0)));
 
 function eraOf(y) {
   if (!y) return "";
