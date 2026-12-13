@@ -505,12 +505,12 @@
     "file": "lessons-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 16352,
-    "sha": "57aa8f9219130b4234203a2fd19506dba8bc811d4577544f47fe286a257eb5ff",
+    "bytes": 16444,
+    "sha": "1f0ea500c1d58c8d639e23d5a3c7485a83142321cefb485b16fb7e47bd8d6e86",
     "fp": {
       "off": {
-        "hash": "98cf1ccbbb5826ef0ef860b0e04d46dafada50ef4abb82dcf745977caef0d877",
-        "n": 31,
+        "hash": "442a919b4938ef478e86ecf85672a9a89581efbf57a26ae555b64e1abffb0f55",
+        "n": 33,
         "texts": [
           "Course",
           "Drills",
@@ -526,8 +526,8 @@
         ]
       },
       "on": {
-        "hash": "f27385eb7f1eb8dfdc935b9f910ac662fd1a4ea40aed22d11104879ada8ed487",
-        "n": 31,
+        "hash": "1513431375df7efd986c23fb52ca280ac66b2d53b12aa93bf176443a98ffbe47",
+        "n": 33,
         "texts": [
           "Course",
           "Drills",
@@ -548,12 +548,12 @@
     "file": "lessons-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 17322,
-    "sha": "e390e7e1e0a0b836d6ca3c6848720c2b116954a5dd0123c9521bdd46957741cb",
+    "bytes": 17388,
+    "sha": "93b9ae479aee90f604d176af3b607c41b5cc92872e0da1ed69189c9f8b78604e",
     "fp": {
       "off": {
-        "hash": "905969e2d8fb47829959326b1a990e07f2e1ce68f2a31260df95b482ed397650",
-        "n": 31,
+        "hash": "a30a82d2d37b89803eb6a7cf97a3504a36dd3d6b912954bb17e3c18b567ec458",
+        "n": 33,
         "texts": [
           "Course",
           "Drills",
@@ -569,8 +569,8 @@
         ]
       },
       "on": {
-        "hash": "bcecb23b20f04462e4a7e3e1b7390a8b15a74119ce8114902b886104758f22f1",
-        "n": 31,
+        "hash": "cdc4f1856b236b52c9b9984042562057ab0a2ec56d32a59d4ffdb3bf98e93bfb",
+        "n": 33,
         "texts": [
           "Course",
           "Drills",
@@ -591,12 +591,12 @@
     "file": "lessons-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 21532,
-    "sha": "cf0dd3b5f9d06e5fcfc3fccd6ac81836058b919a3005f6387bd4ec250eda3180",
+    "bytes": 21620,
+    "sha": "9d866d242878da2dc852b194564eed2705b352e0dbcf03468913cd23b605d17c",
     "fp": {
       "off": {
-        "hash": "e280c6f464bf0c78fcc54d38bfc5994fd2aeb9021f3d1993e7db03b991ecccb8",
-        "n": 66,
+        "hash": "4acda27eb5c8151c4b84ac300f1c4d9f0a2bfe3ac307c34cfd30038aca1f82e2",
+        "n": 68,
         "texts": [
           ", a set passage",
           "1",
@@ -620,8 +620,8 @@
         ]
       },
       "on": {
-        "hash": "e280c6f464bf0c78fcc54d38bfc5994fd2aeb9021f3d1993e7db03b991ecccb8",
-        "n": 66,
+        "hash": "4acda27eb5c8151c4b84ac300f1c4d9f0a2bfe3ac307c34cfd30038aca1f82e2",
+        "n": 68,
         "texts": [
           ", a set passage",
           "1",
@@ -650,12 +650,12 @@
     "file": "lessons-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 23190,
-    "sha": "ef3c5e54bfe19fd71dc59406be8d07e87ae5b7fd4f98599b8c7cb3eba17891a8",
+    "bytes": 23268,
+    "sha": "2c0d765e16af74ef0d0225855a81f4318644c5dd98b7bccfd13dd1b95200ead0",
     "fp": {
       "off": {
-        "hash": "e217332b78f970a9771a4a73684ccb48080c5b72bb8e0d2a1fb8c20a5b28bcdc",
-        "n": 66,
+        "hash": "578549abcf74eb46424fc2dfe1cdc0cc0058c403dea290cd95d68ef152c4ddce",
+        "n": 68,
         "texts": [
           ", a set passage",
           "1",
@@ -679,8 +679,8 @@
         ]
       },
       "on": {
-        "hash": "e217332b78f970a9771a4a73684ccb48080c5b72bb8e0d2a1fb8c20a5b28bcdc",
-        "n": 66,
+        "hash": "578549abcf74eb46424fc2dfe1cdc0cc0058c403dea290cd95d68ef152c4ddce",
+        "n": 68,
         "texts": [
           ", a set passage",
           "1",
