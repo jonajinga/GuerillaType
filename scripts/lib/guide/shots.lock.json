@@ -1119,12 +1119,12 @@
     "file": "custom-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 31806,
-    "sha": "653808680b78a1d1f27acfe72d525c48203aaa73ddab3751460a41d5baaa6ccf",
+    "bytes": 31668,
+    "sha": "db2331830eb9de392f5720a0e40ea4eb67348d2a5b7b3e77898244df5b17079b",
     "fp": {
       "off": {
-        "hash": "7fc9e49fe9a7efc7d77ee35a350fc2358514a9f662bf61b96fa7768a6bcf7c99",
-        "n": 33,
+        "hash": "88b8349fd94df9f64562351ff8897366d865080e86d548772e399c0f4cfc6b20",
+        "n": 28,
         "texts": [
           "Add a text",
           "Choose a file",
@@ -1135,8 +1135,8 @@
         ]
       },
       "on": {
-        "hash": "11cdcc88896a613ca9c110acb97828634262c5ab3f60e7c115814371b4ac91a7",
-        "n": 33,
+        "hash": "4c2e45d4979a3913d745be193705ca76b555dfeffb4078afd3b82340ab945cb0",
+        "n": 28,
         "texts": [
           "Add a text",
           "Choose a file",
@@ -1152,12 +1152,12 @@
     "file": "custom-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 33218,
-    "sha": "d2cc321252293877e5c7cbb93f33ceb739fbb6e26dae676bd493e1e9fb58c6fe",
+    "bytes": 33366,
+    "sha": "d172a530b464317545dd370c7011598275ac640925f16352122bae071d3ae7bc",
     "fp": {
       "off": {
-        "hash": "645b599b796f231a40e0651e7a4f1ae6d340279596009788581e827cfed8e6e7",
-        "n": 33,
+        "hash": "c18b266cc24839fa0cd4a520b990601cc3c682cfcc61f2b086975f4607e217a9",
+        "n": 28,
         "texts": [
           "Add a text",
           "Choose a file",
@@ -1168,8 +1168,8 @@
         ]
       },
       "on": {
-        "hash": "a8ab1690e104cb2120969f13ccbe09ecc87cdb0ffcd88b6d34b70d60749a5030",
-        "n": 33,
+        "hash": "0d8e78ca5f9a0a6815ef43789e3d3586c53c7069c43754f801235742d32da913",
+        "n": 28,
         "texts": [
           "Add a text",
           "Choose a file",
@@ -1185,12 +1185,12 @@
     "file": "custom-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 29660,
-    "sha": "6af7ca0fb30caa1fc7e3741c96bc9e5a374b36cd53d31788ecec04aa474a2926",
+    "bytes": 28656,
+    "sha": "9926ca6c6b90ef471a8cb68f995387b076644aa9ba4f22fc480017348328688a",
     "fp": {
       "off": {
-        "hash": "38ddcd5d39cbad1b7180b8f21c57e1ccbe59326f2003441995c6575e9bcc4dec",
-        "n": 33,
+        "hash": "de9c5758ababa2c37c2aae5f2b023feec62e4744591d84c4172a069f7cda639b",
+        "n": 28,
         "texts": [
           "Add a text",
           "Choose a file",
@@ -1202,8 +1202,8 @@
         ]
       },
       "on": {
-        "hash": "38ddcd5d39cbad1b7180b8f21c57e1ccbe59326f2003441995c6575e9bcc4dec",
-        "n": 33,
+        "hash": "de9c5758ababa2c37c2aae5f2b023feec62e4744591d84c4172a069f7cda639b",
+        "n": 28,
         "texts": [
           "Add a text",
           "Choose a file",
@@ -1220,12 +1220,12 @@
     "file": "custom-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 30912,
-    "sha": "4b89f879f2a7a30b1c00705e28a63d7cae4fe2afee18c66bd1d28434ab094d2a",
+    "bytes": 29928,
+    "sha": "e6fd6b48a817f6cdf685e640fc4c622017c11863730367b4c1d8818106b2d2fa",
     "fp": {
       "off": {
-        "hash": "290d02172c12daeaea77d9ba8ef79c66d5c66c7e05723a2ba83f54fd7359aade",
-        "n": 33,
+        "hash": "526102d3a267704b93c4305d99cd3910ab0917ee587937887cb8dfa41b506988",
+        "n": 28,
         "texts": [
           "Add a text",
           "Choose a file",
@@ -1237,8 +1237,8 @@
         ]
       },
       "on": {
-        "hash": "290d02172c12daeaea77d9ba8ef79c66d5c66c7e05723a2ba83f54fd7359aade",
-        "n": 33,
+        "hash": "526102d3a267704b93c4305d99cd3910ab0917ee587937887cb8dfa41b506988",
+        "n": 28,
         "texts": [
           "Add a text",
           "Choose a file",
@@ -10429,11 +10429,11 @@
     "file": "songs-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 37130,
-    "sha": "b3b50a855e4f23a65a4aae373071e285562766521337be99f3a985db96086dbd",
+    "bytes": 37038,
+    "sha": "4afc0358ca9afbdd9c160d7e04f9767a9c9b2e54607e4eeaaaa2a3bf232d4dc5",
     "fp": {
       "off": {
-        "hash": "6994537069e5029e883eb94b15550b1f185aa0fafd61df48040442ff8919d8bb",
+        "hash": "bd9c6be8988ff5ebea7d000dc11d01556943d1f468acf1e5bb1a6f0c1aa3774e",
         "n": 57,
         "texts": [
           "1,054 songs",
@@ -10452,7 +10452,7 @@
         ]
       },
       "on": {
-        "hash": "93872acecc80c7b1329e89a1174c1f6f57998b766c5fc1fd30efa0bbdaa7ff1c",
+        "hash": "4c3788e3a09d41529e705cdbe6189dfdc039fba40e5fd51e14ade777a74998f3",
         "n": 57,
         "texts": [
           "1,054 songs",
@@ -10476,11 +10476,11 @@
     "file": "songs-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 38366,
-    "sha": "c547ed5ab7a392cf3fa09f12ece7df4105c12ca17caf3a11bab29e65fec1e7b3",
+    "bytes": 38380,
+    "sha": "780a5377213338d2579ff8e68c98938dbff74056a01415971c703df371557a05",
     "fp": {
       "off": {
-        "hash": "914583b11a0346e4887c9c8ccd4144b506092930405363b2377de68334dea3c0",
+        "hash": "f605ea064b758efa8cb72a1d44afe468211bad5ec2319df40c5dbd449893d888",
         "n": 57,
         "texts": [
           "1,054 songs",
@@ -10499,7 +10499,7 @@
         ]
       },
       "on": {
-        "hash": "5627846a5230d28e5687b04798575997d858db2ad2c4cdc547d8ed573a4098ef",
+        "hash": "276a14933adf03e5ff0d1a370a0b59e0cce7bdd98e195f28bd0c25c65ad93b67",
         "n": 57,
         "texts": [
           "1,054 songs",
@@ -10523,11 +10523,11 @@
     "file": "songs-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 43440,
-    "sha": "d5a4c8e04a5c172f4a0fe635cf2d1941c3de60e10c4b1823133c3faf043f6df5",
+    "bytes": 43292,
+    "sha": "dc2f17abdaf772155309e6ab1d8672b5283d9f2062101c671b8b0f1e57ecf0b4",
     "fp": {
       "off": {
-        "hash": "87bd13a336e8d5aa0dc3427e7433d53a746b6e61b9ac48d56d9b5eaac25249c3",
+        "hash": "68870d401cb67603ca6ffb32c5d625126e9adfe777a9a33f3986482206ecc7fb",
         "n": 61,
         "texts": [
           "1,054 songs",
@@ -10549,7 +10549,7 @@
         ]
       },
       "on": {
-        "hash": "87bd13a336e8d5aa0dc3427e7433d53a746b6e61b9ac48d56d9b5eaac25249c3",
+        "hash": "68870d401cb67603ca6ffb32c5d625126e9adfe777a9a33f3986482206ecc7fb",
         "n": 61,
         "texts": [
           "1,054 songs",
@@ -10576,11 +10576,11 @@
     "file": "songs-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 45036,
-    "sha": "87ba40068250902c11e8d9d08cd4b2f68362e7552e885c6967105431fae46c57",
+    "bytes": 44828,
+    "sha": "bcd897b2503f315ed15a3fce71c46a631636fca57a0d207c33a748517f752152",
     "fp": {
       "off": {
-        "hash": "ef4374e6164af86fe9ba6ff440a0dd7e6478a0c9f53f3cb5a180fc50fcbbba00",
+        "hash": "254e5c3c4ca50dd7c8d0615aa900d744ed2bf282d26367b76f3f51b9445706b1",
         "n": 61,
         "texts": [
           "1,054 songs",
@@ -10602,7 +10602,7 @@
         ]
       },
       "on": {
-        "hash": "ef4374e6164af86fe9ba6ff440a0dd7e6478a0c9f53f3cb5a180fc50fcbbba00",
+        "hash": "254e5c3c4ca50dd7c8d0615aa900d744ed2bf282d26367b76f3f51b9445706b1",
         "n": 61,
         "texts": [
           "1,054 songs",
@@ -10963,7 +10963,7 @@
     "sha": "da481d274cdca48f435408373e8255b8e3a564211bb9fe4d3e1148dc8e82e19d",
     "fp": {
       "off": {
-        "hash": "1c041a92fd6562a5a30ad4a86b1ed75f983f36918223275ba66fc820766cf343",
+        "hash": "20df1039f219ff73587971eddbd3006e0e2ec20e7b274e9e54c8527fb1593ada",
         "n": 85,
         "texts": [
           "2.5 hr",
@@ -10994,7 +10994,7 @@
         ]
       },
       "on": {
-        "hash": "1c041a92fd6562a5a30ad4a86b1ed75f983f36918223275ba66fc820766cf343",
+        "hash": "20df1039f219ff73587971eddbd3006e0e2ec20e7b274e9e54c8527fb1593ada",
         "n": 85,
         "texts": [
           "2.5 hr",
@@ -11034,7 +11034,7 @@
     "sha": "30448245148297a5bee303de29408af80ab6a2752c60f7dff3118648104db336",
     "fp": {
       "off": {
-        "hash": "b7e841b04c1c38c0bf9e92d2a0c39619bd7b7e622f0a453f7ee24eccfb7d712d",
+        "hash": "53fa6ead3b9aaebc8c6cbd9a99b6bfa6fa284e8d91cdc5225fb27cc48a8fcc48",
         "n": 85,
         "texts": [
           "2.5 hr",
@@ -11065,7 +11065,7 @@
         ]
       },
       "on": {
-        "hash": "b7e841b04c1c38c0bf9e92d2a0c39619bd7b7e622f0a453f7ee24eccfb7d712d",
+        "hash": "53fa6ead3b9aaebc8c6cbd9a99b6bfa6fa284e8d91cdc5225fb27cc48a8fcc48",
         "n": 85,
         "texts": [
           "2.5 hr",
@@ -12235,11 +12235,11 @@
     "file": "training-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 53104,
-    "sha": "ba8d6aca99818f3cc0c1a7cba2bc7b16bff5cc79abccb819620835e3e0e58652",
+    "bytes": 53130,
+    "sha": "0072253eed0555228c45937d2898efc79438184ab342ced3f86ad1e63295fac0",
     "fp": {
       "off": {
-        "hash": "cbc20b5e68eff25ab776e720b75e0d2d9e186d2297a3ccea8a1922f6baee9053",
+        "hash": "ea8abac6078d08dc31752837575b91de500d331aa78a4dd235229566b549da8b",
         "n": 130,
         "texts": [
           "'",
@@ -12300,7 +12300,7 @@
         ]
       },
       "on": {
-        "hash": "5c7a05c085ed60d2b28eabc530d733a2e862ee015d431b7ed0a98eb1d361985f",
+        "hash": "0f4621f57420a96bc093b20a3882d0edca2d93709c37567310daa175a66ece6f",
         "n": 130,
         "texts": [
           "'",
@@ -12366,11 +12366,11 @@
     "file": "training-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 58512,
-    "sha": "742a8559278c7f380744997e4def0e65cb6b8cc61267baff044cf8fa8f0d0cd3",
+    "bytes": 58538,
+    "sha": "b93c4c95aaf3061b9f370a8eb542c5143dbb1344453f0a189467330dd9400fe8",
     "fp": {
       "off": {
-        "hash": "b634fe3de1c487edd617ce8e627ce2892a1e8be643070f8860112b0296569b4c",
+        "hash": "6ed53ea36651aecab82921d9503419860c0606499a0dc52e61cb6ddc49f5eb92",
         "n": 130,
         "texts": [
           "'",
@@ -12431,7 +12431,7 @@
         ]
       },
       "on": {
-        "hash": "9843f0d0704d03f7cdd1ba86cc18bbf1c01f073bdde02c2e6f5838e80ccf3772",
+        "hash": "556c27ae7a2a6f53bdeadfdc7afe85b24f4c0a7e7e476d8c20417b679af03398",
         "n": 130,
         "texts": [
           "'",
