@@ -59,6 +59,24 @@
      3. the work's own facts: "A poem of 1891", "Fiction of 1863",
         "Collected in 1884", "A Norse myth".
 
+   A THEMED DAY (T6; the owner, December 13, 2026) is an author's day.
+   Where the date brings a pick (a speech given on it, or a text of an
+   author born or died on it), every other slot that author can fill
+   is theirs too: a quote of theirs, verse, prose, a speech, a line of
+   self-talk. It is a theme only where that makes THEME_MIN of the five
+   slots or more; then the day's entry carries
+     theme: { who, slots: [slot ids], line, tip }
+   where `line` says whose day it is ("A day of Abraham Lincoln") and
+   `tip` names the slots ("The quote, the prose, and the speech are by
+   Abraham Lincoln."). Every part of it is a fact of
+   the data: the date, the author's name on each text, the slots. No
+   author of the Library has a text for all five slots, and the daily
+   text is 50 common words, so no day is one author's in every pick;
+   the line names the slots that are. A season is never a theme. A day
+   with no theme is dealt exactly as it was before themes: on a themed
+   day each slot is first dealt as usual, so every kind's turn moves on
+   as it would have, and only then given to the author.
+
    NEVER FEATURED (decision 6): src/data/never-featured.json lists picks
    kept out of the deal. Dealing is not filtering: the word filter never
    touches literature, no text is changed, and a text listed there stays
@@ -89,7 +107,7 @@ import { readAuthorDates } from "../../lib/author-dates.js";
 import { topicName } from "../assets/js/shorts/data.js";
 import { countWords } from "../assets/js/util/time-text.js";
 import { quoteOfDay } from "../assets/js/engine/quotes.js";
-import { EPOCH, DEALT, SLOTS, REASON_MAX, dayNumber } from "../assets/js/today/set.js";
+import { EPOCH, DEALT, SLOTS, REASON_MAX, THEME_MIN, themeLine, themeTip, dayNumber } from "../assets/js/today/set.js";
 import { FRONT, BACK, open, sentenceEnds } from "../../scripts/lib/book-lines.mjs";
 
 /* The longest a pick of a long slot may be, in words; also in typing
@@ -261,7 +279,7 @@ function reasonOf(kind, x, year) {
   }
 }
 
-function load() {
+function load({ themes = true } = {}) {
   let never = new Set();
   try { never = new Set(JSON.parse(fs.readFileSync(path.resolve("src/data/never-featured.json"), "utf8")).ids || []); } catch {}
   const ok = (kind, id) => !never.has(`${kind}:${id}`);
@@ -387,7 +405,7 @@ function load() {
     if (!x || !ok(kind, m[2])) continue;
     if (kind === "poem" && !fits(countWords(x.text), x.text.length)) continue;
     if (!authors.has(a.md)) authors.set(a.md, []);
-    authors.get(a.md).push({ slot, kind, x, why: `${a.ev === "born" ? "Born" : "Died"} on this day in ${a.year}` });
+    authors.get(a.md).push({ slot, kind, x, who: a.author, why: `${a.ev === "born" ? "Born" : "Died"} on this day in ${a.year}` });
   }
 
   /* How it opens is left out where the pick is named by those very
@@ -397,6 +415,42 @@ function load() {
     const o = made.o && made.o !== t[0] ? made.o : "";
     return { s: slot, k: kind, id: made.id, href: made.href, t, why, w: made.w, c: made.c, ...(o ? { o } : {}) };
   };
+  /* An author's day (T6): what an author can give each slot, by the
+     name each text carries. The same name, letter for letter: two
+     writers who share a name are told apart in the data, and are not
+     joined here. */
+  const AUTHOR_OF = { poem: (x) => x.author, song: (x) => x.writer, book: (x) => x.author, story: (x) => x.author, letter: (x) => x.writer, speech: (x) => x.author, selftalk: (x) => x.writer };
+  const SLOT_KINDS = { verse: ["poem", "song"], prose: ["book", "story", "letter"], speech: ["speech"], short: ["selftalk"] };
+  const byAuthor = new Map();
+  const listsOf = (who) => {
+    if (!byAuthor.has(who)) {
+      const lists = {};
+      for (const [slot, kinds] of Object.entries(SLOT_KINDS)) lists[slot] = kinds.flatMap((kind) => K[kind].list.filter((x) => AUTHOR_OF[kind](x) === who).map((x) => [kind, x]));
+      lists.passage = [];
+      quoteShards.forEach((sh, shard) => { for (const q of Object.values(sh.items)) if (q && q.author === who && q.text && q.text.length < 400 && !q.nf) lists.passage.push([shard, q]); });
+      lists.passage.sort((a, b) => String(a[1].id).localeCompare(String(b[1].id)));
+      byAuthor.set(who, lists);
+    }
+    return byAuthor.get(who);
+  };
+  /* The author's pick for a slot, the texts taking the days in turn; a
+     text that gives nothing to type is passed over. */
+  const authorPick = (who, slot, turn, year) => {
+    const list = listsOf(who)[slot] || [];
+    for (let j = 0; j < list.length; j++) {
+      const [kind, x] = list[(turn + j) % list.length];
+      if (slot === "passage") {
+        const made = { id: x.id, href: `/practice/?mode=quote&qid=${enc(x.id)}`, t: [x.author || "", x.source ? { title: x.source } : ""], w: countWords(x.text), c: x.text.length, x, o: opening(x.text) };
+        return { pick: finish("passage", "quote", made, reasonOf("quote", x, year)), quote: [kind, x.id] };
+      }
+      const made = K[kind].make(x);
+      if (made) return { pick: finish(slot, kind, made, reasonOf(kind, made.x, year)) };
+    }
+    return null;
+  };
+  const themeQuotes = {};
+  let themed = 0;
+
   const first = dayNumber(EPOCH);
   const now = new Date();
   const last = Math.round(Date.UTC(now.getUTCFullYear() + 1, now.getUTCMonth() + 3, 0) / 864e5);
@@ -406,13 +460,17 @@ function load() {
     const date = new Date(n * 864e5), year = date.getUTCFullYear(), month = date.getUTCMonth() + 1, i = n - first;
     const md = `${String(month).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
     const claimed = {};
+    /* Whose day it is, if anyone's: the author of the pick the date
+       brings, the speech's before the born or died. */
+    let who = null;
+    const claimedBy = {};
     const onDay = given.get(md);
     if (onDay) {
       /* With several given on the date, one each year in turn. */
       for (let j = 0; j < onDay.length && !claimed.speech; j++) {
         const g = onDay[(year + j) % onDay.length];
         const made = K.speech.make(g.s);
-        if (made) claimed.speech = finish("speech", "speech", made, `Given on this day in ${g.year}`);
+        if (made) { claimed.speech = finish("speech", "speech", made, `Given on this day in ${g.year}`); claimedBy.speech = g.s.author; who = g.s.author; }
       }
     }
     const born = authors.get(md) || [];
@@ -420,7 +478,7 @@ function load() {
       const a = born[(year + j) % born.length];
       if (claimed[a.slot]) continue;
       const made = K[a.kind].make(a.x);
-      if (made) claimed[a.slot] = finish(a.slot, a.kind, made, a.why);
+      if (made) { claimed[a.slot] = finish(a.slot, a.kind, made, a.why); claimedBy[a.slot] = a.who; who = who || a.who; }
     }
     byDate += Object.keys(claimed).length;
     const p = DEALT.map((slot) => {
@@ -430,9 +488,29 @@ function load() {
       const made = next(kind);
       return made ? finish(slot.id, kind, made, reasonOf(kind, made.x, year)) : null;
     });
+    /* An author's day: the slots the date did not fill, given to the
+       author where they have a text for them. The slots were dealt
+       above all the same, so the days after are as they would be. */
+    let theme = null;
+    if (themes && who) {
+      const mine = Object.keys(claimedBy).filter((id) => claimedBy[id] === who);
+      const more = {};
+      for (const slot of DEALT) {
+        if (claimed[slot.id]) continue;
+        const got = authorPick(who, slot.id, year + i, year);
+        if (got) more[slot.id] = got;
+      }
+      const slots = DEALT.map((slot) => slot.id).filter((id) => mine.includes(id) || more[id]);
+      if (slots.length >= THEME_MIN) {
+        DEALT.forEach((slot, at) => { if (more[slot.id]) p[at] = more[slot.id].pick; });
+        if (more.passage) themeQuotes[n] = more.passage.quote;
+        theme = { who, slots, line: themeLine(who), tip: themeTip(who, slots) };
+        themed++;
+      }
+    }
     const key = `${year}-${String(month).padStart(2, "0")}`;
     if (!months.length || months[months.length - 1].month !== key) months.push({ month: key, days: [] });
-    months[months.length - 1].days.push({ p });
+    months[months.length - 1].days.push(theme ? { p, theme } : { p });
   }
   /* Hidden properties, so Eleventy still sees one list of months. */
   const hide = (name, value) => Object.defineProperty(months, name, { value });
@@ -444,6 +522,12 @@ function load() {
   hide("opening", opening);
   hide("never", never);
   hide("byDate", byDate);
+  /* The themed days: how many, the quote of each (by its day's number,
+     the file it is in and its id), for Today's quote on the practice
+     page, and the same days dealt with no themes, for the gate. */
+  hide("themed", themed);
+  hide("themeQuotes", themeQuotes);
+  hide("unthemed", () => load({ themes: false }));
   hide("sizes", Object.fromEntries(Object.entries(K).map(([k, v]) => [k, v.list.length])));
   hide("texts", { rhyme: rhymeText, twister: twisterText });
   return hide("maxWords", MAX_WORDS);
