@@ -1,7 +1,7 @@
 ---
-release: 469
+release: 474
 date: 2026-12-12
-order: 497
+order: 502
 title: "A clearer end to a game's round"
 labels: [games, lessons]
 ---

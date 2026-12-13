@@ -1994,12 +1994,6 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-459' AND title = 'A tidier This month and This year' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'A clearer end to a game''s round', 'When a game''s round ends, your personal best and your service points are two soft chips with their figures in bold. The best is on gold when the round set it. A round you won shows Won in green. On Training, on a wide screen, the bar under the count of letters is the width of the keyboard below it, where it ran across the page.', 'live', '["games","lessons"]', NULL, NULL, 'release-469', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-469' AND title = 'A clearer end to a game''s round');
-INSERT INTO board_updates (id, post_id, status, body, at)
-  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
-  WHERE changelog = 'release-469' AND title = 'A clearer end to a game''s round' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
-INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'A fuller head on a text''s details', 'In the details of a book, a story or a play, the share you have typed and the count of words or chapters sit beside the cover, where there was an empty space. The picture''s credit is one line under the cover and the facts, where it ran down a narrow column. On a wide screen the cover in the details is larger, and the Read and Type times sit beside it.', 'live', '["library"]', NULL, NULL, 'release-470', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-470' AND title = 'A fuller head on a text''s details');
 INSERT INTO board_updates (id, post_id, status, body, at)
@@ -2023,3 +2017,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-473' AND title = 'Clearer lines on Training and the Coach page' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A clearer end to a game''s round', 'When a game''s round ends, your personal best and your service points are two soft chips with their figures in bold. The best is on gold when the round set it. A round you won shows Won in green. On Training, on a wide screen, the bar under the count of letters is the width of the keyboard below it, where it ran across the page.', 'live', '["games","lessons"]', NULL, NULL, 'release-474', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-474' AND title = 'A clearer end to a game''s round');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-474' AND title = 'A clearer end to a game''s round' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
