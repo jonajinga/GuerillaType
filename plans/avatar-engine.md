@@ -1,6 +1,6 @@
 # One drawing engine: pictures, items, honors and the room
 
-Written December 13, 2026, from the code on main, the art standard (`art/STANDARD.md`), the plans for the Shop's items, ranks and honors, and the return to 2D, and from a study of an open avatar library's public documentation and source. Nothing here is built. Every number was counted from the modules on that day and will move.
+Written December 13, 2026, from the code on main, the art standard (`art/STANDARD.md`), the plans for the Shop's items, ranks and honors, and the return to 2D, and from a study of an open avatar library's public documentation and source, checked against its live site by the coordinating session on December 13, 2026. Nothing here is built. Every number was counted from the modules on that day and will move.
 
 The owner, December 13, 2026, asked for a full evaluation of what it would take to match an open avatar library in our pictures, Your room, the Shop, Your items, Trades, ribbons and medals, and achievements, what that would give us, and how to be the best of our kind.
 
@@ -145,11 +145,21 @@ For each capability: what the library does, what we have, what it would give us,
 
 - **The library:** a plugin for a design tool names parts and colors by a convention and exports the data file; a new style goes through a public review.
 - **We have:** kits in code, which is how the family stays one family, and a schema for a partner's keyboard.
+- **Worth borrowing:** its plugin is a pipeline from a drawing to data. It reads named parts and colors and writes the data file, and it can draw any seed back into layers for an artist to inspect. Our art scripts should do both for our format: write a definition from a kit's drawing, and lay any look out on a board at every size in both themes.
 - **Recommended:** the format is for the owner's desk and for partners, not for drawings sent in by the public. Every drawing is original, approved from a board and dedicated to the public domain; outside art would have to meet all three.
 
-### 2.10 Licenses
+### 2.10 Motion
 
-The library's engine is under a permissive license. Its styles are under several: most are dedicated to the public domain, some require that the artist be credited wherever the picture shows, and a few have terms of their own. None of this matters if we take ideas only, which is the recommendation: a seed hashed once for each choice, a drawing as data, rules of color in the data, a piece that hides another, and a picture from an address are ideas, and every line is written fresh.
+- **The library:** 22 of its 69 styles can move, by transforms and opacity only, inside a reduced-motion rule; a raster picture holds still.
+- **We have:** the art standard's section 7 (motion only where it shows something, a still frame that reads alone), word effects, and things in the room that move. A picture never moves.
+- **It would give us:** a blink, a flag that stirs, a lantern that flickers, on the large picture only: the profile's head and the Shop's try-on.
+- **It takes:** a motion entry in a definition that names one of a few moves the engine knows. One release, after the format, and after a board.
+- **Could go wrong:** motion in a list distracts from typing. It stays off every surface under 96 px and off the typing page, and reduced motion shows the still frame.
+- **Fits the rules:** yes, on with a switch.
+
+### 2.11 Licenses
+
+The library's engine is under a permissive license. Its styles are under several: most are dedicated to the public domain, some require that the artist be credited wherever the picture shows, and a few have terms of their own. Its hosted address for pictures is offered for non-commercial use, with no promise that it stays up or that an address always gives the same picture, so a site should not depend on it; we would serve our own (2.6). None of this matters if we take ideas only, which is the recommendation: a seed hashed once for each choice, a drawing as data, rules of color in the data, a piece that hides another, and a picture from an address are ideas, and every line is written fresh.
 
 ## 3. Beyond matching it
 
@@ -212,6 +222,7 @@ Each phase is safe to stop after. Numbers are set at ship.
 | 7. Honors and badges | Ribbons, medals and ranks as definitions; a badge for each achievement, after its board. | 2 | Yes | `ribbons`, `ranks`, `one-insignia`, the art gate |
 | 8. The room and keyboards | Room things and keyboards as kinds of definition; the keyboard schema folded in, partners' definitions unchanged. | 2 | No | `quarters`, `quarters-items`, `keyboards`, `pets` |
 | Later | A PNG of a person on profile links and share cards with what is worn, when decision 5 allows. | 1 | Yes | `og-images`, `share-page` |
+| Later | Motion on the large picture (2.10), after its board. | 1 | Yes | `screen-reader`, the reduced-motion checks |
 
 ### What each phase must keep true
 
@@ -221,7 +232,7 @@ Each phase is safe to stop after. Numbers are set at ship.
 - Text is never cut off: a look's spoken name and a badge's caption wrap.
 - Every sentence is true in both builds. Without accounts there is no address for a picture and no look seen by others; the pages say only what the build does.
 - A partner's keyboard is still never written into the repository.
-- Nothing is copied. The ideas named in section 2.10 are written fresh.
+- Nothing is copied. The ideas named in section 2.11 are written fresh.
 
 ### The first step
 
