@@ -70,5 +70,7 @@ export const GUIDE_ALIASES = {
   /* Typing tests (release W3): Custom and Idioms and poems, two sections of
      Practice modes, lead to the articles that hold their subjects. */
   "custom": "your-texts",
-  "idioms-and-poems": "quotes-idioms-parables-and-poems",
+  "idioms-and-poems": "idioms",
+  /* The guide as a wiki (release W5): Quotes, idioms, parables, and poems became four articles. */
+  "quotes-idioms-parables-and-poems": "quotes",
 };

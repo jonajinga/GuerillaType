@@ -62,7 +62,7 @@ export default {
         summary: "Type an old English proverb from Preston's dictionary: how to open one, where they come from, what the card adds, and what a run counts for.",
         asks: ["proverbs", "type a proverb", "old sayings", "list of proverbs", "preston's proverbs", "what does the proverb mean", "why was a proverb left out"],
         covers: ["mode:proverb", "page:/proverbs/"],
-        also: ["riddles", "dialogue-test", "dictionary-test", "quotes-idioms-parables-and-poems", "personal-bests"],
+        also: ["riddles", "dialogue-test", "dictionary-test", "quotes", "personal-bests"],
         open: [{ label: "Open Proverbs", href: "/practice/?mode=proverb" }, { label: "Open the list of proverbs", href: "/proverbs/" }],
       },
       {

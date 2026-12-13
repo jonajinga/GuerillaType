@@ -226,13 +226,7 @@ Under the title, one line may say what someone did a few minutes ago: finished a
 
 The page ends with three lists worked out once a day from the synced profiles of people with an account: the achievements held by the most people, the books most often read to their end, and the letter pairs most often among a person's five hardest. Each row shows its true count, however small, and a list with no row is not shown. These lists are the latest day's, whatever the dates chosen above. [People like you](/stats/#people-like-you), in Stats, comes from the same profiles. The [privacy page](/privacy/#site-totals) says what your browser sends for them.
 
-### The site's book
-
-Each season I choose one book of the library, and everyone types it together, a chapter at a time. [This season's book](/site-book/), under Library, shows how much of it the site has typed, as a percent and in characters, and the chapter now open, with a button to type it.
-
-Only the open chapter counts. A run of it, finished or ended early, adds the characters you typed correctly, up to the chapter's length; a run of another book or another chapter adds nothing. When the site has typed the open chapter's characters once over, the next chapter opens, whatever the date. The page shows the true figures from the first run that counts.
-
-A run is counted through the same anonymous record as the site totals, which then names the book and the chapter and nothing more: no name, no account and nothing you typed. After a run of the book, the results card says how many characters it added, or which chapter counts now. Nothing is counted when your runs are kept out of the site totals (see the [privacy page](/privacy/#site-totals)).
+The site's book has [its own article](/guide/the-sites-book/).
 
 **Classes.** [Classes](/classes/), from You → Together, is for a teacher, or another adult in charge of pupils. Make a class, tick the box that says you are, and the site names it and gives it a code. Pupils type the code on [Join a class](/classes/join/), with no account; the site picks a name for each, which only the teacher and that pupil see. The teacher sees each pupil's lessons passed, speed and accuracy, minutes typed this week and five weakest keys, and nothing they type. The teacher can set one piece of work at a time, a lesson stage, a test, Training or adaptive practice, and it shows at the top of each pupil's Practice until they have done it. A pupil can leave at any time, and their numbers are deleted at once. A class is kept until its teacher closes it, or for a year after anyone last visited it.
 

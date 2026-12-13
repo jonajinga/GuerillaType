@@ -14,7 +14,7 @@ With `Esc` chosen as Quick restart, `Esc` restarts and no longer ends and saves 
 
 ### In a long text
 
-In a book, a poem, or one of your texts, `Tab` takes the cursor back to the start of the paragraph you are typing and keeps what you typed before it. `Tab`, then `Enter` still restarts the whole text. **Restart paragraph** in [Settings](/settings/typing-test/#pref-paragraphRestart) is **Tab** at first; choose **Off** to have `Tab` work as Quick restart says. `Shift` and `Enter` skip a sentence, and `Ctrl` and `Enter` (`Cmd` and `Enter` on a Mac) skip a paragraph. [Restart and skip in a long text](/guide/library/#restart-and-skip-in-a-long-text) has the details.
+In a book, a poem, or one of your texts, `Tab` takes the cursor back to the start of the paragraph you are typing and keeps what you typed before it. `Tab`, then `Enter` still restarts the whole text. **Restart paragraph** in [Settings](/settings/typing-test/#pref-paragraphRestart) is **Tab** at first; choose **Off** to have `Tab` work as Quick restart says. `Shift` and `Enter` skip a sentence, and `Ctrl` and `Enter` (`Cmd` and `Enter` on a Mac) skip a paragraph. [Restart and skip in a long text](/guide/restart-and-skip-in-a-long-text/) has the details.
 
 ### In a quote
 

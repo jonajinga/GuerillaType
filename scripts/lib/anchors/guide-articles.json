@@ -25,6 +25,11 @@
   "wikipedia",
   "1911-encyclopedia",
   "quotes-idioms-parables-and-poems",
+  "quotes",
+  "idioms",
+  "parables",
+  "poems",
+  "first-lines-and-last-lines",
   "songs",
   "rhymes-and-tongue-twisters",
   "self-talk",
@@ -58,6 +63,7 @@
  "moved": {
   "new-to-touch-typing": "where-to-start",
   "where-to-go-next": "quick-start",
-  "about": "who-it-is-for"
+  "about": "who-it-is-for",
+  "quotes-idioms-parables-and-poems": "quotes"
  }
 }
