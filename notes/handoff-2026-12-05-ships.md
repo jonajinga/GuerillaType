@@ -481,3 +481,9 @@ The owner, going to bed: "make all desicions for me and get al releases live!" I
 ### December 13, 01:45 UTC
 - Train 460 (460 to 469) whole check in its retries. Fixed on the train: the guide linked /you/depot/ and named the Supply Depot (now Shop, /you/shop/); /menu/site/ +1 word in both builds at both widths (461 renamed About to Who it is for), approved under the owner's authority. Rebuild and rerun the failed gates after the check ends.
 - Ready for the next train, in order: polish second pass (task/polish-5 362da220, ship as 470); Your texts 4 to 11c (task/texts-11c 5a46898d; 12, send by file, under way); Coach 480 (task/coach-c6 f6ad3c0bd, Worker), 481 (task/coach-c7 a11a9c231), 482 = C4 (task/coach-c8, building); guide W4 (54 articles, raises approved; standing approval to raise /guide/all/ and /guide/a-z/ for W5 to W10, report after; the terms table in parts when index.json passes 1 MB or at W10).
+
+### December 13, 02:50 UTC: train 460 to 469
+
+- The whole release check of task/train-460 (460 to 469) ran 420 gate runs: 395 passed, 17 flaky but passed alone, 8 failed. Fixed in source: the anchors (old /you/depot/ links in two guide parts and two guide maps), motion (the verdict badge now uses --t-enter and --ease-spring), and changelog (release fields after renumbering). board needs the rebuilt seeds. guide-media needs the Lessons phone pictures remade (466 added an arrow after Drills); I remake them with guide-shots --stale after the rebuild.
+- Approved raise: /everything/site/ words by one in each build and width, because 461 renamed an article to "Who it is for".
+- Next trains in order: 470 polish-5, then Your texts 4 to 11c, then Coach 480 to 482 (renumbered; Worker deploy with the site), then guide W4.
