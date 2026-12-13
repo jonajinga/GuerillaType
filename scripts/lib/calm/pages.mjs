@@ -363,6 +363,8 @@ export const PAGES = [
   { slug: "guide-article", url: "/guide/games/", builds: BOTH, grows: true },
   { slug: "guide-topic", url: "/guide/topics/library-and-reading/", builds: BOTH },
   { slug: "guide-a-z", url: "/guide/a-z/", builds: BOTH },
+  /* The About page (the owner's request of December 13, 2026). */
+  { slug: "about", url: "/about/", builds: BOTH },
   { slug: "privacy", url: "/privacy/", builds: BOTH },
   { slug: "terms", url: "/terms/", builds: BOTH },
   { slug: "license", url: "/license/", builds: BOTH },

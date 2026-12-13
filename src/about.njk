@@ -1,0 +1,106 @@
+---
+layout: layouts/base.njk
+title: "What is GuerillaType?"
+description: "GuerillaType is a free typing tutor: lessons from the first key, tests, public-domain books, games, and stats, with nothing locked."
+pageSlug: "about"
+permalink: "/about/"
+---
+{# The About page (the owner's request of December 13, 2026): a plain
+   landing page for someone curious, reached from one quiet link on the
+   home page, which stays the typing test. It says what the site is,
+   shows each main place with one picture of the real page and one link
+   to it, says who it is for and what is promised, and ends on Start
+   typing.
+
+   The pictures are the guide's (scripts/lib/guide/shots.mjs, made by
+   npm run guide-shots and held by npm run guide-media): the phone's
+   picture under 768 px and the computer's from there, in the theme in
+   use. Every count is worked out from the data. A place only the build
+   with accounts has is written inside the accounts branch, and every
+   other sentence is true in both builds.
+
+   The words are the page's content for the calm gate, as an article's
+   body is (data-calm-content); the links and the button are interface. #}
+{%- macro place(id, name, shot, alt, href, link) %}
+  <section class="about-place" aria-labelledby="about-{{ id }}">
+    <div class="about-place__words">
+      <h2 class="about-place__name" id="about-{{ id }}">{{ name }}</h2>
+      <div data-calm-content>{{ caller() }}</div>
+      <p class="about-place__go"><a class="about-go" href="{{ href }}">{{ link }}{% inlineSvg "chevron-right" %}</a></p>
+    </div>
+    {%- if shot %}
+    {% siteShot shot, alt %}
+    {%- endif %}
+  </section>
+{%- endmacro %}
+<div class="about-page">
+  <header class="page-title ap-title about-head">
+    <h1 class="page-title__heading">What is GuerillaType?</h1>
+  </header>
+  <div class="about-lede" data-calm-content>
+    <p>GuerillaType is a free typing tutor. It teaches touch typing from the first key, tests your speed, and gives you real books to practice on. Every part of it is open to everyone, and nothing is locked.</p>
+    <p>I built it because typing is one of the most used skills there is and one of the least taught.</p>
+  </div>
+
+  {% call place("test", "The typing test", "practice", "The home page: a typing test, with its text ready to type.", "/", "Start a test") -%}
+    <p>The home page is a typing test. It starts with your first key, and when it ends you see your speed, your accuracy, and the keys you missed.</p>
+  {%- endcall %}
+
+  {% call place("lessons", "Lessons", "lessons", "The lessons page: the next lesson with its Type button, and the start of the course.", "/lessons/", "Open the lessons") -%}
+    <p>The course has {{ lessons.length | num }} lessons in {{ modeLists.lessons.groups.length }} stages. It begins with single keys on the home row and goes on to the whole keyboard, then numbers, symbols, prose, poetry, and speeches. Each lesson uses only the keys you have learned so far.</p>
+  {%- endcall %}
+
+  {% call place("library", "The Library", "library", "The library: a search box and shelves of book covers.", "/library/", "Browse the library") -%}
+    <p>The library holds {{ books.length | num }} public-domain books, with short stories, poems, speeches, and quotes beside them. You type a book a page at a time, and the site keeps your place.</p>
+  {%- endcall %}
+
+  {% call place("games", "Games", "games", "The games page: a card for each game, with its modes.", "/games/", "Play a game") -%}
+    <p>There are {{ games.length }} typing games, from <i>{{ games[0].name }}</i> to <i>{{ games[games.length - 1].name }}</i>. Each mode of each game keeps your personal best.</p>
+  {%- endcall %}
+
+  {% call place("coach", "Coach", "coach", "The coach's page: what to work on, and this week's plan.", "/coach/", "Meet the coach") -%}
+    <p>Once you have typed a few tests, the coach reads your runs and says what to work on: the keys you miss, the pairs that slow you down. It makes a plan for the week, with a short practice for each day.</p>
+  {%- endcall %}
+
+  {%- if site.accounts.enabled %}
+  {#- No picture yet: the duels page draws from the account service, which a
+      local build cannot reach (the board's open question). -#}
+  {% call place("duels", "Duels and live races", "", "", "/d/", "See the duels") -%}
+    <p>With an account you can duel: send someone a link, type the same text, and see who was faster. A duel can also be live, with both of you typing at once.</p>
+  {%- endcall %}
+  {%- endif %}
+
+  {% call place("stats", "Stats", "stats", "The stats page: average speed, accuracy, time typed, and a chart of speed over time.", "/stats/", "See your stats") -%}
+    <p>Every run is counted. The stats page shows your speed, your accuracy, the time you have typed, and your streak, with a chart of your speed and the keys to work on next.</p>
+  {%- endcall %}
+
+  {% call place("texts", "Your texts", "your-texts", "The your texts page: an Add button and a sample text.", "/texts/", "Add a text") -%}
+    <p>Type what you choose. Paste a chapter, or add a Word, EPUB, PDF, Markdown, or plain-text file. A whole book works, a chapter at a time.</p>
+  {%- endcall %}
+
+  <section class="about-plain" aria-labelledby="about-who">
+    <h2 class="about-place__name" id="about-who">Who it is for</h2>
+    <div data-calm-content>
+      <p>GuerillaType is for anyone who types and wants to type better: a beginner learning the home row, a student getting ready for a typing test, a programmer, a writer, or someone curious how fast they are. You do not have to say who you are or what you are working toward.</p>
+    </div>
+  </section>
+
+  <section class="about-plain" aria-labelledby="about-promise">
+    <h2 class="about-place__name" id="about-promise">What I promise</h2>
+    <ul class="about-promises" data-calm-content>
+      <li><strong>It is free.</strong> Every feature is open to every visitor, and there are no ads.</li>
+      {%- if site.accounts.enabled %}
+      <li><strong>An account is optional.</strong> It locks nothing. Your runs, settings, and progress stay in your browser unless you sign in.</li>
+      {%- else %}
+      <li><strong>You need no account.</strong> Your runs, settings, and progress stay in your browser.</li>
+      {%- endif %}
+      <li><strong>Nothing is for sale.</strong> No feature is held back, now or later.</li>
+      <li><strong>What you type stays private.</strong> The site counts the pages you open and how each run went, never what you typed. The <a href="/privacy/">privacy page</a> says the rest.</li>
+    </ul>
+    {%- if support.on %}
+    <p class="gift-line about-gift">{% inlineSvg "heart" %}<span>{{ support.words.LINES.about.text }} <a href="/support/" data-gift-link="about-page">{{ support.words.LINES.about.link }}</a></span></p>
+    {%- endif %}
+  </section>
+
+  <p class="about-start"><a class="btn btn--primary btn--big" href="/">Start typing</a></p>
+</div>

@@ -1,0 +1,45 @@
+/* The About page (src/about.njk; the owner's request of December 13,
+   2026): a title, a few words, then one row for each main place, its
+   words beside a picture of the real page, and one button at the end.
+
+   Under 768 px a row is its words over the phone's picture; from there
+   the words stand left and the computer's picture right. The pictures
+   are the guide's (pages/guide-media.css draws the frame and chooses
+   the theme's picture); the rules here choose the size. Colors are the
+   tokens', so every theme follows. Nothing moves. Every link that
+   stands alone is a 44 px target, and no text is clipped. */
+.about-page{max-width:var(--content-max, 72rem);margin:0 auto}
+.about-head.page-title{margin-bottom:var(--space-4)}
+.about-lede{max-width:40rem;font-size:var(--fs-500);line-height:1.5;color:var(--fg-0)}
+.about-lede p{margin:0 0 var(--space-3)}
+.about-lede p + p{font-size:var(--fs-400);color:var(--fg-1)}
+
+.about-place{display:grid;gap:var(--space-4);padding:var(--space-7) 0;border-top:1px solid var(--sep)}
+.about-lede + .about-place{margin-top:var(--space-7)}
+.about-place__name{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-semibold);letter-spacing:-.01em;line-height:1.25}
+.about-place__words p,.about-plain p,.about-promises li{margin:0;max-width:40rem;font-size:var(--fs-400);line-height:1.6;color:var(--fg-1)}
+.about-place__go{margin-top:var(--space-2)}
+.about-go{display:inline-flex;align-items:center;gap:.25rem;min-height:44px;font-family:var(--font-sans);font-weight:var(--fw-semibold);color:var(--fg-0);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.about-go svg{width:18px;height:18px;flex:none}
+.about-go:hover{text-decoration-thickness:2px}
+.about-go:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius)}
+
+.site-shot{margin:0;min-width:0}
+.site-shot__frame{max-width:260px;border-radius:22px}
+.site-shot__img--computer{display:none!important}
+@media (min-width:768px){
+  .about-place{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--space-8);align-items:center;padding:var(--space-8) 0}
+  .site-shot__frame{max-width:none;border-radius:12px}
+  .site-shot__img--phone{display:none!important}
+  .site-shot__img--computer.gw-shot__img--light{display:block!important}
+  :root[data-theme="dark"] .site-shot__img--computer.gw-shot__img--light{display:none!important}
+  :root[data-theme="dark"] .site-shot__img--computer.gw-shot__img--dark{display:block!important}
+}
+
+.about-plain{padding:var(--space-7) 0;border-top:1px solid var(--sep)}
+.about-promises{margin:0;padding:0;list-style:none;display:grid;gap:var(--space-3)}
+.about-promises strong{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.about-gift{display:flex;gap:.5rem;align-items:flex-start;margin-top:var(--space-4)}
+.about-gift svg{width:18px;height:18px;flex:none;margin-top:.25em}
+.about-start{margin:0;padding:var(--space-7) 0 var(--space-8);border-top:1px solid var(--sep)}
+.about-start .btn{min-width:14rem}

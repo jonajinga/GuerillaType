@@ -1580,5 +1580,13 @@
       <span class="tt-keys__group"><kbd>Tab</kbd> <kbd>Enter</kbd> restart</span>
       <span class="tt-keys__group"><kbd>Esc</kbd> end test</span>
     </p>
+    {%- if page.url == "/" %}
+    {# What is GuerillaType? (the owner, December 13, 2026): one quiet
+       link on the home page, for everyone, to the About page. The last
+       thing under the test at every width, and out of sight while a
+       test runs. On a phone, where the key hints are not shown, it is
+       the one thing here. #}
+    <p class="tt-about"><a class="tt-about__link" href="/about/">What is GuerillaType?</a></p>
+    {%- endif %}
   </div>
 </div>

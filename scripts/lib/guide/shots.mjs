@@ -13,7 +13,10 @@
              default a picture is the page's content, from the header down
      scale   deviceScaleFactor by size (default 2), for a picture over its ceiling
      builds  "both" (default), "on" or "off": the builds the page is in
-             (on: with accounts) */
+             (on: with accounts)
+     seed    true opens the page as a person who has typed for a year
+             (lib/heavy-profile.mjs), for a page that is empty until
+             there are runs: Stats and Coach, on the About page */
 export const SHOTS = [
   { name: "depot", url: "/you/shop/", sizes: ["phone", "computer"] },
   { name: "missions", url: "/you/missions/", sizes: ["phone", "computer"] },
@@ -30,5 +33,10 @@ export const SHOTS = [
   { name: "test-rules", url: "/", sizes: ["phone", "computer"], frame: "#tt-rules-dialog", steps: [["click", "#tt-options:visible, #tt-mode-summary:visible"], ["click", "#tt-rules:visible"], ["waitFor", "#tt-rules-dialog[open]"], ["wait", 400], ["settle"], ["wait", 200]] },
   { name: "modifiers", url: "/", sizes: ["phone", "computer"], frame: "#tt-mods-dialog", steps: [["click", "#tt-options:visible, #tt-mode-summary:visible"], ["click", "#tt-mods:visible"], ["click", "#tt-mods-dialog [data-mods-group=\"view\"] .mods__toggle"], ["click", "#tt-mods-dialog label:has(input[name=\"mirror\"])"], ["wait", 400], ["settle"], ["wait", 200]] },
   { name: "mirrored", url: "/", sizes: ["phone", "computer"], steps: [["click", "#tt-options:visible, #tt-mode-summary:visible"], ["click", "#tt-mods:visible"], ["click", "#tt-mods-dialog [data-mods-group=\"view\"] .mods__toggle"], ["click", "#tt-mods-dialog label:has(input[name=\"mirror\"])"], ["click", "#tt-mods-close"], ["wait", 800]] },
+  /* The About page's pictures (src/about.njk), beside lessons, library,
+     games and practice above. */
+  { name: "your-texts", url: "/texts/", sizes: ["phone", "computer"] },
+  { name: "stats", url: "/stats/", sizes: ["phone", "computer"], seed: true, frame: ".stats-sum", steps: [["wait", 1200]] },
+  { name: "coach", url: "/coach/", sizes: ["phone", "computer"], seed: true, steps: [["waitFor", ".coach-finding"], ["wait", 400]] },
 ];
 export const inBuild = (shot, build) => (shot.builds || "both") === "both" || shot.builds === build;

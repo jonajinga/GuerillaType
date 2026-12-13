@@ -4,6 +4,7 @@
    network idle; the random numbers seeded and the day fixed; the steps; a pause; the site's header, tab bar and help button taken
    out of the picture; then the fingerprint of what the picture shows. */
 import { fingerprint } from "./fingerprint.mjs";
+import { heavySeedSource } from "../heavy-profile.mjs";
 
 export const SIZES = {
   phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
@@ -28,6 +29,12 @@ export async function openShot(browser, base, shot, size, theme) {
   });
   const page = await ctx.newPage();
   await page.goto(base.replace(/\/$/, "") + shot.url, { waitUntil: "networkidle" });
+  /* A page that is empty until there are runs is pictured with a year
+     of them: the same made-up profile every time, as of the fixed day. */
+  if (shot.seed) {
+    await page.evaluate(async (src) => (new Function(`return (${src})`)())(), heavySeedSource);
+    await page.reload({ waitUntil: "networkidle" });
+  }
   for (const [kind, a, b] of shot.steps || []) {
     if (kind === "click") await page.click(a);
     else if (kind === "type") await page.fill(a, b);
