@@ -1,6 +1,6 @@
 ---
 release: 496
-date: 2026-12-12
+date: 2026-12-13
 order: 524
 title: "The coach can say what a challenge asks"
 labels: [lessons, help]

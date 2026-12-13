@@ -30,14 +30,14 @@ The fourth release of the Coach (plans/coach.md, section 9, C4; decision 3 and q
 - The field report (accounts): one line, "From the Coach: " and the Coach's own words for that week's result (`lastWeekWords`), linked to /coach/, when the Coach's log holds the week. It shows only in the Field Post, which only the signed-in person sees, from their own profile; nothing is sent.
 - Entry 482 in What's new.
 
-## Release 497: A plan step counts only its own practice (2026-12-12)
+## Release 497: A plan step counts only its own practice (2026-12-13)
 
 Placeholder number, set at ship.
 
 - A word-practice run now says which practice it was: `pk` on the session entry, one of `missed` (Practice my mistakes), `slow`, `mixups`, `review` (engine/session-recorder.js, `PRACTICE_KINDS`; set in practice-boot.js where each practice starts). The Coach's plan (`matches`, engine/coach/plan.js) counts a marked run only for its own step, where any of the three steps took any practice run, Practice my mistakes included.
 - No storage step: the field is new and optional, a session entry syncs whole, and a run saved before this has no `pk` and counts as it did.
 
-## Release 496: The coach can say what a challenge asks (2026-12-12)
+## Release 496: The coach can say what a challenge asks (2026-12-13)
 
 Placeholder number, set at ship.
 

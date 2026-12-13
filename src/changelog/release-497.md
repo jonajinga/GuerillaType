@@ -1,6 +1,6 @@
 ---
 release: 497
-date: 2026-12-12
+date: 2026-12-13
 order: 525
 title: "A plan step counts only its own practice"
 labels: [lessons]
