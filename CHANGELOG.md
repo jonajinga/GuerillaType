@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 507: Some days on Today are an author's day (2026-12-13)
+
+T6 of plans/todays-picks.md, themed days. The owner, December 13, 2026: build themed days now; friends who typed today waits; no row on the home page. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- What the data can carry, measured before building. No author of the Library has a text for all five slots dealt from it (the best has four, and no date to hang a day on). Only four years have a text in every slot, and there the year is a printing's or a translation's as often as the work's. Tags are on some kinds only, none on quotes or speeches. The daily text is 50 common words. A season stays out by the plan's own rule. So no day can truly be one theme in all six picks, and a themed day is an author's day.
+- `src/_data/dailyPicks.js`: where the date brings a pick (a speech given on it, or a text of an author born or died on it), every other slot that author can fill is theirs: a quote, verse (a poem or a song), prose (a book's or a story's paragraph, or a letter), a speech, a line of self-talk, matched by the name each text carries, letter for letter. It is a theme at three slots or more (`THEME_MIN` in `today/set.js`). The day's entry gains `theme: { who, slots, line, tip }`. 49 days of the built months are themed, 13 authors; a year has 44 such dates.
+- A day with no theme is dealt exactly as before. On a themed day each slot is first dealt as usual and then given to the author, so every kind's turn moves on as it would have; `check-today` compares the whole deal with the same deal made with no themes.
+- The page: one line under the date, "A day of Abraham Lincoln", one line at 390 px; its tooltip, which a screen reader hears with it, names the picks: "The quote, the prose, and the speech are by Abraham Lincoln." The line's room is kept on every day, so a themed day moves nothing. It is the reason for the day's picks and is marked as content, as a row's reason is.
+- One quote for the day still holds. A themed day's quote is the author's, so Today's quote in Practice must be too: `quoteOfDay` takes a table of those days (the day's number to the quote's file and id), the practice page carries the days from two back to 120 on (`todaySet.themeQuotes`, written into `early-data.njk`), and the hand copy in `typing-shell.njk` reads it.
+- `check-today` gains R and S.
+
 ## Release 498: Speed by quarter of a test (2026-12-13)
 
 Placeholder number, set at ship. Built on December 12 as the Coach's fourth release and brought up to the release train here; it was never merged under its first number.

@@ -52,6 +52,14 @@ permalink: "/today/"
         written by the script from the open profile. -#}
     <p class="today-page__count" id="today-count" hidden></p>
   </div>
+  {#- A themed day (T6; src/_data/dailyPicks.js): an author's day, where
+      every slot that author can fill is theirs. One line says whose
+      day it is, "A day of Abraham Lincoln"; its tooltip, which a screen
+      reader hears with it, names the picks: "The quote, the prose, and
+      the speech are by Abraham Lincoln." It is the reason for the day's picks, as a row's
+      reason is for its pick, so it is content. Its room is kept on every
+      day, so a themed day moves nothing. -#}
+  <p class="today-page__theme" id="today-theme" data-calm-content></p>
   {#- The one primary button (plans/todays-picks.md, "The page"): it opens
       the first pick not yet typed. The script gives it its address and
       shows it; its room is kept, so showing it moves nothing. With every

@@ -75,18 +75,32 @@ export function dayHashOf(day) {
 }
 /* The number of the reader's own date. */
 export const localDayNumber = (now = new Date()) => Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+/* An author's day (T6; src/_data/dailyPicks.js): the Today page's quote
+   is that author's, so Today's quote is too. `themed` is the table of
+   those days, the day's number to [file, id]; the practice page carries
+   the days near the build (window.__gtDayQuotes, written by
+   early-data.njk from src/_data/todaySet.js). */
+export const themedQuoteOf = (day, themed) => { const t = themed && themed[day]; return Array.isArray(t) && t.length === 2 ? { shard: Number(t[0]), id: String(t[1]) } : null; };
 /* The quote of day `day`, as its file keeps it: itemsOf(n) gives the
    quotes of file n, in the file's order. The build and the page share
    this, so they cannot disagree. */
-export function quoteOfDay(day, itemsOf) {
+export function quoteOfDay(day, itemsOf, themed = null) {
+  const t = themedQuoteOf(day, themed);
+  if (t) {
+    const q = (itemsOf(t.shard) || []).find((x) => x && x.id === t.id);
+    if (q) return q;
+  }
   const h = dayHashOf(day);
   const items = (itemsOf(h % QUOTE_SHARDS) || []).filter((q) => q && q.text && q.text.length < PASSAGE_MIN && !q.nf);
   return items.length ? items[Math.floor(h / QUOTE_SHARDS) % items.length] : null;
 }
 export async function todaysQuote() {
   const day = localDayNumber();
-  const items = Object.values(await loadShard(dayHashOf(day) % QUOTE_SHARDS));
-  const q = quoteOfDay(day, () => items);
+  const themed = typeof window !== "undefined" ? window.__gtDayQuotes : null;
+  const t = themedQuoteOf(day, themed);
+  const shard = t ? t.shard : dayHashOf(day) % QUOTE_SHARDS;
+  const items = Object.values(await loadShard(shard));
+  const q = quoteOfDay(day, (n) => (n === shard ? items : []), themed);
   return q ? normalize(q) : null;
 }
 

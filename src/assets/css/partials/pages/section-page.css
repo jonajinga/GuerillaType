@@ -134,7 +134,10 @@
 .today-pick[data-typed] > .glist__chevron{color:var(--fg-1)}
 .today-pick[data-next]{box-shadow:inset 3px 0 0 var(--fg-0)}
 /* The date and, at the right, the count of the set typed, "2/6". */
-.today-page__head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);margin:0 0 var(--space-3)}
+.today-page__head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);margin:0 0 2px}
+/* A themed day's line (T6), under the date: its room is kept on every
+   day, one line, so a themed day moves nothing; a long name wraps. */
+.today-page__theme{min-height:1.4em;margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);overflow-wrap:anywhere}
 .today-page__head .today-page__date{margin:0}
 /* The day filling: a slim bar under the line, in the room the line's
    margin already keeps, so nothing moves when it appears. */

@@ -135,7 +135,7 @@ T1 is small and can ship alone. T2 changes the data's shape (`/data/daily/<MM>.j
 
 ## 5. What is built
 
-The owner approved the plan as recommended on December 12, 2026, all eight decisions. T1 to T5 were built that day, one branch each, each on the one before: `task/today-t1` to `task/today-t5`. T6 is held. CHANGELOG.md has an entry for each, with its files.
+The owner approved the plan as recommended on December 12, 2026, all eight decisions. T1 to T5 were built that day, one branch each, each on the one before: `task/today-t1` to `task/today-t5`. T6's themed days were built the next day on `task/today-t6`; the rest of T6 is held. CHANGELOG.md has an entry for each, with its files.
 
 | | State | Where the build departs from this plan, and why |
 |---|---|---|
@@ -144,6 +144,7 @@ The owner approved the plan as recommended on December 12, 2026, all eight decis
 | T3 | Built | The marks are one map in the profile, a pick of a day to the speed of its fastest run, folded in sync as the other bests are. A run is taken for a pick only at the address the day's set gives it. |
 | T4 | Built | The rings carry no letters, so they add no words; they are one group for the Tab key. Share today shows once a pick is typed, and is the primary button once all six are. The opening lines are whole sentences or whole lines, 240 characters at most. |
 | T5 | Built | The board's place is written as Compete's rows write it, 41st/212. The duel's state is read by a peek, so opening Today chooses no opponent; the account service's peek gained how a typed duel ended and whether there is nobody to race. |
+| T6 | Built, themed days only | The owner, December 13, 2026: themed days now; friends who typed today waits; no row on the home page. No theme can truly fill all six picks: no author has a text for every slot, only four years do and there the year is often a printing's, tags are on some kinds only, and the daily text is 50 common words. So a themed day is an author's day: where the date brings a pick by an author, every other slot that author can fill is theirs, and it is a theme at three slots or more. A season is never a theme. |
 
 Open with the owner: one entry in the never-featured list (a counting rhyme whose last line holds a slur), proposed in a commit of its own on `task/today-t4`; and the calm raises, each proposed with its measured numbers in plans/quiet.md.
 
