@@ -1,37 +1,51 @@
 ---
 layout: layouts/base.njk
 title: "Ranked runs"
-description: "Ranked runs: every ranked run, grouped by when its board starts again, with your best or your place and one button to start it."
+description: "Ranked runs: a card for each run, with what it is, when its board starts again, your best, your place, what the next place takes, and one button to start it."
 pageSlug: ranked
 ---
 {#
   Ranked runs (plans/quiet.md, section 7, answer 3; the owner's "More
-  ranked runs" of 14 November 2026; release 202; redesigned in release
-  275 with the owner's design of December 1, 2026, "Boards,
-  Redesigned"). Compete's one row for the ranked runs opens this page.
-  Built only with accounts (ranked.11tydata.js), and painted by
+  ranked runs" of 14 November 2026; release 202; the owner's design of
+  December 1, 2026, "Boards, Redesigned", built as drawn in release 509).
+  Compete's one row for the ranked runs opens this page. Built only with
+  accounts (ranked.11tydata.js), and painted by
   assets/js/pages/ranked-boot.js.
 
-  At the top, signed in, one line of three figures: your rating's tier,
-  your place this week on the run chosen in Another run, and your best
-  speed this week; a figure the service cannot give is left out.
-
-  Then the runs, grouped by when their boards start again: Today (the
-  Daily), This week (the Weekly challenge, 60 seconds, 15 seconds, 50
-  words, and Another run, whose choices of the test, its length or, for
-  code, the language, and punctuation and numbers where a ranked run
-  offers it, reach every other run there is), and This year (the Text
-  of the year). Each group's title says how long its boards have left.
-  Each run is one row, which is its button: its name, one line with
-  your place on its board, once the service gives it, or else your best
-  run of the period (from this device's own saved runs), and the goal ("Try for 22nd", "Get ranked", "Try again" in
-  first place). The one shared run that needs you today is marked in
-  words. Signed out each row leads to Sign in, and one line says a
-  ranked run needs an account. Each board is on the leaderboards page.
+  One paragraph says what a ranked run is. Then a card for each run, in
+  a grid of three on a computer and one under another on a phone: the
+  Daily, the Weekly challenge, 60 seconds, 15 seconds, 50 words, the Text
+  of the year, and Another run, whose choices of the test, its length
+  or, for code, the language, and punctuation and numbers where a ranked
+  run offers it, reach every other run there is. A card says what the
+  run is, how long its board has left, your best run of the period and
+  your place on its board, what the next place takes ("0.84 wpm from
+  11th."), and has two buttons: one starts the run, named for the goal
+  ("Try for 11th", "Get ranked", "Try again" in first place), and one
+  opens its board. The one shared run that needs you today has a heavier
+  border and says so in words. Signed out the first button is Sign in,
+  and one line says a ranked run needs an account.
 
   A run begins at /practice/?ranked=<board>, at once. The rules of a
-  ranked run are in the guide, behind the information button.
+  ranked run are in the guide, behind the information button; the line
+  under the cards says the two that keep a run off a board.
 #}
+{%- macro card(id, name, what, href) -%}
+      <li class="rk-card ranked__run" id="ranked-{{ id }}" data-ranked-row="{{ id }}">
+        <div class="rk-card__head"><h2 class="rk-card__title" id="ranked-{{ id }}-name" data-ranked-name>{{ name }}</h2><p class="rk-card__reset" data-ranked-reset hidden></p></div>
+        <p class="rk-card__what" data-ranked-what>{{ what }}</p>
+        {{- caller() if caller }}
+        <dl class="rk-card__figs">
+          <div><dt>Your best</dt><dd data-ranked-best>None yet</dd></div>
+          <div><dt>Your place</dt><dd data-ranked-place>Not ranked</dd></div>
+        </dl>
+        <p class="rk-card__next" data-ranked-next hidden></p>
+        <div class="rk-card__acts">
+          <a class="btn btn--primary rk-card__go" data-ranked-go href="/practice/?ranked={{ href }}" aria-describedby="ranked-{{ id }}-name">Get ranked</a>
+          <a class="btn rk-card__board" data-ranked-board href="/leaderboards/?board={{ href }}" aria-describedby="ranked-{{ id }}-name">See the board</a>
+        </div>
+      </li>
+{%- endmacro %}
 <div class="ranked" data-ranked>
   <header class="page-title ap-title cp-title">
     <a class="page-title__back" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
@@ -41,42 +55,18 @@ pageSlug: ranked
     </div>
   </header>
   <div class="cp-stack">
-  {#- Your standing, signed in: three figures, each only when the
-      service gave it. -#}
-  <dl class="rk-standing" id="ranked-standing" hidden>
-    <div hidden data-stand="rating"><dt>Rating</dt><dd></dd></div>
-    <div hidden data-stand="place"><dt>Place this week</dt><dd></dd></div>
-    <div hidden data-stand="best"><dt>Best this week</dt><dd></dd></div>
-  </dl>
-  {#- Signed out, the buttons are Sign in, and this line says why. -#}
-  <p class="rk-note" id="ranked-signed-out" hidden>A ranked run needs an account.</p>
-  {#- The runs, grouped by when their boards start again: a row each,
-      which is its button. -#}
-  <section class="rk-group" data-ranked-group="day" aria-labelledby="rk-when-day">
-    <h2 class="rk-group__title" id="rk-when-day"><span data-ranked-when>Today</span><span class="rk-group__reset" data-ranked-reset hidden></span></h2>
-    <ul class="rk-list">
-      <li class="rk-row ranked__run" id="ranked-daily" data-ranked-row="daily">
-        <a class="rk-row__go" data-ranked-go href="/practice/?ranked=daily"><span class="rk-row__text"><span class="rk-row__name" data-ranked-name>Daily 50 words</span><span class="rk-row__line" data-ranked-line hidden></span></span><span class="rk-row__goal" data-ranked-goal hidden></span>{% inlineSvg "chevron-right" %}</a>
-      </li>
-    </ul>
-  </section>
-  <section class="rk-group" data-ranked-group="week" aria-labelledby="rk-when-week">
-    <h2 class="rk-group__title" id="rk-when-week"><span data-ranked-when>This week</span><span class="rk-group__reset" data-ranked-reset hidden></span></h2>
-    <ul class="rk-list">
-      <li class="rk-row ranked__run" id="ranked-weekly" data-ranked-row="weekly">
-        <a class="rk-row__go" data-ranked-go href="/practice/?ranked=weekly"><span class="rk-row__text"><span class="rk-row__name" data-ranked-name>Weekly challenge</span><span class="rk-row__line" data-ranked-line hidden></span></span><span class="rk-row__goal" data-ranked-goal hidden></span>{% inlineSvg "chevron-right" %}</a>
-      </li>
-      <li class="rk-row ranked__run" id="ranked-time-60" data-ranked-row="time-60">
-        <a class="rk-row__go" data-ranked-go href="/practice/?ranked=time-60"><span class="rk-row__text"><span class="rk-row__name" data-ranked-name>60 seconds</span><span class="rk-row__line" data-ranked-line hidden></span></span><span class="rk-row__goal" data-ranked-goal hidden></span>{% inlineSvg "chevron-right" %}</a>
-      </li>
-      <li class="rk-row ranked__run" id="ranked-time-15" data-ranked-row="time-15">
-        <a class="rk-row__go" data-ranked-go href="/practice/?ranked=time-15"><span class="rk-row__text"><span class="rk-row__name" data-ranked-name>15 seconds</span><span class="rk-row__line" data-ranked-line hidden></span></span><span class="rk-row__goal" data-ranked-goal hidden></span>{% inlineSvg "chevron-right" %}</a>
-      </li>
-      <li class="rk-row ranked__run" id="ranked-words-50" data-ranked-row="words-50">
-        <a class="rk-row__go" data-ranked-go href="/practice/?ranked=words-50"><span class="rk-row__text"><span class="rk-row__name" data-ranked-name>50 words</span><span class="rk-row__line" data-ranked-line hidden></span></span><span class="rk-row__goal" data-ranked-goal hidden></span>{% inlineSvg "chevron-right" %}</a>
-      </li>
+    <p class="rk-intro">The server picks the text and replays every keystroke, so every place is true. Each card says what the run is, when its board starts again, and where you stand.</p>
+    {#- Signed out, the first button is Sign in, and this line says why. -#}
+    <p class="rk-note" id="ranked-signed-out" hidden>A ranked run needs an account.</p>
+    <ul class="rk-cards" id="ranked-cards">
+      {{ card("daily", "Daily 50 words", "50 words, the same text for everyone today.", "daily") }}
+      {{ card("weekly", "Weekly challenge", "One passage for the week, the same for everyone.", "weekly") }}
+      {{ card("time-60", "60 seconds", "Fresh words on every run, from the 1,000-word list.", "time-60") }}
+      {{ card("time-15", "15 seconds", "Fresh words on every run, from the 1,000-word list.", "time-15") }}
+      {{ card("words-50", "50 words", "Fresh words on every run, from the 1,000-word list.", "words-50") }}
+      {{ card("year", "Text of the year", "One passage all year. Your best stands until the year ends.", "year") }}
       {#- Another run: the choice reaches every other run. -#}
-      <li class="rk-row rk-row--choice ranked__run" id="ranked-choice" data-ranked-row="choice">
+      {% call card("choice", "2 minutes", "Fresh words on every run, from the 1,000-word list.", "time-120") %}
         <div class="glist rk-choice">
           <div class="glist__group">
             <div class="glist__rows">
@@ -86,19 +76,10 @@ pageSlug: ranked
             </div>
           </div>
         </div>
-        <a class="rk-row__go" id="ranked-start" data-ranked-go href="/practice/?ranked=time-120"><span class="rk-row__text"><span class="rk-row__name" data-ranked-name>2 minutes</span><span class="rk-row__line" data-ranked-line hidden></span></span><span class="rk-row__goal" data-ranked-goal hidden></span>{% inlineSvg "chevron-right" %}</a>
         <p class="rk-start__note" id="ranked-lang-note" hidden></p>
-      </li>
+      {% endcall %}
     </ul>
-  </section>
-  <section class="rk-group" data-ranked-group="year" aria-labelledby="rk-when-year">
-    <h2 class="rk-group__title" id="rk-when-year"><span data-ranked-when>This year</span><span class="rk-group__reset" data-ranked-reset hidden></span></h2>
-    <ul class="rk-list">
-      <li class="rk-row ranked__run" id="ranked-year" data-ranked-row="year">
-        <a class="rk-row__go" data-ranked-go href="/practice/?ranked=year"><span class="rk-row__text"><span class="rk-row__name" data-ranked-name>Text of the year</span><span class="rk-row__line" data-ranked-line hidden></span></span><span class="rk-row__goal" data-ranked-goal hidden></span>{% inlineSvg "chevron-right" %}</a>
-      </li>
-    </ul>
-  </section>
+    <p class="rk-foot">A run under 95% accuracy, or one ended early, is not posted. Every other run posts itself. Post my runs to the boards, on Account, turns that off.</p>
   </div>
 </div>
 

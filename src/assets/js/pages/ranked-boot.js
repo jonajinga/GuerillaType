@@ -1,19 +1,25 @@
 /* /ranked/: the Ranked runs page (src/ranked.njk; plans/quiet.md,
    section 7, answer 3, and the owner's "More ranked runs" of 14
-   November 2026; release 202; a row per run since release 275, the
-   owner's design of December 1, 2026, "Boards, Redesigned"). The page's
-   links work without this script; it draws the rows' figures and the
+   November 2026; release 202; the owner's design of December 1, 2026,
+   "Boards, Redesigned", built as drawn in release 509). The page's
+   links work without this script; it draws the cards' figures and the
    choice of Another run.
 
-   - The runs, grouped by when their boards start again (Today, This
-     week, This year), each group's title with how long is left: the
-     Daily; the Weekly challenge, 60 seconds, 15 seconds, 50 words and
-     Another run, whose choice (the test, its length or, for code, the
-     language, and punctuation and numbers where a ranked run offers it)
-     reaches every other run; and the Text of the year. A run is one
-     row, which is its button: its name, one line (Done, then your
-     place when the service gives it, or else your best run of the
-     period from this device's saved runs), and the goal ("Try for 22nd", "Get ranked", "Try again").
+   - A card for each run: the Daily; the Weekly challenge, 60 seconds,
+     15 seconds, 50 words; the Text of the year; and Another run, whose
+     choice (the test, its length or, for code, the language, and
+     punctuation and numbers where a ranked run offers it) reaches every
+     other run. A card has the run's name, how long its board has left,
+     what the run is, your best run of the period (from this device's
+     saved runs, or the service's speed), your place when the service
+     gives it, what the next place takes, a button that starts the run,
+     named for the goal ("Try for 22nd", "Get ranked", "Try again"), and
+     See the board.
+   - What the next place takes ("0.84 wpm from 11th, 3.10 wpm from the
+     top ten.") needs the places around yours, so each board you have a
+     place on is asked for once (GET /lb/:board?near=1), after the cards
+     are drawn, one after another. A board that cannot be read shows no
+     such line.
    - The shared run that needs you today is marked in words, signed in:
      the Daily until you have run it today, then the Weekly challenge
      this week, then the Text of the year this year (lb/standing.js
@@ -21,16 +27,13 @@
    - The runs with a board in each language are typed in the language
      last chosen on the leaderboards (tt:lb-lang; release 31). Quotes,
      code, the Weekly challenge and the text of the year are English.
-   - Signed in, one line of three figures: your rating's tier, your place
-     this week on the run chosen in Another run, and your best speed this
-     week. One request asks for your places (GET /lb/mine; an account
-     service from before release 31 has none, and the five boards it has
-     are asked for one by one), and one for your rating. A
-     figure the service does not give is left out.
+   - Signed in, one request asks for your places (GET /lb/mine; an
+     account service from before release 31 has none, and the five
+     boards it has are asked for one by one).
    - Signed out, nothing is asked of the account service (account.js
-     answers "signed out" from this browser's own storage); there is no
-     standing line, the buttons read Sign in, and one line says a ranked
-     run needs an account.
+     answers "signed out" from this browser's own storage); the first
+     button reads Sign in, and one line says a ranked run needs an
+     account.
    - The last choice is kept in this browser (tt:ranked-choice), as a
      convenience that the page works without. */
 
@@ -38,31 +41,28 @@ import { ordinal, boardName } from "../lb/boards.js";
 import { boardFor, periodEnd, periodOf } from "../engine/ranked.js";
 import { kindById, languageName, isLanguage, optionName } from "../lb/picker.js";
 import { leftShort } from "../lb/picker-ui.js";
-import { goalLabel, needsYou } from "../lb/standing.js";
+import { goalLabel, gapLine, needsYou } from "../lb/standing.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
 import { getActive } from "../profiles.js";
 
 const $ = (id) => document.getElementById(id);
 const cards = new Map([...document.querySelectorAll("[data-ranked-row]")].map((r) => [r.dataset.rankedRow, r]));
 const el = {
-  standing: $("ranked-standing"),
   test: $("ranked-test"),
   length: $("ranked-length"),
   lengthName: $("ranked-length-name"),
   pnRow: $("ranked-pn-row"),
   pn: $("ranked-pn"),
-  start: $("ranked-start"),
   note: $("ranked-lang-note"),
   signedOut: $("ranked-signed-out"),
 };
 const UNIT = speedUnit();
 const OLD = ["time-15", "time-60", "words-50", "daily", "year"];
 const CHOICE_KEY = "tt:ranked-choice";
-const WEEK_RE = /-W\d{2}$/;
 let account = null;
 let skew = 0;       // the service's clock minus this device's, in ms, once it has answered
 let mine = null;    // { got: { <board>: { wpm, rank, total, period } } } once the service has answered
-let rating = null;  // the tier's name, once the service has answered
+const around = new Map(); // "<board> <period>" -> the places around yours, once asked for
 
 /* The tests of the choice and their lengths: Time and Words as the
    leaderboards list them (60 seconds with punctuation and numbers is
@@ -126,20 +126,20 @@ function paintChoice() {
   el.pnRow.hidden = !pn;
   el.pn.checked = pn && state.pn;
   paintCards();
-  paintStanding();
 }
 
-/* The rows (release 235, then release 275): each run in the language
-   chosen, grouped by when its board starts again, each group's title
-   with how long its boards have left. A row is the run's one button:
-   its name; one line with Done once you have run it in this period (by
-   the board's own UTC period), then your place on the period's board
-   when the service gives it, or else your best run of the period from
-   this device's saved runs (engine/session-recorder.js keeps a ranked
-   run's board as `rb`) or the service's speed; and the goal ("Try for 22nd", "Get ranked", "Try again"). Signed
-   out a row leads to Sign in, and the line above the groups says why. */
+/* The cards (release 235, release 275, then release 509): each run in
+   the language chosen. A card has its name; how long its board has
+   left; what the run is; your best run of the period, from this
+   device's saved runs (engine/session-recorder.js keeps a ranked run's
+   board as `rb`) or the service's speed; your place on the period's
+   board when the service gives it; what the next place takes; and two
+   buttons, the run ("Try for 22nd", "Get ranked", "Try again") and its
+   board. Signed out the first button leads to Sign in, and the line
+   above the cards says why. */
 const WIN = { daily: "day", weekly: "week", year: "year" };
 const whole = (n) => Number(n).toLocaleString("en-US");
+const WHEN = { day: "today", week: "this week", year: "this year" };
 
 /* Your best saved run on `board` in `period` of window `win`, or null. */
 function bestOnDevice(board, win, period) {
@@ -155,23 +155,34 @@ function bestOnDevice(board, win, period) {
   return best;
 }
 
-/* "16 h 51 min left", by the board's own period. */
-function leftText(win, now) {
+/* "Resets in 16 h 51 min", by the board's own period. */
+function resetText(win, now) {
   const left = periodEnd(periodOf(win, now)) - now;
-  return left > 0 ? `${leftShort(left)} left` : "";
+  return left > 0 ? `Resets in ${leftShort(left)}` : "";
+}
+
+/* What a run is, in one line. */
+function whatText(id, test, b) {
+  if (id === "daily") return "50 words, the same text for everyone today.";
+  if (id === "weekly") return "One passage for the week, the same for everyone.";
+  if (id === "year") return "One passage all year. Your best stands until the year ends.";
+  if (/^quote-/.test(test)) return "A quote the server picks for each run.";
+  if (/^code-/.test(test)) return "Fresh words on every run, from the code word list.";
+  const list = b === test ? "the 1,000-word list" : `the ${languageName(language())} 1,000-word list`;
+  return test === "time-60-pn" ? `Fresh words on every run, from ${list}, with punctuation and numbers.` : `Fresh words on every run, from ${list}.`;
+}
+
+function setText(node, text) {
+  if (!node) return;
+  node.textContent = text || "";
+  if (node.hasAttribute("data-ranked-next") || node.hasAttribute("data-ranked-reset")) node.hidden = !text;
 }
 
 function paintCards() {
   const now = Date.now() + skew;
   const out = signedOut();
   const done = {};
-  for (const g of document.querySelectorAll("[data-ranked-group]")) {
-    const r = g.querySelector("[data-ranked-reset]");
-    const t = leftText(g.dataset.rankedGroup, now);
-    if (r) { r.textContent = t; r.hidden = !t; }
-    const when = g.querySelector("[data-ranked-when]");
-    if (when && g.dataset.rankedGroup === "year") when.textContent = periodOf("year", now);
-  }
+  const next = new Map();
   for (const [id, card] of cards) {
     const test = testOf(id);
     const b = resolve(test);
@@ -185,34 +196,39 @@ function paintCards() {
     /* "Daily 50 words", "60 seconds"; in another language "Daily,
        Polish", "60 seconds, Polish"; Another run, the run chosen. */
     const nameText = b === test ? boardName(test, WIN[id] ? "long" : "short") : `${boardName(test, "short")}, ${languageName(language())}`;
-    const name = card.querySelector("[data-ranked-name]");
-    if (name) name.textContent = nameText;
-    /* The one line: Done, then your place, or your best when the
-       service has no place. */
-    const parts = [];
-    if (ran) parts.push("Done");
-    if (me) parts.push(me.total >= me.rank ? `${ordinal(me.rank)} of ${whole(me.total)}` : ordinal(me.rank));
-    else if (local) parts.push(`best ${speedText(Number(local.wpm), UNIT)}`);
-    else if (svc && Number(svc.wpm) > 0) parts.push(`best ${speedText(Number(svc.wpm), UNIT)}`);
-    const line = card.querySelector("[data-ranked-line]");
-    if (line) { line.textContent = parts.join(" · "); line.hidden = !parts.length; }
+    setText(card.querySelector("[data-ranked-name]"), nameText);
+    setText(card.querySelector("[data-ranked-reset]"), resetText(win, now));
+    setText(card.querySelector("[data-ranked-what]"), whatText(id, test, b));
+    /* Your best: this device's best run of the period, or the speed
+       the service has. Your place: the service's, for this period. */
+    const bestWpm = Math.max(local ? Number(local.wpm) : 0, svc && Number(svc.wpm) > 0 ? Number(svc.wpm) : 0);
+    setText(card.querySelector("[data-ranked-best]"), bestWpm > 0 ? speedText(bestWpm, UNIT) : "None yet");
+    setText(card.querySelector("[data-ranked-place]"), me ? (me.total >= me.rank ? `${ordinal(me.rank)} of ${whole(me.total)}` : ordinal(me.rank)) : "Not ranked");
+    /* What the next place takes, once the places around yours are in;
+       not run yet, that one run puts you on the board. */
+    const rows = around.get(`${b} ${period}`);
+    let line = "";
+    if (out) line = "";
+    else if (me && me.rank === 1) line = "You are first.";
+    else if (me && rows) line = gapLine({ me, rows, unit: UNIT, total: me.total });
+    else if (!ran) line = WIN[id] ? `Not typed ${WHEN[win]}. One run puts you on the board.` : "One run puts you on the board.";
+    next.set(id, line);
     const go = card.querySelector("[data-ranked-go]");
-    const goal = card.querySelector("[data-ranked-goal]");
-    const goalText = out ? "" : me ? goalLabel(me) : ran ? "Try again" : "Get ranked";
-    if (goal) { goal.textContent = goalText; goal.hidden = !goalText; }
+    const goalText = out ? "Sign in" : me ? goalLabel(me) : ran ? "Try again" : "Get ranked";
     if (go) {
+      go.textContent = goalText;
       go.setAttribute("href", out ? "/you/account/" : `/practice/?ranked=${encodeURIComponent(b)}`);
-      if (out) go.setAttribute("aria-label", `${nameText}: Sign in`);
-      else go.removeAttribute("aria-label");
     }
+    const board = card.querySelector("[data-ranked-board]");
+    if (board) board.setAttribute("href", `/leaderboards/?board=${encodeURIComponent(b)}`);
   }
   /* The one that needs you today, marked in words, signed in. */
   const need = out ? null : needsYou(done);
   for (const [id, card] of cards) {
     const on = id === need;
     card.classList.toggle("is-needed", on);
-    const line = card.querySelector("[data-ranked-line]");
-    if (on && line) { line.textContent = line.textContent ? `Needs you today · ${line.textContent}` : "Needs you today"; line.hidden = false; }
+    const line = next.get(id) || "";
+    setText(card.querySelector("[data-ranked-next]"), on ? `Needs you today. ${line}`.trim() : line);
   }
   el.signedOut.hidden = !out;
   const l = language();
@@ -223,27 +239,37 @@ function paintCards() {
   el.note.hidden = !note;
 }
 
-/* Your standing, signed in: each figure only when the service gave it. */
-function paintStanding() {
-  if (!el.standing) return;
-  const figs = { rating: "", place: "", best: "" };
-  if (handle()) {
-    if (rating) figs.rating = rating;
-    if (mine) {
-      const m = mine.got[chosenBoard()];
-      figs.place = m ? ordinal(m.rank) : "Not entered";
-      const week = Object.values(mine.got).filter((e) => e && Number.isFinite(Number(e.wpm)) && WEEK_RE.test(String(e.period || "")));
-      if (week.length) figs.best = speedText(Math.max(...week.map((e) => Number(e.wpm))), UNIT);
+/* The places around yours on each board you have a place on, asked for
+   once each, one after another, so a card can say what the next place
+   takes. A board that cannot be read is left without the line. */
+let asking = false;
+async function loadAround() {
+  if (asking || !mine || !handle()) return;
+  asking = true;
+  const who = handle();
+  try {
+    const lb = await import("../net/lb-api.js");
+    for (;;) {
+      const now = Date.now() + skew;
+      let want = null;
+      for (const [id] of cards) {
+        const b = resolve(testOf(id));
+        const period = periodOf(WIN[id] || "week", now);
+        const svc = mine && mine.got[b];
+        if (!svc || svc.period !== period || !(Number(svc.rank) > 1) || around.has(`${b} ${period}`)) continue;
+        want = { b, period };
+        break;
+      }
+      if (!want || handle() !== who) break;
+      let rows = null;
+      try {
+        const d = await lb.getBoard(want.b, { period: want.period, near: true });
+        rows = Array.isArray(d && d.entries) ? d.entries : null;
+      } catch { rows = null; }
+      around.set(`${want.b} ${want.period}`, rows || []);
+      paintCards();
     }
-  }
-  let any = false;
-  for (const box of el.standing.querySelectorAll("[data-stand]")) {
-    const v = figs[box.dataset.stand];
-    box.hidden = !v;
-    box.querySelector("dd").textContent = v || "";
-    if (v) any = true;
-  }
-  el.standing.hidden = !any;
+  } finally { asking = false; }
 }
 
 /* { <board>: { wpm, rank, total, period } } for the boards you are on. */
@@ -271,22 +297,16 @@ async function places() {
 async function paintPlaces() {
   const who = handle();
   mine = null;
-  rating = null;
+  around.clear();
   paintCards();
-  paintStanding();
-  /* Signed in, the standing keeps its room until the service has
-     answered (leaderboards.css, data-painted; release 435). */
-  if (!who) { settleStanding(); return; }
-  const lb = await import("../net/lb-api.js");
-  const [p, r] = await Promise.allSettled([places(), lb.getMyRating()]);
+  if (!who) return;
+  let got = null;
+  try { got = await places(); } catch { got = null; }
   if (handle() !== who) return;
-  if (p.status === "fulfilled") mine = p.value;
-  if (r.status === "fulfilled" && r.value && r.value.tier) rating = r.value.tier.name;
+  mine = got;
   paintCards();
-  paintStanding();
-  settleStanding();
+  loadAround();
 }
-const settleStanding = () => { if (el.standing) el.standing.setAttribute("data-painted", ""); };
 
 function remember() {
   try { localStorage.setItem(CHOICE_KEY, JSON.stringify(state)); } catch {}
@@ -296,6 +316,7 @@ function remember() {
 function chose() {
   remember();
   paintChoice();
+  loadAround();
 }
 
 function wire() {
@@ -307,7 +328,7 @@ function wire() {
   });
   el.length.addEventListener("change", () => { state.length = el.length.value; chose(); });
   el.pn.addEventListener("change", () => { state.pn = el.pn.checked; chose(); });
-  window.addEventListener("storage", () => { paintCards(); paintStanding(); });
+  window.addEventListener("storage", () => { paintCards(); });
 }
 
 async function boot() {

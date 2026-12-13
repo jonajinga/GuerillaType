@@ -109,6 +109,9 @@ const el = {
   standPlace: $("lb-stand-place"),
   standGap: $("lb-stand-gap"),
   standGo: $("lb-stand-go"),
+  standTitle: $("lb-stand-title"),
+  standWhen: $("lb-stand-when"),
+  press: $("lb-press"),
   standLast: $("lb-stand-last"),
   /* Your boards and the list. */
   yours: $("lb-yours"),
@@ -333,6 +336,33 @@ function paintControls() {
   if (finder) finder.show();
   paintLink();
   paintYoursMark();
+  paintMirrors();
+}
+
+/* The filters on the page (release 509): Test, Language, Layout and
+   Who, each a pop-up button beside the period's tabs. Each copies the
+   list of its select in a sheet (Which and Language in Change board,
+   Layout and Who in More filters), and a choice here is made there, so
+   there is one of each to keep. One that does not apply to the board
+   on screen is not shown. */
+const mirrors = [...document.querySelectorAll("select[data-lb-mirror]")].map((m) => ({ m, src: $(m.dataset.lbMirror), field: m.closest(".lb-filter") }));
+function paintMirrors() {
+  for (const { m, src, field } of mirrors) {
+    const gone = !src || !src.options.length || !!src.closest("[hidden]") || linkKind();
+    if (field) field.hidden = gone;
+    if (gone) continue;
+    m.replaceChildren(...[...src.options].map((o) => new Option(o.textContent, o.value)));
+    m.value = src.value;
+    const t = field && field.querySelector(".pop__text");
+    if (t) t.textContent = m.selectedIndex >= 0 ? m.options[m.selectedIndex].textContent : "";
+  }
+}
+for (const { m, src } of mirrors) {
+  m.addEventListener("change", () => {
+    if (!src) return;
+    src.value = m.value;
+    src.dispatchEvent(new Event("change", { bubbles: true }));
+  });
 }
 
 /* Your boards: the one on screen is marked. */
@@ -491,22 +521,25 @@ function go() {
    readers, which read "Resets at 7:00 PM your time." beside them,
    changed only when the reset does; the same words are the title. */
 let saidAt = 0;
+const WINDOW_SAID = { day: "Today", week: "This week", month: "This month", season: "This season", year: "This year" };
 function paintReset() {
   const at = current && Date.parse(current.resetsAt);
   /* A window that has closed has no reset: its name stands there. */
   if (current && period && current.period === period) {
     const name = periodName(period, now());
     el.reset.textContent = name;
+    if (el.standWhen) el.standWhen.hidden = true;
     el.reset.title = "";
     el.reset.hidden = false;
     if (el.resetSaid) el.resetSaid.textContent = name;
     saidAt = 0;
     return;
   }
-  if (!Number.isFinite(at) || (current && current.period === "all")) { el.reset.textContent = ""; el.reset.hidden = true; if (el.resetSaid) el.resetSaid.textContent = ""; saidAt = 0; return; }
+  if (!Number.isFinite(at) || (current && current.period === "all")) { el.reset.textContent = ""; el.reset.hidden = true; if (el.standWhen) el.standWhen.hidden = true; if (el.resetSaid) el.resetSaid.textContent = ""; saidAt = 0; return; }
   const left = at - now();
   if (left <= 0) { el.reset.hidden = true; period = null; load(); return; }
   el.reset.textContent = `Resets in ${leftShort(left)}`;
+  if (el.standWhen) { el.standWhen.textContent = WINDOW_SAID[winNow()] || ""; el.standWhen.hidden = !el.standWhen.textContent; }
   if (saidAt !== at) {
     const when = whenText(at, now());
     const said = `Resets ${when}.`;
@@ -525,14 +558,18 @@ function render(data) {
   paintWindow(data);
   paintReset();
   const total = friends ? entries.length : Number(data.total) || entries.length;
-  const parts = [];
+  /* The table's caption, on the page (release 509): the period, what
+     the board is, the layout when one is chosen, who is shown, and how
+     many are on it: "This week · 60 seconds · English · everyone ·
+     1,204 typists". The line under the table that said how many is
+     gone, since the caption says it. */
+  const parts = [periodName(data.period, now()), fieldOf(data.board) || boardName(data.board)];
   if (data.layout && layoutName(data.layout)) parts.push(layoutName(data.layout));
-  if (friends) parts.push("Friends");
-  if (total) parts.push(`${total.toLocaleString("en-US")} ${total === 1 ? "person" : "people"}`);
-  el.summary.textContent = parts.join(" · ");
-  /* The table's caption: what it is, for whom, and how your row is
-     marked. */
-  el.caption.textContent = `${boardName(data.board)}, ${periodName(data.period, now()).toLowerCase()}${total ? `, ${whole(total)} ${total === 1 ? "typist" : "typists"}` : ""}.${signedIn() && data.me ? " Your row is marked (you)." : ""}`;
+  parts.push(friends ? "friends" : "everyone");
+  if (total) parts.push(`${whole(total)} ${total === 1 ? "typist" : "typists"}`);
+  el.caption.textContent = parts.join(" · ");
+  el.summary.textContent = "";
+  if (el.press) el.press.hidden = !entries.length;
   el.near.hidden = true;
 
   paintRows(data, entries);
@@ -557,9 +594,17 @@ function paintStand(data, closed) {
   if (!on) return;
   const me = data.me && data.me.rank > 0 ? data.me : null;
   const stand = { rank: me ? me.rank : 0, total: data.total, period: data.period, board: data.board, now: now() };
-  const said = placeLine(stand), shown = placeLine({ ...stand, short: true });
-  /* Not on the board: no count, so the line is the same both ways. */
-  if (shown === said) el.standPlace.textContent = said; else setCount(el.standPlace, shown, said);
+  /* The card's small line names the board and its period ("Your place
+     this week · 60 seconds · English"); the large one is the place and
+     its field ("12th of 1,204"), or that you are not on it yet. */
+  const when = periodWords(data.period, now());
+  el.standTitle.textContent = `Your place${when === "all time" ? "" : ` ${when}`} · ${fieldOf(data.board)}`;
+  el.standPlace.textContent = "";
+  if (me) {
+    el.standPlace.append(ordinal(me.rank));
+    if (Number(data.total) >= me.rank) el.standPlace.append(" ", span("lb-stand__of", `of ${whole(data.total)}`));
+  } else el.standPlace.textContent = "Not on it yet";
+  void placeLine; void stand; void setCount;
   const rows = [...(data.entries || []), ...(nearRows || [])];
   el.standGap.textContent = gapLine({ me, rows, unit: UNIT, total: data.total });
   el.standGap.hidden = !el.standGap.textContent;
@@ -764,7 +809,15 @@ function row(e, me, mine) {
   line.appendChild(open);
   /* Yours is marked in words as well as by its color. */
   if (isMe) line.appendChild(span("lb__you", "(you)"));
+  /* The place just above yours is the one to beat, and says so. */
+  if (mine && mine.rank > 1 && e.rank === mine.rank - 1 && !isMe) line.appendChild(span("lb__target", "your target"));
   who.append(disc, line);
+  /* On a phone Accuracy and When leave their columns and stand under
+     the name, drawn only there; the cells keep them for a screen
+     reader (leaderboards.css). */
+  const detail = span("lb__detail", [`${shownAccuracy(e.acc, true)}%`, shortDate(e.at)].filter(Boolean).join(" · "));
+  detail.setAttribute("aria-hidden", "true");
+  who.append(detail);
   tr.appendChild(who);
 
   tr.appendChild(cell(speedValue(e.wpm, UNIT), "lb__num lb__wpm"));
