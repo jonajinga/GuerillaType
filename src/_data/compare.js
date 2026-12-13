@@ -29,7 +29,7 @@ const ACCOUNTS = site.accounts.enabled;
 const n = (x) => Number(x).toLocaleString("en-US");
 const len = async (d) => { const v = typeof d === "function" ? await d() : d; return Array.isArray(v) ? v.length : 0; };
 
-export const GROUPS = [
+const GROUPS = [
   { id: "cost", label: "Cost and accounts", rows: [
     ["free", "Everything free"], ["paid_plan", "Paid plan"], ["ads", "Ads"],
     ["account_needed", "Account needed"], ["signin_methods", "Ways to sign in"] ] },
@@ -54,10 +54,10 @@ export const GROUPS = [
 
 /* The sites, in the order the tables list them: the four the owner named
    first, then the rest by name. Each is a file in compareSites/. */
-export const ORDER = ["monkeytype", "typegg", "typersguild", "typelit", "10fastfingers", "keybr", "ratatype", "typeracer", "typingclub", "typingcom"];
+const ORDER = ["monkeytype", "typegg", "typersguild", "typelit", "10fastfingers", "keybr", "ratatype", "typeracer", "typingclub", "typingcom"];
 
 /* The About page's small table: four plain rows a reader can check. */
-export const SHORT = [["lessons", "Lessons"], ["books", "Books"], ["own_text", "Your texts"], ["ads", "No ads"]];
+const SHORT = [["lessons", "Lessons"], ["books", "Books"], ["own_text", "Your texts"], ["ads", "No ads"]];
 
 export default async function () {
   const c = {

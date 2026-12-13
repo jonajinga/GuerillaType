@@ -79,7 +79,7 @@
   "compare": {
     "_about": "The comparison (the owner, December 13, 2026; CLAUDE.md and plans/compare.md). The names of other typing sites are allowed only in these files: the ones that draw the comparison and the About page's small table, and the two that record the rule. In them, a hit on one of these names is let through; every other term of every group still fails. Elsewhere the names fail as before. A glob here must name a comparison file or folder, or the About page, by name.",
     "terms": ["monkey type", "keybr", "10 fast fingers", "typers guild", "type gg", "typelit", "type racer", "typing.com", "ratatype", "typing club", "edclub", "nitro type"],
-    "repo": ["CLAUDE.md", "plans/compare.md", "src/_data/compare.js", "src/_data/compareSites/**", "src/compare.njk", "src/compare-site.njk", "src/about.njk"],
+    "repo": ["CLAUDE.md", "plans/compare.md", "plans/compare-sources.md", "src/_data/compare.js", "src/_data/compareSites/**", "src/compare.njk", "src/compare-site.njk", "src/about.njk"],
     "site": ["compare/**", "about/index.html"]
   },
   "allowed": [
