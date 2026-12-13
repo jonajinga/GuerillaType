@@ -4,7 +4,7 @@ Friends are people who follow each other. [Friends](/you/friends/), under You, l
 
 ### Add a friend
 
-Press **Add friend** on someone's public profile, their row on a leaderboard, a run of theirs, a camp you are both in or a duel's result, or type their codename exactly under You → Friends → People. That sends a friend request, which reaches their inbox, and the button then says Request sent. When they accept you are friends, the button says Friends, and the leaderboards' friends filter shows you both.
+Press **Add friend** on someone's public profile, their row on a leaderboard, a run of theirs, a camp you are both in or a duel's result (the result of a duel with a friend has no button, since you are friends already), or type their codename exactly under You → Friends → People. That sends a friend request, which reaches their inbox, and the button then says Request sent. When they accept you are friends, the button says Friends, and the leaderboards' friends filter shows you both.
 
 A codename is matched exactly, capitals included. There is no search for codenames, and no list of anybody's codenames to browse. [Finding people](/guide/finding-people/) says where else people come from.
 

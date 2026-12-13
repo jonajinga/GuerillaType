@@ -129,7 +129,7 @@
       if (q.get("collection") || (!qid && qsel === "favorites")) f.push("/data/quotes.json");
       else {
         if (qid) { var fh = 2166136261; for (var qi = 0; qi < qid.length; qi++) { fh ^= qid.charCodeAt(qi); fh = Math.imul(fh, 16777619); } qn = (fh >>> 0) % QS; }
-        else if (qsel === "daily") { var dh = Math.imul(Math.floor(Date.now() / 86400000) ^ 0x9e3779b9, 0x85ebca6b); dh = Math.imul(dh ^ (dh >>> 13), 0xc2b2ae35); dh ^= dh >>> 16; qn = (dh >>> 0) % QS; }
+        else if (qsel === "daily") { var dn = new Date(), dh = Math.imul(Math.round(Date.UTC(dn.getFullYear(), dn.getMonth(), dn.getDate()) / 86400000) ^ 0x9e3779b9, 0x85ebca6b); dh = Math.imul(dh ^ (dh >>> 13), 0xc2b2ae35); dh ^= dh >>> 16; qn = (dh >>> 0) % QS; }
         else {
           /* A work first, then a quote of it (engine/quotes.js,
              randomQuote, weightKey and weightedIndex, of which this is a

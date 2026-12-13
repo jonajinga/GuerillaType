@@ -355,9 +355,6 @@ const BOTH_BUILDS = ["early-paint", "coach", "equal-height", "ribbons", "workben
   /* Every thing quarters can hold, drawn, in its place and moving
      (release 240): the page and its stand-in service differ by build. */
   "quarters-items",
-  /* Arrange in your quarters (plans/world.md, phase 2): the room, the
-     Cache and the saved layout, in both builds, as the plan asks. */
-  "quarters-arrange",
   /* The arithmetic of Stats (release 242): the page it reads is built
      in both, with People like you only in the one with accounts. */
   "stats-math",
@@ -383,9 +380,8 @@ const BOTH_BUILDS = ["early-paint", "coach", "equal-height", "ribbons", "workben
   /* The Motion switch (release 431): the switch in Settings, its note
      and the quiet it brings differ with accounts on (the picture menu). */
   "motion"];
-/* keystroke and frame timings: nothing else running (quarters-perf slows the CPU four times and times a turn of the house;
-   world slows it four times and times the world's first draw and its walking) */
-const ALONE = ["typing-perf", "quarters-perf", "world"];
+/* keystroke and frame timings: nothing else running (quarters-perf slows the CPU four times and times the picture's draw) */
+const ALONE = ["typing-perf", "quarters-perf"];
 const LAST = "upgrade";
 const NOT_RUN = {
   lighthouse: "not part of this run: it fetches Lighthouse with npx and times pages; run `npm run lighthouse` on its own",

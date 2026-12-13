@@ -277,7 +277,7 @@ export async function linkForSession(session, opts = {}) {
    generated, and a text of this browser's own.
 
    The two tests are in the same order as textFor()'s, and the order is
-   the whole of it. A quote or a poem read through /custom/ is "a text
+   the whole of it. A quote or a poem read through /texts/ is "a text
    of your own" by isOwnText() AND has a public id by srcFor(), and
    asking isOwnText() first therefore kept the words of a published
    quote in this browser for fifty runs, for a link that was never

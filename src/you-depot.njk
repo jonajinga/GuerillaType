@@ -1,10 +1,10 @@
 ---js
 {
   layout: "layouts/base.njk",
-  title: "Supply Depot",
+  title: "Shop",
   description: "Spend the GuerillaCoin you earn from missions, campaigns, achievements, and supply drops on gear for your picture. Coins are earned, never bought.",
   pageSlug: "you-depot",
-  permalink: "/you/depot/",
+  permalink: "/you/shop/",
   noindex: true,
   eleventyExcludeFromCollections: true,
   hideBreadcrumbs: true,
@@ -30,7 +30,7 @@
 {% import "partials/you/macros.njk" as you %}
 {% import "partials/apple.njk" as apple %}
 <div class="you-page depot-page" data-depot>
-  {{ you.title("Supply Depot", "You", "/menu/you/", "depot-help", "How GuerillaCoin works", "guerillacoin") }}
+  {{ you.title("Shop", "You", "/menu/you/", "depot-help", "How GuerillaCoin works", "guerillacoin") }}
 
   {#- Two columns from 1024 px (release 239; the owner, November 30,
       2026: "couldnt we lay this out wider"): your picture, coins and
@@ -60,7 +60,7 @@
   {#- The switch (release 301, WQ4; Keyboards from release 303, WQ6):
       You, Keyboards or Quarters, the one shown kept for the visit and
       named by a link's address. -#}
-  {{ apple.seg("Part of the Supply Depot", [["you", "You"], ["keyboards", "Keyboards"], ["quarters", "Quarters"]], "you", "part", { id: "depot-part", cls: "depot-part" }) }}
+  {{ apple.seg("Part of the Shop", [["you", "You"], ["keyboards", "Keyboards"], ["quarters", "Room"]], "you", "part", { id: "depot-part", cls: "depot-part" }) }}
   <div class="depot-panel" data-depot-panel="you">
     <div class="depot-catalog" data-depot-catalog></div>
   </div>
@@ -90,12 +90,12 @@
       page has a chevron right), so the first screen stays quiet. -#}
   <div class="glist depot-rows depot-foot">
     <div class="glist__rows">
-      <a class="glist__row" href="/you/cache/">
-        <span class="glist__label">Your cache</span>
+      <a class="glist__row" href="/you/items/">
+        <span class="glist__label">Your items</span>
         <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
       </a>
-      <a class="glist__row" href="/you/quarters/">
-        <span class="glist__label">Your quarters</span>
+      <a class="glist__row" href="/you/room/">
+        <span class="glist__label">Your room</span>
         <span class="glist__value">Place what you buy</span>
         <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
       </a>
@@ -103,7 +103,7 @@
   </div>
   </div>
   </div>
-  <noscript><p class="lib-empty">The Supply Depot needs JavaScript: your coins are counted in your browser.</p></noscript>
+  <noscript><p class="lib-empty">The Shop needs JavaScript: your coins are counted in your browser.</p></noscript>
 
   {#- The marks each card copies, and the Flags shelf's first card
       (release flags; plans/guerrilla-theme.md, "Country flags"): every
@@ -135,15 +135,15 @@
   {% include "partials/you/item-sheet.njk" %}
 
   {%- set depotHelp = [
-    ["GuerillaCoin", "Coins you earn by typing. They are never sold for money, and the site takes no payments of any kind. They buy gear for your picture and your quarters, and nothing they buy changes how the site works."],
+    ["GuerillaCoin", "Coins you earn by typing. They are never sold for money, and the site takes no payments of any kind. They buy gear for your picture and your room, and nothing they buy changes how the site works."],
     ["Earning", "A daily mission 10, a weekly 50, a monthly 200, the year's 1,000, a week's campaign 100, and an achievement 10. Each counts once."],
     ["Supply drops", "Now and then after a good run, a crate on the results card holds 5 to 25 coins: at most one a day. A good run is a personal best, or a run at your usual speed or faster at 96% accuracy or better, of at least 20 words."],
     ["Prices", "Standard gear costs 50, Rare 150, and Unique 400. Holiday gear is sold only in season."],
-    ["Selling back", "Sell back gear, keyboards, and the things and frames you bought for your quarters, for half of what you paid, rounded down. It leaves your Cache and your picture, your desk, or your quarters; buying it again costs the full price. Kinds, styles, and anything earned are never sold back."],
-    ["Keyboards", "A keyboard is yours to keep in your cache, and one at a time sits on the desk of your quarters. Your gorilla keeps its own keyboard."],
+    ["Selling back", "Sell back gear, keyboards, and the things and frames you bought for your room, for half of what you paid, rounded down. It leaves your items and your picture, your desk, or your room; buying it again costs the full price. Kinds, styles, and anything earned are never sold back."],
+    ["Keyboards", "A keyboard is yours to keep in your items, and one at a time sits on the desk of your room. Your gorilla keeps its own keyboard."],
     ["Country flags", "Every country and territory in the ISO 3166-1 list, at 50 each, to fly in place of a camp flag. A flag says nothing about where you live."]
   ] %}
-  {%- if site.accounts.enabled %}{% set depotHelp = depotHelp.concat([["Your devices", "Signed in, your coins and your gear reach your other devices. Nobody else sees them unless you list an item at the Trading Post."], ["The Trading Post", "Once you open the Trading Post, the account service keeps your coins and your gear, and checks each purchase and sale here. Gear listed, offered, or traded to you under a day ago waits to be sold back."]]) %}{% else %}{% set depotHelp = depotHelp.concat([["Kept here", "Your coins and your gear stay in this browser, with your profile."]]) %}{% endif %}
+  {%- if site.accounts.enabled %}{% set depotHelp = depotHelp.concat([["Your devices", "Signed in, your coins and your gear reach your other devices. Nobody else sees them unless you list an item in Trades."], ["Trades", "Once you open Trades, the account service keeps your coins and your gear, and checks each purchase and sale here. Gear listed, offered, or traded to you under a day ago waits to be sold back."]]) %}{% else %}{% set depotHelp = depotHelp.concat([["Kept here", "Your coins and your gear stay in this browser, with your profile."]]) %}{% endif %}
   {{ you.help("depot-help", "How GuerillaCoin works", depotHelp, "depot-about", "guerillacoin") }}
 </div>
 <script type="module" src="/assets/js/pages/depot-page.js?v={{ cssVersion }}"></script>

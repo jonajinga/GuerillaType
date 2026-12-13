@@ -26,7 +26,7 @@ The text sits in the typing area, the cursor's line second, and scrolls a line a
 
 ### The runs, in three groups
 
-- **Endless runs**: pi, e, the golden ratio, and the square root of 2, from the first digit, as in `3.14159`. The digits are drawn in groups of ten; the gaps are only drawn, and you type no space. [Pi and the other constants](/guide/pi-and-the-other-constants/) tells more.
+- **Numbers that never end**: pi, e, the golden ratio, and the square root of 2, from the first digit, as in `3.14159`. The digits are drawn in groups of ten; the gaps are only drawn, and you type no space. [Pi and the other constants](/guide/pi-and-the-other-constants/) tells more.
 - **Counting**: count up from 1; Roman numerals from I to MMMCMXCIX, which is {{ endless.romanEnd | num }}, where they end; count in binary from 0, and in hexadecimal from 0, with capitals for A to F; the primes, shown or from memory; the powers of two; and the Fibonacci numbers. A space goes between numbers.
 - **Sprints**: the alphabet, forward and backward; the phonetic alphabet, `Alfa Bravo Charlie` to `Zulu` as the international aviation list spells it, forward and backward (choose **Forward** or **Backward** in the test bar); the keyboard's rows, each row of letters on your own keyboard layout left to right and then right to left; the pangram, "The quick brown fox jumps over the lazy dog."; the periodic table, the {{ endless.elements | num }} elements from hydrogen to oganesson; and Countries A to Z, the {{ endless.countries | num }} countries and territories of the international standard list, ISO 3166-1, in their common English names.
 

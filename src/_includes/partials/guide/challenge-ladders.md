@@ -50,7 +50,7 @@ A challenge runs under its own rules, whatever your settings say. It turns your 
 
 ### Finding a ladder
 
-**Search challenges** finds a ladder by its name. **Filters** narrow the list by Kind, Length (Under 2 minutes, 2 to 10 minutes, Over 10 minutes), and Progress: Every tier cleared, A tier cleared, Not every tier cleared, or Tried, none cleared. The sort offers Default order, Name, A to Z, Easiest first, Your best first, and Recently played.
+**Search challenges** finds a ladder by its name. **Filters** narrow the list by Kind, Length (Under 2 minutes, 2 to 10 minutes, Over 10 minutes), and Progress: Every tier cleared, A tier cleared, Not every tier cleared, or Tried, none cleared. The sort offers Default order; Name, A to Z; Easiest first; Your best first; and Recently played.
 
 ### Five to start with
 
@@ -58,8 +58,8 @@ The Learn menu's Challenges group links one of each main kind.
 
 | Menu link | Challenge |
 | --- | --- |
-| Sprint | [Speed, 1 minute, 60 wpm](/practice/?mode=time&duration=60&challenge=sp-60-60) |
-| Distance | [Distance, 50 words, 40 wpm](/practice/?mode=words&words=50&challenge=ds-50-40) |
-| Accuracy | [Accuracy, 100 words at 97%, 20 wpm](/practice/?mode=words&words=100&challenge=ac-100-97-20) |
-| Stamina | [Endurance, 5 minutes, 30 wpm](/practice/?mode=time&duration=300&challenge=nd-5-30) |
-| No fixing | [No fixing, 100 words at 95%, 30 wpm](/practice/?mode=words&words=100&challenge=nf-100-95-30) |
+| Sprint | Start [Speed, 1 minute, 60 wpm](/practice/?mode=time&duration=60&challenge=sp-60-60). |
+| Distance | Start [Distance, 50 words, 40 wpm](/practice/?mode=words&words=50&challenge=ds-50-40). |
+| Accuracy | Start [Accuracy, 100 words at 97%, 20 wpm](/practice/?mode=words&words=100&challenge=ac-100-97-20). |
+| Stamina | Start [Endurance, 5 minutes, 30 wpm](/practice/?mode=time&duration=300&challenge=nd-5-30). |
+| No fixing | Start [No fixing, 100 words at 95%, 30 wpm](/practice/?mode=words&words=100&challenge=nf-100-95-30). |

@@ -63,6 +63,8 @@ With **British spelling** on in [Settings, Typing test](/settings/typing-test/#p
 
 You can make a list of your own words or phrases. It appears in the picker under Your word lists. [Your texts](/guide/your-texts/) tells how.
 
+In [Your texts](/texts/), **Word test**, under **More** on a text, turns any saved text into a word list: repeat, random, or shuffle; limit by words, seconds, or sections; filter words with a regular expression. The filter stays on your device.
+
 ### Words the lists hold back
 
 The word filter holds some words back from the word lists, lessons, drills and games, so a list can hold fewer words than a plain count of its source would give. Every word list leaves out swearing, slurs and words you would not want on a classroom screen, in every language, and so do the lessons, drills, games, letter practice, and facts. It never touches books, short stories, speeches, songs, rhymes, tongue twisters, self-talk lines, quotes, poems, idioms, parables or your own texts: they are typed as their authors wrote them. The [word lists page](/wordlists/) shows every list and every word in it. Its lists are folded by group, with the group of the list you type on open, and its information button says what each list is.

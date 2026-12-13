@@ -1,4 +1,4 @@
-/* Reading the file formats a person brings to /custom/, other than PDF
+/* Reading the file formats a person brings to /texts/add/, other than PDF
    and EPUB (those two are in import-parsers.js, which calls in here).
 
    Every function in this file is pure and needs no DOM: they run in the
@@ -251,6 +251,13 @@ export function parseMarkdown(src, filename = "") {
 
   function inline(t) {
     let s = t;
+    /* A mark with a backslash before it is the character itself, and
+       is set aside before the rules below look for marks. It used to be
+       unescaped last, after "\_word\_" had already been read as
+       emphasis and lost its underscores (release 481, which writes
+       such files: engine/texts-backup.js). */
+    const kept = [];
+    s = s.replace(/\\([\\`*_{}[\]()#+\-.!>])/g, (_m, c) => { kept.push(c); return `\uE000${kept.length - 1}\uE001`; });
     s = s.replace(/!\[([^\]]*)\]\([^)]*\)/g, () => { images++; return ""; });
     s = s.replace(/\[([^\]]+)\]\([^)]*\)/g, (_m, x) => { links++; return x; });
     s = s.replace(/\[([^\]]+)\]\[[^\]]*\]/g, (_m, x) => { links++; return x; });
@@ -261,8 +268,8 @@ export function parseMarkdown(src, filename = "") {
     s = s.replace(/(^|[^\w_])_(?=\S)([^_\n]*?\S)_(?![\w_])/g, (_m, a, x) => { marks++; return a + x; });
     s = s.replace(/~~(?=\S)([\s\S]*?\S)~~/g, (_m, x) => { marks++; return x; });
     s = s.replace(/<\/?[a-z][^>]*>/gi, () => { marks++; return ""; });
-    s = s.replace(/\\([\\`*_{}[\]()#+\-.!>])/g, "$1");
-    return decodeEntities(s).replace(/[ \t]{2,}/g, " ").trim();
+    s = decodeEntities(s).replace(/\uE000(\d+)\uE001/g, (_m, i) => kept[Number(i)]);
+    return s.replace(/[ \t]{2,}/g, " ").trim();
   }
 
   // Lines into paragraphs: a run of text lines is one paragraph (Markdown
@@ -497,6 +504,39 @@ export function parseRtf(src, filename = "") {
 
 export const UNREADABLE = (what) =>
   `This ${what} could not be read; it may be damaged. Save it again from the app that made it, or paste the text instead.`;
+
+/* A file refused for its size before a byte of it is read.
+
+   A file used to be read whole into memory first, whatever its size,
+   and only then looked at. Two limits, both in bytes of the file:
+
+     text   a file of words alone (plain text, Markdown, RTF, a web
+            page). One text keeps 12 million characters, and no
+            encoding spends more than 4 bytes on one, so a file past
+            48 MB cannot hold a text that fits.
+     other  everything else (PDF, EPUB, Word, OpenDocument), whose
+            size is mostly fonts and pictures. Past 100 MB the browser
+            runs out of memory on a phone before the text is found.
+
+   Told apart by the name and the type the browser gives, since the
+   first bytes have not been read yet. Returns the sentence to show, or
+   "" for a file small enough to read. A megabyte here is a million
+   bytes, as file managers count it. */
+export const FILE_LIMITS = Object.freeze({ text: 48 * 1000 * 1000, other: 100 * 1000 * 1000 });
+const TEXT_FILE = /\.(txt|text|md|markdown|rtf|html?|xhtml)$/i;
+const megabytes = (n) => {
+  const mb = n / 1e6;
+  return (mb >= 100 ? Math.round(mb) : Math.round(mb * 10) / 10).toLocaleString("en-US");
+};
+export function fileTooLarge(name, type, size) {
+  const bytes = Number(size) || 0;
+  const text = TEXT_FILE.test(String(name || "")) || /^text\//i.test(String(type || ""));
+  const limit = text ? FILE_LIMITS.text : FILE_LIMITS.other;
+  if (bytes <= limit) return "";
+  return text
+    ? `This file is ${megabytes(bytes)} MB, and a text file over ${megabytes(limit)} MB holds more than one text can keep. Split it into smaller files, or paste the part you want.`
+    : `This file is ${megabytes(bytes)} MB, and the largest file this page can read is ${megabytes(limit)} MB. Save the part you want as a smaller file, or paste the text instead.`;
+}
 
 /* What to say about a file that is not text at all, by what it is. */
 export function notTextMessage(kind) {

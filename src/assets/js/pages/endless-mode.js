@@ -36,6 +36,7 @@
    BOARD     Accounts builds, signed in: the run's board (lb/seq-post.js),
              unchanged. */
 
+import { bestChipHtml } from "../util/best-chip.js";
 import {
   sequenceOf, createStream, createRun, replaySeq, readSeqLog, IDLE_MS, LOAD_AHEAD,
   boardOf, seqBestKey, bestRank, speedOf, paceOf, paceCharsAt,
@@ -344,7 +345,7 @@ export function createEndless({ resultsEl, stage, onCardShown }) {
         <p class="results__title" data-measure="items"><span class="results__title-num" id="tt-seq-items">${esc(head.value)}</span> <small class="results__title-unit">${esc(head.unit)}</small></p>
         <div class="results__side">${side.join("")}</div>
       </div>
-      ${bestLine ? `<p class="results__note" id="tt-seq-best">${esc(bestLine)}</p>` : ""}
+      ${bestLine ? `<p class="results__note" id="tt-seq-best">${bestChipHtml(bestLine)}</p>` : ""}
       <p class="results__note" id="tt-seq-board" role="status" hidden></p>
       <div class="results__parts">
         <div class="results__actions" data-part="actions">

@@ -70,3 +70,30 @@
 .ch-now .glist__title{font-size:var(--fs-400);font-weight:var(--fw-bold);color:var(--fg-0)}
 .ch-now.glist--plain .glist__row{padding-inline:var(--space-1)}
 .ch-now.glist--plain .glist__title{padding-inline:var(--space-1)}
+/* The month's goal reads as the year's rows do: its name on the left,
+   how far on the right, "✓ Met" on one line; the year's countdown lines
+   up with the rows; the year's text adds its best after a dot, and
+   nothing while there is none (owner, December 12, 2026: "poor
+   presentation here"). */
+.ch-period .glist__value .icon{display:inline-block}
+.ch-period .glist__value{white-space:nowrap}
+/* Each goal has a slim bar along the foot of its row, filling as it
+   comes, green once it is met; the year's countdown sits beside its
+   heading; the month's Met is a small green badge (owner, December 12,
+   2026: "this whole thing can be presented fancier/prettier and more
+   clearly"). */
+.ch-period__goal{position:relative}
+.ch-bar{position:absolute;left:var(--space-1);right:var(--space-1);bottom:.55rem;height:6px;border-radius:999px;background:color-mix(in oklab, var(--fg-0) 10%, transparent);overflow:hidden}
+.ch-bar__fill{display:block;height:100%;width:var(--ch-p,0%);border-radius:inherit;background:var(--accent, var(--fg-0));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.ch-period__goal.is-met .ch-bar__fill{background:var(--good)}
+.ch-period__goal .glist__label,.ch-period__goal .glist__value{align-self:flex-start;padding-top:.7rem}
+.ch-period__goal .glist__label{font-weight:var(--fw-semibold, 600)}
+.ch-period__goal .glist__value{color:var(--fg-1)}
+.ch-period__title{display:flex;align-items:baseline;flex-wrap:wrap;gap:.25rem var(--space-3)}
+.ch-period__ends{margin-left:auto;font-size:var(--fs-200);font-weight:var(--fw-regular, 400);color:var(--fg-2)}
+.ch-met{display:inline-flex;align-items:center;gap:.3em;padding:.1em .6em;border-radius:999px;background:color-mix(in oklab, var(--good) 16%, transparent);color:var(--good);font-weight:var(--fw-semibold, 600)}
+.ch-met .icon{color:currentColor}
+:root[data-motion="off"] .ch-bar__fill{transition:none}
+@media (prefers-reduced-motion:reduce){.ch-bar__fill{transition:none}}
+@media (forced-colors:active){.ch-bar{background:Canvas;border:1px solid CanvasText}.ch-bar__fill{background:CanvasText}}
+.ch-period__best:not(:empty)::before{content:"\00b7";margin-inline:.4em;color:var(--fg-2)}

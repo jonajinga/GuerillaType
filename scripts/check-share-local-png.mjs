@@ -304,7 +304,7 @@ async function sheetOpen(page) {
 }
 
 async function seedCustomText(page) {
-  await page.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+  await page.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
   await page.evaluate(({ id, title, body }) => {
     localStorage.setItem("tt:custom-texts", JSON.stringify([{
       id, title, createdAt: new Date().toISOString(), bytes: body.length,
@@ -484,7 +484,7 @@ chk(!!saved && Object.keys(saved.props).join(",") === "kind,mode,method",
   "B. and carries nothing else", JSON.stringify(saved && Object.keys(saved.props)));
 
 /* "Lazy" is a claim about page load, not about the click. Everything the
-   page asked for between opening /custom/ and pressing Download PNG --
+   page asked for between opening /texts/ and pressing Download PNG --
    two navigations, a whole typing session and the share sheet -- is in
    w.before, and none of it may be the renderer. check-typing-perf.mjs
    would notice the cost; this names the file. */
@@ -766,7 +766,7 @@ console.log("\nG. the other way a text of your own is typed: by chapter");
 const ctxG = await freshContext();
 const pageG = await ctxG.newPage();
 const wG = watch(pageG);
-await pageG.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+await pageG.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
 await pageG.evaluate(async () => {
   localStorage.clear();
   await new Promise((r) => {
@@ -774,7 +774,7 @@ await pageG.evaluate(async () => {
     q.onsuccess = q.onerror = q.onblocked = () => r();
   });
 });
-await pageG.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+await pageG.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
 /* Since release 191 the sample is an offer on a first visit, and is stored
    only when the person keeps it or starts typing it: Keep stores it under
    an id the app mints. */

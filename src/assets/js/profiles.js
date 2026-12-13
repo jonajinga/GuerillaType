@@ -6,7 +6,7 @@ import { PROFILES_SOFT_LIMIT, SESSIONS_SHRINK_STEPS } from "./engine/limits.js";
 import { localDayIso } from "./util/format.js";
 import { failRulesAlso, RULE_GROUP_IDS } from "./engine/test-rules.js";
 import { cursorLook } from "./util/cursor-look.js";
-import { DEEP_PREFERENCES, WHOLE_PARTS } from "./engine/pref-depth.js";
+import { DEEP_PREFERENCES, DROPPED_PARTS, dropLayout } from "./engine/pref-depth.js";
 
 const SHRINK_STEPS = SESSIONS_SHRINK_STEPS.length;
 
@@ -258,6 +258,9 @@ const DEFAULT_PREFERENCES = {
                          (release 221); off shows them sharp
        glarses           the results card hidden, the numbers in the console
        bestFireworks     a few seconds of fireworks on any new personal best
+       askCoach          the coach's field on /coach/, in the build with accounts
+                         (release 433); off, the field and every word of it
+                         leave the page and the account service is never asked
        coachCard         the Coaching section of the results card (release 408)
                          (fx/best-fireworks.js); never with reduced motion
        fpsLimit          0 (none) | 60 | 30 | 15: frames a second for the
@@ -281,6 +284,8 @@ const DEFAULT_PREFERENCES = {
   /* Ask the guide's button (plans/live-help.md, L1; help/switch.js), in
      the build with accounts. On. */
   helpButton: true,
+  /* The coach's field on /coach/ (release 433), in the build with accounts. On. */
+  askCoach: true,
 };
 
 /* One tolerant read of every cursor setting (util/cursor-look.js), for
@@ -356,7 +361,7 @@ export function testConfig(profile) {
    two decimal places"), and Fading key labels in release 312: a letter
    keeps its label until Stats shows the key is learned, so a beginner
    sees every label; a profile that chose Lowercase keeps it. */
-export const ON_BY_DEFAULT = Object.freeze({ statsSummary: true, breakReminder: "25", showDecimals: true, keyboardLabels: "fading", helpButton: true });
+export const ON_BY_DEFAULT = Object.freeze({ statsSummary: true, breakReminder: "25", showDecimals: true, keyboardLabels: "fading", helpButton: true, askCoach: true });
 export function withNewDefaults(p) {
   if (!p || typeof p !== "object" || !p.preferences || typeof p.preferences !== "object") return p;
   const at = (p.preferencesAt && typeof p.preferencesAt === "object") ? p.preferencesAt : {};
@@ -418,6 +423,8 @@ export function newProfile(name = "Default") {
     /* Endurance bests by length: { "t:1800": { wpm, acc, at } }
        (pages/endurance-run.js). */
     enduranceBests: {},
+    /* The day's picks typed (today/marks.js). */
+    todayPicks: {},
     /* The bests of the modes on /modes/ (release 114): { "proverb:standard":
        { wpm, acc, at } } (pages/puzzle-run.js); mental math's also hold
        ppm, the problems right a minute its best is judged by. */
@@ -450,6 +457,10 @@ export function newProfile(name = "Default") {
        a table per layout and kind of input, the last reading of each
        day, and the highest level reached. */
     skill: { tracks: {}, days: {}, peak: 0 },
+    /* The Coach (engine/coach/plan.js): what the person asked to work on,
+       the week's plan, and the last 12 weeks' results. A profile from
+       before has none, and every reader takes that as these defaults. */
+    coach: { aim: "auto", plan: null, log: [] },
   };
 }
 
@@ -792,7 +803,7 @@ function stampChanges(next, before) {
              before these stamps existed is given the time its map last
              changed, before this write moves that time on; otherwise
              it would look as new as this change. */
-          if (field !== "preferences" || !DEEP_PREFERENCES.includes(k) || WHOLE_PARTS.includes(k + "." + sub)) continue;
+          if (field !== "preferences" || !DEEP_PREFERENCES.includes(k) || DROPPED_PARTS.includes(k + "." + sub)) continue;
           const ma = isPlainMap(sa) ? sa : null, mb = isPlainMap(sb) ? sb : null;
           if (!ma && !mb) continue;
           const old = str0(was[k + "." + sub]) || str0(was[k]);
@@ -1055,6 +1066,13 @@ export function upgradeProfile(p) {
   /* And from before schema 9, quote collections, moved over unchanged
      (storage.js migrateV8ToV9). */
   upgradeCollections(out);
+  /* And the arrangement of quarters from before the flat picture
+     (engine/pref-depth.js): dropped. The places stay as the backup has
+     them, since a person who imports one asks for them. */
+  if (out.preferences.quarters && typeof out.preferences.quarters === "object") {
+    out.preferences.quarters = { ...out.preferences.quarters };
+    dropLayout(out);
+  }
   out.version = SCHEMA_VERSION;
   return out;
 }

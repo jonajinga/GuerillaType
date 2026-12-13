@@ -68,6 +68,18 @@ crumbs:
 {% include "partials/guide/sharing-a-run.md" %}
 {% include "partials/guide/link-previews.md" %}
 {% include "partials/guide/tags-pins-and-favorites.md" %}
+{% include "partials/guide/test-behavior.md" %}
+{% include "partials/guide/rule-levels.md" %}
+{% include "partials/guide/assists.md" %}
+{% include "partials/guide/difficulty-and-minimums.md" %}
+{% include "partials/guide/mistakes.md" %}
+{% include "partials/guide/runs-that-set-no-best.md" %}
+{% include "partials/guide/test-modifiers.md" %}
+{% include "partials/guide/word-modifiers.md" %}
+{% include "partials/guide/view-modifiers.md" %}
+{% include "partials/guide/motion-modifiers.md" %}
+{% include "partials/guide/listening-modifiers.md" %}
+{% include "partials/guide/layout-modifiers.md" %}
 {% include "partials/guide/adaptive-practice.md" %}
 {% include "partials/guide/letter-practice.md" %}
 {% include "partials/guide/dictation.md" %}
@@ -92,36 +104,12 @@ crumbs:
 {% include "partials/guide/pi-and-the-other-constants.md" %}
 {% include "partials/guide/pi-day.md" %}
 {% if site.accounts.enabled %}{% include "partials/guide/endless-boards.md" %}
-{% endif %}{% include "partials/guide/correspondence.md" %}
+{% endif %}
+{% include "partials/guide/correspondence.md" %}
 {% include "partials/guide/myths.md" %}
 {% include "partials/guide/recipes.md" %}
 {% include "partials/guide/encyclopedia-mode.md" %}
 {% include "partials/guide/more-modes.md" %}
-{% include "partials/guide/games.md" %}
-{% include "partials/guide/catch-the-word.md" %}
-{% include "partials/guide/typing-race.md" %}
-{% include "partials/guide/boss-battle.md" %}
-{% include "partials/guide/punctuation-storm.md" %}
-{% include "partials/guide/star-shooter.md" %}
-{% include "partials/guide/typing-golf.md" %}
-{% include "partials/guide/skyline-guard.md" %}
-{% include "partials/guide/ciphers.md" %}
-{% include "partials/guide/why-games.md" %}
-{% include "partials/guide/game-bests.md" %}
-{% if site.accounts.enabled %}{% include "partials/guide/game-boards.md" %}
-{% endif %}{% include "partials/guide/test-behavior.md" %}
-{% include "partials/guide/rule-levels.md" %}
-{% include "partials/guide/assists.md" %}
-{% include "partials/guide/difficulty-and-minimums.md" %}
-{% include "partials/guide/mistakes.md" %}
-{% include "partials/guide/runs-that-set-no-best.md" %}
-{% include "partials/guide/test-modifiers.md" %}
-{% include "partials/guide/word-modifiers.md" %}
-{% include "partials/guide/view-modifiers.md" %}
-{% include "partials/guide/motion-modifiers.md" %}
-{% include "partials/guide/listening-modifiers.md" %}
-{% include "partials/guide/layout-modifiers.md" %}
-{% include "partials/guide/mobile.md" %}
 {% include "partials/guide/lessons.md" %}
 {% include "partials/guide/course-stages.md" %}
 {% include "partials/guide/passing-a-lesson.md" %}
@@ -135,6 +123,19 @@ crumbs:
 {% include "partials/guide/challenge-ladders.md" %}
 {% include "partials/guide/todays-and-this-weeks-challenge.md" %}
 {% include "partials/guide/the-month-and-the-year.md" %}
+{% include "partials/guide/games.md" %}
+{% include "partials/guide/catch-the-word.md" %}
+{% include "partials/guide/typing-race.md" %}
+{% include "partials/guide/boss-battle.md" %}
+{% include "partials/guide/punctuation-storm.md" %}
+{% include "partials/guide/star-shooter.md" %}
+{% include "partials/guide/typing-golf.md" %}
+{% include "partials/guide/skyline-guard.md" %}
+{% include "partials/guide/ciphers.md" %}
+{% include "partials/guide/why-games.md" %}
+{% include "partials/guide/game-bests.md" %}
+{% if site.accounts.enabled %}{% include "partials/guide/game-boards.md" %}
+{% endif %}
 {% include "partials/guide/library.md" %}
 {% include "partials/guide/plays.md" %}
 {% include "partials/guide/short-stories.md" %}
@@ -156,7 +157,8 @@ crumbs:
 {% include "partials/guide/similar-books-and-recommendations.md" %}
 {% include "partials/guide/how-long-a-text-takes.md" %}
 {% if site.accounts.enabled %}{% include "partials/guide/the-sites-book.md" %}
-{% endif %}{% include "partials/guide/reading.md" %}
+{% endif %}
+{% include "partials/guide/reading.md" %}
 {% include "partials/guide/zen-reading.md" %}
 {% include "partials/guide/highlights-and-notes.md" %}
 {% include "partials/guide/read-on-the-practice-page.md" %}
@@ -185,7 +187,8 @@ crumbs:
 {% include "partials/guide/kits.md" %}
 {% include "partials/guide/gear-you-earn.md" %}
 {% if site.accounts.enabled %}{% include "partials/guide/trading-post.md" %}
-{% endif %}{% include "partials/guide/your-picture.md" %}
+{% endif %}
+{% include "partials/guide/your-picture.md" %}
 {% include "partials/guide/characters-and-faces.md" %}
 {% include "partials/guide/your-quarters.md" %}
 {% include "partials/guide/building-the-next-step.md" %}
@@ -193,7 +196,6 @@ crumbs:
 {% include "partials/guide/kinds-and-styles.md" %}
 {% include "partials/guide/pets.md" %}
 {% include "partials/guide/quarters-art.md" %}
-{% include "partials/guide/guerillatown.md" %}
 {% include "partials/guide/keyboards-you-own.md" %}
 {% include "partials/guide/the-workbench.md" %}
 {% include "partials/guide/keyboard-lights.md" %}
@@ -204,46 +206,7 @@ crumbs:
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/season-honors.md" %}
 {% endif %}
-{% if site.accounts.enabled %}{% include "partials/guide/accounts.md" %}
-{% include "partials/guide/signing-in.md" %}
-{% include "partials/guide/passkeys.md" %}
-{% include "partials/guide/your-codename.md" %}
-{% include "partials/guide/sync-between-devices.md" %}
-{% include "partials/guide/signing-out-and-deleting-an-account.md" %}
-{% include "partials/guide/your-public-page.md" %}
-{% include "partials/guide/what-others-can-see.md" %}
-{% include "partials/guide/notifications.md" %}
-{% include "partials/guide/the-inbox.md" %}
-{% include "partials/guide/leaderboards.md" %}
-{% include "partials/guide/ranked-runs.md" %}
-{% include "partials/guide/ranked-tests-on-the-main-page.md" %}
-{% include "partials/guide/share-the-daily.md" %}
-{% include "partials/guide/how-ranking-works.md" %}
-{% include "partials/guide/rating.md" %}
-{% include "partials/guide/weekly-leagues.md" %}
-{% include "partials/guide/weekly-hour.md" %}
-{% include "partials/guide/most-improved.md" %}
-{% include "partials/guide/time-typed-and-skill.md" %}
-{% include "partials/guide/everyones-totals.md" %}
-{% include "partials/guide/teams.md" %}
-{% include "partials/guide/duels.md" %}
-{% include "partials/guide/open-duels.md" %}
-{% include "partials/guide/handicap-duels.md" %}
-{% include "partials/guide/best-of-three.md" %}
-{% include "partials/guide/a-run-to-beat.md" %}
-{% include "partials/guide/friends.md" %}
-{% include "partials/guide/finding-people.md" %}
-{% include "partials/guide/invite-links.md" %}
-{% include "partials/guide/what-friends-did.md" %}
-{% include "partials/guide/study-partners-and-rivals.md" %}
-{% include "partials/guide/books-together.md" %}
-{% include "partials/guide/camps.md" %}
-{% include "partials/guide/camp-races-brackets-and-relays.md" %}
-{% include "partials/guide/a-shared-boss.md" %}
-{% include "partials/guide/camp-league.md" %}
-{% include "partials/guide/classes.md" %}
-{% include "partials/guide/families.md" %}
-{% endif %}{% include "partials/guide/stats.md" %}
+{% include "partials/guide/stats.md" %}
 {% include "partials/guide/time-ranges.md" %}
 {% include "partials/guide/printing-your-stats.md" %}
 {% if site.accounts.enabled %}{% include "partials/guide/share-my-progress.md" %}
@@ -278,7 +241,8 @@ crumbs:
 {% include "partials/guide/changed-settings-and-reset.md" %}
 {% include "partials/guide/a-link-to-any-setting.md" %}
 {% if site.accounts.enabled %}{% include "partials/guide/account-settings.md" %}
-{% endif %}{% include "partials/guide/profile-and-data-settings.md" %}
+{% endif %}
+{% include "partials/guide/profile-and-data-settings.md" %}
 {% include "partials/guide/typing-test-settings.md" %}
 {% include "partials/guide/while-you-type-settings.md" %}
 {% include "partials/guide/text-and-cursor-settings.md" %}
@@ -302,13 +266,93 @@ crumbs:
 {% include "partials/guide/physical-keyboard-on-a-phone.md" %}
 {% include "partials/guide/results-card-layout.md" %}
 {% include "partials/guide/auto-advance.md" %}
-{% include "partials/guide/keyboard-shortcuts.md" %}
-{% include "partials/guide/fullscreen.md" %}
+{% if site.accounts.enabled %}{% include "partials/guide/accounts.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/signing-in.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/passkeys.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/your-codename.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/sync-between-devices.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/signing-out-and-deleting-an-account.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/your-public-page.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/what-others-can-see.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/notifications.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/the-inbox.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/leaderboards.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/ranked-runs.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/ranked-tests-on-the-main-page.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/share-the-daily.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/how-ranking-works.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/rating.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/weekly-leagues.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/weekly-hour.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/most-improved.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/time-typed-and-skill.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/everyones-totals.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/teams.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/duels.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/open-duels.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/handicap-duels.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/best-of-three.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/a-run-to-beat.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/friends.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/finding-people.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/invite-links.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/what-friends-did.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/study-partners-and-rivals.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/books-together.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/camps.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/camp-races-brackets-and-relays.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/a-shared-boss.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/camp-league.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/classes.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/families.md" %}
+{% endif %}
+{% include "partials/guide/profiles.md" %}
+{% include "partials/guide/privacy.md" %}
+{% include "partials/guide/mobile.md" %}
 {% include "partials/guide/offline-and-installing.md" %}
+{% include "partials/guide/fullscreen.md" %}
+{% include "partials/guide/search.md" %}
+{% include "partials/guide/keyboard-shortcuts.md" %}
 {% include "partials/guide/contact-and-suggestions.md" %}
 {% if site.accounts.enabled %}{% include "partials/guide/ask-the-guide.md" %}
-{% endif %}{% include "partials/guide/profiles.md" %}
-{% include "partials/guide/search.md" %}
-{% include "partials/guide/privacy.md" %}
+{% endif %}
 {% include "partials/guide/troubleshooting.md" %}
 {% include "partials/guide/faq.md" %}

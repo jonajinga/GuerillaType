@@ -96,7 +96,7 @@ const ready = (p) => p.waitForFunction(() => window.__tt && window.__tt.target &
 const textTop = (p) => p.evaluate(() => Math.round(document.getElementById("tt-text").getBoundingClientRect().top + scrollY));
 
 async function customPath(p) {
-  await p.goto(B + "/custom/", { waitUntil: "load" });
+  await p.goto(B + "/texts/", { waitUntil: "load" });
   await p.waitForFunction(() => { try { return (JSON.parse(localStorage.getItem("tt:custom-texts") || "[]") || []).some((x) => x.sample); } catch { return false; } }, null, { timeout: 20000 }).catch(() => {});
   const id = await p.evaluate(() => { try { return (JSON.parse(localStorage.getItem("tt:custom-texts") || "[]") || []).find((x) => x.sample).id; } catch { return ""; } });
   return `/practice/?mode=custom&custom=${encodeURIComponent(id)}&seg=0`;

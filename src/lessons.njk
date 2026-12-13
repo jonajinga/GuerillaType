@@ -65,7 +65,7 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
     <div class="next-hero__bar" aria-hidden="true"><span class="next-hero__fill" id="next-lesson-fill"></span></div>
     <a class="btn next-hero__go" id="next-lesson-go" href="{{ first.href }}">Type</a>
   </section>
-  <p class="learn-front__more"><a class="learn-front__link" href="/drills/">Drills</a></p>
+  <p class="learn-front__more"><a class="learn-front__link" href="/drills/">Drills{% inlineSvg "chevron-right" %}</a></p>
 </div>
 <div class="learn-all-head">
   <h2 class="learn-all" id="every-lesson">The course</h2>
@@ -171,7 +171,7 @@ if(!nx){g("next-lesson-label").textContent="The course";g("next-lesson-title").t
     stage.hidden = false;
     /* Resume where the reader got to. This card used to hard-code
        seg=0, so a pinned 481-segment book restarted from the beginning
-       every single time -- the bookmark that /custom/ writes on every
+       every single time -- the bookmark that /texts/ writes on every
        finished segment was being written and then ignored here. */
     grid.innerHTML = pinned.map((it) => {
       const count = segCountOf(it);

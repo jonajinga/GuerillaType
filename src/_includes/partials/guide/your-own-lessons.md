@@ -4,11 +4,11 @@ A text of your own can be a lesson that joins the lessons page. You can work thr
 
 ### How to make a lesson of a text
 
-1. Open [Your texts](/custom/) and add the text, or find one you have saved. The article [Your texts](/guide/your-texts/) tells how to add one.
-2. On the text's card, press **Save as lesson**. The page says that the text is saved as a lesson, on the lessons page.
+1. Open [Your texts](/texts/) and add the text, or find one you have saved. The article [Your texts](/guide/your-texts/) tells how to add one.
+2. In the text's menu, choose **Save as lesson**. The page says that the text is saved as a lesson, on the lessons page.
 3. Open the [lessons page](/lessons/). The text is under **Your custom lessons**, below the course.
 
-To take it off the lessons page, press **Remove from lessons** on the same card. The page offers **Undo** for a moment afterward.
+To take it off the lessons page, choose **Remove from lessons** in the same menu. The page offers **Undo** for a moment afterward.
 
 ### What the lesson shows
 

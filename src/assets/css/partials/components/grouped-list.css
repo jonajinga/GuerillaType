@@ -131,3 +131,12 @@ a.glist__row:active,button.glist__row:active{background:var(--bg-3)}
 .figs>div{display:flex;flex-direction:column-reverse;max-width:11rem}
 .figs dd{margin:0;font-size:var(--fs-500);font-weight:var(--fw-medium);color:var(--fg-0);font-variant-numeric:tabular-nums;line-height:1.2}
 .figs dt{font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.35;color:var(--fg-2)}
+
+/* Progress under way, as a slim bar along the foot of a row (the owner,
+   December 12, 2026): a mission's count, the week's sittings. It adds
+   no height, is for the eye only, and the figures beside it say the
+   same. Its width is --p. */
+.glist__bar{position:absolute;left:var(--space-4);right:var(--space-3);bottom:5px;height:3px;border-radius:999px;background:color-mix(in oklab, var(--fg-0) 10%, transparent);overflow:hidden;pointer-events:none}
+.glist__bar::after{content:"";display:block;width:var(--p,0%);height:100%;border-radius:inherit;background:var(--fg-0)}
+.glist__bar[data-met]::after{background:var(--good)}
+@media (forced-colors:active){.glist__bar{background:Canvas;border:1px solid CanvasText;height:5px}.glist__bar::after,.glist__bar[data-met]::after{background:CanvasText}}

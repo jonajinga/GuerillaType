@@ -1,6 +1,6 @@
-<h2 id="everyones-totals">Everyone's totals</h2>
+<h2 id="site-stats">Site stats</h2>
 
-The [site totals](/totals/) page, under Library, shows what everyone has typed here together: runs, characters, keystrokes and time, for a day, a week, a month, a year, all time, or two dates you choose. A run counts when it ends, by the account service's own date (UTC). No name, no account and nothing typed is counted, apart from one word of the site's own lists (below).
+The [Site stats](/totals/) page, in the footer under The site, shows what everyone has typed here together: runs, characters, keystrokes and time, for a day, a week, a month, a year, all time, or two dates you choose. A run counts when it ends, by the account service's own date (UTC). No name, no account and nothing typed is counted, apart from one word of the site's own lists (below).
 
 ### Choose the days
 

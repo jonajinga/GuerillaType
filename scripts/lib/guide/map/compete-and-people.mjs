@@ -168,12 +168,12 @@ export default {
         open: [LB],
       },
       {
-        slug: "everyones-totals", title: "Everyone's totals", accounts: true,
+        slug: "everyones-totals", title: "Site stats", accounts: true,
         summary: "The page of what everyone has typed here together, how its figures are counted, and the lists at its foot.",
         asks: ["site statistics", "how many runs has the site had", "words everyone misses", "hardest word of the day", "typical typist of a quote", "community totals"],
         covers: ["page:/totals/"],
         also: ["privacy", "personal-bests", "drills", "library"],
-        open: [{ label: "Open the site totals", href: "/totals/" }],
+        open: [{ label: "Open Site stats", href: "/totals/" }],
       },
       {
         slug: "teams", title: "Teams", accounts: true,

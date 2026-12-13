@@ -1,3 +1,5 @@
+Retired on December 11, 2026: plans/back-to-2d.md replaced this plan, and the code it describes was removed.
+
 # The world around the quarters
 
 Started December 8, 2026. The world is **GuerillaTown**, and its headquarters building is **Guerilla Central** (owner, December 8, 2026). The owner approved the whole plan the same day.

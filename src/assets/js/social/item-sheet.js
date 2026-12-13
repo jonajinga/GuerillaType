@@ -66,7 +66,7 @@ const WHERE = {
   cursor: "Your cursor in the typing test.",
   nameplate: "What your name sits on, under your picture on the You page.",
   effect: "Plays once on the results card when you set a new personal best.",
-  keyboard: "A whole keyboard, for the desk of your quarters.",
+  keyboard: "A whole keyboard, for the desk of your room.",
 };
 
 /* Where a kind of gear goes, for the pages that show gear outside the
@@ -200,7 +200,7 @@ export function mountItemSheet(o) {
     const p = getActive();
     if (!it || !p) return;
     if (owns(p, id)) {
-      if (o.keepOut) location.assign(`/you/cache/#${id}`); else ownIt(id);
+      if (o.keepOut) location.assign(`/you/items/#${id}`); else ownIt(id);
       return;
     }
     cur = { id, mode: "try" };
@@ -240,7 +240,7 @@ export function mountItemSheet(o) {
     const s = mySellable(id);
     const links = [];
     if (s.ok) links.push({ label: `Sell back for ${n(s.coins)} GuerillaCoin`, act: "sell" });
-    if (ACCOUNTS && tradable(id)) links.push({ label: "List on the Trading Post", href: `/you/trading-post/#list-${id}` });
+    if (ACCOUNTS && tradable(id)) links.push({ label: "List in Trades", href: `/you/trades/#list-${id}` });
     let note = "";
     if (!s.ok) note = s.reason === "earned" ? "Earned gear is never sold back." : s.reason === "cooldown" ? `Just received in a trade. It can be sold back ${longDay(s.ready) === longDay(new Date().toISOString()) ? "later today" : `on ${longDay(s.ready)}`}.` : "";
     core.show(base(it, {
@@ -269,7 +269,7 @@ export function mountItemSheet(o) {
     const again = forSale(it, new Date()) ? `Buying it again costs ${n(priceOf(it))}.` : it.season ? `It is sold again ${SEASON_WHEN[it.season]}.` : "";
     core.show(base(it, {
       state: "Sell it back?", price: null, priceText: "",
-      line: `Sell back ${theItem(it)} for ${n(s.coins)} GuerillaCoin? It leaves your Cache and your picture.${again ? ` ${again}` : ""}`,
+      line: `Sell back ${theItem(it)} for ${n(s.coins)} GuerillaCoin? It leaves your items and your picture.${again ? ` ${again}` : ""}`,
       buttons: [{ label: "Sell back", act: "sold" }, { label: "Keep it", act: "keep" }], focus: "[data-act=sold]",
     }));
   }
@@ -300,16 +300,16 @@ export function mountItemSheet(o) {
         return;
       }
       if (o.keepOut) {
-        if (o.say) o.say(`Bought ${theItem(it)}. It is in Your cache.`);
+        if (o.say) o.say(`Bought ${theItem(it)}. It is in Your items.`);
         cur = { id: it.id, mode: "after" };
         core.show(base(it, {
-          state: "Bought", price: null, priceText: "", line: "It is in Your cache.",
-          buttons: [{ label: "Your cache", href: `/you/cache/#${it.id}` }, { label: "Done", act: "done" }],
+          state: "Bought", price: null, priceText: "", line: "It is in Your items.",
+          buttons: [{ label: "Your items", href: `/you/items/#${it.id}` }, { label: "Done", act: "done" }],
         }));
         if (o.onChange) o.onChange();
         return;
       }
-      if (o.say) o.say(`Bought ${theItem(it)}. It is in your cache.`);
+      if (o.say) o.say(`Bought ${theItem(it)}. It is in your items.`);
       ownIt(it.id, "Bought.");
       if (o.onChange) o.onChange();
       return;

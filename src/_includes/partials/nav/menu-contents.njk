@@ -39,7 +39,7 @@
     {%- if pn.first %}
     <a class="mc-lead{{ link }}" href="{{ pn.first.href }}" data-menu-first="{{ pn.first.id }}"{% if pn.first.id == "next-lesson" %} data-next-lesson data-nav-item="next-lesson"{% endif %}{% if url == pn.first.href %} aria-current="page"{% endif %}>
       <span class="mc-lead__icon" aria-hidden="true">{% inlineSvg pn.first.icon %}</span>
-      <span class="mc-lead__text"><span class="mc-lead__label section-panel__text">{{ pn.first.label }}</span>{% if pn.first.id == "mission" %}<span class="mc-lead__line" data-mission-count hidden></span>{% endif %}</span>
+      <span class="mc-lead__text"><span class="mc-lead__label section-panel__text">{{ pn.first.label }}</span>{% if pn.first.id == "mission" %}<span class="mc-lead__line" data-mission-count hidden></span>{% endif %}{% if pn.first.id == "today" %}<span class="mc-lead__line" data-today-count hidden></span>{% endif %}</span>
       <span class="mc-lead__go" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
     </a>
     {%- endif %}

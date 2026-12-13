@@ -163,6 +163,6 @@ function mount() {
     }
   });
   draw();
-  /* /custom/#word-lists lands on the form. */
+  /* /texts/#word-lists lands on the form. */
   if (location.hash === "#word-lists") setTimeout(() => name.focus({ preventScroll: true }), 0);
 }

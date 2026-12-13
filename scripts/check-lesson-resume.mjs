@@ -4,7 +4,7 @@
    The card on /lessons/ hard-coded seg=0, so a pinned 481-segment book
    restarted from segment 1 every time it was opened from there. The
    bookmark was being written on every finished segment (setSegProgress)
-   and read on /custom/, and then thrown away by this one link.
+   and read on /texts/, and then thrown away by this one link.
 
    The trap in testing this: assert only "the href contains seg=2" and a
    card that hard-codes seg=2 passes. So the suite drives the bookmark
@@ -13,6 +13,7 @@
 
    Usage: node scripts/check-lesson-resume.mjs   (needs _site served on 8765) */
 import { chromium } from "./lib/gate-browser.mjs";
+import { openTexts, pressItem } from "./lib/texts-pages.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 
@@ -37,7 +38,7 @@ const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 1366, height: 900 }, serviceWorkers: "block" });
 p.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 200)));
 
-await p.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+await p.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
 await p.evaluate(async () => {
   localStorage.clear();
   localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed"));
@@ -46,18 +47,20 @@ await p.evaluate(async () => {
     r.onsuccess = r.onerror = r.onblocked = () => res();
   });
 });
-await p.reload({ waitUntil: "domcontentloaded" });
-await p.waitForSelector("#uploader-file", { state: "attached", timeout: 30000 });
+await p.goto(B + "/texts/add/", { waitUntil: "domcontentloaded" });
+await p.waitForSelector('#uploader[data-ready="true"]', { state: "attached", timeout: 30000 });
 
 await p.setInputFiles("#uploader-file", {
   name: "pinned.txt", mimeType: "text/plain", buffer: Buffer.from(BOOK, "utf8"),
 });
 await p.waitForFunction(() => document.querySelector("#paste-text").value.length > 500, { timeout: 30000 });
 await p.click("#paste-save");
-await p.waitForSelector(".saved-item", { timeout: 30000 });
+await p.waitForSelector("#import-done:not([hidden])", { timeout: 30000 });
 
-// Pin it as a lesson through the real button.
-await p.click('[data-action="pin"]');
+// Pin it as a lesson through the real menu row, under More.
+await openTexts(p, B);
+const savedId = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0].id);
+await pressItem(p, savedId, "pin");
 await p.waitForTimeout(300);
 
 const { id, count } = await p.evaluate(() => {
@@ -80,7 +83,7 @@ async function cardHref() {
 console.log("\n## The card follows the bookmark, wherever it is");
 for (const want of [3, 1, 0]) {
   // Write the bookmark the same way the practice page does.
-  await p.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+  await p.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
   await p.waitForSelector(".saved-item", { timeout: 30000 });
   await p.evaluate(async (args) => {
     const [tid, seg] = args;
@@ -101,7 +104,7 @@ for (const want of [3, 1, 0]) {
 console.log("\n## A bookmark past the end is clamped, not followed off the edge");
 /* setSegProgress floors at 0 but has no upper bound, so a shortened
    re-import can leave lastSeg past the last segment. */
-await p.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+await p.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
 await p.waitForSelector(".saved-item", { timeout: 30000 });
 await p.evaluate(async (args) => {
   const [tid, seg] = args;
