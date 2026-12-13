@@ -17,6 +17,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 506: The guide's pages on progress and rewards (2026-12-13)
+
+The sixth release of the guide as a wiki (plans/guide-wiki.md, W6). The release number is a placeholder; the coordinating session renumbers at ship. The account service changes, and ships before the site: it must read the terms from their files before a build without terms in its index goes live. The service still reads an index that carries its terms, so it can ship at any time before.
+
+- 35 articles in one topic, Progress and rewards (32 in the build without accounts): levels and service, missions, coins and the Shop, your picture and your room, keyboards, and achievements. Written from the code and read a second time against it.
+- The articles follow the release train's names: Shop, Your items, Trades, Your room. The addresses keep their old words, so no link breaks. The article on the town is gone with the town.
+- The terms in parts (the coordinating session, December 13, 2026: the 700 KiB ceiling is not raised). The index's table of terms was 497 KB of its 690 KB. It now lives in 16 files beside the index, a term in the file its letters name (help/terms.js, termFile), and the account service reads only the files of a question's own terms (workers/api/src/help/index-read.ts, withTerms). The index a question reads holds the passages' addresses and headings alone; its ceiling goes down to 350 KiB.
+- check-guide and check-guide-questions read the terms back from their files; the service's tests cover a missing file and a file of another build.
+- Measured: the index is 206 KB (it was 690), the terms 518 KB in 16 files, the largest 41 KB, and the texts 893 KB, the largest file 68 KB. Calm: /guide/all/ and /guide/a-z/ raised to their measured values under the coordinating session's standing approval of December 13, 2026.
+- Found by the gates and corrected: the Achievements articles' headings took ids that Stats has, and have ids of their own now; the families table named two retired games; check-missions pinned a card line the card no longer shows, and pins the two the article quotes; check-guide reads the Shop article for a tab's passage, where the pictures went.
+
+## Release 484: The guide's pages on the library and reading (2026-12-13)
+
 ## Release 505: Dictation for your texts (2026-12-13)
 
 Placeholder number (order 530); the coordinator renumbers. Finding 33 of plans/your-texts.md and TODO.md item 26: Dictation left a person's own texts out because a voice cannot say a line break. Now each line of verse or a list is its own spoken part, and the break is neither said nor typed. No change to workers/api or functions/. No calm ceiling was edited, raised or written (`git status --short scripts/lib/calm` is empty).

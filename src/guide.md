@@ -169,9 +169,43 @@ crumbs:
 {% include "partials/guide/collections.md" %}
 {% include "partials/guide/completion-tracking-and-reset.md" %}
 {% include "partials/guide/xp-and-levels.md" %}
+{% include "partials/guide/ranks.md" %}
 {% include "partials/guide/service.md" %}
+{% include "partials/guide/the-service-book.md" %}
+{% include "partials/guide/streaks.md" %}
+{% include "partials/guide/daily-goal.md" %}
 {% include "partials/guide/missions.md" %}
+{% include "partials/guide/campaigns-and-operations.md" %}
+{% include "partials/guide/the-season-mission.md" %}
+{% include "partials/guide/the-mission-log.md" %}
+{% include "partials/guide/guerillacoin.md" %}
+{% include "partials/guide/the-pay-book.md" %}
 {% include "partials/guide/supply-depot.md" %}
+{% include "partials/guide/selling-back.md" %}
+{% include "partials/guide/country-flags.md" %}
+{% include "partials/guide/your-cache.md" %}
+{% include "partials/guide/kits.md" %}
+{% include "partials/guide/gear-you-earn.md" %}
+{% if site.accounts.enabled %}{% include "partials/guide/trading-post.md" %}
+{% endif %}
+{% include "partials/guide/your-picture.md" %}
+{% include "partials/guide/characters-and-faces.md" %}
+{% include "partials/guide/your-quarters.md" %}
+{% include "partials/guide/building-the-next-step.md" %}
+{% include "partials/guide/arranging-a-room.md" %}
+{% include "partials/guide/kinds-and-styles.md" %}
+{% include "partials/guide/pets.md" %}
+{% include "partials/guide/quarters-art.md" %}
+{% include "partials/guide/keyboards-you-own.md" %}
+{% include "partials/guide/the-workbench.md" %}
+{% include "partials/guide/keyboard-lights.md" %}
+{% include "partials/guide/achievements.md" %}
+{% include "partials/guide/achievement-families.md" %}
+{% include "partials/guide/ribbons-and-medals.md" %}
+{% if site.accounts.enabled %}{% include "partials/guide/achievements-together.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/season-honors.md" %}
+{% endif %}
 {% include "partials/guide/stats.md" %}
 {% include "partials/guide/settings.md" %}
 {% if site.accounts.enabled %}{% include "partials/guide/accounts-leaderboards-and-public-profiles.md" %}

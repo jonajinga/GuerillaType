@@ -475,13 +475,15 @@ chk(!/§/.test(small), "every id in a drawing carries the picture's own seed");
 /* ---------------------------------------------------------------- F */
 console.log("\n## F. The words");
 const strip = (s) => s.replace(/\{#[^]*?#\}/g, "").replace(/<[^>]+>/g, " ");
-const pages = ["src/you-depot.njk", "src/you-cache.njk", "src/_includes/partials/guide/supply-depot.md", "src/changelog/release-153.md", "src/assets/js/panels/depot.js", "src/assets/js/panels/cache.js"];
+/* The guide's topic "Progress and rewards" tells coins and gear in one part for each article (scripts/lib/guide/map/progress-and-rewards.mjs). */
+const guideParts = ["guerillacoin", "the-pay-book", "supply-drops", "supply-depot", "selling-back", "country-flags", "your-cache", "kits", "gear-you-earn", "trading-post"].map((n) => `src/_includes/partials/guide/${n}.md`);
+const pages = ["src/you-depot.njk", "src/you-cache.njk", ...guideParts, "src/changelog/release-153.md", "src/assets/js/panels/depot.js", "src/assets/js/panels/cache.js"];
 const words = pages.map((f) => strip(read(f)));
 chk(!words.some((s) => DASH.test(s)), "no dash in the site's words");
 const money = words.join(" ").match(/[^.]*\bmoney\b[^.]*/gi) || [];
 chk(money.every((s) => /never (sold|bought)|is ever sold for money/i.test(s)), "money is named only to say no coin is sold for it", money.join(" | "));
-chk(!/\b(pay|payment|purchase with|price in dollars|\$\d)/i.test(words.join(" ").replace(/takes no payments of any kind/g, "").replace(/What each mission pays/g, "")), "no other word of payment");
-chk(!/\bsession\b/i.test(words.slice(0, 4).join(" ")), "test or run, never session");
+chk(!/\b(pay|payment|purchase with|price in dollars|\$\d)/i.test(words.join(" ").replace(/takes no payments of any kind/g, "").replace(/What each mission pays/g, "").replace(/\bPay book\b/g, "").replace(/\]\([^)]*\)/g, "]")), "no other word of payment (the page's name, Pay book, is the one exception, and the address a link goes to is not a word)");
+chk(!/\bsession\b/i.test(words.slice(0, 3 + guideParts.length).join(" ")), "test or run, never session");
 const helpDepot = read("src/you-depot.njk");
 chk(/\["Earning", "A daily mission 10, a weekly 50, a monthly 200, the year's 1,000, a week's campaign 100, and an achievement 10\. Each counts once\./.test(helpDepot), "the Shop's help names the rewards the ledger pays");
 chk(/96% accuracy or better, of at least 20 words/.test(helpDepot) && D.DROP_ACC === 96 && D.DROP_CHARS === 100, "the help's good run is the engine's");

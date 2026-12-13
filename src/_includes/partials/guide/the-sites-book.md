@@ -2,7 +2,7 @@
 
 Each season I choose one book of the library, and everyone types it together, a chapter at a time. [This season's book](/site-book/) shows how much of it the site has typed.
 
-### What the page shows
+### What the book's page shows
 
 The page shows the book's title, how much of the book has been typed as a percent and in characters, and the chapters, each marked **Done**, **Open**, or **Not yet open**. One button, **Type chapter** and the number of the open one, opens that chapter ready to type. **Read** opens the book in the [reader](/guide/reading/). You find the page in the Library menu, under Browse.
 

@@ -294,7 +294,7 @@ if (!built) {
   const text = (h) => h.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/&#39;|&rsquo;|&#8217;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
   const guide = site(GUIDE_ALL_FILE), stats = site("stats/index.html"), privacy = site("privacy/index.html"), changes = site("changelog/index.html");
   chk(/id="?service"?/.test(stats) && /id="?service-tiles"?/.test(stats) && /data-svc="?week"?/.test(stats), "Stats has its Service section");
-  chk(/<h3[^>]*id="?service"?/.test(guide) && text(guide).includes("One point for each second you type."), "the guide has its Service section");
+  chk(/<h2[^>]*id="?service"?/.test(guide) && text(guide).includes("One point for each second you type."), "the guide has its Service section");
   chk(text(guide).includes(`Every ${MILESTONE_POINTS.toLocaleString("en-US")} service points in a week`) && text(guide).includes(`up to ${WEEK_COIN_CAP} coins a week`), "the guide's numbers are the engine's");
   chk(text(changes).includes("Service, the effort board"), "What's new has the release");
   /* The minifier may write the tag's attributes in any order, unquoted. */

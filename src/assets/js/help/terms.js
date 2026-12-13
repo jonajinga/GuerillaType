@@ -73,6 +73,18 @@ export const slugify = (s) => String(s || "").toLowerCase().replace(/[^\w\s-]/g,
    them is read. */
 export const ALLOWED_PAGES = ["/privacy/", "/changelog/", "/lessons/", "/terms/"];
 
+/* The terms in parts (release W6 of the guide as a wiki): the table of
+   terms is kept apart from the index, in TERM_FILES files, and a term is
+   in the file this names: a plain hash of its letters, the same in the
+   build and in the account service, which reads only the files of a
+   question's own terms. */
+export const TERM_FILES = 16;
+export const termFile = (term, files = TERM_FILES) => {
+  let h = 2166136261;
+  for (let i = 0; i < term.length; i++) { h ^= term.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0) % files;
+};
+
 /* The passages that best match a question: the sum, over the question's
    terms, of each passage's weight for the term times how rare the term
    is, with a bonus for each further term of the question the passage

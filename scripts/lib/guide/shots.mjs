@@ -19,6 +19,7 @@
 export const SHOTS = [
   { name: "depot", url: "/you/shop/", sizes: ["phone", "computer"] },
   { name: "missions", url: "/you/missions/", sizes: ["phone", "computer"] },
+  { name: "ranks", url: "/ranks/", sizes: ["phone", "computer"] },
   { name: "practice", url: "/", sizes: ["phone", "computer"] },
   { name: "test-options", url: "/", sizes: ["computer"], steps: [["click", "#tt-options"], ["wait", 400]] },
   { name: "test-sheet", url: "/", sizes: ["phone"], steps: [["click", "#tt-mode-summary"], ["wait", 600]], chrome: true },
@@ -67,6 +68,9 @@ export const SHOTS = [
   { name: "riddle-run", url: "/practice/?mode=riddle&pz=a-riddle-a-riddle-as-i-suppose", sizes: ["phone", "computer"], steps: [["wait", 800]] },
   { name: "morse-run", url: "/practice/?mode=morse&pz=7", sizes: ["phone", "computer"], steps: [["wait", 800]] },
   { name: "blank-run", url: "/practice/?mode=blank&pz=q-adams-all-the-steam-in-the-world-could-not-lik", sizes: ["phone", "computer"], steps: [["wait", 800]] },
+  { name: "your-picture", url: "/you/picture/", sizes: ["phone", "computer"], steps: [["wait", 600]] },
+  { name: "workbench", url: "/keyboard/", sizes: ["phone", "computer"], steps: [["waitFor", "#wb-line"], ["wait", 800], ["settle"]] },
+  { name: "achievements", url: "/stats/#achievements", sizes: ["phone", "computer"], steps: [["waitFor", "#achievements-next li"], ["wait", 600]] },
   { name: "shelves", url: "/shelves/", sizes: ["phone", "computer"] },
   { name: "custom", url: "/texts/add/", sizes: ["phone", "computer"], steps: [["wait", 800]] },
   { name: "reader-more", url: "/read/?book=alice-in-wonderland&ch=0", sizes: ["computer"], steps: [["waitFor", ".reader__more"], ["click", ".reader__more"], ["wait", 600], ["settle"]] },
