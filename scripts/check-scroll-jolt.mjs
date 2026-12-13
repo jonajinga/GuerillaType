@@ -99,7 +99,9 @@ async function seed(autoScroll) {
 }
 
 async function typeAndSample() {
-  await page.goto(`${B}/practice/?mode=custom&custom=c_jolt&seg=0`, { waitUntil: "networkidle" });
+  /* A text of yours is read in the book reader (release 486): its first
+     page, which holds the three paragraphs. */
+  await page.goto(`${B}/practice/?book=custom%3Ac_jolt&ch=0&page=0`, { waitUntil: "networkidle" });
   await page.waitForSelector(".tt-char", { timeout: 8000 });
   await page.click(".tt-stage").catch(() => {});
   await page.waitForTimeout(900); // let any boot-time smooth scroll settle
@@ -141,13 +143,14 @@ async function typeAndSample() {
 // ── Auto-scroll on ───────────────────────────────────────────────
 await seed(true);
 let { info, samples } = await typeAndSample();
-chk(info.paragraphs === 3, "three paragraph blocks rendered", `paragraphs=${info.paragraphs}`);
-chk(info.breaks.length === 2, "two paragraph breaks in the passage", `breaks=${JSON.stringify(info.breaks)}`);
-/* The last sample is taken after the key that ends the run, when the
-   results card is placing itself (below); "did follow" is judged at the
-   last key typed before it, the last word of the passage's last line. */
-const lastTyped = samples[samples.length - 2];
-chk(lastTyped.scrollY > samples[0].scrollY + info.lineH * 2, "A. the page did follow the caret down", `scrollY ${Math.round(samples[0].scrollY)} -> ${Math.round(lastTyped.scrollY)}`);
+/* Since release 486 the text is read in the book reader, whose page is
+   the text's paragraphs as its chapters hold them (a line of its own is
+   a paragraph there), so the page has three blocks or more. The last
+   keystroke ends the run and the card takes the text's place, so A reads
+   the sample before it. */
+chk(info.paragraphs >= 3, "three paragraph blocks or more rendered", `paragraphs=${info.paragraphs}`);
+chk(info.breaks.length >= 2 && info.breaks.length === info.paragraphs - 1, "a paragraph break between each two blocks", `breaks=${JSON.stringify(info.breaks)}`);
+chk(samples[samples.length - 2].scrollY > samples[0].scrollY + info.lineH * 2, "A. the page did follow the caret down", `scrollY ${Math.round(samples[0].scrollY)} -> ${Math.round(samples[samples.length - 2].scrollY)}`);
 let drops = 0, worstDrop = 0, biggest = 0, biggestAt = -1;
 /* The last keystroke ends the run, and the results card takes the
    text's place (plans/app.md, 4a): the page moves up to it. That is the

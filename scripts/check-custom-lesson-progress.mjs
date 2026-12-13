@@ -22,7 +22,7 @@
 
    Usage: node scripts/check-custom-lesson-progress.mjs  (needs _site served on 8765) */
 import { chromium } from "./lib/gate-browser.mjs";
-import { openTexts, openAdd, pressItem } from "./lib/texts-pages.mjs";
+import { openText, openAdd } from "./lib/texts-pages.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 
@@ -37,7 +37,7 @@ process.on("unhandledRejection", (err) => {
   process.exit(1);
 });
 
-/* Short enough to chunk to one segment and be typed in full quickly. */
+/* Short enough to be one paragraph, one part, and be typed in full quickly. */
 const BODY = "The clerk offered no explanation at all. He shrugged once and produced a form.";
 const TITLE = "The Reclassified File";
 
@@ -60,10 +60,12 @@ async function reset() {
   await p.evaluate(async () => {
     localStorage.clear();
     localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed"));
-    await new Promise((res) => {
-      const r = indexedDB.deleteDatabase("tt-custom");
-      r.onsuccess = r.onerror = r.onblocked = () => res();
-    });
+    for (const name of ["tt-custom", "tt-texts"]) {
+      await new Promise((res) => {
+        const r = indexedDB.deleteDatabase(name);
+        r.onsuccess = r.onerror = r.onblocked = () => res();
+      });
+    }
   });
   await p.reload({ waitUntil: "domcontentloaded" });
 }
@@ -91,8 +93,9 @@ async function importText(title, body, { pin }) {
   if (!found.id) throw new Error(`saved text "${title}" not found; stored titles: ${JSON.stringify(found.titles)}`);
   const id = found.id;
   if (pin) {
-    await openTexts(p, B);
-    await pressItem(p, id, "pin");
+    /* Save as lesson is a switch on the text's own page (release 487). */
+    await openText(p, B, id);
+    await p.click("#tp-lesson");
     /* Wait for the flag to actually flip, not for a fixed 300ms. The
        list re-renders after the click, and under load the sleep was
        finishing first — which silently ran the whole suite against an
@@ -112,7 +115,9 @@ async function importText(title, body, { pin }) {
    The surface renders spaces as U+00A0; the keyboard sends U+0020. */
 async function typeThrough(id) {
   const before = (await readProfile()).sessions;
-  await p.goto(`${B}/practice/?mode=custom&custom=${id}&seg=0`, { waitUntil: "domcontentloaded" });
+  /* The text's one place, in the reader (the old ?mode=custom&seg= address
+     goes on to it, and is held to that in check-custom-segments). */
+  await p.goto(`${B}/practice/?book=${encodeURIComponent("custom:" + id)}&ch=0&page=0`, { waitUntil: "domcontentloaded" });
   await p.waitForSelector("#tt-text .tt-char", { timeout: 30000 });
   const target = await p.evaluate(() =>
     [...document.querySelectorAll("#tt-text .tt-char")]
@@ -225,11 +230,12 @@ console.log("\n## E. Curriculum-only behaviour is untouched");
    reach any of them — "?lesson=custom:c_ab1" would be nonsense. */
 await p.goto(`${B}/practice/?mode=custom&custom=${pinnedId}&seg=0`, { waitUntil: "domcontentloaded" });
 await p.waitForSelector("#tt-text .tt-char", { timeout: 30000 });
+chk(/book=custom%3A/.test(p.url()), "the old address goes on to the reader, and the lesson is tracked there as well", p.url().split("?")[1]);
 const backLink = await p.evaluate(() => {
   const a = document.getElementById("tt-back-link");
   return { href: a ? a.getAttribute("href") : null, hidden: a ? a.hidden : true };
 });
-chk(backLink.href === "/texts/", "the back link still points at Your texts, not /lessons/",
+chk(backLink.href === `/texts/text/#${pinnedId}`, "the back link still points at the text's page, not /lessons/",
   JSON.stringify(backLink));
 const html = await p.content();
 chk(!/lesson=custom/.test(html), "no \"?lesson=custom:...\" link was generated anywhere on the page");

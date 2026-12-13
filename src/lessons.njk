@@ -161,35 +161,44 @@ if(!nx){g("next-lesson-label").textContent="The course";g("next-lesson-title").t
 
 <script type="module" src="/assets/js/pages/learn-training.js?v={{ cssVersion }}"></script>
 <script type="module">
-  import { listLessonPinned, segCountOf } from "/assets/js/engine/custom-text.js?v={{ cssVersion }}";
-  import { getLessonBest } from "/assets/js/profiles.js?v={{ cssVersion }}";
+  import { listLessonPinned, segCountOf, getChapters } from "/assets/js/engine/custom-text.js?v={{ cssVersion }}";
+  import { getLessonBest, getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
+  import { typedShare } from "/assets/js/engine/resume-spot.js?v={{ cssVersion }}";
+  import { bookStructureSig, customBookSlug } from "/assets/js/engine/book-structure.js?v={{ cssVersion }}";
   import { speedUnit, speedText } from "/assets/js/util/speed-unit.js?v={{ cssVersion }}";
   const stage = document.getElementById("user-lessons-stage");
   const grid = document.getElementById("user-lessons-grid");
   const pinned = listLessonPinned();
   if (pinned.length) {
     stage.hidden = false;
-    /* Resume where the reader got to. This card used to hard-code
-       seg=0, so a pinned 481-segment book restarted from the beginning
-       every single time -- the bookmark that /texts/ writes on every
-       finished segment was being written and then ignored here. */
+    /* A text has one place, the reader's (release 486): its link goes to
+       where typing stopped, and its progress is the share typed, worked
+       out once its chapters are read back. */
     grid.innerHTML = pinned.map((it) => {
       const count = segCountOf(it);
-      const seg = Math.min(Math.max(0, it.lastSeg | 0), Math.max(0, count - 1));
-      const resuming = seg > 0;
       /* Mastery, on the same footing as a curriculum lesson. Sessions
          from a pinned text are recorded under "custom:<id>", so the
          best-run key is the same shape lessons-boot.js reads. */
       const best = getLessonBest(`custom:${it.id}`);
       return `
       <li class="lib-item lc-row lc-row--start">
-        <a class="lib-item__main lesson-row lc-row__link" href="/practice/?mode=custom&custom=${encodeURIComponent(it.id)}&seg=${seg}"${best ? ' data-mastered="true"' : ""}>
+        <a class="lib-item__main lesson-row lc-row__link" href="/practice/?book=${encodeURIComponent(customBookSlug(it.id))}"${best ? ' data-mastered="true"' : ""}>
           <span class="lib-item__title">${escape(it.title)}</span>
-          <span class="lc-meta"><span>${count} segments</span>${resuming ? `<span>resuming at ${seg + 1} of ${count}</span>` : ""}${best ? `<span>best ${speedText(best.wpm, speedUnit())}</span>` : ""}</span>
+          <span class="lc-meta"><span>${count} part${count === 1 ? "" : "s"}</span><span data-typed="${escape(it.id)}" hidden></span>${best ? `<span>best ${speedText(best.wpm, speedUnit())}</span>` : ""}</span>
         </a>
         <span class="btn btn--small lib-item__type" aria-hidden="true">Type</span>
       </li>`;
     }).join("");
+    pinned.forEach(async (it) => {
+      let chapters = [];
+      try { chapters = await getChapters(it.id); } catch {}
+      if (!chapters.length) return;
+      const sh = typedShare(getActive(), customBookSlug(it.id), chapters.map((c) => (c.paragraphs || []).length), bookStructureSig(chapters));
+      const el = grid.querySelector(`[data-typed="${CSS.escape(it.id)}"]`);
+      if (!el || !sh.done) return;
+      el.textContent = sh.done >= sh.total ? "finished" : `${Math.max(1, Math.min(99, sh.pct))}% typed`;
+      el.hidden = false;
+    });
   }
   function escape(s){return String(s).replace(/[<>&"]/g,(c)=>({"<":"&lt;",">":"&gt;","&":"&amp;","\"":"&quot;"}[c]));}
 </script>

@@ -4,13 +4,19 @@ title: "Add a text"
 description: "Add a text of your own to type: paste it, or add a Word, EPUB, PDF, Markdown or plain-text file. It stays in this browser."
 permalink: /texts/add/
 ---
-{#- Adding a text (plans/your-texts.md, release 3): the box that takes a
+{#- Adding a text (plans/your-texts.md, release 3), and editing one (release
+    8): the address /texts/add/#edit-<id> opens the same page on a text that
+    is already saved. The id rides after the #, so no server sees it; the
+    heading, the back link, the buttons and the box's words are changed by
+    pages/texts-add-boot.js, and the ways of adding a file are left out.
+
+    Adding a text (plans/your-texts.md, release 3): the box that takes a
     text, moved here from the top of Your texts so that page can open on
     the texts. What a file may be, how chapters are found, what is changed
     on the way and where texts are kept is told in the guide, behind the
     information button. -#}
 <header class="page-title ap-title">
-  <a class="page-title__back" href="/texts/">{% inlineSvg "chevron-left" %}<span>Your texts</span></a>
+  <a class="page-title__back" id="add-back" href="/texts/">{% inlineSvg "chevron-left" %}<span id="add-back-text">Your texts</span></a>
   <h1 class="page-title__heading" id="add-text">Add a text</h1>
   <div class="page-title__actions">
     <a class="info-btn" href="/guide/your-texts/" aria-label="About adding a text">{% inlineSvg "info" %}</a>
@@ -22,6 +28,14 @@ permalink: /texts/add/
      file anywhere on it, or choose one. The drop zone is the whole box,
      so a file dropped on the text area is read rather than pasted in as
      its name. #}
+  {#- Edit one chapter at a time (release 11c): shown by pages/texts-add-boot.js
+      only for a text of two or more chapters. The line under it gives the
+      chosen chapter's whole title when the control cannot. -#}
+  <div class="field edit-which" id="edit-which" hidden>
+    <label for="edit-chapter">Edit</label>
+    <select id="edit-chapter"></select>
+    <p class="edit-which__title" id="edit-chapter-title" hidden></p>
+  </div>
   <div class="uploader" id="uploader" data-drag="false">
     <label class="uploader__label" for="paste-text">Paste a text here, or add a file</label>
     <textarea id="paste-text" class="uploader__box" placeholder="Paste or type a text here." spellcheck="false" aria-describedby="uploader-hint"></textarea>
@@ -52,7 +66,7 @@ permalink: /texts/add/
     <div class="preview__view">
       <div class="seg preview__switch" id="preview-switch" role="radiogroup" aria-label="Show the text">
         <label class="seg__opt"><input type="radio" name="preview-by" value="chapter" checked><span>By chapter</span></label>
-        <label class="seg__opt"><input type="radio" name="preview-by" value="segment"><span>By segment</span></label>
+        <label class="seg__opt"><input type="radio" name="preview-by" value="segment"><span>By part</span></label>
       </div>
       <label class="preview__pick-label" for="preview-pick"><span class="visually-hidden">Which part to show</span>
         <select id="preview-pick" class="preview__pick"></select>
@@ -78,6 +92,12 @@ permalink: /texts/add/
       <summary id="preview-changes-summary">Changed before you type</summary>
       <ul class="preview__change-list" id="preview-change-list"></ul>
     </details>
+    {#- The kind (release 10): Prose, Verse, Code or List, chosen from the
+        text and changed in a pop-up that pages/texts-add-boot.js draws. -#}
+    <div class="preview__kind">
+      <span id="preview-kind-host"></span>
+      <p class="preview__kind-note" id="preview-kind-note"></p>
+    </div>
   </section>
 
   <div class="ocr-panel" id="ocr-panel" hidden>
@@ -97,6 +117,9 @@ permalink: /texts/add/
   <div class="custom-form__row">
     <button type="button" class="btn btn--primary" id="paste-save">Save text</button>
     <button type="button" class="btn" id="import-clear" hidden>Clear</button>
+    {#- Edit (release 8): the way back to the text's page, changing nothing.
+        Shown only when the address names a text to edit. -#}
+    <a class="btn" id="edit-cancel" href="/texts/" hidden>Cancel</a>
   </div>
 
   {# After a save: the way to start typing it, in the place the eye
@@ -104,8 +127,7 @@ permalink: /texts/add/
   <div class="import-done" id="import-done" tabindex="-1" hidden>
     <p class="import-done__lead" id="import-done-lead"></p>
     <div class="import-done__ways">
-      <a class="btn btn--primary" id="import-done-chapter" href="/texts/">Type by chapter</a>
-      <a class="btn" id="import-done-segment" href="/texts/">Type by segment</a>
+      <a class="btn btn--primary" id="import-done-chapter" href="/texts/">Type it</a>
       <button type="button" class="btn" id="import-done-again">Add another text</button>
     </div>
   </div>

@@ -27,6 +27,14 @@
         backfill takes the copy with more runs, a backup takes the larger,
         and a key that is not a work's is dropped.
      F. By work's rows, sorted and narrowed by kind.
+     T. Texts of your own (release 487, engine/text-stats.js): a run
+        whose link carries a custom book slug counts toward its text and
+        chapter, marked `tx`, and never toward p.works; the word test, a
+        flagged run and a library book do not count; the runs a profile
+        already keeps are folded in once; the totals are in workTotals'
+        shape; deleting a text drops them; the chapter records are capped;
+        and they stay on the device: toBlob and comparable leave them out
+        and a backup file restored keeps them.
    Browser (BASE_URL):
      G. Seeded runs: a book's page shows Your typing with its four
         numbers and speed by chapter, a story's page shows it too, a
@@ -200,6 +208,120 @@ console.log("\n## E. Sync");
   chk(snap.works["book:emma"].n === 3 && snap.works["book:emma"].d0 === 20261101 && snap.worksPast["book:emma"].n === 5, "a backup takes the larger of each total, the earlier first day, and the backfill with more runs", j(snap.works["book:emma"]));
   const none = M.mergeRemote(base(), [M.toBlob(base(), "dev-b")], { deviceId: "dev-a" });
   chk(!("worksPast" in none), "with no backfill on either side, the fold leaves it to be taken");
+}
+
+console.log("\n## T. Texts of your own");
+{
+  const T = await import("../src/assets/js/engine/text-stats.js");
+  const lim = await import("../src/assets/js/engine/limits.js");
+  const mk = (over = {}) => ({ wpm: 50, acc: 96, chars: 200, errors: 8, ms: 48000, ...over });
+  const p = { sessions: [] };
+  const a = mk(), b = mk({ wpm: 70, acc: 100, errors: 0, ms: 34000 }), c = mk({ suspect: true }), d = mk(), e = mk();
+  chk(T.addTextRun(p, a, { bookSlug: "custom:c_one", bookCh: 0 }, new Date(2026, 11, 12)) === "c_one" && a.tx === 2, "a run of a text counts live and is marked (tx 2: no rebuild of the past counts it a second time)");
+  T.addTextRun(p, b, { bookSlug: "custom:c_one", bookCh: 1 });
+  chk(T.addTextRun(p, c, { bookSlug: "custom:c_one", bookCh: 0 }) === null && !c.tx, "a flagged run counts toward nothing");
+  chk(T.addTextRun(p, d, { mode: "custom", customId: "c_one" }) === null && !d.tx, "the word test does not count");
+  chk(T.addTextRun(p, e, { bookSlug: "emma", bookCh: 0 }) === null && !p.works, "a library book is not a text of yours, and nothing goes into p.works");
+  const t = T.textTotals(p, "c_one");
+  chk(t.runs === 2 && t.ms === 82000 && t.chars === 400 && t.errors === 8 && Math.abs(t.wpm - 60) < 1e-9 && Math.abs(t.acc - 98) < 1e-9 && t.best === 70, "the totals add up, in workTotals' shape", j(t));
+  chk(j(t.chapters.map((x) => [x.ch, x.runs, x.wpm])) === j([[0, 1, 50], [1, 1, 70]]), "each chapter's runs and speed", j(t.chapters));
+  chk(t.first === "2026-12-12" && T.textTotals(p, "c_none") === null, "the first day, and none for a text never typed");
+  // Folded in once
+  const old = { sessions: [
+    { wpm: 40, acc: 90, chars: 100, errors: 10, ms: 30000, at: "2026-12-01T10:00:00.000Z", link: { bookSlug: "custom:c_old", bookCh: 2 } },
+    { wpm: 60, acc: 100, chars: 100, errors: 0, ms: 20000, at: "2026-12-02T10:00:00.000Z", link: { bookSlug: "custom:c_old", bookCh: 2 } },
+    { wpm: 99, acc: 99, chars: 100, errors: 1, ms: 20000, at: "2026-12-02T10:00:00.000Z", link: { mode: "custom", customId: "c_old" } },
+    { wpm: 400, acc: 99, chars: 100, errors: 1, ms: 1000, suspect: true, at: "2026-12-02T10:00:00.000Z", link: { bookSlug: "custom:c_old", bookCh: 2 } },
+  ] };
+  const before = T.textTotals(old, "c_old");
+  chk(before && before.runs === 2, "a profile not yet folded reads its kept runs as they would be", j(before));
+  chk(T.ensureTextStats(old) === true && old.textPast.c_old.n === 2 && old.textPast.c_old.c["2"][0] === 2 && !old.textStats && !!old.textStatsAt, "ensureTextStats takes them into the past once");
+  chk(T.ensureTextStats(old) === false && old.textPast.c_old.n === 2, "…and a second call adds nothing");
+  chk(j(T.textTotals(old, "c_old")) === j(before), "…and reads the same after the fold as before");
+  // Delete
+  T.dropText(p, "c_one");
+  p.textPast = { c_one: { n: 3, ms: 1, ch: 1, er: 0, ws: 1, as: 1, c: { 0: [3, 1, 1, 1] } } };
+  p.sync = { base: { textStats: { c_one: { n: 1 } }, textCh: { "c_one#0": { n: 1 } } } };
+  T.dropText(p, "c_one");
+  chk(!p.textStats.c_one && !Object.keys(p.textCh).some((k) => k.startsWith("c_one#")) && !p.textPast.c_one, "dropText takes a text's totals, chapters and past");
+  chk(!p.sync.base.textStats.c_one && !p.sync.base.textCh["c_one#0"], "…and what was folded in from the other devices, so this device uploads nothing of it");
+  // Cap
+  const q = {};
+  for (let i = 0; i < lim.TEXT_CHAPTERS_CAP + 40; i++) q[`c_x#${i}`] = { n: 1, ms: 1, ws: 1, as: 1, d1: 20260000 + (i % 300) };
+  const capped = T.capChapters(q);
+  chk(Object.keys(capped).length === lim.TEXT_CHAPTERS_CAP && lim.TEXT_CHAPTERS_CAP === 3000, "the chapter records are capped at 3,000, the oldest last day going first");
+  // They travel with the profile (release 493), as the works' do; the time the past was taken stays.
+  const prof = { id: "p1", sessions: [], textStats: { c_one: { n: 2, ms: 1, ch: 1, er: 0, ws: 1, as: 1, b: 1, d0: 20261212, d1: 20261212 } }, textCh: { "c_one#0": { n: 1, ms: 1, ws: 1, as: 1, d1: 20261212 } }, textPast: { c_one: { n: 4, ms: 1, ch: 1, er: 0, ws: 1, as: 1, d1: 20261201 } }, textStatsAt: "2026-12-12T00:00:00.000Z" };
+  const blob = M.toBlob(prof, "dev-1");
+  chk(blob.own.textStats.c_one.n === 2 && blob.own.textCh["c_one#0"].n === 1 && blob.textPast.c_one.n === 4 && !/textStatsAt/.test(j(blob)), "toBlob carries the live totals as this device's own part, and the past");
+  chk(/textStats/.test(j(M.comparable(prof))) && !/textStatsAt/.test(j(M.comparable(prof))), "comparable() keeps them, and leaves out when the past was taken");
+  const restored = M.mergeSnapshot({ id: "p1", sessions: [] }, prof);
+  chk(restored.textStats && restored.textStats.c_one.n === 2 && restored.textCh["c_one#0"], "a backup file restored keeps them", j(restored.textStats));
+  const both = M.mergeSnapshot({ id: "p1", sessions: [], textStats: { c_one: { n: 5, ms: 1, ch: 1, er: 0, ws: 1, as: 1, d1: 20261213 } } }, prof);
+  chk(both.textStats.c_one.n === 5, "…and where this browser has more runs, it keeps its own");
+
+  /* A passage (release 491): a run of the text's own words counts for the text and for no chapter. */
+  const pa = { sessions: [] };
+  const pr = mk({ wpm: 60, acc: 99, errors: 2, ms: 60000 });
+  chk(T.addTextRun(pa, pr, { mode: "custom", customId: "c_one", via: "passage" }, new Date(2026, 11, 12)) === "c_one" && pr.tx === 2, "a passage counts toward its text, and is marked");
+  chk(!pa.textCh || Object.keys(pa.textCh).length === 0, "…and toward no chapter");
+  chk(T.addTextRun(pa, mk(), { mode: "custom", customId: "c_one", via: "hard" }) === null && T.addTextRun(pa, mk(), { mode: "custom", customId: "c_one", via: "words" }) === null, "Hard words and the word test do not count toward the text's numbers");
+  chk(T.addTextRun(pa, mk(), { mode: "custom", via: "passage" }) === null && T.addTextRun(pa, mk(), { mode: "custom", customId: "x y", via: "passage" }) === null, "a passage with no id, or a bad one, counts for nothing");
+  chk(T.textTotals(pa, "c_one").runs === 1 && T.textTotals(pa, "c_one").chapters.length === 0, "the totals have one run and no chapter");
+
+  /* The words missed in a text: the tally, its rule, its caps. */
+  const lim2 = lim;
+  const RETIRE = 3;
+  const tq = { sessions: [] };
+  T.addTextMisses(tq, "c_one", ["alpha", "beta", "gamma", "delta", "epsilon", "zeta"], [], RETIRE, 1000);
+  T.addTextMisses(tq, "c_one", ["alpha", "beta"], ["gamma"], RETIRE, 2000);
+  T.addTextMisses(tq, "c_one", ["alpha"], [], RETIRE, 3000);
+  chk(j(T.hardWords(tq, "c_one").slice(0, 3).map((x) => [x.word, x.n])) === j([["alpha", 3], ["beta", 2], ["delta", 1]]) || T.hardWords(tq, "c_one")[0].word === "alpha", "the most missed first, then the later miss", j(T.hardWords(tq, "c_one")));
+  chk(T.hardWords(tq, "c_one").length === 6 && T.hardWords(tq, "c_other").length === 0, "six words, for that text only");
+  for (let i = 0; i < RETIRE; i++) T.addTextMisses(tq, "c_one", [], ["delta", "notlisted"], RETIRE, 4000 + i);
+  chk(!T.hardWords(tq, "c_one").some((x) => x.word === "delta") && T.hardWords(tq, "c_one").length === 5 && !tq.textMissed.c_one.notlisted, "a word typed cleanly three times leaves the list, and a word not on it is not added");
+  T.addTextMisses(tq, "c_one", [], ["epsilon"], RETIRE, 5000); T.addTextMisses(tq, "c_one", ["epsilon"], [], RETIRE, 5001); T.addTextMisses(tq, "c_one", [], ["epsilon"], RETIRE, 5002); T.addTextMisses(tq, "c_one", [], ["epsilon"], RETIRE, 5003);
+  chk(T.hardWords(tq, "c_one").some((x) => x.word === "epsilon"), "a miss starts the clean typings again");
+  const big = { sessions: [] };
+  T.addTextMisses(big, "c_big", Array.from({ length: 260 }, (_, i) => `w${String(i).padStart(3, "0")}`), [], RETIRE, 1000);
+  chk(T.hardWords(big, "c_big").length === lim2.TEXT_MISSED_PER_TEXT && lim2.TEXT_MISSED_PER_TEXT === 200, "a text keeps at most 200 words");
+  T.addTextMisses(big, "c_big", ["w259"], [], RETIRE, 2000);
+  chk(T.hardWords(big, "c_big")[0].word === "w259", "…the more missed stay, and the oldest and least missed go first");
+  const wide = { sessions: [] };
+  for (let t = 0; t < 20; t++) T.addTextMisses(wide, `c_t${t}`, Array.from({ length: 190 }, (_, i) => `t${t}w${i}`), [], RETIRE, 1000 + t);
+  chk(Object.values(wide.textMissed).reduce((n, m) => n + Object.keys(m).length, 0) === lim2.TEXT_MISSED_TOTAL && lim2.TEXT_MISSED_TOTAL === 3000, "all the texts together keep at most 3,000 words, the oldest first");
+  chk(Object.keys(wide.textMissed).length === 16 || Object.keys(wide.textMissed).length === 17, "…so the oldest texts lose words", String(Object.keys(wide.textMissed).length));
+  chk(T.missesOf({ bookSlug: "custom:c_one" }) === "c_one" && T.missesOf({ mode: "custom", customId: "c_one", via: "hard" }) === "c_one" && T.missesOf({ mode: "custom", customId: "c_one" }) === null && T.missesOf({ bookSlug: "emma" }) === null, "which runs belong to a text: read as a book, a word test, a passage or Hard words");
+  T.dropText(tq, "c_one");
+  chk(!("c_one" in (tq.textMissed || {})), "deleting a text for good drops its words");
+
+  /* The real recorder fills the tally, and it stays on the device. */
+  const R = await import("../src/assets/js/engine/session-recorder.js");
+  chk(typeof R.MISSED_CLEAN_TO_RETIRE === "number" && R.MISSED_CLEAN_TO_RETIRE === 3, "the retiring rule is the site's own, 3 clean typings");
+  const target = "alpha beta gamma delta epsilon zeta";
+  const rec = (link, bad) => recordSession({ mode: link.mode || "custom", duration: null, wpm: 60, raw: 62, accuracy: 95, consistency: 80, ms: 20000, chars: target.length, correctChars: target.length - bad.length, errors: bad.length, lang: null, layout: "qwerty", target, endCursor: target.length, targetLen: target.length, erroredCursors: bad }, null, link);
+  rec({ mode: "custom", customId: "c_rec", via: "passage" }, [1, 8]);          // a miss in "alpha" and "beta"
+  rec({ bookSlug: "custom:c_rec", bookCh: 0 }, [1]);                           // read as a book: "alpha" again
+  rec({ mode: "custom", customId: "c_rec", via: "hard" }, []);                 // clean
+  const tally = getActive().textMissed && getActive().textMissed.c_rec;
+  chk(tally && tally.alpha.n === 2 && tally.beta.n === 1 && !tally.gamma, "the recorder counts a miss from a passage and from the text read as a book", j(tally));
+  chk(tally && tally.alpha.k === 1 && tally.beta.k === 2, "…and a clean typing of a missed word counts toward leaving", j(tally));
+  rec({ mode: "custom", customId: "c_rec", via: "hard" }, []); rec({ mode: "custom", customId: "c_rec", via: "hard" }, []);
+  chk(!getActive().textMissed || !getActive().textMissed.c_rec, "three clean typings retire the words, and a text with none left has no record", j(getActive().textMissed));
+  rec({ mode: "custom", customId: "c_rec" }, [1]);
+  chk(!getActive().textMissed, "a custom run with no way recorded (an old link) is no text's words", j(getActive().textMissed));
+  const ps = getActive().sessions.filter((x) => x.link && x.link.via === "passage");
+  chk(ps.length === 1 && ps[0].tx === 2 && getActive().textStats.c_rec.n === 2 && !Object.keys(getActive().textCh || {}).some((k) => k.startsWith("c_rec#0") && getActive().textCh[k].n > 1), "the run's record says how it was typed, and the passage and the book run both count for the text", j(getActive().textStats));
+  const mprof = { id: "p1", sessions: [], textMissed: { c_one: { hello: { n: 4, last: 1700000000000, k: 1 }, world: { n: 1, last: 1700000000001 } } }, textStats: { c_one: { n: 1, ms: 1, ch: 1, er: 0, ws: 1, as: 1, d1: 20261212 } } };
+  const mblob = M.toBlob(mprof, "dev-1");
+  chk(!/textMissed|hello|world/.test(j(mblob)), "toBlob does not carry the words missed in a text");
+  chk(!/textMissed|hello|world/.test(j(M.comparable(mprof))), "comparable() leaves them out");
+  const mrest = M.mergeSnapshot({ id: "p1", sessions: [] }, mprof);
+  chk(mrest.textMissed && mrest.textMissed.c_one.hello.n === 4 && mrest.textMissed.c_one.hello.k === 1 && mrest.textMissed.c_one.world.n === 1, "a backup file restored keeps them", j(mrest.textMissed));
+  const mboth = M.mergeSnapshot({ id: "p1", sessions: [], textMissed: { c_one: { hello: { n: 9, last: 1 } } } }, mprof);
+  chk(mboth.textMissed.c_one.hello.n === 9 && mboth.textMissed.c_one.world.n === 1, "…and where this browser has more misses of a word, it keeps its own");
+  const folded = M.mergeRemote({ id: "p1", sessions: [], textMissed: { c_one: { hello: { n: 2, last: 1 } } } }, [M.toBlob(mprof, "dev-2")], { deviceId: "dev-1" });
+  chk(!folded.textMissed || folded.textMissed.c_one.hello.n === 2, "a fold from another device neither brings them nor takes them", j(folded.textMissed));
 }
 
 console.log("\n## F. Stats by work, in node");

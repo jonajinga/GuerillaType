@@ -1936,7 +1936,7 @@ const AFTER_A_RUN = {
         },
         "pref-autoAdvance-custom": {
           label: "Your texts",
-          hint: "Next segment of the text. The results card still shows on the last segment.",
+          hint: "Next page or part of the text, rolling into the next chapter. The results card still shows at the end.",
           guide: "after-a-run-settings",
           oldNames: [],
         },

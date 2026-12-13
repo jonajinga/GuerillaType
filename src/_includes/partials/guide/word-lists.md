@@ -43,7 +43,7 @@ With **British spelling** on in [Settings, Typing test](/settings/typing-test/#p
 
 You can make a list of your own words or phrases. It appears in the picker under Your word lists. [Your texts](/guide/your-texts/) tells how.
 
-In [Your texts](/texts/), **Word test**, under **More** on a text, turns any saved text into a word list: repeat, random, or shuffle; limit by words, seconds, or sections; filter words with a regular expression. The filter stays on your device.
+In [Your texts](/texts/), **Word test**, under **Ways to type** on a text's page, turns any saved text into a word list: repeat, random, or shuffle; limit by words, seconds, or sections; keep only the words that match a pattern you type under **Only words that match**. The pattern stays on your device.
 
 ### Words the lists hold back
 

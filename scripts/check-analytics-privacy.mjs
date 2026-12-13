@@ -16,9 +16,10 @@
         internally "book" mode and state.bookSlug IS the private id.
         session_start must report the KIND ("custom"), which is the
         substitution book_completion has always made.
-     C. Read by segment (?mode=custom&custom=<id>&seg=0) the same must
-        hold on a second URL shape.
-     D. A segment typed to the end, with deliberate errors, must not
+     C. The old address, ?mode=custom&custom=<id>&seg=0, goes on to the
+        reader (release 486), so what it sends is what the reader sends:
+        the kind, never the id, on a second URL shape.
+     D. A part typed to the end, with deliberate errors, must not
         emit worst_char or worst_word -- those props are a character and
         a word cut straight out of the target, so for an import they are
         a piece of the reader's document. worst_finger / finger_acc must
@@ -216,8 +217,8 @@ console.log("\nA. the bundled sample, seeded by the app itself");
 await page.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
 await page.evaluate(async () => {
   localStorage.clear();
-  await new Promise((r) => {
-    const q = indexedDB.deleteDatabase("tt-custom");
+  for (const name of ["tt-custom", "tt-texts"]) await new Promise((r) => {
+    const q = indexedDB.deleteDatabase(name);
     q.onsuccess = q.onerror = q.onblocked = () => r();
   });
 });
@@ -238,8 +239,8 @@ const sample = await page.evaluate(() => {
 chk(!!sample && /^c_[a-z0-9]{4,}/i.test(sample.id || ""), "A. it has an app-minted id", JSON.stringify(sample && sample.id));
 chk(!!sample && !!sample.title, "A. and a title of its own", JSON.stringify(sample && sample.title));
 chk(!!sample && sample.chapCount > 1 && sample.segCount > 1,
-  "A. and can be read both ways — by chapter and by segment",
-  `chapters=${sample && sample.chapCount} segments=${sample && sample.segCount}`);
+  "A. and has chapters and parts to read",
+  `chapters=${sample && sample.chapCount} parts=${sample && sample.segCount}`);
 if (!sample || !sample.id || !sample.title) await bail("A. no sample to test with");
 const SLUG = `custom:${sample.id}`;
 
@@ -306,25 +307,26 @@ chk(!!bCompletion && bCompletion.props.book === "custom",
   bCompletion ? JSON.stringify(bCompletion.props.book) : "no book_completion");
 
 // ================================================================ C
-console.log("\nC. the same text read by segment: ?mode=custom&custom=<id>&seg=0");
-const segText = await openPractice(`mode=custom&custom=${encodeURIComponent(sample.id)}&seg=0`, "C. segment 0");
-chk(segText.length > 40, "C. segment 0 is on the surface", `${segText.length} chars`);
+console.log("\nC. the same text by its old address: ?mode=custom&custom=<id>&seg=0");
+const segText = await openPractice(`mode=custom&custom=${encodeURIComponent(sample.id)}&seg=0`, "C. part 0");
+chk(segText.length > 40, "C. part 0 is on the surface", `${segText.length} chars`);
 /* A run that counts when Esc ends it: 24 keys over about 5.5 seconds. */
 await page.keyboard.type(segText.slice(0, 24), { delay: 240 });
 await page.keyboard.press("Escape");
 await waitOr((t) => page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: t }),
   "C. Esc ended the run and the card is up");
 const cEv = await snapshot("segment");
+chk(/book=custom/.test(page.url()), "C. the old address went on to the reader", page.url().split("?")[1] || "");
 const cStart = find(cEv, "session_start")[0];
 chk(!!cStart, "C. session_start was recorded", namesOf(cEv).join(","));
 chk(!!find(cEv, "session_finish").length, "C. and an end-of-run event was recorded");
-chk(!!cStart && (cStart.props.bookSlug == null),
-  "C. the segment reader names no book at all", cStart ? JSON.stringify(cStart.props.bookSlug) : "");
-chk(!!cStart && cStart.props.mode === "custom",
-  "C. and says only that the mode was custom", cStart ? JSON.stringify(cStart.props.mode) : "");
+chk(!!cStart && cStart.props.bookSlug === "custom" && !JSON.stringify(cStart.props).includes(sample.id),
+  "C. it names the kind of book, and never the text's id", cStart ? JSON.stringify(cStart.props.bookSlug) : "");
+chk(!!cStart && cStart.props.mode === "book",
+  "C. and says the mode was book, as the reader does", cStart ? JSON.stringify(cStart.props.mode) : "");
 
 // ================================================================ D
-console.log("\nD. a short segment typed to the end, with two deliberate errors");
+console.log("\nD. a short part typed to the end, with two deliberate errors");
 /* Which segment: the shortest one long enough to be a real run. At
    70 ms/key a 500-character segment is 35 seconds of gate, and the
    point of this phase is what fires at the end, not endurance. */
@@ -591,7 +593,7 @@ console.log("\nI. the tracker is told to drop the query string and the fragment"
    were careful to keep out of the props -- so this is read out of the
    BUILT html, on the pages where a private id or a private fragment can
    appear. */
-const TRACKER_PAGES = ["/practice/", "/texts/", "/texts/add/", "/library/"];
+const TRACKER_PAGES = ["/practice/", "/texts/", "/texts/add/", "/texts/text/", "/library/"];
 /* The build minifies: tinyHTML drops attribute quotes, so what is in
    _site is data-exclude-search=true, not ="true". Match either, or
    this check fails against a correct build -- which it did, first run. */
@@ -604,6 +606,177 @@ for (const p of TRACKER_PAGES) {
     tag ? tag.replace(/data-website-id="[^"]*"/, 'data-website-id="…"') : "");
   chk(hasAttr(tag, "data-exclude-hash"), `I. ${p} — and the fragment`,
     tag ? tag.replace(/data-website-id="[^"]*"/, 'data-website-id="…"') : "");
+}
+
+/* J. A text's own page (release 487, /texts/text/#<id>). The id rides
+   after the #, which the tracker drops (I), and the document's title
+   stays "Your text", since the tracker sends the title. Opened here with
+   the sample, whose id and title are the app's own: no request the page
+   makes, and no event it records, carries the id or a word of the title,
+   and the title of the document is the generic one. */
+{
+  const seen = [];
+  const onReq = (r) => { seen.push(`${r.method()} ${r.url()} ${r.postData() || ""}`); };
+  page.on("request", onReq);
+  await page.goto(`${B}/texts/text/#${encodeURIComponent(sample.id)}`, { waitUntil: "networkidle" });
+  await page.waitForSelector("#tp-body:not([hidden])", { timeout: 20000 }).catch(() => {});
+  const shown = await page.evaluate(() => ({ title: document.title, h1: document.querySelector("#tp-title") && document.querySelector("#tp-title").textContent, hasRows: document.querySelectorAll("#tp-rows a").length }));
+  chk(shown.hasRows > 0 && shown.h1 === sample.title, "J. the text's page opened on the sample, with its title and its contents", JSON.stringify({ h1: shown.h1, rows: shown.hasRows }));
+  chk(!TITLE_WORDS.some((w) => shown.title.toLowerCase().includes(w)) && !shown.title.includes(sample.id), "J. the document's title is generic, since the tracker sends it", shown.title);
+  /* Press Continue's neighbours too: a chapter in Contents is only a link. */
+  const evs = await page.evaluate(() => window.__ttEvents.slice());
+  page.off("request", onReq);
+  const blob = (JSON.stringify(evs) + "\n" + seen.join("\n")).toLowerCase();
+  const leak = [sample.id.toLowerCase(), encodeURIComponent(sample.id).toLowerCase(), "custom:", "custom%3a", ...TITLE_WORDS.filter((w) => w !== "sample")].filter((t) => blob.includes(t));
+  chk(leak.length === 0, "J. no request and no event names the text, its id or a word of its title", leak.join(","));
+}
+
+/* K. Remove, Undo and Removed texts (release 488). The page that removes
+   a text tells Your texts which in this tab's session storage, never in
+   the address, and Removed texts is /texts/#removed. Driven with the
+   sample, whose id and title are the app's own: no request, no event and
+   no address of these pages carries the id or a word of the title. */
+{
+  const seen = [];
+  const addrs = [];
+  const evAll = [];
+  const grab = async () => { evAll.push(...(await page.evaluate(() => window.__ttEvents.slice()))); };
+  const onReq = (r) => { seen.push(`${r.method()} ${r.url()} ${r.postData() || ""}`); };
+  page.on("request", onReq);
+  await page.goto(`${B}/texts/text/#${encodeURIComponent(sample.id)}`, { waitUntil: "networkidle" });
+  await page.waitForSelector("#tp-body:not([hidden])", { timeout: 20000 }).catch(() => {});
+  await grab();
+  await page.click("#tp-more");
+  await page.click('#tp-menu [data-action="remove"]');
+  await page.waitForSelector("#removed-note .removed-note", { timeout: 20000 }).catch(() => {});
+  addrs.push(page.url());
+  await grab();
+  chk(!!(await page.$("#removed-note .removed-note")), "K. removing the sample from its page lands on Your texts with the message");
+  await page.click("#removed-undo").catch(() => {});
+  await page.waitForSelector(`#text-${sample.id}`, { timeout: 8000 }).catch(() => {});
+  await page.evaluate(async (id) => { const ct = await import("/assets/js/engine/custom-text.js"); ct.removeSaved(id); }, sample.id);
+  await page.goto(`${B}/texts/#removed`, { waitUntil: "networkidle" });
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForSelector("#removed-list .removed-row", { timeout: 20000 }).catch(() => {});
+  addrs.push(page.url());
+  chk(!!(await page.$("#removed-list .removed-row")), "K. Removed texts lists it");
+  await page.click('#removed-list [data-action="put-back"]').catch(() => {});
+  await grab();
+  page.off("request", onReq);
+  const blob = (JSON.stringify(evAll) + "\n" + seen.join("\n") + "\n" + addrs.join("\n")).toLowerCase();
+  const leak = [sample.id.toLowerCase(), encodeURIComponent(sample.id).toLowerCase(), "custom:", "custom%3a", ...TITLE_WORDS.filter((w) => w !== "sample")].filter((t) => blob.includes(t));
+  chk(leak.length === 0, "K. no request, no event and no address names the text, its id or a word of its title", leak.join(","));
+  chk(addrs.every((a) => new URL(a).pathname === "/texts/" && new URL(a).search === ""), "K. the addresses of Your texts after Remove and of Removed texts carry nothing of the text", addrs.join(" "));
+}
+
+/* L. Search and folders on Your texts (release 7). What is typed in the
+   search field and the names of folders are a person's own words: no
+   request, no event, no address, no title and no stored key but the
+   list of folders (which is the folders' own place) holds them. Four
+   texts, a folder and a search, the folder chosen and renamed. */
+{
+  const seen = [];
+  const evAll = [];
+  const onReq = (r) => { seen.push(`${r.method()} ${r.url()} ${r.postData() || ""}`); };
+  page.on("request", onReq);
+  await page.goto(`${B}/texts/`, { waitUntil: "networkidle" });
+  await page.evaluate(async () => {
+    const db = await import("/assets/js/engine/texts-db.js");
+    const list = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]");
+    for (const [i, title] of ["Pear notes", "Plum notes", "Fig notes", "Date notes"].entries()) {
+      const id = "c_orgx" + i + "abcd";
+      const chapters = [{ title: "One", paragraphs: [{ id: "p0", text: "A few plain words about fruit." }, { id: "p1", text: "Some more words." }] }];
+      const rec = { id, title, createdAt: new Date().toISOString(), bytes: 60, words: 11, segCount: 2, chapCount: 1, meta: null, v: 2 };
+      await db.putText(id, chapters, rec);
+      list.push(rec);
+    }
+    localStorage.setItem("tt:custom-texts", JSON.stringify(list));
+    const f = await import("/assets/js/engine/text-folders.js");
+    f.addFolder("Zephyrine shelf");
+    f.setFolder("c_orgx0abcd", "Zephyrine shelf");
+  });
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForSelector("#texts-find:not([hidden])", { timeout: 20000 }).catch(() => {});
+  await page.fill("#texts-search", "quillzorb marzipan");
+  await page.waitForFunction(() => /No text has those words/.test(document.querySelector("#texts-found").textContent), null, { timeout: 30000 }).catch(() => {});
+  chk(await page.evaluate(() => /No text has those words/.test(document.querySelector("#texts-found").textContent)), "L. a search ran in the page");
+  await page.fill("#texts-search", "fruit");
+  await page.waitForFunction(() => /texts?$/.test(document.querySelector("#texts-found").textContent), null, { timeout: 30000 }).catch(() => {});
+  await page.fill("#texts-search", "");
+  await page.click(".texts-pop--folder .texts-pop__btn");
+  await page.click('.texts-pop--folder [role="menuitemradio"]:has-text("Zephyrine")');
+  await page.click(".texts-pop--folder .texts-pop__btn");
+  await page.click('.texts-pop--folder [data-action="rename-folder"]');
+  await page.fill("#folder-rename-field", "Quixotic shelf");
+  await page.press("#folder-rename-field", "Enter");
+  await page.fill("#texts-search", "quillzorb marzipan");
+  await page.waitForTimeout(500);
+  evAll.push(...(await page.evaluate(() => window.__ttEvents.slice())));
+  const stored = await page.evaluate(() => {
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k === "tt:custom-folders" || k === "tt:custom-texts") continue; out.push(k + "=" + localStorage.getItem(k)); }
+    for (let i = 0; i < sessionStorage.length; i++) { const k = sessionStorage.key(i); if (k === "tt:texts-folder") continue; out.push(k + "=" + sessionStorage.getItem(k)); }
+    return out.join("\n");
+  });
+  page.off("request", onReq);
+  const addr = page.url() + " " + (await page.title());
+  const blob = (JSON.stringify(evAll) + "\n" + seen.join("\n") + "\n" + addr).toLowerCase();
+  const leak = ["quillzorb", "marzipan", "zephyrine", "quixotic"].filter((t) => blob.includes(t));
+  chk(leak.length === 0, "L. no request, no event, no address and no title holds what was searched for or a folder's name", leak.join(","));
+  chk(!/quillzorb|marzipan/i.test(stored), "L. and no stored key holds the query (the folders' own list and the tab's chosen folder aside)");
+  chk(new URL(page.url()).search === "" && new URL(page.url()).hash === "", "L. the address of Your texts carries nothing of either");
+}
+
+/* M. Edit and Duplicate (release 8). The words and the title of a text
+   being edited are a person's own: the box is /texts/add/ with the id
+   after the # (which no server sees), the document's title is the page's,
+   and no request, no event, no address and no stored key but the list
+   holds a word or the title. The edit is saved, then the text is copied. */
+{
+  const seen = [];
+  const evAll = [];
+  const onReq = (r) => { seen.push(`${r.method()} ${r.url()} ${r.postData() || ""}`); };
+  page.on("request", onReq);
+  await page.goto(`${B}/texts/`, { waitUntil: "networkidle" });
+  await page.evaluate(async () => {
+    const db = await import("/assets/js/engine/texts-db.js");
+    const list = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]");
+    const id = "c_editx0abcd";
+    const chapters = [{ title: "Gryphonwort Gate", paragraphs: [{ id: "p0", text: "Mumblecrust and the zanzibarish harp." }, { id: "p1", text: "Some more words about the harp." }] }];
+    const rec = { id, title: "Quibblesnort Almanac", createdAt: new Date().toISOString(), bytes: 70, words: 12, segCount: 2, chapCount: 1, meta: null, v: 2 };
+    await db.putText(id, chapters, rec);
+    list.unshift(rec);
+    localStorage.setItem("tt:custom-texts", JSON.stringify(list));
+    window.__ttEvents.length = 0;
+  });
+  await page.goto(`${B}/texts/add/#edit-c_editx0abcd`, { waitUntil: "networkidle" });
+  await page.waitForFunction(() => document.querySelector("#paste-text").value.length > 0, null, { timeout: 30000 });
+  await page.fill("#paste-text", (await page.inputValue("#paste-text")).replace("harp.", "harp, strung."));
+  await page.waitForSelector("#import-preview:not([hidden])", { timeout: 20000 });
+  const editAddr = page.url() + " " + (await page.title());
+  await page.click("#paste-save");
+  await page.waitForURL("**/texts/text/#c_editx0abcd", { timeout: 30000 });
+  await page.waitForSelector("#tp-body:not([hidden])", { timeout: 20000 });
+  await page.click("#tp-more");
+  await page.click('#tp-menu [data-action="duplicate"]');
+  await page.waitForFunction(() => location.hash.slice(1) !== "c_editx0abcd", null, { timeout: 20000 });
+  await page.waitForSelector("#tp-body:not([hidden])", { timeout: 20000 });
+  evAll.push(...(await page.evaluate(() => window.__ttEvents.slice())));
+  const stored = await page.evaluate(() => {
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k === "tt:custom-texts") continue; out.push(k + "=" + localStorage.getItem(k)); }
+    for (let i = 0; i < sessionStorage.length; i++) { const k = sessionStorage.key(i); out.push(k + "=" + sessionStorage.getItem(k)); }
+    return out.join("\n");
+  });
+  page.off("request", onReq);
+  const addr = editAddr + " " + page.url() + " " + (await page.title());
+  const wire = (JSON.stringify(evAll) + "\n" + seen.join("\n")).toLowerCase();
+  const blob = wire + "\n" + addr.toLowerCase().replace(/#[^ ]*/g, "");
+  const leak = ["gryphonwort", "mumblecrust", "zanzibarish", "quibblesnort", "strung"].filter((t) => blob.includes(t));
+  chk(leak.length === 0, "M. no request, no event, no address and no title holds the title or a word of a text that was edited and copied", leak.join(","));
+  chk(!wire.includes("c_editx0abcd"), "M. and no request or event carries its id (it is only after the # in an address)");
+  chk(!/gryphonwort|mumblecrust|zanzibarish|quibblesnort|strung/i.test(stored), "M. and no stored key but the list of texts holds its words or its title (the sentence kept for the next page is only Made a copy.)");
+  chk(new URL(editAddr.split(" ")[0]).pathname === "/texts/add/" && new URL(editAddr.split(" ")[0]).search === "", "M. the address of the edit is /texts/add/ and the id after the #, nothing in the query");
 }
 
 /* /r/ is the exception, and it is an exception in the safe direction.

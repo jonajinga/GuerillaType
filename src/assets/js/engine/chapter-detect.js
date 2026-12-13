@@ -44,6 +44,8 @@
    the segment view is unaffected and the reader still works -- but it
    is a gap, not a decision. */
 
+import { kindParagraphs, hasChapters } from "./text-kind.js";
+
 /* ── the heading patterns, verbatim from ingest-books.mjs:106-136 ── */
 
 // "Chapter N", "Part N" etc., plus all-caps treatise heads. The
@@ -432,10 +434,23 @@ export function paragraphsOf(body, maxChars = 500) {
    Returns [{ title, paragraphs: [{id, text}] }] -- byte for byte the
    shape of src/data/books/*.json, which is what lets the practice
    page's book reader open a custom text with no second code path. */
-export function buildChapters(input) {
-  const list = Array.isArray(input) ? input : detectChapters(input);
+export function buildChapters(input, kind = "prose") {
+  /* A text of verse, code or a list (engine/text-kind.js): its lines are
+     kept, and code and a list have no chapters to find ("#" in code is a
+     comment). */
+  const lined = kind === "verse" || kind === "code" || kind === "list";
+  const whole = () => [{ title: FULL_TEXT_TITLE, body: String(input || "") }];
+  /* Verse looks for chapters (a book of poems), but a text with none keeps
+     the first line's indentation, which finding none would trim. */
+  const list = Array.isArray(input) ? input
+    : !lined ? detectChapters(input)
+    : !hasChapters(kind) ? whole()
+    : (() => { const f = detectChapters(input); return f.length >= 2 ? f : whole(); })();
   const out = list
-    .map((c) => ({ title: String(c.title || "").trim(), paragraphs: paragraphsOf(c.body) }))
+    .map((c) => ({
+      title: String(c.title || "").trim(),
+      paragraphs: lined ? kindParagraphs(c.body, kind).map((text, j) => ({ id: `p${j}`, text })) : paragraphsOf(c.body),
+    }))
     .filter((c) => c.paragraphs.length);
   if (!out.length) return [];
   // A parser-supplied list can collapse to one chapter once empty ones

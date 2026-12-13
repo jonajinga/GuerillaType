@@ -57,10 +57,28 @@ const MARK = /\p{M}/u;
    and map[text.length] is raw.length. */
 export function normalize(raw) {
   const s = String(raw == null ? "" : raw);
-  let text = "";
+  /* The text is built from pieces, with its length and its last character
+     kept beside it: reading the last character of a string being grown a
+     character at a time makes the engine flatten it each time, which made
+     a chapter of a long book (a whole text with no headings is one) take
+     seconds and more, growing with the square of its length. */
+  const parts = [];
+  let len = 0, last = "";
   const map = [];
   let skipSpace = false;
-  const emit = (str, at) => { for (const c of str) { text += c; map.push(at); } };
+  const emit = (str, at) => {
+    for (const c of str) { map.push(at); void c; }
+    parts.push(str);
+    len += str.length;
+    last = str[str.length - 1];
+  };
+  const dropSpace = () => {
+    parts.pop();
+    map.pop();
+    len -= 1;
+    const before = parts.length ? parts[parts.length - 1] : "";
+    last = before ? before[before.length - 1] : "";
+  };
   let i = 0;
   while (i < s.length) {
     const c = s[i];
@@ -68,7 +86,7 @@ export function normalize(raw) {
     if (SPACE.test(c)) {
       let j = i + 1;
       while (j < s.length && (SPACE.test(s[j]) || DROP.test(s[j]))) j++;
-      if (!skipSpace && !(text.length && text[text.length - 1] === " ")) emit(" ", i);
+      if (!skipSpace && !(len && last === " ")) emit(" ", i);
       i = j;
       continue;
     }
@@ -77,7 +95,7 @@ export function normalize(raw) {
     if (DASHES.has(c) || (c === "-" && s[i + 1] === "-")) {
       let j = i + 1;
       if (c === "-") while (j < s.length && s[j] === "-") j++;
-      if (text.length && text[text.length - 1] === " ") { text = text.slice(0, -1); map.pop(); }
+      if (len && last === " ") dropSpace();
       emit("-", i);
       skipSpace = true;
       i = j;
@@ -94,7 +112,7 @@ export function normalize(raw) {
     i = j;
   }
   map.push(s.length);
-  return { text, map, raw: s };
+  return { text: parts.join(""), map, raw: s };
 }
 
 /* A short fingerprint of a text's matching form (FNV-1a, 32 bits, in

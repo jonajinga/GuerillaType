@@ -34,6 +34,23 @@ const BLINK_REST = 1000;
    computer screen. A short view keeps at least a line between the two edges. */
 const followMax = (vh, line, min) => Math.max(min + line, Math.min(vh - Math.max(line * 4, vh * 0.28), vh * 0.45));
 
+/* A text of paragraphs longer than LAZY_OVER characters (a whole chapter
+   of a text of your own, typed a chapter at a time; plans/your-texts.md,
+   release 491) is drawn in parts. The first LAZY_FIRST characters are made
+   at once, and the rest is added, whole paragraphs at a time, LAZY_SLICE
+   characters in each slice, in the browser's idle time and never fewer
+   than LAZY_AHEAD characters ahead of the cursor. Making 200,000 spans at
+   once held the page for seconds; a slice takes a few milliseconds, and
+   what is added is measured in the slice, not on a key. Shorter texts are
+   made whole, as they always were. */
+const LAZY_OVER = 12000;
+const LAZY_FIRST = 6000;
+const LAZY_SLICE = 3000;
+const LAZY_AHEAD = 2000;
+/* The text made past the cursor is kept to about this much, so a chapter of
+   hundreds of paragraphs never has all its letters on the page at once. */
+const LAZY_WINDOW = 14000;
+
 export class Renderer {
   constructor(container, caretStyle = "line", options = {}) {
     this.container = container;
@@ -738,7 +755,18 @@ export class Renderer {
     this.chars = [];
     this.before = [];
     const prior = before && ((Array.isArray(before.paras) && before.paras.length) || before.lead) ? before : null;
-    const priorParas = prior && Array.isArray(prior.paras) ? prior.paras : [];
+    const priorAll = prior && Array.isArray(prior.paras) ? prior.paras : [];
+    /* A long text resumed far in draws only the last of what is behind the
+       cursor (about LAZY_FIRST characters of it). */
+    let droppedBefore = 0;
+    if (priorAll.length > 1) {
+      let have = 0, kept = 0;
+      for (let k = priorAll.length - 1; k >= 0; k--) { have += String(priorAll[k]).length; kept++; if (have > LAZY_FIRST) break; }
+      let all = have;
+      if (kept < priorAll.length) for (let k = priorAll.length - kept - 1; k >= 0; k--) all += String(priorAll[k]).length;
+      if (all > LAZY_OVER) droppedBefore = priorAll.length - kept;
+    }
+    const priorParas = droppedBefore ? priorAll.slice(droppedBefore) : priorAll;
     /* A page left in its last paragraph types that paragraph alone, as a
        string; the paragraphs before it still need their blocks. */
     const isBlocks = Array.isArray(target) || priorParas.length > 0;
@@ -747,7 +775,8 @@ export class Renderer {
     priorParas.forEach((para, k) => {
       const blockEl = document.createElement("div");
       blockEl.className = "tt-paragraph";
-      if (prior.joins && prior.joins[k]) blockEl.classList.add("tt-paragraph--joined");
+      if (prior.joins && prior.joins[k + droppedBefore]) blockEl.classList.add("tt-paragraph--joined");
+      if (prior.indents && prior.indents[k + droppedBefore]) this._indent(blockEl, prior.indents[k + droppedBefore]);
       this._paintWords(blockEl, para, Infinity);
       this.inner.appendChild(blockEl);
       const sep = document.createElement("span");
@@ -758,30 +787,19 @@ export class Renderer {
     });
     const lead = prior && prior.lead ? String(prior.lead) : "";
 
-    blocks.forEach((block, bi) => {
-      const blockEl = isBlocks ? document.createElement("div") : this.inner;
-      if (isBlocks) blockEl.className = "tt-paragraph";
-      /* A line of verse that runs on to another line of the same stanza
-         (target.joins, practice-boot.js withLineJoins) sits close to it. */
-      if (isBlocks && target.joins && target.joins[bi]) blockEl.classList.add("tt-paragraph--joined");
-
-      if (bi === 0 && lead) this._paintWords(blockEl, lead + String(block), lead.length);
-      else this._paintWords(blockEl, block, 0);
-
-      if (isBlocks) this.inner.appendChild(blockEl);
-
-      // Inter-paragraph separator: a space char that lives in a
-      // span styled to be hidden visually (the paragraph break is
-      // already provided by the block element). The user types ONE
-      // space to cross between paragraphs.
-      if (isBlocks && bi < blocks.length - 1) {
-        const sep = document.createElement("span");
-        sep.className = "tt-char tt-char--space tt-char--paraspace";
-        sep.innerHTML = "&nbsp;";
-        this.inner.appendChild(sep);
-        this.chars.push({ el: sep, ch: " ", isSpace: true });
-      }
-    });
+    /* A long text is made a part at a time (LAZY_OVER). */
+    this._lazyStop();
+    let total = 0;
+    if (isBlocks) for (const x of blocks) total += String(x).length;
+    const lazy = isBlocks && total > LAZY_OVER;
+    let made = 0, bi = 0;
+    for (; bi < blocks.length; bi++) {
+      if (lazy && bi > 0 && made >= LAZY_FIRST) break;
+      this._paintBlock(target, blocks, bi, isBlocks, lead);
+      made += String(blocks[bi]).length;
+    }
+    if (bi < blocks.length) this._lazy = { target, blocks, next: bi, isBlocks, lead, timer: 0 };
+    if (this._lazy) this._lazySchedule();
 
     this.cursor = 0;
     this._curWord = null;
@@ -818,6 +836,80 @@ export class Renderer {
     void this.caret.offsetLeft;
     this.caret.style.transition = "";
     this._quietMove = false;
+  }
+
+  _indent(blockEl, n) {
+    blockEl.classList.add("tt-paragraph--indented");
+    blockEl.style.setProperty("--tt-indent", String(n));
+  }
+
+  /* Block `bi` of a text of paragraphs, and the break after it. */
+  _paintBlock(target, blocks, bi, isBlocks, lead) {
+    const block = blocks[bi];
+    const blockEl = isBlocks ? document.createElement("div") : this.inner;
+    if (isBlocks) blockEl.className = "tt-paragraph";
+    /* A line of verse that runs on to another line of the same stanza
+       (target.joins, practice-boot.js withLineJoins) sits close to it. */
+    if (isBlocks && target.joins && target.joins[bi]) blockEl.classList.add("tt-paragraph--joined");
+    /* A line of verse or code starts in from the edge (target.indents,
+       practice-boot.js withLineJoins): drawn as space, never a character. */
+    if (isBlocks && target.indents && target.indents[bi]) this._indent(blockEl, target.indents[bi]);
+
+    if (bi === 0 && lead) this._paintWords(blockEl, lead + String(block), lead.length);
+    else this._paintWords(blockEl, block, 0);
+
+    if (isBlocks) this.inner.appendChild(blockEl);
+
+    // Inter-paragraph separator: a space char that lives in a
+    // span styled to be hidden visually (the paragraph break is
+    // already provided by the block element). The user types ONE
+    // space to cross between paragraphs.
+    if (isBlocks && bi < blocks.length - 1) {
+      const sep = document.createElement("span");
+      sep.className = "tt-char tt-char--space tt-char--paraspace";
+      sep.innerHTML = "&nbsp;";
+      this.inner.appendChild(sep);
+      this.chars.push({ el: sep, ch: " ", isSpace: true });
+    }
+  }
+
+  /* The rest of a long text: whole paragraphs, `chars` characters or so,
+     made and measured now. True while there is more. */
+  _lazyMore(chars) {
+    const z = this._lazy;
+    if (!z) return false;
+    let made = 0;
+    while (z.next < z.blocks.length && made < chars) {
+      this._paintBlock(z.target, z.blocks, z.next, z.isBlocks, z.lead);
+      made += String(z.blocks[z.next]).length;
+      z.next++;
+    }
+    /* Measured here, in the slice, so that no key pays for it. */
+    if (!this._dirty && this._posCount < this.chars.length) this._measure(this._posCount);
+    if (z.next >= z.blocks.length) { this._lazyStop(); return false; }
+    return true;
+  }
+  _lazySchedule() {
+    const z = this._lazy;
+    if (!z || z.timer) return;
+    const run = () => {
+      z.timer = 0;
+      if (this._lazy !== z) return;
+      if (this.chars.length - this.cursor >= LAZY_WINDOW) return;   // enough ahead; a key schedules more
+      if (this._lazyMore(LAZY_SLICE)) this._lazySchedule();
+    };
+    z.timer = window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 200 }) : setTimeout(run, 30);
+    z.idle = !!window.requestIdleCallback;
+  }
+  _lazyStop() {
+    const z = this._lazy;
+    if (!z) return;
+    if (z.timer) { if (z.idle && window.cancelIdleCallback) window.cancelIdleCallback(z.timer); else clearTimeout(z.timer); }
+    this._lazy = null;
+  }
+  /* The cursor at `i` needs the text made LAZY_AHEAD characters past it. */
+  _lazyNeed(i) {
+    while (this._lazy && i + LAZY_AHEAD > this.chars.length) this._lazyMore(LAZY_SLICE);
   }
 
   /* One paragraph's words into `host`. The characters before `done`
@@ -1028,6 +1120,7 @@ export class Renderer {
     const prev = this.cursor;
     this.cursor = i;
     const cont = this.container;
+    if (this._lazy) { this._lazyNeed(i); if (this._lazy && !this._lazy.timer && this.chars.length - i < LAZY_WINDOW / 2) this._lazySchedule(); }
     const n = this.chars.length;
     if (!n) return;
     if (this.markWord) this._markWord(i);
@@ -1522,6 +1615,7 @@ export class Renderer {
   }
 
   destroy() {
+    this._lazyStop();
     this.resetFollow();
     if (this._restTimer) { clearTimeout(this._restTimer); this._restTimer = 0; }
     if (this.fx) { this.fx.destroy(); this.fx = null; }

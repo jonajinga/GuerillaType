@@ -1,0 +1,99 @@
+/* A text's page (/texts/text/#<id>; pages/text-page.js, release 487).
+
+   One column as wide as the list of texts. Everything wraps: a title, a
+   chapter's name and a line of the tooltip's reason are never cut. On a
+   phone it is one column and nothing runs sideways. The four numbers and
+   Speed by chapter are the cards and the chart of a work's page
+   (work-typing.css); the bar is the thin bar of the practice page
+   (typing-surface.css, .tt-textbar). */
+.tp{max-width:720px;font-family:var(--font-sans)}
+/* The title and More sit in the column the page's body has. */
+.tp-head{max-width:720px;margin-left:0;margin-right:0}
+.tp-head .page-title__heading{overflow-wrap:anywhere}
+.tp-more{position:relative}
+.tp-more[hidden]{display:none}
+.tp-more .more-menu{text-align:left}
+.tp-missing{margin:var(--space-4) 0;color:var(--fg-1);font-size:var(--fs-400);line-height:1.5}
+.tp-missing[hidden],.tp [hidden]{display:none}
+.tp-here{display:inline-block;margin:0 0 var(--space-3);padding:.1rem .6rem;border-radius:var(--radius-pill);background:var(--bg-2);color:var(--fg-0);font-size:var(--fs-200);font-weight:var(--fw-semibold)}
+.tp-here:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* The panels More opens (rename, export, the word test), under the title. */
+.tp-panel{margin:0 0 var(--space-4);padding:var(--space-3);border-radius:var(--radius);background:var(--bg-1)}
+.tp-panel--row{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.tp-panel__label{font-size:var(--fs-300);color:var(--fg-1)}
+.tp-panel__field{flex:1 1 9rem;width:auto;min-width:0;min-height:0;padding:.35rem .5rem;font-size:var(--fs-300)}
+.tp-panel__hint{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
+.tp-panel .play-form{display:flex;flex-direction:column;gap:var(--space-2)}
+
+/* Continue, the bar, and the line under them. */
+.tp-go{display:flex;flex-direction:column;gap:var(--space-2);margin:0 0 var(--space-5)}
+.tp-go__row{display:flex;align-items:center;gap:var(--space-3)}
+.tp-go__btn{flex:0 0 auto;min-height:48px}
+.tp-go__bar{flex:1 1 6rem;height:.4rem}
+.tp-go__line{margin:0;max-width:none;color:var(--fg-1);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+
+/* Your typing here is a section of the page, not the foot of a work's. */
+.tp-typing.work-typing{max-width:none;margin:0 0 var(--space-6)}
+.tp-typing .work-typing__card:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tp-typing .work-typing__chart{margin-top:var(--space-5)}
+.tp-typing:not(:has(.work-typing__card)){display:none}
+/* Four cards across on a computer, with the number set a size smaller so
+   a speed and its unit stay on one line in a column of 720 px. */
+@media (min-width:900px){
+  .tp-typing .work-typing__card{padding:var(--space-3) var(--space-4)}
+  .tp-typing .work-typing__value{font-size:var(--fs-600)}
+}
+
+/* Contents: every chapter, or every page of a text of one chapter. A row
+   is one link; its name wraps, and what is said of it stays at the right. */
+.tp-contents{margin:0 0 var(--space-6)}
+.tp-contents__title{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold);letter-spacing:0;line-height:1.2}
+.tp-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.tp-rows li{margin:0;padding:0}
+.tp-rows__none{color:var(--fg-2);font-size:var(--fs-300)}
+.tp-row{display:flex;align-items:center;gap:var(--space-3);min-height:var(--tap-target);padding:.5rem var(--space-3);border:1px solid transparent;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-1);text-decoration:none;font-size:var(--fs-300)}
+.tp-row:hover,.tp-row:focus-visible{background:var(--bg-2);color:var(--fg-0)}
+.tp-row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.tp-row.is-current{border-color:var(--fg-0);color:var(--fg-0)}
+.tp-row__n{flex:0 0 2rem;color:var(--fg-2);font-size:var(--fs-200);font-variant-numeric:tabular-nums}
+.tp-row__name{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+.tp-row__side{flex:0 1 auto;display:inline-flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:.1rem .6rem;max-width:55%;color:var(--fg-2);font-size:var(--fs-200);font-variant-numeric:tabular-nums;text-align:right}
+.tp-row__done{display:inline-flex;color:var(--fg-0)}
+.tp-row__done .icon{width:18px;height:18px}
+.tp-row__bar{flex:0 0 3.5rem;width:3.5rem;min-width:0}
+.tp-contents__more{margin:var(--space-3) 0 0}
+@media (max-width:389.98px){.tp-row__side{max-width:45%}}
+
+/* Save as lesson: a switch in a one-row list. */
+.tp-lesson{margin:0 0 var(--space-6)}
+.tp-lesson__rows{margin:0;padding:0;list-style:none;border-radius:var(--radius);background:var(--bg-1);overflow:hidden}
+.tp-lesson .glist__label{font-size:var(--fs-300)}
+
+/* The folder a text is in (release 7): one quiet line under the title,
+   and the panel that moves it. The name wraps; it is never cut. */
+.tp-folder{margin:0 0 var(--space-3);color:var(--fg-2);font-size:var(--fs-300);overflow-wrap:anywhere}
+.tp-move{display:flex;flex-direction:column;gap:var(--space-3)}
+.tp-move[hidden]{display:none}
+.tp-move__set{margin:0;padding:0;border:0;min-width:0}
+.tp-move__set legend{padding:0;margin-bottom:var(--space-2)}
+.tp-move__list{display:flex;flex-direction:column}
+.tp-move__opt{display:flex;align-items:center;gap:.6rem;min-height:44px;font-size:var(--fs-300);overflow-wrap:anywhere;cursor:pointer}
+.tp-move__opt input{flex:none;width:20px;height:20px;margin:0}
+.tp-move__new{margin:0}
+
+/* Ways to type (release 491): three rows of the grouped list, the word
+   test's form under them, and How much at a time, one row with a choice
+   of three. A row's name and its line wrap; a row that is not a link (Hard
+   words with too few words) shows no chevron. */
+.tp-ways{margin:0 0 var(--space-6)}
+.tp-ways__rows{margin:0 0 var(--space-3)}
+.tp-ways__rows:last-child{margin-bottom:0}
+.tp-ways .glist__label{font-size:var(--fs-300)}
+.tp-ways .tp-panel{margin:0 0 var(--space-3)}
+.tp-ways a.glist__row[aria-disabled="true"] .glist__chevron{display:none}
+.tp-pace .glist__row{padding-top:var(--space-2);padding-bottom:var(--space-2)}
+.tp-pace__seg{flex:none;margin-left:auto}
+@media (max-width:480px){.tp-pace__seg{margin-left:0;width:100%}.tp-pace__seg .seg__opt{flex:1 1 0;padding:0 .4rem}}
+.tp-ways .tp-panel .btn,.tp-ways .tp-panel .btn--small{min-height:var(--tap-target)}
+.tp-ways .tp-panel select,.tp-ways .tp-panel input[type=text],.tp-ways .tp-panel input[type=number]{min-height:var(--tap-target)}

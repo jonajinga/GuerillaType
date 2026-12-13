@@ -2,6 +2,7 @@ import { HttpError, assertTrustedOrigin, corsHeaders, json, readBodyCapped } fro
 import { requireUser } from "../auth/session.js";
 import { nowIso, sha256Hex } from "../crypto.js";
 import { deletePrefix } from "../sweep.js";
+import { TEXT_MAX_CHARS, ACCOUNT_TEXT_CHARS } from "./keep.js";
 import type { Env } from "../env.js";
 
 /* Sync.
@@ -157,6 +158,10 @@ export async function manifest(request: Request, env: Env, ctx: ExecutionContext
   /* `keep` says this Worker holds the account's own things; a browser
      that does not see it leaves them on the device, as before. */
   const keep = {
+    /* The caps this Worker holds for the texts (sync/keep.ts). A page uses
+       the smaller of its own and these, and takes the old ones when this
+       is missing: a Worker from before it. */
+    caps: { text: TEXT_MAX_CHARS, account: ACCOUNT_TEXT_CHARS },
     devices: (kept?.results ?? []).map((r: any) => ({ deviceId: r.device_id, updatedAt: r.updated_at })),
     texts: (texts?.results ?? []).map((r: any) => ({ id: r.text_id, chars: r.chars, updatedAt: r.updated_at })),
     replays: (replays?.results ?? []).map((r: any) => ({ profileId: r.profile_id, id: r.run_id })),

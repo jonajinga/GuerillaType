@@ -243,6 +243,10 @@ const CSS_ORDER = [
   "pages/legal.css",
   "pages/404.css",
   "pages/quotes.css",
+  /* Your typing: a work's page and a text of yours's page. */
+  "pages/work-typing.css",
+  /* A text of yours's own page (release 487). */
+  "pages/text-page.css",
   "pages/corpus-detail.css",
   "pages/library.css",
   /* Similar books and Recommended for you: the corpus and item pages. */
@@ -353,7 +357,7 @@ const PAGE_BUNDLES = {
      quotes, poems, idioms, parables and word lists, 1 November 2026);
      its item pages share corpus-detail.css and library.css. */
   corpus: ["pages/apple.css", "pages/changelog.css", "pages/quotes.css", "pages/list-controls.css", "pages/library-extras.css"],
-  item: ["pages/apple.css", "pages/corpus-detail.css", "pages/library.css", "pages/library-extras.css"],
+  item: ["pages/apple.css", "pages/work-typing.css", "pages/corpus-detail.css", "pages/library.css", "pages/library-extras.css"],
   wordlists: ["pages/apple.css", "pages/quotes.css", "pages/wordlists.css", "pages/list-controls.css"],
   wikipedia: ["pages/apple.css", "pages/quotes.css", "pages/wikipedia.css"],
   /* The dictionary, A to Z (release 214): the library's rows, a pop-up
@@ -361,7 +365,7 @@ const PAGE_BUNDLES = {
   dictionary: ["pages/apple.css", "pages/quotes.css", "pages/dictionary.css", "pages/popup.css"],
   stats: ["pages/apple.css", "pages/contribution-grid.css", "pages/stats.css", "pages/stats-summary.css", "pages/honors.css", "pages/contents.css", "pages/results-card.css"],
   settings: ["pages/apple.css", "pages/uploader.css", "pages/highlights.css", "pages/contents.css", "pages/results-card.css", "pages/settings.css", "pages/settings-list.css", "pages/background-picker.css"],
-  custom: ["pages/apple.css", "pages/uploader.css", "pages/learn.css", "pages/custom.css"],
+  custom: ["pages/apple.css", "pages/uploader.css", "pages/learn.css", "pages/custom.css", "pages/work-typing.css", "pages/text-page.css"],
   contact: ["pages/apple.css", "pages/contact.css"],
   /* You, then Messages, and the desk (release 46): the You pages' rows
      and a thread's boxes. */
@@ -421,7 +425,7 @@ const PAGE_CSS_RULES = [
   [/^\/settings\/([a-z-]+\/)?$/, "settings"],
   [/^\/highlights\/$/, "highlights"],
   [/^\/keyboard\/$/, "keyboard"],
-  [/^\/texts\/(add\/)?$/, "custom"],
+  [/^\/texts\/(add\/|text\/)?$/, "custom"],
   [/^\/contact\/$/, "contact"],
   [/^\/lessons\/$/, "lessons"],
   [/^\/drills\/$/, "drills"],

@@ -1047,8 +1047,11 @@ const allItems = () => sections.flatMap((s) => s.groups.flatMap((g) => g.items.f
    menus, the bottom bar and the footer already say where it sits. */
 const indexPages = new Map(allItems().filter((i) => /^\/[a-z-]+\/$/.test(i.href)).map((i) => [i.href, i.label]));
 /* A page of Settings' groups (release 128) is not an item: it carries
-   its own way back to the list, which also leads out of a sub-page. */
-const OWN_WAY_BACK = new Set(["/settings/"]);
+   its own way back to the list, which also leads out of a sub-page. The
+   pages under Your texts (Add a text, and a text's own page, release
+   484) do the same: each has "Your texts" above its title, and a second
+   link of the same words over it said nothing new. */
+const OWN_WAY_BACK = new Set(["/settings/", "/texts/"]);
 /* A page the menus link is not an item of the page above it: the
    dictionary, A to Z (release 214), at /library/dictionary/, is the
    Library's, not a book's. */

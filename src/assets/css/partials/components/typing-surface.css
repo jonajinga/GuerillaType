@@ -179,6 +179,15 @@ html[data-reading-font="site"] .practice-page > .tt-stage > .tt-text--reader{fon
 .tt-paragraph:last-child{margin-bottom:0}
 /* A line of verse followed by another line of its stanza (renderer.js). */
 .tt-paragraph--joined{margin-bottom:.2em}
+/* A line of verse or code that starts in from the edge (your texts, kind
+   Verse or Code; renderer.js sets --tt-indent to the spaces). The space is
+   drawn, never typed: it is padding, not characters. The tape is one line
+   and has no room for it. */
+.tt-paragraph--indented{padding-inline-start:calc(var(--tt-indent, 0) * 1ch)}
+.tt-text--tape .tt-paragraph--indented{padding-inline-start:0}
+/* Code is set in the face the site uses for code, whatever face the typing
+   text is set in, so its columns line up. */
+.tt-text[data-kind="code"]{font-family:var(--font-mono);--typing-advance:.6em}
 
 /* Parable typing surface: the last paragraph is the moral. Pull it
    onto its own line, italicize, center it, and lift the spacing so it
@@ -209,8 +218,8 @@ html[data-reading-font="site"] .practice-page > .tt-stage > .tt-text--reader{fon
    start edge. */
 .tt-gap{font-size:0}
 .tt-word{text-indent:0}
-html[data-text-justify="on"] :is(.tt-text, .settings-preview__text):not(.tt-text--tape):not(:is([data-kind="poem"], [data-kind="song"], [data-kind="rhyme"], [data-kind="twister"])){text-align:justify}
-html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poem"], [data-kind="song"], [data-kind="rhyme"], [data-kind="twister"])) .tt-paragraph:not(.tt-paragraph--joined):not(.tt-paragraph--joined + .tt-char--paraspace + .tt-paragraph){text-indent:var(--text-indent, 0)}
+html[data-text-justify="on"] :is(.tt-text, .settings-preview__text):not(.tt-text--tape):not(:is([data-kind="poem"], [data-kind="song"], [data-kind="rhyme"], [data-kind="twister"], [data-kind="code"])){text-align:justify}
+html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poem"], [data-kind="song"], [data-kind="rhyme"], [data-kind="twister"], [data-kind="code"])) .tt-paragraph:not(.tt-paragraph--joined):not(.tt-paragraph--joined + .tt-char--paraspace + .tt-paragraph){text-indent:var(--text-indent, 0)}
 .tt-text[data-kind="parable"] .tt-paragraph:last-child{text-indent:0}
 
 /* ── Tape mode: single horizontal line that scrolls left as the
@@ -310,6 +319,34 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
   line-height:1.5;letter-spacing:-.005em;color:var(--fg-0);text-align:left;
   overflow-wrap:anywhere;text-wrap:pretty;
 }
+
+/* The row under the title of a text of your own (pages/own-head.js): the
+   chapter as a pop-up button that opens the contents, and a thin bar for
+   the whole text. The row's room is held from the first paint (the early
+   script in partials/practice/typing-shell.njk), so nothing moves when it
+   fills. A chapter's name wraps in the contents and is never cut. */
+.tt-head__own{
+  display:flex;align-items:center;gap:var(--space-3);box-sizing:border-box;min-height:var(--tap-target);
+  max-width:var(--tt-col, var(--typing-max-width, none));margin:0 auto;padding-inline:var(--tt-inset, 0px);
+}
+.tt-chapmenu{position:relative;display:inline-flex;flex:0 1 auto;min-width:0}
+.tt-chapmenu__btn{
+  display:inline-flex;align-items:center;gap:var(--space-1);min-height:var(--tap-target);margin:0 0 0 -.2rem;padding:0 .4rem 0 .2rem;
+  border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-1);cursor:pointer;
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);line-height:1.3;white-space:nowrap;
+  transition:color var(--t-fast),background var(--t-fast);
+}
+.tt-chapmenu__btn:hover,.tt-chapmenu__btn[aria-expanded="true"]{color:var(--fg-0);background:var(--bg-1)}
+.tt-chapmenu__btn:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.tt-chapmenu__chev{display:inline-flex;flex:none;color:var(--fg-2)}
+.tt-chapmenu__chev .icon{width:16px;height:16px}
+.tt-chapmenu__menu{right:auto;left:0;width:max-content;max-width:min(26rem, calc(100vw - 2rem));max-height:min(70vh, 28rem)}
+.tt-chapmenu__menu .more-menu__item{height:auto;padding-block:.5rem;white-space:normal;overflow-wrap:anywhere}
+.tt-chapmenu__n{flex:none;min-width:1.6em;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.tt-chapmenu__menu .more-menu__item[aria-current="true"] .more-menu__check{visibility:visible}
+@media (max-width:639.98px){.tt-chapmenu__menu{width:auto;max-width:none}}
+.tt-textbar{flex:1 1 4rem;min-width:3rem;height:.3rem;border-radius:var(--radius-pill);background:var(--bg-3);overflow:hidden}
+.tt-textbar__fill{display:block;height:100%;width:0;background:var(--fg-0);border-radius:inherit}
 
 /* A test link, opened (release 45; typing-shell.njk, #tt-test-link): one
    quiet line above the text, in the text's column, with Pin at its end.

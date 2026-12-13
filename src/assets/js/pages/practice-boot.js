@@ -13,7 +13,8 @@ import { celebrateBest } from "../fx/best-fireworks.js";
 import { offerAccount } from "../social/account-invite.js";
 import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
 import { readLog, PIECE_MS } from "../engine/active-time.js";
-import { FLAG_WPM } from "../engine/limits.js";
+import { FLAG_WPM, PASSAGE_SECONDS, PASSAGE_CHARS, HARD_WORDS_DRILL } from "../engine/limits.js";
+import { hardWords, firstUntyped } from "../engine/text-stats.js";
 import { readCustomLength } from "../engine/custom-length.js";
 import { reportService, markRunPoints } from "../service-report.js";
 import { percentileExpected } from "../lb/percentile.js";
@@ -45,13 +46,15 @@ import { createEmulator, createMismatchDetector } from "../engine/layout-emulati
 import { localeForList } from "../engine/case-fold.js";
 import { dirForList } from "../engine/text-direction.js";
 import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/piece-target.js";
-import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf, isShortBookSlug, isEbBookSlug } from "../engine/book-structure.js";
+import { kindOf as ownKindOf, typedChapters, indentsOf } from "../engine/text-kind.js";
+import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, customBookSlug, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf, isShortBookSlug, isEbBookSlug } from "../engine/book-structure.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning, playRelease, releaseSoundOn, keyboardSoundOn, refreshKeyboardVoice } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
 import { getActive, getActiveId, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, lessonBestsOf, NO_ROOM_MESSAGE, markRunning, noteRun, liveSpeedOn } from "../profiles.js";
 import { noteModelLoaded } from "../engine/model-seen.js";
 import { spotKey, sliceTarget, textBefore, readSpot, saveSpot, targetLength, bookPlace, typedShare } from "../engine/resume-spot.js";
 import { chapterParas, placeInChapter } from "../reader/doc.js";
+import { paintOwnHead, paintOwnBar } from "./own-head.js";
 import { loadQuotes, pickQuote, quoteById, todaysQuote, randomQuote, normalize as normalizeQuote, bucket as quoteBucket, loadQuoteSources, quoteSourceNow, DICTIONARIES as QUOTE_DICTIONARIES } from "../engine/quotes.js";
 import { goneQuoteIds } from "../engine/gone-quotes.js";
 /* Dialogue mode (release 82): a passage of spoken lines from a book or
@@ -223,24 +226,41 @@ const wikiReadUrl = (slug) => `/read/?wiki=${encodeURIComponent(String(slug || s
    start for a text not typed yet, or typed to its end. The address then
    names that page, so a reload, a new tab or Back comes to it again. */
 function continueBook(book) {
-  let ch = 0, page = 0, at = 0;
+  let ch = 0, page = 0, at = 0, paraId = null;
   const place = bookPlace(getActive(), state.bookSlug, bookSig(book));
   const c = place && book.chapters[place.ch];
   if (c && Array.isArray(c.paragraphs)) {
     const got = placeInChapter(place, chapterParas(c.paragraphs.map((p) => p.text), state.bookSlug));
-    if (got && !(got.next && !book.chapters[got.ch])) ({ ch, page, at } = got);
+    if (got && !(got.next && !book.chapters[got.ch])) {
+      ({ ch, page, at } = got);
+      /* A text of your own typed a chapter or a part at a time: the same
+         place (a paragraph and a character in it), told in that unit. */
+      const own = isCustomBook(state.bookSlug) && state._pace !== "page" ? book.chapters[got.ch] : null;
+      if (own && Array.isArray(own.paragraphs)) {
+        if (state._pace === "part") {
+          const para = own.paragraphs[got.para];
+          if (para) { paraId = para.id; page = null; at = got.char; }
+        } else {
+          let start = 0;
+          for (let i = 0; i < got.para; i++) start += String(own.paragraphs[i].text).length + 1;
+          page = 0;
+          at = start + got.char;
+        }
+      }
+    }
   }
   state.bookCh = ch;
-  state.bookPage = page;
+  state.bookPage = paraId == null ? page : null;
+  state.bookParaId = paraId;
   params.set("ch", String(ch));
-  params.set("page", String(page));
+  if (paraId == null) { params.set("page", String(page)); params.delete("p"); } else { params.set("p", paraId); params.delete("page"); }
   try {
     const u = new URL(location.href);
     u.searchParams.set("ch", String(ch));
-    u.searchParams.set("page", String(page));
+    if (paraId == null) { u.searchParams.set("page", String(page)); u.searchParams.delete("p"); } else { u.searchParams.set("p", paraId); u.searchParams.delete("page"); }
     history.replaceState(history.state, "", u.pathname + u.search + u.hash);
   } catch {}
-  if (at > 0) startAt = { key: spotKey({ book: state.bookSlug, ch, page }), at, back: true };
+  if (at > 0) startAt = { key: spotKey(paraId == null ? { book: state.bookSlug, ch, page } : { book: state.bookSlug, ch, para: paraId }), at, back: true };
 }
 /* How far through the article typing is: "Page 3 of 12, part 2 of 4 ·
    41% typed". A Wikipedia article's pages are its sections; a long
@@ -361,6 +381,9 @@ function linkRecordFor(result, challengeOutcome) {
     lessonId: state.lessonId,
     drillId: state.drillId || null,
     customId: state.customId || null,
+    /* How a text of your own was typed when it was not read as a book: a
+       word test, a passage or Hard words. */
+    via: state.mode === "custom" && state.customId ? (ownWay() || (params.get("cm") === "1" ? "words" : null)) : null,
     // The recorder's privacy decision, made by the same rule sharing
     // and analytics use. Not stored with the run.
     own: isOwnText(),
@@ -514,6 +537,7 @@ import { breakRowHtml, wireBreakScreen } from "./break-screen.js";
 import { mountPracticePins } from "../pins-ui.js";
 import { noteStarted } from "../pins.js";
 import { leadFor, freshHref } from "../util/back-trail.js";
+import { textUrl } from "./texts-shared.js";
 /* Shared test links (release 45): Share this test on the card, and the
    line above the text when a test link is opened (pages/test-link.js,
    engine/shared-test.js). */
@@ -629,6 +653,9 @@ const chapterSize = (c) => (c ? (Array.isArray(c.paragraphs) ? c.paragraphs.leng
 function chapterPageStarts(c) {
   if (!c) return [0];
   if (isCustomBook(state.bookSlug)) {
+    /* A text typed a chapter at a time: the chapter is one page (release
+       488, "How much at a time"). */
+    if (state._pace === "chapter") return [0];
     const s = [];
     for (let i = 0; i < Math.max(chapterSize(c), 1); i += PARAS_PER_PAGE) s.push(i);
     return s;
@@ -1035,10 +1062,77 @@ const bookPage = params.get("page") != null ? parseInt(params.get("page"), 10) :
    that this file, custom-text.js and achievements.js cannot disagree
    about what a custom slug looks like. */
 /* Where "back to the chapter list" goes for an imported text. There is
-   no /library/<slug>/ page for one, so it is the card for this text on
-   /texts/, opened straight onto its chapter picker. */
-const customChapterListUrl = () =>
-  `/texts/#chapters-${encodeURIComponent(customBookId(state.bookSlug))}`;
+   no /library/<slug>/ page for one, so it is the text's own page
+   (release 487, /texts/text/#<id>), whose Contents lists its chapters
+   and pages. The id rides after the #, so no server sees it. */
+const customChapterListUrl = () => textUrl(customBookId(state.bookSlug));
+
+/* Ways to type a text of your own that are not reading it (release 491):
+   a passage, "p", and Hard words, "h". The address names the text by its id
+   and the way, nothing of its words. Null for anything else. */
+function ownWay() {
+  if (state.mode !== "custom") return null;
+  const cm = params.get("cm");
+  return cm === "p" ? "passage" : cm === "h" ? "hard" : null;
+}
+/* The words of a passage or of Hard words, or the sentence that says why
+   there are none. A passage is a minute of the text from the first
+   paragraph not yet typed (the start when none is, or all are); it is a
+   timed test of the word test's kind, so it moves no place and marks no
+   paragraph typed. Hard words are the words missed most in this text,
+   most missed first, each once. */
+async function ownWayText() {
+  const item = customText.getSaved(state.customId);
+  if (!item) return "That text is not in this browser. Your texts lists the ones that are.";
+  state._customTitle = item.title;
+  state._customMeta = null;
+  state._timeLimitSec = 0;
+  if (ownWay() === "hard") {
+    const words = hardWords(getActive(), item.id).slice(0, HARD_WORDS_DRILL).map((w) => w.word);
+    if (!words.length) return "No hard words in this text yet. Miss a few words in it and they are listed here.";
+    return words.join(" ");
+  }
+  let chapters = [];
+  try { chapters = await customText.getChapters(item.id); } catch {}
+  const bp = (getActive().bookProgress || {})[customBookSlug(item.id)] || null;
+  /* A passage is a minute of words in a row, so lines run on as words
+     do, and indentation is left out as it is when the text is typed. */
+  const own = ownKindOf(item);
+  const text = chapters.length ? (customText.passageText(typedChapters(chapters, own), firstUntyped(chapters, bp), PASSAGE_CHARS) || "").replace(/\n/g, " ") || null : null;
+  if (!text) return "This text could not be read back from this browser's storage. Import it again under Your texts.";
+  state._timeLimitSec = PASSAGE_SECONDS;
+  return text;
+}
+
+/* The book reader's address for an old ?mode=custom&custom=<id> address
+   (release 486): the text's place, or, with ?seg=N, part N (a part is a
+   paragraph) in the reader's paragraph mode, N counted from 0 over every
+   paragraph of the text and held to the last. A text not moved yet still
+   has its old segments, so N is turned into the part those words are in
+   (engine/texts-move.js, partOfSegment). Null when the text could not
+   be read. */
+async function readerAddressOf(item) {
+  const base = `/practice/?book=${encodeURIComponent(customBookSlug(item.id))}`;
+  if (!params.has("seg")) return base;
+  const moved = item.v === 2;
+  let chapters = [];
+  try { chapters = await customText.getChapters(item.id); } catch {}
+  if (!chapters.length) return null;
+  let n = Math.max(0, parseInt(params.get("seg"), 10) || 0);
+  let part = null;
+  try {
+    const mv = await import("../engine/texts-move.js");
+    const flat = mv.flatParts(chapters);
+    if (!moved) {
+      let old = Array.isArray(item.segments) && item.segments.length ? item.segments : null;
+      if (!old) { try { old = await (await import("../engine/custom-store.js")).getSegments(item.id); } catch { old = null; } }
+      if (old && old.length) n = mv.partOfSegment(chapters, old, n);
+    }
+    part = flat[Math.min(n, flat.length - 1)] || null;
+  } catch {}
+  if (!part) return base;
+  return `${base}&ch=${part.ch}&p=${encodeURIComponent(part.id == null ? `p${part.para}` : part.id)}`;
+}
 /* Anything that arrived in the query string is a string a visitor
    chose, and session_start puts four of them on the wire: mode, lang,
    quote and drill. A real one is a slug -- "time", "en-1k", "medium",
@@ -1125,7 +1219,6 @@ const state = {
   ignoreCapitalization: !!prefs.ignoreCapitalization,
   skipPunctuation: !!prefs.skipPunctuation,
   customId: params.get("custom") || null,
-  customSeg: parseInt(params.get("seg") || "0", 10),
   bookSlug, bookCh, bookParaId, bookPage,
   lessonId: params.get("lesson") ? parseInt(params.get("lesson"), 10) : null,
   /* A review lesson (release 247): ?review=<id>, the keys the course has
@@ -1550,9 +1643,9 @@ const lessonKeyOf = () =>
 /* Is the text on the surface one the reader imported themselves?
 
    Two URL shapes reach the same private import: ?mode=custom&custom=<id>
-   reads it a segment at a time, ?book=custom:<id>&ch=N&page=M reads it
-   by chapter -- and the second sets state.mode = "book", so neither
-   test alone covers both. Analytics must answer this question before
+   (the word test, and the old address, which goes on to the reader),
+   and ?book=custom:<id>&ch=N&page=M, the reader -- and the second sets
+   state.mode = "book", so neither test alone covers both. Analytics must answer this question before
    sending anything that came OUT of the text: its slug, its id, its
    title, or a character or word lifted from its body.
 
@@ -1648,7 +1741,7 @@ function ruleScope() {
 function longTextRun() {
   if (ranked || rankedParam || activeChallenge || challengeId) return false;
   if (state._wordPractice || state.lessonId != null || state.drillId) return false;
-  if (state.mode === "custom" && params.get("cm") === "1") return false;
+  if (state.mode === "custom" && (params.get("cm") === "1" || ownWay())) return false;
   return !!(state.bookSlug || state.customId || TEXT_MODES.has(state.mode) || LONG_PD_MODES.has(state.mode));
 }
 
@@ -1717,13 +1810,16 @@ let lastSpotKey = null;
    page opened part way through starts some blocks in, so the marks are
    cut to match: the blocks dropped from the front are counted from the
    end, since resuming only ever drops blocks from the front. */
-function withLineJoins(target, joins) {
+function withLineJoins(target, joins, indents = null) {
   /* The whole text's marks, for the paragraphs a resumed run draws
      ahead of it (spotBefore). */
   state._spotJoins = joins;
-  if (!Array.isArray(target) || !joins.some(Boolean)) return target;
-  const cut = joins.slice(joins.length - target.length);
-  Object.defineProperty(target, "joins", { value: cut, enumerable: false });
+  state._spotIndents = indents && indents.some(Boolean) ? indents : null;
+  if (!Array.isArray(target)) return target;
+  if (joins.some(Boolean)) Object.defineProperty(target, "joins", { value: joins.slice(joins.length - target.length), enumerable: false });
+  /* A line of verse or code that starts in from the edge: the space is
+     drawn, and is not in the words that are typed. */
+  if (state._spotIndents) Object.defineProperty(target, "indents", { value: indents.slice(indents.length - target.length), enumerable: false });
   return target;
 }
 /* Type this book (the reader, src/read.njk, and Read on this page; the
@@ -1785,34 +1881,59 @@ function typedLeadSpot() {
   if (k === 0 || k >= ids.length) return null;
   return { offset: ends[k - 1] + 1, lead: true };
 }
+/* The paragraphs of the page that a run resumed at `offset` leaves behind
+   and that were typed, in an earlier visit that was left before the end:
+   those that end at or before the offset and start at or after `skip`, the
+   part left out on purpose. Their ids, for the marks a finished run writes
+   (a page typed in two visits is wholly typed). */
+function paraIdsBefore(offset, skip) {
+  const ids = state._pageParaIds, ends = state._pageParaEnds;
+  if (!(Array.isArray(ids) && Array.isArray(ends) && ids.length === ends.length)) return [];
+  const out = [];
+  for (let i = 0; i < ids.length; i++) {
+    const start = i === 0 ? 0 : (ends[i - 1] || 0) + 1;
+    if ((ends[i] || 0) <= offset && start >= skip) out.push(ids[i]);
+  }
+  return out;
+}
 function resumeAt(key, full) {
   state._spotKey = key;
   state._spotFull = full;
   state._spotFullLen = targetLength(full);
   state._resumeFrom = 0;
   state._spotResumed = false;
+  state._skipBefore = 0;
+  state._typedBeforeIds = [];
   if (!key) return full;
   const fresh = key !== lastSpotKey;
   lastSpotKey = key;
   const chosen = startAt && startAt.key === key ? startAt : null;
   startAt = null;
   if (!chosen && !fresh) return full;
-  const spot = chosen ? { offset: chosen.at } : (readSpot(key, state._spotFullLen) || typedLeadSpot());
+  const own = chosen && !chosen.back;   // a spot the person chose to start from
+  const saved = own ? null : readSpot(key, state._spotFullLen);
+  const spot = chosen ? { offset: chosen.at } : (saved || typedLeadSpot());
   const cut = spot ? sliceTarget(full, spot.offset) : null;
   if (chosen) dropAtParam();
   if (!cut) return full;
   state._resumeFrom = cut.offset;
   state._spotResumed = true;
+  /* What lies before a spot that a run of the person's own left is typed;
+     what lies before a spot they chose to start from is not (the marks a
+     run writes at its end; a first paragraph not yet typed, `lead`, was
+     marked already). */
+  state._skipBefore = own ? cut.offset : (saved && saved.skip) || 0;
+  state._typedBeforeIds = own || spot.lead ? [] : paraIdsBefore(cut.offset, state._skipBefore);
   dropParasBefore(cut.offset);
   const pct = Math.round((cut.offset / state._spotFullLen) * 100);
   /* Where typing stopped, found for an address that named no page
      (a Wikipedia article's Type and Continue typing): the person's own
      place, said as one. */
   if (chosen && chosen.back) {
-    saveSpot(key, cut.offset, state._spotFullLen);
+    saveSpot(key, cut.offset, state._spotFullLen, state._skipBefore);
     setTimeout(() => toast(`Back where you stopped, ${pct}% of the way in. Restart begins it from the top.`), 0);
   } else if (chosen) {
-    saveSpot(key, cut.offset, state._spotFullLen);
+    saveSpot(key, cut.offset, state._spotFullLen, state._skipBefore);
     setTimeout(() => toast(`Typing from the spot you chose, ${pct}% of the way in. Restart begins it from the top.`), 0);
   } else if (spot.lead) {
     /* Kept as the page's spot, so the next visit draws from it before
@@ -1835,6 +1956,7 @@ function spotBefore() {
   if (!state._spotResumed || !(state._resumeFrom > 0) || state._spotFull == null) return null;
   const b = textBefore(state._spotFull, state._resumeFrom);
   if (b && Array.isArray(state._spotJoins)) b.joins = state._spotJoins.slice(0, b.paras.length);
+  if (b && Array.isArray(state._spotIndents)) b.indents = state._spotIndents.slice(0, b.paras.length);
   return b;
 }
 
@@ -1850,7 +1972,7 @@ function saveSpotOfRun() {
     const cur = Number(engine.cursor) || 0;
     if (cur <= 0 || cur === state._spotSaved) return;
     state._spotSaved = cur;
-    saveSpot(key, (state._resumeFrom || 0) + cur, state._spotFullLen);
+    saveSpot(key, (state._resumeFrom || 0) + cur, state._spotFullLen, state._skipBefore);
   } catch {}
 }
 addEventListener("pagehide", saveSpotOfRun);
@@ -2033,11 +2155,13 @@ async function buildText() {
   state._spotFull = null;
   state._spotFullLen = 0;
   state._resumeFrom = 0;
+  state._skipBefore = 0;
+  state._typedBeforeIds = [];
   state._spotSaved = 0;
   state._spotResumed = false;
   state._spotJoins = null;
   /* "Repeat test": the identical text again, with everything that
-     describes it (title, page, segment) left exactly as it is, which
+     describes it (title, page, part) left exactly as it is, which
      is why this sits above the resets below. One use only. */
   if (state._repeatTarget != null) {
     const again = state._repeatTarget;
@@ -2086,14 +2210,6 @@ async function buildText() {
   state._customMeta = null;
   state._customTitle = null;
   state._customLessonId = null;
-  // The segment shape of a custom text. Reset for the same reason as
-  // the line above: the mode bar can switch modes without a page load,
-  // and a stale _customSegCount would leave the custom reader header
-  // (and the results "Segment N of M") describing the previous text.
-  // Only the segmented branch of the custom target re-sets it, which
-  // is what makes its presence a reliable "this is a real import".
-  state._customSegCount = null;
-  state._customLastSeg = null;
   state._pageParaIds = null;
   state._pageParaEnds = null;
   state._totalPages = null;
@@ -2663,8 +2779,23 @@ async function buildText() {
     // localStorage directly here would see the index record only and
     // report every imported book as empty.
     await loadCustomText();
+    /* A passage (&cm=p) or Hard words (&cm=h) of a text, named by its id
+       alone; the words are read from this browser's store (release 491). */
+    if (ownWay()) return await ownWayText();
     const item = customText.getSaved(state.customId) || customText.listSaved()[0];
     if (!item) return "You have no texts of your own yet. Add one under Your texts, then come back.";
+    /* A text of yours is read one way, the book reader (release 486).
+       The old address, ?mode=custom&custom=<id>&seg=N, which bookmarks,
+       pinned lessons and results links still carry, opens part N of the
+       text in the reader; with no part named, the text's place. Only the
+       word test (&cm=1) and a quote, idiom, parable or poem kept as a
+       text stay on this address. */
+    const pieceKinds = ["quote", "idiom", "parable", "poem"];
+    if (params.get("cm") !== "1" && !(item.meta && pieceKinds.indexOf(item.meta.kind) !== -1)) {
+      const to = await readerAddressOf(item);
+      if (to) { location.replace(to); await new Promise(() => {}); }
+      return "This text could not be read back from this browser's storage. Import it again under Your texts.";
+    }
     const segments = await customText.getSegments(item.id);
     if (!segments.length) return "This text could not be read back from this browser's storage. Import it again under Your texts.";
     // Stash meta + title so renderAttributionHeader can paint
@@ -2673,13 +2804,12 @@ async function buildText() {
     state._customMeta = item.meta || null;
     /* A word test built from this text (repeat / random / shuffle, with
        a limit and an optional filter; see buildPlayText). Returned
-       before anything below so it is not a segment read: it moves no
-       bookmark, is not counted toward a pinned lesson, and leaves
-       _customSegCount empty, so the results card offers "Next test" (a
-       fresh draw) instead of "Next segment". state.mode stays "custom",
-       which is what keeps every word of it out of analytics. */
+       before anything below so it is not a read of the text: it moves no
+       place, is not counted toward a pinned lesson, and the results card
+       offers "Next test" (a fresh draw) after it. state.mode stays
+       "custom", which is what keeps every word of it out of analytics. */
     state._timeLimitSec = 0;
-    if (params.get("cm") === "1" && item.play) {
+    if (params.get("cm") === "1") {
       const built = customText.buildPlayText(segments, item.play);
       if (built.error) return "This text's word filter is not valid. Fix it under Your texts.";
       if (!built.text) return "No words in this text match its filter. Change the filter under Your texts.";
@@ -2704,7 +2834,7 @@ async function buildText() {
     // sees the WHOLE parable / quote / poem on the typing surface.
     const corpusKinds = ["quote","idiom","parable","poem"];
     if (item.meta && corpusKinds.indexOf(item.meta.kind) !== -1) {
-      const body = segments.join(" ").trim();
+      const body = segments.join(item.meta.kind === "poem" ? "\n" : " ").trim();
       // Poems: preserve line/stanza formatting by passing an array
       // of lines instead of one flat string. Each line becomes its
       // own paragraph block in the renderer.
@@ -2723,29 +2853,8 @@ async function buildText() {
       }
       return body;
     }
-    // Remember the shape of this text so the results screen can offer
-    // "Next segment" and show progress. Without these, a 481-segment
-    // import was navigable only by hand-editing ?seg= in the URL.
-    state._customSegCount = segments.length;
-    state._customLastSeg = segments.length - 1;
-    const idx = Math.min(Math.max(0, state.customSeg), segments.length - 1);
-    state.customSeg = idx;
-    /* Scanner noise is cleaned here as well as at import, so a book
-       already sitting in this browser is repaired without being
-       re-imported -- the same reasoning as the normalizeTypeable call
-       inside textToParagraphs.
-
-       cleanForDisplay() reads item.clean, so a user who unticked
-       "Clean up OCR noise" in the import preview keeps their text
-       exactly as it was. A record with no `clean` field predates the
-       feature and gets cleaned, which is the point.
-
-       Deliberately NOT inside textToParagraphs(): that helper is
-       shared with book mode, where nobody asked for this and where
-       the off-switch cannot reach. */
-    /* The spot in this segment, so a long one left part way comes
-       back to the very character, as a book's page does. */
-    return resumeAt(spotKey({ custom: item.id, seg: idx }), textToParagraphs(customText.cleanForDisplay(segments[idx], item)));
+    /* Nothing else reaches here: the rest went to the book reader above. */
+    return "This text could not be read back from this browser's storage. Import it again under Your texts.";
   }
   if (state.mode === "lesson") {
     /* The lesson's own small file and the course order (2 KB), not the
@@ -2885,7 +2994,13 @@ async function buildText() {
         const cid = customBookId(state.bookSlug);
         await loadCustomText();
         const item = customText.getSaved(cid);
-        const chapters = await customText.getChapters(cid).catch(() => []);
+        /* How much at a time (release 491): a page, a chapter or a part. */
+        state._pace = customText.paceOf(item);
+        /* Verse, code or a list (release 10): typed a line at a time, and
+           for verse and code with the indentation left out of what is
+           typed and drawn as space (engine/text-kind.js). */
+        state._ownKind = ownKindOf(item);
+        const chapters = typedChapters(await customText.getChapters(cid).catch(() => []), state._ownKind);
         if (!chapters.length) {
           return "This text could not be read back from this browser's storage. Import it again under Your texts.";
         }
@@ -2894,10 +3009,13 @@ async function buildText() {
           author: (item && item.meta && item.meta.author) || null,
           chapters,
         };
-        // The title and any author line the segment reader would show,
-        // so the header has them without a second lookup.
+        // The title and any author line the header and the caption show,
+        // so they have them without a second lookup.
         state._customTitle = state._book.title;
         state._customMeta = (item && item.meta) || null;
+        /* A text saved as a lesson is tracked as one, in whichever way it
+           is read: its runs are recorded against "custom:<id>". */
+        state._customLessonId = item && item.forLesson ? "custom:" + cid : null;
       } else {
         state._book = await loadLibraryBook(state.bookSlug, state.bookCh);
         /* No such book in the library: a mistyped address, or a book
@@ -2961,7 +3079,7 @@ async function buildText() {
         ends.push(acc);
       });
       state._pageParaEnds = ends;
-      return withLineJoins(resumeAt(spotKey({ book: state.bookSlug, ch: chIx, page: state.bookPage }), slice.flatMap((p) => paragraphBlocks(p.text))), lineJoins(slice.map((p) => p.text)));
+      return withLineJoins(resumeAt(spotKey({ book: state.bookSlug, ch: chIx, page: state.bookPage }), slice.flatMap((p) => paragraphBlocks(p.text))), lineJoins(slice.map((p) => p.text)), indentsOf(slice));
     }
 
     // Single-paragraph mode (legacy click-a-paragraph).
@@ -2975,7 +3093,8 @@ async function buildText() {
        of it was (the owner's report of 1 November 2026). */
     state._pageParaEnds = [para.text.length];
     const blocks = paragraphBlocks(para.text);
-    return withLineJoins(resumeAt(spotKey({ book: state.bookSlug, ch: chIx, para: para.id }), blocks.length > 1 ? blocks : para.text), lineJoins([para.text]));
+    const ins = indentsOf([para]);
+    return withLineJoins(resumeAt(spotKey({ book: state.bookSlug, ch: chIx, para: para.id }), blocks.length > 1 || ins.some(Boolean) ? blocks : para.text), lineJoins([para.text]), ins);
   }
   if (state.mode === "drill") {
     // Drill content always comes from the drill itself. We explicitly do
@@ -3602,7 +3721,13 @@ function startEngine(target) {
   // Tag the typing surface with the literary kind so kind-specific
   // styling (e.g. a centered, italic moral on parables) can target
   // just the last .tt-paragraph block via CSS.
-  if (state.mode === "custom" && state._customMeta && state._customMeta.kind) {
+  if (state.mode === "book" && state._ownKind && state._ownKind !== "prose" && state.bookSlug && isCustomBook(state.bookSlug)) {
+    /* A text of verse is set as the site's poems are, and code in its
+       own face (typing-surface.css). */
+    if (state._ownKind === "verse") textEl.dataset.kind = "poem";
+    else if (state._ownKind === "code") textEl.dataset.kind = "code";
+    else delete textEl.dataset.kind;
+  } else if (state.mode === "custom" && state._customMeta && state._customMeta.kind) {
     textEl.dataset.kind = state._customMeta.kind;
   } else if (state.mode === "quote" || state.mode === "dialogue" || state.mode === "dictionary" || state.mode === "idiom"
           || state.mode === "poem" || state.mode === "parable") {
@@ -3753,6 +3878,9 @@ function startEngine(target) {
     hintEl,
     timerEl: timerFill,
     mode: state.mode,
+    /* A library text takes the plain letter for an accented one; so do a
+       passage and Hard words of a text of your own (release 11c). */
+    plainLetters: LIBRARY_MODES.has(state.mode) || !!ownWay(),
     durationSec: state.duration,
     words: state.words,
     freedom: rc.freedom,
@@ -4075,7 +4203,7 @@ function startEngine(target) {
   const prefs = (freshProfile && freshProfile.preferences) || profile.preferences || {};
   const typingKb = prefs.mobileKeyboard === true || params.get("vkbd") === "1";
   // target may be a string or paragraph array — derive first char.
-  const firstCh = hintKey(keyFor(Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]), LIBRARY_MODES.has(state.mode)));
+  const firstCh = hintKey(keyFor(Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]), LIBRARY_MODES.has(state.mode) || !!ownWay()));
   /* The typing keyboard takes the drawing's place: it marks the next
      key itself, and two keyboards would only push the text up. */
   if (prefs.showVirtualKeyboard && !typingKb) {
@@ -4312,7 +4440,7 @@ function handleFinish(result) {
     const reached = Number(result.endCursor) || 0;
     const done = reached >= (Number(result.targetLen) || 0);
     if (done) saveSpot(state._spotKey, 0, state._spotFullLen);
-    else if (reached > 0) saveSpot(state._spotKey, (state._resumeFrom || 0) + reached, state._spotFullLen);
+    else if (reached > 0) saveSpot(state._spotKey, (state._resumeFrom || 0) + reached, state._spotFullLen, state._skipBefore);
     state._spotSaved = reached;
   }
   /* The speed a Repeat races, when that is turned on: this try's,
@@ -4405,20 +4533,6 @@ function handleFinish(result) {
       mode: state.mode,
       volume: volumeBucket,
     });
-  // Bookmark where the reader got to in a long custom text, so returning
-  // to a 481-segment import resumes rather than restarting. Best-effort:
-  // losing a bookmark must never cost someone the session that earned it.
-  if (state.mode === "custom" && state.customId && (state._customSegCount || 0) > 1) {
-    /* Said when the browser would not keep it (release 480): the place
-       used to be lost without a word. Once a page, not after every run. */
-    try {
-      if (customText.setSegProgress(state.customId, (state.customSeg || 0) + 1) === false && !state._placeNotKeptSaid) {
-        state._placeNotKeptSaid = true;
-        toast(customText.notKept("Your place in this text"), "bad");
-      }
-    } catch {}
-  }
-
   if (state.bookSlug) {
       const completed = (result.endCursor || 0) >= (result.targetLen || 0) && acc >= 80 && !(result.skipped && result.skipped.chars > 0);
       /* A library slug is a public book id and says something useful in
@@ -4567,6 +4681,12 @@ function handleFinish(result) {
         const start = i === 0 ? 0 : (ends[i - 1] || 0) + 1;
         if ((ends[i] || 0) <= reached && !skippedWithin(result, start, ends[i] || 0)) completedIds.push(pid);
       });
+      /* A page left part way and finished on a later visit: the paragraphs
+         typed on the first visit, before the spot the run resumed at, are
+         typed too (the same as a page typed straight through). */
+      if (Array.isArray(state._typedBeforeIds) && state._typedBeforeIds.length) {
+        completedIds = state._typedBeforeIds.filter((pid) => !completedIds.includes(pid)).concat(completedIds);
+      }
     }
     /* Popular passages (release 74): each paragraph typed to the end, of
        a site book, counts once for this device, by the book's own
@@ -4603,6 +4723,7 @@ function handleFinish(result) {
     /* A run of one of your texts, read by chapter: note when, so Your
        texts can open on the one typed last (engine/custom-text.js). */
     if (isCustomBook(state.bookSlug) && customText) {
+      try { paintOwnNow(document.getElementById("tt-book-header")); } catch {}
       try {
         if (customText.noteTyped(customBookId(state.bookSlug), "chapter") === false && !state._placeNotKeptSaid) {
           state._placeNotKeptSaid = true;
@@ -4650,10 +4771,10 @@ function handleFinish(result) {
      keystroke log the same way the card below reads it, so the row
      and the card cannot disagree. Four small integers, which is all
      a stored session has room for. */
-  try { result.charStats = charStats(result.keylog, result.target, { ms: result.ms, prefs: runPrefs, locale: runLocale(), mode: state.mode }); } catch {}
+  try { result.charStats = charStats(result.keylog, result.target, { ms: result.ms, prefs: runPrefs, locale: runLocale(), mode: state.mode, plainLetters: engine ? engine.plainLetters : undefined }); } catch {}
   /* The kinds of error (engine/error-kinds.js; release 30), read off
      the same log: each wrong key named, kept with the run. */
-  try { result.errorKinds = errorKinds(result.keylog, result.target, { ms: result.ms, prefs: runPrefs, locale: runLocale(), mode: state.mode, layout: runLayout() }); } catch {}
+  try { result.errorKinds = errorKinds(result.keylog, result.target, { ms: result.ms, prefs: runPrefs, locale: runLocale(), mode: state.mode, layout: runLayout(), plainLetters: engine ? engine.plainLetters : undefined }); } catch {}
   result.context = runContext();
   /* A ranked run's board (release 235), so the Ranked runs page can show
      your result on its card: only a run started from ?ranked=, not a
@@ -5105,10 +5226,8 @@ function getAutoAdvanceAction(result) {
   if (state.mode === "custom") {
     const kind = state._customMeta && state._customMeta.kind;
     if (kind === "idiom" || kind === "poem" || kind === "parable" || kind === "quote") return { kind: "corpus", corpus: kind };
-    if (!isSegmentedCustom()) return null;
-    const next = (state.customSeg || 0) + 1;
-    if (next >= (state._customSegCount || 0)) return null;
-    return { kind: "segment", seg: next };
+    // A word test is a fresh draw each time: there is nothing to go on to.
+    return null;
   }
   if (state.mode === "zen" || state.mode === "tape-zen") return null;
   /* From the dictionary's A to Z page (release 233): on to the next
@@ -5165,10 +5284,7 @@ async function applyAdvance(action) {
   const from = params.get("from");
   const fromQ = from ? `&from=${encodeURIComponent(from)}` : "";
   let url = null;
-  if (action.kind === "segment") {
-    state.customSeg = action.seg;
-    url = `/practice/?mode=custom&custom=${encodeURIComponent(state.customId)}&seg=${action.seg}${fromQ}`;
-  } else if (action.kind === "book") {
+  if (action.kind === "book") {
     state.bookCh = action.ch;
     if (action.para != null) {
       state.bookParaId = action.para;
@@ -5264,9 +5380,8 @@ async function applyAdvance(action) {
       });
       if (!item || !item.id) return false;
       state.customId = item.id;
-      state.customSeg = 0;
       state.mode = "custom";
-      url = `/practice/?mode=custom&custom=${encodeURIComponent(item.id)}&seg=0&from=${encodeURIComponent(kind)}`;
+      url = `/practice/?mode=custom&custom=${encodeURIComponent(item.id)}&from=${encodeURIComponent(kind)}`;
     }
   } else if (action.kind === "dictionary-next") {
     const next = state._dictNext;
@@ -5320,10 +5435,10 @@ function lastRunSummary(result, action) {
   const wpm = spv(exactWpm(result));
   const acc = wholeAccuracy(result.accuracy || 0);
   let label = "Last run";
-  if (action.kind === "segment") label = `Segment ${(state.customSeg || 0) + 1} of ${state._customSegCount} done`;
-  else if (action.kind === "book") {
+  if (action.kind === "book") {
     const pos = bookParaPos();
-    label = pos ? `Paragraph ${pos.n} of ${pos.total} done` : isWiki() ? `${wikiWhere()} done` : `Page ${(state.bookPage || 0) + 1} of ${state._totalPages || "?"} done`;
+    const part = isCustomBook(state.bookSlug) ? ownPartPos() : null;
+    label = part ? `Part ${part.n} of ${part.total} done` : pos ? `Paragraph ${pos.n} of ${pos.total} done` : isWiki() ? `${wikiWhere()} done` : isCustomBook(state.bookSlug) && state._pace === "chapter" ? `Chapter ${(state.bookCh || 0) + 1} of ${state._book ? state._book.chapters.length : "?"} done` : `Page ${(state.bookPage || 0) + 1} of ${state._totalPages || "?"} done`;
   }
   else if (action.kind === "lesson" && state.lessonId == null) label = "Review done";
   else if (action.kind === "lesson" || action.kind === "review") {
@@ -5398,6 +5513,9 @@ function renderBackLink() {
   if (!el) return;
   let place = "";
   let href = "";
+  /* The title of a text of yours is the way back as it stands, with no
+     "Back to" before it. */
+  let ownLabel = false;
   /* A way back to a list (quotes, idioms, poetry, parables) is where the
      person came from when that page leads here, else the list as it is
      (release 284; util/back-trail.js). */
@@ -5429,7 +5547,7 @@ function renderBackLink() {
   else if (state.bookSlug && state._bookMissing && isRhyme()) { place = rhymeNames().nouns; href = rhymeNames().list; }
   else if (state.bookSlug && state._bookMissing) { place = "the library"; href = "/library/"; }
   else if (state.bookSlug) {
-    if (isCustomBook(state.bookSlug)) { place = "your texts"; href = customChapterListUrl(); }
+    if (isCustomBook(state.bookSlug)) { place = state._bookTitle || "your texts"; href = state._bookTitle ? textUrl(customBookId(state.bookSlug)) : "/texts/"; ownLabel = !!state._bookTitle; }
     else if (isWiki()) { place = "the article"; href = wikiReadUrl(); }
     else if (isSong()) { place = "the song"; href = songReadUrl(); }
     else if (isEb()) { place = "the article"; href = ebReadUrl(); }
@@ -5440,6 +5558,9 @@ function renderBackLink() {
     else { place = state._bookAlone || state._bookTitle || "book"; href = bookHome(state.bookSlug); }
   } else if (state.lessonId != null) { place = "lessons"; href = "/lessons/"; }
   else if (state.drillId) { place = "drills"; href = "/drills/"; }
+  /* A passage or Hard words of a text: the title is the way back to the
+     text's page, as for a text read as a book. */
+  else if (state.customId && ownWay() && state._customTitle) { place = state._customTitle; href = textUrl(state.customId); ownLabel = true; }
   else if (state.customId) { place = "your texts"; href = "/texts/"; }
   else if (activeChallenge) { place = "challenges"; href = "/challenges/"; }
   else if (state.mode === "idiom") { place = "idioms"; href = "/idioms/"; listBack = true; }
@@ -5467,7 +5588,7 @@ function renderBackLink() {
   }
   el.hidden = false;
   el.href = href;
-  label.textContent = `Back to ${place}`;
+  label.textContent = ownLabel ? place : `Back to ${place}`;
   /* A long name takes the smaller size in a phone's header, where it
      wraps to three lines (test-bar.css); the early script says so too. */
   label.toggleAttribute("data-long", label.textContent.length > 36);
@@ -5494,26 +5615,6 @@ function rememberBookName(slug, book) {
     const json = JSON.stringify(out);
     if (json !== had) localStorage.setItem(KEY, json);
   } catch {}
-}
-
-/* Is the active session a user-imported custom text — one that was
-   split into segments and is read a segment at a time?
-
-   Corpus content (quote / idiom / parable / poem) is stored through the
-   exact same custom pipeline, so `state.mode === "custom"` alone does
-   not tell the two apart. The difference is that the corpus branch of
-   targetFor() returns the whole piece and never sets _customSegCount,
-   while the segmented branch always does. So the presence of a segment
-   count IS the distinction, and buildText() clears it up front so a
-   leftover value from a previous session cannot fake one.
-
-   This predicate decides which title owns the line above the typing
-   surface: true → the text's own title (#tt-custom-header), false →
-   the piece's title (#tt-attribution). Exactly one of them ever paints. */
-function isSegmentedCustom() {
-  return state.mode === "custom"
-    && typeof state._customSegCount === "number"
-    && state._customSegCount > 0;
 }
 
 /* Is the text on the surface one for reading (a book, a quote, a poem,
@@ -5573,8 +5674,14 @@ function headFor() {
   if (activeChallenge) return { id: "tt-challenge-header", cls: "tt-attribution__title", title: activeChallenge.name || "" };
   const lesson = state.lessonId != null ? state._lesson : null;
   if (lesson && lesson.id === Number(state.lessonId)) return { id: "tt-lesson-header", cls: "tt-custom-title", title: `Lesson ${lessonNumber()}: ${lesson.title || ""}` };
+  if (state.mode === "book" && isCustomBook(state.bookSlug)) {
+    /* A text of yours: the chapter's name, or the text's own for a text
+       of one chapter, with the chapter menu and the bar under it
+       (pages/own-head.js). */
+    const many = state._book && state._book.chapters.length > 1;
+    return { id: "tt-book-header", cls: "tt-book-chapter", reader: true, own: true, title: (many ? state._chapterTitle : state._bookTitle) || state._bookTitle || "" };
+  }
   if (state.mode === "book") return { id: "tt-book-header", cls: "tt-book-chapter", reader: true, title: state._chapterTitle || "" };
-  if (isSegmentedCustom()) return { id: "tt-custom-header", cls: "tt-custom-title", title: state._customTitle || "Untitled" };
   const meta = state._customMeta;
   const title = state._customTitle || (meta && meta.title) || "";
   if (meta && title && meta.kind !== "idiom") return { id: "tt-attribution", cls: "tt-attribution__title", reader: isLiteraryText(), title };
@@ -5603,6 +5710,53 @@ function renderHead() {
   if (h.className !== cls) h.className = cls;
   const text = want.title || " ";
   if (h.textContent !== text) h.textContent = text;
+  if (want.own) paintOwnNow(el);
+  else el.removeAttribute("data-mine");
+}
+
+/* The chapter menu and the bar of a text of yours, from the chapters on
+   the page and the marks the profile keeps. Drawn again after a run, so
+   the bar moves as the text is typed. */
+function ownTextPct() {
+  const book = state._book;
+  if (!book) return 0;
+  return typedShare(getActive(), state.bookSlug, book.chapters.map((c) => chapterSize(c)), bookSig(book)).pct;
+}
+function paintOwnNow(el) {
+  const book = state._book;
+  if (!el || !book || !isCustomBook(state.bookSlug)) return;
+  el.setAttribute("data-mine", "");
+  const slug = encodeURIComponent(state.bookSlug);
+  paintOwnHead(el, { chapters: book.chapters, ch: state._bookChIx || 0, href: (i) => {
+    /* A chapter opens at its first run: its first page (a chapter is one
+       page when typed a chapter at a time), or its first part. */
+    const first = state._pace === "part" && book.chapters[i] && Array.isArray(book.chapters[i].paragraphs) ? book.chapters[i].paragraphs[0] : null;
+    return first ? `/practice/?book=${slug}&ch=${i}&p=${encodeURIComponent(first.id)}` : `/practice/?book=${slug}&ch=${i}&page=0`;
+  } });
+  paintOwnBar(el, { title: book.title, pct: ownTextPct() });
+}
+/* The part on the page, over every part of the whole text: { n, total },
+   or null in page mode. */
+function ownPartPos() {
+  const book = state._book;
+  const pos = book ? bookParaPos() : null;
+  if (!pos) return null;
+  let before = 0, total = 0;
+  book.chapters.forEach((c, i) => { const n = chapterSize(c); total += n; if (i < (state.bookCh || 0)) before += n; });
+  return { n: before + pos.n, total };
+}
+/* "Page 2/5" in page mode; "Part 12/481" in part mode, the part's number
+   in the whole text. */
+function ownCounter() {
+  const book = state._book;
+  if (!book) return "";
+  const nf = (n) => Number(n).toLocaleString("en-US");
+  const part = ownPartPos();
+  if (part) return `Part ${nf(part.n)}/${nf(part.total)}`;
+  /* Typed a chapter at a time, the counter is the chapter's, as the
+     text's page says it (pages/text-place.js, whereOf). */
+  if (state._pace === "chapter") return `Chapter ${nf((state.bookCh || 0) + 1)}/${nf(book.chapters.length)}`;
+  return `Page ${nf((state.bookPage != null ? state.bookPage : 0) + 1)}/${nf(state._totalPages || 1)}`;
 }
 
 /* Where a text is from, for the caption: "from" and the work's title,
@@ -5707,26 +5861,21 @@ function captionParts() {
       return [["tt-book-title", esc(state._bookTitle || "")], ["tt-book-author tt-wiki-credit", state._wikiCredit || ""], ["tt-book-page", `${where} · ${wikiTypedPct()}% typed`]];
     }
     if (isCustomBook(state.bookSlug)) {
-      /* A text of your own read by chapter: its title, and the author
-         when it has one, in the same part the segment reader uses. */
+      /* A text of your own: its author when it has one, and where the
+         page or part is in the whole text. The title is the way back, and
+         the chapter and the bar are the header (pages/own-head.js). */
       const meta = state._customMeta || {};
       const cite = [meta.author || state._bookAuthor, meta.year].filter(Boolean).join(" · ");
-      return [["tt-book-title", esc(state._bookTitle || "")], ["tt-custom-author", esc(cite)], ["tt-book-page", counter]];
+      return [["tt-custom-author", esc(cite)], ["tt-book-page", ownCounter()]];
     }
     /* A library book's title, in italics as the title of a work
        (plans/copy.md, Typography). */
     return [["tt-book-title", bookTitleHtml()], ["tt-book-author", bookAuthorHtml()], ["tt-book-page", counter]];
   }
-  if (isSegmentedCustom()) {
-    /* The counter only when there is more than one segment: "Segment 1
-       of 1" labels navigation that does not exist. */
-    const meta = state._customMeta || {};
-    const total = state._customSegCount;
-    const segNum = Math.min(Math.max(0, state.customSeg || 0), total - 1) + 1;
-    return [
-      ["tt-custom-author", esc([meta.author, meta.year].filter(Boolean).join(" · "))],
-      ["tt-custom-seg", total > 1 ? `Segment ${segNum} of ${total}` : ""],
-    ];
+  /* A passage or Hard words of a text of your own: the caption says which
+     it is, and what stays as it was. */
+  if (state.mode === "custom" && ownWay()) {
+    return [["tt-book-page", ownWay() === "passage" ? "A passage. One minute, and your place stays." : "Hard words, most missed first."]];
   }
   const meta = state._customMeta;
   /* A dictionary entry (release 90): the dictionary, as the early
@@ -5831,6 +5980,9 @@ function testLabelPlain() {
   if (activeChallenge) return `Challenge: ${activeChallenge.name}`;
   if (state.drillId) return "Drill";
   if (state.bookSlug) return [state._bookAlone || state._bookTitle, state._chapterTitle].filter(Boolean).join(", ") || "A book";
+  /* Named without the text's title: the tab's title is what an analytics
+     tracker reads. */
+  if (state.mode === "custom" && ownWay()) return ownWay() === "passage" ? "A passage from your text" : "Hard words from your text";
   if (state.mode === "custom") return state._customTitle ? `Your text: ${state._customTitle}` : "Your text";
   /* Tape is a way of showing a test (decision 16), and the name says so. */
   const tape = tapeOn() ? "on tape" : "";
@@ -5869,17 +6021,6 @@ function lessonNumber() {
 /* Compute the URL of the next page in the active book, wrapping
    chapter to chapter and bottoming out on the book index when the
    whole book is done. Returns "" when not in book mode. */
-/* Next segment of a custom text, or null at the end. Mirrors
-   nextBookUrl -- long imports need the same "keep going" affordance a
-   book does, and previously had none at all. */
-function nextCustomUrl() {
-  if (state.mode !== "custom" || !state.customId) return null;
-  const count = state._customSegCount || 0;
-  const next = (state.customSeg || 0) + 1;
-  if (count <= 1 || next >= count) return null;
-  return `/practice/?mode=custom&custom=${encodeURIComponent(state.customId)}&seg=${next}`;
-}
-
 /* Next page position in the active book: within the chapter, then the
    next chapter's first page, or null at the end of the book (or when
    the book JSON is not cached / page mode is not active). */
@@ -5901,8 +6042,19 @@ function nextBookPos() {
     return null;
   }
   const page = state.bookPage;
-  const pagesInChapter = chapterPageStarts(chapter).length;
-  if (page + 1 < pagesInChapter) return { ch, page: page + 1 };
+  const starts = chapterPageStarts(chapter);
+  /* A text typed a part at a time, reached by a page (an old link, or a
+     chapter's first page): what follows is the paragraph after the last
+     of this page, and then the chapters' first paragraphs. */
+  if (isCustomBook(state.bookSlug) && state._pace === "part") {
+    const paras = chapter.paragraphs || [];
+    const last = (page + 1 < starts.length ? starts[page + 1] : paras.length) - 1;
+    if (last + 1 < paras.length) return { ch, para: paras[last + 1].id };
+    const nextCh = book.chapters[ch + 1];
+    if (chapterSize(nextCh) > 0) return { ch: ch + 1, para: Array.isArray(nextCh.paragraphs) ? nextCh.paragraphs[0].id : "p0" };
+    return null;
+  }
+  if (page + 1 < starts.length) return { ch, page: page + 1 };
   if (ch + 1 < book.chapters.length) return { ch: ch + 1, page: 0 };
   return null;
 }
@@ -6126,7 +6278,7 @@ document.addEventListener("keydown", (e) => {
 
    The first screen (plans/quiet.md, S8) holds the speed, large, with
    accuracy and time beside it; the speed chart under them; and at most
-   three actions: the next thing (Next test, or the next page, segment
+   three actions: the next thing (Next test, or the next page, part
    or quote, on Enter), Repeat, and Practice my mistakes or Practice
    slow words; then More, a menu that holds Share, Details and Edit
    this card. A run that failed, was too short or could not be saved
@@ -6391,8 +6543,6 @@ function renderResults(r) {
      account (sync/merge.js, daily, a sum), so after a pull it counts
      the desktop's typing on the phone too. */
   const todayText = r.failed || r._notSaved ? "" : typedTodayText();
-  const segmented = state.mode === "custom" && (state._customSegCount || 0) > 1;
-  const segLine = segmented ? `<p class="results__progress">Segment ${(state.customSeg || 0) + 1} of ${state._customSegCount}</p>` : "";
 
   /* ── The actions. ─────────────────────────────────────────────────
      `row` is the first screen: the next thing (Enter), Repeat, and a
@@ -6547,6 +6697,8 @@ function renderResults(r) {
       return params.get(pin) ? link(`Next ${noun}`, `/practice/?mode=${mode}`, tip) : fresh(`Next ${noun}`, tip);
     }
     if (state.mode === "custom") {
+      if (ownWay() === "passage") return again("Type this passage again from the start.");
+      if (ownWay() === "hard") return fresh("Drill again", "The words you missed most in this text, again, with any you have mastered gone.");
       return params.get("cm") === "1" ? fresh("New words", "Another draw of words from this text.") : again("Type this text again from the start.");
     }
     return fresh("Next test", "Start again, with the same kind of test, length and word list.");
@@ -6618,8 +6770,9 @@ function renderResults(r) {
       row.push(wrap(ICONS.next, "Continue", { tag: "a", attrs: `id="tt-next-page" href="${stoppedShort ? hereBookUrl() : nextBookUrl()}"` }, stoppedShort ? "Go on from where you stopped." : inPage ? "Go on to the next part of this page." : "Go on to the next page of this article.", true));
       row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, parts ? "Type this part again from the start." : "Type this page again from the start."));
     } else {
-    row.push(wrap(ICONS.next, "Continue", { tag: "a", attrs: `id="tt-next-page" href="${stoppedShort ? hereBookUrl() : nextBookUrl()}"` }, stoppedShort ? "Go on from where you stopped." : paraMode ? `Go on to the next ${isSong() || isRhyme() ? "verse" : "paragraph"} in this ${isWiki() ? "page" : isEb() ? (state._book && state._book.chapters.length > 1 ? "section" : whole) : isStory() || isSpeech() || isPlay() || isSong() || isRhyme() ? whole : "chapter"}.` : `Go on to the next page in this ${whole}.`, true));
-    row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, paraMode ? "Type this paragraph again from the start." : "Type this page again from the start."));
+    const ownBook = isCustomBook(state.bookSlug);
+    row.push(wrap(ICONS.next, "Continue", { tag: "a", attrs: `id="tt-next-page" href="${stoppedShort ? hereBookUrl() : nextBookUrl()}"` }, stoppedShort ? "Go on from where you stopped." : ownBook && paraMode ? "Go on to the next part of this text." : paraMode ? `Go on to the next ${isSong() || isRhyme() ? "verse" : "paragraph"} in this ${isWiki() ? "page" : isEb() ? (state._book && state._book.chapters.length > 1 ? "section" : whole) : isStory() || isSpeech() || isPlay() || isSong() || isRhyme() ? whole : "chapter"}.` : ownBook && state._pace === "chapter" ? "Go on to the next chapter of this text." : `Go on to the next page in this ${whole}.`, true));
+    row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, paraMode ? `Type this ${ownBook ? "part" : "paragraph"} again from the start.` : ownBook && state._pace === "chapter" ? "Type this chapter again from the start." : "Type this page again from the start."));
     }
     if (isStory() || isSpeech() || isPlay()) more.push(moreBtn(`Back to the ${whole}`, { attrs: `href="${bookHome(state.bookSlug)}"` }, `Return to the ${whole}'s page.`));
     else if (isWiki()) more.push(moreBtn("Back to the article", { attrs: `href="${bookHome(state.bookSlug)}"` }, "Return to the article in the reader."));
@@ -6627,19 +6780,12 @@ function renderResults(r) {
     else if (isEb()) more.push(moreBtn("Back to the article", { attrs: `href="${bookHome(state.bookSlug)}"` }, "Return to the article in the reader."));
     else if (shortKind()) more.push(moreBtn(`Back to the ${SHORT_NOUN[shortKind()]}`, { attrs: `href="${bookHome(state.bookSlug)}"` }, `Return to the ${SHORT_NOUN[shortKind()]} in the reader.`));
     else if (isRhyme()) more.push(moreBtn(`Back to the ${rhymeNames().noun}`, { attrs: `href="${bookHome(state.bookSlug)}"` }, `Return to the ${rhymeNames().noun} in the reader.`));
-    else more.push(moreBtn("Back to chapter list", { attrs: `href="${isCustomBook(state.bookSlug) ? customChapterListUrl() : bookHome(state.bookSlug)}"` }, isCustomBook(state.bookSlug) ? "Return to this text's chapter list." : "Return to the book's chapter index."));
-  } else if (segmented) {
-    // A text of your own in segments: "Next test" alone restarted the
-    // SAME segment, which is why a 481-segment PDF looked like it only
-    // had a first page. Sequential "next" is no way to reach segment
-    // 3,900 of an imported book, so Details deep-links the picker.
-    const nextUrl = stoppedShort ? `/practice/?mode=custom&custom=${encodeURIComponent(state.customId)}&seg=${state.customSeg || 0}` : nextCustomUrl();
-    row.push(nextUrl
-      ? wrap(ICONS.next, "Continue", { tag: "a", attrs: `id="tt-next-seg" href="${nextUrl}"` }, stoppedShort ? "Go on from where you stopped." : "Go on to the next part of this text.", true)
-      : wrap(ICONS.check, "Text finished", { tag: "a", attrs: `href="/texts/"` }, "You have typed every segment of this text.", true));
-    row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, "Type this segment again from the start."));
-    more.push(moreBtn("Choose a segment", { attrs: `id="tt-pick-seg" href="/texts/#pick-${encodeURIComponent(state.customId)}"` }, "Jump to any segment of this text."));
-    more.push(moreBtn("Your texts", { attrs: `href="/texts/"` }, "Back to your texts."));
+    else {
+      /* A text of yours has one way back: its page, where the chapters
+         and the pages are listed (release 487). */
+      if (isCustomBook(state.bookSlug)) more.push(moreBtn("Contents", { attrs: `id="tt-contents" href="${customChapterListUrl()}"` }, "Open this text's page, with its chapters and pages."));
+      else more.push(moreBtn("Back to chapter list", { attrs: `href="${bookHome(state.bookSlug)}"` }, "Return to the book's chapter index."));
+    }
   } else {
     const nx = nextAction();
     row.push(wrap(nx.icon, nx.label, { tag: nx.href ? "a" : "button", attrs: nx.href ? `href="${nx.href}"` : nx.attrs }, nx.tip, true));
@@ -6933,7 +7079,7 @@ function renderResults(r) {
     /* What the run was, in one short line over the speed, with the
        personal best beside it (util/results-layout.js, headHtml); the
        quiet lines under the numbers are added to metaHtml as they come. */
-    leadHtml: `<p class="results__meta" id="tt-setup-line">${htmlEscape(testLine)}</p>${segLine}`,
+    leadHtml: `<p class="results__meta" id="tt-setup-line">${htmlEscape(testLine)}</p>`,
     metaHtml: "",
     late: lateDue(r),
     lateHtml: "",
@@ -7068,7 +7214,7 @@ function renderResults(r) {
      the card is the one place its numbers are ever seen. Without a log
      the per-word chart takes the first screen instead. */
   let detail = null;
-  const runInput = { keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(), unit: unitNow, fromZero: graphsFromZero(prefs), mode: state.mode };
+  const runInput = { keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(), unit: unitNow, fromZero: graphsFromZero(prefs), mode: state.mode, plainLetters: engine ? engine.plainLetters : undefined };
   const chartNow = () => chartInput(cardLayout((getActive() || profile).preferences));
   try {
     detail = mountRunDetail(null, {
@@ -7842,7 +7988,7 @@ window.ttRepeat = () => {
   state._repeatPaceWpm = state._lastRunWpm || 0;
   window.ttRestart();
 };
-/* Every Repeat on the results card, a book page's and a segment's too
+/* Every Repeat on the results card, a book page's and a part's too
    (they restart the same text their own way), carries the try's speed
    to the next run for the pace cursor. Capture phase, so it is set
    before the button's own handler starts that run. */
@@ -10212,7 +10358,6 @@ function highlightText() {
   const meta = state._customMeta || {};
   if (READ_MODES.has(state.mode) && meta.sourceId) return { text: `${state.mode}:${meta.sourceId}`, ch: 0, title: state._customTitle || meta.title || "", by: meta.author || "", blocks };
   if (state.mode === "custom" && meta.kind && meta.sourceId && READ_MODES.has(meta.kind)) return { text: `${meta.kind}:${meta.sourceId}`, ch: 0, title: state._customTitle || meta.title || "", by: meta.author || "", blocks };
-  if (state.mode === "custom" && state.customId) return { text: `own-seg:${state.customId}`, ch: state.customSeg || 0, title: state._customTitle || "", by: meta.author || "", blocks, canonical: true };
   return null;
 }
 /* The characters drawn before a resumed run line up with the text from

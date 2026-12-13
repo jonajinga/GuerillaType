@@ -1,39 +1,47 @@
 /* Your texts (/texts/): the texts you have saved, as a list. It opens on
    Where you left off, with one button to go on, then one row for each
-   text: its title, how long it is, one fact about it (the percent typed,
-   New, or a check) and one button to type it. The rest of what you can
-   do with a text is under its More button. Adding a text is a page of
-   its own (pages/texts-add-boot.js, /texts/add/); your word lists are
-   the other view of this page (pages/word-lists-ui.js).
+   text: its title, how long it is, and one fact about it (the percent
+   typed, New, or a check). A row is one link, and it opens the text's
+   own page (pages/text-page.js, /texts/text/#<id>), where everything
+   that can be done with a text is: Continue, its numbers, its contents,
+   Save as lesson, and More (Start over, Word test, Rename, Export,
+   Delete). Adding a text is a page of its own (pages/texts-add-boot.js,
+   /texts/add/); your word lists are the other view of this page
+   (pages/word-lists-ui.js).
 
-   The segment and chapter pickers, the word test's form, rename and
-   export open under the row they belong to, as they did on the card. */
+   A text has one place (release 486): where the reader stopped, which
+   the practice page keeps in the profile. Where you left off goes
+   there, and a part is one paragraph. */
 
 import {
-  listSaved, deleteSaved, togglePinAsLesson,
-  getSegments, segCountOf, migrateInlineToIdb,
-  getChapters, chapCountOf, renameSaved,
-  getSaved, normalizePlay, compileWordFilter, buildPlayText, setPlayConfig,
-  notKept, countWords, fillWordCounts, sweepOwnerless,
+  listSaved, migrateInlineToIdb, getChapters,
+  getSaved, countWords, fillWordCounts, sweepOwnerless,
+  listRemoved, restoreSaved, deleteSaved, purgeRemoved, notKept,
 } from "../engine/custom-text.js";
+import { REMOVED_KEEP_DAYS } from "../engine/limits.js";
+import { confirmModal } from "../util/modal.js";
 import { keepStorage } from "../engine/custom-store.js";
-import { exportText, exportAll } from "../engine/texts-backup.js";
+import { exportAll } from "../engine/texts-backup.js";
+import { recoverList, moveAll } from "../engine/texts-move.js";
 import { saveFile } from "../util/save-file.js";
 import { ensureSample, sampleOffer } from "../engine/custom-sample.js";
-import { PARAS_PER_PAGE } from "../engine/chapter-detect.js";
-import { bookStructureSig, customBookSlug } from "../engine/book-structure.js";
-import { getActive } from "../profiles.js";
 import { speedNow } from "../util/time-fill.js";
 import { typeTime } from "../util/time-text.js";
-import { bookPlace, typedShare } from "../engine/resume-spot.js";
-import { chapterParas, placeInChapter } from "../reader/doc.js";
 import { $, toast, htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
-import { confirmModal } from "../util/modal.js";
 import { deviceOnlyTexts } from "../sync/keep-marks.js";
 /* Your word lists, the other view of this page. */
 import "./word-lists-ui.js";
-import { nf, plural, practiceUrl, chapterUrl, ADD_URL } from "./texts-shared.js";
+import { nf, plural, placeUrl, textUrl, ADD_URL, TEXTS_URL, takeRemoval, dateWords } from "./texts-shared.js";
+import { infoOf as placeInfo, whereText } from "./text-place.js";
+import {
+  listFolders, findFolder, folderOf, folderCounts, renameFolder, deleteFolder, cleanFolderName,
+} from "../engine/text-folders.js";
+import {
+  FIND_FROM, ORDERS, orderTexts, savedOrder, saveOrder, makeIndex, foldQuery, fold,
+} from "./texts-find.js";
+import { textsPopup } from "./texts-menus.js";
+import { kindOf, typedChapters } from "../engine/text-kind.js";
 
 const list = $("#saved-list");
 const leftOff = $("#left-off");
@@ -47,355 +55,65 @@ const exportAllBtn = $("#export-all");
    word lists' own script finds its form on screen. */
 const viewTexts = $("#view-texts");
 const viewLists = $("#word-lists");
+const viewRemoved = $("#view-removed");
+const viewsBar = $("#texts-views");
 const viewRadios = [...document.querySelectorAll('input[name="texts-view"]')];
 const WORD_LISTS_HASH = /^#(word-lists|word-lists-title|wl-[\w-]*)$/;
-const viewOfHash = () => (WORD_LISTS_HASH.test(location.hash || "") ? "word-lists" : "texts");
+/* Removed texts (release 488) is a third view, reached by its link under
+   the list, at #removed. */
+const REMOVED_HASH = /^#removed$/;
+const viewOfHash = () => (REMOVED_HASH.test(location.hash || "") ? "removed" : WORD_LISTS_HASH.test(location.hash || "") ? "word-lists" : "texts");
 function showView(which, { writeHash = false } = {}) {
   const lists = which === "word-lists";
-  if (viewTexts) viewTexts.hidden = lists;
+  const gone = which === "removed";
+  if (viewTexts) viewTexts.hidden = lists || gone;
   if (viewLists) viewLists.hidden = !lists;
+  if (viewRemoved) viewRemoved.hidden = !gone;
+  if (viewsBar) viewsBar.hidden = gone;
   for (const r of viewRadios) r.checked = r.value === which;
+  if (gone) paintRemoved();
   if (writeHash) {
     try { history.replaceState(history.state, "", location.pathname + location.search + (lists ? "#word-lists" : "")); } catch {}
   }
 }
 for (const r of viewRadios) r.addEventListener("change", () => { if (r.checked) showView(r.value, { writeHash: true }); });
-showView(viewOfHash());
+if (!oldHashGoes()) showView(viewOfHash());
 window.addEventListener("hashchange", () => {
-  showView(viewOfHash());
-  openFromHash();
+  if (oldHashGoes()) return;
+  const which = viewOfHash();
+  showView(which);
   /* A link to #word-lists from this very page lands on the form, as a
      load of the address does (pages/word-lists-ui.js). */
   const first = location.hash === "#word-lists" ? $("#wl-name") : null;
   if (first) first.focus({ preventScroll: true });
+  /* Opened by its link: focus is on the view's heading, so the next key
+     press reads it. */
+  if (which === "removed") { const h = $("#removed-title"); if (h) h.focus(); }
 });
 
 
-/* ── Segment picker ─────────────────────────────────────────────
-   A 600-page PDF becomes thousands of segments. "Start at the top and
-   press next" is not a way to find chapter 14, and hand-editing ?seg=
-   in the URL was the only alternative. One open picker at a time; the
-   bodies are fetched from IndexedDB only when it opens. */
-
-const PICKER_PAGE = 40;
-const pickers = new Map(); // id -> { segments, page, query, host }
-
-function segPreview(s, q) {
-  const t = String(s || "").replace(/\s+/g, " ").trim();
-  if (t.length <= 140) return t;
-  // A search hit deeper than 140 characters into a segment was invisible
-  // in its own row -- the row matched, the preview did not show why.
-  if (q) {
-    const at = t.toLowerCase().indexOf(q.toLowerCase());
-    if (at > 40) {
-      const from = Math.max(0, at - 40);
-      return "…" + t.slice(from, from + 140) + (from + 140 < t.length ? "…" : "");
-    }
-  }
-  return t.slice(0, 140) + "…";
-}
-
-function renderPicker(id) {
-  const st = pickers.get(id);
-  if (!st) return;
-  const item = listSaved().find((x) => x.id === id);
-  const bookmark = item ? (item.lastSeg | 0) : 0;
-
-  const q = st.query.trim().toLowerCase();
-  // Keep original indices — a filtered list that renumbers would send
-  // the user to the wrong part of the book.
-  const matches = [];
-  for (let i = 0; i < st.segments.length; i++) {
-    if (!q || st.segments[i].toLowerCase().includes(q)) matches.push(i);
-  }
-  const pageCount = Math.max(1, Math.ceil(matches.length / PICKER_PAGE));
-  if (st.page >= pageCount) st.page = pageCount - 1;
-  const start = st.page * PICKER_PAGE;
-  const shown = matches.slice(start, start + PICKER_PAGE);
-
-  const rows = shown.map((i) => `
-    <li>
-      <a class="seg-picker__item${i === bookmark ? " is-current" : ""}" href="${practiceUrl(id, i)}" data-seg="${i}">
-        <span class="seg-picker__n">${nf.format(i + 1)}</span>
-        <span class="seg-picker__preview">${htmlEscape(segPreview(st.segments[i], q))}</span>
-      </a>
-    </li>`).join("");
-
-  st.host.innerHTML = `
-    <div class="seg-picker__bar">
-      <input type="search" class="seg-picker__filter" id="segq-${id}" placeholder="Search this text…" value="${htmlEscape(st.query)}" aria-label="Search segments">
-      <label class="seg-picker__jump">Go to
-        <input type="number" class="seg-picker__jumpnum" min="1" max="${st.segments.length}" placeholder="1" aria-label="Segment number">
-      </label>
-      <button type="button" class="btn btn--small" data-picker="jump">Go</button>
-    </div>
-    <p class="seg-picker__count">${
-      matches.length
-        ? `Showing ${nf.format(start + 1)}–${nf.format(start + shown.length)} of ${nf.format(matches.length)}${q ? " matching" : ""} segment${matches.length === 1 ? "" : "s"}`
-        : "No segment contains that."
-    }</p>
-    <ol class="seg-picker__list">${rows}</ol>
-    <div class="seg-picker__pager">
-      <button type="button" class="btn btn--small" data-picker="prev"${st.page === 0 ? " disabled" : ""}>← Previous</button>
-      <span class="seg-picker__page">Page ${nf.format(st.page + 1)} of ${nf.format(pageCount)}</span>
-      <button type="button" class="btn btn--small" data-picker="next"${st.page >= pageCount - 1 ? " disabled" : ""}>Next</button>
-    </div>`;
-
-  const filter = st.host.querySelector(".seg-picker__filter");
-  let debounce;
-  filter.addEventListener("input", () => {
-    clearTimeout(debounce);
-    debounce = setTimeout(() => {
-      st.query = filter.value;
-      st.page = 0;
-      renderPicker(id);
-      const again = st.host.querySelector(".seg-picker__filter");
-      if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); }
-    }, 180);
-  });
-
-  const jumpTo = () => {
-    const numEl = st.host.querySelector(".seg-picker__jumpnum");
-    const n = parseInt(numEl.value, 10);
-    if (!n || n < 1 || n > st.segments.length) {
-      toast(`Choose a segment between 1 and ${nf.format(st.segments.length)}.`, "bad");
-      return;
-    }
-    window.location.href = practiceUrl(id, n - 1);
-  };
-  st.host.querySelector('[data-picker="jump"]').addEventListener("click", jumpTo);
-  st.host.querySelector(".seg-picker__jumpnum").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") { e.preventDefault(); jumpTo(); }
-  });
-  const prev = st.host.querySelector('[data-picker="prev"]');
-  const next = st.host.querySelector('[data-picker="next"]');
-  prev.addEventListener("click", () => { st.page = Math.max(0, st.page - 1); renderPicker(id); });
-  next.addEventListener("click", () => { st.page = Math.min(pageCount - 1, st.page + 1); renderPicker(id); });
-}
-
-/* ── Chapter picker ─────────────────────────────────────────────
-   The same text, read the way the library's books are read: by
-   chapter, six paragraphs to a page. The reader itself is the
-   practice page's book mode -- /practice/?book=custom:<id>&ch=N&page=M
-   -- so this list only has to know the titles, how many pages each
-   chapter makes, and how much of each has been typed.
-
-   Progress comes from the profile's bookProgress under the same
-   "custom:<id>" key the reader writes, keyed "<chapter>:<paragraphId>"
-   exactly like a library book. Marks made against a DIFFERENT chapter
-   structure (the text was re-imported, or its chapters were derived
-   from segments and later recomputed) point at paragraphs that have
-   moved, so the structure fingerprint is checked first and stale marks
-   are shown as no progress rather than as wrong progress. */
-
-const chapterPickers = new Map(); // id -> host
-/* The chapters of a text, once read back from storage (the rows need
-   them for the percent typed and for the page Resume opens). */
-const chapterCache = new Map();   // id -> chapters
-
-/* Where Resume by chapter goes on from (the owner's decision of 8
-   November 2026): the page and character where typing last stopped, in
-   whichever chapter that was, even a later one left part way
-   (engine/resume-spot.js, bookPlace). Its address names no page, and the
-   practice page finds the very character (practice-boot.js,
-   continueBook); this finds the same page the same way, so the label
-   names the page Resume opens. With nothing typed yet, the chapter and
-   page of the last run (lastChapter, lastPage), as before. `chapters`
-   is null until they are read back from storage; until then the page
-   is told from the place alone (refineText puts it right).
-   Returns { ch, page, url }. */
-function chapterResume(id, bp, chapters) {
-  const slug = customBookSlug(id);
-  const place = bp ? bookPlace(getActive(), slug, chapters ? bookStructureSig(chapters) : bp.sig) : null;
-  if (!place) {
-    const ch = bp ? (bp.lastChapter | 0) : 0, page = bp ? (bp.lastPage | 0) : 0;
-    return { ch, page, url: chapterUrl(id, ch, page) };
-  }
-  const url = `/practice/?book=${encodeURIComponent(slug)}`;
-  if (chapters) {
-    const c = chapters[place.ch];
-    const got = c && Array.isArray(c.paragraphs) ? placeInChapter(place, chapterParas(c.paragraphs.map((x) => x.text), slug)) : null;
-    if (got && !(got.next && !chapters[got.ch])) return { ch: got.ch, page: got.page, url };
-    return { ch: 0, page: 0, url };
-  }
-  const m = place.kind === "spot" ? /^p(\d+)$/.exec(place.key || "") : null;
-  if (m) return { ch: place.ch, page: Number(m[1]), url };
-  if (place.kind === "after") return { ch: place.ch, page: Math.floor((place.para + 1) / PARAS_PER_PAGE), url };
-  return { ch: place.ch, page: 0, url };
-}
-const resumeAt = (r) => `chapter ${nf.format(r.ch + 1)}, page ${nf.format(r.page + 1)}`;
-
-function pagesIn(chapter) {
-  return Math.max(1, Math.ceil(((chapter && chapter.paragraphs) || []).length / PARAS_PER_PAGE));
-}
-
-/* The reader's saved position for one text, or null. Never trusted
-   across a structure change. */
-function bookProgressFor(id, chapters) {
-  const prof = getActive();
-  const bp = (prof && prof.bookProgress && prof.bookProgress[customBookSlug(id)]) || null;
-  if (!bp) return null;
-  if (chapters && bp.sig && bp.sig !== bookStructureSig(chapters)) return null;
-  return bp;
-}
-
-function renderChapterPicker(id, host, chapters) {
-  const bp = bookProgressFor(id, chapters) || { typed: {}, lastChapter: 0, lastPage: 0 };
-  const typed = bp.typed || {};
-  const totalPages = chapters.reduce((n, c) => n + pagesIn(c), 0);
-  /* The chapter Resume goes on in is the current one. */
-  const resumeCh = chapterResume(id, bookProgressFor(id, chapters), chapters).ch;
-  /* Each row reads from the left: its number, then its title; the pages
-     and the percent typed go to the right of the title when they fit,
-     and under it, from the title's edge, when they do not. */
-  const rows = chapters.map((c, i) => {
-    const paras = (c.paragraphs || []).length;
-    const done = Object.keys(typed).filter((k) => k.startsWith(`${i}:`)).length;
-    const pct = paras ? Math.round((Math.min(done, paras) / paras) * 100) : 0;
-    const pages = pagesIn(c);
-    const isCurrent = resumeCh === i;
-    return `
-    <li>
-      <a class="seg-picker__item seg-picker__item--chapter${isCurrent ? " is-current" : ""}" href="${chapterUrl(id, i, 0)}" data-ch="${i}">
-        <span class="seg-picker__n">${nf.format(i + 1)}</span>
-        <span class="seg-picker__body">
-          <span class="seg-picker__preview">${htmlEscape(c.title || `Chapter ${i + 1}`)}</span>
-          <span class="seg-picker__meta">${nf.format(pages)} page${pages === 1 ? "" : "s"} · ${pct}% typed</span>
-        </span>
-      </a>
-    </li>`;
-  }).join("");
-  host.innerHTML = `
-    <p class="seg-picker__count">${nf.format(chapters.length)} chapter${chapters.length === 1 ? "" : "s"} · ${nf.format(totalPages)} page${totalPages === 1 ? "" : "s"} · six paragraphs a page</p>
-    <ol class="seg-picker__list">${rows}</ol>`;
-}
-
-async function toggleChapters(id, host, btn) {
-  const card = document.getElementById("text-" + id);
-  if (!host.hidden) {
-    host.hidden = true;
-    if (card) card.dataset.chapterPicking = "false";
-    chapterPickers.delete(id);
-    if (btn) btn.textContent = "Choose chapter";
-    return;
-  }
-  host.hidden = false;
-  if (card) card.dataset.chapterPicking = "true";
-  host.innerHTML = '<p class="seg-picker__count">Loading chapters…</p>';
-  if (btn) btn.textContent = "Hide chapters";
-  let chapters = [];
-  try { chapters = await getChapters(id); } catch { chapters = []; }
-  if (!chapters.length) {
-    host.innerHTML = '<p class="seg-picker__count">This text could not be read back from storage. Add it again from Add a text.</p>';
-    return;
-  }
-  chapterPickers.set(id, host);
-  renderChapterPicker(id, host, chapters);
-  /* The count on the row is written when a text is added, but a text
-     added before chapters existed only learns it here, on the first
-     open (getChapters derives and stores one). Patch the label in
-     place -- calling render() would rebuild the list and close the
-     picker that was just opened. */
-  const label = card && card.querySelector(".saved-item__chapmeta");
-  if (label) {
-    label.textContent = chapters.length > 1 ? ` · ${nf.format(chapters.length)} chapters` : "";
-    card.dataset.chapCount = String(chapters.length);
-  }
-}
-
-async function togglePicker(id, host, btn) {
-  const card = document.getElementById("text-" + id);
-  if (!host.hidden) {
-    host.hidden = true;
-    if (card) card.dataset.picking = "false";
-    pickers.delete(id);
-    if (btn) btn.textContent = "Choose segment";
-    return;
-  }
-  host.hidden = false;
-  if (card) card.dataset.picking = "true";
-  host.innerHTML = '<p class="seg-picker__count">Loading segments…</p>';
-  if (btn) btn.textContent = "Hide segments";
-  const segments = await getSegments(id);
-  if (!segments.length) {
-    host.innerHTML = '<p class="seg-picker__count">This text could not be read back from storage. Add it again from Add a text.</p>';
-    return;
-  }
-  const item = listSaved().find((x) => x.id === id);
-  const bookmark = item ? Math.min(item.lastSeg | 0, segments.length - 1) : 0;
-  pickers.set(id, {
-    segments,
-    // Open on the page holding the bookmark, not on page 1 — resuming
-    // a book at segment 3,900 should not mean 98 clicks of "next".
-    page: Math.floor(Math.max(0, bookmark) / PICKER_PAGE),
-    query: "",
-    host,
-  });
-  renderPicker(id);
-}
-
 /* ── What a row says ────────────────────────────────────────────
-   A text has two places, one for each way of reading it (segments, and
-   chapters): the segment it is up to, and the chapter reader's page and
-   character. The row follows the way last typed (typedBy, written by
-   engine/custom-text.js when a run is recorded). A text typed before
-   that was kept, or in both ways, follows whichever is further. */
+   A text has one place: where the reader stopped (engine/resume-spot.js,
+   bookPlace), and what is typed of it is the reader's marks
+   (typedShare). A row's button, Where you left off and the pickers all
+   go by that one place. The chapters are read back from the database a
+   moment after the list is drawn (refineText); until then the row tells
+   its place from what the profile keeps, and the rows are put right. */
 
-function infoOf(it) {
-  const id = it.id;
-  const count = segCountOf(it);
-  const lastSeg = it.lastSeg | 0;
-  const segHas = lastSeg > 0 && count > 1;
-  const segFrac = segHas ? Math.min(1, lastSeg / count) : 0;
-  const chapters = chapterCache.get(id) || null;
-  const bp = bookProgressFor(id, chapters);
-  const chCount = chapters ? chapters.length : chapCountOf(it);
-  let chapHas = false, chapFrac = 0, chapDone = false;
-  if (bp) {
-    if (chapters) {
-      const counts = chapters.map((c) => (c.paragraphs || []).length);
-      const sh = typedShare(getActive(), customBookSlug(id), counts, bookStructureSig(chapters));
-      chapHas = sh.done > 0;
-      chapFrac = sh.total > 0 ? sh.done / sh.total : 0;
-      chapDone = sh.total > 0 && sh.done >= sh.total;
-    } else if (Object.keys(bp.typed || {}).length > 0) {
-      /* Until the chapters are read back, the chapter it is in over the
-         chapters there are; refineText puts it right. */
-      chapHas = true;
-      chapFrac = chCount > 0 ? Math.min(1, (bp.lastChapter | 0) / chCount) : 0;
-    }
-  }
-  let way = null;
-  if (segHas || chapHas) {
-    if (it.typedBy === "chapter" && chapHas) way = "chapter";
-    else if (it.typedBy === "segment" && segHas) way = "segment";
-    else if (segHas && !chapHas) way = "segment";
-    else if (chapHas && !segHas) way = "chapter";
-    else way = chapFrac > segFrac ? "chapter" : "segment";
-  }
-  const resume = chapterResume(id, bp, chapters);
-  const frac = way === "chapter" ? chapFrac : way === "segment" ? segFrac : 0;
-  const done = way === "segment" ? lastSeg >= count : way === "chapter" ? chapDone : false;
-  const seg = Math.min(lastSeg, Math.max(0, count - 1));
-  return {
-    id, count, lastSeg, chCount, bp, resume, way, frac, done,
-    /* A text that has been begun is never 0%, and one not finished is never 100%. */
-    pct: done ? 100 : Math.max(1, Math.min(99, Math.floor(frac * 100))),
-    url: way === "chapter" ? resume.url : practiceUrl(id, seg),
-    startUrl: way === "chapter" ? chapterUrl(id, 0, 0) : practiceUrl(id, 0),
-    estimated: !!bp && !chapters,
-  };
-}
+/* The chapters of a text, once read back from storage (a row needs them
+   for the percent typed and for the page Continue opens). */
+const chapterCache = new Map();   // id -> chapters
+const infoOf = (it) => placeInfo(it, chapterCache.get(it.id) || null);
 
 /* The one fact at the right of a row. */
 function factHtml(inf) {
-  if (!inf.way) return '<span class="saved-item__fact" data-fact="new">New</span>';
+  if (!inf.has) return '<span class="saved-item__fact" data-fact="new">New</span>';
   if (inf.done) return `<span class="saved-item__fact" data-fact="done">${icon("check")}<span class="visually-hidden">Finished</span></span>`;
   return `<span class="saved-item__fact" data-fact="percent">${inf.pct}%<span class="visually-hidden"> typed</span></span>`;
 }
 
 /* How long what is left takes to type at the person's recent speed
-   ("about 2 hours left"), from the way last typed. */
+   ("about 2 hours left"). */
 function leftText(it, inf) {
   const chars = Number(it.bytes) || 0;
   if (!chars) return "";
@@ -428,137 +146,69 @@ async function countPending() {
   }
 }
 
-/* The menu's rows, in this order: what restarts it, the two pickers, the
-   other way of reading it, the word test, then what is done to the
-   text itself. Each keeps the data-action it has always had. */
-function menuItemsHtml(it, inf, here = {}) {
-  const id = it.id;
-  const b = (action, label, extra = "") =>
-    `<button type="button" class="more-menu__item" role="menuitem" tabindex="-1" data-id="${id}" data-action="${action}"${extra}>${label}</button>`;
-  const count = inf.count;
-  const rows = [];
-  if (inf.way) rows.push(`<a class="more-menu__item" role="menuitem" tabindex="-1" data-action="start-over" href="${inf.startUrl}">Start over</a>`);
-  if (count > 1) rows.push(b("segments", here.picking ? "Hide segments" : "Choose segment"));
-  rows.push(b("chapters", here.chapterPicking ? "Hide chapters" : "Choose chapter"));
-  const at = resumeAt(inf.resume);
-  rows.push(inf.bp
-    ? `<a class="more-menu__item" role="menuitem" tabindex="-1" data-action="chapter-resume" href="${inf.resume.url}"><span class="more-menu__label">Resume by chapter</span> <span class="saved-item__resume-at">${at}</span></a>`
-    : `<a class="more-menu__item" role="menuitem" tabindex="-1" data-action="chapter-start" href="${chapterUrl(id, 0, 0)}">Type by chapter</a>`);
-  rows.push(b("play", "Word test", ` aria-expanded="${here.play ? "true" : "false"}" aria-controls="play-${id}"`));
-  rows.push(b("pin", it.forLesson ? "Remove from lessons" : "Save as lesson"));
-  rows.push(b("rename", "Rename"));
-  rows.push(b("export", "Export", ` aria-expanded="${here.export ? "true" : "false"}" aria-controls="export-${id}"`));
-  rows.push(b("delete", "Delete"));
-  return rows.join("\n        ");
-}
-
-/* What is open under a row, so a menu drawn again says so. */
-function openStateOf(id) {
-  const card = document.getElementById("text-" + id);
-  const open = (sel) => { const el = card && card.querySelector(sel); return !!el && !el.hidden; };
-  return {
-    picking: open(`#pick-${CSS.escape(id)}`),
-    chapterPicking: open(`#chapters-${CSS.escape(id)}`),
-    play: open(`#play-${CSS.escape(id)}`),
-    export: open(`#export-${CSS.escape(id)}`),
-  };
-}
-
-/* One saved text, as a row.
-
-   Who it is, on the left: the title, wrapping like prose, and under it
-   one quiet line (its words, its chapters, the badges). Then one fact,
-   one button, and More. The three at the right stay together: they sit
-   on the title's row, or, when the title would be squeezed, wrap onto a
-   row under it as one. Everything else is under More. */
-function savedItemHtml(it, here) {
+/* One saved text, as a row: one link to the text's page. Who it is, on
+   the left: the title, wrapping like prose, and under it one quiet line
+   (its words, its chapters, the badges); at the right, one fact. No
+   button is in a row (plans/your-texts.md, "Your texts"). */
+function savedItemHtml(it, here, { showFolder = false, hit = null } = {}) {
   const inf = infoOf(it);
   const title = htmlEscape(it.title);
   const chCount = inf.chCount;
-  const go = inf.way ? "Continue" : "Type";
+  const folder = showFolder ? folderOf(it) : "";
   return `
     <article class="saved-item saved-row${it.forLesson ? " is-pinned" : ""}" id="text-${it.id}"${chCount ? ` data-chap-count="${chCount}"` : ""}>
-      <div class="saved-item__main">
-        <div class="saved-item__head">
-          <h3 class="saved-item__title">${title}</h3>
-          <p class="saved-item__tags"><span class="saved-item__size">${sizeText(it.words)}</span><span class="saved-item__chapmeta">${chCount > 1 ? ` · ${nf.format(chCount)} chapters` : ""}</span>${
+      <a class="saved-item__main saved-item__link" href="${textUrl(it.id)}">
+        <span class="saved-item__head">
+          <h3 class="saved-item__title">${title}</h3>${
+          folder ? `<span class="saved-item__folder"><span class="visually-hidden">Folder: </span>${htmlEscape(folder)}</span>` : ""
+        }
+          <span class="saved-item__tags"><span class="saved-item__size">${sizeText(it.words)}</span><span class="saved-item__chapmeta">${chCount > 1 ? ` · ${nf.format(chCount)} chapters` : ""}</span>${
           it.forLesson ? '<span class="saved-item__pin">Saved as lesson</span>' : ""
         }${it.sample ? '<span class="saved-item__sample">Sample</span>' : ""}${
           here && here.has(it.id) ? '<span class="saved-item__here">On this device only</span>' : ""
-        }</p>
-        </div>
-        <div class="saved-item__side">
-          ${factHtml(inf)}
-          <a class="btn btn--small btn--primary saved-item__go" data-action="go" aria-label="${go} ${title}" href="${inf.url}">${go}</a>
-          <div class="saved-item__more">
-            <button type="button" class="btn btn--small saved-item__morebtn" id="more-${it.id}" data-id="${it.id}" aria-label="More for ${title}" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-${it.id}">${icon("ellipsis")}</button>
-            <div class="more-menu saved-item__menu" id="menu-${it.id}" role="menu" aria-label="More for ${title}" hidden>
-        ${menuItemsHtml(it, inf)}
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="saved-item__rename saved-item__export" id="export-${it.id}" hidden>
-        <span class="saved-item__exportlabel" id="export-label-${it.id}">Export as</span>
-        <button class="btn btn--small" type="button" data-id="${it.id}" data-action="export-txt" aria-describedby="export-label-${it.id}">Plain text</button>
-        <button class="btn btn--small" type="button" data-id="${it.id}" data-action="export-md" aria-describedby="export-label-${it.id}">Markdown</button>
-        <button class="btn btn--small" type="button" data-id="${it.id}" data-action="export-cancel">Cancel</button>
-      </div>
-      <div class="saved-item__rename" id="rename-${it.id}" hidden>
-        <label class="visually-hidden" for="rename-field-${it.id}">New title for ${title}</label>
-        <input class="saved-item__renamefield" id="rename-field-${it.id}" type="text" maxlength="80" value="${title}" data-id="${it.id}" data-action="rename-field">
-        <button class="btn btn--small btn--primary" type="button" data-id="${it.id}" data-action="rename-save">Save</button>
-        <button class="btn btn--small" type="button" data-id="${it.id}" data-action="rename-cancel">Cancel</button>
-      </div>${
-        it.sample ? '\n      <p class="saved-item__note">A sample so you can try this out — read it by chapter or pick any segment. Delete it and it stays gone.</p>' : ""
+        }</span>${
+          /* Where a search found its words: the place, then the whole sentence. */
+          hit ? `\n          <span class="saved-item__found"><span class="saved-item__where">${htmlEscape(hit.where)}</span> <span class="saved-item__sentence">${htmlEscape(hit.before)}<mark class="saved-item__mark">${htmlEscape(hit.hit)}</mark>${htmlEscape(hit.after)}</span></span>` : ""
+        }
+        </span>
+        <span class="saved-item__side">${factHtml(inf)}</span>
+      </a>${
+        it.sample ? '\n      <p class="saved-item__note">A sample so you can try this out. Open it to type it by page or by part. Remove it and it is not added again.</p>' : ""
       }${
         /* This browser had no database to keep the chapter structure in
            and the text was too long to carry it in the index record, so
-           what the picker shows is derived from the segments: one long
+           what the contents show is derived from the old cut of the words: one long
            chapter, not the document's own. Say it here rather than let
            the list quietly disagree with the file. */
         it.chaptersUnavailable
-          ? `\n      <p class="saved-item__hint" data-hint="chapters-unavailable">This browser has no database for the site, so a text this long could not keep its chapters — the chapter view reads it as one text.</p>`
+          ? `\n      <p class="saved-item__hint" data-hint="chapters-unavailable">This browser has no database for the site, so a text this long could not keep its chapters, and it is read as one text.</p>`
           : ""
       }
-      <div class="seg-picker" id="play-${it.id}" hidden></div>
-      <div class="seg-picker" id="pick-${it.id}" hidden></div>
-      <div class="seg-picker" id="chapters-${it.id}" hidden></div>
     </article>
   `;
 }
 
 /* Put a row right once the text's chapters are read back: the percent,
-   the button's address, and Resume's page, which the place alone could
-   not tell (the paragraph after the last one typed may open the next
-   chapter). Only what changed is touched, so nothing the person has
-   open moves. */
+   and the chapter count a text added before chapters existed only learns
+   now (getChapters derives and stores one). Only what changed is
+   touched. */
 function paintRow(it) {
   const card = document.getElementById("text-" + it.id);
   if (!card) return;
   const inf = infoOf(it);
   const fact = card.querySelector(".saved-item__fact");
   if (fact) fact.outerHTML = factHtml(inf);
-  const go = card.querySelector(".saved-item__go");
-  if (go) {
-    const word = inf.way ? "Continue" : "Type";
-    go.setAttribute("href", inf.url);
-    go.textContent = word;
-    go.setAttribute("aria-label", `${word} ${it.title}`);
-  }
-  const menu = card.querySelector(".saved-item__menu");
-  if (menu && menu.hidden) menu.innerHTML = menuItemsHtml(it, inf, openStateOf(it.id));
   const chap = card.querySelector(".saved-item__chapmeta");
   if (chap && inf.chCount > 1 && !chap.textContent) chap.textContent = ` · ${nf.format(inf.chCount)} chapters`;
 }
 
 async function refineText(id) {
   const it = getSaved(id);
-  if (!it || !bookProgressFor(id, null)) return;
+  if (!it || !infoOf(it).has) return;
   let chapters = [];
   try { chapters = await getChapters(id); } catch { chapters = []; }
   if (!chapters.length) return;
-  chapterCache.set(id, chapters);
+  chapterCache.set(id, typedChapters(chapters, kindOf(it)));
   const now = getSaved(id);
   if (now) { paintRow(now); paintLeftOff(); }
 }
@@ -571,7 +221,7 @@ function paintLeftOff() {
   let best = null;
   listSaved().forEach((it, order) => {
     const inf = infoOf(it);
-    if (!inf.way) return;
+    if (!inf.has) return;
     const t = it.typedAt ? Date.parse(it.typedAt) : NaN;
     const key = Number.isNaN(t) ? -1 : t;
     if (!best || key > best.key) best = { it, inf, key, order };
@@ -580,16 +230,18 @@ function paintLeftOff() {
   if (!best) return;
   const { it, inf } = best;
   leftOff.dataset.id = it.id;
-  leftOff.dataset.way = inf.way;
-  $("#left-off-title").textContent = it.title;
+  const titleLink = $("#left-off-title-link");
+  titleLink.textContent = it.title;
+  titleLink.setAttribute("href", textUrl(it.id));
   const bar = $("#left-off-bar");
   bar.setAttribute("aria-valuenow", String(inf.pct));
   bar.setAttribute("aria-valuetext", inf.done ? "Finished" : `${inf.pct}% typed`);
   bar.setAttribute("aria-label", `Progress in ${it.title}`);
   bar.firstElementChild.style.width = `${inf.pct}%`;
-  const place = inf.way === "chapter"
-    ? `Chapter ${nf.format(inf.resume.ch + 1)}${inf.chCount > 0 ? `/${nf.format(inf.chCount)}` : ""}`
-    : `Segment ${nf.format(Math.min(inf.lastSeg + 1, inf.count))}/${nf.format(inf.count)}`;
+  /* Where the place is, in the unit the text is typed in ("Page 2/5",
+     "Chapter 4/15" or "Part 12/481"): the one answer a text's page gives
+     (pages/text-place.js, whereOf). */
+  const place = whereText(inf.where, (n) => nf.format(n));
   const left = inf.done ? "finished" : leftText(it, inf);
   $("#left-off-line").textContent = [place, left].filter(Boolean).join(" · ");
   const go = $("#left-off-go");
@@ -599,13 +251,15 @@ function paintLeftOff() {
 
 /* What the list shows, to tell whether a sync changed it. */
 let drawnSig = "";
-const listSig = (saved, here) => JSON.stringify(saved.map((it) => [it.id, it.title, !!it.forLesson, here.has(it.id)]));
+const listSig = (saved, here) => JSON.stringify([saved.map((it) => [it.id, it.title, !!it.forLesson, here.has(it.id), folderOf(it)]), listRemoved().map((it) => it.id), listFolders()]);
 /* A sync can bring a text from another device, delete one, or mark one
-   as kept here: the list is drawn again, unless a title is being edited. */
+   as kept here: the list is drawn again. */
 window.addEventListener("gt:synced", () => {
   if (listSig(listSaved(), deviceOnlyTexts()) === drawnSig) return;
-  if (document.activeElement && document.activeElement.closest && document.activeElement.closest(".saved-item__rename")) return;
   render();
+  /* A text removed or put back on another device (release 493) changes
+     the removed list too, which may be what is on show. */
+  if (viewOfHash() === "removed") paintRemoved();
 });
 
 /* The sample, shown on a first visit and not stored (release 191, the
@@ -638,7 +292,7 @@ function wireOffer() {
   const keep = async (go) => {
     const rec = await ensureSample({ keep: true });
     offer = null;
-    if (go && rec) { location.href = practiceUrl(rec.id, 0); return; }
+    if (go && rec) { location.href = placeUrl(rec.id); return; }
     render();
     if (!rec) toast("The sample could not be kept. Try again in a moment.");
     else keepStorage();
@@ -665,13 +319,423 @@ if (exportAllBtn) exportAllBtn.addEventListener("click", async () => {
   }
 });
 
-function render() {
-  closeMenu();
+/* ── Removed texts (release 488) ────────────────────────────────
+   A text removed from its page is kept 30 days in this browser
+   (engine/custom-text.js, removeSaved). The view lists each with its
+   words and two dates, and two buttons: Put back, and Delete, which asks
+   with the site's confirmation (no typed word) and then deletes the text
+   for good, with its place and its numbers. */
+const noteHost = $("#removed-note");
+const removedLinkRow = $("#removed-link-row");
+
+function paintRemovedLink() {
+  if (removedLinkRow) removedLinkRow.hidden = !listRemoved().length;
+}
+
+/* "Removed December 12, 2026. Kept until January 11, 2027." */
+function keptWords(iso) {
+  const from = new Date(iso);
+  const until = new Date(from);
+  until.setDate(until.getDate() + REMOVED_KEEP_DAYS);
+  return `Removed ${dateWords(from)}. Kept until ${dateWords(until)}.`;
+}
+
+function removedRowHtml(it) {
+  const title = htmlEscape(it.title);
+  const words = sizeText(it.words);
+  const label = htmlEscape(`“${it.title}”`);
+  return `
+    <article class="saved-item removed-row" id="removed-${htmlEscape(it.id)}" data-id="${htmlEscape(it.id)}">
+      <div class="saved-item__head">
+        <h3 class="saved-item__title">${title}</h3>
+        ${words ? `<p class="saved-item__tags"><span class="saved-item__size">${words}</span></p>` : ""}
+      </div>
+      <p class="removed-row__when">${keptWords(it.removedAt)}</p>
+      <div class="removed-row__ways">
+        <button type="button" class="btn btn--small" data-action="put-back" aria-label="Put back ${label}">Put back</button>
+        <button type="button" class="btn btn--small" data-action="delete-for-good" aria-label="Delete ${label} for good">Delete</button>
+      </div>
+    </article>`;
+}
+
+function paintRemoved() {
+  const host = $("#removed-list");
+  const lead = $("#removed-lead");
+  if (!host) return;
+  const items = listRemoved();
+  if (lead) lead.textContent = items.length ? `A removed text is kept ${REMOVED_KEEP_DAYS} days in this browser, then deleted for good.` : "";
+  host.innerHTML = items.length
+    ? items.map(removedRowHtml).join("")
+    : `<p class="removed-empty" id="removed-empty">No removed texts. <a href="${TEXTS_URL}" data-action="to-list">Back to your texts</a>.</p>`;
+}
+
+/* After a text leaves the view, focus goes to the next one's Put back
+   (or the one before it), and with none left to the way back. */
+function focusAfter(index) {
+  const rows = [...document.querySelectorAll("#removed-list .removed-row")];
+  const row = rows[Math.min(index, rows.length - 1)];
+  const target = row ? row.querySelector('[data-action="put-back"]') : $("#removed-empty a") || $("#removed-back");
+  if (target) target.focus();
+}
+
+/* To the list: the view closes without a new load, and focus goes to the
+   link that opened it, or to Add when there is none. */
+function leaveRemoved() {
+  try { history.pushState(history.state, "", location.pathname + location.search); } catch {}
+  showView("texts");
+  const go = (removedLinkRow && !removedLinkRow.hidden ? $("#removed-link") : null) || $("#texts-add");
+  if (go) go.focus();
+}
+
+const removedBack = $("#removed-back");
+if (removedBack) removedBack.addEventListener("click", (e) => { e.preventDefault(); leaveRemoved(); });
+
+if (viewRemoved) viewRemoved.addEventListener("click", async (e) => {
+  const lead = e.target.closest && e.target.closest("a[data-action='to-list']");
+  if (lead) { e.preventDefault(); leaveRemoved(); return; }
+  const btn = e.target.closest && e.target.closest("button[data-action]");
+  const row = btn && btn.closest(".removed-row");
+  if (!btn || !row) return;
+  const id = row.dataset.id;
+  const index = [...document.querySelectorAll("#removed-list .removed-row")].indexOf(row);
+  const it = listRemoved().find((x) => x.id === id);
+  if (!it) { paintRemoved(); paintRemovedLink(); focusAfter(index); return; }
+  if (btn.dataset.action === "put-back") {
+    const back = restoreSaved(id);
+    if (back === false) { toast(`The text is still in Removed texts. ${notKept("Putting it back")}`, "bad"); btn.focus(); return; }
+    paintRemoved(); paintRemovedLink(); render();
+    if (back) toast(`Put back “${back.title}”.`);
+    focusAfter(index);
+    return;
+  }
+  if (btn.dataset.action === "delete-for-good") {
+    const ok = await confirmModal({
+      title: `Delete “${it.title}” for good?`,
+      message: "It cannot be put back.",
+      confirmLabel: "Delete for good",
+      danger: true,
+    });
+    if (!ok) { btn.focus(); return; }
+    if (deleteSaved(id) === false) {
+      toast("The text was not deleted, and is still here. This browser would not save the change. Reload the page and try again.", "bad");
+      btn.focus();
+      return;
+    }
+    paintRemoved(); paintRemovedLink();
+    toast(`Deleted “${it.title}” for good.`);
+    focusAfter(index);
+  }
+});
+
+/* ── The message after a text is removed ────────────────────────
+   One message with Undo, in a polite live region, that stays until the
+   next action: a click or a key press anywhere but on it, or leaving the
+   page. It wraps like any text. Undo puts the text back as it was and
+   focus goes to its row. */
+let noteOff = null;
+function clearNote() {
+  if (noteHost) noteHost.textContent = "";
+  if (noteOff) { noteOff(); noteOff = null; }
+}
+function showNote(rec) {
+  if (!noteHost) return;
+  clearNote();
+  const box = document.createElement("div");
+  box.className = "removed-note";
+  const words = document.createElement("p");
+  words.className = "removed-note__text";
+  words.textContent = `Removed “${rec.title}”.`;
+  const undo = document.createElement("button");
+  undo.type = "button";
+  undo.className = "btn btn--small";
+  undo.id = "removed-undo";
+  undo.textContent = "Undo";
+  undo.dataset.id = rec.id;
+  box.append(words, undo);
+  noteHost.append(box);
+  undo.addEventListener("click", () => {
+    const back = restoreSaved(rec.id);
+    if (back === false) { toast(`The text is still removed. ${notKept("Putting it back")}`, "bad"); undo.focus(); return; }
+    clearNote();
+    render();
+    paintRemovedLink();
+    if (back) {
+      toast(`Put back “${back.title}”.`);
+      const link = document.querySelector(`#text-${CSS.escape(back.id)} .saved-item__link`);
+      if (link) link.focus();
+    }
+  });
+  const away = (e) => {
+    if (noteHost.contains(e.target)) return;
+    if (e.type === "keydown" && ["Tab", "Shift", "Control", "Alt", "Meta", "CapsLock"].includes(e.key)) return;
+    clearNote();
+  };
+  document.addEventListener("click", away, true);
+  document.addEventListener("keydown", away, true);
+  noteOff = () => { document.removeEventListener("click", away, true); document.removeEventListener("keydown", away, true); };
+  undo.focus({ preventScroll: true });
+}
+
+/* ── Find and file (release 7) ───────────────────────────────────
+   From four texts on, the line of controls has Search and the order; with
+   at least one folder it has the folder too. With fewer texts and no
+   folder the page is as quiet as it was, and the list is in the Recent
+   order. Where you left off is never filtered or put in another order.
+
+   The order is kept on this device. The folder chosen is kept for this
+   tab's session only. What is typed in the search field is kept nowhere:
+   not stored, not in the address, not sent (pages/texts-find.js). */
+const bar = $("#texts-bar");
+const findBox = $("#texts-find");
+const searchField = $("#texts-search");
+const foundEl = $("#texts-found");
+const clearBtn = $("#texts-clear");
+const renameBox = $("#folder-rename");
+const renameField = $("#folder-rename-field");
+
+let order = savedOrder();
+const FOLDER_VIEW_KEY = "tt:texts-folder";
+let folderView = "";
+try { folderView = sessionStorage.getItem(FOLDER_VIEW_KEY) || ""; } catch {}
+let query = "";
+/* What the last search found: { title: Set of ids, body: Map of id to the
+   place its words were found }. Null with no search. */
+let found = null;
+let searchToken = 0;
+let indexTimer = 0;
+const index = makeIndex({
+  onProgress: (done) => {
+    if (!query.trim()) return;
+    /* Redone as the words are read, a few times a second, and once more at the end. */
+    if (done) { clearTimeout(indexTimer); indexTimer = 0; runSearch(); return; }
+    if (!indexTimer) indexTimer = setTimeout(() => { indexTimer = 0; runSearch(); }, 300);
+  },
+});
+
+const orderPop = bar ? textsPopup({ name: "Order", className: "texts-pop--order" }) : null;
+const folderPop = bar ? textsPopup({ name: "Folder", className: "texts-pop--folder" }) : null;
+if (bar && orderPop && folderPop) {
+  const add = $("#texts-add");
+  bar.insertBefore(folderPop.el, add);
+  bar.insertBefore(orderPop.el, add);
+  orderPop.el.hidden = true;
+  folderPop.el.hidden = true;
+}
+
+const sayOrder = () => (ORDERS.find((o) => o.value === order) || ORDERS[0]).label;
+function chooseOrder(value) {
+  if (!saveOrder(value)) { toast(notKept("The order"), "bad"); return; }
+  order = value;
+  paintControls();
+  drawRows();
+}
+function chooseFolder(value) {
+  folderView = value;
+  try { if (value) sessionStorage.setItem(FOLDER_VIEW_KEY, value); else sessionStorage.removeItem(FOLDER_VIEW_KEY); } catch {}
+  closeRename();
+  paintControls();
+  if (query.trim()) runSearch(); else { drawRows(); paintStatus(); }
+}
+
+/* Rename folder, as a small field under the line. */
+let renameFrom = null;
+function openRename(pop) {
+  renameFrom = pop;
+  renameField.value = folderView;
+  renameBox.hidden = false;
+  renameField.focus();
+  renameField.select();
+}
+function closeRename(focusBack = false) {
+  if (!renameBox || renameBox.hidden) return;
+  renameBox.hidden = true;
+  if (focusBack && renameFrom) renameFrom.button.focus();
+}
+function commitRename() {
+  const from = folderView;
+  const out = renameFolder(from, renameField.value);
+  if (out === false) { toast(notKept("The new name"), "bad"); renameField.focus(); return; }
+  if (out === "exists") { toast(`There is already a folder called “${cleanFolderName(renameField.value)}”.`, "bad"); renameField.focus(); return; }
+  if (!out) { toast("A folder needs a name.", "bad"); renameField.focus(); return; }
+  const same = out === from;
+  folderView = out;
+  try { sessionStorage.setItem(FOLDER_VIEW_KEY, out); } catch {}
+  closeRename(true);
+  render();
+  toast(same ? "The name is unchanged." : `Renamed the folder to “${out}”.`);
+}
+if (renameBox) {
+  $("#folder-rename-save").addEventListener("click", commitRename);
+  $("#folder-rename-cancel").addEventListener("click", () => closeRename(true));
+  renameField.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); commitRename(); }
+    else if (e.key === "Escape") { e.preventDefault(); closeRename(true); }
+  });
+}
+
+async function askDelete(pop) {
+  const name = folderView;
+  if (!name) return;
+  const ok = await confirmModal({
+    title: `Delete the folder “${name}”?`,
+    message: "Its texts stay on your list, in no folder.",
+    confirmLabel: "Delete folder",
+    danger: true,
+  });
+  if (!ok) { pop.button.focus(); return; }
+  const out = deleteFolder(name);
+  if (out === false) { toast(`The folder is still there. ${notKept("The change")}`, "bad"); pop.button.focus(); return; }
+  folderView = "";
+  try { sessionStorage.removeItem(FOLDER_VIEW_KEY); } catch {}
+  render();
+  toast(`Deleted the folder “${name}”. Its texts are on your list, in no folder.`);
+  const target = [folderPop, orderPop].map((x) => x.button).find((b) => b.getClientRects().length);
+  if (target) target.focus();
+}
+
+/* The two pop-ups, drawn from what is stored. */
+function paintControls() {
   const saved = listSaved();
+  const find = saved.length >= FIND_FROM;
+  const folders = listFolders();
+  if (folderView && !findFolder(folderView, folders)) folderView = "";
+  if (bar) { bar.dataset.find = String(find); bar.dataset.folders = String(folders.length > 0); }
+  if (findBox) findBox.hidden = !find;
+  if (!find && query) { query = ""; found = null; if (searchField) searchField.value = ""; }
+  if (!orderPop) return;
+  const counts = folderCounts(saved);
+  const folderChoices = [{ value: "", label: "All folders" }, ...folders.map((f) => ({ value: f, label: f, count: counts.get(f) || 0 }))];
+  const folderGroup = (labelled, pop) => ({
+    id: "folder",
+    label: labelled ? "Folder" : "",
+    choices: folderChoices,
+    value: folderView,
+    onChoose: chooseFolder,
+    actions: folderView ? [
+      { id: "rename-folder", label: "Rename folder", onPress: () => openRename(pop) },
+      { id: "delete-folder", label: "Delete folder", onPress: () => askDelete(pop) },
+    ] : [],
+  });
+  folderPop.el.hidden = !folders.length;
+  orderPop.el.hidden = !find;
+  if (folders.length) {
+    folderPop.paint({ buttonText: folderView || "All folders", buttonLabel: `Folder: ${folderView || "All folders"}`, groups: [folderGroup(false, folderPop)] });
+  }
+  if (find) {
+    const groups = [{ id: "order", label: folders.length ? "Order" : "", choices: ORDERS, value: order, onChoose: chooseOrder, actions: [] }];
+    if (folders.length) groups.push(folderGroup(true, orderPop));
+    orderPop.paint({
+      buttonText: sayOrder(),
+      buttonLabel: `Order: ${sayOrder()}${folderView ? `. Folder: ${folderView}` : ""}`,
+      groups,
+    });
+  }
+  if (!folders.length && renameBox) renameBox.hidden = true;
+}
+
+/* The words under the line: how many texts a search found, or which
+   folder is chosen. Said politely. The folder alone is for a phone,
+   where the folder is in the order's menu and the line shows no name. */
+let drawnCount = 0;
+function paintStatus() {
+  if (!foundEl) return;
+  const q = foldQuery(query);
+  foundEl.classList.toggle("texts-found--folder", !q);
+  clearBtn.hidden = !query;
+  if (q) {
+    if (!found) { foundEl.textContent = ""; return; }
+    if (!index.state.ready) { foundEl.textContent = "Looking inside your texts…"; return; }
+    foundEl.textContent = drawnCount ? plural(drawnCount, "text") + (folderView ? ` in ${folderView}` : "") : "No text has those words.";
+    return;
+  }
+  foundEl.textContent = folderView ? `${plural(drawnCount, "text")} in ${folderView}` : "";
+}
+
+/* The rows to show: the folder chosen, then the order, then what a
+   search found (a title that holds the words first, then a text that
+   holds them). */
+function rowsToShow(saved) {
+  const find = saved.length >= FIND_FROM;
+  let items = folderView ? saved.filter((it) => folderOf(it) === folderView) : saved;
+  items = orderTexts(items, find ? order : "recent", infoOf);
+  if (find && query.trim() && found) {
+    const byTitle = items.filter((it) => found.title.has(it.id));
+    const byWords = items.filter((it) => !found.title.has(it.id) && found.body.has(it.id));
+    return { items: [...byTitle, ...byWords], hits: found.body };
+  }
+  return { items, hits: null };
+}
+
+let rowSig = "";
+function drawRows() {
+  const saved = listSaved();
+  if (!saved.length) return;
+  const here = deviceOnlyTexts();
+  const { items, hits } = rowsToShow(saved);
+  drawnCount = items.length;
+  const showFolder = !folderView;
+  rowSig = items.map((it) => it.id).join(",");
+  list.innerHTML = items.length
+    ? items.map((it) => savedItemHtml(it, here, { showFolder, hit: hits ? hits.get(it.id) || null : null })).join("")
+    : (query.trim() ? "" : `<div class="stats-empty">No texts in this folder.</div>`);
+  paintStatus();
+}
+
+/* A search: titles first, then the words inside the texts. The words are
+   read on the first search, a text at a time in the background, so the
+   rows are drawn with what is read so far and again as more is. */
+async function runSearch() {
+  const token = ++searchToken;
+  const q = foldQuery(query);
+  if (!q) { found = null; drawRows(); return; }
+  const saved = listSaved();
+  const scope = folderView ? saved.filter((it) => folderOf(it) === folderView) : saved;
+  const title = new Set(scope.filter((it) => fold(it.title).includes(q)).map((it) => it.id));
+  index.build(() => listSaved());
+  const body = new Map();
+  for (const it of scope) {
+    if (title.has(it.id) || !index.has(it.id)) continue;
+    const hit = await index.look(it.id, q, () => token !== searchToken);
+    if (token !== searchToken) return;
+    if (hit) body.set(it.id, hit);
+  }
+  if (token !== searchToken) return;
+  found = { title, body };
+  drawRows();
+}
+
+let typing = 0;
+if (searchField) {
+  searchField.addEventListener("input", () => {
+    query = searchField.value;
+    clearBtn.hidden = !query;
+    clearTimeout(typing);
+    typing = setTimeout(() => { if (query.trim()) runSearch(); else { searchToken++; found = null; drawRows(); } }, 150);
+  });
+  searchField.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && query) { e.preventDefault(); e.stopPropagation(); clearSearch(); }
+  });
+}
+function clearSearch() {
+  clearTimeout(typing);
+  searchToken++;
+  query = "";
+  found = null;
+  if (searchField) searchField.value = "";
+  drawRows();
+  if (searchField && !findBox.hidden) searchField.focus();
+}
+if (clearBtn) clearBtn.addEventListener("click", clearSearch);
+
+function render() {
+  const saved = listSaved();
+  paintRemovedLink();
   /* Export all is shown when there is a text to save. */
   if (exportAllBtn) exportAllBtn.hidden = !saved.length;
   if (!saved.length) {
     if (leftOff) leftOff.hidden = true;
+    paintControls();
+    if (foundEl) foundEl.textContent = "";
     if (offer) {
       list.innerHTML = offerHtml(offer);
       wireOffer();
@@ -686,296 +750,43 @@ function render() {
      so (release 41c, 41c.2; sync/keep-marks.js). */
   const here = deviceOnlyTexts();
   drawnSig = listSig(saved, here);
-  list.innerHTML = saved.map((it) => savedItemHtml(it, here)).join("");
+  paintControls();
+  drawRows();
   paintLeftOff();
-  saved.forEach((it) => { refineText(it.id); });
+  const reading = saved.map((it) => refineText(it.id));
+  /* The order Progress needs how far each text is, which is known once
+     its chapters are read back: the rows are put in order again then. */
+  if (order === "progress" && saved.length >= FIND_FROM) {
+    Promise.all(reading).then(() => {
+      const next = rowsToShow(listSaved()).items.map((it) => it.id).join(",");
+      if (next !== rowSig) drawRows();
+    });
+  }
+  if (query.trim()) runSearch();
   if (saved.some((it) => typeof it.words !== "number")) countPending();
 }
 
-/* ── More ───────────────────────────────────────────────────────
-   One pop-up menu at a time, from the row's More button. It opens
-   under the button (from the bottom on a phone, as every More menu
-   does: .more-menu, components/test-bar.css), takes focus on its first
-   row, moves with the arrow keys (Home and End too), and closes on
-   Escape (focus back on More), on a press outside, on Tab and after a
-   row is chosen. Done once for the whole list, so a list drawn again
-   leaves nothing behind. */
-let openMenu = null; // { btn, menu }
-function closeMenu({ focus = false } = {}) {
-  if (!openMenu) return;
-  const { btn, menu } = openMenu;
-  openMenu = null;
-  menu.hidden = true;
-  btn.setAttribute("aria-expanded", "false");
-  if (focus && btn.isConnected) btn.focus({ preventScroll: true });
-}
-function openMenuFor(btn) {
-  closeMenu();
-  const menu = document.getElementById(btn.getAttribute("aria-controls"));
-  if (!menu) return;
-  menu.hidden = false;
-  btn.setAttribute("aria-expanded", "true");
-  openMenu = { btn, menu };
-  /* Under the button, unless that runs off the bottom of the screen and
-     there is room above it; on a phone it is a sheet and has no side. */
-  menu.classList.remove("is-up");
-  if (getComputedStyle(menu).position === "absolute") {
-    const m = menu.getBoundingClientRect(), b = btn.getBoundingClientRect();
-    if (m.bottom > window.innerHeight && b.top - m.height - 4 >= 0) menu.classList.add("is-up");
-    else if (m.bottom > window.innerHeight) menu.scrollIntoView({ block: "nearest" });
-  }
-  const first = menuRows(menu)[0];
-  if (first) first.focus({ preventScroll: true });
-}
-const menuRows = (menu) => [...menu.querySelectorAll(".more-menu__item")].filter((el) => !el.hidden && el.getClientRects().length);
-document.addEventListener("pointerdown", (e) => {
-  if (openMenu && !openMenu.menu.contains(e.target) && !openMenu.btn.contains(e.target)) closeMenu();
-}, true);
-list.addEventListener("keydown", (e) => {
-  if (!openMenu) return;
-  const { btn, menu } = openMenu;
-  if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeMenu({ focus: true }); return; }
-  if (e.key === "Tab") { closeMenu(); return; }
-  if (!menu.contains(e.target)) return;
-  const rows = menuRows(menu);
-  if (!rows.length) return;
-  const i = rows.indexOf(document.activeElement);
-  let j = -1;
-  if (e.key === "ArrowDown") j = (i + 1) % rows.length;
-  else if (e.key === "ArrowUp") j = (i - 1 + rows.length) % rows.length;
-  else if (e.key === "Home") j = 0;
-  else if (e.key === "End") j = rows.length - 1;
-  if (j < 0) return;
-  e.preventDefault();
-  rows[j].focus({ preventScroll: true });
-});
-
-/* ── What the buttons do ────────────────────────────────────────── */
-
-/* The word-test form: use a saved text as a word list (repeat, random
-   or shuffle), with a limit and an optional filter. Reading by segment
-   and by chapter is untouched; this is a third way in. The settings
-   are remembered on the saved text itself (setPlayConfig), and the
-   practice link carries only "&cm=1". */
-function togglePlayForm(id, btn) {
-  const host = document.getElementById("play-" + id);
-  if (!host) return;
-  if (!host.hidden) { host.hidden = true; btn.setAttribute("aria-expanded", "false"); return; }
-  const cur = normalizePlay((getSaved(id) || {}).play);
-  const opt = (v, label, sel) => `<option value="${v}"${v === sel ? " selected" : ""}>${label}</option>`;
-  host.innerHTML = `
-    <form class="play-form" data-play-form novalidate>
-      <div class="field"><label for="play-mode-${id}">Order</label>
-        <select id="play-mode-${id}" data-play="mode">
-          ${opt("repeat", "Repeat: in order, looping", cur.mode)}
-          ${opt("random", "Random: words drawn at random", cur.mode)}
-          ${opt("shuffle", "Shuffle: every word once, shuffled", cur.mode)}
-        </select></div>
-      <div class="field"><label for="play-kind-${id}">Limit by</label>
-        <select id="play-kind-${id}" data-play="kind">
-          ${opt("words", "Words", cur.limit.kind)}
-          ${opt("time", "Time (seconds)", cur.limit.kind)}
-          ${opt("sections", "Sections (segments of this text)", cur.limit.kind)}
-        </select></div>
-      <div class="field"><label for="play-n-${id}">How many</label>
-        <input id="play-n-${id}" data-play="n" type="number" min="1" max="9999" step="1" inputmode="numeric" value="${cur.limit.n}"></div>
-      <div class="field"><label for="play-filter-${id}">Word filter (optional)</label>
-        <input id="play-filter-${id}" data-play="filter" type="text" maxlength="200" autocomplete="off" spellcheck="false" value="${htmlEscape(cur.filter)}" placeholder="For example, ^th or ing$">
-        <span class="field__hint">A regular expression. Only the words it matches are used.</span></div>
-      <p class="saved-item__hint" data-play="error" role="alert" hidden></p>
-      <button class="btn btn--small btn--primary" type="submit" data-play="start">Start word test</button>
-    </form>`;
-  host.hidden = false;
-  btn.setAttribute("aria-expanded", "true");
-  const form = host.querySelector("form");
-  const q = (k) => form.querySelector(`[data-play="${k}"]`);
-  const errEl = q("error");
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const play = normalizePlay({ mode: q("mode").value, limit: { kind: q("kind").value, n: q("n").value }, filter: q("filter").value });
-    let problem = compileWordFilter(play.filter).error;
-    if (!problem) {
-      const built = buildPlayText(await getSegments(id), play);
-      if (!built.words) problem = play.filter ? "No words in this text match that pattern." : "This text has no words to draw from.";
-    }
-    if (problem) { errEl.textContent = problem; errEl.hidden = false; return; }
-    errEl.hidden = true;
-    /* The practice page reads the setup from the text's record. Not
-       kept, the test would start with the old one, so say so and stay. */
-    if (setPlayConfig(id, play) === false) { errEl.textContent = notKept("The word test's setup"); errEl.hidden = false; return; }
-    location.href = `/practice/?mode=custom&custom=${encodeURIComponent(id)}&cm=1`;
-  });
-}
-
-/* Rename, inline.
-
-   window.prompt() would have been three lines. It is also modal to
-   the whole browser, is blocked outright in some embedded contexts,
-   cannot be styled to match either theme, and gives a screen-reader
-   user a dialog with no relationship to the row it came from. An
-   input that lives in the row can be reached by Tab, is labelled by
-   the title it is about to replace, and takes Enter and Escape --
-   which is what someone renaming a file expects of any text field.
-
-   openRename() re-reads the stored title rather than scraping the
-   <h3>: the heading is escaped HTML and the record is the truth. */
-const moreBtnOf = (id) => list.querySelector(`.saved-item__morebtn[data-id="${CSS.escape(id)}"]`);
-function openRename(id) {
-  const box = document.getElementById("rename-" + id);
-  const field = box && box.querySelector('[data-action="rename-field"]');
-  if (!box || !field) return;
-  const rec = listSaved().find((x) => x.id === id);
-  field.value = rec ? rec.title : field.value;
-  box.hidden = false;
-  field.focus();
-  field.select();
-}
-function closeRename(id, focusBack) {
-  const box = document.getElementById("rename-" + id);
-  if (box) box.hidden = true;
-  if (focusBack) { const btn = moreBtnOf(id); if (btn) btn.focus(); }
-}
-function commitRename(id) {
-  const box = document.getElementById("rename-" + id);
-  const field = box && box.querySelector('[data-action="rename-field"]');
-  if (!field) return;
-  const before = (listSaved().find((x) => x.id === id) || {}).title;
-  const rec = renameSaved(id, field.value);
-  if (rec === false) {
-    toast(notKept("The new title"), "bad");
-    field.focus();
-    return;
-  }
-  // Blank or whitespace-only: leave the title alone and say nothing
-  // was changed, rather than silently saving "" or "Untitled".
-  if (!rec) {
-    toast("A text needs a title.", "bad");
-    field.focus();
-    return;
-  }
-  closeRename(id, false);
-  toast(rec.title === before ? "The title is unchanged." : `Renamed to "${rec.title}".`);
-  /* A full re-render is right here even though it closes an open
-     picker: the title appears in the row's heading, in the rename
-     field's own label and in the confirm dialog, and patching three
-     places by hand is how one of them goes stale. */
-  render();
-}
-
-/* Export one text, as a file to read or to add somewhere else
-   (release 481). The menu's Export opens the two formats under the row,
-   as Rename opens its field. */
-const exportBtn = (id) => list.querySelector(`[data-action="export"][data-id="${CSS.escape(id)}"]`);
-function setExportOpen(id, open, focusBack) {
-  const box = document.getElementById("export-" + id);
-  const btn = exportBtn(id);
-  if (!box || !btn) return;
-  box.hidden = !open;
-  btn.setAttribute("aria-expanded", open ? "true" : "false");
-  if (open) box.querySelector("button").focus();
-  else if (focusBack) { const more = moreBtnOf(id); if (more) more.focus(); }
-}
-async function exportOne(id, format) {
-  let out = null;
-  try { out = await exportText(id, format); } catch {}
-  if (!out) { toast("This text could not be read back from this browser, so there is nothing to export. Reload the page and try again.", "bad"); return; }
-  saveFile(out.blob, out.name);
-  setExportOpen(id, false, true);
-  toast(`Exported as ${out.name}.`);
-}
-
-async function deleteText(id) {
-  const isSample = (listSaved().find((x) => x.id === id) || {}).sample;
-  const ok = await confirmModal({
-    title: isSample ? "Delete the sample text?" : "Delete this text?",
-    message: isSample
-      ? "It will not come back. You can always add a text of your own."
-      : "The text is deleted from this browser.",
-    confirmLabel: "Delete text",
-    danger: true,
-    typed: "delete",
-  });
-  if (!ok) return;
-  if (deleteSaved(id) === false) {
-    toast("The text was not deleted, and is still here. This browser would not save the change. Reload the page and try again.", "bad");
-    return;
-  }
-  pickers.delete(id);
-  chapterCache.delete(id);
-  render();
-}
-
-function pinText(id) {
-  const it = togglePinAsLesson(id);
-  if (it === false) { toast(notKept("The change to the lessons page"), "bad"); return; }
-  if (it && it.forLesson) toast(`Saved "${it.title}" as a lesson, on the lessons page.`);
-  /* Taking it off the lessons page can be undone, in the toast. */
-  else toast("Removed from the lessons page.", null, { action: { label: "Undo", run: () => { const back = togglePinAsLesson(id); render(); if (back === false) toast(notKept("The change to the lessons page"), "bad"); else toast("Back on the lessons page."); } } });
-  render();
-}
-
-/* One listener for every button of every row, set once: a list drawn
-   again needs none of them set again. A row of the menu closes it first
-   (focus goes to More), then does its work, so what it opens may take
-   focus for itself. */
-list.addEventListener("click", (e) => {
-  const t = e.target.closest && e.target.closest("button, a");
-  if (!t) return;
-  if (t.classList.contains("saved-item__morebtn")) {
-    if (openMenu && openMenu.btn === t) closeMenu(); else openMenuFor(t);
-    return;
-  }
-  if (t.classList.contains("more-menu__item")) closeMenu({ focus: true });
-  const id = t.dataset.id;
-  switch (t.dataset.action) {
-    case "delete": deleteText(id); break;
-    case "pin": pinText(id); break;
-    case "segments": togglePicker(id, document.getElementById("pick-" + id), t); break;
-    case "chapters": toggleChapters(id, document.getElementById("chapters-" + id), t); break;
-    case "play": togglePlayForm(id, t); break;
-    case "rename": openRename(id); break;
-    case "export": setExportOpen(id, t.getAttribute("aria-expanded") !== "true", false); break;
-    case "export-txt": exportOne(id, "txt"); break;
-    case "export-md": exportOne(id, "md"); break;
-    case "export-cancel": setExportOpen(id, false, true); break;
-    case "rename-save": commitRename(id); break;
-    case "rename-cancel": closeRename(id, true); break;
-    default: break;
-  }
-});
-list.addEventListener("keydown", (e) => {
-  const f = e.target;
-  if (f && f.dataset && f.dataset.action === "rename-field") {
-    if (e.key === "Enter") { e.preventDefault(); commitRename(f.dataset.id); }
-    else if (e.key === "Escape") { e.preventDefault(); closeRename(f.dataset.id, true); }
-    return;
-  }
-  const box = f && f.closest && f.closest(".saved-item__export");
-  if (box && e.key === "Escape") { e.preventDefault(); setExportOpen(box.id.slice("export-".length), false, true); }
-});
-
-/* The results screen links back here as /texts/#pick-<id> so "choose a
-   segment" is one click from finishing one, and as /texts/#chapters-<id>
-   from the chapter reader's "Back to chapter list". */
-function openFromHash() {
-  const hash = location.hash || "";
-  const seg = hash.match(/^#pick-(.+)$/);
-  const chap = hash.match(/^#chapters-(.+)$/);
-  const m = seg || chap;
-  if (!m) return;
-  const id = decodeURIComponent(m[1]);
-  const host = document.getElementById((seg ? "pick-" : "chapters-") + id);
-  const btn = list.querySelector(`[data-action="${seg ? "segments" : "chapters"}"][data-id="${CSS.escape(id)}"]`);
-  const card = document.getElementById("text-" + id);
-  if (!host || !btn || !host.hidden) return;
-  if (seg) togglePicker(id, host, btn);
-  else toggleChapters(id, host, btn);
-  if (card) card.scrollIntoView({ block: "start" });
+/* The old addresses of a text's pickers, /texts/#chapters-<id> and
+   /texts/#pick-<id> (the practice page's links back to this page before
+   release 487, and any a person kept), go on to the text's page, where
+   Contents is. */
+function oldHashGoes() {
+  const m = /^#(?:pick|chapters)-(.+)$/.exec(location.hash || "");
+  if (!m) return false;
+  let id = "";
+  try { id = decodeURIComponent(m[1]); } catch { return false; }
+  location.replace(textUrl(id));
+  return true;
 }
 
 (async () => {
+  /* A browser that cleared the list and left the database: the texts
+     come back onto the list first (engine/texts-move.js). */
+  try { await recoverList(); } catch {}
+  // A text removed more than 30 days ago is deleted for good, silently.
+  try { purgeRemoved(); } catch {}
   // Pull any pre-IndexedDB texts out of localStorage first, so the list
-  // below reports segment counts from one place and the quota comes back.
+  // below reports part counts from one place and the quota comes back.
   try { await migrateInlineToIdb(); } catch {}
   // Bodies that no saved text owns, deleted on the second look (custom-text.js).
   sweepOwnerless();
@@ -984,5 +795,14 @@ function openFromHash() {
   try { await ensureSample(); } catch {}
   try { offer = await sampleOffer(); } catch {}
   render();
-  openFromHash();
+  if (viewOfHash() === "removed") paintRemoved();
+  /* Sent here by Remove on a text's page: say so, with Undo. */
+  const removedId = takeRemoval();
+  if (removedId) { const rec = listRemoved().find((x) => x.id === removedId); if (rec) showNote(rec); }
+  /* Texts saved before release 486 move to where texts are kept now, one
+     after another behind the list; the list is drawn once more if any
+     moved, for the counts a part is. */
+  try {
+    if ((await moveAll()) > 0) render();
+  } catch {}
 })();
