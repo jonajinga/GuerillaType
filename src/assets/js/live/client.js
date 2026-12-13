@@ -50,7 +50,7 @@ const FINAL_ERR = new Set(["not_open", "lobby_timeout", "closed", "too_many_bad"
 export function createLiveClient({ code, url, WebSocketImpl, storage = null }) {
   const Sock = WebSocketImpl || WebSocket;
   const handlers = new Map();
-  const emit = (name, arg) => { for (const fn of handlers.get(name) || []) { try { fn(arg); } catch (e) { console.warn("[live]", e); } } };
+  const fire = (name, arg) => { for (const fn of handlers.get(name) || []) { try { fn(arg); } catch (e) { console.warn("[live]", e); } } };
   const seatKey = `gt-live-seat:${code}`;
   let ws = null;
   let status = "connecting";
@@ -67,7 +67,7 @@ export function createLiveClient({ code, url, WebSocketImpl, storage = null }) {
 
   try { if (storage) token = storage.getItem(seatKey) || null; } catch { token = null; }
 
-  const setStatus = (s) => { if (s !== status) { status = s; emit("status", s); } };
+  const setStatus = (s) => { if (s !== status) { status = s; fire("status", s); } };
   const write = (msg) => {
     if (!ws || ws.readyState !== 1) return false;
     try { ws.send(JSON.stringify(msg)); return true; } catch { return false; }
@@ -92,7 +92,7 @@ export function createLiveClient({ code, url, WebSocketImpl, storage = null }) {
     if (!(rtt >= 0) || rtt > 10_000) return;
     if (!best || rtt < best.rtt) {
       best = { rtt, offset: m.s + rtt / 2 - back };
-      emit("clock", { offset: best.offset, rtt });
+      fire("clock", { offset: best.offset, rtt });
     }
   }
 
@@ -124,13 +124,13 @@ export function createLiveClient({ code, url, WebSocketImpl, storage = null }) {
         if (!best) syncNow();
       } else if (m.t === "sync") { onSync(m); return; }
       else if (m.t === "err" && FINAL_ERR.has(m.code)) wanted = false;
-      emit(m.t, m);
+      fire(m.t, m);
     };
     s.onclose = (e) => {
       if (ws !== s) return;
       ws = null;
       clearTimeout(syncing);
-      if (!wanted || FINAL.has(e.code)) { wanted = false; setStatus("closed"); emit("closed", { code: e.code, seated }); return; }
+      if (!wanted || FINAL.has(e.code)) { wanted = false; setStatus("closed"); fire("closed", { code: e.code, seated }); return; }
       retry();
     };
     s.onerror = () => { /* onclose follows */ };
@@ -140,7 +140,7 @@ export function createLiveClient({ code, url, WebSocketImpl, storage = null }) {
     if (!wanted) return;
     if (!downSince) downSince = Date.now();
     /* A socket that never opened is a refusal, not a drop: two tries. */
-    if ((!everOpen && tries >= 2) || Date.now() - downSince > RECONNECT_FOR_MS) { wanted = false; setStatus("lost"); emit("closed", { code: 0, seated }); return; }
+    if ((!everOpen && tries >= 2) || Date.now() - downSince > RECONNECT_FOR_MS) { wanted = false; setStatus("lost"); fire("closed", { code: 0, seated }); return; }
     setStatus(status === "connecting" && !seated ? "connecting" : "reconnecting");
     timer = setTimeout(open, BACKOFF[Math.min(tries++, BACKOFF.length - 1)]);
   }
