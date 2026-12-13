@@ -64,7 +64,7 @@ const DASH = /[–—]/;
 
 console.log("\n## A. The rules");
 {
-  chk(T.LISTING_CAP === 5 && T.COOLDOWN_HOURS === 24 && T.OFFER_CAP === 10 && T.MAX_COINS === 10000 && T.DEFAULT_AUDIENCE === "everyone", "5 listings, 24 hours, 10 offers, 1 to 10,000 coins, Everyone the default");
+  chk(T.LISTING_CAP === 10 && T.COOLDOWN_HOURS === 24 && T.OFFER_CAP === 10 && T.MAX_COINS === 10000 && T.DEFAULT_AUDIENCE === "everyone", "10 listings, 24 hours, 10 offers, 1 to 10,000 coins, Everyone the default");
   chk(["beret", "owner-beret", "head-beret", "Beret"].every((id) => !T.tradable(id)) && T.tradable("frame-rope") && T.tradable("head-beret-olive") && !T.tradable("nothing"), "a catalog item is tradable, the berets too; an id outside the catalog is not");
   chk(JSON.stringify(T.cleanTerms({ item: "neck-tags" })) === '{"item":"neck-tags"}' && JSON.stringify(T.cleanTerms({ coins: 30 })) === '{"coins":30}'
     && [{ coins: 0 }, { coins: 10001 }, { coins: 2.5 }, { item: "owner-beret" }, { item: "neck-tags", coins: 3 }, null].every((t) => T.cleanTerms(t) === null), "terms are one item or 1 to 10,000 coins, never both, never an item outside the catalog");
@@ -251,7 +251,7 @@ if (B && built && API) {
     ],
     mine: [], offersToMe: [], myOffers: [], trades: [],
   });
-  const viewOf = (s) => (s.started ? { started: true, cap: 5, offerCap: 10, cooldownHours: 24, coins: s.coins, holdDays: 3, arriving: s.arriving || [], carried: null, importedAt: s.imported, items: s.items, things: s.things || [], listings: s.listings, mine: s.mine, offersToMe: s.offersToMe, myOffers: s.myOffers, trades: s.trades, version: 1 } : { started: false, cap: 5, offerCap: 10, cooldownHours: 24, version: 1 });
+  const viewOf = (s) => (s.started ? { started: true, cap: 10, offerCap: 10, cooldownHours: 24, coins: s.coins, holdDays: 3, arriving: s.arriving || [], carried: null, importedAt: s.imported, items: s.items, things: s.things || [], listings: s.listings, mine: s.mine, offersToMe: s.offersToMe, myOffers: s.myOffers, trades: s.trades, version: 1 } : { started: false, cap: 5, offerCap: 10, cooldownHours: 24, version: 1 });
 
   async function open({ signedIn = true, width = 390, theme = "light", state = fresh(), url = "/you/trades/" } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: SHOTS ? 2 : 1, serviceWorkers: "block" });
@@ -479,12 +479,13 @@ if (B && built && API) {
   console.log("\n(BASE_URL not set: the browser checks E are skipped)");
 }
 
-/* Release 296: the limits are three figures, each named for what it counts. */
+/* Release 296 drew the limits as three figures under Your listings; the
+   owner took them off the page (December 13, 2026): the limit on
+   listings is in How Trades works, and nothing under the list repeats it. */
 {
   const page = read("src/you-trading-post.njk");
-  const figs = (page.match(/<dl class="figs"[^>]*>[\s\S]*?<\/dl>/) || [""])[0];
-  chk(/aria-label="Limits on listings"/.test(figs) && (figs.match(/<div><dt>/g) || []).length === 3 && /\{\{ tradingRules\.cap \}\}/.test(figs) && /\{\{ tradingRules\.cooldownHours \}\}/.test(figs) && /\{\{ tradingRules\.holdDays \}\}/.test(figs), "Trades' limits are three figures, from the rules and not typed in");
-  chk(!/Up to \{\{ tradingRules\.cap \}\} at once\./.test(page), "and no longer a sentence under Your listings");
+  chk(!/<dl class="figs"[^>]*aria-label="Limits on listings"/.test(page) && !/Up to \{\{ tradingRules\.cap \}\} at once\./.test(page), "no figures and no sentence of limits under Your listings");
+  chk(/Up to " \+ tradingRules\.cap \+ " open at once\./.test(page), "How Trades works names the limit on listings");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

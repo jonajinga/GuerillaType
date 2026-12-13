@@ -21,7 +21,7 @@ import { serviceIdEnd } from "./service.js";
 export { GRADE_NAMES, SLOTS };
 
 /* Fair limits (plans/guerrilla-theme.md, "Fair limits"). */
-export const LISTING_CAP = 5;          // open listings per person
+export const LISTING_CAP = 10;         // open listings per person (the owner, December 13, 2026)
 export const OFFER_CAP = 10;           // offers a person has waiting at once
 export const COOLDOWN_HOURS = 24;      // an item just received waits this long
 export const COOLDOWN_MS = COOLDOWN_HOURS * 3600 * 1000;

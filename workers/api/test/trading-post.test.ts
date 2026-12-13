@@ -318,7 +318,7 @@ describe("ownership the service checks", () => {
 
   it(`caps open listings at ${LISTING_CAP} a person`, async () => {
     const a = await signIn();
-    const six = ["frame-rope", "head-cap", "neck-tags", "neck-scarf", "face-grass", "face-toothpick"];
+    const six = ["frame-rope", "head-cap", "neck-tags", "neck-scarf", "face-grass", "face-toothpick", "frame-bamboo", "frame-brass", "head-boonie", "head-beanie", "neck-compass"];
     await start(a, { bought: Object.fromEntries(six.map((id) => [id, { at: longAgo(4) }])), earned: dailies(40) });
     for (const id of six.slice(0, LISTING_CAP)) expect((await listIt(a, id, { coins: 10 })).status).toBe(200);
     const sixth = await listIt(a, six[LISTING_CAP]!, { coins: 10 });

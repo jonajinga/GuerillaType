@@ -9,3 +9,6 @@ labels: [typing-test, lessons, compete, stats, profiles]
 - Fixed: The coach's drill of your weakest keys types those keys, symbols and capitals included, where it typed only common words.
 - Fixed: A row's name in a list keeps its words whole, such as Teams on Compete and Endurance in Stats, and a long value beside it wraps instead.
 - Better: On a wide screen, who you are stands in the middle of You's page, with its search just under it, over the lists it searches.
+{% if site.accounts.enabled -%}
+- Better: You can have 10 listings open in Trades at once, up from 5, and the limits no longer stand under your listings.
+{% endif -%}
