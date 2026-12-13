@@ -152,10 +152,10 @@ A file too large to hold a text that fits (finding 27) is refused before it is r
 
 ### Send a text
 
-- **Copy a link** for a short text: the words ride after the # in the link, pressed small, and the site never receives them. The page computes whether a text fits and offers only what works.
-- **Save as a file** for any text: the same file Export makes.
-- **Opening a sent link** shows the title, the length and the first lines, with **Save to your texts** and **Type once**. Nothing is stored until one is pressed.
-- One line says what is true: "The site never receives the text. Anyone with the link or the file can read it."
+The owner decided (December 12, 2026) that a text is sent as a file only: the person saves it and passes it on themselves, so the site never stores a text for others and never serves one by link, and hosts nobody's copyrighted text. There is no "Copy a link" for a text.
+
+- **Send as a file**, in More on a text's page, for any text. A question first says what the file holds (title, words, chapters; not the place, the numbers, the notes or the folder), that the person passes it on, that the site keeps no copy for anyone else and has no link to a text, and that only a text they may share should be sent.
+- **Opening a sent file** on Add a text shows the title, the length and the first lines, with **Save to your texts** and **Type once**. Nothing is stored until one is pressed. Type once holds the words in the tab's session storage, for a text up to 20,000 characters, and keeps no replay and no word of it.
 - No text is ever kept by the site for others to fetch, so there is nothing to moderate.
 
 ### Accounts

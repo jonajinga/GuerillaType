@@ -51,6 +51,8 @@ import { buildChapters } from "./chapter-detect.js";
 import { customBookSlug } from "./book-structure.js";
 import { FULL_TEXT_TITLE, OPENING_TITLE } from "./chapter-detect.js";
 import { getActive, updateActive } from "../profiles.js";
+import { isSentHead, SENT_MARK, SENT_VERSION } from "./sent-text.js";
+import { kindOf } from "./text-kind.js";
 import { readKeep, touched } from "../sync/keep-marks.js";
 import { localDayIso } from "../util/format.js";
 
@@ -101,15 +103,50 @@ export function asMarkdown(title, chapters, kind = "prose") {
 
 /* exportText(id, "txt" | "md") -> { name, blob }, or null when the
    text's words could not be read back. */
-export async function exportText(id, format = "txt") {
-  const item = getSaved(id);
-  if (!item) return null;
+/* A text's chapters as stored, or built from its old cut; [] when its
+   words cannot be read back. */
+async function chaptersOf(id) {
   let chapters = await getChapters(id);
   if (!chapters.length) {
     const segs = await getSegments(id);
-    if (!segs.length) return null;
+    if (!segs.length) return [];
     chapters = [{ title: FULL_TEXT_TITLE, paragraphs: segs.join("\n\n").split(/\n[ \t]*\n+/).map((text) => ({ text })) }];
   }
+  return chapters;
+}
+
+/* ── one text, to pass on (release 12) ──────────────────────────────
+
+   sendText(id) -> { name, blob }, or null when the text's words could
+   not be read back. The file holds the title, the kind and the chapters
+   with their paragraphs, and nothing else (engine/sent-text.js). It is
+   made on the device and goes only where the person puts it: the site
+   keeps no copy and has no address for it. Each chapter is its own
+   piece of the Blob, so a book is never one string. */
+export const SENT_ENDING = ".guerillatype-text.json";
+export async function sendText(id) {
+  const item = getSaved(id);
+  if (!item) return null;
+  const chapters = await chaptersOf(id);
+  if (!chapters.length) return null;
+  const parts = [`{"guerillatype":${JSON.stringify(SENT_MARK)},"version":${SENT_VERSION},"title":${JSON.stringify(String(item.title || ""))},"kind":${JSON.stringify(kindOf(item))},"chapters":[`];
+  let n = 0;
+  for (const c of chapters) {
+    const paragraphs = (c && Array.isArray(c.paragraphs) ? c.paragraphs : []).map((p) => String((p && p.text) || "")).filter(Boolean);
+    if (!paragraphs.length) continue;
+    parts.push((n ? "," : "") + JSON.stringify({ title: String((c && c.title) || ""), paragraphs }));
+    n++;
+  }
+  if (!n) return null;
+  parts.push("]}\n");
+  return { name: `${fileStem(item.title)}${SENT_ENDING}`, blob: new Blob(parts, { type: "application/json" }) };
+}
+
+export async function exportText(id, format = "txt") {
+  const item = getSaved(id);
+  if (!item) return null;
+  const chapters = await chaptersOf(id);
+  if (!chapters.length) return null;
   const md = format === "md";
   const body = md ? asMarkdown(item.title, chapters, item.kind) : asPlainText(item.title, chapters);
   return {
@@ -182,11 +219,14 @@ export async function exportAll(now = new Date()) {
 /* ── reading a backup back ──────────────────────────────────────── */
 
 /* What a JSON file is, from its first characters: "texts" for a backup
-   made here, "profiles" for the profile backup from Settings (which the
-   Add box cannot take, and says where it goes), "" for anything else. */
+   made here, "text" for one text sent as a file, "profiles" for the
+   profile backup from Settings (which the Add box cannot take, and says
+   where it goes), "" for anything else. */
 export function backupKind(head) {
   const s = String(head || "").slice(0, 4096);
   if (/^﻿?\s*\{\s*"guerillatype"\s*:\s*"texts"/.test(s)) return "texts";
+  /* One text sent as a file (engine/sent-text.js). */
+  if (isSentHead(s)) return "text";
   if (/^﻿?\s*\{/.test(s) && /"profiles"\s*:\s*\[/.test(s)) return "profiles";
   return "";
 }

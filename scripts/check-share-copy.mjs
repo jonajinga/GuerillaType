@@ -460,8 +460,8 @@ const MUST = [
   /* Release 363: asking the guide and writing to me in chat send what you write. */
   [GUIDE_ALL, "Signed out, nothing leaves your device unless you press Share, make a progress link, join a class or a family, look up a Wikipedia article, choose a background picture from another site, ask the guide a question, or write to me in chat, apart from an anonymous count of each run for the site totals, which may name one word of the site's own word lists, an anonymous note when you read a book of the library to its end or pass a lesson stage, and anonymous requests for what everyone shares, such as how a ranked board is spread across speeds, the typical typist's speed on a text, the day's count of personal bests, the words everyone misses or the runs on today's daily board, which carry nothing you typed.", "on"],
   ["/why-contribute/", "The one other way is a run that goes to a leaderboard: signed in, a ranked run posts itself when it ends", "on"],
-  [GUIDE_ALL, "The one way the words reach anyone else is a share link you build yourself"],
-  [GUIDE_ALL, "The text stays on your device unless you share a run of it", "off"],
+  [GUIDE_ALL, "The words reach anyone else only by a file you send or a share link you build yourself."],
+  [GUIDE_ALL, "The text stays on your device unless you share a run of it or send it as a file", "off"],
   [GUIDE_ALL, "The text stays on your device. Signed in, the account service stores its words too, compressed, so your other devices can fetch them. They are not locked with a key that only you hold, so the service that stores them could read them. No other visitor can open them, I use them for nothing else, and removing a text for good, or deleting your account, deletes them.", "on"],
   /* Settings' Backup and transfer said "Everything stays on your device
      until you export it, or share a result" until release 41a, part 2,

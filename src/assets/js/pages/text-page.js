@@ -39,7 +39,7 @@ import { nf, plural, chapterUrl, partUrl, takeSaid } from "./texts-shared.js";
 import { infoOf, pagesIn, typedByChapter, runUrl } from "./text-place.js";
 import {
   menuItemsHtml, openStateOf, closePanels, togglePlayForm, openRename, closeRename, commitRename,
-  setExportOpen, exportOne, removeText, startOverText,
+  setExportOpen, exportOne, sendOne, removeText, startOverText,
   setMoveOpen, moveTo, moveToNew, editText, duplicate,
 } from "./text-more.js";
 import { folderOf } from "../engine/text-folders.js";
@@ -369,6 +369,7 @@ document.addEventListener("click", (e) => {
     case "export": setExportOpen($("tp-export").hidden, false); break;
     case "export-txt": exportOne(id, "txt"); break;
     case "export-md": exportOne(id, "md"); break;
+    case "send": sendOne(id); break;
     case "export-cancel": setExportOpen(false, true); break;
     case "rename-save": commitRename(id, render); break;
     case "rename-cancel": closeRename(true); break;

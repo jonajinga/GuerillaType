@@ -15,6 +15,7 @@ import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../e
 import { readLog, PIECE_MS } from "../engine/active-time.js";
 import { FLAG_WPM, PASSAGE_SECONDS, PASSAGE_CHARS, HARD_WORDS_DRILL } from "../engine/limits.js";
 import { hardWords, firstUntyped } from "../engine/text-stats.js";
+import { readOnce } from "../engine/text-once.js";
 import { readCustomLength } from "../engine/custom-length.js";
 import { reportService, markRunPoints } from "../service-report.js";
 import { percentileExpected } from "../lb/percentile.js";
@@ -384,6 +385,8 @@ function linkRecordFor(result, challengeOutcome) {
     /* How a text of your own was typed when it was not read as a book: a
        word test, a passage or Hard words. */
     via: state.mode === "custom" && state.customId ? (ownWay() || (params.get("cm") === "1" ? "words" : null)) : null,
+    /* Typed once from a file: the run keeps its numbers and no word of the text. */
+    once: onceRun(),
     // The recorder's privacy decision, made by the same rule sharing
     // and analytics use. Not stored with the run.
     own: isOwnText(),
@@ -1073,8 +1076,12 @@ const customChapterListUrl = () => textUrl(customBookId(state.bookSlug));
 function ownWay() {
   if (state.mode !== "custom") return null;
   const cm = params.get("cm");
-  return cm === "p" ? "passage" : cm === "h" ? "hard" : null;
+  return cm === "p" ? "passage" : cm === "h" ? "hard" : cm === "o" ? "once" : null;
 }
+/* A text sent as a file and typed once (release 12): held in this tab's
+   session storage (engine/text-once.js), never in the texts' store, and
+   no word of it is kept by a run. */
+const onceRun = () => state.mode === "custom" && ownWay() === "once";
 /* The words of a passage or of Hard words, or the sentence that says why
    there are none. A passage is a minute of the text from the first
    paragraph not yet typed (the start when none is, or all are); it is a
@@ -1082,6 +1089,14 @@ function ownWay() {
    paragraph typed. Hard words are the words missed most in this text,
    most missed first, each once. */
 async function ownWayText() {
+  if (ownWay() === "once") {
+    const held = readOnce();
+    state._customMeta = null;
+    state._timeLimitSec = 0;
+    if (!held) return "This text was typed once and is not kept. Add the file again under Add a text.";
+    state._customTitle = held.title;
+    return held.blocks.length > 1 ? held.blocks : held.blocks[0];
+  }
   const item = customText.getSaved(state.customId);
   if (!item) return "That text is not in this browser. Your texts lists the ones that are.";
   state._customTitle = item.title;
@@ -4953,7 +4968,8 @@ function handleFinish(result) {
      inside is swallowed: a browser with no IndexedDB, or a full one,
      must cost somebody a replay and never the session that earned
      it. A run that was not saved has no session to file it under. */
-  const replayWrite = result._notSaved ? Promise.resolve() : saveRunReplay({ id: sessionId, state, result, prefs: runPrefs });
+  /* A text typed once from a file keeps no replay: the store would keep its words. */
+  const replayWrite = result._notSaved || onceRun() ? Promise.resolve() : saveRunReplay({ id: sessionId, state, result, prefs: runPrefs });
   /* A letter run: its presses into each letter, and the next letter
      opened when every open letter is ready (engine/letters.js). */
   if (state.mode === "letters" && !result._notSaved) {
@@ -5571,6 +5587,7 @@ function renderBackLink() {
      text's page, as for a text read as a book. */
   else if (state.customId && ownWay() && state._customTitle) { place = state._customTitle; href = textUrl(state.customId); ownLabel = true; }
   else if (state.customId) { place = "your texts"; href = "/texts/"; }
+  else if (onceRun()) { place = "Add a text"; href = "/texts/add/"; }
   else if (activeChallenge) { place = "challenges"; href = "/challenges/"; }
   else if (state.mode === "idiom") { place = "idioms"; href = "/idioms/"; listBack = true; }
   else if (state.mode === "poem") { place = "poetry"; href = "/poetry/"; listBack = true; }
@@ -5884,6 +5901,7 @@ function captionParts() {
   /* A passage or Hard words of a text of your own: the caption says which
      it is, and what stays as it was. */
   if (state.mode === "custom" && ownWay()) {
+    if (ownWay() === "once") return [["tt-book-page", "A text from a file. It is not saved."]];
     return [["tt-book-page", ownWay() === "passage" ? "A passage. One minute, and your place stays." : "Hard words, most missed first."]];
   }
   const meta = state._customMeta;
@@ -5991,6 +6009,7 @@ function testLabelPlain() {
   if (state.bookSlug) return [state._bookAlone || state._bookTitle, state._chapterTitle].filter(Boolean).join(", ") || "A book";
   /* Named without the text's title: the tab's title is what an analytics
      tracker reads. */
+  if (state.mode === "custom" && ownWay() === "once") return "A text from a file";
   if (state.mode === "custom" && ownWay()) return ownWay() === "passage" ? "A passage from your text" : "Hard words from your text";
   if (state.mode === "custom") return state._customTitle ? `Your text: ${state._customTitle}` : "Your text";
   /* Tape is a way of showing a test (decision 16), and the name says so. */
@@ -6707,6 +6726,7 @@ function renderResults(r) {
     }
     if (state.mode === "custom") {
       if (ownWay() === "passage") return again("Type this passage again from the start.");
+      if (ownWay() === "once") return again("Type this text again from the start.");
       if (ownWay() === "hard") return fresh("Drill again", "The words you missed most in this text, again, with any you have mastered gone.");
       return params.get("cm") === "1" ? fresh("New words", "Another draw of words from this text.") : again("Type this text again from the start.");
     }

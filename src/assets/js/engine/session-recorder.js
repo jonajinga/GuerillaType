@@ -651,7 +651,10 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
     /* Mental math's text is its answers, and Number pad's its figures,
        numbers and not words, so nothing missed there goes to the missed
        words. */
-    if (result.target != null && result.mode !== "math" && result.mode !== "numpad") {
+    /* A text typed once from a file (release 12) is not kept, so no word of
+       it is kept either: not as a missed word, and not as a slow one. */
+    const typedOnce = !!(link && link.once);
+    if (result.target != null && result.mode !== "math" && result.mode !== "numpad" && !typedOnce) {
       const missed = Array.isArray(result.erroredCursors) && result.erroredCursors.length
         ? collectMissedWordsFromCursors(result.target, result.erroredCursors)
         : (Array.isArray(result.typed)
@@ -736,7 +739,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
          pause. Kept like the missed words, marked as a word of one's own
          text the same way, and a word typed quickly and cleanly three
          times leaves the list. A flagged run adds none. */
-      const sw = !entry.suspect && result.errorKinds && result.errorKinds.sw;
+      const sw = !entry.suspect && !typedOnce && result.errorKinds && result.errorKinds.sw;
       if (sw && typeof sw === "object") {
         const own = !!(link && (link.own || link.customId || link.mode === "custom" || isCustomBookSlug(link.bookSlug)));
         const now = Date.now();

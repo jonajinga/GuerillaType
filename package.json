@@ -226,6 +226,7 @@
     "texts-organize": "node scripts/check-texts-organize.mjs",
     "text-edit": "node scripts/check-text-edit.mjs",
     "text-edit-chapter": "node scripts/check-text-edit-chapter.mjs",
+    "text-send": "node scripts/check-text-send.mjs",
     "text-edit-sync": "node scripts/check-text-edit-sync.mjs",
     "texts-account": "node scripts/check-texts-account.mjs",
     "text-ways": "node scripts/check-text-ways.mjs",
