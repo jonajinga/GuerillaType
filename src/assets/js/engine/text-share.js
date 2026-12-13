@@ -20,6 +20,7 @@ export const SHARE_MAX_AGE = 5 * 60 * 1000;
 
 export const SHARE_SAYS = {
   gone: "Nothing was shared, or it was already taken. Paste the text here, or choose a file.",
+  failed: "The share could not be received. Share it again, or paste the text here.",
   address: "A page's address cannot be added. Copy the words from the page and paste them here.",
   words: "The words you shared are in the box. Nothing is saved until you press Save text.",
   more: "Only the first file was read. Add the others one at a time.",

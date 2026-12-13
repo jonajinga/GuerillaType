@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "include": ["/r", "/r/", "/s", "/s/*", "/u", "/u/*", "/p", "/p/*", "/f", "/f/*", "/d", "/d/*","/wikipedia-api/*", "/api/online"],
+  "include": ["/r", "/r/", "/s", "/s/*", "/u", "/u/*", "/p", "/p/*", "/f", "/f/*", "/d", "/d/*","/wikipedia-api/*", "/api/online", "/texts/add/shared", "/texts/add/shared/"],
   "exclude": []
 }

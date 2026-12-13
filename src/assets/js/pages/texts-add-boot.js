@@ -1474,7 +1474,7 @@ async function fromShare() {
   const say = (msg) => setStatus(msg, { kind: "warn" });
   const taken = hash === "#shared" ? readShare(await takeShare()) : { kind: "none" };
   try { history.replaceState(null, "", location.pathname + location.search); } catch {}
-  if (taken.kind === "none") { say(SHARE_SAYS.gone); return; }
+  if (taken.kind === "none") { say(hash === "#shared-failed" ? SHARE_SAYS.failed : SHARE_SAYS.gone); return; }
   if (taken.kind === "address") { say(SHARE_SAYS.address); return; }
   if (taken.kind === "file") {
     await ingestFile(taken.file);

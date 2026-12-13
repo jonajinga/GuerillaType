@@ -17,6 +17,12 @@
      B. The worker's source: the POST is answered before the GET-only line,
         by a function that never calls fetch(), whose failure is a redirect
         to #shared-failed; the names and the age match the page's module.
+     B2. The Pages function for the case where no worker took the POST
+        (functions/texts/add/shared/index.js): called with a body that
+        throws if anything reads it, it answers 303 to
+        /texts/add/#shared-failed with no-store and the body is untouched;
+        its code holds no call that reads a body; any other method is sent
+        to /texts/add/; src/_routes.json routes both spellings to it.
      C. The reading of a share (readShare): a file, words, words with an
         address (the words only), an address alone (in the address field or
         in the text field), nothing, more than one file.
@@ -54,6 +60,7 @@ import { readFile, stat, mkdtemp } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { extname, join, normalize, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
 import * as F from "./lib/your-texts-fixtures.mjs";
 
@@ -70,6 +77,7 @@ const ROOT = resolve(process.env.SITE || "_site");
 const ACTION = "/texts/add/shared/";
 const SAYS = {
   gone: "Nothing was shared, or it was already taken. Paste the text here, or choose a file.",
+  failed: "The share could not be received. Share it again, or paste the text here.",
   address: "A page's address cannot be added. Copy the words from the page and paste them here.",
   words: "The words you shared are in the box. Nothing is saved until you press Save text.",
   more: "Only the first file was read. Add the others one at a time.",
@@ -97,6 +105,32 @@ chk(accepts.has(".pdf") && accepts.has(".epub") && accepts.has(".docx") && accep
 chk(!/"method"\s*:\s*"GET"/i.test(JSON.stringify(st)) && !("url" in st.params && /^\//.test(st.params.url) && false), "A. it is never a GET");
 chk(!existsSync(join(ROOT, "texts", "add", "shared", "index.html")) && !existsSync(join(ROOT, "texts", "add", "shared.html")), "A. no page of the site is at the action's address");
 chk(manifest.scope === "/" && st.action.startsWith(manifest.scope), "A. the action is inside the app's scope");
+
+/* ══ B2. The function that answers the POST when no worker did ═════ */
+console.log("\n## B2. The edge function");
+{
+  const fnPath = "functions/texts/add/shared/index.js";
+  const fnSrc = await readFile(fnPath, "utf8");
+  const fn = await import(pathToFileURL(resolve(fnPath)).href);
+  let pulled = 0;
+  /* highWaterMark 0: the stream is pulled only when something reads it. */
+  const body = new ReadableStream({ pull() { pulled++; throw new Error("the body was read"); } }, { highWaterMark: 0 });
+  const req = new Request("https://example.test/texts/add/shared/", { method: "POST", body, duplex: "half", headers: { "content-type": "multipart/form-data; boundary=x" } });
+  const res = await fn.onRequestPost({ request: req, env: {} });
+  chk(res.status === 303 && new URL(res.headers.get("location"), "https://example.test").pathname + new URL(res.headers.get("location"), "https://example.test").hash === "/texts/add/#shared-failed", "B2. a POST is answered 303 to /texts/add/#shared-failed", `${res.status} ${res.headers.get("location")}`);
+  chk(res.headers.get("cache-control") === "no-store", "B2. and the answer is no-store");
+  await new Promise((r) => setTimeout(r, 20));
+  chk(req.bodyUsed === false && pulled === 0 && !body.locked, "B2. the body was never read: bodyUsed is false and the stream was never pulled or locked", `used ${req.bodyUsed}, pulled ${pulled}, locked ${body.locked}`);
+  const bare = await fn.onRequestPost();
+  chk(bare.status === 303, "B2. it needs nothing from the request to answer");
+  const get = await fn.onRequest({ request: new Request("https://example.test/texts/add/shared/"), env: {} });
+  chk(get.status === 303 && get.headers.get("location") === "/texts/add/" && get.headers.get("cache-control") === "no-store", "B2. any other method is sent to /texts/add/ with no flag", `${get.status} ${get.headers.get("location")}`);
+  const code = fnSrc.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  chk(!/\.(formData|text|json|arrayBuffer|blob|bytes)\s*\(/.test(code) && !/\.body\b|bodyUsed|\bgetReader\b|console\.|\bfetch\s*\(|\bimport\b|\benv\b|\.headers\.get|CF-Connecting|cf-connecting/i.test(code), "B2. its code never reads the body, logs, fetches, imports or uses a binding or a header of the request");
+  chk(/export function onRequestPost\(\)/.test(code), "B2. onRequestPost takes no argument at all");
+  const routes = JSON.parse(await readFile("src/_routes.json", "utf8")).include;
+  chk(routes.includes("/texts/add/shared") && routes.includes("/texts/add/shared/"), "B2. src/_routes.json sends both spellings of the address to it", routes.join(" "));
+}
 
 /* ══ B. The worker's source ═════════════════════════════════════════ */
 console.log("\n## B. The worker");
@@ -143,7 +177,7 @@ console.log("\n## C. The reading of a share");
   eq(readShare({ file: f(), files: 3 }).extra, 2, "C. three files: the first is taken, two are left");
   eq(readShare({ file: f(0), files: 1 }).kind, "none", "C. an empty file is nothing");
   chk(Object.values(SHARE_SAYS).every((s) => typeof s === "string" && !/[–—]/.test(s) && !/service worker|custom text/i.test(s)), "C. the sentences hold no dash and no machinery");
-  eq([SHARE_SAYS.gone, SHARE_SAYS.address, SHARE_SAYS.words, SHARE_SAYS.more], [SAYS.gone, SAYS.address, SAYS.words, SAYS.more], "C. the sentences are the ones asked for");
+  eq([SHARE_SAYS.gone, SHARE_SAYS.failed, SHARE_SAYS.address, SHARE_SAYS.words, SHARE_SAYS.more], [SAYS.gone, SAYS.failed, SAYS.address, SAYS.words, SAYS.more], "C. the sentences are the ones asked for");
 }
 
 /* ══ D. No standing word ═══════════════════════════════════════════ */
@@ -484,14 +518,14 @@ console.log("\n## J. Taken once");
   /* #shared-failed. */
   await visit(p, "/texts/add/#shared-failed");
   await p.waitForFunction(() => (document.querySelector("#import-status-text") || {}).textContent, null, { timeout: 15000 });
-  chk((await status(p)) === SAYS.gone && new URL(p.url()).hash === "", "J. #shared-failed gives the same sentence and clears the address");
+  chk((await status(p)) === SAYS.failed && new URL(p.url()).hash === "", "J. #shared-failed says the share could not be received and clears the address", await status(p));
   /* A share the worker cannot read is answered with a redirect, never the network. */
   const n0 = mark();
   await p.goto(B + "/guide/", { waitUntil: "load" });
   await share(p, { title: "Plain", text: `${WORD} not multipart.`, enctype: "text/plain" });
   await ready(p);
   await p.waitForFunction(() => (document.querySelector("#import-status-text") || {}).textContent, null, { timeout: 15000 });
-  chk(new URL(p.url()).pathname === "/texts/add/" && (await status(p)) === SAYS.gone, "J. a share that cannot be read lands on Add a text with the plain sentence", `${p.url()} ${await status(p)}`);
+  chk(new URL(p.url()).pathname === "/texts/add/" && (await status(p)) === SAYS.failed, "J. a share that cannot be read lands on Add a text and says it could not be received", `${p.url()} ${await status(p)}`);
   chk(!since(n0).some((x) => x.method !== "GET" || x.path.startsWith("/texts/add/shared")), "J. and it never went on to the network");
   /* An empty share. */
   await p.goto(B + "/guide/", { waitUntil: "load" });
@@ -620,8 +654,16 @@ console.log("\n## O. With no worker in control");
   await share(p, { title: "Nope", text: `${WORD} with no worker.` });
   await p.waitForTimeout(500);
   const got = since(n0).filter((x) => x.method === "POST");
-  console.log(`  INFO  with no worker, the browser's POST goes to the host: ${got.length} POST for ${got.map((x) => x.path).join(", ") || "none"}; this static host answered 405 and the page shows ${new URL(p.url()).pathname}`);
+  console.log(`  INFO  with no worker, the browser's POST goes to the host: ${got.length} POST for ${got.map((x) => x.path).join(", ") || "none"}; this gate's own server is static and does not run the Pages function, so it answered 405 (B2 runs the function itself); on the site the function answers 303 to /texts/add/#shared-failed, which O checks next`);
   chk(!(await p.inputValue("#paste-text").catch(() => "")).includes(WORD), "O. nothing of it is in the box: with no worker there is no share to take");
+  /* The edge's answer lands here: #shared-failed with no worker. */
+  await p.goto(B + "/texts/add/#shared-failed", { waitUntil: "domcontentloaded" });
+  await ready(p);
+  await p.waitForFunction(() => (document.querySelector("#import-status-text") || {}).textContent, null, { timeout: 15000 });
+  chk((await status(p)) === SAYS.failed && new URL(p.url()).hash === "", "O. with no worker, #shared-failed says the share could not be received and clears the address", await status(p));
+  await p.fill("#paste-text", `${WORD} typed after the failure.`);
+  await p.waitForSelector("#import-preview:not([hidden])", { timeout: 15000 });
+  chk((await p.inputValue("#paste-text")).includes(WORD), "O. and Add a text works as usual: the box takes words and the preview is drawn");
   await ctx.close();
 }
 
