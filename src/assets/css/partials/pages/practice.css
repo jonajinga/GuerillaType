@@ -16,6 +16,7 @@
 @media (max-width:767.98px),(hover:none) and (pointer:coarse){
   .practice-page > .practice-page__bottom:not(:has(.tt-about)){display:none}
   .practice-page > .practice-page__bottom .tt-keys{display:none}
+  .practice-page > .practice-page__bottom{margin-top:var(--space-4)}
 }
 /* What is GuerillaType? (the owner, December 13, 2026): the home page's
    one quiet link to the About page, a 44 px target, gone from sight

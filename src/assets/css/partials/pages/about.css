@@ -27,6 +27,9 @@
 .site-shot{margin:0;min-width:0}
 .site-shot__frame{max-width:260px;border-radius:22px}
 .site-shot__img--computer{display:none!important}
+/* On a phone a picture is the top of its page, so seven of them do not
+   make the page seven screens longer. */
+.site-shot__img--phone{aspect-ratio:13 / 17;object-fit:cover;object-position:top}
 @media (min-width:768px){
   .about-place{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--space-8);align-items:center;padding:var(--space-8) 0}
   .site-shot__frame{max-width:none;border-radius:12px}
@@ -41,5 +44,5 @@
 .about-promises strong{color:var(--fg-0);font-weight:var(--fw-semibold)}
 .about-gift{display:flex;gap:.5rem;align-items:flex-start;margin-top:var(--space-4)}
 .about-gift svg{width:18px;height:18px;flex:none;margin-top:.25em}
-.about-start{margin:0;padding:var(--space-7) 0 var(--space-8);border-top:1px solid var(--sep)}
+.about-start{margin:0;padding:var(--space-2) 0 var(--space-8)}
 .about-start .btn{min-width:14rem}
