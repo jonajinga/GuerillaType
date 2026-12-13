@@ -631,7 +631,7 @@ console.log("\n## D. The words");
   const guide = read("src/_includes/partials/guide/missions.md");
   chk(/^## Missions/.test(guide) && read("src/guide.md").includes('{% include "partials/guide/missions.md" %}'), "the guide has Missions, in both builds");
   chk(/\{% if site\.accounts\.enabled %\}[^]*### The field report[^]*\{% endif %\}/.test(guide), "the guide's field report is inside the build with accounts");
-  chk(/"Type for 15 minutes, and type three quotes at 95% accuracy or better"/.test(guide) && /a mission is done when all its tasks are done/.test(guide) && guide.includes(M.missionLine({ ids: new Set() }, { ids: new Set(["daily:x"]), campaign: { count: 4 } })), "the guide quotes the missions and the card as they are written");
+  chk(/"Type for 15 minutes, and type three quotes at 95% accuracy or better"/.test(guide) && /a mission is done when all its tasks are done/.test(guide) && guide.includes(M.missionLine({ ids: new Set() }, { ids: new Set(["weekly:x"]), campaign: { count: 4 } })) && guide.includes(M.campaignDayLine({ ids: new Set() }, { ids: new Set(["daily:2026-12-08"]) })), "the guide quotes the missions and the card as they are written");
   const page = read("src/you-missions.njk");
   chk(/permalink: "\/you\/missions\/"/.test(page) && !/site\.accounts\.enabled \?/.test(page), "Missions is built in both builds");
   const entry = read("src/changelog/release-144.md");

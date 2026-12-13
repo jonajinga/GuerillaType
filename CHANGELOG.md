@@ -25,6 +25,8 @@ The sixth release of the guide as a wiki (plans/guide-wiki.md, W6). The release 
 - The articles follow the release train's names: Shop, Your items, Trades, Your room. The addresses keep their old words, so no link breaks. The article on the town is gone with the town.
 - The terms in parts (the coordinating session, December 13, 2026: the 700 KiB ceiling is not raised). The index's table of terms was 497 KB of its 690 KB. It now lives in 16 files beside the index, a term in the file its letters name (help/terms.js, termFile), and the account service reads only the files of a question's own terms (workers/api/src/help/index-read.ts, withTerms). The index a question reads holds the passages' addresses and headings alone; its ceiling goes down to 350 KiB.
 - check-guide and check-guide-questions read the terms back from their files; the service's tests cover a missing file and a file of another build.
+- Measured: the index is 206 KB (it was 690), the terms 518 KB in 16 files, the largest 41 KB, and the texts 893 KB, the largest file 68 KB. Calm: /guide/all/ and /guide/a-z/ raised to their measured values under the coordinating session's standing approval of December 13, 2026.
+- Found by the gates and corrected: the Achievements articles' headings took ids that Stats has, and have ids of their own now; the families table named two retired games; check-missions pinned a card line the card no longer shows, and pins the two the article quotes; check-guide reads the Shop article for a tab's passage, where the pictures went.
 
 ## Release 484: The guide's pages on the library and reading (2026-12-13)
 

@@ -1,4 +1,4 @@
-## Achievements
+<h2 id="achievements-you-earn">Achievements</h2>
 
 An achievement is a goal you earn once, by typing or playing: a speed, a number of days, a lesson cleared, a book begun. This build has {{ achievementCatalog.count | num }} of them, in {{ achievementCatalog.families }} families, and each one earns {{ rewards.achievement | num }} coins.
 

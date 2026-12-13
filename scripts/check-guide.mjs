@@ -259,15 +259,16 @@ if (!accounts) {
        each panel of the guide holds a picture only, which the index leaves
        out, so the real page is read with one sentence added to a panel. */
     {
-      const coin = join(SITE, "guide", "guerillacoin", "index.html");
+      /* The Shop's pictures, once part of GuerillaCoin, are in the Shop article (W6). */
+      const coin = join(SITE, "guide", "supply-depot", "index.html");
       const html = readFileSync(coin, "utf8");
       const marker = /(<p class=["']?gw-tabs__name["']?>On a phone)(?=<)/.exec(html);
-      chk(!!marker, "the GuerillaCoin page has a tab named On a phone");
+      chk(!!marker, "the Shop article has a tab named On a phone");
       if (marker) {
         const line = "Press Shop in the You menu to open the Shop on a phone.";
-        const ps = passagesOf("/guide/guerillacoin/", html.replace(marker[0], `${marker[0]}<p>${line}</p>`), { article: true });
+        const ps = passagesOf("/guide/supply-depot/", html.replace(marker[0], `${marker[0]}<p>${line}</p>`), { article: true });
         const tabbed = ps.filter((p) => p.text.includes(line));
-        chk(tabbed.length === 1 && tabbed[0].heading === "GuerillaCoin, on a phone", "a tab panel's words are under the heading and the tab's name in lower case", tabbed.map((p) => p.heading).join(" | ") || "the sentence is in no passage");
+        chk(tabbed.length === 1 && tabbed[0].heading === "Shop, on a phone", "a tab panel's words are under the heading and the tab's name in lower case", tabbed.map((p) => p.heading).join(" | ") || "the sentence is in no passage");
         chk(tabbed.length === 1 && !/^On a phone\b/.test(tabbed[0].text) && !ps.some((p) => p.text.includes("On a phone")), "and the tab's name is not repeated in the text");
       }
       const named = index.passages.filter((p) => /, on a (phone|computer)$/.test(p.heading) && /^On a (phone|computer)\b/.test(p.text)).map((p) => p.url);

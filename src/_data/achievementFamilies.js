@@ -17,11 +17,13 @@ import { SHARED_ACHIEVEMENTS } from "../assets/js/social/shared-achievements.js"
 const list = offered(catalogFor(site.accounts.enabled));
 const pct = (x) => `${Math.round(x * 100)}%`;
 const and = (xs) => (xs.length < 3 ? xs.join(" and ") : `${xs.slice(0, -1).join(", ")}, and ${xs[xs.length - 1]}`);
+/* Games the site has retired keep their achievements, but the guide does not name them. */
+const RETIRED_GAMES = ["Word Stack", "Word Snake"];
 const cardinal = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 
 export default {
   /* One row for each family, in the order Achievements shows them. */
-  list: FAMILIES.map((f) => ({ id: f.id, name: f.name, groups: and(f.groups), count: list.filter((a) => familyOfGroup(a.group) === f.id).length })),
+  list: FAMILIES.map((f) => ({ id: f.id, name: f.name, groups: and(f.groups.filter((g) => !RETIRED_GAMES.includes(g))), count: list.filter((a) => familyOfGroup(a.group) === f.id).length })),
   /* A hidden achievement is one you find; how many each build holds. */
   hidden: list.filter((a) => a.secret).length,
   /* "10%, 25%, 50% and 75%" and "90%". */
