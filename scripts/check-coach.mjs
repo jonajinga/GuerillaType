@@ -26,6 +26,9 @@
      N. Ask the coach (release 433), in node: the summary's plan field, the
         rows of What is sent, the number check, the practice buttons, the
         turns kept, and the source links.
+     Q. The speed of each quarter of a run (release 482): how a run's
+        quarters are worked out and kept, the fades finding and its merge
+        with late mistakes, the summary's field, the results card's item.
      O. Ask the coach in the browser, with the service stubbed: only in the
         build with accounts. In the build without, the page and the scripts
         and styles it loads hold no word of it.
@@ -60,6 +63,8 @@ import { reviewDue, courseOrder, COURSE_STAGES, stageIds, stageOf, passRule } fr
 import { readSplits, fatigueOf } from "../src/assets/js/engine/endurance-analysis.js";
 import { buildSnapshot } from "../src/assets/js/stats/progress-snapshot.js";
 import { speedFigure } from "../src/assets/js/util/speed-figure.js";
+import { analyseRun } from "../src/assets/js/engine/metrics.js";
+import { errorKinds, runQ4 } from "../src/assets/js/engine/error-kinds.js";
 import { PRACTICE_KINDS } from "../src/assets/js/engine/session-recorder.js";
 import { askSummary, planPart, sentRows, numbersIn, checkNumbers, practiceLinks, localPath, unverified, lastTurns, readTurns, answerLines, cleanSteps, readReply, spoken, sameWords, challengeButton, challengeFigures, turnParts, UNCHECKED, TURNS } from "../src/assets/js/engine/coach/ask.js";
 import { build as buildChallenges, aimOf, LIMIT as CHALLENGE_LIMIT } from "./coach-challenges.mjs";
@@ -187,6 +192,11 @@ const expectFor = {
     const fs = scopeOf(p).runs.filter((s) => Array.isArray(s.sp)).map((s) => fatigueOf(readSplits(s).splits, s.ms));
     const first = mean(fs.map((f) => f.first)), last = mean(fs.map((f) => f.last));
     return [`Your speed falls ${R(((first - last) / first) * 100)}% over a long run`, `from ${R(first)} to ${R(last)} wpm.`];
+  },
+  fades(p) {
+    const rs = scopeOf(p).runs.filter((x) => Array.isArray(x.q4) && !x.sp && x.ms >= 30000);
+    const first = mean(rs.map((x) => x.q4[0])), last = mean(rs.map((x) => x.q4[3]));
+    return [`You start at ${R(first)} wpm and end at ${R(last)}.`, `${R(first)} wpm`, `${R(last)} wpm`, String(rs.length)];
   },
   "review-due"(p) {
     const order = courseOrder(COURSE_STAGES.flatMap(stageIds));
@@ -356,7 +366,7 @@ for (const h of histories) {
   let threw = false;
   try { checkSummary(results.get("improver-mistakes").summary, 100); } catch { threw = true; }
   chk(threw, "E. checkSummary throws over its byte limit");
-  chk(SUMMARY_FIELDS.includes("kind") && SUMMARY_FIELDS.includes("findings") && !SUMMARY_FIELDS.includes("name") && SUMMARY_FIELDS.length === 27 && SUMMARY_FIELDS.includes("plan"), "E. the fields are the plan's table, and the plan's part (release 433)", SUMMARY_FIELDS.length);
+  chk(SUMMARY_FIELDS.includes("kind") && SUMMARY_FIELDS.includes("findings") && !SUMMARY_FIELDS.includes("name") && SUMMARY_FIELDS.length === 28 && SUMMARY_FIELDS.includes("fade") && SUMMARY_FIELDS.includes("last") && SUMMARY_FIELDS.includes("plan"), "E. the fields are the plan's table, and the plan's part (release 433)", SUMMARY_FIELDS.length);
 }
 
 /* ---- F. The Coaching section of the results card ---- */
@@ -1025,6 +1035,102 @@ console.log("P. The answer's shape");
   }
 }
 
+/* ---- Q. The speed of each quarter of a run (release 482) ---- */
+console.log("Q. Speed by quarter");
+{
+  /* A run of 40 seconds typed at 60, 48, 36 and 24 wpm in its four quarters. */
+  const target = "a".repeat(400);
+  const log = [];
+  const stretch = (keys, dt) => { for (let k = 0; k < keys; k++) log.push(["a", dt]); };
+  stretch(50, 200); stretch(40, 250); stretch(30, 333); stretch(20, 500);
+  const run = analyseRun(log, target, { ms: 40000 });
+  chk(run.ms === 40000 && JSON.stringify(run.quarters) === "[60,48,36,24]", "Q. the quarters of a run are its net speed in each quarter of its time, whole wpm", JSON.stringify(run.quarters));
+  const kinds = errorKinds(log, target, { ms: 40000 });
+  chk(kinds && JSON.stringify(kinds.q4) === "[60,48,36,24]" && kinds.eh.length === 4, "Q. errorKinds keeps q4 beside eh", JSON.stringify(kinds && kinds.q4));
+  /* A wrong key and a backspace take nothing; a backspaced letter takes its credit back. */
+  const slipLog = [["a", 1000], ["b", 1000], ["Backspace", 1000], ["a", 1000]];
+  const slipRun = analyseRun(slipLog, "aa", { ms: 4000 });
+  chk(slipRun.quarters.every((n) => Number.isInteger(n) && n >= 0), "Q. every quarter is a whole number, never negative", JSON.stringify(slipRun.quarters));
+  const back = [];
+  for (let k = 0; k < 8; k++) back.push(["a", 500]);
+  for (let k = 0; k < 8; k++) back.push(["Backspace", 500]);
+  chk(analyseRun(back, "a".repeat(20), { ms: 8000 }).quarters.every((n) => n >= 0), "Q. a quarter of backspaces is never below zero");
+  /* Left out: under 20 seconds, under 40 keys. */
+  const short = []; for (let k = 0; k < 80; k++) short.push(["a", 150]);
+  chk(errorKinds(short, target, { ms: 12000 }).q4 === undefined, "Q. a run under 20 seconds has no q4");
+  const few = []; for (let k = 0; k < 39; k++) few.push(["a", 700]);
+  const enough = []; for (let k = 0; k < 40; k++) enough.push(["a", 700]);
+  chk(errorKinds(few, target, { ms: 30000 }).q4 === undefined && Array.isArray(errorKinds(enough, target, { ms: 30000 }).q4), "Q. 39 keys have no q4 and 40 keys have");
+  const exact20 = []; for (let k = 0; k < 60; k++) exact20.push(["a", 333]);
+  chk(Array.isArray(errorKinds(exact20, target, { ms: 20000 }).q4) && errorKinds(exact20, target, { ms: 19999 }).q4 === undefined, "Q. 20 seconds is the least");
+  chk(errorKinds([], target, { ms: 30000 }) === null, "Q. a run with no key has no kinds, so no q4 either");
+  /* The reader. */
+  chk(runQ4({ q4: [1, 2, 3, 4] }) && runQ4({ q4: [0, 500, 0, 500] }) && !runQ4({}) && !runQ4(null) && !runQ4({ q4: [1, 2, 3] }) && !runQ4({ q4: [1, 2, 3, 501] }) && !runQ4({ q4: [1, 2, 3, 1.5] }) && !runQ4({ q4: [1, 2, 3, -1] }) && !runQ4({ q4: "1234" }) && !runQ4({ q4: [1, 2, 3, null] }), "Q. runQ4 reads four whole numbers from 0 to 500 and takes anything else, or nothing, as not known");
+
+  /* The finding. */
+  const fin = (name, id) => results.get(name).findings.find((f) => f.id === id);
+  const f = fin("fades", "fades");
+  chk(f && f.title === "Your speed fades late in a test" && f.sub === "You start at 60 wpm and end at 52." && f.go.label === "Start a stamina run" && f.go.href === "/practice/?endurance=1" && f.stats.label === "Speed in Stats" && f.stats.href === "/stats/#trend", "Q. fades: the title, the sub with the figures, the practice and the link", JSON.stringify(f && [f.title, f.sub]));
+  chk(f && f.facts.map((x) => x.join(": ")).join("|") === "First quarter: 60 wpm|Last quarter: 52 wpm|Runs counted: 30" && f.measure.id === "fade" && f.measure.value === 13.3, "Q. fades: its facts, and the fall as a percent of the first quarter", JSON.stringify(f && [f.facts, f.measure]));
+  chk(f && f.strength >= 0.594 && f.strength <= 0.66 && results.get("fades").findings.length === 1, "Q. fades: a strength under late-mistakes' weight, and the only finding", f && f.strength);
+  chk(!results.get("fades").findings.some((x) => x.id === "late-mistakes"), "Q. fades alone does not call late mistakes");
+  chk(results.get("fades").summary.findings.join() === "fades" && JSON.stringify(results.get("fades").summary.fade) === '{"first":60,"last":52}', "Q. the summary names it and holds the two means", JSON.stringify(results.get("fades").summary.fade));
+  /* Both: one finding, the sub says speed and mistakes. */
+  const both = results.get("fades-late").findings;
+  const m = both.find((x) => x.id === "late-mistakes");
+  chk(both.length === 1 && m && !both.some((x) => x.id === "fades"), "Q. a fall in speed and more mistakes late make one finding, not two", both.map((x) => x.id).join());
+  chk(m && /^You start at 60 wpm and end at 52, with 1 key in \d+ late, against 1 in \d+ early\.$/.test(m.sub) && m.title === "Your speed and accuracy slip late in a test" && m.facts.length === 4 && m.facts.some((x) => x[0] === "First quarter" && x[1] === "60 wpm") && m.go.href === "/practice/?mode=time&duration=30&coach=late-mistakes", "Q. the one finding names the speed and the mistakes", m && m.sub);
+  voice("Q. the one finding keeps the voice", itemsOf(m));
+  chk(JSON.stringify(results.get("fades-late").summary.findings) === '["late-mistakes"]' && results.get("fades-late").summary.fade.first === 60, "Q. its summary lists late-mistakes only");
+  /* Late mistakes with quarters that hold steady keep their own words and gain the speed as a fact. */
+  const steadyLate = coach({ ...histories.find((h) => h.name === "late-mistakes").profile, sessions: histories.find((h) => h.name === "late-mistakes").profile.sessions.map((x) => ({ ...x, q4: [57, 57, 57, 57] })) }, { now: NOW }).findings;
+  chk(steadyLate.length === 1 && steadyLate[0].id === "late-mistakes" && steadyLate[0].title === "More mistakes late in a test" && steadyLate[0].facts.length === 4 && steadyLate[0].facts[3][0] === "First to last quarter" && steadyLate[0].facts[3][1] === "57 to 57 wpm", "Q. late-mistakes with steady quarters keeps its words and adds the speed to its facts", JSON.stringify(steadyLate[0] && steadyLate[0].facts));
+  chk(results.get("late-mistakes").findings[0].facts.length === 3, "Q. without q4 late-mistakes is as it was");
+  /* Floors. */
+  chk(results.get("quarters-steady").findings.length === 0 && JSON.stringify(results.get("quarters-steady").summary.fade) === '{"first":57,"last":57}', "Q. steady quarters: no finding");
+  chk(results.get("quarters-few").findings.length === 0 && results.get("quarters-few").summary.fade === null, "Q. 7 runs with q4: no finding, no field");
+  chk(results.get("quarters-eight").findings.map((x) => x.id).join() === "fades" && results.get("quarters-eight").summary.fade.first === 60, "Q. 8 runs with q4: the finding holds");
+  chk(results.get("improver-mistakes").summary.fade === null && results.get("late-mistakes").summary.fade === null, "Q. a run from before has no q4, and a history of them has no field");
+  const base = histories.find((h) => h.name === "fades").profile;
+  const withRuns = (fn) => coach({ ...base, sessions: base.sessions.map(fn) }, { now: NOW }).findings.map((x) => x.id);
+  const edge = (last) => withRuns((x) => ({ ...x, q4: [100, 98, 96, last] }));
+  chk(edge(94).includes("fades") && !edge(95).includes("fades") && edge(0).includes("fades"), "Q. the last quarter must be 6% or more under the first", `${edge(94)} | ${edge(95)}`);
+  chk(!withRuns((x) => ({ ...x, sp: [[58, 96]] })).includes("fades"), "Q. endurance runs are left out of fades");
+  chk(!withRuns((x) => ({ ...x, ms: 29000, duration: 29 })).includes("fades") && withRuns((x) => ({ ...x, ms: 30000, duration: 30 })).includes("fades"), "Q. a run under 30 seconds is left out of fades");
+  chk(!withRuns((x) => (x.q4 && x.id.endsWith("_3") ? x : { ...x, q4: [60, 57, 55] })).includes("fades"), "Q. a q4 that is not four numbers is not read");
+  chk(!withRuns((x) => ({ ...x, q4: [60, 57, 55, 520] })).includes("fades") && !withRuns((x) => ({ ...x, q4: [60.5, 57, 55, 40] })).includes("fades"), "Q. a q4 over 500 or not whole is not read");
+  const older = coach({ ...base, sessions: base.sessions.map((x, i) => (i >= 30 ? { ...x, q4: [60, 60, 60, 60] } : x)) }, { now: NOW });
+  chk(older.summary.fade.last === 52 && older.summary.fade.first === 60, "Q. only the newest 30 runs that hold q4 are read", JSON.stringify(older.summary.fade));
+  const cpm = coach(base, { now: NOW, unit: "cpm" });
+  chk(cpm.findings[0].sub === "You start at 300 cpm and end at 260." && cpm.summary.fade.first === 300, "Q. in cpm the finding and the summary speak cpm", cpm.findings[0].sub);
+  for (const unit of UNIT_IDS) voice(`Q. ${unit}: fades keeps the voice`, coach(base, { now: NOW, unit }).findings.flatMap(itemsOf));
+  /* The summary. */
+  chk(checkSummary({ ...results.get("fades").summary, fade: { first: 60, last: 52, extra: 1 } }).fade.last === 52 && !("extra" in checkSummary({ ...results.get("fades").summary, fade: { first: 60, last: 52, extra: 1 } }).fade) && !("fade" in checkSummary({ fade: { first: "x", last: 1 } })) && !("fade" in checkSummary({ fade: [60, 52] })), "Q. checkSummary keeps the two means and nothing else of fade");
+  const rows = sentRows(askSummary(base, results.get("fades"), { now: NOW }));
+  const row = rows.find((q) => q.field === "fade");
+  chk(row && row.label === "Speed in the first and last quarter of a test" && row.value === "60 and 52 wpm", "Q. What is sent has its row", JSON.stringify(row));
+  voice("Q. its row keeps the voice", [["label", row.label]]);
+  chk(sentRows({ unit: "cpm", fade: { first: 300, last: 260 } }).find((q) => q.field === "fade").value === "300 and 260 cpm" && !sentRows({ unit: "wpm", fade: null }).some((q) => q.field === "fade"), "Q. the row speaks the unit and is left out with no field");
+  chk(checkNumbers("You start at 60 wpm and end at 52.", results.get("fades").summary, "").ok && !checkNumbers("You start at 60 wpm and end at 49.", results.get("fades").summary, "").ok, "Q. a figure from the field passes the number check, another does not");
+  const privacy = readFileSync(join(ROOT, "src/privacy.md"), "utf8");
+  chk(/the share of each kind of mistake, your speed in the first and the last quarter of a test,/.test(privacy), "Q. the privacy page's summary sentence names it");
+
+  /* The card. */
+  const run0 = { id: "s_x", at: new Date(NOW).toISOString(), mode: "time", duration: 60, wpm: 74.19, raw: 74.5, acc: 99, cons: 80, chars: 390, errors: 2, ms: 60000, eh: [200, 1, 190, 1] };
+  const item = (r, o = {}) => runCoaching(r, {}, o).find((i) => i.id === "fade");
+  const fi = item({ ...run0, q4: [60, 58, 56, 54] });
+  chk(fi && fi.name === "Late in the run" && fi.strong === "6 wpm" && fi.rest === "slower" && fi.tip === "You started at 60 wpm and ended at 54." && fi.go.label === "Test for 30 seconds" && /^\/practice\/\?mode=time&duration=30&coach=fade$/.test(fi.go.href), "Q. the card: Late in the run, 6 wpm, slower", JSON.stringify(fi));
+  chk(!item({ ...run0, q4: [60, 58, 56, 55] }) && !item({ ...run0 }) && !item({ ...run0, q4: [60, 58, 56] }) && !item({ ...run0, q4: [0, 0, 0, 0] }) && !item({ ...run0, q4: [60, 58, 56, 54.5] }) && !item({ ...run0, q4: [60, 58, 56, 600] }), "Q. under 10% down, no q4, a q4 of the wrong shape or zeros: no item");
+  chk(item({ ...run0, q4: [60, 58, 56, 54] }, { unit: "cpm" }).strong === "30 cpm" && item({ ...run0, q4: [60, 58, 56, 54] }, { unit: "cpm" }).tip === "You started at 300 cpm and ended at 270.", "Q. in cpm the item speaks cpm");
+  const four = runCoaching({ ...run0, raw: 80, eh: [200, 2, 190, 6], q4: [60, 58, 56, 50] }, {}, { runKeys: [{ k: "d", ms: 200, n: 7, missed: 1 }] });
+  chk(four.length === 3 && four.map((i) => i.id).join() === "mistakes,key,late", "Q. with a fourth item ready, still three, in the card's order", four.map((i) => i.id).join());
+  const two = runCoaching({ ...run0, raw: 80, q4: [60, 58, 56, 50] }, {}, {});
+  chk(two.map((i) => i.id).join() === "mistakes,fade", "Q. the item stands with the others", two.map((i) => i.id).join());
+  chk(item({ ...run0, mode: "lesson", q4: [60, 58, 56, 40] }) === undefined && runCoaching({ ...run0, failed: true, q4: [60, 58, 56, 40] }, {}, {}).length === 0, "Q. a lesson's run and a failed run have no item");
+  voice("Q. the card's item keeps the voice", [["name", fi.name], ["tip", fi.tip], ["go", fi.go.label], ["label", fi.strong], ["label", fi.rest]]);
+  chk(fi.name.length <= 18, "Q. its name is at most 18 characters");
+}
+
 /* ---- H. The browser half ---- */
 console.log("H. Browser");
 if (!process.env.BASE_URL) console.log("  browser half: skipped, no BASE_URL");
@@ -1354,6 +1460,28 @@ else {
     }
     }
     if (tag === "390") {
+      /* a clean run, the switch off, a lesson */
+      /* C4: a typed 30-second test saves the speed of each quarter, four whole numbers; a 10-second one saves none. */
+      for (const [seconds, want] of [[30, true], [10, false]]) {
+        const { ctx, page, errs } = await open(size, mobile);
+        await page.goto(BASE + `/practice/?mode=time&duration=${seconds}`, { waitUntil: "load" });
+        await page.waitForFunction(() => window.__tt && window.__tt.target && document.querySelector("#tt-text .tt-char"), null, { timeout: 20000 });
+        const text = await page.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+        await page.locator("#tt-text").tap().catch(() => {});
+        let n = 0;
+        for (const ch of text) {
+          await page.keyboard.type(ch);
+          await page.waitForTimeout(110);
+          if (++n % 25 === 0 && await page.evaluate(() => !document.getElementById("tt-results").hidden)) break;
+        }
+        await page.waitForSelector("#tt-results:not([hidden])", { timeout: 40000 });
+        await page.waitForTimeout(800);
+        const rec = await page.evaluate(async () => { const { getActive } = await import("/assets/js/profiles.js"); const r = getActive().sessions[0]; return r ? { q4: r.q4 === undefined ? null : r.q4, eh: r.eh || null, ms: r.ms } : null; });
+        const ok = rec && Array.isArray(rec.q4) && rec.q4.length === 4 && rec.q4.every((x) => Number.isInteger(x) && x >= 0 && x <= 500);
+        chk(want ? ok && Array.isArray(rec.eh) : rec && rec.q4 === null && Array.isArray(rec.eh), `H. a typed ${seconds}-second test ${want ? "saves a q4 of four whole numbers beside eh" : "saves no q4"}`, JSON.stringify(rec));
+        chk(errs.length === 0, `H. no error after the ${seconds}-second test`, errs.join(" | "));
+        await ctx.close();
+      }
       /* a clean run, the switch off, a lesson */
       {
         const { ctx, page } = await open(size, mobile);

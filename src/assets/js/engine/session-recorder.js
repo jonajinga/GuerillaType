@@ -344,6 +344,10 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
   if (kinds && typeof kinds === "object" && Array.isArray(kinds.eh) && kinds.eh.length === 4) {
     const whole = (n) => Math.max(0, Math.round(Number(n) || 0));
     entry.eh = kinds.eh.map(whole);
+    /* The speed of each quarter of the run, wpm (release 482): four whole
+       numbers, left out where the run was too short for them. An older
+       run has none, and every reader takes that as not known. */
+    if (Array.isArray(kinds.q4) && kinds.q4.length === 4) entry.q4 = kinds.q4.map((n) => Math.min(500, whole(n)));
     if (Array.isArray(kinds.ek) && kinds.ek.length === 7) entry.ek = kinds.ek.map(whole);
     if (Array.isArray(kinds.ex) && kinds.ex.length) entry.ex = kinds.ex.slice(0, 8).map((x) => [Math.min(5, whole(x[0])), String(x[1] || "").slice(0, 2), String(x[2] || "").slice(0, 2)]);
   }

@@ -210,9 +210,9 @@ export function makePlan(result, profile, { now, aim = "auto", log = [] } = {}) 
     else tests = make("test-60", { count: 2, href: at("mode=time&duration=60", "test-60") });
 
     /* Step 3: real text. */
-    const text = findings.find((f) => f.id === "mode-gap" || f.id === "fatigue");
+    const text = findings.find((f) => f.id === "mode-gap" || f.id === "fatigue" || f.id === "fades");
     const third = text && text.id === "mode-gap" ? make("punctuation", { finding: "mode-gap", href: at("mode=words&punctuation=1", "punctuation") })
-      : text ? make("stamina", { finding: "fatigue", href: at("endurance=1", "stamina") })
+      : text ? make("stamina", { finding: text.id, href: at("endurance=1", "stamina") })
         : make("quote", { href: at("mode=quote", "quote") });
 
     if (aim === "steadiness") {

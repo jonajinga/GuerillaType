@@ -30,7 +30,13 @@
        pressed often enough, as Stats and a progress link name it
        (stats/progress-snapshot.js, weakestKeys);
      - the daily mission on how many of the seven days, and the
-       campaign (engine/missions.js).
+       campaign (engine/missions.js);
+     - the Coach's result for the week (release 482), one line, only
+       when the Coach closed that week's plan into its log: the plan's
+       outcome in the Coach's own words (coach/words.js, lastWeekWords),
+       with a link to the Coach. The Coach closes a week when its page
+       is opened in the week after, so a week the Coach page was not
+       opened after has no such line.
 
    Its switch, Field reports, under What can reach you, is a preference
    of the profile (preferences.fieldReport, on unless turned off), as
@@ -50,7 +56,11 @@ import { mainTrack } from "./skill-summary.js";
 import { weakestKeys } from "../stats/progress-snapshot.js";
 import { modeName } from "../stats/mode-names.js";
 import { wholeAccuracy } from "../util/number-look.js";
+import { coachState } from "./coach/plan.js";
+import { lastWeekWords } from "./coach/words.js";
 
+/* What the Coach's line starts with, before the plan's result. */
+export const COACH_LABEL = "From the Coach: ";
 export const FIELD_REPORT_KIND = "field_report";
 /* As long as the Field Post keeps a dispatch (its help: "A dispatch is
    deleted after 30 days"). */
@@ -162,6 +172,9 @@ export function fieldReport(profile, monday, { speed = (w) => wpmText(w), unit =
   const c = campaignOf(ix, days[0], now);
   const missions = c.done ? "You finished the daily mission on all seven days, so the week's campaign is complete."
     : c.count ? `You finished the daily mission on ${num(c.count)} of the seven days.` : "";
+  /* The Coach's result for this week, when its log holds one. */
+  const logged = coachState(p).log.find((o) => o && o.week === days[0]);
+  const coach = logged ? { text: lastWeekWords(logged, unit).title, href: "/coach/" } : null;
   const id = `fr-${days[0]}`;
   return {
     kind: FIELD_REPORT_KIND,
@@ -174,6 +187,7 @@ export function fieldReport(profile, monday, { speed = (w) => wpmText(w), unit =
     body,
     key: weak ? { k: weak.k, acc: weak.acc } : null,
     missions,
+    coach,
     close: "This week's orders are on Missions.",
   };
 }
@@ -235,5 +249,5 @@ export function markSeen(p, reports) {
 /* The whole report as plain text, in order, for a check. */
 export function reportText(r) {
   if (!r) return "";
-  return [r.title, r.lead, ...r.body, r.key ? `One key to work on: ${r.key.k}, typed right ${r.key.acc}% of the time.` : "", r.missions, r.close].filter(Boolean).join("\n");
+  return [r.title, r.lead, ...r.body, r.key ? `One key to work on: ${r.key.k}, typed right ${r.key.acc}% of the time.` : "", r.missions, r.coach ? `${COACH_LABEL}${r.coach.text}.` : "", r.close].filter(Boolean).join("\n");
 }

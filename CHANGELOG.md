@@ -17,6 +17,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 482: Speed by quarter of a test (2026-12-13)
+
+Placeholder number, set at ship. Built on December 12 as the Coach's fourth release and brought up to the release train here; it was never merged under its first number.
+
+The fourth release of the Coach (plans/coach.md, section 9, C4; decision 3 and question 9): a run keeps the speed of each quarter of its time, and the Coach speaks of a speed that fades. Both builds, except the field report's line and the summary's field, which are in the build with accounts.
+
+- A run's record gains `q4`, four whole numbers: the net speed (wpm) of each quarter of its time. `analyseRun` works it out beside the halves (`quartersOf`, once, from the events the walk already made, nothing during typing), `errorKinds` keeps it, and `session-recorder.js` writes it beside `eh`. Left out under 20 seconds or 40 keys, and wherever `eh` is. Sync's `cleanRun` keeps `q4` only as four whole numbers from 0 to 500 (`runQ4`, engine/error-kinds.js); an older run has none and every reader takes that as not known.
+- `fades` (engine/coach/findings.js), placed after `late-mistakes` in `FINDING_IDS`, weight 0.66: over the newest 30 counted runs of 30 seconds or more that hold `q4` (endurance runs left out), at least 8 of them, the last quarter's mean is 6% or more under the first's. Its practice is the stamina step (the plan's third step, as for `fatigue`). When late mistakes also hold, `late-mistakes` speaks of both (its title and sub change) and `fades` stays quiet; with `q4` but no fall, `late-mistakes` gains the speed as a fourth fact.
+- The summary gains `fade: { first, last }` (the two means, in the person's unit, null under 8 runs); What is sent has its row; the privacy page's summary sentence names it.
+- The results card's Coaching gains "Late in the run" (the run's own last quarter 10% or more under its first), still at most three items.
+- The field report (accounts): one line, "From the Coach: " and the Coach's own words for that week's result (`lastWeekWords`), linked to /coach/, when the Coach's log holds the week. It shows only in the Field Post, which only the signed-in person sees, from their own profile; nothing is sent.
+- Entry 482 in What's new.
+
 ## Release 481: A plan step counts only its own practice (2026-12-12)
 
 Placeholder number, set at ship.

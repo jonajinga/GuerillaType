@@ -165,6 +165,7 @@ export function sentRows(summary) {
     add("mistakes", "Kinds of mistake", list(sh), sh);
     if (has(s.mistakes.late)) add("mistakes", "Late mistakes against early", `${n(s.mistakes.late)} times`);
   }
+  if (isObj(s.fade) && has(s.fade.first) && has(s.fade.last)) add("fade", "Speed in the first and last quarter of a test", `${n(s.fade.first)} and ${n(s.fade.last)} ${u}`);
   if (Array.isArray(s.pauses) && s.pauses.length) add("pauses", "Keys you pause before", list(s.pauses), s.pauses);
   if (isObj(s.lessons)) add("lessons", "Lessons", `${n(s.lessons.passed)} passed, stage ${n(s.lessons.stage)}, ${n(s.lessons.reviewDue)} to review`);
   if (isObj(s.letters) && s.letters.open > 0) add("letters", "Letters open in letter practice", n(s.letters.open));

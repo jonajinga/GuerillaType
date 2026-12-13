@@ -299,6 +299,20 @@ describe("no raw text reaches the model", () => {
     expect(modelCalls[0]!.raw).toMatch(/\\"last\\":\{\\"wpm\\":56,\\"acc\\":94.2,\\"secs\\":60,\\"mode\\":\\"time\\",\\"days\\":1\}/);
   });
 
+  it("takes the speed of the first and last quarter of a test (fade), and drops it when it is not two numbers", async () => {
+    const r = await coach(Q, { summary: { ...SUMMARY, fade: { first: 58.04, last: 52, extra: "ZEBRAQUARTZ" } } });
+    expect(r.status).toBe(200);
+    const sent = modelCalls[0]!.raw;
+    expect(sent).toMatch(/\\"fade\\":\{\\"first\\":58,\\"last\\":52\}/);
+    expect(sent).not.toMatch(/ZEBRAQUARTZ|\\"extra\\"/);
+    expect(readSummary({ ...SUMMARY, fade: { first: 58, last: 52 } })).toHaveProperty("fade", { first: 58, last: 52 });
+    expect(readSummary({ ...SUMMARY, fade: null })).toHaveProperty("fade", null);
+    for (const fade of [{ first: "ZEBRAQUARTZ", last: 52 }, [58, 52], "58 52", 58, { first: 58, last: { x: 1 } }]) {
+      expect(readSummary({ ...SUMMARY, fade })).not.toHaveProperty("fade");
+    }
+    expect(new TextEncoder().encode(JSON.stringify(readSummary({ ...SUMMARY, fade: { first: 58, last: 52 } }))).length).toBeLessThanOrEqual(2048);
+  });
+
   it("a plan that is not an object, or holds a long string, is dropped or refused, never passed on", () => {
     expect(readSummary({ ...SUMMARY, plan: "ZEBRAQUARTZ" })).not.toHaveProperty("plan");
     expect(readSummary({ ...SUMMARY, plan: ["x"] })).not.toHaveProperty("plan");

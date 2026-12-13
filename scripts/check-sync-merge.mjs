@@ -1637,3 +1637,31 @@ test("C2 a damaged plan or log entry from another device is left out", () => {
   assert.equal(a.p.coach.plan, null);
   eq(a.p.coach.log.map((e) => e.week), ["2026-12-07"]);
 });
+
+/* ---------------- C4: the speed of each quarter of a run ---------------- */
+
+test("C4 a run's speed by quarter travels whole, and an older run has none", () => {
+  const a = type(device("devA"), { day: "2026-03-01" });
+  const b = type(device("devB"), { day: "2026-03-02" });
+  a.p.sessions[0].q4 = [58, 57, 55, 52];
+  const got = catchUp(b, [upload(a)]);
+  eq(got.p.sessions.find((r) => r.id === a.p.sessions[0].id).q4, [58, 57, 55, 52]);
+  assert.ok(!("q4" in got.p.sessions.find((r) => r.id === b.p.sessions[0].id)), "a run without it is left as it was");
+});
+
+test("C4 a q4 that is not four whole numbers from 0 to 500 is left off the run, and the run stays", () => {
+  const a = type(device("devA"), { day: "2026-03-01" });
+  const bad = [[1, 2, 3], [1, 2, 3, 4, 5], [1.5, 2, 3, 4], [-1, 2, 3, 4], [1, 2, 3, 501], [1, 2, 3, NaN], ["1", 2, 3, 4], "58", { 0: 1 }, null];
+  for (const q4 of bad) {
+    const b = type(device("devB"), { day: "2026-03-02" });
+    const id = b.p.sessions[0].id;
+    b.p.sessions[0].q4 = q4;
+    const got = catchUp(a, [clone({ ...upload(b), sessions: b.p.sessions })]);
+    const run = got.p.sessions.find((r) => r.id === id);
+    assert.ok(run, `the run with q4 ${JSON.stringify(q4)} stays`);
+    assert.ok(!("q4" in run), `q4 ${JSON.stringify(q4)} is dropped`);
+  }
+  const edge = type(device("devC"), { day: "2026-03-03" });
+  edge.p.sessions[0].q4 = [0, 500, 0, 500];
+  eq(catchUp(device("devD"), [{ ...upload(edge), sessions: edge.p.sessions }]).p.sessions[0].q4, [0, 500, 0, 500]);
+});
