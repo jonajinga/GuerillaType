@@ -336,4 +336,8 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
    right of the title's line, beside nothing it searched). */
 @media (min-width:1024px){
   .section-page[data-section-page="you"] > .ev-find{margin-inline:auto}
+  /* With who you are shown, the page's title "You" says it twice, so on a
+     wide screen it is kept for screen readers only, and every group stays
+     in view at 1440 by 900 (check-menu-coverage, J). */
+  .section-page[data-section-page="you"]:has(> .you-head:not([hidden])) > .ap-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 }

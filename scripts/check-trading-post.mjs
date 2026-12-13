@@ -428,7 +428,8 @@ if (B && built && API) {
       await p.click("#trading-new-open");
       await p.waitForSelector("#trading-new[open]");
       const opts = await p.$$eval("#trading-new-item option", (os) => os.map((o) => `${o.value}${o.disabled ? " (wait)" : ""}`));
-      chk(opts.includes("face-paint-olive (wait)") && opts.includes("frame-rope"), "an item just received waits its cooldown", JSON.stringify(opts));
+      /* No wait on gear just received (the owner, December 13, 2026). */
+      chk(opts.includes("face-paint-olive") && opts.includes("frame-rope") && !opts.some((o) => o.endsWith("(wait)")), "an item just received can be listed at once", JSON.stringify(opts));
       chk(await p.isChecked('#trading-new-form input[value="everyone"]'), "Everyone is the default");
       await p.selectOption("#trading-new-item", "frame-rope");
       await p.check('#trading-new-form input[value="friends"]');

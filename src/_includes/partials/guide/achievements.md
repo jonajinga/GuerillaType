@@ -28,7 +28,7 @@ Open [Stats](/stats/) and then **Achievements**. The page shows:
 
 1. How many you have earned, as a number with a bar.
 2. **Next up**, the three goals you are nearest, each with a bar.
-3. **Families**, a row for each family, closed until you open it.
+3. **Achievement families**, a row for each family, closed until you open it.
 4. **Ribbons**, once you hold one.
 {% if site.accounts.enabled %}5. **Together**, once you have earned something with a friend. See [Achievements together](/guide/achievements-together/).
 {% endif %}
