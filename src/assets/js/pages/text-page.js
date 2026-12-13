@@ -166,7 +166,7 @@ function buildRows(it, inf, chapters, t) {
 
 function rowHtml(r) {
   return `<li><a class="tp-row${r.current ? " is-current" : ""}" href="${r.href}"${r.current ? ' aria-current="true"' : ""}>`
-    + `<span class="tp-row__n">${nf.format(r.n)}</span><span class="tp-row__name">${htmlEscape(r.label)}</span><span class="tp-row__side">${r.side}</span></a></li>`;
+    + `<span class="tp-row__n">${nf.format(r.n)}</span><span class="tp-row__name" dir="auto">${htmlEscape(r.label)}</span><span class="tp-row__side">${r.side}</span></a></li>`;
 }
 
 function paintRows({ focusFrom = -1 } = {}) {

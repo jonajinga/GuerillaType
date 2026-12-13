@@ -45,7 +45,7 @@ import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a1
 import { createSpeaker, speechPrefs, levelFor, guessLang } from "../a11y/speech.js";
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
-import { dirForList } from "../engine/text-direction.js";
+import { dirForList, dirOfText } from "../engine/text-direction.js";
 import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/piece-target.js";
 import { kindOf as ownKindOf, typedChapters, indentsOf } from "../engine/text-kind.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, customBookSlug, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf, isShortBookSlug, isEbBookSlug } from "../engine/book-structure.js";
@@ -1095,6 +1095,7 @@ async function ownWayText() {
     state._timeLimitSec = 0;
     if (!held) return "This text was typed once and is not kept. Add the file again under Add a text.";
     state._customTitle = held.title;
+    state._ownKind = held.kind || null;
     return held.blocks.length > 1 ? held.blocks : held.blocks[0];
   }
   const item = customText.getSaved(state.customId);
@@ -1102,6 +1103,7 @@ async function ownWayText() {
   state._customTitle = item.title;
   state._customMeta = null;
   state._timeLimitSec = 0;
+  state._ownKind = ownKindOf(item);
   if (ownWay() === "hard") {
     const words = hardWords(getActive(), item.id).slice(0, HARD_WORDS_DRILL).map((w) => w.word);
     if (!words.length) return "No hard words in this text yet. Miss a few words in it and they are listed here.";
@@ -2797,6 +2799,8 @@ async function buildText() {
     return "Slow but steady wins the race.";
   }
   if (state.mode === "custom") {
+    /* Its kind, where it is known below (code is always drawn left to right). */
+    state._ownKind = null;
     // The bodies live in IndexedDB now (custom-store.js) -- reading
     // localStorage directly here would see the index record only and
     // report every imported book as empty.
@@ -2824,6 +2828,7 @@ async function buildText() {
     // author/year/source above the typing surface.
     state._customTitle = item.title;
     state._customMeta = item.meta || null;
+    state._ownKind = ownKindOf(item);
     /* A word test built from this text (repeat / random / shuffle, with
        a limit and an optional filter; see buildPlayText). Returned
        before anything below so it is not a read of the text: it moves no
@@ -3879,8 +3884,15 @@ function startEngine(target) {
      right to left). The progress line under the text fills the same
      way, from the right; take it out of this list to have it fill from
      the left like the rest of the page. */
-  const rtl = dirForList(listLang() ? (state.mode === "letters" ? lettersListId() : state.language) : "") === "rtl";
-  for (const el of [textEl, document.querySelector(".tt-progress")]) {
+  /* A person's own text (a chapter or page read, a part, a passage, Hard
+     words, the word test, a lesson made from a text, Type once) takes
+     its direction from its own words, a paragraph at a time (the
+     renderer's autoDir); the progress line follows the text as a whole. */
+  const ownDir = (state.mode === "custom" || (state.mode === "book" && !!state.bookSlug && isCustomBook(state.bookSlug))) && state._ownKind !== "code";
+  const rtl = ownDir
+    ? dirOfText(Array.isArray(target) ? target.join(" ") : target) === "rtl"
+    : dirForList(listLang() ? (state.mode === "letters" ? lettersListId() : state.language) : "") === "rtl";
+  for (const el of ownDir ? [document.querySelector(".tt-progress")] : [textEl, document.querySelector(".tt-progress")]) {
     if (!el) continue;
     if (rtl) el.setAttribute("dir", "rtl");
     else el.removeAttribute("dir");
@@ -3903,6 +3915,7 @@ function startEngine(target) {
     /* A library text takes the plain letter for an accented one; so do a
        passage and Hard words of a text of your own (release 11c). */
     plainLetters: LIBRARY_MODES.has(state.mode) || !!ownWay(),
+    autoDir: ownDir,
     durationSec: state.duration,
     words: state.words,
     freedom: rc.freedom,
@@ -5815,7 +5828,7 @@ function bookTitleHtml() {
   const L = linksNow();
   const title = state._bookTitle || "";
   if (shortKind() === "selftalk" && state._short && title === state._short.writer) return authorLinksHtml(L, title);
-  return `<cite class="work">${htmlEscape(title)}</cite>`;
+  return `<cite class="work" dir="auto">${htmlEscape(title)}</cite>`;
 }
 function bookAuthorHtml() {
   const L = linksNow();

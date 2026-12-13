@@ -456,7 +456,7 @@ export function mountHighlights(opts) {
   dlg.innerHTML = `<div class="info-modal__head"><h2 class="info-modal__title" id="hl-note-title-${uid}">Note</h2><button type="button" class="info-modal__close" aria-label="Close" data-close>${icon("x")}</button></div>`
     + `<div class="info-modal__body"><blockquote class="hl-note-dialog__quote" data-quote></blockquote>`
     + `<div class="hl-note-dialog__view note-md" data-note-view hidden></div>`
-    + `<div class="field" data-edit><label class="info-modal__label" for="hl-note-text-${uid}">Your note</label><textarea id="hl-note-text-${uid}" class="hl-note-dialog__text" rows="7" aria-describedby="hl-note-help-${uid}"></textarea><p class="field__hint" id="hl-note-help-${uid}">Markdown works: **bold**, *italic*, lists, &gt; quotes and links.</p></div>`
+    + `<div class="field" data-edit><label class="info-modal__label" for="hl-note-text-${uid}">Your note</label><textarea id="hl-note-text-${uid}" class="hl-note-dialog__text" dir="auto" rows="7" aria-describedby="hl-note-help-${uid}"></textarea><p class="field__hint" id="hl-note-help-${uid}">Markdown works: **bold**, *italic*, lists, &gt; quotes and links.</p></div>`
     + `<div class="hl-note-dialog__preview note-md" data-preview hidden aria-live="polite"></div>`
     + `<div class="info-modal__actions"><button type="button" class="btn btn--small" data-preview-btn aria-pressed="false">Preview</button><button type="button" class="btn btn--small" data-edit-btn hidden>Edit</button><span class="hl-note-dialog__gap"></span><button type="button" class="btn" data-cancel>Cancel</button><button type="button" class="btn btn--primary" data-save>Save note</button></div></div>`;
   document.body.appendChild(dlg);
