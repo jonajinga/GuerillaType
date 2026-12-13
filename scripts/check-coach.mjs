@@ -1259,7 +1259,7 @@ else {
       await page.waitForTimeout(600);
       const foreign = reqs.filter((u) => /^https?:/.test(u) && new URL(u).host !== new URL(BASE).host && !SKIPPED_HOSTS.includes(new URL(u).host));
       const st = await page.evaluate(() => ({ line: document.querySelector(".ap-empty__line").textContent, shown: !document.getElementById("coach-empty").hidden, n: document.querySelectorAll(".coach-finding").length, btns: [...document.querySelectorAll("#coach-empty .btn")].map((b) => b.getAttribute("href")) }));
-      chk(st.shown && st.line === "The coach reads your runs. It needs 10 to say anything true." && st.n === 0 && st.btns.join() === "/", `H. ${tag}: a new visitor sees the empty line, one button and no finding`, JSON.stringify(st));
+      chk(st.shown && st.line === "The coach needs 10 runs before it can tell you what to practice." && st.n === 0 && st.btns.join() === "/", `H. ${tag}: a new visitor sees the empty line, one button and no finding`, JSON.stringify(st));
       chk(foreign.length === 0, `H. ${tag}: the Coach makes no request to another host`, foreign.join(" "));
       const g = await geometry(page, "main");
       chk(!g.hs && !g.small.length && !g.clipped.length, `H. ${tag}: the empty page has no sideways scroll, no small control, nothing cut`, JSON.stringify(g));
