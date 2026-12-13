@@ -789,7 +789,7 @@ await ctx.close();
 console.log("\n## G. Private");
 ({ ctx, p } = await open(1366));
 {
-  await pasteIn(p, "function zanzibarSecret(x) {\n  return x * 1717;\n}\n");
+  await pasteIn(p, "function zanzibarSecret(x) {\n  return x * qx1717;\n}\n");
   await pickKind(p, "verse");
   await pickKind(p, "code");
   await p.fill("#paste-title", "Zanzibar secret title");
@@ -800,7 +800,10 @@ console.log("\n## G. Private");
   await typeTarget(p, { delay: 4, upTo: 12 });
   await openText(p, B, id);
   await p.waitForTimeout(600);
-  const leaks = p.sent.filter((r) => /zanzibar|1717/i.test(decodeURIComponent(r.url) + " " + r.body));
+  /* The marker is qx1717, not a bare number: the build stamps every asset
+     address with ?v=<time>, and a bare 1717 matched that stamp in every
+     request (749 of them on December 13, 2026), not a word of the text. */
+  const leaks = p.sent.filter((r) => /zanzibar|qx1717/i.test(decodeURIComponent(r.url) + " " + r.body));
   eq(leaks.length, 0, "G. no request carries a word of the text or its title", JSON.stringify(leaks.slice(0, 2)));
   chk(await p.evaluate(() => !/zanzibar/i.test(document.title)), "G. the tab's title carries none");
 }
