@@ -3179,7 +3179,7 @@ async function buildText() {
       try {
         words = recipe.list === "lang" ? await drillWords(lay) : recipe.list ? await loadWordlist(recipe.list) : [];
       } catch (e) { console.warn("[drill] list", recipe.list, e); }
-      const text = generatedDrillText(state.drillId, { layout: lay, words, model, picker: (n) => buildPicker(words, model).next(n) });
+      const text = generatedDrillText(state.drillId, { layout: lay, words, model, picker: (n) => buildPicker(words, model).next(n), keys: params.get("keys") || "" });
       if (lay !== "numpad") {
         const missing = untypeable(text, lay, keyCellFor);
         if (missing.length) {

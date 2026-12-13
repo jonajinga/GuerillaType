@@ -155,7 +155,11 @@ export function makePlan(result, profile, { now, aim = "auto", log = [] } = {}) 
   };
   const keysStep = (f) => {
     const keys = keyList(f);
-    return make("drill-keys", { finding: f.id, keys, href: at("drill=you-keys", "drill-keys"), measure: { id: "keys-acc", value: f.measure ? f.measure.value : null, keys } });
+    /* The keys themselves go with the drill, so it types those keys,
+       symbols and capitals included, not only common words (the owner's
+       report of December 13, 2026: "Drill ), D, and :" typed plain words). */
+    const one = keys.filter((k) => Array.from(k).length === 1).join("");
+    return make("drill-keys", { finding: f.id, keys, href: at(`drill=you-keys${one ? `&keys=${encodeURIComponent(one)}` : ""}`, "drill-keys"), measure: { id: "keys-acc", value: f.measure ? f.measure.value : null, keys } });
   };
   const drillFor = (f) => {
     switch (f.id) {

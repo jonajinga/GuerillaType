@@ -304,7 +304,7 @@ for (const unit of UNIT_IDS) {
 /* ---- D. Links ---- */
 console.log("D. Links");
 const GO = [
-  /^\/practice\/\?drill=you-(keys|pairs)$/,
+  /^\/practice\/\?drill=you-(keys(&keys=[^&\s]{1,60})?|pairs)$/,
   /^\/practice\/\?practice=confusions&pairs=\p{L}\p{L}(,\p{L}\p{L}){0,2}$/u,
   /^\/practice\/\?practice=slow$/,
   /^\/practice\/\?mode=time&duration=(30|60)&coach=[a-z-]+$/,
@@ -379,7 +379,7 @@ console.log("F. runCoaching");
   chk(runCoaching({ ...run, raw: 75.4 }, {}, {}).every((i) => i.id !== "mistakes"), "F. a gap under 3 gives no Mistakes item");
   const keys = [{ k: "d", ms: 200, n: 7, missed: 1 }, { k: "a", ms: 150, n: 9, missed: 1 }, { k: "z", ms: 400, n: 3, missed: 2 }, { k: "b", ms: 180, n: 8, missed: 1 }, { k: "c", ms: 170, n: 6, missed: 1 }];
   const key = runCoaching(run, {}, { runKeys: keys }).find((i) => i.id === "key");
-  chk(key && key.strong === "d" && key.rest === "1/7" && key.go.label === "Drill d, b, and c" && key.go.href === "/practice/?drill=you-keys" && key.name === "Most missed key", "F. the key item: the most missed, then the slowest; z under 5 presses is left out", JSON.stringify(key));
+  chk(key && key.strong === "d" && key.rest === "1/7" && key.go.label === "Drill d, b, and c" && key.go.href === "/practice/?drill=you-keys&keys=dbc" && key.name === "Most missed key", "F. the key item: the most missed, then the slowest; z under 5 presses is left out", JSON.stringify(key));
   const late = runCoaching({ ...run, eh: [200, 2, 190, 6] }, {}, {}).find((i) => i.id === "late");
   chk(late && late.name === "Second half" && late.strong === "6/8" && late.rest === "mistakes late" && late.tip === "6 of your 8 mistakes came in the second half.", "F. the late item: 6/8 mistakes late", JSON.stringify(late));
   chk(!runCoaching({ ...run, eh: [200, 3, 190, 4] }, {}, {}).some((i) => i.id === "late"), "F. a late ratio under 1.5 gives no Second half item");
@@ -425,7 +425,7 @@ chk(true, "G. the same profile and clock give the same answer, twice, for every 
 console.log("I. Plans");
 const planOf = (name, opts = {}) => { const h = histories.find((x) => x.name === name); return makePlan(opts.aim ? coach(h.profile, { now: NOW, aim: opts.aim }) : results.get(name), h.profile, { now: NOW, ...opts }); };
 const PLAN_GO = [
-  /^\/practice\/\?drill=you-(keys|pairs)&coach=[a-z0-9-]+$/,
+  /^\/practice\/\?drill=you-(keys(&keys=[^&\s]{1,60})?|pairs)&coach=[a-z0-9-]+$/,
   /^\/practice\/\?practice=confusions&pairs=\p{L}\p{L}(,\p{L}\p{L}){0,2}&coach=[a-z0-9-]+$/u,
   /^\/practice\/\?practice=slow&coach=[a-z0-9-]+$/,
   /^\/practice\/\?mode=time&duration=(30|60)&coach=[a-z0-9-]+$/,
@@ -471,7 +471,7 @@ chk(new Set([...plans.values()].filter(Boolean).flatMap((p) => p.steps.map((s) =
 {
   const imp = plans.get("improver-mistakes");
   const [d, tst, q] = imp.steps;
-  chk(d.label === "Drill y, b, and p" && d.value === "3 minutes" && d.finding === "weak-keys" && d.href === "/practice/?drill=you-keys&coach=drill-keys" && d.count === 1 && d.measure.id === "keys-acc" && d.measure.keys.join() === "y,b,p", "I. improver: Drill y, b, and p, 3 minutes, keys-acc on y, b, p", JSON.stringify(d));
+  chk(d.label === "Drill y, b, and p" && d.value === "3 minutes" && d.finding === "weak-keys" && d.href === "/practice/?drill=you-keys&keys=ybp&coach=drill-keys" && d.count === 1 && d.measure.id === "keys-acc" && d.measure.keys.join() === "y,b,p", "I. improver: Drill y, b, and p, 3 minutes, keys-acc on y, b, p", JSON.stringify(d));
   chk(tst.label === "Two 60-second tests at 96% or better" && tst.count === 2 && tst.aim && tst.aim.acc === 96 && tst.finding === "mistakes-cost" && tst.measure.id === "acc" && tst.measure.value === 93.8 && tst.href === "/practice/?mode=time&duration=60&coach=test-accuracy", "I. improver: Two 60-second tests at 96% or better, aim 96, measure acc 93.8", JSON.stringify(tst));
   chk(q.label === "One quote" && q.href === "/practice/?mode=quote&coach=quote" && q.count === 1 && q.measure.id === "speed" && q.measure.value === 54, "I. improver: One quote, measure speed 54", JSON.stringify(q));
   const keyStep = results.get("improver-mistakes").findings.find((f) => f.id === "weak-keys");
@@ -894,7 +894,7 @@ console.log("N. Ask the coach");
   /* Practice buttons */
   const links = practiceLinks(["drill-keys", "ZEBRA", "test-accuracy", "drill-keys", "../evil", "mix-ups", "quote", "stamina"], view, { now: NOW, unit: "wpm" });
   chk(links.length === 3 && links.map((l) => l.id).join() === "drill-keys,test-accuracy,mix-ups", "N. the buttons keep the order, drop ids outside PRACTICE_IDS and repeats, and stop at three", links.map((l) => l.id).join());
-  const FORMS = [/^\/practice\/\?drill=you-(keys|pairs)$/, /^\/practice\/\?practice=confusions&pairs=\p{L}\p{L}(,\p{L}\p{L}){0,2}$/u, /^\/practice\/\?practice=slow$/, /^\/practice\/\?mode=time&duration=(30|60)$/, /^\/practice\/\?mode=words&punctuation=1$/, /^\/practice\/\?lesson=\d+$/, /^\/practice\/\?review=\d+$/, /^\/practice\/\?mode=letters$/, /^\/practice\/\?mode=adaptive$/, /^\/practice\/\?mode=quote$/, /^\/practice\/\?endurance=1$/];
+  const FORMS = [/^\/practice\/\?drill=you-(keys(&keys=[^&\s]{1,60})?|pairs)$/, /^\/practice\/\?practice=confusions&pairs=\p{L}\p{L}(,\p{L}\p{L}){0,2}$/u, /^\/practice\/\?practice=slow$/, /^\/practice\/\?mode=time&duration=(30|60)$/, /^\/practice\/\?mode=words&punctuation=1$/, /^\/practice\/\?lesson=\d+$/, /^\/practice\/\?review=\d+$/, /^\/practice\/\?mode=letters$/, /^\/practice\/\?mode=adaptive$/, /^\/practice\/\?mode=quote$/, /^\/practice\/\?endurance=1$/];
   const every = [];
   for (const x of histories) {
     const r = results.get(x.name);
