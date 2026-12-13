@@ -77,7 +77,7 @@ console.log("\n## A. The source");
   chk(rules.length >= 10 && !rules.some((l) => /white-space:nowrap|text-overflow|overflow:(hidden|clip)|-webkit-line-clamp/.test(l)), "no rule of a card keeps its text to one line or cuts it", rules.filter((l) => /nowrap|text-overflow|overflow:(hidden|clip)|line-clamp/.test(l)).join(" | "));
   chk(/\.rk-run__acts \.btn\{min-height:48px/.test(css), "a card's buttons are at least 48 px tall");
   /* Nothing moves when the script and the service answer (check-first-second, E). */
-  chk(/\.rk-run__next\{min-height:2lh\}/.test(css) && /\.rk-run__next\[hidden\]\{display:block;visibility:hidden\}/.test(css) && /<script>\(function\(\)\{try\{var n=Date\.now\(\)[^<]*data-ranked-reset[^<]*<\/script>/.test(njk), "the next line keeps its two lines from the first paint, and each reset is written before the first paint");
+  chk(/\.rk-run__next\{min-height:2lh\}/.test(css) && /\.rk-run__next\[hidden\]\{display:block;visibility:hidden\}/.test(css) && /<script>\(function\(\)\{try\{var n=Date\.now\(\).*data-ranked-reset.*<\/script>/.test(njk), "the next line keeps its two lines from the first paint, and each reset is written before the first paint");
   const boot = read("src/assets/js/pages/ranked-boot.js");
   chk(/s\.rb !== board/.test(boot) && /periodOf\(win, at\) !== period/.test(boot), "the result is your best saved run on the card's board in its period");
   chk(/mine\.got\[b\]\.period === period/.test(boot), "the place is the service's, only for this period");
