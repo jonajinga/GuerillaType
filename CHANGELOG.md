@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 502: Dictation for your texts (2026-12-13)
+## Release 505: Dictation for your texts (2026-12-13)
 
 Placeholder number (order 530); the coordinator renumbers. Finding 33 of plans/your-texts.md and TODO.md item 26: Dictation left a person's own texts out because a voice cannot say a line break. Now each line of verse or a list is its own spoken part, and the break is neither said nor typed. No change to workers/api or functions/. No calm ceiling was edited, raised or written (`git status --short scripts/lib/calm` is empty).
 
@@ -43,7 +43,7 @@ Placeholder number (order 529); the coordinator renumbers. Finding 30 of plans/y
 - Measured: see the report of this release (the mixed Hebrew line: the cursor on all 76 characters as typed).
 - Known, and left: inside a mixed line, a run of words of the other side is one inline of its own, so the hide-ahead and read-ahead modifiers, whose styles pick the next word by its position, were not tested there; a comma after a Latin word in a Hebrew line stays on the word's right; the missed-words tooltip and highlight notes are laid out by the browser.
 
-## Release 499: Send a text as a file (2026-12-13)
+## Release 500: Send a text as a file (2026-12-13)
 
 Placeholder number (order 527); the coordinator renumbers. The owner decided that a text may be sent only as a file the person saves and passes on, so the site never stores a text for others and never serves one by link: there is no "Copy a link" for a text (the plan's Send a text, section "Send a text", is changed to match). No change to workers/api or functions/. No calm ceiling was raised or written.
 

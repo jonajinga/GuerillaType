@@ -22,7 +22,7 @@
         says so and shows the text.
      G. Where the browser will not speak before a key, the first key
         starts the voice and is not typed.
-     H. Your texts (release 502): what is read of a text of yours, a few
+     H. Your texts (release 505): what is read of a text of yours, a few
         sentences of prose or a few lines of verse or a list, from the
         first paragraph not yet typed, with no chapter title and no line
         break said or typed; typing it ends the run with no mistake; the
@@ -49,7 +49,7 @@ const chk = (ok, n, x = "") => {
   ok ? pass++ : fail++;
 };
 
-console.log("\n## A2. What is read of a text of yours (release 502)");
+console.log("\n## A2. What is read of a text of yours (release 505)");
 {
   const para = (t) => ({ id: "p", text: t });
   const one = (texts) => [{ title: "Meridian Prelude", paragraphs: texts.map(para) }];
@@ -339,7 +339,7 @@ if (B) {
     await ctx.close();
   }
 
-  console.log("\n## H. Your texts (release 502)");
+  console.log("\n## H. Your texts (release 505)");
   {
     const para = (i) => `Quokka ${i} sat on a flat rock by the sea. It watched the tide turn ${i} times.`;
     const PROSE = { id: "c_prose", title: "Quokka Prose", chapters: [{ title: "Meridian Prelude", paragraphs: Array.from({ length: 9 }, (_, i) => para(i)) }] };

@@ -1071,7 +1071,7 @@ const bookPage = params.get("page") != null ? parseInt(params.get("page"), 10) :
 const customChapterListUrl = () => textUrl(customBookId(state.bookSlug));
 
 /* Ways to type a text of your own that are not reading it (release 491):
-   a passage, "p", and Hard words, "h"; and a dictation, "d" (release 502,
+   a passage, "p", and Hard words, "h"; and a dictation, "d" (release 505,
    with ?dictation=1). The address names the text by its id and the way,
    nothing of its words. Null for anything else. */
 function ownWay() {

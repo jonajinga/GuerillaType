@@ -138,7 +138,7 @@ export const HARD_WORDS_DRILL = 20;
 export const PASSAGE_SECONDS = 60;
 export const PASSAGE_CHARS = 2000;
 /* How much of a text of one's own a dictation reads and has typed
-   (release 502): up to this many characters, in whole sentences or whole
+   (release 505): up to this many characters, in whole sentences or whole
    lines, as long as a long quote (engine/quotes.js, under 400 characters).
    A listening run is slower than a copying one, so it is a fifth of a
    passage. */

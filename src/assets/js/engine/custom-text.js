@@ -1699,7 +1699,7 @@ export function passageText(chapters, from, chars) {
   return text.length > chars ? clipToSentence(text, chars) : text;
 }
 
-/* What a dictation of a text reads and has typed (release 502), from the
+/* What a dictation of a text reads and has typed (release 505), from the
    paragraph at `from` (an index over every paragraph, as passageText
    counts), by the text's kind. Prose is one string cut at sentence ends,
    as passageText cuts a passage, up to `chars`. Verse and a list are an

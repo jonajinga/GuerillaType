@@ -22,7 +22,7 @@
            not matter (the engine's two assists), since a voice says
            neither. Such a run is "assisted" and keeps bests of its own
            (engine/test-rules.js).
-   LINES   A text of lines (verse, a list; release 502) is read a line at
+   LINES   A text of lines (verse, a list; release 505) is read a line at
            a time: a voice cannot say a line break, so the break is
            neither said nor typed, and each line is its own part. The page
            passes o.lines, and the engine's paragraphs say where each ends.
@@ -45,7 +45,7 @@ const PAUSES = /[,;:.!?…—]["'”’)\]]?$/;
 /* The parts of a text, as [start, end) spans over its characters.
    `chars` is the engine's array (one entry per place); `by` is
    "sentence", "words" or "word". `ends`, for a text of lines (verse, a
-   list; release 502), is the set of places of the spaces that stand where
+   list; release 505), is the set of places of the spaces that stand where
    a line ended: a part never runs past one, and a sentence at a time is a
    line at a time. */
 export function parts(chars, by = "sentence", ends = null) {

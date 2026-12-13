@@ -33,7 +33,7 @@
         carries a word of it or its title.
      H. 390 and 1440 px: nothing cut off or sideways, every control at
         least 44 px.
-     I. Dictation (release 502): a row after Hard words on the page of a
+     I. Dictation (release 505): a row after Hard words on the page of a
         prose, verse and list text and none on a code text's; it opens
         /dictation/#text-<id> with the text named in the Text row, with
         a sentence for a text that is gone, removed or code, and Start
@@ -772,7 +772,7 @@ for (const width of want("H") ? [390, 1440] : []) {
   await ctx.close();
 }
 
-// ══ I: Dictation (release 502) ═══════════════════════════════════
+// ══ I: Dictation (release 505) ═══════════════════════════════════
 for (const width of want("I") ? [1440, 390] : []) {
   console.log(`\n## I. Dictation, the row and the page it opens, ${width} px`);
   ({ ctx, p } = await open(width));

@@ -1,7 +1,7 @@
 ---
-release: 502
+release: 505
 date: 2026-12-13
-order: 530
+order: 533
 title: "Dictation for your texts"
 labels: [your-texts, accessibility]
 ---

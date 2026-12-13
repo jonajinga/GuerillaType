@@ -209,7 +209,7 @@ function drawWays(it, inf) {
     sub.textContent = "Miss a few words and they are listed here.";
   }
 
-  /* Dictation (release 502) is offered for prose, verse and a list, not for
+  /* Dictation (release 505) is offered for prose, verse and a list, not for
      code: a voice cannot say code. The text rides after the # of the
      dictation page, so no server sees it. */
   const dict = $("tp-way-dictation");
