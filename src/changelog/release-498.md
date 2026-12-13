@@ -1,7 +1,7 @@
 ---
-release: 482
+release: 498
 date: 2026-12-13
-order: 510
+order: 526
 title: "Speed by quarter of a test"
 labels: [stats, lessons]
 ---

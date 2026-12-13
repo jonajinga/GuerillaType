@@ -70,7 +70,7 @@ export function runCoaching(run, profile, { now, layout, unit = "wpm", runKeys =
       items.push({ id: "late", name: w.name, strong: w.strong, rest: w.rest, tip: w.tip, go: { label: w.go, href: at("mode=time&duration=30&coach=late") } });
     }
   }
-  /* The speed of each quarter, when this run holds it (release 482). */
+  /* The speed of each quarter, when this run holds it (release 498). */
   const q4 = runQ4(run);
   if (q4 && q4[0] > 0 && (q4[0] - q4[3]) / q4[0] >= RUN_FADE && Number(W.gapFig(q4[0], q4[3], unit)) >= 1) {
     const w = W.runFade({ first: q4[0], last: q4[3], unit });

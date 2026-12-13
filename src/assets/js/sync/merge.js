@@ -1499,7 +1499,7 @@ function foldSocial(P, L, remotes, resets) {
   }
 }
 
-/* A run from another device, cleaned (release 482): `q4`, the speed of
+/* A run from another device, cleaned (release 498): `q4`, the speed of
    each quarter of the run, stays only as an array of four whole numbers
    from 0 to 500 (engine/error-kinds.js, runQ4); anything else is left
    off, and the run is read as not knowing it, like a run from before. */

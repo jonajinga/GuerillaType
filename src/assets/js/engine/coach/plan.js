@@ -245,7 +245,7 @@ export function makePlan(result, profile, { now, aim = "auto", log = [] } = {}) 
 
 const drillOf = (run) => (run.link && (run.link.drillId || run.link.drill)) || null;
 /* A word test typed as practice, of the kind a step asks for. A run from
-   before release 481 does not say its kind, and counts for any. */
+   before release 497 does not say its kind, and counts for any. */
 const PK = { "mix-ups": "mixups", "slow-words": "slow", review: "review" };
 const practiceWords = (run, stepId) => run.mode === "words" && run.noBest === "practice" && (typeof run.pk !== "string" || run.pk === PK[stepId]);
 const stepLesson = (step) => { const m = /(?:lesson|review)=(\d+)/.exec(String(step.href || "")); return m ? m[1] : null; };

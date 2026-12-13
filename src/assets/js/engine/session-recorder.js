@@ -344,7 +344,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
   if (kinds && typeof kinds === "object" && Array.isArray(kinds.eh) && kinds.eh.length === 4) {
     const whole = (n) => Math.max(0, Math.round(Number(n) || 0));
     entry.eh = kinds.eh.map(whole);
-    /* The speed of each quarter of the run, wpm (release 482): four whole
+    /* The speed of each quarter of the run, wpm (release 498): four whole
        numbers, left out where the run was too short for them. An older
        run has none, and every reader takes that as not known. */
     if (Array.isArray(kinds.q4) && kinds.q4.length === 4) entry.q4 = kinds.q4.map((n) => Math.min(500, whole(n)));
@@ -378,7 +378,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
      whole by sync, so the word it would carry is left off. */
   const noBest = noBestReason(result);
   if (noBest && TEST_MODES.has(entry.mode)) entry.noBest = noBest;
-  /* Which word practice this was (release 481): practice on the words just
+  /* Which word practice this was (release 497): practice on the words just
      missed, on slow words, on keys mixed up, or a lesson's review. All four
      run as a word test typed as practice, and without this the record
      could not tell them apart, so any of them ticked a step of the Coach's

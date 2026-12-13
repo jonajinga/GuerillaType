@@ -2048,7 +2048,7 @@ async function buildText() {
   state._mods = plainTest() ? activeIds(state._modSet, state.mode) : [];
   state._repeatAsked = false;
   state._wordPractice = false;
-  /* Which word practice this is, kept on the run (release 481): "missed",
+  /* Which word practice this is, kept on the run (release 497): "missed",
      "slow", "mixups" or "review". */
   state._practiceKind = "";
   /* The daily text (release 59), set below when the address asks for it. */
@@ -4394,7 +4394,7 @@ function handleFinish(result) {
   // to a 481-segment import resumes rather than restarting. Best-effort:
   // losing a bookmark must never cost someone the session that earned it.
   if (state.mode === "custom" && state.customId && (state._customSegCount || 0) > 1) {
-    /* Said when the browser would not keep it (release 480): the place
+    /* Said when the browser would not keep it (release 496): the place
        used to be lost without a word. Once a page, not after every run. */
     try {
       if (customText.setSegProgress(state.customId, (state.customSeg || 0) + 1) === false && !state._placeNotKeptSaid) {

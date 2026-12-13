@@ -26,7 +26,7 @@
      N. Ask the coach (release 433), in node: the summary's plan field, the
         rows of What is sent, the number check, the practice buttons, the
         turns kept, and the source links.
-     Q. The speed of each quarter of a run (release 482): how a run's
+     Q. The speed of each quarter of a run (release 498): how a run's
         quarters are worked out and kept, the fades finding and its merge
         with late mistakes, the summary's field, the results card's item.
      O. Ask the coach in the browser, with the service stubbed: only in the
@@ -567,7 +567,7 @@ const prog = (sessions, plan = impPlan, now = NOW) => progress(plan, { sessions 
   const words = (over) => runRecord(NOW, { mode: "words", duration: null, len: "w:25", ...over });
   chk(m("punctuation", words({ extras: "p" })) && m("punctuation", words({ extras: "pn" })) && !m("punctuation", words()) && !m("punctuation", words({ extras: "n" })) && !m("punctuation", words({ extras: "p", noBest: "practice" })), "J. matches: punctuation by the extras the record keeps");
   chk(m("slow-words", words({ noBest: "practice" })) && m("mix-ups", words({ noBest: "practice" })) && m("review", words({ noBest: "practice" })) && !m("slow-words", words()), "J. matches: slow words, mix-ups and review are the one practice word test the record shows");
-  /* release 481: a practice run says which practice it was */
+  /* release 497: a practice run says which practice it was */
   const pk = (k) => words({ noBest: "practice", pk: k });
   chk(m("slow-words", pk("slow")) && m("mix-ups", pk("mixups")) && m("review", pk("review")), "J. matches: a marked practice run counts for its own step");
   chk(!m("slow-words", pk("mixups")) && !m("slow-words", pk("review")) && !m("mix-ups", pk("slow")) && !m("mix-ups", pk("review")) && !m("review", pk("slow")) && !m("review", pk("mixups")), "J. matches: and for neither of the other two");
@@ -947,7 +947,7 @@ console.log("P. The answer's shape");
   const bad = ANSWERS.filter((t) => answerLines(t).join("\n") !== norm(t) || answerLines(t).join("").replace(/\s+/g, "") !== t.replace(/\s+/g, ""));
   chk(bad.length === 0, "P. for every answer the shown text, joined, is the input with only its line breaks changed", JSON.stringify(bad));
   chk(answerLines(null).length === 0 && answerLines(undefined).length === 0 && answerLines("\n\n").length === 0, "P. nothing, or only line breaks, is no paragraph");
-  /* A challenge's own figures (release 480) */
+  /* A challenge's own figures (release 496) */
   {
     const LIST = [{ id: "ac-50-97-40", name: "Accuracy, 50 words at 97%, 40 wpm", blurb: "Type 50 words at 97% accuracy or better, at 40 wpm." }, { id: "old", alias: "ac-50-97-40", name: "Old 12" }];
     const steps = [{ text: "This one asks for 97% at 40 wpm over 50 words.", practice: "", challenge: "ac-50-97-40" }];
@@ -1035,7 +1035,7 @@ console.log("P. The answer's shape");
   }
 }
 
-/* ---- Q. The speed of each quarter of a run (release 482) ---- */
+/* ---- Q. The speed of each quarter of a run (release 498) ---- */
 console.log("Q. Speed by quarter");
 {
   /* A run of 40 seconds typed at 60, 48, 36 and 24 wpm in its four quarters. */
@@ -1508,7 +1508,7 @@ else {
       }
     }
   }
-  /* release 481: a practice run is saved with its kind */
+  /* release 497: a practice run is saved with its kind */
   {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: "block" });
     const page = await ctx.newPage();
@@ -1772,7 +1772,7 @@ else {
       await page.reload({ waitUntil: "load" });
       await page.waitForSelector(".coach-ask__turn");
       chk((await turnsOf(page)).length === 4 && await page.evaluate(() => !!sessionStorage.getItem("gt:coach:chat") && !localStorage.getItem("gt:coach:chat")), `O. ${tag}: the conversation is kept in the tab's sessionStorage only, and shows again after a reload`);
-      /* a challenge's own figures (release 480): shown, with its button; any other figure still hides the answer */
+      /* a challenge's own figures (release 496): shown, with its button; any other figure still hides the answer */
       {
         const before = await page.evaluate(() => sessionStorage.getItem("gt:coach:chat"));
         mode = "challenge-figure";

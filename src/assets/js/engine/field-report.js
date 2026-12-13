@@ -31,7 +31,7 @@
        (stats/progress-snapshot.js, weakestKeys);
      - the daily mission on how many of the seven days, and the
        campaign (engine/missions.js);
-     - the Coach's result for the week (release 482), one line, only
+     - the Coach's result for the week (release 498), one line, only
        when the Coach closed that week's plan into its log: the plan's
        outcome in the Coach's own words (coach/words.js, lastWeekWords),
        with a link to the Coach. The Coach closes a week when its page

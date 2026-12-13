@@ -81,7 +81,7 @@ function makeRuns(o, rnd, tag) {
       ek: split(errors, weights.map((w) => w / wsum)),
       rule: "standard",
     };
-    /* The speed of each quarter (release 482): the figures, a little
+    /* The speed of each quarter (release 498): the figures, a little
        above and below in pairs like the speed, so the mean of any even
        number of newest runs is the figure itself. */
     const q4 = over.q4 !== undefined ? over.q4 : o.q4;

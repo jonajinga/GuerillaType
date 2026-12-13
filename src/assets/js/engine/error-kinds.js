@@ -26,7 +26,7 @@
    What a run keeps (engine/session-recorder.js): `ek`, the seven counts
    in KINDS order, when there was a wrong key; `eh`, the keys and wrong
    keys in the first and the second half of the run's time; `q4`, the
-   speed of each quarter of its time (release 482); and `ex`, up
+   speed of each quarter of its time (release 498); and `ex`, up
    to EXAMPLES of the mistakes themselves, [kind, the text's character,
    the key typed], for the pairs a kind is made of. Characters only,
    never a word. Runs typed before this was written keep none of these,
@@ -109,7 +109,7 @@ export function errorKinds(keylog, target, opts = {}) {
     if (ex.length < EXAMPLES && k !== K.other) ex.push([k, oneChar(s.exp), oneChar(s.hole ? "" : s.ch)]);
   });
   const out = { eh: run.halves.slice() };
-  /* The speed of each quarter of the run (release 482), worked out here
+  /* The speed of each quarter of the run (release 498), worked out here
      beside the halves, once, at the end. Left out for a run under 20
      seconds or under 40 keys, where a quarter says nothing. */
   if (run.ms >= Q4_MIN_MS && run.totalKeys >= Q4_MIN_KEYS && Array.isArray(run.quarters)) out.q4 = run.quarters.slice();
