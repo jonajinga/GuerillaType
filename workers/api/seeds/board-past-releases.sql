@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 343 new posts, one feature each, oldest first.
+-- 349 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -2095,3 +2095,39 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-13T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-497' AND title = 'A plan step counts only its own practice' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The guide''s pages on practice, lessons, and games', 'More ways to practice, Lessons, drills, and challenges, and Games are each written as short pages, one subject to a page, with pictures of the real site, charts, and flow charts. Every kind of practice has a page of its own, from dictation and the 911 dispatcher to Morse code, word ladders, and the endless runs, and one page lists them all. Lessons has pages for the course''s stages, passing a lesson, training, the hand guide, and lessons of your own. Drills and challenges have pages for each kind and for the ladders. Each game has a page that tells how a round starts and ends, how it is scored, its modes, and what it counts toward. In the guide''s tables, a name that leads to its page or setting is a full-size target to press.', 'live', '["help"]', NULL, NULL, 'release-499', 0, NULL, NULL, '2026-12-13T12:00:00.000Z', '2026-12-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-499' AND title = 'The guide''s pages on practice, lessons, and games');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-499' AND title = 'The guide''s pages on practice, lessons, and games' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Send a text as a file', 'A text''s page has Send as a file in More. It saves a file you pass on yourself, with the title, the words and the chapters, and not your place, your numbers, your notes or your folder. Add a text opens a file someone sent and saves nothing until you choose. Save to your texts keeps it as a new text. Type once types it without saving it. A text sent as a file never goes through this site, which keeps no copy for anyone else and has no link to a text.', 'live', '["your-texts"]', NULL, NULL, 'release-500', 0, NULL, NULL, '2026-12-13T12:00:00.000Z', '2026-12-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-500' AND title = 'Send a text as a file');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-500' AND title = 'Send a text as a file' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Right-to-left texts', 'A text of your own in Arabic, Hebrew, Persian or Urdu is typed right to left on the practice page. The words start at the right, the cursor moves left, and a line that wraps starts at the right again. Each paragraph goes the way its own letters do, so an English text with one Arabic paragraph draws each the right way. Code always runs left to right. The title of such a text, its chapters, its row in Your texts, a search result and the Edit box read right to left too. A Latin word or a number inside a right-to-left line keeps its own order.', 'live', '["your-texts"]', NULL, NULL, 'release-501', 0, NULL, NULL, '2026-12-13T12:00:00.000Z', '2026-12-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-501' AND title = 'Right-to-left texts');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-501' AND title = 'Right-to-left texts' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The guide''s pages on the library and reading', 'Library and reading is written as short pages, one subject to a page, with pictures of the real site, charts, and flow charts. Books, plays, short stories, speeches, and the two encyclopedias each have a page, and so do quotes, idioms, parables, poems, songs, rhymes, self-talk, facts, and first and last lines. Pages on finding a text tell how today''s picks, shelves, authors and sources, similar books, and reading times work. Pages on reading cover the reader, Zen reading, highlights and notes, reading on the practice page, and restart and skip in a long text. Your texts, the files you can bring in, your word lists, collections, and completion and reset each have a page of their own.', 'live', '["help"]', NULL, NULL, 'release-502', 0, NULL, NULL, '2026-12-13T12:00:00.000Z', '2026-12-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-502' AND title = 'The guide''s pages on the library and reading');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-502' AND title = 'The guide''s pages on the library and reading' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The Library''s lists open faster', 'Books, stories, songs, recipes, and the Library''s other long lists open faster, above all on a phone, and answer sooner while they load.', 'live', '["library"]', NULL, NULL, 'release-504', 0, NULL, NULL, '2026-12-13T12:00:00.000Z', '2026-12-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-504' AND title = 'The Library''s lists open faster');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-504' AND title = 'The Library''s lists open faster' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Dictation for your texts', 'A text''s page has a Dictation row under Ways to type. Your device reads a few sentences of the text aloud, and you type what you hear. Verse and lists are read a line at a time, and the line break is neither said nor typed. Code has no Dictation row, since a voice cannot say code. A dictation starts at the first paragraph you have not typed, and leaves your place and your typed marks as they were. It counts toward none of the text''s speed, accuracy or time. The words are said by a voice on your device and go nowhere. The voice follows the text''s alphabet, and the page says when your browser has none for it.', 'live', '["your-texts","accessibility"]', NULL, NULL, 'release-505', 0, NULL, NULL, '2026-12-13T12:00:00.000Z', '2026-12-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-505' AND title = 'Dictation for your texts');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-505' AND title = 'Dictation for your texts' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
