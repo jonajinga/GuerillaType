@@ -29,6 +29,7 @@
 import { placeList, ordinal } from "../social/place-list.js";
 import { discNode } from "../social/person.js";
 import { icon } from "../util/icons.js";
+import { speedFigure } from "../util/speed-figure.js";
 
 /* Drawn behind the newest position, so a cursor moves and does not jump. */
 const LAG_MS = 250;
@@ -160,7 +161,7 @@ export function createWatchRace({ id, speed, racers, say, goAt }) {
      changes, at most once every 10 seconds. */
   function paintRows(rs) {
     const now = performance.now();
-    const sig = rs.map((r) => `${r.handle}:${r.place}:${Math.round(r.wpm)}:${r.gone ? 1 : 0}:${r.fin !== null && r.fin !== undefined ? 1 : 0}:${r.final ? 1 : 0}`).join("|");
+    const sig = rs.map((r) => `${r.handle}:${r.place}:${speedFigure(r.wpm, 0)}:${r.gone ? 1 : 0}:${r.fin !== null && r.fin !== undefined ? 1 : 0}:${r.final ? 1 : 0}`).join("|");
     if (sig === lastSig) return;
     lastSig = sig;
     const ol = placeList(rs.map((r) => ({ ...r, acc: 0 })));

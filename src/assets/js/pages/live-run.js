@@ -87,6 +87,7 @@ import { discNode } from "../social/person.js";
 import { duelUrl } from "../social/open-duels.js";
 import { normalizeInvite } from "../social/invites.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
+import { speedFigure } from "../util/speed-figure.js";
 import { icon } from "../util/icons.js";
 import { PHRASES } from "../social/phrases.js";
 import { sayButton, SAID_MS } from "../live/say.js";
@@ -727,7 +728,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     const now = performance.now();
     if (!force && now - S.lastRender < SEND_GAP_MS) return;
     const rows = racingRows();
-    const sig = rows.map((r) => `${r.handle}:${r.place}:${Math.round(r.wpm)}:${r.gone ? 1 : 0}`).join("|");
+    const sig = rows.map((r) => `${r.handle}:${r.place}:${speedFigure(r.wpm, 0)}:${r.gone ? 1 : 0}`).join("|");
     if (group()) showNearest();
     S.lastRender = now;
     if (sig === S.lastSig) return;
