@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 251 new posts, one feature each, oldest first.
+-- 252 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1543,3 +1543,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-13T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-503' AND title = 'Answers that fold away' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The guide''s pages on progress and rewards', 'Progress and rewards is written as short pages, one subject to a page, with pictures of the real site, charts, and flow charts. XP and levels, ranks, service and the Service book, streaks, and your daily goal each have a page. Pages on missions cover campaigns and operations, the season mission, and the mission log. GuerillaCoin, the Pay book, the Shop, selling back, country flags, your items, kits, and gear you earn each have a page. Pages on your picture and your room cover characters and faces, building the next step, arranging a room, kinds and styles, pets, art, the keyboards you own, the workbench, and keyboard lights. Achievements, achievement families, and ribbons and medals each have a page. Trades, achievements together, and season honors each have a page.', 'live', '["help"]', NULL, NULL, 'release-506', 0, NULL, NULL, '2026-12-13T12:00:00.000Z', '2026-12-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-506' AND title = 'The guide''s pages on progress and rewards');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-506' AND title = 'The guide''s pages on progress and rewards' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
