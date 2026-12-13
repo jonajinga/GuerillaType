@@ -70,6 +70,10 @@ function paintDepotHead(head, worn, rankName, name) {
     if (key !== depotDrawn) return;
     const b = bg && lazy.depotItemArt(bg), pl = plate && lazy.depotItemArt(plate);
     bgEl.innerHTML = b ? views.backgroundSvg(b, { width: 480, height: 240, seed: "yb" }) : "";
+    /* The background fills the whole head, however tall (the owner's
+       request of December 13, 2026), so it is cut to cover, not fitted. */
+    const bs = bgEl.querySelector("svg");
+    if (bs) bs.setAttribute("preserveAspectRatio", "xMidYMid slice");
     bgEl.hidden = !b;
     if (b) head.setAttribute("data-bg", ""); else head.removeAttribute("data-bg");
     plateEl.innerHTML = pl && name ? views.nameplateSvg(pl, { width: 264, rank: rankName, handle: name, seed: "yp" }) : "";
