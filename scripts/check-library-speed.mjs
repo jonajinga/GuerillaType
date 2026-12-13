@@ -29,7 +29,8 @@
         limit, no task longer than its limit from the navigation until
         the page is quiet, the list controls ready within their limit,
         layout shift at most 0.02, and no error. The times are scaled by
-        how busy the machine is (CALM_MS, below), up to five times.
+        how busy the machine is (CALM_MS and CALM_FCP, below), up to five
+        times.
 
    No network is slowed: the local server sends files uncompressed, so
    a slowed network would time the server, not the page.
@@ -94,6 +95,12 @@ const SLOW = 4;
    does not fail a page that is fast, and a page that restyles every row
    again still does. Layout shift is not scaled. */
 const CALM_MS = 60;
+/* And the first paint, which waits on none of the list's work and none
+   of the page's scripts: about 240 ms on that container by itself, with
+   the CPU slowed. It catches a machine busy while the page loads, which
+   the fixed work, timed once the page is quiet, can miss. The slower of
+   the two counts. */
+const CALM_FCP = 240;
 const SLOW_MAX = 5;
 
 /* ------------------------------------------------------------ A */
@@ -184,7 +191,7 @@ if (!B) {
   async function measure(pg, width) {
     const runs = [];
     for (let i = 0; i < SAMPLES; i++) runs.push(await sample(pg, width));
-    const slow = Math.min(SLOW_MAX, Math.max(1, median(runs.map((r) => r.busy)) / CALM_MS));
+    const slow = Math.min(SLOW_MAX, Math.max(1, median(runs.map((r) => r.busy)) / CALM_MS, median(runs.map((r) => r.fcp || 0)) / CALM_FCP));
     const ready = runs.some((r) => r.content == null) ? Infinity : median(runs.map((r) => r.content));
     return {
       runs, slow: +slow.toFixed(2), ready, lcp: median(runs.map((r) => r.lcp)), longest: median(runs.map((r) => r.longest)),
@@ -199,7 +206,7 @@ if (!B) {
       if (!ok(m)) m = await measure(pg, width);
       const label = `${pg.name} at ${width} px`;
       const busy = (n, l) => (m.slow > 1 ? `, ${l} ms on this busy machine` : "");
-      console.log(`  (${label}: first paint ${m.fcp} ms, largest paint ${m.lcp} ms, longest task ${m.longest} ms, controls ready ${m.ready} ms, layout shift ${m.cls}; the fixed work ${m.busy} ms, so the machine ${m.slow} times slower than by itself)`);
+      console.log(`  (${label}: first paint ${m.fcp} ms, largest paint ${m.lcp} ms, longest task ${m.longest} ms, controls ready ${m.ready} ms, layout shift ${m.cls}; the fixed work ${m.busy} ms, so with the first paint the machine ${m.slow} times slower than by itself)`);
       chk(m.lcp <= m.lim.lcp, `${label}: the largest paint within ${pg.lcp} ms${busy(pg.lcp, m.lim.lcp)}`, `${m.lcp} ms`);
       chk(m.longest <= m.lim.long, `${label}: no task over ${pg.long} ms while it loads${busy(pg.long, m.lim.long)}`, `${m.longest} ms`);
       chk(m.ready <= m.lim.ready, `${label}: the list's controls ready within ${pg.ready} ms${busy(pg.ready, m.lim.ready)}`, `${m.ready} ms`);
