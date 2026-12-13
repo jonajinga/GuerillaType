@@ -19,7 +19,7 @@ Our drawings are already better suited to this site than anything the library of
 
 And one thing we lack that the library does not have either, found while counting: **nobody else ever sees what a person wears.** Gear from the Shop is drawn only on your own picture (`social/person.js`: "for your own picture only"). On a profile, a board, a race and a chat, everyone is the bare head.
 
-The recommendation is option C in section 4: keep every drawing, borrow five ideas, and put one engine and one data format under all of it, in phases that are each safe to stop after.
+The owner chose option C on December 13, 2026 (section 5), asked that what is worn be seen across the site, chose palettes with colors sold in the Shop (section 8), and asked how every part fits together (section 7). Option C in section 4: keep every drawing, borrow five ideas, and put one engine and one data format under all of it, in phases that are each safe to stop after.
 
 ## 1. Where we stand
 
@@ -107,11 +107,11 @@ For each capability: what the library does, what we have, what it would give us,
 
 - **The library:** each color group is a list of colors, solid or a gradient; a group may be told never to match another, or to keep a set contrast from it. It knows nothing of light and dark themes.
 - **We have:** tokens, three tones made from a base, a rim light for dark things, and gates that measure 3:1 on both grounds.
-- **It would give us:** the owner's rule of December 1 built: a person gives a part of their avatar or a room item (a head's ink and paper, a bandana, a hat's cloth, a rug) any color they choose.
-- **How the rule is kept:** the chosen color is never refused and never changed. The engine measures it against both themes' grounds and against the parts beside it, and where it falls under 3:1 it adds what the art standard already uses: the rim light inside the outline on a dark ground, the family's outline on a light one. So any color reads in both themes because of how it is drawn, not because of what may be picked. Measured swatches sit beside the picker as a quick start.
-- **It takes:** color roles in the definition (2.2), the guard in the engine, a color control with swatches on the picture page and in Your room, and a check in the art gate that runs the guard over a wide sample of colors on four grounds. Two releases.
-- **Could go wrong:** two parts given nearly the same color run together, so the guard must compare neighbors as well as grounds. A face in two close colors loses its features; the guard draws the features' line in the theme's ink there.
-- **Fits the rules:** yes. The mark and the mascot keep ink and paper and their named colors, the beret keeps its red and gold, and an avatar's default stays the theme's ink and paper.
+- **It would give us:** color by part: a person colors a bandana, a hat's cloth, a frame, a rug, from a palette. Each color is measured against both themes when the palette is made, and carries its rim light where it is dark.
+- **The owner's decision, December 13, 2026:** measured palettes for each part, and further colors sold in the Shop as items for GuerillaCoin. Section 8 plans them. This replaces the rule of December 1 that an avatar and a room item may take any color a person chooses; the rule's text in CLAUDE.md and `art/STANDARD.md` changes in the release that ships colors, not before.
+- **It takes:** color roles in the definition (2.2), the palettes in the tokens, a control on the picture page and in Your room, a Colors shelf. Two releases.
+- **Could go wrong:** two parts in nearly the same color run together, so a palette is measured against the parts it can sit beside as well as the grounds.
+- **Fits the rules:** yes. A color is bought with GuerillaCoin only and is open to everyone; the mark and the mascot keep ink and paper and their named colors; the beret keeps its red and gold.
 
 ### 2.5 Drawing on the server, as SVG and as PNG
 
@@ -173,7 +173,7 @@ Effort is in releases of the usual size. Each option includes the ones before it
 |---|---|---|---|---|
 | **A. Nothing** | The art stays as it is. | 0 | Nothing. | Gear stays private; each new kind of art adds a script and a gate. |
 | **B. The ideas, in place** | A seeded picture for everyone; what is worn shown to others; a spoken name for a whole look; a gate that pins pictures. No new format. | 4 to 5 | New people look different from one another. Gear is seen. | Low. The four kits and the heavy modules stay, so the service still cannot draw an item it has not been given. |
-| **C. One engine, drawings as data** (recommended) | B, then: one definition format written by the scripts we have, one renderer, a picture from an address, any color by part, badges for achievements, one art gate. | 13 to 16, in phases | All of B; pictures on profile links; colors of their own; a badge for each achievement. | Medium. The format must stay small. Pinned pictures prove nothing changed when the engine is swapped. |
+| **C. One engine, drawings as data** (recommended) | B, then: one definition format written by the scripts we have, one renderer, a picture from an address, color by part with colors sold in the Shop, badges for achievements, one art gate. | 13 to 16, in phases | All of B; pictures on profile links; colors of their own; a badge for each achievement. | Medium. The format must stay small. Pinned pictures prove nothing changed when the engine is swapped. |
 | **D. A full rebuild** | Every drawing made again in a new format by a new tool, kits retired. | 25 or more | Nothing beyond C, and months of art re-approved from boards. | High: the approved family is put at risk for no gain a visitor sees. |
 | **E. Use the library itself** | Its engine and some of its styles in place of ours. | 2 to 3 | Pictures in a style that is not ours, the same in both themes. | Breaks the art standard (original, one family, right in both themes); some styles require credit wherever shown; none knows items. Not recommended in any form. |
 
@@ -181,17 +181,20 @@ Effort is in releases of the usual size. Each option includes the ones before it
 
 ## 5. Decisions for the owner
 
-Each with the recommendation and its reason.
+Each with the recommendation and its reason. The owner answered three on December 13, 2026, and asked how every part fits together; section 7 answers that.
 
-1. **Which option.** Recommended: C. It gains everything the library has that suits us and keeps every approved drawing.
-2. **Should others see what a person wears?** Recommended: yes, on the profile first, then at 32 px and up on boards, in races and in chat, on from the start with a switch. A thing bought for a picture should be seen, and today it is not.
+1. **Which option.** Decided by the owner, December 13, 2026: C.
+2. **Should others see what a person wears?** Decided by the owner, December 13, 2026: yes, across the site. The profile first, then at 32 px and up on boards, in races and in chat, on from the start with a switch.
 3. **The seeded picture: how much varies.** Recommended: the character, the face and the bandana color, from the handle with an account and from the profile's id without one, for everyone who has not chosen. Eight bandanas on one face do not tell people apart; 480 pictures do. The mark stays the gorilla everywhere the site speaks for itself.
 4. **A picture at an address.** Recommended: yes, as SVG, following the public-profile switch, named on the privacy page. It is cheap to serve and it is where the service checks ownership.
 5. **A PNG of a person for link previews.** Recommended: wait. Drawing a PNG for each request is more work than the hosting allows a request today. When that changes, or if the owner prefers, draw it once when a look is saved and keep it.
-6. **Colors: how to keep the rule of December 1.** The rule stands: an avatar and a room item may take any color a person chooses, and every color must read in both themes. The choice is how. (a) A free picker with a guard: any color is kept as chosen, and the engine adds a rim light or an outline where it would not read (section 2.4). (b) Measured palettes only. (c) Both: swatches for a quick start, and the picker beside them, under the same guard. Recommended: (c). It is the only one that gives any color and keeps every color legible, and the guard is the rim light the standard already has. What it changes against palettes alone: one more release for the guard and its gate, the look's record carries colors as hex values, and the service checks only that each is a color. If the owner would rather start smaller, (b) ships first and (c) follows without a change of format.
+6. **Colors.** Decided by the owner, December 13, 2026: measured palettes for each part, and further colors sold in the Shop for GuerillaCoin only, open to everyone and traded like any item. Section 8 plans it and leaves three smaller choices (decisions 10 to 12).
 7. **A badge for every achievement.** Recommended: yes, generated from the family's shape, the tier and a symbol, after a design board. 541 achievements with one shared mark is the widest gap between what is earned and what is shown.
 8. **Drawings from outside.** Recommended: no. The format serves the owner's desk and partners' keyboards. Every drawing stays original and approved from a board.
 9. **The library's code or styles.** Recommended: neither. Ideas only, every line written fresh, as the rules already ask of other typing sites.
+10. **A color: for one part or for every part.** Recommended: bought once, used on every part that takes color. One shelf, one price, nothing to buy twice (section 8).
+11. **What a color sells for.** Recommended: 50 GuerillaCoin, the standard grade, for every plain color, with a few rare ones at 150 sold in their season.
+12. **Does a character's own coat take colors.** Recommended: yes, later, as measured pairs of ink and paper approved from a board, never as two free colors. A face in two close colors loses its features. The mascot and the mark never change.
 
 ## 6. The phases of option C
 
@@ -201,11 +204,11 @@ Each phase is safe to stop after. Numbers are set at ship.
 |---|---|---|---|---|
 | 0. Pin what exists | A gate that records, for every picture id, every worn item and every portrait, a hash of what is drawn at each size. `npm run art` as the one command. | 1 | No | The new gate; `pictures`, `depot`, `shop-art` |
 | 1. A picture for everyone | The seeded picture in the browser and the account service, from free parts only, for guests, new accounts and made-up opponents. | 1 | Yes | `pictures`, `you-picture`, `picture-menu`, `public-profile` |
-| 2. The look | One public record of picture, worn and colors; the service keeps only what is owned. Worn gear on the profile. A spoken name for the whole look. | 2 | Yes | `public-profile`, `depot-fit`, `screen-reader`, `sync-e2e` |
+| 2. The look | One public record of everything a person shows (section 7); the service keeps only what is owned or earned. Worn gear, the plate, the ribbons and the keyboard drawn together on the profile by one call. A spoken name for the whole look. | 2 | Yes | `public-profile`, `depot-fit`, `screen-reader`, `sync-e2e` |
 | 3. Gear in lists | Small drawings and a budget for each size; shared shapes in a list; gear on boards, in races and in chat at 32 px and up. | 1 to 2 | Yes | `typing-perf`, `calm` for the pages, the art gate's budgets |
-| 4. The format | The schema; the art scripts write definitions; one renderer under pictures, worn gear and portraits. The pinned hashes of phase 0 must not change. | 2 to 3 | No | The art gate; `depot`, `depot-fit`, `shop-art`, `keyboards` |
+| 4. The format | The schema; the art scripts write definitions; each surface of section 7 becomes a definition too; one renderer under pictures, worn gear and portraits. The pinned hashes of phase 0 must not change. | 2 to 3 | No | The art gate; `depot`, `depot-fit`, `shop-art`, `keyboards` |
 | 5. A picture at an address | The route in the account service, cached by the look; "Save my picture" on the picture page. | 1 to 2 | Yes | `public-profile`, `share-page`, the privacy page's gate |
-| 6. Colors | Color roles in the definitions that take them; the guard that keeps any color legible; the picker and its swatches. | 2 | Yes | The art gate's contrast on four grounds; `theme-grid` |
+| 6. Colors | Color roles in the definitions that take them; the free palettes; the Colors shelf in the Shop, Your items and Trades (section 8); CLAUDE.md's rule and the art standard reworded. | 2 | Yes | The art gate's contrast on four grounds; `theme-grid` |
 | 7. Honors and badges | Ribbons, medals and ranks as definitions; a badge for each achievement, after its board. | 2 | Yes | `ribbons`, `ranks`, `one-insignia`, the art gate |
 | 8. The room and keyboards | Room things and keyboards as kinds of definition; the keyboard schema folded in, partners' definitions unchanged. | 2 | No | `quarters`, `quarters-items`, `keyboards`, `pets` |
 | Later | A PNG of a person on profile links and share cards with what is worn, when decision 5 allows. | 1 | Yes | `og-images`, `share-page` |
@@ -213,8 +216,8 @@ Each phase is safe to stop after. Numbers are set at ship.
 ### What each phase must keep true
 
 - Free for everyone: nothing in any phase is bought with anything but GuerillaCoin, and a seeded picture uses only free parts.
-- The mark and the mascot keep ink and paper; only the named colors keep their color. An avatar starts in the theme's ink and paper and may take any color its person chooses.
-- Every color a person can choose reads in both themes, by the guard, measured in the gate.
+- The mark and the mascot keep ink and paper; only the named colors keep their color.
+- Every color offered, free or sold, reads in both themes, measured in the gate when its palette is made.
 - Text is never cut off: a look's spoken name and a badge's caption wrap.
 - Every sentence is true in both builds. Without accounts there is no address for a picture and no look seen by others; the pages say only what the build does.
 - A partner's keyboard is still never written into the repository.
@@ -222,4 +225,104 @@ Each phase is safe to stop after. Numbers are set at ship.
 
 ### The first step
 
-Phase 0 and phase 1 need only decisions 1 and 3. They change no approved drawing, and together they are two releases.
+Phase 0 and phase 1 need only decisions 1 and 3; the owner has answered the first. They change no approved drawing, and together they are two releases.
+
+## 7. How the parts fit together
+
+The owner, December 13, 2026, asked whether the plan joins the face, the gear, the ribbons, the badges and the rest. The first draft joined how they are drawn and left them as separate records. This section joins them fully: one record, one order of layers, one call.
+
+### One record: the look
+
+A look is everything a person shows, as one short value. It holds choices only. What is earned is not written by the person; the service adds it.
+
+| Part of the look | What it holds | Where it comes from | Checked by the service against |
+|---|---|---|---|
+| The body | The character, the face, the cut | Chosen, free | The lists of free parts |
+| What is worn | Frame, bandana, head, face, neck, back, flag, looks | Chosen from what is owned | Holdings |
+| Colors | A color for each part that takes one | Chosen from the free palettes and the colors owned | Holdings |
+| The plate | The nameplate | Chosen from what is owned | Holdings |
+| The rank | The patch and its pips | Earned, never chosen | The rank the service computes |
+| Honors | Up to twelve ribbons in order, or miniature medals in Dress | Chosen from what is earned | The ribbons held |
+| The badge | One achievement badge to show first | Chosen from what is earned | The achievements held |
+| The keyboard | The board on the desk and its layout | Chosen from what is owned | Holdings |
+| The room | The kind, the style, what stands in each place, the pet | Chosen from what is owned | Holdings |
+
+Without an account the same record lives in the browser and nothing checks it, since nobody else sees it. With an account it replaces the separate fields a public summary carries today (the picture, the ribbons worn, the room, the keyboard).
+
+### One order of layers
+
+Every definition names its layer. The engine draws them in this order, and a piece may say that it hides another.
+
+On the picture, back to front:
+
+1. The ground: the paper disc, or a background that is owned.
+2. Behind the head: the flag, and gear on the back.
+3. The head: the character, in the theme's ink and paper.
+4. On the skin: face paint, scars, beards.
+5. The bandana.
+6. On the face: glasses, a monocle, a stem of grass.
+7. At the neck.
+8. On the head: a hat, headphones.
+9. The frame.
+10. The rank's patch, at the lower left, over the frame's edge.
+
+Beside the picture, never on it:
+
+- **The plate**, under the picture, with the codename.
+- **The rack**, under the plate: ribbons in rows of three, or miniature medals in Dress.
+- **The badge**, at the end of the rack.
+- **The keyboard**, on the desk. The body always holds the G board, so a keyboard a person owns is never drawn in the picture.
+- **The room**, as its own picture, with the person's picture on its wall and the medals in their case.
+
+### One call, and what each surface shows
+
+The engine has one entry: draw this look, on this surface, at this size, in this theme. A surface is a definition too: it says which parts of the look it shows and where. The same look is cut down by rule as the surface shrinks, with each piece's own small drawing.
+
+| Surface | Size | On the picture | Beside it |
+|---|---|---|---|
+| A line of chat, a dense list | 16 to 24 px | Head, bandana, frame, flat | Nothing |
+| A board's row, a race's lane, the header | 32 to 64 px | The same, and looks, the rank's patch, and gear in its small drawings | The codename |
+| The profile's head, the Shop's try-on, a result | 96 px and up | Everything worn, in full | The plate, the rack, the badge |
+| A card: a share card, a link preview, the picture's address | 128 px and up | Everything worn | The plate, the rank's name, one row of the rack, the badge |
+| The profile | The page | Everything worn | All of the above, the keyboard, the room, every badge |
+| Your room | The page | The picture on the wall, as worn | The medals' case, the keyboard on the desk, the pet |
+
+So a hat bought in the Shop, a ribbon earned from an achievement family, a rank held, a plate and a keyboard are five entries in one record, checked in one place, and drawn by one call that knows how much of each to show.
+
+### What this changes in the phases
+
+Phase 2 carries the whole look, not only what is worn, and the profile is the first surface drawn by the one call. Phase 4 writes the surfaces as definitions. Phases 7 and 8 bring honors, badges, the room and keyboards under the same call; until then the call hands those parts to the modules that draw them today, so nothing waits on the format.
+
+## 8. Colors as items
+
+The owner's decision of December 13, 2026: measured palettes for each part, and further colors sold in the Shop for GuerillaCoin.
+
+### What a color is
+
+- **A color is an item** like any other: an id, a name in the site's voice, a grade, a price in GuerillaCoin, and its value. It is never bought with money and is open to everyone.
+- **Each part that takes color has a free palette.** The bandana's eight colors stay free. Every other part starts in the colors it is drawn in today.
+- **A color that is owned can be used on every part that takes color** (decision 10): a bandana, the cloth of a hat or a scarf, a frame, a plate, a rug, a wall. It is bought once.
+- **Every color is measured when it is made.** For each of the four grounds (the page and a card, light and dark) and beside the parts it can touch, it holds 3:1 or carries its rim light, as a portrait does. A color that cannot pass is not offered. The art gate holds this.
+- **Some colors are never offered:** the rank brass, the coin's brass, the beret's red and gold, and the orangutan's hair, which the owner has named for one use each.
+
+### Where a color shows
+
+| Place | What a person sees |
+|---|---|
+| The Shop | A Colors shelf. Each color's portrait is a thing in that color, a tin of dye, drawn to the portrait standard, so two colors are told apart at a glance. Colors a person owns are not on the shelf, as with every item. |
+| Your items | A Colors part. A row opens the one sheet: the parts worn now that can take it, and sell back at half. |
+| Trades | Listed and offered by its id, like any item, and held in the ledger. |
+| The picture page and Your room | A part that takes color shows its free colors and the colors owned, and a row that goes to the Shop's shelf. |
+
+### The rules of use
+
+- A color is chosen for a part of a thing that is worn or placed; the look records the color's id, never a value, so the service can check it against holdings.
+- A color sold or traded away returns each part that used it to its own color, and the page says so.
+- Colors may be seasonal, sold in their season and kept after, as items are.
+- Prices follow the grades (decision 11). The count of colors shown anywhere is computed from the catalog.
+- A partner's keyboard keeps its maker's colors and takes none of these.
+
+### What changes in the rules' text
+
+In the release that ships colors, and not before: CLAUDE.md's rule on avatars and room items is reworded from "any color a person chooses" to measured palettes with further colors sold for GuerillaCoin, dated December 13, 2026, and `art/STANDARD.md`, sections 3 and 6, follow it.
+
