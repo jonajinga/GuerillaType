@@ -547,3 +547,13 @@ The owner wants all three. What the site has now, and what is missing:
 - Live: releases 499 to 506 (main 36aa9e8a0; account service e0b1c5f5, no migrations). The combinations failure proved flaky (a random dictionary entry; a full rerun passed 438/0). Fixes added before shipping: guide-questions wording, mode-bar tolerance, tooltips gate, the Library list estimate (quotes.css), the duel button centered, Stats' first-test message over real stats, and today's duel offered only when someone else's run is there to race.
 - Next batch, branch task/challenge-next (worktree /home/user/gt-cnext), release 507 placeholder: Next first after a cleared challenge or done drill; list rows keep whole words; the coach's weakest-keys drill types its keys (&keys=); You's header centered with its find field under it on wide screens. Needs at build: practice and results-card checks, coach, adaptive-drills (with GT_CHROMIUM_PATH), calm in both builds, section-page and no-cut.
 - Also ready for that batch: texts-15, texts-16, coach-c9, today-t6, coach-empty-words. The boards-live session (Boards, Redesigned with a Today tab on Service) is building.
+
+## December 13, evening: releases 507 to 514 live
+
+Main aa73d580c, deploy succeeded. Worker 6cf1d84a, migration 0095_service_days applied.
+- 507 Next first, whole words in lists, You centered, Trades 10 listings with no gear wait (sell-back keeps 24 h), smooth cursor applies at once.
+- 508 boards redesign with Daily service (rk-run classes, no layout shift). 509 Today author's days. 510 to 511 Coach. 512 to 513 Your texts.
+- 514 XP's mark is the rank insignia; cursor glide 80/120/180 ms and line slide 240 ms on cubic-bezier(.22,1,.36,1).
+- Release run: guide-media now gets 25 minutes and waits for tabs. You's menu signed out at 1024 px and up: Sign in and the find field side by side.
+- Open, existing on main: quarters-items fails on light-string (dark draws far more than light). Queue a fix.
+- Next free release: 515 (order 543).
