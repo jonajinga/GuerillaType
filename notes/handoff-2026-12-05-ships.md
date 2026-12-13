@@ -522,3 +522,8 @@ To ship train 499 to 506 (task/train-499, tree /home/user/GuerillaType, builds i
 2. Release 506 (guide W6) changes the account service (help/index-read.ts, guide.ts): deploy the Worker first from workers/api (no migrations), then push task/train-499 to main, tell the Quarters session, watch the deploy with waitdeploy.sh.
 Next train (all built, accepted): Your texts 14b (task/texts-15) and 15 (task/texts-16, upgrade must run), Coach C9 (task/coach-c9), Today T6 with the rings moved (task/today-t6), Coach empty line (task/coach-empty-words). Then About and compare pages (task/about-board, placeholder 508; owner's scope: small table on /about/, /compare/, a page per site, exception written into CLAUDE.md and public-clean), and guide W7 when its session reports.
 Saved for later: the avatar plan. Held: Origins, languages beyond translate-safe, Today friends.
+- 13:50 UTC: train 499 rerun (55 runs): 43 passed, 9 flaky but passed, 3 failed. NOT shipped.
+  - guide-media (both builds): stopped at the 15-minute limit both times (220 pictures under load); run alone with a longer limit to get a verdict.
+  - combinations: "1440px dark looks only dictionary: loading shifts 0.0141: #tt-live-keyboard 632->711, #tt-caption 520->599". May be real, from release 504's look.js change (the default font's variables no longer written up front). Check against main before shipping.
+  Then deploy the Worker (506 needs it first), push to main, tell the Quarters session.
+- Child sessions all stopped at clean points: about (task/about-board da21a8d0, notes/handoff-2026-12-13-about.md), guide W7 (task/guide-w7 aa02dff80, plans/guide-wiki.md 7b).
