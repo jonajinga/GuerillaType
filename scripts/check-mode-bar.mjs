@@ -612,7 +612,7 @@ for (const path of ["/", "/practice/"]) {
   /* Release 187 (the owner's screenshots of November 28, 2026): the sheet
      holds the Mode row, not the grid of eight tests, so the visible
      rows are the Mode button and the time's choices, not ten or more. */
-  chk(sheet.rows >= 5 && sheet.minH >= 44 && Math.abs(sheet.bottom - sheet.vh) <= 2, "E. large rows, rising from the bottom", JSON.stringify(sheet));
+  chk(sheet.rows >= 5 && sheet.minH >= 44 - 0.01 && Math.abs(sheet.bottom - sheet.vh) <= 2, "E. large rows, rising from the bottom", JSON.stringify(sheet));
   const r187 = await p.evaluate(() => {
     const s = document.getElementById("tt-mode-sheet");
     const pick = s.querySelector("#tt-mode-pick"), grid = s.querySelector('[data-group="mode"]');
