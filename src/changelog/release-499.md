@@ -1,7 +1,7 @@
 ---
-release: 483
+release: 499
 date: 2026-12-12
-order: 511
+order: 527
 title: "The guide's pages on practice, lessons, and games"
 labels: [help]
 ---
