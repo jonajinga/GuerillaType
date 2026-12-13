@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 486: The guide's pages on Stats (2026-12-13)
+
+The seventh release of the guide as a wiki (plans/guide-wiki.md, W7). The release number is a placeholder; the coordinating session renumbers at ship. No change to the account service beyond W6's.
+
+- 28 articles in one topic, Stats, the same in both builds: the page as a whole, speed and accuracy, keys, runs and bests, and the reports. Written from the code and read a second time against it.
+- Two information buttons on Stats, Endurance and Training, open the reports' own articles.
+- The Achievements article claims the Achievements view of Stats for the coverage gate.
+
 ## Release 485: The guide's pages on progress and rewards (2026-12-13)
 
 The sixth release of the guide as a wiki (plans/guide-wiki.md, W6). The release number is a placeholder; the coordinating session renumbers at ship. The account service changes, and ships before the site: it must read the terms from their files before a build without terms in its index goes live. The service still reads an index that carries its terms, so it can ship at any time before.
