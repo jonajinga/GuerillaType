@@ -4,7 +4,7 @@ When a page is blank, stuck on an old version, or will not open, try a hard refr
 
 ### Try a hard refresh
 
-Press Ctrl+Shift+R to load the page again without the copy your browser kept. If that does not help, the next step is the reset page, below.
+Press Ctrl+Shift+R (Command+Shift+R on a Mac) to load the page again without the copy your browser kept. If that does not help, the next step is the reset page, below.
 
 ### The site seems stuck on an old version
 

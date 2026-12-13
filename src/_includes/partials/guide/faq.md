@@ -8,7 +8,7 @@ One key is still one character, so your speed and accuracy count as before. If y
 
 ### Why did my run set no personal best?
 
-Only a test chosen in the mode bar sets one, typed to its end, at least 15 seconds or 10 words long, and not paused, and each setup keeps its own. [Runs that set no best](/guide/runs-that-set-no-best/) has the whole rule, and the results card says why a run set none.
+Only a test chosen in the mode bar sets one, typed to its end, at least 15 seconds or 10 words long (a quote may be any length), and not paused, and each setup keeps its own. [Runs that set no best](/guide/runs-that-set-no-best/) has the whole rule, and the results card says why a run set none.
 
 ### Does it work offline?
 
@@ -24,6 +24,6 @@ Leaderboards need accounts, and this site runs without them. Your personal bests
 
 ### Why an editorial style instead of pure mono?
 
-Headings and labels are in a plain sans-serif face, which reads well at every size. Long texts read best with generous line spacing, and a book face is there in Settings, as the [reading font](/settings/reading/#pref-readingFont). The typing test uses a monospace face by default, because letters of equal width keep the text steady as you type; you can choose another with the [typing font](/settings/text-and-cursor/#pref-typingFont).
+Headings and labels are in a plain sans-serif face, which reads well at every size. Long texts read best with generous line spacing, and a book face is there in Settings, as the [reading font](/settings/reading/#pref-readingFont). The typing test uses a monospace face by default, because letters of equal width keep the text steady as you type; you can choose another with the [typing font](/settings/while-you-type/#pref-typingFont).
 
 {% if support.on %}<p class="gift-line">{{ support.words.LINES.guide.text }} <a href="/support/" data-gift-link="guide">{{ support.words.LINES.guide.link }}</a></p>{% endif %}

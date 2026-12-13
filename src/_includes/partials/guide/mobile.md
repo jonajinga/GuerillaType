@@ -14,11 +14,11 @@ Where the bar sits above the text instead, on a tablet or a phone held sideways,
 
 ### Getting around on a phone
 
-On a phone held upright, a bar at the bottom of the screen holds {% if site.accounts.enabled %}Practice, Compete, Library, and Learn{% else %}Practice, Library, Play, and Learn{% endif %}, with You at its end. Each tab opens its section's menu, so the places most used are two presses away: Library, then Books.
+On a phone held upright, a bar at the bottom of the screen holds {% if site.accounts.enabled %}Practice, Compete, Library, and Learn{% else %}Practice, Library, Play, and Learn{% endif %}, with You at its end. Each tab opens its section's menu, such as [Practice](/menu/practice/) or [Library](/menu/library/), so the places most used are two presses away: Library, then Books.
 
-- The menu's last row, such as **Everything in the Library**, opens a page that lists every place in the section under its groups' titles, with a field at the top that finds one by name.
+- The menu's last row, such as [Everything in the Library](/menu/library/all/), [Everything in Practice](/menu/practice/all/) or [Everything in Learn](/menu/learn/all/), opens a page that lists every place in the section under its groups' titles, with a field at the top that finds one by name.
 - Practice begins with today's mission, and Learn with **Start lessons**, which reads **Next lesson** once you have passed a lesson.
-- **You**, at the end of the bar, opens your menu from the bottom of the screen: Settings, Sound and Messages, then Progress{% if site.accounts.enabled %}, People{% endif %} and Gear. The picture at the top of the menu opens **Everything in You** for the rest.
+- **You**, at the end of the bar, opens your menu from the bottom of the screen: Settings, Sound and Messages, then Progress{% if site.accounts.enabled %}, People{% endif %} and Gear. The picture at the top of the menu opens [Everything in You](/menu/you/) for the rest.
 
 On a computer, a section's button in the header opens its menu, and your picture at the right opens yours. The footer at the foot of every page lists the main places in five groups: Practice, Learn, Library, {% if site.accounts.enabled %}Play and Compete{% else %}Play{% endif %}, and The site. On a phone each group is a row that opens in place, and the group of the section you are in starts open.
 

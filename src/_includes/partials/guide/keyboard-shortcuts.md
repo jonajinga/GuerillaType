@@ -6,7 +6,7 @@ These are the keys the site answers: the ones you use while you type, the ones t
 
 | Shortcut | Action |
 | --- | --- |
-| `Tab` then `Enter` | Restart the test. `Tab` shows a **press Enter to restart** prompt; `Enter` within 2 seconds confirms; any other key cancels, and a second `Tab` moves on through the page |
+| `Tab` then `Enter` | Restart the test. `Tab` shows a **press Enter to restart** prompt; `Enter` within 2 seconds confirms (3 seconds after `Tab` has taken you back a paragraph); any other key cancels, and a second `Tab` moves on through the page |
 | `Tab` | In a book, a poem, or one of your texts, go back to the start of the paragraph; `Tab` then `Enter` still restarts the whole text |
 | `Shift + Enter` | In a book, a poem, or one of your texts, skip the rest of the sentence |
 | `Ctrl + Enter` | In a book, a poem, or one of your texts, skip the rest of the paragraph (`Cmd + Enter` on a Mac) |
@@ -46,7 +46,7 @@ These are the keys the site answers: the ones you use while you type, the ones t
 | `Alt + U` | Guide |
 | `Alt + X` | Your texts |
 
-`Alt + R` (the legacy restart shortcut) was retired because it collides with overlay tools like NVIDIA GeForce. Use `Tab` then `Enter` instead.
+`Alt + R` (the legacy restart shortcut) was retired because other programs' overlays take it. Use `Tab` then `Enter` instead.
 
 ### Mac keys
 

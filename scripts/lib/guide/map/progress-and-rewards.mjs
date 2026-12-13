@@ -112,6 +112,7 @@ export default {
       { slug: "trading-post", title: "Trades", accounts: true,
         summary: "How to list an item, make and take offers, how a trade is made, and the limits that keep it fair.",
         asks: ["trade gear", "trades", "swap an item with someone", "list an item", "trade for coins", "when do traded coins arrive"],
+        covers: ["page:/you/trades/"],
         also: ["selling-back", "your-cache", "guerillacoin"],
         open: [{ label: "Open Trades", href: "/you/trades/" }] },
     ] },

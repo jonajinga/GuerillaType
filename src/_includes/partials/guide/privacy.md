@@ -14,7 +14,7 @@ The one thing running in the background is analytics: the pages you open and, fo
 
 ### Cookies and accounts
 
-{% if site.accounts.enabled %}Accounts are optional, and signing in needs no password: Google, GitHub, or a link sent to your email. No cookies for tracking or fingerprinting. Signed in, one cookie holds your session; the [privacy page](/privacy/#if-you-sign-in) says what else signing in involves.{% else %}No accounts. No signup. No email collection. No cookies for tracking, sessions, or fingerprinting.{% endif %}
+{% if site.accounts.enabled %}Accounts are optional, and signing in needs no password: Google, GitHub, a passkey, or a link sent to your email. No cookies for tracking or fingerprinting. Signed in, one cookie holds your session; the [privacy page](/privacy/#if-you-sign-in) says what else signing in involves.{% else %}No accounts. No signup. No email collection. No cookies for tracking, sessions, or fingerprinting.{% endif %}
 
 ### Wikipedia and sharing
 

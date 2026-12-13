@@ -14,7 +14,7 @@ The reader has keys of its own for moving between paragraphs, for Zen, and for h
 | `Z` | Start Zen, or leave it |
 | `Esc` | Leave Zen, or go from one paragraph back to the whole chapter |
 
-In a Wikipedia article the chapters are its pages. On the practice page, a second `Esc` goes back to the typing. On a touch screen a swipe goes to the next or previous paragraph, as the arrow keys do. [Reading](/guide/reading/) tells what the reader shows.
+In a Wikipedia article the chapters are its pages. On the practice page, a second `Esc` goes back to the typing. On a touch screen a swipe does what the next and previous buttons do: the next or previous paragraph when you read one alone, and the next or previous chapter in the whole chapter. [Reading](/guide/reading/) tells what the reader shows.
 
 ### Keys for highlights and notes
 
