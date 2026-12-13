@@ -251,9 +251,15 @@ export function setRunCard(src) {
 }
 export const CARD_SIZES = Object.freeze([["wide", "Wide"], ["square", "Square"], ["story", "Story"]]);
 const SIZE_KEY = "tt:share-size";
-function sizeNow() {
+export function sizeNow() {
   try { const v = localStorage.getItem(SIZE_KEY); if (CARD_SIZES.some(([id]) => id === v)) return v; } catch {}
   return "wide";
+}
+/* The size the person last chose, kept for the card and for the video of a
+   race (live/race-video.js), which offers the same three. */
+export function rememberSize(id) {
+  if (!CARD_SIZES.some(([k]) => k === id)) return;
+  try { localStorage.setItem(SIZE_KEY, id); } catch {}
 }
 function themeNow() {
   try { return getComputedStyle(document.documentElement).colorScheme === "dark" ? "dark" : "light"; } catch { return "light"; }
@@ -1167,6 +1173,19 @@ const VIDEO_WHY = {
   failed: "The video could not be made. Try again, or share the link instead.",
 };
 
+/* The same sentences for the video of a race (what is "race"): the run's
+   words, with the noun changed and the image left out. */
+export function videoWhy(reason, what = "run") {
+  if (what === "run") return VIDEO_WHY[reason] || VIDEO_WHY.failed;
+  if (reason === "recorder") return `This browser cannot record video, so it cannot make one of this ${what}. The link still works.`;
+  if (reason === "codec") return `This browser has no video format it can record in, so it cannot make one of this ${what}. The link still works.`;
+  return VIDEO_WHY.failed;
+}
+/* The file's name, as the run's: guerillatype-run.mp4, guerillatype-race.webm. */
+export function videoFileName(v, what = "run") {
+  return `guerillatype-${what}.${(v && v.ext) || "webm"}`;
+}
+
 /* What the panel knows about the video for the link on screen. */
 const videoCache = new Map();   // runUrl -> { blob, type, ext, url }
 let videoBusy = null;           // the runUrl being recorded, if any
@@ -1226,7 +1245,7 @@ function paintVideo() {
 }
 
 function videoName(v) {
-  return `guerillatype-run.${(v && v.ext) || "webm"}`;
+  return videoFileName(v, "run");
 }
 
 async function onMakeVideo() {

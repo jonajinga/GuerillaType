@@ -169,6 +169,7 @@
     "friend-invites": "node scripts/check-friend-invites.mjs",
     "open-duels": "node scripts/check-open-duels.mjs",
     "daily-duel": "node scripts/check-daily-duel.mjs",
+    "live": "node scripts/check-live.mjs",
     "add-friend": "node scripts/check-add-friend.mjs",
     "dialogue": "node scripts/check-dialogue.mjs",
     "dialogue-finder": "node scripts/check-dialogue-finder.mjs",

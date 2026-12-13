@@ -556,3 +556,159 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
   .results--run #tt-letters-card{gap:var(--space-1);margin-bottom:var(--space-2)}
   .results--run #tt-letters-card .letter-strip__key{height:24px}
 }
+
+/* A live duel (release 479, L2; pages/live-run.js; plans/duels-and-live-races.md,
+   B3 and B10). The lobby stands where the typing text will be, in the same
+   panel a ranked run waits in; the countdown dims the text and counts over
+   it; the race has a bar (the word Live, Leave) and a place list above the
+   text on a computer and under it on a phone; the finish is the place
+   list. A codename is whole and wraps onto a line of its own, never cut.
+   Every control is at least 44 px. */
+.live-mark{display:inline-flex;align-items:center;gap:var(--space-1);margin:0 0 var(--space-1);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
+.live-mark .icon{width:16px;height:16px}
+.live-seats{list-style:none;margin:var(--space-3) 0 0;padding:0;display:grid;gap:var(--space-2)}
+.live-seat{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:var(--space-3);row-gap:var(--space-1);min-height:var(--tap-target, 44px);padding:var(--space-2) var(--space-3);border-radius:var(--radius);background:var(--bg-1)}
+.live-seat__who{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--space-2);row-gap:var(--space-1);min-width:0;max-width:100%}
+.live-seat__empty{color:var(--fg-2)}
+.live-seat__disc{width:28px;height:28px;flex:none;font-size:.8rem;margin:0}
+.live-seat__name{color:var(--fg-0);font-weight:var(--fw-semibold);overflow-wrap:anywhere;max-width:100%}
+.live-seat__state{display:inline-flex;align-items:center;color:var(--fg-0)}
+.live-seat__state .icon{width:20px;height:20px}
+.live-seat__state[data-here="0"]{color:var(--fg-2)}
+.live-link{margin:var(--space-3) 0 0}
+.live-link .duel-share__link{overflow-wrap:anywhere}
+.live-panel__more{margin-top:var(--space-2);align-items:center}
+/* Say and mute (release 480, L3): Say is a pop-up button of the site's
+   phrases, unavailable for the room's 3 seconds after a press (aria-disabled,
+   so the focus stays); a phrase stands under its seat's row for a few
+   seconds; the mute button is a 44 px icon at the row's end. A phrase wraps,
+   never cut. */
+.live-say .pop-btn__icon{display:inline-flex;color:var(--fg-2)}
+.live-say .pop-btn__icon .icon{width:18px;height:18px}
+.live-say__btn[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+.live-say__menu{max-height:min(60vh,26rem)}
+.live-say__menu .more-menu__item{white-space:normal;height:auto;padding-block:var(--space-2)}
+.live-say__menu .more-menu__label{overflow-wrap:anywhere}
+.live-mute{flex:none;color:var(--fg-1)}
+.live-mute[aria-pressed="true"]{color:var(--fg-0);background:var(--bg-2)}
+.live-mute .icon{width:20px;height:20px}
+.live-said{flex:1 1 100%;grid-column:2 / -1;font-size:var(--fs-200);color:var(--fg-1);overflow-wrap:anywhere}
+.place-list__who .live-mute{margin-block:-8px}
+.live-panel .ranked-panel__status{margin-top:var(--space-3);overflow-wrap:anywhere}
+.live-panel .btn,.live-bar .btn,.live-result .btn{min-height:var(--tap-target, 44px)}
+.live-bar{max-width:62ch;margin:0 auto var(--space-3);font-family:var(--font-sans)}
+.live-bar[hidden],.live-places[hidden],.live-confirm[hidden]{display:none}
+.live-bar__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.live-bar__head .live-mark{margin:0}
+.live-bar__title{color:var(--fg-1);font-weight:var(--fw-regular, 400)}
+.live-bar__title::before{content:" ";white-space:pre}
+.live-confirm{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);margin-top:var(--space-2);padding:var(--space-2) var(--space-3);border-radius:var(--radius);background:var(--bg-1)}
+.live-confirm__q{margin:0;color:var(--fg-0);overflow-wrap:anywhere}
+.live-confirm__actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.live-places{max-width:62ch;margin:0 auto var(--space-3)}
+.live-places .place-list{max-width:none}
+.live-places .place-list__row{min-height:var(--tap-target, 44px)}
+.place-list--race .place-list__you{font-size:var(--fs-200)}
+/* A group race lists up to eight racers, a row each, and never scrolls. On
+   a phone the figures stay at the row's end, so eight rows stay short; a long
+   codename wraps inside its own column. */
+.live-places .place-list{gap:var(--space-1)}
+@media (max-width:26.25em){
+  .place-list--race .place-list__figures{grid-column:auto;display:grid;justify-items:end;text-align:right}
+  .place-list--race .place-list__row{padding:var(--space-1) var(--space-2)}
+}
+.live-result .live-mark .icon{flex:none}
+.live-result__name{margin-left:.35em;overflow-wrap:anywhere}
+.live-list{margin:var(--space-3) 0 0}
+.live-list .place-list{max-width:none}
+.live-result .ranked-result__actions{justify-content:center;gap:var(--space-2)}
+.live-result .ranked-result__actions .btn{flex:1 1 9rem;min-width:0;white-space:normal;overflow-wrap:anywhere}
+/* Watching (release 482, L5; B4). The eye and how many watch sit beside the
+   word Live; Open to watch is a switch in the lobby; a watcher's race is the
+   text with each racer's cursor laid over the letter they have reached, a
+   picture riding on it, and the place list above it on a computer and under
+   it on a phone. Text wraps, never cut. */
+.live-watching{display:inline-flex;align-items:center;gap:var(--space-1);margin-left:var(--space-3);color:var(--fg-1);font-weight:var(--fw-regular, 400)}
+.live-watching .icon{width:16px;height:16px;flex:none}
+.live-mark{flex-wrap:wrap}
+.live-switch{display:inline-flex;align-items:center;gap:var(--space-2);white-space:normal;text-align:left}
+.live-switch .icon{width:18px;height:18px;flex:none}
+.live-switch__state{font-weight:var(--fw-semibold);color:var(--fg-1)}
+.live-switch[aria-checked="true"] .live-switch__state{color:var(--fg-0)}
+.live-panel__watch{margin-top:var(--space-2)}
+.live-watch{position:relative;display:flex;flex-direction:column;gap:var(--space-3);margin:var(--space-3) 0 0;max-width:62ch}
+.live-watch__places{order:2;margin:0}
+.live-watch__text{order:1;position:relative;margin:0;padding:var(--space-4) 0 0;font-family:var(--font-mono, ui-monospace, monospace);font-size:var(--fs-400, 1.125rem);line-height:2.1;color:var(--fg-1);white-space:pre-wrap;overflow-wrap:anywhere}
+.live-watch[data-hold="1"] .live-watch__text{opacity:.45}
+.live-watch__cursor{position:absolute;left:0;top:0;width:0;border-left:2px solid hsl(calc(var(--n, 0) * 47 + 200) 65% 45%);pointer-events:none;will-change:transform}
+.live-watch__count{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-family:var(--font-sans);font-size:clamp(4rem,18vw,9rem);font-weight:var(--fw-bold);line-height:1;color:var(--fg-0);font-variant-numeric:tabular-nums}
+.live-watch__count:empty{display:none}
+@media (min-width:40em){
+  .live-watch__places{order:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .live-watch__text{transition:none}
+}
+@media (forced-colors:active){
+  .live-watch__cursor{border-left-color:Highlight}
+}
+/* The replay of a live race (release 483, L5; B4a): the watching view played
+   from the kept logs, with its controls on one line under the text. The
+   controls wrap on a narrow screen and nothing in them is cut off. A cursor
+   whose last key was a mistake is heavier and dotted, so it is not told by
+   color alone. */
+.live-replay{margin:var(--space-4) 0 0;max-width:62ch}
+.live-replay__head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3)}
+.live-replay__title{margin:0;font-size:var(--fs-400, 1.125rem);flex:1 1 auto;overflow-wrap:anywhere}
+.live-replay__rounds{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.live-replay__controls{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);margin:var(--space-3) 0 0}
+.live-replay__play{min-width:44px;min-height:44px;gap:var(--space-2);white-space:normal}
+.live-replay__play .icon{width:18px;height:18px;flex:none}
+.live-replay__scrub{flex:1 1 10rem;display:flex;align-items:center;min-width:8rem}
+.live-replay__bar{flex:1 1 auto;width:100%;height:44px;margin:0;cursor:pointer}
+.live-replay__time{flex:none;font-family:var(--font-mono, ui-monospace, monospace);font-size:var(--fs-200);color:var(--fg-1);white-space:nowrap}
+.live-replay__speed{flex:none}
+.live-replay__note,.live-replay__hint{margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-2);overflow-wrap:anywhere}
+.live-replay__note:empty{display:none}
+.live-replay__video{display:flex;flex-direction:column;gap:var(--space-2);margin:var(--space-4) 0 0}
+.live-replay__video[hidden]{display:none}
+.live-replay__video-row{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.live-replay__make,.live-replay__cancel{min-height:44px;gap:var(--space-2);white-space:normal}
+.live-replay__make .icon{width:18px;height:18px;flex:none}
+.live-replay__video .btn[hidden],.live-replay__video-row[hidden]{display:none}
+.live-replay__progress{width:100%;height:6px;accent-color:var(--fg-0)}
+.live-replay__progress[hidden]{display:none}
+.live-replay__unnamed{display:flex;align-items:center;gap:var(--space-2);min-height:44px;font-size:var(--fs-200);color:var(--fg-1);overflow-wrap:anywhere}
+.live-replay__unnamed[hidden]{display:none}
+.live-replay__clip{display:block;width:100%;max-height:360px;object-fit:contain;background:var(--bg-1);border-radius:var(--radius)}
+.live-replay__clip[hidden]{display:none}
+.live-watch--driven .live-watch__cursor{transition:transform .1s linear}
+.live-watch__cursor[data-wrong="1"]{border-left-width:5px;border-left-style:dotted}
+@media (prefers-reduced-motion:reduce){
+  .live-watch--driven .live-watch__cursor{transition:none}
+}
+:root[data-motion="off"] .live-watch--driven .live-watch__cursor{transition:none}
+.live-replay-host{margin:var(--space-3) 0 0}
+/* The other cursor's picture rides on it (16 px), above the letter. */
+.tt-pace-caret .tt-pace-caret__who{position:absolute;left:0;bottom:100%;width:16px;height:16px;margin:0 0 2px -7px;font-size:.75rem;line-height:1;pointer-events:none}
+/* The countdown: the text is dimmed and held, and a large number counts
+   3, 2, 1 over it. */
+.tt-stage.is-live-hold #tt-text{opacity:.45}
+.live-count{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2;font-family:var(--font-sans);font-size:clamp(4rem,18vw,9rem);font-weight:var(--fw-bold);line-height:1;color:var(--fg-0);font-variant-numeric:tabular-nums}
+.live-count:empty{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .tt-stage.is-live-hold #tt-text{transition:opacity 200ms var(--ease)}
+  .live-count{animation:live-count-pop 900ms var(--ease) infinite}
+}
+@keyframes live-count-pop{from{transform:scale(1.15);opacity:.6}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .live-count{animation:none}
+  .tt-stage.is-live-hold #tt-text{transition:none}
+}
+@media (max-width:26.25em){
+  .live-seat{padding:var(--space-2)}
+  .live-confirm{padding:var(--space-2)}
+}
+@media (forced-colors:active){
+  .tt-pace-caret__who{forced-color-adjust:none}
+}

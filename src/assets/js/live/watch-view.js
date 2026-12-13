@@ -1,0 +1,291 @@
+/* The race as a watcher sees it (release 482, L5; plans/duels-and-live-
+   races.md, B4): the text, every racer's cursor moving through it, and the
+   place list. A watcher has no cursor of their own and no input, so this is
+   drawn by hand and not by the typing engine: the text is a paragraph of
+   letters, each racer's cursor is a small mark laid over the letter they
+   have reached, with their picture riding on it, and the place list is the
+   same one the race itself uses.
+
+   The clock. A racer's positions are stamped on that racer's own run clock,
+   which starts with their first key (B5). A watcher has none, so each
+   racer's run clock is worked out here from when their positions arrived:
+   the earliest an arrival could have been, which is the arrival time less
+   the stamp, kept as the smallest seen. Cursors are drawn a quarter second
+   behind that, so they move between positions and not past them. When a
+   position is late the cursor goes on at that racer's last speed for up to
+   1.5 seconds, then waits. A watcher who comes late gets each racer's last
+   position at once and the cursors are there; they move on from it.
+
+   Nothing here decides anything. It reads positions and draws them.
+   Pure of the network: the page feeds it.
+
+   A replay (release 483, L5; B4a) is this same view, driven from outside:
+   `beginDriven` draws the text and nobody's positions, `setCursor` puts a
+   racer's cursor on a letter (with a mark when the last key was a
+   mistake), and `showRows` draws the place list from rows the caller
+   worked out. The view runs no clock of its own then: live/replay-view.js
+   owns the replay's clock and plays the kept keystroke logs through it. */
+
+import { placeList, ordinal } from "../social/place-list.js";
+import { discNode } from "../social/person.js";
+import { icon } from "../util/icons.js";
+
+/* Drawn behind the newest position, so a cursor moves and does not jump. */
+const LAG_MS = 250;
+/* The same 1.5 seconds the race itself coasts for (B5). */
+const COAST_MS = 1500;
+/* The place list is redrawn twice a second at most, and said at most once
+   every 10 seconds (B10). */
+const LIST_GAP_MS = 500;
+const SAY_GAP_MS = 10_000;
+
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+};
+
+/* How many characters a racer has typed, `t` ms into their own run. */
+export function charsAt(tr, t, total) {
+  const a = tr.samples;
+  if (!a.length) return 0;
+  let k = a.length - 1;
+  while (k >= 0 && a[k].ms > t) k--;
+  if (k < 0) return a[0].ms > 0 ? (a[0].i * Math.max(0, t)) / a[0].ms : 0;
+  const lo = a[k], hi = a[k + 1];
+  if (hi) return lo.i + (hi.i - lo.i) * ((t - lo.ms) / Math.max(1, hi.ms - lo.ms));
+  if (tr.fin !== null) return total;
+  const prev = k > 0 ? a[k - 1] : null;
+  const rate = prev && lo.ms > prev.ms ? (lo.i - prev.i) / (lo.ms - prev.ms) : lo.ms > 0 ? lo.i / lo.ms : 0;
+  return Math.min(total, lo.i + Math.max(0, rate) * Math.min(Math.max(0, t - lo.ms), COAST_MS));
+}
+
+/* createWatchRace({ id, speed, racers, say, goAt }):
+     id      the element id prefix (tt-lr-watch)
+     speed   (wpm) -> "58 wpm", in the person's own unit
+     racers  () -> [{ n, handle, pic, rank, here }], the seats racing
+     say     (text) -> the page's polite region
+     goAt    () -> the start, as this browser's own clock (Date.now), or 0 */
+export function createWatchRace({ id, speed, racers, say, goAt }) {
+  const root = el("section", "live-watch");
+  root.id = id;
+  root.setAttribute("aria-label", "The race");
+  const textEl = el("p", "live-watch__text");
+  textEl.id = `${id}-text`;
+  const count = el("span", "live-watch__count");
+  count.id = `${id}-count`;
+  count.setAttribute("aria-hidden", "true");
+  const places = el("div", "live-places live-watch__places");
+  places.id = `${id}-places`;
+  root.append(textEl, places, count);
+
+  let text = "";
+  let tracks = new Map();
+  let cursors = new Map();
+  let spots = [];
+  let frame = 0;
+  let lastList = 0;
+  let lastSig = "";
+  let lastLead = -1;
+  let lastSay = 0;
+  let done = true;
+  let resize = null;
+  const reduced = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  const track = (n) => { let t = tracks.get(n); if (!t) { t = { samples: [], fin: null, base: null }; tracks.set(n, t); } return t; };
+
+  /* Where each letter sits, so a cursor can be laid over it. Measured
+     again when the text wraps differently. */
+  function measure() {
+    const kids = textEl.querySelectorAll(".live-watch__ch");
+    spots = [];
+    for (let k = 0; k < kids.length; k++) {
+      const c = kids[k];
+      spots.push({ x: c.offsetLeft, y: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight });
+    }
+  }
+  function place(node, chars) {
+    if (!spots.length) return;
+    const total = spots.length;
+    const c = Math.max(0, Math.min(total, reduced() ? Math.floor(chars) : chars));
+    const i = Math.min(total - 1, Math.floor(c));
+    const s = spots[i];
+    const frac = c >= total ? 1 : c - i;
+    node.style.transform = `translate(${Math.round(s.x + s.w * frac)}px, ${s.y}px)`;
+    node.style.height = `${s.h}px`;
+  }
+
+  function cursorFor(seat) {
+    let c = cursors.get(seat.n);
+    if (c) return c;
+    const node = el("span", "live-watch__cursor");
+    node.dataset.n = String(seat.n);
+    node.style.setProperty("--n", String(seat.n));
+    node.setAttribute("aria-hidden", "true");
+    node.append(discNode(seat.handle, "tt-pace-caret__who", seat.pic, seat.rank || undefined, { patch: false }));
+    textEl.append(node);
+    c = { node };
+    cursors.set(seat.n, c);
+    return c;
+  }
+
+  const runClock = (tr) => (tr.base === null ? 0 : performance.now() - tr.base - LAG_MS);
+
+  function rows() {
+    const list = racers();
+    const out = list.map((s) => {
+      const tr = track(s.n);
+      const a = tr.samples;
+      const last = a.length ? a[a.length - 1] : null;
+      const chars = tr.fin !== null ? text.length : last ? last.i : 0;
+      const wpm = last && last.ms > 0 ? (last.i / 5) / (last.ms / 60000) : 0;
+      return { n: s.n, handle: s.handle, pic: s.pic, rankNo: s.rank || undefined, wpm, i: chars, gone: s.here === false, fin: tr.fin };
+    });
+    out.sort((a, b) => b.i - a.i || a.n - b.n);
+    let p = 0, prev = null;
+    out.forEach((r, k) => { if (prev === null || r.i !== prev) p = k + 1; prev = r.i; r.place = p; });
+    return out;
+  }
+
+  function drawList(force) {
+    const now = performance.now();
+    if (!force && now - lastList < LIST_GAP_MS) return;
+    lastList = now;
+    paintRows(rows());
+  }
+
+  /* The place list for these rows (in order, with `place` set). Redrawn
+     only when something it shows changed; the leader is said when it
+     changes, at most once every 10 seconds. */
+  function paintRows(rs) {
+    const now = performance.now();
+    const sig = rs.map((r) => `${r.handle}:${r.place}:${Math.round(r.wpm)}:${r.gone ? 1 : 0}:${r.fin !== null && r.fin !== undefined ? 1 : 0}:${r.final ? 1 : 0}`).join("|");
+    if (sig === lastSig) return;
+    lastSig = sig;
+    const ol = placeList(rs.map((r) => ({ ...r, acc: 0 })));
+    ol.classList.add("place-list--race");
+    ol.querySelectorAll(".place-list__row").forEach((li, k) => {
+      const r = rs[k];
+      const acc = li.querySelector(".place-list__acc");
+      if (acc) acc.remove();
+      const fin = r.fin !== null && r.fin !== undefined;
+      li.setAttribute("aria-label", `${ordinal(r.place)}, ${r.handle}, ${fin ? "finished, " : ""}${speed(r.wpm)}`);
+      if (r.gone) {
+        const w = el("span", "live-seat__state");
+        w.dataset.here = "0";
+        w.innerHTML = `${icon("wifi-off")}<span class="visually-hidden">Reconnecting</span>`;
+        li.querySelector(".place-list__who").append(w);
+      }
+    });
+    places.replaceChildren(ol);
+    /* The leader is said when it changes, at most once every 10 seconds. */
+    const lead = rs[0];
+    if (lead && rs.length > 1 && lead.i > 0 && lead.n !== lastLead && now - lastSay >= SAY_GAP_MS) {
+      lastLead = lead.n;
+      lastSay = now;
+      say(`${lead.handle} is in the lead.`);
+    }
+  }
+
+  function tick() {
+    frame = 0;
+    if (done) return;
+    const go = goAt();
+    const holding = go && Date.now() < go;
+    root.dataset.hold = holding ? "1" : "";
+    const n = holding ? Math.ceil((go - Date.now()) / 1000) : 0;
+    const label = holding && n <= 3 ? String(n) : "";
+    if (count.textContent !== label) count.textContent = label;
+    for (const s of racers()) {
+      const c = cursorFor(s);
+      place(c.node, holding ? 0 : charsAt(track(s.n), runClock(track(s.n)), text.length));
+    }
+    drawList(false);
+    frame = requestAnimationFrame(tick);
+  }
+
+  return {
+    el: root,
+    /* A new round: this text, and nobody's positions yet. */
+    begin(t) {
+      text = t;
+      tracks = new Map();
+      cursors = new Map();
+      lastSig = "";
+      lastLead = -1;
+      lastList = 0;
+      done = false;
+      textEl.replaceChildren();
+      for (let k = 0; k < text.length; k++) textEl.append(el("span", "live-watch__ch", text[k]));
+      places.replaceChildren();
+      if (resize) { window.removeEventListener("resize", resize); resize = null; }
+      resize = () => { measure(); };
+      window.addEventListener("resize", resize);
+      root.dataset.hold = "";
+      /* Laid out only once it is on the page; the first frame measures. */
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => { measure(); drawList(true); tick(); });
+    },
+    /* The panel put this back on the page: measure where the letters are. */
+    attached() {
+      if (!text) return;
+      requestAnimationFrame(() => { measure(); drawList(true); });
+      if (done) return;
+      if (!frame) frame = requestAnimationFrame(tick);
+    },
+    sample(n, i, ms) {
+      const tr = track(n);
+      tr.samples.push({ i, ms });
+      const base = performance.now() - ms;
+      if (tr.base === null || base < tr.base) tr.base = base;
+    },
+    fin(n, ms) {
+      const tr = track(n);
+      tr.fin = ms;
+      tr.samples.push({ i: text.length, ms });
+      const base = performance.now() - ms;
+      if (tr.base === null || base < tr.base) tr.base = base;
+      drawList(true);
+    },
+    /* A replay (release 483): the text, and nobody's positions. The view
+       runs no frame loop of its own; the caller moves the cursors. */
+    beginDriven(t) {
+      text = t;
+      tracks = new Map();
+      cursors = new Map();
+      lastSig = "";
+      lastLead = -1;
+      lastSay = 0;
+      done = true;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      root.dataset.hold = "";
+      root.classList.add("live-watch--driven");
+      textEl.replaceChildren();
+      for (let k = 0; k < text.length; k++) textEl.append(el("span", "live-watch__ch", text[k]));
+      places.replaceChildren();
+      spots = [];
+    },
+    /* Where every letter sits, measured again; true once there is a
+       layout to measure (the view is on the page). */
+    layout() { measure(); return spots.length > 0; },
+    /* A racer's cursor on the letter after `chars` typed. `wrong`: the last
+       key was a mistake, told by a heavier, dotted line and not by color. */
+    setCursor(seat, chars, wrong) {
+      const c = cursorFor(seat);
+      c.node.dataset.wrong = wrong ? "1" : "";
+      place(c.node, chars);
+    },
+    showRows(rs) { paintRows(rs); },
+    /* The race is over: the cursors stay where the text was left. */
+    stop() {
+      done = true;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      if (resize) { window.removeEventListener("resize", resize); resize = null; }
+    },
+    get active() { return !done; },
+    get length() { return text.length; },
+  };
+}

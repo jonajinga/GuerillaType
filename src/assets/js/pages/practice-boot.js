@@ -1293,7 +1293,10 @@ const relayParam = duelParam || groupRaceParam || bracketParam ? null : params.g
 const openParam = duelParam || groupRaceParam || bracketParam || relayParam ? null : params.get("open");
 /* The duel of the day (release 418): /practice/?dailyduel=1. */
 const dailyDuelParam = duelParam || groupRaceParam || bracketParam || relayParam || openParam ? null : params.get("dailyduel");
-const rankedParam = params.get("ranked") || (duelParam ? "duel" : groupRaceParam ? "grouprace" : bracketParam ? "bracket" : relayParam ? "relay" : openParam ? "open" : dailyDuelParam ? "dailyduel" : null);
+/* A live duel (release 479, L2): /practice/?live=<code>, run by
+   pages/live-run.js, which is imported only when the address asks for it. */
+const liveParam = duelParam || groupRaceParam || bracketParam || relayParam || openParam || dailyDuelParam ? null : params.get("live");
+const rankedParam = params.get("ranked") || (duelParam ? "duel" : groupRaceParam ? "grouprace" : bracketParam ? "bracket" : relayParam ? "relay" : openParam ? "open" : dailyDuelParam ? "dailyduel" : liveParam ? "live" : null);
 let ranked = null;
 let rankedTried = false;
 async function loadRanked() {
@@ -1306,6 +1309,7 @@ async function loadRanked() {
     else if (relayParam) ranked = (await import("./duel-run.js")).createRelayRun({ id: relayParam, stage, hintEl });
     else if (openParam) ranked = (await import("./duel-run.js")).createOpenDuelRun({ id: openParam, stage, hintEl });
     else if (dailyDuelParam) ranked = (await import("./duel-run.js")).createDailyDuelRun({ id: dailyDuelParam, stage, hintEl });
+    else if (liveParam) ranked = (await import("./live-run.js")).createLiveRun({ id: liveParam, stage, hintEl });
     else ranked = (await import("./ranked-run.js")).createRankedRun({ board: rankedParam, stage, hintEl });
     if (ranked) ranked.applyState(state);
   } catch (err) {
@@ -1473,6 +1477,22 @@ function slowPracticeWords() {
 /* The pairs a finished run's slips belong to that are worth a drill
    (release 260): its keys typed in another's place (errorKinds' tx),
    read against the profile's map, which this run has joined. */
+/* A standing duel (release 477): runs already sent, and this tab's memory
+   that Standing duels is off. Nothing here is shown or retried. */
+const standingSent = new WeakSet();
+const STANDING_OFF = "gt-standing-off";
+function sendStanding(run) {
+  try { if (sessionStorage.getItem(STANDING_OFF) === "1") return; } catch { /* no storage: ask the service */ }
+  Promise.all([import("../social/duel-sheet.js"), import("../social/add-friend.js"), import("../engine/word-numbers.js")]).then(async ([m, who, wn]) => {
+    if (!who.signedInHandle()) return;
+    const sent = m.duelRunOf(run);
+    if (!sent) return;
+    const a = await import("../net/inbox-api.js");
+    const out = await a.makeStandingDuel({ list: wn.DUEL_LIST, words: sent.numbers, log: sent.log });
+    if (out && out.off) { try { sessionStorage.setItem(STANDING_OFF, "1"); } catch { /* the service answers off again */ } }
+  }).catch(() => { /* quiet: a standing duel is never worth an error */ });
+}
+
 function mixedPairs(r) {
   try {
     const tx = r && r.errorKinds && Array.isArray(r.errorKinds.tx) ? r.errorKinds.tx : null;
@@ -3873,6 +3893,8 @@ function startEngine(target) {
     if (duelGhost && engine.renderer) {
       paceCaret = new PaceCaret(engine, duelGhost.wpm, cursorLook(pacePrefs, paceProfile.settings).pace, duelGhost.charsAt);
       paceCaret.duel = duelGhost.from;
+      /* A live duel puts the other person's picture on their cursor. */
+      if (typeof duelGhost.decorate === "function") duelGhost.decorate(paceCaret.el);
     } else if (trainPace && engine.renderer) paceCaret = new PaceCaret(engine, trainPace.wpm, cursorLook(pacePrefs, paceProfile.settings).pace, trainPace.charsAt);
     else if (paceWpm > 0 && engine.renderer) paceCaret = new PaceCaret(engine, paceWpm, cursorLook(pacePrefs, paceProfile.settings).pace);
     window.__ttPaceCaret = paceCaret;
@@ -6678,14 +6700,28 @@ function renderResults(r) {
      dictation, endurance, the daily or hourly text, or a short run made
      of your words. Its sheet (social/duel-sheet.js) is loaded when it is
      pressed. */
-  const duelOk = !r.failed && !r._notSaved && !!document.querySelector('meta[name="gt-api"]')
-    && !rankedParam && !ranked && !duelParam && !openParam && !dailyDuelParam && !groupRaceParam && !bracketParam && !relayParam
-    && plain && plainTest() && (barMode() === "words" || barMode() === "time")
+  const duelBase = !r.failed && !r._notSaved && !!document.querySelector('meta[name="gt-api"]')
+    && !rankedParam && !ranked && !duelParam && !openParam && !liveParam && !dailyDuelParam && !groupRaceParam && !bracketParam && !relayParam
+    && plain && plainTest()
     && params.get("dictation") !== "1" && params.get("endurance") !== "1" && !params.has("daily") && params.get("hour") !== "1"
     && !state._dailyText && !state._hourText && !state._wordPractice && !state.customId && state.mode !== "custom";
+  const duelOk = duelBase && (barMode() === "words" || barMode() === "time");
+  /* A quote with a board of its own (release 476, D9) has Duel too, but
+     only once the quote board's own check accepts the run (paintQuoteDuel). */
+  const quoteDuelOk = duelBase && barMode() === "quote" && !!resultQuoteId();
   if (duelOk) {
     const at = row.findIndex((b) => b.includes(`id="tt-repeat"`));
     row.splice(at >= 0 ? at + 1 : Math.min(2, row.length), 0, wrap(ICONS.swords, "Duel", { attrs: `id="tt-duel" type="button" aria-haspopup="dialog"` }, "Challenge a friend, or anyone with a link, to the same length of test."));
+  }
+  /* A standing duel (release 477, D10): a personal best on a plain words test
+     of 10, 25, 50 or 100 words, under every exclusion of the Duel button,
+     is sent to the account service without being asked, quietly: no line
+     on the card, no error shown, no second try. The service replays it and
+     judges whether it is the best; a person who turned Standing duels off
+     is answered `off`, which this tab then remembers. */
+  if (duelOk && meta.newBest && barMode() === "words" && !standingSent.has(r)) {
+    standingSent.add(r);
+    sendStanding({ text: targetStr, keylog: r.keylog, wpm: exactWpm(r) });
   }
   /* More: Share this test, Suggest to a friend, and Edit this
      card (which opens the card's layout in Settings, over the card:
@@ -6960,6 +6996,7 @@ function renderResults(r) {
       m.openDuelSheet(run ? { words, run, card: resultsEl } : { words });
     }).catch((err) => console.warn("[duel]", err));
   });
+  if (quoteDuelOk) paintQuoteDuel(r);
   /* Tags and the quote's marks. Mounted after the card is in the DOM;
      each draws from the profile and writes back through personal.js. */
   mountRunTags(document.getElementById("tt-run-tags"), r._sessionId);
@@ -7462,6 +7499,33 @@ function paintQuoteBoard(r) {
       isCurrent: () => resultsEl._card === card && !resultsEl.hidden,
     }))
     .catch(() => {});
+}
+
+/* Duel on a quote with a board of its own (release 476, D9): the same
+   button, in the same place, once the quote board's own check has
+   accepted this run (social/duel-sheet.js quoteDuelRun: plain keys, a
+   board the account service knows, a replay that reads the card's own
+   numbers). A run it would not take has no Duel. The run just typed is
+   the duel, so no second run is typed. */
+function paintQuoteDuel(r) {
+  const quoteId = resultQuoteId();
+  if (!quoteId || !r || r.failed || r._notSaved) return;
+  const card = resultsEl._card;
+  import("../social/duel-sheet.js").then(async (m) => {
+    const run = await m.quoteDuelRun({ id: quoteId, result: r, wpm: exactWpm(r), stopped: !!(engine && engine._stopped), mask: prefsMask(runPrefs) });
+    if (!run || resultsEl._card !== card || resultsEl.hidden || resultsEl.querySelector("#tt-duel")) return;
+    const row = resultsEl.querySelector(".results__actions");
+    if (!row) return;
+    const html = actionHtml(RESULT_ICONS.swords, "Duel", { attrs: `id="tt-duel" type="button" aria-haspopup="dialog"` }, false);
+    const at = row.querySelector("#tt-repeat");
+    const more = row.querySelector(".results__more-wrap");
+    if (at) at.insertAdjacentHTML("afterend", html);
+    else if (more) more.insertAdjacentHTML("beforebegin", html);
+    else row.insertAdjacentHTML("beforeend", html);
+    const cm = state._customMeta || {};
+    const name = cm.author ? `a quote by ${cm.author}` : "";
+    resultsEl.querySelector("#tt-duel").addEventListener("click", () => m.openDuelSheet({ quote: quoteId, name, run, card: resultsEl }));
+  }).catch((err) => console.warn("[duel]", err));
 }
 
 /* The chart's row in the Chart section is left out when the chart has
@@ -8308,7 +8372,7 @@ function addressFor() {
    it. A duel is one run between two people, and is not kept, nor is a
    bracket's duel or a relay's part (release 68). */
 function pinTarget() {
-  if (duelParam || bracketParam || relayParam || openParam || dailyDuelParam) return null;
+  if (duelParam || bracketParam || relayParam || openParam || dailyDuelParam || liveParam) return null;
   /* The daily text (release 59): its own address, which brings the day's
      words back, and its name. */
   if (state._dailyText && params.has("daily")) return { url: "/practice/" + location.search, label: state._dailyLabel || "Daily text" };

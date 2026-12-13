@@ -1,0 +1,1568 @@
+/* A live duel on the practice page: /practice/?live=<code> (release 479,
+   L2; plans/duels-and-live-races.md, B2, B3, B5 to B7, B10).
+
+   The whole live duel runs here, on the typing page, and the page loads
+   this module only when its address asks for one, as it loads
+   pages/duel-run.js for ?open=<code> (practice-boot.js loadRanked), so no
+   page's first load holds any live code. The module is driven by the same
+   few hooks as a ranked run: the text comes from here (nextText), the
+   settings are the default ones a ranked run uses, Pause is off, and the
+   results card gets one block of its own (decorateResults).
+
+   What a person sees, in order:
+
+   - The lobby stands where the typing text will be: the test ("25
+     words"), a row for each seat (picture, codename, and a check when
+     that person is ready; an empty seat reads "Waiting"), the link with
+     Share and Copy link, then Ready, which has focus, Leave, and, for the
+     duel's maker, Type it now, and Say (release 480, L3): a pop-up button
+     of the site's phrases, sent by number (live/say.js). Each other
+     seat's row has a mute button; a phrase from the other person shows
+     beside their row for a few seconds and is said in the live region as
+     "<codename>: <phrase>". Say is not in the race itself, only in the
+     lobby and at the finish.
+   - The countdown: the room sends one message, "start at this time on
+     my clock" (B5). nextText answers with the text at once; the text is
+     drawn dimmed, keys are held, and a large number counts 3, 2, 1 over
+     it. The time is worked out from the clock each time it is drawn, so
+     a tab that was hidden shows the right number.
+   - The race: the person's own text and cursor, as in any test; the other
+     person's cursor, with their picture riding on it, moves on this
+     run's own clock, fed from the positions the room passes on (B5); a
+     place list of two rows above the text on a computer and under it on a
+     phone; and Leave, which asks once.
+   - The finish: this person's run is sent to the account service to be
+     replayed (POST /live/race/<code>/run), the place list shows the
+     browser's own figure until the room's `result` gives the replayed
+     one, a run the replay refuses is listed last as "Not counted", and
+     Race again keeps the room.
+
+   Nothing here decides a result. Positions move cursors and nothing else.
+   When the room cannot open (the socket does not open, the service answers
+   404, the lobby closed), the page says so in one line and offers the
+   recorded duel, which is the same duel: /practice/?open=<code> for its
+   maker and /d/<code> for anyone else. A person is never stuck.
+
+   A group race (release 481, L4) is the same page with two to eight seats.
+   Its lobby lists every seat, one row each; the maker presses Start once
+   at least two seats are ready (live/messages.js, "start"), and a seat not
+   ready when the countdown ends sits that round out: the page says "The
+   race has started. You can join the next one." and shows the results when
+   they come. In the race every other racer's cursor is drawn on a
+   computer; on a phone only the one just ahead of the person and the one
+   just behind. The place list holds everyone, one row each, and the finish
+   lists everyone who raced, with the trophy on the winner. After a race
+   Race again is a seat's Ready for the next round, and the maker's Start
+   begins it. A group race adds nothing to a duel record.
+
+   A signed-out visitor (release 480, L3) joins from the link as a guest:
+   the account service makes a codename for the visit and signs a token
+   (POST /live/guest), kept in this tab's session storage for its two
+   hours so a reload does not spend another of the day's joins; the token
+   rides on the socket's address and on the run. A guest races, may say
+   phrases and may race again; nothing of theirs counts in a duel record,
+   and there is no Add friend for or from a guest.
+
+   Watching (release 482, L5; B4). Anyone with the link who arrives after the
+   race has started, who comes when every seat is taken, or whose seat was
+   not ready at Start, watches: the page draws the text, every racer's
+   cursor and the place list by hand (live/watch-view.js; the typing engine
+   is not loaded for them), has no input of its own, and shows the `eye`
+   and "N watching" in its header. The room sends a late arrival the text's
+   seed and the start time, so the cursors sit where the race is. A signed-
+   out visitor watches with no guest codename and spends none of the day's
+   guest joins (the socket's `?w=1`). When the race ends the watcher sees
+   the results, and Take a seat asks the room for a free seat for the next
+   race. The maker has Open to watch in the lobby. A racer sees the count in
+   the lobby and at the finish, never in the race. */
+
+import { rankedText, boardSpec } from "../engine/ranked.js";
+import { RANKED_ENGINE } from "../lb/boards.js";
+import { verifyRun } from "../engine/verify.js";
+import { encodeLog, toBase64Url } from "../share/codec.js";
+import { createLiveClient } from "../live/client.js";
+import { placeList, ordinal } from "../social/place-list.js";
+import { setCodename } from "../social/rank-tag.js";
+import { discNode } from "../social/person.js";
+import { duelUrl } from "../social/open-duels.js";
+import { normalizeInvite } from "../social/invites.js";
+import { speedText, speedUnit } from "../util/speed-unit.js";
+import { icon } from "../util/icons.js";
+import { PHRASES } from "../social/phrases.js";
+import { sayButton, SAID_MS } from "../live/say.js";
+import { PaceCaret } from "../engine/pace-caret.js";
+import { createWatchRace } from "../live/watch-view.js";
+
+/* The replay (release 483, L5; B4a). The finish, for a racer and for a
+   watcher, has Watch the replay: the watching view played from each racer's
+   kept keystroke log, with Play or Pause, a bar, the time and a speed
+   button (live/replay-view.js), fetched from GET /live/replay/<code>. It
+   opens inline under the results, is shut by Close the replay, and holds
+   the latest round, with a button for each round when there are more. The
+   race's link opens on it once the room is gone: /practice/?live=<code>
+   &replay=1 goes straight to it, and a link that finds the room closed asks
+   the service whether a replay is kept and, if it is, offers Watch the
+   replay beside the recorded duel, so neither door is lost. */
+
+const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
+/* What keeps a run from counting (workers/api/src/social/replay.ts). */
+const REFUSED = new Set(["board", "empty", "too_long", "bad_log", "skip", "paused", "stopped", "short", "overrun", "speed"]);
+const NOTE_KEY = "gt-live-note";
+const GUEST_KEY = "gt-live-guest:";
+const MUTE_KEY = "gt-live-mute:";
+/* A place is said at most once every 10 seconds (B10). */
+const PLACE_GAP_MS = 10_000;
+/* Positions are sent at most twice a second (B7). */
+const SEND_GAP_MS = 500;
+/* The other cursor moves on at their last speed for up to 1.5 seconds
+   when a position is late, then waits (B5). */
+const COAST_MS = 1500;
+
+const speed = (wpm) => speedText(Number(wpm) || 0, speedUnit());
+const wordsOfBoard = (board) => { const sp = boardSpec(board); return (sp && sp.words) || 25; };
+const sessionGet = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
+const sessionPut = (k, v) => { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch { /* the note is for this page only */ } };
+/* The guest's token for this room, while it has more than a minute left. */
+function storedGuest(code) {
+  try {
+    const g = JSON.parse(sessionGet(GUEST_KEY + code) || "null");
+    if (g && typeof g.token === "string" && typeof g.handle === "string" && Date.parse(g.expiresAt) > Date.now() + 60_000) return g;
+  } catch { /* none */ }
+  return null;
+}
+function storedMutes(code) {
+  try {
+    const list = JSON.parse(sessionGet(MUTE_KEY + code) || "[]");
+    return new Map(list.filter((x) => Array.isArray(x) && Number.isInteger(x[0]) && typeof x[1] === "string"));
+  } catch { return new Map(); }
+}
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+const btn = (id, text, cls = "btn") => { const b = el("button", cls, text); b.type = "button"; if (id) b.id = id; return b; };
+const link = (id, href, text, cls = "btn") => { const a = el("a", cls, text); if (id) a.id = id; a.href = href; return a; };
+
+export function createLiveRun({ id, stage, hintEl } = {}) {
+  const code = normalizeInvite(id) || "";
+  const P = "tt-lr";
+  /* Everything the run knows. */
+  const S = {
+    code, client: null, text: "", board: "", words: 25, mine: false, mineKnown: false,
+    seats: new Map(), me: -1, roomState: "connecting", startSeq: 0, consumed: 0, start: null, waiters: [],
+    view: "connecting", closedWhy: "", asked: false, note: sessionGet(NOTE_KEY) || "",
+    tracks: new Map(), makerN: -1, kind: "duel", cap: 0, sat: false, racers: null, result: null, own: null, doneSent: false, againFrom: -1,
+    engine: null, phase: "idle", lastSend: 0, lastI: -1, lastE: -1, frame: 0, ticker: 0,
+    lastPlace: 0, lastPlaceAt: 0, lastRender: 0, lastSig: "", readyFocus: false, everOpen: false, lastThem: "", api: null,
+    guest: null, said: new Map(), saidTimer: 0, muted: storedMutes(code),
+    /* L5 */
+    hasReplay: false, replayProbed: false, replayRound: 0,
+    watchOpen: true, watching: 0, watchOnly: false, wr: null, wrOn: false, wtext: "", watchAt: 0, wseed: -1, wantSit: false, sitting: false, blocked: false, watchNote: "",
+  };
+  let stateRef = null;
+  let account = null;
+  let inboxApi = null;
+  const themN = () => { for (const n of S.seats.keys()) if (n !== S.me) return n; return -1; };
+  const group = () => S.kind === "group";
+  /* A group's Start belongs to its maker, and makership passes on when the
+     maker goes (the room says who, by seat number). */
+  const isMaker = () => S.me >= 0 && S.makerN === S.me;
+  /* Each racer's positions, as the room passed them on. */
+  const track = (n) => { let t = S.tracks.get(n); if (!t) { t = { samples: [], fin: null }; S.tracks.set(n, t); } return t; };
+  /* The other seats racing this round, by seat number. A duel's one other
+     seat always races; a group's are the ones that were ready at the start. */
+  const others = () => [...S.seats.values()].filter((x) => x.n !== S.me && (!S.racers || S.racers.has(x.n))).sort((a, b) => a.n - b.n);
+  const caretOf = new Map();
+  function dropCarets() {
+    for (const c of caretOf.values()) { if (c.pc) c.pc.destroy(); else if (c.el && c.el.parentNode) c.el.remove(); }
+    caretOf.clear();
+  }
+  /* A seat is a watcher's while this page has none (L5). */
+  const watcher = () => S.me < 0;
+  const seatOf = (n) => S.seats.get(n) || null;
+  const them = () => seatOf(themN());
+  const meSeat = () => seatOf(S.me);
+  const themName = () => { const t = them(); return t ? t.handle : "your friend"; };
+
+  /* ---- the panel, the polite region and the bar ---- */
+  const panel = el("section", "ranked-panel live-panel");
+  panel.id = P;
+  panel.hidden = true;
+  panel.setAttribute("aria-labelledby", `${P}-title`);
+  stage.parentNode.insertBefore(panel, stage);
+
+  const sayEl = el("p", "visually-hidden");
+  sayEl.id = `${P}-say`;
+  sayEl.setAttribute("role", "status");
+  sayEl.setAttribute("aria-live", "polite");
+  stage.parentNode.insertBefore(sayEl, panel);
+  /* One polite region with fixed sentences (B10). */
+  function say(text) {
+    sayEl.textContent = "";
+    setTimeout(() => { sayEl.textContent = text; }, 30);
+  }
+
+  const bar = el("div", "live-bar");
+  bar.id = `${P}-bar`;
+  bar.hidden = true;
+  const barHead = el("div", "live-bar__head");
+  const barMark = el("p", "live-mark");
+  barMark.innerHTML = `${icon("radio")}<span>Live</span>`;
+  const barTitle = el("span", "live-bar__title");
+  barMark.append(barTitle);
+  const leaveBtn = btn(`${P}-leave-race`, "Leave", "btn btn--small");
+  barHead.append(barMark, leaveBtn);
+  const confirmBox = el("div", "live-confirm");
+  confirmBox.id = `${P}-confirm`;
+  confirmBox.hidden = true;
+  confirmBox.setAttribute("role", "group");
+  confirmBox.setAttribute("aria-labelledby", `${P}-confirm-q`);
+  const confirmQ = el("p", "live-confirm__q", "Leave the race? Your run will not count.");
+  confirmQ.id = `${P}-confirm-q`;
+  const confirmYes = btn(`${P}-leave-yes`, "Leave", "btn btn--small");
+  const confirmNo = btn(`${P}-leave-no`, "Stay", "btn btn--small btn--primary");
+  const confirmRow = el("div", "live-confirm__actions");
+  confirmRow.append(confirmNo, confirmYes);
+  confirmBox.append(confirmQ, confirmRow);
+  const places = el("div", "live-places");
+  places.id = `${P}-places`;
+  bar.append(barHead, confirmBox);
+  const wide = window.matchMedia ? window.matchMedia("(min-width: 640px)") : { matches: true, addEventListener() {} };
+
+  /* The bar and the list go above the text on a computer and under it
+     on a phone (B3). */
+  function placeBar() {
+    const text = stage.querySelector("#tt-text");
+    if (!text || !text.parentNode) { if (!bar.isConnected) stage.prepend(bar); if (!places.isConnected) bar.after(places); return; }
+    text.parentNode.insertBefore(bar, text);
+    if (wide.matches) text.parentNode.insertBefore(places, text);
+    else text.after(places);
+  }
+  if (wide.addEventListener) wide.addEventListener("change", () => { if (bar.isConnected) placeBar(); });
+
+  /* ---- the account and the service ---- */
+  async function signedIn() {
+    if (!apiTagged()) return null;
+    if (!account) {
+      try { account = await import("../account.js"); } catch { return false; }
+    }
+    const st = await account.bootAccount();
+    return !!(account.getAccount() || (st && st.state === "signed-in"));
+  }
+  const inbox = async () => (inboxApi ||= await import("../net/inbox-api.js"));
+  const recordedHref = () => (S.mine ? `/practice/?open=${encodeURIComponent(S.code)}` : `/d/${encodeURIComponent(S.code)}`);
+
+  /* ---- the panel's views ---- */
+  function show(title, body, actions = []) {
+    panel.replaceChildren();
+    if (title) { const h = el("h2", "ranked-panel__title", title); h.id = `${P}-title`; panel.append(h); }
+    if (body) { const p = el("p", "ranked-panel__body", body); p.id = `${P}-note-line`; panel.append(p); }
+    if (actions.length) { const a = el("p", "ranked-panel__actions"); a.append(...actions); panel.append(a); }
+    panel.hidden = false;
+    stage.hidden = true;
+    bar.hidden = true;
+    places.hidden = true;
+    if (hintEl) hintEl.textContent = "";
+  }
+
+  /* ---- Say and mute (L3) ---- */
+  /* The one Say button, moved between the lobby and the finish so an open
+     list is not lost when a seat's row changes. */
+  const sayCtl = sayButton({ id: `${P}-phrase`, onSay: (k) => sendPhrase(k) });
+  function sendPhrase(k) {
+    if (!S.client || S.me < 0) return;
+    S.client.say(k);
+    markSaid(S.me, k);
+  }
+  /* A phrase stays beside its seat's row for a few seconds. */
+  function markSaid(n, k) {
+    S.said.set(n, { k, until: Date.now() + SAID_MS });
+    paintSaid();
+  }
+  function paintSaid() {
+    clearTimeout(S.saidTimer);
+    const now = Date.now();
+    for (const [n, v] of S.said) if (v.until <= now) S.said.delete(n);
+    for (const root of [panel, box]) {
+      if (!root) continue;
+      root.querySelectorAll(".live-said").forEach((x) => x.remove());
+      for (const [n, v] of S.said) {
+        const row = root.querySelector(`[data-n="${n}"]`);
+        if (!row) continue;
+        const t = el("span", "live-said", PHRASES[v.k]);
+        t.setAttribute("aria-hidden", "true");
+        row.append(t);
+      }
+    }
+    if (S.said.size) S.saidTimer = setTimeout(paintSaid, Math.max(100, Math.min(...[...S.said.values()].map((v) => v.until)) - now + 20));
+  }
+  function saveMutes() { sessionPut(MUTE_KEY + S.code, JSON.stringify([...S.muted])); }
+  function muteButton(n, s) {
+    const on = S.muted.has(n);
+    const b = btn(`${P}-mute-${n}`, "", "btn btn--icon live-mute");
+    b.setAttribute("aria-label", `Mute ${s.handle}`);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.innerHTML = icon(on ? "volume-x" : "volume-2");
+    b.addEventListener("click", () => toggleMute(n));
+    return b;
+  }
+  function toggleMute(n) {
+    const s = seatOf(n);
+    if (!s || n === S.me || !S.client) return;
+    const on = !S.muted.has(n);
+    if (on) { S.muted.set(n, s.handle); S.said.delete(n); } else S.muted.delete(n);
+    S.client.mute(n, on);
+    saveMutes();
+    say(on ? `Muted ${s.handle}.` : `Unmuted ${s.handle}.`);
+    if (S.phase === "finished" && box && box.isConnected && S.view !== "lobby") renderFinish(); else paintLobby();
+  }
+  /* A mute is the room's, kept for the seat; this page keeps the person's
+     codename beside it, so a stranger who takes the same seat is not muted
+     by mistake. */
+  function reconcileMutes() {
+    for (const [n, h] of [...S.muted]) {
+      const s = seatOf(n);
+      if (!s) continue;
+      if (s.handle === h) { if (S.client) S.client.mute(n, true); continue; }
+      S.muted.delete(n);
+      if (S.client) S.client.mute(n, false);
+    }
+    saveMutes();
+  }
+
+  const seatRow = (n, s) => {
+    const li = el("li", "live-seat");
+    li.dataset.n = String(n);
+    if (!s) {
+      li.dataset.empty = "";
+      li.append(el("span", "live-seat__who live-seat__empty", "Waiting"));
+      return li;
+    }
+    const who = el("span", "live-seat__who");
+    const name = el("span", "live-seat__name");
+    setCodename(name, s.handle, s.rank || undefined);
+    who.append(discNode(s.handle, "live-seat__disc", s.pic, s.rank || undefined, { patch: false }), name);
+    if (n === S.me) who.append(el("span", "place-list__you", "You"));
+    const state = el("span", "live-seat__state");
+    if (!s.here) {
+      state.dataset.here = "0";
+      state.innerHTML = `${icon("wifi-off")}<span class="visually-hidden">Reconnecting</span>`;
+    } else if (s.ready) {
+      state.dataset.ready = "";
+      state.innerHTML = `${icon("check")}<span class="visually-hidden">Ready</span>`;
+    }
+    li.append(who, state);
+    if (n !== S.me && S.me >= 0) li.append(muteButton(n, s));
+    return li;
+  };
+
+  /* A duel shows its two seats. A group shows each seat taken and one
+     more that reads Waiting while there is room (up to eight). */
+  const seatCap = () => (group() ? S.cap || 8 : 2);
+  function seatList() {
+    const ul = el("ul", "live-seats");
+    ul.id = `${P}-seats`;
+    ul.setAttribute("aria-label", "Seats");
+    const ns = [...S.seats.keys()].sort((a, b) => a - b);
+    for (const n of ns) ul.append(seatRow(n, S.seats.get(n)));
+    const rows = group() ? Math.min(seatCap(), ns.length + 1) : 2;
+    for (let i = ns.length; i < rows; i++) ul.append(seatRow(-1 - i, null));
+    return ul;
+  }
+  /* Start (a group's maker): at least two seats are ready, this one among
+     them. Race again is a seat's Ready after a race, so the same count. */
+  const readyCount = () => [...S.seats.values()].filter((x) => x.ready && x.here !== false).length;
+  const canStart = () => { const m = meSeat(); return !!m && m.ready && readyCount() >= 2; };
+  function pressStart() {
+    const m = meSeat();
+    if (!m || !S.client || !canStart()) return;
+    S.client.start();
+    S.readyFocus = true;
+  }
+
+  /* The word Live and, when anyone is watching, the eye and how many, in
+     words: "3 watching" (B4). A racer sees it in the lobby and at the
+     finish and never in the race; a watcher always. */
+  function watchingSpan(n) {
+    const w = el("span", "live-watching");
+    w.id = `${P}-watching`;
+    w.innerHTML = `${icon("eye")}<span class="live-watching__n">${n} watching</span>`;
+    return w;
+  }
+  function liveMark(n, always = false) {
+    const mark = el("p", "live-mark");
+    mark.innerHTML = `${icon("radio")}<span>Live</span>`;
+    if (n > 0 || always) mark.append(watchingSpan(n));
+    return mark;
+  }
+  /* Open to watch: the maker's switch in the lobby (B4). */
+  function watchSwitch() {
+    const on = S.watchOpen;
+    const b = btn(`${P}-open-watch`, "", "btn btn--small live-switch");
+    b.setAttribute("role", "switch");
+    b.setAttribute("aria-checked", on ? "true" : "false");
+    b.innerHTML = `${icon(on ? "eye" : "eye-off")}<span>Open to watch</span> <span class="live-switch__state" aria-hidden="true">${on ? "On" : "Off"}</span>`;
+    b.addEventListener("click", () => {
+      if (!S.client) return;
+      S.watchNote = "";
+      S.watchOpen = !S.watchOpen;
+      S.client.watch(S.watchOpen);
+      paintLobby();
+    });
+    return b;
+  }
+  const iMake = () => (group() ? isMaker() : S.mine);
+
+  /* The lobby, and the same view while waiting to race again. */
+  function lobby() {
+    const keep = document.activeElement && panel.contains(document.activeElement) ? document.activeElement.id : "";
+    const again = S.roomState === "finished";
+    panel.replaceChildren();
+    const mark = liveMark(S.watching > 0 ? S.watching : 0);
+    const h = el("h2", "ranked-panel__title", again ? "Race again" : `${S.words} words`);
+    h.id = `${P}-title`;
+    panel.append(mark, h);
+    /* A seat that sat the round out sees how it went. */
+    if (again && group() && S.sat && S.result) {
+      const holder = el("div", "live-list");
+      holder.id = `${P}-sat-list`;
+      holder.append(finishList(rowsFromResult()));
+      panel.append(holder);
+    }
+    panel.append(seatList());
+    const full = S.seats.size >= seatCap();
+    if (!full && !again) {
+      const url = duelUrl(S.code, location.origin);
+      const box = el("div", "duel-share live-link");
+      box.id = `${P}-share`;
+      const l = el("p", "duel-share__link", url);
+      l.id = `${P}-link`;
+      const row = el("p", "duel-share__actions");
+      const share = btn(`${P}-share-btn`, "Share", "btn btn--primary");
+      const copy = btn(`${P}-copy`, "Copy link");
+      const note = el("p", "duel-share__status");
+      note.id = `${P}-share-status`;
+      note.setAttribute("role", "status");
+      const doCopy = async () => {
+        try { await navigator.clipboard.writeText(url); note.textContent = "Link copied."; } catch { note.textContent = "The link could not be copied."; }
+      };
+      copy.addEventListener("click", doCopy);
+      share.addEventListener("click", async () => {
+        if (navigator.share) { try { await navigator.share({ title: "GuerillaType", text: "Race me now on GuerillaType.", url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+        doCopy();
+      });
+      row.append(share, copy);
+      box.append(l, row, note);
+      panel.append(box);
+    }
+    const main = el("p", "ranked-panel__actions");
+    const startLine = (text) => { const line = el("p", "ranked-panel__status", text); line.id = `${P}-start-line`; line.setAttribute("role", "status"); return line; };
+    if (again && group()) {
+      const b = btn(`${P}-again`, "Race again", "btn btn--primary");
+      b.disabled = S.asked || S.me < 0;
+      b.addEventListener("click", () => raceAgain());
+      main.append(b);
+      panel.append(main);
+      if (isMaker()) {
+        const st = btn(`${P}-start`, "Start");
+        st.disabled = !canStart();
+        st.addEventListener("click", () => pressStart());
+        main.append(st);
+        if (st.disabled) { st.setAttribute("aria-describedby", `${P}-start-line`); panel.append(startLine("Start needs at least two ready seats.")); }
+      } else if (S.makerN >= 0) {
+        const line = el("p", "ranked-panel__status", S.asked ? "Waiting for the maker to start." : "Press Race again to join the next round.");
+        line.id = `${P}-again-line`;
+        line.setAttribute("role", "status");
+        panel.append(line);
+      }
+    } else if (again) {
+      const t = them();
+      const b = btn(`${P}-again`, "Race again", "btn btn--primary");
+      b.disabled = S.asked || !t;
+      main.append(b);
+      b.addEventListener("click", () => raceAgain());
+      const line = el("p", "ranked-panel__status", !t ? `${S.lastThem || "Your friend"} has left.` : S.asked ? `Waiting for ${t.handle} to race again.` : S.againFrom >= 0 ? `${t.handle} wants to race again.` : "");
+      line.id = `${P}-again-line`;
+      line.setAttribute("role", "status");
+      panel.append(main, line);
+    } else {
+      const m = meSeat();
+      const ready = btn(`${P}-ready`, m && m.ready ? "Not ready" : "Ready", "btn btn--primary");
+      ready.setAttribute("aria-pressed", m && m.ready ? "true" : "false");
+      ready.disabled = S.me < 0;
+      ready.addEventListener("click", () => { const mm = meSeat(); if (mm && S.client) { S.client.ready(!mm.ready); /* the room does not echo it back to the sender */ S.seats.set(S.me, { ...mm, ready: !mm.ready }); lobby(); } });
+      main.append(ready);
+      panel.append(main);
+      if (group() && isMaker()) {
+        const st = btn(`${P}-start`, "Start");
+        st.disabled = !canStart();
+        st.addEventListener("click", () => pressStart());
+        main.append(st);
+        if (st.disabled) { st.setAttribute("aria-describedby", `${P}-start-line`); panel.append(startLine("Start needs at least two ready seats.")); }
+      } else if (group() && S.makerN >= 0) {
+        const line = el("p", "ranked-panel__status", m && m.ready ? "You are ready. The maker starts the race." : "Press Ready. The maker starts the race.");
+        line.id = `${P}-wait-line`;
+        line.setAttribute("role", "status");
+        panel.append(line);
+      }
+    }
+    if (iMake() && !again) {
+      const wrow = el("p", "ranked-panel__actions live-panel__watch");
+      wrow.append(watchSwitch());
+      panel.append(wrow);
+      if (S.watchNote) { const wn = el("p", "ranked-panel__status", S.watchNote); wn.id = `${P}-watch-note`; wn.setAttribute("role", "status"); panel.append(wn); }
+    }
+    const more = el("div", "ranked-panel__actions live-panel__more");
+    const leave = btn(`${P}-leave`, "Leave");
+    leave.addEventListener("click", () => leaveNow());
+    more.append(sayCtl.el, leave);
+    if (S.mine && !again) {
+      const now = btn(`${P}-type-now`, "Type it now");
+      now.addEventListener("click", () => typeItNow());
+      more.append(now);
+    }
+    panel.append(more);
+    if (S.note) { const n = el("p", "ranked-panel__status", S.note); n.id = `${P}-note`; panel.append(n); }
+    panel.hidden = false;
+    stage.hidden = true;
+    bar.hidden = true;
+    places.hidden = true;
+    if (hintEl) hintEl.textContent = "";
+    paintSaid();
+    /* Ready has focus in the lobby (B10); Race again at a finish. */
+    const target = keep ? panel.querySelector(`#${keep}`) : null;
+    if (target && !target.disabled) target.focus({ preventScroll: true });
+    else if (!S.readyFocus) {
+      const first = panel.querySelector(`#${P}-again:not(:disabled), #${P}-ready:not(:disabled)`);
+      if (first) { first.focus({ preventScroll: true }); S.readyFocus = true; }
+    }
+  }
+
+  /* The room could not open, or has closed: the recorded duel is the same
+     duel, and nothing has gone wrong. */
+  function closedView(why) {
+    S.view = "closed";
+    S.closedWhy = why;
+    settle(null);
+    const copy = {
+      fallback: ["The live race could not open", "Nothing has gone wrong. This duel is recorded: type it, and whoever you sent it to can type it when they like."],
+      lobby: ["This race closed", "Nobody joined in 15 minutes, so the race closed. The duel is still there, recorded."],
+      over: ["This race is over", "It has ended. The duel is still there, recorded."],
+      full: ["This race is full", group() ? "Every seat is taken. You can still take the duel as a recording." : "Two people are racing. You can still take the duel as a recording."],
+      started: ["This race has started", "It is under way without you. You can still take the duel as a recording."],
+      nowatch: ["This race is not open to watch", "Its maker turned off Open to watch. You can still take the duel as a recording."],
+      crowded: ["This race has all the watchers it can hold", "Nobody else can watch it now. You can still take the duel as a recording."],
+      watchlost: ["The connection was lost", "You are not watching any more. The duel is still there, recorded."],
+      taken: ["You joined this race from another tab", "That tab has the seat. You can take the duel as a recording here."],
+      left: ["You left the race", "The duel is still there, recorded."],
+      lost: ["The connection was lost", "Nothing has gone wrong with your test. This duel is recorded: type it, and your friend can type it when they like."],
+    }[why] || ["This race is not open", "The duel is still there, recorded."];
+    const acts = [link(`${P}-recorded`, recordedHref(), S.mine ? "Type it now" : "Open the duel", "btn btn--primary")];
+    show(copy[0], copy[1], acts);
+    /* A race that has run is kept 30 days: the replay is offered beside the
+       recorded duel, and neither door is lost (release 483). */
+    if (why !== "taken" && why !== "left") probeReplay(why);
+  }
+
+  /* A signed-out browser has joined all the live races a day allows (B11):
+     the service's own sentence says so and what to do next. */
+  function guestLimitView(e) {
+    S.view = "closed";
+    settle(null);
+    show("No more live races today", S.api.liveErrorText(e),
+      [link(`${P}-signin`, "/you/account/", "Sign in", "btn btn--primary"), link(`${P}-recorded`, "/practice/", "Take a test")]);
+  }
+
+  /* ---- leaving, Type it now, Race again ---- */
+  /* Give up the seat, then go: the room is told before the page is gone. */
+  async function leaveThen(href) {
+    if (S.client) { S.client.leave(); await new Promise((r) => setTimeout(r, 200)); }
+    location.assign(href);
+  }
+  const leaveNow = () => leaveThen("/practice/");
+  const typeItNow = () => leaveThen(`/practice/?open=${encodeURIComponent(S.code)}`);
+  function raceAgain() {
+    if (S.asked) return;
+    S.asked = true;
+    S.readyFocus = true;
+    if (S.client) S.client.again();
+    /* In a group, Race again is this seat's Ready for the next round. */
+    if (group() && meSeat()) S.seats.set(S.me, { ...meSeat(), ready: true });
+    /* The page's own restart asks for the next text, which waits here. */
+    if (typeof window.ttRestart === "function" && !S.sat && !S.blocked) window.ttRestart(); else paintLobby();
+  }
+  function askLeave() {
+    confirmBox.hidden = false;
+    confirmNo.focus({ preventScroll: true });
+  }
+  function stay() {
+    confirmBox.hidden = true;
+    const inp = document.getElementById("tt-input");
+    if (inp) inp.focus({ preventScroll: true });
+  }
+  leaveBtn.addEventListener("click", () => (confirmBox.hidden ? askLeave() : stay()));
+  confirmNo.addEventListener("click", stay);
+  confirmYes.addEventListener("click", leaveNow);
+
+  /* ---- the keys: held until the start, and Escape asks to leave ---- */
+  const goAt = () => (S.start && S.client ? S.client.localTime(S.start.at) : 0);
+  const holding = () => S.phase === "countdown" && Date.now() < goAt();
+  function onKey(e) {
+    if (S.phase !== "countdown" && S.phase !== "racing") return;
+    if (e.type === "keydown" && e.key === "Escape") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (confirmBox.hidden) askLeave(); else stay();
+      return;
+    }
+    /* Nothing but the text takes keys during the race; the confirm's own
+       buttons take theirs. */
+    if (!confirmBox.hidden && confirmBox.contains(e.target)) return;
+    if (holding()) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }
+  const KEY_EVENTS = ["keydown", "keypress", "beforeinput", "input"];
+  let keysOn = false;
+  function keys(on) {
+    if (on === keysOn) return;
+    keysOn = on;
+    for (const t of KEY_EVENTS) window[on ? "addEventListener" : "removeEventListener"](t, onKey, true);
+  }
+
+  /* ---- the countdown ---- */
+  const overlay = el("div", "live-count");
+  overlay.id = `${P}-count`;
+  overlay.setAttribute("aria-hidden", "true");
+  function tickCountdown() {
+    clearTimeout(S.ticker);
+    if (S.phase !== "countdown" || !S.start) return;
+    const rem = goAt() - Date.now();
+    if (rem <= 0) { go(); return; }
+    const n = rem <= 3000 ? Math.ceil(rem / 1000) : 0;
+    const text = n ? String(n) : "";
+    if (overlay.textContent !== text) overlay.textContent = text;
+    stage.dataset.liveCount = String(Math.ceil(rem / 1000));
+    S.ticker = setTimeout(tickCountdown, Math.max(30, Math.min(200, rem % 1000 || 200)));
+  }
+  function go() {
+    S.phase = "racing";
+    stage.classList.remove("is-live-hold");
+    overlay.remove();
+    stage.dataset.liveGo = String(Date.now());
+    delete stage.dataset.liveCount;
+    say("Go.");
+    const inp = document.getElementById("tt-input");
+    if (inp) { inp.value = ""; inp.focus({ preventScroll: true }); }
+  }
+
+  /* ---- the other cursor, on this run's own clock (B5) ---- */
+  function theirChars(t, tr = track(themN())) {
+    const a = tr.samples;
+    const total = S.text.length;
+    if (!a.length) return 0;
+    let k = a.length - 1;
+    while (k >= 0 && a[k].ms > t) k--;
+    if (k < 0) return a[0].ms > 0 ? a[0].i * Math.max(0, t) / a[0].ms : 0;
+    const lo = a[k], hi = a[k + 1];
+    if (hi) return lo.i + (hi.i - lo.i) * ((t - lo.ms) / Math.max(1, hi.ms - lo.ms));
+    if (tr.fin !== null) return total;
+    const prev = k > 0 ? a[k - 1] : null;
+    const rate = prev && lo.ms > prev.ms ? (lo.i - prev.i) / (lo.ms - prev.ms) : lo.ms > 0 ? lo.i / lo.ms : 0;
+    return Math.min(total, lo.i + Math.max(0, rate) * Math.min(Math.max(0, t - lo.ms), COAST_MS));
+  }
+  const theirWpm = (tr = track(themN())) => {
+    const a = tr.samples;
+    if (!a.length) return 0;
+    const l = a[a.length - 1];
+    return l.ms > 0 ? (l.i / 5) / (l.ms / 60000) : 0;
+  };
+  const myWpm = () => {
+    const e = S.engine;
+    if (!e || !e.startTs) return 0;
+    const ms = Math.max(1, (e.finished ? (S.own && S.own.ms) || 0 : e.now() - e.startTs));
+    return ms > 0 ? (e.cursor / 5) / (ms / 60000) : 0;
+  };
+
+  /* A group race draws every other cursor on a computer; on a phone only the
+     one just ahead of this person and the one just behind (B4). */
+  function showNearest() {
+    const e = S.engine;
+    if (!e || !e.startTs || !caretOf.size) return;
+    const all = wide.matches;
+    const ms = e.now() - e.startTs;
+    const mine = e.cursor;
+    let ahead = null, behind = null;
+    if (!all) {
+      for (const n of caretOf.keys()) {
+        const c = theirChars(ms, track(n));
+        if (c >= mine) { if (!ahead || c < ahead[1]) ahead = [n, c]; }
+        else if (!behind || c > behind[1]) behind = [n, c];
+      }
+    }
+    for (const [n, car] of caretOf) {
+      const d = all || (ahead && ahead[0] === n) || (behind && behind[0] === n) ? "" : "none";
+      if (car.el.style.display !== d) car.el.style.display = d;
+    }
+  }
+
+  /* ---- the place list in the race ---- */
+  function racingRows() {
+    const m = meSeat();
+    const mine = S.engine ? S.engine.cursor : 0;
+    const rows = [
+      { n: S.me, handle: m ? m.handle : "You", pic: m ? m.pic : null, rankNo: m && m.rank ? m.rank : undefined, you: true, wpm: myWpm(), i: mine },
+    ];
+    for (const t of others()) {
+      const tr = track(t.n);
+      rows.push({ n: t.n, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, wpm: theirWpm(tr), i: tr.samples.length ? tr.samples[tr.samples.length - 1].i : 0, gone: !t.here });
+    }
+    rows.sort((a, b) => b.i - a.i || (a.you ? -1 : b.you ? 1 : a.n - b.n));
+    let place = 0, prev = null;
+    rows.forEach((r, k) => { if (prev === null || r.i !== prev) place = k + 1; prev = r.i; r.place = place; });
+    return rows;
+  }
+  function drawRaceList(force) {
+    const now = performance.now();
+    if (!force && now - S.lastRender < SEND_GAP_MS) return;
+    const rows = racingRows();
+    const sig = rows.map((r) => `${r.handle}:${r.place}:${Math.round(r.wpm)}:${r.gone ? 1 : 0}`).join("|");
+    if (group()) showNearest();
+    S.lastRender = now;
+    if (sig === S.lastSig) return;
+    S.lastSig = sig;
+    const ol = placeList(rows.map((r) => ({ ...r, acc: 0 })));
+    ol.classList.add("place-list--race");
+    ol.querySelectorAll(".place-list__row").forEach((li, k) => {
+      const acc = li.querySelector(".place-list__acc");
+      if (acc) acc.remove();
+      const r = rows[k];
+      li.setAttribute("aria-label", `${ordinal(r.place)}, ${r.handle}, ${speed(r.wpm)}`);
+      if (r.gone) {
+        const w = el("span", "live-seat__state");
+        w.dataset.here = "0";
+        w.innerHTML = `${icon("wifi-off")}<span class="visually-hidden">Reconnecting</span>`;
+        li.querySelector(".place-list__who").append(w);
+      }
+    });
+    places.replaceChildren(ol);
+    const mine = rows.find((r) => r.you);
+    if (mine && S.lastPlace !== mine.place) {
+      const first = S.lastPlace === 0;
+      const t = performance.now();
+      /* Said only when the person's own place changes, at most once every
+         10 seconds (B10). */
+      if (!first && t - S.lastPlaceAt >= PLACE_GAP_MS) { say(`You are ${ordinal(mine.place)} of ${rows.length}.`); S.lastPlaceAt = t; S.lastPlace = mine.place; }
+      else if (first) S.lastPlace = mine.place;
+    }
+  }
+
+  /* ---- the run: positions go out from the frame, never from a key ---- */
+  function frame() {
+    S.frame = 0;
+    const e = S.engine;
+    if (!e || S.phase === "finished" || S.phase === "idle") return;
+    if (S.phase === "racing" && e.running && e.startTs && S.client) {
+      const t = performance.now();
+      if (t - S.lastSend >= SEND_GAP_MS) {
+        const i = e.cursor, er = e.errors;
+        if (i !== S.lastI || er !== S.lastE) {
+          if (S.client.position(i, Math.round(e.now() - e.startTs), er)) { S.lastSend = t; S.lastI = i; S.lastE = er; }
+        }
+      }
+    }
+    if (S.phase === "racing" || S.phase === "countdown") drawRaceList(false);
+    if (group() && S.phase === "racing") showNearest();
+    S.frame = requestAnimationFrame(frame);
+  }
+
+  /* ---- what the room says ---- */
+  function newRound() {
+    closeReplay(false);
+    S.tracks = new Map();
+    S.result = null;
+    S.own = null;
+    S.doneSent = false;
+    S.asked = false;
+    S.againFrom = -1;
+    S.lastI = -1;
+    S.lastE = -1;
+    S.lastSend = 0;
+    S.lastPlace = 0;
+    S.lastPlaceAt = 0;
+    S.lastSig = "";
+    box = null;
+    verdict = null;
+  }
+  function settle(v) { const w = S.waiters; S.waiters = []; for (const f of w) f(v); }
+
+  function onRoom(m) {
+    S.board = m.board;
+    S.kind = m.kind;
+    S.makerN = Number.isInteger(m.maker) ? m.maker : -1;
+    S.words = wordsOfBoard(m.board);
+    if (stateRef) stateRef.words = S.words;
+    S.me = m.you ? m.you.n : -1;
+    S.seats = new Map(m.seats.map((s) => [s.n, s]));
+    S.roomState = m.state;
+    const t = them();
+    if (t) S.lastThem = t.handle;
+    if (S.me >= 0) reconcileMutes();
+    S.watchOpen = m.watch !== false;
+    S.watching = m.watching;
+    if (S.me >= 0) { S.sitting = false; S.wantSit = false; }
+    if (S.me < 0) {
+      /* A watcher (L5): the text, every cursor and the place list, and no
+         input. A late arrival is sent the seed and the start, so the race
+         under way can be drawn. */
+      if (S.view === "closed") return;
+      S.view = "watch";
+      S.racers = new Set([...S.seats.values()].filter((x) => !group() || x.ready).map((x) => x.n));
+      const under = (m.state === "countdown" || m.state === "racing") && Number.isInteger(m.seed) && typeof m.at === "number";
+      if (under && (!S.wrOn || S.wseed !== m.seed)) startWatchRound(m.board, m.seed, m.at);
+      else if (!under && m.state !== "countdown" && m.state !== "racing" && S.wrOn) stopWatchRound();
+      if (S.wantSit && S.client) { S.wantSit = false; S.client.sit(); }
+      paintWatch();
+      return;
+    }
+    if (S.view === "watch") S.view = "lobby";
+    if (S.wrOn && !S.sat && m.state !== "countdown" && m.state !== "racing") stopWatchRound();
+    if (m.state === "lobby" && S.view !== "race") { S.view = "lobby"; if (S.phase === "idle") paintLobby(); }
+    else if (m.state === "finished" && S.view !== "race") { S.view = "lobby"; paintLobby(); }
+    else if ((m.state === "countdown" || m.state === "racing") && !S.start && S.view !== "race") {
+      /* A page that came back mid-race has not got the text. */
+      closedView("started");
+    }
+  }
+
+  /* ---- the replay (release 483) ---- */
+  const replayHost = el("div", "live-replay-host");
+  replayHost.id = `${P}-replay-host`;
+  let rview = null;
+  const guestTokenNow = () => (S.guest && S.guest.token) || (storedGuest(S.code) || {}).token || "";
+  /* Every Watch the replay button on the page, shown while no replay is open. */
+  const replayButtons = () => [...document.querySelectorAll(".js-replay-open")];
+  function setReplayButtons(open) { for (const b of replayButtons()) b.hidden = open; }
+  function replayButton() {
+    const b = btn(`${P}-replay-open`, "Watch the replay", "btn js-replay-open");
+    b.addEventListener("click", () => openReplay());
+    b.hidden = !!rview;
+    return b;
+  }
+  function closeReplay(refocus) {
+    if (rview) { rview.destroy(); rview = null; }
+    replayHost.replaceChildren();
+    setReplayButtons(false);
+    if (refocus) { const b = replayButtons()[0]; if (b) b.focus({ preventScroll: true }); }
+  }
+  /* Fetch the replay and play it where `replayHost` stands. The service
+     writes the places a moment after the finish, so a first try that finds
+     nothing yet is made again. */
+  async function openReplay(round, tries = 0) {
+    if (!S.api) S.api = await import("../net/live-api.js");
+    if (rview) { rview.destroy(); rview = null; }
+    setReplayButtons(true);
+    const loading = el("p", "ranked-panel__status", "Loading the replay…");
+    loading.id = `${P}-replay-loading`;
+    loading.setAttribute("role", "status");
+    replayHost.replaceChildren(loading);
+    let data;
+    try {
+      data = await S.api.getLiveReplay(S.code, { round, guestToken: guestTokenNow() });
+    } catch (e) {
+      if (e && e.status === 404 && tries < 3 && !round) { await new Promise((r) => setTimeout(r, 1200)); return openReplay(round, tries + 1); }
+      const msg = e && e.status === 404 ? "There is no replay of this race. A replay is kept for 30 days." : S.api.liveErrorText(e);
+      const p = el("p", "ranked-panel__status", msg);
+      p.id = `${P}-replay-error`;
+      p.setAttribute("role", "status");
+      replayHost.replaceChildren(p);
+      setReplayButtons(false);
+      return;
+    }
+    const { createReplayView } = await import("../live/replay-view.js");
+    S.replayRound = data.round;
+    rview = createReplayView({
+      id: `${P}-replay`, data, speed, say,
+      onRound: (r) => openReplay(r),
+      onClose: () => closeReplay(true),
+    });
+    replayHost.replaceChildren(rview.el);
+    await rview.ready;
+    rview.focus();
+  }
+  /* The room is gone: does the service keep a replay of this race? Asked
+     once; the answer adds Watch the replay beside the recorded duel. */
+  function offerReplay(why) {
+    if (S.view !== "closed") return;
+    const acts = panel.querySelector(".ranked-panel__actions");
+    if (!acts || acts.querySelector(".js-replay-open")) return;
+    const b = replayButton();
+    const rec = acts.querySelector(`#${P}-recorded`);
+    if (rec) rec.classList.remove("btn--primary");
+    b.classList.add("btn--primary");
+    acts.prepend(b);
+    if (why === "fallback" || why === "over") {
+      const t = panel.querySelector(`#${P}-title`);
+      const body = panel.querySelector(`#${P}-note-line`);
+      if (t) t.textContent = "This race is over";
+      if (body) body.textContent = "You can watch it again. The duel is still there, recorded.";
+    }
+    if (!panel.contains(replayHost)) panel.append(replayHost);
+  }
+  function probeReplay(why) {
+    if (S.hasReplay) { offerReplay(why); return; }
+    if (S.replayProbed || !S.api || !S.api.getLiveReplayRounds) return;
+    S.replayProbed = true;
+    S.api.getLiveReplayRounds(S.code, guestTokenNow()).then((r) => {
+      if (!r || !Array.isArray(r.rounds) || !r.rounds.length) { S.replayProbed = false; return; }
+      S.hasReplay = true;
+      offerReplay(why);
+    }, () => { S.replayProbed = false; });
+  }
+  /* /practice/?live=<code>&replay=1: the race's link, opened on its replay. */
+  async function replayPage() {
+    S.view = "closed";
+    settle(null);
+    panel.replaceChildren();
+    const h = el("h2", "ranked-panel__title", "The replay");
+    h.id = `${P}-title`;
+    const acts = el("p", "ranked-panel__actions");
+    acts.append(link(`${P}-recorded`, `/d/${encodeURIComponent(S.code)}`, "Open the duel"));
+    panel.append(h, replayHost, acts);
+    panel.hidden = false;
+    stage.hidden = true;
+    bar.hidden = true;
+    places.hidden = true;
+    if (hintEl) hintEl.textContent = "";
+    await openReplay(Number(new URLSearchParams(location.search).get("round")) || undefined);
+    const err = replayHost.querySelector(`#${P}-replay-error`);
+    if (err) {
+      h.textContent = "There is no replay";
+      const p = replayHost.querySelector(`#${P}-replay-error`);
+      p.textContent = "A replay is kept for 30 days, for a race that was open to watch or that you were in. The duel is still there, recorded.";
+    }
+  }
+
+  /* ---- watching (L5) ---- */
+  const watchRacers = () => [...S.seats.values()].filter((x) => !S.racers || S.racers.has(x.n)).sort((a, b) => a.n - b.n);
+  function startWatchRound(board, seed, at) {
+    if (!S.wr) {
+      S.wr = createWatchRace({
+        id: `${P}-watch`, speed, racers: watchRacers, say,
+        goAt: () => (S.client && S.watchAt ? S.client.localTime(S.watchAt) : 0),
+      });
+    }
+    S.watchAt = at;
+    S.wseed = seed;
+    S.wtext = rankedText(board, seed);
+    S.board = board;
+    S.words = wordsOfBoard(board);
+    S.wr.begin(S.wtext);
+    S.wrOn = true;
+  }
+  function stopWatchRound() {
+    S.wrOn = false;
+    if (S.wr) S.wr.stop();
+  }
+  /* A free seat for the next race, for a watcher. A signed-out watcher
+     is given a codename for the visit first (one of the day's joins), then
+     the socket is opened again with it. */
+  function seatFree() {
+    return (S.roomState === "lobby" || S.roomState === "finished") && S.seats.size < seatCap();
+  }
+  async function takeASeat() {
+    if (S.sitting || !S.client) return;
+    S.sitting = true;
+    S.watchNote = "";
+    paintWatch();
+    if (S.watchOnly) {
+      try { S.guest = storedGuest(S.code) || await joinGuest(); } catch (e) {
+        S.sitting = false;
+        S.watchNote = e && e.code === "daily_limit" ? S.api.liveErrorText(e) : "A seat could not be taken. Try again.";
+        paintWatch();
+        return;
+      }
+      S.watchOnly = false;
+      S.wantSit = true;
+      S.client.close();
+      S.client = connect();
+      return;
+    }
+    S.client.sit();
+  }
+  /* What a watcher sees: the same panel the lobby uses, with the text and
+     the cursors in the race and the results at the end. */
+  function paintWatch() {
+    if (S.view === "closed") return;
+    const keep = document.activeElement && panel.contains(document.activeElement) ? document.activeElement.id : "";
+    panel.replaceChildren();
+    const racerView = S.me >= 0;
+    panel.append(liveMark(S.watching, !racerView));
+    const h = el("h2", "ranked-panel__title", `${S.words} words`);
+    h.id = `${P}-title`;
+    panel.append(h);
+    const state = S.roomState;
+    const line = (id, text) => { const p = el("p", "ranked-panel__status", text); p.id = `${P}-${id}`; p.setAttribute("role", "status"); return p; };
+    if (racerView) panel.append(line("sat-line", "The race has started. You can join the next one."));
+    else if (state === "lobby") panel.append(line("watch-line", "You are watching. The race has not started."));
+    else if (state === "finished") panel.append(line("watch-line", "The race is over."));
+    else panel.append(line("watch-line", "You are watching. You have no cursor, and nothing you type counts."));
+    if ((state === "countdown" || state === "racing") && S.wr) {
+      panel.append(S.wr.el);
+      S.wr.attached();
+    } else if (state === "finished" && S.result) {
+      const holder = el("div", "live-list");
+      holder.id = `${P}-watch-list`;
+      holder.append(finishList(rowsFromResult()));
+      panel.append(holder, replayHost);
+    } else {
+      panel.append(seatList());
+    }
+    const acts = el("p", "ranked-panel__actions");
+    if (!racerView && seatFree()) {
+      const take = btn(`${P}-take-seat`, "Take a seat", "btn btn--primary");
+      take.disabled = S.sitting;
+      take.addEventListener("click", () => takeASeat());
+      acts.append(take);
+    }
+    if (state === "finished" && S.result) acts.append(replayButton());
+    const lv = btn(`${P}-leave`, "Leave");
+    lv.addEventListener("click", () => leaveNow());
+    acts.append(lv);
+    panel.append(acts);
+    if (S.watchNote) { const n = el("p", "ranked-panel__status", S.watchNote); n.id = `${P}-watch-note`; n.setAttribute("role", "status"); panel.append(n); }
+    panel.hidden = false;
+    stage.hidden = true;
+    bar.hidden = true;
+    places.hidden = true;
+    if (hintEl) hintEl.textContent = "";
+    const target = keep ? panel.querySelector(`#${keep}`) : null;
+    if (target && !target.disabled) target.focus({ preventScroll: true });
+  }
+  /* The count changed: written in place, so a race on screen is not
+     redrawn, and a racer is told nothing while racing (B3). */
+  function onWatching(m) {
+    S.watching = m.count;
+    if (S.view === "closed") return;
+    if (S.phase === "countdown" || S.phase === "racing") return;
+    if (watcher() || (S.sat && S.wrOn)) {
+      const w = document.getElementById(`${P}-watching`);
+      if (w) { const n = w.querySelector(".live-watching__n"); if (n) n.textContent = `${m.count} watching`; } else paintWatch();
+      return;
+    }
+    if (S.phase === "finished" && box && box.isConnected) { paintFinishCount(); return; }
+    if (S.view === "lobby") paintLobby();
+  }
+  function paintFinishCount() {
+    const eb = box && box.querySelector(".ranked-result__eyebrow");
+    if (!eb) return;
+    const old = eb.querySelector(".live-watching");
+    if (old) old.remove();
+    if (S.watching > 0) eb.append(watchingSpan(S.watching));
+  }
+
+  function paintLobby() {
+    if (S.phase === "countdown" || S.phase === "racing" || S.view === "closed") return;
+    if (panel.hidden && S.phase !== "idle") return;
+    /* A seat sitting a round out keeps its one line until the results. */
+    if (S.sat && S.roomState !== "finished" && S.roomState !== "lobby") return;
+    if (watcher()) { paintWatch(); return; }
+    lobby();
+  }
+
+  function onSeat(m) {
+    const was = S.seats.get(m.n);
+    if (m.maker) {
+      S.makerN = m.n;
+      const who = seatOf(m.n);
+      say(m.n === S.me ? "You can start the next race." : `${who ? who.handle : "Someone"} can start the next race.`);
+    }
+    if (m.left) { if (was && m.n !== S.me) S.lastThem = was.handle; S.seats.delete(m.n); }
+    else if (m.join) {
+      S.seats.set(m.n, m.join);
+      if (m.n !== S.me) say(`${m.join.handle} joined.`);
+      reconcileMutes();
+    }
+    else if (was) {
+      const next = { ...was };
+      for (const k of ["ready", "here", "away"]) if (k in m) next[k] = m[k];
+      S.seats.set(m.n, next);
+    }
+    if (S.phase === "racing" || S.phase === "countdown") { drawRaceList(true); return; }
+    /* A watcher's race is drawn by the watch view, which reads the seats as
+       they stand; its panel is redrawn only when the state is not a race. */
+    if (watcher() && S.wrOn) return;
+    if (watcher()) { paintWatch(); return; }
+    paintLobby();
+  }
+
+  function onStart(m) {
+    newRound();
+    S.roomState = "countdown";
+    /* Who races this round: a duel's two, or the group's ready seats that
+       are here; the room made the same list. */
+    S.racers = new Set([...S.seats.values()].filter((x) => !group() || (x.ready && x.here !== false)).map((x) => x.n));
+    S.start = { board: m.board, seed: m.seed, at: m.at };
+    S.startSeq += 1;
+    S.start.n = S.startSeq;
+    S.readyFocus = true;
+    if (S.client) S.client.syncNow();
+    /* A watcher draws the race and never waits for a text to type. */
+    if (watcher()) {
+      S.consumed = S.start.n;
+      S.racers = new Set([...S.seats.values()].filter((x) => !group() || x.ready).map((x) => x.n));
+      S.view = "watch";
+      startWatchRound(m.board, m.seed, m.at);
+      paintWatch();
+      return;
+    }
+    const w = S.waiters;
+    S.waiters = [];
+    for (const f of w) f(S.start);
+  }
+
+  function onPos(m) {
+    if (m.n === S.me) return;
+    if (S.wrOn) S.wr.sample(m.n, m.i, m.ms);
+    if (watcher()) return;
+    track(m.n).samples.push({ i: m.i, ms: m.ms });
+  }
+  function onFin(m) {
+    if (m.n === S.me) return;
+    if (S.wrOn) S.wr.fin(m.n, m.ms);
+    if (watcher()) return;
+    const tr = track(m.n);
+    tr.fin = m.ms;
+    tr.samples.push({ i: S.text.length, ms: m.ms });
+    if (S.phase === "finished") renderFinish();
+  }
+  function onResult(m) {
+    S.roomState = "finished";
+    S.result = m.list;
+    /* A new round starts from nobody ready: the room cleared the flags. */
+    S.seats = new Map([...S.seats].map(([n, x]) => [n, { ...x, ready: false }]));
+    if (S.wrOn) stopWatchRound();
+    if (watcher()) { paintWatch(); return; }
+    if (S.phase === "countdown" || S.phase === "racing") {
+      /* The room's clock ran out under this person. */
+      S.phase = "finished";
+    }
+    if (S.sat) { paintLobby(); return; }
+    renderFinish();
+  }
+  function onAgain(m) {
+    if (m.n === S.me) return;
+    S.againFrom = m.n;
+    if (group()) return;
+    const t = seatOf(m.n);
+    const line = document.getElementById(`${P}-again-line`) || document.getElementById(`${P}-again-note`);
+    if (t) {
+      say(`${t.handle} wants to race again.`);
+      if (line && !S.asked) line.textContent = `${t.handle} wants to race again.`;
+    }
+  }
+  /* A phrase from another seat: shown beside their row and said in the live
+     region. Not in the race itself, where nothing but the text speaks; the
+     room has already left out a seat this person muted. */
+  function onSayMsg(m) {
+    if (m.n === S.me || S.muted.has(m.n)) return;
+    if (S.phase === "countdown" || S.phase === "racing") return;
+    /* A watcher hears nothing while the race is on, as a racer does not. */
+    if (S.wrOn) return;
+    const s = seatOf(m.n);
+    if (!s) return;
+    markSaid(m.n, m.k);
+    say(`${s.handle}: ${PHRASES[m.k]}`);
+  }
+  function onErr(m) {
+    if (m.code === "not_counted") { S.own = { ...(S.own || {}), refused: true }; renderFinish(); return; }
+    if (m.code === "taken_over") { closedView("taken"); return; }
+    if (m.code === "lobby_timeout") { closedView("lobby"); return; }
+    if (m.code === "not_open" || m.code === "blocked") { closedView("fallback"); return; }
+    if (m.code === "closed") { if (S.phase !== "finished") closedView("over"); return; }
+    if (m.code === "full") { closedView("crowded"); return; }
+    if (m.code === "no_watch") { stopWatchRound(); closedView("nowatch"); return; }
+    if (m.code === "no_seat") { S.sitting = false; S.watchNote = "No seat is free right now."; paintWatch(); return; }
+    if (m.code === "busy" && watcher()) { S.sitting = false; S.watchNote = "The race has started. You can take a seat for the next one."; paintWatch(); return; }
+    if (m.code === "locked") { S.watchOpen = false; S.watchNote = "Let others watch my races is off in Settings, under Privacy, so this race stays closed to watching."; paintLobby(); }
+  }
+  function onClosed() {
+    if (S.view === "closed") return;
+    if (S.phase === "countdown" || S.phase === "racing" || S.phase === "finished") return;
+    closedView(S.everOpen ? (watcher() ? "watchlost" : "lost") : "fallback");
+  }
+
+  function connect() {
+    const { liveSocketUrl } = S.api;
+    const c = createLiveClient({ code: S.code, url: liveSocketUrl(S.code, S.guest && S.guest.token, S.watchOnly), storage: (() => { try { return sessionStorage; } catch { return null; } })() });
+    c.on("room", (m) => { S.everOpen = true; onRoom(m); })
+      .on("seat", onSeat).on("start", onStart).on("p", onPos).on("fin", onFin).on("result", onResult)
+      .on("again", onAgain).on("say", onSayMsg).on("watching", onWatching).on("err", onErr).on("closed", onClosed)
+      .on("status", (s) => {
+        if (s === "reconnecting" && (S.phase === "racing" || S.phase === "countdown")) drawRaceList(true);
+      });
+    document.addEventListener("visibilitychange", () => { if (S.me >= 0) c.away(document.hidden); });
+    c.connect();
+    return c;
+  }
+
+  /* ---- the hooks practice-boot.js drives ---- */
+  async function nextText() {
+    closeReplay(false);
+    S.text = "";
+    S.phase = "idle";
+    S.engine = null;
+    cancelAnimationFrame(S.frame);
+    clearTimeout(S.ticker);
+    keys(false);
+    dropCarets();
+    stage.classList.remove("is-live-hold");
+    overlay.remove();
+    show("", "Starting…");
+    const who = await signedIn();
+    if (who === null) { show("Live races are not available here", "Live races are not part of this version of the site.", [link("", "/practice/", "Take a test", "btn btn--primary")]); return null; }
+    if (!S.code) { show("This race is not open", "Its link is not one the site made.", [link("", "/practice/", "Take a test", "btn btn--primary")]); return null; }
+    if (!S.api) S.api = await import("../net/live-api.js");
+    if (new URLSearchParams(location.search).get("replay") === "1") { await replayPage(); return null; }
+    if (!S.client) {
+      /* Whose duel it is, for Type it now; and a 404 from the service
+         means live races are off, which is the recorded duel. A guest has
+         no duel of their own. */
+      if (who) inbox().then((m) => m.getOpenDuel(S.code)).then((d) => { S.mine = !!(d && d.mine); S.mineKnown = true; if (S.view === "closed") closedView(S.closedWhy || "fallback"); else paintLobby(); }, () => { S.mineKnown = true; });
+      else S.mineKnown = true;
+      /* A 404 means no such room or live races off: the recorded duel, with no socket tried. */
+      let gone = false, facts = null;
+      try { facts = await S.api.getLiveFacts(S.code); } catch (e) { gone = !!(e && e.status === 404); }
+      if (facts && Number.isInteger(facts.cap) && facts.cap > 0) S.cap = facts.cap;
+      if (facts && facts.kind === "group") S.kind = "group";
+      if (gone) { closedView("fallback"); return null; }
+      if (!who) {
+        /* Signed out (L3): a guest may join only a lobby that is open, and
+           is given a codename for this visit. Anyone else who has the link
+           watches (L5), with no codename and none of the day's guest joins:
+           a race under way or over, and a lobby with every seat taken. */
+        const kept = storedGuest(S.code);
+        const underway = !!facts && facts.open === false && ["countdown", "racing", "finished"].includes(facts.state);
+        const fullLobby = !!facts && facts.open === true && facts.cap > 0 && facts.seats >= facts.cap;
+        if (!kept && (underway || fullLobby)) {
+          if (facts.watch === false) { closedView("nowatch"); return null; }
+          S.watchOnly = true;
+        } else if (!kept && facts && facts.open === false) { closedView("fallback"); return null; }
+        else {
+          try { S.guest = kept || await joinGuest(); } catch (e) {
+            if (e && e.status === 404) closedView("fallback");
+            else if (e && e.code === "daily_limit") guestLimitView(e);
+            else { S.view = "closed"; settle(null); show("The live race could not open", S.api.liveErrorText(e), [link(`${P}-recorded`, recordedHref(), "Open the duel", "btn btn--primary")]); }
+            return null;
+          }
+        }
+      }
+      S.view = "connecting";
+      S.client = connect();
+      show(`${S.words} words`, "Opening the race…");
+    }
+    if (S.roomState === "finished" || S.consumed > 0) { S.view = "lobby"; paintLobby(); }
+    else if (S.view === "lobby") paintLobby();
+    S.blocked = true;
+    let start = await waitForStart();
+    /* A group race: a seat that was not ready when the countdown began sits
+       this round out, and takes the next start it is ready for. */
+    while (start && group() && !(S.racers && S.racers.has(S.me))) {
+      S.consumed = start.n;
+      S.sat = true;
+      sitView();
+      start = await waitForStart();
+    }
+    S.blocked = false;
+    if (!start) return null;
+    S.sat = false;
+    S.consumed = start.n;
+    S.phase = "countdown";
+    S.view = "race";
+    S.text = rankedText(start.board, start.seed);
+    S.board = start.board;
+    S.words = wordsOfBoard(start.board);
+    if (stateRef) stateRef.words = S.words;
+    sessionPut(NOTE_KEY, null);
+    S.note = "";
+    panel.hidden = true;
+    panel.replaceChildren();
+    stage.hidden = false;
+    return S.text;
+  }
+  /* A seat that is not racing this round (L4): one line, and Leave. */
+  function sitView() {
+    S.view = "lobby";
+    /* A seat that is not racing watches the round (L5). */
+    if (S.start) startWatchRound(S.start.board, S.start.seed, S.start.at);
+    paintWatch();
+  }
+  /* A codename for this visit, kept in the tab for the token's two hours. */
+  async function joinGuest() {
+    const g = await S.api.joinLiveAsGuest(S.code);
+    sessionPut(GUEST_KEY + S.code, JSON.stringify(g));
+    return g;
+  }
+  function waitForStart() {
+    if (S.start && S.start.n > S.consumed) return Promise.resolve(S.start);
+    if (S.view === "closed") return Promise.resolve(null);
+    return new Promise((r) => S.waiters.push(r));
+  }
+
+  function started(engine) {
+    S.engine = engine;
+    stateRef && (stateRef.words = S.words);
+    for (const id of ["tt-bar-pause", "tt-live-pause", "tt-wordlist-pick", "tt-punct", "tt-nums", "tt-autoadvance"]) {
+      const b = document.getElementById(id);
+      if (b) b.hidden = true;
+    }
+    document.body.classList.add("is-ranked");
+    document.body.classList.add("is-live");
+    barTitle.textContent = `${S.words} words`;
+    bar.hidden = false;
+    places.hidden = false;
+    confirmBox.hidden = true;
+    placeBar();
+    sayCtl.close();
+    stage.classList.add("is-live-hold");
+    if (!overlay.isConnected) stage.append(overlay);
+    stage.dataset.liveStart = String(Math.round(goAt()));
+    delete stage.dataset.liveGo;
+    keys(true);
+    S.phase = "countdown";
+    const secs = Math.max(1, Math.round((goAt() - Date.now()) / 1000));
+    say(group() ? `The race starts in ${secs} seconds.` : `Both ready. The race starts in ${secs} seconds.`);
+    if (group() && engine.renderer) {
+      /* The first other cursor is the page's pace cursor (ghost); the rest
+         are made here, each on its own racer's positions. */
+      for (const t of others()) {
+        if (caretOf.has(t.n)) continue;
+        const pc = new PaceCaret(engine, 40, "line", (ms) => theirChars(ms, track(t.n)));
+        pc.el.append(discNode(t.handle, "tt-pace-caret__who", t.pic, t.rank || undefined, { patch: false }));
+        caretOf.set(t.n, { el: pc.el, pc });
+      }
+    }
+    drawRaceList(true);
+    tickCountdown();
+    cancelAnimationFrame(S.frame);
+    S.frame = requestAnimationFrame(frame);
+  }
+
+  function applyState(state) {
+    stateRef = state;
+    state.mode = "words";
+    state.words = S.words;
+    state.language = "en-1k";
+    state.spaceSkipsWords = false;
+    state.forgiveErrors = false;
+    state.ignoreCapitalization = false;
+    state.skipPunctuation = false;
+    state.lessonId = null;
+    state.drillId = null;
+    state.customId = null;
+    state.bookSlug = null;
+    document.body.classList.add("is-ranked");
+  }
+
+  /* The other cursor: this run's own clock (practice-boot.js draws it with
+     the pace cursor), with their picture riding on it. */
+  function ghost() {
+    if (S.phase !== "countdown" && S.phase !== "racing") return null;
+    const t = group() ? others()[0] || null : them();
+    return {
+      wpm: 40,
+      from: t ? t.handle : "",
+      charsAt: (ms) => theirChars(ms, track(t ? t.n : themN())),
+      decorate: (node) => {
+        if (!t || !node) return;
+        const d = discNode(t.handle, "tt-pace-caret__who", t.pic, t.rank || undefined, { patch: false });
+        node.append(d);
+        if (group()) caretOf.set(t.n, { el: node, pc: null });
+      },
+    };
+  }
+
+  /* ---- the finish ---- */
+  let box = null;
+  let verdict = null;
+
+  function rowsFromResult() {
+    const list = S.result || [];
+    const counted = list.filter((r) => r.state === "counted");
+    /* Within half a wpm of the leader is a tie: those rows are all first and
+       nobody takes the trophy. */
+    const tie = counted.length >= 2 && Math.abs(counted[0].wpm - counted[1].wpm) < 0.5;
+    return list.map((r) => {
+      const s = seatOf(r.n);
+      const level = r.state === "counted" && tie && Math.abs(counted[0].wpm - r.wpm) < 0.5;
+      const row = {
+        n: r.n, place: level ? 1 : r.place, handle: s ? s.handle : "A racer", pic: s ? s.pic : null,
+        rankNo: s && s.rank ? s.rank : undefined, you: r.n === S.me, wpm: r.wpm, acc: r.acc,
+        won: r.state === "counted" && counted.length >= 2 && !tie && r.place === 1,
+      };
+      if (r.state === "not counted") { row.note = "Not counted"; row.figures = false; }
+      else if (r.state === "did not finish") { row.note = "Did not finish"; row.figures = false; }
+      return row;
+    });
+  }
+  /* The list of a finished race, a row for each racer; a row with no result
+     has its note in place of figures. */
+  function finishList(rows) {
+    const ol = placeList(rows);
+    ol.querySelectorAll(".place-list__row").forEach((li, k) => {
+      if (rows[k].figures === false) {
+        const f = li.querySelector(".place-list__figures");
+        if (f) f.remove();
+        li.setAttribute("aria-label", `${ordinal(rows[k].place)}, ${rows[k].handle}, ${rows[k].note}`);
+      }
+    });
+    return ol;
+  }
+
+  function ownRow(note) {
+    const m = meSeat();
+    const own = S.own || {};
+    return { n: S.me, place: 1, handle: m ? m.handle : "You", pic: m ? m.pic : null, rankNo: m && m.rank ? m.rank : undefined, you: true, wpm: own.wpm || 0, acc: own.acc || 0, note };
+  }
+
+  function renderFinish() {
+    if (!box) return;
+    const holder = box.querySelector(`#${P}-list`) || (() => { const d = el("div", "live-list"); d.id = `${P}-list`; verdict.after(d); return d; })();
+    let ol, rowsNow;
+    const keep = document.activeElement && box.contains(document.activeElement) ? document.activeElement.id : "";
+    if (S.result) {
+      const rows = rowsFromResult();
+      rowsNow = rows;
+      ol = finishList(rows);
+      const mine = (S.result || []).find((r) => r.n === S.me);
+      if (mine) {
+        verdict.textContent = mine.state === "counted"
+          ? `You finished ${ordinal(mine.place)} of ${S.result.length}: ${speed(mine.wpm)}.`
+          : mine.state === "not counted" ? "Your run was not counted. Type it again in the next race." : "You did not finish.";
+        if (!verdict.dataset.said || verdict.dataset.said !== verdict.textContent) { verdict.dataset.said = verdict.textContent; say(verdict.textContent); }
+      }
+    } else {
+      /* A moment of the browser's own figure, then the replay's. */
+      const rows = [ownRow(S.own && S.own.refused ? "Not counted" : "")];
+      rowsNow = rows;
+      for (const t of others()) {
+        const tr = track(t.n);
+        rows.push({ n: t.n, place: rows.length + 1, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, wpm: theirWpm(tr), acc: 0, note: tr.fin !== null ? "Finished" : "Still typing" });
+      }
+      ol = placeList(rows);
+      ol.querySelectorAll(".place-list__row").forEach((li, k) => {
+        if (k >= 1) { const a = li.querySelector(".place-list__acc"); if (a) a.remove(); if (!theirWpm(track(rows[k].n))) { const f = li.querySelector(".place-list__figures"); if (f) f.remove(); } }
+      });
+    }
+    ol.classList.add("place-list--finish");
+    /* Each row is its seat's: a phrase from that person shows beside it,
+       and every other seat's row has the mute button. */
+    ol.querySelectorAll(".place-list__row").forEach((li, k) => {
+      const r = rowsNow[k];
+      if (!r || !Number.isInteger(r.n)) return;
+      li.dataset.n = String(r.n);
+      const s = seatOf(r.n);
+      if (s && r.n !== S.me && S.me >= 0) (li.querySelector(".place-list__who") || li).append(muteButton(r.n, s));
+    });
+    holder.replaceChildren(ol);
+    renderActions();
+    paintSaid();
+    if (keep && keep !== document.activeElement.id) { const again = document.getElementById(keep); if (again) again.focus({ preventScroll: true }); }
+  }
+
+  function renderActions() {
+    if (!box) return;
+    let row = box.querySelector(`#${P}-actions`);
+    const t = them();
+    if (!S.result) { if (row) row.remove(); return; }
+    if (row) return;
+    row = el("div", "ranked-result__actions");
+    row.id = `${P}-actions`;
+    const again = btn(`${P}-again`, "Race again", "btn btn--primary");
+    again.addEventListener("click", () => {
+      again.disabled = true;
+      raceAgain();
+    });
+    row.append(again, replayButton(), sayCtl.el);
+    box.append(row, replayHost);
+    const note = el("p", "ranked-result__friend-note");
+    note.id = `${P}-again-note`;
+    note.setAttribute("role", "status");
+    if (!group() && S.againFrom >= 0 && t) note.textContent = `${t.handle} wants to race again.`;
+    box.append(note);
+    again.focus({ preventScroll: false });
+    /* Add friend, when the two are not friends (the site's own button). */
+    if (!group() && t && !S.guest && /^[A-Za-z0-9-]{3,64}$/.test(t.handle) && !t.guest) {
+      import("../social/add-friend.js").then(async (m) => {
+        const states = await m.friendStates([t.handle]);
+        const b = m.friendButton(t.handle, states || new Map([[t.handle, "none"]]), (msg) => { note.textContent = msg; });
+        if (b && box.isConnected && !box.querySelector("[data-add-friend]")) { b.id = `${P}-add-friend`; row.append(b); }
+      }).catch(() => {});
+    }
+  }
+
+  function decorateResults(resultsEl, r, { stopped } = {}) {
+    if (!resultsEl || !S.text) return;
+    S.phase = "finished";
+    keys(false);
+    cancelAnimationFrame(S.frame);
+    dropCarets();
+    document.body.classList.remove("is-live");
+    bar.hidden = true;
+    places.hidden = true;
+    const head = resultsEl.querySelector(".results__head");
+    box = el("section", "ranked-result live-result");
+    box.id = `${P}-result`;
+    box.setAttribute("aria-label", group() ? "Live race" : "Live duel");
+    const eyebrow = el("p", "ranked-result__eyebrow");
+    eyebrow.innerHTML = `${icon("radio")}<span>${group() ? "Live race" : `Live duel${them() ? " with " : ""}`}</span>`;
+    if (!group() && them()) { const n = el("span", "live-result__name"); setCodename(n, them().handle, them().rank || undefined); eyebrow.append(n); }
+    if (S.watching > 0) eyebrow.append(watchingSpan(S.watching));
+    verdict = el("p", "ranked-result__verdict");
+    verdict.id = `${P}-verdict`;
+    verdict.setAttribute("role", "status");
+    box.append(eyebrow, verdict);
+    if (head) head.parentNode.insertBefore(box, head); else resultsEl.prepend(box);
+    const keylog = Array.isArray(r && r.keylog) ? r.keylog : [];
+    const v = verifyRun({ target: S.text, log: keylog, board: S.board });
+    const bad = stopped || v.flags.some((f) => REFUSED.has(f) || f.startsWith("bot_"));
+    if (bad) {
+      verdict.textContent = "Not sent: only a run typed to the end counts. The race goes on without you.";
+      if (S.client) { S.client.leave(); S.client = null; S.roomState = "connecting"; S.me = -1; }
+      box.append(link("", "/practice/", "Take a test", "btn btn--primary"));
+      return;
+    }
+    const ms = Math.max(0, Math.round(Number(r.ms) || 0));
+    S.own = { wpm: Number(r.wpm) || v.wpm || 0, acc: Number(r.accuracy) || v.acc || 0, ms };
+    if (!S.doneSent && S.client) { S.client.done(ms); S.doneSent = true; }
+    verdict.textContent = "Sending your run…";
+    renderFinish();
+    (async () => {
+      try {
+        const out = await S.api.sendLiveRun(S.code, toBase64Url(encodeLog(keylog, { quantum: 1 })), S.guest && S.guest.token);
+        S.own = { wpm: out.wpm, acc: out.acc, ms: out.ms };
+        if (!S.result) verdict.textContent = "Sent. Waiting for the result.";
+        renderFinish();
+      } catch (e) {
+        S.own = { ...S.own, refused: true };
+        verdict.textContent = e && (e.code === "refused" || e.status === 422 || e.status === 400)
+          ? "Your run was not counted."
+          : S.api.liveErrorText(e);
+        renderFinish();
+      }
+    })();
+  }
+
+  return {
+    board: null,
+    get label() { return group() ? "Live race" : "Live duel"; },
+    get caption() {
+      if (group()) return `Live race: ${S.words} words, with ${Math.max(0, others().length)} others.`;
+      return them() ? `Live duel: ${S.words} words, with ${them().handle}.` : `Live duel: ${S.words} words.`;
+    },
+    ghost, applyState, engineConfig: () => RANKED_ENGINE, nextText, started, decorateResults,
+  };
+}
+
+export default { createLiveRun };

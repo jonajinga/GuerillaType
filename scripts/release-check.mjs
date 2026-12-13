@@ -138,7 +138,10 @@ const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboar
    header, the bar, You, the myths and Pinned still; the accounts-on half
    also starts the Worker, signs in, and holds the boards, Ranked, Your
    cache and Your page still with the service answering late. */
-const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second"];
+/* And release 479's live duel: the accounts-off half holds that the build
+   has no live code, link or sentence; the accounts-on half starts the
+   Worker with live races on and drives two signed-in browsers. */
+const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second", "live"];
 /* Run against both builds: their sentences differ with accounts on, or
    (bottom-bar, signin-button, nav-scroll, keyboard-paths) the header
    and the bar hold Compete with accounts on; calm keeps a ceiling for
@@ -274,7 +277,11 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second"];
    daily-duel holds the duel of the day (release 418): the account
    service's choice and its rules, the row on Duels, the run against the
    opponent's log with a stand-in service, and, without accounts, that no
-   page names it or its switch. */
+   page names it or its switch;
+   live (a lane gate since release 479, in LANE_BOTH above) holds live
+   races: the race room's wiring in the account service, B12's message
+   types, B11's numbers, that no page's first load holds live code, and
+   with accounts, two signed-in browsers against wrangler dev. */
 const BOTH_BUILDS = ["early-paint", "coach", "equal-height", "ribbons", "workbench", "panels", "page-meta", "ranks", "missions", "depot", "books", "book-speed", "service-mark", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "no-cut", "targets", "anchors", "settings-copy", "settings-pages", "results-settings", "changelog", "pinned",
   "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "dialogue-page", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "dictionary-page", "friend-invites", "account-invite", "announcements", "open-duels", "daily-duel",

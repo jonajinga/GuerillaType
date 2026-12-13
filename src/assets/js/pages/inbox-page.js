@@ -73,6 +73,7 @@ const loadApi = () => (api ||= import("../net/inbox-api.js"));
 const speed = (wpm) => speedText(Number(wpm) || 0, speedUnit());
 /* A codename as the service makes it (a notice's own data, drawn as text). */
 const TAKER = /^[A-Za-z0-9-]{3,64}$/;
+const LIVE_CODE = /^[A-Z0-9]{4}-[A-Z0-9]{4}$/;
 
 function dayText(iso) {
   const d = new Date(iso);
@@ -372,6 +373,9 @@ export function noticeText(n, titles, names) {
       const s = suggestion(n, names);
       return [s ? s[0] : `${who} suggested something this site no longer has.`, day];
     }
+    case "live_duel":
+      /* A friend asks you to race now (release 479, L2): one fixed sentence. */
+      return [`${who} asks you to race now.`, day];
     case "open_duel_taken": {
       /* Someone took your open duel and was counted (D2): who, their
          speed and yours. */
@@ -606,6 +610,10 @@ export function mountInbox() {
       box.append(action("Open", "open", { href: `/you/messages/#${encodeURIComponent(n.message)}`, aria: "Open the message and the reply" }));
     } else if (n.kind === "board" && Number.isInteger(n.post) && n.post > 0) {
       box.append(action("Open", "open", { href: `/board/${n.post}/`, aria: "Open the post" }));
+    } else if (n.kind === "live_duel" && typeof n.liveDuel === "string" && LIVE_CODE.test(n.liveDuel)) {
+      /* Join goes to the room's lobby, /practice/?live=<code>; a room that
+         has closed since says so there and offers the recorded duel. */
+      box.append(action("Join", "join", { href: `/practice/?live=${encodeURIComponent(n.liveDuel)}`, aria: n.from ? `Join the race with ${n.from}` : "Join the race" }));
     } else if (n.kind === "open_duel_taken" && typeof n.openDuel === "string" && n.data && TAKER.test(String(n.data.handle || ""))) {
       /* Someone took your open duel (D2): Rematch, a plain duel between
          the two on a fresh text, friends or not, and Add friend, which a

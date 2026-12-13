@@ -2292,6 +2292,42 @@ const PRIVACY = {
           oldNames: [],
           accountsOnly: true,
         },
+        /* Release 477 (plans/duels-and-live-races.md, D10): kept by the
+           account service (GET and PUT /duels/standing/switch). */
+        "privacy-standing-duel": {
+          label: "Standing duels",
+          hint: "On, when you set a personal best on a words test of 10, 25, 50 or 100 words, the site makes a duel from that run, one for each length, and anyone with its link or on your public page can take it. A faster best replaces it. Off, none is made, and the ones you have are deleted with the runs taken against them.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
+        /* Release 482 (plans/duels-and-live-races.md, L5): kept by the
+           account service (GET and PUT /live/watch). */
+        "privacy-live-watch": {
+          label: "Let others watch my races",
+          hint: "On, anyone with the link to a live race you make can watch it, and you can turn that off for one race in its lobby with Open to watch. Off, every live race you make starts closed to watching.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
+        /* Release 483 (plans/duels-and-live-races.md, L5): kept by the
+           account service (GET and PUT /live/replay-switch). */
+        "privacy-live-replay": {
+          label: "Let others replay my races",
+          hint: "On, a live race you were in can be watched again for 30 days by anyone who could have watched it, with your cursor moving as you typed, mistakes included. Off, other people see only your result in a replay. You always see your own.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
+        /* Release 484 (plans/duels-and-live-races.md, A7): kept by the
+           account service (GET and PUT /live/names-switch). */
+        "privacy-live-names": {
+          label: "Show my codename on others' result cards",
+          hint: "On, your codename shows in the replay of a race you were in, and in the video someone makes of it. Off, your row in someone else's replay or video reads A racer, with no picture. You always see your own name.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
         /* Release 270 (plans/coins.md, C2): the same switch as on Your
            public page (pages/honors-switch.js), kept by the account
            service (GET /honors/me, PUT /honors/public). */
