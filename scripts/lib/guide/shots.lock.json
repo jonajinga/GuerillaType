@@ -3141,12 +3141,12 @@
     "file": "lessons-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 16352,
-    "sha": "57aa8f9219130b4234203a2fd19506dba8bc811d4577544f47fe286a257eb5ff",
+    "bytes": 16444,
+    "sha": "1f0ea500c1d58c8d639e23d5a3c7485a83142321cefb485b16fb7e47bd8d6e86",
     "fp": {
       "off": {
-        "hash": "98cf1ccbbb5826ef0ef860b0e04d46dafada50ef4abb82dcf745977caef0d877",
-        "n": 31,
+        "hash": "442a919b4938ef478e86ecf85672a9a89581efbf57a26ae555b64e1abffb0f55",
+        "n": 33,
         "texts": [
           "Course",
           "Drills",
@@ -3162,8 +3162,8 @@
         ]
       },
       "on": {
-        "hash": "f27385eb7f1eb8dfdc935b9f910ac662fd1a4ea40aed22d11104879ada8ed487",
-        "n": 31,
+        "hash": "1513431375df7efd986c23fb52ca280ac66b2d53b12aa93bf176443a98ffbe47",
+        "n": 33,
         "texts": [
           "Course",
           "Drills",
@@ -3184,12 +3184,12 @@
     "file": "lessons-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 17322,
-    "sha": "e390e7e1e0a0b836d6ca3c6848720c2b116954a5dd0123c9521bdd46957741cb",
+    "bytes": 17388,
+    "sha": "93b9ae479aee90f604d176af3b607c41b5cc92872e0da1ed69189c9f8b78604e",
     "fp": {
       "off": {
-        "hash": "905969e2d8fb47829959326b1a990e07f2e1ce68f2a31260df95b482ed397650",
-        "n": 31,
+        "hash": "a30a82d2d37b89803eb6a7cf97a3504a36dd3d6b912954bb17e3c18b567ec458",
+        "n": 33,
         "texts": [
           "Course",
           "Drills",
@@ -3205,8 +3205,8 @@
         ]
       },
       "on": {
-        "hash": "bcecb23b20f04462e4a7e3e1b7390a8b15a74119ce8114902b886104758f22f1",
-        "n": 31,
+        "hash": "cdc4f1856b236b52c9b9984042562057ab0a2ec56d32a59d4ffdb3bf98e93bfb",
+        "n": 33,
         "texts": [
           "Course",
           "Drills",
@@ -3227,12 +3227,12 @@
     "file": "lessons-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 21532,
-    "sha": "cf0dd3b5f9d06e5fcfc3fccd6ac81836058b919a3005f6387bd4ec250eda3180",
+    "bytes": 21620,
+    "sha": "9d866d242878da2dc852b194564eed2705b352e0dbcf03468913cd23b605d17c",
     "fp": {
       "off": {
-        "hash": "e280c6f464bf0c78fcc54d38bfc5994fd2aeb9021f3d1993e7db03b991ecccb8",
-        "n": 66,
+        "hash": "4acda27eb5c8151c4b84ac300f1c4d9f0a2bfe3ac307c34cfd30038aca1f82e2",
+        "n": 68,
         "texts": [
           ", a set passage",
           "1",
@@ -3256,8 +3256,8 @@
         ]
       },
       "on": {
-        "hash": "e280c6f464bf0c78fcc54d38bfc5994fd2aeb9021f3d1993e7db03b991ecccb8",
-        "n": 66,
+        "hash": "4acda27eb5c8151c4b84ac300f1c4d9f0a2bfe3ac307c34cfd30038aca1f82e2",
+        "n": 68,
         "texts": [
           ", a set passage",
           "1",
@@ -3286,12 +3286,12 @@
     "file": "lessons-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 23190,
-    "sha": "ef3c5e54bfe19fd71dc59406be8d07e87ae5b7fd4f98599b8c7cb3eba17891a8",
+    "bytes": 23268,
+    "sha": "2c0d765e16af74ef0d0225855a81f4318644c5dd98b7bccfd13dd1b95200ead0",
     "fp": {
       "off": {
-        "hash": "e217332b78f970a9771a4a73684ccb48080c5b72bb8e0d2a1fb8c20a5b28bcdc",
-        "n": 66,
+        "hash": "578549abcf74eb46424fc2dfe1cdc0cc0058c403dea290cd95d68ef152c4ddce",
+        "n": 68,
         "texts": [
           ", a set passage",
           "1",
@@ -3315,8 +3315,8 @@
         ]
       },
       "on": {
-        "hash": "e217332b78f970a9771a4a73684ccb48080c5b72bb8e0d2a1fb8c20a5b28bcdc",
-        "n": 66,
+        "hash": "578549abcf74eb46424fc2dfe1cdc0cc0058c403dea290cd95d68ef152c4ddce",
+        "n": 68,
         "texts": [
           ", a set passage",
           "1",
@@ -7733,12 +7733,12 @@
     "file": "training-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 52836,
-    "sha": "3231ca9e83b0018f16d4cb0f833fb7f01d810682799b1a3ec73df90018cead2d",
+    "bytes": 53104,
+    "sha": "ba8d6aca99818f3cc0c1a7cba2bc7b16bff5cc79abccb819620835e3e0e58652",
     "fp": {
       "off": {
-        "hash": "41ae6f06ec6b1aa56918cf91a1768b47c51249c00f3bbcb8c9a8f368deba7135",
-        "n": 127,
+        "hash": "cbc20b5e68eff25ab776e720b75e0d2d9e186d2297a3ccea8a1922f6baee9053",
+        "n": 130,
         "texts": [
           "'",
           ",",
@@ -7752,7 +7752,7 @@
           "4",
           "5",
           "6",
-          "6 of 26 letters unlocked. Focus letter: ",
+          "6 of 26",
           "7",
           "8",
           "9",
@@ -7779,6 +7779,7 @@
           "j",
           "k",
           "l",
+          "letters unlocked. Focus letter: .",
           "m",
           "n",
           "new",
@@ -7797,8 +7798,8 @@
         ]
       },
       "on": {
-        "hash": "f3ac055d6d0c7b38150d4869653fce784ab699055918a6c9befc4ce4ad2a57a5",
-        "n": 127,
+        "hash": "5c7a05c085ed60d2b28eabc530d733a2e862ee015d431b7ed0a98eb1d361985f",
+        "n": 130,
         "texts": [
           "'",
           ",",
@@ -7812,7 +7813,7 @@
           "4",
           "5",
           "6",
-          "6 of 26 letters unlocked. Focus letter: ",
+          "6 of 26",
           "7",
           "8",
           "9",
@@ -7839,6 +7840,7 @@
           "j",
           "k",
           "l",
+          "letters unlocked. Focus letter: .",
           "m",
           "n",
           "new",
@@ -7862,12 +7864,12 @@
     "file": "training-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 58138,
-    "sha": "893319670b69729b683d7927eaf5f5eabeed55466c2a45bfee325769bca4c948",
+    "bytes": 58512,
+    "sha": "742a8559278c7f380744997e4def0e65cb6b8cc61267baff044cf8fa8f0d0cd3",
     "fp": {
       "off": {
-        "hash": "337a10e7e5814e55a92428eadea83eab5d1221f059645263bacd4a4cb80cf8d0",
-        "n": 127,
+        "hash": "b634fe3de1c487edd617ce8e627ce2892a1e8be643070f8860112b0296569b4c",
+        "n": 130,
         "texts": [
           "'",
           ",",
@@ -7881,7 +7883,7 @@
           "4",
           "5",
           "6",
-          "6 of 26 letters unlocked. Focus letter: ",
+          "6 of 26",
           "7",
           "8",
           "9",
@@ -7908,6 +7910,7 @@
           "j",
           "k",
           "l",
+          "letters unlocked. Focus letter: .",
           "m",
           "n",
           "new",
@@ -7926,8 +7929,8 @@
         ]
       },
       "on": {
-        "hash": "cc19cbbc2514e2629ab7e0b40c756dee1f42edfbb6df0ebf446fad8a8b2a9f78",
-        "n": 127,
+        "hash": "9843f0d0704d03f7cdd1ba86cc18bbf1c01f073bdde02c2e6f5838e80ccf3772",
+        "n": 130,
         "texts": [
           "'",
           ",",
@@ -7941,7 +7944,7 @@
           "4",
           "5",
           "6",
-          "6 of 26 letters unlocked. Focus letter: ",
+          "6 of 26",
           "7",
           "8",
           "9",
@@ -7968,6 +7971,7 @@
           "j",
           "k",
           "l",
+          "letters unlocked. Focus letter: .",
           "m",
           "n",
           "new",
@@ -7991,12 +7995,12 @@
     "file": "training-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 30668,
-    "sha": "7b405a03f08c79a98c96c0a45f36870ea75cafe7a01e6e68be2860cef3418334",
+    "bytes": 30750,
+    "sha": "55ab3c6fc48bd2cc42486295fe84409041e4fd525dd8e2fa322c919d971cdf7d",
     "fp": {
       "off": {
-        "hash": "40fabab4ca5a9da6d70626dfef07f65836d4204493d3d4c5a5daf8f288eea30a",
-        "n": 119,
+        "hash": "b4132fdc9cc168db2b44a45b9857a6aa98dbd067865bf2828a5e6764b3bc59d6",
+        "n": 122,
         "texts": [
           "'",
           ",",
@@ -8010,7 +8014,7 @@
           "4",
           "5",
           "6",
-          "6 of 26 letters unlocked. Focus letter: ",
+          "6 of 26",
           "7",
           "8",
           "9",
@@ -8037,6 +8041,7 @@
           "j",
           "k",
           "l",
+          "letters unlocked. Focus letter: .",
           "m",
           "n",
           "o",
@@ -8054,8 +8059,8 @@
         ]
       },
       "on": {
-        "hash": "40fabab4ca5a9da6d70626dfef07f65836d4204493d3d4c5a5daf8f288eea30a",
-        "n": 119,
+        "hash": "b4132fdc9cc168db2b44a45b9857a6aa98dbd067865bf2828a5e6764b3bc59d6",
+        "n": 122,
         "texts": [
           "'",
           ",",
@@ -8069,7 +8074,7 @@
           "4",
           "5",
           "6",
-          "6 of 26 letters unlocked. Focus letter: ",
+          "6 of 26",
           "7",
           "8",
           "9",
@@ -8096,6 +8101,7 @@
           "j",
           "k",
           "l",
+          "letters unlocked. Focus letter: .",
           "m",
           "n",
           "o",
@@ -8118,12 +8124,12 @@
     "file": "training-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 32814,
-    "sha": "7e626b7e2e265155dcdd92be3c85dcf6cdfbc0bb45c484c72fc34db4c22a7c0c",
+    "bytes": 32798,
+    "sha": "fcdcaceb5f7a16cdb53001fa732e638ccb2e2388b4d1d507723479059d4e1594",
     "fp": {
       "off": {
-        "hash": "dc5d3c107cec7daa60255bd3afb2e1dacffd3a9ab8d313fc2ace0a696a8813c8",
-        "n": 119,
+        "hash": "945e386fdc850449580af1531c8dacdc6347133bdce2d0847fbda6ca6765a5da",
+        "n": 122,
         "texts": [
           "'",
           ",",
@@ -8137,7 +8143,7 @@
           "4",
           "5",
           "6",
-          "6 of 26 letters unlocked. Focus letter: ",
+          "6 of 26",
           "7",
           "8",
           "9",
@@ -8164,6 +8170,7 @@
           "j",
           "k",
           "l",
+          "letters unlocked. Focus letter: .",
           "m",
           "n",
           "o",
@@ -8181,8 +8188,8 @@
         ]
       },
       "on": {
-        "hash": "dc5d3c107cec7daa60255bd3afb2e1dacffd3a9ab8d313fc2ace0a696a8813c8",
-        "n": 119,
+        "hash": "945e386fdc850449580af1531c8dacdc6347133bdce2d0847fbda6ca6765a5da",
+        "n": 122,
         "texts": [
           "'",
           ",",
@@ -8196,7 +8203,7 @@
           "4",
           "5",
           "6",
-          "6 of 26 letters unlocked. Focus letter: ",
+          "6 of 26",
           "7",
           "8",
           "9",
@@ -8223,6 +8230,7 @@
           "j",
           "k",
           "l",
+          "letters unlocked. Focus letter: .",
           "m",
           "n",
           "o",
