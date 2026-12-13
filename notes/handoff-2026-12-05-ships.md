@@ -493,3 +493,10 @@ The owner, going to bed: "make all desicions for me and get al releases live!" I
 - Train 460 to 469: the seeds and the four Lessons guide pictures are committed on task/train-460; a rebuild reruns guide-media, board, guide and anchors in both builds. Then the Worker deploy and main.
 - Train 470 to 498 is merged and pushed on task/train-470 (worktree /home/user/gt-next): Shop A to F 470 to 475, duels and live races 476 to 484 (478 is the switched-off race room, no entry), polish 485, Your texts 486 to 495, Coach 496 to 498. Migrations 0092 to 0094 and the RACE_ROOM Durable Object come with it. Worker tests pass. Needs both builds and the whole release check; watch depot, pay-book, keyboards, texts-*, custom-*, live, open-duels, screen-reader, sync-merge and shared-test.
 - Guide W4 (task/guide-w4, 19540b639) ships next as 499, order 527. Your texts release 12 follows.
+
+### December 13, 06:55 UTC
+
+- 460 to 469 are live (58228f336; Worker f891a588).
+- Train 470 to 498 (task/train-470, main tree): the whole check's first pass found real faults, fixed on task/train-470-fix and task/sync-e2e-fix and merged (speed-units, typed-confirm exceptions for Removed texts and folders, global.css under 44 KB by moving the own-text head to pages/own-head.css, text-kinds' marker, translate-safe's anchor, sync-e2e's growing step via saveEdit, live client's emit renamed fire). I stopped the slow retries and am rerunning 32 failed and affected gates after a rebuild (/tmp/train470b.log). Open: live@accounts overflow at 390, quarters-items string lights.
+- Ready after it, in order: guide W4, Your texts 12 and 13, guide W5, fold-away answers (being finished), Library speed (session started 06:00).
+- Approved: guide-topic ceiling raise for W5 to W10, links only. Guide index stays under 700 KiB: W6 moves its largest part into an on-demand file.
