@@ -223,7 +223,9 @@ if (BASE && on) {
         duel: val("today-duel"), board: val("today-board"), under: below(box, document.querySelector(".today-page__list")) && below(document.querySelector(".today-page__list"), document.getElementById("today-week")),
         oneLine: [...box.querySelectorAll(".glist__label, .glist__value:not([hidden])")].every((e) => e.getBoundingClientRect().height < parseFloat(getComputedStyle(e).fontSize) * 1.9) };
     });
-    const settle = (v) => v.page.waitForFunction(() => document.getElementById("today").hasAttribute("data-ready"), null, { timeout: 15000 }).then(() => new Promise((r) => setTimeout(r, 900))).catch(() => {});
+    /* Until the page is filled and the duel's value is written; signed out it never is, so the wait there runs its few seconds out. */
+    const settle = (v) => v.page.waitForFunction(() => document.getElementById("today").hasAttribute("data-ready"), null, { timeout: 15000 })
+      .then(() => v.page.waitForFunction(() => { const d = document.querySelector("#today-duel .glist__value"), b = document.querySelector("#today-board .glist__value"); return d && !d.hidden && b && !b.hidden; }, null, { timeout: 4000 })).catch(() => {});
     const MINE = { now: new Date().toISOString(), entries: [{ board: "daily", rank: 41, total: 212 }] };
     const peek = (more) => ({ day: DAY, typed: false, chosen: false, endsAt: ends(), ...more });
     const cases = [
