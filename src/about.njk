@@ -55,7 +55,7 @@ permalink: "/about/"
   {%- endcall %}
 
   {% call place("games", "Games", "games", "The games page: a card for each game, with its modes.", "/games/", "Play a game") -%}
-    <p>There are {{ games.length }} typing games, from <i>{{ games[0].title }}</i> to <i>{{ games[games.length - 1].title }}</i>. Each mode of each game keeps your personal best.</p>
+    <p>There are {{ games.length }} typing games, from {{ games[0].title }} to {{ games[games.length - 1].title }}. Each mode of each game keeps your personal best.</p>
   {%- endcall %}
 
   {% call place("coach", "Coach", "coach", "The coach's page: what to work on, and this week's plan.", "/coach/", "Meet the coach") -%}
