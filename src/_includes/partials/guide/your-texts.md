@@ -1,19 +1,19 @@
 ## Your texts
 
-The [your texts page](/texts/) is where you add a text of your own to type: a chapter, an essay, a whole book. You can save it, type it by segment or by chapter, and use its words in a word test.
+The [your texts page](/texts/) lists the texts of your own that you have saved: a chapter, an essay, a whole book. Once you have typed one, it opens on **Where you left off**, with one button to go on. You add a text on its own page, [Add a text](/texts/add/), reached by the **Add** button. You can type a saved text by segment or by chapter, and use its words in a word test.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "custom", "phone", "Your texts on a phone: the heading Your texts, the heading Add a text, a box to paste a text, and a Choose a file button.", "Your texts on a phone." %}
+{% guideShot "custom", "phone", "Add a text on a phone: the heading Add a text, a box to paste a text, and a Choose a file button.", "Add a text on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "custom", "computer", "Your texts on a computer: the heading Your texts, the heading Add a text, a box to paste a text, a Choose a file button, and the list of accepted kinds of file.", "Your texts on a computer." %}
+{% guideShot "custom", "computer", "Add a text on a computer: the heading Add a text, a box to paste a text, a Choose a file button, and the list of accepted kinds of file.", "Add a text on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
 ### Adding a text
 
-One box takes a text in three ways:
+Press **Add** on the [your texts page](/texts/). The [Add a text page](/texts/add/) has one box that takes a text in three ways:
 
 - **Paste** a text from anywhere into the box.
 - **Choose a file**, or drop one on the box. [Files you can bring in](/guide/files-you-can-bring-in/) lists the kinds.
@@ -21,24 +21,25 @@ One box takes a text in three ways:
 
 Before you save, the page shows **What you will type**, exactly as the practice page will ask for it, by chapter or by segment. Press **Save text**. The page then offers **Type by chapter**, **Type by segment**, and **Add another text**.
 
-On a first visit the list holds a sample so you can try the page. It is not saved until you press **Keep** or start typing it. If you delete it, it stays gone.
+On a first visit the list on the your texts page holds a sample so you can try it. It is not saved until you press **Keep** or start typing it. If you delete it, it stays gone.
 
 ### Typing a saved text
 
-Each saved text can be typed two ways, and its card offers both. The card also says how many segments and chapters it has, how long it takes to type, and when you saved it.
+Each saved text is one row in the list: its title, how many words it has and how many chapters, then one fact (the share typed, **New**, or a check when it is finished), a button, and a **More** button. The button says **Type** until you have typed some, and **Continue** after. **More** offers both ways to type it.
 
-- **Segments:** one segment per run, of about 500 characters, cut at the end of a sentence. Press **Type**, or **Choose segment** to start somewhere else. When you have stopped part way, the card says "resuming at" a segment, and **Resume** goes on from there. **Start over** begins at the first.
-- **Chapters:** the text split at its own headings and shown six paragraphs to a page, with your place kept paragraph by paragraph, as in a [library](/library/) book. **Resume** goes on from the very character where you last typed, in whichever chapter that was, even one you left part way. **Choose chapter** opens another. Opening a chapter without typing in it does not move your place.
+- **Segments:** one segment per run, of about 500 characters, cut at the end of a sentence. Press **Type** or **Continue**, or **Choose segment** in **More** to start somewhere else. **Start over** begins at the first segment.
+- **Chapters:** the text split at its own headings and shown six paragraphs to a page, with your place kept paragraph by paragraph, as in a [library](/library/) book. **Resume by chapter** in **More** goes on from the very character where you last typed, in whichever chapter that was, even one you left part way, and **Type by chapter** starts a text you have not typed by chapter. **Choose chapter** opens another. Opening a chapter without typing in it does not move your place.
 
-### What else a card does
+### What else More does
 
 - **Save as lesson** pins the text to the bottom of the [lessons page](/lessons/). **Remove from lessons** takes it off. [Your own lessons](/guide/your-own-lessons/) tells more.
-- **Rename** changes the title, and **Delete** deletes the text.
+- **Rename** changes the title, **Export** saves the text as a plain text or Markdown file, and **Delete** deletes the text.
+- **Export all**, beside **Add**, saves every text in one file.
 - **Word test** uses the text's words as a word list.
 
 ### Using a text as a word list
 
-**Word test** on a card opens a short form:
+**Word test** in **More** opens a short form:
 
 | Choice | What it does |
 | --- | --- |

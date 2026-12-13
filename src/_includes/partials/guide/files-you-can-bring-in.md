@@ -1,6 +1,6 @@
 <h2 id="files-you-can-bring-in">Files you can bring in</h2>
 
-The [your texts page](/texts/) reads a text from a paste or from a file. Before you save, it shows what you will type, and lists everything it changed on the way and why.
+The [Add a text page](/texts/add/) reads a text from a paste or from a file. Before you save, it shows what you will type, and lists everything it changed on the way and why.
 
 ### The kinds of file
 

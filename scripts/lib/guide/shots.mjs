@@ -68,7 +68,7 @@ export const SHOTS = [
   { name: "morse-run", url: "/practice/?mode=morse&pz=7", sizes: ["phone", "computer"], steps: [["wait", 800]] },
   { name: "blank-run", url: "/practice/?mode=blank&pz=q-adams-all-the-steam-in-the-world-could-not-lik", sizes: ["phone", "computer"], steps: [["wait", 800]] },
   { name: "shelves", url: "/shelves/", sizes: ["phone", "computer"] },
-  { name: "custom", url: "/custom/", sizes: ["phone", "computer"], steps: [["wait", 800]] },
+  { name: "custom", url: "/texts/add/", sizes: ["phone", "computer"], steps: [["wait", 800]] },
   { name: "reader-more", url: "/read/?book=alice-in-wonderland&ch=0", sizes: ["computer"], steps: [["waitFor", ".reader__more"], ["click", ".reader__more"], ["wait", 600], ["settle"]] },
 ];
 export const inBuild = (shot, build) => (shot.builds || "both") === "both" || shot.builds === build;
