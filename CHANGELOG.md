@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 464: The guide's pages on practice, lessons, and games (2026-12-12)
+
+The fourth release of the guide as a wiki (plans/guide-wiki.md, W4). The release number is a placeholder; the coordinating session renumbers at ship. No change to the account service: the site can ship alone.
+
+- 54 articles in three topics: More ways to practice (29), Lessons, drills, and challenges (13), and Games (12). Each kind of practice, each kind of drill and challenge, and each game has an article of its own, written from the code and checked against it by a second reading.
+- The holding article on adaptive practice is now two, Adaptive practice and Letter practice. Game boards is an article in Games; the section it had in Accounts is a pointer to it, and the leaderboards' games page links there. Two gates (ladders, quizzes) read Game boards where it is now, and eleven gates that pinned sentences of the old sections read the new articles.
+- A link that stands alone in a cell of a guide table is given a full-size target by a rule in the build (eleventy.config.js, `cell-links`, guide pages only) and one style in guide-wiki.css, so calm counts no small control and the writers need not word around it.
+- Pictures: 84 new ones of the real site in both themes, taken by scripts/guide-shots.mjs. A picture can now be cut to one part of the page (`out` in the registry), used for the dispatcher's voice section.
+- Ask the guide: 198 questions each find a passage of their article among the best five, with accounts. The index weighs 633 KB and its ceiling is now 700 KB; the 18 files of texts weigh 828 KB in all, the largest 68 KB. The check that a passage sits under its article's title reads a typeset apostrophe as a plain one.
+- /custom/ in an article and the lessons map is /texts/, where the page lives since the move on main.
+
 ## Release 463: Common questions, answered where you ask (2026-12-12)
 
 The owner, December 12, 2026, with a phone screenshot of the help sheet's Guide tab: "I'd like more questions to fill that white space and I'd like these questions to be answered here instead of taking users to the user guide." The release number is a placeholder; the coordinating session renumbers at ship.

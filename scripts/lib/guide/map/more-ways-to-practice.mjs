@@ -51,7 +51,7 @@ export default {
       {
         slug: "stamina-training", title: "Stamina training",
         summary: "The stamina plan of seven steps, intervals, and the tempo run, and how a training run sets its pace.",
-        asks: ["stamina plan", "stamina training", "intervals", "tempo run", "build up to an hour", "fast and easy blocks", "pace cursor in training"],
+        asks: ["stamina plan", "stamina training", "intervals", "tempo run", "build up to an hour", "fast and easy blocks", "pace cursor in training", "work up to typing for a full hour"],
         also: ["endurance", "time-test", "stats"],
         open: [{ label: "Open endurance", href: "/endurance/" }],
       },
@@ -76,7 +76,7 @@ export default {
       {
         slug: "fill-in-the-blank", title: "Fill in the blank",
         summary: "Type a quote with one word missing: how the blank is judged, showing the word, how the sentences are chosen, and what the card says.",
-        asks: ["fill in the blank", "missing word", "quote with a word missing", "blank in a sentence", "which word is blank", "show the missing word"],
+        asks: ["fill in the blank", "missing word", "quote with a word missing", "blank in a sentence", "which word is blank", "show the missing word", "is the same word missing each time"],
         covers: ["mode:blank"],
         also: ["riddles", "quote-test", "proverbs", "personal-bests"],
         open: [{ label: "Open Fill in the blank", href: "/practice/?mode=blank" }],
@@ -177,7 +177,7 @@ export default {
       {
         slug: "endless-rules", title: "Endless rules",
         summary: "The two rules of an endless run, Stop on error and Sudden death: what a wrong key does, how a run ends, and where to choose the rule.",
-        asks: ["stop on error in an endless run", "sudden death", "one wrong key ends the run", "how does an endless run end", "backspace in an endless run", "a minute with no key"],
+        asks: ["stop on error in an endless run", "sudden death", "one wrong key ends the run", "how does an endless run end", "backspace in an endless run", "a minute with no key", "wrong key while typing the digits of pi"],
         also: ["endless-runs", "rule-levels", "mistakes", "pi-and-the-other-constants"],
         open: [{ label: "Open Count up, Sudden death", href: "/practice/?mode=count&rule=death" }],
       },
@@ -240,7 +240,7 @@ export default {
       {
         slug: "more-modes", title: "Every mode",
         summary: "Every way to type in the typing test, in groups, with a line and a link to the article for each, and what a mode keeps.",
-        asks: ["every mode", "list of modes", "all the modes", "more modes", "what modes are there", "games of words", "where is the mode list"],
+        asks: ["every mode", "list of modes", "all the modes", "more modes", "what modes are there", "games of words", "where is the mode list", "see every kind of practice the site has"],
         covers: ["page:/modes/"],
         also: ["practice-modes", "endless-runs", "quizzes", "proverbs", "adaptive-practice"],
         open: [{ label: "Open Every mode", href: "/modes/" }],

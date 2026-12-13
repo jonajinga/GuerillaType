@@ -50,6 +50,7 @@
   { "q": "What is the difference between a test and practice?", "article": "words-the-site-uses" },
   { "q": "What do raw speed and consistency measure?", "article": "words-the-site-uses" },
   { "q": "Where do I pick the kind of test and how long it lasts?", "article": "practice-modes" },
+  { "q": "What is the difference between practice and a test?", "article": "practice-modes" },
   { "q": "How long can a timed test be if I want my own length?", "article": "time-test" },
   { "q": "When does the clock start in a timed test?", "article": "time-test" },
   { "q": "How many words can I ask for in a words test?", "article": "words-test" },

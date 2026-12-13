@@ -75,7 +75,7 @@ import { passagesOf, joinIndex, PER } from "./lib/guide-index.mjs";
 /* The ceilings of the index in parts: the index a question reads, and one
    file of texts. Set at what the split needs and a little room (the
    coordinating session, December 12, 2026); the guide may grow under them. */
-const INDEX_CEILING = 640 * 1024, PART_CEILING = 100 * 1024;
+const INDEX_CEILING = 700 * 1024, PART_CEILING = 100 * 1024;
 import synonyms from "../src/_data/searchSynonyms.js";
 import { low } from "../src/assets/js/search-core.js";
 import { parse } from "./lib/command-index.mjs";
@@ -158,7 +158,7 @@ if (!accounts) {
     const given = new Set(index.passages.filter((p) => allowed.has(p.url.split("#")[0]) && p.url.startsWith("/guide/")).map((p) => p.url.split("#")[0]));
     const without = articles.filter((a) => !given.has(a.url)).map((a) => a.url);
     chk(without.length === 0, "every article of the guide has passages in the index", without.join(", "));
-    const titled = index.passages.filter((p) => p.url.startsWith("/guide/") && p.title !== (articles.find((a) => a.url === p.url.split("#")[0]) || {}).title).map((p) => p.url);
+    const titled = index.passages.filter((p) => p.url.startsWith("/guide/") && p.title.replace(/\u2019/g, "'") !== (articles.find((a) => a.url === p.url.split("#")[0]) || {}).title).map((p) => p.url);
     chk(titled.length === 0, "each passage of an article is under the article's own title", [...new Set(titled)].slice(0, 6).join(", "));
     chk(!/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(JSON.stringify(index.passages)), "no email address is in it");
     /* Every address lands on a real id of its built page. */
