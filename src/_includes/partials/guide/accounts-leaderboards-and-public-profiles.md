@@ -112,7 +112,7 @@ The [leaderboards](/leaderboards/) page opens on a board, this week's 60 seconds
 
 Change board, beside the board's name, opens every board in one sheet. There, a board is three choices away: What (Timed, Words, Service, Daily, Weekly, Year, Quotes, Code, Games, Endless, Skill or Time typed), Which (the length, the list or the game; Service opens its own page, see [Service](#service)), and Language, a list, for the boards that have one. You can also type in the box above them to find a board by its words, such as 60 polish, python or daily. Under the choices, the boards of the kind you chose are listed, the ones with typists this period first, with how many, who is first and your place, then the empty ones, marked Open, with a button to take first place. Choosing a board closes the sheet and shows it. A quote's board is opened from the quote itself. The page remembers your choices on this device, and the address holds them, so a board can be shared.
 
-The board shows the top ten, then your own row and the places around it, with the places between folded into one row that you can open. Your row is marked (you) and stays in view. Each row shows the place, the typist, the speed, the accuracy and when the run was typed, and a button: Watch for a run's replay, Race for the place just above yours, and Try again on your own row. On a phone, the narrower the screen, the fewer of these a row shows, and a press on a row opens it, with Watch and Race. A board nobody has typed yet says so. Games and Endless lead to the page of each game and group (see [Game boards](#game-boards) and [Endless runs](#endless-runs)), and Skill and Time typed are boards of their own (see [Time typed and skill](#time-typed-and-skill)).
+The board shows the top ten, then your own row and the places around it, with the places between folded into one row that you can open. Your row is marked (you) and stays in view. Each row shows the place, the typist, the speed, the accuracy and when the run was typed, and a button: Watch for a run's replay, Race for the place just above yours, and Try again on your own row. On a phone, the narrower the screen, the fewer of these a row shows, and a press on a row opens it, with Watch and Race. A board nobody has typed yet says so. Games and Endless lead to the page of each game and group (see [Game boards](/guide/game-boards/) and [Endless runs](#endless-runs)), and Skill and Time typed are boards of their own (see [Time typed and skill](#time-typed-and-skill)).
 
 Tabs over a test's board choose This week, This season or All time. More filters chooses the window, This month among them, the keyboard layout and, signed in, Everyone or Friends, and its arrows go back to the windows that have closed. A closed window never changes.
 
@@ -164,27 +164,7 @@ The board lists the 20 largest gains of the week by codename, and shows the gain
 
 </details>
 
-### Game boards
-
-<details class="article-more"><summary>How a game's round is checked</summary>
-
-Every game has a board for each of its modes, on [Game boards](/leaderboards/games/) under Compete, and under Games on the leaderboards page; Typing Race's Your best has none, since each person's ghost there is their own. A board is kept for this week and for all time (Ciphers' Daily for today and for all time), and your best round in a window is your entry there: a higher score replaces it, and so does the same score in less time.
-
-The [games page](/games/) shows your best place on each game's tile. [Word chain](#word-chain-mode), a mode on More modes, has a board too, for the longest chain, and a chain posts itself as a round does. So does [Word ladder](#word-ladder-mode)'s ladder of the day, for the fewest steps, kept for today and for all time, and it posts one climb a day for each account, the first.
-
-Signed in, a round asks the account service for a ticket as it begins, and posts itself when it ends, if Post my runs to the boards is on. One line under the end card's buttons says where it went (Posted to Ciphers, Sprint: 3rd this week.), why the server refused it, or that posting is off, with a link to the switch. First place sets off the fireworks. A round with fewer than 10 right keys is not kept and not posted, and neither is a lost race. Ciphers' Daily posts one round a day for each account, the first, since everyone gets the same dispatch.
-
-What the server checks depends on the game:
-
-- **Ciphers and Typing Golf.** The round is drawn from the ticket: the dispatches, their ciphers and the letters given, or the nine holes. The server draws it again, plays the round's keys on the game's rules and puts its own score on the board. On Typing Golf's long course it checks that the nine holes have the course's shape, since it does not hold the course's quotes.
-- **Typing Race.** The server works out the speed again from the times of the right keys, and takes only a win over the ghost.
-- **Catch the Word, Star Shooter, Skyline Guard, Boss Battle and Punctuation Storm.** Where the words fell, and when, cannot be rebuilt from the keys, so the server checks bounds: the score is no more than the round's right keys could earn, the keys come no faster than a person types, and the round is no longer than its mode allows.
-- **Word chain.** The chain's first letter is drawn from the ticket. The server draws it again, types the run's keys again into words, checks each against the same dictionary, and puts its own count of words on the board. It refuses a run with a gap of more than a minute between two keys, since a minute with no key ends the chain.
-- **Word ladder.** The ladder is the day's, by the ticket's date. The server draws it again, types the climb's keys again into steps, checks each against the same words, and puts its own count of steps over the fewest on the board. Only a ladder climbed to its last word is posted.
-
-For every game, the keys' timing is checked as a ranked run's is, the round can be no longer than its ticket has existed, and a ticket counts once. A round outside these checks is not posted, and its card says why. Remove my entries, under More on the leaderboards page, takes your game entries off with the rest.
-
-</details>
+The boards for the games are told in [Game boards](/guide/game-boards/).
 
 ### Time typed and skill
 

@@ -174,10 +174,10 @@ console.log("\n## F. The site's source");
   const bar = read("src/_includes/partials/practice/shell/test-bar.njk");
   const shell = pageSource("src/_includes/partials/practice/typing-shell.njk");
   chk(/for qz in quizPages/.test(bar) && /capitals\|elements\|spelling\|chain\|ladder/.test(shell) && /mode === "ladder" \? "ladder"/.test(shell), "the test bar has its choice, marked from the address before the first paint");
-  const guide = read("src/_includes/partials/guide/more-modes.md");
-  const part = guide.slice(guide.indexOf('<h3 id="word-ladder-mode">'));
-  chk(guide.includes('<h3 id="word-ladder-mode">Word ladder</h3>') && /puzzleModes\.counts\.ladder/.test(part) && !DASH.test(part) && !/board/i.test(part.replace(/\{% if site\.accounts\.enabled %\}[\s\S]*?\{% endif %\}/g, "")), "the guide: a section, its count from the data, no dash, the board only with accounts");
-  chk(/\*\*Word ladder\.\*\*/.test(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md")) && /today's Word ladder the server also keeps the day/.test(read("src/privacy.md")), "Game boards says how a ladder is checked, and the privacy page what is kept");
+  const guide = read("src/_includes/partials/guide/word-ladder.md");
+  const part = guide;
+  chk(guide.includes('<h2 id="word-ladder-mode">Word ladder</h2>') && /puzzleModes\.counts\.ladder/.test(part) && !DASH.test(part) && !/board/i.test(part.replace(/\{% if site\.accounts\.enabled %\}[\s\S]*?\{% endif %\}/g, "")), "the guide: a section, its count from the data, no dash, the board only with accounts");
+  chk(/\*\*Word ladder\.\*\*/.test(read("src/_includes/partials/guide/game-boards.md")) && /today's Word ladder the server also keeps the day/.test(read("src/privacy.md")), "Game boards says how a ladder is checked, and the privacy page what is kept");
 }
 
 if (B) {

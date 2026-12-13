@@ -140,8 +140,8 @@ console.log("\n## 2. The page");
   const g = await p.evaluate(() => ({ card: !!document.querySelector('.game-item[data-game-id="stars"] a[href="/practice/star-shooter/"]'), rows: [...document.querySelectorAll('.game-item[data-game-id="stars"] .game-mode')].map((a) => a.getAttribute("href")) }));
   chk(g.card && g.rows.join() === "/practice/star-shooter/,/practice/star-shooter/?mode=sprint,/practice/star-shooter/?mode=survival", "the games page lists it, a row for each mode", JSON.stringify(g));
   await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
-  const gd = await p.evaluate(() => { const h = document.getElementById("star-shooter"); return { h: !!h, d: !!(h && h.nextElementSibling && h.nextElementSibling.matches("details.article-more")), text: h && h.nextElementSibling ? h.nextElementSibling.textContent : "" }; });
-  chk(gd.h && gd.d && /shield/.test(gd.text) && /splits/.test(gd.text), "the guide has its How to play", JSON.stringify({ h: gd.h, d: gd.d }));
+  const gd = await p.evaluate(() => { const article = (id) => { const h = document.getElementById(id); let t = "", n = h && h.nextElementSibling; while (n && n.tagName !== h.tagName) { t += " " + n.textContent; n = n.nextElementSibling; } return { h: !!h, text: t }; }; return article("star-shooter"); });
+  chk(gd.h && gd.text.length > 200 && /shield/.test(gd.text) && /splits/.test(gd.text), "the guide explains it", JSON.stringify({ h: gd.h, n: gd.text.length }));
   /* The menus hold at most 49 links (check-menu-coverage.mjs), so Star
      Shooter, like Punctuation Storm, is reached through All games; the
      site map lists every game. */

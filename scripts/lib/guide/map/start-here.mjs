@@ -49,7 +49,7 @@ export default {
       {
         slug: "who-it-is-for", title: "Who it is for", part: "who-it-is-for.md",
         summary: "Who the site is for, and where each kind of typist can begin.",
-        asks: ["who is this site for", "is it for beginners", "is it for programmers", "what is GuerillaType", "about this site"],
+        asks: ["who is this site for", "is it for beginners", "is it for programmers", "what is GuerillaType", "about this site", "can I practice typing code"],
         also: ["why-it-exists", "quick-start", "where-to-start"],
         open: [{ label: "Open the typing test", href: "/" }],
       },

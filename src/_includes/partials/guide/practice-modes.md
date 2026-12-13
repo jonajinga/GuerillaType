@@ -19,7 +19,7 @@ On a phone one button names the test, such as "Time · 30 s". It opens a sheet t
 
 ### The Mode list
 
-The list opens in groups. **Tests** comes first: [Time](/guide/time-test/), [Words](/guide/words-test/), [Quote](/guide/quote-test/), [Dialogue](/guide/dialogue-test/), [Dictionary](/guide/dictionary-test/), and [Zen](/guide/zen/), which is practice. The groups after it are Words and sayings, Numbers, Quizzes, Endless runs, Counting and Sprints; [More modes](/guide/more-modes/) tells about them. [Letter practice](/practice/?mode=letters) and [Adaptive practice](/practice/?mode=adaptive) are in Learn, and [Adaptive and letter practice](/guide/adaptive-and-letter-practice/) describes them.
+The list opens in groups. **Tests** comes first: [Time](/guide/time-test/), [Words](/guide/words-test/), [Quote](/guide/quote-test/), [Dialogue](/guide/dialogue-test/), [Dictionary](/guide/dictionary-test/), and [Zen](/guide/zen/), which is practice. The groups after it are Words and sayings, Numbers, Quizzes, Endless runs, Counting and Sprints; [More modes](/guide/more-modes/) tells about them. [Letter practice](/practice/?mode=letters) and [Adaptive practice](/practice/?mode=adaptive) are in Learn, and [Adaptive practice](/guide/adaptive-practice/) and [Letter practice](/guide/letter-practice/) describe them.
 
 <h3 id="tests-and-practice">Test or practice?</h3>
 

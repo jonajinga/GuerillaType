@@ -71,14 +71,6 @@ export default {
         also: ["the-test-bar-and-options", "zen", "time-test"],
         open: [{ label: "Open a test on tape", href: "/practice/?mode=tape" }, { label: "Open Settings, Text and cursor", href: "/settings/while-you-type/" }],
       },
-      {
-        slug: "adaptive-and-letter-practice", title: "Adaptive and letter practice", part: "adaptive-and-letter-practice.md",
-        summary: "Two kinds of practice that train your weakest keys: adaptive words, and letter practice that unlocks the keyboard a letter at a time.",
-        asks: ["adaptive practice", "letter practice", "train my weak keys", "unlock letters", "focus letter", "learn the keyboard letter by letter"],
-        covers: ["mode:adaptive"],
-        also: ["practice-my-mistakes", "lessons", "stats"],
-        open: [{ label: "Open adaptive practice", href: "/practice/?mode=adaptive" }, { label: "Open letter practice", href: "/practice/?mode=letters" }],
-      },
     ] },
     { title: "Around a test", articles: [
       {
@@ -139,7 +131,7 @@ export default {
         slug: "practice-my-mistakes", title: "Practice my mistakes",
         summary: "The button that makes a short run from the words you missed, when it turns into slow words, and what it sets.",
         asks: ["type again the words I got wrong", "practice my mistakes", "practice slow words", "retype missed words", "practice weak keys", "drill my errors"],
-        also: ["the-results-card", "adaptive-and-letter-practice", "word-lists"],
+        also: ["the-results-card", "adaptive-practice", "letter-practice", "word-lists"],
         open: [{ label: "Open the typing test", href: "/" }],
       },
       {

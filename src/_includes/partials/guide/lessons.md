@@ -1,6 +1,14 @@
 ## Lessons
 
-{# Counted from the course (src/_data/lessons.js, engine/course.js), so the numbers stay true as lessons come and go. #}The course's {{ lessons.length | num }} lessons, in {{ modeLists.lessons.groups.length }} stages, take you from one-key home-row drills to fluent typing across the full keyboard, then on through numbers, symbols, reading, prose, poetry, and speeches.
+The lessons are a course that teaches touch typing in order, from one key on the home row to whole passages of prose, poetry, and speeches. Nothing is locked, so you can start at the first lesson or at any other.
+
+### What the course holds
+
+The course has {{ course.lessonCount | num }} lessons in {{ course.stageCount }} stages. Each lesson is a short text to type, and each asks for an accuracy and a speed before it counts as passed. The early lessons teach one key at a time. The later ones are real writing: reading passages, prose, poetry, speeches, and historical documents. [Course stages](/guide/course-stages/) lists every stage.
+
+### Where to find the lessons
+
+Press **Learn**, then **Lessons**, or open the [lessons page](/lessons/). The [Learn menu](/menu/learn/) also holds Training, drills, and challenges. Its first link reads **Start lessons** until you have passed a lesson, then **Next lesson**. To begin at the beginning now, [start the first lesson](/practice/?lesson={{ lessonStages[0].lessons[0].id }}).
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
@@ -11,22 +19,20 @@
 {% endguideTab %}
 {% endguideTabs %}
 
-Every lesson uses only the keys the course has taught before it, or the one or two it is there to teach. Words come either from a filtered dictionary (every letter must be in the lesson's key set) or, for very small key sets, groupings of the lesson's keys, weighted toward the keys you miss. The pair lessons use real words that hold the pairs they name. Later lessons are set texts. A lesson counts as passed at {{ course.passAcc }}% accuracy, at a speed that starts at {{ course.passWpm }} wpm on the home row and rises stage by stage to {{ course.passWpmLast }} wpm in the last; the practice page names each lesson's speed under its text. Nothing is locked: every lesson opens whenever you like.
+### What the lessons page shows
 
-**Reviews.** After every fifth lesson of the course comes a short review, built when you type it from the keys taught so far, with more of the ones you miss most. It is practice: it passes no lesson and counts toward no stage. A lesson you did not pass comes back the next day: the lessons page marks it **Review** and offers it before your next lesson.
+- **Course** and **Training**, a switch at the top. Course is the lessons. [Training](/guide/training/) builds each lesson from your own letters. Your choice is kept, and both count toward your stats.
+- **Next lesson**, in a large card: the first lesson of the course you have not passed, with **Type**. A lesson you missed on an earlier day comes first, marked **Review**. See [Passing a lesson](/guide/passing-a-lesson/).
+- **The course**, with its stages folded under their names. A row shows how many lessons the stage has, or how many you have passed, and a dot marks the stage you are in. Press a stage to open it. The stage of your next lesson starts open.
+- **Search lessons and keys**, and **Filters** for Stage, Text, Difficulty, and Progress. A search or a filter opens every stage it finds. The sort offers Course order; Name, A to Z; Easiest first; Newest first; Your best first; and Recently played.
+- **Your custom lessons**, when you have saved a text of your own as a lesson. See [Your own lessons](/guide/your-own-lessons/).
 
-The [lessons page](/lessons/) offers two ways to learn: **Course**, these lessons, and **Training**, which builds each lesson from your own letters, as [letters](#letters-mode) does. Training's page draws your keyboard with each letter as the focus letter, unlocked with its confidence, or still locked, and **Start training** begins a lesson. You can switch between them at any time and lose neither; both count toward your stats, XP and daily goal alike.
+The information button beside the title says what each stage teaches.
 
-How the course runs:
+### What a lesson row tells you
 
-1. **Home row:** one key at a time, then the whole home row, then the most common letters above it.
-2. **Top and bottom rows:** the rest of the letters, a hand at a time.
-3. **Shift and basic marks:** capitals, then the comma, period, apostrophe, hyphen, and the other marks of a sentence.
-4. **Each letter, each number key, reaches, and letters that look alike.**
-5. **Letter pairs, common words, phrases,** and speed builders.
-6. **Capitals, punctuation, numbers, and symbols** in whole sentences, then the symbols of everyday writing: prices, dates, scores, and notes.
-7. **Reading passages, prose, poetry, speeches, historical documents, and specialized formats**, ending in a mastery stage.
+Each row gives the lesson's number in the course, its name, its stage, and the keys it teaches. It also gives a difficulty, from Beginner to Expert, and whether its text is fresh each time or a set passage. After you pass a lesson, its row shows a check and your best speed. A lesson you tried and have not passed shows **Tried**. **Type** opens the lesson.
 
-The [lessons page](/lessons/) opens on your **next lesson**, the first in the course you have not passed, with Start, or on a lesson due for review. Under it is **The course**, its stages folded under their names: each row shows its count of lessons, or how many you have passed, and a dot marks the stage you are in. Press a stage to open its lessons. The stage of your next lesson starts open, and a search or a filter opens every stage it finds; you can search the lessons and filter them by stage, text, difficulty and progress. The information button beside the page's title says what each stage teaches.
+### When the course cannot be typed
 
-{% if held.handGuide %}In the lessons that teach where the keys are (the home row, the other rows, the single keys, each letter and digit, and the reach drills), two hands under the text show which finger types the next key. The **hand guide** is described under Settings, Keyboard; it can show in every test, or not at all.{% endif %}
+The lessons are written in Latin letters. On a keyboard layout in another script, such as Arabic, Hebrew, Cyrillic, or Greek, the lessons page says "The course is for Latin keyboards, so use Training." and offers **Start training** in place of the list.

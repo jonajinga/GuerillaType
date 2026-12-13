@@ -56,7 +56,6 @@ crumbs:
 {% include "partials/guide/dictionary-test.md" %}
 {% include "partials/guide/zen.md" %}
 {% include "partials/guide/tape.md" %}
-{% include "partials/guide/adaptive-and-letter-practice.md" %}
 {% include "partials/guide/the-test-bar-and-options.md" %}
 {% include "partials/guide/punctuation-and-numbers.md" %}
 {% include "partials/guide/word-lists.md" %}
@@ -69,12 +68,6 @@ crumbs:
 {% include "partials/guide/sharing-a-run.md" %}
 {% include "partials/guide/link-previews.md" %}
 {% include "partials/guide/tags-pins-and-favorites.md" %}
-{% include "partials/guide/dictation.md" %}
-{% include "partials/guide/dispatcher.md" %}
-{% include "partials/guide/more-modes.md" %}
-{% include "partials/guide/endless-runs.md" %}
-{% include "partials/guide/endurance.md" %}
-{% include "partials/guide/games.md" %}
 {% include "partials/guide/test-behavior.md" %}
 {% include "partials/guide/rule-levels.md" %}
 {% include "partials/guide/assists.md" %}
@@ -87,38 +80,93 @@ crumbs:
 {% include "partials/guide/motion-modifiers.md" %}
 {% include "partials/guide/listening-modifiers.md" %}
 {% include "partials/guide/layout-modifiers.md" %}
-{% include "partials/guide/mobile.md" %}
+{% include "partials/guide/adaptive-practice.md" %}
+{% include "partials/guide/letter-practice.md" %}
+{% include "partials/guide/dictation.md" %}
+{% include "partials/guide/dispatcher.md" %}
+{% include "partials/guide/endurance.md" %}
+{% include "partials/guide/stamina-training.md" %}
+{% include "partials/guide/proverbs.md" %}
+{% include "partials/guide/riddles.md" %}
+{% include "partials/guide/fill-in-the-blank.md" %}
+{% include "partials/guide/morse-code.md" %}
+{% include "partials/guide/numbers-and-dates.md" %}
+{% include "partials/guide/mental-math.md" %}
+{% include "partials/guide/number-pad.md" %}
+{% include "partials/guide/quizzes.md" %}
+{% include "partials/guide/capitals.md" %}
+{% include "partials/guide/element-symbols.md" %}
+{% include "partials/guide/spelling-bee.md" %}
+{% include "partials/guide/word-chain.md" %}
+{% include "partials/guide/word-ladder.md" %}
+{% include "partials/guide/endless-runs.md" %}
+{% include "partials/guide/endless-rules.md" %}
+{% include "partials/guide/pi-and-the-other-constants.md" %}
+{% include "partials/guide/pi-day.md" %}
+{% if site.accounts.enabled %}{% include "partials/guide/endless-boards.md" %}
+{% endif %}
+{% include "partials/guide/correspondence.md" %}
+{% include "partials/guide/myths.md" %}
+{% include "partials/guide/recipes.md" %}
+{% include "partials/guide/encyclopedia-mode.md" %}
+{% include "partials/guide/more-modes.md" %}
 {% include "partials/guide/lessons.md" %}
+{% include "partials/guide/course-stages.md" %}
+{% include "partials/guide/passing-a-lesson.md" %}
+{% include "partials/guide/training.md" %}
+{% include "partials/guide/the-hand-guide.md" %}
+{% include "partials/guide/your-own-lessons.md" %}
 {% include "partials/guide/drills.md" %}
+{% include "partials/guide/drills-made-from-your-typing.md" %}
+{% include "partials/guide/drills-by-language.md" %}
 {% include "partials/guide/challenges.md" %}
-{% include "partials/guide/your-texts.md" %}
+{% include "partials/guide/challenge-ladders.md" %}
+{% include "partials/guide/todays-and-this-weeks-challenge.md" %}
+{% include "partials/guide/the-month-and-the-year.md" %}
+{% include "partials/guide/games.md" %}
+{% include "partials/guide/catch-the-word.md" %}
+{% include "partials/guide/typing-race.md" %}
+{% include "partials/guide/boss-battle.md" %}
+{% include "partials/guide/punctuation-storm.md" %}
+{% include "partials/guide/star-shooter.md" %}
+{% include "partials/guide/typing-golf.md" %}
+{% include "partials/guide/skyline-guard.md" %}
+{% include "partials/guide/ciphers.md" %}
+{% include "partials/guide/why-games.md" %}
+{% include "partials/guide/game-bests.md" %}
+{% if site.accounts.enabled %}{% include "partials/guide/game-boards.md" %}
+{% endif %}
 {% include "partials/guide/library.md" %}
 {% include "partials/guide/plays.md" %}
 {% include "partials/guide/short-stories.md" %}
 {% include "partials/guide/speeches.md" %}
-{% include "partials/guide/songs.md" %}
-{% include "partials/guide/self-talk.md" %}
-{% include "partials/guide/facts.md" %}
-{% include "partials/guide/rhymes-and-tongue-twisters.md" %}
 {% include "partials/guide/wikipedia.md" %}
 {% include "partials/guide/encyclopedia.md" %}
 {% include "partials/guide/quotes-idioms-parables-and-poems.md" %}
+{% include "partials/guide/songs.md" %}
+{% include "partials/guide/rhymes-and-tongue-twisters.md" %}
+{% include "partials/guide/self-talk.md" %}
+{% include "partials/guide/facts.md" %}
 {% include "partials/guide/reading.md" %}
+{% include "partials/guide/your-texts.md" %}
+{% include "partials/guide/completion-tracking-and-reset.md" %}
 {% include "partials/guide/xp-and-levels.md" %}
+{% include "partials/guide/service.md" %}
 {% include "partials/guide/missions.md" %}
 {% include "partials/guide/supply-depot.md" %}
-{% include "partials/guide/service.md" %}
-{% if site.accounts.enabled %}{% include "partials/guide/accounts-leaderboards-and-public-profiles.md" %}
-{% endif %}{% include "partials/guide/stats.md" %}
+{% include "partials/guide/stats.md" %}
 {% include "partials/guide/settings.md" %}
-{% include "partials/guide/keyboard-shortcuts.md" %}
-{% include "partials/guide/fullscreen.md" %}
+{% if site.accounts.enabled %}{% include "partials/guide/accounts-leaderboards-and-public-profiles.md" %}
+{% endif %}
+{% include "partials/guide/profiles.md" %}
+{% include "partials/guide/privacy.md" %}
+{% include "partials/guide/mobile.md" %}
 {% include "partials/guide/offline-and-installing.md" %}
+{% include "partials/guide/fullscreen.md" %}
+{% include "partials/guide/search.md" %}
+{% include "partials/guide/keyboard-shortcuts.md" %}
 {% include "partials/guide/contact-and-suggestions.md" %}
 {% if site.accounts.enabled %}{% include "partials/guide/ask-the-guide.md" %}
-{% endif %}{% include "partials/guide/completion-tracking-and-reset.md" %}
-{% include "partials/guide/profiles.md" %}
-{% include "partials/guide/search.md" %}
-{% include "partials/guide/privacy.md" %}
+{% endif %}
 {% include "partials/guide/troubleshooting.md" %}
 {% include "partials/guide/faq.md" %}

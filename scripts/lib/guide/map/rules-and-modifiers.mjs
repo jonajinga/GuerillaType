@@ -34,7 +34,7 @@ export default {
       {
         slug: "difficulty-and-minimums", title: "Difficulty and minimums",
         summary: "What fails a test: Expert and Master, Opposite-hand Shift, and the minimum speed, accuracy and burst, and where they apply.",
-        asks: ["expert difficulty", "master difficulty", "minimum speed", "minimum accuracy", "minimum burst", "opposite hand shift", "why did my test fail", "fail a test on purpose"],
+        asks: ["expert difficulty", "master difficulty", "minimum speed", "minimum accuracy", "minimum burst", "opposite hand shift", "why did my test fail", "fail a test on purpose", "a speed that ends the test when I slow down"],
         covers: ["setting:pref-difficulty", "setting:pref-oppositeShift", "setting:pref-minWpm", "setting:pref-minAcc", "setting:pref-minBurst", "setting:pref-minBurstMode", "setting:pref-failRulesAlso"],
         also: ["rule-levels", "mistakes", "runs-that-set-no-best", "test-behavior"],
         open: [{ label: "Open Settings, Typing test", href: "/settings/typing-test/" }],
