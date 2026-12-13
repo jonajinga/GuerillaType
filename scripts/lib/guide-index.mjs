@@ -23,7 +23,7 @@
    page's title or the heading. Flat pairs, [passage, weight, passage,
    weight, ...], to keep the file small. */
 import { parse } from "./command-index.mjs";
-import { termsOf, slugify } from "../../src/assets/js/help/terms.js";
+import { termsOf, slugify, termFile, TERM_FILES } from "../../src/assets/js/help/terms.js";
 
 const SKIP_TAGS = new Set(["script", "style", "noscript", "template", "svg", "button", "nav", "form", "select", "input", "textarea", "dialog", "aside", "figure", "img", "video", "audio", "iframe", "kbd-hint"]);
 const BLOCK = new Set(["p", "li", "dt", "dd", "td", "th", "tr", "blockquote", "pre", "h1", "h2", "h3", "h4", "h5", "h6", "div", "section", "details", "summary", "ul", "ol", "dl", "table", "br", "hr"]);
@@ -240,20 +240,39 @@ export function buildIndex(passages, built = new Date().toISOString()) {
    question chose (workers/api/src/help/index-read.ts, withTexts), and
    still reads an index whose passages carry their texts. */
 export const PER = 100;
-export function splitIndex(index, per = PER) {
+/* The terms leave it too (W6): TERM_FILES files, a term in the file its
+   letters name (help/terms.js, termFile), so the index a question reads
+   holds the passages' addresses and headings and nothing else. The
+   service reads the files of a question's own terms (withTerms), and
+   still reads an index that carries its terms. */
+export function splitIndex(index, per = PER, termFiles = TERM_FILES) {
   const parts = [];
   for (let i = 0; i < index.passages.length; i += per) parts.push({ built: index.built, texts: index.passages.slice(i, i + per).map((p) => p.text) });
+  const termParts = Array.from({ length: termFiles }, () => ({ built: index.built, terms: {} }));
+  for (const [t, list] of Object.entries(index.terms)) termParts[termFile(t, termFiles)].terms[t] = list;
   return {
-    index: { built: index.built, per, passages: index.passages.map(({ url, title, heading }) => ({ url, title, heading })), terms: index.terms },
+    index: { built: index.built, per, termFiles, passages: index.passages.map(({ url, title, heading }) => ({ url, title, heading })) },
     parts,
+    termParts,
   };
 }
 /* The whole index again, texts and all, from the index and its parts:
    what the gates read. */
-export function joinIndex(index, readPart) {
-  if (!index.per) return index;
+export function joinIndex(index, readPart, readTerms) {
+  let whole = index;
+  if (index.termFiles && !index.terms) {
+    if (!readTerms) throw new Error("guide index: its terms are in files, and no reader was given for them");
+    const terms = {};
+    for (let n = 0; n < index.termFiles; n++) {
+      const part = readTerms(n);
+      if (!part || part.built !== index.built || !part.terms) throw new Error(`guide index: the terms file ${n} is missing or of another build`);
+      for (const [t, list] of Object.entries(part.terms)) { if (termFile(t, index.termFiles) !== n) throw new Error(`guide index: the term "${t}" is in file ${n}, not its own`); terms[t] = list; }
+    }
+    whole = { ...index, terms };
+  }
+  if (!whole.per) return whole;
   const texts = [];
-  for (let n = 0; n * index.per < index.passages.length; n++) { const part = readPart(n); if (!part || part.built !== index.built) throw new Error(`guide index: part ${n} is missing or of another build`); texts.push(...part.texts); }
-  if (texts.length !== index.passages.length) throw new Error(`guide index: ${texts.length} texts for ${index.passages.length} passages`);
-  return { ...index, passages: index.passages.map((p, i) => ({ ...p, text: texts[i] })) };
+  for (let n = 0; n * whole.per < whole.passages.length; n++) { const part = readPart(n); if (!part || part.built !== whole.built) throw new Error(`guide index: part ${n} is missing or of another build`); texts.push(...part.texts); }
+  if (texts.length !== whole.passages.length) throw new Error(`guide index: ${texts.length} texts for ${whole.passages.length} passages`);
+  return { ...whole, passages: whole.passages.map((p, i) => ({ ...p, text: texts[i] })) };
 }

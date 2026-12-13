@@ -1,4 +1,4 @@
-## Achievements
+<h2 id="achievements-you-earn">Achievements</h2>
 
 An achievement is a goal you earn once, by typing or playing: a speed, a number of days, a lesson cleared, a book begun. This build has {{ achievementCatalog.count | num }} of them, in {{ achievementCatalog.families }} families, and each one earns {{ rewards.achievement | num }} coins.
 
@@ -18,7 +18,7 @@ Some runs count toward no achievement, or toward no speed achievement:
 
 ### What you get
 
-Each achievement earns {{ rewards.achievement | num }} coins, once, and the ones you earned before count too. The results card says so in its line of what a run earned, such as "Earned 34 coins, 48 XP, 12 service points, and 2 achievements." See [GuerillaCoin](/guide/guerillacoin/).
+Each achievement earns {{ rewards.achievement | num }} coins, once, and the ones you earned before count too. The results card counts them in its row of what a run earned, beside the coins, XP, and service points, and says it in words to a screen reader, such as "Earned 34 coins, 48 XP, 12 service points, and 2 achievements." See [GuerillaCoin](/guide/guerillacoin/).
 
 Your first achievement in a family also gives you its ribbon: see [Ribbons and medals](/guide/ribbons-and-medals/).
 

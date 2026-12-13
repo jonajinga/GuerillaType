@@ -17,7 +17,7 @@ There are {{ shelves.all.length | num }} shelves, in {{ shelves.groups.length | 
 
 | Group | Shelves |
 | --- | --- |
-{% for g in shelves.groups %}| {{ g.label }} | {% for s in g.shelves %}[{{ s.name }}]({{ s.permalink }}){% if not loop.last %}, {% endif %}{% endfor %} |
+{% for g in shelves.groups %}| {{ g.label }} | {% for s in g.shelves %}{{ s.name }}{% if not loop.last %}, {% endif %}{% endfor %} |
 {% endfor %}
 
 ### What a shelf holds
@@ -30,4 +30,4 @@ The shelves and their order are chosen by hand. The counts come from the texts t
 
 ### What a shelf's page offers
 
-A shelf opens as a list with a search, **Filters**, and **Random text**. A shelf that holds more than one kind of text has a Kind filter, and the sorts run from title and author to year and length. A row shows the author, the year, the kind, and how long the text takes to type. The title opens the text ready to type.{% if site.accounts.enabled %} Signed in, **Suggest to a friend** sends a shelf to a friend.{% endif %}
+A shelf opens as a list with a search, **Filters**, and **Random text**. A shelf that holds more than one kind of text has a Kind filter, and the sorts run from title and author to year and length. A row shows the author, the year, the kind where the shelf holds more than one, and how long the text takes to type. The title opens the text ready to type.{% if site.accounts.enabled %} Signed in, **Suggest to a friend** sends a shelf to a friend.{% endif %}

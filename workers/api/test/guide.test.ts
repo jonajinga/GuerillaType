@@ -16,6 +16,7 @@ import { runSweep } from "../src/sweep.js";
 import { forgetIndex } from "../src/help/index-read.js";
 import { keepUsed, GUIDE_SYSTEM } from "../src/help/guide.js";
 import { buildIndex, splitIndex } from "../../../scripts/lib/guide-index.mjs";
+import { termFile, termsOf, TERM_FILES } from "../../../src/assets/js/help/terms.js";
 import { clearAll, signIn, ORIGIN, API } from "./social-helpers.js";
 
 const DAY = 86_400_000;
@@ -271,11 +272,17 @@ describe("nothing kept", () => {
 describe("the index in parts", () => {
   const SPLIT = splitIndex(INDEX, 2);
   const partUrl = (n: number) => `https://guerillatype.com/data/guide/text-${n}.json?b=${encodeURIComponent(INDEX.built)}`;
+  const termsUrl = (n: number) => `https://guerillatype.com/data/guide/terms-${n}.json?b=${encodeURIComponent(INDEX.built)}`;
   let partReads: number[] = [];
+  let termReads: number[] = [];
   let partOf: (n: number) => unknown = (n) => SPLIT.parts[n];
+  let termsOfFile: (n: number) => unknown = (n) => SPLIT.termParts[n];
   beforeEach(async () => {
     partReads = [];
+    termReads = [];
     partOf = (n) => SPLIT.parts[n];
+    termsOfFile = (n) => SPLIT.termParts[n];
+    for (let n = 0; n < SPLIT.termParts.length; n++) await caches.default.delete(termsUrl(n));
     /* The Cache API outlives a test: forget the index and the files an earlier test left there. */
     await caches.default.delete(INDEX_URL);
     for (let n = 0; n < SPLIT.parts.length; n++) await caches.default.delete(partUrl(n));
@@ -285,6 +292,8 @@ describe("the index in parts", () => {
       if (u === INDEX_URL) return new Response(JSON.stringify(SPLIT.index), { status: 200, headers: { "Content-Type": "application/json" } });
       const m = /\/data\/guide\/text-(\d+)\.json\?b=/.exec(u);
       if (m && u === partUrl(Number(m[1]))) { partReads.push(Number(m[1])); const part = partOf(Number(m[1])); return part ? new Response(JSON.stringify(part), { status: 200 }) : new Response("", { status: 404 }); }
+      const t = /\/data\/guide\/terms-(\d+)\.json\?b=/.exec(u);
+      if (t && u === termsUrl(Number(t[1]))) { termReads.push(Number(t[1])); const part = termsOfFile(Number(t[1])); return part ? new Response(JSON.stringify(part), { status: 200 }) : new Response("", { status: 404 }); }
       if (u === MODEL_URL) {
         modelCalls.push({ headers: Object.fromEntries(new Headers(init!.headers).entries()), body: JSON.parse(String(init!.body)) });
         return modelReply();
@@ -296,6 +305,43 @@ describe("the index in parts", () => {
   afterEach(async () => {
     await caches.default.delete(INDEX_URL);
     for (let n = 0; n < SPLIT.parts.length; n++) await caches.default.delete(partUrl(n));
+    for (let n = 0; n < SPLIT.termParts.length; n++) await caches.default.delete(termsUrl(n));
+  });
+
+  /* The terms in parts: the index carries no terms, and the service
+     reads the files of the question's own terms, and no others. */
+  it("the split index has no terms, and each term is in the file its letters name", () => {
+    expect("terms" in SPLIT.index).toBe(false);
+    expect(SPLIT.index.termFiles).toBe(TERM_FILES);
+    expect(SPLIT.termParts.length).toBe(TERM_FILES);
+    const all: Record<string, number[]> = {};
+    SPLIT.termParts.forEach((part: { built: string; terms: Record<string, number[]> }, n: number) => {
+      expect(part.built).toBe(INDEX.built);
+      for (const [term, list] of Object.entries(part.terms)) { expect(termFile(term, TERM_FILES)).toBe(n); all[term] = list; }
+    });
+    expect(all).toEqual(INDEX.terms);
+  });
+
+  it("reads only the terms files of the question's own terms, and finds the same passages", async () => {
+    const q = "How do I see my speed and accuracy stats?";
+    const want = [...new Set(termsOf(q).map((x: string) => termFile(x, TERM_FILES)))].sort((a, b) => a - b);
+    const r = await ask(q);
+    expect(r.status).toBe(200);
+    expect(r.body.found).toBe(true);
+    expect([...new Set(termReads)].sort((a, b) => a - b)).toEqual(want);
+    expect(want.length).toBeLessThan(TERM_FILES);
+    expect(r.body.sources.map((x: { url: string }) => x.url)).toContain("/guide/#stats");
+  });
+
+  it("says it is busy when a terms file is missing or of another build, and asks no model", async () => {
+    termsOfFile = () => null;
+    const gone = await ask("How do I see my speed and accuracy stats?");
+    expect(gone.status).toBe(503);
+    termsOfFile = (n) => ({ ...SPLIT.termParts[n], built: "2026-01-01T00:00:00.000Z" });
+    forgetIndex();
+    const other = await ask("How do I see my speed and accuracy stats?");
+    expect(other.status).toBe(503);
+    expect(modelCalls.length).toBe(0);
   });
 
   it("the split index has no texts, and its files hold them in order", () => {

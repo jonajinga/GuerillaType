@@ -70,12 +70,12 @@ import { existsSync, readFileSync, statSync, readdirSync } from "node:fs";
 import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { fold, slugify, rank, termsOf, ALLOWED_PAGES } from "../src/assets/js/help/terms.js";
+import { fold, slugify, rank, termsOf, ALLOWED_PAGES, TERM_FILES } from "../src/assets/js/help/terms.js";
 import { passagesOf, joinIndex, PER } from "./lib/guide-index.mjs";
 /* The ceilings of the index in parts: the index a question reads, and one
    file of texts. Set at what the split needs and a little room (the
    coordinating session, December 12, 2026); the guide may grow under them. */
-const INDEX_CEILING = 700 * 1024, PART_CEILING = 100 * 1024;
+const INDEX_CEILING = 350 * 1024, PART_CEILING = 100 * 1024;
 import synonyms from "../src/_data/searchSynonyms.js";
 import { low } from "../src/assets/js/search-core.js";
 import { parse } from "./lib/command-index.mjs";
@@ -125,7 +125,7 @@ const INDEX = join(SITE, "data", "guide", "index.json");
 console.log(`\n## The index (accounts ${accounts ? "on" : "off"})`);
 let index = null;
 if (!accounts) {
-  chk(!existsSync(INDEX) && !(existsSync(dirname(INDEX)) && readdirSync(dirname(INDEX)).some((f) => /^text-\d+\.json$/.test(f))), "the build without accounts has no index and no file of texts");
+  chk(!existsSync(INDEX) && !(existsSync(dirname(INDEX)) && readdirSync(dirname(INDEX)).some((f) => /^(text|terms)-\d+\.json$/.test(f))), "the build without accounts has no index and no file of texts or terms");
 } else {
   chk(existsSync(INDEX), "the build with accounts has /data/guide/index.json");
   if (existsSync(INDEX)) {
@@ -143,8 +143,16 @@ if (!accounts) {
     chk(bare.per === PER && bare.passages.every((x) => !("text" in x)) && files.length === count && Array.from({ length: count }, (_, n) => existsSync(partFile(n))).every(Boolean),
       `the passages' texts are in ${count} files beside it, ${PER} passages to a file, and none is in the index`, `${files.length} files, per ${bare.per}`);
     chk(sizes.every((b) => b < PART_CEILING), `each file of texts is under ${Math.round(PART_CEILING / 1024)} KB (the largest is ${Math.round(Math.max(0, ...sizes) / 1024)} KB, all ${Math.round(sizes.reduce((a, b) => a + b, 0) / 1024)} KB)`);
-    try { index = joinIndex(bare, (n) => (existsSync(partFile(n)) ? JSON.parse(readFileSync(partFile(n), "utf8")) : null)); }
-    catch (e) { chk(false, "every file of texts is of the index's own build, a text for each passage", e.message); index = { ...bare, passages: bare.passages.map((x) => ({ ...x, text: "" })) }; }
+    /* The terms in parts (W6): the index carries no terms; they are in
+       TERM_FILES files beside it, each term in the file its letters name. */
+    const termsFile = (n) => join(dirname(INDEX), `terms-${n}.json`);
+    const termFiles = readdirSync(dirname(INDEX)).filter((f) => /^terms-\d+\.json$/.test(f));
+    const termSizes = termFiles.map((f) => statSync(join(dirname(INDEX), f)).size);
+    chk(!("terms" in bare) && bare.termFiles === TERM_FILES && termFiles.length === TERM_FILES && Array.from({ length: TERM_FILES }, (_, n) => existsSync(termsFile(n))).every(Boolean),
+      `the terms are in ${TERM_FILES} files beside it, and none is in the index`, `${termFiles.length} files, termFiles ${bare.termFiles}`);
+    chk(termSizes.every((b) => b < PART_CEILING), `each file of terms is under ${Math.round(PART_CEILING / 1024)} KB (the largest is ${Math.round(Math.max(0, ...termSizes) / 1024)} KB, all ${Math.round(termSizes.reduce((a, b) => a + b, 0) / 1024)} KB)`);
+    try { index = joinIndex(bare, (n) => (existsSync(partFile(n)) ? JSON.parse(readFileSync(partFile(n), "utf8")) : null), (n) => (existsSync(termsFile(n)) ? JSON.parse(readFileSync(termsFile(n), "utf8")) : null)); }
+    catch (e) { chk(false, "every file of texts and of terms is of the index's own build, a text for each passage and each term in its own file", e.message); index = { terms: {}, ...bare, passages: bare.passages.map((x) => ({ ...x, text: "" })) }; }
     chk(index.passages.every((x) => typeof x.text === "string" && x.text.length > 0), "and every passage has its text there");
     chk(Array.isArray(index.passages) && index.passages.length > 300 && index.terms && typeof index.terms === "object", `it holds passages and terms (${index.passages.length} passages)`);
     const pages = new Set(index.passages.map((p) => p.url.split("#")[0]));
@@ -251,15 +259,16 @@ if (!accounts) {
        each panel of the guide holds a picture only, which the index leaves
        out, so the real page is read with one sentence added to a panel. */
     {
-      const coin = join(SITE, "guide", "guerillacoin", "index.html");
+      /* The Shop's pictures, once part of GuerillaCoin, are in the Shop article (W6). */
+      const coin = join(SITE, "guide", "supply-depot", "index.html");
       const html = readFileSync(coin, "utf8");
       const marker = /(<p class=["']?gw-tabs__name["']?>On a phone)(?=<)/.exec(html);
-      chk(!!marker, "the GuerillaCoin page has a tab named On a phone");
+      chk(!!marker, "the Shop article has a tab named On a phone");
       if (marker) {
         const line = "Press Shop in the You menu to open the Shop on a phone.";
-        const ps = passagesOf("/guide/guerillacoin/", html.replace(marker[0], `${marker[0]}<p>${line}</p>`), { article: true });
+        const ps = passagesOf("/guide/supply-depot/", html.replace(marker[0], `${marker[0]}<p>${line}</p>`), { article: true });
         const tabbed = ps.filter((p) => p.text.includes(line));
-        chk(tabbed.length === 1 && tabbed[0].heading === "GuerillaCoin, on a phone", "a tab panel's words are under the heading and the tab's name in lower case", tabbed.map((p) => p.heading).join(" | ") || "the sentence is in no passage");
+        chk(tabbed.length === 1 && tabbed[0].heading === "Shop, on a phone", "a tab panel's words are under the heading and the tab's name in lower case", tabbed.map((p) => p.heading).join(" | ") || "the sentence is in no passage");
         chk(tabbed.length === 1 && !/^On a phone\b/.test(tabbed[0].text) && !ps.some((p) => p.text.includes("On a phone")), "and the tab's name is not repeated in the text");
       }
       const named = index.passages.filter((p) => /, on a (phone|computer)$/.test(p.heading) && /^On a (phone|computer)\b/.test(p.text)).map((p) => p.url);

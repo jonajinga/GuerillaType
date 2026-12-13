@@ -6,7 +6,7 @@ Your picture is the small round face that stands for you: in the corner of every
 
 Open [Your picture](/you/picture/) from You. A large preview sits at the top, with four tabs under it: **Character**, **Face**, **Bandana** and **More**. [Characters and faces](/guide/characters-and-faces/) lists the choices in the first three. Press a choice and the preview changes at once. There is nothing to save.
 
-Until you choose, your picture is the gorilla's head with the original face and the mark's own bandana.
+Until you choose, your picture is the gorilla's head with the original face, in a bandana color picked for you.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
@@ -19,7 +19,7 @@ Until you choose, your picture is the gorilla's head with the original face and 
 
 ### A background picture or a book cover instead
 
-Under **More**, **A picture or a book cover** opens every background picture and book cover the site has. Type a title, an author or a painter in the search box to find one, then press it. Once you have chosen one, **No picture** appears in the same list. It gives you back the plain disc with your letter on it.
+Under **More**, **A picture or a book cover** opens every background picture and book cover the site has. Type a title, an author or a painter in the search box to find one, then press it. **No picture**, in the same list, gives you the plain disc with your letter on it.
 
 ### Gear on your picture
 

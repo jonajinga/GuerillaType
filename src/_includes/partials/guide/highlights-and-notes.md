@@ -14,7 +14,7 @@ A highlight can run across paragraphs, within one chapter. Selecting over part o
 
 Press a highlight to change its style, write or read its note, copy it with its source, or delete it. **Delete** has **Undo** for a few seconds. In the reader, a highlight with a note has a small mark at its end: point at it to see the note, or press it to open it.
 
-A note can be as long as you like, in Markdown: **bold**, *italic*, lists, quotes, and links. Links open in a new tab. Nothing in a note can load a picture or run a script.
+A note can run to 100,000 characters, in Markdown: **bold**, *italic*, lists, quotes, and links. Links open in a new tab. Nothing in a note can load a picture or run a script.
 
 ### The keys
 
