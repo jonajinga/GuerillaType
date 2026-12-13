@@ -34,11 +34,11 @@ permalink: /texts/add/
   <div class="field edit-which" id="edit-which" hidden>
     <label for="edit-chapter">Edit</label>
     <select id="edit-chapter"></select>
-    <p class="edit-which__title" id="edit-chapter-title" hidden></p>
+    <p class="edit-which__title" id="edit-chapter-title" dir="auto" hidden></p>
   </div>
   <div class="uploader" id="uploader" data-drag="false">
     <label class="uploader__label" for="paste-text">Paste a text here, or add a file</label>
-    <textarea id="paste-text" class="uploader__box" placeholder="Paste or type a text here." spellcheck="false" aria-describedby="uploader-hint"></textarea>
+    <textarea id="paste-text" class="uploader__box" dir="auto" placeholder="Paste or type a text here." spellcheck="false" aria-describedby="uploader-hint"></textarea>
     <div class="uploader__row">
       {# A real button, so the file picker can be reached by keyboard. #}
       <button type="button" class="btn btn--small uploader__browse" id="uploader-browse">{% inlineSvg "file-plus" %}Choose a file</button>
@@ -112,7 +112,7 @@ permalink: /texts/add/
 
   <div class="field">
     <label for="paste-title">Title</label>
-    <input type="text" id="paste-title" maxlength="80" autocomplete="off" placeholder="Taken from the file or the first line">
+    <input type="text" id="paste-title" dir="auto" maxlength="80" autocomplete="off" placeholder="Taken from the file or the first line">
   </div>
   <div class="custom-form__row">
     <button type="button" class="btn btn--primary" id="paste-save">Save text</button>
