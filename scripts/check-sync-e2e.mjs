@@ -638,22 +638,21 @@ try {
     });
     chk(ph.some((r) => r.id === onSmall.id && r.note === "a note on my text") && !ph.some((r) => r.id === onBig.id), "the phone has the highlight on the shared text, with its note, and not the other", ph.map((r) => r.text).join(","));
   }
-  /* A text that grows past the cap after it synced (41c.3): no page
-     makes a text longer today, so its words are made longer here as an
-     edit would make them. */
+  /* A text that grows past the cap after it synced (41c.3). Edit makes a
+     text longer since release 8 of Your texts, so the words are made
+     longer here through the edit's own save (engine/text-edit.js), which
+     writes them to the texts' database (engine/texts-db.js; the old
+     store, custom-store.js, holds no text since release 4), sets the
+     record's length and notes the change for sync. */
   await new Promise((r) => setTimeout(r, 61000));
   {
     const grown = await laptop.page.evaluate(async (id) => {
-      const store = await import("/assets/js/engine/custom-store.js");
-      const segs = await store.getSegments(id);
-      const more = segs.concat(Array.from({ length: 4300 }, () => "More words that make this text grow past the cap. ".repeat(10).trim()));
-      await store.putSegments(id, more);
-      const list = JSON.parse(localStorage.getItem("tt:custom-texts"));
-      const it = list.find((x) => x.id === id);
-      it.bytes = more.join(" ").length; it.segCount = more.length;
-      localStorage.setItem("tt:custom-texts", JSON.stringify(list));
-      (await import("/assets/js/sync/keep-marks.js")).touched();
-      return it.bytes;
+      const [{ getChapters, getSaved }, { saveEdit }] = await Promise.all([import("/assets/js/engine/custom-text.js"), import("/assets/js/engine/text-edit.js")]);
+      const chapters = (await getChapters(id)).map((c) => ({ title: c.title, paragraphs: c.paragraphs.map((q) => ({ id: q.id, text: q.text })) }));
+      const last = chapters[chapters.length - 1];
+      for (let i = 0; i < 4300; i++) last.paragraphs.push({ id: `p${last.paragraphs.length}`, text: "More words that make this text grow past the cap. ".repeat(10).trim() });
+      const out = await saveEdit(id, { title: getSaved(id).title, structure: chapters });
+      return out.item.bytes;
     }, made.small);
     await openSettings(laptop); await syncNow(laptop);
     const mk = await manifest(laptop);
