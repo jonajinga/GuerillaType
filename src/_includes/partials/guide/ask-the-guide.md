@@ -4,7 +4,7 @@ The question mark at the top of every page, beside your picture, opens a box whe
 
 The guide answers only from this site's own pages: this guide, the privacy page, What's new, the course and the words of Settings. When those pages do not hold the answer, it says so, and offers to pass your question to me. Each day has a limit on questions, higher when you are signed in.
 
-The box opens with **Read the guide**, which opens this guide's front page. Before your first question, it also lists a few common questions; each opens its answer in the guide at once. Beside an answer, the speaker button reads it aloud in your device's own voice. The microphone button beside Ask lets you speak a question instead of typing it, in browsers that can turn speech into words; what that sends is on the [privacy page](/privacy/#ask-the-guide).
+The box opens with **Read the guide**, which opens this guide's front page. Before your first question, it also lists a few common questions; each opens its answer in the guide at once. Press a question to fold its answer away, and press it again to open it; when you ask a new question, the earlier answers fold. Under an answer, the speaker button reads it aloud in your device's own voice. The microphone button beside Ask lets you speak a question instead of typing it, in browsers that can turn speech into words; what that sends is on the [privacy page](/privacy/#ask-the-guide).
 
 It steps aside during a run, and on a phone it is not on the typing page, whose top holds the test's controls. To turn it off, go to Settings, then Look, and turn off Ask the guide button. What is sent when you ask is on the [privacy page](/privacy/#ask-the-guide).
 

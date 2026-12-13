@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 503: Answers that fold away (2026-12-13)
+
+- The owner, December 13: "Users should be able to collapse these questions/answers after they read them." In the help sheet's Guide tab each question is now a button (aria-expanded, a chevron at the right that turns) and its answer, read-aloud button and links sit in the part it folds. The newest answer is open; asking again, or pressing a common question, folds the earlier ones. A tab's conversation comes back on the next page with only its last answer open.
+- Nothing moves when an answer folds. On a phone the sheet keeps one height. On a computer the sheet is as tall as what it holds, so the scroll area keeps the height it has reached (help/panel.js, holdHeight). Only the chevron eases, on --t-fast and --ease; a height is not animated, and the Motion switch stills the chevron like everything else.
+- check-guide presses the questions and measures the sheet and the question box before and after.
 ## Release 502: The guide's pages on the library and reading (2026-12-13)
 
 The fifth release of the guide as a wiki (plans/guide-wiki.md, W5). The release number is a placeholder; the coordinating session renumbers at ship. No change to the account service.
