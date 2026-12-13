@@ -1,7 +1,7 @@
 ---
-release: 484
+release: 502
 date: 2026-12-13
-order: 512
+order: 530
 title: "The guide's pages on the library and reading"
 labels: [help]
 ---

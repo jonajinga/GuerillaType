@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 484: The guide's pages on the library and reading (2026-12-13)
+## Release 502: The guide's pages on the library and reading (2026-12-13)
 
 The fifth release of the guide as a wiki (plans/guide-wiki.md, W5). The release number is a placeholder; the coordinating session renumbers at ship. No change to the account service.
 
@@ -28,7 +28,7 @@ The fifth release of the guide as a wiki (plans/guide-wiki.md, W5). The release 
 - Found by the gates and corrected: an alias the train left beside the new ones, two links to addresses that had moved, the five new articles that information buttons open added to the kept ids, the shelves named in plain words where a row of short links crowded, and six questions the search missed given phrases of their own.
 - Calm: the whole guide on one page and A to Z are raised to their measured values under the coordinating session's standing approval of December 13, 2026 for W5 to W10.
 
-## Release 483: The guide's pages on practice, lessons, and games (2026-12-12)
+## Release 499: The guide's pages on practice, lessons, and games (2026-12-13)
 
 The fourth release of the guide as a wiki (plans/guide-wiki.md, W4). The release number is a placeholder; the coordinating session renumbers at ship. No change to the account service: the site can ship alone.
 
