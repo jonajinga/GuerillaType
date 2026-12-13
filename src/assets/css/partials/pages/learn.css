@@ -121,6 +121,7 @@ a.endurance__plan:focus-visible{outline:2px solid var(--focus);outline-offset:3p
    choices do not fit on one line, the choices drop under the name and
    share the row's width; a choice's words wrap rather than scroll, so
    none is cut at 320 px. */
+.dictation .glist__row[hidden]{display:none}
 :is(.dictation,.dispatcher) .glist__row:has(> .seg){flex-wrap:wrap;row-gap:var(--space-2)}
 :is(.dictation,.dispatcher) .glist__row > .seg{display:flex;overflow:visible}
 :is(.dictation,.dispatcher) .glist__row > .seg > .seg__opt{flex:1 1 auto;min-width:var(--tap-target);white-space:normal;text-align:center}
