@@ -134,8 +134,8 @@ export default {
     { title: "Finding a text", articles: [
       {
         slug: "todays-picks", title: "Today's picks",
-        summary: "What the Today page picks each day, the On this day row, and the daily text of 50 words.",
-        asks: ["book of the day", "passage of the day", "what is on the today page", "daily text", "same for everyone today", "on this day speech", "when do today's picks change"],
+        summary: "The picks the Today page makes each day, how a date or an author's birthday shapes them, your day's marks, and the daily text.",
+        asks: ["what is on the today page", "daily text", "same for everyone today", "speech given on this day", "when do today's picks change", "start the next pick", "share today", "reason for a pick", "author born on this day"],
         covers: ["page:/today/"],
         also: ["shelves", "how-long-a-text-takes", "library", "quote-test"],
         open: [{ label: "Open Today", href: "/today/" }],
