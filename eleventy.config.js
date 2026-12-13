@@ -271,6 +271,8 @@ const CSS_ORDER = [
   "pages/analytics.css",
   "pages/community-stats.css",
   "pages/leaderboards.css",
+  /* /leaderboards/service/: the Service board's own layout (December 2026). */
+  "pages/service-board.css",
   /* The pop-up buttons (release 202), used only on the boards and Ranked
      runs: out of global.css, which was over its 44 KB once 201 to 210
      came together (November 29, 2026). */

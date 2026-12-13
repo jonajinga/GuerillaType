@@ -14,7 +14,7 @@
    disc, the handle with accuracy under it, and the speed; the other
    columns are in the row's sheet. Figures are in Inter with tabular
    figures (P6). */
-.lb{--page-col:60rem;max-width:var(--page-col);margin:0 auto var(--space-8);font-family:var(--font-sans)}
+.lb{--page-col:66rem;max-width:var(--page-col);margin:0 auto var(--space-8);font-family:var(--font-sans)}
 .lb__title{margin-bottom:var(--space-3)}
 .lb__status{margin:var(--space-4) 0 0;max-width:none;font-size:var(--fs-300);color:var(--fg-1)}
 /* The games' and the endless boards: while the board loads, the line
@@ -125,7 +125,7 @@
 
 /* The Ranked runs page (/ranked/, src/ranked.njk): the section pages'
    column, and a grouped list whose row is the run, a link. */
-.ranked{--page-col:34rem;width:100%;max-width:var(--page-col);margin-inline:auto;font-family:var(--font-sans)}
+.ranked{--page-col:66rem;width:100%;max-width:var(--page-col);margin-inline:auto;font-family:var(--font-sans)}
 .ranked__run,.ranked__run:hover,.ranked__run:visited{color:inherit;text-decoration:none}
 
 /* The weekly hour (/weekly-hour/, src/weekly-hour.njk; release 63): the
@@ -256,18 +256,10 @@
 /* ── Ranked runs, release 202 (src/ranked.njk) ────────────────────
    Your standing, three cards, one grouped list of choices, one large
    button. */
-.rk-standing{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);margin:0;font-variant-numeric:tabular-nums}
-.rk-standing[hidden],.rk-standing > [hidden]{display:none}
 /* Signed in, its room is kept, unseen, from the first frame until the
    account service has answered (ranked-boot.js sets data-painted), so the
    rows under it do not move down when it arrives (release 435; audit of
    December 11, 2026, F8). */
-html[data-signed-in] .rk-standing[hidden]:not([data-painted]){display:grid;visibility:hidden}
-html[data-signed-in] .rk-standing:not([data-painted]) > [hidden]{display:flex}
-.rk-standing dd{min-height:1.2em}
-.rk-standing > div{display:flex;flex-direction:column-reverse;min-width:0}
-.rk-standing dd{margin:0;font-size:var(--fs-500);font-weight:var(--fw-bold);line-height:1.2;letter-spacing:-.02em;overflow-wrap:anywhere}
-.rk-standing dt{font-size:var(--fs-150);color:var(--fg-2);overflow-wrap:anywhere}
 /* A card per run (release 275, the owner's design of December 1, 2026):
    one column on a phone, two from 640 px, three from 1024. Every line
    wraps; none is kept to one line or cut. The run that needs you today
@@ -289,7 +281,6 @@ html[data-signed-in] .rk-standing:not([data-painted]) > [hidden]{display:flex}
 .lb-section__title{margin:0 0 var(--space-2);max-width:none;font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold);line-height:1.25;letter-spacing:-.01em}
 
 /* Where you stand. */
-.lb-stand{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--space-3) var(--space-5);margin:0 0 var(--space-5);padding:var(--space-4);border-radius:calc(var(--radius) * 1.5);background:var(--bg-1)}
 .lb-stand[hidden],.lb-stand__main[hidden]{display:none}
 /* Signed in, Your place keeps its room, unseen, from the first frame
    until the board has been asked for (leaderboards-boot.js sets
@@ -300,15 +291,7 @@ html[data-signed-in] .lb-stand[hidden]:not([data-painted]){display:flex;visibili
 html[data-signed-in] .lb-stand:not([data-painted]) .lb-stand__main[hidden]{display:flex}
 .lb-stand__place{min-height:1.25em}
 .lb-stand__gap{min-height:1lh}
-.lb-stand__main{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-1);flex:1 1 18rem;min-width:0}
-.lb-stand__title{margin:0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-2)}
-.lb-stand__place{margin:0;max-width:none;font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.25;letter-spacing:-.015em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.lb-stand__gap{margin:0;max-width:none;font-size:var(--fs-300);color:var(--fg-1);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .lb-stand__gap[hidden]{display:none}
-.lb-stand__go{margin-top:var(--space-2);min-height:48px;font-weight:var(--fw-semibold)}
-.lb-stand__side{display:flex;flex-direction:column;gap:var(--space-1);flex:0 1 16rem;min-width:0}
-.lb-stand .lb__reset{flex:none;font-size:var(--fs-300);color:var(--fg-1)}
-.lb-stand__last{margin:0;max-width:none;font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .lb-stand__last[hidden]{display:none}
 
 /* Your boards: up to four cards, one column on a phone, two from 640 px,
@@ -423,36 +406,110 @@ html[data-signed-in] .lb-stand:not([data-painted]) .lb-stand__main[hidden]{displ
 .lb-find .lb__controls{margin:0}
 .lb-find .lb__pop{align-self:flex-start;max-width:100%}
 
-/* Ranked runs (release 275): the runs grouped by when their boards
-   start again, each group's title with how long is left; a run is one
-   row, which is its button, with its name, one line and its goal. */
-.rk-group{margin:0}
-.rk-group__title{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--space-2);margin:0 0 var(--space-2);max-width:none;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0)}
-.rk-group__reset{font-weight:var(--fw-regular);color:var(--fg-2);font-variant-numeric:tabular-nums}
-.rk-group__reset::before{content:"\00B7";margin-right:var(--space-2)}
-.rk-group__reset[hidden]{display:none}
-.rk-list{display:flex;flex-direction:column;margin:0;padding:0;border-radius:calc(var(--radius) * 1.5);background:var(--bg-1);list-style:none}
-.rk-row{margin:0;min-width:0}
-.rk-row + .rk-row{border-top:1px solid var(--sep)}
-.rk-row.is-needed{box-shadow:inset 3px 0 0 var(--fg-0)}
-.rk-row__go{display:flex;align-items:center;gap:var(--space-3);min-height:56px;padding:var(--space-2) var(--space-3) var(--space-2) var(--space-4);color:var(--fg-0);text-decoration:none}
-.rk-row__go:visited{color:var(--fg-0)}
-@media (hover:hover){.rk-row__go:hover{background:var(--bg-2);border-radius:calc(var(--radius) * 1.5)}}
-.rk-row__go:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
-.rk-row__go > .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
-.rk-row__text{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}
-.rk-row__name{font-weight:var(--fw-semibold);overflow-wrap:anywhere}
-.rk-row__line{font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-/* Signed in, a row keeps the room of its line under the name, unseen
-   until there is one, so the rows do not grow when your bests and
-   places arrive
-   (release 435; audit of December 11, 2026, F8). */
-html[data-signed-in] .rk-row__line[hidden]{display:block;visibility:hidden}
-html[data-signed-in] .rk-row__line:empty::before{content:"\00a0"}
-.rk-row__goal[hidden]{display:none}
-.rk-row__goal{flex:0 1 auto;max-width:50%;font-size:var(--fs-300);font-weight:var(--fw-semibold);text-align:right;overflow-wrap:anywhere}
-.rk-row--choice .rk-choice{margin:0;padding:var(--space-2) var(--space-2) 0}
-.rk-row--choice .rk-choice .glist__rows{background:var(--bg-0)}
+/* ── Release 509: the owner's design of December 1, 2026, as drawn ──
+   Your place is a dark card with the place in large figures and one
+   button; the reset is a card beside it. The filters are on the page,
+   each with its name over it. The board is a card: its caption on the
+   page, a tinted header, your row marked on its edge. On a phone each
+   row is a card of its own, with accuracy and the day under the name.
+   The site's own inks: the dark card is the text color, so it turns
+   with the theme. */
+.lb__how.info-btn{width:auto;padding:0 var(--space-4);border:1px solid var(--fg-0);border-radius:999px;color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);white-space:nowrap}
+@media (max-width:479.98px){.lb__title:has(.lb__how){grid-template-columns:minmax(0,1fr)}.lb__title:has(.lb__how) .page-title__actions{grid-column:1;justify-self:start}}
+.lb-stand{display:flex;flex-wrap:wrap;align-items:stretch;gap:var(--space-4);margin:0 0 var(--space-5)}
+.lb-stand__main{--card-dim:color-mix(in srgb, var(--bg-0) 76%, var(--fg-0));display:flex;flex-flow:row wrap;align-items:center;gap:var(--space-4) var(--space-5);flex:2 1 26rem;min-width:0;padding:var(--space-5);border-radius:calc(var(--radius) * 1.5);background:var(--fg-0);color:var(--bg-0)}
+.lb-stand__text{display:flex;flex-direction:column;gap:var(--space-1);flex:1 1 16rem;min-width:0}
+.lb-stand__title{margin:0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-regular);line-height:1.35;color:var(--card-dim);overflow-wrap:anywhere}
+.lb-stand__place{margin:0;max-width:none;font-size:clamp(2.75rem, 2rem + 2.6vw, 4rem);font-weight:var(--fw-bold);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lb-stand__of{font-size:.44em;font-weight:var(--fw-semibold);letter-spacing:-.01em;color:var(--card-dim)}
+.lb-stand__gap{margin:0;max-width:none;font-size:var(--fs-400);line-height:1.4;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lb-stand__act{display:flex;flex-direction:column;gap:var(--space-2);flex:0 1 auto;min-width:0;margin-left:auto}
+.lb-stand__go.btn{min-height:48px;padding-inline:var(--space-5);border-color:var(--bg-0);background:var(--bg-0);color:var(--fg-0);font-size:var(--fs-400);font-weight:var(--fw-bold)}
+@media (hover:hover){.lb-stand__go.btn:hover{border-color:var(--bg-2);background:var(--bg-2);color:var(--fg-0)}}
+.lb-stand__go.btn:focus-visible{outline:2px solid var(--bg-0);outline-offset:2px}
+.lb-stand__note{margin:0;max-width:none;font-size:var(--fs-200);text-align:center;color:var(--card-dim)}
+.lb-stand__side{display:flex;flex-direction:column;justify-content:center;gap:var(--space-1);flex:1 1 14rem;min-width:0;padding:var(--space-4) var(--space-5);border:1px solid var(--bg-3);border-radius:calc(var(--radius) * 1.5);background:var(--bg-0)}
+.lb-stand__when{margin:0;max-width:none;font-size:var(--fs-300);color:var(--fg-2)}
+.lb-stand__when[hidden]{display:none}
+.lb-stand .lb__reset{flex:none;margin:0;max-width:none;font-family:var(--font-mono);font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.2;color:var(--fg-0);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lb-stand .lb__reset::before{content:none}
+.lb-stand__last{margin:0;max-width:none;font-size:var(--fs-300);line-height:1.4;color:var(--fg-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media (max-width:639.98px){
+  .lb-stand__main{padding:var(--space-4)}
+  .lb-stand__act{flex:1 1 100%;margin-left:0}
+}
+/* The filters, on the page. */
+.lb__tabs-bar{align-items:flex-end;gap:var(--space-3)}
+.lb-filter{display:flex;flex-direction:column;gap:4px;min-width:0}
+.lb-filter[hidden],.lb-filter--period:has(> .lb-tabs[hidden]){display:none}
+.lb-filter__label{font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
+.lb-filter .pop{border:1px solid var(--bg-3);background:var(--bg-0)}
+@media (hover:hover){.lb-filter .pop:hover{background:var(--bg-1)}}
+@media (max-width:767.98px){
+  .lb-filter--wide{display:none}
+  .lb-filter__label{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .lb__tabs-bar{gap:var(--space-2)}
+  .lb-filter .pop{border-color:var(--fg-0);border-radius:999px}
+  .lb__tabs-bar .lb__filters-open{margin-left:0;padding-inline:.7rem;border-radius:999px}
+  .lb-filter .pop{padding:0 .7rem}
+}
+/* The board, a card. */
+.lb__card{border:1px solid var(--bg-3);border-radius:calc(var(--radius) * 1.5);background:var(--bg-0)}
+.lb__caption{caption-side:top;padding:var(--space-3) var(--space-4);text-align:left;font-size:var(--fs-300);line-height:1.4;color:var(--fg-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lb-grid thead th{background:var(--bg-2);border-bottom:0;color:var(--fg-1);font-weight:var(--fw-semibold)}
+.lb__card .lb__table .lb__rank{padding-left:var(--space-4)}
+.lb__card .lb__table tr > :last-child{padding-right:var(--space-4)}
+.lb__card .lb__table tbody tr:last-child > *{border-bottom:0}
+.lb-grid tr.is-me > :first-child{box-shadow:inset 5px 0 0 var(--fg-0)}
+.lb__target{font-size:var(--fs-200);color:var(--fg-2)}
+.lb__target::before{content:"\00B7";margin:0 .4em}
+.lb__detail,.lb__press{display:none}
+@media (max-width:639.98px){
+  .lb__card{border:0;border-radius:0;background:none}
+  .lb__caption{padding:0 0 var(--space-1)}
+  .lb-grid{border-collapse:separate;border-spacing:0 8px}
+  .lb-grid thead{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .lb-grid .lb__acc{display:none}
+  .lb-grid tbody td,.lb-grid tbody th,.lb__card .lb__table tbody tr:last-child > *{border-block:1px solid var(--bg-3);background:var(--bg-0)}
+  .lb-grid tbody tr > :first-child{border-left:1px solid var(--bg-3);border-radius:var(--radius) 0 0 var(--radius)}
+  .lb-grid tbody tr > td.lb__act,.lb__fold td{border-right:1px solid var(--bg-3);border-radius:0 var(--radius) var(--radius) 0}
+  .lb__fold td{border-radius:var(--radius)}
+  .lb-grid tbody tr.is-me > *{border-color:var(--fg-0);background:var(--bg-2)}
+  .lb__card .lb__table .lb__rank{padding-left:var(--space-3)}
+  .lb__card .lb__table tr > :last-child{padding-right:var(--space-3)}
+  .lb-grid td.lb__wpm{font-family:var(--font-mono)}
+  .lb__detail{display:block;margin-left:calc(2rem + .6rem);font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2)}
+}
+@media (max-width:479.98px){
+  .lb-grid tbody tr > td.lb__wpm{border-right:1px solid var(--bg-3);border-radius:0 var(--radius) var(--radius) 0}
+  .lb-grid tbody tr.is-me > td.lb__wpm{border-color:var(--fg-0)}
+  .lb__press:not([hidden]){display:block;margin:var(--space-2) 0 0;max-width:none;font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
+}
+
+/* Ranked runs (release 508, the owner's design of December 1, 2026):
+   a card for each run, three across on a computer and one under another
+   on a phone. A card has its name and its reset, what the run is, your
+   best and your place, what the next place takes, and two buttons. The
+   run that needs you today has a heavier border. Nothing is kept to one
+   line by force or cut. */
+.rk-intro{margin:0;max-width:46rem;font-size:var(--fs-400);line-height:1.5;color:var(--fg-0)}
+.rk-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,18.5rem),1fr));gap:var(--space-4);margin:0;padding:0;list-style:none}
+.rk-card{display:flex;flex-direction:column;gap:var(--space-3);min-width:0;margin:0;padding:var(--space-5);border:1px solid var(--bg-3);border-radius:calc(var(--radius) * 1.5);background:var(--bg-0)}
+.rk-card.is-needed{border:2px solid var(--fg-0);padding:calc(var(--space-5) - 1px)}
+.rk-card__head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-1) var(--space-3)}
+.rk-card__title{margin:0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-bold);line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}
+.rk-card__reset{margin:0;max-width:none;font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
+.rk-card__reset[hidden],.rk-card__next[hidden]{display:none}
+.rk-card__what{margin:0;max-width:none;font-size:var(--fs-300);line-height:1.4;color:var(--fg-1)}
+.rk-card__figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);margin:0;padding:var(--space-3) 0;border-block:1px solid var(--sep)}
+.rk-card__figs > div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rk-card__figs dt{font-size:var(--fs-200);color:var(--fg-2)}
+.rk-card__figs dd{margin:0;font-family:var(--font-mono);font-size:var(--fs-400);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rk-card__next{margin:0;max-width:none;font-size:var(--fs-300);line-height:1.4;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rk-card__acts{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:auto}
+.rk-card__acts .btn{min-height:48px;font-weight:var(--fw-semibold)}
+.rk-card .rk-choice{margin:0}
+.rk-foot{margin:0;max-width:none;font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
 
 /* Service, the effort board (release 311; src/leaderboards-service.njk):
    room between your week, the board and the rules. */

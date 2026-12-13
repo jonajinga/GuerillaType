@@ -5,7 +5,7 @@ import { recordTime } from "../src/lb/time-skill.js";
 import { recordSeason } from "../src/lb/honors.js";
 import {
   ACC_FLOOR, MILESTONE_COINS, MILESTONE_POINTS, MILESTONES_A_WEEK, WEEK_COIN_CAP,
-  breakdownText, cleanPost, milestoneLine, milestonesOf, nextMilestone, pointsOf, seasonOfWeek, shiftWeek, weekOf, weekStart,
+  breakdownText, cleanPost, dayEnd, dayOf, isDayKey, milestoneLine, milestonesOf, nextMilestone, pointsOf, seasonOfWeek, shiftWeek, weekOf, weekStart,
 } from "../../../src/assets/js/engine/service.js";
 import { activeClock, activeMsOfLog, readLog, EVEN_KEYS, GAP_CAP_MS } from "../../../src/assets/js/engine/active-time.js";
 import { periodOf } from "../../../src/assets/js/engine/ranked.js";
@@ -125,13 +125,14 @@ describe("weeks and milestones", () => {
 });
 
 describe("POST /service/run and the board", () => {
-  it("counts a run's points by its own rules, by week, season and all time", async () => {
+  it("counts a run's points by its own rules, by day, week, season and all time", async () => {
     const a = await signIn();
     const r = await send(a, post(60_000, 98, 300_000));
     expect(r.status).toBe(200);
     expect(r.out).toMatchObject({ ok: true, points: 58, week: weekOf(Date.now()), weekPoints: 58 });
     const week = weekOf(Date.now());
     expect(await rows(a)).toEqual(expect.arrayContaining([
+      { period: dayOf(Date.now()), pts: 58, ms: 60_000, runs: 1 },
       { period: week, pts: 58, ms: 60_000, runs: 1 },
       { period: seasonOfWeek(week), pts: 58, ms: 60_000, runs: 1 },
       { period: "all", pts: 58, ms: 60_000, runs: 1 },
@@ -178,6 +179,7 @@ describe("POST /service/run and the board", () => {
     expect((await board("all")).out.entries.length).toBe(2);
     expect((await board("last")).out.entries.length).toBe(0);
     expect((await board("month")).status).toBe(400);
+    expect((await board("month")).out.message).toBe("Service shows today, this week, last week or all time.");
     /* Post my runs to the boards off: off the board, still counted for the coins. */
     await env.DB.prepare("INSERT INTO opt_outs (user_id, what, at) VALUES (?, 'boards', ?)").bind(b.u.id, iso(Date.now())).run();
     expect((await board("week")).out.entries.map((e: any) => e.handle)).toEqual([a.u.handle]);
@@ -204,11 +206,71 @@ describe("POST /service/run and the board", () => {
     expect(periods).toContain("all");
   });
 
+  it("the day's board: a run counts in the day and the week, and it resets at the next 00:00 UTC", async () => {
+    const a = await signIn(), b = await signIn();
+    await send(a, post(60_000, 100, 300_000));
+    await send(b, post(120_000, 100, 300_000));
+    const now = Date.now();
+    const d = await board("day", a.h);
+    expect(d.status).toBe(200);
+    expect(d.out).toMatchObject({ window: "day", period: dayOf(now), total: 2 });
+    expect(d.out.entries.map((e: any) => [e.rank, e.handle, e.points])).toEqual([[1, b.u.handle, 120], [2, a.u.handle, 60]]);
+    expect(Date.parse(d.out.resetsAt)).toBe(dayEnd(dayOf(now)));
+    expect(Date.parse(d.out.resetsAt)).toBeGreaterThan(now);
+    expect(Date.parse(d.out.resetsAt) % 86_400_000).toBe(0);
+    expect(d.out.me).toEqual({ rank: 2, points: 60, ms: 60_000 });
+    expect(d.out.mine).toEqual({ points: 60, ms: 60_000, runs: 1, milestones: null });
+    expect((await board("week", a.h)).out.mine).toMatchObject({ points: 60, milestones: 0 });
+    /* Public, with no cookie: no me, no mine. */
+    const anon = await board("day");
+    expect(anon.out.me).toBeUndefined();
+    expect(anon.out.entries.length).toBe(2);
+    expect(isDayKey(dayOf(now)) && !isDayKey("2026-02-30") && !isDayKey("2026-W49")).toBe(true);
+  });
+
+  it("a run from yesterday lands on yesterday's day, and the week's", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    /* Midday, so a run ended 30 hours ago is two calendar days back at most. */
+    vi.setSystemTime(Date.UTC(2026, 11, 9, 12));
+    try {
+      const a = await signIn();
+      const ago = 20 * 3600_000;
+      expect((await send(a, post(60_000, 100, ago))).out.ok).toBe(true);
+      const yesterday = dayOf(Date.now() - ago);
+      expect(yesterday).toBe("2026-12-08");
+      const keys = (await rows(a)).map((x: any) => x.period);
+      expect(keys).toContain("2026-12-08");
+      expect(keys).not.toContain("2026-12-09");
+      expect((await board("day", a.h)).out.entries.length).toBe(0);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("the sweep keeps today and yesterday, drops older days, and leaves weeks, seasons and all time as they were", async () => {
+    const a = await signIn();
+    const now = Date.now();
+    await recordService(env, a.u.id, post(60_000, 100), now);
+    const ins = env.DB.prepare("INSERT INTO service_points (period, user_id, pts, ms, runs, at) VALUES (?, ?, 5, 5000, 1, ?)");
+    const days = [dayOf(now - 86_400_000), dayOf(now - 2 * 86_400_000), dayOf(now - 9 * 86_400_000)];
+    await env.DB.batch(days.map((k) => ins.bind(k, a.u.id, iso(now))));
+    await sweepService(env, now);
+    const keys = (await rows(a)).map((x: any) => x.period);
+    expect(keys).toContain(dayOf(now));
+    expect(keys).toContain(days[0]);
+    expect(keys).not.toContain(days[1]);
+    expect(keys).not.toContain(days[2]);
+    expect(keys).toContain(weekOf(now));
+    expect(keys).toContain(seasonOfWeek(weekOf(now)));
+    expect(keys).toContain("all");
+    /* A week or a season key is never taken for a day, nor a day for them. */
+    expect(isDayKey(weekOf(now))).toBe(false);
+    expect(isDayKey(seasonOfWeek(weekOf(now)))).toBe(false);
+  });
+
   it("Remove my entries takes Service's rows with it", async () => {
     const a = await signIn();
     await putEntry(a.u.id, "time-15", "all", 50, iso(Date.now() - 60_000));
     await send(a, post(60_000));
-    expect((await rows(a)).length).toBe(3);
+    expect((await rows(a)).length).toBe(4);
     expect((await call("DELETE", "/lb/me", a.h)).status).toBeLessThan(300);
     expect((await rows(a)).length).toBe(0);
   });

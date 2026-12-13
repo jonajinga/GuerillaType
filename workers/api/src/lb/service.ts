@@ -5,7 +5,7 @@ import { NO_STORE, boardHeaders, cleanPicture, limitClient, limitUser, readJsonO
 import { ensureDefaults, notOptedOut } from "../social/defaults.js";
 import {
   MILESTONE_POINTS, MILESTONES_A_WEEK, SERVICE_BOARD, SERVICE_WINDOWS,
-  cleanPost, milestonesOf, parseServiceId, postPoints, seasonOfWeek, shiftWeek, weekEnd, weekOf,
+  cleanPost, dayEnd, dayOf, milestonesOf, parseServiceId, postPoints, seasonOfWeek, shiftWeek, weekEnd, weekOf,
 } from "../../../../src/assets/js/engine/service.js";
 import type { Env } from "../env.js";
 
@@ -31,14 +31,16 @@ import type { Env } from "../env.js";
          passed.
      The service cannot see the keys themselves (nothing typed is sent),
      so within those limits a post is believed, as the browser's own
-     count is. It is kept for every account that sends one, by week, by
-     season and for all time; Post my runs to the boards off keeps a
+     count is. It is kept for every account that sends one, by day, by week,
+     by season and for all time; Post my runs to the boards off keeps a
      person off the board (lb/posting.ts), and the privacy page says so.
-   GET /service?window=week|last|all
+   GET /service?window=day|week|last|all
      The board: { board: "service", window, period, entries: [{ rank,
      handle, points, ms, public, pic }], total, now, resetsAt?, version,
      me?: { rank, points, ms } | null, mine?: { points, ms, runs,
-     milestones } }. Public and cached for a minute signed out; private
+     milestones } }. The day is the UTC day ("2026-12-13"), its board
+     resetting at the next 00:00 UTC; milestones are weekly, so null for
+     the day and all time. Public and cached for a minute signed out; private
      signed in, with the caller's own place and week. Only rows with a
      point on them, and nobody the caller blocked.
 
@@ -60,6 +62,7 @@ const CREATE = [
     PRIMARY KEY (period, user_id)
   ) WITHOUT ROWID`,
   `CREATE INDEX IF NOT EXISTS idx_service_points_user ON service_points(user_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_service_points_period ON service_points(period, pts)`,
   `CREATE TABLE IF NOT EXISTS service_clock (
     user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, until INTEGER NOT NULL
   ) WITHOUT ROWID`,
@@ -97,7 +100,7 @@ export async function recordService(env: Env, userId: string, body: unknown, now
   ).bind(userId, c.at, c.at - c.ms + SERVICE_SLACK_MS).run();
   if (!moved.meta.changes) return null;
   const week = weekOf(c.at);
-  const periods = [week, seasonOfWeek(week)!, "all"];
+  const periods = [dayOf(c.at), week, seasonOfWeek(week)!, "all"];
   const at = iso(nowMs);
   await env.DB.batch(periods.map((p) => env.DB.prepare(
     `INSERT INTO service_points (period, user_id, pts, ms, runs, at) VALUES (?, ?, ?, ?, ?, ?)
@@ -130,7 +133,7 @@ export async function deleteService(env: Env, userId: string): Promise<void> {
   }
 }
 
-/* The hourly sweep: the weeks before last week, the seasons before the
+/* The hourly sweep: the days before yesterday, the weeks before last week, the seasons before the
    last one (kept a season more, for its honors), and a clock a few days
    old (no post that late is taken). */
 export async function sweepService(env: Env, nowMs = Date.now()): Promise<void> {
@@ -139,7 +142,9 @@ export async function sweepService(env: Env, nowMs = Date.now()): Promise<void> 
   const season = seasonOfWeek(week)!;
   const [y, q] = [Number(season.slice(0, 4)), Number(season.slice(6))];
   const prev = q === 1 ? `${y - 1}-Q4` : `${y}-Q${q - 1}`;
+  const today = dayOf(nowMs), yesterday = dayOf(nowMs - DAY_MS);
   await env.DB.batch([
+    env.DB.prepare(`DELETE FROM service_points WHERE period GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND period NOT IN (?, ?)`).bind(today, yesterday),
     env.DB.prepare(`DELETE FROM service_points WHERE period GLOB '[0-9][0-9][0-9][0-9]-W[0-9][0-9]' AND period NOT IN (?, ?)`).bind(week, last),
     env.DB.prepare(`DELETE FROM service_points WHERE period GLOB '[0-9][0-9][0-9][0-9]-Q[1-4]' AND period NOT IN (?, ?)`).bind(season, prev),
     env.DB.prepare(`DELETE FROM service_clock WHERE until < ?`).bind(nowMs - 3 * DAY_MS),
@@ -200,6 +205,7 @@ const placed = `
 
 /* The period a window names, as it runs now. */
 export function periodFor(win: string, nowMs: number): string | null {
+  if (win === "day") return dayOf(nowMs);
   if (win === "week") return weekOf(nowMs);
   if (win === "last") return shiftWeek(weekOf(nowMs), -1);
   if (win === "all") return "all";
@@ -212,7 +218,7 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext): 
   const session = await authenticate(request, env, ctx);
   if (session) await limitUser(env, session.user.id); else await limitClient(env, request);
   const win = url.searchParams.get("window") || "week";
-  if (!(SERVICE_WINDOWS as readonly string[]).includes(win)) throw new HttpError(400, "bad_window", "Service shows this week, last week or all time.");
+  if (!(SERVICE_WINDOWS as readonly string[]).includes(win)) throw new HttpError(400, "bad_window", "Service shows today, this week, last week or all time.");
   const nowMs = Date.now();
   const period = periodFor(win, nowMs)!;
   await ensureService(env);
@@ -234,13 +240,13 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext): 
     total: top?.results?.[0]?.n ?? mine?.n ?? 0,
     now: iso(nowMs), version: 1,
   };
-  if (win !== "all") out.resetsAt = iso(win === "week" ? weekEnd(period)! : weekEnd(weekOf(nowMs))!);
+  if (win !== "all") out.resetsAt = iso(win === "day" ? dayEnd(period)! : win === "week" ? weekEnd(period)! : weekEnd(weekOf(nowMs))!);
   if (session) {
     out.me = mine ? { rank: mine.place, points: mine.pts, ms: mine.ms } : null;
     /* The caller's own row of the period, on the board or not (posting
        off), for the week's total and the next milestone. */
     const row = await env.DB.prepare(`SELECT pts, ms, runs FROM service_points WHERE period = ? AND user_id = ?`).bind(period, me).first<{ pts: number; ms: number; runs: number }>();
-    out.mine = { points: row?.pts ?? 0, ms: row?.ms ?? 0, runs: row?.runs ?? 0, milestones: win === "all" ? null : milestonesOf(row?.pts ?? 0) };
+    out.mine = { points: row?.pts ?? 0, ms: row?.ms ?? 0, runs: row?.runs ?? 0, milestones: win === "all" || win === "day" ? null : milestonesOf(row?.pts ?? 0) };
   }
   return json(out, request, env, { headers: boardHeaders(!!session) });
 }
