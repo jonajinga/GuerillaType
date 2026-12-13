@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 510: Weak keys for the keyboard in front of you (2026-12-13)
+
+Placeholder number, set at ship. The owner said yes, on December 13, 2026, to keeping weak keys and slow pairs apart by layout and by touch and keyboard.
+
+- Nothing new is stored. The profile already keeps a table of keys and pairs for each layout and each kind of input: the skill track (`skill.tracks`, engine/skill.js), which syncs with the profile. `engine/keys-by.js` reads one track as the two maps the rankers take (`scopedMaps`, `keyMaps`): presses and misses as kept, and a press's time as the track's ratio at its pace now.
+- The Coach (`gather`, engine/coach/summary.js) ranks weak keys and slow pairs from the track of the newest run's layout, input and script. A track under 800 presses (the level system's own provisional line) is not read, and the profile's whole table is, as before.
+- The drills on your weakest keys and pairs (practice-boot.js) build from the same maps for the layout chosen and the input in use.
+- Not changed: keys mixed up and keys paused before still read the whole profile, as does Stats.
+
 ## Release 509: Some days on Today are an author's day (2026-12-13)
 
 T6 of plans/todays-picks.md, themed days. The owner, December 13, 2026: build themed days now; friends who typed today waits; no row on the home page. The release number is a placeholder; the coordinating session renumbers it at ship.
@@ -127,6 +136,7 @@ The fourth release of the guide as a wiki (plans/guide-wiki.md, W4). The release
 - Ask the guide: 198 questions each find a passage of their article among the best five, with accounts. The index weighs 633 KB and its ceiling is now 700 KB; the 18 files of texts weigh 828 KB in all, the largest 68 KB. The check that a passage sits under its article's title reads a typeset apostrophe as a plain one.
 - /custom/ in an article and the lessons map is /texts/, where the page lives since the move on main.
 ## Release 498: Speed by quarter of a test (2026-12-13)
+## Release 482: Speed by quarter of a test (2026-12-13)
 
 Placeholder number, set at ship. Built on December 12 as the Coach's fourth release and brought up to the release train here; it was never merged under its first number.
 
