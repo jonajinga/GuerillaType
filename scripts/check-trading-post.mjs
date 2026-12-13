@@ -9,7 +9,7 @@
    post.test.ts.
 
    Node, always:
-     A. The rules: 5 listings, 24 hours, 1 to 10,000 coins, Everyone the
+     A. The rules: 10 listings, no wait for gear, 1 to 10,000 coins, Everyone the
         default; only catalog items tradable, the berets too; the one import keeps only
         Standard items and credits from the calendar, at the table's
         reward; a later credit only from the day before the import; a
@@ -64,7 +64,7 @@ const DASH = /[–—]/;
 
 console.log("\n## A. The rules");
 {
-  chk(T.LISTING_CAP === 10 && T.COOLDOWN_HOURS === 24 && T.OFFER_CAP === 10 && T.MAX_COINS === 10000 && T.DEFAULT_AUDIENCE === "everyone", "10 listings, 24 hours, 10 offers, 1 to 10,000 coins, Everyone the default");
+  chk(T.LISTING_CAP === 10 && T.COOLDOWN_HOURS === 0 && T.OFFER_CAP === 10 && T.MAX_COINS === 10000 && T.DEFAULT_AUDIENCE === "everyone", "10 listings, no wait for gear, 10 offers, 1 to 10,000 coins, Everyone the default");
   chk(["beret", "owner-beret", "head-beret", "Beret"].every((id) => !T.tradable(id)) && T.tradable("frame-rope") && T.tradable("head-beret-olive") && !T.tradable("nothing"), "a catalog item is tradable, the berets too; an id outside the catalog is not");
   chk(JSON.stringify(T.cleanTerms({ item: "neck-tags" })) === '{"item":"neck-tags"}' && JSON.stringify(T.cleanTerms({ coins: 30 })) === '{"coins":30}'
     && [{ coins: 0 }, { coins: 10001 }, { coins: 2.5 }, { item: "owner-beret" }, { item: "neck-tags", coins: 3 }, null].every((t) => T.cleanTerms(t) === null), "terms are one item or 1 to 10,000 coins, never both, never an item outside the catalog");
@@ -106,7 +106,7 @@ console.log("\n## A. The rules");
   "a trade's coins arrive in 3 days, said as Arrives in N days");
   chk(T.importAllowance(0) === 1000 && T.importAllowance(86400000 * 2.5) === 1500 && T.IMPORT_START_COINS === 1000 && T.IMPORT_DAY_COINS === 250, "a new account's import: 1,000 at first, 250 more each day");
   chk(T.numberText(14, 250) === "14 of 250" && T.numberText(null, 250) === "" && T.numberText(300, 250) === "", "a Unique item's number reads 14 of 250, and nothing without one");
-  chk(T.ready("2026-11-23T11:00:00Z", now) && !T.ready("2026-11-23T13:00:00Z", now) && T.cooldownText("2026-11-24T10:00:00Z", now) === "Just received. It can be traded in 22 hours.", "the cooldown, in hours");
+  chk(T.ready(new Date(now).toISOString(), now) && T.cooldownText(new Date(now).toISOString(), now) === "", "no wait: gear just received can be listed at once (the owner, December 13, 2026)");
   chk(T.dispatchText("offer", "Scout BrassKestrel482", "frame-rope") === "Scout BrassKestrel482 made an offer for your Rope frame."
     && T.dispatchText("counter", "Scout BrassKestrel482", "frame-rope") === "Scout BrassKestrel482 countered your offer for the Rope frame."
     && T.dispatchText("done", "", "frame-rope") === "Your trade with Someone for the Rope frame is done.", "the dispatches' words");
@@ -185,7 +185,7 @@ console.log("\n## C. The site's source");
   const sec = read("src/_includes/partials/guide/trading-post.md");
   chk(/^<h2 id="trading-post">Trades<\/h2>/.test(sec) && /\{% if site\.accounts\.enabled %\}\{% include "partials\/guide\/trading-post\.md" %\}\n\{% endif %\}/.test(read("src/guide.md")), "the guide's section, only with accounts");
   chk(new RegExp(`Coins you receive in a trade arrive ${T.HOLD_DAYS} days later`).test(sec) && /1,000 of those coins at first and 250 more/.test(sec), "the guide says when a trade's coins arrive, and how a new account's import arrives");
-  chk(/ever sold for money/.test(sec) && /friends only/.test(sec) && !/beret/i.test(sec) && /24 hours/.test(sec) && /5 listings/.test(sec) && !DASH.test(sec), "and it says how it works, with the rules' own numbers, without a dash");
+  chk(/ever sold for money/.test(sec) && /friends only/.test(sec) && !/beret/i.test(sec) && !/24 hours/.test(sec) && /10 listings/.test(sec) && !DASH.test(sec), "and it says how it works, with the rules' own numbers, without a dash");
   const priv = read("src/privacy.md");
   const para = (priv.match(/\*\*Trades\.\*\*[^\n]+/) || [""])[0];
   chk(para && priv.indexOf(para) > priv.indexOf('id="if-you-sign-in"') && priv.indexOf(para) < priv.indexOf("{% endif %}## Cookies") && /codename and rank/.test(para) && /once/.test(para) && /friends only/.test(para) && !DASH.test(para),
@@ -251,7 +251,7 @@ if (B && built && API) {
     ],
     mine: [], offersToMe: [], myOffers: [], trades: [],
   });
-  const viewOf = (s) => (s.started ? { started: true, cap: 10, offerCap: 10, cooldownHours: 24, coins: s.coins, holdDays: 3, arriving: s.arriving || [], carried: null, importedAt: s.imported, items: s.items, things: s.things || [], listings: s.listings, mine: s.mine, offersToMe: s.offersToMe, myOffers: s.myOffers, trades: s.trades, version: 1 } : { started: false, cap: 5, offerCap: 10, cooldownHours: 24, version: 1 });
+  const viewOf = (s) => (s.started ? { started: true, cap: 10, offerCap: 10, cooldownHours: 0, coins: s.coins, holdDays: 3, arriving: s.arriving || [], carried: null, importedAt: s.imported, items: s.items, things: s.things || [], listings: s.listings, mine: s.mine, offersToMe: s.offersToMe, myOffers: s.myOffers, trades: s.trades, version: 1 } : { started: false, cap: 5, offerCap: 10, cooldownHours: 24, version: 1 });
 
   async function open({ signedIn = true, width = 390, theme = "light", state = fresh(), url = "/you/trades/" } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: SHOTS ? 2 : 1, serviceWorkers: "block" });

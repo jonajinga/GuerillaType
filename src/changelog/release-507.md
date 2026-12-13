@@ -11,5 +11,5 @@ labels: [typing-test, lessons, compete, stats, profiles]
 - Better: On a wide screen, who you are stands in the middle of You's page, with its search just under it, over the lists it searches.
 - Better: A background you wear holds the whole top of You's page: your picture, your plate, your level, your ribbons, your coins, and your speed and streak.
 {% if site.accounts.enabled -%}
-- Better: You can have 10 listings open in Trades at once, up from 5, and the limits no longer stand under your listings.
+- Better: You can have 10 listings open in Trades at once, up from 5, and gear that just came to you can be listed at once.
 {% endif -%}

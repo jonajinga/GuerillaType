@@ -299,21 +299,14 @@ describe("ownership the service checks", () => {
     expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM trade_log").first<any>()).n).toBe(0);
   });
 
-  it("an item just received waits through its cooldown before it is listed or offered", async () => {
+  it("an item just received can be listed again at once (the owner, December 13, 2026)", async () => {
     const { a, b } = await traders();
     const lid = (await (await listIt(a, "frame-rope", { coins: 30 })).json<any>()).mine[0].id;
     await offer(b, lid, { coins: 30 });
-    const r = await listIt(b, "frame-rope", { coins: 50 });
-    expect(r.status).toBe(409);
-    const body = await r.json<any>();
-    expect(body.error).toBe("cooldown");
-    expect(Date.parse(body.readyAt) - Date.now()).toBeGreaterThan(COOLDOWN_MS - 60_000);
-    // A Depot purchase is received too.
-    await call("POST", "/trade/buy", a.h, { item: "neck-scarf" });
-    expect((await (await listIt(a, "neck-scarf", { coins: 5 })).json<any>()).error).toBe("cooldown");
-    // A day later it can go.
-    await env.DB.prepare("UPDATE trade_holdings SET got_at = ? WHERE user_id = ?").bind(new Date(Date.now() - COOLDOWN_MS - 1000).toISOString(), b.u.id).run();
     expect((await listIt(b, "frame-rope", { coins: 50 })).status).toBe(200);
+    // A Depot purchase can go at once too.
+    await call("POST", "/trade/buy", a.h, { item: "neck-scarf" });
+    expect((await listIt(a, "neck-scarf", { coins: 5 })).status).toBe(200);
   });
 
   it(`caps open listings at ${LISTING_CAP} a person`, async () => {
