@@ -3,7 +3,7 @@ release: 506
 date: 2026-12-13
 order: 534
 title: "The guide's pages on progress and rewards"
-labels: [help]
+labels: [help, compete]
 ---
 - New: Progress and rewards is written as short pages, one subject to a page, with pictures of the real site, charts, and flow charts.
 - New: XP and levels, ranks, service and the Service book, streaks, and your daily goal each have a page.
@@ -13,4 +13,7 @@ labels: [help]
 - New: Achievements, achievement families, and ribbons and medals each have a page.
 {% if site.accounts.enabled -%}
 - New: Trades, achievements together, and season honors each have a page.
+{% endif -%}
+{% if site.accounts.enabled -%}
+- Fixed: The button to today's duel sits in the middle of the results card, under the daily board's line.
 {% endif -%}
