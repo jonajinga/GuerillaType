@@ -85,7 +85,7 @@ For each capability: what the library does, what we have, what it would give us,
 - **It would give us:** a distinct picture for every guest, every new account and every opponent the site makes up, from the first visit: 480 from the free parts (6 characters, 10 faces, 8 colors). Boards, races and chat stop looking like one person.
 - **It takes:** one small module beside `util/default-picture.js`, the same pick in the account service, and a gate that pins a list of seeds to their pictures. One release.
 - **Could go wrong:** people who never chose a picture see theirs change once. Few accounts exist. The seed must use only free parts, never an item that is sold or earned.
-- **Fits the rules:** yes. Nothing is bought; every character keeps ink and paper; a person can still choose, or choose none.
+- **Fits the rules:** yes. Nothing is bought; a seeded picture is drawn in the theme's ink and paper; a person can still choose, or choose none.
 
 ### 2.2 A drawing as data
 
@@ -107,10 +107,11 @@ For each capability: what the library does, what we have, what it would give us,
 
 - **The library:** each color group is a list of colors, solid or a gradient; a group may be told never to match another, or to keep a set contrast from it. It knows nothing of light and dark themes.
 - **We have:** tokens, three tones made from a base, a rim light for dark things, and gates that measure 3:1 on both grounds.
-- **It would give us:** the owner's decision of December 1 built: a person colors a part (a bandana, a hat's cloth, a rug) from a palette. Each color is checked against both themes when the palette is made, and the rim light is added by rule where a color is dark.
-- **It takes:** color roles in the definition (2.2), a palette in the tokens, a control on the picture page and in Your room. One or two releases.
-- **Could go wrong:** a free color picker lets a person choose a color that cannot be read. A palette cannot.
-- **Fits the rules:** yes, if the mascot and every character keep ink and paper, the beret keeps its red and gold, and each color offered is measured in both themes.
+- **It would give us:** the owner's rule of December 1 built: a person gives a part of their avatar or a room item (a head's ink and paper, a bandana, a hat's cloth, a rug) any color they choose.
+- **How the rule is kept:** the chosen color is never refused and never changed. The engine measures it against both themes' grounds and against the parts beside it, and where it falls under 3:1 it adds what the art standard already uses: the rim light inside the outline on a dark ground, the family's outline on a light one. So any color reads in both themes because of how it is drawn, not because of what may be picked. Measured swatches sit beside the picker as a quick start.
+- **It takes:** color roles in the definition (2.2), the guard in the engine, a color control with swatches on the picture page and in Your room, and a check in the art gate that runs the guard over a wide sample of colors on four grounds. Two releases.
+- **Could go wrong:** two parts given nearly the same color run together, so the guard must compare neighbors as well as grounds. A face in two close colors loses its features; the guard draws the features' line in the theme's ink there.
+- **Fits the rules:** yes. The mark and the mascot keep ink and paper and their named colors, the beret keeps its red and gold, and an avatar's default stays the theme's ink and paper.
 
 ### 2.5 Drawing on the server, as SVG and as PNG
 
@@ -172,7 +173,7 @@ Effort is in releases of the usual size. Each option includes the ones before it
 |---|---|---|---|---|
 | **A. Nothing** | The art stays as it is. | 0 | Nothing. | Gear stays private; each new kind of art adds a script and a gate. |
 | **B. The ideas, in place** | A seeded picture for everyone; what is worn shown to others; a spoken name for a whole look; a gate that pins pictures. No new format. | 4 to 5 | New people look different from one another. Gear is seen. | Low. The four kits and the heavy modules stay, so the service still cannot draw an item it has not been given. |
-| **C. One engine, drawings as data** (recommended) | B, then: one definition format written by the scripts we have, one renderer, a picture from an address, color by part, badges for achievements, one art gate. | 12 to 15, in phases | All of B; pictures on profile links; colors of their own; a badge for each achievement. | Medium. The format must stay small. Pinned pictures prove nothing changed when the engine is swapped. |
+| **C. One engine, drawings as data** (recommended) | B, then: one definition format written by the scripts we have, one renderer, a picture from an address, any color by part, badges for achievements, one art gate. | 13 to 16, in phases | All of B; pictures on profile links; colors of their own; a badge for each achievement. | Medium. The format must stay small. Pinned pictures prove nothing changed when the engine is swapped. |
 | **D. A full rebuild** | Every drawing made again in a new format by a new tool, kits retired. | 25 or more | Nothing beyond C, and months of art re-approved from boards. | High: the approved family is put at risk for no gain a visitor sees. |
 | **E. Use the library itself** | Its engine and some of its styles in place of ours. | 2 to 3 | Pictures in a style that is not ours, the same in both themes. | Breaks the art standard (original, one family, right in both themes); some styles require credit wherever shown; none knows items. Not recommended in any form. |
 
@@ -187,7 +188,7 @@ Each with the recommendation and its reason.
 3. **The seeded picture: how much varies.** Recommended: the character, the face and the bandana color, from the handle with an account and from the profile's id without one, for everyone who has not chosen. Eight bandanas on one face do not tell people apart; 480 pictures do. The mark stays the gorilla everywhere the site speaks for itself.
 4. **A picture at an address.** Recommended: yes, as SVG, following the public-profile switch, named on the privacy page. It is cheap to serve and it is where the service checks ownership.
 5. **A PNG of a person for link previews.** Recommended: wait. Drawing a PNG for each request is more work than the hosting allows a request today. When that changes, or if the owner prefers, draw it once when a look is saved and keep it.
-6. **Colors.** Recommended: a palette for each part, every color measured in both themes when the palette is made, and no free color picker. It keeps the owner's rule that every color offered reads in both themes without asking a person to judge contrast.
+6. **Colors: how to keep the rule of December 1.** The rule stands: an avatar and a room item may take any color a person chooses, and every color must read in both themes. The choice is how. (a) A free picker with a guard: any color is kept as chosen, and the engine adds a rim light or an outline where it would not read (section 2.4). (b) Measured palettes only. (c) Both: swatches for a quick start, and the picker beside them, under the same guard. Recommended: (c). It is the only one that gives any color and keeps every color legible, and the guard is the rim light the standard already has. What it changes against palettes alone: one more release for the guard and its gate, the look's record carries colors as hex values, and the service checks only that each is a color. If the owner would rather start smaller, (b) ships first and (c) follows without a change of format.
 7. **A badge for every achievement.** Recommended: yes, generated from the family's shape, the tier and a symbol, after a design board. 541 achievements with one shared mark is the widest gap between what is earned and what is shown.
 8. **Drawings from outside.** Recommended: no. The format serves the owner's desk and partners' keyboards. Every drawing stays original and approved from a board.
 9. **The library's code or styles.** Recommended: neither. Ideas only, every line written fresh, as the rules already ask of other typing sites.
@@ -204,7 +205,7 @@ Each phase is safe to stop after. Numbers are set at ship.
 | 3. Gear in lists | Small drawings and a budget for each size; shared shapes in a list; gear on boards, in races and in chat at 32 px and up. | 1 to 2 | Yes | `typing-perf`, `calm` for the pages, the art gate's budgets |
 | 4. The format | The schema; the art scripts write definitions; one renderer under pictures, worn gear and portraits. The pinned hashes of phase 0 must not change. | 2 to 3 | No | The art gate; `depot`, `depot-fit`, `shop-art`, `keyboards` |
 | 5. A picture at an address | The route in the account service, cached by the look; "Save my picture" on the picture page. | 1 to 2 | Yes | `public-profile`, `share-page`, the privacy page's gate |
-| 6. Colors | Color roles in the definitions that take them; the palette; the controls. | 1 to 2 | Yes | The art gate's contrast on four grounds; `theme-grid` |
+| 6. Colors | Color roles in the definitions that take them; the guard that keeps any color legible; the picker and its swatches. | 2 | Yes | The art gate's contrast on four grounds; `theme-grid` |
 | 7. Honors and badges | Ribbons, medals and ranks as definitions; a badge for each achievement, after its board. | 2 | Yes | `ribbons`, `ranks`, `one-insignia`, the art gate |
 | 8. The room and keyboards | Room things and keyboards as kinds of definition; the keyboard schema folded in, partners' definitions unchanged. | 2 | No | `quarters`, `quarters-items`, `keyboards`, `pets` |
 | Later | A PNG of a person on profile links and share cards with what is worn, when decision 5 allows. | 1 | Yes | `og-images`, `share-page` |
@@ -212,8 +213,8 @@ Each phase is safe to stop after. Numbers are set at ship.
 ### What each phase must keep true
 
 - Free for everyone: nothing in any phase is bought with anything but GuerillaCoin, and a seeded picture uses only free parts.
-- The mark, the mascot and every character keep ink and paper; only the named colors keep their color.
-- Every color offered reads in both themes, measured.
+- The mark and the mascot keep ink and paper; only the named colors keep their color. An avatar starts in the theme's ink and paper and may take any color its person chooses.
+- Every color a person can choose reads in both themes, by the guard, measured in the gate.
 - Text is never cut off: a look's spoken name and a badge's caption wrap.
 - Every sentence is true in both builds. Without accounts there is no address for a picture and no look seen by others; the pages say only what the build does.
 - A partner's keyboard is still never written into the repository.
