@@ -32,7 +32,9 @@ export async function openShot(browser, base, shot, size, theme) {
   /* A page that is empty until there are runs is pictured with a year
      of them: the same made-up profile every time, as of the fixed day. */
   if (shot.seed) {
-    await page.evaluate(async (src) => (new Function(`return (${src})`)())(), heavySeedSource);
+    /* A learner's numbers, not a fast typist's: the About page is read
+       by someone starting out (the owner's answer of December 13, 2026). */
+    await page.evaluate(async (src) => (new Function(`return (${src})`)())({ speed: 0.5 }), heavySeedSource);
     await page.reload({ waitUntil: "networkidle" });
   }
   for (const [kind, a, b] of shot.steps || []) {

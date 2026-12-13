@@ -71,7 +71,7 @@
 .cmp-table--two th[scope="row"]{width:28%}
 .cmp-table--two td{width:36%}
 .cmp-sites{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:0 var(--space-5)}
-.cmp-well{margin:0;padding-left:1.25rem;max-width:40rem;font-size:var(--fs-400);line-height:1.6;color:var(--fg-1)}
+.cmp-well{margin:0;padding-left:1.25rem;list-style:disc;max-width:40rem;font-size:var(--fs-400);line-height:1.6;color:var(--fg-1)}
 .cmp-fix{margin-top:var(--space-4)}
 /* The small table on the About page: a site to a row, four answers. */
 .cmp-table--short{max-width:40rem;margin-top:var(--space-4)}
