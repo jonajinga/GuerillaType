@@ -1,6 +1,8 @@
 ## Your texts
 
-The [your texts page](/texts/) lists the texts of your own that you have saved: a chapter, an essay, a whole book. Once you have typed one, it opens on **Where you left off**, with one button to go on. You add a text on its own page, [Add a text](/texts/add/), reached by the **Add** button. You can type a saved text by segment or by chapter, and use its words in a word test.
+The [your texts page](/texts/) lists the texts of your own that you have saved: a chapter, an essay, a whole book. Once you have typed one, it opens on **Where you left off**, with one button to go on. You add a text on its own page, [Add a text](/texts/add/), reached by the **Add** button.
+
+You can type a saved text by segment or by chapter, and use its words in a word test.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}

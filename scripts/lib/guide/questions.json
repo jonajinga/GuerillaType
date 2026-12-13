@@ -291,7 +291,7 @@
   { "q": "Do facts change from year to year, so that one may go out of date?", "article": "facts" },
   { "q": "Can I read the opening sentence of every book in the library before I choose one?", "article": "first-lines-and-last-lines" },
   { "q": "What if the ending line of a book gives the plot away?", "article": "first-lines-and-last-lines" },
-  { "q": "Which book passage and which speech does the site pick for today?", "article": "todays-picks" },
+  { "q": "What kinds of text does the site pick for me each day?", "article": "todays-picks" },
   { "q": "Why does the daily text not set a personal best?", "article": "todays-picks" },
   { "q": "Where can I find all the mystery books and horror stories together?", "article": "shelves" },
   { "q": "Which texts are on the shelf of the ancient world?", "article": "shelves" },

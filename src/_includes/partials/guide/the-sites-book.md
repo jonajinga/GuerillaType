@@ -16,7 +16,7 @@ When the site has typed the open chapter's characters once over, the next chapte
 
 ### What a run sends
 
-A run is counted through the same anonymous record as [everyone's totals](/guide/accounts/#everyones-totals), which then names the book and the chapter and nothing more: no name, no account, and nothing you typed. Nothing is counted when your runs are kept out of the site totals. The [privacy page](/privacy/#site-totals) says what your browser sends.
+A run is counted through the same anonymous record as [everyone's totals](/guide/accounts/#site-stats), which then names the book and the chapter and nothing more: no name, no account, and nothing you typed. Nothing is counted when your runs are kept out of the site totals. The [privacy page](/privacy/#site-totals) says what your browser sends.
 
 ### What the results card says about the book
 
