@@ -38,7 +38,10 @@ export const sendRun = ({ to, q, f }) => apiFetch("/inbox/run", { method: "POST"
    this text), or a words board (words-10, 25, 50, 100: D1) sets its
    length; without it the service picks a fresh text of 25 words. */
 export const startDuel = (to, board) =>
-  apiFetch("/duels", { method: "POST", body: JSON.stringify(board && typeof board === "object" ? { to, list: board.list, words: board.words, log: board.log } : board ? { to, board } : { to }) });
+  apiFetch("/duels", { method: "POST", body: JSON.stringify(board && typeof board === "object" ? { to, ...runBody(board) } : board ? { to, board } : { to }) });
+/* The body of a run just typed: `{ list, words, log }` for words (D5), or
+   `{ board, log }` for a quote's own board (release 476, D9). */
+const runBody = (r) => (r.words ? { list: r.list, words: r.words, log: r.log } : { board: r.board, log: r.log });
 /* An object `{ list, words, log }` in place of `board` (D5) makes the run just
    typed the duel: its words as numbers in the site's own list (engine/duel-words.js,
    `list` its version; a service on another list answers 409 "list")
@@ -111,10 +114,12 @@ export function inboxErrorText(err) {
 /* `board`, one of words-10, words-25, words-50 and words-100 (D1), sets the
    length of its text; without it, 25 words. */
 export const makeOpenDuel = (board) => apiFetch("/duels/open", board
-  ? { method: "POST", body: JSON.stringify(typeof board === "object" ? { list: board.list, words: board.words, log: board.log } : { board }) }
+  ? { method: "POST", body: JSON.stringify(typeof board === "object" ? runBody(board) : { board }) }
   : { method: "POST" });
 /* An object `{ list, words, log }` in place of `board` (D5) makes the run just
-   typed the duel, already typed: see startDuel. */
+   typed the duel, already typed: see startDuel. `{ board: <a quote's board>,
+   log }` does the same for a quote (release 476, D9); a quote's board alone
+   makes a duel its maker types afterward. */
 /* GET /duels/open?show=all|near|friends&wpm=N -> { duels: [{ code, handle,
    pic, wpm, words, at, endsAt }] } (release 203): the open duels anyone
    can take, newest first, at most 50. Signed out it shows all. */
@@ -125,6 +130,17 @@ export const listOpenDuels = (show = "all", wpm = 0) =>
    their public page: at most 3, newest first. An account service from
    before it answers 404, which is read as none. */
 export const listOpenDuelsBy = (handle) => apiFetch(`/duels/open/by/${enc(handle)}`, { quiet: true });
+/* A standing duel on a personal best (release 477, D10;
+   workers/api/src/social/standing-duels.ts). POST /duels/standing
+   { list, words, log } -> { code, board, wpm, replaced, kept }, or { off:
+   true } when the person turned Standing duels off. Sent without being
+   asked, so it is quiet: no error is shown and nothing is tried again.
+   GET /duels/open/by/:handle and GET /duels/open also answer `standing:
+   [{ code, words, wpm, takers, beaten }]`. GET and PUT /duels/standing/switch
+   -> { on }: Standing duels, on from the start; off, they are deleted. */
+export const makeStandingDuel = ({ list, words, log }) => apiFetch("/duels/standing", { method: "POST", body: JSON.stringify({ list, words, log }), quiet: true });
+export const getStandingDuels = () => apiFetch("/duels/standing/switch", { quiet: true });
+export const setStandingDuels = (on) => apiFetch("/duels/standing/switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
 /* PUT /duels/open/:code/listed { listed }: its maker takes one duel off
    the list, or back on; the link works either way. */
 export const setOpenDuelListed = (code, listed) => apiFetch(`/duels/open/${enc(code)}/listed`, { method: "PUT", body: JSON.stringify({ listed: !!listed }) });

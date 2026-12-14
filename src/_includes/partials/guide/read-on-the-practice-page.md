@@ -4,14 +4,14 @@ A text from the library has **Read** in the bar above it on the practice page. P
 
 ### Which texts have it
 
-**Read** shows for a quote, an idiom, a poem, a parable, a myth, a recipe, a letter, and a book from the library. It does not show for your own texts, a lesson, a challenge, or a ranked run.
+**Read** shows for a quote, an idiom, a poem, a parable, a myth, a recipe, a letter, a book from the library, and a song, a rhyme, a tongue twister, a self-talk line, a fact, a Wikipedia article, or an article of the 1911 encyclopedia. It does not show for your own texts, a lesson, a challenge, or a ranked run.
 
 ### How to use it
 
 1. Press **Read** before you start typing, or after a run ends. The text shows to read, from where the cursor is, with your place marked.
 2. While you read, the bar keeps only its way back and **Read**. The test's own buttons step aside until you type again.
 3. Read as you would in the [reader](/guide/reading/). On a touch screen, a swipe goes to the next or previous paragraph or chapter. For a book page, you read the whole chapter the page is in, so you can read on past the page.
-4. Press **Read** again, or `Escape`, and you type on from that same place. **Type this poem**, or book and so on, at the top types from the paragraph you are reading instead.
+4. Press **Read** again, or `Escape`, and you type on from that same place. **Type this poem**, or book and so on, in More types from the paragraph you are reading instead.
 
 ### While a test is going
 

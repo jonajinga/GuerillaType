@@ -16,7 +16,7 @@ Open [Stats](/stats/), then **Progress**, and find **Accuracy**. It shows once y
 | **Accuracy at speed** | Your accuracy on runs at or above your median speed, with the slower runs' beside it. It shows whether going faster costs you accuracy. | 6 runs. |
 | **Mistakes fixed** | The share of your wrong keys in those runs that you fixed before each run ended, with how many you fixed and how many you left in. | 20 mistakes. |
 
-A figure that is not ready says "None yet", and its row tells what it needs.
+A figure that is not ready says "None yet". The lines under **Accuracy at speed** and **Mistakes fixed** tell what each needs.
 
 ### Which runs the figures count
 

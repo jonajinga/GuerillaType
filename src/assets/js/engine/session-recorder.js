@@ -16,6 +16,7 @@ import { slowScore, SLOW_CLEAN_TO_RETIRE } from "./slow-words.js";
 import { HESITATION_FIELDS } from "./limits.js";
 import { isCustomBookSlug } from "./book-structure.js";
 import { addRun as addWorkRun, ensureWorks } from "./work-stats.js";
+import { addTextRun, ensureTextStats, missesOf, addTextMisses } from "./text-stats.js";
 import { feedRun, skipReason, newTrack, reading, curOf, runReport, reasonLine, regions, levelBand, trackId, cleanSkill, capSkill, emptySkill, parseTrackId, textScript, trackLang, SCRIPTS } from "./skill.js";
 import { referenceFor } from "./skill-ref.js";
 import { keptStep } from "./rank.js";
@@ -23,6 +24,8 @@ import { countsAsRun as countsForMissions, WHOLE_TEXT_MODES, tallyRun } from "./
 import { keyCellFor } from "./layouts.js";
 import { bucket as quoteBucket } from "./quotes.js";
 import { runWpm } from "../util/speed-unit.js";
+/* The kinds of word practice a run may be marked as (entry.pk). */
+export const PRACTICE_KINDS = ["missed", "slow", "mixups", "review"];
 import { noBestReason, TEST_MODES, RULE_WORDS, testKey, setupOfRun, quoteBestKey, countsForQuoteBest, quoteOpening } from "./test-rules.js";
 
 /* How many of each list a profile keeps is in limits.js, because the
@@ -80,6 +83,10 @@ function linkRecord(result, link) {
   put("lessonId", l.lessonId == null ? null : str(l.lessonId, 80));
   put("drillId", str(l.drillId, 80));
   put("customId", str(l.customId, 80));
+  /* How a text of one's own was typed when it was not read as a book: a
+     word test, a passage or Hard words (release 491). A setting, never
+     words. */
+  put("via", ["words", "passage", "hard"].includes(l.via) ? l.via : null);
   put("kind", str(l.kind, 40));
   put("sourceId", str(l.sourceId, 80));
   /* The book or story a dialogue passage is from, and its chapter, so
@@ -342,6 +349,10 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
   if (kinds && typeof kinds === "object" && Array.isArray(kinds.eh) && kinds.eh.length === 4) {
     const whole = (n) => Math.max(0, Math.round(Number(n) || 0));
     entry.eh = kinds.eh.map(whole);
+    /* The speed of each quarter of the run, wpm (release 498): four whole
+       numbers, left out where the run was too short for them. An older
+       run has none, and every reader takes that as not known. */
+    if (Array.isArray(kinds.q4) && kinds.q4.length === 4) entry.q4 = kinds.q4.map((n) => Math.min(500, whole(n)));
     if (Array.isArray(kinds.ek) && kinds.ek.length === 7) entry.ek = kinds.ek.map(whole);
     if (Array.isArray(kinds.ex) && kinds.ex.length) entry.ex = kinds.ex.slice(0, 8).map((x) => [Math.min(5, whole(x[0])), String(x[1] || "").slice(0, 2), String(x[2] || "").slice(0, 2)]);
   }
@@ -372,6 +383,13 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
      whole by sync, so the word it would carry is left off. */
   const noBest = noBestReason(result);
   if (noBest && TEST_MODES.has(entry.mode)) entry.noBest = noBest;
+  /* Which word practice this was (release 497): practice on the words just
+     missed, on slow words, on keys mixed up, or a lesson's review. All four
+     run as a word test typed as practice, and without this the record
+     could not tell them apart, so any of them ticked a step of the Coach's
+     plan that asked for one. One word from a fixed list; a run from before
+     this has none. */
+  if (entry.mode === "words" && PRACTICE_KINDS.includes(result.practiceKind)) entry.pk = result.practiceKind;
   /* A whole text typed to its end (a quote, an idiom, a poem), so the
      run counts toward a mission however short (engine/missions.js,
      countsForMissions; release 206). */
@@ -405,6 +423,8 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
        counted toward them once, before this run joins them
        (engine/work-stats.js). */
     ensureWorks(p);
+    /* The same for the texts of your own (engine/text-stats.js). */
+    ensureTextStats(p);
     p.sessions = p.sessions || [];
     p.sessions.unshift(entry);
     if (p.sessions.length > SESSIONS_CAP) p.sessions.length = SESSIONS_CAP;
@@ -575,6 +595,9 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
        speed and accuracy, kept as sums that outlast the runs kept. The
        runs kept from before these totals were counted once, above. */
     addWorkRun(p, entry, link, now);
+    /* And toward its text, when it was typed from a text of your own
+       (engine/text-stats.js; these totals stay on this device). */
+    addTextRun(p, entry, link, now);
 
     /* The model in memory was built before this run, possibly long
        before. If "Reset adaptive model" has happened since -- in
@@ -628,7 +651,10 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
     /* Mental math's text is its answers, and Number pad's its figures,
        numbers and not words, so nothing missed there goes to the missed
        words. */
-    if (result.target != null && result.mode !== "math" && result.mode !== "numpad") {
+    /* A text typed once from a file (release 12) is not kept, so no word of
+       it is kept either: not as a missed word, and not as a slow one. */
+    const typedOnce = !!(link && link.once);
+    if (result.target != null && result.mode !== "math" && result.mode !== "numpad" && !typedOnce) {
       const missed = Array.isArray(result.erroredCursors) && result.erroredCursors.length
         ? collectMissedWordsFromCursors(result.target, result.erroredCursors)
         : (Array.isArray(result.typed)
@@ -700,12 +726,20 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
         const gone = Object.entries(p.missedRetired || {});
         if (gone.length > MISSED_WORDS_CAP) p.missedRetired = Object.fromEntries(gone.sort((a, b) => b[1] - a[1]).slice(0, MISSED_WORDS_CAP));
       }
+      /* The same words, for the text they are from (engine/text-stats.js,
+         textMissed): Hard words on that text's page. It follows the rule
+         above (a miss counts, a word typed cleanly MISSED_CLEAN_TO_RETIRE
+         times leaves), and stays on this device. */
+      const ownText = missesOf(link);
+      if (ownText) {
+        addTextMisses(p, ownText, missed, cleanWordsOf(result.target, result.erroredCursors, result.endCursor || 0), MISSED_CLEAN_TO_RETIRE, Date.now());
+      }
       /* Slow words (release 256; engine/slow-words.js): the words this run
          paused before, read from its log against the run's own usual
          pause. Kept like the missed words, marked as a word of one's own
          text the same way, and a word typed quickly and cleanly three
          times leaves the list. A flagged run adds none. */
-      const sw = !entry.suspect && result.errorKinds && result.errorKinds.sw;
+      const sw = !entry.suspect && !typedOnce && result.errorKinds && result.errorKinds.sw;
       if (sw && typeof sw === "object") {
         const own = !!(link && (link.own || link.customId || link.mode === "custom" || isCustomBookSlug(link.bookSlug)));
         const now = Date.now();
@@ -865,6 +899,7 @@ function makeRoom(list, activeIndex, step) {
       /* Their totals per work are taken first, so trimming the oldest
          runs takes nothing from them (engine/work-stats.js). */
       ensureWorks(p);
+      ensureTextStats(p);
       p.sessions.length = keep;
       removed = true;
     }

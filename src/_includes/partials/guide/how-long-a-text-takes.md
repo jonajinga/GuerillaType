@@ -14,7 +14,7 @@ Each list says in a line under its title which speed its times use.
 
 The reading time is at 240 words a minute, an ordinary pace for reading to yourself.
 
-The typing time is at your own recent speed: the middle speed of your last 20 runs, of any kind. The middle, rather than the average, so one fast or slow run does not swing it, and it goes up as you get faster. Until you have 3 runs, the time is at {{ timeDefaultWpm }} wpm, and the page says so.
+The typing time is at your own recent speed: the middle speed of your last 20 runs, of any kind, leaving out any run flagged as faster than a person types. The middle, rather than the average, so one fast or slow run does not swing it, and it goes up as you get faster. Until you have 3 runs, the time is at {{ timeDefaultWpm }} wpm, and the page says so.
 
 The speed is shown in the unit you chose, under [Speed unit](/settings/while-you-type/#pref-speedUnit) in Settings.
 

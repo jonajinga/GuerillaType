@@ -212,7 +212,7 @@ console.log("\n## C. The site's source");
   chk(/sheet\.showModal\(\)/.test(fin) && /\$\("lb-find-title"\)\.focus/.test(fin) && /addEventListener\("close", \(\) => \{ try \{ button\.focus/.test(fin), "the sheet opens modal, focus moves to its title, and on close it goes back to Change board");
   chk(/id="lb-stand-place"/.test(page) && /id="lb-stand-gap"/.test(page) && /id="lb-stand-go"/.test(page) && /id="lb-reset"/.test(page) && /id="lb-stand-last"/.test(page), "your place, its gap, its one button, the reset and how the period before finished");
   chk(!/role="toolbar"/.test(page) && ["lb-kind", "lb-test", "lb-lang"].every((id) => new RegExp(`<label class="pop lb__pop" id="lb-pop-\\w+"><span class="pop__text"></span>[\\s\\S]*?<select id="${id}"`).test(page)) && /<select id="lb-lang" aria-labelledby="lb-lang-label"><\/select>/.test(page) && /role="tablist" aria-label="Period"/.test(page) && /<span>More filters<\/span>/.test(page), "What, Which and Language are pop-up lists; the period a tablist; More filters");
-  chk(/<caption class="visually-hidden" id="lb-caption">/.test(page) && (page.match(/<th scope="col"/g) || []).length >= 6 && />Place<\/th>/.test(page) && />Typist<\/th>/.test(page) && />Accuracy<\/th>/.test(page) && />When<\/th>/.test(page), "the board is a real table: a caption, Place, Typist, Speed, Accuracy, When and the action, each a column header");
+  chk(/<caption class="lb__caption" id="lb-caption">/.test(page) && (page.match(/<th scope="col"/g) || []).length >= 6 && />Place<\/th>/.test(page) && />Typist<\/th>/.test(page) && />Accuracy<\/th>/.test(page) && />When<\/th>/.test(page), "the board is a real table: a caption, Place, Typist, Speed, Accuracy, When and the action, each a column header");
   const icons = [...page.matchAll(/inlineSvg "([^"]+)"/g)].map((m) => m[1]);
   const lucide = new Set(["chevron-left", "chevron-right", "chevron-down", "info", "sliders-horizontal", "pin", "ellipsis", "x", "check", "play", "flag", "search", "arrow-left-right"]);
   chk(icons.every((i) => lucide.has(i)), "Lucide icons only", icons.filter((i) => !lucide.has(i)).join(", "));
@@ -232,8 +232,8 @@ console.log("\n## C. The site's source");
   const entry = read("src/changelog/release-202.md");
   chk(/^release: 202$/m.test(entry) && /^order: 224$/m.test(entry) && /^accounts: true$/m.test(entry), "202's entry on What's new is about accounts, order 224");
   const ranked = read("src/ranked.njk"), rb = read("src/assets/js/pages/ranked-boot.js");
-  chk(/id="ranked-test"/.test(ranked) && /id="ranked-length"/.test(ranked) && /id="ranked-pn"/.test(ranked) && /id="ranked-start"/.test(ranked) && (ranked.match(/<li class="rk-row ranked__run"/g) || []).length === 6 && (ranked.match(/data-ranked-group="(day|week|year)"/g) || []).length === 3 && ["daily", "weekly", "time-60", "time-15", "words-50", "year"].every((b) => ranked.includes(`data-ranked-row="${b}"`)) && /data-ranked-row="choice"/.test(ranked), "Ranked runs: standing, a row per run grouped Today, This week and This year, and Another run with the test, length and punctuation");
-  chk(/lb\.getMyRating\(\)/.test(rb) && /goalLabel\(me\)/.test(rb) && /: Sign in`/.test(rb), "its standing asks for the rating and the places, and a row's goal is named for it, Sign in signed out");
+  chk(/id="ranked-test"/.test(ranked) && /id="ranked-length"/.test(ranked) && /id="ranked-pn"/.test(ranked) && /<li class="rk-run ranked__run" id="ranked-\{\{ id \}\}" data-ranked-row="\{\{ id \}\}">/.test(ranked) && ["daily", "weekly", "time-60", "time-15", "words-50", "year"].every((b) => ranked.includes(`card("${b}"`)) && /\{% call card\("choice"/.test(ranked), "Ranked runs: a card per run (release 508), and Another run with the test, length and punctuation");
+  chk(!/getMyRating/.test(rb) && /lb\.getMine\(\)/.test(rb) && /goalLabel\(me\)/.test(rb) && /out \? "Sign in"/.test(rb), "it asks for the places, and a card's button is named for its goal, Sign in signed out");
 }
 
 /* ================================================================ build */
@@ -339,12 +339,12 @@ if (B && built && API) {
     /* Your place, first on the page. */
     const stand = await p.evaluate(() => ({
       shown: !document.getElementById("lb-stand").hidden && !document.getElementById("lb-stand-main").hidden,
-      place: (() => { const e = document.getElementById("lb-stand-place"), a = e.querySelector(':scope > [aria-hidden="true"]'), w = e.querySelector(":scope > .visually-hidden"); return a && w ? a.textContent + " | " + w.textContent : e.textContent; })(), gap: document.getElementById("lb-stand-gap").textContent,
+      title: document.getElementById("lb-stand-title").textContent, place: document.getElementById("lb-stand-place").textContent, note: document.getElementById("lb-stand-note").textContent, when: document.getElementById("lb-stand-when").textContent, gap: document.getElementById("lb-stand-gap").textContent,
       go: document.getElementById("lb-stand-go").textContent, href: document.getElementById("lb-stand-go").getAttribute("href"),
       first: document.getElementById("lb-stand").getBoundingClientRect().top < document.getElementById("lb-heading").getBoundingClientRect().top && document.getElementById("lb-heading").getBoundingClientRect().top < document.getElementById("lb-table").getBoundingClientRect().top,
     }));
     const above = 150 - 40 * 1.5, tenth = 150 - 10 * 1.5;
-    chk(stand.shown && stand.first && stand.place === "41st/120 this week · 60 seconds · English | 41st of 120 this week · 60 seconds · English" && stand.gap === `${speedText(above - 88.4, "wpm")} from 40th, ${speedText(tenth - 88.4, "wpm")} from the top ten.`
+    chk(stand.shown && stand.first && stand.title === "Your place this week · 60 seconds · English" && stand.place === "41st of 120" && stand.note === "Starts this board’s ranked run" && stand.when === "This week" && stand.gap === `${speedText(above - 88.4, "wpm")} from 40th, ${speedText(tenth - 88.4, "wpm")} from the top ten.`
       && stand.go === "Try for 40th" && stand.href === "/practice/?ranked=time-60", "your place first, then the board's name and its table: 41st of 120, the gap to 40th and the top ten with exact speeds, and Try for 40th starts that run", JSON.stringify(stand));
     await p.waitForFunction(() => !document.getElementById("lb-stand-last").hidden, null, { timeout: 8000 }).catch(() => {});
     chk(/^Last week: you finished 41st of 120, /.test(await p.textContent("#lb-stand-last")), "beside it, how the week before finished", await p.textContent("#lb-stand-last"));
@@ -399,7 +399,7 @@ if (B && built && API) {
         focusable: [...t.querySelectorAll("button, a")].every((b) => b.tabIndex >= 0),
       };
     });
-    chk(/^60-second test, this week, 120 typists\. Your row is marked \(you\)\.$/.test(table.caption) && table.cols.join("|") === "Place|Typist|Speed, wpm|Accuracy|When|Action" && table.rowHeads, "a real table: its caption, a header for each column, and each row's typist its header", JSON.stringify(table));
+    chk(table.caption === "This week · 60 seconds · English · everyone · 120 typists" && table.cols.join("|") === "Place|Typist|Speed, wpm|Accuracy|When|Action" && table.rowHeads, "a real table: its caption, a header for each column, and each row's typist its header", JSON.stringify(table));
     chk(table.me && table.me.current === "true" && table.me.you === "(you)" && /Try again/.test(table.me.act || "") && /^Race QuietOtter|^Race /.test(table.race) && /^Watch /.test(table.watch) && table.focusable, "your row is marked in words and for a screen reader, with Try again; Race on the place above yours, Watch on a replay; every control reachable by the keyboard", JSON.stringify(table));
     chk(table.fold === "20 places between" && table.foldExpanded === "false" && table.shut === "5 places between", "the folds say how many places they hold", JSON.stringify(table));
     await p.click(".lb__fold button");
@@ -617,10 +617,10 @@ if (B && built && API) {
         const where = `at ${width} px${noPole ? ", the flag after the codename" : ", the flag on its pole"}`;
         const base = await p.evaluate(() => ({
           rows: document.querySelectorAll("#lb-rows tr.lb__row").length, mine: !!document.querySelector("#lb-rows tr.is-me .lb__you"),
-          summary: document.getElementById("lb-summary").textContent.trim(), wpm: (document.querySelector("#lb-rows tr.is-me .lb__wpm") || {}).textContent,
+          summary: document.getElementById("lb-caption").textContent.trim(), wpm: (document.querySelector("#lb-rows tr.is-me .lb__wpm") || {}).textContent,
           layer: [...document.querySelectorAll("#lb-rows *")].some((n) => ["::before", "::after"].some((ps) => { const c = getComputedStyle(n, ps); return c.content !== "none" && c.content !== "normal" && c.position === "absolute" && !n.closest(".lb__disc"); })),
         }));
-        chk(base.rows === 1 && base.mine && base.summary === "1 person", `${where}: the owner's board, one row, their own`, JSON.stringify(base));
+        chk(base.rows === 1 && base.mine && / · 1 typist$/.test(base.summary), `${where}: the owner's board, one row, their own`, JSON.stringify(base));
         chk(!base.layer, `${where}: nothing in a row is stretched over the page by a positioned layer`);
         if (width === 390 && !noPole) chk(base.wpm === "83.84", "the row shows the board's speed to two places, as it keeps it (release 257)", base.wpm);
         /* Each control lands on itself. */
@@ -714,7 +714,7 @@ if (B && built && API) {
           const nr = range.getBoundingClientRect();
           const open = tr.querySelector(".lb__open");
           return { flag, you: box(tr.querySelector(".lb__you")), name: { l: nr.left, r: nr.right, t: nr.top, b: nr.bottom }, onPole: !!(inline && inline.hasAttribute("data-on-pole")),
-            cut: open.scrollWidth > open.clientWidth + 1, text: tr.querySelector(".lb__who").textContent.replace(/\s+/g, " ").trim() };
+            cut: open.scrollWidth > open.clientWidth + 1, text: tr.querySelector(".lb__who-line").textContent.replace(/\s+/g, " ").trim() };
         });
         const meets = (a, b) => !!(a && b && a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5);
         chk(boxes.flag && boxes.you && !meets(boxes.flag, boxes.you) && !meets(boxes.name, boxes.you) && !meets(boxes.flag, boxes.name) && !boxes.cut && boxes.text.startsWith(ME) && boxes.text.endsWith("(you)"),

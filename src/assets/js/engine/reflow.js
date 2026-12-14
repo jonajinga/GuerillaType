@@ -44,7 +44,13 @@
 
    Pure; used by the import worker and by the gate. */
 
-const CODE_LINE = /^(?:\s{2,}|\t)\S|[{};]\s*$|^\s*[}\])]|=>|\w\(.*\)\s*[{;]?\s*$/;
+/* What makes a line look like code: an indented line, or one with syntax
+   in it. Apart so that engine/text-kind.js reads the same signals when it
+   guesses a text's kind: indentation alone is verse as often as code, so
+   it asks for syntax too. */
+export const CODE_INDENT = /^(?:\s{2,}|\t)\S/;
+export const CODE_SYNTAX = /[{};]\s*$|^\s*[}\])]|=>|\w\(.*\)\s*[{;]?\s*$/;
+export const CODE_LINE = new RegExp(CODE_INDENT.source + "|" + CODE_SYNTAX.source);
 const BULLET = /^\s*(?:[•●▪◦‣⁃*\-–—]|\d{1,3}[.)])\s+\S/;
 const MID = /[\p{L}\p{N},;\-‐­]$/u;
 const ENDS_SENTENCE = /[.!?:…]["'”’)\]]?$/;
@@ -162,7 +168,7 @@ export function reflowText(input, { wrapped: forceWrapped = false } = {}) {
   return { text, counts, examples, mode: wrappedDoc ? "wrapped" : "lines" };
 }
 
-function isCode(lines) {
+export function isCode(lines) {
   if (lines.length < 2) return false;
   const n = lines.filter((l) => CODE_LINE.test(l)).length;
   return n >= Math.ceil(lines.length * 0.5) && n >= 2;

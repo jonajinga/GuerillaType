@@ -143,7 +143,11 @@ export async function average(request: Request, env: Env, ctx: ExecutionContext)
 
    POST /duels { to, board?, handicap?, avg?, best? } -> { id, board, seed, endsAt, handicap, series? }.
    `board`, when given, is a quote's own board or one of DUEL_BOARDS;
-   without it, DUEL_BOARD.
+   without it, DUEL_BOARD. `{ to, board: <a quote's board>, log }` (release
+   476, D9) is the run just typed on that quote: the log is replayed
+   against the frozen quote, the duel is made with the sender's run
+   recorded, and nothing is stored but the board, which names the quote.
+   Not with a handicap or a best of three.
    `handicap: true` makes it a handicap duel; `avg` is the browser's own
    average of its last 30 runs, used only when the server has too few
    replayed runs of yours. `best: 3` makes it a best of three
@@ -156,6 +160,9 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
   const body = await readJsonObject(request, MAX_LOG_CHARS + 1024, "Too much to send.");
   let board = DUEL_BOARD;
   const typed = body.words !== undefined;
+  /* A quote's own board with a log (release 476, D9): the run just typed
+     is the duel, replayed against the frozen quote. */
+  const quoteRun = !typed && body.log !== undefined;
   if (typed) checkList(body.list);
   const text = typed ? textOfNumbers(body.words) : null;
   if (typed) {
@@ -166,13 +173,19 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
     if (typeof body.board !== "string" || !(isQuoteBoard(body.board) || isDuelBoard(body.board))) throw new HttpError(400, "bad_board", "A duel cannot be typed on that text.");
     board = body.board;
   }
+  if (quoteRun) {
+    if (!isQuoteBoard(board) || body.board === undefined) throw new HttpError(400, "bad_words", "That run cannot be a duel.");
+    if (body.handicap !== undefined || body.best !== undefined) throw new HttpError(400, "bad_words", "A run you just typed is a plain duel, with no handicap and no best of three.");
+  }
   if (body.handicap !== undefined && typeof body.handicap !== "boolean") throw new HttpError(400, "bad_handicap", "The handicap is on or off.");
   const handicap = body.handicap === true;
   const best = bestOf(body.best, handicap, board);
   const target = typeof body.to === "string" ? await userIdByHandle(env, body.to) : null;
   if (target === user.id) throw new HttpError(400, "self", "That is your own codename.");
   /* Replayed before anything is spent or made: a refused run is a 422. */
-  const kept = typed ? { text: text!, run: checkedRun(board, 0, body.log, () => new HttpError(400, "bad_words", "That run cannot be a duel."), text!) } : undefined;
+  const badRun = () => new HttpError(400, "bad_words", "That run cannot be a duel.");
+  const kept = typed ? { text: text!, run: checkedRun(board, 0, body.log, badRun, text!) }
+    : quoteRun ? { text: null, run: checkedRun(board, 0, body.log, badRun) } : undefined;
   const out = await askDuel(env, user.id, target, { board, handicap, avg: body.avg, best, kept });
   return json(out, request, env);
 }
@@ -188,7 +201,7 @@ function bestOf(raw: unknown, handicap: boolean, board: string): 1 | 3 {
 /* Ask a friend to a duel, as POST /duels and a rematch both do: the
    checks, the averages for a handicap, one of the day's sends, the duel
    and, for a best of three, its series; and the friend's notice. */
-async function askDuel(env: Env, me: string, target: string | null, o: { board: string; handicap: boolean; avg: unknown; best: 1 | 3; rematch?: boolean; unfriended?: boolean; kept?: { text: string; run: Checked } }) {
+async function askDuel(env: Env, me: string, target: string | null, o: { board: string; handicap: boolean; avg: unknown; best: 1 | 3; rematch?: boolean; unfriended?: boolean; kept?: { text: string | null; run: Checked } }) {
   const { board, handicap, best } = o;
   /* `unfriended` (D2) is set only by a rematch between two who shared a
      counted open duel: it waives the friend check, and nothing else. */
@@ -246,7 +259,7 @@ async function askDuel(env: Env, me: string, target: string | null, o: { board: 
   if (o.rematch) data.rematch = true;
   if (o.unfriended) data.openRematch = true;
   await putNotice(env, target, me, "duel", data, id);
-  return { id, board, seed, endsAt, handicap, ...(series ? { series } : {}), ...(kept ? { made: true, text: kept.text } : {}) };
+  return { id, board, seed, endsAt, handicap, ...(series ? { series } : {}), ...(kept ? { made: true, ...(kept.text ? { text: kept.text } : {}) } : {}) };
 }
 
 /* Two who shared a counted open duel in the last 30 days: one made it,

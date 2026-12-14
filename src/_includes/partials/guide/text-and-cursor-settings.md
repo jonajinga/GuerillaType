@@ -8,8 +8,8 @@ These settings change how the words you type and the cursor look. A preview at t
 |---|---|---|
 | **[Typing font](/settings/while-you-type/#font-open)** | The face the practice page uses. Told in [Typing fonts](/guide/typing-fonts/), with **Your font file** and **Local font**. | Opens a list of fonts, one level down. |
 | **[Local font](/settings/while-you-type/#pref-typingFontLocal)** | A font installed on your computer, by its name. It overrides the list while it is filled in, and stays on this device. Told in [Typing fonts](/guide/typing-fonts/). | A font name. |
-| **[Text size](/settings/while-you-type/#pref-fontSize)** | The size of the text you type. **Automatic** gives a size that scales with the window. | A slider, or Automatic. |
-| **[Line width](/settings/while-you-type/#pref-maxLineWidth)** | The widest a line may run, in characters. Narrower lines mean more wrapping and a shorter eye sweep. **Automatic** gives lines that fill the page. | A slider, or Automatic. |
+| **[Text size](/settings/while-you-type/#pref-fontSize)** | The size of the text you type. **Automatic** gives a size that scales with the window. | A slider from 1.2 rem to 3.2 rem in steps of 0.1, or Automatic. Starts at Automatic. |
+| **[Line width](/settings/while-you-type/#pref-maxLineWidth)** | The widest a line may run, in characters. Narrower lines mean more wrapping and a shorter eye sweep. **Automatic** gives lines that fill the page. | A slider from 40 to 120 characters in steps of 5, or Automatic. Starts at Automatic. |
 
 ### Layout of the words
 
@@ -25,7 +25,7 @@ These settings change how the words you type and the cursor look. A preview at t
 
 ### How the text looks
 
-**How the text looks** opens a page of settings. Each starts off or at its plain choice, and none of them moves the text. A system set to reduce motion gets no sliding, fading or glow.
+**How the text looks** opens a page of settings. Each starts off or at its plain choice, and none of them moves the text. With Motion off in Accessibility, or a system set to reduce motion, there is no sliding, fading or glow.
 
 | Setting | What it does | Choices |
 |---|---|---|
@@ -43,12 +43,12 @@ With the key sounds on, Firecracker gives a faint crack and Ink stamp a soft thu
 
 ### The cursor
 
-Cursor styles, colors and the settings under **Advanced** are told in [Cursor styles](/guide/cursor-styles/). The two on the group's page are:
+Cursor styles, colors and the settings under **Advanced** are told in [Cursor styles](/guide/cursor-styles/). The first two are on the group's page, and the rest are under **Advanced**:
 
 | Setting | What it does | Choices |
 |---|---|---|
 | **[Cursor style](/settings/while-you-type/#set-caret)** | The shape of the cursor: a bar, a shape around the character, a mark under it, or None, where the colors of the text alone show where you are. Told in [Cursor styles](/guide/cursor-styles/). | Line; Hairline; Thick; I-beam; Double bar; Block; Half block; Outline; Box; Brackets; Soft glow; Underline; Dot; Wedge; Spark; None. Starts at Line. |
-| **[Smooth cursor motion](/settings/while-you-type/#set-smooth-caret)** | The cursor glides between characters instead of jumping. Off feels lower-latency, and a system set to reduce motion gets the instant cursor anyway. | On or off. Starts on. |
+| **[Smooth cursor motion](/settings/while-you-type/#set-smooth-caret)** | The cursor glides between characters instead of jumping. Off feels lower-latency, and with Motion off in Accessibility, or a system set to reduce motion, the cursor jumps from letter to letter anyway. | On or off. Starts on. |
 | **[Cursor color](/settings/while-you-type/#pref-cursorColor)** | The cursor's color. Under Advanced. | Accent; Text; Error; My own color. Starts at Accent. |
 | **[My cursor color](/settings/while-you-type/#pref-cursorColorCustom)** | A color of your own for the cursor. It shows only when the color is set to your own. Under Advanced. | A color. |
 | **[Cursor blink](/settings/while-you-type/#pref-cursorBlink)** | How the cursor blinks. It holds still while you type and starts to blink again a second after your last key. Under Advanced. | Normal; Slow; Fast; Fade; Off. Starts at Normal. |
@@ -58,5 +58,5 @@ Cursor styles, colors and the settings under **Advanced** are told in [Cursor st
 | **[Color the next character](/settings/while-you-type/#pref-cursorLetter)** | Gives the character under the cursor the cursor's color, or the nearest color to it that is easy to read. Under Advanced. | On or off. Starts off. |
 | **[Show a mistake in the cursor](/settings/while-you-type/#pref-cursorShowsErrors)** | Turns the cursor to the error color while the word you are typing holds a mistake. Under Advanced. | On or off. Starts off. |
 | **[Cursor trail](/settings/while-you-type/#pref-cursorTrail)** | Leaves a faint copy of the cursor behind at each move, which fades away. There is none with reduced motion. Under Advanced. | On or off. Starts off. |
-| **[Cursor place on the tape](/settings/while-you-type/#pref-tapeMargin)** | Where the cursor stays on the tape. Told in [Tape](/guide/tape/). Under Advanced. | A slider. |
+| **[Cursor place on the tape](/settings/while-you-type/#pref-tapeMargin)** | Where the cursor stays on the tape. Told in [Tape](/guide/tape/). Under Advanced. | A slider from 10% to 90% in steps of 5. Starts at 30%. |
 | **[How the tape moves](/settings/while-you-type/#pref-tapeBy)** | How the tape moves. Told in [Tape](/guide/tape/). Under Advanced. | Letter by letter; Word by word. Starts at Letter by letter. |

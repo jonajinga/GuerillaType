@@ -241,7 +241,7 @@ console.log("\n## B. Schema 6 moves lesson bests and quote collections into the 
     "tt:lesson-best-1": BEST(30), "tt:lesson-best-7": BEST(40), "tt:lesson-best-9": raw("{not json"),
     "tt:collections": colls,
     "tt:active-collection": "c_one", "tt:active-collection-index": 1,
-    "tt:custom-texts": [{ id: "c_txt" }], "tt:theme": raw("dark"),
+    "tt:custom-texts": [{ id: "c_txt" }], "tt:custom-removed": [{ id: "c_gone", removedAt: "2026-12-12T10:00:00.000Z", removedFrom: 0 }], "tt:custom-folders": ["Poems"], "tt:custom-order": "title", "tt:theme": raw("dark"),
   });
   migrate();
   const ps = get("tt:profiles");
@@ -257,8 +257,8 @@ console.log("\n## B. Schema 6 moves lesson bests and quote collections into the 
   chk(ps[0].collectionsAt && ps[1].collectionsAt, "stamped, so sync knows when the list was last touched");
   chk(!keys().some((k) => /^tt:lesson-best-/.test(k)) && store.getItem("tt:collections") === null,
     "the old keys are gone", keys().join(","));
-  chk(get("tt:active-collection") === "c_one" && get("tt:active-collection-index") === 1 && get("tt:theme") === "dark" && !!get("tt:custom-texts"),
-    "what belongs to the browser stays where it was: the playing collection, the theme, custom texts");
+  chk(get("tt:active-collection") === "c_one" && get("tt:active-collection-index") === 1 && get("tt:theme") === "dark" && !!get("tt:custom-texts") && get("tt:custom-removed")[0].id === "c_gone" && get("tt:custom-folders")[0] === "Poems" && get("tt:custom-order") === "title",
+    "what belongs to the browser stays where it was: the playing collection, the theme, custom texts, the texts removed and kept 30 days, the folders and the order of the list");
   chk(get("tt:active-profile") === "p_bbbbbb", "the open profile is still the open profile");
 
   // Their own copy each.

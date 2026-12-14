@@ -469,7 +469,7 @@ console.log("\nM. custom text word tests");
   chk(r.random.length === 30 && r.random.every((w) => "abcde".includes(w)), "M. random: the asked number of words, all from the text");
   chk(r.sections === "a b c" && r.time === 20, "M. limits: by sections takes the first n; by time hands the clock to the engine");
   chk(r.filter === "a e a e" && r.none === 0, "M. filter: only matching words are used", r.filter);
-  chk(typeof r.bad === "string" && /not a valid regular expression/.test(r.bad), "M. an invalid pattern is reported, not thrown", String(r.bad));
+  chk(typeof r.bad === "string" && /not a valid pattern/.test(r.bad) && !/regular expression/i.test(r.bad), "M. an invalid pattern is reported plainly, not thrown", String(r.bad));
 }
 /* Since release 191 a first visit to Your texts stores nothing, so the
    form is tried on a text saved here. */
@@ -479,14 +479,15 @@ await page.evaluate(async () => {
 });
 await page.goto(BASE + "/texts/");
 {
-  /* Word test is a row of the text's More menu. */
-  await seen(".saved-item__morebtn", { timeout: 15000 });
-  await page.click(".saved-item__morebtn");
-  await page.click('.saved-item [data-action="play"]');
+  /* Word test is a row of Ways to type on the text's own page (release 491). */
+  await seen(".saved-item__link", { timeout: 15000 });
+  await page.click(".saved-item__link");
+  await seen("#tp-way-words", { timeout: 15000 });
+  await page.click("#tp-way-words");
   await page.fill('[data-play="filter"]', "(");
   await page.click('[data-play="start"]');
   await seen('[data-play="error"]:not([hidden])');
-  chk(/not a valid regular expression/.test(await page.textContent('[data-play="error"]')) && page.url().includes("/texts/"),
+  chk(/not a valid pattern/.test(await page.textContent('[data-play="error"]')) && page.url().includes("/texts/text/"),
     "M. the form shows the error for an invalid pattern and goes nowhere");
   await page.fill('[data-play="filter"]', "^[A-Za-z]{4,}$");
   await page.selectOption('[data-play="mode"]', "shuffle");

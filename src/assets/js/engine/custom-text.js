@@ -26,7 +26,9 @@
    browser), saving falls back to the old inline-in-localStorage path
    with the old small ceiling, and says so rather than pretending. */
 
-import { read, write, KEY_CUSTOM, KEY_CUSTOM_SAMPLE, KEY_CUSTOM_OWNERLESS } from "../storage.js";
+import { read, write, remove, KEY_CUSTOM, KEY_CUSTOM_SAMPLE, KEY_CUSTOM_OWNERLESS, KEY_CUSTOM_REMOVED } from "../storage.js";
+import { REMOVED_KEEP_DAYS } from "./limits.js";
+import { findFolder } from "./text-folders.js";
 import {
   idbSupported,
   putSegments as idbPut,
@@ -37,10 +39,14 @@ import {
   clearAll as idbClearAll,
   listIds as idbListIds,
 } from "./custom-store.js";
-import { buildChapters } from "./chapter-detect.js";
+import * as textsDb from "./texts-db.js";
+import { moveText, setTidy } from "./texts-move.js";
+import { buildChapters, FULL_TEXT_TITLE } from "./chapter-detect.js";
+import { prepareKindText, kindOf } from "./text-kind.js";
 import { customBookSlug } from "./book-structure.js";
+import { ensureTextStats, dropText } from "./text-stats.js";
 import { updateActive, markReset } from "../profiles.js";
-import { noteGone, touched } from "../sync/keep-marks.js";
+import { noteGone, touched, readKeep } from "../sync/keep-marks.js";
 
 /* Limits, in CHARACTERS -- not file bytes. What gets stored is the
    extracted, sanitized text, so a 6 MB PDF full of fonts and images is
@@ -316,6 +322,8 @@ function isWelded(s, i) {
    stood at the START of that pass, so removing one glyph can never
    change the verdict on its neighbour mid-pass. Across passes it can,
    which is why the caller loops -- see ocrNoiseReport. */
+const LIGATURES = { "\uFB00": "ff", "\uFB01": "fi", "\uFB02": "fl", "\uFB03": "ffi", "\uFB04": "ffl", "\uFB05": "st", "\uFB06": "st" };
+const TAGISH = /<(?:\/?[A-Za-z][^<>\n]{0,80}|[?!][^<>\n]{0,200})>/g;
 function keepStray(s, i) {
   const c = s[i];
   const prev = i > 0 ? s[i - 1] : "";
@@ -385,7 +393,17 @@ export function ocrNoiseReport(input) {
      ends the loop. */
   for (;;) {
   const before = s;
+  /* A tag-shaped word such as <aside> or </div> is typed as it stands
+     (words pasted from plain text are kept as typed): its two brackets
+     are never scanner debris. */
+  const tags = [];
+  if (before.includes("<")) for (const t of before.matchAll(TAGISH)) tags.push(t.index, t.index + t[0].length);
+  let ti = 0;
   s = s.replace(NOISE_RE, (m, off) => {
+    if (tags.length) {
+      while (ti < tags.length && tags[ti + 1] <= off) ti += 2;
+      if (ti < tags.length && off >= tags[ti] && off < tags[ti + 1] && (m === "<" || m === ">")) return m;
+    }
     if (keepStray(before, off)) return m;
     /* Counted separately from a free-standing stray. A user who saw
        "all^r" on the typing surface and then saw it cleaned needs a row
@@ -424,7 +442,7 @@ export function ocrNoiseReport(input) {
     guillemets: 'Guillemets (« », << >>) turned into "',
     quotes: "Other quote look-alikes turned into \" or '",
     ellipsis: 'Clipped ellipsis repaired ("?.." became "?...")',
-    strays: "Stray scanner marks removed (* ^ | \\ ~ • ° < >)",
+    strays: "Stray marks removed, scanner marks and footnote marks alike (* † ‡ § ¶ ^ | \\ ~ • ° ¤ ¦ ¬ ∗ ™ < >)",
     welded: 'Scanner marks removed from inside words ("all^r" became "allr")',
   };
   const changes = Object.keys(LABELS)
@@ -456,14 +474,21 @@ export function cleanForDisplay(text, item) {
   return cleanOcrNoise(text);
 }
 
+/* The move to one copy of a text (texts-move.js) makes chapters from a
+   text that has none, and those are what the reader shows from then on,
+   so the cleanup the segment reader did at every display is done there,
+   once, by the same rule. */
+const tidyOld = (text, item) => normalizeTypeable(cleanForDisplay(text, item));
+setTidy(tidyOld);
+
 /* sanitize(raw, { clean })
 
    `clean` defaults to true: the OCR cleanup is part of the normal
    import path. Pass `{ clean: false }` when the user has switched the
    import preview's checkbox off, and store that on the record (see
    saveText) so the display path honours the same choice. */
-export function sanitize(raw, { clean = true } = {}) {
-  return sanitizeReport(raw, { clean }).text;
+export function sanitize(raw, { clean = true, keepIndent = false, markup = false } = {}) {
+  return sanitizeReport(raw, { clean, keepIndent, markup }).text;
 }
 
 /* What each rule in sanitizeReport() is called in the import preview.
@@ -479,16 +504,25 @@ export const SANITIZE_LABELS = {
   spaces: "Special spaces (no-break, thin, wide) made into ordinary spaces",
   tabs: "Tabs made into spaces",
   accents: "Accents joined to their letters",
+  ligatures: "Ligatures such as \uFB01 and \uFB02 spelled as their letters",
   ellipsis: "Each ellipsis (\u2026) spelled as three dots, one key each",
 };
 
 /* sanitize(), with a count of what each step changed. The preview on
    /texts/add/ shows `changes`; saveText keeps `text`. One function, so
    the list a person reads is the list of what was done. */
-export function sanitizeReport(raw, { clean = true } = {}) {
+export function sanitizeReport(raw, { clean = true, keepIndent = false, markup = false } = {}) {
   let s = String(raw || "");
   const counts = {};
   const add = (k) => () => { counts[k] = (counts[k] || 0) + 1; return ""; };
+  /* `markup` says the words came out of a file that is markup (a web
+     page, EPUB, Word, OpenDocument or RTF file): only there are tags
+     taken out and codes such as &amp; turned into characters. Words that
+     were pasted or read from a plain-text file are kept as typed, so
+     "An <aside> here" and `a &amp;&amp; b` stay what they were written.
+     Everything else below (controls, pictures, spaces, tabs) is as for
+     any text. */
+  if (markup) {
   // Strip script/style blocks entirely
   s = s.replace(/<script[\s\S]*?<\/script>/gi, add("tags"));
   s = s.replace(/<style[\s\S]*?<\/style>/gi, add("tags"));
@@ -503,12 +537,15 @@ export function sanitizeReport(raw, { clean = true } = {}) {
   // Decode common entities
   const ent = (to) => () => { counts.entities = (counts.entities || 0) + 1; return to; };
   s = s.replace(/&nbsp;/g, ent(" ")).replace(/&amp;/g, ent("&")).replace(/&lt;/g, ent("<")).replace(/&gt;/g, ent(">")).replace(/&quot;/g, ent('"')).replace(/&#39;/g, ent("'"));
+  }
   // Normalize line endings + collapse blank-line runs
   s = s.replace(/\r\n?/g, "\n").replace(/\n{3,}/g, "\n\n");
   // Strip control chars except \t \n
   s = s.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, add("controls"));
   // Pictures and undecodable characters: no key types them.
   s = dropUntypeable(s, counts);
+  // A ligature (\uFB01) has no key: it is its letters ("fi"), for every kind.
+  s = s.replace(/[\uFB00-\uFB06]/g, (m) => { counts.ligatures = (counts.ligatures || 0) + 1; return LIGATURES[m]; });
   // Reduce whitespace and invisibles to what a keyboard can produce.
   s = normalizeTypeable(s, counts);
   // One glyph cannot stand for three keys (engine/plain-keys.js).
@@ -532,7 +569,9 @@ export function sanitizeReport(raw, { clean = true } = {}) {
   const changes = Object.keys(SANITIZE_LABELS)
     .filter((id) => counts[id] > 0)
     .map((id) => ({ id, label: SANITIZE_LABELS[id], count: counts[id] }));
-  return { text: s.trim(), changes, ocr };
+  /* A text of verse or code keeps the indentation of its first line
+     (engine/text-kind.js); every other text is trimmed as ever. */
+  return { text: keepIndent ? s.replace(/^\n+/, "").replace(/\s+$/, "") : s.trim(), changes, ocr };
 }
 
 /* Clip to a sentence boundary near the limit, so a truncated text ends
@@ -643,6 +682,50 @@ export function listSaved() {
   return read(KEY_CUSTOM, []);
 }
 
+/* The texts a person has removed and may put back (release 488), newest
+   removal first: the same records as the list, each with `removedAt`
+   (when) and `removedFrom` (its place on the list). They are not on the
+   list, so every reader of the list leaves them out. An entry whose id
+   is on the list again (a backup or a sync brought the text back) is
+   stale and is left out here, and dropped at the next write. */
+export function listRemoved() {
+  const v = read(KEY_CUSTOM_REMOVED, []);
+  if (!Array.isArray(v) || !v.length) return [];
+  const live = new Set((listSaved() || []).map((x) => x && x.id));
+  return v.filter((x) => x && typeof x.id === "string" && !live.has(x.id));
+}
+
+/* The characters the removed texts take: they still count toward the
+   browser's total. */
+export function removedChars() {
+  return listRemoved().reduce((n, x) => n + (x.bytes || 0), 0);
+}
+
+/* One sentence for a message that says there is no room, when removed
+   texts are part of why. Empty when there are none. */
+export function removedRoomNote() {
+  return listRemoved().length ? " Removed texts still take room. Deleting them for good, from Removed texts on Your texts, frees it." : "";
+}
+
+/* Would a text of `chars` characters not fit even with every text on the
+   list deleted, because the removed texts take the room? */
+export function removedTakeRoom(chars) {
+  const perTotal = idbSupported() ? MAX_TOTAL_CHARS : FALLBACK_TOTAL_CHARS;
+  return removedChars() + (chars | 0) > perTotal;
+}
+
+/* The list of removed texts, written. None is no key at all. */
+function saveRemoved(items) {
+  if (!items.length) { remove(KEY_CUSTOM_REMOVED); return true; }
+  return write(KEY_CUSTOM_REMOVED, items);
+}
+
+/* One chapter holding the given parts, for a text that has no chapter
+   structure to keep. */
+function oneChapter(parts) {
+  return [{ title: FULL_TEXT_TITLE, paragraphs: (parts || []).filter(Boolean).map((text, i) => ({ id: `p${i}`, text })) }];
+}
+
 /* A new text's name inside the site: "c_" and twelve letters or
    digits, from the browser's own random source, and never one a saved
    text already has. It was six characters from Math.random() with no
@@ -671,7 +754,7 @@ export function newTextId(taken = null, random = null) {
    report success whatever the browser answered. `what` is the thing
    that was not kept, as the subject of the sentence. */
 export function notKept(what) {
-  return `${what} was not kept. This browser would not save it, which usually means it is out of room for this site. Delete a text you no longer need, then try again.`;
+  return `${what} was not kept. This browser would not save it, which usually means it is out of room for this site. Delete a text you no longer need, then try again.${removedRoomNote()}`;
 }
 
 /* The words in a text, counted as the import preview counts them
@@ -728,24 +811,34 @@ export async function fillWordCounts() {
 const OWNERLESS_WAIT_MS = 24 * 60 * 60 * 1000;
 export async function sweepOwnerless(now = Date.now()) {
   if (!idbSupported()) return 0;
+  /* Both databases since release 4: the old one under the text's id,
+     the new one under "2:" and the id. A text's old copy is owned by
+     the text for as long as the text is on the list, so the way back
+     is never swept. */
   let ids;
   try { ids = await idbListIds(); } catch { return 0; }
-  const owned = new Set(listSaved().map((x) => x && x.id));
+  let ids2 = [];
+  try { ids2 = await textsDb.listDocIds(); } catch {}
+  /* A removed text is owned too: its words stay until it is deleted for
+     good or put back (release 488). */
+  const owned = new Set([...listSaved(), ...listRemoved()].map((x) => x && x.id));
   const prev = read(KEY_CUSTOM_OWNERLESS, {}) || {};
   const seen = {};
   const due = [];
-  for (const id of ids) {
+  for (const key of [...ids, ...ids2.map((id) => "2:" + id)]) {
+    const id = key.startsWith("2:") ? key.slice(2) : key;
     if (owned.has(id)) continue;
-    const first = Number(prev[id]) || 0;
-    if (first && now - first >= OWNERLESS_WAIT_MS) due.push(id);
-    else seen[id] = first || now;
+    const first = Number(prev[key]) || 0;
+    if (first && now - first >= OWNERLESS_WAIT_MS) due.push(key);
+    else seen[key] = first || now;
   }
   let gone = 0;
-  for (const id of due) {
+  for (const key of due) {
+    const id = key.startsWith("2:") ? key.slice(2) : key;
     // The list is read again for each one, at the last moment.
-    if (listSaved().some((x) => x && x.id === id)) continue;
-    try { await idbDelete(id); gone++; }
-    catch { seen[id] = prev[id]; }
+    if (listSaved().some((x) => x && x.id === id) || listRemoved().some((x) => x && x.id === id)) continue;
+    try { await (key.startsWith("2:") ? textsDb.deleteText(id) : idbDelete(id)); gone++; }
+    catch { seen[key] = prev[key]; }
   }
   if (Object.keys(seen).length || Object.keys(prev).length) {
     if (!write(KEY_CUSTOM_OWNERLESS, seen)) return gone;
@@ -766,6 +859,13 @@ export function segCountOf(item) {
    there. Returns [] rather than throwing -- the caller renders a
    message, it does not crash the practice page. */
 export async function getSegments(id) {
+  /* Since release 4 a text's parts are its paragraphs, read from the
+     new database (texts-db.js). A text not yet there is moved now, on
+     this first read (texts-move.js); if the move is refused, or the new
+     copy cannot be read, the old copy below still answers. */
+  await moveText(id);
+  const doc = await movedDoc(id);
+  if (doc) return doc.flatMap((c) => c.paragraphs.map((p) => p.text));
   const item = getSaved(id);
   if (item && Array.isArray(item.segments) && item.segments.length) return item.segments;
   if (!idbSupported()) return [];
@@ -810,7 +910,16 @@ export function chapCountOf(item) {
    in the /texts/ copy rather than hidden.
 
    Returns [] only when the body itself could not be read back. */
+async function movedDoc(id) {
+  const item = getSaved(id);
+  if (!item || item.v !== 2 || !idbSupported()) return null;
+  try { return await textsDb.getDoc(id); } catch { return null; }
+}
+
 export async function getChapters(id) {
+  await moveText(id);
+  const doc = await movedDoc(id);
+  if (doc) return doc;
   const item = getSaved(id);
   if (item && Array.isArray(item.chapters) && item.chapters.length) return item.chapters;
 
@@ -827,7 +936,7 @@ export async function getChapters(id) {
 
   const segs = await getSegments(id);
   if (!segs.length) return [];
-  const built = buildChapters(segs.join(" "));
+  const built = buildChapters(segs.map((x) => tidyOld(x, item) || x).join(" "));
   if (!built.length) return [];
 
   if (useIdb) {
@@ -858,8 +967,14 @@ function setChapCount(id, n) {
    hand the result back to saveText() as `prepared` -- what was
    previewed is then what is saved, and a 5 MB book is not worked
    through twice on the page's own thread. */
-export function buildRecord({ raw, clean = true, chapters = null, perText = MAX_TEXT_CHARS }) {
-  const rep = sanitizeReport(raw, { clean });
+export function buildRecord({ raw, clean = true, chapters = null, perText = MAX_TEXT_CHARS, kind: asked = "prose", markup = false }) {
+  /* The kind (engine/text-kind.js): verse, code or a list keeps its lines
+     and, for verse and code, its indentation. Code is not a scanned book,
+     so the cleanup of scanner marks is not run on it, whatever the
+     person's answer for the text. */
+  const kind = kindOf({ kind: asked });
+  const lined = kind !== "prose";
+  const rep = sanitizeReport(lined ? prepareKindText(raw) : raw, { clean: clean && kind !== "code", keepIndent: lined, markup });
   const content = rep.text;
 
   // Truncate here rather than in sanitize, so the result can say so.
@@ -892,16 +1007,16 @@ export function buildRecord({ raw, clean = true, chapters = null, perText = MAX_
         ? chapters
             .map((c, i) => ({
               title: String((c && c.title) || "").replace(/\s+/g, " ").trim().slice(0, 120) || `Section ${i + 1}`,
-              body: sanitize((c && c.body) || "", { clean }),
+              body: sanitize(lined ? prepareKindText((c && c.body) || "") : ((c && c.body) || ""), { clean: clean && kind !== "code", keepIndent: lined, markup }),
             }))
             .filter((c) => c.body)
         : null;
-      structure = buildChapters(supplied && supplied.length ? supplied : body);
+      structure = buildChapters(supplied && supplied.length ? supplied : body, kind);
     } catch {
       structure = [];
     }
   }
-  return { content, body, truncatedFrom, segments, structure, changes: rep.changes, ocr: rep.ocr, clean, perText };
+  return { content, body, truncatedFrom, segments, structure, changes: rep.changes, ocr: rep.ocr, clean, perText, kind };
 }
 
 /* The saved texts that saving `chars` more characters would delete to
@@ -911,7 +1026,7 @@ export function buildRecord({ raw, clean = true, chapters = null, perText = MAX_
 export function planEviction(chars) {
   const perTotal = idbSupported() ? MAX_TOTAL_CHARS : FALLBACK_TOTAL_CHARS;
   const list = listSaved().slice();
-  let total = list.reduce((n, x) => n + (x.bytes || 0), 0) + (chars | 0);
+  let total = list.reduce((n, x) => n + (x.bytes || 0), 0) + removedChars() + (chars | 0);
   const out = [];
   while (total > perTotal && list.length) {
     const drop = list.pop();
@@ -921,7 +1036,7 @@ export function planEviction(chars) {
   return out;
 }
 
-export async function saveText({ title, raw, meta, sample, sampleVersion, clean = true, chapters = null, prepared = null }) {
+export async function saveText({ title, raw, meta, sample, sampleVersion, clean = true, chapters = null, prepared = null, kind = "prose" }) {
   const useIdb = idbSupported();
   const perText = useIdb ? MAX_TEXT_CHARS : FALLBACK_TEXT_CHARS;
   /* A preview built for this browser's ceiling and this cleanup answer
@@ -934,11 +1049,11 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
      held the page for most of a second on a slow phone. `remote.store(id)`
      writes the bodies; `remote.fallback(chars)` hands back a copy cut to
      `chars` for the no-database path, which keeps them inline. */
-  const fits = prepared && prepared.perText === perText && prepared.clean === clean;
+  const fits = prepared && prepared.perText === perText && prepared.clean === clean && kindOf({ kind: prepared.kind }) === kindOf({ kind });
   const remote = fits && prepared.remote ? prepared.remote : null;
   const rec = remote ? prepared
     : (fits && typeof prepared.body === "string") ? prepared
-    : buildRecord({ raw, clean, chapters, perText });
+    : buildRecord({ raw, clean, chapters, perText, kind });
   // A prepared record may leave `content` out when it is the same as
   // `body` (nothing was cut), to save copying a whole book twice.
   const content = remote ? null : (rec.content != null ? rec.content : rec.body);
@@ -961,8 +1076,12 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
   let fallbackReason = useIdb ? null : "unavailable";
   if (useIdb) {
     try {
+      /* The new database (release 4): the text as its paragraphs. The
+         import worker writes a remote record's itself. A text whose
+         chapters could not be built is kept as one chapter of its
+         parts, so it is never without words. */
       if (remote) await remote.store(id);
-      else await idbPut(id, segments, structure);
+      else await textsDb.putDoc(id, structure && structure.length ? structure : oneChapter(segments));
       storedInIdb = true;
     } catch {
       // The database exists and turned the write down -- almost always
@@ -981,7 +1100,7 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
     truncatedFrom = content.length;
     body = clipToSentence(body, FALLBACK_TEXT_CHARS);
     segments = chunk(body);
-    try { structure = buildChapters(body); } catch { structure = []; }
+    try { structure = buildChapters(body, kindOf(rec)); } catch { structure = []; }
   }
   if (!storedInIdb) {
     bodyLength = body.length;
@@ -1017,12 +1136,23 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
      "old record" and "opted in" indistinguishable. */
   if (clean === false) item.clean = false;
   if (words != null) item.words = words;
+  /* verse, code or list (engine/text-kind.js); prose is kept as nothing. */
+  if (kindOf(rec) !== "prose") item.kind = kindOf(rec);
   // The bundled sample. Marked so the list can label it, so deleting it
   // can be remembered, and so a later build can tell that the copy in
   // this browser is out of date. See engine/custom-sample.js.
   if (sample) {
     item.sample = true;
     if (sampleVersion) item.sampleVersion = String(sampleVersion);
+  }
+  /* In the new database a part is a paragraph, and the count the site
+     reads (`segCount`) is the count of parts. The inline fallback below
+     keeps the old shape, and is read the old way. */
+  if (storedInIdb) {
+    item.v = 2;
+    item.segCount = remote ? (typeof rec.partCount === "number" ? rec.partCount : segCount)
+      : (structure && structure.length ? structure : oneChapter(segments)).reduce((n, c) => n + c.paragraphs.length, 0);
+    delete item.lastSeg;
   }
   // Only the fallback path keeps bodies in the index record.
   if (!storedInIdb) item.segments = segments;
@@ -1061,7 +1191,7 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
   const perTotal = useIdb ? MAX_TOTAL_CHARS : FALLBACK_TOTAL_CHARS;
   const evicted = [];
   const evictedIds = [];
-  let total = list.reduce((s, x) => s + (x.bytes || 0), 0);
+  let total = list.reduce((s, x) => s + (x.bytes || 0), 0) + removedChars();
   while (total > perTotal && list.length > 1) {
     const drop = list.pop();
     total -= drop.bytes || 0;
@@ -1069,17 +1199,26 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
     evictedIds.push(drop.id);
   }
 
+  /* Even with every other text gone the removed ones leave no room: say
+     so, and what frees it, and keep nothing. */
+  if (total > perTotal && removedChars()) {
+    if (storedInIdb) textsDb.deleteText(id).catch(() => {});
+    throw new Error("There is no room in this browser for this text." + removedRoomNote());
+  }
+
   // write() returns false when the browser refuses the quota, and the
   // old code ignored it -- the toast said "Saved" whether or not
   // anything had been. Put the previous list back and say what happened.
   if (!write(KEY_CUSTOM, list)) {
     write(KEY_CUSTOM, previous);
-    if (storedInIdb) idbDelete(id).catch(() => {});
-    throw new Error("Your browser is out of storage for this site. Delete a saved text and try again.");
+    if (storedInIdb) textsDb.deleteText(id).catch(() => {});
+    throw new Error("Your browser is out of storage for this site. Delete a saved text and try again." + removedRoomNote());
   }
 
   // The index is committed, so the evicted bodies are now unreachable.
-  for (const dead of evictedIds) { idbDelete(dead).catch(() => {}); noteGone("t", dead); }
+  for (const dead of evictedIds) { idbDelete(dead).catch(() => {}); textsDb.deleteText(dead).catch(() => {}); noteGone("t", dead); }
+  // A copy of the record beside the words, which brings the text back if the browser clears the list (texts-move.js, recoverList).
+  if (storedInIdb) textsDb.putRecord(item).catch(() => {});
   // Signed in, the account keeps it too, under its caps (sync/keep.js).
   touched();
 
@@ -1129,25 +1268,10 @@ export async function migrateInlineToIdb() {
   return moved.size;
 }
 
-/* Remember where the reader got to, so returning to a long import
-   resumes instead of restarting. Best-effort: losing a bookmark must
-   never cost someone the text itself. */
-export function setSegProgress(id, seg) {
-  const list = listSaved();
-  const i = list.findIndex((x) => x.id === id);
-  if (i < 0) return true;
-  list[i].lastSeg = Math.max(0, seg | 0);
-  /* When it was last typed, and the way (release 482): what "Where you
-     left off" on Your texts reads. Not `at`, which the account merges on. */
-  list[i].typedAt = new Date().toISOString();
-  list[i].typedBy = "segment";
-  // false when the browser would not keep it; the practice page says so.
-  return write(KEY_CUSTOM, list);
-}
-
-/* A run of a text read by chapter was recorded: note when, and the way,
-   beside the segment place. The chapter place itself is the profile's
-   (bookProgress); this only says which of the two was typed last. A
+/* A run of a text was recorded: note when (`typedAt`, which orders Where
+   you left off on Your texts). The place itself is the reader's, the
+   profile's bookProgress, and the way is always "chapter"; it is kept
+   only so a copy of the record from before release 486 still reads. A
    checked write like the rest: false when the browser would not keep it. */
 export function noteTyped(id, by) {
   const list = listSaved();
@@ -1158,11 +1282,6 @@ export function noteTyped(id, by) {
   return write(KEY_CUSTOM, list);
 }
 
-export function getSegProgress(id) {
-  const item = getSaved(id);
-  return item ? (item.lastSeg | 0) : 0;
-}
-
 export const LIMITS = {
   perText: MAX_TEXT_CHARS,
   total: MAX_TOTAL_CHARS,
@@ -1171,18 +1290,33 @@ export const LIMITS = {
 };
 
 export function deleteSaved(id, { remember = true } = {}) {
-  const gone = getSaved(id);
-  const list = listSaved().filter((x) => x.id !== id);
+  /* A text on the list, or one that was removed and is deleted for good
+     now (release 488). Either way it is gone from this browser, with its
+     words, its place and its numbers. */
+  const live = getSaved(id);
+  const removed = live ? null : listRemoved().find((x) => x.id === id) || null;
+  const gone = live || removed;
   /* The list first, and nothing else unless the browser took it: a
      body deleted under a text still on the list would be a text that
      opens empty. Returns false, and the page says the text is still
      there. A body whose own delete fails after this is found by
-     sweepOwnerless(). */
-  if (!write(KEY_CUSTOM, list)) return false;
-  if (idbSupported()) idbDelete(id).catch(() => {});
+     sweepOwnerless(). A removed text is dropped from its own list the
+     same way. */
+  if (removed) {
+    if (!saveRemoved(listRemoved().filter((x) => x.id !== id))) return false;
+  } else {
+    const list = listSaved().filter((x) => x.id !== id);
+    if (!write(KEY_CUSTOM, list)) return false;
+    // A stale entry for the same id (the text came back) goes too, if the browser lets it.
+    if (live && read(KEY_CUSTOM_REMOVED, null)) saveRemoved(listRemoved().filter((x) => x.id !== id));
+  }
+  // Both copies: a deleted text is not kept as a way back.
+  if (idbSupported()) { idbDelete(id).catch(() => {}); textsDb.deleteText(id).catch(() => {}); }
   /* A text in an account leaves a record of the delete, so it is deleted
-     on the account's other devices too (sync/keep-marks.js). */
-  if (gone) noteGone("t", id);
+     on the account's other devices too (sync/keep-marks.js), and its words
+     leave the account. A text removed before release 493 left that record
+     when it was removed, and has no other. */
+  noteGone("t", id);
   /* The chapter reader's progress is not on the record. It lives on the
      PROFILE, under bookProgress["custom:<id>"], because a custom text
      read by chapter uses the library reader's storage exactly as a book
@@ -1197,6 +1331,10 @@ export function deleteSaved(id, { remember = true } = {}) {
        fold would bring it back. */
     updateActive((p) => {
       if (p && p.bookProgress) delete p.bookProgress[customBookSlug(id)];
+      /* Its totals go with it (engine/text-stats.js), unless the sample
+         is only being replaced by a newer one. The runs kept first are
+         folded in, so they cannot bring the totals back. */
+      if (p && remember) { ensureTextStats(p); dropText(p, id); }
       return markReset(p, `book:${customBookSlug(id)}`);
     });
   } catch {}
@@ -1210,11 +1348,178 @@ export function deleteSaved(id, { remember = true } = {}) {
   return true;
 }
 
+/* Is this text's record in an account (sync/keep-marks.js)? Only then does
+   its time matter to anyone. */
+function inAccount(id) {
+  try { return !!readKeep().own["t:" + id]; } catch { return false; }
+}
+/* A time, as ISO text, after `was` (a record's time, or none) and not
+   before `now`. */
+const laterThan = (was, now) => new Date(Math.max(now, (Date.parse(was) || 0) + 1)).toISOString();
+
+/* ── Remove and put back (release 488; plans/your-texts.md, "Edit,
+   remove, export") ────────────────────────────────────────────────
+   Remove takes a text off the list at once and keeps it, so it can be
+   put back (Undo, or Removed texts) for REMOVED_KEEP_DAYS days. What
+   moves is the text's RECORD: from the list (KEY_CUSTOM) to
+   KEY_CUSTOM_REMOVED, with the time it was removed and the place it had
+   on the list. Its words stay where they are, in the databases. So every
+   reader of the list (the lessons, Where you left off, Export all, the
+   word lists, Stats) leaves a removed text out without a change.
+
+   Its place (the profile's bookProgress), its numbers and its lesson
+   results are not touched: they go only when the text is deleted for
+   good (deleteSaved). With an account (release 493), the text stays in it,
+   marked removed with the time, for its 30 days: its other devices move
+   it to their own Removed texts, Put back on any of them takes it back
+   on all, and deleting it for good, or the end of the 30 days, takes its
+   words out of the account (sync/keep.js). An account's note that the
+   text was deleted here, left by a removal before release 493, is
+   honored as it was (see restoreSaved).
+
+   Every write is checked. The removed list is written first and the list
+   second, so a browser that refuses either leaves the text where it was,
+   and says so. */
+export function removeSaved(id, now = Date.now()) {
+  const list = listSaved();
+  const at = list.findIndex((x) => x && x.id === id);
+  if (at < 0) return null;
+  const item = list[at];
+  const rec = { ...item, removedAt: new Date(now).toISOString(), removedFrom: at };
+  /* In an account, the removal is a change of the record that beats every
+     earlier one, and its time is the time of the removal. */
+  if (inAccount(id)) rec.at = laterThan(item.at, now);
+  const before = listRemoved();
+  /* The bundled sample is marked dismissed at once, so it is not seeded
+     again while it is removed or after. */
+  const marker = read(KEY_CUSTOM_SAMPLE, null);
+  const undoMarker = () => { if (item.sample) { if (marker === null) remove(KEY_CUSTOM_SAMPLE); else write(KEY_CUSTOM_SAMPLE, marker); } };
+  if (item.sample && !write(KEY_CUSTOM_SAMPLE, "dismissed")) return false;
+  if (!saveRemoved([rec, ...before.filter((x) => x.id !== id)])) { undoMarker(); return false; }
+  if (!write(KEY_CUSTOM, list.filter((_, i) => i !== at))) {
+    saveRemoved(before);
+    undoMarker();
+    return false;
+  }
+  // The copy beside the words keeps the time too, so a cleared list cannot bring a removed text back (texts-move.js, recoverList).
+  if (item.v === 2 && idbSupported()) textsDb.putRecord(rec).catch(() => {});
+  /* A text in an account stays there while it is removed (release 493),
+     marked with when it was removed, so the account's other devices move
+     it to their own Removed texts and a Put back anywhere takes it back
+     everywhere. Nothing is deleted until it is deleted for good. */
+  touched();
+  return rec;
+}
+
+/* Drop a removed text's entry, nothing else: its words are not touched.
+   For a text that came back by another way (a backup file). True when the
+   browser kept the change. */
+export function dropRemoved(id) {
+  const raw = read(KEY_CUSTOM_REMOVED, []);
+  const items = Array.isArray(raw) ? raw.filter((x) => x && typeof x.id === "string") : [];
+  if (!items.some((x) => x.id === id)) return true;
+  return saveRemoved(items.filter((x) => x.id !== id));
+}
+
+/* The time to give a text that is put back, when the account has a note
+   that it was deleted here: a time after that note, so the text's record
+   is the later one wherever the two meet (sync/keep.js, later()). Null
+   when there is no such note, and the record keeps the time it had. */
+export function putBackAt(id, now = Date.now()) {
+  try {
+    const g = readKeep().gone["t:" + id];
+    if (!g) return null;
+    return new Date(Math.max(now, (Date.parse(g.at) || 0) + 1)).toISOString();
+  } catch { return null; }
+}
+
+/* Put a removed text back on the list, as it was: at the place it had
+   (or the last, when the list is shorter now), with its title, words,
+   numbers, place and lesson switch. Resolves to the record, null when
+   no such removed text is here, or false when the browser would not
+   keep the change (nothing is then changed).
+
+   With an account: the note that the text was deleted here stays until
+   the text's words are sent again, as it does for a new text, and the
+   record is given a time after it (putBackAt), so no device that heard
+   of the removal deletes the text again, and every one that did takes it
+   back. Nothing here deletes the text on this device: that happens only
+   to a text the account owns, and removing let go of it
+   (sync/keep-marks.js, noteGone). */
+export function restoreSaved(id, now = Date.now()) {
+  const removed = listRemoved();
+  const rec = removed.find((x) => x.id === id);
+  if (!rec) return null;
+  const { removedAt, removedFrom, ...item } = rec;
+  /* Back in its folder, or in none when the folder is gone by now. */
+  if (item.folder) { const f = findFolder(item.folder); if (f) item.folder = f; else delete item.folder; }
+  const stamp = putBackAt(id, now);
+  if (stamp) item.at = stamp;
+  /* In an account, putting back is a change of the record that beats the
+     removal, so every device that heard of the removal takes it back. */
+  if (inAccount(id)) item.at = laterThan(new Date(Math.max(Date.parse(stamp) || 0, Date.parse(rec.at) || 0)).toISOString(), now);
+  const list = listSaved();
+  const place = Number.isInteger(removedFrom) ? Math.max(0, Math.min(list.length, removedFrom)) : 0;
+  const marker = read(KEY_CUSTOM_SAMPLE, null);
+  if (item.sample && marker !== null) remove(KEY_CUSTOM_SAMPLE);
+  const undoMarker = () => { if (item.sample && marker !== null) write(KEY_CUSTOM_SAMPLE, marker); };
+  const next = [...list.slice(0, place), item, ...list.slice(place)];
+  if (!write(KEY_CUSTOM, next)) { undoMarker(); return false; }
+  if (!saveRemoved(removed.filter((x) => x.id !== id))) {
+    write(KEY_CUSTOM, list);
+    undoMarker();
+    return false;
+  }
+  if (item.v === 2 && idbSupported()) textsDb.putRecord(item).catch(() => {});
+  touched();
+  return item;
+}
+
+/* Delete for good every removed text kept longer than REMOVED_KEEP_DAYS,
+   and drop entries that came back onto the list. Silent. A text whose
+   removal has no readable time is given today's, so it is kept the full
+   time. Resolves to how many were deleted. */
+export function purgeRemoved(now = Date.now()) {
+  const raw = read(KEY_CUSTOM_REMOVED, []);
+  if (!Array.isArray(raw) || !raw.length) return 0;
+  const items = listRemoved();
+  const cutoff = now - REMOVED_KEEP_DAYS * 24 * 60 * 60 * 1000;
+  let fixed = false;
+  for (const x of items) if (Number.isNaN(Date.parse(x.removedAt))) { x.removedAt = new Date(now).toISOString(); fixed = true; }
+  if (fixed || items.length !== raw.length) saveRemoved(items);
+  let n = 0;
+  for (const x of items) {
+    if (Date.parse(x.removedAt) > cutoff) continue;
+    if (deleteSaved(x.id)) n++;
+  }
+  return n;
+}
+
+/* Start a text over (release 486): clear its one place, the marks of
+   what was typed and the spot left part way in a page, so it opens at
+   the beginning with nothing typed. The text itself, its title and its
+   place on the list are not touched. A note of the reset goes with the
+   profile, as for a deleted text, so another device does not bring the
+   marks back. Resolves to true when the browser kept the change. */
+export function startOver(id) {
+  const slug = customBookSlug(id);
+  let saved = null;
+  try {
+    saved = updateActive((p) => {
+      if (p && p.bookProgress) delete p.bookProgress[slug];
+      if (p && p.resume) for (const k of Object.keys(p.resume)) if (k.startsWith(`b:${slug}:`)) delete p.resume[k];
+      return markReset(p, `book:${slug}`);
+    });
+  } catch { saved = null; }
+  return !!saved;
+}
+
 /* Used by the settings "wipe everything" button -- clearing the
    localStorage keys alone would leave every imported book on disk. */
 export async function deleteAllSaved() {
   if (!idbSupported()) return;
   try { await idbClearAll(); } catch {}
+  try { await textsDb.clearAll(); } catch {}
 }
 
 export function getSaved(id) {
@@ -1263,7 +1568,8 @@ export function renameSaved(id, title) {
      limit   { kind: "words", n }     that many words
              { kind: "time", n }      n seconds; the engine ends the run
              { kind: "sections", n }  the first n segments of the text
-     filter  optional regular expression; only matching words are used
+     filter  optional pattern ("Only words that match"); only matching
+             words are used
 
    The choice is stored on the saved text's own index record (`play`),
    not in the practice URL: a filter is something the reader typed, and
@@ -1286,7 +1592,7 @@ export function compileWordFilter(src) {
     return { re: new RegExp(s, "u"), error: null };
   } catch (err) {
     const why = err && err.message ? String(err.message).replace(/^Invalid regular expression:\s*/i, "") : "";
-    return { re: null, error: "That is not a valid regular expression" + (why ? ": " + why : ".") };
+    return { re: null, error: "That is not a valid pattern" + (why ? ": " + why : ".") };
   }
 }
 
@@ -1347,6 +1653,83 @@ export function buildPlayText(segments, play, rng = Math.random) {
     for (let i = 0; out.length < want; i++) out.push(pool[i % pool.length]);
   }
   return { text: out.join(" "), words: pool.length, timeSec: cfg.limit.kind === "time" ? cfg.limit.n : 0, error: null };
+}
+
+/* ── How much at a time (release 491) ─────────────────────────────
+   What one run of a text is: a page (six paragraphs, the default), a
+   chapter, or a part (one paragraph). It is a setting of the text, kept on
+   its record as `pace` (nothing is stored for a page, the default), and it
+   changes what one run is, and where Continue, the Contents and Next go,
+   and nothing else. A text has one place, a character in a paragraph,
+   whichever is chosen, so a change never loses the place or a typed mark.
+   It stays on this device, as the word test's setup does, and Export all
+   carries it. */
+export const PACES = ["page", "chapter", "part"];
+export const paceOf = (item) => (item && PACES.indexOf(item.pace) !== -1 ? item.pace : "page");
+
+export function setPace(id, pace) {
+  if (PACES.indexOf(pace) === -1) return null;
+  const list = listSaved();
+  const i = list.findIndex((x) => x.id === id);
+  if (i < 0) return null;
+  if (paceOf(list[i]) === pace) return pace;
+  if (pace === "page") delete list[i].pace; else list[i].pace = pace;
+  if (!write(KEY_CUSTOM, list)) return false;
+  return pace;
+}
+
+/* The words of a passage: whole paragraphs from the one at `from` (an
+   index over every paragraph of the text, in order), in one string, up to
+   `chars` characters, but never fewer than one paragraph; one longer than
+   that is cut at a sentence end. Null when there is nothing there. Pure. */
+export function passageText(chapters, from, chars) {
+  const paras = [];
+  for (const c of Array.isArray(chapters) ? chapters : []) for (const p of (c && c.paragraphs) || []) paras.push(String((p && p.text) || ""));
+  const out = [];
+  let n = 0;
+  for (let i = Math.max(0, from | 0); i < paras.length; i++) {
+    const t = paras[i].trim();
+    if (!t) continue;
+    if (out.length && n + 1 + t.length > chars) break;
+    out.push(t);
+    n += (out.length > 1 ? 1 : 0) + t.length;
+  }
+  if (!out.length) return null;
+  const text = out.join(" ");
+  return text.length > chars ? clipToSentence(text, chars) : text;
+}
+
+/* What a dictation of a text reads and has typed (release 505), from the
+   paragraph at `from` (an index over every paragraph, as passageText
+   counts), by the text's kind. Prose is one string cut at sentence ends,
+   as passageText cuts a passage, up to `chars`. Verse and a list are an
+   array of lines, one for each line, for a voice cannot say a line break:
+   each line is its own piece, and the break is neither said nor typed;
+   whole lines up to `chars`, never fewer than one. Code is null (a voice
+   cannot say code), and so is a text with nothing from `from` on. The
+   chapters are as they are typed (text-kind.js, typedChapters), so a
+   chapter's title is not among the paragraphs and is never read. Pure. */
+export function dictationText(chapters, from, kind, chars) {
+  if (kind === "code") return null;
+  if (kind === "verse" || kind === "list") {
+    const lines = [];
+    let n = 0, i = 0;
+    for (const c of Array.isArray(chapters) ? chapters : []) {
+      for (const p of (c && c.paragraphs) || []) {
+        if (i++ < Math.max(0, from | 0)) continue;
+        for (const raw of String((p && p.text) || "").split("\n")) {
+          const t = raw.trim();
+          if (!t) continue;
+          if (lines.length && n + 1 + t.length > chars) return lines;
+          lines.push(t);
+          n += (lines.length > 1 ? 1 : 0) + t.length;
+        }
+      }
+    }
+    return lines.length ? lines : null;
+  }
+  const t = passageText(chapters, from, chars);
+  return t ? t.replace(/\s*\n\s*/g, " ") : null;
 }
 
 /* Pin a saved custom text as a personal lesson — appears on the

@@ -2,10 +2,10 @@
 permalink: /data/results-marks.json
 eleventyExcludeFromCollections: true
 ---
-{#- The results card's four marks, by the id of the template the card
+{#- The results card's three drawn marks, by the id of the template the card
     keeps each in (partials/results-marks.njk), for the preview in
     Settings > After a run > Results card (pages/settings-card.js),
     which fetches them only on Settings: the page itself holds no copy,
     so its ids stay its own. -#}
-{%- set marks = { "tt-coin-mark": depotArt.coin(20), "tt-logbook-mark": depotArt.logbook(20), "tt-compass-mark": depotArt.compass(20), "tt-honor-mark": depotArt.honor(20) } -%}
+{%- set marks = { "tt-coin-mark": depotArt.coin(20), "tt-logbook-mark": depotArt.logbook(20), "tt-honor-mark": depotArt.honor(20) } -%}
 {{ marks | dump | safe }}

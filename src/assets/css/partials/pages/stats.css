@@ -1,11 +1,3 @@
-.stats-grid{display:grid;grid-template-columns:1fr;gap:var(--space-4)}
-@media (min-width:768px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
-@media (min-width:1024px){.stats-grid{grid-template-columns:repeat(4,1fr)}}
-/* Stat tiles: bordered, no fill; a tracked sans label over a serif numeral. */
-.stats-tile{padding:var(--space-4) var(--space-5);background:transparent;border:1px solid var(--rule);display:flex;flex-direction:column;gap:.35rem}
-.stats-tile__label{display:block;font-family:var(--font-sans);font-size:var(--fs-100);font-weight:var(--fw-semibold);color:var(--fg-2);text-transform:none;letter-spacing:normal}
-.stats-tile__value{display:block;font-size:var(--fs-800);line-height:1;font-family:var(--font-body);font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
-.stats-tile__sub{color:var(--fg-2);font-size:var(--fs-200);font-family:var(--font-sans)}
 /* Two lines are kept for it, filled or empty, so a figure arriving moves nothing. */
 
 /* Print-only elements -- normally hidden, revealed by print.css. */

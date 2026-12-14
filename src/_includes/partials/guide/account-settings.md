@@ -26,6 +26,6 @@ Each device keeps its own switches with the account service, not in a profile. Y
 | **[Reactions and runs](/settings/account/#push-social)** | Tells you about reactions and runs. | On or off. Starts on. |
 | **[Board news](/settings/account/#push-board)** | Tells you about board news. | On or off. Starts on. |
 | **[Starred leaderboards](/settings/account/#push-boards)** | Tells you about starred leaderboards. It notifies only while Starred boards reset is on in your inbox. | On or off. Starts on. |
-| **[Quiet hours](/settings/account/#push-quiet)** | Holds every notification during the hours below. What arrives then waits in your inbox, with no notification later. | On or off. |
+| **[Quiet hours](/settings/account/#push-quiet)** | Holds every notification during the hours below. What arrives then waits in your inbox, with no notification later. | On or off. Starts on. |
 | **[From](/settings/account/#push-quiet-from)** | The hour quiet hours begin. They start at 10 PM. It works once Quiet hours is on. | A list of hours. |
 | **[Until](/settings/account/#push-quiet-to)** | The hour quiet hours end. They end at 8 AM. It works once Quiet hours is on. | A list of hours. |

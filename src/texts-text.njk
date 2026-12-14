@@ -1,0 +1,151 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Your text",
+  description: "One of your texts: where you are in it, how you type it, and its contents.",
+  pageSlug: "texts-text",
+  permalink: "/texts/text/",
+  noindex: true,
+  eleventyExcludeFromCollections: true,
+}
+---
+{#- A text's page (plans/your-texts.md, release 5). One built page serves
+    every text: its id rides after the # (/texts/text/#c_abc123def456), so
+    no id reaches a server log, and pages/text-page.js fills this shell
+    from the browser's own store and follows the hash. The title of the
+    document stays "Your text": an analytics tracker sends the document's
+    title, and a person's title for a text is theirs alone. Everything
+    that can be done with a text is here (Continue, its numbers, its
+    contents, Save as lesson, More); the list of texts has no button in a
+    row. -#}
+<header class="page-title ap-title tp-head">
+  <a class="page-title__back" href="/texts/">{% inlineSvg "chevron-left" %}<span>Your texts</span></a>
+  <h1 class="page-title__heading" id="tp-title" dir="auto">Your text</h1>
+  <div class="page-title__actions tp-more" id="tp-more-wrap" hidden>
+    <button type="button" class="btn btn--icon" id="tp-more" aria-expanded="false" aria-controls="tp-menu" aria-label="More" data-tip="More">{% inlineSvg "ellipsis" %}</button>
+    <div class="more-menu" id="tp-menu" role="group" aria-label="More" hidden></div>
+  </div>
+</header>
+
+<div class="tp" id="tp">
+  {#- Said when the address names no text, or a text this browser does not
+      have. Filled by the script, which is the only thing that knows. -#}
+  <p class="tp-missing" id="tp-missing" role="status" hidden>That text is not in this browser. <a href="/texts/">Your texts</a> lists the ones that are.</p>
+
+  <div id="tp-body" hidden>
+    {#- With accounts on and a person signed in, a text the account keeps
+        on this device only says so, and why in a tooltip. -#}
+    {#- The folder the text is in, one quiet line under the title; only
+        when it is in one (release 7). -#}
+    <p class="tp-folder" id="tp-folder" hidden></p>
+    {#- How it is typed (release 10): Verse, Code or List; nothing for prose. -#}
+    <p class="tp-folder" id="tp-kind" hidden></p>
+
+    <p class="tp-here" id="tp-here" tabindex="0" hidden>On this device only</p>
+
+    {#- The open panels of More: Rename, Move to folder and Export. -#}
+    <div class="tp-panel tp-panel--row" id="tp-rename" hidden>
+      <label class="visually-hidden" for="tp-rename-field" id="tp-rename-label">New title</label>
+      <input class="tp-panel__field" id="tp-rename-field" type="text" maxlength="80" autocomplete="off" data-action="rename-field">
+      <button class="btn btn--small btn--primary" type="button" data-action="rename-save">Save</button>
+      <button class="btn btn--small" type="button" data-action="rename-cancel">Cancel</button>
+    </div>
+    <div class="tp-panel tp-move" id="tp-move" hidden>
+      <fieldset class="tp-move__set">
+        <legend class="tp-panel__label">Move to folder</legend>
+        <div class="tp-move__list" id="tp-move-list"></div>
+      </fieldset>
+      <div class="tp-panel--row tp-move__new">
+        <label class="visually-hidden" for="tp-move-new">New folder</label>
+        <input class="tp-panel__field" id="tp-move-new" type="text" maxlength="40" autocomplete="off" placeholder="New folder" data-action="move-new-field">
+        <button class="btn btn--small btn--primary" type="button" data-action="move-new">Save</button>
+        <button class="btn btn--small" type="button" data-action="move-done">Done</button>
+      </div>
+      <p class="tp-panel__hint tp-move__error" id="tp-move-error" role="alert" hidden></p>
+    </div>
+    <div class="tp-panel tp-panel--row" id="tp-export" hidden>
+      <span class="tp-panel__label" id="tp-export-label">Export as</span>
+      <button class="btn btn--small" type="button" data-action="export-txt" aria-describedby="tp-export-label">Plain text</button>
+      <button class="btn btn--small" type="button" data-action="export-md" aria-describedby="tp-export-label">Markdown</button>
+      <button class="btn btn--small" type="button" data-action="export-cancel">Cancel</button>
+    </div>
+
+    <section class="tp-go" aria-label="Where you are">
+      <div class="tp-go__row">
+        <a class="btn btn--primary tp-go__btn" id="tp-continue" href="/texts/">Continue</a>
+        <div class="tt-textbar tp-go__bar" id="tp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="tt-textbar__fill"></span></div>
+      </div>
+      <p class="tp-go__line" id="tp-line"></p>
+    </section>
+
+    {#- The four numbers and Speed by chapter, in the markup of Your typing
+        on a work's page (partials/work/your-typing.njk), drawn by the
+        same two functions (pages/work-typing.js). -#}
+    <section class="work-typing tp-typing" id="tp-typing" aria-label="Your typing in this text">
+      <dl class="work-typing__cards" data-wt-cards></dl>
+      <div class="work-typing__chart" data-wt-chart hidden>
+        <h2 class="work-typing__chart-title" data-wt-chart-title>Speed by chapter</h2>
+        <div class="work-typing__svg"><svg role="img" aria-label="Your average speed in each chapter you typed"></svg></div>
+        <p class="work-typing__note" data-wt-note></p>
+        <details class="work-typing__table">
+          <summary>{% inlineSvg "table-2" %}<span>Show as a table</span></summary>
+          <table class="work-typing__rows"><thead><tr><th scope="col" data-wt-col>Chapter</th><th scope="col">Runs</th><th scope="col">Speed</th><th scope="col">Accuracy</th></tr></thead><tbody></tbody></table>
+        </details>
+      </div>
+    </section>
+
+    <section class="tp-contents" aria-labelledby="tp-contents-title">
+      <h2 class="tp-contents__title" id="tp-contents-title">Contents</h2>
+      <ol class="tp-rows" id="tp-rows"></ol>
+      <p class="tp-contents__more" id="tp-more-rows" hidden><button type="button" class="btn" id="tp-show-more">Show 60 more</button></p>
+    </section>
+
+    {#- Ways to type (release 491): a passage, Hard words, Dictation (release
+        502; not for code) and the word test,
+        in the grouped list Save as lesson uses, and How much at a time, the
+        text's one setting. Each row is one link or one button with its
+        line under it; the script fills the lines, the links and the
+        count, from this browser's own store. The word test's form opens
+        under the rows, where it was pressed. -#}
+    <section class="tp-ways" id="tp-ways" aria-labelledby="tp-ways-title">
+      <h2 class="tp-contents__title" id="tp-ways-title">Ways to type</h2>
+      <ul class="glist__rows tp-ways__rows">
+        <li><a class="glist__row" id="tp-way-passage" href="/texts/" aria-describedby="tp-way-passage-sub">
+          <span class="glist__label">A passage<span class="glist__sub" id="tp-way-passage-sub">One minute of untyped text. Your place stays.</span></span>
+          <span class="glist__chevron">{% inlineSvg "chevron-right" %}</span>
+        </a></li>
+        <li><a class="glist__row" id="tp-way-hard" href="/texts/" aria-describedby="tp-way-hard-sub">
+          <span class="glist__label">Hard words<span class="glist__sub" id="tp-way-hard-sub">Miss a few words and they are listed here.</span></span>
+          <span class="glist__chevron">{% inlineSvg "chevron-right" %}</span>
+        </a></li>
+        <li><a class="glist__row" id="tp-way-dictation" href="/dictation/" aria-describedby="tp-way-dictation-sub">
+          <span class="glist__label">Dictation<span class="glist__sub" id="tp-way-dictation-sub">Hear it, then type it.</span></span>
+          <span class="glist__chevron">{% inlineSvg "chevron-right" %}</span>
+        </a></li>
+        <li><button type="button" class="glist__row" id="tp-way-words" data-action="play" aria-expanded="false" aria-controls="tp-play" aria-describedby="tp-way-words-sub">
+          <span class="glist__label">Word test<span class="glist__sub" id="tp-way-words-sub">Words from this text as a list you set up.</span></span>
+        </button></li>
+      </ul>
+      <div class="tp-panel" id="tp-play" hidden></div>
+      <ul class="glist__rows tp-ways__rows tp-pace" id="tp-pace">
+        <li><div class="glist__row glist__row--offer" role="radiogroup" aria-labelledby="tp-pace-label" aria-describedby="tp-pace-help">
+          <span class="glist__label"><span id="tp-pace-label">How much at a time</span><span class="glist__sub" id="tp-pace-help" aria-live="polite">A page is six paragraphs.</span></span>
+          <span class="seg tp-pace__seg">
+            <label class="seg__opt"><input type="radio" name="tp-pace" value="page" data-pace><span>A page</span></label>
+            <label class="seg__opt"><input type="radio" name="tp-pace" value="chapter" data-pace><span>A chapter</span></label>
+            <label class="seg__opt"><input type="radio" name="tp-pace" value="part" data-pace><span>A part</span></label>
+          </span>
+        </div></li>
+      </ul>
+    </section>
+
+    <section class="tp-lesson">
+      <ul class="glist__rows tp-lesson__rows">
+        <li><button type="button" class="glist__row" id="tp-lesson" role="switch" aria-checked="false" aria-describedby="tp-lesson-sub">
+          <span class="glist__label">Save as lesson<span class="glist__sub" id="tp-lesson-sub">Lists this text under Lessons.</span></span>
+          <span class="switch__track" aria-hidden="true"></span>
+        </button></li>
+      </ul>
+    </section>
+  </div>
+</div>

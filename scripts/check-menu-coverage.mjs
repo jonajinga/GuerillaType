@@ -1711,8 +1711,9 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
        section page beside its neighbor, not an item of it. */
     const named = panelItems.some((i) => i.href === u);
     /* A group's page of Settings (release 128) has its own way back,
-       Settings at its top, and no breadcrumb (navigation.js, parentOf). */
-    const parent = m && index.has(m[1]) && !named && m[1] !== "/settings/" ? { href: m[1], label: index.get(m[1]) } : null;
+       Settings at its top, and no breadcrumb (navigation.js, parentOf).
+       So do the pages under Your texts (release 487). */
+    const parent = m && index.has(m[1]) && !named && m[1] !== "/settings/" && m[1] !== "/texts/" ? { href: m[1], label: index.get(m[1]) } : null;
     let ld = null;
     try { ld = JSON.parse((html.match(/<script type="?application\/ld\+json"?>([\s\S]*?)<\/script>/) || [])[1] || "null"); } catch {}
     const graph = (ld && ld["@graph"]) || [];

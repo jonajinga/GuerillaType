@@ -867,20 +867,6 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
   .mc--page .mc-groups{grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
   .mc--page .mc-lead,.mc--page .mc-all{max-width:24rem}
 }
-/* Everything in <section>: the rest of a section's links, closed on a
-   phone until pressed (src/menu.njk). */
-.section-everything{margin-top:var(--space-4)}
-.section-everything__summary{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:52px;padding:0 .9rem;border-radius:16px;background:var(--bg-1);color:var(--fg-0);font-size:1rem;font-weight:var(--fw-medium);cursor:pointer;list-style:none}
-.section-everything__summary::-webkit-details-marker{display:none}
-.section-everything__summary .icon{flex:none;width:18px;height:18px;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
-.section-everything[open] > .section-everything__summary .icon{transform:rotate(180deg)}
-.section-everything[open] > .section-everything__summary{margin-bottom:var(--space-4)}
-@media (prefers-reduced-motion:reduce){.section-everything__summary .icon{transition:none}}
-/* On a wide screen the section's page is the full list alone (src/menu.njk
-   marks it): the menu is the header's panel there, and showing both would
-   say everything twice. */
-[data-everything-alone] > .mc--page,[data-everything-alone] > .section-everything > .section-everything__summary{display:none}
-[data-everything-alone] > .section-everything{margin-top:0}
 
 /* The header and the bar paint whole (release 435; audit of December 11,
    2026, F6): while the page's markup is still arriving, their contents

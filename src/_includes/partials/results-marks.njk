@@ -1,6 +1,8 @@
-{# The results card's four marks (fx/coin-line.js copies each, with new
-   ids). The preview in Settings > After a run > Results card fetches the
-   same four from /data/results-marks.json (results-marks-data.njk).
+{# The results card's three drawn marks, for coins, service and
+   achievements (fx/coin-line.js copies each, with new ids); XP's mark is
+   your rank's insignia, which coin-line.js draws itself. The preview in
+   Settings > After a run > Results card fetches the same three from
+   /data/results-marks.json (results-marks-data.njk).
    Templates: they draw nothing and take no room. #}
 {# The coin drawing, art/depot/items/coin.svg, for the card's coin line
    (fx/coin-line.js copies it, with new ids, when a run earns coins). A
@@ -9,7 +11,6 @@
 {# The service mark, the field logbook, for the earned line and the
    Service row (fx/coin-line.js copies it, with new ids). #}
 <template id="tt-logbook-mark">{{ depotArt.logbook(20) | safe }}</template>
-<template id="tt-compass-mark">{{ depotArt.compass(20) | safe }}</template>
 {# The achievements mark, the brass medal (release 346), for the earned
    line and the Earned section's tallies. #}
 <template id="tt-honor-mark">{{ depotArt.honor(20) | safe }}</template>

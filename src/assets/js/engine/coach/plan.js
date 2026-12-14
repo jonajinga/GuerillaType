@@ -13,11 +13,13 @@
    least half of the steps (rounded up) are done. One run counts toward
    one step: the first, in the plan's order, that still has room that day.
 
-   The saved run record cannot tell every step apart. Practice on the
-   words you mix up (?practice=confusions), on your slow words
-   (?practice=slow) and a review lesson (?review=) all run as a word test
-   typed as practice, and the record says only that: mode "words", noBest
-   "practice". Those three steps match that one shape.
+   Practice on the keys you mix up (?practice=confusions), on your slow
+   words (?practice=slow) and a review lesson (?review=) all run as a word
+   test typed as practice: mode "words", noBest "practice". Since release
+   481 the run also says which it was (`pk`: "mixups", "slow", "review",
+   or "missed" for Practice my mistakes), and each step counts only its
+   own. A run saved before that has no `pk` and counts for any of the
+   three, as it did.
 
    Pure: no page, no storage, and `now` is always passed. */
 
@@ -153,7 +155,11 @@ export function makePlan(result, profile, { now, aim = "auto", log = [] } = {}) 
   };
   const keysStep = (f) => {
     const keys = keyList(f);
-    return make("drill-keys", { finding: f.id, keys, href: at("drill=you-keys", "drill-keys"), measure: { id: "keys-acc", value: f.measure ? f.measure.value : null, keys } });
+    /* The keys themselves go with the drill, so it types those keys,
+       symbols and capitals included, not only common words (the owner's
+       report of December 13, 2026: "Drill ), D, and :" typed plain words). */
+    const one = keys.filter((k) => Array.from(k).length === 1).join("");
+    return make("drill-keys", { finding: f.id, keys, href: at(`drill=you-keys${one ? `&keys=${encodeURIComponent(one)}` : ""}`, "drill-keys"), measure: { id: "keys-acc", value: f.measure ? f.measure.value : null, keys } });
   };
   const drillFor = (f) => {
     switch (f.id) {
@@ -208,9 +214,9 @@ export function makePlan(result, profile, { now, aim = "auto", log = [] } = {}) 
     else tests = make("test-60", { count: 2, href: at("mode=time&duration=60", "test-60") });
 
     /* Step 3: real text. */
-    const text = findings.find((f) => f.id === "mode-gap" || f.id === "fatigue");
+    const text = findings.find((f) => f.id === "mode-gap" || f.id === "fatigue" || f.id === "fades");
     const third = text && text.id === "mode-gap" ? make("punctuation", { finding: "mode-gap", href: at("mode=words&punctuation=1", "punctuation") })
-      : text ? make("stamina", { finding: "fatigue", href: at("endurance=1", "stamina") })
+      : text ? make("stamina", { finding: text.id, href: at("endurance=1", "stamina") })
         : make("quote", { href: at("mode=quote", "quote") });
 
     if (aim === "steadiness") {
@@ -242,9 +248,10 @@ export function makePlan(result, profile, { now, aim = "auto", log = [] } = {}) 
 /* ── Which runs count ──────────────────────────────────────────────── */
 
 const drillOf = (run) => (run.link && (run.link.drillId || run.link.drill)) || null;
-/* A word test typed as practice: what the record keeps of a slow-words
-   run, a mix-ups run and a review lesson alike. */
-const practiceWords = (run) => run.mode === "words" && run.noBest === "practice";
+/* A word test typed as practice, of the kind a step asks for. A run from
+   before release 497 does not say its kind, and counts for any. */
+const PK = { "mix-ups": "mixups", "slow-words": "slow", review: "review" };
+const practiceWords = (run, stepId) => run.mode === "words" && run.noBest === "practice" && (typeof run.pk !== "string" || run.pk === PK[stepId]);
 const stepLesson = (step) => { const m = /(?:lesson|review)=(\d+)/.exec(String(step.href || "")); return m ? m[1] : null; };
 
 /* Does one saved run count toward a step? By the run's own record:
@@ -257,7 +264,7 @@ export function matches(step, run) {
     case "drill-pairs": return run.mode === "drill" && drillOf(run) === "you-pairs";
     case "mix-ups":
     case "slow-words":
-    case "review": return practiceWords(run);
+    case "review": return practiceWords(run, step.id);
     case "letters": return run.mode === "letters";
     case "adaptive": return run.mode === "adaptive";
     case "test-60":

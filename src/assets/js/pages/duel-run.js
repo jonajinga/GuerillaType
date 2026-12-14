@@ -29,7 +29,7 @@
    Signed out, or in a build without accounts, nothing is asked: the
    panel says what a duel or a race needs. */
 
-import { rankedText, boardSpec } from "../engine/ranked.js";
+import { rankedText, boardSpec, isQuoteBoard } from "../engine/ranked.js";
 import { openShare, reportLink } from "../social/duel-share.js";
 import { verifyRun } from "../engine/verify.js";
 import { encodeLog, toBase64Url, decodeLog, fromBase64Url } from "../share/codec.js";
@@ -54,8 +54,17 @@ const ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const REFUSED = new Set(["board", "empty", "too_long", "bad_log", "skip", "paused", "stopped", "short", "overrun", "speed"]);
 const speed = (wpm) => speedText(Number(wpm) || 0, speedUnit());
 /* The length of a duel's text, from its board (10, 25, 50 or 100 words;
-   25 when the board has no count of its own, as a quote's has none). */
-const wordsOfBoard = (board) => { const sp = boardSpec(board); return (sp && sp.words) || 25; };
+   25 when the board has no count of its own). A quote's own board
+   (release 476, D9) has the quote's own count, once its frozen text is
+   loaded, which a run's page does before it names the test. */
+const wordsOfBoard = (board) => {
+  try { if (isQuoteBoard(board)) return rankedText(board, 0).split(" ").length; } catch { /* the quote is not loaded: the usual count */ }
+  const sp = boardSpec(board);
+  return (sp && sp.words) || 25;
+};
+/* What the line above the text calls the test: "25 words", or for a quote
+   "Quote, 37 words". */
+const testOfDuel = (d) => `${/^q-/.test(String((d && d.board) || "")) ? "Quote, " : ""}${wordsOfDuel(d)} words`;
 /* A duel made from a run just typed (D5) carries its text: a string of
    the site's own lowercase words that the service built itself, from
    numbers it checked against its own list. It is typed as it is, once
@@ -346,7 +355,7 @@ function whoBox(them, rankNo, pic, wpm, d) {
   const name = document.createElement("span");
   name.className = "od-who__name";
   setCodename(name, them, rankNo);
-  facts.push([disc, name], [document.createTextNode(speed(wpm))], [document.createTextNode(`${wordsOfDuel(d)} words`)]);
+  facts.push([disc, name], [document.createTextNode(speed(wpm))], [document.createTextNode(testOfDuel(d))]);
   facts.forEach((nodes, i) => {
     const item = document.createElement("span");
     item.className = "od-who__item";
@@ -362,6 +371,15 @@ function whoBox(them, rankNo, pic, wpm, d) {
     if (i < facts.length - 1) line.append(" ");
   });
   box.append(line);
+  /* A standing duel (release 477, D10) is its maker's personal best, and has
+     no closing day to say. */
+  if (d && d.standing) {
+    const best = document.createElement("p");
+    best.className = "od-who__note";
+    best.id = "tt-open-standing";
+    best.textContent = `Beat ${them}'s best: ${speed(wpm)} on ${wordsOfDuel(d)} words.`;
+    box.append(best);
+  }
   import("../social/person.js").then((m) => {
     const dc = m.discNode(them, "od-who__disc", pic, rankNo, { patch: false });
     facts[0][0].prepend(dc);
@@ -425,6 +443,7 @@ const OPEN = {
   gone: ["This duel is not open", "Its link is not one the site made.", "It may have ended, or its maker has not typed it yet.", "Its text is not one this version of the site has."],
   closed: (d) => (d.mine ? ["You have typed your duel", "Share its link, and see who took it, on the duel's page."]
     : d.me ? ["You have typed this duel", openVerdict(d.me.wpm, d)]
+    : d && d.standing ? ["This duel is not open", "Its maker may have turned Standing duels off."]
     : ["This duel has ended", "An open duel stays open for 7 days."]),
   name: (d) => (d && d.mine ? "Your open duel" : `Open duel${d && d.maker ? ` from ${d.maker.handle}` : ""}`),
   sent: (d) => (d.mine ? "" : `Sent. ${openVerdict(d.me && d.me.wpm, d)}${d.me && d.me.counted === false ? " Not counted, as you chose." : ""}`),
@@ -597,7 +616,7 @@ const DAILY = {
   needAccount: ["Today's duel needs an account", "It is typed against someone else's run, so the site has to know who you are."],
   gone: ["Today's duel is gone", "Its link is not one the site made.", "It could not be found. Open Duels to ask for it again.", "Its text is not one this version of the site has."],
   closed: (d) => (d.none
-    ? ["Nobody has typed today's text yet", "Be the first: type it as a ranked run, and come back."]
+    ? ["No one else has typed today's text yet", "When someone else types it as a ranked run, their run becomes your duel."]
     : ["You have typed today's duel", `A new one opens ${whenText(Date.parse(d.endsAt))}.`]),
   name: () => "Today's duel",
   sent: (d) => `Sent. You typed ${speed(d.me && d.me.wpm)}${d.opponent ? `; ${d.opponent.handle} typed ${speed(d.opponent.wpm)}` : ""}.`,

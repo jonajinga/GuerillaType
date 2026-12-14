@@ -61,7 +61,7 @@ export function mountRunDetail(host, input) {
      reads the same. */
   const timedRun = input.mode === "time" || input.mode === "tape";
   const deadline = Number(input.deadline) > 0 ? Number(input.deadline) : (timedRun && Number(input.ms) > 0 ? Number(input.ms) : 0);
-  const run = analyseRun(keylog, target, { ms: input.ms, deadline, prefs: input.prefs, locale: input.locale, mode: input.mode, smooth });
+  const run = analyseRun(keylog, target, { ms: input.ms, deadline, prefs: input.prefs, locale: input.locale, mode: input.mode, plainLetters: input.plainLetters, smooth });
   /* Which of its three marks the chart draws: all of them unless the
      caller says otherwise. */
   const lines = { speed: true, raw: true, errors: true, ...(input.lines || {}) };

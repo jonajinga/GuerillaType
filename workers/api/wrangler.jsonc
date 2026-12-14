@@ -55,7 +55,16 @@
     // Talk with the founder (L2): chat messages a day for each account,
     // and for each browser signed out.
     "CHAT_DAILY_SIGNED_IN": "100",
-    "CHAT_DAILY_SIGNED_OUT": "40"
+    "CHAT_DAILY_SIGNED_OUT": "40",
+    // Live races (plans/duels-and-live-races.md, B17; src/live/). "0" keeps
+    // every /live/ route answering as an unknown route and opens no room;
+    // "1" opens them. The three counts are a day's rooms for each account,
+    // races typed for each account, and rooms a signed-out browser may
+    // join (B11); move them here, without a release.
+    "LIVE_ON": "1",
+    "LIVE_ROOMS_DAILY": "30",
+    "LIVE_RACES_DAILY": "100",
+    "LIVE_GUEST_DAILY": "10"
   },
 
   // Hourly retention sweep (src/sweep.ts): expired sessions and sign-in
@@ -85,10 +94,17 @@
   "durable_objects": {
     "bindings": [
       { "name": "CHAT_ROOM", "class_name": "ChatRoom" },
-      { "name": "FOUNDER_HUB", "class_name": "FounderHub" }
+      { "name": "FOUNDER_HUB", "class_name": "FounderHub" },
+      // Live races (plans/duels-and-live-races.md, B13; src/live/): one
+      // RaceRoom for each race, named by the duel's code. Its results go to
+      // D1 (migration 0092) before its storage is cleared.
+      { "name": "RACE_ROOM", "class_name": "RaceRoom" }
     ]
   },
-  "migrations": [ { "tag": "chat-v1", "new_sqlite_classes": ["ChatRoom", "FounderHub"] } ],
+  "migrations": [
+    { "tag": "chat-v1", "new_sqlite_classes": ["ChatRoom", "FounderHub"] },
+    { "tag": "live-v1", "new_sqlite_classes": ["RaceRoom"] }
+  ],
 
   "r2_buckets": [
     // Per-device profile blobs. R2 rather than D1 because these are bytes,

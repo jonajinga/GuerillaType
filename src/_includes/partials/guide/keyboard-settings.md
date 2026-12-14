@@ -31,7 +31,7 @@ These settings tell the site which layout your keyboard has, draw a keyboard und
 
 ### The physical keyboard and the typing keyboard
 
-Both settings here belong to this device. Your account does not carry them to your other devices.
+Both settings here belong to this device.{% if site.accounts.enabled %} Your account does not carry them to your other devices.{% endif %}
 
 | Setting | What it does | Choices |
 |---|---|---|

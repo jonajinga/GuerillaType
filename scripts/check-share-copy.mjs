@@ -278,10 +278,10 @@ const MUST = [
   ["/privacy/", "What sync never stores.", "on"],
   /* Your own background picture (look extras) is kept on the device too. */
   /* Release 41c: what goes now, and the caps a text is held to. */
-  ["/privacy/", "The text you typed in a run, apart from your own texts and word lists. The keystroke replays of runs that are not personal bests. Your own background picture. The text of the Wikipedia articles you opened, apart from the words you highlight in them. A text of yours past 100,000 characters, or past the 1,000,000 your account holds, its title, and your highlights and notes on it. The words you mistype in your own texts. A profile you keep on this device only.", "on"],
-  ["/privacy/", "So are your word lists, the keys that delete your short links and update or withdraw your progress links, the keystroke replay of each personal best, and your texts, up to 100,000 characters each and 1,000,000 in all. A text past that stays on this device, and Your texts marks it On this device only.", "on"],
-  ["/privacy/", "Then the words of each of your texts, held once for all your devices, up to 100,000 characters a text and 1,000,000 in all, counted by the server; a text past that stays on its device, with its title and your highlights on it.", "on"],
-  ["/privacy/", "A text's words leave your account when you delete the text, or when it grows past 100,000 characters. A personal best's replay leaves it when the best is beaten.", "on"],
+  ["/privacy/", "The text you typed in a run, apart from your own texts and word lists. The keystroke replays of runs that are not personal bests. Your own background picture. The text of the Wikipedia articles you opened, apart from the words you highlight in them. A text of yours past 2,000,000 characters, or past the 20,000,000 your account holds, its title, and your highlights and notes on it. The words you mistype in your own texts. A profile you keep on this device only.", "on"],
+  ["/privacy/", "So are your word lists, the keys that delete your short links and update or withdraw your progress links, the keystroke replay of each personal best, and your texts, up to 2,000,000 characters each and 20,000,000 in all. A text past that stays on this device, and Your texts marks it On this device only.", "on"],
+  ["/privacy/", "Then the words of each of your texts, held once for all your devices, up to 2,000,000 characters a text and 20,000,000 in all, counted by the server, a removed text included until you delete it for good; a text past that stays on its device, with its title and your highlights on it.", "on"],
+  ["/privacy/", "A text's words leave your account when you delete the text for good, which a removed text is after 30 days if you do not put it back first, or when it grows past 2,000,000 characters. A personal best's replay leaves it when the best is beaten.", "on"],
   ["/privacy/", "Signed in, it goes to your own account with the rest of the profile, as a book's place does. The text of the articles does not, apart from the words you highlight in them.", "on"],
   ["/privacy/", "The copies are merged in your browser, never on the server, which only holds them.", "on"],
   ["/privacy/", "Signed in, one first-party cookie holds your session", "on"],
@@ -460,9 +460,9 @@ const MUST = [
   /* Release 363: asking the guide and writing to me in chat send what you write. */
   [GUIDE_ALL, "Signed out, nothing leaves your device unless you press Share, make a progress link, join a class or a family, look up a Wikipedia article, choose a background picture from another site, ask the guide a question, or write to me in chat, apart from an anonymous count of each run for the site totals, which may name one word of the site's own word lists, an anonymous note when you read a book of the library to its end or pass a lesson stage, and anonymous requests for what everyone shares, such as how a ranked board is spread across speeds, the typical typist's speed on a text, the day's count of personal bests, the words everyone misses or the runs on today's daily board, which carry nothing you typed.", "on"],
   ["/why-contribute/", "The one other way is a run that goes to a leaderboard: signed in, a ranked run posts itself when it ends", "on"],
-  [GUIDE_ALL, "The one way the words travel is a share link you build yourself"],
-  [GUIDE_ALL, "The text stays on your device unless you share a run of it", "off"],
-  [GUIDE_ALL, "The text stays on your device, and signed in in your own account, where nobody else can open it, unless you share a run of it.", "on"],
+  [GUIDE_ALL, "The words reach anyone else only by a file you send or a share link you build yourself."],
+  [GUIDE_ALL, "The text stays on your device unless you share a run of it or send it as a file", "off"],
+  [GUIDE_ALL, "The text stays on your device. Signed in, the account service stores its words too, compressed, so your other devices can fetch them. They are not locked with a key that only you hold, so the service that stores them could read them. No other visitor can open them, I use them for nothing else, and removing a text for good, or deleting your account, deletes them.", "on"],
   /* Settings' Backup and transfer said "Everything stays on your device
      until you export it, or share a result" until release 41a, part 2,
      which took privacy sentences off the screens (plans/boards.md,

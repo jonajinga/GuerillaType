@@ -19,7 +19,7 @@ Under the numbers is a chart of your speed by day, week or month, drawn from zer
 
 ### What Work on next names
 
-**Work on next** names the three keys you most need to practice. They come from your recent typing, about the last 200 presses of each key: keys with the most errors first, then keys slow against the other keys under the same finger. It names only keys that the word list behind **Practice these keys** can give. That button starts [adaptive practice](/guide/adaptive-practice/).
+**Work on next** names up to three keys you most need to practice. The row and its button are left out when no key stands out from your usual. They come from your recent typing, about the last 200 presses of each key: keys with the most errors first, then keys slow against the other keys under the same finger. It names only keys that the word list behind **Practice these keys** can give. That button starts [adaptive practice](/guide/adaptive-practice/). The **Work on next** row itself opens the [Coach](/coach/), which names more of what stands out in your typing.
 
 [Slowest keys](/guide/slowest-keys/) ranks by speed over everything you have typed, so its first keys can differ.
 
@@ -37,10 +37,16 @@ Under the summary, the reports stand in three groups, and each row shows one fig
 {%- if site.accounts.enabled %}
 | Speed and progress | **People like you** | [People like you](/guide/people-like-you/) |
 {%- endif %}
-| Keys and errors | **Keys and fingers** | [Keyboard heatmap](/guide/keyboard-heatmap/), [Slowest keys](/guide/slowest-keys/), [Fingers](/guide/fingers/) |
-| Keys and errors | **Errors** | [Errors](/guide/errors/), [Keys you mix up](/guide/keys-you-mix-up/) |
-| Keys and errors | **Letters and words** | [Slowest letter pairs](/guide/slowest-letter-pairs/), [Missed words](/guide/missed-words/) |
-| Records | **Runs and bests** | [Personal bests in Stats](/guide/personal-bests-in-stats/), [History](/guide/run-history/), [Totals](/guide/stats-totals/) |
+| Keys and errors | **Keys and fingers** | [Keyboard heatmap](/guide/keyboard-heatmap/) |
+| Keys and errors | **Keys and fingers** | [Slowest keys](/guide/slowest-keys/) |
+| Keys and errors | **Keys and fingers** | [Fingers](/guide/fingers/) |
+| Keys and errors | **Errors** | [Errors](/guide/errors/) |
+| Keys and errors | **Errors** | [Keys you mix up](/guide/keys-you-mix-up/) |
+| Keys and errors | **Letters and words** | [Slowest letter pairs](/guide/slowest-letter-pairs/) |
+| Keys and errors | **Letters and words** | [Missed words](/guide/missed-words/) |
+| Records | **Runs and bests** | [Personal bests in Stats](/guide/personal-bests-in-stats/) |
+| Records | **Runs and bests** | [History](/guide/run-history/) |
+| Records | **Runs and bests** | [Totals](/guide/stats-totals/) |
 | Records | **Library** | [Library report](/guide/library-report/) |
 | Records | **By work** | [By work](/guide/by-work/) |
 | Records | **Games** | [Games report](/guide/games-report/) |

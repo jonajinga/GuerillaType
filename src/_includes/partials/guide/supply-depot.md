@@ -35,7 +35,7 @@ Besides what your picture wears, the Shop sells backgrounds for the head of the 
 
 ### Keyboards with something alive in them
 
-Three Unique keyboards each have something alive in them: lights that follow the time of day on your own clock, a typewriter whose carriage moves as you type and returns at the end of a line with a soft bell when Sound is on, and a board whose edge light beats with the rhythm of your keys. Put one on your desk, and it plays in the workbench and, with Effects on, under the typing text. The Keyboards part also has Build your keyboard, which opens the [workbench](/keyboard/).
+Of the Unique keyboards, {{ keyboardsGuide.alive }} have something alive in them: lights that follow the time of day on your own clock, a typewriter whose carriage moves as you type and returns at the end of a line with a soft bell when Sound is on, and a board whose edge light beats with the rhythm of your keys. Put one on your desk, and it plays in the workbench and, with Effects on, under the typing text. The Keyboards part also has Build your keyboard, which opens the [workbench](/keyboard/).
 
 ### What the Shop does not sell
 

@@ -122,7 +122,7 @@ describe("the unchanged manifest", () => {
     const { h, u } = await signIn();
     expect(await dbRev(u.id)).toBe("");
     const m = await manifest(h, "");
-    expect(m).toEqual({ profiles: [], deleted: [], keep: { devices: [], texts: [], replays: [] }, rev: "" });
+    expect(m).toEqual({ profiles: [], deleted: [], keep: { caps: { text: 2_000_000, account: 20_000_000 }, devices: [], texts: [], replays: [] }, rev: "" });
   });
 
   it("is a simple cross-origin GET: no custom header, and the answer carries CORS", async () => {

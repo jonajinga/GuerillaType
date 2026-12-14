@@ -1,4 +1,4 @@
-## Achievements together
+<h2 id="achievements-with-a-friend">Achievements together</h2>
 
 Two friends earn {{ achievementFamilies.shared }} achievements together, and both of you earn one at the same moment. They are not in the count of your own achievements.
 

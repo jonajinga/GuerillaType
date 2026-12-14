@@ -12,7 +12,7 @@
 - **Recorded:** {% for s in bgSounds.loops %}{% if loop.last %}and {% endif %}{{ s.name }}, {{ s.note }}{% if not loop.last %}; {% endif %}{% endfor %}.
 - **Music:** **All music, shuffled**, or one of {{ bgSounds.music.length }} pieces.
 
-A recording downloads from this site the first time you play it. Under the picker, a line says what is playing and who made it, with a link to the source. With music playing, **Next track** skips to the next piece.
+A recording downloads from this site the first time you play it. Under the picker, a line says what is playing and who made it, with a link to the source. While **All music, shuffled** plays, **Next track** skips to the next piece.
 
 ### Start it and stop it
 

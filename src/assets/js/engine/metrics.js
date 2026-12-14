@@ -386,6 +386,7 @@ export function analyseRun(keylog, target, opts = {}) {
     slips,
     freedom,
     halves: halvesOf(events, ms),
+    quarters: quartersOf(events, ms),
   };
 }
 
@@ -401,6 +402,21 @@ function halvesOf(events, ms) {
     if (!e.ok) out[i + 1]++;
   }
   return out;
+}
+
+/* The net speed of each quarter of the run's time, in wpm, whole
+   numbers: the characters each quarter's keys credited (a backspace takes
+   its credit back), over the quarter's minutes. Worked out once, at the
+   end, from the events the walk already made. */
+function quartersOf(events, ms) {
+  const out = [0, 0, 0, 0];
+  if (!(ms > 0)) return out;
+  const q = ms / 4;
+  for (const e of events) {
+    const i = e.t <= q ? 0 : e.t <= 2 * q ? 1 : e.t <= 3 * q ? 2 : 3;
+    out[i] += e.credit || 0;
+  }
+  return out.map((c) => Math.max(0, Math.round(netWpm(Math.max(0, c), q))));
 }
 
 function nextSpace(arr, from) {

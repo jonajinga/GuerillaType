@@ -16,7 +16,7 @@ Some are left out: proverbs set as rhymes, those the [idioms](/idioms/) already 
 
 ### What the card says about a proverb
 
-Nothing about the proverb itself. The list of proverbs keeps the word Preston files each one under and the book's credit. The card adds one line only when you showed words: it says how many were shown and that the run sets no best.
+Preston gives no meanings, and the card says nothing about the proverb itself. The list of proverbs keeps the word Preston files each one under and the book's credit. The card adds one line only when you showed words: it says how many were shown and that the run sets no best.
 
 ### What a proverb run counts for
 

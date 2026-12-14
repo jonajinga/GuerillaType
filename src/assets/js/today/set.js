@@ -41,14 +41,15 @@ export const KINDS = {
 
 /* The slots, in the order of the page. `cap` is the longest a pick may
    be, in words; `say` names the slot in a sentence ("The day's six
-   picks: something short, a quote, ..."). */
+   picks: something short, a quote, ..."), and `the` names the day's
+   pick of it ("the quote, the prose, and the speech"). */
 export const SLOTS = [
-  { id: "short", label: "Something short", say: "something short", kinds: ["proverb", "idiom", "riddle", "twister", "fact", "selftalk"], cap: 60 },
-  { id: "passage", label: "Quote", say: "a quote", kinds: ["quote"], cap: 400 },
-  { id: "verse", label: "Verse", say: "verse", kinds: ["poem", "song", "rhyme"], cap: 400 },
-  { id: "prose", label: "Prose", say: "prose", kinds: ["book", "story", "myth", "parable", "letter"], cap: 400 },
-  { id: "speech", label: "Speech", say: "a speech", kinds: ["speech"], cap: 400 },
-  { id: "daily", label: "Daily text", say: "the daily text", kinds: ["daily"], cap: 50 },
+  { id: "short", label: "Something short", say: "something short", the: "the short piece", kinds: ["proverb", "idiom", "riddle", "twister", "fact", "selftalk"], cap: 60 },
+  { id: "passage", label: "Quote", say: "a quote", the: "the quote", kinds: ["quote"], cap: 400 },
+  { id: "verse", label: "Verse", say: "verse", the: "the verse", kinds: ["poem", "song", "rhyme"], cap: 400 },
+  { id: "prose", label: "Prose", say: "prose", the: "the prose", kinds: ["book", "story", "myth", "parable", "letter"], cap: 400 },
+  { id: "speech", label: "Speech", say: "a speech", the: "the speech", kinds: ["speech"], cap: 400 },
+  { id: "daily", label: "Daily text", say: "the daily text", the: "the daily text", kinds: ["daily"], cap: 50 },
 ];
 
 /* The slots dealt from the Library: all but the daily text. */
@@ -58,6 +59,25 @@ export const SET_SIZE = SLOTS.length;
 export const KIND_COUNT = new Set(SLOTS.flatMap((s) => s.kinds)).size;
 /* "something short, a quote, verse, prose, a speech, and the daily text" */
 export const SET_SENTENCE = `${SLOTS.slice(0, -1).map((s) => s.say).join(", ")}, and ${SLOTS[SLOTS.length - 1].say}`;
+
+/* A themed day (T6): an author's day. On a date a speech was given, or
+   an author was born or died, every slot that author can fill is
+   theirs. It is a theme only where that is at least this many of the
+   five slots dealt from the Library; fewer, and the day deals as any
+   other. */
+export const THEME_MIN = 3;
+/* "the quote, the prose, and the speech", from slot ids in the page's
+   order, with the serial comma. */
+export function slotsPhrase(ids) {
+  const names = SLOTS.filter((x) => ids.includes(x.id)).map((x) => x.the);
+  return names.length <= 2 ? names.join(" and ") : `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+}
+/* The line of a themed day, short enough for one line at 390 px: "A day
+   of Abraham Lincoln". Which picks are theirs is in its tooltip, and
+   read to a screen reader: "The quote, the prose, and the speech are
+   by Abraham Lincoln." */
+export const themeLine = (who) => `A day of ${who}`;
+export const themeTip = (who, ids) => { const p = slotsPhrase(ids); return `${p[0].toUpperCase()}${p.slice(1)} are by ${who}.`; };
 
 /* A reason is one short line: at most this many characters, so it sits
    on one line at 390 px (check-today measures it). */

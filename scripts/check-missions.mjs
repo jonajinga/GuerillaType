@@ -293,6 +293,20 @@ console.log("\n## C. The field report");
   chk(F.fieldReports(prof, { now: new Date(2026, 11, 24) }).length === 0, "after 30 days it is no longer shown, as any dispatch");
   const down = { ...prof, skill: { ...skill, days: { [iso(add(mon, -2))]: { [tid]: [5000, 41, 9, atMin] }, [iso(add(mon, 4))]: { [tid]: [5000, 36, 8, atMin] } } } };
   chk(/^Your pace is Scout now, down from Courier\. Your rank is kept\./.test(F.fieldReport(down, iso(mon), { now }).body[2]), "a pace that fell says so plainly, and that the rank is kept");
+  /* C4: the Coach's result for the week, one line, from its log. */
+  const outcome = (week, over = {}) => ({ week, aim: "accuracy", sittings: { done: 3, of: 4 }, followed: true, measures: [{ id: "acc", finding: null, keys: [], before: 94, after: 95.2, better: true }], steps: ["test-accuracy"], ...over });
+  chk(r.coach === null && !/From the Coach/.test(text), "C4. no Coach line when the Coach holds no result for the week", JSON.stringify(r.coach));
+  const withCoach = { ...prof, coach: { aim: "accuracy", plan: null, log: [outcome("2026-11-16")] } };
+  const rc = F.fieldReport(withCoach, iso(mon), { now });
+  chk(rc.coach && rc.coach.text === "Accuracy went from 94.0% to 95.2%" && rc.coach.href === "/coach/", "C4. the Coach's line is the Coach's own words (lastWeekWords), linked to the Coach", JSON.stringify(rc.coach));
+  chk(F.reportText(rc).split("\n").some((l) => l === "From the Coach: Accuracy went from 94.0% to 95.2%."), "C4. the report's text carries the line", F.reportText(rc));
+  chk(rc.body.length === r.body.length && JSON.stringify(rc.body) === JSON.stringify(r.body), "C4. the rest of the report is the same with the line");
+  chk(F.fieldReport({ ...prof, coach: { aim: "auto", plan: null, log: [outcome("2026-11-09")] } }, iso(mon), { now }).coach === null, "C4. another week's result is not this week's line");
+  const still = F.fieldReport({ ...prof, coach: { aim: "auto", plan: null, log: [outcome("2026-11-16", { followed: false, sittings: { done: 0, of: 4 } })] } }, iso(mon), { now });
+  chk(still.coach.text === "Last week's plan is still good" && !DASH.test(F.reportText(still)), "C4. a week not followed says the plan is still good, with no dash", F.reportText(still));
+  const spd = F.fieldReport({ ...prof, coach: { aim: "speed", plan: null, log: [outcome("2026-11-16", { measures: [{ id: "speed", finding: null, keys: [], before: 40, after: 46, better: true }] })] } }, iso(mon), { now, unit: "cpm" });
+  chk(spd.coach.text === "Speed went from 200 cpm to 230 cpm", "C4. the Coach's line speaks in the person's unit", spd.coach.text);
+  chk(F.fieldReports(withCoach, { now }).every((x) => !x.coach || x.coach.href === "/coach/") && F.fieldReports({ ...withCoach, preferences: { fieldReport: false } }, { now }).length === 0, "C4. the line is in no report when Field reports are off");
 }
 
 /* ------------------------------------------------- C2. Every task */
@@ -631,7 +645,7 @@ console.log("\n## D. The words");
   const guide = read("src/_includes/partials/guide/missions.md");
   chk(/^## Missions/.test(guide) && read("src/guide.md").includes('{% include "partials/guide/missions.md" %}'), "the guide has Missions, in both builds");
   chk(/\{% if site\.accounts\.enabled %\}[^]*### The field report[^]*\{% endif %\}/.test(guide), "the guide's field report is inside the build with accounts");
-  chk(/"Type for 15 minutes, and type three quotes at 95% accuracy or better"/.test(guide) && /a mission is done when all its tasks are done/.test(guide) && guide.includes(M.missionLine({ ids: new Set() }, { ids: new Set(["daily:x"]), campaign: { count: 4 } })), "the guide quotes the missions and the card as they are written");
+  chk(/"Type for 15 minutes, and type three quotes at 95% accuracy or better"/.test(guide) && /a mission is done when all its tasks are done/.test(guide) && guide.includes(M.missionLine({ ids: new Set() }, { ids: new Set(["weekly:x"]), campaign: { count: 4 } })) && guide.includes(M.campaignDayLine({ ids: new Set() }, { ids: new Set(["daily:2026-12-08"]) })), "the guide quotes the missions and the card as they are written");
   const page = read("src/you-missions.njk");
   chk(/permalink: "\/you\/missions\/"/.test(page) && !/site\.accounts\.enabled \?/.test(page), "Missions is built in both builds");
   const entry = read("src/changelog/release-144.md");
@@ -1371,6 +1385,24 @@ if (B && built) {
           await p.waitForTimeout(300);
           const del = await p.evaluate(async () => ({ rows: [...document.querySelectorAll('.inbox__row[data-kind="field_report"]')].map((x) => x.dataset.id), gone: (await import("/assets/js/profiles.js")).getActive().preferences.fieldReportsGone }));
           chk(!del.rows.includes(want[0].id) && del.gone.includes(want[0].id.slice(3)), "Delete keeps a report away", JSON.stringify(del));
+        }
+        if (width === 390 && theme === "light") {
+          /* C4: the Coach's result for the newest report's week, one line, linked to the Coach. */
+          const week = want[0].id.slice(3);
+          await p.evaluate(async (w) => {
+            const { updateActive } = await import("/assets/js/profiles.js");
+            updateActive((x) => { x.preferences.fieldReportsGone = []; x.coach = { aim: "accuracy", plan: null, log: [{ week: w, aim: "accuracy", sittings: { done: 3, of: 4 }, followed: true, measures: [{ id: "acc", finding: null, keys: [], before: 94, after: 95.2, better: true }], steps: ["test-accuracy"] }] }; return x; });
+          }, week);
+          await p.reload();
+          await p.waitForSelector('.inbox__row[data-kind="field_report"]', { timeout: 10000 });
+          await p.click('.inbox__row[data-kind="field_report"] .inbox__head').catch(() => {});
+          const line = await p.evaluate(() => {
+            const li = document.querySelector('.inbox__row[data-kind="field_report"]');
+            const a = li && li.querySelector('.inbox__report a[href="/coach/"]');
+            return { text: a ? a.parentElement.textContent : "", link: a ? a.textContent : "", paras: li ? li.querySelectorAll(".inbox__report p").length : 0 };
+          });
+          chk(line.text === "From the Coach: Accuracy went from 94.0% to 95.2%." && line.link === "Accuracy went from 94.0% to 95.2%", "C4. the Field Post draws the Coach's line, linked to the Coach", JSON.stringify(line));
+          await shot(p, `field-post-coach-${width}-${theme}`);
         }
         await shot(p, `field-post-${width}-${theme}`);
         await ctx.close();

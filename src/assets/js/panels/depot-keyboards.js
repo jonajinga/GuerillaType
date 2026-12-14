@@ -30,7 +30,7 @@ import { placeThing, myKeyboards } from "../social/my-quarters.js";
 import { mySellable } from "../social/my-outfit.js";
 import { tradable } from "../engine/trading-post.js";
 import { sheetCore } from "../social/item-sheet.js";
-import { keyboardSvg, fillKeyboards } from "../keyboards/draw.js";
+import { sheetPic, isBoard, fillKeyboards } from "../keyboards/draw.js";
 import { htmlEscape } from "../util/dom.js";
 
 const n = (v) => Number(v).toLocaleString("en-US");
@@ -92,8 +92,8 @@ export function openKeyboard(e, ctx, said = "") {
   const it = itemById(e.key), p = getActive();
   const balance = ctx.balanceNow(), price = priceOf(e);
   const spec = {
-    name: e.name, grade: GRADE_NAMES[e.grade] || "", price, priceText: e.earn || "", where: it && it.partner && it.maker ? `Made with ${it.maker}.` : e.line || "", wide: true,
-    pic: () => keyboardSvg(e.id, "card", { width: 300 }), line: said, buttons: [], links: [], onClose: ctx.onClose,
+    name: e.name, grade: GRADE_NAMES[e.grade] || "", price, priceText: e.earn || "", where: it && it.partner && it.maker ? `Made with ${it.maker}.` : e.line || "", wide: isBoard(e.id),
+    pic: () => sheetPic(e.id), line: said, buttons: [], links: [], onClose: ctx.onClose,
   };
   let sale = null;
   if (e.mine) {
@@ -194,7 +194,8 @@ export function mountKeyboards(ctx) {
       return { ...s, shown: fresh, later, state: !sale.length ? "Nothing on sale today" : !fresh.length ? "Nothing left to buy" : `${n(fresh.length)} on sale`, sig: all.map((e) => e.key).join(",") };
     }).filter(Boolean);
   }
-  /* A card, of the gear's own look: the picture, the name, the price, and
+  /* A card, of the gear's own look: the portrait (the part itself, or the
+     whole keyboard, alone; plans/shop-items.md), the name, the price, and
      Buy. */
   function cardHtml(e) {
     const price = priceOf(e);
@@ -202,12 +203,12 @@ export function mountKeyboards(ctx) {
     const buy = `<button type="button" class="btn btn--small depot-item__buy" data-buy-k="${htmlEscape(e.key)}" aria-label="Buy ${htmlEscape(e.name)} for ${n(price)} GuerillaCoin">Buy</button>`;
     return `<li class="shelf__item depot-item" id="item-${htmlEscape(e.key)}">`
       + `<button type="button" class="depot-item__btn" data-see-k="${htmlEscape(e.key)}">`
-      + `<span class="depot-item__art depot-item__art--scene kb-art" data-kb="${htmlEscape(e.key)}" data-kb-view="card" data-kb-width="140" aria-hidden="true"></span>`
+      + `<span class="depot-item__art kb-art" data-kb="${htmlEscape(e.key)}" data-kb-view="portrait" data-kb-width="112" aria-hidden="true"></span>`
       + `<span class="depot-item__name">${htmlEscape(e.name)}</span>`
       + `<span class="depot-item__price">${state}</span></button>${buy}</li>`;
   }
   /* A thing earned and not yet yours, under See all: its picture, its name and how it is earned. */
-  const laterHtml = (e) => `<li class="depot-later__item"><span class="depot-item__art depot-item__art--scene kb-art" data-kb="${htmlEscape(e.key)}" data-kb-view="card" data-kb-width="140" aria-hidden="true"></span>`
+  const laterHtml = (e) => `<li class="depot-later__item"><span class="depot-item__art kb-art" data-kb="${htmlEscape(e.key)}" data-kb-view="portrait" data-kb-width="112" aria-hidden="true"></span>`
     + `<span class="depot-item__name">${htmlEscape(e.name)}</span><span class="depot-later__when">${htmlEscape(e.earn)}</span></li>`;
   const fill = (d) => fillKeyboards(d);
   const sheetCtx = { balanceNow: ctx.balanceNow, say: ctx.say, buy: ctx.buy, sell: ctx.sell, changed: () => ctx.onBought(), onClose: () => ctx.onClose?.() };

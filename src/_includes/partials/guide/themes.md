@@ -30,5 +30,5 @@ The first time you visit, the site follows your system's light or dark setting, 
 
 **Switch between light and dark**, the first row under Theme in Settings, flips to the other side. Your picture at the top right opens your menu, where **Settings** opens a small window with **Theme** set to Light, Dark or System. Light and Dark each keep the theme you last chose for that side, so switching sides brings back the theme you had there. System is the same as Follow my system.
 {% if site.accounts.enabled %}
-When you are signed in, **Suggest this theme to a friend** sends the theme in use to a friend. See [Accounts, leaderboards and public profiles](/guide/accounts-leaderboards-and-public-profiles/).
+When you are signed in, **Suggest this theme to a friend** sends the theme in use to a friend. See [Accounts, leaderboards and public profiles](/guide/accounts/).
 {% endif %}
