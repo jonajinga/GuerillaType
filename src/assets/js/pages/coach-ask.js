@@ -32,7 +32,7 @@
 import { getActive } from "../profiles.js";
 import { icon } from "../util/icons.js";
 import { askCoach } from "../net/coach-api.js";
-import { askSummary, sentRows, checkNumbers, practiceLinks, localPath, unverified, lastTurns, readTurns, readReply, answerLines, turnParts, sameWords, challengeButton, UNCHECKED, MAX_QUESTION } from "../engine/coach/ask.js";
+import { askSummary, sentRows, checkNumbers, practiceLinks, localPath, unverified, lastTurns, readTurns, readReply, answerLines, turnParts, sameWords, challengeButton, challengeFigures, UNCHECKED, MAX_QUESTION } from "../engine/coach/ask.js";
 
 const CHAT = "gt:coach:chat";
 const DRAFT = "gt:coach:draft";
@@ -209,12 +209,15 @@ async function send(q) {
   const got = readReply(reply);
   if (!got) { say(WORDS.failed); return; }
   const sources = Array.isArray(reply.sources) ? reply.sources.filter((x) => x && localPath(x.url)).slice(0, 3).map((x) => ({ url: x.url, title: String(x.title || ""), heading: String(x.heading || "") })) : [];
+  /* A challenge's own figures may be said by the answer that offers it, so
+     the site's list is read before the check. If it cannot be read, those
+     figures are unknown and the answer is not shown. */
+  if (challenges === null && got.steps.some((x) => x.challenge)) await loadChallenges();
+  if (!log) return;
   /* The number check reads the whole of what was said: the opening and every step. */
-  const ok = checkNumbers(got.text, summary, q).ok;
+  const ok = checkNumbers(got.text, summary, q, challengeFigures(got.steps, challenges)).ok;
   const turn = ok ? { q, a: got.text, opening: got.opening, steps: got.steps, practice: got.practice, sources, unchecked: false } : { q, a: "", practice: [], sources: [], unchecked: true };
   keepTurns([...turns, turn]);
-  if (ok && challenges === null && namesChallenge([turn])) await loadChallenges();
-  if (!log) return;
   input.value = "";
   say("");
   paintLog();

@@ -67,7 +67,7 @@
    Library's are, on the lessons, the drills (and each language's), the
    challenges, More modes, your texts, dictation, the 911 dispatcher,
    endurance and a long run. */
-body:is([data-page="lessons"],[data-page="drills"],[data-page="challenges"],[data-page="modes"],[data-page="custom"],[data-page="texts-add"],[data-page="dictation"],[data-page="dispatcher"],[data-page="endurance"],[data-page="long-run"]) .page-title__heading{font-weight:var(--fw-bold);letter-spacing:-.025em}
+body:is([data-page="lessons"],[data-page="drills"],[data-page="challenges"],[data-page="modes"],[data-page="custom"],[data-page="texts-add"],[data-page="texts-text"],[data-page="dictation"],[data-page="dispatcher"],[data-page="endurance"],[data-page="long-run"]) .page-title__heading{font-weight:var(--fw-bold);letter-spacing:-.025em}
 @media (min-width:1024px){
   body:is([data-page="lessons"],[data-page="drills"],[data-page="challenges"]) .page-title__heading{font-size:var(--fs-display)}
 }
@@ -121,6 +121,7 @@ a.endurance__plan:focus-visible{outline:2px solid var(--focus);outline-offset:3p
    choices do not fit on one line, the choices drop under the name and
    share the row's width; a choice's words wrap rather than scroll, so
    none is cut at 320 px. */
+.dictation .glist__row[hidden]{display:none}
 :is(.dictation,.dispatcher) .glist__row:has(> .seg){flex-wrap:wrap;row-gap:var(--space-2)}
 :is(.dictation,.dispatcher) .glist__row > .seg{display:flex;overflow:visible}
 :is(.dictation,.dispatcher) .glist__row > .seg > .seg__opt{flex:1 1 auto;min-width:var(--tap-target);white-space:normal;text-align:center}

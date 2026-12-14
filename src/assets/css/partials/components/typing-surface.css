@@ -179,6 +179,15 @@ html[data-reading-font="site"] .practice-page > .tt-stage > .tt-text--reader{fon
 .tt-paragraph:last-child{margin-bottom:0}
 /* A line of verse followed by another line of its stanza (renderer.js). */
 .tt-paragraph--joined{margin-bottom:.2em}
+/* A line of verse or code that starts in from the edge (your texts, kind
+   Verse or Code; renderer.js sets --tt-indent to the spaces). The space is
+   drawn, never typed: it is padding, not characters. The tape is one line
+   and has no room for it. */
+.tt-paragraph--indented{padding-inline-start:calc(var(--tt-indent, 0) * 1ch)}
+.tt-text--tape .tt-paragraph--indented{padding-inline-start:0}
+/* Code is set in the face the site uses for code, whatever face the typing
+   text is set in, so its columns line up. */
+.tt-text[data-kind="code"]{font-family:var(--font-mono);--typing-advance:.6em}
 
 /* Parable typing surface: the last paragraph is the moral. Pull it
    onto its own line, italicize, center it, and lift the spacing so it
@@ -209,8 +218,8 @@ html[data-reading-font="site"] .practice-page > .tt-stage > .tt-text--reader{fon
    start edge. */
 .tt-gap{font-size:0}
 .tt-word{text-indent:0}
-html[data-text-justify="on"] :is(.tt-text, .settings-preview__text):not(.tt-text--tape):not(:is([data-kind="poem"], [data-kind="song"], [data-kind="rhyme"], [data-kind="twister"])){text-align:justify}
-html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poem"], [data-kind="song"], [data-kind="rhyme"], [data-kind="twister"])) .tt-paragraph:not(.tt-paragraph--joined):not(.tt-paragraph--joined + .tt-char--paraspace + .tt-paragraph){text-indent:var(--text-indent, 0)}
+html[data-text-justify="on"] :is(.tt-text, .settings-preview__text):not(.tt-text--tape):not(:is([data-kind="poem"], [data-kind="song"], [data-kind="rhyme"], [data-kind="twister"], [data-kind="code"])){text-align:justify}
+html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poem"], [data-kind="song"], [data-kind="rhyme"], [data-kind="twister"], [data-kind="code"])) .tt-paragraph:not(.tt-paragraph--joined):not(.tt-paragraph--joined + .tt-char--paraspace + .tt-paragraph){text-indent:var(--text-indent, 0)}
 .tt-text[data-kind="parable"] .tt-paragraph:last-child{text-indent:0}
 
 /* ── Tape mode: single horizontal line that scrolls left as the
@@ -310,6 +319,7 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
   line-height:1.5;letter-spacing:-.005em;color:var(--fg-0);text-align:left;
   overflow-wrap:anywhere;text-wrap:pretty;
 }
+
 
 /* A test link, opened (release 45; typing-shell.njk, #tt-test-link): one
    quiet line above the text, in the text's column, with Pin at its end.
@@ -431,7 +441,7 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
 /* Smooth scrolling between lines: the three-line window slides. Not on
    tape, which the renderer eases itself, nor on a text shown whole,
    which never slides. */
-.tt-stage[data-look~="smooth"] .tt-text:not(.tt-text--tape):not(.tt-text--full):not(.tt-text--reader) .tt-text__inner{transition:transform 140ms ease-out}
+.tt-stage[data-look~="smooth"] .tt-text:not(.tt-text--tape):not(.tt-text--full):not(.tt-text--reader) .tt-text__inner{transition:transform 240ms cubic-bezier(.22,1,.36,1)}
 /* Flipped colors: the text still to type is bright, the typed text dim. */
 .tt-stage[data-look~="flip"] .tt-char:not(.tt-char--correct):not(.tt-char--incorrect):not(.tt-char--extra){color:var(--fg-0)}
 .tt-stage[data-look~="flip"] .tt-char--correct{color:var(--fg-2)}
@@ -779,9 +789,9 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
    at a good pace (about 100 ms at 60 wpm): a longer glide began again
    at every key before it had arrived, so the cursor trailed the text
    (owner, December 7, 2026). */
-html[data-caret-smooth="fast"] .tt-caret{transition:left 40ms ease-out, top 40ms ease-out}
-html[data-caret-smooth="medium"] .tt-caret{transition:left 70ms ease-out, top 70ms ease-out}
-html[data-caret-smooth="slow"] .tt-caret{transition:left 120ms ease-out, top 120ms ease-out}
+html[data-caret-smooth="fast"] .tt-caret{transition:left 80ms cubic-bezier(.22,1,.36,1), top 80ms cubic-bezier(.22,1,.36,1)}
+html[data-caret-smooth="medium"] .tt-caret{transition:left 120ms cubic-bezier(.22,1,.36,1), top 120ms cubic-bezier(.22,1,.36,1)}
+html[data-caret-smooth="slow"] .tt-caret{transition:left 180ms cubic-bezier(.22,1,.36,1), top 180ms cubic-bezier(.22,1,.36,1)}
 html[data-caret-smooth] .tt-caret.tt-caret--trail{transition:none}
 /* Reduced motion: base.css cuts every transition to .01ms, so the
    glide (on by default) is already an instant jump there. */

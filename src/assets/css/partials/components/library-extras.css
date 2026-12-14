@@ -6,10 +6,6 @@
 /* ── Reading and typing times (partials/time.njk) ─────────────────── */
 .time-est{font-variant-numeric:tabular-nums}
 .time-est__part{display:inline-block;max-width:100%}
-.book-reader__time{margin:var(--space-3) 0 0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2);max-width:none}
-.book-reader__time[hidden],.book-reader__time [hidden]{display:none}
-.reader__time{margin:var(--space-1) 0 0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2);max-width:none}
-.reader__time--part{margin:calc(-1 * var(--space-2)) 0 var(--space-4)}
 .saved-item__time{white-space:nowrap}
 
 /* ── The daily goal (engine/daily-goal.js) ────────────────────────── */

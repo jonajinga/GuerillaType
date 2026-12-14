@@ -23,7 +23,9 @@ The guide answers only from this site's own pages: this guide, the [privacy page
 
 An answer to a typed question is at most five short sentences, with no lists and no links inside them. A question can be up to 500 characters and hold two links at most. A short follow-up, such as "and on a phone?", is read together with your last question.
 
-Beside an answer, the speaker button, **Read the answer aloud**, reads it in your device's own voice. To speak a question, press the microphone button, **Speak your question**. It shows only in browsers that can turn speech into words. The words go in the box, and nothing is sent until you press **Ask**.
+Press a question to fold its answer away, and press it again to open it. When you ask a new question, the earlier answers fold, and the newest stays open.
+
+Under an answer, the speaker button, **Read the answer aloud**, reads it in your device's own voice. To speak a question, press the microphone button, **Speak your question**. It shows only in browsers that can turn speech into words. The words go in the box, and nothing is sent until you press **Ask**.
 
 ### When it cannot answer
 

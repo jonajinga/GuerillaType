@@ -17,6 +17,7 @@
 
    A text of your own is never a work here: what is typed from it stays
    on the device (sync/merge.js, toBlob), and its totals would travel.
+   Its totals are engine/text-stats.js, which uses this file's sums.
 
    Three places hold the totals, all of them sums, never lists:
 
@@ -118,14 +119,14 @@ export function dayNumber(at) {
    own; a record from before `ms` was kept has it worked out from its
    correct characters and its speed, which is how its speed was worked
    out. */
-function runFigures(s) {
+export function runFigures(s) {
   const wpm = num(Number(s.wpm)), acc = num(Number(s.acc));
   let ms = num(Number(s.ms));
   if (!(ms > 0) && wpm > 0 && num(s.correctChars) > 0) ms = (num(s.correctChars) / 5 / wpm) * 60000;
   return { ms: whole(ms), ch: whole(s.chars), er: whole(s.errors), w10: whole(wpm * 10), a10: whole(acc * 10) };
 }
 
-function addTo(rec, f, day) {
+export function addTo(rec, f, day) {
   const r = rec || { n: 0, ms: 0, ch: 0, er: 0, ws: 0, as: 0, b: null, d0: null, d1: null };
   r.n = num(r.n) + 1;
   r.ms = num(r.ms) + f.ms;
@@ -140,7 +141,7 @@ function addTo(rec, f, day) {
   }
   return r;
 }
-function addChapter(rec, f, day) {
+export function addChapter(rec, f, day) {
   const r = rec || { n: 0, ms: 0, ws: 0, as: 0, d1: null };
   r.n = num(r.n) + 1;
   r.ms = num(r.ms) + f.ms;
@@ -178,7 +179,7 @@ export function addRun(p, entry, link, now = new Date()) {
 
 /* Newest last day first; between equals, more runs, then the key, so
    every device cuts the same ones. */
-const newer = (map) => (a, b) => num(obj(map[b]).d1) - num(obj(map[a]).d1) || num(obj(map[b]).n) - num(obj(map[a]).n) || (a < b ? -1 : a > b ? 1 : 0);
+export const newer = (map) => (a, b) => num(obj(map[b]).d1) - num(obj(map[a]).d1) || num(obj(map[b]).n) - num(obj(map[a]).n) || (a < b ? -1 : a > b ? 1 : 0);
 
 /* The works and chapters within the caps, as new objects when anything
    was cut. A chapter of a work that was cut goes with it. */
@@ -282,9 +283,7 @@ export function workTotals(profile, key) {
   const p = obj(profile);
   const past = p.worksPast && typeof p.worksPast === "object" ? obj(p.worksPast) : backfill(p.sessions);
   const a = obj(past[key]), b = obj(obj(p.works)[key]);
-  const n = num(a.n) + num(b.n);
-  if (!(n > 0)) return null;
-  const firsts = [num(a.d0), num(b.d0)].filter((d) => d > 0);
+  if (!(num(a.n) + num(b.n) > 0)) return null;
   const chapters = new Map();
   for (const [ch, c] of Object.entries(obj(a.c))) {
     if (!Array.isArray(c)) continue;
@@ -298,8 +297,18 @@ export function workTotals(profile, key) {
     const cur = chapters.get(ch) || { n: 0, ms: 0, ws: 0, as: 0 };
     chapters.set(ch, { n: cur.n + num(c.n), ms: cur.ms + num(c.ms), ws: cur.ws + num(c.ws), as: cur.as + num(c.as) });
   }
+  return { key, kind: kindOfKey(key), id: idOfKey(key), ...shapeTotals([a, b], chapters) };
+}
+
+/* The shape both workTotals and engine/text-stats.js textTotals give:
+   `recs` are two records of { n, ms, ch, er, ws, as, b, d0, d1 } to be
+   added (the backfill and the live one), `chapters` a Map of chapter
+   number to { n, ms, ws, as }. */
+export function shapeTotals(recs, chapters) {
+  const [a, b] = [obj(recs[0]), obj(recs[1])];
+  const n = num(a.n) + num(b.n);
+  const firsts = [num(a.d0), num(b.d0)].filter((d) => d > 0);
   return {
-    key, kind: kindOfKey(key), id: idOfKey(key),
     runs: n,
     ms: num(a.ms) + num(b.ms),
     chars: num(a.ch) + num(b.ch),

@@ -43,7 +43,7 @@ export default {
       {
         slug: "speed-trend", title: "Speed trend",
         summary: "The Speed section in Progress: your measured speed by day, the band around it, the sentence under it, and the speed of your last runs.",
-        asks: ["speed over time", "is my typing speed improving", "measured speed", "plateau", "holding steady", "how long to the next rank", "last 100 runs chart", "wpm trend"],
+        asks: ["speed over time", "is my typing speed improving", "measured speed", "plateau", "holding steady", "how long to the next rank", "last 100 runs chart", "wpm trend", "how many weeks I need to reach the next rank"],
         covers: ["stats:progress"],
         also: ["progress-over-time", "accuracy", "xp-and-levels", "time-ranges", "adaptive-practice"],
         open: [{ label: "Open Progress in Stats", href: "/stats/#progress" }],
@@ -51,7 +51,7 @@ export default {
       {
         slug: "progress-over-time", title: "Progress over time",
         summary: "The Day, Week and Month charts of your average speed, the ring on a period with a new best, and This month against last month.",
-        asks: ["speed by month", "speed by week", "wpm over the year", "this month against last month", "summary in words", "ring on the chart", "new personal best on the chart"],
+        asks: ["speed by month", "speed by week", "wpm over the year", "this month against last month", "summary in words", "ring on the chart", "new personal best on the chart", "how my speed changed from one month to the next"],
         also: ["speed-trend", "accuracy", "time-ranges", "personal-bests-in-stats", "stats-totals"],
         open: [{ label: "Open Progress in Stats", href: "/stats/#progress" }],
       },
@@ -65,7 +65,7 @@ export default {
       {
         slug: "errors", title: "Errors",
         summary: "The Errors report: the six kinds of wrong key and their shares, how a key gets its kind, and Early and late in a run.",
-        asks: ["what kind of mistakes do I make", "next key errors", "missed key extra key", "swapped letters", "do I make more errors late in a run", "wrong case errors", "kinds of error"],
+        asks: ["what kind of mistakes do I make", "next key errors", "missed key extra key", "swapped letters", "do I make more errors late in a run", "wrong case errors", "kinds of error", "more mistakes by the end of a long test"],
         covers: ["stats:errors"],
         also: ["keys-you-mix-up", "accuracy", "mistakes", "practice-my-mistakes", "time-ranges"],
         open: [{ label: "Open Errors", href: "/stats/#errors" }],
@@ -90,14 +90,14 @@ export default {
       {
         slug: "slowest-keys", title: "Slowest keys",
         summary: "The list of your slowest keys, how a key's speed is worked out, and how Practice these keys differs from Work on next.",
-        asks: ["slowest keys", "which keys are slow", "practice these keys", "key speed", "why is my key speed faster than my wpm", "shift keys slow"],
+        asks: ["slowest keys", "which keys are slow", "practice these keys", "key speed", "why is my key speed faster than my wpm", "shift keys slow", "key speed higher than my words per minute"],
         also: ["keyboard-heatmap", "fingers", "slowest-letter-pairs", "adaptive-practice", "stats"],
         open: [{ label: "Open Slowest keys", href: "/stats/#slowest-keys" }],
       },
       {
         slug: "fingers", title: "Fingers",
         summary: "The chart of each finger's error rate, average key time and presses, and the sentence that names your weakest finger.",
-        asks: ["which finger is my weakest", "error rate per finger", "pinky errors", "finger chart", "left hand right hand speed", "thumb"],
+        asks: ["which finger is my weakest", "error rate per finger", "pinky errors", "finger chart", "left hand right hand speed", "thumb", "which finger types which key"],
         also: ["keyboard-heatmap", "slowest-keys", "the-hand-guide", "posture-and-the-keyboard"],
         open: [{ label: "Open Fingers", href: "/stats/#per-finger-errors" }],
       },
@@ -121,7 +121,7 @@ export default {
       {
         slug: "personal-bests-in-stats", title: "Personal bests in Stats",
         summary: "Where your personal bests are listed in Stats, how they are grouped, what a card shows, and what Its history holds.",
-        asks: ["where are my personal bests", "list of my records", "best for each setup", "its history", "my best wpm for 60 seconds", "records in stats", "no longer on the site"],
+        asks: ["where are my personal bests", "list of my records", "best for each setup", "its history", "my best wpm for 60 seconds", "records in stats", "no longer on the site", "fastest test for each length on the stats page"],
         covers: ["page:/stats/#mode-bests"],
         also: ["personal-bests", "runs-that-set-no-best", "run-history", "stats-totals", "the-results-card"],
         open: [{ label: "Open personal bests in Stats", href: "/stats/#mode-bests" }],
@@ -136,7 +136,7 @@ export default {
       {
         slug: "run-history", title: "History",
         summary: "The table of every run Stats keeps: its columns, filters, saved filters, the chart of speeds, and the export to a file.",
-        asks: ["list of all my runs", "filter my runs", "export my runs", "download my runs as csv", "save a filter", "sort my runs by speed", "how many runs does stats keep"],
+        asks: ["list of all my runs", "filter my runs", "export my runs", "download my runs as csv", "save a filter", "sort my runs by speed", "how many runs does stats keep", "show only the runs I typed on a certain day"],
         also: ["run-detail", "personal-bests-in-stats", "stats-totals", "tags-pins-and-favorites"],
         open: [{ label: "Open History in Stats", href: "/stats/#history" }],
       },
@@ -176,7 +176,7 @@ export default {
       {
         slug: "by-work", title: "By work",
         summary: "The By work report: each book, story, poem, quote and other named text you typed, with your speed, accuracy and time, and how its totals are kept.",
-        asks: ["speed on one book", "my wpm for a book", "stats for each book", "which works have I typed", "accuracy per poem", "sort works by speed"],
+        asks: ["speed on one book", "my wpm for a book", "stats for each book", "which works have I typed", "accuracy per poem", "sort works by speed", "how fast I type one particular book"],
         covers: ["stats:by-work"],
         also: ["library-report", "by-kind-of-typing", "library", "your-texts"],
         open: [{ label: "Open By work", href: "/stats/#by-work" }],
@@ -199,7 +199,7 @@ export default {
       {
         slug: "training-report", title: "Training report",
         summary: "The Training report: how many letters you have unlocked, the focus letter, and your confidence over the days.",
-        asks: ["how many letters have I unlocked", "my confidence in each letter", "focus letter", "training progress chart", "why is there no training report", "weakest letters"],
+        asks: ["how many letters have I unlocked", "my confidence in each letter", "focus letter", "training progress chart", "why is there no training report", "weakest letters", "which letters I have unlocked in Training and how sure I am of each"],
         covers: ["stats:training-report"],
         also: ["letter-practice", "training", "lesson-trends", "stamina-training"],
         open: [{ label: "Open the Training report", href: "/stats/#training-report" }],
@@ -215,7 +215,7 @@ export default {
       {
         slug: "games-report", title: "Games report",
         summary: "The Games report: each game's modes with your best score, rounds kept, wins and last day played, and what Retired means.",
-        asks: ["my game scores", "how many rounds have I played", "game wins", "retired games", "last time I played a game", "best score in each game"],
+        asks: ["my game scores", "how many rounds have I played", "game wins", "retired games", "last time I played a game", "best score in each game", "best score in each game"],
         covers: ["stats:games"],
         also: ["game-bests", "games", "achievements", "stats"],
         open: [{ label: "Open the Games report", href: "/stats/#games" }],

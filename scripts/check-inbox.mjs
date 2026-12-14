@@ -69,6 +69,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
 import { settled } from "./lib/settled.mjs";
+import { gateWorkerConfig } from "./lib/gate-worker-config.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
@@ -228,8 +229,11 @@ const seedPrefs = spawnSync(process.execPath, [WRANGLER, "d1", "execute", "gueri
   { cwd: join(ROOT, "workers", "api"), encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: wrEnv });
 if (seedPrefs.status !== 0) die("Could not turn on the owner's Duels:\n" + (seedPrefs.stdout || "") + (seedPrefs.stderr || ""));
 let apiLog = "";
+/* The Worker runs with the social limit out of reach: this gate is one
+   account doing an hour's use in minutes (lib/gate-worker-config.mjs). */
+const gateConfig = gateWorkerConfig(ROOT);
 const api = spawn(process.execPath, [
-  WRANGLER, "dev", "--port", apiUrl.port || "80", "--persist-to", stateDir,
+  WRANGLER, "dev", "--config", gateConfig.path, "--port", apiUrl.port || "80", "--persist-to", stateDir,
   "--local-upstream", apiUrl.host, "--upstream-protocol", "http",
   "--var", `APP_ORIGIN:${B}`,
   "--var", "STATE_SECRET:local-gate-state-secret-0123456789",
@@ -241,6 +245,7 @@ api.stdout.on("data", (d) => { apiLog += d; });
 api.stderr.on("data", (d) => { apiLog += d; });
 function stopApi() {
   try { api.kill("SIGTERM"); } catch {}
+  gateConfig.remove();
   try { rmSync(stateDir, { recursive: true, force: true }); } catch {}
 }
 process.on("exit", stopApi);

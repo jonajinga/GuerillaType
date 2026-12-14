@@ -423,7 +423,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
 {
   const { ctx, p } = await open("/");
   const PAGES = ["/lessons/", "/drills/", "/challenges/", "/games/", "/wordlists/", "/library/", "/quotes/", "/idioms/",
-    "/parables/", "/poetry/", "/texts/", "/texts/add/", "/settings/", "/stats/", "/contact/", "/search/", "/why-contribute/",
+    "/parables/", "/poetry/", "/texts/", "/texts/add/", "/texts/text/", "/settings/", "/stats/", "/contact/", "/search/", "/why-contribute/",
     "/guide/", GUIDE_ALL, "/privacy/", "/terms/", "/license/", "/sitemap/", "/wordlists/en-1k/"];
   const extras = [];
   for (const path of PAGES) {
@@ -442,6 +442,10 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
       /* The shared large title's way back (partials/apple.njk, title),
          on the Library's lists since release 159. */
       .replace(/<a[^>]*\bpage-title__back\b[^>]*>[\s\S]*?<\/a>/g, "")
+      /* Actions that hold a More menu (a text's page, release 487): the
+         menu's own box is nested inside, so the first </div> is not the
+         end. */
+      .replace(/<div[^>]*class="?[^>]*\bpage-title__actions\b[^>]*>(?:(?!<\/div>)[\s\S])*?<div[^>]*\bmore-menu\b[^>]*>[\s\S]*?<\/div>\s*<\/div>/g, "")
       .replace(/<div[^>]*class="?[^>]*\b(?:page__head-actions|page-title__actions|wordlist-detail__meta|wordlist-detail__actions)\b[^>]*>[\s\S]*?<\/div>/g, "")
       .replace(new RegExp(String.raw`<p[^>]*\bwordlist-detail__source\b[^>]*>[\s\S]*?` + pEnd), "")
       /* The design system's one optional line under a title
@@ -490,7 +494,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   const { ctx, p } = await open("/stats/");
   const html = await p.content();
   const text = await p.evaluate(() => document.body.textContent.replace(/\s+/g, " "));
-  chk(/href="?\/guide\/stats\/#keyboard-heatmap/.test(html), "J1 /stats/ links to the guide's account of the heatmap");
+  chk(/href="?\/guide\/keyboard-heatmap\//.test(html), "J1 /stats/ links to the guide's account of the heatmap");
   chk(!/Green keys|Red keys|Gray keys/.test(text), "J1 /stats/ says nothing of Green, Red or Gray keys");
   await ctx.close();
 }

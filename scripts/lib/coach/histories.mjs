@@ -81,6 +81,11 @@ function makeRuns(o, rnd, tag) {
       ek: split(errors, weights.map((w) => w / wsum)),
       rule: "standard",
     };
+    /* The speed of each quarter (release 498): the figures, a little
+       above and below in pairs like the speed, so the mean of any even
+       number of newest runs is the figure itself. */
+    const q4 = over.q4 !== undefined ? over.q4 : o.q4;
+    if (q4) run.q4 = q4.map((x) => Math.round(x + sign * mag));
     if (o.touch) run.tch = 1;
     if (mode === "lesson" || mode === "quote") run.end = 1;
     if (over.sp) { run.sp = over.sp; run.duration = dur; }
@@ -135,7 +140,7 @@ function skillFor(o, layout) {
 
 /* ── One history ───────────────────────────────────────────────────── */
 
-const ALL = ["mistakes-cost", "weak-keys", "weak-pairs", "mix-ups", "kind-of-mistake", "late-mistakes", "hesitation", "unsteady", "plateau", "rising", "slipping", "short-runs", "few-days", "mode-gap", "fatigue", "review-due", "next-lesson", "welcome-back", "new-layout"];
+const ALL = ["mistakes-cost", "weak-keys", "weak-pairs", "mix-ups", "kind-of-mistake", "late-mistakes", "fades", "hesitation", "unsteady", "plateau", "rising", "slipping", "short-runs", "few-days", "mode-gap", "fatigue", "review-due", "next-lesson", "welcome-back", "new-layout"];
 export const everythingBut = (...ids) => ALL.filter((x) => !ids.includes(x));
 
 function build(name, spec, expect) {
@@ -210,6 +215,15 @@ export function makeHistories() {
     { kinds: ["improver", "bursts"], has: ["short-runs"], lacks: everythingBut("short-runs"), first: "short-runs" });
 
   add("late-mistakes", { ...CLEAN, late: 2.2 }, { kinds: ["improver"], has: ["late-mistakes"], lacks: everythingBut("late-mistakes"), first: "late-mistakes" });
+  /* C4: the speed of each quarter. A speed that falls, a steady one, too
+     few runs that know it, exactly eight, and a fall with late mistakes,
+     which one finding speaks of. */
+  const FALLING = [60, 57, 55, 52];
+  add("fades", { ...CLEAN, q4: FALLING }, { kinds: ["improver"], has: ["fades"], lacks: everythingBut("fades"), first: "fades" });
+  add("fades-late", { ...CLEAN, late: 2.2, q4: FALLING }, { kinds: ["improver"], has: ["late-mistakes"], lacks: everythingBut("late-mistakes"), first: "late-mistakes" });
+  add("quarters-steady", { ...CLEAN, q4: [57, 57, 57, 57] }, { kinds: ["improver"], lacks: ALL, first: null });
+  add("quarters-few", { ...CLEAN, at: (i) => (i < 7 ? { q4: FALLING } : null) }, { kinds: ["improver"], lacks: ALL, first: null });
+  add("quarters-eight", { ...CLEAN, at: (i) => (i < 8 ? { q4: FALLING } : null) }, { kinds: ["improver"], has: ["fades"], lacks: everythingBut("fades"), first: "fades" });
   add("late-near", { ...CLEAN, late: 1.3 }, { kinds: ["improver"], lacks: ALL, first: null });
   add("mix-ups", { ...CLEAN, mix: MIX }, { kinds: ["improver"], has: ["mix-ups"], lacks: everythingBut("mix-ups"), first: "mix-ups" });
   add("mix-ups-near", { ...CLEAN, mix: [["t", "r", 4, 0], ["i", "e", 3, 0]] }, { kinds: ["improver"], lacks: ALL, first: null });
@@ -269,6 +283,11 @@ export const PLANS = {
   phone: ["mix-ups", "test-accuracy", "quote"],
   "bursts-15": ["test-accuracy", "quote"],
   "late-mistakes": ["test-30", "quote"],
+  fades: ["test-60", "stamina"],
+  "fades-late": ["test-30", "quote"],
+  "quarters-steady": ["test-60", "quote"],
+  "quarters-few": ["test-60", "quote"],
+  "quarters-eight": ["test-60", "stamina"],
   "late-near": ["test-60", "quote"],
   "mix-ups": ["mix-ups", "test-60", "quote"],
   "mix-ups-near": ["test-60", "quote"],

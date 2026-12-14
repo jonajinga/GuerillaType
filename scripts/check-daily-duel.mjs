@@ -89,7 +89,7 @@ console.log("\n## B. The site's source");
   const daily = run.slice(run.indexOf("const DAILY = {"), run.indexOf("function createReplayRun"));
   chk(/prefix: "tt-daily", label: "Today's duel", noId: true/.test(daily) && /m\.getDailyDuel\(browserAverage\(\) \|\| 0\)/.test(daily) && /createDailyDuelRun = \(opts\) => createReplayRun\(DAILY, opts\)/.test(run), "the kind DAILY, sending this browser's average");
   chk(/typed today's text at \$\{speed\(d\.opponent\.wpm\)\}\. Your run is sent when you finish\./.test(daily), "the one sentence under the line");
-  chk(/"Nobody has typed today's text yet", "Be the first: type it as a ranked run, and come back\."/.test(daily) && /"You have typed today's duel", `A new one opens \$\{whenText\(Date\.parse\(d\.endsAt\)\)\}\.`/.test(daily) && /DAILY_RUN_URL = "\/practice\/\?ranked=daily"/.test(run) && /href="\$\{DAILY_RUN_URL\}">Type the daily ranked run</.test(daily), "its panels: nobody yet, with the daily ranked run; typed, and when a new one opens");
+  chk(/"No one else has typed today's text yet", "When someone else types it as a ranked run, their run becomes your duel\."/.test(daily) && /"You have typed today's duel", `A new one opens \$\{whenText\(Date\.parse\(d\.endsAt\)\)\}\.`/.test(daily) && /DAILY_RUN_URL = "\/practice\/\?ranked=daily"/.test(run) && /href="\$\{DAILY_RUN_URL\}">Type the daily ranked run</.test(daily), "its panels: nobody yet, with the daily ranked run; typed, and when a new one opens");
   chk(!/Rematch|Pass it on|Count my run|openCount|tt-open-count|rematchOpen|passOpen/.test(daily), "no Rematch, no Pass it on and no Count my run");
   chk(/id = "tt-daily-add-friend"/.test(daily) && /state === "friends"/.test(daily) && /raceGhost\(g, d\.opponent && d\.opponent\.wpm, text\)/.test(daily) && /getDailyDuelGhost\(\)/.test(daily), "Add friend, when not friends, is the one action; the second cursor is the opponent's log");
   const boot = read("src/assets/js/pages/practice-boot.js");
@@ -101,7 +101,7 @@ console.log("\n## B. The site's source");
   const njk = read("src/d.njk");
   chk(njk.indexOf('id="od-daily-box"') > 0 && njk.indexOf('id="od-daily-box"') < njk.indexOf('id="od-waiting-box"') && /\["Today's duel", "/.test(njk), "the row is the first part, above Waiting for you, and the help sheet has a part for it");
   const ranked = read("src/assets/js/pages/ranked-run.js");
-  chk(/board === "daily" && !quiet && !stopped && r && !r\.failed && apiTagged\(\) && userId/.test(ranked) && /peekDailyDuel\(\)/.test(ranked) && /if \(!d \|\| d\.typed/.test(ranked) && /a\.href = "\/practice\/\?dailyduel=1"/.test(ranked) && /a\.innerHTML = `\$\{icon\("swords"\)\}<span>Type today's duel<\/span>`/.test(ranked), "the daily run's card has one quiet link, only signed in and only until it is typed");
+  chk(/board === "daily" && !quiet && !stopped && r && !r\.failed && apiTagged\(\) && userId/.test(ranked) && /peekDailyDuel\(\)/.test(ranked) && /if \(!d \|\| d\.typed \|\| d\.none/.test(ranked) && /a\.href = "\/practice\/\?dailyduel=1"/.test(ranked) && /a\.innerHTML = `\$\{icon\("swords"\)\}<span>Type today's duel<\/span>`/.test(ranked), "the daily run's card has one quiet link, only signed in and only until it is typed");
   const sc = read("src/assets/js/util/settings-copy.js"), sw = read("src/assets/js/pages/privacy-switches.js");
   chk(/"privacy-daily-duel": \{\s+label: "Let others duel my daily run"/.test(sc) && /id: "privacy-daily-duel", read: \(m\) => m\.getDailySharing, write: \(m\) => m\.setDailySharing/.test(sw) && /row\.toggle\("privacy-daily-duel"/.test(read("src/_includes/partials/settings/privacy.njk")), "Settings, under Privacy, has Let others duel my daily run, wired to the service");
   const priv = read("src/privacy.md");
@@ -221,10 +221,12 @@ if (BASE && on) {
       const val = (id) => { const v = document.querySelector(`#${id} .glist__value`); if (!v || v.hidden) return ""; const seen = v.querySelector("[aria-hidden]"); return seen ? `${seen.textContent} (${v.textContent.replace(seen.textContent, "").trim()})` : v.textContent; };
       const below = (a, b) => a.getBoundingClientRect().top >= b.getBoundingClientRect().bottom - 1;
       return { title: box.querySelector("h2").textContent, rows: [...box.querySelectorAll("a.glist__row")].map((a) => [a.id, a.querySelector(".glist__label").textContent.replace(/\u2019/g, "'"), a.getAttribute("href"), Math.round(a.getBoundingClientRect().height)]),
-        duel: val("today-duel"), board: val("today-board"), under: below(box, document.getElementById("today-week")) && below(document.getElementById("today-week"), document.querySelector(".today-page__list")),
+        duel: val("today-duel"), board: val("today-board"), under: below(box, document.querySelector(".today-page__list")) && below(document.querySelector(".today-page__list"), document.getElementById("today-week")),
         oneLine: [...box.querySelectorAll(".glist__label, .glist__value:not([hidden])")].every((e) => e.getBoundingClientRect().height < parseFloat(getComputedStyle(e).fontSize) * 1.9) };
     });
-    const settle = (v) => v.page.waitForFunction(() => document.getElementById("today").hasAttribute("data-ready"), null, { timeout: 15000 }).then(() => new Promise((r) => setTimeout(r, 900))).catch(() => {});
+    /* Until the page is filled and the duel's value is written; signed out it never is, so the wait there runs its few seconds out. */
+    const settle = (v) => v.page.waitForFunction(() => document.getElementById("today").hasAttribute("data-ready"), null, { timeout: 15000 })
+      .then(() => v.page.waitForFunction(() => { const d = document.querySelector("#today-duel .glist__value"), b = document.querySelector("#today-board .glist__value"); return d && !d.hidden && b && !b.hidden; }, null, { timeout: 4000 })).catch(() => {});
     const MINE = { now: new Date().toISOString(), entries: [{ board: "daily", rank: 41, total: 212 }] };
     const peek = (more) => ({ day: DAY, typed: false, chosen: false, endsAt: ends(), ...more });
     const cases = [
@@ -238,7 +240,7 @@ if (BASE && on) {
       const g = await group(v.page);
       if (want === "To type" && !answer.chosen) {
         chk(g && g.title === "With everyone" && JSON.stringify(g.rows.map((r) => r.slice(0, 3))) === JSON.stringify([["today-duel", "Today's duel", "/d/"], ["today-board", "Daily board", "/leaderboards/?board=daily"]]) && g.rows.every((r) => r[3] >= 44), "the group With everyone: Today's duel and the Daily board, each row 44 px or more", JSON.stringify(g));
-        chk(g && g.board === "41st/212 (41st of 212)" && g.under && g.oneLine, "the Daily board's row shows your place of all on it, the group stands under the week, and each label and value is one line at 390 px", JSON.stringify(g));
+        chk(g && g.board === "41st/212 (41st of 212)" && g.under && g.oneLine, "the Daily board's row shows your place of all on it, the group stands under the day's picks, which stand under the week, and each label and value is one line at 390 px", JSON.stringify(g));
         chk(v.asked.some((a) => a === "GET /duels/daily?peek=1") && !v.asked.some((a) => /^GET \/duels\/daily(\?wpm|$)/.test(a)), "the duel is only peeked at: opening Today chooses no opponent", v.asked.filter((a) => /duels/.test(a)).join(" | "));
       }
       chk(g && g.duel === want && !v.errors.length, `Today's duel says "${want}"`, JSON.stringify({ answer, got: g && g.duel, errors: v.errors }));
@@ -298,7 +300,7 @@ if (BASE && on) {
       const v = await visit({ path: "/d/", width, daily: NONE() });
       await wait(v);
       const r = await rowOf(v.page);
-      chk(r.shown && r.sub === "Nobody has typed today's text yet" && !r.btns.length, `${w}nobody yet: the row says so, and has no button`, JSON.stringify(r));
+      chk(r.shown && r.sub === "No one else has typed today's text yet" && !r.btns.length, `${w}nobody yet: the row says so, and has no button`, JSON.stringify(r));
       await v.ctx.close();
     }
     {
@@ -378,7 +380,7 @@ if (BASE && on) {
       await v.page.waitForFunction(() => !!document.getElementById("tt-daily-title"), null, { timeout: 20000 }).catch(() => {});
       const p = await v.page.evaluate(() => ({ title: (document.getElementById("tt-daily-title") || {}).textContent, note: (document.getElementById("tt-daily-note") || {}).textContent,
         link: (document.getElementById("tt-daily-ranked") || {}).getAttribute && document.getElementById("tt-daily-ranked").getAttribute("href") }));
-      chk(p.title === "Nobody has typed today's text yet" && p.note === "Be the first: type it as a ranked run, and come back." && p.link === "/practice/?ranked=daily", `${w}nobody yet: the title, the line and a button to the daily ranked run`, JSON.stringify(p));
+      chk(p.title === "No one else has typed today's text yet" && p.note === "When someone else types it as a ranked run, their run becomes your duel." && p.link === "/practice/?ranked=daily", `${w}nobody yet: the title, the line and a button to the daily ranked run`, JSON.stringify(p));
       const c = await inspect(v.page, "#tt-daily");
       chk(clean(c) && c.btns.length === 1 && c.btns[0].h >= 44, `${w}and it is not cut off, with its button 44 px tall`, JSON.stringify(c));
       chk(!v.asked.some((a) => /\/ghost/.test(a)), `${w}no cursor is asked for`, v.asked.join(", "));

@@ -52,7 +52,7 @@ near("src/_includes/partials/practice/shell/prompt.njk", 'id="tt-quiz-area"', "a
 near("src/_includes/partials/practice/live-keyboard.njk", 'id="tt-live-keyboard-svg"', "the keyboard under the text");
 near("src/_includes/partials/practice/live-keyboard.njk", 'id="tt-hands-svg"', "the hand guide");
 near("src/assets/js/engine/virtual-keyboard.js", 'host.id = "tt-vkbd";', "the typing keyboard on a touch screen");
-near("src/assets/js/keyboards/draw.js", "el.innerHTML = unique(keyboardMarkup(", "a drawn keyboard");
+near("src/assets/js/keyboards/draw.js", "unique(keyboardMarkup(el.dataset.kb", "a drawn keyboard");
 near("src/_includes/partials/game-shell.njk", 'id="gx-stage"', "a game's field");
 near("src/_includes/partials/game-shell.njk", 'id="gx-typed"', "what is typed in a game");
 near("src/wordlist-detail.njk", 'id="wordlist-words"', "a word list's words");

@@ -16,6 +16,6 @@ A capital letter has a row of its own, marked **Shift**, since a letter typed wi
 
 ### What to do with the slowest keys
 
-**Practice these keys** starts [adaptive practice](/guide/adaptive-practice/), which gives you more of the keys that slow you down. On the summary, **Work on next** names three keys by a different ranking: recent errors first. Use that for what to practice now, and this list to see how your keys compare in speed.
+**Practice these keys** starts [adaptive practice](/guide/adaptive-practice/), which picks its words for the keys you most need. It uses the same ranking as **Work on next** on the summary: recent errors first, then keys slow against the others under the same finger. This list ranks by speed alone, over everything you have typed, so its first keys can differ from the keys you practice. Use it to see how your keys compare in speed.
 
 With no key listed yet, the section says "Type a few tests and the stats for each key appear here."

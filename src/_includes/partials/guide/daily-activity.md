@@ -18,7 +18,7 @@ A flagged run, over {{ site.flagWpm }} wpm, is listed and marked, and left out o
 
 ### From the keyboard
 
-Tab reaches the calendar once. The arrow keys move a day (left and right) or a week (up and down). **Home** and **End** go to the first and last day of the month. **Enter** opens the day.
+Tab reaches the calendar once. The arrow keys move a day (left and right) or a week (up and down). **Home** and **End** go to the first and last day of the month that you can choose, which is today in this month. **Enter** opens the day.
 
 ### Reading the gaps
 

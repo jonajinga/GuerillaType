@@ -2,11 +2,12 @@
 release: 483
 date: 2026-12-12
 order: 511
-title: "The guide's pages on practice, lessons, and games"
-labels: [help]
+title: "Watch a live race again"
+labels: [compete, friends]
+accounts: true
 ---
-- New: More ways to practice, Lessons, drills, and challenges, and Games are each written as short pages, one subject to a page, with pictures of the real site, charts, and flow charts.
-- New: Every kind of practice has a page of its own, from dictation and the 911 dispatcher to Morse code, word ladders, and the endless runs, and one page lists them all.
-- New: Lessons has pages for the course's stages, passing a lesson, training, the hand guide, and lessons of your own. Drills and challenges have pages for each kind and for the ladders.
-- New: Each game has a page that tells how a round starts and ends, how it is scored, its modes, and what it counts toward.
-- Better: In the guide's tables, a name that leads to its page or setting is a full-size target to press.
+- New: Watch the replay, at the end of a live race, plays the race back for 30 days. Every cursor moves, slips and corrects just as it did, and the list of who is ahead changes as it goes and ends on the result.
+- New: The replay has Play and Pause, a bar to move through the race, the time, such as "0:09 / 0:17", and a button for the speed: 0.5x, 1x or 2x. Space plays and pauses, and the left and right arrow keys step five seconds.
+- New: The race's link opens on the replay once the race is over, beside the recorded duel, so you can pick either.
+- New: Let others replay my races, in Settings under Privacy. Turned off, other people see only your result in a replay, never your cursor. You still see your own.
+- Better: A race that was closed to watching can be watched again only by the people who raced it.

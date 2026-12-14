@@ -157,16 +157,23 @@ const sprint = await p.evaluate(() => document.querySelector('[data-gx-mode="spr
 chk(s.n === 0 && sprint, "E. on a game, tapping Sprint switches the mode and opens no tooltip", JSON.stringify({ s, sprint }));
 
 /* A. The results card's slow keys, the case that asked for all this. */
-await p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "load" });
+/* Twenty-five words, and the slow letter is the text's most frequent one,
+   so the card's rule (at least five presses of three keys) is always met,
+   whatever words are drawn: ten words sometimes held too few. */
+await p.goto(B + "/practice/?mode=words&words=25", { waitUntil: "load" });
 await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
 await p.waitForFunction(() => window.__tt && window.__tt.target);
 await p.tap(".tt-stage").catch(() => {});
 {
   const text = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
-  let eSeen = 0;
+  const counts = {};
+  for (const ch of text) if (/[a-z]/.test(ch)) counts[ch] = (counts[ch] || 0) + 1;
+  const ranked = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+  const slow = ranked[0], missed = ranked[1];
+  let mSeen = 0;
   for (const ch of text) {
-    if (ch === "e" && eSeen++ % 2 === 0) { await p.keyboard.type("x"); await p.keyboard.press("Backspace"); }
-    await p.waitForTimeout(ch === "o" || ch === "a" ? 400 : 80);
+    if (ch === missed && mSeen++ % 2 === 0) { await p.keyboard.type(missed === "x" ? "q" : "x"); await p.keyboard.press("Backspace"); }
+    await p.waitForTimeout(ch === slow ? 400 : 80);
     await p.keyboard.type(ch);
   }
 }

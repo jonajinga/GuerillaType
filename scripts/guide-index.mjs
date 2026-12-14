@@ -29,7 +29,7 @@ const accounts = process.env.GT_ACCOUNTS === "1";
 
 if (!accounts) {
   if (existsSync(OUT)) rmSync(OUT);
-  if (existsSync(dirname(OUT))) for (const f of readdirSync(dirname(OUT))) if (/^text-\d+\.json$/.test(f)) rmSync(join(dirname(OUT), f));
+  if (existsSync(dirname(OUT))) for (const f of readdirSync(dirname(OUT))) if (/^(text|terms)-\d+\.json$/.test(f)) rmSync(join(dirname(OUT), f));
   console.log("[guide-index] the build without accounts has no guide; no index written");
 } else {
   const passages = [];
@@ -56,12 +56,15 @@ if (!accounts) {
   }
   passages.push(...settingsPassages(copy, true, KEYWORDS));
   addKeys(passages, { asks, synonyms });
-  const { index, parts } = splitIndex(buildIndex(passages));
+  const whole = buildIndex(passages);
+  const { index, parts, termParts } = splitIndex(whole);
   mkdirSync(dirname(OUT), { recursive: true });
-  for (const f of readdirSync(dirname(OUT))) if (/^text-\d+\.json$/.test(f)) rmSync(join(dirname(OUT), f));
+  for (const f of readdirSync(dirname(OUT))) if (/^(text|terms)-\d+\.json$/.test(f)) rmSync(join(dirname(OUT), f));
   const body = JSON.stringify(index);
   writeFileSync(OUT, body);
   let texts = 0;
   parts.forEach((part, n) => { const b = JSON.stringify(part); texts += b.length; writeFileSync(join(dirname(OUT), `text-${n}.json`), b); });
-  console.log(`[guide-index] ${index.passages.length} passages, ${Object.keys(index.terms).length} terms, ${Math.round(body.length / 1024)} KB, and ${parts.length} files of texts, ${Math.round(texts / 1024)} KB in all`);
+  let terms = 0;
+  termParts.forEach((part, n) => { const b = JSON.stringify(part); terms += b.length; writeFileSync(join(dirname(OUT), `terms-${n}.json`), b); });
+  console.log(`[guide-index] ${index.passages.length} passages, ${Object.keys(whole.terms).length} terms, ${Math.round(body.length / 1024)} KB, ${termParts.length} files of terms, ${Math.round(terms / 1024)} KB in all, and ${parts.length} files of texts, ${Math.round(texts / 1024)} KB in all`);
 }

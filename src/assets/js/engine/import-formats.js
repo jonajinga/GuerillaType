@@ -246,7 +246,10 @@ export function parseMarkdown(src, filename = "") {
     l = l.replace(/^\s{0,3}(>\s?)+/, () => { marks++; return ""; });
     l = l.replace(/^\s*[-*+]\s+(\[[ xX]\]\s+)?/, () => { marks++; return ""; });
     if (/^\s*\|.*\|\s*$/.test(l)) { l = l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim()).join(", "); marks++; }
-    out.push({ kind: "p", text: inline(l.trim()) });
+    /* A line that ends in two spaces is a hard line break, and keeps its
+       indentation: the lines of a stanza or of a block of code are
+       written so (engine/texts-backup.js asMarkdown). */
+    out.push({ kind: "p", text: inline(l.trim()), hard: /\S {2,}$/.test(lines[i]), lead: /^ +/.exec(lines[i]) ? /^ +/.exec(lines[i])[0].length : 0 });
   }
 
   function inline(t) {
@@ -267,7 +270,8 @@ export function parseMarkdown(src, filename = "") {
     s = s.replace(/(^|[^\w*])\*(?=\S)([^*\n]*?\S)\*(?![\w*])/g, (_m, a, x) => { marks++; return a + x; });
     s = s.replace(/(^|[^\w_])_(?=\S)([^_\n]*?\S)_(?![\w_])/g, (_m, a, x) => { marks++; return a + x; });
     s = s.replace(/~~(?=\S)([\s\S]*?\S)~~/g, (_m, x) => { marks++; return x; });
-    s = s.replace(/<\/?[a-z][^>]*>/gi, () => { marks++; return ""; });
+    /* Words in angle brackets are kept as typed: a Markdown file is plain
+       text, and "<cells>" in a note or in `code` is its writer's own. */
     s = decodeEntities(s).replace(/\uE000(\d+)\uE001/g, (_m, i) => kept[Number(i)]);
     return s.replace(/[ \t]{2,}/g, " ").trim();
   }
@@ -276,9 +280,15 @@ export function parseMarkdown(src, filename = "") {
   // wraps them), code lines stay one to a paragraph, a heading stands alone.
   const blocks = [];
   let para = [];
-  const flush = () => { if (para.length) { blocks.push({ kind: "p", text: para.join(" ") }); para = []; } };
+  const flush = () => {
+    if (para.length) {
+      const lined = para.some((x) => x.hard);
+      blocks.push({ kind: "p", text: para.map((x, k) => (k ? (para[k - 1].hard ? "\n" : " ") : "") + (lined ? " ".repeat(x.lead) : "") + x.text).join("") });
+      para = [];
+    }
+  };
   for (const b of out) {
-    if (b.kind === "p") { if (b.text) para.push(b.text); continue; }
+    if (b.kind === "p") { if (b.text) para.push(b); continue; }
     flush();
     if (b.kind === "h" && b.text) blocks.push(b);
     else if (b.kind === "code" && b.text.trim()) blocks.push({ kind: "p", text: b.text.trim() });
@@ -288,6 +298,9 @@ export function parseMarkdown(src, filename = "") {
   const levels = [1, 2, 3].filter((n) => blocks.filter((b) => b.kind === "h" && b.level === n).length >= 1);
   const split = levels.find((n) => blocks.filter((b) => b.kind === "h" && b.level <= n).length >= 2) || 0;
   const firstH1 = blocks.find((b) => b.kind === "h" && b.level === 1);
+  /* A single "# heading" first in the file is the document's title (the
+     file Export makes); it is the title and not also the first words. */
+  const titleOnly = !!firstH1 && blocks[0] === firstH1 && blocks.filter((b) => b.kind === "h" && b.level === 1).length === 1 && blocks.length > 1;
   const chapters = [];
   if (split) {
     let cur = null;
@@ -305,7 +318,7 @@ export function parseMarkdown(src, filename = "") {
   if (images) notes.push({ id: "images", label: "Pictures left out", count: images });
   return {
     title: firstH1 ? firstH1.text : "",
-    text: blocks.map((b) => b.text).join("\n\n"),
+    text: blocks.filter((b) => !(titleOnly && b === firstH1)).map((b) => b.text).join("\n\n"),
     chapters: chapters.filter((c) => c.paras.length).map((c) => ({ title: c.title, body: c.paras.join("\n\n"), headInText: !!c.headInText })),
     notes,
   };

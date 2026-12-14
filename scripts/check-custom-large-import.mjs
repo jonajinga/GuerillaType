@@ -2,12 +2,14 @@
 /* Reproduces the reported bug: uploading a whole book to /texts/add/ used
    to be silently cut off at the old 512k-character localStorage
    ceiling, and there was no way to pick which part of a long text to
-   type other than hand-editing ?seg= in the URL.
+   type other than hand-editing ?seg= in the URL. (A part is a paragraph
+   since release 486; a text with no paragraph breaks is cut into
+   paragraphs of a few hundred characters.)
 
-   Drives the real UI -- real file input, real save button, real picker.
+   Drives the real UI -- real file input, real save button, the text's page.
    Usage: node scripts/check-custom-large-import.mjs  (needs _site served on 8765) */
 import { chromium } from "./lib/gate-browser.mjs";
-import { openTexts, openAdd, pressItem } from "./lib/texts-pages.mjs";
+import { openTexts, openText, openAdd } from "./lib/texts-pages.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 const OLD_CEILING = 512 * 1024;   // what the bug used to trim to
@@ -54,6 +56,10 @@ await p.evaluate(async () => {
     const r = indexedDB.deleteDatabase("tt-custom");
     r.onsuccess = r.onerror = r.onblocked = () => res();
   });
+  await new Promise((res) => {
+    const r = indexedDB.deleteDatabase("tt-texts");
+    r.onsuccess = r.onerror = r.onblocked = () => res();
+  });
 });
 await openAdd(p, B);
 
@@ -89,81 +95,72 @@ chk(lsBytes < 4096, "the body left localStorage (index record only)", `${lsBytes
    finishes, which reads like a gate nobody ran. */
 const idbSegs = await p.evaluate((id) => new Promise((res) => {
   let req;
-  try { req = indexedDB.open("tt-custom"); } catch { res(-1); return; }
+  try { req = indexedDB.open("tt-texts"); } catch { res(-1); return; }
   req.onerror = req.onblocked = () => res(-1);
   req.onsuccess = () => {
     try {
-      const g = req.result.transaction("segments", "readonly").objectStore("segments").get(id);
-      g.onsuccess = () => res(g.result ? g.result.segments.length : 0);
+      const g = req.result.transaction("docs", "readonly").objectStore("docs").get(id);
+      g.onsuccess = () => res(g.result ? g.result.chapters.reduce((n, c) => n + c.paragraphs.length, 0) : 0);
       g.onerror = () => res(-1);
     } catch { res(-1); }
   };
 }), (saved && saved.id) || "");
-chk(idbSegs > 2000, "segments are in IndexedDB", `${idbSegs} segments`);
-chk(!!saved && saved.segCount === idbSegs, "the index record agrees with the stored body",
+chk(idbSegs > 2000, "the parts are in the text database", `${idbSegs} parts`);
+chk(!!saved && saved.v === 2 && saved.segCount === idbSegs, "the index record agrees with the stored body, and counts parts",
   saved ? `${saved.segCount} vs ${idbSegs}` : "");
 
 const toastText = await p.textContent("#toast").catch(() => "");
 chk(!/trim/i.test(toastText || ""), "nothing reported as trimmed", JSON.stringify((toastText || "").slice(0, 80)));
 
-// ── The segment picker: choose which part to work on ────────────
+// ── The text's page: a text this long lists its pages 60 at a time ──
+/* The part picker (search, Go to) went in release 487: the text's page
+   has the contents, and the reader is reached by address. */
 await openTexts(p, B);
-const pickerBtn = await p.$('[data-action="segments"]');
-chk(!!pickerBtn, "‘Choose segment’ control exists");
-if (!pickerBtn) { await b.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(1); }
+chk(!!(await p.$("#text-" + saved.id + " a.saved-item__link")), "the list has one link for the text, and no ‘Choose part’ control");
+await openText(p, B, saved.id);
+await p.waitForSelector("#tp-rows a.tp-row", { timeout: 30000 });
+const firstRows = await p.$$eval("#tp-rows a.tp-row", (a) => a.length);
+chk(firstRows === 60, "the contents draw 60 rows, not the thousands of pages the text has", `${firstRows} rows`);
+const more = (await p.textContent("#tp-show-more")) || "";
+chk(/^Show 60 more$/.test(more.trim()), "…and a button says how many more", JSON.stringify(more));
+await p.click("#tp-show-more");
+chk((await p.$$eval("#tp-rows a.tp-row", (a) => a.length)) === 120, "…each press adds 60");
+const lastPage = Math.ceil(saved.segCount / 6);
+chk(lastPage > 300, "the text has hundreds of pages", `${lastPage} pages`);
 
-await pressItem(p, saved.id, "segments");
-await p.waitForSelector(".seg-picker__item", { timeout: 30000 });
-const firstPreview = await p.textContent(".seg-picker__item .seg-picker__preview");
-chk(!!firstPreview && firstPreview.trim().length > 10, "picker lists segments with previews",
-  JSON.stringify((firstPreview || "").slice(0, 40)));
+// ── A late part is reachable, and types that paragraph ───────────
+const lateIdx = await p.evaluate((needle) => new Promise((res) => {
+  const q = indexedDB.open("tt-texts");
+  q.onerror = () => res(-1);
+  q.onsuccess = () => {
+    const g = q.result.transaction("docs", "readonly").objectStore("docs").getAll();
+    g.onsuccess = () => {
+      const doc = g.result[0];
+      res(doc.chapters[0].paragraphs.findIndex((x) => x.text.includes(needle)));
+    };
+    g.onerror = () => res(-1);
+  };
+}), NEEDLE);
+chk(lateIdx > 2000, "a part past the old ceiling holds the needle", `part ${lateIdx + 1}`);
+await p.goto(`${B}/practice/?book=custom%3A${saved.id}&ch=0&p=p${lateIdx}`, { waitUntil: "domcontentloaded" });
+await p.waitForSelector(".tt-char", { timeout: 30000 });
+const target = (await p.$$eval(".tt-char", (els) =>
+  els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("")))
+  .replace(/\s+/g, " ");
+// Match the whole needle. "2590" was a substring of "25900" and of
+// every neighbouring sentence, so it would have passed on the wrong one.
+chk(target.includes(NEEDLE) && target.length < 1000, "that part (one paragraph) is what the practice page renders",
+  JSON.stringify(target.slice(0, 50)));
 
-// Search finds a late segment — the part of the book the old build
-// never even stored.
-await p.fill(".seg-picker__filter", NEEDLE);
-await p.waitForFunction(
-  (needle) => {
-    const items = [...document.querySelectorAll(".seg-picker__item .seg-picker__preview")];
-    return items.length > 0 && items.some((e) => e.textContent.includes(needle));
-  },
-  NEEDLE, { timeout: 30000 });
-const hitSeg = await p.evaluate((needle) => {
-  const a = [...document.querySelectorAll(".seg-picker__item")]
-    .find((x) => x.textContent.includes(needle));
-  return a ? { seg: a.dataset.seg, href: a.getAttribute("href") } : null;
-}, NEEDLE);
-chk(!!hitSeg && Number(hitSeg.seg) > 2000, "search reaches a segment past the old ceiling",
-  hitSeg ? `segment ${Number(hitSeg.seg) + 1}` : "(not found)");
-
-// ── Clicking it actually types that part ────────────────────────
-if (hitSeg) {
-  await p.goto(B + hitSeg.href, { waitUntil: "domcontentloaded" });
-  await p.waitForSelector(".tt-char", { timeout: 30000 });
-  const target = (await p.$$eval(".tt-char", (els) =>
-    els.slice(0, 60).map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("")))
-    .replace(/\s+/g, " ");
-  // Match the whole needle. "2590" was a substring of "25900" and of
-  // every neighbouring sentence, so it would have passed on the wrong one.
-  chk(target.includes(NEEDLE), "that segment is what the practice page renders",
-    JSON.stringify(target.slice(0, 50)));
-}
-
-// ── Jump-to-number, and survival across a reload ────────────────
+// ── Survival across a reload ─────────────────────────────────────
 await p.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
-  await p.waitForSelector(".saved-item, .stats-empty", { timeout: 30000 }).catch(() => {});
-await p.waitForSelector('[data-action="segments"]', { state: "attached", timeout: 30000 });
+await p.waitForSelector(".saved-item, .stats-empty", { timeout: 30000 }).catch(() => {});
+await p.waitForSelector(".saved-item__link", { state: "attached", timeout: 30000 });
 const stillFull = await p.evaluate(() => {
   const it = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0];
   return it ? it.bytes : 0;
 });
 chk(stillFull > OLD_CEILING * 2, "still full size after a reload", `${stillFull.toLocaleString()} chars`);
-
-await pressItem(p, saved.id, "segments");
-await p.waitForSelector(".seg-picker__jumpnum", { timeout: 30000 });
-await p.fill(".seg-picker__jumpnum", "1200");
-await p.click('[data-picker="jump"]');
-await p.waitForURL(/seg=1199/, { timeout: 30000 }).catch(() => {});
-chk(/seg=1199/.test(p.url()), "‘Go to’ jumps straight to a chosen segment", p.url().split("?")[1] || p.url());
 
 await b.close();
 console.log(`\n${pass} passed, ${fail} failed`);

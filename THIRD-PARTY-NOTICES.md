@@ -6,7 +6,7 @@ public domain under CC0 1.0 Universal (see `LICENSE` and `src/license.md`).
 
 The dedication covers only that. Everything listed in this file is not the
 project's to dedicate, and keeps its own licence: among others satori
-(MPL-2.0), PDF.js (Apache-2.0), the fonts (SIL Open Font License 1.1), the
+(MPL-2.0), PDF.js (Apache-2.0), the text reader for a scanned PDF (Apache-2.0), the fonts (SIL Open Font License 1.1), the
 Tatoeba word lists (CC BY 2.0 FR), the word lists built from wordfreq,
 FrequencyWords and Wikipedia (CC BY-SA 4.0), the one CC BY 3.0 key sound set,
 the Wikipedia articles and the Wikipedia test fixtures in
@@ -25,6 +25,9 @@ alongside, and the LGPL dependency is build-time only.
 | tippy.js 6.3.7 with @popperjs/core 2 | MIT | `src/assets/vendor/tippy-6.3.7/` (LICENSE and LICENSE-popper); tooltips |
 | fflate 0.8.2 | MIT | `src/assets/vendor/fflate-0.8.2/`; EPUB import |
 | pdfjs-dist 4.5.136 | Apache-2.0 | `src/assets/vendor/pdfjs-4.5.136/` (unmodified); PDF import |
+| tesseract.js 7.0.0 (the wrapper and its worker, with bmp-js, idb-keyval, is-url, regenerator-runtime, wasm-feature-detect, zlib.js and the buffer and ieee754 modules bundled in them) | Apache-2.0 (the bundled parts MIT, Apache-2.0 and BSD-3-Clause) | `src/assets/vendor/tesseract-7.0.0/` (`LICENSE`, `NOTICES.txt`), copied by `scripts/vendor-libs.mjs`; reading a scanned PDF, loaded only when a person asks |
+| tesseract.js-core 7.0.0 (Tesseract built to WebAssembly, with Leptonica, libjpeg, libpng, libtiff, giflib, libwebp, zlib and openlibm in it) | Apache-2.0 (Tesseract); BSD-2-Clause, IJG, libpng, libtiff, MIT, BSD-3-Clause, zlib, MIT/ISC/BSD-2-Clause for the rest | same folder (`LICENSE-core`, `NOTICES.txt`), unmodified; reading a scanned PDF |
+| @tesseract.js-data/eng 1.0.0: English recognition data, `4.0.0_best_int` | MIT for the package; the data is Apache-2.0 | same folder (`eng.traineddata.gz`); reading a scanned PDF |
 | animejs 4.5.0 | MIT | `src/assets/vendor/animejs-4.5.0/` (LICENSE), bundled by `scripts/vendor-libs.mjs`; motion in Star Shooter |
 | flag-icons 7.6.0: the 4:3 drawings of the 249 flags of ISO 3166-1, each copied as drawn with only whitespace, ids and editor attributes taken out (added 2026-11-24) | MIT | `src/assets/vendor/flags-7.6.0/` (LICENSE), copied by `scripts/vendor-flags.mjs`; country flags in the Supply Depot, on a picture and beside a codename |
 | fireworks-js 2.10.8 | MIT | `src/assets/vendor/fireworks-2.10.8/` (LICENSE), bundled by `scripts/vendor-libs.mjs`; a new personal best in Star Shooter |

@@ -350,3 +350,15 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 @media (prefers-reduced-motion:reduce){
   #gx-stage, #gx-stage *{transition:none!important}
 }
+
+/* The end of a round, a little finer (the owner, December 12, 2026): the
+   best and the service points as two soft chips, the best on soft gold
+   when the round set it, each figure in bold; and Won in the good
+   color. A chip wraps; it is never cut. */
+.gx-end__best{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem}
+.gx-end__best .results__chip{display:inline-block;max-width:100%;padding:.25em .85em;border-radius:.95em;line-height:1.4;background:color-mix(in oklab, var(--fg-0) 6%, transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--fg-0) 8%, transparent)}
+.gx-end__best .results__chip.is-new{background:color-mix(in oklab, #c9a227 20%, transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab, #c9a227 34%, transparent)}
+.gx-end__best .results__chip-k{color:var(--fg-2)}
+.gx-end__best .results__chip-v{font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
+.gx-end__stat--won dd{color:var(--good)}
+@media (forced-colors:active){.gx-end__best .results__chip{outline:1px solid CanvasText}}

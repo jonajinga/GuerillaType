@@ -138,7 +138,10 @@ const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboar
    header, the bar, You, the myths and Pinned still; the accounts-on half
    also starts the Worker, signs in, and holds the boards, Ranked, Your
    cache and Your page still with the service answering late. */
-const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second"];
+/* And release 479's live duel: the accounts-off half holds that the build
+   has no live code, link or sentence; the accounts-on half starts the
+   Worker with live races on and drives two signed-in browsers. */
+const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second", "live"];
 /* Run against both builds: their sentences differ with accounts on, or
    (bottom-bar, signin-button, nav-scroll, keyboard-paths) the header
    and the bar hold Compete with accounts on; calm keeps a ceiling for
@@ -274,8 +277,12 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second"];
    daily-duel holds the duel of the day (release 418): the account
    service's choice and its rules, the row on Duels, the run against the
    opponent's log with a stand-in service, and, without accounts, that no
-   page names it or its switch. */
-const BOTH_BUILDS = ["early-paint", "coach", "equal-height", "ribbons", "workbench", "panels", "page-meta", "ranks", "missions", "depot", "books", "book-speed", "service-mark", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
+   page names it or its switch;
+   live (a lane gate since release 479, in LANE_BOTH above) holds live
+   races: the race room's wiring in the account service, B12's message
+   types, B11's numbers, that no page's first load holds live code, and
+   with accounts, two signed-in browsers against wrangler dev. */
+const BOTH_BUILDS = ["texts-remove", "texts-organize", "text-edit", "text-edit-chapter", "text-send", "text-rtl", "text-share", "scan-read", "text-ways", "text-kinds", "early-paint", "coach", "equal-height", "ribbons", "workbench", "panels", "page-meta", "ranks", "missions", "depot", "books", "book-speed", "library-speed", "service-mark", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "no-cut", "targets", "anchors", "settings-copy", "settings-pages", "results-settings", "changelog", "pinned",
   "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "dialogue-page", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "dictionary-page", "friend-invites", "account-invite", "announcements", "open-duels", "daily-duel",
   /* Giving (plans/support.md): off, nothing of it is in the build; on, in a
@@ -377,6 +384,9 @@ const BOTH_BUILDS = ["early-paint", "coach", "equal-height", "ribbons", "workben
   /* Nothing moves while a main page loads (release 285): the page of
      You is checked only in the build with accounts. */
   "cls",
+  /* The Shop's portraits (plans/shop-items.md): the cards that show them
+     are drawn in both builds, and the Trading Post only with accounts. */
+  "shop-art",
   /* The Motion switch (release 431): the switch in Settings, its note
      and the quiet it brings differ with accounts on (the picture menu). */
   "motion"];
@@ -431,6 +441,8 @@ function gatesFor(files) {
     if (/^(src\/data\/|src\/_data\/|src\/assets\/js\/engine\/wordfilter)/.test(f)) {
       for (const g of ["word-filter", "word-lists", "quotes", "idioms", "poetry", "parables", "book-chapters", "typeable-census", "og-images"]) add(g, f);
     }
+    /* The Shop's portraits: their drawings and their generated copies. */
+    if (/^(art\/shop\/|src\/assets\/js\/shop-art\/|scripts\/shop-art\.mjs$|scripts\/lib\/shop-art-)/.test(f)) add("shop-art", f);
     if (/^(src\/assets\/support\/|src\/support[^/]*\.njk$|src\/_data\/support\.js$|src\/_includes\/partials\/support-banner\.njk$|scripts\/lib\/tree-mirror\.mjs$)/.test(f)) add("support", f);
     if (/^(scripts\/lib\/guide\/|scripts\/guide-shots\.mjs|src\/assets\/guide\/|src\/assets\/css\/partials\/pages\/guide-(?:media|wiki)\.css|src\/assets\/js\/guide-(?:tabs|find)\.js|src\/guide-[a-z-]+-data\.njk|src\/_includes\/partials\/guide\/|src\/guide(?:-[a-z-]+)?\.(?:md|11tydata\.js)|src\/_data\/guideWiki\.js)/.test(f)) for (const g of ["guide-media", "guide-coverage", "guide-questions"]) add(g, f);
     if (/^(scripts\/lib\/guide-index\.mjs|scripts\/guide-index\.mjs|src\/assets\/js\/help\/terms\.js|src\/_data\/searchSynonyms\.js)/.test(f)) add("guide-questions", f);
@@ -586,7 +598,8 @@ async function runGate(g, { cwd = ROOT, env = {}, suffix = "" } = {}) {
   /* 15 minutes a gate; quarters gets 20. Its sections M and M2 (the outsides, a page each) run four pages at a time since December 10,
      2026: alone it takes about 700 s, where it took 1,085 s one page at a time (it timed out twice at 1,200 s on a loaded machine). */
   /* results-card holds every part and section at 320 to 1440 px in three kinds of run since release 366: about 25 minutes alone. */
-  const LONG = { quarters: 20, "results-card": 35 };
+  /* guide-media visits every guide article at two widths since the guide became a wiki (release 506): about 17 minutes alone. */
+  const LONG = { quarters: 20, "results-card": 35, "guide-media": 25 };
   const mins = LONG[g] || 15;
   const timer = setTimeout(() => { out += `\n[release-check] stopped after ${mins} minutes\n`; killTree(child); }, mins * 60 * 1000);
   const code = await new Promise((r) => child.on("close", (c) => r(c)));

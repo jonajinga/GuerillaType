@@ -318,6 +318,22 @@ crumbs:
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/best-of-three.md" %}
 {% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/standing-duels.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/live-duels.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/live-group-races.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/watching-a-race.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/race-replays.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/a-race-as-a-video.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/racing-signed-out.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/say-in-a-race.md" %}
+{% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/a-run-to-beat.md" %}
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/friends.md" %}

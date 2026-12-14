@@ -47,8 +47,8 @@ The pace cursor is fainter than yours and moves at a speed you pick. It is never
 | **[Auto-scroll](/settings/while-you-type/#pref-autoScroll)** | On a long passage the page eases down a line at a time, so the cursor stays in the middle band of the screen. Off, you scroll by hand. | On or off. Starts on. |
 | **[Out-of-focus warning](/settings/while-you-type/#pref-focusWarning)** | Says so above the text if the text loses the keyboard during a run. | On or off. Starts off. |
 | **[Blur the text until it has focus](/settings/while-you-type/#pref-focusBlur)** | On a computer, blurs the words while the text does not have the keyboard, before you start or when you click away, so you cannot learn them by heart before a run. A click or a key brings them back at once. | On or off. Starts on. |
-| **[Key tips](/settings/while-you-type/#pref-showKeyTips)** | The line of keys under the text. | On or off. Starts on. |
-| **[Ticker of your last keys](/settings/while-you-type/#pref-showTicker)** | Adds a strip below the text that flashes green or red with each key and shows your speed over the last five seconds. | On or off. Starts off. |
+| **[Key tips](/settings/while-you-type/#pref-showKeyTips)** | The line under the text that reminds you of the restart and end keys: `Tab` then `Enter` to restart, `Esc` to end the test. | On or off. Starts on. |
+| **[Ticker of your last keys](/settings/while-you-type/#pref-showTicker)** | Adds a strip below the text with a green or red cell for each key, the last 40 shown, and your speed so far in the run, as the live numbers show it. | On or off. Starts off. |
 
 ### What the break reminder does
 

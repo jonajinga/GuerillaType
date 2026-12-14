@@ -175,6 +175,8 @@ export class TypingEngine {
       tapeWord: opts.tapeBy === "word",
       /* Settings > Text and cursor > Text layout > Justify. Display only. */
       justify: !!opts.justify,
+      /* A person's own text runs the way its letters do (release 500). */
+      autoDir: !!opts.autoDir,
     });
 
     this.target = "";       // chars (string)

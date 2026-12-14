@@ -16,6 +16,7 @@ Notices are listed newest first, one row each, with who it is from, the subject 
 |---|---|
 | Race notices | Someone raced a run you shared from your public page and pressed Tell. You see both speeds. A friend is named; anyone else is Someone. |
 | Duels | A friend asks you to type a fresh text the site picks. Each of you types it once, and you both see who was faster. |
+| Live race asks | A friend asks you to race now, in a [live duel](/guide/live-duels/) or a [group race](/guide/live-group-races/). **Join** opens the lobby. |
 | Handicap duels | Each of you is scored against your own average. Accept it first. Decline ends the duel. |
 | Runs from friends | A friend sends you one of their runs to race. |
 | Reactions | A friend sends you a phrase from a short list, on its own or in answer to a race or a duel. |

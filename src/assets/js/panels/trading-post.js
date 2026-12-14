@@ -26,12 +26,13 @@ import { GRADE_NAMES, LISTING_CAP, arrivesText, audienceText, cooldownText, numb
 import { codenameNode, codenameText } from "../social/rank-tag.js";
 import { parsePicture } from "../og/picture.js";
 import { itemArtSvg } from "../og/outfit.js";
+import { hasPortrait, portraitSvg, portraitMark, fillPortraits } from "../util/shop-portrait.js";
 import { fold, openTradingPost } from "../social/trade-sync.js";
 import { sheetCore, whereOfGear } from "../social/item-sheet.js";
 import { infoOfKey, drawEntry } from "./depot-quarters.js";
 import { THINGS, FRAMES, PREFIX } from "../engine/quarters.js";
 import { definePanel } from "./host.js";
-import { isKeyboardId, keyboardSvg, fillKeyboards } from "../keyboards/draw.js";
+import { isKeyboardId, sheetPic, fillKeyboards } from "../keyboards/draw.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/trade-api.js"));
@@ -67,11 +68,12 @@ function start(root, opts, scope) {
   /* A keyboard (release 303, WQ6) is a Depot item drawn whole, by
      keyboards/draw.js, after the row is. */
   const art = (id, size, seed) => (isQ(id) ? `<span class="qart" data-qkey="${htmlEscape(id)}" data-qsize="${size}"></span>`
-    : isKeyboardId(id) ? `<span class="kb-art trading-row__kb" data-kb="${htmlEscape(id)}" data-kb-view="card" data-kb-width="${Math.min(size, 120)}"></span>`
-    : itemArtSvg(id, { ...wearer(), cut: "head", size, seed, tight: true }));
-  const picOf = (id, size, seed) => (isQ(id) ? async () => { const e = infoOfKey(id); return e ? drawEntry(e, size) : ""; } : isKeyboardId(id) ? () => keyboardSvg(id, "card", { width: 300 }) : () => art(id, size, seed));
+    : isKeyboardId(id) ? `<span class="kb-art trading-row__kb" data-kb="${htmlEscape(id)}" data-kb-view="portrait" data-kb-width="${Math.min(size, 120)}"></span>`
+    : hasPortrait(id) ? portraitMark(id, size) : itemArtSvg(id, { ...wearer(), cut: "head", size, seed, tight: true }));
+  const picOf = (id, size, seed) => (isQ(id) ? async () => { const e = infoOfKey(id); return e ? drawEntry(e, size) : ""; } : isKeyboardId(id) ? () => sheetPic(id) : hasPortrait(id) ? () => portraitSvg(id, size) : () => art(id, size, seed));
   const fillQ = (host) => {
     fillKeyboards(host);
+    fillPortraits(host);
     for (const span of host.querySelectorAll("[data-qkey]")) {
       const e = infoOfKey(span.dataset.qkey);
       if (e) drawEntry(e, Number(span.dataset.qsize) || 96).then((svg) => { if (span.isConnected) { span.innerHTML = svg; span.removeAttribute("data-qkey"); } });
@@ -475,7 +477,7 @@ function start(root, opts, scope) {
     pickWant();
     const note = newForm.querySelector("[data-new-note]");
     note.textContent = !items.length ? "You have nothing to list yet. The Shop sells gear and things for your room for the coins your missions earn."
-      : !first ? "What you own arrived in the last day. It can be listed 24 hours after it arrived." : "";
+      : "";
     newForm.querySelector('button[type="submit"]').disabled = !first;
     open(newSheet);
     (first ? sel : newSheet.querySelector(".dialog__close")).focus();

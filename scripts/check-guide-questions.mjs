@@ -51,8 +51,20 @@ if (!existsSync(indexFile)) {
   process.exit(1);
 }
 /* Ranking reads the terms and the addresses only, so the index is read
-   as it is, without the files of texts beside it. */
-const index = JSON.parse(readFileSync(indexFile, "utf8"));
+   with its terms put back from their files (W6), and without the files
+   of texts beside it. */
+const index = (() => {
+  const bare = JSON.parse(readFileSync(indexFile, "utf8"));
+  if (bare.terms || !bare.termFiles) return bare;
+  const terms = {};
+  for (let n = 0; n < bare.termFiles; n++) {
+    const f = join(dirname(indexFile), `terms-${n}.json`);
+    const part = existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : null;
+    if (!part || part.built !== bare.built) { chk(false, "the terms' files are read", `${f} is missing or of another build`); console.log(`\n${pass} passed, ${fail} failed`); process.exit(1); }
+    Object.assign(terms, part.terms);
+  }
+  return { ...bare, terms };
+})();
 const questions = JSON.parse(readFileSync(join(ROOT, "scripts", "lib", "guide", "questions.json"), "utf8"));
 const guideWiki = (await import(join(ROOT, "src", "_data", "guideWiki.js"))).default;
 const bySlug = new Map(guideWiki.articles.map((a) => [a.slug, a]));

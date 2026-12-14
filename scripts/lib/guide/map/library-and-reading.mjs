@@ -61,7 +61,7 @@ export default {
       {
         slug: "quotes", title: "Quotes",
         summary: "The quotes list: how to search and filter it, type or read a quote, keep favorites and collections, and where a quote's best is kept.",
-        asks: ["quotes", "find a quote", "quote by author", "favorite quotes", "random quote", "very long quote", "passages", "clear marks on quotes", "quote leaderboard"],
+        asks: ["quotes", "find a quote", "quote by author", "favorite quotes", "random quote", "very long quote", "passages", "clear marks on quotes", "quote leaderboard", "does a quote set a personal best of its own"],
         covers: ["page:/quotes/"],
         also: ["quote-test", "idioms", "poems", "parables", "your-texts", "tags-pins-and-favorites"],
         open: [{ label: "Open the quotes", href: "/quotes/" }],
@@ -125,7 +125,7 @@ export default {
       {
         slug: "first-lines-and-last-lines", title: "First lines and last lines",
         summary: "The first and last sentence of each book, how to search them, and how a line opens its paragraph ready to type.",
-        asks: ["first line of a book", "last line of a book", "opening sentence", "ending of a book", "find a book by its first line", "random book line"],
+        asks: ["first line of a book", "last line of a book", "opening sentence", "ending of a book", "find a book by its first line", "random book line", "read the opening sentence of every book in the library"],
         covers: ["page:/first-lines/"],
         also: ["library", "quotes", "reading"],
         open: [{ label: "Open the first lines", href: "/first-lines/" }, { label: "Open the last lines", href: "/last-lines/" }],
@@ -134,8 +134,8 @@ export default {
     { title: "Finding a text", articles: [
       {
         slug: "todays-picks", title: "Today's picks",
-        summary: "What the Today page picks each day, the On this day row, and the daily text of 50 words.",
-        asks: ["book of the day", "passage of the day", "what is on the today page", "daily text", "same for everyone today", "on this day speech", "when do today's picks change"],
+        summary: "The picks the Today page makes each day, how a date or an author's birthday shapes them, your day's marks, and the daily text.",
+        asks: ["what is on the today page", "daily text", "same for everyone today", "speech given on this day", "when do today's picks change", "start the next pick", "share today", "reason for a pick", "author born on this day"],
         covers: ["page:/today/"],
         also: ["shelves", "how-long-a-text-takes", "library", "quote-test"],
         open: [{ label: "Open Today", href: "/today/" }],
@@ -151,7 +151,7 @@ export default {
       {
         slug: "authors-and-sources", title: "Authors and sources",
         summary: "How an author's name leads to a page of everything of theirs, and how a quote's or poem's source becomes a link.",
-        asks: ["everything by one author", "author page", "find books by an author", "list of authors", "link to the source of a quote", "why does an author have no page", "who wrote this"],
+        asks: ["everything by one author", "author page", "find books by an author", "list of authors", "link to the source of a quote", "why does an author have no page", "who wrote this", "see every poem and quote by the same writer in one place"],
         also: ["library", "quotes", "poems", "self-talk"],
         open: [{ label: "Open the authors", href: "/authors/" }],
       },
@@ -198,7 +198,7 @@ export default {
       {
         slug: "highlights-and-notes", title: "Highlights and notes",
         summary: "How to highlight words and write notes, the four styles and the keys, one text's list, and the page of all of them.",
-        asks: ["highlight text", "write a note on a passage", "export my highlights", "highlight styles", "find my notes", "highlight not found", "underline while typing"],
+        asks: ["highlight text", "write a note on a passage", "export my highlights", "highlight styles", "find my notes", "highlight not found", "underline while typing", "save all of my notes into a file"],
         covers: ["page:/highlights/", "setting:pref-highlightsWhileTyping"],
         also: ["reading", "zen-reading", "read-on-the-practice-page", "privacy"],
         open: [{ label: "Open your highlights", href: "/highlights/" }],
@@ -213,7 +213,7 @@ export default {
       {
         slug: "restart-and-skip-in-a-long-text", title: "Restart and skip in a long text",
         summary: "The three actions of a long text: restart the paragraph, skip a sentence, and skip a paragraph, and what a skip counts for.",
-        asks: ["skip a sentence", "skip a paragraph", "restart a paragraph", "go back to the start of the paragraph", "skip around in a book", "struck through text", "restart paragraph does nothing"],
+        asks: ["skip a sentence", "skip a paragraph", "restart a paragraph", "go back to the start of the paragraph", "skip around in a book", "struck through text", "restart paragraph does nothing", "jump over a sentence I do not want to type in a book"],
         also: ["restart-keys", "library", "your-texts", "completion-tracking-and-reset"],
         open: [{ label: "Open Settings, Typing test", href: "/settings/typing-test/" }],
       },
@@ -223,7 +223,7 @@ export default {
         slug: "your-texts", title: "Your texts",
         summary: "How to add a text of your own, type it by segment or chapter from the list of your texts, use it as a word list, and where it is kept.",
         asks: ["type my own text", "paste a text", "upload a book", "save a text", "type a chapter of my own", "use my text as a word list", "delete my text", "how long can my text be"],
-        covers: ["mode:custom", "page:/texts/", "page:/texts/add/"],
+        covers: ["mode:custom", "page:/texts/"],
         also: ["files-you-can-bring-in", "your-word-lists", "your-own-lessons", "privacy", "collections"],
         open: [{ label: "Open Your texts", href: "/texts/" }, { label: "Add a text", href: "/texts/add/" }],
       },
@@ -244,7 +244,7 @@ export default {
       {
         slug: "collections", title: "Collections",
         summary: "How to make a list of quotes, poems, idioms, and parables, type it in order, and share it.",
-        asks: ["make a collection", "list of quotes", "warm up playlist", "type quotes in order", "share a collection", "add a poem to a list", "collection limit"],
+        asks: ["make a collection", "list of quotes", "warm up playlist", "type quotes in order", "share a collection", "add a poem to a list", "collection limit", "send a friend a list of quotes I chose"],
         covers: ["page:/you/collections/"],
         also: ["quotes", "poems", "tags-pins-and-favorites", "pinned-and-recent"],
         open: [{ label: "Open your collections", href: "/you/collections/" }],

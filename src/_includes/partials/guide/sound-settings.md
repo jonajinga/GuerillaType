@@ -20,6 +20,8 @@ These settings give each key you press a sound, and put a steady sound under you
 | Setting | What it does | Choices |
 |---|---|---|
 | **[Background sound](/settings/sound/#pref-bgSound)** | A steady sound under your typing and reading: noise, rain, a fan or waves made in your browser, recordings of real places, or music, one piece or all of it shuffled. The sounds made in your browser download nothing and work offline, and a recording downloads from this site the first time you play it. Told in [Background sound](/guide/background-sound/). | A list of sounds. Starts off. |
+| **[Play](/settings/sound/#bg-play)** | Starts the background sound, and reads **Pause** while it plays. It works once a sound other than Off is chosen. | A button. |
+| **[Next track](/settings/sound/#bg-next)** | Skips to the next piece. It shows only while All music, shuffled is playing. | A button. |
 | **[Background volume](/settings/sound/#pref-bgVolume)** | The volume of the background sound, apart from the key sounds'. On an iPhone the phone's volume buttons set the music's volume, and the silent switch mutes every background sound but the music. | A slider. Starts at 30%. |
 | **[Start with my first key](/settings/sound/#pref-bgFirstKey)** | The first key of a test starts the background sound, so you press no **Play**. | On or off. Starts off. |
 

@@ -6,7 +6,7 @@ These settings change what happens when a run ends. They hold what the results c
 
 | Setting | What it does | Choices |
 |---|---|---|
-| **[Results card](/settings/after-a-run/#results-card-open)** | Opens the card's layout, one level down, with a preview of a sample run beside it. **Edit** on the card opens the same layout. A shared run's picture keeps its own. | Opens a page of settings. |
+| **[Results card](/settings/after-a-run/#results-card-open)** | Opens the card's layout, one level down, with a preview of a sample run beside it. **Edit this card**, in the card's **More** menu, opens the same layout. A shared run's picture keeps its own. | Opens a page of settings. |
 | **[Layout](/settings/after-a-run/#pref-resultsCard)** | Where to start: **Minimal** is the speed, accuracy and the actions, **Standard** the usual card, **Everything** every part, and **Custom** your own. Any change below makes the layout Custom, and choosing another layout keeps yours. Told in [Results card layout](/guide/results-card-layout/). | Minimal: speed, accuracy and the actions; Standard: the usual card; Everything: every part; Custom: your own layout. Starts at Standard. |
 | **[First number](/settings/after-a-run/#pref-cardHead1)** | The first number of the top row, drawn large. The top row holds up to four numbers; cpm is your speed in characters per minute. | None; Speed; Characters per minute (cpm); Accuracy; Raw speed; Consistency; Mistakes; Time; XP. Starts at Speed. |
 | **[Second number](/settings/after-a-run/#pref-cardHead2)** | The second number of the top row. | None; Speed; Characters per minute (cpm); Accuracy; Raw speed; Consistency; Mistakes; Time; XP. Starts at Accuracy. |
@@ -38,7 +38,7 @@ Each part also has arrows, or a handle to drag, that move it.
 
 ### Going straight to the next run
 
-**Auto-advance** skips the results card and goes straight into the next run, with one switch for each kind of practice. All are off at first. Told in [Auto-advance](@auto-advance).
+**Auto-advance** skips the results card and goes straight into the next run, with one switch for each kind of practice. All are off at first. Told in [Auto-advance](/guide/auto-advance/).
 
 | Setting | What it does | Choices |
 |---|---|---|

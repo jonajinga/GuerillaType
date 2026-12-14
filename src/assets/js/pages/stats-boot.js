@@ -542,6 +542,10 @@ if (sessionCount === 0) {
 
 /* With no runs yet the summary is one line and one button. */
 root.classList.toggle("stats-empty-mode", sessionCount === 0);
+/* The page's first guess (stats.njk) marks <main> before this runs; the
+   count read here is the one to trust, so it settles <main> too. */
+const mainEl = document.getElementById("main");
+if (mainEl && mainEl !== root) mainEl.classList.toggle("stats-empty-mode", sessionCount === 0);
 
 /* The daily goal (engine/daily-goal.js): today's count against it, or
    where to set one. */

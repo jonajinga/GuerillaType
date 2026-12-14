@@ -13,6 +13,8 @@
 
 import { reducedMotion } from "../util/motion.js";
 import { ANIME_URL } from "./count-up.js";
+import { insigniaSvg } from "../og/rank-art.js";
+import { ownRankNo } from "../social/rank-tag.js";
 
 const reduced = () => reducedMotion();
 
@@ -49,14 +51,19 @@ export function logbookMark() {
   return holder;
 }
 
-/* The XP mark, the brass compass with a red needle (the same way). */
+/* The XP mark: your own rank's insignia (the owner, December 13, 2026:
+   "use the user's current rank for that logo"). XP sets the level and a
+   rank is a band of levels, so the mark grows with you. Before a first
+   rank it is the Recruit's. The kind keeps its old name, "compass", in
+   the card's data attributes. */
 export function compassMark() {
-  const t = document.getElementById("tt-compass-mark");
-  const src = t && t.content && t.content.firstElementChild;
-  if (!src) return null;
+  let n = 1;
+  try { n = ownRankNo() || 1; } catch { n = 1; }
   const holder = document.createElement("span");
-  holder.className = "results__logbook";
-  holder.innerHTML = src.outerHTML;
+  holder.className = "results__logbook results__rankmark";
+  holder.innerHTML = insigniaSvg(n, { size: 20 });
+  const svg = holder.firstElementChild;
+  if (svg) { svg.removeAttribute("role"); svg.removeAttribute("aria-label"); svg.setAttribute("aria-hidden", "true"); }
   return holder;
 }
 

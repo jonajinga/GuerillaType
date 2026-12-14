@@ -503,6 +503,13 @@ addEventListener("pageswap",function(e){var t=e.viewTransition;if(!t)return;q(t)
 {% include "partials/nav/tab-bar.njk" %}
 {#- The header and the bar are whole: they show from here (release 435). -#}
 <script>document.documentElement.removeAttribute("data-shell-wait")</script>
+{#- The header's height, measured here, while the page holds little more
+    than the header, rather than by main.js once the whole page is in: a
+    variable set on <html> then restyles every element, which took a
+    quarter to half a second on a phone on the Library's long lists
+    (December 13, 2026). main.js measures again after the fonts and on a
+    resize, and writes only a height that changed. -#}
+<script>(function(h){if(h)document.documentElement.style.setProperty("--header-h",h.offsetHeight+"px")})(document.getElementById("site-header"))</script>
 {% include "partials/nav/you-early.njk" %}
 {% include "partials/nav/picture-menu.njk" %}
 

@@ -120,6 +120,19 @@ export interface Env {
      Unset: the defaults in src/chat/limits.ts (100 and 40). */
   CHAT_DAILY_SIGNED_IN?: string;
   CHAT_DAILY_SIGNED_OUT?: string;
+
+  /* Live races (plans/duels-and-live-races.md, B13 and B17; src/live/).
+     One RaceRoom for each race, named by the duel's code. LIVE_ON "1"
+     opens every room; "0" or unset answers every /live/ route as an
+     unknown route (404). The three daily counts are vars, moved without
+     a release: rooms an account may open, races it may type, and rooms a
+     signed-out browser may join. Unset: the defaults in src/live/limits.ts
+     (30, 100 and 10). */
+  RACE_ROOM?: DurableObjectNamespace<import("./live/room.js").RaceRoom>;
+  LIVE_ON?: string;
+  LIVE_ROOMS_DAILY?: string;
+  LIVE_RACES_DAILY?: string;
+  LIVE_GUEST_DAILY?: string;
 }
 
 export const sessionTtlDays = (env: Env) => Number(env.SESSION_TTL_DAYS || "30");

@@ -372,13 +372,14 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
 
     /* Today's duel (release 418; plans/duels-and-live-races.md, D7): after
        a run of the English daily text, signed in, one quiet line to the
-       duel of the day, until it has been typed. It asks only whether it
+       duel of the day, until it has been typed, and only
+       when someone else's run is there to race. It asks only whether it
        has (GET /duels/daily?peek=1), and chooses no opponent. */
     if (board === "daily" && !quiet && !stopped && r && !r.failed && apiTagged() && userId) {
       import("../net/inbox-api.js")
         .then((m) => m.peekDailyDuel())
         .then((d) => {
-          if (!d || d.typed || !box.isConnected || box.querySelector("#tt-ranked-duel")) return;
+          if (!d || d.typed || d.none || !box.isConnected || box.querySelector("#tt-ranked-duel")) return;
           const line = document.createElement("p");
           line.className = "ranked-result__note ranked-result__duel-line";
           line.id = "tt-ranked-duel";

@@ -20,7 +20,7 @@ The **Sync** row on [Account](/you/account/) says how the last sync went. **Sync
 
 ### Texts that stay on a device
 
-A text over 100,000 characters, or past the 1,000,000 your account holds, stays on its device, and Your texts marks it On this device only. [Your texts](/guide/your-texts/) says more.
+A text over {{ textCaps.text }} characters, or past the {{ textCaps.account }} your account holds, stays on its device, and Your texts marks it On this device only. [Your texts](/guide/your-texts/) says more.
 
 ### Keeping a backup
 

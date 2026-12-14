@@ -22,11 +22,24 @@
         says so and shows the text.
      G. Where the browser will not speak before a key, the first key
         starts the voice and is not typed.
+     H. Your texts (release 505): what is read of a text of yours, a few
+        sentences of prose or a few lines of verse or a list, from the
+        first paragraph not yet typed, with no chapter title and no line
+        break said or typed; typing it ends the run with no mistake; the
+        place and the typed marks are as they were; the run is kept as a
+        dictation and counts toward none of the text's numbers or its
+        Hard words; no request carries a word of the text; a text that is
+        gone, code, or in a language with no voice says so; a right to
+        left text is drawn right to left. Node half: the lines and the
+        cut in section A2.
 
    Usage: node scripts/check-dictation.mjs
           BASE_URL=http://127.0.0.1:8765 node scripts/check-dictation.mjs */
 
 import { parts, partAt, wordsOf, wordAt, report, WORDS_AT_A_TIME, SENTENCE_WORDS } from "../src/assets/js/pages/dictation-run.js";
+import { dictationText } from "../src/assets/js/engine/custom-text.js";
+import { DICTATION_CHARS } from "../src/assets/js/engine/limits.js";
+import { seedTexts, clearTexts } from "./lib/texts-pages.mjs";
 import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
 
 const B = process.env.BASE_URL || "";
@@ -35,6 +48,34 @@ const chk = (ok, n, x = "") => {
   console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${ok || !x ? "" : "  -- " + x}`);
   ok ? pass++ : fail++;
 };
+
+console.log("\n## A2. What is read of a text of yours (release 505)");
+{
+  const para = (t) => ({ id: "p", text: t });
+  const one = (texts) => [{ title: "Meridian Prelude", paragraphs: texts.map(para) }];
+  const prose = Array.from({ length: 9 }, (_, i) => `Quokka ${i} sat on a flat rock by the sea. It watched the tide turn ${i} times.`);
+  const got = dictationText(one(prose), 2, "prose", DICTATION_CHARS);
+  chk(typeof got === "string" && got.startsWith("Quokka 2 sat") && got.endsWith("turn 6 times.") && got.length <= DICTATION_CHARS && !got.includes("\n"), "prose: whole paragraphs from the one asked for, up to the length of a long quote, in one string", String(got).slice(-40));
+  chk(!String(got).includes("Meridian"), "a chapter's title is not read");
+  chk(dictationText(one(prose), 0, "prose", DICTATION_CHARS).startsWith("Quokka 0 sat"), "from the start, the start");
+  chk(dictationText(one(["one\ntwo three"]), 0, "prose", 400) === "one two three", "prose: a line break inside a paragraph is a space, not a break");
+  const verse = dictationText(one(["  a one\nb two", "c three\n\n  d four"]), 0, "verse", DICTATION_CHARS);
+  chk(JSON.stringify(verse) === JSON.stringify(["a one", "b two", "c three", "d four"]), "verse: each line its own piece, trimmed, with no break in any", JSON.stringify(verse));
+  chk(JSON.stringify(dictationText(one(["x1", "x2", "x3"]), 1, "list", 400)) === JSON.stringify(["x2", "x3"]), "a list: each line, from the paragraph asked for");
+  const lots = dictationText(one(Array.from({ length: 30 }, (_, i) => `line number ${i} here`)), 0, "list", 100);
+  chk(Array.isArray(lots) && lots.length > 1 && lots.join(" ").length <= 100, "lines are bounded by the same length, whole", String(lots && lots.length));
+  chk(dictationText(one(["a very long line ".repeat(40)]), 0, "verse", 100).length === 1, "a first line longer than the bound is still read, whole");
+  chk(dictationText(one(["let a = 1;"]), 0, "code", 400) === null, "code is not read");
+  chk(dictationText([], 0, "prose", 400) === null && dictationText(one(["a"]), 5, "prose", 400) === null, "nothing from there on is nothing");
+  /* Lines are parts: a sentence at a time is a line at a time. */
+  const t = "Ember one is bright. Then dark and long and sad and grey and cold and wet and so on and on\nShort\nThird line";
+  const arr = Array.from(t.replace(/\n/g, " "));
+  const ends = new Set(); let at = 0; for (const l of t.split("\n").slice(0, -1)) { at += Array.from(l).length; ends.add(at); at++; }
+  const cut = (by, e) => parts(arr, by, e).map(([s, f]) => arr.slice(s, f).join("").trim());
+  chk(JSON.stringify(cut("sentence", ends)) === JSON.stringify(["Ember one is bright. Then dark and long and sad and grey and cold and wet and so on and on", "Short", "Third line"]), "lines: a sentence at a time is one line, whole, whatever its stops and length", JSON.stringify(cut("sentence", ends)));
+  chk(cut("words", ends).every((x) => x.split(" ").length <= 5) && cut("words", ends).includes("Short") && cut("word", ends).length === arr.join("").split(" ").length, "…a few words or one word at a time still never run past a line");
+  chk(JSON.stringify(cut("sentence", null)) === JSON.stringify(parts(arr, "sentence").map(([s, f]) => arr.slice(s, f).join("").trim())), "no lines, no change");
+}
 
 console.log("\n## A. Parts and the count");
 {
@@ -67,11 +108,12 @@ if (B) {
       if (m === "mute") { Object.defineProperty(window, "speechSynthesis", { configurable: true, value: undefined }); return; }
       window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
       const voice = { name: "Gate Voice", lang: "en-US", localService: true, default: true, voiceURI: "gate" };
+      const hebrew = { name: "Gate Hebrew", lang: "he-IL", localService: true, default: false, voiceURI: "gate-he" };
       Object.defineProperty(window, "speechSynthesis", { configurable: true, value: {
-        getVoices: () => (m === "none" ? [] : [voice]),
+        getVoices: () => (m === "none" ? [] : m === "he" ? [voice, hebrew] : [voice]),
         /* A silent line (volume 0) wakes the engine before the first
            (release 105): kept apart, so __said holds what is heard. */
-        speak: (u) => { if (u.volume === 0) { (window.__woke = window.__woke || []).push(window.__said.length); return; } window.__said.push(u.text); },
+        speak: (u) => { if (u.volume === 0) { (window.__woke = window.__woke || []).push(window.__said.length); return; } window.__said.push(u.text); (window.__voiced = window.__voiced || []).push(u.voice ? u.voice.name : ""); },
         cancel() { window.__cancels = (window.__cancels || 0) + 1; }, addEventListener() {}, removeEventListener() {},
       } });
     }, mode);
@@ -297,10 +339,207 @@ if (B) {
     await ctx.close();
   }
 
+  console.log("\n## H. Your texts (release 505)");
+  {
+    const para = (i) => `Quokka ${i} sat on a flat rock by the sea. It watched the tide turn ${i} times.`;
+    const PROSE = { id: "c_prose", title: "Quokka Prose", chapters: [{ title: "Meridian Prelude", paragraphs: Array.from({ length: 9 }, (_, i) => para(i)) }] };
+    const stanza = (s) => [`Marmot ${s} line one glows in the grate`, `  Marmot ${s} line two. Then ash, and then the long dark one with a very great many words in it all`, `Marmot ${s} line three ends`].join("\n");
+    const VERSE = { id: "c_verse", kind: "verse", title: "Marmot Verse", chapters: [{ title: "Meridian Verse", paragraphs: Array.from({ length: 5 }, (_, i) => stanza(i)) }] };
+    const LIST = { id: "c_list", kind: "list", title: "Yarrow List", chapters: [{ title: "Full text", paragraphs: Array.from({ length: 10 }, (_, i) => `Yarrow item ${i}: salt and flour`) }] };
+    const CODE = { id: "c_code", kind: "code", title: "Marmot Code", chapters: [{ title: "Full text", paragraphs: ["let marmot = 1;\nlet yarrow = 2;"] }] };
+    const HEB = { id: "c_heb", title: "Hebrew", chapters: [{ title: "Full text", paragraphs: ["שלום עולם. זה משפט שני.", "זהו משפט שלישי כאן."] }] };
+    const mine = /quokka|meridian|marmot|yarrow|שלום/i;
+    const sentencesOf = (paras) => paras.flatMap((t) => t.split(/(?<=\.)\s+/));
+    const open = async (mode, texts, { marks = [], url }) => {
+      const { ctx, p } = await context(mode);
+      const sent = [];
+      p.on("request", (r) => sent.push({ url: r.url(), body: r.postData() || "" }));
+      await p.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
+      await clearTexts(p);
+      await p.reload({ waitUntil: "domcontentloaded" });
+      await seedTexts(p, texts);
+      for (const [id, keys] of marks) {
+        await p.evaluate(async ([id, keys]) => {
+          const { updateActive } = await import("/assets/js/profiles.js");
+          const { bookStructureSig } = await import("/assets/js/engine/book-structure.js");
+          const { getChapters } = await import("/assets/js/engine/custom-text.js");
+          const sig = bookStructureSig(await getChapters(id));
+          updateActive((pr) => {
+            const typed = {};
+            for (const k of keys) typed[k] = { wpm: 40, acc: 99, at: "2026-12-10T09:00:00.000Z" };
+            pr.bookProgress = { ...(pr.bookProgress || {}), ["custom:" + id]: { typed, lastChapter: 0, lastPage: 0, sig } };
+            return pr;
+          });
+        }, [id, keys]);
+      }
+      sent.length = 0;
+      await p.goto(B + url, { waitUntil: "load" });
+      if (!/^\/dictation\//.test(url)) await ready(p);
+      return { ctx, p, sent };
+    };
+    const keep = (p, id) => p.evaluate(async (id) => {
+      const { getActive } = await import("/assets/js/profiles.js");
+      const pr = getActive();
+      return JSON.stringify({ progress: (pr.bookProgress || {})["custom:" + id] || null, resume: pr.resume || null, stats: (pr.textStats || {})[id] || null, ch: Object.keys(pr.textCh || {}).filter((k) => k.startsWith(id + "#")), missed: (pr.textMissed || {})[id] || null, saved: JSON.parse(localStorage.getItem("tt:custom-texts") || "[]").find((x) => x.id === id) });
+    }, id);
+    /* Type everything of the run, a letter at a time, and wait for the card. */
+    const typeRun = async (p, { wrongFirst = false } = {}) => {
+      const target = await p.evaluate(() => window.__tt.target);
+      const arr = Array.from(target);
+      await p.click("#tt-text", { position: { x: 12, y: 12 } }).catch(() => {});
+      await p.focus("#tt-input").catch(() => {});
+      if (wrongFirst) { await p.keyboard.type(arr[0].toLowerCase() === "z" ? "x" : "z"); await p.keyboard.press("Backspace"); }
+      for (const ch of arr) await p.keyboard.type(/\p{L}/u.test(ch) ? ch.toLowerCase() : ch, { delay: 0 });
+      await p.waitForSelector("#tt-dictation-card", { timeout: 20000 });
+      return target;
+    };
+
+    /* Prose: from the first untyped paragraph (the third), whole sentences. */
+    {
+      const { ctx, p, sent } = await open("voice", [PROSE], { marks: [["c_prose", ["0:p0", "0:p1"]]], url: "/practice/?mode=custom&custom=c_prose&cm=d&dictation=1" });
+      const before = await keep(p, "c_prose");
+      const target = await p.evaluate(() => window.__tt.target);
+      const want = sentencesOf([2, 3, 4, 5, 6].map(para));
+      chk(target === [2, 3, 4, 5, 6].map(para).join(" ") && target.length <= DICTATION_CHARS && !target.includes("Meridian") && !target.includes("\n"), "prose: the run holds whole paragraphs from the first one not typed, up to the length of a long quote, with no chapter title and no line break", target.slice(0, 60));
+      const first = await p.evaluate(() => ({ attr: document.documentElement.getAttribute("data-dictation"), caption: document.querySelector(".tt-book-page") ? document.querySelector(".tt-book-page").textContent : "", head: document.title }));
+      chk(first.attr === "" && (await seen(p)).length === 0, "prose: the text is hidden from the first paint", JSON.stringify(first));
+      chk(/^Dictation\. Your place stays\.$/.test(first.caption.trim()) && !/quokka/i.test(first.head), "prose: the caption says what it is and the tab's title holds no word of the text", JSON.stringify(first));
+      await p.click("#tt-text", { position: { x: 12, y: 12 } }).catch(() => {});
+      await p.waitForFunction(() => window.__said.length >= 1, null, { timeout: 5000 });
+      await typeRun(p, { wrongFirst: true });
+      const heard = await p.evaluate(() => ({ said: window.__said.slice(), voiced: window.__voiced.slice() }));
+      chk(JSON.stringify(heard.said) === JSON.stringify(want), "prose: the sentences are said in order, one at a time, each as the cursor reaches it", JSON.stringify({ said: heard.said.length, want: want.length, first: heard.said[0] }));
+      chk(heard.said.every((x) => !/\n/.test(x) && !/Meridian/.test(x)), "prose: no line break and no chapter title is said");
+      const done = await p.evaluate(() => ({ errors: window.__tt.errors, cursor: window.__tt.cursor, len: window.__tt.targetArr.length, notes: [...document.querySelectorAll("#tt-dictation-card .results__note")].map((x) => x.textContent), dir: getComputedStyle(document.getElementById("tt-dictation-text")).direction }));
+      chk(done.cursor === done.len, "prose: typing the words ends the run", JSON.stringify(done));
+      chk(/^\d+ of \d+ words typed with no mistake\.$/.test(done.notes[0]), "prose: the card counts the words", done.notes[0]);
+      const rec = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); const s = m.getActive().sessions[0] || {}; const l = s.link || {}; return { dict: s.dict, rule: s.rule, mode: s.mode, customId: l.customId, via: l.via || null, bookSlug: l.bookSlug || null, tx: s.tx || null, n: m.getActive().sessions.length }; });
+      chk(rec.dict === "s" && rec.rule === "assisted" && rec.mode === "custom" && rec.customId === "c_prose" && !rec.via && !rec.bookSlug && !rec.tx && rec.n === 1, "prose: the run is kept as an assisted dictation, as a dictation of a quote is, with the text's id", JSON.stringify(rec));
+      const after = await keep(p, "c_prose");
+      const b0 = JSON.parse(before), a0 = JSON.parse(after);
+      chk(JSON.stringify(a0.progress) === JSON.stringify(b0.progress) && JSON.stringify(a0.resume) === JSON.stringify(b0.resume) && Object.keys(a0.progress.typed).join() === "0:p0,0:p1", "prose: the place and the typed marks are as they were", after.slice(0, 200));
+      chk(a0.stats === null && a0.ch.length === 0 && a0.missed === null, "prose: it counts toward none of the text's numbers (speed, accuracy, time), no chapter, and no word of Hard words, though a key was missed", JSON.stringify({ stats: a0.stats, ch: a0.ch, missed: a0.missed }));
+      chk(JSON.stringify({ ...a0.saved, typedAt: 0 }) === JSON.stringify({ ...b0.saved, typedAt: 0 }), "prose: the text's own record is as it was");
+      const leaks = sent.filter((r) => mine.test(decodeURIComponent(r.url)) || mine.test(r.body));
+      chk(leaks.length === 0, "prose: no request and no analytics event carries a word of the text or its title", leaks.map((r) => r.url.slice(0, 90)).join(" | "));
+      const urls = sent.map((r) => r.url).filter((u) => /\/practice\//.test(u));
+      chk(urls.every((u) => !/quokka|meridian/i.test(decodeURIComponent(u))), "prose: the address holds the text's id and the way, never its words", urls.join(" | ").slice(0, 160));
+      /* The text's own page: its numbers say none yet. */
+      await p.goto(B + "/texts/text/#c_prose", { waitUntil: "domcontentloaded" });
+      await p.waitForSelector("#tp-body:not([hidden]) .work-typing__cards", { timeout: 15000 });
+      const cards = await p.evaluate(() => [...document.querySelectorAll("[data-wt-cards] > *")].map((e) => e.textContent.replace(/\s+/g, " ").trim()).join(" | "));
+      chk(/Speed\s*None yet/.test(cards) && /Typed\s*None yet/.test(cards), "prose: the text's page still says None yet for Speed and Typed", cards);
+      await ctx.close();
+    }
+
+    /* Verse: a line at a time, from the first stanza not typed. */
+    {
+      const { ctx, p } = await open("voice", [VERSE], { marks: [["c_verse", ["0:p0"]]], url: "/practice/?mode=custom&custom=c_verse&cm=d&dictation=1" });
+      const target = await p.evaluate(() => window.__tt.target);
+      const lines = [1, 2, 3, 4].flatMap((i) => stanza(i).split("\n").map((l) => l.trim()));
+      const wantLines = []; let n = 0;
+      for (const l of lines) { if (wantLines.length && n + 1 + l.length > DICTATION_CHARS) break; wantLines.push(l); n += (wantLines.length > 1 ? 1 : 0) + l.length; }
+      chk(target === wantLines.join(" ") && !target.includes("\n") && !/Meridian/.test(target), "verse: the run is the lines from the first stanza not typed, with their break typed as nothing and no indentation", target.slice(0, 80));
+      await p.click("#tt-text", { position: { x: 12, y: 12 } }).catch(() => {});
+      await p.waitForFunction(() => window.__said.length >= 1, null, { timeout: 5000 });
+      chk((await p.evaluate(() => document.getElementById("tt-dictation-status").textContent)) === "Type the line you hear.", "verse: the line asks for the line");
+      await typeRun(p);
+      const said = await p.evaluate(() => window.__said.slice());
+      chk(JSON.stringify(said) === JSON.stringify(wantLines) && said.some((x) => x.split(" ").length > 12), "verse: each line is its own spoken piece, in order, whole (a line of more than 12 words is not cut, nor one with a full stop in it), with no line break said", JSON.stringify({ said: said.length, want: wantLines.length }));
+      chk((await p.evaluate(() => window.__tt.errors)) === 0, "verse: typing the lines ends the run with no mistake");
+      await ctx.close();
+    }
+    {
+      const { ctx, p } = await open("voice", [VERSE], { url: "/practice/?mode=custom&custom=c_verse&cm=d&dictation=1&by=words" });
+      await p.click("#tt-text", { position: { x: 12, y: 12 } }).catch(() => {});
+      await p.waitForFunction(() => window.__said.length >= 1, null, { timeout: 5000 });
+      await p.keyboard.press("Escape");
+      const t = await p.evaluate(() => window.__tt.target);
+      const first = await p.evaluate(() => window.__said[0]);
+      chk(first.split(" ").length <= 5 && t.startsWith(first), "verse: a few words at a time still reads from the line's start", first);
+      await ctx.close();
+    }
+
+    /* A list. */
+    {
+      const { ctx, p } = await open("voice", [LIST], { marks: [["c_list", ["0:p0", "0:p1", "0:p2"]]], url: "/practice/?mode=custom&custom=c_list&cm=d&dictation=1" });
+      const want = Array.from({ length: 7 }, (_, i) => `Yarrow item ${i + 3}: salt and flour`);
+      await p.click("#tt-text", { position: { x: 12, y: 12 } }).catch(() => {});
+      await p.waitForFunction(() => window.__said.length >= 1, null, { timeout: 5000 });
+      await typeRun(p);
+      const said = await p.evaluate(() => window.__said.slice());
+      chk(JSON.stringify(said) === JSON.stringify(want), "a list: each item is said as a line, from the first not typed, in order", JSON.stringify(said.slice(0, 2)));
+      await ctx.close();
+    }
+    {
+      /* Every paragraph typed: the start. */
+      const { ctx, p } = await open("voice", [PROSE], { marks: [["c_prose", Array.from({ length: 9 }, (_, i) => `0:p${i}`)]], url: "/practice/?mode=custom&custom=c_prose&cm=d&dictation=1" });
+      chk((await p.evaluate(() => window.__tt.target)).startsWith("Quokka 0 sat"), "with every paragraph typed, the dictation starts at the start");
+      await ctx.close();
+    }
+
+    /* Code, a text that is gone, a language with no voice. */
+    {
+      const { ctx, p } = await open("voice", [CODE], { url: "/practice/?mode=custom&custom=c_code&cm=d&dictation=1" });
+      const c = await p.evaluate(() => ({ target: window.__tt.target, attr: document.documentElement.getAttribute("data-dictation"), said: window.__said.length }));
+      chk(c.target === "A voice cannot say code, so there is no dictation for this text." && c.attr === null && c.said === 0, "code: a voice cannot say code, and says so; nothing is read", JSON.stringify(c));
+      await p.goto(B + "/practice/?mode=custom&custom=c_gone&cm=d&dictation=1", { waitUntil: "load" });
+      await ready(p);
+      const g = await p.evaluate(() => ({ target: window.__tt.target, attr: document.documentElement.getAttribute("data-dictation"), said: window.__said.length }));
+      chk(g.target === "That text is not in this browser. Your texts lists the ones that are." && g.attr === null && g.said === 0, "a text that is not here says so in a sentence; nothing is read", JSON.stringify(g));
+      await ctx.close();
+    }
+    {
+      const { ctx, p } = await open("voice", [HEB], { url: "/practice/?mode=custom&custom=c_heb&cm=d&dictation=1" });
+      await p.waitForFunction(() => document.documentElement.getAttribute("data-dictation") === "shown", null, { timeout: 8000 }).catch(() => {});
+      const s = await p.evaluate(() => ({ attr: document.documentElement.getAttribute("data-dictation"), status: document.getElementById("tt-dictation-status").textContent, said: window.__said.length }));
+      chk(s.attr === "shown" && s.status === "Your browser has no voice for Hebrew on this device, so there is no dictation for this text. It is shown instead." && s.said === 0, "a text in a language with no voice says so and is shown", JSON.stringify(s));
+      await ctx.close();
+      const t2 = await open("voice", [HEB], { url: "/dictation/#text-c_heb" });
+      await t2.p.goto(B + "/dictation/#text-c_heb", { waitUntil: "load" });
+      await t2.p.reload({ waitUntil: "load" });
+      await t2.p.waitForFunction(() => /Hebrew/.test(document.getElementById("dictation-voice").textContent), null, { timeout: 10000 });
+      const v = await t2.p.evaluate(() => ({ line: document.getElementById("dictation-voice").textContent, off: document.getElementById("dictation-start").disabled }));
+      chk(v.line === "Your browser has no Hebrew voice on this device, so it cannot read this text. Add one in your device's speech settings, then open this page again." && v.off, "the dictation page says so, with what to do, and Start waits", JSON.stringify(v));
+      await t2.ctx.close();
+    }
+
+    /* A right-to-left text, with a Hebrew voice: read in it, drawn and shown right to left. */
+    {
+      const { ctx, p, sent } = await open("he", [HEB], { url: "/practice/?mode=custom&custom=c_heb&cm=d&dictation=1" });
+      await p.click("#tt-text", { position: { x: 12, y: 12 } }).catch(() => {});
+      await p.waitForFunction(() => window.__said.length >= 1, null, { timeout: 5000 });
+      const first = await p.evaluate(() => ({ said: window.__said[0], voice: window.__voiced[0], rtl: [...document.querySelectorAll("#tt-text [dir]")].some((e) => getComputedStyle(e).direction === "rtl") || getComputedStyle(document.getElementById("tt-text")).direction === "rtl" }));
+      chk(first.said === "שלום עולם." && first.voice === "Gate Hebrew", "a Hebrew text is read by the Hebrew voice, a sentence at a time", JSON.stringify(first));
+      chk(first.rtl, "…and is drawn right to left");
+      await p.keyboard.press("Control+Enter");
+      await p.waitForTimeout(80);
+      const told = await p.evaluate(() => ({ status: document.getElementById("tt-dictation-status").textContent, el: document.querySelector(".tt-char--told") ? getComputedStyle(document.querySelector(".tt-char--told").closest("[dir]") || document.getElementById("tt-text")).direction : null }));
+      chk(told.status === "The word is shown. The card will count it." && told.el === "rtl", "…and Show the word shows the word right to left", JSON.stringify(told));
+      /* Keys as the typing box takes them (a gate has no Hebrew keyboard). */
+      await p.evaluate((keys) => { const input = document.getElementById("tt-input"); for (const k of keys) input.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true })); }, Array.from(await p.evaluate(() => window.__tt.target)));
+      await p.waitForSelector("#tt-dictation-card", { timeout: 20000 }).catch(() => {});
+      const card = await p.evaluate(() => { const e = document.getElementById("tt-dictation-text"); return e ? { dir: getComputedStyle(e).direction, attr: e.getAttribute("dir") } : null; });
+      chk(card && card.dir === "rtl" && card.attr === "auto", "…and the card shows the typed words right to left", JSON.stringify(card));
+      chk(sent.filter((r) => mine.test(decodeURIComponent(r.url)) || mine.test(r.body)).length === 0, "nothing of it is sent anywhere");
+      await ctx.close();
+    }
+
+    /* 390: nothing overflows while a dictation of a text runs. */
+    {
+      const { ctx, p } = await open("voice", [{ ...PROSE, title: "Supercalifragilisticexpialidocious".repeat(2) + " Quokka Title" }], { url: "/practice/?mode=custom&custom=c_prose&cm=d&dictation=1" });
+      await p.setViewportSize({ width: 390, height: 800 });
+      await p.waitForTimeout(300);
+      const w = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      chk(w <= 0, "at 390 px the run does not scroll sideways, with a long title", String(w));
+      await ctx.close();
+    }
+  }
+
   chk(!errors.length, "no page errors", errors.join(" | "));
   await browser.close();
 } else {
-  console.log("\n(BASE_URL not set: the browser checks B to F are skipped)");
+  console.log("\n(BASE_URL not set: the browser checks B to H are skipped)");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

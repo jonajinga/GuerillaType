@@ -176,7 +176,7 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   await openPractice();
   chk(await page.evaluate(() => !!document.querySelector(".tt-caret--outline")), "caret shape class follows settings.caret");
   chk((await css(".tt-caret", "border-top-width")) === "2px", "outline caret draws a border");
-  chk(/120ms/.test(await css(".tt-caret", "transition-duration")) || /0.12s/.test(await css(".tt-caret", "transition-duration")), "slow glide sets the transition", await css(".tt-caret", "transition-duration"));
+  chk(/180ms/.test(await css(".tt-caret", "transition-duration")) || /0.18s/.test(await css(".tt-caret", "transition-duration")), "slow glide sets the transition", await css(".tt-caret", "transition-duration"));
   /* A phone width must not flatten the shapes: a bare .tt-caret rule
      in the phone media query once turned every shape into a 2px bar. */
   await page.setViewportSize({ width: 390, height: 800 });

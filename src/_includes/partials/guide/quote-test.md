@@ -20,4 +20,4 @@ With **Repeat quotes** on in [Settings](/settings/typing-test/#pref-repeatQuotes
 
 ### What a quote test sets
 
-A quote keeps a best for its length and a best of its own. **Repeat** may set the quote's own best, since typing the same quote again is how you beat your time on it. [Personal bests](/guide/personal-bests/) tells the rules. Quotes you favor are in [Tags, pins and favorites](/guide/tags-pins-and-favorites/); the [other short texts](/guide/quotes-idioms-parables-and-poems/) are in the library.
+A quote keeps a best for its length and a best of its own. **Repeat** may set the quote's own best, since typing the same quote again is how you beat your time on it. [Personal bests](/guide/personal-bests/) tells the rules. Quotes you favor are in [Tags, pins and favorites](/guide/tags-pins-and-favorites/); the [other short texts](/guide/quotes/) are in the library.

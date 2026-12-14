@@ -1,8 +1,8 @@
 /* The sample custom text.
 
    /texts/ used to open on "No saved texts yet.", which shows nothing
-   about what the page does: that a whole book is split into segments,
-   that you pick the one you want, and that it remembers where you
+   about what the page does: that a whole book is split into chapters and
+   parts, that you pick the one you want, and that it remembers where you
    stopped. So a real book ships with the app -- the whole of Alice's
    Adventures in Wonderland (Lewis Carroll, 1865, public domain), about
    143,000 characters across 12 chapters.
@@ -37,7 +37,9 @@
 import { read, write, KEY_CUSTOM, KEY_CUSTOM_SAMPLE } from "../storage.js";
 
 const writeList = (list) => write(KEY_CUSTOM, list);
-import { listSaved, saveText, deleteSaved } from "./custom-text.js";
+import { listSaved, saveText, deleteSaved, getChapters } from "./custom-text.js";
+import { bookStructureSig, customBookSlug } from "./book-structure.js";
+import { getActive, updateActive } from "../profiles.js";
 
 const SAMPLE_URL = "/data/custom-sample.json";
 
@@ -125,11 +127,27 @@ export async function ensureSample({ keep = false } = {}) {
   const stillThere = now.find((x) => x && x.sample) || null;
   if (!stillThere && now.length && !existing) return null;
 
-  // Carry the bookmark and the lesson pin across an upgrade. The new
-  // text opens with the same words, so an early bookmark still points
-  // somewhere sensible; anything past the end falls back to the start.
-  const carriedSeg = stillThere ? (stillThere.lastSeg | 0) : 0;
+  // Carry the place and the lesson pin across an upgrade. The text's one
+  // place is the reader's, kept in the profile under the text's slug; the
+  // old copy is read first, so a sample from before release 486 moves and
+  // brings its place with it (engine/texts-move.js). The new text opens
+  // with the same words, so the place is carried when its chapters are
+  // the same ones, and the text starts from the top when they are not.
   const carriedPin = !!(stillThere && stillThere.forLesson);
+  let carried = null;
+  if (stillThere) {
+    try {
+      const chs = await getChapters(stillThere.id);
+      const slug = customBookSlug(stillThere.id);
+      const p = getActive() || {};
+      const bp = p.bookProgress && p.bookProgress[slug];
+      if (chs.length && bp && typeof bp === "object") {
+        const spots = {};
+        for (const [k, r] of Object.entries(p.resume || {})) if (k.startsWith(`b:${slug}:`)) spots[k.slice(`b:${slug}:`.length)] = r;
+        carried = { bp: JSON.parse(JSON.stringify(bp)), spots: JSON.parse(JSON.stringify(spots)), sig: bookStructureSig(chs), typedAt: stillThere.typedAt || null };
+      }
+    } catch {}
+  }
 
   // Remove the stale copy WITHOUT tombstoning it -- this is a
   // replacement, not the user deleting the sample.
@@ -164,12 +182,27 @@ export async function ensureSample({ keep = false } = {}) {
     return null;
   }
 
-  if (seeded && (carriedSeg || carriedPin)) {
+  if (seeded && carried) {
+    try {
+      const chs = await getChapters(seeded.id);
+      if (chs.length && bookStructureSig(chs) === carried.sig) {
+        const slug = customBookSlug(seeded.id);
+        updateActive((p) => {
+          p.bookProgress = p.bookProgress || {};
+          p.bookProgress[slug] = carried.bp;
+          p.resume = p.resume || {};
+          for (const [k, r] of Object.entries(carried.spots)) p.resume[`b:${slug}:${k}`] = r;
+          return p;
+        });
+      }
+    } catch {}
+  }
+  if (seeded && (carried || carriedPin)) {
     const fresh = listSaved();
     const i = fresh.findIndex((x) => x.id === seeded.id);
     if (i >= 0) {
-      if (carriedSeg) fresh[i].lastSeg = Math.min(carriedSeg, Math.max(0, (fresh[i].segCount | 0) - 1));
       if (carriedPin) fresh[i].forLesson = true;
+      if (carried && carried.typedAt) fresh[i].typedAt = carried.typedAt;
       writeList(fresh);
     }
   }

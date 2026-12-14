@@ -95,8 +95,8 @@ export function todayStamp(d = new Date()) {
    implementations is a privacy predicate with two answers.
 
    Two URL shapes reach the same private import: ?mode=custom&custom=<id>
-   reads it a segment at a time, ?book=custom:<id>&ch=N&page=M reads it
-   by chapter -- and the second sets state.mode = "book", so neither
+   (the word test, and the old address, which goes on to the reader),
+   ?book=custom:<id>&ch=N&page=M, the reader -- and the second sets state.mode = "book", so neither
    test alone covers both. A test on one of your word lists is the
    third. */
 export function isOwnText(state) {

@@ -1,19 +1,20 @@
 #!/usr/bin/env node
-/* A custom text pinned as a lesson must resume where the reader got to.
+/* A custom text pinned as a lesson must go on where the reader got to.
 
    The card on /lessons/ hard-coded seg=0, so a pinned 481-segment book
-   restarted from segment 1 every time it was opened from there. The
-   bookmark was being written on every finished segment (setSegProgress)
-   and read on /texts/, and then thrown away by this one link.
+   restarted from the start every time it was opened from there. Since
+   release 486 a text has one place, the reader's, and the card links to
+   it: the address names the text and no page, and the practice page goes
+   on from where typing stopped. The card says how much is typed.
 
-   The trap in testing this: assert only "the href contains seg=2" and a
-   card that hard-codes seg=2 passes. So the suite drives the bookmark
-   to three different values, including 0, and requires the link to
-   follow it each time.
+   The trap in testing this: assert only that the card's link opens the
+   text, and a card that always opens the start passes. So the suite
+   types to three different places, including none, and requires the
+   link to land on each, and the card's words to follow.
 
-   Usage: node scripts/check-lesson-resume.mjs   (needs _site served on 8765) */
+   Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-lesson-resume.mjs */
 import { chromium } from "./lib/gate-browser.mjs";
-import { openTexts, pressItem } from "./lib/texts-pages.mjs";
+import { seedTexts, typingTarget } from "./lib/texts-pages.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 
@@ -28,113 +29,68 @@ process.on("unhandledRejection", (err) => {
   process.exit(1);
 });
 
-/* Long enough to chunk into a good number of ~500-char segments, and
-   each sentence numbered so a specific one is identifiable. */
-const BOOK = Array.from({ length: 120 }, (_, i) =>
-  `Sentence number ${i} of the pinned lesson, carrying enough words to look like real prose rather than filler.`
-).join(" ");
+/* Ten paragraphs, each numbered so a specific one is identifiable. */
+const PARAS = Array.from({ length: 10 }, (_, i) => `Paragraph number ${i} of the pinned lesson, carrying enough words to look like real prose.`);
+const ID = "c_pinned";
 
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 1366, height: 900 }, serviceWorkers: "block" });
 p.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 200)));
 
-await p.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
-await p.evaluate(async () => {
-  localStorage.clear();
-  localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed"));
-  await new Promise((res) => {
-    const r = indexedDB.deleteDatabase("tt-custom");
-    r.onsuccess = r.onerror = r.onblocked = () => res();
-  });
-});
-await p.goto(B + "/texts/add/", { waitUntil: "domcontentloaded" });
-await p.waitForSelector('#uploader[data-ready="true"]', { state: "attached", timeout: 30000 });
+await p.goto(B + "/license/", { waitUntil: "domcontentloaded" });
+await p.evaluate(() => { localStorage.clear(); localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed")); });
+await seedTexts(p, [{ id: ID, title: "Pinned reading", forLesson: true, chapters: [{ title: "Full text", paragraphs: PARAS }] }]);
 
-await p.setInputFiles("#uploader-file", {
-  name: "pinned.txt", mimeType: "text/plain", buffer: Buffer.from(BOOK, "utf8"),
-});
-await p.waitForFunction(() => document.querySelector("#paste-text").value.length > 500, { timeout: 30000 });
-await p.click("#paste-save");
-await p.waitForSelector("#import-done:not([hidden])", { timeout: 30000 });
+async function setPlace(n) {
+  await p.evaluate(async ({ id, n }) => {
+    const { updateActive } = await import("/assets/js/profiles.js");
+    updateActive((prof) => {
+      prof.bookProgress = prof.bookProgress || {};
+      const at = "2026-12-10T09:00:00.000Z";
+      if (n === 0) delete prof.bookProgress["custom:" + id];
+      else prof.bookProgress["custom:" + id] = { typed: Object.fromEntries(Array.from({ length: n }, (_, i) => [`0:p${i}`, { wpm: 40, acc: 99, at }])), lastChapter: 0, lastPage: 0, lastParagraphId: `p${n - 1}` };
+      return prof;
+    });
+  }, { id: ID, n });
+}
 
-// Pin it as a lesson through the real menu row, under More.
-await openTexts(p, B);
-const savedId = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0].id);
-await pressItem(p, savedId, "pin");
-await p.waitForTimeout(300);
-
-const { id, count } = await p.evaluate(() => {
-  const it = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0];
-  return { id: it.id, count: it.segCount, pinned: !!it.forLesson };
-});
-const pinned = await p.evaluate(() => !!JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0].forLesson);
-chk(pinned, "the text is pinned as a lesson", `id=${id} segments=${count}`);
-chk(count >= 4, "the fixture really does chunk into several segments — otherwise resuming is untestable", `segments=${count}`);
-
-async function cardHref() {
+async function card() {
   await p.goto(B + "/lessons/", { waitUntil: "domcontentloaded" });
   await p.waitForSelector("#user-lessons-grid .lesson-row", { timeout: 30000 });
+  await p.waitForTimeout(400);
   return p.evaluate(() => {
     const a = document.querySelector("#user-lessons-grid .lesson-row");
     return { href: a.getAttribute("href"), text: a.textContent.replace(/\s+/g, " ").trim() };
   });
 }
 
-console.log("\n## The card follows the bookmark, wherever it is");
-for (const want of [3, 1, 0]) {
-  // Write the bookmark the same way the practice page does.
-  await p.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
-  await p.waitForSelector(".saved-item", { timeout: 30000 });
-  await p.evaluate(async (args) => {
-    const [tid, seg] = args;
-    const ct = await import("/assets/js/engine/custom-text.js");
-    ct.setSegProgress(tid, seg);
-  }, [id, want]);
-
-  const { href, text } = await cardHref();
-  chk(href.includes(`seg=${want}`), `bookmark at ${want} → the card links to seg=${want}`, href);
-  if (want > 0) {
-    chk(text.includes(`resuming at ${want + 1} of ${count}`),
-      `…and says so on the card ("resuming at ${want + 1} of ${count}")`, JSON.stringify(text));
-  } else {
-    chk(!/resuming/i.test(text), "…and says nothing about resuming when at the start", JSON.stringify(text));
-  }
+console.log("\n## The card follows the place, wherever it is");
+const wants = [{ n: 3, pct: "30% typed" }, { n: 7, pct: "70% typed" }, { n: 0, pct: null }];
+for (const want of wants) {
+  await setPlace(want.n);
+  const { href, text } = await card();
+  chk(href === `/practice/?book=custom%3A${ID}`, `${want.n} parts typed → the card links to the text's place, in the reader`, href);
+  chk(text.includes("10 parts") && !/segment|resuming/i.test(text), "…and counts its parts, with no word of segments", JSON.stringify(text));
+  if (want.pct) chk(text.includes(want.pct), `…and says how much is typed (${want.pct})`, JSON.stringify(text));
+  else chk(!/typed/.test(text), "…and says nothing of progress when nothing is typed", JSON.stringify(text));
 }
 
-console.log("\n## A bookmark past the end is clamped, not followed off the edge");
-/* setSegProgress floors at 0 but has no upper bound, so a shortened
-   re-import can leave lastSeg past the last segment. */
-await p.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
-await p.waitForSelector(".saved-item", { timeout: 30000 });
-await p.evaluate(async (args) => {
-  const [tid, seg] = args;
-  const ct = await import("/assets/js/engine/custom-text.js");
-  ct.setSegProgress(tid, seg);
-}, [id, count + 50]);
-{
-  const { href } = await cardHref();
-  chk(href.includes(`seg=${count - 1}`), `a bookmark of ${count + 50} clamps to the last segment (${count - 1})`, href);
-}
+console.log("\n## All of it typed");
+await setPlace(10);
+chk((await card()).text.includes("finished"), "a text typed to its end reads finished", "");
 
-console.log("\n## The link actually lands on that segment");
-await p.evaluate(async (args) => {
-  const [tid, seg] = args;
-  const ct = await import("/assets/js/engine/custom-text.js");
-  ct.setSegProgress(tid, seg);
-}, [id, 3]);
-const { href } = await cardHref();
+console.log("\n## The link actually lands where typing stopped");
+await setPlace(3);
+const { href } = await card();
 await p.goto(B + href, { waitUntil: "domcontentloaded" });
 await p.waitForSelector("#tt-text .tt-char", { timeout: 30000 });
-const landed = await p.evaluate(() =>
-  [...document.querySelectorAll("#tt-text .tt-char")]
-    .map((el) => (el.classList.contains("tt-char--space") ? " " : el.textContent)).join(""));
-const seg3 = await p.evaluate(async (tid) => {
-  const ct = await import("/assets/js/engine/custom-text.js");
-  return (await ct.getSegments(tid))[3];
-}, id);
-chk(landed.replace(/\s+/g, " ").trim() === seg3.replace(/\s+/g, " ").trim(),
-  "following the card puts segment 3 on the typing surface, not segment 0",
+const landed = await typingTarget(p);
+chk(landed.startsWith(PARAS[3]) && !landed.includes(PARAS[2]),
+  "following the card puts paragraph 3, the first not typed, on the typing surface, not paragraph 0",
   landed.slice(0, 60) + " …");
+await p.goto(B + "/practice/?mode=custom&custom=" + ID + "&seg=99", { waitUntil: "domcontentloaded" });
+await p.waitForSelector("#tt-text .tt-char", { timeout: 30000 });
+chk((await typingTarget(p)) === PARAS[9], "an old address with a part past the end goes to the last part, not off the edge", "");
 
 await b.close();
 console.log(`\n${pass} passed, ${fail} failed`);

@@ -14,7 +14,7 @@ Pages you have never opened need a connection, and so do sharing a result and se
 
 ### Installing the site as an app
 
-You can install the site as an app: in Chrome or Edge on a computer, with the install button in the address bar; in Safari on an iPhone or iPad, with Share and then Add to Home Screen; on Android, from the browser's menu. Firefox on a computer cannot install it, but offline use still works there.
+You can install the site as an app: in Chrome or Edge on a computer, with the install button in the address bar; in Safari on an iPhone or iPad, with Share and then Add to Home Screen; on Android, from the browser's menu. Firefox on a computer cannot install it, but offline use still works there. Where your browser and device allow it, an installed app can take words or a file from another app's Share menu, to add as one of [your texts](/guide/your-texts/).
 
 In browsers that offer it, the site also offers to install itself after you finish a test, with an **Install** button you can dismiss for good. Your menu, which your picture opens, has an **Install the app** row for as long as the browser offers one.
 
