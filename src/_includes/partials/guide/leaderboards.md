@@ -24,7 +24,7 @@ Press a row for the rest: its consistency, layout and date, and Watch, Race, Add
 
 ### Periods and filters
 
-Tabs over a test's board choose This week, This season or All time. More filters chooses the window, This month among them, the keyboard layout and, signed in, Everyone or Friends, and its arrows go back to the windows that have closed. A closed window never changes. Each entry shows the keyboard layout its typist had chosen in Settings when the run was typed. The server cannot check it. Each layout has a board of its own, under Layout in More filters.
+Over the board, **Period** is a row of tabs, then **Test**, **Language**, **Layout**, and **Who**, each a pop-up list. On a phone Layout and Who stay in **More filters**, which also holds the window: This week, This month, This season, or All time, with arrows back to the windows that have closed. Signed in, **Who** chooses Everyone or Friends. A closed window never changes. Each entry shows the keyboard layout its typist had chosen in Settings when the run was typed. The server cannot check it. Each layout has a board of its own, under Layout.
 
 ### The boards that live elsewhere
 
@@ -32,7 +32,7 @@ Games and Endless lead to the page of each game and group (see [Game boards](/gu
 
 ### Play, pin and more
 
-**Play** under a board begins a run of that test in its language, on your own keyboard layout. **Pin** keeps the board, as the filters show it, under You, then Pinned. Signed in, **More** holds **Post my runs to the boards** and **Remove my entries**. [How ranking works](/guide/how-ranking-works/) says what each does.
+**Play** under a board begins a run of that test in its language, on your own keyboard layout. **Pin** keeps the board, as the filters show it, under You, then Pinned. Signed in, **More** holds **Post my runs to the boards** and **Remove my entries**. [How ranking works](/guide/how-ranking-works/) says what each does. The text button **How boards work**, at the top of the page, opens that article.
 
 ### Where Compete is
 

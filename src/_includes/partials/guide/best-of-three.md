@@ -12,7 +12,7 @@ Each round is an ordinary duel: a fresh text the site picks, 24 hours, and each 
 
 ### Who wins a round, and the series
 
-A round goes to the faster of the two. Speeds within 0.005 wpm of each other are a tie, which goes to nobody. The first to win two rounds wins the series. After three rounds, or when a round closes before both have typed it, the one with more round wins takes it, and with as many each it is a draw.
+A round goes to the faster of the two. Speeds within 0.005 wpm of each other are a tie, which goes to nobody. The first to win two rounds wins the series. After three rounds, or when a round closes before both have typed it, the one who won more rounds takes it, and with as many each it is a draw.
 
 ### How the score reads
 

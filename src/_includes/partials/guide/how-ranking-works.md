@@ -1,6 +1,6 @@
 <h2 id="how-ranking-works">How ranking works</h2>
 
-A ranked run counts once it posts itself, as soon as it ends, and so does a run of a quote with a board of its own. The account service replays its keystrokes against the text it gave you, or the quote you typed, and puts its own numbers on the board, so every entry is measured, not claimed.
+A ranked run counts once it posts itself, as soon as it ends, and so does a run of a quote with a board of its own. The account service replays its keystrokes against the text it gave you, or the quote you typed, and puts its own numbers on the board, so every entry is measured, not claimed. **How boards work**, at the top of the [leaderboards](/leaderboards/) page, opens this article.
 
 ### How a run reaches a board
 
@@ -41,7 +41,7 @@ Each quote typed with the plain keys, with no curly quotes or dashes, also has a
 
 ### Racing a run is practice
 
-A row shows the rank, the codename, the speed and the accuracy. Race opens the run's own page and starts the same text at once, with that run as a second, fainter cursor. A race is practice: it is never sent to a board. Your own place is first, in large type above the list, with the speed you need for the next place; press it to see the five places above yours and the five below. [A run to beat](/guide/a-run-to-beat/) says more.
+A row shows the rank, the codename, the speed and the accuracy. Race opens the run's own page and starts the same text at once, with that run as a second, fainter cursor. A race is practice: it is never sent to a board. Your own place and what the next place takes are in the card at the top of the leaderboards page. When you are past the top ten, the board shows the five places either side of yours. [A run to beat](/guide/a-run-to-beat/) says more.
 
 ### How many people you were faster than
 
@@ -49,4 +49,4 @@ After any run typed with a ranked run's setup, ranked or not, the results card c
 
 ### Take your entries off
 
-Remove my entries, under More on the leaderboards page, takes your entries off the boards, and with them your rating, your place on Most improved and on Time typed and skill, and your runs of the weekly hour. The switch for posting is on [Account](/you/account/).
+Remove my entries, under More on the leaderboards page, takes your entries off the boards, and with them your rating, your place on Most improved, Time typed, Skill, and Service, and your runs of the weekly hour. The switch for posting is on [Account](/you/account/).
