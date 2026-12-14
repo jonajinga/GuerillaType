@@ -16,6 +16,7 @@ import { slowScore, SLOW_CLEAN_TO_RETIRE } from "./slow-words.js";
 import { HESITATION_FIELDS } from "./limits.js";
 import { isCustomBookSlug } from "./book-structure.js";
 import { addRun as addWorkRun, ensureWorks } from "./work-stats.js";
+import { ensureZenBests, applyZenRun } from "./zen-bests.js";
 import { addTextRun, ensureTextStats, missesOf, addTextMisses } from "./text-stats.js";
 import { feedRun, skipReason, newTrack, reading, curOf, runReport, reasonLine, regions, levelBand, trackId, cleanSkill, capSkill, emptySkill, parseTrackId, textScript, trackLang, SCRIPTS } from "./skill.js";
 import { referenceFor } from "./skill-ref.js";
@@ -433,6 +434,10 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
     ensureWorks(p);
     /* The same for the texts of your own (engine/text-stats.js). */
     ensureTextStats(p);
+    /* The zen bests (release 520; engine/zen-bests.js), taken once from
+       the zen runs kept, before this run joins them, so this run alone
+       can be the one that sets a new one. */
+    ensureZenBests(p);
     p.sessions = p.sessions || [];
     p.sessions.unshift(entry);
     if (p.sessions.length > SESSIONS_CAP) p.sessions.length = SESSIONS_CAP;
@@ -494,6 +499,10 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
       if (entry.wpm > (Number(p.lifetime.bestTestWpm) || 0)) p.lifetime.bestTestWpm = entry.wpm;
       if (entry.acc > (Number(p.lifetime.bestTestAcc) || 0)) p.lifetime.bestTestAcc = entry.acc;
     }
+    /* Zen's own bests (release 520): kept apart from the personal bests,
+       which zen, being practice, never sets. A flagged run sets none
+       (engine/zen-bests.js, isZenRun). */
+    if (entry.mode === "zen") meta.zenBests = applyZenRun(p.zenBests, entry);
     /* The quote's own best (test-rules.js, quoteBestKey): a counted
        quote test, or a Repeat of one, which sets no length best but
        may beat its own quote. `quoteId` comes from the page that knew
