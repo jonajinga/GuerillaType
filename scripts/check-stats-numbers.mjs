@@ -412,8 +412,8 @@ console.log("\n## E. History's Time shows a timed test's length and every other 
   await seed(SEED_RECENT, null, "#recent-runs");
   await p.waitForSelector("#history-root tbody tr[data-history-id]", { timeout: 15000 }).catch(() => {});
   const cell = () => p.evaluate(() => {
-    const col = [...document.querySelectorAll("#history-root thead th")].findIndex((th) => th.dataset.col === "time");
-    return [...document.querySelectorAll("#history-root tbody tr[data-history-id]")].map((tr) => `${tr.children[1].textContent.trim()} · ${tr.children[col].textContent.trim()}`);
+    const col = [...document.querySelectorAll("#history-root [data-history-table] thead th")].findIndex((th) => th.dataset.col === "time");
+    return [...document.querySelectorAll("#history-root [data-history-table] tbody tr[data-history-id]")].map((tr) => `${tr.children[1].textContent.trim()} · ${tr.children[col].textContent.trim()}`);
   });
   let r = await cell();
   chk(/^words · 5 s$/i.test(r[0]), "a words run typed in 5.4 seconds says 5 s, not the timer's 30", r[0]);
@@ -599,7 +599,7 @@ console.log("\n## I. The page says accuracy, run, samples and Clear, and names m
       tile: document.querySelector('[data-tile="avgAcc"]').previousElementSibling.textContent,
       clear: document.getElementById("missed-words-reset").textContent.trim(),
       histHead: [...document.querySelectorAll("#history-root th[data-col]")].map((t) => t.textContent.trim()),
-      histModes: [...document.querySelectorAll("#history-root tbody tr")].map((r) => r.children[1].textContent.trim()),
+      histModes: [...document.querySelectorAll("#history-root [data-history-table] tbody tr")].map((r) => r.children[1].textContent.trim()),
       modeOpts: [...document.querySelectorAll('#history-root [data-filter="mode"] option')].map((o) => o.textContent),
       /* The speed chart's table, out of sight under it (release 255). */
       trendModes: [...document.querySelectorAll("#trend-rows tr")].map((tr) => tr.children[5].textContent.trim()),
