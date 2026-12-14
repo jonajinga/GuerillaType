@@ -24,7 +24,7 @@
 import { htmlEscape } from "../util/dom.js";
 import { localDayIso, fmtDuration } from "../util/format.js";
 import { loadD3 } from "./d3-loader.js";
-import { TAG_IDS, tagLabel, cleanTags } from "../engine/social.js";
+import { TAG_IDS, tagLabel, cleanTags, isOwnTag } from "../engine/social.js";
 import { modeName } from "./mode-names.js";
 import { setupNote, testKey, setupOfRun } from "../engine/test-rules.js";
 import { speedUnit, speedUnitOf, speedValue, toUnit, runWpm, runRaw, ruleText, tickText } from "../util/speed-unit.js";
@@ -185,6 +185,39 @@ function markBests(rows) {
   for (const r of best.values()) r.pb = true;
 }
 
+/* Stats compares runs by tag (the owner, December 13, 2026): for each
+   tag the runs carry, how many, their average and best speed, and their
+   average accuracy, beside the runs with no tag. Flagged runs count
+   toward nothing and are left out. */
+export function byTag(rows, unit = "wpm") {
+  const groups = new Map();
+  const add = (key, r) => {
+    const g = groups.get(key) || { tag: key, runs: 0, sum: 0, best: 0, acc: 0 };
+    const v = Number(runWpm(r, unit)) || 0;
+    g.runs += 1; g.sum += v; g.best = Math.max(g.best, v); g.acc += Number(r.acc) || 0;
+    groups.set(key, g);
+  };
+  for (const r of rows) {
+    if (r.suspect) continue;
+    const tags = r.tags || [];
+    if (!tags.length) add("", r);
+    for (const t of tags) add(t, r);
+  }
+  const order = [...TAG_IDS.filter((id) => groups.has(id)), ...[...groups.keys()].filter(isOwnTag).sort((a, b) => a.localeCompare(b))];
+  if (!order.length) return [];
+  if (groups.has("")) order.push("");
+  return order.map((k) => {
+    const g = groups.get(k);
+    return { tag: k, label: k ? tagLabel(k) : "No tag", runs: g.runs, avg: g.sum / g.runs, best: g.best, acc: g.acc / g.runs };
+  });
+}
+function paintByTag(box, body, rows, unit) {
+  if (!box || !body) return;
+  const list = byTag(rows, unit);
+  box.hidden = !list.length;
+  body.innerHTML = list.map((g) => `<tr data-bytag="${htmlEscape(g.tag)}"><td class="l history__bytag-name">${htmlEscape(g.label)}</td><td class="r">${g.runs}</td><td class="r">${speedValue(g.avg, unit)}</td><td class="r">${speedValue(g.best, unit)}</td><td class="r">${wholeAccuracy(g.acc)}%</td></tr>`).join("");
+}
+
 export function applyFilter(rows, f) {
   const q = { ...EMPTY_FILTER, ...(f || {}) };
   return rows.filter((r) => {
@@ -271,8 +304,9 @@ export function toCsv(rows, unit = "wpm") {
       r.acc, r.cons == null ? "" : r.cons, r.chars, r.correctChars, r.errors,
       r.cs ? r.cs[0] : "", r.cs ? r.cs[1] : "", r.cs ? r.cs[2] : "", r.cs ? r.cs[3] : "",
       r.pb ? 1 : 0, r.suspect ? 1 : 0,
-      // Tag ids, space-separated: slugs from a fixed list, so no quoting.
-      (r.tags || []).join(" "),
+      // The tags by their words, separated by semicolons: a tag of your
+      // own may hold spaces (engine/social.js).
+      (r.tags || []).map(tagLabel).join("; "),
       // The setup, where the run kept it: 1 or 0 for a timed or word
       // run's extras, the rule level, and why it set no best.
       r.extras == null ? "" : r.extras.includes("p") ? 1 : 0,
@@ -352,9 +386,9 @@ export function mountHistory(root, sessions, opts = {}) {
   const modes = distinct("mode");
   const langs = distinct("lang");
   const lens = [...new Set(rows.map((r) => r.len).filter(Boolean))].sort(lenOrder);
-  // The tags any kept run carries, in the fixed list's order.
+  // The tags any kept run carries: the fixed list's order, then your own.
   const usedTags = new Set(rows.flatMap((r) => r.tags));
-  const tags = TAG_IDS.filter((id) => usedTags.has(id));
+  const tags = [...TAG_IDS.filter((id) => usedTags.has(id)), ...[...usedTags].filter(isOwnTag).sort((a, b) => a.localeCompare(b))];
 
   root.innerHTML = `
     <form class="history__filters" data-history-filters aria-label="Filter history">
@@ -383,6 +417,16 @@ export function mountHistory(root, sessions, opts = {}) {
       <svg class="chart__svg" data-histogram role="img" aria-label="Histogram of ${unit} across the filtered runs"></svg>
       <ul class="visually-hidden" data-histogram-list></ul>
     </figure>
+    <section class="history__bytag" data-history-bytag hidden aria-labelledby="history-bytag-title">
+      <h3 class="chart__title" id="history-bytag-title">By tag</h3>
+      <p class="muted history__bytag-note">The runs that match the filter above, grouped by their tags. A run with two tags counts under each. Flagged runs are left out.</p>
+      <div class="history__table-wrap">
+        <table class="sessions-table history__bytag-table">
+          <thead><tr><th class="l" scope="col">Tag</th><th class="r" scope="col">Runs</th><th class="r" scope="col">Average ${htmlEscape(unit)}</th><th class="r" scope="col">Best ${htmlEscape(unit)}</th><th class="r" scope="col">Average accuracy</th></tr></thead>
+          <tbody data-bytag-body></tbody>
+        </table>
+      </div>
+    </section>
     <div class="history__table-wrap">
       <table class="sessions-table history__table" data-history-table>
         <thead><tr>${COLUMNS.map(([k, label, align]) => `<th class="${align}" aria-sort="${k === "at" ? "descending" : "none"}" data-col="${k}"><button type="button" class="history__sort" data-sort="${k}">${htmlEscape(k === "wpm" ? unit : label)}</button></th>`).join("")}<th class="l history__tags-col" scope="col">Tags</th><th class="l history__share-col" scope="col">Share</th></tr></thead>
@@ -397,7 +441,7 @@ export function mountHistory(root, sessions, opts = {}) {
   `;
 
   const $ = (sel) => root.querySelector(sel);
-  const tbody = $("tbody");
+  const tbody = $("[data-history-table] tbody");
   let shown = [];
 
   const readFilter = () => {
@@ -457,6 +501,7 @@ export function mountHistory(root, sessions, opts = {}) {
       th.setAttribute("aria-sort", th.dataset.col === state.sort.key ? (state.sort.dir === "asc" ? "ascending" : "descending") : "none");
     }
     drawHistogram($("[data-histogram]"), $("[data-histogram-note]"), shown, $("[data-histogram-list]"), unit);
+    paintByTag($("[data-history-bytag]"), $("[data-bytag-body]"), applyFilter(rows, { ...state.filter, tag: "" }), unit);
     /* The page hangs a Share button in each row's last cell (pages/
        stats-boot.js), after every drawing: a sort, a filter or a page. */
     if (typeof opts.onRows === "function") {

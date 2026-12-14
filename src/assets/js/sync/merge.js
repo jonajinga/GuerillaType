@@ -79,6 +79,8 @@ import { isWeekKey } from "../engine/service.js";
 /* The cap of saved history filters, written out so the fold does not
    load the history page (stats/history.js PRESETS_MAX). */
 const PRESETS_MAX = 8;
+/* Presets of the whole set of settings (setting-presets.js), likewise. */
+const SETTING_PRESETS_MAX = 8;
 
 /* ---------------- small helpers ---------------- */
 
@@ -1311,7 +1313,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
          245, until a list is next changed), the whole-list rule above
          stands as it always did, deletions included. */
       if (!sides.some((x) => x.stamps && Object.keys(x.stamps).length)) continue;
-      const cap = path === "preferences.kits" ? KITS_MAX : path === "preferences.historyPresets" ? PRESETS_MAX : Infinity;
+      const cap = path === "preferences.kits" ? KITS_MAX : path === "preferences.historyPresets" ? PRESETS_MAX : path === "preferences.settingPresets" ? SETTING_PRESETS_MAX : Infinity;
       const m = mergeKeyedList(sides, spec.key, cap, new Date(nowMs).toISOString());
       if (Object.keys(m.stamps).length) stamps[path] = m.stamps;
       if (path === "collections") P.collections = m.list;

@@ -24,6 +24,7 @@ import { countsAsRun as countsForMissions, WHOLE_TEXT_MODES, tallyRun } from "./
 import { keyCellFor } from "./layouts.js";
 import { bucket as quoteBucket } from "./quotes.js";
 import { runWpm } from "../util/speed-unit.js";
+import { cleanTags } from "./social.js";
 /* The kinds of word practice a run may be marked as (entry.pk). */
 export const PRACTICE_KINDS = ["missed", "slow", "mixups", "review"];
 import { noBestReason, TEST_MODES, RULE_WORDS, testKey, setupOfRun, quoteBestKey, countsForQuoteBest, quoteOpening } from "./test-rules.js";
@@ -286,6 +287,13 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
      layout's level (engine/skill.js), not to the keyboard's. Only when
      it was, so a keyboard run's record is the one it always was. */
   if (result.touch) entry.tch = 1;
+  /* The tags chosen before the test (preferences.runTags; the owner,
+     December 13, 2026), on the run from the start, stamped as a tag put
+     on from the card is (personal.js setSessionTags). */
+  {
+    const tags = cleanTags(result.tags);
+    if (tags.length) { entry.tags = tags; entry.tagsAt = entry.at; }
+  }
   /* How long the text was, for the modes whose length is the text
      itself: "w:50" for fifty words, "q:long" for a long quote (the
      quotes page's own three lengths). The history table could not say

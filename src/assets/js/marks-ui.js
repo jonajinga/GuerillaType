@@ -18,7 +18,7 @@
 
 import { getActive } from "./profiles.js";
 import { setSessionTags, setFavorite, setRating, setItemFavorite, setItemRating } from "./personal.js";
-import { enabledTags, tagLabel, cleanTags, TAGS_PER_RUN, isFavorite, ratingOf, isQuoteId, ITEM_KINDS, isItemFavorite, itemRatingOf } from "./engine/social.js";
+import { enabledTags, ownTagsOf, tagLabel, cleanTags, TAGS_PER_RUN, isFavorite, ratingOf, isQuoteId, ITEM_KINDS, isItemFavorite, itemRatingOf } from "./engine/social.js";
 import { iconNode } from "./util/icons.js";
 
 const NOT_SAVED = "Not saved: this browser has no room left.";
@@ -55,7 +55,7 @@ export function mountRunTags(el, sessionId) {
     const have = new Set(cleanTags(r && r.tags));
     // A tag the run carries stays on its card even if it is no longer
     // offered in Settings, so it can still be taken off.
-    const offer = [...new Set([...enabledTags(getActive()), ...have])];
+    const offer = [...new Set([...enabledTags(getActive()), ...ownTagsOf(getActive()), ...have])];
     box.textContent = "";
     for (const id of offer) {
       const b = document.createElement("button");
@@ -75,7 +75,7 @@ export function mountRunTags(el, sessionId) {
       });
       box.append(b);
     }
-    if (!offer.length) say("No tags are offered. Choose some under Settings, Result tags.");
+    if (!offer.length) say("No tags are offered. Choose some under Settings, Result tags, or write your own in Options, Tags.");
   }
   paint();
 }

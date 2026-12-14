@@ -194,9 +194,9 @@ const PROFILE_AND_DATA = {
     {
       id: "presets",
       title: "Presets",
-      sub: "Your presets are pins now, under You, then Pinned. Each one opens its test and puts back the settings it saved.",
+      sub: "Save all your settings under a name, how the site looks and sounds and how a test goes, and put them back with one press. A preset is a copy of your settings as they were when you saved it: it does not change when you change your settings later. Save again under the same name to update it.",
       footnote: null,
-      guide: "tags-pins-and-favorites",
+      guide: "presets",
       controls: {},
     },
     {
@@ -1687,6 +1687,22 @@ const AFTER_A_RUN = {
   newGroup: "after-a-run",
   groups: [
     {
+      id: "result-saving",
+      title: null,
+      sub: null,
+      footnote: null,
+      guide: "saving-results",
+      controls: {
+        "pref-saveResults": {
+          label: "Save results",
+          hint: "Off, a run you finish on the typing test, and a round of a game, is shown and then forgotten: it is not in your stats and counts toward nothing: no personal best, mission, coin, Service, streak or achievement. A line above the test says so while it is off. On by default.",
+          hintAccounts: "Off, a run you finish on the typing test, and a round of a game, is shown and then forgotten: it is not in your stats and counts toward nothing: no personal best, board, mission, coin, Service, streak or achievement. A line above the test says so while it is off. Ranked runs, duels and races always count. On by default.",
+          guide: "saving-results",
+          oldNames: [],
+        },
+      },
+    },
+    {
       id: "after-a-run-card",
       title: null,
       sub: null,
@@ -2064,7 +2080,7 @@ const AFTER_A_RUN = {
     {
       id: "result-tags",
       title: "Result tags",
-      sub: "Words you can put on a finished run from its results card, and filter your history by on the stats page. Choose up to 16 to offer.",
+      sub: "Words you can put on a run, before it from Tags in the test's Options or after it from its results card, and compare your runs by on the stats page. Choose up to 16 to offer, and write up to 16 of your own. Only you see your tags.",
       footnote: null,
       guide: "tags-pins-and-favorites",
       controls: {},

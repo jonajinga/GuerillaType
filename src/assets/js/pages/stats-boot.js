@@ -55,6 +55,7 @@ import { shownAccuracy } from "../util/number-look.js";
 import { capNote } from "../stats/kept-range.js";
 import { weakestKeys, listKeys } from "../engine/weak-keys.js";
 import { RETIRED_LESSONS } from "../engine/course.js";
+import { tagLabel } from "../engine/social.js";
 
 
 /* ── The parts, loaded so that one can fail alone ────────────────────
@@ -651,7 +652,7 @@ function dayRunHtml(s, r) {
     fact("time", secs),
     fact("characters", cs || (Number(s.chars) > 0 ? String(s.chars) : "")),
     fact("word list", r && LIST_MODE_SET.has(s.mode) ? r.lang : ""),
-    fact("tags", r && r.tags.length ? r.tags.join(", ") : ""),
+    fact("tags", r && r.tags.length ? r.tags.map(tagLabel).join(", ") : ""),
     fact("note", s.suspect ? `Over ${ruleText(FLAG_WPM, UNIT)}, so it counts toward nothing.` : ""),
   ].join("");
   return `

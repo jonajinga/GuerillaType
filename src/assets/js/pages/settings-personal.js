@@ -9,8 +9,8 @@
 
 import { countHtml } from "../util/short-count.js";
 import { getActive } from "../profiles.js";
-import { setTagEnabled } from "../personal.js";
-import { TAGS, TAGS_MAX_ENABLED, enabledTags } from "../engine/social.js";
+import { setTagEnabled, addOwnTag, removeOwnTag } from "../personal.js";
+import { TAGS, TAGS_MAX_ENABLED, enabledTags, ownTagsOf, tagLabel, OWN_TAGS_CAP, OWN_TAG_MAX } from "../engine/social.js";
 import { $ } from "../util/dom.js";
 import { iconNode } from "../util/icons.js";
 
@@ -18,6 +18,7 @@ const NOT_SAVED = "Not saved: this browser has no room left for it. Export a bac
 
 export function mountPersonal() {
   mountTags();
+  mountOwnTags();
 }
 
 /* ---------------- result tags ---------------- */
@@ -56,7 +57,61 @@ function mountTags() {
       });
       box.append(b);
     }
-    status.innerHTML = `${countHtml(on.size, TAGS_MAX_ENABLED, "")} offered on the results card.`;
+    status.innerHTML = `${countHtml(on.size, TAGS_MAX_ENABLED, "")} offered on the results card and in the test's Tags.`;
   }
+  paint();
+}
+
+/* ---------------- your own tags ----------------
+
+   The owner, December 13, 2026: a tag of your own, up to 16
+   characters, private to you (engine/social.js). Written here or in
+   the test's Tags; removed here or there. A run that carries one keeps
+   it when it is removed from this list. */
+
+function mountOwnTags() {
+  const box = $("#own-tags");
+  const field = $("#own-tag-new");
+  const addBtn = $("#own-tag-add");
+  const status = $("#own-tags-status");
+  if (!box || !field || !addBtn) return;
+  const say = (msg) => { if (status) status.textContent = msg || ""; };
+
+  function paint() {
+    const own = ownTagsOf(getActive());
+    box.textContent = "";
+    for (const id of own) {
+      const row = document.createElement("div");
+      row.className = "glist__row tag-row own-tag-row";
+      const label = document.createElement("span");
+      label.className = "glist__label";
+      label.textContent = tagLabel(id);
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "btn btn--small btn--ghost own-tag-row__remove";
+      rm.dataset.remove = id;
+      rm.textContent = "Remove";
+      rm.setAttribute("aria-label", `Remove your tag ${tagLabel(id)}`);
+      rm.addEventListener("click", () => {
+        if (!removeOwnTag(id)) { say(NOT_SAVED); return; }
+        say(`${tagLabel(id)} is removed. Runs that carry it keep it.`);
+        paint();
+        field.focus();
+      });
+      row.append(label, rm);
+      box.append(row);
+    }
+    box.hidden = !own.length;
+  }
+  function add() {
+    if (!field.value.trim()) { say(`Write a tag first, up to ${OWN_TAG_MAX} characters.`); return; }
+    const got = addOwnTag(field.value, false);
+    if (got.error) { say(got.error); return; }
+    field.value = "";
+    say(`${tagLabel(got.id)} is kept. ${ownTagsOf(getActive()).length} of ${OWN_TAGS_CAP} of your own.`);
+    paint();
+  }
+  addBtn.addEventListener("click", add);
+  field.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); add(); } });
   paint();
 }

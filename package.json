@@ -309,6 +309,8 @@
     "accuracy": "node scripts/check-accuracy.mjs",
     "signin-button": "node scripts/check-signin-button.mjs",
     "best-fireworks": "node scripts/check-best-fireworks.mjs",
+    "tags-saving": "node scripts/check-tags-saving.mjs",
+    "presets": "node scripts/check-presets.mjs",
     "site-hygiene": "node scripts/check-site-hygiene.mjs",
     "account-invite": "node scripts/check-account-invite.mjs",
     "announcements": "node scripts/check-announcements.mjs",

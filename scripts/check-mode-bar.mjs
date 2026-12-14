@@ -284,7 +284,7 @@ for (const path of ["/", "/practice/"]) {
   {
     await p.click("#tt-options");
     const open = await p.evaluate(() => { const panel = document.getElementById("tt-options-panel"); const rows = [...panel.querySelectorAll(".glist__row")].filter((r) => r.offsetParent); return { shown: !panel.hidden, expanded: document.getElementById("tt-options").getAttribute("aria-expanded"), rows: rows.map((r) => r.querySelector(".glist__label").textContent.trim()), minH: Math.min(...rows.map((r) => r.getBoundingClientRect().height)), right: panel.getBoundingClientRect().right, vw: innerWidth }; });
-    chk(open.shown && open.expanded === "true" && open.rows.join(", ") === "Punctuation, Numbers, Word list, Rules, Modifiers, Auto-advance, Tape" && open.minH >= 44 && open.right <= open.vw, "C. a press opens it: punctuation, numbers, the word list, the rules, the modifiers, then Auto-advance and Tape (release 80), each row 44 px or more; no pins and no Pin (release 228)", JSON.stringify(open));
+    chk(open.shown && open.expanded === "true" && open.rows.join(", ") === "Punctuation, Numbers, Word list, Rules, Modifiers, Auto-advance, Tape, Tags, Save results" && open.minH >= 44 && open.right <= open.vw, "C. a press opens it: punctuation, numbers, the word list, the rules, the modifiers, then Auto-advance and Tape (release 80), Tags and Save results (release 517), each row 44 px or more; no pins and no Pin (release 228)", JSON.stringify(open));
     await p.keyboard.press("Escape");
     const shut = await p.evaluate(() => ({ hidden: document.getElementById("tt-options-panel").hidden, focus: document.activeElement && document.activeElement.id }));
     chk(shut.hidden && shut.focus === "tt-options", "C. Escape closes it, back on the button", JSON.stringify(shut));
@@ -532,7 +532,7 @@ for (const path of ["/", "/practice/"]) {
     };
   });
   chk(!menu.more, "J. the test bar has no More menu", JSON.stringify(menu));
-  chk(JSON.stringify(menu.shown) === JSON.stringify(["switch:Auto-advance", "switch:Tape"]), "J. Options holds Auto-advance and Tape, each a switch; Pin is in the Pinned and recent menu (release 228)", menu.shown.join(", "));
+  chk(JSON.stringify(menu.shown) === JSON.stringify(["switch:Auto-advance", "switch:Tape", "null:Tags", "switch:Save results"]), "J. Options holds Auto-advance and Tape, each a switch, Tags, which opens its dialog, and Save results, a switch (release 517); Pin is in the Pinned and recent menu (release 228)", menu.shown.join(", "));
   chk(!menu.quick && menu.minH >= 44, "J. no Quick settings, and every row is 44 px or more", JSON.stringify({ quick: menu.quick, minH: menu.minH }));
   await p.keyboard.press("Escape");
 

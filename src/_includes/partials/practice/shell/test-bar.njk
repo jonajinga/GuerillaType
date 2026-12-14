@@ -313,6 +313,13 @@
               <div class="glist__rows">
                 <button type="button" class="glist__row" id="tt-autoadvance" role="switch" aria-checked="false" onclick="window.ttToggleAutoAdvance && window.ttToggleAutoAdvance()"><span class="glist__label">Auto-advance</span><span class="switch__track" aria-hidden="true"></span></button>
                 <button type="button" class="glist__row" id="tt-tape" role="switch" aria-checked="false" hidden><span class="glist__label">Tape</span><span class="switch__track" aria-hidden="true"></span></button>
+                {#- Tags and Save results (the owner, December 13, 2026;
+                    pages/practice-tags.js): the tags that go on every run
+                    until they are turned off, and the switch that keeps
+                    runs from being saved. Neither shows in a ranked run,
+                    a duel or a race. -#}
+                <button type="button" class="glist__row mode-bar__tags" id="tt-tags" aria-haspopup="dialog" aria-controls="tt-tags-dialog" aria-expanded="false"><span class="glist__label">Tags</span><span class="glist__value" id="tt-tags-word">none</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></button>
+                <button type="button" class="glist__row" id="tt-save" role="switch" aria-checked="true"><span class="glist__label">Save results</span><span class="switch__track" aria-hidden="true"></span></button>
                 {#- Below 400 px the header has no room for the pins
                     button beside the mode's name, which it would cut
                     short, so the menu opens from here (test-bar.css,

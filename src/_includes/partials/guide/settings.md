@@ -185,7 +185,9 @@ What happens when a run ends: what the results card shows, whether the next run 
 
 **Fireworks on a new best** sets off a few seconds of fireworks over the page whenever a test, an endurance length, a mode or a game sets a new personal best. {% if site.accounts.enabled %}They go off too when a ranked run takes first place on its board. {% endif %}They never come while you type or when your device asks for less motion, and they are on until you turn them off.
 
-**Auto-advance** skips the results card and goes straight into the next run, with one switch for each kind of practice, all off at first: a time test starts again with new text of the same length and language, and a library book goes to its next page and on into the next chapter. **Result tags**, chosen here too, are described under Tags, pins and favorites, above.
+**Save results**, on at first, keeps each run you finish on the typing test and each round of a game. Turned off, a run or a round is shown and then forgotten, and a line above the test says so;{% if site.accounts.enabled %} ranked runs, duels and races always count;{% endif %} see [Saving results](/guide/the-results-card/#saving-results).
+
+**Auto-advance** skips the results card and goes straight into the next run, with one switch for each kind of practice, all off at first: a time test starts again with new text of the same length and language, and a library book goes to its next page and on into the next chapter. **Result tags**, chosen here too, with your own tags under them, are described under Tags, pins and favorites, above.
 
 **Daily goal** is off until you choose one: minutes of typing, words typed (five characters to a word, as in a speed) or runs finished, each day. With one set, a quiet line under the test, on the results card and on Stats says how far today has come, such as "Daily goal: 6 of 10 minutes today." Everything you type counts: tests, lessons, drills, challenges, books, stories, speeches, Wikipedia, your texts, and the rounds of the games. A run that fails a rule is not saved and does not count. The day starts at midnight by your device's clock. There is no streak to keep and nothing is said about a day you miss.
 
@@ -218,7 +220,7 @@ The section also says what is kept on your device and what is not. This site set
 Your profiles on this device, presets, backups, and starting over.
 
 - **Profiles:** switch between profiles (several per device), and make, rename or delete one.
-- **Presets** are pins now: one line leads to You, then Pinned, where each opens its test and puts back the settings it saved; see Tags, pins and favorites, above.
+- **Presets** keep all your settings under a name: **Save these settings** saves them, **Apply** puts them back, and **Delete** takes a preset away. A preset does not change when you change your settings later. The lettered presets of before are pins, one line away. See Tags, pins and favorites, above.
 - **Export JSON** downloads every profile as a single file, and **Import JSON** loads one back (merging by id).
 - **Export settings** and **Import settings:** the settings alone, as a small file, without runs or stats. Load one on another device or another profile, or keep it to come back to. Saved themes are not in it; Your own theme copies those.
 - **Reset settings:** puts every setting back to its default, the theme included. The keyboard layout, Emulate this layout and This device has a physical keyboard stay as they are, and so do your runs, personal bests, presets, result tags, saved themes, the filters you saved in Stats, your picture and what it wears, your kits, your room, and your keyboard builds.

@@ -53,6 +53,8 @@ import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, custo
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning, playRelease, releaseSoundOn, keyboardSoundOn, refreshKeyboardVoice } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
 import { getActive, getActiveId, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, lessonBestsOf, NO_ROOM_MESSAGE, markRunning, noteRun, liveSpeedOn } from "../profiles.js";
+import { runTagsOf } from "../engine/social.js";
+import { mountPracticeTags } from "./practice-tags.js";
 import { noteModelLoaded } from "../engine/model-seen.js";
 import { spotKey, sliceTarget, textBefore, readSpot, saveSpot, targetLength, bookPlace, typedShare } from "../engine/resume-spot.js";
 import { chapterParas, placeInChapter } from "../reader/doc.js";
@@ -2046,7 +2048,7 @@ function meterSpan(e, m) {
 }
 function meterTick() {
   const e = engine;
-  if (!e || !e.running || e.finished || !e.startTs) return;
+  if (!e || !e.running || e.finished || !e.startTs || !savingOn()) return;
   const m = meterOf(e);
   if (m.closed) return;
   const r = readLog(e.keylog, m.next);
@@ -2063,7 +2065,7 @@ setInterval(meterTick, 60000);
    page ("time"). Its active time since the last piece is reported. */
 function meterLeave(outcome) {
   const e = engine;
-  if (!e || !e.running || e.finished || !e.startTs) return;
+  if (!e || !e.running || e.finished || !e.startTs || !savingOn()) return;
   const m = meterOf(e);
   if (m.closed) return;
   m.closed = true;
@@ -4032,7 +4034,7 @@ function startEngine(target) {
     },
     onFinish: handleFinish,
     onRunning: markRunning,
-    onBegin: () => { runProfileId = getActiveId(); noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; beginKeyboardVeil(); },
+    onBegin: () => { runProfileId = getActiveId(); if (savingOn()) noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; beginKeyboardVeil(); },
     onResume: () => paintPauseButton(engine),
     onRestart: () => { if (restartRefused()) return; keepQuoteOnRestart(); boot(); },
     onEscape: () => {
@@ -4433,6 +4435,40 @@ function handleFailed(result) {
   renderResults(result);
 }
 
+/* Save results (the owner, December 13, 2026): on unless turned off,
+   in Settings, After a run, or in the test's Options. Off, a run is
+   shown and then forgotten, as a failed run is, and nothing of it is
+   sent either: not to Service, not to site totals, not to the
+   analytics. A ranked run, a duel and a race are the exception: typing
+   one is the choice to send it, so they count as they always do. */
+function savingOn() {
+  if (ranked || rankedParam) return true;
+  try { return ((getActive() || {}).preferences || {}).saveResults !== false; } catch { return true; }
+}
+
+/* A run finished while Save results is off: its card, and nothing else.
+   recordSession is not called, so there is no run in Stats, no personal
+   best, no streak day, no achievement, no mission and no coin; no board,
+   Service or site total hears of it; the keystrokes it fed the adaptive
+   model are taken back out. The card says so at the top. */
+function handleUnsaved(result) {
+  quietAids();
+  if (dictation && dictation.active) dictation.finish(null);
+  if (puzzle && puzzle.active) puzzle.finish(null);
+  if (srReader) srReader.finish(result);
+  result.lang = state.mode === "letters" ? lettersListId() : state.language;
+  result.layout = state.layout;
+  result._meta = {};
+  result._earnedAchievements = [];
+  result._notSaved = true;
+  result._saveOff = true;
+  result._autoAdvance = false;
+  if (modelBeforeRun) {
+    try { Object.assign(model, JSON.parse(modelBeforeRun)); } catch {}
+  }
+  renderResults(result);
+}
+
 /* A finished run's speed and raw speed to the two decimals the record
    keeps (release 346; session-recorder.js), and its accuracy and
    consistency to one, before anything reads them: the card, the share
@@ -4517,6 +4553,10 @@ function handleFinish(result) {
   const modIds = state._mods || [];
   result.mods = modIds.length ? encodeMods(state._modSet, modIds) : "";
   if (result.failed) { handleFailed(result); return; }
+  if (!savingOn()) { handleUnsaved(result); return; }
+  /* The tags chosen before the test go on the run (engine/social.js,
+     runTagsOf). */
+  try { result.tags = runTagsOf(getActive()); } catch { result.tags = []; }
   /* What the profile proved before this run wrote anything (an
      endurance or a More modes best, a book's paragraphs, a piece typed
      to its end): those achievements were earned earlier, and the card
@@ -6793,7 +6833,7 @@ function renderResults(r) {
      module, next to the validator that has to accept them. A failed
      run is not shareable: a link says "this is a run I did", and this
      one does not count. */
-  const shareBtn = r.failed ? "" : wrap(ICONS.share, "Share", { attrs: `id="tt-share" type="button" data-main data-share data-share-kind="result" data-share-surface="result"` }, "Share this run: a link, and a picture of it.");
+  const shareBtn = r.failed || r._saveOff ? "" : wrap(ICONS.share, "Share", { attrs: `id="tt-share" type="button" data-main data-share data-share-kind="result" data-share-surface="result"` }, "Share this run: a link, and a picture of it.");
   /* Share this test (release 45, plans/boards.md): under Share, a link
      to the test as it is set up, not to the run (pages/test-link.js).
      For a test of your own text or word list it is there and says why
@@ -7098,7 +7138,9 @@ function renderResults(r) {
       <h2 class="results__heading" id="tt-failed" data-reason="short">Too short to count</h2>
       <p class="results__sub">${htmlEscape(SHORT_RUN_MESSAGE)} ${htmlEscape(shortfallText(r))}</p>` : r.failed ? `
       <h2 class="results__heading" id="tt-failed" data-reason="${htmlEscape(r.failed.reason || "")}">Failed: ${htmlEscape(failReasonText(r.failed))}</h2>
-      <p class="results__sub">This run is not saved: it sets no best and counts toward nothing.${htmlEscape(failedScopeText())}</p>` : r._notSaved ? `
+      <p class="results__sub">This run is not saved: it sets no best and counts toward nothing.${htmlEscape(failedScopeText())}</p>` : r._saveOff ? `
+      <h2 class="results__heading" id="tt-save-off">Not saved</h2>
+      <p class="results__sub">Save results is off, so this run is not in your stats and counts toward nothing. <button type="button" class="tt-flags__btn" id="tt-save-on" data-save-on>Turn saving on</button></p>` : r._notSaved ? `
       <h2 class="results__heading sr-only">Here's how you did</h2>
       <p class="results__sub results__sub--warn" id="tt-not-saved" role="alert">${htmlEscape(NO_ROOM_MESSAGE)}</p>` : `
       <h2 class="results__heading sr-only">Here's how you did</h2>
@@ -9305,6 +9347,7 @@ function bindModeBar() {
        (or, from the phone sheet, to the button that opens it). */
     if (e.target.closest("#tt-rules")) { closeOptions(false); openRules(optionsBtn, viaKeyboard); return; }
     if (e.target.closest("#tt-mods")) { closeOptions(false); openMods(optionsBtn, viaKeyboard); return; }
+    if (e.target.closest("#tt-tags")) { closeOptions(false); openTags(optionsBtn, viaKeyboard); return; }
     /* Mental math's and Morse code's choices (release 184). */
     const pz = e.target.closest("[data-puzzle-opt]");
     if (pz) { choosePuzzleOption(pz, viaKeyboard); return; }
@@ -9975,6 +10018,22 @@ const modsUi = mountModsDialog({
     else if (!seqFocus() && engine && engine.capture && !isMobileLike()) engine.capture.focus();
   },
 });
+/* ── Tags and Save results (pages/practice-tags.js) ─────────────────
+   The tags that go on every run, chosen in a dialog from Options and
+   from the line above the test; Save results, a switch in Options.
+   Neither changes the text, so closing the dialog starts nothing. */
+const tagsUi = mountPracticeTags({
+  counted: () => !!(ranked || rankedParam),
+  onClose: ({ back }) => {
+    if (back) back.focus({ preventScroll: true });
+    else if (!seqFocus() && engine && engine.capture && !isMobileLike()) engine.capture.focus();
+  },
+});
+async function openTags(opener, viaKeyboard = false) {
+  if (sheet && sheet.open) { await closeModeSheet(); opener = summaryBtn; }
+  tagsUi.open(opener, viaKeyboard);
+}
+
 async function openMods(opener, viaKeyboard = false) {
   if (ranked || rankedParam) return;
   if (sheet && sheet.open) { await closeModeSheet(); opener = summaryBtn; }
@@ -9988,7 +10047,7 @@ async function boot() {
   params.delete("shared");
   /* A run that has begun and is not over, put back at the top: a
      restart, for Stats' totals (the Stats page says what counts). */
-  if (engine && engine.running && engine.host && engine.host.dataset.state === "running") { noteRun("restarts"); meterLeave("restart"); }
+  if (engine && engine.running && engine.host && engine.host.dataset.state === "running") { if (savingOn()) noteRun("restarts"); meterLeave("restart"); }
   /* A new run puts the text back where Read had it (below). */
   closeRead({ focus: false });
   saveSpotOfRun();

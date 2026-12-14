@@ -402,6 +402,8 @@ export async function mountSettings({ signal } = {}) {
     "focusBlur",
     /* Fireworks on a new personal best, on. */
     "bestFireworks",
+    /* Save results (the owner, December 13, 2026), on. */
+    "saveResults",
     /* Coaching on the results card (release 408), on. */
     "coachCard",
     "errorSoundAlone", "teasing",
@@ -532,7 +534,7 @@ export async function mountSettings({ signal } = {}) {
     // Each is true unless explicitly set to false in the profile. The
     // tap-to-type keyboard is not one: the practice page draws it only
     // when it is set true, so the switch showed on while it was off.
-    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "coachCard", "recentSearches", "crowdGhosts", "helpButton", "askCoach", "focusBlur", "soundRelease", "motion"]);
+    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "saveResults", "coachCard", "recentSearches", "crowdGhosts", "helpButton", "askCoach", "focusBlur", "soundRelease", "motion"]);
     PREF_BOOLS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
       if (!el) return;
@@ -1521,6 +1523,16 @@ export async function mountSettings({ signal } = {}) {
      setting below them is settled again once they have (settings-page.js
      keeps it in place unless the person has moved). */
   import("./settings-personal.js").then((m) => { if (gone()) return; m.mountPersonal({ refresh: refreshAll }); settingsPage.settle(); }).catch((e) => console.warn("[settings] presets and tags", e));
+  /* Presets (release 518): applying one reloads the page with a note,
+     as Import settings does, with its theme settled first. */
+  import("./settings-presets.js").then((m) => {
+    if (gone()) return;
+    let themeBefore = "";
+    m.mountSettingPresets({
+      beforeApply: () => { themeBefore = (getActive().preferences || {}).themePreset || ""; },
+      afterApply: (note) => { settleTheme(themeBefore); reloadWith(note); },
+    });
+  }).catch((e) => console.warn("[settings] presets", e));
 
   /* The Account card is only in builds with accounts switched on, and its
      code is only fetched when the card is on the page. */
