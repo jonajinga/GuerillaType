@@ -230,7 +230,7 @@ const probe = () => page.evaluate(() => {
   const caret = document.querySelector("#tt-text .tt-caret");
   const n = window.__tt.cursor;
   if (!caret || !cs[n]) return null;
-  if (caret.getAnimations) caret.getAnimations().forEach((a) => { if ("transitionProperty" in a) a.finish(); });
+  if (caret.getAnimations) caret.getAnimations().forEach((a) => { const t = a.effect && a.effect.getTiming(); if ("transitionProperty" in a || (t && t.iterations !== Infinity)) a.finish(); });
   const c = caret.getBoundingClientRect(), t = cs[n].getBoundingClientRect();
   return { dx: c.left - t.left, dy: c.top - t.top };
 });

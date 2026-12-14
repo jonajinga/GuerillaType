@@ -125,7 +125,7 @@ async function typeAndSample() {
          caret is going, which is what D and C are about. Transitions
          only; the idle blink is infinite and finish() throws on it. */
       const caretEl = document.querySelector(".tt-caret");
-      caretEl.getAnimations().forEach((a) => { if ("transitionProperty" in a) a.finish(); });
+      caretEl.getAnimations().forEach((a) => { const t = a.effect && a.effect.getTiming(); if ("transitionProperty" in a || (t && t.iterations !== Infinity)) a.finish(); });
       /* caretTop is where the cursor was put, its top less the margin
          that stands it on the letters (engine/cursor-fit.js), for D's
          comparison with the letter's own top; drawnTop is the cursor as

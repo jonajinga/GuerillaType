@@ -26,6 +26,10 @@ Placeholder number (order 545); the coordinator renumbers. The owner, December 1
 - The line above the test (#tt-flags), written in the first paint from the stored profile (src/_data/resultTags.js gives it the labels), so it never moves the text.
 - Guide: the test bar's rows, Tags before a test, Your own tags, Compare runs by tag, Saving results, the settings section. Privacy: what stays on the device.
 
+## Release 515: A cursor that glides without a hitch (2026-12-14)
+
+The owner, December 14, 2026: "Cursor motion is still not smooth at all. Drops at each letter." A frame-by-frame record showed two faults. The ease-out curve of release 514 moved the cursor more than half way in its first frame and then crawled to a stop, a burst and a stall at every letter; and the glide was a transition of left and top, which the main thread draws, so each key's own work held a frame back. The cursor is still placed with left and top, and renderer.js (_glide) now slides it there with a linear transform animation, which the browser runs off the main thread, carrying a glide in flight into the next. The record now moves about 2.8 px every frame with none skipped. Motion off and reduced motion still stop it. check-look and check-settings-effects read the animation in place of the old transition.
+
 ## Release 514: Your rank marks your XP, and a smoother cursor (2026-12-13)
 
 The owner, December 13, 2026: use the person's current rank as XP's mark on the results card, as coins, service and achievements have theirs. XP sets the level and a rank is a band of levels, so the insignia belongs to XP and grows with the person. fx/coin-line.js draws the kept rank's insignia (social/rank-tag.js, ownRankNo; the Recruit's before a first rank) in place of the brass compass, in the earned line and in the Earned section's XP row. The compass template is gone from the page and from /data/results-marks.json.
