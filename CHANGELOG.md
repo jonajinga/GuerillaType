@@ -33,6 +33,9 @@ The eighth release of the guide as a wiki (plans/guide-wiki.md, W8). The release
 - 29 articles in one topic, Settings (28 in the build without accounts): how Settings works, a page for each group, and a page for each thing a group opens. Written from the code and read a second time against it. The old Settings article stays as the short opening article, so its address and the information buttons that open it keep working.
 - Main's correction of December 13 (Motion off in Accessibility stills the cursor's glide and the text's sliding) is carried into Text and cursor.
 - The help sheet's common question on sounds opens Sound.
+- Found by the gates and corrected: two information buttons open articles whose first ids were not kept (Key sounds from Settings' Sound, Word lists from every word list's page), and the word list's sheet named the old section; check-input-extras read the old Settings article for four controls and now reads each control's own article; eight questions gained phrases.
+- The train of December 14 (presets, tags and Save results, the slower glide) is merged, and its Settings changes are in the articles. Its 106 changed pages' pictures were retaken.
+- Measured: the index is 250 KB, the terms 622 KB in 16 files, the texts 1,052 KB in 25. Calm: /guide/all/ and /guide/a-z/ raised to their measured values under the coordinating session's standing approval of December 13, 2026.
 - The whole guide on one page outgrew Nunjucks' stack at 231 parts: each include runs inside the one before it when nothing waits, and the page failed to render ("Maximum call stack size exceeded"). A new shortcode, guideRest, waits one turn and writes nothing; `scripts/guide-all-page.mjs` writes the page's include lines in the map's order with a rest after every twenty parts, so each group starts on a fresh stack. The page's words and HTML are unchanged.
 
 ## Release 524: Missions hold still as they load (2026-12-14)
