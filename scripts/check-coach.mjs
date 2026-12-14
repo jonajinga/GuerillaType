@@ -50,6 +50,8 @@ import { planWords } from "../src/assets/js/engine/coach/words.js";
 import { targetFor } from "../src/assets/js/engine/coach/findings.js";
 import { KIND_IDS, AIM_IDS, UNIT_IDS, FINDING_IDS, MEASURE_IDS, NEW_RUNS } from "../src/assets/js/engine/coach/kinds.js";
 import { MODE_IDS, LAYOUT_IDS, TREND_STATES, summarize } from "../src/assets/js/engine/coach/summary.js";
+import { scopedMaps, keyMaps, scopeId, SCOPE_MIN } from "../src/assets/js/engine/keys-by.js";
+import { feedRun, newTrack } from "../src/assets/js/engine/skill.js";
 import { KINDS } from "../src/assets/js/engine/error-kinds.js";
 import { makeHistories, NOW, markers, runRecord } from "./lib/coach/histories.mjs";
 import { counted } from "../src/assets/js/stats/kept-range.js";
@@ -304,7 +306,7 @@ for (const unit of UNIT_IDS) {
 /* ---- D. Links ---- */
 console.log("D. Links");
 const GO = [
-  /^\/practice\/\?drill=you-(keys|pairs)$/,
+  /^\/practice\/\?drill=you-(keys(&keys=[^&\s]{1,60})?|pairs)$/,
   /^\/practice\/\?practice=confusions&pairs=\p{L}\p{L}(,\p{L}\p{L}){0,2}$/u,
   /^\/practice\/\?practice=slow$/,
   /^\/practice\/\?mode=time&duration=(30|60)&coach=[a-z-]+$/,
@@ -379,7 +381,7 @@ console.log("F. runCoaching");
   chk(runCoaching({ ...run, raw: 75.4 }, {}, {}).every((i) => i.id !== "mistakes"), "F. a gap under 3 gives no Mistakes item");
   const keys = [{ k: "d", ms: 200, n: 7, missed: 1 }, { k: "a", ms: 150, n: 9, missed: 1 }, { k: "z", ms: 400, n: 3, missed: 2 }, { k: "b", ms: 180, n: 8, missed: 1 }, { k: "c", ms: 170, n: 6, missed: 1 }];
   const key = runCoaching(run, {}, { runKeys: keys }).find((i) => i.id === "key");
-  chk(key && key.strong === "d" && key.rest === "1/7" && key.go.label === "Drill d, b, and c" && key.go.href === "/practice/?drill=you-keys" && key.name === "Most missed key", "F. the key item: the most missed, then the slowest; z under 5 presses is left out", JSON.stringify(key));
+  chk(key && key.strong === "d" && key.rest === "1/7" && key.go.label === "Drill d, b, and c" && key.go.href === "/practice/?drill=you-keys&keys=dbc" && key.name === "Most missed key", "F. the key item: the most missed, then the slowest; z under 5 presses is left out", JSON.stringify(key));
   const late = runCoaching({ ...run, eh: [200, 2, 190, 6] }, {}, {}).find((i) => i.id === "late");
   chk(late && late.name === "Second half" && late.strong === "6/8" && late.rest === "mistakes late" && late.tip === "6 of your 8 mistakes came in the second half.", "F. the late item: 6/8 mistakes late", JSON.stringify(late));
   chk(!runCoaching({ ...run, eh: [200, 3, 190, 4] }, {}, {}).some((i) => i.id === "late"), "F. a late ratio under 1.5 gives no Second half item");
@@ -425,7 +427,7 @@ chk(true, "G. the same profile and clock give the same answer, twice, for every 
 console.log("I. Plans");
 const planOf = (name, opts = {}) => { const h = histories.find((x) => x.name === name); return makePlan(opts.aim ? coach(h.profile, { now: NOW, aim: opts.aim }) : results.get(name), h.profile, { now: NOW, ...opts }); };
 const PLAN_GO = [
-  /^\/practice\/\?drill=you-(keys|pairs)&coach=[a-z0-9-]+$/,
+  /^\/practice\/\?drill=you-(keys(&keys=[^&\s]{1,60})?|pairs)&coach=[a-z0-9-]+$/,
   /^\/practice\/\?practice=confusions&pairs=\p{L}\p{L}(,\p{L}\p{L}){0,2}&coach=[a-z0-9-]+$/u,
   /^\/practice\/\?practice=slow&coach=[a-z0-9-]+$/,
   /^\/practice\/\?mode=time&duration=(30|60)&coach=[a-z0-9-]+$/,
@@ -471,7 +473,7 @@ chk(new Set([...plans.values()].filter(Boolean).flatMap((p) => p.steps.map((s) =
 {
   const imp = plans.get("improver-mistakes");
   const [d, tst, q] = imp.steps;
-  chk(d.label === "Drill y, b, and p" && d.value === "3 minutes" && d.finding === "weak-keys" && d.href === "/practice/?drill=you-keys&coach=drill-keys" && d.count === 1 && d.measure.id === "keys-acc" && d.measure.keys.join() === "y,b,p", "I. improver: Drill y, b, and p, 3 minutes, keys-acc on y, b, p", JSON.stringify(d));
+  chk(d.label === "Drill y, b, and p" && d.value === "3 minutes" && d.finding === "weak-keys" && d.href === "/practice/?drill=you-keys&keys=ybp&coach=drill-keys" && d.count === 1 && d.measure.id === "keys-acc" && d.measure.keys.join() === "y,b,p", "I. improver: Drill y, b, and p, 3 minutes, keys-acc on y, b, p", JSON.stringify(d));
   chk(tst.label === "Two 60-second tests at 96% or better" && tst.count === 2 && tst.aim && tst.aim.acc === 96 && tst.finding === "mistakes-cost" && tst.measure.id === "acc" && tst.measure.value === 93.8 && tst.href === "/practice/?mode=time&duration=60&coach=test-accuracy", "I. improver: Two 60-second tests at 96% or better, aim 96, measure acc 93.8", JSON.stringify(tst));
   chk(q.label === "One quote" && q.href === "/practice/?mode=quote&coach=quote" && q.count === 1 && q.measure.id === "speed" && q.measure.value === 54, "I. improver: One quote, measure speed 54", JSON.stringify(q));
   const keyStep = results.get("improver-mistakes").findings.find((f) => f.id === "weak-keys");
@@ -894,7 +896,7 @@ console.log("N. Ask the coach");
   /* Practice buttons */
   const links = practiceLinks(["drill-keys", "ZEBRA", "test-accuracy", "drill-keys", "../evil", "mix-ups", "quote", "stamina"], view, { now: NOW, unit: "wpm" });
   chk(links.length === 3 && links.map((l) => l.id).join() === "drill-keys,test-accuracy,mix-ups", "N. the buttons keep the order, drop ids outside PRACTICE_IDS and repeats, and stop at three", links.map((l) => l.id).join());
-  const FORMS = [/^\/practice\/\?drill=you-(keys|pairs)$/, /^\/practice\/\?practice=confusions&pairs=\p{L}\p{L}(,\p{L}\p{L}){0,2}$/u, /^\/practice\/\?practice=slow$/, /^\/practice\/\?mode=time&duration=(30|60)$/, /^\/practice\/\?mode=words&punctuation=1$/, /^\/practice\/\?lesson=\d+$/, /^\/practice\/\?review=\d+$/, /^\/practice\/\?mode=letters$/, /^\/practice\/\?mode=adaptive$/, /^\/practice\/\?mode=quote$/, /^\/practice\/\?endurance=1$/];
+  const FORMS = [/^\/practice\/\?drill=you-(keys(&keys=[^&\s]{1,60})?|pairs)$/, /^\/practice\/\?practice=confusions&pairs=\p{L}\p{L}(,\p{L}\p{L}){0,2}$/u, /^\/practice\/\?practice=slow$/, /^\/practice\/\?mode=time&duration=(30|60)$/, /^\/practice\/\?mode=words&punctuation=1$/, /^\/practice\/\?lesson=\d+$/, /^\/practice\/\?review=\d+$/, /^\/practice\/\?mode=letters$/, /^\/practice\/\?mode=adaptive$/, /^\/practice\/\?mode=quote$/, /^\/practice\/\?endurance=1$/];
   const every = [];
   for (const x of histories) {
     const r = results.get(x.name);
@@ -1131,6 +1133,52 @@ console.log("Q. Speed by quarter");
   chk(fi.name.length <= 18, "Q. its name is at most 18 characters");
 }
 
+/* ---- R. Weak keys and pairs by layout and by input (release 510) ---- */
+console.log("R. Keys by layout and input");
+{
+  const TEXT = "the quick brown fox jumps over the lazy dog and packs my box with five dozen liquor jugs ";
+  const pressesOf = (weak, slowPair) => {
+    const out = []; let prev = null, k = 0;
+    for (const ch of TEXT.repeat(4)) {
+      const miss = ch === weak && (k++ % 3 === 0);
+      out.push({ prev, ch, ok: !miss, ms: prev && prev + ch === slowPair ? 520 : 200 });
+      prev = ch;
+    }
+    return out;
+  };
+  const trackOf = (weak, slowPair, runs = 6) => {
+    let t = newTrack();
+    for (let i = 0; i < runs; i++) {
+      const keys = pressesOf(weak, slowPair);
+      t = feedRun(t, { keys, seconds: keys.length * 0.2, at: NOW - (runs - i) * 6e5, cons: 80, lang: "en", script: "latn", suspect: false, failed: false, rule: "standard", mods: "" }).track;
+    }
+    return t;
+  };
+  const kb = trackOf("q", "ox"), touch = trackOf("p", "th"), thin = trackOf("z", "la", 1);
+  const prof = { skill: { tracks: { "qwerty|keyboard": kb, "qwerty|touch": touch, "dvorak|keyboard": thin } }, perKey: { x: { n: 300, errors: 150, sumMs: 60000 } }, perBigram: {} };
+  const K = scopedMaps(prof, { layout: "qwerty", touch: false }), T = scopedMaps(prof, { layout: "qwerty", touch: true });
+  chk(K && T && K.id === "qwerty|keyboard" && T.id === "qwerty|touch" && K.presses >= SCOPE_MIN, "R. a track with enough presses is read for its layout and input", K && K.presses);
+  const top = (m) => weakestKeys(m.perKey, { layout: "qwerty", max: 3 }).map((r) => r.ch);
+  chk(top(K)[0] === "q" && !top(K).includes("p") && top(T)[0] === "p" && !top(T).includes("q"), "R. the key missed on the keyboard is weak there, the key missed on the phone is weak there, and neither on the other", JSON.stringify([top(K), top(T)]));
+  chk(Math.abs(K.perKey.q.errors / K.perKey.q.n - 18 / 48) < 0.01 && K.perKey.e.errors === 0, "R. presses and misses are the track's own", JSON.stringify(K.perKey.q));
+  chk(Math.abs(K.perKey.e.sumMs / K.perKey.e.n - 200) < 5, "R. a key typed at 200 ms reads as 200 ms", K.perKey.e.sumMs / K.perKey.e.n);
+  const sp = (m) => slowPairs(m.perBigram).rows[0];
+  chk(sp(K).ab === "ox" && sp(T).ab === "th" && Math.abs(sp(K).ms - 520) < 30 && Math.abs(slowPairs(K.perBigram).usual - 200) < 15, "R. the slow pair of each is its own, near the time it was typed at", JSON.stringify([sp(K), sp(T)]));
+  chk(scopedMaps(prof, { layout: "dvorak" }) === null && scopedMaps(prof, { layout: "colemak" }) === null && scopedMaps({}, { layout: "qwerty" }) === null && scopedMaps(null, {}) === null, "R. a track still provisional, or no track, gives nothing");
+  const fall = keyMaps(prof, { layout: "dvorak" });
+  chk(fall.scoped === false && fall.perKey === prof.perKey && keyMaps(prof, { layout: "qwerty" }).scoped === true, "R. without a track that can speak, the profile's own table is read, as before");
+  chk(scopeId("qwerty", true) === "qwerty|touch" && scopeId("dvorak", false, "cyrl") === "dvorak|keyboard|cyrl", "R. a scope is the level system's track id");
+  chk(scopedMaps({ skill: { tracks: { "qwerty|keyboard": { pace: kb.pace, keys: { a: "x", b: [1, 2], cd: kb.keys.e, e: kb.keys.e }, bg: { th: null, abc: kb.bg.th } } } } }, { layout: "qwerty" }).perKey.e && Object.keys(scopedMaps({ skill: { tracks: { "qwerty|keyboard": { pace: kb.pace, keys: { a: "x", b: [1, 2], cd: kb.keys.e, e: kb.keys.e }, bg: { th: null, abc: kb.bg.th } } } } }, { layout: "qwerty" }).perKey).join() === "e", "R. an entry that is not six numbers, or not one key, is left out");
+  /* The Coach reads the track of the newest run's layout and input. */
+  const h = histories.find((x) => x.name === "improver-mistakes");
+  const withTracks = (tch) => ({ ...h.profile, sessions: h.profile.sessions.map((s) => { const r = { ...s }; if (tch) r.tch = 1; else delete r.tch; return r; }), skill: { tracks: { "qwerty|keyboard": kb, "qwerty|touch": touch } } });
+  const onKb = coach(withTracks(false), { now: NOW }), onTouch = coach(withTracks(true), { now: NOW }), plain = coach(h.profile, { now: NOW });
+  const ks = (x) => (x.summary.keys || []).map((k) => k.k);
+  chk(ks(onKb)[0] === "q" && !ks(onKb).includes("p") && ks(onTouch)[0] === "p" && !ks(onTouch).includes("q"), "R. the Coach names the keyboard's weak key at the keyboard and the phone's on the phone", JSON.stringify([ks(onKb), ks(onTouch)]));
+  chk(JSON.stringify(ks(plain)) !== JSON.stringify(ks(onKb)) && ks(plain).length > 0, "R. a profile with no track reads its whole table, as before", JSON.stringify(ks(plain)));
+  chk((onKb.summary.pairs || []).some((x) => x.p === "ox") && !(onKb.summary.pairs || []).some((x) => x.p === "th"), "R. and the slow pairs likewise", JSON.stringify(onKb.summary.pairs));
+}
+
 /* ---- H. The browser half ---- */
 console.log("H. Browser");
 if (!process.env.BASE_URL) console.log("  browser half: skipped, no BASE_URL");
@@ -1211,7 +1259,7 @@ else {
       await page.waitForTimeout(600);
       const foreign = reqs.filter((u) => /^https?:/.test(u) && new URL(u).host !== new URL(BASE).host && !SKIPPED_HOSTS.includes(new URL(u).host));
       const st = await page.evaluate(() => ({ line: document.querySelector(".ap-empty__line").textContent, shown: !document.getElementById("coach-empty").hidden, n: document.querySelectorAll(".coach-finding").length, btns: [...document.querySelectorAll("#coach-empty .btn")].map((b) => b.getAttribute("href")) }));
-      chk(st.shown && st.line === "The coach reads your runs. It needs 10 to say anything true." && st.n === 0 && st.btns.join() === "/", `H. ${tag}: a new visitor sees the empty line, one button and no finding`, JSON.stringify(st));
+      chk(st.shown && st.line === "The coach needs 10 runs before it can tell you what to practice." && st.n === 0 && st.btns.join() === "/", `H. ${tag}: a new visitor sees the empty line, one button and no finding`, JSON.stringify(st));
       chk(foreign.length === 0, `H. ${tag}: the Coach makes no request to another host`, foreign.join(" "));
       const g = await geometry(page, "main");
       chk(!g.hs && !g.small.length && !g.clipped.length, `H. ${tag}: the empty page has no sideways scroll, no small control, nothing cut`, JSON.stringify(g));

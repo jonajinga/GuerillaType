@@ -152,7 +152,7 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .tt-text .tt-char--blank.tt-char--incorrect[data-target]::after{content:none!important}
 .results__puzzle-verse{display:block;white-space:pre-line}
 .results__puzzle-credit{color:var(--fg-2);font-size:var(--fs-200)}
-.dictation-text{max-width:none;margin:.5rem 0 0;line-height:1.7;text-align:left}
+.dictation-text{max-width:none;margin:.5rem 0 0;line-height:1.7;text-align:start}
 .dictation-miss{text-decoration:underline;text-decoration-color:var(--bad);text-decoration-thickness:2px;text-underline-offset:3px}
 .dictation-told{font-style:italic;color:var(--fg-1)}
 /* /dictation/ and /endurance/: setup pages, each the section page's
@@ -232,7 +232,7 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .place-list__trophy .icon{width:20px;height:20px}
 .place-list__note{grid-column:2 / -1;font-size:var(--fs-200);color:var(--fg-2)}
 .ranked-result__note{margin:var(--space-2) 0 0;font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
-.ranked-result__duel-line{text-align:center;margin-top:var(--space-3)}
+.ranked-result__duel-line{display:flex;justify-content:center;text-align:center;margin-top:var(--space-3)}
 .ranked-result__duel{display:inline-flex;align-items:center;gap:var(--space-2);min-height:44px;padding:0 var(--space-4);border:1px solid var(--sep);border-radius:999px;color:var(--fg-0);font-weight:var(--fw-semibold);text-decoration:none}
 .ranked-result__duel:hover{background:var(--bg-1)}
 .ranked-result__duel:focus-visible{outline:2px solid var(--focus,currentColor);outline-offset:2px}

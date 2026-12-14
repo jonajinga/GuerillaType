@@ -146,7 +146,8 @@ export function weakKeys(summary, profile, ctx) {
   const keys = rows.slice(0, KEYS_SHOWN).map((r) => ({ k: r.ch, acc: Math.round((1 - r.raw) * 100), n: r.n }));
   const w = W.weakKeys({ keys, overall: ctx.keysAcc });
   const over = (ctx.keysAcc - (1 - rows[0].rate) * 100 - gap) / 10;
-  return make("weak-keys", over, ctx, w, at("drill=you-keys"), "slowest-keys", { id: "key-accuracy", value: r1(mean(keys.map((x) => x.acc))) });
+  const one = keys.map((x) => x.k).filter((k) => Array.from(k).length === 1).join("");
+  return make("weak-keys", over, ctx, w, at(`drill=you-keys${one ? `&keys=${encodeURIComponent(one)}` : ""}`), "slowest-keys", { id: "key-accuracy", value: r1(mean(keys.map((x) => x.acc))) });
 }
 
 export function weakPairs(summary, profile, ctx) {

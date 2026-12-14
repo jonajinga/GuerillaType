@@ -1,5 +1,6 @@
 import { motionAllowed, onMotionChange } from "../util/motion.js";
 import { fitCursor } from "./cursor-fit.js";
+import { dirOfText, wordDir } from "./text-direction.js";
 import { WordEffects, wordEffectOf, wordEffectOnOf } from "./word-effects.js";
 
 /* Whether motion is allowed, asked once and kept fresh by the helper's
@@ -17,6 +18,46 @@ const reducedNow = () => {
 /* Characters that run left to right even in a right-to-left text:
    digits (Western, Arabic-Indic and Persian alike) and Latin letters. */
 const LTR_IN_RTL = /[\p{Nd}\p{Script=Latin}]/u;
+
+/* The side a character's leading edge is on, in a box of base direction
+   `boxRtl`: a letter of a right-to-left script is right to left; any
+   other letter and any digit is left to right; anything else (a space, a
+   mark) goes with the box. */
+const RTL_SCRIPT = /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Samaritan}\p{Script=Mandaic}]/u;
+const LTR_CHAR = /[\p{L}\p{Nd}]/u;
+function charRtl(ch, boxRtl) {
+  if (RTL_SCRIPT.test(ch)) return true;
+  return LTR_CHAR.test(ch) ? false : boxRtl;
+}
+/* The words of one paragraph, sorted into the paragraph's own side and the
+   other. A word of letters or digits of one side is of that side; a word
+   that mixes the two is left to the browser, on the paragraph's side; a
+   word of punctuation goes with its neighbours when both are of one side
+   and with the paragraph otherwise (the browser's rule for neutral marks).
+   Returns, for each word: `side` (true: right to left), `opp` (a word of
+   the other side), `start` and `end` of a run of them, and `box`, the
+   direction the word's own box runs in. */
+function planWords(words, para) {
+  const n = words.length;
+  const kind = words.map((w) => {
+    const d = wordDir(w);
+    if (d) return d === "rtl";
+    return /[\p{L}\p{N}]/u.test(w) ? para : null;
+  });
+  const side = kind.slice();
+  for (let i = 0; i < n; i++) {
+    if (kind[i] !== null) continue;
+    let a = para, b = para;
+    for (let j = i - 1; j >= 0; j--) if (kind[j] !== null) { a = kind[j]; break; }
+    for (let j = i + 1; j < n; j++) if (kind[j] !== null) { b = kind[j]; break; }
+    side[i] = a === b ? a : para;
+  }
+  const opp = side.map((x) => x !== para);
+  const start = opp.map((o, i) => o && !(i > 0 && opp[i - 1]));
+  const end = opp.map((o, i) => o && !(i < n - 1 && opp[i + 1]));
+  const box = side.map((x, i) => (opp[i] ? x : para));
+  return { side, opp, start, end, box };
+}
 
 /* Renderer — paints the target string as words/chars and updates spans
    in place as the user types. Caret is positioned absolutely against
@@ -108,6 +149,12 @@ export class Renderer {
        position cache below measure them as before. Off, nothing is
        added. The gap is not a character: the engine never sees it. */
     this.justify = !!options.justify;
+    /* A person's own text (release 13 of plans/your-texts.md): each paragraph runs the way its
+       own letters do (text-direction.js dirOfText), and each word the way
+       its own does. Off for every other run, whose direction the page
+       sets on the text. */
+    this.autoDir = !!options.autoDir;
+    this._autoRtl = false;
     /* Settings > Text and cursor > Cursor (util/cursor-look.js rendererCursor): the
        parts of the cursor's look that act on a key. Each is off unless
        chosen, and each costs a comparison per key when off.
@@ -637,6 +684,7 @@ export class Renderer {
     this._contDocTop = cr.top + (window.scrollY || window.pageYOffset || 0);
 
     const pos = this._pos;
+    let breaks = null;
     for (let k = from; k < n; k++) {
       const r = this.chars[k].el.getBoundingClientRect();
       const o = k * 4;
@@ -655,6 +703,7 @@ export class Renderer {
         pos[o + 1] = pos[q + 1];
         pos[o + 2] = 0;
         pos[o + 3] = pos[q + 3];
+        if (this.autoDir) (breaks || (breaks = [])).push(k);
         continue;
       }
       pos[o]     = r.left - ir.left;
@@ -662,6 +711,10 @@ export class Renderer {
       pos[o + 2] = r.width;
       pos[o + 3] = r.height;
     }
+    /* The break after a paragraph that ends in a right-to-left letter
+       stands on that letter's left edge, which is where the next key
+       is typed from, not on its right edge. */
+    if (breaks) for (const k of breaks) { const pc = this.chars[k - 1]; if (pc && pc.rtl) pos[k * 4] = pos[(k - 1) * 4]; }
     if (flipped) this.container.classList.remove("tt-text--measuring");
     /* Is this surface actually monospace? The widths are already in the
        cache, so this costs no extra layout read. It matters because the
@@ -771,13 +824,22 @@ export class Renderer {
        string; the paragraphs before it still need their blocks. */
     const isBlocks = Array.isArray(target) || priorParas.length > 0;
     const blocks = Array.isArray(target) ? target : [target];
+    /* One block, or a tape (one line): the whole text decides, on the box.
+       Otherwise each paragraph decides for itself (_paintBlock). */
+    this._autoRtl = false;
+    if (this.autoDir) {
+      const asOne = tape || !isBlocks;
+      this._autoRtl = asOne && dirOfText(Array.isArray(target) ? target.join(" ") : target) === "rtl";
+      if (this._autoRtl) this.container.setAttribute("dir", "rtl");
+      else this.container.removeAttribute("dir");
+    }
 
     priorParas.forEach((para, k) => {
       const blockEl = document.createElement("div");
       blockEl.className = "tt-paragraph";
       if (prior.joins && prior.joins[k + droppedBefore]) blockEl.classList.add("tt-paragraph--joined");
       if (prior.indents && prior.indents[k + droppedBefore]) this._indent(blockEl, prior.indents[k + droppedBefore]);
-      this._paintWords(blockEl, para, Infinity);
+      this._paintWords(blockEl, para, Infinity, this._blockDir(blockEl, para));
       this.inner.appendChild(blockEl);
       const sep = document.createElement("span");
       sep.className = "tt-char tt-char--space tt-char--paraspace tt-char--correct tt-char--before";
@@ -855,8 +917,9 @@ export class Renderer {
        practice-boot.js withLineJoins): drawn as space, never a character. */
     if (isBlocks && target.indents && target.indents[bi]) this._indent(blockEl, target.indents[bi]);
 
-    if (bi === 0 && lead) this._paintWords(blockEl, lead + String(block), lead.length);
-    else this._paintWords(blockEl, block, 0);
+    const rtl = isBlocks ? this._blockDir(blockEl, bi === 0 && lead ? lead + String(block) : block) : (this.autoDir ? this._autoRtl : undefined);
+    if (bi === 0 && lead) this._paintWords(blockEl, lead + String(block), lead.length, rtl);
+    else this._paintWords(blockEl, block, 0, rtl);
 
     if (isBlocks) this.inner.appendChild(blockEl);
 
@@ -869,8 +932,19 @@ export class Renderer {
       sep.className = "tt-char tt-char--space tt-char--paraspace";
       sep.innerHTML = "&nbsp;";
       this.inner.appendChild(sep);
-      this.chars.push({ el: sep, ch: " ", isSpace: true });
+      this.chars.push({ el: sep, ch: " ", isSpace: true, rtl });
     }
+  }
+
+  /* A paragraph's direction, for a person's own text: set on its block,
+     once, when it is drawn. On a tape the box decides, so the block is
+     left as it is. Undefined when the text is not one of a person's own. */
+  _blockDir(blockEl, text) {
+    if (!this.autoDir) return undefined;
+    if (this.container.classList.contains("tt-text--tape")) return this._autoRtl;
+    const rtl = dirOfText(text) === "rtl";
+    if (rtl) blockEl.setAttribute("dir", "rtl");
+    return rtl;
   }
 
   /* The rest of a long text: whole paragraphs, `chars` characters or so,
@@ -916,13 +990,40 @@ export class Renderer {
      (counted in UTF-16 units, as the text is sliced) are the part a
      resumed run left behind: drawn as typed, into this.before. A word
      made of them only is a word already passed and finished. */
-  _paintWords(host, text, done) {
+  _paintWords(host, text, done, paraRtl) {
     const words = String(text).split(" ");
     let pos = 0;
+    /* A person's own text (release 13 of plans/your-texts.md): the
+       paragraph's direction is on its block. A run of words of the other
+       side (Latin words and numbers in an Arabic or Hebrew paragraph, an
+       Arabic phrase in an English one) is one inline of its own, so the
+       words of the run keep their order, and the last word of the run
+       has its space put at the far end of the run on the paragraph's
+       side (at the front of the run's first word), where the browser's own
+       layout puts the space after such a run. Each character carries
+       `rtl`, which side is its leading edge, for the cursor
+       (moveCaretTo): a letter by its script, a digit left to right, a
+       space or a mark by the direction of the box it is in. Worked out
+       here, once for the paragraph, never on a key. */
+    const auto = paraRtl !== undefined;
+    const plan = auto ? planWords(words, paraRtl) : null;
+    let wrap = null, runFirst = null;
     words.forEach((w, wi) => {
       const wordEl = document.createElement("span");
       wordEl.className = "tt-word";
       let left = false;
+      let boxRtl = paraRtl;
+      if (auto) {
+        boxRtl = plan.box[wi];
+        if (plan.opp[wi]) {
+          if (plan.start[wi]) {
+            runFirst = wordEl;
+            wrap = document.createElement("span");
+            wrap.setAttribute("dir", plan.side[wi] ? "rtl" : "ltr");
+            host.appendChild(wrap);
+          }
+        } else wrap = null;
+      }
       for (const ch of w) {
         const sp = document.createElement("span");
         sp.textContent = ch;
@@ -932,7 +1033,7 @@ export class Renderer {
           this.before.push({ el: sp, ch, isSpace: false });
         } else {
           sp.className = "tt-char";
-          this.chars.push({ el: sp, ch, isSpace: false });
+          this.chars.push(auto ? { el: sp, ch, isSpace: false, rtl: charRtl(ch, boxRtl) } : { el: sp, ch, isSpace: false });
           left = true;
         }
         pos += ch.length;
@@ -945,13 +1046,17 @@ export class Renderer {
       if (wi < words.length - 1) {
         const sp = document.createElement("span");
         sp.innerHTML = "&nbsp;";
-        wordEl.appendChild(sp);
+        /* The space after the last word of a run of the other side stands
+           in front of the run, on the paragraph's side of it, inside the
+           run's first word so a line never breaks between the two. */
+        if (auto && plan.opp[wi] && plan.end[wi]) runFirst.insertBefore(sp, runFirst.firstChild);
+        else wordEl.appendChild(sp);
         if (pos < done) {
           sp.className = "tt-char tt-char--space tt-char--correct tt-char--before";
           this.before.push({ el: sp, ch: " ", isSpace: true });
         } else {
           sp.className = "tt-char tt-char--space";
-          this.chars.push({ el: sp, ch: " ", isSpace: true });
+          this.chars.push(auto ? { el: sp, ch: " ", isSpace: true, rtl: boxRtl } : { el: sp, ch: " ", isSpace: true });
           left = true;
         }
         pos += 1;
@@ -959,8 +1064,9 @@ export class Renderer {
       /* Done as a finished word is: a Finished words effect shows on it
          as on any word typed (typing-surface.css keeps it in view). */
       if (done > 0 && !left) wordEl.classList.add("tt-word--past", "tt-word--done", "tt-word--before");
-      host.appendChild(wordEl);
-      if (this.justify && wi < words.length - 1) host.appendChild(this._gap());
+      (wrap || host).appendChild(wordEl);
+      if (this.justify && wi < words.length - 1) (wrap && !plan.end[wi] ? wrap : host).appendChild(this._gap());
+      if (auto && plan.opp[wi] && plan.end[wi]) wrap = null;
     });
   }
 
@@ -1154,12 +1260,13 @@ export class Renderer {
        as it is in a left-to-right text, so it covers the letter. Past the
        end, both go to the far side of the last letter. */
     let x;
+    const ck = this.chars[past ? n - 1 : i];
     /* A number (or a Latin word) inside a right-to-left text still runs
        left to right, so its letters keep the left-to-right edges. */
     if (this._revWords && !past && this.chars[i] && !this.chars[i].isSpace) {
       const bar = /tt-caret--(line|thin|thick|ibeam|double)\b/.test(this.caret.className);
       x = this._pos[k] + (bar ? this._pos[k + 2] : 0);
-    } else if (this._rtl && !LTR_IN_RTL.test((this.chars[past ? n - 1 : i] || {}).ch || "")) {
+    } else if (ck && ck.rtl !== undefined ? ck.rtl : this._rtl && !LTR_IN_RTL.test((ck || {}).ch || "")) {
       const bar = /tt-caret--(line|thin|thick|ibeam|double)\b/.test(this.caret.className);
       x = past ? this._pos[k] - (bar ? 0 : this._pos[k + 2]) : this._pos[k] + (bar ? this._pos[k + 2] : 0);
     } else {

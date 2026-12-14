@@ -1168,7 +1168,7 @@ const TEXT_AND_CURSOR = {
       title: null,
       shortLabel: "How the text looks",
       sub: null,
-      footnote: "None of these moves the text. A system set to reduce motion gets no sliding, fading or glow.",
+      footnote: "None of these moves the text. With Motion off in Accessibility, or a system set to reduce motion, there is no sliding, fading or glow.",
       beside: "one level down",
       guide: "text-and-cursor-settings",
       controls: {
@@ -1276,7 +1276,7 @@ const TEXT_AND_CURSOR = {
             { value: "none", label: "None", group: "None" },
           ],
         },
-        "set-smooth-caret": { label: "Smooth cursor motion", hint: null, guide: "text-and-cursor-settings", oldNames: [] },
+        "set-smooth-caret": { label: "Smooth cursor motion", hint: "With Motion off in Accessibility, or a system set to reduce motion, the cursor jumps from letter to letter.", guide: "text-and-cursor-settings", oldNames: [] },
       },
     },
     {
@@ -1284,7 +1284,7 @@ const TEXT_AND_CURSOR = {
       page: "cursor-more",
       title: null,
       sub: null,
-      footnote: "A system set to reduce motion gets no blinking and no trail.",
+      footnote: "With Motion off in Accessibility, or a system set to reduce motion, there is no blinking and no trail.",
       beside: "one level down",
       guide: "text-and-cursor-settings",
       controls: {

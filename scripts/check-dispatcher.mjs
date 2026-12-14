@@ -229,7 +229,7 @@ console.log("\n## C. The page and its places");
     "Practice's Other ways to type lists it after Dictation, not in the panel, and its line holds no number");
   chk(/dispatcher\|modes\)\\\/\//.test(read("src/assets/js/nav-current.js")), "the page marks Practice's tab");
   const guide = read("src/_includes/partials/guide/dispatcher.md");
-  chk(read("src/guide.md").includes('{% include "partials/guide/dispatcher.md" %}') && /^## Dispatcher\n/.test(guide) && /not training for the job and no qualification for it/.test(guide)
+  chk(read("src/guide.md").includes('{% include "partials/guide/dispatcher.md" %}') && /^<h2 id="dispatcher">911 dispatcher<\/h2>\n/.test(guide) && /not training for the job and no qualification for it/.test(guide)
     && /\{% for t in dispatcher\.types %\}/.test(guide) && /\{\{ dispatcher\.calls \}\} calls/.test(guide), "the guide's section, with the abbreviations and counts from the data");
   const first = guide.split("\n\n")[1];
   chk((first.match(/[.?]( |$)/g) || []).length <= 3, "the guide's opening is one to three sentences, for the i box");

@@ -110,7 +110,10 @@ export function confirmModal({
 } = {}) {
   const el = ensureConfirmEl();
   el.querySelector("[data-title]").textContent = title;
-  el.querySelector("[data-message]").textContent = message;
+  /* A list of sentences is drawn as paragraphs, one blank line between. */
+  const msgEl = el.querySelector("[data-message]");
+  msgEl.textContent = Array.isArray(message) ? message.join("\n\n") : message;
+  msgEl.toggleAttribute("data-paragraphs", Array.isArray(message));
   const okBtn = el.querySelector("[data-ok]");
   const cancelBtn = el.querySelector("[data-cancel]");
   okBtn.textContent = confirmLabel;

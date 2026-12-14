@@ -58,7 +58,7 @@ export function runCoaching(run, profile, { now, layout, unit = "wpm", runKeys =
     if (rows.length) {
       const top = rows[0];
       const w = W.runKey({ keys: rows.slice(0, RUN_KEYS_NAMED).map((r) => r.k), missed: Number(top.missed), presses: Number(top.n), k: top.k });
-      items.push({ id: "key", name: w.name, strong: w.strong, rest: w.rest, tip: w.tip, go: { label: w.go, href: at("drill=you-keys") } });
+      items.push({ id: "key", name: w.name, strong: w.strong, rest: w.rest, tip: w.tip, go: { label: w.go, href: at(`drill=you-keys&keys=${encodeURIComponent(rows.slice(0, RUN_KEYS_NAMED).map((r) => r.k).join(""))}`) } });
     }
   }
 

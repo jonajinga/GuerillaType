@@ -211,7 +211,7 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
     </section>
     {%- endif %}
     {#- The source, at the foot, in quiet type: one line and the i button. -#}
-    <p class="book-details__credit">{{ sourceLine | trim | safe }}{% if sourceRights | trim %} <a class="info-btn info-btn--hang" href="/guide/library/#authors-and-sources" data-opens="book-source-about" aria-haspopup="dialog" aria-label="About where this text comes from">{% inlineSvg "info" %}</a>{% endif %}</p>
+    <p class="book-details__credit">{{ sourceLine | trim | safe }}{% if sourceRights | trim %} <a class="info-btn info-btn--hang" href="/guide/authors-and-sources/" data-opens="book-source-about" aria-haspopup="dialog" aria-label="About where this text comes from">{% inlineSvg "info" %}</a>{% endif %}</p>
     <ul class="glist__rows book-details__actions">
       {# Wired by src/assets/js/share/share.js, which binds every
          button[data-share] on every page. Data only here. #}

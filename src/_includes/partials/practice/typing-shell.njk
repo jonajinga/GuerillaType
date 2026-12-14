@@ -1270,7 +1270,10 @@
           /* Today's is by the reader's own date (engine/quotes.js,
              localDayNumber and quoteOfDay). */
           var dn = new Date(), dh = Math.imul(Math.round(Date.UTC(dn.getFullYear(), dn.getMonth(), dn.getDate()) / 86400000) ^ 0x9e3779b9, 0x85ebca6b); dh = Math.imul(dh ^ (dh >>> 13), 0xc2b2ae35); dh ^= dh >>> 16; dh = dh >>> 0;
-          var shard = qid ? shardOf(qid) : sel === "daily" ? dh % QS : window.__ttQuoteShard >= 0 ? window.__ttQuoteShard : Math.floor(Math.random() * QS);
+          /* An author's day (T6; engine/quotes.js, themedQuoteOf): the
+             Today page's quote, from the table early-data.njk wrote. */
+          var tq = (window.__gtDayQuotes || {})[Math.round(Date.UTC(dn.getFullYear(), dn.getMonth(), dn.getDate()) / 86400000)];
+          var shard = qid ? shardOf(qid) : sel === "daily" ? (tq ? tq[0] : dh % QS) : window.__ttQuoteShard >= 0 ? window.__ttQuoteShard : Math.floor(Math.random() * QS);
           window.__ttWait = get("/data/quotes/" + shard + ".json").then(function (obj) {
             var it = null, norm = false, all = [], k;
             for (k in obj) if (Object.prototype.hasOwnProperty.call(obj, k)) all.push(obj[k]);
@@ -1285,7 +1288,7 @@
                 var bk = band(all[i]);
                 if ((want ? bk === want : bk !== "very-long") && !(sel === "daily" && all[i].nf)) pool.push(all[i]);
               }
-              if (sel === "daily") it = pool.length ? pool[Math.floor(dh / QS) % pool.length] : null;
+              if (sel === "daily") it = (tq && byId(all, tq[1])) || (pool.length ? pool[Math.floor(dh / QS) % pool.length] : null);
               else if (pool.length) {
                 /* A work first (engine/quotes.js, pickQuote in a file):
                    each quote weighed by 1 over its work's count of the

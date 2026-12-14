@@ -363,8 +363,8 @@ for (const width of [390, 1440]) {
 }
 
 // ══════════════════════════════════ B. the More menu, on the text's page
-const ITEMS_TYPED = ["Start over", "Edit", "Duplicate", "Move to folder", "Rename", "Export", "Remove"];
-const ACTIONS = { "Start over": "start-over", "Edit": "edit", "Duplicate": "duplicate", "Move to folder": "folder", "Rename": "rename", "Export": "export", "Remove": "remove" };
+const ITEMS_TYPED = ["Start over", "Edit", "Duplicate", "Move to folder", "Rename", "Export", "Send as a file", "Remove"];
+const ACTIONS = { "Start over": "start-over", "Edit": "edit", "Duplicate": "duplicate", "Move to folder": "folder", "Rename": "rename", "Export": "export", "Send as a file": "send", "Remove": "remove" };
 for (const width of [390, 1440]) {
   console.log(`\n## B. ${width} px: the More menu, on the text's page`);
   await page.setViewportSize({ width, height: 700 });
@@ -411,7 +411,7 @@ for (const width of [390, 1440]) {
     "B. it sits inside the page, whole", JSON.stringify(open.rect) + ` in ${open.vw}x${open.vh}`);
   chk(open.corners.every(Boolean), "B. nothing clips or covers it: each corner is the menu's own", JSON.stringify(open.corners));
   chk(open.docSw <= open.vw + 0.5, "B. …and the page does not scroll sideways for it");
-  eq(open.labels.join("|"), ITEMS_TYPED.join("|"), "B. the rows are Start over, Edit, Duplicate, Move to folder, Rename, Export and Remove, in that order (the word test is a row of Ways to type, release 491)");
+  eq(open.labels.join("|"), ITEMS_TYPED.join("|"), "B. the rows are Start over, Edit, Duplicate, Move to folder, Rename, Export, Send as a file and Remove, in that order (the word test is a row of Ways to type, release 491)");
   chk(Object.entries(ACTIONS).every(([label, a]) => open.actions[a] === "BUTTON"), "B. each keeps the data-action it has always had", JSON.stringify(open.actions));
   chk(!open.actions["pin"] && !open.actions["chapters"] && !open.actions["segments"] && !open.actions["chapter-start"] && !open.actions["chapter-resume"], "B. Save as lesson is a switch on the page, the pickers are the contents, and a text has one place", JSON.stringify(open.actions));
   chk(open.focus === "Start over", "B. focus is on the first row", String(open.focus));

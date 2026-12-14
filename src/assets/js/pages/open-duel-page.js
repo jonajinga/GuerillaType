@@ -227,11 +227,11 @@ function waitingRows(duels) {
 }
 
 /* Today's duel (release 418; D7): one row above Waiting for you. Not
-   chosen yet nobody can be: "Nobody has typed today's text yet"; chosen
+   chosen yet nobody can be: "No one else has typed today's text yet"; chosen
    and not typed: the opponent's codename and speed, with Type; typed: the
    two speeds. It is asked for only when the page is signed in. */
 export function dailyText(d) {
-  if (!d || d.none) return "Nobody has typed today's text yet";
+  if (!d || d.none) return "No one else has typed today's text yet";
   const them = d.opponent && d.opponent.handle;
   if (d.typed) {
     const mineTxt = d.me ? `You ${speed(d.me.wpm)}` : "You typed it";

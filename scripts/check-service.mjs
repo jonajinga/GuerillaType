@@ -16,7 +16,8 @@
         types at the service).
      B. The weeks: Monday 00:00 UTC, the boards' own weeks (ranked.js),
         across years; this week, last week and all time from a profile;
-        the season a week belongs to.
+        the season a week belongs to; the UTC day (Today's board), its
+        key and its end, apart from the weeks' keys.
      C. The milestones: 20 coins for every 3,600 points in a week, up to
         100 a week; the card's line; the coin ledger (depot.js) pays them
         once, with or without an account; sync adds a week's points up
@@ -34,9 +35,12 @@
         last week, all time, the last run in plain words, the next
         milestone and its bar. Nothing cut off, no sideways scroll.
      G. Accounts on: the board page against a stand-in service. Signed
-        out one request with no cookie, the table, the windows and the
-        address, an older service's one line, your week from the
-        profile. No sideways scroll at 390 px, nothing cut off.
+        out one request with no cookie, the table with its caption, the
+        four windows (Today first, each label on one line at 390 px) and
+        the address, an older service's one line and one for a service
+        that does not know Today, your card (last run, week, place) from
+        the profile. No sideways scroll at 390 and 1440 px, nothing cut
+        off.
    Loose ends (release 317):
      H. Node: the dispatcher's typing time reaches Stats' totals (lifetime,
         the day, the hour) once, makes no run and no streak day, and sync
@@ -64,9 +68,11 @@ import {
   ACC_FLOOR, MILESTONE_POINTS, MILESTONE_COINS, WEEK_COIN_CAP, MILESTONES_A_WEEK,
   pointsOf, pointsText, breakdownText, weekOf, weekStart, shiftWeek, seasonOfWeek, milestonesOf, weekCoins, nextMilestone,
   milestoneLine, isServiceId, serviceIdsEarned, totalsOf, addTo, cleanPost, postPoints, serviceIdEnd,
+  dayOf, isDayKey, dayEnd, isWeekKey, weeksOf, SERVICE_WINDOWS, SERVICE_WINDOW_NAMES,
 } from "../src/assets/js/engine/service.js";
 import { serviceText, headLine, weekLine, sentences } from "../src/assets/js/util/service-line.js";
 import { GAP_CAP_MS, PIECE_MS, EVEN_KEYS, activeClock, readLog, activeMsOfLog } from "../src/assets/js/engine/active-time.js";
+import { leftShort } from "../src/assets/js/lb/reset-text.js";
 import { periodOf } from "../src/assets/js/engine/ranked.js";
 import { FLAG_WPM } from "../src/assets/js/engine/limits.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
@@ -159,6 +165,17 @@ console.log("\n## B. The weeks");
   chk(tot.last.pts === 599 && tot.all.pts === 779 && tot.all.ms === 780_000, "last week and all time", JSON.stringify([tot.last, tot.all]));
   chk(p.serviceLast && p.serviceLast.points === 120 && p.serviceLast.why === null, "the last run's breakdown is kept, and a piece leaves it be");
   chk(totalsOf(p, now + 14 * DAY).week.pts === 0, "a new week starts from nothing");
+  /* The day (Today's board): the UTC date, and the next 00:00 UTC. */
+  const late = Date.UTC(2026, 11, 13, 23, 59, 59, 999);
+  chk(dayOf(late) === "2026-12-13" && dayOf(late + 1) === "2026-12-14", "a day is its UTC date and ends at 00:00 UTC", `${dayOf(late)} ${dayOf(late + 1)}`);
+  chk(dayEnd("2026-12-13") === Date.UTC(2026, 11, 14) && dayEnd("2026-12-31") === Date.UTC(2027, 0, 1) && dayEnd("2028-02-28") === Date.UTC(2028, 1, 29), "a day ends at the next 00:00 UTC, across months, years and a leap day");
+  chk(isDayKey("2026-12-13") && !isDayKey("2026-02-30") && !isDayKey("2026-W50") && !isDayKey("2026-Q4") && !isDayKey("all") && !isDayKey("") && dayEnd("2026-W50") === null, "a day key is a real date, and never a week, a season or all time");
+  chk(!isWeekKey("2026-12-13") && !isWeekKey("2026-Q4") && !isDayKey(weekOf(now)) && !isDayKey(seasonOfWeek(weekOf(now))), "and a week's key is never a day's");
+  chk(same(Object.keys(weeksOf({ service: { "2026-12-13": { pts: 5 }, [weekOf(now)]: { pts: 7 } } })), [weekOf(now)]), "the profile keeps weeks only: a day key in it is ignored");
+  chk(same(SERVICE_WINDOWS, ["day", "week", "last", "all"]) && SERVICE_WINDOW_NAMES.day === "Today" && SERVICE_WINDOW_NAMES.week === "This week", "the board's windows: Today first, then this week, last week and all time");
+  let dayBad = 0;
+  for (let d = -400; d < 800; d++) { const ms = Date.UTC(2026, 0, 1) + d * DAY + 7 * 3600_000; const k = dayOf(ms); if (!isDayKey(k) || dayEnd(k) !== Date.parse(`${k}T00:00:00Z`) + DAY || dayEnd(k) <= ms || dayEnd(k) - ms > DAY) dayBad++; }
+  chk(dayBad === 0, "every day of three years has a key, and ends within a day", String(dayBad));
 }
 
 /* ================================================================ C */
@@ -294,7 +311,7 @@ if (!built) {
   const text = (h) => h.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/&#39;|&rsquo;|&#8217;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
   const guide = site(GUIDE_ALL_FILE), stats = site("stats/index.html"), privacy = site("privacy/index.html"), changes = site("changelog/index.html");
   chk(/id="?service"?/.test(stats) && /id="?service-tiles"?/.test(stats) && /data-svc="?week"?/.test(stats), "Stats has its Service section");
-  chk(/<h3[^>]*id="?service"?/.test(guide) && text(guide).includes("One point for each second you type."), "the guide has its Service section");
+  chk(/<h2[^>]*id="?service"?/.test(guide) && text(guide).includes("One point for each second you type."), "the guide has its Service section");
   chk(text(guide).includes(`Every ${MILESTONE_POINTS.toLocaleString("en-US")} service points in a week`) && text(guide).includes(`up to ${WEEK_COIN_CAP} coins a week`), "the guide's numbers are the engine's");
   chk(text(changes).includes("Service, the effort board"), "What's new has the release");
   /* The minifier may write the tag's attributes in any order, unquoted. */
@@ -310,8 +327,14 @@ if (!built) {
     chk(!!board, "the Service board page is built");
     const t = text(board);
     chk(t.includes(`No points for a run under ${ACC_FLOOR}% accuracy.`) && t.includes(`Every ${MILESTONE_POINTS.toLocaleString("en-US")} service points in a week earn ${MILESTONE_COINS} GuerillaCoin, up to ${WEEK_COIN_CAP} a week.`), "its rules carry the engine's numbers");
-    chk(/<table[^>]*id="?svc-table"?/.test(board) && /<th\b[^>]*\bscope="?col"?[^>]*>Service points</.test(board), "the board is a true table");
+    chk(/<table[^>]*id="?svc-table"?/.test(board) && /<th\b[^>]*\bscope="?col"?[^>]*>(?:<span\b[\s\S]*?<\/span>)?Service points</.test(board), "the board is a true table");
+    chk(/<caption[^>]*id="?svc-caption"?/.test(board), "with a caption the page fills in");
     chk(/aria-pressed="?true"?[^>]*>This week</.test(board) || /data-win="?week"?[^>]*aria-pressed="?true"?/.test(board), "it opens on this week");
+    const wins = [...board.matchAll(/<button\b[^>]*\bdata-win="?(\w+)"?[^>]*>([^<]*)</g)].map((m) => `${m[1]}:${m[2]}`);
+    chk(same(wins, ["day:Today", "week:This week", "last:Last week", "all:All time"]), "its period control has four buttons, Today first", JSON.stringify(wins));
+    chk(t.includes("How points are counted") && t.includes("Weeks start on Monday at 00:00 UTC, and days at 00:00 UTC."), "its rules say how points are counted, and when a day starts");
+    chk(t.includes("Points for time spent typing with care, from any kind of typing. It measures effort, not skill, so it is apart from your rank and level."), "it says in a line what the board measures");
+    chk(/<h2[^>]*id="?svc-mine-h"?[^>]*>Your last run</.test(board) && /id="?svc-last"?/.test(board) && /id="?svc-place"?/.test(board) && /data-svc-next/.test(board), "its card is Your last run, with the breakdown, the place and the next milestone");
     chk(/href="?\/leaderboards\/service\/"?/.test(guide), "the guide links to the board");
     chk(text(privacy).includes("Service. Your service points are counted in your browser") && text(privacy).includes("while that switch is off, the Service board leaves you out"), "the privacy page says what is kept and how to stay off the board");
     chk(/name: "Service", href: "\/leaderboards\/service\/"/.test(read("src/assets/js/lb/picker.js")), "the leaderboards page's first choice opens Service");
@@ -425,6 +448,9 @@ if (B && built) {
     const cors = { "access-control-allow-origin": new URL(B).origin, "access-control-allow-credentials": "true", "access-control-allow-headers": "Content-Type", "access-control-allow-methods": "GET,POST,PUT,DELETE" };
     const HANDLES = ["BraveFinch", "CalmHeron", "SwiftWren", "KeenLynx", "BoldMarten", "QuietOtter", "GentleMoth", "BrightEel"];
     const ENTRIES = HANDLES.map((handle, i) => ({ rank: i + 1, handle, points: 30_000 - i * 3_100, ms: (30_000 - i * 3_000) * 1000 + 37_000, public: false, pic: null }));
+    const NOW_ISO = new Date(now).toISOString();
+    const dayEndMs = dayEnd(dayOf(now)), weekEndMs = weekStart(wk) + 7 * DAY;
+    const DAY_ENTRIES = ENTRIES.slice(0, 3);
     async function open({ width = 390, mode = "ok", path = "/leaderboards/service/" } = {}) {
       const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, serviceWorkers: "block", deviceScaleFactor: SHOTS ? 2 : 1 });
       const asked = [];
@@ -438,7 +464,14 @@ if (B && built) {
         if (u.pathname === "/service") {
           if (mode === "old") return r.fulfill({ status: 404, contentType: "application/json", headers: cors, body: '{"error":"not_found"}' });
           const win = u.searchParams.get("window");
-          return ok({ board: "service", window: win, period: win === "all" ? "all" : win === "last" ? last : wk, entries: win === "last" ? [] : ENTRIES, total: win === "last" ? 0 : ENTRIES.length, now: new Date(now).toISOString(), version: 1 });
+          /* A service from before Today: it answers 400 for the day. */
+          if (mode === "nodays" && win === "day") return r.fulfill({ status: 400, contentType: "application/json", headers: cors, body: '{"error":"bad_window","message":"Service shows this week, last week or all time."}' });
+          const body = { board: "service", window: win, period: win === "all" ? "all" : win === "last" ? last : win === "day" ? dayOf(now) : wk, entries: win === "last" ? [] : win === "day" ? DAY_ENTRIES : ENTRIES, total: win === "last" ? 0 : win === "day" ? DAY_ENTRIES.length : ENTRIES.length, now: NOW_ISO, version: 1 };
+          if (win === "day") body.resetsAt = new Date(dayEndMs).toISOString();
+          if (win === "week") body.resetsAt = new Date(weekEndMs).toISOString();
+          /* A signed-in answer for the day, with your row and your day. */
+          if (mode === "mine" && win === "day") { body.me = { rank: 3, points: 640, ms: 700_000 }; body.mine = { points: 640, ms: 700_000, runs: 4, milestones: null }; body.total = 41; }
+          return ok(body);
         }
         return r.fulfill({ status: 404, contentType: "application/json", headers: cors, body: '{"error":"not_found"}' });
       });
@@ -448,14 +481,24 @@ if (B && built) {
     const state = (p) => p.evaluate(() => {
       const $ = (id) => document.getElementById(id);
       return {
-        big: $("svc-big").textContent, place: $("svc-place").textContent, last: $("svc-last").textContent,
+        big: $("svc-big").textContent, place: $("svc-place").textContent,
+        last: [...$("svc-last").querySelectorAll("dt, dd")].map((e) => e.textContent.trim()).join(" ") || $("svc-last").textContent.trim(),
+        caption: $("svc-caption").textContent.trim(), captionVisible: $("svc-caption").getClientRects().length > 0, captionAlign: getComputedStyle($("svc-caption")).textAlign,
+        headingHidden: !!$("svc-heading").closest(".visually-hidden") || $("svc-heading").classList.contains("visually-hidden"),
+        windows: [...document.querySelectorAll("#svc-win [data-win]")].map((b) => b.dataset.win + ":" + b.textContent.trim()).join(","),
         next: $("svc-next").querySelector("[data-svc-next]").textContent, heading: $("svc-heading").textContent,
         status: $("svc-status").hidden ? "" : $("svc-status").textContent, board: !$("svc-board").hidden,
         rows: [...document.querySelectorAll("#svc-rows tr")].map((tr) => [...tr.querySelectorAll("td")].map((td) => td.textContent.replace(/\s+/g, " ").trim()).join(" | ")),
+        tableName: ($("svc-table").querySelector("caption") || {}).id, boardLabel: $("svc-board").getAttribute("aria-labelledby"),
         empty: $("svc-empty").hidden ? "" : $("svc-empty").textContent,
         pressed: [...document.querySelectorAll("#svc-win [aria-pressed=true]")].map((b) => b.dataset.win).join(","),
         wide: document.documentElement.scrollWidth - innerWidth, search: location.search,
       };
+    });
+    const wait = (p, f) => p.waitForFunction(f, null, { timeout: 5000 }).catch(() => {});
+    const geo = (p) => p.evaluate(() => {
+      const r = (sel) => { const e = document.querySelector(sel); const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, r: b.right, b: b.bottom }; };
+      return { head: r(".svc__head"), mine: r("#svc-mine"), board: r("#svc-board"), rules: r(".svc__rulescard") };
     });
     for (const width of [390, 1440]) {
       const { ctx, p, asked } = await open({ width });
@@ -463,22 +506,49 @@ if (B && built) {
       await sleep(200);
       const s = await state(p);
       if (width === 390) {
-        chk(s.big === "5,400 service points" && s.last === "Your last run: +27 time typing, −1 accuracy at 99%" && s.next.startsWith("1,800 points to +20 coins"), "your week from the profile, signed out too", JSON.stringify([s.big, s.last, s.next]));
-        chk(s.place === "Signed in, your points go on the board too.", "signed out, one line says what an account adds", s.place);
-        chk(s.board && s.heading === "This week, 8 typists" && s.pressed === "week", "the board opens on this week", JSON.stringify([s.heading, s.pressed]));
+        chk(s.big === "+26" && s.last === "time typing +27 accuracy, 99% \u22121" && s.next.startsWith("1,800 points to +20 coins"), "your card from the profile, signed out too: the last run's points, and its two rows", JSON.stringify([s.big, s.last, s.next]));
+        chk(s.place === "This week: 5,400 service points. Signed in, your points go on the board too.", "signed out, the week's points, and one line says what an account adds", s.place);
+        chk(s.board && s.heading === "This week" && s.headingHidden && s.boardLabel === "svc-heading" && s.pressed === "week", "the board opens on this week, its heading kept for a screen reader", JSON.stringify([s.heading, s.headingHidden, s.pressed]));
+        chk(s.windows === "day:Today,week:This week,last:Last week,all:All time", "four periods, Today first", s.windows);
+        chk(s.caption === `This week \u00b7 resets Monday 00:00 UTC, in ${leftShort(weekEndMs - now)} \u00b7 8 typists`, "the caption names the window, when it resets, and the typists", s.caption);
+        chk(s.captionVisible && s.captionAlign === "left" && s.tableName === "svc-caption", "and it is seen, left aligned, the table's own caption", JSON.stringify([s.captionVisible, s.captionAlign]));
         chk(s.rows.length === 8 && /^1st \| .*BraveFinch.* \| 30,000 \| 8 h 20 min$/.test(s.rows[0]), "a row: the place, the handle, the points and the time typed", s.rows[0]);
         chk(asked.length === 1 && asked[0].path === "/service?window=week" && !asked[0].cookie, "one request, with no cookie", JSON.stringify(asked));
+        const one = await p.evaluate(() => [...document.querySelectorAll("#svc-win .seg__opt")].map((b) => {
+          const rg = document.createRange(); rg.selectNodeContents(b);
+          return { t: b.textContent.trim(), lines: rg.getClientRects().length, fits: b.scrollWidth <= b.clientWidth + 1, over: document.getElementById("svc-win").scrollWidth - document.getElementById("svc-win").clientWidth };
+        }));
+        chk(one.length === 4 && one.every((o) => o.lines === 1 && o.fits && o.over <= 0), "each of the four period labels is on one line at 390 px, none cut off", JSON.stringify(one));
+        const g = await geo(p);
+        chk(g.head.y < g.mine.y && g.mine.y < g.board.y && g.board.y < g.rules.y, "one column: the period, your card, the board, the rules, in that order", JSON.stringify([g.head.y, g.mine.y, g.board.y, g.rules.y]));
+        asked.length = 0;
+        await p.click('#svc-win [data-win="day"]');
+        await wait(p, () => document.getElementById("svc-caption").textContent.startsWith("Today"));
+        await sleep(200);
+        const d = await state(p);
+        chk(asked.length === 1 && asked[0].path === "/service?window=day" && !asked[0].cookie && d.search === "?window=day" && d.pressed === "day", "Today asks for the day, and the address says so", JSON.stringify([asked, d.search]));
+        chk(d.caption === `Today \u00b7 resets 00:00 UTC, in ${leftShort(dayEndMs - now)} \u00b7 3 typists` && d.heading === "Today" && d.rows.length === 3, "its caption says when the day resets, and its rows are the day's", JSON.stringify([d.caption, d.rows.length]));
+        chk(d.place === "This week: 5,400 service points. Signed in, your points go on the board too.", "signed out, the card says nothing of the day", d.place);
         asked.length = 0;
         await p.click('#svc-win [data-win="last"]');
-        await p.waitForFunction(() => document.getElementById("svc-heading").textContent.startsWith("Last week"), null, { timeout: 5000 }).catch(() => {});
+        await wait(p, () => document.getElementById("svc-caption").textContent.startsWith("Last week"));
         await sleep(200);
         const l = await state(p);
         chk(asked.length === 1 && asked[0].path === "/service?window=last" && l.search === "?window=last" && l.pressed === "last", "Last week asks for it, and the address says so", JSON.stringify([asked, l.search]));
-        chk(l.rows.length === 0 && l.empty === "Nobody was on last week's board.", "an empty week says so", l.empty);
+        chk(l.rows.length === 0 && l.empty === "Nobody was on last week's board." && l.caption === "Last week", "an empty week says so, and its caption is its name", JSON.stringify([l.empty, l.caption]));
         await p.click('#svc-win [data-win="all"]');
-        await p.waitForFunction(() => document.getElementById("svc-heading").textContent.startsWith("All time,") && document.querySelectorAll("#svc-rows tr").length > 0, null, { timeout: 5000 }).catch(() => {});
+        await wait(p, () => document.getElementById("svc-caption").textContent.startsWith("All time") && document.querySelectorAll("#svc-rows tr").length > 0);
         const a = await state(p);
-        chk(a.rows.length === 8 && a.search === "?window=all" && a.heading === "All time, 8 typists", "All time asks for it, and the address says so", JSON.stringify([a.rows.length, a.search, a.heading]));
+        chk(a.rows.length === 8 && a.search === "?window=all" && a.caption === "All time \u00b7 8 typists" && a.heading === "All time", "All time asks for it, and the address says so", JSON.stringify([a.rows.length, a.search, a.caption]));
+        await p.click('#svc-win [data-win="week"]');
+        await wait(p, () => document.getElementById("svc-caption").textContent.startsWith("This week"));
+        chk((await state(p)).search === "", "This week is the default: no parameter in the address");
+        await p.goto(`${B}/leaderboards/service/?window=day`, { waitUntil: "load" });
+        await p.waitForSelector("#svc-board:not([hidden])", { timeout: 10000 }).catch(() => {});
+        chk((await state(p)).pressed === "day", "an address with ?window=day opens on Today");
+      } else {
+        const g = await geo(p);
+        chk(g.mine.x > g.board.r && g.rules.x > g.board.r && Math.abs(g.mine.w - 380) <= 2 && Math.abs(g.rules.w - 380) <= 2 && g.mine.y < g.rules.y, "two columns at 1440 px: the board on the left, your card and the rules on the right, 380 px wide", JSON.stringify(g));
       }
       chk(s.wide <= 0, `no sideways scroll at ${width} px`, String(s.wide));
       const c = await cut(p, "#svc");
@@ -492,10 +562,53 @@ if (B && built) {
       await ctx.close();
     }
     {
+      /* A signed-in answer for the day: your row marked, and your day in the card. */
+      const { ctx, p } = await open({ mode: "mine", path: "/leaderboards/service/?window=day" });
+      await p.waitForSelector("#svc-board:not([hidden])", { timeout: 10000 }).catch(() => {});
+      await sleep(200);
+      const s = await state(p);
+      chk(s.place.startsWith("Today: 640 service points, 3rd of 41. This week: 5,400 service points."), "with your day from the service, the card's first sentence is Today's", s.place);
+      const me = await p.evaluate(() => { const tr = document.querySelector("#svc-rows tr.is-me"); return tr ? { n: document.querySelectorAll("#svc-rows tr.is-me").length, cur: tr.getAttribute("aria-current"), who: tr.querySelector("td.lb__who").textContent.trim(), you: !!tr.querySelector(".lb__who .lb__you") } : null; });
+      chk(me && me.n === 1 && me.cur === "true" && me.you && /\(you\)$/.test(me.who) && me.who.startsWith("SwiftWren"), "your row is marked: is-me, aria-current, and (you) after your name", JSON.stringify(me));
+      await ctx.close();
+    }
+    {
+      /* The card is dark in both themes, and its quieter text reads (4.5 to 1). */
+      for (const scheme of ["light", "dark"]) {
+        const { ctx, p } = await open({ width: 1440 });
+        await p.emulateMedia({ colorScheme: scheme });
+        await p.waitForSelector("#svc-board:not([hidden])", { timeout: 10000 }).catch(() => {});
+        const k = await p.evaluate(() => {
+          const px = (c) => { const cv = document.createElement("canvas"); cv.width = cv.height = 1; const x = cv.getContext("2d"); x.fillStyle = "#000"; x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+          const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+          const ratio = (a, b) => { const [x, y] = [lum(px(a)), lum(px(b))].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+          const card = getComputedStyle(document.getElementById("svc-mine")), page = getComputedStyle(document.body);
+          const soft = getComputedStyle(document.getElementById("svc-place")).color, big = getComputedStyle(document.getElementById("svc-big")).color, label = getComputedStyle(document.getElementById("svc-mine-h")).color;
+          return { soft: ratio(soft, card.backgroundColor), big: ratio(big, card.backgroundColor), label: ratio(label, card.backgroundColor), ink: lum(px(card.backgroundColor)) < lum(px(page.backgroundColor)) };
+        });
+        chk(k.soft >= 4.5 && k.big >= 4.5 && k.label >= 4.5, `your card reads in the ${scheme} theme (4.5 to 1)`, JSON.stringify(k));
+        chk(k.ink === (scheme === "light"), `and it is the other way round from the page in the ${scheme} theme`, JSON.stringify(k));
+        await ctx.close();
+      }
+    }
+    {
       const { ctx, p } = await open({ mode: "old" });
       await p.waitForFunction(() => !document.getElementById("svc-status").hidden && !/Loading/.test(document.getElementById("svc-status").textContent), null, { timeout: 10000 }).catch(() => {});
       const s = await state(p);
-      chk(!s.board && s.status === "The Service board is not open yet. Your points are kept, and go on it when it opens." && s.big === "5,400 service points", "an older service: one line, and your week still shows", JSON.stringify([s.status, s.board]));
+      chk(!s.board && s.status === "The Service board is not open yet. Your points are kept, and go on it when it opens." && s.big === "+26", "an older service: one line, and your card still shows", JSON.stringify([s.status, s.board]));
+      await ctx.close();
+    }
+    {
+      /* A service from before Today answers 400 for the day: one line, the week still works. */
+      const { ctx, p } = await open({ mode: "nodays" });
+      await p.waitForSelector("#svc-board:not([hidden])", { timeout: 10000 }).catch(() => {});
+      await p.click('#svc-win [data-win="day"]');
+      await p.waitForFunction(() => !document.getElementById("svc-status").hidden && !/Loading/.test(document.getElementById("svc-status").textContent), null, { timeout: 10000 }).catch(() => {});
+      const s = await state(p);
+      chk(!s.board && s.status === "Today's board is not open yet. Your points are kept." && s.pressed === "day", "a service that does not know Today: one line", JSON.stringify([s.status, s.board]));
+      await p.click('#svc-win [data-win="week"]');
+      await p.waitForSelector("#svc-board:not([hidden])", { timeout: 10000 }).catch(() => {});
+      chk((await state(p)).rows.length === 8, "and the week still shows");
       await ctx.close();
     }
   }

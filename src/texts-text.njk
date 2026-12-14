@@ -20,7 +20,7 @@
     row. -#}
 <header class="page-title ap-title tp-head">
   <a class="page-title__back" href="/texts/">{% inlineSvg "chevron-left" %}<span>Your texts</span></a>
-  <h1 class="page-title__heading" id="tp-title">Your text</h1>
+  <h1 class="page-title__heading" id="tp-title" dir="auto">Your text</h1>
   <div class="page-title__actions tp-more" id="tp-more-wrap" hidden>
     <button type="button" class="btn btn--icon" id="tp-more" aria-expanded="false" aria-controls="tp-menu" aria-label="More" data-tip="More">{% inlineSvg "ellipsis" %}</button>
     <div class="more-menu" id="tp-menu" role="group" aria-label="More" hidden></div>
@@ -100,7 +100,8 @@
       <p class="tp-contents__more" id="tp-more-rows" hidden><button type="button" class="btn" id="tp-show-more">Show 60 more</button></p>
     </section>
 
-    {#- Ways to type (release 491): a passage, Hard words and the word test,
+    {#- Ways to type (release 491): a passage, Hard words, Dictation (release
+        502; not for code) and the word test,
         in the grouped list Save as lesson uses, and How much at a time, the
         text's one setting. Each row is one link or one button with its
         line under it; the script fills the lines, the links and the
@@ -110,15 +111,19 @@
       <h2 class="tp-contents__title" id="tp-ways-title">Ways to type</h2>
       <ul class="glist__rows tp-ways__rows">
         <li><a class="glist__row" id="tp-way-passage" href="/texts/" aria-describedby="tp-way-passage-sub">
-          <span class="glist__label">A passage<span class="glist__sub" id="tp-way-passage-sub">One minute from a place you have not typed. Your place stays.</span></span>
+          <span class="glist__label">A passage<span class="glist__sub" id="tp-way-passage-sub">One minute of untyped text. Your place stays.</span></span>
           <span class="glist__chevron">{% inlineSvg "chevron-right" %}</span>
         </a></li>
         <li><a class="glist__row" id="tp-way-hard" href="/texts/" aria-describedby="tp-way-hard-sub">
-          <span class="glist__label">Hard words<span class="glist__sub" id="tp-way-hard-sub">Miss a few words in this text and they are listed here.</span></span>
+          <span class="glist__label">Hard words<span class="glist__sub" id="tp-way-hard-sub">Miss a few words and they are listed here.</span></span>
+          <span class="glist__chevron">{% inlineSvg "chevron-right" %}</span>
+        </a></li>
+        <li><a class="glist__row" id="tp-way-dictation" href="/dictation/" aria-describedby="tp-way-dictation-sub">
+          <span class="glist__label">Dictation<span class="glist__sub" id="tp-way-dictation-sub">Hear it, then type it.</span></span>
           <span class="glist__chevron">{% inlineSvg "chevron-right" %}</span>
         </a></li>
         <li><button type="button" class="glist__row" id="tp-way-words" data-action="play" aria-expanded="false" aria-controls="tp-play" aria-describedby="tp-way-words-sub">
-          <span class="glist__label">Word test<span class="glist__sub" id="tp-way-words-sub">Words from this text, drawn as a list you set up.</span></span>
+          <span class="glist__label">Word test<span class="glist__sub" id="tp-way-words-sub">Words from this text as a list you set up.</span></span>
         </button></li>
       </ul>
       <div class="tp-panel" id="tp-play" hidden></div>

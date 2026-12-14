@@ -477,7 +477,7 @@ function start(root, opts, scope) {
     pickWant();
     const note = newForm.querySelector("[data-new-note]");
     note.textContent = !items.length ? "You have nothing to list yet. The Shop sells gear and things for your room for the coins your missions earn."
-      : !first ? "What you own arrived in the last day. It can be listed 24 hours after it arrived." : "";
+      : "";
     newForm.querySelector('button[type="submit"]').disabled = !first;
     open(newSheet);
     (first ? sel : newSheet.querySelector(".dialog__close")).focus();

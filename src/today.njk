@@ -52,6 +52,24 @@ permalink: "/today/"
         written by the script from the open profile. -#}
     <p class="today-page__count" id="today-count" hidden></p>
   </div>
+  {#- A themed day (T6; src/_data/dailyPicks.js): an author's day, where
+      every slot that author can fill is theirs. One line says whose
+      day it is, "A day of Abraham Lincoln"; its tooltip, which a screen
+      reader hears with it, names the picks: "The quote, the prose, and
+      the speech are by Abraham Lincoln." It is the reason for the day's picks, as a row's
+      reason is for its pick, so it is content. Its room is kept on every
+      day, so a themed day moves nothing. -#}
+  <p class="today-page__theme" id="today-theme" data-calm-content></p>
+  {#- The week (T4): a ring for each of the last seven days, filled by the
+      share of that day's set typed, which opens that day
+      (/today/?day=<date>). It stands under the heading, and under the
+      author's-day line when there is one, above the picks, at every
+      width (the owner, December 13, 2026: "the progress circles should
+      be near the top under the heading or so"). No streak and no number
+      to lose: a day missed costs nothing. The rings are one group, and
+      the arrow keys move among them, so they are one stop for the Tab
+      key. Its room is kept before the script draws it. -#}
+  <div class="today-week" id="today-week" role="group" aria-label="The last seven days" data-calm-grid hidden></div>
   {#- The one primary button (plans/todays-picks.md, "The page"): it opens
       the first pick not yet typed. The script gives it its address and
       shows it; its room is kept, so showing it moves nothing. With every
@@ -91,17 +109,12 @@ permalink: "/today/"
       </ul>
     </div>
   </div>
-  {#- Beside the list on a wide screen, under it on a phone (T4). How the
-      next pick opens, in the reading face, on a wide screen only: the
-      row cannot hold it. Then the week: a ring for each of the last
-      seven days, filled by the share of that day's set typed, which
-      opens that day (/today/?day=<date>). No streak and no number to
-      lose: a day missed costs nothing. The rings are one group, and the
-      arrow keys move among them, so they are one stop for the Tab key. -#}
+  {#- Beside the list on a wide screen (T4): how the next pick opens, in
+      the reading face. The row cannot hold it, and a phone has no
+      second column, so it shows on a wide screen only. -#}
   <blockquote class="today-open" id="today-open" data-calm-content hidden></blockquote>
-  <div class="today-week" id="today-week" role="group" aria-label="The last seven days" data-calm-grid hidden></div>
   </div>
-  {#- With everyone (T5), in the build with accounts only; the build
+  {#- With everyone (T5), under the day's picks, in the build with accounts only; the build
       without them has no such group and no sentence about it. Today's
       duel with its state (To type, Won, Lost, Tied, Nobody yet), the
       daily board with the person's place on it, and the hardest word

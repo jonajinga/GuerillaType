@@ -33,6 +33,12 @@
         carries a word of it or its title.
      H. 390 and 1440 px: nothing cut off or sideways, every control at
         least 44 px.
+     I. Dictation (release 505): a row after Hard words on the page of a
+        prose, verse and list text and none on a code text's; it opens
+        /dictation/#text-<id> with the text named in the Text row, with
+        a sentence for a text that is gone, removed or code, and Start
+        opens the run by the text's id; nothing cut or sideways at 390
+        and 1440. (What is spoken and typed is check-dictation's.)
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-text-ways.mjs
    (GT_ACCOUNTS=1 with the accounts build: the same, and nothing new is
@@ -211,12 +217,14 @@ await openText(p, B, ONE.id);
   chk(order.contentsThenWays && order.waysThenLesson, "A. Ways to type is under Contents and above Save as lesson");
   eq([order.h2, order.text], ["H2", "Ways to type"], "A. its heading");
   const rows = await p.evaluate(() => [...document.querySelectorAll("#tp-ways .tp-ways__rows:first-of-type > li > .glist__row")].map((r) => ({ tag: r.tagName, id: r.id, label: r.querySelector(".glist__label").firstChild.textContent.trim(), sub: r.querySelector(".glist__sub").textContent.trim(), href: r.getAttribute("href"), disabled: r.getAttribute("aria-disabled"), expanded: r.getAttribute("aria-expanded"), chevron: !!r.querySelector(".glist__chevron svg") && getComputedStyle(r.querySelector(".glist__chevron")).display !== "none" })));
-  eq(rows.map((r) => r.label), ["A passage", "Hard words", "Word test"], "A. three rows, in this order");
-  eq(rows[0].sub, "One minute from a place you have not typed. Your place stays.", "A. the passage's line");
+  eq(rows.map((r) => r.label), ["A passage", "Hard words", "Dictation", "Word test"], "A. four rows, in this order");
+  eq(rows[0].sub, "One minute of untyped text. Your place stays.", "A. the passage's line");
   chk(rows[0].tag === "A" && rows[0].href === "/practice/?mode=custom&custom=c_one&cm=p", "A. a passage is one link, whose address names the text by its id and nothing more", String(rows[0].href));
   chk(rows[1].tag === "A" && rows[1].href === null && rows[1].disabled === "true" && !rows[1].chevron, "A. Hard words, with no words missed, is not a link and has no chevron");
-  eq(rows[1].sub, "Miss a few words in this text and they are listed here.", "A. …and says what to do");
-  chk(rows[2].tag === "BUTTON" && rows[2].expanded === "false" && !!rows[2].sub, "A. the word test is one button, closed");
+  eq(rows[1].sub, "Miss a few words and they are listed here.", "A. …and says what to do");
+  chk(rows[2].tag === "A" && rows[2].href === "/dictation/#text-c_one" && rows[2].chevron, "A. Dictation is one link, to the dictation page, naming the text by its id after the #", String(rows[2].href));
+  eq(rows[2].sub, "Hear it, then type it.", "A. …and says what it is");
+  chk(rows[3].tag === "BUTTON" && rows[3].expanded === "false" && !!rows[3].sub, "A. the word test is one button, closed");
   const setting = await p.evaluate(() => ({
     group: document.querySelector("#tp-pace .glist__row").getAttribute("role"),
     name: document.getElementById("tp-pace-label").textContent.trim(),
@@ -234,7 +242,8 @@ await openText(p, B, ONE.id);
   /* What a screen reader is given. */
   const snap = await p.locator("#tp-ways").ariaSnapshot();
   chk(/heading "Ways to type" \[level=2\]/.test(snap), "A. to a screen reader: a heading, level 2", snap.split("\n")[0]);
-  chk(/link "A passage One minute from a place you have not typed\. Your place stays\."/.test(snap) || /link "A passage"/.test(snap), "A. …a link named A passage", snap);
+  chk(/link "A passage One minute of untyped text\. Your place stays\."/.test(snap) || /link "A passage"/.test(snap), "A. …a link named A passage", snap);
+  chk(/link "Dictation/.test(snap), "A. …a link named Dictation");
   chk(/button "Word test/.test(snap), "A. …a button named Word test");
   chk(/radiogroup "How much at a time"/.test(snap) && /radio "A page" \[checked\]/.test(snap) && /radio "A chapter"/.test(snap) && /radio "A part"/.test(snap), "A. …a radio group, How much at a time, with A page checked", snap);
   chk(!/link "Hard words/.test(snap), "A. …and Hard words is no link to it");
@@ -242,7 +251,9 @@ await openText(p, B, ONE.id);
   /* The keyboard. */
   await p.focus("#tp-way-passage");
   await p.keyboard.press("Tab");
-  eq(await p.evaluate(() => document.activeElement.id), "tp-way-words", "A. Tab goes from the passage over Hard words (not a link) to the word test");
+  eq(await p.evaluate(() => document.activeElement.id), "tp-way-dictation", "A. Tab goes from the passage over Hard words (not a link) to Dictation");
+  await p.keyboard.press("Tab");
+  eq(await p.evaluate(() => document.activeElement.id), "tp-way-words", "A. …and on to the word test");
   await p.keyboard.press("Tab");
   eq(await p.evaluate(() => [document.activeElement.name, document.activeElement.value]), ["tp-pace", "page"], "A. Tab goes on to the chosen choice of How much at a time");
   await p.keyboard.press("ArrowRight");
@@ -758,6 +769,67 @@ for (const width of want("H") ? [390, 1440] : []) {
   eq(await sideways(p), 0, `H. ${width}: the page does not scroll sideways`);
   const one = await p.evaluate(() => [...document.querySelectorAll("#tp-ways .glist__row")].map((r) => Math.round(r.getBoundingClientRect().height)));
   chk(one.every((h) => h >= 44), `H. ${width}: every row is at least 44 px tall`, one.join(","));
+  await ctx.close();
+}
+
+// ══ I: Dictation (release 505) ═══════════════════════════════════
+for (const width of want("I") ? [1440, 390] : []) {
+  console.log(`\n## I. Dictation, the row and the page it opens, ${width} px`);
+  ({ ctx, p } = await open(width));
+  const PROSE = { id: "c_prose", title: "Quokka Prose", chapters: [{ title: "Meridian Prelude", paragraphs: paras("Solo", 6) }] };
+  const VERSE = { id: "c_verse", kind: "verse", title: "A Verse of Marmot", chapters: [{ title: "Full text", paragraphs: ["Marmot one\n  Marmot two", "Marmot three\nMarmot four"] }] };
+  const LIST = { id: "c_list", kind: "list", title: "Yarrow List", chapters: [{ title: "Full text", paragraphs: ["yarrow one", "yarrow two", "yarrow three"] }] };
+  const CODE = { id: "c_code", kind: "code", title: "Marmot Code", chapters: [{ title: "Full text", paragraphs: ["let marmot = 1;\nlet yarrow = 2;"] }] };
+  const LONGT = { id: "c_longt", title: "Supercalifragilisticexpialidocious".repeat(2) + " Quokka Title", chapters: [{ title: "Full text", paragraphs: paras("Long", 4) }] };
+  await seedTexts(p, [PROSE, VERSE, LIST, CODE, LONGT]);
+  for (const t of [PROSE, VERSE, LIST]) {
+    await openText(p, B, t.id);
+    const row = await p.evaluate(() => { const a = document.getElementById("tp-way-dictation"); const li = a.closest("li"); const r = a.getBoundingClientRect(); return { shown: !li.hidden && r.height > 0, href: a.getAttribute("href"), h: Math.round(r.height), label: a.querySelector(".glist__label").firstChild.textContent.trim() }; });
+    chk(row.shown && row.label === "Dictation" && row.href === `/dictation/#text-${t.id}` && row.h >= 44, `I. ${width}: the row is on the page of a ${t.kind || "prose"} text, and names it by its id after the #`, JSON.stringify(row));
+    chk(!/\?/.test(row.href) && !/quokka|marmot|yarrow/i.test(row.href), `I. ${width}: …with no word of the text and nothing in the query`, row.href);
+  }
+  await openText(p, B, CODE.id);
+  const code = await p.evaluate(() => { const a = document.getElementById("tp-way-dictation"); return { hidden: a.closest("li").hidden, box: a.getBoundingClientRect().height }; });
+  chk(code.hidden && code.box === 0, `I. ${width}: a code text has no Dictation row`, JSON.stringify(code));
+  chk(!/Dictation/.test(await p.locator("#tp-ways").ariaSnapshot()), `I. ${width}: …and a screen reader is not told of one`);
+  eq(await sideways(p), 0, `I. ${width}: the text's page does not scroll sideways`);
+
+  /* The row opens Dictation with that text, and shows it in the Text row. */
+  await openText(p, B, PROSE.id);
+  await Promise.all([p.waitForURL(/\/dictation\//), p.click("#tp-way-dictation")]);
+  await p.waitForFunction(() => !document.getElementById("dictation-own").hidden, null, { timeout: 10000 });
+  const pg = await p.evaluate(() => ({ url: location.pathname + location.search + location.hash, own: document.getElementById("dictation-own-title").textContent, pick: document.getElementById("dictation-pick").hidden, select: document.querySelector("select[name=text]").disabled, note: document.getElementById("dictation-own-note").textContent, title: document.title }));
+  chk(pg.url === "/dictation/#text-c_prose" && pg.own === "Quokka Prose" && pg.pick && pg.select, `I. ${width}: the row opens Dictation with that text in place of the quotes`, JSON.stringify(pg));
+  eq(pg.note, "A few sentences from a place you have not typed. Your place stays.", `I. ${width}: …and says what will be read`);
+  eq(await p.evaluate(() => [getComputedStyle(document.getElementById("dictation-pick")).display, getComputedStyle(document.getElementById("dictation-own")).display === "none"]), ["none", false], `I. ${width}: …the quotes' row is gone, the text's row is there`);
+  chk(!/quokka/i.test(pg.title), `I. ${width}: the page's title holds no word of the text`, pg.title);
+  eq(await sideways(p), 0, `I. ${width}: the dictation page does not scroll sideways`);
+  /* A long title wraps and is never cut. */
+  await p.goto(B + `/dictation/#text-${LONGT.id}`, { waitUntil: "domcontentloaded" });
+  await p.waitForFunction(() => !document.getElementById("dictation-own").hidden, null, { timeout: 10000 });
+  const wrap = await p.evaluate(() => { const e = document.getElementById("dictation-own-title"); const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return { cut: e.scrollWidth > e.clientWidth + 1, right: r.right <= document.documentElement.clientWidth + 0.5, dots: cs.textOverflow === "ellipsis", ws: cs.whiteSpace, ow: cs.overflowWrap }; });
+  chk(!wrap.cut && wrap.right && !wrap.dots, `I. ${width}: a long title is whole on the dictation page, not cut`, JSON.stringify(wrap));
+  eq(await sideways(p), 0, `I. ${width}: …and the page does not scroll sideways`);
+  /* Start opens the practice page for the text: the id and the way, nothing of its words. */
+  await p.goto(B + `/dictation/#text-${PROSE.id}`, { waitUntil: "domcontentloaded" });
+  await p.waitForFunction(() => !document.getElementById("dictation-own").hidden, null, { timeout: 10000 });
+  await p.evaluate(() => { document.getElementById("dictation-start").disabled = false; });
+  await p.click("label.seg__opt:has(input[name=by][value=words])");
+  await Promise.all([p.waitForURL(/\/practice\//), p.click("#dictation-start")]);
+  eq(new URL(p.url()).search, "?mode=custom&custom=c_prose&cm=d&dictation=1&by=words", `I. ${width}: Start dictation opens the run of that text, naming it by its id and the way`);
+  /* A text that is gone, one that is code, and an address that names none. */
+  await p.goto(B + "/dictation/#text-c_nothing", { waitUntil: "domcontentloaded" });
+  await p.waitForFunction(() => !document.getElementById("dictation-own-note").hidden, null, { timeout: 10000 });
+  const gone = await p.evaluate(() => ({ note: document.getElementById("dictation-own-note").textContent, own: document.getElementById("dictation-own").hidden, pick: document.getElementById("dictation-pick").hidden, ownBox: getComputedStyle(document.getElementById("dictation-own")).display }));
+  chk(gone.ownBox === "none", `I. ${width}: a row that is hidden takes no room on the dictation page`, gone.ownBox);
+  chk(gone.note === "That text is not in this browser, so dictation reads a quote. Your texts lists the ones that are." && gone.own && !gone.pick, `I. ${width}: a text that is not here says so, and the quotes stay`, JSON.stringify(gone));
+  await p.goto(B + `/dictation/#text-${CODE.id}`, { waitUntil: "domcontentloaded" });
+  await p.waitForFunction(() => !document.getElementById("dictation-own-note").hidden, null, { timeout: 10000 });
+  eq(await text(p, "#dictation-own-note"), "A voice cannot say code, so there is no dictation for this text. Dictation reads a quote.", `I. ${width}: a code text says a voice cannot say code`);
+  await p.evaluate(async (id) => { const ct = await import("/assets/js/engine/custom-text.js"); ct.removeSaved(id); }, PROSE.id);
+  await p.goto(B + `/dictation/#text-${PROSE.id}`, { waitUntil: "domcontentloaded" });
+  await p.waitForFunction(() => !document.getElementById("dictation-own-note").hidden, null, { timeout: 10000 });
+  chk(/^That text is not in this browser/.test(await text(p, "#dictation-own-note")), `I. ${width}: a text that was removed says so too`, await text(p, "#dictation-own-note"));
   await ctx.close();
 }
 

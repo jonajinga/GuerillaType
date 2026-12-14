@@ -634,7 +634,7 @@ console.log("\n## M2. Operations and the season mission (release 270, plans/miss
     chk(!a.ids.has("season:2026-Q4") && b.ids.has("season:2026-Q4") && M.freshIds(a, b).includes("season:2026-Q4") && /Season mission done\.$/.test(M.missionLine(a, b)),
       "the run that completes it says so on its results card", M.missionLine(a, b));
     chk(m.tasks.map((t) => M.taskText(t)).every((w) => w && !DASH.test(w)), "its tasks have words, with no dash", M.missionText(m.tasks));
-    const guide = read("src/_includes/partials/guide/missions.md");
+    const guide = read("src/_includes/partials/guide/the-season-mission.md") + read("src/_includes/partials/guide/campaigns-and-operations.md");
     chk(guide.includes(`"${M.missionText(m.tasks)}"`) && guide.includes(`the ${m.badge} badge`) && guide.includes("From December 14, 2026, each week's campaign is an operation") && guide.includes(M.OPERATIONS.find((o) => o.id === "bookshelf").name),
       "the guide quotes fall 2026's season mission, its badge and an operation as they are", M.missionText(m.tasks));
   }
@@ -644,8 +644,8 @@ console.log("\n## D. The words");
 {
   const guide = read("src/_includes/partials/guide/missions.md");
   chk(/^## Missions/.test(guide) && read("src/guide.md").includes('{% include "partials/guide/missions.md" %}'), "the guide has Missions, in both builds");
-  chk(/\{% if site\.accounts\.enabled %\}[^]*\*\*The field report\.\*\*[^]*\{% endif %\}/.test(guide), "the guide's field report is inside the build with accounts");
-  chk(/"Type for 15 minutes, and type three quotes at 95% accuracy or better"/.test(guide) && /a mission is done when all its tasks are done/.test(guide) && guide.includes(M.missionLine({ ids: new Set() }, { ids: new Set(["daily:x"]), campaign: { count: 4 } })), "the guide quotes the missions and the card as they are written");
+  chk(/\{% if site\.accounts\.enabled %\}[^]*### The field report[^]*\{% endif %\}/.test(guide), "the guide's field report is inside the build with accounts");
+  chk(/"Type for 15 minutes, and type three quotes at 95% accuracy or better"/.test(guide) && /a mission is done when all its tasks are done/.test(guide) && guide.includes(M.missionLine({ ids: new Set() }, { ids: new Set(["weekly:x"]), campaign: { count: 4 } })) && guide.includes(M.campaignDayLine({ ids: new Set() }, { ids: new Set(["daily:2026-12-08"]) })), "the guide quotes the missions and the card as they are written");
   const page = read("src/you-missions.njk");
   chk(/permalink: "\/you\/missions\/"/.test(page) && !/site\.accounts\.enabled \?/.test(page), "Missions is built in both builds");
   const entry = read("src/changelog/release-144.md");
@@ -840,8 +840,8 @@ if (built) {
   chk(API ? !/id=section-panel-play\b/.test(home) && !/id=section-panel-play\b/.test(games) : /id=section-panel-play\b/.test(home) && !MISSIONS.test(panelOf(home, "play")),
     API ? "with accounts, there is no Play panel (release 385)" : "without accounts, there is a Play panel, with no Missions in it (release 407)");
   const guide = readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8").replace(/<[^>]+>/g, "");
-  chk(/id=missions\b/.test(unq(readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8"))) && /Campaigns\./.test(guide), "the guide's Missions, with its anchor");
-  chk(API ? /The field report\./.test(guide) : !/field report/i.test(guide), API ? "with accounts, the guide's field report" : "without accounts, the guide never names a field report");
+  chk(/id=missions\b/.test(unq(readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8"))) && /Finish the daily mission on all seven days of a week/.test(guide), "the guide's Missions, with its anchor");
+  chk(API ? /The field report/.test(guide) : !/field report/i.test(guide), API ? "with accounts, the guide's field report" : "without accounts, the guide never names a field report");
   chk(!API || existsSync(join(SITE, "ranked/index.html")), "with accounts, a ranked task's page, Ranked runs, is built");
   const changes = readFileSync(join(SITE, "changelog/index.html"), "utf8");
   chk(API ? /field report on the week before/.test(changes) : !/field report/i.test(changes), API ? "What's new names the field report" : "without accounts What's new does not");

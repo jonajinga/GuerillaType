@@ -9,7 +9,7 @@
    to folder, Rename, Export, Remove: pages/text-more.js); Continue, beside a bar and one
    line ("Chapter 4/15 · 38%"); four numbers (Speed, Accuracy, Typed,
    Left), each with a tooltip that says how it is worked out; Speed by
-   chapter; the contents; Ways to type (a passage, Hard words, the word
+   chapter; the contents; Ways to type (a passage, Hard words, Dictation, the word
    test) with How much at a time; and Save as lesson, a switch.
 
    The numbers are the totals of the runs of this text
@@ -39,7 +39,7 @@ import { nf, plural, chapterUrl, partUrl, takeSaid } from "./texts-shared.js";
 import { infoOf, pagesIn, typedByChapter, runUrl } from "./text-place.js";
 import {
   menuItemsHtml, openStateOf, closePanels, togglePlayForm, openRename, closeRename, commitRename,
-  setExportOpen, exportOne, removeText, startOverText,
+  setExportOpen, exportOne, sendOne, removeText, startOverText,
   setMoveOpen, moveTo, moveToNew, editText, duplicate,
 } from "./text-more.js";
 import { folderOf } from "../engine/text-folders.js";
@@ -166,7 +166,7 @@ function buildRows(it, inf, chapters, t) {
 
 function rowHtml(r) {
   return `<li><a class="tp-row${r.current ? " is-current" : ""}" href="${r.href}"${r.current ? ' aria-current="true"' : ""}>`
-    + `<span class="tp-row__n">${nf.format(r.n)}</span><span class="tp-row__name">${htmlEscape(r.label)}</span><span class="tp-row__side">${r.side}</span></a></li>`;
+    + `<span class="tp-row__n">${nf.format(r.n)}</span><span class="tp-row__name" dir="auto">${htmlEscape(r.label)}</span><span class="tp-row__side">${r.side}</span></a></li>`;
 }
 
 function paintRows({ focusFrom = -1 } = {}) {
@@ -189,6 +189,7 @@ const PACE_HELP = {
 /* The addresses name the text by its id and say how it is typed: nothing
    of its words or its title. The practice page reads the words from this
    browser's own store. */
+const dictationUrl = (id) => `/dictation/#text-${encodeURIComponent(id)}`;
 const waysUrl = (id, cm) => `/practice/?mode=custom&custom=${encodeURIComponent(id)}&cm=${cm}`;
 
 function drawWays(it, inf) {
@@ -205,8 +206,15 @@ function drawWays(it, inf) {
   } else {
     row.removeAttribute("href");
     row.setAttribute("aria-disabled", "true");
-    sub.textContent = "Miss a few words in this text and they are listed here.";
+    sub.textContent = "Miss a few words and they are listed here.";
   }
+
+  /* Dictation (release 505) is offered for prose, verse and a list, not for
+     code: a voice cannot say code. The text rides after the # of the
+     dictation page, so no server sees it. */
+  const dict = $("tp-way-dictation");
+  dict.closest("li").hidden = kindOf(it) === "code";
+  dict.setAttribute("href", dictationUrl(id));
 
   /* How much at a time: the radio of the text's pace is the checked one. */
   for (const r of document.querySelectorAll("#tp-pace input[data-pace]")) r.checked = r.value === inf.pace;
@@ -369,6 +377,7 @@ document.addEventListener("click", (e) => {
     case "export": setExportOpen($("tp-export").hidden, false); break;
     case "export-txt": exportOne(id, "txt"); break;
     case "export-md": exportOne(id, "md"); break;
+    case "send": sendOne(id); break;
     case "export-cancel": setExportOpen(false, true); break;
     case "rename-save": commitRename(id, render); break;
     case "rename-cancel": closeRename(true); break;

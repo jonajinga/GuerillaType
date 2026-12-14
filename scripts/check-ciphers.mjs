@@ -243,8 +243,8 @@ console.log("\n## 5. The page");
   const g = await p.evaluate(() => ({ feature: document.querySelectorAll(".game-feature").length, tile: !!document.querySelector('.game-grid > .game-tile[data-game-id="ciphers"]'), rows: [...document.querySelectorAll('.game-item[data-game-id="ciphers"] .game-mode')].map((a) => a.getAttribute("href")) }));
   chk(g.feature === 0 && g.tile && g.rows.join() === "/practice/ciphers/,/practice/ciphers/?mode=sprint,/practice/ciphers/?mode=daily", "the games page shows it as a tile like the rest, never large, with a row for each mode", JSON.stringify(g));
   await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
-  const gd = await p.evaluate(() => { const h = document.getElementById("ciphers"); const n = h && h.nextElementSibling; return { h: !!h, d: !!(n && n.matches("details.article-more")), text: n ? n.textContent : "" }; });
-  chk(gd.h && gd.d && /cipher letter/.test(gd.text) && /Enter/.test(gd.text) && /midnight UTC/.test(gd.text), "the guide has its How to play", JSON.stringify({ h: gd.h, d: gd.d }));
+  const gd = await p.evaluate(() => { const article = (id) => { const h = document.getElementById(id); let t = "", n = h && h.nextElementSibling; while (n && n.tagName !== h.tagName) { t += " " + n.textContent; n = n.nextElementSibling; } return { h: !!h, text: t }; }; return article("ciphers"); });
+  chk(gd.h && gd.text.length > 200 && /cipher letter/.test(gd.text) && /Enter/.test(gd.text) && /midnight UTC/.test(gd.text), "the guide explains it", JSON.stringify({ h: gd.h, n: gd.text.length }));
   const html = await (await fetch(B + "/sitemap/")).text().catch(() => "");
   chk(/href="?\/practice\/ciphers\/"?[ >]/.test(html), "the site map links it");
   /* Play's page is Games itself since release 375, checked above, and

@@ -1,5 +1,5 @@
 /* What More holds on a text's page (pages/text-page.js): Start over, Edit,
-   Duplicate, Move to folder, Rename, Export and Remove. (The word test is
+   Duplicate, Move to folder, Rename, Export, Send as a file and Remove. (The word test is
    a row of Ways to type since release 491.) They were the buttons of a row's More
    menu on Your texts until release 487, and keep their behavior, their
    words, their confirmations, their focus and their checked-write
@@ -15,7 +15,7 @@ import {
   removeSaved, startOver, getSegments, getSaved, listSaved, renameSaved,
   normalizePlay, compileWordFilter, buildPlayText, setPlayConfig, notKept,
 } from "../engine/custom-text.js";
-import { exportText } from "../engine/texts-backup.js";
+import { exportText, sendText } from "../engine/texts-backup.js";
 import { listFolders, folderOf, addFolder, setFolder, cleanFolderName, FOLDERS_MAX } from "../engine/text-folders.js";
 import { saveFile } from "../util/save-file.js";
 import { toast, htmlEscape } from "../util/dom.js";
@@ -41,6 +41,7 @@ export function menuItemsHtml(it, has, here = {}) {
   rows.push(b("folder", "Move to folder", ` aria-expanded="${here.folder ? "true" : "false"}" aria-controls="tp-move"`));
   rows.push(b("rename", "Rename"));
   rows.push(b("export", "Export", ` aria-expanded="${here.export ? "true" : "false"}" aria-controls="tp-export"`));
+  rows.push(b("send", "Send as a file", ' aria-haspopup="dialog"'));
   rows.push(b("remove", "Remove"));
   return rows.join("\n");
 }
@@ -248,6 +249,31 @@ export async function exportOne(id, format) {
   saveFile(out.blob, out.name);
   setExportOpen(false, true);
   toast(`Exported as ${out.name}.`);
+}
+
+/* ── Send as a file (release 12). A question first, because this is the
+   one place a text leaves the person's hands: the dialog says what the
+   file holds, that the person passes it on themselves, and that the site
+   keeps no copy and has no link to a text. The file is made on the
+   device (engine/texts-backup.js, sendText) and saved as Export saves
+   one. Every sentence is true with accounts on and off: a signed-in
+   person's texts are kept in their own account, which is not sending. */
+export const SEND_TITLE = "Send this text as a file";
+export const SEND_LINES = [
+  "This saves a file with the text: its title, its words and its chapters. Your place, your numbers, your notes and your folder are not in it.",
+  "Pass the file on yourself, any way you like. Sending does not go through the site, which keeps no copy for anyone else and has no link to a text. Anyone with the file can read it.",
+  "Send only a text you may share.",
+];
+export async function sendOne(id) {
+  if (!getSaved(id)) return;
+  const ok = await confirmModal({ title: SEND_TITLE, message: SEND_LINES, confirmLabel: "Save the file", cancelLabel: "Cancel" });
+  if (!ok) { focusMore(); return; }
+  let out = null;
+  try { out = await sendText(id); } catch {}
+  if (!out) { toast("This text could not be read back from this browser, so there is no file to send. Reload the page and try again.", "bad"); focusMore(); return; }
+  saveFile(out.blob, out.name);
+  toast(`Saved ${out.name}. Pass it on yourself.`);
+  focusMore();
 }
 
 /* ── Remove (release 488). No question and no typed word: the text

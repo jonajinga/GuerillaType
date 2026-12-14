@@ -23,6 +23,8 @@ import { customBookSlug } from "../engine/book-structure.js";
 import { getProfiles, getActiveId } from "../profiles.js";
 import { idbSupported, keepStorage } from "../engine/custom-store.js";
 import { backupKind, restoreBackup } from "../engine/texts-backup.js";
+import { holdOnce, ONCE_ADDRESS } from "../engine/text-once.js";
+import { takeShare, dropOldShare, readShare, SHARE_SAYS } from "../engine/text-share.js";
 import { cleanFilenameTitle, readPdfPages, FORMAT_NAME } from "../engine/import-parsers.js";
 import { sniffFormat, notTextMessage, fileTooLarge } from "../engine/import-formats.js";
 import { titleFromText, isMarkup, scanReport } from "../engine/import-prep.js";
@@ -39,6 +41,7 @@ const titleEl = $("#paste-title");
 const textEl = $("#paste-text");
 const notice = $("#paste-notice");
 const saveBtn = $("#paste-save");
+const onceBtn = $("#paste-once");
 const clearBtn = $("#import-clear");
 const ocrPanel = $("#ocr-panel");
 const ocrSummary = $("#ocr-summary");
@@ -68,6 +71,13 @@ const changeList = $("#preview-change-list");
 const doneEl = $("#import-done");
 const kindHost = $("#preview-kind-host");
 const kindNote = $("#preview-kind-note");
+const scanAsk = $("#scan-ask");
+const scanText = $("#scan-ask-text");
+const scanBar = $("#scan-progress");
+const scanRead = $("#scan-read");
+const scanStopBtn = $("#scan-stop");
+const scanCancel = $("#scan-cancel");
+const scanNote = $("#scan-note");
 
 /* Edit (release 8): /texts/add/#edit-<id> opens this page on a text that is
    saved. The box holds its words with its chapters (engine/text-box.js),
@@ -713,16 +723,20 @@ function renderChanges(result, input) {
 }
 let fileNotes = null;
 
+/* The record the preview is drawn from: the text sent as a file, or the last compose. */
+const shownRecord = () => (sent ? sent.record : latest ? latest.result.record : null);
 pickEl.addEventListener("change", () => {
   previewIx = Number(pickEl.value) || 0;
-  if (latest) renderPreviewText(latest.result.record);
+  const rec = shownRecord();
+  if (rec) renderPreviewText(rec);
 });
 for (const r of document.querySelectorAll('input[name="preview-by"]')) {
   r.addEventListener("change", () => {
     if (!r.checked) return;
     previewBy = r.value;
     previewIx = 0;
-    if (latest) { renderPick(latest.result.record); renderPreviewText(latest.result.record); }
+    const rec = shownRecord();
+    if (rec) { renderPick(rec); renderPreviewText(rec); }
   });
 }
 noneEl.addEventListener("change", () => { plan.none = noneEl.checked; schedulePreview(0); });
@@ -829,6 +843,8 @@ textEl.addEventListener("paste", (e) => {
 textEl.addEventListener("input", () => {
   doneEl.hidden = true;
   if (textEl.value === shownValue) return;
+  /* Typing in the box leaves the text that was sent: the box is the text now. */
+  if (sent) { clearSent(); latest = null; }
   // The box no longer shows what the file put there: from here on the
   // preview and the save use what the box holds.
   if (fileRef) clearPending();
@@ -886,8 +902,10 @@ function resetForm({ focus = false } = {}) {
   plan = { none: false, merged: new Set(), titles: {}, skipFront: false };
   planListSig = "";
   kindChoice = "auto";
+  clearSent();
   clearPending();
   resetOcr();
+  endScan();
   hidePreview();
   setStatus("");
   if (focus) textEl.focus();
@@ -944,8 +962,311 @@ async function ingestBackup(f) {
   }
 }
 
+/* ── a text sent as a file (release 12; engine/sent-text.js) ─────────
+   The file is read and checked in the import worker, which holds the text
+   as it holds a paste. Nothing is stored until Save to your texts or Type
+   once is pressed: the page draws the first lines and two buttons. */
+let sent = null;   // { title, kind, onceOk, record }
+const sentRow = saveBtn.closest(".custom-form__row");
+const SENT_LINE = "This is a text someone sent as a file. Nothing is saved until you choose.";
+const SENT_TOO_LONG = "This text is too long to type without saving it. Save it to your texts to type it.";
+function clearSent() {
+  if (!sent) return;
+  sent = null;
+  kindHost.hidden = false;
+  saveBtn.textContent = "Save text";
+  onceBtn.hidden = true;
+  if (sentRow) delete sentRow.dataset.sent;
+  setNotice("");
+}
+function showSent() {
+  const rec = sent.record;
+  previewEl.hidden = false;
+  shownKind = sent.kind;
+  /* The kind is the sender's: the pop-up that changes it is not offered. */
+  kindHost.hidden = true;
+  kindNote.hidden = false;
+  kindNote.textContent = `${KIND_LABEL[sent.kind]}. ${KIND_NOTE[sent.kind]}`;
+  adjustEl.hidden = true;
+  changesEl.hidden = true;
+  setChapterNotice(null);
+  statsEl.textContent = [plural(rec.words, "word"), plural(rec.chapCount, "chapter"), plural(rec.partCount, "part")].join(" · ");
+  previewBy = "chapter";
+  const by = document.querySelector('input[name="preview-by"][value="chapter"]');
+  if (by) by.checked = true;
+  previewIx = 0;
+  pickEl.dataset.for = "";
+  renderPick(rec);
+  renderPreviewText(rec);
+  clearBtn.hidden = false;
+  saveBtn.textContent = "Save to your texts";
+  onceBtn.hidden = !sent.onceOk;
+  if (sentRow) sentRow.dataset.sent = "true";
+  setNotice(sent.onceOk ? SENT_LINE : `${SENT_LINE} ${SENT_TOO_LONG}`);
+}
+async function ingestSent(f) {
+  upload.dataset.busy = "true";
+  setStatus("Reading the file…", { progress: -1 });
+  try {
+    const out = await run("sent", { file: f, perText: perText() });
+    resetForm();
+    sent = out;
+    titleEl.value = out.title;
+    titleEl.dataset.auto = "true";
+    showSent();
+    setStatus(`Read “${out.title}”: ${plural(out.record.words, "word")}. Check the preview, then choose.`, { kind: "ok" });
+    setNotice(sent.onceOk ? SENT_LINE : `${SENT_LINE} ${SENT_TOO_LONG}`);
+  } catch (err) {
+    const msg = (err && err.message) || "This file could not be read. Ask the sender to save it again.";
+    setStatus(msg, { kind: "bad" });
+    toast(msg, "bad");
+  } finally {
+    upload.dataset.busy = "false";
+  }
+}
+onceBtn.addEventListener("click", async () => {
+  if (!sent) return;
+  onceBtn.disabled = true;
+  const say = (m) => { setStatus(m, { kind: "bad" }); toast(m, "bad"); };
+  try {
+    const { blocks } = await run("once", { token: sent.record.token });
+    if (!blocks) { say(SENT_TOO_LONG); return; }
+    if (!holdOnce({ title: titleEl.value.trim() || sent.title, kind: sent.kind, blocks })) {
+      say("This browser would not hold the text for one run. Save it to your texts to type it.");
+      return;
+    }
+    location.href = ONCE_ADDRESS;
+  } catch (err) {
+    say((err && err.message) || "The text could not be opened for one run. Save it to your texts to type it.");
+  } finally {
+    onceBtn.disabled = false;
+  }
+});
+
+/* A file that has been read to its pages or bytes, taken the rest of the way
+   into the preview: the worker extracts, cleans and composes, and the page
+   draws what came back. `said` is the line for the status, from the words
+   and the file's name; a scanned PDF's own differs (release 513). */
+async function finishFile(f, args, onProgress, transfer, said) {
+  const { extract: x, compose: c } = await run("file", args, onProgress, transfer);
+  fileFormat = x.format;
+  fileNotes = x.notes;
+  // The file's own chapters stay in the worker with its text.
+  pendingChapters = x.hasChapters ? true : null;
+  plan = { none: false, merged: new Set(), titles: {}, skipFront: false };
+  planListSig = "";
+  /* parseBytes() already guarantees a non-blank title, so in practice
+     the right-hand side does not fire. It stays because this is a
+     FILENAME FALLBACK and there must not be a filename fallback in
+     this codebase that does its own extension-stripping: that is
+     exactly what was here before, a fourth copy of the rule sitting
+     outside engine/import-parsers.js where round one's sweep of that
+     one file could not see it. An EPUB with a whitespace-only
+     <dc:title> stored "My-Book-epub" because of this line. */
+  if (!titleTouched) {
+    titleEl.value = (x.title || "").trim() || cleanFilenameTitle(f.name);
+    titleEl.dataset.auto = "true";
+  }
+  /* Scanned books arrive full of characters the book never had. Show
+     what the cleanup would do before it is saved, and let the user
+     turn it off -- their file, their call. */
+  const cleanedHead = x.cleanedHead == null ? x.textHead : x.cleanedHead;
+  variants = { cleaned: cleanedHead, original: x.textHead, plain: x.plainHead, cleanedLength: x.cleanedLength, length: x.length, plainLength: x.plainLength };
+  shownVariant = "cleaned";
+  kindChoice = "auto";
+  cleanChoice = true;
+  if (ocrClean) ocrClean.checked = true;
+  fileRef = { ref: x.ref, length: x.length, cleanedLength: x.cleanedLength };
+  showText(cleanedHead, x.cleanedLength);
+  renderOcrPanel(x.ocr, "file");
+  const input = currentInput();
+  latest = { input, result: c };
+  applyCompose(c, input);
+  setStatus(said ? said(c.stats.words) : `Read ${FORMAT_NAME[x.format] || "the file"} “${f.name}”: ${plural(c.stats.words, "word")}. Check the preview, then save it.`, { kind: "ok" });
+}
+
+/* ── a PDF of pictures of pages (release 513) ───────────────────── */
+
+/* The text reader (engine/scan-read.js) is fetched and run only when the
+   person presses Read the pages. Until then nothing of it is loaded: the
+   module is imported when a scanned PDF is chosen, to ask the question,
+   and it reaches for none of the reader's files. */
+const mbFmt = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+const mb = (n) => mbFmt.format(n / 1e6);
+const SCAN_NOTE = "This text was read from pictures of pages, so it may hold mistakes. After you save it, Edit under More on its page can fix them.";
+let scan = null;   // the job being asked about, fetched for or read
+
+function endScan() {
+  if (scan) {
+    scan.stop.stopped = true;
+    if (scan.abort) scan.abort.abort();
+    scan = null;
+  }
+  scanAsk.hidden = true;
+  scanBar.hidden = true;
+  scanBar.removeAttribute("value");
+  scanStopBtn.hidden = true;
+  scanRead.hidden = false;
+  scanCancel.hidden = false;
+  scanNote.hidden = true;
+  scanNote.textContent = "";
+}
+
+/* Ask first. Returns true when the question is on the page, false when
+   this browser cannot read pictures (the caller then says so). */
+async function offerScan(f, err) {
+  let sr;
+  try { sr = await import("../engine/scan-read.js"); } catch { return false; }
+  if (!sr.supported()) return false;
+  let sizes = {};
+  try { sizes = JSON.parse(scanAsk.dataset.sizes || "{}"); } catch {}
+  const simd = sr.hasSimd();
+  if (!sr.bytesToFetch(sizes, simd)) return false;
+  const have = await sr.keptNames(simd);
+  const need = sr.bytesToFetch(sizes, simd, have);
+  endScan();
+  scan = { sr, f, title: err.title || "", pages: err.scanned, sizes, simd, need, stop: { stopped: false }, abort: null, state: "ask" };
+  const lead = "This PDF holds pictures of pages, not text. ";
+  const how = "It reads English, on your device, and takes a while: about " + plural(sr.secondsAPage(), "second") + " a page.";
+  scanText.textContent = need
+    ? `${lead}Reading them needs a text reader of about ${mb(need)}\u00a0MB, ${sr.canKeep() ? "fetched once and kept in this browser" : "fetched now"}. ${how}`
+    : `${lead}The text reader is already kept in this browser, so nothing is fetched. ${how}`;
+  setStatus("");
+  scanAsk.hidden = false;
+  scanRead.focus();
+  return true;
+}
+
+scanCancel.addEventListener("click", () => {
+  const was = scan && scan.state;
+  endScan();
+  setStatus(was === "fetch" ? "Cancelled. The text reader was not kept, and nothing was read." : "Cancelled. Nothing was fetched and nothing was read.");
+  file.value = "";
+});
+scanStopBtn.addEventListener("click", () => {
+  if (!scan) return;
+  scan.stop.stopped = true;
+  scanStopBtn.disabled = true;
+  scanText.textContent = "Stopping. The pages read so far are kept.";
+});
+scanRead.addEventListener("click", async () => {
+  const job = scan;
+  if (!job || job.state !== "ask") return;
+  const { sr, f } = job;
+  scanRead.hidden = true;
+  setStatus("");
+  try {
+    if (job.need) {
+      job.state = "fetch";
+      job.abort = new AbortController();
+      let got = 0;
+      scanBar.hidden = false;
+      scanBar.value = 0;
+      scanText.textContent = `Fetching the text reader: 0.0 of ${mb(job.need)} MB.`;
+      scanCancel.focus();
+      try {
+        await sr.keepReader(job.simd, job.sizes, { signal: job.abort.signal, onBytes: (n) => {
+          got += n;
+          scanText.textContent = `Fetching the text reader: ${mb(Math.min(got, job.need))} of ${mb(job.need)} MB.`;
+          scanBar.value = Math.min(100, Math.round((got / job.need) * 100));
+        } });
+      } catch (e) {
+        if (scan !== job) return;
+        job.state = "ask";
+        job.abort = null;
+        scanBar.hidden = true;
+        scanRead.hidden = false;
+        scanText.textContent = "The text reader did not download. Check your connection and try again.";
+        setStatus("The text reader did not download. Check your connection and try again.", { kind: "bad" });
+        scanRead.focus();
+        return;
+      }
+      if (scan !== job) return;
+    }
+    await sr.keepPdfReader();
+    if (scan !== job) return;
+    job.state = "read";
+    scanCancel.hidden = true;
+    scanStopBtn.hidden = false;
+    scanStopBtn.disabled = false;
+    scanStopBtn.focus();
+    scanBar.hidden = false;
+    scanBar.value = 0;
+    scanText.textContent = "Starting the text reader…";
+    const times = [];
+    let last = performance.now();
+    const left = (done, total) => {
+      if (done < 2) return "";
+      const recent = times.slice(-5);
+      const sec = (recent.reduce((a, b) => a + b, 0) / recent.length / 1000) * (total - done);
+      return sec < 90 ? " Less than 2 minutes left." : ` About ${plural(Math.round(sec / 60), "minute")} left.`;
+    };
+    /* The first reading of the file handed its bytes to PDF.js, which keeps
+       them; this one is read again from the file. */
+    const res = await sr.readPictures(new Uint8Array(await f.arrayBuffer()), {
+      simd: job.simd,
+      stop: job.stop,
+      onStart: () => {
+        last = performance.now();
+        scanText.textContent = `Reading page 1 of ${nf.format(job.pages)}…`;
+      },
+      onPage: ({ done, total, failed }) => {
+        const now = performance.now();
+        times.push(now - last);
+        last = now;
+        scanBar.value = Math.round((done / total) * 100);
+        if (done < total && !job.stop.stopped) {
+          scanText.textContent = `Reading page ${nf.format(done + 1)} of ${nf.format(total)}.${failed ? ` ${plural(failed, "page")} could not be read.` : ""}${left(done, total)}`;
+        }
+      },
+    });
+    if (scan !== job) return;
+    const hasWords = res.pages.some((p) => p.length);
+    if (!hasWords) {
+      endScan();
+      const msg = res.stopped
+        ? "You stopped it before any page was read. Nothing was added."
+        : "No words could be read from these pictures. Check that the pages are upright and sharp, or turn the PDF into text with a text-recognition (OCR) app, then add the .txt here.";
+      setStatus(msg, { kind: res.stopped ? "warn" : "bad" });
+      file.value = "";
+      return;
+    }
+    const what = FORMAT_NAME.pdf || "PDF";
+    const onProgress = (p) => { const m = progressMessage(p, what); setStatus(m.msg, { progress: m.progress }); };
+    scanText.textContent = "Putting the pages together…";
+    scanBar.removeAttribute("value");
+    scanStopBtn.hidden = true;
+    clearPending();
+    resetOcr();
+    const said = (words) => {
+      let m = `Read ${plural(res.read, "page")} of “${f.name}”: ${plural(words, "word")}.`;
+      if (res.failed) m += ` ${plural(res.failed, "page")} could not be read and ${res.failed === 1 ? "was" : "were"} left out.`;
+      if (res.stopped) m += ` You stopped it after ${plural(res.pages.length, "page")} of ${nf.format(res.total)}.`;
+      else if (res.gaveUp) m += ` It stopped after ${plural(res.pages.length, "page")} of ${nf.format(res.total)}, because three pages in a row could not be read.`;
+      return m + " Check the preview, then save it.";
+    };
+    await finishFile(f, { name: f.name, pdf: { pages: res.pages, title: job.title }, clean: true, perText: perText(), head: PREVIEW_CHARS }, onProgress, [], said);
+    scanAsk.hidden = true;
+    scanBar.hidden = true;
+    scanNote.textContent = SCAN_NOTE;
+    scanNote.hidden = false;
+    scan = null;
+  } catch (e) {
+    if (scan !== job) return;
+    endScan();
+    const msg = (e && e.message) || "The pictures could not be read. Try again, or turn the PDF into text with a text-recognition (OCR) app, then add the .txt here.";
+    setStatus(msg, { kind: "bad" });
+    toast(msg, "bad");
+  }
+});
+
 async function ingestFile(f) {
-  if (isJsonFile(f)) { await ingestBackup(f); return; }
+  if (isJsonFile(f)) {
+    let kind = "";
+    try { kind = backupKind(await f.slice(0, 4096).text()); } catch {}
+    if (kind === "text") await ingestSent(f); else await ingestBackup(f);
+    return;
+  }
   /* Too large to hold a text that fits: refused here, by the size the
      browser already knows, before any of it is read into memory. The
      form is left as it was. */
@@ -955,6 +1276,7 @@ async function ingestFile(f) {
     toast(tooLarge, "bad");
     return;
   }
+  endScan();
   clearPending();
   resetOcr();
   doneEl.hidden = true;
@@ -972,7 +1294,14 @@ async function ingestFile(f) {
     if (fmt === "pdf") {
       // pdf.js reads on the page with a worker of its own; the lines it
       // gives back are joined and prepared in ours.
-      const pdf = await readPdfPages(bytes, (done, total, unit) => onProgress({ done, total, unit }));
+      let pdf;
+      try {
+        pdf = await readPdfPages(bytes, (done, total, unit) => onProgress({ done, total, unit }));
+      } catch (e) {
+        /* Pictures and no text: ask whether to read them (release 513). */
+        if (e && e.scanned != null && await offerScan(f, e)) return;
+        throw e;
+      }
       args = { name: f.name, pdf, clean: true, perText: perText(), head: PREVIEW_CHARS };
     } else if (fmt === "empty" || fmt === "image" || fmt === "doc" || fmt === "binary" || /^other:/.test(fmt)) {
       throw new Error(notTextMessage(fmt));
@@ -980,41 +1309,7 @@ async function ingestFile(f) {
       args = { name: f.name, bytes, clean: true, perText: perText(), head: PREVIEW_CHARS };
       transfer = [bytes.buffer];
     }
-    const { extract: x, compose: c } = await run("file", args, onProgress, transfer);
-    fileFormat = x.format;
-    fileNotes = x.notes;
-    // The file's own chapters stay in the worker with its text.
-    pendingChapters = x.hasChapters ? true : null;
-    plan = { none: false, merged: new Set(), titles: {}, skipFront: false };
-    planListSig = "";
-    /* parseBytes() already guarantees a non-blank title, so in practice
-       the right-hand side does not fire. It stays because this is a
-       FILENAME FALLBACK and there must not be a filename fallback in
-       this codebase that does its own extension-stripping: that is
-       exactly what was here before, a fourth copy of the rule sitting
-       outside engine/import-parsers.js where round one's sweep of that
-       one file could not see it. An EPUB with a whitespace-only
-       <dc:title> stored "My-Book-epub" because of this line. */
-    if (!titleTouched) {
-      titleEl.value = (x.title || "").trim() || cleanFilenameTitle(f.name);
-      titleEl.dataset.auto = "true";
-    }
-    /* Scanned books arrive full of characters the book never had. Show
-       what the cleanup would do before it is saved, and let the user
-       turn it off -- their file, their call. */
-    const cleanedHead = x.cleanedHead == null ? x.textHead : x.cleanedHead;
-    variants = { cleaned: cleanedHead, original: x.textHead, plain: x.plainHead, cleanedLength: x.cleanedLength, length: x.length, plainLength: x.plainLength };
-    shownVariant = "cleaned";
-    kindChoice = "auto";
-    cleanChoice = true;
-    if (ocrClean) ocrClean.checked = true;
-    fileRef = { ref: x.ref, length: x.length, cleanedLength: x.cleanedLength };
-    showText(cleanedHead, x.cleanedLength);
-    renderOcrPanel(x.ocr, "file");
-    const input = currentInput();
-    latest = { input, result: c };
-    applyCompose(c, input);
-    setStatus(`Read ${FORMAT_NAME[x.format] || "the file"} “${f.name}”: ${plural(c.stats.words, "word")}. Check the preview, then save it.`, { kind: "ok" });
+    await finishFile(f, args, onProgress, transfer);
   } catch (err) {
     setStatus(err.message || "This file could not be read. It may be damaged: save it again from the app that made it, or paste the text instead.", { kind: "bad" });
     toast(err.message || "This file could not be read.", "bad");
@@ -1030,8 +1325,8 @@ saveBtn.addEventListener("click", async () => {
      save against a choice the panel had not caught up with. Run the
      pending scan now so what is saved is what the panel says. */
   if (pasteTimer) runPasteScan();
-  const input = currentInput();
-  if (!hasText(input)) {
+  const input = sent ? { raw: "", clean: true, kind: sent.kind } : currentInput();
+  if (!sent && !hasText(input)) {
     setStatus("Paste a text, or choose a file, first.", { kind: "bad" });
     toast("Paste a text, or choose a file, first.", "bad");
     textEl.focus();
@@ -1040,7 +1335,7 @@ saveBtn.addEventListener("click", async () => {
   saveBtn.disabled = true;
   try {
     // What the preview showed, or the same work done now.
-    let result = latest && sameInput(latest.input, input) ? latest.result : null;
+    let result = sent ? { record: sent.record } : latest && sameInput(latest.input, input) ? latest.result : null;
     if (!result) {
       setStatus("Preparing the text…", { progress: -1 });
       result = await run("compose", input);
@@ -1367,3 +1662,29 @@ if (EDIT) {
   window.addEventListener("hashchange", () => location.reload());
   startEdit();
 }
+
+/* ── from another app's Share menu (release 512; engine/text-share.js) ──
+   The installed app's worker keeps what was shared on this device and sends
+   the page here with #shared. It is taken once and treated as the box treats
+   its own inputs: a file as a chosen file, words as a paste. Nothing is saved
+   until Save text is pressed, and a web address alone is never fetched. */
+async function fromShare() {
+  const hash = location.hash;
+  if (hash !== "#shared" && hash !== "#shared-failed") { dropOldShare(); return; }
+  const say = (msg) => setStatus(msg, { kind: "warn" });
+  const taken = hash === "#shared" ? readShare(await takeShare()) : { kind: "none" };
+  try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+  if (taken.kind === "none") { say(hash === "#shared-failed" ? SHARE_SAYS.failed : SHARE_SAYS.gone); return; }
+  if (taken.kind === "address") { say(SHARE_SAYS.address); return; }
+  if (taken.kind === "file") {
+    await ingestFile(taken.file);
+    if (taken.extra) setNotice(SHARE_SAYS.more);
+    return;
+  }
+  titleEl.value = taken.title;
+  if (taken.title) titleEl.dataset.auto = "true";
+  textEl.value = taken.text;
+  textEl.dispatchEvent(new Event("input", { bubbles: true }));
+  setStatus(SHARE_SAYS.words, { kind: "ok" });
+}
+if (!EDIT) fromShare();

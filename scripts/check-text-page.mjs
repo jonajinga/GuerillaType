@@ -355,7 +355,7 @@ await p.evaluate(async (id) => {
 await openText(p, B, BOOK.id);
 await p.click("#tp-more");
 const items = await p.$$eval("#tp-menu .more-menu__item", (e) => e.map((x) => x.textContent.trim()));
-eq(items, ["Start over", "Edit", "Duplicate", "Move to folder", "Rename", "Export", "Remove"], "I. More holds Start over (begun), Edit, Duplicate, Move to folder, Rename, Export, Remove");
+eq(items, ["Start over", "Edit", "Duplicate", "Move to folder", "Rename", "Export", "Send as a file", "Remove"], "I. More holds Start over (begun), Edit, Duplicate, Move to folder, Rename, Export, Send as a file, Remove");
 chk(await p.evaluate(() => document.activeElement.closest("#tp-menu") !== null), "I. …focus goes into the menu");
 await p.keyboard.press("Escape");
 eq(await p.evaluate(() => document.activeElement.id), "tp-more", "I. Escape closes it and focus is back on More");

@@ -271,6 +271,8 @@ const CSS_ORDER = [
   "pages/analytics.css",
   "pages/community-stats.css",
   "pages/leaderboards.css",
+  /* /leaderboards/service/: the Service board's own layout (December 2026). */
+  "pages/service-board.css",
   /* The pop-up buttons (release 202), used only on the boards and Ranked
      runs: out of global.css, which was over its 44 KB once 201 to 210
      came together (November 29, 2026). */
@@ -1399,6 +1401,21 @@ export default function (eleventyConfig) {
      together), so no address changes. A heading whose words make no
      id is left to auto-toc.js. */
   eleventyConfig.amendLibrary("md", (md) => {
+    /* A link that stands alone in a table's cell (a name that leads to its
+       setting, a row that leads to its article) is a control of its own, not
+       a link in a line of text, so it gets the class that makes it 44 px to
+       press (pages/guide-wiki.css, .cell-link; calm counts it so). */
+    md.core.ruler.push("cell-links", (state) => {
+      /* The guide's pages only: their tables are the ones built this way. */
+      if (!/\/guide(-article)?\.md$/.test((state.env && state.env.page && state.env.page.inputPath) || "")) return;
+      const t = state.tokens;
+      for (let i = 1; i < t.length - 1; i++) {
+        if (t[i].type !== "inline" || !/^t[dh]_open$/.test(t[i - 1].type)) continue;
+        const kids = (t[i].children || []).filter((c) => !(c.type === "text" && !c.content.trim()) && c.type !== "strong_open" && c.type !== "strong_close");
+        if (kids.length < 3 || kids[0].type !== "link_open" || kids[kids.length - 1].type !== "link_close" || kids.slice(1, -1).some((c) => c.type === "link_open" || c.type === "link_close")) continue;
+        kids[0].attrJoin("class", "cell-link");
+      }
+    });
     md.core.ruler.push("heading-ids", (state) => {
       const t = state.tokens;
       for (let i = 0; i < t.length - 1; i++) {

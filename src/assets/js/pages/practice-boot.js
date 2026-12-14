@@ -13,8 +13,9 @@ import { celebrateBest } from "../fx/best-fireworks.js";
 import { offerAccount } from "../social/account-invite.js";
 import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
 import { readLog, PIECE_MS } from "../engine/active-time.js";
-import { FLAG_WPM, PASSAGE_SECONDS, PASSAGE_CHARS, HARD_WORDS_DRILL } from "../engine/limits.js";
+import { FLAG_WPM, PASSAGE_SECONDS, PASSAGE_CHARS, DICTATION_CHARS, HARD_WORDS_DRILL } from "../engine/limits.js";
 import { hardWords, firstUntyped } from "../engine/text-stats.js";
+import { readOnce } from "../engine/text-once.js";
 import { readCustomLength } from "../engine/custom-length.js";
 import { reportService, markRunPoints } from "../service-report.js";
 import { percentileExpected } from "../lb/percentile.js";
@@ -29,6 +30,7 @@ import { isPuzzleMode } from "../puzzles/kinds.js";
 import { normalChoices } from "../puzzles/math.js";
 import { hasMathChoices, mathFromParams, keptMath, toggleOp, mathAddress, mathPill, mathOptionsWord, morseFromParams, morseAddress, morseOptionsWord, padFromParams, padAddress, padPill, padOptionsWord } from "../puzzles/puzzle-bar.js";
 import { isSeqMode, choicesFromParams as seqChoicesFromParams, seqOfMode, modeOfSeq, variantOf, variantWords, pillText, seqAddress } from "../sequences/seq-modes.js";
+import { keyMaps } from "../engine/keys-by.js";
 import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MIN_COUNTED_KEYS } from "../engine/typing-engine.js";
 import { AdaptiveModel } from "../engine/adaptive.js";
 import { setPaused } from "../util/run-state.js";
@@ -44,7 +46,7 @@ import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a1
 import { createSpeaker, speechPrefs, levelFor, guessLang } from "../a11y/speech.js";
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
-import { dirForList } from "../engine/text-direction.js";
+import { dirForList, dirOfText } from "../engine/text-direction.js";
 import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/piece-target.js";
 import { kindOf as ownKindOf, typedChapters, indentsOf } from "../engine/text-kind.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, customBookSlug, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf, isShortBookSlug, isEbBookSlug } from "../engine/book-structure.js";
@@ -384,6 +386,8 @@ function linkRecordFor(result, challengeOutcome) {
     /* How a text of your own was typed when it was not read as a book: a
        word test, a passage or Hard words. */
     via: state.mode === "custom" && state.customId ? (ownWay() || (params.get("cm") === "1" ? "words" : null)) : null,
+    /* Typed once from a file: the run keeps its numbers and no word of the text. */
+    once: onceRun(),
     // The recorder's privacy decision, made by the same rule sharing
     // and analytics use. Not stored with the run.
     own: isOwnText(),
@@ -1068,13 +1072,18 @@ const bookPage = params.get("page") != null ? parseInt(params.get("page"), 10) :
 const customChapterListUrl = () => textUrl(customBookId(state.bookSlug));
 
 /* Ways to type a text of your own that are not reading it (release 491):
-   a passage, "p", and Hard words, "h". The address names the text by its id
-   and the way, nothing of its words. Null for anything else. */
+   a passage, "p", and Hard words, "h"; and a dictation, "d" (release 505,
+   with ?dictation=1). The address names the text by its id and the way,
+   nothing of its words. Null for anything else. */
 function ownWay() {
   if (state.mode !== "custom") return null;
   const cm = params.get("cm");
-  return cm === "p" ? "passage" : cm === "h" ? "hard" : null;
+  return cm === "p" ? "passage" : cm === "h" ? "hard" : cm === "o" ? "once" : cm === "d" ? "dictation" : null;
 }
+/* A text sent as a file and typed once (release 12): held in this tab's
+   session storage (engine/text-once.js), never in the texts' store, and
+   no word of it is kept by a run. */
+const onceRun = () => state.mode === "custom" && ownWay() === "once";
 /* The words of a passage or of Hard words, or the sentence that says why
    there are none. A passage is a minute of the text from the first
    paragraph not yet typed (the start when none is, or all are); it is a
@@ -1082,11 +1091,26 @@ function ownWay() {
    paragraph typed. Hard words are the words missed most in this text,
    most missed first, each once. */
 async function ownWayText() {
+  if (ownWay() === "once") {
+    const held = readOnce();
+    state._customMeta = null;
+    state._timeLimitSec = 0;
+    if (!held) return "This text was typed once and is not kept. Add the file again under Add a text.";
+    state._customTitle = held.title;
+    state._ownKind = held.kind || null;
+    return held.blocks.length > 1 ? held.blocks : held.blocks[0];
+  }
   const item = customText.getSaved(state.customId);
+  /* A dictation of a text that is gone or cannot be said speaks nothing:
+     the sentence is shown, as it is for a passage. */
+  state._dictLines = false;
+  state._dictBlocked = ownWay() === "dictation";
   if (!item) return "That text is not in this browser. Your texts lists the ones that are.";
   state._customTitle = item.title;
   state._customMeta = null;
   state._timeLimitSec = 0;
+  state._ownKind = ownKindOf(item);
+  if (ownWay() === "dictation" && state._ownKind === "code") return "A voice cannot say code, so there is no dictation for this text.";
   if (ownWay() === "hard") {
     const words = hardWords(getActive(), item.id).slice(0, HARD_WORDS_DRILL).map((w) => w.word);
     if (!words.length) return "No hard words in this text yet. Miss a few words in it and they are listed here.";
@@ -1098,6 +1122,18 @@ async function ownWayText() {
   /* A passage is a minute of words in a row, so lines run on as words
      do, and indentation is left out as it is when the text is typed. */
   const own = ownKindOf(item);
+  /* A dictation: a few sentences, or a few lines of verse or a list,
+     from the first paragraph not yet typed (the start when none is, or all
+     are); untimed, it moves no place and marks no paragraph typed. A line
+     break is neither said nor typed, and a chapter's title is not among the
+     paragraphs. */
+  if (ownWay() === "dictation") {
+    const said = chapters.length ? customText.dictationText(typedChapters(chapters, own), firstUntyped(chapters, bp), own, DICTATION_CHARS) : null;
+    if (!said) return "This text could not be read back from this browser's storage. Import it again under Your texts.";
+    state._dictBlocked = false;
+    state._dictLines = Array.isArray(said);
+    return said;
+  }
   const text = chapters.length ? (customText.passageText(typedChapters(chapters, own), firstUntyped(chapters, bp), PASSAGE_CHARS) || "").replace(/\n/g, " ") || null : null;
   if (!text) return "This text could not be read back from this browser's storage. Import it again under Your texts.";
   state._timeLimitSec = PASSAGE_SECONDS;
@@ -2782,6 +2818,8 @@ async function buildText() {
     return "Slow but steady wins the race.";
   }
   if (state.mode === "custom") {
+    /* Its kind, where it is known below (code is always drawn left to right). */
+    state._ownKind = null;
     // The bodies live in IndexedDB now (custom-store.js) -- reading
     // localStorage directly here would see the index record only and
     // report every imported book as empty.
@@ -2809,6 +2847,7 @@ async function buildText() {
     // author/year/source above the typing surface.
     state._customTitle = item.title;
     state._customMeta = item.meta || null;
+    state._ownKind = ownKindOf(item);
     /* A word test built from this text (repeat / random / shuffle, with
        a limit and an optional filter; see buildPlayText). Returned
        before anything below so it is not a read of the text: it moves no
@@ -3141,7 +3180,16 @@ async function buildText() {
       try {
         words = recipe.list === "lang" ? await drillWords(lay) : recipe.list ? await loadWordlist(recipe.list) : [];
       } catch (e) { console.warn("[drill] list", recipe.list, e); }
-      const text = generatedDrillText(state.drillId, { layout: lay, words, model, picker: (n) => buildPicker(words, model).next(n) });
+      /* A drill on your own keys or pairs reads the keys of this layout
+         and this kind of input (engine/keys-by.js, release 510), as the
+         Coach does, so the drill types the keys the Coach named; the
+         Coach's link may name them too (&keys=). */
+      let drillModel = model;
+      if (recipe.family === "yours") {
+        const km = keyMaps(getActive() || profile, { layout: lay, touch: isMobileLike() });
+        if (km.scoped) drillModel = new AdaptiveModel({ perKey: km.perKey, perBigram: km.perBigram }, { layout: lay });
+      }
+      const text = generatedDrillText(state.drillId, { layout: lay, words, model: drillModel, picker: (n) => buildPicker(words, drillModel).next(n), keys: params.get("keys") || "" });
       if (lay !== "numpad") {
         const missing = untypeable(text, lay, keyCellFor);
         if (missing.length) {
@@ -3864,8 +3912,15 @@ function startEngine(target) {
      right to left). The progress line under the text fills the same
      way, from the right; take it out of this list to have it fill from
      the left like the rest of the page. */
-  const rtl = dirForList(listLang() ? (state.mode === "letters" ? lettersListId() : state.language) : "") === "rtl";
-  for (const el of [textEl, document.querySelector(".tt-progress")]) {
+  /* A person's own text (a chapter or page read, a part, a passage, Hard
+     words, the word test, a lesson made from a text, Type once) takes
+     its direction from its own words, a paragraph at a time (the
+     renderer's autoDir); the progress line follows the text as a whole. */
+  const ownDir = (state.mode === "custom" || (state.mode === "book" && !!state.bookSlug && isCustomBook(state.bookSlug))) && state._ownKind !== "code";
+  const rtl = ownDir
+    ? dirOfText(Array.isArray(target) ? target.join(" ") : target) === "rtl"
+    : dirForList(listLang() ? (state.mode === "letters" ? lettersListId() : state.language) : "") === "rtl";
+  for (const el of ownDir ? [document.querySelector(".tt-progress")] : [textEl, document.querySelector(".tt-progress")]) {
     if (!el) continue;
     if (rtl) el.setAttribute("dir", "rtl");
     else el.removeAttribute("dir");
@@ -3888,6 +3943,7 @@ function startEngine(target) {
     /* A library text takes the plain letter for an accented one; so do a
        passage and Hard words of a text of your own (release 11c). */
     plainLetters: LIBRARY_MODES.has(state.mode) || !!ownWay(),
+    autoDir: ownDir,
     durationSec: state.duration,
     words: state.words,
     freedom: rc.freedom,
@@ -4176,7 +4232,7 @@ function startEngine(target) {
     });
     if (speaker) speaker.stop();
     /* In a dictation the one voice is the dictation's own. */
-    const dictSpeaker = dictation ? dictation.start(engine, { lang: textLang(), prefs: nowPrefs }) : null;
+    const dictSpeaker = dictation ? dictation.start(engine, { lang: textLang(), prefs: nowPrefs, lines: !!state._dictLines }) : null;
     speaker = dictSpeaker || createSpeaker({
       ...sp, mode: state.mode, lang: textLang(), layout: runLayout(),
       mistakes: speaking && readAloudLevel(nowPrefs) === "words-errors",
@@ -4953,7 +5009,8 @@ function handleFinish(result) {
      inside is swallowed: a browser with no IndexedDB, or a full one,
      must cost somebody a replay and never the session that earned
      it. A run that was not saved has no session to file it under. */
-  const replayWrite = result._notSaved ? Promise.resolve() : saveRunReplay({ id: sessionId, state, result, prefs: runPrefs });
+  /* A text typed once from a file keeps no replay: the store would keep its words. */
+  const replayWrite = result._notSaved || onceRun() ? Promise.resolve() : saveRunReplay({ id: sessionId, state, result, prefs: runPrefs });
   /* A letter run: its presses into each letter, and the next letter
      opened when every open letter is ready (engine/letters.js). */
   if (state.mode === "letters" && !result._notSaved) {
@@ -5571,6 +5628,7 @@ function renderBackLink() {
      text's page, as for a text read as a book. */
   else if (state.customId && ownWay() && state._customTitle) { place = state._customTitle; href = textUrl(state.customId); ownLabel = true; }
   else if (state.customId) { place = "your texts"; href = "/texts/"; }
+  else if (onceRun()) { place = "Add a text"; href = "/texts/add/"; }
   else if (activeChallenge) { place = "challenges"; href = "/challenges/"; }
   else if (state.mode === "idiom") { place = "idioms"; href = "/idioms/"; listBack = true; }
   else if (state.mode === "poem") { place = "poetry"; href = "/poetry/"; listBack = true; }
@@ -5798,7 +5856,7 @@ function bookTitleHtml() {
   const L = linksNow();
   const title = state._bookTitle || "";
   if (shortKind() === "selftalk" && state._short && title === state._short.writer) return authorLinksHtml(L, title);
-  return `<cite class="work">${htmlEscape(title)}</cite>`;
+  return `<cite class="work" dir="auto">${htmlEscape(title)}</cite>`;
 }
 function bookAuthorHtml() {
   const L = linksNow();
@@ -5884,6 +5942,8 @@ function captionParts() {
   /* A passage or Hard words of a text of your own: the caption says which
      it is, and what stays as it was. */
   if (state.mode === "custom" && ownWay()) {
+    if (ownWay() === "once") return [["tt-book-page", "A text from a file. It is not saved."]];
+    if (ownWay() === "dictation") return [["tt-book-page", "Dictation. Your place stays."]];
     return [["tt-book-page", ownWay() === "passage" ? "A passage. One minute, and your place stays." : "Hard words, most missed first."]];
   }
   const meta = state._customMeta;
@@ -5991,7 +6051,8 @@ function testLabelPlain() {
   if (state.bookSlug) return [state._bookAlone || state._bookTitle, state._chapterTitle].filter(Boolean).join(", ") || "A book";
   /* Named without the text's title: the tab's title is what an analytics
      tracker reads. */
-  if (state.mode === "custom" && ownWay()) return ownWay() === "passage" ? "A passage from your text" : "Hard words from your text";
+  if (state.mode === "custom" && ownWay() === "once") return "A text from a file";
+  if (state.mode === "custom" && ownWay()) return ownWay() === "passage" ? "A passage from your text" : ownWay() === "dictation" ? "Dictation from your text" : "Hard words from your text";
   if (state.mode === "custom") return state._customTitle ? `Your text: ${state._customTitle}` : "Your text";
   /* Tape is a way of showing a test (decision 16), and the name says so. */
   const tape = tapeOn() ? "on tape" : "";
@@ -6635,10 +6696,15 @@ function renderResults(r) {
     const again = (tip) => ({ icon: ICONS.repeat, label: "Repeat", tip, attrs: repeatAttrs, repeat: true });
     if (ranked) return fresh("Next test", "Start again, with the same kind of test, length and word list.");
     // A challenge, lesson or drill is what the run is, whatever text it uses.
+    /* Cleared or done, the next one takes the first place and Enter, and
+       Try again or Drill again moves to where Next stood (the owner's
+       request of December 13, 2026). */
+    if (activeChallenge && r._challenge && r._challenge.passed) return { icon: ICONS.next, label: "Next challenge", tip: "Move on to the next challenge in the list.", attrs: `id="tt-next-challenge" type="button" onclick="window.ttAdvance && window.ttAdvance('challenge')"`, cleared: true };
     if (activeChallenge) return fresh("Try again", "Take the same challenge again.");
     if (state.lessonId) {
       return lessonSetsText(state._lesson) ? again("Type this lesson again from the start.") : fresh("New words", "The same lesson again, with new words.");
     }
+    if (state.drillId && r._drill && r._drill.done) return { icon: ICONS.next, label: "Next drill", tip: "Move on to the next drill in the list.", attrs: `id="tt-next-drill" type="button" onclick="window.ttAdvance && window.ttAdvance('drill')"`, cleared: true };
     if (state.drillId) return fresh("Drill again", "The same drill again, in a new order.");
     /* Training (the letters mode; release 24): the next lesson at once. */
     if (state.mode === "letters") return fresh("Next lesson", "The next training lesson, with the focus letter in every word.");
@@ -6707,6 +6773,8 @@ function renderResults(r) {
     }
     if (state.mode === "custom") {
       if (ownWay() === "passage") return again("Type this passage again from the start.");
+      if (ownWay() === "dictation") return again("Hear this dictation and type it again from the start.");
+      if (ownWay() === "once") return again("Type this text again from the start.");
       if (ownWay() === "hard") return fresh("Drill again", "The words you missed most in this text, again, with any you have mastered gone.");
       return params.get("cm") === "1" ? fresh("New words", "Another draw of words from this text.") : again("Type this text again from the start.");
     }
@@ -6811,10 +6879,12 @@ function renderResults(r) {
       if (after != null) row.push(wrap(ICONS.skip, "Next lesson", { tag: "a", attrs: `href="/practice/?lesson=${after}"` }, "Move on to the next lesson in the course."));
       more.push(moreBtn("All lessons", { attrs: `href="/lessons/"` }, "See every lesson available."));
     } else if (state.drillId) {
-      row.push(wrap(ICONS.skip, "Next drill", { attrs: `id="tt-next-drill" type="button" onclick="window.ttAdvance && window.ttAdvance('drill')"` }, "Move on to the next drill in the list."));
+      if (nx.cleared) row.push(wrap(ICONS.repeat, "Drill again", { attrs: restartAttrs }, "The same drill again, in a new order."));
+      else row.push(wrap(ICONS.skip, "Next drill", { attrs: `id="tt-next-drill" type="button" onclick="window.ttAdvance && window.ttAdvance('drill')"` }, "Move on to the next drill in the list."));
       more.push(moreBtn("All drills", { attrs: `href="/drills/"` }, "See every drill available."));
     } else if (activeChallenge) {
-      row.push(wrap(ICONS.skip, "Next challenge", { attrs: `id="tt-next-challenge" type="button" onclick="window.ttAdvance && window.ttAdvance('challenge')"` }, "Move on to the next challenge in the list."));
+      if (nx.cleared) row.push(wrap(ICONS.repeat, "Try again", { attrs: restartAttrs }, "Take the same challenge again."));
+      else row.push(wrap(ICONS.skip, "Next challenge", { attrs: `id="tt-next-challenge" type="button" onclick="window.ttAdvance && window.ttAdvance('challenge')"` }, "Move on to the next challenge in the list."));
       more.push(moreBtn("All challenges", { attrs: `href="/challenges/"` }, "See every challenge available."));
     } else if (!ranked) {
       /* Previous quote, in Details: back through the quotes of this
@@ -9542,7 +9612,9 @@ const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "
   "keyboardShape", "keyboardLabels", "keyboardKeys", "keyboardLayout", "mobileKeyboard", "handGuide", "plainKeyboard", "keyboardHidden", "keyboard",
   /* Justify puts gaps between the words as they are drawn (renderer.js). */
   "textJustify"]);
-const QUICK_LOOK = new Set(["speedUnit", "showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "liveColor", "liveFade", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect", "wordEffectOn"]);
+const QUICK_LOOK = new Set(["speedUnit", "showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "liveColor", "liveFade", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect", "wordEffectOn",
+  /* The cursor's glide (applyLookPrefs), which the command line can turn on or off. */
+  "smoothCaret", "caretSmoothSpeed"]);
 function quickChanged(key) {
   const fresh = getActive() || profile;
   /* The module's own copy, read at load, is what the rest of this file
@@ -10728,7 +10800,7 @@ for (const el of quoteStepEls) {
 }
 
 puzzle = createPuzzle({ params, state, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId), esc: htmlEscape, speed: (w) => sp(w), onMissing: (t) => { state._missingText = t; }, refuse: (mode) => (mode === "math" && mathNone ? MATH_NONE : "") });
-dictation = createDictation({ params, state, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId), esc: htmlEscape });
+dictation = createDictation({ params, state, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId || state._dictBlocked), esc: htmlEscape });
 endurance = createEndurance({ params, state, restart: () => boot(), updateActive, getActive, speedText: (w) => sp(w), speedValue: (w) => spv(w), esc: htmlEscape });
 takeKeptMath();
 /* Read pressed while the page was still loading (the test bar keeps the

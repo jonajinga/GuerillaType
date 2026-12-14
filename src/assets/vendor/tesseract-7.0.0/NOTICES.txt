@@ -1,0 +1,22 @@
+Text reader for a scanned PDF, as vendored by scripts/vendor-libs.mjs.
+
+tesseract.js 7.0.0: Apache-2.0 (LICENSE). The wrapper and its worker, tesseract.esm.min.js and worker.min.js, bundle these, each under its own licence: bmp-js (MIT), idb-keyval (Apache-2.0), is-url (MIT), regenerator-runtime (MIT), wasm-feature-detect (Apache-2.0), zlib.js (MIT), and the buffer and ieee754 modules (MIT and BSD-3-Clause). The notices their own builds carry:
+
+/*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */
+
+/*!
+ * The buffer module from node.js, for the browser.
+ *
+ * @author   Feross Aboukhadijeh <https://feross.org>
+ * @license  MIT
+ */
+
+/*! ieee754. BSD-3-Clause License. Feross Aboukhadijeh <https://feross.org/opensource> */
+
+/*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */
+
+/** @license zlib.js 2012 - imaya [ https://github.com/imaya/zlib.js ] The MIT License */
+
+tesseract.js-core 7.0.0: Apache-2.0 (LICENSE-core). The engine, tesseract-core-simd-lstm and tesseract-core-lstm (each a loader and a WebAssembly file), is Tesseract (Apache-2.0) built with Leptonica (BSD-2-Clause), libjpeg (IJG licence), libpng (libpng licence), libtiff (libtiff licence), giflib (MIT), libwebp (BSD-3-Clause), zlib (zlib licence) and openlibm (MIT, ISC and BSD-2-Clause; its LGPL test files are not part of the build), with the loader written by Emscripten (MIT).
+
+@tesseract.js-data/eng 1.0.0: the package is MIT. eng.traineddata.gz is the English recognition data of Tesseract's "best" set in its integer form (4.0.0_best_int), Apache-2.0.

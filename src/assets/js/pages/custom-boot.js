@@ -159,8 +159,8 @@ function savedItemHtml(it, here, { showFolder = false, hit = null } = {}) {
     <article class="saved-item saved-row${it.forLesson ? " is-pinned" : ""}" id="text-${it.id}"${chCount ? ` data-chap-count="${chCount}"` : ""}>
       <a class="saved-item__main saved-item__link" href="${textUrl(it.id)}">
         <span class="saved-item__head">
-          <h3 class="saved-item__title">${title}</h3>${
-          folder ? `<span class="saved-item__folder"><span class="visually-hidden">Folder: </span>${htmlEscape(folder)}</span>` : ""
+          <h3 class="saved-item__title" dir="auto">${title}</h3>${
+          folder ? `<span class="saved-item__folder"><span class="visually-hidden">Folder: </span><bdi>${htmlEscape(folder)}</bdi></span>` : ""
         }
           <span class="saved-item__tags"><span class="saved-item__size">${sizeText(it.words)}</span><span class="saved-item__chapmeta">${chCount > 1 ? ` · ${nf.format(chCount)} chapters` : ""}</span>${
           it.forLesson ? '<span class="saved-item__pin">Saved as lesson</span>' : ""
@@ -168,7 +168,7 @@ function savedItemHtml(it, here, { showFolder = false, hit = null } = {}) {
           here && here.has(it.id) ? '<span class="saved-item__here">On this device only</span>' : ""
         }</span>${
           /* Where a search found its words: the place, then the whole sentence. */
-          hit ? `\n          <span class="saved-item__found"><span class="saved-item__where">${htmlEscape(hit.where)}</span> <span class="saved-item__sentence">${htmlEscape(hit.before)}<mark class="saved-item__mark">${htmlEscape(hit.hit)}</mark>${htmlEscape(hit.after)}</span></span>` : ""
+          hit ? `\n          <span class="saved-item__found"><span class="saved-item__where">${htmlEscape(hit.where)}</span> <span class="saved-item__sentence" dir="auto">${htmlEscape(hit.before)}<mark class="saved-item__mark">${htmlEscape(hit.hit)}</mark>${htmlEscape(hit.after)}</span></span>` : ""
         }
         </span>
         <span class="saved-item__side">${factHtml(inf)}</span>

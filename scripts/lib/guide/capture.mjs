@@ -50,6 +50,9 @@ export async function openShot(browser, base, shot, size, theme) {
     }
     else throw new Error(`${shot.name}: no step "${kind}"`);
   }
+  /* out: parts of the page a picture leaves out, because they differ from
+     one device to the next (a line about the voices this device has). */
+  if (shot.out) await page.addStyleTag({ content: `${shot.out}{display:none!important}` });
   await page.waitForTimeout(400);
   /* A picture shows the page's content, not the site's frame: from the
      header's bottom edge down, with the phone's tab bar and the help

@@ -16,6 +16,7 @@ eleventyExcludeFromCollections: true
 const CACHE_VERSION = "{{ cssVersion }}";
 const SHELL_CACHE = "gt-shell-" + CACHE_VERSION;
 const RUNTIME_CACHE = "gt-runtime-" + CACHE_VERSION;
+const SCAN_CACHE_PREFIX = "gt-scan-reader-";
 
 // Pre-cache the bare-minimum offline shell. Everything else is
 // fetched lazily and added to RUNTIME_CACHE on first hit.
@@ -78,15 +79,71 @@ self.addEventListener("activate", (event) => {
         }
       }
     } catch {}
+    /* The text reader for a scanned PDF keeps its files in a cache of its
+       own, named for the version of its folder (gt-scan-reader-<version>,
+       engine/scan-read.js). They cost a visitor several megabytes and were
+       asked for, so a new build leaves them be; the page deletes a cache
+       of an older version once the new one is whole. */
     await Promise.all(
-      keys.filter((k) => k !== SHELL_CACHE && k !== RUNTIME_CACHE).map((k) => caches.delete(k))
+      keys.filter((k) => k !== SHELL_CACHE && k !== RUNTIME_CACHE && !k.startsWith(SCAN_CACHE_PREFIX)).map((k) => caches.delete(k))
     );
     await self.clients.claim();
   })());
 });
 
+/* Another app's Share menu (release 512; src/site.webmanifest.njk,
+   share_target). The share is a POST with the words or a file in its
+   body, and a person's texts are private: it is answered here, on this
+   device, and never passed to the network. What was shared is written to
+   a small database of its own (pages/texts-add-boot.js takes it out once
+   and engine/text-share.js reads it; a share older than five minutes is
+   dropped), and the page is sent to Add a text with a 303. A failure
+   sends the page there with a note that nothing arrived; it never falls
+   back to fetch(). The database is not the texts' and is not the caches
+   above, so a new build's activate leaves it be. */
+const SHARE_PATH = "/texts/add/shared/";
+const SHARE_DB = "gt-shared";
+const SHARE_STORE = "share";
+const SHARE_KEY = "latest";
+
+function shareRedirect(hash) {
+  return Response.redirect(new URL("/texts/add/#" + hash, self.location.origin).href, 303);
+}
+
+async function keepShare(req) {
+  try {
+    const form = await req.formData();
+    const str = (k) => { const v = form.get(k); return typeof v === "string" ? v : ""; };
+    const files = form.getAll("files").filter((f) => f && typeof f !== "string" && f.size > 0);
+    const rec = { at: Date.now(), title: str("title").slice(0, 1000), text: str("text"), url: str("url").slice(0, 4000), files: files.length, file: files[0] || null };
+    const db = await new Promise((resolve, reject) => {
+      const rq = indexedDB.open(SHARE_DB, 1);
+      rq.onupgradeneeded = () => { if (!rq.result.objectStoreNames.contains(SHARE_STORE)) rq.result.createObjectStore(SHARE_STORE); };
+      rq.onsuccess = () => resolve(rq.result);
+      rq.onerror = () => reject(rq.error);
+    });
+    try {
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(SHARE_STORE, "readwrite");
+        tx.objectStore(SHARE_STORE).put(rec, SHARE_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = tx.onabort = () => reject(tx.error);
+      });
+    } finally { db.close(); }
+    return shareRedirect("shared");
+  } catch (err) {
+    return shareRedirect("shared-failed");
+  }
+}
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
+  if (req.method === "POST") {
+    if (new URL(req.url).origin === self.location.origin && new URL(req.url).pathname === SHARE_PATH) {
+      event.respondWith(keepShare(req));
+    }
+    return;
+  }
   // Only handle GET. Anything else (a message's POST, etc.) goes
   // straight to the network.
   if (req.method !== "GET") return;
@@ -211,7 +268,26 @@ self.addEventListener("fetch", (event) => {
   // gives these a day. (The card's own modules live under
   // /assets/js/og/ and are already covered by the /assets/js/ rule
   // above, which is what puts the build's ?v= on them.)
-  if (url.pathname.startsWith("/assets/vendor/")) {
+  const keptVendor = url.pathname.startsWith("/assets/vendor/tesseract-") || url.pathname.startsWith("/assets/vendor/pdfjs-");
+  if (url.pathname.startsWith("/assets/vendor/") && !keptVendor) {
+    return;
+  }
+
+  // The text reader for a scanned PDF (engine/scan-read.js) and the PDF.js
+  // files a read of it needs: what a
+  // person asked for and the page kept in its own cache (gt-scan-reader-*)
+  // is answered from there, with no network; anything else goes to the
+  // network, as every vendored file does. Nothing is put in a cache here:
+  // the page keeps the files when the person agrees to the download, and
+  // no list of files every visitor fetches names them.
+  if (keptVendor) {
+    event.respondWith((async () => {
+      try {
+        const kept = await caches.match(req, { ignoreSearch: true });
+        if (kept) return kept;
+      } catch {}
+      return fetch(req);
+    })());
     return;
   }
 

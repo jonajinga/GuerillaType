@@ -4,7 +4,7 @@ import { sha256Hex } from "../crypto.js";
 import { readJsonObject } from "../social/common.js";
 import type { Env } from "../env.js";
 import { rank, FLOOR } from "../../../../src/assets/js/help/terms.js";
-import { readIndex, withTexts, type Passage } from "./index-read.js";
+import { readIndex, withTerms, withTexts, type Passage } from "./index-read.js";
 import { founderNow } from "../chat/presence.js";
 import { burst, busy, caps, counts, misuse, spend, strike, ABUSE_DAILY, MAX_QUESTION } from "./limits.js";
 
@@ -166,9 +166,10 @@ export async function ask(request: Request, env: Env, ctx: ExecutionContext): Pr
     throw new HttpError(429, "daily_limit", `You can ask the guide ${s ? cap.signedIn : cap.signedOut} questions a day. Try again tomorrow, or send your question to the founder.`);
   }
 
-  const index = await readIndex(env);
   /* The last turn's question helps a short follow-up find its pages. */
   const lookup = history.length && q.split(" ").length < 6 ? `${q} ${history[history.length - 1]!.q}` : q;
+  /* The index, with the terms of this question from their files. */
+  const index = await withTerms(env, await readIndex(env), lookup);
   const hits = rank(index, lookup, TOP);
   await spend(env, who);
   if (!hits.length || hits[0]!.score < FLOOR) return json({ found: false, answer: null, sources: [] }, request, env);
