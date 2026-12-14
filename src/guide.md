@@ -58,6 +58,7 @@ crumbs:
 {% include "partials/guide/tape.md" %}
 {% include "partials/guide/the-test-bar-and-options.md" %}
 {% include "partials/guide/punctuation-and-numbers.md" %}
+{% guideRest %}
 {% include "partials/guide/word-lists.md" %}
 {% include "partials/guide/pinned-and-recent.md" %}
 {% include "partials/guide/restart-keys.md" %}
@@ -78,6 +79,7 @@ crumbs:
 {% include "partials/guide/word-modifiers.md" %}
 {% include "partials/guide/view-modifiers.md" %}
 {% include "partials/guide/motion-modifiers.md" %}
+{% guideRest %}
 {% include "partials/guide/listening-modifiers.md" %}
 {% include "partials/guide/layout-modifiers.md" %}
 {% include "partials/guide/adaptive-practice.md" %}
@@ -98,6 +100,7 @@ crumbs:
 {% include "partials/guide/element-symbols.md" %}
 {% include "partials/guide/spelling-bee.md" %}
 {% include "partials/guide/word-chain.md" %}
+{% guideRest %}
 {% include "partials/guide/word-ladder.md" %}
 {% include "partials/guide/endless-runs.md" %}
 {% include "partials/guide/endless-rules.md" %}
@@ -119,6 +122,7 @@ crumbs:
 {% include "partials/guide/drills.md" %}
 {% include "partials/guide/drills-made-from-your-typing.md" %}
 {% include "partials/guide/drills-by-language.md" %}
+{% guideRest %}
 {% include "partials/guide/challenges.md" %}
 {% include "partials/guide/challenge-ladders.md" %}
 {% include "partials/guide/todays-and-this-weeks-challenge.md" %}
@@ -140,6 +144,7 @@ crumbs:
 {% include "partials/guide/plays.md" %}
 {% include "partials/guide/short-stories.md" %}
 {% include "partials/guide/speeches.md" %}
+{% guideRest %}
 {% include "partials/guide/wikipedia.md" %}
 {% include "partials/guide/encyclopedia.md" %}
 {% include "partials/guide/quotes.md" %}
@@ -161,6 +166,7 @@ crumbs:
 {% include "partials/guide/reading.md" %}
 {% include "partials/guide/zen-reading.md" %}
 {% include "partials/guide/highlights-and-notes.md" %}
+{% guideRest %}
 {% include "partials/guide/read-on-the-practice-page.md" %}
 {% include "partials/guide/restart-and-skip-in-a-long-text.md" %}
 {% include "partials/guide/your-texts.md" %}
@@ -181,6 +187,7 @@ crumbs:
 {% include "partials/guide/guerillacoin.md" %}
 {% include "partials/guide/the-pay-book.md" %}
 {% include "partials/guide/supply-depot.md" %}
+{% guideRest %}
 {% include "partials/guide/selling-back.md" %}
 {% include "partials/guide/country-flags.md" %}
 {% include "partials/guide/your-cache.md" %}
@@ -202,6 +209,7 @@ crumbs:
 {% include "partials/guide/achievements.md" %}
 {% include "partials/guide/achievement-families.md" %}
 {% include "partials/guide/ribbons-and-medals.md" %}
+{% guideRest %}
 {% if site.accounts.enabled %}{% include "partials/guide/achievements-together.md" %}
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/season-honors.md" %}
@@ -225,6 +233,7 @@ crumbs:
 {% include "partials/guide/run-detail.md" %}
 {% include "partials/guide/run-history.md" %}
 {% include "partials/guide/stats-totals.md" %}
+{% guideRest %}
 {% include "partials/guide/daily-activity.md" %}
 {% include "partials/guide/habits.md" %}
 {% include "partials/guide/by-kind-of-typing.md" %}
@@ -247,6 +256,7 @@ crumbs:
 {% include "partials/guide/while-you-type-settings.md" %}
 {% include "partials/guide/text-and-cursor-settings.md" %}
 {% include "partials/guide/after-a-run-settings.md" %}
+{% guideRest %}
 {% include "partials/guide/look-settings.md" %}
 {% include "partials/guide/reading-settings.md" %}
 {% include "partials/guide/sound-settings.md" %}
@@ -268,6 +278,7 @@ crumbs:
 {% include "partials/guide/auto-advance.md" %}
 {% if site.accounts.enabled %}{% include "partials/guide/accounts.md" %}
 {% endif %}
+{% guideRest %}
 {% if site.accounts.enabled %}{% include "partials/guide/signing-in.md" %}
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/passkeys.md" %}
@@ -308,6 +319,7 @@ crumbs:
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/everyones-totals.md" %}
 {% endif %}
+{% guideRest %}
 {% if site.accounts.enabled %}{% include "partials/guide/teams.md" %}
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/duels.md" %}
@@ -348,6 +360,7 @@ crumbs:
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/books-together.md" %}
 {% endif %}
+{% guideRest %}
 {% if site.accounts.enabled %}{% include "partials/guide/camps.md" %}
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/camp-races-brackets-and-relays.md" %}

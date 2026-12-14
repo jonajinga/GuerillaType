@@ -41,6 +41,7 @@ The eighth release of the guide as a wiki (plans/guide-wiki.md, W8). The release
 - 29 articles in one topic, Settings (28 in the build without accounts): how Settings works, a page for each group, and a page for each thing a group opens. Written from the code and read a second time against it. The old Settings article stays as the short opening article, so its address and the information buttons that open it keep working.
 - Main's correction of December 13 (Motion off in Accessibility stills the cursor's glide and the text's sliding) is carried into Text and cursor.
 - The help sheet's common question on sounds opens Sound.
+- The whole guide on one page outgrew Nunjucks' stack at 231 parts: each include runs inside the one before it when nothing waits, and the page failed to render ("Maximum call stack size exceeded"). A new shortcode, guideRest, waits one turn and writes nothing; `scripts/guide-all-page.mjs` writes the page's include lines in the map's order with a rest after every twenty parts, so each group starts on a fresh stack. The page's words and HTML are unchanged.
 
 ## Release 521: The guide's pages on Stats (2026-12-14)
 
@@ -49,6 +50,9 @@ The seventh release of the guide as a wiki (plans/guide-wiki.md, W7). The releas
 - 28 articles in one topic, Stats, the same in both builds: the page as a whole, speed and accuracy, keys, runs and bests, and the reports. Written from the code and read a second time against it.
 - Two information buttons on Stats, Endurance and Training, open the reports' own articles.
 - The Achievements article claims the Achievements view of Stats for the coverage gate.
+- Found by the gates and corrected: the This month section opened with five sentences where its information sheet takes three; Stats asks the guide for the old id `achievements`, which now leads to the Achievements article; four articles that information buttons open joined the kept ids; a link named the wrong Settings group; check-content-style pins the heatmap's new address; the sentence check-achievements pins came back; the Stats article's table gives each article its own row, so no two short links crowd; twelve questions gained phrases, and one was reworded to ask for the report it names.
+- check-time-skill-boards (changed on main in release 514) forbade the words Time typed anywhere in the guide of the build without accounts. Stats names its own figure Time typed in both builds, and the Stats articles name it as Stats does; the gate now forbids the board (its name as a board, its article, its address) in the guide, and the words themselves on the privacy page and What's new, as before.
+- Measured: the index is 229 KB (ceiling 350 KiB), the terms 577 KB in 16 files, the texts 980 KB in 23. Calm: /guide/all/ and /guide/a-z/ raised to their measured values under the coordinating session's standing approval of December 13, 2026; two of their ceilings went down.
 
 ## Release 514: Your rank marks your XP, and a smoother cursor (2026-12-13)
 
