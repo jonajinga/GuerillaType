@@ -707,14 +707,15 @@ function phraseScore(e, q, exactOnly = false) {
    the custom fields' limits, when the bar has no such button. */
 function numberTests(q) {
   if (!bar) return [];
-  const m = /^(time|words?)?\s*(\d{1,4})\s*(s|secs?|seconds?|words?)?$/.exec(q);
+  const m = /^(time|words?)?\s*(\d{1,6})\s*(s|secs?|seconds?|words?)?$/.exec(q);
   if (!m) return [];
   const n = Number(m[2]);
   const said = m[1] || m[3] || "";
   const time = !/^w/.test(said);
   const wordsToo = !said || /^w/.test(said);
   const lim = bar.limits || {};
-  const within = ([a, b] = [1, 9999]) => n >= a && n <= b;
+  /* A limit of null is none: a time has no upper limit (release 516). */
+  const within = ([a, b] = [1, 9999]) => n >= a && (b == null || n <= b);
   const out = [];
   if (time && !(bar.durations || []).includes(n) && within(lim.duration)) out.push({ c: { mode: "time", duration: n }, score: said ? 300 : 190 });
   if (wordsToo && !(bar.words || []).includes(n) && within(lim.words)) out.push({ c: { mode: "words", words: n }, score: said ? 300 : 150 });

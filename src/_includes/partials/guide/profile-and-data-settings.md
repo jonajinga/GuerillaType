@@ -12,7 +12,8 @@ A profile keeps its own settings, runs, stats and achievements. See [Profiles](/
 | **[New profile](/settings/profile-and-data/#profile-add)** | Makes a new profile and switches to it. | A button. |
 | **[Rename this profile](/settings/profile-and-data/#profile-rename)** | Gives this profile another name. | A button. |
 | **[Delete this profile](/settings/profile-and-data/#profile-delete)** | Deletes this profile, with its own background picture, font file, and highlights and notes. You type `delete` to confirm.{% if site.accounts.enabled %} A profile in your account is deleted from your account and from every device you sign in on, the next time each one syncs.{% endif %} | A button. |
-| **[Your presets are pins now](/settings/profile-and-data/#presets-pinned)** | Your presets are pins now. One line leads to You, then Pinned, where each opens its test and puts back the settings it saved. See [Tags, pins and favorites](/guide/tags-pins-and-favorites/). | A link. |
+| **[Presets](/settings/profile-and-data/#setting-presets)** | Keeps all your settings under a name. Type a name and press **Save these settings**; **Apply** puts a preset's settings back, and **Delete** takes it away. A preset does not change when your settings change later. See [Presets](/guide/tags-pins-and-favorites/#presets). | A name, and a button. |
+| **[Presets from before are pins](/settings/profile-and-data/#presets-pinned)** | The lettered presets of before are pins now, under You, then Pinned, where each opens its test and puts back the settings it saved. | A link. |
 
 ### Saving and loading a copy
 

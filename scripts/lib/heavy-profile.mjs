@@ -15,7 +15,7 @@
    It is deterministic: one seed, one profile, as of the day it runs.
    Used by check-book-speed. */
 
-export async function seedHeavy({ runs = 1000, typed = 4300 } = {}) {
+export async function seedHeavy({ runs = 1000, typed = 4300, speed = 1 } = {}) {
   const prof = await import("/assets/js/profiles.js");
   const { AdaptiveModel } = await import("/assets/js/engine/adaptive.js");
   const S = await import("/assets/js/engine/service.js");
@@ -57,7 +57,9 @@ export async function seedHeavy({ runs = 1000, typed = 4300 } = {}) {
       if (at > now - 60000) continue;
       const [mode, dur] = pick(MODES);
       const ms = dur ? dur * 1000 : 20000 + Math.floor(rnd() * 70000);
-      const wpm = Math.round((48 + d / -20 + rnd() * 30 + 30) * 100) / 100;
+      /* `speed` scales every run: 1 is the fast typist the speed gate
+         wants; the guide's pictures ask for a learner (0.5). */
+      const wpm = Math.round((48 + d / -20 + rnd() * 30 + 30) * speed * 100) / 100;
       const acc = Math.round((92 + rnd() * 7.9) * 10) / 10;
       const chars = Math.round((wpm * 5 * ms) / 60000);
       const errors = Math.round(chars * (1 - acc / 100));
@@ -86,9 +88,9 @@ export async function seedHeavy({ runs = 1000, typed = 4300 } = {}) {
   const missedWords = {};
   for (let i = 0; i < 300; i++) missedWords[pick(words) + i] = { n: 1 + Math.floor(rnd() * 6), last: now - Math.floor(rnd() * 90) * DAY, since: now - 200 * DAY };
   const testBests = {
-    "time:60:english:standard": { wpm: 92.4, acc: 98.1, at: sessions[5].at, nc: 462, ms: 60000 },
-    "time:30:english:standard": { wpm: 95.1, acc: 97.6, at: sessions[9].at, nc: 238, ms: 30000 },
-    "words:50:english:standard": { wpm: 88.2, acc: 99.0, at: sessions[14].at },
+    "time:60:english:standard": { wpm: Math.round(92.4 * speed * 10) / 10, acc: 98.1, at: sessions[5].at, nc: 462, ms: 60000 },
+    "time:30:english:standard": { wpm: Math.round(95.1 * speed * 10) / 10, acc: 97.6, at: sessions[9].at, nc: 238, ms: 30000 },
+    "words:50:english:standard": { wpm: Math.round(88.2 * speed * 10) / 10, acc: 99.0, at: sessions[14].at },
   };
 
   /* A year of coins: drops on most days, purchases, a sale, quarters

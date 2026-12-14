@@ -242,7 +242,9 @@ const REMOVED = ["/analytics/", "/community-stats/", "/cost/", "/tech-stack/", "
   /* The owner's decisions of 8 November 2026: about and the FAQ joined
      the guide, the support pages went because the site takes no payments,
      the inbox with its announcements. */
-  "/about/", "/faq/", "/support/", "/supporters/", "/inbox/"];
+  "/faq/", "/support/", "/supporters/", "/inbox/"];
+/* /about/ came back as a page of its own on December 13, 2026 (the
+   owner's request; plans/about.md), so it is no longer in this list. */
 
 // ---------------------------------------------------------------- server
 const TYPES = {
@@ -1143,9 +1145,9 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
           oneLine: new Set(parts.map((e) => Math.round(e.getBoundingClientRect().top / 8))).size === 1, chipsShown: !!f.parentNode.querySelector(".mc-choice__picks").getClientRects().length,
           limit: f.querySelector(".mc-custom__limit").textContent, limitShown: !!f.querySelector(".mc-custom__limit").getClientRects().length, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth, W: innerWidth, kind: f.getAttribute("data-custom-form") === kind };
       }, [place.scope, kind]);
-      chk(!!opened && opened.kind && opened.focus && opened.keypad === "numeric" && /seconds|words/.test(opened.label) && opened.start === "Start" && opened.closeName === "Close" && !opened.chipsShown && opened.limit === "" && !opened.limitShown
+      chk(!!opened && opened.kind && opened.focus && opened.keypad === (kind === "duration" ? "text" : "numeric") && /seconds|words/.test(opened.label) && opened.start === "Start" && opened.closeName === "Close" && !opened.chipsShown && opened.limit === "" && !opened.limitShown
         && opened.boxes.every((b) => b.h >= 43.5 && b.w >= 43.5 && b.right <= opened.W + 0.5) && opened.oneLine && opened.sideways <= 0,
-        `L. ${row}, ${place.name}: Custom turns its row into a labeled number field, Start and Close, each 44 px and on one line, with focus in the field, the number keypad asked for, and nothing past the screen`, JSON.stringify(opened));
+        `L. ${row}, ${place.name}: Custom turns its row into a labeled number field, Start and Close, each 44 px and on one line, with focus in the field, the number keypad asked for Words and the full keyboard for Time's h, m and s (release 516), and nothing past the screen`, JSON.stringify(opened));
       /* None, then a value outside the limits: nothing starts, and the limits are said. */
       const said = [];
       for (const v of ["", TRY[kind].bad]) {
@@ -1595,7 +1597,7 @@ chk(WIDTHS.filter((x) => x.how === "panels").every((w) => Object.entries(firstBy
    footer", "I'm good with it just there"). */
 /* The Assembly first (the owner, 22 November 2026: "positioned so
    people actually use it"); it is a row of You's too. */
-const FOOTER = [["Feedback", "/board/"], ["What's new", "/changelog/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ...(site.accounts.enabled ? [["Site stats", "/totals/"]] : []), ["Sitemap", "/sitemap/"]];
+const FOOTER = [["Feedback", "/board/"], ["What's new", "/changelog/"], ["Contact", "/contact/"], ["About", "/about/"], ["Privacy", "/privacy/"], ...(site.accounts.enabled ? [["Site stats", "/totals/"]] : []), ["Sitemap", "/sitemap/"]];
 const footShown = nav.footer.filter((i) => !i.menuOnly);
 /* The footer is a directory since the Apple way (plans/apple-sitewide.md,
    phase 8): five groups, the last of them The site, which is the
@@ -1610,7 +1612,7 @@ chk(dir.every((g) => g.id === "site" || g.items.every((i) => panelItems.some((x)
   "G. every link of the footer's directory but The site's is a link the menus hold", "");
 chk(JSON.stringify(footShown.map((i) => [i.label, i.href])) === JSON.stringify(FOOTER)
   && nav.footer.some((i) => i.menuOnly && i.href === "/guide/"),
-  `G. the footer is Feedback, What's new, Contact, Privacy${site.accounts.enabled ? ", Site stats" : ""} and Sitemap (N.3; the owner's names of 22 November and December 12, 2026), and the guide in the phone menu only`, nav.footer.map((i) => i.label).join(", "));
+  `G. the footer is Feedback, What's new, Contact, About (December 13, 2026), Privacy${site.accounts.enabled ? ", Site stats" : ""} and Sitemap (N.3; the owner's names of 22 November and December 12, 2026), and the guide in the phone menu only`, nav.footer.map((i) => i.label).join(", "));
 /* Terms and License, off the footer since N.3: on the site map and in
    a line at the foot of the privacy page, both one footer click away. */
 {

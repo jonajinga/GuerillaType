@@ -1,0 +1,162 @@
+{
+  "name": "TypingClub",
+  "url": "https://www.typingclub.com/",
+  "checked": "2026-12-13",
+  "rows": {
+    "free": {
+      "mark": "partly",
+      "text": "Free for individuals and schools. A paid School Edition is optional.",
+      "source": "https://www.typingclub.com/"
+    },
+    "paid_plan": {
+      "mark": "yes",
+      "text": "A School Edition is optional. An Individual Premium Edition is also listed.",
+      "source": "https://www.typingclub.com/"
+    },
+    "ads": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "account_needed": {
+      "mark": "no",
+      "text": "An optional profile saves your progress.",
+      "source": "https://www.typingclub.com/"
+    },
+    "signin_methods": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "lessons": {
+      "mark": "yes",
+      "text": "Hundreds of lessons in several languages.",
+      "source": "https://www.typingclub.com/"
+    },
+    "adaptive": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "timed_tests": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "word_tests": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "quotes": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "punct_numbers": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "books": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "own_text": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "code": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "games": {
+      "mark": "yes",
+      "text": "Games within lessons.",
+      "source": "https://www.typingclub.com/"
+    },
+    "live_races": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "duels": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "leaderboards": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "stats_history": {
+      "mark": "partly",
+      "text": "You can play back past performances.",
+      "source": "https://www.typingclub.com/"
+    },
+    "key_stats": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "export": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "layouts": {
+      "mark": "yes",
+      "text": "QWERTY and Dvorak, plus left-hand and right-hand lesson plans.",
+      "source": "https://www.typingclub.com/"
+    },
+    "languages": {
+      "mark": "yes",
+      "text": "Lessons in English and 20 other languages.",
+      "source": "https://www.typingclub.com/"
+    },
+    "themes": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "sounds": {
+      "mark": "partly",
+      "text": "A voice-over option reads each word aloud.",
+      "source": "https://www.typingclub.com/"
+    },
+    "offline": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "mobile": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "open_source": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "classes": {
+      "mark": "yes",
+      "text": "School Edition for teachers, schools, and districts.",
+      "source": "https://www.typingclub.com/"
+    },
+    "privacy_notes": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    }
+  },
+  "strengths": [
+    "Has accessibility features, including a voice-over option.",
+    "Offers lesson series in many languages, plus Dvorak and one-hand plans.",
+    "Says it serves more than 50,000 schools and districts."
+  ]
+}

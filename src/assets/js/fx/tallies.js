@@ -56,10 +56,22 @@ function rowHtml(t) {
     + (t.href ? `<a class="results__tally-main" href="${esc(t.href)}" data-tip="${esc(t.tip)}">` : `<span class="results__tally-main" tabindex="0" data-tip="${esc(t.tip)}">`)
     + `<span class="results__tally-fig" aria-hidden="true">${t.label ? `<b class="results__tally-label">${esc(t.label)}</b>` : `${lead}<b class="results__tally-n" data-from="${t.from}" data-to="${t.to}">${fmt(t.to)}</b>`}${t.unit ? ` <span class="results__tally-unit">${esc(t.unit)}</span>` : ""}</span>`
     + `<span class="visually-hidden">${esc(t.said)}</span>${t.href ? "</a>" : "</span>"}`
-    + `<span class="results__tally-gain" aria-hidden="true">+${fmt(t.gain)}</span>`
+    + `<span class="results__tally-gain" aria-hidden="true">${t.gainText != null ? esc(t.gainText) : `+${fmt(t.gain)}`}</span>`
     + bar
     + (t.under || "")
     + `</div>`;
+}
+
+/* XP for a run that did not raise it (the owner, December 14, 2026: a
+   fall shows "the new format with the users profile rank", as a rise
+   does): the same row, the rank's insignia, the total, and the change
+   on the right, "−318" or "No change"; or, with no total to show, the
+   short word ("Soon", "Not worked out") in its place. The words stay
+   in its tooltip. */
+export function xpStillHtml({ xp, change, label, tip, bar }) {
+  const ch = change == null ? null : Math.round(change);
+  const gainText = label ? "" : ch == null ? "" : ch < 0 ? `\u2212${fmt(-ch)}` : "No change";
+  return rowHtml({ id: "results-xp-said", kind: "compass", mark: compassMark(), label: label || null, from: Math.round(xp || 0), to: Math.round(xp || 0), gainText, tip, said: tip, bar });
 }
 
 /* The rows, as HTML, from what the run added:

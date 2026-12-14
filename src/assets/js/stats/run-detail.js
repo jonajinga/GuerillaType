@@ -411,7 +411,9 @@ function niceTicks(min, max, count) {
    the plot really has: the smallest step that leaves about 36 px per
    label. Choosing from the length alone put ten labels in 220 px for a
    ten-minute run on a phone, each on top of the next. */
-const TICK_STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1200, 1800, 3600];
+/* Past an hour too, since a timed test has no upper limit (release 516):
+   ticks of two, four, six and twelve hours and a day. */
+const TICK_STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1200, 1800, 3600, 7200, 14400, 21600, 43200, 86400];
 export function tickSeconds(n, plotWidth = 600) {
   const perSecond = Math.max(1, plotWidth) / Math.max(1, n);
   const step = TICK_STEPS.find((s) => s * perSecond >= 36) || TICK_STEPS[TICK_STEPS.length - 1];
@@ -420,8 +422,9 @@ export function tickSeconds(n, plotWidth = 600) {
   if (!out.length) out.push(n);
   return out;
 }
-/* 45s, then 1:30 from a minute up. */
+/* 45s, then 1:30 from a minute up, and 1:30:00 from an hour up. */
 function secondsLabel(v) {
   if (v < 60) return `${v}s`;
-  return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`;
+  if (v < 3600) return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`;
+  return `${Math.floor(v / 3600)}:${String(Math.floor((v % 3600) / 60)).padStart(2, "0")}:${String(v % 60).padStart(2, "0")}`;
 }

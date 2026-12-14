@@ -1,0 +1,162 @@
+{
+  "name": "Monkeytype",
+  "url": "https://monkeytype.com/",
+  "checked": "2026-12-13",
+  "rows": {
+    "free": {
+      "mark": "yes",
+      "text": "",
+      "source": "https://monkeytype.com/about"
+    },
+    "paid_plan": {
+      "mark": "no",
+      "text": "",
+      "source": "https://monkeytype.com/settings"
+    },
+    "ads": {
+      "mark": "yes",
+      "text": "One ad shows on the result page by default. You can turn ads off.",
+      "source": "https://monkeytype.com/settings"
+    },
+    "account_needed": {
+      "mark": "no",
+      "text": "An account saves your history.",
+      "source": "https://monkeytype.com/about"
+    },
+    "signin_methods": {
+      "mark": "partly",
+      "text": "Email and password.",
+      "source": "https://monkeytype.com/login"
+    },
+    "lessons": {
+      "mark": "no",
+      "text": "",
+      "source": "https://monkeytype.com/"
+    },
+    "adaptive": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "timed_tests": {
+      "mark": "yes",
+      "text": "15, 30, 60, and 120 seconds.",
+      "source": "https://monkeytype.com/"
+    },
+    "word_tests": {
+      "mark": "yes",
+      "text": "10, 25, 50, and 100 words.",
+      "source": "https://monkeytype.com/"
+    },
+    "quotes": {
+      "mark": "yes",
+      "text": "Short, medium, and long quotes.",
+      "source": "https://monkeytype.com/"
+    },
+    "punct_numbers": {
+      "mark": "yes",
+      "text": "Punctuation and numbers toggles.",
+      "source": "https://monkeytype.com/"
+    },
+    "books": {
+      "mark": "no",
+      "text": "",
+      "source": "https://monkeytype.com/settings"
+    },
+    "own_text": {
+      "mark": "yes",
+      "text": "Custom mode, with an option to open a file.",
+      "source": "https://monkeytype.com/"
+    },
+    "code": {
+      "mark": "yes",
+      "text": "69 code word lists.",
+      "source": "https://monkeytype.com/settings"
+    },
+    "games": {
+      "mark": "no",
+      "text": "",
+      "source": "https://monkeytype.com/settings"
+    },
+    "live_races": {
+      "mark": "no",
+      "text": "",
+      "source": "https://monkeytype.com/"
+    },
+    "duels": {
+      "mark": "no",
+      "text": "",
+      "source": "https://monkeytype.com/"
+    },
+    "leaderboards": {
+      "mark": "yes",
+      "text": "All-time, weekly, and daily boards.",
+      "source": "https://monkeytype.com/leaderboards"
+    },
+    "stats_history": {
+      "mark": "yes",
+      "text": "With an account.",
+      "source": "https://monkeytype.com/about"
+    },
+    "key_stats": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "export": {
+      "mark": "partly",
+      "text": "Settings export as JSON. A copy of your data is by request.",
+      "source": "https://monkeytype.com/settings"
+    },
+    "layouts": {
+      "mark": "yes",
+      "text": "239 layouts, including Dvorak and Colemak.",
+      "source": "https://monkeytype.com/settings"
+    },
+    "languages": {
+      "mark": "yes",
+      "text": "446 word lists and languages.",
+      "source": "https://monkeytype.com/settings"
+    },
+    "themes": {
+      "mark": "yes",
+      "text": "187 presets, plus a custom theme and background.",
+      "source": "https://monkeytype.com/settings"
+    },
+    "sounds": {
+      "mark": "yes",
+      "text": "Key click, error, and time-warning sounds.",
+      "source": "https://monkeytype.com/settings"
+    },
+    "offline": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "mobile": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "open_source": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "classes": {
+      "mark": "no",
+      "text": "",
+      "source": "https://monkeytype.com/"
+    },
+    "privacy_notes": {
+      "mark": "yes",
+      "text": "Collects email, username, and test details. Uses analytics, error tracking, and ads.",
+      "source": "https://monkeytype.com/privacy-policy.html"
+    }
+  },
+  "strengths": [
+    "Very wide choice: 187 themes, 239 layouts, and 446 word lists.",
+    "Daily, weekly, and all-time leaderboards.",
+    "Strict practice settings, such as failing a test on one wrong key."
+  ]
+}

@@ -574,6 +574,32 @@
 {% include "partials/practice/shell/mode-sheet.njk" %}
 {% include "partials/practice/shell/test-rules.njk" %}
 {% include "partials/practice/shell/modifiers.njk" %}
+{% include "partials/practice/shell/tags.njk" %}
+  {#- The line above the test (the owner, December 13, 2026): while Save
+      results is off, one plain sentence says so, so nobody forgets; and
+      the tags chosen before a test, while any are on. Written in the
+      first paint from the stored profile, so it never arrives late and
+      moves the text; pages/practice-tags.js keeps it up to date. A ranked
+      run, a duel and a race always count, so the sentence is not shown
+      there. A long tag wraps. -#}
+  <p class="tt-flags" id="tt-flags" hidden>
+    <span class="tt-flags__part" id="tt-flags-save" hidden>Results are not being saved. <button type="button" class="tt-flags__btn" id="tt-flags-save-on" data-save-on>Turn saving on</button></span>
+    <span class="tt-flags__part" id="tt-flags-tags" hidden><span id="tt-flags-tags-text"></span> <button type="button" class="tt-flags__btn" id="tt-flags-tags-edit" aria-haspopup="dialog" aria-controls="tt-tags-dialog">Change tags</button></span>
+  </p>
+  <script>{% minscript %}
+  (function(){try{
+    var ps=JSON.parse(localStorage.getItem("tt:profiles")||"[]"),id=JSON.parse(localStorage.getItem("tt:active-profile")||"null"),p=null,i;
+    for(i=0;i<ps.length;i++){if(ps[i]&&ps[i].id===id){p=ps[i];break;}}p=p||ps[0];
+    var pr=(p&&p.preferences)||{},q=new URLSearchParams(location.search),L={{ resultTags | dump | safe }};
+    var counted=/^(ranked|duel|grouprace|bracket|relay|open|dailyduel|live)$/;var ex=false;q.forEach(function(v,k){if(counted.test(k)&&v)ex=true;});
+    var off=pr.saveResults===false&&!ex,tags=Array.isArray(pr.runTags)?pr.runTags:[],names=[];
+    for(i=0;i<tags.length&&names.length<8;i++){var t=tags[i];if(typeof t!=="string")continue;if(t.charAt(0)==="~"){if(t.length>1&&t.length<=33)names.push(t.slice(1));}else if(L[t])names.push(L[t]);}
+    if(!off&&!names.length)return;
+    if(off)document.getElementById("tt-flags-save").hidden=false;
+    if(names.length){document.getElementById("tt-flags-tags-text").textContent="Tags: "+names.join(", ")+".";document.getElementById("tt-flags-tags").hidden=false;}
+    document.getElementById("tt-flags").hidden=false;
+  }catch(e){}})();
+  {% endminscript %}</script>
   <div id="tt-stage" class="tt-stage" data-mode="time" data-state="idle" data-focused="false">
     {# Aggressive autofill suppression. iOS Safari ignores plain
        autocomplete="off" on text inputs; pile on every known signal
@@ -1583,5 +1609,13 @@
       <span class="tt-keys__group"><kbd>Tab</kbd> <kbd>Enter</kbd> restart</span>
       <span class="tt-keys__group"><kbd>Esc</kbd> end test</span>
     </p>
+    {%- if page.url == "/" %}
+    {# What is GuerillaType? (the owner, December 13, 2026): one quiet
+       link on the home page, for everyone, to the About page. The last
+       thing under the test at every width, and out of sight while a
+       test runs. On a phone, where the key hints are not shown, it is
+       the one thing here. #}
+    <p class="tt-about"><a class="tt-about__link" href="/about/">What is GuerillaType?</a></p>
+    {%- endif %}
   </div>
 </div>

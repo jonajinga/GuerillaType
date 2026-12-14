@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 254 new posts, one feature each, oldest first.
+-- 255 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1561,3 +1561,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-13T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-508' AND title = 'The boards, drawn as designed' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Tags before a test, and a switch for saving results', 'Choose tags before you type, from Options, then Tags. They go on every run you finish until you turn them off, and a quiet line above the text names them. Write tags of your own, up to 16 characters each. Only you see your tags. In Stats, History''s By tag table compares your runs for each tag: how many, the average and best speed, and the average accuracy. Save results, in Settings, After a run, and in the test''s Options. Turn it off to type without keeping score: a run you finish, or a round of a game, is not saved and counts toward nothing. While Save results is off, a line above the test and on each game''s start screen says so. Ranked runs, duels and races always count, whether Save results is on or off.', 'live', '["typing-test","stats","settings"]', NULL, NULL, 'release-517', 0, NULL, NULL, '2026-12-14T12:00:00.000Z', '2026-12-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-517' AND title = 'Tags before a test, and a switch for saving results');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-517' AND title = 'Tags before a test, and a switch for saving results' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

@@ -14,17 +14,25 @@
    in one short line and starts nothing. The limits and the reading of
    the field are the test's own (engine/custom-length.js).
 
+   Since release 516 (the owner, December 13, 2026) a time takes hours
+   and minutes as well as seconds ("1h30m", "90m", "45s", "2h"), 0 in
+   either field opens zen, the site's endless practice, and a value
+   that cannot be read says so in the same line. One short line under
+   the field says what it takes until something is typed wrong.
+
    nav.js fetches this module at the first press, so no page pays for
    it that never opens one. With scripts off Custom is a plain link to
    the typing page with its length field ready, as release 407 left
    it. */
 
-import { readCustomLength, limitLine } from "./engine/custom-length.js";
+import { readCustomLength, customLine, hintLine, CUSTOM_MAX_CHARS } from "./engine/custom-length.js";
 import { icon } from "./util/icons.js";
 
 const WORDS = {
-  duration: { name: "Custom length, in seconds", hint: "Seconds", mode: "time" },
-  words: { name: "Custom number of words", hint: "Words", mode: "words" },
+  /* A time takes letters (h, m and s), so its keyboard is the full
+     one; a count asks for the number keypad. */
+  duration: { name: "Custom length, in seconds, minutes or hours", hint: "Seconds", mode: "time", keys: 'inputmode="text" autocapitalize="off" spellcheck="false"' },
+  words: { name: "Custom number of words", hint: "Words", mode: "words", keys: 'inputmode="numeric" pattern="[0-9]*"' },
 };
 let made = 0;
 
@@ -41,11 +49,13 @@ export function openCustom(chip) {
   form.setAttribute("data-custom-form", kind);
   form.innerHTML = `
     <label class="visually-hidden" for="${id}">${w.name}</label>
-    <input class="mc-custom__field" id="${id}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" enterkeyhint="go" placeholder="${w.hint}" aria-describedby="${id}-limit">
+    <input class="mc-custom__field" id="${id}" type="text" ${w.keys} maxlength="${CUSTOM_MAX_CHARS}" autocomplete="off" enterkeyhint="go" placeholder="${w.hint}" aria-describedby="${id}-hint ${id}-limit">
     <button type="submit" class="mc-custom__start">Start</button>
     <button type="button" class="mc-custom__close" aria-label="Close">${icon("x")}</button>
+    <p class="mc-custom__hint" id="${id}-hint">${hintLine(kind)}</p>
     <p class="mc-custom__limit" id="${id}-limit" role="status"></p>`;
   const field = form.querySelector("input");
+  const hint = form.querySelector(".mc-custom__hint");
   const limit = form.querySelector(".mc-custom__limit");
   const close = () => {
     form.remove();
@@ -56,13 +66,15 @@ export function openCustom(chip) {
     e.preventDefault();
     const read = readCustomLength(kind, field.value);
     if (!read || !read.ok) {
-      limit.textContent = limitLine(kind);
+      limit.textContent = customLine(kind, read);
+      hint.hidden = true;
       field.setAttribute("aria-invalid", "true");
       field.focus({ preventScroll: true });
       field.select();
       return;
     }
-    location.assign(`/practice/?mode=${w.mode}&custom=${kind}&length=${read.n}`);
+    /* 0 is zen, as the mode list opens it. */
+    location.assign(read.zen ? "/practice/?mode=zen" : `/practice/?mode=${w.mode}&custom=${kind}&length=${read.n}`);
   });
   /* After the press has finished: the header's panel closes on a press
      outside it (nav.js), and a button taken out of the page while its
@@ -75,7 +87,7 @@ export function openCustom(chip) {
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
     else if (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "Home" || e.key === "End") e.stopPropagation();
   });
-  field.addEventListener("input", () => { if (limit.textContent) { limit.textContent = ""; field.removeAttribute("aria-invalid"); } });
+  field.addEventListener("input", () => { if (limit.textContent) { limit.textContent = ""; hint.hidden = false; field.removeAttribute("aria-invalid"); } });
   chips.hidden = true;
   chips.after(form);
   field.focus({ preventScroll: true });

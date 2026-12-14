@@ -41,6 +41,14 @@ Tags are words such as "warm-up" or "tired" that you put on a run. See [Tags, pi
 
 A new personal best can set off fireworks, and the card can show coaching; each has a switch in [Settings, After a run](/settings/after-a-run/#pref-bestFireworks).
 
+<h3 id="saving-results">Saving results</h3>
+
+**Save results**, in [Settings, After a run](/settings/after-a-run/#pref-saveResults) and in the test's **Options**, is on at first. Turn it off to type without keeping score: a run you finish on the typing test shows its card, headed **Not saved**, and is then forgotten, and so is a round of a game.
+
+It is not in your stats, and it counts toward no personal best, {% if site.accounts.enabled %}board, {% endif %}mission, coin, Service, streak, daily goal or achievement. Nothing about it is sent anywhere.
+
+While it is off, one line above the test says so, with **Turn saving on**, and a line on each game's start screen says so too, so you never forget.{% if site.accounts.enabled %} Ranked runs, duels and races always count, since typing one is the choice to send it.{% endif %}
+
 ### Why a run set no best
 
 When a test sets no personal best, the card says why in a line, and what to do to set one. [Personal bests](/guide/personal-bests/) lists the reasons.

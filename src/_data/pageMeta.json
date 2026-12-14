@@ -7,6 +7,10 @@
   "title": "Page not found",
   "description": "There is no page at this address, so try the search or start again from the home page."
  },
+ "/about/": {
+  "fullTitle": "What is GuerillaType? A free typing tutor for everyone",
+  "description": "GuerillaType is a free typing tutor: lessons from the first key, typing tests, public-domain books, games, and stats, with no account needed."
+ },
  "/authors/": {
   "title": "Authors",
   "description": "Browse authors and type their books, stories, poems, speeches, songs, fables, and quotes, with search, filters, and sorting."

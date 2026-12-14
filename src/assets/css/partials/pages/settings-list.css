@@ -335,3 +335,18 @@ a.settings-side__row[aria-current="page"]:visited{background:var(--fg-0);color:v
 .settings-side__row[aria-current="page"] .settings-side__value{color:color-mix(in srgb, var(--bg-0) 75%, var(--fg-0))}
 /* A picture's credit in Settings: one line with its i button (release 296). */
 .background-credit__line{margin:0;max-width:none}
+/* Your own tags (Settings, After a run, Result tags): a row each, its
+   words wrapping, and the field to write one. */
+.own-tag-row .glist__label{overflow-wrap:anywhere}
+.own-tag-row__remove{flex:none;margin-left:auto}
+.own-tags__add{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+.own-tags__input{flex:1 1 9rem;min-width:0;font:inherit;padding:.35rem .5rem;border:1px solid var(--border,var(--bg-2));border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0)}
+#own-tags[hidden]{display:none}
+/* Presets (Settings, Profile and data; release 518): a row each, the
+   name wrapping, Apply and Delete at the end; the name field below. */
+.setting-presets[hidden]{display:none}
+.setting-preset{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+.setting-preset__name{flex:1 1 8rem;min-width:0;overflow-wrap:anywhere}
+.setting-preset__acts{display:inline-flex;flex:none;gap:var(--space-1);margin-left:auto}
+.setting-presets__add{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+.setting-presets__input{flex:1 1 9rem;min-width:0;font:inherit;padding:.35rem .5rem;border:1px solid var(--border,var(--bg-2));border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0)}

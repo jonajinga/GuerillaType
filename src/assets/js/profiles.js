@@ -1,4 +1,5 @@
 import { KEYED_LISTS, stampList } from "./engine/keyed-lists.js";
+import { ensureZenBests } from "./engine/zen-bests.js";
 import { nowIso as clockNowIso } from "./util/clock.js";
 import { read, write, writeText, getMeta, setMeta, getDeviceId, clearOldBests, clearOldXp, dropRetiredFields, keepDamaged, KEY_PROFILES, KEY_ACTIVE, KEY_RUNNING, KEY_SYNC_DELETES, SCHEMA_VERSION } from "./storage.js";
 import { upgradeCollection, upgradeCollections } from "./engine/collection-items.js";
@@ -423,6 +424,9 @@ export function newProfile(name = "Default") {
     /* Endurance bests by length: { "t:1800": { wpm, acc, at } }
        (pages/endurance-run.js). */
     enduranceBests: {},
+    /* Zen's own bests (release 520): { long: { v, id, at }, words, s5,
+       s15, s30, s60, acc, cons } (engine/zen-bests.js). */
+    zenBests: {},
     /* The day's picks typed (today/marks.js). */
     todayPicks: {},
     /* The bests of the modes on /modes/ (release 114): { "proverb:standard":
@@ -1066,6 +1070,9 @@ export function upgradeProfile(p) {
   /* And from before schema 9, quote collections, moved over unchanged
      (storage.js migrateV8ToV9). */
   upgradeCollections(out);
+  /* And the zen bests (release 520), from the backup's zen runs when it
+     has none of its own (engine/zen-bests.js). */
+  if (!p.zenBests || typeof p.zenBests !== "object" || Array.isArray(p.zenBests)) { delete out.zenBests; ensureZenBests(out); }
   /* And the arrangement of quarters from before the flat picture
      (engine/pref-depth.js): dropped. The places stay as the backup has
      them, since a person who imports one asks for them. */
@@ -1136,7 +1143,14 @@ const KEEP_ON_RESET = {
      leaves it as it is, and the settings file leaves it out. So with
      what it wears from the Supply Depot and the kits saved (social/
      my-outfit.js), which name items the profile owns. */
-  preferences: ["layoutEmulate", "physicalKeyboard", "customThemes", "historyPresets", "picture", "outfit", "kits", "quarters", "keyboard"],
+  preferences: ["layoutEmulate", "physicalKeyboard", "customThemes", "historyPresets", "picture", "outfit", "kits", "quarters", "keyboard",
+    /* Your own tags (release 517) are words you wrote, not a setting:
+       Reset keeps them. The tags on now and Save results go back to none
+       and on, as settings do. */
+    "ownTags",
+    /* Your presets (release 518) are saved sets of settings, as a saved
+       theme is: Reset puts the settings back and keeps the presets. */
+    "settingPresets"],
 };
 function resetGroup(cur, defaults, keep) {
   const now = cur && typeof cur === "object" && !Array.isArray(cur) ? cur : {};
@@ -1169,7 +1183,12 @@ export function resetSettings() {
    (own-picture.js): with it chosen, the file names no picture and says
    why in its `note`. */
 export const SETTINGS_FILE_KIND = "guerillatype-settings";
-const LEAVE_OUT_OF_FILE = ["customThemes", "historyPresets", "resultDetailsOpen", "resultSections", "picture", "outfit", "kits", "keyboard"];
+const LEAVE_OUT_OF_FILE = ["customThemes", "historyPresets", "resultDetailsOpen", "resultSections", "picture", "outfit", "kits", "keyboard", "settingPresets"];
+/* A preset (setting-presets.js, release 518) holds what the file holds,
+   less three things that are not how the site looks, sounds or tests:
+   your own tags, the tags on now, and whether results are saved. A
+   preset that turned saving off without a word would be a trap. */
+export const LEAVE_OUT_OF_PRESET = [...LEAVE_OUT_OF_FILE, "ownTags", "runTags", "saveResults"];
 const FILE_KEY = /^[A-Za-z][A-Za-z0-9]{0,40}$/;
 /* A value a setting can hold: a switch, a number, null, a short string,
    or a small list or map of those (auto-advance). Anything larger is
@@ -1197,13 +1216,13 @@ function fileGroup(src, leave) {
 const OWN_PICTURE_ID = "own";
 export const OWN_PICTURE_NOTE = "Your own background picture is not in this file. It stays in the browser it was chosen in.";
 const isBuiltThemePointer = (v) => typeof v === "string" && v.indexOf("custom:") === 0;
-export function settingsFile(profile) {
+export function settingsFile(profile, leave = LEAVE_OUT_OF_FILE) {
   const p = profile || getActive() || {};
   const settings = fileGroup(p.settings, []);
   /* Live speed counts only when chosen (liveSpeedOn, below), so the
      file says what the person sees, not the bare stored value. */
   settings.showLiveWPM = liveSpeedOn(p);
-  const preferences = fileGroup(p.preferences, LEAVE_OUT_OF_FILE);
+  const preferences = fileGroup(p.preferences, leave);
   if (isBuiltThemePointer(preferences.theme)) delete preferences.theme;
   const out = { kind: SETTINGS_FILE_KIND, version: 1, savedAt: new Date().toISOString(), settings, preferences };
   if (preferences.background === OWN_PICTURE_ID) {
@@ -1228,7 +1247,18 @@ export async function importSettings(file) {
   const preferences = fileGroup(data.preferences, LEAVE_OUT_OF_FILE);
   const count = Object.keys(settings).length + Object.keys(preferences).length;
   if (!count) throw new Error("This settings file holds no settings. Choose a file saved with Export settings.");
-  const saved = updateActive((p) => {
+  if (!applySettingsValues(settings, preferences)) throw new Error(NO_ROOM_MESSAGE);
+  return { count };
+}
+
+/* Put a set of settings over the active profile's, as a settings file
+   or a preset holds them: each one named replaces this profile's, and
+   one not named stays as it is. Returns the saved profile, or null when
+   the browser refused the write. */
+export function applySettingsValues(settingsIn, preferencesIn, leave = LEAVE_OUT_OF_FILE) {
+  const settings = fileGroup(settingsIn, []);
+  const preferences = fileGroup(preferencesIn, leave);
+  return updateActive((p) => {
     p.settings = { ...(p.settings || {}), ...settings };
     p.preferences = p.preferences || {};
     for (const k of Object.keys(preferences)) {
@@ -1243,8 +1273,6 @@ export async function importSettings(file) {
     if (settings.showLiveWPM === true) p.settingsAt = { ...(p.settingsAt || {}), showLiveWPM: clockNowIso() };
     return p;
   });
-  if (!saved) throw new Error(NO_ROOM_MESSAGE);
-  return { count };
 }
 
 /* Import a backup. Resolves to { added, merged, skipped }.

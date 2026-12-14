@@ -441,7 +441,7 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
 /* Smooth scrolling between lines: the three-line window slides. Not on
    tape, which the renderer eases itself, nor on a text shown whole,
    which never slides. */
-.tt-stage[data-look~="smooth"] .tt-text:not(.tt-text--tape):not(.tt-text--full):not(.tt-text--reader) .tt-text__inner{transition:transform 240ms cubic-bezier(.22,1,.36,1)}
+.tt-stage[data-look~="smooth"] .tt-text:not(.tt-text--tape):not(.tt-text--full):not(.tt-text--reader) .tt-text__inner{transition:transform 240ms cubic-bezier(.25,.46,.45,.94)}
 /* Flipped colors: the text still to type is bright, the typed text dim. */
 .tt-stage[data-look~="flip"] .tt-char:not(.tt-char--correct):not(.tt-char--incorrect):not(.tt-char--extra){color:var(--fg-0)}
 .tt-stage[data-look~="flip"] .tt-char--correct{color:var(--fg-2)}
@@ -789,10 +789,12 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
    at a good pace (about 100 ms at 60 wpm): a longer glide began again
    at every key before it had arrived, so the cursor trailed the text
    (owner, December 7, 2026). */
-html[data-caret-smooth="fast"] .tt-caret{transition:left 80ms cubic-bezier(.22,1,.36,1), top 80ms cubic-bezier(.22,1,.36,1)}
-html[data-caret-smooth="medium"] .tt-caret{transition:left 120ms cubic-bezier(.22,1,.36,1), top 120ms cubic-bezier(.22,1,.36,1)}
-html[data-caret-smooth="slow"] .tt-caret{transition:left 180ms cubic-bezier(.22,1,.36,1), top 180ms cubic-bezier(.22,1,.36,1)}
 html[data-caret-smooth] .tt-caret.tt-caret--trail{transition:none}
+/* The glide moves the cursor with a transform (engine/renderer.js). Kept
+   on its own layer for the whole run, the browser does not build and
+   drop a layer at each glide's start and end, which cost the key that
+   started it (check-typing-perf). */
+html[data-caret-smooth] .tt-caret:not(.tt-caret--trail){will-change:transform}
 /* Reduced motion: base.css cuts every transition to .01ms, so the
    glide (on by default) is already an instant jump there. */
 /* Pace caret: a second, fainter caret driven by pace-caret.js from the

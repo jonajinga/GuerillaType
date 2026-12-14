@@ -309,6 +309,8 @@
     "accuracy": "node scripts/check-accuracy.mjs",
     "signin-button": "node scripts/check-signin-button.mjs",
     "best-fireworks": "node scripts/check-best-fireworks.mjs",
+    "tags-saving": "node scripts/check-tags-saving.mjs",
+    "presets": "node scripts/check-presets.mjs",
     "site-hygiene": "node scripts/check-site-hygiene.mjs",
     "account-invite": "node scripts/check-account-invite.mjs",
     "announcements": "node scripts/check-announcements.mjs",
@@ -361,7 +363,9 @@
     "guide-questions": "node scripts/check-guide-questions.mjs",
     "guide-shots": "node scripts/guide-shots.mjs",
     "settings-copy": "node scripts/check-settings-copy.mjs",
-    "coach": "node scripts/check-coach.mjs"
+    "coach": "node scripts/check-coach.mjs",
+    "custom-lengths": "node scripts/check-custom-lengths.mjs",
+    "zen-bests": "node scripts/check-zen-bests.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.0.0",

@@ -53,6 +53,7 @@
    adaptive model uses the same idea as an epoch: contributions from
    before the latest reset are ignored by everyone. */
 
+import { cleanZenBests, zenBestsFromRuns } from "../engine/zen-bests.js";
 import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP } from "../engine/limits.js";
 import { isTagId, cleanTags, isPresetSlot, cleanPreset, isQuoteId, isRating, FAVORITES_CAP, isItemKey } from "../engine/social.js";
 import { isPinId, cleanPin, sharedPins, deviceOnly } from "../engine/pins.js";
@@ -79,6 +80,8 @@ import { isWeekKey } from "../engine/service.js";
 /* The cap of saved history filters, written out so the fold does not
    load the history page (stats/history.js PRESETS_MAX). */
 const PRESETS_MAX = 8;
+/* Presets of the whole set of settings (setting-presets.js), likewise. */
+const SETTING_PRESETS_MAX = 8;
 
 /* ---------------- small helpers ---------------- */
 
@@ -672,6 +675,10 @@ export function toBlob(profile, deviceId, nowIso) {
     dailyChallenges: obj(p.dailyChallenges),
     yearText: obj(p.yearText),
     enduranceBests: obj(p.enduranceBests),
+    /* Zen's own bests (release 520), { long: { v, id, at }, ... }; left
+       out for a profile that has not taken them yet, so the fold fills
+       them from its runs (zenOf, below). */
+    zenBests: p.zenBests && typeof p.zenBests === "object" && !Array.isArray(p.zenBests) ? obj(p.zenBests) : undefined,
     /* The marks of the day's picks (today/marks.js): the speed of the
        fastest run of each pick typed, by its day and slot. */
     todayPicks: obj(p.todayPicks),
@@ -1158,6 +1165,11 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   let yearText = obj(L.yearText);
   /* Endurance bests by length, { "t:1800": { wpm, acc, at } }: the faster. */
   let enduranceBests = obj(L.enduranceBests);
+  /* Zen's own bests (release 520; engine/zen-bests.js): the higher value
+     of each, a tie to the earlier run. A side that has not taken them yet
+     (a device on an older build) brings those its own runs hold. */
+  const zenOf = (x) => (x && x.zenBests && typeof x.zenBests === "object" && !Array.isArray(x.zenBests) ? cleanZenBests(x.zenBests) : zenBestsFromRuns(x && x.sessions));
+  let zenBests = zenOf(L);
   /* The day's picks typed, { "2026-12-12.short": { wpm, at } }
      (today/marks.js): a pick typed on any device is marked, with the
      faster of its runs. */
@@ -1196,6 +1208,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
     dailies = mergeDailies(dailies, r.dailyChallenges);
     yearText = maxByField(yearText, r.yearText);
     enduranceBests = maxByField(enduranceBests, r.enduranceBests);
+    zenBests = maxByField(zenBests, zenOf(r), "v");
     todayPicks = maxByField(todayPicks, r.todayPicks);
     puzzleBests = maxByField(puzzleBests, r.puzzleBests, puzzleRank);
     sequenceBests = maxByField(sequenceBests, r.sequenceBests, "rank");
@@ -1221,6 +1234,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   P.dailyChallenges = dailies;
   P.yearText = yearText;
   P.enduranceBests = enduranceBests;
+  P.zenBests = zenBests;
   P.todayPicks = todayPicks;
   P.puzzleBests = puzzleBests;
   P.sequenceBests = sequenceBests;
@@ -1311,7 +1325,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
          245, until a list is next changed), the whole-list rule above
          stands as it always did, deletions included. */
       if (!sides.some((x) => x.stamps && Object.keys(x.stamps).length)) continue;
-      const cap = path === "preferences.kits" ? KITS_MAX : path === "preferences.historyPresets" ? PRESETS_MAX : Infinity;
+      const cap = path === "preferences.kits" ? KITS_MAX : path === "preferences.historyPresets" ? PRESETS_MAX : path === "preferences.settingPresets" ? SETTING_PRESETS_MAX : Infinity;
       const m = mergeKeyedList(sides, spec.key, cap, new Date(nowMs).toISOString());
       if (Object.keys(m.stamps).length) stamps[path] = m.stamps;
       if (path === "collections") P.collections = m.list;

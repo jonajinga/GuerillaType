@@ -4,7 +4,7 @@ A time test is typing for a fixed number of seconds, on words from your word lis
 
 ### How to start a time test
 
-Press **Mode** and choose **Time**, or open [a 30-second test](/practice/?mode=time&duration=30). The lengths are 15, 30, 60 and 120 seconds, and 30 is the first choice. To type for another length, enter it in the **Custom** box, from 5 to 3,600 seconds. On a phone the lengths are in the sheet the mode button opens.
+Press **Mode** and choose **Time**, or open [a 30-second test](/practice/?mode=time&duration=30). The lengths are 15, 30, 60 and 120 seconds, and 30 is the first choice. To type for another length, enter it in the **Custom** box: 5 seconds or more, with no upper limit. A plain number is seconds, and `45s`, `90m`, `1h30m` and `2h` are read as they look. Enter `0` to start [zen](/guide/zen/), which has no end. On a phone the lengths are in the sheet the mode button opens.
 
 ### How a time run goes
 

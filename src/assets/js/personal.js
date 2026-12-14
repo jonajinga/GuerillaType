@@ -22,9 +22,10 @@
    when the browser refused the write (a full localStorage), so a
    caller can say "not saved" instead of pretending. */
 
-import { updateActive, markReset } from "./profiles.js";
+import { getActive, updateActive, markReset } from "./profiles.js";
 import {
   isTagId, enabledTags, tagDefsOf, cleanTags, TAGS_MAX_ENABLED, TAGS_PER_RUN,
+  ownTagId, ownTagsOf, runTagsOf, OWN_TAGS_CAP,
   isPresetSlot, capturePreset, cleanPreset, practiceById,
   isQuoteId, favoritesOf, FAVORITES_CAP, isRating,
   isItemKey, itemKey, itemFavoritesOf,
@@ -66,6 +67,53 @@ export function setSessionTags(sessionId, tags) {
     return p;
   });
   return found ? saved : null;
+}
+
+/* The tags chosen before a test (the owner, December 13, 2026): the
+   whole new set, cleaned, at most eight. They are a preference, so
+   profiles.js stamps the change and sync settles it as it settles any
+   other preference: the device that changed it last. */
+export function setRunTags(tags) {
+  const clean = cleanTags(tags).slice(0, TAGS_PER_RUN);
+  return updateActive((p) => {
+    p.preferences = { ...(p.preferences || {}), runTags: clean };
+    return p;
+  });
+}
+
+/* Write a tag of your own. Returns { id } when it is kept (or was
+   already), or { error } with a sentence that says why not. `on` also
+   puts it on the runs to come. */
+export function addOwnTag(words, on = true) {
+  const id = ownTagId(words);
+  if (!id) return { error: "A tag is 1 to 16 letters, numbers or spaces." };
+  const p0 = getActive();
+  const own = ownTagsOf(p0);
+  const had = own.find((t) => t.toLowerCase() === id.toLowerCase());
+  if (!had && own.length >= OWN_TAGS_CAP) return { error: `You can keep up to ${OWN_TAGS_CAP} tags of your own. Remove one first.` };
+  const use = had || id;
+  const run = runTagsOf(p0);
+  if (on && !run.includes(use) && run.length >= TAGS_PER_RUN) return { error: `A run can carry up to ${TAGS_PER_RUN} tags. Turn one off first.` };
+  const saved = updateActive((p) => {
+    const prefs = { ...(p.preferences || {}) };
+    if (!had) prefs.ownTags = [...ownTagsOf(p), use];
+    if (on && !runTagsOf(p).includes(use)) prefs.runTags = cleanTags([...runTagsOf(p), use]);
+    p.preferences = prefs;
+    return p;
+  });
+  return saved ? { id: use } : { error: "Not saved: this browser has no room left." };
+}
+
+/* Remove a tag of your own from the list, and from the runs to come.
+   Runs already tagged with it keep it. */
+export function removeOwnTag(id) {
+  return updateActive((p) => {
+    const prefs = { ...(p.preferences || {}) };
+    prefs.ownTags = ownTagsOf(p).filter((t) => t !== id);
+    prefs.runTags = runTagsOf(p).filter((t) => t !== id);
+    p.preferences = prefs;
+    return p;
+  });
 }
 
 /* ---- presets ---- */

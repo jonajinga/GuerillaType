@@ -101,6 +101,31 @@ const supportRepo = support.repo.map(globRe);
 const supportSite = support.site.map(globRe);
 const supportTermRe = support.terms.length ? new RegExp("^(?:" + support.terms.map(termSource).join("|") + ")$", "i") : null;
 
+/* The comparison files (the owner, December 13, 2026; plans/compare.md):
+   the names of other typing sites are let through in the files that draw
+   the comparison, the ones that record the rule, and nowhere else. As
+   with the support files, a glob must name "compare" in a folder or file
+   of its own, or be CLAUDE.md or the About page, which holds the small
+   table. */
+const compare = conf.compare || { terms: [], repo: [], site: [] };
+for (const g of [...compare.repo, ...compare.site]) {
+  const named = g === "CLAUDE.md" || /(^|\/)[\w.-]*(compare|about)[\w.-]*(\/|$)/i.test(g);
+  if (!named || /^\*|^\*\*|\/\*\*\/\*\*/.test(g)) {
+    console.error(`public-clean: ${TERMS_FILE}: the compare glob "${g}" does not name a comparison file or folder; the allowance is for those files alone (plans/compare.md).`);
+    process.exit(2);
+  }
+}
+const compareRepo = compare.repo.map(globRe);
+const compareSite = compare.site.map(globRe);
+const compareTermRe = compare.terms.length ? new RegExp("^(?:" + compare.terms.map(termSource).join("|") + ")$", "i") : null;
+/* What a file may hold: false, or the terms let through in it. */
+const allowFor = (rel, sup, cmp) => {
+  const res = [];
+  if (sup.some((re) => re.test(rel)) && supportTermRe) res.push(supportTermRe);
+  if (cmp.some((re) => re.test(rel)) && compareTermRe) res.push(compareTermRe);
+  return res.length ? res : false;
+};
+
 /* ── the scan ─────────────────────────────────────────────────────── */
 const hits = [];
 const isBinary = (buf) => buf.subarray(0, 8000).includes(0);
@@ -115,7 +140,7 @@ function scanText(where, text, { thirdParty, binary, supportFile = false }) {
     if ((thirdParty || binary) && g.scope !== "all") continue;
     g.re.lastIndex = 0;
     for (const m of clean.matchAll(g.re)) {
-      if (supportFile && supportTermRe && supportTermRe.test(m[0])) continue;
+      if (supportFile && supportFile.some((re) => re.test(m[0]))) continue;
       const line = binary ? 0 : lineOf(clean, m.index);
       const from = Math.max(0, m.index - 50), to = Math.min(clean.length, m.index + m[0].length + 50);
       const context = binary ? "" : clean.slice(from, to).replace(/\s+/g, " ").trim();
@@ -138,8 +163,8 @@ if (REPO) {
     const abs = join(ROOT, f);
     if (!existsSync(abs) || !statSync(abs).isFile()) continue;   // deleted in the work tree, or a submodule
     const thirdParty = thirdRepo.some((re) => re.test(f));
-    scanText(`${f} (its path)`, f, { thirdParty: false, binary: false });
-    scanFile(f, abs, thirdParty, supportRepo.some((re) => re.test(f)));
+    scanText(`${f} (its path)`, f, { thirdParty: false, binary: false, supportFile: allowFor(f, supportRepo, compareRepo) });
+    scanFile(f, abs, thirdParty, allowFor(f, supportRepo, compareRepo));
     files++;
   }
 }
@@ -157,8 +182,8 @@ if (BUILT) {
     for (const abs of walk(SITE)) {
       const rel = relative(SITE, abs).split(sep).join("/");
       const thirdParty = thirdSite.some((re) => re.test(rel));
-      scanText(`_site/${rel} (its path)`, rel, { thirdParty, binary: false });
-      scanFile(`_site/${rel}`, abs, thirdParty, supportSite.some((re) => re.test(rel)));
+      scanText(`_site/${rel} (its path)`, rel, { thirdParty, binary: false, supportFile: allowFor(rel, supportSite, compareSite) });
+      scanFile(`_site/${rel}`, abs, thirdParty, allowFor(rel, supportSite, compareSite));
       siteFiles++;
     }
   } else {
