@@ -3,8 +3,10 @@
    - .epub → fflate (~10 KB) unzips the package, we walk the
             spine, strip HTML, concat chapters.
    - .pdf  → pdfjs-dist (~300 KB) extracts text per page
-            via getTextContent(). Scanned image-only PDFs return empty
-            and we surface a friendly error.
+            via getTextContent(). A scanned, image-only PDF returns
+            nothing, and readPdfPages() throws an error that says so
+            (error.scanned holds the page count): the page then asks
+            whether to read the pictures (engine/scan-read.js).
    The imports are deferred via dynamic import() so the cost is
    only paid when the user actually drops a file of that type. */
 
@@ -17,6 +19,8 @@ import {
 const FFLATE_CDN = "/assets/vendor/fflate-0.8.2/fflate.js";
 const PDFJS_CDN = "/assets/vendor/pdfjs-4.5.136/pdf.min.mjs";
 const PDFJS_WORKER = "/assets/vendor/pdfjs-4.5.136/pdf.worker.min.mjs";
+/* What reading a PDF fetches, for the scan reader to keep (engine/scan-read.js). */
+export const PDFJS_FILES = [PDFJS_CDN, PDFJS_WORKER];
 
 let _fflate = null;
 async function fflate() {
@@ -102,9 +106,9 @@ const SUBJECT_MARKERS = new Set([
    extension, so "My-Book-pdf.pdf" came out right and
    "My-Book-pdf.txt" came out "My Book pdf". The second is the common
    case, not the rare one -- this importer's own error message tells
-   people with a scanned PDF to "run OCR first, then upload the .txt",
-   so a .txt whose name still says pdf is the path the product asks
-   for.
+   people with a scanned PDF to "run OCR first, then upload the .txt"
+   (it still does where this browser cannot read pictures), so a .txt
+   whose name still says pdf is the path the product asks for.
 
    The "no spaces" condition is the whole safety of this. A name that
    already contains a space was typed by a person, and a person's
@@ -253,6 +257,18 @@ export const FORMAT_NAME = {
 function titleOf(own, filename) {
   const t = asciify(own).replace(/\s+/g, " ").trim().slice(0, 80);
   return t || cleanFilenameTitle(filename);
+}
+
+/* A PDF's own title, or "" when it is not one: many PDFs carry the
+   program's placeholder, the source file's name, or the address of the
+   page they were printed from ("about:blank", "www.example.com/page"),
+   and the file's own name is the better title then. */
+export function pdfTitleOf(own) {
+  const t = String(own == null ? "" : own).trim();
+  if (/^(untitled|microsoft word - .*|.*\.(docx?|pdf|txt|indd|tex))$/i.test(t)) return "";
+  if (/^(about|blob|data|file|javascript|chrome|mailto):/i.test(t) || /^[a-z][a-z0-9+.-]*:\/\//i.test(t)) return "";
+  if (!/\s/.test(t) && (/^www\./i.test(t) || /^[\w-]+(\.[\w-]+)+\/\S*$/.test(t) || /^[\w-]+(\.[\w-]+)*\.(com|org|net|edu|gov|io|info|co|uk|de|fr)$/i.test(t))) return "";
+  return t;
 }
 
 /* parseFile(file, onProgress): { format, title, text, chapters, notes }
@@ -827,7 +843,7 @@ export function markParagraphStarts(pages) {
    The work after this -- running heads, paragraphs, broken words --
    is pdfPagesToText(), which needs no pdf.js and runs in the import
    worker. */
-export async function readPdfPages(bytes, onProgress) {
+export async function openPdf(bytes) {
   const buf = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   let lib;
   try {
@@ -835,19 +851,26 @@ export async function readPdfPages(bytes, onProgress) {
   } catch (e) {
     throw new Error("The PDF reader did not load. Check your connection and try again.");
   }
-  let doc;
   try {
-    doc = await lib.getDocument({ data: buf }).promise;
+    return await lib.getDocument({ data: buf }).promise;
   } catch (e) {
     if (e && e.name === "PasswordException") throw new Error("This PDF is locked with a password. Open it, save a copy without the password, then add that.");
     throw new Error(UNREADABLE("PDF"));
   }
+}
+
+/* What the page says when a PDF holds pictures and the pictures cannot
+   be read here (a browser with no WebAssembly or no workers). The error
+   carries `scanned` (the page count) either way: where the page can read
+   the pictures it asks first (pages/texts-add-boot.js, engine/scan-read.js). */
+export const SCANNED_PDF = "This PDF holds pictures of pages, not text, and this browser cannot read pictures of pages. Turn it into text with a text-recognition (OCR) app, then add the .txt here.";
+
+export async function readPdfPages(bytes, onProgress) {
+  const doc = await openPdf(bytes);
   let title = "";
   try {
     const meta = await doc.getMetadata();
-    title = String((meta && meta.info && meta.info.Title) || "").trim();
-    // Many PDFs carry the program's placeholder, or the source file's name.
-    if (/^(untitled|microsoft word - .*|.*\.(docx?|pdf|txt|indd|tex))$/i.test(title)) title = "";
+    title = pdfTitleOf(meta && meta.info && meta.info.Title);
   } catch {}
   const raw = [];
   for (let i = 1; i <= doc.numPages; i++) {
@@ -863,9 +886,13 @@ export async function readPdfPages(bytes, onProgress) {
       await breathe();
     }
   }
+  const numPages = doc.numPages;
   if (typeof doc.destroy === "function") doc.destroy();
   if (!raw.some((p) => p.length)) {
-    throw new Error("This PDF holds pictures of pages, not text, so there is nothing to type. Turn it into text with a text-recognition (OCR) app, then add the .txt here.");
+    const err = new Error(SCANNED_PDF);
+    err.scanned = numPages;
+    err.title = title;
+    throw err;
   }
   return { pages: markParagraphStarts(raw), title };
 }
@@ -903,7 +930,7 @@ export function pdfPagesToText(pages) {
     }
   });
   if (!out.trim()) {
-    throw new Error("This PDF holds pictures of pages, not text, so there is nothing to type. Turn it into text with a text-recognition (OCR) app, then add the .txt here.");
+    throw new Error(SCANNED_PDF);
   }
   return out.replace(/[ \t]+\n/g, "\n").trim();
 }

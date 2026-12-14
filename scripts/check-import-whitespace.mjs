@@ -137,10 +137,18 @@ eq(sanitize("He  said   nothing."), "He said nothing.",
 eq(sanitize("A quote.  Another sentence.  A third."), "A quote. Another sentence. A third.",
   "…including in corpus content, which never reaches the display-layer collapse");
 
-eq(sanitize('<?xml version="1.0" encoding="UTF-8"?><p>Hello there.</p>'), "Hello there.",
-  "a pasted XML prolog is not prose");
-eq(sanitize('<!DOCTYPE html><!-- an editor note --><p>Hello there.</p>'), "Hello there.",
+/* Words that look like markup are kept as typed in a paste and a plain-text file
+   (hard test, December 12, 2026); only a markup file (a web page, EPUB, Word,
+   OpenDocument or RTF) has its tags taken out, and its prolog, doctype and
+   comments with them. */
+eq(sanitize('<?xml version="1.0" encoding="UTF-8"?><p>Hello there.</p>', { markup: true }), "Hello there.",
+  "an XML prolog in a markup file is not prose");
+eq(sanitize('<!DOCTYPE html><!-- an editor note --><p>Hello there.</p>', { markup: true }), "Hello there.",
   "…nor a doctype, nor an HTML comment");
+eq(sanitize('<?xml version="1.0"?><p>Hello there.</p>'), '<?xml version="1.0"?><p>Hello there.</p>',
+  "a pasted XML prolog is kept as typed");
+eq(sanitize('<!DOCTYPE html><!-- a note --><p>Hello there.</p>'), '<!DOCTYPE html><!-- a note --><p>Hello there.</p>',
+  "…and so are a doctype and a comment");
 
 console.log("\n## D3. Foreign-language text stays intact and becomes typeable");
 /* Extraction hands back decomposed text more often than not: "u" plus a

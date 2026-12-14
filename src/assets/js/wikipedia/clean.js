@@ -94,7 +94,7 @@ const LETTER = /\p{L}/u;
    site's keyboards? Printable ASCII; a dash, a curly quote or one of the
    other marks with a plain key; a Latin letter whose accents fold away
    ("é" is typed with "e"). Not a letter of another script, and not a
-   sign with no key (°, ß, ø). */
+   sign with no key (°, ß). */
 export function typeableChar(ch) {
   const c = ch.charCodeAt(0);
   if (c >= 0x20 && c < 0x7f) return true;

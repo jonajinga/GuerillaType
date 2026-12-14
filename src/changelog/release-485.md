@@ -1,16 +1,10 @@
 ---
 release: 485
-date: 2026-12-13
+date: 2026-12-12
 order: 513
-title: "The guide's pages on progress and rewards"
-labels: [help]
+title: "A clearer end to a game's round"
+labels: [games, lessons]
 ---
-- New: Progress and rewards is written as short pages, one subject to a page, with pictures of the real site, charts, and flow charts.
-- New: XP and levels, ranks, service and the Service book, streaks, and your daily goal each have a page.
-- New: Pages on missions cover campaigns and operations, the season mission, and the mission log.
-- New: GuerillaCoin, the Pay book, the Shop, selling back, country flags, your items, kits, and gear you earn each have a page.
-- New: Pages on your picture and your room cover characters and faces, building the next step, arranging a room, kinds and styles, pets, art, the keyboards you own, the workbench, and keyboard lights.
-- New: Achievements, achievement families, and ribbons and medals each have a page.
-{% if site.accounts.enabled -%}
-- New: Trades, achievements together, and season honors each have a page.
-{% endif -%}
+- Better: When a game's round ends, your personal best and your service points are two soft chips with their figures in bold. The best is on gold when the round set it.
+- Better: A round you won shows Won in green.
+- Better: On Training, on a wide screen, the bar under the count of letters is the width of the keyboard below it, where it ran across the page.

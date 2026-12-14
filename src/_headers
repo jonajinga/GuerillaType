@@ -75,6 +75,10 @@
   Cache-Control: public, max-age=31536000, immutable
 /assets/vendor/fireworks-2.10.8/*
   Cache-Control: public, max-age=31536000, immutable
+# The text reader for a scanned PDF (release 513): fetched only when a
+# person asks for it, and kept by the page in a cache of its own.
+/assets/vendor/tesseract-7.0.0/*
+  Cache-Control: public, max-age=31536000, immutable
 # The country flags (scripts/vendor-flags.mjs), one small file a flag,
 # named for flag-icons' version in the same way.
 /assets/vendor/flags-7.6.0/*

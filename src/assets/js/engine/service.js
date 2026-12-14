@@ -18,7 +18,7 @@
 
    The weeks run from Monday 00:00 UTC, as the boards' weeks do
    (engine/ranked.js, periodOf "week", "2026-W49"). The boards are this
-   week, last week and all time; the top three of each season (a
+   day, week, last week and all time; the top three of each season (a
    calendar quarter in UTC, a week belonging to the season of its
    Monday) earn an honor, as the boards' places do.
 
@@ -51,9 +51,9 @@ export const MILESTONE_POINTS = 3600;
 export const MILESTONE_COINS = 20;
 export const WEEK_COIN_CAP = 100;
 export const MILESTONES_A_WEEK = WEEK_COIN_CAP / MILESTONE_COINS;
-/* The board's three windows, as the page names them. */
-export const SERVICE_WINDOWS = Object.freeze(["week", "last", "all"]);
-export const SERVICE_WINDOW_NAMES = Object.freeze({ week: "This week", last: "Last week", all: "All time" });
+/* The board's four windows, as the page names them. */
+export const SERVICE_WINDOWS = Object.freeze(["day", "week", "last", "all"]);
+export const SERVICE_WINDOW_NAMES = Object.freeze({ day: "Today", week: "This week", last: "Last week", all: "All time" });
 
 /* ── Points ──────────────────────────────────────────────────────── */
 
@@ -114,6 +114,18 @@ export function breakdownText(b) {
 
 const DAY = 86400000;
 const pad2 = (v) => String(v).padStart(2, "0");
+/* The UTC day that holds `ms`, "2026-12-13" (the account service keeps
+   a board for each day, apart from the profile, which keeps weeks). */
+export const dayOf = (ms = Date.now()) => new Date(Number(ms)).toISOString().slice(0, 10);
+const DAY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+export function isDayKey(k) {
+  const m = DAY_RE.exec(String(k || ""));
+  if (!m) return false;
+  const t = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return Number.isFinite(t) && dayOf(t) === k;
+}
+/* The ms of the next 00:00 UTC after a day, or null for no day. */
+export const dayEnd = (day) => (isDayKey(day) ? Date.parse(`${day}T00:00:00Z`) + DAY : null);
 /* The Monday 00:00 UTC on or before `ms`. 1970-01-01 was a Thursday. */
 function mondayOf(ms) {
   const d = Math.floor(ms / DAY);

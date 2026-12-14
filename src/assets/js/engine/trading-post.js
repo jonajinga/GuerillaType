@@ -21,10 +21,17 @@ import { serviceIdEnd } from "./service.js";
 export { GRADE_NAMES, SLOTS };
 
 /* Fair limits (plans/guerrilla-theme.md, "Fair limits"). */
-export const LISTING_CAP = 5;          // open listings per person
+export const LISTING_CAP = 10;         // open listings per person (the owner, December 13, 2026)
 export const OFFER_CAP = 10;           // offers a person has waiting at once
-export const COOLDOWN_HOURS = 24;      // an item just received waits this long
+/* An item just received waited a day before it could be listed; the owner
+   dropped the wait (December 13, 2026). Coins still wait (HOLD_DAYS). */
+export const COOLDOWN_HOURS = 0;       // an item just received waits this long
 export const COOLDOWN_MS = COOLDOWN_HOURS * 3600 * 1000;
+/* Gear a trade brought still waits a day before it is sold back to the
+   Shop, so a trade cannot turn gear into coins at once and step around
+   the coins' own wait (HOLD_DAYS). */
+export const SELLBACK_HOURS = 24;
+export const SELLBACK_MS = SELLBACK_HOURS * 3600 * 1000;
 export const MAX_COINS = 10000;        // the most a listing may ask, or an offer give
 /* Coins a trade brings arrive this many days later, and only then can
    be spent or traded again (release 246), so coins cannot be passed on

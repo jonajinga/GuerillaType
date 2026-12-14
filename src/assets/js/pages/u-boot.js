@@ -877,13 +877,17 @@ function wireDuel(btn, handle, note) {
    duel", with the speed to beat and its length, and the whole row a link
    to it. The service answers with what the list on Duels already shows
    (GET /duels/open/by/:handle), so it is made here, after the page, and
-   only for someone signed in. */
+   only for someone signed in. Release 477 (D10) adds their standing
+   duels from the same answer, each a row, "Beat 112 wpm on 25 words", with
+   how many beat it, "Beaten 2/14", and its link. */
 async function paintOpenDuel(handle) {
   try {
-    const [m, units] = await Promise.all([import("../net/inbox-api.js"), import("../util/speed-unit.js")]);
+    const [m, units, shared] = await Promise.all([import("../net/inbox-api.js"), import("../util/speed-unit.js"), import("../social/open-duels.js")]);
     const r = await m.listOpenDuelsBy(handle);
     const d = r && Array.isArray(r.duels) ? r.duels[0] : null;
-    if (!d || typeof d.code !== "string" || document.getElementById("u-open-duel")) return;
+    const standing = r && Array.isArray(r.standing) ? r.standing.filter((x) => x && typeof x.code === "string") : [];
+    if ((!d || typeof d.code !== "string") && !standing.length) return;
+    if (document.getElementById("u-open-duel")) return;
     const anchor = $("u-duels") || document.querySelector(".u-figs");
     if (!anchor) return;
     const box = document.createElement("div");
@@ -891,12 +895,24 @@ async function paintOpenDuel(handle) {
     box.id = "u-open-duel";
     const rows = document.createElement("div");
     rows.className = "glist__rows";
-    const row = document.createElement("a");
-    row.className = "glist__row";
-    row.href = `/d/${encodeURIComponent(d.code)}`;
-    row.innerHTML = '<span class="glist__label">Open duel</span><span class="glist__value"></span>';
-    row.lastChild.textContent = `${units.speedText(Number(d.wpm) || 0, units.speedUnit())} \u00b7 ${Number(d.words) || 25} words`;
-    rows.append(row);
+    const speed = (w) => units.speedText(Number(w) || 0, units.speedUnit());
+    if (d && typeof d.code === "string") {
+      const row = document.createElement("a");
+      row.className = "glist__row";
+      row.href = `/d/${encodeURIComponent(d.code)}`;
+      row.innerHTML = '<span class="glist__label">Open duel</span><span class="glist__value"></span>';
+      row.lastChild.textContent = `${speed(d.wpm)} \u00b7 ${d.quote ? "a quote" : `${Number(d.words) || 25} words`}`;
+      rows.append(row);
+    }
+    for (const x of standing) {
+      const row = document.createElement("a");
+      row.className = "glist__row u-standing";
+      row.href = `/d/${encodeURIComponent(x.code)}`;
+      row.innerHTML = '<span class="glist__label"></span><span class="glist__value"></span>';
+      row.firstChild.textContent = shared.standingTitle(x, speed(x.wpm));
+      row.lastChild.textContent = shared.beatenText(x);
+      rows.append(row);
+    }
     box.append(rows);
     anchor.after(box);
   } catch { /* nothing to show */ }

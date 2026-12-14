@@ -5,7 +5,7 @@
    an idiom by its id and a segment of one of your own texts.
 
    The spot lives in the profile, profile.resume[key] = { at, offset,
-   len }, so it is per profile and follows an account between devices
+   len, skip? }, so it is per profile and follows an account between devices
    (sync/merge.js, the latest `at` per key wins). `offset` is how many
    characters of the text were behind the cursor; 0 means nothing to go
    back to, and is kept rather than deleted so a cleared spot stays
@@ -188,21 +188,26 @@ export function readSpot(key, len, profile) {
   if (!r || typeof r !== "object") return null;
   const offset = Number(r.offset) || 0;
   if (!(offset > 0) || offset >= len || Number(r.len) !== len) return null;
-  return { offset, at: r.at || null };
+  return { offset, at: r.at || null, skip: Math.max(0, Number(r.skip) || 0) };
 }
 
 /* Save where a run stopped. offset 0 clears the spot, and is written
    only when there is a spot to clear. Returns whether it wrote. */
-export function saveSpot(key, offset, len) {
+export function saveSpot(key, offset, len, skip = 0) {
   if (!key || !(len > 0)) return false;
   const o = Math.max(0, Math.min(len, Math.floor(Number(offset) || 0)));
+  /* `skip`: the text before this offset was left behind on purpose (a
+     spot the person chose to start from), not typed, so it is never
+     counted as typed when the page is finished from the spot. Kept only
+     when there is one. */
+  const sk = o > 0 ? Math.max(0, Math.min(o, Math.floor(Number(skip) || 0))) : 0;
   let wrote = false;
   updateActive((p) => {
     const map = (p.resume && typeof p.resume === "object") ? p.resume : {};
     const cur = map[key];
     if (o === 0 && !(cur && Number(cur.offset) > 0)) return p;
-    if (cur && Number(cur.offset) === o && Number(cur.len) === len) return p;
-    map[key] = { at: new Date().toISOString(), offset: o, len };
+    if (cur && Number(cur.offset) === o && Number(cur.len) === len && (Number(cur.skip) || 0) === sk) return p;
+    map[key] = { at: new Date().toISOString(), offset: o, len, ...(sk > 0 ? { skip: sk } : {}) };
     const keys = Object.keys(map);
     if (keys.length > SPOTS_KEPT) {
       keys.sort((a, b) => String(map[b].at || "").localeCompare(String(map[a].at || "")));

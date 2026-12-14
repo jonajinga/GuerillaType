@@ -171,16 +171,54 @@ function micButton() {
   return b;
 }
 
+/* A question folds its answer away (the owner, December 13, 2026:
+   "Users should be able to collapse these questions/answers after they
+   read them"). The question is a button; the answer, its read-aloud
+   button and its links sit in the part it opens and closes. The newest
+   answer is open and the earlier ones fold, so the list stays short.
+   On a computer the sheet is as tall as what it holds, so the scroll
+   area keeps the height it has reached: folding moves nothing below. */
+let folds = 0;
+function holdHeight() {
+  if (!scroller || !window.matchMedia("(min-width:640px)").matches) return;
+  scroller.style.minHeight = `${scroller.offsetHeight}px`;
+}
+function setFold(li, open) {
+  const b = li.querySelector(".help-panel__fold");
+  const part = li.querySelector(".help-panel__part");
+  if (!b || !part) return;
+  if (!open && speaking && part.contains(speaking)) stopSpeaking();
+  b.setAttribute("aria-expanded", open ? "true" : "false");
+  part.hidden = !open;
+}
+function openOnly(li) {
+  holdHeight();
+  for (const other of log.children) setFold(other, other === li);
+}
+
 function turnNode(turn) {
   const li = el("li", "help-panel__turn");
-  if (turn.q) li.append(el("p", "help-panel__q", turn.q));
-  if (turn.found && turn.a) {
-    li.append(el("p", "help-panel__a", turn.a));
-    const speak = speakButton(turn.a);
-    if (speak) li.append(speak);
+  /* With no question (the guide is not ready) there is nothing to fold. */
+  let part = li;
+  if (turn.q) {
+    const b = el("button", "help-panel__fold");
+    b.type = "button";
+    part = el("div", "help-panel__part");
+    part.id = `help-part-${++folds}`;
+    b.setAttribute("aria-expanded", "true");
+    b.setAttribute("aria-controls", part.id);
+    b.append(el("span", "help-panel__q", turn.q));
+    b.insertAdjacentHTML("beforeend", icon("chevron-down"));
+    b.addEventListener("click", () => { holdHeight(); setFold(li, b.getAttribute("aria-expanded") !== "true"); });
+    li.append(b, part);
   }
-  else if (turn.found) li.append(el("p", "help-panel__a", "These pages may answer it."));
-  else li.append(el("p", "help-panel__a", turn.error || "The guide could not find this on the site."));
+  if (turn.found && turn.a) {
+    part.append(el("p", "help-panel__a", turn.a));
+    const speak = speakButton(turn.a);
+    if (speak) part.append(speak);
+  }
+  else if (turn.found) part.append(el("p", "help-panel__a", "These pages may answer it."));
+  else part.append(el("p", "help-panel__a", turn.error || "The guide could not find this on the site."));
   const sources = (turn.sources || []).filter((s) => s && safePath(s.url));
   if (sources.length) {
     const ul = el("ul", "help-panel__sources");
@@ -192,7 +230,7 @@ function turnNode(turn) {
       item.append(a);
       ul.append(item);
     }
-    li.append(ul);
+    part.append(ul);
   }
   /* A question about your own stats goes to the coach, which answers it from
      them; the guide never sees them (help/coach-handover.js). Not while the
@@ -200,7 +238,7 @@ function turnNode(turn) {
   const prefs = (getActive() || {}).preferences || {};
   /* A common question has its answer already, so it is not handed on. */
   if (turn.q && !turn.common && aboutOwnStats(turn.q) && prefs.askCoach !== false) {
-    li.append(el("p", "help-panel__note", "The coach answers that from your stats."));
+    part.append(el("p", "help-panel__note", "The coach answers that from your stats."));
     const ul = el("ul", "help-panel__sources");
     const a = el("a", null, "Ask the coach");
     a.href = "/coach/#ask";
@@ -208,13 +246,13 @@ function turnNode(turn) {
     const item = el("li");
     item.append(a);
     ul.append(item);
-    li.append(ul);
+    part.append(ul);
   }
   if (!turn.found) {
     const b = el("button", "btn btn--small help-panel__hand", "Ask the founder");
     b.type = "button";
     b.addEventListener("click", () => handOver(turn));
-    li.append(b);
+    part.append(b);
   }
   return li;
 }
@@ -338,6 +376,7 @@ function build() {
   });
   document.body.append(dialog);
   for (const t of readChat()) log.append(turnNode(t));
+  if (log.lastElementChild) for (const li of log.children) setFold(li, li === log.lastElementChild);
   faq.hidden = readChat().some((t) => !t.common);
 }
 
@@ -361,7 +400,7 @@ function answerCommon(f) {
   }
   status.textContent = "";
   const node = log.children[at] || log.lastElementChild;
-  if (node) revealIn(scroller, node);
+  if (node) { openOnly(node); revealIn(scroller, node); }
 }
 
 async function send() {
@@ -388,6 +427,7 @@ async function send() {
   if (!turn.error) writeChat([...turns, turn]);
   log.append(turnNode(turn));
   faq.hidden = true;
+  openOnly(log.lastElementChild);
   revealIn(scroller, log.lastElementChild);
   busy = false;
   ask.disabled = false;

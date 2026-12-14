@@ -8,15 +8,17 @@
         default, hidden in zen.
      B. Clicking it writes preferences.autoAdvance.<mode> = true on the
         active profile, and the Settings page shows the same switch on.
-     C. With it on, finishing segment 0 of a custom text does NOT show the
-        results card: segment 1 is on the surface, the URL says seg=1, the
-        header says "Segment 2 of 4", the last-run strip names the run that
-        just ended, and the bookmark moved -- the stats were saved too.
+     C. With it on, finishing part 0 of a custom text (a paragraph) does
+        NOT show the results card: part 1 is on the surface, the URL says
+        p=p1, the line under the text says "Part 2/4", the last-run strip
+        names the run that just ended, and the place moved (the part is
+        marked typed) -- the stats were saved too.
      D. A keystroke inside the 400 ms swap window is dropped, so the
         trailing key from the old run is not the first error of the new.
      E. Esc still ends the run with the card, even with the switch on.
-     F. The last segment still ends with the card ("Text finished").
-     G. With the switch off, the card shows as before (#tt-next-seg).
+     F. The last part still ends with the card, and Continue goes back to
+        Your texts.
+     G. With the switch off, the card shows as before (#tt-next-page).
      H. Words mode: the same switch restarts with fresh text in place.
      ...
      L. Phones and tablets have auto-advance too (the owner's decision of
@@ -47,6 +49,7 @@ import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { chromium } from "./lib/gate-browser.mjs";
+import { seedTexts } from "./lib/texts-pages.mjs";
 import { storeDefault } from "./lib/stored-profile.mjs";
 import { openOptions } from "./lib/test-bar.mjs";
 import LESSON_LIST from "../src/_data/lessons.js";
@@ -137,14 +140,10 @@ const page = await browser.newPage({ viewport: { width: 1366, height: 900 }, ser
 page.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 160)));
 
 const SEGS = ["Alpha one text.", "Bravo two text.", "Charlie three text.", "Delta four text."];
-await page.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
-await page.evaluate((segs) => {
-  localStorage.clear();
-  localStorage.setItem("tt:custom-texts", JSON.stringify([{
-    id: "c_auto", title: "Auto PDF", createdAt: new Date().toISOString(), bytes: 120, lastSeg: 0,
-    segments: segs, meta: null,
-  }]));
-}, SEGS);
+await page.goto(B + "/license/", { waitUntil: "domcontentloaded" });
+await page.evaluate(() => { localStorage.clear(); });
+/* A text of four parts: one chapter of four paragraphs. */
+await seedTexts(page, [{ id: "c_auto", title: "Auto PDF", chapters: [{ title: "Full text", paragraphs: SEGS }] }]);
 
 const surfaceText = () => page.$$eval(".tt-char", (els) =>
   els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
@@ -235,26 +234,27 @@ chk(map.words === true && map.custom === true, "B. Settings switch writes the sa
 await openSeg(0);
 chk((await page.getAttribute("#tt-autoadvance", "aria-checked")) === "true", "C. switch is remembered on reload");
 const t0 = await typeAll();
-chk(t0.startsWith("Alpha"), "C. segment 0 rendered", JSON.stringify(t0));
+chk(t0.startsWith("Alpha"), "C. part 0 rendered", JSON.stringify(t0));
 // D. Trailing keystroke inside the swap window must be dropped.
 await page.keyboard.type("x");
 await page.waitForTimeout(900);
 chk(await page.$eval("#tt-results", (el) => el.hidden), "C. results card NOT shown");
 const t1 = await surfaceText();
-chk(t1.startsWith("Bravo"), "C. segment 1 is on the surface", JSON.stringify(t1));
-chk(/seg=1/.test(page.url()), "C. URL rewritten to seg=1", page.url());
-const seg = (await page.textContent(".tt-custom-seg").catch(() => "")) || "";
-chk(/Segment 2 of 4/i.test(seg), "C. header reads Segment 2 of 4", JSON.stringify(seg.trim()));
+chk(t1.startsWith("Bravo"), "C. part 1 is on the surface", JSON.stringify(t1));
+chk(/[?&]p=p1\b/.test(page.url()), "C. URL rewritten to p=p1", page.url());
+const seg = (await page.textContent("#tt-caption .tt-book-page").catch(() => "")) || "";
+chk(/^Part 2\/4$/i.test(seg.trim()), "C. the line under the text reads Part 2/4", JSON.stringify(seg.trim()));
 const strip = (await page.textContent("#tt-last-run").catch(() => "")) || "";
 chk(await page.isVisible("#tt-last-run"), "C. last-run strip visible");
-chk(/Segment 1 of 4 done/i.test(strip) && /wpm/.test(strip) && /accuracy/.test(strip), "C. strip names the run and its numbers", JSON.stringify(strip.trim()));
+chk(/Part 1 of 4 done/i.test(strip) && /wpm/.test(strip) && /accuracy/.test(strip), "C. strip names the run and its numbers", JSON.stringify(strip.trim()));
 const saved = await page.evaluate(() => {
   const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
   const list = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]");
-  return { sessions: (ps[0] && ps[0].sessions || []).length, lastSeg: list[0] && list[0].lastSeg };
+  const bp = (ps[0] && ps[0].bookProgress && ps[0].bookProgress["custom:c_auto"]) || {};
+  return { sessions: (ps[0] && ps[0].sessions || []).length, marked: Object.keys(bp.typed || {}).sort().join(), typedAt: !!(list[0] && list[0].typedAt) };
 });
 chk(saved.sessions >= 1, "C. session was recorded even though no card showed", `sessions=${saved.sessions}`);
-chk(saved.lastSeg === 1, "C. bookmark advanced to 1", `lastSeg=${saved.lastSeg}`);
+chk(saved.marked === "0:p0" && saved.typedAt, "C. the place moved: part 0 is marked typed, and the text says when", JSON.stringify(saved));
 const state1 = await page.getAttribute("#tt-stage", "data-state");
 const wrong1 = await page.$$eval(".tt-char--incorrect", (els) => els.length);
 chk(state1 === "ready", "D. new run is waiting, not started by the trailing key", `state=${state1}`);
@@ -268,15 +268,15 @@ chk((await page.getAttribute("#tt-stage", "data-state")) === "running", "D. a ke
 await page.keyboard.press("Escape");
 await page.waitForTimeout(500);
 chk(!(await page.$eval("#tt-results", (el) => el.hidden)), "E. Esc still shows the results card");
-chk(/seg=1/.test(page.url()), "E. and stays on the same segment", page.url());
+chk(/[?&]p=p1\b/.test(page.url()), "E. and stays on the same part", page.url());
 
-// F. Last segment -> card with Text finished.
+// F. Last part -> the card, and Continue goes back to Your texts.
 await openSeg(3);
 await typeAll();
 await page.waitForTimeout(900);
-chk(!(await page.$eval("#tt-results", (el) => el.hidden)), "F. final segment shows the card");
-const endText = (await page.textContent(".results__actions").catch(() => "")) || "";
-chk(/Text finished/i.test(endText), "F. final segment says the text is finished");
+chk(!(await page.$eval("#tt-results", (el) => el.hidden)), "F. the final part shows the card");
+const endHref = await page.getAttribute("#tt-next-page", "href").catch(() => null);
+chk(!!endHref && /^\/texts\//.test(endHref), "F. …and its Continue goes back to Your texts, with nothing left to go on to", endHref || "(missing)");
 
 // G. Switch off -> old behaviour.
 await openSeg(0);
@@ -286,8 +286,8 @@ await page.click(".tt-stage").catch(() => {});
 await typeAll();
 await page.waitForTimeout(900);
 chk(!(await page.$eval("#tt-results", (el) => el.hidden)), "G. results card shows with the switch off");
-const nextHref = await page.getAttribute("#tt-next-seg", "href").catch(() => null);
-chk(!!nextHref && /seg=1/.test(nextHref), "G. Next segment link is back", nextHref || "(missing)");
+const nextHref = await page.getAttribute("#tt-next-page", "href").catch(() => null);
+chk(!!nextHref && /[?&]p=p1\b/.test(nextHref), "G. the Continue link is back, to the next part", nextHref || "(missing)");
 
 // H. Words mode restarts in place with fresh text.
 await page.goto(`${B}/practice/?mode=words&words=10`, { waitUntil: "networkidle" });

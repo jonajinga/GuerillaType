@@ -38,6 +38,7 @@
    round posts itself when it ends, under Post my runs to the boards,
    and one line under the end card's buttons says where it went. */
 
+import { bestChipHtml } from "../util/best-chip.js";
 import { reducedMotion } from "../util/motion.js";
 import { attachInput } from "../engine/input-capture.js";
 import { gameField, GAME_FIELDS } from "../engine/missions.js";
@@ -662,7 +663,8 @@ export function runGame(game) {
       ["Speed", speedText(wpm, UNIT)],
       ...(sum.rows || []),
     ];
-    el.endStats.innerHTML = rows.map(([k, v]) => `<div class="gx-end__stat"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+    /* A round won says so in the good color (December 12, 2026). */
+    el.endStats.innerHTML = rows.map(([k, v]) => `<div class="gx-end__stat${k === "Result" && v === "Won" ? " gx-end__stat--won" : ""}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
     /* A game may add a table of its round (Typing Golf's scorecard):
        { caption, head, rows, foot }, text only. */
     if (el.endCard) {
@@ -681,7 +683,16 @@ export function runGame(game) {
       : after.score ? `Your personal best: ${fmt(after.score)}.` : "";
     /* The round's service points (util/service-line.js) and a Service
        milestone's quiet line (engine/service.js, milestoneLine). */
-    el.endBest.textContent = [bestText, sentences(service.text, service.line)].filter(Boolean).join(" ");
+    /* Two facts, two soft chips (the owner, December 12, 2026: "not a
+       wall of text"): the best, on soft gold when this round set it,
+       with its figure in bold; and the service points, the gain in
+       bold. The words and the space between the two are as before. */
+    const svc = sentences(service.text, service.line);
+    const bestHtml = !bestText ? ""
+      : isBest ? `<span class="results__chip results__chip--best is-new">${before.score ? `Your last best was <b class="results__chip-v">${esc(fmt(before.score))}</b>.` : esc(bestText)}</span>`
+        : bestChipHtml(bestText);
+    const svcHtml = svc ? `<span class="results__chip gx-end__svc">${esc(svc).replace(/^(\+[\d,.]+)/, '<b class="results__chip-v">$1</b>')}</span>` : "";
+    el.endBest.innerHTML = [bestHtml, svcHtml].filter(Boolean).join(" ");
     el.endNote.hidden = kept;
     el.endNote.textContent = kept ? "" : `This round is not kept: it had fewer than ${MIN_KEYS} right keys.`;
     if (earned.length) {

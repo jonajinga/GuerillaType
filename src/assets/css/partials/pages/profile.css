@@ -610,7 +610,7 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
    row or a sheet fills its box, whatever its shape (keyboards/draw.js). */
 .kb-art{display:block;line-height:0}
 .kb-art svg{display:block;width:100%;height:100%}
-.cache-row__art--kb{width:64px;height:48px}
+.cache-row__art--kb{width:48px;height:48px}
 .trading-row__art .trading-row__kb{width:100%;height:100%}
 .u-keyboard{margin:var(--space-2) 0 0;display:flex;flex-direction:column;align-items:center;gap:var(--space-2)}
 .u-keyboard__art{width:min(100%,24rem)}

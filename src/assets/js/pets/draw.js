@@ -38,13 +38,15 @@ export function roomPet(animal, look, now = new Date()) {
   return { id: `animal-${animal}`, slot: (h && h.slot) || "floor", body: `${defs(l)}<g style="${style(l)}">${body}</g>` };
 }
 
+/* On a card a pet's inner lines are drawn heavier, so they survive the size (plans/shop-items.md, release E). */
+const CARD_LINES = 1.7;
 /* A pet by itself, for a card: the drawing on the 48 square with its
    keyline, awake, in the default cloth. */
 export function petThumb(animal, look = {}) {
   const a = petById(animal);
   if (!mods || !a) return "";
   const l = petLook(look, animal);
-  return mods.K.keyed(() => `<g style="${style(l)}">${mods.C.alone(animal, { coat: l.coat, initial: l.name[0], name: l.name, lettering: "plain", band: l.collar })}</g>`);
+  return mods.K.keyed(() => `<g style="${style(l)}">${mods.C.alone(animal, { coat: l.coat, initial: l.name[0], name: l.name, lettering: "plain", band: l.collar, lines: CARD_LINES })}</g>`);
 }
 /* A bed or home by itself, in a cloth. */
 export function homeThumb(homeId, cloth = "teal") {

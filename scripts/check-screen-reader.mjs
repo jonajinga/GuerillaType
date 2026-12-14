@@ -51,6 +51,10 @@
         Enter on the way in goes inside with the focus on the room,
         Escape steps outside, and Hide spots and List view say whether
         they are pressed.
+     T. A text's own page (release 487): one heading, a named More that
+        says it opens, a named switch with its line, progress bars with
+        names and values, the numbers with their tooltips in words, the
+        place as "4 of 15", and a check that says Typed.
 
    Usage: node scripts/check-screen-reader.mjs     (npm run screen-reader)
           BASE_URL=http://127.0.0.1:PORT node scripts/check-screen-reader.mjs */
@@ -562,6 +566,48 @@ if (!B) {
     }
     chk(total >= 3, "the scan finds short counts to judge (a count that vanished would pass for nothing)", total);
     await rctx.close();
+  }
+
+  console.log("\nT. a text's own page, for a screen reader");
+  {
+    const tctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: "block" });
+    const tp = await tctx.newPage();
+    await tp.goto(B + "/license/", { waitUntil: "load" });
+    await tp.evaluate(() => { localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed")); });
+    const { seedTexts, openText } = await import("./lib/texts-pages.mjs");
+    const ps = (w) => Array.from({ length: 7 }, (_, i) => `${w} one two three ${i}.`);
+    await seedTexts(tp, [{ id: "c_sr", title: "Reader text", chapters: [{ title: "First", paragraphs: ps("A") }, { title: "Second", paragraphs: ps("B") }] }]);
+    await tp.evaluate(async () => {
+      const { updateActive } = await import("/assets/js/profiles.js");
+      const at = "2026-12-10T09:00:00.000Z";
+      updateActive((p) => { p.bookProgress = { ["custom:c_sr"]: { typed: Object.fromEntries([...Array.from({ length: 7 }, (_, i) => `0:p${i}`), "1:p0", "1:p1"].map((k) => [k, { wpm: 40, acc: 99, at }])), lastChapter: 0, lastPage: 0 } }; return p; });
+    });
+    await openText(tp, B, "c_sr");
+    const t = await tp.evaluate(() => ({
+      h1: [...document.querySelectorAll("h1")].map((h) => h.textContent.trim()),
+      mains: document.querySelectorAll("main").length,
+      more: { name: document.getElementById("tp-more").getAttribute("aria-label"), exp: document.getElementById("tp-more").getAttribute("aria-expanded"), ctl: document.getElementById("tp-more").getAttribute("aria-controls") },
+      sw: { role: document.getElementById("tp-lesson").getAttribute("role"), checked: document.getElementById("tp-lesson").getAttribute("aria-checked"), by: document.getElementById("tp-lesson").getAttribute("aria-describedby"), label: document.getElementById("tp-lesson").textContent.trim() },
+      swDesc: document.getElementById("tp-lesson-sub").textContent.trim(),
+      bars: [...document.querySelectorAll('[role="progressbar"]')].map((b) => ({ name: b.getAttribute("aria-label"), now: b.getAttribute("aria-valuenow"), text: b.getAttribute("aria-valuetext") })),
+      cards: [...document.querySelectorAll("#tp-typing .work-typing__card")].map((c) => ({ dt: c.querySelector("dt").textContent, tip: c.getAttribute("data-tip"), said: [...c.querySelectorAll(".visually-hidden")].map((x) => x.textContent).join(" ") })),
+      line: document.getElementById("tp-line").textContent.replace(/\s+/g, " ").trim(),
+      lineHidden: !!document.querySelector('#tp-line [aria-hidden="true"]'),
+      unnamedLinks: [...document.querySelectorAll("#tp-rows a")].filter((a) => !a.textContent.trim()).length,
+      check: document.querySelector("#tp-rows .tp-row__done")?.textContent.trim(),
+      checkSvgHidden: document.querySelector("#tp-rows .tp-row__done svg")?.getAttribute("aria-hidden"),
+      current: document.querySelectorAll('#tp-rows a[aria-current="true"]').length,
+    }));
+    chk(t.h1.length === 1 && t.h1[0] === "Reader text" && t.mains === 1, "T. one heading, the text's title, in one main", JSON.stringify(t.h1));
+    chk(t.more.name === "More" && t.more.exp === "false" && t.more.ctl === "tp-menu", "T. More is named, closed, and says what it controls", JSON.stringify(t.more));
+    chk(t.sw.role === "switch" && t.sw.checked === "false" && t.sw.by === "tp-lesson-sub" && /^Save as lesson/.test(t.sw.label) && /Lessons/.test(t.swDesc), "T. Save as lesson is a switch, off, described by its line", JSON.stringify(t.sw));
+    chk(t.bars.length >= 2 && t.bars.every((b) => b.name && b.now !== null && b.text), "T. every progress bar has a name, a value and its words", JSON.stringify(t.bars));
+    chk(t.cards.length === 4 && t.cards.every((c) => c.tip && c.said.includes(c.tip)), "T. each of the four numbers has its tooltip as words for a screen reader too", JSON.stringify(t.cards.map((c) => c.dt)));
+    chk(/Chapter (\d)\/2\1 of 2/.test(t.line) && t.lineHidden, "T. the place reads \"n of 2\" to a screen reader, and n/2 to the eye", t.line);
+    chk(t.unnamedLinks === 0, "T. every row of the contents is a named link");
+    chk(t.check === "Typed" && t.checkSvgHidden === "true", "T. a check says Typed, and its picture is hidden", JSON.stringify([t.check, t.checkSvgHidden]));
+    chk(t.current === 1, "T. one row is the current one (aria-current)");
+    await tctx.close();
   }
 
   chk(errors.length === 0, "no script errors on the way", errors.slice(0, 3).join(" | "));

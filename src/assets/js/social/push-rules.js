@@ -76,6 +76,8 @@ export const KIND_GROUP = Object.freeze({
   /* Someone took your open duel, and the later ones in one notice a day (D2). */
   open_duel_taken: "duels",
   open_duel_more: "duels",
+  /* A friend asks you to race now (release 479, L2). */
+  live_duel: "duels",
   /* The welcome dispatch (22 November 2026), in my words like a reply.
      It is made with the account, before any device can turn
      notifications on, so it is in a group for completeness only. */
@@ -265,6 +267,7 @@ export function lineFor(n, who) {
       if (d.what === "counter") return `${by} countered your offer.`;
       if (d.what === "done") return `Your trade with ${by === "Someone" ? "another trader" : by} is done.`;
       return "Something new in Trades.";
+    case "live_duel": return `${by} asks you to race now.`;
     case "open_duel_taken": return `${typeof d.handle === "string" && HANDLE.test(d.handle) ? d.handle : by} took your open duel.`;
     case "open_duel_more": {
       const m = Number(d.more) || 0;

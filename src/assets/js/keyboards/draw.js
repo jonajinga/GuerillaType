@@ -15,7 +15,7 @@
 
    A page puts a mark where a keyboard goes,
 
-     <span class="kb-art" data-kb="<item id>" data-kb-view="card|desk|showcase"
+     <span class="kb-art" data-kb="<item id>" data-kb-view="card|desk|showcase|portrait"
            data-kb-width="120"></span>
 
    and calls fillKeyboards(root). Nothing here draws a keyboard on the
@@ -113,20 +113,45 @@ export function deskMarkup(id, again, extras, worn) {
   return keyboardMarkup(id, "desk", { extras, worn });
 }
 
+/* The portrait (release 470; plans/shop-items.md): the item alone, as a
+   thing, for a card in the Shop, a row in Your items and a listing on the
+   Trading Post. A part is drawn as that part; a whole keyboard, a partner's
+   among them, is drawn from its definition. Its colors are its own and the
+   same in both themes. The code (shop-art, written by scripts/shop-art.mjs)
+   loads only when a page asks for one. */
+let shop = null, shopLoading = null;
+export const loadShopArt = () => (shopLoading ||= import("../shop-art/keyboards.js").then((m) => (shop = m)));
+export function portraitMarkup(id, size = 96) {
+  if (!shop) return "";
+  const k = BY.get(id), def = k ? k.def : partnerDef(id);
+  if (!def) return "";
+  try { return shop.svgOf(shop.keyboardPortrait({ id, group: k ? k.group : "partners", def }), Number(size) || 96, `p${++copies}-`, 'class="shop-art" aria-hidden="true" focusable="false"'); } catch { return ""; }
+}
+export async function portraitSvg(id, size = 96) {
+  try { await loadShopArt(); } catch { return ""; }
+  await knowPartners([id]);
+  return portraitMarkup(id, size);
+}
+/* A whole keyboard, which a sheet shows from above as it is typed on; a
+   part's sheet shows the part. */
+export const isBoard = (id) => { const k = BY.get(id); return k ? k.group === "boards" : isPartnerKeyboard(id); };
+export const sheetPic = (id) => (isBoard(id) ? keyboardSvg(id, "card", { width: 300 }) : portraitSvg(id, 192));
 /* Fill every mark under `root`. */
 export async function fillKeyboards(root = document) {
   const marks = [...root.querySelectorAll("[data-kb]")];
   if (!marks.length) return;
-  try { await loadKeyboardArt(); } catch { return; }
+  const isPortrait = (el) => el.dataset.kbView === "portrait";
+  try { await Promise.all([marks.some(isPortrait) && loadShopArt(), marks.some((el) => !isPortrait(el)) && loadKeyboardArt()]); } catch { return; }
   await knowPartners(marks.map((el) => el.dataset.kb));
   watchMode();
   const mode = modeNow();
   for (const el of marks) {
     if (!el.isConnected) continue;
-    const key = `${el.dataset.kb}|${el.dataset.kbView || "card"}|${el.dataset.kbWidth || ""}|${mode}`;
+    const portrait = isPortrait(el);
+    const key = `${el.dataset.kb}|${el.dataset.kbView || "card"}|${el.dataset.kbWidth || ""}|${portrait ? "" : mode}`;
     if (el.dataset.kbDone === key) continue;
     el.setAttribute("translate", "no");
-    el.innerHTML = unique(keyboardMarkup(el.dataset.kb, el.dataset.kbView || "card", { width: el.dataset.kbWidth, mode }));
+    el.innerHTML = portrait ? portraitMarkup(el.dataset.kb, el.dataset.kbWidth) : unique(keyboardMarkup(el.dataset.kb, el.dataset.kbView || "card", { width: el.dataset.kbWidth, mode }));
     el.dataset.kbDone = key;
   }
 }

@@ -1,13 +1,11 @@
 ---
 release: 486
-date: 2026-12-13
+date: 2026-12-12
 order: 514
-title: "The guide's pages on Stats"
-labels: [help, stats]
+title: "One place in each of your texts"
+labels: [your-texts]
 ---
-- New: Stats is written as short pages, one subject to a page, with pictures of the real site, charts, and flow charts.
-- New: Time ranges, printing your stats, and Share my progress each have a page.
-- New: Pages on speed and accuracy cover the speed trend, progress over time, accuracy, and errors.
-- New: Pages on keys cover the keys you mix up, the keyboard heatmap, your slowest keys, fingers, your slowest letter pairs, and missed words.
-- New: Personal bests in Stats, run detail, history, totals, daily activity, and habits each have a page.
-- New: Each report has a page: by kind of typing, by work, the library, lesson trends, training, endurance, games, and people like you.
+- New: Each of your texts has one place, where you stopped, and Continue always opens it. Start over, in More, clears it after it asks.
+- Better: A part is one paragraph, and Choose part lists them all with a check on the ones you have typed. Headings and titles are shown, and never typed.
+- Better: One header for every text of yours on the practice page: its title takes you back, Chapter 4/15 opens the list of chapters, and a thin bar shows how much of the whole text you have typed.
+- Better: Under the text, the page says Page 2/5, or Part 12/481 when you type by part. Part is the word everywhere, in place of segment.

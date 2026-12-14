@@ -36,18 +36,21 @@ const G = { light: GROUNDS.light, dark: GROUNDS.dark };
    light in dark, just far enough to stand 3.2:1 from both grounds. */
 const toHsl = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; if (mx === mn) return [0, 0, l]; const d = mx - mn, s = d / (1 - Math.abs(2 * l - 1)); const hh = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [(hh * 60 + 360) % 360, s, l]; };
 const fromHsl = ([h, s, l]) => { const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2; const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x]; return "#" + [r, g, b].map((v) => Math.round((v + m) * 255).toString(16).padStart(2, "0")).join("").toUpperCase(); };
-/* The edge line: the base's own hue, at least a little saturated, its
-   lightness moved down (light) or up (dark) just far enough to stand
-   3.2:1 from both grounds. */
+/* The edge line (plans/shop-items.md, section 5; art/STANDARD.md,
+   section 11): the family's one outline, the same as a portrait's. On
+   the dark grounds that outline cannot be seen, so a body that does not
+   itself stand 3:1 from them takes the portrait's rim light in its
+   place: the base mixed toward white, half way or as far as it takes to
+   stand 3.2:1 from both dark grounds. */
+export const EDGE = "#3A2E12";
 function edge(base, th) {
-  const [h, s0, l0] = toHsl(base), s = Math.max(s0, 0.28);
-  const step = th === "light" ? -0.02 : 0.02;
-  let l = th === "light" ? Math.min(l0 - 0.12, 0.5) : Math.max(l0 + 0.1, 0.5);
-  for (let k = 0; k < 60; k++, l += step) {
-    const c = fromHsl([h, s, Math.max(0.04, Math.min(0.96, l))]);
-    if (contrast(c, G[th].page) >= 3.2 && contrast(c, G[th].card) >= 3.2) return c;
+  if (th === "light") return EDGE;
+  if (contrast(base, G.dark.page) >= 3 && contrast(base, G.dark.card) >= 3) return EDGE;
+  for (let t = 0.5; t <= 1; t += 0.05) {
+    const c = mix(base, "#FFFFFF", t);
+    if (contrast(c, G.dark.page) >= 3.2 && contrast(c, G.dark.card) >= 3.2) return c;
   }
-  return fromHsl([h, s, th === "light" ? 0.1 : 0.9]);
+  return "#FFFFFF";
 }
 export const QUIET = { light: [0.9, 0.8, 0.68, 0.54, 0.38], dark: [0.88, 0.8, 0.7, 0.62, 0.57] };
 export function color(name, v, th) {

@@ -1,5 +1,5 @@
 ---
-release: 472
+release: 466
 date: 2026-12-12
 order: 494
 title: "Progress you can see at a glance"

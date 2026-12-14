@@ -229,6 +229,17 @@ if (el) {
       if (!res.ok) return;
       const day = pickOf(await res.json(), SHOWN);
       if (!day || !Array.isArray(day.p)) return;
+      /* A themed day: its one line, under the date. */
+      const themeEl = document.getElementById("today-theme");
+      if (themeEl && day.theme && typeof day.theme.line === "string") {
+        const seen = document.createElement("span"), said = document.createElement("span");
+        seen.textContent = day.theme.line;
+        said.className = "visually-hidden";
+        said.textContent = `. ${day.theme.tip || ""}`;
+        themeEl.replaceChildren(seen, said);
+        if (day.theme.tip) themeEl.setAttribute("data-tip", day.theme.tip);
+        el.dataset.theme = day.theme.who || "";
+      }
       const icons = document.getElementById("today-icons");
       for (const pick of day.p) {
         const a = pick && el.querySelector(`[data-today-slot="${pick.s}"]`);

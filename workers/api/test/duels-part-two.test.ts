@@ -329,3 +329,47 @@ describe("the run just typed is the friends' duel (D5, migration 0090)", () => {
     expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM duels").first<any>()).n).toBe(0);
   });
 });
+
+describe("a quote with a board of its own is the friends' duel (release 476, D9)", () => {
+  const QUOTE = "q-anthony-failure";
+  const quoteLog = (seed = 7) => pack(typeRun(rankedText(QUOTE, 0), QUOTE, { seed }));
+
+  it("records the sender's run, stores no text, and the friend types the frozen quote", async () => {
+    const { a, b } = await pair();
+    const res = await call("POST", "/duels", a.h, { to: b.u.handle, board: QUOTE, log: quoteLog() });
+    expect(res.status).toBe(200);
+    const made = await res.json<any>();
+    expect(made).toMatchObject({ board: QUOTE, seed: 0, made: true });
+    expect(made.text).toBeUndefined();
+    expect((await env.DB.prepare("SELECT words FROM duels WHERE id = ?").bind(made.id).first<any>()).words).toBeNull();
+    const mine = await getDuel(a, made.id);
+    expect([mine.open, mine.text]).toEqual([false, undefined]);
+    expect(mine.mine.wpm).toBeGreaterThan(0);
+    expect(await getDuel(b, made.id)).toMatchObject({ open: true, board: QUOTE, theyTyped: true });
+    expect((await call("POST", `/duels/${made.id}/run`, b.h, { log: quoteLog(3) })).status).toBe(200);
+    expect((await getDuel(b, made.id)).theirs.wpm).toBe(mine.mine.wpm);
+  });
+
+  it("is made without a run as before, and refuses a forged run, a handicap and a best of three", async () => {
+    const { a, b } = await pair();
+    const forged = await call("POST", "/duels", a.h, { to: b.u.handle, board: QUOTE, log: pack(typeRun(rankedText(QUOTE, 0).slice(0, 12), QUOTE, { seed: 7 })) });
+    expect(forged.status).toBe(422);
+    expect((await call("POST", "/duels", a.h, { to: b.u.handle, board: QUOTE, log: quoteLog(), handicap: true })).status).toBe(400);
+    expect((await call("POST", "/duels", a.h, { to: b.u.handle, board: QUOTE, best: 3 })).status).toBe(400);
+    expect((await call("POST", "/duels", a.h, { to: b.u.handle, board: "words-25", log: quoteLog() })).status).toBe(400);
+    expect((await call("POST", "/duels", a.h, { to: b.u.handle, log: quoteLog() })).status).toBe(400);
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM duels").first<any>()).n).toBe(0);
+    const bare = await call("POST", "/duels", a.h, { to: b.u.handle, board: QUOTE });
+    expect(bare.status).toBe(200);
+    expect((await bare.json<any>()).made).toBeUndefined();
+  });
+
+  it("has a rematch on the same quote", async () => {
+    const { a, b } = await pair();
+    const made = await (await call("POST", "/duels", a.h, { to: b.u.handle, board: QUOTE, log: quoteLog() })).json<any>();
+    await call("POST", `/duels/${made.id}/run`, b.h, { log: quoteLog(3) });
+    const re = await call("POST", `/duels/${made.id}/rematch`, a.h, {});
+    expect(re.status).toBe(200);
+    expect((await re.json<any>()).board).toBe(QUOTE);
+  });
+});

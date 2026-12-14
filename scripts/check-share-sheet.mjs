@@ -541,8 +541,8 @@ console.log("\nJ. the bundled sample, read by chapter: still your text");
 await page.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
 await page.evaluate(async () => {
   localStorage.clear();
-  await new Promise((r) => {
-    const q = indexedDB.deleteDatabase("tt-custom");
+  for (const name of ["tt-custom", "tt-texts"]) await new Promise((r) => {
+    const q = indexedDB.deleteDatabase(name);
     q.onsuccess = q.onerror = q.onblocked = () => r();
   });
 });
@@ -552,7 +552,7 @@ await page.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
 await waitOr((t) => page.waitForSelector('[data-action="sample-keep"]', { timeout: Math.max(t, 20000) }),
   "J. the bundled sample is offered to an empty list");
 await page.click('[data-action="sample-keep"]');
-await waitOr((t) => page.waitForSelector('.saved-item .saved-item__go', { timeout: Math.max(t, 20000) }),
+await waitOr((t) => page.waitForSelector('.saved-item .saved-item__link', { timeout: Math.max(t, 20000) }),
   "J. Keep stores it");
 const sample = await page.evaluate(() => {
   const list = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]");

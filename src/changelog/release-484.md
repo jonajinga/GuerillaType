@@ -1,12 +1,12 @@
 ---
 release: 484
-date: 2026-12-13
+date: 2026-12-12
 order: 512
-title: "The guide's pages on the library and reading"
-labels: [help]
+title: "A race as a video"
+labels: [compete, friends]
+accounts: true
 ---
-- New: Library and reading is written as short pages, one subject to a page, with pictures of the real site, charts, and flow charts.
-- New: Books, plays, short stories, speeches, and the two encyclopedias each have a page, and so do quotes, idioms, parables, poems, songs, rhymes, self-talk, facts, and first and last lines.
-- New: Pages on finding a text tell how today's picks, shelves, authors and sources, similar books, and reading times work.
-- New: Pages on reading cover the reader, Zen reading, highlights and notes, reading on the practice page, and restart and skip in a long text.
-- New: Your texts, the files you can bring in, your word lists, collections, and completion and reset each have a page of their own.
+- New: Make a video, under a race's replay, draws the race as a video on your own device. You see the text, every cursor moving as it did, and the list of who is ahead changing, and it ends on the result with the site's name. Nothing is sent to make it.
+- New: The video comes in Wide, Square or Story, the same three as the share sheet, and a race longer than 20 seconds is played faster and says so on every frame. Cancel stops it.
+- New: Show my codename on others' result cards, in Settings under Privacy. Turned off, your row in someone else's replay or video reads "A racer", with no picture. You still see your own.
+- Better: Share without my name leaves your own name out of a video you make.

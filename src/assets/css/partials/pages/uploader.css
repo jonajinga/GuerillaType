@@ -141,6 +141,8 @@
 .seg-picker__preview{flex:1 1 auto;min-width:0;font-size:var(--fs-200);overflow-wrap:anywhere}
 /* Pages and per-chapter progress, trailing the chapter title. */
 .seg-picker__meta{color:var(--fg-2);font-family:var(--font-sans)}
+.seg-picker__done{flex:0 0 auto;display:inline-flex;align-self:center;color:var(--fg-2)}
+.seg-picker__done .icon{width:16px;height:16px}
 .seg-picker__pager{display:flex;gap:var(--space-2);align-items:center;justify-content:space-between;flex-wrap:wrap}
 .seg-picker__page{color:var(--fg-2);font-size:var(--fs-200);font-family:var(--font-sans)}
 .saved-item__note{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
@@ -168,16 +170,15 @@
 .saved-item__fact{display:inline-flex;align-items:center;justify-content:flex-end;min-width:2.5rem;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums;white-space:nowrap}
 .saved-item__fact .icon{width:20px;height:20px;color:var(--fg-0)}
 .saved-item__fact[data-fact="new"]{color:var(--fg-2)}
-.saved-item__go{flex:0 0 auto}
-.saved-item__more{position:relative;flex:0 0 auto}
-.saved-item__morebtn{min-width:44px;padding-inline:.5rem;display:inline-flex;align-items:center;justify-content:center}
-.saved-item__morebtn .icon{width:20px;height:20px}
-/* The menu opens under the button and stays inside the page: on a phone
-   it rises from the bottom, as every More menu does (test-bar.css). */
-.saved-item__menu{z-index:var(--z-popover)}
-@media (min-width:640px){.saved-item__menu.is-up{top:auto;bottom:calc(100% + 4px)}}
-.saved-item__menu .more-menu__label{flex:0 1 auto}
-.saved-item__menu .saved-item__resume-at{margin-left:auto;padding-left:.75rem;color:var(--fg-2);font-size:var(--fs-200)}
+/* A row is one link to the text's page (release 487): the link holds the
+   row's padding, so the whole row is the target, and a note under it
+   keeps the row's own. */
+.saved-row{padding:0;gap:0}
+.saved-item__link{min-height:3.5rem;padding:var(--space-3);color:inherit;text-decoration:none;border-radius:var(--radius)}
+.saved-item__link:hover{background:var(--bg-2)}
+.saved-item__link:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.saved-row .saved-item__note,.saved-row .saved-item__hint{margin:0;padding:0 var(--space-3) var(--space-3)}
+.saved-item__tags>*{min-width:0}
 .saved-empty__add{margin:var(--space-2) 0 0}
 
 /* The chapter picker's rows read from the left: the number, then a body

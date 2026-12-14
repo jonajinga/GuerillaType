@@ -52,6 +52,11 @@
       Escape closes it, focus back on the picture; one is open at a time.
    L. During a run, Escape with a panel open closes the panel and the run
       goes on; a second Escape ends the run.
+   M. A text's own page (release 487): More opens with Enter and puts
+      focus on its first row, the arrows move through the rows, Escape
+      closes it and focus goes back to More; Rename takes Enter and
+      Escape; Save as lesson is a real switch and Space turns it; the
+      contents are links in the Tab order, and Show 60 more is a button.
 
    Since release 200 the header has Practice, Compete (with accounts),
    Library, Play and Learn, then your picture.
@@ -63,6 +68,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
 import { settled, engineReady } from "./lib/settled.mjs";
+import { seedTexts, openText } from "./lib/texts-pages.mjs";
 
 const site = (await import(pathToFileURL(resolve("src/_data/site.js")).href)).default;
 const ACCOUNTS = site.accounts.enabled;
@@ -538,6 +544,46 @@ console.log("\nL. during a run, Escape closes an open panel first");
   await until(p, () => document.getElementById("tt-stage").dataset.state !== "running");
   const two = await p.evaluate(() => document.getElementById("tt-stage").dataset.state);
   chk(two !== "running", "the second Escape ends the run", two);
+  await ctx.close();
+}
+
+console.log("\nM. a text's own page, by keyboard");
+{
+  const ctx = await fresh();
+  const p = await ctx.newPage();
+  await p.goto(B + "/license/", { waitUntil: "load" });
+  await p.evaluate(() => { localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed")); });
+  const paras = Array.from({ length: 400 }, (_, i) => `Paragraph ${i} of a plain text.`);
+  await seedTexts(p, [{ id: "c_kbd", title: "Keyboard text", chapters: [{ title: "Full text", paragraphs: paras }] }]);
+  await openText(p, B, "c_kbd");
+  await p.focus("#tp-more");
+  await p.keyboard.press("Enter");
+  const open = await p.evaluate(() => ({ hidden: document.getElementById("tp-menu").hidden, expanded: document.getElementById("tp-more").getAttribute("aria-expanded"), inMenu: !!document.activeElement.closest("#tp-menu"), first: document.activeElement.textContent.trim() }));
+  chk(!open.hidden && open.expanded === "true" && open.inMenu, "Enter on More opens it and puts focus in its rows", JSON.stringify(open));
+  await p.keyboard.press("ArrowDown");
+  const second = await p.evaluate(() => document.activeElement.textContent.trim());
+  chk(second !== open.first, "Down moves to the next row", `${open.first} -> ${second}`);
+  await p.keyboard.press("Escape");
+  const closed = await p.evaluate(() => ({ hidden: document.getElementById("tp-menu").hidden, id: document.activeElement.id }));
+  chk(closed.hidden && closed.id === "tp-more", "Escape closes it, and focus goes back to More", JSON.stringify(closed));
+  await p.focus("#tp-more");
+  await p.keyboard.press("Enter");
+  await p.evaluate(() => document.querySelector('#tp-menu [data-action="rename"]').focus());
+  await p.keyboard.press("Enter");
+  chk(await p.evaluate(() => document.activeElement.id === "tp-rename-field"), "Rename opens its field, with focus in it");
+  await p.keyboard.press("Escape");
+  chk(await p.evaluate(() => document.getElementById("tp-rename").hidden && document.activeElement.id === "tp-more"), "Escape closes it, focus back on More");
+  await p.focus("#tp-lesson");
+  chk(await p.evaluate(() => document.getElementById("tp-lesson").tagName === "BUTTON" && document.getElementById("tp-lesson").getAttribute("role") === "switch"), "Save as lesson is a button with the role switch");
+  await p.keyboard.press("Space");
+  chk(await p.evaluate(() => document.getElementById("tp-lesson").getAttribute("aria-checked") === "true"), "Space turns it on");
+  await p.keyboard.press("Space");
+  chk(await p.evaluate(() => document.getElementById("tp-lesson").getAttribute("aria-checked") === "false"), "and off");
+  const tabbable = await p.evaluate(() => [...document.querySelectorAll("#tp-rows a")].every((a) => a.tabIndex >= 0) && document.querySelectorAll("#tp-rows a").length === 60);
+  chk(tabbable, "the first 60 rows of the contents are links in the Tab order");
+  await p.focus("#tp-show-more");
+  await p.keyboard.press("Enter");
+  chk(await p.evaluate(() => document.querySelectorAll("#tp-rows a").length === 67), "Show more is a button, and Enter adds rows");
   await ctx.close();
 }
 

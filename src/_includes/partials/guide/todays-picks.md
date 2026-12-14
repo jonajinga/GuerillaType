@@ -18,12 +18,14 @@ A date comes first. A speech given on the date is the day's speech. A text by an
 
 Each pick has a reason in one short line, made from the data, such as "Given on this day in 1826" or "Born on this day in 1775".
 
+Some days are an author's day. Where the date brings a pick by an author, and that author has a quote, verse, prose, a speech, or a line of self-talk in the Library for other slots too, those are theirs as well. When that makes {{ todaySet.themeMin }} of the picks or more, a line under the date says whose day it is, and its tooltip names the picks. Today's quote in Practice is the same quote that day.
+
 ### Your day
 
 - **Start the next pick** opens the first pick you have not typed yet.
 - A count shows how many of the day's picks you have typed.
 - **Share today** makes a picture of the day's marks, once you have typed a pick.
-- The last seven days show as rings, each filled by the share of that day's picks you typed. Press a ring to open that day. There is no streak, and a missed day costs nothing.
+- Under the date, above the picks, the last seven days show as rings, each filled by the share of that day's picks you typed. Press a ring to open that day. There is no streak, and a missed day costs nothing.
 
 The marks are kept in your profile on this device. A run marks its pick when you type it to the end.
 

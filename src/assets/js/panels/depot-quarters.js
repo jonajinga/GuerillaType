@@ -25,6 +25,7 @@
    (social/trade-sync.js buyQuartersHere). Building a step needs
    practice too, so Build stays in Your quarters. */
 
+import { hasPortrait, portraitSvg } from "../util/shop-portrait.js";
 import { getActive } from "../profiles.js";
 import { mount as mountDepot } from "./depot.js";
 import { THINGS, PLACES, OUTSIDE, KINDS, STYLES, STEPS, PREFIX, GRADE_NAMES, NEED_NAMES, FRAMES, FREE_FRAME, priceOfKey, ownsThing, ownedThings, ownsKind, ownsStyle, ownsFrame, stepOf, placesOf, thingById, kindOf, styleOf, artOf, petOfThing, petLookOf, homeById, PET_PLACE } from "../engine/quarters.js";
@@ -101,7 +102,8 @@ export function infoOfKey(key, p = getActive()) {
   return typeof key === "string" && key.startsWith(PREFIX) ? findEntry(key.slice(PREFIX.length), p) : null;
 }
 /* A thing and a frame are drawn square; a kind and a style as a scene. */
-export const square = (e) => e.what === "thing" || e.what === "frame" || e.what === "home";
+/* A portrait is square: the thing alone, a house among them (plans/shop-items.md). Only a pet, a character, keeps its own drawing. */
+export const square = (e) => hasPortrait(PREFIX + e.key) || e.what === "thing" || e.what === "frame" || e.what === "home";
 export const priceOf = (e) => (e.earn ? null : priceOfKey(PREFIX + e.key));
 
 /* ---- where a thing is, in words ---- */
@@ -159,6 +161,7 @@ const loadArt = () => (art ||= Promise.all([import("../quarters/art/items.js"), 
 }));
 export async function drawEntry(e, px = 112) {
   try {
+    if (hasPortrait(PREFIX + e.key)) { const svg = await portraitSvg(PREFIX + e.key, px); if (svg) return svg; }
     /* A pet and a home are drawn by the pets' own code, loaded only here. */
     const pet = e.what === "thing" ? petOfThing(e.id) : null, home = e.what === "home" ? thingById(e.id) : null;
     if (pet || home) {
@@ -261,7 +264,8 @@ export function openQuarters(e, ctx, said = "") {
       /* A kind bought is lived in at once, every step kept. */
       if (e.what === "kind") chooseKind(e.id);
       /* In the Depot a thing bought leaves the shelf: say where it is. */
-      ctx.say(`Bought: ${square(e) ? low(e.name) : e.name}. It is in Your items.`);
+      /* A thing's name is said in lower case; a kind or a style of quarters keeps its capital, though its card is now square too. */
+      ctx.say(`Bought: ${e.what === "thing" || e.what === "frame" || e.what === "home" ? low(e.name) : e.name}. It is in Your items.`);
       if (ctx.changed) await ctx.changed();
       core.show({
         ...spec, state: "Bought", price: null, priceText: "", note: "", links: [], line: "It is in Your items.",
@@ -317,6 +321,8 @@ export function mountQuarters(ctx) {
       const e = all.find((x) => x.key === s.dataset.qart);
       if (!e) continue;
       const k = `${bandOf(p)}|${e.key}|${e.step || 0}`;
+      /* A portrait is drawn once for each place it stands, so no two on a page share an id. */
+      if (hasPortrait(PREFIX + e.key)) { if (!s.querySelector("svg.shop-art")) { const one = await drawEntry(e); if (s.isConnected) s.innerHTML = one; } continue; }
       if (!drawn.has(k)) drawn.set(k, drawEntry(e));
       const svg = await drawn.get(k);
       if (s.isConnected) s.innerHTML = svg;
