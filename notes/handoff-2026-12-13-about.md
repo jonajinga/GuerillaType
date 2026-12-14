@@ -8,7 +8,7 @@ The session stopped here because the owner's usage for the week was nearly spent
 - **The comparison** (plans/compare.md, sources in plans/compare-sources.md): /compare/, a page for each of ten sites, and the small table on /about/. The owner's words in the session govern its scope; the coordinating session agreed.
 - **The rule:** CLAUDE.md and `compare` in `scripts/lib/public-clean-terms.json`. Other typing sites' names pass in the comparison's files and the About page alone.
 - **Stats at 900 to 1200 px:** its own commit (206cd247). Measured at 1024 px on the built page: the range control now starts at 141 px, under the title, which ends at 125 px.
-- **Release notes:** `src/changelog/release-508.md` (order 536, a placeholder), CHANGELOG.md.
+- **Release notes:** `src/changelog/release-519.md` (order 547, a placeholder; renumbered from 508 when main reached 515, December 14), CHANGELOG.md.
 
 ## Checked on the last build, both builds
 
@@ -19,7 +19,7 @@ The session stopped here because the owner's usage for the week was nearly spent
 
 - From the coordinating session's list: `no-cut`, `anchors`, `screen-reader`, `site-hygiene`, `offline`, and the menu and search gates, in both builds. The footer has a new row, so `menu-coverage` and `bottom-bar` are the likeliest to speak.
 - `guide-media` for the new pictures (your-texts, stats, coach) and `support` with the switch on, for the gift line on /about/.
-- `changelog` fails on numbering until releases 499 to 507 merge; it will also want the built page to list release 508.
+- `changelog`: run it on the merged branch.
 - `check-coach`'s browser half, for the branch `task/coach-empty-words` (9196cad9), which the coordinating session said it would merge.
 
 ## Not built
