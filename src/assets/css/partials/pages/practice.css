@@ -14,8 +14,18 @@
 .practice-page > #tt-bar[data-plain="true"]{padding-inline:0}
 .practice-page__bottom{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:var(--space-3)}
 @media (max-width:767.98px),(hover:none) and (pointer:coarse){
-  .practice-page > .practice-page__bottom{display:none}
+  .practice-page > .practice-page__bottom:not(:has(.tt-about)){display:none}
+  .practice-page > .practice-page__bottom .tt-keys{display:none}
+  .practice-page > .practice-page__bottom{margin-top:var(--space-4)}
 }
+/* What is GuerillaType? (the owner, December 13, 2026): the home page's
+   one quiet link to the About page, a 44 px target, gone from sight
+   while a test runs. */
+.tt-about{margin:0}
+.tt-about__link{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:.2em;border-radius:var(--radius)}
+.tt-about__link:hover{color:var(--fg-0);text-decoration-color:currentColor}
+.tt-about__link:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;color:var(--fg-0)}
+.practice-page:has(.tt-stage[data-state="running"]) .tt-about{visibility:hidden}
 /* The key hints are for a word test's three lines. Beside a long text
    (a book page, a quote, a lesson's set text, a text of your own) and
    under the on-screen keyboard they would only be pushed down the page

@@ -1,0 +1,62 @@
+---
+layout: layouts/base.njk
+title: "How GuerillaType compares"
+description: "GuerillaType beside other typing sites, row by row: lessons, books, tests, games, stats, accounts, and ads, each fact checked on the site itself."
+pageSlug: "compare"
+permalink: "/compare/"
+---
+{# The comparison (the owner, December 13, 2026; plans/compare.md): this
+   site beside other typing sites, every row. Each other site's cells are
+   in src/_data/compareSites/, only what was seen on that site, with the
+   day it was checked; a cell nobody could check says so. This site's
+   column is worked out from the data (src/_data/compare.js).
+
+   The table is wider than a phone, so it scrolls sideways inside its own
+   box, as a table may; the page does not. Each site's name leads to a
+   page of its own, which a phone reads more easily. #}
+{%- set MARK = { yes: "Yes", no: "No", partly: "Partly", unknown: "Not checked" } %}
+<div class="about-page cmp-page">
+  <header class="page-title ap-title about-head">
+    <h1 class="page-title__heading">How GuerillaType compares</h1>
+  </header>
+  <div class="about-lede" data-calm-content>
+    <p>Here is GuerillaType beside {{ compare.order.length }} other typing sites, row by row. Several of them do things this site does not, and the table says so.</p>
+    <p>I checked each fact on the site itself on {{ compareSites[compare.order[0]].checked | readableDate }}, without an account. "No" means I looked where the thing would be and did not find it. Where a site did not show the answer either way, the cell says "Not checked". Sites change, so if a cell is wrong, <a href="/contact/">tell me</a> and I will fix it.</p>
+  </div>
+
+  <section class="about-plain" aria-labelledby="cmp-sites">
+    <h2 class="about-place__name" id="cmp-sites">One site at a time</h2>
+    <ul class="cmp-sites">
+      {%- for slug in compare.order %}{% set s = compareSites[slug] %}
+      <li><a class="about-go" href="/compare/{{ slug }}/">{{ s.name }}{% inlineSvg "chevron-right" %}</a></li>
+      {%- endfor %}
+    </ul>
+  </section>
+
+  <section class="about-plain" aria-labelledby="cmp-all">
+    <h2 class="about-place__name" id="cmp-all">Every row</h2>
+    <div class="cmp-scroll" tabindex="0" role="region" aria-labelledby="cmp-all" data-calm-content>
+      <table class="cmp-table cmp-table--all">
+        <thead>
+          <tr><td></td><th scope="col">GuerillaType</th>{% for slug in compare.order %}<th scope="col">{{ compareSites[slug].name }}</th>{% endfor %}</tr>
+        </thead>
+        {%- for g in compare.groups %}
+        <tbody>
+          <tr class="cmp-group"><th scope="rowgroup" colspan="{{ compare.order.length + 2 }}">{{ g.label }}</th></tr>
+          {%- for row in g.rows %}
+          <tr>
+            <th scope="row">{{ row[1] }}</th>
+            <td class="cmp-ours"><strong>{{ compare.ours[row[0]].value }}</strong></td>
+            {%- for slug in compare.order %}{% set c = compareSites[slug].rows[row[0]] %}
+            <td{% if not c or c.mark == "unknown" %} class="cmp-unknown"{% endif %}>{% if row[0] == "privacy_notes" and c and c.text %}<span>{{ c.text }}</span>{% else %}<strong>{{ MARK[c.mark if c else "unknown"] }}</strong>{% if c and c.text %}<span>{{ c.text }}</span>{% endif %}{% endif %}</td>
+            {%- endfor %}
+          </tr>
+          {%- endfor %}
+        </tbody>
+        {%- endfor %}
+      </table>
+    </div>
+  </section>
+
+  <p class="about-start"><a class="btn btn--primary btn--big" href="/">Start typing</a></p>
+</div>

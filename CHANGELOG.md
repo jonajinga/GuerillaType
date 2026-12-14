@@ -17,6 +17,24 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 522: GuerillaType beside other typing sites (2026-12-14)
+
+The owner's words in the session of December 13, 2026, recorded in plans/compare.md; built with release 521 and shipped after it. Both builds.
+
+- **The comparison** (src/compare.njk, src/compare-site.njk, src/_data/compare.js, src/_data/compareSites/): /compare/ and a page for each of ten sites, and a four-row table on /about/. This site's column is worked out from the data. Each other site's cells hold only what was seen on that site on December 13, without an account; the sources are in plans/compare-sources.md. No price is written. One site that refuses automated visits is left out.
+- **The rule.** CLAUDE.md and `compare` in scripts/lib/public-clean-terms.json: other typing sites' names are allowed in the comparison's files and the About page alone. `check-public-clean` gains that allowance, for file names too, and fails the names everywhere else as before.
+- Each site's name in the About page's small table opens that site's page, so every comparison page is two presses from the footer (check-menu-coverage, B).
+
+## Release 521: What is GuerillaType? (2026-12-14)
+
+The owner's request of December 13, 2026, drawn on a design board first (the board's ten questions and the owner's answers are in plans/about.md); the comparison followed the owner's words in the session, recorded in plans/compare.md. Both builds.
+
+- **The link.** `What is GuerillaType?` is the last thing under the test on the home page, for everyone, a 44 px target, out of sight while a test runs (`.tt-about` in the typing shell, home only). The home page's calm ceilings rise by the link alone: three interface words and one control in the first screen at each size.
+- **/about/** (src/about.njk, pages/about.css, its own stylesheet bundle): what the site is, a row for each main place with the guide's picture of the real page (the phone's under 768 px, the computer's from there, in the theme in use) and one link, who it is for, what I promise, Start typing. The Duels row is in the build with accounts only. The gift line shows only once giving is switched on. The old redirect from /about/ to the guide is gone. A row in the footer and so an entry in search.
+- **Pictures.** The picture tool gains `seed` (a made-up year of runs at a learner's speed) for pages that are empty until there are runs, and the shortcode `siteShot` for a page outside the guide. New pictures: your-texts, stats, coach.
+- **Stats** (its own commit): the range control joins the title's row from 1200 px, not 900, so it no longer covers the title; a report's name keeps its longest word whole.
+- **Calm.** Every page with the footer has one more interface word, and a few a fifth of a screen more, for the About row; the coordinating session approved that raise on December 14.
+
 ## Release 520: Zen bests (2026-12-14)
 
 Placeholder number (order 550); the coordinator renumbers. The owner, December 14, 2026: zen stays practice, never a test's personal best and never on a board, and keeps bests of its own, "zen bests".

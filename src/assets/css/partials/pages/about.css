@@ -1,0 +1,91 @@
+/* The About page (src/about.njk; the owner's request of December 13,
+   2026): a title, a few words, then one row for each main place, its
+   words beside a picture of the real page, and one button at the end.
+
+   Under 768 px a row is its words over the phone's picture; from there
+   the words stand left and the computer's picture right. The pictures
+   are the guide's (pages/guide-media.css draws the frame and chooses
+   the theme's picture); the rules here choose the size. Colors are the
+   tokens', so every theme follows. Nothing moves. Every link that
+   stands alone is a 44 px target, and no text is clipped. */
+.about-page{max-width:var(--content-max, 72rem);margin:0 auto}
+.about-head.page-title{margin-bottom:var(--space-4)}
+.about-lede{max-width:40rem;font-size:var(--fs-500);line-height:1.5;color:var(--fg-0)}
+.about-lede p{margin:0 0 var(--space-3)}
+.about-lede p + p{font-size:var(--fs-400);color:var(--fg-1)}
+
+.about-place{display:grid;gap:var(--space-4);padding:var(--space-7) 0;border-top:1px solid var(--sep)}
+.about-lede + .about-place{margin-top:var(--space-7)}
+.about-place__name{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-semibold);letter-spacing:-.01em;line-height:1.25}
+.about-place__words p,.about-plain p,.about-promises li{margin:0;max-width:40rem;font-size:var(--fs-400);line-height:1.6;color:var(--fg-1)}
+.about-place__go{margin-top:var(--space-2)}
+.about-go{display:inline-flex;align-items:center;gap:.25rem;min-height:44px;font-family:var(--font-sans);font-weight:var(--fw-semibold);color:var(--fg-0);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.about-go svg{width:18px;height:18px;flex:none}
+.about-go:hover{text-decoration-thickness:2px}
+.about-go:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius)}
+
+.site-shot{margin:0;min-width:0}
+.site-shot__frame{max-width:260px;border-radius:22px}
+.site-shot__img--computer{display:none!important}
+/* On a phone a picture is the top of its page, so seven of them do not
+   make the page seven screens longer. */
+.site-shot__img--phone{aspect-ratio:13 / 17;object-fit:cover;object-position:top}
+@media (min-width:768px){
+  .about-place{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--space-8);align-items:center;padding:var(--space-8) 0}
+  .site-shot__frame{max-width:none;border-radius:12px}
+  .site-shot__img--phone{display:none!important}
+  .site-shot__img--computer.gw-shot__img--light{display:block!important}
+  :root[data-theme="dark"] .site-shot__img--computer.gw-shot__img--light{display:none!important}
+  :root[data-theme="dark"] .site-shot__img--computer.gw-shot__img--dark{display:block!important}
+}
+
+.about-plain{padding:var(--space-7) 0;border-top:1px solid var(--sep)}
+.about-promises{margin:0;padding:0;list-style:none;display:grid;gap:var(--space-3)}
+.about-promises strong{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.about-gift{display:flex;gap:.5rem;align-items:flex-start;margin-top:var(--space-4)}
+.about-gift svg{width:18px;height:18px;flex:none;margin-top:.25em}
+.about-start{margin:0;padding:var(--space-2) 0 var(--space-8)}
+.about-start .btn{min-width:14rem}
+
+/* ---- The comparison (src/compare.njk, src/compare-site.njk, and the
+   small table on the About page; plans/compare.md). A table of plain
+   words: each cell is an answer in bold and, where it helps, one short
+   line under it. The whole comparison is wider than a phone, so it
+   scrolls sideways in its own box; the page never does. This site's
+   column is tinted, not colored, and no answer is marked good or bad. */
+.cmp-scroll{overflow-x:auto;border:1px solid var(--sep);border-radius:12px;background:var(--bg-0)}
+.cmp-scroll:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.cmp-table{border-collapse:collapse;width:100%;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-1)}
+.cmp-table th,.cmp-table td{padding:var(--space-3);text-align:left;vertical-align:top;border-bottom:1px solid var(--sep)}
+.cmp-table thead th{font-weight:var(--fw-semibold);color:var(--fg-0);vertical-align:bottom}
+.cmp-table tbody th[scope="row"]{font-weight:var(--fw-medium, 500);color:var(--fg-0)}
+.cmp-table td strong{display:block;color:var(--fg-0);font-weight:var(--fw-semibold)}
+.cmp-table td span{display:block;margin-top:2px}
+.cmp-table .cmp-ours,.cmp-table tr.cmp-ours > *{background:var(--bg-1)}
+.cmp-table .cmp-unknown strong{color:var(--fg-2);font-weight:var(--fw-regular, 400)}
+.cmp-group th{padding-top:var(--space-5);font-size:var(--fs-150);font-weight:var(--fw-semibold);letter-spacing:.02em;color:var(--fg-2);background:var(--bg-0)}
+.cmp-table tbody:last-child tr:last-child > *{border-bottom:0}
+.cmp-table--all{min-width:120rem}
+.cmp-table--all th[scope="row"],.cmp-table--all thead td{position:sticky;left:0;z-index:1;background:var(--bg-0);min-width:9rem;max-width:11rem}
+.cmp-table--all td,.cmp-table--all thead th{min-width:9.5rem}
+.cmp-table--two th[scope="row"]{width:28%}
+.cmp-table--two td{width:36%}
+.cmp-sites{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:0 var(--space-5)}
+.cmp-well{margin:0;padding-left:1.25rem;list-style:disc;max-width:40rem;font-size:var(--fs-400);line-height:1.6;color:var(--fg-1)}
+.cmp-fix{margin-top:var(--space-4)}
+/* The small table on the About page: a site to a row, four answers. */
+.cmp-table--short{max-width:40rem;margin-top:var(--space-4)}
+.cmp-table--short th,.cmp-table--short td{padding:var(--space-2) var(--space-1)}
+.cmp-table--short thead th,.cmp-table--short td{text-align:center;white-space:nowrap}
+.cmp-table--short tbody th{white-space:nowrap}
+.cmp-table--short tbody th a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:var(--fg-0);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.cmp-mark{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;color:var(--fg-0)}
+.cmp-mark svg{width:18px;height:18px}
+.cmp-mark--no,.cmp-mark--unknown{color:var(--fg-2)}
+.cmp-mark--partly{font-size:var(--fs-150)}
+.cmp-key{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-4);margin-top:var(--space-3)!important;font-family:var(--font-sans);font-size:var(--fs-150)!important;color:var(--fg-2)!important}
+.cmp-key span{white-space:nowrap}
+@media (max-width:767.98px){
+  .cmp-table--two{font-size:var(--fs-150)}
+  .cmp-table--two th,.cmp-table--two td{padding:var(--space-2)}
+}

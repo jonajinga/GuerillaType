@@ -696,9 +696,8 @@
 # The owner's decisions of 8 November 2026: the about page and the FAQ
 # are sections of the guide now; the site takes no payments, so the
 # support page and its wall of names are gone; and the inbox is gone with
-# its announcements.
-/about /guide/who-it-is-for/ 301
-/about/ /guide/who-it-is-for/ 301
+# its announcements. Since the owner's request of December 13, 2026,
+# /about/ is a page again (src/about.njk), so it has no line here.
 /faq /guide/faq/ 301
 /faq/ /guide/faq/ 301
 /support /contact/ 301

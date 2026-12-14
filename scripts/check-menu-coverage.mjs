@@ -242,7 +242,9 @@ const REMOVED = ["/analytics/", "/community-stats/", "/cost/", "/tech-stack/", "
   /* The owner's decisions of 8 November 2026: about and the FAQ joined
      the guide, the support pages went because the site takes no payments,
      the inbox with its announcements. */
-  "/about/", "/faq/", "/support/", "/supporters/", "/inbox/"];
+  "/faq/", "/support/", "/supporters/", "/inbox/"];
+/* /about/ came back as a page of its own on December 13, 2026 (the
+   owner's request; plans/about.md), so it is no longer in this list. */
 
 // ---------------------------------------------------------------- server
 const TYPES = {
@@ -1595,7 +1597,7 @@ chk(WIDTHS.filter((x) => x.how === "panels").every((w) => Object.entries(firstBy
    footer", "I'm good with it just there"). */
 /* The Assembly first (the owner, 22 November 2026: "positioned so
    people actually use it"); it is a row of You's too. */
-const FOOTER = [["Feedback", "/board/"], ["What's new", "/changelog/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ...(site.accounts.enabled ? [["Site stats", "/totals/"]] : []), ["Sitemap", "/sitemap/"]];
+const FOOTER = [["Feedback", "/board/"], ["What's new", "/changelog/"], ["Contact", "/contact/"], ["About", "/about/"], ["Privacy", "/privacy/"], ...(site.accounts.enabled ? [["Site stats", "/totals/"]] : []), ["Sitemap", "/sitemap/"]];
 const footShown = nav.footer.filter((i) => !i.menuOnly);
 /* The footer is a directory since the Apple way (plans/apple-sitewide.md,
    phase 8): five groups, the last of them The site, which is the
@@ -1610,7 +1612,7 @@ chk(dir.every((g) => g.id === "site" || g.items.every((i) => panelItems.some((x)
   "G. every link of the footer's directory but The site's is a link the menus hold", "");
 chk(JSON.stringify(footShown.map((i) => [i.label, i.href])) === JSON.stringify(FOOTER)
   && nav.footer.some((i) => i.menuOnly && i.href === "/guide/"),
-  `G. the footer is Feedback, What's new, Contact, Privacy${site.accounts.enabled ? ", Site stats" : ""} and Sitemap (N.3; the owner's names of 22 November and December 12, 2026), and the guide in the phone menu only`, nav.footer.map((i) => i.label).join(", "));
+  `G. the footer is Feedback, What's new, Contact, About (December 13, 2026), Privacy${site.accounts.enabled ? ", Site stats" : ""} and Sitemap (N.3; the owner's names of 22 November and December 12, 2026), and the guide in the phone menu only`, nav.footer.map((i) => i.label).join(", "));
 /* Terms and License, off the footer since N.3: on the site map and in
    a line at the foot of the privacy page, both one footer click away. */
 {

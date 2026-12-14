@@ -1,0 +1,162 @@
+{
+  "name": "TypeRacer",
+  "url": "https://play.typeracer.com/",
+  "checked": "2026-12-13",
+  "rows": {
+    "free": {
+      "mark": "partly",
+      "text": "Racing is free. A Subscribe plan also exists.",
+      "source": "https://play.typeracer.com/"
+    },
+    "paid_plan": {
+      "mark": "yes",
+      "text": "",
+      "source": "https://play.typeracer.com/"
+    },
+    "ads": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "account_needed": {
+      "mark": "no",
+      "text": "An account saves your races and shows detailed stats.",
+      "source": "https://play.typeracer.com/"
+    },
+    "signin_methods": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "lessons": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "adaptive": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "timed_tests": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "word_tests": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "quotes": {
+      "mark": "yes",
+      "text": "Text sets include anime, inspirational, and video game quotes.",
+      "source": "https://play.typeracer.com/"
+    },
+    "punct_numbers": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "books": {
+      "mark": "partly",
+      "text": "An Award Winning Books text set of passages.",
+      "source": "https://play.typeracer.com/"
+    },
+    "own_text": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "code": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "games": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "live_races": {
+      "mark": "yes",
+      "text": "Race live against people from around the world.",
+      "source": "https://play.typeracer.com/"
+    },
+    "duels": {
+      "mark": "partly",
+      "text": "Create a private racetrack to race friends live.",
+      "source": "https://play.typeracer.com/"
+    },
+    "leaderboards": {
+      "mark": "yes",
+      "text": "Latest Scores, Hall of Fame, and Competitions.",
+      "source": "https://play.typeracer.com/"
+    },
+    "stats_history": {
+      "mark": "partly",
+      "text": "Account holders get detailed stats.",
+      "source": ""
+    },
+    "key_stats": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "export": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "layouts": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "languages": {
+      "mark": "partly",
+      "text": "Has a language setting.",
+      "source": "https://play.typeracer.com/"
+    },
+    "themes": {
+      "mark": "yes",
+      "text": "Light and dark.",
+      "source": "https://play.typeracer.com/"
+    },
+    "sounds": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "offline": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "mobile": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "open_source": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "classes": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "privacy_notes": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    }
+  },
+  "strengths": [
+    "Races you live against real people.",
+    "Has many text sets, such as anime, games, books, and long or short quotes.",
+    "Lets you rebind every keyboard shortcut and change the race text font and size."
+  ]
+}
