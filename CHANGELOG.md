@@ -24,6 +24,7 @@ The eighth release of the guide as a wiki (plans/guide-wiki.md, W8). The release
 - 29 articles in one topic, Settings (28 in the build without accounts): how Settings works, a page for each group, and a page for each thing a group opens. Written from the code and read a second time against it. The old Settings article stays as the short opening article, so its address and the information buttons that open it keep working.
 - Main's correction of December 13 (Motion off in Accessibility stills the cursor's glide and the text's sliding) is carried into Text and cursor.
 - The help sheet's common question on sounds opens Sound.
+- The whole guide on one page outgrew Nunjucks' stack at 231 parts: each include runs inside the one before it when nothing waits, and the page failed to render ("Maximum call stack size exceeded"). A new shortcode, guideRest, waits one turn and writes nothing; `scripts/guide-all-page.mjs` writes the page's include lines in the map's order with a rest after every twenty parts, so each group starts on a fresh stack. The page's words and HTML are unchanged.
 
 ## Release 521: The guide's pages on Stats (2026-12-14)
 
