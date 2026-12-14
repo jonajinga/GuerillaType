@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /* The bundled sample text: it must be there on a fresh browser, be
-   typeable and segment-pickable like any import, and -- the part that
+   typeable and part-pickable like any import (a kept sample is a text of
+   the new kind, its chapters of paragraphs in the text database), and -- the part that
    is easy to get wrong -- STAY deleted once the user deletes it.
 
    Usage: node scripts/check-custom-sample.mjs  (needs _site served on 8765) */
 import { chromium } from "./lib/gate-browser.mjs";
 import { confirmOk } from "./lib/confirm-ok.mjs";
-import { openMore, pressItem } from "./lib/texts-pages.mjs";
+import { openText, pressItem } from "./lib/texts-pages.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -41,7 +42,7 @@ const openCustom = async () => {
 const wipe = async () => {
   await p.evaluate(async () => {
     localStorage.clear();
-    await new Promise((r) => { const q = indexedDB.deleteDatabase("tt-custom"); q.onsuccess = q.onerror = q.onblocked = () => r(); });
+    for (const n of ["tt-custom", "tt-texts"]) await new Promise((r) => { const q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = q.onblocked = () => r(); });
   });
 };
 const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]"));
@@ -60,13 +61,13 @@ await p.reload({ waitUntil: "domcontentloaded" });
 await p.waitForSelector('[data-action="sample-keep"]', { timeout: 30000 }).catch(() => {});
 chk((await saved()).length === 0, "and a second visit still stores nothing");
 await p.click('[data-action="sample-keep"]').catch(() => {});
-await p.waitForSelector('.saved-item .saved-item__morebtn', { timeout: 30000 }).catch(() => {});
+await p.waitForSelector('.saved-item .saved-item__link', { timeout: 30000 }).catch(() => {});
 
 let list = await saved();
 chk(list.length === 1 && list[0].sample === true, "keeping the sample stores it",
   list.length ? `${list.length} text(s), sample=${list[0].sample}` : "(none)");
 chk(list.length === 1 && list[0].segCount > 200, "the sample is a whole book, not an excerpt",
-  list.length ? `${list[0].segCount} segments` : "");
+  list.length ? `${list[0].segCount} parts` : "");
 chk(list.length === 1 && list[0].bytes > 100000, "the whole book is stored",
   list.length ? `${list[0].bytes.toLocaleString()} chars` : "");
 
@@ -79,81 +80,45 @@ chk(!emptyMsg, "the 'no saved texts yet' empty state is gone");
 // ── It behaves like any other import ─────────────────────────────
 const sampleId = list.length ? list[0].id : "none";
 const hadSample = list.length === 1 && list[0].sample === true;
-chk(!!(await p.$('[data-action="segments"]')), "the sample is segment-pickable");
-await pressItem(p, sampleId, "segments").catch(() => {});
-await p.waitForSelector(".seg-picker__item", { timeout: 30000 }).catch(() => {});
-const rows = await p.$$eval(".seg-picker__item", (e) => e.length).catch(() => 0);
-chk(rows > 1, "the picker lists its segments", `${rows} rows`);
-const pager = (await p.textContent(".seg-picker__page").catch(() => "")) || "";
-const pages = parseInt((pager.match(/of\s+([\d,]+)/) || [])[1]?.replace(/,/g, "") || "0", 10);
-chk(pages > 1, "a whole book paginates the picker", JSON.stringify(pager.trim()));
-
-// The last chapter is the part an excerpt would not have.
-/* Drive the filter until the count line proves the query took effect.
-
-   An earlier version of this comment blamed the debounce and the
-   innerHTML swap. That was wrong: the retries could not have helped,
-   because the real cause was the service worker reloading the page and
-   detaching the whole panel. That is handled at the context level now.
-   The loop stays as a cheap guard against the debounce genuinely
-   swallowing a keystroke, but it is no longer load-bearing. */
-const applyFilter = async (q) => {
-  for (let attempt = 0; attempt < 3; attempt++) {
-    await p.fill(".seg-picker__filter", q).catch(() => {});
-    const took = await p.waitForFunction(
-      (needle) => {
-        const input = document.querySelector(".seg-picker__filter");
-        const count = document.querySelector(".seg-picker__count");
-        return !!input && input.value === needle && !!count && /matching/.test(count.textContent);
-      },
-      q, { timeout: 5000 }).then(() => true).catch(() => false);
-    if (took) return true;
-  }
-  return false;
-};
-const filtered = await applyFilter("CHAPTER XII");
-chk(filtered, "the picker's search applies", filtered ? "" : "the filter never took effect");
-const lastCh = await p.evaluate(() => {
-  const a = [...document.querySelectorAll(".seg-picker__item")].find((x) => /CHAPTER XII/.test(x.textContent));
-  return a ? { seg: Number(a.dataset.seg), href: a.getAttribute("href") } : null;
-});
-chk(!!lastCh && lastCh.seg > 200, "search reaches the final chapter",
-  lastCh ? `segment ${lastCh.seg + 1}` : "(CHAPTER XII not found)");
+/* Parts are not listed on their own any more (release 487): the sample's
+   page lists its twelve chapters, and each opens in the reader. */
+await openText(p, B, sampleId);
+await p.waitForSelector("#tp-rows a.tp-row", { timeout: 30000 }).catch(() => {});
+const rows = await p.$$eval("#tp-rows a.tp-row", (e) => e.map((a) => ({ name: a.querySelector(".tp-row__name").textContent.trim(), href: a.getAttribute("href") }))).catch(() => []);
+chk(rows.length === 12, "the sample's page lists its twelve chapters", `${rows.length} rows`);
+const lastCh = rows[11] || null;
+chk(!!lastCh && /Alice’s Evidence/.test(lastCh.name) && /ch=11\b/.test(lastCh.href || ""), "the last chapter is there, and opens in the reader",
+  lastCh ? `${lastCh.name}, ${lastCh.href}` : "(missing)");
 if (lastCh) {
   await p.goto(B + lastCh.href, { waitUntil: "domcontentloaded" });
   await p.waitForSelector(".tt-char", { timeout: 30000 }).catch(() => {});
-  // Scan the WHOLE rendered segment. chunk() packs sentences up to ~500
-  // characters, so a chapter heading usually sits mid-segment rather
-  // than at its start -- checking only the first 40 characters failed on
-  // a segment that did contain what was searched for.
-  const t = (await p.$$eval(".tt-char", (els) => els.map((e) => e.textContent).join("")).catch(() => "")).replace(/\s+/g, " ");
-  chk(/CHAPTER XII/.test(t), "the final chapter types",
-    `${t.length} chars rendered, heading ${t.indexOf("CHAPTER XII") >= 0 ? "at " + t.indexOf("CHAPTER XII") : "absent"}`);
-  await openCustom();
-  await pressItem(p, sampleId, "segments").catch(() => {});
-  await p.waitForSelector(".seg-picker__item", { timeout: 30000 }).catch(() => {});
+  const head = ((await p.textContent("#tt-book-header h2").catch(() => "")) || "").trim();
+  const t = (await p.$$eval(".tt-char", (els) => els.map((e) => e.textContent).join("").length).catch(() => 0));
+  chk(t > 100 && /Alice’s Evidence/.test(head), "the final chapter types, under its own name",
+    `${t} chars rendered, chapter ${JSON.stringify(head)}`);
 }
 
-const segs = await p.evaluate((id) => new Promise((res) => {
+const doc = await p.evaluate((id) => new Promise((res) => {
   let req;
-  try { req = indexedDB.open("tt-custom"); } catch { res([]); return; }
+  try { req = indexedDB.open("tt-texts"); } catch { res([]); return; }
   req.onerror = req.onblocked = () => res([]);
   req.onsuccess = () => {
     try {
-      const g = req.result.transaction("segments", "readonly").objectStore("segments").get(id);
-      g.onsuccess = () => res(g.result ? g.result.segments : []);
+      const g = req.result.transaction("docs", "readonly").objectStore("docs").get(id);
+      g.onsuccess = () => res(g.result ? g.result.chapters : []);
       g.onerror = () => res([]);
     } catch { res([]); }
   };
 }), sampleId);
+const segs = doc.flatMap((c) => c.paragraphs.map((x) => x.text));
 
 await p.goto(`${B}/practice/?mode=custom&custom=${sampleId}&seg=2`, { waitUntil: "domcontentloaded" });
 await p.waitForSelector(".tt-char", { timeout: 30000 }).catch(() => {});
 const typed = (await p.$$eval(".tt-char", (els) => els.slice(0, 40).map((e) => e.textContent).join("")).catch(() => "")).replace(/\s+/g, " ");
-// Compare against the STORED segment. "longer than 20 characters" passed
+// Compare against the STORED part. "longer than 20 characters" passed
 // on the page's own "Add a custom text on the /texts/ page first."
 const want = (segs[2] || "").replace(/\s+/g, " ").slice(0, 40);
-chk(!!want && typed.startsWith(want.slice(0, 30)), "the sample actually types, and types segment 3",
+chk(!!want && typed.startsWith(want.slice(0, 30)), "the sample actually types, and types part 3 (by the old address)",
   JSON.stringify(typed.slice(0, 44)));
 
 // Site rule (plans/copy.md, Typography): the sample keeps its dashes and
@@ -167,22 +132,16 @@ chk(full.length > 100000 && glyph.length === 0 && curly.length > 1000, "the samp
 const leaked = /PROJECT GUTENBERG|MILLENNIUM FULCRUM|gutenberg\.org/i.exec(full);
 chk(full.length > 100000 && !leaked, "no Project Gutenberg boilerplate in the text",
   leaked ? leaked[0] : `${full.length.toLocaleString()} chars checked`);
-const chapters = (full.match(/CHAPTER [IVX]+\./g) || []).length;
-chk(chapters === 12, "all twelve chapters are present", `${chapters} chapter headings`);
+const chapters = doc.filter((c) => /^CHAPTER [IVX]+\./.test(c.title)).length;
+chk(chapters === 12 && !/CHAPTER [IVX]+\./.test(full), "all twelve chapters are present, and no heading is a part to type", `${chapters} chapter titles`);
 
-// ── Deleting it must STICK ───────────────────────────────────────
-await openCustom();
-await p.waitForSelector('[data-action="delete"]', { state: "attached", timeout: 30000 }).catch(() => {});
-await pressItem(p, sampleId, "delete").catch(() => {});
-// confirmModal() builds a <dialog> with [data-title] / [data-message].
-await p.waitForSelector("dialog[open] [data-message]", { timeout: 15000 }).catch(() => {});
-const dTitle = (await p.textContent("dialog[open] [data-title]").catch(() => "")) || "";
-const dMsg = (await p.textContent("dialog[open] [data-message]").catch(() => "")) || "";
-chk(/sample/i.test(dTitle), "the confirm names it as the sample", JSON.stringify(dTitle.trim()));
-chk(/not come back/i.test(dMsg), "the confirm says it will not come back", JSON.stringify(dMsg.trim().slice(0, 70)));
-await confirmOk(p, "dialog[open] [data-ok]").catch(() => {});
+// ── Removing it must STICK (release 488: Remove, no question, kept 30 days) ──
+await pressItem(p, sampleId, "remove", { base: B }).catch(() => {});
+await p.waitForURL((u) => new URL(u).pathname === "/texts/", { timeout: 15000 }).catch(() => {});
+chk(!(await p.$("dialog[open]")), "removing the sample asks nothing");
 await p.waitForFunction(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]").length === 0, null, { timeout: 30000 }).catch(() => {});
-chk(hadSample && (await saved()).length === 0, "deleting the sample removes it",
+chk(hadSample && (await p.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-sample") || "null"))) === "dismissed", "removing it marks it dismissed at once, so it is not seeded again");
+chk(hadSample && (await saved()).length === 0, "removing the sample takes it off the list",
   hadSample ? "" : "nothing was seeded, so there was nothing to delete");
 
 // The whole point: reload, and it must not grow back.
@@ -225,11 +184,51 @@ await p.waitForFunction(() => {
 }, null, { timeout: 30000 }).catch(() => {});
 list = await saved();
 chk(list.length === 1 && (list[0].segCount | 0) > 200, "a stale sample is replaced with the current one",
-  list.length ? `${list[0].segCount} segments` : "(none)");
+  list.length ? `${list[0].segCount} parts` : "(none)");
 chk(list.length === 1 && list[0].id !== "c_oldsample" && !!list[0].sampleVersion,
   "the replacement records which version it is", list.length ? String(list[0].sampleVersion) : "");
-chk(list.length === 1 && (list[0].lastSeg | 0) === 4, "the bookmark survives the replacement",
-  list.length ? `lastSeg=${list[0].lastSeg}` : "");
+/* The old sample's place is carried when the new sample has the same
+   chapters; the stand-in above has none of its own, so it starts from the
+   top, and says nothing of a segment. The carried case is below. */
+chk(list.length === 1 && list[0].v === 2 && !("lastSeg" in list[0]), "the replacement is a text of the new kind, with no old place on its record",
+  list.length ? JSON.stringify([list[0].v, list[0].lastSeg]) : "");
+
+// A sample's place is carried across an upgrade: the reader's marks move to the new copy when its chapters are the same ones.
+await wipe();
+// A database being deleted waits for the page that holds it open to let go: a new page first.
+await p.goto(B + "/license/", { waitUntil: "domcontentloaded" });
+const oldSample = await p.evaluate(async () => {
+  const m = await import("/assets/js/engine/custom-text.js");
+  const { updateActive } = await import("/assets/js/profiles.js");
+  const data = await (await fetch("/data/custom-sample.json")).json();
+  const old = await m.saveText({ title: `${data.title || "Sample"} (sample)`, raw: data.text, sample: true, sampleVersion: "old0001", meta: { kind: "sample" } });
+  const at = "2026-12-10T09:00:00.000Z";
+  updateActive((prof) => {
+    prof.bookProgress = { ["custom:" + old.id]: { typed: { "0:p0": { wpm: 40, acc: 99, at }, "0:p1": { wpm: 40, acc: 99, at } }, lastChapter: 0, lastPage: 0, lastParagraphId: "p1" } };
+    return prof;
+  });
+  const recs = JSON.parse(localStorage.getItem("tt:custom-texts"));
+  recs[0].typedAt = at;
+  localStorage.setItem("tt:custom-texts", JSON.stringify(recs));
+  return old.id;
+}, null);
+await openCustom();
+await p.waitForFunction(() => { const it = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0]; return it && it.sampleVersion && it.sampleVersion !== "old0001"; }, null, { timeout: 30000 }).catch(() => {});
+// The marks follow the new text a moment after it is on the list.
+await p.waitForFunction(() => {
+  const it = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0];
+  const prof = JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {};
+  return !!it && !!((prof.bookProgress || {})["custom:" + it.id]);
+}, null, { timeout: 15000 }).catch(() => {});
+const carriedTo = await p.evaluate(() => {
+  const it = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0];
+  const prof = JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {};
+  const bp = prof.bookProgress || {};
+  return { id: it && it.id, typedAt: it && it.typedAt, keys: it ? Object.keys(((bp["custom:" + it.id] || {}).typed) || {}).sort() : null, all: Object.keys(bp) };
+});
+chk(carriedTo.id && carriedTo.id !== oldSample && carriedTo.keys && carriedTo.keys.join() === "0:p0,0:p1" && carriedTo.typedAt === "2026-12-10T09:00:00.000Z",
+  "the place and the time typed are carried to the new sample, when its chapters are the same", JSON.stringify(carriedTo));
+chk(!carriedTo.all.includes("custom:" + oldSample), "…and nothing is left under the old copy's name", JSON.stringify(carriedTo.all));
 
 // Replacing must not count as the user deleting it.
 await openCustom();

@@ -179,6 +179,13 @@ html:not([data-signed-in]) .glist__rows > [data-signed-in-only]:first-child + li
 .you-head__bg{position:absolute;z-index:-1;inset:calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) auto;height:12.5rem;border-radius:var(--radius);overflow:hidden;line-height:0;--paper-c:var(--bg-0);--ink-c:var(--fg-0)}
 .you-head__bg[hidden],.you-head__plate[hidden]{display:none}
 .you-head__bg svg{width:100%;height:100%}
+/* On You's page a worn background holds the whole head: the picture, the
+   plate, the level, the ribbons, the coins and the two figures (the
+   owner's request of December 13, 2026). A veil over its lower part keeps
+   the words and numbers there as clear as on the page. */
+.section-page .you-head[data-bg]{padding:var(--space-3) var(--space-3) var(--space-4)}
+.section-page .you-head[data-bg] > .you-head__bg{inset:0;height:auto}
+.section-page .you-head[data-bg] > .you-head__bg::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 0,transparent 10rem,color-mix(in srgb,var(--bg-0) 78%,transparent) 15rem)}
 .you-head__plate{display:block;line-height:0;--paper-c:var(--bg-0);--ink-c:var(--fg-0)}
 .you-head__plate svg{width:min(16.5rem,100%);height:auto}
 .you-head[hidden]{display:none}

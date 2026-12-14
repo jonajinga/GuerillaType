@@ -163,14 +163,23 @@ One word for one thing, everywhere. Each entry is a recommendation for you to co
 | **cursor** | the marker showing where you are in the text | caret |
 | **practice page** | the page you type on | typing surface, practice surface, typing area |
 | **your texts** | texts you import or paste | custom text, imported texts, own texts |
+| **part** | one paragraph of a text of yours, typed as one run ("Part 12/481") | segment |
 | **library** | the books | corpus |
 | **collection** | a list you make of quotes, poems, idioms and parables (Your collections; release 44), or one of the site's own groups of texts in Library, such as the plays | (no other meaning) |
 | **stats** | the stats page, everywhere | insights, dashboard |
 | **keyboard layout** | QWERTY, Dvorak and the rest | layout (alone, on first mention) |
-| **delete** | gone for good (a profile, a text, an account) | wipe, remove |
+| **delete** | gone for good (a profile, a text, an account, a removed text deleted for good from Removed texts) | wipe, remove |
 | **clear** | empty a list and keep it (missed words, a filter) | reset, wipe |
 | **reset** | put back to how it started (settings, a book) | clear |
-| **remove** | take out of a list without destroying it (from favorites) | delete |
+| **remove** | take out of a list without destroying it (from favorites; a text on Your texts, which Removed texts keeps for 30 days) | delete |
+| **folder** | a place on Your texts that holds texts, one level deep; a text is in one folder or none. Deleting a folder deletes only the folder: its texts stay on the list, in no folder | tag, category, label, group |
+| **copy** | a second text made from one on Your texts (More, Duplicate), titled "Copy of" and the title, with no place and no numbers | duplicate (in prose; Duplicate is the button's label), clone |
+| **edit** | change the words of a saved text in the add page's box; its place goes with the words | modify, revise |
+| **passage** | one minute of a text's own words, from the first paragraph not yet typed, as a timed test (Ways to type); it moves no place | excerpt, sample, snippet |
+| **hard words** | the words missed most in one text, as a short drill (Ways to type); a word leaves the list after three clean typings | weak words, problem words, trouble words |
+| **how much at a time** | the setting that makes one run of a text a page, a chapter or a part; nothing else changes | pace, chunk size, run length (in prose; `pace` is the field's name in code) |
+| **only words that match** | the word test's filter: a pattern, such as `ing` or `^un`, that words must match to be used | regular expression, regex, word filter (the word filter is the site's own, for lists) |
+| **put back** | return a removed text to Your texts, from Removed texts or with Undo on the message after Remove | restore, recover |
 | **kept the same on every device** | what an account does with a profile | (in prose; "sync" only as a short label in Settings) |
 
 ## Before and after

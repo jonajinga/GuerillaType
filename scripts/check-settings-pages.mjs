@@ -83,7 +83,11 @@ const groups = SG.groups.map((g) => g.id);
    setting that moved: only a new one, with the release that added it. */
 const later = {
   "profile-and-data": ACCOUNTS ? [ /* Duels, release 410 (fbc195a3): who may rematch, the record, the daily duel */
-    "privacy-rematch-any", "privacy-duel-record", "privacy-daily-duel"] : [],
+    "privacy-rematch-any", "privacy-duel-record", "privacy-daily-duel",
+    /* Standing duels (release 477), then the live races' three: Let others
+       watch my races (482), Let others replay my races (483), and Show my
+       codename on others' result cards (484) */
+    "privacy-standing-duel", "privacy-live-watch", "privacy-live-replay", "privacy-live-names"] : [],
   "after-a-run": [ /* The Coaching section of the results card (e4dfe824, 11 December 2026) */
     "pref-coachCard", "pref-cardSection-coaching"],
   "accessibility": [ /* Recent searches in Find a setting (release 413, 6006db98), the Motion switch (6ec4ddd5, 11 December 2026) */

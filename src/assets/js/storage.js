@@ -4,6 +4,7 @@
 
 import { upgradeCollections } from "./engine/collection-items.js";
 import { ensureWorks } from "./engine/work-stats.js";
+import { ensureTextStats } from "./engine/text-stats.js";
 import { backfillKept } from "./engine/kept-rank.js";
 import { freshQuarters } from "./engine/pref-depth.js";
 import { nowIso } from "./util/clock.js";
@@ -24,6 +25,25 @@ export const KEY_CUSTOM_SAMPLE = NS + "custom-sample";
 /* When each body that no saved text owns was first seen that way
    (engine/custom-text.js, sweepOwnerless). */
 export const KEY_CUSTOM_OWNERLESS = NS + "custom-ownerless";
+/* Each text's record as it was before it moved to the new database
+   (engine/texts-move.js): the way back, kept until a later release
+   confirms the move. */
+export const KEY_CUSTOM_V1 = NS + "custom-texts-v1";
+/* The texts a person has removed and may put back (release 488,
+   engine/custom-text.js, removeSaved): a list of the same records as
+   KEY_CUSTOM, each with `removedAt` and `removedFrom` (its place on the
+   list). Their words stay where they are, in the databases. Every text
+   there is kept REMOVED_KEEP_DAYS days (engine/limits.js). */
+export const KEY_CUSTOM_REMOVED = NS + "custom-removed";
+/* The folders of Your texts (release 7 of plans/your-texts.md,
+   engine/text-folders.js): a list of names, so a folder with no text in
+   it exists. A text is in one folder or none: its record carries
+   `folder`. Kept on this device; the account does not take it yet. */
+export const KEY_CUSTOM_FOLDERS = NS + "custom-folders";
+/* The order Your texts shows its list in (Recent, Title, Added,
+   Progress or Length), kept on this device for every profile
+   (pages/texts-find.js). */
+export const KEY_CUSTOM_ORDER = NS + "custom-order";
 export const KEY_META = NS + "meta";
 export const KEY_THEME = NS + "theme";
 export const KEY_DEVICE = NS + "device-id";
@@ -298,13 +318,18 @@ function backfillWorks() {
   try { raw = localStorage.getItem(KEY_PROFILES); } catch { return; }
   if (!raw || !raw.includes('"link"')) return;
   const count = (needle) => raw.split(needle).length - 1;
-  if (count('"worksPast"') >= count('"sessions":[{')) return;
+  const withRuns = count('"sessions":[{');
+  if (count('"worksPast"') >= withRuns && count('"textPast"') >= withRuns) return;
   let ps;
   try { ps = JSON.parse(raw); } catch { return; }
   if (!Array.isArray(ps)) return;
   let changed = false;
   for (const p of ps) {
-    if (p && Array.isArray(p.sessions) && p.sessions.length && ensureWorks(p)) changed = true;
+    if (p && Array.isArray(p.sessions) && p.sessions.length) {
+      if (ensureWorks(p)) changed = true;
+      /* The same for the texts of your own (engine/text-stats.js). */
+      if (ensureTextStats(p)) changed = true;
+    }
   }
   if (changed) writeText(KEY_PROFILES, JSON.stringify(ps));
 }

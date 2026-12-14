@@ -10,6 +10,11 @@ pageSlug: leaderboards
   accounts (leaderboards.11tydata.js explains why), and painted by
   assets/js/pages/leaderboards-boot.js.
 
+  Release 509 drew the page as the board shows it: your place is a dark
+  card with the place in large figures, the reset a card beside it; the
+  period, Test, Language, Layout and Who are on the page; the table is a
+  card with its caption on the page, and on a phone each row is a card.
+
   From the top:
   - Where you stand on the board shown, signed in: your place and its
     field ("12th of 1,204 this week · 60 seconds · English"), the gap to
@@ -63,7 +68,7 @@ pageSlug: leaderboards
     <a class="page-title__back lb__back" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
     <h1 class="page-title__heading">Leaderboards</h1>
     <div class="page-title__actions">
-      <a class="info-btn" href="/guide/accounts/#how-ranking-works" aria-label="How ranking works">{% inlineSvg "info" %}</a>
+      <a class="info-btn lb__how" href="/guide/accounts/#how-ranking-works">How boards work</a>
     </div>
   </header>
 
@@ -72,12 +77,18 @@ pageSlug: leaderboards
   {#- Where you stand on the board shown (signed in). -#}
   <section class="lb-stand" id="lb-stand" aria-labelledby="lb-stand-title" hidden>
     <div class="lb-stand__main" id="lb-stand-main" hidden>
-      <h2 class="lb-stand__title" id="lb-stand-title">Your place</h2>
-      <p class="lb-stand__place" id="lb-stand-place"></p>
-      <p class="lb-stand__gap" id="lb-stand-gap"></p>
-      <a class="btn btn--primary lb-stand__go" id="lb-stand-go" href="/ranked/">Get ranked</a>
+      <div class="lb-stand__text">
+        <h2 class="lb-stand__title" id="lb-stand-title">Your place</h2>
+        <p class="lb-stand__place" id="lb-stand-place"></p>
+        <p class="lb-stand__gap" id="lb-stand-gap"></p>
+      </div>
+      <div class="lb-stand__act">
+        <a class="btn lb-stand__go" id="lb-stand-go" href="/ranked/" aria-describedby="lb-stand-note">Get ranked</a>
+        <p class="lb-stand__note" id="lb-stand-note">Starts this board's ranked run</p>
+      </div>
     </div>
     <div class="lb-stand__side">
+      <p class="lb-stand__when" id="lb-stand-when" hidden></p>
       <p class="lb__reset" id="lb-reset" aria-hidden="true"></p>
       <span class="visually-hidden" id="lb-reset-said"></span>
       <p class="lb-stand__last" id="lb-stand-last" hidden></p>
@@ -109,15 +120,25 @@ pageSlug: leaderboards
   </div>
 
   <section class="lb__board" id="lb-board" aria-labelledby="lb-heading" hidden>
+    {#- The filters, on the page (release 508): the period's tabs, then
+        Test, Language, Layout and Who, each a pop-up button that copies
+        its list in a sheet (leaderboards-boot.js paintMirrors), then
+        More filters, which holds the month and the closed periods. On
+        a phone Layout and Who stay in More filters. -#}
     <div class="lb__tabs-bar">
-      <div class="lb-tabs" id="lb-periods" role="tablist" aria-label="Period" hidden></div>
+      <div class="lb-filter lb-filter--period"><span class="lb-filter__label" aria-hidden="true">Period</span><div class="lb-tabs" id="lb-periods" role="tablist" aria-label="Period" hidden></div></div>
+      <div class="lb-filter" hidden><span class="lb-filter__label" id="lb-f-test">Test</span><label class="pop lb__pop"><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select data-lb-mirror="lb-test" aria-labelledby="lb-f-test"></select></label></div>
+      <div class="lb-filter" hidden><span class="lb-filter__label" id="lb-f-lang">Language</span><label class="pop lb__pop"><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select data-lb-mirror="lb-lang" aria-labelledby="lb-f-lang"></select></label></div>
+      <div class="lb-filter lb-filter--wide" hidden><span class="lb-filter__label" id="lb-f-layout">Layout</span><label class="pop lb__pop"><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select data-lb-mirror="lb-layout" aria-labelledby="lb-f-layout"></select></label></div>
+      <div class="lb-filter lb-filter--wide" hidden><span class="lb-filter__label" id="lb-f-who">Who</span><label class="pop lb__pop"><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select data-lb-mirror="lb-who" aria-labelledby="lb-f-who"></select></label></div>
       <button type="button" class="btn btn--quiet lb__filters-open" id="lb-filters-open" aria-haspopup="dialog" aria-controls="lb-filters">{% inlineSvg "sliders-horizontal" %}<span>More filters</span></button>
     </div>
     {#- Kept for Time typed and Skill's script, which hides it. -#}
     <p class="lb__near" id="lb-near" hidden></p>
 
+    <div class="lb__card">
     <table class="lb__table lb-grid" id="lb-table">
-      <caption class="visually-hidden" id="lb-caption">Leaderboard</caption>
+      <caption class="lb__caption" id="lb-caption">Leaderboard</caption>
       <thead>
         <tr>
           <th scope="col" class="lb__rank">Place</th>
@@ -145,6 +166,9 @@ pageSlug: leaderboards
       </thead>
       <tbody id="lb-ts-rows" role="rowgroup"></tbody>
     </table>
+    </div>
+    {#- On a phone a row's action leaves the row; this line says where it went. -#}
+    <p class="lb__press" id="lb-press" hidden>Press a row to watch or race it.</p>
     {#- Kept for Time typed and Skill's script, which hides it. -#}
     <p class="lb__more-rows" id="lb-all-p" hidden></p>
     {#- How to get on the board, or a run of yours waiting for review. -#}

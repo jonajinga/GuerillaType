@@ -90,7 +90,7 @@ export function renderLessonTrends(host, lessonResults, opts = {}) {
   const trend = (l) => (l.trend ? `<span class="lesson-row__trend">${statsIcon(TREND_ICON[l.trend])}<span class="visually-hidden">${TREND_WORDS[l.trend]}</span></span>` : "");
   const sub = (l) => `Latest ${latest(l)}. Best ${speedText(l.best, unit)}. ${l.passed ? "Passed." : "Not passed yet."}`;
   if (host.list) {
-    host.list.innerHTML = lessons.map((l, i) => `<li${i >= FIRST_LESSONS ? " data-more hidden" : ""}><div class="glist__row lesson-row" data-lesson="${esc(l.id)}"><span class="glist__label">${esc(l.label)}<span class="glist__sub">${esc(sub(l))}</span></span>${trend(l)}</div></li>`).join("")
+    host.list.innerHTML = lessons.map((l, i) => `<li${i >= FIRST_LESSONS ? " data-more hidden" : ""}><div class="glist__row lesson-row" data-lesson="${esc(l.id)}"><span class="glist__label"><bdi>${esc(l.label)}</bdi><span class="glist__sub">${esc(sub(l))}</span></span>${trend(l)}</div></li>`).join("")
       + (lessons.length > FIRST_LESSONS ? `<li><button type="button" class="glist__row lesson-rows__all" aria-expanded="false"><span class="glist__label">Show all ${lessons.length}</span><span class="glist__chevron">${statsIcon("chevron-down")}</span></button></li>` : "");
     const all = host.list.querySelector(".lesson-rows__all");
     if (all) all.addEventListener("click", () => {
@@ -101,7 +101,7 @@ export function renderLessonTrends(host, lessonResults, opts = {}) {
     });
   }
   if (host.rows) {
-    host.rows.innerHTML = lessons.map((l) => `<tr><th scope="row">${esc(l.label)}</th><td>${l.runs.toLocaleString("en-US")}</td><td>${esc(latest(l))}</td><td>${esc(speedText(l.best, unit))}</td><td>${l.passed ? "Yes" : "No"}</td><td>${l.trend ? { up: "Up", down: "Down", level: "Level" }[l.trend] : "None yet"}</td></tr>`).join("");
+    host.rows.innerHTML = lessons.map((l) => `<tr><th scope="row" dir="auto">${esc(l.label)}</th><td>${l.runs.toLocaleString("en-US")}</td><td>${esc(latest(l))}</td><td>${esc(speedText(l.best, unit))}</td><td>${l.passed ? "Yes" : "No"}</td><td>${l.trend ? { up: "Up", down: "Down", level: "Level" }[l.trend] : "None yet"}</td></tr>`).join("");
   }
   return lessons;
 }

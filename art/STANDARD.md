@@ -90,3 +90,60 @@ Every family comes to the owner as a design page: each piece at 16, 32, 64 and 1
 4. Badges (H9) and bosses (J6).
 5. Quarters, board 2 (D2, decisions 49 to 79).
 6. The Torso and Keyboard slots (E3).
+
+## 11. The Shop's portraits
+
+Added December 12, 2026, from `plans/shop-items.md`, which the owner approved as recommended that day. A portrait is the item alone, as a thing, at the level of the GuerillaCoin, the service mark and the achievements medal. It is what a card in the Shop, a row in Your items, a listing on the Trading Post and a line in the Pay book show. A thing that is worn has a worn drawing too, which sits on the picture; a thing that is not worn has only its portrait. Numbers are units on the 48 grid unless a size is named.
+
+**The box**
+
+- Drawn on a 48 grid. The 96 and 112 px sizes show that grid larger; 24 px is a drawing of its own on a 24 grid.
+- A live area of 44, with 2 units of margin on every side. Keylines: a circle of 40 for round things, a square of 36, a wide box of 44 by 28, a tall box of 28 by 44.
+- The long side of the drawing is at least 36 units. A portrait never floats small in its box.
+- Centered by eye: a tilted thing or a thing with a cord is placed by its mass.
+- Nothing around it: no ground, no slab, no landscape, no head, no letters set beside it, no drop shadow, no halo.
+
+**The line**
+
+- The outline is `#3A2E12`, 2 units wide, with round joins and round ends. At 24 px it is 1.5 units.
+- Inner lines (seams, folds, stitching) are 1.2 units, in the shaded tone or the outline's color, and are left out below 48 px.
+- A cord, a wire or a rim is its color over a wider dark line, so it is outlined on both sides.
+- No line is thinner than 1 px at the size shown.
+
+**Tone and light**
+
+- One light, from the top left. A form has three tones: its base, a lit tone (18 percent toward `#FFF8EC`) and a shaded tone (22 percent toward `#1A0E06`). The kit makes them; none is typed by hand.
+- The shade is one shape on the lower right; the light is one shape or one line on the upper left.
+- A gradient only inside metal and glass, of two or three stops.
+
+**Color and the two themes**
+
+- A portrait's colors are fixed and its own: no `currentColor`, no `var()`, no class. This is the one place where section 6's rule that a drawing is made for each theme gives way: a portrait is the same drawing in both.
+- In each theme, on the page and on a card, the body, the outline or the rim is told apart at 3:1 or better.
+- A dark thing carries a rim light. When the body is under 3:1 against the dark card, a line of the body mixed 50 percent toward white runs just inside the outline, cut to the form's own shape so none of it shows outside. There is no white edge.
+- The red beret keeps its red and gold. A partner's keyboard is never drawn in the repository; its portrait is made from its definition by the same code.
+
+**The sizes**
+
+| Size | What it keeps |
+|---|---|
+| 96 and 112 px | Everything: three tones, inner lines, stitching, a glint |
+| 48 px | The same drawing. It must still read with its inner lines gone. |
+| 24 px | Its own drawing: the outline, the base colors and the one feature that names it. Flat. |
+
+**Character and difference**
+
+- A thing a hand holds is tilted 5 to 8 degrees. A house, a backdrop, a plate on a wall and a ring stay upright or nearly.
+- No two portraits on a shelf may look alike: at 48 px, any two differ in at least 8 percent of their pixels. A color variant differs by its color; a part is drawn as that part.
+- No words in a drawing. A legend is a shape.
+
+**What stays as it is**
+
+- The mark, the mascot and every character are black and white (section 3). Pets are characters and keep ink and paper.
+- The worn drawing keeps its place on the head and its paper halo, which follows the theme. Its edge line is the family's outline, `#3A2E12` (release F). In the dark theme, where that outline cannot be seen, a material that does not itself stand 3:1 from the dark grounds takes the rim light as its edge (`art/depot/items1/kit.mjs`, `edge`).
+
+**How it is made and held**
+
+- Written by script from one kit (`art/shop/kit.mjs`), never placed by hand. `scripts/shop-art.mjs` writes the site's copy and `art/shop/drawn.js`.
+- Under 6 KB on the 48 grid and under 3 KB at 24 px. No point closer than 0.25 units to the next, no zero-length segment, every fill closed.
+- `npm run shop-art` (`scripts/check-shop-art.mjs`) holds every rule above that can be measured. Every item the Shop sells or awards has its portrait; the list of those still to draw is gone (release F).

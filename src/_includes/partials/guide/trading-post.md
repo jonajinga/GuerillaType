@@ -8,7 +8,7 @@ The first time you open Trades, the gear and coins your browser counted come wit
 
 ### How to list an item
 
-Press List an item, or List in Trades in the sheet of an item you own. Choose one of your items, what you want for it (another item, or an amount of coins), and who sees it: everyone, or friends only. Everyone is the choice to start with. A listing shows the item, its grade, what you want, and your codename and rank. You can have 5 listings open at once. An item you just received, from a trade or the Shop, can be listed or offered 24 hours after it arrived.
+Press List an item, or List in Trades in the sheet of an item you own. Choose one of your items, what you want for it (another item, or an amount of coins), and who sees it: everyone, or friends only. Everyone is the choice to start with. Only those you list it for see it: every other signed-in person for Everyone, or your friends for Friends only, and nobody who has blocked you or whom you have blocked. Nobody sees what else you own. A listing shows the item, its grade, what you want, and your codename and rank. You can have 10 listings open at once.
 
 ### How offers work
 
@@ -24,4 +24,4 @@ Every item carries its grade's mark: Standard, Rare, Unique or Revolutionary. St
 
 ### How to take a listing down
 
-Nothing of yours is listed until you list it, and Withdraw the listing takes it down at once. The privacy page says what the account service keeps.
+Nothing of yours is listed until you list it, and **Withdraw** on a listing takes it down at once. The privacy page says what the account service keeps.

@@ -25,10 +25,10 @@
    should end up typing. If extraction is honest, the two agree word for
    word.
 
-   NOT COVERED, deliberately: there is no OCR anywhere in this project.
-   A scanned, image-only PDF has no text layer, and parsePdf rejects it
-   with a message telling the user to OCR it themselves. This suite
-   tests text-layer extraction only.
+   NOT COVERED, deliberately: reading pictures of pages. A scanned,
+   image-only PDF has no text layer; Add a text asks whether to read it
+   with the text reader (release 513, scripts/check-scan-read.mjs). This
+   suite tests text-layer extraction only.
 
    Known limit, stated rather than hidden: PDF de-hyphenation cannot
    tell a soft break ("short-\nened") from a compound wrapped at its own

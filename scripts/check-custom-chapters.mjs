@@ -1,10 +1,7 @@
 #!/usr/bin/env node
-/* Reading an imported text BY CHAPTER.
-
-   A custom text used to be readable one way: ~500-character segments,
-   "Segment 143 of 481". Now it can also be read the way the library's
-   public-domain books are read — by chapter, six paragraphs to a page —
-   and the two are always both available on the same text.
+/* Reading an imported text BY CHAPTER, the one way a text of yours is
+   read since release 486 (before it, a text could also be read a
+   segment at a time; a part is a paragraph now, typed in the same reader).
 
    The design that this gate exists to hold up: a custom text with
    chapters IS a book as far as /practice/ is concerned. The URL is
@@ -20,11 +17,11 @@
         /texts/add/ — not a seeded localStorage record — and the import
         preview says how many chapters it found before anything is
         saved. chapCount lands on the index record and the chapters
-        land in IndexedDB beside the segments.
-     B. The chapter picker lists the titles, the page counts and a
-        per-chapter progress figure. Titles are asserted exactly: a
-        picker showing "Chapter 1, Chapter 2, Chapter 3" would pass a
-        count and prove nothing about detection.
+        land in the text database, as paragraphs.
+     B. The contents on the text's page (release 487; the list's picker
+        is gone) list the titles and the page counts. Titles are asserted
+        exactly: a list showing "Chapter 1, Chapter 2, Chapter 3" would
+        pass a count and prove nothing about detection.
      C. The reader. The text on the typing surface is asserted to be
         the six paragraphs of page one, character for character, so a
         page that rendered the wrong text — or an empty one — cannot
@@ -37,11 +34,10 @@
      E. bookProgress["custom:<id>"] grows by the paragraphs actually
         typed, keyed the same "<chapter>:<paragraphId>" a library book
         uses. Asserted at two points so a fixed number cannot pass.
-     F. Without auto-advance the results card shows and its "Back to
-        chapter list" button goes to /texts/#chapters-<id>, which
-        opens the picker for that text.
-     G. The segment path still works on the SAME text — this feature
-        adds a way to read, it does not replace one.
+     F. Without auto-advance the results card shows and its "Contents"
+        button goes to the text's page, /texts/text/#<id>.
+     G. The old segment address still works on the SAME text: it goes
+        on to the reader, at the part (the paragraph) it names.
      H. An EPUB brings its own chapter titles, read from each spine
         item's <head><title> before htmlToText deletes it. Built the
         way scripts/check-import-extraction.mjs builds one.
@@ -62,7 +58,7 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { chromium } from "./lib/gate-browser.mjs";
-import { openTexts, openAdd, pressItem } from "./lib/texts-pages.mjs";
+import { openTexts, openText, openAdd, pressItem } from "./lib/texts-pages.mjs";
 import { confirmOk } from "./lib/confirm-ok.mjs";
 import { openOptions } from "./lib/test-bar.mjs";
 
@@ -392,50 +388,37 @@ eq(rec.chapCount, 3, "A. chapCount lands on the index record");
 const cardMeta = ((await page.textContent(".saved-item__tags").catch(() => "")) || "").replace(/\s+/g, " ").trim();
 chk(/·\s*3 chapters\b/.test(cardMeta) && /\bwords\b/.test(cardMeta),
   "A. and the row says so, next to its words", JSON.stringify(cardMeta));
-chk((rec.segCount | 0) >= 2, "A. and the segment count is still there — both readings exist",
-  `segCount=${rec.segCount}`);
-chk(!rec.chapters,
-  "A. the chapter bodies are NOT inlined in localStorage when IndexedDB took them");
+chk(rec.v === 2 && (rec.segCount | 0) === 7 + 7 + 3 && !rec.segments && !rec.chapters,
+  "A. the record counts parts (every paragraph: 7 + 7 + 3), says v 2, and carries no words",
+  `v=${rec.v} segCount=${rec.segCount}`);
 
-const idbChapters = await page.evaluate((tid) => new Promise((res) => {
-  const q = indexedDB.open("tt-custom");
+const doc = await page.evaluate((tid) => new Promise((res) => {
+  const q = indexedDB.open("tt-texts");
   q.onerror = q.onblocked = () => res(null);
   q.onsuccess = () => {
     try {
-      const g = q.result.transaction("segments", "readonly").objectStore("segments").get(tid);
+      const g = q.result.transaction("docs", "readonly").objectStore("docs").get(tid);
       g.onsuccess = () => res(g.result || null);
       g.onerror = () => res(null);
     } catch { res(null); }
   };
 }), id);
-chk(!!idbChapters && Array.isArray(idbChapters.chapters) && idbChapters.chapters.length === 3,
-  "A. the chapters are in IndexedDB, in the same record as the segments",
-  idbChapters ? `chapters=${(idbChapters.chapters || []).length} segments=${(idbChapters.segments || []).length}` : "no record");
-chk(!!idbChapters && Array.isArray(idbChapters.segments) && idbChapters.segments.length >= 2,
-  "A. …and writing the chapters did not clobber the segments");
-const ch1rec = (idbChapters && Array.isArray(idbChapters.chapters) && idbChapters.chapters[0]) || null;
+chk(!!doc && Array.isArray(doc.chapters) && doc.chapters.length === 3,
+  "A. the chapters are in the text database, under the text's id",
+  doc ? `chapters=${(doc.chapters || []).length}` : "no record");
+const ch1rec = (doc && Array.isArray(doc.chapters) && doc.chapters[0]) || null;
 const ch1paras = (ch1rec && ch1rec.paragraphs) || [];
 eq(ch1paras.length, 7, "A. chapter one kept all seven of its paragraphs");
 eq(ch1paras[0] && ch1paras[0].id, "p0", "A. paragraph ids are the library's shape");
 eq(ch1paras[0] && ch1paras[0].text, CH1[0], "A. and the text under them is the document's");
 
-// ═══════════════════════════════════════════ B. the chapter picker
-console.log("\n## B. The chapter picker on /texts/");
-const chapBtn = `.saved-item [data-action="chapters"][data-id="${id}"]`;
-const hasChapBtn = (await page.$(chapBtn)) !== null;
-chk(hasChapBtn, "B. every saved text offers ‘Choose chapter’, under More");
-chk((await page.$(`.saved-item [data-action="segments"][data-id="${id}"]`)) !== null,
-  "B. …and still offers ‘Choose segment’ — both ways, always");
-if (!hasChapBtn) {
-  console.log("\nRUN ABORTED — without the ‘Choose chapter’ button nothing below can run.");
-  await browser.close().catch(() => {});
-  server.close();
-  console.log(`\n${pass} passed, ${fail} failed`);
-  process.exit(1);
-}
-await pressItem(page, id, "chapters");
-await need(`#chapters-${id} .seg-picker__item`, "B. the chapter picker painted a list", 15000);
-const rows = await page.$$eval(`#chapters-${id} .seg-picker__item`, (els) =>
+// ═══════════════════════════════════════════ B. the contents, on the text's page
+console.log("\n## B. The contents on the text's page");
+await openText(page, B, id);
+const hasPickers = (await page.$('[data-action="chapters"], [data-action="segments"]')) !== null;
+chk(!hasPickers, "B. no picker is left: the list's rows have no Choose chapter or Choose part");
+await need("#tp-rows a.tp-row", "B. the contents painted a list", 15000);
+const rows = await page.$$eval("#tp-rows a.tp-row", (els) =>
   els.map((e) => e.textContent.replace(/\s+/g, " ").trim()));
 eq(rows.length, 3, "B. three chapters listed");
 chk(rows[0].includes("CHAPTER I. THE ARRIVAL"),
@@ -445,28 +428,25 @@ chk(rows[1].includes("CHAPTER II. THE DEPARTURE") && rows[2].includes("CHAPTER I
 chk(/2 pages/.test(rows[0]) && /1 page\b/.test(rows[2]),
   "B. page counts are per chapter, six paragraphs to a page — 7 paragraphs is 2 pages, 3 is 1",
   JSON.stringify([rows[0], rows[2]]));
-chk(/0% typed/.test(rows[0]), "B. nothing is typed yet", JSON.stringify(rows[0]));
-const firstHref = await page.getAttribute(`#chapters-${id} .seg-picker__item[data-ch="0"]`, "href");
+chk(!/typed|%/i.test(rows[0]), "B. nothing is typed yet, and no row says a percent", JSON.stringify(rows[0]));
+const firstHref = await page.getAttribute('#tp-rows a.tp-row:nth-child(1)', "href").catch(() => null)
+  || await page.$eval("#tp-rows li:nth-child(1) a", (a) => a.getAttribute("href"));
 eq(firstHref, `/practice/?book=custom%3A${id}&ch=0&page=0`,
   "B. the row links into the reader as ?book=custom:<id>");
 
 // ═════════════════════════════════════════════════ C. the reader
 console.log("\n## C. The reader — the library's, pointed at an imported text");
-await page.click(`#chapters-${id} .seg-picker__item[data-ch="0"]`);
+await page.click("#tp-rows li:nth-child(1) a");
 await need("#tt-text .tt-char", "C. the reader rendered a typing surface for chapter one");
 const h0 = await readerHeader();
 chk(h0.exists, "C. the book reader header is on screen", h0.flat || "");
 eq(h0.chapter, "CHAPTER I. THE ARRIVAL", "C. the chapter title is the document's");
-eq(h0.pageLine, "Page 1 of 2", "C. the page counter is real — 7 paragraphs make 2 pages");
+eq(h0.pageLine, "Page 1/2", "C. the page counter is real — 7 paragraphs make 2 pages");
 /* "three chapters", not "three-chapters": a file that supplies no
-   title of its own is now named by engine/import-parsers.js's
+   title of its own is named by engine/import-parsers.js's
    cleanFilenameTitle(), which reads the hyphens in a spaceless
-   download name as word breaks. The point of the assertion is
-   unchanged -- the reader header still carries the text's OWN title
-   next to the chapter's -- only the string the fixture produces has
-   moved. See scripts/check-custom-card.mjs section F. */
-chk((h0.flat || "").includes("three chapters"),
-  "C. the text's own title is still shown", JSON.stringify(h0.flat));
+   download name as word breaks. The text's own title is the way back
+   (below), where the header's "Back to" used to be. */
 /* THE assertion of this file: the six paragraphs on the surface are
    the six paragraphs of page one, character for character. */
 eq(await surfaceText(), PAGE0, "C. page one holds exactly the first six paragraphs");
@@ -474,8 +454,8 @@ const back = await page.evaluate(() => {
   const a = document.getElementById("tt-back-link");
   return a && !a.hidden ? { text: a.textContent.trim(), href: a.getAttribute("href") } : null;
 });
-eq(back && back.text, "Back to your texts", "C. the back link goes back to /texts/, not the library, and says so");
-eq(back && back.href, `/texts/#chapters-${id}`, "C. …straight to this text's chapter list");
+eq(back && back.text, "three chapters", "C. the way back is the text's own title");
+eq(back && back.href, `/texts/text/#${id}`, "C. …a link to the text's page, not the library");
 
 // ══════════════════════════════════════════════ D. auto-advance
 console.log("\n## D. Auto-advance through the pages and into the next chapter");
@@ -495,7 +475,7 @@ await page.waitForTimeout(1200);
 chk(await page.$eval("#tt-results", (el) => el.hidden), "D. the results card did NOT show");
 chk(/[?&]page=1\b/.test(page.url()), "D. the URL moved to page 1", page.url());
 const h1 = await readerHeader();
-eq(h1.pageLine, "Page 2 of 2", "D. the header moved with it");
+eq(h1.pageLine, "Page 2/2", "D. the header moved with it");
 eq(h1.chapter, "CHAPTER I. THE ARRIVAL", "D. still in chapter one");
 eq(await surfaceText(), PAGE1, "D. and page two is the seventh paragraph");
 const strip = (await page.textContent("#tt-last-run").catch(() => "")) || "";
@@ -516,7 +496,7 @@ chk(/[?&]ch=1\b/.test(page.url()) && /[?&]page=0\b/.test(page.url()),
   "D. the last page of chapter one rolled into chapter two", page.url());
 const h2 = await readerHeader();
 eq(h2.chapter, "CHAPTER II. THE DEPARTURE", "D. the header is on the next chapter");
-eq(h2.pageLine, "Page 1 of 2", "D. …at its first page");
+eq(h2.pageLine, "Page 1/2", "D. …at its first page");
 eq(await surfaceText(), CH2.slice(0, 6).join(" "), "D. and the new page holds chapter two's paragraphs");
 
 const prog2 = await bookProgress(id);
@@ -526,34 +506,33 @@ eq(JSON.stringify(prog2 && prog2.keys),
 eq(prog2 && prog2.lastChapter, 0, "E. lastChapter is where the finished run was");
 eq(prog2 && prog2.lastPage, 1, "E. lastPage too");
 
-/* Resume goes on from where typing last stopped (the owner's decision
-   of 8 November 2026), to the character: its address names no page,
-   and the practice page finds the place (continueBook). Its label names
-   the page it opens. Asserted here and again in section G after typing
-   stopped part way in another chapter, so a hardcoded label cannot
-   satisfy both. Here typing stopped at the end of chapter one, so
-   Resume goes on at the start of chapter two. */
-const RESUME = `.saved-item [data-action="chapter-resume"]`;
-/* The row's menu says where Resume by chapter goes on, in words beside
-   the label; "Resume at ..." is what a link of that name has always said. */
-const resumeLabel = async (want) => {
-  await page.waitForFunction(([sel, w]) => { const a = document.querySelector(sel); const t = a && a.querySelector(".saved-item__resume-at"); return !!t && "Resume at " + t.textContent.trim() === w; }, [RESUME, want], { timeout: 10000 }).catch(() => {});
-  return page.evaluate((sel) => { const a = document.querySelector(sel); const t = a && a.querySelector(".saved-item__resume-at"); return t ? "Resume at " + t.textContent.trim() : null; }, RESUME);
+/* A text has one place (release 486): Continue goes on from where
+   typing last stopped, to the character, and its address names no page:
+   the practice page finds the place (continueBook). It is the row's one
+   button and Where you left off, and More has no second way. Asserted
+   here and again in section G after typing stopped part way in another
+   chapter, so a fixed answer cannot satisfy both. Here typing stopped at
+   the end of chapter one, so Continue goes on at the start of chapter two. */
+const GO = "#left-off-go";
+const leftOffLine = async (want) => {
+  await page.waitForFunction((w) => { const e = document.querySelector("#left-off-line"); return !!e && e.textContent.startsWith(w); }, want, { timeout: 10000 }).catch(() => {});
+  return page.evaluate(() => (document.querySelector("#left-off-line") || {}).textContent || "");
 };
 await page.goto(`${B}/texts/`, { waitUntil: "domcontentloaded" });
-await page.waitForSelector(RESUME, { state: "attached", timeout: 20000 }).catch(() => {});
-await need(`#more-${id}`, "E. /texts/ offers More, and a chapter resume under it after a chapter was typed", 20000);
-eq(await page.getAttribute(RESUME, "href"), `/practice/?book=custom%3A${id}`,
-  "E. Resume's address names the text and no page: the practice page goes on from where typing stopped");
-eq(await resumeLabel("Resume at chapter 2, page 1"), "Resume at chapter 2, page 1",
-  "E. typing stopped at the end of chapter one, so Resume says chapter 2, page 1");
-await pressItem(page, id, "chapter-resume");
-await need("#tt-text .tt-char", "E. Resume opened the practice page");
+await need(GO + ":not([hidden])", "E. /texts/ offers Continue (Where you left off) after a chapter was typed", 20000);
+eq(await page.getAttribute(GO, "href"), `/practice/?book=custom%3A${id}`,
+  "E. Continue's address names the text and no page: the practice page goes on from where typing stopped");
+chk((await leftOffLine("Chapter 2/3")).startsWith("Chapter 2/3"),
+  "E. typing stopped at the end of chapter one, so Where you left off says Chapter 2/3");
+chk((await page.$('[data-action="chapter-resume"], [data-action="chapter-start"]')) === null && (await page.$(`#text-${id} button, #text-${id} .saved-item__go`)) === null,
+  "E. and the row has no button, so no second way to go on");
+await page.click(GO);
+await need("#tt-text .tt-char", "E. Continue opened the practice page");
 chk(/[?&]ch=1\b/.test(page.url()) && /[?&]page=0\b/.test(page.url()), "E. …at chapter two, page one", page.url());
 eq(await surfaceText(), CH2.slice(0, 6).join(" "), "E. …from its first character");
 
 // ═══════════════════════════ F. the card, and the way back
-console.log("\n## F. With the switch off, the card and its ‘Back to chapter list’");
+console.log("\n## F. With the switch off, the card and its ‘Contents’");
 await page.goto(`${B}/practice/?book=custom:${id}&ch=1&page=0`, { waitUntil: "domcontentloaded" });
 await need("#tt-text .tt-char", "F. chapter two rendered a typing surface");
 chk(await autoOffered(), "F. the Auto switch is on the reader page");
@@ -563,15 +542,16 @@ await page.goto(`${B}/practice/?book=custom:${id}&ch=2&page=0`, { waitUntil: "do
 await need("#tt-text .tt-char", "F. chapter three rendered a typing surface");
 const h3 = await readerHeader();
 eq(h3.chapter, "CHAPTER III. THE RETURN", "F. deep-linked straight into chapter three");
-eq(h3.pageLine, "Page 1 of 1", "F. which is one page long");
+eq(h3.pageLine, "Page 1/1", "F. which is one page long");
 eq(await surfaceText(), CH3.join(" "), "F. holding all three of its paragraphs");
 await typeAll();
 await need("#tt-results:not([hidden]):not([data-guard])", "F. the results card appeared with the switch off", 15000);
 chk(!(await page.$eval("#tt-results", (el) => el.hidden)), "F. the results card shows when the switch is off");
-const cardHref = await page.getAttribute("#tt-results a:has-text('Back to chapter list')", "href");
-eq(cardHref, `/texts/#chapters-${id}`, "F. ‘Back to chapter list’ goes to this text's chapter list");
+const cardHref = await page.getAttribute("#tt-results a:has-text('Contents')", "href");
+eq(cardHref, `/texts/text/#${id}`, "F. ‘Contents’ goes to this text's page");
+chk((await page.$$("#tt-results a:has-text('Choose a part'), #tt-results a:has-text('Back to chapter list')")).length === 0, "F. …and is the only way back: no Choose a part, no Back to chapter list");
 const nextHref = await page.getAttribute("#tt-next-page", "href");
-eq(nextHref, `/texts/#chapters-${id}`,
+eq(nextHref, `/texts/text/#${id}`,
   "F. and at the end of the last chapter ‘next page’ goes there too, not to /library/");
 
 const prog3 = await bookProgress(id);
@@ -629,7 +609,7 @@ chk(afterLibrary.includes("books-1"),
   JSON.stringify(afterLibrary.filter((a) => /^books-/.test(a))));
 
 // ═══════════════════════════════ G. the hash opens the picker
-console.log("\n## G. /texts/#chapters-<id> opens that text's chapter list");
+console.log("\n## G. /texts/#chapters-<id> goes on to that text's page");
 /* Typing stopped part way in chapter two, and then chapter one was
    opened and nothing typed in it: Resume follows the typing, not the
    chapter opened last. */
@@ -643,62 +623,61 @@ await page.goto(`${B}/practice/?book=custom:${id}&ch=0&page=0`, { waitUntil: "do
 await need("#tt-text .tt-char", "G. chapter one opened after it, with nothing typed");
 await page.waitForTimeout(300);
 await page.goto(`${B}/texts/#chapters-${id}`, { waitUntil: "domcontentloaded" });
-await need(`#chapters-${id} .seg-picker__item`, "G. the hash opened the chapter picker", 20000);
-const rows2 = await page.$$eval(`#chapters-${id} .seg-picker__item`, (els) =>
-  els.map((e) => e.textContent.replace(/\s+/g, " ").trim()));
-eq(rows2.length, 3, "G. the picker opened on its own");
-chk(/100% typed/.test(rows2[0]),
-  "G. chapter one now reads 100% typed — the progress is the reader's, read back",
+await need("#tp-rows a.tp-row", "G. the hash went on to the text's page, and its contents", 20000);
+eq(await page.evaluate(() => location.pathname + location.hash), `/texts/text/#${id}`, "G. the old address is replaced by the text's page");
+const rows2 = await page.$$eval("#tp-rows a.tp-row", (els) =>
+  els.map((e) => ({ text: e.textContent.replace(/\s+/g, " ").trim(), done: !!e.querySelector(".tp-row__done"), cur: e.getAttribute("aria-current") })));
+eq(rows2.length, 3, "G. the contents list the three chapters");
+chk(rows2[0].done,
+  "G. chapter one now has a check — the progress is the reader's, read back",
   JSON.stringify(rows2[0]));
-chk(/0% typed/.test(rows2[1]),
+chk(!rows2[1].done && /pages?$/.test(rows2[1].text),
   "G. chapter two, which was only started, does not", JSON.stringify(rows2[1]));
-chk((await page.$(RESUME)) !== null,
-  "G. and the row offers to resume where typing stopped");
-eq(await resumeLabel("Resume at chapter 2, page 1"), "Resume at chapter 2, page 1",
-  "G. Resume follows the typing left part way in chapter two, not chapter one, opened since with nothing typed");
-eq(await page.getAttribute(RESUME, "href"), `/practice/?book=custom%3A${id}`, "G. …by the address that names no page");
-chk(await page.$eval(`#chapters-${id} .seg-picker__item[data-ch="1"]`, (a) => a.classList.contains("is-current")),
-  "G. the chapter list marks chapter two as the current one");
-await pressItem(page, id, "chapter-resume");
-await need("#tt-text .tt-char", "G. Resume opened the practice page");
+eq(await page.textContent("#tp-continue"), "Continue", "G. and the page offers Continue where typing stopped");
+eq((await page.evaluate(() => { const c = document.querySelector("#tp-line").cloneNode(true); c.querySelectorAll(".visually-hidden").forEach((x) => x.remove()); return c.textContent.replace(/\s+/g, " ").trim(); })).split(" · ")[0], "Chapter 2/3",
+  "G. Continue follows the typing left part way in chapter two, not chapter one, opened since with nothing typed");
+eq(await page.getAttribute("#tp-continue", "href"), `/practice/?book=custom%3A${id}`, "G. …by the address that names no page");
+chk(JSON.stringify(rows2.map((r) => r.cur)) === JSON.stringify([null, "true", null]), "G. the contents mark chapter two as the current one", JSON.stringify(rows2.map((r) => r.cur)));
+await page.click("#tp-continue");
+await need("#tt-text .tt-char", "G. Continue opened the practice page");
 chk(/[?&]ch=1\b/.test(page.url()) && /[?&]page=0\b/.test(page.url()), "G. …at chapter two, page one", page.url());
 const resumed = await surfaceText();
 chk(resumed.length < ch2Page.length && ch2Page.endsWith(resumed) && ch2Page.length - resumed.length >= 8,
   "G. …at the character where typing stopped, not the top of the page",
   JSON.stringify(resumed.slice(0, 30)));
 
-// ═════════════════════════════ H. the segment path still works
-console.log("\n## H. The same text, still readable by segment");
+// ═════════════════════════════ H. the old segment address
+console.log("\n## H. The same text, by its old address");
 await page.goto(`${B}/practice/?mode=custom&custom=${id}&seg=0`, { waitUntil: "domcontentloaded" });
-await need("#tt-text .tt-char", "H. the segment path still renders a typing surface");
-const segHeader = await page.evaluate(() => {
-  const h = document.getElementById("tt-custom-header");
-  const c = document.getElementById("tt-caption");
-  const t = (el, sel) => { const n = el && el.querySelector(sel); return n ? n.textContent.trim() : null; };
-  return { exists: !!h, title: t(h, ".tt-custom-title"), seg: t(c && !c.hidden ? c : null, ".tt-custom-seg"), book: !!document.getElementById("tt-book-header") };
-});
-chk(segHeader.exists, "H. the segment reader's own title is back");
-chk(!!segHeader.title, "H. naming the text", JSON.stringify(segHeader.title));
-chk(/^Segment 1 of \d+$/.test(segHeader.seg || ""),
-  "H. and its segment counter, under the text", JSON.stringify(segHeader.seg));
-chk(!segHeader.book, "H. the book reader header stood down");
+await need("#tt-text .tt-char", "H. the old address still renders a typing surface");
+const segHeader = await page.evaluate(() => ({
+  old: !!document.getElementById("tt-custom-header"),
+  book: !!document.getElementById("tt-book-header"),
+  url: location.search,
+  seg: (document.getElementById("tt-caption") || {}).textContent || "",
+}));
+chk(!segHeader.old, "H. the segment reader's own header is gone");
+chk(segHeader.book && /book=custom%3A/.test(segHeader.url) && /[?&]p=p0\b/.test(segHeader.url), "H. it went on to the reader, at part 0", segHeader.url);
+chk(/^Part 1\/17$/.test(segHeader.seg.trim()), "H. and the line under the text counts the parts of the whole text (7 + 7 + 3)", JSON.stringify(segHeader.seg));
 const segText = await surfaceText();
-chk(segText.startsWith("CHAPTER I. THE ARRIVAL"),
-  "H. the segment holds the text from the top, headings and all",
-  JSON.stringify(segText.slice(0, 40)));
+eq(segText, CH1[0], "H. the part is the first paragraph: no heading is typed");
 
 // ══════════ L. deleting the text takes its chapter progress with it
-console.log("\n## L. Deleting a text clears the progress the reader saved for it");
+console.log("\n## L. Deleting a text for good clears the progress the reader saved for it");
 await page.goto(`${B}/texts/`, { waitUntil: "domcontentloaded" });
-await page.waitForSelector(`.saved-item [data-action="delete"][data-id="${id}"]`, { state: "attached", timeout: 20000 }).catch(() => {});
 await need(`#text-${id}`, "L. the text is still in the list", 20000);
 const beforeDelete = await progressKeys();
 chk(beforeDelete.includes(`custom:${id}`), "L. its progress is in bookProgress before the delete",
   JSON.stringify(beforeDelete));
-await pressItem(page, id, "delete");
+await pressItem(page, id, "remove", { base: B });
+await page.waitForURL((u) => new URL(u).pathname === "/texts/", { timeout: 20000 });
+chk((await progressKeys()).includes(`custom:${id}`), "L. removed, its progress is still there: only Delete for good takes it");
+await need("#removed-link", "L. Removed texts is linked", 15000);
+await page.click("#removed-link");
+await page.click(`#removed-${id} [data-action="delete-for-good"]`);
 await need("dialog[open] [data-ok]", "L. the delete confirmation opened", 15000);
 await confirmOk(page, "dialog[open] [data-ok]");
-await page.waitForTimeout(800);
+await need("#removed-empty", "L. the removed list is empty", 20000);
 const afterDelete = await progressKeys();
 chk(!afterDelete.includes(`custom:${id}`),
   "L. and it is gone afterwards — a deleted text leaves no progress behind",
@@ -722,33 +701,37 @@ await page.evaluate((segs) => {
   }]));
 }, [CH1.slice(0, 4).join(" "), CH1.slice(4).join(" ")]);
 await page.reload({ waitUntil: "domcontentloaded" });
-await need(`#more-c_legacy`, "J. the old record still gets a row, with Choose chapter under More", 20000);
+await need(`#text-c_legacy .saved-item__link`, "J. the old record still gets a row, a link to its page", 20000);
 const legacyMetaBefore = ((await page.textContent(".saved-item__tags").catch(() => "")) || "").replace(/\s+/g, " ").trim();
 chk(!/chapter/.test(legacyMetaBefore),
   "J. it claims no chapter count before anything has counted them", JSON.stringify(legacyMetaBefore));
-await pressItem(page, "c_legacy", "chapters");
-await need(`#chapters-c_legacy .seg-picker__item`, "J. the picker opened for the old record", 20000);
-const legacyRows = await page.$$eval(`#chapters-c_legacy .seg-picker__item`, (els) =>
+await page.evaluate(() => { document.querySelector("#text-c_legacy .saved-item__link").click(); });
+await need(`#tp-rows a.tp-row`, "J. the page opened for the old record, with its contents", 20000);
+const legacyRows = await page.$$eval(`#tp-rows a.tp-row`, (els) =>
   els.map((e) => e.textContent.replace(/\s+/g, " ").trim()));
-eq(legacyRows.length, 1, "J. one chapter — derived from the segments, which have no line breaks left");
-chk(legacyRows[0].includes("Full text"), "J. …named ‘Full text’", JSON.stringify(legacyRows[0]));
+chk(legacyRows.length >= 1, "J. the old record lists its pages, derived from the segments, which have no line breaks left", JSON.stringify(legacyRows));
+chk(legacyRows[0].includes("Page 1"), "J. …a text of one chapter lists pages", JSON.stringify(legacyRows[0]));
+await page.goBack({ waitUntil: "domcontentloaded" });
+await need(`#text-c_legacy`, "J. back on the list", 20000);
 const legacyMetaAfter = ((await page.textContent(".saved-item__tags").catch(() => "")) || "").replace(/\s+/g, " ").trim();
 chk(legacyMetaAfter === "" || /\bwords?\b/.test(legacyMetaAfter) || !/chapters/.test(legacyMetaAfter),
   "J. a text of one chapter does not say so, and the row learns that without a reload", JSON.stringify(legacyMetaAfter));
 const legacyStored = await page.evaluate(() => new Promise((res) => {
-  const q = indexedDB.open("tt-custom");
+  const q = indexedDB.open("tt-texts");
   q.onerror = q.onblocked = () => res(null);
   q.onsuccess = () => {
     try {
-      const g = q.result.transaction("segments", "readonly").objectStore("segments").get("c_legacy");
+      const g = q.result.transaction("docs", "readonly").objectStore("docs").get("c_legacy");
       g.onsuccess = () => res(g.result || null);
       g.onerror = () => res(null);
     } catch { res(null); }
   };
 }));
 chk(!!legacyStored && Array.isArray(legacyStored.chapters) && legacyStored.chapters.length === 1,
-  "J. the derived structure was written back, so it is derived once and not on every visit",
+  "J. the derived structure was written to the text database, so it is derived once and not on every visit",
   legacyStored ? `chapters=${(legacyStored.chapters || []).length}` : "no record");
+chk(await page.evaluate(() => (JSON.parse(localStorage.getItem("tt:custom-texts") || "[]").find((x) => x.id === "c_legacy") || {}).v === 2),
+  "J. …and the old record moved: it is a text of the new kind now");
 
 // ══════════════════════════════════ I. an EPUB brings its own titles
 console.log("\n## I. An EPUB's chapter titles come from the file");
@@ -758,9 +741,9 @@ chk(/^Found 2 chapters\b/.test(epub.notice),
   "I. two chapters found — the navigation document is not one of them", JSON.stringify(epub.notice));
 const erec = await page.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0]);
 eq(erec.chapCount, 2, "I. chapCount agrees");
-await pressItem(page, epub.id, "chapters");
-await need(`#chapters-${epub.id} .seg-picker__item`, "I. the EPUB's chapter picker painted a list", 15000);
-const erows = await page.$$eval(`#chapters-${epub.id} .seg-picker__item`, (els) =>
+await openText(page, B, epub.id);
+await need("#tp-rows a.tp-row", "I. the EPUB's contents painted a list", 15000);
+const erows = await page.$$eval("#tp-rows a.tp-row", (els) =>
   els.map((e) => e.textContent.replace(/\s+/g, " ").trim()));
 eq(erows.length, 2, "I. two rows");
 chk(erows[0].includes("The Long Walk Home") && erows[1].includes("What Came After"),
@@ -810,14 +793,14 @@ const mh = await page.evaluate(() => {
     pageLine: t(c, ".tt-book-page"),
   };
 });
-eq(mh.back, "Back to your texts", "M. the way back says what kind of text this is");
-eq(mh.bookTitle, "A Book Of Mine", "M. the text's title is in the caption, where a library book's is");
+eq(mh.back, "A Book Of Mine", "M. the way back is the text's title");
+chk(mh.bookTitle === null, "M. the caption does not repeat it", JSON.stringify(mh.bookTitle));
 eq(mh.customAuthor, "Lewis Carroll · 1865", "M. the author line is in .tt-custom-author");
 chk(mh.bookAuthor === null,
   "M. and NOT in .tt-book-author, the library's part, so the title is never taken for the author",
   JSON.stringify(mh.bookAuthor));
-eq(mh.chapter, "CHAPTER ONE", "M. the chapter is the title line");
-eq(mh.pageLine, "Page 1 of 1", "M. and the page counter is there");
+eq(mh.chapter, "A Book Of Mine", "M. a text of one chapter has its own title on the heading line, not the chapter's");
+eq(mh.pageLine, "Page 1/1", "M. and the page counter is there");
 eq(await surfaceText(), CH3[0], "M. the inline chapter's paragraph is what gets typed");
 
 /* ══ N. No database, and too long to carry the chapters inline ═════ */
@@ -863,7 +846,7 @@ console.log("\n## N. A browser with no database says so instead of pretending");
   const hint = await np.textContent('[data-hint="chapters-unavailable"]').catch(() => null);
   chk(!!hint && /no database/i.test(hint),
     "N. and the card says so, on the By chapter row", JSON.stringify((hint || "").slice(0, 80)));
-  chk((await np.$(`[data-action="chapters"][data-id="${bigRec.id}"]`)) !== null,
+  chk((await np.$(`#text-${bigRec.id} a.saved-item__link`)) !== null,
     "N. the row still works — the chapter view is degraded, not removed");
 
   // Under the ceiling: the chapters ARE kept, and there is no hint.

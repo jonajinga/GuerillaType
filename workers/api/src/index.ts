@@ -12,6 +12,7 @@ import * as lbReview from "./lb/review.js";
 import * as lbStars from "./lb/stars.js";
 import * as invites from "./social/invites.js";
 import * as openDuels from "./social/open-duels.js";
+import * as standingDuels from "./social/standing-duels.js";
 import * as discover from "./social/discover.js";
 import * as rating from "./lb/rating.js";
 import * as honors from "./lb/honors.js";
@@ -66,6 +67,7 @@ import * as push from "./push/routes.js";
 import * as guide from "./help/guide.js";
 import * as coach from "./coach/ask.js";
 import * as chat from "./chat/routes.js";
+import * as live from "./live/routes.js";
 import { withRanks, putMyRank } from "./social/ranks.js";
 import type { Env } from "./env.js";
 
@@ -293,6 +295,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/duels/average") return duels.average(request, env, ctx);
   // Open duels (release 97), before /duels/:id. See src/social/open-duels.ts.
   if (m === "POST" && pathname === "/duels/open") return openDuels.make(request, env, ctx);
+  // A standing duel on a personal best (release 477, D10), and its switch.
+  if (m === "POST" && pathname === "/duels/standing") return standingDuels.make(request, env, ctx);
+  if (m === "GET" && pathname === "/duels/standing/switch") return standingDuels.getSwitch(request, env, ctx);
+  if (m === "PUT" && pathname === "/duels/standing/switch") return standingDuels.setSwitch(request, env, ctx);
   // The list of open duels (release 203), and List my open duels.
   if (m === "GET" && pathname === "/duels/open") return openDuels.list(request, env, ctx);
   // One person's listed open duels, for their public page (release 420, D8): above /duels/open/:code.
@@ -640,6 +646,13 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "POST" && pathname === "/desk/chat/seen") return chat.deskSeen(request, env, ctx);
   if (m === "PUT" && pathname === "/desk/chat/handle") return chat.deskHandle(request, env, ctx);
 
+  // Live races (plans/duels-and-live-races.md, B13). See src/live/routes.ts.
+  // While LIVE_ON is not "1" this answers null and the 404 below stands.
+  if (pathname.startsWith("/live/")) {
+    const liveResponse = await live.route(request, env, ctx, pathname);
+    if (liveResponse) return liveResponse;
+  }
+
   // Votes with fixed answers (release 71). See src/votes/routes.ts.
   // Public: the vote now, with its result once closed; signed in: this
   // account's mark, and a vote. The fixed path sits above /votes/:id.
@@ -679,3 +692,5 @@ export default {
 /* The chat's Durable Objects (plans/live-help.md, L2; wrangler.jsonc). */
 export { ChatRoom } from "./chat/room.js";
 export { FounderHub } from "./chat/hub.js";
+/* The live races' Durable Object (plans/duels-and-live-races.md, B13). */
+export { RaceRoom } from "./live/room.js";

@@ -36,6 +36,14 @@ const ALLOWED = new Map([
   /* The owner's one exception (16 November 2026, plans/boards.md, 73.5
      A): a progress link is only a copy of your stats, which stay. */
   ["Withdraw this link?", "a progress link is a copy of your stats; withdrawing it asks once (owner, 73.5 A)"],
+  /* Your texts (owner-approved plan, plans/your-texts.md, section 4,
+     "Remove"): a removed text has already had Remove with Undo and 30
+     days under Removed texts, so Delete for good there asks once, with
+     no typed word. */
+  ["Delete “${it.title}” for good?", "a removed text, after Undo and 30 days in Removed texts; asks once (plans/your-texts.md)"],
+  /* Deleting a folder deletes no text: its texts stay on the list, in
+     no folder. */
+  ["Delete the folder “${name}”?", "a folder only; its texts stay on the list (plans/your-texts.md)"],
 ]);
 const DESTRUCTIVE = /\b(delete|clear|remove|erase|forget|reset)\b/i;
 

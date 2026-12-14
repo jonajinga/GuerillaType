@@ -134,7 +134,10 @@
 .today-pick[data-typed] > .glist__chevron{color:var(--fg-1)}
 .today-pick[data-next]{box-shadow:inset 3px 0 0 var(--fg-0)}
 /* The date and, at the right, the count of the set typed, "2/6". */
-.today-page__head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);margin:0 0 var(--space-3)}
+.today-page__head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);margin:0 0 2px}
+/* A themed day's line (T6), under the date: its room is kept on every
+   day, one line, so a themed day moves nothing; a long name wraps. */
+.today-page__theme{min-height:1.4em;margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);overflow-wrap:anywhere}
 .today-page__head .today-page__date{margin:0}
 /* The day filling: a slim bar under the line, in the room the line's
    margin already keeps, so nothing moves when it appears. */
@@ -152,9 +155,10 @@
 .today-page__start .btn[hidden]{display:none}
 /* The week (T4): a ring for each of the last seven days, filled by the
    share of that day's set typed. Each ring is a target of 44 px; the
-   day shown stands on a disc. Under the list on a phone, with its
-   room kept before the script draws it. */
-.today-week{display:flex;gap:var(--space-1);min-height:var(--tap-target);margin:var(--space-4) 0 0}
+   day shown stands on a disc. Under the heading and above the picks at
+   every width (the owner, December 13, 2026), with its room kept before
+   the script draws it. */
+.today-week{display:flex;gap:var(--space-1);min-height:var(--tap-target);margin:0 0 var(--space-3)}
 .today-week[hidden]{display:flex;visibility:hidden}
 .today-week__day{display:inline-flex;align-items:center;justify-content:center;width:var(--tap-target);height:var(--tap-target);border-radius:50%;color:var(--fg-0)}
 .today-week__day:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
@@ -171,12 +175,11 @@
 .today-open{display:none}
 @media (min-width:64rem){
   .today-page{--page-col:60rem}
-  .today-page__body{display:grid;grid-template-columns:minmax(0,1fr) 19rem;grid-template-rows:auto auto 1fr;column-gap:var(--space-6);align-items:start}
+  .today-page__body{display:grid;grid-template-columns:minmax(0,1fr) 19rem;grid-template-rows:auto 1fr;column-gap:var(--space-6);align-items:start}
   .today-page__list{grid-column:1;grid-row:1 / -1}
   .today-page__start{grid-column:2;grid-row:2}
   .today-open{display:block;grid-column:2;grid-row:1;margin:0 0 var(--space-4);padding:0;border:0;font-family:var(--font-reading);font-size:var(--fs-400);line-height:1.5;color:var(--fg-0);white-space:pre-line;overflow-wrap:anywhere}
   .today-open[hidden]{display:none}
-  .today-week{grid-column:2;grid-row:3;margin-top:0}
 }
 /* The typing time is one piece, "9 min": it keeps its own room beside a
    line that wraps and never breaks (plans/todays-picks.md, fault 2). */
@@ -266,7 +269,7 @@
   .section-page[data-section-page="you"]{--page-col:64rem}
   .section-page[data-section-page="you"] > .glist.ap-rows{display:block;columns:3;column-gap:var(--space-5)}
   .section-page[data-section-page="you"] > .glist.ap-rows > .glist__group{break-inside:avoid;margin-bottom:var(--space-5)}
-  .section-page[data-section-page="you"] > :is(.you-head, .you-partner, .you-honors, .you-head-signin){max-width:34rem}
+  .section-page[data-section-page="you"] > :is(.you-head, .you-partner, .you-honors, .you-head-signin){max-width:34rem;margin-inline:auto}
 }
 
 /* Continue, on the Library's page (the section pages, third part): one
@@ -327,9 +330,21 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
    leaves no room. */
 .section-page[data-section-page="you"] .glist__row > .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
 .section-page[data-section-page="you"] :is(.glist__group, .glist__rows > li)[hidden]{display:none}
-/* From 1024 px You's find field stands at the right of the title's line,
-   so the three columns under it stay in view at 1440 by 900. */
+/* From 1024 px who you are stands in the middle of the page, and the
+   find field under it, in the middle too, just over the lists it
+   searches (the owner's request of December 13, 2026; it stood at the
+   right of the title's line, beside nothing it searched). */
 @media (min-width:1024px){
-  .section-page[data-section-page="you"]{position:relative}
-  .section-page[data-section-page="you"] > .ev-find{position:absolute;top:.75rem;right:0;width:22rem;margin:0}
+  .section-page[data-section-page="you"] > .ev-find{margin-inline:auto}
+  /* With who you are shown, the page's title "You" says it twice, so on a
+     wide screen it is kept for screen readers only, and every group stays
+     in view at 1440 by 900 (check-menu-coverage, J). */
+  .section-page[data-section-page="you"]:has(> .you-head:not([hidden])) > .ap-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  /* Signed out, the Sign in row and the find field stand side by side
+     under the title, so every group stays in view at 1440 by 900
+     (check-menu-coverage, J). */
+  html:not([data-signed-in]) .section-page[data-section-page="you"]:has(> .you-head-signin){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--space-5);align-items:start}
+  html:not([data-signed-in]) .section-page[data-section-page="you"]:has(> .you-head-signin) > *{grid-column:1 / -1}
+  html:not([data-signed-in]) .section-page[data-section-page="you"] > .you-head-signin{grid-column:1;justify-self:end;width:100%;max-width:26rem;margin:0 0 var(--space-4)}
+  html:not([data-signed-in]) .section-page[data-section-page="you"]:has(> .you-head-signin) > .ev-find{grid-column:2;justify-self:start;width:100%;margin:0 0 var(--space-4)}
 }

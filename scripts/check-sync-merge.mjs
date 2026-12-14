@@ -710,7 +710,7 @@ test("a blob carries no bookkeeping from the device that made it", () => {
      typedInsteadDay: the day each was last typed (release 272), maxes. */
   /* service: each week's service points, time and runs (release 311),
      sums like the days. */
-  eq(Object.keys(blob.own).sort(), ["daily", "hourly", "lifetime", "perCharDetail", "perFinger", "service", "typedInstead", "typedInsteadDay", "workCh", "works"]);
+  eq(Object.keys(blob.own).sort(), ["daily", "hourly", "lifetime", "perCharDetail", "perFinger", "service", "textCh", "textStats", "typedInstead", "typedInsteadDay", "workCh", "works"]);
 });
 
 test("garbage in the list is skipped, not thrown on", () => {
@@ -1636,4 +1636,126 @@ test("C2 a damaged plan or log entry from another device is left out", () => {
   assert.equal(a.p.coach.aim, "auto");
   assert.equal(a.p.coach.plan, null);
   eq(a.p.coach.log.map((e) => e.week), ["2026-12-07"]);
+});
+
+/* ---- release 493: the numbers of a text of one's own travel ---- */
+
+const textRec = (n, wpm, day) => ({ n, ms: n * 60000, ch: n * 300, er: n * 3, ws: n * wpm * 10, as: n * 950, b: wpm * 10, d0: day, d1: day });
+const chRec = (n, wpm, day) => ({ n, ms: n * 60000, ws: n * wpm * 10, as: n * 950, d1: day });
+function typist(id, stats, ch, past) {
+  const d = device(id);
+  d.p.textStats = clone(stats); d.p.textCh = clone(ch);
+  if (past) d.p.textPast = clone(past);
+  return d;
+}
+/* The round trip every device makes: upload what it did, catch up on the others'. */
+function foldIn(dev, others) {
+  dev.p = mergeRemote(dev.p, others.map((o) => toBlob(o.p, o.id)), { deviceId: dev.id });
+}
+const sumRuns = (d, id) => (d.p.textStats[id] ? d.p.textStats[id].n : 0);
+
+test("493 the totals of a text of one's own add up across devices, and a round trip inflates nothing", () => {
+  const a = typist("A", { c_one: textRec(3, 40, 20261201) }, { "c_one#0": chRec(3, 40, 20261201) });
+  const b = typist("B", { c_one: textRec(2, 60, 20261205), c_two: textRec(1, 50, 20261206) }, { "c_one#1": chRec(2, 60, 20261205) });
+  foldIn(a, [b]); foldIn(b, [a]);
+  eq([sumRuns(a, "c_one"), sumRuns(b, "c_one")], [5, 5]);
+  eq([a.p.textStats.c_two.n, b.p.textStats.c_two.n], [1, 1]);
+  eq(Object.keys(a.p.textCh).sort(), ["c_one#0", "c_one#1"]);
+  eq([a.p.textStats.c_one.b, a.p.textStats.c_one.d0, a.p.textStats.c_one.d1], [600, 20261201, 20261205]);
+  // Many round trips, and the same blobs again and again: nothing grows.
+  for (let i = 0; i < 4; i++) { foldIn(a, [b]); foldIn(b, [a]); }
+  eq([sumRuns(a, "c_one"), sumRuns(b, "c_one")], [5, 5]);
+  eq(comparable(a.p).textStats, comparable(b.p).textStats);
+  eq(comparable(a.p).textCh, comparable(b.p).textCh);
+  // What a device uploads is its own part, and never the other device's.
+  eq(toBlob(a.p, "A").own.textStats.c_one.n, 3);
+  eq(toBlob(b.p, "B").own.textStats.c_one.n, 2);
+});
+
+test("493 the totals of a text: the order devices fold in does not matter, and folding the same blobs twice changes nothing", () => {
+  const mk = () => [
+    typist("A", { c_one: textRec(3, 40, 20261201) }, { "c_one#0": chRec(3, 40, 20261201) }),
+    typist("B", { c_one: textRec(2, 60, 20261205) }, { "c_one#1": chRec(2, 60, 20261205) }),
+    typist("C", { c_one: textRec(1, 80, 20261207), c_x: textRec(4, 30, 20261101) }, { "c_one#0": chRec(1, 80, 20261207) }),
+  ];
+  const [a1, b1, c1] = mk();
+  const [a2, b2, c2] = mk();
+  const d1 = typist("D", {}, {}), d2 = typist("D", {}, {});
+  foldIn(d1, [a1, b1, c1]);
+  foldIn(d2, [c2, a2, b2]);
+  eq(comparable(d1.p).textStats, comparable(d2.p).textStats);
+  eq(comparable(d1.p).textCh, comparable(d2.p).textCh);
+  eq(d1.p.textStats.c_one.n, 6);
+  const once = clone(d1.p);
+  foldIn(d1, [a1, b1, c1]);
+  eq(comparable(d1.p), comparable(once));
+});
+
+test("493 the runs kept before: counted once, as the record of more runs, never added", () => {
+  const past = (n) => ({ c_one: { n, ms: n, ch: n, er: 0, ws: n, as: n, b: 1, d0: 20261101, d1: 20261110 } });
+  const a = typist("A", {}, {}, past(4));
+  const b = typist("B", {}, {}, past(6));
+  foldIn(a, [b]); foldIn(b, [a]);
+  eq([a.p.textPast.c_one.n, b.p.textPast.c_one.n], [6, 6]);
+  foldIn(a, [b]); foldIn(a, [b]);
+  eq(a.p.textPast.c_one.n, 6);
+  // A copy with no past leaves the other's past as it is.
+  const c = typist("C", {}, {});
+  foldIn(c, [a]);
+  eq(c.p.textPast.c_one.n, 6);
+  chk490(!("textPast" in mergeRemote(blank(), [toBlob(blank(), "z")], { deviceId: "y" })), "with no past on either side, the fold leaves it to be taken");
+});
+
+function chk490(ok, msg) { assert.ok(ok, msg); }
+
+test("493 a key that is not a text's is dropped, and a backup file's totals are not added to this browser's", () => {
+  const a = typist("A", { c_one: textRec(1, 40, 20261201) }, {});
+  const junk = toBlob(typist("B", { c_two: textRec(1, 40, 20261201) }, {}).p, "B");
+  junk.own.textStats = { ...junk.own.textStats, "book:emma": textRec(9, 40, 20261201), "bad key!": textRec(9, 40, 20261201) };
+  junk.own.textCh = { "c_two#x": chRec(1, 1, 1), "c_two#0": chRec(1, 40, 20261201) };
+  const out = mergeRemote(a.p, [junk], { deviceId: "A" });
+  eq(Object.keys(out.textStats).sort(), ["c_one", "c_two"]);
+  eq(Object.keys(out.textCh), ["c_two#0"]);
+  // A backup is a snapshot of the same history: the larger of the two, as the works' are.
+  const snap = mergeSnapshot(a.p, typist("A", { c_one: textRec(2, 40, 20261201) }, {}).p);
+  eq(snap.textStats.c_one.n, 2);
+  const keepAll = mergeSnapshot(typist("A", { c_one: textRec(5, 40, 20261201) }, {}).p, a.p);
+  eq(keepAll.textStats.c_one.n, 5);
+});
+
+test("493 hard words and when the past was taken stay on the device", () => {
+  const a = typist("A", { c_one: textRec(1, 40, 20261201) }, {});
+  a.p.textMissed = { c_one: { hello: { n: 3, last: 1 } } };
+  a.p.textStatsAt = "2026-12-12T00:00:00.000Z";
+  const blob = toBlob(a.p, "A");
+  assert.ok(!JSON.stringify(blob).includes("hello") && !JSON.stringify(blob).includes("textStatsAt"));
+  assert.ok(!JSON.stringify(comparable(a.p)).includes("hello") && !JSON.stringify(comparable(a.p)).includes("textStatsAt"));
+});
+
+/* ---------------- C4: the speed of each quarter of a run ---------------- */
+
+test("C4 a run's speed by quarter travels whole, and an older run has none", () => {
+  const a = type(device("devA"), { day: "2026-03-01" });
+  const b = type(device("devB"), { day: "2026-03-02" });
+  a.p.sessions[0].q4 = [58, 57, 55, 52];
+  const got = catchUp(b, [upload(a)]);
+  eq(got.p.sessions.find((r) => r.id === a.p.sessions[0].id).q4, [58, 57, 55, 52]);
+  assert.ok(!("q4" in got.p.sessions.find((r) => r.id === b.p.sessions[0].id)), "a run without it is left as it was");
+});
+
+test("C4 a q4 that is not four whole numbers from 0 to 500 is left off the run, and the run stays", () => {
+  const a = type(device("devA"), { day: "2026-03-01" });
+  const bad = [[1, 2, 3], [1, 2, 3, 4, 5], [1.5, 2, 3, 4], [-1, 2, 3, 4], [1, 2, 3, 501], [1, 2, 3, NaN], ["1", 2, 3, 4], "58", { 0: 1 }, null];
+  for (const q4 of bad) {
+    const b = type(device("devB"), { day: "2026-03-02" });
+    const id = b.p.sessions[0].id;
+    b.p.sessions[0].q4 = q4;
+    const got = catchUp(a, [clone({ ...upload(b), sessions: b.p.sessions })]);
+    const run = got.p.sessions.find((r) => r.id === id);
+    assert.ok(run, `the run with q4 ${JSON.stringify(q4)} stays`);
+    assert.ok(!("q4" in run), `q4 ${JSON.stringify(q4)} is dropped`);
+  }
+  const edge = type(device("devC"), { day: "2026-03-03" });
+  edge.p.sessions[0].q4 = [0, 500, 0, 500];
+  eq(catchUp(device("devD"), [{ ...upload(edge), sessions: edge.p.sessions }]).p.sessions[0].q4, [0, 500, 0, 500]);
 });

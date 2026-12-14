@@ -42,9 +42,10 @@
         both devices.
      K. What the account keeps beside its profiles (release 41c): a word
         list, a text under the cap and the key that deletes a short link
-        reach the other device; a text over 100,000 characters stays,
+        reach the other device; a text over 2,000,000 characters stays,
         marked On this device only on Your texts, and so does one past
-        the account's 1,000,000; a highlight on a text in the account
+        the account's 20,000,000 (release 11 of Your texts; they were
+        100,000 and 1,000,000 before); a highlight on a text in the account
         travels, one on a text kept here does not; a text that grows past
         the cap leaves the account, marked so, and the other device keeps
         its copy, marked so; deletes of a list and a link travel; the
@@ -582,7 +583,7 @@ try {
       const [lists, texts, marks] = await Promise.all([import("/assets/js/engine/own-lists.js"), import("/assets/js/engine/custom-text.js"), import("/assets/js/sync/keep-marks.js")]);
       const wl = lists.saveWordList({ name: "Spanish verbs", raw: "hablar comer vivir", split: "words", order: "shuffle" });
       const small = await texts.saveText({ title: "Notes for my class", raw: "The quick brown fox jumps over the lazy dog. ".repeat(40) });
-      const big = await texts.saveText({ title: "A whole book", raw: "Call me Ishmael and listen well. ".repeat(3200) });
+      const big = await texts.saveText({ title: "A whole book", raw: "Call me Ishmael and listen well. ".repeat(64000) });
       /* A short link's key as share/short-link.js keeps it (making a real
          one needs the site's Pages Function, which this server lacks). */
       const code = "AbCdEfGh12", token = "TokenTokenTokenToken1234", e = Date.now() + 300 * 86400000;
@@ -590,12 +591,12 @@ try {
       marks.touched();
       return { list: wl.list.id, small: small.id, smallBytes: small.bytes, big: big.id, bigBytes: big.bytes, code, token, e };
     });
-    chk(made.smallBytes < 100000 && made.bigBytes > 100000, "the laptop has a short text and one over 100,000 characters", `${made.smallBytes} and ${made.bigBytes}`);
+    chk(made.smallBytes < 2000000 && made.bigBytes > 2000000, "the laptop has a short text and one over 2,000,000 characters", `${made.smallBytes} and ${made.bigBytes}`);
     await syncNow(laptop);
     let mk = await manifest(laptop);
     const listedTexts = ((mk.keep || {}).texts || []);
-    chk(listedTexts.some((t) => t.id === made.small && t.chars > 0 && t.chars <= 100000), "the short text's words are in the account, counted by the server", JSON.stringify(listedTexts));
-    chk(!listedTexts.some((t) => t.id === made.big), "the one over 100,000 characters is not");
+    chk(listedTexts.some((t) => t.id === made.small && t.chars > 0 && t.chars <= 2000000), "the short text's words are in the account, counted by the server", JSON.stringify(listedTexts));
+    chk(!listedTexts.some((t) => t.id === made.big), "the one over 2,000,000 characters is not");
     const copy = await fetchText(laptop, `/sync/account/${encodeURIComponent(laptopDevice)}`);
     chk(!!copy && copy.includes("Spanish verbs") && copy.includes("hablar comer vivir") && copy.includes(made.token) && copy.includes("Notes for my class"), "the laptop's copy of the account's things holds the list, the link's key and the text's title", (copy || "").slice(0, 160));
     chk(!!copy && !copy.includes("A whole book") && !copy.includes(made.big), "and nothing of the text kept on the laptop, not even its title");
@@ -637,26 +638,25 @@ try {
     });
     chk(ph.some((r) => r.id === onSmall.id && r.note === "a note on my text") && !ph.some((r) => r.id === onBig.id), "the phone has the highlight on the shared text, with its note, and not the other", ph.map((r) => r.text).join(","));
   }
-  /* A text that grows past the cap after it synced (41c.3): no page
-     makes a text longer today, so its words are made longer here as an
-     edit would make them. */
+  /* A text that grows past the cap after it synced (41c.3). Edit makes a
+     text longer since release 8 of Your texts, so the words are made
+     longer here through the edit's own save (engine/text-edit.js), which
+     writes them to the texts' database (engine/texts-db.js; the old
+     store, custom-store.js, holds no text since release 4), sets the
+     record's length and notes the change for sync. */
   await new Promise((r) => setTimeout(r, 61000));
   {
     const grown = await laptop.page.evaluate(async (id) => {
-      const store = await import("/assets/js/engine/custom-store.js");
-      const segs = await store.getSegments(id);
-      const more = segs.concat(Array.from({ length: 220 }, () => "More words that make this text grow past the cap. ".repeat(10).trim()));
-      await store.putSegments(id, more);
-      const list = JSON.parse(localStorage.getItem("tt:custom-texts"));
-      const it = list.find((x) => x.id === id);
-      it.bytes = more.join(" ").length; it.segCount = more.length;
-      localStorage.setItem("tt:custom-texts", JSON.stringify(list));
-      (await import("/assets/js/sync/keep-marks.js")).touched();
-      return it.bytes;
+      const [{ getChapters, getSaved }, { saveEdit }] = await Promise.all([import("/assets/js/engine/custom-text.js"), import("/assets/js/engine/text-edit.js")]);
+      const chapters = (await getChapters(id)).map((c) => ({ title: c.title, paragraphs: c.paragraphs.map((q) => ({ id: q.id, text: q.text })) }));
+      const last = chapters[chapters.length - 1];
+      for (let i = 0; i < 4300; i++) last.paragraphs.push({ id: `p${last.paragraphs.length}`, text: "More words that make this text grow past the cap. ".repeat(10).trim() });
+      const out = await saveEdit(id, { title: getSaved(id).title, structure: chapters });
+      return out.item.bytes;
     }, made.small);
     await openSettings(laptop); await syncNow(laptop);
     const mk = await manifest(laptop);
-    chk(grown > 100000 && !((mk.keep || {}).texts || []).some((t) => t.id === made.small), "a text that grows past 100,000 characters leaves the account: its words are deleted there", `${grown} characters; ${JSON.stringify((mk.keep || {}).texts)}`);
+    chk(grown > 2000000 && !((mk.keep || {}).texts || []).some((t) => t.id === made.small), "a text that grows past 2,000,000 characters leaves the account: its words are deleted there", `${grown} characters; ${JSON.stringify((mk.keep || {}).texts)}`);
     chk((await fetchText(laptop, `/sync/texts/${made.small}`)) === null, "and the server no longer has them");
     let tags = await yourTexts(laptop);
     chk(/On this device only/.test(tags[made.small] || ""), "Your texts on the laptop marks it On this device only", JSON.stringify(tags));
@@ -770,7 +770,7 @@ try {
   }
 
   /* ================================================================ M */
-  console.log("\n## M. An account's 1,000,000 characters: the oldest texts first, the rest kept on the device");
+  console.log("\n## M. An account's 20,000,000 characters: the oldest texts first, the rest kept on the device");
   await new Promise((r) => setTimeout(r, 61000));
   {
     await openSettings(laptop);
@@ -778,19 +778,19 @@ try {
       const texts = await import("/assets/js/engine/custom-text.js");
       const out = [];
       for (let i = 0; i < 11; i++) {
-        const t = await texts.saveText({ title: `Chapter ${i + 1}`, raw: `Chapter ${i + 1}. ` + "Words to fill a long chapter of a book. ".repeat(2470) });
+        const t = await texts.saveText({ title: `Chapter ${i + 1}`, raw: `Chapter ${i + 1}. ` + "Words to fill a long chapter of a book. ".repeat(49400) });
         out.push({ id: t.id, bytes: t.bytes });
         await new Promise((r) => setTimeout(r, 5));
       }
       return out;
     });
-    chk(ids.every((t) => t.bytes > 98000 && t.bytes < 100000), "eleven texts of just under 100,000 characters", ids.map((t) => t.bytes).join(","));
+    chk(ids.every((t) => t.bytes > 1950000 && t.bytes < 2000000), "eleven texts of just under 2,000,000 characters", ids.map((t) => t.bytes).join(","));
     await syncNow(laptop);
     await openSettings(laptop);
     await syncNow(laptop);
     const listed = (((await manifest(laptop)).keep || {}).texts || []);
     const total = listed.reduce((n, t) => n + t.chars, 0);
-    chk(listed.length === 10 && ids.slice(0, 10).every((t) => listed.some((x) => x.id === t.id)) && total <= 1000000, "the ten oldest are in the account, within 1,000,000 characters", `${listed.length} texts, ${total} characters`);
+    chk(listed.length === 10 && ids.slice(0, 10).every((t) => listed.some((x) => x.id === t.id)) && total <= 20000000, "the ten oldest are in the account, within 20,000,000 characters", `${listed.length} texts, ${total} characters`);
     const tags = await yourTexts(laptop);
     chk(/On this device only/.test(tags[ids[10].id] || "") && ids.slice(0, 10).every((t) => !/On this device only/.test(tags[t.id] || "x")), "the newest, which does not fit, is marked On this device only, and only it", JSON.stringify(ids.map((t) => /On this device only/.test(tags[t.id] || "") ? 1 : 0)));
   }

@@ -20,7 +20,7 @@
    Writes src/assets/vendor/<name>-<version>/.
    Run: node scripts/vendor-libs.mjs   (needs the network) */
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
+import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,6 +35,12 @@ const LIBS = {
   "pdfjs-dist": "4.5.136",
   animejs: "4.5.0",
   "fireworks-js": "2.10.8",
+  // The text reader for a scanned PDF (release 513; notes/scanned-pdfs.md).
+  // The wrapper asks for the engine at ^7.0.0; it is pinned here to the
+  // exact version the lock gave, as the data package is.
+  "tesseract.js": "7.0.0",
+  "tesseract.js-core": "7.0.0",
+  "@tesseract.js-data/eng": "1.0.0",
 };
 
 const work = mkdtempSync(join(tmpdir(), "gt-vendor-"));
@@ -79,4 +85,46 @@ await bundle("fireworks", LIBS["fireworks-js"], 'export { Fireworks } from "fire
   }
   licence("pdfjs-dist", out);
   console.log(`  pdfjs-${LIBS["pdfjs-dist"]}/pdf.min.mjs, pdf.worker.min.mjs`);
+}
+
+/* The text reader for a scanned PDF (release 513). Loaded only when a
+   person chooses a scanned PDF and presses Read the pages (engine/scan-read.js
+   names this folder; nothing else does). One flat folder, because the
+   engine's loader looks for its wasm beside the worker's own address.
+   Only what is served: the wrapper (ES module build), its worker, the
+   engine in the two builds a browser may need (with and without SIMD,
+   both the LSTM-only builds), and the English data at the smaller
+   quality (4.0.0_best_int). No source maps, docs or larger data. The
+   wrapper's defaults point at a CDN; engine/scan-read.js sets every path
+   to this folder. */
+{
+  const out = join(VENDOR, `tesseract-${LIBS["tesseract.js"]}`);
+  mkdirSync(out, { recursive: true });
+  const put = (from, to) => {
+    if (!existsSync(from)) throw new Error(`missing ${from}`);
+    copyFileSync(from, join(out, to));
+  };
+  const wrap = mod("tesseract.js");
+  const core = mod("tesseract.js-core");
+  put(join(wrap, "dist", "tesseract.esm.min.js"), "tesseract.esm.min.js");
+  put(join(wrap, "dist", "worker.min.js"), "worker.min.js");
+  for (const f of ["tesseract-core-simd-lstm.js", "tesseract-core-simd-lstm.wasm", "tesseract-core-lstm.js", "tesseract-core-lstm.wasm"]) put(join(core, f), f);
+  put(join(mod("@tesseract.js-data/eng"), "4.0.0_best_int", "eng.traineddata.gz"), "eng.traineddata.gz");
+  // Licences. No .md extension: Eleventy would build a Markdown file here into a page.
+  put(join(wrap, "LICENSE.md"), "LICENSE");
+  put(join(core, "LICENSE"), "LICENSE-core");
+  const bundled = ["tesseract.min.js.LICENSE.txt", "worker.min.js.LICENSE.txt"].map((f) => readFileSync(join(wrap, "dist", f), "utf8").trim());
+  writeFileSync(join(out, "NOTICES.txt"), [
+    `Text reader for a scanned PDF, as vendored by scripts/vendor-libs.mjs.`,
+    ``,
+    `tesseract.js ${LIBS["tesseract.js"]}: Apache-2.0 (LICENSE). The wrapper and its worker, tesseract.esm.min.js and worker.min.js, bundle these, each under its own licence: bmp-js (MIT), idb-keyval (Apache-2.0), is-url (MIT), regenerator-runtime (MIT), wasm-feature-detect (Apache-2.0), zlib.js (MIT), and the buffer and ieee754 modules (MIT and BSD-3-Clause). The notices their own builds carry:`,
+    ``,
+    ...bundled.flatMap((b) => [b, ``]),
+    `tesseract.js-core ${LIBS["tesseract.js-core"]}: Apache-2.0 (LICENSE-core). The engine, tesseract-core-simd-lstm and tesseract-core-lstm (each a loader and a WebAssembly file), is Tesseract (Apache-2.0) built with Leptonica (BSD-2-Clause), libjpeg (IJG licence), libpng (libpng licence), libtiff (libtiff licence), giflib (MIT), libwebp (BSD-3-Clause), zlib (zlib licence) and openlibm (MIT, ISC and BSD-2-Clause; its LGPL test files are not part of the build), with the loader written by Emscripten (MIT).`,
+    ``,
+    `@tesseract.js-data/eng ${LIBS["@tesseract.js-data/eng"]}: the package is MIT. eng.traineddata.gz is the English recognition data of Tesseract's "best" set in its integer form (4.0.0_best_int), Apache-2.0.`,
+    ``,
+  ].join("\n"));
+  const sizes = readdirSync(out).sort().map((f) => `${f} ${statSync(join(out, f)).size}`);
+  console.log(`  tesseract-${LIBS["tesseract.js"]}/ ${sizes.join(", ")}`);
 }

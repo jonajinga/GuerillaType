@@ -15,6 +15,7 @@
 
 import { countsAsRun } from "../run-counts.js";
 import { targetFor } from "./findings.js";
+import { runQ4 } from "../error-kinds.js";
 import { planCoaching } from "./plan.js";
 import * as W from "./words.js";
 
@@ -26,6 +27,8 @@ export const RUN_KEY_PRESSES = 5;
 /* The second half's rate against the first, and the mistakes in all. */
 export const RUN_LATE_RATIO = 1.5;
 export const RUN_LATE_MISTAKES = 4;
+/* This run's last quarter under its first by this share. */
+export const RUN_FADE = 0.1;
 export const RUN_ITEMS = 3;
 export const RUN_KEYS_NAMED = 3;
 
@@ -55,7 +58,7 @@ export function runCoaching(run, profile, { now, layout, unit = "wpm", runKeys =
     if (rows.length) {
       const top = rows[0];
       const w = W.runKey({ keys: rows.slice(0, RUN_KEYS_NAMED).map((r) => r.k), missed: Number(top.missed), presses: Number(top.n), k: top.k });
-      items.push({ id: "key", name: w.name, strong: w.strong, rest: w.rest, tip: w.tip, go: { label: w.go, href: at("drill=you-keys") } });
+      items.push({ id: "key", name: w.name, strong: w.strong, rest: w.rest, tip: w.tip, go: { label: w.go, href: at(`drill=you-keys&keys=${encodeURIComponent(rows.slice(0, RUN_KEYS_NAMED).map((r) => r.k).join(""))}`) } });
     }
   }
 
@@ -66,6 +69,12 @@ export function runCoaching(run, profile, { now, layout, unit = "wpm", runKeys =
       const w = W.runLate({ late: w2, total: w1 + w2 });
       items.push({ id: "late", name: w.name, strong: w.strong, rest: w.rest, tip: w.tip, go: { label: w.go, href: at("mode=time&duration=30&coach=late") } });
     }
+  }
+  /* The speed of each quarter, when this run holds it (release 498). */
+  const q4 = runQ4(run);
+  if (q4 && q4[0] > 0 && (q4[0] - q4[3]) / q4[0] >= RUN_FADE && Number(W.gapFig(q4[0], q4[3], unit)) >= 1) {
+    const w = W.runFade({ first: q4[0], last: q4[3], unit });
+    items.push({ id: "fade", name: w.name, strong: w.strong, rest: w.rest, tip: w.tip, go: { label: w.go, href: at("mode=time&duration=30&coach=fade") } });
   }
   return plan ? [...items.slice(0, RUN_ITEMS - 1), plan] : items.slice(0, RUN_ITEMS);
 }

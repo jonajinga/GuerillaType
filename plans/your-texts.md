@@ -152,10 +152,10 @@ A file too large to hold a text that fits (finding 27) is refused before it is r
 
 ### Send a text
 
-- **Copy a link** for a short text: the words ride after the # in the link, pressed small, and the site never receives them. The page computes whether a text fits and offers only what works.
-- **Save as a file** for any text: the same file Export makes.
-- **Opening a sent link** shows the title, the length and the first lines, with **Save to your texts** and **Type once**. Nothing is stored until one is pressed.
-- One line says what is true: "The site never receives the text. Anyone with the link or the file can read it."
+The owner decided (December 12, 2026) that a text is sent as a file only: the person saves it and passes it on themselves, so the site never stores a text for others and never serves one by link, and hosts nobody's copyrighted text. There is no "Copy a link" for a text.
+
+- **Send as a file**, in More on a text's page, for any text. A question first says what the file holds (title, words, chapters; not the place, the numbers, the notes or the folder), that the person passes it on, that the site keeps no copy for anyone else and has no link to a text, and that only a text they may share should be sent.
+- **Opening a sent file** on Add a text shows the title, the length and the first lines, with **Save to your texts** and **Type once**. Nothing is stored until one is pressed. Type once holds the words in the tab's session storage, for a text up to 20,000 characters, and keeps no replay and no word of it.
 - No text is ever kept by the site for others to fetch, so there is nothing to moderate.
 
 ### Accounts
@@ -221,6 +221,7 @@ Each has my recommendation and its reason. The first three shape everything afte
 10. **A teacher's own text in a class.** The class pages exist, and a passage set for a class is what teachers will ask for first. Recommended: not in this plan. Release 12's link does the job with nothing kept by the site; a set text inside a class would be free text the site holds for others, which is decision 9's line.
 11. **Adding a page from the web by its address.** The site would have to fetch the page itself, which means the address passes through the site. Recommended: no. Copying the page, or sharing it to the installed app (release 14), keeps the rule that nothing about a text reaches the site.
 12. **Scanned PDFs.** Reading them needs a text-recognition library of several megabytes, loaded only when a scan is added, served from the site, under a licence that is not GPL or AGPL. Recommended: yes, last, and only after the library's licence and size are checked in a note.
+    The note is `notes/scanned-pdfs.md` (December 13, 2026): the licences and sizes of the libraries looked at, and what it would cost a person. Nothing is added to the site by it.
 13. **Save as lesson.** Recommended: keep it as a switch on the text's page that lists the text under Lessons, but no longer the door to tracking, since every text will have its stats.
 
 ## What this plan leaves alone

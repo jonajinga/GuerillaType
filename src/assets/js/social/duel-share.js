@@ -14,7 +14,8 @@ import { htmlEscape } from "../util/dom.js";
 const speed = (wpm) => speedText(Number(wpm) || 0, speedUnit());
 const dayText = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric" });
 
-/* `d` is { code, endsAt, maker: { wpm } }; `box` takes the block, and
+/* `d` is { code, endsAt, maker: { wpm } } (a standing duel, release 477, has
+   no endsAt, and the block then says nothing of a closing day); `box` takes the block, and
    `verdict`, when there is one, is hidden. */
 export function openShare(d, box, verdict) {
   const url = duelUrl(d.code, location.origin);
@@ -23,7 +24,7 @@ export function openShare(d, box, verdict) {
   block.className = "duel-share";
   block.id = "tt-open-share";
   block.innerHTML = `<p class="duel-share__eyebrow">Your duel</p>
-    <p class="duel-share__until">Open until ${htmlEscape(dayText(d.endsAt))}</p>
+    ${d.endsAt ? `<p class="duel-share__until">Open until ${htmlEscape(dayText(d.endsAt))}</p>` : ""}
     <p class="duel-share__link" id="tt-open-link"></p>
     <p class="duel-share__actions"><button type="button" class="btn btn--primary" id="tt-open-share-btn">Share</button><button type="button" class="btn" id="tt-open-copy">Copy link</button></p>
     <p class="duel-share__status" id="tt-open-share-status" role="status"></p>`;

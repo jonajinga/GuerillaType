@@ -5,6 +5,113 @@
  * They follow check-missions.mjs (seed) and check-achievements.mjs
  * (section M). */
 export const SEEDS = {
+  /* A text of your own with a place and runs in it (release 487): the
+     text's page with its four numbers, Speed by chapter and a contents of
+     six chapters, one done, one part typed. Follows seedTexts
+     (scripts/lib/texts-pages.mjs) and check-text-page.mjs. */
+  text: {
+    arg: { id: "c_calm" },
+    run: async ({ id }) => {
+      const db = await import("/assets/js/engine/texts-db.js");
+      const m = await import("/assets/js/profiles.js");
+      const { addTextRun } = await import("/assets/js/engine/text-stats.js");
+      const chapters = Array.from({ length: 6 }, (_, c) => ({
+        title: `Chapter ${c + 1}: ${["The harbor", "A letter from home", "Rain on the road", "The long way round", "What the clerk said", "Home again"][c]}`,
+        paragraphs: Array.from({ length: 9 }, (_, i) => ({ id: `p${i}`, text: `Paragraph ${i} of chapter ${c} has a few plain words in it.` })),
+      }));
+      const rec = { id, title: "A Quiet Book", createdAt: new Date().toISOString(), bytes: 3000, words: 540, segCount: 54, chapCount: 6, meta: null, v: 2 };
+      await db.putText(id, chapters, rec);
+      localStorage.setItem("tt:custom-texts", JSON.stringify([rec]));
+      localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed"));
+      const at = "2026-12-10T09:00:00.000Z";
+      m.updateActive((x) => {
+        const typed = {};
+        for (let i = 0; i < 9; i++) typed[`0:p${i}`] = { wpm: 44, acc: 97, at };
+        for (let i = 0; i < 4; i++) typed[`1:p${i}`] = { wpm: 41, acc: 95, at };
+        x.bookProgress = { ...(x.bookProgress || {}), ["custom:" + id]: { typed, lastChapter: 1, lastPage: 0 } };
+        x.sessions = x.sessions || [];
+        for (const [ch, wpm] of [[0, 44], [0, 46], [1, 41]]) {
+          const entry = { id: `s_c${ch}_${wpm}`, at, mode: "book", wpm, raw: wpm + 2, acc: 96, chars: 400, correctChars: 390, errors: 6, ms: 100000, link: { v: 1, bookSlug: "custom:" + id, bookCh: ch } };
+          addTextRun(x, entry, { bookSlug: "custom:" + id, bookCh: ch });
+          x.sessions.unshift(entry);
+        }
+        return x;
+      });
+    },
+  },
+  /* A short text of two chapters, for Edit (release 8): Add a text
+     opened on it, so what is measured is the page's own words and
+     controls, not a book in the box. Follows seedTexts
+     (scripts/lib/texts-pages.mjs). */
+  edit: {
+    arg: { id: "c_calm" },
+    run: async ({ id }) => {
+      const db = await import("/assets/js/engine/texts-db.js");
+      const chapters = [
+        { title: "The harbor", paragraphs: ["The boats came in before the rain.", "Nobody on the quay said a word."].map((text, i) => ({ id: `p${i}`, text })) },
+        { title: "A letter from home", paragraphs: ["The letter was short and plain.", "It said the garden was doing well."].map((text, i) => ({ id: `p${i}`, text })) },
+      ];
+      const rec = { id, title: "A Quiet Book", createdAt: new Date().toISOString(), bytes: 140, words: 26, segCount: 4, chapCount: 2, meta: null, v: 2 };
+      await db.putText(id, chapters, rec);
+      localStorage.setItem("tt:custom-texts", JSON.stringify([rec]));
+      localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed"));
+    },
+  },
+  /* Five texts, two folders and one text typed (release 7, Find and
+     file): the list with every control drawn, the search field, the
+     order, the folder and Add, and a row with its folder under its
+     title. Follows seedTexts (scripts/lib/texts-pages.mjs). */
+  organized: {
+    arg: {},
+    run: async () => {
+      const db = await import("/assets/js/engine/texts-db.js");
+      const m = await import("/assets/js/profiles.js");
+      const names = ["A Quiet Book", "Notes for the autumn term", "Letters to a friend", "The garden year", "Poems to learn"];
+      const list = [];
+      for (const [i, title] of names.entries()) {
+        const id = "c_calm" + i;
+        const chapters = [{ title: "One", paragraphs: Array.from({ length: 6 }, (_, k) => ({ id: `p${k}`, text: `Paragraph ${k} has a few plain words in it.` })) }];
+        const rec = { id, title, createdAt: new Date(Date.now() - i * 86400000).toISOString(), bytes: 1800, words: 360, segCount: 6, chapCount: 1, meta: null, v: 2 };
+        if (i === 0) { rec.typedAt = new Date().toISOString(); }
+        if (i === 1) rec.folder = "School";
+        if (i === 4) rec.folder = "Poems";
+        await db.putText(id, chapters, rec);
+        list.push(rec);
+      }
+      localStorage.setItem("tt:custom-texts", JSON.stringify(list));
+      localStorage.setItem("tt:custom-folders", JSON.stringify(["School", "Poems"]));
+      localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed"));
+      const at = "2026-12-10T09:00:00.000Z";
+      m.updateActive((x) => {
+        const typed = {};
+        for (let i = 0; i < 3; i++) typed[`0:p${i}`] = { wpm: 44, acc: 97, at };
+        x.bookProgress = { ...(x.bookProgress || {}), ["custom:c_calm0"]: { typed, lastChapter: 0, lastPage: 0 } };
+        return x;
+      });
+    },
+  },
+  /* Two texts a person removed (release 488): Removed texts at
+     /texts/#removed, with each text's title, words, both dates and its two
+     buttons. The list is empty, so the page's link is what is measured
+     elsewhere with a text in it (texts-seeded has none removed). */
+  removed: {
+    arg: {},
+    run: async () => {
+      const db = await import("/assets/js/engine/texts-db.js");
+      const day = 24 * 3600 * 1000;
+      const list = [];
+      for (const [i, title] of ["A Quiet Book", "Notes for the autumn term"].entries()) {
+        const id = "c_calm" + i;
+        const chapters = [{ title: "One", paragraphs: Array.from({ length: 6 }, (_, k) => ({ id: `p${k}`, text: `Paragraph ${k} has a few plain words in it.` })) }];
+        const rec = { id, title, createdAt: new Date().toISOString(), bytes: 1800, words: 360, segCount: 6, chapCount: 1, meta: null, v: 2, removedAt: new Date(Date.now() - (i + 1) * 3 * day).toISOString(), removedFrom: i };
+        await db.putText(id, chapters, rec);
+        list.push(rec);
+      }
+      localStorage.setItem("tt:custom-texts", "[]");
+      localStorage.setItem("tt:custom-removed", JSON.stringify(list));
+      localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed"));
+    },
+  },
   missions: {
     arg: { todayRuns: 3 },
     run: async ({ todayRuns }) => {

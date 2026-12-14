@@ -158,6 +158,16 @@ eq(rep.total, 3, "the report counts three changes in that passage");
 eq(JSON.stringify(rep.changes.map((c) => [c.id, c.count])),
   JSON.stringify([["guillemets", 1], ["ellipsis", 1], ["strays", 1]]),
   "…and names them, so the import preview can say what it did");
+
+/* A * or a dagger used as a footnote mark is taken out like any stray mark, and the
+   line in the preview says what it covers, naming every glyph it removes (hard test,
+   December 12, 2026: the line used to leave out the dagger). */
+{
+  const f = ocrNoiseReport("The anchor holds the vessel.* The old kind had a stock.\u2020 Dew\u2021 is next.");
+  const row = f.changes.find((c) => c.id === "strays");
+  chk(f.total === 3 && row && row.count === 3 && /footnote marks/.test(row.label) && ["*", "\u2020", "\u2021"].every((g) => row.label.includes(g)),
+    "a footnote mark (*, a dagger, a double dagger) is counted under a line that names footnote marks and each glyph removed", row && row.label);
+}
 chk(rep.changes.every((c) => c.label && typeof c.label === "string" && c.label.length > 3),
   "…each with a label a person can read",
   JSON.stringify(rep.changes.map((c) => c.label)));
@@ -613,8 +623,15 @@ chk(/import\s*\{[^}]*\bcleanForDisplay\b[^}]*\}\s*from\s*"\.\.\/engine\/custom-t
 /* Since the resume spot (8 November 2026) the paragraphs are handed to
    resumeAt(), which starts a segment left part way at its spot; what
    it is handed is still the cleaned segment. */
-chk(/return\s+(?:resumeAt\(\s*spotKey\(\{[^)]*\}\)\s*,\s*)?textToParagraphs\(\s*(customText\.)?cleanForDisplay\(\s*segments\[idx\]\s*,\s*item\s*\)\s*\)/.test(boot),
-  "…and the custom segment it returns goes through it, with the saved record");
+/* Since release 486 a text is read one way, by its chapters, and the
+   segment reader that cleaned at every display is gone. A text with no
+   chapters of its own gets them at the move (engine/texts-move.js), and
+   the move tidies it first by this same rule, with the saved record. */
+const engineSrc = readFileSync(fileURLToPath(new URL("../src/assets/js/engine/custom-text.js", import.meta.url)), "utf8");
+const moveSrc = readFileSync(fileURLToPath(new URL("../src/assets/js/engine/texts-move.js", import.meta.url)), "utf8");
+chk(/const tidyOld = \(text, item\) => normalizeTypeable\(cleanForDisplay\(text, item\)\);\s*setTidy\(tidyOld\);/.test(engineSrc)
+  && /tidy\(x, item\)/.test(moveSrc),
+  "…and the move tidies a text with no chapters through it, with the saved record");
 /* Deliberately NOT in the shared helper: book mode uses
    textToParagraphs/normalizeTypeable too, nobody asked for OCR cleanup
    there, and the per-text off-switch cannot reach it. */
@@ -809,8 +826,8 @@ async function freshPage() {
     // Stops ensureSample() seeding Alice, so the newest index record is
     // always the one the case under test just saved.
     localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed"));
-    await new Promise((res) => {
-      const r = indexedDB.deleteDatabase("tt-custom");
+    for (const name of ["tt-custom", "tt-texts"]) await new Promise((res) => {
+      const r = indexedDB.deleteDatabase(name);
       r.onsuccess = r.onerror = r.onblocked = () => res();
     });
   });
@@ -880,14 +897,16 @@ async function storedTop(needles = []) {
     if (!segs) {
       segs = await new Promise((res) => {
         let req;
-        try { req = indexedDB.open("tt-custom"); } catch { res(null); return; }
+        /* Since release 486 the body is one copy, its chapters of
+           paragraphs, in the database "tt-texts" (engine/texts-db.js). */
+        try { req = indexedDB.open("tt-texts"); } catch { res(null); return; }
         req.onerror = req.onblocked = () => res(null);
         req.onsuccess = () => {
           try {
-            const g = req.result.transaction("segments", "readonly").objectStore("segments").get(rec.id);
-            g.onsuccess = () => res(g.result ? g.result.segments : null);
-            g.onerror = () => res(null);
-          } catch { res(null); }
+            const g = req.result.transaction("docs", "readonly").objectStore("docs").get(rec.id);
+            g.onsuccess = () => { const d = g.result; req.result.close(); res(d && Array.isArray(d.chapters) ? d.chapters.flatMap((c) => c.paragraphs.map((p) => p.text)) : null); };
+            g.onerror = () => { req.result.close(); res(null); };
+          } catch { try { req.result.close(); } catch {} res(null); }
         };
       });
     }
@@ -1294,7 +1313,7 @@ chk(st.hidden === false, "a paste whose ONLY noise is welded inside words still 
 chk(st.rows.some((r) => /inside words/.test(r) && /all\^r/.test(r)),
   "…and one of the rows on screen names the welded shape the user saw",
   JSON.stringify(st.rows));
-chk(!st.rows.some((r) => /^Stray scanner marks removed/.test(r)),
+chk(!st.rows.some((r) => /^Stray marks removed/.test(r)),
   "…and it is NOT filed under \"stray scanner marks\", which would describe the wrong thing",
   JSON.stringify(st.rows));
 eq(st.box, P["caret-in-word"],

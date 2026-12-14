@@ -602,6 +602,39 @@ export function drillRecipe(id) {
   return null;
 }
 
+/* A drill of named keys (the coach's "Drill ), D, and :"): every word
+   holds one of them, in turn. A letter comes in words that have it, a
+   capital at the start of a word, a bracket around a word, and any other
+   mark beside or between words. At most twelve keys, one character each;
+   "" when none can be typed this way. */
+const PAIR = { "(": "()", ")": "()", "[": "[]", "]": "[]", "{": "{}", "}": "{}", "<": "<>", ">": "<>" };
+export function keysDrillText(keys, words, n = 40, rng = Math.random) {
+  const ks = [...new Set(Array.from(String(keys || "")).filter((c) => !/\s/.test(c)))].slice(0, 12);
+  const plain = (words || []).map(String).filter((w) => LETTER.test(w));
+  const pool = plain.length ? plain : ["word", "key", "type", "line", "time", "home"];
+  const short = pool.filter((w) => w.length >= 2 && w.length <= 7);
+  const base = short.length ? short : pool;
+  if (!ks.length) return "";
+  const int = (a, b) => a + Math.floor(rng() * (b - a + 1));
+  const make = (k) => {
+    const lower = k.toLowerCase();
+    if (/\p{L}/u.test(k)) {
+      if (k !== lower) {
+        const starts = base.filter((w) => w[0] === lower);
+        const w = pick(starts.length ? starts : base, rng);
+        return starts.length ? k + w.slice(1) : k + w;
+      }
+      const has = base.filter((w) => w.includes(k));
+      return pick(has.length ? has : [k + pick(base, rng)], rng);
+    }
+    if (/\d/.test(k)) return pick([`${k}${int(0, 9)}`, `${int(1, 9)}${k}`, `${pick(base, rng)} ${k}`], rng);
+    const w = pick(base, rng), w2 = pick(base, rng);
+    if (PAIR[k]) return `${PAIR[k][0]}${w}${PAIR[k][1]}`;
+    return pick([`${w}${k}`, `${w}${k} ${w2}`, `${k}${w}`, `${w}${k}${w2}`], rng);
+  };
+  return Array.from({ length: n }, (_, i) => make(ks[i % ks.length])).join(" ");
+}
+
 /* The text of a generated drill: `ctx` { layout, words (its list), model
    (the adaptive model, for yours), rng, n }. */
 export function generatedDrillText(id, ctx = {}) {
@@ -651,6 +684,10 @@ export function generatedDrillText(id, ctx = {}) {
         const weak = (model.weakBigrams(10) || []).map((b) => (Array.isArray(b) ? b[0] : b && b.bg) || b).filter((b) => typeof b === "string");
         const pool = words.filter((w) => weak.some((b) => w.includes(b)));
         if (pool.length >= 12) return pickN(pool, n, rng).join(" ");
+      }
+      if (r.kind === "keys" && ctx.keys) {
+        const t = keysDrillText(ctx.keys, words, n, rng);
+        if (t) return t;
       }
       if (ctx.picker) return ctx.picker(n);
       return pickN(words.length ? words : ["the"], n, rng).join(" ");

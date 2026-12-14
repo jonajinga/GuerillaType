@@ -24,10 +24,16 @@ import type { Env } from "../env.js";
      shared by the account's devices: a text is the same on every device,
      and holding it once rather than once per device is what keeps an
      account small. This is the one object the server reads, because it
-     holds the caps the owner set: 100,000 characters a text and
-     1,000,000 an account (15 November 2026). A text past either stays on
-     its device; the browser marks it so (Your texts, "On this device
-     only"). u/<user>/t/<text>.json.gz
+     holds the caps the owner set: 2,000,000 characters a text and
+     20,000,000 an account (12 December 2026; 100,000 and 1,000,000 from
+     15 November). The manifest states them (routes.ts, `keep.caps`), so
+     a page uses the smaller of its own and these, and the old numbers
+     where the manifest states none. A text past either stays on its
+     device; the browser marks it so (Your texts, "On this device
+     only"). A removed text stays here for its 30 days like any other:
+     the browsers mark it removed in their own copies of the account's
+     things, and the words are one object either way.
+     u/<user>/t/<text>.json.gz
 
    - The keystroke replay of each personal best, per profile, under the
      profile's own prefix, so deleting the profile deletes them. The
@@ -39,13 +45,16 @@ import type { Env } from "../env.js";
    row that is written only if the account (and, for a replay, the
    profile) is still there; if it was not written, the bytes go. */
 
-export const TEXT_MAX_CHARS = 100_000;
-export const ACCOUNT_TEXT_CHARS = 1_000_000;
+export const TEXT_MAX_CHARS = 2_000_000;
+export const ACCOUNT_TEXT_CHARS = 20_000_000;
 /* Bounds no person reaches, so a script cannot fill the bucket or make
    the manifest long. */
 export const MAX_TEXTS = 500;
-const MAX_TEXT_BYTES = 1024 * 1024;            // as sent, compressed
-const MAX_TEXT_INFLATED = 2 * 1024 * 1024;     // as read
+/* A text of TEXT_MAX_CHARS characters, held twice in the body (its
+   segments and its chapters) and at most 3 bytes a character, is some
+   12 MB read; compressed it is a good deal under 4 MB. */
+export const MAX_TEXT_BYTES = 4 * 1024 * 1024;        // as sent, compressed
+export const MAX_TEXT_INFLATED = 12 * 1024 * 1024;    // as read
 const MAX_ACCOUNT_BLOB_BYTES = 4 * 1024 * 1024;
 const MAX_ACCOUNT_BLOBS = 20;
 export const MAX_REPLAY_BYTES = 256 * 1024;

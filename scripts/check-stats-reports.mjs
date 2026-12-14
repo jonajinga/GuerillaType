@@ -151,6 +151,10 @@ console.log("\n## E. By kind of typing");
   const names = { langs: { "en-1k": "en", "es-1k": "es" }, layouts: { qwerty: "QWERTY (US)" }, language: (c) => ({ en: "English", es: "Spanish" })[c] };
   const text = kindsReport({ sessions: S }, "30", "text", names, NOW);
   chk(text.runs === 8 && text.rows.map((r) => `${r.label}:${r.runs}`).join(" ") === "Word lists:4 Code:1 Quotes:1 Lessons:1 Books and stories:1", "by text: word lists, code apart, quotes, books; most runs first, then the faster; a flagged run left out", text.rows.map((r) => `${r.label}:${r.runs}`).join(" "));
+  /* A text of your own is read as a book, so its runs say mode "book"; the
+     text in the link files them under Your texts (release 487). */
+  const own = kindsReport({ sessions: [...S, { id: "s_own", at: S[0].at, mode: "book", wpm: 40, acc: 96, chars: 100, errors: 4, ms: 30000, layout: "qwerty", link: { v: 1, bookSlug: "custom:c_x" } }] }, "30", "text", names, NOW);
+  chk(own.rows.some((r) => r.label === "Your texts" && r.runs === 1) && own.rows.find((r) => r.label === "Books and stories").runs === 1, "by text: a run of one of your own texts is under Your texts, and a library book's stays under Books and stories", own.rows.map((r) => `${r.label}:${r.runs}`).join(" "));
   const mode = kindsReport({ sessions: S }, "30", "mode", names, NOW);
   chk(mode.rows.some((r) => r.label === "Dictation") && mode.rows.some((r) => r.label === "Endurance") && mode.rows.find((r) => r.label === "Time").runs === 3, "by mode, dictation and endurance by their own names", mode.rows.map((r) => `${r.label}:${r.runs}`).join(" "));
   const lang = kindsReport({ sessions: S }, "30", "language", names, NOW);

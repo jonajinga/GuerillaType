@@ -181,6 +181,9 @@ const TEXT_NAMES = Object.fromEntries(TEXT_KINDS);
 const fromList = (s) => WORD_LIST_MODES.has(s.mode);
 export function textKindOf(s) {
   const m = s.mode;
+  /* A text of your own is read as a book, so its runs say mode "book";
+     the text in the link says whose they are (release 487). */
+  if (s.link && typeof s.link.bookSlug === "string" && s.link.bookSlug.startsWith("custom:")) return "custom";
   if (fromList(s)) return /^code-/.test(s.lang || "") ? "code" : "lists";
   return ({
     quote: "quotes", book: "books", speech: "speeches", poem: "poems", parable: "parables", idiom: "idioms",

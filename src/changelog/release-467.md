@@ -1,5 +1,5 @@
 ---
-release: 473
+release: 467
 date: 2026-12-12
 order: 495
 title: "Clearer lines on Training and the Coach page"

@@ -5,7 +5,7 @@ import { limitUser, readJsonObject } from "./common.js";
 import { blockedEitherWay, prefsOf, putNotice } from "./inbox.js";
 import { forSale, priceOf, itemById } from "../../../../src/assets/js/engine/depot.js";
 import {
-  AUDIENCES, COOLDOWN_HOURS, COOLDOWN_MS, DEFAULT_AUDIENCE, HOLD_DAYS, HOLD_MS, IMPORT_DAY_COINS, IMPORT_START_COINS, LISTING_CAP, OFFER_CAP,
+  AUDIENCES, COOLDOWN_HOURS, COOLDOWN_MS, SELLBACK_MS, DEFAULT_AUDIENCE, HOLD_DAYS, HOLD_MS, IMPORT_DAY_COINS, IMPORT_START_COINS, LISTING_CAP, OFFER_CAP,
   cleanTerms, creditOf, importAllowance, importPlan, readyAt, sameTerms, sinceImport, tradable,
 } from "../../../../src/assets/js/engine/trading-post.js";
 import { priceOfKey, sellPriceOfKey, isSellableKey } from "../../../../src/assets/js/engine/quarters.js";
@@ -690,8 +690,8 @@ export async function sell(request: Request, env: Env, ctx: ExecutionContext): P
     if (price == null) throw new HttpError(409, "not_sellable", "Gear earned by a feat is never sold back.");
     const h = await holdingOf(env, user.id, id);
     if (!h) throw new HttpError(409, "not_held", "That item is no longer in your items.");
-    const cutoff = iso(nowMs - COOLDOWN_MS);
-    if (h.how === "trade" && h.got_at > cutoff) { const hrs = Math.max(1, Math.ceil((Date.parse(h.got_at) + COOLDOWN_MS - nowMs) / 3600000)); throw new HttpError(409, "cooldown", `Just received. It can be sold back in ${hrs} ${hrs === 1 ? "hour" : "hours"}.`); }
+    const cutoff = iso(nowMs - SELLBACK_MS);
+    if (h.how === "trade" && h.got_at > cutoff) { const hrs = Math.max(1, Math.ceil((Date.parse(h.got_at) + SELLBACK_MS - nowMs) / 3600000)); throw new HttpError(409, "cooldown", `Just received. It can be sold back in ${hrs} ${hrs === 1 ? "hour" : "hours"}.`); }
     const busy = await env.DB.prepare(`SELECT
         (SELECT COUNT(*) FROM trade_listings WHERE user_id = ?1 AND item = ?2 AND closed_at IS NULL) AS listed,
         (SELECT COUNT(*) FROM trade_offers WHERE from_id = ?1 AND give_item = ?2 AND state IN ('open', 'countered')) AS offered`).bind(user.id, id).first<{ listed: number; offered: number }>();

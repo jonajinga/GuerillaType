@@ -20,7 +20,7 @@
 
      GET /duels/record                 { rows: [{ handle, pic, mine, theirs, ties, lastAt }], daily?: { typed, won } }
      GET /duels/record/:handle         { handle, mine, theirs, ties, results: [{ mine, theirs, kind, at }] }
-     GET /duels/waiting                { duels: [{ id, with, pic, words, round?, best?, rematch?, handicap?, endsAt }] }
+     GET /duels/waiting                { duels: [{ id, with, pic, words, quote?, round?, best?, rematch?, handicap?, endsAt }] }
      GET and PUT /duels/recording      { on }: Keep my duel record
 
    The rows go with either account (ON DELETE CASCADE).
@@ -39,7 +39,7 @@ import { picturesFor } from "./pictures.js";
 import { areFriends } from "./inbox.js";
 import { sharedOpenDuel } from "./duels.js";
 import { ensureSeries } from "./duel-series.js";
-import { boardSpec } from "../../../../src/assets/js/engine/ranked.js";
+import { boardSpec, isQuoteBoard } from "../../../../src/assets/js/engine/ranked.js";
 import type { Env } from "../env.js";
 
 export const KEEP_RESULTS = 10;
@@ -255,6 +255,8 @@ export async function waiting(request: Request, env: Env, ctx: ExecutionContext)
       return {
         id: x.id, with: x.handle, pic: pics.get(x.handle) ?? null,
         ...(words ? { words } : {}),
+        /* A duel on a quote's own board (release 476, D9) is named a quote. */
+        ...(isQuoteBoard(x.board) ? { quote: true } : {}),
         ...(x.series_id ? { round: x.round, best: 3 } : {}),
         ...(note.rematch ? { rematch: true } : {}),
         ...(x.handicap ? { handicap: true } : {}),

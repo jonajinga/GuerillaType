@@ -704,3 +704,78 @@ describe("the run just typed is the open duel (D5, migration 0090)", () => {
     expect((await call("POST", `/duels/open/${p.body.code}/run`, { h: c.h, body: { log: logOf(words, 5) } })).status).toBe(200);
   });
 });
+
+describe("a quote with a board of its own is an open duel (release 476, D9)", () => {
+  const QUOTE = "q-anthony-failure";
+  const make = (who: { h: Record<string, string> }, body: unknown) => call("POST", "/duels/open", { h: who.h, body });
+  const quoteLog = (seed = 7) => pack(typeRun(rankedText(QUOTE, 0), QUOTE, { seed }));
+
+  it("is made already typed from the run just typed, with only the board naming the quote", async () => {
+    const a = await signIn(), b = await signIn();
+    const made = await make(a, { board: QUOTE, log: quoteLog() });
+    expect(made.status).toBe(200);
+    expect(made.body).toMatchObject({ made: true, board: QUOTE, seed: 0 });
+    expect(made.body.text).toBeUndefined();
+    const row = await env.DB.prepare("SELECT maker_wpm, maker_at, words FROM open_duels WHERE code = ?").bind(made.body.code).first<any>();
+    expect(row.maker_wpm).toBeGreaterThan(0);
+    expect(row.maker_at).toBeTruthy();
+    expect(row.words).toBeNull();
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM open_duel_logs WHERE code = ?").bind(made.body.code).first<any>()).n).toBe(1);
+    /* A taker replays the same frozen quote, and the list and the preview name a quote. */
+    const seen = (await call("GET", `/duels/open/${made.body.code}`, { h: b.h })).body;
+    expect([seen.board, seen.text]).toEqual([QUOTE, undefined]);
+    const listed = (await call("GET", "/duels/open", { h: b.h })).body.duels.find((x: any) => x.code === made.body.code);
+    expect(listed).toMatchObject({ quote: true, words: rankedText(QUOTE, 0).split(" ").length });
+    expect((await call("GET", `/duels/open/${made.body.code}/preview`)).body).toMatchObject({ quote: true });
+    const took = await call("POST", `/duels/open/${made.body.code}/run`, { h: b.h, body: { log: quoteLog(3) } });
+    expect(took.status).toBe(200);
+    expect(took.body.me.wpm).toBeGreaterThan(0);
+    /* A run of another text is refused. */
+    const wrong = await call("POST", `/duels/open/${made.body.code}/run`, { h: (await signIn()).h, body: { log: pack(typeRun(rankedText("words-10", 0), "words-10", { seed: 3 })) } });
+    expect(wrong.status).toBe(422);
+  });
+
+  it("is made without a run, and its maker types the quote afterward", async () => {
+    const a = await signIn();
+    const made = await make(a, { board: QUOTE });
+    expect(made.status).toBe(200);
+    expect(made.body.board).toBe(QUOTE);
+    expect(made.body.made).toBeUndefined();
+    const sent = await call("POST", `/duels/open/${made.body.code}/run`, { h: a.h, body: { log: quoteLog() } });
+    expect(sent.status).toBe(200);
+    expect(sent.body.maker.wpm).toBeGreaterThan(0);
+  });
+
+  it("refuses a board that is not a quote's, a log with no quote board, and a forged run", async () => {
+    const a = await signIn();
+    for (const board of ["q-no-such-quote", "daily", "weekly", "year", "time-60", "words-200", "q-"]) {
+      expect([board, (await make(a, { board })).body.error]).toEqual([board, "bad_board"]);
+    }
+    expect((await make(a, { log: quoteLog() })).body.error).toBe("bad_words");
+    expect((await make(a, { board: "words-25", log: quoteLog() })).body.error).toBe("bad_words");
+    const forged = await make(a, { board: QUOTE, log: pack(typeRun(rankedText(QUOTE, 0).slice(0, 12), QUOTE, { seed: 7 })) });
+    expect([forged.status, forged.body.error]).toEqual([422, "refused"]);
+    expect((await make(a, { board: QUOTE, log: "!" })).body.error).toBe("bad_log");
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM open_duels WHERE maker_id = ?").bind(a.u.id).first<any>()).n).toBe(0);
+  });
+
+  it("is passed on, and its rematch stays on the same quote", async () => {
+    const a = await signIn(), b = await signIn();
+    const d = (await make(a, { board: QUOTE, log: quoteLog() })).body;
+    expect((await call("POST", `/duels/open/${d.code}/run`, { h: b.h, body: { log: quoteLog(3) } })).status).toBe(200);
+    const p = await call("POST", `/duels/open/${d.code}/pass`, { h: b.h });
+    expect(p.status).toBe(200);
+    expect(p.body.board).toBe(QUOTE);
+    const row = await env.DB.prepare("SELECT board, words, maker_wpm FROM open_duels WHERE code = ?").bind(p.body.code).first<any>();
+    expect([row.board, row.words]).toEqual([QUOTE, null]);
+    expect(row.maker_wpm).toBeGreaterThan(0);
+    const c = await signIn();
+    expect((await call("POST", `/duels/open/${p.body.code}/run`, { h: c.h, body: { log: quoteLog(5) } })).status).toBe(200);
+    /* A rematch of the two who shared it asks for a duel on the same quote. */
+    const re = await call("POST", `/duels/open/${d.code}/rematch`, { h: a.h, body: { with: b.u.handle } });
+    expect(re.status).toBe(200);
+    expect(re.body.board).toBe(QUOTE);
+    const waiting = (await call("GET", "/duels/waiting", { h: b.h })).body.duels.find((x: any) => x.id === re.body.id);
+    expect(waiting).toMatchObject({ quote: true });
+  });
+});

@@ -46,6 +46,7 @@ import { myLedger, buyItem, recordBought, myWorn } from "../social/my-outfit.js"
 import { mountItemSheet, sellBackWhereKept } from "../social/item-sheet.js";
 import { parsePicture } from "../og/picture.js";
 import { loadDepotItems, itemArtLoaded, outfitSvgLoaded } from "../og/outfit-lazy.js";
+import { hasPortrait, portraitSvg } from "../util/shop-portrait.js";
 import { flagSrc } from "../og/flags.js";
 import { byName, flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
@@ -119,7 +120,8 @@ function wearer() {
   return pic && pic.kind === "mark" ? { who: pic.who, face: pic.face, band: pic.band } : { who: "gorilla", face: "original", band: "own" };
 }
 const drawWorn = async (worn, o = {}) => { await loadDepotItems(worn); return outfitSvgLoaded({ ...wearer(), cut: "head", worn, ...o }); };
-const drawItem = async (id, o = {}) => { await loadDepotItems([id]); return itemArtLoaded(id, { ...wearer(), cut: "head", tight: true, ...o }); };
+/* A thing with a portrait is shown alone, as the thing it is (plans/shop-items.md); the picture beside the shelves shows it worn. */
+const drawItem = async (id, o = {}) => { if (hasPortrait(id)) return portraitSvg(id, o.size || 112); await loadDepotItems([id]); return itemArtLoaded(id, { ...wearer(), cut: "head", tight: true, ...o }); };
 
 /* ---- Open and closed (B7) ----
    Every section starts closed; one you open or close stays so in this
@@ -360,10 +362,12 @@ async function fillSection(d) {
   if (d.dataset.slot.startsWith("k-")) { if (keyboards) await keyboards.fill(d); arrowsFor(d); return; }
   const spans = [...d.querySelectorAll("[data-art]")].filter((s) => !s.closest("[hidden]"));
   const w = JSON.stringify(wearer());
-  const ids = [...new Set(spans.map((s) => s.dataset.art))];
+  const ids = [...new Set(spans.map((s) => s.dataset.art))].filter((id) => !hasPortrait(id));
   try { await loadDepotItems(ids); } catch { /* a drawing that fails to load stays empty */ }
   for (const s of spans) {
     const id = s.dataset.art, k = `${w}|${id}`;
+    /* A portrait is drawn once for each place it stands, so no two on a page share an id. */
+    if (hasPortrait(id)) { if (!s.querySelector("svg.shop-art")) { const svg = await portraitSvg(id, 112); if (s.isConnected && svg) s.innerHTML = svg; } continue; }
     if (!drawn.has(k)) drawn.set(k, itemArtLoaded(id, { ...wearer(), cut: "head", size: 112, seed: `dp${id}`, tight: true }));
     if (s.isConnected) s.innerHTML = drawn.get(k);
   }

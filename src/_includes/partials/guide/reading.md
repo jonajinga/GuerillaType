@@ -18,7 +18,7 @@ More holds:
 - A list of chapters, for a text that has them. A Wikipedia article's chapters are its sections, and a long song has parts.
 - [Highlights and notes](/guide/highlights-and-notes/) and **Zen**.
 - For a quote, an idiom, a poem, or a parable: **Save to my texts**, **Share**, **Favorite** with its five stars, and **Add to collection**.
-- **Take the typed mark off** and **Take the read mark off**, when a mark is on.
+- For a quote, an idiom, a poem, or a parable: **Take the typed mark off** and **Take the read mark off**, when a mark is on. A book has its marks taken off in its details.
 
 ### Reading a paragraph at a time
 

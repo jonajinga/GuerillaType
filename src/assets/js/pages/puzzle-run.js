@@ -663,7 +663,10 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
       const pairs = o.kind === "numbers";
       for (const t of r.reveal || []) {
         const m = pairs ? /^(.+?): (.+)$/.exec(t) : null;
-        lines.push(m ? `<span class="results__pair"><b class="results__pair-k">${esc(m[1])}:</b> <span class="results__pair-v">${esc(m[2])}</span></span>` : esc(t));
+        /* Fill in the blank: the missing word in bold, the line's words unchanged. */
+        const blank = o.kind === "blank" ? /^(The missing word: )(.+)(\.)$/.exec(t) : null;
+        lines.push(m ? `<span class="results__pair"><b class="results__pair-k">${esc(m[1])}:</b> <span class="results__pair-v">${esc(m[2])}</span></span>`
+          : blank ? `${esc(blank[1])}<b class="results__fig">${esc(blank[2])}</b>${esc(blank[3])}` : esc(t));
       }
       if (o.shown) lines.push(esc(`${o.shown} ${o.shown === 1 ? "word was" : "words were"} shown to you, so this run sets no best.`));
       if (o.best) lines.push(bestChipHtml(o.prevBest ? `A new best for ${k.nouns}: ${speed(o.best.wpm)}, past ${speed(o.prevBest.wpm)}.` : `Your first best for ${k.nouns}: ${speed(o.best.wpm)}.`));

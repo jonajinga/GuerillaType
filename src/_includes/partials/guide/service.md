@@ -16,7 +16,7 @@ Stats, under Progress, shows your service points this week, last week and all ti
 
 ### The Service board
 
-Signed in, each run's points and time also go to the account service, which checks them and puts you on the [Service board](/leaderboards/service/): this week, last week and all time, with each typist's service points and time typed. The board earns no coins. Trades credits a milestone only when the account service counted that week's points itself. Post my runs to the boards off keeps you off the board, and Remove my entries takes your points off it.{% endif %}
+Signed in, each run's points and time also go to the account service, which checks them and puts you on the [Service board](/leaderboards/service/): this week, last week and all time, with each typist's service points and time typed. The board earns no coins. Once the account service keeps your coins, it credits a milestone only when it counted that week's points itself. Post my runs to the boards off keeps you off the board, and Remove my entries takes your points off it.{% endif %}
 
 ### How time typed is measured
 

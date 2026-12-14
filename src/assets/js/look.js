@@ -38,9 +38,21 @@ let lineChars = 0, shownAdv = 0.6, chosenAdv = 0.6, letterSp = 0;
    list's script is not (`keep` false). */
 const LOOK_KEY = "tt:look";
 const mem = { p: {}, a: {}, f: "" };
+/* A variable is written on <html> only when the page would change: the
+   default font and its advance are the stylesheet's own (tokens.css),
+   and writing the same value again restyles every element of the page,
+   a quarter of a second and more on a phone on the Library's long
+   lists (December 13, 2026). */
+const norm = (v) => String(v).trim().replace(/\s+/g, " ").replace(/(^|[\s,(])\.(\d)/g, "$10.$2");
+function putProp(name, value) {
+  const cur = root.style.getPropertyValue(name);
+  if (cur === value) return;
+  if (!cur && norm(getComputedStyle(root).getPropertyValue(name)) === norm(value)) return;
+  root.style.setProperty(name, value);
+}
 function setProp(name, value, keep = true) {
   if (value == null || value === "") root.style.removeProperty(name);
-  else root.style.setProperty(name, value);
+  else putProp(name, value);
   if (!keep) return;
   if (value == null || value === "") delete mem.p[name];
   else mem.p[name] = value;
@@ -123,7 +135,7 @@ function setFallbackFaces(css, keep) {
    letter spacing (Text layout), which widens every cell by as much. */
 const cell = (adv) => Math.round((adv + letterSp) * 10000) / 10000;
 function syncAdvance() {
-  root.style.setProperty("--typing-advance", cell(shownAdv) + "em");
+  putProp("--typing-advance", cell(shownAdv) + "em");
   mem.p["--typing-advance"] = cell(chosenAdv) + "em";
   setLineWidth();
 }

@@ -61,7 +61,8 @@
         share picture's model, its words, and that only its own strings
         are drawn.
      P. Browser: the week's rings (seven, named, one stop for the Tab
-        key, 44 px each, filled by what is typed); a past day's address
+        key, 44 px each, filled by what is typed, under the heading and
+        above the picks at 390 and 1440 px); a past day's address
         shows that day's date, set and marks, and a day not yet come
         shows today; Share today opens the sheet with the picture; on a
         wide screen the next pick's opening lines stand beside the
@@ -73,7 +74,19 @@
         group is in the build with accounts only; the duel is peeked at
         and never asked for; the service's peek says how a typed duel
         ended and whether there is nobody to race. With a build in
-        _site: the group is there with accounts and nowhere without. */
+        _site: the group is there with accounts and nowhere without.
+
+   Themed days (T6): an author's day.
+     R. Node: a day with no theme is dealt exactly as with no themes at
+        all; on a themed day every pick the theme names is by its
+        author, by the text's own record, three or more slots of
+        different kinds, and the date makes the day; the line and its
+        tooltip are made from the data; each themed day's quote is in
+        the table Today's quote reads.
+     S. Browser: a themed day shows its line under the date, one line at
+        390 px, with the picks named in its tooltip; an ordinary day
+        keeps the line's room; on a themed day Practice's Today's quote
+        is the author's quote. */
 
 import fs from "node:fs";
 import path from "node:path";
@@ -101,7 +114,7 @@ import { countWords, typeMinutes, typeTime } from "../src/assets/js/util/time-te
 import { monthFile, pickOf, dateLine, shownDay, dayHref, weekDays, ringName } from "../src/assets/js/today.js";
 import { duelState } from "../src/assets/js/today/everyone.js";
 import { todayModel, pictureAlt, drawToday, TITLE as PICTURE_TITLE, LEGEND as PICTURE_LEGEND } from "../src/assets/js/share/today-picture.js";
-import { SLOTS, KINDS, DEALT, EPOCH, SET_SIZE, SET_SENTENCE, REASON_MAX, dayKey, dayNumber, dayIndex, parseDay } from "../src/assets/js/today/set.js";
+import { SLOTS, KINDS, DEALT, EPOCH, SET_SIZE, SET_SENTENCE, REASON_MAX, THEME_MIN, themeLine, themeTip, slotsPhrase, dayKey, dayNumber, dayIndex, parseDay } from "../src/assets/js/today/set.js";
 import { quoteOfDay, localDayNumber, QUOTE_SHARDS } from "../src/assets/js/engine/quotes.js";
 import { KEEP_DAYS, parsePick, pickParam, withPick, marksOf, countOf, countText, countSpoken, nextSlot, markPick } from "../src/assets/js/today/marks.js";
 
@@ -117,8 +130,10 @@ const read = (f) => fs.readFileSync(path.resolve(f), "utf8");
 const CAP = picks.maxWords;
 /* Every day of the built months, with its date. */
 const days = [];
-for (const m of picks) m.days.forEach((d, i) => days.push({ key: `${m.month}-${String(i + 1).padStart(2, "0")}`, p: d.p }));
-const all = days.flatMap((d) => d.p.map((p) => ({ ...p, day: d.key })));
+for (const m of picks) m.days.forEach((d, i) => days.push({ key: `${m.month}-${String(i + 1).padStart(2, "0")}`, p: d.p, theme: d.theme || null }));
+/* `themed` marks a pick an author's day gave its slot (T6): it is not
+   dealt, so the deal's rules below pass it over. */
+const all = days.flatMap((d) => d.p.map((p) => ({ ...p, day: d.key, themed: !!(d.theme && d.theme.slots.includes(p.s)) })));
 
 console.log("## A. The table of the set");
 {
@@ -242,16 +257,20 @@ const given = new Map();
   }
   const byDate = (p) => /^(Given|Born|Died) on this day in \d+$/.test(p.why);
   /* A slot turns through its kinds by the day. */
-  const turn = all.filter((p) => { const slot = SLOTS.find((s) => s.id === p.s); return !byDate(p) && p.k !== slot.kinds[dayIndex(p.day) % slot.kinds.length]; });
-  chk(turn.length === 0, "a slot not taken by the date turns through its kinds by the day", turn.slice(0, 3).map((p) => `${p.day} ${p.s} ${p.k}`).join(" | "));
+  const turn = all.filter((p) => { const slot = SLOTS.find((s) => s.id === p.s); return !byDate(p) && !p.themed && p.k !== slot.kinds[dayIndex(p.day) % slot.kinds.length]; });
+  chk(turn.length === 0, "a slot not taken by the date or by an author's day turns through its kinds by the day", turn.slice(0, 3).map((p) => `${p.day} ${p.s} ${p.k}`).join(" | "));
   const week = days.slice(0, 7).flatMap((d) => d.p.map((p) => p.k));
   chk(new Set(week).size >= 14, `a week draws on at least 14 of the ${todaySet.libraryKinds} kinds`, [...new Set(week)].join());
   /* Nothing twice until its kind has been all used: among the picks
      dealt (not brought by the date), the first `size` of a kind are all
-     different. The quote is not dealt, so it is not counted here. */
+     different. The quote is not dealt, so it is not counted here. On an
+     author's day (T6) a slot is dealt and then given to the author, so
+     the text dealt there has had its turn: the order is read from the
+     deal with no themes, which section R proves is the same deal. */
+  const dealtPlain = picks.unthemed().flatMap((m) => m.days).flatMap((d) => d.p);
   const twice = [];
   for (const kind of Object.keys(picks.sizes)) {
-    const run = all.filter((p) => p.k === kind && !byDate(p)).map((p) => p.id);
+    const run = dealtPlain.filter((p) => p.k === kind && !byDate(p)).map((p) => p.id);
     const firstRound = run.slice(0, picks.sizes[kind]);
     if (new Set(firstRound).size !== firstRound.length) twice.push(kind);
   }
@@ -279,8 +298,8 @@ const given = new Map();
 console.log("\n## E. One quote for the day");
 {
   const shards = quoteShards.map((s) => Object.values(s.items));
-  const wrong = days.filter((d) => { const q = quoteOfDay(dayNumber(d.key), (n) => shards[n]); return !q || d.p[1].id !== q.id || d.p[1].k !== "quote"; });
-  chk(wrong.length === 0, "the set's quote is Today's quote, by the practice page's own rule, for every day", wrong.slice(0, 3).map((d) => d.key).join());
+  const wrong = days.filter((d) => { const q = quoteOfDay(dayNumber(d.key), (n) => shards[n], picks.themeQuotes); return !q || d.p[1].id !== q.id || d.p[1].k !== "quote"; });
+  chk(wrong.length === 0, "the set's quote is Today's quote, by the practice page's own rule, for every day, an author's day among them", wrong.slice(0, 3).map((d) => d.key).join());
   chk(quoteShards.length === QUOTE_SHARDS && localDayNumber(new Date(2026, 11, 12, 23, 59)) === dayNumber("2026-12-12") && localDayNumber(new Date(2026, 11, 13, 0, 0)) === dayNumber("2026-12-13"), "its day is the reader's own date, and changes at the reader's midnight");
   const early = read("src/_includes/partials/practice/early-data.njk"), shell = read("src/_includes/partials/practice/typing-shell.njk");
   const local = "Math.round(Date.UTC(dn.getFullYear(), dn.getMonth(), dn.getDate()) / 86400000) ^ 0x9e3779b9";
@@ -362,6 +381,37 @@ console.log("\n## Q. With everyone");
     const built = fs.readFileSync(path.join(SITE, "today/index.html"), "utf8"), on = /<meta\b[^>]*name=["']?gt-api/.test(built);
     chk(on ? built.includes("With everyone") && built.includes("today-duel") && built.includes("compete-values.js") : !built.includes("With everyone") && !built.includes("today-duel") && !built.includes("today-hardest") && !built.includes("compete-values.js"), on ? "the build with accounts has the group" : "the build without accounts has no such group, no row of it, and no script for it");
   }
+}
+
+console.log("\n## R. Themed days: an author's day (T6)");
+{
+  const plain = [];
+  for (const m of picks.unthemed()) m.days.forEach((d) => plain.push(d));
+  const themed = days.filter((d) => d.theme);
+  const same = days.filter((d, i) => !d.theme && JSON.stringify({ p: d.p }) !== JSON.stringify(plain[i]));
+  chk(plain.length === days.length && plain.every((d) => !d.theme) && same.length === 0, `a day with no theme is dealt exactly as it is with no themes at all (${days.length - themed.length} days)`, same.slice(0, 3).map((d) => d.key).join());
+  const other = themed.filter((d) => { const i = days.indexOf(d); return d.p.some((p, j) => !d.theme.slots.includes(p.s) && JSON.stringify(p) !== JSON.stringify(plain[i].p[j])); });
+  chk(other.length === 0, "on a themed day the slots the author does not fill are dealt as on any day", other.slice(0, 3).map((d) => d.key).join());
+  /* Who a text is by, from its own record. */
+  const by = (p) => { const x = SRC[p.k].get(p.id); return !x ? null : p.k === "quote" || p.k === "poem" || p.k === "book" || p.k === "story" || p.k === "speech" ? x.author : p.k === "song" || p.k === "letter" || p.k === "selftalk" ? x.writer : null; };
+  const notTheirs = themed.filter((d) => d.p.some((p) => d.theme.slots.includes(p.s) && by(p) !== d.theme.who));
+  chk(themed.length >= 40 && notTheirs.length === 0, `on a themed day every pick the theme names is by its author, by the text's own record (${themed.length} days)`, notTheirs.slice(0, 3).map((d) => `${d.key} ${d.theme.who}`).join(" | "));
+  const few = themed.filter((d) => d.theme.slots.length < THEME_MIN || new Set(d.p.filter((p) => d.theme.slots.includes(p.s)).map((p) => p.k)).size < THEME_MIN || d.theme.slots.join() !== DEALT.map((x) => x.id).filter((id) => d.theme.slots.includes(id)).join());
+  chk(THEME_MIN === 3 && few.length === 0, "a theme is three or more of the five Library slots, each of a different kind, in the page's order", few.slice(0, 3).map((d) => d.key).join());
+  const missed = days.filter((d) => !d.theme && d.p.filter((p) => /^(Given|Born|Died) on this day in \d+$/.test(p.why)).some((p) => { const who = by(p); return who && d.p.filter((x) => by(x) === who).length >= THEME_MIN; }));
+  const noDate = themed.filter((d) => !d.p.some((p) => d.theme.slots.includes(p.s) && /^(Given|Born|Died) on this day in \d+$/.test(p.why)));
+  chk(noDate.length === 0 && missed.length === 0, "the date makes the day: one of the author's picks was given on the date, or the author was born or died on it", noDate.concat(missed).slice(0, 3).map((d) => d.key).join());
+  const badLine = themed.filter((d) => d.theme.line !== themeLine(d.theme.who) || d.theme.tip !== themeTip(d.theme.who, d.theme.slots) || d.theme.line.length > 44 || /[–—]/.test(d.theme.line + d.theme.tip) || /\b(spring|summer|autumn|fall|winter|season)\b/i.test(d.theme.line + d.theme.tip));
+  chk(themeLine("Abraham Lincoln") === "A day of Abraham Lincoln" && themeTip("Abraham Lincoln", ["passage", "prose", "speech"]) === "The quote, the prose, and the speech are by Abraham Lincoln." && slotsPhrase(["passage", "verse"]) === "the quote and the verse" && badLine.length === 0, "the line says whose day it is and its tooltip names the picks, both made from the data, with no dash and no season", badLine.slice(0, 3).map((d) => `${d.key}: ${d.theme.line}`).join(" | "));
+  console.log(`       (${[...new Set(themed.map((d) => d.theme.who))].length} authors; the longest line is ${Math.max(...themed.map((d) => d.theme.line.length))} characters)`);
+  const quoteDays = themed.filter((d) => d.theme.slots.includes("passage"));
+  const tq = picks.themeQuotes;
+  const badQ = quoteDays.filter((d) => { const t = tq[dayNumber(d.key)]; return !t || t[1] !== d.p[1].id || !quoteShards[t[0]] || !quoteShards[t[0]].items[t[1]]; });
+  chk(quoteDays.length > 0 && Object.keys(tq).length === quoteDays.length && badQ.length === 0, `each themed day's quote is in the table Today's quote reads, by its file and its id (${quoteDays.length})`, badQ.slice(0, 3).map((d) => d.key).join());
+  const near = todaySet.themeQuotes, today = localDayNumber(new Date());
+  chk(Object.keys(near).every((k) => JSON.stringify(near[k]) === JSON.stringify(tq[k]) && Number(k) >= today - 2 && Number(k) <= today + 120) && Object.keys(tq).filter((k) => Number(k) >= today - 2 && Number(k) <= today + 120).every((k) => near[k]), `the practice page carries the themed days near the build, and no others (${Object.keys(near).length})`);
+  const early = read("src/_includes/partials/practice/early-data.njk"), shell = read("src/_includes/partials/practice/typing-shell.njk"), engine = read("src/assets/js/engine/quotes.js");
+  chk(early.includes("window.__gtDayQuotes = {{ todaySet.themeQuotes | dump | safe }}") && shell.includes("(window.__gtDayQuotes || {})[") && shell.includes("(tq && byId(all, tq[1]))") && engine.includes("window.__gtDayQuotes"), "the first paint's hand copies and the engine read that table for Today's quote");
 }
 
 console.log("\n## G. The built files");
@@ -547,13 +597,14 @@ if (B) {
     const week = await q.evaluate(() => { const box = document.getElementById("today-week"); return {
       shown: !box.hidden, role: box.getAttribute("role"), name: box.getAttribute("aria-label"), grid: box.hasAttribute("data-calm-grid"),
       days: [...box.querySelectorAll("a")].map((a) => ({ day: a.dataset.day, href: a.getAttribute("href"), name: a.getAttribute("aria-label"), count: a.dataset.count, tab: a.tabIndex, current: a.getAttribute("aria-current"), w: Math.round(a.getBoundingClientRect().width), h: Math.round(a.getBoundingClientRect().height), dash: a.querySelector(".today-week__fill").getAttribute("stroke-dasharray") })),
-      below: box.getBoundingClientRect().top >= document.querySelector("#today .glist").getBoundingClientRect().bottom, wide: box.getBoundingClientRect().right <= document.documentElement.clientWidth,
+      /* Under the heading (the date, and the author's-day line), above the button and the picks. */
+      below: box.getBoundingClientRect().top >= document.getElementById("today-theme").getBoundingClientRect().bottom - 1 && box.getBoundingClientRect().bottom <= document.querySelector(".today-page__start").getBoundingClientRect().top + 1 && box.getBoundingClientRect().bottom <= document.querySelector("#today .glist").getBoundingClientRect().top, wide: box.getBoundingClientRect().right <= document.documentElement.clientWidth,
     }; });
     const nowD = new Date(), wantDays = weekDays(nowD).filter((d) => dayNumber(d) >= dayNumber(EPOCH));
     chk(week.shown && week.role === "group" && week.name === "The last seven days" && week.grid && week.days.map((d) => d.day).join() === wantDays.join() && week.days.length === 7, "the week: seven rings in one named group, oldest first, ending today", JSON.stringify(week).slice(0, 400));
     const last = week.days[week.days.length - 1];
     chk(last.current === "date" && last.href === "/today/" && last.count === "6" && last.name === ringName(day, 6) && week.days.slice(0, -1).every((d) => d.count === "0" && d.href === `/today/?day=${d.day}` && d.name === ringName(d.day, 0) && d.current === null) && parseFloat(last.dash) > 80 && parseFloat(week.days[0].dash) === 0, "each ring is named by its date and count, opens its day, and is filled by what was typed; today's is marked", JSON.stringify([last, week.days[0]]));
-    chk(week.days.filter((d) => d.tab === 0).length === 1 && last.tab === 0 && week.days.every((d) => d.w >= 44 && d.h >= 44) && week.below && week.wide, "one stop for the Tab key, each ring a target of 44 px, under the list and within the page at 390 px", JSON.stringify(week.days.map((d) => [d.tab, d.w, d.h])));
+    chk(week.days.filter((d) => d.tab === 0).length === 1 && last.tab === 0 && week.days.every((d) => d.w >= 44 && d.h >= 44) && week.below && week.wide, "one stop for the Tab key, each ring a target of 44 px, under the heading and above the picks, within the page at 390 px", JSON.stringify(week.days.map((d) => [d.tab, d.w, d.h])));
     await q.focus("#today-week a[tabindex='0']");
     await q.keyboard.press("ArrowLeft");
     const moved = await q.evaluate(() => [document.activeElement.dataset.day, [...document.querySelectorAll("#today-week a")].filter((a) => a.tabIndex === 0).length]);
@@ -585,10 +636,53 @@ if (B) {
     w.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 700)));
     await w.goto(B + "/today/", { waitUntil: "load" });
     await w.waitForFunction(() => document.getElementById("today").hasAttribute("data-ready"), null, { timeout: 10000 });
-    const wide = await w.evaluate(() => { const o = document.getElementById("today-open"), l = document.querySelector("#today .glist").getBoundingClientRect(), r = (e) => e.getBoundingClientRect(); return { open: o.hidden ? null : o.textContent, beside: !o.hidden && r(o).left >= l.right, start: r(document.getElementById("today-start")).left >= l.right, week: r(document.getElementById("today-week")).left >= l.right, serif: getComputedStyle(o).fontFamily.includes("Garamond"), fits: r(document.getElementById("today-week")).right <= document.documentElement.clientWidth }; });
+    const wide = await w.evaluate(() => { const o = document.getElementById("today-open"), l = document.querySelector("#today .glist").getBoundingClientRect(), r = (e) => e.getBoundingClientRect(); return { open: o.hidden ? null : o.textContent, beside: !o.hidden && r(o).left >= l.right, start: r(document.getElementById("today-start")).left >= l.right, week: r(document.getElementById("today-week")).bottom <= l.top && r(document.getElementById("today-week")).top >= r(document.getElementById("today-date")).bottom - 1, serif: getComputedStyle(o).fontFamily.includes("Garamond"), fits: r(document.getElementById("today-week")).right <= document.documentElement.clientWidth }; });
     const first = want[0];
-    chk((first.o ? wide.open === first.o && wide.beside && wide.serif : wide.open === null) && wide.start && wide.week && wide.fits, "at 1440 px a second column holds how the next pick opens, in the reading face, the button and the week", JSON.stringify(wide).slice(0, 300));
+    chk((first.o ? wide.open === first.o && wide.beside && wide.serif : wide.open === null) && wide.start && wide.week && wide.fits, "at 1440 px a second column holds how the next pick opens, in the reading face, and the button, and the week stands under the heading, above the picks", JSON.stringify(wide).slice(0, 300));
     await ctx3.close();
+  }
+
+  console.log("\n## S. A themed day on the page (T6)");
+  {
+    const todayKey = dayKey(new Date());
+    const past = days.filter((d) => d.theme && d.key <= todayKey).pop(), plainDay = days.filter((d) => !d.theme && d.key <= todayKey).pop();
+    const ctx4 = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+    const t = await ctx4.newPage();
+    t.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 700)));
+    const open = async (key) => {
+      await t.goto(`${B}/today/?day=${key}`, { waitUntil: "load" });
+      await t.waitForFunction(() => document.getElementById("today").hasAttribute("data-ready"), null, { timeout: 10000 });
+      return t.evaluate(() => { const e = document.getElementById("today-theme"), seen = e.querySelector("span"); return { line: seen ? seen.textContent : "", said: e.textContent, tip: e.getAttribute("data-tip"), h: e.getBoundingClientRect().height, lines: seen ? new Set([...seen.getClientRects()].map((r) => Math.round(r.top))).size : 0, content: e.hasAttribute("data-calm-content"), under: e.getBoundingClientRect().top >= document.getElementById("today-date").getBoundingClientRect().bottom - 1, who: document.getElementById("today").dataset.theme || "", names: [...document.querySelectorAll("#today a.glist__row[data-today-slot]")].map((a) => [a.dataset.todaySlot, a.querySelector("[data-today-pick]").textContent]), listTop: document.querySelector("#today .glist").getBoundingClientRect().top }; });
+    };
+    const a = await open(past.key);
+    chk(a.line === past.theme.line && a.tip === past.theme.tip && a.said === `${past.theme.line}. ${past.theme.tip}` && a.who === past.theme.who && a.under && a.content, `a themed day (${past.key}) says whose day it is under the date, with the picks named in its tooltip and for a screen reader`, JSON.stringify(a).slice(0, 400));
+    chk(a.lines === 1 && past.theme.slots.every((id) => (a.names.find((n) => n[0] === id) || ["", ""])[1].includes(past.theme.who)), "the line is one line at 390 px, and each pick it names shows the author's name on its row", JSON.stringify(a.names));
+    const longest = days.filter((d) => d.theme).map((d) => d.theme.line).sort((x, y) => y.length - x.length)[0];
+    const fits = await t.evaluate((text) => { const seen = document.querySelector("#today-theme span"); seen.textContent = text; return new Set([...seen.getClientRects()].map((r) => Math.round(r.top))).size; }, longest);
+    chk(fits === 1, `the longest line of any themed day is one line at 390 px ("${longest}")`);
+    const b = await open(plainDay.key);
+    chk(b.line === "" && b.tip === null && b.who === "" && Math.abs(b.h - a.h) < 0.5 && Math.abs(b.listTop - a.listTop) < 0.5, `an ordinary day (${plainDay.key}) has no line, and keeps the line's room, so the list stands where it does on a themed day`, JSON.stringify([b.line, b.h, a.h, b.listTop, a.listTop]));
+    /* Practice's Today's quote on the next themed day, by a clock set to it. */
+    const next = days.find((d) => d.theme && d.theme.slots.includes("passage") && d.key >= todayKey && todaySet.themeQuotes[dayNumber(d.key)]);
+    if (next) {
+      const ctx5 = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+      const c = await ctx5.newPage();
+      c.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 700)));
+      const when = parseDay(next.key); when.setHours(12);
+      await c.clock.setFixedTime(when);
+      await c.goto(`${B}/practice/?mode=quote&quote=daily`, { waitUntil: "load" });
+      await c.waitForFunction(() => window.__tt && window.__tt.target && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 20000 }).catch(() => {});
+      const typed = (await c.evaluate(() => (window.__tt && window.__tt.target) || "")).replace(/\s+/g, " ").trim().replace(/[\u2018\u2019]/g, "'");
+      const want = SRC.quote.get(next.p[1].id);
+      chk(typed && want.author === next.theme.who && typed.slice(0, 30) === want.text.replace(/\s+/g, " ").trim().replace(/[\u2018\u2019]/g, "'").slice(0, 30), `on a themed day (${next.key}) Practice's Today's quote is the author's quote of the Today page`, `${typed.slice(0, 50)} | ${want.text.slice(0, 50)}`);
+      await c.goto(`${B}/today/`, { waitUntil: "load" });
+      await c.waitForFunction(() => document.getElementById("today").hasAttribute("data-ready"), null, { timeout: 10000 });
+      chk(await c.evaluate(() => document.querySelector("#today-theme span")?.textContent || "") === next.theme.line, "and the Today page of that day says whose day it is");
+      await ctx5.close();
+    } else {
+      chk(false, "a themed day with a quote lies within the days the practice page carries");
+    }
+    await ctx4.close();
   }
   chk(!errors.length, "no page errors", errors.join(" | "));
   await browser.close();

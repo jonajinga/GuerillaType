@@ -1,4 +1,368 @@
 {
+  "achievements-computer-dark": {
+    "file": "achievements-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 20776,
+    "sha": "2c9654e5fb9f3830c415098d45ca73565292b23500567036d36065575fcc82ab",
+    "fp": {
+      "off": {
+        "hash": "de8f0b060e0b6b0216e4c48dd1acd1a453bd5996aab324b8ade5aae56d2baea6",
+        "n": 65,
+        "texts": [
+          "0",
+          "0 of 1 runs",
+          "0 of 20 wpm",
+          "0 of 63 earned",
+          "0/1",
+          "0/20",
+          "0/63",
+          "1 run",
+          "20 wpm in a test",
+          "Achievements",
+          "Families",
+          "First lesson",
+          "Next up",
+          "Speed",
+          "Stats",
+          "of 506 earned"
+        ]
+      },
+      "on": {
+        "hash": "709378fb2eef711453ddb54efa04b79b2d0e2ebb9427d538b921464b58ab5d0c",
+        "n": 65,
+        "texts": [
+          "0",
+          "0 of 1 runs",
+          "0 of 20 wpm",
+          "0 of 63 earned",
+          "0/1",
+          "0/20",
+          "0/63",
+          "1 run",
+          "20 wpm in a test",
+          "Achievements",
+          "Families",
+          "First lesson",
+          "Next up",
+          "Speed",
+          "Stats",
+          "of 513 earned"
+        ]
+      }
+    },
+    "onFile": "achievements-computer-dark-on.webp",
+    "onWidth": 2048,
+    "onHeight": 1166,
+    "onBytes": 20536,
+    "onSha": "4a7d768fcae9f21462b20a30ada02879a69eb7ca08ee94b492e60897edacdf7b"
+  },
+  "achievements-computer-light": {
+    "file": "achievements-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 21040,
+    "sha": "9d1d934bac9aa51bd51f246b6027ff114572840ac3a89fec4e5b1f0fe54010c8",
+    "fp": {
+      "off": {
+        "hash": "ef16baceee2944fe6acf685594965548e3127c32b75d6831a20c4cffff393bc9",
+        "n": 65,
+        "texts": [
+          "0",
+          "0 of 1 runs",
+          "0 of 20 wpm",
+          "0 of 63 earned",
+          "0/1",
+          "0/20",
+          "0/63",
+          "1 run",
+          "20 wpm in a test",
+          "Achievements",
+          "Families",
+          "First lesson",
+          "Next up",
+          "Speed",
+          "Stats",
+          "of 506 earned"
+        ]
+      },
+      "on": {
+        "hash": "37a00d9041dcb94c7275ed4eed2bc713d15a5a905d67ee0948076097413e8fe8",
+        "n": 65,
+        "texts": [
+          "0",
+          "0 of 1 runs",
+          "0 of 20 wpm",
+          "0 of 63 earned",
+          "0/1",
+          "0/20",
+          "0/63",
+          "1 run",
+          "20 wpm in a test",
+          "Achievements",
+          "Families",
+          "First lesson",
+          "Next up",
+          "Speed",
+          "Stats",
+          "of 513 earned"
+        ]
+      }
+    },
+    "onFile": "achievements-computer-light-on.webp",
+    "onWidth": 2048,
+    "onHeight": 1166,
+    "onBytes": 20878,
+    "onSha": "934666d61b512f7c7f9b4b0d76e623cc54abc6ed46e8b65c17e0edbe117a8c9f"
+  },
+  "achievements-phone-dark": {
+    "file": "achievements-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 26644,
+    "sha": "6ae14b55682a9eeffcd7fc6918ce95e3e0be474a17c9b12a6218227ae07dc862",
+    "fp": {
+      "off": {
+        "hash": "acacfcfd222049bb19b2197183640d83a9fadd51a9fbce582e58f4f84f29c022",
+        "n": 238,
+        "texts": [
+          "0",
+          "0 of 1 runs",
+          "0 of 13 earned",
+          "0 of 20 wpm",
+          "0 of 26 tiers earned. Not started.",
+          "0 of 28 earned",
+          "0 of 44 earned",
+          "0 of 5 tiers earned. Not started.",
+          "0 of 6 tiers earned. Not started.",
+          "0 of 63 earned",
+          "0/1",
+          "0/13",
+          "0/20",
+          "0/26",
+          "0/28",
+          "0/44",
+          "0/5",
+          "0/6",
+          "0/63",
+          "1",
+          "1 run",
+          "2",
+          "20 wpm in a test",
+          "3",
+          "4",
+          "5",
+          "6",
+          "Accuracy",
+          "Achievements",
+          "Best accuracy",
+          "Endurance",
+          "Families",
+          "First lesson",
+          "Length of one run",
+          "Next up",
+          "Next: 20 wpm",
+          "Next: Reliable",
+          "Perfect run: not earned",
+          "Reliable: next",
+          "Speed",
+          "Speed in a test",
+          "Stats",
+          "Steady hand: not earned",
+          "Streaks and habits",
+          "Surgical: 99.5%: not earned",
+          "Surgical: not earned",
+          "Sustained speed",
+          "Three-nines: 99%: not earned",
+          "of 506 earned"
+        ]
+      },
+      "on": {
+        "hash": "bf20b77cbfb57ad1eec5c8ed3107f45a887f9cd02551a9a99e54d159a6a3a9c2",
+        "n": 238,
+        "texts": [
+          "0",
+          "0 of 1 runs",
+          "0 of 13 earned",
+          "0 of 20 wpm",
+          "0 of 26 tiers earned. Not started.",
+          "0 of 28 earned",
+          "0 of 44 earned",
+          "0 of 5 tiers earned. Not started.",
+          "0 of 6 tiers earned. Not started.",
+          "0 of 63 earned",
+          "0/1",
+          "0/13",
+          "0/20",
+          "0/26",
+          "0/28",
+          "0/44",
+          "0/5",
+          "0/6",
+          "0/63",
+          "1",
+          "1 run",
+          "2",
+          "20 wpm in a test",
+          "3",
+          "4",
+          "5",
+          "6",
+          "Accuracy",
+          "Achievements",
+          "Best accuracy",
+          "Endurance",
+          "Families",
+          "First lesson",
+          "Length of one run",
+          "Next up",
+          "Next: 20 wpm",
+          "Next: Reliable",
+          "Perfect run: not earned",
+          "Reliable: next",
+          "Speed",
+          "Speed in a test",
+          "Stats",
+          "Steady hand: not earned",
+          "Streaks and habits",
+          "Surgical: 99.5%: not earned",
+          "Surgical: not earned",
+          "Sustained speed",
+          "Three-nines: 99%: not earned",
+          "of 513 earned"
+        ]
+      }
+    },
+    "onFile": "achievements-phone-dark-on.webp",
+    "onWidth": 780,
+    "onHeight": 1574,
+    "onBytes": 26476,
+    "onSha": "24bc3320cd5a61fbbcde0641862f39f675529431dc65b2dc002405c05a0d2066"
+  },
+  "achievements-phone-light": {
+    "file": "achievements-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 27712,
+    "sha": "1d2e68a57db43a901deb5357ea6ba6db6dbc2ed2680494471d6e9e92d0362849",
+    "fp": {
+      "off": {
+        "hash": "3eec57e6c97f18a5e2d328a23fc3fed2a3aa5506e12bf491758773b7aef45465",
+        "n": 238,
+        "texts": [
+          "0",
+          "0 of 1 runs",
+          "0 of 13 earned",
+          "0 of 20 wpm",
+          "0 of 26 tiers earned. Not started.",
+          "0 of 28 earned",
+          "0 of 44 earned",
+          "0 of 5 tiers earned. Not started.",
+          "0 of 6 tiers earned. Not started.",
+          "0 of 63 earned",
+          "0/1",
+          "0/13",
+          "0/20",
+          "0/26",
+          "0/28",
+          "0/44",
+          "0/5",
+          "0/6",
+          "0/63",
+          "1",
+          "1 run",
+          "2",
+          "20 wpm in a test",
+          "3",
+          "4",
+          "5",
+          "6",
+          "Accuracy",
+          "Achievements",
+          "Best accuracy",
+          "Endurance",
+          "Families",
+          "First lesson",
+          "Length of one run",
+          "Next up",
+          "Next: 20 wpm",
+          "Next: Reliable",
+          "Perfect run: not earned",
+          "Reliable: next",
+          "Speed",
+          "Speed in a test",
+          "Stats",
+          "Steady hand: not earned",
+          "Streaks and habits",
+          "Surgical: 99.5%: not earned",
+          "Surgical: not earned",
+          "Sustained speed",
+          "Three-nines: 99%: not earned",
+          "of 506 earned"
+        ]
+      },
+      "on": {
+        "hash": "3382c45d8ffc23b4600b17f63e98d96561ac6cf2c8bd489a21b023b500f4f332",
+        "n": 238,
+        "texts": [
+          "0",
+          "0 of 1 runs",
+          "0 of 13 earned",
+          "0 of 20 wpm",
+          "0 of 26 tiers earned. Not started.",
+          "0 of 28 earned",
+          "0 of 44 earned",
+          "0 of 5 tiers earned. Not started.",
+          "0 of 6 tiers earned. Not started.",
+          "0 of 63 earned",
+          "0/1",
+          "0/13",
+          "0/20",
+          "0/26",
+          "0/28",
+          "0/44",
+          "0/5",
+          "0/6",
+          "0/63",
+          "1",
+          "1 run",
+          "2",
+          "20 wpm in a test",
+          "3",
+          "4",
+          "5",
+          "6",
+          "Accuracy",
+          "Achievements",
+          "Best accuracy",
+          "Endurance",
+          "Families",
+          "First lesson",
+          "Length of one run",
+          "Next up",
+          "Next: 20 wpm",
+          "Next: Reliable",
+          "Perfect run: not earned",
+          "Reliable: next",
+          "Speed",
+          "Speed in a test",
+          "Stats",
+          "Steady hand: not earned",
+          "Streaks and habits",
+          "Surgical: 99.5%: not earned",
+          "Surgical: not earned",
+          "Sustained speed",
+          "Three-nines: 99%: not earned",
+          "of 513 earned"
+        ]
+      }
+    },
+    "onFile": "achievements-phone-light-on.webp",
+    "onWidth": 780,
+    "onHeight": 1574,
+    "onBytes": 27540,
+    "onSha": "109347b8f8c342b9af3bc05e78776c0b7a9e537c609e4f0697bfe8c384ac6c62"
+  },
   "blank-run-computer-dark": {
     "file": "blank-run-computer-dark.webp",
     "width": 2048,
@@ -303,12 +667,192 @@
       }
     }
   },
+  "book-page-computer-dark": {
+    "file": "book-page-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 85302,
+    "sha": "cd7324ef4b5082fa867ec5ed5c126bd60249d857f1e7178554bf5c9775d4948c",
+    "fp": {
+      "off": {
+        "hash": "1d3f580afc08febe46726bcf9a9430dc10c16257af4cc6e4430db86e53f849f9",
+        "n": 33,
+        "texts": [
+          ", 1813",
+          "1. Chapter 1",
+          "Books",
+          "Chapters",
+          "Jane Austen",
+          "Pride and Prejudice",
+          "Read",
+          "Type"
+        ]
+      },
+      "on": {
+        "hash": "f3bd9a6f5547a9acb3c1bf9afeea30bb6d7e6dffe17c666d83d226dddd09f7fd",
+        "n": 33,
+        "texts": [
+          ", 1813",
+          "1. Chapter 1",
+          "Books",
+          "Chapters",
+          "Jane Austen",
+          "Pride and Prejudice",
+          "Read",
+          "Type"
+        ]
+      }
+    }
+  },
+  "book-page-computer-light": {
+    "file": "book-page-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 86040,
+    "sha": "c33229c59dca93ddd76284c2a76b35a82c037bc1655168bbd4fc852e1c6be625",
+    "fp": {
+      "off": {
+        "hash": "ebd2adac092610ff064461760ac04c5fb78e59e5d0090422d7843964e25a41c2",
+        "n": 33,
+        "texts": [
+          ", 1813",
+          "1. Chapter 1",
+          "Books",
+          "Chapters",
+          "Jane Austen",
+          "Pride and Prejudice",
+          "Read",
+          "Type"
+        ]
+      },
+      "on": {
+        "hash": "007f348d91468b29c66a9bd2ec25791f9eb06ed3aeb64716499dc8179cb8edd2",
+        "n": 33,
+        "texts": [
+          ", 1813",
+          "1. Chapter 1",
+          "Books",
+          "Chapters",
+          "Jane Austen",
+          "Pride and Prejudice",
+          "Read",
+          "Type"
+        ]
+      }
+    }
+  },
+  "book-page-phone-dark": {
+    "file": "book-page-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 51212,
+    "sha": "ae1bd068d08ee8b397326d7fbeea2cb7cb345f2fafaa9a4b07c1bf71ef67557a",
+    "fp": {
+      "off": {
+        "hash": "c374658caeb00dbb68b90dfc2780b2516801e768c74c8c0f7b767bad93b2e3ad",
+        "n": 46,
+        "texts": [
+          ", 1813",
+          "1. Chapter 1",
+          "2. Chapter 2",
+          "3. Chapter 3",
+          "4. Chapter 4",
+          "5. Chapter 5",
+          "Books",
+          "Chapter 1",
+          "Chapters",
+          "However little known the feelings or vie",
+          "It is a truth universally acknowledged, ",
+          "Jane Austen",
+          "Pride and Prejudice",
+          "Read",
+          "Swipe to turn the page",
+          "Type"
+        ]
+      },
+      "on": {
+        "hash": "c374658caeb00dbb68b90dfc2780b2516801e768c74c8c0f7b767bad93b2e3ad",
+        "n": 46,
+        "texts": [
+          ", 1813",
+          "1. Chapter 1",
+          "2. Chapter 2",
+          "3. Chapter 3",
+          "4. Chapter 4",
+          "5. Chapter 5",
+          "Books",
+          "Chapter 1",
+          "Chapters",
+          "However little known the feelings or vie",
+          "It is a truth universally acknowledged, ",
+          "Jane Austen",
+          "Pride and Prejudice",
+          "Read",
+          "Swipe to turn the page",
+          "Type"
+        ]
+      }
+    }
+  },
+  "book-page-phone-light": {
+    "file": "book-page-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 52146,
+    "sha": "cdc5384efe6d1031f841d61130dd94777acb67349a77f726a39b06aaedef26a3",
+    "fp": {
+      "off": {
+        "hash": "a362b93eb00f82e9d7438b3b6d02d8f177d60f332b05293429645e1d39a680cc",
+        "n": 46,
+        "texts": [
+          ", 1813",
+          "1. Chapter 1",
+          "2. Chapter 2",
+          "3. Chapter 3",
+          "4. Chapter 4",
+          "5. Chapter 5",
+          "Books",
+          "Chapter 1",
+          "Chapters",
+          "However little known the feelings or vie",
+          "It is a truth universally acknowledged, ",
+          "Jane Austen",
+          "Pride and Prejudice",
+          "Read",
+          "Swipe to turn the page",
+          "Type"
+        ]
+      },
+      "on": {
+        "hash": "a362b93eb00f82e9d7438b3b6d02d8f177d60f332b05293429645e1d39a680cc",
+        "n": 46,
+        "texts": [
+          ", 1813",
+          "1. Chapter 1",
+          "2. Chapter 2",
+          "3. Chapter 3",
+          "4. Chapter 4",
+          "5. Chapter 5",
+          "Books",
+          "Chapter 1",
+          "Chapters",
+          "However little known the feelings or vie",
+          "It is a truth universally acknowledged, ",
+          "Jane Austen",
+          "Pride and Prejudice",
+          "Read",
+          "Swipe to turn the page",
+          "Type"
+        ]
+      }
+    }
+  },
   "challenge-ladder-computer-dark": {
     "file": "challenge-ladder-computer-dark.webp",
     "width": 1584,
     "height": 600,
-    "bytes": 25946,
-    "sha": "2f9def6e735e822c721b4c15218c425a97b64bb2bb08affeb59c6a2713e6873f",
+    "bytes": 25958,
+    "sha": "6364bec9b2253c8dafb06aeca34c19ca463871f5d69c0c43297c7825b3650a89",
     "fp": {
       "off": {
         "hash": "3e69ae91ff1a3350f95f08fe4759e7658672368a306c7e23b9dd8bcddce389f7",
@@ -374,8 +918,8 @@
     "file": "challenge-ladder-computer-light.webp",
     "width": 1584,
     "height": 600,
-    "bytes": 27554,
-    "sha": "c0726d0f2885469abb7571555516714b40c0cd40224d897ee6ada3887735aaa5",
+    "bytes": 27558,
+    "sha": "b800b541070553b7f2d0d6a7f2970c6fbd9b5f4413734a1543b3f85f3548e64b",
     "fp": {
       "off": {
         "hash": "70589ee530eb95d62060a08f1894c4756e4659f4655ff1814a57e46e5ba71955",
@@ -441,8 +985,8 @@
     "file": "challenge-ladder-phone-dark.webp",
     "width": 764,
     "height": 910,
-    "bytes": 25618,
-    "sha": "88cd1d2af2924671f5b0e862bebf25d9fb738021b99e676669c3d6daff5cc2c8",
+    "bytes": 25646,
+    "sha": "db4439cef97007a87d9f42b4c701bf8ad49d1af2764b564e2dd9a10ceaeb25bc",
     "fp": {
       "off": {
         "hash": "a33461dcbd6f937243a04fca62f6abddda45b46bdcbc68d350950645daaf75c1",
@@ -508,8 +1052,8 @@
     "file": "challenge-ladder-phone-light.webp",
     "width": 764,
     "height": 910,
-    "bytes": 27226,
-    "sha": "2b0f3eb184ba225b67dde8dfcb7abd56294517e66f4759f3a020949226235e1a",
+    "bytes": 27242,
+    "sha": "7e997616ebdaf5db8f3bfaa355e236693bc2782c98c6427965504020b1747136",
     "fp": {
       "off": {
         "hash": "0acda8436d81a52473ec07cf092104f256fd3d06b365e6c2e84c50ae6e897506",
@@ -567,6 +1111,142 @@
           "Speed, 1 minute",
           "Type",
           "Type for 1 minute at the tier’s speed or"
+        ]
+      }
+    }
+  },
+  "custom-computer-dark": {
+    "file": "custom-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 31668,
+    "sha": "db2331830eb9de392f5720a0e40ea4eb67348d2a5b7b3e77898244df5b17079b",
+    "fp": {
+      "off": {
+        "hash": "88b8349fd94df9f64562351ff8897366d865080e86d548772e399c0f4cfc6b20",
+        "n": 28,
+        "texts": [
+          "Add a text",
+          "Choose a file",
+          "Paste a text here, or add a file",
+          "Plain text, Word, OpenDocument, RTF, Mar",
+          "Title",
+          "Your texts"
+        ]
+      },
+      "on": {
+        "hash": "4c2e45d4979a3913d745be193705ca76b555dfeffb4078afd3b82340ab945cb0",
+        "n": 28,
+        "texts": [
+          "Add a text",
+          "Choose a file",
+          "Paste a text here, or add a file",
+          "Plain text, Word, OpenDocument, RTF, Mar",
+          "Title",
+          "Your texts"
+        ]
+      }
+    }
+  },
+  "custom-computer-light": {
+    "file": "custom-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 33366,
+    "sha": "d172a530b464317545dd370c7011598275ac640925f16352122bae071d3ae7bc",
+    "fp": {
+      "off": {
+        "hash": "c18b266cc24839fa0cd4a520b990601cc3c682cfcc61f2b086975f4607e217a9",
+        "n": 28,
+        "texts": [
+          "Add a text",
+          "Choose a file",
+          "Paste a text here, or add a file",
+          "Plain text, Word, OpenDocument, RTF, Mar",
+          "Title",
+          "Your texts"
+        ]
+      },
+      "on": {
+        "hash": "0d8e78ca5f9a0a6815ef43789e3d3586c53c7069c43754f801235742d32da913",
+        "n": 28,
+        "texts": [
+          "Add a text",
+          "Choose a file",
+          "Paste a text here, or add a file",
+          "Plain text, Word, OpenDocument, RTF, Mar",
+          "Title",
+          "Your texts"
+        ]
+      }
+    }
+  },
+  "custom-phone-dark": {
+    "file": "custom-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 28656,
+    "sha": "9926ca6c6b90ef471a8cb68f995387b076644aa9ba4f22fc480017348328688a",
+    "fp": {
+      "off": {
+        "hash": "de9c5758ababa2c37c2aae5f2b023feec62e4744591d84c4172a069f7cda639b",
+        "n": 28,
+        "texts": [
+          "Add a text",
+          "Choose a file",
+          "Paste a text here, or add a file",
+          "Plain text, Word, OpenDocument, RTF, Mar",
+          "Save text",
+          "Title",
+          "Your texts"
+        ]
+      },
+      "on": {
+        "hash": "de9c5758ababa2c37c2aae5f2b023feec62e4744591d84c4172a069f7cda639b",
+        "n": 28,
+        "texts": [
+          "Add a text",
+          "Choose a file",
+          "Paste a text here, or add a file",
+          "Plain text, Word, OpenDocument, RTF, Mar",
+          "Save text",
+          "Title",
+          "Your texts"
+        ]
+      }
+    }
+  },
+  "custom-phone-light": {
+    "file": "custom-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 29928,
+    "sha": "e6fd6b48a817f6cdf685e640fc4c622017c11863730367b4c1d8818106b2d2fa",
+    "fp": {
+      "off": {
+        "hash": "526102d3a267704b93c4305d99cd3910ab0917ee587937887cb8dfa41b506988",
+        "n": 28,
+        "texts": [
+          "Add a text",
+          "Choose a file",
+          "Paste a text here, or add a file",
+          "Plain text, Word, OpenDocument, RTF, Mar",
+          "Save text",
+          "Title",
+          "Your texts"
+        ]
+      },
+      "on": {
+        "hash": "526102d3a267704b93c4305d99cd3910ab0917ee587937887cb8dfa41b506988",
+        "n": 28,
+        "texts": [
+          "Add a text",
+          "Choose a file",
+          "Paste a text here, or add a file",
+          "Plain text, Word, OpenDocument, RTF, Mar",
+          "Save text",
+          "Title",
+          "Your texts"
         ]
       }
     }
@@ -1399,6 +2079,570 @@
       }
     }
   },
+  "encyclopedia-computer-dark": {
+    "file": "encyclopedia-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 31780,
+    "sha": "3d461d8348e80da9a641ac4c379df69044748527bac54f65c265377acfefd815",
+    "fp": {
+      "off": {
+        "hash": "c1b558250d0d20bc60519ebc9b7ff5b9072aed759fb7c7bfa42d02bfed461997",
+        "n": 167,
+        "texts": [
+          "0",
+          "1,046",
+          "1,072",
+          "1,362",
+          "1,401",
+          "1,546",
+          "1,562",
+          "1,731",
+          "1,762",
+          "1,912",
+          "124",
+          "126",
+          "164",
+          "175",
+          "18",
+          "2,458",
+          "2,656",
+          "3,103",
+          "3,179",
+          "3,218",
+          "3,718",
+          "36,695",
+          "551",
+          "635",
+          "645",
+          "685",
+          "920",
+          "926",
+          "A",
+          "Articles",
+          "B",
+          "Begun",
+          "C",
+          "D",
+          "E",
+          "F",
+          "Find an article",
+          "G",
+          "H",
+          "I",
+          "J",
+          "K",
+          "L",
+          "Library",
+          "M",
+          "N",
+          "O",
+          "P",
+          "Q",
+          "R",
+          "Random",
+          "S",
+          "T",
+          "The 1911 encyclopedia",
+          "Typed",
+          "U",
+          "V",
+          "W",
+          "X",
+          "Y"
+        ]
+      },
+      "on": {
+        "hash": "4e300f0242daaa7721bd2ac3e5953d6542ab4d18c78ba77f24cfda8928898527",
+        "n": 167,
+        "texts": [
+          "0",
+          "1,046",
+          "1,072",
+          "1,362",
+          "1,401",
+          "1,546",
+          "1,562",
+          "1,731",
+          "1,762",
+          "1,912",
+          "124",
+          "126",
+          "164",
+          "175",
+          "18",
+          "2,458",
+          "2,656",
+          "3,103",
+          "3,179",
+          "3,218",
+          "3,718",
+          "36,695",
+          "551",
+          "635",
+          "645",
+          "685",
+          "920",
+          "926",
+          "A",
+          "Articles",
+          "B",
+          "Begun",
+          "C",
+          "D",
+          "E",
+          "F",
+          "Find an article",
+          "G",
+          "H",
+          "I",
+          "J",
+          "K",
+          "L",
+          "Library",
+          "M",
+          "N",
+          "O",
+          "P",
+          "Q",
+          "R",
+          "Random",
+          "S",
+          "T",
+          "The 1911 encyclopedia",
+          "Typed",
+          "U",
+          "V",
+          "W",
+          "X",
+          "Y"
+        ]
+      }
+    }
+  },
+  "encyclopedia-computer-light": {
+    "file": "encyclopedia-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 32338,
+    "sha": "0d2a3c7e8d2ab2ffa0cba4fefc3714b066d49c485e6f4cbb979a699bd8ef28dd",
+    "fp": {
+      "off": {
+        "hash": "6b9a6ee318c25b3807d0a531f7a30747b04858c969cafac03ef84a551d63f3b9",
+        "n": 167,
+        "texts": [
+          "0",
+          "1,046",
+          "1,072",
+          "1,362",
+          "1,401",
+          "1,546",
+          "1,562",
+          "1,731",
+          "1,762",
+          "1,912",
+          "124",
+          "126",
+          "164",
+          "175",
+          "18",
+          "2,458",
+          "2,656",
+          "3,103",
+          "3,179",
+          "3,218",
+          "3,718",
+          "36,695",
+          "551",
+          "635",
+          "645",
+          "685",
+          "920",
+          "926",
+          "A",
+          "Articles",
+          "B",
+          "Begun",
+          "C",
+          "D",
+          "E",
+          "F",
+          "Find an article",
+          "G",
+          "H",
+          "I",
+          "J",
+          "K",
+          "L",
+          "Library",
+          "M",
+          "N",
+          "O",
+          "P",
+          "Q",
+          "R",
+          "Random",
+          "S",
+          "T",
+          "The 1911 encyclopedia",
+          "Typed",
+          "U",
+          "V",
+          "W",
+          "X",
+          "Y"
+        ]
+      },
+      "on": {
+        "hash": "a3f401b3578e079359c64d2a8c66aca608afc7f175417f7ee4208dc4cb8ada36",
+        "n": 167,
+        "texts": [
+          "0",
+          "1,046",
+          "1,072",
+          "1,362",
+          "1,401",
+          "1,546",
+          "1,562",
+          "1,731",
+          "1,762",
+          "1,912",
+          "124",
+          "126",
+          "164",
+          "175",
+          "18",
+          "2,458",
+          "2,656",
+          "3,103",
+          "3,179",
+          "3,218",
+          "3,718",
+          "36,695",
+          "551",
+          "635",
+          "645",
+          "685",
+          "920",
+          "926",
+          "A",
+          "Articles",
+          "B",
+          "Begun",
+          "C",
+          "D",
+          "E",
+          "F",
+          "Find an article",
+          "G",
+          "H",
+          "I",
+          "J",
+          "K",
+          "L",
+          "Library",
+          "M",
+          "N",
+          "O",
+          "P",
+          "Q",
+          "R",
+          "Random",
+          "S",
+          "T",
+          "The 1911 encyclopedia",
+          "Typed",
+          "U",
+          "V",
+          "W",
+          "X",
+          "Y"
+        ]
+      }
+    }
+  },
+  "encyclopedia-phone-dark": {
+    "file": "encyclopedia-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 28322,
+    "sha": "79d634603c02ad60f9a3854d4e2756012f06bd06c205219653e1aba95b3fd676",
+    "fp": {
+      "off": {
+        "hash": "3fb8636c77d6bea3fd19691f23925cd750106892f30dd92029af07249e96d86e",
+        "n": 165,
+        "texts": [
+          "0",
+          "1,046",
+          "1,072",
+          "1,362",
+          "1,401",
+          "1,546",
+          "1,562",
+          "1,731",
+          "1,762",
+          "1,912",
+          "124",
+          "126",
+          "164",
+          "175",
+          "18",
+          "2,458",
+          "2,656",
+          "3,103",
+          "3,179",
+          "3,218",
+          "3,718",
+          "36,695",
+          "551",
+          "635",
+          "645",
+          "685",
+          "920",
+          "926",
+          "A",
+          "Articles",
+          "B",
+          "Begun",
+          "C",
+          "D",
+          "E",
+          "F",
+          "Find an article",
+          "G",
+          "H",
+          "I",
+          "J",
+          "K",
+          "L",
+          "Library",
+          "M",
+          "N",
+          "O",
+          "P",
+          "Q",
+          "R",
+          "Random",
+          "S",
+          "T",
+          "The 1911 encyclopedia",
+          "Typed",
+          "U",
+          "V",
+          "W",
+          "X",
+          "Y"
+        ]
+      },
+      "on": {
+        "hash": "3fb8636c77d6bea3fd19691f23925cd750106892f30dd92029af07249e96d86e",
+        "n": 165,
+        "texts": [
+          "0",
+          "1,046",
+          "1,072",
+          "1,362",
+          "1,401",
+          "1,546",
+          "1,562",
+          "1,731",
+          "1,762",
+          "1,912",
+          "124",
+          "126",
+          "164",
+          "175",
+          "18",
+          "2,458",
+          "2,656",
+          "3,103",
+          "3,179",
+          "3,218",
+          "3,718",
+          "36,695",
+          "551",
+          "635",
+          "645",
+          "685",
+          "920",
+          "926",
+          "A",
+          "Articles",
+          "B",
+          "Begun",
+          "C",
+          "D",
+          "E",
+          "F",
+          "Find an article",
+          "G",
+          "H",
+          "I",
+          "J",
+          "K",
+          "L",
+          "Library",
+          "M",
+          "N",
+          "O",
+          "P",
+          "Q",
+          "R",
+          "Random",
+          "S",
+          "T",
+          "The 1911 encyclopedia",
+          "Typed",
+          "U",
+          "V",
+          "W",
+          "X",
+          "Y"
+        ]
+      }
+    }
+  },
+  "encyclopedia-phone-light": {
+    "file": "encyclopedia-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 29074,
+    "sha": "92c57f963fcf08830c417a278a5a744bb40e92d0d494d46e32f3114e663a481f",
+    "fp": {
+      "off": {
+        "hash": "f3223940e1f3b931c4d959095159d4bd43c4abf48916169846fac9aec8b93f74",
+        "n": 165,
+        "texts": [
+          "0",
+          "1,046",
+          "1,072",
+          "1,362",
+          "1,401",
+          "1,546",
+          "1,562",
+          "1,731",
+          "1,762",
+          "1,912",
+          "124",
+          "126",
+          "164",
+          "175",
+          "18",
+          "2,458",
+          "2,656",
+          "3,103",
+          "3,179",
+          "3,218",
+          "3,718",
+          "36,695",
+          "551",
+          "635",
+          "645",
+          "685",
+          "920",
+          "926",
+          "A",
+          "Articles",
+          "B",
+          "Begun",
+          "C",
+          "D",
+          "E",
+          "F",
+          "Find an article",
+          "G",
+          "H",
+          "I",
+          "J",
+          "K",
+          "L",
+          "Library",
+          "M",
+          "N",
+          "O",
+          "P",
+          "Q",
+          "R",
+          "Random",
+          "S",
+          "T",
+          "The 1911 encyclopedia",
+          "Typed",
+          "U",
+          "V",
+          "W",
+          "X",
+          "Y"
+        ]
+      },
+      "on": {
+        "hash": "f3223940e1f3b931c4d959095159d4bd43c4abf48916169846fac9aec8b93f74",
+        "n": 165,
+        "texts": [
+          "0",
+          "1,046",
+          "1,072",
+          "1,362",
+          "1,401",
+          "1,546",
+          "1,562",
+          "1,731",
+          "1,762",
+          "1,912",
+          "124",
+          "126",
+          "164",
+          "175",
+          "18",
+          "2,458",
+          "2,656",
+          "3,103",
+          "3,179",
+          "3,218",
+          "3,718",
+          "36,695",
+          "551",
+          "635",
+          "645",
+          "685",
+          "920",
+          "926",
+          "A",
+          "Articles",
+          "B",
+          "Begun",
+          "C",
+          "D",
+          "E",
+          "F",
+          "Find an article",
+          "G",
+          "H",
+          "I",
+          "J",
+          "K",
+          "L",
+          "Library",
+          "M",
+          "N",
+          "O",
+          "P",
+          "Q",
+          "R",
+          "Random",
+          "S",
+          "T",
+          "The 1911 encyclopedia",
+          "Typed",
+          "U",
+          "V",
+          "W",
+          "X",
+          "Y"
+        ]
+      }
+    }
+  },
   "endurance-computer-dark": {
     "file": "endurance-computer-dark.webp",
     "width": 2048,
@@ -1579,6 +2823,430 @@
           "Tempo run",
           "Training",
           "Type"
+        ]
+      }
+    }
+  },
+  "facts-computer-dark": {
+    "file": "facts-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 55246,
+    "sha": "fe6a8ae406668d12abd12424bddf94cfd505525df381e626bfa27294f0f30a94",
+    "fp": {
+      "off": {
+        "hash": "57468067e26423d198153189838421c417761a4e12b1357f71524fed6c1308b0",
+        "n": 57,
+        "texts": [
+          "388 facts",
+          "A full day on Mercury, from one sunrise ",
+          "A year on Mercury lasts about 88 Earth d",
+          "Facts",
+          "Filters",
+          "Library",
+          "Mercury is about 4,900 kilometers across",
+          "Search the facts",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
+          "Venus takes about 243 Earth days to turn",
+          "Venus turns on its axis in the opposite "
+        ]
+      },
+      "on": {
+        "hash": "c236ec13faaa1956578db232744d9cb465b421d910cae30d2068c9fc6beab325",
+        "n": 57,
+        "texts": [
+          "388 facts",
+          "A full day on Mercury, from one sunrise ",
+          "A year on Mercury lasts about 88 Earth d",
+          "Facts",
+          "Filters",
+          "Library",
+          "Mercury is about 4,900 kilometers across",
+          "Search the facts",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
+          "Venus takes about 243 Earth days to turn",
+          "Venus turns on its axis in the opposite "
+        ]
+      }
+    }
+  },
+  "facts-computer-light": {
+    "file": "facts-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 56568,
+    "sha": "4e4e89ab65ea16fa4d76254c7d63bebd4a8510894f019abe803f4b1fc3e99964",
+    "fp": {
+      "off": {
+        "hash": "c104c014fc617aa89134191c78798b2c1b0f09f199addb97bfaac6122e6027bb",
+        "n": 57,
+        "texts": [
+          "388 facts",
+          "A full day on Mercury, from one sunrise ",
+          "A year on Mercury lasts about 88 Earth d",
+          "Facts",
+          "Filters",
+          "Library",
+          "Mercury is about 4,900 kilometers across",
+          "Search the facts",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
+          "Venus takes about 243 Earth days to turn",
+          "Venus turns on its axis in the opposite "
+        ]
+      },
+      "on": {
+        "hash": "bcf021c4cd5cf119db51be62e868cc6d34f716bddad37734ed179ae8e2f80985",
+        "n": 57,
+        "texts": [
+          "388 facts",
+          "A full day on Mercury, from one sunrise ",
+          "A year on Mercury lasts about 88 Earth d",
+          "Facts",
+          "Filters",
+          "Library",
+          "Mercury is about 4,900 kilometers across",
+          "Search the facts",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
+          "Venus takes about 243 Earth days to turn",
+          "Venus turns on its axis in the opposite "
+        ]
+      }
+    }
+  },
+  "facts-phone-dark": {
+    "file": "facts-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 54134,
+    "sha": "ea646cc995f2b239d080f4b204e16a2f0d8030dc3e22cff8e6f219708c015169",
+    "fp": {
+      "off": {
+        "hash": "673620f24003b53e2752148d660f31b43478e79a19f9143db0af2f0e8d70eacb",
+        "n": 57,
+        "texts": [
+          "388 facts",
+          "A full day on Mercury, from one sunrise ",
+          "A year on Mercury lasts about 88 Earth d",
+          "Facts",
+          "Filters",
+          "Library",
+          "Mercury is about 4,900 kilometers across",
+          "Search the facts",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
+          "Venus takes about 243 Earth days to turn",
+          "Venus turns on its axis in the opposite "
+        ]
+      },
+      "on": {
+        "hash": "673620f24003b53e2752148d660f31b43478e79a19f9143db0af2f0e8d70eacb",
+        "n": 57,
+        "texts": [
+          "388 facts",
+          "A full day on Mercury, from one sunrise ",
+          "A year on Mercury lasts about 88 Earth d",
+          "Facts",
+          "Filters",
+          "Library",
+          "Mercury is about 4,900 kilometers across",
+          "Search the facts",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
+          "Venus takes about 243 Earth days to turn",
+          "Venus turns on its axis in the opposite "
+        ]
+      }
+    }
+  },
+  "facts-phone-light": {
+    "file": "facts-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 55648,
+    "sha": "9d99a2a031a36c29c541fe05c8e30b399546e17f9eb08034a1e753c9a68a2a6e",
+    "fp": {
+      "off": {
+        "hash": "1ead1825438582ff867ad330bc218333ed82e008a5908e51c7acfb30c36ec746",
+        "n": 57,
+        "texts": [
+          "388 facts",
+          "A full day on Mercury, from one sunrise ",
+          "A year on Mercury lasts about 88 Earth d",
+          "Facts",
+          "Filters",
+          "Library",
+          "Mercury is about 4,900 kilometers across",
+          "Search the facts",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
+          "Venus takes about 243 Earth days to turn",
+          "Venus turns on its axis in the opposite "
+        ]
+      },
+      "on": {
+        "hash": "1ead1825438582ff867ad330bc218333ed82e008a5908e51c7acfb30c36ec746",
+        "n": 57,
+        "texts": [
+          "388 facts",
+          "A full day on Mercury, from one sunrise ",
+          "A year on Mercury lasts about 88 Earth d",
+          "Facts",
+          "Filters",
+          "Library",
+          "Mercury is about 4,900 kilometers across",
+          "Search the facts",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
+          "Venus takes about 243 Earth days to turn",
+          "Venus turns on its axis in the opposite "
+        ]
+      }
+    }
+  },
+  "first-lines-computer-dark": {
+    "file": "first-lines-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 71308,
+    "sha": "136331fc8a6068427e3237e2c3bb01b0fa70901ac4ef1e3c26af3cd9b144211b",
+    "fp": {
+      "off": {
+        "hash": "f89d620903834b15e5fe9f9ee873de80a2298b1b818643709509f77bab47f26a",
+        "n": 59,
+        "texts": [
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
+          "1,270 lines",
+          "Filters",
+          "First and last lines",
+          "First lines",
+          "Here is Edward Bear, coming downstairs n",
+          "In the drowsy heat of the summer afterno",
+          "It was Mr. Ricardo’s habit as soon as th",
+          "Last lines",
+          "Library",
+          "One day when Pooh Bear had nothing else ",
+          "Search lines, titles and authors",
+          "The House at Pooh Corner",
+          "The Red House Mystery",
+          "Winnie-the-Pooh"
+        ]
+      },
+      "on": {
+        "hash": "d4b058557375bdd662c8d20df7d8cd75545a50f568ab55946615ab33a75f0039",
+        "n": 59,
+        "texts": [
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
+          "1,270 lines",
+          "Filters",
+          "First and last lines",
+          "First lines",
+          "Here is Edward Bear, coming downstairs n",
+          "In the drowsy heat of the summer afterno",
+          "It was Mr. Ricardo’s habit as soon as th",
+          "Last lines",
+          "Library",
+          "One day when Pooh Bear had nothing else ",
+          "Search lines, titles and authors",
+          "The House at Pooh Corner",
+          "The Red House Mystery",
+          "Winnie-the-Pooh"
+        ]
+      }
+    }
+  },
+  "first-lines-computer-light": {
+    "file": "first-lines-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 73158,
+    "sha": "09d6522f8132d5bced3e6675b8d3700f954dcb856d9408d2cbaaaff0462e72a1",
+    "fp": {
+      "off": {
+        "hash": "8bbc65d866f777bce5182f3b874220da3c6462050f52b0ef5fcd10ad4b8004a4",
+        "n": 59,
+        "texts": [
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
+          "1,270 lines",
+          "Filters",
+          "First and last lines",
+          "First lines",
+          "Here is Edward Bear, coming downstairs n",
+          "In the drowsy heat of the summer afterno",
+          "It was Mr. Ricardo’s habit as soon as th",
+          "Last lines",
+          "Library",
+          "One day when Pooh Bear had nothing else ",
+          "Search lines, titles and authors",
+          "The House at Pooh Corner",
+          "The Red House Mystery",
+          "Winnie-the-Pooh"
+        ]
+      },
+      "on": {
+        "hash": "449bcb19c48ca11d525193a31ff72dec7b2733a206711b018714a373e423e083",
+        "n": 59,
+        "texts": [
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
+          "1,270 lines",
+          "Filters",
+          "First and last lines",
+          "First lines",
+          "Here is Edward Bear, coming downstairs n",
+          "In the drowsy heat of the summer afterno",
+          "It was Mr. Ricardo’s habit as soon as th",
+          "Last lines",
+          "Library",
+          "One day when Pooh Bear had nothing else ",
+          "Search lines, titles and authors",
+          "The House at Pooh Corner",
+          "The Red House Mystery",
+          "Winnie-the-Pooh"
+        ]
+      }
+    }
+  },
+  "first-lines-phone-dark": {
+    "file": "first-lines-phone-dark.webp",
+    "width": 585,
+    "height": 1181,
+    "bytes": 56528,
+    "sha": "5832efadf88d13b51fe0b1621a11e4a7ad2617ed801223b2ce667f91dfb4091a",
+    "fp": {
+      "off": {
+        "hash": "5eb05b40ae3314ccd900f2b39bd38304d2b0d83a3e5c90cdbebd1fbd50b03bca",
+        "n": 59,
+        "texts": [
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
+          ", A. E. W. Mason · 1910",
+          "1,270 lines",
+          "At the Villa Rose",
+          "Filters",
+          "First and last lines",
+          "First lines",
+          "Here is Edward Bear, coming downstairs n",
+          "In the drowsy heat of the summer afterno",
+          "It was Mr. Ricardo’s habit as soon as th",
+          "Last lines",
+          "Library",
+          "One day when Pooh Bear had nothing else ",
+          "Search lines, titles and authors",
+          "The House at Pooh Corner",
+          "The Red House Mystery",
+          "Winnie-the-Pooh"
+        ]
+      },
+      "on": {
+        "hash": "5eb05b40ae3314ccd900f2b39bd38304d2b0d83a3e5c90cdbebd1fbd50b03bca",
+        "n": 59,
+        "texts": [
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
+          ", A. E. W. Mason · 1910",
+          "1,270 lines",
+          "At the Villa Rose",
+          "Filters",
+          "First and last lines",
+          "First lines",
+          "Here is Edward Bear, coming downstairs n",
+          "In the drowsy heat of the summer afterno",
+          "It was Mr. Ricardo’s habit as soon as th",
+          "Last lines",
+          "Library",
+          "One day when Pooh Bear had nothing else ",
+          "Search lines, titles and authors",
+          "The House at Pooh Corner",
+          "The Red House Mystery",
+          "Winnie-the-Pooh"
+        ]
+      }
+    }
+  },
+  "first-lines-phone-light": {
+    "file": "first-lines-phone-light.webp",
+    "width": 585,
+    "height": 1181,
+    "bytes": 57742,
+    "sha": "94b00550d201886e0da253f6c9377a0fee03df44ec8cc98b11233dfc67e44863",
+    "fp": {
+      "off": {
+        "hash": "ad343bac176a26d52f7923cab489c6de5e4cc3405dc88648cbeef5405ccf1caa",
+        "n": 59,
+        "texts": [
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
+          ", A. E. W. Mason · 1910",
+          "1,270 lines",
+          "At the Villa Rose",
+          "Filters",
+          "First and last lines",
+          "First lines",
+          "Here is Edward Bear, coming downstairs n",
+          "In the drowsy heat of the summer afterno",
+          "It was Mr. Ricardo’s habit as soon as th",
+          "Last lines",
+          "Library",
+          "One day when Pooh Bear had nothing else ",
+          "Search lines, titles and authors",
+          "The House at Pooh Corner",
+          "The Red House Mystery",
+          "Winnie-the-Pooh"
+        ]
+      },
+      "on": {
+        "hash": "ad343bac176a26d52f7923cab489c6de5e4cc3405dc88648cbeef5405ccf1caa",
+        "n": 59,
+        "texts": [
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
+          ", A. E. W. Mason · 1910",
+          "1,270 lines",
+          "At the Villa Rose",
+          "Filters",
+          "First and last lines",
+          "First lines",
+          "Here is Edward Bear, coming downstairs n",
+          "In the drowsy heat of the summer afterno",
+          "It was Mr. Ricardo’s habit as soon as th",
+          "Last lines",
+          "Library",
+          "One day when Pooh Bear had nothing else ",
+          "Search lines, titles and authors",
+          "The House at Pooh Corner",
+          "The Red House Mystery",
+          "Winnie-the-Pooh"
         ]
       }
     }
@@ -3013,6 +4681,226 @@
       }
     }
   },
+  "idioms-computer-dark": {
+    "file": "idioms-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 27118,
+    "sha": "9e04a82b199000671482292feeb5cc3971ac7d07bbc23af9fed0774b273a8003",
+    "fp": {
+      "off": {
+        "hash": "c183ad0e87e208435c8ef8ae876e8d0532f812847b0ed730f8820793ad9461ee",
+        "n": 59,
+        "texts": [
+          "715 idioms",
+          "Every idiom",
+          "Filters",
+          "Idioms",
+          "Library",
+          "Search idioms",
+          "a piece of cake",
+          "break a leg",
+          "die",
+          "good luck (especially before a performan",
+          "kick the bucket",
+          "let the cat out of the bag",
+          "reveal a secret",
+          "reveal a secret accidentally",
+          "spill the beans"
+        ]
+      },
+      "on": {
+        "hash": "1c301588ae7c85d9d580c6621e0200fe9490e4da32a50c0bb3df9c96cc94c85f",
+        "n": 59,
+        "texts": [
+          "715 idioms",
+          "Every idiom",
+          "Filters",
+          "Idioms",
+          "Library",
+          "Search idioms",
+          "a piece of cake",
+          "break a leg",
+          "die",
+          "good luck (especially before a performan",
+          "kick the bucket",
+          "let the cat out of the bag",
+          "reveal a secret",
+          "reveal a secret accidentally",
+          "spill the beans"
+        ]
+      }
+    }
+  },
+  "idioms-computer-light": {
+    "file": "idioms-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 27916,
+    "sha": "eeba9f42f4db158a575082addc3e3c38a042917ac93df13a0783e90adb7b9b6f",
+    "fp": {
+      "off": {
+        "hash": "bbcd7639da6e4269eb250f2143f0ea99df5173aca549ce0861df19d6f18f4861",
+        "n": 59,
+        "texts": [
+          "715 idioms",
+          "Every idiom",
+          "Filters",
+          "Idioms",
+          "Library",
+          "Search idioms",
+          "a piece of cake",
+          "break a leg",
+          "die",
+          "good luck (especially before a performan",
+          "kick the bucket",
+          "let the cat out of the bag",
+          "reveal a secret",
+          "reveal a secret accidentally",
+          "spill the beans"
+        ]
+      },
+      "on": {
+        "hash": "6929a13c7fc7abf9a4549cf6b5c7ed3620e8435c49b7a7da38a1d33da6328ca5",
+        "n": 59,
+        "texts": [
+          "715 idioms",
+          "Every idiom",
+          "Filters",
+          "Idioms",
+          "Library",
+          "Search idioms",
+          "a piece of cake",
+          "break a leg",
+          "die",
+          "good luck (especially before a performan",
+          "kick the bucket",
+          "let the cat out of the bag",
+          "reveal a secret",
+          "reveal a secret accidentally",
+          "spill the beans"
+        ]
+      }
+    }
+  },
+  "idioms-phone-dark": {
+    "file": "idioms-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 38026,
+    "sha": "4a293bf69f9bf38081f09aedef7a4e63d4316424a703e1bf75596ef89648bf02",
+    "fp": {
+      "off": {
+        "hash": "847bc1af647e01dd8e722220b6ab09ed6667001815f68c9abccb41cc6c08a0e5",
+        "n": 65,
+        "texts": [
+          "715 idioms",
+          "Every idiom",
+          "Filters",
+          "Idioms",
+          "Library",
+          "Search idioms",
+          "a bird in the hand is worth two in the b",
+          "a piece of cake",
+          "break a leg",
+          "die",
+          "good luck (especially before a performan",
+          "kick the bucket",
+          "let the cat out of the bag",
+          "reveal a secret",
+          "reveal a secret accidentally",
+          "something very easy",
+          "spill the beans",
+          "the grass is always greener on the other",
+          "what you have is more valuable than what"
+        ]
+      },
+      "on": {
+        "hash": "847bc1af647e01dd8e722220b6ab09ed6667001815f68c9abccb41cc6c08a0e5",
+        "n": 65,
+        "texts": [
+          "715 idioms",
+          "Every idiom",
+          "Filters",
+          "Idioms",
+          "Library",
+          "Search idioms",
+          "a bird in the hand is worth two in the b",
+          "a piece of cake",
+          "break a leg",
+          "die",
+          "good luck (especially before a performan",
+          "kick the bucket",
+          "let the cat out of the bag",
+          "reveal a secret",
+          "reveal a secret accidentally",
+          "something very easy",
+          "spill the beans",
+          "the grass is always greener on the other",
+          "what you have is more valuable than what"
+        ]
+      }
+    }
+  },
+  "idioms-phone-light": {
+    "file": "idioms-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 39398,
+    "sha": "e386877e8fa2aad343b05f4364de8390e82fd517f67d089f6d46c2cdc558feae",
+    "fp": {
+      "off": {
+        "hash": "1fa2625e74fb26db9f53feb390372959dd0dc2ef87d340b86cf267a2aa0408cd",
+        "n": 65,
+        "texts": [
+          "715 idioms",
+          "Every idiom",
+          "Filters",
+          "Idioms",
+          "Library",
+          "Search idioms",
+          "a bird in the hand is worth two in the b",
+          "a piece of cake",
+          "break a leg",
+          "die",
+          "good luck (especially before a performan",
+          "kick the bucket",
+          "let the cat out of the bag",
+          "reveal a secret",
+          "reveal a secret accidentally",
+          "something very easy",
+          "spill the beans",
+          "the grass is always greener on the other",
+          "what you have is more valuable than what"
+        ]
+      },
+      "on": {
+        "hash": "1fa2625e74fb26db9f53feb390372959dd0dc2ef87d340b86cf267a2aa0408cd",
+        "n": 65,
+        "texts": [
+          "715 idioms",
+          "Every idiom",
+          "Filters",
+          "Idioms",
+          "Library",
+          "Search idioms",
+          "a bird in the hand is worth two in the b",
+          "a piece of cake",
+          "break a leg",
+          "die",
+          "good luck (especially before a performan",
+          "kick the bucket",
+          "let the cat out of the bag",
+          "reveal a secret",
+          "reveal a secret accidentally",
+          "something very easy",
+          "spill the beans",
+          "the grass is always greener on the other",
+          "what you have is more valuable than what"
+        ]
+      }
+    }
+  },
   "lesson-page-computer-dark": {
     "file": "lesson-page-computer-dark.webp",
     "width": 2048,
@@ -3141,12 +5029,12 @@
     "file": "lessons-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 16352,
-    "sha": "57aa8f9219130b4234203a2fd19506dba8bc811d4577544f47fe286a257eb5ff",
+    "bytes": 16444,
+    "sha": "1f0ea500c1d58c8d639e23d5a3c7485a83142321cefb485b16fb7e47bd8d6e86",
     "fp": {
       "off": {
-        "hash": "98cf1ccbbb5826ef0ef860b0e04d46dafada50ef4abb82dcf745977caef0d877",
-        "n": 31,
+        "hash": "442a919b4938ef478e86ecf85672a9a89581efbf57a26ae555b64e1abffb0f55",
+        "n": 33,
         "texts": [
           "Course",
           "Drills",
@@ -3162,8 +5050,8 @@
         ]
       },
       "on": {
-        "hash": "f27385eb7f1eb8dfdc935b9f910ac662fd1a4ea40aed22d11104879ada8ed487",
-        "n": 31,
+        "hash": "1513431375df7efd986c23fb52ca280ac66b2d53b12aa93bf176443a98ffbe47",
+        "n": 33,
         "texts": [
           "Course",
           "Drills",
@@ -3184,12 +5072,12 @@
     "file": "lessons-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 17322,
-    "sha": "e390e7e1e0a0b836d6ca3c6848720c2b116954a5dd0123c9521bdd46957741cb",
+    "bytes": 17388,
+    "sha": "93b9ae479aee90f604d176af3b607c41b5cc92872e0da1ed69189c9f8b78604e",
     "fp": {
       "off": {
-        "hash": "905969e2d8fb47829959326b1a990e07f2e1ce68f2a31260df95b482ed397650",
-        "n": 31,
+        "hash": "a30a82d2d37b89803eb6a7cf97a3504a36dd3d6b912954bb17e3c18b567ec458",
+        "n": 33,
         "texts": [
           "Course",
           "Drills",
@@ -3205,8 +5093,8 @@
         ]
       },
       "on": {
-        "hash": "bcecb23b20f04462e4a7e3e1b7390a8b15a74119ce8114902b886104758f22f1",
-        "n": 31,
+        "hash": "cdc4f1856b236b52c9b9984042562057ab0a2ec56d32a59d4ffdb3bf98e93bfb",
+        "n": 33,
         "texts": [
           "Course",
           "Drills",
@@ -3227,12 +5115,12 @@
     "file": "lessons-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 21532,
-    "sha": "cf0dd3b5f9d06e5fcfc3fccd6ac81836058b919a3005f6387bd4ec250eda3180",
+    "bytes": 21620,
+    "sha": "9d866d242878da2dc852b194564eed2705b352e0dbcf03468913cd23b605d17c",
     "fp": {
       "off": {
-        "hash": "e280c6f464bf0c78fcc54d38bfc5994fd2aeb9021f3d1993e7db03b991ecccb8",
-        "n": 66,
+        "hash": "4acda27eb5c8151c4b84ac300f1c4d9f0a2bfe3ac307c34cfd30038aca1f82e2",
+        "n": 68,
         "texts": [
           ", a set passage",
           "1",
@@ -3256,8 +5144,8 @@
         ]
       },
       "on": {
-        "hash": "e280c6f464bf0c78fcc54d38bfc5994fd2aeb9021f3d1993e7db03b991ecccb8",
-        "n": 66,
+        "hash": "4acda27eb5c8151c4b84ac300f1c4d9f0a2bfe3ac307c34cfd30038aca1f82e2",
+        "n": 68,
         "texts": [
           ", a set passage",
           "1",
@@ -3286,12 +5174,12 @@
     "file": "lessons-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 23190,
-    "sha": "ef3c5e54bfe19fd71dc59406be8d07e87ae5b7fd4f98599b8c7cb3eba17891a8",
+    "bytes": 23268,
+    "sha": "2c0d765e16af74ef0d0225855a81f4318644c5dd98b7bccfd13dd1b95200ead0",
     "fp": {
       "off": {
-        "hash": "e217332b78f970a9771a4a73684ccb48080c5b72bb8e0d2a1fb8c20a5b28bcdc",
-        "n": 66,
+        "hash": "578549abcf74eb46424fc2dfe1cdc0cc0058c403dea290cd95d68ef152c4ddce",
+        "n": 68,
         "texts": [
           ", a set passage",
           "1",
@@ -3315,8 +5203,8 @@
         ]
       },
       "on": {
-        "hash": "e217332b78f970a9771a4a73684ccb48080c5b72bb8e0d2a1fb8c20a5b28bcdc",
-        "n": 66,
+        "hash": "578549abcf74eb46424fc2dfe1cdc0cc0058c403dea290cd95d68ef152c4ddce",
+        "n": 68,
         "texts": [
           ", a set passage",
           "1",
@@ -5361,6 +7249,230 @@
       }
     }
   },
+  "parables-computer-dark": {
+    "file": "parables-computer-dark.webp",
+    "width": 1536,
+    "height": 875,
+    "bytes": 72744,
+    "sha": "b3bc4e1c31e98349aef3f93cfcac5b083b2ac97a711819edf6358f083357a561",
+    "fp": {
+      "off": {
+        "hash": "46ddab1860f4f4f563868ff0b6628462ec9fd63d4444d7b49c36c61b62ff0f3c",
+        "n": 92,
+        "texts": [
+          "287 parables",
+          "Fables and parables",
+          "Filters",
+          "Library",
+          "Search parables",
+          "See all",
+          "Under 600 characters",
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”",
+          "“The Old Woman and the Wine-Jar”",
+          "“The Shipwrecked Man and the Sea”",
+          "“The Thieves and the Cock”"
+        ]
+      },
+      "on": {
+        "hash": "3b456081bb7c78fb25e6c91413cd05fb716e8b9ae58c1e91bab1ed8990c7c7c8",
+        "n": 92,
+        "texts": [
+          "287 parables",
+          "Fables and parables",
+          "Filters",
+          "Library",
+          "Search parables",
+          "See all",
+          "Under 600 characters",
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”",
+          "“The Old Woman and the Wine-Jar”",
+          "“The Shipwrecked Man and the Sea”",
+          "“The Thieves and the Cock”"
+        ]
+      }
+    }
+  },
+  "parables-computer-light": {
+    "file": "parables-computer-light.webp",
+    "width": 1536,
+    "height": 875,
+    "bytes": 72738,
+    "sha": "402207a56c6aa47ba14dfad5fdcd84488c3bff03fb7786c18d506f11b2cca6a2",
+    "fp": {
+      "off": {
+        "hash": "f023037dbcaf0c7c79ef93746a51d61876cc9870b5952524ad5436b668697a28",
+        "n": 92,
+        "texts": [
+          "287 parables",
+          "Fables and parables",
+          "Filters",
+          "Library",
+          "Search parables",
+          "See all",
+          "Under 600 characters",
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”",
+          "“The Old Woman and the Wine-Jar”",
+          "“The Shipwrecked Man and the Sea”",
+          "“The Thieves and the Cock”"
+        ]
+      },
+      "on": {
+        "hash": "678e9212b76e67659c49bb8acbe78689c427e5f4792f80555394a961603de38b",
+        "n": 92,
+        "texts": [
+          "287 parables",
+          "Fables and parables",
+          "Filters",
+          "Library",
+          "Search parables",
+          "See all",
+          "Under 600 characters",
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”",
+          "“The Old Woman and the Wine-Jar”",
+          "“The Shipwrecked Man and the Sea”",
+          "“The Thieves and the Cock”"
+        ]
+      }
+    }
+  },
+  "parables-phone-dark": {
+    "file": "parables-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 56766,
+    "sha": "8c6850c4cce488b8458e574f52930fefb560ec562120af3f4522130adaf61287",
+    "fp": {
+      "off": {
+        "hash": "cbdba574b7f975e103ead1d1bed35e6697bee3d75eaf9b32c7f02b4bd050d4ab",
+        "n": 97,
+        "texts": [
+          "2 min",
+          "287 parables",
+          "3 min",
+          "4 min",
+          "Every parable",
+          "Fables and parables",
+          "Filters",
+          "Library",
+          "Search parables",
+          "See all",
+          "The Ant and the Grasshopper",
+          "The Fox and the Grapes",
+          "The Tortoise and the Hare",
+          "Under 600 characters",
+          "about 2 minutes to type",
+          "about 3 minutes to type",
+          "about 4 minutes to type",
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”"
+        ]
+      },
+      "on": {
+        "hash": "cbdba574b7f975e103ead1d1bed35e6697bee3d75eaf9b32c7f02b4bd050d4ab",
+        "n": 97,
+        "texts": [
+          "2 min",
+          "287 parables",
+          "3 min",
+          "4 min",
+          "Every parable",
+          "Fables and parables",
+          "Filters",
+          "Library",
+          "Search parables",
+          "See all",
+          "The Ant and the Grasshopper",
+          "The Fox and the Grapes",
+          "The Tortoise and the Hare",
+          "Under 600 characters",
+          "about 2 minutes to type",
+          "about 3 minutes to type",
+          "about 4 minutes to type",
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”"
+        ]
+      }
+    }
+  },
+  "parables-phone-light": {
+    "file": "parables-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 57670,
+    "sha": "36b3a7fe1932db16791ff13f14c0adebe5f446cd590bf7c29f36b956e267df73",
+    "fp": {
+      "off": {
+        "hash": "8c79a9f969e5a7579b6d871ab1e13cddcfc23d2e3aedd89be023d56ed261b6c0",
+        "n": 97,
+        "texts": [
+          "2 min",
+          "287 parables",
+          "3 min",
+          "4 min",
+          "Every parable",
+          "Fables and parables",
+          "Filters",
+          "Library",
+          "Search parables",
+          "See all",
+          "The Ant and the Grasshopper",
+          "The Fox and the Grapes",
+          "The Tortoise and the Hare",
+          "Under 600 characters",
+          "about 2 minutes to type",
+          "about 3 minutes to type",
+          "about 4 minutes to type",
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”"
+        ]
+      },
+      "on": {
+        "hash": "8c79a9f969e5a7579b6d871ab1e13cddcfc23d2e3aedd89be023d56ed261b6c0",
+        "n": 97,
+        "texts": [
+          "2 min",
+          "287 parables",
+          "3 min",
+          "4 min",
+          "Every parable",
+          "Fables and parables",
+          "Filters",
+          "Library",
+          "Search parables",
+          "See all",
+          "The Ant and the Grasshopper",
+          "The Fox and the Grapes",
+          "The Tortoise and the Hare",
+          "Under 600 characters",
+          "about 2 minutes to type",
+          "about 3 minutes to type",
+          "about 4 minutes to type",
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”"
+        ]
+      }
+    }
+  },
   "pi-run-computer-dark": {
     "file": "pi-run-computer-dark.webp",
     "width": 2048,
@@ -5843,6 +7955,470 @@
       }
     }
   },
+  "plays-computer-dark": {
+    "file": "plays-computer-dark.webp",
+    "width": 1536,
+    "height": 875,
+    "bytes": 61120,
+    "sha": "97cd62244b1c596e1eb1b7264f15a156686b4a80fd8ece9fb044ca3d3e5a67d5",
+    "fp": {
+      "off": {
+        "hash": "5c8551fb04582d6fa345d70cf99004a88f4f82bc24c3564c096f1ccf2e65e6d0",
+        "n": 85,
+        "texts": [
+          "24 plays",
+          "Filters",
+          "Library",
+          "Plays",
+          "Scenes",
+          "Search the plays",
+          "See all",
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“King Lear, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“The Alchemist, Act I, Scene I”",
+          "“The Tragical History of Doctor Faustus,",
+          "“Twelfth Night, Act II, Scene V”"
+        ]
+      },
+      "on": {
+        "hash": "1757d638c3a90e0918508ccf184ba42a85e7b51a6bbc580f03b5cdbac36bdd74",
+        "n": 85,
+        "texts": [
+          "24 plays",
+          "Filters",
+          "Library",
+          "Plays",
+          "Scenes",
+          "Search the plays",
+          "See all",
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“King Lear, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“The Alchemist, Act I, Scene I”",
+          "“The Tragical History of Doctor Faustus,",
+          "“Twelfth Night, Act II, Scene V”"
+        ]
+      }
+    }
+  },
+  "plays-computer-light": {
+    "file": "plays-computer-light.webp",
+    "width": 1536,
+    "height": 875,
+    "bytes": 62948,
+    "sha": "63e479997b31b455a935940aac030ad438df639e3a5675dc12e8e25b031509f4",
+    "fp": {
+      "off": {
+        "hash": "ff6aa9e12b8a0a0ce2fc0a1317ae683cf0b9121c30f7a91172be98699717d573",
+        "n": 85,
+        "texts": [
+          "24 plays",
+          "Filters",
+          "Library",
+          "Plays",
+          "Scenes",
+          "Search the plays",
+          "See all",
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“King Lear, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“The Alchemist, Act I, Scene I”",
+          "“The Tragical History of Doctor Faustus,",
+          "“Twelfth Night, Act II, Scene V”"
+        ]
+      },
+      "on": {
+        "hash": "b52bf7b3ef93904df8f654924f5f77981021f716db00069f315e3abec321f161",
+        "n": 85,
+        "texts": [
+          "24 plays",
+          "Filters",
+          "Library",
+          "Plays",
+          "Scenes",
+          "Search the plays",
+          "See all",
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“King Lear, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“The Alchemist, Act I, Scene I”",
+          "“The Tragical History of Doctor Faustus,",
+          "“Twelfth Night, Act II, Scene V”"
+        ]
+      }
+    }
+  },
+  "plays-phone-dark": {
+    "file": "plays-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 52880,
+    "sha": "78f3a348bb03430eb1e92f6eb22ec38481dd8363afa006208347d636cd25a12d",
+    "fp": {
+      "off": {
+        "hash": "d5f1f0af0caac4cbe3aebd32b8de0b4d2c6aa5d7e2d7b97aee6abd0b3e9f59ff",
+        "n": 75,
+        "texts": [
+          "1 hr",
+          "24 plays",
+          "Atsumori",
+          "Dulcitius",
+          "Every play",
+          "Filters",
+          "Library",
+          "Plays",
+          "Roswitha of Gandersheim · 10th century ·",
+          "Scenes",
+          "Search the plays",
+          "See all",
+          "William Shakespeare",
+          "about 1 hour to type",
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“Twelfth Night, Act II, Scene V”"
+        ]
+      },
+      "on": {
+        "hash": "d5f1f0af0caac4cbe3aebd32b8de0b4d2c6aa5d7e2d7b97aee6abd0b3e9f59ff",
+        "n": 75,
+        "texts": [
+          "1 hr",
+          "24 plays",
+          "Atsumori",
+          "Dulcitius",
+          "Every play",
+          "Filters",
+          "Library",
+          "Plays",
+          "Roswitha of Gandersheim · 10th century ·",
+          "Scenes",
+          "Search the plays",
+          "See all",
+          "William Shakespeare",
+          "about 1 hour to type",
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“Twelfth Night, Act II, Scene V”"
+        ]
+      }
+    }
+  },
+  "plays-phone-light": {
+    "file": "plays-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 54080,
+    "sha": "ce99e55da836372dfe17e6066a38d6ec2ec7b00d82a535eee21e45896a5938ff",
+    "fp": {
+      "off": {
+        "hash": "513f8bd3626982a68071d7b70d541494deaa9a4f7a9bbd40c4c3dab67a238554",
+        "n": 75,
+        "texts": [
+          "1 hr",
+          "24 plays",
+          "Atsumori",
+          "Dulcitius",
+          "Every play",
+          "Filters",
+          "Library",
+          "Plays",
+          "Roswitha of Gandersheim · 10th century ·",
+          "Scenes",
+          "Search the plays",
+          "See all",
+          "William Shakespeare",
+          "about 1 hour to type",
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“Twelfth Night, Act II, Scene V”"
+        ]
+      },
+      "on": {
+        "hash": "513f8bd3626982a68071d7b70d541494deaa9a4f7a9bbd40c4c3dab67a238554",
+        "n": 75,
+        "texts": [
+          "1 hr",
+          "24 plays",
+          "Atsumori",
+          "Dulcitius",
+          "Every play",
+          "Filters",
+          "Library",
+          "Plays",
+          "Roswitha of Gandersheim · 10th century ·",
+          "Scenes",
+          "Search the plays",
+          "See all",
+          "William Shakespeare",
+          "about 1 hour to type",
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“Twelfth Night, Act II, Scene V”"
+        ]
+      }
+    }
+  },
+  "poetry-computer-dark": {
+    "file": "poetry-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 31064,
+    "sha": "436e7402756989ceb27902880811c12858ebf03641375d2ba4186bde3d9071be",
+    "fp": {
+      "off": {
+        "hash": "de0220deef12aed4d0bd004f039fca573036075b54f4b41d89924fa1ee9f28fd",
+        "n": 66,
+        "texts": [
+          "2 min",
+          "271 poems",
+          "Emily Dickinson",
+          "Every poem",
+          "Filters",
+          "Hope is the thing with feathers",
+          "I met a traveller from an antique land, ",
+          "Library",
+          "Ozymandias",
+          "Percy Bysshe Shelley, 1818",
+          "Poetry",
+          "Read",
+          "Search poetry",
+          "Song of Myself (excerpt)",
+          "Start typing",
+          "about 2 minutes to type",
+          "·",
+          "· 1891"
+        ]
+      },
+      "on": {
+        "hash": "ce4f69ce9ae82e842e9f7eeda9587818a0286b92900fa83af8e6d1bb3b7e6f7b",
+        "n": 66,
+        "texts": [
+          "2 min",
+          "271 poems",
+          "Emily Dickinson",
+          "Every poem",
+          "Filters",
+          "Hope is the thing with feathers",
+          "I met a traveller from an antique land, ",
+          "Library",
+          "Ozymandias",
+          "Percy Bysshe Shelley, 1818",
+          "Poetry",
+          "Read",
+          "Search poetry",
+          "Song of Myself (excerpt)",
+          "Start typing",
+          "about 2 minutes to type",
+          "·",
+          "· 1891"
+        ]
+      }
+    }
+  },
+  "poetry-computer-light": {
+    "file": "poetry-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 32088,
+    "sha": "13c815e2d778c91fac51a7cbc71bcc791c82f865e67f7d2ef982ce5180bdb198",
+    "fp": {
+      "off": {
+        "hash": "a34e2d757a949558afbd1e004ed1e46b85734f2b8cf4b5c926fd205636db50c6",
+        "n": 66,
+        "texts": [
+          "2 min",
+          "271 poems",
+          "Emily Dickinson",
+          "Every poem",
+          "Filters",
+          "Hope is the thing with feathers",
+          "I met a traveller from an antique land, ",
+          "Library",
+          "Ozymandias",
+          "Percy Bysshe Shelley, 1818",
+          "Poetry",
+          "Read",
+          "Search poetry",
+          "Song of Myself (excerpt)",
+          "Start typing",
+          "about 2 minutes to type",
+          "·",
+          "· 1891"
+        ]
+      },
+      "on": {
+        "hash": "7d762a558824ff52a5a74e7d65155cd273f9b519b1921fbf14641a8ed999dab5",
+        "n": 66,
+        "texts": [
+          "2 min",
+          "271 poems",
+          "Emily Dickinson",
+          "Every poem",
+          "Filters",
+          "Hope is the thing with feathers",
+          "I met a traveller from an antique land, ",
+          "Library",
+          "Ozymandias",
+          "Percy Bysshe Shelley, 1818",
+          "Poetry",
+          "Read",
+          "Search poetry",
+          "Song of Myself (excerpt)",
+          "Start typing",
+          "about 2 minutes to type",
+          "·",
+          "· 1891"
+        ]
+      }
+    }
+  },
+  "poetry-phone-dark": {
+    "file": "poetry-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 38018,
+    "sha": "0f9f5859164997ea0481581e47c74e7c72fe3191a1a869ae7c5b7ddd8ed96a50",
+    "fp": {
+      "off": {
+        "hash": "2dc99b65af1baee1a0a0ecd2fc0f1747b926e8785c04185b507167e25bd34e7c",
+        "n": 87,
+        "texts": [
+          "1 min",
+          "2 min",
+          "271 poems",
+          "Emily Dickinson",
+          "Endymion (opening)",
+          "Every poem",
+          "Filters",
+          "Hope is the thing with feathers",
+          "I met a traveller from an antique land, ",
+          "John Keats",
+          "Library",
+          "Ozymandias",
+          "Percy Bysshe Shelley, 1818",
+          "Poetry",
+          "Read",
+          "Search poetry",
+          "Song of Myself (excerpt)",
+          "Sonnet 18",
+          "Start typing",
+          "Walt Whitman",
+          "William Shakespeare",
+          "about 1 minute to type",
+          "about 2 minutes to type",
+          "·"
+        ]
+      },
+      "on": {
+        "hash": "2dc99b65af1baee1a0a0ecd2fc0f1747b926e8785c04185b507167e25bd34e7c",
+        "n": 87,
+        "texts": [
+          "1 min",
+          "2 min",
+          "271 poems",
+          "Emily Dickinson",
+          "Endymion (opening)",
+          "Every poem",
+          "Filters",
+          "Hope is the thing with feathers",
+          "I met a traveller from an antique land, ",
+          "John Keats",
+          "Library",
+          "Ozymandias",
+          "Percy Bysshe Shelley, 1818",
+          "Poetry",
+          "Read",
+          "Search poetry",
+          "Song of Myself (excerpt)",
+          "Sonnet 18",
+          "Start typing",
+          "Walt Whitman",
+          "William Shakespeare",
+          "about 1 minute to type",
+          "about 2 minutes to type",
+          "·"
+        ]
+      }
+    }
+  },
+  "poetry-phone-light": {
+    "file": "poetry-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 39202,
+    "sha": "d887ff2ee45f1da88195a16c215d31458702a3e273794db696a36f0db45e7747",
+    "fp": {
+      "off": {
+        "hash": "f4993e07108f92db2420fffa0e22530ace011e96ba86883a29dc79dd58dcee1d",
+        "n": 87,
+        "texts": [
+          "1 min",
+          "2 min",
+          "271 poems",
+          "Emily Dickinson",
+          "Endymion (opening)",
+          "Every poem",
+          "Filters",
+          "Hope is the thing with feathers",
+          "I met a traveller from an antique land, ",
+          "John Keats",
+          "Library",
+          "Ozymandias",
+          "Percy Bysshe Shelley, 1818",
+          "Poetry",
+          "Read",
+          "Search poetry",
+          "Song of Myself (excerpt)",
+          "Sonnet 18",
+          "Start typing",
+          "Walt Whitman",
+          "William Shakespeare",
+          "about 1 minute to type",
+          "about 2 minutes to type",
+          "·"
+        ]
+      },
+      "on": {
+        "hash": "f4993e07108f92db2420fffa0e22530ace011e96ba86883a29dc79dd58dcee1d",
+        "n": 87,
+        "texts": [
+          "1 min",
+          "2 min",
+          "271 poems",
+          "Emily Dickinson",
+          "Endymion (opening)",
+          "Every poem",
+          "Filters",
+          "Hope is the thing with feathers",
+          "I met a traveller from an antique land, ",
+          "John Keats",
+          "Library",
+          "Ozymandias",
+          "Percy Bysshe Shelley, 1818",
+          "Poetry",
+          "Read",
+          "Search poetry",
+          "Song of Myself (excerpt)",
+          "Sonnet 18",
+          "Start typing",
+          "Walt Whitman",
+          "William Shakespeare",
+          "about 1 minute to type",
+          "about 2 minutes to type",
+          "·"
+        ]
+      }
+    }
+  },
   "practice-computer-dark": {
     "file": "practice-computer-dark.webp",
     "width": 2048,
@@ -6191,6 +8767,836 @@
       }
     }
   },
+  "quotes-computer-dark": {
+    "file": "quotes-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 74886,
+    "sha": "7bf1d1fa22f84a23347d8c584ab9c46412b50750e62c667dbf8ac0d4903eeb61",
+    "fp": {
+      "off": {
+        "hash": "f17b47c86e0653e1e8ad0f20afd42638bd301f1ab9918f978a5ccc8862c67ae6",
+        "n": 59,
+        "texts": [
+          "8,026 quotes",
+          "A parent gives life, but as parent, give",
+          "All State education is a sort of dynamo ",
+          "All the steam in the world could not, li",
+          "But the very fact that a Line is visible",
+          "Edwin A. Abbott · · 1884",
+          "Filters",
+          "Flatland",
+          "Henry Adams · · 1918",
+          "Library",
+          "Quotes",
+          "Search words, authors, works and years",
+          "The Education of Henry Adams"
+        ]
+      },
+      "on": {
+        "hash": "444e735c9317d753b8bebbca93efc8432e778e401b0fbdacdea16f6223992932",
+        "n": 59,
+        "texts": [
+          "8,026 quotes",
+          "A parent gives life, but as parent, give",
+          "All State education is a sort of dynamo ",
+          "All the steam in the world could not, li",
+          "But the very fact that a Line is visible",
+          "Edwin A. Abbott · · 1884",
+          "Filters",
+          "Flatland",
+          "Henry Adams · · 1918",
+          "Library",
+          "Quotes",
+          "Search words, authors, works and years",
+          "The Education of Henry Adams"
+        ]
+      }
+    }
+  },
+  "quotes-computer-light": {
+    "file": "quotes-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 76808,
+    "sha": "9209540d6266b11f1771612c6b61903268200cbc014095b12a72494afa9b6335",
+    "fp": {
+      "off": {
+        "hash": "8ddc2d6747d074e2eb33219b2c76c6f5b58e4e6f6d7603a0786f691512e638dc",
+        "n": 59,
+        "texts": [
+          "8,026 quotes",
+          "A parent gives life, but as parent, give",
+          "All State education is a sort of dynamo ",
+          "All the steam in the world could not, li",
+          "But the very fact that a Line is visible",
+          "Edwin A. Abbott · · 1884",
+          "Filters",
+          "Flatland",
+          "Henry Adams · · 1918",
+          "Library",
+          "Quotes",
+          "Search words, authors, works and years",
+          "The Education of Henry Adams"
+        ]
+      },
+      "on": {
+        "hash": "60be315322105ad87f2a990dbe6e3f048bae81c72142412c45c827470d2f137d",
+        "n": 59,
+        "texts": [
+          "8,026 quotes",
+          "A parent gives life, but as parent, give",
+          "All State education is a sort of dynamo ",
+          "All the steam in the world could not, li",
+          "But the very fact that a Line is visible",
+          "Edwin A. Abbott · · 1884",
+          "Filters",
+          "Flatland",
+          "Henry Adams · · 1918",
+          "Library",
+          "Quotes",
+          "Search words, authors, works and years",
+          "The Education of Henry Adams"
+        ]
+      }
+    }
+  },
+  "quotes-phone-dark": {
+    "file": "quotes-phone-dark.webp",
+    "width": 624,
+    "height": 1259,
+    "bytes": 53564,
+    "sha": "c294c9b1cbfa91cc839f89cf98bda1972adb8e6f313d64041fb90941ec043b55",
+    "fp": {
+      "off": {
+        "hash": "f88440d17540da4ad60ba21791f120463e203bd8b3ffc9e18fb279050650edea",
+        "n": 54,
+        "texts": [
+          "8,026 quotes",
+          "A parent gives life, but as parent, give",
+          "All State education is a sort of dynamo ",
+          "All the steam in the world could not, li",
+          "But the very fact that a Line is visible",
+          "Edwin A. Abbott · · 1884",
+          "Filters",
+          "Flatland",
+          "Henry Adams · · 1918",
+          "Library",
+          "Quotes",
+          "Search words, authors, works and years",
+          "The Education of Henry Adams"
+        ]
+      },
+      "on": {
+        "hash": "f88440d17540da4ad60ba21791f120463e203bd8b3ffc9e18fb279050650edea",
+        "n": 54,
+        "texts": [
+          "8,026 quotes",
+          "A parent gives life, but as parent, give",
+          "All State education is a sort of dynamo ",
+          "All the steam in the world could not, li",
+          "But the very fact that a Line is visible",
+          "Edwin A. Abbott · · 1884",
+          "Filters",
+          "Flatland",
+          "Henry Adams · · 1918",
+          "Library",
+          "Quotes",
+          "Search words, authors, works and years",
+          "The Education of Henry Adams"
+        ]
+      }
+    }
+  },
+  "quotes-phone-light": {
+    "file": "quotes-phone-light.webp",
+    "width": 624,
+    "height": 1259,
+    "bytes": 54694,
+    "sha": "9e7d2eff55f97436ed35552785de05abe7a3ab628af0db86da1810afdd325e43",
+    "fp": {
+      "off": {
+        "hash": "eae13def0dea5e74746a9fa988f435bf22acb9fb6c0ffe0b0716a12985c68caf",
+        "n": 54,
+        "texts": [
+          "8,026 quotes",
+          "A parent gives life, but as parent, give",
+          "All State education is a sort of dynamo ",
+          "All the steam in the world could not, li",
+          "But the very fact that a Line is visible",
+          "Edwin A. Abbott · · 1884",
+          "Filters",
+          "Flatland",
+          "Henry Adams · · 1918",
+          "Library",
+          "Quotes",
+          "Search words, authors, works and years",
+          "The Education of Henry Adams"
+        ]
+      },
+      "on": {
+        "hash": "eae13def0dea5e74746a9fa988f435bf22acb9fb6c0ffe0b0716a12985c68caf",
+        "n": 54,
+        "texts": [
+          "8,026 quotes",
+          "A parent gives life, but as parent, give",
+          "All State education is a sort of dynamo ",
+          "All the steam in the world could not, li",
+          "But the very fact that a Line is visible",
+          "Edwin A. Abbott · · 1884",
+          "Filters",
+          "Flatland",
+          "Henry Adams · · 1918",
+          "Library",
+          "Quotes",
+          "Search words, authors, works and years",
+          "The Education of Henry Adams"
+        ]
+      }
+    }
+  },
+  "ranks-computer-dark": {
+    "file": "ranks-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 34560,
+    "sha": "cf70ca6c778f486d12f5645fe20ba959c18f6a633118b289b1ecba53c2f226b3",
+    "fp": {
+      "off": {
+        "hash": "9398b7ceba9f2a23d8c64c99fc1f9bf08b8e3c90237bdb0a6345fdb02c915734",
+        "n": 115,
+        "texts": [
+          ", level 1",
+          ", level 11",
+          ", level 13",
+          ", level 15",
+          ", level 5",
+          ", level 7",
+          ", level 9",
+          "20 wpm",
+          "30 wpm",
+          "40 wpm",
+          "50 wpm",
+          "60 wpm",
+          "70 wpm",
+          "Courier",
+          "Fighter",
+          "From",
+          "Lookout",
+          "Marksman",
+          "Ranks",
+          "Recruit",
+          "Scout",
+          "Squad Leader",
+          "Start typing",
+          "The ranks",
+          "Where you start",
+          "You",
+          "Your rank",
+          "Your rank shows here after a few runs of"
+        ]
+      },
+      "on": {
+        "hash": "c4010e7469e9bacb940c06d2474a96c084d6f0789ab90a5e63558ae780aed7ae",
+        "n": 115,
+        "texts": [
+          ", level 1",
+          ", level 11",
+          ", level 13",
+          ", level 15",
+          ", level 5",
+          ", level 7",
+          ", level 9",
+          "20 wpm",
+          "30 wpm",
+          "40 wpm",
+          "50 wpm",
+          "60 wpm",
+          "70 wpm",
+          "Courier",
+          "Fighter",
+          "From",
+          "Lookout",
+          "Marksman",
+          "Ranks",
+          "Recruit",
+          "Scout",
+          "Squad Leader",
+          "Start typing",
+          "The ranks",
+          "Where you start",
+          "You",
+          "Your rank",
+          "Your rank shows here after a few runs of"
+        ]
+      }
+    }
+  },
+  "ranks-computer-light": {
+    "file": "ranks-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 35260,
+    "sha": "9a5daed13dacc9576d7732f0bf75605401941ca62003681d916c384f2a873d62",
+    "fp": {
+      "off": {
+        "hash": "6b8dfd717fa8bab220f92223fda633494435cf9b367793fedf7a6d9d30df2e9f",
+        "n": 115,
+        "texts": [
+          ", level 1",
+          ", level 11",
+          ", level 13",
+          ", level 15",
+          ", level 5",
+          ", level 7",
+          ", level 9",
+          "20 wpm",
+          "30 wpm",
+          "40 wpm",
+          "50 wpm",
+          "60 wpm",
+          "70 wpm",
+          "Courier",
+          "Fighter",
+          "From",
+          "Lookout",
+          "Marksman",
+          "Ranks",
+          "Recruit",
+          "Scout",
+          "Squad Leader",
+          "Start typing",
+          "The ranks",
+          "Where you start",
+          "You",
+          "Your rank",
+          "Your rank shows here after a few runs of"
+        ]
+      },
+      "on": {
+        "hash": "6c6e12950c28ba2da1fb9d2aec49eafe77a2fcf9bf64987e2dcaea8c11da0cc8",
+        "n": 115,
+        "texts": [
+          ", level 1",
+          ", level 11",
+          ", level 13",
+          ", level 15",
+          ", level 5",
+          ", level 7",
+          ", level 9",
+          "20 wpm",
+          "30 wpm",
+          "40 wpm",
+          "50 wpm",
+          "60 wpm",
+          "70 wpm",
+          "Courier",
+          "Fighter",
+          "From",
+          "Lookout",
+          "Marksman",
+          "Ranks",
+          "Recruit",
+          "Scout",
+          "Squad Leader",
+          "Start typing",
+          "The ranks",
+          "Where you start",
+          "You",
+          "Your rank",
+          "Your rank shows here after a few runs of"
+        ]
+      }
+    }
+  },
+  "ranks-phone-dark": {
+    "file": "ranks-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 42320,
+    "sha": "28b1ce8967aab4d86f917343369f45293b24e70566de55942e8b08da7987c0bb",
+    "fp": {
+      "off": {
+        "hash": "449a0270c9a60b4b4dc1d5f8be4373206176dcaffb348104d9cda90160215121",
+        "n": 153,
+        "texts": [
+          ", level 1",
+          ", level 11",
+          ", level 13",
+          ", level 15",
+          ", level 17",
+          ", level 19",
+          ", level 22",
+          ", level 5",
+          ", level 7",
+          ", level 9",
+          "105 wpm",
+          "20 wpm",
+          "30 wpm",
+          "40 wpm",
+          "50 wpm",
+          "60 wpm",
+          "70 wpm",
+          "80 wpm",
+          "90 wpm",
+          "Column Leader",
+          "Courier",
+          "Field Commander",
+          "Fighter",
+          "From",
+          "Lookout",
+          "Marksman",
+          "Platoon Leader",
+          "Ranks",
+          "Recruit",
+          "Scout",
+          "Squad Leader",
+          "Start typing",
+          "The ranks",
+          "Where you start",
+          "You",
+          "Your rank",
+          "Your rank shows here after a few runs of"
+        ]
+      },
+      "on": {
+        "hash": "8108170639de4a91aa0fd85de775e96e13a100f1504411f60c690eb4b1a06cd5",
+        "n": 153,
+        "texts": [
+          ", level 1",
+          ", level 11",
+          ", level 13",
+          ", level 15",
+          ", level 17",
+          ", level 19",
+          ", level 22",
+          ", level 5",
+          ", level 7",
+          ", level 9",
+          "105 wpm",
+          "20 wpm",
+          "30 wpm",
+          "40 wpm",
+          "50 wpm",
+          "60 wpm",
+          "70 wpm",
+          "80 wpm",
+          "90 wpm",
+          "Column Leader",
+          "Courier",
+          "Field Commander",
+          "Fighter",
+          "From",
+          "Lookout",
+          "Marksman",
+          "Platoon Leader",
+          "Ranks",
+          "Recruit",
+          "Scout",
+          "Squad Leader",
+          "Start typing",
+          "The ranks",
+          "Where you start",
+          "You",
+          "Your rank",
+          "Your rank shows here after a few runs of"
+        ]
+      }
+    }
+  },
+  "ranks-phone-light": {
+    "file": "ranks-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 43258,
+    "sha": "db21cd3c7eee5b6cdd8a2b0c9d9915030f3239584886eab10ed73b7bf3094cd6",
+    "fp": {
+      "off": {
+        "hash": "0b50adc065c1041bc255d07a7e3c1a88373231680b0725a76b58557d5ffcc4ea",
+        "n": 153,
+        "texts": [
+          ", level 1",
+          ", level 11",
+          ", level 13",
+          ", level 15",
+          ", level 17",
+          ", level 19",
+          ", level 22",
+          ", level 5",
+          ", level 7",
+          ", level 9",
+          "105 wpm",
+          "20 wpm",
+          "30 wpm",
+          "40 wpm",
+          "50 wpm",
+          "60 wpm",
+          "70 wpm",
+          "80 wpm",
+          "90 wpm",
+          "Column Leader",
+          "Courier",
+          "Field Commander",
+          "Fighter",
+          "From",
+          "Lookout",
+          "Marksman",
+          "Platoon Leader",
+          "Ranks",
+          "Recruit",
+          "Scout",
+          "Squad Leader",
+          "Start typing",
+          "The ranks",
+          "Where you start",
+          "You",
+          "Your rank",
+          "Your rank shows here after a few runs of"
+        ]
+      },
+      "on": {
+        "hash": "84832f55edcc4575bc618612ea69e4662a7faca6eecf16361f044644d130d8b4",
+        "n": 153,
+        "texts": [
+          ", level 1",
+          ", level 11",
+          ", level 13",
+          ", level 15",
+          ", level 17",
+          ", level 19",
+          ", level 22",
+          ", level 5",
+          ", level 7",
+          ", level 9",
+          "105 wpm",
+          "20 wpm",
+          "30 wpm",
+          "40 wpm",
+          "50 wpm",
+          "60 wpm",
+          "70 wpm",
+          "80 wpm",
+          "90 wpm",
+          "Column Leader",
+          "Courier",
+          "Field Commander",
+          "Fighter",
+          "From",
+          "Lookout",
+          "Marksman",
+          "Platoon Leader",
+          "Ranks",
+          "Recruit",
+          "Scout",
+          "Squad Leader",
+          "Start typing",
+          "The ranks",
+          "Where you start",
+          "You",
+          "Your rank",
+          "Your rank shows here after a few runs of"
+        ]
+      }
+    }
+  },
+  "reader-more-computer-dark": {
+    "file": "reader-more-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 80624,
+    "sha": "4a0ffe485955f7af267317bdffe4ad9bdfdf3cd69867032df0fd270b6513d1da",
+    "fp": {
+      "off": {
+        "hash": "94798516ca4710de1bbed142a8cc69d46b23637ef266386eec03ad333dd0aa6a",
+        "n": 57,
+        "texts": [
+          "Alice was beginning to get very tired of",
+          "Alice’s Adventures in Wonderland",
+          "Back to Alice’s Adventures in Wonderland",
+          "Chapter",
+          "Down the Rabbit-Hole",
+          "Highlights and notes",
+          "Lewis Carroll",
+          "So she was considering in her own mind (",
+          "Type this book",
+          "Zen"
+        ]
+      },
+      "on": {
+        "hash": "c14aa06196941cafb4293fe9bcbbb258c9d44c1e8d47dc2d35266f9c829542fe",
+        "n": 57,
+        "texts": [
+          "Alice was beginning to get very tired of",
+          "Alice’s Adventures in Wonderland",
+          "Back to Alice’s Adventures in Wonderland",
+          "Chapter",
+          "Down the Rabbit-Hole",
+          "Highlights and notes",
+          "Lewis Carroll",
+          "So she was considering in her own mind (",
+          "Type this book",
+          "Zen"
+        ]
+      }
+    }
+  },
+  "reader-more-computer-light": {
+    "file": "reader-more-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 82272,
+    "sha": "93a53491aedce76bf809db2c6a27e4dde2a9650d8c7a9515fcb431a521a52998",
+    "fp": {
+      "off": {
+        "hash": "360ca16fac4ae21f250bd99230dc992e92252cc92f0d60fb8bff9f790a4e3b05",
+        "n": 57,
+        "texts": [
+          "Alice was beginning to get very tired of",
+          "Alice’s Adventures in Wonderland",
+          "Back to Alice’s Adventures in Wonderland",
+          "Chapter",
+          "Down the Rabbit-Hole",
+          "Highlights and notes",
+          "Lewis Carroll",
+          "So she was considering in her own mind (",
+          "Type this book",
+          "Zen"
+        ]
+      },
+      "on": {
+        "hash": "792eb4a84659f901d8d168bc90a454df539ffddf46b1259cf69ca37394549ae7",
+        "n": 57,
+        "texts": [
+          "Alice was beginning to get very tired of",
+          "Alice’s Adventures in Wonderland",
+          "Back to Alice’s Adventures in Wonderland",
+          "Chapter",
+          "Down the Rabbit-Hole",
+          "Highlights and notes",
+          "Lewis Carroll",
+          "So she was considering in her own mind (",
+          "Type this book",
+          "Zen"
+        ]
+      }
+    }
+  },
+  "rhymes-computer-dark": {
+    "file": "rhymes-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 27658,
+    "sha": "88b72ea6dcacc9fe583ee8b14c1a5b1ebbbf6dd74da251b4d6733fd98d17ff5d",
+    "fp": {
+      "off": {
+        "hash": "262199c66238186c7b75d250f0064c972a98174f344ae0f8e52a425d55607230",
+        "n": 57,
+        "texts": [
+          "964 rhymes",
+          "Every rhyme",
+          "Filters",
+          "Humpty Dumpty",
+          "Humpty Dumpty sat on a wall,",
+          "Library",
+          "Read",
+          "Rhymes",
+          "Search titles, writers and words",
+          "Start typing",
+          "Traditional · published 1884 · 23 words",
+          "Traditional, published 1916",
+          "a, b, c, d, e, f, g",
+          "a, b, c, d, e, f, g,"
+        ]
+      },
+      "on": {
+        "hash": "5bed5831c0670f79c3a56b26ab5976466f8f3a0047cffa59bcf963e44820ad5f",
+        "n": 57,
+        "texts": [
+          "964 rhymes",
+          "Every rhyme",
+          "Filters",
+          "Humpty Dumpty",
+          "Humpty Dumpty sat on a wall,",
+          "Library",
+          "Read",
+          "Rhymes",
+          "Search titles, writers and words",
+          "Start typing",
+          "Traditional · published 1884 · 23 words",
+          "Traditional, published 1916",
+          "a, b, c, d, e, f, g",
+          "a, b, c, d, e, f, g,"
+        ]
+      }
+    }
+  },
+  "rhymes-computer-light": {
+    "file": "rhymes-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 28522,
+    "sha": "5fc079743a666b39c845a9eae454af97a08ebaca359880bf6a0a5abb70c227bd",
+    "fp": {
+      "off": {
+        "hash": "f8f0adceaac0e4cbe870699074efaa733ebc6be8abba6d559c0eedac52a7000d",
+        "n": 57,
+        "texts": [
+          "964 rhymes",
+          "Every rhyme",
+          "Filters",
+          "Humpty Dumpty",
+          "Humpty Dumpty sat on a wall,",
+          "Library",
+          "Read",
+          "Rhymes",
+          "Search titles, writers and words",
+          "Start typing",
+          "Traditional · published 1884 · 23 words",
+          "Traditional, published 1916",
+          "a, b, c, d, e, f, g",
+          "a, b, c, d, e, f, g,"
+        ]
+      },
+      "on": {
+        "hash": "0fb299c34c685ac7041d579993a96541a1dacb45c7a43f3428b4a4d55aed4170",
+        "n": 57,
+        "texts": [
+          "964 rhymes",
+          "Every rhyme",
+          "Filters",
+          "Humpty Dumpty",
+          "Humpty Dumpty sat on a wall,",
+          "Library",
+          "Read",
+          "Rhymes",
+          "Search titles, writers and words",
+          "Start typing",
+          "Traditional · published 1884 · 23 words",
+          "Traditional, published 1916",
+          "a, b, c, d, e, f, g",
+          "a, b, c, d, e, f, g,"
+        ]
+      }
+    }
+  },
+  "rhymes-phone-dark": {
+    "file": "rhymes-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 35588,
+    "sha": "1c5c86cdea1f3018e8c5425e1a233f7d98d0c5a098a7a4b977493b3011cca0e5",
+    "fp": {
+      "off": {
+        "hash": "4acc669934dceb1363381e3bfa7e19ac87587cdf04899337c08823179a827fbc",
+        "n": 66,
+        "texts": [
+          "964 rhymes",
+          "ABC",
+          "About the Bush",
+          "About the bush, Willie,",
+          "Every rhyme",
+          "Filters",
+          "Great A, little a,",
+          "Humpty Dumpty",
+          "Humpty Dumpty sat on a wall,",
+          "Library",
+          "Read",
+          "Rhymes",
+          "Search titles, writers and words",
+          "Start typing",
+          "Traditional · published 1884 · 23 words",
+          "Traditional · published 1916 · 15 words",
+          "Traditional, published 1916",
+          "a, b, c, d, e, f, g",
+          "a, b, c, d, e, f, g,"
+        ]
+      },
+      "on": {
+        "hash": "4acc669934dceb1363381e3bfa7e19ac87587cdf04899337c08823179a827fbc",
+        "n": 66,
+        "texts": [
+          "964 rhymes",
+          "ABC",
+          "About the Bush",
+          "About the bush, Willie,",
+          "Every rhyme",
+          "Filters",
+          "Great A, little a,",
+          "Humpty Dumpty",
+          "Humpty Dumpty sat on a wall,",
+          "Library",
+          "Read",
+          "Rhymes",
+          "Search titles, writers and words",
+          "Start typing",
+          "Traditional · published 1884 · 23 words",
+          "Traditional · published 1916 · 15 words",
+          "Traditional, published 1916",
+          "a, b, c, d, e, f, g",
+          "a, b, c, d, e, f, g,"
+        ]
+      }
+    }
+  },
+  "rhymes-phone-light": {
+    "file": "rhymes-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 37468,
+    "sha": "c1a86f7fd652eed076249f4888f8d59c2c1a54834baf74727db17e13968e9a9e",
+    "fp": {
+      "off": {
+        "hash": "019779f724a78463725ba3d9881d34cf9c04d6487fe15df0cfbe12591f9c9cc2",
+        "n": 66,
+        "texts": [
+          "964 rhymes",
+          "ABC",
+          "About the Bush",
+          "About the bush, Willie,",
+          "Every rhyme",
+          "Filters",
+          "Great A, little a,",
+          "Humpty Dumpty",
+          "Humpty Dumpty sat on a wall,",
+          "Library",
+          "Read",
+          "Rhymes",
+          "Search titles, writers and words",
+          "Start typing",
+          "Traditional · published 1884 · 23 words",
+          "Traditional · published 1916 · 15 words",
+          "Traditional, published 1916",
+          "a, b, c, d, e, f, g",
+          "a, b, c, d, e, f, g,"
+        ]
+      },
+      "on": {
+        "hash": "019779f724a78463725ba3d9881d34cf9c04d6487fe15df0cfbe12591f9c9cc2",
+        "n": 66,
+        "texts": [
+          "964 rhymes",
+          "ABC",
+          "About the Bush",
+          "About the bush, Willie,",
+          "Every rhyme",
+          "Filters",
+          "Great A, little a,",
+          "Humpty Dumpty",
+          "Humpty Dumpty sat on a wall,",
+          "Library",
+          "Read",
+          "Rhymes",
+          "Search titles, writers and words",
+          "Start typing",
+          "Traditional · published 1884 · 23 words",
+          "Traditional · published 1916 · 15 words",
+          "Traditional, published 1916",
+          "a, b, c, d, e, f, g",
+          "a, b, c, d, e, f, g,"
+        ]
+      }
+    }
+  },
   "riddle-run-computer-dark": {
     "file": "riddle-run-computer-dark.webp",
     "width": 2048,
@@ -6399,6 +9805,174 @@
       }
     }
   },
+  "self-talk-computer-dark": {
+    "file": "self-talk-computer-dark.webp",
+    "width": 1536,
+    "height": 875,
+    "bytes": 74226,
+    "sha": "9aecdfe8a6b71155d2cc020ebf7430c09e6a23c4f5c2411b937e4b4514c64719",
+    "fp": {
+      "off": {
+        "hash": "3f218179d1a2f1f93c34e25840a04e02230d3232f689fe8b489d688e14277516",
+        "n": 51,
+        "texts": [
+          "245 lines",
+          "As a Man Thinketh",
+          "Cherish your visions; cherish your ideal",
+          "Filters",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
+          "Library",
+          "Search lines, writers and works",
+          "Self-talk",
+          "The weakest soul, knowing its own weakne",
+          "To put away aimlessness and weakness, an"
+        ]
+      },
+      "on": {
+        "hash": "25bb5998fbe2465148b4903a3c842d4fda866808132761f27bb613d3fe53b935",
+        "n": 51,
+        "texts": [
+          "245 lines",
+          "As a Man Thinketh",
+          "Cherish your visions; cherish your ideal",
+          "Filters",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
+          "Library",
+          "Search lines, writers and works",
+          "Self-talk",
+          "The weakest soul, knowing its own weakne",
+          "To put away aimlessness and weakness, an"
+        ]
+      }
+    }
+  },
+  "self-talk-computer-light": {
+    "file": "self-talk-computer-light.webp",
+    "width": 1536,
+    "height": 875,
+    "bytes": 75560,
+    "sha": "5a339690e737e30beea062f7aeb5fd0fe396488e933c3f99b08f3a9ec9b675ba",
+    "fp": {
+      "off": {
+        "hash": "dc089f4eb9ab5be26a0cbd257bb10c56fb399cbd037c0502c49d657ff08dc9d6",
+        "n": 51,
+        "texts": [
+          "245 lines",
+          "As a Man Thinketh",
+          "Cherish your visions; cherish your ideal",
+          "Filters",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
+          "Library",
+          "Search lines, writers and works",
+          "Self-talk",
+          "The weakest soul, knowing its own weakne",
+          "To put away aimlessness and weakness, an"
+        ]
+      },
+      "on": {
+        "hash": "119eb7cba615af601023d243407af17f2531c13d5217eb33f07da7b221b41331",
+        "n": 51,
+        "texts": [
+          "245 lines",
+          "As a Man Thinketh",
+          "Cherish your visions; cherish your ideal",
+          "Filters",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
+          "Library",
+          "Search lines, writers and works",
+          "Self-talk",
+          "The weakest soul, knowing its own weakne",
+          "To put away aimlessness and weakness, an"
+        ]
+      }
+    }
+  },
+  "self-talk-phone-dark": {
+    "file": "self-talk-phone-dark.webp",
+    "width": 585,
+    "height": 1181,
+    "bytes": 58622,
+    "sha": "f28782a7f273c07cce521f693c39309d57b6b2708134029e0467c7845422bfc0",
+    "fp": {
+      "off": {
+        "hash": "688f6443efff02bc2d9bd7fb5b5bce8177323557ff2a363d31966ef388db1849",
+        "n": 46,
+        "texts": [
+          "245 lines",
+          "As a Man Thinketh",
+          "Cherish your visions; cherish your ideal",
+          "Filters",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
+          "Library",
+          "Search lines, writers and works",
+          "Self-talk",
+          "The weakest soul, knowing its own weakne"
+        ]
+      },
+      "on": {
+        "hash": "688f6443efff02bc2d9bd7fb5b5bce8177323557ff2a363d31966ef388db1849",
+        "n": 46,
+        "texts": [
+          "245 lines",
+          "As a Man Thinketh",
+          "Cherish your visions; cherish your ideal",
+          "Filters",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
+          "Library",
+          "Search lines, writers and works",
+          "Self-talk",
+          "The weakest soul, knowing its own weakne"
+        ]
+      }
+    }
+  },
+  "self-talk-phone-light": {
+    "file": "self-talk-phone-light.webp",
+    "width": 585,
+    "height": 1181,
+    "bytes": 60090,
+    "sha": "a088c4d51687a96319cca453861e2ec3390f3f0e20d6f931b7e328756fa517ab",
+    "fp": {
+      "off": {
+        "hash": "4a6703c9fe8faf11e7c364bdd602e4d77e89ddfc3ba28943d96a3b47fca17d44",
+        "n": 46,
+        "texts": [
+          "245 lines",
+          "As a Man Thinketh",
+          "Cherish your visions; cherish your ideal",
+          "Filters",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
+          "Library",
+          "Search lines, writers and works",
+          "Self-talk",
+          "The weakest soul, knowing its own weakne"
+        ]
+      },
+      "on": {
+        "hash": "4a6703c9fe8faf11e7c364bdd602e4d77e89ddfc3ba28943d96a3b47fca17d44",
+        "n": 46,
+        "texts": [
+          "245 lines",
+          "As a Man Thinketh",
+          "Cherish your visions; cherish your ideal",
+          "Filters",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
+          "Library",
+          "Search lines, writers and works",
+          "Self-talk",
+          "The weakest soul, knowing its own weakne"
+        ]
+      }
+    }
+  },
   "share-page-computer-dark": {
     "file": "share-page-computer-dark.webp",
     "width": 2048,
@@ -6591,6 +10165,1034 @@
           "consistency",
           "raw",
           "wpm"
+        ]
+      }
+    }
+  },
+  "shelves-computer-dark": {
+    "file": "shelves-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 22442,
+    "sha": "c2598aa4de667dfd35aa7fc6d5c16286c9556bb1d16916e95fd938f0800892f6",
+    "fp": {
+      "off": {
+        "hash": "d66f1d26eba452ec181a94650794771649a21c3b7dfa11abb4baca031200e68c",
+        "n": 80,
+        "texts": [
+          "110",
+          "142",
+          "151",
+          "229",
+          "30",
+          "36",
+          "70",
+          "Adventure",
+          "By length",
+          "Comedy and satire",
+          "Horror",
+          "Library",
+          "Mysteries",
+          "Science fiction",
+          "Shelves",
+          "The sea",
+          "Themes",
+          "Travel",
+          "Under 15 minutes"
+        ]
+      },
+      "on": {
+        "hash": "92c4ff1e9544fdd2f3272213f375d128ca52acd812f6cd25ae7881f461ad514f",
+        "n": 80,
+        "texts": [
+          "110",
+          "142",
+          "151",
+          "229",
+          "30",
+          "36",
+          "70",
+          "Adventure",
+          "By length",
+          "Comedy and satire",
+          "Horror",
+          "Library",
+          "Mysteries",
+          "Science fiction",
+          "Shelves",
+          "The sea",
+          "Themes",
+          "Travel",
+          "Under 15 minutes"
+        ]
+      }
+    }
+  },
+  "shelves-computer-light": {
+    "file": "shelves-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 22478,
+    "sha": "ea16f49b88781fcdae6f9713178f992478a476900ac5297b7c5e111eef4484d2",
+    "fp": {
+      "off": {
+        "hash": "3d7c2f7688cf86b3f3d2f1b78a887bffc1ec9559520ef3bdca7f62c06631c836",
+        "n": 80,
+        "texts": [
+          "110",
+          "142",
+          "151",
+          "229",
+          "30",
+          "36",
+          "70",
+          "Adventure",
+          "By length",
+          "Comedy and satire",
+          "Horror",
+          "Library",
+          "Mysteries",
+          "Science fiction",
+          "Shelves",
+          "The sea",
+          "Themes",
+          "Travel",
+          "Under 15 minutes"
+        ]
+      },
+      "on": {
+        "hash": "f7116cf4190239636efe531469823f082dfe534aef32e3d27b2ef0c139fb4154",
+        "n": 80,
+        "texts": [
+          "110",
+          "142",
+          "151",
+          "229",
+          "30",
+          "36",
+          "70",
+          "Adventure",
+          "By length",
+          "Comedy and satire",
+          "Horror",
+          "Library",
+          "Mysteries",
+          "Science fiction",
+          "Shelves",
+          "The sea",
+          "Themes",
+          "Travel",
+          "Under 15 minutes"
+        ]
+      }
+    }
+  },
+  "shelves-phone-dark": {
+    "file": "shelves-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 24396,
+    "sha": "89043c984596e75f05d75d80befa9529e963a9f5214233bedbfc1957679f31de",
+    "fp": {
+      "off": {
+        "hash": "2281b988e83564ee8c1fc93dd0f209d3dd9d9027a532fd1d48712248aa2eae39",
+        "n": 93,
+        "texts": [
+          "110",
+          "142",
+          "15 to 30 minutes",
+          "151",
+          "229",
+          "30",
+          "36",
+          "70",
+          "78",
+          "87",
+          "Adventure",
+          "By length",
+          "By period",
+          "Comedy and satire",
+          "Horror",
+          "Library",
+          "Mysteries",
+          "Science fiction",
+          "Shelves",
+          "The ancient world",
+          "The sea",
+          "Themes",
+          "Travel",
+          "Under 15 minutes"
+        ]
+      },
+      "on": {
+        "hash": "2281b988e83564ee8c1fc93dd0f209d3dd9d9027a532fd1d48712248aa2eae39",
+        "n": 93,
+        "texts": [
+          "110",
+          "142",
+          "15 to 30 minutes",
+          "151",
+          "229",
+          "30",
+          "36",
+          "70",
+          "78",
+          "87",
+          "Adventure",
+          "By length",
+          "By period",
+          "Comedy and satire",
+          "Horror",
+          "Library",
+          "Mysteries",
+          "Science fiction",
+          "Shelves",
+          "The ancient world",
+          "The sea",
+          "Themes",
+          "Travel",
+          "Under 15 minutes"
+        ]
+      }
+    }
+  },
+  "shelves-phone-light": {
+    "file": "shelves-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 24972,
+    "sha": "51f25517e59b748a8e9fcfc8977aef93052c42b5127f73ab3b5313c127b80b5a",
+    "fp": {
+      "off": {
+        "hash": "04566df6a3f970ce010ff0b6db7951be0863d1c200933487bb7ca0dbaa29de0e",
+        "n": 93,
+        "texts": [
+          "110",
+          "142",
+          "15 to 30 minutes",
+          "151",
+          "229",
+          "30",
+          "36",
+          "70",
+          "78",
+          "87",
+          "Adventure",
+          "By length",
+          "By period",
+          "Comedy and satire",
+          "Horror",
+          "Library",
+          "Mysteries",
+          "Science fiction",
+          "Shelves",
+          "The ancient world",
+          "The sea",
+          "Themes",
+          "Travel",
+          "Under 15 minutes"
+        ]
+      },
+      "on": {
+        "hash": "04566df6a3f970ce010ff0b6db7951be0863d1c200933487bb7ca0dbaa29de0e",
+        "n": 93,
+        "texts": [
+          "110",
+          "142",
+          "15 to 30 minutes",
+          "151",
+          "229",
+          "30",
+          "36",
+          "70",
+          "78",
+          "87",
+          "Adventure",
+          "By length",
+          "By period",
+          "Comedy and satire",
+          "Horror",
+          "Library",
+          "Mysteries",
+          "Science fiction",
+          "Shelves",
+          "The ancient world",
+          "The sea",
+          "Themes",
+          "Travel",
+          "Under 15 minutes"
+        ]
+      }
+    }
+  },
+  "songs-computer-dark": {
+    "file": "songs-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 37038,
+    "sha": "4afc0358ca9afbdd9c160d7e04f9767a9c9b2e54607e4eeaaaa2a3bf232d4dc5",
+    "fp": {
+      "off": {
+        "hash": "bd9c6be8988ff5ebea7d000dc11d01556943d1f468acf1e5bb1a6f0c1aa3774e",
+        "n": 57,
+        "texts": [
+          "1,054 songs",
+          "About the maypole new, with glee and mer",
+          "Anonymous · First Book of Ballets to Fiv",
+          "Auld Lang Syne",
+          "Every song",
+          "Filters",
+          "Library",
+          "Read",
+          "Robert Burns, written by 1796",
+          "Search titles, writers and words",
+          "Should auld acquaintance be forgot,",
+          "Songs",
+          "Start typing"
+        ]
+      },
+      "on": {
+        "hash": "4c3788e3a09d41529e705cdbe6189dfdc039fba40e5fd51e14ade777a74998f3",
+        "n": 57,
+        "texts": [
+          "1,054 songs",
+          "About the maypole new, with glee and mer",
+          "Anonymous · First Book of Ballets to Fiv",
+          "Auld Lang Syne",
+          "Every song",
+          "Filters",
+          "Library",
+          "Read",
+          "Robert Burns, written by 1796",
+          "Search titles, writers and words",
+          "Should auld acquaintance be forgot,",
+          "Songs",
+          "Start typing"
+        ]
+      }
+    }
+  },
+  "songs-computer-light": {
+    "file": "songs-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 38380,
+    "sha": "780a5377213338d2579ff8e68c98938dbff74056a01415971c703df371557a05",
+    "fp": {
+      "off": {
+        "hash": "f605ea064b758efa8cb72a1d44afe468211bad5ec2319df40c5dbd449893d888",
+        "n": 57,
+        "texts": [
+          "1,054 songs",
+          "About the maypole new, with glee and mer",
+          "Anonymous · First Book of Ballets to Fiv",
+          "Auld Lang Syne",
+          "Every song",
+          "Filters",
+          "Library",
+          "Read",
+          "Robert Burns, written by 1796",
+          "Search titles, writers and words",
+          "Should auld acquaintance be forgot,",
+          "Songs",
+          "Start typing"
+        ]
+      },
+      "on": {
+        "hash": "276a14933adf03e5ff0d1a370a0b59e0cce7bdd98e195f28bd0c25c65ad93b67",
+        "n": 57,
+        "texts": [
+          "1,054 songs",
+          "About the maypole new, with glee and mer",
+          "Anonymous · First Book of Ballets to Fiv",
+          "Auld Lang Syne",
+          "Every song",
+          "Filters",
+          "Library",
+          "Read",
+          "Robert Burns, written by 1796",
+          "Search titles, writers and words",
+          "Should auld acquaintance be forgot,",
+          "Songs",
+          "Start typing"
+        ]
+      }
+    }
+  },
+  "songs-phone-dark": {
+    "file": "songs-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 43292,
+    "sha": "dc2f17abdaf772155309e6ab1d8672b5283d9f2062101c671b8b0f1e57ecf0b4",
+    "fp": {
+      "off": {
+        "hash": "68870d401cb67603ca6ffb32c5d625126e9adfe777a9a33f3986482206ecc7fb",
+        "n": 61,
+        "texts": [
+          "1,054 songs",
+          "About the maypole new, with glee and mer",
+          "Action Off Copenhagen",
+          "Anonymous · First Book of Ballets to Fiv",
+          "Auld Lang Syne",
+          "Every song",
+          "Filters",
+          "Library",
+          "Read",
+          "Robert Burns, written by 1796",
+          "Search titles, writers and words",
+          "Should auld acquaintance be forgot,",
+          "Songs",
+          "Start typing",
+          "Traditional · published 1908 · 474 words",
+          "You undaunted sons of Britannia, lend an"
+        ]
+      },
+      "on": {
+        "hash": "68870d401cb67603ca6ffb32c5d625126e9adfe777a9a33f3986482206ecc7fb",
+        "n": 61,
+        "texts": [
+          "1,054 songs",
+          "About the maypole new, with glee and mer",
+          "Action Off Copenhagen",
+          "Anonymous · First Book of Ballets to Fiv",
+          "Auld Lang Syne",
+          "Every song",
+          "Filters",
+          "Library",
+          "Read",
+          "Robert Burns, written by 1796",
+          "Search titles, writers and words",
+          "Should auld acquaintance be forgot,",
+          "Songs",
+          "Start typing",
+          "Traditional · published 1908 · 474 words",
+          "You undaunted sons of Britannia, lend an"
+        ]
+      }
+    }
+  },
+  "songs-phone-light": {
+    "file": "songs-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 44828,
+    "sha": "bcd897b2503f315ed15a3fce71c46a631636fca57a0d207c33a748517f752152",
+    "fp": {
+      "off": {
+        "hash": "254e5c3c4ca50dd7c8d0615aa900d744ed2bf282d26367b76f3f51b9445706b1",
+        "n": 61,
+        "texts": [
+          "1,054 songs",
+          "About the maypole new, with glee and mer",
+          "Action Off Copenhagen",
+          "Anonymous · First Book of Ballets to Fiv",
+          "Auld Lang Syne",
+          "Every song",
+          "Filters",
+          "Library",
+          "Read",
+          "Robert Burns, written by 1796",
+          "Search titles, writers and words",
+          "Should auld acquaintance be forgot,",
+          "Songs",
+          "Start typing",
+          "Traditional · published 1908 · 474 words",
+          "You undaunted sons of Britannia, lend an"
+        ]
+      },
+      "on": {
+        "hash": "254e5c3c4ca50dd7c8d0615aa900d744ed2bf282d26367b76f3f51b9445706b1",
+        "n": 61,
+        "texts": [
+          "1,054 songs",
+          "About the maypole new, with glee and mer",
+          "Action Off Copenhagen",
+          "Anonymous · First Book of Ballets to Fiv",
+          "Auld Lang Syne",
+          "Every song",
+          "Filters",
+          "Library",
+          "Read",
+          "Robert Burns, written by 1796",
+          "Search titles, writers and words",
+          "Should auld acquaintance be forgot,",
+          "Songs",
+          "Start typing",
+          "Traditional · published 1908 · 474 words",
+          "You undaunted sons of Britannia, lend an"
+        ]
+      }
+    }
+  },
+  "speeches-computer-dark": {
+    "file": "speeches-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 42518,
+    "sha": "b3bef38ebeee04788aee83e041c7716ff50dfae27fc2c51540adb2bbec8d588f",
+    "fp": {
+      "off": {
+        "hash": "d53114d96dfaae1f2d57acb39e610a3b7cddd8072edd15bf329dd654a6795906",
+        "n": 52,
+        "texts": [
+          "452 speeches",
+          "50 min",
+          "Abraham Lincoln, November 19, 1863",
+          "Every speech",
+          "Filters",
+          "Fourscore and seven years ago our father",
+          "In Favor of the Peloponnesian War",
+          "Library",
+          "Pericles · 432 BC ·",
+          "Read",
+          "Search the speeches",
+          "Speeches",
+          "Start typing",
+          "The Gettysburg Address",
+          "about 50 minutes to type"
+        ]
+      },
+      "on": {
+        "hash": "d4d33bc0e437ddd829b931ebba7c42d1e4a9c27c0631a4aab814e50442b758a1",
+        "n": 52,
+        "texts": [
+          "452 speeches",
+          "50 min",
+          "Abraham Lincoln, November 19, 1863",
+          "Every speech",
+          "Filters",
+          "Fourscore and seven years ago our father",
+          "In Favor of the Peloponnesian War",
+          "Library",
+          "Pericles · 432 BC ·",
+          "Read",
+          "Search the speeches",
+          "Speeches",
+          "Start typing",
+          "The Gettysburg Address",
+          "about 50 minutes to type"
+        ]
+      }
+    }
+  },
+  "speeches-computer-light": {
+    "file": "speeches-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 43962,
+    "sha": "3ab59a1a219bd120e8d440c562e15e6b01c43576a410ebc19af653faa7eb637e",
+    "fp": {
+      "off": {
+        "hash": "539422c23da780b7eac7db7d69690951b10fd8c731d7cc9b5a8af23ff3f9787c",
+        "n": 52,
+        "texts": [
+          "452 speeches",
+          "50 min",
+          "Abraham Lincoln, November 19, 1863",
+          "Every speech",
+          "Filters",
+          "Fourscore and seven years ago our father",
+          "In Favor of the Peloponnesian War",
+          "Library",
+          "Pericles · 432 BC ·",
+          "Read",
+          "Search the speeches",
+          "Speeches",
+          "Start typing",
+          "The Gettysburg Address",
+          "about 50 minutes to type"
+        ]
+      },
+      "on": {
+        "hash": "0e038f6c0a766f489bdd4b72cc729ce586e0caf50af8d8ba947b00b9d7086d69",
+        "n": 52,
+        "texts": [
+          "452 speeches",
+          "50 min",
+          "Abraham Lincoln, November 19, 1863",
+          "Every speech",
+          "Filters",
+          "Fourscore and seven years ago our father",
+          "In Favor of the Peloponnesian War",
+          "Library",
+          "Pericles · 432 BC ·",
+          "Read",
+          "Search the speeches",
+          "Speeches",
+          "Start typing",
+          "The Gettysburg Address",
+          "about 50 minutes to type"
+        ]
+      }
+    }
+  },
+  "speeches-phone-dark": {
+    "file": "speeches-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 48390,
+    "sha": "31b50cf913dcb6f37a3afc12888383b5d0b19f2ecebeb68b161646f0ba8ad7c6",
+    "fp": {
+      "off": {
+        "hash": "19a028f1c8298ab42b11b903e7d6840a68bd45ec1a31cc5346649d4cb0df49a5",
+        "n": 64,
+        "texts": [
+          "1 hr",
+          "45 min",
+          "452 speeches",
+          "50 min",
+          "Abraham Lincoln, November 19, 1863",
+          "Every speech",
+          "Filters",
+          "Fourscore and seven years ago our father",
+          "In Defense of Himself",
+          "In Favor of the Peloponnesian War",
+          "Library",
+          "On Those Who Died in the War",
+          "Pericles · 430 BC ·",
+          "Pericles · 432 BC ·",
+          "Read",
+          "Search the speeches",
+          "Speeches",
+          "Start typing",
+          "The Gettysburg Address",
+          "about 1 hour to type",
+          "about 45 minutes to type",
+          "about 50 minutes to type"
+        ]
+      },
+      "on": {
+        "hash": "19a028f1c8298ab42b11b903e7d6840a68bd45ec1a31cc5346649d4cb0df49a5",
+        "n": 64,
+        "texts": [
+          "1 hr",
+          "45 min",
+          "452 speeches",
+          "50 min",
+          "Abraham Lincoln, November 19, 1863",
+          "Every speech",
+          "Filters",
+          "Fourscore and seven years ago our father",
+          "In Defense of Himself",
+          "In Favor of the Peloponnesian War",
+          "Library",
+          "On Those Who Died in the War",
+          "Pericles · 430 BC ·",
+          "Pericles · 432 BC ·",
+          "Read",
+          "Search the speeches",
+          "Speeches",
+          "Start typing",
+          "The Gettysburg Address",
+          "about 1 hour to type",
+          "about 45 minutes to type",
+          "about 50 minutes to type"
+        ]
+      }
+    }
+  },
+  "speeches-phone-light": {
+    "file": "speeches-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 50060,
+    "sha": "f47025dbcff6d6eab3b12b561898bfef926c65dc04481ffd22ba34c3927d3601",
+    "fp": {
+      "off": {
+        "hash": "6b677fc40dd974000000f7a8345932341d7ad2e7b5a46c8dae4eebfd839a248c",
+        "n": 64,
+        "texts": [
+          "1 hr",
+          "45 min",
+          "452 speeches",
+          "50 min",
+          "Abraham Lincoln, November 19, 1863",
+          "Every speech",
+          "Filters",
+          "Fourscore and seven years ago our father",
+          "In Defense of Himself",
+          "In Favor of the Peloponnesian War",
+          "Library",
+          "On Those Who Died in the War",
+          "Pericles · 430 BC ·",
+          "Pericles · 432 BC ·",
+          "Read",
+          "Search the speeches",
+          "Speeches",
+          "Start typing",
+          "The Gettysburg Address",
+          "about 1 hour to type",
+          "about 45 minutes to type",
+          "about 50 minutes to type"
+        ]
+      },
+      "on": {
+        "hash": "6b677fc40dd974000000f7a8345932341d7ad2e7b5a46c8dae4eebfd839a248c",
+        "n": 64,
+        "texts": [
+          "1 hr",
+          "45 min",
+          "452 speeches",
+          "50 min",
+          "Abraham Lincoln, November 19, 1863",
+          "Every speech",
+          "Filters",
+          "Fourscore and seven years ago our father",
+          "In Defense of Himself",
+          "In Favor of the Peloponnesian War",
+          "Library",
+          "On Those Who Died in the War",
+          "Pericles · 430 BC ·",
+          "Pericles · 432 BC ·",
+          "Read",
+          "Search the speeches",
+          "Speeches",
+          "Start typing",
+          "The Gettysburg Address",
+          "about 1 hour to type",
+          "about 45 minutes to type",
+          "about 50 minutes to type"
+        ]
+      }
+    }
+  },
+  "stats-first-computer-dark": {
+    "file": "stats-first-computer-dark.webp",
+    "width": 1858,
+    "height": 642,
+    "bytes": 10896,
+    "sha": "bb7c8a360ab4ccf8bd6997eed6403785bac88e14820c0151ba3940df10d6ce76",
+    "fp": {
+      "off": {
+        "hash": "8bd503a4352f891e372515a990a14c42f686be1d979183e1d8d4c84ec36c1383",
+        "n": 3,
+        "texts": [
+          "Start a 30-second test",
+          "Type your first test and your stats will"
+        ]
+      },
+      "on": {
+        "hash": "8bd503a4352f891e372515a990a14c42f686be1d979183e1d8d4c84ec36c1383",
+        "n": 3,
+        "texts": [
+          "Start a 30-second test",
+          "Type your first test and your stats will"
+        ]
+      }
+    }
+  },
+  "stats-first-computer-light": {
+    "file": "stats-first-computer-light.webp",
+    "width": 1858,
+    "height": 642,
+    "bytes": 11274,
+    "sha": "2bed87bfd664f66ce9eec4402aa4df7f236c82f4fa0edde58497e3ae16d6966a",
+    "fp": {
+      "off": {
+        "hash": "2b88fe5a2831dfc3f6abc4a8fd27b4e0a70e9b9d6270a0724e4600cc3681664b",
+        "n": 3,
+        "texts": [
+          "Start a 30-second test",
+          "Type your first test and your stats will"
+        ]
+      },
+      "on": {
+        "hash": "2b88fe5a2831dfc3f6abc4a8fd27b4e0a70e9b9d6270a0724e4600cc3681664b",
+        "n": 3,
+        "texts": [
+          "Start a 30-second test",
+          "Type your first test and your stats will"
+        ]
+      }
+    }
+  },
+  "stats-first-phone-dark": {
+    "file": "stats-first-phone-dark.webp",
+    "width": 716,
+    "height": 764,
+    "bytes": 9508,
+    "sha": "e126e2f054c1c465ab24ef3310ac6c6d6ba3572592c97c70f4c552b80b9777fa",
+    "fp": {
+      "off": {
+        "hash": "2f6cc6f7c7c465a17a6ae7fb499f50fda7f6e9af63288bba44f06a8f226aa0ef",
+        "n": 3,
+        "texts": [
+          "Start a 30-second test",
+          "Type your first test and your stats will"
+        ]
+      },
+      "on": {
+        "hash": "2f6cc6f7c7c465a17a6ae7fb499f50fda7f6e9af63288bba44f06a8f226aa0ef",
+        "n": 3,
+        "texts": [
+          "Start a 30-second test",
+          "Type your first test and your stats will"
+        ]
+      }
+    }
+  },
+  "stats-first-phone-light": {
+    "file": "stats-first-phone-light.webp",
+    "width": 716,
+    "height": 764,
+    "bytes": 9844,
+    "sha": "12a77c16b7d4f72681e599c29db208c8d474d69c02e6eeae4a6d6e3220674adb",
+    "fp": {
+      "off": {
+        "hash": "7a74cee1db06934282bebc28eaa90da6bd6e7d0122038dc700293471bdd631f1",
+        "n": 3,
+        "texts": [
+          "Start a 30-second test",
+          "Type your first test and your stats will"
+        ]
+      },
+      "on": {
+        "hash": "7a74cee1db06934282bebc28eaa90da6bd6e7d0122038dc700293471bdd631f1",
+        "n": 3,
+        "texts": [
+          "Start a 30-second test",
+          "Type your first test and your stats will"
+        ]
+      }
+    }
+  },
+  "stories-computer-dark": {
+    "file": "stories-computer-dark.webp",
+    "width": 1382,
+    "height": 787,
+    "bytes": 68778,
+    "sha": "ade7e10596430adf4d3509c9f069dbdfd3b0f65aa825e35ac0c72ebdc17ba94f",
+    "fp": {
+      "off": {
+        "hash": "64af7185e2d6a9f5548262dab485cef4a920048f42c26ca7623f04eff8ae22d0",
+        "n": 85,
+        "texts": [
+          "665 stories",
+          "Filters",
+          "Library",
+          "Search the stories",
+          "See all",
+          "Short stories",
+          "Under 2,500 words",
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“The Beautiful Suit”",
+          "“The Boarded Window”",
+          "“The Bride of the Man-Horse”",
+          "“The Cats of Ulthar”"
+        ]
+      },
+      "on": {
+        "hash": "572eb5b9f014ec193a163c3bcf2330ad5cb9345d86f30a58c0499a3253f2c736",
+        "n": 85,
+        "texts": [
+          "665 stories",
+          "Filters",
+          "Library",
+          "Search the stories",
+          "See all",
+          "Short stories",
+          "Under 2,500 words",
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“The Beautiful Suit”",
+          "“The Boarded Window”",
+          "“The Bride of the Man-Horse”",
+          "“The Cats of Ulthar”"
+        ]
+      }
+    }
+  },
+  "stories-computer-light": {
+    "file": "stories-computer-light.webp",
+    "width": 1382,
+    "height": 787,
+    "bytes": 69776,
+    "sha": "5b32b145e79381a5e0e28063a910eebe848049f2bd447606b210cb47ef4e630c",
+    "fp": {
+      "off": {
+        "hash": "a832a1d332a3e75aed474ee97a8aeef44f79e8465c78585be1f5293eb7985da0",
+        "n": 85,
+        "texts": [
+          "665 stories",
+          "Filters",
+          "Library",
+          "Search the stories",
+          "See all",
+          "Short stories",
+          "Under 2,500 words",
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“The Beautiful Suit”",
+          "“The Boarded Window”",
+          "“The Bride of the Man-Horse”",
+          "“The Cats of Ulthar”"
+        ]
+      },
+      "on": {
+        "hash": "e19d93123e56d4d8173d1d3e64674f93b3d27caf75cbf258cc4c2bbc80289a69",
+        "n": 85,
+        "texts": [
+          "665 stories",
+          "Filters",
+          "Library",
+          "Search the stories",
+          "See all",
+          "Short stories",
+          "Under 2,500 words",
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“The Beautiful Suit”",
+          "“The Boarded Window”",
+          "“The Bride of the Man-Horse”",
+          "“The Cats of Ulthar”"
+        ]
+      }
+    }
+  },
+  "stories-phone-dark": {
+    "file": "stories-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 57594,
+    "sha": "da481d274cdca48f435408373e8255b8e3a564211bb9fe4d3e1148dc8e82e19d",
+    "fp": {
+      "off": {
+        "hash": "20df1039f219ff73587971eddbd3006e0e2ec20e7b274e9e54c8527fb1593ada",
+        "n": 85,
+        "texts": [
+          "2.5 hr",
+          "55 min",
+          "665 stories",
+          "Aleksandr I. Kuprin · 1889 ·",
+          "Brothers Grimm",
+          "Every story",
+          "F. Scott Fitzgerald · 1924 ·",
+          "Filters",
+          "H. G. Wells",
+          "Henry Lawson",
+          "Library",
+          "O. Henry",
+          "Search the stories",
+          "See all",
+          "Short stories",
+          "The $25,000 Jaw",
+          "Under 2,500 words",
+          "about 2.5 hours to type",
+          "about 55 minutes to type",
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“Allez!”",
+          "“The Beautiful Suit”",
+          "“The Sensible Thing”"
+        ]
+      },
+      "on": {
+        "hash": "20df1039f219ff73587971eddbd3006e0e2ec20e7b274e9e54c8527fb1593ada",
+        "n": 85,
+        "texts": [
+          "2.5 hr",
+          "55 min",
+          "665 stories",
+          "Aleksandr I. Kuprin · 1889 ·",
+          "Brothers Grimm",
+          "Every story",
+          "F. Scott Fitzgerald · 1924 ·",
+          "Filters",
+          "H. G. Wells",
+          "Henry Lawson",
+          "Library",
+          "O. Henry",
+          "Search the stories",
+          "See all",
+          "Short stories",
+          "The $25,000 Jaw",
+          "Under 2,500 words",
+          "about 2.5 hours to type",
+          "about 55 minutes to type",
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“Allez!”",
+          "“The Beautiful Suit”",
+          "“The Sensible Thing”"
+        ]
+      }
+    }
+  },
+  "stories-phone-light": {
+    "file": "stories-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 58614,
+    "sha": "30448245148297a5bee303de29408af80ab6a2752c60f7dff3118648104db336",
+    "fp": {
+      "off": {
+        "hash": "53fa6ead3b9aaebc8c6cbd9a99b6bfa6fa284e8d91cdc5225fb27cc48a8fcc48",
+        "n": 85,
+        "texts": [
+          "2.5 hr",
+          "55 min",
+          "665 stories",
+          "Aleksandr I. Kuprin · 1889 ·",
+          "Brothers Grimm",
+          "Every story",
+          "F. Scott Fitzgerald · 1924 ·",
+          "Filters",
+          "H. G. Wells",
+          "Henry Lawson",
+          "Library",
+          "O. Henry",
+          "Search the stories",
+          "See all",
+          "Short stories",
+          "The $25,000 Jaw",
+          "Under 2,500 words",
+          "about 2.5 hours to type",
+          "about 55 minutes to type",
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“Allez!”",
+          "“The Beautiful Suit”",
+          "“The Sensible Thing”"
+        ]
+      },
+      "on": {
+        "hash": "53fa6ead3b9aaebc8c6cbd9a99b6bfa6fa284e8d91cdc5225fb27cc48a8fcc48",
+        "n": 85,
+        "texts": [
+          "2.5 hr",
+          "55 min",
+          "665 stories",
+          "Aleksandr I. Kuprin · 1889 ·",
+          "Brothers Grimm",
+          "Every story",
+          "F. Scott Fitzgerald · 1924 ·",
+          "Filters",
+          "H. G. Wells",
+          "Henry Lawson",
+          "Library",
+          "O. Henry",
+          "Search the stories",
+          "See all",
+          "Short stories",
+          "The $25,000 Jaw",
+          "Under 2,500 words",
+          "about 2.5 hours to type",
+          "about 55 minutes to type",
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“Allez!”",
+          "“The Beautiful Suit”",
+          "“The Sensible Thing”"
         ]
       }
     }
@@ -7733,12 +12335,12 @@
     "file": "training-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 52836,
-    "sha": "3231ca9e83b0018f16d4cb0f833fb7f01d810682799b1a3ec73df90018cead2d",
+    "bytes": 53130,
+    "sha": "0072253eed0555228c45937d2898efc79438184ab342ced3f86ad1e63295fac0",
     "fp": {
       "off": {
-        "hash": "41ae6f06ec6b1aa56918cf91a1768b47c51249c00f3bbcb8c9a8f368deba7135",
-        "n": 127,
+        "hash": "ea8abac6078d08dc31752837575b91de500d331aa78a4dd235229566b549da8b",
+        "n": 130,
         "texts": [
           "'",
           ",",
@@ -7752,7 +12354,7 @@
           "4",
           "5",
           "6",
-          "6 of 26 letters unlocked. Focus letter: ",
+          "6 of 26",
           "7",
           "8",
           "9",
@@ -7779,6 +12381,7 @@
           "j",
           "k",
           "l",
+          "letters unlocked. Focus letter: .",
           "m",
           "n",
           "new",
@@ -7797,8 +12400,8 @@
         ]
       },
       "on": {
-        "hash": "f3ac055d6d0c7b38150d4869653fce784ab699055918a6c9befc4ce4ad2a57a5",
-        "n": 127,
+        "hash": "0f4621f57420a96bc093b20a3882d0edca2d93709c37567310daa175a66ece6f",
+        "n": 130,
         "texts": [
           "'",
           ",",
@@ -7812,7 +12415,7 @@
           "4",
           "5",
           "6",
-          "6 of 26 letters unlocked. Focus letter: ",
+          "6 of 26",
           "7",
           "8",
           "9",
@@ -7839,6 +12442,7 @@
           "j",
           "k",
           "l",
+          "letters unlocked. Focus letter: .",
           "m",
           "n",
           "new",
@@ -7862,12 +12466,12 @@
     "file": "training-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 58138,
-    "sha": "893319670b69729b683d7927eaf5f5eabeed55466c2a45bfee325769bca4c948",
+    "bytes": 58538,
+    "sha": "b93c4c95aaf3061b9f370a8eb542c5143dbb1344453f0a189467330dd9400fe8",
     "fp": {
       "off": {
-        "hash": "337a10e7e5814e55a92428eadea83eab5d1221f059645263bacd4a4cb80cf8d0",
-        "n": 127,
+        "hash": "6ed53ea36651aecab82921d9503419860c0606499a0dc52e61cb6ddc49f5eb92",
+        "n": 130,
         "texts": [
           "'",
           ",",
@@ -7881,7 +12485,7 @@
           "4",
           "5",
           "6",
-          "6 of 26 letters unlocked. Focus letter: ",
+          "6 of 26",
           "7",
           "8",
           "9",
@@ -7908,6 +12512,7 @@
           "j",
           "k",
           "l",
+          "letters unlocked. Focus letter: .",
           "m",
           "n",
           "new",
@@ -7926,8 +12531,8 @@
         ]
       },
       "on": {
-        "hash": "cc19cbbc2514e2629ab7e0b40c756dee1f42edfbb6df0ebf446fad8a8b2a9f78",
-        "n": 127,
+        "hash": "556c27ae7a2a6f53bdeadfdc7afe85b24f4c0a7e7e476d8c20417b679af03398",
+        "n": 130,
         "texts": [
           "'",
           ",",
@@ -7941,7 +12546,7 @@
           "4",
           "5",
           "6",
-          "6 of 26 letters unlocked. Focus letter: ",
+          "6 of 26",
           "7",
           "8",
           "9",
@@ -7968,6 +12573,7 @@
           "j",
           "k",
           "l",
+          "letters unlocked. Focus letter: .",
           "m",
           "n",
           "new",
@@ -7991,12 +12597,12 @@
     "file": "training-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 30668,
-    "sha": "7b405a03f08c79a98c96c0a45f36870ea75cafe7a01e6e68be2860cef3418334",
+    "bytes": 30750,
+    "sha": "55ab3c6fc48bd2cc42486295fe84409041e4fd525dd8e2fa322c919d971cdf7d",
     "fp": {
       "off": {
-        "hash": "40fabab4ca5a9da6d70626dfef07f65836d4204493d3d4c5a5daf8f288eea30a",
-        "n": 119,
+        "hash": "b4132fdc9cc168db2b44a45b9857a6aa98dbd067865bf2828a5e6764b3bc59d6",
+        "n": 122,
         "texts": [
           "'",
           ",",
@@ -8010,7 +12616,7 @@
           "4",
           "5",
           "6",
-          "6 of 26 letters unlocked. Focus letter: ",
+          "6 of 26",
           "7",
           "8",
           "9",
@@ -8037,6 +12643,7 @@
           "j",
           "k",
           "l",
+          "letters unlocked. Focus letter: .",
           "m",
           "n",
           "o",
@@ -8054,8 +12661,8 @@
         ]
       },
       "on": {
-        "hash": "40fabab4ca5a9da6d70626dfef07f65836d4204493d3d4c5a5daf8f288eea30a",
-        "n": 119,
+        "hash": "b4132fdc9cc168db2b44a45b9857a6aa98dbd067865bf2828a5e6764b3bc59d6",
+        "n": 122,
         "texts": [
           "'",
           ",",
@@ -8069,7 +12676,7 @@
           "4",
           "5",
           "6",
-          "6 of 26 letters unlocked. Focus letter: ",
+          "6 of 26",
           "7",
           "8",
           "9",
@@ -8096,6 +12703,7 @@
           "j",
           "k",
           "l",
+          "letters unlocked. Focus letter: .",
           "m",
           "n",
           "o",
@@ -8118,12 +12726,12 @@
     "file": "training-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 32814,
-    "sha": "7e626b7e2e265155dcdd92be3c85dcf6cdfbc0bb45c484c72fc34db4c22a7c0c",
+    "bytes": 32798,
+    "sha": "fcdcaceb5f7a16cdb53001fa732e638ccb2e2388b4d1d507723479059d4e1594",
     "fp": {
       "off": {
-        "hash": "dc5d3c107cec7daa60255bd3afb2e1dacffd3a9ab8d313fc2ace0a696a8813c8",
-        "n": 119,
+        "hash": "945e386fdc850449580af1531c8dacdc6347133bdce2d0847fbda6ca6765a5da",
+        "n": 122,
         "texts": [
           "'",
           ",",
@@ -8137,7 +12745,7 @@
           "4",
           "5",
           "6",
-          "6 of 26 letters unlocked. Focus letter: ",
+          "6 of 26",
           "7",
           "8",
           "9",
@@ -8164,6 +12772,7 @@
           "j",
           "k",
           "l",
+          "letters unlocked. Focus letter: .",
           "m",
           "n",
           "o",
@@ -8181,8 +12790,8 @@
         ]
       },
       "on": {
-        "hash": "dc5d3c107cec7daa60255bd3afb2e1dacffd3a9ab8d313fc2ace0a696a8813c8",
-        "n": 119,
+        "hash": "945e386fdc850449580af1531c8dacdc6347133bdce2d0847fbda6ca6765a5da",
+        "n": 122,
         "texts": [
           "'",
           ",",
@@ -8196,7 +12805,7 @@
           "4",
           "5",
           "6",
-          "6 of 26 letters unlocked. Focus letter: ",
+          "6 of 26",
           "7",
           "8",
           "9",
@@ -8223,6 +12832,7 @@
           "j",
           "k",
           "l",
+          "letters unlocked. Focus letter: .",
           "m",
           "n",
           "o",
@@ -8688,5 +13298,735 @@
         ]
       }
     }
+  },
+  "workbench-computer-dark": {
+    "file": "workbench-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 27488,
+    "sha": "139305d885a3b029a53d9d42cf8ec823415b2b1d292e3f37607b790ebfeb452e",
+    "fp": {
+      "off": {
+        "hash": "c3c142068aaf34e7ccc55d1df43987af3aff61e1203f3b9c9a285c3433ef244a",
+        "n": 180,
+        "texts": [
+          "'",
+          ",",
+          "-",
+          ".",
+          "/",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          ";",
+          "=",
+          "Everyday",
+          "Everyday: Staggered form; linear switche",
+          "Fn",
+          "P",
+          "Settings",
+          "Type here to try your keyboard",
+          "Workbench",
+          "Your keyboard",
+          "[",
+          "\\",
+          "]",
+          "`",
+          "a",
+          "ack my box with five dozen liquor jugs.",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "p",
+          "q",
+          "r",
+          "s",
+          "space",
+          "t",
+          "u",
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
+        ]
+      },
+      "on": {
+        "hash": "4bee0ff94a9bac619ba7a74be6e9762a65e890ace8ddb329bb200c4139caf973",
+        "n": 180,
+        "texts": [
+          "'",
+          ",",
+          "-",
+          ".",
+          "/",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          ";",
+          "=",
+          "Everyday",
+          "Everyday: Staggered form; linear switche",
+          "Fn",
+          "P",
+          "Settings",
+          "Type here to try your keyboard",
+          "Workbench",
+          "Your keyboard",
+          "[",
+          "\\",
+          "]",
+          "`",
+          "a",
+          "ack my box with five dozen liquor jugs.",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "p",
+          "q",
+          "r",
+          "s",
+          "space",
+          "t",
+          "u",
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
+        ]
+      }
+    }
+  },
+  "workbench-computer-light": {
+    "file": "workbench-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 29034,
+    "sha": "ed4e94e25cc983cda8f4b01bed0d4190a6f3d768dc49210aacae1932ac376728",
+    "fp": {
+      "off": {
+        "hash": "43c39fbadeabf5a78cd863ad1498901351dfb174a55002d83f38b818ed974333",
+        "n": 180,
+        "texts": [
+          "'",
+          ",",
+          "-",
+          ".",
+          "/",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          ";",
+          "=",
+          "Everyday",
+          "Everyday: Staggered form; linear switche",
+          "Fn",
+          "P",
+          "Settings",
+          "Type here to try your keyboard",
+          "Workbench",
+          "Your keyboard",
+          "[",
+          "\\",
+          "]",
+          "`",
+          "a",
+          "ack my box with five dozen liquor jugs.",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "p",
+          "q",
+          "r",
+          "s",
+          "space",
+          "t",
+          "u",
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
+        ]
+      },
+      "on": {
+        "hash": "6971c6f2620217cfb1b8a0f45d293bb374bd94b6d6f4401a4011c453bea4e1c3",
+        "n": 180,
+        "texts": [
+          "'",
+          ",",
+          "-",
+          ".",
+          "/",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          ";",
+          "=",
+          "Everyday",
+          "Everyday: Staggered form; linear switche",
+          "Fn",
+          "P",
+          "Settings",
+          "Type here to try your keyboard",
+          "Workbench",
+          "Your keyboard",
+          "[",
+          "\\",
+          "]",
+          "`",
+          "a",
+          "ack my box with five dozen liquor jugs.",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "p",
+          "q",
+          "r",
+          "s",
+          "space",
+          "t",
+          "u",
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
+        ]
+      }
+    }
+  },
+  "workbench-phone-dark": {
+    "file": "workbench-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 30526,
+    "sha": "0a1e6bf57aad277ef889a2eb3bbe876e8d7b6dcd5d611835f664e131607ffdd8",
+    "fp": {
+      "off": {
+        "hash": "f2895655bd5ac9d25978e695860af4db4450e0a295c2c9293c907586ca44f57e",
+        "n": 241,
+        "texts": [
+          "'",
+          ",",
+          "-",
+          ".",
+          "/",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          ";",
+          "=",
+          "Everyday",
+          "Everyday: Staggered form; linear switche",
+          "Fn",
+          "Form",
+          "Large",
+          "Legends",
+          "Linear, normal",
+          "Medium",
+          "Medium, center",
+          "P",
+          "Save a picture",
+          "Settings",
+          "Size",
+          "Small",
+          "Staggered",
+          "Switches",
+          "Type here to try your keyboard",
+          "Type on it",
+          "Workbench",
+          "Your keyboard",
+          "[",
+          "\\",
+          "]",
+          "`",
+          "a",
+          "ack my box with five dozen liquor jugs.",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "p",
+          "q",
+          "r"
+        ]
+      },
+      "on": {
+        "hash": "69177a11c77736440b344be1201a6fd2d84d647963bc62e033fb948ca1462f39",
+        "n": 241,
+        "texts": [
+          "'",
+          ",",
+          "-",
+          ".",
+          "/",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          ";",
+          "=",
+          "Everyday",
+          "Everyday: Staggered form; linear switche",
+          "Fn",
+          "Form",
+          "Large",
+          "Legends",
+          "Linear, normal",
+          "Medium",
+          "Medium, center",
+          "P",
+          "Save a picture",
+          "Settings",
+          "Size",
+          "Small",
+          "Staggered",
+          "Switches",
+          "Type here to try your keyboard",
+          "Type on it",
+          "Workbench",
+          "Your keyboard",
+          "[",
+          "\\",
+          "]",
+          "`",
+          "a",
+          "ack my box with five dozen liquor jugs.",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "p",
+          "q",
+          "r"
+        ]
+      }
+    }
+  },
+  "workbench-phone-light": {
+    "file": "workbench-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 32000,
+    "sha": "2272901c47c71e61417341bcd79e88aa9ec973d38df88ebe216435c0fea4c238",
+    "fp": {
+      "off": {
+        "hash": "f14fde2e6ed16099b8a20d17f555212e2b44a2a2cc3099558e816bb9345d1795",
+        "n": 241,
+        "texts": [
+          "'",
+          ",",
+          "-",
+          ".",
+          "/",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          ";",
+          "=",
+          "Everyday",
+          "Everyday: Staggered form; linear switche",
+          "Fn",
+          "Form",
+          "Large",
+          "Legends",
+          "Linear, normal",
+          "Medium",
+          "Medium, center",
+          "P",
+          "Save a picture",
+          "Settings",
+          "Size",
+          "Small",
+          "Staggered",
+          "Switches",
+          "Type here to try your keyboard",
+          "Type on it",
+          "Workbench",
+          "Your keyboard",
+          "[",
+          "\\",
+          "]",
+          "`",
+          "a",
+          "ack my box with five dozen liquor jugs.",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "p",
+          "q",
+          "r"
+        ]
+      },
+      "on": {
+        "hash": "55fcfd7dd09c201a86bd510cee9013e6b4755287939ef6bd9f7e470c90c10f43",
+        "n": 241,
+        "texts": [
+          "'",
+          ",",
+          "-",
+          ".",
+          "/",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          ";",
+          "=",
+          "Everyday",
+          "Everyday: Staggered form; linear switche",
+          "Fn",
+          "Form",
+          "Large",
+          "Legends",
+          "Linear, normal",
+          "Medium",
+          "Medium, center",
+          "P",
+          "Save a picture",
+          "Settings",
+          "Size",
+          "Small",
+          "Staggered",
+          "Switches",
+          "Type here to try your keyboard",
+          "Type on it",
+          "Workbench",
+          "Your keyboard",
+          "[",
+          "\\",
+          "]",
+          "`",
+          "a",
+          "ack my box with five dozen liquor jugs.",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "p",
+          "q",
+          "r"
+        ]
+      }
+    }
+  },
+  "your-picture-computer-dark": {
+    "file": "your-picture-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 30896,
+    "sha": "3c72393a0fd2b3931a50514e97ef4a391f39f5762ed49fb6cad10dac553bd706",
+    "fp": {
+      "off": {
+        "hash": "1c278d9f48314cf53ebfe602740a747163b463d94c2dd2e20db62f4955ebaf8c",
+        "n": 238,
+        "texts": [
+          "Bandana",
+          "Character",
+          "Cut",
+          "Face",
+          "Head",
+          "More",
+          "Original",
+          "Whole mark",
+          "You",
+          "Your picture"
+        ]
+      },
+      "on": {
+        "hash": "96401e891f533318f6ba00db5e7266879869befa50cada482ac38b799158a7a4",
+        "n": 238,
+        "texts": [
+          "Bandana",
+          "Character",
+          "Cut",
+          "Face",
+          "Head",
+          "More",
+          "Original",
+          "Whole mark",
+          "You",
+          "Your picture"
+        ]
+      }
+    }
+  },
+  "your-picture-computer-light": {
+    "file": "your-picture-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 32306,
+    "sha": "768722fd5fbf1a08a333a82dff1823367c1fca9b99b3bf7b9295b15cc2bae66a",
+    "fp": {
+      "off": {
+        "hash": "558c6e84223ea88c15d2dc07883fb390f6d6dc04ba3b182f3f0acba5d6b5f7e9",
+        "n": 238,
+        "texts": [
+          "Bandana",
+          "Character",
+          "Cut",
+          "Face",
+          "Head",
+          "More",
+          "Original",
+          "Whole mark",
+          "You",
+          "Your picture"
+        ]
+      },
+      "on": {
+        "hash": "7195ac4246298cc9934d0e6700847af36692ada4ab2dc795dc7d55ad3f4650ec",
+        "n": 238,
+        "texts": [
+          "Bandana",
+          "Character",
+          "Cut",
+          "Face",
+          "Head",
+          "More",
+          "Original",
+          "Whole mark",
+          "You",
+          "Your picture"
+        ]
+      }
+    }
+  },
+  "your-picture-phone-dark": {
+    "file": "your-picture-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 29412,
+    "sha": "c18d2d63e82cafea18730b56c7e28d4d303fa4e833a1426212835e3c8c52b52d",
+    "fp": {
+      "off": {
+        "hash": "aa047232d58af688d7c0a8bd5647937c3f48cac2b251a585ee16b89cec17930b",
+        "n": 237,
+        "texts": [
+          "Bandana",
+          "Character",
+          "Cut",
+          "Face",
+          "Head",
+          "More",
+          "Original",
+          "Runs you share carry it.",
+          "Whole mark",
+          "You",
+          "Your picture"
+        ]
+      },
+      "on": {
+        "hash": "876367aa4fafaa03fb14ba17c4bcbbdb01a7ebee5c310f533e22f6055cc3b6c0",
+        "n": 237,
+        "texts": [
+          "Bandana",
+          "Character",
+          "Cut",
+          "Face",
+          "Friends always see it, and runs you shar",
+          "Head",
+          "More",
+          "Original",
+          "Whole mark",
+          "You",
+          "Your picture"
+        ]
+      }
+    },
+    "onFile": "your-picture-phone-dark-on.webp",
+    "onWidth": 780,
+    "onHeight": 1574,
+    "onBytes": 31510,
+    "onSha": "247faf3e0f3df81b8717db71345c16bcd4a12141a99fa4cf9271522fc98f3f0c"
+  },
+  "your-picture-phone-light": {
+    "file": "your-picture-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 30728,
+    "sha": "d5fce4f265295c5a50adf5f03ebdd8e90ec5e09bcb512327ad2b640bc15d3308",
+    "fp": {
+      "off": {
+        "hash": "3204e7b70c947d0205ba11b8d7a38b835357af5a4d1586a4fe8c8e3abd7106cc",
+        "n": 237,
+        "texts": [
+          "Bandana",
+          "Character",
+          "Cut",
+          "Face",
+          "Head",
+          "More",
+          "Original",
+          "Runs you share carry it.",
+          "Whole mark",
+          "You",
+          "Your picture"
+        ]
+      },
+      "on": {
+        "hash": "d40ccc74b2398865546971aee7c1cb311ffd438e4198f82c41b9ddecc33c6f70",
+        "n": 237,
+        "texts": [
+          "Bandana",
+          "Character",
+          "Cut",
+          "Face",
+          "Friends always see it, and runs you shar",
+          "Head",
+          "More",
+          "Original",
+          "Whole mark",
+          "You",
+          "Your picture"
+        ]
+      }
+    },
+    "onFile": "your-picture-phone-light-on.webp",
+    "onWidth": 780,
+    "onHeight": 1574,
+    "onBytes": 32866,
+    "onSha": "cebb5606b2953f83128c83ef9ebf1a2ee235178734a97270a0a78197064ee5da"
   }
 }

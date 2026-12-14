@@ -18,6 +18,7 @@ import { stageOf, passRule } from "../course.js";
 import { LAYOUT_LIST } from "../layouts.js";
 import { KINDS } from "../error-kinds.js";
 import { FINDING_IDS } from "./kinds.js";
+import { FADE_MIN } from "./summary.js";
 import * as W from "./words.js";
 
 /* Counted runs a finding about runs needs. */
@@ -43,6 +44,10 @@ export const KIND_MIN = 30;
 export const LATE_RATIO = 1.5;
 export const LATE_RUNS = 20;
 export const LATE_KEYS = 200;
+/* fades: the last quarter's mean this much (percent) under the first's,
+   over at least FADE_MIN runs (summary.js) that hold the speed of each
+   quarter. */
+export const FADES_PCT = 6;
 /* unsteady: mean steadiness under this. */
 export const UNSTEADY_CONS = 60;
 /* plateau: weeks flat, runs in them, and the most a week the line may
@@ -71,14 +76,14 @@ export const FATIGUE_RUNS = 2;
    it only against its neighbors' own spread, never past the one above. */
 export const WEIGHTS = {
   "review-due": 1, "welcome-back": 1, "new-layout": 0.97, "next-lesson": 0.95,
-  "mistakes-cost": 0.9, "weak-keys": 0.8, "late-mistakes": 0.7, "mix-ups": 0.62, "kind-of-mistake": 0.55,
+  "mistakes-cost": 0.9, "weak-keys": 0.8, "late-mistakes": 0.7, fades: 0.66, "mix-ups": 0.62, "kind-of-mistake": 0.55,
   plateau: 0.49, "mode-gap": 0.44, unsteady: 0.39, "short-runs": 0.35, "few-days": 0.31, hesitation: 0.27,
   "weak-pairs": 0.24, fatigue: 0.21, rising: 0.18, slipping: 0.18,
 };
 /* The aim a person chose lifts the findings that belong to it. */
 const AIM_LIFT = {
   keys: ["weak-keys", "weak-pairs", "mix-ups", "hesitation", "next-lesson", "review-due"],
-  speed: ["plateau", "rising", "slipping", "short-runs", "mode-gap", "fatigue"],
+  speed: ["plateau", "rising", "slipping", "short-runs", "mode-gap", "fatigue", "fades"],
   accuracy: ["mistakes-cost", "kind-of-mistake", "late-mistakes", "mix-ups"],
   steadiness: ["unsteady", "hesitation", "late-mistakes"],
 };
@@ -141,7 +146,8 @@ export function weakKeys(summary, profile, ctx) {
   const keys = rows.slice(0, KEYS_SHOWN).map((r) => ({ k: r.ch, acc: Math.round((1 - r.raw) * 100), n: r.n }));
   const w = W.weakKeys({ keys, overall: ctx.keysAcc });
   const over = (ctx.keysAcc - (1 - rows[0].rate) * 100 - gap) / 10;
-  return make("weak-keys", over, ctx, w, at("drill=you-keys"), "slowest-keys", { id: "key-accuracy", value: r1(mean(keys.map((x) => x.acc))) });
+  const one = keys.map((x) => x.k).filter((k) => Array.from(k).length === 1).join("");
+  return make("weak-keys", over, ctx, w, at(`drill=you-keys${one ? `&keys=${encodeURIComponent(one)}` : ""}`), "slowest-keys", { id: "key-accuracy", value: r1(mean(keys.map((x) => x.acc))) });
 }
 
 export function weakPairs(summary, profile, ctx) {
@@ -185,12 +191,36 @@ export function kindOfMistake(summary, profile, ctx) {
   return make("kind-of-mistake", (share - KIND_SHARE) / 0.3, ctx, w, href, "error-kinds", { id: "kind-share", value: Math.round(share * 100) });
 }
 
-export function lateMistakes(summary, profile, ctx) {
+/* The second half's rate against the first, when it holds. */
+function lateOf(ctx) {
   const h = ctx.halves;
   if (has(ctx, "learner") || h.runs < LATE_RUNS || h.k1 < LATE_KEYS || h.k2 < LATE_KEYS || h.w1 < 1 || h.w2 < 1) return null;
   if (!(ctx.late >= LATE_RATIO)) return null;
-  const w = W.lateMistakes({ early: Math.round(h.k1 / h.w1), late: Math.round(h.k2 / h.w2), runs: h.runs });
+  return { early: Math.round(h.k1 / h.w1), late: Math.round(h.k2 / h.w2), runs: h.runs };
+}
+/* The speed of the first and last quarter, when enough runs know it. */
+function quartersOf(ctx) {
+  const f = ctx.fade;
+  return f && f.runs >= FADE_MIN && f.first != null && f.last != null ? f : null;
+}
+
+export function lateMistakes(summary, profile, ctx) {
+  const l = lateOf(ctx);
+  if (!l) return null;
+  const q = quartersOf(ctx);
+  const fades = !!q && q.pct >= FADES_PCT;
+  const w = W.lateMistakes({ ...l, speed: q ? { first: q.first, last: q.last, fades } : null, unit: ctx.unit });
   return make("late-mistakes", (ctx.late - LATE_RATIO) / 1.5, ctx, w, test(30, "late-mistakes"), "early-and-late", { id: "late-ratio", value: r1(ctx.late) });
+}
+
+/* Speed that falls over an ordinary test. When mistakes also rise late,
+   late-mistakes speaks of both and this stays quiet: one cause, one
+   finding. Endurance runs are left to fatigue. */
+export function fades(summary, profile, ctx) {
+  const q = quartersOf(ctx);
+  if (has(ctx, "learner") || !q || !(q.pct >= FADES_PCT) || lateOf(ctx)) return null;
+  const w = W.fades({ first: q.first, last: q.last, runs: q.runs, unit: ctx.unit });
+  return make("fades", (q.pct - FADES_PCT) / 20, ctx, w, at("endurance=1"), "trend", { id: "fade", value: r1(q.pct) });
 }
 
 export function hesitation(summary, profile, ctx) {
@@ -296,7 +326,7 @@ export function newLayout(summary, profile, ctx) {
 /* One rule for each finding id. */
 export const RULES = {
   "mistakes-cost": mistakesCost, "weak-keys": weakKeys, "weak-pairs": weakPairs, "mix-ups": mixUps,
-  "kind-of-mistake": kindOfMistake, "late-mistakes": lateMistakes, hesitation, unsteady, plateau, rising, slipping,
+  "kind-of-mistake": kindOfMistake, "late-mistakes": lateMistakes, fades, hesitation, unsteady, plateau, rising, slipping,
   "short-runs": shortRuns, "few-days": fewDays, "mode-gap": modeGap, fatigue, "review-due": reviewDue,
   "next-lesson": nextLesson, "welcome-back": welcomeBack, "new-layout": newLayout,
 };

@@ -211,6 +211,7 @@ const CSS_ORDER = [
      global.css for its budget (batch 6a). */
   "pages/pins.css",
   "pages/practice.css",
+  "pages/own-head.css",
   /* The reader: the reader page, and Read on the practice page. */
   "pages/reader.css",
   /* Highlights and notes: the reader, the practice page, Settings >
@@ -243,6 +244,10 @@ const CSS_ORDER = [
   "pages/legal.css",
   "pages/404.css",
   "pages/quotes.css",
+  /* Your typing: a work's page and a text of yours's page. */
+  "pages/work-typing.css",
+  /* A text of yours's own page (release 487). */
+  "pages/text-page.css",
   "pages/corpus-detail.css",
   "pages/library.css",
   /* Similar books and Recommended for you: the corpus and item pages. */
@@ -266,6 +271,8 @@ const CSS_ORDER = [
   "pages/analytics.css",
   "pages/community-stats.css",
   "pages/leaderboards.css",
+  /* /leaderboards/service/: the Service board's own layout (December 2026). */
+  "pages/service-board.css",
   /* The pop-up buttons (release 202), used only on the boards and Ranked
      runs: out of global.css, which was over its 44 KB once 201 to 210
      came together (November 29, 2026). */
@@ -341,7 +348,7 @@ const PAGE_BUNDLES = {
   /* The Pay book and the Service book (release 349): the You pages'
      rows and tiles, and their own dated lists and chart. */
   books: ["pages/apple.css", "pages/profile.css", "pages/books.css"],
-  practice: ["pages/apple.css", "pages/live-aids.css", "pages/virtual-keyboard.css", "pages/pins.css", "pages/practice.css", "pages/results-card.css", "pages/reader.css", "pages/highlights.css"],
+  practice: ["pages/apple.css", "pages/live-aids.css", "pages/virtual-keyboard.css", "pages/pins.css", "pages/practice.css", "pages/own-head.css", "pages/results-card.css", "pages/reader.css", "pages/highlights.css"],
   read: ["pages/apple.css", "pages/reader.css", "pages/highlights.css", "pages/library-extras.css"],
   highlights: ["pages/apple.css", "pages/highlights.css"],
   /* The workbench (release K3): the live keyboard's own styles, and its own. */
@@ -353,7 +360,7 @@ const PAGE_BUNDLES = {
      quotes, poems, idioms, parables and word lists, 1 November 2026);
      its item pages share corpus-detail.css and library.css. */
   corpus: ["pages/apple.css", "pages/changelog.css", "pages/quotes.css", "pages/list-controls.css", "pages/library-extras.css"],
-  item: ["pages/apple.css", "pages/corpus-detail.css", "pages/library.css", "pages/library-extras.css"],
+  item: ["pages/apple.css", "pages/work-typing.css", "pages/corpus-detail.css", "pages/library.css", "pages/library-extras.css"],
   wordlists: ["pages/apple.css", "pages/quotes.css", "pages/wordlists.css", "pages/list-controls.css"],
   wikipedia: ["pages/apple.css", "pages/quotes.css", "pages/wikipedia.css"],
   /* The dictionary, A to Z (release 214): the library's rows, a pop-up
@@ -361,7 +368,7 @@ const PAGE_BUNDLES = {
   dictionary: ["pages/apple.css", "pages/quotes.css", "pages/dictionary.css", "pages/popup.css"],
   stats: ["pages/apple.css", "pages/contribution-grid.css", "pages/stats.css", "pages/stats-summary.css", "pages/honors.css", "pages/contents.css", "pages/results-card.css"],
   settings: ["pages/apple.css", "pages/uploader.css", "pages/highlights.css", "pages/contents.css", "pages/results-card.css", "pages/settings.css", "pages/settings-list.css", "pages/background-picker.css"],
-  custom: ["pages/apple.css", "pages/uploader.css", "pages/learn.css", "pages/custom.css"],
+  custom: ["pages/apple.css", "pages/uploader.css", "pages/learn.css", "pages/custom.css", "pages/work-typing.css", "pages/text-page.css", "pages/own-head.css"],
   contact: ["pages/apple.css", "pages/contact.css"],
   /* You, then Messages, and the desk (release 46): the You pages' rows
      and a thread's boxes. */
@@ -389,7 +396,7 @@ const PAGE_BUNDLES = {
   /* Endurance, the long run's page and Dictation (the audit of 21
      November 2026): grouped lists of the section pages' kind, with
      their own rules in practice.css. They had the "all" bundle. */
-  tools: ["pages/apple.css", "pages/practice.css", "pages/learn.css", "pages/section-page.css"],
+  tools: ["pages/apple.css", "pages/practice.css", "pages/own-head.css", "pages/learn.css", "pages/section-page.css"],
 };
 /* Every page partial is one: none stays in global.css. */
 const PAGE_PARTIALS = new Set(CSS_ORDER.filter((f) => f.startsWith("pages/")));
@@ -421,7 +428,7 @@ const PAGE_CSS_RULES = [
   [/^\/settings\/([a-z-]+\/)?$/, "settings"],
   [/^\/highlights\/$/, "highlights"],
   [/^\/keyboard\/$/, "keyboard"],
-  [/^\/texts\/(add\/)?$/, "custom"],
+  [/^\/texts\/(add\/|text\/)?$/, "custom"],
   [/^\/contact\/$/, "contact"],
   [/^\/lessons\/$/, "lessons"],
   [/^\/drills\/$/, "drills"],

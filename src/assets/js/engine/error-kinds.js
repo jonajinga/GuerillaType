@@ -25,7 +25,8 @@
 
    What a run keeps (engine/session-recorder.js): `ek`, the seven counts
    in KINDS order, when there was a wrong key; `eh`, the keys and wrong
-   keys in the first and the second half of the run's time; and `ex`, up
+   keys in the first and the second half of the run's time; `q4`, the
+   speed of each quarter of its time (release 498); and `ex`, up
    to EXAMPLES of the mistakes themselves, [kind, the text's character,
    the key typed], for the pairs a kind is made of. Characters only,
    never a word. Runs typed before this was written keep none of these,
@@ -37,6 +38,10 @@ import { runSlowWords } from "./slow-words.js";
 
 export const KINDS = ["next", "missed", "extra", "swapped", "doubled", "case", "other"];
 export const EXAMPLES = 8;
+export const Q4_MIN_MS = 20000;
+export const Q4_MIN_KEYS = 40;
+/* The most a quarter's speed may be on a stored run (wpm). */
+export const Q4_MAX = 500;
 const K = Object.fromEntries(KINDS.map((k, i) => [k, i]));
 
 const isCaseOf = (c, e) => c !== e && c.toLowerCase() === e.toLowerCase() && c.toUpperCase() === e.toUpperCase();
@@ -104,6 +109,10 @@ export function errorKinds(keylog, target, opts = {}) {
     if (ex.length < EXAMPLES && k !== K.other) ex.push([k, oneChar(s.exp), oneChar(s.hole ? "" : s.ch)]);
   });
   const out = { eh: run.halves.slice() };
+  /* The speed of each quarter of the run (release 498), worked out here
+     beside the halves, once, at the end. Left out for a run under 20
+     seconds or under 40 keys, where a quarter says nothing. */
+  if (run.ms >= Q4_MIN_MS && run.totalKeys >= Q4_MIN_KEYS && Array.isArray(run.quarters)) out.q4 = run.quarters.slice();
   if (ek.some((x) => x > 0)) out.ek = ek;
   if (ex.length) out.ex = ex;
   /* Two things the recorder adds to the profile and does not keep on the
@@ -135,6 +144,14 @@ export function typedInstead(slips, kinds) {
 }
 
 const oneChar = (c) => (typeof c === "string" ? Array.from(c).slice(0, 1).join("") : "");
+
+/* A run's speed by quarter, [wpm, wpm, wpm, wpm], when it holds exactly
+   four whole numbers from 0 to Q4_MAX; null for an older run, which does
+   not know it, and for anything of another shape. */
+export function runQ4(s) {
+  const q = s && typeof s === "object" ? s.q4 : null;
+  return Array.isArray(q) && q.length === 4 && q.every((x) => Number.isInteger(x) && x >= 0 && x <= Q4_MAX) ? q : null;
+}
 
 /* A stored run's three fields, checked: what a record from another
    device or an older copy of the site may hold is read only when it has

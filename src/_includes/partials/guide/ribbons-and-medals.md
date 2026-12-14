@@ -4,7 +4,7 @@ Each family of achievements has a ribbon, and your first achievement in a family
 
 ### Devices
 
-A device is a small brass keycap on a ribbon. A ribbon carries from 1 to {{ achievementFamilies.deviceCount }} of them. They come at {{ achievementFamilies.devices }} of the family's achievements: one device for each share you reach.
+A device is a small brass keycap on a ribbon. A ribbon carries up to {{ achievementFamilies.deviceCount }} of them. They come at {{ achievementFamilies.devices }} of the family's achievements: one device for each share you reach.
 
 A hidden achievement counts toward a device only once you find it. So a family's total grows when you find one, and a family never counts against you before.
 
