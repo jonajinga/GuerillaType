@@ -513,19 +513,30 @@ if (!B || !built) {
      again between hiding the rest and the picture, and the whole box
      reads as the thing: so the picture counts only while the drawing it
      was taken of is still the one on the page. */
+  /* A mark of a fresh color at the picture's corner, put on the page
+     after the rest is hidden: a picture that shows the mark in its own
+     color shows a frame painted after the hiding. A picture taken of an
+     older frame (a loaded machine paints late) lacks it and is taken
+     again; so is one whose drawing was redrawn in the meantime. */
+  let markN = 0;
   async function aloneInk(p, id, place) {
-    for (let k = 0; k < 4; k++) {
+    for (let k = 0; k < 40; k++) {
       const a = await alone(p, id, place);
       if (!a) return 0;
-      /* two frames, so the picture is of the thing alone: a clipped
-         picture taken at once can still show the frame before the rest
-         was hidden, the whole room, and the box reads as all ink */
-      await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const g = 40 + (markN++ % 200);
+      await p.evaluate(({ a, g }) => {
+        let m = document.getElementById("qi-mark");
+        if (!m) { m = document.createElement("div"); m.id = "qi-mark"; m.style.cssText = "position:absolute;width:2px;height:2px;z-index:2147483647;pointer-events:none"; document.body.append(m); }
+        m.style.left = `${a.x}px`; m.style.top = `${a.y}px`; m.style.background = `rgb(0,${g},0)`;
+      }, { a, g });
       const buf = await p.screenshot({ clip: a });
       const same = await p.evaluate(() => { const v = document.querySelector("[data-quarters-scene]").dataset.view === "inside" ? document.querySelector("[data-quarters-room]") : document.querySelector("[data-quarters-outside]"); const svg = v.querySelector(".qscene__art svg"); return !!svg && svg.dataset.alone === "1"; });
-      if (same) return inked(buf);
-      await p.waitForTimeout(300);
+      const { data, info } = await raw(buf), c = info.channels, W = info.width;
+      const marked = [0, 1, W, W + 1].every((q) => data[q * c] < 8 && Math.abs(data[q * c + 1] - g) < 4 && data[q * c + 2] < 8);
+      if (same && marked) { await p.evaluate(() => document.getElementById("qi-mark")?.remove()); return inked(buf, true); }
+      await p.waitForTimeout(100);
     }
+    await p.evaluate(() => document.getElementById("qi-mark")?.remove());
     return 0;
   }
   const raw = async (buf) => { const { data, info } = await sharp(buf).raw().toBuffer({ resolveWithObject: true }); return { data, info }; };
@@ -547,11 +558,11 @@ if (!B || !built) {
   }
   /* The painted part of an alone picture: pixels unlike the page's
      ground at the picture's corner. */
-  async function inked(buf) {
-    const { data, info } = await raw(buf); const c = info.channels;
+  async function inked(buf, mark = false) {
+    const { data, info } = await raw(buf); const c = info.channels, W = info.width;
     const bg = [255, 0, 255];
     let n = 0;
-    for (let i = 0; i < data.length; i += c) if (Math.abs(data[i] - bg[0]) + Math.abs(data[i + 1] - bg[1]) + Math.abs(data[i + 2] - bg[2]) > 40) n++;
+    for (let i = 0, k = 0; i < data.length; i += c, k++) if (!(mark && k % W < 2 && k < 2 * W) && (Math.abs(data[i] - bg[0]) + Math.abs(data[i + 1] - bg[1]) + Math.abs(data[i + 2] - bg[2]) > 40)) n++;
     return n;
   }
   const allIds = [...Q.THINGS.filter((t) => BYID[t.id]).map((t) => t.id), ...(FLAG ? ["country-flag"] : [])];
