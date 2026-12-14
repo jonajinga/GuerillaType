@@ -364,7 +364,8 @@
     "guide-shots": "node scripts/guide-shots.mjs",
     "settings-copy": "node scripts/check-settings-copy.mjs",
     "coach": "node scripts/check-coach.mjs",
-    "custom-lengths": "node scripts/check-custom-lengths.mjs"
+    "custom-lengths": "node scripts/check-custom-lengths.mjs",
+    "zen-bests": "node scripts/check-zen-bests.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.0.0",

@@ -274,6 +274,11 @@ td .session-row__link{justify-content:flex-end}
 .mode-best__acc small{font-family:var(--font-sans);font-size:max(.42em, var(--fs-100));color:var(--fg-2);margin-left:.15em}
 .mode-best__more{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 .mode-best__date{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-3)}
+/* A zen best's length in words ("1 hour 5 minutes") wraps rather than
+   run past its card, and its link to the run that set it (release 522). */
+.mode-best__wpm--time{font-size:var(--fs-500);overflow-wrap:anywhere}
+.mode-best__run{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);text-decoration:underline;text-underline-offset:.2em}
+.mode-best__run:hover{color:var(--fg-0)}
 
 /* Sessions table */
 .sessions-table{width:100%;border-collapse:collapse;font-family:var(--font-sans);font-size:var(--fs-200)}

@@ -17,6 +17,7 @@ import { FLAG_WPM, PASSAGE_SECONDS, PASSAGE_CHARS, DICTATION_CHARS, HARD_WORDS_D
 import { hardWords, firstUntyped } from "../engine/text-stats.js";
 import { readOnce } from "../engine/text-once.js";
 import { readCustomLength, customLine, hintLine } from "../engine/custom-length.js";
+import { zenBestLine } from "../engine/zen-bests.js";
 import { reportService, markRunPoints } from "../service-report.js";
 import { percentileExpected } from "../lb/percentile.js";
 import { runBookKey, cardLine, SITE_BOOK_PATH } from "../engine/site-book.js";
@@ -5523,6 +5524,7 @@ async function autoAdvance(result) {
   const earned = result._earnedAchievements || [];
   const notes = [];
   if (meta.newBest) notes.push(`New personal best: ${sp(exactWpm(result))}`);
+  if (Array.isArray(meta.zenBests) && meta.zenBests.length) notes.push(zenBestLine(meta.zenBests[0].key, meta.zenBests[0].v, (w) => sp(w)));
   /* With no card to say it, the first sentence of why a test set no
      best ("Paused, so this run sets no best."). */
   const why = noBestText(meta.noBest, result);
@@ -6616,8 +6618,14 @@ function renderResults(r) {
      your usual instead, in the same place: "Your best here: 72. Usual:
      64." (bestUsualLine). */
   const gain = meta.newBest && !r.failed && !r._notSaved ? bestGainText(r, meta) : "";
+  /* Zen's own bests (release 522; engine/zen-bests.js), in the same
+     place, worded for zen: a zen run is practice and sets no personal
+     best. "Longest zen run: 42 minutes", each one it set. */
+  const zenSet = !r.failed && !r._notSaved && Array.isArray(meta.zenBests) ? meta.zenBests : [];
   const prBadge = meta.newBest
     ? `<span class="results__pr results__pr--lifetime">New personal best</span>${gain ? `<span class="results__gain" id="tt-best-gain">${gainHtml(gain)}</span>` : ""}`
+    : zenSet.length
+    ? `<span class="results__pr results__pr--lifetime">${zenSet.length === 1 ? "New zen best" : "New zen bests"}</span><span class="results__gain" id="tt-zen-best">${zenSet.map((z) => htmlEscape(zenBestLine(z.key, z.v, (w) => sp(w)))).join(" · ")}</span>`
     : (() => { const u = r.failed || r._notSaved ? "" : bestUsualLine(r, meta); return u ? `<span class="results__usual" id="tt-best-usual">${usualHtml(u)}</span>` : ""; })();
   /* A test that set no best says why, and what would set one
      (engine/test-rules.js). Practice keeps its own words. A run that

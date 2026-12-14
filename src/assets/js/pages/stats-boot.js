@@ -46,6 +46,7 @@ import { get as getReplay, list as listReplays, idbSupported, KEEP as REPLAYS_KE
 import { prefsFromMask } from "../share/codec.js";
 import { localeForList } from "../engine/case-fold.js";
 import { parseTestKey, parseQuoteKey, quoteBestWords, setupWords, QUOTE_LENGTHS, lifetimeBest } from "../engine/test-rules.js";
+import { ZEN_BESTS, cleanZenBests, zenTimeText } from "../engine/zen-bests.js";
 import { goneQuoteIds } from "../engine/gone-quotes.js";
 import { mountGoalLine } from "../engine/daily-goal.js";
 import { mountViews } from "../stats/views.js";
@@ -1288,7 +1289,12 @@ part("#mode-bests", () => {
   const qrows = entries
     .map(([key, b]) => ({ key, b, s: parseQuoteKey(key) }))
     .filter((r) => r.s && valid(r.b));
-  if (!rows.length && !qrows.length) {
+  /* Zen's own bests (release 522; engine/zen-bests.js), a group of their
+     own after the tests': zen is practice, so they are not personal
+     bests, and each links to the run that set it. */
+  const zenKept = cleanZenBests(profile.zenBests);
+  const zrows = ZEN_BESTS.filter((z) => zenKept[z.key]).map((z) => ({ ...z, b: zenKept[z.key] }));
+  if (!rows.length && !qrows.length && !zrows.length) {
     /* Nothing yet: the section is left out until a best is set (the
        declutter, December 9, 2026), with no sentence in its place. */
     mb.classList.remove("stats-empty");
@@ -1347,7 +1353,7 @@ part("#mode-bests", () => {
         + (group.length ? `<div class="mode-bests__list">${group.map(card).join("")}</div>` : "")
         + (quotes.length ? `<h5 class="mode-bests__sub">By quote</h5><div class="mode-bests__list" data-by="quote">${quotes.map(card).join("")}</div>` : "")
         + `</div>`;
-    }).join("");
+    }).join("") + zenGroup(zrows);
     /* A best set on a quote since taken off the site keeps its place,
        and says the quote is gone (engine/gone-quotes.js). */
     if (qrows.length) {
@@ -1360,6 +1366,30 @@ part("#mode-bests", () => {
     }
   }
 });
+
+/* The Zen group of Personal bests: "Your zen bests", one card for each
+   that is set, its value, its day and a link to its run. */
+function zenGroup(zrows) {
+  if (!zrows.length) return "";
+  const value = (z) => {
+    const v = Number(z.b.v);
+    if (z.kind === "speed") return `<span class="mode-best__wpm">${spv(v)}<small>${UNIT}</small></span>`;
+    if (z.kind === "pct") return `<span class="mode-best__wpm">${Math.floor(v)}<small>%</small></span>`;
+    if (z.kind === "words") return `<span class="mode-best__wpm">${Math.round(v).toLocaleString("en-US")}<small>${Math.round(v) === 1 ? "word" : "words"}</small></span>`;
+    return `<span class="mode-best__wpm mode-best__wpm--time">${htmlEscape(zenTimeText(v))}</span>`;
+  };
+  const card = (z) => {
+    const when = z.b.at && !isNaN(Date.parse(z.b.at)) ? new Date(z.b.at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
+    return `
+        <div class="mode-best" data-zen-best="${htmlEscape(z.key)}">
+          <div class="mode-best__label">${htmlEscape(z.label)}</div>
+          <div class="mode-best__values">${value(z)}</div>
+          ${when ? `<div class="mode-best__date">${htmlEscape(when)}</div>` : ""}
+          ${z.b.id ? `<a class="mode-best__run" href="/stats/?run=${encodeURIComponent(z.b.id)}">See this run</a>` : ""}
+        </div>`;
+  };
+  return `<div class="mode-bests__group" data-kind="zen"><h4 class="mode-bests__kind">Your zen bests</h4><div class="mode-bests__list">${zrows.map(card).join("")}</div></div>`;
+}
 
 // ── Games ────────────────────────────────────────────────────────
 /* Each game's modes, from gameStats.byMode (stats/games-view.js), named

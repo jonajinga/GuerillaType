@@ -1,4 +1,5 @@
 import { KEYED_LISTS, stampList } from "./engine/keyed-lists.js";
+import { ensureZenBests } from "./engine/zen-bests.js";
 import { nowIso as clockNowIso } from "./util/clock.js";
 import { read, write, writeText, getMeta, setMeta, getDeviceId, clearOldBests, clearOldXp, dropRetiredFields, keepDamaged, KEY_PROFILES, KEY_ACTIVE, KEY_RUNNING, KEY_SYNC_DELETES, SCHEMA_VERSION } from "./storage.js";
 import { upgradeCollection, upgradeCollections } from "./engine/collection-items.js";
@@ -423,6 +424,9 @@ export function newProfile(name = "Default") {
     /* Endurance bests by length: { "t:1800": { wpm, acc, at } }
        (pages/endurance-run.js). */
     enduranceBests: {},
+    /* Zen's own bests (release 522): { long: { v, id, at }, words, s5,
+       s15, s30, s60, acc, cons } (engine/zen-bests.js). */
+    zenBests: {},
     /* The day's picks typed (today/marks.js). */
     todayPicks: {},
     /* The bests of the modes on /modes/ (release 114): { "proverb:standard":
@@ -1066,6 +1070,9 @@ export function upgradeProfile(p) {
   /* And from before schema 9, quote collections, moved over unchanged
      (storage.js migrateV8ToV9). */
   upgradeCollections(out);
+  /* And the zen bests (release 522), from the backup's zen runs when it
+     has none of its own (engine/zen-bests.js). */
+  if (!p.zenBests || typeof p.zenBests !== "object" || Array.isArray(p.zenBests)) { delete out.zenBests; ensureZenBests(out); }
   /* And the arrangement of quarters from before the flat picture
      (engine/pref-depth.js): dropped. The places stay as the backup has
      them, since a person who imports one asks for them. */

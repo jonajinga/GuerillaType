@@ -6,6 +6,7 @@ import { upgradeCollections } from "./engine/collection-items.js";
 import { ensureWorks } from "./engine/work-stats.js";
 import { ensureTextStats } from "./engine/text-stats.js";
 import { backfillKept } from "./engine/kept-rank.js";
+import { ensureZenBests } from "./engine/zen-bests.js";
 import { freshQuarters } from "./engine/pref-depth.js";
 import { nowIso } from "./util/clock.js";
 
@@ -361,9 +362,31 @@ function backfillKeptRanks() {
   if (changed) writeText(KEY_PROFILES, JSON.stringify(ps));
 }
 
+/* The zen bests (release 522; engine/zen-bests.js) are taken once for a
+   profile that has zen runs and no zen bests, from the runs it still
+   lists. Only a browser with a zen run and some profile without them
+   pays for a parse, and it writes once. No schema step: a profile that
+   arrives later without them (a backup, a device on an older build)
+   takes them at its next run, and the sync fold fills a side that has
+   none from that side's runs. */
+function backfillZenBests() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY_PROFILES); } catch { return; }
+  if (!raw || !raw.includes('"mode":"zen"')) return;
+  const count = (needle) => raw.split(needle).length - 1;
+  if (count('"zenBests":') >= count('"sessions":[')) return;
+  let ps;
+  try { ps = JSON.parse(raw); } catch { return; }
+  if (!Array.isArray(ps)) return;
+  let changed = false;
+  for (const p of ps) if (p && typeof p === "object" && Array.isArray(p.sessions) && ensureZenBests(p)) changed = true;
+  if (changed) writeText(KEY_PROFILES, JSON.stringify(ps));
+}
+
 export function migrate() {
   dropRetired();
   backfillWorks();
+  backfillZenBests();
   backfillKeptRanks();
   const meta = getMeta();
   const from = meta ? meta.version : versionWithoutMarker();
