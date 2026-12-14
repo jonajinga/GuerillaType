@@ -82,12 +82,14 @@ const groups = SG.groups.map((g) => g.id);
    before.json records; each group's page holds them as well. Not for a
    setting that moved: only a new one, with the release that added it. */
 const later = {
-  "profile-and-data": ACCOUNTS ? [ /* Duels, release 410 (fbc195a3): who may rematch, the record, the daily duel */
+  "profile-and-data": [...(ACCOUNTS ? [ /* Duels, release 410 (fbc195a3): who may rematch, the record, the daily duel */
     "privacy-rematch-any", "privacy-duel-record", "privacy-daily-duel",
     /* Standing duels (release 477), then the live races' three: Let others
        watch my races (482), Let others replay my races (483), and Show my
        codename on others' result cards (484) */
-    "privacy-standing-duel", "privacy-live-watch", "privacy-live-replay", "privacy-live-names"] : [],
+    "privacy-standing-duel", "privacy-live-watch", "privacy-live-replay", "privacy-live-names"] : []),
+    /* Presets of all your settings (release 518) */
+    "setting-preset-name"],
   "after-a-run": [ /* The Coaching section of the results card (e4dfe824, 11 December 2026) */
     "pref-coachCard", "pref-cardSection-coaching",
     /* Save results and your own tags (release 517) */
@@ -100,6 +102,7 @@ const LATER_WITH = {
   "pref-motion": ["pref-motion-note", "motion"],
   "pref-saveResults": ["result-saving"],
   "own-tag-new": ["own-tags", "own-tag-add", "own-tags-status"],
+  "setting-preset-name": ["setting-presets", "setting-preset-save", "setting-presets-note", "setting-presets-status"],
 };
 const laterIds = (g) => (later[g] || []).flatMap((id) => [id, `${id}-name`, ...(LATER_WITH[id] || [])]);
 chk(JSON.stringify(groups) === JSON.stringify(Object.keys(before[BUILD])), "the groups are the ones the one page had, in its order", `${groups.join(" ")} | ${Object.keys(before[BUILD]).join(" ")}`);

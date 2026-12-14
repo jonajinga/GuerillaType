@@ -234,7 +234,7 @@ const accAt = navSrc.indexOf("...(ACCOUNTS ? [", navSrc.indexOf('label: "Your co
 chk(youAt > 0 && pinAt > youAt && pinAt < navSrc.indexOf('label: "Your collections"') && pinAt < accAt, "You, then Pinned, in the navigation, in both builds, before Your collections");
 const pd = read("src/_includes/partials/settings/profile-and-data.njk");
 const grp = pd.slice(pd.indexOf('{{ row.group("presets") }}'), pd.indexOf('{{ row.endgroup("presets") }}'));
-chk((grp.match(/row\.\w+\(/g) || []).length === 2 && /row\.opens\("presets-pinned", \{ label: "Your presets are pins now", href: "\/you\/pinned\/" \}\)/.test(grp), "Settings' Presets group is one line, to You, then Pinned", grp);
+chk((grp.match(/row\.\w+\(/g) || []).length === 2 && /row\.opens\("presets-pinned", \{ label: "Presets from before are pins", href: "\/you\/pinned\/" \}\)/.test(grp) && /id="setting-presets"/.test(grp), "Settings' Presets group holds the named presets (release 518) and one line to the lettered ones, under You, then Pinned", grp);
 const pinsJs = read("src/assets/js/pins.js");
 chk(/"tt:recent:" \+/.test(pinsJs) && !/p\.recent\b/.test(pinsJs), "Recent is kept in this browser, per profile, never in the profile");
 chk(/pins: sharedPins\(p\.pins\)/.test(read("src/assets/js/sync/merge.js")), "the sync upload carries the pins through sharedPins");
@@ -242,8 +242,7 @@ const svg = read("src/assets/img/icons/pin.svg");
 chk(/lucide-static/.test(svg) && /lucide-pin"/.test(svg) && /<path d="M12 17v5" \/>/.test(svg), "the pin is Lucide's");
 const PINNED = [
   ["src/_includes/partials/guide/pinned-and-recent.md", "Recent stays on this device."],
-  ["src/_includes/partials/guide/pinned-and-recent.md", "The presets you saved in Settings are pins now: one opens its test and puts back the settings it saved."],
-  ["src/assets/js/util/settings-copy.js", "Your presets are pins now, under You, then Pinned. Each one opens its test and puts back the settings it saved."],
+  ["src/_includes/partials/guide/pinned-and-recent.md", "The lettered presets you saved in Settings before December 2026 are pins now: one opens its test and puts back the settings it saved."],
   ["src/you-pinned.njk", "The last five things you started, after your pins. Recent stays on this device."],
   ["src/_includes/partials/practice/shell/test-bar.njk", "Pin a setup to start it again in one press. The tests you start show here too, under Recent."],
   ["src/privacy.md", "So do Recent, the last five things you started, and a pin of one of your own texts."],

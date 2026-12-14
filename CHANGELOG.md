@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 518: Presets of all your settings (2026-12-14)
+
+Placeholder number (order 546); the coordinator renumbers. The owner, December 13, 2026: save the whole set of settings (look, sound, test options) under a name and apply it in one press, with a plain note that a preset does not change itself when settings change later; keep the lettered pins as they are; find the clearest home. No change to workers/api or functions/, and no migration: presets live in the profile's preferences.
+
+- Where: Settings, Profile and data, Presets, beside Export settings. A preset is the set a settings file holds, kept in the profile in place of a file, and Settings is where a person changes what a preset puts back. The group already had the name; its one line to the lettered presets, now pins, stays at its foot as "Presets from before are pins" (check-pinned and check-social follow).
+- What: `preferences.settingPresets`, [{ name, at, settings, preferences }], at most 8, a name of 1 to 24 characters (setting-presets.js). A preset holds what profiles.js `settingsFile` writes, less your own tags, the tags on, Save results and the presets themselves (`LEAVE_OUT_OF_PRESET`); a settings file now leaves the presets out too. Apply goes through `applySettingsValues`, which Import settings now shares, and reloads the page with a note, its theme settled first. Saving under a name already used, in any capitals, replaces that preset.
+- Sync: a keyed list (engine/keyed-lists.js, by name with no regard to capitals; merge.js caps it at 8), so presets saved on two devices apart both keep. Reset settings keeps them (KEEP_ON_RESET).
+- Guide: Presets under Tags, pins and favorites, the settings section, and Pinned and recent's note on the lettered presets. Privacy: preset names are among the words you type that sync carries.
+
 ## Release 517: Tags before a test, and a switch for saving results (2026-12-14)
 
 Placeholder number (order 545); the coordinator renumbers. The owner, December 13, 2026: tags chosen before a test, your own tags up to 16 characters, private to you, and Stats comparing runs by tag; and a switch, on by default, that keeps new runs from being saved or counted anywhere, with a plain line near the test while it is off. No change to workers/api or functions/, and no migration: both live in the profile's preferences, which sync already carries.

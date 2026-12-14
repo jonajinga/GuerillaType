@@ -383,10 +383,10 @@ const MUST = [
   /* Social-lite (M9): what the profile holds besides runs, and that none
      of it is words; and that following is by exact handle, with no
      directory. */
-  ["/privacy/", "The result tags on offer come from a fixed list of words, settings presets are named by a letter or by their test, a pin is an address on this site and the name the page gives it, and favorites and ratings are an id from the site's lists and a number, so none of those holds words you typed.", "on"],
+  ["/privacy/", "The result tags on offer come from a fixed list of words, the lettered settings presets of before are named by a letter or by their test, a pin is an address on this site and the name the page gives it, and favorites and ratings are an id from the site's lists and a number, so none of those holds words you typed.", "on"],
   /* The names a person does type travel too, privately; the page has to
      say so rather than claim the profile holds no words at all. */
-  ["/privacy/", "These do: the name of the profile, the tags you write yourself, the names you give to saved history filters, the names of your collections, your notes, your word lists, and your texts and their titles.", "on"],
+  ["/privacy/", "These do: the name of the profile, the tags you write yourself, the names you give your presets, the names you give to saved history filters, the names of your collections, your notes, your word lists, and your texts and their titles.", "on"],
   /* Add friend (release 83): a request, which tells the person asked. */
   ["/privacy/", "and you can type their codename exactly under People: there is no search and no list of anyone's codenames to browse.", "on"],
   ["/privacy/", "Add friend sends someone a friend request: it follows them, and a notice in their inbox says so", "on"],

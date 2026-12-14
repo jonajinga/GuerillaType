@@ -220,7 +220,7 @@ The section also says what is kept on your device and what is not. This site set
 Your profiles on this device, presets, backups, and starting over.
 
 - **Profiles:** switch between profiles (several per device), and make, rename or delete one.
-- **Presets** are pins now: one line leads to You, then Pinned, where each opens its test and puts back the settings it saved; see Tags, pins and favorites, above.
+- **Presets** keep all your settings under a name: **Save these settings** saves them, **Apply** puts them back, and **Delete** takes a preset away. A preset does not change when you change your settings later. The lettered presets of before are pins, one line away. See Tags, pins and favorites, above.
 - **Export JSON** downloads every profile as a single file, and **Import JSON** loads one back (merging by id).
 - **Export settings** and **Import settings:** the settings alone, as a small file, without runs or stats. Load one on another device or another profile, or keep it to come back to. Saved themes are not in it; Your own theme copies those.
 - **Reset settings:** puts every setting back to its default, the theme included. The keyboard layout, Emulate this layout and This device has a physical keyboard stay as they are, and so do your runs, personal bests, presets, result tags, saved themes, the filters you saved in Stats, your picture and what it wears, your kits, your room, and your keyboard builds.

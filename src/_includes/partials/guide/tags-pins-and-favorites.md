@@ -1,6 +1,6 @@
 <h2 id="tags-pins-and-favorites">Tags, pins and favorites</h2>
 
-A tag says how a run went, a pin keeps something you start so you can start it again with one press, and a favorite keeps a text you like, with its rating.
+A tag says how a run went, a pin keeps something you start so you can start it again with one press, a preset keeps all your settings, and a favorite keeps a text you like, with its rating.
 
 ### Tags on a run
 
@@ -25,6 +25,16 @@ On the stats page, History's **By tag** table puts the runs that match the filte
 ### Pins
 
 A pin keeps a setup. The pin button in the test bar opens **Pinned and recent**, where **Pin this setup** keeps what you are typing. [Pinned and recent setups](/guide/pinned-and-recent/) tells the rest. A game's start screen pins the game with its mode, a list's Filters pin the list as you filtered and sorted it, and a pin you press again unpins. [Your pins](/you/pinned/) lists them all.
+
+<h3 id="presets">Presets</h3>
+
+A preset keeps all your settings under a name, so you can put them back with one press. It holds how the site looks and sounds and how a test goes. It is a copy of your settings as they were when you saved it, and it does not change when you change your settings later.
+
+In [Settings, Profile and data](/settings/profile-and-data/#setting-preset-name), under **Presets**, write a name of up to 24 characters and press **Save these settings**. Each preset has **Apply**, which puts its settings over yours, and **Delete**. To update one, save again under the same name. You can keep up to 8.
+
+A preset leaves out your tags and Save results, and so does applying one. It keeps your settings, not your runs or your stats. Like your tags, presets are yours alone{% if site.accounts.enabled %}, and when you are signed in they go to your other devices with the rest of your settings{% endif %}.
+
+The lettered presets of before are pins now; see [Pinned and recent setups](/guide/pinned-and-recent/).
 
 ### Favorites and ratings
 
