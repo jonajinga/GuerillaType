@@ -557,3 +557,8 @@ Main aa73d580c, deploy succeeded. Worker 6cf1d84a, migration 0095_service_days a
 - Release run: guide-media now gets 25 minutes and waits for tabs. You's menu signed out at 1024 px and up: Sign in and the find field side by side.
 - Open, existing on main: quarters-items fails on light-string (dark draws far more than light). Queue a fix.
 - Next free release: 515 (order 543).
+
+## December 14: "Do it all" (owner)
+
+- 515 (task/challenge-next 32aca5159): the cursor glide is a linear transform animation (renderer.js _glide), no left/top transition; check-look and check-settings-effects read getAnimations(). Checks running; ships next.
+- Started: custom lengths (session_019d7yQxmBxNqEgb7Tns4acy, task/custom-lengths, 516); tags, result saving and presets (session_019d7yQwHzKfMKss18mwPtdh, task/tags-saving 517 and task/presets 518); About and compare resumed (session_019d7yR1H38Ae9VdDhHU4UbE, 519 and 520); guide W7 on (session_019d7yQwyrBoww8xJFji3K8L, 521 on); string lights to the Quarters session (task/string-lights, 525). Numbers are placeholders; renumber at ship.
