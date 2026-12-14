@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 526: A smoother cursor glide (2026-12-14)
+
+- Smooth cursor motion follows a critically damped curve: each key starts the slide from where the cursor is drawn and at the speed it was moving, so fast typing no longer makes it lurch (owner, December 14: "a jerking type motion").
+- The slide starts in the key's own handler, in the same frame as the cursor's new place, so no frame draws the new place with the old slide's offset, which showed as a second cursor.
+
 ## Release 525: The guide's pages on Settings (2026-12-14)
 
 The eighth release of the guide as a wiki (plans/guide-wiki.md, W8). The release number is a placeholder (order 553); the coordinating session renumbers at ship. No change to the account service.

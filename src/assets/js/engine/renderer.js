@@ -1225,24 +1225,21 @@ export class Renderer {
   removeExtra(extraEl) { if (extraEl && extraEl.parentNode) extraEl.parentNode.removeChild(extraEl); }
 
   /* The cursor's glide (Smooth cursor motion). The cursor is placed with
-     left and top, as before, and then slid from where it was with a
-     transform animation, which the browser runs off the main thread: a
-     key's own work no longer holds a frame back, which a transition of
-     left and top did at every letter (the owner, December 14, 2026:
-     "Drops at each letter"). An even, linear glide, so the cursor never
-     bursts and stalls; a glide still in flight is carried into the next. */
+     left and top, as before, and then slid from where it was drawn with a
+     transform animation, which the browser runs off the main thread (the
+     owner, December 14, 2026: "Drops at each letter"). The slide follows a
+     critically damped curve: each new key starts from where the cursor is
+     and as fast as it was going, so fast typing never makes it lurch from
+     one speed to another (the owner, December 14: "a jerking type
+     motion"). It starts in the key's own handler, in the same frame as the
+     new left and top, so no frame ever draws the new place with the old
+     slide's offset, which showed as a second cursor ("sometimes displays a
+     second cursor when going fast"). */
   moveCaretTo(i) {
     const c = this.caret;
     const x0 = c ? parseFloat(c.style.left) : NaN, y0 = c ? parseFloat(c.style.top) : NaN;
     const out = this._moveCaretTo(i);
-    /* The glide starts in the next animation frame, before that frame is
-       drawn, so the key's own handler pays nothing for it
-       (check-typing-perf); moves within one frame make one glide, from
-       where the cursor was drawn last. */
-    if (!this._glideFrom) {
-      this._glideFrom = { x0, y0 };
-      requestAnimationFrame(() => { const f = this._glideFrom; this._glideFrom = null; if (f) this._glide(f.x0, f.y0); });
-    }
+    this._glide(x0, y0);
     return out;
   }
 
@@ -1256,16 +1253,29 @@ export class Renderer {
       if (g) { g.a.cancel(); this._glideNow = null; }
       return;
     }
-    let dx = x0 - x1, dy = y0 - y1;
+    /* Where the cursor is drawn now, and how fast it moves, from the
+       slide in flight: worked out, never read back from the page. */
     const t = performance.now();
+    let dx = 0, dy = 0, vx = 0, vy = 0;
     if (g) {
-      const left = 1 - Math.min(1, (t - g.t) / g.ms);
-      dx += g.dx * left; dy += g.dy * left;
+      const e = Math.min(t - g.t, g.ms), w = g.w, k = Math.exp(-w * e);
+      dx = (g.dx + (g.vx + w * g.dx) * e) * k; dy = (g.dy + (g.vy + w * g.dy) * e) * k;
+      vx = (g.vx - w * (g.vx + w * g.dx) * e) * k; vy = (g.vy - w * (g.vy + w * g.dy) * e) * k;
+      if (e >= g.ms) { dx = dy = vx = vy = 0; }
     }
-    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) { if (g) { g.a.cancel(); this._glideNow = null; } return; }
+    dx += x0 - x1; dy += y0 - y1;
+    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && Math.abs(vx) + Math.abs(vy) < 0.01) { if (g) { g.a.cancel(); this._glideNow = null; } return; }
+    /* A critically damped slide that settles within the glide's time. */
+    const w = 6 / ms, N = 10, frames = [];
+    const at = (d, v, s) => (d + (v + w * d) * s) * Math.exp(-w * s);
+    const ex = at(dx, vx, ms), ey = at(dy, vy, ms);
+    for (let n = 0; n <= N; n++) {
+      const s = ms * n / N, f = n / N;
+      const px = at(dx, vx, s) - ex * f, py = at(dy, vy, s) - ey * f;
+      frames.push({ transform: `translate(${px.toFixed(2)}px,${py.toFixed(2)}px)` });
+    }
     /* One animation for the cursor, its keyframes and time set afresh on
        each move: no new object for every key (check-typing-perf). */
-    const frames = [{ transform: `translate(${dx}px,${dy}px)` }, { transform: "translate(0,0)" }];
     let a = this._glideAnim;
     if (a && a.effect && a.effect.target === c && typeof a.effect.setKeyframes === "function") {
       a.effect.setKeyframes(frames);
@@ -1277,7 +1287,7 @@ export class Renderer {
       this._glideAnim = a;
       a.onfinish = () => { this._glideNow = null; };
     }
-    this._glideNow = { a, dx, dy, ms, t };
+    this._glideNow = { a, dx, dy, vx, vy, w, ms, t };
   }
 
   _moveCaretTo(i) {
