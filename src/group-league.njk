@@ -34,7 +34,7 @@
     pages/group-league-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="group-league">
-  {{ you.title("Camp league", "Camps", "/camps/", "league-help", "How the camp league works") }}
+  {{ you.title("Camp league", "Camps", "/camps/", "league-help", "How the camp league works", "camp-league") }
 
   {{ you.signedOut("The camp league is between camps of accounts, so the site knows whose runs count for which camp.") }}
 
@@ -56,5 +56,5 @@
     ["What is shown", "Each camp's name, place and score. Nobody sees who is in a camp, or how many."],
     ["The name", "The site names every camp. Until a camp first enters, the person who made it can get a new name. After that, the name stays, even if the camp leaves."],
     ["The week", "A week runs from Monday 00:00 UTC, as on the leaderboards. The league starts again each Monday."]
-  ]) }}
+  ], "", "camp-league") }}
 </div>

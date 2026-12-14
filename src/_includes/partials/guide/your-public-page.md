@@ -24,7 +24,7 @@ Show my keyboard shows the keyboard on your desk and the build you type on, as a
 
 ### Rating and season honors
 
-Two parts have their own switches, apart from the page's. **Show my rating** puts your rating and tier on the [Rating](/guide/rating/) page and on your public page. **Show my season honors** shows the top three places you held when a season closed. [Show my season honors](/settings/privacy/#privacy-honors) is also in Settings, under Privacy. [Season honors](/guide/season-honors/) says how honors are given.
+Two parts have their own switches, apart from the page's. **Show my rating** puts your rating and tier on the [Rating](/guide/rating/) page and on your public page. **Show my season honors** shows the top three places you held when a season closed. [Show my season honors](/settings/profile-and-data/#privacy-honors) is also in Settings, under Privacy. [Season honors](/guide/season-honors/) says how honors are given.
 
 ### Never on it
 

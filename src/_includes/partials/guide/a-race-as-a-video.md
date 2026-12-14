@@ -12,7 +12,7 @@ Making a video takes as long as the video lasts, up to 20 seconds. A longer race
 
 ### Your name in a video
 
-A video shows the codenames the replay shows. **Share without my name** leaves yours out of a video you make. [Show my codename on others' result cards](/settings/privacy/#privacy-live-names), in Settings under Privacy, makes your row read "A racer" in videos other people make.
+A video shows the codenames the replay shows. **Share without my name** leaves yours out of a video you make. [Show my codename on others' result cards](/settings/profile-and-data/#privacy-live-names), in Settings under Privacy, makes your row read "A racer" in videos other people make.
 
 ### What a video needs
 

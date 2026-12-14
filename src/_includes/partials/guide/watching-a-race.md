@@ -12,7 +12,7 @@ You have no cursor of your own, and nothing you type counts. The top of the page
 
 ### Open to watch
 
-The person who made the race has **Open to watch** in the lobby, on to begin with. Turned off, nobody can watch, and anyone who comes is told the race is not open to watch. [Let others watch my races](/settings/privacy/#privacy-live-watch), in Settings under Privacy, starts every race you make with it off.
+The person who made the race has **Open to watch** in the lobby, on to begin with. Turned off, nobody can watch, and anyone who comes is told the race is not open to watch. [Let others watch my races](/settings/profile-and-data/#privacy-live-watch), in Settings under Privacy, starts every race you make with it off.
 
 ### The limit on watchers
 

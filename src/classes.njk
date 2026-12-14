@@ -23,7 +23,7 @@
     pages/classes-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="classes">
-  {{ you.title("Classes", "You", "/menu/you/", "classes-help", "How classes work") }}
+  {{ you.title("Classes", "You", "/menu/you/", "classes-help", "How classes work", "classes") }
 
   <div class="glist">
     <div class="glist__group">
@@ -88,5 +88,5 @@
     ["Work", "The teacher can set one piece of work at a time: a lesson stage, a test, Training or adaptive practice. It shows at the top of each pupil's Practice until they have done it."],
     ["Leaving", "A pupil can leave at any time, and their numbers are deleted at once. The teacher can take a pupil out, or close the class, which deletes it."],
     ["How long", "A class is kept until its teacher closes it, or for a year after anyone last visited it."]
-  ]) }}
+  ], "", "classes") }}
 </div>

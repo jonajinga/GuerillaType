@@ -20,4 +20,4 @@ A standing duel never closes. It is kept until a faster best replaces it, until 
 
 ### Turn it off
 
-[Standing duels](/settings/privacy/#privacy-standing-duel), in Settings under Privacy, starts on. Turn it off, and yours are deleted, with the runs taken against them. None is made after that. The [privacy page](/privacy/#if-you-sign-in) says what the account service keeps.
+[Standing duels](/settings/profile-and-data/#privacy-standing-duel), in Settings under Privacy, starts on. Turn it off, and yours are deleted, with the runs taken against them. None is made after that. The [privacy page](/privacy/#if-you-sign-in) says what the account service keeps.

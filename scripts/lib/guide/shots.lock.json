@@ -5285,6 +5285,102 @@
       }
     }
   },
+  "join-class-computer-dark": {
+    "file": "join-class-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 21038,
+    "sha": "4cf37f5726981dce0dbc267a16f9e6e6b3d8a8ab22d61bd25675f5a1f37f8cc5",
+    "fp": {
+      "on": {
+        "hash": "44fb590f241f8ead3fb6d38848636eda42c76b56e87aa42a85d7f91f393c3365",
+        "n": 31,
+        "texts": [
+          "Classes",
+          "Find the class",
+          "Five weakest keys",
+          "Join a class",
+          "Lessons passed",
+          "Minutes this week",
+          "Speed and accuracy",
+          "The code from your teacher",
+          "Your teacher sees:"
+        ]
+      }
+    }
+  },
+  "join-class-computer-light": {
+    "file": "join-class-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 21796,
+    "sha": "a1288f9b0ba8b46a39ecd7f2936e05e3c9f8c156efb0d66393487e95f516075e",
+    "fp": {
+      "on": {
+        "hash": "985b0709f426dfbd6c3721054cbca6b4bd925fbf4dea6c0d83acde3cdfe519fd",
+        "n": 31,
+        "texts": [
+          "Classes",
+          "Find the class",
+          "Five weakest keys",
+          "Join a class",
+          "Lessons passed",
+          "Minutes this week",
+          "Speed and accuracy",
+          "The code from your teacher",
+          "Your teacher sees:"
+        ]
+      }
+    }
+  },
+  "join-class-phone-dark": {
+    "file": "join-class-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 18588,
+    "sha": "c62600ac6e1bf3d3ed157dfd3519144f5cc127400475dce66afa883059cda5d7",
+    "fp": {
+      "on": {
+        "hash": "7c70619bddf64691d4fde6831649d087baf05e78ab79d1a4b31360419f474762",
+        "n": 29,
+        "texts": [
+          "Classes",
+          "Find the class",
+          "Five weakest keys",
+          "Join a class",
+          "Lessons passed",
+          "Minutes this week",
+          "Speed and accuracy",
+          "The code from your teacher",
+          "Your teacher sees:"
+        ]
+      }
+    }
+  },
+  "join-class-phone-light": {
+    "file": "join-class-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 19306,
+    "sha": "037e826ca19c2d1f974aea8d010b8a3d78379955f7b89304e45766b934b0f01a",
+    "fp": {
+      "on": {
+        "hash": "366569beea82e4df562c959abaa874563aba8c925df135d1be4ce515c72c966c",
+        "n": 29,
+        "texts": [
+          "Classes",
+          "Find the class",
+          "Five weakest keys",
+          "Join a class",
+          "Lessons passed",
+          "Minutes this week",
+          "Speed and accuracy",
+          "The code from your teacher",
+          "Your teacher sees:"
+        ]
+      }
+    }
+  },
   "lesson-page-computer-dark": {
     "file": "lesson-page-computer-dark.webp",
     "width": 2048,
@@ -10825,6 +10921,106 @@
           "Themes",
           "Travel",
           "Under 15 minutes"
+        ]
+      }
+    }
+  },
+  "sign-in-computer-dark": {
+    "file": "sign-in-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 39204,
+    "sha": "89fabf926c2c007f22661b4204e88b63af89ef39366b95dd23d2817b13c7f4ad",
+    "fp": {
+      "on": {
+        "hash": "9e9a9f12f4359729db6a5b03de4b7d621fe0a0b7f265d62180c533de345c3bc8",
+        "n": 45,
+        "texts": [
+          "Account",
+          "Before you make an account: are you 13 o",
+          "Create an account, or sign in",
+          "Free, with no password and a codename ma",
+          "I keep only your answer, never your birt",
+          "No",
+          "The leaderboards, friends and duels.",
+          "Yes, I am 13 or older",
+          "You",
+          "Your runs, bests and settings on every d"
+        ]
+      }
+    }
+  },
+  "sign-in-computer-light": {
+    "file": "sign-in-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 40442,
+    "sha": "50d1a70f070981346b9c7d8428f4bcc035c9e8dfe688b67fe539fc99c58343d1",
+    "fp": {
+      "on": {
+        "hash": "e802c299c917bd24b7f6d3b4dedd1d09382b2e838f4022518d8c3d480f7ad323",
+        "n": 45,
+        "texts": [
+          "Account",
+          "Before you make an account: are you 13 o",
+          "Create an account, or sign in",
+          "Free, with no password and a codename ma",
+          "I keep only your answer, never your birt",
+          "No",
+          "The leaderboards, friends and duels.",
+          "Yes, I am 13 or older",
+          "You",
+          "Your runs, bests and settings on every d"
+        ]
+      }
+    }
+  },
+  "sign-in-phone-dark": {
+    "file": "sign-in-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 36840,
+    "sha": "782e162c9e10436aa8307424454737ed88e2bf4264f517ce906ac22e1cc2b3d5",
+    "fp": {
+      "on": {
+        "hash": "644e5851b982a2bae3ac48d661a8a5a1df879b1c1563b327d1d3985c88fdc3f3",
+        "n": 43,
+        "texts": [
+          "Account",
+          "Before you make an account: are you 13 o",
+          "Create an account, or sign in",
+          "Free, with no password and a codename ma",
+          "I keep only your answer, never your birt",
+          "No",
+          "The leaderboards, friends and duels.",
+          "Yes, I am 13 or older",
+          "You",
+          "Your runs, bests and settings on every d"
+        ]
+      }
+    }
+  },
+  "sign-in-phone-light": {
+    "file": "sign-in-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 38116,
+    "sha": "28d9653efca63c213812166517bd9e41fa154ef60d4e74ff40a54bbe63900c1f",
+    "fp": {
+      "on": {
+        "hash": "afb32a0701f748742b5b736129c8b11b49a56ecbf6000d381348d4e076ff41b2",
+        "n": 43,
+        "texts": [
+          "Account",
+          "Before you make an account: are you 13 o",
+          "Create an account, or sign in",
+          "Free, with no password and a codename ma",
+          "I keep only your answer, never your birt",
+          "No",
+          "The leaderboards, friends and duels.",
+          "Yes, I am 13 or older",
+          "You",
+          "Your runs, bests and settings on every d"
         ]
       }
     }

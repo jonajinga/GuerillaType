@@ -514,5 +514,21 @@
   { "q": "How do I put several of my favorite poems in one list and type them one after another?", "article": "collections" },
   { "q": "Is it possible to send a friend a list of quotes I chose?", "article": "collections" },
   { "q": "Why is the check mark not showing on a poem I just typed?", "article": "completion-tracking-and-reset" },
-  { "q": "How do I clear my progress in a book and start it fresh?", "article": "completion-tracking-and-reset" }
+  { "q": "How do I clear my progress in a book and start it fresh?", "article": "completion-tracking-and-reset" },
+  { "q": "Why is there a duel on my page made from my personal best?", "article": "standing-duels" },
+  { "q": "How do I turn off the standing duel the site makes from my best?", "article": "standing-duels" },
+  { "q": "How do I race a friend live and watch their cursor move?", "article": "live-duels" },
+  { "q": "What happens when I press the Live switch on a duel?", "article": "live-duels" },
+  { "q": "How do I start a live race with a group of friends?", "article": "live-group-races" },
+  { "q": "What happens to a friend who is not ready when I start the race?", "article": "live-group-races" },
+  { "q": "Can other people watch my live race?", "article": "watching-a-race" },
+  { "q": "How do I keep other people from seeing my race as it happens?", "article": "watching-a-race" },
+  { "q": "Can I play back a race I just finished?", "article": "race-replays" },
+  { "q": "How long can people see a race after it is over?", "article": "race-replays" },
+  { "q": "Can I turn a race into a video to post somewhere?", "article": "a-race-as-a-video" },
+  { "q": "How do I leave my name off a video of my race?", "article": "a-race-as-a-video" },
+  { "q": "Can a friend join my live race without an account or signing in?", "article": "racing-signed-out" },
+  { "q": "What name does a person get when they race without signing in?", "article": "racing-signed-out" },
+  { "q": "How do I say good game to the person I raced?", "article": "say-in-a-race" },
+  { "q": "How do I mute someone who sends phrases in a live race?", "article": "say-in-a-race" }
 ]

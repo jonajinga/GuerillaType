@@ -19,7 +19,7 @@
     it, never typed. Wired by pages/account-panel.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="passkeys">
-  {{ you.title("Passkeys", "Account", "/you/account/", "passkeys-help", "About passkeys") }}
+  {{ you.title("Passkeys", "Account", "/you/account/", "passkeys-help", "About passkeys", "passkeys") }}
 
   {{ you.signedOut("A passkey is added to an account, so sign in another way first.") }}
 
@@ -40,6 +40,6 @@
     ["What it is", "A passkey signs you in with your fingerprint, face or screen lock, with no email to wait for."],
     ["Lost device", "Sign in with the emailed link, Google or GitHub, and remove its passkey here."],
     ["Limit", "An account holds up to 10."]
-  ], "passkeys-about") }}
+  ], "passkeys-about", "passkeys") }}
   <script>if(window.PublicKeyCredential)for(const e of document.querySelectorAll("[data-account-root] [data-needs-passkey]"))e.hidden=false</script>
 </div>

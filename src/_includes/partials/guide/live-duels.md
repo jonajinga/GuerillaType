@@ -23,7 +23,7 @@ The other person's cursor moves through the same text, with their picture on it.
 
 ### What a live duel keeps
 
-While you race, your place in the text is sent to the others in the race, with your codename and picture. The letters you type are not sent. Your finished run is sent once and replayed, as any duel's is. The results are kept for 30 days. The [privacy page](/privacy/#if-you-sign-in) has the whole list.
+While you race, your place in the text is sent to the others in the race, with your codename and picture. The letters you type are not sent. Your finished run is sent once and replayed, as any duel's is. The results are kept for 30 days. The [privacy page](/privacy/#if-you-sign-in) has the whole list. Others can watch a race you make unless you turn off [Let others watch my races](/settings/profile-and-data/#privacy-live-watch), in Settings under Privacy.
 
 ### More about live races
 
