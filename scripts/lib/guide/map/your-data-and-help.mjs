@@ -132,6 +132,13 @@ export default {
         open: [{ label: "Open Feedback", href: "/board/" }, { label: "Open the roadmap", href: "/roadmap/" }],
       },
       {
+        slug: "whats-new", title: "What's new",
+        summary: "The page that lists every change to the site, newest first, and the roadmap of what comes next.",
+        covers: ["page:/changelog/"],
+        asks: ["what changed lately", "release notes", "changelog", "rss feed of changes", "what is planned next", "roadmap"],
+        also: ["the-feedback-board", "contact-and-suggestions"],
+        open: [{ label: "Open What's new", href: "/changelog/" }, { label: "Open the roadmap", href: "/roadmap/" }] },
+      {
         slug: "ask-the-guide", title: "Ask the guide", accounts: true,
         summary: "What the help box answers, where its answers come from, how long they are, what it does with a question it cannot answer, and how to turn it off.",
         asks: ["ask a question", "help button", "question mark in the header", "ask the guide", "how long is an answer", "why did the guide not answer", "daily limit on questions", "turn off the help button", "speak a question"],

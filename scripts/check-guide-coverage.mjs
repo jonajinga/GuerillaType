@@ -51,7 +51,7 @@ import { parse } from "./lib/command-index.mjs";
 
 /* The last release of the plan turns this to false: from then on a key no
    article claims fails the gate (plans/guide-wiki.md, 4.2). */
-const REPORT_ONLY = true;
+const REPORT_ONLY = false;
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = resolve(process.env.SITE || join(ROOT, "_site"));

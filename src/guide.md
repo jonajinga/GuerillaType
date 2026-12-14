@@ -377,6 +377,7 @@ crumbs:
 {% include "partials/guide/reader-keys.md" %}
 {% include "partials/guide/contact-and-suggestions.md" %}
 {% include "partials/guide/the-feedback-board.md" %}
+{% include "partials/guide/whats-new.md" %}
 {% if site.accounts.enabled %}{% include "partials/guide/ask-the-guide.md" %}
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/talk-with-the-founder.md" %}
