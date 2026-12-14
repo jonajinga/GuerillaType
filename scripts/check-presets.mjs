@@ -104,7 +104,7 @@ chk(pr[0].preferences.themePreset === "dracula" && pr[0].settings.punctuation ==
 console.log("\nA. apply");
 await open();
 await Promise.all([page.waitForNavigation({ waitUntil: "load" }), page.click('#setting-presets [data-apply="Night drills"]')]);
-await page.waitForSelector(".toast, [role=status]", { timeout: 5000 }).catch(() => {});
+await page.waitForFunction(() => [...document.querySelectorAll(".toast")].some((t) => /Applied/.test(t.textContent)), null, { timeout: 8000 }).catch(() => {});
 const toastText = await page.evaluate(() => [...document.querySelectorAll(".toast")].map((t) => t.textContent).join(" "));
 chk(/Applied Night drills\./.test(toastText), "Apply puts it back in one press, and the page says so", toastText);
 const pA = await profileOf();
@@ -117,6 +117,7 @@ await open();
 await setPrefs({ themePreset: "nord" });
 await page.fill("#setting-preset-name", "night DRILLS");
 await page.click("#setting-preset-save");
+await page.waitForFunction(() => /now holds your settings/.test(document.getElementById("setting-presets-status").textContent), null, { timeout: 5000 }).catch(() => {});
 pr = (await profileOf()).preferences.settingPresets;
 chk(pr.length === 1 && pr[0].preferences.themePreset === "nord" && /now holds your settings/.test(await say()), "saving under the same name, in other capitals, replaces it", JSON.stringify(pr.map((x) => x.name)));
 for (let i = 2; i <= 8; i++) { await page.fill("#setting-preset-name", "Preset " + i); await page.click("#setting-preset-save"); }
