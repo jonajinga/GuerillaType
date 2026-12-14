@@ -7,7 +7,7 @@
     "sha": "2c9654e5fb9f3830c415098d45ca73565292b23500567036d36065575fcc82ab",
     "fp": {
       "off": {
-        "hash": "de8f0b060e0b6b0216e4c48dd1acd1a453bd5996aab324b8ade5aae56d2baea6",
+        "hash": "8d92d2054296109acbc3d1edfed2adc3aa8d7a7c8f6ac0ddb42f8786503b9e01",
         "n": 65,
         "texts": [
           "0",
@@ -29,7 +29,7 @@
         ]
       },
       "on": {
-        "hash": "709378fb2eef711453ddb54efa04b79b2d0e2ebb9427d538b921464b58ab5d0c",
+        "hash": "d0cb0d149a0b0a67ca87095f11efbc23be1dce945ff25a4f95248207171a7283",
         "n": 65,
         "texts": [
           "0",
@@ -65,7 +65,7 @@
     "sha": "9d1d934bac9aa51bd51f246b6027ff114572840ac3a89fec4e5b1f0fe54010c8",
     "fp": {
       "off": {
-        "hash": "ef16baceee2944fe6acf685594965548e3127c32b75d6831a20c4cffff393bc9",
+        "hash": "b7517aecb2cf4a016d5e4c6c12b536c64d04b41b499498b206d90918da13f409",
         "n": 65,
         "texts": [
           "0",
@@ -87,7 +87,7 @@
         ]
       },
       "on": {
-        "hash": "37a00d9041dcb94c7275ed4eed2bc713d15a5a905d67ee0948076097413e8fe8",
+        "hash": "13ee16a152db88dd8fe5d8d4cfcf6ab7110b318b53f1932ee8abf96583e93895",
         "n": 65,
         "texts": [
           "0",
@@ -371,7 +371,7 @@
     "sha": "8a8d91fbd6b6d85b58a71ed552e617fa619ed40fd2186091dab473657b2b51ca",
     "fp": {
       "off": {
-        "hash": "e32c09c65df7553eceb3332240170f7b004aae5df78a25e0c584738d440e9744",
+        "hash": "e29c52b31bac7f37ea910ca463e4f68693428cd2f8c3fcc6deae78abd3d92602",
         "n": 121,
         "texts": [
           ",",
@@ -405,7 +405,7 @@
         ]
       },
       "on": {
-        "hash": "e29c52b31bac7f37ea910ca463e4f68693428cd2f8c3fcc6deae78abd3d92602",
+        "hash": "8f26a401afc7ac2cde5fd6d86ff39cdaefb366ed41818806d8e0827d7cf58f45",
         "n": 121,
         "texts": [
           ",",
@@ -448,7 +448,7 @@
     "sha": "ca5fb843db46311f1a0ec46a2eee446f1badee411429dd6df62cfc3f89f25aa8",
     "fp": {
       "off": {
-        "hash": "af114dd39ede2d0e2d5c3b875d4e91257cdddee6843f400567fcc7c966349bbe",
+        "hash": "37f2b1fc2517088564d0e17a95aa205753d3ba776657cb8961c376f2ddf9ea70",
         "n": 121,
         "texts": [
           ",",
@@ -482,7 +482,7 @@
         ]
       },
       "on": {
-        "hash": "37f2b1fc2517088564d0e17a95aa205753d3ba776657cb8961c376f2ddf9ea70",
+        "hash": "e56577c4ec55e35e76997ec943171babf666b947038b5043b05d9bbc3fcb4a50",
         "n": 121,
         "texts": [
           ",",
@@ -675,7 +675,7 @@
     "sha": "cd7324ef4b5082fa867ec5ed5c126bd60249d857f1e7178554bf5c9775d4948c",
     "fp": {
       "off": {
-        "hash": "1d3f580afc08febe46726bcf9a9430dc10c16257af4cc6e4430db86e53f849f9",
+        "hash": "f3bd9a6f5547a9acb3c1bf9afeea30bb6d7e6dffe17c666d83d226dddd09f7fd",
         "n": 33,
         "texts": [
           ", 1813",
@@ -689,7 +689,7 @@
         ]
       },
       "on": {
-        "hash": "f3bd9a6f5547a9acb3c1bf9afeea30bb6d7e6dffe17c666d83d226dddd09f7fd",
+        "hash": "51d7eca3dc6eb9a05ccb6d44043bc36702a0db916a6cba7fbc154458982fa8ca",
         "n": 33,
         "texts": [
           ", 1813",
@@ -712,7 +712,7 @@
     "sha": "c33229c59dca93ddd76284c2a76b35a82c037bc1655168bbd4fc852e1c6be625",
     "fp": {
       "off": {
-        "hash": "ebd2adac092610ff064461760ac04c5fb78e59e5d0090422d7843964e25a41c2",
+        "hash": "007f348d91468b29c66a9bd2ec25791f9eb06ed3aeb64716499dc8179cb8edd2",
         "n": 33,
         "texts": [
           ", 1813",
@@ -726,7 +726,7 @@
         ]
       },
       "on": {
-        "hash": "007f348d91468b29c66a9bd2ec25791f9eb06ed3aeb64716499dc8179cb8edd2",
+        "hash": "84e8e7feabc762b25cfc8f2bb9d04782474d0ff8855ed177fbe84663357c3ea0",
         "n": 33,
         "texts": [
           ", 1813",
@@ -880,7 +880,7 @@
           "90 wpm",
           "Speed, 1 minute",
           "Type",
-          "Type for 1 minute at the tier\u2019s speed or"
+          "Type for 1 minute at the tier’s speed or"
         ]
       },
       "on": {
@@ -909,7 +909,7 @@
           "90 wpm",
           "Speed, 1 minute",
           "Type",
-          "Type for 1 minute at the tier\u2019s speed or"
+          "Type for 1 minute at the tier’s speed or"
         ]
       }
     }
@@ -947,7 +947,7 @@
           "90 wpm",
           "Speed, 1 minute",
           "Type",
-          "Type for 1 minute at the tier\u2019s speed or"
+          "Type for 1 minute at the tier’s speed or"
         ]
       },
       "on": {
@@ -976,7 +976,7 @@
           "90 wpm",
           "Speed, 1 minute",
           "Type",
-          "Type for 1 minute at the tier\u2019s speed or"
+          "Type for 1 minute at the tier’s speed or"
         ]
       }
     }
@@ -1014,7 +1014,7 @@
           "90 wpm",
           "Speed, 1 minute",
           "Type",
-          "Type for 1 minute at the tier\u2019s speed or"
+          "Type for 1 minute at the tier’s speed or"
         ]
       },
       "on": {
@@ -1043,7 +1043,7 @@
           "90 wpm",
           "Speed, 1 minute",
           "Type",
-          "Type for 1 minute at the tier\u2019s speed or"
+          "Type for 1 minute at the tier’s speed or"
         ]
       }
     }
@@ -1081,7 +1081,7 @@
           "90 wpm",
           "Speed, 1 minute",
           "Type",
-          "Type for 1 minute at the tier\u2019s speed or"
+          "Type for 1 minute at the tier’s speed or"
         ]
       },
       "on": {
@@ -1110,7 +1110,391 @@
           "90 wpm",
           "Speed, 1 minute",
           "Type",
-          "Type for 1 minute at the tier\u2019s speed or"
+          "Type for 1 minute at the tier’s speed or"
+        ]
+      }
+    }
+  },
+  "coach-computer-dark": {
+    "file": "coach-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 42630,
+    "sha": "7bb6a057bbfe0cbc94ec57f0e7ff070de2ff37f8ccd43ba1bc822b14e57c2420",
+    "fp": {
+      "off": {
+        "hash": "6c26b671b9b2d33cbbc3b45bcf0917940223219b9abffcaa5458f05bb5ad6029",
+        "n": 94,
+        "texts": [
+          "1",
+          "100%",
+          "2",
+          "260",
+          "3 minutes",
+          "30",
+          "8, ,, and 3 are your weakest keys",
+          "81%",
+          "81% over 200 presses",
+          "88% over 200 presses",
+          "91% over 200 presses",
+          "95%",
+          "All keys",
+          "Coach",
+          "Done.",
+          "Drill 8, ,, and 3",
+          "Drill your weakest keys",
+          "Key ,",
+          "Key 3",
+          "Key 8",
+          "Keys beside the right one are your most ",
+          "Keys in Stats",
+          "Learn",
+          "Let the coach choose",
+          "Mistakes counted",
+          "Mistakes in Stats",
+          "One quote",
+          "Runs counted",
+          "Share of mistakes",
+          "Start today's practice",
+          "This week",
+          "Two 60-second tests at 96% or better",
+          "What your stats say",
+          "Working on",
+          "of your mistakes are a key beside the ri",
+          "on 8, against on all keys."
+        ]
+      },
+      "on": {
+        "hash": "f8ee9e3da2e69a21b3bea5eb2c2ae6399b6107a99f921c9463ee4be34f79fd07",
+        "n": 94,
+        "texts": [
+          "1",
+          "100%",
+          "2",
+          "260",
+          "3 minutes",
+          "30",
+          "8, ,, and 3 are your weakest keys",
+          "81%",
+          "81% over 200 presses",
+          "88% over 200 presses",
+          "91% over 200 presses",
+          "95%",
+          "All keys",
+          "Coach",
+          "Done.",
+          "Drill 8, ,, and 3",
+          "Drill your weakest keys",
+          "Key ,",
+          "Key 3",
+          "Key 8",
+          "Keys beside the right one are your most ",
+          "Keys in Stats",
+          "Learn",
+          "Let the coach choose",
+          "Mistakes counted",
+          "Mistakes in Stats",
+          "One quote",
+          "Runs counted",
+          "Share of mistakes",
+          "Start today's practice",
+          "This week",
+          "Two 60-second tests at 96% or better",
+          "What your stats say",
+          "Working on",
+          "of your mistakes are a key beside the ri",
+          "on 8, against on all keys."
+        ]
+      }
+    }
+  },
+  "coach-computer-light": {
+    "file": "coach-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 43620,
+    "sha": "0c8963e83f865e0922367a84b68ec7c871da1f1bbabfac0330fae815de4eb7f6",
+    "fp": {
+      "off": {
+        "hash": "f1fd467671e6f2fa10f5b89849a933cb69d68833c0a4b660d2f9dd92cc1545f6",
+        "n": 94,
+        "texts": [
+          "1",
+          "100%",
+          "2",
+          "260",
+          "3 minutes",
+          "30",
+          "8, ,, and 3 are your weakest keys",
+          "81%",
+          "81% over 200 presses",
+          "88% over 200 presses",
+          "91% over 200 presses",
+          "95%",
+          "All keys",
+          "Coach",
+          "Done.",
+          "Drill 8, ,, and 3",
+          "Drill your weakest keys",
+          "Key ,",
+          "Key 3",
+          "Key 8",
+          "Keys beside the right one are your most ",
+          "Keys in Stats",
+          "Learn",
+          "Let the coach choose",
+          "Mistakes counted",
+          "Mistakes in Stats",
+          "One quote",
+          "Runs counted",
+          "Share of mistakes",
+          "Start today's practice",
+          "This week",
+          "Two 60-second tests at 96% or better",
+          "What your stats say",
+          "Working on",
+          "of your mistakes are a key beside the ri",
+          "on 8, against on all keys."
+        ]
+      },
+      "on": {
+        "hash": "ec79cd371a6b30f7e05e322d4e4d1a82a8608474fd9dd19570177f7220f1a4f5",
+        "n": 94,
+        "texts": [
+          "1",
+          "100%",
+          "2",
+          "260",
+          "3 minutes",
+          "30",
+          "8, ,, and 3 are your weakest keys",
+          "81%",
+          "81% over 200 presses",
+          "88% over 200 presses",
+          "91% over 200 presses",
+          "95%",
+          "All keys",
+          "Coach",
+          "Done.",
+          "Drill 8, ,, and 3",
+          "Drill your weakest keys",
+          "Key ,",
+          "Key 3",
+          "Key 8",
+          "Keys beside the right one are your most ",
+          "Keys in Stats",
+          "Learn",
+          "Let the coach choose",
+          "Mistakes counted",
+          "Mistakes in Stats",
+          "One quote",
+          "Runs counted",
+          "Share of mistakes",
+          "Start today's practice",
+          "This week",
+          "Two 60-second tests at 96% or better",
+          "What your stats say",
+          "Working on",
+          "of your mistakes are a key beside the ri",
+          "on 8, against on all keys."
+        ]
+      }
+    }
+  },
+  "coach-phone-dark": {
+    "file": "coach-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 43948,
+    "sha": "e778e5c9f0a2655f45924eb5f4475d65f2e7fd070f1f9d21d4e3b39a4d2b4713",
+    "fp": {
+      "off": {
+        "hash": "c7b84d64dd324a1c92e9a4a7eba6ce5a315b301e7be209b13cdd85a76b27cbd6",
+        "n": 98,
+        "texts": [
+          "1",
+          "100%",
+          "2",
+          "260",
+          "3 minutes",
+          "3/6",
+          "30",
+          "8, ,, and 3 are your weakest keys",
+          "81%",
+          "81% over 200 presses",
+          "88% over 200 presses",
+          "91% over 200 presses",
+          "95%",
+          "All keys",
+          "Coach",
+          "Done.",
+          "Drill 8, ,, and 3",
+          "Drill your weakest keys",
+          "Key ,",
+          "Key 3",
+          "Key 8",
+          "Keys beside the right one are your most ",
+          "Keys in Stats",
+          "Learn",
+          "Let the coach choose",
+          "Make a new plan",
+          "Mistakes counted",
+          "Mistakes in Stats",
+          "One quote",
+          "Runs counted",
+          "Share of mistakes",
+          "Sittings",
+          "Start today's practice",
+          "This week",
+          "Two 60-second tests at 96% or better",
+          "What your stats say",
+          "Working on",
+          "of your mistakes are a key beside the ri",
+          "on 8, against on all keys."
+        ]
+      },
+      "on": {
+        "hash": "320a817e240ebcc622211d3e6703a984f7975d23f7af845c39fd5df874637ac1",
+        "n": 98,
+        "texts": [
+          "1",
+          "100%",
+          "2",
+          "260",
+          "3 minutes",
+          "3/6",
+          "30",
+          "8, ,, and 3 are your weakest keys",
+          "81%",
+          "81% over 200 presses",
+          "88% over 200 presses",
+          "91% over 200 presses",
+          "95%",
+          "All keys",
+          "Coach",
+          "Done.",
+          "Drill 8, ,, and 3",
+          "Drill your weakest keys",
+          "Key ,",
+          "Key 3",
+          "Key 8",
+          "Keys beside the right one are your most ",
+          "Keys in Stats",
+          "Learn",
+          "Let the coach choose",
+          "Make a new plan",
+          "Mistakes counted",
+          "Mistakes in Stats",
+          "One quote",
+          "Runs counted",
+          "Share of mistakes",
+          "Sittings",
+          "Start today's practice",
+          "This week",
+          "Two 60-second tests at 96% or better",
+          "What your stats say",
+          "Working on",
+          "of your mistakes are a key beside the ri",
+          "on 8, against on all keys."
+        ]
+      }
+    }
+  },
+  "coach-phone-light": {
+    "file": "coach-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 45388,
+    "sha": "168b8f0dc63467fff48163aa5e0caff6fb778c9e5c4c948c54ae31f87c84687f",
+    "fp": {
+      "off": {
+        "hash": "06356c8e589b973938bbdacb612481854345772e53a928e289ef400c973aa4c5",
+        "n": 98,
+        "texts": [
+          "1",
+          "100%",
+          "2",
+          "260",
+          "3 minutes",
+          "3/6",
+          "30",
+          "8, ,, and 3 are your weakest keys",
+          "81%",
+          "81% over 200 presses",
+          "88% over 200 presses",
+          "91% over 200 presses",
+          "95%",
+          "All keys",
+          "Coach",
+          "Done.",
+          "Drill 8, ,, and 3",
+          "Drill your weakest keys",
+          "Key ,",
+          "Key 3",
+          "Key 8",
+          "Keys beside the right one are your most ",
+          "Keys in Stats",
+          "Learn",
+          "Let the coach choose",
+          "Make a new plan",
+          "Mistakes counted",
+          "Mistakes in Stats",
+          "One quote",
+          "Runs counted",
+          "Share of mistakes",
+          "Sittings",
+          "Start today's practice",
+          "This week",
+          "Two 60-second tests at 96% or better",
+          "What your stats say",
+          "Working on",
+          "of your mistakes are a key beside the ri",
+          "on 8, against on all keys."
+        ]
+      },
+      "on": {
+        "hash": "9588a2ba3b60af96a9f8dc01e2794251d6c052d223c085aec7fd16be6c049053",
+        "n": 98,
+        "texts": [
+          "1",
+          "100%",
+          "2",
+          "260",
+          "3 minutes",
+          "3/6",
+          "30",
+          "8, ,, and 3 are your weakest keys",
+          "81%",
+          "81% over 200 presses",
+          "88% over 200 presses",
+          "91% over 200 presses",
+          "95%",
+          "All keys",
+          "Coach",
+          "Done.",
+          "Drill 8, ,, and 3",
+          "Drill your weakest keys",
+          "Key ,",
+          "Key 3",
+          "Key 8",
+          "Keys beside the right one are your most ",
+          "Keys in Stats",
+          "Learn",
+          "Let the coach choose",
+          "Make a new plan",
+          "Mistakes counted",
+          "Mistakes in Stats",
+          "One quote",
+          "Runs counted",
+          "Share of mistakes",
+          "Sittings",
+          "Start today's practice",
+          "This week",
+          "Two 60-second tests at 96% or better",
+          "What your stats say",
+          "Working on",
+          "of your mistakes are a key beside the ri",
+          "on 8, against on all keys."
         ]
       }
     }
@@ -1123,7 +1507,7 @@
     "sha": "db2331830eb9de392f5720a0e40ea4eb67348d2a5b7b3e77898244df5b17079b",
     "fp": {
       "off": {
-        "hash": "88b8349fd94df9f64562351ff8897366d865080e86d548772e399c0f4cfc6b20",
+        "hash": "4c2e45d4979a3913d745be193705ca76b555dfeffb4078afd3b82340ab945cb0",
         "n": 28,
         "texts": [
           "Add a text",
@@ -1135,7 +1519,7 @@
         ]
       },
       "on": {
-        "hash": "4c2e45d4979a3913d745be193705ca76b555dfeffb4078afd3b82340ab945cb0",
+        "hash": "8f1dc09069dadff4c1c15d813e477e507c2a91c06c0c0e2b03577822393909eb",
         "n": 28,
         "texts": [
           "Add a text",
@@ -1156,7 +1540,7 @@
     "sha": "d172a530b464317545dd370c7011598275ac640925f16352122bae071d3ae7bc",
     "fp": {
       "off": {
-        "hash": "c18b266cc24839fa0cd4a520b990601cc3c682cfcc61f2b086975f4607e217a9",
+        "hash": "0d8e78ca5f9a0a6815ef43789e3d3586c53c7069c43754f801235742d32da913",
         "n": 28,
         "texts": [
           "Add a text",
@@ -1168,7 +1552,7 @@
         ]
       },
       "on": {
-        "hash": "0d8e78ca5f9a0a6815ef43789e3d3586c53c7069c43754f801235742d32da913",
+        "hash": "3e5e516e58010cc4294117d5ecd8a23fc2feb95350491b22b6e622cd723e3180",
         "n": 28,
         "texts": [
           "Add a text",
@@ -1471,7 +1855,7 @@
     "sha": "5e84ec1cd51964fe47c2a94644f74dafffd952efefe677c6afe30b3290c560aa",
     "fp": {
       "off": {
-        "hash": "0236a21fda6a6be9b2bb51140cda40589dffee3bf4991cd31e28ed8c18bdfc70",
+        "hash": "67ad9eec7dd79b5523f59da9957f6d66066cb0a04ae9706b34bf142bb6224270",
         "n": 38,
         "texts": [
           "44 calls, each with a made-up address, n",
@@ -1488,7 +1872,7 @@
         ]
       },
       "on": {
-        "hash": "67ad9eec7dd79b5523f59da9957f6d66066cb0a04ae9706b34bf142bb6224270",
+        "hash": "af444cbf9fff94711cc94d0f86d682eab6cc39d90324c63a3787e9991fb8b0e5",
         "n": 38,
         "texts": [
           "44 calls, each with a made-up address, n",
@@ -1514,7 +1898,7 @@
     "sha": "8e122d9f5cd8f2fdf14a7fbcb6dee9c4be59fddf287e396637be8e5994a97b66",
     "fp": {
       "off": {
-        "hash": "517266b2c1d2bbff616128b3e31237aaf1f3d41490b2352df8bbdf2af5d10271",
+        "hash": "187bb3d466e5dab175386a6bfc9bd3cd9b2c4deaadfb7e64070328542c403759",
         "n": 38,
         "texts": [
           "44 calls, each with a made-up address, n",
@@ -1531,7 +1915,7 @@
         ]
       },
       "on": {
-        "hash": "187bb3d466e5dab175386a6bfc9bd3cd9b2c4deaadfb7e64070328542c403759",
+        "hash": "f6d3c338f99f7254a6d578e69ea38b569e62f350efa05405ecd018a504cc96dd",
         "n": 38,
         "texts": [
           "44 calls, each with a made-up address, n",
@@ -1643,7 +2027,7 @@
     "sha": "ef8d70073357dbcb7008a455ee5f7fff26fc0a83e3d52bc83dac53001781f239",
     "fp": {
       "off": {
-        "hash": "fdb7673986cae32886ef6e09837848d01cdd5c954ef8909c92c4e7941f94cbe3",
+        "hash": "e29519f57b1df52db6fa0e383927044c31de4a51b6d06fada298565b1b9bfc26",
         "n": 65,
         "texts": [
           "250 drills",
@@ -1665,7 +2049,7 @@
         ]
       },
       "on": {
-        "hash": "e29519f57b1df52db6fa0e383927044c31de4a51b6d06fada298565b1b9bfc26",
+        "hash": "e37280b4690b3f6cefca0a73a611d6fda35dc272696cf6831d0a8b4ac9d2c000",
         "n": 65,
         "texts": [
           "250 drills",
@@ -1696,7 +2080,7 @@
     "sha": "198718a27d5a7fb71b449a3b8ff7ff864ec992cc5234633dd06a6f9f4367a425",
     "fp": {
       "off": {
-        "hash": "e6f5cd9bd720a8a8281754d8e9fe04355206452fd7854bbd7897b2d7b3e58d76",
+        "hash": "cd133af2d796bd0a9d40dd05ec98ce151f864c69e219a6ed98855f2708c705f2",
         "n": 65,
         "texts": [
           "250 drills",
@@ -1718,7 +2102,7 @@
         ]
       },
       "on": {
-        "hash": "cd133af2d796bd0a9d40dd05ec98ce151f864c69e219a6ed98855f2708c705f2",
+        "hash": "72394e0672215b3a39e67e15957b968fd935e55f195054fa8243b925a560601a",
         "n": 65,
         "texts": [
           "250 drills",
@@ -1749,7 +2133,7 @@
     "sha": "aafb22157f009a7669b21d42f7975b9b33fb8249ada1746c540f667d63bdfff3",
     "fp": {
       "off": {
-        "hash": "2450b080222da059ce040aa51687ebbff3736608074c0d6b693d8e786efaba66",
+        "hash": "de2c08e4b223101896bd79aeb539cccf168db9f0629d0e1344f9a0832d865c16",
         "n": 68,
         "texts": [
           "118 drills",
@@ -1771,7 +2155,7 @@
         ]
       },
       "on": {
-        "hash": "de2c08e4b223101896bd79aeb539cccf168db9f0629d0e1344f9a0832d865c16",
+        "hash": "ccaadb3da2401e7d50453f70e8462c04cffe21675f28cfb5e5b582d29c4a84dd",
         "n": 68,
         "texts": [
           "118 drills",
@@ -1802,7 +2186,7 @@
     "sha": "9636b8ce3ea272e6c21d2ccc8c8adb856b62a737c90a30cf88fc380d7a9cba93",
     "fp": {
       "off": {
-        "hash": "c51365282df52b4a6e0429dafef9f6baeb47d5dd9ed291d02c07569a57eb2d76",
+        "hash": "0b799c9ef3496c0c5bf41543e06df869cc1f6a62ed60a3e3c21d7a3e2c982f06",
         "n": 68,
         "texts": [
           "118 drills",
@@ -1824,7 +2208,7 @@
         ]
       },
       "on": {
-        "hash": "0b799c9ef3496c0c5bf41543e06df869cc1f6a62ed60a3e3c21d7a3e2c982f06",
+        "hash": "353da227c86e6eb9d1ae28a8a89c3c0f4e3565644df48e81a99eeec4ec9f94b7",
         "n": 68,
         "texts": [
           "118 drills",
@@ -1979,7 +2363,7 @@
           ".,;:'\"!?-itsdonwyurehcalkf",
           "0123456789",
           "137 drills",
-          "A \u2192 Z",
+          "A → Z",
           "Alpha mix",
           "Drills",
           "Filters",
@@ -2003,7 +2387,7 @@
           ".,;:'\"!?-itsdonwyurehcalkf",
           "0123456789",
           "137 drills",
-          "A \u2192 Z",
+          "A → Z",
           "Alpha mix",
           "Drills",
           "Filters",
@@ -2036,7 +2420,7 @@
           ".,;:'\"!?-itsdonwyurehcalkf",
           "0123456789",
           "137 drills",
-          "A \u2192 Z",
+          "A → Z",
           "Alpha mix",
           "Drills",
           "Filters",
@@ -2060,7 +2444,7 @@
           ".,;:'\"!?-itsdonwyurehcalkf",
           "0123456789",
           "137 drills",
-          "A \u2192 Z",
+          "A → Z",
           "Alpha mix",
           "Drills",
           "Filters",
@@ -2087,7 +2471,7 @@
     "sha": "3d461d8348e80da9a641ac4c379df69044748527bac54f65c265377acfefd815",
     "fp": {
       "off": {
-        "hash": "c1b558250d0d20bc60519ebc9b7ff5b9072aed759fb7c7bfa42d02bfed461997",
+        "hash": "4e300f0242daaa7721bd2ac3e5953d6542ab4d18c78ba77f24cfda8928898527",
         "n": 167,
         "texts": [
           "0",
@@ -2153,7 +2537,7 @@
         ]
       },
       "on": {
-        "hash": "4e300f0242daaa7721bd2ac3e5953d6542ab4d18c78ba77f24cfda8928898527",
+        "hash": "2917ca73c9982f686737c5e0f90daed4d9e156f1d76f9255daaed58fb51c576d",
         "n": 167,
         "texts": [
           "0",
@@ -2228,7 +2612,7 @@
     "sha": "0d2a3c7e8d2ab2ffa0cba4fefc3714b066d49c485e6f4cbb979a699bd8ef28dd",
     "fp": {
       "off": {
-        "hash": "6b9a6ee318c25b3807d0a531f7a30747b04858c969cafac03ef84a551d63f3b9",
+        "hash": "a3f401b3578e079359c64d2a8c66aca608afc7f175417f7ee4208dc4cb8ada36",
         "n": 167,
         "texts": [
           "0",
@@ -2294,7 +2678,7 @@
         ]
       },
       "on": {
-        "hash": "a3f401b3578e079359c64d2a8c66aca608afc7f175417f7ee4208dc4cb8ada36",
+        "hash": "8a5747606ee018cad19dedaac511b4fc44841e3c3c4e10d921f573e5947ebfad",
         "n": 167,
         "texts": [
           "0",
@@ -2651,7 +3035,7 @@
     "sha": "36db81e7ddde2fb4a6968cdaab4d076cee2784921b1cc7db5fe0d4c8798a0440",
     "fp": {
       "off": {
-        "hash": "7ef562125cb81d427ffcd762be937062db93072f4647be2f6ce30e50126ce16e",
+        "hash": "04b4237a120ad1c7fec30dd40b5c9ef0e9e5c607f5159e3b535907081bb7065e",
         "n": 48,
         "texts": [
           "20 minutes",
@@ -2668,7 +3052,7 @@
         ]
       },
       "on": {
-        "hash": "04b4237a120ad1c7fec30dd40b5c9ef0e9e5c607f5159e3b535907081bb7065e",
+        "hash": "f48de9322e3140388d332b4ec574ff37b08d63d9e0c13a5f5e4317eae322f3d3",
         "n": 48,
         "texts": [
           "20 minutes",
@@ -2694,7 +3078,7 @@
     "sha": "7ab9b849edada2ba4b9c7279b4d0e3739076648f3ad92fd3c1c5a347f7a88bdd",
     "fp": {
       "off": {
-        "hash": "37363a8637aa188d5e9e39677b2fea36d5a6da0aac5ca143065c8f9cc80f4a13",
+        "hash": "d2921418a8ae17641b42e232e305b19cee24945bb0f392dce6fb4f0ea52925ae",
         "n": 48,
         "texts": [
           "20 minutes",
@@ -2711,7 +3095,7 @@
         ]
       },
       "on": {
-        "hash": "d2921418a8ae17641b42e232e305b19cee24945bb0f392dce6fb4f0ea52925ae",
+        "hash": "34c0be74aff8441d821bbb786f887df964e70fe6ec7cab63769bda8ecb7f0404",
         "n": 48,
         "texts": [
           "20 minutes",
@@ -2835,26 +3219,6 @@
     "sha": "fe6a8ae406668d12abd12424bddf94cfd505525df381e626bfa27294f0f30a94",
     "fp": {
       "off": {
-        "hash": "57468067e26423d198153189838421c417761a4e12b1357f71524fed6c1308b0",
-        "n": 57,
-        "texts": [
-          "388 facts",
-          "A full day on Mercury, from one sunrise ",
-          "A year on Mercury lasts about 88 Earth d",
-          "Facts",
-          "Filters",
-          "Library",
-          "Mercury is about 4,900 kilometers across",
-          "Search the facts",
-          "Space \u00b7 11 words",
-          "Space \u00b7 17 words",
-          "Space \u00b7 22 words",
-          "Space \u00b7 9 words",
-          "Venus takes about 243 Earth days to turn",
-          "Venus turns on its axis in the opposite "
-        ]
-      },
-      "on": {
         "hash": "c236ec13faaa1956578db232744d9cb465b421d910cae30d2068c9fc6beab325",
         "n": 57,
         "texts": [
@@ -2866,10 +3230,30 @@
           "Library",
           "Mercury is about 4,900 kilometers across",
           "Search the facts",
-          "Space \u00b7 11 words",
-          "Space \u00b7 17 words",
-          "Space \u00b7 22 words",
-          "Space \u00b7 9 words",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
+          "Venus takes about 243 Earth days to turn",
+          "Venus turns on its axis in the opposite "
+        ]
+      },
+      "on": {
+        "hash": "da1460c071e982ff8d12f57f7fb7092789b01b1a8a4b40a37d28179a276624f5",
+        "n": 57,
+        "texts": [
+          "388 facts",
+          "A full day on Mercury, from one sunrise ",
+          "A year on Mercury lasts about 88 Earth d",
+          "Facts",
+          "Filters",
+          "Library",
+          "Mercury is about 4,900 kilometers across",
+          "Search the facts",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
           "Venus takes about 243 Earth days to turn",
           "Venus turns on its axis in the opposite "
         ]
@@ -2884,26 +3268,6 @@
     "sha": "4e4e89ab65ea16fa4d76254c7d63bebd4a8510894f019abe803f4b1fc3e99964",
     "fp": {
       "off": {
-        "hash": "c104c014fc617aa89134191c78798b2c1b0f09f199addb97bfaac6122e6027bb",
-        "n": 57,
-        "texts": [
-          "388 facts",
-          "A full day on Mercury, from one sunrise ",
-          "A year on Mercury lasts about 88 Earth d",
-          "Facts",
-          "Filters",
-          "Library",
-          "Mercury is about 4,900 kilometers across",
-          "Search the facts",
-          "Space \u00b7 11 words",
-          "Space \u00b7 17 words",
-          "Space \u00b7 22 words",
-          "Space \u00b7 9 words",
-          "Venus takes about 243 Earth days to turn",
-          "Venus turns on its axis in the opposite "
-        ]
-      },
-      "on": {
         "hash": "bcf021c4cd5cf119db51be62e868cc6d34f716bddad37734ed179ae8e2f80985",
         "n": 57,
         "texts": [
@@ -2915,10 +3279,30 @@
           "Library",
           "Mercury is about 4,900 kilometers across",
           "Search the facts",
-          "Space \u00b7 11 words",
-          "Space \u00b7 17 words",
-          "Space \u00b7 22 words",
-          "Space \u00b7 9 words",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
+          "Venus takes about 243 Earth days to turn",
+          "Venus turns on its axis in the opposite "
+        ]
+      },
+      "on": {
+        "hash": "d7a18771db9ff2319408188bf9ec0d28987fa853b153605f43377205f86e4e6e",
+        "n": 57,
+        "texts": [
+          "388 facts",
+          "A full day on Mercury, from one sunrise ",
+          "A year on Mercury lasts about 88 Earth d",
+          "Facts",
+          "Filters",
+          "Library",
+          "Mercury is about 4,900 kilometers across",
+          "Search the facts",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
           "Venus takes about 243 Earth days to turn",
           "Venus turns on its axis in the opposite "
         ]
@@ -2944,10 +3328,10 @@
           "Library",
           "Mercury is about 4,900 kilometers across",
           "Search the facts",
-          "Space \u00b7 11 words",
-          "Space \u00b7 17 words",
-          "Space \u00b7 22 words",
-          "Space \u00b7 9 words",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
           "Venus takes about 243 Earth days to turn",
           "Venus turns on its axis in the opposite "
         ]
@@ -2964,10 +3348,10 @@
           "Library",
           "Mercury is about 4,900 kilometers across",
           "Search the facts",
-          "Space \u00b7 11 words",
-          "Space \u00b7 17 words",
-          "Space \u00b7 22 words",
-          "Space \u00b7 9 words",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
           "Venus takes about 243 Earth days to turn",
           "Venus turns on its axis in the opposite "
         ]
@@ -2993,10 +3377,10 @@
           "Library",
           "Mercury is about 4,900 kilometers across",
           "Search the facts",
-          "Space \u00b7 11 words",
-          "Space \u00b7 17 words",
-          "Space \u00b7 22 words",
-          "Space \u00b7 9 words",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
           "Venus takes about 243 Earth days to turn",
           "Venus turns on its axis in the opposite "
         ]
@@ -3013,10 +3397,10 @@
           "Library",
           "Mercury is about 4,900 kilometers across",
           "Search the facts",
-          "Space \u00b7 11 words",
-          "Space \u00b7 17 words",
-          "Space \u00b7 22 words",
-          "Space \u00b7 9 words",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
           "Venus takes about 243 Earth days to turn",
           "Venus turns on its axis in the opposite "
         ]
@@ -3031,19 +3415,19 @@
     "sha": "136331fc8a6068427e3237e2c3bb01b0fa70901ac4ef1e3c26af3cd9b144211b",
     "fp": {
       "off": {
-        "hash": "f89d620903834b15e5fe9f9ee873de80a2298b1b818643709509f77bab47f26a",
+        "hash": "d4b058557375bdd662c8d20df7d8cd75545a50f568ab55946615ab33a75f0039",
         "n": 59,
         "texts": [
-          ", A. A. Milne \u00b7 1922",
-          ", A. A. Milne \u00b7 1926",
-          ", A. A. Milne \u00b7 1928",
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
           "1,270 lines",
           "Filters",
           "First and last lines",
           "First lines",
           "Here is Edward Bear, coming downstairs n",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo\u2019s habit as soon as th",
+          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
@@ -3054,19 +3438,19 @@
         ]
       },
       "on": {
-        "hash": "d4b058557375bdd662c8d20df7d8cd75545a50f568ab55946615ab33a75f0039",
+        "hash": "5a4b13964159a9585bff2dbb24684c38ece82e2e7780c7221ac6919b7967b13e",
         "n": 59,
         "texts": [
-          ", A. A. Milne \u00b7 1922",
-          ", A. A. Milne \u00b7 1926",
-          ", A. A. Milne \u00b7 1928",
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
           "1,270 lines",
           "Filters",
           "First and last lines",
           "First lines",
           "Here is Edward Bear, coming downstairs n",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo\u2019s habit as soon as th",
+          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
@@ -3086,19 +3470,19 @@
     "sha": "09d6522f8132d5bced3e6675b8d3700f954dcb856d9408d2cbaaaff0462e72a1",
     "fp": {
       "off": {
-        "hash": "8bbc65d866f777bce5182f3b874220da3c6462050f52b0ef5fcd10ad4b8004a4",
+        "hash": "449bcb19c48ca11d525193a31ff72dec7b2733a206711b018714a373e423e083",
         "n": 59,
         "texts": [
-          ", A. A. Milne \u00b7 1922",
-          ", A. A. Milne \u00b7 1926",
-          ", A. A. Milne \u00b7 1928",
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
           "1,270 lines",
           "Filters",
           "First and last lines",
           "First lines",
           "Here is Edward Bear, coming downstairs n",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo\u2019s habit as soon as th",
+          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
@@ -3109,19 +3493,19 @@
         ]
       },
       "on": {
-        "hash": "449bcb19c48ca11d525193a31ff72dec7b2733a206711b018714a373e423e083",
+        "hash": "873afe48f056dfb87ad96568086b9a98d2ef8f182ad287386c226a78af444616",
         "n": 59,
         "texts": [
-          ", A. A. Milne \u00b7 1922",
-          ", A. A. Milne \u00b7 1926",
-          ", A. A. Milne \u00b7 1928",
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
           "1,270 lines",
           "Filters",
           "First and last lines",
           "First lines",
           "Here is Edward Bear, coming downstairs n",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo\u2019s habit as soon as th",
+          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
@@ -3144,10 +3528,10 @@
         "hash": "5eb05b40ae3314ccd900f2b39bd38304d2b0d83a3e5c90cdbebd1fbd50b03bca",
         "n": 59,
         "texts": [
-          ", A. A. Milne \u00b7 1922",
-          ", A. A. Milne \u00b7 1926",
-          ", A. A. Milne \u00b7 1928",
-          ", A. E. W. Mason \u00b7 1910",
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
+          ", A. E. W. Mason · 1910",
           "1,270 lines",
           "At the Villa Rose",
           "Filters",
@@ -3155,7 +3539,7 @@
           "First lines",
           "Here is Edward Bear, coming downstairs n",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo\u2019s habit as soon as th",
+          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
@@ -3169,10 +3553,10 @@
         "hash": "5eb05b40ae3314ccd900f2b39bd38304d2b0d83a3e5c90cdbebd1fbd50b03bca",
         "n": 59,
         "texts": [
-          ", A. A. Milne \u00b7 1922",
-          ", A. A. Milne \u00b7 1926",
-          ", A. A. Milne \u00b7 1928",
-          ", A. E. W. Mason \u00b7 1910",
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
+          ", A. E. W. Mason · 1910",
           "1,270 lines",
           "At the Villa Rose",
           "Filters",
@@ -3180,7 +3564,7 @@
           "First lines",
           "Here is Edward Bear, coming downstairs n",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo\u2019s habit as soon as th",
+          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
@@ -3203,10 +3587,10 @@
         "hash": "ad343bac176a26d52f7923cab489c6de5e4cc3405dc88648cbeef5405ccf1caa",
         "n": 59,
         "texts": [
-          ", A. A. Milne \u00b7 1922",
-          ", A. A. Milne \u00b7 1926",
-          ", A. A. Milne \u00b7 1928",
-          ", A. E. W. Mason \u00b7 1910",
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
+          ", A. E. W. Mason · 1910",
           "1,270 lines",
           "At the Villa Rose",
           "Filters",
@@ -3214,7 +3598,7 @@
           "First lines",
           "Here is Edward Bear, coming downstairs n",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo\u2019s habit as soon as th",
+          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
@@ -3228,10 +3612,10 @@
         "hash": "ad343bac176a26d52f7923cab489c6de5e4cc3405dc88648cbeef5405ccf1caa",
         "n": 59,
         "texts": [
-          ", A. A. Milne \u00b7 1922",
-          ", A. A. Milne \u00b7 1926",
-          ", A. A. Milne \u00b7 1928",
-          ", A. E. W. Mason \u00b7 1910",
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
+          ", A. E. W. Mason · 1910",
           "1,270 lines",
           "At the Villa Rose",
           "Filters",
@@ -3239,7 +3623,7 @@
           "First lines",
           "Here is Edward Bear, coming downstairs n",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo\u2019s habit as soon as th",
+          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
@@ -4307,7 +4691,7 @@
     "sha": "267a060a4559674c8b780f79d84c90aa1677c05d706a77eb685dce8aee710c61",
     "fp": {
       "off": {
-        "hash": "5591bf9ea623948cbcf08d644cb87df1de3b7e52e4acad0f8722a7e3e453f94a",
+        "hash": "7cac58518d1c89bff24fdd4acb8ad41e454f522405f3b83c25632d17b381727f",
         "n": 124,
         "texts": [
           "100 wpm",
@@ -4340,7 +4724,7 @@
         ]
       },
       "on": {
-        "hash": "92cc638a93a10c0e564c34054da075768c49c71a9cc597ebfbbb0580ad3c9a6e",
+        "hash": "4a63fc86a884ca445f8fb4c43ed880eb911bc9d4a7d9c8571a0e40ec1c1f73e5",
         "n": 123,
         "texts": [
           "100 wpm",
@@ -4387,7 +4771,7 @@
     "sha": "f8671a7383968bc05090c613e6cbb5d0d77ccf1aaa1893de29dca57e98e252fc",
     "fp": {
       "off": {
-        "hash": "430bff51764afb3662f967e60b21eb57b50d3d971dd0604ed811b8ecfbd5c251",
+        "hash": "b7a6d93275e0e978c234a6a629c11ed48ed49e424cabb210bb67a797896272e2",
         "n": 124,
         "texts": [
           "100 wpm",
@@ -4420,7 +4804,7 @@
         ]
       },
       "on": {
-        "hash": "7d853266547138130a8d51a987a572ee745aa13be37ddd9c1e0a35598a7c53fe",
+        "hash": "247c68c9dadf4383fd112bfe8e3bada4b76d8e32fcf9e44f7d5dafe853b5cecb",
         "n": 123,
         "texts": [
           "100 wpm",
@@ -4689,7 +5073,7 @@
     "sha": "9e04a82b199000671482292feeb5cc3971ac7d07bbc23af9fed0774b273a8003",
     "fp": {
       "off": {
-        "hash": "c183ad0e87e208435c8ef8ae876e8d0532f812847b0ed730f8820793ad9461ee",
+        "hash": "1c301588ae7c85d9d580c6621e0200fe9490e4da32a50c0bb3df9c96cc94c85f",
         "n": 59,
         "texts": [
           "715 idioms",
@@ -4710,7 +5094,7 @@
         ]
       },
       "on": {
-        "hash": "1c301588ae7c85d9d580c6621e0200fe9490e4da32a50c0bb3df9c96cc94c85f",
+        "hash": "7528ffae69c5f94f52fce7b0b760d113c7e500938ff74bf7b91f10715e91e0de",
         "n": 59,
         "texts": [
           "715 idioms",
@@ -4740,7 +5124,7 @@
     "sha": "eeba9f42f4db158a575082addc3e3c38a042917ac93df13a0783e90adb7b9b6f",
     "fp": {
       "off": {
-        "hash": "bbcd7639da6e4269eb250f2143f0ea99df5173aca549ce0861df19d6f18f4861",
+        "hash": "6929a13c7fc7abf9a4549cf6b5c7ed3620e8435c49b7a7da38a1d33da6328ca5",
         "n": 59,
         "texts": [
           "715 idioms",
@@ -4761,7 +5145,7 @@
         ]
       },
       "on": {
-        "hash": "6929a13c7fc7abf9a4549cf6b5c7ed3620e8435c49b7a7da38a1d33da6328ca5",
+        "hash": "c799cf7c0fcf58d675cc26cbd5ee5c835f2afb1258c8343970b8c1ddb82adf1b",
         "n": 59,
         "texts": [
           "715 idioms",
@@ -4909,7 +5293,7 @@
     "sha": "c502cf5bd2ed7bdb211188572e639ee3db022f0dbddc41794dc17f6db7653be1",
     "fp": {
       "off": {
-        "hash": "c06d990232112039d8e5dcce82b55abd018173e3bf40aa5719ba5a1b72584658",
+        "hash": "3c3afe0f3e2f0eb5045acb6ad1a184aa19b6d302fc087d6f5617516e86d54484",
         "n": 200,
         "texts": [
           "Back to lessons",
@@ -4921,7 +5305,7 @@
         ]
       },
       "on": {
-        "hash": "3c3afe0f3e2f0eb5045acb6ad1a184aa19b6d302fc087d6f5617516e86d54484",
+        "hash": "1e13ef8736d206e608a70e58b85bd7303272c7ee8d5262cec1fd83a691966170",
         "n": 200,
         "texts": [
           "Back to lessons",
@@ -4942,7 +5326,7 @@
     "sha": "1cdda3a64e6e8fbe4be6ee767d15efce82b00700c7c51ae089cfd60072028251",
     "fp": {
       "off": {
-        "hash": "d9873dd0036d2048c9c0098e4e1abec20dafcbcfb70c14bb33e4ebfdfed21584",
+        "hash": "fd9b079d34df3a07277163df57a871254b6a300a6fc61621ecb948149bdf6900",
         "n": 200,
         "texts": [
           "Back to lessons",
@@ -4954,7 +5338,7 @@
         ]
       },
       "on": {
-        "hash": "fd9b079d34df3a07277163df57a871254b6a300a6fc61621ecb948149bdf6900",
+        "hash": "cd0397e59ce3dc13f433b84623b0f0b25206dc89991e03ae30bbeaebed0ad224",
         "n": 200,
         "texts": [
           "Back to lessons",
@@ -5033,7 +5417,7 @@
     "sha": "1f0ea500c1d58c8d639e23d5a3c7485a83142321cefb485b16fb7e47bd8d6e86",
     "fp": {
       "off": {
-        "hash": "442a919b4938ef478e86ecf85672a9a89581efbf57a26ae555b64e1abffb0f55",
+        "hash": "1513431375df7efd986c23fb52ca280ac66b2d53b12aa93bf176443a98ffbe47",
         "n": 33,
         "texts": [
           "Course",
@@ -5050,7 +5434,7 @@
         ]
       },
       "on": {
-        "hash": "1513431375df7efd986c23fb52ca280ac66b2d53b12aa93bf176443a98ffbe47",
+        "hash": "c2990885d592db2b1c4419eeee8d797eb4b30fc2d76e06dfd0de54d448386bb4",
         "n": 33,
         "texts": [
           "Course",
@@ -5076,7 +5460,7 @@
     "sha": "93b9ae479aee90f604d176af3b607c41b5cc92872e0da1ed69189c9f8b78604e",
     "fp": {
       "off": {
-        "hash": "a30a82d2d37b89803eb6a7cf97a3504a36dd3d6b912954bb17e3c18b567ec458",
+        "hash": "cdc4f1856b236b52c9b9984042562057ab0a2ec56d32a59d4ffdb3bf98e93bfb",
         "n": 33,
         "texts": [
           "Course",
@@ -5093,7 +5477,7 @@
         ]
       },
       "on": {
-        "hash": "cdc4f1856b236b52c9b9984042562057ab0a2ec56d32a59d4ffdb3bf98e93bfb",
+        "hash": "e58ad1c79b4dd1885d544203c5c1f138193d3c8e567d732b252264f98d162a38",
         "n": 33,
         "texts": [
           "Course",
@@ -5237,12 +5621,12 @@
     "sha": "017e8dda5cdc1c7cca4496d8bf1010a2a4da57eef2a3ee19b6b2187bd2153ac8",
     "fp": {
       "off": {
-        "hash": "441c24a25d8616948293bfc1bbcf9492303a9d7ef2b6b1f08a560100afbb9dc5",
+        "hash": "a1bd36cd2767bb21cde2f360f929a1de271fbbd06f4305b5c519263879dca269",
         "n": 71,
         "texts": [
           "1,566 books",
           "A Christmas Carol",
-          "Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
           "Bartleby",
           "Books",
           "Filters",
@@ -5255,12 +5639,12 @@
         ]
       },
       "on": {
-        "hash": "a1bd36cd2767bb21cde2f360f929a1de271fbbd06f4305b5c519263879dca269",
+        "hash": "4074aaf883bb8a1d7cd06dc9c98744c501bee5af6b3726733926b7c925fbb498",
         "n": 71,
         "texts": [
           "1,566 books",
           "A Christmas Carol",
-          "Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
           "Bartleby",
           "Books",
           "Filters",
@@ -5282,12 +5666,12 @@
     "sha": "cc6a1ed18b09d029769a63ea793907a1352662b27ac599f4998340c44a955b7b",
     "fp": {
       "off": {
-        "hash": "3b958e5337cc450717b6df607a001601f11c6a21a397d157978074366a6d7229",
+        "hash": "51b4bcbb3fa50170de0849fb1c67f761a10f39f3e8513286694a2d415986919f",
         "n": 71,
         "texts": [
           "1,566 books",
           "A Christmas Carol",
-          "Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
           "Bartleby",
           "Books",
           "Filters",
@@ -5300,12 +5684,12 @@
         ]
       },
       "on": {
-        "hash": "51b4bcbb3fa50170de0849fb1c67f761a10f39f3e8513286694a2d415986919f",
+        "hash": "2c8815cdd4e8cee9c7d880d3f6acfb572a0af724ef057e04f37931803a967600",
         "n": 71,
         "texts": [
           "1,566 books",
           "A Christmas Carol",
-          "Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
           "Bartleby",
           "Books",
           "Filters",
@@ -5332,7 +5716,7 @@
         "texts": [
           "1,566 books",
           "A Christmas Carol",
-          "Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
           "Books",
           "Charles Dickens",
           "Filters",
@@ -5354,7 +5738,7 @@
         "texts": [
           "1,566 books",
           "A Christmas Carol",
-          "Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
           "Books",
           "Charles Dickens",
           "Filters",
@@ -5385,7 +5769,7 @@
         "texts": [
           "1,566 books",
           "A Christmas Carol",
-          "Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
           "Books",
           "Charles Dickens",
           "Filters",
@@ -5407,7 +5791,7 @@
         "texts": [
           "1,566 books",
           "A Christmas Carol",
-          "Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
           "Books",
           "Charles Dickens",
           "Filters",
@@ -5429,12 +5813,12 @@
     "file": "mirrored-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 37986,
-    "sha": "342104fe6fa3cb2f4fc43da8713679f5481ce20523eb1eb69d88368b2a98075c",
+    "bytes": 40012,
+    "sha": "516ecb757c9850af2ca9d720dc18647e6d3e95e1c84f6477614ba6b67c349314",
     "fp": {
       "off": {
-        "hash": "3765e279204324468a3cd0cabf85c1dfb84ecc29845e04214d51048ada0dff3f",
-        "n": 564,
+        "hash": "6baf6617183bc535cc188c81d28e6a310e9eacad739f1fd555ffae04936e83da",
+        "n": 566,
         "texts": [
           "120",
           "15",
@@ -5451,6 +5835,7 @@
           "Time",
           "Timed test, 30 seconds, with mirrored",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "With mirrored.",
           "a",
           "b",
@@ -5480,8 +5865,8 @@
         ]
       },
       "on": {
-        "hash": "3765e279204324468a3cd0cabf85c1dfb84ecc29845e04214d51048ada0dff3f",
-        "n": 564,
+        "hash": "6baf6617183bc535cc188c81d28e6a310e9eacad739f1fd555ffae04936e83da",
+        "n": 566,
         "texts": [
           "120",
           "15",
@@ -5498,6 +5883,7 @@
           "Time",
           "Timed test, 30 seconds, with mirrored",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "With mirrored.",
           "a",
           "b",
@@ -5532,12 +5918,12 @@
     "file": "mirrored-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 39396,
-    "sha": "918b964f25a5bdcb6ae548b8ddba3c5bdd58f2f998f6afb2e484d19c34bbf767",
+    "bytes": 41312,
+    "sha": "7d84f5206cd933cd10c7ef6de57f8eb576b273dbb1b1bdc56b66708fd92bae5f",
     "fp": {
       "off": {
-        "hash": "a4fbcb581bde53cfc9ffdd50a033ce261b5edbe3124556747fa422255cd78fb8",
-        "n": 564,
+        "hash": "f7d2563dd2ef22a80d2e00aa1e1bc307412a314793120b4a952df0cf60a4678a",
+        "n": 566,
         "texts": [
           "120",
           "15",
@@ -5554,6 +5940,7 @@
           "Time",
           "Timed test, 30 seconds, with mirrored",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "With mirrored.",
           "a",
           "b",
@@ -5583,8 +5970,8 @@
         ]
       },
       "on": {
-        "hash": "a4fbcb581bde53cfc9ffdd50a033ce261b5edbe3124556747fa422255cd78fb8",
-        "n": 564,
+        "hash": "f7d2563dd2ef22a80d2e00aa1e1bc307412a314793120b4a952df0cf60a4678a",
+        "n": 566,
         "texts": [
           "120",
           "15",
@@ -5601,6 +5988,7 @@
           "Time",
           "Timed test, 30 seconds, with mirrored",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "With mirrored.",
           "a",
           "b",
@@ -5635,16 +6023,17 @@
     "file": "mirrored-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 15562,
-    "sha": "d41ee99bf1bec8c3f02abba86fb8f4cb9bacdaced384d9be1602f70127648bc4",
+    "bytes": 17478,
+    "sha": "aaf68947aefb1d049d5b964c19363528d1c27f199986e27311de0d48e5d07814",
     "fp": {
       "off": {
-        "hash": "a3afccacb45ee7d74cc9926e43e6ed2431af72e5c0b7bd107d70daa7b817d04a",
-        "n": 546,
+        "hash": "513d09b57f04defc56cc66802c90e0a22949762c9677e38326b90825fbcd4ffa",
+        "n": 549,
         "texts": [
           "Take the tour",
           "Timed test, 30 seconds, with mirrored",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "With mirrored.",
           "a",
           "b",
@@ -5672,12 +6061,13 @@
         ]
       },
       "on": {
-        "hash": "a3afccacb45ee7d74cc9926e43e6ed2431af72e5c0b7bd107d70daa7b817d04a",
-        "n": 546,
+        "hash": "513d09b57f04defc56cc66802c90e0a22949762c9677e38326b90825fbcd4ffa",
+        "n": 549,
         "texts": [
           "Take the tour",
           "Timed test, 30 seconds, with mirrored",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "With mirrored.",
           "a",
           "b",
@@ -5710,16 +6100,17 @@
     "file": "mirrored-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 16022,
-    "sha": "16d0366b684f3d1a845b63597e421d72c17cc7f4092d141b65e6973bb7fdbc13",
+    "bytes": 18144,
+    "sha": "53a149d4f77a60b5fc3592516474bc11828f6c074222def8111e8639ae620f9c",
     "fp": {
       "off": {
-        "hash": "6cc6b032bd3e89eb1de942b30377ac619b4a54568e73181289e96e2d84041f6b",
-        "n": 546,
+        "hash": "10aa715a21053147a71fa89fb1829162dfcd0454720c4f98ac4aec5b602e0f44",
+        "n": 549,
         "texts": [
           "Take the tour",
           "Timed test, 30 seconds, with mirrored",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "With mirrored.",
           "a",
           "b",
@@ -5747,12 +6138,13 @@
         ]
       },
       "on": {
-        "hash": "6cc6b032bd3e89eb1de942b30377ac619b4a54568e73181289e96e2d84041f6b",
-        "n": 546,
+        "hash": "10aa715a21053147a71fa89fb1829162dfcd0454720c4f98ac4aec5b602e0f44",
+        "n": 549,
         "texts": [
           "Take the tour",
           "Timed test, 30 seconds, with mirrored",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "With mirrored.",
           "a",
           "b",
@@ -5816,7 +6208,7 @@
           "T",
           "This month",
           "This week",
-          "This week\u2019s campaign",
+          "This week’s campaign",
           "Thursday: not done",
           "Today",
           "Tuesday: not done",
@@ -5855,7 +6247,7 @@
           "T",
           "This month",
           "This week",
-          "This week\u2019s campaign",
+          "This week’s campaign",
           "Thursday: not done",
           "Today",
           "Tuesday: not done",
@@ -5903,7 +6295,7 @@
           "T",
           "This month",
           "This week",
-          "This week\u2019s campaign",
+          "This week’s campaign",
           "Thursday: not done",
           "Today",
           "Tuesday: not done",
@@ -5942,7 +6334,7 @@
           "T",
           "This month",
           "This week",
-          "This week\u2019s campaign",
+          "This week’s campaign",
           "Thursday: not done",
           "Today",
           "Tuesday: not done",
@@ -5998,7 +6390,7 @@
           "T",
           "This month",
           "This week",
-          "This week\u2019s campaign",
+          "This week’s campaign",
           "This year",
           "Thursday: not done",
           "Today",
@@ -6046,7 +6438,7 @@
           "T",
           "This month",
           "This week",
-          "This week\u2019s campaign",
+          "This week’s campaign",
           "This year",
           "Thursday: not done",
           "Today",
@@ -6103,7 +6495,7 @@
           "T",
           "This month",
           "This week",
-          "This week\u2019s campaign",
+          "This week’s campaign",
           "This year",
           "Thursday: not done",
           "Today",
@@ -6151,7 +6543,7 @@
           "T",
           "This month",
           "This week",
-          "This week\u2019s campaign",
+          "This week’s campaign",
           "This year",
           "Thursday: not done",
           "Today",
@@ -6173,72 +6565,6 @@
     "sha": "2b3cc5dc7f2fc87bfc216e2e0b3b1124d1a69b244dd351fec3176db6bfdfaa6a",
     "fp": {
       "off": {
-        "hash": "3e898ec7a230a6457f468d8ecdca4ee5bb4c2d404c336312744dc2c198f47524",
-        "n": 427,
-        "texts": [
-          "1,000",
-          "1,624",
-          "1,660",
-          "100,000 digits of each. Type them shown ",
-          "101",
-          "118",
-          "148",
-          "193",
-          "2 modes",
-          "3 modes",
-          "36,695",
-          "4 modes",
-          "6 modes",
-          "60",
-          "7 modes",
-          "810",
-          "Capitals",
-          "Correspondence",
-          "Count in binary",
-          "Count in hexadecimal",
-          "Count up",
-          "Counting",
-          "Countries A to Z",
-          "Each has a finish, and the fastest finis",
-          "Element symbols",
-          "Encyclopedia",
-          "Endless runs",
-          "Every mode",
-          "Fibonacci numbers",
-          "Fill in the blank",
-          "Games of words",
-          "Mental math",
-          "Morse code",
-          "Myths",
-          "Number pad",
-          "Numbers",
-          "Numbers and dates",
-          "Pi",
-          "Powers of two",
-          "Practice",
-          "Primes",
-          "Proverbs",
-          "Quizzes",
-          "Recipes",
-          "Riddles",
-          "Roman numerals",
-          "Spelling bee",
-          "Sprints",
-          "The alphabet",
-          "The golden ratio",
-          "The keyboard\u2019s rows",
-          "The pangram",
-          "The periodic table",
-          "The phonetic alphabet",
-          "The square root of 2",
-          "Word chain",
-          "Word ladder",
-          "Words and sayings",
-          "articles",
-          "countries"
-        ]
-      },
-      "on": {
         "hash": "6dfa3117288f450acd46d70120faacfca3805dfb564ab9f96969bae5b26970e4",
         "n": 427,
         "texts": [
@@ -6292,7 +6618,7 @@
           "Sprints",
           "The alphabet",
           "The golden ratio",
-          "The keyboard\u2019s rows",
+          "The keyboard’s rows",
           "The pangram",
           "The periodic table",
           "The phonetic alphabet",
@@ -6303,18 +6629,9 @@
           "articles",
           "countries"
         ]
-      }
-    }
-  },
-  "modes-list-computer-light": {
-    "file": "modes-list-computer-light.webp",
-    "width": 2048,
-    "height": 1166,
-    "bytes": 25060,
-    "sha": "6181f521e9fe3fdab89692e3fbfe3cebbada4590e9fdb23bb5eb6c06a1b3fe91",
-    "fp": {
-      "off": {
-        "hash": "ac000aa3f46d36ceee26a0d2863688f259de85bf2e436fc8862a832b355c8914",
+      },
+      "on": {
+        "hash": "f718d6c30b053ab33a8b6c76d8566e13a3b5dfe71dfb0de12795e7fbf7a02b29",
         "n": 427,
         "texts": [
           "1,000",
@@ -6367,7 +6684,7 @@
           "Sprints",
           "The alphabet",
           "The golden ratio",
-          "The keyboard\u2019s rows",
+          "The keyboard’s rows",
           "The pangram",
           "The periodic table",
           "The phonetic alphabet",
@@ -6378,8 +6695,17 @@
           "articles",
           "countries"
         ]
-      },
-      "on": {
+      }
+    }
+  },
+  "modes-list-computer-light": {
+    "file": "modes-list-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 25060,
+    "sha": "6181f521e9fe3fdab89692e3fbfe3cebbada4590e9fdb23bb5eb6c06a1b3fe91",
+    "fp": {
+      "off": {
         "hash": "572cd85af04bfcbc0388c681d4ddc7e5f32416642a5211d33901c3562f436aa0",
         "n": 427,
         "texts": [
@@ -6433,7 +6759,73 @@
           "Sprints",
           "The alphabet",
           "The golden ratio",
-          "The keyboard\u2019s rows",
+          "The keyboard’s rows",
+          "The pangram",
+          "The periodic table",
+          "The phonetic alphabet",
+          "The square root of 2",
+          "Word chain",
+          "Word ladder",
+          "Words and sayings",
+          "articles",
+          "countries"
+        ]
+      },
+      "on": {
+        "hash": "76a74ff8a7873d1687545f477d211b2e564121f4b5a3086a5d9e628c8af2ea38",
+        "n": 427,
+        "texts": [
+          "1,000",
+          "1,624",
+          "1,660",
+          "100,000 digits of each. Type them shown ",
+          "101",
+          "118",
+          "148",
+          "193",
+          "2 modes",
+          "3 modes",
+          "36,695",
+          "4 modes",
+          "6 modes",
+          "60",
+          "7 modes",
+          "810",
+          "Capitals",
+          "Correspondence",
+          "Count in binary",
+          "Count in hexadecimal",
+          "Count up",
+          "Counting",
+          "Countries A to Z",
+          "Each has a finish, and the fastest finis",
+          "Element symbols",
+          "Encyclopedia",
+          "Endless runs",
+          "Every mode",
+          "Fibonacci numbers",
+          "Fill in the blank",
+          "Games of words",
+          "Mental math",
+          "Morse code",
+          "Myths",
+          "Number pad",
+          "Numbers",
+          "Numbers and dates",
+          "Pi",
+          "Powers of two",
+          "Practice",
+          "Primes",
+          "Proverbs",
+          "Quizzes",
+          "Recipes",
+          "Riddles",
+          "Roman numerals",
+          "Spelling bee",
+          "Sprints",
+          "The alphabet",
+          "The golden ratio",
+          "The keyboard’s rows",
           "The pangram",
           "The periodic table",
           "The phonetic alphabet",
@@ -6506,7 +6898,7 @@
           "Sprints",
           "The alphabet",
           "The golden ratio",
-          "The keyboard\u2019s rows",
+          "The keyboard’s rows",
           "The pangram",
           "The periodic table",
           "The phonetic alphabet",
@@ -6572,7 +6964,7 @@
           "Sprints",
           "The alphabet",
           "The golden ratio",
-          "The keyboard\u2019s rows",
+          "The keyboard’s rows",
           "The pangram",
           "The periodic table",
           "The phonetic alphabet",
@@ -6647,7 +7039,7 @@
           "Sprints",
           "The alphabet",
           "The golden ratio",
-          "The keyboard\u2019s rows",
+          "The keyboard’s rows",
           "The pangram",
           "The periodic table",
           "The phonetic alphabet",
@@ -6713,7 +7105,7 @@
           "Sprints",
           "The alphabet",
           "The golden ratio",
-          "The keyboard\u2019s rows",
+          "The keyboard’s rows",
           "The pangram",
           "The periodic table",
           "The phonetic alphabet",
@@ -7069,7 +7461,7 @@
     "sha": "45901c1b886d6d350564395a3ed8acb1898682e7067b5b2fd0d088463a1faf39",
     "fp": {
       "off": {
-        "hash": "ec2cf61921389a565697fab6670ff79e2d56360f48f072b197f435bcd751a09d",
+        "hash": "e9cd4ac5dba1a64e95a28647a4e9fc011f79137a7a7a3ea858039581509dfadd",
         "n": 132,
         "texts": [
           "Morse code",
@@ -7088,7 +7480,7 @@
         ]
       },
       "on": {
-        "hash": "e9cd4ac5dba1a64e95a28647a4e9fc011f79137a7a7a3ea858039581509dfadd",
+        "hash": "836b667839d12eae05a3e79336cf58c989362283b31425c0a2620b29a3d49c36",
         "n": 132,
         "texts": [
           "Morse code",
@@ -7116,7 +7508,7 @@
     "sha": "84712c7251c46b1afada1bf78578c8b18630a02c4fdc7b55245a60bf34485798",
     "fp": {
       "off": {
-        "hash": "9fdf7f069b21e9d41dae72b17c1bb0d85045819782b0b1e6ccbe0a1b71d9c2fc",
+        "hash": "8a54a149fcbc5d09157bc86fdfa3b1eba609b82b92f4fa5e0786f01f710e0d14",
         "n": 132,
         "texts": [
           "Morse code",
@@ -7135,7 +7527,7 @@
         ]
       },
       "on": {
-        "hash": "8a54a149fcbc5d09157bc86fdfa3b1eba609b82b92f4fa5e0786f01f710e0d14",
+        "hash": "bccb864d4831564df9c0e32b1b9c5bb022da8a59f2fa73b53dd4063b06babd1f",
         "n": 132,
         "texts": [
           "Morse code",
@@ -7257,26 +7649,6 @@
     "sha": "b3bc4e1c31e98349aef3f93cfcac5b083b2ac97a711819edf6358f083357a561",
     "fp": {
       "off": {
-        "hash": "46ddab1860f4f4f563868ff0b6628462ec9fd63d4444d7b49c36c61b62ff0f3c",
-        "n": 92,
-        "texts": [
-          "287 parables",
-          "Fables and parables",
-          "Filters",
-          "Library",
-          "Search parables",
-          "See all",
-          "Under 600 characters",
-          "\u201cThe Fox and the Grapes\u201d",
-          "\u201cThe Gnat and the Bull\u201d",
-          "\u201cThe Goose That Laid the Golden Eggs\u201d",
-          "\u201cThe Moon and Her Mother\u201d",
-          "\u201cThe Old Woman and the Wine-Jar\u201d",
-          "\u201cThe Shipwrecked Man and the Sea\u201d",
-          "\u201cThe Thieves and the Cock\u201d"
-        ]
-      },
-      "on": {
         "hash": "3b456081bb7c78fb25e6c91413cd05fb716e8b9ae58c1e91bab1ed8990c7c7c8",
         "n": 92,
         "texts": [
@@ -7287,13 +7659,33 @@
           "Search parables",
           "See all",
           "Under 600 characters",
-          "\u201cThe Fox and the Grapes\u201d",
-          "\u201cThe Gnat and the Bull\u201d",
-          "\u201cThe Goose That Laid the Golden Eggs\u201d",
-          "\u201cThe Moon and Her Mother\u201d",
-          "\u201cThe Old Woman and the Wine-Jar\u201d",
-          "\u201cThe Shipwrecked Man and the Sea\u201d",
-          "\u201cThe Thieves and the Cock\u201d"
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”",
+          "“The Old Woman and the Wine-Jar”",
+          "“The Shipwrecked Man and the Sea”",
+          "“The Thieves and the Cock”"
+        ]
+      },
+      "on": {
+        "hash": "592c2e2bf136b9d41609b0f44b063541d152ffd7c16d4555ec9735e799ea1c51",
+        "n": 92,
+        "texts": [
+          "287 parables",
+          "Fables and parables",
+          "Filters",
+          "Library",
+          "Search parables",
+          "See all",
+          "Under 600 characters",
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”",
+          "“The Old Woman and the Wine-Jar”",
+          "“The Shipwrecked Man and the Sea”",
+          "“The Thieves and the Cock”"
         ]
       }
     }
@@ -7306,26 +7698,6 @@
     "sha": "402207a56c6aa47ba14dfad5fdcd84488c3bff03fb7786c18d506f11b2cca6a2",
     "fp": {
       "off": {
-        "hash": "f023037dbcaf0c7c79ef93746a51d61876cc9870b5952524ad5436b668697a28",
-        "n": 92,
-        "texts": [
-          "287 parables",
-          "Fables and parables",
-          "Filters",
-          "Library",
-          "Search parables",
-          "See all",
-          "Under 600 characters",
-          "\u201cThe Fox and the Grapes\u201d",
-          "\u201cThe Gnat and the Bull\u201d",
-          "\u201cThe Goose That Laid the Golden Eggs\u201d",
-          "\u201cThe Moon and Her Mother\u201d",
-          "\u201cThe Old Woman and the Wine-Jar\u201d",
-          "\u201cThe Shipwrecked Man and the Sea\u201d",
-          "\u201cThe Thieves and the Cock\u201d"
-        ]
-      },
-      "on": {
         "hash": "678e9212b76e67659c49bb8acbe78689c427e5f4792f80555394a961603de38b",
         "n": 92,
         "texts": [
@@ -7336,13 +7708,33 @@
           "Search parables",
           "See all",
           "Under 600 characters",
-          "\u201cThe Fox and the Grapes\u201d",
-          "\u201cThe Gnat and the Bull\u201d",
-          "\u201cThe Goose That Laid the Golden Eggs\u201d",
-          "\u201cThe Moon and Her Mother\u201d",
-          "\u201cThe Old Woman and the Wine-Jar\u201d",
-          "\u201cThe Shipwrecked Man and the Sea\u201d",
-          "\u201cThe Thieves and the Cock\u201d"
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”",
+          "“The Old Woman and the Wine-Jar”",
+          "“The Shipwrecked Man and the Sea”",
+          "“The Thieves and the Cock”"
+        ]
+      },
+      "on": {
+        "hash": "786e443e8ce260f4e845f57c006d452e98bc6a0055d6aa7076146e8423d90af0",
+        "n": 92,
+        "texts": [
+          "287 parables",
+          "Fables and parables",
+          "Filters",
+          "Library",
+          "Search parables",
+          "See all",
+          "Under 600 characters",
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”",
+          "“The Old Woman and the Wine-Jar”",
+          "“The Shipwrecked Man and the Sea”",
+          "“The Thieves and the Cock”"
         ]
       }
     }
@@ -7375,10 +7767,10 @@
           "about 2 minutes to type",
           "about 3 minutes to type",
           "about 4 minutes to type",
-          "\u201cThe Fox and the Grapes\u201d",
-          "\u201cThe Gnat and the Bull\u201d",
-          "\u201cThe Goose That Laid the Golden Eggs\u201d",
-          "\u201cThe Moon and Her Mother\u201d"
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”"
         ]
       },
       "on": {
@@ -7402,10 +7794,10 @@
           "about 2 minutes to type",
           "about 3 minutes to type",
           "about 4 minutes to type",
-          "\u201cThe Fox and the Grapes\u201d",
-          "\u201cThe Gnat and the Bull\u201d",
-          "\u201cThe Goose That Laid the Golden Eggs\u201d",
-          "\u201cThe Moon and Her Mother\u201d"
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”"
         ]
       }
     }
@@ -7438,10 +7830,10 @@
           "about 2 minutes to type",
           "about 3 minutes to type",
           "about 4 minutes to type",
-          "\u201cThe Fox and the Grapes\u201d",
-          "\u201cThe Gnat and the Bull\u201d",
-          "\u201cThe Goose That Laid the Golden Eggs\u201d",
-          "\u201cThe Moon and Her Mother\u201d"
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”"
         ]
       },
       "on": {
@@ -7465,10 +7857,10 @@
           "about 2 minutes to type",
           "about 3 minutes to type",
           "about 4 minutes to type",
-          "\u201cThe Fox and the Grapes\u201d",
-          "\u201cThe Gnat and the Bull\u201d",
-          "\u201cThe Goose That Laid the Golden Eggs\u201d",
-          "\u201cThe Moon and Her Mother\u201d"
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”"
         ]
       }
     }
@@ -7502,7 +7894,7 @@
           "Mode",
           "Options",
           "Pi",
-          "Pi \u00b7 Shown",
+          "Pi · Shown",
           "Shown",
           "Shown or from memory",
           "Stop on error",
@@ -7536,7 +7928,7 @@
           "Mode",
           "Options",
           "Pi",
-          "Pi \u00b7 Shown",
+          "Pi · Shown",
           "Shown",
           "Shown or from memory",
           "Stop on error",
@@ -7579,7 +7971,7 @@
           "Mode",
           "Options",
           "Pi",
-          "Pi \u00b7 Shown",
+          "Pi · Shown",
           "Shown",
           "Shown or from memory",
           "Stop on error",
@@ -7613,7 +8005,7 @@
           "Mode",
           "Options",
           "Pi",
-          "Pi \u00b7 Shown",
+          "Pi · Shown",
           "Shown",
           "Shown or from memory",
           "Stop on error",
@@ -7648,7 +8040,7 @@
           "6939937510",
           "8979323846",
           "End the run",
-          "Pi \u00b7 Shown",
+          "Pi · Shown",
           "Type Pi",
           "digits"
         ]
@@ -7667,7 +8059,7 @@
           "6939937510",
           "8979323846",
           "End the run",
-          "Pi \u00b7 Shown",
+          "Pi · Shown",
           "Type Pi",
           "digits"
         ]
@@ -7695,7 +8087,7 @@
           "6939937510",
           "8979323846",
           "End the run",
-          "Pi \u00b7 Shown",
+          "Pi · Shown",
           "Type Pi",
           "digits"
         ]
@@ -7714,7 +8106,7 @@
           "6939937510",
           "8979323846",
           "End the run",
-          "Pi \u00b7 Shown",
+          "Pi · Shown",
           "Type Pi",
           "digits"
         ]
@@ -7725,12 +8117,12 @@
     "file": "pinned-menu-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 30136,
-    "sha": "d4f7a05e52b7264ed709a8da7a99de77ba4c25417edda3bfd101ae461aeee59c",
+    "bytes": 32046,
+    "sha": "dd80cf190346f3fe0a3645f92b20224cc20abaad1891f69c05e6f22df51d7a32",
     "fp": {
       "off": {
-        "hash": "07093b27d376c73ad11ae125a84be37031a288e7c1b4d2aae8b8a0aaac6f5527",
-        "n": 596,
+        "hash": "f3350644eb69221b02f753d1b10ab9993f59d47469d4b3fab8e06aec4ba1848c",
+        "n": 598,
         "texts": [
           ", this setup",
           "120",
@@ -7755,6 +8147,7 @@
           "Timed test, 30 seconds",
           "Timed test, 30 seconds, English 1k",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "a",
           "b",
           "c",
@@ -7783,8 +8176,8 @@
         ]
       },
       "on": {
-        "hash": "07093b27d376c73ad11ae125a84be37031a288e7c1b4d2aae8b8a0aaac6f5527",
-        "n": 596,
+        "hash": "f3350644eb69221b02f753d1b10ab9993f59d47469d4b3fab8e06aec4ba1848c",
+        "n": 598,
         "texts": [
           ", this setup",
           "120",
@@ -7809,6 +8202,7 @@
           "Timed test, 30 seconds",
           "Timed test, 30 seconds, English 1k",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "a",
           "b",
           "c",
@@ -7842,12 +8236,12 @@
     "file": "pinned-menu-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 31226,
-    "sha": "4a7f06600b4eb5a7b29f08115425edbdda0bbc68f16e5a2ffacddf377c00d3b9",
+    "bytes": 33194,
+    "sha": "bc790062e70144db8e3e6eb3ad8d88746c5619241c48775c6e65f0165a70d223",
     "fp": {
       "off": {
-        "hash": "c6782967f38b31183cd9b66a01141c3be27efc56633f7daea285ab50a5fbad15",
-        "n": 596,
+        "hash": "9a3573dafe5d15e9ba012a8040286884f8f2dc34a8c2cfa046d1fea8ddbaa837",
+        "n": 598,
         "texts": [
           ", this setup",
           "120",
@@ -7872,6 +8266,7 @@
           "Timed test, 30 seconds",
           "Timed test, 30 seconds, English 1k",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "a",
           "b",
           "c",
@@ -7900,8 +8295,8 @@
         ]
       },
       "on": {
-        "hash": "c6782967f38b31183cd9b66a01141c3be27efc56633f7daea285ab50a5fbad15",
-        "n": 596,
+        "hash": "9a3573dafe5d15e9ba012a8040286884f8f2dc34a8c2cfa046d1fea8ddbaa837",
+        "n": 598,
         "texts": [
           ", this setup",
           "120",
@@ -7926,6 +8321,7 @@
           "Timed test, 30 seconds",
           "Timed test, 30 seconds, English 1k",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "a",
           "b",
           "c",
@@ -7963,26 +8359,6 @@
     "sha": "97cd62244b1c596e1eb1b7264f15a156686b4a80fd8ece9fb044ca3d3e5a67d5",
     "fp": {
       "off": {
-        "hash": "5c8551fb04582d6fa345d70cf99004a88f4f82bc24c3564c096f1ccf2e65e6d0",
-        "n": 85,
-        "texts": [
-          "24 plays",
-          "Filters",
-          "Library",
-          "Plays",
-          "Scenes",
-          "Search the plays",
-          "See all",
-          "\u201cA Midsummer Night\u2019s Dream, Act III, Sce",
-          "\u201cJulius Caesar, Act III, Scene II\u201d",
-          "\u201cKing Lear, Act III, Scene II\u201d",
-          "\u201cRomeo and Juliet, Act II, Scene II\u201d",
-          "\u201cThe Alchemist, Act I, Scene I\u201d",
-          "\u201cThe Tragical History of Doctor Faustus,",
-          "\u201cTwelfth Night, Act II, Scene V\u201d"
-        ]
-      },
-      "on": {
         "hash": "1757d638c3a90e0918508ccf184ba42a85e7b51a6bbc580f03b5cdbac36bdd74",
         "n": 85,
         "texts": [
@@ -7993,13 +8369,33 @@
           "Scenes",
           "Search the plays",
           "See all",
-          "\u201cA Midsummer Night\u2019s Dream, Act III, Sce",
-          "\u201cJulius Caesar, Act III, Scene II\u201d",
-          "\u201cKing Lear, Act III, Scene II\u201d",
-          "\u201cRomeo and Juliet, Act II, Scene II\u201d",
-          "\u201cThe Alchemist, Act I, Scene I\u201d",
-          "\u201cThe Tragical History of Doctor Faustus,",
-          "\u201cTwelfth Night, Act II, Scene V\u201d"
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“King Lear, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“The Alchemist, Act I, Scene I”",
+          "“The Tragical History of Doctor Faustus,",
+          "“Twelfth Night, Act II, Scene V”"
+        ]
+      },
+      "on": {
+        "hash": "3ec7b24be9e979979be418a3ac297671e2e973ffb392e9b2edf22692747b484d",
+        "n": 85,
+        "texts": [
+          "24 plays",
+          "Filters",
+          "Library",
+          "Plays",
+          "Scenes",
+          "Search the plays",
+          "See all",
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“King Lear, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“The Alchemist, Act I, Scene I”",
+          "“The Tragical History of Doctor Faustus,",
+          "“Twelfth Night, Act II, Scene V”"
         ]
       }
     }
@@ -8012,26 +8408,6 @@
     "sha": "63e479997b31b455a935940aac030ad438df639e3a5675dc12e8e25b031509f4",
     "fp": {
       "off": {
-        "hash": "ff6aa9e12b8a0a0ce2fc0a1317ae683cf0b9121c30f7a91172be98699717d573",
-        "n": 85,
-        "texts": [
-          "24 plays",
-          "Filters",
-          "Library",
-          "Plays",
-          "Scenes",
-          "Search the plays",
-          "See all",
-          "\u201cA Midsummer Night\u2019s Dream, Act III, Sce",
-          "\u201cJulius Caesar, Act III, Scene II\u201d",
-          "\u201cKing Lear, Act III, Scene II\u201d",
-          "\u201cRomeo and Juliet, Act II, Scene II\u201d",
-          "\u201cThe Alchemist, Act I, Scene I\u201d",
-          "\u201cThe Tragical History of Doctor Faustus,",
-          "\u201cTwelfth Night, Act II, Scene V\u201d"
-        ]
-      },
-      "on": {
         "hash": "b52bf7b3ef93904df8f654924f5f77981021f716db00069f315e3abec321f161",
         "n": 85,
         "texts": [
@@ -8042,13 +8418,33 @@
           "Scenes",
           "Search the plays",
           "See all",
-          "\u201cA Midsummer Night\u2019s Dream, Act III, Sce",
-          "\u201cJulius Caesar, Act III, Scene II\u201d",
-          "\u201cKing Lear, Act III, Scene II\u201d",
-          "\u201cRomeo and Juliet, Act II, Scene II\u201d",
-          "\u201cThe Alchemist, Act I, Scene I\u201d",
-          "\u201cThe Tragical History of Doctor Faustus,",
-          "\u201cTwelfth Night, Act II, Scene V\u201d"
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“King Lear, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“The Alchemist, Act I, Scene I”",
+          "“The Tragical History of Doctor Faustus,",
+          "“Twelfth Night, Act II, Scene V”"
+        ]
+      },
+      "on": {
+        "hash": "df46924fa475843184938d597ad2624d04ccb1fe2dabcf06a64797ecf7c60f67",
+        "n": 85,
+        "texts": [
+          "24 plays",
+          "Filters",
+          "Library",
+          "Plays",
+          "Scenes",
+          "Search the plays",
+          "See all",
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“King Lear, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“The Alchemist, Act I, Scene I”",
+          "“The Tragical History of Doctor Faustus,",
+          "“Twelfth Night, Act II, Scene V”"
         ]
       }
     }
@@ -8072,16 +8468,16 @@
           "Filters",
           "Library",
           "Plays",
-          "Roswitha of Gandersheim \u00b7 10th century \u00b7",
+          "Roswitha of Gandersheim · 10th century ·",
           "Scenes",
           "Search the plays",
           "See all",
           "William Shakespeare",
           "about 1 hour to type",
-          "\u201cA Midsummer Night\u2019s Dream, Act III, Sce",
-          "\u201cJulius Caesar, Act III, Scene II\u201d",
-          "\u201cRomeo and Juliet, Act II, Scene II\u201d",
-          "\u201cTwelfth Night, Act II, Scene V\u201d"
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“Twelfth Night, Act II, Scene V”"
         ]
       },
       "on": {
@@ -8096,16 +8492,16 @@
           "Filters",
           "Library",
           "Plays",
-          "Roswitha of Gandersheim \u00b7 10th century \u00b7",
+          "Roswitha of Gandersheim · 10th century ·",
           "Scenes",
           "Search the plays",
           "See all",
           "William Shakespeare",
           "about 1 hour to type",
-          "\u201cA Midsummer Night\u2019s Dream, Act III, Sce",
-          "\u201cJulius Caesar, Act III, Scene II\u201d",
-          "\u201cRomeo and Juliet, Act II, Scene II\u201d",
-          "\u201cTwelfth Night, Act II, Scene V\u201d"
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“Twelfth Night, Act II, Scene V”"
         ]
       }
     }
@@ -8129,16 +8525,16 @@
           "Filters",
           "Library",
           "Plays",
-          "Roswitha of Gandersheim \u00b7 10th century \u00b7",
+          "Roswitha of Gandersheim · 10th century ·",
           "Scenes",
           "Search the plays",
           "See all",
           "William Shakespeare",
           "about 1 hour to type",
-          "\u201cA Midsummer Night\u2019s Dream, Act III, Sce",
-          "\u201cJulius Caesar, Act III, Scene II\u201d",
-          "\u201cRomeo and Juliet, Act II, Scene II\u201d",
-          "\u201cTwelfth Night, Act II, Scene V\u201d"
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“Twelfth Night, Act II, Scene V”"
         ]
       },
       "on": {
@@ -8153,16 +8549,16 @@
           "Filters",
           "Library",
           "Plays",
-          "Roswitha of Gandersheim \u00b7 10th century \u00b7",
+          "Roswitha of Gandersheim · 10th century ·",
           "Scenes",
           "Search the plays",
           "See all",
           "William Shakespeare",
           "about 1 hour to type",
-          "\u201cA Midsummer Night\u2019s Dream, Act III, Sce",
-          "\u201cJulius Caesar, Act III, Scene II\u201d",
-          "\u201cRomeo and Juliet, Act II, Scene II\u201d",
-          "\u201cTwelfth Night, Act II, Scene V\u201d"
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“Twelfth Night, Act II, Scene V”"
         ]
       }
     }
@@ -8175,30 +8571,6 @@
     "sha": "436e7402756989ceb27902880811c12858ebf03641375d2ba4186bde3d9071be",
     "fp": {
       "off": {
-        "hash": "de0220deef12aed4d0bd004f039fca573036075b54f4b41d89924fa1ee9f28fd",
-        "n": 66,
-        "texts": [
-          "2 min",
-          "271 poems",
-          "Emily Dickinson",
-          "Every poem",
-          "Filters",
-          "Hope is the thing with feathers",
-          "I met a traveller from an antique land, ",
-          "Library",
-          "Ozymandias",
-          "Percy Bysshe Shelley, 1818",
-          "Poetry",
-          "Read",
-          "Search poetry",
-          "Song of Myself (excerpt)",
-          "Start typing",
-          "about 2 minutes to type",
-          "\u00b7",
-          "\u00b7 1891"
-        ]
-      },
-      "on": {
         "hash": "ce4f69ce9ae82e842e9f7eeda9587818a0286b92900fa83af8e6d1bb3b7e6f7b",
         "n": 66,
         "texts": [
@@ -8218,21 +8590,12 @@
           "Song of Myself (excerpt)",
           "Start typing",
           "about 2 minutes to type",
-          "\u00b7",
-          "\u00b7 1891"
+          "·",
+          "· 1891"
         ]
-      }
-    }
-  },
-  "poetry-computer-light": {
-    "file": "poetry-computer-light.webp",
-    "width": 2048,
-    "height": 1166,
-    "bytes": 32088,
-    "sha": "13c815e2d778c91fac51a7cbc71bcc791c82f865e67f7d2ef982ce5180bdb198",
-    "fp": {
-      "off": {
-        "hash": "a34e2d757a949558afbd1e004ed1e46b85734f2b8cf4b5c926fd205636db50c6",
+      },
+      "on": {
+        "hash": "9145e704646c1e86e018641b6674015c69b1af40839fbf2718c7759c4267f6ab",
         "n": 66,
         "texts": [
           "2 min",
@@ -8251,11 +8614,20 @@
           "Song of Myself (excerpt)",
           "Start typing",
           "about 2 minutes to type",
-          "\u00b7",
-          "\u00b7 1891"
+          "·",
+          "· 1891"
         ]
-      },
-      "on": {
+      }
+    }
+  },
+  "poetry-computer-light": {
+    "file": "poetry-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 32088,
+    "sha": "13c815e2d778c91fac51a7cbc71bcc791c82f865e67f7d2ef982ce5180bdb198",
+    "fp": {
+      "off": {
         "hash": "7d762a558824ff52a5a74e7d65155cd273f9b519b1921fbf14641a8ed999dab5",
         "n": 66,
         "texts": [
@@ -8275,8 +8647,32 @@
           "Song of Myself (excerpt)",
           "Start typing",
           "about 2 minutes to type",
-          "\u00b7",
-          "\u00b7 1891"
+          "·",
+          "· 1891"
+        ]
+      },
+      "on": {
+        "hash": "7485670cb63a836e5e774c43d717a0bc663e1eafa894749642219c52c74bfdba",
+        "n": 66,
+        "texts": [
+          "2 min",
+          "271 poems",
+          "Emily Dickinson",
+          "Every poem",
+          "Filters",
+          "Hope is the thing with feathers",
+          "I met a traveller from an antique land, ",
+          "Library",
+          "Ozymandias",
+          "Percy Bysshe Shelley, 1818",
+          "Poetry",
+          "Read",
+          "Search poetry",
+          "Song of Myself (excerpt)",
+          "Start typing",
+          "about 2 minutes to type",
+          "·",
+          "· 1891"
         ]
       }
     }
@@ -8315,7 +8711,7 @@
           "William Shakespeare",
           "about 1 minute to type",
           "about 2 minutes to type",
-          "\u00b7"
+          "·"
         ]
       },
       "on": {
@@ -8345,7 +8741,7 @@
           "William Shakespeare",
           "about 1 minute to type",
           "about 2 minutes to type",
-          "\u00b7"
+          "·"
         ]
       }
     }
@@ -8384,7 +8780,7 @@
           "William Shakespeare",
           "about 1 minute to type",
           "about 2 minutes to type",
-          "\u00b7"
+          "·"
         ]
       },
       "on": {
@@ -8414,7 +8810,7 @@
           "William Shakespeare",
           "about 1 minute to type",
           "about 2 minutes to type",
-          "\u00b7"
+          "·"
         ]
       }
     }
@@ -8423,12 +8819,12 @@
     "file": "practice-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 38368,
-    "sha": "3cc9f9cfd07bddbb404700c103278afb00cad7d6c84b576ebb4d17d217946cc9",
+    "bytes": 40270,
+    "sha": "8bb1df48b54c372a94b89deb000b124fae758f82bb0bab7e848cfaa9e299e0c8",
     "fp": {
       "off": {
-        "hash": "389fd67528c568e290a42b4472c351e13a3fc112d2c80a0621f9e333e9694475",
-        "n": 562,
+        "hash": "8a161cb36f2a3d92c62c130eb1cb5a3fa7b2fc704d3e1347ecbcc95175ad6753",
+        "n": 564,
         "texts": [
           "120",
           "15",
@@ -8445,6 +8841,7 @@
           "Time",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "a",
           "b",
           "c",
@@ -8473,8 +8870,8 @@
         ]
       },
       "on": {
-        "hash": "389fd67528c568e290a42b4472c351e13a3fc112d2c80a0621f9e333e9694475",
-        "n": 562,
+        "hash": "8a161cb36f2a3d92c62c130eb1cb5a3fa7b2fc704d3e1347ecbcc95175ad6753",
+        "n": 564,
         "texts": [
           "120",
           "15",
@@ -8491,6 +8888,7 @@
           "Time",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "a",
           "b",
           "c",
@@ -8524,12 +8922,12 @@
     "file": "practice-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 39714,
-    "sha": "d411e014b5d421eb54e5297df4cebf7cb48c2b57643e7e1e9aba16d25f385dcd",
+    "bytes": 41678,
+    "sha": "614043cc3f73c2f8cd06ccde9a5723c90f60810245b16d6595435312bdc50e2a",
     "fp": {
       "off": {
-        "hash": "549c86bc9253d04cacf1f25a815e152a4a5a3c44adc0e028fac8e34333641cac",
-        "n": 562,
+        "hash": "1a55097c8aa5ee2f0ae0d4268717fd70d29f103dd877898f978d1b5ef56cf86f",
+        "n": 564,
         "texts": [
           "120",
           "15",
@@ -8546,6 +8944,7 @@
           "Time",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "a",
           "b",
           "c",
@@ -8574,8 +8973,8 @@
         ]
       },
       "on": {
-        "hash": "549c86bc9253d04cacf1f25a815e152a4a5a3c44adc0e028fac8e34333641cac",
-        "n": 562,
+        "hash": "1a55097c8aa5ee2f0ae0d4268717fd70d29f103dd877898f978d1b5ef56cf86f",
+        "n": 564,
         "texts": [
           "120",
           "15",
@@ -8592,6 +8991,7 @@
           "Time",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "a",
           "b",
           "c",
@@ -8625,16 +9025,17 @@
     "file": "practice-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 14270,
-    "sha": "1758a75e8ad536870de2f581d94c4a5ace822f2d01d3a62b95596ccc44470942",
+    "bytes": 16126,
+    "sha": "f3eaffbdeb1a8e35cb9419b77dd0ed2bda3e72906406876dfe1cf30ae556cf79",
     "fp": {
       "off": {
-        "hash": "32a4672f5daa9ee8de7d15fc45de202c2b3345be81b4b4bdad619b020bfe7c92",
-        "n": 544,
+        "hash": "53924d46536f1a34c1fb5048a99a1c16e2bc4bad45ad2ca0bb5b207df395f3f3",
+        "n": 547,
         "texts": [
           "Take the tour",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "a",
           "b",
           "c",
@@ -8661,12 +9062,13 @@
         ]
       },
       "on": {
-        "hash": "32a4672f5daa9ee8de7d15fc45de202c2b3345be81b4b4bdad619b020bfe7c92",
-        "n": 544,
+        "hash": "53924d46536f1a34c1fb5048a99a1c16e2bc4bad45ad2ca0bb5b207df395f3f3",
+        "n": 547,
         "texts": [
           "Take the tour",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "a",
           "b",
           "c",
@@ -8698,16 +9100,17 @@
     "file": "practice-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 14886,
-    "sha": "52ef335b4eac64fcc98460eb342a117aa6a23b14418ee3d54813ff4fae6a1cd7",
+    "bytes": 16590,
+    "sha": "b6da78ef999a4017a20277513f54069adeffdfef52184d8f07345b3953ba7551",
     "fp": {
       "off": {
-        "hash": "cf97e2d14de3882dbb19bb03f4d80fd0946dd7e3c359294e4f6330a97e09c78e",
-        "n": 544,
+        "hash": "ddb9edaf5e554a238a07ec994ca7fbe8cc1074501204ecee9a2ac0dc4ee05f34",
+        "n": 547,
         "texts": [
           "Take the tour",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "a",
           "b",
           "c",
@@ -8734,12 +9137,13 @@
         ]
       },
       "on": {
-        "hash": "cf97e2d14de3882dbb19bb03f4d80fd0946dd7e3c359294e4f6330a97e09c78e",
-        "n": 544,
+        "hash": "ddb9edaf5e554a238a07ec994ca7fbe8cc1074501204ecee9a2ac0dc4ee05f34",
+        "n": 547,
         "texts": [
           "Take the tour",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "a",
           "b",
           "c",
@@ -8775,25 +9179,6 @@
     "sha": "7bf1d1fa22f84a23347d8c584ab9c46412b50750e62c667dbf8ac0d4903eeb61",
     "fp": {
       "off": {
-        "hash": "f17b47c86e0653e1e8ad0f20afd42638bd301f1ab9918f978a5ccc8862c67ae6",
-        "n": 59,
-        "texts": [
-          "8,026 quotes",
-          "A parent gives life, but as parent, give",
-          "All State education is a sort of dynamo ",
-          "All the steam in the world could not, li",
-          "But the very fact that a Line is visible",
-          "Edwin A. Abbott \u00b7 \u00b7 1884",
-          "Filters",
-          "Flatland",
-          "Henry Adams \u00b7 \u00b7 1918",
-          "Library",
-          "Quotes",
-          "Search words, authors, works and years",
-          "The Education of Henry Adams"
-        ]
-      },
-      "on": {
         "hash": "444e735c9317d753b8bebbca93efc8432e778e401b0fbdacdea16f6223992932",
         "n": 59,
         "texts": [
@@ -8802,10 +9187,29 @@
           "All State education is a sort of dynamo ",
           "All the steam in the world could not, li",
           "But the very fact that a Line is visible",
-          "Edwin A. Abbott \u00b7 \u00b7 1884",
+          "Edwin A. Abbott · · 1884",
           "Filters",
           "Flatland",
-          "Henry Adams \u00b7 \u00b7 1918",
+          "Henry Adams · · 1918",
+          "Library",
+          "Quotes",
+          "Search words, authors, works and years",
+          "The Education of Henry Adams"
+        ]
+      },
+      "on": {
+        "hash": "36fc8907dcdee19863f71d21eec761084a5fa3e324aba72cf1e53021753e72ed",
+        "n": 59,
+        "texts": [
+          "8,026 quotes",
+          "A parent gives life, but as parent, give",
+          "All State education is a sort of dynamo ",
+          "All the steam in the world could not, li",
+          "But the very fact that a Line is visible",
+          "Edwin A. Abbott · · 1884",
+          "Filters",
+          "Flatland",
+          "Henry Adams · · 1918",
           "Library",
           "Quotes",
           "Search words, authors, works and years",
@@ -8822,25 +9226,6 @@
     "sha": "9209540d6266b11f1771612c6b61903268200cbc014095b12a72494afa9b6335",
     "fp": {
       "off": {
-        "hash": "8ddc2d6747d074e2eb33219b2c76c6f5b58e4e6f6d7603a0786f691512e638dc",
-        "n": 59,
-        "texts": [
-          "8,026 quotes",
-          "A parent gives life, but as parent, give",
-          "All State education is a sort of dynamo ",
-          "All the steam in the world could not, li",
-          "But the very fact that a Line is visible",
-          "Edwin A. Abbott \u00b7 \u00b7 1884",
-          "Filters",
-          "Flatland",
-          "Henry Adams \u00b7 \u00b7 1918",
-          "Library",
-          "Quotes",
-          "Search words, authors, works and years",
-          "The Education of Henry Adams"
-        ]
-      },
-      "on": {
         "hash": "60be315322105ad87f2a990dbe6e3f048bae81c72142412c45c827470d2f137d",
         "n": 59,
         "texts": [
@@ -8849,10 +9234,29 @@
           "All State education is a sort of dynamo ",
           "All the steam in the world could not, li",
           "But the very fact that a Line is visible",
-          "Edwin A. Abbott \u00b7 \u00b7 1884",
+          "Edwin A. Abbott · · 1884",
           "Filters",
           "Flatland",
-          "Henry Adams \u00b7 \u00b7 1918",
+          "Henry Adams · · 1918",
+          "Library",
+          "Quotes",
+          "Search words, authors, works and years",
+          "The Education of Henry Adams"
+        ]
+      },
+      "on": {
+        "hash": "4cab9730dca37d9c139b23e25dae3926b90fea985682b7a9b44809ccad548689",
+        "n": 59,
+        "texts": [
+          "8,026 quotes",
+          "A parent gives life, but as parent, give",
+          "All State education is a sort of dynamo ",
+          "All the steam in the world could not, li",
+          "But the very fact that a Line is visible",
+          "Edwin A. Abbott · · 1884",
+          "Filters",
+          "Flatland",
+          "Henry Adams · · 1918",
           "Library",
           "Quotes",
           "Search words, authors, works and years",
@@ -8877,10 +9281,10 @@
           "All State education is a sort of dynamo ",
           "All the steam in the world could not, li",
           "But the very fact that a Line is visible",
-          "Edwin A. Abbott \u00b7 \u00b7 1884",
+          "Edwin A. Abbott · · 1884",
           "Filters",
           "Flatland",
-          "Henry Adams \u00b7 \u00b7 1918",
+          "Henry Adams · · 1918",
           "Library",
           "Quotes",
           "Search words, authors, works and years",
@@ -8896,10 +9300,10 @@
           "All State education is a sort of dynamo ",
           "All the steam in the world could not, li",
           "But the very fact that a Line is visible",
-          "Edwin A. Abbott \u00b7 \u00b7 1884",
+          "Edwin A. Abbott · · 1884",
           "Filters",
           "Flatland",
-          "Henry Adams \u00b7 \u00b7 1918",
+          "Henry Adams · · 1918",
           "Library",
           "Quotes",
           "Search words, authors, works and years",
@@ -8924,10 +9328,10 @@
           "All State education is a sort of dynamo ",
           "All the steam in the world could not, li",
           "But the very fact that a Line is visible",
-          "Edwin A. Abbott \u00b7 \u00b7 1884",
+          "Edwin A. Abbott · · 1884",
           "Filters",
           "Flatland",
-          "Henry Adams \u00b7 \u00b7 1918",
+          "Henry Adams · · 1918",
           "Library",
           "Quotes",
           "Search words, authors, works and years",
@@ -8943,10 +9347,10 @@
           "All State education is a sort of dynamo ",
           "All the steam in the world could not, li",
           "But the very fact that a Line is visible",
-          "Edwin A. Abbott \u00b7 \u00b7 1884",
+          "Edwin A. Abbott · · 1884",
           "Filters",
           "Flatland",
-          "Henry Adams \u00b7 \u00b7 1918",
+          "Henry Adams · · 1918",
           "Library",
           "Quotes",
           "Search words, authors, works and years",
@@ -8963,7 +9367,7 @@
     "sha": "cf70ca6c778f486d12f5645fe20ba959c18f6a633118b289b1ecba53c2f226b3",
     "fp": {
       "off": {
-        "hash": "9398b7ceba9f2a23d8c64c99fc1f9bf08b8e3c90237bdb0a6345fdb02c915734",
+        "hash": "c4010e7469e9bacb940c06d2474a96c084d6f0789ab90a5e63558ae780aed7ae",
         "n": 115,
         "texts": [
           ", level 1",
@@ -8997,7 +9401,7 @@
         ]
       },
       "on": {
-        "hash": "c4010e7469e9bacb940c06d2474a96c084d6f0789ab90a5e63558ae780aed7ae",
+        "hash": "737f15e8eed7caf26741c953715a73f98995dbd7e5f20ad6019347bc13e7604d",
         "n": 115,
         "texts": [
           ", level 1",
@@ -9040,7 +9444,7 @@
     "sha": "9a5daed13dacc9576d7732f0bf75605401941ca62003681d916c384f2a873d62",
     "fp": {
       "off": {
-        "hash": "6b8dfd717fa8bab220f92223fda633494435cf9b367793fedf7a6d9d30df2e9f",
+        "hash": "6c6e12950c28ba2da1fb9d2aec49eafe77a2fcf9bf64987e2dcaea8c11da0cc8",
         "n": 115,
         "texts": [
           ", level 1",
@@ -9074,7 +9478,7 @@
         ]
       },
       "on": {
-        "hash": "6c6e12950c28ba2da1fb9d2aec49eafe77a2fcf9bf64987e2dcaea8c11da0cc8",
+        "hash": "e6e2deeceb2155b381d343975f200f200ceb10840a91a007c73b342bcef233f6",
         "n": 115,
         "texts": [
           ", level 1",
@@ -9117,7 +9521,7 @@
     "sha": "28b1ce8967aab4d86f917343369f45293b24e70566de55942e8b08da7987c0bb",
     "fp": {
       "off": {
-        "hash": "449a0270c9a60b4b4dc1d5f8be4373206176dcaffb348104d9cda90160215121",
+        "hash": "8108170639de4a91aa0fd85de775e96e13a100f1504411f60c690eb4b1a06cd5",
         "n": 153,
         "texts": [
           ", level 1",
@@ -9160,7 +9564,7 @@
         ]
       },
       "on": {
-        "hash": "8108170639de4a91aa0fd85de775e96e13a100f1504411f60c690eb4b1a06cd5",
+        "hash": "1b98cbfb2ce23786bcd1ef26a94fc132907839c6457a6a1546d23b110c48a520",
         "n": 153,
         "texts": [
           ", level 1",
@@ -9212,7 +9616,7 @@
     "sha": "db21cd3c7eee5b6cdd8a2b0c9d9915030f3239584886eab10ed73b7bf3094cd6",
     "fp": {
       "off": {
-        "hash": "0b50adc065c1041bc255d07a7e3c1a88373231680b0725a76b58557d5ffcc4ea",
+        "hash": "84832f55edcc4575bc618612ea69e4662a7faca6eecf16361f044644d130d8b4",
         "n": 153,
         "texts": [
           ", level 1",
@@ -9255,7 +9659,7 @@
         ]
       },
       "on": {
-        "hash": "84832f55edcc4575bc618612ea69e4662a7faca6eecf16361f044644d130d8b4",
+        "hash": "965619e3174a5811a9ffaffd80688c38ad5b368cc0298b9fde11c1452df9a9ca",
         "n": 153,
         "texts": [
           ", level 1",
@@ -9307,12 +9711,12 @@
     "sha": "4a0ffe485955f7af267317bdffe4ad9bdfdf3cd69867032df0fd270b6513d1da",
     "fp": {
       "off": {
-        "hash": "94798516ca4710de1bbed142a8cc69d46b23637ef266386eec03ad333dd0aa6a",
+        "hash": "c14aa06196941cafb4293fe9bcbbb258c9d44c1e8d47dc2d35266f9c829542fe",
         "n": 57,
         "texts": [
           "Alice was beginning to get very tired of",
-          "Alice\u2019s Adventures in Wonderland",
-          "Back to Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
+          "Back to Alice’s Adventures in Wonderland",
           "Chapter",
           "Down the Rabbit-Hole",
           "Highlights and notes",
@@ -9323,12 +9727,12 @@
         ]
       },
       "on": {
-        "hash": "c14aa06196941cafb4293fe9bcbbb258c9d44c1e8d47dc2d35266f9c829542fe",
+        "hash": "3305340ba2dbed0238dc0e59093d3be609ec2db52e875f828c27a76eed7d6419",
         "n": 57,
         "texts": [
           "Alice was beginning to get very tired of",
-          "Alice\u2019s Adventures in Wonderland",
-          "Back to Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
+          "Back to Alice’s Adventures in Wonderland",
           "Chapter",
           "Down the Rabbit-Hole",
           "Highlights and notes",
@@ -9348,12 +9752,12 @@
     "sha": "93a53491aedce76bf809db2c6a27e4dde2a9650d8c7a9515fcb431a521a52998",
     "fp": {
       "off": {
-        "hash": "360ca16fac4ae21f250bd99230dc992e92252cc92f0d60fb8bff9f790a4e3b05",
+        "hash": "792eb4a84659f901d8d168bc90a454df539ffddf46b1259cf69ca37394549ae7",
         "n": 57,
         "texts": [
           "Alice was beginning to get very tired of",
-          "Alice\u2019s Adventures in Wonderland",
-          "Back to Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
+          "Back to Alice’s Adventures in Wonderland",
           "Chapter",
           "Down the Rabbit-Hole",
           "Highlights and notes",
@@ -9364,12 +9768,12 @@
         ]
       },
       "on": {
-        "hash": "792eb4a84659f901d8d168bc90a454df539ffddf46b1259cf69ca37394549ae7",
+        "hash": "5fbdd8129815a0de5b27c081ee6f077f7bf95f8f49c2a255ffeb3db7f35b9437",
         "n": 57,
         "texts": [
           "Alice was beginning to get very tired of",
-          "Alice\u2019s Adventures in Wonderland",
-          "Back to Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
+          "Back to Alice’s Adventures in Wonderland",
           "Chapter",
           "Down the Rabbit-Hole",
           "Highlights and notes",
@@ -9389,26 +9793,6 @@
     "sha": "88b72ea6dcacc9fe583ee8b14c1a5b1ebbbf6dd74da251b4d6733fd98d17ff5d",
     "fp": {
       "off": {
-        "hash": "262199c66238186c7b75d250f0064c972a98174f344ae0f8e52a425d55607230",
-        "n": 57,
-        "texts": [
-          "964 rhymes",
-          "Every rhyme",
-          "Filters",
-          "Humpty Dumpty",
-          "Humpty Dumpty sat on a wall,",
-          "Library",
-          "Read",
-          "Rhymes",
-          "Search titles, writers and words",
-          "Start typing",
-          "Traditional \u00b7 published 1884 \u00b7 23 words",
-          "Traditional, published 1916",
-          "a, b, c, d, e, f, g",
-          "a, b, c, d, e, f, g,"
-        ]
-      },
-      "on": {
         "hash": "5bed5831c0670f79c3a56b26ab5976466f8f3a0047cffa59bcf963e44820ad5f",
         "n": 57,
         "texts": [
@@ -9422,7 +9806,27 @@
           "Rhymes",
           "Search titles, writers and words",
           "Start typing",
-          "Traditional \u00b7 published 1884 \u00b7 23 words",
+          "Traditional · published 1884 · 23 words",
+          "Traditional, published 1916",
+          "a, b, c, d, e, f, g",
+          "a, b, c, d, e, f, g,"
+        ]
+      },
+      "on": {
+        "hash": "223e799f276f4c23ae39273e322a41507a79897f0c0096a3a1c6dad5e067dcab",
+        "n": 57,
+        "texts": [
+          "964 rhymes",
+          "Every rhyme",
+          "Filters",
+          "Humpty Dumpty",
+          "Humpty Dumpty sat on a wall,",
+          "Library",
+          "Read",
+          "Rhymes",
+          "Search titles, writers and words",
+          "Start typing",
+          "Traditional · published 1884 · 23 words",
           "Traditional, published 1916",
           "a, b, c, d, e, f, g",
           "a, b, c, d, e, f, g,"
@@ -9438,26 +9842,6 @@
     "sha": "5fc079743a666b39c845a9eae454af97a08ebaca359880bf6a0a5abb70c227bd",
     "fp": {
       "off": {
-        "hash": "f8f0adceaac0e4cbe870699074efaa733ebc6be8abba6d559c0eedac52a7000d",
-        "n": 57,
-        "texts": [
-          "964 rhymes",
-          "Every rhyme",
-          "Filters",
-          "Humpty Dumpty",
-          "Humpty Dumpty sat on a wall,",
-          "Library",
-          "Read",
-          "Rhymes",
-          "Search titles, writers and words",
-          "Start typing",
-          "Traditional \u00b7 published 1884 \u00b7 23 words",
-          "Traditional, published 1916",
-          "a, b, c, d, e, f, g",
-          "a, b, c, d, e, f, g,"
-        ]
-      },
-      "on": {
         "hash": "0fb299c34c685ac7041d579993a96541a1dacb45c7a43f3428b4a4d55aed4170",
         "n": 57,
         "texts": [
@@ -9471,7 +9855,27 @@
           "Rhymes",
           "Search titles, writers and words",
           "Start typing",
-          "Traditional \u00b7 published 1884 \u00b7 23 words",
+          "Traditional · published 1884 · 23 words",
+          "Traditional, published 1916",
+          "a, b, c, d, e, f, g",
+          "a, b, c, d, e, f, g,"
+        ]
+      },
+      "on": {
+        "hash": "960d73f21243eed017c6a26c7ec73e8398691e9780d90473f9ef691a891dfd14",
+        "n": 57,
+        "texts": [
+          "964 rhymes",
+          "Every rhyme",
+          "Filters",
+          "Humpty Dumpty",
+          "Humpty Dumpty sat on a wall,",
+          "Library",
+          "Read",
+          "Rhymes",
+          "Search titles, writers and words",
+          "Start typing",
+          "Traditional · published 1884 · 23 words",
           "Traditional, published 1916",
           "a, b, c, d, e, f, g",
           "a, b, c, d, e, f, g,"
@@ -9504,8 +9908,8 @@
           "Rhymes",
           "Search titles, writers and words",
           "Start typing",
-          "Traditional \u00b7 published 1884 \u00b7 23 words",
-          "Traditional \u00b7 published 1916 \u00b7 15 words",
+          "Traditional · published 1884 · 23 words",
+          "Traditional · published 1916 · 15 words",
           "Traditional, published 1916",
           "a, b, c, d, e, f, g",
           "a, b, c, d, e, f, g,"
@@ -9529,8 +9933,8 @@
           "Rhymes",
           "Search titles, writers and words",
           "Start typing",
-          "Traditional \u00b7 published 1884 \u00b7 23 words",
-          "Traditional \u00b7 published 1916 \u00b7 15 words",
+          "Traditional · published 1884 · 23 words",
+          "Traditional · published 1916 · 15 words",
           "Traditional, published 1916",
           "a, b, c, d, e, f, g",
           "a, b, c, d, e, f, g,"
@@ -9563,8 +9967,8 @@
           "Rhymes",
           "Search titles, writers and words",
           "Start typing",
-          "Traditional \u00b7 published 1884 \u00b7 23 words",
-          "Traditional \u00b7 published 1916 \u00b7 15 words",
+          "Traditional · published 1884 · 23 words",
+          "Traditional · published 1916 · 15 words",
           "Traditional, published 1916",
           "a, b, c, d, e, f, g",
           "a, b, c, d, e, f, g,"
@@ -9588,8 +9992,8 @@
           "Rhymes",
           "Search titles, writers and words",
           "Start typing",
-          "Traditional \u00b7 published 1884 \u00b7 23 words",
-          "Traditional \u00b7 published 1916 \u00b7 15 words",
+          "Traditional · published 1884 · 23 words",
+          "Traditional · published 1916 · 15 words",
           "Traditional, published 1916",
           "a, b, c, d, e, f, g",
           "a, b, c, d, e, f, g,"
@@ -9605,7 +10009,7 @@
     "sha": "328d70c0bb83a2dc95ee9089e20e48f896fba9bcd0a14943d6d6763c3b5ed062",
     "fp": {
       "off": {
-        "hash": "cbd7085aa2576714ea2b3650819ae705f2343aa2664676c4a9ded9c67c4252c7",
+        "hash": "a74e987665ebb236262a5700945d32d8364b01eb2e319bfe956f421020336687",
         "n": 33,
         "texts": [
           "-",
@@ -9626,7 +10030,7 @@
         ]
       },
       "on": {
-        "hash": "a74e987665ebb236262a5700945d32d8364b01eb2e319bfe956f421020336687",
+        "hash": "714874edaec4c61e5630a43b73e3ff554b28630e1bce01ff9cae8f0ac9704163",
         "n": 33,
         "texts": [
           "-",
@@ -9656,7 +10060,7 @@
     "sha": "9c70275fea60746f4023f001b7f63b308acfb849e9d3bc1c1e4365887f9352f2",
     "fp": {
       "off": {
-        "hash": "158a89706a9415e23a63ec3708893e58220ab58f9e5820ef73f91369120d145e",
+        "hash": "1af4ba79ba0cbd35ca20da447e8755fa1334d96f5e302ae26fde0b2307771b35",
         "n": 33,
         "texts": [
           "-",
@@ -9677,7 +10081,7 @@
         ]
       },
       "on": {
-        "hash": "1af4ba79ba0cbd35ca20da447e8755fa1334d96f5e302ae26fde0b2307771b35",
+        "hash": "b1d7f56510963e14a27dfafe26ec1e82c16979abf1dc368aec1d92d2c46ae25c",
         "n": 33,
         "texts": [
           "-",
@@ -9813,15 +10217,15 @@
     "sha": "9aecdfe8a6b71155d2cc020ebf7430c09e6a23c4f5c2411b937e4b4514c64719",
     "fp": {
       "off": {
-        "hash": "3f218179d1a2f1f93c34e25840a04e02230d3232f689fe8b489d688e14277516",
+        "hash": "25bb5998fbe2465148b4903a3c842d4fda866808132761f27bb613d3fe53b935",
         "n": 51,
         "texts": [
           "245 lines",
           "As a Man Thinketh",
           "Cherish your visions; cherish your ideal",
           "Filters",
-          "James Allen \u00b7 \u00b7 Thought and Purpose",
-          "James Allen \u00b7 \u00b7 Visions and Ideals",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
           "Library",
           "Search lines, writers and works",
           "Self-talk",
@@ -9830,15 +10234,15 @@
         ]
       },
       "on": {
-        "hash": "25bb5998fbe2465148b4903a3c842d4fda866808132761f27bb613d3fe53b935",
+        "hash": "587eb8e232f13bccbf579579998fae83d23a38b80ff1807ffeaf0720559b8dc7",
         "n": 51,
         "texts": [
           "245 lines",
           "As a Man Thinketh",
           "Cherish your visions; cherish your ideal",
           "Filters",
-          "James Allen \u00b7 \u00b7 Thought and Purpose",
-          "James Allen \u00b7 \u00b7 Visions and Ideals",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
           "Library",
           "Search lines, writers and works",
           "Self-talk",
@@ -9856,15 +10260,15 @@
     "sha": "5a339690e737e30beea062f7aeb5fd0fe396488e933c3f99b08f3a9ec9b675ba",
     "fp": {
       "off": {
-        "hash": "dc089f4eb9ab5be26a0cbd257bb10c56fb399cbd037c0502c49d657ff08dc9d6",
+        "hash": "119eb7cba615af601023d243407af17f2531c13d5217eb33f07da7b221b41331",
         "n": 51,
         "texts": [
           "245 lines",
           "As a Man Thinketh",
           "Cherish your visions; cherish your ideal",
           "Filters",
-          "James Allen \u00b7 \u00b7 Thought and Purpose",
-          "James Allen \u00b7 \u00b7 Visions and Ideals",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
           "Library",
           "Search lines, writers and works",
           "Self-talk",
@@ -9873,15 +10277,15 @@
         ]
       },
       "on": {
-        "hash": "119eb7cba615af601023d243407af17f2531c13d5217eb33f07da7b221b41331",
+        "hash": "edf2eae3155b7f1141d605fd6fd4a3ec05fd514083556976900d7dc2361ce59d",
         "n": 51,
         "texts": [
           "245 lines",
           "As a Man Thinketh",
           "Cherish your visions; cherish your ideal",
           "Filters",
-          "James Allen \u00b7 \u00b7 Thought and Purpose",
-          "James Allen \u00b7 \u00b7 Visions and Ideals",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
           "Library",
           "Search lines, writers and works",
           "Self-talk",
@@ -9906,8 +10310,8 @@
           "As a Man Thinketh",
           "Cherish your visions; cherish your ideal",
           "Filters",
-          "James Allen \u00b7 \u00b7 Thought and Purpose",
-          "James Allen \u00b7 \u00b7 Visions and Ideals",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
           "Library",
           "Search lines, writers and works",
           "Self-talk",
@@ -9922,8 +10326,8 @@
           "As a Man Thinketh",
           "Cherish your visions; cherish your ideal",
           "Filters",
-          "James Allen \u00b7 \u00b7 Thought and Purpose",
-          "James Allen \u00b7 \u00b7 Visions and Ideals",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
           "Library",
           "Search lines, writers and works",
           "Self-talk",
@@ -9947,8 +10351,8 @@
           "As a Man Thinketh",
           "Cherish your visions; cherish your ideal",
           "Filters",
-          "James Allen \u00b7 \u00b7 Thought and Purpose",
-          "James Allen \u00b7 \u00b7 Visions and Ideals",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
           "Library",
           "Search lines, writers and works",
           "Self-talk",
@@ -9963,8 +10367,8 @@
           "As a Man Thinketh",
           "Cherish your visions; cherish your ideal",
           "Filters",
-          "James Allen \u00b7 \u00b7 Thought and Purpose",
-          "James Allen \u00b7 \u00b7 Visions and Ideals",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
           "Library",
           "Search lines, writers and works",
           "Self-talk",
@@ -9981,26 +10385,6 @@
     "sha": "3e59bf8868ace60fde4100e06dae67d56c9f941af92840e3222a7740c40cd996",
     "fp": {
       "off": {
-        "hash": "2ef3be2b7052de2dcf8d05b8dd120efa320b2f739ca1919059d1cc8e7db3c4dc",
-        "n": 36,
-        "texts": [
-          "155 keystrokes, 5 of them wrong.",
-          "62.00",
-          "65.00",
-          "88%",
-          "97%",
-          "More",
-          "New personal best",
-          "Someone typed this",
-          "Time \u00b7 30s \u00b7 English 1k",
-          "Try this yourself",
-          "accuracy",
-          "consistency",
-          "raw",
-          "wpm"
-        ]
-      },
-      "on": {
         "hash": "43c277174b10fb73e44528d8f1cc7db32043ed08c145967309bce974c4998b8f",
         "n": 36,
         "texts": [
@@ -10012,7 +10396,27 @@
           "More",
           "New personal best",
           "Someone typed this",
-          "Time \u00b7 30s \u00b7 English 1k",
+          "Time · 30s · English 1k",
+          "Try this yourself",
+          "accuracy",
+          "consistency",
+          "raw",
+          "wpm"
+        ]
+      },
+      "on": {
+        "hash": "f24bd321b3ccd63688e801b701f7b240e7c49b2e0d202ca82b366240dd90d5be",
+        "n": 36,
+        "texts": [
+          "155 keystrokes, 5 of them wrong.",
+          "62.00",
+          "65.00",
+          "88%",
+          "97%",
+          "More",
+          "New personal best",
+          "Someone typed this",
+          "Time · 30s · English 1k",
           "Try this yourself",
           "accuracy",
           "consistency",
@@ -10030,26 +10434,6 @@
     "sha": "97e662d730b91e7549a30e693336a7ce00a6e3ce4f3e86e194b73b149d7aa996",
     "fp": {
       "off": {
-        "hash": "dc8c8ddf4100d17b608ed101629b9eb364a4df38227e624293ff81bca6e8a6d6",
-        "n": 36,
-        "texts": [
-          "155 keystrokes, 5 of them wrong.",
-          "62.00",
-          "65.00",
-          "88%",
-          "97%",
-          "More",
-          "New personal best",
-          "Someone typed this",
-          "Time \u00b7 30s \u00b7 English 1k",
-          "Try this yourself",
-          "accuracy",
-          "consistency",
-          "raw",
-          "wpm"
-        ]
-      },
-      "on": {
         "hash": "3d960a44897de5178edd7e87eb3d52debaf445c39878c9b9cde3aa60a68a730a",
         "n": 36,
         "texts": [
@@ -10061,7 +10445,27 @@
           "More",
           "New personal best",
           "Someone typed this",
-          "Time \u00b7 30s \u00b7 English 1k",
+          "Time · 30s · English 1k",
+          "Try this yourself",
+          "accuracy",
+          "consistency",
+          "raw",
+          "wpm"
+        ]
+      },
+      "on": {
+        "hash": "77921d975c5df199cd383c4f875c6888da9ca380207b2d2809e6846970725e0c",
+        "n": 36,
+        "texts": [
+          "155 keystrokes, 5 of them wrong.",
+          "62.00",
+          "65.00",
+          "88%",
+          "97%",
+          "More",
+          "New personal best",
+          "Someone typed this",
+          "Time · 30s · English 1k",
           "Try this yourself",
           "accuracy",
           "consistency",
@@ -10079,26 +10483,6 @@
     "sha": "3669887904d27a1b1537e48db51613be2a2a21ef2dc758c81ad39fa0fa9765ae",
     "fp": {
       "off": {
-        "hash": "a845a65dc4f8af94fcdafba1173e36d8cf35f99f4a6b666d5f946fe9bf1f81f6",
-        "n": 34,
-        "texts": [
-          "155 keystrokes, 5 of them wrong.",
-          "62.00",
-          "65.00",
-          "88%",
-          "97%",
-          "More",
-          "New personal best",
-          "Someone typed this",
-          "Time \u00b7 30s \u00b7 English 1k",
-          "Try this yourself",
-          "accuracy",
-          "consistency",
-          "raw",
-          "wpm"
-        ]
-      },
-      "on": {
         "hash": "5f3a8a5b8a8851195cc32579e63972d65d3a026c025b148d9d6c0c8d0fe6cf06",
         "n": 34,
         "texts": [
@@ -10110,7 +10494,27 @@
           "More",
           "New personal best",
           "Someone typed this",
-          "Time \u00b7 30s \u00b7 English 1k",
+          "Time · 30s · English 1k",
+          "Try this yourself",
+          "accuracy",
+          "consistency",
+          "raw",
+          "wpm"
+        ]
+      },
+      "on": {
+        "hash": "2332db62c63061ea212d1c29062278cc4ab8f5cf54074be5bae4b78b7bea8319",
+        "n": 34,
+        "texts": [
+          "155 keystrokes, 5 of them wrong.",
+          "62.00",
+          "65.00",
+          "88%",
+          "97%",
+          "More",
+          "New personal best",
+          "Someone typed this",
+          "Time · 30s · English 1k",
           "Try this yourself",
           "accuracy",
           "consistency",
@@ -10128,26 +10532,6 @@
     "sha": "1f31bab3e8dafc6f57c7bd07268a4bf0c750bcd50128f4cc7f497ced187a5e9f",
     "fp": {
       "off": {
-        "hash": "d52b21498fc5ef9ce8b27f09befeddf9a1f14a69c74918122e22f2dcca5aea60",
-        "n": 34,
-        "texts": [
-          "155 keystrokes, 5 of them wrong.",
-          "62.00",
-          "65.00",
-          "88%",
-          "97%",
-          "More",
-          "New personal best",
-          "Someone typed this",
-          "Time \u00b7 30s \u00b7 English 1k",
-          "Try this yourself",
-          "accuracy",
-          "consistency",
-          "raw",
-          "wpm"
-        ]
-      },
-      "on": {
         "hash": "c611b5136c3aa602559a7b87666737ca5e7ca881680f8e14361abcee81a9f8e1",
         "n": 34,
         "texts": [
@@ -10159,7 +10543,27 @@
           "More",
           "New personal best",
           "Someone typed this",
-          "Time \u00b7 30s \u00b7 English 1k",
+          "Time · 30s · English 1k",
+          "Try this yourself",
+          "accuracy",
+          "consistency",
+          "raw",
+          "wpm"
+        ]
+      },
+      "on": {
+        "hash": "631496924a022b7ee51f38dc58e19c99d4724fc4264932cbc02559a2e5b6e036",
+        "n": 34,
+        "texts": [
+          "155 keystrokes, 5 of them wrong.",
+          "62.00",
+          "65.00",
+          "88%",
+          "97%",
+          "More",
+          "New personal best",
+          "Someone typed this",
+          "Time · 30s · English 1k",
           "Try this yourself",
           "accuracy",
           "consistency",
@@ -10177,7 +10581,7 @@
     "sha": "c2598aa4de667dfd35aa7fc6d5c16286c9556bb1d16916e95fd938f0800892f6",
     "fp": {
       "off": {
-        "hash": "d66f1d26eba452ec181a94650794771649a21c3b7dfa11abb4baca031200e68c",
+        "hash": "92c4ff1e9544fdd2f3272213f375d128ca52acd812f6cd25ae7881f461ad514f",
         "n": 80,
         "texts": [
           "110",
@@ -10202,7 +10606,7 @@
         ]
       },
       "on": {
-        "hash": "92c4ff1e9544fdd2f3272213f375d128ca52acd812f6cd25ae7881f461ad514f",
+        "hash": "54b2f90542a0e51e44a8a8d176152afb7aff5a7a95421e77e37dd61cfb1494df",
         "n": 80,
         "texts": [
           "110",
@@ -10236,7 +10640,7 @@
     "sha": "ea16f49b88781fcdae6f9713178f992478a476900ac5297b7c5e111eef4484d2",
     "fp": {
       "off": {
-        "hash": "3d7c2f7688cf86b3f3d2f1b78a887bffc1ec9559520ef3bdca7f62c06631c836",
+        "hash": "f7116cf4190239636efe531469823f082dfe534aef32e3d27b2ef0c139fb4154",
         "n": 80,
         "texts": [
           "110",
@@ -10261,7 +10665,7 @@
         ]
       },
       "on": {
-        "hash": "f7116cf4190239636efe531469823f082dfe534aef32e3d27b2ef0c139fb4154",
+        "hash": "53dceda9f676df39bfc4e286bc86a13e0b3b865dfa665fe5dc205e112a0341a4",
         "n": 80,
         "texts": [
           "110",
@@ -10433,12 +10837,12 @@
     "sha": "4afc0358ca9afbdd9c160d7e04f9767a9c9b2e54607e4eeaaaa2a3bf232d4dc5",
     "fp": {
       "off": {
-        "hash": "bd9c6be8988ff5ebea7d000dc11d01556943d1f468acf1e5bb1a6f0c1aa3774e",
+        "hash": "4c3788e3a09d41529e705cdbe6189dfdc039fba40e5fd51e14ade777a74998f3",
         "n": 57,
         "texts": [
           "1,054 songs",
           "About the maypole new, with glee and mer",
-          "Anonymous \u00b7 First Book of Ballets to Fiv",
+          "Anonymous · First Book of Ballets to Fiv",
           "Auld Lang Syne",
           "Every song",
           "Filters",
@@ -10452,12 +10856,12 @@
         ]
       },
       "on": {
-        "hash": "4c3788e3a09d41529e705cdbe6189dfdc039fba40e5fd51e14ade777a74998f3",
+        "hash": "aeddac6ede745105663cbc817eca82b9b04aaac791d35ef96fa1ae3faa466975",
         "n": 57,
         "texts": [
           "1,054 songs",
           "About the maypole new, with glee and mer",
-          "Anonymous \u00b7 First Book of Ballets to Fiv",
+          "Anonymous · First Book of Ballets to Fiv",
           "Auld Lang Syne",
           "Every song",
           "Filters",
@@ -10480,12 +10884,12 @@
     "sha": "780a5377213338d2579ff8e68c98938dbff74056a01415971c703df371557a05",
     "fp": {
       "off": {
-        "hash": "f605ea064b758efa8cb72a1d44afe468211bad5ec2319df40c5dbd449893d888",
+        "hash": "276a14933adf03e5ff0d1a370a0b59e0cce7bdd98e195f28bd0c25c65ad93b67",
         "n": 57,
         "texts": [
           "1,054 songs",
           "About the maypole new, with glee and mer",
-          "Anonymous \u00b7 First Book of Ballets to Fiv",
+          "Anonymous · First Book of Ballets to Fiv",
           "Auld Lang Syne",
           "Every song",
           "Filters",
@@ -10499,12 +10903,12 @@
         ]
       },
       "on": {
-        "hash": "276a14933adf03e5ff0d1a370a0b59e0cce7bdd98e195f28bd0c25c65ad93b67",
+        "hash": "bd566906dd65704351cf0ee15d3be2edf28c9b7a35f165654800779843a21562",
         "n": 57,
         "texts": [
           "1,054 songs",
           "About the maypole new, with glee and mer",
-          "Anonymous \u00b7 First Book of Ballets to Fiv",
+          "Anonymous · First Book of Ballets to Fiv",
           "Auld Lang Syne",
           "Every song",
           "Filters",
@@ -10533,7 +10937,7 @@
           "1,054 songs",
           "About the maypole new, with glee and mer",
           "Action Off Copenhagen",
-          "Anonymous \u00b7 First Book of Ballets to Fiv",
+          "Anonymous · First Book of Ballets to Fiv",
           "Auld Lang Syne",
           "Every song",
           "Filters",
@@ -10544,7 +10948,7 @@
           "Should auld acquaintance be forgot,",
           "Songs",
           "Start typing",
-          "Traditional \u00b7 published 1908 \u00b7 474 words",
+          "Traditional · published 1908 · 474 words",
           "You undaunted sons of Britannia, lend an"
         ]
       },
@@ -10555,7 +10959,7 @@
           "1,054 songs",
           "About the maypole new, with glee and mer",
           "Action Off Copenhagen",
-          "Anonymous \u00b7 First Book of Ballets to Fiv",
+          "Anonymous · First Book of Ballets to Fiv",
           "Auld Lang Syne",
           "Every song",
           "Filters",
@@ -10566,7 +10970,7 @@
           "Should auld acquaintance be forgot,",
           "Songs",
           "Start typing",
-          "Traditional \u00b7 published 1908 \u00b7 474 words",
+          "Traditional · published 1908 · 474 words",
           "You undaunted sons of Britannia, lend an"
         ]
       }
@@ -10586,7 +10990,7 @@
           "1,054 songs",
           "About the maypole new, with glee and mer",
           "Action Off Copenhagen",
-          "Anonymous \u00b7 First Book of Ballets to Fiv",
+          "Anonymous · First Book of Ballets to Fiv",
           "Auld Lang Syne",
           "Every song",
           "Filters",
@@ -10597,7 +11001,7 @@
           "Should auld acquaintance be forgot,",
           "Songs",
           "Start typing",
-          "Traditional \u00b7 published 1908 \u00b7 474 words",
+          "Traditional · published 1908 · 474 words",
           "You undaunted sons of Britannia, lend an"
         ]
       },
@@ -10608,7 +11012,7 @@
           "1,054 songs",
           "About the maypole new, with glee and mer",
           "Action Off Copenhagen",
-          "Anonymous \u00b7 First Book of Ballets to Fiv",
+          "Anonymous · First Book of Ballets to Fiv",
           "Auld Lang Syne",
           "Every song",
           "Filters",
@@ -10619,7 +11023,7 @@
           "Should auld acquaintance be forgot,",
           "Songs",
           "Start typing",
-          "Traditional \u00b7 published 1908 \u00b7 474 words",
+          "Traditional · published 1908 · 474 words",
           "You undaunted sons of Britannia, lend an"
         ]
       }
@@ -10633,27 +11037,6 @@
     "sha": "b3bef38ebeee04788aee83e041c7716ff50dfae27fc2c51540adb2bbec8d588f",
     "fp": {
       "off": {
-        "hash": "d53114d96dfaae1f2d57acb39e610a3b7cddd8072edd15bf329dd654a6795906",
-        "n": 52,
-        "texts": [
-          "452 speeches",
-          "50 min",
-          "Abraham Lincoln, November 19, 1863",
-          "Every speech",
-          "Filters",
-          "Fourscore and seven years ago our father",
-          "In Favor of the Peloponnesian War",
-          "Library",
-          "Pericles \u00b7 432 BC \u00b7",
-          "Read",
-          "Search the speeches",
-          "Speeches",
-          "Start typing",
-          "The Gettysburg Address",
-          "about 50 minutes to type"
-        ]
-      },
-      "on": {
         "hash": "d4d33bc0e437ddd829b931ebba7c42d1e4a9c27c0631a4aab814e50442b758a1",
         "n": 52,
         "texts": [
@@ -10665,7 +11048,28 @@
           "Fourscore and seven years ago our father",
           "In Favor of the Peloponnesian War",
           "Library",
-          "Pericles \u00b7 432 BC \u00b7",
+          "Pericles · 432 BC ·",
+          "Read",
+          "Search the speeches",
+          "Speeches",
+          "Start typing",
+          "The Gettysburg Address",
+          "about 50 minutes to type"
+        ]
+      },
+      "on": {
+        "hash": "027c874a6b7cdd106a66b7ecb7f6fd0302cc27f45c551ca01aee727592cee636",
+        "n": 52,
+        "texts": [
+          "452 speeches",
+          "50 min",
+          "Abraham Lincoln, November 19, 1863",
+          "Every speech",
+          "Filters",
+          "Fourscore and seven years ago our father",
+          "In Favor of the Peloponnesian War",
+          "Library",
+          "Pericles · 432 BC ·",
           "Read",
           "Search the speeches",
           "Speeches",
@@ -10684,27 +11088,6 @@
     "sha": "3ab59a1a219bd120e8d440c562e15e6b01c43576a410ebc19af653faa7eb637e",
     "fp": {
       "off": {
-        "hash": "539422c23da780b7eac7db7d69690951b10fd8c731d7cc9b5a8af23ff3f9787c",
-        "n": 52,
-        "texts": [
-          "452 speeches",
-          "50 min",
-          "Abraham Lincoln, November 19, 1863",
-          "Every speech",
-          "Filters",
-          "Fourscore and seven years ago our father",
-          "In Favor of the Peloponnesian War",
-          "Library",
-          "Pericles \u00b7 432 BC \u00b7",
-          "Read",
-          "Search the speeches",
-          "Speeches",
-          "Start typing",
-          "The Gettysburg Address",
-          "about 50 minutes to type"
-        ]
-      },
-      "on": {
         "hash": "0e038f6c0a766f489bdd4b72cc729ce586e0caf50af8d8ba947b00b9d7086d69",
         "n": 52,
         "texts": [
@@ -10716,7 +11099,28 @@
           "Fourscore and seven years ago our father",
           "In Favor of the Peloponnesian War",
           "Library",
-          "Pericles \u00b7 432 BC \u00b7",
+          "Pericles · 432 BC ·",
+          "Read",
+          "Search the speeches",
+          "Speeches",
+          "Start typing",
+          "The Gettysburg Address",
+          "about 50 minutes to type"
+        ]
+      },
+      "on": {
+        "hash": "ed2fc6ea2c3acf26c24c78917788bc4b97efdcdde31ceada2d18817a8710d016",
+        "n": 52,
+        "texts": [
+          "452 speeches",
+          "50 min",
+          "Abraham Lincoln, November 19, 1863",
+          "Every speech",
+          "Filters",
+          "Fourscore and seven years ago our father",
+          "In Favor of the Peloponnesian War",
+          "Library",
+          "Pericles · 432 BC ·",
           "Read",
           "Search the speeches",
           "Speeches",
@@ -10750,8 +11154,8 @@
           "In Favor of the Peloponnesian War",
           "Library",
           "On Those Who Died in the War",
-          "Pericles \u00b7 430 BC \u00b7",
-          "Pericles \u00b7 432 BC \u00b7",
+          "Pericles · 430 BC ·",
+          "Pericles · 432 BC ·",
           "Read",
           "Search the speeches",
           "Speeches",
@@ -10778,8 +11182,8 @@
           "In Favor of the Peloponnesian War",
           "Library",
           "On Those Who Died in the War",
-          "Pericles \u00b7 430 BC \u00b7",
-          "Pericles \u00b7 432 BC \u00b7",
+          "Pericles · 430 BC ·",
+          "Pericles · 432 BC ·",
           "Read",
           "Search the speeches",
           "Speeches",
@@ -10815,8 +11219,8 @@
           "In Favor of the Peloponnesian War",
           "Library",
           "On Those Who Died in the War",
-          "Pericles \u00b7 430 BC \u00b7",
-          "Pericles \u00b7 432 BC \u00b7",
+          "Pericles · 430 BC ·",
+          "Pericles · 432 BC ·",
           "Read",
           "Search the speeches",
           "Speeches",
@@ -10843,8 +11247,8 @@
           "In Favor of the Peloponnesian War",
           "Library",
           "On Those Who Died in the War",
-          "Pericles \u00b7 430 BC \u00b7",
-          "Pericles \u00b7 432 BC \u00b7",
+          "Pericles · 430 BC ·",
+          "Pericles · 432 BC ·",
           "Read",
           "Search the speeches",
           "Speeches",
@@ -10853,6 +11257,192 @@
           "about 1 hour to type",
           "about 45 minutes to type",
           "about 50 minutes to type"
+        ]
+      }
+    }
+  },
+  "stats-computer-dark": {
+    "file": "stats-computer-dark.webp",
+    "width": 1360,
+    "height": 1248,
+    "bytes": 34138,
+    "sha": "8ee9a64b16b69442f308c1be30bcd9038f320db20302060d813022efedf75660",
+    "fp": {
+      "off": {
+        "hash": "6d8aa88864edfbd785fca334f740dde69f688f26f8d84c9ef12f9f74b6042267",
+        "n": 72,
+        "texts": [
+          "%",
+          "0",
+          "0.74 wpm",
+          "12 months",
+          "20",
+          "30 days",
+          "304 runs",
+          "4",
+          "40",
+          "46.03",
+          "60",
+          "7",
+          "7 days",
+          "8",
+          "95.9",
+          "Accuracy",
+          "All time",
+          "Average speed",
+          "Dec 11",
+          "Longest: 40",
+          "Nov 12",
+          "Nov 26",
+          "Practice these keys",
+          "Speed by day",
+          "Streak",
+          "Time typed",
+          "Up",
+          "Work on next",
+          "against the 30 days before",
+          "d",
+          "days",
+          "h",
+          "l",
+          "min",
+          "wpm",
+          "y"
+        ]
+      },
+      "on": {
+        "hash": "6d8aa88864edfbd785fca334f740dde69f688f26f8d84c9ef12f9f74b6042267",
+        "n": 72,
+        "texts": [
+          "%",
+          "0",
+          "0.74 wpm",
+          "12 months",
+          "20",
+          "30 days",
+          "304 runs",
+          "4",
+          "40",
+          "46.03",
+          "60",
+          "7",
+          "7 days",
+          "8",
+          "95.9",
+          "Accuracy",
+          "All time",
+          "Average speed",
+          "Dec 11",
+          "Longest: 40",
+          "Nov 12",
+          "Nov 26",
+          "Practice these keys",
+          "Speed by day",
+          "Streak",
+          "Time typed",
+          "Up",
+          "Work on next",
+          "against the 30 days before",
+          "d",
+          "days",
+          "h",
+          "l",
+          "min",
+          "wpm",
+          "y"
+        ]
+      }
+    }
+  },
+  "stats-computer-light": {
+    "file": "stats-computer-light.webp",
+    "width": 1360,
+    "height": 1248,
+    "bytes": 35112,
+    "sha": "7d8f17869b782446c5c17d8aca6f4f825625846f1f305ebead2bfe108d59012f",
+    "fp": {
+      "off": {
+        "hash": "af17ed2d810968cb217d97e00188f7a11fad6a8275c8c61f67314bbb486dfe02",
+        "n": 72,
+        "texts": [
+          "%",
+          "0",
+          "0.74 wpm",
+          "12 months",
+          "20",
+          "30 days",
+          "304 runs",
+          "4",
+          "40",
+          "46.03",
+          "60",
+          "7",
+          "7 days",
+          "8",
+          "95.9",
+          "Accuracy",
+          "All time",
+          "Average speed",
+          "Dec 11",
+          "Longest: 40",
+          "Nov 12",
+          "Nov 26",
+          "Practice these keys",
+          "Speed by day",
+          "Streak",
+          "Time typed",
+          "Up",
+          "Work on next",
+          "against the 30 days before",
+          "d",
+          "days",
+          "h",
+          "l",
+          "min",
+          "wpm",
+          "y"
+        ]
+      },
+      "on": {
+        "hash": "af17ed2d810968cb217d97e00188f7a11fad6a8275c8c61f67314bbb486dfe02",
+        "n": 72,
+        "texts": [
+          "%",
+          "0",
+          "0.74 wpm",
+          "12 months",
+          "20",
+          "30 days",
+          "304 runs",
+          "4",
+          "40",
+          "46.03",
+          "60",
+          "7",
+          "7 days",
+          "8",
+          "95.9",
+          "Accuracy",
+          "All time",
+          "Average speed",
+          "Dec 11",
+          "Longest: 40",
+          "Nov 12",
+          "Nov 26",
+          "Practice these keys",
+          "Speed by day",
+          "Streak",
+          "Time typed",
+          "Up",
+          "Work on next",
+          "against the 30 days before",
+          "d",
+          "days",
+          "h",
+          "l",
+          "min",
+          "wpm",
+          "y"
         ]
       }
     }
@@ -10957,34 +11547,196 @@
       }
     }
   },
+  "stats-phone-dark": {
+    "file": "stats-phone-dark.webp",
+    "width": 716,
+    "height": 1426,
+    "bytes": 28140,
+    "sha": "7e389b1b8881fae5a201a0d10e1f3f2150bdb5b4e72a9c82a2337e6b2ff7d2bc",
+    "fp": {
+      "off": {
+        "hash": "958d76332fb76ec3c6a1ccd919f57649cb3d60b5ce70e6e59a34b124bed804d4",
+        "n": 71,
+        "texts": [
+          "%",
+          "0",
+          "0.74 wpm",
+          "12 months",
+          "20",
+          "30 days",
+          "304 runs",
+          "4",
+          "40",
+          "46.03",
+          "60",
+          "7",
+          "7 days",
+          "8",
+          "95.9",
+          "Accuracy",
+          "All time",
+          "Average speed",
+          "Dec 11",
+          "Longest: 40",
+          "Nov 12",
+          "Nov 26",
+          "Speed by day",
+          "Streak",
+          "Time typed",
+          "Up",
+          "Work on next",
+          "against the 30 days before",
+          "d",
+          "days",
+          "h",
+          "l",
+          "min",
+          "wpm",
+          "y"
+        ]
+      },
+      "on": {
+        "hash": "958d76332fb76ec3c6a1ccd919f57649cb3d60b5ce70e6e59a34b124bed804d4",
+        "n": 71,
+        "texts": [
+          "%",
+          "0",
+          "0.74 wpm",
+          "12 months",
+          "20",
+          "30 days",
+          "304 runs",
+          "4",
+          "40",
+          "46.03",
+          "60",
+          "7",
+          "7 days",
+          "8",
+          "95.9",
+          "Accuracy",
+          "All time",
+          "Average speed",
+          "Dec 11",
+          "Longest: 40",
+          "Nov 12",
+          "Nov 26",
+          "Speed by day",
+          "Streak",
+          "Time typed",
+          "Up",
+          "Work on next",
+          "against the 30 days before",
+          "d",
+          "days",
+          "h",
+          "l",
+          "min",
+          "wpm",
+          "y"
+        ]
+      }
+    }
+  },
+  "stats-phone-light": {
+    "file": "stats-phone-light.webp",
+    "width": 716,
+    "height": 1426,
+    "bytes": 28994,
+    "sha": "e978ae148f48608fdc3744ed35aff14e340d0a2fd4ae72e606cca1ee20365266",
+    "fp": {
+      "off": {
+        "hash": "c7a90134c5dd224302ac42013115c5f5b42c93631020c538ebece8a8a7ceac26",
+        "n": 71,
+        "texts": [
+          "%",
+          "0",
+          "0.74 wpm",
+          "12 months",
+          "20",
+          "30 days",
+          "304 runs",
+          "4",
+          "40",
+          "46.03",
+          "60",
+          "7",
+          "7 days",
+          "8",
+          "95.9",
+          "Accuracy",
+          "All time",
+          "Average speed",
+          "Dec 11",
+          "Longest: 40",
+          "Nov 12",
+          "Nov 26",
+          "Speed by day",
+          "Streak",
+          "Time typed",
+          "Up",
+          "Work on next",
+          "against the 30 days before",
+          "d",
+          "days",
+          "h",
+          "l",
+          "min",
+          "wpm",
+          "y"
+        ]
+      },
+      "on": {
+        "hash": "c7a90134c5dd224302ac42013115c5f5b42c93631020c538ebece8a8a7ceac26",
+        "n": 71,
+        "texts": [
+          "%",
+          "0",
+          "0.74 wpm",
+          "12 months",
+          "20",
+          "30 days",
+          "304 runs",
+          "4",
+          "40",
+          "46.03",
+          "60",
+          "7",
+          "7 days",
+          "8",
+          "95.9",
+          "Accuracy",
+          "All time",
+          "Average speed",
+          "Dec 11",
+          "Longest: 40",
+          "Nov 12",
+          "Nov 26",
+          "Speed by day",
+          "Streak",
+          "Time typed",
+          "Up",
+          "Work on next",
+          "against the 30 days before",
+          "d",
+          "days",
+          "h",
+          "l",
+          "min",
+          "wpm",
+          "y"
+        ]
+      }
+    }
+  },
   "stories-computer-dark": {
     "file": "stories-computer-dark.webp",
     "width": 1382,
     "height": 787,
-    "bytes": 68778,
-    "sha": "ade7e10596430adf4d3509c9f069dbdfd3b0f65aa825e35ac0c72ebdc17ba94f",
+    "bytes": 68780,
+    "sha": "3740453f72d4cd48fab2c9282a12a5e38209988c85e345023ac1887ba892a696",
     "fp": {
       "off": {
-        "hash": "64af7185e2d6a9f5548262dab485cef4a920048f42c26ca7623f04eff8ae22d0",
-        "n": 85,
-        "texts": [
-          "665 stories",
-          "Filters",
-          "Library",
-          "Search the stories",
-          "See all",
-          "Short stories",
-          "Under 2,500 words",
-          "\u201cAccording to Their Lights\u201d",
-          "\u201cAcross the Straits\u201d",
-          "\u201cAllerleirauh\u201d",
-          "\u201cThe Beautiful Suit\u201d",
-          "\u201cThe Boarded Window\u201d",
-          "\u201cThe Bride of the Man-Horse\u201d",
-          "\u201cThe Cats of Ulthar\u201d"
-        ]
-      },
-      "on": {
         "hash": "572eb5b9f014ec193a163c3bcf2330ad5cb9345d86f30a58c0499a3253f2c736",
         "n": 85,
         "texts": [
@@ -10995,26 +11747,17 @@
           "See all",
           "Short stories",
           "Under 2,500 words",
-          "\u201cAccording to Their Lights\u201d",
-          "\u201cAcross the Straits\u201d",
-          "\u201cAllerleirauh\u201d",
-          "\u201cThe Beautiful Suit\u201d",
-          "\u201cThe Boarded Window\u201d",
-          "\u201cThe Bride of the Man-Horse\u201d",
-          "\u201cThe Cats of Ulthar\u201d"
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“The Beautiful Suit”",
+          "“The Boarded Window”",
+          "“The Bride of the Man-Horse”",
+          "“The Cats of Ulthar”"
         ]
-      }
-    }
-  },
-  "stories-computer-light": {
-    "file": "stories-computer-light.webp",
-    "width": 1382,
-    "height": 787,
-    "bytes": 69776,
-    "sha": "5b32b145e79381a5e0e28063a910eebe848049f2bd447606b210cb47ef4e630c",
-    "fp": {
-      "off": {
-        "hash": "a832a1d332a3e75aed474ee97a8aeef44f79e8465c78585be1f5293eb7985da0",
+      },
+      "on": {
+        "hash": "6e033d8559900f9e4cd2cad5e1e4afd0316709d29e096f32433d2c3f93d71cea",
         "n": 85,
         "texts": [
           "665 stories",
@@ -11024,16 +11767,30 @@
           "See all",
           "Short stories",
           "Under 2,500 words",
-          "\u201cAccording to Their Lights\u201d",
-          "\u201cAcross the Straits\u201d",
-          "\u201cAllerleirauh\u201d",
-          "\u201cThe Beautiful Suit\u201d",
-          "\u201cThe Boarded Window\u201d",
-          "\u201cThe Bride of the Man-Horse\u201d",
-          "\u201cThe Cats of Ulthar\u201d"
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“The Beautiful Suit”",
+          "“The Boarded Window”",
+          "“The Bride of the Man-Horse”",
+          "“The Cats of Ulthar”"
         ]
-      },
-      "on": {
+      }
+    },
+    "onFile": "stories-computer-dark-on.webp",
+    "onWidth": 1382,
+    "onHeight": 787,
+    "onBytes": 68778,
+    "onSha": "ade7e10596430adf4d3509c9f069dbdfd3b0f65aa825e35ac0c72ebdc17ba94f"
+  },
+  "stories-computer-light": {
+    "file": "stories-computer-light.webp",
+    "width": 1382,
+    "height": 787,
+    "bytes": 69776,
+    "sha": "5b32b145e79381a5e0e28063a910eebe848049f2bd447606b210cb47ef4e630c",
+    "fp": {
+      "off": {
         "hash": "e19d93123e56d4d8173d1d3e64674f93b3d27caf75cbf258cc4c2bbc80289a69",
         "n": 85,
         "texts": [
@@ -11044,16 +11801,41 @@
           "See all",
           "Short stories",
           "Under 2,500 words",
-          "\u201cAccording to Their Lights\u201d",
-          "\u201cAcross the Straits\u201d",
-          "\u201cAllerleirauh\u201d",
-          "\u201cThe Beautiful Suit\u201d",
-          "\u201cThe Boarded Window\u201d",
-          "\u201cThe Bride of the Man-Horse\u201d",
-          "\u201cThe Cats of Ulthar\u201d"
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“The Beautiful Suit”",
+          "“The Boarded Window”",
+          "“The Bride of the Man-Horse”",
+          "“The Cats of Ulthar”"
+        ]
+      },
+      "on": {
+        "hash": "8778392ac6ea365976af1a5d5f796d21bb427631e2304aab6f655518ca5fef00",
+        "n": 85,
+        "texts": [
+          "665 stories",
+          "Filters",
+          "Library",
+          "Search the stories",
+          "See all",
+          "Short stories",
+          "Under 2,500 words",
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“The Beautiful Suit”",
+          "“The Boarded Window”",
+          "“The Bride of the Man-Horse”",
+          "“The Cats of Ulthar”"
         ]
       }
-    }
+    },
+    "onFile": "stories-computer-light-on.webp",
+    "onWidth": 1382,
+    "onHeight": 787,
+    "onBytes": 69868,
+    "onSha": "b3a947c9dec9f33db8eae732deedec46728849afc446fa9e3325514bac860eb9"
   },
   "stories-phone-dark": {
     "file": "stories-phone-dark.webp",
@@ -11069,10 +11851,10 @@
           "2.5 hr",
           "55 min",
           "665 stories",
-          "Aleksandr I. Kuprin \u00b7 1889 \u00b7",
+          "Aleksandr I. Kuprin · 1889 ·",
           "Brothers Grimm",
           "Every story",
-          "F. Scott Fitzgerald \u00b7 1924 \u00b7",
+          "F. Scott Fitzgerald · 1924 ·",
           "Filters",
           "H. G. Wells",
           "Henry Lawson",
@@ -11085,12 +11867,12 @@
           "Under 2,500 words",
           "about 2.5 hours to type",
           "about 55 minutes to type",
-          "\u201cAccording to Their Lights\u201d",
-          "\u201cAcross the Straits\u201d",
-          "\u201cAllerleirauh\u201d",
-          "\u201cAllez!\u201d",
-          "\u201cThe Beautiful Suit\u201d",
-          "\u201cThe Sensible Thing\u201d"
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“Allez!”",
+          "“The Beautiful Suit”",
+          "“The Sensible Thing”"
         ]
       },
       "on": {
@@ -11100,10 +11882,10 @@
           "2.5 hr",
           "55 min",
           "665 stories",
-          "Aleksandr I. Kuprin \u00b7 1889 \u00b7",
+          "Aleksandr I. Kuprin · 1889 ·",
           "Brothers Grimm",
           "Every story",
-          "F. Scott Fitzgerald \u00b7 1924 \u00b7",
+          "F. Scott Fitzgerald · 1924 ·",
           "Filters",
           "H. G. Wells",
           "Henry Lawson",
@@ -11116,12 +11898,12 @@
           "Under 2,500 words",
           "about 2.5 hours to type",
           "about 55 minutes to type",
-          "\u201cAccording to Their Lights\u201d",
-          "\u201cAcross the Straits\u201d",
-          "\u201cAllerleirauh\u201d",
-          "\u201cAllez!\u201d",
-          "\u201cThe Beautiful Suit\u201d",
-          "\u201cThe Sensible Thing\u201d"
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“Allez!”",
+          "“The Beautiful Suit”",
+          "“The Sensible Thing”"
         ]
       }
     }
@@ -11140,10 +11922,10 @@
           "2.5 hr",
           "55 min",
           "665 stories",
-          "Aleksandr I. Kuprin \u00b7 1889 \u00b7",
+          "Aleksandr I. Kuprin · 1889 ·",
           "Brothers Grimm",
           "Every story",
-          "F. Scott Fitzgerald \u00b7 1924 \u00b7",
+          "F. Scott Fitzgerald · 1924 ·",
           "Filters",
           "H. G. Wells",
           "Henry Lawson",
@@ -11156,12 +11938,12 @@
           "Under 2,500 words",
           "about 2.5 hours to type",
           "about 55 minutes to type",
-          "\u201cAccording to Their Lights\u201d",
-          "\u201cAcross the Straits\u201d",
-          "\u201cAllerleirauh\u201d",
-          "\u201cAllez!\u201d",
-          "\u201cThe Beautiful Suit\u201d",
-          "\u201cThe Sensible Thing\u201d"
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“Allez!”",
+          "“The Beautiful Suit”",
+          "“The Sensible Thing”"
         ]
       },
       "on": {
@@ -11171,10 +11953,10 @@
           "2.5 hr",
           "55 min",
           "665 stories",
-          "Aleksandr I. Kuprin \u00b7 1889 \u00b7",
+          "Aleksandr I. Kuprin · 1889 ·",
           "Brothers Grimm",
           "Every story",
-          "F. Scott Fitzgerald \u00b7 1924 \u00b7",
+          "F. Scott Fitzgerald · 1924 ·",
           "Filters",
           "H. G. Wells",
           "Henry Lawson",
@@ -11187,12 +11969,12 @@
           "Under 2,500 words",
           "about 2.5 hours to type",
           "about 55 minutes to type",
-          "\u201cAccording to Their Lights\u201d",
-          "\u201cAcross the Straits\u201d",
-          "\u201cAllerleirauh\u201d",
-          "\u201cAllez!\u201d",
-          "\u201cThe Beautiful Suit\u201d",
-          "\u201cThe Sensible Thing\u201d"
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“Allez!”",
+          "“The Beautiful Suit”",
+          "“The Sensible Thing”"
         ]
       }
     }
@@ -11201,12 +11983,12 @@
     "file": "test-options-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 29208,
-    "sha": "5c938d533f26ed4dcfd072be3dabee7412c28f04bfa7eef31d10ad7c03d47af2",
+    "bytes": 30844,
+    "sha": "ba2fd51d27551dcc7961daefbdf9e0a3afa6da67e90c4a4bd696786e07493aa2",
     "fp": {
       "off": {
-        "hash": "ba63b24ec323bafcc92274d082e76364b81a3bc05664df19facd6f69c8fc4477",
-        "n": 597,
+        "hash": "4d08f503a30eb3a239db262593cc5a4fc7e01d5b97e67e5467cadc8c76ea0f68",
+        "n": 608,
         "texts": [
           "120",
           "15",
@@ -11223,13 +12005,16 @@
           "Options",
           "Punctuation",
           "Rules",
+          "Save results",
           "Seconds",
           "Tab",
+          "Tags",
           "Take the tour",
           "Tape",
           "Time",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "Word list",
           "a",
           "b",
@@ -11261,8 +12046,8 @@
         ]
       },
       "on": {
-        "hash": "ba63b24ec323bafcc92274d082e76364b81a3bc05664df19facd6f69c8fc4477",
-        "n": 597,
+        "hash": "4d08f503a30eb3a239db262593cc5a4fc7e01d5b97e67e5467cadc8c76ea0f68",
+        "n": 608,
         "texts": [
           "120",
           "15",
@@ -11279,13 +12064,16 @@
           "Options",
           "Punctuation",
           "Rules",
+          "Save results",
           "Seconds",
           "Tab",
+          "Tags",
           "Take the tour",
           "Tape",
           "Time",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "Word list",
           "a",
           "b",
@@ -11322,12 +12110,12 @@
     "file": "test-options-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 30474,
-    "sha": "dd1250213ac555dd1f95f24d34365770efba0b6a89b89eae2c0706b556deab54",
+    "bytes": 32134,
+    "sha": "85b3d07cf90662df89ec63ea1558de26f1f9df039754d2e3ffcea3ab9329c23f",
     "fp": {
       "off": {
-        "hash": "adb89b95021841fcfdca535250eca05965ca41dfb1808eed28e5e4c56a43b68d",
-        "n": 597,
+        "hash": "434bad42f9319e7269ee914f521aab2af0188d30c453bef332994e0bf5f07d15",
+        "n": 608,
         "texts": [
           "120",
           "15",
@@ -11344,13 +12132,16 @@
           "Options",
           "Punctuation",
           "Rules",
+          "Save results",
           "Seconds",
           "Tab",
+          "Tags",
           "Take the tour",
           "Tape",
           "Time",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "Word list",
           "a",
           "b",
@@ -11382,8 +12173,8 @@
         ]
       },
       "on": {
-        "hash": "adb89b95021841fcfdca535250eca05965ca41dfb1808eed28e5e4c56a43b68d",
-        "n": 597,
+        "hash": "434bad42f9319e7269ee914f521aab2af0188d30c453bef332994e0bf5f07d15",
+        "n": 608,
         "texts": [
           "120",
           "15",
@@ -11400,13 +12191,16 @@
           "Options",
           "Punctuation",
           "Rules",
+          "Save results",
           "Seconds",
           "Tab",
+          "Tags",
           "Take the tour",
           "Tape",
           "Time",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "Word list",
           "a",
           "b",
@@ -11607,12 +12401,12 @@
     "file": "test-sheet-phone-dark.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 26118,
-    "sha": "378663a5e1a6e37c93264f6b40a805542d5665800c3d607c9a3b7843ccefb3df",
+    "bytes": 26088,
+    "sha": "7559eb3ac247a2e488e7acafb7ad0215d4fd92cba294b5e9976b7e21d2ee2dff",
     "fp": {
       "off": {
-        "hash": "20f4b76ad32165811bf45b024ddf77767cbdf010a58fbd4fb4fddabf76d75149",
-        "n": 626,
+        "hash": "58113626b5414fd3dbd2dba57fea9a2e1cf054aa1362f6fb0f26c2513cc83a33",
+        "n": 638,
         "texts": [
           "120",
           "15",
@@ -11626,14 +12420,17 @@
           "Pinned and recent",
           "Punctuation",
           "Rules",
+          "Save results",
           "Seconds",
+          "Tags",
           "Take the tour",
           "Tape",
           "Test",
           "Time",
-          "Time \u00b7 30 s",
+          "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "Word list",
           "a",
           "b",
@@ -11663,8 +12460,8 @@
         ]
       },
       "on": {
-        "hash": "8fdcbc0817721a634af54bf7e3f4259e01a864c6131a52438cdcdb529b972bff",
-        "n": 632,
+        "hash": "a380b401d9f03d4fd8ac452a1897d12cfacd8768664b634c35bec7f731ac72e8",
+        "n": 644,
         "texts": [
           "120",
           "15",
@@ -11678,14 +12475,17 @@
           "Pinned and recent",
           "Punctuation",
           "Rules",
+          "Save results",
           "Seconds",
+          "Tags",
           "Take the tour",
           "Tape",
           "Test",
           "Time",
-          "Time \u00b7 30 s",
+          "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "Word list",
           "a",
           "b",
@@ -11718,19 +12518,19 @@
     "onFile": "test-sheet-phone-dark-on.webp",
     "onWidth": 780,
     "onHeight": 1688,
-    "onBytes": 26444,
-    "onSha": "4718bec9a97feb18ae2436d489e72b73074b949fa7b808b0928fae34d4b81503"
+    "onBytes": 26406,
+    "onSha": "c7773c704d7116b11f23bf724bdaa108ce4125ba62936a3c8fefc152ecadbf84"
   },
   "test-sheet-phone-light": {
     "file": "test-sheet-phone-light.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 27078,
-    "sha": "994a231591a4f50afe32f0cf62b8cae1dfb9dd33d55bfd7a5e7aa02e9c38a2a0",
+    "bytes": 26914,
+    "sha": "8ebf411967c122b43c67cba5cb13878a3f13d6538127698bd3e6aff40cf3d770",
     "fp": {
       "off": {
-        "hash": "9a496b7ad28535967aefc5316a66b4b086a654a7154a9f21fa29d86407347f3b",
-        "n": 626,
+        "hash": "34e46f93535cd2ffaffb6b57b976d98ca2a7f86ef83775ac5653f0f248fb1ae1",
+        "n": 638,
         "texts": [
           "120",
           "15",
@@ -11744,14 +12544,17 @@
           "Pinned and recent",
           "Punctuation",
           "Rules",
+          "Save results",
           "Seconds",
+          "Tags",
           "Take the tour",
           "Tape",
           "Test",
           "Time",
-          "Time \u00b7 30 s",
+          "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "Word list",
           "a",
           "b",
@@ -11781,8 +12584,8 @@
         ]
       },
       "on": {
-        "hash": "61aad48ac19491d3544c05c7275b85ad640eb75b4f43626beb62a80ca0fa5c0f",
-        "n": 632,
+        "hash": "996fe09079afdede4bb567d64c2fef26fbdf460627b6af1c6a53030326127912",
+        "n": 644,
         "texts": [
           "120",
           "15",
@@ -11796,14 +12599,17 @@
           "Pinned and recent",
           "Punctuation",
           "Rules",
+          "Save results",
           "Seconds",
+          "Tags",
           "Take the tour",
           "Tape",
           "Test",
           "Time",
-          "Time \u00b7 30 s",
+          "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "Word list",
           "a",
           "b",
@@ -11836,19 +12642,19 @@
     "onFile": "test-sheet-phone-light-on.webp",
     "onWidth": 780,
     "onHeight": 1688,
-    "onBytes": 27422,
-    "onSha": "256fd7f8786853b085bf8419c8ad2e8806e7823afcd8e2fc6afd7abaa160b5ab"
+    "onBytes": 27242,
+    "onSha": "ce77b23f26f0792e0bc598b3cc74d96e416674915c3db19cb9bfdaf7a239829e"
   },
   "tour-computer-dark": {
     "file": "tour-computer-dark.webp",
     "width": 2048,
     "height": 1280,
-    "bytes": 47084,
-    "sha": "05faa981d8be3034189920e18d6bdf76950e9780c190b9ab0e2de2863f14caac",
+    "bytes": 48920,
+    "sha": "79372abf8206687e45eee20541cf41720b7694aaee8449df46604f85d3dcd5e2",
     "fp": {
       "off": {
-        "hash": "f9706dfc091e5a2a2b89eca00e9659fa828a80688ff04ef5044110da769baa6d",
-        "n": 629,
+        "hash": "e466d52e7660432f6e47ed2a1df0f1623788e81693fef11ac99e41ad31803556",
+        "n": 631,
         "texts": [
           "/",
           "1/12",
@@ -11882,6 +12688,7 @@
           "Time",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "a",
           "b",
           "c",
@@ -11910,8 +12717,8 @@
         ]
       },
       "on": {
-        "hash": "958a387e7cb24faa44bf27ef2876129b3f1d1f24599e063b20ccd1ce7df9f45a",
-        "n": 635,
+        "hash": "48a42840d909535cec149c782699cd9e3ff50f4424a813e9b142e48236115a2e",
+        "n": 637,
         "texts": [
           "/",
           "1/14",
@@ -11945,6 +12752,7 @@
           "Time",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "a",
           "b",
           "c",
@@ -11976,19 +12784,19 @@
     "onFile": "tour-computer-dark-on.webp",
     "onWidth": 2048,
     "onHeight": 1280,
-    "onBytes": 47982,
-    "onSha": "bc4afa6a7197c4afc874ac91e4bea35b6a5e04964d54edd861e4dae58b0412b8"
+    "onBytes": 49760,
+    "onSha": "e2c29888868b55dd6fb369927010edd37f4ca76c44000845eaeb6b43bbf4309e"
   },
   "tour-computer-light": {
     "file": "tour-computer-light.webp",
     "width": 2048,
     "height": 1280,
-    "bytes": 49320,
-    "sha": "5def8eab3f563652c5d39f504efcebab52ea953809649619a7d317cf31bd5e30",
+    "bytes": 51222,
+    "sha": "1a5bc3897718ff68f38220b370ed095e523f3ad7be239ca1f6f329aca09adb76",
     "fp": {
       "off": {
-        "hash": "c5a13ed17d874b4ede31ab459d1f94fbf77864890a7ecf68136f6ddcae4ac76b",
-        "n": 629,
+        "hash": "16a794c05b264be70ddef95b56f6c2d8131b21a9f49e7ba68b1890b4218f2527",
+        "n": 631,
         "texts": [
           "/",
           "1/12",
@@ -12022,6 +12830,7 @@
           "Time",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "a",
           "b",
           "c",
@@ -12050,8 +12859,8 @@
         ]
       },
       "on": {
-        "hash": "efcfe36ab36d84a7de03f9a3dc9c037abbfac35aa09595f0ee8e6a7ac91e8cd3",
-        "n": 635,
+        "hash": "6240ed079356f3de04c4c36a5769e305d5b33755264f147fcb9d344bc5852d53",
+        "n": 637,
         "texts": [
           "/",
           "1/14",
@@ -12085,6 +12894,7 @@
           "Time",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "a",
           "b",
           "c",
@@ -12116,19 +12926,19 @@
     "onFile": "tour-computer-light-on.webp",
     "onWidth": 2048,
     "onHeight": 1280,
-    "onBytes": 50238,
-    "onSha": "ba369c88832cf400acfdd54c285f08fc124a97bc4c77202dfb3d7b15ef6fc147"
+    "onBytes": 52056,
+    "onSha": "0209a732b8bdd645a104d764f67c0c1da464d528490b084abe257831481d043c"
   },
   "tour-phone-dark": {
     "file": "tour-phone-dark.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 38440,
-    "sha": "a01be6e2d8fcee1989b1fcf15eb443fc4986fade23b640a1efe790718b8e1206",
+    "bytes": 40352,
+    "sha": "02c7b3426f4d61a51c3e8dee9680d82454b7806558ec6a285a626f6fb341779a",
     "fp": {
       "off": {
-        "hash": "fc9ea4a487b39b169d8f826777419f9478a18f8c7820e1817f9f26538bd1c41f",
-        "n": 623,
+        "hash": "def9c9cf2974b47a83434c3258bb38bdd51dfdf5ea799a34336103e0e79b438a",
+        "n": 626,
         "texts": [
           "1/12",
           "Back",
@@ -12143,9 +12953,10 @@
           "Take the tour",
           "The typing test",
           "This is the test, ready to type. It star",
-          "Time \u00b7 30 s",
+          "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "You",
           "a",
           "b",
@@ -12173,8 +12984,8 @@
         ]
       },
       "on": {
-        "hash": "e928f9079e55563af54b26bcb82130e0a066b11c9562414b739db8e370344c8d",
-        "n": 633,
+        "hash": "4d6823f5a0ac6fd58c311e0bf0cf7a679253dd13644a0a30b1f953f48e791e04",
+        "n": 636,
         "texts": [
           "1/14",
           "Back",
@@ -12189,9 +13000,10 @@
           "Take the tour",
           "The typing test",
           "This is the test, ready to type. It star",
-          "Time \u00b7 30 s",
+          "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "You",
           "a",
           "b",
@@ -12222,19 +13034,19 @@
     "onFile": "tour-phone-dark-on.webp",
     "onWidth": 780,
     "onHeight": 1688,
-    "onBytes": 39270,
-    "onSha": "c9fe2bd476ae2c3d377470e59cfed461dc62491ad6e582cbc522975ba2988e8c"
+    "onBytes": 41180,
+    "onSha": "b47c7bc477a15a59b0ea4e1905612790282323efb296231747c49e366eb8482e"
   },
   "tour-phone-light": {
     "file": "tour-phone-light.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 40194,
-    "sha": "943e35496895de97feb4aacce88df3426adbbe6813fed516937d797643b53c37",
+    "bytes": 42164,
+    "sha": "8da6e138146b912b292b6fe380038820271f857cffc2844b8294017d71ea7cc6",
     "fp": {
       "off": {
-        "hash": "66cdfc6a05f754784b616c50fbe1371dc06cff27416182b3309ab8d96f4731e1",
-        "n": 623,
+        "hash": "a70ea65838d03f1bdefb5705f6a12718806aa37b8935381453725fdb7b0feaee",
+        "n": 626,
         "texts": [
           "1/12",
           "Back",
@@ -12249,9 +13061,10 @@
           "Take the tour",
           "The typing test",
           "This is the test, ready to type. It star",
-          "Time \u00b7 30 s",
+          "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "You",
           "a",
           "b",
@@ -12279,8 +13092,8 @@
         ]
       },
       "on": {
-        "hash": "d67ebeaeba9c6170dd45d97b37905d8cbc9c4a308f3def52698166d38e8d37a6",
-        "n": 633,
+        "hash": "f332faca1fe7d2e6e524fa1955f9cd498e096cedbc326dfef9c36e9cf2d9995f",
+        "n": 636,
         "texts": [
           "1/14",
           "Back",
@@ -12295,9 +13108,10 @@
           "Take the tour",
           "The typing test",
           "This is the test, ready to type. It star",
-          "Time \u00b7 30 s",
+          "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
+          "What is GuerillaType?",
           "You",
           "a",
           "b",
@@ -12328,8 +13142,8 @@
     "onFile": "tour-phone-light-on.webp",
     "onWidth": 780,
     "onHeight": 1688,
-    "onBytes": 41042,
-    "onSha": "9234c45fd8f1b0716f6ca74d933aa7608a76d06cb7c9b7ed924cb55bc8733573"
+    "onBytes": 43030,
+    "onSha": "cc2b3382a1a5c37a314f83f014936efb5d01d1e67375642dbb4e0f6389ad4cb3"
   },
   "training-computer-dark": {
     "file": "training-computer-dark.webp",
@@ -12339,7 +13153,7 @@
     "sha": "0072253eed0555228c45937d2898efc79438184ab342ced3f86ad1e63295fac0",
     "fp": {
       "off": {
-        "hash": "ea8abac6078d08dc31752837575b91de500d331aa78a4dd235229566b549da8b",
+        "hash": "0f4621f57420a96bc093b20a3882d0edca2d93709c37567310daa175a66ece6f",
         "n": 130,
         "texts": [
           "'",
@@ -12400,7 +13214,7 @@
         ]
       },
       "on": {
-        "hash": "0f4621f57420a96bc093b20a3882d0edca2d93709c37567310daa175a66ece6f",
+        "hash": "eff67358425587db9a4026907d1a050202e110f4bdd25fc8faf9e1e15338661c",
         "n": 130,
         "texts": [
           "'",
@@ -12470,7 +13284,7 @@
     "sha": "b93c4c95aaf3061b9f370a8eb542c5143dbb1344453f0a189467330dd9400fe8",
     "fp": {
       "off": {
-        "hash": "6ed53ea36651aecab82921d9503419860c0606499a0dc52e61cb6ddc49f5eb92",
+        "hash": "556c27ae7a2a6f53bdeadfdc7afe85b24f4c0a7e7e476d8c20417b679af03398",
         "n": 130,
         "texts": [
           "'",
@@ -12531,7 +13345,7 @@
         ]
       },
       "on": {
-        "hash": "556c27ae7a2a6f53bdeadfdc7afe85b24f4c0a7e7e476d8c20417b679af03398",
+        "hash": "c44f0b915e4db5144b865192064f452b2078c86b14e5f9656648bd1564199e5b",
         "n": 130,
         "texts": [
           "'",
@@ -12859,7 +13673,7 @@
     "sha": "58a1cd2ea4adf50e8709ca0a0e3ad9a072ad3ab486e1068161c08819fd78f3d2",
     "fp": {
       "off": {
-        "hash": "b30356a596816567e4612c608e5e477b9a363eabb41439795e969f3fded340fb",
+        "hash": "166760d75d26fd3d5cca4abe1be98f8086eeef7183ab67ccb2e5513e4ccd5b13",
         "n": 125,
         "texts": [
           "1,000 words",
@@ -12896,7 +13710,7 @@
         ]
       },
       "on": {
-        "hash": "166760d75d26fd3d5cca4abe1be98f8086eeef7183ab67ccb2e5513e4ccd5b13",
+        "hash": "c0a420dfa0dd63d66fcff3c79271c7047a1a74d3d764c95303c09142bbdf489e",
         "n": 125,
         "texts": [
           "1,000 words",
@@ -12942,7 +13756,7 @@
     "sha": "054154b8c375b13a5d598ee5f8182eac81e6e1f53095fc305ef7ecbb2b4f986c",
     "fp": {
       "off": {
-        "hash": "294be706293dab2e3044f699a3ad259e3d710feb87733b2d17bdbcb7756d5c63",
+        "hash": "e990646c3586fd4823285e487b1c7d88fee9a8b7fa4bb70e3d8ceef988d245e5",
         "n": 125,
         "texts": [
           "1,000 words",
@@ -12979,7 +13793,7 @@
         ]
       },
       "on": {
-        "hash": "e990646c3586fd4823285e487b1c7d88fee9a8b7fa4bb70e3d8ceef988d245e5",
+        "hash": "28caf89bce14b31cbe6755e4e3ebca2bc6996d8d4b4a30c4fc1b882aeb6e4a71",
         "n": 125,
         "texts": [
           "1,000 words",
@@ -13307,7 +14121,7 @@
     "sha": "139305d885a3b029a53d9d42cf8ec823415b2b1d292e3f37607b790ebfeb452e",
     "fp": {
       "off": {
-        "hash": "c3c142068aaf34e7ccc55d1df43987af3aff61e1203f3b9c9a285c3433ef244a",
+        "hash": "4bee0ff94a9bac619ba7a74be6e9762a65e890ace8ddb329bb200c4139caf973",
         "n": 180,
         "texts": [
           "'",
@@ -13370,7 +14184,7 @@
         ]
       },
       "on": {
-        "hash": "4bee0ff94a9bac619ba7a74be6e9762a65e890ace8ddb329bb200c4139caf973",
+        "hash": "94a39fe8d0bfbd07e0e4533aa373f4b51c2faea88a915889cb9e3c1db5f511f8",
         "n": 180,
         "texts": [
           "'",
@@ -13442,7 +14256,7 @@
     "sha": "ed4e94e25cc983cda8f4b01bed0d4190a6f3d768dc49210aacae1932ac376728",
     "fp": {
       "off": {
-        "hash": "43c39fbadeabf5a78cd863ad1498901351dfb174a55002d83f38b818ed974333",
+        "hash": "6971c6f2620217cfb1b8a0f45d293bb374bd94b6d6f4401a4011c453bea4e1c3",
         "n": 180,
         "texts": [
           "'",
@@ -13505,7 +14319,7 @@
         ]
       },
       "on": {
-        "hash": "6971c6f2620217cfb1b8a0f45d293bb374bd94b6d6f4401a4011c453bea4e1c3",
+        "hash": "401260629db9a7a8b9567a757275bfeb1180e47a9bebb9c85fbb22907ef2f3bc",
         "n": 180,
         "texts": [
           "'",
@@ -13577,7 +14391,7 @@
     "sha": "0a1e6bf57aad277ef889a2eb3bbe876e8d7b6dcd5d611835f664e131607ffdd8",
     "fp": {
       "off": {
-        "hash": "f2895655bd5ac9d25978e695860af4db4450e0a295c2c9293c907586ca44f57e",
+        "hash": "69177a11c77736440b344be1201a6fd2d84d647963bc62e033fb948ca1462f39",
         "n": 241,
         "texts": [
           "'",
@@ -13643,7 +14457,7 @@
         ]
       },
       "on": {
-        "hash": "69177a11c77736440b344be1201a6fd2d84d647963bc62e033fb948ca1462f39",
+        "hash": "445611243601b0c0bc0af84802bb5e3599791df6b22b8b4e9e65c5c676cdefd9",
         "n": 241,
         "texts": [
           "'",
@@ -13718,7 +14532,7 @@
     "sha": "2272901c47c71e61417341bcd79e88aa9ec973d38df88ebe216435c0fea4c238",
     "fp": {
       "off": {
-        "hash": "f14fde2e6ed16099b8a20d17f555212e2b44a2a2cc3099558e816bb9345d1795",
+        "hash": "55fcfd7dd09c201a86bd510cee9013e6b4755287939ef6bd9f7e470c90c10f43",
         "n": 241,
         "texts": [
           "'",
@@ -13784,7 +14598,7 @@
         ]
       },
       "on": {
-        "hash": "55fcfd7dd09c201a86bd510cee9013e6b4755287939ef6bd9f7e470c90c10f43",
+        "hash": "9993949d6035e3009e2462f33a9c4af895541486796cb2dc7ca3f37cb850bfbf",
         "n": 241,
         "texts": [
           "'",
@@ -13859,7 +14673,7 @@
     "sha": "3c72393a0fd2b3931a50514e97ef4a391f39f5762ed49fb6cad10dac553bd706",
     "fp": {
       "off": {
-        "hash": "1c278d9f48314cf53ebfe602740a747163b463d94c2dd2e20db62f4955ebaf8c",
+        "hash": "96401e891f533318f6ba00db5e7266879869befa50cada482ac38b799158a7a4",
         "n": 238,
         "texts": [
           "Bandana",
@@ -13875,7 +14689,7 @@
         ]
       },
       "on": {
-        "hash": "96401e891f533318f6ba00db5e7266879869befa50cada482ac38b799158a7a4",
+        "hash": "f481bbdbf8b75c207894ecdb5fbdeea07f7bb0abe64628897b42381200e3e873",
         "n": 238,
         "texts": [
           "Bandana",
@@ -13900,7 +14714,7 @@
     "sha": "768722fd5fbf1a08a333a82dff1823367c1fca9b99b3bf7b9295b15cc2bae66a",
     "fp": {
       "off": {
-        "hash": "558c6e84223ea88c15d2dc07883fb390f6d6dc04ba3b182f3f0acba5d6b5f7e9",
+        "hash": "7195ac4246298cc9934d0e6700847af36692ada4ab2dc795dc7d55ad3f4650ec",
         "n": 238,
         "texts": [
           "Bandana",
@@ -13916,7 +14730,7 @@
         ]
       },
       "on": {
-        "hash": "7195ac4246298cc9934d0e6700847af36692ada4ab2dc795dc7d55ad3f4650ec",
+        "hash": "e576d501d432abd287e34e14454662a7fdebc4d285e4886e995e3c0e0b5144f9",
         "n": 238,
         "texts": [
           "Bandana",
@@ -13941,7 +14755,7 @@
     "sha": "c18d2d63e82cafea18730b56c7e28d4d303fa4e833a1426212835e3c8c52b52d",
     "fp": {
       "off": {
-        "hash": "aa047232d58af688d7c0a8bd5647937c3f48cac2b251a585ee16b89cec17930b",
+        "hash": "2c0efbd61ad262c8a1802f3e033d2e31f2eb9a1eb9f273e1537ee36e97556b55",
         "n": 237,
         "texts": [
           "Bandana",
@@ -13958,7 +14772,7 @@
         ]
       },
       "on": {
-        "hash": "876367aa4fafaa03fb14ba17c4bcbbdb01a7ebee5c310f533e22f6055cc3b6c0",
+        "hash": "08dd0f0b0565618727f08496341155816dfd1ce2fb8dd0e993b3b42cbd7f2a86",
         "n": 237,
         "texts": [
           "Bandana",
@@ -13989,7 +14803,7 @@
     "sha": "d5fce4f265295c5a50adf5f03ebdd8e90ec5e09bcb512327ad2b640bc15d3308",
     "fp": {
       "off": {
-        "hash": "3204e7b70c947d0205ba11b8d7a38b835357af5a4d1586a4fe8c8e3abd7106cc",
+        "hash": "dd253be7d881556ba4de6c05ec476d87b12c1e8622a259343cae40e4020204e6",
         "n": 237,
         "texts": [
           "Bandana",
@@ -14006,7 +14820,7 @@
         ]
       },
       "on": {
-        "hash": "d40ccc74b2398865546971aee7c1cb311ffd438e4198f82c41b9ddecc33c6f70",
+        "hash": "83fd80b06e3c120a471b2e388846397486412ba6b002a36a42e7a9b9956f70f4",
         "n": 237,
         "texts": [
           "Bandana",
@@ -14029,758 +14843,6 @@
     "onBytes": 32866,
     "onSha": "cebb5606b2953f83128c83ef9ebf1a2ee235178734a97270a0a78197064ee5da"
   },
-  "coach-computer-dark": {
-    "file": "coach-computer-dark.webp",
-    "width": 2048,
-    "height": 1166,
-    "bytes": 42630,
-    "sha": "7bb6a057bbfe0cbc94ec57f0e7ff070de2ff37f8ccd43ba1bc822b14e57c2420",
-    "fp": {
-      "off": {
-        "hash": "632215d3cd814e2f1b9642f150451e70649ea8ee4378e04e60e2cdcb4a9ea85f",
-        "n": 94,
-        "texts": [
-          "1",
-          "100%",
-          "2",
-          "260",
-          "3 minutes",
-          "30",
-          "8, ,, and 3 are your weakest keys",
-          "81%",
-          "81% over 200 presses",
-          "88% over 200 presses",
-          "91% over 200 presses",
-          "95%",
-          "All keys",
-          "Coach",
-          "Done.",
-          "Drill 8, ,, and 3",
-          "Drill your weakest keys",
-          "Key ,",
-          "Key 3",
-          "Key 8",
-          "Keys beside the right one are your most ",
-          "Keys in Stats",
-          "Learn",
-          "Let the coach choose",
-          "Mistakes counted",
-          "Mistakes in Stats",
-          "One quote",
-          "Runs counted",
-          "Share of mistakes",
-          "Start today's practice",
-          "This week",
-          "Two 60-second tests at 96% or better",
-          "What your stats say",
-          "Working on",
-          "of your mistakes are a key beside the ri",
-          "on 8, against on all keys."
-        ]
-      },
-      "on": {
-        "hash": "f98bc6ce4e1c2bc7dc639a6cb800f9e9871a2c5ada98c39e76ac330efdb957b9",
-        "n": 94,
-        "texts": [
-          "1",
-          "100%",
-          "2",
-          "260",
-          "3 minutes",
-          "30",
-          "8, ,, and 3 are your weakest keys",
-          "81%",
-          "81% over 200 presses",
-          "88% over 200 presses",
-          "91% over 200 presses",
-          "95%",
-          "All keys",
-          "Coach",
-          "Done.",
-          "Drill 8, ,, and 3",
-          "Drill your weakest keys",
-          "Key ,",
-          "Key 3",
-          "Key 8",
-          "Keys beside the right one are your most ",
-          "Keys in Stats",
-          "Learn",
-          "Let the coach choose",
-          "Mistakes counted",
-          "Mistakes in Stats",
-          "One quote",
-          "Runs counted",
-          "Share of mistakes",
-          "Start today's practice",
-          "This week",
-          "Two 60-second tests at 96% or better",
-          "What your stats say",
-          "Working on",
-          "of your mistakes are a key beside the ri",
-          "on 8, against on all keys."
-        ]
-      }
-    }
-  },
-  "coach-computer-light": {
-    "file": "coach-computer-light.webp",
-    "width": 2048,
-    "height": 1166,
-    "bytes": 43620,
-    "sha": "0c8963e83f865e0922367a84b68ec7c871da1f1bbabfac0330fae815de4eb7f6",
-    "fp": {
-      "off": {
-        "hash": "09dfbfc722d9e1e1f8bbd8705d35a92d83baf9c65151bd6220efe9ed5c9203b2",
-        "n": 94,
-        "texts": [
-          "1",
-          "100%",
-          "2",
-          "260",
-          "3 minutes",
-          "30",
-          "8, ,, and 3 are your weakest keys",
-          "81%",
-          "81% over 200 presses",
-          "88% over 200 presses",
-          "91% over 200 presses",
-          "95%",
-          "All keys",
-          "Coach",
-          "Done.",
-          "Drill 8, ,, and 3",
-          "Drill your weakest keys",
-          "Key ,",
-          "Key 3",
-          "Key 8",
-          "Keys beside the right one are your most ",
-          "Keys in Stats",
-          "Learn",
-          "Let the coach choose",
-          "Mistakes counted",
-          "Mistakes in Stats",
-          "One quote",
-          "Runs counted",
-          "Share of mistakes",
-          "Start today's practice",
-          "This week",
-          "Two 60-second tests at 96% or better",
-          "What your stats say",
-          "Working on",
-          "of your mistakes are a key beside the ri",
-          "on 8, against on all keys."
-        ]
-      },
-      "on": {
-        "hash": "830656a7e86f4d18c55ec1cba98ef87c04aed905cea7bfa2845457c0e175db8b",
-        "n": 94,
-        "texts": [
-          "1",
-          "100%",
-          "2",
-          "260",
-          "3 minutes",
-          "30",
-          "8, ,, and 3 are your weakest keys",
-          "81%",
-          "81% over 200 presses",
-          "88% over 200 presses",
-          "91% over 200 presses",
-          "95%",
-          "All keys",
-          "Coach",
-          "Done.",
-          "Drill 8, ,, and 3",
-          "Drill your weakest keys",
-          "Key ,",
-          "Key 3",
-          "Key 8",
-          "Keys beside the right one are your most ",
-          "Keys in Stats",
-          "Learn",
-          "Let the coach choose",
-          "Mistakes counted",
-          "Mistakes in Stats",
-          "One quote",
-          "Runs counted",
-          "Share of mistakes",
-          "Start today's practice",
-          "This week",
-          "Two 60-second tests at 96% or better",
-          "What your stats say",
-          "Working on",
-          "of your mistakes are a key beside the ri",
-          "on 8, against on all keys."
-        ]
-      }
-    }
-  },
-  "coach-phone-dark": {
-    "file": "coach-phone-dark.webp",
-    "width": 780,
-    "height": 1574,
-    "bytes": 43948,
-    "sha": "e778e5c9f0a2655f45924eb5f4475d65f2e7fd070f1f9d21d4e3b39a4d2b4713",
-    "fp": {
-      "off": {
-        "hash": "86d5941d68334cd8491db96421eb3cf7176d26877c139d17ce21a4aee6e8cc51",
-        "n": 98,
-        "texts": [
-          "1",
-          "100%",
-          "2",
-          "260",
-          "3 minutes",
-          "3/6",
-          "30",
-          "8, ,, and 3 are your weakest keys",
-          "81%",
-          "81% over 200 presses",
-          "88% over 200 presses",
-          "91% over 200 presses",
-          "95%",
-          "All keys",
-          "Coach",
-          "Done.",
-          "Drill 8, ,, and 3",
-          "Drill your weakest keys",
-          "Key ,",
-          "Key 3",
-          "Key 8",
-          "Keys beside the right one are your most ",
-          "Keys in Stats",
-          "Learn",
-          "Let the coach choose",
-          "Make a new plan",
-          "Mistakes counted",
-          "Mistakes in Stats",
-          "One quote",
-          "Runs counted",
-          "Share of mistakes",
-          "Sittings",
-          "Start today's practice",
-          "This week",
-          "Two 60-second tests at 96% or better",
-          "What your stats say",
-          "Working on",
-          "of your mistakes are a key beside the ri",
-          "on 8, against on all keys."
-        ]
-      },
-      "on": {
-        "hash": "3dc8b6c6f748657beeea4e3549bbecc974307874a338d56627cb93c0162b40f8",
-        "n": 98,
-        "texts": [
-          "1",
-          "100%",
-          "2",
-          "260",
-          "3 minutes",
-          "3/6",
-          "30",
-          "8, ,, and 3 are your weakest keys",
-          "81%",
-          "81% over 200 presses",
-          "88% over 200 presses",
-          "91% over 200 presses",
-          "95%",
-          "All keys",
-          "Coach",
-          "Done.",
-          "Drill 8, ,, and 3",
-          "Drill your weakest keys",
-          "Key ,",
-          "Key 3",
-          "Key 8",
-          "Keys beside the right one are your most ",
-          "Keys in Stats",
-          "Learn",
-          "Let the coach choose",
-          "Make a new plan",
-          "Mistakes counted",
-          "Mistakes in Stats",
-          "One quote",
-          "Runs counted",
-          "Share of mistakes",
-          "Sittings",
-          "Start today's practice",
-          "This week",
-          "Two 60-second tests at 96% or better",
-          "What your stats say",
-          "Working on",
-          "of your mistakes are a key beside the ri",
-          "on 8, against on all keys."
-        ]
-      }
-    }
-  },
-  "coach-phone-light": {
-    "file": "coach-phone-light.webp",
-    "width": 780,
-    "height": 1574,
-    "bytes": 45388,
-    "sha": "168b8f0dc63467fff48163aa5e0caff6fb778c9e5c4c948c54ae31f87c84687f",
-    "fp": {
-      "off": {
-        "hash": "147aee162165ecac85bdf5c24866e68ec26e12e00ac4a39bc2fd6d6daced1def",
-        "n": 98,
-        "texts": [
-          "1",
-          "100%",
-          "2",
-          "260",
-          "3 minutes",
-          "3/6",
-          "30",
-          "8, ,, and 3 are your weakest keys",
-          "81%",
-          "81% over 200 presses",
-          "88% over 200 presses",
-          "91% over 200 presses",
-          "95%",
-          "All keys",
-          "Coach",
-          "Done.",
-          "Drill 8, ,, and 3",
-          "Drill your weakest keys",
-          "Key ,",
-          "Key 3",
-          "Key 8",
-          "Keys beside the right one are your most ",
-          "Keys in Stats",
-          "Learn",
-          "Let the coach choose",
-          "Make a new plan",
-          "Mistakes counted",
-          "Mistakes in Stats",
-          "One quote",
-          "Runs counted",
-          "Share of mistakes",
-          "Sittings",
-          "Start today's practice",
-          "This week",
-          "Two 60-second tests at 96% or better",
-          "What your stats say",
-          "Working on",
-          "of your mistakes are a key beside the ri",
-          "on 8, against on all keys."
-        ]
-      },
-      "on": {
-        "hash": "eb4a9a15e60fd0cfc8b32ac4c0b294d0f0aeea671971bb5c57958fedeb0b91c6",
-        "n": 98,
-        "texts": [
-          "1",
-          "100%",
-          "2",
-          "260",
-          "3 minutes",
-          "3/6",
-          "30",
-          "8, ,, and 3 are your weakest keys",
-          "81%",
-          "81% over 200 presses",
-          "88% over 200 presses",
-          "91% over 200 presses",
-          "95%",
-          "All keys",
-          "Coach",
-          "Done.",
-          "Drill 8, ,, and 3",
-          "Drill your weakest keys",
-          "Key ,",
-          "Key 3",
-          "Key 8",
-          "Keys beside the right one are your most ",
-          "Keys in Stats",
-          "Learn",
-          "Let the coach choose",
-          "Make a new plan",
-          "Mistakes counted",
-          "Mistakes in Stats",
-          "One quote",
-          "Runs counted",
-          "Share of mistakes",
-          "Sittings",
-          "Start today's practice",
-          "This week",
-          "Two 60-second tests at 96% or better",
-          "What your stats say",
-          "Working on",
-          "of your mistakes are a key beside the ri",
-          "on 8, against on all keys."
-        ]
-      }
-    }
-  },
-  "stats-computer-dark": {
-    "file": "stats-computer-dark.webp",
-    "width": 1360,
-    "height": 1112,
-    "bytes": 29020,
-    "sha": "e9b72417b9e25e8cffe692956f73f1a7a4fc43a8fe5377e6f4dd234c9ec251be",
-    "fp": {
-      "off": {
-        "hash": "5210b77d60eefe66796d02eaf54d8bd13575c28004be12e956ff5ce7e73002dd",
-        "n": 72,
-        "texts": [
-          "%",
-          "0",
-          "0.74 wpm",
-          "12 months",
-          "20",
-          "30 days",
-          "304 runs",
-          "4",
-          "40",
-          "46.03",
-          "60",
-          "7",
-          "7 days",
-          "8",
-          "95.9",
-          "Accuracy",
-          "All time",
-          "Average speed",
-          "Dec 11",
-          "Longest: 40",
-          "Nov 12",
-          "Nov 26",
-          "Practice these keys",
-          "Speed by day",
-          "Streak",
-          "Time typed",
-          "Up",
-          "Work on next",
-          "against the 30 days before",
-          "d",
-          "days",
-          "h",
-          "l",
-          "min",
-          "wpm",
-          "y"
-        ]
-      },
-      "on": {
-        "hash": "5210b77d60eefe66796d02eaf54d8bd13575c28004be12e956ff5ce7e73002dd",
-        "n": 72,
-        "texts": [
-          "%",
-          "0",
-          "0.74 wpm",
-          "12 months",
-          "20",
-          "30 days",
-          "304 runs",
-          "4",
-          "40",
-          "46.03",
-          "60",
-          "7",
-          "7 days",
-          "8",
-          "95.9",
-          "Accuracy",
-          "All time",
-          "Average speed",
-          "Dec 11",
-          "Longest: 40",
-          "Nov 12",
-          "Nov 26",
-          "Practice these keys",
-          "Speed by day",
-          "Streak",
-          "Time typed",
-          "Up",
-          "Work on next",
-          "against the 30 days before",
-          "d",
-          "days",
-          "h",
-          "l",
-          "min",
-          "wpm",
-          "y"
-        ]
-      }
-    }
-  },
-  "stats-computer-light": {
-    "file": "stats-computer-light.webp",
-    "width": 1360,
-    "height": 1112,
-    "bytes": 30230,
-    "sha": "dfd3adc6bd71a38a3a3ac5bf75cd1cbb4fe5c132da1fd0e0b3cf300067295c28",
-    "fp": {
-      "off": {
-        "hash": "0166610dca0c4d2bf5c97f9af60dcd833bf6cb9db268d24eb165e7107bea4018",
-        "n": 72,
-        "texts": [
-          "%",
-          "0",
-          "0.74 wpm",
-          "12 months",
-          "20",
-          "30 days",
-          "304 runs",
-          "4",
-          "40",
-          "46.03",
-          "60",
-          "7",
-          "7 days",
-          "8",
-          "95.9",
-          "Accuracy",
-          "All time",
-          "Average speed",
-          "Dec 11",
-          "Longest: 40",
-          "Nov 12",
-          "Nov 26",
-          "Practice these keys",
-          "Speed by day",
-          "Streak",
-          "Time typed",
-          "Up",
-          "Work on next",
-          "against the 30 days before",
-          "d",
-          "days",
-          "h",
-          "l",
-          "min",
-          "wpm",
-          "y"
-        ]
-      },
-      "on": {
-        "hash": "0166610dca0c4d2bf5c97f9af60dcd833bf6cb9db268d24eb165e7107bea4018",
-        "n": 72,
-        "texts": [
-          "%",
-          "0",
-          "0.74 wpm",
-          "12 months",
-          "20",
-          "30 days",
-          "304 runs",
-          "4",
-          "40",
-          "46.03",
-          "60",
-          "7",
-          "7 days",
-          "8",
-          "95.9",
-          "Accuracy",
-          "All time",
-          "Average speed",
-          "Dec 11",
-          "Longest: 40",
-          "Nov 12",
-          "Nov 26",
-          "Practice these keys",
-          "Speed by day",
-          "Streak",
-          "Time typed",
-          "Up",
-          "Work on next",
-          "against the 30 days before",
-          "d",
-          "days",
-          "h",
-          "l",
-          "min",
-          "wpm",
-          "y"
-        ]
-      }
-    }
-  },
-  "stats-phone-dark": {
-    "file": "stats-phone-dark.webp",
-    "width": 716,
-    "height": 1426,
-    "bytes": 28140,
-    "sha": "7e389b1b8881fae5a201a0d10e1f3f2150bdb5b4e72a9c82a2337e6b2ff7d2bc",
-    "fp": {
-      "off": {
-        "hash": "958d76332fb76ec3c6a1ccd919f57649cb3d60b5ce70e6e59a34b124bed804d4",
-        "n": 71,
-        "texts": [
-          "%",
-          "0",
-          "0.74 wpm",
-          "12 months",
-          "20",
-          "30 days",
-          "304 runs",
-          "4",
-          "40",
-          "46.03",
-          "60",
-          "7",
-          "7 days",
-          "8",
-          "95.9",
-          "Accuracy",
-          "All time",
-          "Average speed",
-          "Dec 11",
-          "Longest: 40",
-          "Nov 12",
-          "Nov 26",
-          "Speed by day",
-          "Streak",
-          "Time typed",
-          "Up",
-          "Work on next",
-          "against the 30 days before",
-          "d",
-          "days",
-          "h",
-          "l",
-          "min",
-          "wpm",
-          "y"
-        ]
-      },
-      "on": {
-        "hash": "958d76332fb76ec3c6a1ccd919f57649cb3d60b5ce70e6e59a34b124bed804d4",
-        "n": 71,
-        "texts": [
-          "%",
-          "0",
-          "0.74 wpm",
-          "12 months",
-          "20",
-          "30 days",
-          "304 runs",
-          "4",
-          "40",
-          "46.03",
-          "60",
-          "7",
-          "7 days",
-          "8",
-          "95.9",
-          "Accuracy",
-          "All time",
-          "Average speed",
-          "Dec 11",
-          "Longest: 40",
-          "Nov 12",
-          "Nov 26",
-          "Speed by day",
-          "Streak",
-          "Time typed",
-          "Up",
-          "Work on next",
-          "against the 30 days before",
-          "d",
-          "days",
-          "h",
-          "l",
-          "min",
-          "wpm",
-          "y"
-        ]
-      }
-    }
-  },
-  "stats-phone-light": {
-    "file": "stats-phone-light.webp",
-    "width": 716,
-    "height": 1426,
-    "bytes": 28994,
-    "sha": "e978ae148f48608fdc3744ed35aff14e340d0a2fd4ae72e606cca1ee20365266",
-    "fp": {
-      "off": {
-        "hash": "c7a90134c5dd224302ac42013115c5f5b42c93631020c538ebece8a8a7ceac26",
-        "n": 71,
-        "texts": [
-          "%",
-          "0",
-          "0.74 wpm",
-          "12 months",
-          "20",
-          "30 days",
-          "304 runs",
-          "4",
-          "40",
-          "46.03",
-          "60",
-          "7",
-          "7 days",
-          "8",
-          "95.9",
-          "Accuracy",
-          "All time",
-          "Average speed",
-          "Dec 11",
-          "Longest: 40",
-          "Nov 12",
-          "Nov 26",
-          "Speed by day",
-          "Streak",
-          "Time typed",
-          "Up",
-          "Work on next",
-          "against the 30 days before",
-          "d",
-          "days",
-          "h",
-          "l",
-          "min",
-          "wpm",
-          "y"
-        ]
-      },
-      "on": {
-        "hash": "c7a90134c5dd224302ac42013115c5f5b42c93631020c538ebece8a8a7ceac26",
-        "n": 71,
-        "texts": [
-          "%",
-          "0",
-          "0.74 wpm",
-          "12 months",
-          "20",
-          "30 days",
-          "304 runs",
-          "4",
-          "40",
-          "46.03",
-          "60",
-          "7",
-          "7 days",
-          "8",
-          "95.9",
-          "Accuracy",
-          "All time",
-          "Average speed",
-          "Dec 11",
-          "Longest: 40",
-          "Nov 12",
-          "Nov 26",
-          "Speed by day",
-          "Streak",
-          "Time typed",
-          "Up",
-          "Work on next",
-          "against the 30 days before",
-          "d",
-          "days",
-          "h",
-          "l",
-          "min",
-          "wpm",
-          "y"
-        ]
-      }
-    }
-  },
   "your-texts-computer-dark": {
     "file": "your-texts-computer-dark.webp",
     "width": 2048,
@@ -14789,7 +14851,7 @@
     "sha": "c25627fb040406d3889920a5c2a0f603881efba92c4a9ec3bf7644777ce5c2a8",
     "fp": {
       "off": {
-        "hash": "3e3ba8a5395481ed621a86d4c690ed4047cef7f50fd8a6ef39665b55b76a359b",
+        "hash": "f845e9760bc8bb8c7e0526d745e26170d046fccc62649b6b88039f4bb5ed5355",
         "n": 36,
         "texts": [
           "26,545 words",
@@ -14807,7 +14869,7 @@
         ]
       },
       "on": {
-        "hash": "f845e9760bc8bb8c7e0526d745e26170d046fccc62649b6b88039f4bb5ed5355",
+        "hash": "5b006dcb3e4afcb72ab0e163c0b235d2163943d83b26bc0ac368311082d4345c",
         "n": 36,
         "texts": [
           "26,545 words",
@@ -14834,7 +14896,7 @@
     "sha": "611cea5b5b1cff4414decad67df3c1562269115f6b7dffb686b77f90a31531ab",
     "fp": {
       "off": {
-        "hash": "82159b8691ed2dac652e77a4f89e057f92b29a81f1dee6a60b15668d82e122fe",
+        "hash": "04dc91c827941d7c85bd8b8c44561548ed37b792a4dbd526b82141c05d96756c",
         "n": 36,
         "texts": [
           "26,545 words",
@@ -14852,7 +14914,7 @@
         ]
       },
       "on": {
-        "hash": "04dc91c827941d7c85bd8b8c44561548ed37b792a4dbd526b82141c05d96756c",
+        "hash": "3a8f442527a0d6a202f87ce1fc19c6d06c7be7b1fbe781f8557f5a5899e6ee03",
         "n": 36,
         "texts": [
           "26,545 words",
