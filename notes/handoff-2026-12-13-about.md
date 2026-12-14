@@ -1,6 +1,6 @@
 # Handoff: the About page, the comparison, and the Stats fix (December 13 and 14, 2026)
 
-**December 14:** main (release 515) merged in; this work is release 519 (order 547). Every gate the coordinating session named has run in both builds and passes, with these notes: `changelog` misses 515 to 518 (other branches; renumbered at ship); `guide-media` fails only on the Depot's three pictures, which look the same as the page today (the difference is in the fingerprint alone, and this branch does not touch that page); `support` was not run (giving is switched off). The calm ceilings were raised for the footer's About row with the coordinating session's approval of December 14 (cc369198). Ready for the coordinating session to ship; nothing is on main.
+**December 14:** main (release 515) merged in; this work is releases 521 (the About page, order 549) and 522 (the comparison, order 550), renumbered by the coordinating session on December 14. Every gate the coordinating session named has run in both builds and passes, with these notes: `changelog` misses 515 to 518 (other branches; renumbered at ship); `guide-media` fails only on the Depot's three pictures, which look the same as the page today (the difference is in the fingerprint alone, and this branch does not touch that page); `support` was not run (giving is switched off). The calm ceilings were raised for the footer's About row with the coordinating session's approval of December 14 (cc369198). Ready for the coordinating session to ship; nothing is on main.
 
 The session stopped here because the owner's usage for the week was nearly spent. Everything is on `task/about-board`, pushed. Nothing is on main, and nothing is live.
 
@@ -10,7 +10,7 @@ The session stopped here because the owner's usage for the week was nearly spent
 - **The comparison** (plans/compare.md, sources in plans/compare-sources.md): /compare/, a page for each of ten sites, and the small table on /about/. The owner's words in the session govern its scope; the coordinating session agreed.
 - **The rule:** CLAUDE.md and `compare` in `scripts/lib/public-clean-terms.json`. Other typing sites' names pass in the comparison's files and the About page alone.
 - **Stats at 900 to 1200 px:** its own commit (206cd247). Measured at 1024 px on the built page: the range control now starts at 141 px, under the title, which ends at 125 px.
-- **Release notes:** `src/changelog/release-519.md` (order 547, a placeholder; renumbered from 508 when main reached 515, December 14), CHANGELOG.md.
+- **Release notes:** `src/changelog/release-521.md` and `release-522.md` (orders 549 and 550, placeholders), CHANGELOG.md.
 
 ## Checked on the last build, both builds
 
