@@ -570,3 +570,9 @@ Main aa73d580c, deploy succeeded. Worker 6cf1d84a, migration 0095_service_days a
 - quarters-items still fails now and then in both builds: its picture is sometimes taken before the room redraws. Sent back to the Quarters session for a deterministic wait.
 - Zen bests: approved by the owner (December 14, "Yes"), with my defaults: the name "zen bests", 5 minutes for a speed best, typing time only. Building in the custom-lengths session on task/zen-bests, placeholder 522.
 - Next: About page (519) and compare pages (520), guide W7 on.
+
+### December 14, evening
+
+- Live: 523 (guide Stats), 524 (missions hold still), 525 (guide W8, Settings), 526 (cursor glide: critically damped slide started in the key's own frame; the owner reported jerking and a second cursor on slow), 527 (six check fixes from session_019d7yQyvJAerJycPHECVcM5). Main at 57de5e6a9.
+- Calm raises approved: /guide/all/ at 1440, words 571 to 572 (off) and 605 to 606 (on), for W8.
+- Next: W9 as 528, W10 as 529, from the guide session (session_019d7yQwyrBoww8xJFji3K8L); take main's side of why-it-exists.md when merging W9.
