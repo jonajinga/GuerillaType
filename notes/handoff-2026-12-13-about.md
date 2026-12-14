@@ -25,7 +25,7 @@ The session stopped here because the owner's usage for the week was nearly spent
 ## Not built
 
 - **The Duels row's picture.** The duels page draws from the account service, which a local build cannot reach; the picture tool needs a step that answers for the service. The row stands with its words alone.
-- **Nitro Type** is not in the comparison (it refuses automated visits). **TypingClub** is thin (front page only). About a third of all cells read "Not checked", mostly what sits behind a sign-in. The owner can fill these by hand; plans/compare.md, "Open".
+- One site is not in the comparison (it refuses automated visits), and one is thin (only its front page could be read); plans/compare.md names both. About a third of all cells read "Not checked", mostly what sits behind a sign-in. The owner can fill these by hand; plans/compare.md, "Open".
 - The board (the owner's private page, linked in plans/about.md) still shows the first drawing: it has no screenshots of the comparison or of the learner's sample.
 
 ## To review before it ships

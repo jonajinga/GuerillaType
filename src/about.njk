@@ -101,7 +101,7 @@ permalink: "/about/"
         <tbody>
           <tr class="cmp-ours"><th scope="row">GuerillaType</th>{% for col in compare.short %}<td>{{ mark("yes") }}</td>{% endfor %}</tr>
           {%- for slug in compare.order %}{% set s = compareSites[slug] %}
-          <tr><th scope="row">{{ s.name }}</th>
+          <tr><th scope="row"><a href="/compare/{{ slug }}/">{{ s.name }}</a></th>
             {%- for col in compare.short %}{% set c = s.rows[col[0]] %}{% set m = c.mark if c else "unknown" %}
             {#- The last column asks for no ads, so the ads cell is turned round. -#}
             {%- if col[0] == "ads" %}{% set m = "no" if m == "yes" else ("yes" if m == "no" else m) %}{% endif %}
