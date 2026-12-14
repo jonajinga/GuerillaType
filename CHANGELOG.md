@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 522: The guide's pages on Settings (2026-12-14)
+
+The eighth release of the guide as a wiki (plans/guide-wiki.md, W8). The release number is a placeholder (order 550); the coordinating session renumbers at ship. No change to the account service.
+
+- 29 articles in one topic, Settings (28 in the build without accounts): how Settings works, a page for each group, and a page for each thing a group opens. Written from the code and read a second time against it. The old Settings article stays as the short opening article, so its address and the information buttons that open it keep working.
+- Main's correction of December 13 (Motion off in Accessibility stills the cursor's glide and the text's sliding) is carried into Text and cursor.
+- The help sheet's common question on sounds opens Sound.
+
 ## Release 521: The guide's pages on Stats (2026-12-14)
 
 The seventh release of the guide as a wiki (plans/guide-wiki.md, W7). The release number is a placeholder; the coordinating session renumbers at ship. No change to the account service beyond W6's.
