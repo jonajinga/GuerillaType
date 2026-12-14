@@ -116,7 +116,7 @@ export default {
       {
         slug: "accessibility-settings", title: "Accessibility settings",
         summary: "Every row of Accessibility: the screen reader, spoken words, shortcuts and motion, and the links to easier-to-read settings.",
-        asks: ["accessibility settings", "screen reader settings", "read aloud while I type", "turn off one-key shortcuts", "reduce motion", "speaking rate", "command line list"],
+        asks: ["accessibility settings", "screen reader settings", "read aloud while I type", "turn off one-key shortcuts", "reduce motion", "speaking rate", "command line list", "stop the question mark and slash keys opening things"],
         also: ["accessibility", "text-and-cursor-settings", "look-settings", "keyboard-shortcuts"],
         open: [{ label: "Open Settings, Accessibility", href: "/settings/accessibility/" }],
       },
@@ -156,7 +156,7 @@ export default {
       {
         slug: "typing-fonts", title: "Typing fonts",
         summary: "The fonts you can type in, how a font of your own or one installed on your computer works, and what a font downloads.",
-        asks: ["change the typing font", "dyslexia font", "opendyslexic", "monospace font", "my own font", "local font", "font for another language", "handwriting font"],
+        asks: ["change the typing font", "dyslexia font", "opendyslexic", "monospace font", "my own font", "local font", "font for another language", "handwriting font", "fonts made for readers with dyslexia"],
         covers: ["setting:pref-typingFont", "setting:pref-typingFontLocal"],
         also: ["text-and-cursor-settings", "cursor-styles", "accessibility", "themes"],
         open: [{ label: "Open Settings, Text and cursor", href: "/settings/while-you-type/#text-and-cursor" }],
@@ -180,7 +180,7 @@ export default {
       {
         slug: "background-sound", title: "Background sounds",
         summary: "The noise, rain, recordings and music you can play under your typing, how to start and stop it, and how it carries from page to page.",
-        asks: ["background music", "rain sounds", "white noise", "play music while typing", "lo-fi music", "start music with my first key", "music keeps playing"],
+        asks: ["background music", "rain sounds", "white noise", "play music while typing", "lo-fi music", "start music with my first key", "music keeps playing", "how loud is the background sound at first"],
         covers: ["setting:pref-bgSound", "setting:pref-bgVolume", "setting:pref-bgFirstKey"],
         also: ["key-sounds", "sound-settings", "reading", "privacy"],
         open: [{ label: "Open Settings, Sound", href: "/settings/sound/#pref-bgSound" }],

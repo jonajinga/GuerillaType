@@ -58,7 +58,7 @@ export default {
       {
         slug: "zen", title: "Zen",
         summary: "Typing with no clock and no end, how to stop, and why zen sets no personal best.",
-        asks: ["zen mode", "no timer", "relaxed typing", "endless typing", "warm up", "how do I stop zen"],
+        asks: ["zen mode", "no timer", "relaxed typing", "endless typing", "type with no timer and no end", "warm up", "how do I stop zen"],
         covers: ["mode:zen"],
         also: ["tape", "time-test", "word-lists", "personal-bests"],
         open: [{ label: "Open zen", href: "/practice/?mode=zen" }],
@@ -76,7 +76,7 @@ export default {
       {
         slug: "the-test-bar-and-options", title: "The test bar and Options", part: "the-test-bar-and-options.md",
         summary: "What the bar above the text holds, what each row of Options does, the phone's Test sheet, and Auto-advance.",
-        asks: ["what is options", "where is the word list", "test bar", "change the length of a test", "auto advance", "phone test sheet", "pause a test"],
+        asks: ["what is options", "where is the word list", "test bar", "change the length of a test", "auto advance", "phone test sheet", "pause a test", "skip the results card and go to the next test"],
         also: ["punctuation-and-numbers", "word-lists", "tape", "pinned-and-recent"],
         open: [{ label: "Open the typing test", href: "/" }, { label: "Open Settings, After a run", href: "/settings/after-a-run/" }],
       },
