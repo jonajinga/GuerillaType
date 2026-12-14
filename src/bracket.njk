@@ -28,7 +28,7 @@
     pages/bracket-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="bracket">
-  {{ you.title("Bracket", "Camps", "/camps/", "bracket-help", "How a bracket works") }}
+  {{ you.title("Bracket", "Camps", "/camps/", "bracket-help", "How a bracket works", "camp-races-brackets-and-relays") }
 
   {{ you.signedOut("A bracket is played between accounts, so the site knows who typed what.") }}
 
@@ -70,5 +70,5 @@
     ["The handicap", "Off unless the person who made the camp turns it on. With it on, the one who beats their own average by more goes through."],
     ["Leaving", "Anyone can leave at any time, and their opponent goes through."],
     ["Private", "Only the people in the camp see the bracket."]
-  ]) }}
+  ], "", "camp-races-brackets-and-relays") }}
 </div>

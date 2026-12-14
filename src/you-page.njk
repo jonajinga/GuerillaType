@@ -23,7 +23,7 @@
     by pages/account-panel.js; the publishing is sync/publish.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="page">
-  {{ you.title("Your public page", "You", "/menu/you/", "page-help", "What your page shows") }}
+  {{ you.title("Your public page", "You", "/menu/you/", "page-help", "What your page shows", "your-public-page") }}
 
   {{ you.signedOut("A public page belongs to an account. It starts on when you sign in, and you can turn it off here.") }}
 
@@ -207,5 +207,5 @@
     ["Never", "A profile name, an email address, or text you typed."],
     ["Labeled", "The numbers from this browser are labeled as recorded here, not verified."],
     ["Off", "Turning the page off deletes it at once."]
-  ], "account-public-what") }}
+  ], "account-public-what", "your-public-page") }}
 </div>

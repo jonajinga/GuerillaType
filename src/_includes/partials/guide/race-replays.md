@@ -16,7 +16,7 @@ Anyone who could have watched the race, and the people who raced it. A race that
 
 ### What others see of you
 
-[Let others replay my races](/settings/privacy/#privacy-live-replay), in Settings under Privacy, starts on. Off, it leaves your cursor out of replays other people watch, and they see your result alone. You always see your own. [Show my codename on others' result cards](/settings/privacy/#privacy-live-names) decides whether your codename and picture show in a replay someone else watches.
+[Let others replay my races](/settings/profile-and-data/#privacy-live-replay), in Settings under Privacy, starts on. Off, it leaves your cursor out of replays other people watch, and they see your result alone. You always see your own. [Show my codename on others' result cards](/settings/profile-and-data/#privacy-live-names) decides whether your codename and picture show in a replay someone else watches.
 
 ### What a replay keeps
 

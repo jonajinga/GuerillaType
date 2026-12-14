@@ -28,7 +28,7 @@
 {% import "partials/you/macros.njk" as you %}
 {% import "partials/apple.njk" as apple %}
 <div class="you-page you-page--wide" data-account-root data-you-page="friends-discover">
-  {{ you.title("Discover", "Friends", "/you/friends/", "discover-help", "How Discover works") }}
+  {{ you.title("Discover", "Friends", "/you/friends/", "discover-help", "How Discover works", "finding-people") }
 
   {{ you.signedOut("Discover needs an account, so the site knows who you are and who you have blocked.") }}
 
@@ -55,5 +55,5 @@
     ["Reading the same book", "People in a camp that is reading a book your camp is reading."],
     ["Never shown", "People you blocked, people who blocked you, your friends, and anyone with a request waiting between you."],
     ["Show me in Discover", "On from the start. Off, nobody sees you here, and you still see suggestions."]
-  ]) }}
+  ], "", "finding-people") }}
 </div>

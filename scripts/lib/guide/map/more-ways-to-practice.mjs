@@ -169,7 +169,7 @@ export default {
       {
         slug: "endless-runs", title: "Endless runs",
         summary: "Sequences you type for as long as you can keep them right: counting runs and sprints, how a sprint ends, the card, your best, and the ghost.",
-        asks: ["endless runs", "type for as long as I can", "count up", "roman numerals", "count in binary", "type the alphabet", "phonetic alphabet", "countries a to z", "periodic table typing", "ghost of my best"],
+        asks: ["endless runs", "type for as long as I can", "count up", "roman numerals", "count in binary", "type the alphabet", "phonetic alphabet", "countries a to z", "periodic table typing", "ghost of my best", "sequences to type again and again"],
         covers: ["mode:count", "mode:primes", "mode:powers", "mode:fibonacci", "mode:roman", "mode:binary", "mode:hex", "mode:alphabet", "mode:phonetic", "mode:rows", "mode:pangram", "mode:periodic", "mode:countries", "page:/practice/?mode=count", "page:/practice/?mode=primes", "page:/practice/?mode=roman", "page:/practice/?mode=alphabet", "page:/practice/?mode=periodic"],
         also: ["endless-rules", "pi-and-the-other-constants", "more-modes", "personal-bests"],
         open: [{ label: "Open Count up", href: "/practice/?mode=count" }, { label: "Open Every mode", href: "/modes/" }],

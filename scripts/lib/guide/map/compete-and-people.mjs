@@ -16,7 +16,7 @@ export default {
       {
         slug: "accounts", title: "Accounts", accounts: true,
         summary: "What an account is, that it is optional and locks nothing, what it adds, the card that offers one, and the age question.",
-        asks: ["do I need an account", "what does an account do", "is an account free", "is an account optional", "why make an account", "how old do I have to be", "13 or older"],
+        asks: ["do I need an account", "what does an account do", "is an account free", "is an account optional", "make an account to use the site", "why make an account", "how old do I have to be", "13 or older"],
         covers: ["page:/you/account/"],
         also: ["signing-in", "your-codename", "sync-between-devices", "signing-out-and-deleting-an-account", "privacy"],
         open: [SIGN_IN],
@@ -76,7 +76,7 @@ export default {
       {
         slug: "notifications", title: "Notifications", accounts: true,
         summary: "How to get a notification on a device when something reaches your inbox, what each switch chooses, and quiet hours.",
-        asks: ["turn on notifications", "stop notifications", "push notifications", "quiet hours", "notifications on iphone", "too many notifications"],
+        asks: ["phone tell me when a friend sends a duel", "turn on notifications", "stop notifications", "push notifications", "quiet hours", "notifications on iphone", "too many notifications"],
         covers: ["setting:push-on", "setting:push-duels", "setting:push-replies", "setting:push-asks", "setting:push-social", "setting:push-board", "setting:push-boards", "setting:push-quiet", "setting:push-quiet-from", "setting:push-quiet-to"],
         also: ["the-inbox", "duels", "friends", "settings"],
         open: [{ label: "Open the inbox", href: "/you/inbox/" }, { label: "Open Settings, Account", href: "/settings/account/" }],
@@ -124,7 +124,7 @@ export default {
       {
         slug: "how-ranking-works", title: "How ranking works", accounts: true,
         summary: "How the server checks a run, what counts, the switch that sends your runs, the windows, and how to take your entries off.",
-        asks: ["how are runs verified", "is my speed checked", "95 percent accuracy", "stop posting my runs", "remove my entries", "when do boards reset", "how are quotes ranked"],
+        asks: ["how the server checks a ranked score", "how are runs verified", "is my speed checked", "95 percent accuracy", "stop posting my runs", "remove my entries", "when do boards reset", "how are quotes ranked"],
         also: ["ranked-runs", "leaderboards", "rating", "time-typed-and-skill", "a-run-to-beat"],
         open: [LB, SIGN_IN],
       },
@@ -277,7 +277,7 @@ export default {
       {
         slug: "a-run-to-beat", title: "A run to beat", accounts: true,
         summary: "How to watch a run's replay, race it as a second cursor, type a shared run, and tell its owner.",
-        asks: ["watch a replay", "race the person above me", "ghost cursor", "race a shared result", "type this test", "tell them my speed"],
+        asks: ["racing a run from the board post my result", "watch a replay", "race the person above me", "ghost cursor", "race a shared result", "type this test", "tell them my speed"],
         also: ["leaderboards", "sharing-a-run", "duels", "how-ranking-works", "the-inbox"],
         open: [LB],
       },

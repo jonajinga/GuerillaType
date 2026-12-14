@@ -10,7 +10,7 @@ A saved quote that has a board of its own has Duel on its results card too. A du
 
 ### The list of open duels
 
-Under **Open duels** on Duels, the list shows the ones you can take, newest first, each with its maker and the speed to beat. **All** shows every one. **Near me** shows the ones within a fifth of your recent average, or within 10 wpm when that is wider. **Friends** shows those made by your friends. A pop-up chooses the test, and **Any test** shows all. Once you have typed yours, it is on the list unless you turn off [List my open duels](/settings/privacy/#privacy-open-listed) in Settings, under Privacy, or take that duel off the list on its page, with **On the list of open duels**. Its link and QR code work either way.
+Under **Open duels** on Duels, the list shows the ones you can take, newest first, each with its maker and the speed to beat. **All** shows every one. **Near me** shows the ones within a fifth of your recent average, or within 10 wpm when that is wider. **Friends** shows those made by your friends. A pop-up chooses the test, and **Any test** shows all. Once you have typed yours, it is on the list unless you turn off [List my open duels](/settings/profile-and-data/#privacy-open-listed) in Settings, under Privacy, or take that duel off the list on its page, with **On the list of open duels**. Its link and QR code work either way.
 
 ### Your own open duels
 
@@ -22,7 +22,7 @@ A duel's link opens on its text. Above it you see who made the duel, their speed
 
 ### Rematch
 
-Rematch on that notice asks them for a new duel, friends or not; they can turn that off with [Rematches from people I dueled](/settings/privacy/#privacy-rematch-any), in Settings under Privacy. On, someone who took your open duel, or whose open duel you took, can ask you for a rematch. Off, only friends can ask.
+Rematch on that notice asks them for a new duel, friends or not; they can turn that off with [Rematches from people I dueled](/settings/profile-and-data/#privacy-rematch-any), in Settings under Privacy. On, someone who took your open duel, or whose open duel you took, can ask you for a rematch. Off, only friends can ask.
 
 ### Report a duel
 

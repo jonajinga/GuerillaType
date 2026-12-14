@@ -1,6 +1,6 @@
 <h2 id="who-it-is-for">Who it is for</h2>
 
-GuerillaType is for anyone who types and wants to type better. You do not have to say who you are or what you are working toward.
+GuerillaType is for anyone who types and wants to type better. You do not have to say who you are or what you are working toward. [What is GuerillaType?](/about/) shows each main place on the site, with a picture of each.
 
 ### Where each kind of typist begins
 

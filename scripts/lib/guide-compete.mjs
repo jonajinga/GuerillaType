@@ -13,7 +13,7 @@
                               (what the old single part was)
      competeOnlyWithAccounts(slug)
                               true when src/guide.md includes that part
-                              inside the accounts-only block
+                              once, inside its own accounts condition
 
    Paths are from the top of the repository. */
 import { readFileSync } from "node:fs";
@@ -30,8 +30,12 @@ export const competePart = (slug) => read(file(slug));
 export const competeParts = (...slugs) => slugs.map(competePart).join("\n");
 export const competeGuide = () => competeParts(...COMPETE_SLUGS);
 export const competeOnlyWithAccounts = (slug) => {
+  /* Since W9 each accounts-only article is wrapped on its own line of
+     src/guide.md (scripts/guide-all-page.mjs), so the part is only in
+     the build with accounts when its include sits inside its own
+     condition, and nowhere else on the page. */
   const guide = read("src/guide.md");
-  const from = guide.indexOf('{% if site.accounts.enabled %}{% include "partials/guide/accounts.md" %}');
-  const to = guide.indexOf('{% endif %}{% include "partials/guide/stats.md" %}');
-  return from >= 0 && to > from && guide.slice(from, to).includes(`{% include "partials/guide/${slug}.md" %}`);
+  const inc = `{% include "partials/guide/${slug}.md" %}`;
+  const wrapped = `{% if site.accounts.enabled %}${inc}\n{% endif %}`;
+  return guide.includes(wrapped) && guide.split(inc).length === 2;
 };

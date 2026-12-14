@@ -26,7 +26,7 @@
 {% import "partials/you/macros.njk" as you %}
 {% import "partials/you/work-sheet.njk" as work %}
 <div class="you-page" data-account-root data-you-page="families-family">
-  {{ you.itemTitle("A family", "family-help", "How a family works") }}
+  {{ you.itemTitle("A family", "family-help", "How a family works", "families") }
 
   {{ you.signedOut("Only the person who made a family sees it.") }}
 
@@ -93,5 +93,5 @@
     ["What you see", "Each member's minutes typed this week (since Monday), speed and accuracy over the last 30 runs, and whether they met the goal. A member's browser sends these when Practice opens and after a run."],
     ["Work", "One piece at a time, as a teacher sets for a class. A lesson stage is done when every lesson in it is passed; a test, Training or adaptive practice when the member has typed it once since you set it."],
     ["Closing", "Close the family deletes it and every member's numbers for good."]
-  ]) }}
+  ], "", "families") }}
 </div>

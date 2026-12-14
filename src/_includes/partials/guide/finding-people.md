@@ -22,7 +22,7 @@ People you blocked, people who blocked you, your friends, and anyone with a requ
 
 ### Be left out of Discover
 
-[Show me in Discover](/settings/privacy/#privacy-discover) is on from the start. It has a switch at the foot of Discover and one in Settings, under Privacy. On, other signed-in people can find you in Discover, with your codename, picture and rank, and the reason you are suggested. Off, nobody is suggested yours there. You still see who is suggested to you.
+[Show me in Discover](/settings/profile-and-data/#privacy-discover) is on from the start. It has a switch at the foot of Discover and one in Settings, under Privacy. On, other signed-in people can find you in Discover, with your codename, picture and rank, and the reason you are suggested. Off, nobody is suggested yours there. You still see who is suggested to you.
 
 ### Other places to find people
 
