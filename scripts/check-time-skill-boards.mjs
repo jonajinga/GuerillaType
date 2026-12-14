@@ -174,7 +174,13 @@ if (!built) {
        "How time typed is measured", about time in Stats) is neither. */
     const seen = (h) => h.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ");
     const hrefs = (h) => (h.match(/href=["']?[^"' >]*time-typed[^"' >]*/g) || []).join(" ");
-    chk(!/Time typed/.test(seen(guide + privacy + changes)) && !hrefs(guide + privacy + changes), "neither the guide, the privacy page nor What's new says a word of Time typed");
+    /* Stats names its own figure Time typed in both builds, and the
+       guide's Stats articles name it as Stats does (W7). The board is
+       what this build must not mention: the guide may not name a Time
+       typed board, its article, or its address; the privacy page and
+       What's new may not say the words at all. */
+    const boardWords = /Time typed (board|leaderboard|and skill)|boards? (of|for) Time typed/i;
+    chk(!/Time typed/.test(seen(privacy + changes)) && !boardWords.test(seen(guide)) && !hrefs(guide + privacy + changes), "neither the guide, the privacy page nor What's new says a word of the Time typed board");
   } else {
     const html = site("leaderboards/index.html");
     chk(/id=lb-kind|id="lb-kind"/.test(html) && /name: "Skill"/.test(readFileSync(join(ROOT, "src/assets/js/lb/picker.js"), "utf8")) && /name: "Time typed"/.test(readFileSync(join(ROOT, "src/assets/js/lb/picker.js"), "utf8")), "the page's first choice has Skill and Time typed (release 202; the hub's group is gone)");
