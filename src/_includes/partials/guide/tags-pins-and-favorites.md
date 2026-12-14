@@ -26,7 +26,7 @@ On the stats page, History's **By tag** table puts the runs that match the filte
 
 A pin keeps a setup. The pin button in the test bar opens **Pinned and recent**, where **Pin this setup** keeps what you are typing. [Pinned and recent setups](/guide/pinned-and-recent/) tells the rest. A game's start screen pins the game with its mode, a list's Filters pin the list as you filtered and sorted it, and a pin you press again unpins. [Your pins](/you/pinned/) lists them all.
 
-<h3 id="presets">Presets</h3>
+<h3 id="named-presets">Presets</h3>
 
 A preset keeps all your settings under a name, so you can put them back with one press. It holds how the site looks and sounds and how a test goes. It is a copy of your settings as they were when you saved it, and it does not change when you change your settings later.
 

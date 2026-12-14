@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 527: Six checks on main (2026-12-14)
+
+Six checks failed on main after releases 519 to 524. One was the page, one was code that no visitor saw, and four were checks that the approved releases had outrun.
+
+- overlay-panels (the page): the guide's new Presets heading (release 518) took the id `presets`, which Settings' Presets group already had, so with Settings open over the guide one page held the id twice. The guide's side was renamed, as on November 14, 2026, since Settings' ids are its controls' addresses: the heading is `named-presets`, and the link to it from Pinned and recent and the group's information button (util/settings-copy.js) follow. The heading was a day old and not in the anchors list, so it needs no alias.
+- speed-units: `zenValueText` in engine/zen-bests.js had a default that wrote a whole wpm (`Math.round(w)} wpm`), which the gate forbids. Every caller passes the page's speed text, so the default is gone; importing util/speed-unit.js instead would have made a cycle through profiles.js.
+- quick-menu: at 320 px the test's sheet has five rows now, Tags and Save results having joined in release 517. The check counted two or three; it now names the five in order.
+- share-copy: /compare/ quotes another site's "emailed sign-in link", which the accounts-off rule read as this site speaking of accounts. Other sites' cells on the compare pages are left out of that rule; GuerillaType's own cells and the rest of each page are still read. The built page omits `</td>`, so a cell ends at the next table tag.
+- support-copy: /about/ is a page again since release 521, and its redirect went with it. The check now asks that /about/ be built and not redirected, where it asked that it be gone.
+- workbench: Reset's list of what it keeps now goes on past "keyboard" with your tags (release 517). The check asked for the list to end there; it now asks that the list hold the keyboard.
+
 ## Release 526: A smoother cursor glide (2026-12-14)
 
 - Smooth cursor motion follows a critically damped curve: each key starts the slide from where the cursor is drawn and at the speed it was moving, so fast typing no longer makes it lurch (owner, December 14: "a jerking type motion").

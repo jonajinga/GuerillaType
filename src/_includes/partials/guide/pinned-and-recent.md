@@ -39,4 +39,4 @@ Under Pinned, **Recent** lists the last 5 things you started, newest first. A lo
 
 ### Presets from before
 
-The lettered presets you saved in Settings before December 2026 are pins now: one opens its test and puts back the settings it saved. Named presets, kept in Settings, are told under [Presets](/guide/tags-pins-and-favorites/#presets).
+The lettered presets you saved in Settings before December 2026 are pins now: one opens its test and puts back the settings it saved. Named presets, kept in Settings, are told under [Presets](/guide/tags-pins-and-favorites/#named-presets).
