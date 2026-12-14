@@ -1,7 +1,7 @@
 ---
-release: 524
+release: 526
 date: 2026-12-14
-order: 552
+order: 554
 title: "The guide's pages on your data and help"
 labels: [help, profiles]
 ---
