@@ -26,9 +26,11 @@ Placeholder number (order 550); the coordinator renumbers. The owner, December 1
 - The results card: "New zen best" (or "New zen bests") where a test says "New personal best", and each one set, "Longest zen run: 42 minutes". Stats: a group "Your zen bests" at the end of Personal bests, one card for each, with "See this run" to /stats/?run=<id>. The guide's Zen article has "What zen keeps"; the line about other devices is in the build with accounts alone. The site map's line names them.
 - Gate: scripts/check-zen-bests.mjs (npm run zen-bests, both builds).
 
-## Release 519: A slower cursor glide by default (2026-12-14)
+## Release 519: A slower cursor glide, and your rank beside XP (2026-12-14)
 
 The owner, December 14, 2026: "make the default glide speed slow for everyone". Cursor glide speed defaults to Slow (180 ms) where it was Medium (120 ms): settings-meta.js, settings-page.js, settings-boot.js and practice-boot.js. A speed a person chose is kept. The guide's Smooth cursor motion line says so. check-settings-effects expects 180 ms by default, tries Fast and Medium, and the profiles round picks Fast. check-stats-numbers reads History's own table, not 517's By tag table above it.
+
+XP in Earned (the owner, December 14, 2026, with a screenshot of "XP 9,091, down 318" as a plain row): a run that did not raise XP drew a plain detail row. fx/tallies.js xpStillHtml draws it as the XP tally, with the rank's insignia, the total and the change on the right ("−318" or "No change"); a run with no total yet (Soon, Not worked out, No change) shows that word in the total's place. The row keeps id results-xp-said and its tooltip.
 
 ## Release 518: Presets of all your settings (2026-12-14)
 

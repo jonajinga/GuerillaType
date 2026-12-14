@@ -480,7 +480,7 @@ import { doneIds as missionsDone, freshIds, missionSnap, moves as missionMoves, 
 import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, bankStamp, REWARDS } from "../engine/depot.js";
 import { openDrop } from "../fx/supply-drop.js";
 import { updateEarned, coinMark, playCoinLine } from "../fx/coin-line.js";
-import { talliesHtml, rollWhenShown } from "../fx/tallies.js";
+import { talliesHtml, xpStillHtml, rollWhenShown } from "../fx/tallies.js";
 import { runLines, runRibbons } from "../engine/achievement-tiers.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
@@ -7089,7 +7089,16 @@ function renderResults(r) {
      above; any other outcome is one row, a short figure with the words
      in its tooltip, so XP is said once and only here. */
   const xpFigure = earnedOk && !xpUp && xpEarnedFigure ? xpEarnedFigure(xpMeta) : null;
-  const xpRow = xpFigure ? detailRow("XP", figureHtml(xpFigure.value, xpFigure.tip), `id="results-xp-said"`) : "";
+  /* Drawn as the XP tally is, with the rank's insignia (the owner,
+     December 14, 2026), the change on the right. */
+  const xpSettled = xpFigure && !xpMeta.skipped && !xpMeta.pending && !xpMeta.provisional && Number.isFinite(Number(xpMeta.xp));
+  const xpRow = xpFigure ? xpStillHtml({
+    xp: xpSettled ? Number(xpMeta.xp) : 0,
+    change: xpSettled ? (xpMeta.change == null ? null : Number(xpMeta.change)) : null,
+    label: xpSettled ? null : xpFigure.value,
+    tip: xpFigure.tip,
+    bar: xpSettled && xpMeta.level >= 1 && Number.isFinite(Number(xpMeta.wpm)) ? { from: levelPercent(xpMeta.level, xpMeta.wpm), to: levelPercent(xpMeta.level, xpMeta.wpm) } : null,
+  }) : "";
   const sectionRows = {
     coaching: coachItems.length ? [`<div class="results__row results__row--wide"><div class="results__row-body">${coachingHtml(coachItems)}</div></div>`] : [],
     earned: [tallies, xpRow],
