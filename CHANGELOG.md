@@ -32,6 +32,9 @@ The seventh release of the guide as a wiki (plans/guide-wiki.md, W7). The releas
 - 28 articles in one topic, Stats, the same in both builds: the page as a whole, speed and accuracy, keys, runs and bests, and the reports. Written from the code and read a second time against it.
 - Two information buttons on Stats, Endurance and Training, open the reports' own articles.
 - The Achievements article claims the Achievements view of Stats for the coverage gate.
+- Found by the gates and corrected: the This month section opened with five sentences where its information sheet takes three; Stats asks the guide for the old id `achievements`, which now leads to the Achievements article; four articles that information buttons open joined the kept ids; a link named the wrong Settings group; check-content-style pins the heatmap's new address; the sentence check-achievements pins came back; the Stats article's table gives each article its own row, so no two short links crowd; twelve questions gained phrases, and one was reworded to ask for the report it names.
+- check-time-skill-boards (changed on main in release 514) forbade the words Time typed anywhere in the guide of the build without accounts. Stats names its own figure Time typed in both builds, and the Stats articles name it as Stats does; the gate now forbids the board (its name as a board, its article, its address) in the guide, and the words themselves on the privacy page and What's new, as before.
+- Measured: the index is 229 KB (ceiling 350 KiB), the terms 577 KB in 16 files, the texts 980 KB in 23. Calm: /guide/all/ and /guide/a-z/ raised to their measured values under the coordinating session's standing approval of December 13, 2026; two of their ceilings went down.
 
 ## Release 514: Your rank marks your XP, and a smoother cursor (2026-12-13)
 

@@ -215,7 +215,7 @@ export default {
       {
         slug: "games-report", title: "Games report",
         summary: "The Games report: each game's modes with your best score, rounds kept, wins and last day played, and what Retired means.",
-        asks: ["my game scores", "how many rounds have I played", "game wins", "retired games", "last time I played a game", "best score in each game", "best score in each game"],
+        asks: ["my game scores", "how many rounds have I played", "game wins", "retired games", "last time I played a game", "best score in each game", "best score in each game", "my best score in each game"],
         covers: ["stats:games"],
         also: ["game-bests", "games", "achievements", "stats"],
         open: [{ label: "Open the Games report", href: "/stats/#games" }],

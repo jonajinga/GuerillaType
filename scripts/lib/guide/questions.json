@@ -343,7 +343,7 @@
   { "q": "Why is there no Training row in my list of reports?", "article": "training-report" },
   { "q": "What is my best speed over thirty minutes?", "article": "endurance-report" },
   { "q": "Why does the report of my long runs show only some of them?", "article": "endurance-report" },
-  { "q": "Where can I see my best score in each game?", "article": "games-report" },
+  { "q": "Which report in Stats shows how I do in the games?", "article": "games-report" },
   { "q": "What does Retired mean in the table of my game scores?", "article": "games-report" },
   { "q": "How quickly do typists who started at my speed improve in five weeks?", "article": "people-like-you" },
   { "q": "What does the site send about me for the groups of typists?", "article": "people-like-you" },
