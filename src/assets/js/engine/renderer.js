@@ -1,5 +1,7 @@
 import { motionAllowed, onMotionChange } from "../util/motion.js";
 import { fitCursor } from "./cursor-fit.js";
+/* How long the cursor glides from letter to letter, by Cursor glide speed. */
+const GLIDE_MS = { fast: 80, medium: 120, slow: 180 };
 import { dirOfText, wordDir } from "./text-direction.js";
 import { WordEffects, wordEffectOf, wordEffectOnOf } from "./word-effects.js";
 
@@ -1222,7 +1224,46 @@ export class Renderer {
   }
   removeExtra(extraEl) { if (extraEl && extraEl.parentNode) extraEl.parentNode.removeChild(extraEl); }
 
+  /* The cursor's glide (Smooth cursor motion). The cursor is placed with
+     left and top, as before, and then slid from where it was with a
+     transform animation, which the browser runs off the main thread: a
+     key's own work no longer holds a frame back, which a transition of
+     left and top did at every letter (the owner, December 14, 2026:
+     "Drops at each letter"). An even, linear glide, so the cursor never
+     bursts and stalls; a glide still in flight is carried into the next. */
   moveCaretTo(i) {
+    const c = this.caret;
+    const x0 = c ? parseFloat(c.style.left) : NaN, y0 = c ? parseFloat(c.style.top) : NaN;
+    const out = this._moveCaretTo(i);
+    this._glide(x0, y0);
+    return out;
+  }
+
+  _glide(x0, y0) {
+    const c = this.caret;
+    if (!c || typeof c.animate !== "function") return;
+    const ms = GLIDE_MS[document.documentElement.getAttribute("data-caret-smooth")] || 0;
+    const x1 = parseFloat(c.style.left), y1 = parseFloat(c.style.top);
+    const g = this._glideNow;
+    if (!ms || this._quietMove || !motionAllowed() || !Number.isFinite(x0 + y0 + x1 + y1)) {
+      if (g) { g.a.cancel(); this._glideNow = null; }
+      return;
+    }
+    let dx = x0 - x1, dy = y0 - y1;
+    if (g) {
+      const left = 1 - Math.min(1, (performance.now() - g.t) / g.ms);
+      dx += g.dx * left; dy += g.dy * left;
+      g.a.cancel();
+      this._glideNow = null;
+    }
+    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+    const a = c.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "translate(0,0)" }], { duration: ms, easing: "linear" });
+    const now = { a, dx, dy, ms, t: performance.now() };
+    this._glideNow = now;
+    a.onfinish = () => { if (this._glideNow === now) this._glideNow = null; };
+  }
+
+  _moveCaretTo(i) {
     const prev = this.cursor;
     this.cursor = i;
     const cont = this.container;

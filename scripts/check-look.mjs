@@ -176,7 +176,14 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   await openPractice();
   chk(await page.evaluate(() => !!document.querySelector(".tt-caret--outline")), "caret shape class follows settings.caret");
   chk((await css(".tt-caret", "border-top-width")) === "2px", "outline caret draws a border");
-  chk(/180ms/.test(await css(".tt-caret", "transition-duration")) || /0.18s/.test(await css(".tt-caret", "transition-duration")), "slow glide sets the transition", await css(".tt-caret", "transition-duration"));
+  /* The glide is a transform animation on each move (renderer.js, _glide),
+     no longer a transition of left and top. */
+  const glideMs = async () => {
+    await page.keyboard.type(await page.evaluate(() => window.__tt.target[0]));
+    return page.evaluate(() => document.querySelector(".tt-caret").getAnimations().map((a) => a.effect.getTiming().duration));
+  };
+  const slow = await glideMs();
+  chk(slow.length === 1 && slow[0] === 180, "slow glide slides the cursor for 180 ms", JSON.stringify(slow));
   /* A phone width must not flatten the shapes: a bare .tt-caret rule
      in the phone media query once turned every shape into a 2px bar. */
   await page.setViewportSize({ width: 390, height: 800 });
@@ -191,9 +198,8 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   await setPrefs({}, { caret: "outline" });
   await openPractice();
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const reduced = await css(".tt-caret", "transition-duration");
-  // base.css cuts every transition to .01ms under reduced motion.
-  chk(reduced.split(",").every((d) => parseFloat(d) * (/ms$/.test(d.trim()) ? 0.001 : 1) <= 0.0001), "reduced motion turns the glide off", reduced);
+  const reduced = await glideMs();
+  chk(reduced.length === 0, "reduced motion turns the glide off", JSON.stringify(reduced));
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await setPrefs({}, { smoothCaret: false });
   await openPractice();

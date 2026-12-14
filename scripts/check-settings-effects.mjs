@@ -768,20 +768,29 @@ await category("Look", async () => {
       return list;
     } });
   }
-  const glide = () => page.evaluate(() => getComputedStyle(document.querySelector("#tt-text .tt-caret")).transitionDuration);
+  /* The glide is a transform animation on each move (renderer.js, _glide):
+     type one letter and read how long the cursor slides, in ms, or "none". */
+  const glide = async () => {
+    await page.keyboard.type(await page.evaluate(() => window.__tt.target[0]));
+    const d = await page.evaluate(() => document.querySelector("#tt-text .tt-caret").getAnimations().map((a) => a.effect.getTiming().duration));
+    return d.length ? String(d[0]) : "none";
+  };
   {
     await openSettings(); await settle();
     await openPractice();
-    chk((await glide()).startsWith("0.07s"), "Smooth cursor motion (on by default): the cursor glides", await glide());
+    const g = await glide();
+    chk(g === "120", "Smooth cursor motion (on by default): the cursor glides", g);
   }
   await setting("Smooth cursor motion, off", "set-smooth-caret", { click: true }, { path: "s.smoothCaret", value: false, def: [true, undefined], effect: async () => {
     await openPractice();
-    return [(await glide()) === "0s" && await attr("html", "data-caret-smooth") === null, "the cursor jumps", await glide()];
+    const g = await glide();
+    return [g === "none" && await attr("html", "data-caret-smooth") === null, "the cursor jumps", g];
   } });
-  for (const [pick, d] of [["fast", "0.04s"], ["slow", "0.12s"]]) {
+  for (const [pick, d] of [["fast", "80"], ["slow", "180"]]) {
     await setting(`Cursor glide speed, ${pick}`, "pref-caretSmoothSpeed", { pick }, { path: "p.caretSmoothSpeed", value: pick, def: ["medium", undefined], effect: async () => {
       await openPractice();
-      return [(await glide()).startsWith(d), `the glide takes ${d}`, await glide()];
+      const g = await glide();
+      return [g === d, `the glide takes ${d} ms`, g];
     } });
   }
 });
