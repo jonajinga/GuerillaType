@@ -8,6 +8,20 @@ On a results card, open **More about this run**, and under **This run** press a 
 
 **Result tags**, in [Settings, After a run](/settings/after-a-run/), chooses which tags are offered, up to 16 of them.
 
+<h3 id="tags-before-a-test">Tags before a test</h3>
+
+You can choose tags before you type, too. In the test bar, open **Options**, then **Tags**, and turn on the tags you want. They go on every run you finish until you turn them off, so a week on a new keyboard needs one press, not one on every card. While any are on, a quiet line above the text names them, with **Change tags** to open the list again. **Turn all off** clears them. A run can carry up to 8.
+
+### Your own tags
+
+Under the list, write a tag of your own, up to 16 characters, and press **Add**: it is kept, and it is on. You can keep up to 16 of your own. The x beside one removes it from the list; runs that carry it keep it. [Settings, After a run](/settings/after-a-run/#own-tag-new) has the same list.
+
+Your tags are yours alone. They are kept in your profile on this device{% if site.accounts.enabled %}, and when you are signed in they go to your other devices with the rest of your settings{% endif %}. Nobody else ever sees them.
+
+### Compare runs by tag
+
+On the stats page, History's **By tag** table puts the runs that match the filter side by side for each tag: how many runs, the average and best speed, and the average accuracy, with the runs that have no tag on the last row. A run with two tags counts under each. The **Tag** filter shows only the runs with one tag.
+
 ### Pins
 
 A pin keeps a setup. The pin button in the test bar opens **Pinned and recent**, where **Pin this setup** keeps what you are typing. [Pinned and recent setups](/guide/pinned-and-recent/) tells the rest. A game's start screen pins the game with its mode, a list's Filters pin the list as you filtered and sorted it, and a pin you press again unpins. [Your pins](/you/pinned/) lists them all.

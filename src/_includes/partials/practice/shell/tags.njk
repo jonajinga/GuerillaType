@@ -1,0 +1,35 @@
+  {# Tags before a test (the owner, December 13, 2026): the tags that go
+     on every run you finish until you turn them off, and a field to
+     write one of your own, up to 16 characters. Only you see them: they
+     stay in your profile, and sync with your account when you are signed
+     in. Opened from Tags in Options and from Change tags above the test;
+     pages/practice-tags.js fills the rows from the tags offered in
+     Settings, After a run, and your own, and saves each change. The
+     shared dialog's classes draw it, as Test rules and Modifiers. #}
+  <dialog class="dialog rules-dialog tags-dialog" id="tt-tags-dialog" aria-labelledby="tt-tags-title" aria-describedby="tt-tags-about">
+    <div class="dialog__head rules-dialog__top">
+      <h2 class="dialog__title rules-dialog__title" id="tt-tags-title">Tags</h2>
+      <button type="button" class="dialog__close rules-dialog__close" id="tt-tags-close" aria-label="Close">{% inlineSvg "x" %}</button>
+    </div>
+    <form class="dialog__body rules-dialog__body glist" id="tt-tags-form" method="dialog" novalidate>
+      <p class="tags-dialog__about" id="tt-tags-about">The tags you turn on go on every run you finish until you turn them off. Only you see them.</p>
+      <div class="glist__group">
+        <div class="glist__rows tags-dialog__rows" id="tt-tags-rows" role="group" aria-label="Tags for your runs"></div>
+      </div>
+      <div class="glist__group">
+        <div class="glist__rows">
+          <div class="glist__row tags-dialog__add">
+            <label class="glist__label" for="tt-tags-new">Your own tag</label>
+            <input type="text" id="tt-tags-new" class="tags-dialog__input" maxlength="16" autocomplete="off" spellcheck="false" enterkeyhint="done" data-form-type="other" data-1p-ignore="" data-lpignore="true" data-bwignore="true">
+            <button type="button" class="btn btn--small" id="tt-tags-add">Add</button>
+          </div>
+        </div>
+      </div>
+      <p class="tags-dialog__status" id="tt-tags-status" role="status"></p>
+      <div class="glist__group">
+        <div class="glist__rows">
+          <button type="button" class="glist__row" id="tt-tags-none"><span class="glist__label">Turn all off</span></button>
+        </div>
+      </div>
+    </form>
+  </dialog>

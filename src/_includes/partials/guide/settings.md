@@ -185,7 +185,9 @@ What happens when a run ends: what the results card shows, whether the next run 
 
 **Fireworks on a new best** sets off a few seconds of fireworks over the page whenever a test, an endurance length, a mode or a game sets a new personal best. {% if site.accounts.enabled %}They go off too when a ranked run takes first place on its board. {% endif %}They never come while you type or when your device asks for less motion, and they are on until you turn them off.
 
-**Auto-advance** skips the results card and goes straight into the next run, with one switch for each kind of practice, all off at first: a time test starts again with new text of the same length and language, and a library book goes to its next page and on into the next chapter. **Result tags**, chosen here too, are described under Tags, pins and favorites, above.
+**Save results**, on at first, keeps each run you finish. Turned off, a run shows its card and is then forgotten, and a line above the test says so; see [Saving results](/guide/the-results-card/#saving-results).
+
+**Auto-advance** skips the results card and goes straight into the next run, with one switch for each kind of practice, all off at first: a time test starts again with new text of the same length and language, and a library book goes to its next page and on into the next chapter. **Result tags**, chosen here too, with your own tags under them, are described under Tags, pins and favorites, above.
 
 **Daily goal** is off until you choose one: minutes of typing, words typed (five characters to a word, as in a speed) or runs finished, each day. With one set, a quiet line under the test, on the results card and on Stats says how far today has come, such as "Daily goal: 6 of 10 minutes today." Everything you type counts: tests, lessons, drills, challenges, books, stories, speeches, Wikipedia, your texts, and the rounds of the games. A run that fails a rule is not saved and does not count. The day starts at midnight by your device's clock. There is no streak to keep and nothing is said about a day you miss.
 
