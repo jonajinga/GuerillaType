@@ -253,7 +253,7 @@ try {
   await page.waitForSelector("#presets", { state: "attached", timeout: 10000 });
   const line = await page.evaluate(() => {
     const g = document.getElementById("presets");
-    const rows = [...g.querySelectorAll("a.glist__row")];
+    const rows = [...g.querySelectorAll("a[href]")];
     return { rows: rows.length, href: (g.querySelector("a#presets-pinned") || { getAttribute: () => null }).getAttribute("href"), old: !!document.querySelector("#preset-slot, #preset-save, #preset-list") };
   });
   chk(line.rows === 1 && line.href === "/you/pinned/" && !line.old, "Settings' Presets group has one line to the lettered presets, under You, then Pinned, and none of their old controls", JSON.stringify(line));

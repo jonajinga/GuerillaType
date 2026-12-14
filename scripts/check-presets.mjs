@@ -85,7 +85,7 @@ await page.goto(B + "/", { waitUntil: "load" });
 await setPrefs({ themePreset: "dracula", soundTheme: "typewriter", runTags: ["tired"], ownTags: ["~Left hand"], saveResults: false }, { punctuation: true, caret: "block" });
 await open();
 const note = await page.textContent("#setting-presets-note");
-chk(/does not change when you change your settings later/.test(note), "a plain note says a preset does not change when the settings change later", note);
+chk(/A preset does not change when your settings change later\./.test(note), "a plain note says a preset does not change when the settings change later", note);
 await page.fill("#setting-preset-name", "Night drills");
 await page.click("#setting-preset-save");
 chk(/Night drills is saved: 1 of 8\./.test(await say()), "Save these settings keeps it, and says so", await say());
