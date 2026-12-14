@@ -93,7 +93,7 @@ const read = () => p.evaluate(() => {
      types far faster than a person, so a raw rect trails by hundreds
      of pixels. Same treatment as check-caret-proportional.mjs;
      transitions only, the infinite blink throws on finish(). */
-  if (caret.getAnimations) caret.getAnimations().forEach((a) => { if ("transitionProperty" in a) a.finish(); });
+  if (caret.getAnimations) caret.getAnimations().forEach((a) => { const t = a.effect && a.effect.getTiming(); if ("transitionProperty" in a || (t && t.iterations !== Infinity)) a.finish(); });
   const t = cs[n].getBoundingClientRect(), c = caret.getBoundingClientRect();
   return { n, dx: c.left - t.left, dy: c.top - t.top, w: t.width, h: t.height,
            next: cs[n].classList.contains("tt-char--space") ? " " : cs[n].textContent };

@@ -27,6 +27,8 @@ A text that has no modes to choose, such as a lesson, a drill, a book or a text 
 | **Modifiers** | Twists on the words or the view. Shows the count on, or None. See [Modifiers](/guide/test-modifiers/). |
 | **Auto-advance** | Skips the results card and starts the next run, for this kind of test. |
 | **Tape** | Shows the words as one scrolling line. See [Tape](/guide/tape/). |
+| **Tags** | The tags that go on every run you finish until you turn them off. Shows the tags on, or None. See [Tags before a test](/guide/tags-pins-and-favorites/#tags-before-a-test). |
+| **Save results** | On at first. Off, the runs you finish here and the rounds of the games are not saved or counted.{% if site.accounts.enabled %} Ranked runs, duels and races always count.{% endif %} See [Saving results](/guide/the-results-card/#saving-results). |
 | **Pinned and recent** | On a phone, a row that opens the pinned and recent setups. See [Pinned and recent setups](/guide/pinned-and-recent/). |
 
 A row that has no use for the test you chose is not shown. A quote, for example, has no word list.

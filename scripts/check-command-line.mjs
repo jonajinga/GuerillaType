@@ -134,7 +134,7 @@ console.log("\nA. one source");
   chk(/export const DEFAULTS/.test(meta) && /export const KEYWORDS/.test(meta) && /from "\.\.\/util\/settings-meta\.js"/.test(read("src/assets/js/pages/settings-page.js")) && /settings-meta\.js/.test(read("eleventy.config.js")),
     "the defaults and search words are one table, util/settings-meta.js, which the Settings page and the index both read");
   chk(idx.rows.find((r) => r.id === "set-layout").keywords.includes("dvorak") && idx.rows.find((r) => r.id === "pref-autoScroll").dflt === true, "the index carries them (set-layout's words, Auto-scroll's default)");
-  chk(JSON.stringify(idx.modeBar.durations) === "[15,30,60,120]" && JSON.stringify(idx.modeBar.words) === "[10,25,50,100]" && idx.modeBar.limits.duration[1] === 3600 && idx.modeBar.extras.tape === "tape",
+  chk(JSON.stringify(idx.modeBar.durations) === "[15,30,60,120]" && JSON.stringify(idx.modeBar.words) === "[10,25,50,100]" && idx.modeBar.limits.duration[1] === null && idx.modeBar.extras.tape === "tape",
     "the tests are the mode bar's, with its custom limits, punctuation, numbers and tape", JSON.stringify(idx.modeBar));
   const src = read("src/assets/js/command-line.js");
   const hand = [...themes.map((t) => t.name).filter((n) => n.length > 4 && !/^(Light|Dark)$/.test(n)), "Dvorak", "Colemak", "JetBrains", "English 1k", "Typewriter"].filter((n) => src.includes(`"${n}`) || src.includes(`'${n}`));

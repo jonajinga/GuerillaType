@@ -50,7 +50,14 @@
             <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if n == 30 else 'false' }}" tabindex="{{ '0' if n == 30 else '-1' }}" data-duration="{{ n }}">{{ n }}</button>
             {% endfor %}
           </div>
-          <input type="text" class="mode-bar__custom" data-custom="duration" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Custom" aria-label="Custom length, in seconds, from 5 to 3,600" data-min="5" data-max="3600">
+          {#- Release 516 (the owner, December 13 and 14, 2026): a time takes
+              hours and minutes as well as seconds, with no upper limit,
+              and 0 starts zen. The line
+              under the field says so while it has focus, and says what
+              went wrong for a value that cannot be read
+              (engine/custom-length.js). -#}
+          <input type="text" class="mode-bar__custom" data-custom="duration" inputmode="text" autocapitalize="off" spellcheck="false" maxlength="14" autocomplete="off" placeholder="Custom" aria-label="Custom length, 5 seconds or more" aria-describedby="tt-custom-line-duration" data-min="5">
+          <p class="mode-bar__custom-line" id="tt-custom-line-duration" data-for-custom="duration" hidden></p>
         </div>
 
         <div class="mode-bar__cluster" data-for="words">
@@ -60,7 +67,8 @@
             <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if n == 25 else 'false' }}" tabindex="{{ '0' if n == 25 else '-1' }}" data-words="{{ n }}">{{ n }}</button>
             {% endfor %}
           </div>
-          <input type="text" class="mode-bar__custom" data-custom="words" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Custom" aria-label="Custom number of words, from 1 to 1,000" data-min="1" data-max="1000">
+          <input type="text" class="mode-bar__custom" data-custom="words" inputmode="numeric" pattern="[0-9]*" maxlength="14" autocomplete="off" placeholder="Custom" aria-label="Custom number of words, from 1 to 1,000" aria-describedby="tt-custom-line-words" data-min="1" data-max="1000">
+          <p class="mode-bar__custom-line" id="tt-custom-line-words" data-for-custom="words" hidden></p>
         </div>
 
         <div class="mode-bar__cluster" data-for="quote">
@@ -305,6 +313,13 @@
               <div class="glist__rows">
                 <button type="button" class="glist__row" id="tt-autoadvance" role="switch" aria-checked="false" onclick="window.ttToggleAutoAdvance && window.ttToggleAutoAdvance()"><span class="glist__label">Auto-advance</span><span class="switch__track" aria-hidden="true"></span></button>
                 <button type="button" class="glist__row" id="tt-tape" role="switch" aria-checked="false" hidden><span class="glist__label">Tape</span><span class="switch__track" aria-hidden="true"></span></button>
+                {#- Tags and Save results (the owner, December 13, 2026;
+                    pages/practice-tags.js): the tags that go on every run
+                    until they are turned off, and the switch that keeps
+                    runs from being saved. Neither shows in a ranked run,
+                    a duel or a race. -#}
+                <button type="button" class="glist__row mode-bar__tags" id="tt-tags" aria-haspopup="dialog" aria-controls="tt-tags-dialog" aria-expanded="false"><span class="glist__label">Tags</span><span class="glist__value" id="tt-tags-word">none</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></button>
+                <button type="button" class="glist__row" id="tt-save" role="switch" aria-checked="true"><span class="glist__label">Save results</span><span class="switch__track" aria-hidden="true"></span></button>
                 {#- Below 400 px the header has no room for the pins
                     button beside the mode's name, which it would cut
                     short, so the menu opens from here (test-bar.css,

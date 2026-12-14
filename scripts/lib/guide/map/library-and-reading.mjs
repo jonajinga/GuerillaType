@@ -182,7 +182,7 @@ export default {
       {
         slug: "reading", title: "The reader",
         summary: "What the reader shows, its More menu, how to move through a text, swipe, keep your place, and its four settings.",
-        asks: ["reader", "read a book without typing", "reading view", "text size when reading", "swipe to turn the page", "next chapter", "where I stopped reading", "mark a book as read"],
+        asks: ["reader", "read a book without typing", "reading view", "text size when reading", "swipe to turn the page", "next chapter", "where I stopped reading", "mark a book as read", "size of the text and width of the lines in the reader"],
         covers: ["setting:pref-readerSize", "setting:pref-readerWidth", "setting:pref-readingFont", "setting:pref-swipePages"],
         also: ["zen-reading", "highlights-and-notes", "read-on-the-practice-page", "library", "completion-tracking-and-reset"],
         open: [{ label: "Open the library", href: "/library/" }, { label: "Open Settings, Reading", href: "/settings/reading/" }],

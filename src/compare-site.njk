@@ -1,0 +1,60 @@
+---js
+{
+  layout: "layouts/base.njk",
+  pageSlug: "compare",
+  pagination: { data: "compare.order", size: 1, alias: "slug" },
+  permalink: (data) => `/compare/${data.slug}/`,
+  eleventyComputed: {
+    title: (data) => `GuerillaType and ${data.compareSites[data.slug].name}`,
+    description: (data) => `GuerillaType beside ${data.compareSites[data.slug].name}, row by row: lessons, books, tests, games, stats, accounts, and ads, each fact checked on the site itself.`,
+  },
+}
+---
+{# One site beside this one (plans/compare.md): what the other site does
+   well first, then every row in two columns, then where each fact was
+   seen. Nothing here is written by hand for one site: the cells are the
+   site's file in src/_data/compareSites/. #}
+{%- set s = compareSites[slug] %}
+{%- set MARK = { yes: "Yes", no: "No", partly: "Partly", unknown: "Not checked" } %}
+<div class="about-page cmp-page">
+  <header class="page-title ap-title about-head">
+    <a class="page-title__back" href="/compare/">{% inlineSvg "chevron-left" %}<span>All sites</span></a>
+    <h1 class="page-title__heading">GuerillaType and {{ s.name }}</h1>
+  </header>
+  <div class="about-lede" data-calm-content>
+    <p>Here are the two sites, row by row. I checked {{ s.name }} on {{ s.checked | readableDate }}, on the site itself and without an account. "No" means I looked where the thing would be and did not find it. Where the site did not show the answer either way, the cell says "Not checked".</p>
+  </div>
+
+  {%- if s.strengths and s.strengths.length %}
+  <section class="about-plain" aria-labelledby="cmp-well">
+    <h2 class="about-place__name" id="cmp-well">What {{ s.name }} does well</h2>
+    <ul class="cmp-well" data-calm-content>
+      {%- for line in s.strengths %}<li>{{ line }}</li>{% endfor %}
+    </ul>
+  </section>
+  {%- endif %}
+
+  <section class="about-plain" aria-labelledby="cmp-rows">
+    <h2 class="about-place__name" id="cmp-rows">Row by row</h2>
+    <div class="cmp-scroll" data-calm-content>
+      <table class="cmp-table cmp-table--two">
+        <thead><tr><td></td><th scope="col">GuerillaType</th><th scope="col">{{ s.name }}</th></tr></thead>
+        {%- for g in compare.groups %}
+        <tbody>
+          <tr class="cmp-group"><th scope="rowgroup" colspan="3">{{ g.label }}</th></tr>
+          {%- for row in g.rows %}{% set c = s.rows[row[0]] %}{% set o = compare.ours[row[0]] %}
+          <tr>
+            <th scope="row">{{ row[1] }}</th>
+            <td class="cmp-ours"><strong>{{ o.value }}</strong>{% if o.note %}<span>{{ o.note }}</span>{% endif %}</td>
+            <td{% if not c or c.mark == "unknown" %} class="cmp-unknown"{% endif %}>{% if row[0] == "privacy_notes" and c and c.text %}<span>{{ c.text }}</span>{% else %}<strong>{{ MARK[c.mark if c else "unknown"] }}</strong>{% if c and c.text %}<span>{{ c.text }}</span>{% endif %}{% endif %}</td>
+          </tr>
+          {%- endfor %}
+        </tbody>
+        {%- endfor %}
+      </table>
+    </div>
+    <p class="cmp-fix" data-calm-content>Sites change. If a cell is wrong, <a href="/contact/">tell me</a> and I will fix it.</p>
+  </section>
+
+  <p class="about-start"><a class="btn btn--primary btn--big" href="/">Start typing</a></p>
+</div>

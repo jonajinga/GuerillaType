@@ -58,8 +58,56 @@ export const TAGS = [
 ];
 export const TAG_IDS = TAGS.map((t) => t.id);
 const TAG_SET = new Set(TAG_IDS);
-export const tagLabel = (id) => (TAGS.find((t) => t.id === id) || { label: id }).label;
 export const isTagId = (id) => typeof id === "string" && TAG_SET.has(id);
+
+/* Your own tags (the owner, December 13, 2026): a person may write a
+   tag of their own, up to sixteen characters. It is the one exception
+   to the rule above, and it holds because an own tag is private: it is
+   kept in the profile on this device and in the account's sync copy,
+   which the service cannot read, and it is never shown to anybody
+   else, so it needs no word filter and no moderation.
+
+   On a run, an own tag is kept as "~" and its words ("~left hand"), so
+   it can never be read as one of the fixed ids, which are slugs. An
+   older build drops it (cleanTags there knows only the fixed ids),
+   which only loses the tag on that build. The words are trimmed, their
+   inner spaces made one, and anything that is not a letter, a mark, a
+   number, a space or common punctuation is refused. */
+export const OWN_TAG_MAX = 16;
+export const OWN_TAGS_CAP = 16;
+const OWN_WORDS = /^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} '.&+#/-]*$/u;
+export function cleanOwnWords(s) {
+  if (typeof s !== "string") return "";
+  const t = s.normalize("NFC").replace(/\s+/g, " ").trim();
+  if (!t || [...t].length > OWN_TAG_MAX || !OWN_WORDS.test(t)) return "";
+  return t;
+}
+export const isOwnTag = (id) => typeof id === "string" && id.length > 1 && id.startsWith("~") && cleanOwnWords(id.slice(1)) === id.slice(1);
+export const ownTagId = (words) => { const w = cleanOwnWords(words); return w ? "~" + w : ""; };
+export const isRunTag = (id) => isTagId(id) || isOwnTag(id);
+export const tagLabel = (id) => (isOwnTag(id) ? id.slice(1) : (TAGS.find((t) => t.id === id) || { label: id }).label);
+
+/* profile.preferences.ownTags: the own tags a person has written, as
+   ids ("~left hand"), in the order written, each once (a tag that
+   differs only in capitals is the same tag), at most sixteen. */
+export function ownTagsOf(profile) {
+  const raw = profile && profile.preferences && profile.preferences.ownTags;
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const id of raw) {
+    if (!isOwnTag(id) || seen.has(id.toLowerCase())) continue;
+    seen.add(id.toLowerCase());
+    out.push(id);
+    if (out.length >= OWN_TAGS_CAP) break;
+  }
+  return out;
+}
+
+/* profile.preferences.runTags: the tags chosen before a test, which go
+   on every run finished until they are turned off. Fixed ids and own
+   tags, cleaned as a run's are. */
+export const runTagsOf = (profile) => cleanTags(profile && profile.preferences && profile.preferences.runTags);
 
 /* How many tags can be switched on in Settings, and how many one run
    can carry. Sixteen keeps the row on a results card to two lines on a
@@ -111,12 +159,19 @@ export function enabledTags(profile) {
   return TAG_IDS.filter((id) => keep.has(id));
 }
 
-/* A run's tags, cleaned: known ids, each once, list order, at most
-   eight. */
+/* A run's tags, cleaned: known ids in list order, then own tags in the
+   order given, each once, at most eight. */
 export function cleanTags(list) {
   if (!Array.isArray(list)) return [];
   const have = new Set(list.filter(isTagId));
-  return TAG_IDS.filter((id) => have.has(id)).slice(0, TAGS_PER_RUN);
+  const own = [];
+  const seen = new Set();
+  for (const id of list) {
+    if (!isOwnTag(id) || seen.has(id.toLowerCase())) continue;
+    seen.add(id.toLowerCase());
+    own.push(id);
+  }
+  return [...TAG_IDS.filter((id) => have.has(id)), ...own].slice(0, TAGS_PER_RUN);
 }
 
 /* ---------------- settings presets ---------------- */

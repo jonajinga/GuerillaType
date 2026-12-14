@@ -15,7 +15,10 @@
              differ from one device to the next
      scale   deviceScaleFactor by size (default 2), for a picture over its ceiling
      builds  "both" (default), "on" or "off": the builds the page is in
-             (on: with accounts) */
+             (on: with accounts)
+     seed    true opens the page as a person who has typed for a year
+             (lib/heavy-profile.mjs), for a page that is empty until
+             there are runs: Stats and Coach, on the About page */
 export const SHOTS = [
   { name: "depot", url: "/you/shop/", sizes: ["phone", "computer"] },
   { name: "missions", url: "/you/missions/", sizes: ["phone", "computer"] },
@@ -77,5 +80,10 @@ export const SHOTS = [
   { name: "shelves", url: "/shelves/", sizes: ["phone", "computer"] },
   { name: "custom", url: "/texts/add/", sizes: ["phone", "computer"], steps: [["wait", 800]] },
   { name: "reader-more", url: "/read/?book=alice-in-wonderland&ch=0", sizes: ["computer"], steps: [["waitFor", ".reader__more"], ["click", ".reader__more"], ["wait", 600], ["settle"]] },
+  /* The About page's pictures (src/about.njk), beside lessons, library,
+     games and practice above. */
+  { name: "your-texts", url: "/texts/", sizes: ["phone", "computer"] },
+  { name: "stats", url: "/stats/", sizes: ["phone", "computer"], seed: true, frame: ".stats-sum", steps: [["wait", 1200]] },
+  { name: "coach", url: "/coach/", sizes: ["phone", "computer"], seed: true, steps: [["waitFor", ".coach-finding"], ["wait", 400]] },
 ];
 export const inBuild = (shot, build) => (shot.builds || "both") === "both" || shot.builds === build;

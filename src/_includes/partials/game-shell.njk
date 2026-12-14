@@ -36,6 +36,8 @@
         {%- endfor %}
       </div>
       <p class="gx-start__line" id="gx-mode-line" role="status" hidden></p>
+      {#- Save results off (release 517): one plain line, so nobody forgets. -#}
+      <p class="gx-start__line" id="gx-save-off" hidden>Results are not being saved. <a href="/settings/after-a-run/#pref-saveResults">Save results</a> is off.</p>
       {%- if g.words %}
       {#- Which language the words are in, when it is not English or the
           person's list could not serve this game (games/words.js). #}

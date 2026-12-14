@@ -48,7 +48,9 @@ html[data-you] .stats-you .you-disc{width:40px;height:40px;font-size:var(--fs-40
   .stats-nav .glist__row::before{display:none}
   .stats-nav .glist__chevron{display:none}
   .stats-nav .glist__value{flex:none;max-width:none;overflow:visible;font-size:var(--fs-150)}
-  .stats-nav .glist__label{flex:1 1 0}
+  /* A report's name never breaks inside a word ("Enduranc e" at 1024 px):
+     it keeps its longest word, and the figure beside it wraps instead. */
+  .stats-nav .glist__label{flex:1 1 0;min-width:min-content;overflow-wrap:normal}
   /* The sidebar is the way back. With no runs there is no sidebar, so
      the way back stays. */
   .stats-app:not(.stats-empty-mode *) .stats-view__head > .page-title__back{display:none}
@@ -106,12 +108,19 @@ html[data-you] .stats-you .you-disc{width:40px;height:40px;font-size:var(--fs-40
 .key-shift__mod{font-family:var(--font-sans);font-size:var(--fs-100);font-weight:var(--fw-regular);color:var(--fg-2);white-space:nowrap}
 
 @media (min-width:900px){
-  /* The range stands in the title's row, before the information button. */
-  .stats-sum__range{position:absolute;top:0;right:calc(var(--tap-target) + var(--space-3));width:auto}
+  .stats-sum__range{width:auto;align-self:flex-start}
   .stats-sum__range > .seg__opt{flex:0 0 auto;min-width:6.5rem}
   .stats-next{display:flex;align-items:center;padding-right:var(--space-3)}
   .stats-next__row{flex:1 1 auto}
   .stats-next__go{display:flex;flex:none;width:auto;background:var(--bg-2)}
+}
+/* The range stands in the title's row, before the information button,
+   only where the row holds both: from 1200 px. From 900 px to there the
+   reports' list takes 300 px of the page, and the range (417 px) covered
+   the title, which read "Your sta" at 1024 px (December 13, 2026; text
+   is never cut off). There it stands under the title, at its own width. */
+@media (min-width:1200px){
+  .stats-sum__range{position:absolute;top:0;right:calc(var(--tap-target) + var(--space-3))}
 }
 /* On a phone the reports stand under the summary as plain words, two
    to a row: the name in bold and its one figure in small type under it

@@ -60,7 +60,7 @@ The files that draw the support places, and so the only ones where Ko-fi's name 
 - the privacy page as built (its words come from `words.js`)
 - `CLAUDE.md` and this plan, which record the rule, and `scripts/check-support.mjs`, which checks it
 
-Other files only read the switch and the words: the menu and footer row (`src/_data/navigation.js`), the lines on About, the Guide, Contact and What's new, the account service's routes, and the desk.
+The About page itself (`src/about.njk`, the owner's decision of December 13, 2026) shows the About line under its promises, with the heart beside the words, once the switch is on. Other files only read the switch and the words: the menu and footer row (`src/_data/navigation.js`), the lines on About, the Guide, Contact and What's new, the account service's routes, and the desk.
 
 ## Gate
 

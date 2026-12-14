@@ -901,6 +901,10 @@ const footer = [
   { label: "What's new", href: "/changelog/", keywords: "the wire what's new whats new changelog changes updates recent release notes news feed rss" },
   { label: "Contact", href: "/contact/", keywords: "dead drop contact email feedback bug feature hello report support" },
   ...(support.on ? [{ label: "Support", href: "/support/", icon: "heart", pictureMenu: true, keywords: "support give gift help the site" }] : []),
+  /* The About page (the owner, December 13, 2026): one row here, and so
+     an entry in the site search; not in the header, the bar or your
+     picture's menu. */
+  { label: "About", href: "/about/", keywords: "about what is guerillatype this site free typing tutor who it is for promise compare comparison" },
   { label: "Privacy", href: "/privacy/", keywords: "privacy policy data privacy-first analytics no cookies" },
   /* Site totals (release 19), in the footer since 22 November 2026 (the
      owner): what everyone typed together, with accounts only. */

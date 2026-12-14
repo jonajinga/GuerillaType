@@ -451,8 +451,8 @@ if (B && built) {
     const NOW_ISO = new Date(now).toISOString();
     const dayEndMs = dayEnd(dayOf(now)), weekEndMs = weekStart(wk) + 7 * DAY;
     const DAY_ENTRIES = ENTRIES.slice(0, 3);
-    async function open({ width = 390, mode = "ok", path = "/leaderboards/service/" } = {}) {
-      const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, serviceWorkers: "block", deviceScaleFactor: SHOTS ? 2 : 1 });
+    async function open({ width = 390, mode = "ok", path = "/leaderboards/service/", colorScheme = "light" } = {}) {
+      const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, serviceWorkers: "block", deviceScaleFactor: SHOTS ? 2 : 1, colorScheme });
       const asked = [];
       await ctx.route(`${API}/**`, async (r) => {
         const req = r.request();
@@ -573,10 +573,15 @@ if (B && built) {
       await ctx.close();
     }
     {
-      /* The card is dark in both themes, and its quieter text reads (4.5 to 1). */
+      /* The card is the text color, so it turns with the theme: dark on
+         the light page, light on the dark one, and its quieter text reads
+         (4.5 to 1). The page picks its theme from the system as it loads
+         (layouts/base.njk) and does not follow a later change unless
+         Follow my system is on, so the scheme is set before the page
+         opens, not after. */
       for (const scheme of ["light", "dark"]) {
-        const { ctx, p } = await open({ width: 1440 });
-        await p.emulateMedia({ colorScheme: scheme });
+        const { ctx, p } = await open({ width: 1440, colorScheme: scheme });
+        chk(await p.evaluate(() => document.documentElement.dataset.theme) === scheme, `the page opens in the ${scheme} theme`, "");
         await p.waitForSelector("#svc-board:not([hidden])", { timeout: 10000 }).catch(() => {});
         const k = await p.evaluate(() => {
           const px = (c) => { const cv = document.createElement("canvas"); cv.width = cv.height = 1; const x = cv.getContext("2d"); x.fillStyle = "#000"; x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); };

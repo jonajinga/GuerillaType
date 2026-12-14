@@ -1,0 +1,162 @@
+{
+  "name": "Ratatype",
+  "url": "https://www.ratatype.com/",
+  "checked": "2026-12-13",
+  "rows": {
+    "free": {
+      "mark": "partly",
+      "text": "Tests are free. Free users get up to 10 exercises a day.",
+      "source": "https://www.ratatype.com/faq/How-much-does-typing-course-or-certificate-cost/"
+    },
+    "paid_plan": {
+      "mark": "yes",
+      "text": "Plus adds unlimited exercises, no ads, certificates, dark mode, and faster pages.",
+      "source": "https://www.ratatype.com/ratatype-plus/"
+    },
+    "ads": {
+      "mark": "partly",
+      "text": "Free users see only the site's own banners.",
+      "source": "https://www.ratatype.com/privacy/"
+    },
+    "account_needed": {
+      "mark": "no",
+      "text": "An account keeps your lesson history.",
+      "source": "https://www.ratatype.com/typing-tutor/"
+    },
+    "signin_methods": {
+      "mark": "yes",
+      "text": "Email and password, or Google.",
+      "source": "https://www.ratatype.com/login/"
+    },
+    "lessons": {
+      "mark": "yes",
+      "text": "24 courses by layout and language.",
+      "source": "https://www.ratatype.com/courses/"
+    },
+    "adaptive": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "timed_tests": {
+      "mark": "yes",
+      "text": "1, 2, and 5 minutes.",
+      "source": "https://www.ratatype.com/typing-test/"
+    },
+    "word_tests": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "quotes": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "punct_numbers": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "books": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "own_text": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "code": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "games": {
+      "mark": "yes",
+      "text": "Ratashooter and Ratarace.",
+      "source": "https://www.ratatype.com/typing-games/"
+    },
+    "live_races": {
+      "mark": "yes",
+      "text": "Ratarace puts you against players around the world.",
+      "source": "https://www.ratatype.com/typing-games/race/"
+    },
+    "duels": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "leaderboards": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "stats_history": {
+      "mark": "yes",
+      "text": "Registered users keep lesson and test history.",
+      "source": "https://www.ratatype.com/typing-tutor/"
+    },
+    "key_stats": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "export": {
+      "mark": "partly",
+      "text": "Request a copy of your data from the site.",
+      "source": "https://www.ratatype.com/privacy/"
+    },
+    "layouts": {
+      "mark": "yes",
+      "text": "QWERTY, AZERTY, Dvorak, QWERTZ, and more.",
+      "source": "https://www.ratatype.com/faq/Which-types-of-keyboards-does-Ratatype-support/"
+    },
+    "languages": {
+      "mark": "yes",
+      "text": "13 course languages and layouts. The site comes in 8 languages.",
+      "source": "https://www.ratatype.com/about/"
+    },
+    "themes": {
+      "mark": "partly",
+      "text": "Light and dark. Dark needs Plus.",
+      "source": "https://www.ratatype.com/faq/dark-mode/"
+    },
+    "sounds": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "offline": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "mobile": {
+      "mark": "yes",
+      "text": "Works on phones and tablets.",
+      "source": "https://www.ratatype.com/faq/How-can-I-take-a-typing-test-or-exercise-on-mobile-phone/"
+    },
+    "open_source": {
+      "mark": "no",
+      "text": "",
+      "source": "https://www.ratatype.com/about/"
+    },
+    "classes": {
+      "mark": "yes",
+      "text": "Free classes with Google Classroom sync.",
+      "source": "https://www.ratatype.com/learn/teachers/"
+    },
+    "privacy_notes": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    }
+  },
+  "strengths": [
+    "Offers 24 courses across layouts and languages.",
+    "Has free classes with Google Classroom sync.",
+    "Has live Ratarace and Ratashooter games."
+  ]
+}
