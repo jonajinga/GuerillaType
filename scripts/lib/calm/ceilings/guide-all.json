@@ -2,11 +2,11 @@
   "page": "/guide/all/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 42, "first": 14, "screens": 120.2, "pace": 5.208, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 442, "first": 32, "screens": 94.7, "pace": 3.581, "wrapped": 0, "counts": 0, "twice": 0 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 42, "first": 14, "screens": 120.2, "pace": 5.118, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 495, "first": 32, "screens": 94.7, "pace": 3.506, "wrapped": 0, "counts": 0, "twice": 0 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 46, "first": 15, "screens": 136.2, "pace": 5.045, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 468, "first": 32, "screens": 107, "pace": 3.443, "wrapped": 0, "counts": 0, "twice": 0 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 46, "first": 15, "screens": 136.2, "pace": 4.942, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 527, "first": 32, "screens": 107, "pace": 3.356, "wrapped": 0, "counts": 0, "twice": 0 }
   }
 }
