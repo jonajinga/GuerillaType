@@ -517,6 +517,10 @@ if (!B || !built) {
     for (let k = 0; k < 4; k++) {
       const a = await alone(p, id, place);
       if (!a) return 0;
+      /* two frames, so the picture is of the thing alone: a clipped
+         picture taken at once can still show the frame before the rest
+         was hidden, the whole room, and the box reads as all ink */
+      await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       const buf = await p.screenshot({ clip: a });
       const same = await p.evaluate(() => { const v = document.querySelector("[data-quarters-scene]").dataset.view === "inside" ? document.querySelector("[data-quarters-room]") : document.querySelector("[data-quarters-outside]"); const svg = v.querySelector(".qscene__art svg"); return !!svg && svg.dataset.alone === "1"; });
       if (same) return inked(buf);
