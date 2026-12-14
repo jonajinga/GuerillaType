@@ -54,7 +54,7 @@ export default {
         open: [{ label: "Open the typing test", href: "/" }],
       },
       {
-        slug: "why-it-exists", title: "Why it exists",
+        slug: "why-it-exists", title: "Why GuerillaType was made",
         summary: "What the site is built around, and what stays on your device.",
         asks: ["why was this made", "what makes this site different", "does it track me", "what is collected", "count my visits"],
         also: ["who-it-is-for", "free", "privacy"],

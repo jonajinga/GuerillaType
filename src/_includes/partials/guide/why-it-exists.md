@@ -1,4 +1,4 @@
-<h2 id="why-it-exists">Why it exists</h2>
+<h2 id="why-it-exists">Why GuerillaType was made</h2>
 
 I made GuerillaType because typing is one of the most used skills there is and one of the least taught. It is meant to be the typing site worth using.
 
