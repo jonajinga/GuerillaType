@@ -17,9 +17,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 526: The guide's pages on your data and help (2026-12-14)
+## Release 527: The guide's pages on your data and help (2026-12-14)
 
-The tenth release of the guide as a wiki (plans/guide-wiki.md, W10), and the last of its topics. The release number is a placeholder (order 554); the coordinating session renumbers at ship. No change to the account service.
+The tenth release of the guide as a wiki (plans/guide-wiki.md, W10), and the last of its topics. The release number is a placeholder (order 555); the coordinating session renumbers at ship. No change to the account service.
 
 - 31 articles in one topic, Your data and help: your data, devices, finding things, help, and when something is wrong. Written from the code and read a second time against it. A new article, What's new, covers the changelog and the roadmap.
 - check-guide-coverage is a failing check now, as the plan said it would be at W10: every page, setting, mode, game, modifier, rule, rank and achievement family the gate reads has an article that claims it and links to it. The last claims: five endless modes linked from Endless runs, the Pay book and the Service book (main made them pages of their own), and What's new.
