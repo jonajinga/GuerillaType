@@ -247,8 +247,8 @@ for (const path of ["/", "/practice/"]) {
   chk((await query(p)).duration === "45" && (await firstTest(p)).d === 45, "B. and is in the address and remembered");
   await p.fill('.mode-bar__custom[data-custom="duration"]', "99999");
   await p.press('.mode-bar__custom[data-custom="duration"]', "Enter");
-  await settled(p, () => window.__tt && window.__tt.duration === 3600000);
-  chk(await p.evaluate(() => window.__tt.duration) === 3600000, "B. a number past the limit is held to it (an hour)");
+  await settled(p, () => window.__tt && window.__tt.duration === 99999000);
+  chk(await p.evaluate(() => window.__tt.duration) === 99999000, "B. a long time has no upper limit (release 516): 99999 runs as 99,999 seconds");
   await pickMode(p, "words");
   await settled(p, () => window.__tt && window.__tt.mode === "words");
   await p.fill('.mode-bar__custom[data-custom="words"]', "7");

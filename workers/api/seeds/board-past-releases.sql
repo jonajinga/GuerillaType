@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 355 new posts, one feature each, oldest first.
+-- 356 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -2167,3 +2167,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-13T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-514' AND title = 'Your rank marks your XP, and a smoother cursor' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Custom lengths in hours and minutes, and 0 for zen', 'The custom time field takes hours and minutes as well as seconds: 1h30m, 90m, 45s and 2h all work, and a plain number is still seconds. A time test no longer stops at an hour; it can be as long as you like. Enter 0 in the custom time or word field to start zen, which runs with no end until you end it. Zen sets no personal best. A line under each custom field says what it takes, and a value that can''t be read says so there, with what to type instead.', 'live', '["typing-test"]', NULL, NULL, 'release-516', 0, NULL, NULL, '2026-12-14T12:00:00.000Z', '2026-12-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-516' AND title = 'Custom lengths in hours and minutes, and 0 for zen');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-516' AND title = 'Custom lengths in hours and minutes, and 0 for zen' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

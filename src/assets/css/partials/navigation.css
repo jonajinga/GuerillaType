@@ -788,8 +788,9 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
 .mc .mc-join{align-self:flex-start;display:inline-flex;align-items:center;gap:.5rem;height:auto;min-height:44px;margin:.25rem 0 0 .6rem;padding:0 .9rem;border-radius:999px;border:1px solid var(--rule);color:var(--fg-0);font-size:.9375rem;font-weight:var(--fw-medium);line-height:1.2;white-space:normal}
 .mc .mc-join:hover{background:color-mix(in srgb, var(--fg-0) 7%, transparent);color:var(--fg-0)}
 /* Custom, opened (menu-custom.js): the row's choices give way to a number
-   field, Start and a close button, each 44 px, on one line; the limits'
-   line shows under them only for a value the test would not take. */
+   field, Start and a close button, each 44 px, on one line; under them
+   one line says what the field takes (release 516), and gives way to
+   the error line for a value the test would not take. */
 .mc-custom{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;flex:1 1 auto}
 .mc-custom__field{flex:1 1 5rem;min-width:5rem;max-width:9rem;height:44px;padding:0 .8rem;border-radius:999px;border:1px solid var(--rule);background:var(--bg-0);color:var(--fg-0);font:inherit;font-size:1rem;font-variant-numeric:tabular-nums}
 .mc-custom__field[aria-invalid="true"]{border-color:var(--fg-0)}
@@ -797,8 +798,9 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
 .mc-custom__close{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--fg-2);cursor:pointer}
 .mc-custom__close:hover{background:color-mix(in srgb, var(--fg-0) 7%, transparent);color:var(--fg-0)}
 .mc-custom__close .icon{width:18px;height:18px}
-.mc-custom__limit{flex:1 0 100%;margin:0;font-size:.8125rem;line-height:1.3;color:var(--fg-1)}
-.mc-custom__limit:empty{display:none}
+.mc-custom__hint,.mc-custom__limit{flex:1 0 100%;margin:0;font-size:.8125rem;line-height:1.3;color:var(--fg-1)}
+.mc-custom__hint{color:var(--fg-2)}
+.mc-custom__hint[hidden],.mc-custom__limit:empty{display:none}
 @media (forced-colors:active){.mc-custom__start{border:1px solid ButtonText}}
 .mc-join .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
 .mc-group{min-width:0}

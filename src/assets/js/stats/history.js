@@ -31,6 +31,16 @@ import { speedUnit, speedUnitOf, speedValue, toUnit, runWpm, runRaw, ruleText, t
 import { wholeAccuracy, hasConsistency, consistencyHtml } from "../util/number-look.js";
 import { FLAG_WPM } from "../engine/limits.js";
 
+/* A timed run's length: "45s" as always, and from an hour up, since a
+   timed test has no upper limit (release 516), "1h30m" as the custom
+   field reads it, rather than "5400s". */
+function lengthLabel(sec) {
+  const n = Number(sec) || 0;
+  if (n < 3600) return `${n}s`;
+  const h = Math.floor(n / 3600), m = Math.floor((n % 3600) / 60), x = n % 60;
+  return `${h}h${m ? `${m}m` : ""}${x ? `${x}s` : ""}`;
+}
+
 export const PAGE_SIZE = 50;
 export const PRESETS_MAX = 8;
 
@@ -103,7 +113,7 @@ export function buildRows(sessions) {
       lang: s.lang || "",
       layout: s.layout || "",
       len,
-      lenLabel: len.startsWith("d:") ? `${s.duration}s` : len.startsWith("w:") ? `${words} words` : len.startsWith("q:") ? `${len.slice(2).replace("-", " ")} quote` : len.startsWith("g:") ? `${len.slice(2)} dialogue` : len.startsWith("e:") ? `${len.slice(2)} definition` : "",
+      lenLabel: len.startsWith("d:") ? lengthLabel(s.duration) : len.startsWith("w:") ? `${words} words` : len.startsWith("q:") ? `${len.slice(2).replace("-", " ")} quote` : len.startsWith("g:") ? `${len.slice(2)} dialogue` : len.startsWith("e:") ? `${len.slice(2)} definition` : "",
       wpm: Number(s.wpm) || 0,
       raw: Number(s.raw) || 0,
       /* The characters behind the speeds, on a run saved since release

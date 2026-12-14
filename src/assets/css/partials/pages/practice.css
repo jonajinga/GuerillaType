@@ -284,6 +284,8 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .mode-sheet .mode-bar input.mode-bar__custom{width:100%;height:var(--tap-target);line-height:var(--tap-target);border:0;border-radius:var(--radius);background-color:transparent;color:var(--fg-0);font-size:var(--fs-300)}
 .mode-sheet .mode-bar input.mode-bar__custom::placeholder{color:var(--fg-0)}
 .mode-sheet .mode-bar input.mode-bar__custom[data-active="true"]:not(:focus){background-color:var(--fg-0);color:var(--bg-0);font-weight:var(--fw-semibold)}
+/* In the sheet the line under a custom field is a row of its own. */
+.mode-sheet .mode-bar__custom-line{position:static;grid-column:1 / -1;width:auto;max-width:none;padding:.15rem var(--space-1) .1rem;background:none;box-shadow:none}
 /* Options: no button, and its panel in the sheet's own flow. */
 .mode-sheet .mode-bar__options{display:block}
 .mode-sheet .mode-bar__options-btn{display:none}

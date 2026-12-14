@@ -229,7 +229,9 @@ export function buildQuery(ctx) {
   /* Left out for a run with no consistency (fewer than two finished
      words); the shared page then says so rather than showing 0%. */
   if (result.consistency != null && Number.isFinite(Number(result.consistency))) p.set("con", String(clampInt(result.consistency, 0, 100)));
-  p.set("dur", String(clampInt((result.ms || 0) / 1000, 0, 3600)));
+  /* A timed test has no upper limit since release 516, so the length is
+     kept to a week of seconds, where it was held to an hour. */
+  p.set("dur", String(clampInt((result.ms || 0) / 1000, 0, 604800)));
   p.set("n", String(clampInt(result.chars, 0, 1000000)));
   p.set("err", String(clampInt(result.errors, 0, 1000000)));
 

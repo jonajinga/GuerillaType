@@ -16,7 +16,7 @@ import { readLog, PIECE_MS } from "../engine/active-time.js";
 import { FLAG_WPM, PASSAGE_SECONDS, PASSAGE_CHARS, DICTATION_CHARS, HARD_WORDS_DRILL } from "../engine/limits.js";
 import { hardWords, firstUntyped } from "../engine/text-stats.js";
 import { readOnce } from "../engine/text-once.js";
-import { readCustomLength } from "../engine/custom-length.js";
+import { readCustomLength, customLine, hintLine } from "../engine/custom-length.js";
 import { reportService, markRunPoints } from "../service-report.js";
 import { percentileExpected } from "../lb/percentile.js";
 import { runBookKey, cardLine, SITE_BOOK_PATH } from "../engine/site-book.js";
@@ -9316,26 +9316,64 @@ function bindModeBar() {
     if (e.target.classList && e.target.classList.contains("mode-bar__opt")) moveInGroup(e);
   });
   /* The custom value: applied on Enter or when the field is left, kept
-     within its limits; Escape puts back the value in use. */
+     within its limits; Escape puts back the value in use. Since release
+     516 a time takes hours and minutes ("1h30m", "90m", "45s", "2h"), 0
+     in either field starts zen, and a value that cannot be read says so
+     in the line under the field, and is not applied (the owner,
+     December 13, 2026). The line says what the field takes while it has
+     focus. */
   modeBar.querySelectorAll(".mode-bar__custom").forEach((inp) => {
     const kind = inp.dataset.custom;
+    const line = document.getElementById(`tt-custom-line-${kind}`);
+    const say = (text, wrong) => {
+      if (!line) return;
+      line.textContent = text;
+      line.hidden = !text;
+      line.dataset.wrong = wrong ? "true" : "false";
+      if (wrong) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid");
+    };
+    /* An error left behind when the field is left stays until the next
+       key or press anywhere, then the value in use comes back. */
+    let after = null;
+    const clearAfter = () => { if (after) { document.removeEventListener("pointerdown", after, true); document.removeEventListener("keydown", after, true); after = null; } };
+    const keepUntilNext = () => {
+      clearAfter();
+      after = (e) => {
+        if (e.target === inp) return;
+        clearAfter();
+        say("", false);
+        if (document.activeElement !== inp) { inp.value = ""; syncModeBar(); }
+      };
+      document.addEventListener("pointerdown", after, true);
+      document.addEventListener("keydown", after, true);
+    };
     const apply = (viaKeyboard) => {
       /* One rule for a custom length, shared with Custom in a menu
          (engine/custom-length.js). */
       const read = readCustomLength(kind, inp.value);
-      if (!read) { syncModeBar(); return; }
+      if (!read) { say("", false); syncModeBar(); return true; }
+      if (read.unread) { say(customLine(kind, read), true); return false; }
+      say("", false);
+      /* 0: zen, the site's endless practice, as the mode list opens it. */
+      if (read.zen) { inp.value = ""; applyChoice({ mode: "zen" }, { viaKeyboard }); return true; }
       const v = read.value;
       const same = kind === "duration" ? state.duration === v && barMode() === "time" : state.words === v && barMode() === "words";
-      if (same && plainTest()) { syncModeBar(); return; }
+      if (same && plainTest()) { syncModeBar(); return true; }
       applyChoice(kind === "duration" ? { mode: "time", duration: v } : { mode: "words", words: v }, { viaKeyboard });
+      return true;
     };
+    inp.addEventListener("focus", () => { clearAfter(); if (inp.getAttribute("aria-invalid") !== "true") say(hintLine(kind), false); });
+    inp.addEventListener("input", () => { if (inp.getAttribute("aria-invalid") === "true") say(hintLine(kind), false); });
     inp.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); inp.dataset.applied = "1"; apply(false); inp.blur(); }
-      else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); inp.value = ""; inp.blur(); }
+      /* Enter on a value that cannot be read keeps the field, with the
+         error under it. */
+      if (e.key === "Enter") { e.preventDefault(); if (!apply(false)) { inp.select(); return; } inp.dataset.applied = "1"; inp.blur(); }
+      else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); inp.value = ""; say("", false); inp.blur(); }
     });
     inp.addEventListener("blur", () => {
-      if (inp.dataset.applied) { delete inp.dataset.applied; return; }
-      if (inp.value) apply(true); else syncModeBar();
+      if (inp.dataset.applied) { delete inp.dataset.applied; say("", false); return; }
+      if (!inp.value) { say("", false); syncModeBar(); return; }
+      if (apply(true)) say("", false); else keepUntilNext();
     });
   });
 }
@@ -9428,6 +9466,8 @@ function readyCustomField() {
      and the address is rewritten. A length outside the limits is not
      applied, and the field is readied instead. */
   const asked = params.has("length") ? readCustomLength(kind, params.get("length")) : null;
+  /* 0 is zen (release 516), as the field reads it. */
+  if (asked && asked.zen) { applyChoice({ mode: "zen" }, { viaKeyboard: true }); return; }
   if (asked && asked.ok) {
     const same = kind === "duration" ? state.duration === asked.value && barMode() === "time" : state.words === asked.value && barMode() === "words";
     if (!same || !plainTest()) applyChoice(kind === "duration" ? { mode: "time", duration: asked.value } : { mode: "words", words: asked.value }, { viaKeyboard: true });
