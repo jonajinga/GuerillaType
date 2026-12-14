@@ -2,12 +2,9 @@
 release: 521
 date: 2026-12-14
 order: 549
-title: "The guide's pages on Stats"
+title: "What is GuerillaType?"
 labels: [help, stats]
 ---
-- New: Stats is written as short pages, one subject to a page, with pictures of the real site, charts, and flow charts.
-- New: Time ranges, printing your stats, and Share my progress each have a page.
-- New: Pages on speed and accuracy cover the speed trend, progress over time, accuracy, and errors.
-- New: Pages on keys cover the keys you mix up, the keyboard heatmap, your slowest keys, fingers, your slowest letter pairs, and missed words.
-- New: Personal bests in Stats, run detail, history, totals, daily activity, and habits each have a page.
-- New: Each report has a page: by kind of typing, by work, the library, lesson trends, training, endurance, games, and people like you.
+- New: The home page has one quiet link under the test, What is GuerillaType? It opens a page that says what the site is, shows each main place with a picture and a link, says who it is for, and says what I promise.
+- New: About is in the footer, and search finds it.
+- Fixed: On Stats, in a window between 900 and 1,200 px wide, the choice of days covered the page's title. It now stands under the title, and a report's name no longer breaks in the middle of a word.

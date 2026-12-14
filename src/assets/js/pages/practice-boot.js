@@ -16,7 +16,8 @@ import { readLog, PIECE_MS } from "../engine/active-time.js";
 import { FLAG_WPM, PASSAGE_SECONDS, PASSAGE_CHARS, DICTATION_CHARS, HARD_WORDS_DRILL } from "../engine/limits.js";
 import { hardWords, firstUntyped } from "../engine/text-stats.js";
 import { readOnce } from "../engine/text-once.js";
-import { readCustomLength } from "../engine/custom-length.js";
+import { readCustomLength, customLine, hintLine } from "../engine/custom-length.js";
+import { zenBestLine } from "../engine/zen-bests.js";
 import { reportService, markRunPoints } from "../service-report.js";
 import { percentileExpected } from "../lb/percentile.js";
 import { runBookKey, cardLine, SITE_BOOK_PATH } from "../engine/site-book.js";
@@ -53,6 +54,8 @@ import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, custo
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning, playRelease, releaseSoundOn, keyboardSoundOn, refreshKeyboardVoice } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
 import { getActive, getActiveId, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, lessonBestsOf, NO_ROOM_MESSAGE, markRunning, noteRun, liveSpeedOn } from "../profiles.js";
+import { runTagsOf } from "../engine/social.js";
+import { mountPracticeTags } from "./practice-tags.js";
 import { noteModelLoaded } from "../engine/model-seen.js";
 import { spotKey, sliceTarget, textBefore, readSpot, saveSpot, targetLength, bookPlace, typedShare } from "../engine/resume-spot.js";
 import { chapterParas, placeInChapter } from "../reader/doc.js";
@@ -477,7 +480,7 @@ import { doneIds as missionsDone, freshIds, missionSnap, moves as missionMoves, 
 import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, bankStamp, REWARDS } from "../engine/depot.js";
 import { openDrop } from "../fx/supply-drop.js";
 import { updateEarned, coinMark, playCoinLine } from "../fx/coin-line.js";
-import { talliesHtml, rollWhenShown } from "../fx/tallies.js";
+import { talliesHtml, xpStillHtml, rollWhenShown } from "../fx/tallies.js";
 import { runLines, runRibbons } from "../engine/achievement-tiers.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
@@ -795,7 +798,7 @@ function applyLookPrefs() {
   /* Caret glide: settings.smoothCaret is the switch the Settings page
      has shown for a long time without anything reading it; the speed
      is a separate preference so the switch keeps meaning on/off. */
-  const smooth = settings.smoothCaret !== false ? (prefs.caretSmoothSpeed || "medium") : "off";
+  const smooth = settings.smoothCaret !== false ? (prefs.caretSmoothSpeed || "slow") : "off";
   if (smooth === "off") document.documentElement.removeAttribute("data-caret-smooth");
   else document.documentElement.setAttribute("data-caret-smooth", smooth);
   /* How the text looks (plans/parity.md, section 1, group 3): tokens
@@ -2046,7 +2049,7 @@ function meterSpan(e, m) {
 }
 function meterTick() {
   const e = engine;
-  if (!e || !e.running || e.finished || !e.startTs) return;
+  if (!e || !e.running || e.finished || !e.startTs || !savingOn()) return;
   const m = meterOf(e);
   if (m.closed) return;
   const r = readLog(e.keylog, m.next);
@@ -2063,7 +2066,7 @@ setInterval(meterTick, 60000);
    page ("time"). Its active time since the last piece is reported. */
 function meterLeave(outcome) {
   const e = engine;
-  if (!e || !e.running || e.finished || !e.startTs) return;
+  if (!e || !e.running || e.finished || !e.startTs || !savingOn()) return;
   const m = meterOf(e);
   if (m.closed) return;
   m.closed = true;
@@ -4032,7 +4035,7 @@ function startEngine(target) {
     },
     onFinish: handleFinish,
     onRunning: markRunning,
-    onBegin: () => { runProfileId = getActiveId(); noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; beginKeyboardVeil(); },
+    onBegin: () => { runProfileId = getActiveId(); if (savingOn()) noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; beginKeyboardVeil(); },
     onResume: () => paintPauseButton(engine),
     onRestart: () => { if (restartRefused()) return; keepQuoteOnRestart(); boot(); },
     onEscape: () => {
@@ -4433,6 +4436,40 @@ function handleFailed(result) {
   renderResults(result);
 }
 
+/* Save results (the owner, December 13, 2026): on unless turned off,
+   in Settings, After a run, or in the test's Options. Off, a run is
+   shown and then forgotten, as a failed run is, and nothing of it is
+   sent either: not to Service, not to site totals, not to the
+   analytics. A ranked run, a duel and a race are the exception: typing
+   one is the choice to send it, so they count as they always do. */
+function savingOn() {
+  if (ranked || rankedParam) return true;
+  try { return ((getActive() || {}).preferences || {}).saveResults !== false; } catch { return true; }
+}
+
+/* A run finished while Save results is off: its card, and nothing else.
+   recordSession is not called, so there is no run in Stats, no personal
+   best, no streak day, no achievement, no mission and no coin; no board,
+   Service or site total hears of it; the keystrokes it fed the adaptive
+   model are taken back out. The card says so at the top. */
+function handleUnsaved(result) {
+  quietAids();
+  if (dictation && dictation.active) dictation.finish(null);
+  if (puzzle && puzzle.active) puzzle.finish(null);
+  if (srReader) srReader.finish(result);
+  result.lang = state.mode === "letters" ? lettersListId() : state.language;
+  result.layout = state.layout;
+  result._meta = {};
+  result._earnedAchievements = [];
+  result._notSaved = true;
+  result._saveOff = true;
+  result._autoAdvance = false;
+  if (modelBeforeRun) {
+    try { Object.assign(model, JSON.parse(modelBeforeRun)); } catch {}
+  }
+  renderResults(result);
+}
+
 /* A finished run's speed and raw speed to the two decimals the record
    keeps (release 346; session-recorder.js), and its accuracy and
    consistency to one, before anything reads them: the card, the share
@@ -4517,6 +4554,10 @@ function handleFinish(result) {
   const modIds = state._mods || [];
   result.mods = modIds.length ? encodeMods(state._modSet, modIds) : "";
   if (result.failed) { handleFailed(result); return; }
+  if (!savingOn()) { handleUnsaved(result); return; }
+  /* The tags chosen before the test go on the run (engine/social.js,
+     runTagsOf). */
+  try { result.tags = runTagsOf(getActive()); } catch { result.tags = []; }
   /* What the profile proved before this run wrote anything (an
      endurance or a More modes best, a book's paragraphs, a piece typed
      to its end): those achievements were earned earlier, and the card
@@ -5483,6 +5524,7 @@ async function autoAdvance(result) {
   const earned = result._earnedAchievements || [];
   const notes = [];
   if (meta.newBest) notes.push(`New personal best: ${sp(exactWpm(result))}`);
+  if (Array.isArray(meta.zenBests) && meta.zenBests.length) notes.push(zenBestLine(meta.zenBests[0].key, meta.zenBests[0].v, (w) => sp(w)));
   /* With no card to say it, the first sentence of why a test set no
      best ("Paused, so this run sets no best."). */
   const why = noBestText(meta.noBest, result);
@@ -6576,8 +6618,14 @@ function renderResults(r) {
      your usual instead, in the same place: "Your best here: 72. Usual:
      64." (bestUsualLine). */
   const gain = meta.newBest && !r.failed && !r._notSaved ? bestGainText(r, meta) : "";
+  /* Zen's own bests (release 520; engine/zen-bests.js), in the same
+     place, worded for zen: a zen run is practice and sets no personal
+     best. "Longest zen run: 42 minutes", each one it set. */
+  const zenSet = !r.failed && !r._notSaved && Array.isArray(meta.zenBests) ? meta.zenBests : [];
   const prBadge = meta.newBest
     ? `<span class="results__pr results__pr--lifetime">New personal best</span>${gain ? `<span class="results__gain" id="tt-best-gain">${gainHtml(gain)}</span>` : ""}`
+    : zenSet.length
+    ? `<span class="results__pr results__pr--lifetime">${zenSet.length === 1 ? "New zen best" : "New zen bests"}</span><span class="results__gain" id="tt-zen-best">${zenSet.map((z) => htmlEscape(zenBestLine(z.key, z.v, (w) => sp(w)))).join(" · ")}</span>`
     : (() => { const u = r.failed || r._notSaved ? "" : bestUsualLine(r, meta); return u ? `<span class="results__usual" id="tt-best-usual">${usualHtml(u)}</span>` : ""; })();
   /* A test that set no best says why, and what would set one
      (engine/test-rules.js). Practice keeps its own words. A run that
@@ -6793,7 +6841,7 @@ function renderResults(r) {
      module, next to the validator that has to accept them. A failed
      run is not shareable: a link says "this is a run I did", and this
      one does not count. */
-  const shareBtn = r.failed ? "" : wrap(ICONS.share, "Share", { attrs: `id="tt-share" type="button" data-main data-share data-share-kind="result" data-share-surface="result"` }, "Share this run: a link, and a picture of it.");
+  const shareBtn = r.failed || r._saveOff ? "" : wrap(ICONS.share, "Share", { attrs: `id="tt-share" type="button" data-main data-share data-share-kind="result" data-share-surface="result"` }, "Share this run: a link, and a picture of it.");
   /* Share this test (release 45, plans/boards.md): under Share, a link
      to the test as it is set up, not to the run (pages/test-link.js).
      For a test of your own text or word list it is there and says why
@@ -7041,7 +7089,16 @@ function renderResults(r) {
      above; any other outcome is one row, a short figure with the words
      in its tooltip, so XP is said once and only here. */
   const xpFigure = earnedOk && !xpUp && xpEarnedFigure ? xpEarnedFigure(xpMeta) : null;
-  const xpRow = xpFigure ? detailRow("XP", figureHtml(xpFigure.value, xpFigure.tip), `id="results-xp-said"`) : "";
+  /* Drawn as the XP tally is, with the rank's insignia (the owner,
+     December 14, 2026), the change on the right. */
+  const xpSettled = xpFigure && !xpMeta.skipped && !xpMeta.pending && !xpMeta.provisional && Number.isFinite(Number(xpMeta.xp));
+  const xpRow = xpFigure ? xpStillHtml({
+    xp: xpSettled ? Number(xpMeta.xp) : 0,
+    change: xpSettled ? (xpMeta.change == null ? null : Number(xpMeta.change)) : null,
+    label: xpSettled ? null : xpFigure.value,
+    tip: xpFigure.tip,
+    bar: xpSettled && xpMeta.level >= 1 && Number.isFinite(Number(xpMeta.wpm)) ? { from: levelPercent(xpMeta.level, xpMeta.wpm), to: levelPercent(xpMeta.level, xpMeta.wpm) } : null,
+  }) : "";
   const sectionRows = {
     coaching: coachItems.length ? [`<div class="results__row results__row--wide"><div class="results__row-body">${coachingHtml(coachItems)}</div></div>`] : [],
     earned: [tallies, xpRow],
@@ -7098,7 +7155,9 @@ function renderResults(r) {
       <h2 class="results__heading" id="tt-failed" data-reason="short">Too short to count</h2>
       <p class="results__sub">${htmlEscape(SHORT_RUN_MESSAGE)} ${htmlEscape(shortfallText(r))}</p>` : r.failed ? `
       <h2 class="results__heading" id="tt-failed" data-reason="${htmlEscape(r.failed.reason || "")}">Failed: ${htmlEscape(failReasonText(r.failed))}</h2>
-      <p class="results__sub">This run is not saved: it sets no best and counts toward nothing.${htmlEscape(failedScopeText())}</p>` : r._notSaved ? `
+      <p class="results__sub">This run is not saved: it sets no best and counts toward nothing.${htmlEscape(failedScopeText())}</p>` : r._saveOff ? `
+      <h2 class="results__heading" id="tt-save-off">Not saved</h2>
+      <p class="results__sub">Save results is off, so this run is not in your stats and counts toward nothing. <button type="button" class="tt-flags__btn" id="tt-save-on" data-save-on>Turn saving on</button></p>` : r._notSaved ? `
       <h2 class="results__heading sr-only">Here's how you did</h2>
       <p class="results__sub results__sub--warn" id="tt-not-saved" role="alert">${htmlEscape(NO_ROOM_MESSAGE)}</p>` : `
       <h2 class="results__heading sr-only">Here's how you did</h2>
@@ -9305,6 +9364,7 @@ function bindModeBar() {
        (or, from the phone sheet, to the button that opens it). */
     if (e.target.closest("#tt-rules")) { closeOptions(false); openRules(optionsBtn, viaKeyboard); return; }
     if (e.target.closest("#tt-mods")) { closeOptions(false); openMods(optionsBtn, viaKeyboard); return; }
+    if (e.target.closest("#tt-tags")) { closeOptions(false); openTags(optionsBtn, viaKeyboard); return; }
     /* Mental math's and Morse code's choices (release 184). */
     const pz = e.target.closest("[data-puzzle-opt]");
     if (pz) { choosePuzzleOption(pz, viaKeyboard); return; }
@@ -9316,26 +9376,64 @@ function bindModeBar() {
     if (e.target.classList && e.target.classList.contains("mode-bar__opt")) moveInGroup(e);
   });
   /* The custom value: applied on Enter or when the field is left, kept
-     within its limits; Escape puts back the value in use. */
+     within its limits; Escape puts back the value in use. Since release
+     516 a time takes hours and minutes ("1h30m", "90m", "45s", "2h"), 0
+     in either field starts zen, and a value that cannot be read says so
+     in the line under the field, and is not applied (the owner,
+     December 13, 2026). The line says what the field takes while it has
+     focus. */
   modeBar.querySelectorAll(".mode-bar__custom").forEach((inp) => {
     const kind = inp.dataset.custom;
+    const line = document.getElementById(`tt-custom-line-${kind}`);
+    const say = (text, wrong) => {
+      if (!line) return;
+      line.textContent = text;
+      line.hidden = !text;
+      line.dataset.wrong = wrong ? "true" : "false";
+      if (wrong) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid");
+    };
+    /* An error left behind when the field is left stays until the next
+       key or press anywhere, then the value in use comes back. */
+    let after = null;
+    const clearAfter = () => { if (after) { document.removeEventListener("pointerdown", after, true); document.removeEventListener("keydown", after, true); after = null; } };
+    const keepUntilNext = () => {
+      clearAfter();
+      after = (e) => {
+        if (e.target === inp) return;
+        clearAfter();
+        say("", false);
+        if (document.activeElement !== inp) { inp.value = ""; syncModeBar(); }
+      };
+      document.addEventListener("pointerdown", after, true);
+      document.addEventListener("keydown", after, true);
+    };
     const apply = (viaKeyboard) => {
       /* One rule for a custom length, shared with Custom in a menu
          (engine/custom-length.js). */
       const read = readCustomLength(kind, inp.value);
-      if (!read) { syncModeBar(); return; }
+      if (!read) { say("", false); syncModeBar(); return true; }
+      if (read.unread) { say(customLine(kind, read), true); return false; }
+      say("", false);
+      /* 0: zen, the site's endless practice, as the mode list opens it. */
+      if (read.zen) { inp.value = ""; applyChoice({ mode: "zen" }, { viaKeyboard }); return true; }
       const v = read.value;
       const same = kind === "duration" ? state.duration === v && barMode() === "time" : state.words === v && barMode() === "words";
-      if (same && plainTest()) { syncModeBar(); return; }
+      if (same && plainTest()) { syncModeBar(); return true; }
       applyChoice(kind === "duration" ? { mode: "time", duration: v } : { mode: "words", words: v }, { viaKeyboard });
+      return true;
     };
+    inp.addEventListener("focus", () => { clearAfter(); if (inp.getAttribute("aria-invalid") !== "true") say(hintLine(kind), false); });
+    inp.addEventListener("input", () => { if (inp.getAttribute("aria-invalid") === "true") say(hintLine(kind), false); });
     inp.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); inp.dataset.applied = "1"; apply(false); inp.blur(); }
-      else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); inp.value = ""; inp.blur(); }
+      /* Enter on a value that cannot be read keeps the field, with the
+         error under it. */
+      if (e.key === "Enter") { e.preventDefault(); if (!apply(false)) { inp.select(); return; } inp.dataset.applied = "1"; inp.blur(); }
+      else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); inp.value = ""; say("", false); inp.blur(); }
     });
     inp.addEventListener("blur", () => {
-      if (inp.dataset.applied) { delete inp.dataset.applied; return; }
-      if (inp.value) apply(true); else syncModeBar();
+      if (inp.dataset.applied) { delete inp.dataset.applied; say("", false); return; }
+      if (!inp.value) { say("", false); syncModeBar(); return; }
+      if (apply(true)) say("", false); else keepUntilNext();
     });
   });
 }
@@ -9428,6 +9526,8 @@ function readyCustomField() {
      and the address is rewritten. A length outside the limits is not
      applied, and the field is readied instead. */
   const asked = params.has("length") ? readCustomLength(kind, params.get("length")) : null;
+  /* 0 is zen (release 516), as the field reads it. */
+  if (asked && asked.zen) { applyChoice({ mode: "zen" }, { viaKeyboard: true }); return; }
   if (asked && asked.ok) {
     const same = kind === "duration" ? state.duration === asked.value && barMode() === "time" : state.words === asked.value && barMode() === "words";
     if (!same || !plainTest()) applyChoice(kind === "duration" ? { mode: "time", duration: asked.value } : { mode: "words", words: asked.value }, { viaKeyboard: true });
@@ -9935,6 +10035,22 @@ const modsUi = mountModsDialog({
     else if (!seqFocus() && engine && engine.capture && !isMobileLike()) engine.capture.focus();
   },
 });
+/* ── Tags and Save results (pages/practice-tags.js) ─────────────────
+   The tags that go on every run, chosen in a dialog from Options and
+   from the line above the test; Save results, a switch in Options.
+   Neither changes the text, so closing the dialog starts nothing. */
+const tagsUi = mountPracticeTags({
+  counted: () => !!(ranked || rankedParam),
+  onClose: ({ back }) => {
+    if (back) back.focus({ preventScroll: true });
+    else if (!seqFocus() && engine && engine.capture && !isMobileLike()) engine.capture.focus();
+  },
+});
+async function openTags(opener, viaKeyboard = false) {
+  if (sheet && sheet.open) { await closeModeSheet(); opener = summaryBtn; }
+  tagsUi.open(opener, viaKeyboard);
+}
+
 async function openMods(opener, viaKeyboard = false) {
   if (ranked || rankedParam) return;
   if (sheet && sheet.open) { await closeModeSheet(); opener = summaryBtn; }
@@ -9948,7 +10064,7 @@ async function boot() {
   params.delete("shared");
   /* A run that has begun and is not over, put back at the top: a
      restart, for Stats' totals (the Stats page says what counts). */
-  if (engine && engine.running && engine.host && engine.host.dataset.state === "running") { noteRun("restarts"); meterLeave("restart"); }
+  if (engine && engine.running && engine.host && engine.host.dataset.state === "running") { if (savingOn()) noteRun("restarts"); meterLeave("restart"); }
   /* A new run puts the text back where Read had it (below). */
   closeRead({ focus: false });
   saveSpotOfRun();

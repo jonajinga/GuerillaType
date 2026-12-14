@@ -1,0 +1,162 @@
+{
+  "name": "TypeGG",
+  "url": "https://typegg.io/",
+  "checked": "2026-12-13",
+  "rows": {
+    "free": {
+      "mark": "partly",
+      "text": "Every mode is free. The GG+ plan adds extras.",
+      "source": "https://wiki.typegg.io/GG+"
+    },
+    "paid_plan": {
+      "mark": "yes",
+      "text": "GG+ removes ads and adds cosmetics, extra stats, and quote filters.",
+      "source": "https://typegg.io/plus"
+    },
+    "ads": {
+      "mark": "yes",
+      "text": "",
+      "source": "https://typegg.io/"
+    },
+    "account_needed": {
+      "mark": "no",
+      "text": "An account saves your scores.",
+      "source": "https://wiki.typegg.io/Quickplay"
+    },
+    "signin_methods": {
+      "mark": "yes",
+      "text": "Email, Google, Discord, and GitHub.",
+      "source": "https://typegg.io/privacy"
+    },
+    "lessons": {
+      "mark": "no",
+      "text": "",
+      "source": "https://typegg.io/"
+    },
+    "adaptive": {
+      "mark": "no",
+      "text": "An AI trainer is listed as coming soon.",
+      "source": "https://typegg.io/"
+    },
+    "timed_tests": {
+      "mark": "no",
+      "text": "Every race is a quote.",
+      "source": "https://wiki.typegg.io/TypeGG"
+    },
+    "word_tests": {
+      "mark": "no",
+      "text": "Every race is a quote.",
+      "source": "https://wiki.typegg.io/TypeGG"
+    },
+    "quotes": {
+      "mark": "yes",
+      "text": "19,351 quotes in English.",
+      "source": "https://typegg.io/quotes"
+    },
+    "punct_numbers": {
+      "mark": "no",
+      "text": "",
+      "source": "https://wiki.typegg.io/Duels"
+    },
+    "books": {
+      "mark": "no",
+      "text": "Quotes come from books, but whole books are not offered.",
+      "source": "https://typegg.io/quotes"
+    },
+    "own_text": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "code": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "games": {
+      "mark": "no",
+      "text": "",
+      "source": "https://typegg.io/"
+    },
+    "live_races": {
+      "mark": "yes",
+      "text": "Quickplay matches players of similar skill.",
+      "source": "https://wiki.typegg.io/Quickplay"
+    },
+    "duels": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "leaderboards": {
+      "mark": "yes",
+      "text": "Many boards, including fastest race, wins, and level.",
+      "source": "https://typegg.io/leaderboard"
+    },
+    "stats_history": {
+      "mark": "yes",
+      "text": "History and statistics tabs, with a WPM chart.",
+      "source": "https://wiki.typegg.io/Solo"
+    },
+    "key_stats": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "export": {
+      "mark": "partly",
+      "text": "A copy of your data on request.",
+      "source": "https://typegg.io/privacy"
+    },
+    "layouts": {
+      "mark": "partly",
+      "text": "Leaderboards filter by layout, including Dvorak and Colemak.",
+      "source": "https://typegg.io/leaderboard"
+    },
+    "languages": {
+      "mark": "yes",
+      "text": "13 languages.",
+      "source": "https://typegg.io/quotes"
+    },
+    "themes": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "sounds": {
+      "mark": "partly",
+      "text": "A race countdown sound.",
+      "source": "https://wiki.typegg.io/Quickplay"
+    },
+    "offline": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "mobile": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "open_source": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "classes": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "privacy_notes": {
+      "mark": "yes",
+      "text": "Collects email, keystroke timing, WPM, replays, and IP address. Says it never sells data.",
+      "source": "https://typegg.io/privacy"
+    }
+  },
+  "strengths": [
+    "Quickplay matches players of similar skill and adds ghosts of real past runs.",
+    "Duels, one-on-one races played with cards.",
+    "Keystroke-by-keystroke replays of every race."
+  ]
+}

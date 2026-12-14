@@ -325,6 +325,13 @@ html[data-bg-sound] .test-bar__sound{display:none}
 .mode-bar input.mode-bar__custom:focus{background-color:var(--bg-0);color:var(--fg-0);outline:2px solid var(--focus);outline-offset:-3px}
 .mode-bar input.mode-bar__custom:focus::placeholder{color:transparent}
 .mode-bar input.mode-bar__custom[data-active="true"]:not(:focus){color:var(--accent);background-color:var(--bg-2)}
+/* The line under the field (release 516): what it takes while it has
+   focus, or what went wrong. It floats under the field, so the bar
+   keeps its height, and wraps rather than run past the screen. */
+.mode-bar__cluster:has(.mode-bar__custom-line){position:relative}
+.mode-bar__custom-line{position:absolute;top:calc(100% + 4px);right:0;z-index:20;box-sizing:border-box;width:max-content;max-width:min(22rem, calc(100vw - 2rem));margin:0;padding:.4rem .6rem;border-radius:var(--radius-sm);background:var(--bg-0);box-shadow:0 0 0 1px var(--rule), 0 4px 12px rgb(0 0 0 / .12);color:var(--fg-1);font-size:var(--fs-200);font-weight:var(--fw-regular);line-height:1.35;text-align:left;white-space:normal;overflow-wrap:break-word}
+.mode-bar__custom-line[data-wrong="true"]{color:var(--fg-0)}
+.mode-bar__custom-line[hidden]{display:none}
 
 /* ---- Options (S5) ----
    The button names the word list; its panel is a grouped list

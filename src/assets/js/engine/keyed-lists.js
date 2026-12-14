@@ -36,6 +36,9 @@ export const KEYED_LISTS = Object.freeze({
   "preferences.kits": { pref: "kits", key: (k) => str(obj(k).name).trim().toLowerCase() },
   "preferences.customThemes": { pref: "customThemes", key: (t) => str(obj(t).id) },
   "preferences.historyPresets": { pref: "historyPresets", key: (h) => str(obj(h).name).trim() },
+  /* Presets of the whole set of settings (setting-presets.js, release
+     518), by name, with no regard to capitals. */
+  "preferences.settingPresets": { pref: "settingPresets", key: (h) => str(obj(h).name).trim().toLowerCase() },
 });
 const spec = (path) => KEYED_LISTS[path];
 export const listOf = (p, path) => {

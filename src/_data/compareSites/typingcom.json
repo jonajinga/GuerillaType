@@ -1,0 +1,162 @@
+{
+  "name": "Typing.com",
+  "url": "https://www.typing.com/",
+  "checked": "2026-12-13",
+  "rows": {
+    "free": {
+      "mark": "partly",
+      "text": "Lessons, tests, and games are free. The paid plan adds more.",
+      "source": "https://www.typing.com/plus"
+    },
+    "paid_plan": {
+      "mark": "yes",
+      "text": "PLUS adds no ads, extra units, assignments, auto grading, and unlimited data retention.",
+      "source": "https://www.typing.com/plus"
+    },
+    "ads": {
+      "mark": "yes",
+      "text": "",
+      "source": "https://www.typing.com/student/tests"
+    },
+    "account_needed": {
+      "mark": "no",
+      "text": "An account saves your progress.",
+      "source": "https://www.typing.com/student/lessons"
+    },
+    "signin_methods": {
+      "mark": "yes",
+      "text": "Google, Microsoft, Clever, ClassLink, or a username and password.",
+      "source": "https://www.typing.com/student/signup"
+    },
+    "lessons": {
+      "mark": "yes",
+      "text": "Beginner, Intermediate, and Advanced levels.",
+      "source": "https://www.typing.com/student/lessons and https://www.typing.com/curriculum/keyboarding"
+    },
+    "adaptive": {
+      "mark": "yes",
+      "text": "Adaptive Practice lists your problem keys.",
+      "source": "https://www.typing.com/student/lessons"
+    },
+    "timed_tests": {
+      "mark": "yes",
+      "text": "1, 3, and 5 minutes.",
+      "source": "https://www.typing.com/student/tests"
+    },
+    "word_tests": {
+      "mark": "no",
+      "text": "Tests are timed, by page, or 10-key.",
+      "source": "https://www.typing.com/student/tests"
+    },
+    "quotes": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "punct_numbers": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "books": {
+      "mark": "no",
+      "text": "",
+      "source": "https://www.typing.com/student/lessons"
+    },
+    "own_text": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "code": {
+      "mark": "partly",
+      "text": "A coding curriculum covers HTML, CSS, and JavaScript.",
+      "source": "https://www.typing.com/"
+    },
+    "games": {
+      "mark": "yes",
+      "text": "6 games.",
+      "source": "https://www.typing.com/student/games"
+    },
+    "live_races": {
+      "mark": "no",
+      "text": "",
+      "source": "https://www.typing.com/student/games"
+    },
+    "duels": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "leaderboards": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "stats_history": {
+      "mark": "yes",
+      "text": "Signed-in users see speed, accuracy, and time. The free plan keeps 70 days.",
+      "source": "https://www.typing.com/student/lessons"
+    },
+    "key_stats": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "export": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "layouts": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "languages": {
+      "mark": "yes",
+      "text": "Lessons in English, Spanish, and Portuguese.",
+      "source": "https://www.typing.com/student/lessons"
+    },
+    "themes": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "sounds": {
+      "mark": "yes",
+      "text": "A Sounds control.",
+      "source": "https://www.typing.com/student/typing-test/1-minute"
+    },
+    "offline": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "mobile": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "open_source": {
+      "mark": "no",
+      "text": "",
+      "source": "https://www.typing.com/"
+    },
+    "classes": {
+      "mark": "yes",
+      "text": "The teacher portal is free for unlimited students and classes.",
+      "source": "https://www.typing.com/"
+    },
+    "privacy_notes": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    }
+  },
+  "strengths": [
+    "Offers free classroom tools with single sign-on and roster sync.",
+    "Has a large curriculum that goes beyond typing.",
+    "Lets a guest take a test without signing in."
+  ]
+}

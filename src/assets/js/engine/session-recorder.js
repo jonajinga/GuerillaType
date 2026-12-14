@@ -16,6 +16,7 @@ import { slowScore, SLOW_CLEAN_TO_RETIRE } from "./slow-words.js";
 import { HESITATION_FIELDS } from "./limits.js";
 import { isCustomBookSlug } from "./book-structure.js";
 import { addRun as addWorkRun, ensureWorks } from "./work-stats.js";
+import { ensureZenBests, applyZenRun } from "./zen-bests.js";
 import { addTextRun, ensureTextStats, missesOf, addTextMisses } from "./text-stats.js";
 import { feedRun, skipReason, newTrack, reading, curOf, runReport, reasonLine, regions, levelBand, trackId, cleanSkill, capSkill, emptySkill, parseTrackId, textScript, trackLang, SCRIPTS } from "./skill.js";
 import { referenceFor } from "./skill-ref.js";
@@ -24,6 +25,7 @@ import { countsAsRun as countsForMissions, WHOLE_TEXT_MODES, tallyRun } from "./
 import { keyCellFor } from "./layouts.js";
 import { bucket as quoteBucket } from "./quotes.js";
 import { runWpm } from "../util/speed-unit.js";
+import { cleanTags } from "./social.js";
 /* The kinds of word practice a run may be marked as (entry.pk). */
 export const PRACTICE_KINDS = ["missed", "slow", "mixups", "review"];
 import { noBestReason, TEST_MODES, RULE_WORDS, testKey, setupOfRun, quoteBestKey, countsForQuoteBest, quoteOpening } from "./test-rules.js";
@@ -286,6 +288,13 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
      layout's level (engine/skill.js), not to the keyboard's. Only when
      it was, so a keyboard run's record is the one it always was. */
   if (result.touch) entry.tch = 1;
+  /* The tags chosen before the test (preferences.runTags; the owner,
+     December 13, 2026), on the run from the start, stamped as a tag put
+     on from the card is (personal.js setSessionTags). */
+  {
+    const tags = cleanTags(result.tags);
+    if (tags.length) { entry.tags = tags; entry.tagsAt = entry.at; }
+  }
   /* How long the text was, for the modes whose length is the text
      itself: "w:50" for fifty words, "q:long" for a long quote (the
      quotes page's own three lengths). The history table could not say
@@ -425,6 +434,10 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
     ensureWorks(p);
     /* The same for the texts of your own (engine/text-stats.js). */
     ensureTextStats(p);
+    /* The zen bests (release 520; engine/zen-bests.js), taken once from
+       the zen runs kept, before this run joins them, so this run alone
+       can be the one that sets a new one. */
+    ensureZenBests(p);
     p.sessions = p.sessions || [];
     p.sessions.unshift(entry);
     if (p.sessions.length > SESSIONS_CAP) p.sessions.length = SESSIONS_CAP;
@@ -486,6 +499,10 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
       if (entry.wpm > (Number(p.lifetime.bestTestWpm) || 0)) p.lifetime.bestTestWpm = entry.wpm;
       if (entry.acc > (Number(p.lifetime.bestTestAcc) || 0)) p.lifetime.bestTestAcc = entry.acc;
     }
+    /* Zen's own bests (release 520): kept apart from the personal bests,
+       which zen, being practice, never sets. A flagged run sets none
+       (engine/zen-bests.js, isZenRun). */
+    if (entry.mode === "zen") meta.zenBests = applyZenRun(p.zenBests, entry);
     /* The quote's own best (test-rules.js, quoteBestKey): a counted
        quote test, or a Repeat of one, which sets no length best but
        may beat its own quote. `quoteId` comes from the page that knew

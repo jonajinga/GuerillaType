@@ -8,6 +8,12 @@
      {% guideFlow "Label" %} id: Words | More [strong]  a -> b  a => b  - A step. {% endguideFlow %}
      {% guideTabs "Label" %}{% guideTab "Name" %} ... {% endguideTab %}...{% endguideTabs %}
      {% guideShot "name", "phone" | "computer", "Alt text", "Caption" %}
+     {% siteShot "name", "Alt text" %}
+
+   siteShot is for a page outside the guide (the About page): one
+   figure holding the phone's picture and the computer's, each in both
+   theme kinds; the page's stylesheet shows the one that fits the
+   window and the theme, and the others are never fetched.
 
    A page that holds a shortcode in a branch only one build shows
    ({% if site.accounts.enabled %}) is resolved by Nunjucks before the
@@ -91,5 +97,20 @@ export function register(eleventyConfig) {
       return `<img class="gw-shot__img gw-shot__img--${theme}" src="${SHOT_URL}${file}?v=${String(sha).slice(0, 8)}" width="${width}" height="${height}" loading="lazy" decoding="async" alt="${esc(alt)}">`;
     }).join("");
     return block(`<figure class="gw-shot gw-shot--${size}"><div class="gw-shot__frame">${imgs}</div><figcaption>${esc(caption)}</figcaption></figure>`);
+  });
+
+  eleventyConfig.addShortcode("siteShot", (name, alt) => {
+    const accounts = process.env.GT_ACCOUNTS === "1";
+    const imgs = ["phone", "computer"].map((size) => THEMES.map((theme) => {
+      const e = lock()[keyOf(name, size, theme)];
+      if (!e) {
+        if (process.env.GUIDE_SHOTS_BOOTSTRAP === "1") return "";
+        throw new Error(`siteShot: no picture "${keyOf(name, size, theme)}" in scripts/lib/guide/shots.lock.json; run npm run guide-shots`);
+      }
+      const useOn = accounts && e.onFile;
+      const file = useOn ? e.onFile : e.file, sha = useOn ? e.onSha : e.sha, width = useOn ? e.onWidth : e.width, height = useOn ? e.onHeight : e.height;
+      return `<img class="gw-shot__img gw-shot__img--${theme} site-shot__img--${size}" src="${SHOT_URL}${file}?v=${String(sha).slice(0, 8)}" width="${width}" height="${height}" loading="lazy" decoding="async" alt="${esc(alt)}">`;
+    }).join("")).join("");
+    return `<figure class="site-shot"><div class="gw-shot__frame site-shot__frame">${imgs}</div></figure>`;
   });
 }

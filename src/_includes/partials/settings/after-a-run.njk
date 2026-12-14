@@ -15,6 +15,13 @@
   <h2 id="after-a-run-title" tabindex="-1">{{ settingsCopy.title("after-a-run") | safe }}</h2>
 </header>
 
+  {# Save results (the owner, December 13, 2026): on. Off, a run on the
+     typing test is shown and forgotten (practice-boot.js, handleUnsaved);
+     the test's Options has the same switch. #}
+  {{ row.group("result-saving") }}
+    {{ row.toggle("pref-saveResults", { checked: true }) }}
+  {{ row.endgroup("result-saving") }}
+
   {#- The results card's layout opens one level down (plans/quiet.md,
       phase 4), from this row. -#}
   {{ row.group("after-a-run-card") }}
@@ -81,6 +88,16 @@
   {{ row.group("result-tags") }}
     <div class="tag-rows" id="tag-picker" role="group" aria-label="Tags offered on the results card"></div>
     <p class="settings-note" id="tag-picker-status" role="status"></p>
+    {#- Your own tags (the owner, December 13, 2026): up to 16, each up to
+        16 characters, kept in the profile and never shown to anybody
+        else. pages/settings-personal.js draws the list and saves. -#}
+    <div class="tag-rows" id="own-tags" role="group" aria-label="Your own tags"></div>
+    <div class="settings__row glist__row own-tags__add">
+      <label class="glist__label" for="own-tag-new" id="own-tag-new-name">Your own tag</label>
+      <input type="text" id="own-tag-new" class="own-tags__input" maxlength="16" autocomplete="off" spellcheck="false" enterkeyhint="done" data-form-type="other" data-1p-ignore="" data-lpignore="true" data-bwignore="true">
+      <button type="button" class="btn btn--small" id="own-tag-add">Add</button>
+    </div>
+    <p class="settings-note" id="own-tags-status" role="status"></p>
   {{ row.endgroup("result-tags") }}
 
   {#- One level down: the results card's layout (the owner's request of

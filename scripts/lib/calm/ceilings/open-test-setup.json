@@ -3,9 +3,9 @@
   "page": "/practice/?mode=words&words=10",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 25, "first": 16, "screens": 0.8, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 29, "first": 18, "screens": 0.8, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 25, "first": 16, "screens": 0.8, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 29, "first": 18, "screens": 0.8, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 }
   }
 }

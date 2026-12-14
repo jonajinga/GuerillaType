@@ -122,6 +122,10 @@ export function runGame(game) {
   const modeOf = (id) => data.modes.find((m) => m.id === id) || data.modes[0];
   const keyOf = (id) => modeOf(id).key;
 
+  /* Save results (release 517): off, a round is shown and then
+     forgotten, as a run on the typing test is. */
+  const saving = () => { try { return ((getActive() || {}).preferences || {}).saveResults !== false; } catch { return true; } };
+  { const so = document.getElementById("gx-save-off"); if (so) so.hidden = saving(); }
   function readBest(id) {
     const p = getActive() || {};
     const m = ((p.gameStats || {}).byMode || {})[keyOf(id)] || {};
@@ -462,7 +466,8 @@ export function runGame(game) {
     /* A round that cannot count (Ciphers' Daily played again on this
        device) asks for no ticket; its card still says why. */
     const skip = !!(game.skipBoard && game.skipBoard(mode));
-    if (boardId && apiTagged()) {
+    /* With Save results off the round posts nowhere, so it asks for no ticket. */
+    if (boardId && apiTagged() && saving()) {
       boardStart = import("../lb/game-post.js").then((m) => m.startRound(boardId, { ticket: !skip })).catch(() => null);
       if (!skip && gameBoard(boardId).check === "replay") {
         const late = {};
@@ -543,7 +548,7 @@ export function runGame(game) {
   /* A round begun again, or left with the page, reports the typing it
      had (release 311): its points to Service, as a round's are. */
   function leaveRound() {
-    if (!clock || !clock.ms) { clock = null; return; }
+    if (!clock || !clock.ms || !saving()) { clock = null; return; }
     const keys = tally.right + tally.wrong;
     reportService({ activeMs: clock.ms, acc: keys ? (tally.right / keys) * 100 : 0, keys, even: clock.even, run: true });
     reportTime(clock.ms, { even: clock.even });
@@ -586,13 +591,17 @@ export function runGame(game) {
     const before = readBest(mode);
     const kept = tally.right >= MIN_KEYS;
     const counts = sum.counts !== false;           // a lost race sets no best
-    const isBest = kept && counts && score > 0 && score > before.score;
+    /* Save results off (release 517): nothing of the round is kept or
+       sent: no Service, no site totals, no best, no daily count, no
+       mission, no achievement, no board and no analytics. */
+    const save = saving();
+    const isBest = save && kept && counts && score > 0 && score > before.score;
     /* Service (release 311): every round's typing counts, kept or not;
        a speed over the site's flag limit counts nothing. */
-    const service = reportService({ activeMs, acc, keys, suspect: wpm > FLAG_WPM, even, run: true });
-    reportTime(activeMs, { suspect: wpm > FLAG_WPM, even });
+    const service = save ? reportService({ activeMs, acc, keys, suspect: wpm > FLAG_WPM, even, run: true }) : { text: "", line: "" };
+    if (save) reportTime(activeMs, { suspect: wpm > FLAG_WPM, even });
     let earned = [], quiet = 0;
-    if (kept) {
+    if (kept && save) {
       /* What the profile proved before this round was saved: earned by
          the history (by runs typed before the catalog grew, say), so the
          card says so in one line and lists only what the round earned
@@ -645,7 +654,7 @@ export function runGame(game) {
         quiet = (got.quiet || []).length;
       } catch {}
     }
-    try {
+    if (save) try {
       Analytics.gameOver({ mode: keyOf(mode), score, caught: sum.count || 0, missed: sum.missed || 0, bestStreak: tally.bestStreak, speed: 1 });
       if (isBest) Analytics.gameNewBest({ mode: keyOf(mode), score });
     } catch {}
@@ -693,8 +702,9 @@ export function runGame(game) {
         : bestChipHtml(bestText);
     const svcHtml = svc ? `<span class="results__chip gx-end__svc">${esc(svc).replace(/^(\+[\d,.]+)/, '<b class="results__chip-v">$1</b>')}</span>` : "";
     el.endBest.innerHTML = [bestHtml, svcHtml].filter(Boolean).join(" ");
-    el.endNote.hidden = kept;
-    el.endNote.textContent = kept ? "" : `This round is not kept: it had fewer than ${MIN_KEYS} right keys.`;
+    el.endNote.hidden = kept && save;
+    el.endNote.textContent = !save ? "Save results is off, so this round is not saved and counts toward nothing."
+      : kept ? "" : `This round is not kept: it had fewer than ${MIN_KEYS} right keys.`;
     if (earned.length) {
       let byId = null;
       try { byId = (await catalog).byId; } catch {}
@@ -728,7 +738,7 @@ export function runGame(game) {
     const boardBox = document.getElementById("gx-end-board");
     if (boardBox) { boardBox.hidden = true; boardBox.textContent = ""; }
     const boardId = boardOfMode(game.id, mode);
-    if (boardBox && boardStart && boardId && kept) {
+    if (boardBox && boardStart && boardId && kept && save) {
       const roundLog = { t: log.t, k: log.k, r: log.r };
       const claimed = { score, ms: Math.round(gameMs), won: !!sum.won, count: Number(sum.count) || 0, quit: !!outcome.quit };
       /* A race's mode is its ghost's speed, in the reader's unit. */

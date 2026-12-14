@@ -2,6 +2,12 @@
 
 These settings change what happens when a run ends. They hold what the results card shows, whether the next run starts at once, the numbers and charts, and your daily goal. The card itself is told in [The results card](/guide/the-results-card/).
 
+### Whether a run is kept
+
+| Setting | What it does | Choices |
+|---|---|---|
+| **[Save results](/settings/after-a-run/#pref-saveResults)** | Off, a run you finish on the typing test, and a round of a game, is shown and then forgotten: it is not in your stats and counts toward nothing, such as a personal best, a mission, coins or a streak. A line above the test says so while it is off.{% if site.accounts.enabled %} Ranked runs, duels and races always count.{% endif %} Told in [Saving results](/guide/the-results-card/#saving-results). | On or off. Starts on. |
+
 ### The card's layout and parts
 
 | Setting | What it does | Choices |
@@ -75,4 +81,4 @@ Each part also has arrows, or a handle to drag, that move it.
 |---|---|---|
 | **[Daily goal](/settings/after-a-run/#pref-dailyGoal)** | Sets whether the goal is minutes of typing, words typed (five characters to a word, as in a speed) or runs finished, each day. Told in [Your daily goal](/guide/daily-goal/). | Off; Minutes of typing; Words typed; Runs finished. Starts at Off. |
 | **[Goal for each day](/settings/after-a-run/#goal-amount)** | How much of it makes a day's goal. The amounts follow the kind you chose, and the day starts at midnight by your device's clock. | Amounts for the kind chosen. |
-| **[Result tags](/settings/after-a-run/#result-tags)** | The tags the results card offers. You put a tag on a run from its card. Told in [Tags, pins and favorites](/guide/tags-pins-and-favorites/). | One row for each tag. |
+| **[Result tags](/settings/after-a-run/#result-tags)** | The tags the results card offers, with your own tags under them. You put a tag on a run from its card. Told in [Tags, pins and favorites](/guide/tags-pins-and-favorites/). | One row for each tag. |

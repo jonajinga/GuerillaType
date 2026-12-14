@@ -676,7 +676,7 @@ function mountPreview({ signal, later = setTimeout } = {}) {
   }
   function paint() {
     box.dataset.typos = val("pref-indicateTypos") || "below";
-    box.dataset.smooth = val("set-smooth-caret") === false ? "off" : (val("pref-caretSmoothSpeed") || "medium");
+    box.dataset.smooth = val("set-smooth-caret") === false ? "off" : (val("pref-caretSmoothSpeed") || "slow");
     const l = cursorNow();
     caret.className = "tt-caret tt-caret--" + l.shape;
     applyCursorLook(box, l);

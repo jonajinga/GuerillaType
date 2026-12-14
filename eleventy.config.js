@@ -297,6 +297,8 @@ const CSS_ORDER = [
   /* The site's own pages, the Apple way (family G, 23 November 2026):
      long text, the walls, the small pages and a shared run. */
   "pages/site-pages.css",
+  /* The About page (the owner's request of December 13, 2026). */
+  "pages/about.css",
   "components/social.css",
   "print.css",
 ];
@@ -388,6 +390,8 @@ const PAGE_BUNDLES = {
      terms, Sitemap, Why contribute and a shared run. Offline keeps none,
      since the service worker keeps no page stylesheet for it. */
   site: ["pages/apple.css", "pages/article.css", "pages/site-pages.css"],
+  /* The About page: a site page with the guide's pictures and its own rows. */
+  about: ["pages/apple.css", "pages/guide-media.css", "pages/site-pages.css", "pages/about.css"],
   /* A shared run (/r/) draws the results card, which the other site pages
      do not: it keeps the card's stylesheet out of global.css (December 9, 2026). */
   share: ["pages/apple.css", "pages/article.css", "pages/site-pages.css", "pages/results-card.css"],
@@ -502,6 +506,9 @@ const PAGE_CSS_RULES = [
   [/^\/changelog\/$/, "corpus"],
   [/^\/r\/$/, "share"],
   [/^\/(privacy|terms|sitemap|why-contribute)\/$/, "site"],
+  [/^\/about\/$/, "about"],
+  // The comparison and a site's own page (plans/compare.md) share the About page's sheet.
+  [/^\/compare\/([a-z0-9-]+\/)?$/, "about"],
   [/^\/(search|offline)\/$/, ""],
 ];
 export function pageCssFor(url) {

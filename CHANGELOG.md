@@ -25,27 +25,34 @@ The tenth release of the guide as a wiki (plans/guide-wiki.md, W10), and the las
 - check-guide-coverage is a failing check now, as the plan said it would be at W10: every page, setting, mode, game, modifier, rule, rank and achievement family the gate reads has an article that claims it and links to it. The last claims: five endless modes linked from Endless runs, the Pay book and the Service book (main made them pages of their own), and What's new.
 - Main's facts carried in: answers in Ask the guide fold away, and an installed app takes words or a file from another app's Share menu.
 
-## Release 523: The guide's pages on competing and people (2026-12-14)
+## Release 526: The guide's pages on competing and people (2026-12-14)
 
-The ninth release of the guide as a wiki (plans/guide-wiki.md, W9). The release number is a placeholder (order 551); the coordinating session renumbers at ship. No change to the account service. The whole topic is in the build with accounts alone, and so is its What's new entry.
+The ninth release of the guide as a wiki (plans/guide-wiki.md, W9). The release number is a placeholder (order 554); the coordinating session renumbers at ship. No change to the account service. The whole topic is in the build with accounts alone, and so is its What's new entry.
 
 - 47 articles in one topic, Compete and people: your account, boards and ranking, duels and live races, friends, and camps, classes and families. The old article on accounts, leaderboards and public pages is gone; its addresses lead to the new articles.
 - Main's train of December 13 is in: standing duels, live duels, group races, watching, replays, videos, signed-out racing and Say each have an article, written from the code. Where the old article and the code differed, the code won: the text limits are the build's own numbers, and Say waits 3 seconds between phrases.
 - The second reading corrected Ranked runs (seven cards), Leaderboards and How ranking works (the filters, the place card, How boards work), Open duels (Near me, three open at a time), Best of three, and the inbox (live race asks).
 - The leaderboards page's How boards work and the ranked page's information button open the new articles, and check-ranked-cards pins the new address.
 
-## Release 522: The guide's pages on Settings (2026-12-14)
+## Release 525: The guide's pages on Settings (2026-12-14)
 
-The eighth release of the guide as a wiki (plans/guide-wiki.md, W8). The release number is a placeholder (order 550); the coordinating session renumbers at ship. No change to the account service.
+The eighth release of the guide as a wiki (plans/guide-wiki.md, W8). The release number is a placeholder (order 553); the coordinating session renumbers at ship. No change to the account service.
 
 - 29 articles in one topic, Settings (28 in the build without accounts): how Settings works, a page for each group, and a page for each thing a group opens. Written from the code and read a second time against it. The old Settings article stays as the short opening article, so its address and the information buttons that open it keep working.
 - Main's correction of December 13 (Motion off in Accessibility stills the cursor's glide and the text's sliding) is carried into Text and cursor.
 - The help sheet's common question on sounds opens Sound.
 - The whole guide on one page outgrew Nunjucks' stack at 231 parts: each include runs inside the one before it when nothing waits, and the page failed to render ("Maximum call stack size exceeded"). A new shortcode, guideRest, waits one turn and writes nothing; `scripts/guide-all-page.mjs` writes the page's include lines in the map's order with a rest after every twenty parts, so each group starts on a fresh stack. The page's words and HTML are unchanged.
 
-## Release 521: The guide's pages on Stats (2026-12-14)
+## Release 524: Missions hold still as they load (2026-12-14)
 
-The seventh release of the guide as a wiki (plans/guide-wiki.md, W7). The release number is a placeholder; the coordinating session renumbers at ship. No change to the account service beyond W6's.
+Two checks failed on main in the build with accounts. One was the page, and one was the check.
+
+- Missions (src/assets/css/partials/pages/profile.css): the week's operation line, shown from December 14, 2026, sets the operation's name in Inter semibold inside a line of Inter regular. Inter 400 is asked for at the first frame (firstFonts.js) and the semibold face later with fonts.css, so for a moment one face is Inter and the other the size-matched fallback; the two sit at different baselines and the line was 45.78 px tall instead of 44.78 px, and everything under it rose a pixel when the second face came. Measured at 390 px with each face held back: 44.78 px with both faces or neither, 45.78 px with one. The name now has a line height of 1, inside the line's 1.4, and the line is 44.78 px in every state. check-missions failed this under load ("every part and heading stands where that frame put it").
+- check-service: the card's theme check set the dark scheme with emulateMedia after the page had loaded. The page picks its theme from the system as it loads (layouts/base.njk) and follows a later change only with Follow my system on, so the check measured the light theme twice and found the card darker than the page in "dark". The card is right: it is the text color, so it turns with the theme (release 509). The check now opens a context in each scheme, and first checks that the page opened in that theme. Its comment, which said the card is dark in both themes, now says what the card does.
+
+## Release 523: The guide's pages on Stats (2026-12-14)
+
+The seventh release of the guide as a wiki (plans/guide-wiki.md, W7). No change to the account service beyond W6's.
 
 - 28 articles in one topic, Stats, the same in both builds: the page as a whole, speed and accuracy, keys, runs and bests, and the reports. Written from the code and read a second time against it.
 - Two information buttons on Stats, Endurance and Training, open the reports' own articles.
@@ -53,6 +60,72 @@ The seventh release of the guide as a wiki (plans/guide-wiki.md, W7). The releas
 - Found by the gates and corrected: the This month section opened with five sentences where its information sheet takes three; Stats asks the guide for the old id `achievements`, which now leads to the Achievements article; four articles that information buttons open joined the kept ids; a link named the wrong Settings group; check-content-style pins the heatmap's new address; the sentence check-achievements pins came back; the Stats article's table gives each article its own row, so no two short links crowd; twelve questions gained phrases, and one was reworded to ask for the report it names.
 - check-time-skill-boards (changed on main in release 514) forbade the words Time typed anywhere in the guide of the build without accounts. Stats names its own figure Time typed in both builds, and the Stats articles name it as Stats does; the gate now forbids the board (its name as a board, its article, its address) in the guide, and the words themselves on the privacy page and What's new, as before.
 - Measured: the index is 229 KB (ceiling 350 KiB), the terms 577 KB in 16 files, the texts 980 KB in 23. Calm: /guide/all/ and /guide/a-z/ raised to their measured values under the coordinating session's standing approval of December 13, 2026; two of their ceilings went down.
+
+## Release 522: GuerillaType beside other typing sites (2026-12-14)
+
+The owner's words in the session of December 13, 2026, recorded in plans/compare.md; built with release 521 and shipped after it. Both builds.
+
+- **The comparison** (src/compare.njk, src/compare-site.njk, src/_data/compare.js, src/_data/compareSites/): /compare/ and a page for each of ten sites, and a four-row table on /about/. This site's column is worked out from the data. Each other site's cells hold only what was seen on that site on December 13, without an account; the sources are in plans/compare-sources.md. No price is written. One site that refuses automated visits is left out.
+- **The rule.** CLAUDE.md and `compare` in scripts/lib/public-clean-terms.json: other typing sites' names are allowed in the comparison's files and the About page alone. `check-public-clean` gains that allowance, for file names too, and fails the names everywhere else as before.
+- Each site's name in the About page's small table opens that site's page, so every comparison page is two presses from the footer (check-menu-coverage, B).
+
+## Release 521: What is GuerillaType? (2026-12-14)
+
+The owner's request of December 13, 2026, drawn on a design board first (the board's ten questions and the owner's answers are in plans/about.md); the comparison followed the owner's words in the session, recorded in plans/compare.md. Both builds.
+
+- **The link.** `What is GuerillaType?` is the last thing under the test on the home page, for everyone, a 44 px target, out of sight while a test runs (`.tt-about` in the typing shell, home only). The home page's calm ceilings rise by the link alone: three interface words and one control in the first screen at each size.
+- **/about/** (src/about.njk, pages/about.css, its own stylesheet bundle): what the site is, a row for each main place with the guide's picture of the real page (the phone's under 768 px, the computer's from there, in the theme in use) and one link, who it is for, what I promise, Start typing. The Duels row is in the build with accounts only. The gift line shows only once giving is switched on. The old redirect from /about/ to the guide is gone. A row in the footer and so an entry in search.
+- **Pictures.** The picture tool gains `seed` (a made-up year of runs at a learner's speed) for pages that are empty until there are runs, and the shortcode `siteShot` for a page outside the guide. New pictures: your-texts, stats, coach.
+- **Stats** (its own commit): the range control joins the title's row from 1200 px, not 900, so it no longer covers the title; a report's name keeps its longest word whole.
+- **Calm.** Every page with the footer has one more interface word, and a few a fifth of a screen more, for the About row; the coordinating session approved that raise on December 14.
+
+## Release 520: Zen bests (2026-12-14)
+
+Placeholder number (order 550); the coordinator renumbers. The owner, December 14, 2026: zen stays practice, never a test's personal best and never on a board, and keeps bests of its own, "zen bests".
+
+- engine/zen-bests.js, pure: `long`, the most typing time in one run, active time (engine/active-time.js; the run's `am`, else its length), so idle time counts nothing; `words`, correct characters over five, whole, the site's word as Stats counts it (a saved run keeps no count of whole words, so this is the measure the saved runs can fill); `s5`, `s15`, `s30` and `s60`, the fastest run (its exact speed, as util/speed-unit.js runWpm) that reached that much typing time; `acc` and `cons`, 5 minutes or more. Any saved zen run counts toward `long` and `words`; a flagged run counts toward none. A record is { v, id, at }; a higher value replaces it, a tie stays with the earlier run.
+- Kept in the profile as `zenBests` (profiles.js). The recorder fills them before a run joins the list and weighs the run (meta.zenBests). storage.js fills them once at load for a browser with zen runs and a profile without them; an imported backup without them takes them from its runs (profiles.js upgradeProfile). Sync: the blob carries them (left out while a profile has none), and the fold keeps the higher of each by `v` (maxByField), filling a side that has none from that side's runs. No account service change: the blob is stored as it comes.
+- The results card: "New zen best" (or "New zen bests") where a test says "New personal best", and each one set, "Longest zen run: 42 minutes". Stats: a group "Your zen bests" at the end of Personal bests, one card for each, with "See this run" to /stats/?run=<id>. The guide's Zen article has "What zen keeps"; the line about other devices is in the build with accounts alone. The site map's line names them.
+- Gate: scripts/check-zen-bests.mjs (npm run zen-bests, both builds).
+
+## Release 519: A slower cursor glide, and your rank beside XP (2026-12-14)
+
+The owner, December 14, 2026: "make the default glide speed slow for everyone". Cursor glide speed defaults to Slow (180 ms) where it was Medium (120 ms): settings-meta.js, settings-page.js, settings-boot.js and practice-boot.js. A speed a person chose is kept. The guide's Smooth cursor motion line says so. check-settings-effects expects 180 ms by default, tries Fast and Medium, and the profiles round picks Fast. check-stats-numbers reads History's own table, not 517's By tag table above it.
+
+XP in Earned (the owner, December 14, 2026, with a screenshot of "XP 9,091, down 318" as a plain row): a run that did not raise XP drew a plain detail row. fx/tallies.js xpStillHtml draws it as the XP tally, with the rank's insignia, the total and the change on the right ("−318" or "No change"); a run with no total yet (Soon, Not worked out, No change) shows that word in the total's place. The row keeps id results-xp-said and its tooltip.
+
+## Release 518: Presets of all your settings (2026-12-14)
+
+The owner, December 13, 2026: save the whole set of settings (look, sound, test options) under a name and apply it in one press, with a plain note that a preset does not change itself when settings change later; keep the lettered pins as they are; find the clearest home. No change to workers/api or functions/, and no migration: presets live in the profile's preferences.
+
+- Where: Settings, Profile and data, Presets, beside Export settings. A preset is the set a settings file holds, kept in the profile in place of a file, and Settings is where a person changes what a preset puts back. The group already had the name; its one line to the lettered presets, now pins, stays at its foot as "Presets from before are pins" (check-pinned and check-social follow).
+- What: `preferences.settingPresets`, [{ name, at, settings, preferences }], at most 8, a name of 1 to 24 characters (setting-presets.js). A preset holds what profiles.js `settingsFile` writes, less your own tags, the tags on, Save results and the presets themselves (`LEAVE_OUT_OF_PRESET`); a settings file now leaves the presets out too. Apply goes through `applySettingsValues`, which Import settings now shares, and reloads the page with a note, its theme settled first. Saving under a name already used, in any capitals, replaces that preset.
+- Sync: a keyed list (engine/keyed-lists.js, by name with no regard to capitals; merge.js caps it at 8), so presets saved on two devices apart both keep. Reset settings keeps them (KEEP_ON_RESET).
+- Guide: Presets under Tags, pins and favorites, the settings section, and Pinned and recent's note on the lettered presets. Privacy: preset names are among the words you type that sync carries.
+
+## Release 517: Tags before a test, and a switch for saving results (2026-12-14)
+
+The owner, December 13, 2026: tags chosen before a test, your own tags up to 16 characters, private to you, and Stats comparing runs by tag; and a switch, on by default, that keeps new runs from being saved or counted anywhere, with a plain line near the test while it is off. No change to workers/api or functions/, and no migration: both live in the profile's preferences, which sync already carries.
+
+- Tags. `preferences.runTags` (the tags on now, at most 8) and `preferences.ownTags` (your own, at most 16). An own tag is kept as "~" and its words (engine/social.js, `isOwnTag`, `cleanOwnWords`: 1 to 16 characters of letters, marks, numbers, spaces and a little punctuation), so it is never read as a fixed id. `cleanTags` keeps own tags after the fixed ones, so sync's fold (merge.js) keeps them on runs; an older build drops them. The recorder files the tags on the run with `tagsAt` (session-recorder.js). The dialog is partials/practice/shell/tags.njk, worked by pages/practice-tags.js; Settings, After a run, Result tags lists your own with Remove and an Add field (settings-personal.js). The results card's tag row offers your own too. Stats: History's Tag filter lists own tags, the CSV's tags column is the tags' words separated by semicolons (was ids separated by spaces), and a By tag table (stats/history.js `byTag`) sits under the histogram.
+- Save results. `preferences.saveResults`, on unless false. Off, practice-boot.js `handleUnsaved` runs in place of everything after the run ends, as `handleFailed` does, but also sends nothing: no Service report, no site totals record, no analytics events, no pieces of a long run (meterTick, meterLeave), and no started or restarted count. The card is headed Not saved, with Turn saving on and no Share. A ranked run, a duel and a race ignore it. Games honor it too (games/shell.js): off, a round sends no Service report or site totals, asks for no board ticket and posts nowhere, keeps no best, daily count, mission or achievement, and its end screen says so; a line on each game's start screen says Save results is off.
+- The line above the test (#tt-flags), written in the first paint from the stored profile (src/_data/resultTags.js gives it the labels), so it never moves the text.
+- Guide: the test bar's rows, Tags before a test, Your own tags, Compare runs by tag, Saving results, the settings section. Privacy: what stays on the device.
+
+## Release 516: Custom lengths in hours and minutes, and 0 for zen (2026-12-14)
+
+The owner, December 13, 2026: the custom time field in the test's bar, and Time's Custom in the Practice menu (release 409, menu-custom.js), take hours and minutes as well as seconds ("1h30m", "90m", "45s", "2h", and a plain number as seconds); 0 in the custom time or word field starts an endless test ended by the person; a value that cannot be read says so in the field's own line, never an alert.
+
+- One rule, engine/custom-length.js, read by both fields: hours, minutes and seconds written with h, m and s, each at most once and in that order, spaces and case ignored. Anything else is now refused as unread, where until now stray characters were passed over ("1x" read as 1). The time field has no upper limit (the owner, December 14, 2026: "Test time field should take more than two hours, why the limit at all"); it was 3,600 seconds. Digits past a whole number the browser holds exactly read as unread. The field's data-max is gone, the command line's index gives null for no limit and takes up to six digits, and check-command-line and check-mode-bar follow (99999 now runs as 99,999 seconds).
+- What the old hour guarded, and how each place copes with a long run, as zen and endurance runs (up to 24 hours) already do: the saved run is summary fields only, the same size at any length (engine/session-recorder.js); sync adds nothing per run, and a best's replay over the service's 256 KB is skipped as an endurance best's is (sync/keep.js); the replay store drops a text over 20,000 characters, as for zen (engine/replay-store.js); bests are keyed by length already, and a best of 10,000 seconds or more stays off the public summary, as endurance's do (test-rules.js KIND_KEY); no Worker route checks a practice run's length. Fixed here: the run chart's time ticks go past an hour and read 1:30:00 (stats/run-detail.js); History says 1h30m, not 5400s (stats/history.js); a shared result's link keeps up to a week of seconds, where it held to an hour (share/result-link.js). A long timed run closed in its tab is lost, as zen's is; only endurance saves as it goes.
+- 0 is the site's own zen (?mode=zen, ended by Esc or End test), applied as the mode list applies it, from the bar's field, from Custom in the menu, and from an address with length=0. No second endless kind. Zen is practice: engine/test-rules.js, noBestReason, gives it "practice", so it never sets a personal best; lb/qualifying.js offers boards only time and word tests, and only ranked-run.js and quote-board.js post runs, so it reaches no board in either build.
+- The line: in the bar, it floats under the field while it has focus (the hint) or after a value that cannot be read (the error, aria-invalid, kept until the next key or press, then the length in use comes back); in the phone's sheet it is a row of its own. In the menu the hint sits under the field and the error line takes its place. Time's field asks for the full keyboard (h, m and s); Words' keeps the number keypad.
+- The guide's Time test, Words test and Zen articles say the same.
+- Gate: scripts/check-custom-lengths.mjs (npm run custom-lengths, both builds): every form, every refusal, the lines, zen's no best and no board, and in a browser the bar's field on a computer and a phone, a zen run from 0 that runs on and ends with Escape, and the menu's field. check-menu-coverage's L expects the full keyboard for Time.
+
+## Release 515: A cursor that glides without a hitch (2026-12-14)
+
+The owner, December 14, 2026: "Cursor motion is still not smooth at all. Drops at each letter." A frame-by-frame record showed two faults. The ease-out curve of release 514 moved the cursor more than half way in its first frame and then crawled to a stop, a burst and a stall at every letter; and the glide was a transition of left and top, which the main thread draws, so each key's own work held a frame back. The cursor is still placed with left and top, and renderer.js (_glide) now slides it there with a linear transform animation, which the browser runs off the main thread, carrying a glide in flight into the next. The record now moves about 2.8 px every frame with none skipped. Motion off and reduced motion still stop it. check-look and check-settings-effects read the animation in place of the old transition.
 
 ## Release 514: Your rank marks your XP, and a smoother cursor (2026-12-13)
 

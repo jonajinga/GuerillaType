@@ -1,0 +1,162 @@
+{
+  "name": "10FastFingers",
+  "url": "https://10fastfingers.com/",
+  "checked": "2026-12-13",
+  "rows": {
+    "free": {
+      "mark": "yes",
+      "text": "",
+      "source": "https://10fastfingers.com/"
+    },
+    "paid_plan": {
+      "mark": "no",
+      "text": "",
+      "source": "https://10fastfingers.com/"
+    },
+    "ads": {
+      "mark": "yes",
+      "text": "",
+      "source": "https://10fastfingers.com/blog/update-oct-26"
+    },
+    "account_needed": {
+      "mark": "no",
+      "text": "An account keeps your history.",
+      "source": "https://10fastfingers.com/privacy"
+    },
+    "signin_methods": {
+      "mark": "yes",
+      "text": "Email, Google, Facebook, and Discord.",
+      "source": "https://10fastfingers.com/login"
+    },
+    "lessons": {
+      "mark": "no",
+      "text": "",
+      "source": "https://10fastfingers.com/"
+    },
+    "adaptive": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "timed_tests": {
+      "mark": "yes",
+      "text": "60 seconds. Custom mode offers 10 seconds to 10 minutes.",
+      "source": "https://10fastfingers.com/custom-typing-test"
+    },
+    "word_tests": {
+      "mark": "partly",
+      "text": "Multiplayer races use 75 words.",
+      "source": "https://10fastfingers.com/multiplayer"
+    },
+    "quotes": {
+      "mark": "no",
+      "text": "",
+      "source": "https://10fastfingers.com/"
+    },
+    "punct_numbers": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "books": {
+      "mark": "no",
+      "text": "",
+      "source": "https://10fastfingers.com/"
+    },
+    "own_text": {
+      "mark": "yes",
+      "text": "Paste your own words or text.",
+      "source": "https://10fastfingers.com/custom-typing-test"
+    },
+    "code": {
+      "mark": "no",
+      "text": "",
+      "source": "https://10fastfingers.com/"
+    },
+    "games": {
+      "mark": "partly",
+      "text": "Five modes, including multiplayer races.",
+      "source": "https://10fastfingers.com/"
+    },
+    "live_races": {
+      "mark": "yes",
+      "text": "Up to 20 players.",
+      "source": "https://10fastfingers.com/multiplayer"
+    },
+    "duels": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "leaderboards": {
+      "mark": "yes",
+      "text": "Rankings per language, and competition boards.",
+      "source": "https://10fastfingers.com/typing-test"
+    },
+    "stats_history": {
+      "mark": "yes",
+      "text": "In a signed-in profile.",
+      "source": "https://10fastfingers.com/blog/update-oct-26"
+    },
+    "key_stats": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "export": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "layouts": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "languages": {
+      "mark": "yes",
+      "text": "Over 40 languages, with a search box.",
+      "source": "https://10fastfingers.com/typing-test"
+    },
+    "themes": {
+      "mark": "yes",
+      "text": "7 built-in light and dark themes.",
+      "source": "https://10fastfingers.com/typing-test"
+    },
+    "sounds": {
+      "mark": "yes",
+      "text": "Key sounds.",
+      "source": "https://10fastfingers.com/blog/10fastfingers-v3-0-is-live"
+    },
+    "offline": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "mobile": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "open_source": {
+      "mark": "no",
+      "text": "",
+      "source": "https://10fastfingers.com/"
+    },
+    "classes": {
+      "mark": "partly",
+      "text": "Competitions can be shared by link with a class.",
+      "source": "https://10fastfingers.com/competitions"
+    },
+    "privacy_notes": {
+      "mark": "yes",
+      "text": "Visitors without an account send results, kept as daily totals after 3 days.",
+      "source": "https://10fastfingers.com/privacy"
+    }
+  },
+  "strengths": [
+    "Live multiplayer races for up to 20 players in many languages.",
+    "Public competitions that run 24 hours, which anyone can create.",
+    "A wide language list with a search box."
+  ]
+}

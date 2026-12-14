@@ -2,15 +2,8 @@
 release: 522
 date: 2026-12-14
 order: 550
-title: "The guide's pages on Settings"
-labels: [help, settings]
+title: "GuerillaType beside other typing sites"
+labels: [help]
 ---
-- New: Settings is written as short pages, one subject to a page, with pictures of the real site, charts, and flow charts.
-- New: Find a setting, changed settings and Reset, and a link to any setting each have a page.
-- New: Each group of Settings has a page: profile and data, typing test, while you type, text and cursor, after a run, look, reading, sound, keyboard, accessibility, and privacy.
-{% if site.accounts.enabled -%}
-- New: Account settings have a page of their own.
-{% endif -%}
-- New: Themes, your own theme, background pictures, typing fonts, cursor styles, key sounds, and background sounds each have a page.
-- New: Keyboard layouts, emulating a layout, the on-screen keyboard, and a physical keyboard on a phone or tablet each have a page.
-- New: The results card's layout and auto-advance to the next run each have a page.
+- New: A page sets GuerillaType beside other typing sites, row by row, and each of those sites has a page of its own. Every fact was checked on the site itself, and a cell that could not be checked says so.
+- New: The About page shows a short version, and each site in it links to that site's page.

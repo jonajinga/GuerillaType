@@ -2,12 +2,12 @@
 release: 523
 date: 2026-12-14
 order: 551
-title: "The guide's pages on competing and people"
-labels: [help, compete, friends]
-accounts: true
+title: "The guide's pages on Stats"
+labels: [help, stats]
 ---
-- New: Compete and people is written as short pages, one subject to a page, with pictures of the real site, charts, and flow charts.
-- New: Your account has pages of its own: signing in, passkeys, your codename, sync between devices, signing out and deleting an account, your public page, what others can see, notifications, and the inbox.
-- New: Leaderboards, ranked runs, how ranking works, rating, weekly leagues, the weekly hour, most improved, time typed and skill, site stats, and teams each have a page.
-- New: Each kind of duel has a page, and so do live duels, racing several friends, watching a race, its replay and video, racing signed out, and Say.
-- New: Friends, finding people, invite links, what friends did, study partners and rivals, books together, camps, classes, and families each have a page.
+- New: Stats is written as short pages, one subject to a page, with pictures of the real site, charts, and flow charts.
+- New: Time ranges, printing your stats, and Share my progress each have a page.
+- New: Pages on speed and accuracy cover the speed trend, progress over time, accuracy, and errors.
+- New: Pages on keys cover the keys you mix up, the keyboard heatmap, your slowest keys, fingers, your slowest letter pairs, and missed words.
+- New: Personal bests in Stats, run detail, history, totals, daily activity, and habits each have a page.
+- New: Each report has a page: by kind of typing, by work, the library, lesson trends, training, endurance, games, and people like you.

@@ -176,7 +176,7 @@ export default {
       {
         slug: "by-work", title: "By work",
         summary: "The By work report: each book, story, poem, quote and other named text you typed, with your speed, accuracy and time, and how its totals are kept.",
-        asks: ["speed on one book", "my wpm for a book", "stats for each book", "which works have I typed", "accuracy per poem", "sort works by speed", "how fast I type one particular book"],
+        asks: ["speed on one book", "my wpm for a book", "stats for each book", "which works have I typed", "accuracy per poem", "sort works by speed", "how fast I type one particular book", "my own text missing from the list of works"],
         covers: ["stats:by-work"],
         also: ["library-report", "by-kind-of-typing", "library", "your-texts"],
         open: [{ label: "Open By work", href: "/stats/#by-work" }],
