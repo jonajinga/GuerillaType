@@ -89,11 +89,19 @@ const later = {
        codename on others' result cards (484) */
     "privacy-standing-duel", "privacy-live-watch", "privacy-live-replay", "privacy-live-names"] : [],
   "after-a-run": [ /* The Coaching section of the results card (e4dfe824, 11 December 2026) */
-    "pref-coachCard", "pref-cardSection-coaching"],
+    "pref-coachCard", "pref-cardSection-coaching",
+    /* Save results and your own tags (release 517) */
+    "pref-saveResults", "own-tag-new"],
   "accessibility": [ /* Recent searches in Find a setting (release 413, 6006db98), the Motion switch (6ec4ddd5, 11 December 2026) */
     "pref-recentSearches", "pref-motion"],
 };
-const laterIds = (g) => (later[g] || []).flatMap((id) => [id, `${id}-name`, ...(id === "pref-motion" ? ["pref-motion-note", "motion"] : [])]);
+/* The ids that come with a later setting besides its own and its name's. */
+const LATER_WITH = {
+  "pref-motion": ["pref-motion-note", "motion"],
+  "pref-saveResults": ["result-saving"],
+  "own-tag-new": ["own-tags", "own-tag-add", "own-tags-status"],
+};
+const laterIds = (g) => (later[g] || []).flatMap((id) => [id, `${id}-name`, ...(LATER_WITH[id] || [])]);
 chk(JSON.stringify(groups) === JSON.stringify(Object.keys(before[BUILD])), "the groups are the ones the one page had, in its order", `${groups.join(" ")} | ${Object.keys(before[BUILD]).join(" ")}`);
 /* The owner, November 22, 2026: no line under a group's name on the
    list. A group keeps a description for its page's meta tags only. */
