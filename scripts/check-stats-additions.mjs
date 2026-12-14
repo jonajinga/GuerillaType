@@ -45,6 +45,7 @@
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve } from "node:path";
 import { readFileSync } from "node:fs";
+import { pageSource } from "./lib/page-source.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
@@ -319,7 +320,9 @@ console.log("\n## I. The card's line, and the guide");
   chk(gain(70.43, 68, "cpm") === "12.15", "in cpm, from the run's exact speed against the best's tenth", gain(70.43, 68, "cpm"));
   const src = readFileSync(resolve(ROOT, "src/assets/js/pages/practice-boot.js"), "utf8");
   chk(/const up = exactWpm\(r\) - prev;/.test(src) && /`\$\{sp\(up\)\} faster than your old best, \$\{sp\(prev\)\}`/.test(src) && !/id="tt-best-gain">, /.test(src) && /Your best here: \$\{spv\(prev\)\}\./.test(src) && /\$\{best\} Usual: \$\{spv\(usual\)\}\./.test(src), "the card writes it so, and the best and usual line");
-  const guide = readFileSync(resolve(ROOT, "src/_includes/partials/guide/stats.md"), "utf8");
+  /* The Stats topic is one article for each report (parts of the guide, src/guide.md), so the words are looked for in the parts of that topic. */
+  const statsMap = (await import(pathToFileURL(resolve(ROOT, "scripts/lib/guide/map/stats.mjs")).href)).default;
+  const guide = statsMap.groups.flatMap((g) => g.articles).map((a) => pageSource(`src/_includes/partials/guide/${a.part || a.slug}.md`)).join("\n");
   for (const words of ["Slowest letter pairs", "holding steady", "Mistakes fixed", "Speed, second half", "Typed instead", "hesitates", "**Slow** shows"]) chk(guide.includes(words), `the guide says "${words}"`);
 }
 

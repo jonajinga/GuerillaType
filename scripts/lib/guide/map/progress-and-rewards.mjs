@@ -181,7 +181,7 @@ export default {
       { slug: "achievements", title: "Achievements",
         summary: "What an achievement is, what counts toward one, what it earns, and where to see yours.",
         asks: ["how do I earn achievements", "what are achievements", "achievement count", "next up", "hidden achievements", "do achievements give coins"],
-        covers: ["page:/stats/#achievements"],
+        covers: ["page:/stats/#achievements", "stats:achievements"],
         also: ["achievement-families", "ribbons-and-medals", "guerillacoin", "your-quarters"],
         open: [{ label: "Open Achievements", href: "/stats/#achievements" }] },
       { slug: "achievement-families", title: "Achievement families",

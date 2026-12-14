@@ -73,6 +73,7 @@ export const SHOTS = [
   { name: "blank-run", url: "/practice/?mode=blank&pz=q-adams-all-the-steam-in-the-world-could-not-lik", sizes: ["phone", "computer"], steps: [["wait", 800]] },
   { name: "your-picture", url: "/you/picture/", sizes: ["phone", "computer"], steps: [["wait", 600]] },
   { name: "workbench", url: "/keyboard/", sizes: ["phone", "computer"], steps: [["waitFor", "#wb-line"], ["wait", 800], ["settle"]] },
+  { name: "stats-first", url: "/stats/", sizes: ["phone", "computer"], frame: ".stats-first", steps: [["waitFor", ".stats-first .btn"], ["settle"]] },
   { name: "achievements", url: "/stats/#achievements", sizes: ["phone", "computer"], steps: [["waitFor", "#achievements-next li"], ["wait", 600]] },
   { name: "shelves", url: "/shelves/", sizes: ["phone", "computer"] },
   { name: "custom", url: "/texts/add/", sizes: ["phone", "computer"], steps: [["wait", 800]] },

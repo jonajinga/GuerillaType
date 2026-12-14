@@ -123,7 +123,7 @@ export default {
       {
         slug: "personal-bests", title: "Personal bests",
         summary: "When a test sets a personal best, what a setup is, the best each quote keeps, and where bests are listed.",
-        asks: ["why no personal best", "what counts as a personal best", "new personal best", "does practice set a best", "best for each setup", "quote best", "where are my bests"],
+        asks: ["why no personal best", "what counts as a personal best", "new personal best", "does practice set a best", "best for each setup", "quote best", "where are my bests", "every length and word list keeps its own best"],
         also: ["runs-that-set-no-best", "the-results-card", "time-test", "quote-test", "test-behavior"],
         open: [{ label: "Open stats", href: "/stats/" }],
       },

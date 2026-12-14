@@ -207,6 +207,35 @@ crumbs:
 {% if site.accounts.enabled %}{% include "partials/guide/season-honors.md" %}
 {% endif %}
 {% include "partials/guide/stats.md" %}
+{% include "partials/guide/time-ranges.md" %}
+{% include "partials/guide/printing-your-stats.md" %}
+{% if site.accounts.enabled %}{% include "partials/guide/share-my-progress.md" %}
+{% endif %}
+{% include "partials/guide/speed-trend.md" %}
+{% include "partials/guide/progress-over-time.md" %}
+{% include "partials/guide/accuracy.md" %}
+{% include "partials/guide/errors.md" %}
+{% include "partials/guide/keys-you-mix-up.md" %}
+{% include "partials/guide/keyboard-heatmap.md" %}
+{% include "partials/guide/slowest-keys.md" %}
+{% include "partials/guide/fingers.md" %}
+{% include "partials/guide/slowest-letter-pairs.md" %}
+{% include "partials/guide/missed-words.md" %}
+{% include "partials/guide/personal-bests-in-stats.md" %}
+{% include "partials/guide/run-detail.md" %}
+{% include "partials/guide/run-history.md" %}
+{% include "partials/guide/stats-totals.md" %}
+{% include "partials/guide/daily-activity.md" %}
+{% include "partials/guide/habits.md" %}
+{% include "partials/guide/by-kind-of-typing.md" %}
+{% include "partials/guide/by-work.md" %}
+{% include "partials/guide/library-report.md" %}
+{% include "partials/guide/lesson-trends.md" %}
+{% include "partials/guide/training-report.md" %}
+{% include "partials/guide/endurance-report.md" %}
+{% include "partials/guide/games-report.md" %}
+{% if site.accounts.enabled %}{% include "partials/guide/people-like-you.md" %}
+{% endif %}
 {% include "partials/guide/settings.md" %}
 {% if site.accounts.enabled %}{% include "partials/guide/accounts-leaderboards-and-public-profiles.md" %}
 {% endif %}

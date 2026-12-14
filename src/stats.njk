@@ -377,7 +377,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
    a record of its own; then the long runs, each opening its page
    (/long-run/). Its own range (release 30's), all time at first. #}
 <section class="stats-view stats-category" id="endurance-report" data-stats-view data-off aria-labelledby="endurance-report-title">
-  {{ topi("endurance-report-title", "Endurance", "endurance-analysis", "Endurance in Stats") }}
+  {{ topi("endurance-report-title", "Endurance", "endurance-report-in-stats", "Endurance in Stats") }}
   {{ range("endurance-report", "Endurance", "all") }}
   <section class="stats-section" id="speed-by-length">
     {{ head("speed-by-length-title", "Speed by length") }}
@@ -398,7 +398,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
    with a table for a screen reader. Its own range, 30 days at first.
    Its row in the list shows once there is a Training lesson. #}
 <section class="stats-view stats-category" id="training-report" data-stats-view data-off aria-labelledby="training-report-title">
-  {{ topi("training-report-title", "Training", "letters-mode", "Training in Stats") }}
+  {{ topi("training-report-title", "Training", "training-report-in-stats", "Training in Stats") }}
   {{ range("training-report", "Training", "30") }}
   <p class="stats-section__lede" id="training-line"></p>
   <section class="stats-section" id="training-confidence">
@@ -707,7 +707,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   <header class="page-title stats-view__head">
     <a class="page-title__back" href="#summary">{% inlineSvg "chevron-left" %}<span>Stats</span></a>
     <h2 class="page-title__heading" id="achievements-title" tabindex="-1">Achievements</h2>
-    <div class="page-title__actions"><a class="info-btn" href="/guide/stats/#games-and-achievements" aria-label="About achievements">{% inlineSvg "info" %}</a></div>
+    <div class="page-title__actions"><a class="info-btn" href="{{ "achievements" | guideHref }}" aria-label="About achievements">{% inlineSvg "info" %}</a></div>
   </header>
   <p class="ach-count" id="achievements-count"></p>
   <div class="ach-bar" aria-hidden="true"><span id="achievements-bar"></span></div>
