@@ -278,6 +278,7 @@ crumbs:
 {% include "partials/guide/auto-advance.md" %}
 {% if site.accounts.enabled %}{% include "partials/guide/accounts.md" %}
 {% endif %}
+{% guideRest %}
 {% if site.accounts.enabled %}{% include "partials/guide/signing-in.md" %}
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/passkeys.md" %}
@@ -318,6 +319,7 @@ crumbs:
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/everyones-totals.md" %}
 {% endif %}
+{% guideRest %}
 {% if site.accounts.enabled %}{% include "partials/guide/teams.md" %}
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/duels.md" %}
@@ -358,6 +360,7 @@ crumbs:
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/books-together.md" %}
 {% endif %}
+{% guideRest %}
 {% if site.accounts.enabled %}{% include "partials/guide/camps.md" %}
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/camp-races-brackets-and-relays.md" %}
@@ -370,7 +373,6 @@ crumbs:
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/families.md" %}
 {% endif %}
-{% guideRest %}
 {% include "partials/guide/profiles.md" %}
 {% include "partials/guide/privacy.md" %}
 {% include "partials/guide/mobile.md" %}
