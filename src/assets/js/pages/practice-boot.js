@@ -797,7 +797,7 @@ function applyLookPrefs() {
   /* Caret glide: settings.smoothCaret is the switch the Settings page
      has shown for a long time without anything reading it; the speed
      is a separate preference so the switch keeps meaning on/off. */
-  const smooth = settings.smoothCaret !== false ? (prefs.caretSmoothSpeed || "medium") : "off";
+  const smooth = settings.smoothCaret !== false ? (prefs.caretSmoothSpeed || "slow") : "off";
   if (smooth === "off") document.documentElement.removeAttribute("data-caret-smooth");
   else document.documentElement.setAttribute("data-caret-smooth", smooth);
   /* How the text looks (plans/parity.md, section 1, group 3): tokens

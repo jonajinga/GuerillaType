@@ -917,7 +917,7 @@ export async function mountSettings({ signal } = {}) {
        /practice/ picks it up without a reload. */
     const speed = document.getElementById("pref-caretSmoothSpeed");
     if (speed) {
-      speed.value = prefs().caretSmoothSpeed || "medium";
+      speed.value = prefs().caretSmoothSpeed || "slow";
     }
     /* Sound preview box: every key typed in it plays the theme as it
        is currently chosen; Backspace plays the error sound. Keystrokes

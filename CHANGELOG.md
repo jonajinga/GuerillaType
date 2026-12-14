@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 519: A slower cursor glide by default (2026-12-14)
+
+The owner, December 14, 2026: "make the default glide speed slow for everyone". Cursor glide speed defaults to Slow (180 ms) where it was Medium (120 ms): settings-meta.js, settings-page.js, settings-boot.js and practice-boot.js. A speed a person chose is kept. The guide's Smooth cursor motion line says so. check-settings-effects expects 180 ms by default, tries Fast and Medium, and the profiles round picks Fast. check-stats-numbers reads History's own table, not 517's By tag table above it.
+
 ## Release 518: Presets of all your settings (2026-12-14)
 
 The owner, December 13, 2026: save the whole set of settings (look, sound, test options) under a name and apply it in one press, with a plain note that a preset does not change itself when settings change later; keep the lettered pins as they are; find the clearest home. No change to workers/api or functions/, and no migration: presets live in the profile's preferences.

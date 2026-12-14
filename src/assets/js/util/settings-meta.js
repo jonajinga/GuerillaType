@@ -50,7 +50,7 @@ export const DEFAULTS = {
   "pref-graphsFromZero": true,
   "pref-statsSummary": true,   // on since 23 November 2026 (profiles.js, ON_BY_DEFAULT)
   "set-smooth-caret": true,
-  "pref-caretSmoothSpeed": "medium",
+  "pref-caretSmoothSpeed": "slow",
   "pref-cursorColor": "accent",
   "pref-cursorColorCustom": "#e8590c",
   "pref-cursorBlink": "normal",
