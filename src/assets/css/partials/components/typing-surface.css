@@ -790,6 +790,11 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
    at every key before it had arrived, so the cursor trailed the text
    (owner, December 7, 2026). */
 html[data-caret-smooth] .tt-caret.tt-caret--trail{transition:none}
+/* The glide moves the cursor with a transform (engine/renderer.js). Kept
+   on its own layer for the whole run, the browser does not build and
+   drop a layer at each glide's start and end, which cost the key that
+   started it (check-typing-perf). */
+html[data-caret-smooth] .tt-caret:not(.tt-caret--trail){will-change:transform}
 /* Reduced motion: base.css cuts every transition to .01ms, so the
    glide (on by default) is already an instant jump there. */
 /* Pace caret: a second, fainter caret driven by pace-caret.js from the
