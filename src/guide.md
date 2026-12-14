@@ -387,6 +387,7 @@ crumbs:
 {% include "partials/guide/search.md" %}
 {% include "partials/guide/the-command-line.md" %}
 {% include "partials/guide/keyboard-shortcuts.md" %}
+{% guideRest %}
 {% include "partials/guide/reader-keys.md" %}
 {% include "partials/guide/contact-and-suggestions.md" %}
 {% include "partials/guide/the-feedback-board.md" %}
