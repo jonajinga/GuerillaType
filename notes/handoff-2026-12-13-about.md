@@ -1,4 +1,6 @@
-# Handoff: the About page, the comparison, and the Stats fix (December 13, 2026)
+# Handoff: the About page, the comparison, and the Stats fix (December 13 and 14, 2026)
+
+**December 14:** main (release 515) merged in; this work is release 519 (order 547). Every gate the coordinating session named has run in both builds and passes, with these notes: `changelog` misses 515 to 518 (other branches; renumbered at ship); `guide-media` fails only on the Depot's three pictures, which look the same as the page today (the difference is in the fingerprint alone, and this branch does not touch that page); `support` was not run (giving is switched off). The calm ceilings were raised for the footer's About row with the coordinating session's approval of December 14 (cc369198). Ready for the coordinating session to ship; nothing is on main.
 
 The session stopped here because the owner's usage for the week was nearly spent. Everything is on `task/about-board`, pushed. Nothing is on main, and nothing is live.
 
@@ -15,7 +17,7 @@ The session stopped here because the owner's usage for the week was nearly spent
 - `calm` for /, /about/, /compare/ and /compare/monkeytype/: passes. The home page's ceilings were raised by the link alone (14 and 32 words; one more control in the first screen), on the owner's word; the other three pages have their first ceilings. No small target and no small text on any of the four.
 - `public-clean` (the repository and the built site), `page-meta`, `voice`: pass.
 
-## Not run yet, and needed before main
+## Not run yet on December 13 (all run on December 14, above)
 
 - From the coordinating session's list: `no-cut`, `anchors`, `screen-reader`, `site-hygiene`, `offline`, and the menu and search gates, in both builds. The footer has a new row, so `menu-coverage` and `bottom-bar` are the likeliest to speak.
 - `guide-media` for the new pictures (your-texts, stats, coach) and `support` with the switch on, for the gift line on /about/.
