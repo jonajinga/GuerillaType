@@ -155,8 +155,9 @@ export function zenTimeText(ms) {
 }
 
 /* A best's value in words. `speed` is the page's own speed text (the
-   person's unit), given by the caller. */
-export function zenValueText(key, v, speed = (w) => `${Math.round(w)} wpm`) {
+   person's unit and places, util/speed-unit.js), which every caller
+   gives: a speed is never shown here in a unit of its own. */
+export function zenValueText(key, v, speed) {
   const b = ZEN_BESTS.find((x) => x.key === key);
   if (!b) return "";
   if (b.kind === "time") return zenTimeText(v);

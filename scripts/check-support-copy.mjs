@@ -9,8 +9,9 @@
    source and the built site, and checks:
 
      A. The pages that went are gone, and their addresses lead on: the
-        support page and its wall to the contact page, /about/ and
-        /faq/ to their sections of the guide, /inbox/ to the home page.
+        support page and its wall to the contact page, /faq/ to its
+        section of the guide, /inbox/ to the home page. /about/ is a
+        page again since release 521, and is built.
      B. No page links to a way to pay or uses a word about money from
         the "money" group of scripts/lib/public-clean-terms.json (the
         words are kept there, so this file need not repeat them). The
@@ -75,13 +76,19 @@ console.log("\nA. the pages that went are gone, and their addresses lead on");
 const redirects = readFileSync(join(ROOT, "src", "_redirects"), "utf8");
 for (const [from, to] of [
   ["/support/", "/contact/"], ["/supporters/", "/contact/"],
-  ["/about/", guideHref("who-it-is-for", SITE)], ["/faq/", guideHref("faq", SITE)], ["/inbox/", "/"],
+  ["/faq/", guideHref("faq", SITE)], ["/inbox/", "/"],
 ]) {
   chk(!existsSync(join(SITE, from, "index.html")), `${from} is not built`);
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\/#]/g, "\\$&");
   chk(new RegExp(`^${esc(from)}\\s+${esc(to)}\\s+301$`, "m").test(redirects)
     && new RegExp(`^${esc(from.replace(/\/$/, ""))}\\s+${esc(to)}\\s+301$`, "m").test(redirects), `${from} redirects to ${to}, with and without its slash`);
 }
+/* /about/ came back as a page of its own in release 521, "What is
+   GuerillaType?", which the owner asked for on December 13, 2026
+   (plans/compare.md), so it is built and no redirect sends it away;
+   until then it led to the guide's Who it is for. */
+chk(existsSync(join(SITE, "about", "index.html")), "/about/ is built (release 521)");
+chk(!/^\/about\/?\s/m.test(redirects), "/about/ is not redirected away");
 for (const f of ["src/_data/supporters.js", "src/_data/announcements.js", "src/supporters.njk", "src/inbox.njk", "src/about.md", "src/faq.md"]) {
   chk(!existsSync(join(ROOT, f)), `${f} is gone`);
 }
