@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 360 new posts, one feature each, oldest first.
+-- 362 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -2186,14 +2186,26 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-14T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-518' AND title = 'Presets of all your settings' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'A slower cursor glide by default', 'The cursor now glides at the slow speed unless you choose another. Cursor glide speed, in Settings, still offers Medium and Fast.', 'live', '["typing-test","look-and-sound"]', NULL, NULL, 'release-519', 0, NULL, NULL, '2026-12-14T12:00:00.000Z', '2026-12-14T12:00:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-519' AND title = 'A slower cursor glide by default');
+  SELECT 'ideas', 'A slower cursor glide, and your rank beside XP', 'The cursor now glides at the slow speed unless you choose another. Cursor glide speed, in Settings, still offers Medium and Fast. When a run lowers your XP or leaves it the same, the results card now shows it as it shows a gain, with your rank''s insignia, the total, and the change beside it.', 'live', '["typing-test","look-and-sound","stats"]', NULL, NULL, 'release-519', 0, NULL, NULL, '2026-12-14T12:00:00.000Z', '2026-12-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-519' AND title = 'A slower cursor glide, and your rank beside XP');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-14T12:00:00.000Z' FROM board_posts
-  WHERE changelog = 'release-519' AND title = 'A slower cursor glide by default' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+  WHERE changelog = 'release-519' AND title = 'A slower cursor glide, and your rank beside XP' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Zen bests', 'Zen keeps bests of its own: your longest zen run, the most words in one, your fastest run of 5, 15 and 30 minutes or more and of an hour or more, and your best accuracy and steadiest run of 5 minutes or more. When a zen run sets one, the results card says so, such as "Longest zen run: 42 minutes". Stats lists them under Personal bests as Your zen bests, each with a link to the run that set it. The zen runs you typed before count toward them. Only time spent typing counts toward a zen run''s length, so a run left open adds nothing while you are away. Zen still sets no personal best and never goes on a leaderboard.', 'live', '["typing-test","stats"]', NULL, NULL, 'release-520', 0, NULL, NULL, '2026-12-14T12:00:00.000Z', '2026-12-14T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-520' AND title = 'Zen bests');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-14T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-520' AND title = 'Zen bests' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'What is GuerillaType?', 'The home page has one quiet link under the test, What is GuerillaType? It opens a page that says what the site is, shows each main place with a picture and a link, says who it is for, and says what I promise. About is in the footer, and search finds it. On Stats, in a window between 900 and 1,200 px wide, the choice of days covered the page''s title. It now stands under the title, and a report''s name no longer breaks in the middle of a word.', 'live', '["help","stats"]', NULL, NULL, 'release-521', 0, NULL, NULL, '2026-12-14T12:00:00.000Z', '2026-12-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-521' AND title = 'What is GuerillaType?');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-521' AND title = 'What is GuerillaType?' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'GuerillaType beside other typing sites', 'A page sets GuerillaType beside other typing sites, row by row, and each of those sites has a page of its own. Every fact was checked on the site itself, and a cell that could not be checked says so. The About page shows a short version, and each site in it links to that site''s page.', 'live', '["help"]', NULL, NULL, 'release-522', 0, NULL, NULL, '2026-12-14T12:00:00.000Z', '2026-12-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-522' AND title = 'GuerillaType beside other typing sites');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-522' AND title = 'GuerillaType beside other typing sites' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
