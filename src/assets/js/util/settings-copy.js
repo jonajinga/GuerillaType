@@ -1695,7 +1695,8 @@ const AFTER_A_RUN = {
       controls: {
         "pref-saveResults": {
           label: "Save results",
-          hint: "Off, a run you finish on the typing test shows its card and is then forgotten: it is not in your stats and counts toward nothing: no personal best, mission, coin, Service, streak or achievement. A line above the test says so while it is off. On by default.",
+          hint: "Off, a run you finish on the typing test, and a round of a game, is shown and then forgotten: it is not in your stats and counts toward nothing: no personal best, mission, coin, Service, streak or achievement. A line above the test says so while it is off. On by default.",
+          hintAccounts: "Off, a run you finish on the typing test, and a round of a game, is shown and then forgotten: it is not in your stats and counts toward nothing: no personal best, board, mission, coin, Service, streak or achievement. A line above the test says so while it is off. Ranked runs, duels and races always count. On by default.",
           guide: "saving-results",
           oldNames: [],
         },

@@ -17,6 +17,8 @@
         and nothing is sent (no request but a GET); the card says Not
         saved, with no Share; Turn saving on puts it back, and the next
         run is saved.
+     Gm. A game round with saving off: the start screen says so; the
+        profile does not change, nothing is sent, the end screen says so.
      G. Settings, After a run: Save results there, and your own tags
         listed, with Add and Remove.
      W. At 360 px a 16-character tag wraps, never cut off, in the line
@@ -91,6 +93,10 @@ async function openTags() {
   await page.click("#tt-tags");
   await page.waitForFunction(() => document.getElementById("tt-tags-dialog").open, null, { timeout: 5000 });
 }
+const setSave = (on) => page.evaluate(async (v) => {
+  const m = await import("/assets/js/profiles.js");
+  m.updateActive((p) => { p.preferences = { ...(p.preferences || {}), saveResults: v }; return p; });
+}, on);
 const flags = () => page.evaluate(() => {
   const f = document.getElementById("tt-flags");
   const s = document.getElementById("tt-flags-save");
@@ -209,6 +215,40 @@ await load("/practice/?mode=words&words=10");
 const n0 = (await profileOf(page)).sessions.length;
 await typeIt();
 chk((await profileOf(page)).sessions.length === n0 + 1, "the next run is saved");
+
+/* ---- Gm ---- */
+console.log("\nGm. a game round with saving off");
+{
+  await setSave(false);
+  await page.goto(B + "/practice/star-shooter/?mode=classic", { waitUntil: "load" });
+  chk(await page.evaluate(() => { const l = document.getElementById("gx-save-off"); return !!l && !l.hidden && /Results are not being saved\./.test(l.textContent); }), "the game's start screen says results are not being saved");
+  const before = await profileOf(page);
+  const sent = [];
+  const onReq = (r) => { if (r.method() !== "GET") sent.push(r.method() + " " + r.url()); };
+  page.on("request", onReq);
+  await page.evaluate(() => { window.__ttGameRate = 3; });
+  await page.click("#game-start");
+  const t0 = Date.now();
+  while (Date.now() - t0 < 8000) {
+    const st = await page.evaluate(() => (window.__ttGame ? window.__ttGame.snapshot() : null));
+    if (!st || st.state !== "play") { await page.waitForTimeout(50); if (st && st.state === "end") break; continue; }
+    const rock = st.target ? st.rocks.find((x) => x.text === st.target) : st.rocks.slice().sort((x, y) => y.p - x.p)[0];
+    const text = rock ? (st.target ? rock.text.slice(st.buffer.length) : rock.text) : "";
+    if (text) await page.keyboard.type(text, { delay: 10 }); else await page.waitForTimeout(60);
+    if ((st.right || 0) >= 30) break;
+  }
+  if ((await page.evaluate(() => window.__ttGame.state)) === "play") { await page.keyboard.press("Escape"); await page.waitForTimeout(300); await page.click("#gx-quit"); }
+  await page.waitForFunction(() => window.__ttGame && window.__ttGame.state === "end", null, { timeout: 20000 }).catch(() => {});
+  await page.waitForTimeout(1200);
+  page.off("request", onReq);
+  const after = await profileOf(page);
+  const differ = Object.keys({ ...before, ...after }).filter((k) => JSON.stringify(before[k]) !== JSON.stringify(after[k]));
+  chk(differ.length === 0, "a round with saving off changes nothing in the profile: no best, no daily count, no mission, no achievement", differ.join(", "));
+  chk(sent.length === 0, "and nothing is sent: no Service, no site totals, no board", sent.join(" | "));
+  const note = await page.evaluate(() => { const n = document.getElementById("gx-end-note"); return n && !n.hidden ? n.textContent : ""; });
+  chk(/Save results is off, so this round is not saved and counts toward nothing\./.test(note), "the end screen says so", note);
+  await setSave(true);
+}
 
 /* ---- G ---- */
 console.log("\nG. Settings");

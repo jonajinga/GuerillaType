@@ -7140,7 +7140,7 @@ function renderResults(r) {
       <h2 class="results__heading" id="tt-failed" data-reason="${htmlEscape(r.failed.reason || "")}">Failed: ${htmlEscape(failReasonText(r.failed))}</h2>
       <p class="results__sub">This run is not saved: it sets no best and counts toward nothing.${htmlEscape(failedScopeText())}</p>` : r._saveOff ? `
       <h2 class="results__heading" id="tt-save-off">Not saved</h2>
-      <p class="results__sub">Save results is off, so this run is not in your stats and counts toward nothing. <button type="button" class="link-button" id="tt-save-on" data-save-on>Turn saving on</button></p>` : r._notSaved ? `
+      <p class="results__sub">Save results is off, so this run is not in your stats and counts toward nothing. <button type="button" class="tt-flags__btn" id="tt-save-on" data-save-on>Turn saving on</button></p>` : r._notSaved ? `
       <h2 class="results__heading sr-only">Here's how you did</h2>
       <p class="results__sub results__sub--warn" id="tt-not-saved" role="alert">${htmlEscape(NO_ROOM_MESSAGE)}</p>` : `
       <h2 class="results__heading sr-only">Here's how you did</h2>

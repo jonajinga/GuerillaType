@@ -23,7 +23,7 @@ All of it:
 - Your letter practice: for each language and keyboard layout, the letters you have unlocked and each letter's recent speed and accuracy.
 - Theme preference, keyboard layout selection.
 - Your tags: the ones you choose before a test, the ones you write yourself, up to 16 characters each, and the tags on each run. Nobody else sees them{% if site.accounts.enabled %}; signed in, they travel only in your sync copy, below{% endif %}.
-- Whether Save results is on. While it is off, a run you finish is not kept, and nothing about it is sent: not to Service{% if site.accounts.enabled %}, the boards{% endif %} or the site totals, and not to the anonymous counts.{% if site.accounts.enabled %} A ranked run, a duel or a race still counts.{% endif %}
+- Whether Save results is on. While it is off, a run you finish on the typing test or a round of a game is not kept, and nothing about it is sent: not to Service{% if site.accounts.enabled %}, the boards{% endif %} or the site totals, and not to the anonymous counts.{% if site.accounts.enabled %} A ranked run, a duel or a race still counts.{% endif %}
 - The search, filters and sort you last chose on the lists of challenges, drills, lessons, word lists, quotes, poems, idioms, parables, stories and speeches.
 - The keys that can delete the short links this browser made, if it made any.
 {%- if site.accounts.enabled %}

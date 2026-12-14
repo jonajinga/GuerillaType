@@ -185,7 +185,7 @@ What happens when a run ends: what the results card shows, whether the next run 
 
 **Fireworks on a new best** sets off a few seconds of fireworks over the page whenever a test, an endurance length, a mode or a game sets a new personal best. {% if site.accounts.enabled %}They go off too when a ranked run takes first place on its board. {% endif %}They never come while you type or when your device asks for less motion, and they are on until you turn them off.
 
-**Save results**, on at first, keeps each run you finish. Turned off, a run shows its card and is then forgotten, and a line above the test says so; see [Saving results](/guide/the-results-card/#saving-results).
+**Save results**, on at first, keeps each run you finish on the typing test and each round of a game. Turned off, a run or a round is shown and then forgotten, and a line above the test says so;{% if site.accounts.enabled %} ranked runs, duels and races always count;{% endif %} see [Saving results](/guide/the-results-card/#saving-results).
 
 **Auto-advance** skips the results card and goes straight into the next run, with one switch for each kind of practice, all off at first: a time test starts again with new text of the same length and language, and a library book goes to its next page and on into the next chapter. **Result tags**, chosen here too, with your own tags under them, are described under Tags, pins and favorites, above.
 
