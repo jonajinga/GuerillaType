@@ -1,6 +1,6 @@
 <h2 id="why-it-exists">Why it exists</h2>
 
-Typing is one of the most used skills there is and one of the least taught. GuerillaType is meant to be the one worth using.
+I made GuerillaType because typing is one of the most used skills there is and one of the least taught. It is meant to be the typing site worth using.
 
 ### What it is built around
 
