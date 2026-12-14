@@ -772,7 +772,7 @@ await category("Look", async () => {
      type one letter and read how long the cursor slides, in ms, or "none". */
   const glide = async () => {
     await page.keyboard.type(await page.evaluate(() => window.__tt.target[0]));
-    const d = await page.evaluate(() => document.querySelector("#tt-text .tt-caret").getAnimations().map((a) => a.effect.getTiming().duration));
+    const d = await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => ok(document.querySelector("#tt-text .tt-caret").getAnimations().map((a) => a.effect.getTiming().duration)))));
     return d.length ? String(d[0]) : "none";
   };
   {

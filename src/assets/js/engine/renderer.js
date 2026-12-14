@@ -1235,7 +1235,14 @@ export class Renderer {
     const c = this.caret;
     const x0 = c ? parseFloat(c.style.left) : NaN, y0 = c ? parseFloat(c.style.top) : NaN;
     const out = this._moveCaretTo(i);
-    this._glide(x0, y0);
+    /* The glide starts in the next animation frame, before that frame is
+       drawn, so the key's own handler pays nothing for it
+       (check-typing-perf); moves within one frame make one glide, from
+       where the cursor was drawn last. */
+    if (!this._glideFrom) {
+      this._glideFrom = { x0, y0 };
+      requestAnimationFrame(() => { const f = this._glideFrom; this._glideFrom = null; if (f) this._glide(f.x0, f.y0); });
+    }
     return out;
   }
 

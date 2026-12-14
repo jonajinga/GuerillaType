@@ -180,7 +180,7 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
      no longer a transition of left and top. */
   const glideMs = async () => {
     await page.keyboard.type(await page.evaluate(() => window.__tt.target[0]));
-    return page.evaluate(() => document.querySelector(".tt-caret").getAnimations().map((a) => a.effect.getTiming().duration));
+    return page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => ok(document.querySelector(".tt-caret").getAnimations().map((a) => a.effect.getTiming().duration)))));
   };
   const slow = await glideMs();
   chk(slow.length === 1 && slow[0] === 180, "slow glide slides the cursor for 180 ms", JSON.stringify(slow));
