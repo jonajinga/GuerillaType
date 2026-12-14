@@ -199,9 +199,10 @@ console.log("\n## F. The rules in the code, and the sentences");
   chk(read("src/assets/js/today/set.js").includes(`daily: { label: "Daily text", one: "the daily text", icon: "keyboard", list: "/practice/?mode=words&words=50&lang=en-1k&daily=1" }`) && today.includes('href="{{ first.list }}"') && !today.includes("site.accounts.enabled %}\n        {%- for s in todaySet.slots"), "the Today page leads to the daily text, in both builds");
   const rr = read("src/assets/js/pages/ranked-run.js");
   chk(/if \(spec\.daily\) return `\/practice\/\?mode=words&words=\$\{spec\.words \|\| 50\}&lang=\$\{spec\.lang \|\| "en"\}-1k&daily=\$\{encodeURIComponent\(spec\.id\)\}`;/.test(rr), "the ranked Daily's ordinary test is the same day's words, with no account");
-  const guide = read("src/_includes/partials/guide/settings.md");
-  chk(guide.includes("so it is never taken for your cursor.{% if site.accounts.enabled %}\n- **Ghosts on the daily text:** on the daily text, the same 50 words for everyone today, up to four thin, faint cursors race with you, with no account needed. Each is a run already sent to today's daily board, near your recent speed on word tests, and none has a name.")
-    && guide.includes("With no such run, or when the board cannot be reached, there is none. It starts on.{% endif %}"),
+  const guide = read("src/_includes/partials/guide/while-you-type-settings.md");
+  chk(guide.includes("so it is never taken for your cursor. | Line; Thick; Block; Outline; Underline; Dot. Starts at Line. |")
+    && guide.includes("for that run only. | On or off. Starts off. |\n{%- if site.accounts.enabled %}\n| **[Ghosts on the daily text](/settings/while-you-type/#pref-crowdGhosts)** | On the daily text, the same 50 words for everyone today, up to four thin, faint cursors race with you, with no account needed. Each is a run already sent to today's daily board, near your recent speed on word tests, and none has a name.")
+    && guide.includes("With no such run, or when the board cannot be reached, there is none. | On or off. Starts on. |{% endif %}"),
   "the guide says the ghosts are runs sent to today's board, with accounts on only");
   const lib = read("src/_includes/partials/guide/todays-picks.md");
   chk(lib.includes("{% if site.accounts.enabled %}On the daily text, runs already sent to today's daily board near your speed race with you as faint cursors, with no names (Settings, under While you type, turns them off). {% endif %}"), "the guide's Today paragraph names the ghosts only with accounts");

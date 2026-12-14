@@ -345,7 +345,7 @@ const ANSWER = {
   found: true,
   answer: "Open Settings, then Look, and choose None for the picture behind the page.",
   sources: [
-    { url: "/guide/settings/#look-settings", title: "Settings", heading: "Look" },
+    { url: "/guide/look-settings/", title: "Settings", heading: "Look" },
     { url: "/settings/#pref-background", title: "Settings", heading: "Look: Picture behind the page" },
     { url: "https://elsewhere.example/#x", title: "Elsewhere", heading: "Not this site" },
     { url: "//elsewhere.example/", title: "Elsewhere", heading: "Not this site either" },
@@ -664,7 +664,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     return { links, cut, live, answer: d.querySelector(".help-panel__a").textContent };
   });
   chk(ans.answer === ANSWER.answer && ans.live === "polite", `at ${w}: the answer shows, in a polite live region`);
-  chk(JSON.stringify(ans.links) === JSON.stringify(["/guide/settings/#look-settings", "/settings/#pref-background"]), `at ${w}: its sources are links to this site only`, JSON.stringify(ans.links));
+  chk(JSON.stringify(ans.links) === JSON.stringify(["/guide/look-settings/", "/settings/#pref-background"]), `at ${w}: its sources are links to this site only`, JSON.stringify(ans.links));
   chk(!ans.cut.length, `at ${w}: no text in the panel is cut off`, ans.cut.join(", "));
   const sent = asked.find((x) => x.path === "/help/ask");
   chk(sent && sent.body.q === "How do I turn off the background picture?" && /^[A-Za-z0-9_-]{16,64}$/.test(sent.body.browser) && Array.isArray(sent.body.history), `at ${w}: the question goes with the browser's number and the tab's turns`);
@@ -864,7 +864,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     const [path, id] = url.split("#");
     await p.goto(B + url, { waitUntil: "load" });
     await p.waitForTimeout(300);
-    chk(await p.evaluate((id) => !!document.getElementById(id), id), `${url} lands on a real id`);
+    chk(await p.evaluate((id) => (id ? !!document.getElementById(id) : !!document.querySelector("main h1")), id), `${url} lands on a real id, or on the article`);
   }
   await ctx.close();
 }

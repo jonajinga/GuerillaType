@@ -183,7 +183,7 @@ console.log("\n## E. The rules in the code");
   const on = glance.split("{% else %}")[0];
   chk((on.match(/Count passages/g) || []).length === 1 && /Count passages, on unless you turn it off in Settings, sends an anonymous count for a passage of a book on this site that you highlight or type to the end\./.test(on) && !/passage/i.test(glance.split("{% else %}")[1] || ""), "the privacy promise gains one sentence, with accounts only (74.1 A)");
   chk(/\*\*Popular passages\.\*\* Count passages, in Settings under Privacy, starts on\. While it is on/.test(priv), "the privacy page says what is sent and kept");
-  chk(/\{% if site\.accounts\.enabled %\}\n\*\*Count passages\*\*, on at first/.test(read("src/_includes/partials/guide/settings.md")), "the guide has its sentence, with accounts only");
+  chk(/\{%- if site\.accounts\.enabled %\}\n\| \*\*\[Count passages\]\([^)]*\)\*\* \| Counts a passage of a book[^\n]*On or off\. Starts on\. \|\{% endif %\}/.test(read("src/_includes/partials/guide/privacy-settings.md")), "the guide has its sentence, with accounts only");
   const nav = read("src/_data/navigation.js");
   chk(!/popular/i.test(nav) && !/Count passages/.test(nav), "no menu row");
   chk(!/passage/i.test(pageSource("src/library.njk")), "the library's list is unchanged");

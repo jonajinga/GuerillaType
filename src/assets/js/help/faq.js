@@ -29,7 +29,7 @@ export const FAQ = Object.freeze([
     a: "Press Tab, then Enter within 2 seconds. The Restart button at the right of the test bar does the same, and Quick restart in Settings, under Typing test, can make one key restart on its own." },
   { q: "Why did my run set no best?", url: "/guide/runs-that-set-no-best/", title: "Runs that set no best",
     a: "A personal best comes only from a test that is finished, long enough, and typed with no modifier. A run that sets none is still saved, and the results card says why." },
-  { q: "How do I turn off sounds?", url: "/guide/settings/#sound-settings", title: "Settings", heading: "Sound",
+  { q: "How do I turn off sounds?", url: "/guide/sound-settings/", title: "Sound",
     a: "Sound starts off. To stop the key sounds, set Sound theme to Off in Settings, under Sound. A background sound never starts by itself." },
   { q: "Does it work offline?", url: "/guide/offline-and-installing/", title: "Offline and installing",
     a: "Every page you open while you are connected is kept in your browser, so you can open it again without a connection. Pages you have never opened need a connection, and so do sharing a result and sending a form." },

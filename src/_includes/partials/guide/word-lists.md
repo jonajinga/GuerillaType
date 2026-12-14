@@ -35,9 +35,29 @@ The [word lists page](/wordlists/) shows every list with a short note on what it
 
 **My missed words** draws the words you have missed most in recent runs, and the more often you miss a word, the more often it comes up.
 
+### What each list holds
+
+{#- The count, the names and the number with a 5k come from src/_data/languagesShown.js: lists held back are not counted. -#}
+{%- set fiveK = [] -%}{%- for l in languagesShown -%}{%- if l.lists.length > 1 -%}{%- set fiveK = (fiveK.push(l.code), fiveK) -%}{%- endif -%}{%- endfor %}
+- **English 1k:** the most common English words, counted from everyday sentences. It is the first choice. Best for warm-ups and pure speed.
+- **English 5k and 10k:** more of the same everyday words, for variety and longer runs.
+- **English 20k, 50k and advanced vocabulary:** rarer words still. The 20k and 50k are ranked across books, news, subtitles, Wikipedia, and the web. The advanced list is hand-picked hard words such as *perspicacious* and *zephyr*.
+- **Uncommon words, Long words and the field lists:** words from *Webster's Revised Unabridged Dictionary* (1913). Uncommon words are its words that are not in English 50k, such as *caitiff* and *stithy*; Long words have 10 letters or more; and each field list, from Zoology words to Architecture words, holds the words the dictionary marks with that field. Only words that books still print are kept, so the dictionary's old spellings stay out.
+- **English, every word:** the largest English list, mostly rare words: the words of the lists above and of the dictionary, up to 14 letters, with their plurals and other forms that books print. Its words are in alphabetical order, not by how common they are, and a test draws from all of them alike.
+- **Other languages:** {{ languagesShown.length }} of them: {% for l in languagesShown %}{{ l.name }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}. Each list holds that language's 1,000 most common words, and {{ fiveK.length }} also come as 5,000. Most were counted from sentences written by the contributors of Tatoeba (CC BY 2.0 FR). Where Tatoeba has too few sentences, a list is ranked by wordfreq or FrequencyWords (CC BY-SA 4.0), as its page says, and a few lists are held back until a good enough source is found. Arabic, Hebrew, Persian and Urdu are written right to left, and the test runs that way for them: the words start at the right, and the cursor moves left.
+- **Code: JavaScript:** real JS tokens. `function`, `const`, `=>`, `return`, `=== null`. Includes braces, semicolons, indentation.
+- **Code: Python:** `def`, `if __name__`, `lambda`, `import`. Pythonic syntax with colons, decorators, indentation.
+- **Code: HTML:** tags, attributes, common patterns. `<div class="...">`, `<a href="...">`.
+- **Code: seventeen more:** TypeScript, CSS, SQL, Bash, Rust, Go, C, Java, C#, Kotlin, Swift, PHP, Ruby, Lua, Dart, YAML, and JSON.
+- **Punctuation:** focused drill on `. , ; : ? ! ' " ( ) [ ] { } -`. Use this if your error rate spikes on quotes and parentheses.
+- **Numbers:** focused drill on the digit row. Phone numbers, mixed integers, decimals.
+- **Collections:** pangrams, commonly misspelled words, Latin phrases, countries, capitals, and a Scrabble trainer.
+
+Quote, your-text, lesson, drill, and challenge modes ignore the word list: they use their own source.
+
 ### British spelling
 
-With **British spelling** on in [Settings, Typing test](/settings/typing-test/#pref-britishSpelling), an English list uses the British spelling of a word where it differs from the American one. It is part of the setup, so a test in British spelling keeps [personal bests](/guide/personal-bests/) of its own.
+With **British spelling** on in [Settings, Typing test](/settings/typing-test/#pref-britishSpelling), an English list uses the British spelling of a word where it differs from the American one. It is part of the setup, so a test in British spelling keeps [personal bests](/guide/personal-bests/) of its own. It works in timed, word, zen, and adaptive tests: `colour`, `organise`, `centre`, `travelled`. A word whose spelling depends on its meaning, such as `practice` or `check`, stays as it is. Lessons, drills, challenges and texts keep their own spelling. The spellings come from VarCon, by Kevin Atkinson and Benjamin Titze.
 
 ### Your own words
 
@@ -47,4 +67,4 @@ In [Your texts](/texts/), **Word test**, under **Ways to type** on a text's page
 
 ### Words the lists hold back
 
-The word filter holds some words back from the word lists, lessons, drills and games, so a list can hold fewer words than a plain count of its source would give. It never touches books, quotes, poems or your own texts.
+The word filter holds some words back from the word lists, lessons, drills and games, so a list can hold fewer words than a plain count of its source would give. Every word list leaves out swearing, slurs and words you would not want on a classroom screen, in every language, and so do the lessons, drills, games, letter practice, and facts. It never touches books, short stories, speeches, songs, rhymes, tongue twisters, self-talk lines, quotes, poems, idioms, parables or your own texts: they are typed as their authors wrote them. The [word lists page](/wordlists/) shows every list and every word in it. Its lists are folded by group, with the group of the list you type on open, and its information button says what each list is.

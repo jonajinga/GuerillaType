@@ -141,7 +141,7 @@ const setk = read("src/_includes/partials/settings/keyboard.njk");
 chk(/href: "\/keyboard\/"/.test(setk) && /pref-keyboardEffects/.test(setk), "Settings, Keyboard has the way to the workbench, and Lights while you type (Calm or Effects)");
 const nav = read("src/_data/navigation.js");
 chk(/href: "\/keyboard\/"/.test(nav), "You's menu lists the workbench");
-chk(/Build your keyboard/.test(read("src/_includes/partials/guide/settings.md")), "the guide tells of the workbench");
+chk(/Build your keyboard/.test(read("src/_includes/partials/guide/on-screen-keyboard.md")), "the guide tells of the workbench");
 const lk = read("src/assets/js/viz/live-keyboard.js"), pb = read("src/assets/js/pages/practice-boot.js");
 chk(/export function setKeyboardBuild/.test(lk) && /setKeyboardBuild\(resolveBuild\(prefs, undefined, worn\)\)/.test(pb) && /buildLook\(prefs, keyboardLook\(prefs\), undefined, worn\)/.test(pb) && /setKeyboardEffects\(prefs\.keyboardEffects === "effects"\)/.test(pb), "the typing page draws the keyboard from the active build");
 const cp = read("src/assets/js/util/settings-copy.js");

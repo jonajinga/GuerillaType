@@ -246,7 +246,7 @@ console.log("\nC. Settings");
   chk(row && JSON.stringify(row.options) === JSON.stringify(U.SPEED_UNITS), "C. with the five units", row && row.options.join(","));
   /* A row is a name and a value (plans/quiet.md, decision 3): the
      explanation is the guide's, not a hint under the row. */
-  const guideUnit = (readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../src/_includes/partials/guide/settings.md"), "utf8").match(/\*\*Speed unit:\*\*[^\n]*/) || [""])[0];
+  const guideUnit = (readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../src/_includes/partials/guide/while-you-type-settings.md"), "utf8").match(/\*\*\[Speed unit\]\([^)]*\)\*\*[^\n]*/) || [""])[0];
   chk(row && row.hint === "" && /a new unit changes nothing recorded/.test(guideUnit), "C. the guide says a new unit changes nothing recorded, and the row has no hint", guideUnit.slice(0, 80));
   /* Find a setting is on /settings/ since release 128: it lists a setting whose words hold every word searched. */
   chk(await findsSetting(p, "characters per second", "pref-speedUnit"), "C. a search for 'characters per second' finds it");

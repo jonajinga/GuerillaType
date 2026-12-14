@@ -199,7 +199,7 @@ for (const theme of THEMES) {
 
   /* The sentence left the Settings page for the guide with the other
      hints (plans/quiet.md, decision 3); what it must say is unchanged. */
-  const hint = ((await import("node:fs")).readFileSync(new URL("../src/_includes/partials/guide/settings.md", import.meta.url), "utf8").match(/[^.]*The rest of the site stays in[^.]*\./) || [""])[0];
+  const hint = ((await import("node:fs")).readFileSync(new URL("../src/_includes/partials/guide/typing-fonts.md", import.meta.url), "utf8").match(/[^.]*The rest of the site stays in[^.]*\./) || [""])[0];
   chk(hint.length > 0, `/guide/ [${theme}] the typing-font sentence is present`, hint.slice(0, 80));
   chk(!/Lora/i.test(hint), `/settings/ [${theme}] the hint no longer names a font that isn't served`, hint);
   chk(/EB Garamond/i.test(hint), `/settings/ [${theme}] the hint names the font actually served`, hint);

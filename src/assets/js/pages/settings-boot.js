@@ -1188,7 +1188,7 @@ export async function mountSettings({ signal } = {}) {
       if (rest) line.append(`, ${rest}`);
       const btn = document.createElement("a");
       btn.className = "info-btn info-btn--hang";
-      btn.href = "/guide/settings/";
+      btn.href = "/guide/background-pictures/";
       btn.setAttribute("data-opens", "bg-rights");
       btn.setAttribute("aria-haspopup", "dialog");
       btn.setAttribute("aria-label", "About this picture's source and license");
@@ -1203,7 +1203,7 @@ export async function mountSettings({ signal } = {}) {
           <h2 class="dialog__title info-sheet__title" id="bg-rights-title">About this picture</h2>
           <button type="button" class="dialog__close info-sheet__close" data-closes>${icon("x")}<span class="visually-hidden">Close</span></button>
         </div>
-        <div class="dialog__body info-sheet__body"><div class="info-sheet__text"><p class="bg-rights__text"></p></div><p class="info-sheet__more"><a class="info-sheet__link" href="/guide/settings/">More in the guide</a></p></div>`;
+        <div class="dialog__body info-sheet__body"><div class="info-sheet__text"><p class="bg-rights__text"></p></div><p class="info-sheet__more"><a class="info-sheet__link" href="/guide/background-pictures/">More in the guide</a></p></div>`;
       sheet.querySelector(".bg-rights__text").append(...rights);
       box.append(line, sheet);
       const own = document.getElementById("own-picture");

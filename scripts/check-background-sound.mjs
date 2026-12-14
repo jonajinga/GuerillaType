@@ -282,8 +282,9 @@ console.log("\nG. the copy");
   /* The words of the settings are printed from one file
      (util/settings-copy.js); copyInPlace puts them back where a template
      calls for them, so this reads the text the page is built with. */
-  const guide = read("src/_includes/partials/guide/settings.md");
-  const soundHelp = (/<h3 id="sound-settings">Sound<\/h3>([\s\S]*?)<h3 /.exec(guide) || [, ""])[1];
+  /* Sound settings is its own article now, with the Background sound article beside it. */
+  const guide = pageSource("src/guide.md");
+  const soundHelp = read("src/_includes/partials/guide/sound-settings.md") + "\n" + read("src/_includes/partials/guide/background-sound.md");
   chk(/Sound starts off\./.test(soundHelp) && /\*\*Background sound\*\* plays a steady sound under your typing and reading/.test(soundHelp), "the guide's Sound settings name the background sound, and say sound starts off", soundHelp.slice(0, 80));
   chk(!/More's Sound list/.test(guide), "and send no one to a Sound list in More, which is gone");
   const copy = await import(pathToFileURL(join(ROOT, "src/assets/js/util/settings-copy.js")).href);

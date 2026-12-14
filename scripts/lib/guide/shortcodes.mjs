@@ -40,6 +40,14 @@ export function register(eleventyConfig) {
     return list.map((r) => [r[labelKey], r[valueKey]]);
   });
 
+  /* A rest between groups of parts on /guide/all/ (W8). Nunjucks runs a
+     page's includes one inside the next on the stack when nothing waits,
+     and with more than about two hundred parts the whole guide ran out
+     of stack. A shortcode that waits a turn writes nothing and lets the
+     next group of parts start on a fresh stack. src/guide.md has one
+     after every twenty parts (scripts/guide-all-page.mjs writes them). */
+  eleventyConfig.addShortcode("guideRest", async () => { await new Promise((r) => setImmediate(r)); return ""; });
+
   eleventyConfig.addShortcode("guideChart", (title, rows, unit, firstHeader) => block(bars(title, rows, unit, firstHeader || "Item")));
 
   eleventyConfig.addPairedShortcode("guideFlow", (body, label) => {

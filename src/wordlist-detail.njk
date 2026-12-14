@@ -17,7 +17,7 @@ eleventyComputed:
    (plans/quiet.md, section 7, stream C). #}
 <header class="page-title ap-title wordlist-detail__head">
   <h1 class="page-title__heading">{{ list.name }}</h1>
-  <div class="page-title__actions"><a class="info-btn" href="/guide/settings/#typing-test-settings" aria-label="About this list" aria-haspopup="dialog" data-opens="wordlist-about" data-tip="About this list">{% inlineSvg "info" %}</a></div>
+  <div class="page-title__actions"><a class="info-btn" href="/guide/word-lists/" aria-label="About this list" aria-haspopup="dialog" data-opens="wordlist-about" data-tip="About this list">{% inlineSvg "info" %}</a></div>
   <div class="wordlist-detail__meta">
     <p>{{ list.count | num }} words · {{ list.flavor }}</p>
   </div>
@@ -27,8 +27,8 @@ eleventyComputed:
 </header>
 
 {#- The information sheet (release 41a): the list's own words, and More
-    in the guide at Typing test, whose Word list tells of every list. -#}
-{% infoSheet "wordlist-about", "About " + list.name, "typing-test-settings" %}
+    in the guide at Word lists, which tells of every list. -#}
+{% infoSheet "wordlist-about", "About " + list.name, "word-lists" %}
   <div class="wordlist-detail__about">
   <p><span class="wordlist-detail__term">Best for:</span> {{ list.bestFor }}</p>
   {# Attribution the licence asks for, on the page itself (in the

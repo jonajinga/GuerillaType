@@ -860,7 +860,7 @@ if (!BASE) {
     chk(st.cards === N + 2 && st.own === "own" && st.none === "", `scrolled near, the grid holds Your picture and None first, and every museum picture (${st.cards} cards)`);
     chk(JSON.stringify(st.headings) === JSON.stringify([...B.BACKGROUND_GROUPS.map((g) => g.name), "Space"]), "the pictures are grouped by kind, under headings, and Space follows them", st.headings.join(" | "));
     chk(st.pressed.length === 1 && st.pressed[0] === "" && st.tabbable === 1, "None is marked chosen, and one card is in the Tab order");
-    chk(said("pref-background").includes("{pictures} to choose from") && /one of \{\{ backgrounds\.length \}\}/.test(fs.readFileSync(new URL("../src/_includes/partials/guide/settings.md", import.meta.url), "utf8")), "the guide counts the pictures from the data, and Search still knows the row by what it said");
+    chk(said("pref-background").includes("{pictures} to choose from") && /one of \{\{ backgrounds\.length \}\}/.test(fs.readFileSync(new URL("../src/_includes/partials/guide/background-pictures.md", import.meta.url), "utf8")), "the guide counts the pictures from the data, and Search still knows the row by what it said");
     chk(st.selectHidden, "the select behind the grid is hidden from screen readers and from Tab");
     chk(st.boxStart > 0 && Math.abs(st.boxStart - early.box) < 1 && Math.abs(st.boxStart - st.boxNow) < 1 && st.frames.every((h) => h > 20), "the grid's box keeps its size before and after its cards are drawn, and each card has its shape before its thumbnail loads, so nothing shifts", `${st.boxStart} ${early.box} ${st.boxNow} ${st.frames.join(",")}`);
     await page.waitForTimeout(800);
