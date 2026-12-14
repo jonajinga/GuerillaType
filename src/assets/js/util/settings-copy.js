@@ -194,9 +194,9 @@ const PROFILE_AND_DATA = {
     {
       id: "presets",
       title: "Presets",
-      sub: "Your presets are pins now, under You, then Pinned. Each one opens its test and puts back the settings it saved.",
+      sub: "Save all your settings under a name, how the site looks and sounds and how a test goes, and put them back with one press. A preset is a copy of your settings as they were when you saved it: it does not change when you change your settings later. Save again under the same name to update it.",
       footnote: null,
-      guide: "tags-pins-and-favorites",
+      guide: "presets",
       controls: {},
     },
     {

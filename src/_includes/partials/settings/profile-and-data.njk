@@ -21,8 +21,23 @@
      each opening its test with the settings it saved (engine/pins.js),
      and this group is one line to them. Its old controls' ids lead
      here (scripts/lib/anchors/settings-ids.json, aliases). #}
+  {#- Presets (release 518; the owner, December 13, 2026): the whole set
+      of settings, saved under a name and put back with one press. They
+      live here, beside Export settings, because a preset is the same
+      set a settings file holds, kept in the profile in place of a file;
+      and Settings is where a person changes what a preset puts back.
+      pages/settings-presets.js draws the list and saves. The lettered
+      presets of before stay pins, one line below. -#}
   {{ row.group("presets") }}
-    {{ row.opens("presets-pinned", { label: "Your presets are pins now", href: "/you/pinned/" }) }}
+    <div class="setting-presets" id="setting-presets" role="list" aria-label="Your presets"></div>
+    <div class="settings__row glist__row setting-presets__add">
+      <label class="glist__label" for="setting-preset-name" id="setting-preset-name-name">Name</label>
+      <input type="text" id="setting-preset-name" class="setting-presets__input" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="done" data-form-type="other" data-1p-ignore="" data-lpignore="true" data-bwignore="true">
+      <button type="button" class="btn btn--small" id="setting-preset-save">Save these settings</button>
+    </div>
+    <p class="settings-note" id="setting-presets-note">A preset keeps your settings as they are when you save it. It does not change when you change your settings later; save it again under the same name to update it.</p>
+    <p class="settings-note" id="setting-presets-status" role="status"></p>
+    {{ row.opens("presets-pinned", { label: "Presets from before are pins", href: "/you/pinned/" }) }}
   {{ row.endgroup("presets") }}
 
   {{ row.group("backup") }}

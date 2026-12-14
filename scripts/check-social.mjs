@@ -253,10 +253,10 @@ try {
   await page.waitForSelector("#presets", { state: "attached", timeout: 10000 });
   const line = await page.evaluate(() => {
     const g = document.getElementById("presets");
-    const rows = [...g.querySelectorAll(".glist__row")];
+    const rows = [...g.querySelectorAll("a.glist__row")];
     return { rows: rows.length, href: (g.querySelector("a#presets-pinned") || { getAttribute: () => null }).getAttribute("href"), old: !!document.querySelector("#preset-slot, #preset-save, #preset-list") };
   });
-  chk(line.rows === 1 && line.href === "/you/pinned/" && !line.old, "Settings' Presets group is one line, to You, then Pinned", JSON.stringify(line));
+  chk(line.rows === 1 && line.href === "/you/pinned/" && !line.old, "Settings' Presets group has one line to the lettered presets, under You, then Pinned, and none of their old controls", JSON.stringify(line));
   await page.goto(B + "/you/pinned/", { waitUntil: "load" });
   await page.waitForSelector("#pinned-list .pinned-row", { timeout: 10000 }).catch(() => {});
   const shown = await page.$$eval("#pinned-list .pinned-row a", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
