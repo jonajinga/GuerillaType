@@ -223,7 +223,7 @@ export function modeBarIndex(html) {
     else if (n.tag === "button" && a["data-quote"]) out.quotes.push(a["data-quote"]);
     else if (n.tag === "button" && a["data-dialogue"]) out.dialogues.push(a["data-dialogue"]);
     else if (n.tag === "button" && a["data-dictionary"]) out.dictionaries.push(a["data-dictionary"]);
-    else if (n.tag === "input" && a["data-custom"]) out.limits[a["data-custom"]] = [Number(a["data-min"]), Number(a["data-max"])];
+    else if (n.tag === "input" && a["data-custom"]) out.limits[a["data-custom"]] = [Number(a["data-min"]), a["data-max"] == null ? null : Number(a["data-max"])]; /* no data-max: no upper limit (a time, since release 516) */
   }
   for (const [id, key] of [["tt-punct", "punctuation"], ["tt-nums", "numbers"], ["tt-tape", "tape"]]) {
     const n = ids.get(id);

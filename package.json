@@ -361,7 +361,8 @@
     "guide-questions": "node scripts/check-guide-questions.mjs",
     "guide-shots": "node scripts/guide-shots.mjs",
     "settings-copy": "node scripts/check-settings-copy.mjs",
-    "coach": "node scripts/check-coach.mjs"
+    "coach": "node scripts/check-coach.mjs",
+    "custom-lengths": "node scripts/check-custom-lengths.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.0.0",

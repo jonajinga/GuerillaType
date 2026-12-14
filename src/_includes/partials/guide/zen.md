@@ -4,7 +4,7 @@ Zen is typing with no clock, no goal and no end. It is practice, so it sets no p
 
 ### How to start zen
 
-Press **Mode** and choose **Zen**, or open [zen](/practice/?mode=zen). There is no length to choose. The words come from your word list in Options. A count of the seconds elapsed shows above the text.
+Press **Mode** and choose **Zen**, or open [zen](/practice/?mode=zen). Entering `0` in the **Custom** box of a time or word test starts it too. There is no length to choose. The words come from your word list in Options. A count of the seconds elapsed shows above the text.
 
 ### How it ends
 

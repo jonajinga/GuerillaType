@@ -1143,9 +1143,9 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
           oneLine: new Set(parts.map((e) => Math.round(e.getBoundingClientRect().top / 8))).size === 1, chipsShown: !!f.parentNode.querySelector(".mc-choice__picks").getClientRects().length,
           limit: f.querySelector(".mc-custom__limit").textContent, limitShown: !!f.querySelector(".mc-custom__limit").getClientRects().length, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth, W: innerWidth, kind: f.getAttribute("data-custom-form") === kind };
       }, [place.scope, kind]);
-      chk(!!opened && opened.kind && opened.focus && opened.keypad === "numeric" && /seconds|words/.test(opened.label) && opened.start === "Start" && opened.closeName === "Close" && !opened.chipsShown && opened.limit === "" && !opened.limitShown
+      chk(!!opened && opened.kind && opened.focus && opened.keypad === (kind === "duration" ? "text" : "numeric") && /seconds|words/.test(opened.label) && opened.start === "Start" && opened.closeName === "Close" && !opened.chipsShown && opened.limit === "" && !opened.limitShown
         && opened.boxes.every((b) => b.h >= 43.5 && b.w >= 43.5 && b.right <= opened.W + 0.5) && opened.oneLine && opened.sideways <= 0,
-        `L. ${row}, ${place.name}: Custom turns its row into a labeled number field, Start and Close, each 44 px and on one line, with focus in the field, the number keypad asked for, and nothing past the screen`, JSON.stringify(opened));
+        `L. ${row}, ${place.name}: Custom turns its row into a labeled number field, Start and Close, each 44 px and on one line, with focus in the field, the number keypad asked for Words and the full keyboard for Time's h, m and s (release 516), and nothing past the screen`, JSON.stringify(opened));
       /* None, then a value outside the limits: nothing starts, and the limits are said. */
       const said = [];
       for (const v of ["", TRY[kind].bad]) {

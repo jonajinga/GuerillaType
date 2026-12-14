@@ -50,7 +50,14 @@
             <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if n == 30 else 'false' }}" tabindex="{{ '0' if n == 30 else '-1' }}" data-duration="{{ n }}">{{ n }}</button>
             {% endfor %}
           </div>
-          <input type="text" class="mode-bar__custom" data-custom="duration" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Custom" aria-label="Custom length, in seconds, from 5 to 3,600" data-min="5" data-max="3600">
+          {#- Release 516 (the owner, December 13 and 14, 2026): a time takes
+              hours and minutes as well as seconds, with no upper limit,
+              and 0 starts zen. The line
+              under the field says so while it has focus, and says what
+              went wrong for a value that cannot be read
+              (engine/custom-length.js). -#}
+          <input type="text" class="mode-bar__custom" data-custom="duration" inputmode="text" autocapitalize="off" spellcheck="false" maxlength="14" autocomplete="off" placeholder="Custom" aria-label="Custom length, 5 seconds or more" aria-describedby="tt-custom-line-duration" data-min="5">
+          <p class="mode-bar__custom-line" id="tt-custom-line-duration" data-for-custom="duration" hidden></p>
         </div>
 
         <div class="mode-bar__cluster" data-for="words">
@@ -60,7 +67,8 @@
             <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if n == 25 else 'false' }}" tabindex="{{ '0' if n == 25 else '-1' }}" data-words="{{ n }}">{{ n }}</button>
             {% endfor %}
           </div>
-          <input type="text" class="mode-bar__custom" data-custom="words" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Custom" aria-label="Custom number of words, from 1 to 1,000" data-min="1" data-max="1000">
+          <input type="text" class="mode-bar__custom" data-custom="words" inputmode="numeric" pattern="[0-9]*" maxlength="14" autocomplete="off" placeholder="Custom" aria-label="Custom number of words, from 1 to 1,000" aria-describedby="tt-custom-line-words" data-min="1" data-max="1000">
+          <p class="mode-bar__custom-line" id="tt-custom-line-words" data-for-custom="words" hidden></p>
         </div>
 
         <div class="mode-bar__cluster" data-for="quote">
