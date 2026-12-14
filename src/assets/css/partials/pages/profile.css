@@ -201,7 +201,12 @@ html[data-age13="no"] .signin-under{display:flex}
 /* The week's operation and its dispatch, and the season's badge beside
    its mission (release 270). */
 .missions-campaign__op{margin:var(--space-1) 0 0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4;color:var(--fg-1)}
-.missions-campaign__op strong{color:var(--fg-0);font-weight:var(--fw-semibold)}
+/* The name's own line height is 1, inside the line's 1.4, so the line
+   keeps one height while the semibold face is still on its way and the
+   name is drawn in the fallback beside Inter (the two sit at different
+   baselines, and the line grew a pixel and then shrank: December 14,
+   2026, the first week with an operation). */
+.missions-campaign__op strong{color:var(--fg-0);font-weight:var(--fw-semibold);line-height:1}
 .missions-campaign__dispatch{margin:var(--space-2) 0 0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4;color:var(--fg-0)}
 .missions-campaign__op[hidden],.missions-campaign__dispatch[hidden],[data-missions-season][hidden]{display:none}
 .missions-reward .icon{width:16px;height:16px;flex:none;align-self:center}
