@@ -562,3 +562,11 @@ Main aa73d580c, deploy succeeded. Worker 6cf1d84a, migration 0095_service_days a
 
 - 515 (task/challenge-next 32aca5159): the cursor glide is a linear transform animation (renderer.js _glide), no left/top transition; check-look and check-settings-effects read getAnimations(). Checks running; ships next.
 - Started: custom lengths (session_019d7yQxmBxNqEgb7Tns4acy, task/custom-lengths, 516); tags, result saving and presets (session_019d7yQwHzKfMKss18mwPtdh, task/tags-saving 517 and task/presets 518); About and compare resumed (session_019d7yR1H38Ae9VdDhHU4UbE, 519 and 520); guide W7 on (session_019d7yQwyrBoww8xJFji3K8L, 521 on); string lights to the Quarters session (task/string-lights, 525). Numbers are placeholders; renumber at ship.
+
+## December 14, 2026: 515 to 518 live
+
+- 515 (6d247f19b): the cursor glides as a transform animation, started in the next frame and kept on its own layer (will-change). typing-perf passed 43 of 43 on the real build; main itself fails it now and then on a loaded machine.
+- 516 to 518 (d57a69d85): custom lengths (h, m and s, no upper limit, 0 for zen), tags and Save results (games honor it; ranked runs, duels and races always count), presets.
+- quarters-items still fails now and then in both builds: its picture is sometimes taken before the room redraws. Sent back to the Quarters session for a deterministic wait.
+- Waiting on the owner: zen bests (a list of five bests, kept apart from test bests; my defaults: the name "zen bests", 5 minutes for a speed best, typing time only).
+- Next: About page (519) and compare pages (520), guide W7 on.
