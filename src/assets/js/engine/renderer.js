@@ -1250,17 +1250,27 @@ export class Renderer {
       return;
     }
     let dx = x0 - x1, dy = y0 - y1;
+    const t = performance.now();
     if (g) {
-      const left = 1 - Math.min(1, (performance.now() - g.t) / g.ms);
+      const left = 1 - Math.min(1, (t - g.t) / g.ms);
       dx += g.dx * left; dy += g.dy * left;
-      g.a.cancel();
-      this._glideNow = null;
     }
-    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
-    const a = c.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "translate(0,0)" }], { duration: ms, easing: "linear" });
-    const now = { a, dx, dy, ms, t: performance.now() };
-    this._glideNow = now;
-    a.onfinish = () => { if (this._glideNow === now) this._glideNow = null; };
+    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) { if (g) { g.a.cancel(); this._glideNow = null; } return; }
+    /* One animation for the cursor, its keyframes and time set afresh on
+       each move: no new object for every key (check-typing-perf). */
+    const frames = [{ transform: `translate(${dx}px,${dy}px)` }, { transform: "translate(0,0)" }];
+    let a = this._glideAnim;
+    if (a && a.effect && a.effect.target === c && typeof a.effect.setKeyframes === "function") {
+      a.effect.setKeyframes(frames);
+      if (a.effect.getTiming().duration !== ms) a.effect.updateTiming({ duration: ms });
+      a.currentTime = 0;
+      a.play();
+    } else {
+      a = c.animate(frames, { duration: ms, easing: "linear" });
+      this._glideAnim = a;
+      a.onfinish = () => { this._glideNow = null; };
+    }
+    this._glideNow = { a, dx, dy, ms, t };
   }
 
   _moveCaretTo(i) {
