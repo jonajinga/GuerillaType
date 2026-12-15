@@ -9219,12 +9219,12 @@
     "file": "practice-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 40270,
-    "sha": "8bb1df48b54c372a94b89deb000b124fae758f82bb0bab7e848cfaa9e299e0c8",
+    "bytes": 40438,
+    "sha": "0a947b4d5b1f0a176d1509fce149dcfb1e5127cb234a2239bf28021e6eca9252",
     "fp": {
       "off": {
-        "hash": "8a161cb36f2a3d92c62c130eb1cb5a3fa7b2fc704d3e1347ecbcc95175ad6753",
-        "n": 564,
+        "hash": "5429d15e1196fe0629ddfccca9f68b1b6112da0d116b7ef65caeb6b735c8b7ec",
+        "n": 568,
         "texts": [
           "120",
           "15",
@@ -9270,8 +9270,8 @@
         ]
       },
       "on": {
-        "hash": "8a161cb36f2a3d92c62c130eb1cb5a3fa7b2fc704d3e1347ecbcc95175ad6753",
-        "n": 564,
+        "hash": "5429d15e1196fe0629ddfccca9f68b1b6112da0d116b7ef65caeb6b735c8b7ec",
+        "n": 568,
         "texts": [
           "120",
           "15",
@@ -9322,12 +9322,12 @@
     "file": "practice-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 41678,
-    "sha": "614043cc3f73c2f8cd06ccde9a5723c90f60810245b16d6595435312bdc50e2a",
+    "bytes": 41850,
+    "sha": "baa381e0bb79e52502605dfab06dd959d7a1403ea08cb7c6659d721764a4b3e0",
     "fp": {
       "off": {
-        "hash": "1a55097c8aa5ee2f0ae0d4268717fd70d29f103dd877898f978d1b5ef56cf86f",
-        "n": 564,
+        "hash": "ae26d88bef537a17dc3a08f93208a8383a8f4198dc27d0662774720e4b09188c",
+        "n": 568,
         "texts": [
           "120",
           "15",
@@ -9373,8 +9373,8 @@
         ]
       },
       "on": {
-        "hash": "1a55097c8aa5ee2f0ae0d4268717fd70d29f103dd877898f978d1b5ef56cf86f",
-        "n": 564,
+        "hash": "ae26d88bef537a17dc3a08f93208a8383a8f4198dc27d0662774720e4b09188c",
+        "n": 568,
         "texts": [
           "120",
           "15",
@@ -9425,12 +9425,12 @@
     "file": "practice-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 16126,
-    "sha": "f3eaffbdeb1a8e35cb9419b77dd0ed2bda3e72906406876dfe1cf30ae556cf79",
+    "bytes": 16276,
+    "sha": "aa5be1ff0d42d86e475851f0e33693379b00c7254ce0799bfe4086cfeeb9dff7",
     "fp": {
       "off": {
-        "hash": "53924d46536f1a34c1fb5048a99a1c16e2bc4bad45ad2ca0bb5b207df395f3f3",
-        "n": 547,
+        "hash": "ab48c0f0e76cac6c5d49eeffccf6bde5e7a8aeb852be479c403863fe9dcf3019",
+        "n": 551,
         "texts": [
           "Take the tour",
           "Timed test, 30 seconds",
@@ -9462,8 +9462,8 @@
         ]
       },
       "on": {
-        "hash": "53924d46536f1a34c1fb5048a99a1c16e2bc4bad45ad2ca0bb5b207df395f3f3",
-        "n": 547,
+        "hash": "ab48c0f0e76cac6c5d49eeffccf6bde5e7a8aeb852be479c403863fe9dcf3019",
+        "n": 551,
         "texts": [
           "Take the tour",
           "Timed test, 30 seconds",
@@ -9500,12 +9500,12 @@
     "file": "practice-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 16590,
-    "sha": "b6da78ef999a4017a20277513f54069adeffdfef52184d8f07345b3953ba7551",
+    "bytes": 16744,
+    "sha": "65e853cd7c2301d8e904a43a68bad170b622a770ded70fbf1d359cf26a67c71c",
     "fp": {
       "off": {
-        "hash": "ddb9edaf5e554a238a07ec994ca7fbe8cc1074501204ecee9a2ac0dc4ee05f34",
-        "n": 547,
+        "hash": "e6de1cd95a1c71f9a10dd6d5b1bd85e537f72cfcf2804de8ffe651e023a13073",
+        "n": 551,
         "texts": [
           "Take the tour",
           "Timed test, 30 seconds",
@@ -9537,8 +9537,8 @@
         ]
       },
       "on": {
-        "hash": "ddb9edaf5e554a238a07ec994ca7fbe8cc1074501204ecee9a2ac0dc4ee05f34",
-        "n": 547,
+        "hash": "e6de1cd95a1c71f9a10dd6d5b1bd85e537f72cfcf2804de8ffe651e023a13073",
+        "n": 551,
         "texts": [
           "Take the tour",
           "Timed test, 30 seconds",
