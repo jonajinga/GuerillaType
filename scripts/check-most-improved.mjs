@@ -44,6 +44,7 @@ import {
 } from "../src/assets/js/engine/improved.js";
 import { gainText, mineView, failText } from "../src/assets/js/lb/improved.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
+import { competePart } from "./lib/guide-compete.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -136,11 +137,12 @@ console.log("\n## D. The site's source");
   chk(/\.\.\.\(ACCOUNTS \? \[[\s\S]*?id: "leaderboards"/.test(compete), "Compete's Leaderboards, with its rows, only with accounts");
   chk(/permalink: on \? "\/most-improved\/" : false/.test(read("src/most-improved.11tydata.js")), "the page is built only with accounts");
   const page = read("src/most-improved.njk");
-  chk(/href="\/guide\/accounts\/#most-improved" aria-label="How the gain is measured"/.test(page), "the information button opens the guide's Most improved");
+  chk(/href="\/guide\/most-improved\/" aria-label="How the gain is measured"/.test(page), "the information button opens the guide's Most improved");
   chk(/"Nobody is on this week's board yet\."|>Nobody is on this week's board yet\.</.test(page), "an empty board says so");
-  const guide = squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md"));
+  const guideSrc = competePart("most-improved");
+  const guide = squash(guideSrc);
   const missingG = GUIDE.filter((s) => !guide.includes(s));
-  chk(!missingG.length && /### Most improved/.test(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md")), "the guide says how the gain is measured", missingG.join(" | "));
+  chk(!missingG.length && guideSrc.includes('<h2 id="most-improved">Most improved</h2>'), "the guide says how the gain is measured", missingG.join(" | "));
   const priv = squash(read("src/privacy.md"));
   const missingP = PRIVACY.filter((s) => !priv.includes(s));
   chk(!missingP.length, "the privacy page says what is kept, who sees it, and for how long", missingP.join(" | "));

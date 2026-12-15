@@ -29,7 +29,7 @@
     pages/group-reading-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="groups-reading">
-  {{ you.itemTitle("Reading together", "reading-help", "How reading together works") }}
+  {{ you.itemTitle("Reading together", "reading-help", "How reading together works", "camps") }}
 
   {{ you.signedOut("A camp is made of accounts, so the site knows who is in it.") }}
 
@@ -83,5 +83,5 @@
     ["Progress", "Each member's chapter, from their own typing in the book. Your browser sends yours after you type in it and when you open this page."],
     ["The mark", "When everyone in the camp has typed the book to its end, the camp earns a mark here. A member who leaves does not hold the camp back."],
     ["Private", "Only the people in the camp see it. Nothing here sends anyone a message."]
-  ]) }}
+  ], "", "camps") }}
 </div>

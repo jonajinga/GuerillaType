@@ -39,7 +39,7 @@
 {% import "partials/you/macros.njk" as you %}
 {% import "partials/apple.njk" as apple %}
 <div class="you-page you-page--wide" data-account-root data-you-page="friends">
-  {% call apple.title("Friends", { back: "You", backHref: "/menu/you/", id: "you-title", tabindex: true, info: { label: "How friends work", guide: "accounts-leaderboards-and-public-profiles", opens: "friends-help" } }) %}
+  {% call apple.title("Friends", { back: "You", backHref: "/menu/you/", id: "you-title", tabindex: true, info: { label: "How friends work", guide: "friends", opens: "friends-help" } }) %}
   <a class="btn" id="friends-add-link" href="/you/friends/people/#friends-add-handle" data-signed-in-only>Add</a>
   {% endcall %}
   <p id="account-error" class="you-notice" data-kind="error" role="alert" hidden></p>
@@ -114,5 +114,5 @@
     ["Activity", "What your friends did in the last 14 days: a personal best, a book finished, or an achievement earned."],
     ["Share with friends", "On from the start. Your friends see the kinds you leave on beneath it. Turning it, or one kind, off deletes what it shared."],
     ["Kept", "Each item is deleted after 14 days."]
-  ]) }}
+  ], "", "friends") }}
 </div>

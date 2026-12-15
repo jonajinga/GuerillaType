@@ -26,7 +26,7 @@ hidePageHeader: true
       are not ready, and shows nothing else. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="teams">
-  {{ you.title("Teams", "You", "/menu/you/", "teams-help", "How teams work") }}
+  {{ you.title("Teams", "You", "/menu/you/", "teams-help", "How teams work", "teams") }}
 
   {{ you.signedOut("Teams are kept with accounts, so the site knows whose typing counts for which team.") }}
 
@@ -83,5 +83,5 @@ hidePageHeader: true
     ["What is shown", "Each team's score and place, and which team is yours. Nobody sees who is on a team, or how many."],
     ["Changing", "You can change team once a season. Seasons are calendar quarters, as for the rating. Leaving takes your typing this week out of your team's score, and joining again counts as your change."],
     ["The week", "A week runs from Monday 00:00 UTC, as on the leaderboards."]
-  ]) }}
+  ], "", "teams") }}
 </div>

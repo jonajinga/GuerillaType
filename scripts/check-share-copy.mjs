@@ -406,7 +406,7 @@ const MUST = [
   ["/terms/", "Remove my entries, under More on the leaderboards page, takes all of it down at any time.", "on"],
   /* The FAQ joined the guide on 8 November 2026: its answers are in the
      sections they repeated, and the rest are under Questions and answers. */
-  [GUIDE_ALL, "Accounts, leaderboards and public profiles", "on"],
+  [GUIDE_ALL, "and opens the leaderboards, friends, duels, camps and the rest of Compete.", "on"],
   [GUIDE_ALL, "Any other run is sent as soon as it ends: the server replays your keystrokes, puts its own numbers on the board", "on"],
   [GUIDE_ALL, "Why no leaderboards?", "off"],
   // Moved from the leaderboards heading to the guide on 31 October 2026.
@@ -752,7 +752,7 @@ const SURVIVE = [
   [GUIDE_ALL, "Where your data is."],
   [GUIDE_ALL, "Why is paste blocked?"],
   [GUIDE_ALL, "There is no sync between devices, by design.", "off"],
-  [GUIDE_ALL, "Sync. Sign in on both devices, and your profiles are kept the same everywhere you sign in.", "on"],
+  [GUIDE_ALL, "Sign in on both devices, and your profiles are kept the same everywhere you sign in.", "on"],
   [GUIDE_ALL, "No cookies for tracking, sessions, or fingerprinting.", "off"],
   [GUIDE_ALL, "No cookies for tracking or fingerprinting.", "on"],
   [GUIDE_ALL, "There is no upload, no sync, no telemetry.", "off"],

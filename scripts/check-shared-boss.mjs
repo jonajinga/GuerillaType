@@ -49,6 +49,7 @@ import {
 } from "../src/assets/js/social/shared-boss.js";
 import { BOSSES } from "../src/assets/js/games/boss.js";
 import { duelRecording, recordsAfterRefusal } from "./lib/duel-recording.mjs";
+import { competePart } from "./lib/guide-compete.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -62,7 +63,7 @@ const squash = (s) => s.replace(/\s+/g, " ");
 
 /* The sentences the guide and the privacy page hold, accounts on. */
 const GUIDE = [
-  "**A shared boss.** Each camp on You → Together → Camps has a Boss row.",
+  "Each camp on You → Together → Camps has a Boss row.",
   "The person who made the camp picks one of Boss Battle's five bosses, and it comes every week, Monday to Sunday (UTC), until they stop it.",
   "Its health is 2,000 for each member, so a small camp can win.",
   "Each character you type correctly in a counted run does one point of damage, up to 500 a run, so one long run cannot carry the week.",
@@ -169,7 +170,7 @@ console.log("\n## D. The site's source");
   chk(/slug: "groups-boss", url: "\/camp-boss\/", builds: ON/.test(read("scripts/lib/calm/pages.mjs")), "the calm gate measures it");
   const icons = read("src/assets/js/util/icons.js");
   chk(BOSS_LIST.every((b) => new RegExp(`(^|\\s)"?${b.icon}"?: '`, "m").test(icons)), "each boss's picture is a Lucide icon the site has");
-  const guide = squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md"));
+  const guide = squash(competePart("a-shared-boss"));
   const missingG = GUIDE.filter((s) => !guide.includes(s));
   chk(!missingG.length, "the guide says how it works", missingG.join(" | "));
   const priv = squash(read("src/privacy.md"));

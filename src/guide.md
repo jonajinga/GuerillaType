@@ -276,9 +276,103 @@ crumbs:
 {% include "partials/guide/physical-keyboard-on-a-phone.md" %}
 {% include "partials/guide/results-card-layout.md" %}
 {% include "partials/guide/auto-advance.md" %}
-{% if site.accounts.enabled %}{% include "partials/guide/accounts-leaderboards-and-public-profiles.md" %}
+{% if site.accounts.enabled %}{% include "partials/guide/accounts.md" %}
 {% endif %}
 {% guideRest %}
+{% if site.accounts.enabled %}{% include "partials/guide/signing-in.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/passkeys.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/your-codename.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/sync-between-devices.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/signing-out-and-deleting-an-account.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/your-public-page.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/what-others-can-see.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/notifications.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/the-inbox.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/leaderboards.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/ranked-runs.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/ranked-tests-on-the-main-page.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/share-the-daily.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/how-ranking-works.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/rating.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/weekly-leagues.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/weekly-hour.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/most-improved.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/time-typed-and-skill.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/everyones-totals.md" %}
+{% endif %}
+{% guideRest %}
+{% if site.accounts.enabled %}{% include "partials/guide/teams.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/duels.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/open-duels.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/handicap-duels.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/best-of-three.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/standing-duels.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/live-duels.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/live-group-races.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/watching-a-race.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/race-replays.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/a-race-as-a-video.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/racing-signed-out.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/say-in-a-race.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/a-run-to-beat.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/friends.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/finding-people.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/invite-links.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/what-friends-did.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/study-partners-and-rivals.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/books-together.md" %}
+{% endif %}
+{% guideRest %}
+{% if site.accounts.enabled %}{% include "partials/guide/camps.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/camp-races-brackets-and-relays.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/a-shared-boss.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/camp-league.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/classes.md" %}
+{% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/families.md" %}
+{% endif %}
 {% include "partials/guide/profiles.md" %}
 {% include "partials/guide/privacy.md" %}
 {% include "partials/guide/mobile.md" %}

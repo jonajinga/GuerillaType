@@ -12,7 +12,7 @@ A change to the theme or to the picture shows on the page at once.
 | **[Follow my system](/settings/look/#pref-themeFollowSystem)** | Switches to your light theme or your dark theme when your device switches between light and dark. Told in [Themes](/guide/themes/). | On or off. Starts off. |
 | **[Theme](/settings/look/#settings-theme-open)** | Opens the grid of themes. The row shows the theme in use. Told in [Themes](/guide/themes/). | Opens a grid of themes. |
 {%- if site.accounts.enabled %}
-| **[Suggest this theme to a friend](/settings/look/#settings-theme-suggest)** | Sends a friend a suggestion to try the theme you use. It shows when you are signed in. Told in [Accounts, leaderboards and public profiles](/guide/accounts/). | A button. |{% endif %}
+| **[Suggest this theme to a friend](/settings/look/#settings-theme-suggest)** | Sends a friend a suggestion to try the theme you use. It shows when you are signed in. Told in [Accounts](/guide/accounts/). | A button. |{% endif %}
 | **[Random theme after each run](/settings/look/#pref-randomTheme)** | Changes to a theme picked at random each time a run is saved. With Follow my system on, it picks only themes of the kind your system shows. Told in [Themes](/guide/themes/). | Off; Any theme; A light theme; A dark theme; One of my favorites. Starts at Off. |
 | **[Your own theme](/settings/look/#theme-builder-open)** | Builds a theme from eight colors, and the whole site changes as you pick them. Told in [Your own theme](/guide/your-own-theme/). | Opens a page of settings. |
 

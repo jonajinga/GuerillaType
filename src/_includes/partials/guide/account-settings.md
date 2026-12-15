@@ -11,11 +11,11 @@ Account is the group for signing in and for notifications on this device. An acc
 | **[Your public page](/settings/account/#account-page-open)** | Opens your public page. It shows once you are signed in. | A link. |
 | **[Notifications](/settings/account/#push-open)** | Opens the notifications for this device, below. It shows once you are signed in. | Opens a page of settings. |
 
-All four are told in [Accounts, leaderboards and public profiles](/guide/accounts/).
+All four are told in [Accounts](/guide/accounts/).
 
 ### Notifications on this device
 
-Each device keeps its own switches with the account service, not in a profile. Your browser asks for its permission when you turn on **On this device**, and not before. The rest of the switches show once it is on. See [Notifications](/guide/accounts/#your-notifications).
+Each device keeps its own switches with the account service, not in a profile. Your browser asks for its permission when you turn on **On this device**, and not before. The rest of the switches show once it is on. See [Notifications](/guide/notifications/).
 
 | Setting | What it does | Choices |
 |---|---|---|

@@ -54,6 +54,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
+import { competePart, competeOnlyWithAccounts } from "./lib/guide-compete.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -235,8 +236,8 @@ console.log("\n## P. The words on the site");
   const from = privacy.indexOf('{% if site.accounts.enabled %}<h2 id="site-totals">'), to = privacy.indexOf("{% endif %}## Cookies");
   const at = privacy.indexOf("**Notifications on your devices.**"), howLong = privacy.indexOf(PRIVACY[PRIVACY.length - 1]);
   chk(from > 0 && to > from && at > privacy.indexOf('<h2 id="if-you-sign-in">') && at < to && howLong > at && howLong < to, "and they are in If you sign in, with accounts only");
-  const guide = read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md");
-  chk(/\n(?:### Notifications|<h3 id="your-notifications">Notifications<\/h3>)\n\nSigned in, the site can tell this device when something arrives in your inbox, even with the site closed\./.test(guide), "the guide has Notifications, under Accounts, with accounts only");
+  const guide = competePart("notifications");
+  chk(/^<h2 id="your-notifications">Notifications<\/h2>\n\nSigned in, the site can tell this device when something arrives in your inbox, even with the site closed\./.test(guide) && competeOnlyWithAccounts("notifications"), "the guide has Notifications, under Accounts, with accounts only");
   const entry = read("src/changelog/release-78.md");
   chk(/^---\nrelease: 78\ndate: 2026-11-16\norder: 92\n/.test(entry) && /\naccounts: true\n/.test(entry), "What's new has release 78, about accounts alone");
   const sw = read("src/sw.njk");

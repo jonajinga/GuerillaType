@@ -75,6 +75,8 @@ export const SHOTS = [
   { name: "workbench", url: "/keyboard/", sizes: ["phone", "computer"], steps: [["waitFor", "#wb-line"], ["wait", 800], ["settle"]] },
   { name: "stats-first", url: "/stats/", sizes: ["phone", "computer"], frame: ".stats-first", steps: [["waitFor", ".stats-first .btn"], ["settle"]] },
   { name: "achievements", url: "/stats/#achievements", sizes: ["phone", "computer"], steps: [["waitFor", "#achievements-next li"], ["wait", 600]] },
+  { name: "sign-in", url: "/you/account/", sizes: ["phone", "computer"], builds: "on" },
+  { name: "join-class", url: "/classes/join/", sizes: ["phone", "computer"], builds: "on" },
   { name: "shelves", url: "/shelves/", sizes: ["phone", "computer"] },
   { name: "custom", url: "/texts/add/", sizes: ["phone", "computer"], steps: [["wait", 800]] },
   { name: "reader-more", url: "/read/?book=alice-in-wonderland&ch=0", sizes: ["computer"], steps: [["waitFor", ".reader__more"], ["click", ".reader__more"], ["wait", 600], ["settle"]] },

@@ -21,6 +21,6 @@ The site uses a few words for its own things, and uses each in one sense everywh
 | **Mission** | A set of two or three tasks for a day, a week, a month or a year. It is done when all its tasks are done. See [Missions](/guide/missions/). |
 | **GuerillaCoin** | The site's coin. Missions, achievements, service milestones and supply drops earn it, and it buys gear and things for your room in the [Shop](/you/shop/). No coin is ever sold for money. See [GuerillaCoin](/guide/guerillacoin/). |
 {% if site.accounts.enabled -%}
-| **Codename** | The name the site makes for you when you sign in. You never type one. It shows on leaderboards and on your public page. See [Accounts](/guide/accounts/). |
+| **Codename** | The name the site makes for you when you sign in. You never type one. It shows on leaderboards and on your public page. See [Your codename](/guide/your-codename/). |
 | **Account** | Your optional sign-in. It keeps your runs on every device you sign in on and puts your runs on the leaderboards, and it locks nothing. See [Accounts](/guide/accounts/). |
 {% endif %}

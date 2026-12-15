@@ -47,6 +47,7 @@ export const GUIDE_ALIASES = {
   /* 22 November 2026: the same clash, with accounts on, with Settings'
      Notifications page and Stats' People like you (check-overlay-panels). */
   "notifications": "your-notifications",
+  "accounts-leaderboards-and-public-profiles": "accounts",
   "people-like-you": "people-like-you-in-stats",
   /* 22 November 2026: Site totals became Strength in Numbers (the
      owner's rename), and its heading says so. */

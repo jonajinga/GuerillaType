@@ -20,4 +20,4 @@ You see your own on the You page, newest first. Your public page shows them to o
 
 Remove my entries leaves your honors. Deleting your account deletes them.
 
-[Accounts, leaderboards and public profiles](/guide/accounts/) describes the boards.
+[Leaderboards](/guide/leaderboards/) describes the boards.

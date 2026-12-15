@@ -48,6 +48,7 @@ import {
 } from "../src/assets/js/social/classes.js";
 import { buildSummary } from "../src/assets/js/stats/class-summary.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
+import { competeParts } from "./lib/guide-compete.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -186,7 +187,7 @@ console.log("\n## C. The site");
   const block = (/\{% if site\.accounts\.enabled %\}<h2 id="classes">Classes<\/h2>([^]*?)\{% endif %\}/.exec(priv) || [])[1] || "";
   const missing = PRIVACY.filter((s) => !priv.includes(s));
   chk(block && !missing.length, "the privacy page's part on classes is as pinned, with accounts only", missing.join(" | "));
-  const guide = squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md")).replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+  const guide = squash(competeParts("accounts", "classes")).replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
   chk(GUIDE.every((s) => guide.includes(s)), "the guide's sentences are as pinned", GUIDE.filter((s) => !guide.includes(s)).join(" | "));
   const entry = read("src/changelog/release-75.md");
   chk(/^accounts: true$/m.test(entry) && /^order: 91$/m.test(entry) && /^release: 75$/m.test(entry), "75's entry on What's new is about accounts, order 91");

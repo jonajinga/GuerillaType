@@ -24,7 +24,7 @@
     by pages/family-join-page.js; nothing here asks anyone to sign in. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-you-page="families-join">
-  {{ you.itemTitle("Join a family", "fjoin-help", "How joining a family works") }}
+  {{ you.itemTitle("Join a family", "fjoin-help", "How joining a family works", "families") }}
 
   <p class="you-notice family-told" id="fjoin-told">The person who made this family will see your minutes typed this week, your speed and accuracy, and whether you met the family's goal. Nothing you type. You can leave at any time.</p>
 
@@ -79,5 +79,5 @@
     ["What is seen", "The person who made the family sees your minutes typed this week, your speed and accuracy, and whether you met the goal. Nothing you type."],
     ["Work", "When work is set, it shows at the top of Practice until you have done it."],
     ["Leaving", "You can leave at any time, and your numbers are deleted at once."]
-  ]) }}
+  ], "", "families") }}
 </div>

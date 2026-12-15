@@ -31,7 +31,7 @@
 <div class="you-page invite-page od-page" id="od-root">
   <p class="glist__footnote" id="od-loading">Loading&hellip;</p>
   <div id="od-list-view" hidden>
-    {% call apple.title("Duels", { back: "Compete", backHref: "/menu/compete/", id: "od-list-title", tabindex: true, info: { label: "How duels work", guide: "accounts-leaderboards-and-public-profiles", opens: "od-help" } }) %}
+    {% call apple.title("Duels", { back: "Compete", backHref: "/menu/compete/", id: "od-list-title", tabindex: true, info: { label: "How duels work", guide: "duels", opens: "od-help" } }) %}
     <button type="button" class="btn btn--icon od-make-icon" id="od-make-icon" aria-label="New duel" data-tip="New duel" hidden>{% inlineSvg "plus" %}</button>
     <button type="button" class="btn btn--primary od-make-text" id="od-make" hidden>New duel</button>
     {% endcall %}
@@ -123,5 +123,5 @@
   ["Your record", "Your count against each person you have dueled, yours first, so 3 to 1 means you won three and they won one. Press a row for the speeds of your last ten duels with them. Only the two of you see it. Once you have typed Today's duel, a last row, Daily duels, reads won of typed, such as 12/20, and only you see it. Keep my duel record, in Settings under Privacy, turns it off and deletes it."],
   ["Open duels", "A duel anyone can take. You type a text first, then its link works for 7 days, and anyone can type the same text and see who was faster. The list shows the ones you can take, newest first, each with the speed to beat. Near me shows the ones within about a fifth of your recent average. Friends shows those made by your friends. New duel makes one and takes you to type it. Once you have, it is on the list unless you turn off List my open duels in Settings, under Privacy, or take that duel off the list on its page. Its link and QR code work either way."],
   ["Taking one", "Press a duel to take it, or open its link. It opens on the text, with its maker, their speed, and the length above it. Your first key starts the run. Signed in, your run is counted, and its maker sees your codename and speed, unless you turn Count my run off before you type. Signed out, your run stays on your device. When you have typed it, the card lists the two of you, the faster first. Pass it on makes your run your own duel on the same text, with a link to send, and Rematch asks its maker for another."]
-]) }}
+], "", "duels") }}
 <script type="module" src="/assets/js/pages/open-duel-page.js?v={{ cssVersion }}"></script>

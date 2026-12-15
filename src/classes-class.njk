@@ -24,7 +24,7 @@
 {% import "partials/you/macros.njk" as you %}
 {% import "partials/you/work-sheet.njk" as work %}
 <div class="you-page" data-account-root data-you-page="classes-class">
-  {{ you.itemTitle("A class", "class-help", "How a class works") }}
+  {{ you.itemTitle("A class", "class-help", "How a class works", "classes") }}
 
   {{ you.signedOut("Only the teacher who made a class sees it.") }}
 
@@ -94,5 +94,5 @@
     ["What you see", "Lessons passed, speed and accuracy over the last 30 runs, minutes typed this week (since Monday), and the five weakest keys. A pupil's browser sends these when Practice opens and after a run."],
     ["Work", "One piece at a time. A lesson stage is done when every lesson in it is passed; a test, Training or adaptive practice when the pupil has typed it once since you set it."],
     ["Closing", "Close the class deletes it and every pupil's numbers for good."]
-  ]) }}
+  ], "", "classes") }}
 </div>

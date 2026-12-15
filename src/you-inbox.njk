@@ -30,7 +30,7 @@
       "place this in a collapsible modal near the top"): a button by the
       title opens the sheet of switches, which sat at the foot of the
       page before. -#}
-  {% call apple.title("Inbox", { back: "You", backHref: "/menu/you/", id: "you-title", tabindex: true, info: { label: "How the inbox works", guide: "accounts-leaderboards-and-public-profiles", opens: "inbox-help" } }) %}
+  {% call apple.title("Inbox", { back: "You", backHref: "/menu/you/", id: "you-title", tabindex: true, info: { label: "How the inbox works", guide: "the-inbox", opens: "inbox-help" } }) %}
   <button type="button" class="btn btn--small inbox-switches-open" id="inbox-switches-open" aria-haspopup="dialog" data-opens="inbox-switches-sheet" data-signed-in-only>{% inlineSvg "settings" %}<span>What can reach you</span></button>
   {% endcall %}
   <p id="account-error" class="you-notice" data-kind="error" role="alert" hidden></p>
@@ -147,5 +147,5 @@
     ["What can reach you", "The button beside the title opens a switch for each kind. Every kind starts on. Turn off any you do not want, and nothing of that kind reaches you."],
     ["Kept", "A notice is deleted after 30 days. Nobody can send more than 20 a day."],
     ["Blocking", "Blocking someone deletes everything between you in the inbox."]
-  ], "", "accounts-leaderboards-and-public-profiles", "Notices for you, newest first.") }}
+  ], "", "the-inbox", "Notices for you, newest first.") }}
 </div>

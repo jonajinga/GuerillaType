@@ -24,7 +24,7 @@
     account. Built only with accounts, and wired by pages/families-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="families">
-  {{ you.title("Families", "You", "/menu/you/", "families-help", "How families work") }}
+  {{ you.title("Families", "You", "/menu/you/", "families-help", "How families work", "families") }}
 
   <div class="glist">
     <div class="glist__group">
@@ -90,5 +90,5 @@
     ["The goal", "One goal for the family, in minutes a week each."],
     ["Work", "The person who made the family can set one piece of work: a lesson stage, a test, Training or adaptive practice. It shows at the top of each member's Practice until they have done it."],
     ["Leaving", "Anyone can leave at any time, and their numbers are deleted at once. A family is kept until the person who made it closes it, or for a year after anyone last visited it."]
-  ]) }}
+  ], "", "families") }}
 </div>

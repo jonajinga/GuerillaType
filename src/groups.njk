@@ -36,7 +36,7 @@
     a person's typing out of every camp's totals. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="groups">
-  {{ you.title("Camps", "You", "/menu/you/", "groups-help", "How camps work") }}
+  {{ you.title("Camps", "You", "/menu/you/", "groups-help", "How camps work", "camps") }}
 
   {{ you.signedOut("A camp is made of accounts, so the site knows who is in it.") }}
 
@@ -151,5 +151,5 @@
     ["Brackets and relays", "The person who made a camp can start a bracket of duels, or a relay in which each member types one part of a text and the times add up. Bracket and Relay, in each camp, open them."],
     ["Leaving", "Anyone can leave. The person who made the camp can remove someone or close it, which deletes it."],
     ["Limits", "You can make 3 camps and be in 5."]
-  ]) }}
+  ], "", "camps") }}
 </div>

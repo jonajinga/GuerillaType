@@ -30,7 +30,7 @@
     MOVED). Wired by pages/account-panel.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="people">
-  {{ you.title("People", "Friends", "/you/friends/", "people-help", "How following works") }}
+  {{ you.title("People", "Friends", "/you/friends/", "people-help", "How following works", "friends") }}
 
   {{ you.signedOut("Following someone needs an account, so the site knows who follows whom.") }}
 
@@ -131,6 +131,6 @@
     ["People your friends know", "On from the start. It suggests people who share a friend with you and have it on too, with how many friends you share, never which. Turning it off takes you out of everyone's suggestions at once."],
     ["Codenames", "Matched exactly, capitals included."],
     ["Limit", "You can follow 100 people."]
-  ]) }}
+  ], "", "friends") }}
 <script type="module" src="/assets/js/pages/find-friends.js?v={{ cssVersion }}"></script>
 </div>

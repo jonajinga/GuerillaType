@@ -44,6 +44,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { KIND_GROUP, lineFor } from "../src/assets/js/social/push-rules.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
+import { competePart } from "./lib/guide-compete.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -131,7 +132,7 @@ console.log("\n## B. The site's source");
   const priv = squash(read("src/privacy.md"));
   const missing = PRIVACY.filter((s) => !priv.includes(s));
   chk(!missing.length, "the privacy page says what a request keeps and who is told", missing.join(" | "));
-  chk(squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md")).includes(GUIDE), "the guide says what the button does");
+  chk(squash(competePart("friends")).includes(GUIDE), "the guide says what the button does");
   const entry = read("src/changelog/release-83.md");
   chk(/^release: 83$/m.test(entry) && /^order: 98$/m.test(entry) && /^accounts: true$/m.test(entry), "83's entry on What's new is about accounts, order 98");
 }

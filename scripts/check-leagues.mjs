@@ -50,6 +50,7 @@ import {
   EMPTY, GROUPS, NOTE, NO_BOARD, SIGNED_OUT, UNLISTED, entryLabel, failText, groupsOf, introText, leagueName, movedText,
 } from "../src/assets/js/lb/leagues.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
+import { competePart } from "./lib/guide-compete.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -157,14 +158,14 @@ console.log("\n## D. The site's source");
   chk(/\.\.\.\(ACCOUNTS \? \[[\s\S]*?id: "leaderboards"/.test(compete), "Compete's Leaderboards, with its rows, only with accounts");
   chk(/permalink: on \? "\/leagues\/" : false/.test(read("src/leagues.11tydata.js")), "the page is built only with accounts");
   const page = read("src/leagues.njk");
-  chk(/href="\/guide\/accounts\/#weekly-leagues" aria-label="How the leagues work"/.test(page), "the information button opens the guide's Weekly leagues");
+  chk(/href="\/guide\/weekly-leagues\/" aria-label="How the leagues work"/.test(page), "the information button opens the guide's Weekly leagues");
   chk(/>Join weekly leagues</.test(page) && />Leave weekly leagues</.test(page), "Join and Leave, one press each");
   chk(GROUPS.every(([k, label]) => page.includes(`id="wl-${k}-h">${label}<`)), "the three groups' headings");
   chk(!/<a [^>]*class="[^"]*glist__row/.test(page) && !/inlineSvg "(?!chevron-left|info)/.test(page), "no row opens anything, and the only icons are Back and the information button (Lucide)");
-  const guidePath = "src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md";
-  const guide = squash(read(guidePath));
+  const guideSrc = competePart("weekly-leagues");
+  const guide = squash(guideSrc);
   const missingG = GUIDE.filter((s) => !guide.includes(s));
-  chk(!missingG.length && /### Weekly leagues/.test(read(guidePath)), "the guide says how the leagues work", missingG.join(" | "));
+  chk(!missingG.length && guideSrc.includes('<h2 id="weekly-leagues">Weekly leagues</h2>'), "the guide says how the leagues work", missingG.join(" | "));
   const priv = squash(read("src/privacy.md"));
   const missingP = PRIVACY.filter((s) => !priv.includes(s));
   chk(!missingP.length, "the privacy page says what is kept, who sees it, and for how long", missingP.join(" | "));

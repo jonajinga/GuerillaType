@@ -24,7 +24,7 @@
     signed in, and wired by pages/together-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="books">
-  {{ you.title("Books together", "You", "/menu/you/", "books-help", "How books together work") }}
+  {{ you.title("Books together", "You", "/menu/you/", "books-help", "How books together work", "books-together") }}
 
   {{ you.signedOut("Typing a book together needs an account, so the site knows who is typing with whom.") }}
 
@@ -83,5 +83,5 @@
     ["The book's page", "Says which friends are typing it with you, and their chapters."],
     ["Leaving", "Either of you can leave, which deletes it for both."],
     ["Limit", "You can type up to 5 books together at a time."]
-  ]) }}
+  ], "", "books-together") }}
 </div>

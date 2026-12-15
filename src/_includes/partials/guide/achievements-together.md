@@ -11,7 +11,7 @@ Two friends earn {{ achievementFamilies.shared }} achievements together, and bot
 | A chapter side by side | Each type every paragraph of a chapter of a book you type together. |
 | A book side by side | Each type every paragraph of a book you type together. |
 
-Every kind of duel counts. A chapter or a book counts once each of you has typed every paragraph of it after you both joined the book. [Accounts, leaderboards and public profiles](/guide/accounts/) describes duels and books together.
+Every kind of duel counts. A chapter or a book counts once each of you has typed every paragraph of it after you both joined the book. [Duels](/guide/duels/) and [Books together](/guide/books-together/) describe duels and books together.
 
 ### Where they show
 

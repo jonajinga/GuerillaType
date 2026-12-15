@@ -141,7 +141,7 @@ export const STEPS = Object.freeze([
     targets: ["#lb-boardhead", "#lb-board"],
     title: "Leaderboards",
     text: "Boards for each test and language, by day, week, month and year, each with when it resets. A run is checked by its replay before it counts.",
-    guide: "/guide/accounts/",
+    guide: "/guide/leaderboards/",
     accounts: true,
   },
   {

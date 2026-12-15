@@ -27,7 +27,7 @@
     pages/relay-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="relay">
-  {{ you.title("Relay", "Camps", "/camps/", "relay-help", "How a relay works") }}
+  {{ you.title("Relay", "Camps", "/camps/", "relay-help", "How a relay works", "camp-races-brackets-and-relays") }}
 
   {{ you.signedOut("A relay is typed by accounts, so the site knows who typed which part.") }}
 
@@ -73,5 +73,5 @@
     ["The time", "The site replays your keystrokes to measure the time of your part. The relay's time is the sum of the parts."],
     ["Leaving", "Anyone can leave at any time. The next member in the order takes the part of anyone who leaves, or whose day runs out."],
     ["Private", "Only the people in the camp see the relay."]
-  ]) }}
+  ], "", "camp-races-brackets-and-relays") }}
 </div>

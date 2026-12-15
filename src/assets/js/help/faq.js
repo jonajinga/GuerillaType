@@ -19,7 +19,7 @@ export const FAQ = Object.freeze([
     a: "Yes. Every feature is there for every visitor, and there is no advertising. An account is optional and locks nothing." },
   { q: "Where do I start?", url: "/guide/where-to-start/", title: "Where to start",
     a: "If you are new to touch typing, start with the lessons, in order, and take a one-minute test when they feel easy. If you can already touch type, take a test and let stats show you what to practice." },
-  { q: "Do I need an account?", url: "/guide/accounts/", title: "Accounts, leaderboards and public profiles",
+  { q: "Do I need an account?", url: "/guide/accounts/", title: "Accounts",
     a: "No. You do not need an account to use anything on the site. Without one, your runs, settings and progress are kept in this browser, on this device. Signing in is optional and locks nothing." },
   { q: "Where is my progress kept?", url: "/guide/quick-start/#where-your-progress-is-kept", title: "Quick start", heading: "Where your progress is kept",
     a: "In this browser, on this device, unless you sign in. Clearing the browser's site data clears it too, so make a copy first with Backup and transfer, in Settings under Profile and data." },

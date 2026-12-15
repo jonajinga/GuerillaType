@@ -22,7 +22,7 @@
     account page, so nothing here asks anyone to sign in. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-you-page="classes-join">
-  {{ you.itemTitle("Join a class", "join-help", "How joining a class works") }}
+  {{ you.itemTitle("Join a class", "join-help", "How joining a class works", "classes") }}
 
   <div class="glist" id="join-form-box">
     <div class="glist__group">
@@ -73,5 +73,5 @@
     ["What your teacher sees", "Your lessons passed, your speed and accuracy, your minutes this week and your five weakest keys, from this browser's profile. Nothing you type, and nobody else in the class."],
     ["Work", "When your teacher sets work, it shows at the top of Practice until you have done it."],
     ["Leaving", "You can leave at any time, and your numbers are deleted at once. If you clear this browser's data, ask your teacher to take your old name out."]
-  ]) }}
+  ], "", "classes") }}
 </div>
