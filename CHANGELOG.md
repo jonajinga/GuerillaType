@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 534: Why I made it (2026-12-15)
+
+The About page gains a section, Why I made it, in the owner's words of December 15, 2026: made for fun, an all-in-one, maximalist typing site, the exact opposite of MonkeyType (named here once, as the owner allowed; the About page is already among the files where public-clean lets other sites' names through); built by one Comrade with the help of AI and many public-domain works; little to run for now, with no plans to monetize it or lock anything behind a paywall. The one sentence with "monetize" and "paywall" is allowed by its exact text in scripts/lib/public-clean-terms.json, so the money terms still fail everywhere else.
+
 ## Release 533: New here? in one button (2026-12-15)
 
 The owner, December 15, 2026: "I want you to combine the take a tour and what is gorilla type buttons into one single button. Give them a choice to take a tour or learn more, and of course have it dismissible."

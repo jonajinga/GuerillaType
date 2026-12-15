@@ -83,6 +83,7 @@
     "site": ["compare/**", "about/index.html"]
   },
   "allowed": [
+    { "text": "I have no plans to monetize it or to lock anything behind a paywall", "why": "the About page's Why I made it, in the owner's words of December 15, 2026: no plans to monetize or lock anything behind a paywall" },
     { "text": "/compare/monkeytype/", "why": "the address of one comparison page, which the calm gate measures as its kind's example (plans/compare.md)" },
     { "text": "github.com/jonajinga/GuerillaType", "why": "the repository's own address, where the site links to its source (on GitHub it is jonajinga/GuerillaType; the match ignores case)" },
     { "text": "github.com:jonajinga/GuerillaType", "why": "the same address, as git writes it for SSH" },
