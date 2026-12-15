@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 257 new posts, one feature each, oldest first.
+-- 258 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1579,3 +1579,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-14T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-528' AND title = 'The guide''s pages on competing and people' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The guide''s pages on your data and help', 'Your data and help is written as short pages, one subject to a page, with pictures of the real site, charts, and flow charts. Profiles, backups, what a profile holds, deleting everything, privacy, and what is kept in this browser each have a page. Phones and tablets, offline and installing, fullscreen, reduced motion, and high contrast each have a page. Search, the command line, keyboard shortcuts, and the reader''s keys each have a page. Contact and suggestions, the feedback board, What''s new and the roadmap, messages, troubleshooting, and questions and answers each have a page. Ask the guide and talking with the founder each have a page. When something is wrong, a page for each common trouble says what to do: blurry text, blocked paste, a flagged run, the heatmap, lost data, a site that will not load, and a full browser. Every part of the site now has a page in the guide.', 'live', '["help","profiles"]', NULL, NULL, 'release-530', 0, NULL, NULL, '2026-12-14T12:00:00.000Z', '2026-12-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-530' AND title = 'The guide''s pages on your data and help');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-530' AND title = 'The guide''s pages on your data and help' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
