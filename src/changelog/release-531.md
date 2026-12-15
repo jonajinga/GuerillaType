@@ -5,8 +5,7 @@ order: 559
 title: "Pets drawn whole in the item sheet"
 labels: [profiles]
 ---
+- Fixed: A pet pressed in the Shop or in Your items showed as a plain black shape in its sheet. It now has its eyes, its markings, and its collar, as on its card, in both themes.
 {% if site.accounts.enabled -%}
-- Fixed: A pet pressed in the Shop, Your items, or Trades showed as a plain black shape in its sheet. It now has its eyes, its markings, and its collar, as on its card, in both themes.
-{% else -%}
-- Fixed: A pet pressed in the Shop or Your items showed as a plain black shape in its sheet. It now has its eyes, its markings, and its collar, as on its card, in both themes.
+- Fixed: A pet in Trades is drawn whole in its sheet too.
 {% endif -%}

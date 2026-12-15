@@ -77,7 +77,7 @@ const apiOf = (html) => {
 const API = apiOf(readFileSync(join(SITE, "index.html"), "utf8"));
 console.log(`check-shop-previews (accounts ${API ? "on, against a stand-in service" : "off"})`);
 
-const { chromium } = await import("./lib/gate-browser.mjs");
+const { chromium, THIRD_PARTY_HOSTS } = await import("./lib/gate-browser.mjs");
 const browser = await chromium.launch(process.env.GT_CHROMIUM_PATH ? { executablePath: process.env.GT_CHROMIUM_PATH } : {});
 const ME = "QuietOtter";
 const now = Date.now();
@@ -90,8 +90,16 @@ async function open(width, theme) {
   const p = await ctx.newPage();
   const errors = [];
   p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
-  p.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 200)); });
+  /* A load the stand-in service does not answer (it has no sync) is the
+     stand-in's, not the Shop's; every other console error counts. */
+  p.on("console", (m) => {
+    const at = (m.location() && m.location().url) || "";
+    if (m.type() === "error" && !(API && at.startsWith(API))) errors.push(`${m.text().slice(0, 160)}${at ? ` (${at})` : ""}`);
+  });
   if (API) {
+    /* Routing the page turns off gate-browser's empty answers for the
+       third-party hosts, so they are answered here. */
+    await p.route((u) => THIRD_PARTY_HOSTS.has(u.hostname) && !(API && u.href.startsWith(API)), (r) => r.fulfill({ status: 204, body: "" }));
     await p.route(`${API}/**`, async (r) => {
       const req = r.request();
       if (req.method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors });
@@ -170,8 +178,16 @@ async function settled(p) {
     return true;
   } catch { return false; }
 }
+/* A dialog's close event comes a moment after close(), and the sheet
+   clears its picture then; the next card is pressed only after it. */
 async function closeSheet(p) {
-  await p.evaluate(() => { const d = document.getElementById("item-sheet"); if (d && d.open) d.close(); window.__picLen = -1; window.__picN = 0; });
+  await p.evaluate(() => new Promise((done) => {
+    window.__picLen = -1; window.__picN = 0;
+    const d = document.getElementById("item-sheet");
+    if (!d || !d.open) { done(); return; }
+    d.addEventListener("close", () => setTimeout(done, 0), { once: true });
+    d.close();
+  }));
 }
 
 /* Open every shelf of the part on show, See all included, and wait until
