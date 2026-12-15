@@ -6213,12 +6213,12 @@
     "file": "mirrored-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 40012,
-    "sha": "516ecb757c9850af2ca9d720dc18647e6d3e95e1c84f6477614ba6b67c349314",
+    "bytes": 40170,
+    "sha": "0220492ab038f70221adba2b90f83c5d54faf9a8a0b0ac1ecc42032fce2bd0e0",
     "fp": {
       "off": {
-        "hash": "6baf6617183bc535cc188c81d28e6a310e9eacad739f1fd555ffae04936e83da",
-        "n": 566,
+        "hash": "8c0ee8b786fa28fb0fadaf2f6dbadc9edd7fe1b453bb0190567292072b036361",
+        "n": 570,
         "texts": [
           "120",
           "15",
@@ -6265,8 +6265,8 @@
         ]
       },
       "on": {
-        "hash": "6baf6617183bc535cc188c81d28e6a310e9eacad739f1fd555ffae04936e83da",
-        "n": 566,
+        "hash": "8c0ee8b786fa28fb0fadaf2f6dbadc9edd7fe1b453bb0190567292072b036361",
+        "n": 570,
         "texts": [
           "120",
           "15",
@@ -6318,12 +6318,12 @@
     "file": "mirrored-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 41312,
-    "sha": "7d84f5206cd933cd10c7ef6de57f8eb576b273dbb1b1bdc56b66708fd92bae5f",
+    "bytes": 41468,
+    "sha": "0332681f7fc2d7ce096ffc23663401778061acd300d4c42ae4da191aba833dcb",
     "fp": {
       "off": {
-        "hash": "f7d2563dd2ef22a80d2e00aa1e1bc307412a314793120b4a952df0cf60a4678a",
-        "n": 566,
+        "hash": "4d17481e6b6e4c074367ea83432ed96a94e8fd7b5de67cd3944a16ef9fa3bdab",
+        "n": 570,
         "texts": [
           "120",
           "15",
@@ -6370,8 +6370,8 @@
         ]
       },
       "on": {
-        "hash": "f7d2563dd2ef22a80d2e00aa1e1bc307412a314793120b4a952df0cf60a4678a",
-        "n": 566,
+        "hash": "4d17481e6b6e4c074367ea83432ed96a94e8fd7b5de67cd3944a16ef9fa3bdab",
+        "n": 570,
         "texts": [
           "120",
           "15",
@@ -6423,12 +6423,12 @@
     "file": "mirrored-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 17478,
-    "sha": "aaf68947aefb1d049d5b964c19363528d1c27f199986e27311de0d48e5d07814",
+    "bytes": 17626,
+    "sha": "66020bc149fa1eefae52752785eeab21606a3f6bd37ab506b993f03335aae0bf",
     "fp": {
       "off": {
-        "hash": "513d09b57f04defc56cc66802c90e0a22949762c9677e38326b90825fbcd4ffa",
-        "n": 549,
+        "hash": "5c912e7f3edec7ee796f5edfda105fa460005b35539aee883be03250168c5ed9",
+        "n": 553,
         "texts": [
           "Take the tour",
           "Timed test, 30 seconds, with mirrored",
@@ -6461,8 +6461,8 @@
         ]
       },
       "on": {
-        "hash": "513d09b57f04defc56cc66802c90e0a22949762c9677e38326b90825fbcd4ffa",
-        "n": 549,
+        "hash": "5c912e7f3edec7ee796f5edfda105fa460005b35539aee883be03250168c5ed9",
+        "n": 553,
         "texts": [
           "Take the tour",
           "Timed test, 30 seconds, with mirrored",
@@ -6500,12 +6500,12 @@
     "file": "mirrored-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 18144,
-    "sha": "53a149d4f77a60b5fc3592516474bc11828f6c074222def8111e8639ae620f9c",
+    "bytes": 18304,
+    "sha": "e76ea1857c75749270631842a2d4d58546431a70817f6a0efcf7d61bd7e60ff5",
     "fp": {
       "off": {
-        "hash": "10aa715a21053147a71fa89fb1829162dfcd0454720c4f98ac4aec5b602e0f44",
-        "n": 549,
+        "hash": "cf5da19d6663add978a22a1e38e8fb9b691c5e7566f3e409425abcbb0be96f41",
+        "n": 553,
         "texts": [
           "Take the tour",
           "Timed test, 30 seconds, with mirrored",
@@ -6538,8 +6538,8 @@
         ]
       },
       "on": {
-        "hash": "10aa715a21053147a71fa89fb1829162dfcd0454720c4f98ac4aec5b602e0f44",
-        "n": 549,
+        "hash": "cf5da19d6663add978a22a1e38e8fb9b691c5e7566f3e409425abcbb0be96f41",
+        "n": 553,
         "texts": [
           "Take the tour",
           "Timed test, 30 seconds, with mirrored",
@@ -8517,12 +8517,12 @@
     "file": "pinned-menu-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 32046,
-    "sha": "dd80cf190346f3fe0a3645f92b20224cc20abaad1891f69c05e6f22df51d7a32",
+    "bytes": 32216,
+    "sha": "1df78e034277ffc482c5915097d308e1e28a4889c9d0f58caa8394183a2dcba6",
     "fp": {
       "off": {
-        "hash": "f3350644eb69221b02f753d1b10ab9993f59d47469d4b3fab8e06aec4ba1848c",
-        "n": 598,
+        "hash": "b47d3fcad73d74c090f167aa5fa705d95b743cfba7ffbb1be32f7c67271b8ec2",
+        "n": 602,
         "texts": [
           ", this setup",
           "120",
@@ -8576,8 +8576,8 @@
         ]
       },
       "on": {
-        "hash": "f3350644eb69221b02f753d1b10ab9993f59d47469d4b3fab8e06aec4ba1848c",
-        "n": 598,
+        "hash": "b47d3fcad73d74c090f167aa5fa705d95b743cfba7ffbb1be32f7c67271b8ec2",
+        "n": 602,
         "texts": [
           ", this setup",
           "120",
@@ -8636,12 +8636,12 @@
     "file": "pinned-menu-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 33194,
-    "sha": "bc790062e70144db8e3e6eb3ad8d88746c5619241c48775c6e65f0165a70d223",
+    "bytes": 33370,
+    "sha": "e0a5a4230ec8f74ea101e35495f7cd56b922e1d413dcb254504548405e55804b",
     "fp": {
       "off": {
-        "hash": "9a3573dafe5d15e9ba012a8040286884f8f2dc34a8c2cfa046d1fea8ddbaa837",
-        "n": 598,
+        "hash": "01da7e6a1b3286ddfd0de30d2172fec9c5755fa28cbdeb92a775e5f83f9f9ef9",
+        "n": 602,
         "texts": [
           ", this setup",
           "120",
@@ -8695,8 +8695,8 @@
         ]
       },
       "on": {
-        "hash": "9a3573dafe5d15e9ba012a8040286884f8f2dc34a8c2cfa046d1fea8ddbaa837",
-        "n": 598,
+        "hash": "01da7e6a1b3286ddfd0de30d2172fec9c5755fa28cbdeb92a775e5f83f9f9ef9",
+        "n": 602,
         "texts": [
           ", this setup",
           "120",
@@ -12663,12 +12663,12 @@
     "file": "test-options-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 30844,
-    "sha": "ba2fd51d27551dcc7961daefbdf9e0a3afa6da67e90c4a4bd696786e07493aa2",
+    "bytes": 30794,
+    "sha": "4d2cc8ac2ad88bcd8fa971b0906df0090810bc785f3607ae856a08fa4e3a27b2",
     "fp": {
       "off": {
-        "hash": "4d08f503a30eb3a239db262593cc5a4fc7e01d5b97e67e5467cadc8c76ea0f68",
-        "n": 608,
+        "hash": "a763b15310ac7aec7bdfb6d184b78b67fd94994c3dbb4a05df8de510d095f6ef",
+        "n": 612,
         "texts": [
           "120",
           "15",
@@ -12726,8 +12726,8 @@
         ]
       },
       "on": {
-        "hash": "4d08f503a30eb3a239db262593cc5a4fc7e01d5b97e67e5467cadc8c76ea0f68",
-        "n": 608,
+        "hash": "a763b15310ac7aec7bdfb6d184b78b67fd94994c3dbb4a05df8de510d095f6ef",
+        "n": 612,
         "texts": [
           "120",
           "15",
@@ -12790,12 +12790,12 @@
     "file": "test-options-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 32134,
-    "sha": "85b3d07cf90662df89ec63ea1558de26f1f9df039754d2e3ffcea3ab9329c23f",
+    "bytes": 32080,
+    "sha": "1dadf718ab8dd9eba70c42406478071c6ecde0942556e80ce306955f916640f0",
     "fp": {
       "off": {
-        "hash": "434bad42f9319e7269ee914f521aab2af0188d30c453bef332994e0bf5f07d15",
-        "n": 608,
+        "hash": "818baf7927405be425dd8ee3036bb2a1f497eb1a412e4bc66675056748ce4612",
+        "n": 612,
         "texts": [
           "120",
           "15",
@@ -12853,8 +12853,8 @@
         ]
       },
       "on": {
-        "hash": "434bad42f9319e7269ee914f521aab2af0188d30c453bef332994e0bf5f07d15",
-        "n": 608,
+        "hash": "818baf7927405be425dd8ee3036bb2a1f497eb1a412e4bc66675056748ce4612",
+        "n": 612,
         "texts": [
           "120",
           "15",
@@ -13085,8 +13085,8 @@
     "sha": "7559eb3ac247a2e488e7acafb7ad0215d4fd92cba294b5e9976b7e21d2ee2dff",
     "fp": {
       "off": {
-        "hash": "58113626b5414fd3dbd2dba57fea9a2e1cf054aa1362f6fb0f26c2513cc83a33",
-        "n": 638,
+        "hash": "2289372436babe6af53d106b6fc3c0d3ba683be1196568369cbded8da492cda9",
+        "n": 642,
         "texts": [
           "120",
           "15",
@@ -13140,8 +13140,8 @@
         ]
       },
       "on": {
-        "hash": "a380b401d9f03d4fd8ac452a1897d12cfacd8768664b634c35bec7f731ac72e8",
-        "n": 644,
+        "hash": "64f2eba3bc33819af32456f3e00131f1fcb308b01d1fecd40ad9c981a772de36",
+        "n": 648,
         "texts": [
           "120",
           "15",
@@ -13209,8 +13209,8 @@
     "sha": "8ebf411967c122b43c67cba5cb13878a3f13d6538127698bd3e6aff40cf3d770",
     "fp": {
       "off": {
-        "hash": "34e46f93535cd2ffaffb6b57b976d98ca2a7f86ef83775ac5653f0f248fb1ae1",
-        "n": 638,
+        "hash": "63091eff3744e678bd8cc9598b92e73387b14393e28edea2eb06dd372962f002",
+        "n": 642,
         "texts": [
           "120",
           "15",
@@ -13264,8 +13264,8 @@
         ]
       },
       "on": {
-        "hash": "996fe09079afdede4bb567d64c2fef26fbdf460627b6af1c6a53030326127912",
-        "n": 644,
+        "hash": "e84a9d7e83b4eaa0be767c4d1e5c9cb02a3506733f1015deb95421a8432a32a0",
+        "n": 648,
         "texts": [
           "120",
           "15",
@@ -13329,12 +13329,12 @@
     "file": "tour-computer-dark.webp",
     "width": 2048,
     "height": 1280,
-    "bytes": 48920,
-    "sha": "79372abf8206687e45eee20541cf41720b7694aaee8449df46604f85d3dcd5e2",
+    "bytes": 49068,
+    "sha": "b6106a98f4907bdf7dd57cdccf1bc655618dbe5277099028416b74f746d91e02",
     "fp": {
       "off": {
-        "hash": "e466d52e7660432f6e47ed2a1df0f1623788e81693fef11ac99e41ad31803556",
-        "n": 631,
+        "hash": "4ac33bbd5b0ad5f516f82ff1fd4150bdaad02e4f0b3b138b60e6d64fceada2f9",
+        "n": 635,
         "texts": [
           "/",
           "1/12",
@@ -13397,8 +13397,8 @@
         ]
       },
       "on": {
-        "hash": "48a42840d909535cec149c782699cd9e3ff50f4424a813e9b142e48236115a2e",
-        "n": 637,
+        "hash": "b344cb4a86eeaf0558c4990ae7a23ccb102965f686909c3144325be9ecc3b2cb",
+        "n": 641,
         "texts": [
           "/",
           "1/14",
@@ -13464,19 +13464,19 @@
     "onFile": "tour-computer-dark-on.webp",
     "onWidth": 2048,
     "onHeight": 1280,
-    "onBytes": 49760,
-    "onSha": "e2c29888868b55dd6fb369927010edd37f4ca76c44000845eaeb6b43bbf4309e"
+    "onBytes": 49910,
+    "onSha": "c588ea2cd06bc82f9d5cb76ea9e35ec90fc95874fbf9721d32d488510c02e9dc"
   },
   "tour-computer-light": {
     "file": "tour-computer-light.webp",
     "width": 2048,
     "height": 1280,
-    "bytes": 51222,
-    "sha": "1a5bc3897718ff68f38220b370ed095e523f3ad7be239ca1f6f329aca09adb76",
+    "bytes": 51374,
+    "sha": "ff46379c7d235688f0ec191b090fa504cd993989c2f02b8cd0d5ce92e035faad",
     "fp": {
       "off": {
-        "hash": "16a794c05b264be70ddef95b56f6c2d8131b21a9f49e7ba68b1890b4218f2527",
-        "n": 631,
+        "hash": "059dce21f11e11451f5c04e4880fc8b3ad1026d64ac65ece49cd65b89abcc9c5",
+        "n": 635,
         "texts": [
           "/",
           "1/12",
@@ -13539,8 +13539,8 @@
         ]
       },
       "on": {
-        "hash": "6240ed079356f3de04c4c36a5769e305d5b33755264f147fcb9d344bc5852d53",
-        "n": 637,
+        "hash": "67ce5ddee22209d9d48a158df4f80dcce7e5369b962ad7995727bf0e2d3b0eed",
+        "n": 641,
         "texts": [
           "/",
           "1/14",
@@ -13606,19 +13606,19 @@
     "onFile": "tour-computer-light-on.webp",
     "onWidth": 2048,
     "onHeight": 1280,
-    "onBytes": 52056,
-    "onSha": "0209a732b8bdd645a104d764f67c0c1da464d528490b084abe257831481d043c"
+    "onBytes": 52210,
+    "onSha": "32dde08fc5150fae0fbbe292ada6e2e89461a681b10b42fd31226d8f48ca4914"
   },
   "tour-phone-dark": {
     "file": "tour-phone-dark.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 40352,
-    "sha": "02c7b3426f4d61a51c3e8dee9680d82454b7806558ec6a285a626f6fb341779a",
+    "bytes": 40510,
+    "sha": "71c4d0d7fbc4c4c033f5b481d46885f51a3b56316d595b15e1dbbbd837e591d7",
     "fp": {
       "off": {
-        "hash": "def9c9cf2974b47a83434c3258bb38bdd51dfdf5ea799a34336103e0e79b438a",
-        "n": 626,
+        "hash": "0ff181648a0d1eb30e9feb7c1b3a51f5d05a4d0ec12912851035067f379e6139",
+        "n": 630,
         "texts": [
           "1/12",
           "Back",
@@ -13664,8 +13664,8 @@
         ]
       },
       "on": {
-        "hash": "4d6823f5a0ac6fd58c311e0bf0cf7a679253dd13644a0a30b1f953f48e791e04",
-        "n": 636,
+        "hash": "d4fc7c1931401d8fd0d51dbe0d265a21feed504c2a575f4f1ca6664020734d1c",
+        "n": 640,
         "texts": [
           "1/14",
           "Back",
@@ -13714,19 +13714,19 @@
     "onFile": "tour-phone-dark-on.webp",
     "onWidth": 780,
     "onHeight": 1688,
-    "onBytes": 41180,
-    "onSha": "b47c7bc477a15a59b0ea4e1905612790282323efb296231747c49e366eb8482e"
+    "onBytes": 41328,
+    "onSha": "0a60d342fe2e7c3c22f262652f6bab3808c10949d10e9d2bc682c80d30ef75e7"
   },
   "tour-phone-light": {
     "file": "tour-phone-light.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 42164,
-    "sha": "8da6e138146b912b292b6fe380038820271f857cffc2844b8294017d71ea7cc6",
+    "bytes": 42388,
+    "sha": "f93c4341839e19ac801b2686f75cd5bcd08e4b7b36237d3b41ef538d098ff61f",
     "fp": {
       "off": {
-        "hash": "a70ea65838d03f1bdefb5705f6a12718806aa37b8935381453725fdb7b0feaee",
-        "n": 626,
+        "hash": "e298c6769c788566b4a06d1f0de9a7ea11681f91dd504ade86122b8b225f64bf",
+        "n": 630,
         "texts": [
           "1/12",
           "Back",
@@ -13772,8 +13772,8 @@
         ]
       },
       "on": {
-        "hash": "f332faca1fe7d2e6e524fa1955f9cd498e096cedbc326dfef9c36e9cf2d9995f",
-        "n": 636,
+        "hash": "35b7438661ce766f8c7ad87746a9303d8d1ce2292e9e3646be16e1145b09f8ab",
+        "n": 640,
         "texts": [
           "1/14",
           "Back",
@@ -13822,8 +13822,8 @@
     "onFile": "tour-phone-light-on.webp",
     "onWidth": 780,
     "onHeight": 1688,
-    "onBytes": 43030,
-    "onSha": "cc2b3382a1a5c37a314f83f014936efb5d01d1e67375642dbb4e0f6389ad4cb3"
+    "onBytes": 43186,
+    "onSha": "3e40a3f64893def1552f8bf05ca530bc360f0da8ccbed72ac4004e037120b19a"
   },
   "training-computer-dark": {
     "file": "training-computer-dark.webp",
