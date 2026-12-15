@@ -48,7 +48,10 @@
     // every Coach model call at once. Questions a day: each account, each
     // browser signed out, and all of them together. Past the total, the
     // Coach says it cannot answer; the device coach is unaffected.
-    "COACH_ON": "1",
+    // Off since December 15, 2026 (the owner: "turn off any part of the
+    // coach feature that uses my Claude API"); the site hides Ask the
+    // coach while src/_data/site.js says it is off.
+    "COACH_ON": "0",
     "COACH_DAILY_SIGNED_IN": "20",
     "COACH_DAILY_SIGNED_OUT": "8",
     "COACH_DAILY_TOTAL": "1000",
