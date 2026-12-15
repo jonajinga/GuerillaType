@@ -33,6 +33,9 @@ The ninth release of the guide as a wiki (plans/guide-wiki.md, W9). The release 
 - Main's train of December 13 is in: standing duels, live duels, group races, watching, replays, videos, signed-out racing and Say each have an article, written from the code. Where the old article and the code differed, the code won: the text limits are the build's own numbers, and Say waits 3 seconds between phrases.
 - The second reading corrected Ranked runs (seven cards), Leaderboards and How ranking works (the filters, the place card, How boards work), Open duels (Near me, three open at a time), Best of three, and the inbox (live race asks).
 - The leaderboards page's How boards work and the ranked page's information button open the new articles, and check-ranked-cards pins the new address.
+- Found by the gates and corrected: links named a Settings group, privacy, that is part of Profile and data; pages under You and Camps sent their information buttons to the old Accounts article, and each opens its own article now, with its first id kept for the build with accounts; the eight live-race articles have questions of their own; scripts/lib/guide-compete.mjs reads the whole guide's new layout, where each accounts-only article has its own condition.
+- Measured: the index is 280 KB (ceiling 350 KiB). Calm: /guide/all/ and /guide/a-z/ raised to their measured values with accounts, under the coordinating session's standing approval of December 13, 2026; without accounts no ceiling moved.
+
 ## Release 527: Six checks on main (2026-12-14)
 
 Six checks failed on main after releases 519 to 524. One was the page, one was code that no visitor saw, and four were checks that the approved releases had outrun.
