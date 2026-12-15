@@ -249,20 +249,67 @@ if (B) {
 
   console.log("\n## H. The console");
   chk(!errors.length, "no console error on any page of the tour", errors.slice(0, 3).join(" | "));
-  /* The offer on the home page (the owner, 22 November 2026): under the
-   daily goal, a Take the tour button with an x that puts it away for
-   good on this device, and never on another page. */
+  /* New here? on the home page (the owner, December 15, 2026; until then
+   Take the tour, from November 22, and What is GuerillaType? at the
+   foot, from December 13): under the daily goal, one button that opens
+   a menu of Take the tour and What is GuerillaType?, with an x that puts
+   it away for good on this device, and never on another page. */
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
   const q = await ctx.newPage();
   await q.goto(B + "/", { waitUntil: "load" });
-  const o = await q.evaluate(() => { const e = document.getElementById("tt-tour-offer"); if (!e || e.hidden) return null; const a = e.querySelector("a"); const x = e.querySelector("[data-tour-offer-x]").getBoundingClientRect(); return { text: a.textContent.trim(), href: a.getAttribute("href"), x: [Math.round(x.width), Math.round(x.height)], name: e.querySelector("[data-tour-offer-x]").getAttribute("aria-label") }; });
-  chk(!!o && o.text === "Take the tour" && o.href === "/?tour" && o.x[0] >= 44 && o.x[1] >= 44 && /Dismiss/.test(o.name), "the home page offers Take the tour, with a 44 px x that names what it dismisses", JSON.stringify(o));
-  await q.click("[data-tour-offer-x]");
+  const o = await q.evaluate(() => {
+    const e = document.getElementById("tt-welcome");
+    if (!e || e.hidden) return null;
+    const b = document.getElementById("tt-welcome-button"), m = document.getElementById("tt-welcome-menu"), x = e.querySelector("[data-welcome-x]");
+    const r = (el) => { const k = el.getBoundingClientRect(); return [Math.round(k.width), Math.round(k.height)]; };
+    return { text: b.textContent.trim(), expanded: b.getAttribute("aria-expanded"), controls: b.getAttribute("aria-controls"), menuHidden: m.hidden, menuId: m.id,
+      rows: [...m.querySelectorAll("a")].map((a) => [a.textContent.trim(), a.getAttribute("href"), a.hasAttribute("data-tour-start")]),
+      button: r(b), x: r(x), name: x.getAttribute("aria-label"), old: !!document.getElementById("tt-tour-offer") || !!document.getElementById("tt-about") };
+  });
+  chk(!!o && o.text === "New here?" && o.expanded === "false" && o.controls === o.menuId && o.menuHidden && o.button[1] >= 44 && o.x[0] >= 44 && o.x[1] >= 44 && o.name === "Dismiss New here?" && !o.old,
+    "the home page offers New here?, a 44 px button that controls a closed menu, with a 44 px x named Dismiss New here?, and neither of the two it replaced", JSON.stringify(o));
+  chk(!!o && JSON.stringify(o.rows) === JSON.stringify([["Take the tour", "/?tour", true], ["What is GuerillaType?", "/about/", false]]), "its menu holds Take the tour (which starts the tour) and What is GuerillaType? (the About page)", JSON.stringify(o && o.rows));
+  /* By keyboard: Enter opens it with focus on the first choice, Down moves, Escape closes and returns.
+     Once the test is ready, so its start does not move focus mid-way. */
+  await ready(q).catch(() => {});
+  await q.waitForTimeout(300);
+  await q.focus("#tt-welcome-button");
+  await q.keyboard.press("Enter");
+  const k1 = await q.evaluate(() => ({ open: !document.getElementById("tt-welcome-menu").hidden, expanded: document.getElementById("tt-welcome-button").getAttribute("aria-expanded"), at: document.activeElement.textContent.trim() }));
+  await q.keyboard.press("ArrowDown");
+  const k2 = await q.evaluate(() => document.activeElement.textContent.trim());
+  await q.keyboard.press("Escape");
+  const k3 = await q.evaluate(() => ({ open: !document.getElementById("tt-welcome-menu").hidden, expanded: document.getElementById("tt-welcome-button").getAttribute("aria-expanded"), at: document.activeElement.id }));
+  chk(k1.open && k1.expanded === "true" && k1.at === "Take the tour" && k2 === "What is GuerillaType?" && !k3.open && k3.expanded === "false" && k3.at === "tt-welcome-button",
+    "by keyboard: Enter opens it on Take the tour, Down moves to What is GuerillaType?, Escape closes it and returns to the button", JSON.stringify({ k1, k2, k3 }));
+  await q.keyboard.press("Space");
+  const k4 = await q.evaluate(() => !document.getElementById("tt-welcome-menu").hidden);
+  await q.keyboard.press("Escape");
+  chk(k4, "Space opens it too");
+  /* The menu's words are whole, on a phone's sheet. */
+  await q.click("#tt-welcome-button");
+  const cut = await q.evaluate(() => [...document.querySelectorAll("#tt-welcome-menu .more-menu__label, #tt-welcome-button span")].filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent));
+  chk(cut.length === 0, "no word of the button or its menu is cut off", cut.join(", "));
+  await q.keyboard.press("Escape");
+  await q.waitForTimeout(200);
+  await q.click("[data-welcome-x]");
+  chk(await q.evaluate(() => document.getElementById("tt-welcome").hidden && document.activeElement && document.activeElement.id === "tt-input"), "the x puts it away and gives focus back to the typing box");
   await q.reload({ waitUntil: "load" });
-  chk(await q.evaluate(() => { const e = document.getElementById("tt-tour-offer"); return !e || e.hidden; }), "the x puts it away, and it stays away after a reload");
+  chk(await q.evaluate(() => { const e = document.getElementById("tt-welcome"); return !e || e.hidden; }), "and it stays away after a reload");
+  /* Someone who put away both of the two it replaced does not see it. */
+  await q.evaluate(() => { localStorage.removeItem("tt:welcome"); localStorage.setItem("tt:tour-offer", "no"); localStorage.setItem("tt:about-link", "no"); });
+  await q.reload({ waitUntil: "load" });
+  chk(await q.evaluate(() => document.getElementById("tt-welcome").hidden), "it stays away for someone who put away both Take the tour and What is GuerillaType?");
+  await q.evaluate(() => { localStorage.removeItem("tt:about-link"); localStorage.setItem("tt:tour", JSON.stringify({ done: true })); });
+  await q.reload({ waitUntil: "load" });
+  chk(await q.evaluate(() => !document.getElementById("tt-welcome").hidden), "it shows after a finished tour, for the About page");
+  await q.evaluate(() => localStorage.setItem("tt:tour", JSON.stringify({ on: true, step: 0 })));
+  await q.goto(B + "/", { waitUntil: "load" });
+  chk(await q.evaluate(() => document.getElementById("tt-welcome").hidden), "and not while a tour is going");
+  await q.evaluate(() => localStorage.removeItem("tt:tour"));
   await q.goto(B + "/practice/", { waitUntil: "load" });
-  chk(await q.evaluate(() => !document.getElementById("tt-tour-offer")), "no other page carries it");
+  chk(await q.evaluate(() => !document.getElementById("tt-welcome")), "no other page carries it");
   await ctx.close();
 }
 

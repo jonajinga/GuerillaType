@@ -4,7 +4,7 @@ The tour is a short walk through the site, one card at a time. Each card sits be
 
 ### How to start it
 
-- On the [home page](/), press **Take the tour**, under the daily goal. Its x puts the button away for good on this device. It also goes once a tour is going or done.
+- On the [home page](/), press **New here?**, under the daily goal, then **Take the tour**. The same menu offers **What is GuerillaType?**. Its x puts the button away for good on this device. It is gone while a tour is going.
 - On the [guide's front page](/guide/), press **Take the tour**, the first row under the search field.
 - Open [/?tour](/?tour), or add `?tour` to the address of any page.
 

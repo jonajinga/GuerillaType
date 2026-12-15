@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 533: New here? in one button (2026-12-15)
+
+The owner, December 15, 2026: "I want you to combine the take a tour and what is gorilla type buttons into one single button. Give them a choice to take a tour or learn more, and of course have it dismissible."
+
+- The home page's Take the tour offer (under the daily goal) and the What is GuerillaType? link (at the foot) are one control where the offer stood: a button, New here? with Lucide's compass and a chevron, that opens a short menu of Take the tour and What is GuerillaType?, and an x, Dismiss New here?, that puts it away for good on this device (tt:welcome) and gives focus back to the typing box. Someone who put away both of the old two does not see it.
+- The menu is the site's own More menu (util/menu-button.js, .more-menu): Enter or Space opens it on its first choice, the arrows and Tab move, Escape closes it and returns to the button; aria-expanded and aria-controls on the button. On a phone it rises from the bottom, as every such menu does, and its rows wrap rather than cut a word.
+- Gone while a tour is going and out of sight while a test runs, as the offer was; it stays after a finished tour, for the About page. The foot of the home page holds only the key hints again, and on a phone nothing.
+- check-tour tests the new control: its parts and names, the keyboard path, the x, the old keys, the tour, and that no other page has it.
+
 ## Release 532: Ask the guide and Ask the coach, put away for now (2026-12-15)
 
 The owner, December 15, 2026: "I need you to hide the chat with the founder and ask the guide feature as soon as possible." One switch, `help.shown` in src/_data/site.js, now false. No change to the account service.

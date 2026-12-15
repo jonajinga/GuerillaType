@@ -818,23 +818,41 @@
   }catch(e){}})();
   {% endminscript %}</script>
   {%- if page.url == "/" %}
-  {# Take the tour, under the daily goal on the home page (the owner, 22
-     November 2026, in place of decision 14's rule against a newcomer
-     line here): a button, and an x that puts it away for good on this
-     device (tt:tour-offer). It goes too once a tour is going or done
-     (tt:tour), and is out of sight while a test runs. #}
-  <p class="tt-tour-offer" id="tt-tour-offer" hidden>
-    <a class="btn btn--small tt-tour-offer__go" href="/?tour" data-tour-start>{% inlineSvg "compass" %}Take the tour</a>
-    <button type="button" class="tt-tour-offer__x" data-tour-offer-x aria-label="Dismiss Take the tour">{% inlineSvg "x" %}</button>
-  </p>
+  {# New here? (the owner, December 15, 2026: "combine the take a tour and
+     what is gorilla type buttons into one single button. Give them a
+     choice to take a tour or learn more, and of course have it
+     dismissible."), under the daily goal on the home page, where Take
+     the tour stood since November 22. One button opens a short menu of
+     two choices, Take the tour and What is GuerillaType? (util/menu-button.js:
+     Enter or Space opens it, Escape closes it and returns to the button,
+     the arrows and Tab move between the choices). The x beside it puts it
+     away for good on this device (tt:welcome), and gives focus back to
+     the typing box. It stays away for someone who put away both of the
+     two it replaces (tt:tour-offer and tt:about-link). It is gone while a
+     tour is going, and out of sight while a test runs; after a finished
+     tour it stays, for the About page. #}
+  <div class="tt-welcome" id="tt-welcome" hidden>
+    <div class="menu-anchor tt-welcome__anchor">
+      <button type="button" class="btn btn--small tt-welcome__button" id="tt-welcome-button" aria-expanded="false" aria-controls="tt-welcome-menu">{% inlineSvg "compass" %}<span>New here?</span>{% inlineSvg "chevron-down" %}</button>
+      <div class="more-menu tt-welcome__menu" id="tt-welcome-menu" role="group" aria-label="New here?" hidden>
+        <a class="more-menu__item" href="/?tour" data-tour-start><span class="more-menu__icon" aria-hidden="true">{% inlineSvg "compass" %}</span><span class="more-menu__label">Take the tour</span></a>
+        <a class="more-menu__item" href="/about/"><span class="more-menu__icon" aria-hidden="true">{% inlineSvg "info" %}</span><span class="more-menu__label">What is GuerillaType?</span></a>
+      </div>
+    </div>
+    <button type="button" class="tt-welcome__x" data-welcome-x aria-label="Dismiss New here?">{% inlineSvg "x" %}</button>
+  </div>
   <script>{% minscript %}
   (function(){try{
-    var e=document.getElementById("tt-tour-offer"),t=localStorage.getItem("tt:tour")||"";
-    if(localStorage.getItem("tt:tour-offer")==="no"||/"on":true|"done":true/.test(t))return;
+    var e=document.getElementById("tt-welcome"),t=localStorage.getItem("tt:tour")||"",g=function(k){return localStorage.getItem(k)==="no";};
+    if(g("tt:welcome")||(g("tt:tour-offer")&&g("tt:about-link"))||/"on":true/.test(t))return;
     e.hidden=false;
-    e.querySelector("[data-tour-offer-x]").addEventListener("click",function(){try{localStorage.setItem("tt:tour-offer","no")}catch(x){}e.hidden=true;var i=document.getElementById("tt-input");if(i)try{i.focus({preventScroll:true})}catch(x){}});
+    e.querySelector("[data-welcome-x]").addEventListener("click",function(){try{localStorage.setItem("tt:welcome","no")}catch(x){}e.hidden=true;var i=document.getElementById("tt-input");if(i)try{i.focus({preventScroll:true})}catch(x){}});
   }catch(x){}})();
   {% endminscript %}</script>
+  <script type="module">
+    import { menuButton } from "/assets/js/util/menu-button.js?v={{ cssVersion }}";
+    menuButton(document.getElementById("tt-welcome-button"), document.getElementById("tt-welcome-menu"));
+  </script>
   {%- endif %}
   {% include "partials/practice/live-keyboard.njk" %}
 
@@ -1609,23 +1627,5 @@
       <span class="tt-keys__group"><kbd>Tab</kbd> <kbd>Enter</kbd> restart</span>
       <span class="tt-keys__group"><kbd>Esc</kbd> end test</span>
     </p>
-    {%- if page.url == "/" %}
-    {# What is GuerillaType? (the owner, December 13, 2026): one quiet
-       link on the home page, for everyone, to the About page. The last
-       thing under the test at every width, and out of sight while a
-       test runs. On a phone, where the key hints are not shown, it is
-       the one thing here. #}
-    <p class="tt-about" id="tt-about"><a class="tt-about__link" href="/about/">What is GuerillaType?</a><button type="button" class="tt-about__x" data-about-x aria-label="Dismiss What is GuerillaType?">{% inlineSvg "x" %}</button></p>
-    {# Its x puts it away for good on this device (tt:about-link), as Take
-       the tour's does (the owner, December 15, 2026). Hidden here, before
-       the first paint, so a dismissed link never shows for a moment. #}
-    <script>{% minscript %}
-    (function(){try{
-      var e=document.getElementById("tt-about");if(!e)return;
-      if(localStorage.getItem("tt:about-link")==="no"){e.hidden=true;return;}
-      e.querySelector("[data-about-x]").addEventListener("click",function(){try{localStorage.setItem("tt:about-link","no")}catch(x){}e.hidden=true;var i=document.getElementById("tt-input");if(i)try{i.focus({preventScroll:true})}catch(x){}});
-    }catch(x){}})();
-    {% endminscript %}</script>
-    {%- endif %}
   </div>
 </div>
