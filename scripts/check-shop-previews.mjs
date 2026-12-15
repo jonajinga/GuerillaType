@@ -273,6 +273,7 @@ const UNDEFINED_VARS = () => {
 
 async function checkSheet(p, errors, where, it, pressJs) {
   tally.checked++;
+  if (tally.checked % 200 === 0) console.log(`  … ${tally.checked} sheets, last ${label}`);
   const kind = kindOf(it.id);
   const before = errors.length;
   await closeSheet(p);
