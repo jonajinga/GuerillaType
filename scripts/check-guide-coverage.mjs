@@ -64,6 +64,8 @@ function* inside(node) {
   for (const k of node.kids) if (typeof k !== "string") { yield k; yield* inside(k); }
 }
 
+/* Settings put away by a switch of src/_data/site.js (collect() fills it). */
+const putAway = new Set();
 async function collect() {
   const keys = new Map();   // key -> where it comes from
   const put = (key, from) => { if (!keys.has(key)) keys.set(key, from); };
@@ -81,6 +83,9 @@ async function collect() {
   const copy = await mod("src/assets/js/util/settings-copy.js");
   const OWNER_ONLY = new Set(["push-owner"]);
   const settings = [];   // [id, accountsOnly]
+  /* A setting put away by a switch of src/_data/site.js (Ask the guide's,
+     Ask the coach's): an article may still claim it, as one may claim a
+     key of the other build, so the claim returns with the switch. */
   for (const cat of copy.categories) for (const g of cat.groups || []) for (const [id, c] of Object.entries(g.controls || {})) {
     const only = !!(cat.accountsOnly || g.accountsOnly || c.accountsOnly);
     settings.push([id, only]);
@@ -92,6 +97,7 @@ async function collect() {
     const helpOnly = !!(cat.help || g.help || c.help);
     const coachOnly = !!(cat.coachAsk || g.coachAsk || c.coachAsk);   // Ask the coach's switch (site.coach.ask)
     if ((!only || ACCOUNTS) && (!helpOnly || helpOn(ACCOUNTS)) && (!coachOnly || coachAskOn(ACCOUNTS))) put(`setting:${id}`, "settings-copy.js");
+    else if ((helpOnly && !helpOn(true)) || (coachOnly && !coachAskOn(true))) putAway.add(`setting:${id}`);
   }
 
   const panel = (await mod("src/_data/modePanel.js")).default;
@@ -161,7 +167,7 @@ for (const a of articles) for (const c of a.covers) {
   const m = matcher(c);
   const hit = [...keys.keys()].filter(m);
   if (!hit.length) {
-    if ([...elsewhere].some(m)) continue;
+    if ([...elsewhere].some(m) || [...putAway].some(m)) continue;
     bad.push(`${a.slug}: ${c}`);
     continue;
   }
