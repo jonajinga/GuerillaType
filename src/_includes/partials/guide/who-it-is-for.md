@@ -1,6 +1,6 @@
 <h2 id="who-it-is-for">Who it is for</h2>
 
-GuerillaType is for anyone who types and wants to type better. You do not have to say who you are or what you are working toward. [What is GuerillaType?](/about/) shows each main place on the site, with a picture of each.
+GuerillaType is for anyone who wants to learn, compete, play, or simply enjoy typing. You do not have to say who you are or what you are working toward. [What is GuerillaType?](/about/) shows each main place on the site, with a picture of each.
 
 ### Where each kind of typist begins
 
@@ -12,6 +12,8 @@ GuerillaType is for anyone who types and wants to type better. You do not have t
 | A writer warming up | [Zen](/practice/?mode=zen), which has no goal and sets no personal best |
 | A student getting ready for a typing test | A [one-minute timed test](/practice/?mode=time&duration=60), then your [stats](/stats/) |
 | Someone curious how fast they are | The test on the [home page](/), which starts with your first key |
+| Someone who wants to play | The [games](/games/), each with its own personal best |
+| A reader | A book from the [library](/library/), typed a page at a time |
 
 ### What to do first
 

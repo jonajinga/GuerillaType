@@ -8,7 +8,7 @@ GuerillaType is free, and provided as it is, with no warranty. Use the site free
 
 ## What you get
 
-- Full access to the typing tutor in your browser.
+- Full access to the whole site in your browser.
 - Your profile data, exportable as plain JSON at any time from Settings.
 
 ## What you agree to

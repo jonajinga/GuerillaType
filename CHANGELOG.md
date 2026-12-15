@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 535: A site to learn, compete, play, and enjoy (2026-12-15)
+
+The owner, December 15, 2026: the About page and the guide should reflect Why I made it, "rather than talking about it as a typing tutor ... it's supposed to be for those who want to learn, compete, play, and simply just enjoy typing."
+
+- About: the opening calls the site a free, all-in-one typing site for anyone who wants to learn, compete, play, or simply enjoy typing (racing other people only in the build with accounts); Why I made it moves up to follow it, and the old line about typing being little taught goes, since the section now says why. Who it is for names players, readers, and people chasing a faster time. The page's description and title in pageMeta follow.
+- Guide: Why GuerillaType was made says the owner's reason in the guide's own words, and lists what the site is built around as Learn, Compete, Play, and Enjoy; Who it is for opens the same way and gains rows for players and readers.
+- The link-preview descriptions of a duel and a friend invitation, Why contribute, and the terms page no longer call the site a typing tutor.
+
 ## Release 534: Why I made it (2026-12-15)
 
 The About page gains a section, Why I made it, in the owner's words of December 15, 2026: made for fun, as an all-in-one, maximalist typing site, the exact opposite of one well-known minimal typing site, which the section names once, by the owner's leave (the About page is already among the files where public-clean lets other sites' names through); built by one Comrade with the help of AI and many public-domain works; little to run for now, and nothing will ever be charged for or locked. That one sentence's two money words are let through by its exact text in scripts/lib/public-clean-terms.json, so they still fail everywhere else.

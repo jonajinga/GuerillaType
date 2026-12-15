@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "What is GuerillaType?"
-description: "GuerillaType is a free typing tutor: lessons from the first key, tests, public-domain books, games, and stats, with nothing locked."
+description: "GuerillaType is a free, all-in-one typing site for anyone who wants to learn, compete, play, or simply enjoy typing, with nothing locked."
 pageSlug: "about"
 permalink: "/about/"
 ---
@@ -38,9 +38,24 @@ permalink: "/about/"
     <h1 class="page-title__heading">What is GuerillaType?</h1>
   </header>
   <div class="about-lede" data-calm-content>
-    <p>GuerillaType is a free typing tutor. It teaches touch typing from the first key, tests your speed, and gives you real books to practice on. Every part of it is open to everyone, and nothing is locked.</p>
-    <p>I built it because typing is one of the most used skills there is and one of the least taught.</p>
+    <p>GuerillaType is a free, all-in-one typing site for anyone who wants to learn, compete, play, or simply enjoy typing. Learn to touch type from the first key, chase your personal best{% if site.accounts.enabled %} or race other people{% endif %}, play typing games, or type your way through a real book. Every part of it is open to everyone, and nothing is locked.</p>
   </div>
+
+  {#- Why I made it (the owner, December 15, 2026): that the site was
+      made for fun, as an all-in-one, maximalist typing site, the exact
+      opposite of one minimal typing site, which the owner allowed this
+      page to name once; that one Comrade built it with the help of AI
+      and many public-domain works; that it costs little to run for now;
+      and that nothing will be charged for or locked. The money words in
+      the last sentence are let through by its exact text alone
+      (scripts/lib/public-clean-terms.json, allowed). -#}
+  <section class="about-plain" aria-labelledby="about-why">
+    <h2 class="about-place__name" id="about-why">Why I made it</h2>
+    <div data-calm-content>
+      <p>I made GuerillaType for fun. I wanted an all-in-one, maximalist typing site, the exact opposite of MonkeyType.</p>
+      <p>I built it myself, one Comrade, with the help of AI and many public-domain works. It costs me little to run for now, and I have no plans to monetize it or to lock anything behind a paywall.</p>
+    </div>
+  </section>
 
   {% call place("test", "The typing test", "practice", "The home page: a typing test, with its text ready to type.", "/", "Start a test") -%}
     <p>The home page is a typing test. It starts with your first key, and when it ends you see your speed, your accuracy, and the keys you missed.</p>
@@ -78,26 +93,10 @@ permalink: "/about/"
     <p>Type what you choose. Paste a chapter, or add a Word, EPUB, PDF, Markdown, or plain-text file. A whole book works, a chapter at a time.</p>
   {%- endcall %}
 
-  {#- Why I made it (the owner, December 15, 2026): that the site was
-      made for fun, as an all-in-one, maximalist typing site, the exact
-      opposite of one minimal typing site, which the owner allowed this
-      page to name once; that one Comrade built it with the help of AI
-      and many public-domain works; that it costs little to run for now;
-      and that nothing will be charged for or locked. The money words in
-      the last sentence are let through by its exact text alone
-      (scripts/lib/public-clean-terms.json, allowed). -#}
-  <section class="about-plain" aria-labelledby="about-why">
-    <h2 class="about-place__name" id="about-why">Why I made it</h2>
-    <div data-calm-content>
-      <p>I made GuerillaType for fun. I wanted an all-in-one, maximalist typing site, the exact opposite of MonkeyType.</p>
-      <p>I built it myself, one Comrade, with the help of AI and many public-domain works. It costs me little to run for now, and I have no plans to monetize it or to lock anything behind a paywall.</p>
-    </div>
-  </section>
-
   <section class="about-plain" aria-labelledby="about-who">
     <h2 class="about-place__name" id="about-who">Who it is for</h2>
     <div data-calm-content>
-      <p>GuerillaType is for anyone who types and wants to type better: a beginner learning the home row, a student getting ready for a typing test, a programmer, a writer, or someone curious how fast they are. You do not have to say who you are or what you are working toward.</p>
+      <p>GuerillaType is for anyone who enjoys typing or wants to: a beginner learning the home row, someone chasing a faster time, a player who likes a game, a reader working through a book, a student getting ready for a typing test, a programmer, or a writer. You do not have to say who you are or what you are working toward.</p>
     </div>
   </section>
 
