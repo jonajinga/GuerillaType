@@ -13140,8 +13140,8 @@
         ]
       },
       "on": {
-        "hash": "64f2eba3bc33819af32456f3e00131f1fcb308b01d1fecd40ad9c981a772de36",
-        "n": 648,
+        "hash": "2289372436babe6af53d106b6fc3c0d3ba683be1196568369cbded8da492cda9",
+        "n": 642,
         "texts": [
           "120",
           "15",
@@ -13194,12 +13194,7 @@
           "y"
         ]
       }
-    },
-    "onFile": "test-sheet-phone-dark-on.webp",
-    "onWidth": 780,
-    "onHeight": 1688,
-    "onBytes": 26406,
-    "onSha": "c7773c704d7116b11f23bf724bdaa108ce4125ba62936a3c8fefc152ecadbf84"
+    }
   },
   "test-sheet-phone-light": {
     "file": "test-sheet-phone-light.webp",
@@ -13264,8 +13259,8 @@
         ]
       },
       "on": {
-        "hash": "e84a9d7e83b4eaa0be767c4d1e5c9cb02a3506733f1015deb95421a8432a32a0",
-        "n": 648,
+        "hash": "63091eff3744e678bd8cc9598b92e73387b14393e28edea2eb06dd372962f002",
+        "n": 642,
         "texts": [
           "120",
           "15",
@@ -13318,12 +13313,7 @@
           "y"
         ]
       }
-    },
-    "onFile": "test-sheet-phone-light-on.webp",
-    "onWidth": 780,
-    "onHeight": 1688,
-    "onBytes": 27242,
-    "onSha": "ce77b23f26f0792e0bc598b3cc74d96e416674915c3db19cb9bfdaf7a239829e"
+    }
   },
   "tour-computer-dark": {
     "file": "tour-computer-dark.webp",
@@ -13397,8 +13387,8 @@
         ]
       },
       "on": {
-        "hash": "b344cb4a86eeaf0558c4990ae7a23ccb102965f686909c3144325be9ecc3b2cb",
-        "n": 641,
+        "hash": "737564909a9cafe7532ba6e8677fcfe6b5879cd52bc7310c2382934d898588b0",
+        "n": 635,
         "texts": [
           "/",
           "1/14",
@@ -13464,8 +13454,8 @@
     "onFile": "tour-computer-dark-on.webp",
     "onWidth": 2048,
     "onHeight": 1280,
-    "onBytes": 49910,
-    "onSha": "c588ea2cd06bc82f9d5cb76ea9e35ec90fc95874fbf9721d32d488510c02e9dc"
+    "onBytes": 49510,
+    "onSha": "0a44b13f89bb1aaac492101394e032b4c57b6a0ebbc3ff4932c70750273db799"
   },
   "tour-computer-light": {
     "file": "tour-computer-light.webp",
@@ -13539,8 +13529,8 @@
         ]
       },
       "on": {
-        "hash": "67ce5ddee22209d9d48a158df4f80dcce7e5369b962ad7995727bf0e2d3b0eed",
-        "n": 641,
+        "hash": "3d2165e72b9a4d484dac80368055d2ccd4370779f9e9cacfa9888d9c6f5b5475",
+        "n": 635,
         "texts": [
           "/",
           "1/14",
@@ -13606,8 +13596,8 @@
     "onFile": "tour-computer-light-on.webp",
     "onWidth": 2048,
     "onHeight": 1280,
-    "onBytes": 52210,
-    "onSha": "32dde08fc5150fae0fbbe292ada6e2e89461a681b10b42fd31226d8f48ca4914"
+    "onBytes": 51702,
+    "onSha": "2cc649938e48e9ab18f46197f1ac7a37ac9efdc5c050062ae6fa0f8324a4599e"
   },
   "tour-phone-dark": {
     "file": "tour-phone-dark.webp",
@@ -13664,8 +13654,8 @@
         ]
       },
       "on": {
-        "hash": "d4fc7c1931401d8fd0d51dbe0d265a21feed504c2a575f4f1ca6664020734d1c",
-        "n": 640,
+        "hash": "c6b9b98fb632cbd3349726e84b0243786a1ccb1413336f6797a5995c41926771",
+        "n": 634,
         "texts": [
           "1/14",
           "Back",
@@ -13714,8 +13704,8 @@
     "onFile": "tour-phone-dark-on.webp",
     "onWidth": 780,
     "onHeight": 1688,
-    "onBytes": 41328,
-    "onSha": "0a60d342fe2e7c3c22f262652f6bab3808c10949d10e9d2bc682c80d30ef75e7"
+    "onBytes": 40918,
+    "onSha": "2912ae7d91d3db4b95ef82ed67fbd03f3a31d31b3f99d9db245eb6429dde3efb"
   },
   "tour-phone-light": {
     "file": "tour-phone-light.webp",
@@ -13772,8 +13762,8 @@
         ]
       },
       "on": {
-        "hash": "35b7438661ce766f8c7ad87746a9303d8d1ce2292e9e3646be16e1145b09f8ab",
-        "n": 640,
+        "hash": "baf23dec6ec68aa7f934d7bd37c4d40b45db2186acf2d5e4035ed9f0cfaa6d53",
+        "n": 634,
         "texts": [
           "1/14",
           "Back",
@@ -13822,8 +13812,8 @@
     "onFile": "tour-phone-light-on.webp",
     "onWidth": 780,
     "onHeight": 1688,
-    "onBytes": 43186,
-    "onSha": "3e40a3f64893def1552f8bf05ca530bc360f0da8ccbed72ac4004e037120b19a"
+    "onBytes": 42750,
+    "onSha": "1b7593299e1e027df8bf1b2219d3ca421e2f629ecab4c781d190e6bf1334d122"
   },
   "training-computer-dark": {
     "file": "training-computer-dark.webp",
