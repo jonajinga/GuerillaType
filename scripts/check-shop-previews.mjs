@@ -321,7 +321,8 @@ async function checkSheet(p, errors, where, it, pressJs) {
 
 const PRESS = { fn: (sel) => { const b = document.querySelector(`[data-depot] ${sel}`); if (b) b.click(); }, arg: "" };
 const combos = process.env.SHOP_PREVIEW_QUICK ? [["light", 390]] : [["light", 390], ["dark", 390], ["light", 1440], ["dark", 1440]];
-for (const [theme, width] of combos) {
+/* The four views run side by side, each in its own page (December 15, 2026: one after another, 2,337 sheets in each build took more than 15 minutes on a loaded machine). */
+await Promise.all(combos.map(async ([theme, width]) => {
   const where = `${theme} ${width}`;
   const { ctx, p, errors } = await open(width, theme);
   chk(!errors.length, `A. ${where}: the Shop opens without an error`, errors.join(" | "));
@@ -353,7 +354,7 @@ for (const [theme, width] of combos) {
     await closeSheet(p);
   }
   await ctx.close();
-}
+}));
 await browser.close();
 
 console.log(`\nchecked ${tally.checked} sheets`);

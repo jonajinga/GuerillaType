@@ -599,7 +599,8 @@ async function runGate(g, { cwd = ROOT, env = {}, suffix = "" } = {}) {
      2026: alone it takes about 700 s, where it took 1,085 s one page at a time (it timed out twice at 1,200 s on a loaded machine). */
   /* results-card holds every part and section at 320 to 1440 px in three kinds of run since release 366: about 25 minutes alone. */
   /* guide-media visits every guide article at two widths since the guide became a wiki (release 506): about 17 minutes alone. */
-  const LONG = { quarters: 20, "results-card": 35, "guide-media": 25 };
+  /* shop-previews opens all 2,337 Shop sheets in four views at once (release 531): about 12 minutes alone. */
+  const LONG = { quarters: 20, "results-card": 35, "guide-media": 25, "shop-previews": 25 };
   const mins = LONG[g] || 15;
   const timer = setTimeout(() => { out += `\n[release-check] stopped after ${mins} minutes\n`; killTree(child); }, mins * 60 * 1000);
   const code = await new Promise((r) => child.on("close", (c) => r(c)));
