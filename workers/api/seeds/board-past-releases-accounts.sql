@@ -1592,8 +1592,8 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-15T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-531' AND title = 'Every Shop item opens its preview' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'Ask the guide, put away for now', 'Ask the guide and the chat with me are put away for now. The contact form still reaches me, and the guide is still here to read.', 'live', '["help"]', NULL, NULL, 'release-532', 0, NULL, NULL, '2026-12-15T12:00:00.000Z', '2026-12-15T12:00:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-532' AND title = 'Ask the guide, put away for now');
+  SELECT 'ideas', 'Ask the guide and Ask the coach, put away for now', 'Ask the guide, Ask the coach and the chat with me are put away for now. The coach on your device keeps working, and the contact form still reaches me.', 'live', '["help"]', NULL, NULL, 'release-532', 0, NULL, NULL, '2026-12-15T12:00:00.000Z', '2026-12-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-532' AND title = 'Ask the guide and Ask the coach, put away for now');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-15T12:00:00.000Z' FROM board_posts
-  WHERE changelog = 'release-532' AND title = 'Ask the guide, put away for now' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+  WHERE changelog = 'release-532' AND title = 'Ask the guide and Ask the coach, put away for now' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
