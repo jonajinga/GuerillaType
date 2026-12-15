@@ -284,7 +284,7 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second", 
    with accounts, two signed-in browsers against wrangler dev. */
 const BOTH_BUILDS = ["texts-remove", "texts-organize", "text-edit", "text-edit-chapter", "text-send", "text-rtl", "text-share", "scan-read", "text-ways", "text-kinds", "early-paint", "coach", "equal-height", "ribbons", "workbench", "panels", "page-meta", "ranks", "missions", "depot", "books", "book-speed", "library-speed", "service-mark", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "custom-lengths", "zen-bests", "keyboard-paths", "calm", "no-cut", "targets", "anchors", "settings-copy", "settings-pages", "results-settings", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "dialogue-page", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "dictionary-page", "friend-invites", "account-invite", "announcements", "open-duels", "daily-duel",
+  "shop-previews", "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "dialogue-page", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "dictionary-page", "friend-invites", "account-invite", "announcements", "open-duels", "daily-duel",
   /* Giving (plans/support.md): off, nothing of it is in the build; on, in a
      copy it builds itself, every place and rule. */
   "support",
@@ -599,7 +599,8 @@ async function runGate(g, { cwd = ROOT, env = {}, suffix = "" } = {}) {
      2026: alone it takes about 700 s, where it took 1,085 s one page at a time (it timed out twice at 1,200 s on a loaded machine). */
   /* results-card holds every part and section at 320 to 1440 px in three kinds of run since release 366: about 25 minutes alone. */
   /* guide-media visits every guide article at two widths since the guide became a wiki (release 506): about 17 minutes alone. */
-  const LONG = { quarters: 20, "results-card": 35, "guide-media": 25 };
+  /* shop-previews opens about 2,350 Shop sheets in four views at once (release 531): 735 s alone without accounts, under 25 minutes with. */
+  const LONG = { quarters: 20, "results-card": 35, "guide-media": 25, "shop-previews": 25 };
   const mins = LONG[g] || 15;
   const timer = setTimeout(() => { out += `\n[release-check] stopped after ${mins} minutes\n`; killTree(child); }, mins * 60 * 1000);
   const code = await new Promise((r) => child.on("close", (c) => r(c)));

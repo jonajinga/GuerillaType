@@ -26,6 +26,16 @@ The owner, December 15, 2026: "I need you to hide the chat with the founder and 
 - Pages and gates read the switch as `site.help.on` (shown, with accounts), from `<meta name="gt-help">`, or through scripts/lib/help-switch.mjs; scripts/lib/guide/heads.mjs reads `{% if site.help.on %}` as it reads the accounts condition. The gates that test the button now check, with the guide put away, that the button and panel are absent, and skip only the steps that open the panel. Calm drops the help panel's page from its list while the guide is put away.
 - Setting `help.shown` back to true brings all of it back.
 
+## Release 531: Every Shop item opens its preview, pets drawn whole, and a gate for it (2026-12-15)
+
+The owner, December 15, 2026: "Also make sure all shop items show a proper preview when clicked on." The release number is a placeholder (order 559); the coordinating session renumbers at ship.
+
+- A pet's drawing names its ink and paper, and a quarters drawing its materials, as CSS variables that the class `qart` defines (quarters-art.css). Shelf cards and Your items' rows carry the class on their box; the item sheet's picture box and the Trading Post's do not, so every pet in a sheet was drawn as one black shape. `drawEntry` (panels/depot-quarters.js) now puts the class on the drawing's own root, so it has its colors wherever it is placed: the Shop, Your items and the Trading Post.
+- New gate, `npm run shop-previews` (scripts/check-shop-previews.mjs), in both builds: every card in the Shop's three parts and every country in the flags sheet is pressed, in both themes at 390 and 1440 px, and its sheet must open without an error, carry the card's name, draw a picture that fills its box (drawn pixels against the sheet's background), define every color its picture names, and, for gear worn on the picture, show the thing when tried on. Every card's drawing and every drawing under See all must be drawn.
+- What is not on sale today or earned, under See all, was a picture with no button in all three parts (B8), so it had no sheet. Each is now a button that opens the item sheet, as a card does (the coordinating session's word, December 15, 2026, for the owner's request): gear through tryIt, which already said when it is sold or how it is earned; keyboards and quarters things through their own sheets, which already offered See achievements. The gate presses each of them too.
+- A pet is drawn at its own size on the 48 square, so a small one floated small: the owl, newly reachable under See all, filled 56 percent of its sheet. drawEntry now measures a pet's drawn box once, off screen, and cuts the view to it with 2 units of margin when it is under 44 of 48, on the card and in the sheet alike. A pet that already fills the box keeps the whole square.
+- No calm raise was needed: the See all lists are closed when the page opens, so calm (you-depot and its three sheets) passes in both builds with the ceilings as they were.
+
 ## Release 530: The guide's pages on your data and help (2026-12-15)
 
 The tenth release of the guide as a wiki (plans/guide-wiki.md, W10), and the last of its topics. The release number is a placeholder (order 558); the coordinating session renumbers at ship. No change to the account service.

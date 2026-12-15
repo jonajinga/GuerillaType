@@ -207,9 +207,9 @@ export function mountKeyboards(ctx) {
       + `<span class="depot-item__name">${htmlEscape(e.name)}</span>`
       + `<span class="depot-item__price">${state}</span></button>${buy}</li>`;
   }
-  /* A thing earned and not yet yours, under See all: its picture, its name and how it is earned. */
-  const laterHtml = (e) => `<li class="depot-later__item"><span class="depot-item__art kb-art" data-kb="${htmlEscape(e.key)}" data-kb-view="portrait" data-kb-width="112" aria-hidden="true"></span>`
-    + `<span class="depot-item__name">${htmlEscape(e.name)}</span><span class="depot-later__when">${htmlEscape(e.earn)}</span></li>`;
+  /* A thing earned and not yet yours, under See all: its picture, its name and how it is earned. Pressed, it opens the item sheet, as a card does (release 531). */
+  const laterHtml = (e) => `<li class="depot-later__item"><button type="button" class="depot-later__btn" data-see-k="${htmlEscape(e.key)}"><span class="depot-item__art kb-art" data-kb="${htmlEscape(e.key)}" data-kb-view="portrait" data-kb-width="112" aria-hidden="true"></span>`
+    + `<span class="depot-item__name">${htmlEscape(e.name)}</span><span class="depot-later__when">${htmlEscape(e.earn)}</span></button></li>`;
   const fill = (d) => fillKeyboards(d);
   const sheetCtx = { balanceNow: ctx.balanceNow, say: ctx.say, buy: ctx.buy, sell: ctx.sell, changed: () => ctx.onBought(), onClose: () => ctx.onClose?.() };
   /* A card pressed: the one sheet. */
