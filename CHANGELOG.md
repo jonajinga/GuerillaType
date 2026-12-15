@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 529: Put away the About link (2026-12-15)
+
+- The home page's "What is GuerillaType?" link gains an x, as Take the tour has (the owner, December 15, 2026: "Have the What is Guerillatype text dismissable like the take the tour"). It stores tt:about-link = "no" on the device, and an inline script hides the link before the first paint once it is set. The phone's bottom row hides when the link is hidden.
+
 ## Release 528: The guide's pages on competing and people (2026-12-14)
 
 The ninth release of the guide as a wiki (plans/guide-wiki.md, W9). The release number is a placeholder (order 556); the coordinating session renumbers at ship. No change to the account service. The whole topic is in the build with accounts alone, and so is its What's new entry.

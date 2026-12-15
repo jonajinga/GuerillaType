@@ -1615,7 +1615,17 @@
        thing under the test at every width, and out of sight while a
        test runs. On a phone, where the key hints are not shown, it is
        the one thing here. #}
-    <p class="tt-about"><a class="tt-about__link" href="/about/">What is GuerillaType?</a></p>
+    <p class="tt-about" id="tt-about"><a class="tt-about__link" href="/about/">What is GuerillaType?</a><button type="button" class="tt-about__x" data-about-x aria-label="Dismiss What is GuerillaType?">{% inlineSvg "x" %}</button></p>
+    {# Its x puts it away for good on this device (tt:about-link), as Take
+       the tour's does (the owner, December 15, 2026). Hidden here, before
+       the first paint, so a dismissed link never shows for a moment. #}
+    <script>{% minscript %}
+    (function(){try{
+      var e=document.getElementById("tt-about");if(!e)return;
+      if(localStorage.getItem("tt:about-link")==="no"){e.hidden=true;return;}
+      e.querySelector("[data-about-x]").addEventListener("click",function(){try{localStorage.setItem("tt:about-link","no")}catch(x){}e.hidden=true;var i=document.getElementById("tt-input");if(i)try{i.focus({preventScroll:true})}catch(x){}});
+    }catch(x){}})();
+    {% endminscript %}</script>
     {%- endif %}
   </div>
 </div>
