@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 531: Pets drawn whole in the item sheet, and a gate for every Shop preview (2026-12-15)
+
+The owner, December 15, 2026: "Also make sure all shop items show a proper preview when clicked on." The release number is a placeholder (order 559); the coordinating session renumbers at ship.
+
+- A pet's drawing names its ink and paper, and a quarters drawing its materials, as CSS variables that the class `qart` defines (quarters-art.css). Shelf cards and Your items' rows carry the class on their box; the item sheet's picture box and the Trading Post's do not, so every pet in a sheet was drawn as one black shape. `drawEntry` (panels/depot-quarters.js) now puts the class on the drawing's own root, so it has its colors wherever it is placed: the Shop, Your items and the Trading Post.
+- New gate, `npm run shop-previews` (scripts/check-shop-previews.mjs), in both builds: every card in the Shop's three parts and every country in the flags sheet is pressed, in both themes at 390 and 1440 px, and its sheet must open without an error, carry the card's name, draw a picture that fills its box (drawn pixels against the sheet's background), define every color its picture names, and, for gear worn on the picture, show the thing when tried on. Every card's drawing and every drawing under See all must be drawn.
+- What is not on sale today, under See all, has no button and so no sheet, in all three parts (B8). Left as it is; raised with the coordinating session.
+
 ## Release 529: Put away the About link (2026-12-15)
 
 - The home page's "What is GuerillaType?" link gains an x, as Take the tour has (the owner, December 15, 2026: "Have the What is Guerillatype text dismissable like the take the tour"). It stores tt:about-link = "no" on the device, and an inline script hides the link before the first paint once it is set. The phone's bottom row hides when the link is hidden.

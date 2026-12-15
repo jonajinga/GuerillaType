@@ -159,6 +159,11 @@ const loadArt = () => (art ||= Promise.all([import("../quarters/art/items.js"), 
     return sc ? `<svg viewBox="0 0 ${S.W} ${S.H}" width="${px}" height="${Math.round(px * S.H / S.W)}" aria-hidden="true" focusable="false">${K.atTier(1, () => S.sceneBody(sc, e.step, { band }))}</svg>` : "";
   };
 }));
+/* A drawing carries the quarters' colors on its own root (the class qart,
+   quarters-art.css): a pet's paper, the room's materials, both themes. A
+   card's box has the class too, but the item sheet's picture box and the
+   Trading Post's do not, and there a pet was drawn as a black shape. */
+const ownColors = (svg) => (!svg ? "" : /^<svg\b[^>]*\bclass="/.test(svg) ? svg.replace(/^(<svg\b[^>]*\bclass=")/, "$1qart ") : svg.replace(/^<svg\b/, '<svg class="qart"'));
 export async function drawEntry(e, px = 112) {
   try {
     if (hasPortrait(PREFIX + e.key)) { const svg = await portraitSvg(PREFIX + e.key, px); if (svg) return svg; }
@@ -166,9 +171,9 @@ export async function drawEntry(e, px = 112) {
     const pet = e.what === "thing" ? petOfThing(e.id) : null, home = e.what === "home" ? thingById(e.id) : null;
     if (pet || home) {
       await loadPetArt();
-      return `<svg viewBox="0 0 48 48" width="${px}" height="${px}" aria-hidden="true" focusable="false">${pet ? petThumb(pet.id, {}) : homeThumb(home.home, "teal")}</svg>`;
+      return ownColors(`<svg viewBox="0 0 48 48" width="${px}" height="${px}" aria-hidden="true" focusable="false">${pet ? petThumb(pet.id, {}) : homeThumb(home.home, "teal")}</svg>`);
     }
-    return (await loadArt())(e, px);
+    return ownColors((await loadArt())(e, px));
   } catch { return ""; }
 }
 
