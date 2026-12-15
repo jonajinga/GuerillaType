@@ -1,7 +1,7 @@
 ---
-release: 526
+release: 528
 date: 2026-12-14
-order: 554
+order: 556
 title: "The guide's pages on competing and people"
 labels: [help, compete, friends]
 accounts: true
