@@ -438,14 +438,14 @@ The owner paused the work on December 11, 2026, near the week's usage limit, and
 | W3, Start here, Typing tests, Rules and modifiers (43 articles) | Shipped on the train of December 12 | main |
 | The index in parts | Shipped on the same train | main |
 | Common questions answered in the help sheet (nine) | Shipped on the same train | main |
-| W4, More ways to practice, Lessons drills and challenges, Games (54 articles) | Built, gated and accepted on December 13; ships after the next train | `task/guide-w4` |
-| W5, Library and reading (31) | Built, gated and accepted on December 13 | `task/guide-w5` |
-| Answers in Ask the guide fold away | Built, gated and reported on December 13 | `task/guide-answers-fold` |
-| W6, Progress and rewards (35), with the index's terms in 16 files | Built, gated and reported on December 13; the account service ships first | `task/guide-w6` |
-| W7, Stats (28) | Built; stopped during the last rerun of its gates (see below) | `task/guide-w7` |
-| W8, Settings (29) | Written, corrected against the code, not built | `task/guide-w8` |
-| W9, Compete and people (39) | Written, not yet read against the code a second time, not built | `task/guide-w9` |
-| W10, Your data and help (30) | Written, corrected against the code, not built | `task/guide-w10` |
+| W4, More ways to practice, Lessons drills and challenges, Games (54 articles) | Live, as release 499 | main |
+| W5, Library and reading (31) | Live, as release 502 | main |
+| Answers in Ask the guide fold away | Live, as release 503 | main |
+| W6, Progress and rewards (35), with the index's terms in 16 files | Live, as release 506 | main |
+| W7, Stats (28) | Live, as release 523 | main |
+| W8, Settings (29) | Live, as release 525 | main |
+| W9, Compete and people (47, eight of them on live races) | Live, as release 528 | main |
+| W10, Your data and help (31, with What's new); the coverage gate a failing check | Built, gated and reported on December 15 as release 530 | `task/guide-w10` |
 | W11, things that move | Not started | |
 
 Each branch from W5 on holds the one before it, so W10's tree is the whole guide. Each was merged forward on December 13 onto the release train of December 12, and the train's changes (the Shop, Trades, Your items and Your room by their new names, the room as a picture, GuerillaTown closed, Your texts as a list with its own page for adding) were carried into the articles. The article on GuerillaTown was removed with the town.
@@ -454,13 +454,15 @@ Each branch from W5 on holds the one before it, so W10's tree is the whole guide
 
 **The index in parts.** Ask the guide's index outgrew its ceiling at W3 (1,321 KB of 1.3 MB). Since that release the build writes `index.json` without the passages' texts and puts the texts in files of 100 passages beside it; the account service ranks on the index and reads only the files that hold the passages it chose. With W4 the index is 639 KB (ceiling 700 KB) and the 18 files of texts 834 KB, the largest 69 KB. The terms table goes into parts too, as its own release, when `index.json` passes 1 MB or at W10, whichever comes first (the coordinating session, December 13).
 
-**Where the work stopped, December 13, 2026.** The owner was near the week's usage limit, and the coordinating session said to stop after W7 was pushed. W7 is on `task/guide-w7` at "wip: W7, the gates' findings corrected". Its first whole run (83 gates without accounts, 85 with) found these faults, all corrected in that commit: an information sheet's opening of five sentences (This month), the old `achievements` id that Stats asks the guide for, a Settings address with the wrong group, the heatmap address `check-content-style` pins, the sentence `check-achievements` pins, four articles missing from the kept ids, crowded links in the Stats article's table, ten questions the search missed, and a fixed question in `check-guide`. Both builds were then rebuilt, and the rerun was stopped part way: without accounts, content-style, achievements, anchors, reading-schedules, info-sheets, depot, guide-coverage, typing-golf, voice, ciphers, no-cut and search passed, and guide-media had not finished; with accounts, nothing was rerun.
+**Where the work stands, December 15, 2026.** Every topic of the guide is written, built and gated: W4 to W9 are live, and W10 waits only to ship. The guide has 297 articles with accounts and 239 without, in 13 topics, and `check-guide-coverage` is a failing check: every page of the navigation, every setting, mode, game, modifier, rule, rank and achievement family has an article that claims it and links to it. The one exception is the owner's own switch for the desk, which the gate skips by name, since the desk stays off the public guide.
 
-To finish W7: build both builds, rerun with accounts the gates named above and guide, guide-questions, guide-media and overlay-panels, then calm. Calm will ask for `/guide/all/` and `/guide/a-z/` alone (the standing approval covers both; before the table fix, A to Z measured 14.4 screens on a phone without accounts and 15 with, and 12.2 and 12.7 at 1440; the whole guide's words of interface were 495 and 527). Then public-clean and site-hygiene in both builds, the measures in CHANGELOG.md, one commit that names the approval, and the report. Not W7's, and seen on every release: `service` with accounts (main's own header markup fails the gate's pattern), `reading-schedules` with accounts (passes one time in two), the Stats button in `info-sheets` without accounts, and `changelog` on the old base.
+Three things changed how a release is built, and stay:
 
-W8 to W10 are as the table says. Before each is built, merge the one before it, and expect the same kinds of fault: ids an information button needs, addresses a gate pins, questions that need a phrase.
+- **The whole guide rests between groups of parts.** At 231 parts `/guide/all/` ran out of Nunjucks' stack. `scripts/guide-all-page.mjs` writes the page's include lines in the map's order, each accounts-only article inside its own condition, with `{% guideRest %}` after every twenty parts (`scripts/lib/guide/shortcodes.mjs`). Run it after adding, moving or removing an article.
+- **The index's terms are in files of their own** (W6): 16 files beside `index.json`, a term in the file its letters name (`help/terms.js`, `termFile`), read by the account service for a question's own terms. The index itself was 297 KB at W10, under a ceiling of 350 KiB.
+- **Gates that read the old single page** were moved to the articles as each topic shipped; `scripts/lib/guide-compete.mjs` reads the new layout of the whole page.
 
-**Still owed at W10.** `check-guide-coverage` is report-only until every thing it lists is claimed: five endless modes need their links in Endless runs, What's new needs an article or a claim, and the owner-only setting `push-owner` needs the gate to skip it.
+What each release found, and what to expect in the next one that adds articles: an information button opens an article whose first id is not among the kept ids (add it to `ids`, or `accountsOn` for an accounts-only article); an opening paragraph of more than three sentences where a sheet opens it; a link to a Settings group by an old name; a gate that pins a sentence or address of the old page; a question the search no longer finds (add a phrase in the question's own words to the article's `asks`, never the question word for word).
 
 **W2 was split in two**, with the coordinating session's agreement. W2a is additive: each of the guide's 50 parts has a page at `/guide/<article>/` (48 without accounts), in 12 topics, with breadcrumbs, `/guide/topics/`, a page for each topic and `/guide/a-z/`; `/guide/` keeps every word and id and gains one row, Topics. The articles are today's parts, not yet the 283 of the appendix: a part becomes several articles when its topic is rewritten (W3 to W10).
 
