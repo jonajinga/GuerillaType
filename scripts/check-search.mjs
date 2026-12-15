@@ -121,6 +121,9 @@ import { gzipSync } from "node:zlib";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
+import { helpOn } from "./lib/help-switch.mjs";
+/* Whether Ask the guide is in this build (src/_data/site.js, help). */
+const GUIDE_BUILD = helpOn();
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -169,6 +172,8 @@ console.log("\nA. Search in your picture's menu");
     /* Ask the guide (accounts only) stands between Search and your picture where both show. */
     const hdrN = hdr.replace(/(^|,)(?!header-search(,|$)|section-button-you(,|$))[^,]+/g, "$1ask");
     const hdrOk = side ? /^(ask,)?section-button-you$/.test(hdrN) : touch ? /^header-search(,ask)?$/.test(hdrN) : /^header-search(,ask)?,section-button-you$/.test(hdrN);
+    /* With the guide put away (src/_data/site.js, help), there is no such tool. */
+    if (!GUIDE_BUILD) chk(!/ask/.test(hdrN) && !(await q.evaluate(() => !!document.getElementById("help-fab-button"))), `at ${w} px: no Ask the guide button, while the guide is put away`, hdr);
     chk(hdrOk, `at ${w} px: ${side ? "no Search in the header, whose tool is your picture" : touch ? "(release 400) Search is in the header in place of your picture, which the bar's You tab holds" : "Search is in the header, before your picture"}`, hdr);
     if (touch && !side) {
       /* The header's Search opens the site search with focus in its field; Escape returns focus to it. */
@@ -888,6 +893,9 @@ console.log("\nN. what loads");
 /* ---------------------------------------------------------------- K */
 console.log("\nK. the empty panel");
 const ACCOUNTS_BUILD = process.env.GT_ACCOUNTS === "1";
+/* Ask the guide is offered only while it is shown (src/_data/site.js,
+   help; put away on December 15, 2026). */
+const ASK = GUIDE_BUILD;
 /* The panel's groups as the page draws them. */
 const groupsOf = (p) => p.evaluate(() => [...document.querySelectorAll("#site-search [role=group]")].map((g) => ({
   title: (document.getElementById(g.getAttribute("aria-labelledby")) || {}).textContent,
@@ -1058,14 +1066,14 @@ const nowIso = () => new Date().toISOString();
   const n = await p.evaluate(() => ({ none: document.querySelector("#site-search .site-search__none").textContent, hidden: document.querySelector("#site-search .site-search__none").hidden, sel: document.querySelectorAll("#site-search [aria-selected=true]").length, active: document.querySelector(".site-search__input").hasAttribute("aria-activedescendant") }));
   const g = await groupsOf(p);
   chk(n.none === "Nothing matches “zzqxv”." && !n.hidden, "K. no results: the sentence says Nothing matches with the query in curly quotes", n.none);
-  const want = ["Sitemap", ...(ACCOUNTS_BUILD ? ["Ask the guide"] : []), "Contact"];
+  const want = ["Sitemap", ...(ASK ? ["Ask the guide"] : []), "Contact"];
   chk(g.length === 1 && g[0].title === "Try" && JSON.stringify(g[0].rows.map((x) => x.title)) === JSON.stringify(want), `K. and one group, Try: ${want.join(", ")} (Ask the guide only in the build with accounts)`, JSON.stringify(g));
-  chk(g[0].rows[0].href === "/sitemap/" && g[0].rows.at(-1).href === "/contact/" && (!ACCOUNTS_BUILD || g[0].rows[1].sub === "About “zzqxv”"), "K. Sitemap opens the site map, Contact the contact page, Ask the guide says About the query", JSON.stringify(g[0].rows));
+  chk(g[0].rows[0].href === "/sitemap/" && g[0].rows.at(-1).href === "/contact/" && (!ASK || g[0].rows[1].sub === "About “zzqxv”"), "K. Sitemap opens the site map, Contact the contact page, Ask the guide says About the query", JSON.stringify(g[0].rows));
   chk(n.sel === 0 && !n.active, "K. none of them is highlighted at first");
   await p.keyboard.press("ArrowDown");
   const dn = await p.evaluate(() => document.querySelector(".site-search__input").getAttribute("aria-activedescendant"));
   chk(dn === "site-search-opt-0", "K. the arrows reach them", dn);
-  if (ACCOUNTS_BUILD) {
+  if (ASK) {
     await p.keyboard.press("ArrowDown");
     const asked = [];
     p.on("request", (r) => { if (/\/help\/|guide/i.test(r.url()) && r.method() !== "GET") asked.push(r.url()); });
@@ -1155,9 +1163,9 @@ console.log("\nI. the search page, nothing typed (the owner's decision of Decemb
     await p.waitForSelector(".search-nothing", { timeout: 15000 }).catch(() => {});
     const n = await p.evaluate(() => ({ sentence: (document.querySelector(".search-nothing .search-page__empty") || {}).textContent, rows: [...document.querySelectorAll(".search-nothing .site-search__row")].map((o) => ({ tag: o.tagName, title: o.querySelector(".site-search__title").textContent, sub: (o.querySelector(".site-search__sub") || {}).textContent, href: o.getAttribute("href") })), heading: (document.querySelector(".search-nothing h2") || {}).textContent, summary: document.getElementById("search-page-summary").textContent }));
     chk(n.sentence === "Nothing matches “zzqxv”." && n.heading === "Try", "I. no results: the sentence says Nothing matches with the query in curly quotes, and the group Try follows", JSON.stringify(n));
-    const want = ["Sitemap", ...(ACCOUNTS_BUILD ? ["Ask the guide"] : []), "Contact"];
-    chk(JSON.stringify(n.rows.map((r) => r.title)) === JSON.stringify(want) && n.rows[0].tag === "A" && n.rows[0].href === "/sitemap/" && n.rows.at(-1).tag === "A" && n.rows.at(-1).href === "/contact/" && (!ACCOUNTS_BUILD || (n.rows[1].tag === "BUTTON" && n.rows[1].sub === "About “zzqxv”")), `I. Try: ${want.join(", ")} (Ask the guide, a button, only in the build with accounts)`, JSON.stringify(n.rows));
-    if (ACCOUNTS_BUILD) {
+    const want = ["Sitemap", ...(ASK ? ["Ask the guide"] : []), "Contact"];
+    chk(JSON.stringify(n.rows.map((r) => r.title)) === JSON.stringify(want) && n.rows[0].tag === "A" && n.rows[0].href === "/sitemap/" && n.rows.at(-1).tag === "A" && n.rows.at(-1).href === "/contact/" && (!ASK || (n.rows[1].tag === "BUTTON" && n.rows[1].sub === "About “zzqxv”")), `I. Try: ${want.join(", ")} (Ask the guide, a button, only in the build with accounts)`, JSON.stringify(n.rows));
+    if (ASK) {
       await p.click(".search-nothing button.site-search__row");
       await p.waitForFunction(() => !!document.querySelector(".help-panel__input") && document.querySelector(".help-panel__input").value !== "", null, { timeout: 8000 }).catch(() => {});
       const gd = await p.evaluate(() => ({ value: (document.querySelector(".help-panel__input") || {}).value, turns: document.querySelectorAll(".help-panel__log > *").length }));

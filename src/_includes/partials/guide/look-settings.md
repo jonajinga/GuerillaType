@@ -34,7 +34,7 @@ The first two rows are always there. Dimming, Blur, Brightness, Saturation, Opac
 
 The picture is left off when you print, and when your system uses a high contrast mode.
 
-{% if site.accounts.enabled %}
+{% if site.help.on %}
 ### The help button
 
 | Setting | What it does | Choices |

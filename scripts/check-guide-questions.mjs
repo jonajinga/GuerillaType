@@ -27,6 +27,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { rank, FLOOR, fold } from "../src/assets/js/help/terms.js";
+import { helpOn } from "./lib/help-switch.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = resolve(process.env.SITE || join(ROOT, "_site"));
@@ -65,7 +66,14 @@ const index = (() => {
   }
   return { ...bare, terms };
 })();
-const questions = JSON.parse(readFileSync(join(ROOT, "scripts", "lib", "guide", "questions.json"), "utf8"));
+/* The questions about Ask the guide and Talk with the founder are asked
+   only while those articles are built (src/_data/site.js, help; put away
+   on December 15, 2026): the map marks them `help`. */
+const MAP = (await import(join(ROOT, "scripts", "lib", "guide", "map", "index.mjs"))).default;
+const helpSlugs = new Set(MAP.flatMap((t) => t.groups.flatMap((g) => g.articles.filter((a) => a.help).map((a) => a.slug))));
+const allQuestions = JSON.parse(readFileSync(join(ROOT, "scripts", "lib", "guide", "questions.json"), "utf8"));
+const questions = helpOn() ? allQuestions : allQuestions.filter((x) => !helpSlugs.has(x.article));
+if (questions.length < allQuestions.length) console.log(`  (${allQuestions.length - questions.length} questions about Ask the guide's own articles are left out while it is put away)`);
 const guideWiki = (await import(join(ROOT, "src", "_data", "guideWiki.js"))).default;
 const bySlug = new Map(guideWiki.articles.map((a) => [a.slug, a]));
 

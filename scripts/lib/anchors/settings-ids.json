@@ -1057,6 +1057,9 @@
   ],
   "accountsOff": [],
   "aliases": {
+    "help-button": "look",
+    "pref-helpButton-name": "look",
+    "pref-helpButton": "look",
     "account-error": "account-card",
     "account-status": "account-card",
     "account-signed-out": "account-card",

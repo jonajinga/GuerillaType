@@ -60,6 +60,10 @@
   "accounts",
   "ask-the-guide"
  ],
+ "help": [
+  "ask-the-guide",
+  "talk-with-the-founder"
+ ],
  "moved": {
   "new-to-touch-typing": "where-to-start",
   "where-to-go-next": "quick-start",

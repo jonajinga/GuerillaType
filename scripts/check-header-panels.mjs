@@ -36,6 +36,9 @@ import { chromium } from "./lib/gate-browser.mjs";
 
 /* With accounts, Ask the guide stands between Search and your picture (release 380). */
 const ACCOUNTS = (await import(pathToFileURL(resolve("src/_data/site.js")).href)).default.accounts.enabled;
+/* And only while the guide is shown (src/_data/site.js, help; put away on
+   December 15, 2026): with it put away, the row must not have it. */
+const GUIDE = !!(await import(pathToFileURL(resolve("src/_data/site.js")).href)).default.help.on;
 
 const B = process.env.BASE_URL || "http://127.0.0.1:8765";
 let pass = 0, fail = 0;
@@ -64,7 +67,7 @@ const tools = await p.evaluate(() => ({
 }));
 /* Release 371 (plans/menu-overhaul.md, approved December 9, 2026):
    from 768 px Search has a button of its own before your picture. */
-chk(tools.shown.join() === (ACCOUNTS ? "header-search,header-guide,section-button-you" : "header-search,section-button-you"), `Search, ${ACCOUNTS ? "Ask the guide (release 380), " : ""}then your picture, and nothing else (release 371; your picture alone from release 200)`, tools.shown.join(" "));
+chk(tools.shown.join() === (GUIDE ? "header-search,header-guide,section-button-you" : "header-search,section-button-you"), `Search, ${GUIDE ? "Ask the guide (release 380), " : ""}then your picture, and nothing else (release 371; your picture alone from release 200)`, tools.shown.join(" "));
 /* Release 400: from 1024 px Search is a field, about 210 px wide, with its
    icon, the word Search and its key, /; its name is still Search. */
 chk(!!tools.search && tools.search.tag === "BUTTON" && tools.search.name === "Search" && tools.search.keys === "/" && tools.search.w >= 190 && tools.search.w <= 230 && tools.search.h >= 44 && tools.search.svgs === 1 && tools.search.label === "Search" && tools.search.key === "/" && tools.search.labelHidden && tools.search.keyHidden, "Search is a field about 210 px wide and a 44 px target, with its icon, the word Search and its key, /, named Search (release 400)", JSON.stringify(tools.search));
@@ -79,7 +82,7 @@ chk(!!tools.search && tools.search.tag === "BUTTON" && tools.search.name === "Se
   await p.focus("#header-search");
   await p.keyboard.press("Tab");
   const next = await p.evaluate(() => document.activeElement.id);
-  chk(next === (ACCOUNTS ? "help-fab-button" : "section-button-you"), `Tab goes from Search to ${ACCOUNTS ? "Ask the guide" : "your picture"}`, next);
+  chk(next === (GUIDE ? "help-fab-button" : "section-button-you"), `Tab goes from Search to ${GUIDE ? "Ask the guide" : "your picture"}`, next);
   if (ACCOUNTS) {
     await p.keyboard.press("Tab");
     const after = await p.evaluate(() => document.activeElement.id);

@@ -1,5 +1,5 @@
 import { FLAG_WPM, WORKS_LONG_CAP, WORKS_SHORT_CAP, SESSIONS_CAP, MISSED_WORDS_CAP } from "../assets/js/engine/limits.js";
-export default {
+const site = {
   title: "GuerillaType",
   shortTitle: "GuerillaType",
   /* The tagline (the owner's decision of 14 November 2026). The
@@ -72,8 +72,28 @@ export default {
     ? "Suggest an idea, report a problem, and vote on what I build next."
     : "Suggest an idea, report a problem, and see what I build next.",
   assemblyShort: process.env.GT_ACCOUNTS === "1" ? "Suggest and vote" : "Suggest and report",
+  /* Ask the guide and Talk with the founder (plans/live-help.md), the
+     header's question-mark button and its panel, in the build with
+     accounts only. Put away on December 15, 2026, at the owner's word:
+     "I need you to hide the chat with the founder and ask the guide
+     feature as soon as possible." With `shown` false, no page has the
+     button, its panel, its Settings row, its guide articles or a word
+     that sends anyone to them; all of it stays in the code, and setting
+     `shown` back to true brings it all back. `on` is what the pages
+     read: shown, and in the build with accounts. Gates read the same
+     from <meta name="gt-help"> (layouts/base.njk), or through
+     scripts/lib/help-switch.mjs. */
+  help: {
+    shown: false,
+  },
   accounts: {
     enabled: process.env.GT_ACCOUNTS === "1",
     api: (process.env.GT_API_ORIGIN || "https://api.guerillatype.com").replace(/\/$/, ""),
   },
 };
+
+/* What the pages read: Ask the guide is in this build when it is shown
+   and the build has accounts. */
+site.help.on = site.help.shown && site.accounts.enabled;
+
+export default site;

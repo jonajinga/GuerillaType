@@ -982,6 +982,9 @@ const LOOK = {
       sub: null,
       footnote: null,
       accountsOnly: true,
+      /* And only while the guide is shown (src/_data/site.js, help;
+         put away on December 15, 2026): scripts/lib/help-switch.mjs. */
+      help: true,
       controls: {
         "pref-helpButton": {
           label: "Ask the guide button",
@@ -989,6 +992,7 @@ const LOOK = {
           guide: "ask-the-guide",
           oldNames: [],
           accountsOnly: true,
+          help: true,
         },
       },
     },
@@ -2246,7 +2250,7 @@ const PRIVACY = {
            the Coach page, in the build with accounts. */
         "pref-askCoach": {
           label: "Ask the coach",
-          hint: "A field at the foot of the Coach page where you can ask about your own stats. Pressing Ask sends your question, the last few turns in that tab and a summary of your stats to the account service, which passes them to the model provider that answers Ask the guide. The summary is shown first, and no word of your texts is in it. Off, the field is gone and nothing is sent. On by default.",
+          hint: "A field at the foot of the Coach page where you can ask about your own stats. Pressing Ask sends your question, the last few turns in that tab and a summary of your stats to the account service, which passes them to the model provider that writes the answer. The summary is shown first, and no word of your texts is in it. Off, the field is gone and nothing is sent. On by default.",
           guide: "privacy-settings",
           oldNames: [],
           accountsOnly: true,

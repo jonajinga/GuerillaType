@@ -10,6 +10,11 @@
    had the same id (Privacy and Reading, each a chapter and a group in
    the chapter on settings), the old address leads to the chapter. */
 export const GUIDE_ALIASES = {
+  /* Ask the guide and Talk with the founder, while they are put away
+     (src/_data/site.js, help; December 15, 2026): the contact page's
+     article. Back, their own ids are on the page again and win. */
+  "ask-the-guide": "ask-a-question",
+  "talk-with-the-founder": "contact-and-suggestions",
   "words": "words-mode",
   "letters": "letters-mode",
   "reading": "the-reader",

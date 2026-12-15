@@ -35,6 +35,7 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { forThisBuild, headingsOf, slugify, accountsOn } from "../../scripts/lib/guide/heads.mjs";
+import { helpShows } from "../../scripts/lib/help-switch.mjs";
 import games from "./games.js";
 import MAP from "../../scripts/lib/guide/map/index.mjs";
 
@@ -150,7 +151,10 @@ const DESCRIPTION_MIN = 40;
 const DESCRIPTION_MAX = 155;
 const TITLE_MAX = 45;
 
-const shown = (x) => accounts || !x.accounts;
+/* An article marked `help` (Ask the guide, Talk with the founder) is in
+   the build only while the guide is shown (src/_data/site.js, help; put
+   away on December 15, 2026). */
+const shown = (x) => (accounts || !x.accounts) && helpShows(x, accounts);
 const topics = [];
 const articles = [];
 const idMap = {};

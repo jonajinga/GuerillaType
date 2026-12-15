@@ -31,6 +31,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { pageSource, pageFiles } from "./lib/page-source.mjs";
 import { settingsIndex, parse } from "./lib/command-index.mjs";
+import { helpInBuilt } from "./lib/help-switch.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = resolve(process.env.SITE || join(ROOT, "_site"));
@@ -145,13 +146,19 @@ if (!existsSync(built)) {
   }
   const accounts = here.has("account");
   console.log(`  (a build with accounts ${accounts ? "on" : "off"})`);
-  const due = ids.filter((id) => accounts || !controls[id].accountsOnly);
+  /* An entry marked `help` (Ask the guide's switch) is on the page only
+     while the guide is shown (src/_data/site.js, help), which the page
+     says with <meta name="gt-help">. */
+  const helpShown = helpInBuilt(readFileSync(built, "utf8"));
+  const due = ids.filter((id) => (accounts || !controls[id].accountsOnly) && (helpShown || !controls[id].help));
+  const hiddenHelp = helpShown ? [] : ids.filter((id) => controls[id].help && here.has(id));
+  chk(hiddenHelp.length === 0, "an entry marked help is not on the page while the guide is put away", few(hiddenHelp));
   const gone = due.filter((id) => !here.has(id));
   chk(gone.length === 0, `every entry's control is on the page (${due.length})`, few(gone));
   const early = accounts ? [] : ids.filter((id) => controls[id].accountsOnly && here.has(id));
   chk(early.length === 0, "an entry marked accountsOnly is on the page only with accounts on", few(early));
-  const cats = categories.filter((c) => accounts || !c.accountsOnly);
-  const lost = [...cats.map((c) => c.id), ...cats.flatMap((c) => c.groups.filter((g) => accounts || !g.accountsOnly).map((g) => g.id))].filter((id) => !here.has(id));
+  const cats = categories.filter((c) => (accounts || !c.accountsOnly) && (helpShown || !c.help));
+  const lost = [...cats.map((c) => c.id), ...cats.flatMap((c) => c.groups.filter((g) => (accounts || !g.accountsOnly) && (helpShown || !g.help)).map((g) => g.id))].filter((id) => !here.has(id));
   chk(lost.length === 0, "every category and group is on the page", few(lost));
 
   /* The page as the command line reads it: each setting's name and

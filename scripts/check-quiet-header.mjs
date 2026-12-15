@@ -135,6 +135,9 @@ for (const w of [320, 390]) {
     /* Release 400: on a phone in portrait the bar's You tab holds your
        picture; before a run the header holds Search (and Ask the guide
        after it) where your picture stood. */
+    /* While Ask the guide is put away (src/_data/site.js, help), the page has no button and no room is measured for it. */
+    const guideHere = await p.evaluate(() => ({ meta: !!document.querySelector('meta[name="gt-help"]'), button: !!document.getElementById("help-fab-button"), room: document.documentElement.hasAttribute("data-guide-room") }));
+    if (!guideHere.meta) chk(!guideHere.button && !guideHere.room, `H.1 ${w} px: with Ask the guide put away, no button and no room kept for it`, JSON.stringify(guideHere));
     const want = ["site-brand", "tt-mode-summary", "header-search", ...(row.guideRoom ? ["help-fab-button"] : [])];
     chk(JSON.stringify(row.shown) === JSON.stringify(want) && row.sw <= row.vw, `H.1 ${w} px: before a run the header holds the mark, the label, Search${row.guideRoom ? " and Ask the guide" : ""}, not your picture, and no Restart (release 400)`, row.shown.join(", "));
     if (url.includes("time")) {

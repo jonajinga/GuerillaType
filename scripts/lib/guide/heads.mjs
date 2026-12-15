@@ -5,8 +5,12 @@
 
    A heading only one build shows ({% if site.accounts.enabled %} ... {% else %}
    ... {% endif %}, or {% if not site.accounts.enabled %}) is taken in the
-   form this build shows. Every other tag is taken out, and other
+   form this build shows. So is one only the build with Ask the guide
+   shows ({% if site.help.on %}, or {% if not site.help.on %}; the
+   switch in src/_data/site.js). Every other tag is taken out, and other
    {% if %} blocks are kept whole. */
+
+import { helpOn } from "../help-switch.mjs";
 
 export const accountsOn = () => process.env.GT_ACCOUNTS === "1";
 
@@ -32,6 +36,8 @@ export function forThisBuild(md, accounts = accountsOn(), exact = false) {
       const c = rest.trim();
       if (/^site\.accounts\.enabled$/.test(c)) stack.push({ on: accounts });
       else if (/^not\s+site\.accounts\.enabled$/.test(c)) stack.push({ on: !accounts });
+      else if (/^site\.help\.on$/.test(c)) stack.push({ on: helpOn(accounts) });
+      else if (/^not\s+site\.help\.on$/.test(c)) stack.push({ on: !helpOn(accounts) });
       else stack.push(null);
     } else if (kw === "else") {
       const f = stack[stack.length - 1];

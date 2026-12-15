@@ -17,4 +17,4 @@ When something looks wrong, find what you see in the list below. Each fault has 
 
 ### When none of these is your problem
 
-{% if site.accounts.enabled %}Try [Ask the guide](/guide/ask-the-guide/): it answers from the guide's own pages.{% else %}Look in [Questions and answers](/guide/faq/), or [search the guide](/guide/).{% endif %} If the problem is still there, [report it](/contact/?about=problem) and say what you did, what happened, which page, and your browser and its version.
+{% if site.help.on %}Try [Ask the guide](/guide/ask-the-guide/): it answers from the guide's own pages.{% else %}Look in [Questions and answers](/guide/faq/), or [search the guide](/guide/).{% endif %} If the problem is still there, [report it](/contact/?about=problem) and say what you did, what happened, which page, and your browser and its version.

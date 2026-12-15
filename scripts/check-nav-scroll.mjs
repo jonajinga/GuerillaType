@@ -45,6 +45,10 @@ import { chromium } from "./lib/gate-browser.mjs";
 
 const site = (await import(pathToFileURL(resolve("src/_data/site.js")).href)).default;
 const ACCOUNTS = site.accounts.enabled;
+/* Ask the guide's button, while the guide is shown (src/_data/site.js,
+   help; put away on December 15, 2026): with it put away, the header's
+   tools are checked without it, so the button must be absent. */
+const GUIDE = !!(site.help && site.help.on);
 /* The header's sections: Practice, Library, Play and Learn without
    accounts; with them Practice, Compete, Library and Learn, since
    Compete stands where Play stood and holds the games (release 385,
@@ -211,7 +215,7 @@ for (const size of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
   const p = await ctx.newPage();
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   let r = await p.evaluate(HEADER_FIT);
-  chk(r.ids.join() === "site-brand,header-search" && r.nameWhole && r.guide === ACCOUNTS && !r.pic, `${label}: the header holds the mark and the name, and Search${ACCOUNTS ? " and Ask the guide" : ""}, not your picture (release 400)`, `${r.ids.join(" ")} name ${r.nameWhole} guide ${r.guide} pic ${r.pic}`);
+  chk(r.ids.join() === "site-brand,header-search" && r.nameWhole && r.guide === GUIDE && !r.pic, `${label}: the header holds the mark and the name, and Search${GUIDE ? " and Ask the guide" : ""}, not your picture (release 400)`, `${r.ids.join(" ")} name ${r.nameWhole} guide ${r.guide} pic ${r.pic}`);
   chk(!r.small.length && !r.outside.length && !r.overlaps.length && !r.scrollX, `${label}: each is at least 44 px, whole and clear of the others`, JSON.stringify({ small: r.small, outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX }));
   const wired = await p.evaluate(() => { const m = document.getElementById("section-button-you"); const s = document.getElementById("header-signin"); return { controls: m.getAttribute("aria-controls"), exp: m.getAttribute("aria-expanded"), name: m.getAttribute("aria-label"), popup: m.getAttribute("aria-haspopup"), signinInHeader: !!(s && s.closest(".site-header")), menu: !!document.getElementById("header-menu") }; });
   chk(wired.controls === "picture-menu" && wired.exp === "false" && wired.name === "You" && wired.popup === "dialog" && !wired.signinInHeader && !wired.menu, `${label}: your picture is the menu's button; there is no Menu button and no Sign in in the header`, JSON.stringify(wired));
@@ -222,7 +226,7 @@ for (const size of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
   await p.waitForTimeout(300);
   r = await p.evaluate(HEADER_FIT);
   const bar = await p.evaluate(() => { const s = document.getElementById("header-slot"), bar = s.querySelector(".test-bar"); if (!bar) return null; const W = document.documentElement.clientWidth; const bad = [...bar.querySelectorAll("button, a[href], select, input")].filter((e) => e.getClientRects().length > 0).map((e) => e.getBoundingClientRect()).filter((q) => q.left < -0.5 || q.right > W + 0.5).length; return { bad }; });
-  chk(r.ids.join() === "site-brand,header-search" && !r.nameShown && !!bar && r.guide === ACCOUNTS && !r.pic, `${label}, the test's page: the mark, the test's controls and Search${ACCOUNTS ? " and Ask the guide" : ""}, not your picture (release 400)`, `${r.ids.join(" ")} name ${r.nameShown} bar ${!!bar} guide ${r.guide} pic ${r.pic}`);
+  chk(r.ids.join() === "site-brand,header-search" && !r.nameShown && !!bar && r.guide === GUIDE && !r.pic, `${label}, the test's page: the mark, the test's controls and Search${GUIDE ? " and Ask the guide" : ""}, not your picture (release 400)`, `${r.ids.join(" ")} name ${r.nameShown} bar ${!!bar} guide ${r.guide} pic ${r.pic}`);
   chk(!r.small.length && !r.outside.length && !r.overlaps.length && !r.scrollX && bar && bar.bad === 0, `${label}, the test's page: nothing runs off the window, and the mark and Search are 44 px`, JSON.stringify({ small: r.small, outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX, bar }));
   /* During a run the bar is gone: your picture is back and Search is not shown. */
   await p.waitForFunction(() => window.__tt && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 15000 }).catch(() => {});

@@ -2,7 +2,7 @@
   "page": "/menu/compete/all/",
   "final": false,
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 132, "first": 26, "screens": 3.4, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 155, "first": 42, "screens": 1.7, "wrapped": 0, "counts": 0, "twice": 0 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 132, "first": 25, "screens": 3.4, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 155, "first": 41, "screens": 1.7, "wrapped": 0, "counts": 0, "twice": 0 }
   }
 }

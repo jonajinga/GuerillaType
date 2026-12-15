@@ -2,7 +2,7 @@
   "page": "/ranked/",
   "final": true,
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 329, "first": 12, "screens": 4.6, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 361, "first": 16, "screens": 2.5, "wrapped": 0, "counts": 0, "twice": 0 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 329, "first": 11, "screens": 4.6, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 361, "first": 15, "screens": 2.5, "wrapped": 0, "counts": 0, "twice": 0 }
   }
 }

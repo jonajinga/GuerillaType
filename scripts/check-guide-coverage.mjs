@@ -48,6 +48,7 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import { parse } from "./lib/command-index.mjs";
+import { helpOn } from "./lib/help-switch.mjs";
 
 /* The last release of the plan turns this to false: from then on a key no
    article claims fails the gate (plans/guide-wiki.md, 4.2). */
@@ -87,7 +88,9 @@ async function collect() {
        shown to the owner alone, and the desk stays off the public site
        and its guide (CLAUDE.md), so no article claims it. */
     if (OWNER_ONLY.has(id)) continue;
-    if (!only || ACCOUNTS) put(`setting:${id}`, "settings-copy.js");
+    /* Ask the guide's switch (marked help) only while the guide is shown (src/_data/site.js, help). */
+    const helpOnly = !!(cat.help || g.help || c.help);
+    if ((!only || ACCOUNTS) && (!helpOnly || helpOn(ACCOUNTS))) put(`setting:${id}`, "settings-copy.js");
   }
 
   const panel = (await mod("src/_data/modePanel.js")).default;

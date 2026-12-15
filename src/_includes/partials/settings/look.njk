@@ -73,8 +73,9 @@
   {{ row.endgroup("background-settings") }}
 
   {#- Ask the guide's button (plans/live-help.md, L1): in a build with the
-      account service only, which answers its questions. On. -#}
-  {%- if site.accounts.enabled %}
+      account service only, which answers its questions. On. Only while
+      the guide is shown (site.help.on; put away on December 15, 2026). -#}
+  {%- if site.help.on %}
   {{ row.group("help-button") }}
     {{ row.toggle("pref-helpButton", { checked: true }) }}
   {{ row.endgroup("help-button") }}

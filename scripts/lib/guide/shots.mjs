@@ -19,6 +19,7 @@
      seed    true opens the page as a person who has typed for a year
              (lib/heavy-profile.mjs), for a page that is empty until
              there are runs: Stats and Coach, on the About page */
+import { helpOn } from "../help-switch.mjs";
 export const SHOTS = [
   { name: "depot", url: "/you/shop/", sizes: ["phone", "computer"] },
   { name: "missions", url: "/you/missions/", sizes: ["phone", "computer"] },
@@ -76,7 +77,7 @@ export const SHOTS = [
   { name: "stats-first", url: "/stats/", sizes: ["phone", "computer"], frame: ".stats-first", steps: [["waitFor", ".stats-first .btn"], ["settle"]] },
   { name: "achievements", url: "/stats/#achievements", sizes: ["phone", "computer"], steps: [["waitFor", "#achievements-next li"], ["wait", 600]] },
   { name: "contact", url: "/contact/", sizes: ["phone", "computer"], frame: "#contact-form", steps: [["waitFor", ".contact__topics-head"], ["click", ".glist__group:first-child .contact__topics-head"], ["wait", 400], ["settle"]] },
-  { name: "help-panel", url: "/library/", sizes: ["phone", "computer"], frame: "#help-panel", builds: "on", steps: [["click", "#help-fab-button"], ["waitFor", "#help-panel[open]"], ["wait", 600], ["settle"]] },
+  { name: "help-panel", url: "/library/", sizes: ["phone", "computer"], frame: "#help-panel", builds: "on", help: true, steps: [["click", "#help-fab-button"], ["waitFor", "#help-panel[open]"], ["wait", 600], ["settle"]] },
   { name: "search-panel", url: "/", sizes: ["phone", "computer"], frame: "dialog.site-search", steps: [["click", "#header-search"], ["waitFor", "dialog.site-search[open] .site-search__input, dialog.site-search[open] input"], ["wait", 900], ["settle"]] },
   { name: "sign-in", url: "/you/account/", sizes: ["phone", "computer"], builds: "on" },
   { name: "join-class", url: "/classes/join/", sizes: ["phone", "computer"], builds: "on" },
@@ -89,4 +90,6 @@ export const SHOTS = [
   { name: "stats", url: "/stats/", sizes: ["phone", "computer"], seed: true, frame: ".stats-sum", steps: [["wait", 1200]] },
   { name: "coach", url: "/coach/", sizes: ["phone", "computer"], seed: true, steps: [["waitFor", ".coach-finding"], ["wait", 400]] },
 ];
-export const inBuild = (shot, build) => (shot.builds || "both") === "both" || shot.builds === build;
+/* A picture marked `help` (Ask the guide's panel) is taken only while the
+   guide is shown (src/_data/site.js, help; put away on December 15, 2026). */
+export const inBuild = (shot, build) => ((shot.builds || "both") === "both" || shot.builds === build) && (!shot.help || helpOn(build === "on"));

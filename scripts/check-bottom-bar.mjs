@@ -105,6 +105,10 @@ process.on("unhandledRejection", (e) => {
 
 const site = (await import(pathToFileURL(resolve("src/_data/site.js")).href)).default;
 const ACCOUNTS = site.accounts.enabled;
+/* Ask the guide's button, while the guide is shown (src/_data/site.js,
+   help; put away on December 15, 2026): with it put away, the header's
+   tools are checked without it, so the button must be absent. */
+const GUIDE = !!(site.help && site.help.on);
 const browser = await chromium.launch();
 const errors = [];
 const phoneCtx = (w = 390, h = 844, extra = {}) => browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, serviceWorkers: "block", ...extra });
@@ -169,17 +173,17 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
      accounts Ask the guide; your picture is not shown there (it is in
      the page, hidden) and is the bar's last tab, You. Menu, the gear and
      Sign in are still gone from the header (release 200). */
-  const pic = await p.evaluate((ACCOUNTS) => {
+  const pic = await p.evaluate((GUIDE) => {
     const b = document.getElementById("section-button-you");
     const r = b.getBoundingClientRect();
     const tools = [...b.closest(".site-header__tools").children].filter((c) => c.getClientRects().length > 0);
     const s = document.getElementById("header-search");
     const sr = s.getBoundingClientRect();
     /* With accounts, Ask the guide stands after Search (release 400). */
-    return { w: Math.round(sr.width), h: Math.round(sr.height), only: tools.map((c) => c.id).join() === (ACCOUNTS ? "header-search,header-guide" : "header-search"), name: s.getAttribute("aria-label"), tag: s.tagName, picShown: b.getClientRects().length > 0, picInPage: !!b,
+    return { w: Math.round(sr.width), h: Math.round(sr.height), only: tools.map((c) => c.id).join() === (GUIDE ? "header-search,header-guide" : "header-search"), name: s.getAttribute("aria-label"), tag: s.tagName, picShown: b.getClientRects().length > 0, picInPage: !!b,
       gone: ["header-menu", "header-you", "header-settings", "header-signin"].filter((id) => { const e = document.getElementById(id); return e && e.closest(".site-header"); }), wide: document.documentElement.scrollWidth > window.innerWidth };
-  }, ACCOUNTS);
-  chk(pic.w >= 44 && pic.h >= 44 && pic.only && pic.name === "Search" && pic.tag === "BUTTON" && !pic.picShown && pic.picInPage && pic.gone.length === 0 && !pic.wide, `${w}x${h}: the header's tools are Search, a 44 px button named Search${ACCOUNTS ? ", and Ask the guide" : ""}, your picture is not shown there (it is the You tab), and the page does not scroll sideways (release 400)`, JSON.stringify(pic));
+  }, GUIDE);
+  chk(pic.w >= 44 && pic.h >= 44 && pic.only && pic.name === "Search" && pic.tag === "BUTTON" && !pic.picShown && pic.picInPage && pic.gone.length === 0 && !pic.wide, `${w}x${h}: the header's tools are Search, a 44 px button named Search${GUIDE ? ", and Ask the guide" : ""}, your picture is not shown there (it is the You tab), and the page does not scroll sideways (release 400)`, JSON.stringify(pic));
   await ctx.close();
 }
 for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, false], [844, 390, true], [740, 360, true], [667, 375, true], [568, 320, true], [320, 256, true]]) {
@@ -190,14 +194,14 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
   chk(!st.shown, `${w}x${h}: no bar`);
   if (w < 768) {
     const tools = await p.evaluate(() => [...document.querySelectorAll(".site-header__tools > *")].filter((c) => c.getClientRects().length > 0).map((c) => c.id));
-    chk(tools.join() === (ACCOUNTS ? "header-guide,section-button-you" : "section-button-you"), `${w}x${h}: the header's tools are ${ACCOUNTS ? "Ask the guide, then your picture" : "your picture alone"}`, JSON.stringify(tools));
+    chk(tools.join() === (GUIDE ? "header-guide,section-button-you" : "section-button-you"), `${w}x${h}: the header's tools are ${GUIDE ? "Ask the guide, then your picture" : "your picture alone"}`, JSON.stringify(tools));
   } else {
     const sections = await p.evaluate(() => [...document.querySelectorAll("[data-section-button]")].filter((b) => b.offsetParent !== null).length);
     chk(sections === 4, `${w}x${h}: the header holds the four sections, ${ACCOUNTS ? "Compete among them and no Play (release 385)" : "Play among them"}`, sections);
     /* From 768 px Search has a button before your picture (release 371). */
     const shownTools = await p.evaluate(() => [...document.querySelectorAll(".site-header__tools > *")].filter((c) => c.getClientRects().length > 0).map((c) => c.id));
     /* With accounts, Ask the guide between them (release 380). */
-    chk(shownTools.join() === (ACCOUNTS ? "header-search,header-guide,section-button-you" : "header-search,section-button-you"), `${w}x${h}: the header's tools are Search, ${ACCOUNTS ? "Ask the guide, " : ""}then your picture`, JSON.stringify(shownTools));
+    chk(shownTools.join() === (GUIDE ? "header-search,header-guide,section-button-you" : "header-search,section-button-you"), `${w}x${h}: the header's tools are Search, ${GUIDE ? "Ask the guide, " : ""}then your picture`, JSON.stringify(shownTools));
     const fits = await p.evaluate(() => { const h = document.querySelector(".site-header__inner"), kids = [...h.querySelectorAll(".site-brand, .section-nav__button, .site-header__tools > *")].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect()); let over = 0; for (let i = 1; i < kids.length; i++) over = Math.max(over, kids[i - 1].right - kids[i].left); return { over: Math.round(over), wide: document.documentElement.scrollWidth - innerWidth }; });
     chk(fits.over <= 0 && fits.wide <= 0, `${w}x${h}: the mark, the sections, Search and your picture sit side by side with no overlap`, JSON.stringify(fits));
     const tools = await p.evaluate(() => ["section-button-you"].map((id) => {
@@ -211,7 +215,7 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
       return e && e.getClientRects().length > 0 ? { id, w: Math.round(r.width), h: Math.round(r.height), right: Math.round(document.documentElement.clientWidth - r.right), last, name: e.getAttribute("aria-label"), href: e.getAttribute("href"), icon: !!e.querySelector("svg.icon") } : { id, shown: false };
     }));
     const shown = await p.evaluate(() => [...document.querySelectorAll(".site-header__tools > *")].filter((c) => c.getClientRects().length > 0).length);
-    chk(tools.every((t) => t.w >= 44 && t.h >= 44 && t.icon) && tools[0].name === "You" && tools[0].last && shown === (ACCOUNTS ? 3 : 2),
+    chk(tools.every((t) => t.w >= 44 && t.h >= 44 && t.icon) && tools[0].name === "You" && tools[0].last && shown === (GUIDE ? 3 : 2),
       `${w}x${h}: your picture is a 44 px button at the top right, the last of the header's two tools, after Search (release 371; the only tool from release 200)`, JSON.stringify({ tools, shown }));
   }
   await ctx.close();

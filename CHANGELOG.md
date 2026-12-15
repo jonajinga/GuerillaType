@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 532: Ask the guide, put away for now (2026-12-15)
+
+The owner, December 15, 2026: "I need you to hide the chat with the founder and ask the guide feature as soon as possible." One switch, `help.shown` in src/_data/site.js, now false. No change to the account service.
+
+- The header's question-mark button, its panel (Ask the guide and the Founder tab), the first-paint script for it, and the Settings row Look → Ask the guide button are left out of every page. No script loads help/switch.js, presence.js or panel.js, since each waits for the button. The coach stands on its own and stays on.
+- The two guide articles, Ask the guide and Talk with the founder, are not built; the sentences that sent people to them (Contact and suggestions, Troubleshooting, Look settings, Privacy in the guide, and the privacy page's two sections, its opening list and Your data, your call) sit inside `{% if site.help.on %}`, and the coach's privacy line no longer names the guide. Their ids keep aliases for check-anchors.
+- Pages and gates read the switch as `site.help.on` (shown, with accounts), from `<meta name="gt-help">`, or through scripts/lib/help-switch.mjs; scripts/lib/guide/heads.mjs reads `{% if site.help.on %}` as it reads the accounts condition. The gates that test the button now check, with the guide put away, that the button and panel are absent, and skip only the steps that open the panel. Calm drops the help panel's page from its list while the guide is put away.
+- Setting `help.shown` back to true brings all of it back.
+
 ## Release 530: The guide's pages on your data and help (2026-12-15)
 
 The tenth release of the guide as a wiki (plans/guide-wiki.md, W10), and the last of its topics. The release number is a placeholder (order 558); the coordinating session renumbers at ship. No change to the account service.

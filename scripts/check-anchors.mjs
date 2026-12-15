@@ -58,7 +58,8 @@
      E. The guide's article addresses (release 416 made them live; they are a
         promise like a heading id). scripts/lib/anchors/guide-articles.json
         lists every slug ("slugs"), the ones only the build with accounts has
-        ("accountsOn"), and "moved": { "<old slug>": "<new slug>" } for an
+        ("accountsOn"), the ones only the build with Ask the guide has ("help";
+        src/_data/site.js, help), and "moved": { "<old slug>": "<new slug>" } for an
         article that was split or renamed. Every kept slug is an article of
         this build, or a key of "moved" whose chain of moves (a loop fails)
         ends at an article of this build, and src/_redirects sends both
@@ -86,6 +87,7 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { parse } from "./lib/command-index.mjs";
+import { helpInBuilt } from "./lib/help-switch.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const LISTS = join(ROOT, "scripts", "lib", "anchors");
@@ -322,6 +324,9 @@ console.log("\nE. every article address kept is an article, or moved on with a r
   const listFile = join(SITE, "data", "guide", "articles.json");
   const here = new Set((existsSync(listFile) ? JSON.parse(readFileSync(listFile, "utf8")) : []).map((a) => a.url.split("/")[2]));
   const accountsBuild = work.some((w) => w.built.accounts);
+  /* Ask the guide is in the build when its pages carry <meta name="gt-help">
+     (src/_data/site.js, help); "help" lists the articles that are only there. */
+  const helpBuild = existsSync(join(SITE, "index.html")) && helpInBuilt(readFileSync(join(SITE, "index.html"), "utf8"));
   chk(kept.slugs.length >= 48 && here.size >= 40, `the list of article addresses is read (${kept.slugs.length} kept, ${here.size} in this build)`);
   const redirects = readFileSync(join(ROOT, "src", "_redirects"), "utf8").split("\n").map((l) => l.trim().split(/\s+/)).filter((p) => p.length >= 2 && !p[0].startsWith("#"));
   const sends = (from, to) => redirects.some((p) => p[0] === from && p[1] === to);
@@ -329,6 +334,8 @@ console.log("\nE. every article address kept is an article, or moved on with a r
   const bad = [];
   for (const slug of kept.slugs) {
     if (!accountsBuild && kept.accountsOn.includes(slug)) continue;
+    /* Ask the guide's articles, while it is put away (src/_data/site.js, help). */
+    if (!helpBuild && (kept.help || []).includes(slug)) continue;
     if (here.has(slug)) continue;
     if (!Object.hasOwn(kept.moved, slug)) { bad.push(`${slug} is no article, and is not in "moved"`); continue; }
     const end = endOf(slug);

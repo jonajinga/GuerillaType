@@ -174,8 +174,10 @@
           accounts: in the header's row since December 10, 2026, where it
           covers nothing; floating at the bottom right, it sat over words
           and controls as a page scrolled. The row holds Search, the guide
-          and You, in that order, at every width that shows each. -#}
-      {% if site.accounts.enabled %}{% include "partials/help/button.njk" %}{% endif %}
+          and You, in that order, at every width that shows each. Only
+          while it is shown (site.help.on; the owner put it away on
+          December 15, 2026). -#}
+      {% if site.help.on %}{% include "partials/help/button.njk" %}{% endif %}
       <button type="button" class="header-button header-pic" id="section-button-you" aria-label="You" data-tip="You"
               aria-haspopup="dialog" aria-expanded="false" aria-controls="picture-menu" data-you-button data-picture-open
               {% if here == "you" %}aria-current="true"{% endif %}>

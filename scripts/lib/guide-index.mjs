@@ -24,6 +24,7 @@
    weight, ...], to keep the file small. */
 import { parse } from "./command-index.mjs";
 import { termsOf, slugify, termFile, TERM_FILES } from "../../src/assets/js/help/terms.js";
+import { helpShows } from "./help-switch.mjs";
 
 const SKIP_TAGS = new Set(["script", "style", "noscript", "template", "svg", "button", "nav", "form", "select", "input", "textarea", "dialog", "aside", "figure", "img", "video", "audio", "iframe", "kbd-hint"]);
 const BLOCK = new Set(["p", "li", "dt", "dd", "td", "th", "tr", "blockquote", "pre", "h1", "h2", "h3", "h4", "h5", "h6", "div", "section", "details", "summary", "ul", "ol", "dl", "table", "br", "hr"]);
@@ -166,10 +167,13 @@ export function settingsPassages(copy, accounts, keywords = {}) {
   const out = [];
   for (const cat of copy.categories) {
     if (cat.accountsOnly && !accounts) continue;
+    if (!helpShows(cat, accounts)) continue;   // Ask the guide's own switch, while it is put away (src/_data/site.js, help)
     for (const g of cat.groups || []) {
       if (g.accountsOnly && !accounts) continue;
+      if (!helpShows(g, accounts)) continue;
       for (const [id, c] of Object.entries(g.controls || {})) {
         if (c.accountsOnly && !accounts) continue;
+        if (!helpShows(c, accounts)) continue;
         if (!c.label || !c.hint) continue;
         const plain = (s) => clean(String(s).replace(/<[^>]+>/g, "").replace(/\{[a-z]+\}/g, "many"));
         const choices = (c.choices || []).filter((o) => accounts || !o.accountsOnly).map((o) => plain(o.label)).filter(Boolean);

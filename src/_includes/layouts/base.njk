@@ -8,6 +8,8 @@
 {# Only in builds with accounts switched on (src/_data/site.js). Its
    presence is what makes main.js load the account code at all. #}
 {% if site.accounts.enabled %}<meta name="gt-api" content="{{ site.accounts.api }}">{% endif %}
+{#- Ask the guide is in this build (site.help.on; put away on December 15, 2026): gates read it here. -#}
+{% if site.help.on %}<meta name="gt-help" content="on">{% endif %}
 <meta name="color-scheme" content="dark light">
 {#- The head's title and description: a page's own line in pageMeta.json
     first, then a template's metaTitle and metaDescription (lib/page-meta.js),
@@ -416,8 +418,10 @@ addEventListener("pageswap",function(e){var t=e.viewTransition;if(!t)return;q(t)
     paint: off when Settings turned it off (gt:help, kept by
     help/switch.js). It stays while the guide cannot answer, since the
     Founder tab and the contact form still work (owner, December 10,
-    2026); the mark an older release kept for that is cleared. -#}
-{%- if site.accounts.enabled %}<script>try{var r=document.documentElement;if(localStorage.getItem("gt:help")==="off")r.setAttribute("data-help","off");sessionStorage.removeItem("gt:help:ready")}catch(e){}</script>{% endif %}
+    2026); the mark an older release kept for that is cleared. Only
+    while the guide is shown (site.help.on; put away on December 15,
+    2026). -#}
+{%- if site.help.on %}<script>try{var r=document.documentElement;if(localStorage.getItem("gt:help")==="off")r.setAttribute("data-help","off");sessionStorage.removeItem("gt:help:ready")}catch(e){}</script>{% endif %}
 {%- if site.accounts.enabled %}<script>try{var s=JSON.parse(localStorage.getItem("tt:session.v1")||"null");if(s&&s.user&&!(s.expiresAt&&Date.parse(s.expiresAt)<=Date.now())){document.documentElement.setAttribute("data-signed-in","");var g=JSON.parse(localStorage.getItem("gt:in-group")||"null");if(g&&g.uid===s.user.id&&g.n>0)document.documentElement.setAttribute("data-in-group","")}}catch(e){}</script>{% endif %}
 {#- The header and the bottom bar paint whole or not at all (release
     435; audit of December 11, 2026, F6). On a slow connection the

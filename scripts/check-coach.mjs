@@ -1958,15 +1958,21 @@ else {
         return { has: !!h, text, gtext };
       });
       const T = out.text.replace(/[\u2018\u2019]/g, "'");
-      chk(out.has && /only when you press Ask/.test(T) && /Anthropic, the model provider that answers Ask the guide/.test(T) && /anthropic\.com\/legal\/privacy/.test(await page.content()) && !/OpenAI|Google|Gemini|Claude|Haiku/.test(T), "O. the privacy page's Coach part says what is sent, to the same model provider as Ask the guide, and names no other", T.slice(0, 120));
+      /* "that answers Ask the guide" only while the guide is shown (src/_data/site.js, help). */
+      const guideOn = await page.evaluate(() => !!document.querySelector('meta[name="gt-help"]'));
+      chk(out.has && /only when you press Ask/.test(T) && (guideOn ? /Anthropic, the model provider that answers Ask the guide/ : /Anthropic, the model provider\. /).test(T) && /anthropic\.com\/legal\/privacy/.test(await page.content()) && !/OpenAI|Google|Gemini|Claude|Haiku/.test(T), "O. the privacy page's Coach part says what is sent, to the same model provider as Ask the guide, and names no other", T.slice(0, 120));
       chk(/20 questions a day/.test(T) && /8 when you are signed out/.test(T) && /deletes each day's count after two days/.test(T) && /Nothing about your questions, the answers or the summary is kept/.test(T) && /sessionStorage/.test(T) && /Settings → Profile and data → Privacy → Ask the coach/.test(T), "O. it gives the limits, what is kept, the tab's storage and how to turn it off");
       chk(/is sent only when you press Ask, with the summary of your stats\. The line under the field says so, and its information button shows exactly what goes/.test(T) && !/Ask with my summary|a window shows|agreed to send|you agreed/.test(await page.evaluate(() => document.body.textContent.replace(/\s+/g, " "))), "O. the privacy page says a question is sent when you press Ask, that the line and its information button show what goes, and no longer speaks of a window or an agreement");
             chk(/never holds the text of a run/.test(T) && /under 2 KB/.test(T) && /this week's plan/.test(T), "O. it lists what the summary holds and what it never holds");
       chk(await page.evaluate(() => /Ask the coach: Settings → Profile and data → Privacy → Ask the coach/.test(document.body.textContent.replace(/\s+/g, " ")) || /Ask the coach:\s*Settings/.test(document.body.textContent)), "O. Your data, your call names the switch");
       await ctx.close();
     }
-    /* Ask the guide hands over */
-    {
+    /* Ask the guide hands over, while the guide is shown (src/_data/site.js,
+       help; put away on December 15, 2026). Put away, there is no button
+       to press, and the coach stands on its own. */
+    const guideShown = await (async () => { const { ctx, page } = await open({ width: 390, height: 844 }, true); await page.goto(BASE + "/settings/", { waitUntil: "load" }); const v = await page.evaluate(() => ({ meta: !!document.querySelector('meta[name="gt-help"]'), button: !!document.getElementById("help-fab-button"), panel: !!document.getElementById("help-panel") })); await ctx.close(); return v; })();
+    if (!guideShown.meta) chk(!guideShown.button && !guideShown.panel, "O. with Ask the guide put away, no page has its button or panel; the hand-over is not tried", JSON.stringify(guideShown));
+    else {
       const { ctx, page } = await open({ width: 390, height: 844 }, true);
       await ctx.route(`${API}/**`, async (r) => {
         const u = new URL(r.request().url());

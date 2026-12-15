@@ -37,7 +37,7 @@ If the message does not go, the page says so and keeps what you wrote. Check you
 
 ### Ask a question
 
-Choose **Ask a question**, and the guide's sections most like your words are offered as you type, so the answer may already be here. Nothing you type is sent until you press **Send**.{% if site.accounts.enabled %} The [Ask the guide](/guide/ask-the-guide/) button in the header answers questions in a few sentences.{% endif %}
+Choose **Ask a question**, and the guide's sections most like your words are offered as you type, so the answer may already be here. Nothing you type is sent until you press **Send**.{% if site.help.on %} The [Ask the guide](/guide/ask-the-guide/) button in the header answers questions in a few sentences.{% endif %}
 
 ### Suggest something to type
 

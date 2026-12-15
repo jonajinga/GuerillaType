@@ -139,7 +139,7 @@ export default {
         also: ["the-feedback-board", "contact-and-suggestions"],
         open: [{ label: "Open What's new", href: "/changelog/" }, { label: "Open the roadmap", href: "/roadmap/" }] },
       {
-        slug: "ask-the-guide", title: "Ask the guide", accounts: true,
+        slug: "ask-the-guide", title: "Ask the guide", accounts: true, help: true,   // help: only while the guide is shown (scripts/lib/help-switch.mjs)
         summary: "What the help box answers, where its answers come from, how long they are, what it does with a question it cannot answer, and how to turn it off.",
         asks: ["ask a question", "help button", "question mark in the header", "ask the guide", "how long is an answer", "why did the guide not answer", "daily limit on questions", "turn off the help button", "speak a question"],
         covers: ["setting:pref-helpButton"],
@@ -147,7 +147,7 @@ export default {
         open: [{ label: "Open the guide", href: "/guide/" }],
       },
       {
-        slug: "talk-with-the-founder", title: "Talk with the founder", accounts: true,
+        slug: "talk-with-the-founder", title: "Talk with the founder", accounts: true, help: true,
         summary: "How to chat with the founder while the founder is online, what happens when the founder is away, and how long a conversation is kept.",
         asks: ["chat with the founder", "live chat", "is the founder online", "founder tab", "delete a conversation", "green dot", "ask the founder"],
         also: ["ask-the-guide", "contact-and-suggestions", "messages", "privacy"],

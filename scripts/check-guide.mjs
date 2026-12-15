@@ -68,6 +68,7 @@
      build without accounts says nothing of it. */
 import { existsSync, readFileSync, statSync, readdirSync } from "node:fs";
 import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
+import { helpInBuilt } from "./lib/help-switch.mjs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { fold, slugify, rank, termsOf, ALLOWED_PAGES, TERM_FILES } from "../src/assets/js/help/terms.js";
@@ -121,6 +122,12 @@ if (!existsSync(home)) {
   process.exit(fail ? 1 : 0);
 }
 const accounts = /<meta\b[^>]*name=["']?gt-api/.test(readFileSync(home, "utf8"));
+/* Whether the guide is shown in this build (src/_data/site.js, help;
+   the owner put it away on December 15, 2026): the build says so in
+   <meta name="gt-help">. With accounts on and the guide put away, the
+   index is still written, and the browser half checks what it checks
+   with accounts off: no button, no panel, no row, no sentence. */
+const helpShown = helpInBuilt(readFileSync(home, "utf8"));
 const INDEX = join(SITE, "data", "guide", "index.json");
 console.log(`\n## The index (accounts ${accounts ? "on" : "off"})`);
 let index = null;
@@ -235,11 +242,14 @@ if (!accounts) {
       ["What is the Morse mode?", /morse/],
     ];
     const missed = [];
-    for (const [q, want] of QUESTIONS) {
+    /* A question only Ask the guide's own articles answer is left out
+       while they are put away (src/_data/site.js, help). */
+    const helpOnly = (want) => /^(ask-the-guide|talk-with-the-founder)$/.test(want.source);
+    for (const [q, want] of QUESTIONS.filter(([, w]) => helpShown || !helpOnly(w))) {
       const top = rank(index, q, 3).map((h) => index.passages[h.i].url);
       if (!top.some((u) => want.test(u))) missed.push(`${q} -> ${top.join(" ")}`);
     }
-    chk(missed.length === 0, `${QUESTIONS.length} fixed questions each find their page in the top three`, missed.join("\n        "));
+    chk(missed.length === 0, `${QUESTIONS.filter(([, w]) => helpShown || !helpOnly(w)).length} fixed questions each find their page in the top three`, missed.join("\n        "));
     chk(rank(index, "Quantum chromodynamics of zebras", 1).length === 0, "a question about nothing on the site finds nothing");
 
     /* What the index reads of an article (plans/guide-wiki.md, 4.1). */
@@ -308,8 +318,8 @@ const watch = (p) => {
 };
 const PAGES = ["/guide/", "/settings/", "/library/", "/stats/", "/contact/", "/privacy/"];
 
-if (!accounts) {
-  console.log("\n## Accounts off: none of it");
+if (!accounts || !helpShown) {
+  console.log(`\n## ${accounts ? "Accounts on, the guide put away" : "Accounts off"}: none of it`);
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
   const p = await ctx.newPage();
   watch(p);
@@ -319,15 +329,17 @@ if (!accounts) {
   }
   await p.goto(B + "/settings/", { waitUntil: "load" });
   chk(await p.evaluate(() => !document.getElementById("pref-helpButton")), "Settings has no Ask the guide button row");
-  for (const path of ["/guide/", GUIDE_ALL, "/privacy/", "/settings/", "/changelog/"]) {
+  /* What's new keeps its history of the guide in the build with accounts. */
+  for (const path of ["/guide/", GUIDE_ALL, "/privacy/", "/settings/", ...(accounts ? ["/guide/contact-and-suggestions/", "/guide/troubleshooting/", "/guide/look-settings/"] : ["/changelog/"])]) {
     await p.goto(B + path, { waitUntil: "load" });
     chk(await p.evaluate(() => !/ask the guide|talk with the founder|founder tab/i.test(document.body.textContent)), `${path} says nothing about the guide or the chat`);
   }
-  chk((await p.request.get(B + "/data/guide/index.json")).status() === 404 && (await p.request.get(B + "/data/guide/text-0.json")).status() === 404, "and no index or file of texts is served");
+  if (!accounts) chk((await p.request.get(B + "/data/guide/index.json")).status() === 404 && (await p.request.get(B + "/data/guide/text-0.json")).status() === 404, "and no index or file of texts is served");
+  else for (const slug of ["ask-the-guide", "talk-with-the-founder"]) chk((await p.request.get(B + `/guide/${slug}/`)).status() === 404, `and no article /guide/${slug}/ is built`);
   await ctx.close();
   chk(!errors.length, "no page errors", errors.join(" | "));
   await browser.close();
-  console.log(`\n${pass} passed, ${fail} failed   (accounts OFF build)`);
+  console.log(`\n${pass} passed, ${fail} failed   (accounts ${accounts ? "ON build, the guide put away" : "OFF build"})`);
   process.exit(fail ? 1 : 0);
 }
 

@@ -21,6 +21,8 @@
  * A new kind of page gets a line here, and `CALM_WRITE=1 npm run calm`
  * in each build writes its ceilings. */
 
+import { HELP_SHOWN } from "../help-switch.mjs";
+
 export const BOTH = ["off", "on"];
 export const ON = ["on"];
 
@@ -441,9 +443,11 @@ export const STATES = [
       390: { depth: 1, steps: [{ key: "Control+KeyK", opens: "#site-search[open]" }] },
       1440: { depth: 1, steps: [{ key: "Control+KeyK", opens: "#site-search[open]" }] },
     } },
-  /* Ask the guide's panel (plans/live-help.md, L1), from the button at
-     the bottom right of every page, in the build with accounts only. */
-  { slug: "open-help-panel", name: "Ask the guide's panel", url: "/privacy/", builds: ON, scope: "#help-panel",
+  /* Ask the guide's panel (plans/live-help.md, L1), from the button in
+     the header, in the build with accounts only, and only while the
+     guide is shown (src/_data/site.js, help; put away on December 15,
+     2026): until then the page is in neither build's list. */
+  { slug: "open-help-panel", name: "Ask the guide's panel", url: "/privacy/", builds: HELP_SHOWN ? ON : [], scope: "#help-panel",
     at: {
       390: { depth: 1, steps: [{ press: "#help-fab-button", opens: "#help-panel[open]" }] },
       1440: { depth: 1, steps: [{ press: "#help-fab-button", opens: "#help-panel[open]" }] },

@@ -164,7 +164,9 @@ export function applyPreference(key, prefs) {
   } else if (/^background/.test(key) && window.applyBackground) {
     return window.applyBackground(p);
   } else if (key === "helpButton") {
-    /* Ask the guide's button (help/switch.js): shown or hidden at once. */
+    /* Ask the guide's button (help/switch.js): shown or hidden at once,
+       on a page that has it (src/_data/site.js, help). */
+    if (!document.getElementById("help-fab-button")) return;
     return import("../help/switch.js").then((m) => m.syncHelpSwitch(p)).catch(() => {});
   } else if (key === "soundMuted") {
     /* Mute all sounds (util/sound-switch.js): the key sounds and the

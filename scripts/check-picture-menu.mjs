@@ -65,6 +65,10 @@ if (!B) { console.log("0 passed, 0 failed   (needs BASE_URL)"); process.exit(0);
 const nav = (await import(pathToFileURL(resolve("src/_data/navigation.js")).href)).default;
 const site = (await import(pathToFileURL(resolve("src/_data/site.js")).href)).default;
 const ACCOUNTS = !!site.accounts.enabled;
+/* Ask the guide's button, while the guide is shown (src/_data/site.js,
+   help; put away on December 15, 2026): with it put away, the header's
+   tools are checked without it, so the button must be absent. */
+const GUIDE = !!(site.help && site.help.on);
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => {
@@ -112,7 +116,7 @@ console.log(`\n## A. The header${ACCOUNTS ? " (accounts on)" : ""}`);
       phone: !!document.getElementById("phone-menu"),
     };
   });
-  chk(a.tools.join() === (ACCOUNTS ? "header-search,header-guide,section-button-you" : "header-search,section-button-you"), "from 768 px the header's tools are Search, (with accounts Ask the guide,) then your picture (release 371)", a.tools.join(" "));
+  chk(a.tools.join() === (GUIDE ? "header-search,header-guide,section-button-you" : "header-search,section-button-you"), "from 768 px the header's tools are Search, (with accounts Ask the guide,) then your picture (release 371)", a.tools.join(" "));
   chk(a.popup === "dialog" && a.exp === "false" && a.controls === "picture-menu" && a.name === "You", "it is a menu button named You, collapsed, that controls the menu", JSON.stringify(a));
   chk(a.gone.length === 0 && !a.phone, "no Search, Settings gear, Menu button, phone menu or old You panel", a.gone.join(" "));
   await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
@@ -135,7 +139,7 @@ console.log(`\n## A. The header${ACCOUNTS ? " (accounts on)" : ""}`);
       search: (() => { const s = document.getElementById("header-search"); const r = s.getBoundingClientRect(); return { name: s.getAttribute("aria-label"), w: Math.round(r.width), h: Math.round(r.height) }; })(),
     };
   });
-  chk(ph.tools.join() === (ACCOUNTS ? "header-search,header-guide" : "header-search"), "on a phone in portrait the header's tools are Search (and Ask the guide with accounts), and not your picture (release 400)", ph.tools.join(" "));
+  chk(ph.tools.join() === (GUIDE ? "header-search,header-guide" : "header-search"), "on a phone in portrait the header's tools are Search (and Ask the guide with accounts), and not your picture (release 400)", ph.tools.join(" "));
   chk(ph.inPage && !ph.shown && ph.search.name === "Search" && ph.search.w === 44 && ph.search.h >= 44, "your picture is in the page but not shown, and Search is a 44 px icon button named Search (release 400)", JSON.stringify(ph));
   chk(ph.tabs === "5" && ph.n === 5 && ph.you && ph.you.tag === "BUTTON" && ph.you.label === "You" && ph.you.popup === "dialog" && ph.you.controls === "picture-menu" && ph.you.exp === "false" && ph.you.h >= 56, "the bar has five tabs, the fifth a button named You that controls the menu, collapsed, 56 px tall (release 400)", JSON.stringify(ph));
   await pc.close();

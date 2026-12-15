@@ -262,6 +262,8 @@
     "why-no-leaderboards"
   ],
   "aliases": {
+    "ask-the-guide": "ask-a-question",
+    "talk-with-the-founder": "contact-and-suggestions",
     "words": "words-mode",
     "letters": "letters-mode",
     "reading": "the-reader",

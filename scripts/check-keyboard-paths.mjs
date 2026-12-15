@@ -72,6 +72,10 @@ import { seedTexts, openText } from "./lib/texts-pages.mjs";
 
 const site = (await import(pathToFileURL(resolve("src/_data/site.js")).href)).default;
 const ACCOUNTS = site.accounts.enabled;
+/* Ask the guide's button, while the guide is shown (src/_data/site.js,
+   help; put away on December 15, 2026): with it put away, the header's
+   tools are checked without it, so the button must be absent. */
+const GUIDE = !!(site.help && site.help.on);
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 /* Wait for the state a check is about to read, in place of a fixed
@@ -395,14 +399,14 @@ console.log("\nK. the header's sections are disclosures");
   /* From 768 px Search has a button of its own before your picture
      (release 371). */
   /* With accounts, Ask the guide between them (release 380). */
-  const ORDER = [...SECTIONS, "header-search", ...(ACCOUNTS ? ["help-fab-button"] : []), "section-button-you"];
+  const ORDER = [...SECTIONS, "header-search", ...(GUIDE ? ["help-fab-button"] : []), "section-button-you"];
   for (let i = 0; i < ORDER.length + 3; i++) {
     await p.keyboard.press("Tab");
     stops.push(await p.evaluate(() => { const a = document.activeElement; return a.id || a.className.split(" ")[0] || a.tagName; }));
   }
   const header = await p.evaluate(() => !!document.activeElement.closest(".site-header, .skip-link"));
   chk(stops.slice(2, ORDER.length + 2).join() === ORDER.join() && !header,
-    `${ORDER.length + 2} Tab stops before the page: skip link, logo, Practice, ${ACCOUNTS ? "Compete, Library" : "Library, Play"}, Learn, Search, ${ACCOUNTS ? "Ask the guide, " : ""}your picture`, stops.join(" > "));
+    `${ORDER.length + 2} Tab stops before the page: skip link, logo, Practice, ${ACCOUNTS ? "Compete, Library" : "Library, Play"}, Learn, Search, ${GUIDE ? "Ask the guide, " : ""}your picture`, stops.join(" > "));
   /* With a mouse, resting on a section's name opens its panel, as
      Apple's do (the owner, 22 November 2026); moving off it closes
      it. The keys below work as before. */

@@ -18,6 +18,7 @@
 import { categories, groups, controls, renames, labelOf, choiceOf, titleOf, fill } from "../assets/js/util/settings-copy.js";
 import site from "./site.js";
 import settingsGroups from "./settingsGroups.js";
+import { helpShows } from "../../scripts/lib/help-switch.mjs";
 
 const accounts = site.accounts.enabled;
 
@@ -141,7 +142,7 @@ function about(pageId) {
   const page = settingsGroups.groups.find((g) => g.id === pageId);
   if (!page) throw new Error(`settingsCopy: no group of Settings "${pageId}"`);
   const cats = page.parts.map((id) => categories.find((c) => c.id === id)).filter((c) => c && (accounts || !c.accountsOnly));
-  const list = cats.flatMap((c, ci) => (c.groups || []).filter((g) => accounts || !g.accountsOnly).map((g, gi) => ({ c, g, lead: g.lead || (gi === 0 && ci > 0 ? c.title : g.title) })));
+  const list = cats.flatMap((c, ci) => (c.groups || []).filter((g) => (accounts || !g.accountsOnly) && helpShows(g, accounts)).map((g, gi) => ({ c, g, lead: g.lead || (gi === 0 && ci > 0 ? c.title : g.title) })));
   const main = (list.find(({ g }) => guide(g.id) !== "settings") || list[0]).g;
   const top = guide(main.id);
   const seen = new Set([top]);
