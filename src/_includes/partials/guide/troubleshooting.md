@@ -1,27 +1,20 @@
 ## Troubleshooting
 
-### The practice text is blurry
+When something looks wrong, find what you see in the list below. Each fault has its own short article with its cause and its cure.
 
-Click the text or press any key. The text does not have the keyboard, so its words are blurred until it does, and you can't learn them by heart before you start. To keep them sharp, turn off **Blur the text until it has focus** in Settings, under While you type, then Around the text.
+### What you see, and where to read
 
-### Why is paste blocked?
+| You see | Read |
+|---|---|
+| The words of the practice text look hazy | [The practice text is blurry](/guide/the-practice-text-is-blurry/) |
+| "You can't paste into a test" | [Paste is blocked](/guide/why-is-paste-blocked/) |
+| A run marked flagged, or a warning sign in your history | [A run was flagged](/guide/a-run-was-flagged/) |
+| The heatmap or the on-screen keyboard lights the wrong keys | [The heatmap shows the wrong keys](/guide/the-heatmap-shows-the-wrong-keys/) |
+| Runs, settings or a profile are missing | [My data disappeared](/guide/my-data-disappeared/) |
+| "Your saved profiles could not be read" | [Your saved profiles could not be read](/guide/your-saved-profiles-could-not-be-read/) |
+| "This browser has no room left for GuerillaType's data" | [No room left in this browser](/guide/no-room-left-in-this-browser/) |
+| A blank page, an old page, or "You're offline" | [The site will not load](/guide/the-site-will-not-load/) |
 
-Pasting would let you "type" thousands of words instantly and skew your stats, and the keys you actually press are what builds the adaptive model. So the typing test refuses a paste. To type a text of your own, paste it on the [Add a text](/texts/add/) page instead.
+### When none of these is your problem
 
-### My run was flagged as "suspect"
-
-Runs over {{ site.flagWpm }} wpm are flagged. They stay in your history, marked, and count toward no best, total, streak, or achievement. If you are genuinely that fast, [tell me](/contact/).
-
-### The heatmap shows the wrong keys
-
-Set Settings → Keyboard → Keyboard layout to the layout your operating system uses: if your system is set to Dvorak, set the layout to Dvorak too. With emulation off, what you type is whatever your system produces, and the layout setting only decides where the heatmap and the on-screen keyboard draw each key.
-
-Or leave your system on QWERTY and switch on **Emulate this layout**: then the site types Dvorak, or any other layout in the list, from your physical keys, and the heatmap matches by construction.
-
-### My data disappeared
-
-Browser data clears can delete localStorage. Always Export JSON if you want a backup. Switching browsers also means a fresh start (bring your JSON across).
-
-### The site won't load
-
-Try a hard refresh (Ctrl+Shift+R). If that doesn't help, open dev tools, check for errors, and [file a bug](/contact/) with the error text and your browser version.
+{% if site.accounts.enabled %}Try [Ask the guide](/guide/ask-the-guide/): it answers from the guide's own pages.{% else %}Look in [Questions and answers](/guide/faq/), or [search the guide](/guide/).{% endif %} If the problem is still there, [report it](/contact/?about=problem) and say what you did, what happened, which page, and your browser and its version.

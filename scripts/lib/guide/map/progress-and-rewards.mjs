@@ -2,6 +2,11 @@
    edits only this file and the articles it names. An article is
    { slug, title, part?, accounts?, summary?, asks?, covers?, also?, open? }; the
    fields are read and checked by src/_data/guideWiki.js (see its top). */
+/* The Pay book and the Service book are rows of You's list only without
+   accounts (src/_data/navigation.js), so only that build has them as
+   pages for the coverage gate. */
+const ACCOUNTS = process.env.GT_ACCOUNTS === "1";
+
 export default {
   id: "progress-and-rewards",
   title: "Progress and rewards",
@@ -26,6 +31,7 @@ export default {
         open: [{ label: "Open the Service book", href: "/you/service/" }] },
       { slug: "the-service-book", title: "The Service book",
         summary: "The page that lists your service points week by week and run by run, with a chart of the last twelve weeks.",
+        covers: ACCOUNTS ? [] : ["page:/you/service/"],
         asks: ["service book", "see my service points", "service points by week", "export service points", "chart of my weeks"],
         also: ["service", "the-pay-book"],
         open: [{ label: "Open the Service book", href: "/you/service/" }] },
@@ -72,6 +78,7 @@ export default {
         open: [{ label: "Open the Shop", href: "/you/shop/" }, { label: "Open your missions", href: "/you/missions/" }] },
       { slug: "the-pay-book", title: "The Pay book",
         summary: "The page that lists every coin you earned and spent, by day, with your balance after each entry.",
+        covers: ACCOUNTS ? [] : ["page:/you/pay/"],
         asks: ["pay book", "list of my coins", "where did my coins go", "coin history", "export coins", "balance after"],
         also: ["guerillacoin", "selling-back", "the-service-book"],
         open: [{ label: "Open the Pay book", href: "/you/pay/" }] },
@@ -110,6 +117,7 @@ export default {
       { slug: "trading-post", title: "Trades", accounts: true,
         summary: "How to list an item, make and take offers, how a trade is made, and the limits that keep it fair.",
         asks: ["trade gear", "trades", "swap an item with someone", "list an item", "trade for coins", "when do traded coins arrive"],
+        covers: ["page:/you/trades/"],
         also: ["selling-back", "your-cache", "guerillacoin"],
         open: [{ label: "Open Trades", href: "/you/trades/" }] },
     ] },

@@ -750,7 +750,7 @@ const SURVIVE = [
   ["/privacy/", "Export: Settings → Export JSON gives you your full profile, with its highlights and notes."],
   [GUIDE_ALL, "Profiles, runs, daily activity, your texts"],
   [GUIDE_ALL, "Where your data is."],
-  [GUIDE_ALL, "Why is paste blocked?"],
+  [GUIDE_ALL, "Paste is blocked"],
   [GUIDE_ALL, "There is no sync between devices, by design.", "off"],
   [GUIDE_ALL, "Sign in on both devices, and your profiles are kept the same everywhere you sign in.", "on"],
   [GUIDE_ALL, "No cookies for tracking, sessions, or fingerprinting.", "off"],

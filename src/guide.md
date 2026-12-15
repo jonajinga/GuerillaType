@@ -374,14 +374,36 @@ crumbs:
 {% if site.accounts.enabled %}{% include "partials/guide/families.md" %}
 {% endif %}
 {% include "partials/guide/profiles.md" %}
+{% include "partials/guide/backups.md" %}
+{% include "partials/guide/what-a-profile-holds.md" %}
+{% include "partials/guide/delete-everything.md" %}
 {% include "partials/guide/privacy.md" %}
+{% include "partials/guide/kept-in-this-browser.md" %}
 {% include "partials/guide/mobile.md" %}
 {% include "partials/guide/offline-and-installing.md" %}
 {% include "partials/guide/fullscreen.md" %}
+{% include "partials/guide/reduced-motion.md" %}
+{% include "partials/guide/high-contrast.md" %}
 {% include "partials/guide/search.md" %}
+{% include "partials/guide/the-command-line.md" %}
 {% include "partials/guide/keyboard-shortcuts.md" %}
+{% guideRest %}
+{% include "partials/guide/reader-keys.md" %}
 {% include "partials/guide/contact-and-suggestions.md" %}
+{% include "partials/guide/the-feedback-board.md" %}
+{% include "partials/guide/whats-new.md" %}
 {% if site.accounts.enabled %}{% include "partials/guide/ask-the-guide.md" %}
 {% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/talk-with-the-founder.md" %}
+{% endif %}
+{% include "partials/guide/messages.md" %}
 {% include "partials/guide/troubleshooting.md" %}
 {% include "partials/guide/faq.md" %}
+{% include "partials/guide/the-practice-text-is-blurry.md" %}
+{% include "partials/guide/why-is-paste-blocked.md" %}
+{% include "partials/guide/a-run-was-flagged.md" %}
+{% include "partials/guide/the-heatmap-shows-the-wrong-keys.md" %}
+{% include "partials/guide/my-data-disappeared.md" %}
+{% include "partials/guide/the-site-will-not-load.md" %}
+{% include "partials/guide/no-room-left-in-this-browser.md" %}
+{% include "partials/guide/your-saved-profiles-could-not-be-read.md" %}

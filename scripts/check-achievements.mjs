@@ -194,7 +194,7 @@ console.log("\nD. a suspect run counts toward nothing");
   chk(FLAG_WPM === 285 && /if \(w > FLAG_WPM\) this\.suspect = true;/.test(eng), "a run is flagged over 285 wpm (engine/limits.js, FLAG_WPM; the owner raised it from 250 on November 22, 2026)", String(FLAG_WPM));
   /* Every sentence that names the limit takes it from FLAG_WPM; none of
      the site's own words still says 250. */
-  const stale = ["src/_includes/partials/guide/troubleshooting.md", "src/_includes/partials/guide/stats.md", "src/assets/js/lb/boards.js", "src/assets/js/stats/viz-trend.js", "src/assets/js/stats/history.js", "src/assets/js/pages/stats-boot.js", "src/assets/js/engine/verify.js"]
+  const stale = ["src/_includes/partials/guide/troubleshooting.md", "src/_includes/partials/guide/a-run-was-flagged.md", "src/_includes/partials/guide/stats.md", "src/assets/js/lb/boards.js", "src/assets/js/stats/viz-trend.js", "src/assets/js/stats/history.js", "src/assets/js/pages/stats-boot.js", "src/assets/js/engine/verify.js"]
     .filter((f) => /250 ?wpm|[(>]\s*250\b|maxWpm: 250/.test(readFileSync(resolve(ROOT, f), "utf8")));
   chk(stale.length === 0, "no sentence or check about the flag still says 250", stale.join(","));
 }

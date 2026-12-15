@@ -222,7 +222,7 @@ if (!accounts) {
       ["How do I use fullscreen?", /fullscreen/],
       ["What does the keyboard heatmap show?", /heatmap/],
       ["How do I switch to a dark theme?", /theme|look-settings/i],
-      ["What data stays on my device?", /privacy/],
+      ["What data stays on my device?", /privacy|kept-in-this-browser/],
       ["Are there cookies?", /privacy/],
       ["How do I read a book in the reader?", /the-reader|library|read-on-the-practice-page|reader|reading/i],
       ["How do I highlight a passage and write a note?", /highlights-and-notes/],

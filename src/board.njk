@@ -34,7 +34,7 @@
 <header class="page-title ap-title lc-head">
   <a class="page-title__back" href="/menu/you/">{% inlineSvg "chevron-left" %}<span>You</span></a>
   <h1 class="page-title__heading" id="board-title">Feedback</h1>
-  <div class="page-title__actions"><a class="info-btn" href="/guide/contact-and-suggestions/" aria-label="How the board works" aria-haspopup="dialog" data-opens="board-help">{% inlineSvg "info" %}</a></div>
+  <div class="page-title__actions"><a class="info-btn" href="/guide/the-feedback-board/" aria-label="How the board works" aria-haspopup="dialog" data-opens="board-help">{% inlineSvg "info" %}</a></div>
   <p class="page-title__lede" id="assembly-line"><a href="/contact/?about=idea">Suggest an idea</a>, <a href="/contact/?about=problem">report a problem</a>, and {% if site.accounts.enabled %}vote on{% else %}see{% endif %} <a href="/roadmap/">what I build next</a>.</p>
 </header>
 {% set cfg = { key: "board", one: "post", many: "posts", search: "Search the board", placeholder: "Search posts", searchId: "board-search", countId: "board-count", total: posts.length,
@@ -100,6 +100,6 @@
   ["Who sent it", "A post never shows who sent it. A problem about security or privacy is never published."],
   ["Statuses", "Under review, Planned, Building, Live and Not planned. Not planned always says why, and Live links to its entry in What's new."],
   ["Add yours", "Write to me from the <a href=\"/contact/\">contact form</a>. Your message stays private, under You, then Messages, and shows the post if I publish one."]
-].concat(votesHelp), "", "contact-and-suggestions") }}
+].concat(votesHelp), "", "the-feedback-board") }}
 </div>
 <script type="module" src="/assets/js/pages/board-page.js?v={{ cssVersion }}"></script>

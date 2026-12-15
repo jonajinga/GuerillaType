@@ -2,7 +2,7 @@
 
 These settings decide what this site counts, and, with an account, what the coach is sent and what shows you to other people. The privacy page and [Privacy](/guide/privacy/) say what each count holds.
 
-### What the site counts
+### What the switches count
 
 | Setting | What it does | Choices |
 |---|---|---|

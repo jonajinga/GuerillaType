@@ -43,7 +43,7 @@ export default {
       {
         slug: "wikipedia", title: "Wikipedia",
         summary: "How to search for an article, open today's featured article or a random vital one, type it, and what is left out of it.",
-        asks: ["wikipedia", "type a wikipedia article", "random article", "featured article", "vital articles", "offline article", "newer version of an article", "delete a recent article"],
+        asks: ["wikipedia", "type a wikipedia article", "random article", "featured article", "vital articles", "offline article", "newer version of an article", "delete a recent article", "what is left out of a wikipedia article", "the site leaves out when it turns a wikipedia article into a text"],
         covers: ["page:/wikipedia/"],
         also: ["reading", "1911-encyclopedia", "library", "privacy"],
         open: [{ label: "Open Wikipedia", href: "/wikipedia/" }],

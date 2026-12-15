@@ -25,7 +25,7 @@
 <div class="you-page messages-page" data-you-page="messages" data-messages-api="{{ site.accounts.api }}"{% if site.accounts.enabled %} data-accounts{% endif %}>
   {#- Dispatches since 22 November 2026 (the owner: "Change messages to
       dispatches too."); a message is still what a visitor writes. -#}
-  {{ you.title("Messages", "You", "/menu/you/", "messages-help", "How messages are kept", "contact-and-suggestions") }}
+  {{ you.title("Messages", "You", "/menu/you/", "messages-help", "How messages are kept", "messages") }}
 
   <div id="messages-list-view">
     <p class="msg-note" id="messages-device-note" hidden>Clearing this browser loses them, unless you keep each private link.</p>
@@ -94,6 +94,6 @@
     ["Where they are", ("Signed in, your account keeps them. Signed out, this browser keeps a private key for each, and each one's private link opens it on any device." if site.accounts.enabled else "This browser keeps a private key for each, and each one's private link opens it on any device.")],
     ["Replies", "My reply appears beside your message. You can answer in the same thread, which holds six messages."],
     ["Kept", ("A closed message is deleted after 180 days, and one sent signed out after 180 days without a visit. Delete removes one at once." if site.accounts.enabled else "A message is deleted 180 days after it closes, or after 180 days without a visit. Delete removes one at once.")]
-  ], "", "contact-and-suggestions", "Your messages to me, with my replies.") }}
+  ], "", "messages", "Your messages to me, with my replies.") }}
 </div>
 <script type="module" src="/assets/js/pages/messages-page.js?v={{ cssVersion }}"></script>

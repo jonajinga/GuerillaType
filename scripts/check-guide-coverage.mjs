@@ -51,7 +51,7 @@ import { parse } from "./lib/command-index.mjs";
 
 /* The last release of the plan turns this to false: from then on a key no
    article claims fails the gate (plans/guide-wiki.md, 4.2). */
-const REPORT_ONLY = true;
+const REPORT_ONLY = false;
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = resolve(process.env.SITE || join(ROOT, "_site"));
@@ -78,10 +78,15 @@ async function collect() {
   walk(nav.footer);
 
   const copy = await mod("src/assets/js/util/settings-copy.js");
+  const OWNER_ONLY = new Set(["push-owner"]);
   const settings = [];   // [id, accountsOnly]
   for (const cat of copy.categories) for (const g of cat.groups || []) for (const [id, c] of Object.entries(g.controls || {})) {
     const only = !!(cat.accountsOnly || g.accountsOnly || c.accountsOnly);
     settings.push([id, only]);
+    /* The owner's own switch (push-owner, "New messages on the desk") is
+       shown to the owner alone, and the desk stays off the public site
+       and its guide (CLAUDE.md), so no article claims it. */
+    if (OWNER_ONLY.has(id)) continue;
     if (!only || ACCOUNTS) put(`setting:${id}`, "settings-copy.js");
   }
 

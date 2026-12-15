@@ -8,11 +8,11 @@ One key is still one character, so your speed and accuracy count as before. If y
 
 ### Why did my run set no personal best?
 
-Only a test chosen in the mode bar sets one, typed to its end, at least 15 seconds or 10 words long, and not paused, and each setup keeps its own. [Tests and practice](#tests-and-practice), above, has the whole rule, and the results card says why a run set none.
+Only a test chosen in the mode bar sets one, typed to its end, at least 15 seconds or 10 words long (a quote may be any length), and not paused, and each setup keeps its own. [Runs that set no best](/guide/runs-that-set-no-best/) has the whole rule, and the results card says why a run set none.
 
 ### Does it work offline?
 
-Once a page has loaded, yes: the test, your stats and your saved texts work without a connection. [Offline and installing](#offline-and-installing), above, says what needs one.
+Yes, for every page you have opened before: the test, your stats and your saved texts work without a connection. [Offline and installing](/guide/offline-and-installing/) says what needs one.
 
 {% if not site.accounts.enabled %}### Why no leaderboards?
 
@@ -20,10 +20,10 @@ Leaderboards need accounts, and this site runs without them. Your personal bests
 
 {% endif %}### Can I message other people?
 
-{% if site.accounts.enabled %}Not in your own words. Signed in, friends can send each other set phrases, runs, duels and suggestions, which arrive in the inbox, but nobody can write a message of their own to another person. The contact form reaches me, and reviews and the ideas board show only what I choose to publish.{% else %}No. People cannot send messages to one another here. The contact form reaches me, and reviews and the ideas board show only what I choose to publish.{% endif %}
+{% if site.accounts.enabled %}Not in your own words. Signed in, friends can send each other set phrases, runs, duels and suggestions, which arrive in the inbox, but nobody can write a message of their own to another person. The [contact form](/contact/) reaches me, and reviews and [Feedback](/guide/the-feedback-board/) show only what I choose to publish. My replies are in [Messages](/guide/messages/).{% else %}No. People cannot send messages to one another here. The [contact form](/contact/) reaches me, and reviews and [Feedback](/guide/the-feedback-board/) show only what I choose to publish. My replies are in [Messages](/guide/messages/).{% endif %}
 
 ### Why an editorial style instead of pure mono?
 
-Headings and labels are in a plain sans-serif face, which reads well at every size. Long texts read best with generous line spacing, and a book face is there in Settings for them. The typing test uses a monospace face by default, because letters of equal width keep the text steady as you type; you can choose another.
+Headings and labels are in a plain sans-serif face, which reads well at every size. Long texts read best with generous line spacing, and a book face is there in Settings, as the [reading font](/settings/reading/#pref-readingFont). The typing test uses a monospace face by default, because letters of equal width keep the text steady as you type; you can choose another with the [typing font](/settings/while-you-type/#pref-typingFont).
 
 {% if support.on %}<p class="gift-line">{{ support.words.LINES.guide.text }} <a href="/support/" data-gift-link="guide">{{ support.words.LINES.guide.link }}</a></p>{% endif %}
