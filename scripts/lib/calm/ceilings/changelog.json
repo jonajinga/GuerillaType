@@ -2,7 +2,7 @@
   "page": "/changelog/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 63, "first": 11, "screens": 59.4, "pace": 5.053, "wrapped": 0, "counts": 1, "twice": 1, "tabs": 5 },
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 63, "first": 11, "screens": 59.4, "pace": 5.163, "wrapped": 0, "counts": 1, "twice": 1, "tabs": 5 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 87, "first": 11, "screens": 40.8, "pace": 3.456, "wrapped": 0, "counts": 1, "twice": 1 }
   },
   "on": {
