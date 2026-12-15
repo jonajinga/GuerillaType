@@ -314,7 +314,7 @@
   { "q": "All my runs and settings are gone, how do I find out why?", "article": "my-data-disappeared" },
   { "q": "I opened the site in a new browser and my progress is missing, how do I bring it across?", "article": "my-data-disappeared" },
   { "q": "The page will not open, or looks like an old version of the site, what should I try?", "article": "the-site-will-not-load" },
-  { "q": "What does the reset page do, and does it delete my profiles?", "article": "the-site-will-not-load" },
+  { "q": "The site is stuck on an old version. What does the reset page do?", "article": "the-site-will-not-load" },
   { "q": "The site says this browser has no room left, how do I fix it?", "article": "no-room-left-in-this-browser" },
   { "q": "Does the site delete my old runs when the browser is nearly full?", "article": "no-room-left-in-this-browser" },
   { "q": "What do I do when the site says my saved profiles could not be read?", "article": "your-saved-profiles-could-not-be-read" },
@@ -590,5 +590,7 @@
   { "q": "Can a friend join my live race without an account or signing in?", "article": "racing-signed-out" },
   { "q": "What name does a person get when they race without signing in?", "article": "racing-signed-out" },
   { "q": "How do I say good game to the person I raced?", "article": "say-in-a-race" },
-  { "q": "How do I mute someone who sends phrases in a live race?", "article": "say-in-a-race" }
+  { "q": "How do I mute someone who sends phrases in a live race?", "article": "say-in-a-race" },
+  {"q": "Where can I read what changed on the site lately?", "article": "whats-new"},
+  {"q": "Can I follow new releases in a feed reader?", "article": "whats-new"}
 ]

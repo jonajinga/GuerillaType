@@ -214,7 +214,7 @@ export default {
       {
         slug: "physical-keyboard-on-a-phone", title: "A physical keyboard on a phone or tablet",
         summary: "What This device has a physical keyboard changes on a touch screen, and how it differs from the site's own Typing keyboard.",
-        asks: ["keyboard case on my ipad", "bluetooth keyboard on a tablet", "tap before every run on my tablet", "use the site's keyboard on my phone", "this device has a physical keyboard"],
+        asks: ["keyboard case on my ipad", "bluetooth keyboard on a tablet", "tap before every run on my tablet", "use the site's keyboard on my phone", "this device has a physical keyboard", "the site's own keyboard on my phone in another layout"],
         covers: ["setting:pref-physicalKeyboard", "setting:pref-mobileKeyboard"],
         also: ["mobile", "auto-advance", "on-screen-keyboard", "keyboard-settings"],
         open: [{ label: "Open Settings, Keyboard", href: "/settings/keyboard/#pref-physicalKeyboard" }],

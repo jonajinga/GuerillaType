@@ -38,7 +38,7 @@ export default {
       {
         slug: "privacy", title: "Privacy",
         summary: "What the site keeps, counts and sends, whether it uses cookies, and how to turn the counting off.",
-        asks: ["do you track me", "what data do you collect", "cookies", "analytics", "umami", "what leaves my device", "turn off counting", "is my typing private"],
+        asks: ["do you track me", "what data do you collect", "cookies", "analytics", "umami", "what leaves my device", "turn off counting", "is my typing private", "stop the site counting my visits"],
         covers: ["page:/privacy/"],
         also: ["kept-in-this-browser", "delete-everything", "sharing-a-run", "contact-and-suggestions"],
         open: [{ label: "Open the privacy page", href: "/privacy/" }],
@@ -68,7 +68,7 @@ export default {
       {
         slug: "fullscreen", title: "Fullscreen",
         summary: "How to hide the browser's bars with its own full screen, and where the reader goes full screen for you.",
-        asks: ["full screen", "f11", "hide the browser bars", "exit full screen", "zen full screen"],
+        asks: ["full screen", "f11", "hide the browser bars", "exit full screen", "zen full screen", "make the page fill the whole screen"],
         also: ["reader-keys", "reading", "mobile"],
       },
       {
@@ -104,13 +104,13 @@ export default {
       {
         slug: "keyboard-shortcuts", title: "Keyboard shortcuts",
         summary: "Every key the site answers: while you type, on any page, and Alt with a letter to go to a page.",
-        asks: ["hotkeys", "restart with the keyboard", "alt keys", "go back a word", "skip a sentence", "question mark key", "list of shortcuts"],
+        asks: ["hotkeys", "restart with the keyboard", "alt keys", "go back a word", "skip a sentence", "question mark key", "list of shortcuts", "skip to the end of a sentence in a book"],
         also: ["restart-keys", "reader-keys", "search", "accessibility"],
       },
       {
         slug: "reader-keys", title: "Reader keys",
         summary: "The keys of the reader: moving between paragraphs, Zen, and highlights and notes.",
-        asks: ["next paragraph key", "j and k keys", "zen key", "highlight with the keyboard", "arrow keys in the reader", "add a note by key"],
+        asks: ["next paragraph key", "j and k keys", "zen key", "highlight with the keyboard", "arrow keys in the reader", "add a note by key", "highlight a passage with only the keyboard"],
         also: ["reading", "keyboard-shortcuts", "fullscreen"],
       },
     ] },
@@ -209,7 +209,7 @@ export default {
       {
         slug: "the-site-will-not-load", title: "The site will not load",
         summary: "What to try when a page is blank, stuck on an old version or will not open: a hard refresh, the reset page, and what to tell me.",
-        asks: ["site will not load", "blank page", "stuck on an old version", "page not found", "you're offline", "hard refresh", "reset the stored site"],
+        asks: ["site will not load", "blank page", "stuck on an old version", "page not found", "you're offline", "hard refresh", "reset the stored site", "what the reset page does to my profiles"],
         also: ["troubleshooting", "offline-and-installing", "contact-and-suggestions"],
         open: [{ label: "Open Reset the stored site", href: "/sw-reset/" }],
       },

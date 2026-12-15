@@ -880,7 +880,7 @@
           "90 wpm",
           "Speed, 1 minute",
           "Type",
-          "Type for 1 minute at the tier\u2019s speed or"
+          "Type for 1 minute at the tier’s speed or"
         ]
       },
       "on": {
@@ -909,7 +909,7 @@
           "90 wpm",
           "Speed, 1 minute",
           "Type",
-          "Type for 1 minute at the tier\u2019s speed or"
+          "Type for 1 minute at the tier’s speed or"
         ]
       }
     }
@@ -947,7 +947,7 @@
           "90 wpm",
           "Speed, 1 minute",
           "Type",
-          "Type for 1 minute at the tier\u2019s speed or"
+          "Type for 1 minute at the tier’s speed or"
         ]
       },
       "on": {
@@ -976,7 +976,7 @@
           "90 wpm",
           "Speed, 1 minute",
           "Type",
-          "Type for 1 minute at the tier\u2019s speed or"
+          "Type for 1 minute at the tier’s speed or"
         ]
       }
     }
@@ -1014,7 +1014,7 @@
           "90 wpm",
           "Speed, 1 minute",
           "Type",
-          "Type for 1 minute at the tier\u2019s speed or"
+          "Type for 1 minute at the tier’s speed or"
         ]
       },
       "on": {
@@ -1043,7 +1043,7 @@
           "90 wpm",
           "Speed, 1 minute",
           "Type",
-          "Type for 1 minute at the tier\u2019s speed or"
+          "Type for 1 minute at the tier’s speed or"
         ]
       }
     }
@@ -1081,7 +1081,7 @@
           "90 wpm",
           "Speed, 1 minute",
           "Type",
-          "Type for 1 minute at the tier\u2019s speed or"
+          "Type for 1 minute at the tier’s speed or"
         ]
       },
       "on": {
@@ -1110,7 +1110,7 @@
           "90 wpm",
           "Speed, 1 minute",
           "Type",
-          "Type for 1 minute at the tier\u2019s speed or"
+          "Type for 1 minute at the tier’s speed or"
         ]
       }
     }
@@ -1495,6 +1495,186 @@
           "Working on",
           "of your mistakes are a key beside the ri",
           "on 8, against on all keys."
+        ]
+      }
+    }
+  },
+  "contact-computer-dark": {
+    "file": "contact-computer-dark.webp",
+    "width": 1536,
+    "height": 640,
+    "bytes": 16958,
+    "sha": "005b54182dc3d0f3ba4a5da00579b551b18bbfd75113b9f4ddde959ad78a7369",
+    "fp": {
+      "off": {
+        "hash": "9bdde6a438f64398579355b65a242726a90f881dc2e9d5578dd56bb0808ca97c",
+        "n": 48,
+        "texts": [
+          "Ask a question",
+          "Give feedback on a test",
+          "Leave a review",
+          "Report a problem",
+          "Report or suggest",
+          "Say thank you",
+          "Something else",
+          "Suggest a game",
+          "Suggest an idea",
+          "Suggest something to type",
+          "What would you like to do?",
+          "Write to me"
+        ]
+      },
+      "on": {
+        "hash": "9bdde6a438f64398579355b65a242726a90f881dc2e9d5578dd56bb0808ca97c",
+        "n": 48,
+        "texts": [
+          "Ask a question",
+          "Give feedback on a test",
+          "Leave a review",
+          "Report a problem",
+          "Report or suggest",
+          "Say thank you",
+          "Something else",
+          "Suggest a game",
+          "Suggest an idea",
+          "Suggest something to type",
+          "What would you like to do?",
+          "Write to me"
+        ]
+      }
+    }
+  },
+  "contact-computer-light": {
+    "file": "contact-computer-light.webp",
+    "width": 1536,
+    "height": 640,
+    "bytes": 17400,
+    "sha": "216277d0f26df824dcacdc8e0101aca5d316273b5415280222ebcfc0af85555b",
+    "fp": {
+      "off": {
+        "hash": "7a9d636efa68178feb20ec60a1b0211ca495b3747f5a46ce50ba2d853e1d9fd2",
+        "n": 48,
+        "texts": [
+          "Ask a question",
+          "Give feedback on a test",
+          "Leave a review",
+          "Report a problem",
+          "Report or suggest",
+          "Say thank you",
+          "Something else",
+          "Suggest a game",
+          "Suggest an idea",
+          "Suggest something to type",
+          "What would you like to do?",
+          "Write to me"
+        ]
+      },
+      "on": {
+        "hash": "7a9d636efa68178feb20ec60a1b0211ca495b3747f5a46ce50ba2d853e1d9fd2",
+        "n": 48,
+        "texts": [
+          "Ask a question",
+          "Give feedback on a test",
+          "Leave a review",
+          "Report a problem",
+          "Report or suggest",
+          "Say thank you",
+          "Something else",
+          "Suggest a game",
+          "Suggest an idea",
+          "Suggest something to type",
+          "What would you like to do?",
+          "Write to me"
+        ]
+      }
+    }
+  },
+  "contact-phone-dark": {
+    "file": "contact-phone-dark.webp",
+    "width": 716,
+    "height": 698,
+    "bytes": 16032,
+    "sha": "38bab62c025d0189b3f559ee6b109e9b7f5191b14eb599e7d52500e56f01b139",
+    "fp": {
+      "off": {
+        "hash": "7dd24767b6c833f1b1da3576c1e89e64d2e942248a1ebfb24b33b4e2b282ea43",
+        "n": 48,
+        "texts": [
+          "Ask a question",
+          "Give feedback on a test",
+          "Leave a review",
+          "Report a problem",
+          "Report or suggest",
+          "Say thank you",
+          "Something else",
+          "Suggest a game",
+          "Suggest an idea",
+          "Suggest something to type",
+          "What would you like to do?",
+          "Write to me"
+        ]
+      },
+      "on": {
+        "hash": "7dd24767b6c833f1b1da3576c1e89e64d2e942248a1ebfb24b33b4e2b282ea43",
+        "n": 48,
+        "texts": [
+          "Ask a question",
+          "Give feedback on a test",
+          "Leave a review",
+          "Report a problem",
+          "Report or suggest",
+          "Say thank you",
+          "Something else",
+          "Suggest a game",
+          "Suggest an idea",
+          "Suggest something to type",
+          "What would you like to do?",
+          "Write to me"
+        ]
+      }
+    }
+  },
+  "contact-phone-light": {
+    "file": "contact-phone-light.webp",
+    "width": 716,
+    "height": 698,
+    "bytes": 16612,
+    "sha": "ec2d32dda964f62278e52984c0581afee6b0551d93d001cdf9f16d2d0df0cccf",
+    "fp": {
+      "off": {
+        "hash": "a71e2edfc1ecdf248dcccd9b5a2947ffdddb00b33d9cde3d634959ffe90a6a0f",
+        "n": 48,
+        "texts": [
+          "Ask a question",
+          "Give feedback on a test",
+          "Leave a review",
+          "Report a problem",
+          "Report or suggest",
+          "Say thank you",
+          "Something else",
+          "Suggest a game",
+          "Suggest an idea",
+          "Suggest something to type",
+          "What would you like to do?",
+          "Write to me"
+        ]
+      },
+      "on": {
+        "hash": "a71e2edfc1ecdf248dcccd9b5a2947ffdddb00b33d9cde3d634959ffe90a6a0f",
+        "n": 48,
+        "texts": [
+          "Ask a question",
+          "Give feedback on a test",
+          "Leave a review",
+          "Report a problem",
+          "Report or suggest",
+          "Say thank you",
+          "Something else",
+          "Suggest a game",
+          "Suggest an idea",
+          "Suggest something to type",
+          "What would you like to do?",
+          "Write to me"
         ]
       }
     }
@@ -2363,7 +2543,7 @@
           ".,;:'\"!?-itsdonwyurehcalkf",
           "0123456789",
           "137 drills",
-          "A \u2192 Z",
+          "A → Z",
           "Alpha mix",
           "Drills",
           "Filters",
@@ -2387,7 +2567,7 @@
           ".,;:'\"!?-itsdonwyurehcalkf",
           "0123456789",
           "137 drills",
-          "A \u2192 Z",
+          "A → Z",
           "Alpha mix",
           "Drills",
           "Filters",
@@ -2420,7 +2600,7 @@
           ".,;:'\"!?-itsdonwyurehcalkf",
           "0123456789",
           "137 drills",
-          "A \u2192 Z",
+          "A → Z",
           "Alpha mix",
           "Drills",
           "Filters",
@@ -2444,7 +2624,7 @@
           ".,;:'\"!?-itsdonwyurehcalkf",
           "0123456789",
           "137 drills",
-          "A \u2192 Z",
+          "A → Z",
           "Alpha mix",
           "Drills",
           "Filters",
@@ -3230,10 +3410,10 @@
           "Library",
           "Mercury is about 4,900 kilometers across",
           "Search the facts",
-          "Space \u00b7 11 words",
-          "Space \u00b7 17 words",
-          "Space \u00b7 22 words",
-          "Space \u00b7 9 words",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
           "Venus takes about 243 Earth days to turn",
           "Venus turns on its axis in the opposite "
         ]
@@ -3250,10 +3430,10 @@
           "Library",
           "Mercury is about 4,900 kilometers across",
           "Search the facts",
-          "Space \u00b7 11 words",
-          "Space \u00b7 17 words",
-          "Space \u00b7 22 words",
-          "Space \u00b7 9 words",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
           "Venus takes about 243 Earth days to turn",
           "Venus turns on its axis in the opposite "
         ]
@@ -3279,10 +3459,10 @@
           "Library",
           "Mercury is about 4,900 kilometers across",
           "Search the facts",
-          "Space \u00b7 11 words",
-          "Space \u00b7 17 words",
-          "Space \u00b7 22 words",
-          "Space \u00b7 9 words",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
           "Venus takes about 243 Earth days to turn",
           "Venus turns on its axis in the opposite "
         ]
@@ -3299,10 +3479,10 @@
           "Library",
           "Mercury is about 4,900 kilometers across",
           "Search the facts",
-          "Space \u00b7 11 words",
-          "Space \u00b7 17 words",
-          "Space \u00b7 22 words",
-          "Space \u00b7 9 words",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
           "Venus takes about 243 Earth days to turn",
           "Venus turns on its axis in the opposite "
         ]
@@ -3328,10 +3508,10 @@
           "Library",
           "Mercury is about 4,900 kilometers across",
           "Search the facts",
-          "Space \u00b7 11 words",
-          "Space \u00b7 17 words",
-          "Space \u00b7 22 words",
-          "Space \u00b7 9 words",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
           "Venus takes about 243 Earth days to turn",
           "Venus turns on its axis in the opposite "
         ]
@@ -3348,10 +3528,10 @@
           "Library",
           "Mercury is about 4,900 kilometers across",
           "Search the facts",
-          "Space \u00b7 11 words",
-          "Space \u00b7 17 words",
-          "Space \u00b7 22 words",
-          "Space \u00b7 9 words",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
           "Venus takes about 243 Earth days to turn",
           "Venus turns on its axis in the opposite "
         ]
@@ -3377,10 +3557,10 @@
           "Library",
           "Mercury is about 4,900 kilometers across",
           "Search the facts",
-          "Space \u00b7 11 words",
-          "Space \u00b7 17 words",
-          "Space \u00b7 22 words",
-          "Space \u00b7 9 words",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
           "Venus takes about 243 Earth days to turn",
           "Venus turns on its axis in the opposite "
         ]
@@ -3397,10 +3577,10 @@
           "Library",
           "Mercury is about 4,900 kilometers across",
           "Search the facts",
-          "Space \u00b7 11 words",
-          "Space \u00b7 17 words",
-          "Space \u00b7 22 words",
-          "Space \u00b7 9 words",
+          "Space · 11 words",
+          "Space · 17 words",
+          "Space · 22 words",
+          "Space · 9 words",
           "Venus takes about 243 Earth days to turn",
           "Venus turns on its axis in the opposite "
         ]
@@ -3418,16 +3598,16 @@
         "hash": "d4b058557375bdd662c8d20df7d8cd75545a50f568ab55946615ab33a75f0039",
         "n": 59,
         "texts": [
-          ", A. A. Milne \u00b7 1922",
-          ", A. A. Milne \u00b7 1926",
-          ", A. A. Milne \u00b7 1928",
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
           "1,270 lines",
           "Filters",
           "First and last lines",
           "First lines",
           "Here is Edward Bear, coming downstairs n",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo\u2019s habit as soon as th",
+          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
@@ -3441,16 +3621,16 @@
         "hash": "5a4b13964159a9585bff2dbb24684c38ece82e2e7780c7221ac6919b7967b13e",
         "n": 59,
         "texts": [
-          ", A. A. Milne \u00b7 1922",
-          ", A. A. Milne \u00b7 1926",
-          ", A. A. Milne \u00b7 1928",
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
           "1,270 lines",
           "Filters",
           "First and last lines",
           "First lines",
           "Here is Edward Bear, coming downstairs n",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo\u2019s habit as soon as th",
+          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
@@ -3473,16 +3653,16 @@
         "hash": "449bcb19c48ca11d525193a31ff72dec7b2733a206711b018714a373e423e083",
         "n": 59,
         "texts": [
-          ", A. A. Milne \u00b7 1922",
-          ", A. A. Milne \u00b7 1926",
-          ", A. A. Milne \u00b7 1928",
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
           "1,270 lines",
           "Filters",
           "First and last lines",
           "First lines",
           "Here is Edward Bear, coming downstairs n",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo\u2019s habit as soon as th",
+          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
@@ -3496,16 +3676,16 @@
         "hash": "873afe48f056dfb87ad96568086b9a98d2ef8f182ad287386c226a78af444616",
         "n": 59,
         "texts": [
-          ", A. A. Milne \u00b7 1922",
-          ", A. A. Milne \u00b7 1926",
-          ", A. A. Milne \u00b7 1928",
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
           "1,270 lines",
           "Filters",
           "First and last lines",
           "First lines",
           "Here is Edward Bear, coming downstairs n",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo\u2019s habit as soon as th",
+          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
@@ -3528,10 +3708,10 @@
         "hash": "5eb05b40ae3314ccd900f2b39bd38304d2b0d83a3e5c90cdbebd1fbd50b03bca",
         "n": 59,
         "texts": [
-          ", A. A. Milne \u00b7 1922",
-          ", A. A. Milne \u00b7 1926",
-          ", A. A. Milne \u00b7 1928",
-          ", A. E. W. Mason \u00b7 1910",
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
+          ", A. E. W. Mason · 1910",
           "1,270 lines",
           "At the Villa Rose",
           "Filters",
@@ -3539,7 +3719,7 @@
           "First lines",
           "Here is Edward Bear, coming downstairs n",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo\u2019s habit as soon as th",
+          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
@@ -3553,10 +3733,10 @@
         "hash": "5eb05b40ae3314ccd900f2b39bd38304d2b0d83a3e5c90cdbebd1fbd50b03bca",
         "n": 59,
         "texts": [
-          ", A. A. Milne \u00b7 1922",
-          ", A. A. Milne \u00b7 1926",
-          ", A. A. Milne \u00b7 1928",
-          ", A. E. W. Mason \u00b7 1910",
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
+          ", A. E. W. Mason · 1910",
           "1,270 lines",
           "At the Villa Rose",
           "Filters",
@@ -3564,7 +3744,7 @@
           "First lines",
           "Here is Edward Bear, coming downstairs n",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo\u2019s habit as soon as th",
+          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
@@ -3587,10 +3767,10 @@
         "hash": "ad343bac176a26d52f7923cab489c6de5e4cc3405dc88648cbeef5405ccf1caa",
         "n": 59,
         "texts": [
-          ", A. A. Milne \u00b7 1922",
-          ", A. A. Milne \u00b7 1926",
-          ", A. A. Milne \u00b7 1928",
-          ", A. E. W. Mason \u00b7 1910",
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
+          ", A. E. W. Mason · 1910",
           "1,270 lines",
           "At the Villa Rose",
           "Filters",
@@ -3598,7 +3778,7 @@
           "First lines",
           "Here is Edward Bear, coming downstairs n",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo\u2019s habit as soon as th",
+          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
@@ -3612,10 +3792,10 @@
         "hash": "ad343bac176a26d52f7923cab489c6de5e4cc3405dc88648cbeef5405ccf1caa",
         "n": 59,
         "texts": [
-          ", A. A. Milne \u00b7 1922",
-          ", A. A. Milne \u00b7 1926",
-          ", A. A. Milne \u00b7 1928",
-          ", A. E. W. Mason \u00b7 1910",
+          ", A. A. Milne · 1922",
+          ", A. A. Milne · 1926",
+          ", A. A. Milne · 1928",
+          ", A. E. W. Mason · 1910",
           "1,270 lines",
           "At the Villa Rose",
           "Filters",
@@ -3623,7 +3803,7 @@
           "First lines",
           "Here is Edward Bear, coming downstairs n",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo\u2019s habit as soon as th",
+          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
@@ -5065,6 +5245,130 @@
       }
     }
   },
+  "help-panel-computer-dark": {
+    "file": "help-panel-computer-dark.webp",
+    "width": 800,
+    "height": 1120,
+    "bytes": 28872,
+    "sha": "10ead9ce9d45cbc258e59d2defdacfee90c18f8265a545934dac1d01865e45a2",
+    "fp": {
+      "on": {
+        "hash": "459c84432cce3b7bc2e22dd2a51a12fab899d90bef61ca0e6aa9fa9793486d32",
+        "n": 46,
+        "texts": [
+          "Answers come from this site's own pages.",
+          "Ask",
+          "Ask the guide or talk with the founder",
+          "Do I need an account?",
+          "Does it work offline?",
+          "Founder",
+          "Guide",
+          "How do I restart a test?",
+          "How do I turn off sounds?",
+          "Is it free?",
+          "Read the guide",
+          "What does wpm mean?",
+          "Where do I start?",
+          "Where is my progress kept?",
+          "Why did my run set no best?",
+          "Your question"
+        ]
+      }
+    }
+  },
+  "help-panel-computer-light": {
+    "file": "help-panel-computer-light.webp",
+    "width": 800,
+    "height": 1120,
+    "bytes": 30310,
+    "sha": "dcae63197db2585057fed26869a6e3ddcc8adaac2ecba3aeec07c41de140626a",
+    "fp": {
+      "on": {
+        "hash": "e870576a9576632bb1b74d5ace23656520c1a727165956c42c55d29e703afb38",
+        "n": 46,
+        "texts": [
+          "Answers come from this site's own pages.",
+          "Ask",
+          "Ask the guide or talk with the founder",
+          "Do I need an account?",
+          "Does it work offline?",
+          "Founder",
+          "Guide",
+          "How do I restart a test?",
+          "How do I turn off sounds?",
+          "Is it free?",
+          "Read the guide",
+          "What does wpm mean?",
+          "Where do I start?",
+          "Where is my progress kept?",
+          "Why did my run set no best?",
+          "Your question"
+        ]
+      }
+    }
+  },
+  "help-panel-phone-dark": {
+    "file": "help-panel-phone-dark.webp",
+    "width": 780,
+    "height": 1280,
+    "bytes": 32132,
+    "sha": "2350f157f7718e1648c6d50e4678ee7d3d72f24500ea53ec0d8d3c525c9a9f02",
+    "fp": {
+      "on": {
+        "hash": "05bbcb35bc95474423ce72fb0352090044b35fa369333918566e5c0227a88460",
+        "n": 46,
+        "texts": [
+          "Answers come from this site's own pages.",
+          "Ask",
+          "Ask the guide or talk with the founder",
+          "Do I need an account?",
+          "Does it work offline?",
+          "Founder",
+          "Guide",
+          "How do I restart a test?",
+          "How do I turn off sounds?",
+          "Is it free?",
+          "Read the guide",
+          "What does wpm mean?",
+          "Where do I start?",
+          "Where is my progress kept?",
+          "Why did my run set no best?",
+          "Your question"
+        ]
+      }
+    }
+  },
+  "help-panel-phone-light": {
+    "file": "help-panel-phone-light.webp",
+    "width": 780,
+    "height": 1280,
+    "bytes": 33026,
+    "sha": "1a9b740dc8a5b83bd1295c394a0ed53b4a86a2391d42f44d9dba5add94536d67",
+    "fp": {
+      "on": {
+        "hash": "7951d4dd01f449f2f5bbd8ef624e34968f0c5b126e47bac8616447ad4c9c0c60",
+        "n": 46,
+        "texts": [
+          "Answers come from this site's own pages.",
+          "Ask",
+          "Ask the guide or talk with the founder",
+          "Do I need an account?",
+          "Does it work offline?",
+          "Founder",
+          "Guide",
+          "How do I restart a test?",
+          "How do I turn off sounds?",
+          "Is it free?",
+          "Read the guide",
+          "What does wpm mean?",
+          "Where do I start?",
+          "Where is my progress kept?",
+          "Why did my run set no best?",
+          "Your question"
+        ]
+      }
+    }
+  },
   "idioms-computer-dark": {
     "file": "idioms-computer-dark.webp",
     "width": 2048,
@@ -5281,6 +5585,102 @@
           "spill the beans",
           "the grass is always greener on the other",
           "what you have is more valuable than what"
+        ]
+      }
+    }
+  },
+  "join-class-computer-dark": {
+    "file": "join-class-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 21038,
+    "sha": "4cf37f5726981dce0dbc267a16f9e6e6b3d8a8ab22d61bd25675f5a1f37f8cc5",
+    "fp": {
+      "on": {
+        "hash": "44fb590f241f8ead3fb6d38848636eda42c76b56e87aa42a85d7f91f393c3365",
+        "n": 31,
+        "texts": [
+          "Classes",
+          "Find the class",
+          "Five weakest keys",
+          "Join a class",
+          "Lessons passed",
+          "Minutes this week",
+          "Speed and accuracy",
+          "The code from your teacher",
+          "Your teacher sees:"
+        ]
+      }
+    }
+  },
+  "join-class-computer-light": {
+    "file": "join-class-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 21796,
+    "sha": "a1288f9b0ba8b46a39ecd7f2936e05e3c9f8c156efb0d66393487e95f516075e",
+    "fp": {
+      "on": {
+        "hash": "985b0709f426dfbd6c3721054cbca6b4bd925fbf4dea6c0d83acde3cdfe519fd",
+        "n": 31,
+        "texts": [
+          "Classes",
+          "Find the class",
+          "Five weakest keys",
+          "Join a class",
+          "Lessons passed",
+          "Minutes this week",
+          "Speed and accuracy",
+          "The code from your teacher",
+          "Your teacher sees:"
+        ]
+      }
+    }
+  },
+  "join-class-phone-dark": {
+    "file": "join-class-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 18588,
+    "sha": "c62600ac6e1bf3d3ed157dfd3519144f5cc127400475dce66afa883059cda5d7",
+    "fp": {
+      "on": {
+        "hash": "7c70619bddf64691d4fde6831649d087baf05e78ab79d1a4b31360419f474762",
+        "n": 29,
+        "texts": [
+          "Classes",
+          "Find the class",
+          "Five weakest keys",
+          "Join a class",
+          "Lessons passed",
+          "Minutes this week",
+          "Speed and accuracy",
+          "The code from your teacher",
+          "Your teacher sees:"
+        ]
+      }
+    }
+  },
+  "join-class-phone-light": {
+    "file": "join-class-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 19306,
+    "sha": "037e826ca19c2d1f974aea8d010b8a3d78379955f7b89304e45766b934b0f01a",
+    "fp": {
+      "on": {
+        "hash": "366569beea82e4df562c959abaa874563aba8c925df135d1be4ce515c72c966c",
+        "n": 29,
+        "texts": [
+          "Classes",
+          "Find the class",
+          "Five weakest keys",
+          "Join a class",
+          "Lessons passed",
+          "Minutes this week",
+          "Speed and accuracy",
+          "The code from your teacher",
+          "Your teacher sees:"
         ]
       }
     }
@@ -5626,7 +6026,7 @@
         "texts": [
           "1,566 books",
           "A Christmas Carol",
-          "Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
           "Bartleby",
           "Books",
           "Filters",
@@ -5644,7 +6044,7 @@
         "texts": [
           "1,566 books",
           "A Christmas Carol",
-          "Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
           "Bartleby",
           "Books",
           "Filters",
@@ -5671,7 +6071,7 @@
         "texts": [
           "1,566 books",
           "A Christmas Carol",
-          "Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
           "Bartleby",
           "Books",
           "Filters",
@@ -5689,7 +6089,7 @@
         "texts": [
           "1,566 books",
           "A Christmas Carol",
-          "Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
           "Bartleby",
           "Books",
           "Filters",
@@ -5716,7 +6116,7 @@
         "texts": [
           "1,566 books",
           "A Christmas Carol",
-          "Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
           "Books",
           "Charles Dickens",
           "Filters",
@@ -5738,7 +6138,7 @@
         "texts": [
           "1,566 books",
           "A Christmas Carol",
-          "Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
           "Books",
           "Charles Dickens",
           "Filters",
@@ -5769,7 +6169,7 @@
         "texts": [
           "1,566 books",
           "A Christmas Carol",
-          "Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
           "Books",
           "Charles Dickens",
           "Filters",
@@ -5791,7 +6191,7 @@
         "texts": [
           "1,566 books",
           "A Christmas Carol",
-          "Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
           "Books",
           "Charles Dickens",
           "Filters",
@@ -6208,7 +6608,7 @@
           "T",
           "This month",
           "This week",
-          "This week\u2019s campaign",
+          "This week’s campaign",
           "Thursday: not done",
           "Today",
           "Tuesday: not done",
@@ -6247,7 +6647,7 @@
           "T",
           "This month",
           "This week",
-          "This week\u2019s campaign",
+          "This week’s campaign",
           "Thursday: not done",
           "Today",
           "Tuesday: not done",
@@ -6295,7 +6695,7 @@
           "T",
           "This month",
           "This week",
-          "This week\u2019s campaign",
+          "This week’s campaign",
           "Thursday: not done",
           "Today",
           "Tuesday: not done",
@@ -6334,7 +6734,7 @@
           "T",
           "This month",
           "This week",
-          "This week\u2019s campaign",
+          "This week’s campaign",
           "Thursday: not done",
           "Today",
           "Tuesday: not done",
@@ -6390,7 +6790,7 @@
           "T",
           "This month",
           "This week",
-          "This week\u2019s campaign",
+          "This week’s campaign",
           "This year",
           "Thursday: not done",
           "Today",
@@ -6438,7 +6838,7 @@
           "T",
           "This month",
           "This week",
-          "This week\u2019s campaign",
+          "This week’s campaign",
           "This year",
           "Thursday: not done",
           "Today",
@@ -6495,7 +6895,7 @@
           "T",
           "This month",
           "This week",
-          "This week\u2019s campaign",
+          "This week’s campaign",
           "This year",
           "Thursday: not done",
           "Today",
@@ -6543,7 +6943,7 @@
           "T",
           "This month",
           "This week",
-          "This week\u2019s campaign",
+          "This week’s campaign",
           "This year",
           "Thursday: not done",
           "Today",
@@ -6618,7 +7018,7 @@
           "Sprints",
           "The alphabet",
           "The golden ratio",
-          "The keyboard\u2019s rows",
+          "The keyboard’s rows",
           "The pangram",
           "The periodic table",
           "The phonetic alphabet",
@@ -6684,7 +7084,7 @@
           "Sprints",
           "The alphabet",
           "The golden ratio",
-          "The keyboard\u2019s rows",
+          "The keyboard’s rows",
           "The pangram",
           "The periodic table",
           "The phonetic alphabet",
@@ -6759,7 +7159,7 @@
           "Sprints",
           "The alphabet",
           "The golden ratio",
-          "The keyboard\u2019s rows",
+          "The keyboard’s rows",
           "The pangram",
           "The periodic table",
           "The phonetic alphabet",
@@ -6825,7 +7225,7 @@
           "Sprints",
           "The alphabet",
           "The golden ratio",
-          "The keyboard\u2019s rows",
+          "The keyboard’s rows",
           "The pangram",
           "The periodic table",
           "The phonetic alphabet",
@@ -6898,7 +7298,7 @@
           "Sprints",
           "The alphabet",
           "The golden ratio",
-          "The keyboard\u2019s rows",
+          "The keyboard’s rows",
           "The pangram",
           "The periodic table",
           "The phonetic alphabet",
@@ -6964,7 +7364,7 @@
           "Sprints",
           "The alphabet",
           "The golden ratio",
-          "The keyboard\u2019s rows",
+          "The keyboard’s rows",
           "The pangram",
           "The periodic table",
           "The phonetic alphabet",
@@ -7039,7 +7439,7 @@
           "Sprints",
           "The alphabet",
           "The golden ratio",
-          "The keyboard\u2019s rows",
+          "The keyboard’s rows",
           "The pangram",
           "The periodic table",
           "The phonetic alphabet",
@@ -7105,7 +7505,7 @@
           "Sprints",
           "The alphabet",
           "The golden ratio",
-          "The keyboard\u2019s rows",
+          "The keyboard’s rows",
           "The pangram",
           "The periodic table",
           "The phonetic alphabet",
@@ -7659,13 +8059,13 @@
           "Search parables",
           "See all",
           "Under 600 characters",
-          "\u201cThe Fox and the Grapes\u201d",
-          "\u201cThe Gnat and the Bull\u201d",
-          "\u201cThe Goose That Laid the Golden Eggs\u201d",
-          "\u201cThe Moon and Her Mother\u201d",
-          "\u201cThe Old Woman and the Wine-Jar\u201d",
-          "\u201cThe Shipwrecked Man and the Sea\u201d",
-          "\u201cThe Thieves and the Cock\u201d"
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”",
+          "“The Old Woman and the Wine-Jar”",
+          "“The Shipwrecked Man and the Sea”",
+          "“The Thieves and the Cock”"
         ]
       },
       "on": {
@@ -7679,13 +8079,13 @@
           "Search parables",
           "See all",
           "Under 600 characters",
-          "\u201cThe Fox and the Grapes\u201d",
-          "\u201cThe Gnat and the Bull\u201d",
-          "\u201cThe Goose That Laid the Golden Eggs\u201d",
-          "\u201cThe Moon and Her Mother\u201d",
-          "\u201cThe Old Woman and the Wine-Jar\u201d",
-          "\u201cThe Shipwrecked Man and the Sea\u201d",
-          "\u201cThe Thieves and the Cock\u201d"
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”",
+          "“The Old Woman and the Wine-Jar”",
+          "“The Shipwrecked Man and the Sea”",
+          "“The Thieves and the Cock”"
         ]
       }
     }
@@ -7708,13 +8108,13 @@
           "Search parables",
           "See all",
           "Under 600 characters",
-          "\u201cThe Fox and the Grapes\u201d",
-          "\u201cThe Gnat and the Bull\u201d",
-          "\u201cThe Goose That Laid the Golden Eggs\u201d",
-          "\u201cThe Moon and Her Mother\u201d",
-          "\u201cThe Old Woman and the Wine-Jar\u201d",
-          "\u201cThe Shipwrecked Man and the Sea\u201d",
-          "\u201cThe Thieves and the Cock\u201d"
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”",
+          "“The Old Woman and the Wine-Jar”",
+          "“The Shipwrecked Man and the Sea”",
+          "“The Thieves and the Cock”"
         ]
       },
       "on": {
@@ -7728,13 +8128,13 @@
           "Search parables",
           "See all",
           "Under 600 characters",
-          "\u201cThe Fox and the Grapes\u201d",
-          "\u201cThe Gnat and the Bull\u201d",
-          "\u201cThe Goose That Laid the Golden Eggs\u201d",
-          "\u201cThe Moon and Her Mother\u201d",
-          "\u201cThe Old Woman and the Wine-Jar\u201d",
-          "\u201cThe Shipwrecked Man and the Sea\u201d",
-          "\u201cThe Thieves and the Cock\u201d"
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”",
+          "“The Old Woman and the Wine-Jar”",
+          "“The Shipwrecked Man and the Sea”",
+          "“The Thieves and the Cock”"
         ]
       }
     }
@@ -7767,10 +8167,10 @@
           "about 2 minutes to type",
           "about 3 minutes to type",
           "about 4 minutes to type",
-          "\u201cThe Fox and the Grapes\u201d",
-          "\u201cThe Gnat and the Bull\u201d",
-          "\u201cThe Goose That Laid the Golden Eggs\u201d",
-          "\u201cThe Moon and Her Mother\u201d"
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”"
         ]
       },
       "on": {
@@ -7794,10 +8194,10 @@
           "about 2 minutes to type",
           "about 3 minutes to type",
           "about 4 minutes to type",
-          "\u201cThe Fox and the Grapes\u201d",
-          "\u201cThe Gnat and the Bull\u201d",
-          "\u201cThe Goose That Laid the Golden Eggs\u201d",
-          "\u201cThe Moon and Her Mother\u201d"
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”"
         ]
       }
     }
@@ -7830,10 +8230,10 @@
           "about 2 minutes to type",
           "about 3 minutes to type",
           "about 4 minutes to type",
-          "\u201cThe Fox and the Grapes\u201d",
-          "\u201cThe Gnat and the Bull\u201d",
-          "\u201cThe Goose That Laid the Golden Eggs\u201d",
-          "\u201cThe Moon and Her Mother\u201d"
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”"
         ]
       },
       "on": {
@@ -7857,10 +8257,10 @@
           "about 2 minutes to type",
           "about 3 minutes to type",
           "about 4 minutes to type",
-          "\u201cThe Fox and the Grapes\u201d",
-          "\u201cThe Gnat and the Bull\u201d",
-          "\u201cThe Goose That Laid the Golden Eggs\u201d",
-          "\u201cThe Moon and Her Mother\u201d"
+          "“The Fox and the Grapes”",
+          "“The Gnat and the Bull”",
+          "“The Goose That Laid the Golden Eggs”",
+          "“The Moon and Her Mother”"
         ]
       }
     }
@@ -7894,7 +8294,7 @@
           "Mode",
           "Options",
           "Pi",
-          "Pi \u00b7 Shown",
+          "Pi · Shown",
           "Shown",
           "Shown or from memory",
           "Stop on error",
@@ -7928,7 +8328,7 @@
           "Mode",
           "Options",
           "Pi",
-          "Pi \u00b7 Shown",
+          "Pi · Shown",
           "Shown",
           "Shown or from memory",
           "Stop on error",
@@ -7971,7 +8371,7 @@
           "Mode",
           "Options",
           "Pi",
-          "Pi \u00b7 Shown",
+          "Pi · Shown",
           "Shown",
           "Shown or from memory",
           "Stop on error",
@@ -8005,7 +8405,7 @@
           "Mode",
           "Options",
           "Pi",
-          "Pi \u00b7 Shown",
+          "Pi · Shown",
           "Shown",
           "Shown or from memory",
           "Stop on error",
@@ -8040,7 +8440,7 @@
           "6939937510",
           "8979323846",
           "End the run",
-          "Pi \u00b7 Shown",
+          "Pi · Shown",
           "Type Pi",
           "digits"
         ]
@@ -8059,7 +8459,7 @@
           "6939937510",
           "8979323846",
           "End the run",
-          "Pi \u00b7 Shown",
+          "Pi · Shown",
           "Type Pi",
           "digits"
         ]
@@ -8087,7 +8487,7 @@
           "6939937510",
           "8979323846",
           "End the run",
-          "Pi \u00b7 Shown",
+          "Pi · Shown",
           "Type Pi",
           "digits"
         ]
@@ -8106,7 +8506,7 @@
           "6939937510",
           "8979323846",
           "End the run",
-          "Pi \u00b7 Shown",
+          "Pi · Shown",
           "Type Pi",
           "digits"
         ]
@@ -8369,13 +8769,13 @@
           "Scenes",
           "Search the plays",
           "See all",
-          "\u201cA Midsummer Night\u2019s Dream, Act III, Sce",
-          "\u201cJulius Caesar, Act III, Scene II\u201d",
-          "\u201cKing Lear, Act III, Scene II\u201d",
-          "\u201cRomeo and Juliet, Act II, Scene II\u201d",
-          "\u201cThe Alchemist, Act I, Scene I\u201d",
-          "\u201cThe Tragical History of Doctor Faustus,",
-          "\u201cTwelfth Night, Act II, Scene V\u201d"
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“King Lear, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“The Alchemist, Act I, Scene I”",
+          "“The Tragical History of Doctor Faustus,",
+          "“Twelfth Night, Act II, Scene V”"
         ]
       },
       "on": {
@@ -8389,13 +8789,13 @@
           "Scenes",
           "Search the plays",
           "See all",
-          "\u201cA Midsummer Night\u2019s Dream, Act III, Sce",
-          "\u201cJulius Caesar, Act III, Scene II\u201d",
-          "\u201cKing Lear, Act III, Scene II\u201d",
-          "\u201cRomeo and Juliet, Act II, Scene II\u201d",
-          "\u201cThe Alchemist, Act I, Scene I\u201d",
-          "\u201cThe Tragical History of Doctor Faustus,",
-          "\u201cTwelfth Night, Act II, Scene V\u201d"
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“King Lear, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“The Alchemist, Act I, Scene I”",
+          "“The Tragical History of Doctor Faustus,",
+          "“Twelfth Night, Act II, Scene V”"
         ]
       }
     }
@@ -8418,13 +8818,13 @@
           "Scenes",
           "Search the plays",
           "See all",
-          "\u201cA Midsummer Night\u2019s Dream, Act III, Sce",
-          "\u201cJulius Caesar, Act III, Scene II\u201d",
-          "\u201cKing Lear, Act III, Scene II\u201d",
-          "\u201cRomeo and Juliet, Act II, Scene II\u201d",
-          "\u201cThe Alchemist, Act I, Scene I\u201d",
-          "\u201cThe Tragical History of Doctor Faustus,",
-          "\u201cTwelfth Night, Act II, Scene V\u201d"
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“King Lear, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“The Alchemist, Act I, Scene I”",
+          "“The Tragical History of Doctor Faustus,",
+          "“Twelfth Night, Act II, Scene V”"
         ]
       },
       "on": {
@@ -8438,13 +8838,13 @@
           "Scenes",
           "Search the plays",
           "See all",
-          "\u201cA Midsummer Night\u2019s Dream, Act III, Sce",
-          "\u201cJulius Caesar, Act III, Scene II\u201d",
-          "\u201cKing Lear, Act III, Scene II\u201d",
-          "\u201cRomeo and Juliet, Act II, Scene II\u201d",
-          "\u201cThe Alchemist, Act I, Scene I\u201d",
-          "\u201cThe Tragical History of Doctor Faustus,",
-          "\u201cTwelfth Night, Act II, Scene V\u201d"
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“King Lear, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“The Alchemist, Act I, Scene I”",
+          "“The Tragical History of Doctor Faustus,",
+          "“Twelfth Night, Act II, Scene V”"
         ]
       }
     }
@@ -8468,16 +8868,16 @@
           "Filters",
           "Library",
           "Plays",
-          "Roswitha of Gandersheim \u00b7 10th century \u00b7",
+          "Roswitha of Gandersheim · 10th century ·",
           "Scenes",
           "Search the plays",
           "See all",
           "William Shakespeare",
           "about 1 hour to type",
-          "\u201cA Midsummer Night\u2019s Dream, Act III, Sce",
-          "\u201cJulius Caesar, Act III, Scene II\u201d",
-          "\u201cRomeo and Juliet, Act II, Scene II\u201d",
-          "\u201cTwelfth Night, Act II, Scene V\u201d"
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“Twelfth Night, Act II, Scene V”"
         ]
       },
       "on": {
@@ -8492,16 +8892,16 @@
           "Filters",
           "Library",
           "Plays",
-          "Roswitha of Gandersheim \u00b7 10th century \u00b7",
+          "Roswitha of Gandersheim · 10th century ·",
           "Scenes",
           "Search the plays",
           "See all",
           "William Shakespeare",
           "about 1 hour to type",
-          "\u201cA Midsummer Night\u2019s Dream, Act III, Sce",
-          "\u201cJulius Caesar, Act III, Scene II\u201d",
-          "\u201cRomeo and Juliet, Act II, Scene II\u201d",
-          "\u201cTwelfth Night, Act II, Scene V\u201d"
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“Twelfth Night, Act II, Scene V”"
         ]
       }
     }
@@ -8525,16 +8925,16 @@
           "Filters",
           "Library",
           "Plays",
-          "Roswitha of Gandersheim \u00b7 10th century \u00b7",
+          "Roswitha of Gandersheim · 10th century ·",
           "Scenes",
           "Search the plays",
           "See all",
           "William Shakespeare",
           "about 1 hour to type",
-          "\u201cA Midsummer Night\u2019s Dream, Act III, Sce",
-          "\u201cJulius Caesar, Act III, Scene II\u201d",
-          "\u201cRomeo and Juliet, Act II, Scene II\u201d",
-          "\u201cTwelfth Night, Act II, Scene V\u201d"
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“Twelfth Night, Act II, Scene V”"
         ]
       },
       "on": {
@@ -8549,16 +8949,16 @@
           "Filters",
           "Library",
           "Plays",
-          "Roswitha of Gandersheim \u00b7 10th century \u00b7",
+          "Roswitha of Gandersheim · 10th century ·",
           "Scenes",
           "Search the plays",
           "See all",
           "William Shakespeare",
           "about 1 hour to type",
-          "\u201cA Midsummer Night\u2019s Dream, Act III, Sce",
-          "\u201cJulius Caesar, Act III, Scene II\u201d",
-          "\u201cRomeo and Juliet, Act II, Scene II\u201d",
-          "\u201cTwelfth Night, Act II, Scene V\u201d"
+          "“A Midsummer Night’s Dream, Act III, Sce",
+          "“Julius Caesar, Act III, Scene II”",
+          "“Romeo and Juliet, Act II, Scene II”",
+          "“Twelfth Night, Act II, Scene V”"
         ]
       }
     }
@@ -8590,8 +8990,8 @@
           "Song of Myself (excerpt)",
           "Start typing",
           "about 2 minutes to type",
-          "\u00b7",
-          "\u00b7 1891"
+          "·",
+          "· 1891"
         ]
       },
       "on": {
@@ -8614,8 +9014,8 @@
           "Song of Myself (excerpt)",
           "Start typing",
           "about 2 minutes to type",
-          "\u00b7",
-          "\u00b7 1891"
+          "·",
+          "· 1891"
         ]
       }
     }
@@ -8647,8 +9047,8 @@
           "Song of Myself (excerpt)",
           "Start typing",
           "about 2 minutes to type",
-          "\u00b7",
-          "\u00b7 1891"
+          "·",
+          "· 1891"
         ]
       },
       "on": {
@@ -8671,8 +9071,8 @@
           "Song of Myself (excerpt)",
           "Start typing",
           "about 2 minutes to type",
-          "\u00b7",
-          "\u00b7 1891"
+          "·",
+          "· 1891"
         ]
       }
     }
@@ -8711,7 +9111,7 @@
           "William Shakespeare",
           "about 1 minute to type",
           "about 2 minutes to type",
-          "\u00b7"
+          "·"
         ]
       },
       "on": {
@@ -8741,7 +9141,7 @@
           "William Shakespeare",
           "about 1 minute to type",
           "about 2 minutes to type",
-          "\u00b7"
+          "·"
         ]
       }
     }
@@ -8780,7 +9180,7 @@
           "William Shakespeare",
           "about 1 minute to type",
           "about 2 minutes to type",
-          "\u00b7"
+          "·"
         ]
       },
       "on": {
@@ -8810,7 +9210,7 @@
           "William Shakespeare",
           "about 1 minute to type",
           "about 2 minutes to type",
-          "\u00b7"
+          "·"
         ]
       }
     }
@@ -9187,10 +9587,10 @@
           "All State education is a sort of dynamo ",
           "All the steam in the world could not, li",
           "But the very fact that a Line is visible",
-          "Edwin A. Abbott \u00b7 \u00b7 1884",
+          "Edwin A. Abbott · · 1884",
           "Filters",
           "Flatland",
-          "Henry Adams \u00b7 \u00b7 1918",
+          "Henry Adams · · 1918",
           "Library",
           "Quotes",
           "Search words, authors, works and years",
@@ -9206,10 +9606,10 @@
           "All State education is a sort of dynamo ",
           "All the steam in the world could not, li",
           "But the very fact that a Line is visible",
-          "Edwin A. Abbott \u00b7 \u00b7 1884",
+          "Edwin A. Abbott · · 1884",
           "Filters",
           "Flatland",
-          "Henry Adams \u00b7 \u00b7 1918",
+          "Henry Adams · · 1918",
           "Library",
           "Quotes",
           "Search words, authors, works and years",
@@ -9234,10 +9634,10 @@
           "All State education is a sort of dynamo ",
           "All the steam in the world could not, li",
           "But the very fact that a Line is visible",
-          "Edwin A. Abbott \u00b7 \u00b7 1884",
+          "Edwin A. Abbott · · 1884",
           "Filters",
           "Flatland",
-          "Henry Adams \u00b7 \u00b7 1918",
+          "Henry Adams · · 1918",
           "Library",
           "Quotes",
           "Search words, authors, works and years",
@@ -9253,10 +9653,10 @@
           "All State education is a sort of dynamo ",
           "All the steam in the world could not, li",
           "But the very fact that a Line is visible",
-          "Edwin A. Abbott \u00b7 \u00b7 1884",
+          "Edwin A. Abbott · · 1884",
           "Filters",
           "Flatland",
-          "Henry Adams \u00b7 \u00b7 1918",
+          "Henry Adams · · 1918",
           "Library",
           "Quotes",
           "Search words, authors, works and years",
@@ -9281,10 +9681,10 @@
           "All State education is a sort of dynamo ",
           "All the steam in the world could not, li",
           "But the very fact that a Line is visible",
-          "Edwin A. Abbott \u00b7 \u00b7 1884",
+          "Edwin A. Abbott · · 1884",
           "Filters",
           "Flatland",
-          "Henry Adams \u00b7 \u00b7 1918",
+          "Henry Adams · · 1918",
           "Library",
           "Quotes",
           "Search words, authors, works and years",
@@ -9300,10 +9700,10 @@
           "All State education is a sort of dynamo ",
           "All the steam in the world could not, li",
           "But the very fact that a Line is visible",
-          "Edwin A. Abbott \u00b7 \u00b7 1884",
+          "Edwin A. Abbott · · 1884",
           "Filters",
           "Flatland",
-          "Henry Adams \u00b7 \u00b7 1918",
+          "Henry Adams · · 1918",
           "Library",
           "Quotes",
           "Search words, authors, works and years",
@@ -9328,10 +9728,10 @@
           "All State education is a sort of dynamo ",
           "All the steam in the world could not, li",
           "But the very fact that a Line is visible",
-          "Edwin A. Abbott \u00b7 \u00b7 1884",
+          "Edwin A. Abbott · · 1884",
           "Filters",
           "Flatland",
-          "Henry Adams \u00b7 \u00b7 1918",
+          "Henry Adams · · 1918",
           "Library",
           "Quotes",
           "Search words, authors, works and years",
@@ -9347,10 +9747,10 @@
           "All State education is a sort of dynamo ",
           "All the steam in the world could not, li",
           "But the very fact that a Line is visible",
-          "Edwin A. Abbott \u00b7 \u00b7 1884",
+          "Edwin A. Abbott · · 1884",
           "Filters",
           "Flatland",
-          "Henry Adams \u00b7 \u00b7 1918",
+          "Henry Adams · · 1918",
           "Library",
           "Quotes",
           "Search words, authors, works and years",
@@ -9715,8 +10115,8 @@
         "n": 57,
         "texts": [
           "Alice was beginning to get very tired of",
-          "Alice\u2019s Adventures in Wonderland",
-          "Back to Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
+          "Back to Alice’s Adventures in Wonderland",
           "Chapter",
           "Down the Rabbit-Hole",
           "Highlights and notes",
@@ -9731,8 +10131,8 @@
         "n": 57,
         "texts": [
           "Alice was beginning to get very tired of",
-          "Alice\u2019s Adventures in Wonderland",
-          "Back to Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
+          "Back to Alice’s Adventures in Wonderland",
           "Chapter",
           "Down the Rabbit-Hole",
           "Highlights and notes",
@@ -9756,8 +10156,8 @@
         "n": 57,
         "texts": [
           "Alice was beginning to get very tired of",
-          "Alice\u2019s Adventures in Wonderland",
-          "Back to Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
+          "Back to Alice’s Adventures in Wonderland",
           "Chapter",
           "Down the Rabbit-Hole",
           "Highlights and notes",
@@ -9772,8 +10172,8 @@
         "n": 57,
         "texts": [
           "Alice was beginning to get very tired of",
-          "Alice\u2019s Adventures in Wonderland",
-          "Back to Alice\u2019s Adventures in Wonderland",
+          "Alice’s Adventures in Wonderland",
+          "Back to Alice’s Adventures in Wonderland",
           "Chapter",
           "Down the Rabbit-Hole",
           "Highlights and notes",
@@ -9806,7 +10206,7 @@
           "Rhymes",
           "Search titles, writers and words",
           "Start typing",
-          "Traditional \u00b7 published 1884 \u00b7 23 words",
+          "Traditional · published 1884 · 23 words",
           "Traditional, published 1916",
           "a, b, c, d, e, f, g",
           "a, b, c, d, e, f, g,"
@@ -9826,7 +10226,7 @@
           "Rhymes",
           "Search titles, writers and words",
           "Start typing",
-          "Traditional \u00b7 published 1884 \u00b7 23 words",
+          "Traditional · published 1884 · 23 words",
           "Traditional, published 1916",
           "a, b, c, d, e, f, g",
           "a, b, c, d, e, f, g,"
@@ -9855,7 +10255,7 @@
           "Rhymes",
           "Search titles, writers and words",
           "Start typing",
-          "Traditional \u00b7 published 1884 \u00b7 23 words",
+          "Traditional · published 1884 · 23 words",
           "Traditional, published 1916",
           "a, b, c, d, e, f, g",
           "a, b, c, d, e, f, g,"
@@ -9875,7 +10275,7 @@
           "Rhymes",
           "Search titles, writers and words",
           "Start typing",
-          "Traditional \u00b7 published 1884 \u00b7 23 words",
+          "Traditional · published 1884 · 23 words",
           "Traditional, published 1916",
           "a, b, c, d, e, f, g",
           "a, b, c, d, e, f, g,"
@@ -9908,8 +10308,8 @@
           "Rhymes",
           "Search titles, writers and words",
           "Start typing",
-          "Traditional \u00b7 published 1884 \u00b7 23 words",
-          "Traditional \u00b7 published 1916 \u00b7 15 words",
+          "Traditional · published 1884 · 23 words",
+          "Traditional · published 1916 · 15 words",
           "Traditional, published 1916",
           "a, b, c, d, e, f, g",
           "a, b, c, d, e, f, g,"
@@ -9933,8 +10333,8 @@
           "Rhymes",
           "Search titles, writers and words",
           "Start typing",
-          "Traditional \u00b7 published 1884 \u00b7 23 words",
-          "Traditional \u00b7 published 1916 \u00b7 15 words",
+          "Traditional · published 1884 · 23 words",
+          "Traditional · published 1916 · 15 words",
           "Traditional, published 1916",
           "a, b, c, d, e, f, g",
           "a, b, c, d, e, f, g,"
@@ -9967,8 +10367,8 @@
           "Rhymes",
           "Search titles, writers and words",
           "Start typing",
-          "Traditional \u00b7 published 1884 \u00b7 23 words",
-          "Traditional \u00b7 published 1916 \u00b7 15 words",
+          "Traditional · published 1884 · 23 words",
+          "Traditional · published 1916 · 15 words",
           "Traditional, published 1916",
           "a, b, c, d, e, f, g",
           "a, b, c, d, e, f, g,"
@@ -9992,8 +10392,8 @@
           "Rhymes",
           "Search titles, writers and words",
           "Start typing",
-          "Traditional \u00b7 published 1884 \u00b7 23 words",
-          "Traditional \u00b7 published 1916 \u00b7 15 words",
+          "Traditional · published 1884 · 23 words",
+          "Traditional · published 1916 · 15 words",
           "Traditional, published 1916",
           "a, b, c, d, e, f, g",
           "a, b, c, d, e, f, g,"
@@ -10209,6 +10609,186 @@
       }
     }
   },
+  "search-panel-computer-dark": {
+    "file": "search-panel-computer-dark.webp",
+    "width": 1360,
+    "height": 960,
+    "bytes": 16666,
+    "sha": "3078fc3886e193957de8861db08e87bf02e025b641b957836ff27465980497a4",
+    "fp": {
+      "off": {
+        "hash": "a8f2f82eeed84d354a88a5e632e65b5aab8cf124f99373b9afaa1c2f46d6ea82",
+        "n": 59,
+        "texts": [
+          "30 seconds",
+          "Close",
+          "F key drill",
+          "First lesson",
+          "Guide",
+          "Places",
+          "Settings",
+          "Start",
+          "Start typing",
+          "Stats",
+          "Today",
+          "Today's quote"
+        ]
+      },
+      "on": {
+        "hash": "a8f2f82eeed84d354a88a5e632e65b5aab8cf124f99373b9afaa1c2f46d6ea82",
+        "n": 59,
+        "texts": [
+          "30 seconds",
+          "Close",
+          "F key drill",
+          "First lesson",
+          "Guide",
+          "Places",
+          "Settings",
+          "Start",
+          "Start typing",
+          "Stats",
+          "Today",
+          "Today's quote"
+        ]
+      }
+    }
+  },
+  "search-panel-computer-light": {
+    "file": "search-panel-computer-light.webp",
+    "width": 1360,
+    "height": 960,
+    "bytes": 17210,
+    "sha": "302aa10c62ad9e5d996eadcc669a28dcf8203c81c175eae31d219285b35f4a44",
+    "fp": {
+      "off": {
+        "hash": "0e2606edd925e5e1bd3a89485c16e0d26644ce59afd843e1136d242844653a26",
+        "n": 59,
+        "texts": [
+          "30 seconds",
+          "Close",
+          "F key drill",
+          "First lesson",
+          "Guide",
+          "Places",
+          "Settings",
+          "Start",
+          "Start typing",
+          "Stats",
+          "Today",
+          "Today's quote"
+        ]
+      },
+      "on": {
+        "hash": "0e2606edd925e5e1bd3a89485c16e0d26644ce59afd843e1136d242844653a26",
+        "n": 59,
+        "texts": [
+          "30 seconds",
+          "Close",
+          "F key drill",
+          "First lesson",
+          "Guide",
+          "Places",
+          "Settings",
+          "Start",
+          "Start typing",
+          "Stats",
+          "Today",
+          "Today's quote"
+        ]
+      }
+    }
+  },
+  "search-panel-phone-dark": {
+    "file": "search-panel-phone-dark.webp",
+    "width": 780,
+    "height": 1688,
+    "bytes": 16402,
+    "sha": "a32fb4cf742bc483aa08eaff04c256a5d298011da30383e23c847ef8285f3500",
+    "fp": {
+      "off": {
+        "hash": "7aceaea75c6ed33cb34e46b062d3504d5d42c685d5858ae0c53fd443251208e0",
+        "n": 59,
+        "texts": [
+          "30 seconds",
+          "Close",
+          "F key drill",
+          "First lesson",
+          "Guide",
+          "Places",
+          "Settings",
+          "Start",
+          "Start typing",
+          "Stats",
+          "Today",
+          "Today's quote"
+        ]
+      },
+      "on": {
+        "hash": "7aceaea75c6ed33cb34e46b062d3504d5d42c685d5858ae0c53fd443251208e0",
+        "n": 59,
+        "texts": [
+          "30 seconds",
+          "Close",
+          "F key drill",
+          "First lesson",
+          "Guide",
+          "Places",
+          "Settings",
+          "Start",
+          "Start typing",
+          "Stats",
+          "Today",
+          "Today's quote"
+        ]
+      }
+    }
+  },
+  "search-panel-phone-light": {
+    "file": "search-panel-phone-light.webp",
+    "width": 780,
+    "height": 1688,
+    "bytes": 16774,
+    "sha": "3499720fc573c584d3d9a5a251f94d5473d11cfdc1cd29a3fa74a4ba1423abe2",
+    "fp": {
+      "off": {
+        "hash": "d3da13f3d3f2c244da796be4d1f4fe3a86040965c23ecac9f9ab137c9d9d75b9",
+        "n": 59,
+        "texts": [
+          "30 seconds",
+          "Close",
+          "F key drill",
+          "First lesson",
+          "Guide",
+          "Places",
+          "Settings",
+          "Start",
+          "Start typing",
+          "Stats",
+          "Today",
+          "Today's quote"
+        ]
+      },
+      "on": {
+        "hash": "d3da13f3d3f2c244da796be4d1f4fe3a86040965c23ecac9f9ab137c9d9d75b9",
+        "n": 59,
+        "texts": [
+          "30 seconds",
+          "Close",
+          "F key drill",
+          "First lesson",
+          "Guide",
+          "Places",
+          "Settings",
+          "Start",
+          "Start typing",
+          "Stats",
+          "Today",
+          "Today's quote"
+        ]
+      }
+    }
+  },
   "self-talk-computer-dark": {
     "file": "self-talk-computer-dark.webp",
     "width": 1536,
@@ -10224,8 +10804,8 @@
           "As a Man Thinketh",
           "Cherish your visions; cherish your ideal",
           "Filters",
-          "James Allen \u00b7 \u00b7 Thought and Purpose",
-          "James Allen \u00b7 \u00b7 Visions and Ideals",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
           "Library",
           "Search lines, writers and works",
           "Self-talk",
@@ -10241,8 +10821,8 @@
           "As a Man Thinketh",
           "Cherish your visions; cherish your ideal",
           "Filters",
-          "James Allen \u00b7 \u00b7 Thought and Purpose",
-          "James Allen \u00b7 \u00b7 Visions and Ideals",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
           "Library",
           "Search lines, writers and works",
           "Self-talk",
@@ -10267,8 +10847,8 @@
           "As a Man Thinketh",
           "Cherish your visions; cherish your ideal",
           "Filters",
-          "James Allen \u00b7 \u00b7 Thought and Purpose",
-          "James Allen \u00b7 \u00b7 Visions and Ideals",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
           "Library",
           "Search lines, writers and works",
           "Self-talk",
@@ -10284,8 +10864,8 @@
           "As a Man Thinketh",
           "Cherish your visions; cherish your ideal",
           "Filters",
-          "James Allen \u00b7 \u00b7 Thought and Purpose",
-          "James Allen \u00b7 \u00b7 Visions and Ideals",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
           "Library",
           "Search lines, writers and works",
           "Self-talk",
@@ -10310,8 +10890,8 @@
           "As a Man Thinketh",
           "Cherish your visions; cherish your ideal",
           "Filters",
-          "James Allen \u00b7 \u00b7 Thought and Purpose",
-          "James Allen \u00b7 \u00b7 Visions and Ideals",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
           "Library",
           "Search lines, writers and works",
           "Self-talk",
@@ -10326,8 +10906,8 @@
           "As a Man Thinketh",
           "Cherish your visions; cherish your ideal",
           "Filters",
-          "James Allen \u00b7 \u00b7 Thought and Purpose",
-          "James Allen \u00b7 \u00b7 Visions and Ideals",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
           "Library",
           "Search lines, writers and works",
           "Self-talk",
@@ -10351,8 +10931,8 @@
           "As a Man Thinketh",
           "Cherish your visions; cherish your ideal",
           "Filters",
-          "James Allen \u00b7 \u00b7 Thought and Purpose",
-          "James Allen \u00b7 \u00b7 Visions and Ideals",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
           "Library",
           "Search lines, writers and works",
           "Self-talk",
@@ -10367,8 +10947,8 @@
           "As a Man Thinketh",
           "Cherish your visions; cherish your ideal",
           "Filters",
-          "James Allen \u00b7 \u00b7 Thought and Purpose",
-          "James Allen \u00b7 \u00b7 Visions and Ideals",
+          "James Allen · · Thought and Purpose",
+          "James Allen · · Visions and Ideals",
           "Library",
           "Search lines, writers and works",
           "Self-talk",
@@ -10396,7 +10976,7 @@
           "More",
           "New personal best",
           "Someone typed this",
-          "Time \u00b7 30s \u00b7 English 1k",
+          "Time · 30s · English 1k",
           "Try this yourself",
           "accuracy",
           "consistency",
@@ -10416,7 +10996,7 @@
           "More",
           "New personal best",
           "Someone typed this",
-          "Time \u00b7 30s \u00b7 English 1k",
+          "Time · 30s · English 1k",
           "Try this yourself",
           "accuracy",
           "consistency",
@@ -10445,7 +11025,7 @@
           "More",
           "New personal best",
           "Someone typed this",
-          "Time \u00b7 30s \u00b7 English 1k",
+          "Time · 30s · English 1k",
           "Try this yourself",
           "accuracy",
           "consistency",
@@ -10465,7 +11045,7 @@
           "More",
           "New personal best",
           "Someone typed this",
-          "Time \u00b7 30s \u00b7 English 1k",
+          "Time · 30s · English 1k",
           "Try this yourself",
           "accuracy",
           "consistency",
@@ -10494,7 +11074,7 @@
           "More",
           "New personal best",
           "Someone typed this",
-          "Time \u00b7 30s \u00b7 English 1k",
+          "Time · 30s · English 1k",
           "Try this yourself",
           "accuracy",
           "consistency",
@@ -10514,7 +11094,7 @@
           "More",
           "New personal best",
           "Someone typed this",
-          "Time \u00b7 30s \u00b7 English 1k",
+          "Time · 30s · English 1k",
           "Try this yourself",
           "accuracy",
           "consistency",
@@ -10543,7 +11123,7 @@
           "More",
           "New personal best",
           "Someone typed this",
-          "Time \u00b7 30s \u00b7 English 1k",
+          "Time · 30s · English 1k",
           "Try this yourself",
           "accuracy",
           "consistency",
@@ -10563,7 +11143,7 @@
           "More",
           "New personal best",
           "Someone typed this",
-          "Time \u00b7 30s \u00b7 English 1k",
+          "Time · 30s · English 1k",
           "Try this yourself",
           "accuracy",
           "consistency",
@@ -10829,6 +11409,106 @@
       }
     }
   },
+  "sign-in-computer-dark": {
+    "file": "sign-in-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 39204,
+    "sha": "89fabf926c2c007f22661b4204e88b63af89ef39366b95dd23d2817b13c7f4ad",
+    "fp": {
+      "on": {
+        "hash": "9e9a9f12f4359729db6a5b03de4b7d621fe0a0b7f265d62180c533de345c3bc8",
+        "n": 45,
+        "texts": [
+          "Account",
+          "Before you make an account: are you 13 o",
+          "Create an account, or sign in",
+          "Free, with no password and a codename ma",
+          "I keep only your answer, never your birt",
+          "No",
+          "The leaderboards, friends and duels.",
+          "Yes, I am 13 or older",
+          "You",
+          "Your runs, bests and settings on every d"
+        ]
+      }
+    }
+  },
+  "sign-in-computer-light": {
+    "file": "sign-in-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 40442,
+    "sha": "50d1a70f070981346b9c7d8428f4bcc035c9e8dfe688b67fe539fc99c58343d1",
+    "fp": {
+      "on": {
+        "hash": "e802c299c917bd24b7f6d3b4dedd1d09382b2e838f4022518d8c3d480f7ad323",
+        "n": 45,
+        "texts": [
+          "Account",
+          "Before you make an account: are you 13 o",
+          "Create an account, or sign in",
+          "Free, with no password and a codename ma",
+          "I keep only your answer, never your birt",
+          "No",
+          "The leaderboards, friends and duels.",
+          "Yes, I am 13 or older",
+          "You",
+          "Your runs, bests and settings on every d"
+        ]
+      }
+    }
+  },
+  "sign-in-phone-dark": {
+    "file": "sign-in-phone-dark.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 36840,
+    "sha": "782e162c9e10436aa8307424454737ed88e2bf4264f517ce906ac22e1cc2b3d5",
+    "fp": {
+      "on": {
+        "hash": "644e5851b982a2bae3ac48d661a8a5a1df879b1c1563b327d1d3985c88fdc3f3",
+        "n": 43,
+        "texts": [
+          "Account",
+          "Before you make an account: are you 13 o",
+          "Create an account, or sign in",
+          "Free, with no password and a codename ma",
+          "I keep only your answer, never your birt",
+          "No",
+          "The leaderboards, friends and duels.",
+          "Yes, I am 13 or older",
+          "You",
+          "Your runs, bests and settings on every d"
+        ]
+      }
+    }
+  },
+  "sign-in-phone-light": {
+    "file": "sign-in-phone-light.webp",
+    "width": 780,
+    "height": 1574,
+    "bytes": 38116,
+    "sha": "28d9653efca63c213812166517bd9e41fa154ef60d4e74ff40a54bbe63900c1f",
+    "fp": {
+      "on": {
+        "hash": "afb32a0701f748742b5b736129c8b11b49a56ecbf6000d381348d4e076ff41b2",
+        "n": 43,
+        "texts": [
+          "Account",
+          "Before you make an account: are you 13 o",
+          "Create an account, or sign in",
+          "Free, with no password and a codename ma",
+          "I keep only your answer, never your birt",
+          "No",
+          "The leaderboards, friends and duels.",
+          "Yes, I am 13 or older",
+          "You",
+          "Your runs, bests and settings on every d"
+        ]
+      }
+    }
+  },
   "songs-computer-dark": {
     "file": "songs-computer-dark.webp",
     "width": 2048,
@@ -10842,7 +11522,7 @@
         "texts": [
           "1,054 songs",
           "About the maypole new, with glee and mer",
-          "Anonymous \u00b7 First Book of Ballets to Fiv",
+          "Anonymous · First Book of Ballets to Fiv",
           "Auld Lang Syne",
           "Every song",
           "Filters",
@@ -10861,7 +11541,7 @@
         "texts": [
           "1,054 songs",
           "About the maypole new, with glee and mer",
-          "Anonymous \u00b7 First Book of Ballets to Fiv",
+          "Anonymous · First Book of Ballets to Fiv",
           "Auld Lang Syne",
           "Every song",
           "Filters",
@@ -10889,7 +11569,7 @@
         "texts": [
           "1,054 songs",
           "About the maypole new, with glee and mer",
-          "Anonymous \u00b7 First Book of Ballets to Fiv",
+          "Anonymous · First Book of Ballets to Fiv",
           "Auld Lang Syne",
           "Every song",
           "Filters",
@@ -10908,7 +11588,7 @@
         "texts": [
           "1,054 songs",
           "About the maypole new, with glee and mer",
-          "Anonymous \u00b7 First Book of Ballets to Fiv",
+          "Anonymous · First Book of Ballets to Fiv",
           "Auld Lang Syne",
           "Every song",
           "Filters",
@@ -10937,7 +11617,7 @@
           "1,054 songs",
           "About the maypole new, with glee and mer",
           "Action Off Copenhagen",
-          "Anonymous \u00b7 First Book of Ballets to Fiv",
+          "Anonymous · First Book of Ballets to Fiv",
           "Auld Lang Syne",
           "Every song",
           "Filters",
@@ -10948,7 +11628,7 @@
           "Should auld acquaintance be forgot,",
           "Songs",
           "Start typing",
-          "Traditional \u00b7 published 1908 \u00b7 474 words",
+          "Traditional · published 1908 · 474 words",
           "You undaunted sons of Britannia, lend an"
         ]
       },
@@ -10959,7 +11639,7 @@
           "1,054 songs",
           "About the maypole new, with glee and mer",
           "Action Off Copenhagen",
-          "Anonymous \u00b7 First Book of Ballets to Fiv",
+          "Anonymous · First Book of Ballets to Fiv",
           "Auld Lang Syne",
           "Every song",
           "Filters",
@@ -10970,7 +11650,7 @@
           "Should auld acquaintance be forgot,",
           "Songs",
           "Start typing",
-          "Traditional \u00b7 published 1908 \u00b7 474 words",
+          "Traditional · published 1908 · 474 words",
           "You undaunted sons of Britannia, lend an"
         ]
       }
@@ -10990,7 +11670,7 @@
           "1,054 songs",
           "About the maypole new, with glee and mer",
           "Action Off Copenhagen",
-          "Anonymous \u00b7 First Book of Ballets to Fiv",
+          "Anonymous · First Book of Ballets to Fiv",
           "Auld Lang Syne",
           "Every song",
           "Filters",
@@ -11001,7 +11681,7 @@
           "Should auld acquaintance be forgot,",
           "Songs",
           "Start typing",
-          "Traditional \u00b7 published 1908 \u00b7 474 words",
+          "Traditional · published 1908 · 474 words",
           "You undaunted sons of Britannia, lend an"
         ]
       },
@@ -11012,7 +11692,7 @@
           "1,054 songs",
           "About the maypole new, with glee and mer",
           "Action Off Copenhagen",
-          "Anonymous \u00b7 First Book of Ballets to Fiv",
+          "Anonymous · First Book of Ballets to Fiv",
           "Auld Lang Syne",
           "Every song",
           "Filters",
@@ -11023,7 +11703,7 @@
           "Should auld acquaintance be forgot,",
           "Songs",
           "Start typing",
-          "Traditional \u00b7 published 1908 \u00b7 474 words",
+          "Traditional · published 1908 · 474 words",
           "You undaunted sons of Britannia, lend an"
         ]
       }
@@ -11048,7 +11728,7 @@
           "Fourscore and seven years ago our father",
           "In Favor of the Peloponnesian War",
           "Library",
-          "Pericles \u00b7 432 BC \u00b7",
+          "Pericles · 432 BC ·",
           "Read",
           "Search the speeches",
           "Speeches",
@@ -11069,7 +11749,7 @@
           "Fourscore and seven years ago our father",
           "In Favor of the Peloponnesian War",
           "Library",
-          "Pericles \u00b7 432 BC \u00b7",
+          "Pericles · 432 BC ·",
           "Read",
           "Search the speeches",
           "Speeches",
@@ -11099,7 +11779,7 @@
           "Fourscore and seven years ago our father",
           "In Favor of the Peloponnesian War",
           "Library",
-          "Pericles \u00b7 432 BC \u00b7",
+          "Pericles · 432 BC ·",
           "Read",
           "Search the speeches",
           "Speeches",
@@ -11120,7 +11800,7 @@
           "Fourscore and seven years ago our father",
           "In Favor of the Peloponnesian War",
           "Library",
-          "Pericles \u00b7 432 BC \u00b7",
+          "Pericles · 432 BC ·",
           "Read",
           "Search the speeches",
           "Speeches",
@@ -11154,8 +11834,8 @@
           "In Favor of the Peloponnesian War",
           "Library",
           "On Those Who Died in the War",
-          "Pericles \u00b7 430 BC \u00b7",
-          "Pericles \u00b7 432 BC \u00b7",
+          "Pericles · 430 BC ·",
+          "Pericles · 432 BC ·",
           "Read",
           "Search the speeches",
           "Speeches",
@@ -11182,8 +11862,8 @@
           "In Favor of the Peloponnesian War",
           "Library",
           "On Those Who Died in the War",
-          "Pericles \u00b7 430 BC \u00b7",
-          "Pericles \u00b7 432 BC \u00b7",
+          "Pericles · 430 BC ·",
+          "Pericles · 432 BC ·",
           "Read",
           "Search the speeches",
           "Speeches",
@@ -11219,8 +11899,8 @@
           "In Favor of the Peloponnesian War",
           "Library",
           "On Those Who Died in the War",
-          "Pericles \u00b7 430 BC \u00b7",
-          "Pericles \u00b7 432 BC \u00b7",
+          "Pericles · 430 BC ·",
+          "Pericles · 432 BC ·",
           "Read",
           "Search the speeches",
           "Speeches",
@@ -11247,8 +11927,8 @@
           "In Favor of the Peloponnesian War",
           "Library",
           "On Those Who Died in the War",
-          "Pericles \u00b7 430 BC \u00b7",
-          "Pericles \u00b7 432 BC \u00b7",
+          "Pericles · 430 BC ·",
+          "Pericles · 432 BC ·",
           "Read",
           "Search the speeches",
           "Speeches",
@@ -11747,13 +12427,13 @@
           "See all",
           "Short stories",
           "Under 2,500 words",
-          "\u201cAccording to Their Lights\u201d",
-          "\u201cAcross the Straits\u201d",
-          "\u201cAllerleirauh\u201d",
-          "\u201cThe Beautiful Suit\u201d",
-          "\u201cThe Boarded Window\u201d",
-          "\u201cThe Bride of the Man-Horse\u201d",
-          "\u201cThe Cats of Ulthar\u201d"
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“The Beautiful Suit”",
+          "“The Boarded Window”",
+          "“The Bride of the Man-Horse”",
+          "“The Cats of Ulthar”"
         ]
       },
       "on": {
@@ -11767,13 +12447,13 @@
           "See all",
           "Short stories",
           "Under 2,500 words",
-          "\u201cAccording to Their Lights\u201d",
-          "\u201cAcross the Straits\u201d",
-          "\u201cAllerleirauh\u201d",
-          "\u201cThe Beautiful Suit\u201d",
-          "\u201cThe Boarded Window\u201d",
-          "\u201cThe Bride of the Man-Horse\u201d",
-          "\u201cThe Cats of Ulthar\u201d"
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“The Beautiful Suit”",
+          "“The Boarded Window”",
+          "“The Bride of the Man-Horse”",
+          "“The Cats of Ulthar”"
         ]
       }
     },
@@ -11801,13 +12481,13 @@
           "See all",
           "Short stories",
           "Under 2,500 words",
-          "\u201cAccording to Their Lights\u201d",
-          "\u201cAcross the Straits\u201d",
-          "\u201cAllerleirauh\u201d",
-          "\u201cThe Beautiful Suit\u201d",
-          "\u201cThe Boarded Window\u201d",
-          "\u201cThe Bride of the Man-Horse\u201d",
-          "\u201cThe Cats of Ulthar\u201d"
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“The Beautiful Suit”",
+          "“The Boarded Window”",
+          "“The Bride of the Man-Horse”",
+          "“The Cats of Ulthar”"
         ]
       },
       "on": {
@@ -11821,13 +12501,13 @@
           "See all",
           "Short stories",
           "Under 2,500 words",
-          "\u201cAccording to Their Lights\u201d",
-          "\u201cAcross the Straits\u201d",
-          "\u201cAllerleirauh\u201d",
-          "\u201cThe Beautiful Suit\u201d",
-          "\u201cThe Boarded Window\u201d",
-          "\u201cThe Bride of the Man-Horse\u201d",
-          "\u201cThe Cats of Ulthar\u201d"
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“The Beautiful Suit”",
+          "“The Boarded Window”",
+          "“The Bride of the Man-Horse”",
+          "“The Cats of Ulthar”"
         ]
       }
     },
@@ -11851,10 +12531,10 @@
           "2.5 hr",
           "55 min",
           "665 stories",
-          "Aleksandr I. Kuprin \u00b7 1889 \u00b7",
+          "Aleksandr I. Kuprin · 1889 ·",
           "Brothers Grimm",
           "Every story",
-          "F. Scott Fitzgerald \u00b7 1924 \u00b7",
+          "F. Scott Fitzgerald · 1924 ·",
           "Filters",
           "H. G. Wells",
           "Henry Lawson",
@@ -11867,12 +12547,12 @@
           "Under 2,500 words",
           "about 2.5 hours to type",
           "about 55 minutes to type",
-          "\u201cAccording to Their Lights\u201d",
-          "\u201cAcross the Straits\u201d",
-          "\u201cAllerleirauh\u201d",
-          "\u201cAllez!\u201d",
-          "\u201cThe Beautiful Suit\u201d",
-          "\u201cThe Sensible Thing\u201d"
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“Allez!”",
+          "“The Beautiful Suit”",
+          "“The Sensible Thing”"
         ]
       },
       "on": {
@@ -11882,10 +12562,10 @@
           "2.5 hr",
           "55 min",
           "665 stories",
-          "Aleksandr I. Kuprin \u00b7 1889 \u00b7",
+          "Aleksandr I. Kuprin · 1889 ·",
           "Brothers Grimm",
           "Every story",
-          "F. Scott Fitzgerald \u00b7 1924 \u00b7",
+          "F. Scott Fitzgerald · 1924 ·",
           "Filters",
           "H. G. Wells",
           "Henry Lawson",
@@ -11898,12 +12578,12 @@
           "Under 2,500 words",
           "about 2.5 hours to type",
           "about 55 minutes to type",
-          "\u201cAccording to Their Lights\u201d",
-          "\u201cAcross the Straits\u201d",
-          "\u201cAllerleirauh\u201d",
-          "\u201cAllez!\u201d",
-          "\u201cThe Beautiful Suit\u201d",
-          "\u201cThe Sensible Thing\u201d"
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“Allez!”",
+          "“The Beautiful Suit”",
+          "“The Sensible Thing”"
         ]
       }
     }
@@ -11922,10 +12602,10 @@
           "2.5 hr",
           "55 min",
           "665 stories",
-          "Aleksandr I. Kuprin \u00b7 1889 \u00b7",
+          "Aleksandr I. Kuprin · 1889 ·",
           "Brothers Grimm",
           "Every story",
-          "F. Scott Fitzgerald \u00b7 1924 \u00b7",
+          "F. Scott Fitzgerald · 1924 ·",
           "Filters",
           "H. G. Wells",
           "Henry Lawson",
@@ -11938,12 +12618,12 @@
           "Under 2,500 words",
           "about 2.5 hours to type",
           "about 55 minutes to type",
-          "\u201cAccording to Their Lights\u201d",
-          "\u201cAcross the Straits\u201d",
-          "\u201cAllerleirauh\u201d",
-          "\u201cAllez!\u201d",
-          "\u201cThe Beautiful Suit\u201d",
-          "\u201cThe Sensible Thing\u201d"
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“Allez!”",
+          "“The Beautiful Suit”",
+          "“The Sensible Thing”"
         ]
       },
       "on": {
@@ -11953,10 +12633,10 @@
           "2.5 hr",
           "55 min",
           "665 stories",
-          "Aleksandr I. Kuprin \u00b7 1889 \u00b7",
+          "Aleksandr I. Kuprin · 1889 ·",
           "Brothers Grimm",
           "Every story",
-          "F. Scott Fitzgerald \u00b7 1924 \u00b7",
+          "F. Scott Fitzgerald · 1924 ·",
           "Filters",
           "H. G. Wells",
           "Henry Lawson",
@@ -11969,12 +12649,12 @@
           "Under 2,500 words",
           "about 2.5 hours to type",
           "about 55 minutes to type",
-          "\u201cAccording to Their Lights\u201d",
-          "\u201cAcross the Straits\u201d",
-          "\u201cAllerleirauh\u201d",
-          "\u201cAllez!\u201d",
-          "\u201cThe Beautiful Suit\u201d",
-          "\u201cThe Sensible Thing\u201d"
+          "“According to Their Lights”",
+          "“Across the Straits”",
+          "“Allerleirauh”",
+          "“Allez!”",
+          "“The Beautiful Suit”",
+          "“The Sensible Thing”"
         ]
       }
     }
@@ -12427,7 +13107,7 @@
           "Tape",
           "Test",
           "Time",
-          "Time \u00b7 30 s",
+          "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
           "What is GuerillaType?",
@@ -12482,7 +13162,7 @@
           "Tape",
           "Test",
           "Time",
-          "Time \u00b7 30 s",
+          "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
           "What is GuerillaType?",
@@ -12551,7 +13231,7 @@
           "Tape",
           "Test",
           "Time",
-          "Time \u00b7 30 s",
+          "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
           "What is GuerillaType?",
@@ -12606,7 +13286,7 @@
           "Tape",
           "Test",
           "Time",
-          "Time \u00b7 30 s",
+          "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
           "What is GuerillaType?",
@@ -12953,7 +13633,7 @@
           "Take the tour",
           "The typing test",
           "This is the test, ready to type. It star",
-          "Time \u00b7 30 s",
+          "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
           "What is GuerillaType?",
@@ -13000,7 +13680,7 @@
           "Take the tour",
           "The typing test",
           "This is the test, ready to type. It star",
-          "Time \u00b7 30 s",
+          "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
           "What is GuerillaType?",
@@ -13061,7 +13741,7 @@
           "Take the tour",
           "The typing test",
           "This is the test, ready to type. It star",
-          "Time \u00b7 30 s",
+          "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
           "What is GuerillaType?",
@@ -13108,7 +13788,7 @@
           "Take the tour",
           "The typing test",
           "This is the test, ready to type. It star",
-          "Time \u00b7 30 s",
+          "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
           "What is GuerillaType?",

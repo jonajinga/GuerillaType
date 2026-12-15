@@ -2,6 +2,8 @@
   "page": "/guide/all/",
   "what": "The id of every heading (h2 and h3) in the text of the built /guide/all/ page (until release 421 the text of /guide/), as it stood on 13 November 2026 (scripts/check-anchors.mjs): its own id, or the one auto-toc.js makes from its words. An id that leaves the page is listed under aliases, with the id its address now leads to.",
   "ids": [
+    "messages",
+    "the-feedback-board",
     "quick-start",
     "about",
     "who-it-is-for",
