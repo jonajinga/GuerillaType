@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 258 new posts, one feature each, oldest first.
+-- 259 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1585,3 +1585,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-15T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-530' AND title = 'The guide''s pages on your data and help' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Every Shop item opens its preview', 'A pet pressed in the Shop or in Your items showed as a plain black shape in its sheet. It now has its eyes, its markings, and its collar, as on its card, in both themes. A small pet, such as the owl or the parrot, fills its picture on its card and in its sheet. What is under See all in the Shop, not on sale today or earned, opens its sheet when pressed, with its picture and how it is sold or earned. A pet in Trades is drawn whole in its sheet too.', 'live', '["profiles"]', NULL, NULL, 'release-531', 0, NULL, NULL, '2026-12-15T12:00:00.000Z', '2026-12-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-531' AND title = 'Every Shop item opens its preview');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-531' AND title = 'Every Shop item opens its preview' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
