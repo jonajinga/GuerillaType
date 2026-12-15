@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 536: Menu links that always open (2026-12-15)
+
+The owner, December 15, 2026, on a phone: after taking the tour and closing it, What is GuerillaType? under New here? sometimes did nothing. The small menus (util/menu-button.js) hid themselves in the capture phase of the press, before a link's own default action; a link row now closes its menu just after the press instead, and a page restored from the browser's back-forward cache starts with its menu closed. Button rows close first, as before, so the share sheet still finds focus on the button. The fault did not show in Chromium's phone emulation; this removes the likeliest cause in Safari.
+
 ## Release 535: A site to learn, compete, play, and enjoy (2026-12-15)
 
 The owner, December 15, 2026: the About page and the guide should reflect Why I made it, "rather than talking about it as a typing tutor ... it's supposed to be for those who want to learn, compete, play, and simply just enjoy typing."

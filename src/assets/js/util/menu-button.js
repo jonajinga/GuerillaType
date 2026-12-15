@@ -13,10 +13,11 @@
    A press on the button opens it, with focus on its first row, and
    closes it. Escape closes it and returns to the button; Tab moves
    through its rows, and leaving it, or a press outside, closes it. Up
-   and Down move between the rows. A row chosen closes it first, before
-   the row does its work, so what the row opens (the share sheet) finds
+   and Down move between the rows. A button row chosen closes it first,
+   before the row does its work, so what the row opens (the share sheet) finds
    focus on the button and gives it back there; a row marked
-   data-keep-open (Favorite), and the stars, leave it open. On a phone
+   data-keep-open (Favorite), and the stars, leave it open. A link row
+   closes it just after the press. On a phone
    it rises from the bottom (its CSS). */
 
 export function menuButton(btn, menu, { onOpen } = {}) {
@@ -42,8 +43,18 @@ export function menuButton(btn, menu, { onOpen } = {}) {
   btn.addEventListener("click", () => { if (menu.hidden) open(); else close(); });
   menu.addEventListener("click", (e) => {
     const row = e.target.closest && e.target.closest("button.more-menu__item, a.more-menu__item");
-    if (row && !row.disabled && !row.hasAttribute("data-keep-open")) close();
+    if (!row || row.disabled || row.hasAttribute("data-keep-open")) return;
+    /* A link closes the menu only once the press has done its work
+       (December 15, 2026, the owner on a phone: after the tour, What is
+       GuerillaType? sometimes did nothing). Hidden at once, the link
+       could lose the press in Safari on a phone before it opened the
+       page; a link leaves the page, so nothing needs the focus back
+       first. */
+    if (row.tagName === "A") setTimeout(() => close({ focus: false }), 0);
+    else close();
   }, true);
+  /* Back to a page kept in the browser's memory: its menu starts closed. */
+  window.addEventListener("pageshow", (e) => { if (e.persisted) close({ focus: false }); });
   wrap.addEventListener("keydown", (e) => {
     if (menu.hidden) return;
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); btn.focus({ preventScroll: true }); return; }
