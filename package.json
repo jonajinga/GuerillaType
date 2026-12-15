@@ -184,6 +184,7 @@
     "service": "node scripts/check-service.mjs",
     "service-mark": "node scripts/check-service-mark.mjs",
     "shop-art": "node scripts/check-shop-art.mjs",
+    "shop-previews": "node scripts/check-shop-previews.mjs",
     "board": "node scripts/check-board.mjs",
     "votes": "node scripts/check-votes.mjs",
     "roadmap": "node scripts/check-roadmap.mjs",

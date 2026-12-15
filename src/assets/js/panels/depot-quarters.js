@@ -159,6 +159,39 @@ const loadArt = () => (art ||= Promise.all([import("../quarters/art/items.js"), 
     return sc ? `<svg viewBox="0 0 ${S.W} ${S.H}" width="${px}" height="${Math.round(px * S.H / S.W)}" aria-hidden="true" focusable="false">${K.atTier(1, () => S.sceneBody(sc, e.step, { band }))}</svg>` : "";
   };
 }));
+/* A drawing carries the quarters' colors on its own root (the class qart,
+   quarters-art.css): a pet's paper, the room's materials, both themes. A
+   card's box has the class too, but the item sheet's picture box and the
+   Trading Post's do not, and there a pet was drawn as a black shape. */
+const ownColors = (svg) => (!svg ? "" : /^<svg\b[^>]*\bclass="/.test(svg) ? svg.replace(/^(<svg\b[^>]*\bclass=")/, "$1qart ") : svg.replace(/^<svg\b/, '<svg class="qart"'));
+/* A pet is drawn at its own size on the 48 square, so a small one (the
+   owl, the parrot) floated small in a card and a sheet. Alone, it is
+   brought up to fill the box, as a portrait does (art/STANDARD.md, section
+   11: the long side at least 36 of 48): its drawn box is measured once,
+   off screen, and the view is cut to it. A pet that already fills the box
+   keeps the whole square. */
+const fitted = new Map();
+function petView(id, inner) {
+  if (fitted.has(id)) return fitted.get(id);
+  let view = "0 0 48 48";
+  try {
+    const box = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    box.setAttribute("viewBox", view);
+    box.setAttribute("class", "qart");
+    box.style.cssText = "position:absolute;left:-9999px;top:0;width:48px;height:48px;visibility:hidden";
+    box.innerHTML = inner;
+    document.body.append(box);
+    const b = box.getBBox();
+    box.remove();
+    const pad = 2, side = Math.max(b.width, b.height) + pad * 2;
+    if (b.width > 0 && side < 44) {
+      const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+      view = `${(cx - side / 2).toFixed(2)} ${(cy - side / 2).toFixed(2)} ${side.toFixed(2)} ${side.toFixed(2)}`;
+    }
+  } catch { /* no layout here: the whole square */ }
+  fitted.set(id, view);
+  return view;
+}
 export async function drawEntry(e, px = 112) {
   try {
     if (hasPortrait(PREFIX + e.key)) { const svg = await portraitSvg(PREFIX + e.key, px); if (svg) return svg; }
@@ -166,9 +199,10 @@ export async function drawEntry(e, px = 112) {
     const pet = e.what === "thing" ? petOfThing(e.id) : null, home = e.what === "home" ? thingById(e.id) : null;
     if (pet || home) {
       await loadPetArt();
-      return `<svg viewBox="0 0 48 48" width="${px}" height="${px}" aria-hidden="true" focusable="false">${pet ? petThumb(pet.id, {}) : homeThumb(home.home, "teal")}</svg>`;
+      const inner = pet ? petThumb(pet.id, {}) : homeThumb(home.home, "teal");
+      return ownColors(`<svg viewBox="${pet ? petView(pet.id, inner) : "0 0 48 48"}" width="${px}" height="${px}" aria-hidden="true" focusable="false">${inner}</svg>`);
     }
-    return (await loadArt())(e, px);
+    return ownColors((await loadArt())(e, px));
   } catch { return ""; }
 }
 
@@ -309,8 +343,9 @@ export function mountQuarters(ctx) {
       + `<span class="depot-item__name">${htmlEscape(e.name)}</span>`
       + `<span class="depot-item__price">${state}</span></button>${buy}</li>`;
   }
-  const laterHtml = (e) => `<li class="depot-later__item"><span class="depot-item__art qart depot-item__art--scene" data-qart="${htmlEscape(e.key)}" aria-hidden="true"></span>`
-    + `<span class="depot-item__name">${htmlEscape(e.name)}</span><span class="depot-later__when">Earned with ${htmlEscape(NEED_NAMES[e.earn] || "an achievement")}</span></li>`;
+  /* Pressed, it opens the item sheet, as a card does (release 531). */
+  const laterHtml = (e) => `<li class="depot-later__item"><button type="button" class="depot-later__btn" data-see-q="${htmlEscape(e.key)}"><span class="depot-item__art qart depot-item__art--scene" data-qart="${htmlEscape(e.key)}" aria-hidden="true"></span>`
+    + `<span class="depot-item__name">${htmlEscape(e.name)}</span><span class="depot-later__when">Earned with ${htmlEscape(NEED_NAMES[e.earn] || "an achievement")}</span></button></li>`;
 
   const drawn = new Map();
   async function fill(d) {
