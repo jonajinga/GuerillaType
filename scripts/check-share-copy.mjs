@@ -190,7 +190,15 @@ for (const phrase of [...BANNED, ...(ACCOUNTS ? BANNED_WITH_ACCOUNTS : BANNED_WI
   for (const f of files) {
     if (ACCOUNTS && BANNED_WITH_ACCOUNTS.includes(phrase) && /[\\/]changelog[\\/]/.test(f)) continue;
     if (!ACCOUNTS && BANNED_WITHOUT_ACCOUNTS.includes(phrase) && /[\\/](changelog|roadmap)[\\/]/.test(f)) continue;
-    const t = visibleText(readFileSync(f, "utf8"));
+    let html = readFileSync(f, "utf8");
+    /* The comparison (release 522, plans/compare.md) quotes what was
+       seen on other sites, such as their "emailed sign-in link": those
+       cells describe another site, not this one, so the accounts-off
+       words are not looked for in them. GuerillaType's own cells
+       (cmp-ours) and the rest of the page are still read. The built
+       page leaves out </td>, so a cell ends at the next table tag. */
+    if (!ACCOUNTS && BANNED_WITHOUT_ACCOUNTS.includes(phrase) && /[\\/]compare[\\/]/.test(f)) html = html.replace(/<td(?![^>]*\bcmp-ours\b)(?:\s[^>]*)?>[\s\S]*?(?=<\/?(?:td|th|tr|thead|tbody|tfoot|table)\b)/gi, " ");
+    const t = visibleText(html);
     if (t.toLowerCase().includes(phrase.toLowerCase())) hits.push(f.slice(SITE.length));
   }
   chk(hits.length === 0, `no page says "${phrase}"`, hits.slice(0, 4).join(", "));

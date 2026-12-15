@@ -34,8 +34,9 @@
      F. While a run is going on a phone, sound is one press away in the
         header (release 80, H.5): pressing it turns every sound on or
         off and neither pauses nor ends the run.
-     G. Fit: at 320 px on a phone the sheet's switches (Auto-advance,
-        Tape, Pin) are each at least 44 px and no label is cut off; on a
+     G. Fit: at 320 px on a phone the sheet's rows (Auto-advance, Tape,
+        Tags, Save results, and Pinned and recent) are each at least
+        44 px and no label is cut off; on a
         computer (800, 1024 and 1440 px) Options stays inside the
         window.
 
@@ -382,11 +383,15 @@ for (const theme of ["light", "dark"]) {
   await p.waitForTimeout(400);
   const m0 = await p.evaluate(() => {
     const rows = [...document.querySelectorAll('#tt-mode-sheet [data-group="setup"] .glist__row')].filter((i) => i.getClientRects().length);
-    return { n: rows.length, small: rows.filter((i) => i.getBoundingClientRect().height < 43.5).map((i) => i.textContent.trim()),
+    return { n: rows.length, labels: rows.map((i) => (i.querySelector(".glist__label") || i).textContent.trim()), small: rows.filter((i) => i.getBoundingClientRect().height < 43.5).map((i) => i.textContent.trim()),
       cut: rows.map((i) => i.querySelector(".glist__label")).filter((l) => l.scrollWidth > l.clientWidth + 1 || l.getBoundingClientRect().right > innerWidth).map((l) => l.textContent),
       page: document.documentElement.scrollWidth, vw: innerWidth };
   });
-  chk(m0.n === 2 || m0.n === 3, `G. 320 px, ${theme}: the sheet holds the switches that set up a test`, JSON.stringify(m0));
+  /* A timed test's setup, in order: Auto-advance and Tape, then Tags
+     and Save results (release 517, the owner, December 13, 2026), then
+     Pinned and recent, which sits here below 400 px. Until release 517
+     the check counted two or three rows. */
+  chk(JSON.stringify(m0.labels) === JSON.stringify(["Auto-advance", "Tape", "Tags", "Save results", "Pinned and recent"]), `G. 320 px, ${theme}: the sheet holds the switches that set up a test`, JSON.stringify(m0));
   chk(m0.small.length === 0 && m0.cut.length === 0 && m0.page <= m0.vw, `G. 320 px, ${theme}: every row is 44 px or more, and no label is cut off`, JSON.stringify(m0));
   await ctx.close();
 }

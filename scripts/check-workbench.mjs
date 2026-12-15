@@ -146,7 +146,9 @@ const lk = read("src/assets/js/viz/live-keyboard.js"), pb = read("src/assets/js/
 chk(/export function setKeyboardBuild/.test(lk) && /setKeyboardBuild\(resolveBuild\(prefs, undefined, worn\)\)/.test(pb) && /buildLook\(prefs, keyboardLook\(prefs\), undefined, worn\)/.test(pb) && /setKeyboardEffects\(prefs\.keyboardEffects === "effects"\)/.test(pb), "the typing page draws the keyboard from the active build");
 const cp = read("src/assets/js/util/settings-copy.js");
 const prof = read("src/assets/js/profiles.js");
-chk(/keyboardEffects: "calm"/.test(prof) && /"quarters", "keyboard"\]/.test(prof), "a reset leaves the builds alone, and Calm is the default for lights while you type");
+/* Reset's list of what it keeps holds the keyboard; your tags (release
+   517) follow it in the list, so the keyboard need not be the last. */
+chk(/keyboardEffects: "calm"/.test(prof) && /preferences: \[[^\]]*"quarters", "keyboard"[,\]]/.test(prof), "a reset leaves the builds alone, and Calm is the default for lights while you type");
 chk(existsSync(join(ROOT, "src/changelog/release-313.md")), "What's new has the release's entry");
 chk(/id="wb-desk-note"/.test(page) && /desk-build\.js/.test(read("src/assets/js/pages/keyboard-page.js")) && /worn\.desk/.test(read("src/assets/js/keyboards/build.js")), "a partner keyboard's voice and lights reach a build through the one rule, build then desk then plain (release K9)");
 chk(existsSync(join(ROOT, "scripts/lib/calm/ceilings/keyboard.json")), "the page has a ceiling in calm");

@@ -25,14 +25,29 @@ The tenth release of the guide as a wiki (plans/guide-wiki.md, W10), and the las
 - check-guide-coverage is a failing check now, as the plan said it would be at W10: every page, setting, mode, game, modifier, rule, rank and achievement family the gate reads has an article that claims it and links to it. The last claims: five endless modes linked from Endless runs, the Pay book and the Service book (main made them pages of their own), and What's new.
 - Main's facts carried in: answers in Ask the guide fold away, and an installed app takes words or a file from another app's Share menu.
 
-## Release 526: The guide's pages on competing and people (2026-12-14)
+## Release 528: The guide's pages on competing and people (2026-12-14)
 
-The ninth release of the guide as a wiki (plans/guide-wiki.md, W9). The release number is a placeholder (order 554); the coordinating session renumbers at ship. No change to the account service. The whole topic is in the build with accounts alone, and so is its What's new entry.
+The ninth release of the guide as a wiki (plans/guide-wiki.md, W9). The release number is a placeholder (order 556); the coordinating session renumbers at ship. No change to the account service. The whole topic is in the build with accounts alone, and so is its What's new entry.
 
 - 47 articles in one topic, Compete and people: your account, boards and ranking, duels and live races, friends, and camps, classes and families. The old article on accounts, leaderboards and public pages is gone; its addresses lead to the new articles.
 - Main's train of December 13 is in: standing duels, live duels, group races, watching, replays, videos, signed-out racing and Say each have an article, written from the code. Where the old article and the code differed, the code won: the text limits are the build's own numbers, and Say waits 3 seconds between phrases.
 - The second reading corrected Ranked runs (seven cards), Leaderboards and How ranking works (the filters, the place card, How boards work), Open duels (Near me, three open at a time), Best of three, and the inbox (live race asks).
 - The leaderboards page's How boards work and the ranked page's information button open the new articles, and check-ranked-cards pins the new address.
+## Release 527: Six checks on main (2026-12-14)
+
+Six checks failed on main after releases 519 to 524. One was the page, one was code that no visitor saw, and four were checks that the approved releases had outrun.
+
+- overlay-panels (the page): the guide's new Presets heading (release 518) took the id `presets`, which Settings' Presets group already had, so with Settings open over the guide one page held the id twice. The guide's side was renamed, as on November 14, 2026, since Settings' ids are its controls' addresses: the heading is `named-presets`, and the link to it from Pinned and recent and the group's information button (util/settings-copy.js) follow. The heading was a day old and not in the anchors list, so it needs no alias.
+- speed-units: `zenValueText` in engine/zen-bests.js had a default that wrote a whole wpm (`Math.round(w)} wpm`), which the gate forbids. Every caller passes the page's speed text, so the default is gone; importing util/speed-unit.js instead would have made a cycle through profiles.js.
+- quick-menu: at 320 px the test's sheet has five rows now, Tags and Save results having joined in release 517. The check counted two or three; it now names the five in order.
+- share-copy: /compare/ quotes another site's "emailed sign-in link", which the accounts-off rule read as this site speaking of accounts. Other sites' cells on the compare pages are left out of that rule; GuerillaType's own cells and the rest of each page are still read. The built page omits `</td>`, so a cell ends at the next table tag.
+- support-copy: /about/ is a page again since release 521, and its redirect went with it. The check now asks that /about/ be built and not redirected, where it asked that it be gone.
+- workbench: Reset's list of what it keeps now goes on past "keyboard" with your tags (release 517). The check asked for the list to end there; it now asks that the list hold the keyboard.
+
+## Release 526: A smoother cursor glide (2026-12-14)
+
+- Smooth cursor motion follows a critically damped curve: each key starts the slide from where the cursor is drawn and at the speed it was moving, so fast typing no longer makes it lurch (owner, December 14: "a jerking type motion").
+- The slide starts in the key's own handler, in the same frame as the cursor's new place, so no frame draws the new place with the old slide's offset, which showed as a second cursor.
 
 ## Release 525: The guide's pages on Settings (2026-12-14)
 
