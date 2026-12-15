@@ -576,3 +576,9 @@ Main aa73d580c, deploy succeeded. Worker 6cf1d84a, migration 0095_service_days a
 - Live: 523 (guide Stats), 524 (missions hold still), 525 (guide W8, Settings), 526 (cursor glide: critically damped slide started in the key's own frame; the owner reported jerking and a second cursor on slow), 527 (six check fixes from session_019d7yQyvJAerJycPHECVcM5). Main at 57de5e6a9.
 - Calm raises approved: /guide/all/ at 1440, words 571 to 572 (off) and 605 to 606 (on), for W8.
 - Next: W9 as 528, W10 as 529, from the guide session (session_019d7yQwyrBoww8xJFji3K8L); take main's side of why-it-exists.md when merging W9.
+
+## Standing rule (owner, December 15, 2026)
+
+"Don't start fable sessions without my permission." Ask the owner before creating any session on that model; other models need no permission. The races planning session (session_019d7yQwcpedXxXLC9DCZtc9) was started on it before this rule; the owner was asked whether to keep it.
+
+Also December 15: the owner relaxed the rule that strangers cannot find or challenge a person, for races and duels only (Online now, Challenge anyone, Race now with anyone, public race rooms), each on by default with a switch in Settings, Privacy. Add it to CLAUDE.md's standing rules when the plan lands.
