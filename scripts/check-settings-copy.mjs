@@ -31,7 +31,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { pageSource, pageFiles } from "./lib/page-source.mjs";
 import { settingsIndex, parse } from "./lib/command-index.mjs";
-import { helpInBuilt } from "./lib/help-switch.mjs";
+import { helpInBuilt, coachAskInBuilt } from "./lib/help-switch.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = resolve(process.env.SITE || join(ROOT, "_site"));
@@ -150,9 +150,11 @@ if (!existsSync(built)) {
      while the guide is shown (src/_data/site.js, help), which the page
      says with <meta name="gt-help">. */
   const helpShown = helpInBuilt(readFileSync(built, "utf8"));
-  const due = ids.filter((id) => (accounts || !controls[id].accountsOnly) && (helpShown || !controls[id].help));
-  const hiddenHelp = helpShown ? [] : ids.filter((id) => controls[id].help && here.has(id));
-  chk(hiddenHelp.length === 0, "an entry marked help is not on the page while the guide is put away", few(hiddenHelp));
+  /* And one marked `coachAsk` only while Ask the coach is asked for (site.coach.ask; <meta name="gt-coach-ask">). */
+  const coachShown = coachAskInBuilt(readFileSync(built, "utf8"));
+  const due = ids.filter((id) => (accounts || !controls[id].accountsOnly) && (helpShown || !controls[id].help) && (coachShown || !controls[id].coachAsk));
+  const hiddenHelp = ids.filter((id) => ((!helpShown && controls[id].help) || (!coachShown && controls[id].coachAsk)) && here.has(id));
+  chk(hiddenHelp.length === 0, "an entry marked help or coachAsk is not on the page while its feature is put away", few(hiddenHelp));
   const gone = due.filter((id) => !here.has(id));
   chk(gone.length === 0, `every entry's control is on the page (${due.length})`, few(gone));
   const early = accounts ? [] : ids.filter((id) => controls[id].accountsOnly && here.has(id));

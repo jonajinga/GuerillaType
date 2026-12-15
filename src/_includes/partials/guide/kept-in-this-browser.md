@@ -13,7 +13,7 @@ The site keeps your typing, your settings and what you made in your browser, on 
 - Highlights and notes, for each profile.
 - Your own background picture and your own font file, for each profile. They never leave the device, and a backup does not hold them.
 - The Wikipedia articles you opened, so you can read and type them offline.
-- Your letter practice: for each language and keyboard layout, the letters you unlocked and each letter's recent speed and accuracy. The Coach reads these stats here{% if site.accounts.enabled %}, and only a question you ask the coach sends anything, as the [privacy page](/privacy/#ask-the-coach) says{% else %} and sends nothing{% endif %}.
+- Your letter practice: for each language and keyboard layout, the letters you unlocked and each letter's recent speed and accuracy. The Coach reads these stats here{% if site.coach.askOn %}, and only a question you ask the coach sends anything, as the [privacy page](/privacy/#ask-the-coach) says{% else %} and sends nothing{% endif %}.
 - The search, filters and sort you last chose on the lists of challenges, drills, lessons, word lists, quotes, poems, idioms, parables, stories and speeches.
 - Your pins, and Recent, the last five things you started.
 - The last three results you opened in Search, unless you turned [Recent searches](/settings/accessibility/#pref-recentSearches) off.

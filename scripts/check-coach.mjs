@@ -1267,7 +1267,8 @@ else {
       /* The information sheet (release 469): plain words, and true in this build. */
       const sheet = await page.evaluate(() => {
         const d = document.getElementById("coach-about");
-        return { accounts: !!document.querySelector('meta[name="gt-api"]'), parts: d ? [...d.querySelectorAll(".info-sheet__text > p, .info-sheet__text dt, .info-sheet__text dd")].map((x) => x.textContent.replace(/\s+/g, " ").trim()) : null };
+        /* "accounts" here is whether Ask the coach is in the build (site.coach.askOn; put away on December 15, 2026). */
+        return { accounts: !!document.querySelector('meta[name="gt-coach-ask"]'), parts: d ? [...d.querySelectorAll(".info-sheet__text > p, .info-sheet__text dt, .info-sheet__text dd")].map((x) => x.textContent.replace(/\s+/g, " ").trim()) : null };
       });
       const SHEET = [
         "The coach reads your runs and tells you what stands out. For each thing, it gives you one way to practice. It waits until you have 10 runs, because fewer would be a guess.",
@@ -1277,7 +1278,7 @@ else {
           ? ["When you ask a question", "Your question goes out with a summary of your stats, never the words of a run. The information button under the field shows the whole summary. To turn questions off, go to Settings, then Profile and data, then Privacy, and turn off Ask the coach."]
           : ["What is sent", "Nothing. The coach works in this browser."]),
       ];
-      chk(sheet.parts && JSON.stringify(sheet.parts) === JSON.stringify(SHEET), `H. ${tag}: the information sheet is the decided copy for this build (${sheet.accounts ? "with" : "without"} accounts)`, JSON.stringify(sheet.parts));
+      chk(sheet.parts && JSON.stringify(sheet.parts) === JSON.stringify(SHEET), `H. ${tag}: the information sheet is the decided copy for this build (${sheet.accounts ? "with" : "without"} Ask the coach)`, JSON.stringify(sheet.parts));
       voice(`H. ${tag}: the information sheet keeps the voice`, SHEET.map((t) => ["text", t]));
       await ctx.close();
     }
@@ -1651,8 +1652,15 @@ else {
     inner: t.querySelector(".coach-ask__a") ? t.querySelector(".coach-ask__a").innerHTML : "",
   })));
 
-  const accounts = await (async () => { const { ctx, page } = await open({ width: 390, height: 844 }, true); await page.goto(BASE + "/coach/", { waitUntil: "load" }); const v = await page.evaluate(() => !!document.querySelector('meta[name="gt-api"]')); await ctx.close(); return v; })();
-  console.log(`  build: ${accounts ? "with accounts" : "without accounts"}`);
+  const built = await (async () => { const { ctx, page } = await open({ width: 390, height: 844 }, true); await page.goto(BASE + "/coach/", { waitUntil: "load" }); const v = await page.evaluate(() => ({ api: !!document.querySelector('meta[name="gt-api"]'), ask: !!document.querySelector('meta[name="gt-coach-ask"]') })); await ctx.close(); return v; })();
+  /* Ask the coach is in the build with accounts, while it is asked for
+     (src/_data/site.js, coach; put away on December 15, 2026). Put away,
+     the build with accounts must hold no word of it, as the build
+     without accounts never does, and the coach on the device is tested
+     in full above. */
+  const accounts = built.api && built.ask;
+  const without = built.api ? "with Ask the coach put away" : "without accounts";
+  console.log(`  build: ${accounts ? "with accounts" : without}`);
 
   if (!accounts) {
     /* The build without accounts holds no word of it: the page, the scripts and the styles it loads. */
@@ -1664,8 +1672,8 @@ else {
     const html = await (await fetch(BASE + "/coach/")).text();
     /* The information sheet says, in this build, "What is sent. Nothing."; the rest of the page holds no word of it. */
     const sheetOff = html.match(/<dialog[^>]*id="?coach-about"?[\s\S]*?<\/dialog>/);
-    chk(sheetOff && /<dt>What is sent(<\/dt>)?<dd>Nothing\. The coach works in this browser\./.test(sheetOff[0]) && !/Ask the coach|When you ask a question|beside the field/.test(sheetOff[0]), "O. without accounts: the information sheet says what is sent: nothing, and holds no word of asking");
-    chk(!/Ask the coach|coach-ask|coach-sent|What is sent|\/coach\/ask/i.test(html.replace(/<dialog[^>]*id="?coach-about"?[\s\S]*?<\/dialog>/, "")), "O. without accounts: the page's HTML, apart from that sheet, holds no word of Ask the coach");
+    chk(sheetOff && /<dt>What is sent(<\/dt>)?<dd>Nothing\. The coach works in this browser\./.test(sheetOff[0]) && !/Ask the coach|When you ask a question|beside the field/.test(sheetOff[0]), `O. ${without}: the information sheet says what is sent: nothing, and holds no word of asking`);
+    chk(!/Ask the coach|coach-ask|coach-sent|What is sent|\/coach\/ask/i.test(html.replace(/<dialog[^>]*id="?coach-about"?[\s\S]*?<\/dialog>/, "")), `O. ${without}: the page's HTML, apart from that sheet, holds no word of Ask the coach`);
     /* What the page really loaded: every script and style it asked for. */
     const seen = new Set(reqs.filter((u) => u.startsWith(BASE) && /\.(js|css)(\?|$)/.test(u)).map((u) => new URL(u).pathname));
     const hits = [];
@@ -1675,17 +1683,17 @@ else {
       const t = await r.text();
       if (/Ask the coach|coach-ask|coach-sent|\/coach\/ask|askCoachAgreed/i.test(t)) hits.push(path);
     }
-    chk(seen.size > 5 && hits.length === 0, `O. without accounts: none of the ${seen.size} scripts and styles the page loaded holds a word of it`, hits.join(", "));
+    chk(seen.size > 5 && hits.length === 0, `O. ${without}: none of the ${seen.size} scripts and styles the page loaded holds a word of it`, hits.join(", "));
     const live = await page.evaluate(() => ({ ask: !!document.getElementById("ask"), dlg: !!document.getElementById("coach-sent"), text: /Ask the coach|What is sent/.test(window.__noSheet()) }));
-    chk(!live.ask && !live.dlg && !live.text, "O. without accounts: with findings shown, the page has no field, no window and no word of them", JSON.stringify(live));
-    chk(!reqs.some((u) => /\/coach\/ask/.test(u)) && errs.length === 0, "O. without accounts: no request to the route, no error", errs.join(" | "));
+    chk(!live.ask && !live.dlg && !live.text, `O. ${without}: with findings shown, the page has no field, no window and no word of them`, JSON.stringify(live));
+    chk(!reqs.some((u) => /\/coach\/ask/.test(u)) && errs.length === 0, `O. ${without}: no request to the route, no error`, errs.join(" | "));
     await ctx.close();
     for (const url of ["/settings/profile-and-data/", "/privacy/"]) {
       const { ctx: c2, page: p2 } = await open({ width: 390, height: 844 }, true);
       await p2.goto(BASE + url, { waitUntil: "load" });
       const out = await p2.evaluate(() => ({ sw: !!document.getElementById("pref-askCoach"), text: /Ask the coach/.test(document.body.textContent), part: !!document.getElementById("ask-the-coach") }));
-      chk(!out.sw && !out.text && !out.part, `O. without accounts: ${url} has no switch, no part and no word of Ask the coach`, JSON.stringify(out));
-      if (url === "/privacy/") chk(await p2.evaluate(() => /Its findings and its plan are worked out here and sent nowhere\./.test(document.body.textContent) && !/only a question you ask the coach/.test(document.body.textContent)), "O. without accounts: the privacy page says the Coach's findings and plan are sent nowhere");
+      chk(!out.sw && !out.text && !out.part, `O. ${without}: ${url} has no switch, no part and no word of Ask the coach`, JSON.stringify(out));
+      if (url === "/privacy/") chk(await p2.evaluate(() => /Its findings and its plan are worked out here and sent nowhere\./.test(document.body.textContent) && !/only a question you ask the coach/.test(document.body.textContent)), `O. ${without}: the privacy page says the Coach's findings and plan are sent nowhere`);
       await c2.close();
     }
   } else {

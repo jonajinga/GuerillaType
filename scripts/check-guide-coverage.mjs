@@ -48,7 +48,7 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import { parse } from "./lib/command-index.mjs";
-import { helpOn } from "./lib/help-switch.mjs";
+import { helpOn, coachAskOn } from "./lib/help-switch.mjs";
 
 /* The last release of the plan turns this to false: from then on a key no
    article claims fails the gate (plans/guide-wiki.md, 4.2). */
@@ -90,7 +90,8 @@ async function collect() {
     if (OWNER_ONLY.has(id)) continue;
     /* Ask the guide's switch (marked help) only while the guide is shown (src/_data/site.js, help). */
     const helpOnly = !!(cat.help || g.help || c.help);
-    if ((!only || ACCOUNTS) && (!helpOnly || helpOn(ACCOUNTS))) put(`setting:${id}`, "settings-copy.js");
+    const coachOnly = !!(cat.coachAsk || g.coachAsk || c.coachAsk);   // Ask the coach's switch (site.coach.ask)
+    if ((!only || ACCOUNTS) && (!helpOnly || helpOn(ACCOUNTS)) && (!coachOnly || coachAskOn(ACCOUNTS))) put(`setting:${id}`, "settings-copy.js");
   }
 
   const panel = (await mod("src/_data/modePanel.js")).default;

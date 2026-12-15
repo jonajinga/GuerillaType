@@ -19,9 +19,11 @@
         visits is off. Only in the build with accounts (74.5 A). -#}
     {{ row.toggle("pref-countPassages", { checked: true }) }}
     {%- endif %}
-    {%- if site.accounts.enabled %}
+    {%- if site.coach.askOn %}
     {#- The coach's field (release 447): on unless turned off; the build
-        with accounts only, where the account service answers it. -#}
+        with accounts only, where the account service answers it, and only
+        while Ask the coach is asked for (site.coach.ask; put away on
+        December 15, 2026). -#}
     {{ row.toggle("pref-askCoach", { checked: true }) }}
     {%- endif %}
     {{ row.opens("privacy-page-link", { label: "The privacy page", href: "/privacy/" }) }}

@@ -48,7 +48,7 @@ permalink: /coach/
 <dl class="you-help">
   <div><dt>What it uses</dt><dd>Only the stats kept in this browser: your speed, your accuracy, and the keys that slow you down or go wrong. Press a finding to see the numbers behind it.</dd></div>
   <div><dt>Your week</dt><dd>On your first visit each week, the coach makes a short plan. The steps tick themselves as you type. The plan gives no coins or points.</dd></div>
-  {%- if site.accounts.enabled %}
+  {%- if site.coach.askOn %}
   <div><dt>When you ask a question</dt><dd>Your question goes out with a summary of your stats, never the words of a run. The information button under the field shows the whole summary. To turn questions off, go to Settings, then Profile and data, then Privacy, and turn off Ask the coach.</dd></div>
   {%- else %}
   <div><dt>What is sent</dt><dd>Nothing. The coach works in this browser.</dd></div>
@@ -56,9 +56,10 @@ permalink: /coach/
 </dl>
 {% endinfoSheet %}
 <script type="module" src="/assets/js/pages/coach-boot.js?v={{ cssVersion }}"></script>
-{%- if site.accounts.enabled %}
+{%- if site.coach.askOn %}
 {#- Ask the coach (release 433; plans/coach.md, section 5), in the build
-    with accounts only. The field, its conversation and its window are
+    with accounts only, and only while it is asked for (site.coach.ask;
+    put away on December 15, 2026). The field, its conversation and its window are
     drawn by pages/coach-ask.js, and only when the Coach has findings and
     Settings, Privacy has the switch on, so this build's page holds none
     of it until then, and the build without accounts holds none ever. -#}

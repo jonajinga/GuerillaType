@@ -237,7 +237,9 @@ function turnNode(turn) {
      coach's switch is off. */
   const prefs = (getActive() || {}).preferences || {};
   /* A common question has its answer already, so it is not handed on. */
-  if (turn.q && !turn.common && aboutOwnStats(turn.q) && prefs.askCoach !== false) {
+  /* And not while Ask the coach is put away (src/_data/site.js, coach): the page says so with <meta name="gt-coach-ask">. */
+  const coachAsk = !!document.querySelector('meta[name="gt-coach-ask"]');
+  if (coachAsk && turn.q && !turn.common && aboutOwnStats(turn.q) && prefs.askCoach !== false) {
     part.append(el("p", "help-panel__note", "The coach answers that from your stats."));
     const ul = el("ul", "help-panel__sources");
     const a = el("a", null, "Ask the coach");

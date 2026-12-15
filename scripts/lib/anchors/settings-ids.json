@@ -1057,6 +1057,8 @@
   ],
   "accountsOff": [],
   "aliases": {
+    "pref-askCoach": "privacy",
+    "pref-askCoach-name": "privacy",
     "help-button": "look",
     "pref-helpButton-name": "look",
     "pref-helpButton": "look",

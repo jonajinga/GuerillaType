@@ -2254,6 +2254,8 @@ const PRIVACY = {
           guide: "privacy-settings",
           oldNames: [],
           accountsOnly: true,
+          /* And only while Ask the coach is asked for (src/_data/site.js, coach; put away on December 15, 2026). */
+          coachAsk: true,
         },
       },
     },

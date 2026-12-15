@@ -10,6 +10,7 @@
 {% if site.accounts.enabled %}<meta name="gt-api" content="{{ site.accounts.api }}">{% endif %}
 {#- Ask the guide is in this build (site.help.on; put away on December 15, 2026): gates read it here. -#}
 {% if site.help.on %}<meta name="gt-help" content="on">{% endif %}
+{% if site.coach.askOn %}<meta name="gt-coach-ask" content="on">{% endif %}
 <meta name="color-scheme" content="dark light">
 {#- The head's title and description: a page's own line in pageMeta.json
     first, then a template's metaTitle and metaDescription (lib/page-meta.js),

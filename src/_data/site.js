@@ -86,6 +86,21 @@ const site = {
   help: {
     shown: false,
   },
+  /* Ask the coach (release 433), the field on the Coach page that sends a
+     question and a summary of your stats to the model provider, in the
+     build with accounts only. Put away on December 15, 2026, at the
+     owner's word: "I need you to turn off any part of the coach feature
+     that uses my Claude API, and make sure they don't see that at all
+     when I have it off." With `ask` false, no page has the field, its
+     Settings row, its sheet of what is sent, or a word about asking the
+     coach; the coach that runs on the device (its findings, the week's
+     plan, Coaching on the results card) is untouched. The account
+     service has its own switch (COACH_ON in workers/api/wrangler.jsonc).
+     `askOn` is what the pages read: asked for, and in the build with
+     accounts. Gates read <meta name="gt-coach-ask"> (layouts/base.njk). */
+  coach: {
+    ask: false,
+  },
   accounts: {
     enabled: process.env.GT_ACCOUNTS === "1",
     api: (process.env.GT_API_ORIGIN || "https://api.guerillatype.com").replace(/\/$/, ""),
@@ -95,5 +110,6 @@ const site = {
 /* What the pages read: Ask the guide is in this build when it is shown
    and the build has accounts. */
 site.help.on = site.help.shown && site.accounts.enabled;
+site.coach.askOn = site.coach.ask && site.accounts.enabled;
 
 export default site;

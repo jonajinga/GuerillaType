@@ -14,6 +14,13 @@ export const HELP_SHOWN = !!(site.help && site.help.shown);
 export const helpOn = (accounts = process.env.GT_ACCOUNTS === "1") => HELP_SHOWN && !!accounts;
 export const helpInBuilt = (html) => /<meta\s+name="?gt-help"?\s+content="?on"?/.test(String(html || ""));
 
+/* Ask the coach's switch (site.coach.ask; put away on December 15, 2026),
+   read the same two ways: <meta name="gt-coach-ask" content="on">. */
+export const COACH_ASK = !!(site.coach && site.coach.ask);
+export const coachAskOn = (accounts = process.env.GT_ACCOUNTS === "1") => COACH_ASK && !!accounts;
+export const coachAskInBuilt = (html) => /<meta\s+name="?gt-coach-ask"?\s+content="?on"?/.test(String(html || ""));
+
 /* A guide article, a group or a control of Settings marked `help` is in
-   this build only when the guide is. */
-export const helpShows = (x, accounts) => !x || !x.help || helpOn(accounts);
+   this build only when the guide is; one marked `coachAsk` only when
+   Ask the coach is. */
+export const helpShows = (x, accounts) => !x || ((!x.help || helpOn(accounts)) && (!x.coachAsk || coachAskOn(accounts)));

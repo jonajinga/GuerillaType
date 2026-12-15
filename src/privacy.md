@@ -9,7 +9,7 @@ description: "What GuerillaType keeps, where it keeps it, and what it counts. No
 - {% if site.accounts.enabled %}Accounts are optional. Signed out, there is no signup, no email collection, and nothing stored about you anywhere. Signing in stores an email address, a generated codename, and what your account keeps: your picture, your profiles, your word lists and your texts; see [If you sign in](#if-you-sign-in).{% else %}No accounts. No signup. No email collection.{% endif %}
 - {% if site.accounts.enabled %}No cookies for tracking, ever. Signed in, one first-party cookie holds your session and nothing else; signed out, there are none, apart from the few minutes a Google or GitHub sign-in is in progress.{% else %}No cookies for tracking, sessions, or anything else.{% endif %}
 - No third-party trackers (no Google Analytics, Facebook Pixel, Hotjar, Segment).
-- {% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), choose a background picture from another site's address, {% if site.help.on %}ask the guide or the coach a question, or write to me in chat{% else %}ask the coach a question{% endif %}, apart from the anonymous requests for the [site totals](#site-totals),{% if site.help.on %} whether I am online to chat,{% endif %} a ranked board's spread of speeds, a quote's board, today's daily board and the weekly hour's text. Signed in, your profiles, word lists and texts also go to your own account, so your other devices can have them, and a ranked run, a test with a ranked board's exact settings, or a run of a quote with a board of its own goes to its leaderboard as soon as it ends, if the server would take it and Post my runs to the boards is on. A round of a game goes to the game's board when it ends, under the same switch. Nothing reaches another person's Inbox unless you send it. Making a progress link, or being in a class or a family, sends a few of your stats, with or without an account. Count passages, on unless you turn it off in Settings, sends an anonymous count for a passage of a book on this site that you highlight or type to the end. Signed in, some of what you do is shown to others from the start, and each part has its own switch to turn it off: your runs on the leaderboards, your public page, your rating, your season honors, your bests and books in your friends' feed, the weekly leagues, the camp league, People your friends know, Discover, the list of open duels, who may watch a live race you make, and who may replay it; see [If you sign in](#if-you-sign-in).{% else %}Nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address.{% endif %} The one thing running in the background is cookieless analytics: the pages you open and, for each run, what kind it was and how it went, such as your speed and accuracy, never what you typed. Count my visits, in Settings under Privacy, turns it off for your device. The analytics, below, list all of it.
+- {% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), {% if site.help.on %}choose a background picture from another site's address, ask the guide{% if site.coach.askOn %} or the coach{% endif %} a question, or write to me in chat{% else %}{% if site.coach.askOn %}choose a background picture from another site's address, or ask the coach a question{% else %}or choose a background picture from another site's address{% endif %}{% endif %}, apart from the anonymous requests for the [site totals](#site-totals),{% if site.help.on %} whether I am online to chat,{% endif %} a ranked board's spread of speeds, a quote's board, today's daily board and the weekly hour's text. Signed in, your profiles, word lists and texts also go to your own account, so your other devices can have them, and a ranked run, a test with a ranked board's exact settings, or a run of a quote with a board of its own goes to its leaderboard as soon as it ends, if the server would take it and Post my runs to the boards is on. A round of a game goes to the game's board when it ends, under the same switch. Nothing reaches another person's Inbox unless you send it. Making a progress link, or being in a class or a family, sends a few of your stats, with or without an account. Count passages, on unless you turn it off in Settings, sends an anonymous count for a passage of a book on this site that you highlight or type to the end. Signed in, some of what you do is shown to others from the start, and each part has its own switch to turn it off: your runs on the leaderboards, your public page, your rating, your season honors, your bests and books in your friends' feed, the weekly leagues, the camp league, People your friends know, Discover, the list of open duels, who may watch a live race you make, and who may replay it; see [If you sign in](#if-you-sign-in).{% else %}Nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address.{% endif %} The one thing running in the background is cookieless analytics: the pages you open and, for each run, what kind it was and how it went, such as your speed and accuracy, never what you typed. Count my visits, in Settings under Privacy, turns it off for your device. The analytics, below, list all of it.
 
 ## What stays on your device
 
@@ -19,7 +19,7 @@ All of it:
 
 - Profiles, settings, runs, daily activity, your texts and your word lists.
 - Per-key and per-bigram timing data used by the adaptive engine.
-- What the Coach says. It reads the stats kept in this browser to work out what to practice. Its findings and its plan are worked out here and sent nowhere{% if site.accounts.enabled %}; only a question you ask the coach sends anything, as [Ask the coach](#ask-the-coach) says{% endif %}.
+- What the Coach says. It reads the stats kept in this browser to work out what to practice. Its findings and its plan are worked out here and sent nowhere{% if site.coach.askOn %}; only a question you ask the coach sends anything, as [Ask the coach](#ask-the-coach) says{% endif %}.
 - Your letter practice: for each language and keyboard layout, the letters you have unlocked and each letter's recent speed and accuracy.
 - Theme preference, keyboard layout selection.
 - Your tags: the ones you choose before a test, the ones you write yourself, up to 16 characters each, and the tags on each run. Nobody else sees them{% if site.accounts.enabled %}; signed in, they travel only in your sync copy, below{% endif %}.
@@ -40,9 +40,12 @@ All of it:
 {%- if site.accounts.enabled %}
 - Whether Share without my name is on.{% endif %}
 {%- if site.accounts.enabled %}
-- The questions you asked the guide and its answers, for the tab you asked in only, in its `sessionStorage`, and whether the guide's button is on.
-- The questions you asked the coach and its answers, for the tab you asked in only, in its `sessionStorage`; and, in your profile, whether Ask the coach is on.
-- The id of a conversation with me, for the tab you chatted in only, in its `sessionStorage`.{% endif %}
+{%- if site.help.on %}
+- The questions you asked the guide and its answers, for the tab you asked in only, in its `sessionStorage`, and whether the guide's button is on.{% endif %}
+{%- if site.coach.askOn %}
+- The questions you asked the coach and its answers, for the tab you asked in only, in its `sessionStorage`; and, in your profile, whether Ask the coach is on.{% endif %}
+{%- if site.help.on %}
+- The id of a conversation with me, for the tab you chatted in only, in its `sessionStorage`.{% endif %}{% endif %}
 - Whether a background sound was playing when you left a page, and where it was, kept for this tab only, in its `sessionStorage`, so the next page can go on from the same spot.
 {%- if site.accounts.enabled %}
 - Signed in, the rank this browser last sent to your account and when, kept for this tab only, in its `sessionStorage`, so the next page does not send an unchanged rank again.{% endif %}
@@ -380,6 +383,7 @@ Duels, runs from friends, reactions and phrases, and suggestions from friends ar
 **Turning it off.** Settings → Look → Ask the guide button hides the button on every page of this profile.
 {% endif %}
 
+{% if site.coach.askOn -%}
 <h3 id="ask-the-coach">Ask the coach</h3>
 
 **What is sent.** A question to the coach is sent only when you press Ask, with the summary of your stats. The line under the field says so, and its information button shows exactly what goes. It goes to this site's account service with your last few questions and answers in that tab, a summary of your stats, and the random number the contact form also uses (`gt:browser`). The service finds up to three passages of this site's own pages that match the question, and sends the question, those passages, a short list of this site's challenges, the earlier turns and the summary to an outside service that writes the answer: Anthropic, the model provider{% if site.help.on %} that answers Ask the guide{% endif %}. Its handling is set out in [Anthropic's privacy policy](https://www.anthropic.com/legal/privacy); this site does not control it.
@@ -391,6 +395,7 @@ Duels, runs from friends, reactions and phrases, and suggestions from friends ar
 **On your device.** The questions and answers of the tab you asked in are kept in that tab's `sessionStorage`, under `gt:coach:chat`, so the page shows them again; closing the tab deletes them.
 
 **Turning it off.** Settings → Profile and data → Privacy → Ask the coach. Off, the field and every word about it leave the Coach page, and nothing is ever sent. The Coach's findings and plan do not depend on it.
+{% endif %}
 
 {% if site.help.on -%}
 <h3 id="talk-with-the-founder">Talk with the founder</h3>
@@ -429,8 +434,8 @@ Duels, runs from friends, reactions and phrases, and suggestions from friends ar
 - **Coaching on the results card:** Settings → After a run → Coaching on the results card turns the section off.
 {% if site.accounts.enabled %}- **Turn off what others see:** Everything starts on, and each part has its own switch. Public page, each part under Show on my page, Show my rating, and Show my season honors are on You → Your public page; Share with friends, its three kinds, and People your friends know are on You → Friends; Post my runs to the boards is on You → Account and under More on the leaderboards page; Leave weekly leagues is on the [leagues page](/leagues/); the person who made a camp turns off Enter the camp league on the [Camp league page](/camp-league/); Count me in camp totals is at the foot of the Camps page; and What can reach you, on your inbox, turns off each kind of notice. Each stays off, on every device, until you turn it back on.
 - **Remove my entries:** On the Leaderboards page, More → Remove my entries takes every entry and keystroke log of yours off every board, immediately.
-- **Ask the coach:** Settings → Profile and data → Privacy → Ask the coach turns the field off.
-{% if site.help.on %}- **Ask the guide and Talk with the founder:** Settings → Look → Ask the guide button turns the button off, with the guide and the Founder tab.
+{% if site.coach.askOn %}- **Ask the coach:** Settings → Profile and data → Privacy → Ask the coach turns the field off.
+{% endif %}{% if site.help.on %}- **Ask the guide and Talk with the founder:** Settings → Look → Ask the guide button turns the button off, with the guide and the Founder tab.
 {% endif %}- **Delete account:** You → Account → Delete account removes your account and everything stored for it, immediately. Your progress in this browser stays.{% endif %}
 
 </details>
