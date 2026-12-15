@@ -352,6 +352,8 @@ html[data-age13="no"] .signin-under{display:flex}
 .depot-later{margin-top:var(--space-4)}
 .depot-later__list{list-style:none;margin:var(--space-2) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:var(--space-3)}
 @media (max-width:767.98px){.depot-later__list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.depot-later__btn{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);width:100%;min-height:44px;padding:var(--space-2);border:0;border-radius:var(--radius);background:none;color:inherit;font:inherit;text-align:center;cursor:pointer}
+.depot-later__btn:hover{background:var(--bg-2)}
 .depot-later__item{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);text-align:center;opacity:.6;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
 /* Wider on a computer (release 239; the owner, November 30, 2026: "the
    supply depot page is really tall on desktops"). From 768 px the page

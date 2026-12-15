@@ -314,8 +314,9 @@ export function mountQuarters(ctx) {
       + `<span class="depot-item__name">${htmlEscape(e.name)}</span>`
       + `<span class="depot-item__price">${state}</span></button>${buy}</li>`;
   }
-  const laterHtml = (e) => `<li class="depot-later__item"><span class="depot-item__art qart depot-item__art--scene" data-qart="${htmlEscape(e.key)}" aria-hidden="true"></span>`
-    + `<span class="depot-item__name">${htmlEscape(e.name)}</span><span class="depot-later__when">Earned with ${htmlEscape(NEED_NAMES[e.earn] || "an achievement")}</span></li>`;
+  /* Pressed, it opens the item sheet, as a card does (release 531). */
+  const laterHtml = (e) => `<li class="depot-later__item"><button type="button" class="depot-later__btn" data-see-q="${htmlEscape(e.key)}"><span class="depot-item__art qart depot-item__art--scene" data-qart="${htmlEscape(e.key)}" aria-hidden="true"></span>`
+    + `<span class="depot-item__name">${htmlEscape(e.name)}</span><span class="depot-later__when">Earned with ${htmlEscape(NEED_NAMES[e.earn] || "an achievement")}</span></button></li>`;
 
   const drawn = new Map();
   async function fill(d) {

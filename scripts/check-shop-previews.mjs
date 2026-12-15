@@ -22,6 +22,8 @@
         which turned every pet in the sheet into a black shape.
      F. Every card's own drawing and every drawing under See all is drawn
         (an svg with a box of some size), so a card is never empty.
+     H. Every thing under See all (not on sale today, or earned) is a
+        button, and its sheet is held to A to G like a card's (release 531).
 
    Run against a built site served locally:
      python3 -m http.server 8765 -d _site
@@ -325,6 +327,10 @@ for (const [theme, width] of combos) {
   chk(!errors.length, `A. ${where}: the Shop opens without an error`, errors.join(" | "));
   for (const part of ["you", "keyboards", "quarters"]) {
     await openPart(p, part);
+    const flat = await p.evaluate((part) => [...document.querySelectorAll(`[data-depot-panel="${part}"] .depot-later__item`)].filter((li) => !li.querySelector("button")).map((li) => li.textContent.trim().slice(0, 40)), part);
+    if (!chk(!flat.length, `H. ${where}, ${part}: every thing under See all opens its sheet`, flat.join(", "))) for (const n of flat) fault(part, "no sheet");
+    const later = await p.evaluate((part) => document.querySelectorAll(`[data-depot-panel="${part}"] .depot-later__btn`).length, part);
+    chk(later > 0, `H. ${where}, ${part}: See all has things to press`, String(later));
     const empty = await cardsDrawn(p, part);
     if (!chk(!empty.length, `F. ${where}, ${part}: every card's drawing is drawn`, empty.join(", "))) for (const n of empty) fault(part, "card blank");
     const items = await pressables(p, part);

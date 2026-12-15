@@ -205,11 +205,11 @@ function findFlagMark(left) {
   return mark("find-flag").replace(/(data-flag-count(?:="")?>)[^<]*/, `$1${n(left)} ${left === 1 ? "flag" : "flags"}`);
 }
 /* Not on sale today, under See all (B8): when each is sold, or how it is
-   earned. */
+   earned. Pressed, it opens the item sheet, as a card does (release 531). */
 const whenOf = (it) => (FEATS[it.id] ? FEATS[it.id].how : it.season ? `Sold ${SEASON_WHEN[it.season]}` : "Not on sale today");
 function laterHtml(it) {
-  return `<li class="depot-later__item"><span class="depot-item__art" data-art="${htmlEscape(it.id)}" aria-hidden="true"></span>`
-    + `<span class="depot-item__name">${htmlEscape(it.name)}</span><span class="depot-later__when">${htmlEscape(whenOf(it))}</span></li>`;
+  return `<li class="depot-later__item"><button type="button" class="depot-later__btn" data-try="${htmlEscape(it.id)}"><span class="depot-item__art" data-art="${htmlEscape(it.id)}" aria-hidden="true"></span>`
+    + `<span class="depot-item__name">${htmlEscape(it.name)}</span><span class="depot-later__when">${htmlEscape(whenOf(it))}</span></button></li>`;
 }
 
 /* The catalog read once for a paint: what is on sale today, what you own
