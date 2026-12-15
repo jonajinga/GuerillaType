@@ -19,7 +19,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release 534: Why I made it (2026-12-15)
 
-The About page gains a section, Why I made it, in the owner's words of December 15, 2026: made for fun, an all-in-one, maximalist typing site, the exact opposite of MonkeyType (named here once, as the owner allowed; the About page is already among the files where public-clean lets other sites' names through); built by one Comrade with the help of AI and many public-domain works; little to run for now, with no plans to monetize it or lock anything behind a paywall. The one sentence with "monetize" and "paywall" is allowed by its exact text in scripts/lib/public-clean-terms.json, so the money terms still fail everywhere else.
+The About page gains a section, Why I made it, in the owner's words of December 15, 2026: made for fun, as an all-in-one, maximalist typing site, the exact opposite of one well-known minimal typing site, which the section names once, by the owner's leave (the About page is already among the files where public-clean lets other sites' names through); built by one Comrade with the help of AI and many public-domain works; little to run for now, and nothing will ever be charged for or locked. That one sentence's two money words are let through by its exact text in scripts/lib/public-clean-terms.json, so they still fail everywhere else.
 
 ## Release 533: New here? in one button (2026-12-15)
 
