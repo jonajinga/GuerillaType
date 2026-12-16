@@ -133,6 +133,8 @@ export interface Env {
   LIVE_ROOMS_DAILY?: string;
   LIVE_RACES_DAILY?: string;
   LIVE_GUEST_DAILY?: string;
+  /* Asks to race someone who is not a friend, a day (release 539). */
+  CHALLENGE_DAILY?: string;
 }
 
 export const sessionTtlDays = (env: Env) => Number(env.SESSION_TTL_DAYS || "30");

@@ -67,7 +67,10 @@
     "LIVE_ON": "1",
     "LIVE_ROOMS_DAILY": "30",
     "LIVE_RACES_DAILY": "100",
-    "LIVE_GUEST_DAILY": "10"
+    "LIVE_GUEST_DAILY": "10",
+    // Asks to race someone who is not a friend, a day for one account
+    // (release 539, src/live/online.ts).
+    "CHALLENGE_DAILY": "20"
   },
 
   // Hourly retention sweep (src/sweep.ts): expired sessions and sign-in

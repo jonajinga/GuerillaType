@@ -1,3 +1,4 @@
+import { notePresence } from "../live/online.js";
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { ensureStars } from "../lb/stars-table.js";
 import { requireUser } from "../auth/session.js";
@@ -365,6 +366,10 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
 export async function count(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
+  /* Online now (release 539, live/online.ts): this request, which every
+     signed-in tab makes at most once every two minutes, is how the service
+     knows who is here. Written after the answer, and never in its way. */
+  ctx.waitUntil(notePresence(env, user.id));
   const since = new Date(Date.now() - NOTICE_TTL_DAYS * DAY_MS).toISOString();
   const [r, g] = await Promise.all([
     env.DB.prepare(

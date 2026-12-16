@@ -1,3 +1,4 @@
+import { online, getOnlineSwitch, setOnlineSwitch, getChallengeSwitch, setChallengeSwitch, spendChallenge } from "./online.js";
 import { HttpError, assertTrustedOrigin, credentialedOrigins, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
 import { DAY_MS, b64url, hmacSha256, isoIn, nowIso, timingSafeEqual, b64urlText, textFromB64url } from "../crypto.js";
@@ -35,8 +36,13 @@ import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendD
      POST /live/race/<code>/ask { to } -> { ok: true }
        (L2, release 479.) The maker asks a friend to race now: one inbox
        notice, "live_duel", under the day's sends a friend's duel uses.
-       A friend only; refused for a blocked pair, for a friend with Duels
-       turned off, and once the room is not open.
+       Refused for a blocked pair, for a person with Duels turned off, and
+       once the room is not open. Since release 539 someone who is not a
+       friend may be asked too, if they have Let anyone challenge me on:
+       one open ask per pair, and CHALLENGE_DAILY a day (online.ts).
+     GET /live/online, and GET and PUT /live/online-switch and
+       /live/challenge-switch: Online now and its two switches (release
+       539, online.ts).
      GET  /live/today -> { today, on }
        (Release 537; plans/races-more.md, change 13.) How many races began
        today (UTC), and the code of the newest race under way that is open
@@ -296,12 +302,17 @@ async function ask(request: Request, env: Env, ctx: ExecutionContext, rawCode: s
   const duel = await duelOf(env, code);
   if (!duel || duel.maker_id !== user.id) throw notOpen();
   const target = typeof body.to === "string" ? await userIdByHandle(env, body.to) : null;
-  if (!target || target === user.id || !(await areFriends(env, user.id, target)) || (await blockedEitherWay(env, user.id, target))) {
-    throw new HttpError(404, "not_friend", "You can race only a friend.");
+  if (!target || target === user.id || (await blockedEitherWay(env, user.id, target))) {
+    throw new HttpError(404, "not_friend", "That person cannot be asked to race.");
   }
+  /* A friend, as since L2; or, since release 539 (plans/races-more.md,
+     change 4), anyone who has Let anyone challenge me on, once per pair
+     at a time and within the day's challenges (online.ts). */
+  const friend = await areFriends(env, user.id, target);
   if (!(await prefsOf(env, target)).duels) throw new HttpError(409, "off", "They have duels turned off.");
   if (!(await roomOf(env, code).facts()).open) throw notOpen();
-  await spendSend(env, user.id);
+  if (friend) await spendSend(env, user.id);
+  else await spendChallenge(env, user.id, target);
   await putNotice(env, target, user.id, "live_duel", {}, code, { now: true });
   return json({ ok: true }, request, env, { headers: NO_STORE });
 }
@@ -450,6 +461,11 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   if (m === "POST" && parts.length === 2 && parts[1] === "guest") return guest(request, env);
   if (m === "GET" && parts.length === 2 && parts[1] === "status") return status(request, env);
   if (m === "GET" && parts.length === 2 && parts[1] === "today") return today(request, env);
+  if (m === "GET" && parts.length === 2 && parts[1] === "online") return online(request, env, ctx);
+  if (parts.length === 2 && parts[1] === "online-switch" && m === "GET") return getOnlineSwitch(request, env, ctx);
+  if (parts.length === 2 && parts[1] === "online-switch" && m === "PUT") return setOnlineSwitch(request, env, ctx);
+  if (parts.length === 2 && parts[1] === "challenge-switch" && m === "GET") return getChallengeSwitch(request, env, ctx);
+  if (parts.length === 2 && parts[1] === "challenge-switch" && m === "PUT") return setChallengeSwitch(request, env, ctx);
   if (parts.length === 2 && parts[1] === "watch" && m === "GET") return getWatch(request, env, ctx);
   if (parts.length === 2 && parts[1] === "watch" && m === "PUT") return setWatch(request, env, ctx);
   if (parts.length === 2 && parts[1] === "replay-switch" && m === "GET") return getReplaySwitch(request, env, ctx);

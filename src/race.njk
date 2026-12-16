@@ -21,7 +21,8 @@
     race is made the one way the site makes them. Anyone, signed in or
     not, can enter a race's code or link and Join, which goes to its
     page, /d/<code>: the lobby while its room is open, the duel or its
-    replay after. One quiet line says how many races began today and
+    replay after. Signed in, Online now (release 539) lists the people on
+    the site now, with Race beside each who may be asked. One quiet line says how many races began today and
     offers Watch while a race open to watching is under way (GET
     /live/today), and is left out when there is nothing to say. Online
     now, Race now, open races and the daily race join this page in later
@@ -52,6 +53,8 @@
       <p class="glist__footnote" id="race-code-status" role="status"></p>
     </div>
   </form>
+  {#- Online now (release 539): signed in, drawn by social/online-now.js. -#}
+  <div id="race-online-host"></div>
   <div id="race-signin" hidden>
     <p class="glist__footnote">Making a race needs an account, so the site knows who is who.</p>
     <a class="btn od-signin-btn" href="/you/account/">Sign in</a>

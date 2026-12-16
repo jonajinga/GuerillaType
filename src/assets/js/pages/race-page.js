@@ -11,6 +11,7 @@
    - The quiet line: "14 races today." from GET /live/today, with Watch
      while a race open to watching is under way. Left out when no race
      began today and none is on, and when the service does not answer.
+   - Online now (release 539, social/online-now.js), signed in.
    - Signed out: the field, and Sign in in place of Make a race. */
 
 import { normalizeInvite } from "../social/invites.js";
@@ -72,6 +73,14 @@ async function setUpQuiet() {
   $("race-quiet").hidden = false;
 }
 
+/* Online now (release 539): the whole list, signed in. */
+async function setUpOnline() {
+  if (!signedInHandle()) return;
+  const host = $("race-online-host");
+  if (!host) return;
+  try { (await import("../social/online-now.js")).mountOnlineNow(host, { limit: 20, id: "race-online" }); } catch { /* the page stands without it */ }
+}
+
 function setUpMake() {
   if (!signedInHandle()) { $("race-signin").hidden = false; return; }
   $("race-actions").hidden = false;
@@ -85,4 +94,5 @@ if (typeof document !== "undefined" && $("race-root")) {
   setUpCode();
   setUpMake();
   setUpQuiet();
+  setUpOnline();
 }

@@ -73,6 +73,67 @@ async function socket(path: string, h: Record<string, string> = {}, envOver: Rec
 }
 
 const send = (s: Sock, v: unknown) => s.ws.send(typeof v === "string" ? v : JSON.stringify(v));
+/* Release 539 (plans/races-more.md, changes 2 and 4): Online now, its
+   switches, and asking someone who is not a friend to race. */
+describe("539: online now", () => {
+  const seen = (p: Person) => call("GET", "/inbox/count", { h: p.h });
+  const list = async (p: Person) => (await call("GET", "/live/online", { h: p.h })).body;
+  const ask = (code: string, p: Person, to: string) => call("POST", `/live/race/${code}/ask`, { h: p.h, body: { to } });
+  beforeEach(async () => { await env.DB.prepare("DELETE FROM presence").run().catch(() => {}); });
+
+  it("lists people heard from in the last five minutes, never the viewer, a blocked person or anyone with the switch off", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn(), d = await signIn(), e = await signIn();
+    for (const p of [a, b, c, d]) await seen(p);
+    await call("POST", `/blocks/${c.u.handle}`, { h: a.h });
+    const off = await call("PUT", "/live/online-switch", { h: d.h, body: { on: false } });
+    expect(off.body).toEqual({ on: false });
+    expect(await env.DB.prepare("SELECT 1 FROM presence WHERE user_id = ?").bind(d.u.id).first()).toBeNull();
+    await seen(d);
+    expect(await env.DB.prepare("SELECT 1 FROM presence WHERE user_id = ?").bind(d.u.id).first()).toBeNull();
+    const r = await list(a);
+    expect(r.on).toBe(true);
+    expect(r.people.map((x: any) => x.handle)).toEqual([b.u.handle]);
+    expect(r.people[0]).toMatchObject({ friend: false, race: true, wpm: null });
+    expect(r.more).toBe(0);
+    /* e was never here; b goes after five minutes. */
+    expect(r.people.some((x: any) => x.handle === e.u.handle)).toBe(false);
+    tick(5 * 60_000 + 1);
+    expect((await list(a)).people).toEqual([]);
+    expect((await call("GET", "/live/online")).status).toBe(401);
+  });
+
+  it("writes at most once a minute for an account", async () => {
+    const a = await signIn();
+    await seen(a);
+    const first = (await env.DB.prepare("SELECT seen_at FROM presence WHERE user_id = ?").bind(a.u.id).first<any>()).seen_at;
+    tick(30_000); await seen(a);
+    expect((await env.DB.prepare("SELECT seen_at FROM presence WHERE user_id = ?").bind(a.u.id).first<any>()).seen_at).toBe(first);
+    tick(31_000); await seen(a);
+    expect((await env.DB.prepare("SELECT seen_at FROM presence WHERE user_id = ?").bind(a.u.id).first<any>()).seen_at).not.toBe(first);
+  });
+
+  it("asks a stranger once per pair at a time, within the day's challenges, and honors Let anyone challenge me", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    const { code } = await makeRoom(a);
+    expect((await ask(code, a, b.u.handle)).status).toBe(200);
+    const again = await ask(code, a, b.u.handle);
+    expect([again.status, again.body.error]).toEqual([409, "asked"]);
+    /* Two minutes on, the first ask has ended. (A notice's time is the
+       real clock's, so it is moved back rather than the clock forward.) */
+    await env.DB.prepare("UPDATE notices SET at = ? WHERE user_id = ?").bind(new Date(Date.now() - 3 * 60_000).toISOString(), b.u.id).run();
+    const { code: code2 } = await makeRoom(a);
+    const second = await ask(code2, a, b.u.handle);
+    expect([second.status, second.body.error]).toEqual([200, undefined]);
+    /* A cap of one: the second stranger of the day is refused. */
+    const capped = await call("POST", `/live/race/${code2}/ask`, { h: a.h, body: { to: c.u.handle }, envOver: { CHALLENGE_DAILY: "2" } });
+    expect([capped.status, capped.body.error]).toEqual([429, "too_many"]);
+    await call("PUT", "/live/challenge-switch", { h: c.h, body: { on: false } });
+    expect((await call("GET", "/live/challenge-switch", { h: c.h })).body).toEqual({ on: false });
+    await seen(c);
+    expect((await list(a)).people.find((x: any) => x.handle === c.u.handle)).toMatchObject({ race: false });
+  });
+});
+
 /* Let what the sockets sent settle: the room answers before the next turn. */
 const settle = async () => { for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 5)); };
 const room = (code: string) => env.RACE_ROOM!.get(env.RACE_ROOM!.idFromName(code));
@@ -861,7 +922,10 @@ describe("L2: asking a friend to race now", () => {
     const { code } = await makeRoom(a);
     expect((await call("POST", `/live/race/${code}/ask`, { body: { to: b.u.handle } })).status).toBe(401);
     expect((await ask(code, b, a.u.handle)).status).toBe(404);
+    /* Since release 539 a stranger may be asked, unless they turned off
+       Let anyone challenge me. */
     const stranger = await signIn();
+    await call("PUT", "/live/challenge-switch", { h: stranger.h, body: { on: false } });
     expect((await ask(code, a, stranger.u.handle)).body.error).toBe("not_friend");
     expect((await ask(code, a, a.u.handle)).body.error).toBe("not_friend");
     expect((await ask(code, a, 7)).body.error).toBe("not_friend");
@@ -875,7 +939,7 @@ describe("L2: asking a friend to race now", () => {
     /* A duel with no room is not open. */
     const bare = (await call("POST", "/duels/open", { h: a.h })).body;
     expect((await ask(bare.code, a, b.u.handle)).body.error).toBe("not_open");
-    for (const who of [b, c, d]) expect(await notices(who)).toHaveLength(0);
+    for (const who of [b, c, d, stranger]) expect(await notices(who)).toHaveLength(0);
     /* A refused ask spends none of the day's sends. */
     expect((await env.DB.prepare("SELECT n FROM send_budget WHERE user_id = ?").bind(a.u.id).first<any>())).toBeNull();
   });

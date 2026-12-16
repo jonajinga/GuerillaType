@@ -2350,6 +2350,23 @@ const PRIVACY = {
           oldNames: [],
           accountsOnly: true,
         },
+        /* Online now (release 539; plans/races-more.md, changes 2 and 4),
+           kept by the account service (GET and PUT /live/online-switch and
+           /live/challenge-switch). */
+        "privacy-online": {
+          label: "Show me as online",
+          hint: "On, while you use the site signed in, you are listed under Online now on the Race page and on Duels, with your codename, picture, rank and recent speed, so others can ask you to race. Off, you are never listed.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
+        "privacy-challenge-any": {
+          label: "Let anyone challenge me",
+          hint: "On, anyone signed in can ask you to race, up to a limit each day. Off, only your friends can.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
         /* Release 270 (plans/coins.md, C2): the same switch as on Your
            public page (pages/honors-switch.js), kept by the account
            service (GET /honors/me, PUT /honors/public). */

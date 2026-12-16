@@ -14,6 +14,14 @@ export const getLiveStatus = () => apiFetch("/live/status", { quiet: true });
 /* GET /live/today -> { today, on }: races begun today (UTC), and the code
    of a race under way that is open to watch, or null (release 537). */
 export const getLiveToday = () => apiFetch("/live/today", { quiet: true, anonymous: true });
+/* Online now (release 539): GET /live/online -> { on, more, people:
+   [{ handle, pic, rankNo, wpm, friend, race }] }, and its two switches,
+   Show me as online and Let anyone challenge me. */
+export const getOnline = () => apiFetch("/live/online", { quiet: true });
+export const getOnlineSwitch = () => apiFetch("/live/online-switch", { quiet: true });
+export const setOnlineSwitch = (on) => apiFetch("/live/online-switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
+export const getChallengeSwitch = () => apiFetch("/live/challenge-switch", { quiet: true });
+export const setChallengeSwitch = (on) => apiFetch("/live/challenge-switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
 /* POST /live/race { code, kind: "duel", seats: 2 } -> { code, kind, seats, board }:
    the room for an open duel's code. */
 export const makeLiveRace = (code) => apiFetch("/live/race", { method: "POST", body: JSON.stringify({ code, kind: "duel", seats: 2 }) });

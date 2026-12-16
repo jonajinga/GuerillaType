@@ -26,6 +26,9 @@ const SWITCHES = [
   { id: "privacy-live-replay", read: (m) => m.getLiveReplaySwitch, write: (m) => m.setLiveReplaySwitch, api: "../net/live-api.js" },
   /* Release 484: Show my codename on others' result cards (GET and PUT /live/names-switch). */
   { id: "privacy-live-names", read: (m) => m.getLiveNamesSwitch, write: (m) => m.setLiveNamesSwitch, api: "../net/live-api.js" },
+  /* Release 539: Online now's two switches. */
+  { id: "privacy-online", read: (m) => m.getOnlineSwitch, write: (m) => m.setOnlineSwitch, api: "../net/live-api.js" },
+  { id: "privacy-challenge-any", read: (m) => m.getChallengeSwitch, write: (m) => m.setChallengeSwitch, api: "../net/live-api.js" },
   /* Release 270: Show my season honors, the switch on Your public page. */
   { id: "privacy-honors", read: (m) => m.getMyHonors, write: (m) => m.setHonorsPublic, api: "../net/lb-api.js" },
 ];

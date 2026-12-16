@@ -318,6 +318,8 @@ async function listView() {
   $("od-root").classList.add("od-page--list");
   const signed = !!signedInHandle();
   if (signed) { $("od-make").hidden = false; $("od-make-icon").hidden = false; $("od-make").addEventListener("click", makeOne); $("od-make-icon").addEventListener("click", makeOne); }
+  /* Online now (release 539): five at most here, the rest on the Race page. */
+  if (signed && $("od-online-host")) import("../social/online-now.js").then((m) => m.mountOnlineNow($("od-online-host"), { limit: 5, moreHref: "/race/#race-online", id: "od-online" })).catch(() => {});
   else $("od-list-signin").hidden = false;
   $("od-seg").hidden = !signed;
   if (signed) lead();

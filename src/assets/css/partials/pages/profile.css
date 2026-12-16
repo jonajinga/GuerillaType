@@ -648,3 +648,8 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
 .race-code__input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .race-code .btn{flex:none;min-height:44px}
 #race-signin .od-signin-btn{margin-top:var(--space-2)}
+/* Online now (release 539; social/online-now.js): an ask to race that
+   arrived on this page, one line with Join, above the list. */
+.online-now{margin-bottom:var(--space-4)}
+.online-now__ask{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap;padding:var(--space-3);margin-bottom:var(--space-2);border-radius:var(--radius-md,12px);background:var(--bg-1)}
+.online-now__ask-line{margin:0;flex:1 1 12rem;font-weight:var(--fw-semibold)}

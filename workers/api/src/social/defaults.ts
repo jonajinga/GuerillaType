@@ -31,7 +31,7 @@ import type { Env } from "../env.js";
    A row from before holds every switch, the untouched ones at their
    old default; one at its old default of off is read as on. */
 
-export type OptOut = "public_page" | "rating" | "known" | "leagues" | "boards" | "camp_totals" | "discover" | "open_duels_listed" | "honors" | "duel_rematch_any" | "duel_record" | "daily_duel" | "standing_duel" | "live_watch" | "live_replay" | "live_names";
+export type OptOut = "public_page" | "rating" | "known" | "leagues" | "boards" | "camp_totals" | "discover" | "open_duels_listed" | "honors" | "duel_rematch_any" | "duel_record" | "daily_duel" | "standing_duel" | "live_watch" | "live_replay" | "live_names" | "live_online" | "challenge_any";
 export type PrefsTable = "inbox" | "feed";
 
 const CREATE = [
