@@ -15,3 +15,7 @@ Each person's picture, codename and rank, and the average speed of their last te
 ### Who is never listed
 
 You, anyone you blocked or who blocked you, someone signed out, and anyone who turned off [Show me as online](/settings/profile-and-data/#privacy-online). To let only your friends ask you to race, turn off [Let anyone challenge me](/settings/profile-and-data/#privacy-challenge-any). Both are in Settings, under Privacy, and both start on.
+
+### Race from a person's page
+
+A person's public page has **Race** beside **Add friend**. It works as Race on Online now does, whether or not they are on the site: they get the notice in their inbox.

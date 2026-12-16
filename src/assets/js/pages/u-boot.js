@@ -952,6 +952,19 @@ function paintPeople(handle, pic) {
   const showDuel = () => { duel.hidden = follow.dataset.friendState !== "friends" || follow.hidden; };
   new MutationObserver(showDuel).observe(follow, { attributes: true, attributeFilter: ["data-friend-state", "hidden"] });
   mountAddFriend(follow, handle, note);
+  /* Race (release 541): a live race on a fresh 25-word text, and an ask to
+     this person; the service says when they take races from friends only. */
+  const race = $("u-race");
+  if (race) {
+    import("../social/duel-sheet.js").then((m) => m.liveIsOn()).then((on) => {
+      if (!on) return;
+      race.hidden = false;
+      race.addEventListener("click", async () => {
+        const { raceWith } = await import("../social/online-now.js");
+        raceWith(handle, (t) => { note.textContent = t || ""; note.hidden = !t; }, race);
+      });
+    }).catch(() => {});
+  }
   const more = $("u-more");
   more.querySelector("[data-person-handle]").textContent = handle;
   fillDisc(more.querySelector("[data-person-disc]"), handle, pic);
@@ -972,6 +985,7 @@ function paintPeople(handle, pic) {
       await api.blockHandle(handle);
       $("u-follow").hidden = true;
       duel.hidden = true;
+      if ($("u-race")) $("u-race").hidden = true;
       note.textContent = `${handle} is blocked. Unblock them under You → Friends → People.`;
     } catch (e) {
       note.textContent = e && e.offline ? "The account service could not be reached. Check your connection and try again." : "That could not be changed. Please try again.";

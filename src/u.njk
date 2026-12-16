@@ -105,6 +105,10 @@
         {#- Duel (release 420, D8): beside Friends, shown by u-boot.js only
             when you two are friends. One press makes a plain duel. -#}
         <button type="button" class="btn btn--primary u-head__duel" id="u-duel" hidden>Duel</button>
+        {#- Race (release 541; plans/races-more.md, change 4): ask this person
+            to race now, friend or not, shown by u-boot.js once live races
+            are on and this is not your own page. -#}
+        <button type="button" class="btn u-head__race" id="u-race" hidden>Race</button>
         <button type="button" class="btn btn--icon" id="u-share-btn" aria-label="Share this profile" data-share data-share-kind="profile" data-share-surface="public-profile">{% inlineSvg "share-2" %}</button>
         <button type="button" class="btn btn--icon" id="u-more-btn" aria-label="More" aria-haspopup="dialog" data-opens="u-more" hidden>{% inlineSvg "ellipsis" %}</button>
       </div>

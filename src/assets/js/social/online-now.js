@@ -51,7 +51,7 @@ export function moreText(n) {
 }
 
 /* Make a room on a fresh 25-word text, ask `handle`, open the lobby. */
-async function raceWith(handle, say, button) {
+export async function raceWith(handle, say, button) {
   button.disabled = true;
   say("Making your race…");
   try {

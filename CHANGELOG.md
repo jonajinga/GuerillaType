@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 541: Race anyone from their page (2026-12-16)
+
+plans/races-more.md, change 4, its first door: a person's public page (`/u/<handle>`) gains Race beside Add friend and Duel, for anyone signed in who is not that person, once live races are on. It makes a 25-word room, asks the person (POST /live/race/<code>/ask, which since release 539 takes someone who is not a friend when they have Let anyone challenge me on, one ask per pair at a time, within CHALLENGE_DAILY) and opens the lobby; a refusal is said in the page's note. Blocking the person hides it. The quiet decline the plan asks for is the inbox's Delete, which tells the sender nothing. Board rows and Discover are left for a later release.
+
 ## Release 540: Race now (2026-12-16)
 
 plans/races-more.md, change 3 (L8 of plans/duels-and-live-races.md, brought forward), approved by the owner on December 16, 2026, with the plan's open points settled as recommended: four seats, a 10-second wait, a band of 15 percent (at least 6 wpm) widening to 30, no board of its own, and 50 a day.
