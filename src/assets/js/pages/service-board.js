@@ -114,6 +114,12 @@ function render(data) {
       you.textContent = " (you)";
       who.append(you);
     }
+    /* On a phone the time typed goes under the codename, in place of its
+       own column (owner, December 16, 2026), so the row fits the screen. */
+    const sub = document.createElement("span");
+    sub.className = "svc__sub";
+    sub.textContent = `${typedText(e.ms)} typed`;
+    who.append(sub);
     tr.append(
       cell("lb__rank", ordinal(e.rank)),
       who,

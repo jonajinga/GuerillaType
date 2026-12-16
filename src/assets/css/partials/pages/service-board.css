@@ -81,8 +81,15 @@
 .svc__rules li:last-child{margin-bottom:0}
 /* On a phone a codename keeps its line where it can: the cells sit
    closer, and the time typed is set in the page's own face. */
-@media (max-width:479.98px){
+/* On a phone (owner, December 16, 2026): two columns of figures do not
+   fit beside a codename, so the time typed moves under the codename and
+   its column is not drawn. A
+   codename breaks only where it must, never in the middle while it fits. */
+.svc__sub{display:none}
+@media (max-width:599.98px){
   .svc .lb__table td,.svc .lb__table th{padding-inline:.4rem}
-  .svc .lb__table td.lb__who{min-width:7.5rem}
-  .svc .lb__table td.lb__num:last-child{font-family:var(--font-sans)}
+  .svc .lb__table td.lb__who{overflow-wrap:break-word;padding-block:.5rem}
+  .svc .lb__table tr > :nth-child(4){display:none}
+  .svc .lb__table tr > :nth-child(3){padding-right:var(--space-4)}
+  .svc__sub{display:block;margin-top:.15rem;font-size:var(--fs-150);font-weight:var(--fw-regular);color:var(--fg-2)}
 }
