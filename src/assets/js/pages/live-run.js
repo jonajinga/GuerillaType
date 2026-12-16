@@ -431,6 +431,40 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     });
     return b;
   }
+  /* Open race (release 549): the maker's switch in the lobby, which lists
+     the race under Open races on the Race page until it starts. Asked of
+     the service once; until it answers, the switch is not drawn. */
+  function openSwitch() {
+    const on = !!S.listOpen;
+    const b = btn(`${P}-open-race`, "", "btn btn--small live-switch");
+    b.setAttribute("role", "switch");
+    b.setAttribute("aria-checked", on ? "true" : "false");
+    b.innerHTML = `${icon("users")}<span>Open race</span> <span class="live-switch__state" aria-hidden="true">${on ? "On" : "Off"}</span>`;
+    b.addEventListener("click", async () => {
+      const want = !S.listOpen;
+      b.disabled = true;
+      try {
+        if (!S.api) S.api = await import("../net/live-api.js");
+        S.listOpen = !!(await S.api.setRoomOpen(S.code, want)).on;
+        S.watchNote = "";
+      } catch (e) { S.watchNote = S.api ? S.api.liveErrorText(e) : ""; }
+      paintLobby();
+      const again = document.getElementById(`${P}-open-race`);
+      if (again) again.focus();
+    });
+    return b;
+  }
+  function askOpen() {
+    if (S.listOpen !== undefined || S.listAsked) return;
+    S.listAsked = true;
+    (async () => {
+      try {
+        if (!S.api) S.api = await import("../net/live-api.js");
+        S.listOpen = !!(await S.api.getRoomOpen(S.code)).on;
+        if (S.view === "lobby") paintLobby();
+      } catch { /* no switch: the race stays as it is */ }
+    })();
+  }
   const iMake = () => (group() ? isMaker() : S.mine);
 
   /* The lobby, and the same view while waiting to race again. */
@@ -594,6 +628,8 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     if (iMake() && !again) {
       const wrow = el("p", "ranked-panel__actions live-panel__watch");
       wrow.append(watchSwitch());
+      askOpen();
+      if (S.listOpen !== undefined && !S.guest) wrow.append(openSwitch());
       panel.append(wrow);
       if (S.watchNote) { const wn = el("p", "ranked-panel__status", S.watchNote); wn.id = `${P}-watch-note`; wn.setAttribute("role", "status"); panel.append(wn); }
     }

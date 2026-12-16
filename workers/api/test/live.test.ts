@@ -223,6 +223,48 @@ describe("548: one person online", () => {
   });
 });
 
+describe("549: open races", () => {
+  beforeEach(async () => { await env.DB.prepare("DELETE FROM live_open").run().catch(() => {}); });
+  const list = async (p: Person) => (await call("GET", "/live/open", { h: p.h })).body.races;
+
+  it("lists a group race until it fills, never the viewer's own, and a duel only once its maker opens it", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    expect((await call("GET", "/live/open")).status).toBe(401);
+    const g = await makeRoom(a, "group", 2);
+    expect(g.made.status).toBe(200);
+    const seen = await list(b);
+    expect(seen.map((r: any) => [r.code, r.handle, r.kind, r.seats, r.cap])).toEqual([[g.code, a.u.handle, "group", 0, 2]]);
+    expect(await list(a)).toEqual([]);
+    /* Full rooms are not listed. */
+    await seated(g.code, a); await seated(g.code, b);
+    expect(await list(c)).toEqual([]);
+    /* A duel starts unlisted; its maker may list it, and only its maker. */
+    const d = await makeRoom(a);
+    expect((await list(c)).map((r: any) => r.code)).not.toContain(d.code);
+    expect((await call("GET", `/live/race/${d.code}/open`, { h: a.h })).body).toEqual({ on: false });
+    expect((await call("PUT", `/live/race/${d.code}/open`, { h: b.h, body: { on: true } })).status).toBe(404);
+    expect((await call("PUT", `/live/race/${d.code}/open`, { h: a.h, body: { on: "yes" } })).status).toBe(400);
+    expect((await call("PUT", `/live/race/${d.code}/open`, { h: a.h, body: { on: true } })).body).toEqual({ on: true });
+    expect((await list(c)).map((r: any) => r.code)).toContain(d.code);
+    expect((await call("PUT", `/live/race/${d.code}/open`, { h: a.h, body: { on: false } })).body).toEqual({ on: false });
+    expect((await list(c)).map((r: any) => r.code)).not.toContain(d.code);
+  });
+
+  it("Make my races open, off, leaves new races unlisted and takes every listing off; a block hides a maker", async () => {
+    const a = await signIn(), b = await signIn();
+    const g = await makeRoom(a, "group", 4);
+    expect((await list(b)).map((r: any) => r.code)).toEqual([g.code]);
+    expect((await call("POST", `/blocks/${b.u.handle}`, { h: a.h })).status).toBeLessThan(300);
+    expect(await list(b)).toEqual([]);
+    expect((await call("GET", "/live/open-switch", { h: a.h })).body).toEqual({ on: true });
+    expect((await call("PUT", "/live/open-switch", { h: a.h, body: { on: false } })).body).toEqual({ on: false });
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM live_open").first<any>()).n).toBe(0);
+    await makeRoom(a, "group", 4);
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM live_open").first<any>()).n).toBe(0);
+    expect((await call("GET", "/live/open-switch", { h: a.h })).body).toEqual({ on: false });
+  });
+});
+
 describe("542: the daily race", () => {
   beforeEach(async () => { await env.DB.prepare("DELETE FROM race_daily").run().catch(() => {}); await env.DB.prepare("DELETE FROM race_now").run().catch(() => {}); });
   const H = (h: number, m = 0, day = 16) => Date.UTC(2026, 11, day, h, m);

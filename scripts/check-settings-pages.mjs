@@ -91,6 +91,8 @@ const later = {
     "privacy-standing-duel", "privacy-live-watch", "privacy-live-replay", "privacy-live-names",
     /* Online now (release 539): Show me as online, Let anyone challenge me */
     "privacy-online", "privacy-challenge-any",
+    /* Open races (release 549): Make my races open */
+    "privacy-live-open",
     /* The daily race's reminder (release 542) */
     "privacy-daily-race"] : []),
     /* Presets of all your settings (release 518) */

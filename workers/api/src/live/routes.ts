@@ -1,6 +1,7 @@
 import { raceNow, recordings } from "./now.js";
 import { racePast, recentRaces } from "./past.js";
 import { raceAgain } from "./again.js";
+import { getOpenSwitch, getRoomOpen, listIfOpen, openRaces, setOpenSwitch, setRoomOpen } from "./open-rooms.js";
 import { dailyRace, getDailySwitch, setDailySwitch } from "./daily-race.js";
 import { online, onlineOne, getOnlineSwitch, setOnlineSwitch, getChallengeSwitch, setChallengeSwitch, spendChallenge } from "./online.js";
 import { HttpError, assertTrustedOrigin, credentialedOrigins, json } from "../http.js";
@@ -50,6 +51,9 @@ import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendD
        past race, and Races to watch (release 546, past.ts).
      POST /live/again/<code>: Race again with these people, after the
        room has closed (release 547, again.ts).
+     GET /live/open, GET and PUT /live/race/<code>/open, and GET and PUT
+       /live/open-switch: Open races, the lobby's Open race and Make my
+       races open (release 549, open-rooms.ts).
      GET /live/daily, and GET and PUT /live/daily-switch: the daily race
        and its reminder's switch (release 542, daily-race.ts).
      GET /live/online/<handle>: whether one person is online, for a Race
@@ -192,6 +196,10 @@ async function make(request: Request, env: Env, ctx: ExecutionContext): Promise<
   const watch = !(await optedOut(env, user.id, "live_watch"));
   const made = await room.open({ code, kind: kind as "duel" | "group", cap: seats, board: duel.board, maker: "u:" + user.id, watch });
   if (!made.ok) throw notOpen();
+  /* Open races (release 549): a group race newly made is listed while
+     Make my races open is on. A duel starts unlisted, so a friend asked to
+     it never finds the seat taken; Open race in its lobby lists it. */
+  if (!there.open && kind === "group") await listIfOpen(env, code, user.id);
   return json({ code, kind, seats: there.open ? there.cap : seats, board: duel.board }, request, env, { headers: NO_STORE });
 }
 
@@ -501,6 +509,11 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   }
   if (m === "POST" && parts[1] === "race" && parts.length === 4 && parts[3] === "run") return run(request, env, ctx, parts[2]!);
   if (m === "POST" && parts[1] === "race" && parts.length === 4 && parts[3] === "ask") return ask(request, env, ctx, parts[2]!);
+  if (parts[1] === "race" && parts.length === 4 && parts[3] === "open" && m === "GET") return getRoomOpen(request, env, ctx, parts[2]!);
+  if (parts[1] === "race" && parts.length === 4 && parts[3] === "open" && m === "PUT") return setRoomOpen(request, env, ctx, parts[2]!);
+  if (m === "GET" && parts.length === 2 && parts[1] === "open") return openRaces(request, env, ctx);
+  if (parts.length === 2 && parts[1] === "open-switch" && m === "GET") return getOpenSwitch(request, env, ctx);
+  if (parts.length === 2 && parts[1] === "open-switch" && m === "PUT") return setOpenSwitch(request, env, ctx);
   return null;
 }
 

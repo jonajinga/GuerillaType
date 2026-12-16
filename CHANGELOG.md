@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 549: Open races (2026-12-16)
+
+- Open races on the Race page, signed in: live races in their lobby with a seat free, listed within two hours of being made, never your own or a blocked maker's, nearest your recent speed first, each with the maker's picture and codename, the test, the seats taken and Join (GET /live/open, workers/api/src/live/open-rooms.ts). Whether a seat is free is asked of each room.
+- A group race is listed when made while Make my races open (Settings, Privacy; opt_outs live_open) is on. A duel starts unlisted, so a friend asked to it never finds its seat taken. Open race, the maker's switch in the lobby, lists or unlists either (GET and PUT /live/race/<code>/open). Turning the setting off takes every listing of yours off at once.
+- Migration 0100 adds live_open, swept after a day. Privacy page: an Open races paragraph. Guide: Open races, in Racing with several friends.
+
 ## Release 548: Race me (2026-12-16)
 
 - Race me on the results card, signed in, after a words test of a duel's length that beat an earlier personal best or the recent average of that test by 5 percent: the Duel button reads Race me, and one press sends the run as an open duel with no sheet (duel-sheet.js raceMe); any refusal opens the sheet as before.

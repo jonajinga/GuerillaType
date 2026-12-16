@@ -15,6 +15,9 @@
      began today and none is on, and when the service does not answer.
    - Online now (release 539, social/online-now.js), signed in.
    - The daily race (release 542): one row, from GET /live/daily.
+   - Open races (release 549), signed in: from GET /live/open, each row
+     the maker's picture and codename, the test, the seats taken and
+     Join, which goes to the lobby.
    - Races to watch (release 546), signed in: from GET /live/recent, each
      row the race's test, its racers' pictures and names, the winner's
      speed and Watch, which opens its replay (and Race this under it).
@@ -23,6 +26,7 @@
 import { normalizeInvite } from "../social/invites.js";
 import { signedInHandle } from "../social/add-friend.js";
 import { discNode } from "../social/person.js";
+import { personRow, joinLine } from "../social/people-row.js";
 import { boardName } from "../lb/boards.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 
@@ -123,6 +127,33 @@ async function setUpDaily() {
   $("race-daily").hidden = false;
 }
 
+/* Open races (release 549). "25 words · 2 of 8 seats taken · 58 wpm" */
+export function openLine(r, unit = speedUnit()) {
+  const name = boardName(r.board, "short");
+  const seats = Number(r.cap) > 0 ? `${Number(r.seats) || 0} of ${Number(r.cap)} seats taken` : "";
+  const wpm = Number(r.wpm) > 0 ? speedText(Number(r.wpm), unit) : "";
+  return joinLine(name, seats, wpm);
+}
+async function setUpOpen() {
+  if (!signedInHandle() || !document.querySelector('meta[name="gt-api"]')) return;
+  let r = null;
+  try { r = await (await import("../net/live-api.js")).getOpenRaces(); } catch { return; }
+  const races = r && Array.isArray(r.races) ? r.races.filter((x) => x && typeof x.code === "string" && normalizeInvite(x.code)) : [];
+  if (!races.length) return;
+  const ul = $("race-open-list");
+  for (const x of races) {
+    const { li, acts } = personRow({ handle: x.handle, pic: x.pic, rankNo: x.rankNo, sub: openLine(x), href: `/u/${encodeURIComponent(x.handle)}` });
+    const a = document.createElement("a");
+    a.className = "btn";
+    a.textContent = "Join";
+    a.href = `/practice/?live=${encodeURIComponent(x.code)}`;
+    a.setAttribute("aria-label", `Join ${x.handle}'s race`);
+    acts.append(a);
+    ul.append(li);
+  }
+  $("race-open").hidden = false;
+}
+
 /* Races to watch (release 546). "CedarHeron219, BrassKestrel482 and 2
    more. The winner typed 87 wpm." A race named for its test and its day. */
 export function recentLine(r, unit = speedUnit()) {
@@ -216,5 +247,6 @@ if (typeof document !== "undefined" && $("race-root")) {
   setUpQuiet();
   setUpOnline();
   setUpDaily();
+  setUpOpen();
   setUpRecent();
 }

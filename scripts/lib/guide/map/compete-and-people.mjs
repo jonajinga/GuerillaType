@@ -257,7 +257,8 @@ export default {
       {
         slug: "live-group-races", title: "Racing with several friends", accounts: true,
         summary: "How to make a live race for up to eight people, start it, and what happens to someone who is not ready.",
-        asks: ["race with several friends", "group race", "race eight people", "race more than two", "make the race", "start a group race"],
+        asks: ["race with several friends", "group race", "race eight people", "race more than two", "make the race", "start a group race", "open races", "join a race"],
+        covers: ["setting:privacy-live-open"],
         also: ["live-duels", "watching-a-race", "duels", "friends"],
         open: [FRIENDS],
       },

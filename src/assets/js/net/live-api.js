@@ -42,6 +42,12 @@ export const getDailySwitch = () => apiFetch("/live/daily-switch", { quiet: true
 export const setDailySwitch = (on) => apiFetch("/live/daily-switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
 export const getOnlineSwitch = () => apiFetch("/live/online-switch", { quiet: true });
 export const setOnlineSwitch = (on) => apiFetch("/live/online-switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
+/* Open races (release 549): the list, the lobby's Open race and Make my races open. */
+export const getOpenRaces = () => apiFetch("/live/open", { quiet: true });
+export const getRoomOpen = (code) => apiFetch(`/live/race/${enc(code)}/open`, { quiet: true });
+export const setRoomOpen = (code, on) => apiFetch(`/live/race/${enc(code)}/open`, { method: "PUT", body: JSON.stringify({ on: !!on }) });
+export const getOpenSwitch = () => apiFetch("/live/open-switch", { quiet: true });
+export const setOpenSwitch = (on) => apiFetch("/live/open-switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
 export const getChallengeSwitch = () => apiFetch("/live/challenge-switch", { quiet: true });
 export const setChallengeSwitch = (on) => apiFetch("/live/challenge-switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
 /* POST /live/race { code, kind: "duel", seats: 2 } -> { code, kind, seats, board }:

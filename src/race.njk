@@ -38,6 +38,7 @@
       "Make a race opens the Duel sheet with Live on. Choose Anyone with the link, or friends, and the lobby opens with the link to share.",
       "Have a code? Enter the code or the link you were sent, signed in or not, and press Join.",
       "The daily race starts every day at the same moment, shown here in your own time, on the day's Daily text. Its lobby opens 10 minutes before.",
+      "Open races lists live races waiting for people, with a seat free. Join takes you to the lobby.",
       "Races to watch lists races of the last seven days that were open to watching. Race this, under a race's replay, races you against its racers' own keystrokes, and tells you where you would have finished."
     ],
     info: { label: "How races work", guide: "live-duels" }
@@ -66,6 +67,15 @@
       <ul class="glist__rows" aria-labelledby="race-daily-h">
         <li class="glist__row race-daily__row"><span class="glist__label"><span id="race-daily-when"></span><span class="glist__sub" id="race-daily-sub">Today's Daily, 50 words. A seat nobody takes is a recording.</span></span><a class="btn" id="race-daily-go" href="/race/" hidden></a></li>
       </ul>
+    </div>
+  </div>
+  {#- Open races (release 549): signed in, live races waiting in their
+      lobby with a seat free, drawn by pages/race-page.js from GET
+      /live/open and left out when there are none. -#}
+  <div class="glist race-open" id="race-open" hidden>
+    <div class="glist__group">
+      <h2 class="glist__title" id="race-open-h">Open races</h2>
+      <ul class="glist__rows plist" id="race-open-list" aria-labelledby="race-open-h"></ul>
     </div>
   </div>
   {#- Races to watch (release 546): signed in, up to ten races of the last

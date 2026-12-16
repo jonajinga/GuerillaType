@@ -2362,6 +2362,15 @@ const PRIVACY = {
           oldNames: [],
           accountsOnly: true,
         },
+        /* Open races (release 549; plans/races-more.md, change 5), kept by
+           the account service (GET and PUT /live/open-switch). */
+        "privacy-live-open": {
+          label: "Make my races open",
+          hint: "On, a live group race you make is listed under Open races on the Race page until it starts, with your codename, picture and recent speed, so anyone signed in can join. Open race, in each lobby, changes it for that race. Off, every race you make starts unlisted.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
         "privacy-daily-race": {
           label: "Remind me of the daily race",
           hint: "On, if you have raced live in the last two weeks, a notice in your inbox says when the daily race starts, about an hour before. Off, no reminder comes.",

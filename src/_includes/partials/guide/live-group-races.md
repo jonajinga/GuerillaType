@@ -6,6 +6,10 @@ A group race is a live race for up to eight people on one text. You choose two t
 
 With **Live** on, **Duel** on a words test's results card opens the sheet. **Race several friends** lets you choose two to seven friends, and **Make the race** opens a lobby for up to eight seats, you included. Each friend you choose gets a notice, "asks you to race now", with **Join**. A friend who could not be asked is named on the lobby, and the link is there to share. **Make a race**, on [Race](/race/) under Compete, opens the same sheet.
 
+### Open races
+
+A group race you make is listed under **Open races** on the [Race page](/race/) until it starts, with your codename, picture, the seats taken and your recent speed, so anyone signed in can join. The races nearest your own speed come first. **Open race**, in the lobby, takes your race off the list or puts it back, and a live duel can be listed the same way. [Make my races open](/settings/profile-and-data/#privacy-live-open), in Settings under Privacy, starts on; off, every race you make starts unlisted.
+
 ### In the lobby
 
 Everyone presses **Ready**. You, who made the race, press **Start** once at least two of you are ready. Anyone who is not ready when the countdown ends sits that race out. They can [watch it](/guide/watching-a-race/) and join the next one.
