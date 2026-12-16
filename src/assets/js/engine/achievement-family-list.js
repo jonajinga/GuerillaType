@@ -1,4 +1,4 @@
-/* The eleven achievement families (plans/achievement-families.md, the
+/* The achievement families (plans/achievement-families.md, the
    owner's decisions of December 9, 2026), kept apart from
    engine/achievement-families.js so that a reader with no need of the
    catalog (the account service, engine/ribbons.js) loads nothing else.

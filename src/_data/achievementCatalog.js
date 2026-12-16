@@ -8,7 +8,7 @@
 import { readFileSync } from "node:fs";
 import site from "./site.js";
 import { catalogFor, offered } from "../assets/js/engine/achievements.js";
-import { FAMILIES } from "../assets/js/engine/achievement-families.js";
+import { familyOfGroup } from "../assets/js/engine/achievement-families.js";
 
 /* What a profile can still earn: the achievements of a retired game
    (release 127) are kept for the profiles that hold them and are not
@@ -21,8 +21,10 @@ const added = (key) => (shipped[key] || []).filter((id) => here.has(id)).length;
 export default {
   count: list.length,
   groups: new Set(list.map((a) => a.group)).size,
-  /* The families Stats shows (engine/achievement-families.js). */
-  families: FAMILIES.length,
+  /* The families Stats shows (engine/achievement-families.js): those with
+     an achievement in this build, so Duels and races (release 545) only
+     with accounts. */
+  families: new Set(list.map((a) => familyOfGroup(a.group)).filter(Boolean)).size,
   /* How many of the ids the newest release added are in this build. */
   latest: added(Object.keys(shipped).filter((k) => !k.startsWith("_")).pop()),
   /* How many the catalog of November 22, 2026 added (release 124). */

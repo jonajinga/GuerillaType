@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 261 new posts, one feature each, oldest first.
+-- 269 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1603,3 +1603,51 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-16T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-537' AND title = 'A page for live races' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Races and duels in Stats', 'In Stats, By kind, the Mode view shows live races and duels as rows of their own, with their runs, speed and accuracy. A race or a duel still counts toward your totals, your XP and your Service points, as any run does.', 'live', '["stats","compete"]', NULL, NULL, 'release-538', 0, NULL, NULL, '2026-12-16T12:00:00.000Z', '2026-12-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-538' AND title = 'Races and duels in Stats');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-538' AND title = 'Races and duels in Stats' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'See who is online, and race them', 'Online now, on the Race page and on Duels, lists the people signed in on the site right now, with their rank and recent speed. Race beside a person asks them to race now and opens the lobby. You can race anyone who allows it, not only friends. An ask to race shows on the Race page and on Duels within seconds, with Join. Show me as online and Let anyone challenge me, in Settings under Privacy, each start on and can be turned off.', 'live', '["compete","friends"]', NULL, NULL, 'release-539', 0, NULL, NULL, '2026-12-16T12:00:00.000Z', '2026-12-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-539' AND title = 'See who is online, and race them');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-539' AND title = 'See who is online, and race them' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Race now', 'Race now, on the Race page, races people near your speed, whoever is on the site. It waits up to 10 seconds for them, then starts by itself. A seat nobody takes is a recording: a real run on the same text by someone near your speed, played back as it was typed and marked Recording wherever it shows. The finish places you among everyone, recordings included, and Race now finds you another race.', 'live', '["compete"]', NULL, NULL, 'release-540', 0, NULL, NULL, '2026-12-16T12:00:00.000Z', '2026-12-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-540' AND title = 'Race now');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-540' AND title = 'Race now' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Race anyone from their page', 'A person''s public page has Race beside Add friend. It asks them to race now and opens the lobby, unless they take races from friends only.', 'live', '["compete","friends"]', NULL, NULL, 'release-541', 0, NULL, NULL, '2026-12-16T12:00:00.000Z', '2026-12-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-541' AND title = 'Race anyone from their page');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-541' AND title = 'Race anyone from their page' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The daily race', 'The daily race, on the Race page: one live race a day at the same moment for everyone, on the day''s Daily text, shown in your own time. Its lobby opens 10 minutes before, and a seat nobody takes is a recording. If you have raced live lately, your inbox says when the daily race starts, about an hour before. Remind me of the daily race, in Settings under Privacy, turns it off. Race reminders, under Notifications, for the daily race''s notice on your devices.', 'live', '["compete"]', NULL, NULL, 'release-542', 0, NULL, NULL, '2026-12-16T12:00:00.000Z', '2026-12-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-542' AND title = 'The daily race');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-542' AND title = 'The daily race' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Coins for live races', 'Each live race you finish earns 2 GuerillaCoin, for up to 10 races a day, whatever your place. They show on the results card and in the Pay book.', 'live', '["compete","profiles"]', NULL, NULL, 'release-543', 0, NULL, NULL, '2026-12-16T12:00:00.000Z', '2026-12-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-543' AND title = 'Coins for live races');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-543' AND title = 'Coins for live races' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Race someone again from the finish', 'At the finish of a group race or a Race now, each other racer''s row has Race, which asks that person to race you now, on a fresh text.', 'live', '["compete"]', NULL, NULL, 'release-544', 0, NULL, NULL, '2026-12-16T12:00:00.000Z', '2026-12-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-544' AND title = 'Race someone again from the finish');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-544' AND title = 'Race someone again from the finish' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Achievements for duels and races', 'Duels and races, a family of achievements with its own ribbon and medal: live races finished, from 1 to 500, a live race at 100% accuracy, and duels finished, from 1 to 100. Each pays 10 GuerillaCoin, as every achievement does.', 'live', '["compete","profiles"]', NULL, NULL, 'release-545', 0, NULL, NULL, '2026-12-16T12:00:00.000Z', '2026-12-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-545' AND title = 'Achievements for duels and races');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-545' AND title = 'Achievements for duels and races' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

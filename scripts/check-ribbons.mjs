@@ -250,6 +250,7 @@ if (!B) {
       return {
         shown: !document.getElementById("achievements-ribbons").hidden,
         cells: document.querySelectorAll("#achievements-ribbons-grid .rib-cell").length,
+        api: !!document.querySelector('meta[name="gt-api"]'),
         held: document.querySelectorAll("#achievements-ribbons-grid .rib-cell:not(.rib-cell--off)").length,
         count: (document.querySelector("#achievements-ribbons-count [aria-hidden]") || {}).textContent || "",
         said: (document.querySelector("#achievements-ribbons-count .visually-hidden") || {}).textContent || "",
@@ -264,8 +265,11 @@ if (!B) {
         cut: [...document.querySelectorAll(".rib-cell__name")].filter((e) => !one(e)).map((e) => e.textContent),
       };
     });
-    chk(got.shown && got.cells === 12 && got.held === 3, `${width} px: eleven families and this year's campaign, three held`, JSON.stringify(got));
-    chk(got.count === "3/11" && /3 of 11/.test(got.said), `${width} px: the count is written 3/11, and said in words`, got.count);
+    /* Duels and races (release 545) has achievements only with accounts:
+       eleven families without them, twelve with. */
+    const FN = got.api ? 12 : 11;
+    chk(got.shown && got.cells === FN + 1 && got.held === 3, `${width} px: ${got.api ? "twelve" : "eleven"} families and this year's campaign, three held`, JSON.stringify(got));
+    chk(got.count === `3/${FN}` && new RegExp(`3 of ${FN}`).test(got.said), `${width} px: the count is written 3/${FN}, and said in words`, got.count);
     const share = Math.floor((Math.ceil(speed.length * 0.3) / speed.length) * 100);
     chk(got.speedDevices === "2" && got.speedTip.includes(`You hold ${share}% of Speed. The next device comes at 50%.`) && /August 14, 2026/.test(got.speedTip), `${width} px: Speed carries its devices, its date and share in the tooltip`, got.speedTip);
     chk(got.hidden === "Hidden" && !/achievement/i.test(got.hiddenTip), `${width} px: Special, not held, is Hidden and says nothing of itself`, got.hiddenTip);
@@ -467,13 +471,15 @@ if (!B) {
       count: (document.querySelector("#achievements-medals-count [aria-hidden]") || {}).textContent || "",
       said: (document.querySelector("#achievements-medals-count .visually-hidden") || {}).textContent || "",
       cells: document.querySelectorAll("#achievements-medals-grid .medal-cell").length,
+      api: !!document.querySelector('meta[name="gt-api"]'),
       held: [...document.querySelectorAll("#achievements-medals-grid .medal-cell:not(.rib-cell--off)")].map((c) => c.dataset.medal).join(),
       tip: (document.querySelector('#achievements-medals-grid [data-medal="speed"]') || { dataset: {} }).dataset.tip || "",
       names: [...document.querySelectorAll("#achievements-medals-grid .rib-cell__name")].every((e) => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().height < 30),
     }));
     chk(before.dress && before.medals, `${width} px: without a medal, no Medals row and no Dress`, JSON.stringify(before));
     chk(got.dress && got.pressed === "true,false", `${width} px: with a medal, Everyday and Dress, Everyday first`, JSON.stringify(got));
-    chk(got.count === "1/11" && /1 of 11 medals earned/.test(got.said) && got.cells === 11 && got.held === "endurance", `${width} px: Medals 1/11, every medal, the one held in full color`, JSON.stringify(got));
+    const MN = got.api ? 12 : 11;
+    chk(got.count === `1/${MN}` && new RegExp(`1 of ${MN} medals earned`).test(got.said) && got.cells === MN && got.held === "endurance", `${width} px: Medals 1/${MN}, every medal, the one held in full color`, JSON.stringify(got));
     chk(/Comes at 90% of Speed\./.test(got.tip) && got.names, `${width} px: a medal not held says when it comes; names on one line`, got.tip);
     await p.click('#achievements-dress [data-dress="1"]');
     await p.waitForTimeout(200);
