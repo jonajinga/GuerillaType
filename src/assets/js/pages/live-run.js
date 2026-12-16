@@ -1595,6 +1595,21 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       li.dataset.n = String(r.n);
       const s = seatOf(r.n);
       if (s && r.n !== S.me && S.me >= 0) (li.querySelector(".place-list__who") || li).append(muteButton(r.n, s));
+      /* Race (release 544; plans/races-more.md, changes 7 and 11): at the
+         finish of a group race or a Race now, each other signed-in racer's
+         row asks that one person to race now, on a fresh text, under the
+         rules of any ask (live/online.ts). Never a guest, a recording, or
+         a guest asking. */
+      if (S.result && s && !s.guest && !r.rec && r.n !== S.me && S.me >= 0 && !S.guest && (group() || S.rn) && /^[A-Za-z0-9-]{3,64}$/.test(s.handle)) {
+        const b = btn(`${P}-race-${r.n}`, "Race", "btn live-race-one");
+        b.setAttribute("aria-label", `Race ${s.handle} now`);
+        b.addEventListener("click", async () => {
+          const note = document.getElementById(`${P}-again-note`);
+          const { raceWith } = await import("../social/online-now.js");
+          raceWith(s.handle, (t) => { if (note) note.textContent = t || ""; if (t) say(t); }, b);
+        });
+        li.append(b);
+      }
     });
     holder.replaceChildren(ol);
     renderActions();

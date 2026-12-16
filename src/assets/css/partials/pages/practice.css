@@ -742,3 +742,5 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
    icon and the word, after the codename, in the seats and the place lists. */
 .live-rec{display:inline-flex;align-items:center;gap:.25em;margin-inline-start:.4em;font-size:var(--fs-200,.875rem);color:var(--fg-2);font-weight:var(--fw-regular,400);white-space:nowrap}
 .live-rec svg{width:1em;height:1em;flex:none}
+/* Race beside a racer at a finish (release 544). */
+.place-list--finish .live-race-one{margin-inline-start:var(--space-2);flex:none}

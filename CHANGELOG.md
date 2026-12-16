@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 544: Race someone again from the finish (2026-12-16)
+
+plans/races-more.md, changes 7 and 11, their first part: at the finish of a group race or a Race now, each other signed-in racer's row gains Race (pages/live-run.js), which makes a fresh 25-word room, asks that one person (the same ask as Online now and a person's page, under Let anyone challenge me, one ask per pair, the day's limit) and opens the lobby. Never on a guest's row, a recording's, or the person's own, and not offered to a guest. A duel already has Race again. Not in it: Send my run as a recorded duel from a live race, and Race again with these people after the room has closed.
+
 ## Release 543: Coins for live races (2026-12-16)
 
 plans/races-more.md, change 10, its coins, approved on December 16, 2026. The plan's three more coins for a win against a person are left out: a saved run does not know its place, which arrives from the room after the run is saved, and the Trading Post could not check it. Racing still earns XP and Service points as any run does (release 538 notes it).
