@@ -27,8 +27,8 @@
               (the heart beside the word), the home page's line, the
               guide's two lines, the Dead Drop, The Wire's two lines;
               the privacy page says the words; the support and thank
-              you pages exist, the thank you page is noindex and out of
-              the sitemap, /support/ is in the sitemap and the search
+              you pages exist and both are in the sitemap and open to
+              search engines (since December 16, 2026), /support/ is in the search
               data, and _redirects no longer sends it to the Dead Drop.
           B2  no Ko-fi script, frame, picture or stylesheet; Ko-fi's
               address appears only as an <a>'s link on /support/ and in
@@ -312,10 +312,10 @@ function partBStatic(dir) {
   chk(textOf(page("/privacy/") || "").includes(words.PRIVACY), "the privacy page says the words about giving");
   const sp = page("/support/"), th = page("/support/thanks/");
   chk(!!sp && !!th, "/support/ and /support/thanks/ exist");
-  chk(!!th && tagsOf(th, "meta").some((t) => t.a.name === "robots" && /noindex/i.test(t.a.content || "")), "the thank you page is noindex");
+  chk(!!th && !tagsOf(th, "meta").some((t) => t.a.name === "robots" && /noindex/i.test(t.a.content || "")), "the thank you page is open to search engines, as every page is (the owner, December 16, 2026)");
   chk(!!sp && !tagsOf(sp, "meta").some((t) => t.a.name === "robots" && /noindex/i.test(t.a.content || "")), "the support page is not noindex");
   const sitemap = existsSync(join(dir, "sitemap.xml")) ? readFileSync(join(dir, "sitemap.xml"), "utf8") : "";
-  chk(/<loc>[^<]*\/support\/<\/loc>/.test(sitemap) && !/\/support\/thanks\//.test(sitemap), "/support/ is in the sitemap and the thank you page is not");
+  chk(/<loc>[^<]*\/support\/<\/loc>/.test(sitemap) && /\/support\/thanks\//.test(sitemap), "/support/ and the thank you page are in the sitemap");
   const searchFiles = ["data/nav-index.json", "data/search-pages.json", "data/commands.json"].filter((f) => existsSync(join(dir, f)) && /\/support\//.test(readFileSync(join(dir, f), "utf8")));
   chk(searchFiles.length > 0 && !searchFiles.some((f) => /\/support\/thanks\//.test(readFileSync(join(dir, f), "utf8"))), "/support/ is in the search data, and the thank you page is not", searchFiles.join(", ") || "in none of nav-index, search-pages or commands");
   const redirects = existsSync(join(dir, "_redirects")) ? readFileSync(join(dir, "_redirects"), "utf8").split("\n") : [];

@@ -3,7 +3,6 @@ layout: layouts/article.njk
 title: "Thanks"
 description: "Your message has reached me. Thank you for writing."
 permalink: /contact-thanks/
-noindex: true
 cta:
   title: "While you're here"
   body: "Type a quote, browse the library, or read the guide."

@@ -4,8 +4,8 @@
 
      A. The sitemap lists every page of a paginated list (the shelves,
         each language's drills, first and last lines, the further pages
-        of the library and the quotes), and leaves out the 404 page and
-        the thanks page, which say noindex.
+        of the library and the quotes) and the thanks page, and leaves
+        out the 404 page, which says noindex.
      B. Endurance, the long run's page and Dictation link their own small
         stylesheet, not the fallback of every page partial.
      C. main.js loads the debug overlay only when asked for.
@@ -44,9 +44,12 @@ console.log("\nA. the sitemap");
   for (const p of ["/first-lines/", "/last-lines/", "/library/page/2/", "/quotes/page/2/"]) if (existsSync(join(SITE, p, "index.html"))) want.push(p);
   const missing = want.filter((p) => !urls.has(p));
   chk(want.length > 10 && !missing.length, `every page of a paginated list is in the sitemap (${want.length} checked)`, missing.slice(0, 8).join(" "));
-  chk(!urls.has("/404.html") && !urls.has("/contact-thanks/"), "the 404 page and the thanks page are not");
+  // Every page is in the sitemap and open to search engines (the owner,
+  // December 16, 2026: "I want all pages indexed and on the sitemap"),
+  // the thanks page among them; the 404 page is not a page to find.
+  chk(!urls.has("/404.html") && urls.has("/contact-thanks/"), "the 404 page is not, and the thanks page is");
   const noindex = /<meta(?=[^>]*name="?robots)(?=[^>]*content="?noindex)[^>]*>/;
-  chk(noindex.test(read("404.html")) && noindex.test(read("contact-thanks/index.html")), "and both say noindex");
+  chk(noindex.test(read("404.html")) && !noindex.test(read("contact-thanks/index.html")), "the 404 page says noindex, and the thanks page does not");
 }
 
 console.log("\nB. the stylesheets of three pages");

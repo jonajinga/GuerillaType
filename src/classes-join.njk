@@ -4,8 +4,6 @@
   title: "Join a class",
   description: "Join your teacher's class with its code. No account is needed, and you can leave at any time.",
   pageSlug: "classes-join",
-  noindex: true,
-  eleventyExcludeFromCollections: true,
   hidePageHeader: true,
   eleventyComputed: {
     permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/classes/join/" : false),

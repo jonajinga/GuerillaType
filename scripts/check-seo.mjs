@@ -7,7 +7,9 @@
    must hold, for the build in _site (or SITE), run with the same
    GT_ACCOUNTS as the build:
    A. No page in the sitemap carries noindex, and no page that carries
-      none is left out of it, apart from those NOT_LISTED names.
+      none is left out of it, apart from those NOT_LISTED names; and no
+      page carries noindex but those in KEEP_NOINDEX, each with its reason
+      (the owner, December 16, 2026: all pages indexed and in the sitemap).
    B. Each has exactly one h1.
    C. Each has one canonical link, to its own address on the site.
    D. Each is linked from at least one other page, or from /sitemap/.
@@ -32,6 +34,16 @@ const SHOW = REPORT ? Infinity : 8;
 
 /* Pages without noindex that are deliberately not in the sitemap. */
 const NOT_LISTED = (u) => u === "/404.html";
+
+/* Every page is meant to be found (the owner, December 16, 2026: "I want
+   all pages indexed and on the sitemap"). These alone carry noindex, each
+   for its reason; any other page that does fails. */
+const KEEP_NOINDEX = [
+  [/^\/(board\/)?404\.html$/, "an error page, answered with the status 404"],
+  [/^\/desk\/$/, "the owner's desk, which stays off the public site (CLAUDE.md)"],
+  [/^\/endless\/$|^\/modes\/[^/]+\/$/, "an old address that forwards to the typing test"],
+  [/^\/[uprsf]\/$/, "the shell of one person's link (a public profile, a progress link, a shared run, a short link, an invite), which the privacy page keeps out of search engines"],
+];
 
 let fails = 0;
 const chk = (ok, label, bad = []) => {
@@ -97,6 +109,9 @@ const listedNoindex = [...listed].filter((u) => pages.get(u)?.noindex);
 chk(listedNoindex.length === 0, `no page in the sitemap carries noindex (${listed.size} listed)`, listedNoindex);
 const leftOut = [...pages].filter(([u, p]) => !p.noindex && !p.redirect && !listed.has(u) && !NOT_LISTED(u)).map(([u]) => u);
 chk(leftOut.length === 0, "every page without noindex is in the sitemap", leftOut);
+
+const strayNoindex = [...pages].filter(([u, p]) => p.noindex && !p.redirect && !KEEP_NOINDEX.some(([re]) => re.test(u))).map(([u]) => u);
+chk(strayNoindex.length === 0, `no page carries noindex but the ${KEEP_NOINDEX.length} kinds kept out on purpose`, strayNoindex);
 
 const found = [...listed].filter((u) => pages.has(u)).map((u) => [u, pages.get(u)]);
 

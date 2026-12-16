@@ -4,8 +4,6 @@
   title: "Vote",
   description: "A question of mine with fixed answers, one at a time. The results show as percentages, however few vote.",
   pageSlug: "board-vote",
-  noindex: true,
-  eleventyExcludeFromCollections: true,
   eleventyComputed: {
     permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/board/vote/" : false),
   },

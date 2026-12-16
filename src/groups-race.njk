@@ -4,8 +4,6 @@
   title: "Camp race",
   description: "One text for the people in a camp, typed once each within a day. Only the camp sees it.",
   pageSlug: "groups-race",
-  noindex: true,
-  eleventyExcludeFromCollections: true,
   hidePageHeader: true,
   eleventyComputed: {
     permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/camps/race/" : false),

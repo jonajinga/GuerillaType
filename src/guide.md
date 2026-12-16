@@ -4,7 +4,6 @@ title: "The whole guide"
 description: "Every part of the guide on one page, for printing and for finding a word on the page: practice, lessons, games, the library, stats, settings, privacy, and answers."
 metaTitle: "The whole guide on one page"
 permalink: /guide/all/
-noindexFollow: true
 crumbs:
   - { label: "Guide", href: "/guide/" }
 ---

@@ -3,11 +3,9 @@
   layout: "layouts/article.njk",
   title: "Thank you",
   pageSlug: "support-thanks",
-  noindex: true,
   /* Built only while the switch in src/_data/support.js is on, and never
      in the sitemap or the search. */
   permalink: (data) => (data.support.on ? "/support/thanks/" : false),
-  eleventyExcludeFromCollections: true,
   eleventyComputed: {
     title: (data) => (data.support.on ? data.support.words.THANKS.heading : "Thank you"),
     description: (data) => (data.support.on ? data.support.words.THANKS.description : ""),

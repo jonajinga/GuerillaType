@@ -4,8 +4,6 @@
   title: "Join a family",
   description: "Join your family's group with its code. A child needs no account, and anyone can leave at any time.",
   pageSlug: "families-join",
-  noindex: true,
-  eleventyExcludeFromCollections: true,
   hidePageHeader: true,
   eleventyComputed: {
     permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/families/join/" : false),

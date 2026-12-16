@@ -4,8 +4,6 @@
   title: "A class",
   description: "One class, as its teacher sees it: the code, the work set, and each pupil's progress.",
   pageSlug: "classes-class",
-  noindex: true,
-  eleventyExcludeFromCollections: true,
   hidePageHeader: true,
   eleventyComputed: {
     permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/classes/class/" : false),

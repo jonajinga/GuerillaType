@@ -4,8 +4,6 @@
   title: "A family",
   description: "One family, as the person who made it sees it: the code, the goal, the work set, and each member's week.",
   pageSlug: "families-family",
-  noindex: true,
-  eleventyExcludeFromCollections: true,
   hidePageHeader: true,
   eleventyComputed: {
     permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/families/family/" : false),

@@ -211,7 +211,7 @@ console.log("\n## F. The wiring");
   const line = (icons.match(/"list-plus": '([^']+)'/) || [])[1] || "";
   chk(/lucide-static/.test(svg) && /lucide-list-plus/.test(svg) && paths(svg) && paths(svg) === paths(line), "the icon is Lucide's list-plus, the same drawing in the file and in util/icons.js", paths(svg));
   const page = read("src/collections-shared.njk");
-  chk(/permalink: "\/collections\/shared\/"/.test(page) && /noindex: true/.test(page) && /noThirdPartyScripts: true/.test(page), "the shared page is /collections/shared/, not indexed, and loads no analytics");
+  chk(/permalink: "\/collections\/shared\/"/.test(page) && !/noindex/.test(page) && /noThirdPartyScripts: true/.test(page), "the shared page is /collections/shared/, open to search engines as every page is (the owner, December 16, 2026), and loads no analytics");
   const privacy = read("src/privacy.md");
   chk(/\*\*A collection\.\*\* A collection you share carries in its address which quotes, poems, idioms and parables it holds, in their order, and a name of two words this site chose, never the name you gave it\./.test(privacy),
     "the privacy page says what a shared collection's link carries");

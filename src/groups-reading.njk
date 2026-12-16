@@ -4,8 +4,6 @@
   title: "Reading together",
   description: "A book a camp types together, one chapter a week. Only the people in the camp see it.",
   pageSlug: "groups-reading",
-  noindex: true,
-  eleventyExcludeFromCollections: true,
   hidePageHeader: true,
   eleventyComputed: {
     permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/camps/reading/" : false),
