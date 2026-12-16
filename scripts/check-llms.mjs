@@ -38,7 +38,13 @@ if (!existsSync(file)) process.exit(1);
 const text = readFileSync(file, "utf8");
 
 const aboutHtml = readFileSync(join(SITE, "about", "index.html"), "utf8");
-const aboutDesc = (aboutHtml.match(/<meta\s+name="description"\s+content="([^"]*)"/i) || [])[1] || "";
+/* The built pages are minified: attributes in any order, quoted or not. */
+const metaAttrs = [...aboutHtml.matchAll(/<meta\b([^>]*)>/gi)].map(([, raw]) => {
+  const a = {};
+  for (const [, k, v1, v2, v3] of raw.matchAll(/([\w:-]+)(?:=(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)) a[k.toLowerCase()] ??= v1 ?? v2 ?? v3 ?? "";
+  return a;
+});
+const aboutDesc = metaAttrs.find((m) => m.name === "description")?.content || "";
 const unescape = (s) => s.replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 const lines = text.split("\n");
 chk(lines[0] === "# GuerillaType" && lines[1] === "", 'it opens with "# GuerillaType"');

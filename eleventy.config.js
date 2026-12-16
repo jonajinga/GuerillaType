@@ -45,6 +45,7 @@ import { writeDictionaryAz } from "./lib/dictionary-az.js";
 import { authorLinksHtml, workLinkHtml, sourceHref as linkHref } from "./src/assets/js/util/work-links.js";
 import { register as registerGuideMedia } from "./scripts/lib/guide/shortcodes.mjs";
 import { articleBody as guideArticleBody } from "./scripts/lib/guide/article.mjs";
+import { llmsText } from "./lib/llms.js";
 import guideWikiData from "./src/_data/guideWiki.js";
 const themesCss = themesData.themesCss;
 
@@ -1429,6 +1430,8 @@ export default function (eleventyConfig) {
     });
   });
   // A count with thousands separators: "49,906 words", not "49906 words".
+  /* /llms.txt, the plain map of the site for AI tools (lib/llms.js). */
+  eleventyConfig.addFilter("llmsText", (site, navigation, guideWiki, pageMeta) => llmsText({ site, navigation, guideWiki, pageMeta }));
   eleventyConfig.addFilter("num", (n) => (Number(n) || 0).toLocaleString("en-US"));
   /* The lessons page's course, for the script that writes its next
      lesson before the page is drawn (src/lessons.njk): each stage's key
