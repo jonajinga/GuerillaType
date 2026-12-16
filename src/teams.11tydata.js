@@ -1,7 +1,7 @@
 /* /teams/ exists only in builds with accounts, like the rating and
    Most improved: a team is kept by the account service, and a build
-   without accounts talks to none. It is kept out of the sitemap, as the
-   other account pages are; the guide links it.
+   without accounts talks to none. With accounts it is in the sitemap, as
+   every page is (the owner, December 16, 2026); the guide links it.
 
    teamList: the four teams (social/teams.js), each with its emblem, the
    mark's head in the team's bandana (release 38, lib/og/picture.js).
@@ -18,7 +18,6 @@ const mark = (id, seed) => markSvg({ cut: "head", face: "original", band: id, si
 
 export default {
   permalink: on ? "/teams/" : false,
-  eleventyExcludeFromCollections: true,
   teamList: TEAMS.map((t) => ({
     id: t.id,
     name: t.name,

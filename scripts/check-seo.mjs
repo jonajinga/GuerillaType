@@ -33,7 +33,12 @@ const REPORT = process.argv.includes("--report");
 const SHOW = REPORT ? Infinity : 8;
 
 /* Pages without noindex that are deliberately not in the sitemap. */
-const NOT_LISTED = (u) => u === "/404.html";
+/* The 404 page, and /u/ with no codename, which the profile function
+   answers with the status 404 (functions/u/[[handle]].js). */
+const NOT_LISTED = (u) => u === "/404.html" || u === "/u/";
+/* A page whose heading is drawn from the text its address names, so it
+   holds no h1 until then: the reader (src/read.njk, reader/reader.js). */
+const SCRIPT_TITLED = new Set(["/read/"]);
 
 /* Every page is meant to be found (the owner, December 16, 2026: "I want
    all pages indexed and on the sitemap"). These alone carry noindex, each
@@ -42,7 +47,7 @@ const KEEP_NOINDEX = [
   [/^\/(board\/)?404\.html$/, "an error page, answered with the status 404"],
   [/^\/desk\/$/, "the owner's desk, which stays off the public site (CLAUDE.md)"],
   [/^\/endless\/$|^\/modes\/[^/]+\/$/, "an old address that forwards to the typing test"],
-  [/^\/[uprsf]\/$/, "the shell of one person's link (a public profile, a progress link, a shared run, a short link, an invite), which the privacy page keeps out of search engines"],
+  [/^\/[prsf]\/$/, "the shell of one person's private link (a progress link, a shared run, a short link, an invite), whose code is the only key to it"],
 ];
 
 let fails = 0;
@@ -116,8 +121,11 @@ chk(strayNoindex.length === 0, `no page carries noindex but the ${KEEP_NOINDEX.l
 const found = [...listed].filter((u) => pages.has(u)).map((u) => [u, pages.get(u)]);
 
 /* B. one h1. */
-const h1 = found.filter(([, p]) => (p.html.match(/<h1\b/gi) || []).length !== 1).map(([u, p]) => `${u} (${(p.html.match(/<h1\b/gi) || []).length})`);
-chk(h1.length === 0, "every page has exactly one h1", h1);
+/* An h1 left empty for a script to fill (the duel card's on /d/) is not one a
+   search engine reads; a page holds exactly one h1 with words. */
+const h1s = (html) => [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].filter((m) => textOf(m[1])).length;
+const h1 = found.filter(([u, p]) => !SCRIPT_TITLED.has(u) && h1s(p.html) !== 1).map(([u, p]) => `${u} (${h1s(p.html)})`);
+chk(h1.length === 0, "every page has exactly one h1 with words", h1);
 
 /* C. one canonical, to itself. */
 const canon = found.filter(([u, p]) => {

@@ -379,6 +379,25 @@ description: "Every page and section on GuerillaType, in one list."
       <li><a href="/data/words/scrabble.json">/data/words/scrabble.json</a></li>
     </ul>
   </details>
+  {#- Pages that open from a link elsewhere on the site, or from one a
+      person sends, and that no menu lists (the owner, December 16, 2026:
+      every page indexed and on the sitemap). check-seo fails a page that
+      no other page links. -#}
+  <details class="sitemap-section">
+    <summary><h2>Opened from a link</h2>{% inlineSvg "chevron-down" %}</summary>
+    <ul>
+      <li><a href="/collections/shared/">A shared collection</a>: quotes, poems, idioms, and parables someone sent you, to type in order or save.</li>
+      <li><a href="/long-run/">A long run, minute by minute</a>: how your speed and accuracy moved through one long run.</li>
+      <li><a href="/texts/text/">Your text</a>: one of your texts, where you are in it, and its contents.</li>
+      {%- if site.accounts.enabled %}
+      <li><a href="/classes/class/">Your class</a>: a class's code, its set work, and each pupil's progress.</li>
+      <li><a href="/families/family/">Manage a family</a>: a family's code, goal, and set work, and each member's week.</li>
+      <li><a href="/camp-boss/">Camp boss</a>: a boss your camp fights together for a week.</li>
+      <li><a href="/camps/race/">Camp race</a>: one text your camp types once each within a day.</li>
+      <li><a href="/camps/reading/">Reading together</a>: a book your camp types one chapter a week.</li>
+      {%- endif %}
+    </ul>
+  </details>
 </article>
 
 <script type="module">

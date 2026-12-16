@@ -28,9 +28,11 @@
  *
  * Status codes are honest: 404 for a handle that does not exist, is not
  * public, or is not a handle (the API does not tell those apart and
- * neither does this), 200 otherwise. Profiles are noindex: a person
- * turned a public profile on so that they could hand out its link, not
- * so it would turn up in somebody's search for their handle.
+ * neither does this), 200 otherwise. A profile that is found may be
+ * listed by search engines (the owner, December 16, 2026: every page
+ * indexed, the promise of noindex given up "if it helps the site be found
+ * by others"; the privacy page says so). Every other answer, a missing
+ * profile or one this could not fetch, is noindex.
  *
  * Imports: lib/og/u-meta.js only. scripts/check-share-page.mjs walks
  * everything under functions/ and refuses any import outside its
@@ -57,11 +59,11 @@ function apiOf(html) {
   return v && /^https?:\/\//.test(v) ? v.replace(/\/$/, "") : null;
 }
 
-function headersFor(status, cache) {
+function headersFor(status, cache, index = false) {
   const h = new Headers();
   h.set("Content-Type", "text/html; charset=utf-8");
   h.set("Cache-Control", cache);
-  h.set("X-Robots-Tag", "noindex");
+  if (!index) h.set("X-Robots-Tag", "noindex");
   h.set("X-Content-Type-Options", "nosniff");
   h.set("Referrer-Policy", "strict-origin-when-cross-origin");
   h.set("X-Frame-Options", "DENY");
@@ -140,5 +142,5 @@ export async function onRequestGet(context) {
      that turning a profile off is felt within the minute. An answer
      this Function could not get is not cached at all. */
   const cache = state === "unknown" ? "no-store" : "public, max-age=60";
-  return new Response(out.body, { status, headers: headersFor(status, cache) });
+  return new Response(out.body, { status, headers: headersFor(status, cache, state === "found") });
 }

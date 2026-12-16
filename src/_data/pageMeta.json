@@ -87,7 +87,7 @@
  },
  "/contact-thanks/": {
   "title": "Message sent",
-  "description": "Your message has reached me, and I thank you for writing."
+  "description": "Your message has reached me through the contact form on GuerillaType, and I thank you for writing."
  },
  "/contact/": {
   "title": "Contact and feedback",
@@ -893,7 +893,7 @@
  },
  "/you/account/passkeys/": {
   "title": "Passkeys",
-  "description": "The passkeys on your account: add one on this device, or remove one.",
+  "description": "The passkeys on your GuerillaType account: add one on this device, or remove one you no longer use.",
   "accounts": true
  },
  "/you/books/": {
