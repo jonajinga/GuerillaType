@@ -2,7 +2,7 @@
 {
   layout: "layouts/base.njk",
   pageSlug: "compare",
-  pagination: { data: "compare.order", size: 1, alias: "slug", addAllPagesToCollections: true },
+  pagination: { data: "compare.order", size: 1, alias: "slug" },
   permalink: (data) => `/compare/${data.slug}/`,
   eleventyComputed: {
     title: (data) => `GuerillaType and ${data.compareSites[data.slug].name}`,

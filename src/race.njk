@@ -4,12 +4,13 @@
   title: "Race",
   description: "Race other people live on GuerillaType, a free, all-in-one typing site: the same text, at the same time, with every cursor in view.",
   pageSlug: "race",
-  eleventyExcludeFromCollections: true,
   hideBreadcrumbs: true,
   hidePageHeader: true,
   /* Built only when accounts are on, as /d/ is: without them the build
      has no live races and no page that mentions them, and /race/ is the
-     site's 404. */
+     site's 404. In the collections, so the sitemap lists it with
+     accounts; without them it has no address, and the sitemap skips it
+     (the search audit, December 16, 2026). */
   eleventyComputed: {
     permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/race/" : false),
   },

@@ -7,7 +7,7 @@
    must hold, for the build in _site (or SITE), run with the same
    GT_ACCOUNTS as the build:
    A. No page in the sitemap carries noindex, and no page that carries
-      none is left out of it, apart from the few named in NOT_LISTED.
+      none is left out of it, apart from those NOT_LISTED names.
    B. Each has exactly one h1.
    C. Each has one canonical link, to its own address on the site.
    D. Each is linked from at least one other page, or from /sitemap/.
@@ -30,8 +30,12 @@ const SITE_URL = (process.env.SITE_URL || "https://guerillatype.com").replace(/\
 const REPORT = process.argv.includes("--report");
 const SHOW = REPORT ? Infinity : 8;
 
-/* Pages without noindex that are deliberately not in the sitemap. */
-const NOT_LISTED = new Set(["/404.html"]);
+/* Pages without noindex that are deliberately not in the sitemap: the
+   404 page, and the comparison's page for each site, whose addresses
+   carry other sites' names, which the repository's rule allows only in
+   the comparison's own files (public-clean, "compare"). They are found
+   through /compare/, which the sitemap lists. */
+const NOT_LISTED = (u) => u === "/404.html" || /^\/compare\/[^/]+\/$/.test(u);
 
 let fails = 0;
 const chk = (ok, label, bad = []) => {
@@ -46,7 +50,7 @@ if (!existsSync(join(SITE, "sitemap.xml"))) {
 
 const unescape = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
   .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
-const textOf = (html) => unescape(String(html).replace(/<script\b[\s\S]*?<\/script>/gi, " ").replace(/<style\b[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+const textOf = (html) => unescape(String(html).replace(/<script\b[\s\S]*?<\/script>/gi, " ").replace(/<style\b[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").replace(/\s+([.,;:!?])/g, "$1").trim();
 const norm = (s) => textOf(s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').toLowerCase();
 
 /* A tag's attributes, quoted or not, in any order (the built pages are
@@ -95,7 +99,7 @@ const linkedFrom = new Map();
 /* A. noindex and the sitemap agree. */
 const listedNoindex = [...listed].filter((u) => pages.get(u)?.noindex);
 chk(listedNoindex.length === 0, `no page in the sitemap carries noindex (${listed.size} listed)`, listedNoindex);
-const leftOut = [...pages].filter(([u, p]) => !p.noindex && !p.redirect && !listed.has(u) && !NOT_LISTED.has(u)).map(([u]) => u);
+const leftOut = [...pages].filter(([u, p]) => !p.noindex && !p.redirect && !listed.has(u) && !NOT_LISTED(u)).map(([u]) => u);
 chk(leftOut.length === 0, "every page without noindex is in the sitemap", leftOut);
 
 const found = [...listed].filter((u) => pages.has(u)).map((u) => [u, pages.get(u)]);
