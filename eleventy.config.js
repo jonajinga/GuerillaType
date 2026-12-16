@@ -1431,7 +1431,7 @@ export default function (eleventyConfig) {
   });
   // A count with thousands separators: "49,906 words", not "49906 words".
   /* /llms.txt, the plain map of the site for AI tools (lib/llms.js). */
-  eleventyConfig.addFilter("llmsText", (site, navigation, guideWiki, pageMeta) => llmsText({ site, navigation, guideWiki, pageMeta }));
+  eleventyConfig.addFilter("llmsText", (site, navigation, guideWiki, pageMeta, everything) => llmsText({ site, navigation, guideWiki, pageMeta, everything }));
   eleventyConfig.addFilter("num", (n) => (Number(n) || 0).toLocaleString("en-US"));
   /* The lessons page's course, for the script that writes its next
      lesson before the page is drawn (src/lessons.njk): each stage's key
