@@ -1,0 +1,6 @@
+---
+permalink: /llms.txt
+eleventyExcludeFromCollections: true
+---
+{#- A plain map of the site for AI tools: lib/llms.js. -#}
+{{ site | llmsText(navigation, guideWiki, pageMeta, everything) | safe }}

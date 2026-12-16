@@ -244,6 +244,7 @@
     "og-meta": "node scripts/check-og-meta.mjs",
     "page-meta": "node scripts/check-page-meta.mjs",
     "indexnow": "node scripts/check-indexnow.mjs",
+    "llms": "node scripts/check-llms.mjs",
     "scroll-jolt": "node scripts/check-scroll-jolt.mjs",
     "og-images-gen": "node scripts/gen-og-images.mjs",
     "og-bundle": "node scripts/build-og-browser-bundle.mjs",
