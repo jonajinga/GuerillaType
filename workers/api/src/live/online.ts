@@ -80,13 +80,9 @@ export async function spendChallenge(env: Env, from: string, to: string, now = D
     `SELECT 1 FROM notices WHERE user_id = ? AND from_id = ? AND kind = 'live_duel' AND at >= ? LIMIT 1`,
   ).bind(to, from, new Date(now - ASK_OPEN_MS).toISOString()).first();
   if (open) throw new HttpError(409, "asked", "You have asked already. Wait for an answer, or try again in two minutes.");
-  const cap = challengeCap(env);
-  const r = cap > 0 ? await env.DB.prepare(
-    `INSERT INTO help_counts (day, who, kind, n) VALUES (?1, ?2, 'challenge', 1)
-     ON CONFLICT (day, who, kind) DO UPDATE SET n = n + 1 WHERE n < ?3
-     RETURNING n`,
-  ).bind(today(), from, cap).first<{ n: number }>() : null;
-  if (!r) throw new HttpError(429, "too_many", `You can ask ${cap} people who are not your friends to race each day. Try again tomorrow, or ask a friend.`);
+  /* No daily limit on asks (owner, December 16, 2026); asking the same
+     person again within two minutes is still refused, so nobody can be
+     flooded. */
 }
 
 /* GET /live/online */

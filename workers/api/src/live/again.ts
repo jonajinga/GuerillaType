@@ -65,7 +65,6 @@ export async function raceAgain(request: Request, env: Env, ctx: ExecutionContex
   }
   if (!ask.length) throw new HttpError(409, "nobody", "Nobody from that race can be asked.");
 
-  await spendDaily(env, "u:" + user.id, "live_room", liveCaps(env).rooms, `You can open ${liveCaps(env).rooms} live races a day. Try again tomorrow.`);
   const kind: "duel" | "group" = ask.length === 1 ? "duel" : "group";
   const cap = Math.max(seatsFor(kind).min, ask.length + 1);
   const board = isDuelBoard(pick.board) ? pick.board : "words-25";

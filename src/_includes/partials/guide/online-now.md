@@ -10,7 +10,7 @@ Each person's picture, codename and rank, and the average speed of their last te
 
 **Race** beside a person makes a live race on a fresh text of 25 words, asks them to race now, and opens the lobby with its link. They get a notice, "asks you to race now", with **Join**. If they are on the Race page or Duels, the ask shows there within about 20 seconds.
 
-**Race** shows beside your friends, and beside anyone who lets anyone challenge them. You can ask each person once at a time, and there is a limit each day on asking people who are not your friends.
+**Race** shows beside your friends, and beside anyone who lets anyone challenge them. You can ask the same person again after two minutes.
 
 ### Who is never listed
 

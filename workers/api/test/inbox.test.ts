@@ -248,7 +248,8 @@ describe("duels", () => {
     expect((await call("POST", "/duels", a.h, { to: c.u.handle })).status).toBe(404);
     await prefs(b, { duels: true });
     expect((await call("POST", "/duels", a.h, { to: b.u.handle })).status).toBe(200);
-    expect((await (await call("POST", "/duels", a.h, { to: b.u.handle })).json<any>()).error).toBe("open");
+    /* No limit on duels (owner, December 16, 2026): a second one is made too. */
+    expect((await call("POST", "/duels", a.h, { to: b.u.handle })).status).toBe(200);
   });
 
   it("are typed once each on the Worker's text, replayed, and the result goes to both", async () => {

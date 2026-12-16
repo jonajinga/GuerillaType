@@ -146,8 +146,8 @@ describe("a rematch", () => {
     expect(ask).toBeTruthy();
     expect(ask.data.rematch).toBe(true);
     expect(ask.from).toBe(b.u.handle);
-    // One open at a time: the other cannot ask for a second.
-    expect((await (await call("POST", `/duels/${d.id}/rematch`, a.h, {})).json<any>()).error).toBe("open");
+    // No limit on duels (owner, December 16, 2026): the other may ask for a second.
+    expect((await call("POST", `/duels/${d.id}/rematch`, a.h, {})).status).toBe(200);
   });
 
   it("comes after a duel whose time ran out, and only between friends with duels on", async () => {

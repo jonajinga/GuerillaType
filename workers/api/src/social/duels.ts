@@ -38,8 +38,8 @@ import type { Env } from "../env.js";
    its own (engine/ranked.js isQuoteBoard), whose text is the frozen
    copy whatever the seed. Any other board is refused.
 
-   The friend must have Duels turned on. One duel at a time between the
-   same two, and a duel stays open DUEL_HOURS; the rows go 30 days after
+   The friend must have Duels turned on. Since December 16, 2026 (the
+   owner) any number may be open between the same two, and a duel stays open DUEL_HOURS; the rows go 30 days after
    the duel began (src/sweep.ts), with the notices.
 
    Release 58 (plans/boards.md, "Releases 57 and 58"): a handicap duel,
@@ -213,11 +213,9 @@ async function askDuel(env: Env, me: string, target: string | null, o: { board: 
     throw new HttpError(409, "rematch_off", "They have turned off rematches from people they dueled.");
   }
   const now = nowIso();
-  const open = await env.DB.prepare(
-    `SELECT 1 FROM duels WHERE ends_at > ? AND ((a_id = ? AND b_id = ?) OR (a_id = ? AND b_id = ?))
-       AND (a_at IS NULL OR b_at IS NULL)`,
-  ).bind(now, me, target, target, me).first();
-  if (open) throw new HttpError(409, "open", "You already have a duel open with them.");
+  /* No limit on duels (owner, December 16, 2026): two people may have
+     any number open with each other, and a duel spends none of the day's
+     sends. */
   /* A handicap duel: the asker's average now, the other's when the
      server holds enough of their replayed runs, else when they accept. */
   let mineAvg: Average | null = null, theirsAvg: Average | null = null;
@@ -226,7 +224,6 @@ async function askDuel(env: Env, me: string, target: string | null, o: { board: 
     if (!mineAvg) throw noAverage();
     theirsAvg = await averageFor(env, target, undefined);
   }
-  await spendSend(env, me);
   const id = randomToken(12);
   const kept = o.kept;
   const seed = kept ? 0 : randomSeed();

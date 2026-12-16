@@ -107,7 +107,6 @@ export async function racePast(request: Request, env: Env, ctx: ExecutionContext
   }
   if (!recs.length) throw new HttpError(409, "no_racers", "Nobody in this race can be raced again.");
 
-  await spendDaily(env, "u:" + user.id, "race_now", nowCap(env), `You can press Race now ${nowCap(env)} times a day. Try again tomorrow.`);
   const startsAt = Date.now() + PAST_WAIT_MS;
   const ghosts = JSON.stringify({ day: pick.ended_at.slice(0, 10), hidden, recs: recs.map((r) => ({ user_id: r.user_id, wpm: r.wpm })) });
   const made = await makeNowRoom(env, user.id, { board: pick.board, seed: pick.seed, recs }, null, startsAt, 1, [],

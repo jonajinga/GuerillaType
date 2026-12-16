@@ -42,4 +42,4 @@ A row at the top offers **Turn on** for [notifications](/guide/notifications/) o
 
 ### How long notices stay
 
-A notice is deleted after 30 days. Nobody can send more than 20 a day. Blocking someone deletes everything between you in the inbox.
+A notice is deleted after 30 days. Apart from duels and asks to race, nobody can send more than 20 a day. Blocking someone deletes everything between you in the inbox.

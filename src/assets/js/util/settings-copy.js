@@ -2380,7 +2380,7 @@ const PRIVACY = {
         },
         "privacy-challenge-any": {
           label: "Let anyone challenge me",
-          hint: "On, anyone signed in can ask you to race, up to a limit each day. Off, only your friends can.",
+          hint: "On, anyone signed in can ask you to race. Off, only your friends can.",
           guide: "privacy-settings",
           oldNames: [],
           accountsOnly: true,

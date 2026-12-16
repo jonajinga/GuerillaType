@@ -81,13 +81,13 @@ describe("open duels", () => {
     expect((await call("GET", `/duels/open/${d.code}`, { h: b.h })).status).toBe(404);
   });
 
-  it("three open at a time, seven days each, and one notice when it closes", async () => {
+  it("any number open, seven days each, and one notice when it closes", async () => {
     const a = await signIn(), b = await signIn();
     const d = (await call("POST", "/duels/open", { h: a.h })).body;
     expect(Date.parse(d.endsAt) - Date.now()).toBeGreaterThan(6.9 * 864e5);
     await call("POST", "/duels/open", { h: a.h });
     await call("POST", "/duels/open", { h: a.h });
-    expect((await call("POST", "/duels/open", { h: a.h })).body.error).toBe("too_many");
+    expect((await call("POST", "/duels/open", { h: a.h })).status).toBe(200);
     await call("POST", `/duels/open/${d.code}/run`, { h: a.h, body: { log: logFor(d) } });
     await call("POST", `/duels/open/${d.code}/run`, { h: b.h, body: { log: logFor(d, 3) } });
     await env.DB.prepare("UPDATE open_duels SET ends_at = ? WHERE code = ?").bind(new Date(Date.now() - 1000).toISOString(), d.code).run();
@@ -390,13 +390,14 @@ describe("the maker hears at once, and may answer (D2)", () => {
     expect(JSON.parse(note.data)).toMatchObject({ rematch: true, openRematch: true });
     const seen = (await call("GET", "/inbox", { h: a.h })).body.notices.find((x: any) => x.kind === "duel");
     expect(seen).toMatchObject({ from: b.u.handle, duel: first.body.id });
-    /* One at a time. */
-    expect((await call("POST", `/duels/open/${d.code}/rematch`, { h: a.h, body: { with: b.u.handle } })).body.error).toBe("open");
+    /* Any number at a time (owner, December 16, 2026). */
+    expect((await call("POST", `/duels/open/${d.code}/rematch`, { h: a.h, body: { with: b.u.handle } })).status).toBe(200);
     /* The maker asks a taker, once the first duel is gone. */
     await env.DB.prepare("DELETE FROM duels").run();
     const back = await call("POST", `/duels/open/${d.code}/rematch`, { h: a.h, body: { with: b.u.handle } });
     expect(back.status).toBe(200);
-    expect((await notices(b, "duel")).length).toBe(1);
+    /* The second rematch above was allowed too, so b holds two asks. */
+    expect((await notices(b, "duel")).length).toBe(2);
   });
 
   it("is refused for a stranger, a run not counted, a block, the switch off, and Duels off", async () => {
@@ -524,14 +525,14 @@ describe("Pass it on (D4)", () => {
     expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM open_duels WHERE parent = ?").bind(d.code).first<any>()).n).toBe(1);
   });
 
-  it("holds the same three at a time, and refuses across a block or once the duel has closed", async () => {
+  it("has no limit on how many are open, and refuses across a block or once the duel has closed", async () => {
     const a = await signIn(), b = await signIn(), c = await signIn();
     const d = await typed(a);
     await take(b, d, 3);
     await take(c, d, 5);
     for (let i = 0; i < 3; i++) await call("POST", "/duels/open", { h: b.h });
-    const full = await pass(b, d.code);
-    expect([full.status, full.body.error]).toEqual([409, "too_many"]);
+    /* No limit on how many are open (owner, December 16, 2026). */
+    expect((await pass(b, d.code)).status).toBe(200);
     await call("POST", `/blocks/${c.u.handle}`, { h: a.h });
     expect((await pass(c, d.code)).status).toBe(404);
     await call("DELETE", `/blocks/${c.u.handle}`, { h: a.h });
@@ -668,11 +669,11 @@ describe("the run just typed is the open duel (D5, migration 0090)", () => {
     expect((await make(a, { list: DUEL_LIST, words, log: logOf(words) })).status).toBe(200);
   });
 
-  it("holds three open at a time", async () => {
+  it("has no limit on how many are open", async () => {
     const a = await signIn();
     const words = nums(25);
     for (let i = 0; i < 3; i++) expect((await make(a, { list: DUEL_LIST, words, log: logOf(words, i + 1) })).status).toBe(200);
-    expect((await make(a, { list: DUEL_LIST, words, log: logOf(words, 9) })).body.error).toBe("too_many");
+    expect((await make(a, { list: DUEL_LIST, words, log: logOf(words, 9) })).status).toBe(200);
   });
 
   it("shows in Your duels with its length from its text, and records its result in the duel record", async () => {

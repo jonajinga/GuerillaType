@@ -18,7 +18,7 @@ Under **Open duels** on Duels, the list shows the ones you can take, newest firs
 
 ### Your own open duels
 
-You can have three open duels at a time. They show on Duels under **Your duels**, each with its speed, how many people took it, and how many passed it on. **Copy link** copies its link, and the duel's page shows its QR code, **Share the link**, and **Who took it**. One you have not typed yet has **Type** instead. Your inbox tells you as soon as someone takes your open duel, with their speed and yours, and gathers the people after them into one notice a day.
+Your open duels show on Duels under **Your duels**, each with its speed, how many people took it, and how many passed it on. **Copy link** copies its link, and the duel's page shows its QR code, **Share the link**, and **Who took it**. One you have not typed yet has **Type** instead. Your inbox tells you as soon as someone takes your open duel, with their speed and yours, and gathers the people after them into one notice a day.
 
 ### Take an open duel
 

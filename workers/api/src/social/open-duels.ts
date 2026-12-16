@@ -66,7 +66,10 @@ import { DUEL_BOARD, askOpenRematch, checkList, duelText, isDuelBoard, sharedOpe
 import { boardSpec, isQuoteBoard, rankedText } from "../../../../src/assets/js/engine/ranked.js";
 import { boardOfNumbers, textOfNumbers } from "../../../../src/assets/js/engine/word-numbers.js";
 import { normalizeInvite, randomInvite } from "../../../../src/assets/js/social/invites.js";
-import { OPEN_DAYS, MAX_OPEN } from "../../../../src/assets/js/social/open-duels.js";
+import { OPEN_DAYS } from "../../../../src/assets/js/social/open-duels.js";
+/* Your duels on Duels: the newest this many. There is no limit on how many
+   are open (owner, December 16, 2026). */
+const MAX_MINE = 50;
 import type { Env } from "../env.js";
 
 const CREATE = [
@@ -180,12 +183,8 @@ export async function make(request: Request, env: Env, ctx: ExecutionContext): P
      can be made from: the frozen quote, whatever the seed. */
   const quoteRun = !typed && raw.log !== undefined;
   if (quoteRun && !isQuoteBoard(raw.board)) throw badWords();
-  /* A duel its maker has not typed counts for 15 minutes, as long as a lobby with one person in it stays open: a live race's
-     duel (live/routes.ts, release 479) is made with no run, and one
-     whose lobby closed must not hold a place for a week. */
-  const live = await env.DB.prepare(`SELECT COUNT(*) AS n FROM open_duels WHERE maker_id = ? AND ends_at > ? AND standing = 0 AND (maker_at IS NOT NULL OR created_at > ?)`)
-    .bind(user.id, nowIso(), isoIn(-15 * 60_000)).first<{ n: number }>();
-  if ((live?.n ?? 0) >= MAX_OPEN) throw new HttpError(409, "too_many", `You can have ${MAX_OPEN} open duels at a time.`);
+  /* No limit on how many open duels a person keeps (owner, December 16,
+     2026); until then it was three at a time. */
   /* The run just typed (D5): replayed against the text the numbers
      build, and kept as the maker's run, so the duel is made already
      typed. A run the replay refuses answers its 422. */
@@ -319,7 +318,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
                   AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?1 AND b.blocked_id = r.user_id) OR (b.user_id = r.user_id AND b.blocked_id = ?1))) AS takers,
               (SELECT COUNT(*) FROM open_duels c WHERE c.parent = d.code
                   AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?1 AND b.blocked_id = c.maker_id) OR (b.user_id = c.maker_id AND b.blocked_id = ?1))) AS passed
-         FROM open_duels d WHERE d.maker_id = ?1 AND d.ends_at > ?2 AND d.standing = 0 ORDER BY d.created_at DESC LIMIT ${MAX_OPEN}`,
+         FROM open_duels d WHERE d.maker_id = ?1 AND d.ends_at > ?2 AND d.standing = 0 ORDER BY d.created_at DESC LIMIT ${MAX_MINE}`,
     ).bind(viewer, nowIso()).all<{ code: string; board: string; wpm: number | null; at: string | null; endsAt: string; unlisted: number; takers: number; passed: number }>();
     mineRows = (m.results ?? []).map((x) => ({ code: x.code, words: wordsOf(x.board), wpm: x.wpm, made: !!x.at, endsAt: x.endsAt, ...quoteOf(x.board), listed: !x.unlisted && !off, takers: x.takers ?? 0, passedOn: x.passed ?? 0 }));
   }
@@ -507,7 +506,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, cod
    it needs no second run. Only while the duel is open, only for a run the
    service counted and kept the log of, never across a block. One person
    passes a duel on once: pressing again answers the duel already made.
-   At most MAX_OPEN open duels at a time, as for any maker. */
+   Any number may be open, as for any maker. */
 export async function pass(request: Request, env: Env, ctx: ExecutionContext, code: string): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
@@ -523,12 +522,8 @@ export async function pass(request: Request, env: Env, ctx: ExecutionContext, co
     `SELECT r.wpm, r.acc, r.at, l.log FROM open_duel_runs r JOIN open_duel_run_logs l ON l.code = r.code AND l.user_id = r.user_id WHERE r.code = ? AND r.user_id = ?`,
   ).bind(d.code, user.id).first<{ wpm: number; acc: number; at: string; log: string }>();
   if (!mine) throw new HttpError(404, "not_passable", "Only a run that was counted can be passed on.");
-  /* A duel its maker has not typed counts for 15 minutes, as long as a lobby with one person in it stays open: a live race's
-     duel (live/routes.ts, release 479) is made with no run, and one
-     whose lobby closed must not hold a place for a week. */
-  const live = await env.DB.prepare(`SELECT COUNT(*) AS n FROM open_duels WHERE maker_id = ? AND ends_at > ? AND standing = 0 AND (maker_at IS NOT NULL OR created_at > ?)`)
-    .bind(user.id, nowIso(), isoIn(-15 * 60_000)).first<{ n: number }>();
-  if ((live?.n ?? 0) >= MAX_OPEN) throw new HttpError(409, "too_many", `You can have ${MAX_OPEN} open duels at a time.`);
+  /* No limit on how many open duels a person keeps (owner, December 16,
+     2026); until then it was three at a time. */
   const ends = isoIn(OPEN_DAYS * DAY_MS);
   for (let i = 0; i < 5; i++) {
     const c = randomInvite();

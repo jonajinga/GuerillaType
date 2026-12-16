@@ -30,7 +30,7 @@ When **Live** shows on the sheet, it starts on, and a duel from the sheet is a [
 
 ### Duel a friend
 
-Behind a friend's three dots under You → Friends → People, **Duel** opens **New duel**. It names the friend, offers a **Handicap** switch and a **Best of three** switch, both off at first, and **Send duel** asks your friend. Your friend types the same fresh text. When both have typed it, each of you sees who was faster, on the card and in the inbox. A friend needs Duels turned on in the inbox's switches to be asked. You can have one duel at a time open with the same friend.
+Behind a friend's three dots under You → Friends → People, **Duel** opens **New duel**. It names the friend, offers a **Handicap** switch and a **Best of three** switch, both off at first, and **Send duel** asks your friend. Your friend types the same fresh text. When both have typed it, each of you sees who was faster, on the card and in the inbox. A friend needs Duels turned on in the inbox's switches to be asked.
 
 On a friend's public page, Duel stands beside Friends. One press makes a plain duel of 25 fresh words and takes you to type it, as choosing that friend after a test does. Handicap and Best of three stay on Friends, behind More. On anyone's page, a row called Open duel shows the speed to beat and the length of an open duel of theirs that you can take, and a press opens it.
 

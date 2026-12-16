@@ -249,7 +249,10 @@ for (const f of files) {
     let i = t.toLowerCase().indexOf(phrase);
     while (i !== -1) {
       const sentence = sentenceAround(t, i);
+      /* "Privacy says what leaves your device" names where to read it,
+         and promises nothing (December 16, 2026). */
       if (/share/i.test(sentence)) qualifiedSeen++;
+      else if (/\bwhat (?:it |the site )?(?:leaves|leave)\b|\bwhat leaves\b/i.test(sentence)) { /* a pointer, not a claim */ }
       else unqualified.push(`${f.slice(SITE.length)}: "${sentence.slice(0, 110)}"`);
       i = t.toLowerCase().indexOf(phrase, i + phrase.length);
     }
@@ -271,7 +274,11 @@ const MUST = [
   /* A private progress link (release 73) sends a few stats when it is
      made, with or without an account. */
   /* Release 363: the guide and chat send what you write; the box asks whether I am online. */
-  ["/privacy/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), choose a background picture from another site's address, ask the guide or the coach a question, or write to me in chat, apart from the anonymous requests for the site totals, whether I am online to chat, a ranked board's spread of speeds, a quote's board, today's daily board and the weekly hour's text.", "on"],
+  /* Release 532 put Ask the guide, the coach and chat behind switches, so the
+     sentence is pinned in the parts that hold whichever is on. */
+  ["/privacy/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you),", "on"],
+  ["/privacy/", "apart from the anonymous requests for the site totals,", "on"],
+  ["/privacy/", "a ranked board's spread of speeds, a quote's board, today's daily board and the weekly hour's text.", "on"],
   ["/privacy/", "Making a progress link, or being in a class or a family, sends a few of your stats, with or without an account.", "on"],
   ["/privacy/", "Signed out, pressing Share, making a progress link and being in a class or a family are the only ways anything about your typing leaves this device", "on"],
   ["/privacy/", "Wikipedia sees this site's request, not your address, your browser, your cookies or anything else about you: nothing from your request is passed on. This site keeps no record of who asked for what."],
@@ -357,7 +364,7 @@ const MUST = [
   ["/privacy/", "A notice in the inbox, a duel, or a best of three is deleted 30 days after it was made", "on"],
   ["/privacy/", "a run of your own text never could.", "on"],
   ["/privacy/", "The inbox's Tell, a duel, and a camp race send a run only when you use them", "on"],
-  ["/you/inbox/", "A notice is deleted after 30 days. Nobody can send more than 20 a day.", "on"],
+  ["/you/inbox/", "A notice is deleted after 30 days. Apart from duels and asks to race, nobody can send more than 20 a day.", "on"],
   /* The friends feed and groups (release 39; plans/boards.md, F2, F3,
      F7 and F8): sharing is off until turned on, what an event carries,
      who sees it, that turning a switch off deletes, and how long each
@@ -466,7 +473,8 @@ const MUST = [
   /* Release 72 added the quiet ticker's note of a book read to its end
      or a lesson stage passed. */
   /* Release 363: asking the guide and writing to me in chat send what you write. */
-  [GUIDE_ALL, "Signed out, nothing leaves your device unless you press Share, make a progress link, join a class or a family, look up a Wikipedia article, choose a background picture from another site, ask the guide a question, or write to me in chat, apart from an anonymous count of each run for the site totals, which may name one word of the site's own word lists, an anonymous note when you read a book of the library to its end or pass a lesson stage, and anonymous requests for what everyone shares, such as how a ranked board is spread across speeds, the typical typist's speed on a text, the day's count of personal bests, the words everyone misses or the runs on today's daily board, which carry nothing you typed.", "on"],
+  [GUIDE_ALL, "Signed out, nothing leaves your device unless you press Share, make a progress link, join a class or a family, look up a Wikipedia article,", "on"],
+  [GUIDE_ALL, "apart from an anonymous count of each run for the site totals, which may name one word of the site's own word lists, an anonymous note when you read a book of the library to its end or pass a lesson stage, and anonymous requests for what everyone shares, such as how a ranked board is spread across speeds, the typical typist's speed on a text, the day's count of personal bests, the words everyone misses or the runs on today's daily board, which carry nothing you typed.", "on"],
   ["/why-contribute/", "The one other way is a run that goes to a leaderboard: signed in, a ranked run posts itself when it ends", "on"],
   [GUIDE_ALL, "The words reach anyone else only by a file you send or a share link you build yourself."],
   [GUIDE_ALL, "The text stays on your device unless you share a run of it or send it as a file", "off"],

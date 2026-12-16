@@ -132,13 +132,11 @@ export async function raceNow(request: Request, env: Env, ctx: ExecutionContext)
     if (blocked) continue;
     const f = await roomOf(env, w.code).facts();
     if (f.open && f.seats < f.cap) {
-      await spendDaily(env, "u:" + user.id, "race_now", nowCap(env), `You can press Race now ${nowCap(env)} times a day. Try again tomorrow.`);
       const row = await env.DB.prepare(`SELECT starts_at FROM race_now WHERE code = ?`).bind(w.code).first<{ starts_at: number }>();
       return json({ code: w.code, joined: true, startsAt: row?.starts_at ?? f.startsAt ?? now }, request, env, { headers: NO_STORE });
     }
   }
 
-  await spendDaily(env, "u:" + user.id, "race_now", nowCap(env), `You can press Race now ${nowCap(env)} times a day. Try again tomorrow.`);
   const since = new Date(now - 30 * DAY_MS).toISOString();
   const today = new Date(now).toISOString().slice(0, 10);
   const marks = BOARDS.map((_, i) => `?${i + 4}`).join(", ");

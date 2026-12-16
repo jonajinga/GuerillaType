@@ -8,7 +8,7 @@ import { HttpError, assertTrustedOrigin, credentialedOrigins, json } from "../ht
 import { authenticate, requireUser } from "../auth/session.js";
 import { DAY_MS, b64url, hmacSha256, isoIn, nowIso, timingSafeEqual, b64urlText, textFromB64url } from "../crypto.js";
 import { NO_STORE, limitClient, limitUser, readJsonObject, userIdByHandle } from "../social/common.js";
-import { areFriends, blockedEitherWay, prefsOf, putNotice, spendSend } from "../social/inbox.js";
+import { areFriends, blockedEitherWay, prefsOf, putNotice } from "../social/inbox.js";
 import { ensureDefaults, optedOut, setOptOut } from "../social/defaults.js";
 import { pictureFor, picturesFor } from "../social/pictures.js";
 import { ranksByHandle } from "../social/ranks.js";
@@ -187,11 +187,8 @@ async function make(request: Request, env: Env, ctx: ExecutionContext): Promise<
   if (!duel || duel.maker_id !== user.id || duel.ends_at <= nowIso() || !isDuelBoard(duel.board)) throw notOpen();
   const room = roomOf(env, code);
   const there = await room.facts();
-  if (!there.open) {
-    /* A room that finished is the same room; Race again keeps it. A new
-       one costs one of the day's rooms. */
-    await spendDaily(env, "u:" + user.id, "live_room", liveCaps(env).rooms, `You can open ${liveCaps(env).rooms} live races a day. Try again tomorrow, or use the recorded duel.`);
-  }
+  /* No daily limit on live races made or typed, or on Race now (owner,
+     December 16, 2026). A signed-out browser's joins keep theirs. */
   /* Open to watch starts on, unless the maker turned off Let others watch
      my races (L5). */
   const watch = !(await optedOut(env, user.id, "live_watch"));
@@ -259,7 +256,6 @@ async function run(request: Request, env: Env, ctx: ExecutionContext, rawCode: s
   const t = await room.target(who.key);
   if (!t) throw new HttpError(409, "no_race", "There is no race to send that to. It may have ended.");
   if (who.user) {
-    await spendDaily(env, "u:" + who.user, "live_race", liveCaps(env).races, `You can type ${liveCaps(env).races} live races a day. Try again tomorrow.`);
   }
   let checked;
   try {
@@ -334,8 +330,7 @@ async function ask(request: Request, env: Env, ctx: ExecutionContext, rawCode: s
   const friend = await areFriends(env, user.id, target);
   if (!(await prefsOf(env, target)).duels) throw new HttpError(409, "off", "They have duels turned off.");
   if (!(await roomOf(env, code).facts()).open) throw notOpen();
-  if (friend) await spendSend(env, user.id);
-  else await spendChallenge(env, user.id, target);
+  if (!friend) await spendChallenge(env, user.id, target);
   await putNotice(env, target, user.id, "live_duel", {}, code, { now: true });
   return json({ ok: true }, request, env, { headers: NO_STORE });
 }

@@ -116,7 +116,7 @@ describe("539: online now", () => {
     expect((await env.DB.prepare("SELECT seen_at FROM presence WHERE user_id = ?").bind(a.u.id).first<any>()).seen_at).not.toBe(first);
   });
 
-  it("asks a stranger once per pair at a time, within the day's challenges, and honors Let anyone challenge me", async () => {
+  it("asks a stranger once per pair at a time, with no daily limit, and honors Let anyone challenge me", async () => {
     const a = await signIn(), b = await signIn(), c = await signIn();
     const { code } = await makeRoom(a);
     expect((await ask(code, a, b.u.handle)).status).toBe(200);
@@ -132,9 +132,9 @@ describe("539: online now", () => {
     const { code: code2 } = await makeRoom(a);
     const second = await ask(code2, a, b.u.handle);
     expect([second.status, second.body.error]).toEqual([200, undefined]);
-    /* A cap of one: the second stranger of the day is refused. */
-    const capped = await call("POST", `/live/race/${code2}/ask`, { h: a.h, body: { to: c.u.handle }, envOver: { CHALLENGE_DAILY: "2" } });
-    expect([capped.status, capped.body.error]).toEqual([429, "too_many"]);
+    /* No daily limit on asks (owner, December 16, 2026), whatever the old var says. */
+    const more = await call("POST", `/live/race/${code2}/ask`, { h: a.h, body: { to: c.u.handle }, envOver: { CHALLENGE_DAILY: "2" } });
+    expect([more.status, more.body.error]).toEqual([200, undefined]);
     await call("PUT", "/live/challenge-switch", { h: c.h, body: { on: false } });
     expect((await call("GET", "/live/challenge-switch", { h: c.h })).body).toEqual({ on: false });
     await seen(c);
@@ -451,20 +451,20 @@ describe("the switch and the routes", () => {
     const made = await call("POST", "/live/race", { h: a.h, body });
     expect([made.status, made.body.board]).toEqual([200, duel.board]);
     expect((await call("POST", "/live/race", { h: a.h, body })).status).toBe(200);
-    const day = await env.DB.prepare("SELECT n FROM help_counts WHERE kind = 'live_room'").first<{ n: number }>();
-    expect(day!.n).toBe(1);
+    /* No daily limit on rooms (owner, December 16, 2026): nothing is counted. */
+    expect(await env.DB.prepare("SELECT n FROM help_counts WHERE kind = 'live_room'").first()).toBeNull();
     const facts = (await call("GET", `/live/race/${duel.code}`)).body;
     expect(facts).toMatchObject({ open: true, kind: "duel", state: "lobby", seats: 0, cap: 2, here: 0, watching: 0 });
     expect((await call("GET", "/live/race/NOPE-NOPE")).status).toBe(404);
   });
 
-  it("allows 30 rooms a day for an account, a var that moves without a release", async () => {
+  it("has no daily limit on rooms, whatever the old var says", async () => {
     const a = await signIn();
     const cap = { LIVE_ROOMS_DAILY: "2" };
     expect((await makeRoom(a, "duel", 2, cap)).made.status).toBe(200);
     expect((await makeRoom(a, "duel", 2, cap)).made.status).toBe(200);
     const third = await makeRoom(a, "duel", 2, cap);
-    expect([third.made.status, third.made.body.error]).toEqual([429, "daily_limit"]);
+    expect([third.made.status, third.made.body.error]).toEqual([200, undefined]);
     const { liveCaps } = await import("../src/live/limits.js");
     expect(liveCaps(env as any)).toEqual({ rooms: 30, races: 100, guestRooms: 10 });
   });
@@ -689,8 +689,9 @@ describe("a duel", () => {
     const rc = runOf(rankedText(x.board, again.seed), x.board, 3);
     tick(rc.ms);
     const third = await call("POST", `/live/race/${x.code}/run`, { h: x.a.h, envOver: over, body: { log: pack(rc.log) } });
-    expect([third.status, third.body.error]).toEqual([429, "daily_limit"]);
-    expect((await env.DB.prepare("SELECT n FROM help_counts WHERE kind = 'live_race' ORDER BY n DESC").first<any>()).n).toBe(1);
+    /* No daily limit on races typed (owner, December 16, 2026). */
+    expect([third.status, third.body.error]).toEqual([200, undefined]);
+    expect(await env.DB.prepare("SELECT n FROM help_counts WHERE kind = 'live_race'").first()).toBeNull();
   });
 });
 
@@ -1144,8 +1145,8 @@ describe("L2: asking a friend to race now", () => {
     const got = await notices(b);
     expect(got).toHaveLength(1);
     expect(got[0]).toMatchObject({ kind: "live_duel", from: a.u.handle, liveDuel: code });
-    const sent = await env.DB.prepare("SELECT n FROM send_budget WHERE user_id = ?").bind(a.u.id).first<{ n: number }>();
-    expect(sent!.n).toBe(1);
+    /* An ask to race spends none of the day's sends (owner, December 16, 2026). */
+    expect(await env.DB.prepare("SELECT n FROM send_budget WHERE user_id = ?").bind(a.u.id).first()).toBeNull();
   });
 
   it("refuses a stranger, a blocked friend, a friend with Duels off, a room that is not open and a body with more in it", async () => {
