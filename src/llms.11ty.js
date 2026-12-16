@@ -16,7 +16,7 @@ export default class {
     return { permalink: "/llms.txt", eleventyExcludeFromCollections: true };
   }
 
-  render({ site, navigation, guideWiki, collections }) {
+  render({ site, navigation, guideWiki, collections, pageMeta }) {
     const abs = (href) => site.url + href;
     const about = collections.all.find((p) => p.url === "/about/");
     const out = [];
@@ -28,7 +28,9 @@ export default class {
     };
 
     out.push("# GuerillaType", "");
-    out.push(`> ${line(about.data.description)}`, "");
+    /* The description the About page carries in its head: its line in
+       pageMeta.json, else its own front matter. */
+    out.push(`> ${line(pageMeta?.["/about/"]?.description || about.data.description)}`, "");
     out.push(
       "Every feature is open to every visitor, and there are no ads. Learn to touch type from the first key, take a typing test, play typing games, or type your way through a real book.",
     );
