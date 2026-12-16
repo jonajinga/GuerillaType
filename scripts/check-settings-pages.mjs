@@ -48,6 +48,7 @@
 
    Usage: node scripts/check-settings-pages.mjs                 (node half)
           BASE_URL=http://127.0.0.1:8765 npm run settings-pages  (both) */
+import { helpInBuilt, coachAskInBuilt } from "./lib/help-switch.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
@@ -137,6 +138,14 @@ chk(badDesc.length === 0, "no group has a line for the list; each has a descript
 
 const paneIds = {};
 const own = (id) => !/^settings-info-/.test(id);
+/* Rows put away by the site's switches (src/_data/site.js; the owner,
+   December 15, 2026): Ask the guide's button on Look, and Ask the coach on
+   Profile and data. A build that leaves them out must not hold them. */
+const hubHtml = readFileSync(hubFile, "utf8");
+const switchedOff = new Set([
+  ...(helpInBuilt(hubHtml) ? [] : ["help-button", "pref-helpButton", "pref-helpButton-name"]),
+  ...(coachAskInBuilt(hubHtml) ? [] : ["pref-askCoach", "pref-askCoach-name"]),
+]);
 for (const g of groups) {
   const f = join(SITE, "settings", g, "index.html");
   if (!existsSync(f)) { chk(false, `the page /settings/${g}/ is built`); continue; }
@@ -144,7 +153,7 @@ for (const g of groups) {
   const panes = [...inside(root)].filter((n) => n.attrs["data-settings-pane"]);
   chk(panes.length === 1 && panes[0].attrs["data-settings-pane"] === g, `/settings/${g}/ holds its group, and no other`, panes.map((p) => p.attrs["data-settings-pane"]).join());
   paneIds[g] = panes.length ? [...inside(panes[0])].filter((n) => n.attrs.id).map((n) => n.attrs.id).filter(own) : [];
-  const want = new Set([...before[BUILD][g], ...laterIds(g)].filter(own));
+  const want = new Set([...before[BUILD][g], ...laterIds(g)].filter(own).filter((id) => !switchedOff.has(id)));
   const have = new Set(paneIds[g]);
   const lost = [...want].filter((id) => !have.has(id));
   const extra = [...have].filter((id) => !want.has(id));
