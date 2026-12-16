@@ -3963,6 +3963,9 @@ function startEngine(target) {
     ignoreLeadSpace: rc.ignoreLeadSpace,
     lockCorrectWords: rc.lockCorrectWords,
     quickEnd: rc.quickEnd,
+    /* A live race and a duel (lb/boards.js RACE_ENGINE): every mistake
+       must be fixed before the run can finish. */
+    fixToFinish: rc.fixToFinish === true,
     blindMode: rc.blindMode,
     indicateTypos: rc.indicateTypos,
     /* Display only (How the text looks): the word the cursor is in is

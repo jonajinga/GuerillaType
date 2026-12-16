@@ -119,7 +119,9 @@ export function duelRunOf({ text, keylog, wpm } = {}) {
   try {
     const numbers = numbersOf(String(text || ""));
     if (!numbers || !Array.isArray(keylog) || !keylog.length) return null;
-    const v = verifyRun({ target: text, log: keylog, board: boardOfNumbers(numbers) });
+    /* A duel ends only when every letter is right (December 16, 2026):
+       a run left with a mistake is not the duel, and a fresh text is. */
+    const v = verifyRun({ target: text, log: keylog, board: boardOfNumbers(numbers), fix: true });
     if (v.flags.some((f) => REFUSED.has(f) || f.startsWith("bot_"))) return null;
     if (!(Math.abs(v.wpm - Number(wpm)) <= 0.5)) return null;
     return { numbers, log: toBase64Url(encodeLog(keylog, { quantum: 1 })), wpm: Number(wpm) };

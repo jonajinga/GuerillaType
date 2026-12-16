@@ -780,6 +780,12 @@ await category("Look", async () => {
     await openPractice();
     const g = await glide();
     chk(g === "180", "Smooth cursor motion (on by default): the cursor glides, slow by default (the owner, December 14, 2026)", g);
+    /* The slide adds to the cursor's own transform, so an underline, a dot
+       or a wedge stays under the letter while it glides (the owner's
+       report of December 16, 2026: it rode at the letter's top). */
+    await page.keyboard.type(await page.evaluate(() => window.__tt.target[1]));
+    const comp = await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => { const a = document.querySelector("#tt-text .tt-caret").getAnimations()[0]; ok(a ? a.effect.composite : "none"); })));
+    chk(comp === "add", "the glide is added to the cursor's own transform, never in its place", comp);
   }
   await setting("Smooth cursor motion, off", "set-smooth-caret", { click: true }, { path: "s.smoothCaret", value: false, def: [true, undefined], effect: async () => {
     await openPractice();
