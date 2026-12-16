@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 260 new posts, one feature each, oldest first.
+-- 261 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1597,3 +1597,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-15T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-532' AND title = 'Ask the guide and Ask the coach, put away for now' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A page for live races', 'Race, the first row under Compete, is one page for live races. Make a race opens the Duel sheet with Live on, and anyone can enter a race''s code or link under Have a code? and join. The Race page says how many races began today, and offers Watch while a race open to watching is under way. New duel on Duels opens the Duel sheet, so a duel made there can be live, or sent to a friend.', 'live', '["compete"]', NULL, NULL, 'release-537', 0, NULL, NULL, '2026-12-16T12:00:00.000Z', '2026-12-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-537' AND title = 'A page for live races');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-537' AND title = 'A page for live races' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

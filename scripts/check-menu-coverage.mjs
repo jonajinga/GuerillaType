@@ -643,7 +643,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
        two each (G, below). */
     const WANT = {
       practice: ["Type a test", ["Start typing", "Today's quote", "Your texts", "Dialogue"], "Every mode"],
-      ...(ON ? { compete: ["Compete with others", ["Ranked runs", "Leaderboards", "Weekly leagues", "Duels"], null] } : {}),
+      ...(ON ? { compete: ["Compete with others", ["Race", "Ranked runs", "Leaderboards", "Weekly leagues", "Duels"], null] } : {}),
       library: ["Explore the Library", ["Books", "Short stories", "Quotes", "Speeches"], null],
       ...(ON ? {} : { play: ["Play", ["Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Skyline Guard"], "All games"] }),  // Missions left it for You (release 407)
       learn: ["Learn to type", ["Start lessons", "All lessons", "All drills", "All challenges"], null],
@@ -1380,7 +1380,9 @@ const GROUPS = {
   practice: ["Type a test", "Other ways to type", "Endless runs", "Numbers", "Quizzes", "Words and sayings"],
   /* Release 385: with accounts the games are Compete's last group, and
      Play is no section; without accounts Play keeps them. */
-  ...(site.accounts.enabled ? { compete: ["Duels", "Leaderboards", "This week", "Games"] } : {}),
+  /* Head to head (release 537; the owner, December 16, 2026: races stay
+     in Compete, Head to head first, plans/races-more.md, section 3). */
+  ...(site.accounts.enabled ? { compete: ["Head to head", "Leaderboards", "This week", "Games"] } : {}),
   library: ["Browse", "Long texts", "Short texts", "Poems and songs", "Words and facts", "Letters, myths, and dialogue"],
   ...(site.accounts.enabled ? {} : { play: ["Games"] }),
   learn: ["Lessons", "Training", "Drills", "Challenges"],
@@ -1410,7 +1412,7 @@ const ROWS = [
   ["learn", "Training", ["Coach", "Letter practice", "Adaptive practice", "Training"]],
   ["library", "Browse", site.accounts.enabled ? ["Today", "Shelves", "This season's book"] : ["Today", "Shelves"]],
   ...(site.accounts.enabled ? [
-    ["compete", "Duels", ["Duels"]],
+    ["compete", "Head to head", ["Race", "Duels"]],
     /* Release 407: the menu's three rows alone come first (panelOnly). */
     ["compete", "Leaderboards", ["60 seconds", "15 seconds", "Daily 50 words", "Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues", "Game boards", "Endless boards"]],
     ["compete", "This week", ["Weekly hour", "Your rival"]],

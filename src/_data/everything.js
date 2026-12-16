@@ -155,6 +155,7 @@ const TIPS = {
   "/leagues/": "A weekly board of people near your speed.",
   "/leaderboards/games/": "The best scores in every game.",
   "/leaderboards/endless/": "The longest endless runs.",
+  "/race/": "Race people live, on the same text at the same time.",
   "/d/": "Race one person over the same text.",
   "/weekly-hour/": "One hour a week when everyone types the same text.",
   "/you/rival/": "A typist near your speed, paired with you for the week.",
@@ -273,6 +274,7 @@ if (ACCOUNTS) {
         row("Service board", "/leaderboards/service/", "medal", "Who earned the most service points."),
       ], [{ label: "Boards", unit: "", chips: boards.map((b) => ({ label: b.label, href: b.href, unranked: "", signedIn: false })) }]),
       group("duels", "Head to head", [
+        nav("compete", "/race/"),
         nav("compete", "/d/"),
       ]),
       /* This week keeps its name and its anchor: the privacy page and the
