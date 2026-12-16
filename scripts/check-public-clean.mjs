@@ -118,6 +118,13 @@ for (const g of [...compare.repo, ...compare.site]) {
 const compareRepo = compare.repo.map(globRe);
 const compareSite = compare.site.map(globRe);
 const compareTermRe = compare.terms.length ? new RegExp("^(?:" + compare.terms.map(termSource).join("|") + ")$", "i") : null;
+/* The built lists of every address (the owner, December 16, 2026: "I want
+   the comparison pages on the sitemap"): in these files alone, a site's
+   name passes only as part of a comparison page's address, /compare/<slug>/,
+   and anywhere else in them it still fails. Named here, not in the terms
+   file, so the allowance cannot spread to another file. */
+const COMPARE_LISTS = new Set(["sitemap.xml", "indexnow/pages.json"]);
+const withoutCompareAddresses = (text) => text.replace(/\/compare\/[a-z0-9-]+\//g, "/compare/x/");
 /* What a file may hold: false, or the terms let through in it. */
 const allowFor = (rel, sup, cmp) => {
   const res = [];
@@ -183,7 +190,8 @@ if (BUILT) {
       const rel = relative(SITE, abs).split(sep).join("/");
       const thirdParty = thirdSite.some((re) => re.test(rel));
       scanText(`_site/${rel} (its path)`, rel, { thirdParty, binary: false, supportFile: allowFor(rel, supportSite, compareSite) });
-      scanFile(`_site/${rel}`, abs, thirdParty, allowFor(rel, supportSite, compareSite));
+      if (COMPARE_LISTS.has(rel)) scanText(`_site/${rel}`, withoutCompareAddresses(readFileSync(abs, "utf8")), { thirdParty, binary: false, supportFile: allowFor(rel, supportSite, compareSite) });
+      else scanFile(`_site/${rel}`, abs, thirdParty, allowFor(rel, supportSite, compareSite));
       siteFiles++;
     }
   } else {

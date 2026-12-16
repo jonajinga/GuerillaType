@@ -30,12 +30,8 @@ const SITE_URL = (process.env.SITE_URL || "https://guerillatype.com").replace(/\
 const REPORT = process.argv.includes("--report");
 const SHOW = REPORT ? Infinity : 8;
 
-/* Pages without noindex that are deliberately not in the sitemap: the
-   404 page, and the comparison's page for each site, whose addresses
-   carry other sites' names, which the repository's rule allows only in
-   the comparison's own files (public-clean, "compare"). They are found
-   through /compare/, which the sitemap lists. */
-const NOT_LISTED = (u) => u === "/404.html" || /^\/compare\/[^/]+\/$/.test(u);
+/* Pages without noindex that are deliberately not in the sitemap. */
+const NOT_LISTED = (u) => u === "/404.html";
 
 let fails = 0;
 const chk = (ok, label, bad = []) => {

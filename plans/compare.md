@@ -7,6 +7,7 @@ Nothing here is on main. It is drawn on `task/about-board` with the About page, 
 ## The rule, as relaxed
 
 - The names of other typing sites may be written in the comparison's own files and nowhere else: `src/compare.njk`, `src/compare-site.njk`, `src/_data/compare.js`, `src/_data/compareSites/`, the About page (for its small table), this plan and CLAUDE.md. `npm run public-clean` lets the names through in those files alone (`compare` in `scripts/lib/public-clean-terms.json`) and fails them everywhere else, as before.
+- The comparison's pages are in the sitemap, like every page meant to be found (the owner, December 16, 2026: "I want the comparison pages on the sitemap"). So the built lists of every address, `_site/sitemap.xml` and `_site/indexnow/pages.json`, carry each site's slug inside its `/compare/<slug>/` address. public-clean lets a name through there only as part of such an address, and names the two files in its own code (`COMPARE_LISTS`), so the allowance reaches no other file.
 - A paid plan may be named, with what it adds, because a comparison is not honest without it. No price is written: a price changes without notice, and the site still does not talk about money.
 - Every other rule holds. Above all: every sentence is true, a count is worked out from the data or left out, the voice is plain, and nothing is copied from another site.
 
