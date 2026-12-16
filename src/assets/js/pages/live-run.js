@@ -1569,7 +1569,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       const myRow = rows.find((r) => r.you);
       if (mine) {
         verdict.textContent = mine.state === "counted"
-          ? `You finished ${ordinal(S.rn && myRow ? myRow.place : mine.place)} of ${S.rn ? rows.length : S.result.length}: ${speed(mine.wpm)}.`
+          ? (S.rn && myRow ? `You finished ${ordinal(myRow.place)} of ${rows.length}: ${speed(mine.wpm)}.` : `You finished ${ordinal(mine.place)} of ${S.result.length}: ${speed(mine.wpm)}.`)
           : mine.state === "not counted" ? "Your run was not counted. Type it again in the next race." : "You did not finish.";
         if (!verdict.dataset.said || verdict.dataset.said !== verdict.textContent) { verdict.dataset.said = verdict.textContent; say(verdict.textContent); }
       }
