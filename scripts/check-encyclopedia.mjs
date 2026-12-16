@@ -251,7 +251,7 @@ if (B) {
   chk(first.every((r) => /^(about \d[\d,.]* (minute|minutes|hour|hours)|under a minute) to type$/.test(r.time) && r.type === `/practice/?book=eb:${r.id}&ch=0&p=p0`), "every row says how long it takes to type, and Type types its opening paragraph", JSON.stringify(first.find((r) => !/to type$/.test(r.time)) || ""));
   const bar = await p.evaluate(() => ({ cur: [...document.querySelectorAll('#eb-index a[aria-current="page"]')].map((a) => a.dataset.letter), n: document.querySelectorAll("#eb-index a[data-letter]").length, title: document.title, desc: (document.querySelector('meta[name="description"]') || {}).content || "" }));
   chk(bar.n === have.length && bar.cur.join() === L, "it has the letter bar, with its own letter marked", JSON.stringify(bar));
-  chk(bar.title === `1911 encyclopedia: ${L.toUpperCase()} | GuerillaType` && bar.desc === `Articles of the 1911 encyclopedia beginning with ${L.toUpperCase()}, to read and type.`, "and a title and description of its own", bar.title + " / " + bar.desc);
+  chk(bar.title === `1911 encyclopedia: ${L.toUpperCase()} | GuerillaType` && bar.desc === `Articles of the 1911 encyclopedia beginning with ${L.toUpperCase()}, a public-domain reference work, to read and type.`, "and a title and description of its own", bar.title + " / " + bar.desc);
   const target = many || all[0];
   const word = target.a.t.split(/[\s,]+/).find((w) => w.length >= 5) || target.a.t;
   /* The search finds an article of any letter, from any of the pages. */
