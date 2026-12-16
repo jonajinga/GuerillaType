@@ -755,7 +755,7 @@ async function browserHalf() {
     const s2 = await Promise.all([sample(pA), sample(pB)]);
     chk(s1.every((x) => x && x.who) && s1[0].t !== s2[0].t && s1[1].t !== s2[1].t, "each sees the other's cursor move, with the other's picture on it", JSON.stringify([s1, s2]));
     const mid = await pA.evaluate(() => ({ rows: [...document.querySelectorAll("#tt-lr-places .place-list__row")].map((r) => r.getAttribute("aria-label")), you: document.querySelectorAll("#tt-lr-places [data-you]").length, barLeave: !!document.getElementById("tt-lr-leave-race") }));
-    chk(mid.rows.length === 2 && mid.you === 1 && mid.barLeave && mid.rows.every((r) => /^\d(st|nd|rd|th), .+, [\d.]+ wpm$/.test(r)), "the place list has two rows, each in words, with Leave beside it", JSON.stringify(mid));
+    chk(mid.rows.length === 2 && mid.you === 1 && mid.barLeave && mid.rows.every((r) => /^\d(st|nd|rd|th), .+, ([\d.]+ wpm|no speed yet)$/.test(r)), "the place list has two rows, each in words, with Leave beside it", JSON.stringify(mid));
     chk((await fits(pA, "#tt-stage")).length === 0, "the race fits at 390 px with nothing cut off", (await fits(pA, "#tt-stage")).join(", "));
     await Promise.all([typingA, typingB]);
 
@@ -1097,7 +1097,7 @@ async function browserHalf() {
       await pK.waitForFunction(() => Number(document.getElementById("tt-lr-replay").dataset.t) > 1200, null, { timeout: 20000 });
       chk(await pK.evaluate(() => document.getElementById("tt-lr-replay-play").textContent.trim() === "Pause" && document.getElementById("tt-lr-replay").dataset.state === "playing"), "Play becomes Pause while it runs");
       const mid = await rv(pK, () => ({ rows: [...document.querySelectorAll("#tt-lr-replay-race-places .place-list__row")].map((r) => r.getAttribute("aria-label")), time: document.getElementById("tt-lr-replay-time").textContent, bar: document.getElementById("tt-lr-replay-bar").getAttribute("aria-valuetext") }));
-      chk(mid.rows.length === 2 && mid.rows.every((r) => /^\d(st|nd|rd|th), .+, [\d.]+ wpm$/.test(r)) && /^0:0[1-9] \/ /.test(mid.time) && /^\d+ seconds? of \d+$/.test(mid.bar), "while it runs the place list has a row for each racer and the time and the bar's words move", JSON.stringify(mid));
+      chk(mid.rows.length === 2 && mid.rows.every((r) => /^\d(st|nd|rd|th), .+, ([\d.]+ wpm|no speed yet)$/.test(r)) && /^0:0[1-9] \/ /.test(mid.time) && /^\d+ seconds? of \d+$/.test(mid.bar), "while it runs the place list has a row for each racer and the time and the bar's words move", JSON.stringify(mid));
       await pK.click("#tt-lr-replay-play");
       const p1 = await T(pK);
       await sleep(800);
@@ -1458,6 +1458,36 @@ async function browserHalf() {
           const fin = await pN.evaluate(() => ({ rows: [...document.querySelectorAll("#tt-lr-result .place-list__row")].map((li) => li.getAttribute("aria-label")), verdict: document.getElementById("tt-lr-verdict").textContent, again: (document.getElementById("tt-lr-again") || {}).textContent }));
           chk(fin.rows.length === 2 && fin.rows.filter((r) => /, recording, /.test(r)).length === 1 && /^You finished (1st|2nd) of 2: [\d.]+ wpm\.$/.test(fin.verdict) && fin.again === "Race now", "the finish places you among the recording, marked, and offers Race now", JSON.stringify(fin));
           chk((await fits(pN, "#tt-lr-result")).length === 0, "and fits at 390 px", (await fits(pN, "#tt-lr-result")).join(", "));
+          /* The replay of a Race now (the owner's report of December 16,
+             2026): as wide as the result, no speed past the check's ceiling
+             at 0:00, the recording's seat listed and its cursor drawn, and
+             no letter under a cursor's picture. */
+          await pN.click("#tt-lr-replay-open");
+          await pN.waitForFunction(() => { const r = document.getElementById("tt-lr-replay"); return r && r.dataset.state === "paused" && document.querySelectorAll("#tt-lr-replay .live-watch__cursor").length > 0; }, null, { timeout: 30000 });
+          await pN.waitForTimeout(400);
+          const rp = await pN.evaluate(() => {
+            const rep = document.getElementById("tt-lr-replay"), res = document.getElementById("tt-lr-result");
+            const box = (e) => e.getBoundingClientRect();
+            const speeds = [...rep.querySelectorAll(".place-list__wpm")].map((w) => w.textContent.trim()).map((t) => (t ? Number(t.replace(/[^\d.]/g, "")) : 0));
+            const chars = [...rep.querySelectorAll(".live-watch__ch")].filter((c) => c.textContent.trim()).map(box);
+            let covered = null;
+            for (const p of rep.querySelectorAll(".live-watch__cursor .tt-pace-caret__who")) {
+              const a = box(p);
+              const hit = chars.find((c) => a.left < c.right - 1 && a.right > c.left + 1 && a.top < c.bottom - 1 && a.bottom > c.top + 1);
+              if (hit) { covered = { pic: [a.left, a.top, a.right, a.bottom].map(Math.round), letter: [hit.left, hit.top, hit.right, hit.bottom].map(Math.round), pos: getComputedStyle(p).position }; break; }
+            }
+            return { w: Math.round(box(rep).width), rw: Math.round(box(res).width), speeds, recs: rep.querySelectorAll(".place-list__row .live-rec").length, cursors: Number(rep.dataset.cursors || 0), racers: Number(rep.dataset.racers || 0), covered };
+          });
+          chk(Math.abs(rp.w - rp.rw) <= 2 * 16 + 2, "the replay is as wide as the result above it", JSON.stringify(rp));
+          chk(rp.speeds.every((v) => v <= 285), "at 0:00 no speed is past the check's ceiling", JSON.stringify(rp.speeds));
+          chk(rp.recs >= 1 && rp.cursors >= 2 && rp.racers >= 2, "the recording's seat is in the replay, marked, with its own cursor", JSON.stringify(rp));
+          chk(!rp.covered, "no letter sits under a cursor's picture at rest", JSON.stringify(rp));
+          const at = () => pN.evaluate(() => [...document.querySelectorAll("#tt-lr-replay .live-watch__cursor")].map((c) => c.style.transform));
+          const before = await at();
+          await pN.click("#tt-lr-replay-play");
+          await pN.waitForTimeout(2500);
+          const after = await at();
+          chk(before.length >= 2 && before.every((x, k) => x !== after[k]), "every seat's cursor moves as the replay plays, the recording's too", JSON.stringify({ before, after }));
           await ctxN.close();
         }
       }

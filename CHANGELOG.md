@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 554: A better race replay (2026-12-16)
+
+- The owner's report of December 16, 2026, on a finished Race now's replay. The replay and its place list are as wide as the result above them (max-width 62ch was on both). A speed in the replay's and a watcher's place list waits for 1.5 seconds and 10 letters, is a whole number while the race runs, and is never above FLAG_WPM, the replay check's ceiling (replay-plan.js liveSpeed); it read 12,000 wpm at 0:00. GET /live/replay/<code> adds a Race now's recordings (now.ts recordingsOf, shared with GET /live/now/<code>), each with its log and marked as a recording, placed by speed as the finish places them; race_now rows are kept 30 days, as long as the replay. The watching text's line height is 3 and a cursor's picture 14 px, so the picture sits in the gap above the letters.
+- The live gate checks each in the Race now scenario. workers/api/test/push.test.ts expects the Race reminders group, added in release 542.
+
 ## Release 553: Service board on a phone (2026-12-16)
 
 - Below 600 px the Service board's Time typed column is not drawn and the time typed sits under each codename, so the row fits the screen; a codename breaks only where it must (overflow-wrap: break-word, where it was anywhere). The owner's request of December 16, 2026.

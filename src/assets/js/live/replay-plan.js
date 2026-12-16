@@ -13,6 +13,7 @@
 
 import { decodeLog, fromBase64Url } from "../share/codec.js";
 import { boardLang } from "../engine/ranked.js";
+import { FLAG_WPM } from "../engine/limits.js";
 
 /* A log played to the end: { times, cursors, wrong, end }, or null when it
    cannot be read or does not reach the end of the text (the racer then
@@ -64,20 +65,31 @@ export function positionAt(tl, t) {
    when the replay has run its whole length the list is the result's:
    the service's places and figures, and every row, the result-only ones
    included. Rows have the shape live/watch-view.js draws. */
+/* A speed while a race runs (the owner's report of December 16, 2026: a
+   replay showed 12,000 wpm at 0:00). None until SPEED_AFTER_MS have
+   passed and SPEED_AFTER_CHARS letters are typed, so a first key over a
+   few milliseconds says nothing; then a whole number, never above what
+   the replay check would accept (FLAG_WPM). null means no speed yet. */
+export const SPEED_AFTER_MS = 1500, SPEED_AFTER_CHARS = 10;
+export function liveSpeed(chars, ms) {
+  if (!(ms >= SPEED_AFTER_MS) || !(chars >= SPEED_AFTER_CHARS)) return null;
+  return Math.round(Math.min(FLAG_WPM, (chars / 5) / (ms / 60000)));
+}
+
 export function standings(racers, t, total) {
   const over = t >= total;
   if (over) {
     return [...racers].sort((a, b) => a.place - b.place).map((r) => ({
-      n: r.n, handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, you: r.you, wpm: r.wpm, i: r.length || 0,
+      n: r.n, handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, you: r.you, rec: !!r.rec, wpm: r.wpm, i: r.length || 0,
       gone: false, fin: r.tl ? r.tl.end : 0, place: r.place, final: true,
     }));
   }
   const rows = racers.filter((r) => r.tl).map((r) => {
     const p = positionAt(r.tl, t);
-    const elapsed = Math.max(1, Math.min(t, r.tl.end));
+    const elapsed = Math.min(t, r.tl.end);
     return {
-      n: r.n, handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, you: r.you,
-      wpm: p.chars > 0 ? (p.chars / 5) / (elapsed / 60000) : 0, i: p.chars, gone: false,
+      n: r.n, handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, you: r.you, rec: !!r.rec,
+      wpm: liveSpeed(p.chars, elapsed), i: p.chars, gone: false,
       fin: p.done ? r.tl.end : null, place: 0, final: false,
     };
   });

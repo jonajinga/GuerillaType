@@ -186,20 +186,21 @@ export async function makeNowRoom(env: Env, makerId: string, pick: { board: stri
   throw new HttpError(503, "busy", "A race could not be made just now. Try again.");
 }
 
-/* GET /live/now/<code> */
-export async function recordings(request: Request, env: Env, ctx: ExecutionContext, rawCode: string): Promise<Response> {
-  const { user } = await requireUser(request, env, ctx);
-  await limitUser(env, user.id);
+/* The recordings of a room, as `viewerId` may see them ("" for someone
+   signed out), with their logs: for Race now's own route and for the
+   replay of the race (routes.ts, release 559), so a replay plays every
+   seat. null when the room was not a Race now. */
+export type RecOut = { handle: string | null; pic: string | null; wpm: number; acc: number; ms: number; log: string };
+export async function recordingsOf(env: Env, viewerId: string, code: string): Promise<{ row: { board: string; seed: number; starts_at: number }; recs: RecOut[]; dropped: number } | null> {
   await ensureRaceNow(env);
-  const code = String(rawCode || "").toUpperCase();
   const row = await env.DB.prepare(`SELECT board, seed, starts_at, recs FROM race_now WHERE code = ?`).bind(code).first<{ board: string; seed: number; starts_at: number; recs: string }>();
-  if (!row) throw new HttpError(404, "not_open", "This race is not open.");
+  if (!row) return null;
   let recs: Rec[] = [];
   try { recs = JSON.parse(row.recs) as Rec[]; } catch { recs = []; }
   /* A block made since, or a switch turned off since, keeps that run out. */
   const out: { handle: string; wpm: number; acc: number; ms: number; log: string; named: boolean }[] = [];
   for (const r of recs) {
-    if (await env.DB.prepare(`SELECT 1 FROM blocks WHERE (user_id = ?1 AND blocked_id = ?2) OR (user_id = ?2 AND blocked_id = ?1)`).bind(user.id, r.user_id).first()) continue;
+    if (viewerId && await env.DB.prepare(`SELECT 1 FROM blocks WHERE (user_id = ?1 AND blocked_id = ?2) OR (user_id = ?2 AND blocked_id = ?1)`).bind(viewerId, r.user_id).first()) continue;
     const named = !(await optedOut(env, r.user_id, "live_names"));
     if (r.race_id) {
       /* A past race's racer (past.ts): their log as the race kept it, while
@@ -216,14 +217,25 @@ export async function recordings(request: Request, env: Env, ctx: ExecutionConte
     if (!obj) continue;
     out.push({ handle: r.handle, wpm: r.wpm, acc: r.acc, ms: r.ms, log: toBase64Url(new Uint8Array(await obj.arrayBuffer())), named });
   }
-  const pics = await picturesFor(env, user.id, out.filter((o) => o.named).map((o) => o.handle));
-  const recsOut = out.map((o) => o.named
+  const pics = await picturesFor(env, viewerId, out.filter((o) => o.named).map((o) => o.handle));
+  const recsOut: RecOut[] = out.map((o) => o.named
     ? { handle: o.handle, pic: pics.get(o.handle) ?? null, wpm: o.wpm, acc: o.acc, ms: o.ms, log: o.log }
     : { handle: null, pic: null, wpm: o.wpm, acc: o.acc, ms: o.ms, log: o.log });
+  return { row, recs: recsOut, dropped: recs.length - out.length };
+}
+
+/* GET /live/now/<code> */
+export async function recordings(request: Request, env: Env, ctx: ExecutionContext, rawCode: string): Promise<Response> {
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const code = String(rawCode || "").toUpperCase();
+  const got = await recordingsOf(env, user.id, code);
+  if (!got) throw new HttpError(404, "not_open", "This race is not open.");
+  const { row, recs: recsOut, dropped } = got;
   /* A race of a past race says so, with the day of that race and how
      many of its racers are left out (past.ts). */
   const past = await pastOf(env, code);
-  const shownOut = past ? { ...past, hidden: past.hidden + (recs.length - out.length) } : null;
+  const shownOut = past ? { ...past, hidden: past.hidden + dropped } : null;
   return withRanks(json({ board: row.board, seed: row.seed, startsAt: row.starts_at, recs: recsOut, ...(shownOut ? { past: shownOut } : {}) }, request, env, { headers: NO_STORE }), env);
 }
 
@@ -258,7 +270,9 @@ export async function waitLonger(request: Request, env: Env, ctx: ExecutionConte
 /* Rows of Race now go with their rooms, a day after they were made. */
 export async function sweepRaceNow(env: Env): Promise<number> {
   try {
-    const r = await env.DB.prepare(`DELETE FROM race_now WHERE starts_at < ?`).bind(Date.now() - DAY_MS).run();
+    /* Kept as long as a race's replay (30 days), so a replay plays its
+       recordings (release 559); a day until then. */
+    const r = await env.DB.prepare(`DELETE FROM race_now WHERE starts_at < ?`).bind(Date.now() - 30 * DAY_MS).run();
     return r.meta?.changes ?? 0;
   } catch { return 0; }
 }

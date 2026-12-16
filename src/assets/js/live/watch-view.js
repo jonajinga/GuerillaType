@@ -30,6 +30,8 @@ import { placeList, ordinal } from "../social/place-list.js";
 import { discNode } from "../social/person.js";
 import { icon } from "../util/icons.js";
 import { speedFigure } from "../util/speed-figure.js";
+import { liveSpeed } from "./replay-plan.js";
+import { speedText, speedUnit } from "../util/speed-unit.js";
 
 /* Drawn behind the newest position, so a cursor moves and does not jump. */
 const LAG_MS = 250;
@@ -140,7 +142,7 @@ export function createWatchRace({ id, speed, racers, say, goAt }) {
       const a = tr.samples;
       const last = a.length ? a[a.length - 1] : null;
       const chars = tr.fin !== null ? text.length : last ? last.i : 0;
-      const wpm = last && last.ms > 0 ? (last.i / 5) / (last.ms / 60000) : 0;
+      const wpm = last ? liveSpeed(last.i, last.ms) : null;
       return { n: s.n, handle: s.handle, pic: s.pic, rankNo: s.rank || undefined, wpm, i: chars, gone: s.here === false, fin: tr.fin };
     });
     out.sort((a, b) => b.i - a.i || a.n - b.n);
@@ -159,9 +161,15 @@ export function createWatchRace({ id, speed, racers, say, goAt }) {
   /* The place list for these rows (in order, with `place` set). Redrawn
      only when something it shows changed; the leader is said when it
      changes, at most once every 10 seconds. */
+  /* The Recording mark, as the live race shows it (pages/live-run.js). */
+  function recMarkNode() {
+    const m = el("span", "live-rec");
+    m.innerHTML = `${icon("history")}<span>Recording</span>`;
+    return m;
+  }
   function paintRows(rs) {
     const now = performance.now();
-    const sig = rs.map((r) => `${r.handle}:${r.place}:${speedFigure(r.wpm, 0)}:${r.gone ? 1 : 0}:${r.fin !== null && r.fin !== undefined ? 1 : 0}:${r.final ? 1 : 0}`).join("|");
+    const sig = rs.map((r) => `${r.handle}:${r.place}:${r.wpm === null || r.wpm === undefined ? "-" : speedFigure(r.wpm, 0)}:${r.gone ? 1 : 0}:${r.fin !== null && r.fin !== undefined ? 1 : 0}:${r.final ? 1 : 0}`).join("|");
     if (sig === lastSig) return;
     lastSig = sig;
     const ol = placeList(rs.map((r) => ({ ...r, acc: 0 })));
@@ -171,7 +179,13 @@ export function createWatchRace({ id, speed, racers, say, goAt }) {
       const acc = li.querySelector(".place-list__acc");
       if (acc) acc.remove();
       const fin = r.fin !== null && r.fin !== undefined;
-      li.setAttribute("aria-label", `${ordinal(r.place)}, ${r.handle}, ${fin ? "finished, " : ""}${speed(r.wpm)}`);
+      /* No speed yet: the cell is empty, and said as "no speed yet". */
+      const none = r.wpm === null || r.wpm === undefined;
+      const wEl = li.querySelector(".place-list__wpm");
+      /* While the race runs, a whole number; the finish keeps its decimals. */
+      if (wEl) wEl.textContent = none ? "" : r.final ? wEl.textContent : speedText(r.wpm, speedUnit(), 0);
+      li.setAttribute("aria-label", `${ordinal(r.place)}, ${r.handle}${r.rec ? ", recording" : ""}, ${fin ? "finished, " : ""}${none ? "no speed yet" : speed(r.wpm)}`);
+      if (r.rec) (li.querySelector(".place-list__who") || li).append(recMarkNode());
       if (r.gone) {
         const w = el("span", "live-seat__state");
         w.dataset.here = "0";

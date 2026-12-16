@@ -9,7 +9,7 @@
      works, and a notice sends nothing.
    - PUT keeps one device for the session, refuses an address that is
      not a browser's push service and keys that are not keys; GET shows
-     it with the six groups' defaults; the owner's account is told so.
+     it with the groups' defaults; the owner's account is told so.
    - A notice reaches the device as who and what (P.3), never a run's
      words; a group that is off sends nothing; P.4's 15 minutes, the
      gathering, quiet hours and nothing later for them; the sweep sends
@@ -202,7 +202,7 @@ describe("without the secrets", () => {
 });
 
 describe("this device", () => {
-  it("keeps one device for the session, with the six groups' defaults", async () => {
+  it("keeps one device for the session, with the groups' defaults", async () => {
     const a = await signIn();
     const g0 = await call("GET", "/push/subscription", a.h);
     expect(g0.status).toBe(200);
@@ -210,14 +210,15 @@ describe("this device", () => {
     expect(g0.body.device).toBeNull();
     expect(g0.body.owner).toBe(false);
     // Every group starts on (the owner, 23 November 2026).
-    expect(g0.body.defaults.groups).toEqual({ duels: true, replies: true, asks: true, social: true, board: true, boards: true, owner: true });
+    /* Race reminders joined in release 542. */
+    expect(g0.body.defaults.groups).toEqual({ duels: true, replies: true, asks: true, social: true, board: true, boards: true, reminders: true, owner: true });
     expect(g0.body.defaults.quiet).toEqual({ on: true, from: 1320, to: 480 });
 
     const b = await browserKeys();
     const ep = endpoint();
     const p = await call("PUT", "/push/subscription", a.h, { endpoint: ep, keys: { p256dh: b.p256dh, auth: b.auth }, tz: "Europe/London", offset: 0, groups: { social: false, nonsense: true } });
     expect(p.status).toBe(200);
-    expect(p.body.device.groups).toEqual({ duels: true, replies: true, asks: true, social: false, board: true, boards: true, owner: true });
+    expect(p.body.device.groups).toEqual({ duels: true, replies: true, asks: true, social: false, board: true, boards: true, reminders: true, owner: true });
     expect(p.body.device.quiet).toEqual({ on: true, from: 1320, to: 480 });
     expect(p.body.device.tz).toBe("Europe/London");
     const g1 = await call("GET", "/push/subscription", a.h);

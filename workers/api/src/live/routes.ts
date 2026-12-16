@@ -1,4 +1,4 @@
-import { raceNow, recordings, waitLonger } from "./now.js";
+import { raceNow, recordings, recordingsOf, waitLonger } from "./now.js";
 import { racePast, recentRaces } from "./past.js";
 import { raceAgain } from "./again.js";
 import { getOpenSwitch, getRoomOpen, listIfOpen, openRaces, setOpenSwitch, setRoomOpen } from "./open-rooms.js";
@@ -434,6 +434,22 @@ async function replay(request: Request, env: Env, ctx: ExecutionContext, rawCode
       handle: named ? r.handle : "A racer", pic: named && r.user_id ? pics.get(r.handle) ?? null : null, rank: named && r.user_id ? ranks.get(r.handle) ?? null : null,
       guest: !r.user_id, place: r.place, wpm: r.wpm, acc: r.acc, ms: r.ms, you, shown, log: shown ? r.log : null,
     });
+  }
+  /* A Race now, a race of a past race, or the daily race: its recordings
+     were seats too, so the replay plays them, each from its kept log and
+     marked as a recording, and the places are by speed, as its finish
+     showed them (the owner's report of December 16, 2026). Their first
+     round only: Race again in such a room has none. */
+  if (pick.round === 1) {
+    const got = await recordingsOf(env, viewerId, code).catch(() => null);
+    if (got && got.recs.length) {
+      for (const r of got.recs) {
+        racers.push({ handle: r.handle ?? "A racer", pic: r.handle ? r.pic : null, rank: null, guest: false, place: 0,
+          wpm: r.wpm, acc: r.acc, ms: r.ms, you: false, shown: true, log: r.log, rec: true });
+      }
+      racers.sort((a, b) => Number(b.wpm) - Number(a.wpm));
+      racers.forEach((r, k) => { r.place = k + 1; });
+    }
   }
   return json({ code, round: pick.round, rounds, kind: pick.kind, board: pick.board, seed: pick.seed, endedAt: pick.ended_at, racers },
     request, env, { headers: NO_STORE });

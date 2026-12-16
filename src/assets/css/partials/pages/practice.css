@@ -659,7 +659,10 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
    controls wrap on a narrow screen and nothing in them is cut off. A cursor
    whose last key was a mistake is heavier and dotted, so it is not told by
    color alone. */
-.live-replay{margin:var(--space-4) 0 0;max-width:62ch}
+/* The replay is as wide as the result above it, on every screen (the
+   owner's report of December 16, 2026). */
+.live-replay,.live-replay .live-watch{max-width:none}
+.live-replay{margin:var(--space-4) 0 0}
 .live-replay__head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3)}
 .live-replay__title{margin:0;font-size:var(--fs-400, 1.125rem);flex:1 1 auto;overflow-wrap:anywhere}
 .live-replay__rounds{display:flex;flex-wrap:wrap;gap:var(--space-2)}
@@ -749,3 +752,11 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .live-rec svg{width:1em;height:1em;flex:none}
 /* Race beside a racer at a finish (release 544). */
 .place-list--finish .live-race-one{margin-inline-start:var(--space-2);flex:none}
+
+/* A watched or replayed racer's picture rides above its cursor, in the
+   room above each line, so it never covers a letter (the owner's report
+   of December 16, 2026: until then it sat on the line, over the next
+   word). The gap above a line's letters is (line height - letter box) / 2,
+   about 17 px at this line height, room for the 14 px picture. */
+.live-watch__text{line-height:3;padding-top:var(--space-3)}
+.live-watch__text .live-watch__cursor > .disc{position:absolute;left:0;bottom:100%;width:14px;height:14px;margin:0 0 1px -6px;font-size:.6rem;line-height:1;pointer-events:none}

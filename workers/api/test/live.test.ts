@@ -290,6 +290,34 @@ describe("552: wait longer", () => {
   });
 });
 
+describe("559: a Race now's replay plays its recordings", () => {
+  it("adds each recording, marked, with its log, places all by speed, and keeps the room's row past a day", async () => {
+    const owner = await signIn(), a = await signIn();
+    const text = rankedText("words-25", 1);
+    const key = `u/${owner.u.id}/lb/words-25/r559.bin`;
+    await env.SYNC.put(key, encodeLog(typeRun(text, "words-25", { seed: 3 }), { quantum: 1 }));
+    const code = "RCNW-559A";
+    const now = new Date().toISOString();
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS race_now (code TEXT PRIMARY KEY, board TEXT NOT NULL, seed INTEGER NOT NULL, wpm REAL, made_at TEXT NOT NULL, starts_at INTEGER NOT NULL, recs TEXT NOT NULL) WITHOUT ROWID").run();
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO race_now (code, board, seed, wpm, made_at, starts_at, recs) VALUES (?, 'words-25', 1, 60, ?, ?, ?)")
+        .bind(code, now, Date.now() - 2 * 86_400_000, JSON.stringify([{ user_id: owner.u.id, handle: owner.u.handle, wpm: 61, acc: 97, ms: 15000, proof_key: key }])),
+      env.DB.prepare("INSERT INTO live_races (id, code, round, kind, board, seed, maker_id, started_at, ended_at, open_watch) VALUES (?, ?, 1, 'group', 'words-25', 1, ?, ?, ?, 1)")
+        .bind(`${code}.1`, code, a.u.id, now, now),
+      env.DB.prepare("INSERT INTO live_race_runs (race_id, user_id, handle, place, wpm, acc, ms, log) VALUES (?, ?, ?, 1, 40, 95, 22000, 'x')")
+        .bind(`${code}.1`, a.u.id, a.u.handle),
+    ]);
+    const r = await call("GET", `/live/replay/${code}`, { h: a.h });
+    expect(r.status).toBe(200);
+    expect(r.body.racers.map((q: any) => [q.handle, q.place, !!q.rec])).toEqual([[owner.u.handle, 1, true], [a.u.handle, 2, false]]);
+    expect(typeof r.body.racers[0].log).toBe("string");
+    /* The sweep keeps a Race now's row as long as its replay. */
+    const { sweepRaceNow } = await import("../src/live/now.js");
+    await sweepRaceNow(env as any);
+    expect(await env.DB.prepare("SELECT 1 FROM race_now WHERE code = ?").bind(code).first()).toBeTruthy();
+  });
+});
+
 describe("542: the daily race", () => {
   beforeEach(async () => { await env.DB.prepare("DELETE FROM race_daily").run().catch(() => {}); await env.DB.prepare("DELETE FROM race_now").run().catch(() => {}); });
   const H = (h: number, m = 0, day = 16) => Date.UTC(2026, 11, day, h, m);

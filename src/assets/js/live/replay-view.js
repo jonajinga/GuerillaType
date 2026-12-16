@@ -447,7 +447,7 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
     text = rankedText(data.board, data.seed);
     const list = Array.isArray(data.racers) ? data.racers : [];
     const built = await Promise.all(list.map(async (r, k) => ({
-      n: k + 1, handle: r.handle, pic: r.pic || null, rank: r.rank || null, you: !!r.you,
+      n: k + 1, handle: r.handle, pic: r.pic || null, rank: r.rank || null, you: !!r.you, rec: !!r.rec,
       place: r.place, wpm: r.wpm, acc: r.acc, ms: r.ms,
       length: Array.from(text).length,
       tl: r.shown !== false && r.log ? await timelineOf({ log: r.log, text, board: data.board }).catch(() => null) : null,
