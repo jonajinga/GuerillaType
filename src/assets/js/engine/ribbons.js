@@ -43,12 +43,12 @@ export const WEAR_ROW = 3;
    the families' order, which is the site's order. Materials, by the
    board: olive for skill, canvas for practice, leather for reading and
    exploring, steel for play. */
-const SHORT = { streaks: "Streaks", lessons: "Lessons" };
+const SHORT = { streaks: "Streaks", lessons: "Lessons", duels: "Duels" };
 const MATERIAL = {
   speed: "olive", accuracy: "olive", endurance: "olive",
   streaks: "canvas", volume: "canvas", lessons: "canvas",
   library: "leather", exploration: "leather", special: "leather",
-  challenges: "steel", games: "steel",
+  challenges: "steel", games: "steel", duels: "steel",
 };
 export const RIBBONS = Object.freeze(FAMILIES.map((f) => Object.freeze({
   id: f.id, name: SHORT[f.id] || f.name, family: f.name, material: MATERIAL[f.id], icon: f.icon,

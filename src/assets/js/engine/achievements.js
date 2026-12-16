@@ -199,6 +199,9 @@ const layoutsTyped = (p) => new Set(runList(p).map((s) => s.layout).filter((l) =
 const modsOf = (s) => (typeof (s && s.mods) === "string" && s.mods ? s.mods.split(".").map((x) => x.split("_")[0]).filter(Boolean) : []);
 const modsTried = (p) => new Set(runList(p).flatMap(modsOf));
 const ranked = (s) => !!s && s.noBest === "ranked";
+/* A live race's run and a duel's (release 538, `vs`). */
+const liveRace = (s) => !!s && s.vs === "live";
+const duelRun = (s) => !!s && s.vs === "duel";
 /* Fast and clean in one fair run of 100 characters or more. */
 const cleanAt = (p, wpm, acc) => speedRuns(p).some((s) => !s.suspect && (Number(s.wpm) || 0) >= wpm && (Number(s.acc) || 0) >= acc && (Number(s.chars) || 0) >= 100);
 const cleanAtRun = (wpm, acc) => (s) => fairSpeed(s) && (Number(s.wpm) || 0) >= wpm && (Number(s.acc) || 0) >= acc && (Number(s.chars) || 0) >= 100;
@@ -1408,6 +1411,30 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => runList(p).some((s) => ranked(s) && (Number(s.acc) || 0) >= 100), requires: (s) => ranked(s) && (Number(s.acc) || 0) >= 100 },
   { id: "ranked-80", name: "Ranked at 80 wpm", desc: "Reach 80 wpm in a ranked run, a duel, or a race of 100 characters or more.", group: "Ranked", accounts: true,
     test: (p) => runList(p).some((s) => ranked(s) && fastRun(s) && (Number(s.wpm) || 0) >= 80), requires: (s) => ranked(s) && fastRun(s) && (Number(s.wpm) || 0) >= 80 },
+
+  // Duels and races (release 545), only in the build with accounts: a
+  // saved run of a live race carries vs "live", of a recorded duel "duel"
+  // (engine/session-recorder.js, release 538).
+  { id: "live-race-1", name: "First live race", desc: "Finish a live race.", group: "Duels and races", accounts: true,
+    test: (p) => runList(p).some(liveRace), requires: liveRace },
+  { id: "live-race-10", name: "Ten live races", desc: "Finish 10 live races.", group: "Duels and races", accounts: true,
+    test: (p) => runList(p).filter(liveRace).length >= 10, requires: liveRace },
+  { id: "live-race-50", name: "Fifty live races", desc: "Finish 50 live races.", group: "Duels and races", accounts: true,
+    test: (p) => runList(p).filter(liveRace).length >= 50, requires: liveRace },
+  { id: "live-race-100", name: "A hundred live races", desc: "Finish 100 live races.", group: "Duels and races", accounts: true,
+    test: (p) => runList(p).filter(liveRace).length >= 100, requires: liveRace },
+  { id: "live-race-500", name: "Five hundred live races", desc: "Finish 500 live races.", group: "Duels and races", accounts: true,
+    test: (p) => runList(p).filter(liveRace).length >= 500, requires: liveRace },
+  { id: "live-race-clean", name: "A clean live race", desc: "Finish a live race at 100% accuracy.", group: "Duels and races", accounts: true,
+    test: (p) => runList(p).some((s) => liveRace(s) && (Number(s.acc) || 0) >= 100), requires: (s) => liveRace(s) && (Number(s.acc) || 0) >= 100 },
+  { id: "duel-typed-1", name: "First duel", desc: "Finish a duel.", group: "Duels and races", accounts: true,
+    test: (p) => runList(p).some(duelRun), requires: duelRun },
+  { id: "duel-typed-10", name: "Ten duels", desc: "Finish 10 duels.", group: "Duels and races", accounts: true,
+    test: (p) => runList(p).filter(duelRun).length >= 10, requires: duelRun },
+  { id: "duel-typed-50", name: "Fifty duels", desc: "Finish 50 duels.", group: "Duels and races", accounts: true,
+    test: (p) => runList(p).filter(duelRun).length >= 50, requires: duelRun },
+  { id: "duel-typed-100", name: "A hundred duels", desc: "Finish 100 duels.", group: "Duels and races", accounts: true,
+    test: (p) => runList(p).filter(duelRun).length >= 100, requires: duelRun },
 
   // Games
   { id: "games-rounds-10", name: "Ten rounds", desc: "Finish 10 rounds of the games.", group: "Games", test: (p) => gameSum(p, ALL_GAME_KEYS, "rounds") >= 10, requires: fromGame },

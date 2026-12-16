@@ -383,6 +383,11 @@ for (const n of [1, 10, 50, 100]) row(`ranked-${n}`, `${n} ranked runs, duels or
 row("ranked-clean", "a ranked run at 100% accuracy", ...pp(() => withRuns(runs(1, { noBest: "ranked", acc: 100 })), () => withRuns([run(0, { noBest: "ranked", acc: 99.9 }), run(1, { acc: 100 })])));
 row("ranked-80", "a ranked run at 80 wpm or more", ...pp(() => withRuns(runs(1, { noBest: "ranked", wpm: 80 })), () => withRuns([run(0, { noBest: "ranked", wpm: 79.9 }), run(1, { wpm: 100 })])));
 
+/* ── Duels and races (release 545) ───────────────────────────────── */
+for (const n of [1, 10, 50, 100, 500]) row(`live-race-${n}`, `${n} live races`, ...pp(() => withRuns(runs(n, { noBest: "ranked", vs: "live" })), () => withRuns(runs(n, (i) => (i ? { noBest: "ranked", vs: "live" } : { noBest: "ranked", vs: "duel" })))));
+row("live-race-clean", "a live race at 100% accuracy", ...pp(() => withRuns(runs(1, { noBest: "ranked", vs: "live", acc: 100 })), () => withRuns([run(0, { noBest: "ranked", vs: "live", acc: 99.9 }), run(1, { noBest: "ranked", vs: "duel", acc: 100 })])));
+for (const n of [1, 10, 50, 100]) row(`duel-typed-${n}`, `${n} duels`, ...pp(() => withRuns(runs(n, { noBest: "ranked", vs: "duel" })), () => withRuns(runs(n, (i) => (i ? { noBest: "ranked", vs: "duel" } : { noBest: "ranked", vs: "live" })))));
+
 /* ── Games ───────────────────────────────────────────────────────── */
 const ALL_KEYS = Object.values(GAME_KEYS).flat();
 const gsum = (keys, field, n) => games(Object.fromEntries(keys.map((k, i) => [k, { [field]: i === 0 ? n - (keys.length - 1) : 1 }])));

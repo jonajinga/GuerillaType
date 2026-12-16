@@ -2,7 +2,7 @@
    the board approved", December 9, 2026). A family's medal comes at 90
    percent of its achievements (engine/ribbons.js, MEDAL_AT).
 
-   Eleven shapes, one per family: round for speed, keycap for accuracy,
+   Twelve shapes, one per family (a pentagon for Duels and races, release 545): round for speed, keycap for accuracy,
    hexagon for endurance, star for streaks and habits, lozenge for
    volume, plaque for lessons and drills, book for the library, compass
    for exploration, shield for challenges, octagon for games and a
@@ -62,6 +62,7 @@ function shape(id, cx, cy, r, paint) {
     case "exploration": return `<polygon points="${poly(16, cx, cy, r, -90)}" ${paint}/>`;
     case "challenges": return `<path d="M${f2(cx - r * 0.9)} ${f2(cy - r * 0.9)}H${f2(cx + r * 0.9)}V${f2(cy + r * 0.1)}Q${f2(cx + r * 0.9)} ${f2(cy + r * 0.75)} ${cx} ${f2(cy + r * 1.08)}Q${f2(cx - r * 0.9)} ${f2(cy + r * 0.75)} ${f2(cx - r * 0.9)} ${f2(cy + r * 0.1)}Z" ${paint}/>`;
     case "games": return `<polygon points="${poly(8, cx, cy, r, -67.5)}" ${paint}/>`;
+    case "duels": return `<polygon points="${poly(5, cx, cy, r * 1.05, -90)}" ${paint}/>`;
     case "special": return `<polygon points="${star(4, cx, cy, r * 1.2, r * 0.34)}" ${paint}/>`;
     default: return "";
   }
@@ -84,6 +85,8 @@ function emblem(id, cx, cy, s, c, w) {
     case "challenges": return L(`M${f2(cx - s * 0.6)} ${f2(cy + s * 0.55)}L${cx} ${f2(cy - s * 0.65)}L${f2(cx + s * 0.6)} ${f2(cy + s * 0.55)}ZM${f2(cx - s * 0.3)} ${f2(cy + s * 0.05)}H${f2(cx + s * 0.3)}`);
     case "games": return `<rect x="${f2(cx - s * 0.6)}" y="${f2(cy - s * 0.6)}" width="${f2(s * 1.2)}" height="${f2(s * 1.2)}" rx="${f2(s * 0.15)}" fill="none" stroke="${c}" stroke-width="${f2(w * 0.9)}"/>` + F(`<circle cx="${f2(cx - s * 0.22)}" cy="${f2(cy - s * 0.22)}" r="${f2(s * 0.16)}"/>`) + F(`<circle cx="${f2(cx + s * 0.22)}" cy="${f2(cy + s * 0.22)}" r="${f2(s * 0.16)}"/>`);
     case "special": return F(`<polygon points="${star(4, cx, cy, s * 0.75, s * 0.2)}"/>`);
+    /* Two blades crossed, each with its guard (release 545). */
+    case "duels": return L(`M${f2(cx - s * 0.65)} ${f2(cy - s * 0.65)}L${f2(cx + s * 0.55)} ${f2(cy + s * 0.55)}M${f2(cx + s * 0.65)} ${f2(cy - s * 0.65)}L${f2(cx - s * 0.55)} ${f2(cy + s * 0.55)}M${f2(cx + s * 0.25)} ${f2(cy + s * 0.65)}L${f2(cx + s * 0.65)} ${f2(cy + s * 0.25)}M${f2(cx - s * 0.25)} ${f2(cy + s * 0.65)}L${f2(cx - s * 0.65)} ${f2(cy + s * 0.25)}`);
     default: return "";
   }
 }

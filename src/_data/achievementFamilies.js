@@ -23,7 +23,9 @@ const cardinal = ["zero", "one", "two", "three", "four", "five", "six", "seven",
 
 export default {
   /* One row for each family, in the order Achievements shows them. */
-  list: FAMILIES.map((f) => ({ id: f.id, name: f.name, groups: and(f.groups.filter((g) => !RETIRED_GAMES.includes(g))), count: list.filter((a) => familyOfGroup(a.group) === f.id).length })),
+  /* A family with no achievement in this build (Duels and races, release
+     545, without accounts) is left out. */
+  list: FAMILIES.map((f) => ({ id: f.id, name: f.name, groups: and(f.groups.filter((g) => !RETIRED_GAMES.includes(g))), count: list.filter((a) => familyOfGroup(a.group) === f.id).length })).filter((f) => f.count > 0),
   /* A hidden achievement is one you find; how many each build holds. */
   hidden: list.filter((a) => a.secret).length,
   /* "10%, 25%, 50% and 75%" and "90%". */

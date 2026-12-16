@@ -62,7 +62,7 @@ const catalog = A.catalogFor(false).filter((a) => !a.retired);
 const ofFamily = (fam) => catalog.filter((a) => FL.familyOfGroup(a.group) === fam);
 
 console.log("A. the rules");
-chk(R.RIBBONS.length === 11 && R.RIBBONS.map((r) => r.id).join() === FL.FAMILIES.map((f) => f.id).join(), "eleven ribbons, one for each family, in the families' order");
+chk(R.RIBBONS.length === 12 && R.RIBBONS.map((r) => r.id).join() === FL.FAMILIES.map((f) => f.id).join(), "twelve ribbons, one for each family, in the families' order (Duels and races since release 545)");
 chk(R.RIBBONS.every((r) => ["olive", "canvas", "leather", "steel"].includes(r.material)), "each in a material of the board");
 chk(R.RIBBONS.every((r) => r.name.length <= 11), "each short name fits one line at 390 px (11 letters at most)", R.RIBBONS.map((r) => r.name).join(", "));
 chk(R.DEVICE_AT.join() === "0.1,0.25,0.5,0.75" && R.MEDAL_AT === 0.9, "devices at 10, 25, 50 and 75 percent; the medal at 90");

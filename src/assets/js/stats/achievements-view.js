@@ -1,6 +1,6 @@
 /* The achievements report (plans/quiet.md, T3 and T4; plans/achievements.md,
    phase 3; the owner's decisions of December 9, 2026): how many are
-   earned, the three nearest goals with a bar each, then eleven families,
+   earned, the three nearest goals with a bar each, then the families (twelve with accounts, eleven without),
    one row each, closed until opened. A family holds ladder cards (one
    card for the tiers of one measure, with the highest tier reached, the
    next named and a bar), then set cards (one card for things to collect,

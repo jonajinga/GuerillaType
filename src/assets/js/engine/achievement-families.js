@@ -17,7 +17,7 @@
 
 import { FIGURES } from "./achievements.js";
 
-/* The eleven families and the group each holds live in
+/* The twelve families and the group each holds live in
    achievement-family-list.js, a file with no imports, so the account
    service and the ribbons (engine/ribbons.js) can read them without the
    catalog. */
@@ -88,6 +88,9 @@ export const LADDERS = [
   L("catch-row", "Catch the Word, in a row", "words", ["game-catch-25", "catch-combo-50"]),
   L("race-ghost", "Typing Race ghosts", "wpm", ["race-40", "game-race-60", "race-80", "game-race-100", "race-120"]),
   L("race-wins", "Races won", "races", ["race-wins-10", "race-wins-50"]),
+  /* Duels and races (release 545). */
+  L("live-races", "Live races", "races", ["live-race-1", "live-race-10", "live-race-50", "live-race-100", "live-race-500"]),
+  L("duels-typed", "Duels", "duels", ["duel-typed-1", "duel-typed-10", "duel-typed-50", "duel-typed-100"]),
   L("boss", "Bosses defeated", "bosses", ["boss-first", "boss-three", "game-boss-win"]),
   L("boss-hard", "Hard gauntlets", "gauntlets", ["game-boss-hard", "boss-hard-5"]),
   L("storm", "Storm fragments", "fragments", ["storm-15", "game-storm-30", "storm-60"]),

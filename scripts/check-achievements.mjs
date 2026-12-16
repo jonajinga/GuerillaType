@@ -607,7 +607,7 @@ console.log("\nS. families and ladders (phase 3; plans/achievement-families.md)"
   const famsOfGroup = (g) => FM.FAMILIES.filter((f) => f.groups.includes(g));
   chk(groups.every((g) => famsOfGroup(g).length === 1) && FM.FAMILIES.every((f) => f.groups.every((g) => groups.includes(g))),
     `every group of the catalog is in exactly one family, and each family names only groups that exist (${groups.length} groups, ${FM.FAMILIES.length} families)`, groups.filter((g) => famsOfGroup(g).length !== 1).join(","));
-  chk(ALL.every((a) => FM.familyOfAchievement(a)) && FM.FAMILIES.length === 11, "every achievement belongs to a family; there are eleven", String(FM.FAMILIES.length));
+  chk(ALL.every((a) => FM.familyOfAchievement(a)) && FM.FAMILIES.length === 12, "every achievement belongs to a family; there are twelve (Duels and races since release 545, in the build with accounts only)", String(FM.FAMILIES.length));
   /* Ladders: each id exists once, in one ladder and one family, with two tiers or more. */
   const byIdAll = new Map(ALL.map((a) => [a.id, a]));
   const seenIds = new Map();
@@ -662,7 +662,7 @@ console.log("\nS. families and ladders (phase 3; plans/achievement-families.md)"
     return w ? WORDS[w] : null;
   };
   /* Named tiers state no count of the same kind (Bronze to Diamond; a best speed after two counts of runs); their order is the order of the list. */
-  const NAMED = new Set(["tiers", "rules", "modes", "boss", "boss-hard", "golf", "collections", "pins", "day-time", "monthly", "beaten", "missed", "game-time", "lessons", "books", "rounds", "ranked", "dictation", "daily", "langs", "layouts", "code-langs", "idioms", "poems", "quotes", "wordlists", "mods", "run-length", "run-end", ...["proverb", "riddle", "numbers", "morse", "blank", "math"].map((m) => `puzzle-${m}`)]);
+  const NAMED = new Set(["live-races", "duels-typed", "tiers", "rules", "modes", "boss", "boss-hard", "golf", "collections", "pins", "day-time", "monthly", "beaten", "missed", "game-time", "lessons", "books", "rounds", "ranked", "dictation", "daily", "langs", "layouts", "code-langs", "idioms", "poems", "quotes", "wordlists", "mods", "run-length", "run-end", ...["proverb", "riddle", "numbers", "morse", "blank", "math"].map((m) => `puzzle-${m}`)]);
   const falls = [];
   let measured = 0, counted = 0;
   for (const l of FM.LADDERS) {
@@ -697,7 +697,7 @@ console.log("\nS. families and ladders (phase 3; plans/achievement-families.md)"
     chk(!r.lost.length && !r.twice.length && r.inFam && r.sums && r.setCounts && r.sets === FM.SETS.length, `${accounts ? "with" : "without"} accounts, ${holdAll ? "a profile holding everything" : "a new profile"}: all ${r.n} achievements shown once, each in its own family (${r.fams} families, ${r.sets} sets, ${r.cards} cards and rows), each set's count its own items'`, JSON.stringify({ lost: r.lost.slice(0, 5), twice: r.twice.slice(0, 5), inFam: r.inFam, sums: r.sums, setCounts: r.setCounts, sets: r.sets }));
   }
   const off = every(false, false), on = every(true, false);
-  chk(on.n > off.n && on.cards >= off.cards && off.fams === 11, `the build with accounts shows its own extra (${on.n} against ${off.n}), the same eleven families`, `${on.n} ${off.n}`);
+  chk(on.n > off.n && on.cards >= off.cards && off.fams === 11 && on.fams === 12, `the build with accounts shows its own extra (${on.n} against ${off.n}), and one family more, Duels and races (release 545): eleven without accounts, twelve with`, `${on.n} ${off.n} ${off.fams} ${on.fams}`);
   /* A ladder's tiers match the catalog's tests. */
   const dayList = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [new Date(Date.UTC(2026, 0, 1 + i * 2)).toISOString().slice(0, 10), { sessions: 1, timeMs: 6e4, chars: 100 }]));
   const prof = {
@@ -828,8 +828,8 @@ if (!B) {
       noteEl: !!document.getElementById("achievements-groups"),
       wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     }));
-    chk(got.fams.length === 11 && got.fams.length === fams.length && got.fams.every((g, i) => g.id === fams[i].id && g.name === fams[i].name && g.count === `${fams[i].earned}/${fams[i].total}` && g.said === `${fams[i].earned} of ${fams[i].total} earned` && g.summary === "SUMMARY" && g.icon),
-      `${tag}: eleven family rows, each a disclosure (details and summary) with its icon and its count as "4/15" (and in words for a screen reader)`, JSON.stringify(got.fams.slice(0, 3)));
+    chk(got.fams.length === (accounts ? 12 : 11) && got.fams.length === fams.length && got.fams.every((g, i) => g.id === fams[i].id && g.name === fams[i].name && g.count === `${fams[i].earned}/${fams[i].total}` && g.said === `${fams[i].earned} of ${fams[i].total} earned` && g.summary === "SUMMARY" && g.icon),
+      `${tag}: ${accounts ? "twelve" : "eleven"} family rows, each a disclosure (details and summary) with its icon and its count as "4/15" (and in words for a screen reader)`, JSON.stringify(got.fams.slice(0, 3)));
     chk(got.fams.every((g) => !g.open), `${tag}: every family is closed until opened`, got.fams.filter((g) => g.open).map((g) => g.id).join());
     chk(new RegExp(`of ${offered(list).length} earned$`).test(got.total.trim()) && got.note === "" && !got.noteEl, `${tag}: the count is the catalog's: ${got.total.trim()}; the Families heading carries no count of families (the eleven rows show it)`);
     chk(fams.reduce((n, f) => n + f.earned, 0) === Number(got.total.match(/\d+/)[0]), `${tag}: the families' earned counts add up to the page's count`, got.total);
@@ -979,9 +979,10 @@ if (!B) {
       goals: [...document.querySelectorAll("#achievements-next .ach-next__row")].map((r) => `${r.querySelector(".ach__name").textContent}|${(r.querySelector(".ach__count > [aria-hidden]") || {}).textContent || ""}`),
       shown: !document.getElementById("achievements-next-section").hidden,
       fams: document.querySelectorAll("#achievements-grid > details.ach-group").length,
+      api: !!document.querySelector('meta[name="gt-api"]'),
       count: (document.getElementById("achievements-count") || {}).textContent.trim(),
     }));
-    chk(nv.shown && nv.next.join() === "first-session,lesson-first,wpm-20" && nv.fams === 11 && /^0 of \d+ earned$/.test(nv.count), "a new visitor: Next up is the three first goals (a first run, a first lesson, 20 wpm), and the eleven families", JSON.stringify(nv));
+    chk(nv.shown && nv.next.join() === "first-session,lesson-first,wpm-20" && nv.fams === (nv.api ? 12 : 11) && /^0 of \d+ earned$/.test(nv.count), "a new visitor: Next up is the three first goals (a first run, a first lesson, 20 wpm), and the eleven families (twelve with accounts, release 545)", JSON.stringify(nv));
     chk(nv.goals[0] === "1 run|0/1" && nv.goals[2] === "20 wpm in a test|0/20" && /\|$/.test(nv.goals[1]), "a new visitor: the goals are written short, with their counts (\"1 run\" 0/1, \"20 wpm in a test\" 0/20)", JSON.stringify(nv.goals));
     chk(errors.length === 0, "a new visitor: no error", errors.join(" | "));
     await ctx.close();

@@ -4,7 +4,7 @@
    catalog (the account service, engine/ribbons.js) loads nothing else.
    achievement-families.js re-exports all of it. */
 
-/* The eleven families, in the order the page shows them, with the
+/* The twelve families (Duels and races, release 545, has achievements only with accounts), in the order the page shows them, with the
    Lucide icon of each (src/assets/img/icons/). A group the list does not
    name is a fault the gate catches. */
 export const FAMILIES = [
@@ -16,6 +16,10 @@ export const FAMILIES = [
   { id: "lessons", name: "Lessons and drills", icon: "graduation-cap", groups: ["Lessons", "Course stages", "Drills", "Practice"] },
   { id: "challenges", name: "Challenges", icon: "swords", groups: ["Challenges"] },
   { id: "library", name: "Library", icon: "book-open", groups: ["Library", "Mastery", "Collections and pins"] },
+  /* Duels and races (release 545; plans/races-more.md, change 10): the
+     live races and duels of the build with accounts. Without accounts the
+     family has no achievements, and the pages leave it out. */
+  { id: "duels", name: "Duels and races", icon: "sword", groups: ["Duels and races"] },
   { id: "games", name: "Games", icon: "gamepad-2", groups: ["Games", "Catch the Word", "Typing Race", "Boss Battle", "Punctuation Storm", "Star Shooter", "Typing Golf", "Skyline Guard", "Ciphers", "Ranked", "Word Stack", "Word Snake"] },
   { id: "exploration", name: "Exploration", icon: "compass", groups: ["Modes", "Variety", "Kinds of typing", "More modes", "Languages and layouts", "Rules and modifiers"] },
   { id: "special", name: "Special", icon: "sparkles", groups: ["Special"] },
