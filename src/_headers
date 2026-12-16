@@ -117,3 +117,10 @@
 
 /*.html
   Cache-Control: public, max-age=300, must-revalidate
+
+# The list the account Worker reads to tell IndexNow which addresses
+# changed (scripts/indexnow-pages.mjs). Read fresh each time, and never
+# listed by a search engine.
+/indexnow/*
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex

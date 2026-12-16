@@ -137,6 +137,11 @@ export interface Env {
   CHALLENGE_DAILY?: string;
   /* Race now presses a day (release 540). */
   RACE_NOW_DAILY?: string;
+  /* IndexNow (src/indexnow.ts): "1" tells IndexNow each hour which of the
+     site's addresses changed; anything else sends nothing. INDEXNOW_DAILY
+     is the most addresses sent in one UTC day (10,000 unless set). */
+  INDEXNOW_ON?: string;
+  INDEXNOW_DAILY?: string;
 }
 
 export const sessionTtlDays = (env: Env) => Number(env.SESSION_TTL_DAYS || "30");

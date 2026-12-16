@@ -1,5 +1,6 @@
 import { assertDevIsLocal, errorResponse, json, preflight, HttpError } from "./http.js";
 import { runSweep } from "./sweep.js";
+import { runIndexNow } from "./indexnow.js";
 import * as auth from "./auth/routes.js";
 import * as email from "./auth/email.js";
 import * as passkey from "./auth/passkey.js";
@@ -683,9 +684,12 @@ export default {
   },
 
   /* Hourly (wrangler.jsonc, "triggers"). Deletes what has outlived its
-     purpose; see src/sweep.ts for what and when. */
+     purpose; see src/sweep.ts for what and when. Then tells IndexNow which
+     of the site's addresses changed (src/indexnow.ts); a failure there is
+     logged and touches nothing else. */
   async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     ctx.waitUntil(runSweep(env));
+    ctx.waitUntil(runIndexNow(env).catch((error) => console.error("indexnow", error)));
   },
 } satisfies ExportedHandler<Env>;
 

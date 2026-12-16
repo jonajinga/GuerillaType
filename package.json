@@ -10,7 +10,7 @@
   "scripts": {
     "start": "eleventy --serve",
     "dev": "eleventy --serve",
-    "build": "eleventy && node scripts/version-js-imports.mjs",
+    "build": "eleventy && node scripts/version-js-imports.mjs && node scripts/indexnow-pages.mjs",
     "clean": "npx rimraf _site",
     "audit": "node scripts/audit-viewports.mjs",
     "polish-books": "node scripts/polish-books.mjs",
@@ -243,6 +243,7 @@
     "og-default": "node scripts/gen-og-default.mjs",
     "og-meta": "node scripts/check-og-meta.mjs",
     "page-meta": "node scripts/check-page-meta.mjs",
+    "indexnow": "node scripts/check-indexnow.mjs",
     "scroll-jolt": "node scripts/check-scroll-jolt.mjs",
     "og-images-gen": "node scripts/gen-og-images.mjs",
     "og-bundle": "node scripts/build-og-browser-bundle.mjs",

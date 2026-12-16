@@ -72,7 +72,12 @@
     // (release 539, src/live/online.ts).
     "CHALLENGE_DAILY": "20",
     // Race now presses a day for one account (release 540, src/live/now.ts).
-    "RACE_NOW_DAILY": "50"
+    "RACE_NOW_DAILY": "50",
+    // IndexNow (src/indexnow.ts): each hour, the addresses the site's
+    // last deploys changed go to IndexNow, at most INDEXNOW_DAILY a UTC
+    // day. "0" sends nothing.
+    "INDEXNOW_ON": "1",
+    "INDEXNOW_DAILY": "10000"
   },
 
   // Hourly retention sweep (src/sweep.ts): expired sessions and sign-in
