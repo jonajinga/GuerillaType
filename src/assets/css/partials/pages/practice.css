@@ -760,3 +760,38 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
    about 17 px at this line height, room for the 14 px picture. */
 .live-watch__text{line-height:3;padding-top:var(--space-3)}
 .live-watch__text .live-watch__cursor > .disc{position:absolute;left:0;bottom:100%;width:14px;height:14px;margin:0 0 1px -6px;font-size:.6rem;line-height:1;pointer-events:none}
+
+/* The live lobby (the owner's request of December 16, 2026): one surface
+   of seat rows with each state in words, one main button the width of the
+   panel, one invite row, the maker's settings as switch rows, and Say and
+   Leave of one width. The same at every size: the panel is 34rem at most,
+   centered, so a computer shows the same column with room around it. */
+.live-seats{gap:0;border-radius:var(--radius);background:var(--bg-1);overflow:hidden}
+.live-seat{border-radius:0;background:none;padding:var(--space-2) var(--space-3);flex-wrap:nowrap}
+.live-seat + .live-seat{border-top:1px solid var(--sep)}
+.live-seat__who{flex:1 1 auto;flex-wrap:nowrap}
+.live-seat__name{overflow-wrap:break-word}
+.live-seat__you{color:var(--fg-2);font-weight:var(--fw-regular)}
+.live-seat__state{flex:none;gap:var(--space-1);font-size:var(--fs-200);color:var(--fg-2)}
+.live-seat__state[data-ready]{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.live-seat__state .icon{width:16px;height:16px}
+.live-seat[data-empty] .live-seat__empty{font-size:var(--fs-200)}
+.live-main{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:var(--space-2);margin-top:var(--space-4)}
+.live-main .btn{width:100%}
+.live-invite{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);margin:var(--space-4) 0 0;padding:var(--space-3);border:1px solid var(--rule-soft);border-radius:var(--radius)}
+.live-invite__what{display:flex;flex-direction:column;flex:1 1 12rem;min-width:0}
+.live-invite__label{font-size:var(--fs-150);color:var(--fg-2)}
+.live-invite__link{font-family:var(--font-mono);font-size:var(--fs-200);color:var(--fg-0);overflow-wrap:break-word}
+.live-invite__btn{flex:none}
+.live-invite__status{flex:1 1 100%;margin:0;font-size:var(--fs-150);color:var(--fg-2)}
+.live-invite__status:empty{display:none}
+.live-settings{margin-top:var(--space-4)}
+.live-settings .glist__title{padding-inline:var(--space-1)}
+.live-switch.glist__row{width:100%;text-align:left;font:inherit;color:inherit;border:0;background:none;gap:var(--space-3);white-space:normal}
+.live-switch .glist__sub{display:block}
+.live-foot{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);margin-top:var(--space-4)}
+.live-foot > *{min-width:0}
+.live-foot .btn,.live-foot .pop-btn,.live-foot .pop-btn > button{width:100%}
+.live-foot .live-say{display:block;width:100%}
+.live-later{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 .3em;margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-2);text-align:center}
+.live-panel .live-later .btn{min-height:var(--tap-target, 44px);padding:0 .1em;font:inherit;color:var(--fg-0);text-decoration:underline;text-underline-offset:2px;background:none;border:0;box-shadow:none}
