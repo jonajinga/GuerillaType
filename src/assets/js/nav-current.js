@@ -45,7 +45,7 @@ const YOU = /^\/(stats|settings|highlights|camps|camp-boss|camp-league|groups|gr
 /* Missions are You's, in Progress (the owner, December 10, 2026;
    plans/menu-overhaul.md, section 15): /you/missions/ is no game. */
 const PLAY = /^\/games\//;
-const COMPETE = /^\/(leaderboards|ranked|rating|most-improved|leagues|weekly-hour|d)\/|^\/you\/rival\/$/;
+const COMPETE = /^\/(leaderboards|ranked|rating|most-improved|leagues|weekly-hour|d|race)\/|^\/you\/rival\/$/;
 const TRAINING = new Set(["letters", "adaptive"]);
 /* A section's page, and since release 436 its Everything page under it
    (You's page is its own; The site's, /menu/site/, is in no section). */
