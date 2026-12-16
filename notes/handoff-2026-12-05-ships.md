@@ -593,3 +593,7 @@ The owner asked what can be done so search engines and AI can crawl the site and
 5. /llms.txt: a short plain map of the site for AI tools.
 6. An audit session: titles and descriptions unique and plain, one h1 per page, internal links, page speed (Core Web Vitals), FAQ structured data on guide articles, the About page as the clear answer to "free typing site".
 7. Outside links: a few honest posts where typists gather, a listing in free-software and typing-practice directories.
+
+## Races and duels kept forever (owner, December 16, 2026)
+
+Race and duel results, recordings and logs are kept forever (until the person deletes their account), not 30 days. Measured: about 850 bytes per racer for a 45-second race; the account database was 2.5 MB. Folded into release 555 (races session). Rematch and Race again keep their own windows.
