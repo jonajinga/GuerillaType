@@ -1,6 +1,8 @@
 ---
 permalink: /.well-known/api-catalog
 eleventyExcludeFromCollections: true
+# No extension, as RFC 9727 names it; _headers gives its Content-Type.
+eleventyAllowMissingExtension: true
 ---
 {#- The API catalog (RFC 9727): a linkset (RFC 9264) that tells an agent
     where this site describes itself. It lists only what is true: the
