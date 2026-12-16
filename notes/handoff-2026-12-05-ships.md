@@ -582,3 +582,14 @@ Main aa73d580c, deploy succeeded. Worker 6cf1d84a, migration 0095_service_days a
 "Don't start fable sessions without my permission." Ask the owner before creating any session on that model; other models need no permission. The races planning session (session_019d7yQwcpedXxXLC9DCZtc9) was started on it before this rule; the owner was asked whether to keep it.
 
 Also December 15: the owner relaxed the rule that strangers cannot find or challenge a person, for races and duels only (Online now, Challenge anyone, Race now with anyone, public race rooms), each on by default with a switch in Settings, Privacy. Add it to CLAUDE.md's standing rules when the plan lands.
+
+## For later: being found by search engines and AI answers (owner, December 16, 2026)
+
+The owner asked what can be done so search engines and AI can crawl the site and people find it more often. Already in place: robots.txt allows every crawler except named AI training crawlers (owner, October 31, plans/app.md 32); sitemap.xml with 4,266 addresses; JSON-LD on every page (WebSite with SearchAction, Organization, SoftwareApplication, WebPage, breadcrumbs, Book); a description and a link-preview card per page; book pages keep the first chapter in the HTML. To do, after the races work:
+1. Check Cloudflare's zone settings (Bot Fight Mode, "Block AI bots", AI Crawl Control) do not block search and answer crawlers (Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot). Read only; ask the owner before changing.
+2. Ask the owner whether the training-crawler block stays (it keeps the site out of training data, not out of AI search answers).
+3. The owner adds the site to Google Search Console and Bing Webmaster Tools (Bing feeds several AI answer engines) and submits the sitemap.
+4. IndexNow ping on deploy, so Bing and others learn of changed pages at once.
+5. /llms.txt: a short plain map of the site for AI tools.
+6. An audit session: titles and descriptions unique and plain, one h1 per page, internal links, page speed (Core Web Vitals), FAQ structured data on guide articles, the About page as the clear answer to "free typing site".
+7. Outside links: a few honest posts where typists gather, a listing in free-software and typing-practice directories.
