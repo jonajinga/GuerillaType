@@ -3,6 +3,7 @@ layout: layouts/article.njk
 pagination:
   data: guideWiki.articles
   size: 1
+  addAllPagesToCollections: true
   alias: article
 permalink: "/guide/{{ article.slug }}/"
 ---

@@ -141,13 +141,20 @@ function opening(part) {
       .replace(/[*_`]/g, "")
       .replace(/\s+/g, " ").trim();
     if (/[{}]/.test(text)) return "";
-    const m = /^(.+?[.?!])(?:\s|$)/.exec(text);
-    return m ? m[1] : "";
+    /* The first sentence, and the second with it when the first alone is
+       too short for a search result (the search audit, December 16, 2026)
+       and both fit. */
+    const sentences = [...text.matchAll(/(.+?[.?!])(?:\s+|$)/g)].map((x) => x[1]);
+    if (!sentences.length) return "";
+    const two = sentences.length > 1 ? `${sentences[0]} ${sentences[1]}` : "";
+    return sentences[0].length < DESCRIPTION_MIN && two && two.length <= DESCRIPTION_MAX ? two : sentences[0];
   }
   return "";
 }
 
-const DESCRIPTION_MIN = 40;
+/* 70 since the search audit of December 16, 2026 (check-page-meta): a
+   shorter description gives a search result too little to show. */
+const DESCRIPTION_MIN = 70;
 const DESCRIPTION_MAX = 155;
 const TITLE_MAX = 45;
 
@@ -186,7 +193,7 @@ for (const t of TOPICS) {
         sections: inner.length,
         ids: [...new Set(ids)],
         heads: inner,
-        description: fits(o) ? o : `${x.title}, in the guide: ${t.line.charAt(0).toLowerCase()}${t.line.slice(1)}`,
+        description: fits(o) ? o : `${x.title}, in the guide to GuerillaType: ${t.line.charAt(0).toLowerCase()}${t.line.slice(1)}`,
         metaTitle: `${x.title} in the guide`.length <= TITLE_MAX ? `${x.title} in the guide` : x.title,
       };
       /* The first heading is the page itself; every other id is a place in it. */

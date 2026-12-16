@@ -5,8 +5,9 @@
 
    What must hold, for the build in _site (or SITE):
    - Every page has a title of 60 characters or fewer, " | GuerillaType"
-     included, and a description of one sentence, 155 characters or fewer.
-   - No two pages share a title.
+     included, and a description of one sentence, 70 to 155 characters
+     (the lower bound since the search audit of December 16, 2026).
+   - No two pages share a title, and no two share a description.
    - Neither is ever cut: no ellipsis.
    - The home page's title is the owner's own.
    - Every line in src/_data/pageMeta.json names a page that is built, so a
@@ -70,6 +71,11 @@ const tooLongT = indexed.filter((p) => !p.title || p.title.length > 60);
 chk(tooLongT.length === 0, `every title is 60 characters or fewer (${indexed.length} pages)`, tooLongT.slice(0, 8).map((p) => `${p.url} (${p.title.length}) ${p.title}`).join("\n       "));
 const tooLongD = indexed.filter((p) => !p.description || p.description.length > 155);
 chk(tooLongD.length === 0, "every description is 155 characters or fewer", tooLongD.slice(0, 8).map((p) => `${p.url} (${p.description.length}) ${p.description}`).join("\n       "));
+// The search audit (December 16, 2026): a description shorter than 70
+// characters gives a search result too little to show, and a search engine
+// writes its own in its place.
+const tooShortD = indexed.filter((p) => p.description && p.description.length < 70);
+chk(tooShortD.length === 0, "every description is 70 characters or more", tooShortD.slice(0, 8).map((p) => `${p.url} (${p.description.length}) ${p.description}`).join("\n       ") + (tooShortD.length > 8 ? `\n       ... and ${tooShortD.length - 8} more` : ""));
 // An ellipsis that is part of a work's own name (Some Do Not…) is shown in the
 // page's heading too; any other is a cut.
 const cut = indexed.filter((p) => /…|\.\.\./.test(p.title + p.description) && !/…|\.\.\./.test(p.heading));
@@ -79,6 +85,11 @@ const byTitle = new Map();
 for (const p of indexed) byTitle.set(p.title, [...(byTitle.get(p.title) || []), p.url]);
 const shared = [...byTitle].filter(([, urls]) => urls.length > 1);
 chk(shared.length === 0, "no two pages share a title", shared.slice(0, 8).map(([t, u]) => `${t}: ${u.join(", ")}`).join("\n       "));
+
+const byDesc = new Map();
+for (const p of indexed) if (p.description) byDesc.set(p.description, [...(byDesc.get(p.description) || []), p.url]);
+const sharedD = [...byDesc].filter(([, urls]) => urls.length > 1);
+chk(sharedD.length === 0, "no two pages share a description", sharedD.slice(0, 8).map(([d, u]) => `${d}: ${u.slice(0, 4).join(", ")}${u.length > 4 ? ` and ${u.length - 4} more` : ""}`).join("\n       ") + (sharedD.length > 8 ? `\n       ... and ${sharedD.length - 8} more` : ""));
 
 const home = pages.find((p) => p.url === "/");
 chk(home?.title === HOME_TITLE, "the home page has the owner's title", home?.title);

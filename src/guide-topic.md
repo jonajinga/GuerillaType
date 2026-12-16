@@ -3,6 +3,7 @@ layout: layouts/article.njk
 pagination:
   data: guideWiki.topics
   size: 1
+  addAllPagesToCollections: true
   alias: topic
 permalink: "/guide/topics/{{ topic.id }}/"
 noToc: true

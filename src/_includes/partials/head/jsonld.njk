@@ -2,14 +2,18 @@
    the current page so Google can crawl them in a single pass.
 
    Always present: WebSite (with SearchAction), Organization,
-                   SoftwareApplication, WebPage.
+                   SoftwareApplication, WebPage (AboutPage on /about/,
+                   ContactPage on /contact/).
    Conditional:    BreadcrumbList on an item page (a book, a quote, a
                    poem, an idiom, a fable, a word list): Home, its
                    collection named as the menu names it, and the page,
                    the same trail as its visible link back
                    (partials/nav/breadcrumbs.njk). Pages the menus list
                    carry none, as they show none.
-                   Book on /library/<slug>/.
+                   Book on /library/<slug>/. Its datePublished is a
+                   year of four digits or none (a year before 1000, or
+                   BC, is not a date schema.org reads), and it gives no
+                   numberOfPages, since a chapter is not a page.
 #}
 {% set canonical = canonicalUrl or (site.url + page.url) %}
 {% set crumbParent = false if (hideBreadcrumbs or crumbs) else navigation.parentOf(page.url) %}
@@ -61,7 +65,7 @@
       "publisher": { "@id": "{{ site.url }}/#organization" }
     },
     {
-      "@type": "WebPage",
+      "@type": "{% if page.url == '/about/' %}AboutPage{% elif page.url == '/contact/' %}ContactPage{% else %}WebPage{% endif %}",
       "@id": "{{ canonical }}#webpage",
       "url": "{{ canonical }}",
       "name": "{{ (title or site.title) | jsonString | safe }}",
@@ -127,10 +131,9 @@
       "url": "{{ canonical }}",
       "inLanguage": "{{ site.language }}",
       "bookFormat": "https://schema.org/EBook",
-      "isAccessibleForFree": true,{% if bm and bm.pubYear %}
-      "datePublished": "{% if bm.pubYear > 0 %}{{ bm.pubYear }}{% else %}{{ -bm.pubYear }} BC{% endif %}",{% endif %}{% if bm and bm.genre %}
+      "isAccessibleForFree": true,{% if bm and bm.pubYear and bm.pubYear >= 1000 %}
+      "datePublished": "{{ bm.pubYear }}",{% endif %}{% if bm and bm.genre %}
       "genre": "{{ bm.genre }}",{% endif %}
-      "numberOfPages": {{ book.chapterCount }},
       "description": "{{ (description or (book.title + ' by ' + book.author)) | jsonString | safe }}",
       "publisher": { "@id": "{{ site.url }}/#organization" },
       "mainEntityOfPage": { "@id": "{{ canonical }}#webpage" }

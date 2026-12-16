@@ -8,7 +8,7 @@ permalink: "/wordlists/{{ list.id }}/"
 layout: layouts/base.njk
 eleventyComputed:
   title: "{{ list.name }} word list"
-  description: "The {{ list.name }} word list: all {{ list.count }} words, to browse or to practice on."
+  description: "The {{ list.name }} word list: all {{ list.count | num }} words, to browse, or to type in a test on GuerillaType, the free typing site."
 ---
 {# The page title block (components/page-title.css): the list's name,
    the information button, one quiet line of its size and kind, and one

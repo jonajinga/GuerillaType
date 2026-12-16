@@ -38,7 +38,7 @@ export default {
       L: L.L,
       rows: L.rows,
       title: `1911 encyclopedia: ${L.L}`,
-      description: `Articles of the 1911 encyclopedia beginning with ${L.L}, to read and type.`,
+      description: `Articles of the 1911 encyclopedia beginning with ${L.L}, a public-domain reference work, to read and type.`,
     })),
   ],
 };

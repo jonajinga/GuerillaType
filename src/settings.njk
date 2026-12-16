@@ -2,12 +2,17 @@
 pagination:
   data: settingsGroups.pages
   size: 1
+  addAllPagesToCollections: true
   alias: entry
 permalink: "{{ entry.href }}"
 layout: layouts/base.njk
 eleventyComputed:
   title: "{% if entry.hub %}Settings{% else %}{{ settingsCopy.title(entry.id) | safe }} settings{% endif %}"
   description: "{% if entry.hub %}Choose how tests look, sound and behave, manage your profiles, and save or restore a copy of your progress.{% else %}{{ entry.description }}{% endif %}"
+  # The head's description (the search audit, December 16, 2026): a group's
+  # own line is too short for a search result, so it is said with the page's
+  # name and the site's; the page itself keeps the short line.
+  metaDescription: "{% if not entry.hub %}{{ settingsCopy.title(entry.id) | safe }} settings on GuerillaType, the free typing site: {{ entry.description.charAt(0).toLowerCase() }}{{ entry.description.slice(1) }}{% endif %}"
 ---
 {#- How these pages are built (release 128, plans/menus.md, answer 3;
     before it, the one page of the quiet redesign, plans/quiet.md, S1,

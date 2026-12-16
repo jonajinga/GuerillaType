@@ -46,6 +46,7 @@ import { authorLinksHtml, workLinkHtml, sourceHref as linkHref } from "./src/ass
 import { register as registerGuideMedia } from "./scripts/lib/guide/shortcodes.mjs";
 import { articleBody as guideArticleBody } from "./scripts/lib/guide/article.mjs";
 import { llmsText } from "./lib/llms.js";
+import { guideStructuredData } from "./scripts/lib/guide/structured.mjs";
 import guideWikiData from "./src/_data/guideWiki.js";
 const themesCss = themesData.themesCss;
 
@@ -903,6 +904,15 @@ export default function (eleventyConfig) {
     const out = this.page && this.page.outputPath;
     if (!out || !String(out).endsWith(".html")) return content;
     return keepUntranslated(content);
+  });
+  /* A guide article that holds questions and their answers, or a task's
+     numbered steps, says so to search engines in FAQPage or HowTo
+     structured data, read from the article itself (scripts/lib/guide/
+     structured.mjs; check-seo holds it to the page's words). */
+  eleventyConfig.addTransform("guide-structured", function (content) {
+    const page = this.page;
+    if (!page || !String(page.outputPath || "").endsWith(".html") || !String(page.inputPath || "").endsWith("guide-article.md")) return content;
+    return guideStructuredData(content, { url: page.url, siteUrl: process.env.SITE_URL || "https://guerillatype.com" });
   });
 
   // Plugins
