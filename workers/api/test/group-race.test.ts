@@ -210,7 +210,7 @@ describe("the notice and the race page", () => {
     expect((await inbox(b)).notices).toEqual([]);
   });
 
-  it("is swept 30 days after it began, with its runs", async () => {
+  it("is kept after 30 days, with its runs (the owner, December 16, 2026)", async () => {
     const a = await signIn(), b = await signIn();
     const g = await groupOf(a, b);
     const race = await (await start(a, g.id)).json<any>();
@@ -219,7 +219,7 @@ describe("the notice and the race page", () => {
     await env.DB.prepare("UPDATE group_races SET created_at = ?, ends_at = ?").bind(old, old).run();
     await runSweep(env);
     for (const t of ["group_races", "group_race_runs"]) {
-      expect((await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${t}`).first<{ n: number }>())?.n).toBe(0);
+      expect((await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${t}`).first<{ n: number }>())?.n).toBe(1);
     }
   });
 });

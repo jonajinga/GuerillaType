@@ -102,7 +102,7 @@ describe("limits", () => {
     expect((await inbox(b)).notices.length).toBe(DAILY_SENDS);
   });
 
-  it("the sweep deletes notices and duels after 30 days, and old send counts", async () => {
+  it("the sweep deletes notices after 30 days and old send counts, and keeps duels", async () => {
     const a = await signIn(), b = await signIn();
     await publicPage(b);
     await tell(a, b);
@@ -114,7 +114,7 @@ describe("limits", () => {
     await env.DB.prepare("INSERT INTO send_budget (user_id, day, n) VALUES (?, '2020-01-01', 3)").bind(a.u.id).run();
     await runSweep(env);
     expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM notices").first<any>()).n).toBe(1);
-    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM duels").first<any>()).n).toBe(0);
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM duels").first<any>()).n).toBe(1);
     expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM send_budget WHERE day = '2020-01-01'").first<any>()).n).toBe(0);
   });
 

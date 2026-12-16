@@ -4,6 +4,9 @@ Written December 10, 2026, from a survey of main at release 394. The owner appro
 
 Release labels here (D1 to D10, L1 to L9) are working names. Each takes the next free number when it is built.
 
+
+> **Kept for good (the owner, December 16, 2026; release 555).** Finished races and duels, their results, recordings and keystroke logs are no longer swept after 30 days: they are kept, so any past race can be watched again, and they go only when the account does. Feature windows, such as Rematch within 30 days, are unchanged. Where a decision below says 30 days, read it as the record of what was decided then.
+
 ## Part A. The duels the site has today
 
 ### A1. What exists
@@ -272,12 +275,12 @@ A small mark tells the two apart wherever it matters: the `radio` icon and the w
 
 ### B4a. Replays (the owner, December 10, 2026: people must be able to watch a race again)
 
-- Every race and every duel can be watched again for as long as its results are kept, 30 days. The finish has **Watch the replay**; so do the race's row in a record (D6), its inbox notice, and its link, which opens on the replay once the race is over.
+- Every race and every duel can be watched again for as long as its results are kept, which since December 16, 2026 is for good (release 555). The finish has **Watch the replay**; so do the race's row in a record (D6), its inbox notice, and its link, which opens on the replay once the race is over.
 - The replay is the watching view of B4 played from the kept keystroke logs, not from the positions sent during the race. So it is exact: every cursor moves, slows, errs and corrects as it did, on one shared clock that starts with each racer's first key, as the result was judged. The place list reorders as the replay runs and ends on the result.
 - Controls, one line under the text: Play or Pause, a bar to move through the race, the time written 0:09 / 0:17, and a pop-up button for speed (0.5x, 1x, 2x). Space plays and pauses; the arrow keys step five seconds. With reduced motion the cursors step. A screen reader hears the place list's changes at most once every 10 seconds, as in a live race, and can read the final list at any time.
 - Nothing new is sent to make it: each racer's log already reaches the service once, to be replayed and checked. The service now keeps the log beside the result (`live_race_runs.log`, and the logs open duels already keep) and serves it to the replay.
 - Who may watch: whoever could have watched the race live. A race that was not open to watch can be replayed only by the people who were in it. A new switch in Settings, under Privacy: **Let others replay my races**, on to begin with; off, the person's cursor is left out of replays others watch, and their row shows the result alone.
-- A guest's log is kept with the race for the same 30 days, under the codename made for that visit and tied to no account. This changes one sentence of B13 and one privacy line; see the open questions.
+- A guest's log is kept with the race for as long as the race (for good since release 555), under the codename made for that visit and tied to no account. This changes one sentence of B13 and one privacy line; see the open questions.
 - A run the replay check refused is not played.
 - Sharing: the replay's link is the race's own link. The share sheet's Make a video already draws a run as a video; a race's replay could use it later, and that is not planned here.
 - It ships in two parts: the replay of a recorded duel with D4, since both logs are already there, and the replay of a live race with L5.
@@ -349,7 +352,7 @@ Because of the second rule, the other person's cursor is drawn on the viewer's o
 | Races one account may type in a day | 100 |
 | Rooms a signed-out browser may join in a day | 10 |
 | A room's own storage | cleared 10 minutes after the race ends |
-| Results in D1 | 30 days, as a duel's |
+| Results in D1 | Kept, as a duel's (release 555; 30 days until then) |
 
 The daily counts are vars in `wrangler.jsonc`, moved without a release, as the guide's and the chat's are.
 
@@ -428,7 +431,7 @@ The replay runs in the Worker, where a duel's already runs, and not in the room,
 
 D1, each with the next free number:
 
-- `live_races (code, kind, board, seed, maker_id, started_at, ended_at)` and `live_race_runs (code, user_id, place, wpm, acc, ms, log)`, swept after 30 days with the duels.
+- `live_races (code, kind, board, seed, maker_id, started_at, ended_at)` and `live_race_runs (code, user_id, place, wpm, acc, ms, log)`, kept with the duels (release 555; swept after 30 days until then).
 - Four rows for the switches in the existing `opt_outs` table: `live_presence`, `live_watch`, `live_replay` and `duel_live`. No row means on.
 - A day's counts in the table the other daily limits use.
 
@@ -471,10 +474,10 @@ When a day's allowance is spent, Cloudflare refuses the objects until midnight U
 Each inside the accounts build's condition, and each pinned by the privacy page's gate in the same commit.
 
 - "In a live race, your place in the text is sent about twice a second to the others in the race and to anyone watching, with your codename and picture. The letters you type are not sent while you race. When you finish, your keystroke log is sent once and replayed, as a duel's is."
-- "A race's room forgets who was in it ten minutes after the race ends. The results are kept for 30 days."
+- "A race's room forgets who was in it ten minutes after the race ends. The results are kept." (Release 555; it said 30 days until then.)
 - "Anyone with a race's link can watch it. To stop that for your races, turn off Open to watch in the race's lobby, or Let others watch my races in Settings, under Privacy."
-- "Signed out, you can join a live race from a link. The site makes a codename for that visit. Your run is kept under that codename for 30 days, so the race can be watched again, and is tied to no account."
-- "A race can be watched again for 30 days by anyone who could have watched it. The replay plays each racer's keystrokes as they were typed, mistakes included. To keep yours out of replays others watch, turn off Let others replay my races in Settings, under Privacy."
+- "Signed out, you can join a live race from a link. The site makes a codename for that visit. Your run is kept under that codename, so the race can be watched again, and is tied to no account."
+- "A race can be watched again at any time (release 555) by anyone who could have watched it. The replay plays each racer's keystrokes as they were typed, mistakes included. To keep yours out of replays others watch, turn off Let others replay my races in Settings, under Privacy."
 - With L6: "Your friends can see when you are on the site, so they can ask you to race. To stop that, turn off Show when I am here in Settings, under Privacy."
 
 ### B17. Both builds

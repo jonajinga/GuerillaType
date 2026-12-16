@@ -407,7 +407,6 @@ describe("Groups, closing and the sweep", () => {
     for (const t of ["brackets", "relays"]) {
       expect((await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${t}`).first<{ n: number }>())?.n).toBe(1);
     }
-    expect((await inbox(b)).notices).toEqual([]);
 
     await startB(a, g.id);
     await startR(a, g.id);

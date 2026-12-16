@@ -320,7 +320,10 @@ describe("559: a Race now's replay plays its recordings", () => {
 
 describe("542: the daily race", () => {
   beforeEach(async () => { await env.DB.prepare("DELETE FROM race_daily").run().catch(() => {}); await env.DB.prepare("DELETE FROM race_now").run().catch(() => {}); });
-  const H = (h: number, m = 0, day = 16) => Date.UTC(2026, 11, day, h, m);
+  const H = (h: number, m = 0, day = 16, year = 2026) => Date.UTC(year, 11, day, h, m);
+  /* The room reads the real clock, so a lobby test runs tomorrow by that
+     clock: on December 16, 2026 itself it failed after 17:00 UTC. */
+  const F = (h: number, m = 0) => { const d = new Date(realNow() + 86_400_000); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), h, m); };
 
   it("is at 17:00 UTC, today's until 30 minutes past, then tomorrow's; soon, open 10 minutes before, then started", () => {
     expect(slotOf(H(9))).toEqual({ day: "2026-12-16", at: H(17) });
@@ -331,19 +334,19 @@ describe("542: the daily race", () => {
 
   it("makes one room while its lobby is open, on the day's text, and seats anyone who comes", async () => {
     const a = await signIn(), b = await signIn();
-    t = H(16, 40);
+    t = F(16, 40);
     const soon = await call("GET", "/live/daily", { h: a.h });
     expect([soon.body.state, soon.body.code]).toEqual(["soon", null]);
-    t = H(16, 55);
+    t = F(16, 55);
     const open = await call("GET", "/live/daily", { h: a.h });
     expect(open.body.state).toBe("open");
     expect(typeof open.body.code).toBe("string");
     expect((await call("GET", "/live/daily", { h: b.h })).body.code).toBe(open.body.code);
     expect((await call("GET", "/live/daily")).body.code).toBe(open.body.code);
     const facts = (await call("GET", `/live/race/${open.body.code}`)).body;
-    expect([facts.cap, facts.kind, facts.startsAt]).toEqual([DAILY_SEATS, "group", H(17)]);
+    expect([facts.cap, facts.kind, facts.startsAt]).toEqual([DAILY_SEATS, "group", F(17)]);
     const A = (await seated(open.body.code, a)).s;
-    t = H(17);
+    t = F(17);
     expect(await runDurableObjectAlarm(room(open.body.code))).toBe(true);
     const start = await A.next("start");
     expect(start.board).toBe("daily");
@@ -975,7 +978,7 @@ describe("limits (B11)", () => {
     expect((await call("GET", `/live/race/${x.code}`)).body).toMatchObject({ open: false, seats: 0 });
   });
 
-  it("sweeps results after 30 days, and their runs with them", async () => {
+  it("keeps results after 30 days, and their runs with them (the owner, December 16, 2026)", async () => {
     const x = await startDuel();
     const ra = runOf(x.text, x.board, 3);
     tick(ra.ms);
@@ -985,8 +988,8 @@ describe("limits (B11)", () => {
     const { sweepLive } = await import("../src/live/routes.js");
     expect(await sweepLive(env as any)).toBe(0);
     await env.DB.prepare("UPDATE live_races SET started_at = ?").bind(new Date(realNow() - 31 * 86_400_000).toISOString()).run();
-    expect(await sweepLive(env as any)).toBeGreaterThan(0);
-    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM live_race_runs").first<any>()).n).toBe(0);
+    expect(await sweepLive(env as any)).toBe(0);
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM live_race_runs").first<any>()).n).toBeGreaterThan(0);
   });
 });
 
@@ -1945,15 +1948,14 @@ describe("L5, second half: replays (B4a)", () => {
     expect((await fetchReplay(code, undefined, `?g=${minted.token}`)).body.racers.find((q: any) => q.guest).you).toBe(true);
   });
 
-  it("serves nothing once the sweep has run, and nothing older than 30 days before it", async () => {
+  it("serves a race of any age, before and after the sweep (the owner, December 16, 2026)", async () => {
     const x = await replayed();
     expect((await fetchReplay(x.code)).status).toBe(200);
-    await env.DB.prepare("UPDATE live_races SET started_at = ?").bind(new Date(realNow() - 31 * 86_400_000).toISOString()).run();
-    expect((await fetchReplay(x.code)).status).toBe(404);
+    await env.DB.prepare("UPDATE live_races SET started_at = ?").bind(new Date(realNow() - 400 * 86_400_000).toISOString()).run();
+    expect((await fetchReplay(x.code)).status).toBe(200);
     const { sweepLive } = await import("../src/live/routes.js");
-    expect(await sweepLive(env as any)).toBeGreaterThan(0);
-    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM live_race_runs").first<any>()).n).toBe(0);
-    expect((await fetchReplay(x.code)).status).toBe(404);
+    expect(await sweepLive(env as any)).toBe(0);
+    expect((await fetchReplay(x.code)).status).toBe(200);
   });
 
   /* Release 546 (plans/races-more.md, change 6): Race this and Races to watch. */

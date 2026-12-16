@@ -6,6 +6,9 @@ This plan extends plans/duels-and-live-races.md, which records what shipped (rel
 
 Release labels here (R1 to R12) are working names. Each takes the next free number when it is built. Nothing is built until the owner says so.
 
+
+> **Kept for good (the owner, December 16, 2026; release 555).** Finished races and duels, their results, recordings and keystroke logs are no longer swept after 30 days: they are kept, so any past race can be watched again, and they go only when the account does. Feature windows, such as Rematch within 30 days, are unchanged. Where a decision below says 30 days, read it as the record of what was decided then.
+
 ## The rules this plan keeps
 
 - Every race and duel feature exists only in the build with accounts. The build without them has no Race page, no menu row, no switch, no guide article and no sentence about any of it. Every sentence sits inside `{% if site.accounts.enabled %}`, and every page is built only when accounts are on, as `/d/` is.
@@ -31,7 +34,7 @@ A live race needs two people at the same moment, and the site gives no way to kn
 
 ### 1.2 What the service already holds that this plan can use
 
-- **Kept keystroke logs.** Open duels keep the maker's log for 7 days and each challenger's; live races keep every counted racer's log for 30 days (`live_race_runs.log`); today's Daily keeps its ranked runs' logs as proofs. Every one of these can play back as a cursor, exactly, through `share/replay.js`. This is what lets one real person race at once: the other seats are real runs, replayed.
+- **Kept keystroke logs.** Open duels keep the maker's log for 7 days and each challenger's; live races keep every counted racer's log (`live_race_runs.log`; for good since release 555, 30 days until then); today's Daily keeps its ranked runs' logs as proofs. Every one of these can play back as a cursor, exactly, through `share/replay.js`. This is what lets one real person race at once: the other seats are real runs, replayed.
 - **The room.** `RaceRoom` (release 478) seats two to eight, counts down, passes positions, and takes results from the replay. Watching (482), replays (483) and the race video (484) are built.
 - **A request every signed-in page already makes.** `social/notice-dot.js` asks the service for the inbox count at most once every two minutes per tab. Presence can ride on it at no new request.
 - **The switches.** Let others watch my races, Let others replay my races, Show my codename on others' result cards, Rematches from people I dueled, Let others duel my daily run, and the rest, in `opt_outs`, read by the service.
@@ -192,7 +195,7 @@ Races today cost almost nothing because almost none happen. Every change below i
 
 **Switches.** None new.
 
-**Privacy page.** "Anyone who could watch a race you were in can race it again later, against your recorded keystrokes, for 30 days, and you hear how they did. Let others replay my races, off, keeps your keystrokes out of it."
+**Privacy page.** "Anyone who could watch a race you were in can race it again later, against your recorded keystrokes, at any time (release 555), and you hear how they did. Let others replay my races, off, keeps your keystrokes out of it."
 
 **Files.** `live/replay-view.js` (Race this), `pages/live-run.js` (a run against ghosts from logs), `workers/api/src/live/past.ts` (`POST /live/past/<code>/run`, the gathered notice), `pages/race-page.js` (Races to watch, from `GET /live/recent`).
 

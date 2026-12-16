@@ -101,22 +101,20 @@ describe("a standing duel (D10, migration 0093)", () => {
     expect((await call("POST", "/duels/standing", { h: a.h, body: { list: DUEL_LIST, words: nums(12), log: "!" } })).body.error).toBe("bad_words");
   });
 
-  it("does not count toward the open duels a person may hold, and is not in the public list", async () => {
+  it("is listed apart from open duels, which have no limit (release 555), and is not in the public list", async () => {
     const a = await signIn() as W, b = await signIn() as W;
     for (const n of [10, 25, 50, 100]) await stand(a, nums(n));
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 4; i++) {
       const w = nums(25, 20 + i);
       const r = await call("POST", "/duels/open", { h: a.h, body: { list: DUEL_LIST, words: w, log: logOf(w, 150, i + 1) } });
       expect(r.status).toBe(200);
     }
-    const w = nums(25, 40);
-    expect((await call("POST", "/duels/open", { h: a.h, body: { list: DUEL_LIST, words: w, log: logOf(w, 150, 9) } })).body.error).toBe("too_many");
     const seen = (await call("GET", "/duels/open", { h: b.h })).body;
-    expect(seen.duels).toHaveLength(3);
+    expect(seen.duels).toHaveLength(4);
     const own = (await call("GET", "/duels/open", { h: a.h })).body;
-    expect(own.mine).toHaveLength(3);
+    expect(own.mine).toHaveLength(4);
     expect(own.standing.map((x: any) => x.words)).toEqual([10, 25, 50, 100]);
-    expect((await call("GET", "/duels/open")).body.duels).toHaveLength(3);
+    expect((await call("GET", "/duels/open")).body.duels).toHaveLength(4);
   });
 
   it("shows on a person's page with takers and beaten counted, apart from their limit of three", async () => {
