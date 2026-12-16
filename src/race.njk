@@ -34,14 +34,17 @@
     lede: "Type the same text as other people, at the same time, and watch each cursor move.",
     more: [
       "Your speed counts from your own first key, and every run is checked by replaying its keystrokes, as a duel's is.",
+      "Race now races people near your speed, whoever is on the site. It waits up to 10 seconds for them. A seat nobody takes is a recording: a real run on the same text by someone near your speed, played back and marked Recording.",
       "Make a race opens the Duel sheet with Live on. Choose Anyone with the link, or friends, and the lobby opens with the link to share.",
       "Have a code? Enter the code or the link you were sent, signed in or not, and press Join."
     ],
     info: { label: "How races work", guide: "live-duels" }
   }) }}
   <div class="invite-page__actions" id="race-actions" hidden>
-    <button type="button" class="btn btn--primary" id="race-make">Make a race</button>
+    <button type="button" class="btn btn--primary" id="race-now">Race now</button>
+    <button type="button" class="btn" id="race-make">Make a race</button>
   </div>
+  <p class="glist__footnote" id="race-now-status" role="status"></p>
   <p class="glist__footnote race-quiet" id="race-quiet" hidden><span id="race-quiet-text"></span> <a id="race-watch" href="/practice/" hidden>Watch</a></p>
   <form class="glist race-code" id="race-code-form" novalidate>
     <div class="glist__group">

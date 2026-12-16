@@ -86,6 +86,8 @@ const SERVER = {
        way, the text's seed and the start time on the room's clock, so a
        person who arrives late can draw it (the start message, again). */
     "watch?": isBool, "seed?": (v) => isInt(v, 0, 4294967295), "at?": (v) => typeof v === "number" && Number.isFinite(v),
+    /* Race now (release 540): when the room starts by itself, on its clock. */
+    "startsAt?": (v) => typeof v === "number" && Number.isFinite(v),
   },
   sync: { c: (v) => typeof v === "number" && Number.isFinite(v), s: (v) => typeof v === "number" && Number.isFinite(v) },
   seat: { n: (v) => isInt(v, 0, MAX_SEAT), "join?": seatRow, "ready?": isBool, "here?": isBool, "away?": isBool, "left?": (v) => v === true, "maker?": (v) => v === true },

@@ -53,6 +53,10 @@ type Race = {
      which keeps the switch from being turned on in this room. A room made
      before L5 has neither, and reads as open. */
   watch?: boolean; lock?: boolean;
+  /* Race now (release 540, now.ts): the text is fixed when the room is
+     made, so the recordings are on it, and the room starts by itself at
+     `startsAt` with every seat that is here. */
+  fixed?: number; startsAt?: number;
 };
 const canWatch = (r: Race) => r.watch !== false;
 type Seat = {
@@ -61,7 +65,7 @@ type Seat = {
   first_at: number | null; last_at: number | null; gone_at: number | null; wpm: number | null; acc: number | null; ms: number | null;
 };
 export type SeatView = { n: number; handle: string; pic: string | null; rank: number | null; guest: boolean; ready: boolean; here: boolean; away: boolean };
-export type Joined = { code: string; kind: "duel" | "group"; cap: number; board: string; maker: string; watch?: boolean };
+export type Joined = { code: string; kind: "duel" | "group"; cap: number; board: string; maker: string; watch?: boolean; now?: { seed: number; startsAt: number } };
 
 const send = (ws: WebSocket, data: unknown) => { try { ws.send(JSON.stringify(data)); } catch { /* gone */ } };
 const DONE_STATES = ["counted", "not counted", "did not finish"];
@@ -168,6 +172,7 @@ export class RaceRoom extends DurableObject<Env> {
       t: "room", kind: r.kind, state: this.phase(r), board: r.board, watching: this.watching(), watch: canWatch(r),
       ...(under ? { seed: r.seed, at: r.at } : {}),
       ...(maker !== undefined ? { maker } : {}),
+      ...(typeof r.startsAt === "number" && r.state === "lobby" && r.round === 0 ? { startsAt: r.startsAt } : {}),
       you: att.role === "seat" ? { n: att.n, token: await this.tokenFor(r, att.key) } : null,
       seats,
     };
@@ -231,19 +236,21 @@ export class RaceRoom extends DurableObject<Env> {
       code: init.code, kind: init.kind, cap, board: init.board, maker: init.maker, state: "lobby",
       seed: 0, at: 0, clock: 0, chars: 0, round: 0, raceId: "", madeAt: now, endedAt: 0,
       watch: init.watch !== false, lock: init.watch === false,
+      ...(init.now ? { fixed: init.now.seed, startsAt: init.now.startsAt } : {}),
     });
-    await this.ctx.storage.setAlarm(now + LOBBY_ALONE_MS);
+    await this.ctx.storage.setAlarm(init.now ? init.now.startsAt : now + LOBBY_ALONE_MS);
     return { ok: true, made: true };
   }
 
   /* The public facts for the page (GET /live/race/<code>). */
-  async facts(): Promise<{ open: boolean; kind: string | null; state: string | null; seats: number; cap: number; here: number; watching: number; watch: boolean }> {
+  async facts(): Promise<{ open: boolean; kind: string | null; state: string | null; seats: number; cap: number; here: number; watching: number; watch: boolean; startsAt?: number }> {
     const r = this.race();
     if (!r || r.state === "finished") return { open: false, kind: r?.kind ?? null, state: r ? this.phase(r) : null, seats: 0, cap: r?.cap ?? 0, here: 0, watching: r ? this.watching() : 0, watch: r ? canWatch(r) : false };
     const seats = this.seats();
     return {
       open: this.phase(r) === "lobby", kind: r.kind, state: this.phase(r), seats: seats.length, cap: r.cap,
       here: seats.filter((s) => this.isHere(s.n)).length, watching: this.watching(), watch: canWatch(r),
+      ...(typeof r.startsAt === "number" && r.round === 0 ? { startsAt: r.startsAt } : {}),
     };
   }
 
@@ -594,7 +601,7 @@ export class RaceRoom extends DurableObject<Env> {
      start is a time on the room's clock, not an arrival (B5). */
   private async startCountdown(racers: number[]) {
     const r = this.race()!;
-    const seed = crypto.getRandomValues(new Uint32Array(1))[0]!;
+    const seed = typeof r.fixed === "number" ? r.fixed : crypto.getRandomValues(new Uint32Array(1))[0]!;
     const chars = rankedText(r.board, seed).length;
     const clock = raceClockMs(chars);
     const at = this.now() + COUNTDOWN_MS;
@@ -763,6 +770,16 @@ export class RaceRoom extends DurableObject<Env> {
     const r = this.race();
     if (!r) { await this.ctx.storage.deleteAll(); this.makeTables(); return; }
     const closeAll = (code: string) => this.closeRoom(code);
+    if (r.state === "lobby" && typeof r.startsAt === "number" && r.round === 0 && this.now() >= r.startsAt - 50) {
+      /* Race now (release 540): the wait is over, and everyone here races,
+         ready or not; the recordings fill the rest. Nobody here, and the
+         room closes. */
+      const here = this.seats().filter((s) => this.isHere(s.n)).map((s) => s.n).sort((a, b) => a - b);
+      if (!here.length) { await closeAll("lobby_timeout"); return; }
+      for (const n of here) this.run(`UPDATE seat SET ready = 1 WHERE n = ?`, n);
+      await this.startCountdown(here);
+      return;
+    }
     if (r.state === "lobby") {
       /* A lobby with one person in it closes after 15 minutes. With two
          people still here it waits another 15. */

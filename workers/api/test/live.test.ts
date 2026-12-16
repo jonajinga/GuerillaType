@@ -19,6 +19,9 @@ import { clearAll, signIn, ORIGIN, API, typeRun, pack } from "./social-helpers.j
 import { rankedText } from "../../../src/assets/js/engine/ranked.js";
 import { CLIENT_TYPES, SERVER_TYPES, isClientMessage, isServerMessage, parseClient } from "../../../src/assets/js/live/messages.js";
 import { PHRASES } from "../../../src/assets/js/social/phrases.js";
+import { chooseText, SEATS as NOW_SEATS, WAIT_MS as NOW_WAIT } from "../src/live/now.js";
+import { putEntry } from "./social-helpers.js";
+import { encodeLog } from "../../../src/assets/js/share/codec.js";
 import { COUNTDOWN_MS, LOBBY_ALONE_MS, MAX_FRAME_BYTES, RECONNECT_GRACE_MS, RUN_GRACE_MS, raceClockMs } from "../src/live/limits.js";
 
 let ipSeq = 0;
@@ -131,6 +134,69 @@ describe("539: online now", () => {
     expect((await call("GET", "/live/challenge-switch", { h: c.h })).body).toEqual({ on: false });
     await seen(c);
     expect((await list(a)).people.find((x: any) => x.handle === c.u.handle)).toMatchObject({ race: false });
+  });
+});
+
+/* Release 540 (plans/races-more.md, change 3): Race now. */
+describe("540: race now", () => {
+  const cand = (handle: string, wpm: number, board = "words-25", seed = 1) => ({ user_id: "id-" + handle, handle, board, seed, wpm, acc: 97, ms: 15000, proof_key: "k-" + handle });
+  beforeEach(async () => { await env.DB.prepare("DELETE FROM race_now").run().catch(() => {}); await env.DB.prepare("DELETE FROM lb_entries").run().catch(() => {}); });
+
+  it("chooses the text with the most runs near the speed, skips a text already typed, and takes the nearest three, one a person", () => {
+    const cands = [cand("a", 60, "words-25", 1), cand("b", 62, "words-25", 1), cand("c", 90, "words-25", 1), cand("d", 61, "words-50", 2), cand("e", 59, "words-25", 1), cand("f", 58, "words-25", 1)];
+    const r = chooseText(cands, [], 60)!;
+    expect([r.board, r.seed]).toEqual(["words-25", 1]);
+    expect(r.recs.map((x) => x.handle)).toEqual(["a", "e", "b"]);
+    const skipped = chooseText(cands, ["words-25:1"], 60)!;
+    expect([skipped.board, skipped.seed, skipped.recs.map((x) => x.handle)]).toEqual(["words-50", 2, ["d"]]);
+    expect(chooseText([], [], 60)).toBeNull();
+  });
+
+  it("makes a room on a kept run's text, seats a second person near the speed in it, serves the recordings, and starts by itself", async () => {
+    const owner = await signIn(), a = await signIn(), b = await signIn();
+    const text = rankedText("words-25", 1);
+    const key = `u/${owner.u.id}/lb/words-25/x.bin`;
+    await env.SYNC.put(key, encodeLog(typeRun(text, "words-25", { seed: 3 }), { quantum: 1 }));
+    await putEntry(owner.u.id, "words-25", "2026-W51", 61, new Date(Date.now()).toISOString(), key);
+    const made = await call("POST", "/live/now", { h: a.h, body: { wpm: 60 } });
+    expect(made.status).toBe(200);
+    expect(made.body.joined).toBe(false);
+    const code = made.body.code as string;
+    const recs = await call("GET", `/live/now/${code}`, { h: a.h });
+    expect([recs.body.board, recs.body.seed]).toEqual(["words-25", 1]);
+    expect(recs.body.recs).toHaveLength(1);
+    expect(recs.body.recs[0]).toMatchObject({ handle: owner.u.handle, wpm: 61 });
+    expect(typeof recs.body.recs[0].log).toBe("string");
+    const A = (await seated(code, a)).s;
+    const joined = await call("POST", "/live/now", { h: b.h, body: { wpm: 64 } });
+    expect([joined.body.code, joined.body.joined]).toEqual([code, true]);
+    const B = (await seated(code, b)).s;
+    const facts = (await call("GET", `/live/race/${code}`)).body;
+    expect([facts.cap, facts.seats, facts.kind]).toEqual([NOW_SEATS, 2, "group"]);
+    t += NOW_WAIT;
+    expect(await runDurableObjectAlarm(room(code))).toBe(true);
+    const start = await A.next("start");
+    expect([start.board, start.seed]).toEqual(["words-25", 1]);
+    expect((await B.next("start")).seed).toBe(1);
+    /* After the start, the next press makes a new race. */
+    const later = await call("POST", "/live/now", { h: b.h, body: { wpm: 64 } });
+    expect(later.body.code).not.toBe(code);
+  });
+
+  it("leaves out a recording whose owner blocked the viewer or turned off the boards, and closes a room nobody came to", async () => {
+    const owner = await signIn(), a = await signIn();
+    const key = `u/${owner.u.id}/lb/words-25/y.bin`;
+    await env.SYNC.put(key, encodeLog(typeRun(rankedText("words-25", 1), "words-25", { seed: 4 }), { quantum: 1 }));
+    await putEntry(owner.u.id, "words-25", "2026-W51", 50, new Date(Date.now()).toISOString(), key);
+    const code = (await call("POST", "/live/now", { h: a.h, body: { wpm: 50 } })).body.code as string;
+    expect((await call("GET", `/live/now/${code}`, { h: a.h })).body.recs).toHaveLength(1);
+    await call("POST", `/blocks/${a.u.handle}`, { h: owner.h });
+    expect((await call("GET", `/live/now/${code}`, { h: a.h })).body.recs).toHaveLength(0);
+    expect((await call("GET", "/live/now/NOPE-NOPE", { h: a.h })).status).toBe(404);
+    expect((await call("POST", "/live/now", { body: {} })).status).toBe(401);
+    t += NOW_WAIT;
+    await runDurableObjectAlarm(room(code));
+    expect((await call("GET", `/live/race/${code}`)).body.open).toBe(false);
   });
 });
 

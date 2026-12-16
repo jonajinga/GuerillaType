@@ -17,6 +17,11 @@ export const getLiveToday = () => apiFetch("/live/today", { quiet: true, anonymo
 /* Online now (release 539): GET /live/online -> { on, more, people:
    [{ handle, pic, rankNo, wpm, friend, race }] }, and its two switches,
    Show me as online and Let anyone challenge me. */
+/* Race now (release 540): POST /live/now { wpm? } -> { code, joined, startsAt },
+   and GET /live/now/<code> -> { board, seed, startsAt, recs }. `wpm` is this
+   browser's own average, used only to match when the service has none. */
+export const raceNow = (wpm) => apiFetch("/live/now", { method: "POST", body: JSON.stringify(Number.isFinite(Number(wpm)) && Number(wpm) > 0 ? { wpm: Math.round(Number(wpm)) } : {}) });
+export const getRaceNow = (code) => apiFetch(`/live/now/${enc(code)}`, { quiet: true });
 export const getOnline = () => apiFetch("/live/online", { quiet: true });
 export const getOnlineSwitch = () => apiFetch("/live/online-switch", { quiet: true });
 export const setOnlineSwitch = (on) => apiFetch("/live/online-switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });

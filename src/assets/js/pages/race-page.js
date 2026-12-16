@@ -1,6 +1,8 @@
 /* The Race page, /race/ (release 537; plans/races-more.md, change 1;
    src/race.njk).
 
+   - Race now, signed in (release 540): POST /live/now, then the lobby of
+     the race it found or made, which starts by itself within 10 seconds.
    - Make a race, signed in: the Duel sheet with Live on, for a 25-word
      text (social/duel-sheet.js). A service with live races off answers
      the sheet as it always does: the duel is recorded.
@@ -84,6 +86,23 @@ async function setUpOnline() {
 function setUpMake() {
   if (!signedInHandle()) { $("race-signin").hidden = false; return; }
   $("race-actions").hidden = false;
+  $("race-now").addEventListener("click", async () => {
+    const b = $("race-now");
+    const status = $("race-now-status");
+    b.disabled = true;
+    status.textContent = "Finding a race…";
+    try {
+      const lv = await import("../net/live-api.js");
+      let wpm;
+      try { const m = await import("../social/my-average.js"); wpm = m.browserAverage ? m.browserAverage() : undefined; } catch { wpm = undefined; }
+      const r = await lv.raceNow(wpm);
+      location.assign(`/practice/?live=${encodeURIComponent(r.code)}`);
+    } catch (e) {
+      b.disabled = false;
+      const lv = await import("../net/live-api.js").catch(() => null);
+      status.textContent = lv ? lv.liveErrorText(e) : "That did not work. Try again.";
+    }
+  });
   $("race-make").addEventListener("click", async () => {
     const { openDuelSheet } = await import("../social/duel-sheet.js");
     openDuelSheet({ words: 25, live: true });

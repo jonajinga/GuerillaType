@@ -738,3 +738,7 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .tags-dialog__input{flex:1 1 9rem;min-width:0;font:inherit;padding:.35rem .5rem;border:1px solid var(--border,var(--bg-2));border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0)}
 /* A tag is shown in its own words, never recapitalized (Options, Tags). */
 .mode-bar__panel #tt-tags-word{text-transform:none;overflow-wrap:anywhere;white-space:normal;text-align:right}
+/* A recording in Race now (release 540; pages/live-run.js): the history
+   icon and the word, after the codename, in the seats and the place lists. */
+.live-rec{display:inline-flex;align-items:center;gap:.25em;margin-inline-start:.4em;font-size:var(--fs-200,.875rem);color:var(--fg-2);font-weight:var(--fw-regular,400);white-space:nowrap}
+.live-rec svg{width:1em;height:1em;flex:none}

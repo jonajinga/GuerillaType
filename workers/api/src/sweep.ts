@@ -7,6 +7,7 @@ import { sweepCampWeeks, weekTimeCutoff } from "./social/groups.js";
 import { sweepMessages } from "./messages/routes.js";
 import { sweepChat } from "./chat/routes.js";
 import { sweepLive } from "./live/routes.js";
+import { sweepRaceNow } from "./live/now.js";
 import { sweepMisses, sweepTicker } from "./totals/routes.js";
 import { buildProfileTotals } from "./totals/people.js";
 import { pairRivals, sweepRivals } from "./social/rival.js";
@@ -274,6 +275,7 @@ export async function runSweep(env: Env): Promise<void> {
   /* Live races (plans/duels-and-live-races.md, B14): a race's results
      and kept logs 30 days after it began. */
   await sweepLive(env);
+  await sweepRaceNow(env);
   /* Words everyone misses (release 53): a day's misses after 15 days,
      once no drill can be built from them. */
   await sweepMisses(env);
