@@ -160,6 +160,10 @@ const link = (id, href, text, cls = "btn") => { const a = el("a", cls, text); if
 
 export function createLiveRun({ id, stage, hintEl } = {}) {
   const code = normalizeInvite(id) || "";
+  /* Everyone in a live race types under the same rules (lb/boards.js
+     RANKED_ENGINE), so its page has no Options, no pins, no restart and
+     no keys that restart or end a test (the owner, December 16, 2026). */
+  document.body.classList.add("is-live-room");
   const P = "tt-lr";
   /* Everything the run knows. */
   const S = {
