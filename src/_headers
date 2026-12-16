@@ -124,3 +124,15 @@
 /indexnow/*
   Cache-Control: no-cache
   X-Robots-Tag: noindex
+
+# Agent discovery (RFC 8288 Link headers; RFC 9727, section 3): the home
+# page names the API catalog, the guide as the site's documentation, and
+# /llms.txt as its description. Registered relation types only.
+/
+  Link: </.well-known/api-catalog>; rel="api-catalog"
+  Link: </guide/>; rel="service-doc"
+  Link: </llms.txt>; rel="describedby"; type="text/plain"
+
+# The API catalog itself (src/api-catalog.njk), a linkset.
+/.well-known/api-catalog
+  Content-Type: application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"
