@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 558: Every page can be found (2026-12-16)
+
+- The search audit. Eleventy added only the first page of a paginated template to its collections, so 239 guide articles, 10 guide topics, the comparison pages, 26 encyclopedia letters and 9 Settings pages were missing from the sitemap; addAllPagesToCollections fixes it. At the owner's word ("I want all pages indexed and on sitemap"), 46 templates lose noindex; check-seo allows it only on the 404 pages, /desk/, the old addresses that forward, and the private-code shells /p/, /r/, /s/ and /f/. /race/ and /teams/ join the sitemap with accounts.
+- Public profiles drop noindex when found (the owner: "We can go away from this rule if it helps the site be found by others"); the privacy page says so.
+- The comparison pages are in the sitemap; public-clean allows a site's name in sitemap.xml and indexnow/pages.json only inside a /compare/<slug>/ address (CLAUDE.md, plans/compare.md).
+- Descriptions are 70 to 155 characters and unique (564 were short); FAQPage on the guide's questions and HowTo on 19 step lists, read from the built article; AboutPage and ContactPage; Book data without BC dates or a chapter count as pages. New gate: check-seo.
+
 ## Release 557: A calmer race lobby (2026-12-16)
 
 - The owner's request of December 16, 2026. The lobby's seats are rows on one surface, each with its state in words (Ready, Not ready, Reconnecting) and "(you)" beside your codename. Ready is the one main button the width of the panel; once pressed it is the plain Not ready, and a group's maker who can start has Start as the main one. The invite is one row: the link without https://, and one button, Share where the device can share and Copy link where it cannot. The maker's Open to watch and Open race are switch rows under "This race". Say and Leave are side by side and of one width; Type it now is a quiet line. Race now's lobby has Wait longer as its main button.
