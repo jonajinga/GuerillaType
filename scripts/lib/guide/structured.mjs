@@ -14,7 +14,8 @@ const unescape = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n
   .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
 const textOf = (html) => unescape(String(html).replace(/<script\b[\s\S]*?<\/script>/gi, " ").replace(/<style\b[\s\S]*?<\/style>/gi, " ").replace(/<figure\b[\s\S]*?<\/figure>/gi, " ").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").replace(/\s+([.,;:!?])/g, "$1").trim();
 
-/* A heading that names a task whose numbered list is its steps. */
+/* A heading that names one task whose numbered list is its steps, in order.
+   ("Switch, add and rename" is three tasks in one list, and is left out.) */
 const TASK = /^(how to\b|the steps$|what to do$|make\b|add\b|turn\b|switch\b|type a\b|match\b|keep\b)/i;
 /* A heading that is only a placeholder, so the article's title names it. */
 const GENERIC = /^(the steps|what to do)$/i;
@@ -64,7 +65,8 @@ export function guideStructuredData(html, { url, siteUrl }) {
     if (!TASK.test(h.text)) continue;
     const ol = /<ol\b[^>]*>([\s\S]*?)<\/ol>/i.exec(sectionOf(i));
     if (!ol || /<ol\b/i.test(ol[1])) continue;
-    const steps = [...ol[1].matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => textOf(m[1])).filter(Boolean);
+    /* Split on each <li>, since a minified page leaves out </li>. */
+    const steps = ol[1].split(/<li\b[^>]*>/i).slice(1).map((x) => textOf(x.replace(/<\/li>\s*$/i, ""))).filter(Boolean);
     if (steps.length < 2) continue;
     const anchor = h.id ? `${canonical}#${h.id}` : canonical;
     graph.push({
