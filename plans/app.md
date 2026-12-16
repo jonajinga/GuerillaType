@@ -255,7 +255,7 @@ The owner answered these in rounds on 31 October. They settle decision 1 above a
 
 **Speed, privacy and outside services**
 
-32. **robots.txt: standard rules.** The owner switches off Cloudflare's managed robots.txt in the dashboard; the site's own `robots.txt` blocks the known AI training crawlers by name. Same intent, valid syntax.
+32. **robots.txt: standard rules.** The owner switches off Cloudflare's managed robots.txt in the dashboard; the site's own `robots.txt` blocks the known AI training crawlers by name. Same intent, valid syntax. *Changed December 16, 2026: the owner lifted the block on AI training crawlers; robots.txt now welcomes every crawler, and Cloudflare's managed robots.txt and its AI-bot block are to be switched off in the dashboard.*
 33. **Both analytics services stay**, Umami and Cloudflare Web Analytics.
 34. **All outside code served from this site**: D3, the tooltip library, the PDF reader and instant.page, with their licences in the notices.
     Done on 31 October (`scripts/vendor-libs.mjs`). instant.page was removed rather than copied: `prefetch.js`, which every page already loads, does the same job, so pages ran two prefetchers.
