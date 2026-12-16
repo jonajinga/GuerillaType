@@ -248,6 +248,7 @@
     "agent-discovery": "node scripts/check-agent-discovery.mjs",
     "indexnow": "node scripts/check-indexnow.mjs",
     "llms": "node scripts/check-llms.mjs",
+    "seo": "node scripts/check-seo.mjs",
     "scroll-jolt": "node scripts/check-scroll-jolt.mjs",
     "og-images-gen": "node scripts/gen-og-images.mjs",
     "og-bundle": "node scripts/build-og-browser-bundle.mjs",
