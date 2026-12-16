@@ -6,6 +6,8 @@ In a live duel, two people type the same text at the same time and watch each ot
 
 After a words test, press **Duel** on the results card. A live duel is on a words test of 10, 25, 50 or 100 words, and it uses a fresh text, not the run you just typed. The sheet shows **Live** on top. With it on, a press on **Anyone with the link**, or on a friend, opens a lobby on the typing page instead of a recorded duel. A friend you ask gets a notice, such as "BrassKestrel482 asks you to race now", with **Join**.
 
+You can also start one from [Race](/race/), under Compete: **Make a race** opens the same sheet with **Live** on, for a text of 25 words.
+
 ### The lobby
 
 You see who is in the seats, with a check beside each person who is ready, and the link, with **Share** and **Copy link**. When both of you press **Ready**, the text appears dimmed and a countdown runs for five seconds. Your keys wait until it ends. The person who made the duel also has **Type it now**, which leaves the lobby and types the duel as a recording.

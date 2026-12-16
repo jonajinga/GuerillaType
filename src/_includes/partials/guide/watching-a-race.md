@@ -4,7 +4,7 @@ Anyone with a live race's link can watch it. You see the text, every cursor movi
 
 ### How you come to watch
 
-You watch when you open the link after the race has started, when every seat is taken, or when you were in a group race and were not ready when the countdown ended. You do not need an account.
+While a race that is open to watching is under way, [Race](/race/) says so, with **Watch**. You also watch when you open a race's link after it has started, when every seat is taken, or when you were in a group race and were not ready when the countdown ended. You do not need an account.
 
 ### What a watcher sees
 

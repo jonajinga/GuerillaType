@@ -636,3 +636,14 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
 .missions-head__end{display:inline-flex;align-items:center;gap:var(--space-1);flex:none}
 .missions-head__end .info-btn{margin-block:-12px}
 .missions-head__end > span:empty{display:none}
+/* The Race page (release 537; src/race.njk): Make a race, the quiet line,
+   and one field for a race's code with Join beside it. */
+.race-page .invite-page__actions{margin:var(--space-2) 0 var(--space-3)}
+.race-quiet{margin:0 0 var(--space-4)}
+.race-quiet a{font-weight:var(--fw-semibold);color:var(--fg-0)}
+.race-code{margin-bottom:var(--space-4)}
+.race-code .glist__title label{font:inherit;color:inherit}
+.race-code__line{display:flex;gap:var(--space-2);align-items:stretch;min-width:0}
+.race-code__input{flex:1 1 auto;min-width:0;min-height:44px;font:inherit;font-size:max(16px,1rem);padding:0 var(--space-3);border:1px solid var(--rule);border-radius:var(--radius-md,12px);background:var(--bg-0);color:var(--fg-0)}
+.race-code__input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.race-code .btn{flex:none;min-height:44px}

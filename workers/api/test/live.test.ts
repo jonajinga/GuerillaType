@@ -809,6 +809,31 @@ describe("L2: the status route", () => {
   });
 });
 
+/* Release 537 (plans/races-more.md, change 13): the Race page's quiet line. */
+describe("537: races today and a race on now", () => {
+  it("counts the races begun since midnight UTC and names the newest one under way that is open to watch", async () => {
+    const now = Date.now();
+    const iso = (ms: number) => new Date(ms).toISOString();
+    const midnight = new Date(now); midnight.setUTCHours(0, 0, 0, 0);
+    const empty = await call("GET", "/live/today");
+    expect(empty.status).toBe(200);
+    const base = Number(empty.body.today) || 0;
+    const add = (id: string, code: string, started: number, ended: number | null, open: number) =>
+      env.DB.prepare(`INSERT INTO live_races (id, code, round, kind, board, seed, maker_id, started_at, ended_at, open_watch) VALUES (?, ?, 1, 'duel', 'words-25', 7, NULL, ?, ?, ?)`)
+        .bind(id, code, iso(started), ended === null ? null : iso(ended), open).run();
+    await add("TDAY-AAAA.1", "TDAY-AAAA", Math.max(midnight.getTime(), now - 60_000), null, 1);
+    await add("TDAY-BBBB.1", "TDAY-BBBB", Math.max(midnight.getTime(), now - 30_000), null, 0);
+    await add("TDAY-CCCC.1", "TDAY-CCCC", Math.max(midnight.getTime(), now - 90_000), now - 10_000, 1);
+    await add("TDAY-DDDD.1", "TDAY-DDDD", midnight.getTime() - 3_600_000, null, 1);
+    const r = await call("GET", "/live/today");
+    expect(r.body.today).toBe(base + 3);
+    expect(r.body.on).toBe("TDAY-AAAA");
+    expect(Object.keys(r.body).sort()).toEqual(["on", "today"]);
+    const off = await call("GET", "/live/today", { envOver: { LIVE_ON: "0" } });
+    expect(off.status).toBe(404);
+  });
+});
+
 describe("L2: asking a friend to race now", () => {
   const befriend = async (x: Person, y: Person) => {
     await call("POST", `/friends/${y.u.handle}`, { h: x.h });

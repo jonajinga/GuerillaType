@@ -11,6 +11,9 @@ const enc = encodeURIComponent;
 
 /* GET /live/status -> { on: true }; 404 while live races are off. */
 export const getLiveStatus = () => apiFetch("/live/status", { quiet: true });
+/* GET /live/today -> { today, on }: races begun today (UTC), and the code
+   of a race under way that is open to watch, or null (release 537). */
+export const getLiveToday = () => apiFetch("/live/today", { quiet: true, anonymous: true });
 /* POST /live/race { code, kind: "duel", seats: 2 } -> { code, kind, seats, board }:
    the room for an open duel's code. */
 export const makeLiveRace = (code) => apiFetch("/live/race", { method: "POST", body: JSON.stringify({ code, kind: "duel", seats: 2 }) });

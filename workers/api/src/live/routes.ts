@@ -37,6 +37,11 @@ import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendD
        notice, "live_duel", under the day's sends a friend's duel uses.
        A friend only; refused for a blocked pair, for a friend with Duels
        turned off, and once the room is not open.
+     GET  /live/today -> { today, on }
+       (Release 537; plans/races-more.md, change 13.) How many races began
+       today (UTC), and the code of the newest race under way that is open
+       to watch, or null, for the Race page's quiet line. Public: it names
+       nobody. Cached for a minute.
      GET  /live/status -> { on: true }
        (L2.) Whether live races are on, for the Duel sheet, which asks it
        once. It answers as an unknown route does while LIVE_ON is not "1".
@@ -254,6 +259,23 @@ async function run(request: Request, env: Env, ctx: ExecutionContext, rawCode: s
   return json({ ok: true, wpm: checked.wpm, acc: checked.acc, ms: checked.ms }, request, env, { headers: NO_STORE });
 }
 
+/* GET /live/today (release 537): the day's count and a race on now. A
+   race "on now" began in the last 15 minutes, has not ended, and was
+   open to watch when its countdown began (live_races.open_watch). */
+async function today(request: Request, env: Env): Promise<Response> {
+  const now = Date.now();
+  const midnight = new Date(now); midnight.setUTCHours(0, 0, 0, 0);
+  let n = 0, on: string | null = null;
+  try {
+    const c = await env.DB.prepare(`SELECT COUNT(*) AS n FROM live_races WHERE started_at >= ?`).bind(midnight.toISOString()).first<{ n: number }>();
+    n = Number(c?.n) || 0;
+    const r = await env.DB.prepare(`SELECT code FROM live_races WHERE ended_at IS NULL AND open_watch = 1 AND started_at >= ? ORDER BY started_at DESC LIMIT 1`)
+      .bind(new Date(now - 15 * 60_000).toISOString()).first<{ code: string }>();
+    on = r?.code ?? null;
+  } catch { /* no table yet: nothing to say */ }
+  return json({ today: n, on }, request, env, { headers: { "Cache-Control": "public, max-age=60" } });
+}
+
 /* GET /live/status: only ever a yes; "off" is the 404 every live route
    gives (route returns null), so the site falls back to the recorded duel. */
 function status(request: Request, env: Env): Response {
@@ -427,6 +449,7 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   if (m === "POST" && parts.length === 2 && parts[1] === "race") return make(request, env, ctx);
   if (m === "POST" && parts.length === 2 && parts[1] === "guest") return guest(request, env);
   if (m === "GET" && parts.length === 2 && parts[1] === "status") return status(request, env);
+  if (m === "GET" && parts.length === 2 && parts[1] === "today") return today(request, env);
   if (parts.length === 2 && parts[1] === "watch" && m === "GET") return getWatch(request, env, ctx);
   if (parts.length === 2 && parts[1] === "watch" && m === "PUT") return setWatch(request, env, ctx);
   if (parts.length === 2 && parts[1] === "replay-switch" && m === "GET") return getReplaySwitch(request, env, ctx);

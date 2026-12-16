@@ -4,7 +4,7 @@ A group race is a live race for up to eight people on one text. You choose two t
 
 ### Start a group race
 
-With **Live** on, **Duel** on a words test's results card opens the sheet. **Race several friends** lets you choose two to seven friends, and **Make the race** opens a lobby for up to eight seats, you included. Each friend you choose gets a notice, "asks you to race now", with **Join**. A friend who could not be asked is named on the lobby, and the link is there to share.
+With **Live** on, **Duel** on a words test's results card opens the sheet. **Race several friends** lets you choose two to seven friends, and **Make the race** opens a lobby for up to eight seats, you included. Each friend you choose gets a notice, "asks you to race now", with **Join**. A friend who could not be asked is named on the lobby, and the link is there to share. **Make a race**, on [Race](/race/) under Compete, opens the same sheet.
 
 ### In the lobby
 

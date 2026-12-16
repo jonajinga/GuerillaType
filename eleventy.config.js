@@ -465,6 +465,8 @@ const PAGE_CSS_RULES = [
   [/^\/f\/$/, "profile"],
   // An open duel (release 97), with the You pages' rows.
   [/^\/d\/$/, "profile"],
+  /* The Race page (release 537), built with accounts only, as /d/ is. */
+  [/^\/race\/$/, "profile"],
   // The You pages: Account, Passkeys, Friends, Your public page (accounts builds).
   [/^\/you\/picture\/$/, "picture"],
   [/^\/you\/messages\/$/, "messages"],

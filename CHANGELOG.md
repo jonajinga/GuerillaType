@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 537: A page for live races (2026-12-16)
+
+The first release of plans/races-more.md (change 1, with change 13's quiet line), approved by the owner on December 16, 2026: "I approve of all recommendations ... Get to work and get it live ASAP." Live races existed (releases 478 to 484) but no menu said race: the Live switch sat only on the results card's Duel sheet.
+
+- `/race/` (src/race.njk, pages/race-page.js), built only with accounts, as `/d/` is. Make a race, signed in, opens the Duel sheet with Live on (`openDuelSheet({ live: true })`); Have a code? takes a code or a link and goes to `/d/<code>`, which shows the lobby while its room is open; signed out, Sign in stands where Make a race would. The page's explanation is in its i window, by the rule of November 29.
+- The quiet line: `GET /live/today` (workers/api/src/live/routes.ts) answers the count of races begun since midnight UTC and the code of the newest race under way that is open to watch, cached a minute. The line is left out when both are empty.
+- Compete's first group is Head to head (its id stays `duels`): Race, Compete's first large place, then Duels. Ranked runs, Leaderboards and Weekly leagues move down one; the Head to head column of the panel holds Race, Duels, Weekly leagues and Your rival, and Weekly hour stays on Compete's page and in search.
+- New duel on Duels opens the Duel sheet for 25 words: Anyone with the link, recorded, makes the open duel it made before; Live makes a race; a friend's row asks that friend.
+- The guide's live duels, group races, watching and signed-out articles name the Race page; the privacy page's watching sentence says the Race page offers Watch, and check-live pins it.
+
 ## Release 536: Menu links that always open (2026-12-15)
 
 The owner, December 15, 2026, on a phone: after taking the tour and closing it, What is GuerillaType? under New here? sometimes did nothing. The small menus (util/menu-button.js) hid themselves in the capture phase of the press, before a link's own default action; a link row now closes its menu just after the press instead, and a page restored from the browser's back-forward cache starts with its menu closed. Button rows close first, as before, so the share sheet still finds focus on the button. The fault did not show in Chromium's phone emulation; this removes the likeliest cause in Safari.

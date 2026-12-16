@@ -1,0 +1,60 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Race",
+  description: "Race other people live on GuerillaType, a free, all-in-one typing site: the same text, at the same time, with every cursor in view.",
+  pageSlug: "race",
+  eleventyExcludeFromCollections: true,
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  /* Built only when accounts are on, as /d/ is: without them the build
+     has no live races and no page that mentions them, and /race/ is the
+     site's 404. */
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/race/" : false),
+  },
+}
+---
+{#- The Race page (release 537; plans/races-more.md, change 1): the one
+    place that says what a live race is and starts one. Signed in, Make a
+    race opens the Duel sheet with Live on (social/duel-sheet.js), so a
+    race is made the one way the site makes them. Anyone, signed in or
+    not, can enter a race's code or link and Join, which goes to its
+    page, /d/<code>: the lobby while its room is open, the duel or its
+    replay after. One quiet line says how many races began today and
+    offers Watch while a race open to watching is under way (GET
+    /live/today), and is left out when there is nothing to say. Online
+    now, Race now, open races and the daily race join this page in later
+    releases. pages/race-page.js. -#}
+{% import "partials/apple.njk" as apple %}
+<div class="you-page invite-page od-page race-page" id="race-root">
+  {{ apple.title("Race", {
+    back: "Compete", backHref: "/menu/compete/", id: "race-title", tabindex: true,
+    lede: "Type the same text as other people, at the same time, and watch each cursor move.",
+    more: [
+      "Your speed counts from your own first key, and every run is checked by replaying its keystrokes, as a duel's is.",
+      "Make a race opens the Duel sheet with Live on. Choose Anyone with the link, or friends, and the lobby opens with the link to share.",
+      "Have a code? Enter the code or the link you were sent, signed in or not, and press Join."
+    ],
+    info: { label: "How races work", guide: "live-duels" }
+  }) }}
+  <div class="invite-page__actions" id="race-actions" hidden>
+    <button type="button" class="btn btn--primary" id="race-make">Make a race</button>
+  </div>
+  <p class="glist__footnote race-quiet" id="race-quiet" hidden><span id="race-quiet-text"></span> <a id="race-watch" href="/practice/" hidden>Watch</a></p>
+  <form class="glist race-code" id="race-code-form" novalidate>
+    <div class="glist__group">
+      <h2 class="glist__title" id="race-code-h"><label for="race-code">Have a code?</label></h2>
+      <div class="race-code__line">
+        <input class="race-code__input" type="text" id="race-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" data-form-type="other" data-1p-ignore="" data-lpignore="true" data-bwignore="true" aria-describedby="race-code-status">
+        <button type="submit" class="btn" id="race-join">Join</button>
+      </div>
+      <p class="glist__footnote" id="race-code-status" role="status"></p>
+    </div>
+  </form>
+  <div id="race-signin" hidden>
+    <p class="glist__footnote">Making a race needs an account, so the site knows who is who.</p>
+    <a class="btn od-signin-btn" href="/you/account/">Sign in</a>
+  </div>
+</div>
+<script type="module" src="/assets/js/pages/race-page.js?v={{ cssVersion }}"></script>

@@ -149,7 +149,7 @@ export async function quoteDuelRun({ id, result, wpm, stopped = false, mask = 0 
 const QUOTE_REFUSED = new Set(["list", "refused", "bad_log", "bad_words"]);
 const sentence = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
-export function openDuelSheet({ words, run, card, quote, name } = {}) {
+export function openDuelSheet({ words, run, card, quote, name, live = false } = {}) {
   /* A quote with a board of its own is the board itself; a run that is
      the duel sets the length itself. */
   const isQuote = typeof quote === "string" && /^q-/.test(quote);
@@ -261,7 +261,9 @@ export function openDuelSheet({ words, run, card, quote, name } = {}) {
     row.id = "duel-live-row";
     row.innerHTML = `<span class="glist__icon">${icon("radio")}</span><span class="glist__label">Live</span><span class="switch"><input type="checkbox" id="duel-live"><span class="switch__track"></span></span>`;
     liveBox = row.querySelector("input");
-    liveBox.checked = liveChoice();
+    /* Make a race, on the Race page (release 537), opens with Live on
+       whatever was chosen last; the person may still turn it off. */
+    liveBox.checked = live || liveChoice();
     const note = document.createElement("p");
     note.className = "glist__footnote";
     note.id = "duel-live-note";

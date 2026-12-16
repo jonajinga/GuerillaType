@@ -4,7 +4,7 @@ You do not need an account to race a live duel. Open its link, and you can race 
 
 ### How to join
 
-Open the duel's link and press **Join the race**. The site gives you a codename for that visit. You wait in the lobby, press **Ready**, and race. You can [say a phrase](/guide/say-in-a-race/) and race again.
+Open the duel's link and press **Join the race**. If you were given its code instead, such as ABCD-2345, enter it on [Race](/race/) under **Have a code?** and press **Join**. The site gives you a codename for that visit. You wait in the lobby, press **Ready**, and race. You can [say a phrase](/guide/say-in-a-race/) and race again.
 
 ### What a guest keeps
 

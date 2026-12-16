@@ -18,7 +18,7 @@ A duel is the same text typed once by each of two people, and the faster one usu
 
 ### The Duels page
 
-Under Compete, Duels is one page. Signed in, it shows the duels waiting for you, with Type; your own open duels, with how many people took each and how many passed it on, and Copy link; your record with each person you have dueled, written 3 to 1 with your count first, where a press shows the speeds of your last ten duels with them; and the open duels anyone can take. A part with nothing in it is left out. Only the two of you see a record, and [Keep my duel record](/settings/profile-and-data/#privacy-duel-record), in Settings under Privacy, turns it off and deletes it. New duel makes an open duel and takes you to type it.
+Under Compete, Duels is one page. Signed in, it shows the duels waiting for you, with Type; your own open duels, with how many people took each and how many passed it on, and Copy link; your record with each person you have dueled, written 3 to 1 with your count first, where a press shows the speeds of your last ten duels with them; and the open duels anyone can take. A part with nothing in it is left out. Only the two of you see a record, and [Keep my duel record](/settings/profile-and-data/#privacy-duel-record), in Settings under Privacy, turns it off and deletes it. New duel opens the Duel sheet: Anyone with the link makes an open duel and takes you to type it, a friend's row asks that friend, and with Live on it makes a live race instead.
 
 Duels is also in the You menu, and on the Compete page. A duel a friend sent you, and a rematch, wait under **Waiting for you** until you type them.
 

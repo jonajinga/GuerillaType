@@ -315,19 +315,26 @@ const sections = [
     lead: "Compete with others",
     page: {
       href: "/menu/compete/",
-      description: "Duels, the leaderboards, ranked runs, the rating, the weekly leagues, the weekly hour, and your rival.",
+      description: "Live races, duels, the leaderboards, ranked runs, the rating, the weekly leagues, the weekly hour, and your rival.",
     },
     groups: [
       /* An open duel (release 97), whose page makes one when it is
          asked to. */
       {
+        /* Head to head (release 537; plans/races-more.md, section 3, the
+           owner's answer of December 16, 2026): live races and duels,
+           first among Compete's groups. The id stays "duels", so
+           /menu/compete/#duels still lands. */
         id: "duels",
-        label: "Duels",
-        line: "Your duels, your record, and duels anyone can take",
+        label: "Head to head",
+        line: "Live races, your duels, and your record",
         items: [
+          /* The Race page (release 537): what a live race is, Make a race,
+             and a field for a race's code. Compete's first large place. */
+          { label: "Race", href: "/race/", panel: "Head to head", at: 1, icon: "radio", big: 1, keywords: "race live race racing race now live duel same text same time cursors lobby code join watch group race friends" },
           /* Duels (release 417, D6): what waits for you, your duels, your
              record and the open duels. It was Open duels. */
-          { label: "Duels", href: "/d/", panel: "Head to head", at: 1, icon: "swords", big: 4, keywords: "open duels open duel duels challenge link anyone race the same text faster seven days qr code record rival waiting new duel" },
+          { label: "Duels", href: "/d/", panel: "Head to head", at: 2, icon: "swords", big: 5, keywords: "open duels open duel duels challenge link anyone race the same text faster seven days qr code record rival waiting new duel" },
         ],
       },
       {
@@ -347,16 +354,16 @@ const sections = [
           { label: "60 seconds", href: "/leaderboards/?board=time-60", panel: "Leaderboards", at: 1, icon: "trophy", panelOnly: true, keywords: "60 seconds leaderboard board one minute ranked top speeds" },
           { label: "15 seconds", href: "/leaderboards/?board=time-15", panel: "Leaderboards", at: 2, icon: "zap", panelOnly: true, keywords: "15 seconds leaderboard board sprint ranked top speeds" },
           { label: "Daily 50 words", href: "/leaderboards/?board=daily", panel: "Leaderboards", at: 3, icon: "sun", panelOnly: true, keywords: "daily 50 words leaderboard board today ranked same words for everyone" },
-          { label: "Leaderboards", href: "/leaderboards/", panel: "Leaderboards", at: 4, panelLabel: "All leaderboards", icon: "list-ordered", big: 2, keywords: "ranked runs leaderboard boards rank top speeds" },
+          { label: "Leaderboards", href: "/leaderboards/", panel: "Leaderboards", at: 4, panelLabel: "All leaderboards", icon: "list-ordered", big: 3, keywords: "ranked runs leaderboard boards rank top speeds" },
           /* One row for the ranked runs (plans/quiet.md, section 7,
              answer 3): its page lists them, and a tap starts one. */
-          { label: "Ranked runs", href: "/ranked/", big: 1, keywords: "ranked run runs play ranked 15 seconds 60 seconds 50 words daily text of the year submit leaderboard same words for everyone" },
+          { label: "Ranked runs", href: "/ranked/", big: 2, keywords: "ranked run runs play ranked 15 seconds 60 seconds 50 words daily text of the year submit leaderboard same words for everyone" },
           /* The rating (release 37; plans/boards.md, Q7). */
           { label: "Rating", href: "/rating/", keywords: "rating season seasons tier tiers bronze silver gold platinum diamond quotes passages points" },
           /* Most improved (release 54, 54.3 A). */
           { label: "Most improved", href: "/most-improved/", keywords: "most improved gain gains improvement progress weekly week beginner own speed average" },
           /* Weekly leagues (release 55). */
-          { label: "Weekly leagues", href: "/leagues/", panel: "Head to head", at: 2, icon: "flag", big: 3, keywords: "weekly leagues league week board near your speed move up move down promotion bronze silver gold platinum diamond join" },
+          { label: "Weekly leagues", href: "/leagues/", panel: "Head to head", at: 3, icon: "flag", big: 4, keywords: "weekly leagues league week board near your speed move up move down promotion bronze silver gold platinum diamond join" },
           /* The game boards (plans/boards.md, "Game boards"). */
           { label: "Game boards", href: "/leaderboards/games/", keywords: "game boards games leaderboard leaderboards scores ciphers golf race boss storm star shooter skyline catch the word high score" },
           /* The endless runs' boards (plans/boards.md, "Endless runs"), with accounts, as Game boards is. Back in the menu since release 185: the owner, 24 November 2026, answer A4 (notes/decisions-2026-11-24.md), after release 183's gate had left it to a breadcrumb; Compete's Leaderboards group holds seven links for it. */
@@ -373,7 +380,7 @@ const sections = [
         label: "This week",
         line: "The weekly hour and your rival",
         items: [
-          { label: "Weekly hour", href: "/weekly-hour/", panel: "Head to head", at: 3, icon: "clock", keywords: "weekly hour typing hour sunday same text everyone one hour countdown" },
+          { label: "Weekly hour", href: "/weekly-hour/", icon: "clock", keywords: "weekly hour typing hour sunday same text everyone one hour countdown" },
           { label: "Your rival", href: "/you/rival/", panel: "Head to head", at: 4, icon: "crosshair", keywords: "rival rivals typist near your speed paired weekly speed practiced today compete anonymous sparring stand-in" },
         ],
       },

@@ -19,8 +19,9 @@
    to beat. On a phone the whole row takes it; on a computer a Take
    button does. One line of controls: All, Near my speed and Friends, and
    a pop-up button, Any test. A + button (a phone) or New duel (a
-   computer) asks the account service for a duel and opens it to be typed
-   first by its maker; their open duels then show in one line each, Your
+   computer) opens the Duel sheet (release 537), whose Anyone with the
+   link, recorded, asks the account service for a duel and opens it to be
+   typed first by its maker, and whose Live switch makes a race instead; their open duels then show in one line each, Your
    open duel, with Copy link, and the link and QR code are on its page.
 
    /d/<code>, to its maker: before they type it, Type it; after, its
@@ -74,16 +75,14 @@ function show(title, lede) {
 }
 const status = (t) => { $("od-status").textContent = t || ""; };
 
+/* New duel (release 537; plans/races-more.md, change 1): the Duel sheet
+   the results card opens, for 25 words, so a duel here may be recorded or
+   live, for anyone with the link or for friends, the same one way the site
+   makes them. Anyone with the link, recorded, is what New duel made
+   before: an open duel, typed first by its maker. */
 async function makeOne() {
-  const bs = [$("od-make"), $("od-make-icon")];
-  for (const b of bs) b.disabled = true;
-  try {
-    const d = await (await api()).makeOpenDuel();
-    location.href = `/practice/?open=${encodeURIComponent(d.code)}`;
-  } catch (e) {
-    for (const b of bs) b.disabled = false;
-    listSay(e && e.code === "too_many" ? e.message : (await api()).inboxErrorText(e));
-  }
+  const { openDuelSheet } = await import("../social/duel-sheet.js");
+  openDuelSheet({ words: 25 });
 }
 
 /* ---- the list, /d/ alone ---- */
