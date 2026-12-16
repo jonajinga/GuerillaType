@@ -443,7 +443,7 @@ interface Row {
 }
 
 const SELECT_ROWS = `SELECT e.user_id, u.handle, e.wpm, e.raw, e.acc, e.consistency, e.ms, e.at, e.proof_key, e.layout,
-         (p.user_id IS NOT NULL) AS pub, p.pic
+         (p.user_id IS NOT NULL) AS pub, COALESCE(u.pic, p.pic) AS pic
     FROM lb_entries e JOIN users u ON u.id = e.user_id
     LEFT JOIN public_profiles p ON p.user_id = e.user_id`;
 

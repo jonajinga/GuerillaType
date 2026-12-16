@@ -417,9 +417,9 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
   await limitClient(env, request);
   if (!HANDLE_RE.test(handle)) throw new HttpError(404, "not_found", "No such profile.");
   const row = await env.DB.prepare(
-    `SELECT u.id, u.handle, u.created_at, p.summary, p.updated_at
+    `SELECT u.id, u.handle, u.created_at, u.pic, p.summary, p.updated_at
        FROM users u JOIN public_profiles p ON p.user_id = u.id WHERE u.handle = ?`,
-  ).bind(handle).first<{ id: string; handle: string; created_at: string; summary: string; updated_at: string }>();
+  ).bind(handle).first<{ id: string; handle: string; created_at: string; pic: string | null; summary: string; updated_at: string }>();
   if (!row) throw new HttpError(404, "not_found", "No such profile.");
   await loadPartnerKeyboards(env);
   let summary: Summary;
@@ -449,7 +449,8 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
     summary,
     verified,
     badges,
-    pic: summary.pic ?? null,
+    /* The account's own picture first (release 554), then the page's. */
+    pic: (row.pic === "" ? null : cleanPicture(row.pic)) ?? summary.pic ?? null,
     ...(ranks ? { ranks } : {}),
     ...(placesOver ? { placesOver } : {}),
     ...(rating ? { rating } : {}),

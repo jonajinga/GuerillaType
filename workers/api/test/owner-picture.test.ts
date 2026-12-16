@@ -64,11 +64,11 @@ describe("the owner's picture is the one the owner chose", () => {
     await call("PUT", "/me/picture", boss.h, { pic: "m:head:grin:teal" });
     await call("PUT", "/me/picture", a.h, { pic: "m:head:wink:red" });
     const e = { ...env, OWNER_ACCOUNT: owner } as any;
-    /* b is friends with nobody, and neither has a public page: neither
-       picture shows, the owner's no more than a's. */
+    /* b is friends with nobody, and neither has a public page: both
+       pictures show all the same (release 554), the owner's as a's. */
     const seen = await picturesFor(e, b.u.id, [boss.u.handle, a.u.handle]);
-    expect(seen.get(boss.u.handle)).toBeNull();
-    expect(seen.get(a.u.handle)).toBeNull();
+    expect(seen.get(boss.u.handle)).toBe("m:head:grin:teal");
+    expect(seen.get(a.u.handle)).toBe("m:head:wink:red");
     /* The owner sees their own as they chose it, with no beret. */
     expect((await picturesFor(e, boss.u.id, [boss.u.handle])).get(boss.u.handle)).toBe("m:head:grin:teal");
     /* Friends see it, as they see any friend's. */

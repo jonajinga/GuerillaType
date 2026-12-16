@@ -232,7 +232,7 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
 }
 
 interface Row { user_id: string; handle: string; score: number; ms: number; acc: number; at: string; pub: number; pic: string | null }
-const SELECT_ROWS = `SELECT e.user_id, u.handle, e.score, e.ms, e.acc, e.at, (p.user_id IS NOT NULL) AS pub, p.pic
+const SELECT_ROWS = `SELECT e.user_id, u.handle, e.score, e.ms, e.acc, e.at, (p.user_id IS NOT NULL) AS pub, COALESCE(u.pic, p.pic) AS pic
     FROM game_entries e JOIN users u ON u.id = e.user_id
     LEFT JOIN public_profiles p ON p.user_id = e.user_id`;
 const ORDER = `ORDER BY e.score DESC, e.ms ASC, e.at ASC`;

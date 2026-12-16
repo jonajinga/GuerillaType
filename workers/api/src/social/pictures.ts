@@ -11,15 +11,15 @@ import type { Env } from "../env.js";
    browser sends it when it changes and after sign-in. Who sees it:
 
      - you, always;
-     - a friend (a follow returned, both ways), always, wherever a friend
-       is shown: People, the feed, the inbox, groups, books together,
-       duels and a study partner;
-     - nobody either of you has blocked, ever;
-     - anyone else, only the public profile's picture, while that page is
-       on (public_profiles.pic), as release 38 had it. A run you share
-       names you itself, in its link: that is the browser's, not this.
+     - everyone else, wherever they see you (release 554, the owner's
+       decision of December 16, 2026: the true account picture
+       everywhere; until then someone who was not a friend saw only the
+       public page's picture, while that page was on);
+     - nobody either of you has blocked, ever.
+   A run you share names you itself, in its link: that is the browser's,
+   not this.
 
-   A friend whose browser has not sent a picture yet (NULL) shows the
+   An account whose browser has not sent a picture yet (NULL) shows the
    public profile's, when there is one; "" is a choice of none. */
 
 /* PUT /me/picture { pic } -> { pic }: the account's picture, or none
@@ -57,10 +57,7 @@ export async function picturesFor(env: Env, viewerId: string, handles: readonly 
                 WHEN u.id = ?1 THEN u.pic
                 WHEN EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?1 AND b.blocked_id = u.id)
                                                     OR (b.user_id = u.id AND b.blocked_id = ?1)) THEN NULL
-                WHEN EXISTS (SELECT 1 FROM follows f WHERE f.user_id = ?1 AND f.follows_id = u.id)
-                 AND EXISTS (SELECT 1 FROM follows f WHERE f.user_id = u.id AND f.follows_id = ?1)
-                  THEN COALESCE(u.pic, (SELECT p.pic FROM public_profiles p WHERE p.user_id = u.id))
-                ELSE (SELECT p.pic FROM public_profiles p WHERE p.user_id = u.id)
+                ELSE COALESCE(u.pic, (SELECT p.pic FROM public_profiles p WHERE p.user_id = u.id))
               END AS pic
          FROM users u WHERE u.handle IN (${marks})`,
     ).bind(viewerId, ...part).all<{ handle: string; id: string; blk: number; pic: string | null }>();

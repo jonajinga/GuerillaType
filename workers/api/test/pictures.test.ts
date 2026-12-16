@@ -48,26 +48,27 @@ describe("the account's picture", () => {
     expect((await call("PUT", "/me/picture", { Origin: a.h.Origin! }, { pic: "m:head:grin:teal" })).status).toBe(401);
   });
 
-  it("friends see it always, with no public page; a one-way follow sees only the public page's", async () => {
+  it("everyone sees the account's own picture, friend or not, with no public page (release 554)", async () => {
     const a = await signIn(), b = await signIn(), c = await signIn();
     await setPic(a, "m:head:grin:teal");
     await friends(a, b);
     await call("POST", `/friends/${a.u.handle}`, c.h);    // c follows a; not returned
     expect((await following(b))[0]).toMatchObject({ handle: a.u.handle, mutual: true, public: false, pic: "m:head:grin:teal" });
-    expect((await following(c))[0]).toMatchObject({ handle: a.u.handle, mutual: false, pic: null });
-    /* a's followers list: c follows a, a does not follow back. c has no
-       public page, so a sees no picture of c, whatever c chose. */
+    expect((await following(c))[0]).toMatchObject({ handle: a.u.handle, mutual: false, pic: "m:head:grin:teal" });
+    /* a's followers list: c follows a, a does not follow back, and a sees
+       c's own picture. */
     await setPic(c, "m:head:calm:gold");
-    expect((await followers(a))[0]).toMatchObject({ handle: c.u.handle, pic: null });
+    expect((await followers(a))[0]).toMatchObject({ handle: c.u.handle, pic: "m:head:calm:gold" });
 
-    /* With a public page on, the stranger sees that page's picture. */
+    /* A public page's picture does not stand in for the account's. */
     await call("PUT", "/me/public", a.h, { profileId: PROFILE, summary: { pic: "m:whole:proud:gold" } });
-    expect((await following(c))[0].pic).toBe("m:whole:proud:gold");
+    expect((await following(c))[0].pic).toBe("m:head:grin:teal");
     expect((await following(b))[0].pic).toBe("m:head:grin:teal");
 
-    /* None is a choice: the friend sees the letter disc. */
+    /* None is a choice: everyone sees the letter disc. */
     await setPic(a, "");
     expect((await following(b))[0].pic).toBeNull();
+    expect((await following(c))[0].pic).toBeNull();
   });
 
   it("a friend whose browser has sent none yet shows the public page's", async () => {
@@ -98,7 +99,7 @@ describe("the account's picture", () => {
     expect(box[0]).toMatchObject({ kind: "phrase", from: a.u.handle, pic: "m:head:wink:red" });
 
     /* A group: b sees a (a friend) with a's picture, and c (not b's
-       friend, no public page) with none. */
+       friend, no public page) with c's own too (release 554). */
     const g = await (await call("POST", "/groups", a.h)).json<any>();
     await call("POST", `/groups/${g.id}/invite`, a.h, { to: b.u.handle });
     await call("POST", `/groups/${g.id}/invite`, a.h, { to: c.u.handle });
@@ -108,7 +109,7 @@ describe("the account's picture", () => {
     const by = (h: string) => members.find((m: any) => m.handle === h);
     expect(by(a.u.handle).pic).toBe("m:head:wink:red");
     expect(by(b.u.handle).pic).toBe("m:head:calm:blue");
-    expect(by(c.u.handle).pic).toBeNull();
+    expect(by(c.u.handle).pic).toBe("m:head:sleepy:green");
 
     /* Books together. */
     await call("POST", "/together", a.h, { book: "moby-dick", to: b.u.handle });

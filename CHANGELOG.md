@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 556: Your own picture, everywhere (2026-12-16)
+
+- The owner's decision of December 16, 2026: the account's own picture is shown to everyone, wherever the site shows a person (social/pictures.ts picturesFor, the five leaderboard queries in lb/, and the public page, GET /u/:handle), except across a block. Until now someone who was not a friend saw only the public page's picture, and only while that page was on, so the same person could show their picture in a live race and the default gorilla as a recording, under Online now or on a board. An account that never sent a picture still shows its public page's.
+- Privacy page: Your picture says who sees it. Worker tests hold the new rule.
 ## Release 555: No limits on duels and races, and races kept (2026-12-16)
 
 - The owner's decision of December 16, 2026: every limit on duels and races goes. No cap on open duels at a time (was 3; Your duels lists the newest 50), any number of duels between the same two people, and no daily cap on live races made (was 30) or typed (was 100), on Race now (was 50), on asks to people who are not friends (was 20), or on the sends a duel or an ask to race spends (was part of the 20 a day). Asking the same person to race again within two minutes is still refused, and a signed-out browser keeps its daily cap on joins.

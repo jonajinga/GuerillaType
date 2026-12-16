@@ -210,7 +210,7 @@ interface SkillRow extends Placed { xp: number; wpm: number; layout: string; run
    on it. `from` names the rows; `order` how they are placed. */
 const placedSql = (from: string, cols: string, order: string) => `
   WITH placed AS (
-    SELECT ${cols}, x.user_id, u.handle, (p.user_id IS NOT NULL) AS pub, p.pic,
+    SELECT ${cols}, x.user_id, u.handle, (p.user_id IS NOT NULL) AS pub, COALESCE(u.pic, p.pic) AS pic,
            ROW_NUMBER() OVER (ORDER BY ${order}) AS place, COUNT(*) OVER () AS n
       FROM (${from}) x JOIN users u ON u.id = x.user_id
       LEFT JOIN public_profiles p ON p.user_id = x.user_id

@@ -27,4 +27,4 @@ Under **More**, **Gear** opens [your items](/guide/your-cache/), where you put o
 
 ### Who sees your picture
 
-{% if site.accounts.enabled %}Friends always see it, and the runs you share carry it. Your [public page](/you/page/) shows it too, unless you chose No picture.{% else %}The runs you share carry it. It is kept with your profile in this browser.{% endif %}
+{% if site.accounts.enabled %}Everyone who sees your codename sees it beside it: friends, people you race and duel, the leaderboards and your [public page](/you/page/). The runs you share carry it. Nobody you blocked, or who blocked you, sees it, and No picture shows the letter of your codename instead.{% else %}The runs you share carry it. It is kept with your profile in this browser.{% endif %}

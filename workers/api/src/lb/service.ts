@@ -196,7 +196,7 @@ interface Row { user_id: string; handle: string; place: number; n: number; pub: 
 
 const placed = `
   WITH placed AS (
-    SELECT x.pts, x.ms, x.runs, x.user_id, u.handle, (p.user_id IS NOT NULL) AS pub, p.pic,
+    SELECT x.pts, x.ms, x.runs, x.user_id, u.handle, (p.user_id IS NOT NULL) AS pub, COALESCE(u.pic, p.pic) AS pic,
            ROW_NUMBER() OVER (ORDER BY x.pts DESC, x.at ASC) AS place, COUNT(*) OVER () AS n
       FROM (SELECT user_id, pts, ms, runs, at FROM service_points WHERE period = ?1 AND pts > 0 AND ${notOptedOut("service_points.user_id", "boards")}) x
       JOIN users u ON u.id = x.user_id
