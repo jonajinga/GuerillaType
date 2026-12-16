@@ -90,7 +90,9 @@ const later = {
        codename on others' result cards (484) */
     "privacy-standing-duel", "privacy-live-watch", "privacy-live-replay", "privacy-live-names",
     /* Online now (release 539): Show me as online, Let anyone challenge me */
-    "privacy-online", "privacy-challenge-any"] : []),
+    "privacy-online", "privacy-challenge-any",
+    /* The daily race's reminder (release 542) */
+    "privacy-daily-race"] : []),
     /* Presets of all your settings (release 518) */
     "setting-preset-name"],
   "after-a-run": [ /* The Coaching section of the results card (e4dfe824, 11 December 2026) */

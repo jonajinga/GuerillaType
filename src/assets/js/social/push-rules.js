@@ -36,6 +36,9 @@ export const GROUPS = Object.freeze([
   { id: "board", label: "Board news", on: true },
   /* Starred leaderboards reset (release 95): on, as every group is. */
   { id: "boards", label: "Starred leaderboards", on: true },
+  /* The daily race's reminder (release 542), apart from Duels and races,
+     so it can be turned off without losing an ask to race. */
+  { id: "reminders", label: "Race reminders", on: true },
 ]);
 /* The owner's own group (P.6 A): on by default, for the owner alone,
    since only the owner's account is ever sent such a notice. */
@@ -78,6 +81,8 @@ export const KIND_GROUP = Object.freeze({
   open_duel_more: "duels",
   /* A friend asks you to race now (release 479, L2). */
   live_duel: "duels",
+  /* The daily race starts within the hour (release 542). */
+  daily_race: "reminders",
   /* The welcome dispatch (22 November 2026), in my words like a reply.
      It is made with the account, before any device can turn
      notifications on, so it is in a group for completeness only. */
@@ -268,6 +273,7 @@ export function lineFor(n, who) {
       if (d.what === "done") return `Your trade with ${by === "Someone" ? "another trader" : by} is done.`;
       return "Something new in Trades.";
     case "live_duel": return `${by} asks you to race now.`;
+    case "daily_race": return "The daily race starts within the hour.";
     case "open_duel_taken": return `${typeof d.handle === "string" && HANDLE.test(d.handle) ? d.handle : by} took your open duel.`;
     case "open_duel_more": {
       const m = Number(d.more) || 0;

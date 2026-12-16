@@ -156,6 +156,8 @@ const ACCOUNT = {
         "push-board": { label: "Board news", hint: null, guide: "your-notifications", oldNames: [], accountsOnly: true },
         /* Starred leaderboards reset (release 95). */
         "push-boards": { label: "Starred leaderboards", hint: null, guide: "your-notifications", oldNames: [], accountsOnly: true },
+        /* The daily race's reminder (release 542). */
+        "push-reminders": { label: "Race reminders", hint: null, guide: "your-notifications", oldNames: [], accountsOnly: true },
         /* The site owner's own (P.6 A), shown only to the owner's account. */
         "push-owner": { label: "New messages on the desk", hint: null, guide: "your-notifications", oldNames: [], accountsOnly: true },
       },
@@ -2356,6 +2358,13 @@ const PRIVACY = {
         "privacy-online": {
           label: "Show me as online",
           hint: "On, while you use the site signed in, you are listed under Online now on the Race page and on Duels, with your codename, picture, rank and recent speed, so others can ask you to race. Off, you are never listed.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
+        "privacy-daily-race": {
+          label: "Remind me of the daily race",
+          hint: "On, if you have raced live in the last two weeks, a notice in your inbox says when the daily race starts, about an hour before. Off, no reminder comes.",
           guide: "privacy-settings",
           oldNames: [],
           accountsOnly: true,

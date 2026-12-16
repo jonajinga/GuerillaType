@@ -338,6 +338,8 @@ crumbs:
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/race-now.md" %}
 {% endif %}
+{% if site.accounts.enabled %}{% include "partials/guide/the-daily-race.md" %}
+{% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/live-group-races.md" %}
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/watching-a-race.md" %}

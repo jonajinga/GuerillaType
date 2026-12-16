@@ -376,6 +376,12 @@ export function noticeText(n, titles, names) {
     case "live_duel":
       /* A friend asks you to race now (release 479, L2): one fixed sentence. */
       return [`${who} asks you to race now.`, day];
+    case "daily_race": {
+      /* The daily race's reminder (release 542): its start in this
+         device's own time. */
+      const at = n.data && Number.isFinite(Number(n.data.at)) ? new Date(Number(n.data.at)) : null;
+      return [at ? `The daily race starts at ${at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}.` : "The daily race starts within the hour.", day];
+    }
     case "open_duel_taken": {
       /* Someone took your open duel and was counted (D2): who, their
          speed and yours. */
@@ -610,6 +616,8 @@ export function mountInbox() {
       box.append(action("Open", "open", { href: `/you/messages/#${encodeURIComponent(n.message)}`, aria: "Open the message and the reply" }));
     } else if (n.kind === "board" && Number.isInteger(n.post) && n.post > 0) {
       box.append(action("Open", "open", { href: `/board/${n.post}/`, aria: "Open the post" }));
+    } else if (n.kind === "daily_race") {
+      box.append(action("Open", "open", { href: "/race/#race-daily", aria: "Open the daily race" }));
     } else if (n.kind === "live_duel" && typeof n.liveDuel === "string" && LIVE_CODE.test(n.liveDuel)) {
       /* Join goes to the room's lobby, /practice/?live=<code>; a room that
          has closed since says so there and offers the recorded duel. */

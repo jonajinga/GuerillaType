@@ -36,7 +36,8 @@
       "Your speed counts from your own first key, and every run is checked by replaying its keystrokes, as a duel's is.",
       "Race now races people near your speed, whoever is on the site. It waits up to 10 seconds for them. A seat nobody takes is a recording: a real run on the same text by someone near your speed, played back and marked Recording.",
       "Make a race opens the Duel sheet with Live on. Choose Anyone with the link, or friends, and the lobby opens with the link to share.",
-      "Have a code? Enter the code or the link you were sent, signed in or not, and press Join."
+      "Have a code? Enter the code or the link you were sent, signed in or not, and press Join.",
+      "The daily race starts every day at the same moment, shown here in your own time, on the day's Daily text. Its lobby opens 10 minutes before."
     ],
     info: { label: "How races work", guide: "live-duels" }
   }) }}
@@ -56,6 +57,16 @@
       <p class="glist__footnote" id="race-code-status" role="status"></p>
     </div>
   </form>
+  {#- The daily race (release 542): one row, drawn by pages/race-page.js
+      from GET /live/daily, left out when the service does not answer. -#}
+  <div class="glist race-daily" id="race-daily" hidden>
+    <div class="glist__group">
+      <h2 class="glist__title" id="race-daily-h">The daily race</h2>
+      <ul class="glist__rows" aria-labelledby="race-daily-h">
+        <li class="glist__row race-daily__row"><span class="glist__label"><span id="race-daily-when"></span><span class="glist__sub" id="race-daily-sub">Today's Daily, 50 words. A seat nobody takes is a recording.</span></span><a class="btn" id="race-daily-go" href="/race/" hidden></a></li>
+      </ul>
+    </div>
+  </div>
   {#- Online now (release 539): signed in, drawn by social/online-now.js. -#}
   <div id="race-online-host"></div>
   <div id="race-signin" hidden>

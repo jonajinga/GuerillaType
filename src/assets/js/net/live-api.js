@@ -23,6 +23,11 @@ export const getLiveToday = () => apiFetch("/live/today", { quiet: true, anonymo
 export const raceNow = (wpm) => apiFetch("/live/now", { method: "POST", body: JSON.stringify(Number.isFinite(Number(wpm)) && Number(wpm) > 0 ? { wpm: Math.round(Number(wpm)) } : {}) });
 export const getRaceNow = (code) => apiFetch(`/live/now/${enc(code)}`, { quiet: true });
 export const getOnline = () => apiFetch("/live/online", { quiet: true });
+/* The daily race (release 542): GET /live/daily -> { at, state, code, here },
+   and its reminder's switch. */
+export const getDailyRace = () => apiFetch("/live/daily", { quiet: true });
+export const getDailySwitch = () => apiFetch("/live/daily-switch", { quiet: true });
+export const setDailySwitch = (on) => apiFetch("/live/daily-switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
 export const getOnlineSwitch = () => apiFetch("/live/online-switch", { quiet: true });
 export const setOnlineSwitch = (on) => apiFetch("/live/online-switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
 export const getChallengeSwitch = () => apiFetch("/live/challenge-switch", { quiet: true });

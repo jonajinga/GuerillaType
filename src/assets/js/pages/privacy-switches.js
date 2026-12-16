@@ -28,6 +28,7 @@ const SWITCHES = [
   { id: "privacy-live-names", read: (m) => m.getLiveNamesSwitch, write: (m) => m.setLiveNamesSwitch, api: "../net/live-api.js" },
   /* Release 539: Online now's two switches. */
   { id: "privacy-online", read: (m) => m.getOnlineSwitch, write: (m) => m.setOnlineSwitch, api: "../net/live-api.js" },
+  { id: "privacy-daily-race", read: (m) => m.getDailySwitch, write: (m) => m.setDailySwitch, api: "../net/live-api.js" },
   { id: "privacy-challenge-any", read: (m) => m.getChallengeSwitch, write: (m) => m.setChallengeSwitch, api: "../net/live-api.js" },
   /* Release 270: Show my season honors, the switch on Your public page. */
   { id: "privacy-honors", read: (m) => m.getMyHonors, write: (m) => m.setHonorsPublic, api: "../net/lb-api.js" },

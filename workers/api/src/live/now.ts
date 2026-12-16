@@ -71,11 +71,11 @@ const nowCap = (env: Env) => {
 export const bandOf = (wpm: number, wide = false) => Math.max(BAND_MIN, wpm * (wide ? BAND_WIDE : BAND));
 const roomOf = (env: Env, code: string) => env.RACE_ROOM!.get(env.RACE_ROOM!.idFromName(code));
 
-type Cand = { user_id: string; handle: string; board: string; seed: number; wpm: number; acc: number; ms: number; proof_key: string };
-type Rec = { user_id: string; handle: string; wpm: number; acc: number; ms: number; proof_key: string };
+export type Cand = { user_id: string; handle: string; board: string; seed: number; wpm: number; acc: number; ms: number; proof_key: string };
+export type Rec = { user_id: string; handle: string; wpm: number; acc: number; ms: number; proof_key: string };
 
 /* The text and its recordings, from the candidates. Pure, for the tests. */
-export function chooseText(cands: readonly Cand[], mine: readonly string[], wpm: number | null): { board: string; seed: number; recs: Rec[] } | null {
+export function chooseText(cands: readonly Cand[], mine: readonly string[], wpm: number | null, max = RECS): { board: string; seed: number; recs: Rec[] } | null {
   const skip = new Set(mine);
   const groups = new Map<string, Cand[]>();
   for (const c of cands) {
@@ -92,7 +92,7 @@ export function chooseText(cands: readonly Cand[], mine: readonly string[], wpm:
   const seen = new Set<string>();
   const recs: Rec[] = [];
   for (const c of [...best].sort((a, b) => Math.abs(a.wpm - aim) - Math.abs(b.wpm - aim) || a.handle.localeCompare(b.handle))) {
-    if (seen.has(c.user_id) || recs.length >= RECS) continue;
+    if (seen.has(c.user_id) || recs.length >= max) continue;
     seen.add(c.user_id);
     recs.push({ user_id: c.user_id, handle: c.handle, wpm: c.wpm, acc: c.acc, ms: c.ms, proof_key: c.proof_key });
   }
@@ -152,19 +152,30 @@ export async function raceNow(request: Request, env: Env, ctx: ExecutionContext)
     ?? { board: "words-25", seed: crypto.getRandomValues(new Uint32Array(1))[0]!, recs: [] };
 
   const startsAt = now + WAIT_MS;
-  const watch = !(await optedOut(env, user.id, "live_watch"));
+  const code = await makeNowRoom(env, user.id, pick, wpm, startsAt, SEATS);
+  return json({ code, joined: false, startsAt }, request, env, { headers: NO_STORE });
+}
+
+/* A room that starts by itself at `startsAt` on a fixed text, with its
+   recordings: an open duel row to name it (unlisted, as a duel its maker
+   has not typed), a race_now row, and the room. Shared with the daily
+   race (daily-race.ts). */
+export async function makeNowRoom(env: Env, makerId: string, pick: { board: string; seed: number; recs: Rec[] }, wpm: number | null, startsAt: number, seats: number, extra: D1PreparedStatement[] = [], codeOut?: (code: string) => D1PreparedStatement[]): Promise<string> {
+  const now = Date.now();
+  const watch = !(await optedOut(env, makerId, "live_watch"));
   const at = new Date(now).toISOString();
-  const ends = new Date(now + DAY_MS).toISOString();
+  const ends = new Date(Math.max(now, startsAt) + DAY_MS).toISOString();
   for (let i = 0; i < 5; i++) {
     const code = randomInvite();
     try {
       await env.DB.batch([
-        env.DB.prepare(`INSERT INTO open_duels (code, maker_id, board, seed, created_at, ends_at) VALUES (?, ?, ?, ?, ?, ?)`).bind(code, user.id, pick.board, pick.seed, at, ends),
+        env.DB.prepare(`INSERT INTO open_duels (code, maker_id, board, seed, created_at, ends_at) VALUES (?, ?, ?, ?, ?, ?)`).bind(code, makerId, pick.board, pick.seed, at, ends),
         env.DB.prepare(`INSERT INTO race_now (code, board, seed, wpm, made_at, starts_at, recs) VALUES (?, ?, ?, ?, ?, ?, ?)`)
           .bind(code, pick.board, pick.seed, wpm, at, startsAt, JSON.stringify(pick.recs)),
+        ...extra, ...(codeOut ? codeOut(code) : []),
       ]);
-      await roomOf(env, code).open({ code, kind: "group", cap: SEATS, board: pick.board, maker: "u:" + user.id, watch, now: { seed: pick.seed, startsAt } });
-      return json({ code, joined: false, startsAt }, request, env, { headers: NO_STORE });
+      await roomOf(env, code).open({ code, kind: "group", cap: seats, board: pick.board, maker: "u:" + makerId, watch, now: { seed: pick.seed, startsAt } });
+      return code;
     } catch (e) {
       if (!/UNIQUE/i.test(String((e as Error)?.message || e))) throw e;
     }

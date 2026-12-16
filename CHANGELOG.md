@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 542: The daily race (2026-12-16)
+
+plans/races-more.md, change 9, at the hour recommended and approved on December 16, 2026: 17:00 UTC, noon in New York and 6 pm in Berlin, an hour after the weekly hour on Sundays.
+
+- GET /live/daily (live/daily-race.ts): today's start in ms, its state (soon; open from 10 minutes before; started until 30 minutes after, when tomorrow's takes its place) and its room's code once made. The first signed-in person to ask while it is open makes the room (`race_daily`, migration 0098, a row a day), through Race now's `makeNowRoom`, now shared: a group room of eight on the day's Daily seed, which starts by itself at 17:00, with up to seven recordings of the day's Daily runs. Nothing is made on a day nobody comes.
+- The reminder: the hourly sweep at 16:17 UTC writes one `daily_race` notice to each person who raced live in the last 14 days and has Remind me of the daily race on (opt_outs `daily_race`, GET and PUT /live/daily-switch), once a day. Its push group is new, Race reminders (push-rules.js, Settings, Notifications), so it can be turned off apart from Duels and races; check-push names seven groups.
+- The Race page's row: when it starts in the device's own time ("Today at 6:00 pm"), and, while open, how many minutes, with Join (Sign in signed out); while it runs, Watch. The inbox's sentence gives the start in local time, with Open to the Race page.
+- The privacy page gains a paragraph, The daily race; the guide an article.
+
 ## Release 541: Race anyone from their page (2026-12-16)
 
 plans/races-more.md, change 4, its first door: a person's public page (`/u/<handle>`) gains Race beside Add friend and Duel, for anyone signed in who is not that person, once live races are on. It makes a 25-word room, asks the person (POST /live/race/<code>/ask, which since release 539 takes someone who is not a friend when they have Let anyone challenge me on, one ask per pair at a time, within CHALLENGE_DAILY) and opens the lobby; a refusal is said in the page's note. Blocking the person hides it. The quiet decline the plan asks for is the inbox's Delete, which tells the sender nothing. Board rows and Discover are left for a later release.

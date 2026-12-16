@@ -20,6 +20,7 @@ import { rankedText } from "../../../src/assets/js/engine/ranked.js";
 import { CLIENT_TYPES, SERVER_TYPES, isClientMessage, isServerMessage, parseClient } from "../../../src/assets/js/live/messages.js";
 import { PHRASES } from "../../../src/assets/js/social/phrases.js";
 import { chooseText, SEATS as NOW_SEATS, WAIT_MS as NOW_WAIT } from "../src/live/now.js";
+import { slotOf, stateOf, remindDailyRace, DAILY_SEATS } from "../src/live/daily-race.js";
 import { putEntry } from "./social-helpers.js";
 import { encodeLog } from "../../../src/assets/js/share/codec.js";
 import { COUNTDOWN_MS, LOBBY_ALONE_MS, MAX_FRAME_BYTES, RECONNECT_GRACE_MS, RUN_GRACE_MS, raceClockMs } from "../src/live/limits.js";
@@ -201,6 +202,55 @@ describe("540: race now", () => {
     t += NOW_WAIT;
     await runDurableObjectAlarm(room(code));
     expect((await call("GET", `/live/race/${code}`)).body.open).toBe(false);
+  });
+});
+
+/* Release 542 (plans/races-more.md, change 9): the daily race. */
+describe("542: the daily race", () => {
+  beforeEach(async () => { await env.DB.prepare("DELETE FROM race_daily").run().catch(() => {}); await env.DB.prepare("DELETE FROM race_now").run().catch(() => {}); });
+  const H = (h: number, m = 0, day = 16) => Date.UTC(2026, 11, day, h, m);
+
+  it("is at 17:00 UTC, today's until 30 minutes past, then tomorrow's; soon, open 10 minutes before, then started", () => {
+    expect(slotOf(H(9))).toEqual({ day: "2026-12-16", at: H(17) });
+    expect(slotOf(H(17, 29)).day).toBe("2026-12-16");
+    expect(slotOf(H(17, 30))).toEqual({ day: "2026-12-17", at: H(17, 0, 17) });
+    expect([stateOf(H(16, 49), H(17)), stateOf(H(16, 50), H(17)), stateOf(H(17), H(17))]).toEqual(["soon", "open", "started"]);
+  });
+
+  it("makes one room while its lobby is open, on the day's text, and seats anyone who comes", async () => {
+    const a = await signIn(), b = await signIn();
+    t = H(16, 40);
+    const soon = await call("GET", "/live/daily", { h: a.h });
+    expect([soon.body.state, soon.body.code]).toEqual(["soon", null]);
+    t = H(16, 55);
+    const open = await call("GET", "/live/daily", { h: a.h });
+    expect(open.body.state).toBe("open");
+    expect(typeof open.body.code).toBe("string");
+    expect((await call("GET", "/live/daily", { h: b.h })).body.code).toBe(open.body.code);
+    expect((await call("GET", "/live/daily")).body.code).toBe(open.body.code);
+    const facts = (await call("GET", `/live/race/${open.body.code}`)).body;
+    expect([facts.cap, facts.kind, facts.startsAt]).toEqual([DAILY_SEATS, "group", H(17)]);
+    const A = (await seated(open.body.code, a)).s;
+    t = H(17);
+    expect(await runDurableObjectAlarm(room(open.body.code))).toBe(true);
+    const start = await A.next("start");
+    expect(start.board).toBe("daily");
+  });
+
+  it("reminds at 16:00 UTC whoever raced live in the last two weeks, once, unless the switch is off", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    const now = H(16, 17);
+    for (const [i, p] of [a, b, c].entries()) {
+      await env.DB.prepare(`INSERT INTO live_races (id, code, round, kind, board, seed, maker_id, started_at, ended_at) VALUES (?, ?, 1, 'duel', 'words-25', 1, NULL, ?, ?)`).bind(`DLY${i}-AAAA.1`, `DLY${i}-AAAA`, new Date(now - 86_400_000).toISOString(), new Date(now - 86_000_000).toISOString()).run();
+      await env.DB.prepare(`INSERT INTO live_race_runs (race_id, user_id, handle, wpm, acc, ms, log) VALUES (?, ?, ?, 60, 97, 15000, 'x')`).bind(`DLY${i}-AAAA.1`, p.u.id, p.u.handle).run();
+    }
+    await call("PUT", "/live/daily-switch", { h: c.h, body: { on: false } });
+    expect(await remindDailyRace(env as any, H(15, 17))).toBe(0);
+    expect(await remindDailyRace(env as any, now)).toBe(2);
+    expect(await remindDailyRace(env as any, now)).toBe(0);
+    const n = ((await call("GET", "/inbox", { h: a.h })).body.notices as any[]).filter((x) => x.kind === "daily_race");
+    expect(n).toHaveLength(1);
+    expect(n[0].data).toEqual({ at: H(17) });
   });
 });
 

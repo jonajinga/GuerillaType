@@ -1,4 +1,5 @@
 import { raceNow, recordings } from "./now.js";
+import { dailyRace, getDailySwitch, setDailySwitch } from "./daily-race.js";
 import { online, getOnlineSwitch, setOnlineSwitch, getChallengeSwitch, setChallengeSwitch, spendChallenge } from "./online.js";
 import { HttpError, assertTrustedOrigin, credentialedOrigins, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
@@ -43,6 +44,8 @@ import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendD
        one open ask per pair, and CHALLENGE_DAILY a day (online.ts).
      POST /live/now and GET /live/now/<code>: Race now and its recordings
        (release 540, now.ts).
+     GET /live/daily, and GET and PUT /live/daily-switch: the daily race
+       and its reminder's switch (release 542, daily-race.ts).
      GET /live/online, and GET and PUT /live/online-switch and
        /live/challenge-switch: Online now and its two switches (release
        539, online.ts).
@@ -466,6 +469,9 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   if (m === "GET" && parts.length === 2 && parts[1] === "today") return today(request, env);
   if (m === "GET" && parts.length === 2 && parts[1] === "online") return online(request, env, ctx);
   if (m === "POST" && parts.length === 2 && parts[1] === "now") return raceNow(request, env, ctx);
+  if (m === "GET" && parts.length === 2 && parts[1] === "daily") return dailyRace(request, env, ctx);
+  if (parts.length === 2 && parts[1] === "daily-switch" && m === "GET") return getDailySwitch(request, env, ctx);
+  if (parts.length === 2 && parts[1] === "daily-switch" && m === "PUT") return setDailySwitch(request, env, ctx);
   if (m === "GET" && parts.length === 3 && parts[1] === "now") return recordings(request, env, ctx, parts[2]!);
   if (parts.length === 2 && parts[1] === "online-switch" && m === "GET") return getOnlineSwitch(request, env, ctx);
   if (parts.length === 2 && parts[1] === "online-switch" && m === "PUT") return setOnlineSwitch(request, env, ctx);

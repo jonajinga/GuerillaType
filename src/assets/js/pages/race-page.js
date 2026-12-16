@@ -14,6 +14,7 @@
      while a race open to watching is under way. Left out when no race
      began today and none is on, and when the service does not answer.
    - Online now (release 539, social/online-now.js), signed in.
+   - The daily race (release 542): one row, from GET /live/daily.
    - Signed out: the field, and Sign in in place of Make a race. */
 
 import { normalizeInvite } from "../social/invites.js";
@@ -75,6 +76,47 @@ async function setUpQuiet() {
   $("race-quiet").hidden = false;
 }
 
+/* The daily race (release 542): when it starts, in this device's time;
+   Join while its lobby is open, Watch while it runs. */
+export function dailyWhen(at, now = Date.now()) {
+  const d = new Date(at);
+  const time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const today = new Date(now);
+  const same = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+  return same(d, today) ? `Today at ${time}` : same(d, tomorrow) ? `Tomorrow at ${time}` : `${d.toLocaleDateString("en-US", { month: "long", day: "numeric" })} at ${time}`;
+}
+export function dailyLine(r, now = Date.now()) {
+  if (!r || !Number.isFinite(Number(r.at))) return null;
+  const at = Number(r.at);
+  if (r.state === "started") return { when: "Under way now", go: r.code ? "Watch" : "" };
+  if (r.state === "open") {
+    const m = Math.max(1, Math.ceil((at - now) / 60000));
+    return { when: `${dailyWhen(at, now)}, in ${m} ${m === 1 ? "minute" : "minutes"}`, go: "Join" };
+  }
+  return { when: dailyWhen(at, now), go: "" };
+}
+async function setUpDaily() {
+  if (!document.querySelector('meta[name="gt-api"]')) return;
+  let r = null;
+  try { r = await (await import("../net/live-api.js")).getDailyRace(); } catch { return; }
+  const line = dailyLine(r);
+  if (!line) return;
+  $("race-daily-when").textContent = line.when;
+  const go = $("race-daily-go");
+  const canJoin = line.go === "Join" && signedInHandle();
+  if (line.go && r.code && (canJoin || line.go === "Watch")) {
+    go.textContent = line.go;
+    go.href = `/practice/?live=${encodeURIComponent(r.code)}`;
+    go.hidden = false;
+  } else if (line.go === "Join" && !signedInHandle()) {
+    go.textContent = "Sign in";
+    go.href = "/you/account/";
+    go.hidden = false;
+  }
+  $("race-daily").hidden = false;
+}
+
 /* Online now (release 539): the whole list, signed in. */
 async function setUpOnline() {
   if (!signedInHandle()) return;
@@ -114,4 +156,5 @@ if (typeof document !== "undefined" && $("race-root")) {
   setUpMake();
   setUpQuiet();
   setUpOnline();
+  setUpDaily();
 }

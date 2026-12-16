@@ -88,10 +88,10 @@ console.log("## G. The groups (P.1, P.6)");
   chk(JSON.stringify(R.GROUPS.map((g) => [g.id, g.label, g.on])) === JSON.stringify([
     ["duels", "Duels and races", true], ["replies", "Replies to my messages", true], ["asks", "Asks and friend requests", true],
     ["social", "Reactions and runs", true], ["board", "Board news", true],
-    ["boards", "Starred leaderboards", true],
-  ]), "six groups, every one on once notifications are on (the owner, 23 November 2026; it was four on and two off, P.1 A)", JSON.stringify(R.GROUPS));
+    ["boards", "Starred leaderboards", true], ["reminders", "Race reminders", true],
+  ]), "seven groups, every one on once notifications are on (the owner, 23 November 2026; it was four on and two off, P.1 A; Race reminders since release 542)", JSON.stringify(R.GROUPS));
   chk(R.OWNER_GROUP.id === "owner" && R.OWNER_GROUP.on === true && R.OWNER_GROUP.label === "New messages on the desk", "the owner's own group, on by default (P.6 A)");
-  chk(JSON.stringify(R.defaultGroups()) === JSON.stringify({ duels: true, replies: true, asks: true, social: true, board: true, boards: true, owner: true }), "a device starts with each group's default: every one on");
+  chk(JSON.stringify(R.defaultGroups()) === JSON.stringify({ duels: true, replies: true, asks: true, social: true, board: true, boards: true, reminders: true, owner: true }), "a device starts with each group's default: every one on");
   const kinds = (/export const KINDS = \[([^\]]+)\]/.exec(read("workers/api/src/social/inbox.ts")) || [])[1] || "";
   const all = [...kinds.matchAll(/"(\w+)"/g)].map((m) => m[1]);
   /* A kind the inbox adds later joins a group with one line in
@@ -103,7 +103,7 @@ console.log("## G. The groups (P.1, P.6)");
   const others = all.filter((k) => !ownerKinds.includes(k));
   chk(ownerKinds.length <= 1 && others.every((k) => R.GROUPS.some((g) => g.id === R.groupOf(k))), `every other kind is in one of the six; the owner's group holds at most the desk's own kind (${ownerKinds.join(", ") || "none yet: release 77 adds it"})`);
   chk(R.groupOf("nonsense") === null && R.groupOf("__proto__") === null && R.groupOf("toString") === null, "a kind in no group never notifies");
-  chk(JSON.stringify(R.cleanGroups({ social: false, duels: "yes", other: true })) === JSON.stringify({ duels: true, replies: true, asks: true, social: false, board: true, boards: true, owner: true }), "a device's switches are kept whole: a wrong value takes the default, anything else is dropped");
+  chk(JSON.stringify(R.cleanGroups({ social: false, duels: "yes", other: true })) === JSON.stringify({ duels: true, replies: true, asks: true, social: false, board: true, boards: true, reminders: true, owner: true }), "a device's switches are kept whole: a wrong value takes the default, anything else is dropped");
   const words = Object.fromEntries(Object.entries(COPY.controls).filter(([id]) => id.startsWith("push-")).map(([id, c]) => [id, c.label]));
   const same = R.GROUPS.every((g) => words[`push-${g.id}`] === g.label) && words["push-owner"] === R.OWNER_GROUP.label;
   chk(same && words["push-on"] === "On this device" && words["push-quiet"] === "Quiet hours", "Settings names the groups in the same words, with On this device and Quiet hours (settings-copy.js)", JSON.stringify(words));
@@ -462,7 +462,7 @@ console.log("\n   Settings");
   });
   chk(s.row === "Notifications" && s.title === "Notifications" && s.value === "Off", "Account has a Notifications row, Off, that opens its page", JSON.stringify(s));
   chk(s.on === "On this device" && !s.checked && !s.disabled && s.kinds && s.quiet, "On this device, off, and the rest waits until it is on, as drawn", JSON.stringify(s));
-  chk(JSON.stringify(s.labels) === JSON.stringify(["Duels and races", "Replies to my messages", "Asks and friend requests", "Reactions and runs", "Board news", "Starred leaderboards", "New messages on the desk"]) && s.tell === "Tell me about" && s.owner, "Tell me about, the six kinds, and the desk's for the owner alone (P.1, P.6)", JSON.stringify(s));
+  chk(JSON.stringify(s.labels) === JSON.stringify(["Duels and races", "Replies to my messages", "Asks and friend requests", "Reactions and runs", "Board news", "Starred leaderboards", "Race reminders", "New messages on the desk"]) && s.tell === "Tell me about" && s.owner, "Tell me about, the seven kinds, and the desk's for the owner alone (P.1, P.6)", JSON.stringify(s));
   chk(s.asked === 0 && asked.filter((a) => a.path === "/push/subscription").every((a) => a.method === "GET"), "opening it asks the browser nothing, and the service only about this device");
   await p.evaluate(() => document.getElementById("push-on").click());
   await p.waitForTimeout(400);

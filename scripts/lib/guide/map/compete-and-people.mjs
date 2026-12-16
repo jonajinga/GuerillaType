@@ -247,6 +247,14 @@ export default {
         open: [{ label: "Open Race", href: "/race/" }],
       },
       {
+        slug: "the-daily-race", title: "The daily race", accounts: true,
+        summary: "One live race a day at the same moment for everyone, on the Daily text: joining it, the recordings, and its reminder.",
+        asks: ["daily race", "race at a set time", "race everyone today", "daily race reminder", "when is the daily race", "stop the daily race reminder"],
+        covers: ["setting:privacy-daily-race"],
+        also: ["race-now", "online-now", "live-duels"],
+        open: [{ label: "Open Race", href: "/race/" }],
+      },
+      {
         slug: "live-group-races", title: "Racing with several friends", accounts: true,
         summary: "How to make a live race for up to eight people, start it, and what happens to someone who is not ready.",
         asks: ["race with several friends", "group race", "race eight people", "race more than two", "make the race", "start a group race"],
