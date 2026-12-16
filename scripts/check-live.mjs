@@ -1389,9 +1389,10 @@ async function browserHalf() {
     const list3 = await Promise.all(trio.map((p) => p.evaluate(() => {
       const ol = document.querySelector("#tt-lr-places .place-list");
       const cs = getComputedStyle(document.getElementById("tt-lr-places"));
-      return { rows: [...document.querySelectorAll("#tt-lr-places .place-list__row")].map((r) => r.getAttribute("aria-label")), you: document.querySelectorAll("#tt-lr-places [data-you]").length, scrolls: /auto|scroll/.test(cs.overflowY) || (ol && ol.scrollHeight > ol.clientHeight + 1) };
+      return { rows: [...document.querySelectorAll("#tt-lr-places .place-list__row")].map((r) => r.getAttribute("aria-label")), you: document.querySelectorAll("#tt-lr-places [data-you]").length, scrolls: !document.getElementById("tt-lr-places").classList.contains("visually-hidden") && (/auto|scroll/.test(cs.overflowY) || (ol && ol.scrollHeight > ol.clientHeight + 1)), quiet: document.getElementById("tt-lr-places").classList.contains("visually-hidden") };
     })));
     chk(list3.every((l) => l.rows.length === 3 && l.you === 1 && !l.scrolls && l.rows.every((r) => /^\d(st|nd|rd|th), .+, [\d.]+ wpm$/.test(r))), "the place list holds three rows, each in words, and never scrolls", JSON.stringify(list3));
+    chk(list3.every((l) => l.quiet), "while the race runs the racers' rows are not drawn, only kept for a screen reader (owner, December 16, 2026)", JSON.stringify(list3.map((l) => l.quiet)));
     chk((await fits(pB, "#tt-stage")).length === 0 && (await fits(pH, "#tt-stage")).length === 0, "at 390 px the race fits, with the list's rows whole and nothing cut off", (await fits(pH, "#tt-stage")).join(", "));
     await Promise.all([gM, gB, gH]);
 

@@ -28,7 +28,7 @@
     now, Race now, open races and the daily race join this page in later
     releases; Races to watch joined it in release 546. pages/race-page.js. -#}
 {% import "partials/apple.njk" as apple %}
-<div class="you-page invite-page od-page race-page" id="race-root">
+<div class="you-page od-page race-page" id="race-root">
   {{ apple.title("Race", {
     back: "Compete", backHref: "/menu/compete/", id: "race-title", tabindex: true,
     lede: "Type the same text as other people, at the same time, and watch each cursor move.",
@@ -36,6 +36,7 @@
       "Your speed counts from your own first key, and every run is checked by replaying its keystrokes, as a duel's is.",
       "Race now races people near your speed, whoever is on the site. It waits up to 10 seconds for them. A seat nobody takes is a recording: a real run on the same text by someone near your speed, played back and marked Recording.",
       "Make a race opens the Duel sheet with Live on. Choose Anyone with the link, or friends, and the lobby opens with the link to share.",
+      "Making a race needs an account, so the site knows who is who.",
       "Have a code? Enter the code or the link you were sent, signed in or not, and press Join.",
       "The daily race starts every day at the same moment, shown here in your own time, on the day's Daily text. Its lobby opens 10 minutes before.",
       "Open races lists live races waiting for people, with a seat free. Join takes you to the lobby.",
@@ -92,7 +93,6 @@
   {#- Online now (release 539): signed in, drawn by social/online-now.js. -#}
   <div id="race-online-host"></div>
   <div id="race-signin" hidden>
-    <p class="glist__footnote">Making a race needs an account, so the site knows who is who.</p>
     <a class="btn od-signin-btn" href="/you/account/">Sign in</a>
   </div>
 </div>

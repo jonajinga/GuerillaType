@@ -1481,6 +1481,11 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     barTitle.textContent = `${S.words} words`;
     bar.hidden = false;
     places.hidden = false;
+    /* While the race runs, the racers' rows are not drawn, so nothing but
+       the text and the cursors asks for attention (owner, December 16, 2026).
+       The list stays for a screen reader, which hears its place said as it
+       changes; the finish shows every row. */
+    places.classList.add("visually-hidden");
     confirmBox.hidden = true;
     placeBar();
     sayCtl.close();

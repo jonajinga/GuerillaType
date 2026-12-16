@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 551: A quieter race (2026-12-16)
+
+- While a live race runs, the place list under the text (each racer's picture, rank and codename) is no longer drawn; it stays in the page for a screen reader, which still hears its place as it changes. The finish shows every row as before. Watchers keep their list. The owner's request of December 16, 2026.
+- The Race page loses the invitation layout (invite-page) that centered its heading: the heading sits at the left with the info button at the right, as on every section page.
+
 ## Release 550: Send my run (2026-12-16)
 
 - At a group race's or Race now's finish, beside each friend's row, Send my run makes your run from the race a recorded duel to them on the same text, sent as the Duel sheet sends a run just typed (D5: its words as numbers and its keystrokes, POST /duels). Shown only for friends, as a duel is, and only when this browser's replay accepts the run; the friends are asked once for each finish. No service change.
