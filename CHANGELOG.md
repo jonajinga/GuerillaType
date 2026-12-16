@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 543: Coins for live races (2026-12-16)
+
+plans/races-more.md, change 10, its coins, approved on December 16, 2026. The plan's three more coins for a win against a person are left out: a saved run does not know its place, which arrives from the room after the run is saved, and the Trading Post could not check it. Racing still earns XP and Service points as any run does (release 538 notes it).
+
+- engine/race-coins.js: race:<UTC day>:<n>, n from 1 to RACE_DAY_MAX (10), worth RACE_COINS (2), counted from the profile's saved runs with `vs: "live"` and banked by the ledger as missions are (engine/depot.js: idKind "race", REWARDS.race, ledgerOf, and the card's reason, "for 2 live races"). The Pay book lists each as "Live race n of the day", linking the Race page.
+- The Trading Post (social/trading-post.ts, earn) credits a race id only when the service's own count of the person's counted live races that UTC day (live_race_runs) reaches n; creditOf's period is the id's day.
+- The guide's GuerillaCoin article names live races, in the accounts build only, from the data (src/_data/raceCoins.js, read from engine/race-coins.js; rewards.js stays the table itself, as check-missions requires).
+
 ## Release 542: The daily race (2026-12-16)
 
 plans/races-more.md, change 9, at the hour recommended and approved on December 16, 2026: 17:00 UTC, noon in New York and 6 pm in Berlin, an hour after the weekly hour on Sundays.

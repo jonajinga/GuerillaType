@@ -1,10 +1,10 @@
 ## GuerillaCoin
 
-Missions, campaigns, achievements, [Service](/guide/service/) milestones, and supply drops earn **GuerillaCoin**. Coins are earned, never bought: no coin is ever sold for money, and the site takes no payments of any kind. They buy gear for your picture and things for your room in the [Shop](/you/shop/), in You, and nothing they buy changes how the site works.
+Missions, campaigns, achievements, [Service](/guide/service/) milestones,{% if site.accounts.enabled %} live races,{% endif %} and supply drops earn **GuerillaCoin**. Coins are earned, never bought: no coin is ever sold for money, and the site takes no payments of any kind. They buy gear for your picture and things for your room in the [Shop](/you/shop/), in You, and nothing they buy changes how the site works.
 
 ### How coins are earned
 
-A daily mission earns {{ rewards.daily | num }} coins, a weekly mission {{ rewards.weekly | num }}, a monthly mission {{ rewards.monthly | num }}, the year's mission {{ rewards.annual | num }}, and a week's campaign {{ rewards.campaign | num }} ([Missions](/guide/missions/) has them as a table). Each mission counts once. Each achievement earns {{ rewards.achievement | num }} coins, once, and the ones you earned before count too. Service milestones earn coins each week, as [Service](/guide/service/) tells.
+A daily mission earns {{ rewards.daily | num }} coins, a weekly mission {{ rewards.weekly | num }}, a monthly mission {{ rewards.monthly | num }}, the year's mission {{ rewards.annual | num }}, and a week's campaign {{ rewards.campaign | num }} ([Missions](/guide/missions/) has them as a table). Each mission counts once. Each achievement earns {{ rewards.achievement | num }} coins, once, and the ones you earned before count too. Service milestones earn coins each week, as [Service](/guide/service/) tells.{% if site.accounts.enabled %} Each live race you finish earns {{ raceCoins.coins | num }} coins, for up to {{ raceCoins.dayMax | num }} races a day, whatever your place.{% endif %}
 
 {% guideChart "What each mission earns", [["A daily mission", rewards.daily], ["A weekly mission", rewards.weekly], ["A week's campaign", rewards.campaign], ["A monthly mission", rewards.monthly], ["The year's mission", rewards.annual]], "coins", "What you finish" %}
 
@@ -19,7 +19,7 @@ Your coins are the sum of what you earned, less what you spent, worked out in yo
 ### Where a coin goes
 
 {% guideFlow "How a coin is earned and spent" %}
-earn: Missions and campaigns | Achievements | Service milestones | Supply drops [group]
+earn: Missions and campaigns | Achievements | Service milestones |{% if site.accounts.enabled %} Live races |{% endif %} Supply drops [group]
 coins: Your coins [strong]
 buy: Buy in the | Shop
 cache: Your items

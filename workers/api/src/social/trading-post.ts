@@ -557,6 +557,22 @@ export async function earn(request: Request, env: Env, ctx: ExecutionContext): P
       const weeks = await weekPointsOf(env, user.id, milestones);
       for (const ref of milestones) if (!milestoneCounted(ref, weeks)) asked.delete(ref);
     }
+    /* A live race's coins (release 543, race:<day>:<n>) are credited only
+       when this service's own record of that UTC day's counted live races
+       reaches n (live_race_runs), as a Service milestone is above. */
+    const raceRefs = [...asked.keys()].filter((ref) => ref.startsWith("race:"));
+    if (raceRefs.length) {
+      const days = [...new Set(raceRefs.map((r) => r.split(":")[1]!))].slice(0, 60);
+      const counted = new Map<string, number>();
+      try {
+        const { results } = await env.DB.prepare(
+          `SELECT substr(l.started_at, 1, 10) AS day, COUNT(*) AS n FROM live_race_runs r JOIN live_races l ON l.id = r.race_id
+            WHERE r.user_id = ? AND substr(l.started_at, 1, 10) IN (${days.map(() => "?").join(", ")}) GROUP BY day`,
+        ).bind(user.id, ...days).all<{ day: string; n: number }>();
+        for (const x of results ?? []) counted.set(x.day, Number(x.n) || 0);
+      } catch { /* no table yet: nothing counted */ }
+      for (const ref of raceRefs) if ((counted.get(ref.split(":")[1]!) ?? 0) < Number(ref.split(":")[2])) asked.delete(ref);
+    }
     const drops = body.drops && typeof body.drops === "object" && !Array.isArray(body.drops) ? body.drops as Record<string, any> : {};
     for (const [day, d] of Object.entries(drops).slice(0, 400)) {
       const c = creditOf("drop", day, { from, nowMs, coins: d && d.n });

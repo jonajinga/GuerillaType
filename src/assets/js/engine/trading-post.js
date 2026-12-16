@@ -126,6 +126,8 @@ export function periodEnd(id) {
   /* A Service milestone, service:<week>:<n> (release 311): its week's
      Sunday. */
   if (kind === "service") return serviceIdEnd(id);
+  /* A live race's coins, race:<day>:<n> (release 543): its day. */
+  if (kind === "race") return String(id).split(":")[1] || "";
   return "";
 }
 const dayBefore = (day) => { const [y, m, d] = day.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10); };

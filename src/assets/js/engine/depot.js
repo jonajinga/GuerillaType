@@ -84,6 +84,7 @@ import { spentOf as quartersSpent, refundedOf as quartersRefunded, SELL_SHARE, C
 import { rankById } from "./rank.js";
 import { ACHIEVEMENT_IDS, ACHIEVEMENT_ALIASES } from "./achievement-ids.js";
 import { isServiceId, serviceIdsEarned, MILESTONE_COINS } from "./service.js";
+import { isRaceId, raceIdsEarned, RACE_COINS } from "./race-coins.js";
 
 /* The keyboards (release 303, WQ6; plans/keyboards.md) are Depot items of
    the Keyboard slot: bought, sold back at half and traded as gear is, by
@@ -108,7 +109,7 @@ export { SEASON_NAMES };
 export const PRICES = Object.freeze({ standard: 50, rare: 150, unique: 400, revolutionary: null });
 export const GRADE_NAMES = Object.freeze({ standard: "Standard", rare: "Rare", unique: "Unique", revolutionary: "Revolutionary" });
 export const SOLD_GRADES = Object.freeze(["standard", "rare", "unique"]);
-export const REWARDS = Object.freeze({ daily: 10, weekly: 50, monthly: 200, annual: 1000, campaign: 100, achievement: 10, service: MILESTONE_COINS });
+export const REWARDS = Object.freeze({ daily: 10, weekly: 50, monthly: 200, annual: 1000, campaign: 100, achievement: 10, service: MILESTONE_COINS, race: RACE_COINS });
 export const DROP_MIN = 5, DROP_MAX = 25;
 
 export const SLOTS = Object.freeze([
@@ -363,6 +364,9 @@ export function idKind(id, today) {
   /* A Service milestone (release 311): a week begun by today, and one
      of its five (engine/service.js). */
   if (isServiceId(id, today)) return "service";
+  /* A live race finished (release 543): race:<day>:<n>, ten a day at most
+     (engine/race-coins.js). */
+  if (isRaceId(id, today)) return "race";
   const m = /^(daily|weekly|monthly|annual|campaign):(\d{4}(?:-\d{2}(?:-\d{2})?)?)$/.exec(String(id || ""));
   if (!m) return "";
   const [, kind, key] = m;
@@ -470,6 +474,8 @@ export function ledgerOf(profile, now = new Date()) {
   for (const id of achievementIdsEarned(profile)) counted.add(id);
   /* Service milestones (release 311), from the profile's weeks. */
   for (const id of serviceIdsEarned(profile)) counted.add(id);
+  /* Live races finished (release 543), from the profile's runs. */
+  for (const id of raceIdsEarned(profile)) counted.add(id);
   const all = new Set([...counted, ...Object.keys(dep.banked)]);
   const earned = [];
   for (const id of all) {
@@ -530,6 +536,9 @@ export function coinsEarned(before, after) {
   /* Achievements pay too (release 206), named as one kind. */
   const ach = gained.filter((e) => e.kind === "achievement").length;
   if (ach) parts.push(ach === 1 ? "an achievement" : `${ach.toLocaleString("en-US")} achievements`);
+  /* A live race finished (release 543). */
+  const races = gained.filter((e) => e.kind === "race").length;
+  if (races) parts.push(races === 1 ? "a live race" : `${races.toLocaleString("en-US")} live races`);
   const drop = dropped.reduce((a, d) => a + d.coins, 0);
   const restN = n - drop;
   const rest = restN > 0 && parts.length ? { n: restN, reason: `for ${listWords(parts)}` } : null;

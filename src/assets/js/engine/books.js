@@ -132,6 +132,12 @@ export function payBook(profile, now = new Date(), { names = {}, modeName } = {}
     if (e.kind === "achievement") {
       const id = e.id.slice(4);
       push({ key: e.id, kind: "achievement", at, coins: e.coins, what: `Achievement: ${names[id] || id.replace(/-/g, " ")}`, href: "/stats/#achievements" });
+    } else if (e.kind === "race") {
+      /* A live race finished (release 543), at the end of its day when
+         it was banked later. */
+      const day = e.id.split(":")[1] || "";
+      const end = `${day}T23:59:59.000Z`;
+      push({ key: e.id, kind: "race", at: at && at <= end ? at : end, coins: e.coins, what: `Live race ${e.id.split(":")[2] || ""} of the day`, href: "/race/" });
     } else if (e.kind === "service") {
       const s = parseServiceId(e.id);
       const end = s ? Math.min(weekStart(s.week) + 7 * DAY - 1, +now) : +now;
@@ -186,7 +192,7 @@ export function payBook(profile, now = new Date(), { names = {}, modeName } = {}
 
   /* Newest first; an undated entry last. Entries at the same moment keep
      a fixed order, so a reload lists them the same way. */
-  const rank = { trade: 0, quarters: 1, depot: 2, drop: 3, achievement: 4, service: 5, mission: 6 };
+  const rank = { trade: 0, quarters: 1, depot: 2, drop: 3, achievement: 4, service: 5, race: 6, mission: 7 };
   out.sort((a, b) => (a.at === b.at ? (rank[a.kind] - rank[b.kind]) || (a.key < b.key ? -1 : 1) : !a.at ? 1 : !b.at ? -1 : a.at < b.at ? 1 : -1));
   let bal = l.balance;
   for (const e of out) { e.bal = bal; bal -= e.coins; }
