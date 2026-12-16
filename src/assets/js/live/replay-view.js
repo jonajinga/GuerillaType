@@ -4,7 +4,7 @@
    key, as the result was judged. Every cursor moves, errs and corrects as
    it did; the place list reorders as it runs and ends on the result.
 
-   createReplayView({ id, data, speed, say, onRound, onClose }) -> { el, ready, destroy, ... }
+   createReplayView({ id, data, speed, say, onRound, onClose, onRace }) -> { el, ready, destroy, ... }
      data     the service's answer (GET /live/replay/<code>): board, seed,
               round, rounds and each racer's codename, picture, place,
               speed and log. A racer whose log is left out (they turned off
@@ -14,6 +14,8 @@
      speed    (wpm) -> "58 wpm", in the person's own unit
      say      (text) -> the page's polite region
      onRound  (round) when a round is chosen; onClose when the replay is shut
+     onRace   (round, button, note) for Race this (release 546): given only
+              to a person signed in; the button goes beside Play's line
 
    Controls, one line under the text that wraps on a narrow screen and cuts
    nothing off: Play or Pause, a bar to move through the race (a range with
@@ -57,7 +59,7 @@ const el = (tag, cls, text) => {
   return n;
 };
 
-export function createReplayView({ id, data, speed, say, onRound, onClose }) {
+export function createReplayView({ id, data, speed, say, onRound, onClose, onRace }) {
   const root = el("section", "live-replay");
   root.id = id;
   root.setAttribute("aria-label", "Replay of the race");
@@ -180,7 +182,21 @@ export function createReplayView({ id, data, speed, say, onRound, onClose }) {
   shareBtn.hidden = true;
   vacts.append(saveBtn, shareBtn);
   vbox.append(sizes, unnamedBox, vrow, prog, vstatus, vnote, clip, vacts);
-  root.append(head, wv.el, bar, note, hint, vbox);
+  /* Race this (release 546): the same text, with this race's racers as
+     recordings beside you. */
+  const raceRow = el("div", "live-replay__race");
+  if (onRace) {
+    const rb = el("button", "btn live-replay__race-this");
+    rb.type = "button";
+    rb.id = `${id}-race-this`;
+    rb.innerHTML = `${icon("radio")}<span>Race this</span>`;
+    const rnote = el("p", "live-replay__note");
+    rnote.id = `${id}-race-note`;
+    rnote.setAttribute("role", "status");
+    rb.addEventListener("click", () => { rb.disabled = true; onRace(data.round, rb, rnote); });
+    raceRow.append(rb, rnote);
+  } else raceRow.hidden = true;
+  root.append(head, wv.el, bar, note, hint, raceRow, vbox);
 
   let racers = [];
   let text = "";

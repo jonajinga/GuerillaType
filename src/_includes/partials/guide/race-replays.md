@@ -14,6 +14,14 @@ Anyone who could have watched the race, and the people who raced it. A race that
 
 **Play** or **Pause**, the bar, and the time sit on one line under the text. A button sets the speed to 0.5x, 1x, or 2x. <kbd>Space</kbd> plays and pauses, and the left and right arrow keys step five seconds. A race with more than one round shows a button for each round.
 
+### Racing a race again
+
+Signed in, **Race this**, under a replay, races you on the same text against the race's racers. Each one is played from their own keystrokes and marked Recording, and the race starts by itself 8 seconds after you press it. At the end you see where you would have finished. The race itself does not change. A racer who turned off Let others replay my races is left out, and the result says how many were. Each racer hears once a day how many people raced their race, and who beat them.
+
+### Races to watch
+
+The [Race page](/race/) lists races of the last seven days that were open to watching, the newest first, with **Watch** beside each, which opens the replay.
+
 ### What others see of you
 
 [Let others replay my races](/settings/profile-and-data/#privacy-live-replay), in Settings under Privacy, starts on. Off, it leaves your cursor out of replays other people watch, and they see your result alone. You always see your own. [Show my codename on others' result cards](/settings/profile-and-data/#privacy-live-names) decides whether your codename and picture show in a replay someone else watches.

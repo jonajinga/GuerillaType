@@ -117,7 +117,7 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel", "open_duel_taken", "open_duel_more", "live_duel", "welcome", "owner_friend", "trade", "chat", "letter", "daily_race"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel", "open_duel_taken", "open_duel_more", "live_duel", "welcome", "owner_friend", "trade", "chat", "letter", "daily_race", "past_race"] as const;
 export type Kind = typeof KINDS[number];
 
 /* Asks that wait for an answer elsewhere: an invitation to a group, an
@@ -324,6 +324,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     /* A friend asks you to race now (release 479, live/routes.ts): the
        duel's code, which is the room's. */
     if (r.kind === "live_duel") out.liveDuel = r.ref;
+    if (r.kind === "past_race") out.pastRace = r.ref;
     /* The Trading Post: the offer or listing it is about. */
     if (r.kind === "trade") out.trade = r.ref;
     if (r.kind === "duel") {

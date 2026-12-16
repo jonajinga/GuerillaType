@@ -655,3 +655,8 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
 .online-now__ask-line{margin:0;flex:1 1 12rem;font-weight:var(--fw-semibold)}
 /* Race now (release 540): the buttons side by side. */
 .race-page .invite-page__actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+/* Races to watch (release 546): each race's racers as a short row of
+   small pictures before its name. */
+.race-recent__pics{display:flex;flex:0 0 auto;align-items:center}
+.race-recent__pics .disc--small{margin-right:-6px;box-shadow:0 0 0 2px var(--bg-0)}
+.race-recent__pics .disc--small:last-child{margin-right:var(--space-2)}

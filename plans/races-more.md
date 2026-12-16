@@ -408,8 +408,10 @@ Built and live on main the same day, each with its gates in both builds:
 | 542 | 9 and 8 | The daily race at 17:00 UTC, its reminder at 16:17, Remind me of the daily race, and the push group Race reminders |
 | 543 | 10 (coins) | 2 coins for each live race finished, 10 a day, credited by the Trading Post only up to the service's own count; the win bonus is left out, since a saved run does not know its place |
 | 544 | 7 and 11 (first part) | Race beside each other racer at a group or Race now finish |
+| 545 | 10 (achievements) | The Duels and races family, with its ribbon and medal: live races finished, a live race at 100%, duels finished |
+| 546 | 6 | Race this under a replay (a one-seat Race now room on the race's text, its racers as recordings from their kept logs; "You would have finished 2nd of 5"), Races to watch on the Race page (`GET /live/recent`), and one notice a day at 18:00 UTC to each racer whose race was raced (`past_race`) |
 
-Left to build: the Duels and races achievement family and its ribbon (the achievements and ribbons gates pin eleven families, so it is a release of its own); public race rooms (change 5); Race a past race and Races to watch (change 6); Send my run from a live race (change 7); Race again with these people after the room has closed (change 11); Race me and its cards (change 12); board rows and Discover as doors for change 4. Push sends nothing until the owner adds the three VAPID secrets.
+Left to build: public race rooms (change 5); Send my run from a live race (change 7); Race again with these people after the room has closed (change 11); Race me and its cards (change 12); board rows and Discover as doors for change 4. Push sends nothing until the owner adds the three VAPID secrets.
 
 ## 7. Decisions for the owner
 

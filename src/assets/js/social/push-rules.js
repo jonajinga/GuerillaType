@@ -83,6 +83,8 @@ export const KIND_GROUP = Object.freeze({
   live_duel: "duels",
   /* The daily race starts within the hour (release 542). */
   daily_race: "reminders",
+  /* People raced your past race (release 546), one notice a day. */
+  past_race: "duels",
   /* The welcome dispatch (22 November 2026), in my words like a reply.
      It is made with the account, before any device can turn
      notifications on, so it is in a group for completeness only. */
@@ -274,6 +276,10 @@ export function lineFor(n, who) {
       return "Something new in Trades.";
     case "live_duel": return `${by} asks you to race now.`;
     case "daily_race": return "The daily race starts within the hour.";
+    case "past_race": {
+      const m = Number(d.n) || 0;
+      return m === 1 ? "1 person raced your race." : `${m > 1 ? m : "Some"} people raced your race.`;
+    }
     case "open_duel_taken": return `${typeof d.handle === "string" && HANDLE.test(d.handle) ? d.handle : by} took your open duel.`;
     case "open_duel_more": {
       const m = Number(d.more) || 0;

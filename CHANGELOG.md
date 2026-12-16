@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 546: Race a past race, and races to watch (2026-12-16)
+
+- Race this, under a race's replay, signed in: a race of your own on that race's text, its racers played from their kept keystroke logs as recordings, which starts by itself 8 seconds later. The finish says "You would have finished 2nd of 5", and how many racers are left out. Finish rows offer Race this again. It spends one of the day's Race now presses (POST /live/past/<code>, workers/api/src/live/past.ts, a one-seat Race now room).
+- Races to watch on the Race page: up to ten races of the last seven days that were open to watching, with at least two racers, each with its test, its day, its racers' pictures and names, the winner's speed and Watch, which opens the replay (GET /live/recent).
+- One notice a day, at 18:00 UTC, to each racer whose race was raced: how many people raced it and one who beat them (inbox kind past_race, push group Duels and races). Let others replay my races, off, keeps a racer out of it entirely; Show my codename on others' result cards, off, names them "A racer".
+- Migration 0099 adds race_past, kept 30 days. Race now never seats a stranger in a Race this room.
+- Privacy page: a Race this paragraph. Guide: Racing a race again and Races to watch, in Watching a race again.
+
 ## Release 545: Achievements for duels and races (2026-12-16)
 
 plans/races-more.md, change 10, its family (the owner's approval of December 16, 2026, recommendation 14), built from what a saved run knows: its `vs` mark (release 538).

@@ -22,6 +22,12 @@ export const getLiveToday = () => apiFetch("/live/today", { quiet: true, anonymo
    browser's own average, used only to match when the service has none. */
 export const raceNow = (wpm) => apiFetch("/live/now", { method: "POST", body: JSON.stringify(Number.isFinite(Number(wpm)) && Number(wpm) > 0 ? { wpm: Math.round(Number(wpm)) } : {}) });
 export const getRaceNow = (code) => apiFetch(`/live/now/${enc(code)}`, { quiet: true });
+/* Race this (release 546): POST /live/past/<code> { round } -> { code,
+   startsAt }, a race of your own on a past race's text; and Races to
+   watch, GET /live/recent -> { races: [{ code, round, board, endedAt, n,
+   wpm, racers: [{ handle, pic }] }] }. */
+export const racePast = (code, round) => apiFetch(`/live/past/${enc(code)}`, { method: "POST", body: JSON.stringify(Number.isInteger(round) ? { round } : {}) });
+export const getRecentRaces = () => apiFetch("/live/recent", { quiet: true });
 export const getOnline = () => apiFetch("/live/online", { quiet: true });
 /* The daily race (release 542): GET /live/daily -> { at, state, code, here },
    and its reminder's switch. */

@@ -8,6 +8,7 @@ import { withRanks } from "../social/ranks.js";
 import { randomInvite } from "../../../../src/assets/js/social/invites.js";
 import { toBase64Url } from "../../../../src/assets/js/share/codec.js";
 import { spendDaily } from "./limits.js";
+import { ensureRacePast, pastOf } from "./past.js";
 import type { Env } from "../env.js";
 
 /* Race now (release 540; plans/races-more.md, change 3, which was L8).
@@ -25,8 +26,10 @@ import type { Env } from "../env.js";
        runs the service kept; with none, the browser's own average, which
        is used for matching only.
      GET /live/now/<code> -> { board, seed, startsAt, recs: [{ handle, pic,
-       rankNo, wpm, acc, ms, log }] }
+       rankNo, wpm, acc, ms, log }], past? }
        The recordings of a Race now, with their logs, for anyone signed in.
+       A race of a past race (release 546, past.ts) adds `past`, { day,
+       hidden }: the day that race ended and how many racers are left out.
 
    The text and the recordings. The service keeps the keystroke log of
    every counted leaderboard run (lb_entries.proof_key, in the SYNC
@@ -72,7 +75,7 @@ export const bandOf = (wpm: number, wide = false) => Math.max(BAND_MIN, wpm * (w
 const roomOf = (env: Env, code: string) => env.RACE_ROOM!.get(env.RACE_ROOM!.idFromName(code));
 
 export type Cand = { user_id: string; handle: string; board: string; seed: number; wpm: number; acc: number; ms: number; proof_key: string };
-export type Rec = { user_id: string; handle: string; wpm: number; acc: number; ms: number; proof_key: string };
+export type Rec = { user_id: string; handle: string; wpm: number; acc: number; ms: number; proof_key: string; race_id?: string };
 
 /* The text and its recordings, from the candidates. Pure, for the tests. */
 export function chooseText(cands: readonly Cand[], mine: readonly string[], wpm: number | null, max = RECS): { board: string; seed: number; recs: Rec[] } | null {
@@ -113,13 +116,13 @@ export async function raceNow(request: Request, env: Env, ctx: ExecutionContext)
   await limitUser(env, user.id);
   const body = await readJsonObject(request, 256, "That is too much to send.");
   if (Object.keys(body).some((k) => k !== "wpm")) throw new HttpError(400, "bad_request", "That is not a race.");
-  await Promise.all([ensureRaceNow(env), ensureDefaults(env), ensureOpenDuels(env)]);
+  await Promise.all([ensureRaceNow(env), ensureRacePast(env), ensureDefaults(env), ensureOpenDuels(env)]);
   const wpm = await speedOf(env, user.id, body.wpm);
   const now = Date.now();
 
   /* A Race now still waiting, nearest your speed, with a seat free. */
   const waiting = await env.DB.prepare(
-    `SELECT code, wpm FROM race_now WHERE starts_at > ? ORDER BY ABS(COALESCE(wpm, ?2) - ?2) LIMIT 5`,
+    `SELECT code, wpm FROM race_now WHERE starts_at > ? AND NOT EXISTS (SELECT 1 FROM race_past p WHERE p.code = race_now.code) ORDER BY ABS(COALESCE(wpm, ?2) - ?2) LIMIT 5`,
   ).bind(now + JOIN_MARGIN_MS, wpm ?? 0).all<{ code: string; wpm: number | null }>();
   for (const w of waiting.results ?? []) {
     if (wpm !== null && w.wpm !== null && Math.abs(w.wpm - wpm) > bandOf(w.wpm, true)) continue;
@@ -197,18 +200,31 @@ export async function recordings(request: Request, env: Env, ctx: ExecutionConte
   const out: { handle: string; wpm: number; acc: number; ms: number; log: string; named: boolean }[] = [];
   for (const r of recs) {
     if (await env.DB.prepare(`SELECT 1 FROM blocks WHERE (user_id = ?1 AND blocked_id = ?2) OR (user_id = ?2 AND blocked_id = ?1)`).bind(user.id, r.user_id).first()) continue;
+    const named = !(await optedOut(env, r.user_id, "live_names"));
+    if (r.race_id) {
+      /* A past race's racer (past.ts): their log as the race kept it, while
+         they still let others replay their races. */
+      if (await optedOut(env, r.user_id, "live_replay")) continue;
+      const run = await env.DB.prepare(`SELECT log FROM live_race_runs WHERE race_id = ? AND user_id = ?`).bind(r.race_id, r.user_id).first<{ log: string | null }>();
+      if (!run || !run.log) continue;
+      out.push({ handle: r.handle, wpm: r.wpm, acc: r.acc, ms: r.ms, log: run.log, named });
+      continue;
+    }
     if (await optedOut(env, r.user_id, "boards")) continue;
     if (row.board === "daily" && await optedOut(env, r.user_id, "daily_duel")) continue;
     const obj = await env.SYNC.get(r.proof_key).catch(() => null);
     if (!obj) continue;
-    const named = !(await optedOut(env, r.user_id, "live_names"));
     out.push({ handle: r.handle, wpm: r.wpm, acc: r.acc, ms: r.ms, log: toBase64Url(new Uint8Array(await obj.arrayBuffer())), named });
   }
   const pics = await picturesFor(env, user.id, out.filter((o) => o.named).map((o) => o.handle));
   const recsOut = out.map((o) => o.named
     ? { handle: o.handle, pic: pics.get(o.handle) ?? null, wpm: o.wpm, acc: o.acc, ms: o.ms, log: o.log }
     : { handle: null, pic: null, wpm: o.wpm, acc: o.acc, ms: o.ms, log: o.log });
-  return withRanks(json({ board: row.board, seed: row.seed, startsAt: row.starts_at, recs: recsOut }, request, env, { headers: NO_STORE }), env);
+  /* A race of a past race says so, with the day of that race and how
+     many of its racers are left out (past.ts). */
+  const past = await pastOf(env, code);
+  const shownOut = past ? { ...past, hidden: past.hidden + (recs.length - out.length) } : null;
+  return withRanks(json({ board: row.board, seed: row.seed, startsAt: row.starts_at, recs: recsOut, ...(shownOut ? { past: shownOut } : {}) }, request, env, { headers: NO_STORE }), env);
 }
 
 /* Rows of Race now go with their rooms, a day after they were made. */

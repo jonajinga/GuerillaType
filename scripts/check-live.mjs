@@ -1461,6 +1461,37 @@ async function browserHalf() {
         }
       }
     }
+
+    /* Race this and Races to watch (release 546; plans/races-more.md,
+       change 6): a fresh account finds a race above under Races to watch,
+       opens its replay, presses Race this, races its racers' recordings,
+       and is told where it would have finished. */
+    {
+      const ctxP = await newCtx();
+      const pP = await ctxP.newPage();
+      watchErrors("P", pP);
+      await signIn(pP, "race-this@example.com");
+      await pP.goto(BASE + "/race/", { waitUntil: "load" });
+      await pP.waitForSelector("#race-recent:not([hidden]) #race-recent-list li", { timeout: 20000 });
+      const list = await pP.evaluate(() => [...document.querySelectorAll("#race-recent-list li")].map((li) => ({ name: li.querySelector(".plist__name").textContent, sub: li.querySelector(".plist__sub").textContent, watch: li.querySelector("a.btn").textContent, href: li.querySelector("a.btn").getAttribute("href"), pics: li.querySelectorAll(".race-recent__pics .disc").length })));
+      chk(list.length >= 1 && list.every((r) => r.watch === "Watch" && /^\/practice\/\?live=[A-Z0-9]{4}-[A-Z0-9]{4}&replay=1$/.test(r.href) && r.pics >= 2 && /\.( The winner typed [\d.]+ wpm\.)?$/.test(r.sub) && /, [A-Z][a-z]+ \d{1,2}$/.test(r.name)), "Races to watch lists the races above, each with its test and day, its racers, the winner's speed and Watch", JSON.stringify(list.slice(0, 2)));
+      chk((await fits(pP, "#race-recent")).length === 0, "Races to watch fits at 390 px", (await fits(pP, "#race-recent")).join(", "));
+      await pP.goto(BASE + list[0].href, { waitUntil: "load" });
+      await pP.waitForSelector("#tt-lr-replay-race-this", { timeout: 30000 });
+      await pP.click("#tt-lr-replay-race-this");
+      await pP.waitForURL((u) => /[?&]live=/.test(String(u)) && !/replay=1/.test(String(u)), { timeout: 20000 });
+      await pP.waitForSelector("#tt-lr-seats [data-rec] .live-rec", { timeout: 40000 });
+      const lob = await pP.evaluate(() => ({ title: document.getElementById("tt-lr-title").textContent, recs: document.querySelectorAll("#tt-lr-seats [data-rec]").length }));
+      chk(/^The race of [A-Z][a-z]+ \d{1,2}$/.test(lob.title) && lob.recs >= 1, "Race this opens a lobby named for the race, with its racers as recordings", JSON.stringify(lob));
+      await pP.waitForFunction(() => document.querySelectorAll("#tt-text .tt-char").length > 0 && !document.getElementById("tt-stage").hidden, null, { timeout: 40000 });
+      await pP.waitForFunction(() => !document.getElementById("tt-stage").classList.contains("is-live-hold"), null, { timeout: 20000 });
+      await typeIt(pP, 60, 140);
+      await pP.waitForFunction(() => /^You would have finished/.test((document.getElementById("tt-lr-verdict") || {}).textContent || ""), null, { timeout: 60000 });
+      const fin = await pP.evaluate(() => ({ verdict: document.getElementById("tt-lr-verdict").textContent, again: (document.getElementById("tt-lr-again") || {}).textContent, recs: document.querySelectorAll("#tt-lr-result .place-list__row .live-rec").length }));
+      chk(/^You would have finished (1st|2nd|3rd|\d+th) of \d+: [\d.]+ wpm\.( One racer is not shown\.| \d+ racers are not shown\.)?$/.test(fin.verdict) && fin.again === "Race this again" && fin.recs >= 1, "the finish says where you would have finished, and offers Race this again", JSON.stringify(fin));
+      chk((await fits(pP, "#tt-lr-result")).length === 0, "and fits at 390 px", (await fits(pP, "#tt-lr-result")).join(", "));
+      await ctxP.close();
+    }
   } catch (e) {
     chk(false, "the two browsers ran to the end", e && e.stack ? e.stack.split("\n").slice(0, 4).join(" | ") : String(e));
   } finally {

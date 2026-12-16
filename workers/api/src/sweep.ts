@@ -9,6 +9,7 @@ import { sweepChat } from "./chat/routes.js";
 import { sweepLive } from "./live/routes.js";
 import { sweepRaceNow } from "./live/now.js";
 import { remindDailyRace } from "./live/daily-race.js";
+import { sweepRacePast, tellPastRaces } from "./live/past.js";
 import { sweepMisses, sweepTicker } from "./totals/routes.js";
 import { buildProfileTotals } from "./totals/people.js";
 import { pairRivals, sweepRivals } from "./social/rival.js";
@@ -279,6 +280,10 @@ export async function runSweep(env: Env): Promise<void> {
   await sweepRaceNow(env);
   /* The daily race's reminder (release 542), at 16:17 UTC only. */
   await remindDailyRace(env);
+  /* Race this (release 546): the day's notice to each racer whose race
+     was raced, at 18 UTC only, and its rows after 30 days. */
+  await tellPastRaces(env);
+  await sweepRacePast(env);
   /* Words everyone misses (release 53): a day's misses after 15 days,
      once no drill can be built from them. */
   await sweepMisses(env);

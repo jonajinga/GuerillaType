@@ -15,10 +15,16 @@
      began today and none is on, and when the service does not answer.
    - Online now (release 539, social/online-now.js), signed in.
    - The daily race (release 542): one row, from GET /live/daily.
+   - Races to watch (release 546), signed in: from GET /live/recent, each
+     row the race's test, its racers' pictures and names, the winner's
+     speed and Watch, which opens its replay (and Race this under it).
    - Signed out: the field, and Sign in in place of Make a race. */
 
 import { normalizeInvite } from "../social/invites.js";
 import { signedInHandle } from "../social/add-friend.js";
+import { discNode } from "../social/person.js";
+import { boardName } from "../lb/boards.js";
+import { speedText, speedUnit } from "../util/speed-unit.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -117,6 +123,59 @@ async function setUpDaily() {
   $("race-daily").hidden = false;
 }
 
+/* Races to watch (release 546). "CedarHeron219, BrassKestrel482 and 2
+   more. The winner typed 87 wpm." A race named for its test and its day. */
+export function recentLine(r, unit = speedUnit()) {
+  const names = (r.racers || []).map((x) => x.handle);
+  const more = Math.max(0, (Number(r.n) || names.length) - names.length);
+  const who = names.length <= 1 && !more ? names.join("")
+    : more ? `${names.join(", ")} and ${more} more`
+    : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+  const won = Number(r.wpm) > 0 ? ` The winner typed ${speedText(Number(r.wpm), unit)}.` : "";
+  return `${who}.${won}`;
+}
+export function recentTitle(r) {
+  const long = boardName(r.board, "long");
+  const name = long.includes("\u2026") ? boardName(r.board, "short") : long;
+  const d = new Date(r.endedAt);
+  return Number.isFinite(d.getTime()) ? `${name}, ${d.toLocaleDateString("en-US", { month: "long", day: "numeric" })}` : name;
+}
+async function setUpRecent() {
+  if (!signedInHandle() || !document.querySelector('meta[name="gt-api"]')) return;
+  let r = null;
+  try { r = await (await import("../net/live-api.js")).getRecentRaces(); } catch { return; }
+  const races = r && Array.isArray(r.races) ? r.races.filter((x) => x && typeof x.code === "string" && normalizeInvite(x.code)) : [];
+  if (!races.length) return;
+  const ul = $("race-recent-list");
+  for (const x of races) {
+    const li = document.createElement("li");
+    li.className = "glist__row person plist__item race-recent__row";
+    const pics = document.createElement("span");
+    pics.className = "race-recent__pics";
+    for (const p of (x.racers || []).slice(0, 4)) pics.append(discNode(p.handle, "disc--small", p.pic || null));
+    const who = document.createElement("span");
+    who.className = "plist__who";
+    const name = document.createElement("span");
+    name.className = "plist__name";
+    name.textContent = recentTitle(x);
+    const line = document.createElement("span");
+    line.className = "plist__sub";
+    line.textContent = recentLine(x);
+    who.append(name, line);
+    const a = document.createElement("a");
+    a.className = "btn";
+    a.textContent = "Watch";
+    a.href = `/practice/?live=${encodeURIComponent(x.code)}&replay=1`;
+    a.setAttribute("aria-label", `Watch the race: ${recentTitle(x)}`);
+    const acts = document.createElement("div");
+    acts.className = "plist__acts";
+    acts.append(a);
+    li.append(pics, who, acts);
+    ul.append(li);
+  }
+  $("race-recent").hidden = false;
+}
+
 /* Online now (release 539): the whole list, signed in. */
 async function setUpOnline() {
   if (!signedInHandle()) return;
@@ -157,4 +216,5 @@ if (typeof document !== "undefined" && $("race-root")) {
   setUpQuiet();
   setUpOnline();
   setUpDaily();
+  setUpRecent();
 }

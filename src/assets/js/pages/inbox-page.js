@@ -260,6 +260,20 @@ export const ASK_PAGES = {
    "" for nobody named. The rank is the account service's (fromRankNo). */
 const sender = (n) => (n && n.from ? codenameText(n.from, n.fromRankNo) : "");
 
+/* Race this (release 546): "2 people raced your race of December 14.
+   CedarHeron219 beat you." The day is the race's, in UTC as kept. */
+export function pastRaceLine(d) {
+  const n = Math.max(1, Math.floor(Number(d && d.n)) || 1);
+  const at = d && /^\d{4}-\d{2}-\d{2}$/.test(d.day || "") ? new Date(`${d.day}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" }) : "";
+  const beat = Math.max(0, Math.floor(Number(d && d.beat)) || 0);
+  const by = d && typeof d.by === "string" && TAKER.test(d.by) ? d.by : "";
+  const first = `${n} ${n === 1 ? "person" : "people"} raced your race${at ? ` of ${at}` : ""}.`;
+  const second = !beat ? (n === 1 ? "You stayed ahead." : "You stayed ahead of every one.")
+    : by ? (beat === 1 ? `${by} beat you.` : `${by} and ${beat - 1} more beat you.`)
+    : beat === 1 ? (n === 1 ? "They beat you." : "One of them beat you.") : `${beat} of them beat you.`;
+  return `${first} ${second}`;
+}
+
 export function noticeText(n, titles, names) {
   const who = sender(n) || "Someone";
   const from = sender(n);
@@ -387,6 +401,11 @@ export function noticeText(n, titles, names) {
          speed and yours. */
       const h = typeof d.handle === "string" && TAKER.test(d.handle) ? d.handle : "Someone";
       return [`${h} took your duel: ${speed(d.wpm)} to your ${speed(d.theirs)}.`, day];
+    }
+    case "past_race": {
+      /* Race this (release 546): the day's runs against your race,
+         gathered into one notice, and one who beat you, if any. */
+      return [pastRaceLine(d), day];
     }
     case "open_duel_more": {
       /* The takers since, gathered into one notice a day (D2). */
@@ -654,6 +673,9 @@ export function mountInbox() {
           m.wireFriendButton(add, them, state, say);
         }).catch(() => add.remove());
       }
+    } else if (n.kind === "past_race" && typeof n.pastRace === "string" && LIVE_CODE.test(n.pastRace)) {
+      /* The race that was raced, on its replay, where Race this is. */
+      box.append(action("Open", "open", { href: `/practice/?live=${encodeURIComponent(n.pastRace)}&replay=1`, aria: "Open the race's replay" }));
     } else if (n.kind === "open_duel_more" && typeof n.openDuel === "string") {
       box.append(action("Open", "open", { href: `/d/${encodeURIComponent(n.openDuel)}`, aria: "Open the duel" }));
     } else if (n.kind === "open_duel" && typeof n.openDuel === "string") {

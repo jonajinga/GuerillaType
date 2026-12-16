@@ -26,7 +26,7 @@
     offers Watch while a race open to watching is under way (GET
     /live/today), and is left out when there is nothing to say. Online
     now, Race now, open races and the daily race join this page in later
-    releases. pages/race-page.js. -#}
+    releases; Races to watch joined it in release 546. pages/race-page.js. -#}
 {% import "partials/apple.njk" as apple %}
 <div class="you-page invite-page od-page race-page" id="race-root">
   {{ apple.title("Race", {
@@ -37,7 +37,8 @@
       "Race now races people near your speed, whoever is on the site. It waits up to 10 seconds for them. A seat nobody takes is a recording: a real run on the same text by someone near your speed, played back and marked Recording.",
       "Make a race opens the Duel sheet with Live on. Choose Anyone with the link, or friends, and the lobby opens with the link to share.",
       "Have a code? Enter the code or the link you were sent, signed in or not, and press Join.",
-      "The daily race starts every day at the same moment, shown here in your own time, on the day's Daily text. Its lobby opens 10 minutes before."
+      "The daily race starts every day at the same moment, shown here in your own time, on the day's Daily text. Its lobby opens 10 minutes before.",
+      "Races to watch lists races of the last seven days that were open to watching. Race this, under a race's replay, races you against its racers' own keystrokes, and tells you where you would have finished."
     ],
     info: { label: "How races work", guide: "live-duels" }
   }) }}
@@ -65,6 +66,17 @@
       <ul class="glist__rows" aria-labelledby="race-daily-h">
         <li class="glist__row race-daily__row"><span class="glist__label"><span id="race-daily-when"></span><span class="glist__sub" id="race-daily-sub">Today's Daily, 50 words. A seat nobody takes is a recording.</span></span><a class="btn" id="race-daily-go" href="/race/" hidden></a></li>
       </ul>
+    </div>
+  </div>
+  {#- Races to watch (release 546): signed in, up to ten races of the last
+      seven days that were open to watching, drawn by pages/race-page.js
+      from GET /live/recent and left out when there are none. Each opens
+      the race's replay, where Race this is. -#}
+  <div class="glist race-recent" id="race-recent" hidden>
+    <div class="glist__group">
+      <h2 class="glist__title" id="race-recent-h">Races to watch</h2>
+      <ul class="glist__rows plist" id="race-recent-list" aria-labelledby="race-recent-h"></ul>
+      <p class="glist__footnote">Watch plays a race again. Race this, under it, races you against its racers' own keystrokes.</p>
     </div>
   </div>
   {#- Online now (release 539): signed in, drawn by social/online-now.js. -#}

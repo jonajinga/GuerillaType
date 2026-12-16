@@ -446,9 +446,15 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     const s = rnStartsIn();
     return s > 0 ? `The race starts in ${s} ${s === 1 ? "second" : "seconds"}.` : "The race is starting.";
   };
+  /* Race this (release 546): "The race of December 14", in UTC as the
+     service keeps the day. */
+  const pastTitle = (day) => {
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(day || "") ? new Date(`${day}T12:00:00Z`) : null;
+    return d ? `The race of ${d.toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })}` : "Race this";
+  };
   function nowLobby() {
     panel.replaceChildren();
-    const h = el("h2", "ranked-panel__title", "Race now");
+    const h = el("h2", "ranked-panel__title", S.rn.past ? pastTitle(S.rn.past.day) : "Race now");
     h.id = `${P}-title`;
     panel.append(liveMark(0), h);
     const ul = el("ul", "live-seats");
@@ -972,6 +978,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       id: `${P}-replay`, data, speed, say,
       onRound: (r) => openReplay(r),
       onClose: () => closeReplay(true),
+      onRace: (await signedIn()) && !S.guest ? (r, b, note) => racePastNow(S.code, r, b, note) : null,
     });
     replayHost.replaceChildren(rview.el);
     await rview.ready;
@@ -1332,6 +1339,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
             n: REC_N + i, handle: typeof x.handle === "string" && x.handle ? x.handle : "A racer", pic: x.handle ? x.pic || null : null,
             rank: x.handle && x.rankNo ? x.rankNo : null, wpm: Number(x.wpm), acc: Number(x.acc) || 0, log: x.log, rec: true, here: true,
           }));
+          if (r && r.past && typeof r.past === "object") S.rn.past = { of: typeof r.past.of === "string" ? r.past.of : null, round: Number.isInteger(r.past.round) ? r.past.round : null, day: typeof r.past.day === "string" ? r.past.day : "", hidden: Math.max(0, Number(r.past.hidden) || 0) };
           if (S.view === "lobby") paintLobby();
         }).catch(() => { if (S.rn) S.rn.recs = []; });
       }
@@ -1569,7 +1577,8 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       const myRow = rows.find((r) => r.you);
       if (mine) {
         verdict.textContent = mine.state === "counted"
-          ? (S.rn && myRow ? `You finished ${ordinal(myRow.place)} of ${rows.length}: ${speed(mine.wpm)}.` : `You finished ${ordinal(mine.place)} of ${S.result.length}: ${speed(mine.wpm)}.`)
+          ? (S.rn && S.rn.past && myRow ? `You would have finished ${ordinal(myRow.place)} of ${rows.length}: ${speed(mine.wpm)}.${S.rn.past.hidden === 1 ? " One racer is not shown." : S.rn.past.hidden > 1 ? ` ${S.rn.past.hidden} racers are not shown.` : ""}`
+            : S.rn && myRow ? `You finished ${ordinal(myRow.place)} of ${rows.length}: ${speed(mine.wpm)}.` : `You finished ${ordinal(mine.place)} of ${S.result.length}: ${speed(mine.wpm)}.`)
           : mine.state === "not counted" ? "Your run was not counted. Type it again in the next race." : "You did not finish.";
         if (!verdict.dataset.said || verdict.dataset.said !== verdict.textContent) { verdict.dataset.said = verdict.textContent; say(verdict.textContent); }
       }
@@ -1617,6 +1626,18 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     if (keep && keep !== document.activeElement.id) { const again = document.getElementById(keep); if (again) again.focus({ preventScroll: true }); }
   }
 
+  /* Race this (release 546): a race of your own on a past race's text,
+     its racers as recordings; the new room's lobby opens at once. */
+  async function racePastNow(code, round, b, note) {
+    if (!S.api) S.api = await import("../net/live-api.js");
+    try {
+      const r = await S.api.racePast(code, round);
+      await leaveThen(`/practice/?live=${encodeURIComponent(r.code)}`);
+    } catch (e) {
+      b.disabled = false;
+      if (note) note.textContent = e && e.code === "no_racers" ? "Nobody in this race can be raced again." : S.api.liveErrorText(e);
+    }
+  }
   async function raceNowAgain(b) {
     try {
       const r = await S.api.raceNow(S.own && S.own.wpm ? S.own.wpm : undefined);
@@ -1636,9 +1657,12 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     if (row) return;
     row = el("div", "ranked-result__actions");
     row.id = `${P}-actions`;
-    const again = btn(`${P}-again`, S.rn ? "Race now" : "Race again", "btn btn--primary");
+    const past = S.rn && S.rn.past && S.rn.past.of ? S.rn.past : null;
+    const again = btn(`${P}-again`, past ? "Race this again" : S.rn ? "Race now" : "Race again", "btn btn--primary");
     again.addEventListener("click", () => {
       again.disabled = true;
+      /* Race this (release 546): the same past race once more. */
+      if (past) { racePastNow(past.of, past.round, again, document.getElementById(`${P}-again-note`)); return; }
       /* Race now (release 540): a fresh match, near this speed. */
       if (S.rn) { raceNowAgain(again); return; }
       raceAgain();

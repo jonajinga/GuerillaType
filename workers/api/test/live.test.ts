@@ -1843,6 +1843,99 @@ describe("L5, second half: replays (B4a)", () => {
     expect((await fetchReplay(x.code)).status).toBe(404);
   });
 
+  /* Release 546 (plans/races-more.md, change 6): Race this and Races to watch. */
+  const racePast = (code: string, p?: Person, body: Record<string, unknown> = {}) => call("POST", `/live/past/${code}`, { h: p ? p.h : {}, body });
+
+  it("546: Race this makes a one-seat race on the same text with the racers as recordings, and says which race it was", async () => {
+    const x = await replayed();
+    const c = await signIn();
+    expect((await racePast(x.code)).status).toBe(401);
+    expect((await racePast(x.code, c, { round: "x" })).status).toBe(400);
+    expect((await racePast(x.code, c, { round: 1, more: 1 })).status).toBe(400);
+    expect((await racePast("ZZZZ-ZZZ2", c)).status).toBe(404);
+    const made = await racePast(x.code, c, { round: 1 });
+    expect(made.status).toBe(200);
+    const code = made.body.code as string;
+    expect(code).not.toBe(x.code);
+    const recs = await call("GET", `/live/now/${code}`, { h: c.h });
+    expect([recs.body.board, recs.body.seed]).toEqual([x.board, x.start.seed]);
+    expect(recs.body.recs.map((r: any) => [r.handle, r.log])).toEqual([[x.a.u.handle, pack(x.ra.log)], [x.b.u.handle, pack(x.rb.log)]]);
+    expect(recs.body.past).toMatchObject({ hidden: 0, of: x.code, round: 1, day: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) });
+    /* A racer races the others and not themselves. */
+    const own = await racePast(x.code, x.b);
+    expect((await call("GET", `/live/now/${own.body.code}`, { h: x.b.h })).body.recs.map((r: any) => r.handle)).toEqual([x.a.u.handle]);
+    /* Race now never seats a stranger in it. */
+    const d = await signIn();
+    const now = await call("POST", "/live/now", { h: d.h, body: {} });
+    expect(now.status).toBe(200);
+    expect([code, own.body.code]).not.toContain(now.body.code);
+  });
+
+  it("546: Race this leaves out a racer who turned off Let others replay my races, and counts them", async () => {
+    const x = await replayed(async (_a, b) => { expect((await call("PUT", "/live/replay-switch", { h: b.h, body: { on: false } })).status).toBe(200); });
+    const c = await signIn();
+    const made = await racePast(x.code, c);
+    const recs = (await call("GET", `/live/now/${made.body.code}`, { h: c.h })).body;
+    expect(recs.recs.map((r: any) => r.handle)).toEqual([x.a.u.handle]);
+    expect(recs.past.hidden).toBe(1);
+    /* Turned off after the race was made, the log is left out then too. */
+    expect((await call("PUT", "/live/replay-switch", { h: x.a.h, body: { on: false } })).status).toBe(200);
+    const later = (await call("GET", `/live/now/${made.body.code}`, { h: c.h })).body;
+    expect([later.recs.length, later.past.hidden]).toEqual([0, 2]);
+    /* With nobody left, there is nothing to race. */
+    expect((await racePast(x.code, c)).status).toBe(409);
+  });
+
+  it("546: Race this is refused for a race closed to watching, except to its racers, and to a person the maker blocked", async () => {
+    const x = await replayed(async (a) => { expect((await call("PUT", "/live/watch", { h: a.h, body: { on: false } })).status).toBe(200); });
+    expect((await racePast(x.code, await signIn())).status).toBe(404);
+    expect((await racePast(x.code, x.b)).status).toBe(200);
+    const y = await replayed();
+    const c = await signIn();
+    expect((await call("POST", `/blocks/${c.u.handle}`, { h: y.a.h })).status).toBeLessThan(300);
+    expect((await racePast(y.code, c)).status).toBe(404);
+  });
+
+  it("546: Races to watch lists finished races open to watching, newest first, and not a race of a past race", async () => {
+    expect((await call("GET", "/live/recent")).status).toBe(401);
+    const x = await replayed(async (_a, b) => { expect((await call("PUT", "/live/names-switch", { h: b.h, body: { on: false } })).status).toBe(200); });
+    const c = await signIn();
+    await racePast(x.code, c);
+    const r = await call("GET", "/live/recent", { h: c.h });
+    expect(r.status).toBe(200);
+    expect(r.body.races).toHaveLength(1);
+    expect(r.body.races[0]).toMatchObject({ code: x.code, round: 1, board: x.board, n: 2 });
+    expect(r.body.races[0].racers.map((q: any) => q.handle)).toEqual([x.a.u.handle, "A racer"]);
+    expect(r.body.races[0].wpm).toBeGreaterThan(0);
+    /* A race closed to watching is not listed. */
+    await env.DB.prepare("UPDATE live_races SET open_watch = 0").run();
+    expect((await call("GET", "/live/recent", { h: c.h })).body.races).toEqual([]);
+  });
+
+  it("546: each racer hears once, at 18 UTC, how many raced their race and who beat them", async () => {
+    const { tellPastRaces } = await import("../src/live/past.js");
+    const x = await replayed();
+    const c = await signIn();
+    const made = await racePast(x.code, c);
+    const code = made.body.code as string;
+    /* c's run in that race, as the room writes it: faster than both. */
+    await env.DB.prepare(`INSERT INTO live_races (id, code, round, kind, board, seed, maker_id, started_at, ended_at, open_watch) VALUES (?, ?, 1, 'group', ?, ?, ?, ?, ?, 1)`)
+      .bind(`${code}.1`, code, x.board, x.start.seed, c.u.id, new Date().toISOString(), new Date().toISOString()).run();
+    await env.DB.prepare(`INSERT INTO live_race_runs (race_id, user_id, handle, place, wpm, acc, ms, log) VALUES (?, ?, ?, 1, 999, 100, 1000, 'x')`)
+      .bind(`${code}.1`, c.u.id, c.u.handle).run();
+    const at = new Date(Date.now() + 86_400_000);
+    at.setUTCHours(18, 30, 0, 0);
+    expect(await tellPastRaces(env as any, at.getTime() - 3_600_000)).toBe(0);
+    expect(await tellPastRaces(env as any, at.getTime())).toBe(2);
+    for (const p of [x.a, x.b]) {
+      const n = await env.DB.prepare(`SELECT data, ref FROM notices WHERE user_id = ? AND kind = 'past_race'`).bind(p.u.id).first<any>();
+      expect(n.ref).toBe(x.code);
+      expect(JSON.parse(n.data)).toMatchObject({ n: 1, beat: 1, by: c.u.handle });
+    }
+    /* Told once. */
+    expect(await tellPastRaces(env as any, at.getTime())).toBe(0);
+  });
+
   it("is an unknown route while LIVE_ON is not 1", async () => {
     const x = await replayed();
     const unknown = await call("GET", "/no/such/route");
