@@ -31,6 +31,7 @@ plans/races-more.md, change 3 (L8 of plans/duels-and-live-races.md, brought forw
 - The room: a fixed seed and a start time. The lobby alarm at `startsAt` seats everyone here as racing and calls the countdown; with nobody here it closes. `room` and the facts carry `startsAt` while the first round waits (messages.js allows it).
 - The race page: Race now's lobby has no Ready or Start, only the seats (recordings marked with Lucide's history icon and the word Recording, new to the site's icons), a line counting down, Say and Leave. Each recording is played once through the engine (`timelineOf`) and drawn as a cursor; in the place list it shows its speed so far, never its final one. The finish merges the room's result with the recordings by speed, says the person's place among all, and offers Race now in place of Race again.
 - The Race page's first button is Race now; Make a race moves beside it.
+- The privacy page gains a paragraph, Race now: whose posted runs can be recordings, the three switches that keep a run or a name out, blocks, and what is kept for a day. A new guide article, Race now.
 
 ## Release 539: See who is online, and race them (2026-12-16)
 
