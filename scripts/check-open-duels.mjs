@@ -439,7 +439,7 @@ console.log("\n## S. A standing duel on a personal best (the source; release 477
   chk(/id: "privacy-standing-duel", read: \(m\) => m\.getStandingDuels, write: \(m\) => m\.setStandingDuels/.test(sw) && /"privacy-standing-duel": \{\s+label: "Standing duels"/.test(sc) && /row\.toggle\("privacy-standing-duel", \{ checked: true, attrs: "disabled" \}\)/.test(njk) && /accountsOnly: true/.test(sc.slice(sc.indexOf('"privacy-standing-duel"'), sc.indexOf('"privacy-standing-duel"') + 900)), "Settings, under Privacy, has the switch Standing duels, on from the start, with accounts only");
   const priv = read("src/privacy.md");
   chk(/\*\*Standing duels\.\*\* It starts on: while Standing duels is on/.test(priv) && /Turn Standing duels off, in Settings under Privacy, and yours are deleted at once/.test(priv) && /Anyone with its link can take it/.test(priv) && priv.indexOf("**Standing duels.**") > priv.indexOf("**A run you just typed, as a duel.**"), "the privacy page says what a standing duel keeps, who can take it, and that turning it off deletes them");
-  chk(/\*\*Standing duels\.\*\*/.test(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md")), "the guide says it beside Duel after a test");
+  chk(/^## Standing duels/m.test(read("src/_includes/partials/guide/standing-duels.md")), "the guide has an article on standing duels");
   const cl = existsSync(join(ROOT, "src/changelog/release-477.md")) ? read("src/changelog/release-477.md") : "";
   chk(/^release: 477$/m.test(cl) && /^order: 505$/m.test(cl) && /^accounts: true$/m.test(cl) && /- New: Set a personal best/.test(cl) && /- New: Standing duels, in Settings under Privacy/.test(cl) && !/[–—]/.test(cl), "What's new release 477 is there");
 }

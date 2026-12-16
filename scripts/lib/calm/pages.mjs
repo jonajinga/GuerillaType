@@ -260,7 +260,7 @@ export const PAGES = [
   /* The Race page (release 537; plans/races-more.md, change 1): Compete's
      Race row. Signed out, as the gate opens it: the code field and Sign
      in; the quiet line needs the service and is not shown. */
-  { slug: "race", url: "/race/", builds: ON },
+  { slug: "race-live", url: "/race/", builds: ON },
   { slug: "leaderboards", url: "/leaderboards/", builds: ON },
   { slug: "ranked", url: "/ranked/", builds: ON },
   /* The rating (release 37, Q7): Play's Rating row. */

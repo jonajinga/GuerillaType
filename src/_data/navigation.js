@@ -288,7 +288,7 @@ const sections = [
     id: "compete",
     label: "Compete",
     everything: "Everything in Compete",
-    panelCols: ["Leaderboards", "Head to head", "Games"],
+    panelCols: ["Head to head", "Leaderboards", "Games"],
     /* Ranked runs first, as choices: a press starts the run. Signed out
        the same test starts unranked, and one quiet line offers to sign
        in (`join`); nothing waits on it. A choice is its words, the
