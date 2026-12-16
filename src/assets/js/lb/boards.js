@@ -460,4 +460,18 @@ export const RANKED_ENGINE = Object.freeze({
   canFail: false,
 });
 
+/* A live race and a duel (the owner, December 16, 2026): the ranked rules,
+   and every mistake must be fixed before the run can finish, as other race
+   sites ask. Accuracy still counts every wrong key. The settings a person
+   could otherwise bring along are set the same for everyone: no locked
+   words to stand between a racer and a mistake to fix, no blind mode that
+   hides it, and no quick end. */
+export const RACE_ENGINE = Object.freeze({
+  ...RANKED_ENGINE,
+  fixToFinish: true,
+  quickEnd: false,
+  lockCorrectWords: false,
+  blindMode: false,
+});
+
 export { BOARDS };

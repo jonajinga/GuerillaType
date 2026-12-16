@@ -3963,6 +3963,9 @@ function startEngine(target) {
     ignoreLeadSpace: rc.ignoreLeadSpace,
     lockCorrectWords: rc.lockCorrectWords,
     quickEnd: rc.quickEnd,
+    /* A live race and a duel (lb/boards.js RACE_ENGINE): every mistake
+       must be fixed before the run can finish. */
+    fixToFinish: rc.fixToFinish === true,
     blindMode: rc.blindMode,
     indicateTypos: rc.indicateTypos,
     /* Display only (How the text looks): the word the cursor is in is
@@ -8385,10 +8388,11 @@ function speakStep() {
 /* No restart: while a run is going, Restart does nothing, and says so
    once. Esc and End test still end the run. */
 let refusedToldAt = 0;
-function restartRefused() {
-  /* A live race is never restarted from the keys: everyone races the same
-     text, and Race again is the race's own (the owner, December 16, 2026). */
-  if (document.body.classList.contains("is-live-room")) return true;
+function restartRefused(why) {
+  /* A live race is never restarted from the keys or a button: everyone
+     races the same text, and only the race itself starts a new round
+     ("live", pages/live-run.js) (the owner, December 16, 2026). */
+  if (document.body.classList.contains("is-live-room") && why !== "live") return true;
   if (!engine || !engine.running || engine.finished || !(state._mods || []).includes("noRestart")) return false;
   const now = Date.now();
   if (now - refusedToldAt > 4000) {
@@ -10273,7 +10277,7 @@ function keepQuoteOnRestart() {
 }
 
 window.ttRestart = (why) => {
-  if (restartRefused()) return;
+  if (restartRefused(why)) return;
   resultsEl.hidden = true;
   /* Previous and Next quote come through here too, and go where they
      say whatever Repeat quotes says. */

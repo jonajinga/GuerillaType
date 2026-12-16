@@ -211,7 +211,10 @@ export function maxEntriesFor(spec, target) {
         lastKeyAt, flags }
    `chars` is keystrokes, as in the engine's result. `flags` is empty for
    a run that may go on the board. */
-export function verifyRun({ target, log, board } = {}) {
+export function verifyRun({ target, log, board, fix = false } = {}) {
+  /* fix: a live race or a duel (lb/boards.js RACE_ENGINE), which ends only
+     when every letter is right; a run that never got there is short. */
+  const prefs = fix ? { ...RANKED_PREFS, fixToFinish: true } : RANKED_PREFS;
   const L = VERIFY_LIMITS;
   const flags = [];
   const spec = boardSpec(board);
@@ -240,17 +243,17 @@ export function verifyRun({ target, log, board } = {}) {
   const durationMs = spec.duration * 1000;
   /* A time board's run ends on its bell, as the engine ends it: keys
      after it are not counted and the time is the duration. */
-  const a = analyseRun(entries, text, { prefs: RANKED_PREFS, ms: timed ? durationMs : 0, deadline: timed ? durationMs : 0 });
+  const a = analyseRun(entries, text, { prefs, ms: timed ? durationMs : 0, deadline: timed ? durationMs : 0 });
 
   if (timed) {
     if (a.lastKeyAt > durationMs + L.overtimeMs) flags.push("overtime");
   } else {
-    if (a.cursor < length) flags.push("short");
+    if (a.cursor < length || (fix && !a.done)) flags.push("short");
     /* The engine ends a words run on the key that reaches the end of the
        text, so that key is the last one in the log. If the log without
        its last entry had already reached the end, keys were typed after
        the run was over. */
-    else if (entries.length > 1 && analyseRun(entries.slice(0, -1), text, { prefs: RANKED_PREFS }).cursor >= length) {
+    else if (entries.length > 1 && (fix ? analyseRun(entries.slice(0, -1), text, { prefs }).done : analyseRun(entries.slice(0, -1), text, { prefs }).cursor >= length)) {
       flags.push("overrun");
     }
   }

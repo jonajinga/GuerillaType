@@ -74,6 +74,9 @@ function flagsFrom(prefs) {
     skipPunctuation: !!p.skipPunctuation,
     lazyMode: !!p.lazyMode,
     strictSpace: !!p.strictSpace,
+    /* A live race and a duel (lb/boards.js RACE_ENGINE): the run is done
+       only when every letter is right. */
+    fixToFinish: !!p.fixToFinish,
   };
 }
 
@@ -120,6 +123,9 @@ export function analyseRun(keylog, target, opts = {}) {
   let cursor = 0;
   let t = 0;
   let correctKeys = 0;
+  /* fixToFinish: is every letter right as it stands? Asked only at the
+     end of the text. */
+  const allOk = () => { for (let i = 0; i < arr.length; i++) { const x = typed[i]; if (!x || !x.ok) return false; } return true; };
   /* Cleared with no key pressed (skip punctuation): speed counts them,
      accuracy does not (typing-engine.js autoCorrect). */
   let autoKeys = 0;
@@ -195,7 +201,7 @@ export function analyseRun(keylog, target, opts = {}) {
       wordStartPos = cursor;
       wordStartT = t;
       wordFirstT = null;
-      if (cursor >= arr.length && doneAt < 0) doneAt = t;
+      if (cursor >= arr.length && doneAt < 0 && (!f.fixToFinish || allOk())) doneAt = t;
       continue;
     }
     if (op === MARK_BACKSPACE || op === MARK_WORD_BACKSPACE) {
@@ -288,7 +294,7 @@ export function analyseRun(keylog, target, opts = {}) {
         cursor++;
       }
       wordStartT = t;
-      if (cursor >= arr.length && doneAt < 0) doneAt = t;
+      if (cursor >= arr.length && doneAt < 0 && (!f.fixToFinish || allOk())) doneAt = t;
       continue;
     }
 
@@ -335,7 +341,7 @@ export function analyseRun(keylog, target, opts = {}) {
       wordStartT = t;
     }
     if (correct || freedom) cursor++;
-    if (cursor >= arr.length && doneAt < 0) doneAt = t;
+    if (cursor >= arr.length && doneAt < 0 && (!f.fixToFinish || allOk())) doneAt = t;
   }
 
   /* What each key credited (see `c0` above): the last event runs to the
@@ -369,6 +375,8 @@ export function analyseRun(keylog, target, opts = {}) {
     lastKeyAt,
     stoppedEarly,
     cursor,
+    /* The run reached its end (fixToFinish: with every letter right). */
+    done: doneAt >= 0,
     correctKeys,
     /* The characters that stand credited at the end: what speed counts. */
     netChars: net,

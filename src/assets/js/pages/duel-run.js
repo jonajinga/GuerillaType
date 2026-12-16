@@ -33,7 +33,7 @@ import { rankedText, boardSpec, isQuoteBoard } from "../engine/ranked.js";
 import { openShare, reportLink } from "../social/duel-share.js";
 import { verifyRun } from "../engine/verify.js";
 import { encodeLog, toBase64Url, decodeLog, fromBase64Url } from "../share/codec.js";
-import { RANKED_ENGINE } from "../lb/boards.js";
+import { RACE_ENGINE } from "../lb/boards.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
 import { placeText } from "../social/group-race.js";
@@ -835,7 +835,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     box.setAttribute("aria-label", kind.label);
     const eyebrow = `<p class="ranked-result__eyebrow">${htmlEscape(kind.name(item))}</p>`;
     const keylog = Array.isArray(r && r.keylog) ? r.keylog : [];
-    const v = verifyRun({ target: text, log: keylog, board: item.board });
+    const v = verifyRun({ target: text, log: keylog, board: item.board, fix: true });
     const bad = stopped || v.flags.some((f) => REFUSED.has(f) || f.startsWith("bot_"));
     box.innerHTML = `${eyebrow}<p class="ranked-result__verdict" id="${P}-verdict" role="status"></p>`;
     if (head) head.parentNode.insertBefore(box, head);
@@ -889,7 +889,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     /* The second cursor for this run, or null: { wpm, from, charsAt }
        (practice-boot.js draws it with the pace cursor). */
     ghost: () => ghost,
-    applyState, engineConfig: () => RANKED_ENGINE, nextText, started, decorateResults,
+    applyState, engineConfig: () => RACE_ENGINE, nextText, started, decorateResults,
   };
 }
 
