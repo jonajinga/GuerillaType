@@ -99,6 +99,9 @@ const later = {
     "pref-coachCard", "pref-cardSection-coaching",
     /* Save results and your own tags (release 517) */
     "pref-saveResults", "own-tag-new"],
+  /* Race reminders, a device's notifications group for the daily race
+     (release 542) */
+  "account": [...(ACCOUNTS ? ["push-reminders"] : [])],
   "accessibility": [ /* Recent searches in Find a setting (release 413, 6006db98), the Motion switch (6ec4ddd5, 11 December 2026) */
     "pref-recentSearches", "pref-motion"],
 };

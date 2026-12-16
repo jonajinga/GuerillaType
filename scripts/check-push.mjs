@@ -482,7 +482,7 @@ console.log("\n   Settings");
     q: [document.getElementById("push-quiet").checked, document.getElementById("push-quiet-from").value, document.getElementById("push-quiet-to").value],
     from: [...document.querySelectorAll("#push-quiet-from option")].map((o) => o.textContent),
   }));
-  chk(s.value === "On" && s.on && s.kinds && s.quiet && JSON.stringify(s.boxes) === "[true,true,false,false,false,true,true]", "on, the switches show this device's choices", JSON.stringify(s));
+  chk(s.value === "On" && s.on && s.kinds && s.quiet && JSON.stringify(s.boxes) === "[true,true,false,false,false,true,true,true]", "on, the switches show this device's choices (Race reminders, release 542, not named by the device, takes its default)", JSON.stringify(s));
   chk(s.owner, "the owner's account has New messages on the desk");
   chk(JSON.stringify(s.q) === JSON.stringify([true, "1320", "480"]) && s.from.length === 24 && s.from[22] === "10 PM" && s.from[8] === "8 AM" && s.from[0] === "Midnight", "quiet hours, 10 PM to 8 AM, with every hour to choose (P.4 A)", JSON.stringify(s));
   await p.evaluate(() => document.getElementById("push-social").click());
