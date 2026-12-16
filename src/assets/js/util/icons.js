@@ -10,6 +10,8 @@ const PATHS = {
   check: '<path d="M20 6 9 17l-5-5"/>',
   /* A recording in Race now (release 540): a real counted run, replayed. */
   history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+  /* Race again with these people (live/replay-view.js, release 547). */
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
   /* A live race (pages/live-run.js, release 479, L2): radio beside the word
      Live, and wifi-off for a seat that is reconnecting (B6), as the files
      src/assets/img/icons/radio.svg and wifi-off.svg draw them. */

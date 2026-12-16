@@ -979,6 +979,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       onRound: (r) => openReplay(r),
       onClose: () => closeReplay(true),
       onRace: (await signedIn()) && !S.guest ? (r, b, note) => racePastNow(S.code, r, b, note) : null,
+      onAgain: (await signedIn()) && !S.guest ? (r, b, note) => raceAgainWith(S.code, r, b, note) : null,
     });
     replayHost.replaceChildren(rview.el);
     await rview.ready;
@@ -1636,6 +1637,18 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     } catch (e) {
       b.disabled = false;
       if (note) note.textContent = e && e.code === "no_racers" ? "Nobody in this race can be raced again." : S.api.liveErrorText(e);
+    }
+  }
+  /* Race again with these people (release 547): a new room, the others
+     asked at once; this person goes to its lobby as its maker. */
+  async function raceAgainWith(code, round, b, note) {
+    if (!S.api) S.api = await import("../net/live-api.js");
+    try {
+      const r = await S.api.raceAgainWith(code, round);
+      await leaveThen(`/practice/?live=${encodeURIComponent(r.code)}`);
+    } catch (e) {
+      b.disabled = false;
+      if (note) note.textContent = e && e.code === "nobody" ? "Nobody from that race can be asked." : S.api.liveErrorText(e);
     }
   }
   async function raceNowAgain(b) {

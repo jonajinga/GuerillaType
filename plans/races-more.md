@@ -410,6 +410,7 @@ Built and live on main the same day, each with its gates in both builds:
 | 544 | 7 and 11 (first part) | Race beside each other racer at a group or Race now finish |
 | 545 | 10 (achievements) | The Duels and races family, with its ribbon and medal: live races finished, a live race at 100%, duels finished |
 | 546 | 6 | Race this under a replay (a one-seat Race now room on the race's text, its racers as recordings from their kept logs; "You would have finished 2nd of 5"), Races to watch on the Race page (`GET /live/recent`), and one notice a day at 18:00 UTC to each racer whose race was raced (`past_race`) |
+| 547 | 11 (second half) | Race again with these people under the replay of a race you raced: a new room on a new text, every other signed-in racer asked at once (`POST /live/again/<code>`) |
 
 Left to build: public race rooms (change 5); Send my run from a live race (change 7); Race again with these people after the room has closed (change 11); Race me and its cards (change 12); board rows and Discover as doors for change 4. Push sends nothing until the owner adds the three VAPID secrets.
 

@@ -28,6 +28,10 @@ export const getRaceNow = (code) => apiFetch(`/live/now/${enc(code)}`, { quiet: 
    wpm, racers: [{ handle, pic }] }] }. */
 export const racePast = (code, round) => apiFetch(`/live/past/${enc(code)}`, { method: "POST", body: JSON.stringify(Number.isInteger(round) ? { round } : {}) });
 export const getRecentRaces = () => apiFetch("/live/recent", { quiet: true });
+/* Race again with these people (release 547): POST /live/again/<code>
+   { round } -> { code, asked }, a new room, every other signed-in racer
+   of that round asked at once. */
+export const raceAgainWith = (code, round) => apiFetch(`/live/again/${enc(code)}`, { method: "POST", body: JSON.stringify(Number.isInteger(round) ? { round } : {}) });
 export const getOnline = () => apiFetch("/live/online", { quiet: true });
 /* The daily race (release 542): GET /live/daily -> { at, state, code, here },
    and its reminder's switch. */

@@ -1936,6 +1936,35 @@ describe("L5, second half: replays (B4a)", () => {
     expect(await tellPastRaces(env as any, at.getTime())).toBe(0);
   });
 
+  /* Release 547 (plans/races-more.md, change 11): Race again with these people. */
+  it("547: a racer makes a new room and every other signed-in racer is asked at once", async () => {
+    const x = await replayed();
+    const again = (p?: Person, body: Record<string, unknown> = {}) => call("POST", `/live/again/${x.code}`, { h: p ? p.h : {}, body });
+    expect((await again()).status).toBe(401);
+    expect((await again(await signIn())).status).toBe(404);
+    expect((await again(x.a, { round: "x" })).status).toBe(400);
+    const r = await again(x.a, { round: 1 });
+    expect(r.status).toBe(200);
+    expect(r.body.asked).toBe(1);
+    const code = r.body.code as string;
+    expect(code).not.toBe(x.code);
+    const f = await call("GET", `/live/race/${code}`);
+    expect([f.body.open, f.body.kind, f.body.cap]).toEqual([true, "duel", 2]);
+    const n = await env.DB.prepare(`SELECT from_id, ref FROM notices WHERE user_id = ? AND kind = 'live_duel'`).bind(x.b.u.id).first<any>();
+    expect([n.from_id, n.ref]).toEqual([x.a.u.id, code]);
+    expect((await env.DB.prepare(`SELECT maker_id FROM open_duels WHERE code = ?`).bind(code).first<any>()).maker_id).toBe(x.a.u.id);
+  });
+
+  it("547: nobody is asked who blocked you, turned Duels off, or takes races from friends only", async () => {
+    const x = await replayed();
+    expect((await call("PUT", "/live/challenge-switch", { h: x.b.h, body: { on: false } })).status).toBe(200);
+    const r = await call("POST", `/live/again/${x.code}`, { h: x.a.h, body: {} });
+    expect([r.status, r.body.error]).toEqual([409, "nobody"]);
+    const y = await replayed();
+    expect((await call("POST", `/blocks/${y.a.u.handle}`, { h: y.b.h })).status).toBeLessThan(300);
+    expect((await call("POST", `/live/again/${y.code}`, { h: y.a.h, body: {} })).status).toBe(409);
+  });
+
   it("is an unknown route while LIVE_ON is not 1", async () => {
     const x = await replayed();
     const unknown = await call("GET", "/no/such/route");

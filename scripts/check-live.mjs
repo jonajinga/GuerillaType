@@ -1478,6 +1478,7 @@ async function browserHalf() {
       chk((await fits(pP, "#race-recent")).length === 0, "Races to watch fits at 390 px", (await fits(pP, "#race-recent")).join(", "));
       await pP.goto(BASE + list[0].href, { waitUntil: "load" });
       await pP.waitForSelector("#tt-lr-replay-race-this", { timeout: 30000 });
+      chk(!(await pP.$("#tt-lr-replay-again")), "a person who did not race it is not offered Race again with these people");
       await pP.click("#tt-lr-replay-race-this");
       await pP.waitForURL((u) => /[?&]live=/.test(String(u)) && !/replay=1/.test(String(u)), { timeout: 20000 });
       await pP.waitForSelector("#tt-lr-seats [data-rec] .live-rec", { timeout: 40000 });
