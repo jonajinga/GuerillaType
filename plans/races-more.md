@@ -269,7 +269,7 @@ The code is live (releases 78 and 454). It sends nothing until the owner puts th
 
 The service writes these, as it writes a trade's arrival, from `live_race_runs`, never from the browser. They join the ledger as `race:<day>` with the day's total, one id a day. A recording earns its owner nothing.
 
-**XP.** None extra. Since November 7, 2026, XP measures skill alone (notes/xp-model.md, the owner's decision 3: "Skill only"), so a race earns XP only as any run does, by what the run shows of skill. Giving XP for racing would undo that decision; I recommend against it.
+**XP and Service.** A race's run is saved like any test, so it earns XP by what it shows of skill (notes/xp-model.md) and Service points by its typing time, and it is counted in Stats, where races show as their own kind (the owner, December 16, 2026).
 
 **An achievement family, Duels and races.** The twelfth family, with the `sword` icon (Challenges keeps `swords`), and so a twelfth ribbon with its devices and its medal, by the rules in `engine/ribbons.js`. Its ladders:
 
@@ -395,6 +395,8 @@ Smallest first, and findability, Online now and Race now first, as asked.
 R1 changes Compete's menu, which every page carries, so it takes the full release run on the owner's machine; R3 changes the typing page (recorded cursors in a live race), so `typing-perf` runs alone before it ships. The rest take their chosen gates.
 
 ## 7. Decisions for the owner
+
+**The owner answered on December 16, 2026:** "I approve of all recommendations but these should earn xp still and service points and be counted in their stats. Get to work and get it live ASAP." So every recommendation below is the decision, except 13: a race earns XP and Service points as any run does, and races are counted in Stats as a kind of their own. (A race's run is already saved like a test, so it already earns both; what was missing is that Stats cannot tell a race from a plain test. A saved run now records which kind of race or duel it was, and Stats shows races as their own row.)
 
 Each with my recommendation and the reason.
 
