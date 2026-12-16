@@ -910,6 +910,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     S.tracks = new Map();
     S.result = null;
     S.own = null;
+    S.send = null;
     S.doneSent = false;
     S.asked = false;
     S.againFrom = -1;
@@ -1635,6 +1636,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     ol.classList.add("place-list--finish");
     /* Each row is its seat's: a phrase from that person shows beside it,
        and every other seat's row has the mute button. */
+    const friendsWanted = [];
     ol.querySelectorAll(".place-list__row").forEach((li, k) => {
       const r = rowsNow[k];
       if (!r || !Number.isInteger(r.n)) return;
@@ -1655,12 +1657,62 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
           raceWith(s.handle, (t) => { if (note) note.textContent = t || ""; if (t) say(t); }, b);
         });
         li.append(b);
+        friendsWanted.push({ li, handle: s.handle, n: r.n });
       }
     });
     holder.replaceChildren(ol);
+    addSendButtons(friendsWanted);
     renderActions();
     paintSaid();
     if (keep && keep !== document.activeElement.id) { const again = document.getElementById(keep); if (again) again.focus({ preventScroll: true }); }
+  }
+
+  /* Send my run (release 550; plans/races-more.md, change 7): beside each
+     friend's row at the finish, your run from this race as a recorded duel
+     to them, on the same text, as the Duel sheet sends a run just typed
+     (D5): its words as numbers in the site's list and its keystrokes,
+     replayed by the service. Only for a friend, as a duel is, and only
+     when this browser's own replay accepts the run. */
+  async function addSendButtons(rows) {
+    if (!rows.length || !Array.isArray(S.ownKeys) || !S.ownKeys.length || !S.own || !S.text) return;
+    /* The list is drawn again as results arrive: the run is checked and
+       the friends asked once for the finish, and a run sent stays sent. */
+    const key = rows.map((x) => x.handle).sort().join(" ");
+    if (!S.send || S.send.key !== key) {
+      S.send = { key, sent: S.send ? S.send.sent : new Set(), ready: (async () => {
+        const [sheet, who] = await Promise.all([import("../social/duel-sheet.js"), import("../social/add-friend.js")]);
+        const run = sheet.duelRunOf({ text: S.text, keylog: S.ownKeys, wpm: S.own.wpm });
+        return run ? { run, states: await who.friendStates(rows.map((x) => x.handle)) } : null;
+      })().catch(() => null) };
+    }
+    const got = await S.send.ready;
+    if (!got || !got.states) return;
+    const { run, states } = got;
+    for (const x of rows) {
+      if (states.get(x.handle) !== "friends" || !x.li.isConnected || x.li.querySelector(".live-send-one")) continue;
+      const done = S.send.sent.has(x.handle);
+      const b = btn(`${P}-send-${x.n}`, done ? "Sent" : "Send my run", "btn live-race-one live-send-one");
+      if (done) { b.disabled = true; x.li.append(b); continue; }
+      b.setAttribute("aria-label", `Send ${x.handle} your run as a duel`);
+      b.addEventListener("click", async () => {
+        const note = document.getElementById(`${P}-again-note`);
+        b.disabled = true;
+        try {
+          const { DUEL_LIST } = await import("../engine/word-numbers.js");
+          await (await inbox()).startDuel(x.handle, { list: DUEL_LIST, words: run.numbers, log: run.log });
+          b.textContent = "Sent";
+          S.send.sent.add(x.handle);
+          if (note) note.textContent = `${x.handle} has your run. Their result reaches your inbox.`;
+          say(`${x.handle} has your run.`);
+        } catch (e) {
+          b.disabled = false;
+          const t = e && e.message ? e.message : "Your run could not be sent. Try again.";
+          if (note) note.textContent = t;
+          say(t);
+        }
+      });
+      x.li.append(b);
+    }
   }
 
   /* Race this (release 546): a race of your own on a past race's text,
@@ -1767,6 +1819,8 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     }
     const ms = Math.max(0, Math.round(Number(r.ms) || 0));
     S.own = { wpm: Number(r.wpm) || v.wpm || 0, acc: Number(r.accuracy) || v.acc || 0, ms };
+    /* Send my run (release 550): the keystrokes of this run, kept for the tab. */
+    S.ownKeys = keylog;
     if (!S.doneSent && S.client) { S.client.done(ms); S.doneSent = true; }
     verdict.textContent = "Sending your run…";
     renderFinish();

@@ -413,8 +413,9 @@ Built and live on main the same day, each with its gates in both builds:
 | 547 | 11 (second half) | Race again with these people under the replay of a race you raced: a new room on a new text, every other signed-in racer asked at once (`POST /live/again/<code>`) |
 | 548 | 12 (part) | Race me on the results card after a best or a run 5 percent over the recent average (one press, the run as an open duel), and a live race offered on a duel's page while its maker is online (`GET /live/online/<handle>`); the 19 speed cards and Share at a live finish wait |
 | 549 | 5 | Open races on the Race page (`GET /live/open`), Open race in the lobby, and Make my races open in Settings; a group race is listed when made, a duel only when its maker opens it |
+| 550 | 7 | Send my run beside each friend's row at a group or Race now finish: your run from the race as a recorded duel on the same text (D5) |
 
-Left to build: Send my run from a live race (change 7); Race again with these people after the room has closed (change 11); the 19 Race me speed cards and Share at a live finish (change 12); board rows and Discover as doors for change 4. Push sends nothing until the owner adds the three VAPID secrets.
+Left to build: Race again with these people after the room has closed (change 11); the 19 Race me speed cards and Share at a live finish (change 12); board rows and Discover as doors for change 4. Push sends nothing until the owner adds the three VAPID secrets.
 
 ## 7. Decisions for the owner
 

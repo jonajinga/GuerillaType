@@ -22,6 +22,8 @@ On a computer you see every cursor. On a phone you see the one just ahead of you
 
 **Race again** is your **Ready** for the next round, and the person who made the race presses **Start**. If that person leaves, the next person in the list can start the next one.
 
+Beside each other racer's row, **Race** asks that person to race you now, on a new text. Beside a friend's row, **Send my run** sends them your run from this race as a duel: they type the same text against your recording, and the result reaches your inbox.
+
 ### The limits of a group race
 
 - A group race has two to eight seats.
