@@ -43,9 +43,16 @@ const built = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
 /* What a reader sees of a page, as one string. */
 export function readerText(html) {
   const pick = (re) => (html.match(re) || [])[1] || "";
+  /* The built pages are minified: attributes come in any order, quoted
+     or not (<link href=https://... rel=canonical>). */
+  const attrsOf = (name) => [...html.matchAll(new RegExp(`<${name}\\b([^>]*)>`, "gi"))].map(([, raw]) => {
+    const a = {};
+    for (const [, k, v1, v2, v3] of raw.matchAll(/([\w:-]+)(?:=(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)) a[k.toLowerCase()] ??= v1 ?? v2 ?? v3 ?? "";
+    return a;
+  });
   const title = pick(/<title[^>]*>([\s\S]*?)<\/title>/i);
-  const desc = pick(/<meta\s+name="description"\s+content="([^"]*)"/i);
-  const canon = pick(/<link\s+rel="canonical"\s+href="([^"]*)"/i);
+  const desc = attrsOf("meta").find((m) => m.name === "description")?.content || "";
+  const canon = attrsOf("link").find((l) => l.rel === "canonical")?.href || "";
   let main = pick(/<main\b[^>]*>([\s\S]*)<\/main>/i) || pick(/<body\b[^>]*>([\s\S]*)<\/body>/i);
   main = main
     .replace(/<script\b[\s\S]*?<\/script>/gi, " ")

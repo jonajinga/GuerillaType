@@ -68,6 +68,9 @@ if (existsSync(listPath)) {
 const page = (v, script) => `<html><head><title>A page</title><meta name="description" content="Words."><link rel="canonical" href="https://guerillatype.com/a/"><script src="/x.js?v=${v}"></script></head><body><main><h1>A page</h1><script>${script}</script><p>Text <a href="/b/?v=${v}">here</a>.</p></main><footer>Release ${v}</footer></body></html>`;
 chk(hashOf(readerText(page("111", "a()"))) === hashOf(readerText(page("222", "b()"))), "a new build's ?v=, scripts and footer leave the hash alone");
 chk(hashOf(readerText(page("111", "a()"))) !== hashOf(readerText(page("111", "a()").replace("Text", "Other text"))), "a change to the words changes the hash");
+const mini = (d, c) => `<html><head><title>A page</title><meta content="${d}" name=description><link href=${c} rel=canonical></head><body><main><p>Text</p></main></body></html>`;
+chk(hashOf(readerText(mini("Words.", "https://guerillatype.com/a/"))) !== hashOf(readerText(mini("Other words.", "https://guerillatype.com/a/"))), "a minified page's description is read");
+chk(hashOf(readerText(mini("Words.", "https://guerillatype.com/a/"))) !== hashOf(readerText(mini("Words.", "https://guerillatype.com/b/"))), "a minified page's canonical address is read");
 
 console.log(fails ? `\ncheck-indexnow: ${fails} failed` : "\ncheck-indexnow: all passed");
 process.exit(fails ? 1 : 0);
