@@ -193,7 +193,7 @@ export function textKindOf(s) {
 }
 /* The mode, by the name Stats gives it everywhere (stats/mode-names.js);
    a dictation and an endurance run by their own. */
-export const modeOf = (s) => (s.dict ? "Dictation" : Array.isArray(s.sp) && s.sp.length ? "Endurance" : modeName(s.mode));
+export const modeOf = (s) => (s.vs === "live" ? "Live races" : s.vs === "duel" ? "Duels" : s.dict ? "Dictation" : Array.isArray(s.sp) && s.sp.length ? "Endurance" : modeName(s.mode));
 
 /* `names`: { langs: { listId: languageCode }, layouts: { id: name },
    language: (code) => name }. A run's language is its word list's, so

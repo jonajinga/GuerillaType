@@ -407,6 +407,10 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
      235): the Ranked runs page shows your best run of the period on the
      board's card. Only a run typed to its end, the kind a board takes. */
   if (result.context === "ranked" && !result.stopped && !result.suspect && typeof result.rankedBoard === "string" && /^[a-z0-9-]{1,80}$/.test(result.rankedBoard)) entry.rb = result.rankedBoard;
+  /* A live race or a duel (release 538): "live" or "duel", so Stats
+     shows races and duels as kinds of their own. Only on a run of the
+     ranked context, which is the only kind a race or a duel is. */
+  if (result.context === "ranked" && (result.vs === "live" || result.vs === "duel")) entry.vs = result.vs;
 
   /* The time a run adds to the totals (release 311): its active time,
      by the site's one measure (engine/active-time.js: a gap between keys

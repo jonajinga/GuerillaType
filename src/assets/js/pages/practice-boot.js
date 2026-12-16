@@ -4884,6 +4884,12 @@ function handleFinish(result) {
      your result on its card: only a run started from ?ranked=, not a
      duel or a race. */
   result.rankedBoard = params.get("ranked") && ranked && typeof ranked.board === "string" ? ranked.board : null;
+  /* A race or a duel (release 538; the owner, December 16, 2026: races
+     are "counted in their stats"): which, so Stats can show them as a
+     kind of their own. A live race is "live"; every recorded duel (a
+     friend's, an open one, the daily duel, a group race, a bracket's,
+     a relay's) is "duel". */
+  result.vs = liveParam ? "live" : rankedParam && rankedParam !== params.get("ranked") ? "duel" : null;
   /* For the skill model (engine/skill.js): the keys, whether a touch
      screen typed them, and whether an input method did, which a phone
      reports on every tap and so only counts on a keyboard. */

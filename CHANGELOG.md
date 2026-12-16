@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 538: Races and duels in Stats (2026-12-16)
+
+The owner, December 16, 2026: races "should earn xp still and service points and be counted in their stats." A race's run and a duel's were already saved like any test (practice-boot.js, savingOn: "A ranked run, a duel and a race are the exception"), so they already earned skill XP and Service points and counted in the totals; what was missing is that Stats could not tell them from a plain words test.
+
+- A saved run of the ranked context records `vs`: "live" for a live race (`?live=`), "duel" for every recorded duel (a friend's, an open one, the daily duel, a group race, a bracket's and a relay's). A ranked run has none. Nothing strips it in sync, which uploads a run whole.
+- Stats, By kind, Mode: `modeOf` names such a run Live races or Duels. Runs from before this release have no `vs` and stay under their mode.
+
 ## Release 537: A page for live races (2026-12-16)
 
 The first release of plans/races-more.md (change 1, with change 13's quiet line), approved by the owner on December 16, 2026: "I approve of all recommendations ... Get to work and get it live ASAP." Live races existed (releases 478 to 484) but no menu said race: the Live switch sat only on the results card's Duel sheet.
