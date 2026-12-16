@@ -80,7 +80,9 @@ export async function openRaces(request: Request, env: Env, ctx: ExecutionContex
   for (const r of rows) {
     const f = await roomOf(env, r.code).facts().catch(() => null);
     i++;
-    if (!f || !f.open || f.seats >= f.cap || typeof f.startsAt === "number") continue;
+    /* A Race now that someone asked to wait longer is listed while it
+       waits (release 552); one about to start is not worth the walk. */
+    if (!f || !f.open || f.seats >= f.cap || (typeof f.startsAt === "number" && f.startsAt - Date.now() < 5_000)) continue;
     live.push({ code: r.code, handle: r.handle, board: r.board, kind: f.kind || "group", seats: f.seats, cap: f.cap, wpm: typeof r.wpm === "number" && r.wpm > 0 ? Math.round(r.wpm) : null, i });
   }
   const aim = mine && typeof mine.w === "number" && mine.w > 0 ? mine.w : null;

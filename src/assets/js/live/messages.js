@@ -19,7 +19,7 @@ export const PROTOCOL = 1;
 /* B12's two lists, in the plan's order. The gate (scripts/check-live.mjs)
    pins both against the plan. */
 export const CLIENT_TYPES = Object.freeze(["hello", "sync", "ready", "start", "p", "done", "say", "mute", "again", "away", "snap", "leave", "watch", "sit"]);
-export const SERVER_TYPES = Object.freeze(["room", "sync", "seat", "start", "p", "say", "fin", "result", "again", "watching", "err"]);
+export const SERVER_TYPES = Object.freeze(["room", "sync", "seat", "start", "p", "say", "fin", "result", "again", "watching", "err", "wait"]);
 
 /* Why a socket is about to close, or why a message was refused (B8, B12). */
 export const ERR_CODES = Object.freeze([
@@ -98,6 +98,9 @@ const SERVER = {
   result: { list: (v) => Array.isArray(v) && v.length <= MAX_SEAT + 1 && v.every(resultRow) },
   again: { n: (v) => isInt(v, 0, MAX_SEAT) },
   watching: { count: (v) => isInt(v, 0, 1000) },
+  /* Wait longer (release 552): a Race now's new start, on the room's
+     clock, and whether it can be put off again. */
+  wait: { startsAt: (v) => typeof v === "number" && Number.isFinite(v), more: isBool },
   err: { code: (v) => ERR_CODES.includes(v) },
 };
 

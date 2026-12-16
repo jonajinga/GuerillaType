@@ -57,6 +57,9 @@ type Race = {
      made, so the recordings are on it, and the room starts by itself at
      `startsAt` with every seat that is here. */
   fixed?: number; startsAt?: number;
+  /* Wait longer (release 552): the latest the start may be put off to,
+     set at the first press. */
+  waitMax?: number;
 };
 const canWatch = (r: Race) => r.watch !== false;
 type Seat = {
@@ -243,6 +246,23 @@ export class RaceRoom extends DurableObject<Env> {
   }
 
   /* The public facts for the page (GET /live/race/<code>). */
+  /* Wait longer (release 552): a person seated and here in a Race now
+     lobby puts the start off by `step` ms, never past `max` ms after the
+     start first set. Everyone in the room is told the new start. */
+  async wait(key: string, step: number, max: number): Promise<{ ok: boolean; startsAt?: number; more?: boolean }> {
+    const r = this.race();
+    if (!r || r.state !== "lobby" || r.round !== 0 || typeof r.startsAt !== "number") return { ok: false };
+    const s = this.seatByKey(key);
+    if (!s || !this.isHere(s.n)) return { ok: false };
+    const cap = typeof r.waitMax === "number" ? r.waitMax : r.startsAt + max;
+    const next = Math.min(cap, Math.max(r.startsAt, this.now()) + step);
+    if (next <= r.startsAt) return { ok: true, startsAt: r.startsAt, more: false };
+    this.setRace({ startsAt: next, waitMax: cap });
+    await this.ctx.storage.setAlarm(next);
+    this.fanout({ t: "wait", startsAt: next, more: next < cap }, null);
+    return { ok: true, startsAt: next, more: next < cap };
+  }
+
   async facts(): Promise<{ open: boolean; kind: string | null; state: string | null; seats: number; cap: number; here: number; watching: number; watch: boolean; startsAt?: number }> {
     const r = this.race();
     if (!r || r.state === "finished") return { open: false, kind: r?.kind ?? null, state: r ? this.phase(r) : null, seats: 0, cap: r?.cap ?? 0, here: 0, watching: r ? this.watching() : 0, watch: r ? canWatch(r) : false };

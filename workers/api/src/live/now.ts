@@ -227,6 +227,34 @@ export async function recordings(request: Request, env: Env, ctx: ExecutionConte
   return withRanks(json({ board: row.board, seed: row.seed, startsAt: row.starts_at, recs: recsOut, ...(shownOut ? { past: shownOut } : {}) }, request, env, { headers: NO_STORE }), env);
 }
 
+/* POST /live/now/<code>/wait (release 552): Wait longer. A person in a
+   Race now lobby puts its start off by WAIT_STEP_MS, up to WAIT_MAX_MS past
+   the start first set; while it waits it is listed under Open races, so
+   others can find it, and Race now seats people in it as before. */
+export const WAIT_STEP_MS = 20_000;
+export const WAIT_MAX_MS = 60_000;
+export async function waitLonger(request: Request, env: Env, ctx: ExecutionContext, rawCode: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  await Promise.all([ensureRaceNow(env), ensureRacePast(env)]);
+  const code = String(rawCode || "").toUpperCase();
+  const row = await env.DB.prepare(`SELECT n.code, d.maker_id FROM race_now n JOIN open_duels d ON d.code = n.code
+    WHERE n.code = ? AND NOT EXISTS (SELECT 1 FROM race_past p WHERE p.code = n.code)`).bind(code).first<{ code: string; maker_id: string }>();
+  if (!row) throw new HttpError(404, "not_open", "This race is not open.");
+  const r = await roomOf(env, code).wait("u:" + user.id, WAIT_STEP_MS, WAIT_MAX_MS);
+  if (!r.ok || typeof r.startsAt !== "number") throw new HttpError(409, "not_open", "This race has started, or you are not in it.");
+  await env.DB.prepare(`UPDATE race_now SET starts_at = ? WHERE code = ?`).bind(r.startsAt, code).run();
+  const { ensureLiveOpen } = await import("./open-rooms.js");
+  await ensureLiveOpen(env);
+  /* Listed under the name of the person who made it, unless they turned
+     Make my races open off. */
+  if (!(await optedOut(env, row.maker_id, "live_open"))) {
+    await env.DB.prepare(`INSERT OR IGNORE INTO live_open (code, maker_id, made_at) VALUES (?, ?, ?)`).bind(code, row.maker_id, new Date().toISOString()).run();
+  }
+  return json({ startsAt: r.startsAt, more: !!r.more }, request, env, { headers: NO_STORE });
+}
+
 /* Rows of Race now go with their rooms, a day after they were made. */
 export async function sweepRaceNow(env: Env): Promise<number> {
   try {

@@ -265,6 +265,31 @@ describe("549: open races", () => {
   });
 });
 
+describe("552: wait longer", () => {
+  beforeEach(async () => { await env.DB.prepare("DELETE FROM race_now").run().catch(() => {}); await env.DB.prepare("DELETE FROM live_open").run().catch(() => {}); });
+  it("puts a Race now's start off by 20 seconds a press, up to a minute, tells the room, and lists it under Open races", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    const made = await call("POST", "/live/now", { h: a.h, body: { wpm: 40 } });
+    const code = made.body.code as string;
+    const first = made.body.startsAt as number;
+    const A = (await seated(code, a)).s;
+    expect((await call("POST", `/live/now/${code}/wait`, { h: b.h, body: {} })).status).toBe(409);
+    expect((await call("POST", `/live/now/${code}/wait`, { body: {} })).status).toBe(401);
+    const w1 = await call("POST", `/live/now/${code}/wait`, { h: a.h, body: {} });
+    expect(w1.status).toBe(200);
+    expect(w1.body.startsAt).toBeGreaterThanOrEqual(first + 20_000 - 1000);
+    expect(w1.body.more).toBe(true);
+    const told = await A.next("wait");
+    expect(told.startsAt).toBe(w1.body.startsAt);
+    let last = w1.body;
+    for (let i = 0; i < 4; i++) last = (await call("POST", `/live/now/${code}/wait`, { h: a.h, body: {} })).body;
+    expect([last.startsAt, last.more]).toEqual([first + 60_000, false]);
+    expect((await env.DB.prepare("SELECT starts_at FROM race_now WHERE code = ?").bind(code).first<any>()).starts_at).toBe(first + 60_000);
+    const open = (await call("GET", "/live/open", { h: c.h })).body.races;
+    expect(open.map((r: any) => r.code)).toContain(code);
+  });
+});
+
 describe("542: the daily race", () => {
   beforeEach(async () => { await env.DB.prepare("DELETE FROM race_daily").run().catch(() => {}); await env.DB.prepare("DELETE FROM race_now").run().catch(() => {}); });
   const H = (h: number, m = 0, day = 16) => Date.UTC(2026, 11, day, h, m);
@@ -420,7 +445,7 @@ describe("the switch and the routes", () => {
 describe("the message shapes (B12)", () => {
   it("lists the plan's types, in its order", () => {
     expect([...CLIENT_TYPES]).toEqual(["hello", "sync", "ready", "start", "p", "done", "say", "mute", "again", "away", "snap", "leave", "watch", "sit"]);
-    expect([...SERVER_TYPES]).toEqual(["room", "sync", "seat", "start", "p", "say", "fin", "result", "again", "watching", "err"]);
+    expect([...SERVER_TYPES]).toEqual(["room", "sync", "seat", "start", "p", "say", "fin", "result", "again", "watching", "err", "wait"]);
   });
 
   it("accepts every message of B12 and refuses the rest", () => {

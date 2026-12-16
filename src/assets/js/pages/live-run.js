@@ -486,6 +486,31 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     const d = /^\d{4}-\d{2}-\d{2}$/.test(day || "") ? new Date(`${day}T12:00:00Z`) : null;
     return d ? `The race of ${d.toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })}` : "Race this";
   };
+  async function waitLongerNow(w) {
+    w.disabled = true;
+    try {
+      if (!S.api) S.api = await import("../net/live-api.js");
+      const r = await S.api.waitLonger(S.code);
+      onWait({ startsAt: r.startsAt, more: !!r.more });
+      say(r.more ? "The race waits 20 seconds more." : "The race waits as long as it can.");
+    } catch (e) {
+      w.disabled = false;
+      const l = document.getElementById(`${P}-now-line`);
+      if (l && S.api) l.textContent = S.api.liveErrorText(e);
+    }
+  }
+  /* The room's new start, from a press here or anyone else's. */
+  function onWait(m) {
+    if (!S.rn || typeof m.startsAt !== "number") return;
+    S.rn.startsAt = m.startsAt;
+    S.rn.more = m.more !== false;
+    if (S.view === "lobby" && S.roomState === "lobby") {
+      const keep = document.activeElement && document.activeElement.id;
+      nowLobby();
+      const again = keep && document.getElementById(keep);
+      if (again) again.focus(); else { const l = document.getElementById(`${P}-leave`); if (l && keep === `${P}-wait`) l.focus(); }
+    }
+  }
   function nowLobby() {
     panel.replaceChildren();
     const h = el("h2", "ranked-panel__title", S.rn.past ? pastTitle(S.rn.past.day) : "Race now");
@@ -513,6 +538,14 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     line.setAttribute("role", "status");
     panel.append(line);
     const more = el("div", "ranked-panel__actions live-panel__more");
+    /* Wait longer (release 552): 20 seconds more at each press, up to a
+       minute, for people to come; the race is listed under Open races
+       while it waits. Not in a race of a past race, which is yours alone. */
+    if (!S.rn.past && S.rn.more !== false && !S.guest) {
+      const w = btn(`${P}-wait`, "Wait longer");
+      w.addEventListener("click", () => waitLongerNow(w));
+      more.append(w);
+    }
     const leave = btn(`${P}-leave`, "Leave");
     leave.addEventListener("click", () => leaveNow());
     more.append(sayCtl.el, leave);
@@ -1329,7 +1362,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     const c = createLiveClient({ code: S.code, url: liveSocketUrl(S.code, S.guest && S.guest.token, S.watchOnly), storage: (() => { try { return sessionStorage; } catch { return null; } })() });
     c.on("room", (m) => { S.everOpen = true; onRoom(m); })
       .on("seat", onSeat).on("start", onStart).on("p", onPos).on("fin", onFin).on("result", onResult)
-      .on("again", onAgain).on("say", onSayMsg).on("watching", onWatching).on("err", onErr).on("closed", onClosed)
+      .on("again", onAgain).on("say", onSayMsg).on("watching", onWatching).on("wait", onWait).on("err", onErr).on("closed", onClosed)
       .on("status", (s) => {
         if (s === "reconnecting" && (S.phase === "racing" || S.phase === "countdown")) drawRaceList(true);
       });

@@ -391,6 +391,7 @@ From the room to a browser:
 | `again` | `n` | A seat wants to race again |
 | `watching` | `count` | How many watch. Sent to the lobby, the finish and the watchers, and to no racer during a race (L5) |
 | `err` | `code` | Why a socket is about to close, or why a message was refused. L5 adds `no_watch` (not open to watch; the socket is closed), `no_seat` and `locked` |
+| `wait` | `startsAt`, `more` | A Race now's start, put off by Wait longer, on the room's clock, and whether it can be put off again (release 552) |
 
 Speed is not sent. A listener works it out from `i` and `ms`. The room starts no timer and passes each position on as it arrives, so it can sleep between messages. Keep-alive pings are answered by the socket's automatic reply and do not wake the room.
 

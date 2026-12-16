@@ -1,4 +1,4 @@
-import { raceNow, recordings } from "./now.js";
+import { raceNow, recordings, waitLonger } from "./now.js";
 import { racePast, recentRaces } from "./past.js";
 import { raceAgain } from "./again.js";
 import { getOpenSwitch, getRoomOpen, listIfOpen, openRaces, setOpenSwitch, setRoomOpen } from "./open-rooms.js";
@@ -46,7 +46,8 @@ import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendD
        friend may be asked too, if they have Let anyone challenge me on:
        one open ask per pair, and CHALLENGE_DAILY a day (online.ts).
      POST /live/now and GET /live/now/<code>: Race now and its recordings
-       (release 540, now.ts).
+       (release 540, now.ts); POST /live/now/<code>/wait, Wait longer
+       (release 552).
      POST /live/past/<code> and GET /live/recent: Race this, a race of a
        past race, and Races to watch (release 546, past.ts).
      POST /live/again/<code>: Race again with these people, after the
@@ -493,6 +494,7 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   if (parts.length === 2 && parts[1] === "daily-switch" && m === "GET") return getDailySwitch(request, env, ctx);
   if (parts.length === 2 && parts[1] === "daily-switch" && m === "PUT") return setDailySwitch(request, env, ctx);
   if (m === "GET" && parts.length === 3 && parts[1] === "now") return recordings(request, env, ctx, parts[2]!);
+  if (m === "POST" && parts.length === 4 && parts[1] === "now" && parts[3] === "wait") return waitLonger(request, env, ctx, parts[2]!);
   if (parts.length === 2 && parts[1] === "online-switch" && m === "GET") return getOnlineSwitch(request, env, ctx);
   if (parts.length === 2 && parts[1] === "online-switch" && m === "PUT") return setOnlineSwitch(request, env, ctx);
   if (parts.length === 2 && parts[1] === "challenge-switch" && m === "GET") return getChallengeSwitch(request, env, ctx);
