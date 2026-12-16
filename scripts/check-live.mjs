@@ -315,7 +315,7 @@ console.log("\n## F2. Watching (L5, release 482)");
   const at = priv.indexOf(sentence);
   chk(at > priv.indexOf("**Live duels.**") && at < priv.lastIndexOf("{% endif %}", priv.indexOf("## Cookies")), "the privacy page says how to stop watching, in B16's words, inside the accounts condition");
   chk(/Anyone with a live race's link can watch it\./.test(guide) && /"3 watching"/.test(guide) && /\*\*Take a seat\*\*/.test(guide) && /You do not need an account\./.test(guide) && /\*\*Open to watch\*\* in the lobby/.test(guide) && /Let others watch my races\]\(\/settings\/profile-and-data\/#privacy-live-watch\), in Settings under Privacy/.test(guide), "the guide has an article on watching");
-  chk(has(run, ['"Take a seat"', "<span>Open to watch</span>", "This race is not open to watch", "This race has all the watchers it can hold", "${n} watching", 'icon("eye")', "You are watching.", "The race is over.", "Let others watch my races is off in Settings, under Privacy"]) && /role", "switch"/.test(run) && /aria-checked/.test(run), "a watcher's words: Take a seat, the count in words beside the eye, You are watching, The race is over; the maker's switch is a switch with a name, and the two refusals are in plain sentences");
+  chk(has(run, ['"Take a seat"', "Open to watch<span class=\"glist__sub\">", "This race is not open to watch", "This race has all the watchers it can hold", "${n} watching", 'icon("eye")', "You are watching.", "The race is over.", "Let others watch my races is off in Settings, under Privacy"]) && /role", "switch"/.test(run) && /aria-checked/.test(run), "a watcher's words: Take a seat, the count in words beside the eye, You are watching, The race is over; the maker's switch is a switch with a name, and the two refusals are in plain sentences");
   chk(/liveSocketUrl\(S\.code, S\.guest && S\.guest\.token, S\.watchOnly\)/.test(run) && /watchOnly \? "\?w=1"/.test(read("src/assets/js/net/live-api.js")), "a signed-out watcher opens the socket with ?w=1 and no codename");
   const racing = run.slice(run.indexOf("function started(engine)"), run.indexOf("function applyState"));
   chk(!/watching|eye/i.test(racing), "nothing about watchers is added to a racer's race screen");
@@ -693,8 +693,21 @@ async function browserHalf() {
       buttons: [...document.querySelectorAll("#tt-lr button, #tt-lr a.btn")].map((x) => x.textContent.trim()), stageHidden: document.getElementById("tt-stage").hidden,
     }));
     chk(lobbyA.title === "10 words" && lobbyA.seats.length === 2 && lobbyA.seats[0].includes(a.handle) && lobbyA.seats[1] === "Waiting", "the lobby stands where the text will be: the test, a row for A, and Waiting", JSON.stringify(lobbyA));
-    chk(lobbyA.link.endsWith(`/d/${code}`) && ["Share", "Copy link", "Ready", "Say", "Leave", "Type it now"].every((x) => lobbyA.buttons.includes(x)), "with the link, Share, Copy link, Ready, Say, Leave and (for its maker) Type it now", JSON.stringify(lobbyA.buttons));
+    chk(lobbyA.link.endsWith(`/d/${code}`) && (lobbyA.buttons.includes("Share") !== lobbyA.buttons.includes("Copy link")) && ["Ready", "Say", "Leave", "Type it now"].every((x) => lobbyA.buttons.includes(x)), "with the link, one invite button (Share where the device can share, else Copy link), Ready, Say, Leave and (for its maker) Type it now (the lobby of December 16, 2026)", JSON.stringify(lobbyA.buttons));
     chk(lobbyA.focus === "tt-lr-ready" && lobbyA.stageHidden, "Ready has focus", lobbyA.focus);
+    /* LIVE_SHOTS=<dir>: pictures of the lobby at a phone's and a computer's
+       width, for the owner's progress page; nothing is checked. */
+    const shot = async (p, name) => {
+      if (!process.env.LIVE_SHOTS) return;
+      const vp = p.viewportSize();
+      for (const [w, h, tag] of [[390, 844, "phone"], [1280, 900, "desktop"]]) {
+        await p.setViewportSize({ width: w, height: h });
+        await p.waitForTimeout(300);
+        await p.screenshot({ path: join(process.env.LIVE_SHOTS, `${name}-${tag}.png`), fullPage: true });
+      }
+      if (vp) await p.setViewportSize(vp);
+    };
+    await shot(pA, "lobby-duel");
     chk((await fits(pA, "#tt-lr")).length === 0, "the lobby fits at 390 px, with nothing cut off", (await fits(pA, "#tt-lr")).join(", "));
 
     console.log("  The friend is told, and joins");
@@ -848,7 +861,7 @@ async function browserHalf() {
     const rows = (p) => p.evaluate(() => [...document.querySelectorAll("#tt-lr-seats > li")].map((x) => x.textContent.replace(/\s+/g, " ").trim()));
     await pB.waitForFunction((h) => document.getElementById("tt-lr-seats").textContent.includes(h), guest.handle, { timeout: 15000 });
     const seatsB = await rows(pB), seatsG = await rows(pG);
-    chk(seatsB.length === 2 && seatsB.some((x) => x.includes(guest.handle)) && seatsG.length === 2 && seatsG.some((x) => x.includes(guest.handle) && x.includes("You")) && seatsG.some((x) => x.includes(b.handle)), "the guest shows in both lobbies under that codename", JSON.stringify([seatsB, seatsG]));
+    chk(seatsB.length === 2 && seatsB.some((x) => x.includes(guest.handle)) && seatsG.length === 2 && seatsG.some((x) => x.includes(guest.handle) && x.includes("(you)")) && seatsG.some((x) => x.includes(b.handle)), "the guest shows in both lobbies under that codename", JSON.stringify([seatsB, seatsG]));
     chk(await pB.evaluate(() => !!document.getElementById("tt-lr-mute-1")) && await pG.evaluate(() => !!document.getElementById("tt-lr-mute-0") && !document.getElementById("tt-lr-mute-1")), "each has a mute button on the other's row and none on its own");
     chk((await fits(pG, "#tt-lr")).length === 0, "the guest's lobby fits at 390 px", (await fits(pG, "#tt-lr")).join(", "));
 
@@ -940,8 +953,9 @@ async function browserHalf() {
     chk((await apiCall(pA, "POST", "/live/race", { code: w1.code, kind: "duel", seats: 2 })).status === 200, "a room opens for the watching section");
     await pA.goto(`${BASE}/practice/?live=${w1.code}`, { waitUntil: "load" });
     await pA.waitForSelector("#tt-lr-open-watch", { timeout: 25000 });
-    const sw1 = await pA.evaluate(() => { const e = document.getElementById("tt-lr-open-watch"); return { tag: e.tagName, role: e.getAttribute("role"), on: e.getAttribute("aria-checked"), text: e.textContent.replace(/\s+/g, " ").trim(), icon: !!e.querySelector('svg[aria-hidden="true"]') }; });
-    chk(sw1.tag === "BUTTON" && sw1.role === "switch" && sw1.on === "true" && /^Open to watch On$/.test(sw1.text) && sw1.icon, "the maker's lobby has Open to watch, a switch with a name, on to begin with", JSON.stringify(sw1));
+    const sw1 = await pA.evaluate(() => { const e = document.getElementById("tt-lr-open-watch"); return { tag: e.tagName, role: e.getAttribute("role"), on: e.getAttribute("aria-checked"), text: e.textContent.replace(/\s+/g, " ").trim(), icon: !!e.querySelector('.switch__track[aria-hidden="true"]') }; });
+    await shot(pA, "lobby-maker");
+    chk(sw1.tag === "BUTTON" && sw1.role === "switch" && sw1.on === "true" && /^Open to watch/.test(sw1.text) && sw1.icon, "the maker's lobby has Open to watch, a switch row with a name, on to begin with (a switch row since December 16, 2026)", JSON.stringify(sw1));
     await pB.goto(`${BASE}/practice/?live=${w1.code}`, { waitUntil: "load" });
     await pB.waitForSelector("#tt-lr-ready:not([disabled])", { timeout: 25000 });
     await pA.waitForFunction(() => document.querySelectorAll("#tt-lr-seats > li:not([data-empty])").length === 2, null, { timeout: 15000 });
@@ -968,7 +982,7 @@ async function browserHalf() {
     const closedW = await pW.evaluate(() => ({ title: document.getElementById("tt-lr-title").textContent, body: document.getElementById("tt-lr-note-line").textContent, rec: document.getElementById("tt-lr-recorded").getAttribute("href") }));
     chk(closedW.title === "This race is not open to watch" && /^Its maker turned off Open to watch\. /.test(closedW.body) && closedW.rec === `/d/${w1.code}`, "turned off, a watcher already there is told in a plain sentence and let go", JSON.stringify(closedW));
     chk((await fits(pW, "#tt-lr")).length === 0, "and the sentence fits at 390 px", (await fits(pW, "#tt-lr")).join(", "));
-    chk(await pA.evaluate(() => { const e = document.getElementById("tt-lr-open-watch"); return e.getAttribute("aria-checked") === "false" && /Off$/.test(e.textContent.trim()); }), "the maker's switch reads Off");
+    chk(await pA.evaluate(() => { const e = document.getElementById("tt-lr-open-watch"); return e.getAttribute("aria-checked") === "false"; }), "the maker's switch is off");
     chk((await apiCall(pA, "GET", `/live/race/${w1.code}`)).body.watch === false, "and the room says it is not open to watch");
     const ctxW2 = await newCtx();
     const pW2 = await ctxW2.newPage();
@@ -994,7 +1008,7 @@ async function browserHalf() {
     await pW3.click("#tt-lr-take-seat");
     await pW3.waitForSelector("#tt-lr-ready:not([disabled])", { timeout: 25000 });
     const taken = await pW3.evaluate(() => [...document.querySelectorAll("#tt-lr-seats > li:not([data-empty])")].map((x) => x.textContent.replace(/\s+/g, " ").trim()));
-    chk(taken.length === 2 && taken.some((x) => x.includes("You")) && await pW3.evaluate(() => !document.getElementById("tt-lr-take-seat")), "and takes it, under a codename made for the visit", JSON.stringify(taken));
+    chk(taken.length === 2 && taken.some((x) => x.includes("(you)")) && await pW3.evaluate(() => !document.getElementById("tt-lr-take-seat")), "and takes it, under a codename made for the visit", JSON.stringify(taken));
     await ctxW3.close();
 
     console.log("  Watching (L5): a race under way");

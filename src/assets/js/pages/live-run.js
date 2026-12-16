@@ -362,15 +362,17 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     const name = el("span", "live-seat__name");
     setCodename(name, s.handle, s.rank || undefined);
     who.append(discNode(s.handle, "live-seat__disc", s.pic, s.rank || undefined, { patch: false }), name);
-    if (n === S.me) who.append(el("span", "place-list__you", "You"));
+    if (n === S.me) name.append(el("span", "live-seat__you", " (you)"));
+    /* The seat's state in words at the row's end (the lobby of December
+       16, 2026): Ready with its check, Not ready, or Reconnecting. */
     const state = el("span", "live-seat__state");
     if (!s.here) {
       state.dataset.here = "0";
-      state.innerHTML = `${icon("wifi-off")}<span class="visually-hidden">Reconnecting</span>`;
+      state.innerHTML = `${icon("wifi-off")}<span>Reconnecting</span>`;
     } else if (s.ready) {
       state.dataset.ready = "";
-      state.innerHTML = `${icon("check")}<span class="visually-hidden">Ready</span>`;
-    }
+      state.innerHTML = `${icon("check")}<span>Ready</span>`;
+    } else state.innerHTML = "<span>Not ready</span>";
     li.append(who, state);
     if (n !== S.me && S.me >= 0) li.append(muteButton(n, s));
     return li;
@@ -418,10 +420,10 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   /* Open to watch: the maker's switch in the lobby (B4). */
   function watchSwitch() {
     const on = S.watchOpen;
-    const b = btn(`${P}-open-watch`, "", "btn btn--small live-switch");
+    const b = btn(`${P}-open-watch`, "", "glist__row live-switch");
     b.setAttribute("role", "switch");
     b.setAttribute("aria-checked", on ? "true" : "false");
-    b.innerHTML = `${icon(on ? "eye" : "eye-off")}<span>Open to watch</span> <span class="live-switch__state" aria-hidden="true">${on ? "On" : "Off"}</span>`;
+    b.innerHTML = `<span class="glist__label">Open to watch<span class="glist__sub">Anyone with the link can watch.</span></span><span class="switch__track" aria-hidden="true"></span>`;
     b.addEventListener("click", () => {
       if (!S.client) return;
       S.watchNote = "";
@@ -436,10 +438,10 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
      the service once; until it answers, the switch is not drawn. */
   function openSwitch() {
     const on = !!S.listOpen;
-    const b = btn(`${P}-open-race`, "", "btn btn--small live-switch");
+    const b = btn(`${P}-open-race`, "", "glist__row live-switch");
     b.setAttribute("role", "switch");
     b.setAttribute("aria-checked", on ? "true" : "false");
-    b.innerHTML = `${icon("users")}<span>Open race</span> <span class="live-switch__state" aria-hidden="true">${on ? "On" : "Off"}</span>`;
+    b.innerHTML = `<span class="glist__label">Open race<span class="glist__sub">Listed on the Race page until it starts.</span></span><span class="switch__track" aria-hidden="true"></span>`;
     b.addEventListener("click", async () => {
       const want = !S.listOpen;
       b.disabled = true;
@@ -537,15 +539,18 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     line.id = `${P}-now-line`;
     line.setAttribute("role", "status");
     panel.append(line);
-    const more = el("div", "ranked-panel__actions live-panel__more");
     /* Wait longer (release 552): 20 seconds more at each press, up to a
        minute, for people to come; the race is listed under Open races
-       while it waits. Not in a race of a past race, which is yours alone. */
+       while it waits. Not in a race of a past race, which is yours alone.
+       It is the lobby's one main button, the width of the panel. */
     if (!S.rn.past && S.rn.more !== false && !S.guest) {
+      const main = el("p", "ranked-panel__actions live-main");
       const w = btn(`${P}-wait`, "Wait longer");
       w.addEventListener("click", () => waitLongerNow(w));
-      more.append(w);
+      main.append(w);
+      panel.append(main);
     }
+    const more = el("div", "live-foot");
     const leave = btn(`${P}-leave`, "Leave");
     leave.addEventListener("click", () => leaveNow());
     more.append(sayCtl.el, leave);
@@ -583,31 +588,36 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     }
     panel.append(seatList());
     const full = S.seats.size >= seatCap();
+    let invite = null;
     if (!full && !again) {
       const url = duelUrl(S.code, location.origin);
-      const box = el("div", "duel-share live-link");
+      /* The invite (the lobby of December 16, 2026): one row, the link
+         without its https://, which fits a phone's line whole, and one
+         button: Share where the device can share, Copy link where it
+         cannot. */
+      const box = el("div", "live-invite");
       box.id = `${P}-share`;
-      const l = el("p", "duel-share__link", url);
+      const what = el("div", "live-invite__what");
+      what.append(el("span", "live-invite__label", "Invite"));
+      const l = el("span", "live-invite__link", url.replace(/^https?:\/\//, ""));
       l.id = `${P}-link`;
-      const row = el("p", "duel-share__actions");
-      const share = btn(`${P}-share-btn`, "Share", "btn btn--primary");
-      const copy = btn(`${P}-copy`, "Copy link");
-      const note = el("p", "duel-share__status");
+      what.append(l);
+      const canShare = typeof navigator.share === "function";
+      const share = btn(canShare ? `${P}-share-btn` : `${P}-copy`, canShare ? "Share" : "Copy link", "btn live-invite__btn");
+      const note = el("p", "live-invite__status");
       note.id = `${P}-share-status`;
       note.setAttribute("role", "status");
       const doCopy = async () => {
         try { await navigator.clipboard.writeText(url); note.textContent = "Link copied."; } catch { note.textContent = "The link could not be copied."; }
       };
-      copy.addEventListener("click", doCopy);
       share.addEventListener("click", async () => {
-        if (navigator.share) { try { await navigator.share({ title: "GuerillaType", text: "Race me now on GuerillaType.", url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+        if (canShare) { try { await navigator.share({ title: "GuerillaType", text: "Race me now on GuerillaType.", url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
         doCopy();
       });
-      row.append(share, copy);
-      box.append(l, row, note);
-      panel.append(box);
+      box.append(what, share, note);
+      invite = box;
     }
-    const main = el("p", "ranked-panel__actions");
+    const main = el("p", "ranked-panel__actions live-main");
     const startLine = (text) => { const line = el("p", "ranked-panel__status", text); line.id = `${P}-start-line`; line.setAttribute("role", "status"); return line; };
     if (again && group()) {
       const b = btn(`${P}-again`, "Race again", "btn btn--primary");
@@ -616,7 +626,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       main.append(b);
       panel.append(main);
       if (isMaker()) {
-        const st = btn(`${P}-start`, "Start");
+        const st = btn(`${P}-start`, "Start", canStart() ? "btn btn--primary" : "btn");
         st.disabled = !canStart();
         st.addEventListener("click", () => pressStart());
         main.append(st);
@@ -639,14 +649,16 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       panel.append(main, line);
     } else {
       const m = meSeat();
-      const ready = btn(`${P}-ready`, m && m.ready ? "Not ready" : "Ready", "btn btn--primary");
+      /* One main button: Ready; once pressed it is the plain Not ready,
+         and a group's maker who can start has Start as the main one. */
+      const ready = btn(`${P}-ready`, m && m.ready ? "Not ready" : "Ready", m && m.ready ? "btn" : "btn btn--primary");
       ready.setAttribute("aria-pressed", m && m.ready ? "true" : "false");
       ready.disabled = S.me < 0;
       ready.addEventListener("click", () => { const mm = meSeat(); if (mm && S.client) { S.client.ready(!mm.ready); /* the room does not echo it back to the sender */ S.seats.set(S.me, { ...mm, ready: !mm.ready }); lobby(); } });
       main.append(ready);
       panel.append(main);
       if (group() && isMaker()) {
-        const st = btn(`${P}-start`, "Start");
+        const st = btn(`${P}-start`, "Start", canStart() ? "btn btn--primary" : "btn");
         st.disabled = !canStart();
         st.addEventListener("click", () => pressStart());
         main.append(st);
@@ -658,24 +670,37 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
         panel.append(line);
       }
     }
+    if (invite) panel.append(invite);
+    /* The maker's settings for this race, as switch rows (December 16,
+       2026), where they were buttons that read On and Off. */
     if (iMake() && !again) {
-      const wrow = el("p", "ranked-panel__actions live-panel__watch");
-      wrow.append(watchSwitch());
       askOpen();
-      if (S.listOpen !== undefined && !S.guest) wrow.append(openSwitch());
-      panel.append(wrow);
-      if (S.watchNote) { const wn = el("p", "ranked-panel__status", S.watchNote); wn.id = `${P}-watch-note`; wn.setAttribute("role", "status"); panel.append(wn); }
+      const g = el("div", "glist glist--inset live-settings");
+      const grp = el("div", "glist__group");
+      const t = el("p", "glist__title", "This race");
+      const rows = el("div", "glist__rows");
+      rows.append(watchSwitch());
+      if (S.listOpen !== undefined && !S.guest) rows.append(openSwitch());
+      grp.append(t, rows);
+      if (S.watchNote) { const wn = el("p", "glist__footnote", S.watchNote); wn.id = `${P}-watch-note`; wn.setAttribute("role", "status"); grp.append(wn); }
+      g.append(grp);
+      panel.append(g);
     }
-    const more = el("div", "ranked-panel__actions live-panel__more");
+    /* Say and Leave, side by side and of one width. */
+    const more = el("div", "live-foot");
     const leave = btn(`${P}-leave`, "Leave");
     leave.addEventListener("click", () => leaveNow());
     more.append(sayCtl.el, leave);
-    if (S.mine && !again) {
-      const now = btn(`${P}-type-now`, "Type it now");
-      now.addEventListener("click", () => typeItNow());
-      more.append(now);
-    }
     panel.append(more);
+    if (S.mine && !again) {
+      /* The recorded duel, for its maker who would rather not wait: a
+         quiet line, not a third button. */
+      const line = el("p", "live-later");
+      const now = btn(`${P}-type-now`, "Type it now", "btn btn--quiet");
+      now.addEventListener("click", () => typeItNow());
+      line.append(el("span", "", "Rather not wait? "), now, el("span", "", " as a recorded duel."));
+      panel.append(line);
+    }
     if (S.note) { const n = el("p", "ranked-panel__status", S.note); n.id = `${P}-note`; panel.append(n); }
     panel.hidden = false;
     stage.hidden = true;
