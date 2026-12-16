@@ -713,7 +713,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     }[why] || ["This race is not open", "The duel is still there, recorded."];
     const acts = [link(`${P}-recorded`, recordedHref(), S.mine ? "Type it now" : "Open the duel", "btn btn--primary")];
     show(copy[0], copy[1], acts);
-    /* A race that has run is kept 30 days: the replay is offered beside the
+    /* A race that has run is kept (since December 16, 2026, for good): the replay is offered beside the
        recorded duel, and neither door is lost (release 483). */
     if (why !== "taken" && why !== "left") probeReplay(why);
   }
@@ -1034,7 +1034,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       data = await S.api.getLiveReplay(S.code, { round, guestToken: guestTokenNow() });
     } catch (e) {
       if (e && e.status === 404 && tries < 3 && !round) { await new Promise((r) => setTimeout(r, 1200)); return openReplay(round, tries + 1); }
-      const msg = e && e.status === 404 ? "There is no replay of this race. A replay is kept for 30 days." : S.api.liveErrorText(e);
+      const msg = e && e.status === 404 ? "There is no replay of this race." : S.api.liveErrorText(e);
       const p = el("p", "ranked-panel__status", msg);
       p.id = `${P}-replay-error`;
       p.setAttribute("role", "status");
@@ -1104,7 +1104,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     if (err) {
       h.textContent = "There is no replay";
       const p = replayHost.querySelector(`#${P}-replay-error`);
-      p.textContent = "A replay is kept for 30 days, for a race that was open to watch or that you were in. The duel is still there, recorded.";
+      p.textContent = "A replay is kept for a race that was open to watch or that you were in. The duel is still there, recorded.";
     }
   }
 

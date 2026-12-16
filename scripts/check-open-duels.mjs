@@ -153,7 +153,7 @@ console.log("\n## B. The account service");
   chk(/if \(handicap \|\| isQuoteBoard\(board\)\) throw new HttpError\(400, "bad_best"/.test(duels), "a best of three is plain duels on fresh texts");
   chk(/afterRound\(env, series\.id\)[\s\S]{0,120}nextRound\(env, series\.id/.test(duels) && /putNotice\(env, a, b, "duel"[\s\S]{0,80}putNotice\(env, b, a, "duel"/.test(duels), "a done round opens the next on a fresh text, and both are told");
   chk(/DELETE FROM duel_series WHERE \(a_id = \? AND b_id = \?\)/.test(read("workers/api/src/social/routes.ts")), "Block deletes every series between the two");
-  chk(/sweepSeries\(env, noticeCutoff/.test(read("workers/api/src/sweep.ts")), "the sweep deletes a series 30 days after it began");
+  chk(!/sweepSeries\(env, noticeCutoff/.test(read("workers/api/src/sweep.ts")), "a series is kept: the sweep no longer deletes it (December 16, 2026)");
   const t = existsSync(join(ROOT, "workers/api/test/duels-part-two.test.ts")) ? read("workers/api/test/duels-part-two.test.ts") : "";
   chk(["the ghost of an open duel", "link previews", "a rematch", "a best of three"].every((s) => t.includes(`describe("${s}"`)), "the Worker tests are there (workers/api/test/duels-part-two.test.ts)");
 }
@@ -177,7 +177,7 @@ console.log("\n## C. The site's source");
   const priv = read("src/privacy.md");
   chk(/your run's keystrokes and their timing/.test(priv) && /race your run as a second cursor/.test(priv), "the privacy page says the maker's keystrokes are kept, and raced");
   chk(/A preview of the link, where you post it, shows your codename and your speed, and nothing else/.test(priv), "and what a preview of the link shows");
-  chk(/press Rematch/.test(priv) && /A best of three is up to three such duels/.test(priv) && /Block deletes it with the duels/.test(priv) && /a duel, or a best of three is deleted 30 days/.test(priv),
+  chk(/press Rematch/.test(priv) && /A best of three is up to three such duels/.test(priv) && /Block deletes it with the duels/.test(priv) && /A duel and a best of three are kept\./.test(priv),
     "and what a rematch and a best of three keep, and for how long");
   chk(/Best of three plays up to three, and Rematch on a result asks for another/.test(people), "People's help says so");
 }
@@ -259,7 +259,7 @@ console.log("\n## L. A finish that leads on (the source; release 405, D4)");
   chk(/INSERT INTO open_duel_run_logs \(code, user_id, log\) VALUES/.test(od) && /body\.log/.test(od.slice(od.indexOf("INSERT INTO open_duel_run_logs"), od.indexOf("INSERT INTO open_duel_run_logs") + 160)), "a counted challenger's log is kept beside the run, and nothing is kept for a run not counted");
   chk(/out\.passedOn = n\?\.n \?\? 0/.test(od) && /out\.from = \{ handle: from\.handle \}/.test(od), "view tells the maker passedOn, and anyone from");
   const t = existsSync(join(ROOT, "workers/api/test/open-duels.test.ts")) ? read("workers/api/test/open-duels.test.ts") : "";
-  chk(t.includes('describe("Pass it on (D4)"') && /the sweep deletes it 30 days after the duel closes/.test(t), "the Worker tests are there, the sweep's among them");
+  chk(t.includes('describe("Pass it on (D4)"') && /the sweep keeps it for good/.test(t), "the Worker tests are there, the sweep's among them");
   const pl = existsSync(join(ROOT, "src/assets/js/social/place-list.js")) ? read("src/assets/js/social/place-list.js") : "";
   chk(/export function placeList\(rows\)/.test(pl) && /icon\("trophy"\)/.test(pl) && /setAttribute\("aria-label", "Winner"\)/.test(pl) && /\$\{ordinal\(r\.place\)\}, \$\{r\.handle\}, \$\{speed\}, \$\{accText\(r\.acc\)\}/.test(pl) && /discNode\(/.test(pl) && /setCodename\(/.test(pl) && /speedText\(/.test(pl), "the place list: an ol of rows with the trophy, labeled in words, a picture, a whole codename and the speed in the person's unit");
   chk(!/[Dd]uel|[Rr]ace|friend/.test(pl.replace(/\/\*[\s\S]*?\*\//, "")), "and has no duel's word in its code");

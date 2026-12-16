@@ -564,7 +564,7 @@ describe("Pass it on (D4)", () => {
     expect(pc.code).toBeTruthy();
   });
 
-  it("keeps a counted run's log with the duel, and the sweep deletes it 30 days after the duel closes", async () => {
+  it("keeps a counted run's log with the duel, and the sweep keeps it for good (December 16, 2026)", async () => {
     const a = await signIn(), b = await signIn(), c = await signIn();
     const d = await typed(a);
     await take(b, d, 3);
@@ -572,13 +572,10 @@ describe("Pass it on (D4)", () => {
     const n = async () => (await env.DB.prepare("SELECT COUNT(*) AS n FROM open_duel_run_logs").first<any>()).n;
     expect(await n()).toBe(1);
     expect((await env.DB.prepare("SELECT log FROM open_duel_run_logs WHERE user_id = ?").bind(b.u.id).first<any>()).log).toBe(logFor(d, 3));
-    await env.DB.prepare("UPDATE open_duels SET ends_at = ? WHERE code = ?").bind(new Date(Date.now() - 29 * 864e5).toISOString(), d.code).run();
+    await env.DB.prepare("UPDATE open_duels SET ends_at = ? WHERE code = ?").bind(new Date(Date.now() - 400 * 864e5).toISOString(), d.code).run();
     await sweepOpenDuels(env as any);
     expect(await n()).toBe(1);
-    await env.DB.prepare("UPDATE open_duels SET ends_at = ? WHERE code = ?").bind(new Date(Date.now() - 31 * 864e5).toISOString(), d.code).run();
-    await sweepOpenDuels(env as any);
-    expect(await n()).toBe(0);
-    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM open_duels WHERE code = ?").bind(d.code).first<any>()).n).toBe(0);
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM open_duels WHERE code = ?").bind(d.code).first<any>()).n).toBe(1);
   });
 });
 

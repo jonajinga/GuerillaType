@@ -87,7 +87,7 @@ const PRIVACY = [
   "The keystrokes themselves are not kept.",
   "Only the two in a duel see its speeds, once both have typed it; the rest of the camp sees who went through, and the camp sees each part of a relay with its time.",
   "When you leave a camp, your speeds in its brackets are deleted, and a part you typed in its relay keeps its time with no name to it.",
-  "A bracket or a relay, with everything kept for it, is deleted 30 days after it began, or when its camp is closed.",
+  "A bracket or a relay, with everything kept for it, is kept until its camp is closed.",
 ];
 const BRACKET_NOTE = "The bracket moves on only when a duel is finished. If you leave, your opponent goes through.";
 const RELAY_LEDE = "Each member types one part of the same text. The times add up.";
@@ -174,7 +174,7 @@ console.log("\n## B. The account service");
   chk((groups.match(/\.\.\.leaveStatements\(env, /g) || []).length === 2 && /\.\.\.closeStatements\(env, id\)/.test(groups) && /bracket: await bracketStatus\(/.test(groups) && /relay: await relayStatus\(/.test(groups),
     "leaving a group or being removed takes one out; closing it deletes both; GET /groups says where each stands");
   chk((read("workers/api/src/social/routes.ts").match(/\.\.\.leaveStatements\(env, /g) || []).length === 2, "a block takes each out of the other's groups' brackets and relays");
-  chk(/await inRounds\(async \(\) => \(await sweepGames\(env, noticeCutoff, GAMES_BATCH\)\)/.test(read("workers/api/src/sweep.ts")), "the hourly sweep deletes either 30 days after it began");
+  chk(!/sweepGames\(env, noticeCutoff/.test(read("workers/api/src/sweep.ts")), "either is kept until its camp is closed: the hourly sweep no longer deletes it (December 16, 2026)");
   const mig = existsSync(join(ROOT, "workers/api/migrations/0040_brackets_relays.sql")) ? read("workers/api/migrations/0040_brackets_relays.sql") : "";
   chk(["brackets", "bracket_players", "bracket_matches", "relays", "relay_members", "relay_parts"].every((t) => mig.includes(`CREATE TABLE ${t} (`)) && !/DROP|ALTER/.test(mig),
     "migration 0040 makes the six tables, and changes nothing else");

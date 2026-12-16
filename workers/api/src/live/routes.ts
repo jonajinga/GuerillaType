@@ -380,8 +380,8 @@ async function replay(request: Request, env: Env, ctx: ExecutionContext, rawCode
   const who = await whoIs(env, request, ctx, code, q.get("g"));
   const { results } = await env.DB.prepare(
     `SELECT id, round, kind, board, seed, maker_id, ended_at, open_watch FROM live_races
-      WHERE code = ? AND ended_at IS NOT NULL AND started_at >= ? ORDER BY round`,
-  ).bind(code, isoIn(-KEEP_DAYS * DAY_MS)).all<RoundRow>();
+      WHERE code = ? AND ended_at IS NOT NULL ORDER BY round`,
+  ).bind(code).all<RoundRow>();
   const all = results ?? [];
   if (!all.length) throw notFound();
   /* A person who is blocked by the room's maker is told it is not open,
@@ -530,13 +530,10 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   return null;
 }
 
-/* Results in D1 go 30 days after the race began, as a duel's do, and
-   their runs with them (src/sweep.ts). */
-export async function sweepLive(env: Env): Promise<number> {
-  try {
-    const r = await env.DB.prepare(`DELETE FROM live_races WHERE started_at < ?`).bind(isoIn(-KEEP_DAYS * DAY_MS)).run();
-    return r.meta?.changes ?? 0;
-  } catch {
-    return 0;
-  }
+/* Results in D1 were swept 30 days after the race began. Since December
+   16, 2026 races and duels are kept (the owner), with their runs and logs,
+   so every finished race can be watched again; they go only with the
+   account (ON DELETE CASCADE). Kept so callers need not change. */
+export async function sweepLive(_env: Env): Promise<number> {
+  return 0;
 }

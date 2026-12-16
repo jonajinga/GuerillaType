@@ -8,7 +8,7 @@ Open the duel's link and press **Join the race**. If you were given its code ins
 
 ### What a guest keeps
 
-Your run is kept under that codename for 30 days, so the race can be watched again. It is tied to no account. The [privacy page](/privacy/#if-you-sign-in) has the rest.
+Your run is kept under that codename, so the race can be watched again. It is tied to no account. The [privacy page](/privacy/#if-you-sign-in) has the rest.
 
 ### What does not count
 

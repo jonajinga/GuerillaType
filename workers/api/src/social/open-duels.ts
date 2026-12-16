@@ -624,5 +624,7 @@ export async function sweepOpenDuels(env: Env): Promise<void> {
     await env.DB.prepare(`UPDATE open_duels SET told = 1 WHERE code = ?`).bind(d.code).run();
     await putNotice(env, d.maker_id, d.maker_id, "open_duel", { takers: n?.n ?? 0, best: best ? { handle: best.handle, wpm: best.wpm } : null }, d.code);
   }
-  await env.DB.prepare(`DELETE FROM open_duels WHERE ends_at < ? AND standing = 0`).bind(isoIn(-30 * DAY_MS)).run();
+  /* A closed open duel, with its runs and logs, was deleted 30 days after it
+     closed; since December 16, 2026 it is kept (the owner), and goes only
+     with its maker's account. */
 }

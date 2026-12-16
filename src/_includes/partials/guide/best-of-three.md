@@ -20,4 +20,4 @@ The result says things like "You won the best of three, 2 to 1." or "The best of
 
 ### Who sees a series
 
-Only the two of you see a series. A series is deleted 30 days after it began, or when either account is deleted, and blocking either person deletes it with their duels.
+Only the two of you see a series. A series is kept until either account is deleted, and blocking either person deletes it with their duels.

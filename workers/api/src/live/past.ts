@@ -220,7 +220,7 @@ export async function tellPastRaces(env: Env, now = Date.now()): Promise<number>
 export async function sweepRacePast(env: Env): Promise<number> {
   try {
     await ensureRacePast(env);
-    const r = await env.DB.prepare(`DELETE FROM race_past WHERE made_at < ?`).bind(new Date(Date.now() - KEEP_DAYS * DAY_MS).toISOString()).run();
-    return r.meta?.changes ?? 0;
+    /* Kept, as the races they name are (the owner, December 16, 2026). */
+    return 0;
   } catch { return 0; }
 }

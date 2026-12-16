@@ -361,7 +361,7 @@ const MUST = [
   /* Handicap duels (release 58): the average kept, and who sees it. */
   ["/privacy/", "The other player sees your average only after you accept the handicap, and declining ends the duel.", "on"],
   ["/privacy/", "One account can send at most 20 notices, camp invitations and asks to be a study partner or to type a book together a day, friend requests among them", "on"],
-  ["/privacy/", "A notice in the inbox, a duel, or a best of three is deleted 30 days after it was made", "on"],
+  ["/privacy/", "A notice in the inbox is deleted 30 days after it was made, or sooner when you delete it. A duel and a best of three are kept.", "on"],
   ["/privacy/", "a run of your own text never could.", "on"],
   ["/privacy/", "The inbox's Tell, a duel, and a camp race send a run only when you use them", "on"],
   ["/you/inbox/", "A notice is deleted after 30 days. Apart from duels and asks to race, nobody can send more than 20 a day.", "on"],
@@ -383,7 +383,7 @@ const MUST = [
   ["/privacy/", "a week's time typed, runs and best run for your camps are deleted two weeks after the week began, as soon as you are in no camp, or when you turn off Count me in camp totals.", "on"],
   /* A group race (release 41e): what it keeps, who sees it, how long. */
   ["/privacy/", "A camp race keeps each member's speed, which the server works out by replaying the keystrokes, and only the camp sees it.", "on"],
-  ["/privacy/", "and a race in it is deleted 30 days after it began;", "on"],
+  ["/privacy/", "and a race in it is kept until the camp is closed;", "on"],
   [GUIDE_ALL, "Each camp has a Camp race row:", "on"],
   ["/you/friends/", "On from the start. Your friends see the kinds you leave on beneath it. Turning it, or one kind, off deletes what it shared.", "on"],
   ["/you/friends/", "Each item is deleted after 14 days.", "on"],

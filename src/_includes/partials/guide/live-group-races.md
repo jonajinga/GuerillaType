@@ -32,4 +32,4 @@ Beside each other racer's row, **Race** asks that person to race you now, on a n
 
 ### What a group race keeps
 
-The room is kept only for that race, and the results are kept for 30 days. The [privacy page](/privacy/#if-you-sign-in) says what a live race sends. [Live duels](/guide/live-duels/) has the rest of how a live race works.
+The room is kept only for that race, and the results are kept. The [privacy page](/privacy/#if-you-sign-in) says what a live race sends. [Live duels](/guide/live-duels/) has the rest of how a live race works.

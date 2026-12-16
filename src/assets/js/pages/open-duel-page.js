@@ -577,7 +577,7 @@ async function boot() {
     return;
   }
   if (!d && again) {
-    show("This race is over", "It can be watched again for 30 days.");
+    show("This race is over", "It can be watched again.");
     replayLink(code).classList.add("btn--primary");
     $("od-replay").focus();
     return;

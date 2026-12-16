@@ -394,7 +394,7 @@ describe("Groups, closing and the sweep", () => {
     expect(row.relay).toBe(relay.list[0].holder.me ? "open" : "turn");
   });
 
-  it("goes with its group when the group is closed, and is swept 30 days after it began", async () => {
+  it("goes with its group when the group is closed, and is kept until then", async () => {
     const a = await signIn(), b = await signIn();
     const g = await groupOf(a, b);
     await startB(a, g.id);
@@ -403,8 +403,9 @@ describe("Groups, closing and the sweep", () => {
     await env.DB.prepare("UPDATE brackets SET created_at = ?").bind(old).run();
     await env.DB.prepare("UPDATE relays SET created_at = ?").bind(old).run();
     await runSweep(env);
-    for (const t of ["brackets", "bracket_players", "bracket_matches", "relays", "relay_members", "relay_parts"]) {
-      expect((await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${t}`).first<{ n: number }>())?.n).toBe(0);
+    /* Kept until the camp is closed (the owner, December 16, 2026). */
+    for (const t of ["brackets", "relays"]) {
+      expect((await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${t}`).first<{ n: number }>())?.n).toBe(1);
     }
     expect((await inbox(b)).notices).toEqual([]);
 

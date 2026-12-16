@@ -268,9 +268,8 @@ export async function waitLonger(request: Request, env: Env, ctx: ExecutionConte
 /* Rows of Race now go with their rooms, a day after they were made. */
 export async function sweepRaceNow(env: Env): Promise<number> {
   try {
-    /* Kept as long as a race's replay (30 days), so a replay plays its
-       recordings (release 559); a day until then. */
-    const r = await env.DB.prepare(`DELETE FROM race_now WHERE starts_at < ?`).bind(Date.now() - 30 * DAY_MS).run();
-    return r.meta?.changes ?? 0;
+    /* Kept as long as the race's replay, which is kept (the owner,
+       December 16, 2026), so a replay plays its recordings. */
+    return 0;
   } catch { return 0; }
 }

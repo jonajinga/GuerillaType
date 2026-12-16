@@ -4,7 +4,7 @@ When a live race has ended, **Watch the replay** plays it back. It is the same v
 
 ### How to reach it
 
-**Watch the replay** is on the result of a race, for people who raced and for people who watched. A race's link also opens on the replay once the room is gone. The replay is kept for 30 days.
+**Watch the replay** is on the result of a race, for people who raced and for people who watched. A race's link also opens on the replay once the room is gone. The replay is kept, so you can watch any past race again.
 
 ### Who can watch it
 
@@ -32,4 +32,4 @@ The [Race page](/race/) lists races of the last seven days that were open to wat
 
 ### What a replay keeps
 
-Each racer's keystrokes are kept for 30 days, then deleted. [A race as a video](/guide/a-race-as-a-video/) says how to turn a replay into a video. The [privacy page](/privacy/#if-you-sign-in) has the whole list.
+Each racer's keystrokes are kept, and go with the racer's account. [A race as a video](/guide/a-race-as-a-video/) says how to turn a replay into a video. The [privacy page](/privacy/#if-you-sign-in) has the whole list.

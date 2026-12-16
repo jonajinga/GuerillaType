@@ -217,28 +217,10 @@ export async function runSweep(env: Env): Promise<void> {
   await inRounds(async () => (await env.DB.prepare(
     `DELETE FROM notices WHERE id IN (SELECT id FROM notices WHERE at < ? LIMIT ?)`,
   ).bind(noticeCutoff, BATCH).run()).meta.changes ?? 0);
-  await inRounds(async () => (await env.DB.prepare(
-    `DELETE FROM duels WHERE id IN (SELECT id FROM duels WHERE created_at < ? LIMIT ?)`,
-  ).bind(noticeCutoff, BATCH).run()).meta.changes ?? 0);
-  /* A best of three (duel-series.ts), with its rounds, 30 days after it
-     began, as a duel. */
-  await inRounds(() => sweepSeries(env, noticeCutoff, BATCH));
-  /* The duel of the day (release 418, social/daily-duel.ts), 30 days after
-     it was made, as a duel. */
-  await inRounds(() => sweepDailyDuels(env, noticeCutoff, BATCH));
-  /* A group race (release 41e), with its runs, 30 days after it began,
-     as a duel. */
-  await inRounds(async () => (await env.DB.prepare(
-    `DELETE FROM group_race_runs WHERE rowid IN (SELECT rr.rowid FROM group_race_runs rr
-       JOIN group_races r ON r.id = rr.race_id WHERE r.created_at < ? LIMIT ?)`,
-  ).bind(noticeCutoff, BATCH).run()).meta.changes ?? 0);
-  await inRounds(async () => (await env.DB.prepare(
-    `DELETE FROM group_races WHERE id IN (SELECT id FROM group_races WHERE created_at < ? LIMIT ?)`,
-  ).bind(noticeCutoff, BATCH).run()).meta.changes ?? 0);
-  /* A bracket or a relay (release 68), with its rows, 30 days after it
-     began, as a group race (social/group-games.ts). A few at a time,
-     since each takes several rows with it. */
-  await inRounds(async () => (await sweepGames(env, noticeCutoff, GAMES_BATCH)) * (BATCH / GAMES_BATCH));
+  /* Duels, a best of three, the duel of the day, group races, brackets and
+     relays were deleted 30 days after they began. Since December 16, 2026
+     races and duels are kept (the owner); each goes only with the account
+     that made it (ON DELETE CASCADE). */
   await env.DB.prepare(`DELETE FROM send_budget WHERE day < ?`)
     .bind(isoIn(-2 * DAY_MS).slice(0, 10)).run();
   /* A day's count of suggestions (release 57), after two days, as the
