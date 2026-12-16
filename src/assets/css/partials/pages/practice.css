@@ -795,3 +795,9 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .live-foot .live-say{display:block;width:100%}
 .live-later{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 .3em;margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-2);text-align:center}
 .live-panel .live-later .btn{min-height:var(--tap-target, 44px);padding:0 .1em;font:inherit;color:var(--fg-0);text-decoration:underline;text-underline-offset:2px;background:none;border:0;box-shadow:none}
+
+/* A live race's page (pages/live-run.js, is-live-room): everyone races
+   under the same rules, so the bar's Options, pins and restart, and the
+   keys that restart or end a test, are not shown (the owner, December 16,
+   2026). */
+body.is-live-room #tt-options,body.is-live-room #tt-options-panel,body.is-live-room #tt-pins-wrap,body.is-live-room #tt-restart,body.is-live-room #tt-para-restart,body.is-live-room .tt-keys{display:none !important}

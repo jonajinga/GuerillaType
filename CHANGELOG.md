@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 557: A calmer race lobby (2026-12-16)
+
+- The owner's request of December 16, 2026. The lobby's seats are rows on one surface, each with its state in words (Ready, Not ready, Reconnecting) and "(you)" beside your codename. Ready is the one main button the width of the panel; once pressed it is the plain Not ready, and a group's maker who can start has Start as the main one. The invite is one row: the link without https://, and one button, Share where the device can share and Copy link where it cannot. The maker's Open to watch and Open race are switch rows under "This race". Say and Leave are side by side and of one width; Type it now is a quiet line. Race now's lobby has Wait longer as its main button.
+- A live race's page (body.is-live-room) hides Options, the pins, restart and the key hints, and refuses a restart from the keys.
+- The live gate's lobby checks follow; LIVE_SHOTS=<dir> saves the lobby at 390 and 1280 px.
+
 ## Release 556: Your own picture, everywhere (2026-12-16)
 
 - The owner's decision of December 16, 2026: the account's own picture is shown to everyone, wherever the site shows a person (social/pictures.ts picturesFor, the five leaderboard queries in lb/, and the public page, GET /u/:handle), except across a block. Until now someone who was not a friend saw only the public page's picture, and only while that page was on, so the same person could show their picture in a live race and the default gorilla as a recording, under Online now or on a board. An account that never sent a picture still shows its public page's.
