@@ -2,7 +2,7 @@
 
 ### How do I type a long dash or a curly quote?
 
-With the key you already have. The books, stories, poems, and quotes keep the dashes and curly quotation marks their authors used, and their letters with accents. A hyphen types a long or a short dash, and ' and " type curly quotes. In a library text the plain letter types one with an accent, and o types ø (the accented key works too). The same goes for a text of your own read by chapter, and for a passage or Hard words run of it.
+With the key you already have. The books, stories, poems, and quotes keep the dashes and curly quotation marks their authors used, and their letters with accents. A hyphen types a long or a short dash, and <kbd>'</kbd> and <kbd>"</kbd> type curly quotes. In a library text the plain letter types one with an accent, and o types ø (the accented key works too). The same goes for a text of your own read by chapter, and for a passage or Hard words run of it.
 
 One key is still one character, so your speed and accuracy count as before. If you are used to typing two hyphens for a dash, that works too: the second one is set aside. An ellipsis is typed as three periods. Texts you import keep their dashes and quotes the same way.
 
