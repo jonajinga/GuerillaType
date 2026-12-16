@@ -119,6 +119,10 @@ describe("539: online now", () => {
     const a = await signIn(), b = await signIn(), c = await signIn();
     const { code } = await makeRoom(a);
     expect((await ask(code, a, b.u.handle)).status).toBe(200);
+    /* The ask shows in the stranger's inbox, naming its asker. */
+    const got = ((await call("GET", "/inbox", { h: b.h })).body.notices as any[]).filter((n) => n.kind === "live_duel");
+    expect(got).toHaveLength(1);
+    expect(got[0]).toMatchObject({ from: a.u.handle, liveDuel: code });
     const again = await ask(code, a, b.u.handle);
     expect([again.status, again.body.error]).toEqual([409, "asked"]);
     /* Two minutes on, the first ask has ended. (A notice's time is the

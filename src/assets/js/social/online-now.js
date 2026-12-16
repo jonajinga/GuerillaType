@@ -143,7 +143,7 @@ export function mountOnlineNow(host, { limit = 20, moreHref = "", title = "Onlin
       .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];
     if (!fresh) return;
     ask.replaceChildren();
-    const line = el("p", "online-now__ask-line", `${fresh.from} asks you to race now.`);
+    const line = el("p", "online-now__ask-line", `${typeof fresh.from === "string" && fresh.from ? fresh.from : "Someone"} asks you to race now.`);
     const join = el("a", "btn btn--primary", "Join");
     join.href = `/practice/?live=${encodeURIComponent(fresh.liveDuel)}`;
     ask.append(line, join);

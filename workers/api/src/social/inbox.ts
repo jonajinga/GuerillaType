@@ -288,11 +288,14 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   /* A rematch between two who shared an open duel (D2) names its asker,
      whose codename the other has seen on that duel already. */
   const openRematch = (r: any) => (r.kind === "duel" || r.kind === "duel_result") && typeof r.data === "string" && r.data.includes('"openRematch":true');
-  const named = (r: any) => r.ties === 2 || openRematch(r) || r.kind === "group_race" || r.kind === "bracket" || r.kind === "relay" || r.kind === "friend_ask" || r.kind === "trade";
+  /* An ask to race now (release 539) names its asker, friend or not: the
+     ask route took it only from a friend or under Let anyone challenge me,
+     and the asker chose to be known by asking. */
+  const named = (r: any) => r.ties === 2 || openRematch(r) || r.kind === "group_race" || r.kind === "bracket" || r.kind === "relay" || r.kind === "friend_ask" || r.kind === "trade" || r.kind === "live_duel";
   const pics = await picturesFor(env, user.id, (rows.results ?? []).filter(named).map((r: any) => r.handle));
   for (const r of rows.results ?? []) {
     const friend = r.ties === 2;
-    if (!friend && !openRematch(r) && (r.kind === "reaction" || r.kind === "owner_friend" || r.kind === "run" || r.kind === "duel" || r.kind === "phrase" || r.kind === "suggest" || r.kind === "duel_declined" || r.kind === "shared" || r.kind === "live_duel"
+    if (!friend && !openRematch(r) && (r.kind === "reaction" || r.kind === "owner_friend" || r.kind === "run" || r.kind === "duel" || r.kind === "phrase" || r.kind === "suggest" || r.kind === "duel_declined" || r.kind === "shared"
       || (ASK_KINDS as readonly string[]).includes(r.kind))) continue;
     let data: any = {};
     try { data = JSON.parse(r.data); } catch {}
