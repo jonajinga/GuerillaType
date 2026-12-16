@@ -1421,12 +1421,15 @@ async function browserHalf() {
        lobby, races it, and is placed among it at the finish. */
     {
       const sqlj = (q) => { const r = wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--json", "--command", q]); try { return JSON.parse(r.stdout)[0].results; } catch { return null; } };
-      const row = (sqlj(`SELECT r.user_id, r.wpm, r.acc, r.ms, r.log, l.board, l.seed FROM live_race_runs r JOIN live_races l ON l.id = r.race_id WHERE r.user_id IS NOT NULL AND l.board LIKE 'words-%' ORDER BY l.started_at LIMIT 1`) || [])[0];
+      const row = (sqlj(`SELECT r.user_id, r.wpm, r.acc, r.ms, r.log, l.board, l.seed FROM live_race_runs r JOIN live_races l ON l.id = r.race_id WHERE r.user_id IS NOT NULL AND l.board IN ('words-10', 'words-25', 'words-50') ORDER BY l.started_at LIMIT 1`) || [])[0];
       if (!row) console.log("  SKIP  no kept run to make a recording of");
       else {
         const file = join(stateDir, "rec.bin");
         writeFileSync(file, Buffer.from(String(row.log), "base64url"));
-        const put = wr(["r2", "object", "put", `guerillatype-sync/rec/${row.user_id}.bin`, "--file", file, "--local", "--persist-to", stateDir]);
+        /* Under the bucket's name and its preview name: the local service
+           may read either. */
+        const puts = ["guerillatype-sync", "guerillatype-sync-preview"].map((b) => wr(["r2", "object", "put", `${b}/rec/${row.user_id}.bin`, "--file", file, "--local", "--persist-to", stateDir]));
+        const put = puts.find((x) => x.status === 0) || puts[0];
         const ins = wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command",
           `INSERT INTO lb_entries (board, period, user_id, wpm, raw, acc, consistency, ms, at, proof_key, seed) VALUES ('${row.board}', 'gate', '${row.user_id}', ${Number(row.wpm)}, ${Number(row.wpm)}, ${Number(row.acc)}, 80, ${Number(row.ms)}, '${new Date().toISOString()}', 'rec/${row.user_id}.bin', ${Number(row.seed)})`]);
         if (put.status !== 0 || ins.status !== 0) console.log("  SKIP  the recording could not be kept in the local service: " + ((put.stderr || "") + (ins.stderr || "")).slice(0, 200));
@@ -1438,6 +1441,10 @@ async function browserHalf() {
           await pN.goto(BASE + "/race/", { waitUntil: "load" });
           await pN.waitForSelector("#race-now:not([disabled])", { timeout: 15000 });
           await pN.click("#race-now");
+          await pN.waitForURL(/\/practice\/\?live=/, { timeout: 20000 });
+          const code = new URL(pN.url()).searchParams.get("live");
+          const recs = await apiCall(pN, "GET", `/live/now/${code}`);
+          chk(recs.status === 200 && Array.isArray(recs.body.recs) && recs.body.recs.length === 1 && recs.body.board === row.board && recs.body.seed === Number(row.seed), "Race now chose the kept run's text and serves it as the one recording", JSON.stringify({ status: recs.status, board: recs.body && recs.body.board, seed: recs.body && recs.body.seed, recs: recs.body && Array.isArray(recs.body.recs) ? recs.body.recs.length : null, want: [row.board, row.seed] }));
           await pN.waitForSelector("#tt-lr-seats [data-rec] .live-rec", { timeout: 40000 });
           const lob = await pN.evaluate(() => ({ title: document.getElementById("tt-lr-title").textContent, rec: document.querySelector("#tt-lr-seats [data-rec] .live-rec").textContent, line: (document.getElementById("tt-lr-now-line") || {}).textContent, ready: !!document.getElementById("tt-lr-ready") }));
           chk(lob.title === "Race now" && lob.rec === "Recording" && /^(The race starts in \d+ seconds?\.|The race is starting\.)$/.test(lob.line) && !lob.ready, "Race now opens a lobby with the recording marked, a line counting down, and no Ready", JSON.stringify(lob));
