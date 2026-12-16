@@ -1,6 +1,6 @@
 <h2 id="privacy-settings">Privacy settings</h2>
 
-These settings decide what this site counts, and, with an account, what the coach is sent and what shows you to other people. The privacy page and [Privacy](/guide/privacy/) say what each count holds.
+These settings decide what this site counts{% if site.accounts.enabled %}, and, with an account, what the coach is sent and what shows you to other people{% endif %}. The privacy page and [Privacy](/guide/privacy/) say what each count holds.
 
 ### What the switches count
 
