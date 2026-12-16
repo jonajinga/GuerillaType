@@ -2,7 +2,7 @@ import { raceNow, recordings } from "./now.js";
 import { racePast, recentRaces } from "./past.js";
 import { raceAgain } from "./again.js";
 import { dailyRace, getDailySwitch, setDailySwitch } from "./daily-race.js";
-import { online, getOnlineSwitch, setOnlineSwitch, getChallengeSwitch, setChallengeSwitch, spendChallenge } from "./online.js";
+import { online, onlineOne, getOnlineSwitch, setOnlineSwitch, getChallengeSwitch, setChallengeSwitch, spendChallenge } from "./online.js";
 import { HttpError, assertTrustedOrigin, credentialedOrigins, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
 import { DAY_MS, b64url, hmacSha256, isoIn, nowIso, timingSafeEqual, b64urlText, textFromB64url } from "../crypto.js";
@@ -52,6 +52,8 @@ import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendD
        room has closed (release 547, again.ts).
      GET /live/daily, and GET and PUT /live/daily-switch: the daily race
        and its reminder's switch (release 542, daily-race.ts).
+     GET /live/online/<handle>: whether one person is online, for a Race
+       me link's page (release 548, online.ts).
      GET /live/online, and GET and PUT /live/online-switch and
        /live/challenge-switch: Online now and its two switches (release
        539, online.ts).
@@ -474,6 +476,7 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   if (m === "GET" && parts.length === 2 && parts[1] === "status") return status(request, env);
   if (m === "GET" && parts.length === 2 && parts[1] === "today") return today(request, env);
   if (m === "GET" && parts.length === 2 && parts[1] === "online") return online(request, env, ctx);
+  if (m === "GET" && parts.length === 3 && parts[1] === "online") return onlineOne(request, env, ctx, parts[2]!);
   if (m === "POST" && parts.length === 2 && parts[1] === "now") return raceNow(request, env, ctx);
   if (m === "POST" && parts.length === 3 && parts[1] === "past") return racePast(request, env, ctx, parts[2]!);
   if (m === "GET" && parts.length === 2 && parts[1] === "recent") return recentRaces(request, env, ctx);

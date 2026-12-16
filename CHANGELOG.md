@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 548: Race me (2026-12-16)
+
+- Race me on the results card, signed in, after a words test of a duel's length that beat an earlier personal best or the recent average of that test by 5 percent: the Duel button reads Race me, and one press sends the run as an open duel with no sheet (duel-sheet.js raceMe); any refusal opens the sheet as before.
+- An open duel's page, signed in, asks whether its maker is online and may be asked (GET /live/online/<handle>, given a second and a half). On a yes it shows "<codename> is online now" with Race <codename> live (a live duel, the maker asked) and Take the recorded duel; otherwise the link opens on the text as before.
+- Privacy page: the Online now paragraph says a duel's page shows its maker as online. Guide: Race me, in Open duels.
+- Left for later: the 19 speed cards for a Race me preview (the duel's existing preview stays), and Share at a live race's finish (the replay's Make a video stays where it is).
+
 ## Release 547: Race again with the same people (2026-12-16)
 
 - Race again with these people, under the replay of a race you raced, signed in: a new room on a new text of the same test (25 words when that test cannot be dueled), and one live_duel ask to each other signed-in racer at once, delivered live. Two people make a live duel, more a group race of as many seats. Asked only: a friend, or someone with Let anyone challenge me on, with Duels on and no block either way. It spends one of the day's rooms (POST /live/again/<code>, workers/api/src/live/again.ts).

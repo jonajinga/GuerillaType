@@ -519,6 +519,36 @@ function joinRace(code, f) {
   status(n === 1 ? "1 person is here." : `${n} people are here.`);
 }
 
+/* Race me (release 548): is the duel's maker online and willing to be
+   asked? Asked once, and given a second and a half; otherwise the link
+   opens on the text as before. On a yes the card says so, with Race live
+   (social/online-now.js raceWith: a live duel, the maker asked) and the
+   recorded duel. */
+async function makerOnline(d, code) {
+  let r = null;
+  try {
+    const lv = await import("../net/live-api.js");
+    r = await Promise.race([lv.getOnlineOne(d.maker.handle), new Promise((ok) => setTimeout(() => ok(null), 1500))]);
+  } catch { return false; }
+  if (!r || !r.online || !r.race) return false;
+  const h = d.maker.handle;
+  show(`${h} is online now`, `Race ${h} live on a new text, or take the duel as a recording: ${speed(d.maker.wpm)} to beat.`);
+  const b = $("od-race-live");
+  b.textContent = `Race ${h} live`;
+  b.hidden = false;
+  b.addEventListener("click", async () => {
+    const m = await import("../social/online-now.js");
+    m.raceWith(h, status, b);
+  });
+  const type = $("od-type");
+  type.href = `/practice/?open=${encodeURIComponent(d.code || code)}`;
+  type.textContent = "Take the recorded duel";
+  type.classList.remove("btn--primary");
+  type.hidden = false;
+  b.focus();
+  return true;
+}
+
 async function boot() {
   const raw = decodeURIComponent(location.pathname.replace(/^\/d\/?/, "").replace(/\/$/, ""));
   if (!raw) { await listView(); return; }
@@ -570,6 +600,10 @@ async function boot() {
      D3): anyone but its maker, with the duel open and not typed yet, goes
      straight to the run, and Back does not bounce. Every other state
      keeps this page. */
+  /* Race me (release 548; plans/races-more.md, change 12): signed in, a
+     duel whose maker is online now, and may be asked, offers a live race
+     with them first, and the recorded duel beside it. */
+  if (!d.mine && d.open && !d.me && signedInHandle() && d.maker && d.maker.handle && await makerOnline(d, code)) return;
   if (!d.mine && d.open && !d.me) { location.replace(`/practice/?open=${encodeURIComponent(d.code || code)}`); return; }
   if (d.mine) makerView(d); else takerView(d);
   /* The same race, for a person who made it or has typed it already. */

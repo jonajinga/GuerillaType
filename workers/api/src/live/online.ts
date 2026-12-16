@@ -122,6 +122,33 @@ export async function online(request: Request, env: Env, ctx: ExecutionContext):
   return withRanks(json({ on, more: Math.max(0, (all?.n ?? 0) - people.length), people }, request, env, { headers: NO_STORE }), env);
 }
 
+/* GET /live/online/<handle> (release 548; plans/races-more.md, change 12)
+   -> { online, race }: whether one person is online now, for a Race me
+   link's page, and whether you may ask them to race (a friend, or Let
+   anyone challenge me on). Signed in. Someone who turned off Show me as
+   online, a blocked pair either way, the owner's account and you
+   yourself read as not online. */
+export async function onlineOne(request: Request, env: Env, ctx: ExecutionContext, rawHandle: string): Promise<Response> {
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  await Promise.all([ensurePresence(env), ensureDefaults(env)]);
+  const handle = String(rawHandle || "");
+  const off = { online: false, race: false };
+  if (!/^[A-Za-z0-9-]{3,64}$/.test(handle)) return json(off, request, env, { headers: NO_STORE });
+  const since = new Date(Date.now() - ONLINE_MS).toISOString();
+  const row = await env.DB.prepare(
+    `SELECT u.id,
+            (EXISTS (SELECT 1 FROM follows f WHERE f.user_id = ?2 AND f.follows_id = u.id)
+             AND EXISTS (SELECT 1 FROM follows f WHERE f.user_id = u.id AND f.follows_id = ?2)) AS friend,
+            ${notOptedOut("u.id", "challenge_any")} AS anyone
+       FROM users u JOIN presence p ON p.user_id = u.id
+      WHERE u.handle = ?1 AND u.id != ?2 AND u.id != ?3 AND p.seen_at >= ?4 AND ${notOptedOut("u.id", "live_online")}
+        AND NOT EXISTS (SELECT 1 FROM blocks bl WHERE (bl.user_id = ?2 AND bl.blocked_id = u.id) OR (bl.user_id = u.id AND bl.blocked_id = ?2))`,
+  ).bind(handle, user.id, env.OWNER_ACCOUNT || "", since).first<{ id: string; friend: number; anyone: number }>().catch(() => null);
+  if (!row) return json(off, request, env, { headers: NO_STORE });
+  return json({ online: true, race: !!row.friend || !!row.anyone }, request, env, { headers: NO_STORE });
+}
+
 /* GET and PUT for the two switches. Turning Show me as online off takes
    the person off the list at once. */
 async function getSwitch(request: Request, env: Env, ctx: ExecutionContext, what: "live_online" | "challenge_any"): Promise<Response> {

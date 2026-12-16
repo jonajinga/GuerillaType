@@ -149,6 +149,22 @@ export async function quoteDuelRun({ id, result, wpm, stopped = false, mask = 0 
 const QUOTE_REFUSED = new Set(["list", "refused", "bad_log", "bad_words"]);
 const sentence = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
+/* Race me (release 548; plans/races-more.md, change 12): the run just
+   typed, sent at once as an open duel, with no sheet between; its link
+   shows on the results card, as Anyone with the link shows it. A service
+   that will not take the run, or any failure, opens the sheet instead,
+   so the person is never stuck. */
+export async function raceMe({ words, run, card }) {
+  if (!run || !Array.isArray(run.numbers) || !run.log || !card) return openDuelSheet({ words, run, card });
+  try {
+    const made = await (await api()).makeOpenDuel({ list: DUEL_LIST, words: run.numbers, log: run.log });
+    (await import("./duel-share.js")).mountOpenShare(card, made, run.wpm);
+    return null;
+  } catch {
+    return openDuelSheet({ words, run, card });
+  }
+}
+
 export function openDuelSheet({ words, run, card, quote, name, live = false } = {}) {
   /* A quote with a board of its own is the board itself; a run that is
      the duel sets the length itself. */

@@ -33,6 +33,8 @@ export const getRecentRaces = () => apiFetch("/live/recent", { quiet: true });
    of that round asked at once. */
 export const raceAgainWith = (code, round) => apiFetch(`/live/again/${enc(code)}`, { method: "POST", body: JSON.stringify(Number.isInteger(round) ? { round } : {}) });
 export const getOnline = () => apiFetch("/live/online", { quiet: true });
+/* Race me (release 548): GET /live/online/<handle> -> { online, race }. */
+export const getOnlineOne = (handle) => apiFetch(`/live/online/${enc(handle)}`, { quiet: true });
 /* The daily race (release 542): GET /live/daily -> { at, state, code, here },
    and its reminder's switch. */
 export const getDailyRace = () => apiFetch("/live/daily", { quiet: true });

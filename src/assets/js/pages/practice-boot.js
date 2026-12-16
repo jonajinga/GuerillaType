@@ -486,6 +486,7 @@ import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
 import { showDepotCursor } from "../util/depot-cursor.js";
 import { speedUnit, speedValue, speedText, ruleText, inUnit, fillUnitLabels, tickText, toUnit, UNIT_NAMES, speedBelow, runWpm } from "../util/speed-unit.js";
+import { readSession } from "../auth/session.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, axisFloor, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
 import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
@@ -6989,8 +6990,14 @@ function renderResults(r) {
      only once the quote board's own check accepts the run (paintQuoteDuel). */
   const quoteDuelOk = duelBase && barMode() === "quote" && !!resultQuoteId();
   if (duelOk) {
+    /* Race me (release 548; plans/races-more.md, change 12): signed in,
+       after a words test that beat your best or your recent average by 5
+       percent, the same button makes a link to this run at once. */
+    const raceMe = raceMeOk(r, meta);
     const at = row.findIndex((b) => b.includes(`id="tt-repeat"`));
-    row.splice(at >= 0 ? at + 1 : Math.min(2, row.length), 0, wrap(ICONS.swords, "Duel", { attrs: `id="tt-duel" type="button" aria-haspopup="dialog"` }, "Challenge a friend, or anyone with a link, to the same length of test."));
+    row.splice(at >= 0 ? at + 1 : Math.min(2, row.length), 0, raceMe
+      ? wrap(ICONS.swords, "Race me", { attrs: `id="tt-duel" type="button" data-race-me=""` }, "Make a link anyone can race, with this run to beat.")
+      : wrap(ICONS.swords, "Duel", { attrs: `id="tt-duel" type="button" aria-haspopup="dialog"` }, "Challenge a friend, or anyone with a link, to the same length of test."));
   }
   /* A standing duel (release 477, D10): a personal best on a plain words test
      of 10, 25, 50 or 100 words, under every exclusion of the Duel button,
@@ -7283,6 +7290,8 @@ function renderResults(r) {
        sheet checks the run again by its own replay. */
     import("../social/duel-sheet.js").then((m) => {
       const run = barMode() === "words" ? m.duelRunOf({ text: targetStr, keylog: r.keylog, wpm: exactWpm(r) }) : null;
+      /* Race me (release 548): no sheet, the link at once. */
+      if (duelBtn.hasAttribute("data-race-me") && run) { duelBtn.disabled = true; m.raceMe({ words, run, card: resultsEl }).finally(() => { duelBtn.disabled = false; }); return; }
       m.openDuelSheet(run ? { words, run, card: resultsEl } : { words });
     }).catch((err) => console.warn("[duel]", err));
   });
@@ -8028,6 +8037,17 @@ function bestGainText(r, meta) {
    the last USUAL_RUNS counted runs of the same setup before this one,
    once there are USUAL_MIN of them. */
 const USUAL_RUNS = 10, USUAL_MIN = 3;
+/* Race me (release 548): signed in, a words test, and a run worth racing:
+   a new personal best over an earlier one, or 5 percent over the average
+   of the recent runs of the same test. */
+const RACE_ME_GAIN = 1.05;
+function raceMeOk(r, meta) {
+  if (barMode() !== "words" || !readSession()) return false;
+  if (meta.newBest && Number(meta.prevBest) > 0 && !meta.noBest) return true;
+  const recent = recentRunsOfTest(r, meta).map((s) => runWpm(s)).filter((v) => Number.isFinite(v) && v > 0);
+  if (recent.length < USUAL_MIN) return false;
+  return exactWpm(r) >= RACE_ME_GAIN * (recent.reduce((a, b) => a + b, 0) / recent.length);
+}
 /* The last USUAL_RUNS counted runs of the same test before this one. */
 function recentRunsOfTest(r, meta) {
   const p = getActive() || profile;

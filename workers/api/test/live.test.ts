@@ -206,6 +206,23 @@ describe("540: race now", () => {
 });
 
 /* Release 542 (plans/races-more.md, change 9): the daily race. */
+describe("548: one person online", () => {
+  it("says whether one person is online and may be asked, and nothing of a person hidden, blocked or yourself", async () => {
+    const a = await signIn(), b = await signIn();
+    expect((await call("GET", `/live/online/${b.u.handle}`)).status).toBe(401);
+    expect((await call("GET", `/live/online/${b.u.handle}`, { h: a.h })).body).toEqual({ online: false, race: false });
+    await call("GET", "/inbox/count", { h: b.h });
+    await new Promise((r) => setTimeout(r, 50));
+    expect((await call("GET", `/live/online/${b.u.handle}`, { h: a.h })).body).toEqual({ online: true, race: true });
+    expect((await call("GET", `/live/online/${a.u.handle}`, { h: a.h })).body.online).toBe(false);
+    expect((await call("PUT", "/live/challenge-switch", { h: b.h, body: { on: false } })).status).toBe(200);
+    expect((await call("GET", `/live/online/${b.u.handle}`, { h: a.h })).body).toEqual({ online: true, race: false });
+    expect((await call("POST", `/blocks/${a.u.handle}`, { h: b.h })).status).toBeLessThan(300);
+    expect((await call("GET", `/live/online/${b.u.handle}`, { h: a.h })).body.online).toBe(false);
+    expect((await call("GET", "/live/online/not a handle", { h: a.h })).body.online).toBe(false);
+  });
+});
+
 describe("542: the daily race", () => {
   beforeEach(async () => { await env.DB.prepare("DELETE FROM race_daily").run().catch(() => {}); await env.DB.prepare("DELETE FROM race_now").run().catch(() => {}); });
   const H = (h: number, m = 0, day = 16) => Date.UTC(2026, 11, day, h, m);
