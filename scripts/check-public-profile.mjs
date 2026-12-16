@@ -1210,6 +1210,19 @@ try {
   chk(gone.status === 404, "GET /u/<handle> is a 404 at once", gone.status);
   const fnGone = await runFunction(`/u/${handle}`);
   chk(fnGone.status === 404 && titleOf(fnGone.html) === "No such profile on GuerillaType", "the page answers 404, and says there is no such profile", `${fnGone.status} ${titleOf(fnGone.html)}`);
+  /* A profile its owner turned off stays out of search (the rule that
+     everything showing a person can be turned off; the owner opened found
+     profiles to search engines on December 16, 2026): its answer is
+     noindex, it is never in the sitemap or IndexNow's list (a profile is
+     made at run time, never built), and the privacy page says how. */
+  chk(/noindex/.test(fnGone.headers.get("x-robots-tag") || ""), "a profile turned off is noindex", fnGone.headers.get("x-robots-tag"));
+  {
+    const sm = readFileSync(join(ROOT, "_site", "sitemap.xml"), "utf8");
+    const list = existsSync(join(ROOT, "_site", "indexnow", "pages.json")) ? readFileSync(join(ROOT, "_site", "indexnow", "pages.json"), "utf8") : "";
+    chk(!/\/u\/[^"<\s]+/.test(sm) && !/"\/u\/[^"]+"/.test(list), "no profile is in the sitemap or IndexNow's list");
+    const priv = readFileSync(join(ROOT, "src", "privacy.md"), "utf8");
+    chk(/search engines may list it/.test(priv) && /Turn it off under You → Your public page/.test(priv), "the privacy page says search engines may list it, and how to turn it off");
+  }
   await vpage.unroute(`${B}/u/${handle}`);
   await vpage.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: 404, headers: { "content-type": "text/html; charset=utf-8" }, body: fnGone.html }));
   await vpage.goto(`${B}/u/${handle}`, { waitUntil: "load" });
