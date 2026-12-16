@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 557: A calmer race lobby (2026-12-16)
+
+- The owner's request of December 16, 2026. The lobby's seats are rows on one surface, each with its state in words (Ready, Not ready, Reconnecting) and "(you)" beside your codename. Ready is the one main button the width of the panel; once pressed it is the plain Not ready, and a group's maker who can start has Start as the main one. The invite is one row: the link without https://, and one button, Share where the device can share and Copy link where it cannot. The maker's Open to watch and Open race are switch rows under "This race". Say and Leave are side by side and of one width; Type it now is a quiet line. Race now's lobby has Wait longer as its main button.
+- A live race's page (body.is-live-room) hides Options, the pins, restart and the key hints, and refuses a restart from the keys.
+- The live gate's lobby checks follow; LIVE_SHOTS=<dir> saves the lobby at 390 and 1280 px.
+
 ## Release 554: A better race replay (2026-12-16)
 
 - The owner's report of December 16, 2026, on a finished Race now's replay. The replay and its place list are as wide as the result above them (max-width 62ch was on both). A speed in the replay's and a watcher's place list waits for 1.5 seconds and 10 letters, is a whole number while the race runs, and is never above FLAG_WPM, the replay check's ceiling (replay-plan.js liveSpeed); it read 12,000 wpm at 0:00. GET /live/replay/<code> adds a Race now's recordings (now.ts recordingsOf, shared with GET /live/now/<code>), each with its log and marked as a recording, placed by speed as the finish places them; race_now rows are kept 30 days, as long as the replay. The watching text's line height is 3 and a cursor's picture 14 px, so the picture sits in the gap above the letters.
