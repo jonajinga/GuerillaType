@@ -538,7 +538,7 @@ async function browserHalf() {
   try { apiUrl = new URL(API); } catch { chk(false, `the gt-api tag is a URL: ${API}`); return; }
   if (!/^(localhost|127\.0\.0\.1)$/.test(apiUrl.hostname) || apiUrl.protocol !== "http:") { console.log(`  SKIP  this build points at ${API}; this gate drives a LOCAL Worker only`); return; }
   const { spawn, spawnSync } = await import("node:child_process");
-  const { mkdtempSync, rmSync } = await import("node:fs");
+  const { mkdtempSync, rmSync, writeFileSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
   const { chromium } = await import("./lib/gate-browser.mjs");
 
@@ -1413,6 +1413,47 @@ async function browserHalf() {
     chk(JSON.stringify((await apiCall(pM, "GET", "/duels/record")).body.rows.filter((r) => r.handle === b.handle)) === "[]", "a group race adds nothing to a duel record");
     await ctxH.close();
     await ctxM.close();
+
+    /* Race now (release 540; plans/races-more.md, change 3): one person and
+       a recording. A counted run kept from a race above becomes a
+       leaderboard entry with its log in the local bucket, as a posted run's
+       is; a fresh account presses Race now, sees the recording marked in the
+       lobby, races it, and is placed among it at the finish. */
+    {
+      const sqlj = (q) => { const r = wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--json", "--command", q]); try { return JSON.parse(r.stdout)[0].results; } catch { return null; } };
+      const row = (sqlj(`SELECT r.user_id, r.wpm, r.acc, r.ms, r.log, l.board, l.seed FROM live_race_runs r JOIN live_races l ON l.id = r.race_id WHERE r.user_id IS NOT NULL AND l.board LIKE 'words-%' ORDER BY l.started_at LIMIT 1`) || [])[0];
+      if (!row) console.log("  SKIP  no kept run to make a recording of");
+      else {
+        const file = join(stateDir, "rec.bin");
+        writeFileSync(file, Buffer.from(String(row.log), "base64url"));
+        const put = wr(["r2", "object", "put", `guerillatype-sync/rec/${row.user_id}.bin`, "--file", file, "--local", "--persist-to", stateDir]);
+        const ins = wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command",
+          `INSERT INTO lb_entries (board, period, user_id, wpm, raw, acc, consistency, ms, at, proof_key, seed) VALUES ('${row.board}', 'gate', '${row.user_id}', ${Number(row.wpm)}, ${Number(row.wpm)}, ${Number(row.acc)}, 80, ${Number(row.ms)}, '${new Date().toISOString()}', 'rec/${row.user_id}.bin', ${Number(row.seed)})`]);
+        if (put.status !== 0 || ins.status !== 0) console.log("  SKIP  the recording could not be kept in the local service: " + ((put.stderr || "") + (ins.stderr || "")).slice(0, 200));
+        else {
+          const ctxN = await newCtx();
+          const pN = await ctxN.newPage();
+          watchErrors("N", pN);
+          await signIn(pN, "race-now@example.com");
+          await pN.goto(BASE + "/race/", { waitUntil: "load" });
+          await pN.waitForSelector("#race-now:not([disabled])", { timeout: 15000 });
+          await pN.click("#race-now");
+          await pN.waitForSelector("#tt-lr-seats [data-rec] .live-rec", { timeout: 40000 });
+          const lob = await pN.evaluate(() => ({ title: document.getElementById("tt-lr-title").textContent, rec: document.querySelector("#tt-lr-seats [data-rec] .live-rec").textContent, line: (document.getElementById("tt-lr-now-line") || {}).textContent, ready: !!document.getElementById("tt-lr-ready") }));
+          chk(lob.title === "Race now" && lob.rec === "Recording" && /^(The race starts in \d+ seconds?\.|The race is starting\.)$/.test(lob.line) && !lob.ready, "Race now opens a lobby with the recording marked, a line counting down, and no Ready", JSON.stringify(lob));
+          await pN.waitForFunction(() => document.querySelectorAll("#tt-text .tt-char").length > 0 && !document.getElementById("tt-stage").hidden, null, { timeout: 40000 });
+          await pN.waitForFunction(() => !!document.querySelector("#tt-lr-places .live-rec"), null, { timeout: 20000 });
+          chk(true, "it starts by itself, and the place list marks the recording in the race");
+          await pN.waitForFunction(() => !document.getElementById("tt-stage").classList.contains("is-live-hold"), null, { timeout: 20000 });
+          await typeIt(pN, 60, 140);
+          await pN.waitForFunction(() => !!document.querySelector("#tt-lr-result .place-list__row .live-rec") && /^You finished/.test((document.getElementById("tt-lr-verdict") || {}).textContent || ""), null, { timeout: 60000 });
+          const fin = await pN.evaluate(() => ({ rows: [...document.querySelectorAll("#tt-lr-result .place-list__row")].map((li) => li.getAttribute("aria-label")), verdict: document.getElementById("tt-lr-verdict").textContent, again: (document.getElementById("tt-lr-again") || {}).textContent }));
+          chk(fin.rows.length === 2 && fin.rows.filter((r) => /, recording, /.test(r)).length === 1 && /^You finished (1st|2nd) of 2: [\d.]+ wpm\.$/.test(fin.verdict) && fin.again === "Race now", "the finish places you among the recording, marked, and offers Race now", JSON.stringify(fin));
+          chk((await fits(pN, "#tt-lr-result")).length === 0, "and fits at 390 px", (await fits(pN, "#tt-lr-result")).join(", "));
+          await ctxN.close();
+        }
+      }
+    }
   } catch (e) {
     chk(false, "the two browsers ran to the end", e && e.stack ? e.stack.split("\n").slice(0, 4).join(" | ") : String(e));
   } finally {
