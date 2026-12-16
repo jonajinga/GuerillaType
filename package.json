@@ -10,7 +10,7 @@
   "scripts": {
     "start": "eleventy --serve",
     "dev": "eleventy --serve",
-    "build": "eleventy && node scripts/version-js-imports.mjs && node scripts/indexnow-pages.mjs",
+    "build": "eleventy && node scripts/version-js-imports.mjs && node scripts/markdown-copies.mjs && node scripts/indexnow-pages.mjs",
     "clean": "npx rimraf _site",
     "audit": "node scripts/audit-viewports.mjs",
     "polish-books": "node scripts/polish-books.mjs",
@@ -243,6 +243,7 @@
     "og-default": "node scripts/gen-og-default.mjs",
     "og-meta": "node scripts/check-og-meta.mjs",
     "page-meta": "node scripts/check-page-meta.mjs",
+    "markdown": "node scripts/check-markdown.mjs",
     "agent-discovery": "node scripts/check-agent-discovery.mjs",
     "indexnow": "node scripts/check-indexnow.mjs",
     "llms": "node scripts/check-llms.mjs",
@@ -378,6 +379,8 @@
     "@sardine/eleventy-plugin-tinyhtml": "^0.2.0",
     "luxon": "^3.4.4",
     "satori": "^0.33.4",
+    "turndown": "7.2.5",
+    "turndown-plugin-gfm": "1.0.2",
     "yoga-wasm-web": "^0.3.3"
   },
   "devDependencies": {

@@ -1,4 +1,5 @@
 /*
+  Vary: Accept
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: interest-cohort=(), geolocation=(), microphone=(), camera=()
@@ -136,3 +137,12 @@
 # The API catalog itself (src/api-catalog.njk), a linkset.
 /.well-known/api-catalog
   Content-Type: application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"
+
+# The Markdown copy beside every page (scripts/markdown-copies.mjs), for
+# agents that ask for text/markdown. Kept out of search results: the page
+# itself is the one to find. "Vary: Accept" above tells caches that the
+# same address may answer in either form once the edge sends a request
+# with Accept: text/markdown to the copy.
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
