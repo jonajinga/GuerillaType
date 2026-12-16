@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 553: Service board on a phone (2026-12-16)
+
+- Below 600 px the Service board's Time typed column is not drawn and the time typed sits under each codename, so the row fits the screen; a codename breaks only where it must (overflow-wrap: break-word, where it was anywhere). The owner's request of December 16, 2026.
+
 ## Release 552: Wait longer (2026-12-16)
 
 - Wait longer in a Race now lobby (not in Race this, which is yours alone): each press puts the start off by 20 seconds, up to 60 seconds past the first start, and the room tells everyone in it (a new server message, `wait`). POST /live/now/<code>/wait, only for a person seated and here. While it waits the race is listed under Open races, under its maker's codename unless they turned Make my races open off, and Race now keeps seating people near its speed in it.
