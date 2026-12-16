@@ -394,6 +394,23 @@ Smallest first, and findability, Online now and Race now first, as asked.
 
 R1 changes Compete's menu, which every page carries, so it takes the full release run on the owner's machine; R3 changes the typing page (recorded cursors in a live race), so `typing-perf` runs alone before it ships. The rest take their chosen gates.
 
+## 6a. What is built (December 16, 2026)
+
+Built and live on main the same day, each with its gates in both builds:
+
+| Release | Change | What shipped |
+|---|---|---|
+| 537 | 1 and 13 | The Race page (`/race/`), Compete's Head to head first with Race then Duels, Make a race, Have a code?, the count of races today with Watch; New duel on Duels opens the Duel sheet (one way to make a duel or a race, in place of the board's segmented control) |
+| 538 | 13 (the owner's answer) | Races and duels as rows of their own in Stats, By kind, Mode; a saved run records `vs` |
+| 539 | 2 and part of 4 | Online now on the Race page and Duels, presence from the inbox count, Race to anyone who allows it, Show me as online and Let anyone challenge me |
+| 540 | 3 | Race now: four seats, 10 seconds, recordings from posted leaderboard runs, marked Recording; a browser test in `live` races a recording end to end |
+| 541 | 4 | Race on a person's public page; the inbox's Delete is the quiet decline |
+| 542 | 9 and 8 | The daily race at 17:00 UTC, its reminder at 16:17, Remind me of the daily race, and the push group Race reminders |
+| 543 | 10 (coins) | 2 coins for each live race finished, 10 a day, credited by the Trading Post only up to the service's own count; the win bonus is left out, since a saved run does not know its place |
+| 544 | 7 and 11 (first part) | Race beside each other racer at a group or Race now finish |
+
+Left to build: the Duels and races achievement family and its ribbon (the achievements and ribbons gates pin eleven families, so it is a release of its own); public race rooms (change 5); Race a past race and Races to watch (change 6); Send my run from a live race (change 7); Race again with these people after the room has closed (change 11); Race me and its cards (change 12); board rows and Discover as doors for change 4. Push sends nothing until the owner adds the three VAPID secrets.
+
 ## 7. Decisions for the owner
 
 **The owner answered on December 16, 2026:** "I approve of all recommendations but these should earn xp still and service points and be counted in their stats. Get to work and get it live ASAP." So every recommendation below is the decision, except 13: a race earns XP and Service points as any run does, and races are counted in Stats as a kind of their own. (A race's run is already saved like a test, so it already earns both; what was missing is that Stats cannot tell a race from a plain test. A saved run now records which kind of race or duel it was, and Stats shows races as their own row.)
