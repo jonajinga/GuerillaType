@@ -24,6 +24,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A cursor's picture never draws a flag's pole (practice.css): drawn before its size was known, it flashed over the text.
 - The Race page: the footnote under Races to watch and the daily race's second sentence are gone; a race to watch reads "A and B · 41 wpm". The information sheet keeps one line, then a list of terms (partials/apple.njk gains `terms`, drawn as the sheet's .you-help list): Race now, Make a race, Have a code?, The daily race, Open races, Races to watch.
 - The guide's video steps say Make a video, then Record the video. check-live follows the folded video and the new row line.
+- The lobby's seat row (release 557) did not wrap, so a phrase or Reconnecting beside a long codename ran past a phone's edge, as check-live's "with phrases showing" saw now and then. The row wraps again, and the name gives way.
 ## Release 561: Speed counts whole words (2026-12-17)
 
 - The owner's decision of December 16, 2026: speed counts whole words, everywhere the engine runs (tests, lessons, drills, races, duels, leaderboards). A word earns its characters only when every one stands right at the end; a space earns its one when it stands right and the word before it earned its own. A word with a mistake left in, or cut off by the time, earns nothing; a fix before the end gives it back. Accuracy and raw are unchanged.

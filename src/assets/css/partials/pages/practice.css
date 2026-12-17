@@ -768,9 +768,12 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
    Leave of one width. The same at every size: the panel is 34rem at most,
    centered, so a computer shows the same column with room around it. */
 .live-seats{gap:0;border-radius:var(--radius);background:var(--bg-1);overflow:hidden}
-.live-seat{border-radius:0;background:none;padding:var(--space-2) var(--space-3);flex-wrap:nowrap}
+/* The row wraps: a phrase someone said, or Reconnecting beside a long
+   codename, goes onto a line of its own and never past the screen's edge
+   (check-live, "with phrases showing, both lobbies still fit"). */
+.live-seat{border-radius:0;background:none;padding:var(--space-2) var(--space-3);flex-wrap:wrap}
 .live-seat + .live-seat{border-top:1px solid var(--sep)}
-.live-seat__who{flex:1 1 auto;flex-wrap:nowrap}
+.live-seat__who{flex:1 1 12rem;min-width:0;flex-wrap:nowrap}
 .live-seat__name{overflow-wrap:break-word}
 .live-seat__you{color:var(--fg-2);font-weight:var(--fw-regular)}
 .live-seat__state{flex:none;gap:var(--space-1);font-size:var(--fs-200);color:var(--fg-2)}
