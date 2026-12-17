@@ -351,7 +351,7 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
   function paintVideo() {
     vbox.dataset.video = vbusy ? "making" : made ? "made" : "ready";
     make.disabled = vbusy;
-    make.querySelector("span").textContent = vbusy ? "Making the video\u2026" : "Make a video";
+    make.querySelector("span").textContent = vbusy ? "Making the video\u2026" : "Record the video";
     cancel.hidden = !vbusy;
     prog.hidden = !vbusy;
     for (const [k, b] of sizeBtns) { b.setAttribute("aria-pressed", k === vsize ? "true" : "false"); b.disabled = vbusy; }
