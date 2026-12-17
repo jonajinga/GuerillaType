@@ -372,6 +372,46 @@ if (B && built) {
       await ctx.close();
     }
   }
+  /* A board's row (the owner, December 17, 2026: "Flag covers the number"):
+     on a real leaderboard row, with the page's own CSS, the pole of a
+     picture that wears a flag stands clear of the rank's number, on the
+     plain row and on your own, at 320, 390 and 1440 px. */
+  if (ACC) {
+    for (const width of [320, 390, 1440]) {
+      const { ctx, p } = await open("/leaderboards/", { width, theme: "light", own: ["flag-cc-jp"], worn: ["flag-cc-jp"] });
+      await p.waitForTimeout(300);
+      const got = await p.evaluate(async (me) => {
+        const url = performance.getEntriesByType("resource").map((e) => e.name).find((u) => /\/assets\/js\/social\/person\.js/.test(u)) || "/assets/js/social/person.js";
+        const person = await import(url);
+        const t = document.createElement("table");
+        t.className = "lb-grid";
+        t.style.cssText = "position:absolute;left:0;top:0;width:100%;background:var(--bg-0);z-index:9999";
+        const body = document.createElement("tbody");
+        t.append(body);
+        const rows = [1, 12].map((n, i) => {
+          const tr = document.createElement("tr");
+          tr.className = "lb__row" + (i ? "" : " is-me");
+          tr.innerHTML = `<td class="lb__rank"><span class="lb__n${n <= 3 ? ` lb__medal lb__medal--${n}` : ""}">${n}</span></td><th class="lb__who" scope="row"><span class="lb__disc" aria-hidden="true"></span><span class="lb__who-line"><button type="button" class="lb__open"><span class="codename">CrimsonCypress834</span></button></span></th><td class="lb__num lb__wpm">83.20</td>`;
+          body.append(tr);
+          person.fillDisc(tr.querySelector(".lb__disc"), me, "m:head:grin:teal", 3);
+          return tr;
+        });
+        document.body.append(t);
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        await new Promise((r) => setTimeout(r, 250));
+        return rows.map((tr) => {
+          const pole = tr.querySelector(".lb__disc > .disc__pole");
+          const n = tr.querySelector(".lb__n").getBoundingClientRect();
+          if (!pole || getComputedStyle(pole).display === "none") return { shown: false };
+          const r = pole.getBoundingClientRect();
+          return { shown: true, clear: r.left >= n.right - 0.5, gap: +(r.left - n.right).toFixed(1) };
+        });
+      }, ME);
+      chk(got.every((g) => !g.shown || g.clear), `a board's row (${width} px): the flag's pole stands clear of the rank's number`, JSON.stringify(got));
+      if (SHOTS) await p.screenshot({ path: join(SHOTS, `flags-board-row-${width}.png`) });
+      await ctx.close();
+    }
+  }
   /* One standard for the pole's distance (December 7, 2026; the owner:
      "the flag placement like that should be standard across the site"):
      wherever a pole shows, the flag's box stands max(3 px, 9.7% of the

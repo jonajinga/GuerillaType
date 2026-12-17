@@ -340,6 +340,11 @@ html[data-signed-in] .lb-stand:not([data-painted]) .lb-stand__main[hidden]{displ
 .lb-grid tbody th.lb__who{width:100%;font-weight:inherit;text-align:left;white-space:normal}
 .lb-grid tbody th.lb__who{display:table-cell}
 .lb-grid .lb__who .lb__disc{margin:0 .6rem 0 0;flex:none}
+/* A picture that wears a flag keeps room for its pole at the left
+   (social/person.js placeRoom), here too: the rule above set the margin
+   to 0 and outranked apple.css's, so the pole stood on the rank's number
+   (the owner, December 17, 2026). */
+.lb-grid .lb__who .lb__disc[data-gear-room]{margin-left:calc(var(--room-l,0px) + .25rem)}
 .lb-grid .lb__who-line{display:inline-flex;vertical-align:middle;max-width:calc(100% - 2.75rem)}
 .lb-grid td.lb__wpm{font-weight:var(--fw-semibold)}
 .lb-grid td.lb__when{color:var(--fg-2);white-space:nowrap;font-size:var(--fs-300)}
