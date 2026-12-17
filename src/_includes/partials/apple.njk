@@ -31,6 +31,10 @@
       more              a list of lines (markup allowed) that follow the lede
                         in the same window: a note on how the page works that
                         would otherwise stand on the page
+      terms             after `more`, a list of [term, words] pairs, drawn as
+                        the sheet's list of terms (info-button.css,
+                        .you-help): each term a small heading over its words,
+                        a hairline between them
       id, tag, cls      the heading's id, "h1" (default) or "h2", and more
                         classes for the header
       tabindex          true: the heading takes focus (-1) }
@@ -50,7 +54,7 @@
   {%- endif %}
 </header>
 {%- if o.lede and o.info and not o.info.opens %}
-{% infoSheet "page-about", o.info.label, o.info.guide %}<p class="info-sheet__lede">{{ o.lede }}</p>{% for m in o.more %}<p>{{ m | safe }}</p>{% endfor %}{% endinfoSheet %}
+{% infoSheet "page-about", o.info.label, o.info.guide %}<p class="info-sheet__lede">{{ o.lede }}</p>{% for m in o.more %}<p>{{ m | safe }}</p>{% endfor %}{% if o.terms %}<dl class="you-help">{% for t in o.terms %}<div><dt>{{ t[0] }}</dt><dd>{{ t[1] | safe }}</dd></div>{% endfor %}</dl>{% endif %}{% endinfoSheet %}
 {%- endif %}
 {% endmacro %}
 

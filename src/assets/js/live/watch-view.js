@@ -167,8 +167,17 @@ export function createWatchRace({ id, speed, racers, say, goAt }) {
     m.innerHTML = `${icon("history")}<span>Recording</span>`;
     return m;
   }
-  function paintRows(rs) {
+  /* Each racer keeps the row they first had (the owner, December 17,
+     2026: rows that changed sides as the lead changed were distracting):
+     the place number in each row changes, the rows do not move. */
+  const rowOrder = new Map();
+  const steady = (rs) => {
+    for (const r of rs) if (!rowOrder.has(r.handle)) rowOrder.set(r.handle, rowOrder.size);
+    return [...rs].sort((a, b) => rowOrder.get(a.handle) - rowOrder.get(b.handle));
+  };
+  function paintRows(ranked) {
     const now = performance.now();
+    const rs = steady(ranked);
     const sig = rs.map((r) => `${r.handle}:${r.place}:${r.wpm === null || r.wpm === undefined ? "-" : speedFigure(r.wpm, 0)}:${r.gone ? 1 : 0}:${r.fin !== null && r.fin !== undefined ? 1 : 0}:${r.final ? 1 : 0}`).join("|");
     if (sig === lastSig) return;
     lastSig = sig;
@@ -195,7 +204,7 @@ export function createWatchRace({ id, speed, racers, say, goAt }) {
     });
     places.replaceChildren(ol);
     /* The leader is said when it changes, at most once every 10 seconds. */
-    const lead = rs[0];
+    const lead = ranked[0];
     if (lead && rs.length > 1 && lead.i > 0 && lead.n !== lastLead && now - lastSay >= SAY_GAP_MS) {
       lastLead = lead.n;
       lastSay = now;

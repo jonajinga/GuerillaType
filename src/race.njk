@@ -34,15 +34,15 @@
     back: "Compete", backHref: "/menu/compete/", id: "race-title", tabindex: true,
     lede: "Type the same text as other people, at the same time, and watch each cursor move.",
     more: [
-      "Your speed counts from your own first key, and every run is checked by replaying its keystrokes, as a duel's is.",
-      "Fix every mistake to finish. A race ends only when every letter is right, and your accuracy counts every wrong key along the way. Everyone races under the same rules, so a race has no Options.",
-      "Race now races people near your speed, whoever is on the site. It waits up to 10 seconds for them, and Wait longer, in its lobby, waits 20 seconds more at each press, up to a minute. A seat nobody takes is a recording: a real run on the same text by someone near your speed, played back and marked Recording.",
-      "Make a race opens the Duel sheet with Live on. Choose Anyone with the link, or friends, and the lobby opens with the link to share.",
-      "Making a race needs an account, so the site knows who is who.",
-      "Have a code? Enter the code or the link you were sent, signed in or not, and press Join.",
-      "The daily race starts every day at the same moment, shown here in your own time, on the day's Daily text. Its lobby opens 10 minutes before.",
-      "Open races lists live races waiting for people, with a seat free. Join takes you to the lobby.",
-      "Races to watch lists races of the last seven days that were open to watching. Race this, under a race's replay, races you against its racers' own keystrokes, and tells you where you would have finished."
+      "Your speed counts from your own first key, and every run is checked by replaying its keystrokes."
+    ],
+    terms: [
+      ["Race now", "Races people near your speed. It waits up to 10 seconds for them, and Wait longer, in its lobby, waits 20 seconds more each time, up to a minute. A seat nobody takes is a recording: a real run on the same text, marked Recording."],
+      ["Make a race", "Opens the Duel sheet with Live on, and its lobby gives you a link to share. It needs an account, so the site knows who is who."],
+      ["Have a code?", "Enter the code or the link you were sent and press Join, signed in or not."],
+      ["The daily race", "Starts at the same moment every day, shown in your own time, on the day's Daily text. Its lobby opens 10 minutes before."],
+      ["Open races", "Live races waiting for people, with a seat free."],
+      ["Races to watch", "Races of the last seven days that were open to watching. Under a replay, Race this races you against its racers' own keystrokes."]
     ],
     info: { label: "How races work", guide: "live-duels" }
   }) }}
@@ -68,7 +68,7 @@
     <div class="glist__group">
       <h2 class="glist__title" id="race-daily-h">The daily race</h2>
       <ul class="glist__rows" aria-labelledby="race-daily-h">
-        <li class="glist__row race-daily__row"><span class="glist__label"><span id="race-daily-when"></span><span class="glist__sub" id="race-daily-sub">Today's Daily, 50 words. A seat nobody takes is a recording.</span></span><a class="btn" id="race-daily-go" href="/race/" hidden></a></li>
+        <li class="glist__row race-daily__row"><span class="glist__label"><span id="race-daily-when"></span><span class="glist__sub" id="race-daily-sub">Today's Daily, 50 words</span></span><a class="btn" id="race-daily-go" href="/race/" hidden></a></li>
       </ul>
     </div>
   </div>
@@ -89,7 +89,6 @@
     <div class="glist__group">
       <h2 class="glist__title" id="race-recent-h">Races to watch</h2>
       <ul class="glist__rows plist" id="race-recent-list" aria-labelledby="race-recent-h"></ul>
-      <p class="glist__footnote">Watch plays a race again. Race this, under it, races you against its racers' own keystrokes.</p>
     </div>
   </div>
   {#- Online now (release 539): signed in, drawn by social/online-now.js. -#}

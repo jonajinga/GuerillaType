@@ -4,7 +4,7 @@ Under a replay, **Make a video** draws the race as a video. It shows the text, e
 
 ### How to make one
 
-Open [a replay](/guide/race-replays/). Choose **Wide**, **Square**, or **Story**, then press **Make a video**. When it is done, you can play it there, and **Save the video** keeps it on your device. Where your browser offers it, **Share the video** is there too.
+Open [a replay](/guide/race-replays/) and press **Make a video**. Choose **Wide**, **Square**, or **Story**, then press **Record the video**. When it is done, you can play it there, and **Save the video** keeps it on your device. Where your browser offers it, **Share the video** is there too.
 
 ### How long it takes
 

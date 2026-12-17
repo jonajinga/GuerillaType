@@ -920,12 +920,16 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     S.lastRender = now;
     if (sig === S.lastSig) return;
     S.lastSig = sig;
-    const ol = placeList(rows.map((r) => ({ ...r, acc: 0 })));
+    /* The rows hold still while the places change (the owner, December 17,
+       2026: rows changing sides as the lead changed were distracting): you
+       first, then the others in their seats' order. */
+    const shown = [...rows].sort((a, b) => (a.you ? -1 : b.you ? 1 : a.n - b.n));
+    const ol = placeList(shown.map((r) => ({ ...r, acc: 0 })));
     ol.classList.add("place-list--race");
     ol.querySelectorAll(".place-list__row").forEach((li, k) => {
       const acc = li.querySelector(".place-list__acc");
       if (acc) acc.remove();
-      const r = rows[k];
+      const r = shown[k];
       li.setAttribute("aria-label", `${ordinal(r.place)}, ${r.handle}${r.rec ? ", recording" : ""}, ${speed(r.wpm)}`);
       if (r.rec) (li.querySelector(".place-list__who") || li).append(recMark());
       if (r.gone) {
@@ -1041,10 +1045,17 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     b.hidden = !!rview;
     return b;
   }
+  /* While the replay is open on the finish, the finish's own place list
+     steps aside: the replay's list ends on the same result, and the race
+     was shown twice (the owner, December 17, 2026). */
+  let placesWere = null;
+  function hidePlaces() { if (placesWere === null) { placesWere = places.hidden; places.hidden = true; } }
+  function showPlaces() { if (placesWere !== null) { places.hidden = placesWere; placesWere = null; } }
   function closeReplay(refocus) {
     if (rview) { rview.destroy(); rview = null; }
     replayHost.replaceChildren();
     setReplayButtons(false);
+    showPlaces();
     if (refocus) { const b = replayButtons()[0]; if (b) b.focus({ preventScroll: true }); }
   }
   /* Fetch the replay and play it where `replayHost` stands. The service
@@ -1069,6 +1080,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       p.setAttribute("role", "status");
       replayHost.replaceChildren(p);
       setReplayButtons(false);
+      showPlaces();
       return;
     }
     const { createReplayView } = await import("../live/replay-view.js");
@@ -1078,9 +1090,11 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       onRound: (r) => openReplay(r),
       onClose: () => closeReplay(true),
       onRace: (await signedIn()) && !S.guest ? (r, b, note) => racePastNow(S.code, r, b, note) : null,
-      onAgain: (await signedIn()) && !S.guest ? (r, b, note) => raceAgainWith(S.code, r, b, note) : null,
+      /* Not where the finish already offers Race again. */
+      onAgain: (await signedIn()) && !S.guest && !document.getElementById(`${P}-again`) ? (r, b, note) => raceAgainWith(S.code, r, b, note) : null,
     });
     replayHost.replaceChildren(rview.el);
+    hidePlaces();
     await rview.ready;
     rview.focus();
   }

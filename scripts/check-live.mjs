@@ -1186,6 +1186,17 @@ async function browserHalf() {
       /* Make a video (release 484): drawn here from the replay, nothing sent. */
       console.log("  A race as a video (release 484)");
       await pK.waitForFunction(() => { const b = document.getElementById("tt-lr-replay-video"); return !!b && b.dataset.video !== "loading"; }, null, { timeout: 20000 });
+      /* December 17, 2026: the video's choices stay folded behind one Make a
+         video button, beside Race this, until it is pressed. */
+      const folded = await pK.evaluate(() => {
+        const box = document.getElementById("tt-lr-replay-video"), op = document.getElementById("tt-lr-replay-video-open");
+        return { boxHidden: box.hidden, state: box.dataset.video, open: op ? op.textContent.trim() : "", openHidden: op ? op.hidden : null, expanded: op ? op.getAttribute("aria-expanded") : null, row: !!(op && op.closest(".live-replay__race")), icon: !!(op && op.querySelector("svg.icon--video")) };
+      });
+      if (folded.state !== "unavailable") {
+        chk(folded.boxHidden && folded.open === "Make a video" && !folded.openHidden && folded.expanded === "false" && folded.row && folded.icon, "the video's choices are folded behind Make a video, in the row with Race this", JSON.stringify(folded));
+        await pK.click("#tt-lr-replay-video-open");
+        await pK.waitForFunction(() => !document.getElementById("tt-lr-replay-video").hidden, null, { timeout: 5000 });
+      }
       const v0 = await pK.evaluate(() => {
         const box = document.getElementById("tt-lr-replay-video"), mk = document.getElementById("tt-lr-replay-video-make");
         return {
@@ -1195,7 +1206,7 @@ async function browserHalf() {
           note: document.getElementById("tt-lr-replay-video-note").textContent,
         };
       });
-      chk(!v0.hidden && v0.group === "group:Video of the race" && v0.make === "Make a video" && v0.icon, "the replay has Make a video, with the share sheet's icon, in a group with a name", JSON.stringify(v0));
+      chk(!v0.hidden && v0.group === "group:Video of the race" && v0.make === "Record the video" && v0.icon, "pressed, it opens the video's choices and Record the video, with the share sheet's icon, in a group with a name", JSON.stringify(v0));
       if (v0.state === "unavailable") {
         chk(/^This browser (cannot record video|has no video format it can record in), so it cannot make one of this race\. The link still works\.$/.test(v0.note) && v0.makeHidden === true, "this browser cannot record, so the page gives the run's sentence for a race, where the button would be", v0.note);
       } else {
@@ -1519,7 +1530,7 @@ async function browserHalf() {
       await pP.goto(BASE + "/race/", { waitUntil: "load" });
       await pP.waitForSelector("#race-recent:not([hidden]) #race-recent-list li", { timeout: 20000 });
       const list = await pP.evaluate(() => [...document.querySelectorAll("#race-recent-list li")].map((li) => ({ name: li.querySelector(".plist__name").textContent, sub: li.querySelector(".plist__sub").textContent, watch: li.querySelector("a.btn").textContent, href: li.querySelector("a.btn").getAttribute("href"), pics: li.querySelectorAll(".race-recent__pics .disc").length })));
-      chk(list.length >= 1 && list.every((r) => r.watch === "Watch" && /^\/practice\/\?live=[A-Z0-9]{4}-[A-Z0-9]{4}&replay=1$/.test(r.href) && r.pics >= 2 && /\.( The winner typed [\d.]+ wpm\.)?$/.test(r.sub) && /, [A-Z][a-z]+ \d{1,2}$/.test(r.name)), "Races to watch lists the races above, each with its test and day, its racers, the winner's speed and Watch", JSON.stringify(list.slice(0, 2)));
+      chk(list.length >= 1 && list.every((r) => r.watch === "Watch" && /^\/practice\/\?live=[A-Z0-9]{4}-[A-Z0-9]{4}&replay=1$/.test(r.href) && r.pics >= 2 && /^\S.*?( · [\d.]+ wpm)?$/.test(r.sub) && !/The winner typed/.test(r.sub) && /, [A-Z][a-z]+ \d{1,2}$/.test(r.name)), "Races to watch lists the races above, each with its test and day, its racers, the winner's speed and Watch", JSON.stringify(list.slice(0, 2)));
       chk((await fits(pP, "#race-recent")).length === 0, "Races to watch fits at 390 px", (await fits(pP, "#race-recent")).join(", "));
       await pP.goto(BASE + list[0].href, { waitUntil: "load" });
       await pP.waitForSelector("#tt-lr-replay-race-this", { timeout: 30000 });

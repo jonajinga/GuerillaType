@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 562: A steadier race and a quieter replay (2026-12-17)
+
+- The owner's notes of December 17, 2026. The place lists of a race (pages/live-run.js, the racer's own: you first, then the seats in order), of watching and of a replay (live/watch-view.js: each racer keeps the row they first had) hold still; only the place numbers change. Who leads is still said, at most once in ten seconds.
+- The replay: opened on the finish, the finish's own place list steps aside while it is open, since the replay's list ends on the same result. Race this and Make a video share one row; the video's sizes, Share without my name and Record the video open under Make a video. The keyboard sentence is said with Play and no longer shown. Race again with these people is offered only where the finish has no Race again.
+- A cursor's picture never draws a flag's pole (practice.css): drawn before its size was known, it flashed over the text.
+- The Race page: the footnote under Races to watch and the daily race's second sentence are gone; a race to watch reads "A and B · 41 wpm". The information sheet keeps one line, then a list of terms (partials/apple.njk gains `terms`, drawn as the sheet's .you-help list): Race now, Make a race, Have a code?, The daily race, Open races, Races to watch.
+- The guide's video steps say Make a video, then Record the video. check-live follows the folded video and the new row line.
 ## Release 561: Speed counts whole words (2026-12-17)
 
 - The owner's decision of December 16, 2026: speed counts whole words, everywhere the engine runs (tests, lessons, drills, races, duels, leaderboards). A word earns its characters only when every one stands right at the end; a space earns its one when it stands right and the word before it earned its own. A word with a mistake left in, or cut off by the time, earns nothing; a fix before the end gives it back. Accuracy and raw are unchanged.

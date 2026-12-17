@@ -155,15 +155,15 @@ async function setUpOpen() {
 }
 
 /* Races to watch (release 546). "CedarHeron219, BrassKestrel482 and 2
-   more. The winner typed 87 wpm." A race named for its test and its day. */
+   more · 87 wpm", the winner's speed: short, as a list row's line is
+   (December 17, 2026). A race named for its test and its day. */
 export function recentLine(r, unit = speedUnit()) {
   const names = (r.racers || []).map((x) => x.handle);
   const more = Math.max(0, (Number(r.n) || names.length) - names.length);
   const who = names.length <= 1 && !more ? names.join("")
     : more ? `${names.join(", ")} and ${more} more`
     : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-  const won = Number(r.wpm) > 0 ? ` The winner typed ${speedText(Number(r.wpm), unit)}.` : "";
-  return `${who}.${won}`;
+  return Number(r.wpm) > 0 ? `${who} · ${speedText(Number(r.wpm), unit)}` : who;
 }
 export function recentTitle(r) {
   const long = boardName(r.board, "long");

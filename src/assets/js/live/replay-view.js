@@ -123,8 +123,11 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
   const note = el("p", "live-replay__note");
   note.id = `${id}-note`;
   note.setAttribute("role", "status");
-  const hint = el("p", "live-replay__hint", "Space plays and pauses. The left and right arrow keys step five seconds.");
+  /* Said to a screen reader with Play; not shown, so the replay stays quiet
+     (the owner, December 17, 2026: "too many chips"). */
+  const hint = el("p", "live-replay__hint visually-hidden", "Space plays and pauses. The left and right arrow keys step five seconds.");
   hint.id = `${id}-hint`;
+  play.setAttribute("aria-describedby", hint.id);
   /* Make a video. */
   const vbox = el("div", "live-replay__video");
   vbox.id = `${id}-video`;
@@ -139,7 +142,22 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
   const make = el("button", "btn live-replay__make");
   make.type = "button";
   make.id = `${id}-video-make`;
-  make.innerHTML = `${icon("video")}<span>Make a video</span>`;
+  make.innerHTML = `${icon("video")}<span>Record the video</span>`;
+  /* Make a video opens the video's choices (December 17, 2026): until
+     then the replay shows one button for it, beside Race this. */
+  const vopen = el("button", "btn live-replay__race-this live-replay__video-open");
+  vopen.type = "button";
+  vopen.id = `${id}-video-open`;
+  vopen.hidden = true;
+  vopen.setAttribute("aria-expanded", "false");
+  vopen.setAttribute("aria-controls", `${id}-video`);
+  vopen.innerHTML = `${icon("video")}<span>Make a video</span>`;
+  vopen.addEventListener("click", () => {
+    const open = vbox.hidden;
+    vbox.hidden = !open;
+    vopen.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) make.focus({ preventScroll: true });
+  });
   const cancel = el("button", "btn live-replay__cancel", "Cancel");
   cancel.type = "button";
   cancel.id = `${id}-video-cancel`;
@@ -210,7 +228,7 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
     rb.addEventListener("click", () => { rb.disabled = true; onRace(data.round, rb, rnote); });
     raceRow.append(rb);
   }
-  if (raceRow.children.length) raceRow.append(rnote); else raceRow.hidden = true;
+  raceRow.append(vopen, rnote);
   root.append(head, wv.el, bar, note, hint, raceRow, vbox);
 
   let racers = [];
@@ -355,9 +373,9 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
       handle = await import("../share/share-handle.js");
     } catch { vbox.hidden = true; return; }
     if (!alive) return;
-    vbox.hidden = false;
     const support = sh.videoSupport();
     if (!support.ok) {
+      vbox.hidden = false;
       /* The run's own sentence, for a race. */
       sizes.hidden = true; make.hidden = true; unnamedBox.hidden = true;
       vnote.textContent = sh.videoWhy(support.reason, "race");
@@ -377,6 +395,7 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
     unnamedBox.hidden = !racers.some((r) => r.you);
     const tm = videoTiming(total);
     vnote.textContent = tm.label ? `This race is longer than 20 seconds. The video plays it at ${tm.label} and says so on every frame.` : "";
+    vopen.hidden = false;
     paintVideo();
   }
   unnamedIn.addEventListener("change", () => { if (handle) handle.setShareUnnamed(unnamedIn.checked); stale(); });
