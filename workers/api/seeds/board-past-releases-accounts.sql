@@ -1717,3 +1717,18 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-16T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-557' AND title = 'A calmer race lobby' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+<<<<<<< HEAD
+=======
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Fix every mistake to finish', 'Every duel and race now ends only when every letter is right. A mistake left behind holds you at the end of the text until you fix it. Your accuracy still counts every wrong key. Everyone in a race types under the same rules, so settings like quick end, locked words and blind mode no longer carry into a race.', 'live', '["compete"]', NULL, NULL, 'release-559', 0, NULL, NULL, '2026-12-16T12:00:00.000Z', '2026-12-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-559' AND title = 'Fix every mistake to finish');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-559' AND title = 'Fix every mistake to finish' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A steadier race and a quieter replay', 'In a race, while you watch one and in its replay, each racer keeps their row. Only the places change. The replay shows the race once, with Race this and Make a video side by side. The video''s choices open when you press Make a video. The Race page says less, and its information sheet lists each part under its own heading. A flag no longer flashes over the text on a cursor''s picture in a replay. In a race''s lobby, a phrase or a lost connection beside a long codename no longer runs past the edge of a phone''s screen.', 'live', '["compete"]', NULL, NULL, 'release-562', 0, NULL, NULL, '2026-12-17T12:00:00.000Z', '2026-12-17T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-562' AND title = 'A steadier race and a quieter replay');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-17T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-562' AND title = 'A steadier race and a quieter replay' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+>>>>>>> 3b8b5fd8 (562: room between a sheet's last line and its list of terms)

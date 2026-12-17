@@ -73,6 +73,7 @@
 .info-sheet .you-help > div{display:block;padding-block:var(--space-3);border-top:1px solid var(--border-soft)}
 .info-sheet .you-help > div[hidden]{display:none}
 .info-sheet .you-help > div:first-child{padding-top:0;border-top:0}
+.info-sheet .info-sheet__text p + .you-help{margin-top:var(--space-4)}
 .info-sheet .you-help > div:last-child{padding-bottom:0}
 .info-sheet .you-help dt{margin:0 0 var(--space-1);font-weight:var(--fw-semibold);color:var(--fg-1)}
 .info-sheet .you-help dd{margin:0;color:var(--fg-2)}
