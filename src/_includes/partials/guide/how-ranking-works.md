@@ -25,7 +25,9 @@ board -> count
 
 ### What counts toward a board
 
-Speed counts only the characters typed right (net speed), as everywhere on the site, and a run needs 95% accuracy or better. A run is posted once. Your best run in a window is your entry there; a faster one replaces it.
+Speed counts only whole words typed right, with the space after each, as everywhere on the site: a word with a mistake left in, or one the time cut off, counts for nothing, and a mistake you fix before the end costs time and accuracy, not the word. A run needs 95% accuracy or better. A run is posted once. Your best run in a window is your entry there; a faster one replaces it.
+
+Until December 17, 2026, speed counted every right character on its own, so a word with a mistake left in still earned its right letters. Entries and personal bests from before then keep the speeds they had.
 
 ### The switch that sends your runs
 

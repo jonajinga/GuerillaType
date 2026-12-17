@@ -501,7 +501,7 @@ export class TypingEngine {
 
   /* The counts behind speed and accuracy (release 241).
 
-     correctChars  what speed counts: from release 560 the characters of
+     correctChars  what speed counts: from release 561 the characters of
                    whole right words and their spaces (creditedChars),
                    built on the characters that stand credited in the
                    text now (_charCredits). A correct character taken back
@@ -531,7 +531,7 @@ export class TypingEngine {
     this._credWords = 0;
     this._credStale = false;
   }
-  /* What speed counts (release 560): the characters of whole right words
+  /* What speed counts (release 561): the characters of whole right words
      and the spaces after them, by the rule in metrics.js wordCredit, which
      the replay and the account service use too. `correctChars` reads it,
      so every page that turns the engine's count into speed (the ghost,
@@ -1741,7 +1741,7 @@ export class TypingEngine {
     if (this.capturing) setRunning(false);
     this.onFinish({
       wpm: w, raw: r, accuracy: acc, consistency: cons,
-      /* correctChars: what speed counted, whole words (release 560). */
+      /* correctChars: what speed counted, whole words (release 561). */
       ms, chars: this.totalKeystrokes, correctChars: this.creditedChars(),
       /* Correct keystrokes (accuracy's count), and how many of the
          credited characters Skip punctuation cleared for free. */

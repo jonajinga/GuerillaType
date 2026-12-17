@@ -458,7 +458,7 @@ console.log("\n## History: the reviewed cases");
   chk(applyPresetChange(stored, { type: "save", name: "Timed", f: { mode: "time", len: "d:60" } })[1].f.len === "d:60", "saving under an existing name replaces it");
 }
 
-console.log("\n## Whole-word credit (release 560)");
+console.log("\n## Whole-word credit (release 561)");
 {
   const wc = (text, mask) => wordCredit(Array.from(text), (i) => mask[i] === "1");
   chk(wc("the cat", "1111111") === 7, "a run with every word right counts every character, spaces included");
@@ -480,7 +480,7 @@ console.log("\n## Whole-word credit (release 560)");
   }
   chk(agree, "the one-step counter agrees with the count from scratch after every change");
   /* The replay: a word left wrong costs its whole length, and its fix gives it back. */
-  const log = (s) => Array.from(s).map((ch, i) => [ch === "<" ? "\b" : ch, i ? 200 : 0]);
+  const log = (s) => Array.from(s).map((ch, i) => [ch === "<" ? MARK_BACKSPACE : ch, i ? 200 : 0]);
   const left = analyseRun(log("thw cat"), "the cat", { ms: 60000 });
   const fixed = analyseRun(log("thw<e cat"), "the cat", { ms: 60000 });
   chk(left.netChars === 3 && left.charsNet === 6, "analyseRun: the wrong word earns nothing (3), where the old rule gave 6", `${left.netChars} ${left.charsNet}`);
