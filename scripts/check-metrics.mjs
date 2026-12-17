@@ -4,7 +4,7 @@
    word strip against what the engine would have done with the same
    keys. Node-only: `node scripts/check-metrics.mjs`. */
 
-import { analyseRun, perSecondSeries, charStats, wordHistory, smoothSeries, consistency } from "../src/assets/js/engine/metrics.js";
+import { analyseRun, perSecondSeries, charStats, wordHistory, smoothSeries, consistency, wordCredit, makeWordCredit } from "../src/assets/js/engine/metrics.js";
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END } from "../src/assets/js/share/codec.js";
 import { plainKey } from "../src/assets/js/engine/plain-keys.js";
 import { buildRows, applyFilter, sortRows, toCsv, histogram, applyPresetChange } from "../src/assets/js/stats/history.js";
@@ -456,6 +456,37 @@ console.log("\n## History: the reviewed cases");
   chk(saved.map((p) => p.name).join() === "Quotes,Timed,German", "saving a preset adds to the list as stored, keeping one saved elsewhere", saved.map((p) => p.name).join());
   chk(applyPresetChange(saved, { type: "delete", name: "Quotes" }).map((p) => p.name).join() === "Timed,German", "deleting removes by name, not by position");
   chk(applyPresetChange(stored, { type: "save", name: "Timed", f: { mode: "time", len: "d:60" } })[1].f.len === "d:60", "saving under an existing name replaces it");
+}
+
+console.log("\n## Whole-word credit (release 560)");
+{
+  const wc = (text, mask) => wordCredit(Array.from(text), (i) => mask[i] === "1");
+  chk(wc("the cat", "1111111") === 7, "a run with every word right counts every character, spaces included");
+  chk(wc("the cat", "1011111") === 3, "a word with a mistake left in counts for nothing, nor does the space after it");
+  chk(wc("the cat", "1111110") === 4 && wc("the cat", "1111000") === 4, "a word the time cut off counts for nothing");
+  chk(wc("the  cat", "11111111") === 8 && wc(" ab", "111") === 3, "every space after a right word counts, and a space before the first word");
+  /* The one-step counter agrees with the count from scratch on every order of changes. */
+  let agree = true;
+  const text = Array.from("one two  three four");
+  for (let seed = 1; seed < 400 && agree; seed++) {
+    const c = makeWordCredit(text), on = new Array(text.length).fill(false);
+    let x = seed;
+    for (let k = 0; k < 60; k++) {
+      x = (x * 1103515245 + 12345) % 2147483648;
+      const i = x % text.length, v = (x >> 8) % 3 !== 0;
+      c.set(i, v); on[i] = v;
+      if (c.total !== wordCredit(text, (j) => on[j])) { agree = false; break; }
+    }
+  }
+  chk(agree, "the one-step counter agrees with the count from scratch after every change");
+  /* The replay: a word left wrong costs its whole length, and its fix gives it back. */
+  const log = (s) => Array.from(s).map((ch, i) => [ch === "<" ? "\b" : ch, i ? 200 : 0]);
+  const left = analyseRun(log("thw cat"), "the cat", { ms: 60000 });
+  const fixed = analyseRun(log("thw<e cat"), "the cat", { ms: 60000 });
+  chk(left.netChars === 3 && left.charsNet === 6, "analyseRun: the wrong word earns nothing (3), where the old rule gave 6", `${left.netChars} ${left.charsNet}`);
+  chk(fixed.netChars === 7, "analyseRun: fixed before the end, the word counts again", String(fixed.netChars));
+  const last = left.series && left.series.length ? left.series[left.series.length - 1] : null;
+  chk(Math.abs(left.wpm - (3 / 5)) < 1e-9 && Math.abs(left.charsWpm - (6 / 5)) < 1e-9, "analyseRun: speed is whole words, with the old speed beside it for the account service", `${left.wpm} ${left.charsWpm}`);
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

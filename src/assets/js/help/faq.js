@@ -24,7 +24,7 @@ export const FAQ = Object.freeze([
   { q: "Where is my progress kept?", url: "/guide/quick-start/#where-your-progress-is-kept", title: "Quick start", heading: "Where your progress is kept",
     a: "In this browser, on this device, unless you sign in. Clearing the browser's site data clears it too, so make a copy first with Backup and transfer, in Settings under Profile and data." },
   { q: "What does wpm mean?", url: "/guide/words-the-site-uses/", title: "Words the site uses",
-    a: "Words per minute, your speed. A word is five characters, and only the characters that stand right at the end count." },
+    a: "Words per minute, your speed. A word is five characters. Only whole words that stand right at the end count, each with the space after it: a word with a mistake left in, or one the time cut off, counts for nothing. Fix the mistake before the end and the word counts again." },
   { q: "How do I restart a test?", url: "/guide/restart-keys/", title: "Restart keys",
     a: "Press Tab, then Enter within 2 seconds. The Restart button at the right of the test bar does the same, and Quick restart in Settings, under Typing test, can make one key restart on its own." },
   { q: "Why did my run set no best?", url: "/guide/runs-that-set-no-best/", title: "Runs that set no best",

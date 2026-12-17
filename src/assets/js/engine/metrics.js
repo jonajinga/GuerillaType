@@ -23,6 +23,65 @@ export function accuracy(correct, total) {
    than two finished words. */
 export { consistency };
 
+/* Whole-word credit (release 560, the owner, December 16, 2026): what
+   speed counts. A word earns its characters only when every one of them
+   stands right at the end; a word with a mistake left in, or one left
+   half typed when the time ran out, earns nothing. A space or other
+   white space earns its one character when it stands right and the word
+   before it earned its own. A mistake fixed before the end costs time
+   and accuracy, not credit.
+
+   `arr` is the text as characters; `credited(i)` says whether place i
+   holds a credited character (a right key, or a mark Skip punctuation
+   cleared). The engine's live count (typing-engine.js) and the replay
+   (analyseRun below, verify.js, the account service) both call this, so
+   every page and the server count a run the same way. */
+const WHITE = /\s/;
+/* The counter itself, kept up to date one place at a time, so a long
+   text costs one step a key: `set(i, on)` says place i holds a credited
+   character now (or not), and `total` is the whole-word count. */
+export function makeWordCredit(arr) {
+  const n = arr.length;
+  const wordOf = new Int32Array(n);   // a letter's word, or -1 for white space
+  const before = new Int32Array(n);   // white space: the word before it, or -1
+  const len = [], have = [], whites = [];
+  let w = -1, inWord = false;
+  for (let i = 0; i < n; i++) {
+    if (WHITE.test(arr[i])) { wordOf[i] = -1; before[i] = w; inWord = false; continue; }
+    if (!inWord) { w++; len.push(0); have.push(0); whites.push(0); inWord = true; }
+    wordOf[i] = w; len[w]++;
+  }
+  const on = new Uint8Array(n);
+  const ok = (k) => k < 0 || have[k] === len[k];
+  const c = {
+    total: 0,
+    set(i, val) {
+      if (i < 0 || i >= n) return;
+      const v = val ? 1 : 0;
+      if (on[i] === v) return;
+      on[i] = v;
+      const k = wordOf[i];
+      if (k < 0) {
+        const b = before[i];
+        if (b >= 0) whites[b] += v ? 1 : -1;
+        if (ok(b)) c.total += v ? 1 : -1;
+        return;
+      }
+      const was = ok(k);
+      have[k] += v ? 1 : -1;
+      const now = ok(k);
+      if (was !== now) c.total += (now ? 1 : -1) * (len[k] + whites[k]);
+    },
+  };
+  return c;
+}
+/* The count for a finished state, all at once. */
+export function wordCredit(arr, credited) {
+  const c = makeWordCredit(arr);
+  for (let i = 0; i < arr.length; i++) if (credited(i)) c.set(i, true);
+  return c.total;
+}
+
 /* ── Reading a finished run back out of its keystroke log ─────────
 
    Everything below starts from the same two things: the text that was
@@ -139,14 +198,18 @@ export function analyseRun(keylog, target, opts = {}) {
      release 241 counted every correct keystroke (`correctKeys`, which
      accuracy still uses) and their stored speeds are left as they were. */
   let net = 0;
+  /* Whole-word credit, kept beside `net` one place at a time (release
+     560): what speed, the chart and its quarters count. */
+  const wc = makeWordCredit(arr);
   const put = (i, rec) => {
     const old = typed[i];
     if (old && old.credit) net--;
     typed[i] = rec;
     if (rec && rec.credit) net++;
+    wc.set(i, !!(rec && rec.credit));
   };
   const cut = (n) => {
-    for (let i = n; i < typed.length; i++) if (typed[i] && typed[i].credit) net--;
+    for (let i = n; i < typed.length; i++) { if (typed[i] && typed[i].credit) net--; wc.set(i, false); }
     if (typed.length > n) typed.length = n;
   };
   let wordStartT = 0;
@@ -209,7 +272,7 @@ export function analyseRun(keylog, target, opts = {}) {
       if (cursor === 0) continue;
       /* A backspace is no key of speed or accuracy, but it can take
          credit back; the chart's net line must follow it down. */
-      events.push({ t, bs: true, ok: true, pos: cursor, c0: net });
+      events.push({ t, bs: true, ok: true, pos: cursor, c0: wc.total });
       let steps = 1;
       if (op === MARK_WORD_BACKSPACE) {
         steps = 0;
@@ -253,7 +316,7 @@ export function analyseRun(keylog, target, opts = {}) {
        marked as a slip, and a key past the end of the text credits
        nothing at all. Counting "keys that were right" instead is how
        the chart's last point came to disagree with the card. */
-    const ev = { t, ok: true, pos: cursor, c0: net };
+    const ev = { t, ok: true, pos: cursor, c0: wc.total };
     events.push(ev);
     if (expected === undefined) continue;
 
@@ -347,7 +410,7 @@ export function analyseRun(keylog, target, opts = {}) {
   /* What each key credited (see `c0` above): the last event runs to the
      final count. */
   for (let i = 0; i < events.length; i++) {
-    events[i].credit = (i + 1 < events.length ? events[i + 1].c0 : net) - events[i].c0;
+    events[i].credit = (i + 1 < events.length ? events[i + 1].c0 : wc.total) - events[i].c0;
   }
 
   const lastKeyAt = t;
@@ -370,6 +433,12 @@ export function analyseRun(keylog, target, opts = {}) {
     }
   }
 
+  /* What speed counts: whole words (release 560), as the chart and its
+     quarters do. `net` above, each right character on its own, stays for
+     the account service, which also accepts a claim made under the rule
+     before. */
+  const netWords = wc.total;
+
   return {
     ms,
     lastKeyAt,
@@ -378,12 +447,16 @@ export function analyseRun(keylog, target, opts = {}) {
     /* The run reached its end (fixToFinish: with every letter right). */
     done: doneAt >= 0,
     correctKeys,
-    /* The characters that stand credited at the end: what speed counts. */
-    netChars: net,
+    /* The characters of whole right words, and their spaces, at the end:
+       what speed counts (release 560). `charsNet` counts every right
+       character on its own, as speed did from release 241 to 559. */
+    netChars: netWords,
+    charsNet: net,
     autoKeys,
     totalKeys,
     wrongKeys,
-    wpm: netWpm(net, ms),
+    wpm: netWpm(netWords, ms),
+    charsWpm: netWpm(net, ms),
     /* Raw counts every key, and the marks Skip punctuation cleared for
        one, so raw is never below speed. */
     raw: rawWpm(totalKeys + autoKeys, ms),
