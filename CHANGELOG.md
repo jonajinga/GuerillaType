@@ -25,6 +25,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Race page: the footnote under Races to watch and the daily race's second sentence are gone; a race to watch reads "A and B · 41 wpm". The information sheet keeps one line, then a list of terms (partials/apple.njk gains `terms`, drawn as the sheet's .you-help list): Race now, Make a race, Have a code?, The daily race, Open races, Races to watch.
 - The guide's video steps say Make a video, then Record the video. check-live follows the folded video and the new row line.
 - The lobby's seat row (release 557) did not wrap, so a phrase or Reconnecting beside a long codename ran past a phone's edge, as check-live's "with phrases showing" saw now and then. The row wraps again, and the name gives way.
+
 ## Release 561: Speed counts whole words (2026-12-17)
 
 - The owner's decision of December 16, 2026: speed counts whole words, everywhere the engine runs (tests, lessons, drills, races, duels, leaderboards). A word earns its characters only when every one stands right at the end; a space earns its one when it stands right and the word before it earned its own. A word with a mistake left in, or cut off by the time, earns nothing; a fix before the end gives it back. Accuracy and raw are unchanged.
@@ -32,7 +33,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service accepts a leaderboard claim that matches either rule, for a page loaded before the change, and always posts its own whole-word speed. Stored speeds, personal bests and entries are not recomputed; the guide says so, with the date.
 - Gates: check-metrics has the rule's cases, a random check that the one-step counter matches a count from scratch, and the replay's whole-word speed beside the old one; check-engine-math's server check counts whole words.
 
-## Release 560: The cursor stays under the letter (2026-12-16)
 ## Release 560: The cursor stays under the letter (2026-12-17)
 
 - The owner's report of December 16, 2026: hosting a live race, the cursor jumped from the bottom of the letter to its top. The smooth cursor's slide (renderer.js _glide) animated `transform`, and the underline, dot and wedge cursors are put under the letter by a transform, so each slide replaced it for its length. The slide is now added to the cursor's own transform (composite "add"), on every page. The settings gate checks it.
@@ -43,6 +43,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - lb/boards.js RACE_ENGINE (the ranked rules, fixToFinish, and quick end, locked words and blind mode set the same for everyone) for live races and duels; typing-engine.js fixToFinish; metrics.js analyseRun marks a run done only when every letter is right; verify.js verifyRun({ fix }) calls a run that never got there short. The service's check (social/replay.ts checkedRun) uses it for every duel and race; leaderboard runs are checked as before. A run sent as a duel from a test (D5) must be clean too, or the duel is made on a fresh text.
 - A race's page refuses a restart from the keys or a button; Race again still starts its new round.
 - The Race page's info sheet and the guide (Live duels, Duels) say so; a Worker test pins the rule.
+
 ## Release 558: Every page can be found (2026-12-17)
 
 - The search audit. Eleventy added only the first page of a paginated template to its collections, so 239 guide articles, 10 guide topics, the comparison pages, 26 encyclopedia letters and 9 Settings pages were missing from the sitemap; addAllPagesToCollections fixes it. At the owner's word ("I want all pages indexed and on sitemap"), 46 templates lose noindex; check-seo allows it only on the 404 pages, /desk/, the old addresses that forward, and the private-code shells /p/, /r/, /s/ and /f/. /race/ and /teams/ join the sitemap with accounts.
