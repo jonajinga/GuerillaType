@@ -86,5 +86,22 @@ const extra = [];
 (function walk(d, rel) { for (const e of readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) walk(join(d, e.name), `${rel}${e.name}/`); else if (e.name === "index.md" && !copied(rel)) extra.push(rel); } })(SITE, "/");
 chk(extra.length === 0, "A. no page outside those has a copy", extra);
 
+/* G. The steps after the build run inside Eleventy. Cloudflare Pages runs
+   Eleventy itself, never `npm run build`, so a step that sat only in
+   package.json never ran on the live site (December 17, 2026: no copies,
+   and the search for agents answered 503). Each must be called from the
+   eleventy.after hook in eleventy.config.js, and not from package.json's
+   build as well, where it would run twice. */
+{
+  const ROOT = process.cwd();
+  const config = readFileSync(join(ROOT, "eleventy.config.js"), "utf8");
+  const build = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).scripts?.build || "";
+  const STEPS = ["agent-search-index", "markdown-copies", "indexnow-pages"];
+  const hook = /eleventyConfig\.on\(\s*["']eleventy\.after["'][\s\S]*?\[\s*"agent-search-index",\s*"markdown-copies",\s*"indexnow-pages"\s*\]/.test(config);
+  chk(hook, `G. eleventy.config.js runs ${STEPS.join(", ")} in its eleventy.after hook`);
+  const twice = STEPS.filter((s) => build.includes(`scripts/${s}.mjs`));
+  chk(twice.length === 0, "G. package.json's build does not run them as well", twice);
+}
+
 console.log(fails ? `\ncheck-markdown: ${fails} failed` : "\ncheck-markdown: all passed");
 process.exit(fails ? 1 : 0);
