@@ -1,7 +1,7 @@
 /* Post-build: a Markdown copy beside every page meant to be found
    (the owner, December 16, 2026: "Markdown for agents").
 
-   For each address in _site/sitemap.xml, the page's <main> becomes
+   For each address in _site/sitemap.xml that COPIED names, the page's <main> becomes
    _site/<path>/index.md: front matter with its title, description and
    canonical address, then its words as Markdown, with headings, lists,
    tables, links made absolute, and a picture's alt text. The header, the
@@ -9,9 +9,7 @@
    icons are left out. The page names its copy in its head
    (<link rel="alternate" type="text/markdown">), written in here so only
    a page with a copy names one. _headers serves the copies as
-   text/markdown and keeps them out of search results (src/_headers), and
-   the home page's copy gets its x-markdown-tokens rule appended to the
-   built _headers.
+   text/markdown and keeps them out of search results (src/_headers).
 
    A request for a page with Accept: text/markdown is sent to its copy by
    a rule at the edge, which the owner sets in Cloudflare; nothing here
@@ -110,6 +108,16 @@ export function pageMarkdown(html, path, td = makeTurndown()) {
   return `${front}\n\n${body}\n`;
 }
 
+/* Which pages get a copy. Cloudflare Pages takes at most 20,000 files a
+   deploy on the free plan (the owner, December 17, 2026), and the site is
+   near 16,700, so only pages with real reading do: About, the guide, the
+   encyclopedia's letters, plays, poems and parables. Not the app's pages,
+   Settings, word lists or data. check-markdown fails a build of more than
+   MAX_FILES files. */
+export const COPIED = ["/about/", "/guide/", "/library/encyclopedia/", "/plays/", "/poetry/", "/parables/"];
+export const copied = (p) => COPIED.some((c) => p.startsWith(c));
+export const MAX_FILES = 18500;
+
 /* Where a sitemap address's page and copy live in _site. */
 const fileOf = (path) => join(SITE, decodeURI(path), "index.html");
 const mdOf = (path) => join(SITE, decodeURI(path), "index.md");
@@ -120,9 +128,9 @@ async function main() {
   if (!existsSync(sitemap)) { console.log("markdown-copies: no _site/sitemap.xml; skipped"); return; }
   const paths = [...(await readFile(sitemap, "utf8")).matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map(([, loc]) => (loc.startsWith(SITE_URL) ? loc.slice(SITE_URL.length) || "/" : new URL(loc).pathname))
-    .filter((p) => p.endsWith("/"));
+    .filter((p) => p.endsWith("/") && copied(p));
   const td = makeTurndown();
-  let written = 0, homeTokens = 0;
+  let written = 0;
   for (const path of paths) {
     const file = fileOf(path);
     if (!existsSync(file)) continue;
@@ -131,18 +139,12 @@ async function main() {
     if (!md) continue;
     await writeFile(mdOf(path), md);
     written++;
-    if (path === "/") homeTokens = Math.ceil(md.length / 4);
     /* Name the copy in the page's head, after its canonical link. */
     const link = `<link rel="alternate" type="text/markdown" href="${path}index.md">`;
     if (!html.includes('type="text/markdown"')) {
       const at = /<link\b[^>]*\brel=["']?canonical["']?[^>]*>/i.exec(html);
       if (at) await writeFile(file, html.slice(0, at.index + at[0].length) + link + html.slice(at.index + at[0].length));
     }
-  }
-  /* The home page's copy: its size in tokens, roughly four characters each. */
-  if (homeTokens && existsSync(join(SITE, "_headers"))) {
-    const h = await readFile(join(SITE, "_headers"), "utf8");
-    if (!/^\/index\.md$/m.test(h)) await writeFile(join(SITE, "_headers"), `${h.replace(/\n*$/, "\n")}\n# The home page's Markdown copy, its size (scripts/markdown-copies.mjs).\n/index.md\n  x-markdown-tokens: ${homeTokens}\n`);
   }
   console.log(`markdown-copies: ${written} copies in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 }
