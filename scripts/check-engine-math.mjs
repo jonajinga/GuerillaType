@@ -57,7 +57,7 @@ globalThis.requestAnimationFrame = globalThis.requestAnimationFrame || (() => 1)
 globalThis.cancelAnimationFrame = globalThis.cancelAnimationFrame || (() => {});
 
 const { TypingEngine } = await import("../src/assets/js/engine/typing-engine.js");
-const { analyseRun, consistency, netWpm, rawWpm } = await import("../src/assets/js/engine/metrics.js");
+const { analyseRun, consistency, netWpm, rawWpm, wordCredit } = await import("../src/assets/js/engine/metrics.js");
 const { verifyRun, engineWordWpm } = await import("../src/assets/js/engine/verify.js");
 const { BOARD_IDS, boardSpec, rankedText, RANKED_PREFS } = await import("../src/assets/js/engine/ranked.js");
 const { MARK_BACKSPACE, MARK_WORD_BACKSPACE } = await import("../src/assets/js/share/codec.js");
@@ -126,7 +126,8 @@ console.log("\n## 1. Speed counts the text as it stands at the end");
   chk(kph(n.result.correctChars - (n.result.autoChars || 0), n.result.ms) === kph(5, n.result.ms), "KPH counts the keys as the text stood at the end", String(n.result.correctChars));
 
   /* verify.js, as the account service runs it: a time board's run with a
-     word erased and typed again reads the net speed. */
+     word erased and typed again reads the net speed: from release 560,
+     whole words, so the word the time cut off earns nothing. */
   const board = BOARD_IDS.find((b) => boardSpec(b).mode === "time" && !boardSpec(b).decor && !boardSpec(b).yearly && boardSpec(b).list !== "quote" && boardSpec(b).list !== "passage");
   const text = rankedText(board, 4242);
   const word = text.split(" ")[0];
@@ -138,7 +139,8 @@ console.log("\n## 1. Speed counts the text as it stands at the end");
   for (const c of Array.from(text).slice(0, 50)) put(c);
   const v = verifyRun({ target: text, log, board });
   const want = analyseRun(log, text, { prefs: RANKED_PREFS, ms: boardSpec(board).duration * 1000 });
-  chk(v.correctChars === 50 && near(v.wpm, netWpm(50, boardSpec(board).duration * 1000)) && near(v.wpm, want.wpm, 1e-9), "verify: the server's speed is the net speed too", `${v.correctChars} ${v.wpm} want ${netWpm(50, boardSpec(board).duration * 1000)} (${want.netChars})`);
+  const whole = wordCredit(Array.from(text), (i) => i < 50);
+  chk(whole < 50 && v.correctChars === whole && near(v.wpm, netWpm(whole, boardSpec(board).duration * 1000)) && near(v.wpm, want.wpm, 1e-9) && near(v.charsWpm, netWpm(50, boardSpec(board).duration * 1000)), "verify: the server's speed is the net speed too, in whole words, with the speed by the rule before beside it", `${v.correctChars} ${v.wpm} want ${netWpm(whole, boardSpec(board).duration * 1000)} (${want.netChars})`);
 }
 
 console.log("\n## 2. A timed test ends on time");

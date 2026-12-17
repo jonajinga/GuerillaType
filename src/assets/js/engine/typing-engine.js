@@ -11,7 +11,7 @@ import { typesAs, plainKey, baseLetter, keyFor, isDash, LIBRARY_MODES } from "./
 import { attachInput } from "./input-capture.js";
 import { sameIgnoringCase } from "./case-fold.js";
 import { Renderer } from "./renderer.js";
-import { netWpm, rawWpm, accuracy, consistency } from "./metrics.js";
+import { netWpm, rawWpm, accuracy, consistency, wordCredit } from "./metrics.js";
 import { toast } from "../util/dom.js";
 import { setRunning } from "../util/run-state.js";
 import { speedUnitOf, speedValue } from "../util/speed-unit.js";
@@ -501,8 +501,10 @@ export class TypingEngine {
 
   /* The counts behind speed and accuracy (release 241).
 
-     correctChars  the characters that stand credited in the text now:
-                   what speed counts. A correct character taken back
+     correctChars  what speed counts: from release 560 the characters of
+                   whole right words and their spaces (creditedChars),
+                   built on the characters that stand credited in the
+                   text now (_charCredits). A correct character taken back
                    (Backspace, Ctrl+Backspace, Delete on error, Restart
                    paragraph) takes its credit with it, so speed is net
                    of every correction and a word typed, erased and
@@ -520,25 +522,45 @@ export class TypingEngine {
 
      engine/metrics.js analyseRun keeps the same counts from the log. */
   _resetCounts() {
-    this.correctChars = 0;
+    this._charCredits = 0;
     this.correctKeys = 0;
     this.autoCorrect = 0;
     this.netAuto = 0;
     /* Per place: 1 credited by a key, 2 cleared for free, else empty. */
     this._cred = [];
+    this._credWords = 0;
+    this._credStale = false;
+  }
+  /* What speed counts (release 560): the characters of whole right words
+     and the spaces after them, by the rule in metrics.js wordCredit, which
+     the replay and the account service use too. `correctChars` reads it,
+     so every page that turns the engine's count into speed (the ghost,
+     the pace line, a run in parts) counts whole words; `_charCredits`
+     counts every right character on its own. Counted again only after a
+     key changed the text. */
+  get correctChars() { return this.creditedChars(); }
+  creditedChars() {
+    if (this._credStale) {
+      const c = this._cred || [];
+      this._credWords = wordCredit(this.targetArr, (i) => !!c[i]);
+      this._credStale = false;
+    }
+    return this._credWords;
   }
   _credit(pos, auto) {
     if (this._cred[pos]) return;
+    this._credStale = true;
     this._cred[pos] = auto ? 2 : 1;
-    this.correctChars++;
+    this._charCredits++;
     if (auto) this.netAuto++;
   }
   /* Every place from `pos` on gives its credit back. */
   _uncreditFrom(pos) {
     const c = this._cred;
+    this._credStale = true;
     for (let i = pos; i < c.length; i++) {
       if (!c[i]) continue;
-      this.correctChars--;
+      this._charCredits--;
       if (c[i] === 2) this.netAuto--;
     }
     if (c.length > pos) c.length = pos;
@@ -591,6 +613,7 @@ export class TypingEngine {
       this._paragraphs = null;
     }
     this.targetArr = Array.from(this.target);
+    this._credStale = true;
     this.typed = [];
     this.cursor = 0;
     this.keylog = [];
@@ -678,6 +701,7 @@ export class TypingEngine {
   appendStream(text) {
     this.target += (this.target.endsWith(" ") || !this.target.length ? "" : " ") + text;
     this.targetArr = Array.from(this.target);
+    this._credStale = true;
     this.renderer.appendText(text);
   }
 
@@ -754,7 +778,7 @@ export class TypingEngine {
     }
     this._dashAt = -1;
     if (this.splitAt && !this._split && this._pastSplit(ts)) {
-      this._split = { correctChars: this.correctChars, ok: this.correctKeys, auto: this.autoCorrect, keys: this.totalKeystrokes, ms: ts - this.startTs };
+      this._split = { correctChars: this.creditedChars(), ok: this.correctKeys, auto: this.autoCorrect, keys: this.totalKeystrokes, ms: ts - this.startTs };
     }
     /* Logged here, next to totalKeystrokes++, so the log and the
        keystroke count stay one-to-one: every key that counts is in the
@@ -1198,7 +1222,7 @@ export class TypingEngine {
     }
     if (this._wordsDone >= 3) {
       const ms = ts - this.startTs;
-      const w = netWpm(this.correctChars, ms);
+      const w = netWpm(this.creditedChars(), ms);
       if (this.minWpm && w < this.minWpm) return this.fail("minWpm", { value: w, min: this.minWpm });
       const a = accuracy(this.correctKeys - this.autoCorrect, this.totalKeystrokes);
       if (this.minAcc && a < this.minAcc) return this.fail("minAcc", { value: a, min: this.minAcc });
@@ -1534,7 +1558,7 @@ export class TypingEngine {
     // live wpm/timer doesn't keep ticking when the user steps away.
     const now = this._pauseAt || this.now();
     const ms = now - this.startTs;
-    const w = netWpm(this.correctChars, ms);
+    const w = netWpm(this.creditedChars(), ms);
     const acc = accuracy(this.correctKeys - this.autoCorrect, this.totalKeystrokes);
     this.updateLive(w, acc, ms);
     this.onTick({ wpm: w, accuracy: acc, ms });
@@ -1654,7 +1678,7 @@ export class TypingEngine {
        out of text" from "they stopped here", which are different
        endings and look different on screen. */
     if (this._stopped) this._klog(MARK_END, this.now());
-    const w = netWpm(this.correctChars, ms);
+    const w = netWpm(this.creditedChars(), ms);
     /* Raw counts every key, and the marks Skip punctuation cleared for
        one, so raw is never below speed (release 241). */
     const r = rawWpm(this.totalKeystrokes + this.autoCorrect, ms);
@@ -1694,7 +1718,7 @@ export class TypingEngine {
     let afterSplit = null;
     if (this._split) {
       const sMs = ms - this._split.ms;
-      const sCorrect = this.correctChars - this._split.correctChars;
+      const sCorrect = this.creditedChars() - this._split.correctChars;
       const sKeys = this.correctKeys - (this._split.ok || 0);
       afterSplit = {
         wpm: netWpm(Math.max(0, sCorrect), sMs),
@@ -1717,7 +1741,8 @@ export class TypingEngine {
     if (this.capturing) setRunning(false);
     this.onFinish({
       wpm: w, raw: r, accuracy: acc, consistency: cons,
-      ms, chars: this.totalKeystrokes, correctChars: this.correctChars,
+      /* correctChars: what speed counted, whole words (release 560). */
+      ms, chars: this.totalKeystrokes, correctChars: this.creditedChars(),
       /* Correct keystrokes (accuracy's count), and how many of the
          credited characters Skip punctuation cleared for free. */
       correctKeys: this.correctKeys, autoChars: this.netAuto,
