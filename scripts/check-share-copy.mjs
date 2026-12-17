@@ -440,7 +440,7 @@ const MUST = [
   ["/privacy/", "To share without your name, turn on Share without my name on the share sheet; it stays on in this browser until you turn it off, and the link then carries your picture alone.", "on"],
   ["/privacy/", "Signed out, a run carries your picture, unless you chose No picture, and no name.", "on"],
   ["/privacy/", "A run you share carries your picture, unless you chose No picture, and no name, and the page it opens shows it.", "off"],
-  ["/privacy/", "Your friends see it always, wherever they see you", "on"],
+  ["/privacy/", "Everyone who sees your codename on the site sees your picture beside it", "on"],
   [GUIDE_ALL, "Share without my name", "on"],
   ["/privacy/", "That is everything the site puts before the #."],
   ["/privacy/", "It never carries the text you typed, the title of one of your texts, or your keystrokes."],
