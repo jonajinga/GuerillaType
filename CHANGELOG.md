@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 558: Every page can be found (2026-12-16)
+## Release 558: Every page can be found (2026-12-17)
 
 - The search audit. Eleventy added only the first page of a paginated template to its collections, so 239 guide articles, 10 guide topics, the comparison pages, 26 encyclopedia letters and 9 Settings pages were missing from the sitemap; addAllPagesToCollections fixes it. At the owner's word ("I want all pages indexed and on sitemap"), 46 templates lose noindex; check-seo allows it only on the 404 pages, /desk/, the old addresses that forward, and the private-code shells /p/, /r/, /s/ and /f/. /race/ and /teams/ join the sitemap with accounts.
 - Public profiles drop noindex when found (the owner: "We can go away from this rule if it helps the site be found by others"); the privacy page says so.
