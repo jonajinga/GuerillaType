@@ -1035,6 +1035,8 @@ async function browserHalf() {
     await pV.goto(`${BASE}/practice/?live=${w2.code}`, { waitUntil: "load" });
     await pV.waitForSelector("#tt-lr-watch-text .live-watch__ch", { timeout: 30000 });
     await pV.waitForFunction(() => document.querySelectorAll(".live-watch__cursor").length === 2, null, { timeout: 15000 });
+    await shot(pV, "watching");
+    await shot(pA, "racing");
     const textA = await surface(pK);
     const wv = await pV.evaluate(() => ({
       text: [...document.querySelectorAll("#tt-lr-watch-text .live-watch__ch")].map((x) => x.textContent).join(""),
@@ -1088,6 +1090,7 @@ async function browserHalf() {
       const want = await places(pK, "#tt-lr-list");
       chk(want.length === 2, "the race's result has two rows to compare the replay with", JSON.stringify(want));
       chk(await pK.evaluate(() => { const b = document.getElementById("tt-lr-replay-open"); return !!b && b.textContent.trim() === "Watch the replay" && !!b.closest("#tt-lr-actions"); }), "the finish has Watch the replay, beside Race again");
+      await shot(pK, "finish");
       await pK.click("#tt-lr-replay-open");
       await pK.waitForSelector("#tt-lr-replay-play", { timeout: 40000 });
       await pK.waitForFunction(() => document.querySelectorAll("#tt-lr-replay .live-watch__cursor").length === 2 && document.getElementById("tt-lr-replay").dataset.state === "paused", null, { timeout: 30000 });
@@ -1110,6 +1113,7 @@ async function browserHalf() {
       await pK.click("#tt-lr-replay-play");
       await pK.waitForFunction(() => Number(document.getElementById("tt-lr-replay").dataset.t) > 1200, null, { timeout: 20000 });
       chk(await pK.evaluate(() => document.getElementById("tt-lr-replay-play").textContent.trim() === "Pause" && document.getElementById("tt-lr-replay").dataset.state === "playing"), "Play becomes Pause while it runs");
+      await shot(pK, "replay-playing");
       const mid = await rv(pK, () => ({ rows: [...document.querySelectorAll("#tt-lr-replay-race-places .place-list__row")].map((r) => r.getAttribute("aria-label")), time: document.getElementById("tt-lr-replay-time").textContent, bar: document.getElementById("tt-lr-replay-bar").getAttribute("aria-valuetext") }));
       chk(mid.rows.length === 2 && mid.rows.every((r) => /^\d(st|nd|rd|th), .+, ([\d.]+ wpm|no speed yet)$/.test(r)) && /^0:0[1-9] \/ /.test(mid.time) && /^\d+ seconds? of \d+$/.test(mid.bar), "while it runs the place list has a row for each racer and the time and the bar's words move", JSON.stringify(mid));
       await pK.click("#tt-lr-replay-play");
