@@ -243,6 +243,28 @@ describe("POST /lb/submit", () => {
     expect(out.flags).toContain("accuracy");
   });
 
+  it("561: posts whole-word speed, and takes a claim made by the rule before from a page loaded earlier", async () => {
+    const { u, h } = await signIn();
+    const board = "time-15";
+    const pick = async () => {
+      for (let seed = 1; seed < 40; seed++) {
+        const t = await ticketFor(u.id, board);
+        const log = typeRun(rankedText(board, t.seed), board, { seed, errRate: 0 });
+        const v = verifyRun({ target: rankedText(board, t.seed), log, board });
+        /* The bell cut a word off, so the two rules differ. */
+        if (v.charsWpm - v.wpm > 1.5) return { t, log, v };
+      }
+      return null;
+    };
+    const a = await pick();
+    expect(a).not.toBeNull();
+    const old = { ...claimFor(a!.log, board, a!.t.seed), wpm: a!.v.charsWpm };
+    const out = await (await submit(h, { ticket: a!.t.ticket, log: pack(a!.log), claimed: old })).json<any>();
+    expect(out.accepted).toBe(true);
+    expect(out.computed.wpm).toBeCloseTo(a!.v.wpm, 1);
+    expect(out.computed.wpm).toBeLessThan(a!.v.charsWpm - 1);
+  });
+
   it("refuses claimed numbers that do not match the replay", async () => {
     const { u, h } = await signIn();
     for (const [field, delta] of [["wpm", 1.5], ["raw", -2], ["acc", 3]] as const) {
