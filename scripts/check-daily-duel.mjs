@@ -75,7 +75,7 @@ console.log("## A. The account service");
   chk(/export async function recordDaily/.test(dr) && /optedOut\(env, userId, "duel_record"\)\) return false/.test(dr) && /DELETE FROM daily_duel_totals WHERE user_id = \?1/.test(dr) && /\.\.\.\(daily \? \{ daily \} : \{\}\)/.test(dr), "the record: totals for the person alone, none while Keep my duel record is off, deleted when it goes off, and answered as daily");
   chk(!/duel_record \(/.test(dd.replace(/\/\*[\s\S]*?\*\//g, "")), "the opponent is never put in duel_record");
   chk(/"daily_duel"/.test(read("workers/api/src/social/defaults.ts")) && /GET and PUT \/duels\/daily\/sharing/.test(dd) && /setOptOut\(env, user\.id, "daily_duel", !body\.on\)/.test(dd), "the switch is an opt_outs row, daily_duel, on until turned off");
-  chk(/sweepDailyDuels\(env, noticeCutoff, BATCH\)/.test(read("workers/api/src/sweep.ts")), "the sweep deletes the rows 30 days on, as it deletes duels");
+  chk(!/sweepDailyDuels\(env/.test(read("workers/api/src/sweep.ts")), "the sweep keeps the rows, as it keeps duels (release 555)");
   const t = exists("workers/api/test/daily-duel.test.ts") ? read("workers/api/test/daily-duel.test.ts") : "";
   chk(["choosing an opponent", "the second cursor", "typing it", "the record", "the sweep"].every((s) => t.includes(`describe("${s}"`)), "the Worker tests are there (daily-duel.test.ts)");
 }
@@ -279,7 +279,7 @@ if (BASE && on) {
       const r = await rowOf(v.page);
       chk(r.shown && r.name === "Today's duel" && r.label === "Today's duel" && new RegExp(`^${THEM} · ${speedRe(118)}$`).test(r.sub), `${w}Today's duel, to type: the codename and speed`, JSON.stringify(r));
       chk(r.btns.length === 1 && r.btns[0].t === "Type" && r.btns[0].href === "/practice/?dailyduel=1" && r.btns[0].h >= 44, `${w}with a Type button to the duel, 44 px tall`, JSON.stringify(r.btns));
-      chk(r.order[0] === "od-daily-box" && r.order[1] === "od-waiting-box", `${w}it is the first part, above Waiting for you`, r.order.join(","));
+      { const o = r.order.filter((id) => id !== "od-online-host"); chk(o[0] === "od-daily-box" && o[1] === "od-waiting-box", `${w}it is the first part, above Waiting for you (Online now, release 545, may sit between)`, r.order.join(",")); }
       chk(r.recordRows === 2 && r.recordLast && r.recordLast[0] === "Daily duels" && r.recordLast[1] === "12/20", `${w}Your record ends on Daily duels, 12/20`, JSON.stringify(r.recordLast));
       const c = await inspect(v.page, "#od-list-view");
       chk(clean(c) && c.btns.every((b) => b.h >= 44), `${w}nothing is cut off, wide or under 12 px, and every button is 44 px`, JSON.stringify(c));
@@ -307,7 +307,7 @@ if (BASE && on) {
       const v = await visit({ path: "/d/", width, daily: null });
       await wait(v);
       const r = await rowOf(v.page);
-      chk(!r.shown && r.visible.length === 0, `${w}a service that does not know it: no row, the other parts as they were`, JSON.stringify(r));
+      chk(!r.shown && r.visible.filter((id) => id !== "od-online-host").length === 0, `${w}a service that does not know it: no row, the other parts as they were (Online now, release 545, keeps its own)`, JSON.stringify(r));
       await v.ctx.close();
     }
   }

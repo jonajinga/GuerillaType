@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 277 new posts, one feature each, oldest first.
+-- 278 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1694,8 +1694,14 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-16T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-552' AND title = 'Wait longer' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'problems', 'A better race replay', 'A race''s replay is as wide as its result, on a phone and on a computer. The replay no longer shows a huge speed in its first moments. A speed shows once a racer has typed a few words, as a whole number. The replay of a Race now plays every seat, recordings included, each marked Recording. A racer''s picture on its cursor no longer covers the letters it passes.', 'live', '["compete"]', NULL, NULL, 'release-556', 0, NULL, NULL, '2026-12-16T12:00:00.000Z', '2026-12-16T12:00:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-556' AND title = 'A better race replay');
+  SELECT 'problems', 'A better race replay', 'A race''s replay is as wide as its result, on a phone and on a computer. The replay no longer shows a huge speed in its first moments. A speed shows once a racer has typed a few words, as a whole number. The replay of a Race now plays every seat, recordings included, each marked Recording. A racer''s picture on its cursor no longer covers the letters it passes.', 'live', '["compete"]', NULL, NULL, 'release-554', 0, NULL, NULL, '2026-12-16T12:00:00.000Z', '2026-12-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-554' AND title = 'A better race replay');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-16T12:00:00.000Z' FROM board_posts
-  WHERE changelog = 'release-556' AND title = 'A better race replay' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+  WHERE changelog = 'release-554' AND title = 'A better race replay' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'No limits on duels and races, and races kept', 'There is no longer any limit on duels and races: keep as many open duels as you like, have several duels with the same friend at once, and make, type and ask for as many races a day as you want. Races and duels are now kept, so you can watch any past race again.', 'live', '["compete"]', NULL, NULL, 'release-555', 0, NULL, NULL, '2026-12-16T12:00:00.000Z', '2026-12-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-555' AND title = 'No limits on duels and races, and races kept');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-555' AND title = 'No limits on duels and races, and races kept' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
