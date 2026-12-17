@@ -103,6 +103,12 @@ export function pageMarkdown(html, path, td = makeTurndown()) {
     `title: ${JSON.stringify(title)}`,
     `description: ${JSON.stringify(description)}`,
     `url: ${JSON.stringify(canonical)}`,
+    /* The site's search for agents, as each page's head names it. */
+    "agent:",
+    `  endpoint: ${JSON.stringify(`${SITE_URL}/.well-known/search?q={query}`)}`,
+    '  method: "GET"',
+    '  instructions: "Search the whole site; results are Markdown links with a short description."',
+    `  documentation: ${JSON.stringify(`${SITE_URL}/llms.txt`)}`,
     "---",
   ].join("\n");
   return `${front}\n\n${body}\n`;

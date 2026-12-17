@@ -54,7 +54,9 @@ let set = null;
 chk(existsSync(file), "/.well-known/api-catalog is built");
 try { set = JSON.parse(readFileSync(file, "utf8")); } catch (e) { chk(false, "it is valid JSON", e.message); }
 if (set) {
-  chk(Array.isArray(set.linkset) && set.linkset.length === 1, 'it holds a "linkset" array of one entry');
+  chk(Array.isArray(set.linkset) && set.linkset.length === 2, 'it holds a "linkset" array: the site, and its search for agents');
+  const search = (set.linkset || [])[1] || {};
+  chk(search.anchor === `${SITE_URL}/.well-known/search` && search["service-doc"]?.[0]?.href === `${SITE_URL}/llms.txt`, "the second entry is the search, documented in /llms.txt", search.anchor);
   const entry = (set.linkset || [])[0] || {};
   chk(entry.anchor === SITE_URL, "its anchor is the site's address", entry.anchor);
   chk(entry["service-doc"]?.[0]?.href === `${SITE_URL}/guide/` && entry.describedby?.[0]?.href === `${SITE_URL}/llms.txt`, "it names the guide as service-doc and /llms.txt as describedby");
@@ -64,6 +66,8 @@ const type = (rules.get("/.well-known/api-catalog") || []).find(([k]) => k === "
 chk(/^application\/linkset\+json\b/.test(type), "_headers serves it as application/linkset+json", type);
 
 console.log("\nC. every target is built");
+/* The search is a function, not a built file, so its own address is not
+   looked for in _site; check-agent-search runs it. */
 const targets = [...new Set([...links.map((v) => (/^<([^>]+)>/.exec(v) || [])[1]), ...((set?.linkset || []).flatMap((e) => Object.values(e).filter(Array.isArray).flat().map((l) => l.href.replace(SITE_URL, ""))))].filter(Boolean))];
 const built = (p) => (p.endsWith("/") ? existsSync(join(SITE, p, "index.html")) : existsSync(join(SITE, p)));
 const missing = targets.filter((p) => !built(p));

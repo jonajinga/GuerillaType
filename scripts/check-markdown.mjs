@@ -7,7 +7,9 @@
    A. Every address in the sitemap under COPIED (scripts/markdown-copies.mjs)
       has its index.md, and no other page has one.
    B. Each copy opens with front matter: a title that is the page's own
-      <title>, its description, and its canonical address as url.
+      <title>, its description, its canonical address as url, and the
+      agent block naming the site's search (endpoint, method,
+      instructions, documentation).
    C. No copy holds HTML from the page's machinery: no script, style,
       nav, button, form, input, svg, template or dialog tag.
    D. Each page names its copy in its head, and only its own copy.
@@ -49,7 +51,7 @@ for (const p of paths) {
   const text = readFileSync(md, "utf8");
   const html = existsSync(htmlFile) ? readFileSync(htmlFile, "utf8") : "";
   const title = unescape((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html) || [])[1] || "").trim();
-  const fm = /^---\ntitle: (.*)\ndescription: (.*)\nurl: (.*)\n---\n/.exec(text);
+  const fm = /^---\ntitle: (.*)\ndescription: (.*)\nurl: (.*)\nagent:\n  endpoint: "[^"]+\/\.well-known\/search\?q=\{query\}"\n  method: "GET"\n  instructions: "[^"]+"\n  documentation: "[^"]+\/llms\.txt"\n---\n/.exec(text);
   let ok = !!fm;
   try { ok = ok && JSON.parse(fm[1]) === title && typeof JSON.parse(fm[2]) === "string" && JSON.parse(fm[3]) === SITE_URL + p; } catch { ok = false; }
   if (!ok) badFront.push(`${p} ${fm ? fm[1] : "(no front matter)"} / ${title}`);

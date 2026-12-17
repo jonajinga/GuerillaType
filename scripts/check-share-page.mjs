@@ -340,6 +340,14 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
     /* People online (functions/api/online.js, release 6): Umami's count,
        checked by scripts/check-online.mjs. */
     "lib/online/count.js",
+    /* The search for agents (functions/.well-known/search.js, the owner,
+       December 16, 2026): the site search's own matching, which imports
+       only the encyclopedia's slug, both plain ESM with nothing of the
+       browser; checked by scripts/check-agent-search.mjs. */
+    "lib/agent-search.js",
+    "lib/agent-search-keys.js",
+    "src/assets/js/search-core.js",
+    "src/assets/js/eb1911/slug.js",
   ].map((p) => r(REPO, p));
 
   const walk = async (dir) => {
@@ -427,7 +435,7 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
     }
   }
   chk(bad.length === 0,
-    "G. every import under functions/ is lib/og/{validate,labels,r-meta,u-meta,short-run,s-meta,link-meta,picture,characters,rank-art,speed-figure}.js, the share codec, the layout registry the Wikipedia relay or the people-online count, and nothing else",
+    "G. every import under functions/ is lib/og/{validate,labels,r-meta,u-meta,short-run,s-meta,link-meta,picture,characters,rank-art,speed-figure}.js, the share codec, the layout registry, the Wikipedia relay, the people-online count or the search for agents, and nothing else",
     bad.length ? bad.join(" | ") : `${seen.size} files walked, all clean`);
 
   /* Named rather than counted: satori and resvg are the two that
