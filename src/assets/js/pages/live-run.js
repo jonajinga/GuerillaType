@@ -772,7 +772,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     /* In a group, Race again is this seat's Ready for the next round. */
     if (group() && meSeat()) S.seats.set(S.me, { ...meSeat(), ready: true });
     /* The page's own restart asks for the next text, which waits here. */
-    if (typeof window.ttRestart === "function" && !S.sat && !S.blocked) window.ttRestart(); else paintLobby();
+    if (typeof window.ttRestart === "function" && !S.sat && !S.blocked) window.ttRestart("live"); else paintLobby();
   }
   function askLeave() {
     confirmBox.hidden = false;
