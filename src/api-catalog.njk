@@ -7,7 +7,8 @@ eleventyAllowMissingExtension: true
 {#- The API catalog (RFC 9727): a linkset (RFC 9264) that tells an agent
     where this site describes itself. It lists only what is true: the
     guide as the documentation of the site's services, and /llms.txt as
-    its description for tools. The account service is the site's own and
+    its description for tools, and the search for agents
+    (/.well-known/search), which /llms.txt describes. The account service is the site's own and
     has no public description, so it is not listed. The home page names
     this file in its Link header (src/_headers); check-agent-discovery
     holds both. -#}
@@ -20,6 +21,12 @@ eleventyAllowMissingExtension: true
       ],
       "describedby": [
         { "href": "{{ site.url }}/llms.txt", "type": "text/plain", "title": "A map of the site for AI tools" }
+      ]
+    },
+    {
+      "anchor": "{{ site.url }}/.well-known/search",
+      "service-doc": [
+        { "href": "{{ site.url }}/llms.txt", "type": "text/plain", "title": "How to search the site, under Search" }
       ]
     }
   ]
