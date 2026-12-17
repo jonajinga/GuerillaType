@@ -601,3 +601,9 @@ Race and duel results, recordings and logs are kept forever (until the person de
 ## Cloudflare plan (owner, December 17, 2026)
 
 The account is on the free plan: Pages allows 20,000 files per deploy (site is about 16,700) and Functions about 10 ms of CPU per request. Keep builds at or below 18,500 files (the markdown gate checks it) and keep every Pages function far under 10 ms. Markdown copies only for reading pages; /.well-known/search uses a prebuilt sharded index.
+
+## Shipped December 16 and 17, 2026
+
+- Findability (no What's new): robots.txt welcomes every crawler; /llms.txt (7b7a34e54); IndexNow; Link headers on "/" and /.well-known/api-catalog (e96869308); Markdown copies for reading pages and /.well-known/search on a prebuilt sharded index (13b113ce5); post-build steps moved into eleventy.after because Cloudflare Pages runs Eleventy directly (55790722f); check-markdown guards it (6aac1e758).
+- 554 replay fix; 555 no limits, races and duels kept forever; 556 account pictures everywhere and flag pole clear of the rank; 557 calmer race lobby; 558 search audit (db50be981; sitemap 4,694 addresses); 559 fix every mistake to finish; 560 cursor glide; 561 whole-word credit; 562 steadier race and quieter replay (aed7aa92, site and Worker deployed).
+- Open: races session fixes six calm@accounts ceilings (/menu/compete/all/, /guide/all/, /changelog/), then a phone and desktop survey. Owner's steps: Cloudflare URL Rewrite rule for Accept: text/markdown on the six copied sections; DNSSEC (Cloudflare, then Porkbun DS record); Google Search Console and Bing Webmaster Tools sitemap.
