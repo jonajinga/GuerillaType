@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 372 new posts, one feature each, oldest first.
+-- 374 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -2269,3 +2269,15 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-16T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-553' AND title = 'Service board on a phone' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'The cursor stays under the letter', 'With the underline, dot or wedge cursor and smooth motion on, the cursor no longer jumps to the top of the letter while it glides.', 'live', '["typing-test"]', NULL, NULL, 'release-560', 0, NULL, NULL, '2026-12-17T12:00:00.000Z', '2026-12-17T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-560' AND title = 'The cursor stays under the letter');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-17T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-560' AND title = 'The cursor stays under the letter' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Speed counts whole words', 'Speed now counts whole words typed right, with the space after each. A word with a mistake left in, or one the time cut off, counts for nothing. Fix a mistake before the end and the word counts again. The leaderboards count the same way. Your earlier personal bests and entries keep the speeds they had.', 'live', '["typing-test","compete"]', NULL, NULL, 'release-561', 0, NULL, NULL, '2026-12-17T12:00:00.000Z', '2026-12-17T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-561' AND title = 'Speed counts whole words');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-17T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-561' AND title = 'Speed counts whole words' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 280 new posts, one feature each, oldest first.
+-- 283 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1717,3 +1717,21 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-16T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-557' AND title = 'A calmer race lobby' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Every page can be found', 'Every guide article and topic can now be found by search engines, and so can every other page on the site, the comparison pages among them. The site map has a new group, Opened from a link, for the pages no menu lists. The About page says plainly that the typing test is free. Your public page can now turn up in a search engine. Turning it off under You, then Your public page, takes it down, and the privacy page says so.', 'live', '["help","profiles"]', NULL, NULL, 'release-558', 0, NULL, NULL, '2026-12-17T12:00:00.000Z', '2026-12-17T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-558' AND title = 'Every page can be found');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-17T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-558' AND title = 'Every page can be found' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Fix every mistake to finish', 'Every duel and race now ends only when every letter is right. A mistake left behind holds you at the end of the text until you fix it. Your accuracy still counts every wrong key. Everyone in a race types under the same rules, so settings like quick end, locked words and blind mode no longer carry into a race.', 'live', '["compete"]', NULL, NULL, 'release-559', 0, NULL, NULL, '2026-12-17T12:00:00.000Z', '2026-12-17T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-559' AND title = 'Fix every mistake to finish');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-17T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-559' AND title = 'Fix every mistake to finish' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A steadier race and a quieter replay', 'In a race, while you watch one and in its replay, each racer keeps their row. Only the places change. The replay shows the race once, with Race this and Make a video side by side. The video''s choices open when you press Make a video. The Race page says less, and its information sheet lists each part under its own heading. A flag no longer flashes over the text on a cursor''s picture in a replay. In a race''s lobby, a phrase or a lost connection beside a long codename no longer runs past the edge of a phone''s screen.', 'live', '["compete"]', NULL, NULL, 'release-562', 0, NULL, NULL, '2026-12-17T12:00:00.000Z', '2026-12-17T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-562' AND title = 'A steadier race and a quieter replay');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-17T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-562' AND title = 'A steadier race and a quieter replay' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
