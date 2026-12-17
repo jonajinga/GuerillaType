@@ -10,7 +10,7 @@
   "scripts": {
     "start": "eleventy --serve",
     "dev": "eleventy --serve",
-    "build": "eleventy && node scripts/version-js-imports.mjs && node scripts/agent-search-index.mjs && node scripts/markdown-copies.mjs && node scripts/indexnow-pages.mjs",
+    "build": "eleventy && node scripts/version-js-imports.mjs",
     "clean": "npx rimraf _site",
     "audit": "node scripts/audit-viewports.mjs",
     "polish-books": "node scripts/polish-books.mjs",

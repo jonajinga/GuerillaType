@@ -1153,6 +1153,21 @@ export default function (eleventyConfig) {
       const r = spawnSync(process.execPath, ["scripts/guide-index.mjs"], { stdio: "inherit", env: process.env });
       if (r.status !== 0) console.warn(`[11ty:guide-index] exited ${r.status}; the guide has no index in this build`);
     }
+    /* The agents' search index, the Markdown copies and the IndexNow page
+       list (scripts/agent-search-index.mjs, markdown-copies.mjs,
+       indexnow-pages.mjs) run here for the reason the guide's index does:
+       Cloudflare Pages runs Eleventy directly, and when they sat only in
+       `npm run build`, the live site had no copies and its search answered
+       503 (December 17, 2026). They read the built pages, which are on disk
+       by now. Build mode only. A failure is logged loudly and does not stop
+       the deploy. */
+    if (ev.runMode === "build" || ev.runMode == null) {
+      const { spawnSync } = await import("node:child_process");
+      for (const step of ["agent-search-index", "markdown-copies", "indexnow-pages"]) {
+        const r = spawnSync(process.execPath, [`scripts/${step}.mjs`], { stdio: "inherit", env: process.env });
+        if (r.status !== 0) console.warn(`[11ty:${step}] exited ${r.status}; this build goes without it`);
+      }
+    }
     /* Share-preview cards (scripts/gen-og-images.mjs) run HERE, inside
        the build, for the same reason the import versioner below does:
        Cloudflare Pages invokes Eleventy directly rather than `npm run
