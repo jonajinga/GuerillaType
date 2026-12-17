@@ -597,3 +597,7 @@ The owner asked what can be done so search engines and AI can crawl the site and
 ## Races and duels kept forever (owner, December 16, 2026)
 
 Race and duel results, recordings and logs are kept forever (until the person deletes their account), not 30 days. Measured: about 850 bytes per racer for a 45-second race; the account database was 2.5 MB. Folded into release 555 (races session). Rematch and Race again keep their own windows.
+
+## Cloudflare plan (owner, December 17, 2026)
+
+The account is on the free plan: Pages allows 20,000 files per deploy (site is about 16,700) and Functions about 10 ms of CPU per request. Keep builds at or below 18,500 files (the markdown gate checks it) and keep every Pages function far under 10 ms. Markdown copies only for reading pages; /.well-known/search uses a prebuilt sharded index.
