@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 561: Speed counts whole words (2026-12-17)
+
+- The owner's decision of December 16, 2026: speed counts whole words, everywhere the engine runs (tests, lessons, drills, races, duels, leaderboards). A word earns its characters only when every one stands right at the end; a space earns its one when it stands right and the word before it earned its own. A word with a mistake left in, or cut off by the time, earns nothing; a fix before the end gives it back. Accuracy and raw are unchanged.
+- One rule in one place: engine/metrics.js makeWordCredit (a counter that moves one step a key) and wordCredit. typing-engine.js reads it through `correctChars` (now a getter; the per-character tally is `_charCredits`), so the ghost, the pace line and runs in parts follow it. analyseRun feeds it from the log, and the chart and its quarters use it, so the chart ends on the speed. verify.js gives `charsWpm` beside `wpm`.
+- The account service accepts a leaderboard claim that matches either rule, for a page loaded before the change, and always posts its own whole-word speed. Stored speeds, personal bests and entries are not recomputed; the guide says so, with the date.
+- Gates: check-metrics has the rule's cases, a random check that the one-step counter matches a count from scratch, and the replay's whole-word speed beside the old one; check-engine-math's server check counts whole words.
+
 ## Release 560: The cursor stays under the letter (2026-12-16)
 
 - The owner's report of December 16, 2026: hosting a live race, the cursor jumped from the bottom of the letter to its top. The smooth cursor's slide (renderer.js _glide) animated `transform`, and the underline, dot and wedge cursors are put under the letter by a transform, so each slide replaced it for its length. The slide is now added to the cursor's own transform (composite "add"), on every page. The settings gate checks it.

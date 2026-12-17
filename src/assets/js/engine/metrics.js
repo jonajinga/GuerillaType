@@ -23,7 +23,7 @@ export function accuracy(correct, total) {
    than two finished words. */
 export { consistency };
 
-/* Whole-word credit (release 560, the owner, December 16, 2026): what
+/* Whole-word credit (release 561, the owner, December 16, 2026): what
    speed counts. A word earns its characters only when every one of them
    stands right at the end; a word with a mistake left in, or one left
    half typed when the time ran out, earns nothing. A space or other
@@ -433,7 +433,7 @@ export function analyseRun(keylog, target, opts = {}) {
     }
   }
 
-  /* What speed counts: whole words (release 560), as the chart and its
+  /* What speed counts: whole words (release 561), as the chart and its
      quarters do. `net` above, each right character on its own, stays for
      the account service, which also accepts a claim made under the rule
      before. */
@@ -448,8 +448,8 @@ export function analyseRun(keylog, target, opts = {}) {
     done: doneAt >= 0,
     correctKeys,
     /* The characters of whole right words, and their spaces, at the end:
-       what speed counts (release 560). `charsNet` counts every right
-       character on its own, as speed did from release 241 to 559. */
+       what speed counts (release 561). `charsNet` counts every right
+       character on its own, as speed did from release 241 to 560. */
     netChars: netWords,
     charsNet: net,
     autoKeys,

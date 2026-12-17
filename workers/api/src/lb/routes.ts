@@ -222,7 +222,7 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   } else if (Math.abs(cms! - v.ms) > WORDS_MS_TOLERANCE) {
     return refuse("mismatch", [], computed);
   }
-  /* Speed counts whole words from release 560; a page loaded before that
+  /* Speed counts whole words from release 561; a page loaded before that
      claims every right character on its own. Either claim is accepted,
      and the board always shows this replay's whole-word speed. */
   const wpmOff = Math.min(Math.abs(cw! - v.wpm), Math.abs(cw! - (v.charsWpm ?? v.wpm)));

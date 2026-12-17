@@ -126,7 +126,7 @@ console.log("\n## 1. Speed counts the text as it stands at the end");
   chk(kph(n.result.correctChars - (n.result.autoChars || 0), n.result.ms) === kph(5, n.result.ms), "KPH counts the keys as the text stood at the end", String(n.result.correctChars));
 
   /* verify.js, as the account service runs it: a time board's run with a
-     word erased and typed again reads the net speed: from release 560,
+     word erased and typed again reads the net speed: from release 561,
      whole words, so the word the time cut off earns nothing. */
   const board = BOARD_IDS.find((b) => boardSpec(b).mode === "time" && !boardSpec(b).decor && !boardSpec(b).yearly && boardSpec(b).list !== "quote" && boardSpec(b).list !== "passage");
   const text = rankedText(board, 4242);

@@ -266,7 +266,7 @@ export function verifyRun({ target, log, board, fix = false } = {}) {
 
   return {
     wpm: a.wpm,
-    /* The speed by the rule before release 560 (every right character on
+    /* The speed by the rule before release 561 (every right character on
        its own): the account service accepts a claim that matches either,
        so a page still open from before the change is not refused. */
     charsWpm: a.charsWpm,
