@@ -38,6 +38,11 @@ A full release run took over two hours here and buried real faults among false o
 - A failure that passes when the gate runs alone is load, not the site. Before fixing a failure, check whether its files changed since main (`git diff origin/main --stat`); if not, it is older, and is fixed only when it is quick.
 - Ship when the touched gates pass. The release run is for the owner's machine, before a change that reaches every page.
 
+## How Cloudflare builds the site
+
+- Cloudflare Pages runs Eleventy itself (`npx @11ty/eleventy`), never `npm run build`. A step that must run after the build (the link-preview cards, the import versioner, the guide's index, the agents' search index, the Markdown copies, the IndexNow list) goes in an `eleventy.after` hook in eleventy.config.js. A step that sat only in package.json's `build` never ran on the live site (December 17, 2026: the Markdown copies were missing and the search for agents answered 503). check-markdown, G, holds the three added that day.
+- The free plan takes at most 20,000 files in a deploy (the owner, December 17, 2026); check-markdown, F, fails a build of more than 18,500. A Pages function has about 10 ms of CPU a request, so heavy work belongs at build time.
+
 ## This container
 
 Cloud sessions run in a fresh container, so each of these comes up again.
