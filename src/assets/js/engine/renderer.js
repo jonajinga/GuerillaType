@@ -1283,7 +1283,11 @@ export class Renderer {
       a.currentTime = 0;
       a.play();
     } else {
-      a = c.animate(frames, { duration: ms, easing: "linear" });
+      /* Added to the cursor's own transform, never in its place: the
+         underline, dot and wedge are put under the letter by a transform,
+         and a slide that replaced it lifted them to the top of the letter
+         for the slide's length (the owner's report of December 16, 2026). */
+      a = c.animate(frames, { duration: ms, easing: "linear", composite: "add" });
       this._glideAnim = a;
       a.onfinish = () => { this._glideNow = null; };
     }

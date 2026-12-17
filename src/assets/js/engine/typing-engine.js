@@ -326,6 +326,10 @@ export class TypingEngine {
     this.ignoreLeadSpace = !!opts.ignoreLeadSpace;
     this.minBurstFlex = opts.minBurstMode === "flex";
     this.quickEnd = opts.quickEnd !== false;
+    /* A live race and a duel: the run finishes only when every letter is
+       right; until then the cursor waits at the end, and Space does not
+       end it (the owner, December 16, 2026). */
+    this.fixToFinish = opts.fixToFinish === true;
     this.underscoreSpace = !!opts.underscoreSpace;
     this.enterBreaks = !!opts.enterBreaks;
     this.fpsLimit = [15, 30, 60].includes(Number(opts.fpsLimit)) ? Number(opts.fpsLimit) : 0;
@@ -710,7 +714,7 @@ export class TypingEngine {
        as it is (not logged: a run's end is not a key of it); any other
        key does nothing. */
     if (this._fixLast && this.cursor >= this.targetArr.length) {
-      if (ch === " ") this.finish();
+      if (ch === " " && !this.fixToFinish) this.finish();
       return;
     }
     /* A timed test ends on time: a key that falls at or after the bell
@@ -984,7 +988,8 @@ export class TypingEngine {
         this.mode === "dialogue" || this.mode === "dictionary" || this.mode === "tape" ||
         isPuzzleMode(this.mode)) {
       if (this.cursor >= this.targetArr.length) {
-        if (this.quickEnd || this._wordClean()) this.finish();
+        if (this.fixToFinish) { if (this._allClean()) this.finish(); else this._waitForFix(); }
+        else if (this.quickEnd || this._wordClean()) this.finish();
         else this._waitForFix();
       }
     }
@@ -1097,8 +1102,18 @@ export class TypingEngine {
     this.host.dataset.fixLast = "true";
     if (!this._fixTold) {
       this._fixTold = true;
-      if (this.capturing) toast("The last word has a mistake. Press Space to finish as it is, or Backspace to fix it: Quick end is off.");
+      if (this.capturing) toast(this.fixToFinish
+        ? "Fix every mistake to finish. Press Backspace to go back to it."
+        : "The last word has a mistake. Press Space to finish as it is, or Backspace to fix it: Quick end is off.");
     }
+  }
+  /* Is every letter of the text right? (fixToFinish) */
+  _allClean() {
+    for (let i = 0; i < this.targetArr.length; i++) {
+      const t = this.typed[i];
+      if (!t || !t.correct) return false;
+    }
+    return true;
   }
 
 

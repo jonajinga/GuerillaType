@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 560: The cursor stays under the letter (2026-12-17)
+
+- The owner's report of December 16, 2026: hosting a live race, the cursor jumped from the bottom of the letter to its top. The smooth cursor's slide (renderer.js _glide) animated `transform`, and the underline, dot and wedge cursors are put under the letter by a transform, so each slide replaced it for its length. The slide is now added to the cursor's own transform (composite "add"), on every page. The settings gate checks it.
+
+## Release 559: Fix every mistake to finish (2026-12-17)
+
+- The owner's decision of December 16, 2026, after looking at how another race site does it: every duel and race ends only when every letter is right. A mistake left behind holds the cursor at the end of the text until it is fixed with Backspace, and Space does not end the run. Accuracy still counts every wrong key. Not 100% accuracy, which would end a race at the first slip.
+- lb/boards.js RACE_ENGINE (the ranked rules, fixToFinish, and quick end, locked words and blind mode set the same for everyone) for live races and duels; typing-engine.js fixToFinish; metrics.js analyseRun marks a run done only when every letter is right; verify.js verifyRun({ fix }) calls a run that never got there short. The service's check (social/replay.ts checkedRun) uses it for every duel and race; leaderboard runs are checked as before. A run sent as a duel from a test (D5) must be clean too, or the duel is made on a fresh text.
+- A race's page refuses a restart from the keys or a button; Race again still starts its new round.
+- The Race page's info sheet and the guide (Live duels, Duels) say so; a Worker test pins the rule.
 ## Release 558: Every page can be found (2026-12-17)
 
 - The search audit. Eleventy added only the first page of a paginated template to its collections, so 239 guide articles, 10 guide topics, the comparison pages, 26 encyclopedia letters and 9 Settings pages were missing from the sitemap; addAllPagesToCollections fixes it. At the owner's word ("I want all pages indexed and on sitemap"), 46 templates lose noindex; check-seo allows it only on the 404 pages, /desk/, the old addresses that forward, and the private-code shells /p/, /r/, /s/ and /f/. /race/ and /teams/ join the sitemap with accounts.

@@ -37,7 +37,10 @@ export function checkedRun(board: string, seed: number, log: unknown, gone: () =
     throw new HttpError(400, "bad_log", "That run could not be read.");
   }
   if (!boardSpec(board)) throw gone();
-  const v = verifyRun({ target: target ?? rankedText(board, seed), log: entries, board });
+  /* Every duel and race ends only when every letter is right (the owner,
+     December 16, 2026; lb/boards.js RACE_ENGINE): a run left with a
+     mistake in it is short. A leaderboard run is checked elsewhere. */
+  const v = verifyRun({ target: target ?? rankedText(board, seed), log: entries, board, fix: true });
   const bad = v.flags.find((f: string) => REFUSED.has(f) || f.startsWith("bot_"));
   if (bad) throw new HttpError(422, "refused", bad === "stopped" || bad === "paused" || bad === "short"
     ? "Only a run typed to the end counts. Type it again."

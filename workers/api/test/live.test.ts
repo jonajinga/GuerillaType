@@ -318,6 +318,29 @@ describe("559: a Race now's replay plays its recordings", () => {
   });
 });
 
+describe("fix to finish (December 16, 2026)", () => {
+  it("a race's run ends only when every letter is right; its time is when it got there", async () => {
+    const { verifyRun } = await import("../../../src/assets/js/engine/verify.js");
+    const { MARK_BACKSPACE } = await import("../../../src/assets/js/share/codec.js");
+    const board = "words-10", text = rankedText(board, 4), chars = Array.from(text);
+    const at = Math.floor(chars.length / 2);
+    /* A wrong letter in the middle, left as it is, and typed on to the end. */
+    const gap = (k: number) => 90 + ((k * 37) % 140);
+    const left: [string, number][] = chars.map((ch, k) => [k === at ? (ch === "x" ? "z" : "x") : ch, k ? gap(k) : 0]);
+    expect(verifyRun({ target: text, log: left, board }).flags).not.toContain("short");
+    expect(verifyRun({ target: text, log: left, board, fix: true }).flags).toContain("short");
+    /* Back to the mistake, and the rest typed again: done, not overrun. */
+    const back = chars.length - at;
+    const fixed: [string, number][] = [...left, ...Array.from({ length: back }, (_, k) => [MARK_BACKSPACE, 60 + ((k * 29) % 90)] as [string, number]), ...chars.slice(at).map((ch, k) => [ch, gap(k + 5)] as [string, number])];
+    const v = verifyRun({ target: text, log: fixed, board, fix: true });
+    expect(v.flags.filter((f: string) => ["short", "overrun"].includes(f))).toEqual([]);
+    /* The service's check refuses the run with a mistake left in it. */
+    const { checkedRun } = await import("../src/social/replay.js");
+    expect(() => checkedRun(board, 4, pack(left), () => new Error("gone") as any)).toThrow(/typed to the end/);
+    expect(checkedRun(board, 4, pack(fixed), () => new Error("gone") as any).wpm).toBeGreaterThan(0);
+  });
+});
+
 describe("542: the daily race", () => {
   beforeEach(async () => { await env.DB.prepare("DELETE FROM race_daily").run().catch(() => {}); await env.DB.prepare("DELETE FROM race_now").run().catch(() => {}); });
   const H = (h: number, m = 0, day = 16, year = 2026) => Date.UTC(year, 11, day, h, m);

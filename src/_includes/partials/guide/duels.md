@@ -22,6 +22,10 @@ Under Compete, Duels is one page. Signed in, it shows the duels waiting for you,
 
 Duels is also in the You menu, and on the Compete page. A duel a friend sent you, and a rematch, wait under **Waiting for you** until you type them.
 
+### Fix every mistake to finish
+
+Every duel and every race, live or recorded, ends only when every letter is right. At the end of the text, a mistake left behind holds you there until you go back with Backspace and put it right. Your accuracy still counts every wrong key. Everyone types under the same rules, so a duel or a race shows no Options.
+
 ### Duel after a test
 
 A saved words or timed test has **Duel** on its results card, and so does a saved quote that has a board of its own. A duel needs an account, so signed out the card offers **Sign in**. Signed in, **Duel** opens a sheet with **Anyone with the link** and your five latest friends. After a plain words test of 10, 25, 50 or 100 words, the sheet reads "This run: 25 words, 87 wpm", and a press makes that run the duel, with no second run. After a quote, the sheet reads "This run:", then "a quote by" and its author, or "this quote" when the site shows no author, then your speed. The same press makes that run the duel on that quote, with no length to choose and no best of three. A quote typed with your own settings for what a key means has no **Duel**, as it has no place on the quote's board. [Open duels](/guide/open-duels/) says what the card shows next.

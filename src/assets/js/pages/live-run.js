@@ -77,7 +77,7 @@
    the lobby and at the finish, never in the race. */
 
 import { rankedText, boardSpec } from "../engine/ranked.js";
-import { RANKED_ENGINE } from "../lb/boards.js";
+import { RACE_ENGINE } from "../lb/boards.js";
 import { verifyRun } from "../engine/verify.js";
 import { encodeLog, toBase64Url } from "../share/codec.js";
 import { createLiveClient } from "../live/client.js";
@@ -161,7 +161,7 @@ const link = (id, href, text, cls = "btn") => { const a = el("a", cls, text); if
 export function createLiveRun({ id, stage, hintEl } = {}) {
   const code = normalizeInvite(id) || "";
   /* Everyone in a live race types under the same rules (lb/boards.js
-     RANKED_ENGINE), so its page has no Options, no pins, no restart and
+     RACE_ENGINE), so its page has no Options, no pins, no restart and
      no keys that restart or end a test (the owner, December 16, 2026). */
   document.body.classList.add("is-live-room");
   const P = "tt-lr";
@@ -1876,7 +1876,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     box.append(eyebrow, verdict);
     if (head) head.parentNode.insertBefore(box, head); else resultsEl.prepend(box);
     const keylog = Array.isArray(r && r.keylog) ? r.keylog : [];
-    const v = verifyRun({ target: S.text, log: keylog, board: S.board });
+    const v = verifyRun({ target: S.text, log: keylog, board: S.board, fix: true });
     const bad = stopped || v.flags.some((f) => REFUSED.has(f) || f.startsWith("bot_"));
     if (bad) {
       verdict.textContent = "Not sent: only a run typed to the end counts. The race goes on without you.";
@@ -1914,7 +1914,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       if (group()) return `Live race: ${S.words} words, with ${Math.max(0, others().length)} others.`;
       return them() ? `Live duel: ${S.words} words, with ${them().handle}.` : `Live duel: ${S.words} words.`;
     },
-    ghost, applyState, engineConfig: () => RANKED_ENGINE, nextText, started, decorateResults,
+    ghost, applyState, engineConfig: () => RACE_ENGINE, nextText, started, decorateResults,
   };
 }
 
