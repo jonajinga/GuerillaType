@@ -607,3 +607,17 @@ The account is on the free plan: Pages allows 20,000 files per deploy (site is a
 - Findability (no What's new): robots.txt welcomes every crawler; /llms.txt (7b7a34e54); IndexNow; Link headers on "/" and /.well-known/api-catalog (e96869308); Markdown copies for reading pages and /.well-known/search on a prebuilt sharded index (13b113ce5); post-build steps moved into eleventy.after because Cloudflare Pages runs Eleventy directly (55790722f); check-markdown guards it (6aac1e758).
 - 554 replay fix; 555 no limits, races and duels kept forever; 556 account pictures everywhere and flag pole clear of the rank; 557 calmer race lobby; 558 search audit (db50be981; sitemap 4,694 addresses); 559 fix every mistake to finish; 560 cursor glide; 561 whole-word credit; 562 steadier race and quieter replay (aed7aa92, site and Worker deployed).
 - Open: races session fixes six calm@accounts ceilings (/menu/compete/all/, /guide/all/, /changelog/), then a phone and desktop survey. Owner's steps: Cloudflare URL Rewrite rule for Accept: text/markdown on the six copied sections; DNSSEC (Cloudflare, then Porkbun DS record); Google Search Console and Bing Webmaster Tools sitemap.
+
+## Shipped December 19, 2026
+
+- 563 (26ea40ab): no flash of the standard test when a race opens; typing stops at a mistake in runs that must be clean (races, duels, ranked, leaderboard tests); no options button on race and replay screens.
+- 564 (541f5005): a race's result on one screen, one line a racer, a sheet per racer (social/racer-sheet.js); no Next test on race or duel finishes.
+- 565 and 566 (8580d727): a quieter replay (controls take the tab bar's place on phones; Share holds the link and the video) and a shorter Duels page.
+- 567 (1e5a973e): every i sheet in plainer words, about 15,900 words down to 13,200. Three calm raises of one control each, approved: vote sheet 390 on, pins sheet 390 both and 1440 on.
+- 568 and 569 (164f30ba): inbox and Your boards; Number pad takes Space as the break and fits its columns to the longest figure; a timed race against a past run ends at the text's end.
+- 570 (5d2de6d9): Brackets and Relays rows on Camps; guide claims and questions for Online now, Race now and the daily race; /sw-reset/ and /you/friends/people/ exempt from menu-coverage with reasons; the replay's calm count no longer wobbles (race text is content).
+- Check fixes on main: texts-account reads accounts.md (47b06c0f); check-coach's quarter test types whole words after 561 (79c41685).
+
+Owner answers, December 19: "do what is best" for both open questions. Number pad keeps figures to the right, as a ledger sets them (no change). The word lists sheet: each list's line moves to its own sheet, as release 571 (copy session, session_019d7yQwVrwr2jusDYPYtRqF).
+
+Disk: the main tree's .cache/html-min had grown to 21 GB and filled the disk; it was deleted with other old build output and is made again as needed.
