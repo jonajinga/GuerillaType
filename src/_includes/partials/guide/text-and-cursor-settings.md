@@ -1,6 +1,6 @@
 <h2 id="text-and-cursor-settings">Text and cursor</h2>
 
-These settings change how the words you type and the cursor look. A preview at the top of the group's page shows a few words in your typing font and size, with your cursor and a mistake marked the way you chose, and **Play** moves the cursor.
+These settings change how the words you type and the cursor look. The preview at the top shows your choices, and **Play** moves the cursor.
 
 ### The text you type
 

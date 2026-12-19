@@ -1,6 +1,6 @@
 <h2 id="personal-bests-in-stats">Personal bests in Stats</h2>
 
-The Personal bests list on the stats page shows your best test for each setup you have typed, with its speed, accuracy and date. Each best opens the history of the runs that raised it. [Personal bests](/guide/personal-bests/) says how a run sets one.
+The Personal bests list on the stats page shows your best test for each setup you have typed, with its speed, accuracy, and date. Press a best to see the runs that raised it.
 
 ### Where to find the list
 

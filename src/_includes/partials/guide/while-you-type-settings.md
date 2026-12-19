@@ -1,6 +1,6 @@
 <h2 id="while-you-type-settings">While you type</h2>
 
-These settings change what the screen shows while you type, besides the text. They hold the numbers above it, a second cursor to race, the test bar, the warnings, and break reminders. The text itself and the cursor are under [Text and cursor](/guide/text-and-cursor-settings/).
+These settings change what the screen shows while you type, besides the text: the numbers above it, a second cursor to race, the test bar, warnings, and break reminders.
 
 ### What shows above the text
 

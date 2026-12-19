@@ -1,6 +1,6 @@
 <h2 id="look-settings">Look</h2>
 
-These settings change the colors of the whole site and the picture behind it. The pickers open one level down: the themes, the background pictures and your own theme.
+These settings change the colors of the whole site and the picture behind it.
 
 ### The theme
 

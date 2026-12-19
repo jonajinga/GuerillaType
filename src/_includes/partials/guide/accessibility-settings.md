@@ -1,6 +1,6 @@
 <h2 id="accessibility-settings">Accessibility settings</h2>
 
-These settings are for screen readers, speech and the keyboard, and they link to the settings that make the text easier to read. What the site does for access as a whole is told in [Accessibility](/guide/accessibility/).
+These settings are for screen readers, speech, and the keyboard, and they link to the settings that make text easier to read.
 
 ### Screen reader and spoken words
 

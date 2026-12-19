@@ -1,6 +1,6 @@
 <h2 id="profile-and-data-settings">Profile and data</h2>
 
-These settings hold your profiles on this device, a way to back them up, and the three ways to start over. [Privacy](/guide/privacy-settings/), on the same page, says what the site counts.
+These settings hold your profiles on this device, a way to back them up, and three ways to start over.
 
 ### Switching and deleting profiles
 

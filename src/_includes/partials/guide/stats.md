@@ -1,6 +1,6 @@
 ## Stats
 
-The [stats page](/stats/) adds up your runs into a summary of four numbers and one chart, with a list of reports under it. This article maps the page; each report has an article of its own.
+The [stats page](/stats/) adds up your runs into a summary of four numbers and one chart, with a list of reports under it. Press a report to open it.
 
 ### What the summary shows
 
@@ -62,7 +62,7 @@ Progress also holds [Level and XP](/guide/xp-and-levels/), [Missions](/guide/mis
 
 <h3 id="this-year-in-stats">This year</h3>
 
-The month's goal and the year's three ladders, the same for everyone, from the [challenges page](/challenges/): words, hours and days of practice, each with its next tier. [The month and the year](/guide/the-month-and-the-year/) tells how they count.
+The month's goal and the year's three ladders, the same for everyone, from the [challenges page](/challenges/): words, hours and days of practice, each with its next tier.
 
 <h3 id="daily-goal-in-stats">Daily goal</h3>
 
