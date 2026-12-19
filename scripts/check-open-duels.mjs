@@ -99,6 +99,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { holdServiceCeiling } from "./lib/calm/service-ceiling.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 let pass = 0, fail = 0;
@@ -1003,7 +1004,8 @@ if (BASE && on) {
     const look = (page) => page.evaluate(() => {
       const shown = (el) => !!el && !el.hidden && !el.closest("[hidden]") && el.getClientRects().length > 0;
       const rows = (id) => [...document.querySelectorAll(`#${id} > li`)].map((li) => ({ text: [...li.querySelectorAll(".plist__name, .plist__sub, .od-speed")].map((e) => e.textContent.trim()).join(" | "), sub: (li.querySelector(".plist__sub") || {}).textContent || "",
-        btns: [...li.querySelectorAll(".btn")].map((b) => ({ t: b.textContent.trim(), href: b.getAttribute("href") || "", h: Math.round(b.getBoundingClientRect().height) })), value: (li.querySelector(".od-speed") || {}).textContent || "" }));
+        btns: [...li.querySelectorAll(".btn")].map((b) => ({ t: b.textContent.trim(), href: b.getAttribute("href") || "", h: Math.round(b.getBoundingClientRect().height) })), value: (li.querySelector(".od-speed") || {}).textContent || "",
+        href: (li.querySelector("a.od-row-link") || { getAttribute: () => "" }).getAttribute("href") || "", rowH: Math.round((li.querySelector("a.od-row-link") || li).getBoundingClientRect().height) }));
       const parts = [...document.querySelectorAll("#od-list-view h2.glist__title")].filter(shown).map((h) => h.textContent.trim());
       const btns = [...document.querySelectorAll("#od-list-view .btn, #od-list-view .seg__opt")].filter(shown).map((b) => ({ t: b.textContent.trim() || b.getAttribute("aria-label"), h: Math.round(b.getBoundingClientRect().height) }));
       const view = document.getElementById("od-list-view");
@@ -1013,7 +1015,9 @@ if (BASE && on) {
       const h1 = document.querySelector("#od-list-view h1");
       return { title: h1 ? h1.textContent.trim() : "", docTitle: document.title, parts, waiting: rows("od-waiting"), mine: rows("od-mine"), record: rows("od-record"), btns, clipped, tiny, ell,
         boxes: ["od-waiting-box", "od-mine-box", "od-record-box"].map((id) => !document.getElementById(id).hidden), wide: document.documentElement.scrollWidth - innerWidth,
-        signin: shown(document.getElementById("od-list-signin")), openRows: document.querySelectorAll("#od-list > li").length };
+        signin: shown(document.getElementById("od-list-signin")), openRows: document.querySelectorAll("#od-list > li").length,
+        total: (document.getElementById("od-record-total") || {}).textContent || "", recordShut: document.getElementById("od-record").hidden,
+        take: document.querySelectorAll("#od-list .btn").length, backAbove: (() => { const b = document.querySelector("#od-list-view .page-title__back"), h = document.getElementById("od-list-title"); return !!b && !!h && b.getBoundingClientRect().bottom <= h.getBoundingClientRect().top + 2; })() };
     });
 
     for (const width of [390, 320]) {
@@ -1026,12 +1030,15 @@ if (BASE && on) {
       chk(c.waiting.length === 2 && c.waiting[0].sub === "Round 2 of 3 · 25 words" && c.waiting[1].sub === "Rematch · 25 words", `${w}Waiting for you: a picture, a codename and the facts, joined as the site joins them`, JSON.stringify(c.waiting.map((r) => r.sub)));
       chk(c.waiting[0].btns.length === 1 && c.waiting[0].btns[0].t === "Type" && c.waiting[0].btns[0].href === "/practice/?duel=DuelAAAA1111" && c.waiting[1].btns[0].href === "/practice/?duel=DuelBBBB2222", `${w}each has a Type button to its duel`, JSON.stringify(c.waiting.map((r) => r.btns)));
       chk(c.mine.length === 4 && /^87\.30? wpm · 25 words/.test(c.mine[0].text) && c.mine[0].sub === "Taken 3 · passed on 1" && c.mine[1].sub === "Not taken yet" && c.mine[2].sub === "Taken 2", `${w}Your duels: the speed and length, then "Taken 3 · passed on 1", a part that is 0 left out, and "Not taken yet"`, JSON.stringify(c.mine.map((r) => [r.text, r.sub])));
-      chk(c.mine.slice(0, 3).every((r) => r.btns.length === 1 && r.btns[0].t === "Copy link") && c.mine[3].btns[0].t === "Type" && c.mine[3].btns[0].href === "/practice/?open=MINE-5678", `${w}Copy link on a duel typed, Type on one that is not`, JSON.stringify(c.mine.map((r) => r.btns)));
+      chk(c.mine.every((r) => !r.btns.length && r.rowH >= 44) && c.mine.slice(0, 3).every((r) => /^\/d\/[A-Z0-9-]+$/.test(r.href)) && c.mine[3].href === "/practice/?open=MINE-5678", `${w}each of your duels is one row that opens: its page for one typed, its text for one that is not (release 566)`, JSON.stringify(c.mine.map((r) => [r.href, r.btns, r.rowH])));
+      chk(c.total === "3 to 3" && c.recordShut && c.take === 0 && c.backAbove, `${w}Your record is one row with the whole count, shut until pressed; open duels have no Take buttons; the way back stands above the title (release 566)`, JSON.stringify([c.total, c.recordShut, c.take, c.backAbove]));
+      if (width === 390) await holdServiceCeiling(v.page, "duels-signed-in", chk, { url: "/d/, signed in, every part filled" }).catch((e) => chk(false, "the calm measure of /d/ ran", String(e)));
       chk(c.record.length === 2 && c.record[0].value === "3 to 1" && c.record[1].value === "0 to 2" && /^CedarHeron219/.test(c.record[0].text), `${w}Your record: a row for each person, the count written "3 to 1", yours first`, JSON.stringify(c.record.map((r) => r.text)));
       chk(c.openRows === 1, `${w}Open duels is the list as it was`, String(c.openRows));
       chk(c.btns.length > 0 && c.btns.every((b) => b.h >= 44), `${w}every button is 44 px tall at least`, JSON.stringify(c.btns));
       chk(!c.clipped.length && !c.tiny.length && !c.ell && c.wide <= 0, `${w}nothing is cut off, wide or under 12 px`, JSON.stringify([c.clipped, c.tiny, c.ell, c.wide]));
       /* A press on a record's row opens the last ten, yours first. */
+      await v.page.click("#od-record-all");
       await v.page.click('#od-record > li:first-child .od-rec__hit');
       await v.page.waitForSelector("#od-record-sheet[open]", { timeout: 10000 });
       const sheet = await v.page.evaluate(() => {
@@ -1185,10 +1192,10 @@ if (BASE && on) {
       ] };
       const v = await visit({ path: "/d/", mineList: list });
       const rows = await v.page.evaluate(() => ({ boxShown: !document.getElementById("od-mine-box").hidden,
-        rows: [...document.querySelectorAll("#od-mine > li")].map((li) => ({ text: li.textContent.replace(/\s+/g, " ").trim(), href: (li.querySelector("a.plist__name") || {}).getAttribute ? li.querySelector("a.plist__name").getAttribute("href") : "", copy: !![...li.querySelectorAll("button")].find((b) => b.textContent.trim() === "Copy link") })),
+        rows: [...document.querySelectorAll("#od-mine > li")].map((li) => ({ text: li.textContent.replace(/\s+/g, " ").trim(), href: (li.querySelector("a.od-row-link") || {}).getAttribute ? li.querySelector("a.od-row-link").getAttribute("href") : "", copy: !li.querySelector("button") })),
         wide: document.documentElement.scrollWidth - innerWidth }));
       chk(rows.boxShown && rows.rows.length === 2, "Your duels holds the standing duels", JSON.stringify(rows));
-      chk(rows.rows[0] && /^Beat 112(\.0+)? wpm on 25 words\s*Beaten 2\/14/.test(rows.rows[0].text) && rows.rows[0].href === `/d/${SC}` && rows.rows[0].copy, "a row reads Beat 112 wpm on 25 words, Beaten 2/14, with its link and Copy link", rows.rows[0] && rows.rows[0].text);
+      chk(rows.rows[0] && /^Beat 112(\.0+)? wpm on 25 words\s*Beaten 2\/14/.test(rows.rows[0].text) && rows.rows[0].href === `/d/${SC}` && rows.rows[0].copy, "a row reads Beat 112 wpm on 25 words, Beaten 2/14, and opens its page, where its link and Copy link are (release 566)", rows.rows[0] && rows.rows[0].text);
       chk(rows.rows[1] && /Beat 98\.50? wpm on 10 words\s*No one has taken it yet\./.test(rows.rows[1].text) && !/\d\/\d/.test(rows.rows[1].text), "one nobody has taken says so, without a fraction", rows.rows[1] && rows.rows[1].text);
       chk(rows.wide <= 0, "nothing runs off the side at 390 px");
       chk(!v.errors.length, "no page errors", v.errors.join(" | "));

@@ -597,7 +597,26 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
 .od-speed{flex:none;display:inline-flex;align-items:baseline;gap:.3em;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:var(--fw-semibold)}
 .od-speed small{font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2)}
 .od-take{display:none !important}
-@media (min-width:900px){.od-take{display:inline-flex !important}}
+/* Duels, quieter (release 566; the duels and race board): Today's duel
+   joins Waiting for you as its last row; a duel of yours and an open duel
+   are each one row that opens; Your record is one row with the whole
+   count, which opens a row for each person; Online now is one row. */
+.od-part.glist{margin-top:0}
+#od-waiting-box:not([hidden]) + #od-daily-box{margin-top:calc(-1 * var(--space-4))}
+#od-waiting-box:not([hidden]) + #od-daily-box .glist__rows{border-top:1px solid var(--sep);border-top-left-radius:0;border-top-right-radius:0}
+#od-waiting-box:not([hidden]):has(+ #od-daily-box:not([hidden])) .glist__rows{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.od-row-link{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:var(--space-3);color:inherit;text-decoration:none}
+.od-row-link .plist__who{display:flex;flex-direction:column;gap:2px;min-width:0}
+.od-row-link .plist__name{color:var(--fg-0);font-weight:var(--fw-semibold);overflow-wrap:anywhere}
+.od-record-all{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}
+.od-record-all[aria-expanded="true"] .glist__chevron .icon{transform:rotate(180deg)}
+.od-record-list{list-style:none;margin:0;padding:0}
+.od-record-list[hidden]{display:none}
+.od-rec .plist__who,.od-rec .od-rec__hit{display:flex;align-items:center;gap:var(--space-3);min-width:0}
+.od-rec .plist__acts{align-self:center}
+.od-item .glist__chevron,.od-row-link .glist__chevron{color:var(--fg-2)}
+.od-signin{margin-top:var(--space-4)}
+.od-lede-out{margin:0 0 var(--space-4);text-align:left}
 .od-part{margin-bottom:var(--space-4)}
 .od-open-title{margin-bottom:var(--space-2)}
 .od-rec__hit{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;appearance:none}
@@ -607,7 +626,10 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
 @media (min-width:900px){.od-page--list{--page-col:48rem}}
 @media (max-width:899.98px){.od-make-text{display:none !important}}
 @media (min-width:900px){.od-make-icon{display:none !important}}
-.invite-page.od-page--list .page-title{flex-direction:row;flex-wrap:nowrap;align-items:center;text-align:left;gap:var(--space-2)}
+/* The way back above the title, as on Inbox and Leaderboards (release 566;
+   the races session's survey of December 19, 2026). */
+.invite-page.od-page--list .page-title{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;justify-items:stretch;text-align:left;gap:var(--space-2) var(--space-4)}
+.invite-page.od-page--list .page-title__back{justify-self:start}
 .od-page--list .page-title__actions{margin-left:auto;display:flex;align-items:center;gap:var(--space-2)}
 .od-page--list .page-title__heading{text-align:left}
 .od-bar .pop-anchor{flex:none}

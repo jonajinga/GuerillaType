@@ -99,7 +99,7 @@ console.log("\n## B. The site's source");
   const page = read("src/assets/js/pages/open-duel-page.js");
   chk(/a\.getDailyDuel\(browserAverage\(\) \|\| 0\)/.test(page) && /if \(signed\) lead\(\)/.test(page) && /name: "Today's duel"/.test(page) && /dailyScore = \(daily\) => `\$\{Number\(daily && daily\.won\) \|\| 0\}\/\$\{Number\(daily && daily\.typed\) \|\| 0\}`/.test(page) && /name\.textContent = "Daily duels"/.test(page) && /Number\(daily\.typed\) > 0\) made\.push\(dailyTotalRow/.test(page), "Duels asks only when signed in; the row, and Daily duels as the record's last row written won of typed");
   const njk = read("src/d.njk");
-  chk(njk.indexOf('id="od-daily-box"') > 0 && njk.indexOf('id="od-daily-box"') < njk.indexOf('id="od-waiting-box"') && /\["Today's duel", "/.test(njk), "the row is the first part, above Waiting for you, and the help sheet has a part for it");
+  chk(njk.indexOf('id="od-daily-box"') > 0 && njk.indexOf('id="od-daily-box"') > njk.indexOf('id="od-waiting-box"') && njk.indexOf('id="od-daily-box"') < njk.indexOf('id="od-mine-box"') && /\["Today's duel", "/.test(njk), "the row follows Waiting for you as the last row of its group (release 566), and the help sheet has a part for it");
   const ranked = read("src/assets/js/pages/ranked-run.js");
   chk(/board === "daily" && !quiet && !stopped && r && !r\.failed && apiTagged\(\) && userId/.test(ranked) && /peekDailyDuel\(\)/.test(ranked) && /if \(!d \|\| d\.typed \|\| d\.none/.test(ranked) && /a\.href = "\/practice\/\?dailyduel=1"/.test(ranked) && /a\.innerHTML = `\$\{icon\("swords"\)\}<span>Type today's duel<\/span>`/.test(ranked), "the daily run's card has one quiet link, only signed in and only until it is typed");
   const sc = read("src/assets/js/util/settings-copy.js"), sw = read("src/assets/js/pages/privacy-switches.js");
@@ -279,7 +279,7 @@ if (BASE && on) {
       const r = await rowOf(v.page);
       chk(r.shown && r.name === "Today's duel" && r.label === "Today's duel" && new RegExp(`^${THEM} · ${speedRe(118)}$`).test(r.sub), `${w}Today's duel, to type: the codename and speed`, JSON.stringify(r));
       chk(r.btns.length === 1 && r.btns[0].t === "Type" && r.btns[0].href === "/practice/?dailyduel=1" && r.btns[0].h >= 44, `${w}with a Type button to the duel, 44 px tall`, JSON.stringify(r.btns));
-      { const o = r.order.filter((id) => id !== "od-online-host"); chk(o[0] === "od-daily-box" && o[1] === "od-waiting-box", `${w}it is the first part, above Waiting for you (Online now, release 545, may sit between)`, r.order.join(",")); }
+      { const o = r.order.filter((id) => id !== "od-online-host"); chk(o[0] === "od-waiting-box" && o[1] === "od-daily-box", `${w}it comes right after Waiting for you, as the last row of that group (release 566)`, r.order.join(",")); }
       chk(r.recordRows === 2 && r.recordLast && r.recordLast[0] === "Daily duels" && r.recordLast[1] === "12/20", `${w}Your record ends on Daily duels, 12/20`, JSON.stringify(r.recordLast));
       const c = await inspect(v.page, "#od-list-view");
       chk(clean(c) && c.btns.every((b) => b.h >= 44), `${w}nothing is cut off, wide or under 12 px, and every button is 44 px`, JSON.stringify(c));

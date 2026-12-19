@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 566: A shorter Duels page (2026-12-19)
+
+- The duels and race board, approved December 19, 2026, with the races session's survey. /d/ (src/d.njk, pages/open-duel-page.js): Waiting for you first, Today's duel joined to it as its last row; Your duels, each one row that opens (a duel's page, or its text before it is typed), with no Copy link on the row; Your record, one row with the whole count ("Everyone you dueled", 12 to 7), which opens the row for each person in place, each row still opening its last ten; Online now, one row with how many, to the Race page's list (/live/online), where five people with Race buttons stood; Open duels, each one row with a chevron, the Take buttons on a computer gone. Signed out, one line says what a duel is, and Sign in is a row that says what it adds.
+- The way back sits above the title, as on Inbox and Leaderboards, and Your record's rows center the name with the picture.
+- How duels work is four short answers (A duel, Open duels, Today's duel, Your record), each privacy switch in one plain sentence, with the guide for the rest; the guide's Duels article says how the page reads now.
+- check-open-duels holds a signed-in /d/ to calm ceilings (service-ceilings/duels-signed-in.json), on the gate's own seeded answers.
+
 ## Release 565: A quieter replay (2026-12-19)
 
 - The duels and race board, approved December 19, 2026. The replay (live/replay-view.js) has one heading: on a finish, the way back, Result (#tt-lr-replay-close, where Close the replay was), then "The replay"; on the race's own link the page's heading is the only one. Opened on a finish it stands in the finish's place (.live-result.is-replaying).

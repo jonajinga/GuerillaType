@@ -33,20 +33,22 @@
     <button type="button" class="btn btn--icon od-make-icon" id="od-make-icon" aria-label="New duel" data-tip="New duel" hidden>{% inlineSvg "plus" %}</button>
     <button type="button" class="btn btn--primary od-make-text" id="od-make" hidden>New duel</button>
     {% endcall %}
-    {#- Today's duel (release 418, D7): one row, with no title of its own, since
-        its label says it. -#}
-    <div class="glist od-part" id="od-daily-box" hidden>
-      <div class="glist__group">
-        <ul class="glist__rows plist" id="od-daily" aria-label="Today's duel"></ul>
-      </div>
-    </div>
-    {#- Online now (release 539): at most five, then a link to the Race
-        page's whole list. social/online-now.js. -#}
-    <div class="od-part" id="od-online-host"></div>
+    {#- Signed out: what a duel is, in one line (release 566). -#}
+    <p class="page-title__lede od-lede-out" id="od-lede-out" hidden>Type the same text as someone else, and see who was faster.</p>
+    {#- Waiting for you first, and Today's duel as the last row of the same
+        group, since both are a text to type now (release 566; the duels
+        and race board). -#}
     <div class="glist od-part" id="od-waiting-box" hidden>
       <div class="glist__group">
         <h2 class="glist__title" id="od-waiting-h">Waiting for you</h2>
         <ul class="glist__rows plist" id="od-waiting" aria-labelledby="od-waiting-h"></ul>
+      </div>
+    </div>
+    {#- Today's duel (release 418, D7): one row, with no title of its own, since
+        its label says it; joined to Waiting for you when that shows. -#}
+    <div class="glist od-part od-daily-part" id="od-daily-box" hidden>
+      <div class="glist__group">
+        <ul class="glist__rows plist" id="od-daily" aria-label="Today's duel"></ul>
       </div>
     </div>
     <div class="glist od-part" id="od-mine-box" hidden>
@@ -55,10 +57,22 @@
         <ul class="glist__rows plist" id="od-mine" aria-labelledby="od-mine-h"></ul>
       </div>
     </div>
+    {#- Your record: one row with the whole count, which opens the row for
+        each person in place (release 566). -#}
     <div class="glist od-part" id="od-record-box" hidden>
       <div class="glist__group">
         <h2 class="glist__title" id="od-record-h">Your record</h2>
-        <ul class="glist__rows plist" id="od-record" aria-labelledby="od-record-h"></ul>
+        <div class="glist__rows od-record-rows">
+          <button type="button" class="glist__row od-record-all" id="od-record-all" aria-expanded="false" aria-controls="od-record"><span class="glist__label">Everyone you dueled</span><span class="glist__value" id="od-record-total"></span><span class="glist__chevron">{% inlineSvg "chevron-down" %}</span></button>
+          <ul class="plist od-record-list" id="od-record" aria-labelledby="od-record-h" hidden></ul>
+        </div>
+      </div>
+    </div>
+    {#- Online now (release 539): one row with how many, to the Race page's
+        whole list (release 566). social/online-now.js. -#}
+    <div class="glist od-part" id="od-online-host" hidden>
+      <div class="glist__rows">
+        <a class="glist__row" id="od-online-row" href="/race/#race-online"><span class="glist__label">Online now</span><span class="glist__value" id="od-online-count"></span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a>
       </div>
     </div>
     <h2 class="glist__title od-open-title" id="od-open-h">Open duels</h2>
@@ -72,7 +86,11 @@
     </div>
     <ul class="glist__rows plist od-list" id="od-list" aria-labelledby="od-open-h" aria-busy="true"></ul>
     <p class="glist__footnote" id="od-list-empty" hidden></p>
-    <a class="btn od-signin-btn" id="od-list-signin" href="/you/account/" hidden>Sign in</a>
+    <div class="glist od-signin" id="od-list-signin" hidden>
+      <div class="glist__rows">
+        <a class="glist__row" href="/you/account/"><span class="glist__label">Sign in<span class="glist__sub">To make duels, be sent them, and keep your record.</span></span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a>
+      </div>
+    </div>
   </div>
   <div id="od-card" hidden>
     <header class="page-title ap-title">
@@ -118,12 +136,9 @@
 </div>
 {% import "partials/you/macros.njk" as you %}
 {{ you.help("od-help", "How duels work", [
-  ["Duels", "One page for your duels. Signed in, it shows the duels waiting for you, your own open duels, your record, and the open duels anyone can take. A part with nothing in it is left out."],
-  ["Today's duel", "A duel that needs no friend and no link. The daily text is the same for everyone, and once a day you can type it against one counted run of today's Daily, a little faster than you are, shown by codename as a second cursor. Type opens it. It is one a day, and a day you miss costs nothing. It shows as a row above the others, with the codename and speed of the one you will race, and, once you have typed it, both speeds. If nobody has typed today's text yet, the row says so: type it as a ranked run, and come back. Your run of it is sent when you finish, and is no ranked run. Let others duel my daily run, in Settings under Privacy, keeps yours from being chosen."],
-  ["Waiting for you", "Duels a friend sent you, and rematches, that you have not typed yet. Type opens the text."],
-  ["Your duels", "Your open duels, each with its speed, how many people took it, and how many passed it on. Copy link copies its link. One you have not typed yet has Type instead."],
-  ["Your record", "Your count against each person you have dueled, yours first, so 3 to 1 means you won three and they won one. Press a row for the speeds of your last ten duels with them. Only the two of you see it. Once you have typed Today's duel, a last row, Daily duels, reads won of typed, such as 12/20, and only you see it. Keep my duel record, in Settings under Privacy, turns it off and deletes it."],
-  ["Open duels", "A duel anyone can take. You type a text first, then its link works for 7 days, and anyone can type the same text and see who was faster. The list shows the ones you can take, newest first, each with the speed to beat. Near me shows the ones within about a fifth of your recent average. Friends shows those made by your friends. New duel opens the Duel sheet: Anyone with the link, with Live off, makes one and takes you to type it, and with Live on it makes a live race. Once you have typed one, it is on the list unless you turn off List my open duels in Settings, under Privacy, or take that duel off the list on its page. Its link and QR code work either way."],
-  ["Taking one", "Press a duel to take it, or open its link. It opens on the text, with its maker, their speed, and the length above it. Your first key starts the run. Signed in, your run is counted, and its maker sees your codename and speed, unless you turn Count my run off before you type. Signed out, your run stays on your device. When you have typed it, the card lists the two of you, the faster first. Pass it on makes your run your own duel on the same text, with a link to send, and Rematch asks its maker for another."]
+  ["A duel", "You and someone else type the same text, not at the same time. The faster run wins."],
+  ["Open duels", "Type a text first, and anyone can take it for 7 days. To keep yours off the list, turn off List my open duels in Settings, under Privacy."],
+  ["Today's duel", "Once a day, you type the daily text against a run a little faster than yours. Let others duel my daily run, under Privacy, keeps your run from being chosen."],
+  ["Your record", "Your count against each person you dueled. Only the two of you see it. Keep my duel record, under Privacy, turns it off and deletes it."]
 ], "", "duels") }}
 <script type="module" src="/assets/js/pages/open-duel-page.js?v={{ cssVersion }}"></script>

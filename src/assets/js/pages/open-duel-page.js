@@ -45,6 +45,7 @@
    one, an unknown code. */
 
 import { normalizeInvite } from "../social/invites.js";
+import { icon } from "../util/icons.js";
 import { duelUrl, OPEN_DAYS, standingTitle, beatenText } from "../social/open-duels.js";
 import { signedInHandle } from "../social/add-friend.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
@@ -126,17 +127,42 @@ function dutyRow(d) {
   const txt = speed(d.wpm).split(" ");
   sp.firstChild.textContent = txt[0];
   sp.lastChild.textContent = txt.slice(1).join(" ");
-  const take = document.createElement("a");
-  take.className = "btn btn--primary od-take";
-  take.href = link.href;
-  take.textContent = "Take";
-  take.setAttribute("aria-label", `Take ${d.handle}'s open duel`);
-  acts.append(sp, take);
+  /* The row opens the duel at every width; a column of Take buttons on
+     a computer went in release 566 (the duels and race board). */
+  const chev = document.createElement("span");
+  chev.className = "glist__chevron";
+  chev.setAttribute("aria-hidden", "true");
+  chev.innerHTML = icon("chevron-right");
+  acts.append(sp, chev);
   return li;
 }
 
-async function copyOwn(code) {
-  try { await navigator.clipboard.writeText(duelUrl(code, location.origin)); listSay("Link copied."); } catch { listSay("The link could not be copied."); }
+/* A row of Your duels that opens its duel: the whole row is the link,
+   44 px tall at least, with a chevron (release 566). */
+function linkRow({ name, sub, href, value }) {
+  const li = document.createElement("li");
+  const a = document.createElement("a");
+  a.className = "glist__row plist__item od-row-link";
+  a.href = href;
+  const who = document.createElement("span");
+  who.className = "plist__who";
+  const n = document.createElement("span");
+  n.className = "plist__name";
+  n.textContent = name;
+  const line = document.createElement("span");
+  line.className = "plist__sub";
+  line.textContent = sub;
+  who.append(n, line);
+  const v = document.createElement("span");
+  v.className = "glist__value";
+  v.textContent = value || "";
+  const chev = document.createElement("span");
+  chev.className = "glist__chevron";
+  chev.setAttribute("aria-hidden", "true");
+  chev.innerHTML = icon("chevron-right");
+  a.append(who, v, chev);
+  li.append(a);
+  return li;
 }
 /* A row of Your duels, Waiting for you or Your record: no person's
    picture for the first; the others use personRow. */
@@ -171,38 +197,19 @@ export function takenText(m) {
 /* A standing duel of yours (release 477, D10): "Beat 112 wpm on 25 words",
    with "Beaten 2/14" under it, and Copy link. It has no closing day. */
 function standingRow(m) {
-  const { li, acts } = textRow({ name: standingTitle(m, speed(m.wpm)), sub: beatenText(m), href: `/d/${encodeURIComponent(m.code)}` });
+  const li = linkRow({ name: standingTitle(m, speed(m.wpm)), sub: beatenText(m), href: `/d/${encodeURIComponent(m.code)}` });
   li.classList.add("od-mine", "od-standing");
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "btn";
-  b.textContent = "Copy link";
-  b.addEventListener("click", () => copyOwn(m.code));
-  acts.append(b);
   return li;
 }
 function mineRows(mine, standing) {
   const own = (Array.isArray(standing) ? standing : []).filter((m) => m && typeof m.code === "string").map(standingRow);
+  /* Each one row that opens: a duel typed opens its page, which has its
+     link, Copy link and the QR code; one not typed yet opens its text. */
   part("od-mine-box", "od-mine", [...(mine || []).map((m) => {
-    const typed = `/practice/?open=${encodeURIComponent(m.code)}`;
-    const { li, acts } = m.made
-      ? textRow({ name: joinLine(speed(m.wpm), testName(m)), sub: takenText(m), href: `/d/${encodeURIComponent(m.code)}` })
-      : textRow({ name: "Type it first", sub: testName(m), href: typed });
+    const li = m.made
+      ? linkRow({ name: joinLine(speed(m.wpm), testName(m)), sub: takenText(m), href: `/d/${encodeURIComponent(m.code)}` })
+      : linkRow({ name: "Type it first", sub: testName(m), href: `/practice/?open=${encodeURIComponent(m.code)}` });
     li.classList.add("od-mine");
-    if (m.made) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "btn";
-      b.textContent = "Copy link";
-      b.addEventListener("click", () => copyOwn(m.code));
-      acts.append(b);
-    } else {
-      const a = document.createElement("a");
-      a.className = "btn btn--primary";
-      a.href = typed;
-      a.textContent = "Type";
-      acts.append(a);
-    }
     return li;
   }), ...own]);
 }
@@ -302,6 +309,12 @@ function recordRows(rows, daily) {
   });
   if (daily && Number(daily.typed) > 0) made.push(dailyTotalRow(daily));
   part("od-record-box", "od-record", made);
+  /* One row with the whole count (release 566); a press opens the row for
+     each person in place, and the list stays shut until then. */
+  const mineAll = (rows || []).reduce((n, x) => n + (Number(x.mine) || 0), 0);
+  const theirsAll = (rows || []).reduce((n, x) => n + (Number(x.theirs) || 0), 0);
+  $("od-record-total").textContent = (rows || []).length ? scoreText(mineAll, theirsAll) : dailyScore(daily);
+  $("od-record").hidden = $("od-record-all").getAttribute("aria-expanded") !== "true";
 }
 
 async function lead() {
@@ -319,8 +332,21 @@ async function listView() {
   const signed = !!signedInHandle();
   if (signed) { $("od-make").hidden = false; $("od-make-icon").hidden = false; $("od-make").addEventListener("click", makeOne); $("od-make-icon").addEventListener("click", makeOne); }
   /* Online now (release 539): five at most here, the rest on the Race page. */
-  if (signed && $("od-online-host")) import("../social/online-now.js").then((m) => m.mountOnlineNow($("od-online-host"), { limit: 5, moreHref: "/race/#race-online", id: "od-online" })).catch(() => {});
-  else $("od-list-signin").hidden = false;
+  /* Online now (release 539): one row with how many, to the Race page's
+     whole list (release 566), shown only when someone is. */
+  if (signed && $("od-online-host") && document.querySelector('meta[name="gt-api"]')) {
+    import("../net/live-api.js").then((m) => m.getOnline()).then((r) => {
+      const n = r && Array.isArray(r.people) ? r.people.length + Math.max(0, Number(r.more) || 0) : 0;
+      $("od-online-count").textContent = n ? String(n) : "";
+      $("od-online-host").hidden = !n;
+    }).catch(() => {});
+  }
+  if (!signed) { $("od-list-signin").hidden = false; $("od-lede-out").hidden = false; }
+  $("od-record-all").addEventListener("click", () => {
+    const open = $("od-record-all").getAttribute("aria-expanded") !== "true";
+    $("od-record-all").setAttribute("aria-expanded", open ? "true" : "false");
+    $("od-record").hidden = !open;
+  });
   $("od-seg").hidden = !signed;
   if (signed) lead();
   let show = "all";
