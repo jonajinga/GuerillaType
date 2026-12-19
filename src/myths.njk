@@ -21,10 +21,10 @@ ogImageAlt: "Myths on GuerillaType: tellings from Bulfinch to type"
 {% set src = myths.source %}
 {% infoSheet "myths-about", "About the myths", "myths-mode" %}
   <div class="corpus-about">
-    <p>{{ myths.items.length | num }} tellings: {% for t in myths.traditions %}{{ t.count | num }} {{ t.name }}{% if not loop.last %}{% if loop.revindex == 2 %}, and {% else %}, {% endif %}{% endif %}{% endfor %}, in the book's order. Each is cut where Bulfinch starts a new heading, and each is one myth, whole, however long. His words are kept as he printed them.</p>
-    <p>Press a myth to type it, or Read to read it first. A long one keeps your place, so you can type it over several sittings. A check marks one you typed to its end at 80% accuracy or better.</p>
+    <p>{{ myths.items.length | num }} tellings: {% for t in myths.traditions %}{{ t.count | num }} {{ t.name }}{% if not loop.last %}{% if loop.revindex == 2 %}, and {% else %}, {% endif %}{% endif %}{% endfor %}, each one myth, whole, in Bulfinch's own words.</p>
+    <p>Press a myth to type it, or Read to read it first. A long one keeps your place, so you can finish it another day. A check marks one you typed to the end at 80% accuracy or better.</p>
     <p>{{ time.basisText(timeDefaultWpm) }}</p>
-    <p>Most myths have a picture from the public domain, shown when you read one and small beside its name. <a href="/myths/credits/">Every picture, its artist and where it comes from.</a></p>
+    <p>Most myths have an old picture, shown when you read one. <a href="/myths/credits/">Every picture, its artist and where it comes from.</a></p>
     {%- if src %}
     <p>From <cite class="work">{{ src.title }}</cite>, by {{ src.by }}: <cite class="work">The Age of Fable</cite> (1855) and <cite class="work">The Age of Chivalry</cite> (1858). {{ src.rights }} Typed from <a href="{{ src.url }}" rel="noopener">{{ src.host }}</a>.</p>
     {%- endif %}

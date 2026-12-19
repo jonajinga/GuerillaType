@@ -1,6 +1,6 @@
 <h2 id="more-modes">Every mode</h2>
 
-Every mode is a way to type in the typing test, from a plain timed test to pi, Morse code, and a spelling bee. The Practice menu's **Every mode** opens the list, and a press on a row opens that mode in the typing test at once. This article gives each mode a line and a link to its article.
+Every mode is a way to type in the typing test, from a plain timed test to pi, Morse code, and a spelling bee. Open **Every mode** in the Practice menu, and press a row to start that mode.
 
 {% guideTabs "Device" %}
 

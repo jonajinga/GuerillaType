@@ -98,9 +98,7 @@ description: "A made-up caller reports an emergency in your device's voice, and 
 </div>
 {% infoSheet "dispatcher-about", "About 911 dispatcher", "dispatcher" %}
 <p class="info-sheet__lede">Typing practice in the shape of a 911 call taker's work. It is not training for the job, and it is no qualification for it.</p>
-<p>Every call is made up, with invented streets, numbers and names. A voice on your device plays the caller, and you type what you hear into the fields, with <kbd>Tab</kbd> between them.</p>
-<p>The fields come in the order the national 911 call-processing standard (2026) sets: the address first, then the callback number, then what happened and the details. That standard asks for both the address and the number to be checked with the caller, so a wrong character in either means help can't be sent.</p>
-<p>The points follow the sample score sheets of the national quality-assurance standard for emergency communications (2025): each item is right or wrong, and the address is worth {{ dispatcher.points.address }} of the {{ dispatcher.possible }}.</p>
-<p>The clock runs from the start of the call to Send. The call-processing standard asks that a call with a threat to life, a serious injury or a risk to property be ready to send help within {{ dispatcher.target.high }} seconds, and any other call within {{ dispatcher.target.other }}.</p>
+<p>Every call is made up. A voice plays the caller, and you type what you hear into the fields, pressing <kbd>Tab</kbd> to move between them. The address and the callback number come first, as the national 911 call-processing standard (2026) sets them, and a wrong character in either means help can't be sent.</p>
+<p>Scores follow the national quality-assurance standard for emergency communications (2025): each item is right or wrong, and the address is worth {{ dispatcher.points.address }} of the {{ dispatcher.possible }} points. The clock runs until you press Send: aim for {{ dispatcher.target.high }} seconds when life, health, or property is at risk, and {{ dispatcher.target.other }} for any other call.</p>
 {% endinfoSheet %}
 <script type="module" src="/assets/js/pages/dispatcher.js?v={{ cssVersion }}"></script>
