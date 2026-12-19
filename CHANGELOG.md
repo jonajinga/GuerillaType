@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 569: Space in Number pad, and timed races that end (2026-12-19)
+
+- Space types the break between figures as Enter does; until now it was a wrong key, which cost accuracy and KPH (owner, December 19, 2026). Enter or a space inside a figure is still a wrong key.
+- Each column is as wide as the round's longest figure (--pad-w, set in practice-boot.js), with 1.5ch after it, where it was 8ch and 2ch whatever the figures.
+- check-numpad holds both; the guide's Number pad page and the start line say Enter or Space.
+- Type this test on a timed run (share/ghost.js): the text holds only the words they typed, so the run now ends when the cursor reaches its end, as zen's did; the time is what you took. check-share-page J holds it.
+
 ## Release 568: A tidier inbox, and boards that fit (2026-12-19)
 
 - Two faults from the phone and desktop survey of December 19, 2026. The inbox: each notice's second line ended with its day ("Today") while its head showed the time ("6:36 AM"), so the day is gone from the second line, and from the weekly report's; the delete button was an outlined quiet icon beside React's filled small button, and is now the same small filled button; the intro is one short line.

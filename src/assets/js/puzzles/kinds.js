@@ -78,7 +78,7 @@ export const KINDS = {
     id: "numpad", name: "Number pad", noun: "run", nouns: "number pad figures", label: "Number pad",
     blurb: "type figures as data-entry tests set them, each ended with Enter.",
     hides: false, assists: false, literary: false, enter: true, window: true, badges: false, keep: ["figures", "len"],
-    startLine: "Type each figure, then Enter.",
+    startLine: "Type each figure, then Enter or Space.",
   },
   /* Famous letters in the public domain, each whole (release 262;
      plans/modes.md, item 3), and Bulfinch's tellings of the myths

@@ -1155,6 +1155,39 @@ console.log("\nI. a run that stopped part-way offers only the text it typed");
   await pi.close();
 }
 
+// =============================================================== J
+/* A timed run raced as Type this test: the text holds only the words
+   they typed, so the race ends when you reach its end, not at the clock
+   (owner, December 19, 2026: a 60-second race went on with the text all
+   typed). */
+console.log("\nJ. a timed race against a past run ends at the end of its text");
+{
+  const pj = await context.newPage();
+  await pj.goto(`${B}/practice/`, { waitUntil: "load" });
+  const text = "the cat sat on the mat";
+  const keylog = Array.from(text).map((c, i) => [c, i === 0 ? 0 : 120]);
+  const link = await pj.evaluate(async ({ text, keylog }) => {
+    const m = await import("/assets/js/share/result-link.js");
+    const result = { wpm: 40, raw: 40, accuracy: 100, consistency: 80, ms: 30000, chars: text.length, errors: 0, mode: "time", lang: "en-1k", layout: "qwerty", target: text, keylog, _meta: {} };
+    const state = { mode: "time", duration: 30, language: "en-1k", layout: "qwerty" };
+    return (await m.build({ result, state, origin: location.origin, by: null, pic: "" })).fullUrl;
+  }, { text, keylog });
+  await pj.goto(link, { waitUntil: "load" });
+  await pj.waitForFunction(() => window.__ttGhost && window.__ttGhost.available, null, { timeout: 15000 }).catch(() => {});
+  if (await pj.evaluate(() => !!(window.__ttGhost && window.__ttGhost.available))) {
+    await pj.click("#tt-type-this");
+    await pj.waitForSelector("#tt-ghost-input", { timeout: 15000 }).catch(() => {});
+    const t = await pj.evaluate(() => window.__ttGhost.state().test);
+    chk(t && t.mode === "time" && t.target === text, "J. Type this test is the timed run's own text", JSON.stringify(t));
+    await pj.focus("#tt-ghost-input");
+    await pj.keyboard.type(text, { delay: 25 });
+    await pj.waitForFunction(() => window.__ttGhost.state().finished, null, { timeout: 4000 }).catch(() => {});
+    const st = await pj.evaluate(() => window.__ttGhost.state());
+    chk(st.finished && st.elapsed < 10000, "J. and the race ends when the text is typed, well before the clock", JSON.stringify({ finished: st.finished, elapsed: st.elapsed }));
+  } else chk(false, "J. Type this test is offered for a timed run");
+  await pj.close();
+}
+
 // ---------------------------------------------------------------- done
 await browser.close();
 server.close();

@@ -1,6 +1,6 @@
 <h2 id="numpad-mode">Number pad</h2>
 
-Number pad shows figures in columns, as office and data-entry tests set them, and you type each one, then <kbd>Enter</kbd>, then the next. It is scored in keystrokes per hour as well as in speed.
+Number pad shows figures in columns, as office and data-entry tests set them, and you type each one, then <kbd>Enter</kbd> or <kbd>Space</kbd>, then the next. It is scored in keystrokes per hour as well as in speed.
 
 ### Choosing figures and length on the number pad
 
@@ -11,7 +11,7 @@ Number pad shows figures in columns, as office and data-entry tests set them, an
 
 ### Typing figures without a number pad
 
-A keyboard without a number pad works too: the digits of the top row and the main <kbd>Enter</kbd> type the same. On a phone the keyboard of figures opens, except on an iPhone or iPad, whose keyboard of figures has no Return key, so there the usual keyboard opens. A space where <kbd>Enter</kbd> belongs is a wrong key, and so is <kbd>Enter</kbd> inside a figure. Accuracy counts every key, <kbd>Enter</kbd> with the rest.
+A keyboard without a number pad works too: the digits of the top row and the main <kbd>Enter</kbd> type the same. On a phone the keyboard of figures opens, except on an iPhone or iPad, whose keyboard of figures has no Return key, so there the usual keyboard opens. <kbd>Space</kbd> moves to the next figure as <kbd>Enter</kbd> does. <kbd>Enter</kbd> or a space inside a figure is a wrong key. Accuracy counts every key, <kbd>Enter</kbd> with the rest.
 
 ### What keystrokes per hour means
 

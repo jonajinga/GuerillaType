@@ -318,10 +318,9 @@ export class TypingEngine {
                     be put right first.
        underscoreSpace  "_" is the key between words, and a space typed
                     there is a wrong key (the modifier, engine/modifiers.js).
-       enterBreaks  Enter is the key between lines (paragraphs), and a
-                    space typed there is a wrong key (Number pad,
-                    puzzles/numpad.js). An Enter anywhere else is a
-                    wrong key too. */
+       enterBreaks  Enter is the key between lines (paragraphs), and
+                    Space types it as well (Number pad, puzzles/numpad.js).
+                    An Enter anywhere else is a wrong key. */
     this.lockCorrect = !!opts.lockCorrectWords;
     this.ignoreLeadSpace = !!opts.ignoreLeadSpace;
     this.minBurstFlex = opts.minBurstMode === "flex";
@@ -723,12 +722,9 @@ export class TypingEngine {
       else if (ch === " ") ch = "_";
     }
     /* Enter for the break between lines: where the break belongs,
-       Enter ("\n") is that key and a typed space a wrong one. What is
-       logged is what it read as, so a replay paints the same. */
-    if (this.enterBreaks && this.targetArr[this.cursor] === " ") {
-      if (ch === "\n") ch = " ";
-      else if (ch === " ") ch = "\n";
-    }
+       Enter ("\n") types it, and so does Space (owner, December 19,
+       2026: a space there was a wrong key until then). */
+    if (this.enterBreaks && this.targetArr[this.cursor] === " " && ch === "\n") ch = " ";
     /* A space before a word's first letter, refused (ignoreLeadSpace). */
     if (ch === " " && this.ignoreLeadSpace && !this.strictSpace && !this.finished) {
       const exp = this.targetArr[this.cursor];

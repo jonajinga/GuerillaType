@@ -392,9 +392,12 @@ export class GhostTest {
       } },
       ...(this.cycle ? { emulateKey: createEmulator({ getLayoutId: () => this.cycle.layout, isEnabled: () => true }).translate } : {}),
       onTick: () => {
-        /* Zen has no end of its own; here the text does. */
+        /* Zen has no end of its own, and a timed test here has no more
+           words than the ones they typed: the text's end is the end of
+           the run (owner, December 19, 2026: a timed race against a past
+           run went on to the clock with the text all typed). */
         const e = this.engine;
-        if (e && e.mode === "zen" && e.running && e.cursor >= e.targetArr.length) e.finish();
+        if (e && (e.mode === "zen" || TIMED.has(e.mode)) && e.running && e.cursor >= e.targetArr.length) e.finish();
       },
       onFinish: (res) => this._onFinish(res),
       onRestart: () => this.start(),

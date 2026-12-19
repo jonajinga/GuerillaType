@@ -136,18 +136,30 @@ if (B) {
     const first = want.text[0];
     await p.keyboard.type(first, { delay: 20 });
     const e0 = await p.evaluate(() => window.__tt.errors);
+    /* Space types the break as Enter does (owner, December 19, 2026). */
     await p.keyboard.press("Space");
-    const e1 = await p.evaluate(() => ({ errors: window.__tt.errors, cursor: window.__tt.cursor }));
-    chk(e0 === 0 && e1.errors === 1, "a space where Enter belongs is a wrong key", JSON.stringify(e1));
+    const e1 = await p.evaluate(() => ({ errors: window.__tt.errors, cursor: window.__tt.cursor, ok: window.__tt.typed[Array.from(window.__tt.target).indexOf(" ")] }));
+    chk(e0 === 0 && e1.errors === 0 && e1.cursor === Array.from(first).length + 1 && e1.ok && e1.ok.correct, "Space types the break, and the cursor moves to the next figure", JSON.stringify(e1));
     await p.keyboard.press("Backspace").catch(() => {});
     const c0 = await p.evaluate(() => window.__tt.cursor);
     if (c0 > Array.from(first).length) await p.keyboard.press("Backspace");
     await p.keyboard.press("Enter");
     const e2 = await p.evaluate(() => ({ errors: window.__tt.errors, cursor: window.__tt.cursor, ok: window.__tt.typed[Array.from(window.__tt.target).indexOf(" ")] }));
-    chk(e2.cursor === Array.from(first).length + 1 && e2.errors === 1 && e2.ok && e2.ok.correct, "Enter types the break, and the cursor moves to the next figure", JSON.stringify(e2));
+    chk(e2.cursor === Array.from(first).length + 1 && e2.errors === 0 && e2.ok && e2.ok.correct, "Enter types the break too", JSON.stringify(e2));
     await p.keyboard.press("Enter");
     const e3 = await p.evaluate(() => window.__tt.errors);
-    chk(e3 === 2, "Enter inside a figure is a wrong key too", String(e3));
+    chk(e3 === 1, "Enter inside a figure is a wrong key", String(e3));
+    await p.keyboard.press("Backspace").catch(() => {});
+    await p.keyboard.press("Space");
+    const e4 = await p.evaluate(() => window.__tt.errors);
+    chk(e4 === 2, "and so is a space inside a figure", String(e4));
+    /* The columns sit close: each as wide as the round's longest figure. */
+    const gap = await p.evaluate(() => {
+      const t = document.getElementById("tt-text");
+      const longest = Math.max(...window.__tt.target.split(" ").map((f) => f.length));
+      return { w: t.style.getPropertyValue("--pad-w"), longest };
+    });
+    chk(gap.w === `${gap.longest}ch`, "each column is as wide as the round's longest figure", JSON.stringify(gap));
     await ctx.close();
   }
 

@@ -4150,6 +4150,13 @@ function startEngine(target) {
     for (const k of ["time", "wpm", "acc"]) setBar(k, 0);
   }
   engine.start(target, { before: spotBefore() });
+  /* Number pad: each column as wide as the round's longest figure, so
+     a round of short figures sits close (owner, December 19, 2026). */
+  if (state.mode === "numpad") {
+    let longest = 1, run = 0;
+    for (const c of engine.targetArr) { run = c === " " ? 0 : run + 1; if (run > longest) longest = run; }
+    textEl.style.setProperty("--pad-w", `${longest}ch`);
+  } else textEl.style.removeProperty("--pad-w");
   /* A quote with a board of its own: a ticket is asked for now, before
      the run begins, so the run can post (release 246, lb/quote-board.js). */
   if (!ranked && resultQuoteId() && document.querySelector('meta[name="gt-api"]')) {
