@@ -332,8 +332,8 @@ console.log("\n## H. Lists held back stay off the site, and the people who used 
    visitor sees the four groups on one screen), and the group of the
    profile's own list open when that list is not a new profile's. A row
    holds the list's name, size and Practice, with no line under it; what
-   each list is sits in the i box, a line for each list led by its name,
-   and the search still finds a list by those words (data-more). With a
+   each list is sits in that list's own i box (release 571), and the
+   search still finds a list by those words (data-more). With a
    served build (BASE_URL), the browser half: the default list opens
    nothing, the group of another list opens, Tab and Enter open a group, and a search
    opens every group it finds and clearing it puts them back. */
@@ -355,11 +355,24 @@ console.log("\nThe page of every list, folded");
     chk(open.length === 0, "as built, every group is closed", open.join());
     chk(!/wordlist-row__summary/.test(html) && (html.match(/\sdata-more=/g) || []).length >= ML.rows.filter((r) => r.line).length,
       "no row has a line under its name; the search still reads each summary");
+    /* Release 571 (the owner, December 19, 2026: "do what is best"):
+       each list's line moved to that list's own i box, and this one is a
+       few plain sentences that point there. */
     const sheet = (html.match(/<dialog\b[^>]*\bid=(?:"|)?wordlists-about[\s\S]*?<\/dialog>/) || [""])[0];
-    const items = [...sheet.matchAll(/<dt>([^<]*)/g)].map((m) => m[1].trim());
-    const named = ML.groups.flatMap((g) => g.rows.filter((r) => r.line).map((r) => r.name));
-    const dec = (t) => t.replace(/&amp;/g, "&").replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, "\"");
-    chk(items.length === named.length && items.every((t, i) => dec(t).replace(/[’]/g, "'") === named[i].replace(/[’]/g, "'")), `the i box holds a line for each of the ${named.length} lists, led by its name, in the page's order`, `${items.length} lines`);
+    const sheetText = sheet.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    chk(!!sheet && !/<dt>/.test(sheet) && /its own i says what it holds/.test(sheetText) && sheetText.split(" ").length < 120, "the i box is a few plain sentences, with no line for each list, and says each list's own i says what it holds", `${sheetText.split(" ").length} words`);
+    const withLine = ML.groups.flatMap((g) => g.rows.filter((r) => r.line && r.href));
+    const missing = withLine.filter((r) => {
+      const file = "_site" + r.href + (r.href.endsWith("/") ? "" : "/") + "index.html";
+      if (!existsSync(file)) return false;
+      const own = readFileSync(file, "utf8");
+      const box = (own.match(/<dialog\b[^>]*\bid=(?:"|)?wordlist-about[\s\S]*?<\/dialog>/) || [""])[0];
+      /* Letters and digits only: the build curls quotes and escapes marks. */
+      const letters = (t) => t.replace(/[^\p{L}\p{N}]+/gu, "");
+      const shown = letters(box.replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, ""));
+      return !shown.includes(letters(r.line).slice(0, 30));
+    }).map((r) => r.name);
+    chk(withLine.length > 0 && missing.length === 0, `each of the ${withLine.length} lists' own i box opens with its line`, missing.slice(0, 5).join(" | "));
     /* The owner, November 30, 2026: the credits fold under one row,
        "Sources and credits", in the groups' pattern, whole, the
        Tatoeba CC BY credit with its deed among them. */

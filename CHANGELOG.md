@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+
+## Release 571: Each word list says what it holds (2026-12-19)
+
+- The owner's answer of December 19, 2026 ("do what is best") to the question release 567 left: the i on /wordlists/ held a line for each of 108 lists, about 2,350 words, by the design of release 225. Each list's line (its summary, lib/wordlist-registry.js) now opens that list's own i on /wordlists/<id>/, above Best for and the source, and the shared i is three sentences: what a word list is, how to choose one, and that each list's own i says what it holds. The search still reads every summary (data-more). check-word-lists moves with it: the shared i holds no line per list, and every list's own i opens with its line.
 ## Release 570: Brackets and relays from Camps (2026-12-19)
 
 - The three older failures found while building 565 and 566. guide-coverage: page:/race/ is claimed by Race now, setting:push-reminders by Notifications (which now names Race reminders, seven switches), and achievement-family:duels by Achievement families, whose table is built from the families. guide-questions: two questions each for Online now, Race now and The daily race; the past-runs question finds What a profile holds, which now says the site "remembers" the newest 1,000 runs, with an ask to match.
