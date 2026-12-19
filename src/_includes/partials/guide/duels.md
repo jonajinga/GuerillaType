@@ -24,7 +24,7 @@ Duels is also in the You menu, and on the Compete page. A duel a friend sent you
 
 ### Fix every mistake to finish
 
-Every duel and every race, live or recorded, ends only when every letter is right. At the end of the text, a mistake left behind holds you there until you go back with Backspace and put it right. Your accuracy still counts every wrong key. Everyone types under the same rules, so a duel or a race shows no Options.
+Every duel and every race, live or recorded, ends only when every letter is right. Typing stops at a mistake: the wrong letter is marked, and the keys after it do nothing until you fix it with Backspace. Your accuracy still counts every wrong key. Everyone types under the same rules, so a duel or a race shows no Options.
 
 ### Duel after a test
 

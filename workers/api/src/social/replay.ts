@@ -17,7 +17,9 @@ export const MAX_LOG_CHARS = 64 * 1024;
 /* What a run may not be: anything that is not a whole, honest run of
    the text. Low accuracy is allowed: it is a game between friends, and
    the result shows it. */
-const REFUSED = new Set(["board", "empty", "too_long", "bad_log", "skip", "paused", "stopped", "short", "overrun", "speed", "cursor"]);
+/* "held" (release 563): a key past a mistake left in, which the engine
+   refuses in a race or a duel. */
+const REFUSED = new Set(["board", "empty", "too_long", "bad_log", "skip", "paused", "stopped", "short", "overrun", "speed", "cursor", "held"]);
 
 /* The log `log` on `board` with `seed` -> { wpm, acc, ms, correctChars, entries }:
    the speed and accuracy to two places, the time in whole milliseconds,

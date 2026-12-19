@@ -20,6 +20,18 @@
 <script>{% minscript %}
 (function(){try{if(localStorage.getItem("tt:bg"))document.documentElement.setAttribute("data-bg-sound","");}catch(e){}})();
 {% endminscript %}</script>
+{#- A live race's address (/practice/?live=<code>, the rule practice-boot.js
+    uses for liveParam): <html> is marked is-live-boot before the first
+    paint, so the ordinary test is never drawn and then swapped for the
+    race (the owner, December 19, 2026: "it shows a standard test then
+    flashes to the race screen"). pages/live-run.js takes the mark off once
+    its own panel or race is on the screen, and the page shows itself
+    after a few seconds whatever happens. #}
+{% if site.accounts.enabled -%}
+<script>{% minscript %}
+(function(){try{var q=new URLSearchParams(location.search);if(!q.get("live"))return;var o=["duel","grouprace","bracket","relay","open","dailyduel"];for(var i=0;i<o.length;i++)if(q.get(o[i]))return;var h=document.documentElement;h.classList.add("is-live-boot");setTimeout(function(){h.classList.remove("is-live-boot");},6000);}catch(e){}})();
+{% endminscript %}</script>
+{%- endif %}
 {#- A test link (release 45; engine/shared-test.js has the rules, and
     reads a link the same way): ?shared=1 on a timed, word, letters or quote test
     marks <html> data-test-link="test", so the line above the text

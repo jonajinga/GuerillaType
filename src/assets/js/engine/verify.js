@@ -244,6 +244,9 @@ export function verifyRun({ target, log, board, fix = false } = {}) {
   /* A time board's run ends on its bell, as the engine ends it: keys
      after it are not counted and the time is the duration. */
   const a = analyseRun(entries, text, { prefs, ms: timed ? durationMs : 0, deadline: timed ? durationMs : 0 });
+  /* Typing stops at a mistake in a race or a duel (the owner, December 19,
+     2026): a key logged past one was not typed on the site. */
+  if (fix && a.heldBroken) flags.push("held");
 
   if (timed) {
     if (a.lastKeyAt > durationMs + L.overtimeMs) flags.push("overtime");

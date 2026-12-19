@@ -214,6 +214,19 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   panel.hidden = true;
   panel.setAttribute("aria-labelledby", `${P}-title`);
   stage.parentNode.insertBefore(panel, stage);
+  /* The page was kept from painting the ordinary test (is-live-boot,
+     partials/practice/early-data.njk): it shows itself once the race's own
+     panel or the race's text is drawn. */
+  {
+    const root = document.documentElement;
+    const ready = () => !panel.hidden || stage.dataset.liveStart || document.getElementById(`${P}-bar`)?.hidden === false;
+    const reveal = () => {
+      if (!root.classList.contains("is-live-boot")) return;
+      if (ready()) { requestAnimationFrame(() => root.classList.remove("is-live-boot")); return; }
+      requestAnimationFrame(reveal);
+    };
+    reveal();
+  }
 
   const sayEl = el("p", "visually-hidden");
   sayEl.id = `${P}-say`;

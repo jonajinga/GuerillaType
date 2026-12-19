@@ -184,6 +184,8 @@ export function analyseRun(keylog, target, opts = {}) {
   let correctKeys = 0;
   /* fixToFinish: is every letter right as it stands? Asked only at the
      end of the text. */
+  /* fixToFinish: a key was typed past a mistake left in (see the walk). */
+  let heldBroken = false;
   const allOk = () => { for (let i = 0; i < arr.length; i++) { const x = typed[i]; if (!x || !x.ok) return false; } return true; };
   /* Cleared with no key pressed (skip punctuation): speed counts them,
      accuracy does not (typing-engine.js autoCorrect). */
@@ -303,6 +305,12 @@ export function analyseRun(keylog, target, opts = {}) {
     }
 
     const ch = String(op);
+    /* Fix to finish: a key after a mistake left in is one the engine
+       refuses (typing-engine.js _heldAtError), so a log that holds one
+       was not typed there. */
+    if (f.fixToFinish && !heldBroken) {
+      for (let j = Math.min(cursor, arr.length) - 1; j >= 0; j--) { const x = typed[j]; if (x && !x.ok) { heldBroken = true; break; } }
+    }
     totalKeys++;
     if (wordFirstT == null && cursor === wordStartPos) wordFirstT = t;
     if (lastSlip) { lastSlip.next = ch; lastSlip = null; }
@@ -446,6 +454,8 @@ export function analyseRun(keylog, target, opts = {}) {
     cursor,
     /* The run reached its end (fixToFinish: with every letter right). */
     done: doneAt >= 0,
+    /* fixToFinish: a key past a mistake left in, which the engine refuses. */
+    heldBroken,
     correctKeys,
     /* The characters of whole right words, and their spaces, at the end:
        what speed counts (release 561). `charsNet` counts every right

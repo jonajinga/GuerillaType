@@ -809,3 +809,8 @@ body.is-live-room #tt-options,body.is-live-room #tt-options-panel,body.is-live-r
    28 px a pole needs, and drawn before its size is known the pole flashed
    over the text (the owner, December 17, 2026). */
 .tt-pace-caret__who .disc__pole,.live-watch__cursor .disc__pole{display:none}
+/* A live race's address before its script has drawn the race (is-live-boot,
+   set in the head by partials/practice/early-data.njk): the ordinary test
+   is not painted, only the race's own panel (the owner, December 19, 2026). */
+html.is-live-boot .practice-page{visibility:hidden}
+html.is-live-boot .live-panel{visibility:visible}

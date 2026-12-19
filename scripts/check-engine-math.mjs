@@ -91,6 +91,23 @@ function drive(target, steps, opts = {}, gap = 200) {
 }
 const keys = (s) => Array.from(s);
 
+console.log("\n## 0. A race or a duel stops at a mistake (release 563)");
+{
+  /* "the cat" with fixToFinish: "thx" then "e cat" refused, Backspace, then "e cat". */
+  const held = drive("the cat", [...keys("thx"), ...keys(" cat"), "BS", ...keys("e cat")], { fixToFinish: true });
+  const logged = held.eng.keylog.map((e) => e[0]).filter((k) => k.length === 1 && k >= " ").join("");
+  chk(logged === "thxe cat", "a key after a wrong letter is refused, not logged, until Backspace fixes it", JSON.stringify(logged));
+  chk(held.result && held.result.correctChars === 7 && held.eng._allClean(), "fixed, the run finishes clean with every word counted", JSON.stringify(held.result && held.result.correctChars));
+  /* An ordinary test types on past the mistake, as before. */
+  const free = drive("the cat", [...keys("thx"), ...keys(" cat")]);
+  const freeLog = free.eng.keylog.map((e) => e[0]).filter((k) => k.length === 1 && k >= " ").join("");
+  chk(freeLog === "thx cat", "an ordinary test still types past a mistake", JSON.stringify(freeLog));
+  /* The account service's replay agrees: the race's log is accepted, a log typed past the mistake is refused. */
+  const ok = analyseRun(held.result.keylog, "the cat", { prefs: { fixToFinish: true }, ms: held.result.ms });
+  const past = analyseRun(free.eng.keylog, "the cat", { prefs: { fixToFinish: true }, ms: 2000 });
+  chk(!ok.heldBroken && past.heldBroken, "analyseRun marks a log typed past a mistake, and not the race's own", JSON.stringify([ok.heldBroken, past.heldBroken]));
+}
+
 console.log("\n## 1. Speed counts the text as it stands at the end");
 {
   /* "the", Ctrl+Backspace, "the cat", 200 ms a key: 7 characters stand. */

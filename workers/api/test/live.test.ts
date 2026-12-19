@@ -329,14 +329,22 @@ describe("fix to finish (December 16, 2026)", () => {
     const left: [string, number][] = chars.map((ch, k) => [k === at ? (ch === "x" ? "z" : "x") : ch, k ? gap(k) : 0]);
     expect(verifyRun({ target: text, log: left, board }).flags).not.toContain("short");
     expect(verifyRun({ target: text, log: left, board, fix: true }).flags).toContain("short");
-    /* Back to the mistake, and the rest typed again: done, not overrun. */
+    /* Typing past the mistake and going back after is a log the site never
+       writes (release 563: typing stops at a mistake), so it is refused. */
     const back = chars.length - at;
-    const fixed: [string, number][] = [...left, ...Array.from({ length: back }, (_, k) => [MARK_BACKSPACE, 60 + ((k * 29) % 90)] as [string, number]), ...chars.slice(at).map((ch, k) => [ch, gap(k + 5)] as [string, number])];
+    const past: [string, number][] = [...left, ...Array.from({ length: back }, (_, k) => [MARK_BACKSPACE, 60 + ((k * 29) % 90)] as [string, number]), ...chars.slice(at).map((ch, k) => [ch, gap(k + 5)] as [string, number])];
+    expect(verifyRun({ target: text, log: past, board, fix: true }).flags).toContain("held");
+    expect(verifyRun({ target: text, log: past, board }).flags).not.toContain("held");
+    /* The mistake fixed at once with Backspace, then on to the end: done,
+       not overrun, nothing held. */
+    const fixed: [string, number][] = [...left.slice(0, at + 1), [MARK_BACKSPACE, 80], ...chars.slice(at).map((ch, k) => [ch, gap(k + 5)] as [string, number])];
     const v = verifyRun({ target: text, log: fixed, board, fix: true });
-    expect(v.flags.filter((f: string) => ["short", "overrun"].includes(f))).toEqual([]);
-    /* The service's check refuses the run with a mistake left in it. */
+    expect(v.flags.filter((f: string) => ["short", "overrun", "held"].includes(f))).toEqual([]);
+    /* The service's check refuses the run with a mistake left in it, and
+       the one typed past a mistake. */
     const { checkedRun } = await import("../src/social/replay.js");
-    expect(() => checkedRun(board, 4, pack(left), () => new Error("gone") as any)).toThrow(/typed to the end/);
+    expect(() => checkedRun(board, 4, pack(left), () => new Error("gone") as any)).toThrow();
+    expect(() => checkedRun(board, 4, pack(past), () => new Error("gone") as any)).toThrow(/could not be counted/);
     expect(checkedRun(board, 4, pack(fixed), () => new Error("gone") as any).wpm).toBeGreaterThan(0);
   });
 });

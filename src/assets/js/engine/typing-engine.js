@@ -764,6 +764,22 @@ export class TypingEngine {
       this.host.dataset.refused = "true";
       return;
     }
+    /* Fix to finish (a race or a duel, lb/boards.js RACE_ENGINE): typing
+       stops at a mistake (the owner, December 19, 2026). The wrong letter
+       is placed and marked as ever; every key after it but Backspace is
+       refused, as a refused space is above: not logged, not counted, not
+       an error. So the log never holds a letter past a mistake left in,
+       and the account service's replay (engine/verify.js) holds it to
+       that. */
+    if (this.fixToFinish && this._heldAtError()) {
+      this.host.dataset.refused = "true";
+      const now = Date.now();
+      if (this.capturing && (!this._holdToldAt || now - this._holdToldAt > 4000)) {
+        this._holdToldAt = now;
+        toast("Fix the mistake first. Press Backspace to go back to it.");
+      }
+      return;
+    }
     if (this.host.dataset.refused) delete this.host.dataset.refused;
     /* Two hyphens for a dash (plans/copy.md, Typography). A dash is one
        character typed with one hyphen; many people type "--", and the
@@ -1130,6 +1146,14 @@ export class TypingEngine {
         ? "Fix every mistake to finish. Press Backspace to go back to it."
         : "The last word has a mistake. Press Space to finish as it is, or Backspace to fix it: Quick end is off.");
     }
+  }
+  /* Does a wrong letter stand before the cursor? (fixToFinish) */
+  _heldAtError() {
+    for (let i = Math.min(this.cursor, this.targetArr.length) - 1; i >= 0; i--) {
+      const t = this.typed[i];
+      if (t && !t.correct) return true;
+    }
+    return false;
   }
   /* Is every letter of the text right? (fixToFinish) */
   _allClean() {
