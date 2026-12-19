@@ -30,6 +30,9 @@ eleventyComputed:
     in the guide at Word lists, which tells of every list. -#}
 {% infoSheet "wordlist-about", "About " + list.name, "word-lists" %}
   <div class="wordlist-detail__about">
+  {%- if list.summary %}
+  <p class="wordlist-detail__summary">{{ list.summary }}</p>
+  {%- endif %}
   <p><span class="wordlist-detail__term">Best for:</span> {{ list.bestFor }}</p>
   {# Attribution the licence asks for, on the page itself (in the
      About dialog, which is in the HTML of the page): the authors
