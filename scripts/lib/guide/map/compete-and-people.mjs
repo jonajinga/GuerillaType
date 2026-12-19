@@ -61,7 +61,7 @@ export default {
       {
         slug: "your-public-page", title: "Your public page", accounts: true,
         summary: "The page anyone can open at your codename: how to turn it on or off, what it always shows, and its keyboard, rating and honors.",
-        asks: ["public profile", "show my stats to others", "turn off my public page", "share my profile", "view my page", "my profile address"],
+        asks: ["public profile", "show my stats to others", "turn off my public page", "nobody can open my page", "share my profile", "view my page", "my profile address"],
         covers: ["page:/you/page/", "setting:privacy-honors"],
         also: ["what-others-can-see", "your-codename", "rating", "season-honors", "privacy"],
         open: [{ label: "Open Your public page", href: "/you/page/" }],
@@ -77,7 +77,7 @@ export default {
         slug: "notifications", title: "Notifications", accounts: true,
         summary: "How to get a notification on a device when something reaches your inbox, what each switch chooses, and quiet hours.",
         asks: ["phone tell me when a friend sends a duel", "turn on notifications", "stop notifications", "push notifications", "quiet hours", "notifications on iphone", "too many notifications"],
-        covers: ["setting:push-on", "setting:push-duels", "setting:push-replies", "setting:push-asks", "setting:push-social", "setting:push-board", "setting:push-boards", "setting:push-quiet", "setting:push-quiet-from", "setting:push-quiet-to"],
+        covers: ["setting:push-on", "setting:push-duels", "setting:push-replies", "setting:push-asks", "setting:push-social", "setting:push-board", "setting:push-boards", "setting:push-reminders", "setting:push-quiet", "setting:push-quiet-from", "setting:push-quiet-to"],
         also: ["the-inbox", "duels", "friends", "settings"],
         open: [{ label: "Open the inbox", href: "/you/inbox/" }, { label: "Open Settings, Account", href: "/settings/account/" }],
       },
@@ -242,7 +242,8 @@ export default {
       {
         slug: "race-now", title: "Race now", accounts: true,
         summary: "How Race now finds people near your speed, what a recording is, the finish, and whose runs can be recordings.",
-        asks: ["race now", "race someone at my speed", "quick race", "what is a recording", "race against recordings", "nobody to race"],
+        asks: ["race now", "race someone at my speed", "quick race", "what is a recording", "race against recordings", "nobody to race", "the race page"],
+        covers: ["page:/race/"],
         also: ["online-now", "live-duels", "live-group-races"],
         open: [{ label: "Open Race", href: "/race/" }],
       },

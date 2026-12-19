@@ -15,11 +15,11 @@
    that has accounts ("on"). `screens` has calm's tolerance of 0.1;
    codenames are generated, so a row that wraps on one run and not on
    another is allowed one control and one tenth of a screen in `first`
-   and `screens`. */
+   and `screens`. Each size is measured at rest, as check-calm does. */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { measureInPage, CARD_RULES } from "./measure.mjs";
+import { measureAtRest, CARD_RULES } from "./measure.mjs";
 import { CONTENT, BAR } from "./pages.mjs";
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), "service-ceilings");
@@ -37,7 +37,11 @@ export async function holdServiceCeiling(page, slug, chk, { url = "" } = {}) {
   for (const [tag, w, h] of SIZES) {
     await page.setViewportSize({ width: w, height: h });
     await page.waitForTimeout(400);
-    const m = await page.evaluate(measureInPage, { content: CONTENT, cardRules: CARD_RULES, bar: BAR, keep: 4 });
+    /* At rest, as check-calm measures: read until two readings agree, so a
+       picture still being drawn (its letter shows until then, and counts
+       as a word) is not measured half done (release 570; the replay's
+       count moved by one between runs). */
+    const m = await measureAtRest(page, { content: CONTENT, cardRules: CARD_RULES, bar: BAR, keep: 4 });
     if (m.error) { chk(false, `${slug} at ${tag}: the calm measure ran`, m.error); continue; }
     got[tag] = { m, v: Object.fromEntries(KEYS.map((k) => [k, Number(m[k]) || 0])) };
   }

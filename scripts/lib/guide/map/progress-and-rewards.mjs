@@ -195,7 +195,7 @@ export default {
       { slug: "achievement-families", title: "Achievement families",
         summary: "The families the achievements are sorted into, how many each holds, and how a family is shown.",
         asks: ["achievement groups", "speed achievements", "which achievements are there", "special achievements", "how many achievements"],
-        covers: ["achievement-family:speed", "achievement-family:accuracy", "achievement-family:endurance", "achievement-family:streaks", "achievement-family:volume", "achievement-family:lessons", "achievement-family:challenges", "achievement-family:library", "achievement-family:games", "achievement-family:exploration", "achievement-family:special"],
+        covers: ["achievement-family:speed", "achievement-family:accuracy", "achievement-family:endurance", "achievement-family:streaks", "achievement-family:volume", "achievement-family:lessons", "achievement-family:challenges", "achievement-family:library", "achievement-family:games", "achievement-family:exploration", "achievement-family:special", "achievement-family:duels"],
         also: ["achievements", "ribbons-and-medals"],
         open: [{ label: "Open Achievements", href: "/stats/#achievements" }] },
       { slug: "ribbons-and-medals", title: "Ribbons and medals",

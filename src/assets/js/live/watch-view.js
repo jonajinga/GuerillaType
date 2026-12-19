@@ -76,6 +76,9 @@ export function createWatchRace({ id, speed, racers, say, goAt }) {
   root.setAttribute("aria-label", "The race");
   const textEl = el("p", "live-watch__text");
   textEl.id = `${id}-text`;
+  /* The race's text is content, as the text to type is (plans/quiet.md,
+     section 5): calm leaves its words out of the interface's count. */
+  textEl.dataset.calmContent = "";
   const count = el("span", "live-watch__count");
   count.id = `${id}-count`;
   count.setAttribute("aria-hidden", "true");

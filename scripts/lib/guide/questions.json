@@ -592,5 +592,11 @@
   { "q": "How do I say good game to the person I raced?", "article": "say-in-a-race" },
   { "q": "How do I mute someone who sends phrases in a live race?", "article": "say-in-a-race" },
   { "q": "Where can I read what changed on the site lately?", "article": "whats-new" },
-  { "q": "Can I follow new releases in a feed reader?", "article": "whats-new" }
+  { "q": "Can I follow new releases in a feed reader?", "article": "whats-new" },
+  {"q": "Who is online now that I could race, and where is the list?", "article": "online-now"},
+  {"q": "How do I let only my friends ask me to race?", "article": "online-now"},
+  {"q": "How do I get a quick race against people about as fast as me?", "article": "race-now"},
+  {"q": "What is a recording in a race, played back from a leaderboard run?", "article": "race-now"},
+  {"q": "At what time does the daily race begin each day?", "article": "the-daily-race"},
+  {"q": "How do I stop being reminded about the daily race?", "article": "the-daily-race"}
 ]

@@ -233,6 +233,16 @@ const EXEMPT = {
   "/": "the home page: the logo on every page links it",
   "/404.html": "shown for a missing page, never linked",
   "/contact-thanks/": "shown after the contact form is sent",
+  /* A repair page that clears the site's files from this browser, opened
+     from the guide's article The site will not load; a row in a menu
+     would invite people to wipe the offline copy for nothing (release
+     570). */
+  "/sw-reset/": "a repair page, linked from the guide's The site will not load",
+  /* Friends' second page (Following, Followers, Blocked and invite
+     links): signed in, it is two presses, the picture's menu's Friends
+     and then People; this gate reads the menus signed out, where Friends
+     is not shown, since it needs an account (release 570). */
+  "/you/friends/people/": "two presses signed in (Friends, then People); the menus read here are a signed-out visitor's",
 };
 /* Taken off the public site (owner decision, 2026-10-08), and the blog
    with its feed (owner decision, 31 October 2026). The changelog came

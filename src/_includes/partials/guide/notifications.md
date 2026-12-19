@@ -4,7 +4,7 @@ Signed in, the site can tell this device when something arrives in your inbox, e
 
 ### Choose what notifies you
 
-Under Tell me about, six switches choose what notifies you. Every one starts on: [Duels and races](/settings/account/#push-duels), [Replies to my messages](/settings/account/#push-replies), [Asks and friend requests](/settings/account/#push-asks), [Reactions and runs](/settings/account/#push-social), [Board news](/settings/account/#push-board) and [Starred leaderboards](/settings/account/#push-boards). Turn off any you do not want. Starred leaderboards notifies only while Starred boards reset is on in your inbox.
+Under Tell me about, seven switches choose what notifies you. Every one starts on: [Duels and races](/settings/account/#push-duels), [Replies to my messages](/settings/account/#push-replies), [Asks and friend requests](/settings/account/#push-asks), [Reactions and runs](/settings/account/#push-social), [Board news](/settings/account/#push-board), [Starred leaderboards](/settings/account/#push-boards) and [Race reminders](/settings/account/#push-reminders), which tells you when [the daily race](/guide/the-daily-race/) is about to start. Turn off any you do not want. Starred leaderboards notifies only while Starred boards reset is on in your inbox.
 
 ### What a notification says
 
