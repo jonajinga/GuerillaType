@@ -299,6 +299,8 @@ if (B && built && API) {
     await p.click("#reading-start");
     await p.waitForFunction(() => !document.getElementById("reading-set").open, null, { timeout: 10000 }).catch(() => {});
     chk(posted && posted.book === BOOK && posted.chapters === CHAPTERS && posted.starts === addWeeks(monday, 1), "Start reading sends the book, its chapters and the Monday", JSON.stringify(posted));
+    /* The page draws the book again once the service answers: a moment later. */
+    await p.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Stop reading"), null, { timeout: 8000 }).catch(() => {});
     s = await section(p);
     chk(s && s.buttons.includes("Stop reading") && s.note.startsWith(`Chapter 1 opens ${dayText(addWeeks(monday, 1))}.`), "the page shows the book, waiting for its first Monday, with Stop reading", JSON.stringify(s));
     await ctx.close();

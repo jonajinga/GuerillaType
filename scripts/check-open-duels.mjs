@@ -180,7 +180,7 @@ console.log("\n## C. The site's source");
   chk(/A preview of the link, where you post it, shows your codename and your speed, and nothing else/.test(priv), "and what a preview of the link shows");
   chk(/press Rematch/.test(priv) && /A best of three is up to three such duels/.test(priv) && /Block deletes it with the duels/.test(priv) && /A duel and a best of three are kept\./.test(priv),
     "and what a rematch and a best of three keep, and for how long");
-  chk(/Best of three plays up to three, and Rematch on a result asks for another/.test(people), "People's help says so");
+  chk(/Best of three plays up to three rounds, and Rematch asks for another/.test(people), "People's help says so");
 }
 
 console.log("\n## G. Duel on the results card (the source)");

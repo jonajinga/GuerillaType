@@ -974,6 +974,8 @@ async function browserHalf() {
     await pG.click("label:has(#tt-lr-mute-0)");
     chk(await pG.evaluate(() => document.getElementById("tt-lr-mute-0").checked) === true, "and is turned off again");
     await pG.keyboard.press("Escape");
+    /* The dialog's close event, which returns focus, comes a task later. */
+    await pG.waitForFunction(() => !document.getElementById("tt-lr-racer") && document.activeElement && document.activeElement.id === "tt-lr-more-0", null, { timeout: 2000 }).catch(() => {});
     chk(await pG.evaluate(() => !document.getElementById("tt-lr-racer") && document.activeElement && document.activeElement.id === "tt-lr-more-0"), "the sheet closes on Escape and focus goes back to the row");
     await pB.waitForFunction(() => !document.getElementById("tt-lr-phrase").hasAttribute("aria-disabled"), null, { timeout: 8000 });
     await pB.click("#tt-lr-phrase");
