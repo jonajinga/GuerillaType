@@ -24,6 +24,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Practice: the letters, recipes, riddles, myths, proverbs, dialogue, the 911 dispatcher and the coach, and the guide openings of Your texts, Your word lists and Every mode. Each collection keeps its credits whole; only the words above them change. The dispatcher keeps the two standards by name and "no qualification for it", which its gate pins; check-coach moves with the coach's sheet.
 - Library: the 1911 encyclopedia, the dictionary and Today. The encyclopedia keeps its disclaimer, which its gate pins. The word lists' sheet keeps its line for each list, by the owner's design of release 225.
 - Learn: the lessons' Training part, the drills and the workbench.
+- You: the inbox (its kinds of notice folded into one list), Your items, the Shop, the rival, friends, following, Discover, your page, Trades, pins, your room, families, classes, missions, the progress link and Account, and the Stats openings that pointed at other articles. Pinned sentences stay where a gate holds a disclosure: what your page publishes, the inbox's limit of 20 a day, and that rivals cannot write to each other. check-pinned moves with the Recent line.
+- Settings: the guide openings each group's i box is built from. About Typing test no longer says the assist rule twice: the assists opening now says "Any assist makes a test Assisted.", so the build leaves out the group's note, which says the same.
 
 ## Release 566: A shorter Duels page (2026-12-19)
 
