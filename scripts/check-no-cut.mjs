@@ -14,9 +14,12 @@
         automatic hyphens are by design.)
      D. No word of a card's title, a word-list cell, a drill row or the
         typing bar's mode summary sits on two lines.
-     F. No visible text straddles the edge of the screen, or of a box that
-        scrolls or clips sideways: half in view and half out is cut, as
-        the leaderboards' Your boards were at 390 px (release 568).
+     F. No control's words (a button, a chip, a tab, a choice in a
+        segmented control) straddle the edge of the screen, or of a box that
+        scrolls or clips sideways: half in view and half out is cut, as the
+        leaderboards' Your boards were at 390 px (release 568). A shelf's
+        cards and a ticker's words peek in at the edge by design, so a card
+        that is not a control is left out.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-no-cut.mjs
           (npm run no-cut; needs _site served, an OG_SKIP=1 build is fine) */
@@ -88,10 +91,10 @@ const measure = () => {
     }
   }
 
-  /* F. Text half in view: its box crosses the screen's edge, or the edge
-     of an ancestor that scrolls or clips sideways. */
-  for (const el of document.body.querySelectorAll("*")) {
-    if (!own(el) || inBook(el) || !seen(el)) continue;
+  /* F. A control's words half in view: its box crosses the screen's edge,
+     or the edge of an ancestor that scrolls or clips sideways. */
+  for (const el of document.body.querySelectorAll("button, a.btn, [role=tab], .seg__opt, .chip")) {
+    if (!el.textContent.trim() || inBook(el) || !seen(el)) continue;
     const r = el.getBoundingClientRect();
     const straddles = (lo, hi) => (r.left < lo - 1 && r.right > lo + 1) || (r.left < hi - 1 && r.right > hi + 1);
     if (straddles(0, innerWidth)) { out.push(`"${el.textContent.trim().slice(0, 40)}" runs past the screen's edge (${name(el)})`); continue; }
@@ -175,6 +178,19 @@ const pages = PAGES.slice();
 if (shelf) pages.push(shelf);
 const drill = await firstLink("/drills/", "/drills/");
 if (drill && drill !== "/drills/") pages.push(drill);
+
+/* Rule F, tried on a row of chips that scrolls sideways with the second
+   chip half off the screen, as Your boards were at 390 px before release
+   568: the rule must find it, and must leave a whole chip alone. */
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 300 } });
+  const page = await ctx.newPage();
+  await page.setContent(`<body style="margin:0"><ul style="display:flex;gap:6px;overflow-x:auto;margin:0;padding:0;list-style:none"><li style="flex:none"><button class="btn" style="white-space:nowrap;width:220px">60 seconds · English</button></li><li style="flex:none"><button class="btn" style="white-space:nowrap;width:220px">Daily · English</button></li></ul></body>`);
+  const r = await page.evaluate(measure);
+  const cut = r.out.filter((m) => /runs past the (screen's edge|edge of)/.test(m));
+  if (!(cut.length >= 1 && cut.every((m) => m.includes("Daily")))) fail("rule F's own test", `a chip half off the screen was not found, or a whole one was: ${JSON.stringify(r.out)}`);
+  await ctx.close();
+}
 
 for (const [w, h] of WIDTHS) {
   for (const p of pages) {
