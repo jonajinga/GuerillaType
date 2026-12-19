@@ -43,7 +43,7 @@ permalink: "/today/"
 {%- import "partials/time.njk" as time -%}
 {%- import "partials/apple.njk" as apple -%}
 <div class="section-page today-page" id="today">
-  {{ apple.title("Today", { id: "today-title", back: "Library", backHref: "/menu/library/", lede: "The day's picks, shortest first: " + todaySet.sentence + ".", more: ["The same for everyone, and new each day at your own midnight. The daily text changes at midnight UTC.", "Each pick but the daily text comes from the Library, and the kind changes from day to day. A pick that belongs to the date comes first: a speech given on this day, or a text by an author born or died on it.", time.basisText(timeDefaultWpm)], info: { label: "About Today", guide: "todays-picks", tip: true } }) }}
+  {{ apple.title("Today", { id: "today-title", back: "Library", backHref: "/menu/library/", lede: "The day's picks, shortest first: " + todaySet.sentence + ".", more: ["The same for everyone, and new each day at your own midnight. The daily text changes at midnight UTC.", "A pick that belongs to the date comes first, such as a speech given on this day.", time.basisText(timeDefaultWpm)], info: { label: "About Today", guide: "todays-picks", tip: true } }) }}
   {#- The reader's date, "Saturday, December 12" (today.js); empty, with
       its room kept, until the script writes it. -#}
   <div class="today-page__head">
