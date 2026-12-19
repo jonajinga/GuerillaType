@@ -1,6 +1,6 @@
 <h2 id="letters-mode">Letter practice</h2>
 
-Letter practice teaches the keyboard a letter at a time. You start with six letters and type words made of those letters alone, and when the newest letter is fast enough and every unlocked letter accurate enough, the next letter unlocks.
+Letter practice teaches the keyboard a letter at a time. You start with six letters, and a new one unlocks once the newest is fast enough and every letter accurate enough.
 
 ### Where to find letter practice
 

@@ -1,6 +1,6 @@
 <h2 id="test-assists">Assists</h2>
 
-Assists make a test more forgiving. There are five: Forgive errors, Space skips words, Ignore capitalization, Skip punctuation, and Accents optional. Any one of them makes a test Assisted.
+Assists make a test more forgiving. There are five: Forgive errors, Space skips words, Ignore capitalization, Skip punctuation, and Accents optional. Any assist makes a test Assisted.
 
 ### What each assist does
 

@@ -1,6 +1,6 @@
 <h2 id="tags-pins-and-favorites">Tags, pins and favorites</h2>
 
-A tag says how a run went, a pin keeps something you start so you can start it again with one press, a preset keeps all your settings, and a favorite keeps a text you like, with its rating.
+A tag says how a run went, a pin keeps something you start so you can start it again with one press, a preset saves all your settings, and a favorite keeps a text you like, with its rating.
 
 ### Tags on a run
 

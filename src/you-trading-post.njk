@@ -176,11 +176,11 @@
 
   {%- set tradingHelp = [
     ["Trades", "Trade your gear with other people, item for item or item for GuerillaCoin. Coins are earned, never bought, and nothing here is ever sold for money."],
-    ["A listing", "One item of yours, what you want for it, and who sees it: everyone, or friends only. Others see the item, its grade, what you want, and your codename and rank. Up to " + tradingRules.cap + " open at once."],
-    ["Offers", "Take a listing as it is, or offer something else. The trader takes your offer, counters it once with an item or an amount of coins, or declines. There is no chat."],
-    ["The trade", "Both sides confirm, and the items change hands at once, all together, or not at all. Coins you receive arrive " + tradingRules.holdDays + " days later, and until then they cannot be spent or traded."],
+    ["A listing", "One item of yours, what you want for it, and whether everyone or only friends see it. Others see the item, what you want, and your codename and rank. Up to " + tradingRules.cap + " open at once."],
+    ["Offers", "Take a listing as it is, or offer something else. The trader accepts, counters once, or declines."],
+    ["The trade", "Both sides confirm, and the items change hands at once. Coins you receive arrive " + tradingRules.holdDays + " days later."],
     ["Grades", "Standard, Rare, Unique and Revolutionary, each with its mark."],
-    ["Counted by the service", "The first time you open Trades, the gear and coins your browser counted come with you, once. A new account gets up to " + tradingRules.importStart + " of those coins at first and " + tradingRules.importDay + " more each day until all have arrived. From then on the account service keeps what you own and checks every purchase, coin and trade."]
+    ["Counted by the service", "The first time you open Trades, your gear and coins move to your account, and from then on the account service keeps them. A new account gets up to " + tradingRules.importStart + " of those coins at first, and " + tradingRules.importDay + " more each day."]
   ] %}
   {{ you.help("trading-help", "How Trades works", tradingHelp, "trading-about", "trading-post") }}
 </div>

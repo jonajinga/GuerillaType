@@ -1,6 +1,6 @@
 <h2 id="reading-settings">Reading settings</h2>
 
-These settings change the reader, where a text from the library is read rather than typed, and how your highlights and notes look while you type. The reader itself is told in [Reading](/guide/reading/).
+These settings change the reader, where you read a text from the library, and how your highlights and notes look while you type.
 
 ### Reader text and layout
 

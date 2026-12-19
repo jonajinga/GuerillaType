@@ -243,7 +243,7 @@ chk(/lucide-static/.test(svg) && /lucide-pin"/.test(svg) && /<path d="M12 17v5" 
 const PINNED = [
   ["src/_includes/partials/guide/pinned-and-recent.md", "Recent stays on this device."],
   ["src/_includes/partials/guide/pinned-and-recent.md", "The lettered presets you saved in Settings before December 2026 are pins now: one opens its test and puts back the settings it saved."],
-  ["src/you-pinned.njk", "The last five things you started, after your pins. Recent stays on this device."],
+  ["src/you-pinned.njk", "The last five things you started. Recent stays on this device."],
   ["src/_includes/partials/practice/shell/test-bar.njk", "Pin a setup to start it again in one press. The tests you start show here too, under Recent."],
   ["src/privacy.md", "So do Recent, the last five things you started, and a pin of one of your own texts."],
   ["src/assets/js/pins-ui.js", "Unpin one under You, then Pinned, to pin this."],

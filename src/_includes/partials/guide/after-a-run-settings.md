@@ -1,6 +1,6 @@
 <h2 id="after-a-run-settings">After a run</h2>
 
-These settings change what happens when a run ends. They hold what the results card shows, whether the next run starts at once, the numbers and charts, and your daily goal. The card itself is told in [The results card](/guide/the-results-card/).
+These settings change what happens when a run ends: what the results card shows, whether the next run starts at once, and your daily goal.
 
 ### Whether a run is kept
 

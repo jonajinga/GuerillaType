@@ -1,6 +1,6 @@
 <h2 id="typing-test-settings">Typing test settings</h2>
 
-These settings decide what you type and how strict a test is. They cover the word list, the rule level, the assists, difficulty, mistakes, the restart keys and the modifiers. Each is told in full in its own article, so this one lists the rows in the order the page has them and says where to read more.
+These settings decide what you type and how strict a test is, from the word list and the rule level to mistakes and modifiers.
 
 ### The words and the rows that open a page
 
