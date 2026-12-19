@@ -178,7 +178,7 @@ export function createWatchRace({ id, speed, racers, say, goAt }) {
   function paintRows(ranked) {
     const now = performance.now();
     const rs = steady(ranked);
-    const sig = rs.map((r) => `${r.handle}:${r.place}:${r.wpm === null || r.wpm === undefined ? "-" : speedFigure(r.wpm, 0)}:${r.gone ? 1 : 0}:${r.fin !== null && r.fin !== undefined ? 1 : 0}:${r.final ? 1 : 0}`).join("|");
+    const sig = rs.map((r) => `${r.handle}:${r.place}:${r.wpm === null || r.wpm === undefined ? "-" : speedFigure(r.wpm)}:${r.gone ? 1 : 0}:${r.fin !== null && r.fin !== undefined ? 1 : 0}:${r.final ? 1 : 0}`).join("|");
     if (sig === lastSig) return;
     lastSig = sig;
     const ol = placeList(rs.map((r) => ({ ...r, acc: 0 })));
@@ -191,8 +191,10 @@ export function createWatchRace({ id, speed, racers, say, goAt }) {
       /* No speed yet: the cell is empty, and said as "no speed yet". */
       const none = r.wpm === null || r.wpm === undefined;
       const wEl = li.querySelector(".place-list__wpm");
-      /* While the race runs, a whole number; the finish keeps its decimals. */
-      if (wEl) wEl.textContent = none ? "" : r.final ? wEl.textContent : speedText(r.wpm, speedUnit(), 0);
+      /* Every speed follows Show decimals, the replay's as the finish's,
+         so the two always agree (release 565; the owner, December 19,
+         2026: two decimals in both). */
+      if (wEl) wEl.textContent = none ? "" : r.final ? wEl.textContent : speedText(r.wpm, speedUnit());
       li.setAttribute("aria-label", `${ordinal(r.place)}, ${r.handle}${r.rec ? ", recording" : ""}, ${fin ? "finished, " : ""}${none ? "no speed yet" : speed(r.wpm)}`);
       if (r.rec) (li.querySelector(".place-list__who") || li).append(recMarkNode());
       if (r.gone) {
@@ -300,6 +302,15 @@ export function createWatchRace({ id, speed, racers, say, goAt }) {
       const c = cursorFor(seat);
       c.node.dataset.wrong = wrong ? "1" : "";
       place(c.node, chars);
+      /* Pictures of cursors on one letter stand side by side, never on
+         top of each other (release 565). */
+      const at = new Map();
+      for (const x of cursors.values()) {
+        const k = x.node.style.transform;
+        const i = at.get(k) || 0;
+        x.node.style.setProperty("--dx", `${i * 18}px`);
+        at.set(k, i + 1);
+      }
     },
     showRows(rs) { paintRows(rs); },
     /* The race is over: the cursors stay where the text was left. */

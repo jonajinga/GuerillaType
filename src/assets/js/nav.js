@@ -615,6 +615,9 @@ if (bar) {
   const syncBody = () => {
     setHidden("running", body.hasAttribute("data-running"));
     setHidden("vkbd", body.classList.contains("has-vkbd"));
+    /* 4a. A replay is open: its controls stand in the bar's place on a
+           phone (release 565, live/replay-view.js). */
+    setHidden("replay", body.classList.contains("has-replay-dock"));
   };
   new MutationObserver(syncBody).observe(body, { attributes: true, attributeFilter: ["data-running", "class"] });
   syncBody();

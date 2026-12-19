@@ -1087,12 +1087,19 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     replayHost.replaceChildren();
     setReplayButtons(false);
     showPlaces();
+    if (box) box.classList.remove("is-replaying");
+    const rec = document.getElementById(`${P}-recorded`);
+    if (rec && !S.replayPageOn) rec.hidden = false;
     if (refocus) { const b = replayButtons()[0]; if (b) b.focus({ preventScroll: true }); }
   }
   /* Fetch the replay and play it where `replayHost` stands. The service
      writes the places a moment after the finish, so a first try that finds
      nothing yet is made again. */
   async function openReplay(round, tries = 0) {
+    /* On a finish the replay has the way back, Result, and its own
+       heading; where the room is gone it is the panel's, with the
+       recorded duel among its buttons (release 565). */
+    const closed = S.view === "closed";
     if (!S.api) S.api = await import("../net/live-api.js");
     if (rview) { rview.destroy(); rview = null; }
     setReplayButtons(true);
@@ -1118,6 +1125,9 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     S.replayRound = data.round;
     rview = createReplayView({
       id: `${P}-replay`, data, speed, say,
+      back: closed ? "" : "Result", title: !S.replayPageOn,
+      duelHref: closed ? `/d/${encodeURIComponent(S.code)}` : "",
+      link: `${location.origin}/d/${encodeURIComponent(S.code)}`,
       onRound: (r) => openReplay(r),
       onClose: () => closeReplay(true),
       onRace: (await signedIn()) && !S.guest ? (r, b, note) => racePastNow(S.code, r, b, note) : null,
@@ -1126,6 +1136,11 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     });
     replayHost.replaceChildren(rview.el);
     hidePlaces();
+    /* The replay stands in the finish's place while it is open, and the
+       recorded duel is one of its buttons (release 565). */
+    if (box && box.contains(replayHost)) box.classList.add("is-replaying");
+    const rec = document.getElementById(`${P}-recorded`);
+    if (closed && rec && !S.replayPageOn) rec.hidden = true;
     await rview.ready;
     rview.focus();
   }
@@ -1167,6 +1182,8 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     h.id = `${P}-title`;
     const acts = el("p", "ranked-panel__actions");
     acts.append(link(`${P}-recorded`, `/d/${encodeURIComponent(S.code)}`, "Open the duel"));
+    acts.hidden = true;
+    S.replayPageOn = true;
     panel.append(h, replayHost, acts);
     panel.hidden = false;
     stage.hidden = true;
@@ -1175,7 +1192,10 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     if (hintEl) hintEl.textContent = "";
     await openReplay(Number(new URLSearchParams(location.search).get("round")) || undefined);
     const err = replayHost.querySelector(`#${P}-replay-error`);
+    /* The recorded duel is The duel among the replay's buttons; without a
+       replay it stands here alone. */
     if (err) {
+      acts.hidden = false;
       h.textContent = "There is no replay";
       const p = replayHost.querySelector(`#${P}-replay-error`);
       p.textContent = "A replay is kept for a race that was open to watch or that you were in. The duel is still there, recorded.";

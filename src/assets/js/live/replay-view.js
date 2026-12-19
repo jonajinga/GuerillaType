@@ -62,16 +62,28 @@ const el = (tag, cls, text) => {
   return n;
 };
 
-export function createReplayView({ id, data, speed, say, onRound, onClose, onRace, onAgain }) {
+export function createReplayView({ id, data, speed, say, onRound, onClose, onRace, onAgain, back = "Result", title: titled = true, duelHref = "", link = "" }) {
   const root = el("section", "live-replay");
   root.id = id;
   root.setAttribute("aria-label", "Replay of the race");
   root.tabIndex = -1;
 
+  /* One heading (release 565; the duels and race board): on a finish, the
+     way back, Result, where every page puts it, then "The replay". On the
+     race's own link the page's heading is the one, and this draws none. */
   const head = el("div", "live-replay__head");
+  if (onClose && back) {
+    const closeBtn = el("button", "page-title__back live-replay__close");
+    closeBtn.type = "button";
+    closeBtn.id = `${id}-close`;
+    closeBtn.innerHTML = `${icon("chevron-left")}<span>${back}</span>`;
+    closeBtn.setAttribute("aria-label", `Back to the ${back.toLowerCase()}`);
+    closeBtn.addEventListener("click", () => { if (onClose) onClose(); });
+    head.append(closeBtn);
+  }
   const title = el("h3", "live-replay__title", data.rounds && data.rounds.length > 1 ? `Round ${data.round} of ${data.rounds.length}` : "The replay");
   title.id = `${id}-title`;
-  head.append(title);
+  if (titled || (data.rounds && data.rounds.length > 1)) head.append(title);
   if (data.rounds && data.rounds.length > 1) {
     const g = el("div", "live-replay__rounds");
     g.setAttribute("role", "group");
@@ -86,11 +98,6 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
     }
     head.append(g);
   }
-  const closeBtn = el("button", "btn btn--small live-replay__close", "Close the replay");
-  closeBtn.type = "button";
-  closeBtn.id = `${id}-close`;
-  closeBtn.addEventListener("click", () => { if (onClose) onClose(); });
-  head.append(closeBtn);
 
   const wv = createWatchRace({ id: `${id}-race`, speed, racers: () => [], say, goAt: () => 0 });
   wv.el.setAttribute("aria-label", "The race, replayed");
@@ -203,33 +210,73 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
   shareBtn.hidden = true;
   vacts.append(saveBtn, shareBtn);
   vbox.append(sizes, unnamedBox, vrow, prog, vstatus, vnote, clip, vacts);
-  /* Race this (release 546): the same text, with this race's racers as
-     recordings beside you. */
+  /* The actions (release 565): one primary, Race again with these people
+     for a racer of this round (else Race this), then quiet buttons of one
+     width: Race this, Share (the link, and the video that Make a video
+     made) and The duel (the recorded duel, on the race's own link). */
   const raceRow = el("div", "live-replay__race");
+  const quiet = el("div", "live-replay__quiet");
   const rnote = el("p", "live-replay__note");
   rnote.id = `${id}-race-note`;
   rnote.setAttribute("role", "status");
-  /* Race again with these people (release 547): a racer of this round,
-     when another racer was signed in. */
   const rows = Array.isArray(data.racers) ? data.racers : [];
+  let primary = null;
   if (onAgain && rows.some((r) => r.you) && rows.some((r) => !r.you && !r.guest)) {
-    const ab = el("button", "btn live-replay__race-this");
+    const ab = el("button", "btn btn--primary live-replay__main");
     ab.type = "button";
     ab.id = `${id}-again`;
-    ab.innerHTML = `${icon("users")}<span>Race again with these people</span>`;
+    ab.textContent = "Race again with these people";
     ab.addEventListener("click", () => { ab.disabled = true; onAgain(data.round, ab, rnote); });
-    raceRow.append(ab);
+    primary = ab;
   }
   if (onRace) {
-    const rb = el("button", "btn live-replay__race-this");
+    const rb = el("button", primary ? "btn live-replay__race-this" : "btn btn--primary live-replay__main");
     rb.type = "button";
     rb.id = `${id}-race-this`;
-    rb.innerHTML = `${icon("radio")}<span>Race this</span>`;
+    rb.innerHTML = primary ? `${icon("rotate-ccw")}<span>Race this</span>` : "Race this";
     rb.addEventListener("click", () => { rb.disabled = true; onRace(data.round, rb, rnote); });
-    raceRow.append(rb);
+    if (primary) quiet.append(rb); else primary = rb;
   }
-  raceRow.append(vopen, rnote);
+  vopen.innerHTML = `${icon("share-2")}<span>Share</span>`;
+  vopen.hidden = !link;
+  quiet.append(vopen);
+  if (duelHref) {
+    const dl = el("a", "btn live-replay__race-this");
+    dl.id = `${id}-duel`;
+    dl.href = duelHref;
+    dl.innerHTML = `${icon("swords")}<span>The duel</span>`;
+    quiet.append(dl);
+  }
+  if (primary) raceRow.append(primary);
+  raceRow.append(quiet, rnote);
+  /* Share's panel: the race's link first, then the video. */
+  if (link) {
+    const lrow = el("div", "live-replay__video-row");
+    const copy = el("button", "btn live-replay__copy");
+    copy.type = "button";
+    copy.id = `${id}-copy`;
+    copy.innerHTML = `${icon("link")}<span>Copy link</span>`;
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(link); vstatus.textContent = "Link copied."; } catch { vstatus.textContent = "The link could not be copied."; }
+    });
+    lrow.append(copy);
+    vbox.prepend(lrow);
+  }
   root.append(head, wv.el, bar, note, hint, raceRow, vbox);
+
+  /* While a replay is open the phone's tab bar steps aside (nav.js, the
+     reason "replay") and the controls take its place (release 565). */
+  document.body.classList.add("has-replay-dock");
+  /* On a phone the controls are drawn at the foot of the page itself, so
+     no box of the finish can hold them away from the bottom edge; on a
+     computer they go back under the text. */
+  const dockQuery = window.matchMedia ? window.matchMedia("(max-width: 767.98px) and (min-height: 500px)") : null;
+  const dockPlace = () => {
+    if (!root.isConnected && !bar.isConnected) return;
+    if (dockQuery && dockQuery.matches) { if (bar.parentNode !== document.body) document.body.append(bar); }
+    else if (bar.parentNode !== root) wv.el.after(bar);
+  };
+  if (dockQuery) dockQuery.addEventListener("change", dockPlace);
 
   let racers = [];
   let text = "";
@@ -246,7 +293,9 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
   root.dataset.rate = "1";
 
   const paintPlay = () => {
-    play.innerHTML = `${icon(playing ? "pause" : "play")}<span>${playing ? "Pause" : "Play"}</span>`;
+    /* A round button: the word is its name, and stays in the page unshown. */
+    play.innerHTML = `${icon(playing ? "pause" : "play")}<span class="live-replay__play-word" hidden>${playing ? "Pause" : "Play"}</span>`;
+    play.setAttribute("aria-label", playing ? "Pause" : "Play");
     play.setAttribute("aria-pressed", playing ? "true" : "false");
     root.dataset.state = !racers.length ? root.dataset.state : playing ? "playing" : t >= total ? "ended" : "paused";
   };
@@ -365,21 +414,26 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
     say2("");
     paintVideo();
   }
+  /* No video here: Share keeps the link where there is one. */
+  function videoOff() {
+    for (const n of [sizes, unnamedBox, vrow, prog, vnote, clip, vacts]) n.hidden = true;
+    if (!link) { vbox.hidden = true; vopen.hidden = true; }
+  }
   async function setupVideo() {
     const noCursors = !racers.some((r) => r.tl);
-    if (noCursors) { vbox.hidden = true; vbox.dataset.video = "none"; return; }
+    if (noCursors) { videoOff(); vbox.dataset.video = "none"; return; }
     try {
       sh = await import("../share/share.js");
       handle = await import("../share/share-handle.js");
-    } catch { vbox.hidden = true; return; }
+    } catch { videoOff(); return; }
     if (!alive) return;
     const support = sh.videoSupport();
     if (!support.ok) {
-      vbox.hidden = false;
       /* The run's own sentence, for a race. */
       sizes.hidden = true; make.hidden = true; unnamedBox.hidden = true;
       vnote.textContent = sh.videoWhy(support.reason, "race");
       vbox.dataset.video = "unavailable";
+      vopen.hidden = false;
       return;
     }
     vsize = sh.sizeNow();
@@ -472,6 +526,7 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
       tl: r.shown !== false && r.log ? await timelineOf({ log: r.log, text, board: data.board }).catch(() => null) : null,
     })));
     if (!alive) return;
+    dockPlace();
     racers = built;
     total = Math.max(totalOf(racers), 1);
     wv.beginDriven(text);
@@ -514,7 +569,10 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
       if (abort) abort.abort();
       dropMade();
       wv.stop();
+      if (dockQuery) dockQuery.removeEventListener("change", dockPlace);
+      bar.remove();
       root.remove();
+      if (!document.querySelector(".live-replay")) document.body.classList.remove("has-replay-dock");
     },
   };
 }

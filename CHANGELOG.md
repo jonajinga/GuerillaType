@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 565: A quieter replay (2026-12-19)
+
+- The duels and race board, approved December 19, 2026. The replay (live/replay-view.js) has one heading: on a finish, the way back, Result (#tt-lr-replay-close, where Close the replay was), then "The replay"; on the race's own link the page's heading is the only one. Opened on a finish it stands in the finish's place (.live-result.is-replaying).
+- On a phone its controls take the tab bar's place, one line in the same capsule: the body's has-replay-dock is a new reason for nav.js to step the bar aside. Play is a round button whose word is read, not shown. On a computer, from 900 px, two columns: the text and its controls, then the place list and the actions.
+- One primary button (Race again with these people for a racer of the round, else Race this), then quiet buttons of one width: Race this, Share and The duel (the recorded duel, where the room is gone; the panel's Open the duel shows only when there is no replay). Share, where Make a video was, opens the race's link (Copy link) and the video's choices; the guide and the privacy page say so.
+- The replay's place list follows Show decimals as the finish does (live/watch-view.js had whole numbers while it ran). Cursor pictures are 18 px, in a taller line, and stand side by side on one letter.
+- check-live holds the replay to calm ceilings (service-ceilings/live-replay.json) and checks the one heading, the docked controls and the two columns.
+
 ## Release 564: A race's result on one screen (2026-12-19)
 
 - The owner's approval of the duels and race board (December 19, 2026, design/boards/duels-race/). The place list (social/place-list.js), shared by a live race's finish, a duel's finish, watching and the replay, is one line a person: the place on a medal's color for the first three (the leaderboards' P5 colors), the picture at 32 px with the rank's patch on it in place of the rank's name, the codename, or You on your own row (the codename stays in the row's label and the page), and the figures at the row's end at every width.
