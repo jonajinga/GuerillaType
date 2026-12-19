@@ -1271,11 +1271,11 @@ else {
         return { accounts: !!document.querySelector('meta[name="gt-coach-ask"]'), parts: d ? [...d.querySelectorAll(".info-sheet__text > p, .info-sheet__text dt, .info-sheet__text dd")].map((x) => x.textContent.replace(/\s+/g, " ").trim()) : null };
       });
       const SHEET = [
-        "The coach reads your runs and tells you what stands out. For each thing, it gives you one way to practice. It waits until you have 10 runs, because fewer would be a guess.",
-        "What it uses", "Only the stats kept in this browser: your speed, your accuracy, and the keys that slow you down or go wrong. Press a finding to see the numbers behind it.",
-        "Your week", "On your first visit each week, the coach makes a short plan. The steps tick themselves as you type. The plan gives no coins or points.",
+        "The coach reads your runs and tells you what stands out, with one way to practice each. It starts once you have 10 runs.",
+        "What it uses", "Only the stats in this browser: your speed, your accuracy, and the keys that slow you down or go wrong. Press a finding to see its numbers.",
+        "Your week", "On your first visit each week, the coach makes a short plan, and its steps tick themselves as you type.",
         ...(sheet.accounts
-          ? ["When you ask a question", "Your question goes out with a summary of your stats, never the words of a run. The information button under the field shows the whole summary. To turn questions off, go to Settings, then Profile and data, then Privacy, and turn off Ask the coach."]
+          ? ["When you ask a question", "Your question goes out with a summary of your stats, never the words of a run. To turn questions off, go to Settings, then Profile and data, then Privacy, and turn off Ask the coach."]
           : ["What is sent", "Nothing. The coach works in this browser."]),
       ];
       chk(sheet.parts && JSON.stringify(sheet.parts) === JSON.stringify(SHEET), `H. ${tag}: the information sheet is the decided copy for this build (${sheet.accounts ? "with" : "without"} Ask the coach)`, JSON.stringify(sheet.parts));

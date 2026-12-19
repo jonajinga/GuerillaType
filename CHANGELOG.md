@@ -21,6 +21,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - The owner's note of December 19, 2026: the i sheets read "unnatural and not conversational." Each sheet now says what the page is for, then gives each part a sentence or two in the reader's words, and every privacy switch the page touches keeps one sentence saying where to turn it off. Details stay in the guide. The guide openings that the build copies into sheets (scripts/lib/guide-sheets.mjs) are rewritten with them.
 - Compete: Race, Camps, the camp's race, reading, boss, bracket, relay and league, Teams, Ranks, the feedback board and its vote, the endless boards, and the guide openings of How ranking works, Rating, Service, Weekly leagues, Ranked runs, Game boards and Most improved. The Race sheet adds Online now, Make my races open and Let others watch my races. How duels work is left to release 566. Gates moved with their sentences: group-vs-group, shared-boss, sequences, leagues and most-improved.
+- Practice: the letters, recipes, riddles, myths, proverbs, dialogue, the 911 dispatcher and the coach, and the guide openings of Your texts, Your word lists and Every mode. Each collection keeps its credits whole; only the words above them change. The dispatcher keeps the two standards by name and "no qualification for it", which its gate pins; check-coach moves with the coach's sheet.
 
 ## Release 566: A shorter Duels page (2026-12-19)
 

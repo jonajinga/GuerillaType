@@ -1,6 +1,6 @@
 ## Your texts
 
-The [your texts page](/texts/) opens on your texts. At the top, **Where you left off** shows the text you typed last, how far along it is and about how long it has left at your recent speed, with one button, **Continue**, to go on from your place. Under it, each text is one row, a link to that text's own page, with its title, its words and chapters, and one fact (the percent typed, **New** when nothing is typed yet, or a check when all of it is).
+The [your texts page](/texts/) holds the texts you added. At the top, **Where you left off** shows the one you typed last, with **Continue** to go on from your place. Below it, each text has a row with its title, its length, and how much of it you've typed.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
