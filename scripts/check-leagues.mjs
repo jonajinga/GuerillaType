@@ -204,10 +204,12 @@ if (!built) {
   } else {
     chk(existsSync(page), "the page is built");
     const compete = existsSync(join(SITE, "menu", "compete", "index.html")) ? (site("menu/compete/index.html").match(/<main\b[\s\S]*?<\/main>/) || [""])[0] : "";
-    /* One of Compete's large places since the Apple way (release 131,
-       the owner's "most commonly used, likely used" order): Ranked runs,
-       Leaderboards, Weekly leagues, Open duel. */
-    chk(/href="?\/ranked\/"?[\s\S]*?href="?\/leaderboards\/"?[\s\S]*?href="?\/leagues\/"?/.test(compete), "Compete's page has Weekly leagues among its large places, after Ranked runs and Leaderboards");
+    /* One of Compete's large places since the Apple way (release 131).
+       Since release 537 the owner's order puts Head to head first (the
+       owner, December 16, 2026: Head to head leads Compete's page and
+       panel, with Race at its top), and Weekly leagues is one of its rows:
+       Ranked runs, then Race, Duels and Weekly leagues, then Leaderboards. */
+    chk(/href="?\/ranked\/"?[\s\S]*?href="?\/race\/"?[\s\S]*?href="?\/d\/"?[\s\S]*?href="?\/leagues\/"?[\s\S]*?href="?\/leaderboards\/"?/.test(compete), "Compete's page has Weekly leagues among its large places, in Head to head after Race and Duels, before Leaderboards");
     chk(GUIDE.every((s) => guide.includes(s)), "the guide's section is there");
     chk(PRIVACY.every((s) => priv.includes(s)), "and the privacy paragraph");
   }

@@ -21,6 +21,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - Two faults from the phone and desktop survey of December 19, 2026. The inbox: each notice's second line ended with its day ("Today") while its head showed the time ("6:36 AM"), so the day is gone from the second line, and from the weekly report's; the delete button was an outlined quiet icon beside React's filled small button, and is now the same small filled button; the intro is one short line.
 - Leaderboards: Your boards were one line that scrolled sideways, so at 390 px the second board's words ran off the screen's edge. They wrap onto another line now, and check-leaderboards-hub holds every button whole on the screen at 320, 390 and 1440 px. check-no-cut gains rule F: text whose box crosses the screen's edge, or the edge of a box that scrolls or clips sideways, is cut.
+- check-leagues expected Compete's page in the order Ranked runs, Leaderboards, Weekly leagues; since release 537 the owner's order puts Head to head first, with Weekly leagues among its rows, so the gate now holds Ranked runs, Race, Duels, Weekly leagues, then Leaderboards. The menu is unchanged.
 
 ## Release 567: Plainer information sheets (2026-12-19)
 
