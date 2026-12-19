@@ -1061,9 +1061,25 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   /* While the replay is open on the finish, the finish's own place list
      steps aside: the replay's list ends on the same result, and the race
      was shown twice (the owner, December 17, 2026). */
+  /* The finish's result list (#tt-lr-list) as well as the race's own:
+     release 562 hid only the second, and the result still showed above
+     the replay (found in the survey of December 19, 2026). */
   let placesWere = null;
-  function hidePlaces() { if (placesWere === null) { placesWere = places.hidden; places.hidden = true; } }
-  function showPlaces() { if (placesWere !== null) { places.hidden = placesWere; placesWere = null; } }
+  const resultList = () => document.getElementById(`${P}-list`);
+  function hidePlaces() {
+    if (placesWere !== null) return;
+    const r = resultList();
+    placesWere = { places: places.hidden, result: r ? r.hidden : null };
+    places.hidden = true;
+    if (r) r.hidden = true;
+  }
+  function showPlaces() {
+    if (placesWere === null) return;
+    places.hidden = placesWere.places;
+    const r = resultList();
+    if (r && placesWere.result !== null) r.hidden = placesWere.result;
+    placesWere = null;
+  }
   function closeReplay(refocus) {
     if (rview) { rview.destroy(); rview = null; }
     replayHost.replaceChildren();

@@ -1107,6 +1107,7 @@ async function browserHalf() {
       chk(r0.text.replace(/\s+/g, " ").trim() === textA, "the replay draws the race's own text", JSON.stringify([r0.text, textA]));
       chk(r0.play === "Play" && r0.barName === "Move through the race" && r0.barType === "range" && /^0 seconds of \d+$/.test(r0.valuetext) && /^0:00 \/ \d+:\d\d$/.test(r0.time) && r0.speed === "Speed: 1x", "the controls are named: Play, a bar with a value in words, the time as 0:00 / 0:17, and a speed button", JSON.stringify(r0));
       chk(r0.pics === 2 && !r0.rounds && r0.close && r0.focus === "tt-lr-replay-play", "both cursors carry a picture, a race of one round has no round buttons, and Play has focus", JSON.stringify(r0));
+      chk(await pK.evaluate(() => { const l = document.getElementById("tt-lr-list"); return !!l && l.hidden; }), "while the replay is open, the finish's result list steps aside, so the race shows once (release 563)");
       chk((await fits(pK, "#tt-lr-replay-controls")).length === 0 && (await fits(pK, "#tt-lr-replay-hint")).length === 0, "at 390 px the controls wrap and nothing is cut off", (await fits(pK, "#tt-lr-replay-controls")).concat(await fits(pK, "#tt-lr-replay-hint")).join(", "));
       /* Play, then Pause: the clock stops. */
       const T = (p) => p.evaluate(() => Number(document.getElementById("tt-lr-replay").dataset.t));
@@ -1175,6 +1176,8 @@ async function browserHalf() {
       chk((await fits(pK, "#tt-lr-replay-race-places")).length === 0 && (await fits(pK, "#tt-lr-replay-controls")).length === 0, "the finished replay fits at 390 px", (await fits(pK, "#tt-lr-replay-race-places")).join(", "));
       /* Closing it. */
       await pK.click("#tt-lr-replay-close");
+      await pK.waitForFunction(() => { const l = document.getElementById("tt-lr-list"); return !!l && !l.hidden; }, null, { timeout: 5000 }).catch(() => {});
+      chk(await pK.evaluate(() => { const l = document.getElementById("tt-lr-list"); return !!l && !l.hidden; }), "closed, the replay gives the result list back");
       chk(await pK.evaluate(() => !document.getElementById("tt-lr-replay") && document.getElementById("tt-lr-replay-open") && !document.getElementById("tt-lr-replay-open").hidden && document.activeElement.id === "tt-lr-replay-open"), "Close the replay puts it away and returns focus to Watch the replay");
 
       /* Reduced motion: B's context asks for it, and the cursors step. */
