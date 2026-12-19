@@ -1,6 +1,6 @@
 ## Online now
 
-Online now lists the people signed in on the site right now, so you can race someone without waiting for a friend. It is on the [Race](/race/) page, under Compete, and the first five are on [Duels](/d/).
+Online now lists the people signed in on the site right now, so you can race someone without waiting for a friend. It is on the [Race](/race/) page, under Compete, and [Duels](/d/) has a row that says how many are online and opens the list.
 
 ### What a row on Online now shows
 
@@ -8,7 +8,7 @@ Each person's picture, codename and rank, and the average speed of their last te
 
 ### Race someone
 
-**Race** beside a person makes a live race on a fresh text of 25 words, asks them to race now, and opens the lobby with its link. They get a notice, "asks you to race now", with **Join**. If they are on the Race page or Duels, the ask shows there within about 20 seconds.
+**Race** beside a person makes a live race on a fresh text of 25 words, asks them to race now, and opens the lobby with its link. They get a notice, "asks you to race now", with **Join**. If they are on the Race page, the ask shows there within about 20 seconds.
 
 **Race** shows beside your friends, and beside anyone who lets anyone challenge them. You can ask the same person again after two minutes.
 

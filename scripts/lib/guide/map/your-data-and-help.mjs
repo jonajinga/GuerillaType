@@ -25,7 +25,7 @@ export default {
       {
         slug: "what-a-profile-holds", title: "What a profile holds",
         summary: "What each profile keeps, from settings and runs to coins and your picture, and how many runs it remembers.",
-        asks: ["what is in a profile", "what does a profile save", "how many runs are kept", "run history limit", "is my picture in the profile"],
+        asks: ["what is in a profile", "what does a profile save", "how many runs are kept", "run history limit", "past runs the site remembers", "is my picture in the profile"],
         also: ["profiles", "backups", "kept-in-this-browser", "stats"],
       },
       {

@@ -20,7 +20,7 @@ Highlights and notes belong to a profile as well. They are stored beside it, and
 
 ### How many runs are kept
 
-The run history keeps the newest 1,000 runs of each profile. Older runs drop off the end, and the totals, bests and daily activity they added to stay. Coins you already earned stay too.
+The site remembers the newest 1,000 runs of each profile, in its run history. Older runs drop off the end, and the totals, bests and daily activity they added to stay. Coins you already earned stay too.
 
 ### What is not in a profile
 

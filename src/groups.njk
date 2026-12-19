@@ -49,6 +49,11 @@
     <div class="glist__group">
       <div class="glist__rows">
         <button type="button" class="glist__row" id="groups-make"><span class="glist__label">Make a camp</span></button>
+        {#- Each camp's bracket and relay, for every camp you are in, two
+            presses from the menu (release 570): a camp's own row opens
+            its own as well. -#}
+        <a class="glist__row" href="/bracket/" id="groups-brackets"><span class="glist__label">Brackets</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a>
+        <a class="glist__row" href="/relay/" id="groups-relays"><span class="glist__label">Relays</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a>
       </div>
       <p class="glist__footnote" id="groups-status" role="status" hidden></p>
     </div>
