@@ -98,8 +98,8 @@ pageSlug: leaderboards
       there (leaderboards.css, release 435). -#}
   <script>try{if(/^(time-typed|skill(-[a-z]{2,3})?)$/.test(new URLSearchParams(location.search).get("board")||""))document.getElementById("lb-stand").setAttribute("data-painted","")}catch(e){}</script>
 
-  {#- Your boards (signed in): one line of up to four buttons, each
-      showing one of your boards here. -#}
+  {#- Your boards (signed in): up to four buttons, each showing one of
+      your boards here, wrapping onto another line where they do not fit. -#}
   <nav class="lb-yours" id="lb-yours" aria-labelledby="lb-yours-title" hidden>
     <h2 class="lb-yours__title" id="lb-yours-title">Your boards</h2>
     <ul class="lb-yours__list" id="lb-yours-list"></ul>

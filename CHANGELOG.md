@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 568: A tidier inbox, and boards that fit (2026-12-19)
+
+- Two faults from the phone and desktop survey of December 19, 2026. The inbox: each notice's second line ended with its day ("Today") while its head showed the time ("6:36 AM"), so the day is gone from the second line, and from the weekly report's; the delete button was an outlined quiet icon beside React's filled small button, and is now the same small filled button; the intro is one short line.
+- Leaderboards: Your boards were one line that scrolled sideways, so at 390 px the second board's words ran off the screen's edge. They wrap onto another line now, and check-leaderboards-hub holds every button whole on the screen at 320, 390 and 1440 px. check-no-cut gains rule F: text whose box crosses the screen's edge, or the edge of a box that scrolls or clips sideways, is cut.
+
 ## Release 567: Plainer information sheets (2026-12-19)
 
 - The owner's note of December 19, 2026: the i sheets read "unnatural and not conversational." Each sheet now says what the page is for, then gives each part a sentence or two in the reader's words, and every privacy switch the page touches keeps one sentence saying where to turn it off. Details stay in the guide. The guide openings that the build copies into sheets (scripts/lib/guide-sheets.mjs) are rewritten with them.

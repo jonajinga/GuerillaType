@@ -75,13 +75,6 @@ const speed = (wpm) => speedText(Number(wpm) || 0, speedUnit());
 const TAKER = /^[A-Za-z0-9-]{3,64}$/;
 const LIVE_CODE = /^[A-Z0-9]{4}-[A-Z0-9]{4}$/;
 
-function dayText(iso) {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  const today = new Date();
-  if (d.toDateString() === today.toDateString()) return "Today";
-  return d.toLocaleDateString("en-US", { month: "long", day: "numeric" });
-}
 /* The quiet time at the right of a row (the Apple way, family H): the
    time today, Yesterday, the day of the week within the week, then the
    date. */
@@ -278,7 +271,10 @@ export function noticeText(n, titles, names) {
   const who = sender(n) || "Someone";
   const from = sender(n);
   const d = n.data || {};
-  const day = dayText(n.at);
+  /* The day is not repeated here: the time at the right of the notice's
+     head already says it (whenText), and both showed "6:36 AM" and
+     "Today" (the owner's survey, December 19, 2026). */
+  const day = "";
   const said = n.reply != null && PHRASES[n.reply] ? `You said: ${PHRASES[n.reply]}` : "";
   const sub = (...bits) => bits.filter(Boolean).join(" · ");
   switch (n.kind) {
@@ -498,7 +494,9 @@ export function mountInbox() {
   function action(label, name, { href, onClick, iconName, aria } = {}) {
     const el = document.createElement(href ? "a" : "button");
     if (href) el.href = href; else el.type = "button";
-    el.className = iconName ? "btn btn--quiet btn--icon inbox__icon" : "btn btn--small";
+    /* An icon button weighs what a word button beside it does (release
+       568): the same small, filled button, never an outline beside a fill. */
+    el.className = iconName ? "btn btn--small btn--icon inbox__icon" : "btn btn--small";
     el.dataset.action = name;
     if (iconName) { el.innerHTML = icon(iconName); el.setAttribute("aria-label", aria || label); }
     else { el.textContent = label; if (aria) el.setAttribute("aria-label", aria); }
@@ -868,10 +866,8 @@ export function mountInbox() {
     const head = mailHead(r.title, { prefix: "Field report", when: whenText(r.at), unread: !!r.unseen });
     const what = document.createElement("span");
     what.className = "glist__label";
-    const sub = document.createElement("span");
-    sub.className = "glist__sub";
-    sub.textContent = dayText(r.at);
-    what.append(sub);
+    /* No second line with the day: the head's time already gives it
+       (release 568). */
     const box = document.createElement("div");
     box.className = "inbox__report";
     const para = (text) => { const p = document.createElement("p"); p.textContent = text; box.append(p); return p; };
