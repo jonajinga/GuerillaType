@@ -1,0 +1,202 @@
+<title>Duels and race board</title>
+<meta name="claude:search" content="A design board for the GuerillaType typing site: today's race result, race replay and Duels page beside redrawn versions at phone and computer widths, in light and dark. It lists the reason for each choice, the calm-gate numbers before and after, open questions with a recommendation each, and a plan of three releases. A before-and-after design review.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--bg1:light-dark(#f4f4f3,#1c1c1c);--bg2:light-dark(#ebebe9,#262626);--ink:light-dark(#111,#f2f2f2);--ink2:light-dark(#3a3a3f,#c4c4c8);--rule:light-dark(#d8d8d5,#333);--brass:light-dark(#8a6a1f,#d9b25a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--bg1)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 8px;letter-spacing:-.015em}
+h3{font-size:18px;margin:24px 0 8px}
+p{max-width:70ch;margin:0 0 12px}
+.lede{font-size:18px;color:var(--ink2)}
+.state{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--bg2);font-weight:600;font-size:14px;margin-bottom:16px}
+.scroll{display:flex;gap:16px;overflow-x:auto;padding:4px 0 12px;scroll-snap-type:x mandatory}
+.scroll a{flex:none;padding:8px 14px;border-radius:8px;background:var(--bg2);color:var(--ink);text-decoration:none;font-weight:500;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+figure{margin:0;flex:none;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px}
+figure img{display:block;border:1px solid var(--rule);border-radius:10px;background:var(--bg1)}
+.ph img{width:min(300px,78vw);height:auto}
+.pc img{width:min(760px,88vw);height:auto}
+figcaption{font-size:14px;color:var(--ink2)}
+figcaption b{color:var(--ink)}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:10px;background:var(--bg2);margin:8px 0 12px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:15px;min-height:40px;padding:0 14px;border:0;border-radius:7px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--bg);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.seg button:focus-visible,.scroll a:focus-visible{outline:2px solid #1e6ae8;outline-offset:2px}
+ul.why{padding-left:20px;max-width:75ch}
+ul.why li{margin-bottom:8px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600}
+td.n{text-align:right}
+.down{color:light-dark(#2e6b3f,#7fc893);font-weight:600}
+ol.q{padding-left:22px;max-width:80ch}
+ol.q li{margin-bottom:16px}
+ol.q b{display:block}
+.rec{display:block;margin-top:4px}
+.rec::before{content:"Recommend: ";font-weight:600;color:var(--brass)}
+.rel{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{background:var(--bg);border-radius:12px;padding:20px}
+.alt .card{background:var(--bg)}
+.card h3{margin-top:0}
+.card p,.card li{font-size:15px}
+.card ul{padding-left:18px;margin:0}
+.small{font-size:14px;color:var(--ink2)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+
+<header class="band">
+  <div class="wrap">
+    <span class="state">Drawn. Nothing built, nothing on main.</span>
+    <h1>Duels and race board</h1>
+    <p class="lede">The owner, December 19, 2026: "I don't like the layout of duels and the replay page for races." This board shows today's race result, replay and Duels page beside a quieter drawing of each, at 390 and 1440 px, in light and dark. Each drawing is real HTML set inside the built site's own header, tab bar and stylesheets, and measured with the calm gate's own code.</p>
+    <p class="small">Drawn on branch task/duels-race-board, design/boards/duels-race/. Today's pages were photographed from the accounts build against a local account service, driven by the live gate. The header is drawn without the options button, as release 563 makes it.</p>
+    <nav class="scroll" aria-label="Sections">
+      <a href="#result">1. The race result</a><a href="#replay">2. The replay</a><a href="#duels">3. Duels</a><a href="#calm">Calm numbers</a><a href="#found">Found on the way</a><a href="#questions">Open questions</a><a href="#plan">The releases</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band alt" id="result"><div class="wrap">
+  <h2>1. The race result</h2>
+  <p>One line for each racer, one clear action, and the rest grouped quietly underneath.</p>
+  <div data-gallery="result"></div>
+  <h3>Why each choice</h3>
+  <ul class="why">
+    <li><b>The picture beside the name, one line a racer.</b> Today the place list stacks picture, name, rank, "You" and speed; at 390 px each row runs to three lines. The new row is place, picture, name, speed. A long codename wraps inside its own column and is never cut.</li>
+    <li><b>The rank is the patch on the picture.</b> The site already draws a rank patch on any picture of 32 px or more. Using it keeps the rank visible without its name taking a line. The rank's name stays in the row's spoken label and heads the person's sheet.</li>
+    <li><b>Your own row reads "You", tinted.</b> That marks it without a chip or an extra line. Your codename stays in the spoken label.</li>
+    <li><b>Places 1 to 3 on medal colors</b>, as the leaderboards draw them (P5), and the trophy beside the winner's name.</li>
+    <li><b>One primary button.</b> Today Race again and Add friend are both filled black, side by side. Now Race again is the only filled button. Replay, Share and Say sit under it as three quiet buttons of equal width.</li>
+    <li><b>Per-person actions move to that person's sheet.</b> A press on another racer's row opens it: Race now, Send my run, Add friend, Their page, and Show their phrases. This takes the mute buttons and the per-row Race buttons out of a group finish, which had up to eight of each.</li>
+    <li><b>The run's own results card becomes one row, Your run.</b> Today a race finish shows the place list and then the whole results card under it: two speeds that disagree (53.45 and 53.44 wpm), two Share buttons, and Next test. The row opens the run's details.</li>
+  </ul>
+</div></section>
+
+<section class="band" id="replay"><div class="wrap">
+  <h2>2. The replay</h2>
+  <p>One heading, the racers listed once, and the controls always on screen.</p>
+  <div data-gallery="replay"></div>
+  <h3>Why each choice</h3>
+  <ul class="why">
+    <li><b>One heading.</b> "The replay" appeared twice. Now it is the page's title, and the way back reads "Result", in the place every other page puts its way back. Close the replay goes, and Escape still closes it.</li>
+    <li><b>The controls take the tab bar's place on a phone.</b> Today Pause and the slider sit under the floating tab bar, half hidden. While the replay is open the bar steps aside by its own rule (data-hide, already used for the keyboard) and the controls sit in the same capsule: Play or Pause, the slider, 0:09 / 0:46 and 1x, on one line. On a computer they are one line under the text.</li>
+    <li><b>The racers are listed once.</b> The finish list and the replay's list both showed. The replay now replaces the finish view, and its one list reorders as it runs and ends on the result.</li>
+    <li><b>Pictures ride in a lane above each line.</b> The text's line height grows so each cursor's picture sits in the gap above its letter, never on it. Two cursors at one letter stand side by side.</li>
+    <li><b>On a computer, two columns.</b> The text and controls on the left; the list and the actions on the right, so nothing is pushed below the fold.</li>
+    <li><b>Four stacked buttons become one plus three.</b> Race again with these people is the primary for a racer (Race this for anyone else). Race this, Share and The duel sit under it at equal widths. Make a video moves into Share, where a run's video already is.</li>
+  </ul>
+</div></section>
+
+<section class="band alt" id="duels"><div class="wrap">
+  <h2>3. Duels</h2>
+  <p>What you can do now comes first; lists of people and records sit one press down.</p>
+  <div data-gallery="duels"></div>
+  <h3>Why each choice</h3>
+  <ul class="why">
+    <li><b>Waiting for you first, with Today's duel in the same group.</b> Both are a text to type now, each with Type. A rematch's Type is the filled one.</li>
+    <li><b>Yours: three rows.</b> Your open duel opens its page, which already has Copy link and the QR code. Your record is one row with the total, "12 to 7", opening the per-person list. Online now is one row with the count, opening the Race page's full list. Today Online now alone puts five people with five Race buttons at the top of the page.</li>
+    <li><b>Open duels keep their one line of controls</b> (All, Near me, Friends, and Any test). Each row opens the duel at both widths; the column of black Take buttons on a computer goes.</li>
+    <li><b>A part with nothing in it is left out</b>, as today. With everything empty, the page is Today's duel and one box: "No open duels right now. Make one and it is the first." with New duel.</li>
+    <li><b>Signed out:</b> one line saying what a duel is, the open duels (a signed-out visitor can take one), and a Sign in row that says what signing in adds.</li>
+    <li><b>How duels work: four short answers and a link to the guide.</b> Today's sheet holds seven paragraphs, 558 words; Today's duel alone runs to 110. The full text moves to the guide's duels article, so nothing is lost.</li>
+    <li><b>New duel</b> stays a + on a phone and words from 768 px. Its Duel sheet could not be drawn with data here; see "Found on the way".</li>
+  </ul>
+</div></section>
+
+<section class="band" id="calm"><div class="wrap">
+  <h2>Calm numbers</h2>
+  <p>Measured with <code>measureInPage</code> from scripts/lib/calm/measure.mjs, accounts build, light theme. Words include the header, tab bar and footer, as the gate counts them. None of these screens has a ceiling today (see "Found on the way"); the nearest is /race/, at 61 words and 12 first-screen controls at 390 px.</p>
+  <div class="tbl"><table class="stack">
+    <thead><tr><th>Screen</th><th>Width</th><th>Small targets</th><th>Words</th><th>Controls in first screen</th><th>Screens tall</th></tr></thead>
+    <tbody id="calm-rows"></tbody>
+  </table></div>
+  <p class="small">Screens tall is not comparable between before and after: today's race screens use the typing page's shell, which leaves out the footer, and the drawings use the Duels page's shell, which has one. Today's signed-in Duels page had an empty Open duels list and no Waiting for you; the drawing has both filled, so its cut is larger than the figures show. Today's signed-out page could not reach the service, so it is not compared.</p>
+</div></section>
+
+<section class="band alt" id="found"><div class="wrap">
+  <h2>Found on the way</h2>
+  <ul class="why">
+    <li><b>Two speeds on one finish.</b> The place list shows the service's replayed figure (53.45 wpm) and the results card under it the browser's (53.44 wpm). Folding the card into Your run removes the second figure.</li>
+    <li><b>No calm coverage of these screens.</b> plans/duels-and-live-races.md, B4a, says calm measures the replay as a state of the duel's page, but scripts/lib/calm/pages.mjs has no entry for /d/, the finish or the replay, because the gate answers the account service as unreachable. Each release below adds its screen with a seeded answer, so its numbers are held from then on.</li>
+    <li><b>Ten small targets on today's Duels page.</b> The "Type it first" links in Your duels are under 44 px tall (the calm measure reports 10 at both widths).</li>
+    <li><b>The New duel sheet</b> asked the service as it opened, and the photographing run had none, so its "before" shows the error state. The sheet itself is not redrawn here; it can be reviewed when the Duels release is built.</li>
+  </ul>
+</div></section>
+
+<section class="band" id="questions"><div class="wrap">
+  <h2>Open questions</h2>
+  <ol class="q">
+    <li><b>Speeds: two decimals or whole numbers?</b> The brief asked for whole numbers, to match the replay. The owner decided on December 1 that every speed shows two decimals unless Show decimals is turned off. Whole numbers can also show a winner and a loser with the same figure (41.4 and 40.8 both show as 41, though they are not a tie). <span class="rec">one rule everywhere. The replay follows Show decimals as the finish does, so the two always agree. The drawings show two decimals; whole numbers are a one-word change if the owner prefers them.</span></li>
+    <li><b>Your own row reads "You" in place of your codename?</b> <span class="rec">yes. It is the shortest clear mark, it needs no chip, and your codename is still read aloud.</span></li>
+    <li><b>The rank as the picture's patch in race lists, with its name in the person's sheet?</b> The owner asked on November 22 that ranks go with handles. <span class="rec">yes. The rank still shows on every row; only its name moves one press down, where there is room for it.</span></li>
+    <li><b>The replay's controls replace the tab bar on a phone while it is open?</b> The other choice is a second capsule above the bar, which covers about 70 px more of the text. <span class="rec">replace it, as a player does; the way back and Escape bring the bar back.</span></li>
+    <li><b>The run's results card folds into a Your run row at a race finish?</b> <span class="rec">yes. It removes the second speed, the second Share and a screen of height; the details are one press away.</span></li>
+    <li><b>Per-person actions move into a sheet opened from that person's row?</b> <span class="rec">yes. A group finish loses up to sixteen small buttons, and each action is two presses away.</span></li>
+    <li><b>On Duels, Your record and Online now become one row each?</b> <span class="rec">yes. The full lists stay one level down, and Online now's full list already lives on the Race page.</span></li>
+    <li><b>How duels work is cut to four short answers and a guide link?</b> <span class="rec">yes. The words move to the guide's duels article, so nothing is removed (decision 2 of the quiet plan).</span></li>
+    <li><b>Race screens and the replay mark the Compete tab, not Practice?</b> A race runs on the typing page, so the bar marks Practice today. <span class="rec">Compete, where races live.</span></li>
+  </ol>
+</div></section>
+
+<section class="band alt" id="plan"><div class="wrap">
+  <h2>The releases</h2>
+  <p>Three releases, each with its What's new entry and its screen added to calm. The numbers follow 563 and are placeholders until each ships.</p>
+  <div class="rel">
+    <div class="card"><h3>564. The race result</h3>
+      <ul><li>Place list: one line a racer, rank patch, "You", medal places (social/place-list.js, shared with a duel's finish).</li><li>One primary and three quiet buttons; the person's sheet; Your run in place of the card (pages/live-run.js, pages/practice.css).</li><li>Gates: live, open-duels, calm (new finish state), no-cut, screen-reader, voice, changelog.</li></ul></div>
+    <div class="card"><h3>565. The replay</h3>
+      <ul><li>One heading with the way back; the list once; the picture lane (live/replay-view.js, live/watch-view.js).</li><li>Controls in the tab bar's place on a phone (data-hide), two columns on a computer.</li><li>Gates: live, open-duels, calm (new replay state), bottom-bar, screen-reader, voice, changelog.</li></ul></div>
+    <div class="card"><h3>566. Duels</h3>
+      <ul><li>The new order and the Yours group; the record's list one level down; rows without Take buttons (src/d.njk, pages/open-duel-page.js).</li><li>The short help sheet; its text into the guide's duels article.</li><li>Gates: open-duels, calm (new /d/ entry with a seeded answer), anchors, menu-coverage, screen-reader, voice, changelog.</li></ul></div>
+  </div>
+  <p class="small" style="margin-top:16px">Waiting on the owner: the nine questions above. Nothing is built until the coordinating session says so.</p>
+</div></section>
+
+<script>
+{
+const G={
+ result:[
+  ["Phone",[["before-finish-390-screen.jpg","Before, 390, first screen"],["after-finish-390-light.jpg","After, a live duel"],["after-finish-group-390-light.jpg","After, a group race"],["after-person-sheet-390-light.jpg","After, a racer's sheet"],["after-finish-390-dark.jpg","After, dark"],["before-finish-390-light.jpg","Before, the whole page"]],"ph"],
+  ["Computer",[["before-finish-1440-light.jpg","Before, 1440"],["after-finish-group-1440-light.jpg","After, 1440"],["after-person-sheet-1440-light.jpg","After, a racer's sheet"],["after-finish-group-1440-dark.jpg","After, dark"]],"pc"]],
+ replay:[
+  ["Phone",[["before-replay-link-end-390-screen.jpg","Before, from the race's link"],["before-replay-playing-390-screen.jpg","Before, under the finish"],["after-replay-390-screen.jpg","After, controls in the bar's place"],["after-replay-390-dark.jpg","After, dark"]],"ph"],
+  ["Computer",[["before-replay-link-end-1440-light.jpg","Before, 1440"],["after-replay-1440-light.jpg","After, 1440"],["after-replay-1440-dark.jpg","After, dark"]],"pc"]],
+ duels:[
+  ["Phone",[["before-duels-in-390-light.jpg","Before, signed in"],["after-duels-in-390-light.jpg","After, signed in"],["after-duels-empty-390-light.jpg","After, every part empty"],["after-duels-out-390-light.jpg","After, signed out"],["after-duels-in-390-dark.jpg","After, dark"],["before-sheet-help-390-screen.jpg","Before, How duels work"],["after-help-sheet-390-light.jpg","After, How duels work"],["before-sheet-new-390-screen.jpg","Before, New duel (service unreachable)"]],"ph"],
+  ["Computer",[["before-duels-in-1440-light.jpg","Before, 1440"],["after-duels-in-1440-light.jpg","After, signed in"],["after-duels-empty-1440-light.jpg","After, every part empty"],["after-duels-out-1440-light.jpg","After, signed out"],["after-duels-in-1440-dark.jpg","After, dark"],["before-sheet-help-1440-screen.jpg","Before, How duels work"],["after-help-sheet-1440-light.jpg","After, How duels work"]],"pc"]]
+};
+for(const el of document.querySelectorAll("[data-gallery]")){
+  const sets=G[el.dataset.gallery];
+  const seg=sets.map((s,i)=>`<button type="button" aria-pressed="${i===0}" data-i="${i}">${s[0]}</button>`).join("");
+  const rows=sets.map((s,i)=>`<div class="scroll" data-row="${i}" ${i?"hidden":""}>${s[1].map(([f,c])=>{const [who,...rest]=c.split(", ");return `<figure class="${s[2]}"><img src="shots/${f}" alt="${c}" loading="lazy"><figcaption><b>${who}</b>${rest.length?", "+rest.join(", "):""}</figcaption></figure>`}).join("")}</div>`).join("");
+  el.innerHTML=`<div class="seg" role="group" aria-label="Width">${seg}</div>${rows}`;
+  el.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{
+    el.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+    el.querySelectorAll("[data-row]").forEach(r=>r.hidden=r.dataset.row!==b.dataset.i);
+  }));
+}
+const C=[
+ ["Race result","390",[0,106,14,2.3],[0,81,13,1.9]],
+ ["Race result","1440",[0,137,15,2.0],[0,113,13,1.7]],
+ ["Group finish (after only)","390",null,[0,83,15,1.9]],
+ ["Replay, under the finish","390",[0,169,16,2.9],[0,80,10,1.9]],
+ ["Replay, under the finish","1440",[0,202,17,2.4],[0,117,15,1.7]],
+ ["Replay, from the link","390",[0,95,18,1.2],[0,80,10,1.9]],
+ ["Replay, from the link","1440",[0,100,17,1.0],[0,117,15,1.7]],
+ ["Duels, signed in","390",[10,134,30,2.2],[0,103,22,2.0]],
+ ["Duels, signed in","1440",[10,168,31,1.9],[0,137,23,1.7]],
+ ["Duels, every part empty (after only)","390",null,[0,65,11,1.9]],
+ ["How duels work, the sheet's own words","both",[0,558,null,null],[0,74,null,null]]
+];
+const cell=(b,a,k)=>{const x=b?b[k]:null,y=a[k];if(y==null)return "";if(x==null)return String(y);return x===y?String(y):`${x} to <span class="${y<x?"down":""}">${y}</span>`};
+document.getElementById("calm-rows").innerHTML=C.map(([n,w,b,a])=>`<tr><td data-l="Screen">${n}</td><td data-l="Width">${w}</td><td data-l="Small" class="n">${cell(b,a,0)}</td><td data-l="Words" class="n">${cell(b,a,1)}</td><td data-l="First screen" class="n">${cell(b,a,2)}</td><td data-l="Screens" class="n">${cell(b,a,3)}</td></tr>`).join("");
+}
+</script>

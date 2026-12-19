@@ -1,0 +1,56 @@
+diff --git a/scripts/check-live.mjs b/scripts/check-live.mjs
+index 7eec780d..c470a95f 100644
+--- a/scripts/check-live.mjs
++++ b/scripts/check-live.mjs
+@@ -700,11 +700,22 @@ async function browserHalf() {
+     const shot = async (p, name) => {
+       if (!process.env.LIVE_SHOTS) return;
+       const vp = p.viewportSize();
+-      for (const [w, h, tag] of [[390, 844, "phone"], [1280, 900, "desktop"]]) {
+-        await p.setViewportSize({ width: w, height: h });
+-        await p.waitForTimeout(300);
+-        await p.screenshot({ path: join(process.env.LIVE_SHOTS, `${name}-${tag}.png`), fullPage: true });
++      for (const theme of ["light", "dark"]) {
++        await p.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
++        for (const [w, h, tag] of [[390, 844, "390"], [1440, 900, "1440"]]) {
++          await p.setViewportSize({ width: w, height: h });
++          await p.waitForTimeout(300);
++          await p.screenshot({ path: join(process.env.LIVE_SHOTS, `${name}-${tag}-${theme}.png`), fullPage: true });
++          if (theme === "light") {
++            await p.screenshot({ path: join(process.env.LIVE_SHOTS, `${name}-${tag}-screen.png`) });
++            const { measureInPage, CARD_RULES } = await import("./lib/calm/measure.mjs");
++            const { CONTENT, BAR } = await import("./lib/calm/pages.mjs");
++            const m = await p.evaluate(measureInPage, { content: CONTENT, cardRules: CARD_RULES, bar: BAR, keep: 8 }).catch((e) => ({ error: String(e) }));
++            (await import("node:fs")).writeFileSync(join(process.env.LIVE_SHOTS, `${name}-${tag}-calm.json`), JSON.stringify(m, null, 1));
++          }
++        }
+       }
++      await p.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
+       if (vp) await p.setViewportSize(vp);
+     };
+     await shot(pA, "lobby-duel");
+@@ -1553,6 +1564,24 @@ async function browserHalf() {
+       chk((await fits(pP, "#tt-lr-result")).length === 0, "and fits at 390 px", (await fits(pP, "#tt-lr-result")).join(", "));
+       await ctxP.close();
+     }
++    if (process.env.LIVE_SHOTS) {
++      await pA.goto(`${BASE}/practice/?live=${code}&replay=1`, { waitUntil: "load" });
++      await pA.waitForSelector("#tt-lr-replay-play", { timeout: 40000 }).catch(() => {});
++      await sleep(2000);
++      await shot(pA, "replay-link");
++      await pA.evaluate(() => { const b = document.getElementById("tt-lr-replay-bar"); if (b) { b.value = b.max; b.dispatchEvent(new Event("input", { bubbles: true })); } });
++      await sleep(800);
++      await shot(pA, "replay-link-end");
++      await pA.goto(BASE + "/d/", { waitUntil: "load" });
++      await pA.waitForSelector("#od-list-view:not([hidden])", { timeout: 30000 }).catch(() => {});
++      await sleep(2500);
++      await shot(pA, "duels-in");
++      const ctxO = await newCtx(); const pO = await ctxO.newPage();
++      await pO.goto(BASE + "/d/", { waitUntil: "load" });
++      await sleep(3000);
++      await shot(pO, "duels-out");
++      await ctxO.close();
++    }
+   } catch (e) {
+     chk(false, "the two browsers ran to the end", e && e.stack ? e.stack.split("\n").slice(0, 4).join(" | ") : String(e));
+   } finally {

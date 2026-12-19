@@ -1,0 +1,138 @@
+/* The duels and race board (December 19, 2026). Drawings only: these rules
+   sit on top of the built site's own global.css, so every row, button,
+   sheet and color is the site's, and only what is new is written here.
+   In the build release they move to pages/practice.css (the finish and
+   the replay) and to the duels page's own rules. Every value is a token. */
+
+/* ---- One column, the width of the place list ---- */
+.rb-col{max-width:36rem;margin:0 auto;padding:var(--space-4) 0 var(--space-6);display:flex;flex-direction:column;gap:var(--space-4);font-family:var(--font-sans)}
+.rb-kicker{display:flex;align-items:center;gap:var(--space-2);margin:0;color:var(--fg-2);font-size:var(--fs-150)}
+.rb-kicker .icon{width:16px;height:16px;flex:none}
+.rb-verdict{margin:0;font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.25;color:var(--fg-0)}
+.rb-head{display:flex;flex-direction:column;gap:var(--space-1)}
+
+/* ---- The racer row: one line, the picture beside the name ----
+   Place, picture, rank mark and codename, then the figures at the row's
+   end. The rank's name stays for a screen reader (and as the row's
+   label); its insignia is the mark. A long codename wraps inside its
+   own column, never cut. */
+.rb-rows{counter-reset:none}
+.rb-row{display:grid!important;grid-template-columns:1.5rem 32px minmax(0,1fr) auto auto;align-items:center;column-gap:var(--space-2);min-height:52px;padding-inline:var(--space-3)!important}
+.rb-you-name{font-weight:var(--fw-semibold)}
+/* The first three: the number on a medal's color, as the leaderboards
+   draw them (P5, pages/leaderboards.css .lb__medal), copied here only
+   because that file is not loaded on this page. */
+.rb-row .lb__medal{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;margin:0;border-radius:50%;color:var(--bg-0);font-size:var(--fs-150);font-weight:var(--fw-bold)}
+.rb-row .lb__medal--1{background:var(--warn)}
+.rb-row .lb__medal--2{background:var(--fg-2)}
+.rb-row .lb__medal--3{background:color-mix(in oklab, var(--warn) 45%, var(--bad))}
+.rb-place{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;font-size:var(--fs-150);font-weight:var(--fw-semibold);color:var(--fg-2);font-variant-numeric:tabular-nums}
+.rb-row .disc{width:32px;height:32px;font-size:.85rem;margin:0}
+.rb-name{min-width:0;display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--space-2);row-gap:2px;color:var(--fg-0);font-weight:var(--fw-semibold);font-size:var(--fs-300);line-height:1.3;overflow-wrap:break-word}
+.rb-name > [data-cn]{min-width:0;max-width:100%}
+.rb-name .rank-tag{position:relative}
+.rb-name .rank-tag__name{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rb-name .rank-tag svg{margin-right:.35em}
+.rb-you{font-weight:var(--fw-regular);color:var(--fg-2)}
+.rb-trophy{display:inline-flex;color:var(--warn)}
+.rb-trophy .icon{width:18px;height:18px}
+.rb-figs{display:grid;justify-items:end;line-height:1.25;font-variant-numeric:tabular-nums}
+.rb-figs b{font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0);white-space:nowrap}
+.rb-figs small{font-size:var(--fs-150);color:var(--fg-2)}
+.rb-more{display:inline-grid;place-items:center;width:20px;color:var(--fg-2)}
+.rb-more .icon{width:20px;height:20px}
+.rb-row--you{background:color-mix(in oklab, var(--fg-0) 6%, transparent)}
+.rb-note{font-size:var(--fs-150);color:var(--fg-2);font-weight:var(--fw-regular)}
+/* A row that opens the person's sheet is a button over the whole row. */
+button.rb-row{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}
+
+/* ---- Actions: one primary, then three equal quiet buttons ---- */
+.rb-actions{display:flex;flex-direction:column;gap:var(--space-2)}
+.rb-actions > .btn--primary{width:100%;min-height:48px}
+.rb-quiet{display:grid;grid-template-columns:repeat(var(--n,3), minmax(0,1fr));gap:var(--space-2)}
+.rb-quiet .btn{min-height:48px;gap:var(--space-2);padding-inline:var(--space-2);white-space:normal;text-align:center}
+.rb-quiet .btn .icon{width:18px;height:18px;flex:none}
+.rb-rewards{display:flex;justify-content:center;gap:var(--space-4);margin:0;color:var(--fg-1);font-size:var(--fs-200);font-variant-numeric:tabular-nums}
+
+/* ---- The replay ---- */
+.rb-col > .page-title{width:100%;max-width:none;margin:0}
+/* While the replay is open on a phone, its controls stand in the bar's place. */
+body[data-dock] .tab-bar{display:none!important}
+.rb-sub{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
+.rb-text{position:relative;margin:0;padding:var(--space-2) 0;font-family:var(--font-typing);font-size:clamp(1.15rem, 1rem + .6vw, 1.5rem);line-height:3.2;color:var(--fg-2);overflow-wrap:break-word}
+.rb-text .done{color:var(--fg-0)}
+.rb-text .miss{color:var(--bad);text-decoration:underline;text-decoration-thickness:2px}
+/* A cursor stands before its letter; its picture rides in the gap above
+   the line, clear of every letter. Two at one letter stand side by side. */
+.rb-cur{position:relative;display:inline-block;width:0}
+.rb-cur::before{content:"";position:absolute;left:-1px;top:-.95em;width:2px;height:1.2em;border-radius:1px;background:var(--c, var(--fg-0))}
+.rb-cur .disc{position:absolute;left:calc(-10px + var(--dx, 0px));top:calc(-1em - 24px);width:20px;height:20px;font-size:.6rem;box-shadow:0 0 0 2px var(--bg-0)}
+.rb-cur--a{--c:var(--focus)}
+.rb-cur--b{--c:color-mix(in oklab, var(--bad) 80%, var(--fg-0))}
+.rb-replay-grid{display:grid;gap:var(--space-5)}
+.rb-replay-side{display:flex;flex-direction:column;gap:var(--space-4)}
+.rb-group-title{margin:0;padding:0 var(--space-3);color:var(--fg-2);font-size:var(--fs-150);font-weight:var(--fw-semibold)}
+
+/* The controls. On a computer, one line under the text. On a phone they
+   take the tab bar's place while the replay is open: the bar steps aside
+   by its own rule (data-hide) and the controls sit where it was, the
+   same capsule, so nothing is under them and the page keeps its room. */
+.rb-controls{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;align-items:center;gap:var(--space-3)}
+.rb-play{width:44px;height:44px;padding:0;border-radius:50%}
+.rb-play .icon{width:20px;height:20px}
+.rb-range{width:100%;accent-color:var(--fg-0);height:44px;margin:0}
+.rb-time{font-size:var(--fs-200);color:var(--fg-1);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rb-speed{min-height:44px;padding-inline:var(--space-3);gap:var(--space-1)}
+.rb-speed .icon{width:16px;height:16px}
+.rb-dock{display:none}
+@media (max-width:767.98px) and (min-height:500px){
+  .rb-dock{
+    display:grid;position:fixed;z-index:var(--z-bar);
+    left:max(12px, env(safe-area-inset-left));right:max(12px, env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));
+    padding:6px 10px 6px 6px;border:1px solid var(--sep);border-radius:32px;
+    background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+    box-shadow:0 10px 30px rgba(0,0,0,.16), 0 1px 2px rgba(0,0,0,.10);
+  }
+  .rb-inline-controls{display:none}
+}
+@media (min-width:900px){
+  .rb-replay-col{max-width:none}
+  .rb-replay-grid{grid-template-columns:minmax(0,1fr) 22rem;align-items:start;gap:var(--space-6)}
+}
+
+/* ---- Duels ---- */
+.rb-duels{max-width:var(--col-list);margin:0 auto}
+.rb-duels .glist{margin-top:var(--space-4)}
+.rb-lede{margin:0 0 var(--space-2);color:var(--fg-1);font-size:var(--fs-300);line-height:1.5}
+.rb-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2);margin:var(--space-2) 0}
+.rb-pop{min-height:44px;gap:var(--space-1)}
+.rb-pop .icon{width:16px;height:16px}
+.rb-duel-row{display:grid!important;grid-template-columns:36px minmax(0,1fr) auto auto;align-items:center;column-gap:var(--space-3)}
+.rb-duel-row .disc{width:36px;height:36px;margin:0}
+.rb-duel-row .glist__label{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rb-duel-row .glist__sub{font-weight:var(--fw-regular)}
+.rb-duel-row .btn{min-height:44px}
+.rb-empty{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-3);padding:var(--space-4) var(--space-3);border-radius:var(--radius);background:var(--bg-1)}
+.rb-empty p{margin:0;color:var(--fg-1)}
+.rb-sheet-demo{position:fixed;inset:0;z-index:calc(var(--z-bar) + 10);display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.35)}
+.rb-sheet-demo > .rb-sheet{width:100%;max-width:32rem;max-height:88vh;overflow:auto;padding:var(--space-2) var(--space-4) var(--space-5);border-radius:16px 16px 0 0;background:var(--bg-0);box-shadow:0 -10px 30px rgba(0,0,0,.2)}
+@media (min-width:768px){.rb-sheet-demo{align-items:center}.rb-sheet-demo > .rb-sheet{border-radius:16px}}
+.rb-sheet .sheet__head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-2) 0 var(--space-3)}
+.rb-sheet .sheet__title{margin:0;font-size:var(--fs-500);font-weight:var(--fw-semibold);display:flex;align-items:center;gap:var(--space-3)}
+.rb-sheet .sheet__title .disc{width:40px;height:40px}
+.rb-grip{width:36px;height:5px;margin:0 auto var(--space-2);border-radius:3px;background:var(--bg-3)}
+.rb-close{width:44px;height:44px;display:inline-grid;place-items:center;border:0;border-radius:50%;background:var(--bg-2);color:var(--fg-0)}
+.rb-close .icon{width:20px;height:20px}
+
+/* Duels: the speed to beat is one figure and never wraps; New duel is a
+   + on a phone and words from 768 px, as the page has it today. */
+.rb-duels .glist__value{white-space:nowrap;font-variant-numeric:tabular-nums}
+.rb-new-icon{display:none}
+@media (max-width:767.98px){.rb-new-icon{display:inline-grid}.rb-new{display:none}}
+/* In a grid row the list's flex margins do not apply. */
+.rb-duel-row .glist__value,.rb-duel-row .glist__chevron{margin-left:0!important;max-width:none}
+.rb-close{flex:none}
+.rb-help{margin:0 0 var(--space-4);display:grid;gap:var(--space-1)}
+.rb-help dt{margin-top:var(--space-3);font-weight:var(--fw-semibold);color:var(--fg-0)}
+.rb-help dt:first-child{margin-top:0}
+.rb-help dd{margin:0;color:var(--fg-1);line-height:1.5}
