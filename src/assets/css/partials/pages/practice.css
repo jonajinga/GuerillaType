@@ -814,3 +814,7 @@ body.is-live-room #tt-options,body.is-live-room #tt-options-panel,body.is-live-r
    is not painted, only the race's own panel (the owner, December 19, 2026). */
 html.is-live-boot .practice-page{visibility:hidden}
 html.is-live-boot .live-panel{visibility:visible}
+/* The test's options button (the sliders beside the logo on a phone) and
+   the modes behind it are never on a race's or a replay's screen, from the
+   first frame (the owner, December 19, 2026). */
+html.is-live-boot #tt-mode-summary,body.is-live-room #tt-mode-summary,html.is-live-boot #tt-mode-slot,body.is-live-room #tt-mode-slot{display:none !important}

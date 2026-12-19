@@ -49,6 +49,7 @@ console.log("## The source");
   chk(others.every((o) => script.includes(`"${o}"`) && boot.includes(`params.get("${o}")`)) && /const liveParam = duelParam \|\| groupRaceParam \|\| bracketParam \|\| relayParam \|\| openParam \|\| dailyDuelParam \? null : params\.get\("live"\)/.test(boot),
     "it leaves out the same addresses practice-boot.js gives to other runs");
   chk(/html\.is-live-boot \.practice-page\{visibility:hidden\}/.test(css) && /html\.is-live-boot \.live-panel\{visibility:visible\}/.test(css), "while marked, the page does not paint and the race's panel does");
+  chk(/html\.is-live-boot #tt-mode-summary,body\.is-live-room #tt-mode-summary,html\.is-live-boot #tt-mode-slot,body\.is-live-room #tt-mode-slot\{display:none !important\}/.test(css), "the options button beside the logo and the modes behind it are never on a race's page");
   chk(run.indexOf('document.body.classList.add("is-live-room")') > 0 && run.indexOf('document.body.classList.add("is-live-room")') < run.indexOf('root.classList.remove("is-live-boot")'), "live-run.js marks the body is-live-room before it unmarks the page");
 }
 
@@ -74,11 +75,11 @@ if (!BASE) {
     const tick = () => {
       const h = document.documentElement, b = document.body;
       if (b) {
-        const stage = document.getElementById("tt-stage"), opts = document.getElementById("tt-options");
+        const stage = document.getElementById("tt-stage"), opts = document.getElementById("tt-options"), sum = document.getElementById("tt-mode-summary");
         const text = stage && stage.querySelector(".tt-char, .char, [data-i]");
         window.__frames.push({
           boot: h.classList.contains("is-live-boot"), room: b.classList.contains("is-live-room"),
-          test: shown(stage) && !!text && shown(text), options: shown(opts),
+          test: shown(stage) && !!text && shown(text), options: shown(opts), summary: shown(sum) || shown(document.getElementById("tt-mode-slot")),
           panel: shown(document.getElementById("tt-lr")),
         });
       }
@@ -101,6 +102,7 @@ if (!BASE) {
         chk(f.length > 5 && f[0].boot, `a race's address is marked from the first frame (${where})`, JSON.stringify(f.slice(0, 3)));
         chk(flash.length === 0 && hiddenWhileMarked, `the ordinary test or its Options never shows before the race takes over (${where})`, JSON.stringify(flash.slice(0, 3)));
         chk(!f[f.length - 1].boot && f[f.length - 1].room && !f[f.length - 1].options, `then the race's page shows, without Options (${where})`, JSON.stringify(f[f.length - 1]));
+        chk(f.every((x) => !x.summary), `the options button beside the logo, and the modes behind it, are on no frame (${where})`, JSON.stringify(f.find((x) => x.summary)));
       } else {
         chk(f.length > 5 && f.every((x) => !x.boot), `the build without accounts never marks the page (${where})`, JSON.stringify(f.find((x) => x.boot)));
       }
