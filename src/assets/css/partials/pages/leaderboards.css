@@ -392,12 +392,15 @@ html[data-signed-in] .lb-stand:not([data-painted]) .lb-stand__main[hidden]{displ
 /* Your boards (release 275): one line of up to four buttons, which
    scrolls sideways inside itself when it does not fit; a button is as
    wide as its words. The board on screen is marked. */
-.lb-yours{display:flex;align-items:center;gap:var(--space-2);min-width:0;margin:0 0 var(--space-4)}
+/* Your boards wrap onto another line rather than run off the screen: a
+   chip half out of view was cut (release 568; CLAUDE.md, text is never
+   cut off). */
+.lb-yours{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);min-width:0;margin:0 0 var(--space-4)}
 .lb-yours[hidden]{display:none}
 .lb-yours__title{flex:none;margin:0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-2)}
-.lb-yours__list{display:flex;flex-wrap:nowrap;gap:6px;min-width:0;margin:0;padding:2px 0;list-style:none;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin}
-.lb-yours__list > li{flex:none}
-.lb-yours__btn{min-height:var(--tap-target);white-space:nowrap}
+.lb-yours__list{display:flex;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%;margin:0;padding:2px 0;list-style:none}
+.lb-yours__list > li{flex:0 1 auto;min-width:0;max-width:100%}
+.lb-yours__btn{min-height:var(--tap-target);max-width:100%;white-space:normal;text-align:center}
 .lb-yours__btn.btn--small::after{content:none}
 .lb-yours__btn[aria-current="true"]{background:var(--fg-0);border-color:var(--fg-0);color:var(--bg-0)}
 /* The board's name in large type, and Change board beside it. */

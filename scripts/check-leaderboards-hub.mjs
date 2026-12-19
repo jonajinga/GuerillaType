@@ -498,9 +498,10 @@ if (B && built && API) {
       const list = document.getElementById("lb-yours-list");
       const head = document.getElementById("lb-boardhead").getBoundingClientRect(), change = document.getElementById("lb-change").getBoundingClientRect();
       return { yours: ys.length, yoursLines: new Set(ys.map((b) => Math.round(b.offsetTop))).size, yoursCut: ys.filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent), yoursX: getComputedStyle(list).overflowX,
+        yoursOut: ys.filter((b) => { const r = b.getBoundingClientRect(); return r.left < -0.5 || r.right > innerWidth + 0.5; }).map((b) => b.textContent),
         change: Math.round(change.height), changeIn: change.right <= innerWidth + 0.5 && change.top >= head.top - 0.5 };
     });
-    chk(page.yours >= 2 && page.yoursLines === 1 && !page.yoursCut.length && page.yoursX === "auto" && page.change >= 44 && page.changeIn, `at ${width} px: your boards on one line that scrolls inside itself, no button's words cut; Change board 44 px, beside the board's name`, JSON.stringify(page));
+    chk(page.yours >= 2 && !page.yoursCut.length && !page.yoursOut.length && page.yoursX === "visible" && page.change >= 44 && page.changeIn, `at ${width} px: your boards wrap rather than scroll, every button whole on the screen (release 568), no button's words cut; Change board 44 px, beside the board's name`, JSON.stringify(page));
     await p.click("#lb-change");
     await p.waitForFunction(() => document.getElementById("lb-find").open, null, { timeout: 5000 }).catch(() => {});
     await p.waitForTimeout(300);

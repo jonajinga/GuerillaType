@@ -14,6 +14,9 @@
         automatic hyphens are by design.)
      D. No word of a card's title, a word-list cell, a drill row or the
         typing bar's mode summary sits on two lines.
+     F. No visible text straddles the edge of the screen, or of a box that
+        scrolls or clips sideways: half in view and half out is cut, as
+        the leaderboards' Your boards were at 390 px (release 568).
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-no-cut.mjs
           (npm run no-cut; needs _site served, an OG_SKIP=1 build is fine) */
@@ -82,6 +85,21 @@ const measure = () => {
     const clamp = cs.webkitLineClamp || cs.getPropertyValue("-webkit-line-clamp");
     if (clamp && clamp !== "none" && el.scrollHeight > el.clientHeight + 1) {
       out.push(`"${el.textContent.trim().slice(0, 40)}" is cut by a line clamp (${name(el)})`);
+    }
+  }
+
+  /* F. Text half in view: its box crosses the screen's edge, or the edge
+     of an ancestor that scrolls or clips sideways. */
+  for (const el of document.body.querySelectorAll("*")) {
+    if (!own(el) || inBook(el) || !seen(el)) continue;
+    const r = el.getBoundingClientRect();
+    const straddles = (lo, hi) => (r.left < lo - 1 && r.right > lo + 1) || (r.left < hi - 1 && r.right > hi + 1);
+    if (straddles(0, innerWidth)) { out.push(`"${el.textContent.trim().slice(0, 40)}" runs past the screen's edge (${name(el)})`); continue; }
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+      const ox = getComputedStyle(a).overflowX;
+      if (ox === "visible") continue;
+      const b = a.getBoundingClientRect();
+      if (straddles(b.left, b.right)) { out.push(`"${el.textContent.trim().slice(0, 40)}" runs past the edge of ${name(a)}, which ${ox === "hidden" || ox === "clip" ? "clips" : "scrolls"} (${name(el)})`); break; }
     }
   }
 
