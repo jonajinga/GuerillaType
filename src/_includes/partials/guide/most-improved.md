@@ -1,6 +1,6 @@
 <h2 id="most-improved">Most improved</h2>
 
-[Most improved](/most-improved/), under Compete, ranks the week's gains over each typist's own past speed, not top speed, so a beginner can win it. Filters chooses the run and the language.
+[Most improved](/most-improved/), under Compete, ranks the week's gains over each typist's own past speed, so a beginner can win. Filters chooses the run and the language.
 
 ### Which boards there are
 

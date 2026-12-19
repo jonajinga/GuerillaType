@@ -73,8 +73,8 @@ const squash = (s) => s.replace(/\s+/g, " ");
 /* The sentences the page, the guide and the privacy page hold. */
 /* Release 296: one line under the table; the rule of the score and of who is placed is in the page's i box. */
 const PAGE_NOTE = "Characters typed correctly in ranked runs, per member. No member is named.";
-const HELP_RULE = /camp's score is the characters its members typed correctly in ranked runs, which the site replays, divided by the number of members/;
-const HELP_ENTER = /Every camp of 5 or more is placed in the camp league, unless the person who made it turned off Enter the camp league/;
+const HELP_RULE = /a camp scores the characters its members typed correctly in ranked runs, divided by all its members/;
+const HELP_ENTER = /Every camp of 5 or more is in the camp league, unless the person who made it turns off Enter the camp league/;
 const GUIDE = [
   "Each camp on Camps has a Camp league row, which opens the Camp league.",
   "Every camp of 5 or more is in it unless the person who made the camp turns off Enter the camp league there.",

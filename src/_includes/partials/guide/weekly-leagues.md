@@ -1,6 +1,6 @@
 <h2 id="weekly-leagues">Weekly leagues</h2>
 
-[Weekly leagues](/leagues/), under Compete, puts you on a board of about 30 typists near your speed each week. Everyone signed in is in them from the start, and Leave weekly leagues, on the same page, takes you out at once, until you join again.
+[Weekly leagues](/leagues/), under Compete, puts you on a board with about 30 typists near your speed each week. Everyone signed in starts in one; to leave, press Leave weekly leagues on the same page.
 
 ### The five leagues
 

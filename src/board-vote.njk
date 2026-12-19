@@ -53,10 +53,10 @@
   <p class="board-line" id="vote-foot"></p>
 
   {{ you.help("vote-help", "How a vote works", [
-    ["One at a time", "I write each question and its answers, and there is one vote at a time, at the top of Feedback. When it closes, its result stays there until the next one opens."],
-    ["Voting", "With an account at least a day old, you can vote once on each question. Your vote cannot be changed or taken back."],
-    ["Results", "You see the results after you vote, and everyone sees them once the vote closes. Each answer shows as a share of the votes, however few there are, so a result from very few votes can show how those few voted, though never who."],
-    ["Nobody's vote", "I keep a mark that your account voted and, apart from it, a count for each answer, with nothing joining the two. So nobody, me included, can look up how you voted. The check beside your answer is kept on this device only."]
+    ["One at a time", "I write each question, and one vote is open at a time, at the top of Feedback. Its result stays there until the next vote opens."],
+    ["Voting", "With an account at least a day old, you can vote once on each question. You can't change or take back your vote."],
+    ["Results", "You see the results once you vote, and everyone sees them when the vote closes."],
+    ["Nobody's vote", "Nobody, me included, can look up how you voted. The site keeps that you voted apart from what you chose."]
   ], "", "the-feedback-board") }}
 </div>
 <script type="module" src="/assets/js/pages/board-vote.js?v={{ cssVersion }}"></script>

@@ -93,13 +93,13 @@
 
 {% import "partials/you/macros.njk" as you %}
 {%- if site.accounts.enabled %}
-{% set votesHelp = [["Votes", "With an account at least a day old, Vote counts you once for a post, and pressing it again takes the vote back. A vote follows the post, so your inbox tells you when it changes, unless you turn Follow off on the post or Posts you follow off in the inbox. Each post shows how many voted and how many follow it, never who. Voting closes when a post is Live or Not planned."]] %}
+{% set votesHelp = [["Votes", "With an account at least a day old, press Vote to back a post, and press it again to take your vote back. Your inbox tells you when a post you voted for changes, unless you turn off Follow on the post. Each post shows how many voted and how many follow it, never who."]] %}
 {%- else %}{% set votesHelp = [] %}{% endif %}
 {{ you.help("board-help", "How the board works", [
-  ["What is here", "Ideas, problems and requests for things to type that people sent from the contact form, and work I plan myself. I write each post in my words, or in the sender's if they ticked the box that allows it."],
-  ["Who sent it", "A post never shows who sent it. A problem about security or privacy is never published."],
-  ["Statuses", "Under review, Planned, Building, Live and Not planned. Not planned always says why, and Live links to its entry in What's new."],
-  ["Add yours", "Write to me from the <a href=\"/contact/\">contact form</a>. Your message stays private, under You, then Messages, and shows the post if I publish one."]
+  ["What is here", "Ideas, problems, and requests that people sent me, and work I plan myself. I write each post in my own words, or in the sender's if they allowed it."],
+  ["Who sent it", "A post never shows who sent it. I never publish a problem about security or privacy."],
+  ["Statuses", "Each post is Under review, Planned, Building, Live, or Not planned. Not planned always says why."],
+  ["Add yours", "Write to me from the <a href=\"/contact/\">contact form</a>. Your message stays private, under You, then Messages."]
 ].concat(votesHelp), "", "the-feedback-board") }}
 </div>
 <script type="module" src="/assets/js/pages/board-page.js?v={{ cssVersion }}"></script>
