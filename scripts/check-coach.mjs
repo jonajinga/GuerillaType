@@ -1040,10 +1040,12 @@ console.log("P. The answer's shape");
 /* ---- Q. The speed of each quarter of a run (release 498) ---- */
 console.log("Q. Speed by quarter");
 {
-  /* A run of 40 seconds typed at 60, 48, 36 and 24 wpm in its four quarters. */
-  const target = "a".repeat(400);
+  /* A run of 40 seconds typed at 60, 48, 36 and 24 wpm in its four quarters.
+     Speed counts whole words (release 561), so the text is words of four
+     letters and a space, and each quarter ends at the end of a word. */
+  const target = "aaaa ".repeat(80);
   const log = [];
-  const stretch = (keys, dt) => { for (let k = 0; k < keys; k++) log.push(["a", dt]); };
+  const stretch = (keys, dt) => { for (let k = 0; k < keys; k++) log.push([target[log.length], dt]); };
   stretch(50, 200); stretch(40, 250); stretch(30, 333); stretch(20, 500);
   const run = analyseRun(log, target, { ms: 40000 });
   chk(run.ms === 40000 && JSON.stringify(run.quarters) === "[60,48,36,24]", "Q. the quarters of a run are its net speed in each quarter of its time, whole wpm", JSON.stringify(run.quarters));
