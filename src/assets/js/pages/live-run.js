@@ -1052,8 +1052,10 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   /* Every Watch the replay button on the page, shown while no replay is open. */
   const replayButtons = () => [...document.querySelectorAll(".js-replay-open")];
   function setReplayButtons(open) { for (const b of replayButtons()) b.hidden = open; }
-  function replayButton() {
-    const b = btn(`${P}-replay-open`, "Watch the replay", "btn js-replay-open");
+  function replayButton(label = "Watch the replay") {
+    const b = btn(`${P}-replay-open`, "", "btn js-replay-open");
+    if (label === "Watch the replay") b.textContent = label;
+    else { b.innerHTML = `${icon("play")}<span>${label}</span>`; b.setAttribute("aria-label", "Watch the replay"); }
     b.addEventListener("click", () => openReplay());
     b.hidden = !!rview;
     return b;
@@ -1725,8 +1727,8 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       const myRow = rows.find((r) => r.you);
       if (mine) {
         verdict.textContent = mine.state === "counted"
-          ? (S.rn && S.rn.past && myRow ? `You would have finished ${ordinal(myRow.place)} of ${rows.length}: ${speed(mine.wpm)}.${S.rn.past.hidden === 1 ? " One racer is not shown." : S.rn.past.hidden > 1 ? ` ${S.rn.past.hidden} racers are not shown.` : ""}`
-            : S.rn && myRow ? `You finished ${ordinal(myRow.place)} of ${rows.length}: ${speed(mine.wpm)}.` : `You finished ${ordinal(mine.place)} of ${S.result.length}: ${speed(mine.wpm)}.`)
+          ? (S.rn && S.rn.past && myRow ? `You would have finished ${ordinal(myRow.place)} of ${rows.length}.${S.rn.past.hidden === 1 ? " One racer is not shown." : S.rn.past.hidden > 1 ? ` ${S.rn.past.hidden} racers are not shown.` : ""}`
+            : S.rn && myRow ? `You finished ${ordinal(myRow.place)} of ${rows.length}.` : `You finished ${ordinal(mine.place)} of ${S.result.length}.`)
           : mine.state === "not counted" ? "Your run was not counted. Type it again in the next race." : "You did not finish.";
         if (!verdict.dataset.said || verdict.dataset.said !== verdict.textContent) { verdict.dataset.said = verdict.textContent; say(verdict.textContent); }
       }
@@ -1744,85 +1746,114 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       });
     }
     ol.classList.add("place-list--finish");
-    /* Each row is its seat's: a phrase from that person shows beside it,
-       and every other seat's row has the mute button. */
-    const friendsWanted = [];
+    /* Each row is its seat's: a phrase from that person shows beside it.
+       What concerns one other racer (Race, Send my run, Add friend, and
+       Show their phrases) opens from their row as their sheet (release
+       564; the duels and race board), so the rows stay one line each. */
     ol.querySelectorAll(".place-list__row").forEach((li, k) => {
       const r = rowsNow[k];
       if (!r || !Number.isInteger(r.n)) return;
       li.dataset.n = String(r.n);
       const s = seatOf(r.n);
-      if (s && r.n !== S.me && S.me >= 0) (li.querySelector(".place-list__who") || li).append(muteButton(r.n, s));
-      /* Race (release 544; plans/races-more.md, changes 7 and 11): at the
-         finish of a group race or a Race now, each other signed-in racer's
-         row asks that one person to race now, on a fresh text, under the
-         rules of any ask (live/online.ts). Never a guest, a recording, or
-         a guest asking. */
-      if (S.result && s && !s.guest && !r.rec && r.n !== S.me && S.me >= 0 && !S.guest && (group() || S.rn) && /^[A-Za-z0-9-]{3,64}$/.test(s.handle)) {
-        const b = btn(`${P}-race-${r.n}`, "Race", "btn live-race-one");
-        b.setAttribute("aria-label", `Race ${s.handle} now`);
-        b.addEventListener("click", async () => {
-          const note = document.getElementById(`${P}-again-note`);
-          const { raceWith } = await import("../social/online-now.js");
-          raceWith(s.handle, (t) => { if (note) note.textContent = t || ""; if (t) say(t); }, b);
-        });
-        li.append(b);
-        friendsWanted.push({ li, handle: s.handle, n: r.n });
-      }
+      if (!s || r.n === S.me || S.me < 0 || r.rec) return;
+      const named = !s.guest && /^[A-Za-z0-9-]{3,64}$/.test(s.handle);
+      const canRace = !!S.result && named && !S.guest && (group() || S.rn);
+      const canFriend = !!S.result && named && !S.guest;
+      if (!S.client && !canRace && !canFriend) return;
+      const more = btn(`${P}-more-${r.n}`, "", "place-list__more");
+      more.setAttribute("aria-label", `More for ${s.handle}`);
+      more.setAttribute("aria-haspopup", "dialog");
+      more.innerHTML = icon("ellipsis");
+      more.addEventListener("click", () => openRacer(r, s, { canRace, canFriend, named }, more));
+      li.classList.add("place-list__row--more");
+      li.append(more);
     });
     holder.replaceChildren(ol);
-    addSendButtons(friendsWanted);
     renderActions();
     paintSaid();
     if (keep && keep !== document.activeElement.id) { const again = document.getElementById(keep); if (again) again.focus({ preventScroll: true }); }
   }
 
-  /* Send my run (release 550; plans/races-more.md, change 7): beside each
-     friend's row at the finish, your run from this race as a recorded duel
-     to them, on the same text, as the Duel sheet sends a run just typed
-     (D5): its words as numbers in the site's list and its keystrokes,
-     replayed by the service. Only for a friend, as a duel is, and only
-     when this browser's own replay accepts the run. */
-  async function addSendButtons(rows) {
-    if (!rows.length || !Array.isArray(S.ownKeys) || !S.ownKeys.length || !S.own || !S.text) return;
-    /* The list is drawn again as results arrive: the run is checked and
-       the friends asked once for the finish, and a run sent stays sent. */
-    const key = rows.map((x) => x.handle).sort().join(" ");
-    if (!S.send || S.send.key !== key) {
-      S.send = { key, sent: S.send ? S.send.sent : new Set(), ready: (async () => {
-        const [sheet, who] = await Promise.all([import("../social/duel-sheet.js"), import("../social/add-friend.js")]);
-        const run = sheet.duelRunOf({ text: S.text, keylog: S.ownKeys, wpm: S.own.wpm });
-        return run ? { run, states: await who.friendStates(rows.map((x) => x.handle)) } : null;
+  /* Send my run (release 550; plans/races-more.md, change 7): to a friend
+     who raced, your run from this race as a recorded duel to them, on the
+     same text, as the Duel sheet sends a run just typed (D5): its words as
+     numbers in the site's list and its keystrokes, replayed by the
+     service. Only for a friend, as a duel is, and only when this browser's
+     own replay accepts the run. Since release 564 it is a row of that
+     racer's sheet. The run is checked once for the finish, and a run sent
+     stays sent. */
+  async function sendReady() {
+    if (!Array.isArray(S.ownKeys) || !S.ownKeys.length || !S.own || !S.text) return null;
+    if (!S.send) {
+      S.send = { sent: new Set(), ready: (async () => {
+        const sheet = await import("../social/duel-sheet.js");
+        return sheet.duelRunOf({ text: S.text, keylog: S.ownKeys, wpm: S.own.wpm }) || null;
       })().catch(() => null) };
     }
-    const got = await S.send.ready;
-    if (!got || !got.states) return;
-    const { run, states } = got;
-    for (const x of rows) {
-      if (states.get(x.handle) !== "friends" || !x.li.isConnected || x.li.querySelector(".live-send-one")) continue;
-      const done = S.send.sent.has(x.handle);
-      const b = btn(`${P}-send-${x.n}`, done ? "Sent" : "Send my run", "btn live-race-one live-send-one");
-      if (done) { b.disabled = true; x.li.append(b); continue; }
-      b.setAttribute("aria-label", `Send ${x.handle} your run as a duel`);
-      b.addEventListener("click", async () => {
-        const note = document.getElementById(`${P}-again-note`);
-        b.disabled = true;
-        try {
-          const { DUEL_LIST } = await import("../engine/word-numbers.js");
-          await (await inbox()).startDuel(x.handle, { list: DUEL_LIST, words: run.numbers, log: run.log });
-          b.textContent = "Sent";
-          S.send.sent.add(x.handle);
-          if (note) note.textContent = `${x.handle} has your run. Their result reaches your inbox.`;
-          say(`${x.handle} has your run.`);
-        } catch (e) {
-          b.disabled = false;
-          const t = e && e.message ? e.message : "Your run could not be sent. Try again.";
-          if (note) note.textContent = t;
-          say(t);
-        }
-      });
-      x.li.append(b);
+    return S.send.ready;
+  }
+  function sendButton(handle, n, run) {
+    const note = () => document.getElementById(`${P}-again-note`);
+    const done = S.send.sent.has(handle);
+    const b = btn(`${P}-send-${n}`, done ? "Sent" : "Send my run", "btn live-send-one");
+    if (done) { b.disabled = true; return b; }
+    b.setAttribute("aria-label", `Send ${handle} your run as a duel`);
+    b.addEventListener("click", async () => {
+      b.disabled = true;
+      try {
+        const { DUEL_LIST } = await import("../engine/word-numbers.js");
+        await (await inbox()).startDuel(handle, { list: DUEL_LIST, words: run.numbers, log: run.log });
+        b.querySelector(".glist__label") ? (b.querySelector(".glist__label").textContent = "Sent") : (b.textContent = "Sent");
+        S.send.sent.add(handle);
+        const t = `${handle} has your run. Their result reaches your inbox.`;
+        if (note()) note().textContent = t;
+        say(`${handle} has your run.`);
+      } catch (e) {
+        b.disabled = false;
+        const t = e && e.message ? e.message : "Your run could not be sent. Try again.";
+        if (note()) note().textContent = t;
+        say(t);
+      }
+    });
+    return b;
+  }
+
+  /* A racer's sheet (release 564): Race now, Send my run, Add friend, their
+     page, and Show their phrases, each only where it was offered before. */
+  async function openRacer(r, s, { canRace, canFriend, named }, opener) {
+    const note = () => document.getElementById(`${P}-again-note`);
+    const say2 = (t) => { if (note()) note().textContent = t || ""; if (t) say(t); };
+    const actions = [];
+    let states = null;
+    if (canFriend) {
+      try { states = await (await import("../social/add-friend.js")).friendStates([s.handle]); } catch { states = null; }
     }
+    if (canRace) {
+      const b = btn(`${P}-race-${r.n}`, "Race now", "btn live-race-one");
+      b.setAttribute("aria-label", `Race ${s.handle} now`);
+      b.addEventListener("click", async () => {
+        const { raceWith } = await import("../social/online-now.js");
+        raceWith(s.handle, say2, b);
+      });
+      actions.push(b);
+    }
+    if (canFriend && states && states.get(s.handle) === "friends") {
+      const run = await sendReady();
+      if (run) actions.push(sendButton(s.handle, r.n, run));
+    }
+    if (canFriend) {
+      try {
+        const m = await import("../social/add-friend.js");
+        const f = m.friendButton(s.handle, states || new Map([[s.handle, "none"]]), say2);
+        if (f) { f.id = `${P}-add-friend-${r.n}`; actions.push(f); }
+      } catch { /* the sheet keeps its other rows */ }
+    }
+    const { openRacerSheet } = await import("../social/racer-sheet.js");
+    openRacerSheet({
+      id: `${P}-racer`, handle: s.handle, rankNo: s.rank || undefined, pic: s.pic, actions, opener,
+      href: named ? `/u/${encodeURIComponent(s.handle)}` : "",
+      mute: S.client ? { id: `${P}-mute-${r.n}`, on: S.muted.has(r.n), onChange: (on) => { if (on !== S.muted.has(r.n)) toggleMute(r.n); } } : null,
+    });
   }
 
   /* Race this (release 546): a race of your own on a past race's text,
@@ -1860,16 +1891,21 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     }
   }
 
+  /* The finish's actions (release 564; the duels and race board): one
+     primary button, Race again, then three quiet buttons of one width,
+     Replay, Share and Say, so two filled buttons never stand side by
+     side. Add friend is a row of that racer's sheet. Share is the run's
+     own Share on the card, which Your run folds away. */
   function renderActions() {
     if (!box) return;
     let row = box.querySelector(`#${P}-actions`);
     const t = them();
     if (!S.result) { if (row) row.remove(); return; }
     if (row) return;
-    row = el("div", "ranked-result__actions");
+    row = el("div", "ranked-result__actions live-actions");
     row.id = `${P}-actions`;
     const past = S.rn && S.rn.past && S.rn.past.of ? S.rn.past : null;
-    const again = btn(`${P}-again`, past ? "Race this again" : S.rn ? "Race now" : "Race again", "btn btn--primary");
+    const again = btn(`${P}-again`, past ? "Race this again" : S.rn ? "Race now" : "Race again", "btn btn--primary live-actions__main");
     again.addEventListener("click", () => {
       again.disabled = true;
       /* Race this (release 546): the same past race once more. */
@@ -1878,22 +1914,64 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       if (S.rn) { raceNowAgain(again); return; }
       raceAgain();
     });
-    row.append(again, replayButton(), sayCtl.el);
+    const quiet = el("div", "live-actions__quiet");
+    const rep = replayButton("Replay");
+    const share = btn(`${P}-share`, "", "btn live-actions__share");
+    share.innerHTML = `${icon("share-2")}<span>Share</span>`;
+    share.addEventListener("click", () => { const b = document.getElementById("tt-share"); if (b) b.click(); });
+    share.hidden = !document.getElementById("tt-share");
+    quiet.append(rep, share, sayCtl.el);
+    row.append(again, quiet);
     box.append(row, replayHost);
     const note = el("p", "ranked-result__friend-note");
     note.id = `${P}-again-note`;
     note.setAttribute("role", "status");
     if (!group() && S.againFrom >= 0 && t) note.textContent = `${t.handle} wants to race again.`;
     box.append(note);
+    if (runRow && runRow.isConnected) box.append(runRow.parentNode.parentNode);
     again.focus({ preventScroll: false });
-    /* Add friend, when the two are not friends (the site's own button). */
-    if (!group() && t && !S.guest && /^[A-Za-z0-9-]{3,64}$/.test(t.handle) && !t.guest) {
-      import("../social/add-friend.js").then(async (m) => {
-        const states = await m.friendStates([t.handle]);
-        const b = m.friendButton(t.handle, states || new Map([[t.handle, "none"]]), (msg) => { note.textContent = msg; });
-        if (b && box.isConnected && !box.querySelector("[data-add-friend]")) { b.id = `${P}-add-friend`; row.append(b); }
-      }).catch(() => {});
-    }
+  }
+
+  /* Your run (release 564): at a race's finish the run's own card (its
+     speed, Next test, Share and its details) folds into one row, so the
+     finish shows one speed for the run, the service's, and one Share. The
+     row opens the card where it always was. */
+  let runRow = null;
+  function foldCard(resultsEl, r) {
+    resultsEl.classList.add("is-live-folded", "is-head-to-head");
+    const g = el("div", "glist live-run-fold");
+    const rows = el("div", "glist__rows");
+    runRow = btn(`${P}-your-run`, "", "glist__row live-run-fold__row");
+    runRow.setAttribute("aria-expanded", "false");
+    runRow.setAttribute("aria-controls", resultsEl.id || "tt-results");
+    const label = el("span", "glist__label", "Your run");
+    const setup = resultsEl.querySelector("#tt-setup-line");
+    const secs = Math.round((Number(r && r.ms) || 0) / 1000);
+    const sub = el("span", "glist__sub", [setup ? setup.textContent.trim() : "", secs > 0 ? `${secs} ${secs === 1 ? "second" : "seconds"}` : ""].filter(Boolean).join(", "));
+    label.append(sub);
+    const chev = el("span", "glist__chevron");
+    chev.innerHTML = icon("chevron-down");
+    runRow.append(label, chev);
+    runRow.addEventListener("click", () => {
+      const open = resultsEl.classList.toggle("is-live-folded") === false;
+      runRow.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    rows.append(runRow);
+    g.append(rows);
+    box.append(g);
+  }
+  /* The card's large speed takes the service's figure once it answers,
+     so the run has one speed on the page (release 564: it showed 53.44 on
+     the card and 53.45 in the list). */
+  async function cardSpeedFrom(resultsEl, wpm) {
+    try {
+      const data = resultsEl._card;
+      if (!data || !data.measures || !data.measures.speed || !Number.isFinite(Number(wpm))) return;
+      const [{ speedNumber }, layout, { getActive }] = await Promise.all([import("../util/speed-unit.js"), import("../util/results-layout.js"), import("../profiles.js")]);
+      data.measures.speed = { ...data.measures.speed, value: speedNumber(Number(wpm), speedUnit()) };
+      const p = getActive();
+      layout.arrangeCard(resultsEl, layout.cardLayout((p && p.preferences) || {}), data);
+    } catch { /* the card keeps the browser's figure */ }
   }
 
   function decorateResults(resultsEl, r, { stopped } = {}) {
@@ -1910,10 +1988,10 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     box.id = `${P}-result`;
     box.setAttribute("aria-label", group() ? "Live race" : "Live duel");
     const eyebrow = el("p", "ranked-result__eyebrow");
-    eyebrow.innerHTML = `${icon("radio")}<span>${group() ? "Live race" : `Live duel${them() ? " with " : ""}`}</span>`;
-    if (!group() && them()) { const n = el("span", "live-result__name"); setCodename(n, them().handle, them().rank || undefined); eyebrow.append(n); }
+    /* "Live duel, 10 words": who raced is the list under it (release 564). */
+    eyebrow.innerHTML = `${icon("radio")}<span>${group() ? "Live race" : "Live duel"}${S.words ? `, ${S.words} words` : ""}</span>`;
     if (S.watching > 0) eyebrow.append(watchingSpan(S.watching));
-    verdict = el("p", "ranked-result__verdict");
+    verdict = el("p", "ranked-result__verdict live-result__verdict");
     verdict.id = `${P}-verdict`;
     verdict.setAttribute("role", "status");
     box.append(eyebrow, verdict);
@@ -1933,11 +2011,13 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     S.ownKeys = keylog;
     if (!S.doneSent && S.client) { S.client.done(ms); S.doneSent = true; }
     verdict.textContent = "Sending your run…";
+    foldCard(resultsEl, r);
     renderFinish();
     (async () => {
       try {
         const out = await S.api.sendLiveRun(S.code, toBase64Url(encodeLog(keylog, { quantum: 1 })), S.guest && S.guest.token);
         S.own = { wpm: out.wpm, acc: out.acc, ms: out.ms };
+        cardSpeedFrom(resultsEl, out.wpm);
         if (!S.result) verdict.textContent = "Sent. Waiting for the result.";
         renderFinish();
       } catch (e) {

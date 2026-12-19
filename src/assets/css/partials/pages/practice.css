@@ -209,17 +209,26 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
    the accuracy under it, smaller; figures are tabular. A race ends on the
    same list. */
 .place-list{list-style:none;margin:0 auto;padding:0;max-width:28rem;display:grid;gap:var(--space-2);text-align:left;font-family:var(--font-sans)}
-.place-list__row{display:grid;grid-template-columns:1.25rem minmax(0,1fr) auto;align-items:center;column-gap:var(--space-2);row-gap:var(--space-1);min-height:var(--tap-target, 44px);padding:var(--space-2) var(--space-3);border-radius:var(--radius);background:var(--bg-2)}
-.place-list__place{font-variant-numeric:tabular-nums;font-weight:var(--fw-semibold);color:var(--fg-2);text-align:center}
-.place-list__who{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--space-2);row-gap:var(--space-1);min-width:0}
-.place-list__disc{width:28px;height:28px;flex:none;font-size:.8rem;margin:0}
+.place-list__row{display:grid;grid-template-columns:1.5rem minmax(0,1fr) auto;align-items:center;column-gap:var(--space-2);row-gap:var(--space-1);min-height:var(--tap-target, 44px);padding:var(--space-2) var(--space-3);border-radius:var(--radius);background:var(--bg-2)}
+.place-list__place{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;font-variant-numeric:tabular-nums;font-size:var(--fs-150);font-weight:var(--fw-semibold);color:var(--fg-2);text-align:center}
+/* The first three on a medal's color, as the leaderboards draw them (P5,
+   pages/leaderboards.css .lb__medal; release 564). */
+.place-list__place[data-medal]{color:var(--bg-0);font-weight:var(--fw-bold)}
+.place-list__place[data-medal="1"]{background:var(--warn)}
+.place-list__place[data-medal="2"]{background:var(--fg-2)}
+.place-list__place[data-medal="3"]{background:color-mix(in oklab, var(--warn) 45%, var(--bad))}
+.place-list__who{display:flex;flex-wrap:nowrap;align-items:center;column-gap:var(--space-2);row-gap:var(--space-1);min-width:0}
+/* The name keeps its place beside the picture and wraps inside its own
+   room, never under the picture (release 564). */
+.place-list__who > .place-list__name{flex:0 1 auto;min-width:0}
+.place-list__disc{width:32px;height:32px;flex:none;font-size:.85rem;margin:0}
 .place-list__name{color:var(--fg-0);font-size:var(--fs-200);font-weight:var(--fw-semibold);overflow-wrap:break-word;max-width:100%}
-.place-list__you{font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-1);padding:0 .4em;border:1px solid var(--sep);border-radius:var(--radius)}
+.place-list__row[data-you]{background:var(--bg-3)}
 .place-list__figures{display:grid;justify-items:end;text-align:right;font-variant-numeric:tabular-nums;line-height:1.3}
 .place-list__wpm{font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0);white-space:nowrap}
 .place-list__acc{font-size:var(--fs-200);color:var(--fg-2)}
-.place-list__trophy{display:inline-flex;justify-content:center;color:var(--fg-0)}
-.place-list__trophy .icon{width:20px;height:20px}
+.place-list__trophy{display:inline-flex;justify-content:center;color:var(--warn)}
+.place-list__trophy .icon{width:18px;height:18px}
 .place-list__note{grid-column:2 / -1;font-size:var(--fs-200);color:var(--fg-2)}
 .ranked-result__note{margin:var(--space-2) 0 0;font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
 .ranked-result__duel-line{display:flex;justify-content:center;text-align:center;margin-top:var(--space-3)}
@@ -227,12 +236,9 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .ranked-result__duel:hover{background:var(--bg-1)}
 .ranked-result__duel:focus-visible{outline:2px solid var(--focus,currentColor);outline-offset:2px}
 .ranked-result__duel .icon{width:18px;height:18px;flex:none}
-/* On a phone the figures go under the name, so a long codename has the
-   whole row to itself and is not broken. */
-@media (max-width:26.25em){
-  .place-list__who{flex-wrap:wrap}
-  .place-list__figures{grid-column:2;display:flex;align-items:baseline;justify-items:start;gap:var(--space-2);text-align:left}
-}
+/* The figures stay at the row's end at every width (release 564): the
+   rank is the picture's patch and your own row reads You, so a codename
+   has its column to itself and wraps inside it when it must. */
 .ranked-result .place-list + .ranked-result__actions{justify-content:center;flex-wrap:nowrap;max-width:28rem;margin-inline:auto}
 .ranked-result .place-list + .ranked-result__actions > .btn{flex:1 1 0;min-width:0;min-height:var(--tap-target, 44px);padding-inline:.35rem;font-size:var(--fs-200);white-space:normal;overflow-wrap:anywhere}
 /* The daily result's picture (release 56; share/daily-share.js): the
@@ -610,7 +616,6 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .live-places{max-width:62ch;margin:0 auto var(--space-3)}
 .live-places .place-list{max-width:none}
 .live-places .place-list__row{min-height:var(--tap-target, 44px)}
-.place-list--race .place-list__you{font-size:var(--fs-200)}
 /* A group race lists up to eight racers, a row each, and never scrolls. On
    a phone the figures stay at the row's end, so eight rows stay short; a long
    codename wraps inside its own column. */
@@ -625,6 +630,44 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .live-list .place-list{max-width:none}
 .live-result .ranked-result__actions{justify-content:center;gap:var(--space-2)}
 .live-result .ranked-result__actions .btn{flex:1 1 9rem;min-width:0;white-space:normal;overflow-wrap:anywhere}
+/* The race's finish (release 564; the duels and race board, December 19,
+   2026): a heading that says the place, one line a racer, one primary
+   button, three quiet buttons of one width, and the run folded into one
+   row. */
+.live-result{max-width:36rem;margin-inline:auto;text-align:left}
+.live-result .ranked-result__eyebrow{justify-content:flex-start;text-transform:none;letter-spacing:0;font-size:var(--fs-150);font-weight:var(--fw-regular);color:var(--fg-2)}
+.live-result__verdict{margin:var(--space-1) 0 0;font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.25;color:var(--fg-0);text-align:left;max-width:none}
+.live-result .live-actions{display:flex;flex-direction:column;align-items:stretch;gap:var(--space-2);max-width:none;margin-top:var(--space-4)}
+.live-result .live-actions .live-actions__main{width:100%;flex:none;min-height:48px}
+.live-actions__quiet{display:grid;grid-template-columns:repeat(auto-fit, minmax(0, 1fr));gap:var(--space-2)}
+.live-actions__quiet > *{min-width:0}
+.live-actions__quiet > [hidden]{display:none}
+.live-result .live-actions__quiet .btn,.live-actions__quiet .live-say__btn{width:100%;min-height:48px;gap:var(--space-2);padding-inline:var(--space-2);white-space:normal;justify-content:center}
+.live-actions__quiet .btn .icon{width:18px;height:18px;flex:none}
+.live-actions__quiet .live-say{display:flex}
+/* Another racer's row opens their sheet: one button, stretched over the row. */
+.place-list__row--more{position:relative;grid-template-columns:1.5rem minmax(0,1fr) auto 20px}
+/* On a phone the finish's rows take a little less room at their sides, so
+   a generated codename usually stays on one line beside the picture. */
+@media (max-width:26.25em){.place-list--finish .place-list__row{padding-inline:var(--space-2);column-gap:6px}}
+.place-list__more{display:inline-grid;place-items:center;width:20px;min-height:24px;padding:0;border:0;background:none;color:var(--fg-2);cursor:pointer}
+.place-list__more::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.place-list__more .icon{width:20px;height:20px}
+.place-list__more:focus-visible{outline:none}
+.place-list__row--more:has(.place-list__more:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.place-list__row--more:hover{background:var(--bg-3)}
+.racer-sheet__title{display:flex;align-items:center;gap:var(--space-3)}
+.racer-sheet__disc{width:40px;height:40px;flex:none}
+.racer-sheet .glist + .glist{margin-top:var(--space-4)}
+.racer-sheet button.glist__row{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}
+.live-run-fold{margin-top:var(--space-4)}
+.live-run-fold__row{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}
+.live-run-fold__row[aria-expanded="true"] .glist__chevron .icon{transform:rotate(180deg)}
+.results.is-live-folded > :not(.live-result){display:none!important}
+/* A race's or a duel's finish has its own next step (Race again, Rematch,
+   Pass it on), so the card's Next test, which would leave it, is not
+   shown there (release 564). */
+.results.is-head-to-head .results__actions [onclick*="ttRestart"]{display:none!important}
 /* Watching (release 482, L5; B4). The eye and how many watch sit beside the
    word Live; Open to watch is a switch in the lobby; a watcher's race is the
    text with each racer's cursor laid over the letter they have reached, a

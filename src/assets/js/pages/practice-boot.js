@@ -6390,7 +6390,10 @@ document.addEventListener("keydown", (e) => {
   /* The action that carries Enter; on a ranked run's card that is
      Another ranked run. */
   const primary = resultsEl.querySelector('.results__actions [aria-keyshortcuts="Enter"]') || resultsEl.querySelector(".results__actions .btn--primary");
-  if (!primary) return;
+  /* A race's or a duel's finish leaves Next test out (release 564), so
+     Enter does not press it there; elsewhere a hidden action still
+     answers Enter (Settings can hide the card's actions). */
+  if (!primary || (resultsEl.classList.contains("is-head-to-head") && primary.matches('[onclick*="ttRestart"]'))) return;
   e.preventDefault();
   primary.click();
 });

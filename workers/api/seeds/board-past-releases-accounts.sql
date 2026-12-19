@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 284 new posts, one feature each, oldest first.
+-- 285 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1741,3 +1741,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-19T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-563' AND title = 'Typing stops at a mistake in a race' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A race''s result on one screen', 'Each racer in a result is one line, with the picture beside the name and the rank on the picture. Your own line reads You. A race''s result has one main button, Race again. Replay, Share and Say sit under it, quietly, at one width. Press another racer''s line for what concerns them: Race now, Send my run, Add friend, their page, and Show their phrases. Your run''s own card folds into one line at a race''s finish, so the result shows one speed for your run. A race or duel result no longer offers Next test, which left the race, or two filled buttons side by side.', 'live', '["compete"]', NULL, NULL, 'release-564', 0, NULL, NULL, '2026-12-19T12:00:00.000Z', '2026-12-19T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-564' AND title = 'A race''s result on one screen');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-19T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-564' AND title = 'A race''s result on one screen' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

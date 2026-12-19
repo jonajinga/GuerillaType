@@ -10,7 +10,15 @@
    row, and `note` is one short line under the row, or nothing. The
    speed is in the person's own unit. Each row is labeled in words for a
    screen reader: "1st, CedarHeron219, 91 wpm, 98.4%". A codename is
-   whole, and wraps onto a line of its own before it is cut. */
+   whole, and wraps onto a line of its own before it is cut.
+
+   One line a person (release 564; the owner's approval of the duels and
+   race board, December 19, 2026): the place, on a medal's color for the
+   first three as the leaderboards draw them; the picture, with the rank's
+   patch on it in place of the rank's name before the codename; the
+   codename, or "You" on the viewer's own row (the codename stays in the
+   row's label, and in the page for anything that reads it); and the
+   figures at the row's end at every width. */
 import { discNode } from "./person.js";
 import { setCodename } from "./rank-tag.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
@@ -51,19 +59,23 @@ export function placeList(rows) {
     place.className = "place-list__place";
     place.setAttribute("aria-hidden", "true");
     place.textContent = String(r.place);
+    if (r.place >= 1 && r.place <= 3 && rows.length > 1) place.dataset.medal = String(r.place);
 
     const who = document.createElement("span");
     who.className = "place-list__who";
     const name = document.createElement("span");
     name.className = "place-list__name";
-    setCodename(name, r.handle, r.rankNo);
-    who.append(discNode(r.handle, "place-list__disc", r.pic, r.rankNo, { patch: false }), name);
+    setCodename(name, r.handle);
+    who.append(discNode(r.handle, "place-list__disc", r.pic, r.rankNo, { patch: true }));
     if (r.you) {
+      /* "You" where the codename would be; the codename stays in the
+         row's label, and in the page, not drawn, for anything that reads it. */
       const you = document.createElement("span");
-      you.className = "place-list__you";
+      you.className = "place-list__name place-list__you";
       you.textContent = "You";
-      who.append(you);
-    }
+      name.hidden = true;
+      who.append(you, name);
+    } else who.append(name);
 
     const figures = document.createElement("span");
     figures.className = "place-list__figures";

@@ -235,6 +235,8 @@ async function addFriendTo(box, d) {
   note.hidden = true;
   const b = m.friendButton(them, states || new Map([[them, "none"]]), (msg) => { note.textContent = msg; note.hidden = !msg; });
   if (!b) return;
+  /* One filled button on a finish (release 564): Add friend is quiet. */
+  b.classList.remove("btn--primary");
   const row = document.createElement("p");
   row.className = "ranked-result__friend";
   const who = document.createElement("span");
@@ -832,6 +834,9 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     const box = document.createElement("section");
     box.className = "ranked-result";
     box.id = `${P}-result`;
+    /* A duel's finish leads on to the duel's own next step, never Next
+       test, which would leave it (release 564). */
+    resultsEl.classList.add("is-head-to-head");
     box.setAttribute("aria-label", kind.label);
     const eyebrow = `<p class="ranked-result__eyebrow">${htmlEscape(kind.name(item))}</p>`;
     const keylog = Array.isArray(r && r.keylog) ? r.keylog : [];
