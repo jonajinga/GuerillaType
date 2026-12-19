@@ -152,7 +152,7 @@ if(!nx){g("next-lesson-label").textContent="The course";g("next-lesson-title").t
 {% infoSheet "lessons-about", "About the lessons", "lessons" %}
 <p class="info-sheet__lede">New to touch typing? <a href="/guide/where-to-start/">Start with the guide</a>.</p>
 <dl class="lessons-about lc-about">
-  <div class="lessons-about__item lc-about__item"><dt>Training</dt><dd>Training builds each lesson from your own letters. You start with six, and the next unlocks when the newest one reaches your target speed and every unlocked letter your target accuracy. The letter you are least sure of, the focus letter, is in every word. A lesson lasts as long as you set. Set the targets and the length in <a href="/settings/#letters">Settings</a>. On the map, the focus letter has a thick outline, an unlocked letter shows how sure you are of it, and a letter still locked is hatched.</dd></div>
+  <div class="lessons-about__item lc-about__item"><dt>Training</dt><dd>Training builds each lesson from your own letters. You start with six, and a new one unlocks once your newest letter reaches your target speed and every letter your target accuracy. Set the targets and a lesson's length in <a href="/settings/#letters">Settings</a>. On the map, a thick outline marks your focus letter, which is in every word, and a hatched letter is still locked.</dd></div>
   {%- for g in L.groups %}{% if g.desc %}
   <div class="lessons-about__item lc-about__item"><dt>{{ g.label }}</dt><dd>{{ g.desc }}</dd></div>
   {%- endif %}{% endfor %}
