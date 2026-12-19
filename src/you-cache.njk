@@ -105,17 +105,16 @@
   <noscript><p class="lib-empty">Your items needs JavaScript: what you own is kept in your browser.</p></noscript>
 
   {%- set cacheHelp = [
-    ["Your items", "Every item you bought in the Shop. The switch at the top shows You, Keyboards or Room. Press a thing to open it: wear it on your picture or take it off, or sell it back."],
-    ["Keyboards", "The keyboards you own, each with whether it is on your desk. Press one to put it on the desk of your room or take it off, or to sell it back. One keyboard sits on the desk at a time, and your gorilla keeps its own."],
-    ["Room", "The things, kinds, styles and frames you own for your room, each with where it is. Press one to place it in your room or put it away, or to sell back a thing or frame you bought."],
-    ["Gear", "Hats, glasses, things at the neck and on the back, and flags: a camp flag or a country flag. Four pieces at most, worn at once, plus a frame, a bandana and your rank's patch."],
-    ["Country flags", "A country flag flies in place of a camp flag, one flag at a time. A flag says nothing about where you live: anyone may fly any flag, and none is shown unless you put it on."],
-    ["Small pictures", "Gear that breaks the circle shows on pictures of 96 pixels and up, such as Your picture and the head of You. A frame, a bandana, face paint and the face-and-body details show everywhere, even on the You button."],
-    ["Other characters", "Every item fits every character. Things on the face move to that head's eyes and mouth."],
-    ["Kits", "An outfit saved with a name, worn again with one press. Up to six."],
-    ["Who sees it", "Only you, wherever this browser draws your own picture. " + ("Friends, your public page and the runs you share" if site.accounts.enabled else "The runs you share") + " show your picture without its gear for now."]
+    ["Your items", "Everything you've bought in the Shop. The switch at the top moves between You, Keyboards, and Room. Press an item to wear it, take it off, or sell it back."],
+    ["Gear", "Hats, glasses, things for the neck and back, and flags. You can wear four pieces at once, plus a frame, a bandana, and your rank's patch. Every piece fits every character."],
+    ["Country flags", "A country flag takes the place of a camp flag, and you fly one at a time. A flag says nothing about where you live: anyone may fly any flag."],
+    ["Small pictures", "Small pictures, such as the You button, show only what fits inside the circle: a frame, a bandana, face paint, and the like. Gear that sticks out shows on larger pictures, such as Your picture."],
+    ["Kits", "Save what you're wearing under a name, and put it all back on with one press. You can keep up to six."],
+    ["Keyboards", "The keyboards you own. Press one to put it on the desk in your room, take it off, or sell it back. One keyboard sits on the desk at a time; your gorilla always keeps its own."],
+    ["Room", "What you own for your room, and where each thing is. Press one to place it or put it away. Things and frames you bought can be sold back."],
+    ["Who sees it", "For now, your gear shows only on your own screen. " + ("Your friends, visitors to your public page, and anyone you share a run with see your picture without it." if site.accounts.enabled else "Anyone you share a run with sees your picture without it.")]
   ] %}
-  {%- if site.accounts.enabled %}{% set cacheHelp = cacheHelp.concat([["Your devices", "Signed in, what you own and what you wear reach your other devices with your profile."], ["Your flag and codename", "While you wear a country flag, a small flag shows beside your codename wherever it is shown, on a flagpole beside your picture where that shows too. Turn off Show my flag beside my codename, here in your items, to show none."]]) %}{% endif %}
+  {%- if site.accounts.enabled %}{% set cacheHelp = cacheHelp.concat([["Your devices", "Signed in, what you own and what you wear reach your other devices."], ["Your flag and codename", "While you wear a country flag, others see a small flag beside your codename. To hide it, turn off Show my flag beside my codename, here in Your items."]]) %}{% endif %}
   {{ you.help("cache-help", "How outfitting works", cacheHelp, "cache-about", "guerillacoin") }}
 </div>
 {% include "partials/you/item-sheet.njk" %}
