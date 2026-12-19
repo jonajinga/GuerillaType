@@ -1,6 +1,6 @@
 ## Game boards
 
-The [game boards](/leaderboards/games/), under Compete, hold a leaderboard for each mode of the games, this week and of all time. A round posts itself when it ends, once the server has checked it.
+The [game boards](/leaderboards/games/), under Compete, hold a leaderboard for each game mode, for this week and for all time. A round posts itself when it ends, once the site has checked it.
 
 ### Which game boards there are
 

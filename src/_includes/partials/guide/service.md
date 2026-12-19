@@ -1,6 +1,6 @@
 ## Service
 
-Service counts effort, apart from speed, ranks and levels. Its unit is the **service point**, and every kind of typing earns them: tests, lessons, drills, books, quotes, dictation, endurance runs, your texts, races against a shared run, calls in the dispatcher, and the rounds of the games.
+Service counts effort, not speed. Every kind of typing earns **service points**, from tests, lessons, and books to races, dispatcher calls, and the games.
 
 ### How service points are counted
 

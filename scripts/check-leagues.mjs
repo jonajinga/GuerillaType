@@ -65,7 +65,7 @@ const squash = (s) => s.replace(/\s+/g, " ");
 
 /* The sentences the guide and the privacy page hold. */
 const GUIDE = [
-  "puts you on a board of about 30 typists near your speed each week. Everyone signed in is in them from the start, and Leave weekly leagues, on the same page, takes you out at once, until you join again.",
+  "puts you on a board with about 30 typists near your speed each week. Everyone signed in starts in one; to leave, press Leave weekly leagues on the same page.",
   "There are five leagues, named for the rating's tiers: Bronze, Silver, Gold, Platinum and Diamond. Everyone starts in Bronze.",
   "A board that would have fewer than 10 typists joins the board nearest to it in speed, and when fewer than 10 are placed in all, they share one board.",
   "Your score for the week is your best ranked run of the week, as the server measured it.",

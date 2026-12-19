@@ -58,7 +58,7 @@ pageSlug: ranks
     </ol>
   </section>
 
-  {%- set whereMore = "Signed in, your rank has its own line above your codename in your picture's menu, on You and on your public page, comes before it in the inbox and in duels, sits beside it in friends lists, and follows it on the leaderboards. Its insignia shows once: before the rank's name, or as a patch at the lower left of your picture. Beside other people's codenames, a rank is the one their account keeps, or else the rank of their public page's level." if site.accounts.enabled else "" %}
+  {%- set whereMore = "Signed in, your rank shows with your codename across the site, such as on You, on your public page, and on the leaderboards." if site.accounts.enabled else "" %}
   <section class="glist__group" id="ranks-where" aria-labelledby="ranks-where-title">
     <h2 class="glist__title" id="ranks-where-title">Where your rank shows</h2>
     <ul class="glist__rows">
@@ -69,12 +69,12 @@ pageSlug: ranks
 </div>
 </div>
 {%- set about = [
-  ["Level", "Each level is " + (rankRules.step | string) + " wpm of measured speed: level " + (rankRules.example.level | string) + " is " + (rankRules.example.from | string) + " up to " + (rankRules.example.to | string) + " wpm."],
-  ["Speed", "How fast you type the common words of your language, with each mistake costing the time it takes to fix it."],
-  ["Reads", "Your last " + (rankRules.presses | num) + " key presses, so it rises as you improve and falls if you slip. One bad run moves it only a little, and time away changes nothing."],
-  ["Rank", "You earn a rank with " + rankRules.keptRuns + " runs at its first level or above, and keep it for good. Your level still follows your speed. Under the insignia, a pip fills for every level you have reached in your rank; " + rankRules.last + " has no top level, so it has no pips."]
+  ["Level", "Each level is " + (rankRules.step | string) + " wpm of your speed: level " + (rankRules.example.level | string) + " is " + (rankRules.example.from | string) + " up to " + (rankRules.example.to | string) + " wpm."],
+  ["Speed", "How fast you type your language's common words, with each mistake costing the time it takes to fix."],
+  ["Reads", "Your last " + (rankRules.presses | num) + " key presses, so it rises as you improve and falls if you slip. Time away changes nothing."],
+  ["Rank", "You earn a rank with " + rankRules.keptRuns + " runs at its first level or above, and keep it for good. A pip under the insignia fills for each level you reach in your rank."]
 ] %}
 {%- if whereMore %}{% set about = (about.push(["Where your rank shows", whereMore]), about) %}{% endif %}
 {{ you.help("ranks-about", "About the ranks", about, "", "xp-and-levels", (ranks.length | num) + " ranks, from " + rankRules.first + " to " + rankRules.last + ". Each is a band of levels. Ten runs earn one, and you keep it.") }}
-{{ you.help("ranks-card-about", "About your rank", [["Runs toward the next rank", "The next rank takes " + rankRules.keptRuns + " runs at its first level or above. A run counts toward it once your level has reached that first level, and the card shows how many you have."]], "", "xp-and-levels") }}
+{{ you.help("ranks-card-about", "About your rank", [["Runs toward the next rank", "The next rank takes " + rankRules.keptRuns + " runs at its first level or above. The card shows how many you have."]], "", "xp-and-levels") }}
 <script type="module" src="/assets/js/pages/ranks-page.js?v={{ cssVersion }}"></script>

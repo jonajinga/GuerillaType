@@ -1,6 +1,6 @@
 <h2 id="ranked-runs">Ranked runs</h2>
 
-A ranked run is a test of a text the server picks. When it ends, it posts itself while Post my runs to the boards is on: the server replays your keystrokes before it puts the run on a board.
+A ranked run is a test on a text the site picks. When it ends, the site replays your keystrokes and posts the run to its board, unless you turn off Post my runs to the boards on your Account page.
 
 ### Start a ranked run
 

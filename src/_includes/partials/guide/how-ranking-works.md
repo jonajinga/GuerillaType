@@ -1,6 +1,6 @@
 <h2 id="how-ranking-works">How ranking works</h2>
 
-A ranked run counts once it posts itself, as soon as it ends, and so does a run of a quote with a board of its own. The account service replays its keystrokes against the text it gave you, or the quote you typed, and puts its own numbers on the board, so every entry is measured, not claimed. **How boards work**, at the top of the [leaderboards](/leaderboards/) page, opens this article.
+A ranked run posts itself when it ends, and so does a run of a quote with a board of its own. The site replays your keystrokes against the text and puts its own numbers on the board, so every entry is measured, not claimed.
 
 ### How a run reaches a board
 

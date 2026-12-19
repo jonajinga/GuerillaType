@@ -1,6 +1,6 @@
 <h2 id="rating">Rating</h2>
 
-[Rating](/rating/), under Compete, shows your rating and tier for the season. Only runs of quotes and passages count: the short, medium and long quotes, a quote's own board, the Weekly challenge and the text of the year. Timed tests, word tests, the Daily and code do not count.
+[Rating](/rating/), under Compete, shows your rating and tier for the season. Only quotes and passages count: the short, medium, and long quotes, a quote's own board, the Weekly challenge, and the text of the year.
 
 ### How points are worked out
 

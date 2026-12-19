@@ -59,7 +59,7 @@ const squash = (s) => s.replace(/\s+/g, " ");
 
 /* The sentences the guide and the privacy page hold. */
 const GUIDE = [
-  "ranks the week's gains over each typist's own past speed, not top speed, so a beginner can win it.",
+  "ranks the week's gains over each typist's own past speed, so a beginner can win.",
   "The Daily, the Weekly challenge and the text of the year do not count, since their text stays the same, and neither does a quote's own board.",
   "Your gain is your best run this week against the average of all your runs in the four weeks before, on the same board, in percent: a best of 66 wpm against an average of 60 wpm is a gain of 10%.",
   "You need 5 runs this week and 5 in the four weeks before.",
