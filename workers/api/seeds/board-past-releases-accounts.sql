@@ -1736,7 +1736,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-17T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-562' AND title = 'A steadier race and a quieter replay' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'Typing stops at a mistake in a race', 'In races and duels, typing stops at a mistake until you fix it, so you always know why a run has not finished. A race no longer shows the typing test, or its options button, for a moment before it opens.', 'live', '["compete"]', NULL, NULL, 'release-563', 0, NULL, NULL, '2026-12-19T12:00:00.000Z', '2026-12-19T12:00:00.000Z'
+  SELECT 'ideas', 'Typing stops at a mistake in a race', 'In races and duels, typing stops at a mistake until you fix it, so you always know why a run has not finished. A race no longer shows the typing test, or its options button, for a moment before it opens. An open replay no longer shows the race''s result list above it as well.', 'live', '["compete"]', NULL, NULL, 'release-563', 0, NULL, NULL, '2026-12-19T12:00:00.000Z', '2026-12-19T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-563' AND title = 'Typing stops at a mistake in a race');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-19T12:00:00.000Z' FROM board_posts
