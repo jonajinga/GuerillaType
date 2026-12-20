@@ -163,7 +163,7 @@ console.log("\n## C. The site's source");
 {
   const run = read("src/assets/js/pages/duel-run.js");
   chk(/async function openGhost[\s\S]{0,400}if \(!d \|\| d\.mine/.test(run), "the maker types first, with no second cursor");
-  chk(/reachTimes\(\{ entries, text, prefs: \{\}, model: \{ mode: "words", lang: "en-1k" \} \}\)/.test(run) && /placeAt\(reach, ms\)/.test(run), "a challenger's second cursor is the maker's log, played through the real engine");
+  chk(/reachTimes\(\{ entries, text, prefs: \{\}, model: \{ mode: "words", lang: "en-1k", plainLetters: boardPlainLetters\(board\) \} \}\)/.test(run) && /placeAt\(reach, ms\)/.test(run), "a challenger's second cursor is the maker's log, played through the real engine");
   chk(/return \{ wpm, from: "pace", charsAt: null \}/.test(run), "without a log, it keeps the maker's speed");
   const boot = read("src/assets/js/pages/practice-boot.js");
   chk(/ranked\.ghost\(\)[\s\S]{0,200}new PaceCaret\(engine, duelGhost\.wpm, [\s\S]{0,120}duelGhost\.charsAt\)/.test(boot), "the practice page draws it with the pace cursor");
@@ -201,7 +201,7 @@ console.log("\n## G. Duel on the results card (the source)");
   chk(/className = "dialog duel-sheet"/.test(sheet) && /glist__row/.test(sheet) && /Anyone with the link/.test(sheet) && /All friends/.test(sheet) && /A duel needs an account, so the site knows who is who\./.test(sheet), "the sheet is the site's dialog and grouped list, and says what a duel needs");
   chk(/makeOpenDuel\(withRun \? sent : board\)/.test(sheet) && /startDuel\(f\.handle, withRun \? sent : board\)/.test(sheet) && /MAX_FRIENDS = 5/.test(sheet), "a row makes the duel of the test's length; at most five friends");
   const dr = read("src/assets/js/pages/duel-run.js") + read("src/assets/js/social/duel-share.js");
-  chk(/id="tt-open-copy"/.test(dr) && /id="tt-open-share-btn"/.test(dr) && /Link copied\./.test(dr) && !/share its link from the duel's page/.test(dr), "the maker's card shows the link, Share and Copy link, and no longer sends them to the duel's page");
+  chk(/id="tt-open-copy"/.test(dr) && /id="tt-open-copy-code"/.test(dr) && /id="tt-open-share-btn"/.test(dr) && /Link copied\./.test(dr) && !/share its link from the duel's page/.test(dr), "the maker's card shows the link, Share, Copy link and Copy code, and no longer sends them to the duel's page");
 }
 
 console.log("\n## I. The maker hears at once, and may answer (the source)");
@@ -603,11 +603,16 @@ if (BASE && on) {
         tiny: [...box.querySelectorAll("*")].some((e) => parseFloat(getComputedStyle(e).fontSize) < 12) };
     });
     chk(share.eyebrow === "Your duel" && /^Open until [A-Z][a-z]+ \d{1,2}$/.test(share.until) && share.link.endsWith(`/d/${NEW}`), "after the maker's run, the card says Your duel, when it closes, and shows the link", JSON.stringify(share));
-    chk(share.btns.map((b) => b.t).join() === "Share,Copy link" && share.btns.every((b) => b.h >= 44) && share.btns[0].top === share.btns[1].top, "Share and Copy link, on one line, 44 px or taller", JSON.stringify(share.btns));
+    chk(share.btns.map((b) => b.t).join() === "Share,Copy link,Copy code" && share.btns.every((b) => b.h >= 44) && share.btns.every((b) => b.top === share.btns[0].top), "Share, Copy link and Copy code, on one line, 44 px or taller", JSON.stringify(share.btns));
     chk(!share.clipped && share.wide <= 0 && !share.tiny, "the link wraps and nothing is cut off, wide or under 12 px", JSON.stringify([share.clipped, share.wide, share.tiny]));
     chk(share.links.length === 0 && !share.sentence, "no link to another page is needed", JSON.stringify(share.links));
     await page.click("#tt-open-copy");
     await page.waitForFunction(() => /^(Link copied\.|The link could not be copied\.)$/.test(document.getElementById("tt-open-share-status").textContent), null, { timeout: 5000 });
+    /* Copy code copies the code alone (the owner, December 20, 2026). */
+    await page.click("#tt-open-copy-code");
+    await page.waitForFunction((c) => [`Code ${c} copied.`, "The code could not be copied."].includes(document.getElementById("tt-open-share-status").textContent), NEW, { timeout: 5000 });
+    const clipCode = await page.evaluate(() => navigator.clipboard.readText().catch(() => ""));
+    chk(clipCode === NEW, "Copy code puts the code alone on the clipboard", clipCode);
     chk(!!ranBody && !errors.length, "the run was sent to the duel, with no page errors", errors.join(" | "));
     await ctx.close();
   }
@@ -664,7 +669,7 @@ if (BASE && on) {
       const btns = [...box.querySelectorAll("button")].map((b) => b.textContent.trim());
       return { eyebrow: box.querySelector(".duel-share__eyebrow").textContent, link: document.getElementById("tt-open-link").textContent, btns, inCard: !!box.closest("#tt-results"), wide: document.documentElement.scrollWidth - innerWidth };
     });
-    chk(card.eyebrow === "Your duel" && card.link.endsWith(`/d/${NEW}`) && card.btns.join() === "Share,Copy link" && card.inCard && card.wide <= 0, "the card then shows Your duel, the link, Share and Copy link", JSON.stringify(card));
+    chk(card.eyebrow === "Your duel" && card.link.endsWith(`/d/${NEW}`) && card.btns.join() === "Share,Copy link,Copy code" && card.inCard && card.wide <= 0, "the card then shows Your duel, the link, Share, Copy link and Copy code", JSON.stringify(card));
     await page.click("#tt-duel");
     await page.waitForSelector("#duel-sheet[open]", { timeout: 10000 });
     await page.waitForSelector(`#duel-sheet [data-handle="${FRIEND}"]`, { timeout: 10000 });
@@ -876,7 +881,7 @@ if (BASE && on) {
       await page.click("#tt-open-pass");
       await page.waitForSelector("#tt-open-share", { timeout: 10000 });
       const sh = await page.evaluate(() => { const b = document.getElementById("tt-open-share"); return { link: document.getElementById("tt-open-link").textContent, eyebrow: b.querySelector(".duel-share__eyebrow").textContent, until: b.querySelector(".duel-share__until").textContent, pass: !!document.getElementById("tt-open-pass"), rematch: !!document.getElementById("tt-open-rematch"), list: !!document.querySelector("#tt-open-result .place-list"), btns: [...b.querySelectorAll("button")].map((x) => x.textContent.trim()) }; });
-      chk(v.passed === 1 && sh.link.endsWith(`/d/${PASSED}`) && sh.eyebrow === "Your duel" && /^Open until /.test(sh.until) && sh.btns.join() === "Share,Copy link", "Pass it on asks the service once and shows the link block", JSON.stringify([v.passed, sh]));
+      chk(v.passed === 1 && sh.link.endsWith(`/d/${PASSED}`) && sh.eyebrow === "Your duel" && /^Open until /.test(sh.until) && sh.btns.join() === "Share,Copy link,Copy code", "Pass it on asks the service once and shows the link block", JSON.stringify([v.passed, sh]));
       chk(!sh.pass && !sh.rematch && sh.list, "the actions are swapped for it, and the list stays", JSON.stringify(sh));
       await page.click("#tt-open-share-btn");
       const shared = await page.evaluate(() => window.__shared);

@@ -18,6 +18,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 575: Copy a duel's code (2026-12-20)
+
+- The card of a duel just made has a third button, Copy code, which copies the code alone (status "Code WXYZ-2345 copied."), for a friend who types it into Have a code? on Race. Asked for by the owner with a screenshot of the card. check-open-duels holds the three buttons on one line at 390 px and the clipboard's text; the guide's open duels article names the button.
+
 ## Release 574: A race replay you can read (2026-12-20)
 
 - The owner's screenshot of a race replay at a desktop width: the replay sat in the page's 36rem column, but its two columns switched on by screen width (900 px), so the text got about 130 px, a word or two a line, and the time under it was cut off at "0:09 / 0:". The two columns now follow the replay's own box (a container query, 46rem), so in the page's column it is one column: heading, racers, text, controls, actions. The text of a watched or replayed race is set from the left (it inherited centering on a phone). check-live: the list stands beside the text only where the replay is 736 px or wider, the text keeps at least 400 px, the time is whole, and the text is set from the left.

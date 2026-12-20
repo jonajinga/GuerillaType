@@ -1,6 +1,6 @@
 /* The link of an open duel, on a results card (D1, D4, D5).
 
-   A duel's maker is shown its link, Share and Copy link, in the card's
+   A duel's maker is shown its link, Share, Copy link and Copy code, in the card's
    own block, and no sentence sends them to the duel's page. Two places
    draw it: the open duel's own typing page, when its maker has typed it
    (pages/duel-run.js), and the test's card, when a run just typed was
@@ -26,7 +26,7 @@ export function openShare(d, box, verdict) {
   block.innerHTML = `<p class="duel-share__eyebrow">Your duel</p>
     ${d.endsAt ? `<p class="duel-share__until">Open until ${htmlEscape(dayText(d.endsAt))}</p>` : ""}
     <p class="duel-share__link" id="tt-open-link"></p>
-    <p class="duel-share__actions"><button type="button" class="btn btn--primary" id="tt-open-share-btn">Share</button><button type="button" class="btn" id="tt-open-copy">Copy link</button></p>
+    <p class="duel-share__actions"><button type="button" class="btn btn--primary" id="tt-open-share-btn">Share</button><button type="button" class="btn" id="tt-open-copy">Copy link</button><button type="button" class="btn" id="tt-open-copy-code">Copy code</button></p>
     <p class="duel-share__status" id="tt-open-share-status" role="status"></p>`;
   block.querySelector("#tt-open-link").textContent = url;
   const status = block.querySelector("#tt-open-share-status");
@@ -34,6 +34,11 @@ export function openShare(d, box, verdict) {
     try { await navigator.clipboard.writeText(url); status.textContent = "Link copied."; } catch { status.textContent = "The link could not be copied."; }
   };
   block.querySelector("#tt-open-copy").addEventListener("click", copy);
+  /* The code alone (the owner, December 20, 2026), for a friend who types
+     it into Have a code? on Race rather than opening a link. */
+  block.querySelector("#tt-open-copy-code").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(d.code); status.textContent = `Code ${d.code} copied.`; } catch { status.textContent = "The code could not be copied."; }
+  });
   block.querySelector("#tt-open-share-btn").addEventListener("click", async () => {
     const text = `Beat my ${speed(d.maker && d.maker.wpm)} on GuerillaType.`;
     if (navigator.share) { try { await navigator.share({ title: "GuerillaType", text, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
