@@ -1,6 +1,6 @@
 # The rating and competition, rebuilt
 
-The owner's decisions of December 19 and 20, 2026, in conversation with the coordinating session: the rating rebuilt (A), long facts (B), songs and other works from 1931 (C), one meaning for each standing system (D), matchmaking by rating (E), and seasons as they are (F). This plan puts them in phases, each a release-sized piece, in the order recommended. Nothing here is built. The design board, a private page, shows each screen at phone and computer widths, with the open questions beside what they affect: https://claude.ai/artifact/XLKcthoDx7YwysHhgjUUsC
+The owner's decisions of December 19 and 20, 2026, in conversation with the coordinating session: the rating rebuilt (A), long facts (B), songs and other works from 1931 (C), one meaning for each standing system (D), matchmaking by rating (E), and seasons as they are (F). This plan puts them in phases, each a release-sized piece, in the order recommended. Nothing here is built. The design board, a private page, shows each screen at phone and computer widths, with each decision beside what it affects (the twelve below were decided on December 20, 2026): https://claude.ai/artifact/XLKcthoDx7YwysHhgjUUsC
 
 The owner's twelve further items of December 20 (races, replays, boards, and stats) are planned in plans/race-and-replay-polish.md; two of them, a rated run's line on the results card and difficulty on profile best runs, wait for P1 below.
 
@@ -59,9 +59,11 @@ rating = Σ points of the best 50 runs, each place weighing 0.95 of the one befo
 
 ## Phases, in the order recommended
 
-Release numbers are the coordinating session's to give. Each phase ships alone, with its What's new entry and CHANGELOG line.
+Release numbers are the coordinating session's to give; P0 is release 572. Each phase ships alone, with its What's new entry and CHANGELOG line.
 
 ### P0. The public-domain year in one place (before January 1, 2027)
+
+Being built by another session as release 572 (coordinating session, December 20, 2026). This plan leaves P0 to it; what follows is the plan it was given.
 
 - Add `lib/public-domain.js`: `PD_LAST_YEAR` (1930 today) and `pdLastYearFor(date)` = the year − 96. Every one of the 43 files that writes 1930 or 1931 reads it instead; the site's words become `{{ publicDomain.lastYear }}` ("published in 1930 or earlier").
 - New gate `check-public-domain.mjs`: fails if `PD_LAST_YEAR` is later than `pdLastYearFor(today)` (a work may never ship early), warns once it is behind; checks that no data file holds a work later than `PD_LAST_YEAR` (the poetry, songs, quotes, plays, stories, speeches, rhymes and lessons checks call one helper).
@@ -92,15 +94,15 @@ Release numbers are the coordinating session's to give. Each phase ships alone, 
 ### P4. One meaning for each standing system
 
 - Tiers dropped from the rating (P1 removed the data; this removes the words). The speed challenges keep Bronze to Diamond, which become theirs alone.
-- Weekly leagues renamed and placed by rating: each league's boards cut by rating at the start of the week (last season's final rating in a season's first week, for anyone with fewer than five rated runs); the score is the week's best rated points, not raw speed, so a hard text is no handicap. Names: see Open decisions, 3.
-- XP renamed (Open decisions, 4): "Level 13, 62.4 wpm measured speed". The results card's Earned row says "+0.4 wpm measured speed"; Settings' number "XP" becomes "Measured speed" (its stored value stays `xp`, so no setting is lost, and `anchors` keeps the old id).
+- Weekly leagues renamed and placed by rating: each league's boards cut by rating at the start of the week (last season's final rating in a season's first week, for anyone with fewer than five rated runs); the score is the week's best rated points, not raw speed, so a hard text is no handicap. Names: Decisions, 3.
+- XP renamed (Decisions, 4): "Level 13, 62.4 wpm measured speed". The results card's Earned row says "+0.4 wpm measured speed"; Settings' number "XP" becomes "Measured speed" (its stored value stays `xp`, so no setting is lost, and `anchors` keeps the old id).
 - Touches: `engine/leagues.js`, `lb/leagues.ts`, `leagues.njk`, guide `weekly-leagues.md`, `xp-and-levels.md` and the 51 guide parts that say XP, `stats/xp-view.js`, `util/results-card-view.js`, `settings-copy.js`, privacy (what sync stores). Gates: `leagues`, `xp`, `xp-levels`, `skill`, `ranks`, `anchors`, `voice`, `calm` (leagues, stats), `screen-reader`.
 
 ### P5. Matchmaking by rating
 
 - Race now matches by rating, not by the average of ten ranked runs: the band is 15% of your rating's per-run average (rating ÷ 18.46), then 30%. With no rating yet, the speed of today's rule.
 - Recordings: drawn from rated runs near your rating, on rated texts (quotes and passages first, then the Daily and the words boards), so every Race now run is itself rated. A race never waits: when the 10 seconds end, every empty seat is a recording, as today.
-- Live races and duels become rated, kind Races and duels, with the same points as any run; no bonus for a win (Open decisions, 7). No missions for races (owner, December 15).
+- Live races and duels become rated, kind Races and duels, with the same points as any run; no bonus for a win (Decisions, 7). No missions for races (owner, December 15).
 - Touches: `live/now.ts`, `live/room.ts`, guide `race-now.md`, `live-group-races.md`. Gates: `live`, `race-first-frame`, Worker `live.test.ts`, `voice`.
 
 ### P6. Rated dialogue
@@ -134,22 +136,24 @@ See "The yearly step" below.
 ## The yearly step
 
 - Each January 1: one commit sets `PD_LAST_YEAR` to the new year − 96; `check-public-domain` refuses it a day early. The same day, batches of the year's works may ship: songs, books, poems and quotes share the rule.
-- **1931 songs.** Project Gutenberg adds works as they open; many 1931 songs were printed only as sheet music. Recommended: allow a scan of the 1931 printing at a library (the Library of Congress or HathiTrust full view, which opens on January 1), typed by hand and checked by the owner, with the scan's address in `songs.json` as `source`. Each song still names its writers, its year and why it is free.
+- **1931 songs.** Project Gutenberg adds works as they open; many 1931 songs were printed only as sheet music. Decided: allow a scan of the 1931 printing at a library (the Library of Congress or HathiTrust full view, which opens on January 1), typed by hand and checked by the owner, with the scan's address in `songs.json` as `source`. Each song still names its writers, its year and why it is free.
 - A list of candidates is drawn up in December each year in `notes/public-domain-<year>.md`: the title, writers, year of publication, the printing to type from. Renewal never matters for a 1931 work after January 1, 2027.
 - The site's words read the year from the data, so nothing says "1930" a day after it stops being true, and nothing says "1931" before.
 - A gap worth filling first: the songs stop at 1921, so 1922 to 1930 are open now.
 
-## Open decisions, each with a recommendation
+## Decisions
 
-1. **Back-fill this season's rating from posted runs.** Recommended: yes; the runs are verified, the boards and seeds rebuild their texts, and nobody loses a run.
-2. **When D changes.** Recommended: recompute every rating each Monday with the new D and freeze at the season's close; between Mondays a rating moves only by new runs. The alternative, points frozen at the run, makes two equal runs worth different points.
-3. **League names.** Recommended, lowest first: Lowland, Foothill, Ridge, Highland, Summit, a climb that shares nothing with the ranks or the speed challenges. Alternative: Clearing, Thicket, Canopy, Ridge, Summit.
-4. **XP.** Recommended: retire the word and show "Level 13, 62.4 wpm measured speed". XP is a sum of speeds that falls as well as rises, and a reader takes XP to be a count that only grows. The alternative keeps the number and calls it a skill score, which is a third number beside level and rating.
-5. **50 runs, 0.95, caps of 15 and 3.** Recommended as worked above. A quarter is short; 50 rewards breadth without asking for hundreds.
-6. **The place before 30 people.** Recommended: "12th of 19", then "top 8%".
-7. **A win bonus in races.** Recommended: none; points measure the run, and a win against slow seats proves little.
-8. **"Recording" or "ghost".** The site already says Recording, with a clock icon. Recommended: keep it; one word for one thing.
-9. **1931 sources beyond Project Gutenberg.** Recommended: allow a library scan of the 1931 printing, as above.
-10. **When a long-fact batch is rated.** Recommended: as soon as the owner signs off its sample.
-11. **The 3,325 quotes left off the boards** for a curly quote, a dash or an accent. Recommended: after P1, a second frozen file adds them as rated quotes, with new board ids.
-12. **The weekly typing hour.** Not in the owner's list. Recommended: rated as a Test, since it is a 60-second run on the ranked words.
+The owner approved all twelve recommendations as written on December 20, 2026, through the coordinating session. Each below is decided; the reason given is the one the owner approved. The four decisions in plans/race-and-replay-polish.md are still open.
+
+1. **Back-fill this season's rating from posted runs.** Decided: yes; the runs are verified, the boards and seeds rebuild their texts, and nobody loses a run.
+2. **When D changes.** Decided: recompute every rating each Monday with the new D and freeze at the season's close; between Mondays a rating moves only by new runs. The alternative, points frozen at the run, makes two equal runs worth different points.
+3. **League names.** Decided, lowest first: Lowland, Foothill, Ridge, Highland, Summit, a climb that shares nothing with the ranks or the speed challenges. Alternative: Clearing, Thicket, Canopy, Ridge, Summit.
+4. **XP.** Decided: retire the word and show "Level 13, 62.4 wpm measured speed". XP is a sum of speeds that falls as well as rises, and a reader takes XP to be a count that only grows. The alternative keeps the number and calls it a skill score, which is a third number beside level and rating.
+5. **50 runs, 0.95, caps of 15 and 3.** Decided, as worked above. A quarter is short; 50 rewards breadth without asking for hundreds.
+6. **The place before 30 people.** Decided: "12th of 19", then "top 8%".
+7. **A win bonus in races.** Decided: none; points measure the run, and a win against slow seats proves little.
+8. **"Recording" or "ghost".** The site already says Recording, with a clock icon. Decided: keep it; one word for one thing.
+9. **1931 sources beyond Project Gutenberg.** Decided: allow a library scan of the 1931 printing, as above.
+10. **When a long-fact batch is rated.** Decided: as soon as the owner signs off its sample.
+11. **The 3,325 quotes left off the boards** for a curly quote, a dash or an accent. Decided: after P1, a second frozen file adds them as rated quotes, with new board ids.
+12. **The weekly typing hour.** Not in the owner's list. Decided: rated as a Test, since it is a 60-second run on the ranked words.
