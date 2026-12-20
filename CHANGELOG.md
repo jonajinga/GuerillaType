@@ -18,6 +18,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 582: Race screens that fit a phone (2026-12-20)
+
+- The owner's phone screenshots of December 20: at a Race now finish, OliveKestrel725 broke into three lines beside the trophy and "Recording", which ran over the speed; the three quiet buttons stood 122 px tall; and in the lobby a recording's seat drew "Recording" over "Not ready".
+- "Recording" is now a child of the row, placed on a second line under the name beside the speed; in the lobby it replaces the seat's state.
+- The quiet rows (finish and replay) used repeat(auto-fit, minmax(0, 1fr)), which sized the row while each button was a sliver; they now give one column to each button with grid-auto-flow: column. check-live measures all three at 390 px.
+
 ## Release 581: GuerillaType belongs to everyone (2026-12-20)
 
 - The owner's decision of December 20, 2026: everything the project made is CC0, now named in full (the code, the site's words, the name, the mascot and every picture drawn for the site), on the license page, in THIRD-PARTY-NOTICES.md and the README.

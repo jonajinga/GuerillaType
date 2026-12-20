@@ -199,7 +199,7 @@ export function createWatchRace({ id, speed, racers, say, goAt }) {
          2026: two decimals in both). */
       if (wEl) wEl.textContent = none ? "" : r.final ? wEl.textContent : speedText(r.wpm, speedUnit());
       li.setAttribute("aria-label", `${ordinal(r.place)}, ${r.handle}${r.rec ? ", recording" : ""}, ${fin ? "finished, " : ""}${none ? "no speed yet" : speed(r.wpm)}`);
-      if (r.rec) (li.querySelector(".place-list__who") || li).append(recMarkNode());
+      if (r.rec) li.append(recMarkNode());
       if (r.gone) {
         const w = el("span", "live-seat__state");
         w.dataset.here = "0";

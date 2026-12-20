@@ -641,7 +641,10 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .live-result__verdict{margin:var(--space-1) 0 0;font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.25;color:var(--fg-0);text-align:left;max-width:none}
 .live-result .live-actions{display:flex;flex-direction:column;align-items:stretch;gap:var(--space-2);max-width:none;margin-top:var(--space-4)}
 .live-result .live-actions .live-actions__main{width:100%;flex:none;min-height:48px}
-.live-actions__quiet{display:grid;grid-template-columns:repeat(auto-fit, minmax(0, 1fr));gap:var(--space-2)}
+/* One column for each button shown (the owner, December 20, 2026: with
+   repeat(auto-fit, minmax(0, 1fr)) the row was sized while each button was
+   a sliver, so the three stood three times their height on a phone). */
+.live-actions__quiet{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--space-2)}
 .live-actions__quiet > *{min-width:0}
 .live-actions__quiet > [hidden]{display:none}
 .live-result .live-actions__quiet .btn,.live-actions__quiet .live-say__btn{width:100%;min-height:48px;gap:var(--space-2);padding-inline:var(--space-2);white-space:normal;justify-content:center}
@@ -765,7 +768,7 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .live-replay__scrub{min-width:0}
 .live-replay__race{flex-direction:column;align-items:stretch}
 .live-replay__main{width:100%;min-height:48px}
-.live-replay__quiet{display:grid;grid-template-columns:repeat(auto-fit, minmax(0, 1fr));gap:var(--space-2)}
+.live-replay__quiet{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--space-2)}
 .live-replay__quiet > [hidden]{display:none}
 .live-replay__quiet .btn{width:100%;min-height:48px;justify-content:center;padding-inline:var(--space-2)}
 /* One column at every width (the owner, December 20, 2026, twice: beside
@@ -835,6 +838,15 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
    icon and the word, after the codename, in the seats and the place lists. */
 .live-rec{display:inline-flex;align-items:center;gap:.25em;margin-inline-start:.4em;font-size:var(--fs-200,.875rem);color:var(--fg-2);font-weight:var(--fw-regular,400);white-space:nowrap}
 .live-rec svg{width:1em;height:1em;flex:none}
+/* A recording's row (the owner, December 20, 2026): the name takes the
+   whole first line, and "Recording" stands under it, beside the speed,
+   so a codename never breaks inside the word or runs under the mark. */
+.place-list__row:has(> .live-rec) > .place-list__place{grid-row:1 / span 2}
+.place-list__row:has(> .live-rec) > .place-list__who{grid-column:2 / 4;grid-row:1}
+.place-list__row:has(> .live-rec) > .place-list__figures{grid-column:3;grid-row:2}
+.place-list__row:has(> .live-rec) > .place-list__more{grid-column:4;grid-row:1 / span 2}
+.place-list__row > .live-rec{grid-column:2;grid-row:2;margin:0;padding-inline-start:calc(32px + var(--space-2));white-space:normal}
+.live-seat > .live-rec{margin:0}
 /* Race beside a racer at a finish (release 544). */
 .place-list--finish .live-race-one{margin-inline-start:var(--space-2);flex:none}
 

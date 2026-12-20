@@ -545,8 +545,13 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       li.dataset.rec = "";
       /* A recording has no phrases to mute. */
       for (const b of li.querySelectorAll("button")) b.remove();
-      const who = li.querySelector(".live-seat__who");
-      if (who) who.append(recMark());
+      /* "Recording" where a seat says Ready or Not ready: a recording
+         never readies (the owner, December 20, 2026: the two were drawn
+         over each other). */
+      const st = li.querySelector(".live-seat__state");
+      const mark = recMark();
+      mark.classList.add("live-seat__state");
+      if (st) st.replaceWith(mark); else li.append(mark);
       ul.append(li);
     }
     const taken = ns.length + (S.rn.recs || []).length;
@@ -944,7 +949,9 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       if (acc) acc.remove();
       const r = shown[k];
       li.setAttribute("aria-label", `${ordinal(r.place)}, ${r.handle}${r.rec ? ", recording" : ""}, ${speed(r.wpm)}`);
-      if (r.rec) (li.querySelector(".place-list__who") || li).append(recMark());
+      /* On its own line under the name, beside the speed, so a codename
+         keeps the row's width (the owner, December 20, 2026). */
+      if (r.rec) li.append(recMark());
       if (r.gone) {
         const w = el("span", "live-seat__state");
         w.dataset.here = "0";
@@ -1740,7 +1747,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       ol = finishList(rows);
       ol.querySelectorAll(".place-list__row").forEach((li, k) => {
         if (!rows[k] || !rows[k].rec) return;
-        (li.querySelector(".place-list__who") || li).append(recMark());
+        li.append(recMark());
         li.setAttribute("aria-label", `${ordinal(rows[k].place)}, ${rows[k].handle}, recording, ${speed(rows[k].wpm)}`);
       });
       const mine = (S.result || []).find((r) => r.n === S.me);

@@ -1626,6 +1626,15 @@ async function browserHalf() {
       await pP.waitForSelector("#tt-lr-seats [data-rec] .live-rec", { timeout: 40000 });
       const lob = await pP.evaluate(() => ({ title: document.getElementById("tt-lr-title").textContent, recs: document.querySelectorAll("#tt-lr-seats [data-rec]").length }));
       chk(/^The race of [A-Z][a-z]+ \d{1,2}$/.test(lob.title) && lob.recs >= 1, "Race this opens a lobby named for the race, with its racers as recordings", JSON.stringify(lob));
+      /* The owner, December 20, 2026 (a phone): a recording's seat drew
+         "Recording" over "Not ready". A recording never readies: its seat
+         says Recording where another says Ready or Not ready. */
+      const seats = await pP.evaluate(() => [...document.querySelectorAll("#tt-lr-seats [data-rec]")].map((li) => {
+        const m = li.querySelector(".live-rec"), w = li.querySelector(".live-seat__who");
+        const mr = m.getBoundingClientRect(), wr = w.getBoundingClientRect();
+        return { notReady: /Not ready|Ready/.test(li.textContent.replace("Recording", "")), clear: mr.left >= wr.right - 1 || mr.top >= wr.bottom - 1, states: li.querySelectorAll(".live-seat__state").length };
+      }));
+      chk(seats.length > 0 && seats.every((x) => !x.notReady && x.clear && x.states === 1), "a recording's seat says Recording in place of Ready or Not ready, clear of the name", JSON.stringify(seats));
       await pP.waitForFunction(() => document.querySelectorAll("#tt-text .tt-char").length > 0 && !document.getElementById("tt-stage").hidden, null, { timeout: 40000 });
       await pP.waitForFunction(() => !document.getElementById("tt-stage").classList.contains("is-live-hold"), null, { timeout: 20000 });
       await typeIt(pP, 60, 140);
@@ -1633,6 +1642,23 @@ async function browserHalf() {
       const fin = await pP.evaluate(() => ({ verdict: document.getElementById("tt-lr-verdict").textContent, again: (document.getElementById("tt-lr-again") || {}).textContent, recs: document.querySelectorAll("#tt-lr-result .place-list__row .live-rec").length }));
       chk(/^You would have finished (1st|2nd|3rd|\d+th) of \d+\.( One racer is not shown\.| \d+ racers are not shown\.)?$/.test(fin.verdict) && fin.again === "Race this again" && fin.recs >= 1, "the finish says where you would have finished, and offers Race this again", JSON.stringify(fin));
       chk((await fits(pP, "#tt-lr-result")).length === 0, "and fits at 390 px", (await fits(pP, "#tt-lr-result")).join(", "));
+      if (process.env.SHOT_DIR) await pP.screenshot({ path: process.env.SHOT_DIR + "/race-now-finish-390.png", fullPage: true });
+      /* The owner, December 20, 2026 (a phone): a recording's codename broke
+         inside the word beside "Recording", the mark ran over the speed, and
+         the three quiet buttons stood three times their height. */
+      const look = await pP.evaluate(() => {
+        const rows = [...document.querySelectorAll("#tt-lr-result .place-list__row")].map((r) => {
+          const n = r.querySelector(".place-list__name"), m = r.querySelector(".live-rec"), f = r.querySelector(".place-list__figures");
+          const t = n && n.firstChild && n.firstChild.nodeType === 3 ? n.firstChild : null;
+          let lines = 1;
+          if (t && !/\s/.test(t.textContent.trim())) { const rg = document.createRange(); rg.selectNodeContents(t); lines = new Set([...rg.getClientRects()].map((x) => Math.round(x.top))).size; }
+          const over = !!(m && f) && m.getBoundingClientRect().right > f.getBoundingClientRect().left + 1 && m.getBoundingClientRect().bottom > f.getBoundingClientRect().top && m.getBoundingClientRect().top < f.getBoundingClientRect().bottom;
+          return { lines, over };
+        });
+        const quiet = [...document.querySelectorAll("#tt-lr-actions .live-actions__quiet > :not([hidden])")].map((b) => Math.round(b.getBoundingClientRect().height));
+        return { rows, quiet, html: document.querySelector("#tt-lr-actions .live-actions__quiet").outerHTML.slice(0, 1500) };
+      });
+      chk(look.rows.every((r) => r.lines === 1 && !r.over) && look.quiet.length > 0 && look.quiet.every((h) => h <= 64), "at 390 px a recording's codename is whole on its line, the Recording mark clears the speed, and the quiet buttons keep their height", JSON.stringify(look));
       await ctxP.close();
     }
   } catch (e) {
