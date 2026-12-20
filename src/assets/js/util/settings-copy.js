@@ -2338,7 +2338,7 @@ const PRIVACY = {
            account service (GET and PUT /live/replay-switch). */
         "privacy-live-replay": {
           label: "Let others replay my races",
-          hint: "On, a live race you were in can be watched again at any time by anyone who could have watched it, with your cursor moving as you typed, mistakes included. Off, other people see only your result in a replay. You always see your own.",
+          hint: "On, a live race you were in can be watched again at any time by anyone who could have watched it, with your cursor moving as you typed, mistakes included, and the two of you in a duel can watch it played back. Off, other people see only your result in a race's replay, where you always see your own, and a duel has no replay for either of you.",
           guide: "privacy-settings",
           oldNames: [],
           accountsOnly: true,

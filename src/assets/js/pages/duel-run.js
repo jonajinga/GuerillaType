@@ -124,7 +124,7 @@ const DUEL = {
   details: (d) => handicapDetails(d) + seriesDetails(d),
   /* Open duels, part two: Rematch once the duel is over, and the next
      round of a best of three while it goes on. */
-  after: (d, box, loadApi) => duelNext(d, box, loadApi),
+  after: (d, box, loadApi) => { duelNext(d, box, loadApi); duelReplay(d, box, loadApi); },
   /* Report (release 419): a friend's duel made from the other's run
      has a text the other chose, and can be reported, by the one who is
      not its maker. */
@@ -210,6 +210,16 @@ function duelNext(d, box, loadApi) {
   });
   row.append(b);
   box.append(row, note);
+}
+
+/* Watch the replay (release 590; social/duel-replay.js): once both have
+   typed a friends' duel, its two runs played back together, on the finish
+   and on the duel's page after. Nothing when the service has no replay of
+   it (typed before runs were kept, or either turned off Let others replay
+   my races). */
+function duelReplay(d, box, loadApi) {
+  if (!d || !box || !d.id || !d.mine || !d.theirs) return;
+  import("../social/duel-replay.js").then((m) => m.offerDuelReplay(box, async () => (await loadApi()).getDuelReplay(d.id), { id: "tt-duel-replay" })).catch(() => {});
 }
 
 /* Add friend on a duel's result (release 83): the one you dueled, with
@@ -462,7 +472,7 @@ const OPEN = {
   above: (d, ctx) => openWho(d, ctx),
   /* After the run: Pass it on, Rematch and Add friend, or signed out,
      Type it again and Sign in to be counted. */
-  after: (d, box, loadApi, fin) => openNext(d, box, loadApi, fin),
+  after: (d, box, loadApi, fin) => { openNext(d, box, loadApi, fin); openReplay(d, box, loadApi); },
   /* Report (release 419): the text of a duel made from a run, by anyone
      but its maker. */
   reportPath: (d) => (d && d.text && !d.mine && d.code ? `/d/${encodeURIComponent(d.code)}` : ""),
@@ -478,6 +488,18 @@ const OPEN = {
    tie. A run not counted was not kept, so it offers none of them: the
    line under the list says so. Signed out: Type it again, which a
    signed-out run may be as often as wanted, and Sign in to be counted. */
+/* Watch the replay (release 590): an open duel's maker and one counted
+   challenger, played back together. To the challenger, against the maker;
+   to the maker, against the challenger the address names, with=<handle>,
+   as a row of Your record opens it. Signed out, or a run not counted,
+   there is none. */
+function openReplay(d, box, loadApi) {
+  if (!d || !box || !d.code) return;
+  const w = new URLSearchParams(location.search).get("with") || "";
+  if (d.mine ? !HANDLE_RE.test(w) : !(d.me && d.me.counted !== false)) return;
+  import("../social/duel-replay.js").then((m) => m.offerDuelReplay(box, async () => (await loadApi()).getOpenDuelReplay(d.code, d.mine ? w : ""), { id: "tt-open-replay" })).catch(() => {});
+}
+
 function openNext(d, box, loadApi, fin) {
   if (!d || d.mine || !box) return;
   const row = document.createElement("p");

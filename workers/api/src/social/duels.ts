@@ -15,7 +15,7 @@ import { recordBossDamage } from "./shared-boss.js";
 import { addRound, afterRound, seriesOf, seriesView, startSeries } from "./duel-series.js";
 import { BEST_OF, roundWinner } from "../../../../src/assets/js/social/best-of.js";
 import { winnerOf } from "../../../../src/assets/js/social/handicap.js";
-import { recordResult, type Winner } from "./duel-record.js";
+import { ensureRecord, pairReplay, recordResult, type Winner } from "./duel-record.js";
 import { isQuoteBoard } from "../../../../src/assets/js/engine/ranked.js";
 import { DUEL_LIST, boardOfNumbers, textOfNumbers } from "../../../../src/assets/js/engine/word-numbers.js";
 import { AVG_RUNS, MIN_REPLAYED, shareOf } from "../../../../src/assets/js/social/handicap.js";
@@ -393,6 +393,37 @@ async function recordRun(env: Env, id: string, userId: string, col: "a" | "b", b
   }
 }
 
+/* GET /duels/:id/replay -> the two runs of a duel both have typed, to
+   play back together (release 590; duel-record.ts pairReplay), to either
+   of the two only. 404 while one has not typed it, for a duel typed
+   before its logs were kept, across a block, and when either turned off
+   Let others replay my races. */
+export async function replay(request: Request, env: Env, ctx: ExecutionContext, id: string): Promise<Response> {
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const none = () => new HttpError(404, "no_replay", "There is no replay of this duel.");
+  const d = await mine(env, user.id, id);
+  if (!d.a_at || !d.b_at || d.a_wpm == null || d.b_wpm == null) throw none();
+  const other = await otherHandle(env, d, user.id);
+  if (!other) throw none();
+  await ensureRecord(env);
+  const logs = new Map(((await env.DB.prepare(`SELECT user_id, log FROM duel_run_logs WHERE duel_id = ?`).bind(id).all<{ user_id: string; log: string }>()).results ?? [])
+    .map((r) => [r.user_id, r.log]));
+  const meA = d.a_id === user.id;
+  const run = (side: "a" | "b") => ({
+    userId: side === "a" ? d.a_id : d.b_id,
+    handle: (side === "a") === meA ? user.handle : other,
+    wpm: (side === "a" ? d.a_wpm : d.b_wpm)!, acc: side === "a" ? d.a_acc : d.b_acc,
+    log: logs.get(side === "a" ? d.a_id : d.b_id) ?? null,
+  });
+  const out = await pairReplay(env, user.id, {
+    kind: "duel", board: d.board, seed: d.seed, text: duelText(d),
+    endedAt: d.a_at > d.b_at ? d.a_at : d.b_at, runs: [run("a"), run("b")],
+  });
+  if (!out) throw none();
+  return json({ id: d.id, ...out }, request, env, { headers: { "Cache-Control": "no-store" } });
+}
+
 /* POST /duels/:id/run { log } -> the duel, with your numbers, and
    `shared`: the ids of the shared achievements finishing it earned you
    and your friend (release 62), most often none.
@@ -413,6 +444,12 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
   /* A duel made from a run just typed (D5) replays against its words. */
   const checked = checkedRun(d.board, d.seed, body.log, () => new HttpError(404, "not_found", "That duel is gone."), duelText(d) ?? undefined);
   await recordRun(env, id, user.id, a ? "a" : "b", d.board, checked);
+  /* The log the replay accepted, so the two runs can be played back
+     together (release 590, GET /duels/:id/replay). It never costs the run. */
+  try {
+    await ensureRecord(env);
+    await env.DB.prepare(`INSERT INTO duel_run_logs (duel_id, user_id, log) VALUES (?, ?, ?) ON CONFLICT DO NOTHING`).bind(id, user.id, body.log).run();
+  } catch (e) { console.error("[guerillatype-api] a duel's log was not kept", e); }
   const after = (await env.DB.prepare(`SELECT * FROM duels WHERE id = ?`).bind(id).first<DuelRow>())!;
   let shared: string[] = [];
   if (after.a_at && after.b_at) {
@@ -457,7 +494,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
       } else winner = (roundWinner(after.a_wpm, after.b_wpm) as Winner | null) ?? "tie";
       await recordResult(env, {
         a: after.a_id, b: after.b_id, aWpm: after.a_wpm ?? 0, bWpm: after.b_wpm ?? 0, winner,
-        kind: series ? "round" : "duel", at: nowIso(),
+        kind: series ? "round" : "duel", at: nowIso(), src: "friend", ref: id,
       });
     } catch (e) { console.error("[guerillatype-api] a duel's record failed", e); }
     shared = await duelFinished(env, after);

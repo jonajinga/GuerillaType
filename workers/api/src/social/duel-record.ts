@@ -19,11 +19,22 @@
    Only the two see it, each from their own side:
 
      GET /duels/record                 { rows: [{ handle, pic, mine, theirs, ties, lastAt }], daily?: { typed, won } }
-     GET /duels/record/:handle         { handle, mine, theirs, ties, results: [{ mine, theirs, kind, at }] }
+     GET /duels/record/:handle         { handle, mine, theirs, ties, results: [{ mine, theirs, kind, at, src?, ref? }] }
      GET /duels/waiting                { duels: [{ id, with, pic, words, quote?, round?, best?, rematch?, handicap?, endsAt }] }
      GET and PUT /duels/recording      { on }: Keep my duel record
 
    The rows go with either account (ON DELETE CASCADE).
+
+   Replays from the record (release 590, migration 0102): each result
+   keeps the duel it came from, `src` ("friend", "open" or "live") and
+   `ref` (the friends' duel's id, or the open duel's or the live room's
+   code), so a row of Your record opens that duel, where both runs can be
+   played back together. A result kept before then has neither. The
+   friends' duel's two logs are kept for it in duel_run_logs (duels.ts),
+   and served by GET /duels/:id/replay below; an open duel's by GET
+   /duels/open/:code/replay (open-duels.ts); a live duel's by the live
+   race's own replay. Each leaves out the run of a person who turned off
+   Let others replay my races.
 
    Today's duel (release 418, daily-duel.ts) adds a row of its own for a
    person, daily_duel_totals: how many they typed and how many they won,
@@ -39,6 +50,7 @@ import { picturesFor } from "./pictures.js";
 import { areFriends } from "./inbox.js";
 import { sharedOpenDuel } from "./duels.js";
 import { ensureSeries } from "./duel-series.js";
+import { ranksByHandle } from "./ranks.js";
 import { boardSpec, isQuoteBoard } from "../../../../src/assets/js/engine/ranked.js";
 import type { Env } from "../env.js";
 
@@ -57,23 +69,42 @@ const CREATE = [
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     a_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     b_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    a_wpm REAL NOT NULL, b_wpm REAL NOT NULL, kind TEXT NOT NULL, at TEXT NOT NULL)`,
+    a_wpm REAL NOT NULL, b_wpm REAL NOT NULL, kind TEXT NOT NULL, at TEXT NOT NULL, src TEXT, ref TEXT)`,
   `CREATE INDEX IF NOT EXISTS idx_duel_results_pair ON duel_results(a_id, b_id, id)`,
   /* Today's duel (release 418, migration 0089): one row for a person, no
      opponent in it. */
   `CREATE TABLE IF NOT EXISTS daily_duel_totals (
     user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     typed INTEGER NOT NULL DEFAULT 0, won INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID`,
+  /* Replays from the record (release 590, migration 0102): a friends'
+     duel's two runs. */
+  `CREATE TABLE IF NOT EXISTS duel_run_logs (
+    duel_id TEXT NOT NULL REFERENCES duels(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    log TEXT NOT NULL,
+    PRIMARY KEY (duel_id, user_id)) WITHOUT ROWID`,
 ];
 let made = false;
 export async function ensureRecord(env: Env): Promise<void> {
   if (made) return;
   await env.DB.batch(CREATE.map((s) => env.DB.prepare(s)));
+  /* The duel a result came from (migration 0102), added here too for a
+     database made before it. */
+  try {
+    await env.DB.prepare(`SELECT src, ref FROM duel_results LIMIT 0`).all();
+  } catch {
+    await env.DB.prepare(`ALTER TABLE duel_results ADD COLUMN src TEXT`).run().catch(() => {});
+    await env.DB.prepare(`ALTER TABLE duel_results ADD COLUMN ref TEXT`).run().catch(() => {});
+  }
   made = true;
 }
 
 export type ResultKind = "duel" | "rematch" | "round" | "open";
 export type Winner = "a" | "b" | "tie";
+/* Where a result came from (release 590): which duel, to open it. */
+export type ResultSrc = "friend" | "open" | "live";
+const SRCS: readonly string[] = ["friend", "open", "live"];
+const REF_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
 /* One finished duel, added to the pair's record. `a` and `b` are the two
    people, in either order; `winner` is "a", "b" or "tie" in that order.
@@ -81,7 +112,7 @@ export type Winner = "a" | "b" | "tie";
    the other. Returns whether it was kept. */
 export async function recordResult(
   env: Env,
-  o: { a: string; b: string; aWpm: number; bWpm: number; winner: Winner; kind: ResultKind; at?: string },
+  o: { a: string; b: string; aWpm: number; bWpm: number; winner: Winner; kind: ResultKind; at?: string; src?: ResultSrc; ref?: string },
 ): Promise<boolean> {
   if (!o.a || !o.b || o.a === o.b) return false;
   await Promise.all([ensureRecord(env), ensureDefaults(env)]);
@@ -96,19 +127,50 @@ export async function recordResult(
   const loWpm = swap ? o.bWpm : o.aWpm, hiWpm = swap ? o.aWpm : o.bWpm;
   const w: Winner = o.winner === "tie" ? "tie" : (o.winner === "a") !== swap ? "a" : "b";
   const at = o.at || nowIso();
+  const from = o.src && SRCS.includes(o.src) && o.ref && REF_RE.test(o.ref) ? { src: o.src, ref: o.ref } : { src: null, ref: null };
   await env.DB.batch([
     env.DB.prepare(
       `INSERT INTO duel_record (a_id, b_id, a_wins, b_wins, ties, last_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
        ON CONFLICT (a_id, b_id) DO UPDATE SET a_wins = a_wins + ?3, b_wins = b_wins + ?4, ties = ties + ?5, last_at = ?6`,
     ).bind(lo, hi, w === "a" ? 1 : 0, w === "b" ? 1 : 0, w === "tie" ? 1 : 0, at),
-    env.DB.prepare(`INSERT INTO duel_results (a_id, b_id, a_wpm, b_wpm, kind, at) VALUES (?, ?, ?, ?, ?, ?)`)
-      .bind(lo, hi, loWpm, hiWpm, o.kind, at),
+    env.DB.prepare(`INSERT INTO duel_results (a_id, b_id, a_wpm, b_wpm, kind, at, src, ref) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(lo, hi, loWpm, hiWpm, o.kind, at, from.src, from.ref),
     env.DB.prepare(
       `DELETE FROM duel_results WHERE a_id = ?1 AND b_id = ?2
          AND id NOT IN (SELECT id FROM duel_results WHERE a_id = ?1 AND b_id = ?2 ORDER BY id DESC LIMIT ${KEEP_RESULTS})`,
     ).bind(lo, hi),
   ]);
   return true;
+}
+
+/* The replay of a duel between two (release 590), in the shape the live
+   race's replay has (live/routes.ts, GET /live/replay/<code>), so the
+   site plays it with the same view: both cursors on one clock, each from
+   its kept log. `viewer` is one of the two. Null, and so no replay, when
+   either log is missing (a duel typed before logs were kept) or when
+   either of the two turned off Let others replay my races: a duel has two
+   runs, and one alone is not a replay of it. */
+export type PairRun = { userId: string; handle: string; wpm: number; acc: number | null; log: string | null };
+export async function pairReplay(
+  env: Env, viewer: string,
+  o: { kind: string; board: string; seed: number; text?: string | null; endedAt: string; runs: [PairRun, PairRun] },
+): Promise<Record<string, unknown> | null> {
+  const [x, y] = o.runs;
+  if (!x.log || !y.log) return null;
+  await ensureDefaults(env);
+  if ((await optedOut(env, x.userId, "live_replay")) || (await optedOut(env, y.userId, "live_replay"))) return null;
+  const handles = [x.handle, y.handle];
+  const [pics, ranks] = await Promise.all([picturesFor(env, viewer, handles), ranksByHandle(env, handles)]);
+  const tie = Math.abs(x.wpm - y.wpm) < 0.005;
+  const sorted = [x, y].sort((p, q) => q.wpm - p.wpm);
+  const racers = sorted.map((r, k) => ({
+    handle: r.handle, pic: pics.get(r.handle) ?? null, rank: ranks.get(r.handle) ?? null, guest: false,
+    place: tie ? 1 : k + 1, wpm: r.wpm, acc: r.acc, you: r.userId === viewer, shown: true, log: r.log,
+  }));
+  return {
+    round: 1, rounds: [{ round: 1, endedAt: o.endedAt }], kind: o.kind, board: o.board, seed: o.seed,
+    ...(o.text ? { text: o.text } : {}), endedAt: o.endedAt, racers,
+  };
 }
 
 /* One typed duel of the day added to a person's totals (daily-duel.ts).
@@ -208,13 +270,17 @@ export async function withPerson(request: Request, env: Env, ctx: ExecutionConte
   if (!rec) throw gone();
   const mineLo = user.id === lo;
   const res = await env.DB.prepare(
-    `SELECT a_wpm, b_wpm, kind, at FROM duel_results WHERE a_id = ? AND b_id = ? ORDER BY id DESC LIMIT ${KEEP_RESULTS}`,
-  ).bind(lo, hi).all<{ a_wpm: number; b_wpm: number; kind: string; at: string }>();
+    `SELECT a_wpm, b_wpm, kind, at, src, ref FROM duel_results WHERE a_id = ? AND b_id = ? ORDER BY id DESC LIMIT ${KEEP_RESULTS}`,
+  ).bind(lo, hi).all<{ a_wpm: number; b_wpm: number; kind: string; at: string; src: string | null; ref: string | null }>();
   const who = await env.DB.prepare(`SELECT handle FROM users WHERE id = ?`).bind(other).first<{ handle: string }>();
   return json({
     handle: who?.handle ?? handle,
     mine: mineLo ? rec.a_wins : rec.b_wins, theirs: mineLo ? rec.b_wins : rec.a_wins, ties: rec.ties,
-    results: (res.results ?? []).map((x) => ({ mine: mineLo ? x.a_wpm : x.b_wpm, theirs: mineLo ? x.b_wpm : x.a_wpm, kind: x.kind, at: x.at })),
+    /* The duel it came from (release 590), when it was kept. */
+    results: (res.results ?? []).map((x) => ({
+      mine: mineLo ? x.a_wpm : x.b_wpm, theirs: mineLo ? x.b_wpm : x.a_wpm, kind: x.kind, at: x.at,
+      ...(x.src && x.ref ? { src: x.src, ref: x.ref } : {}),
+    })),
   }, request, env, { headers: NO_STORE });
 }
 

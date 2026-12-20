@@ -755,7 +755,7 @@ export class RaceRoom extends DurableObject<Env> {
         const gap = first!.x.wpm - second!.x.wpm;
         await recordResult(this.env, {
           a: first!.s.user, b: second!.s.user, aWpm: first!.x.wpm, bWpm: second!.x.wpm,
-          winner: Math.abs(gap) < 0.5 ? "tie" : "a", kind: "duel",
+          winner: Math.abs(gap) < 0.5 ? "tie" : "a", kind: "duel", src: "live", ref: r.code,
         }).catch((e) => console.error("[guerillatype-api] live: the duel record failed", e));
       }
     })().catch((e) => console.error("[guerillatype-api] live: the results row failed", e)));

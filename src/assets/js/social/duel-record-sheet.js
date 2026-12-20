@@ -5,7 +5,15 @@
    <codename>" on a person's public page (pages/u-boot.js). Only the two of
    them have it: GET /duels/record/:handle answers anyone else 404. Built
    in script, with the site's dialog and grouped list, and closed by its
-   Close button, Escape or a press on the page behind. */
+   Close button, Escape or a press on the page behind.
+
+   Replays (release 590): a result that names its duel (`src` and `ref`)
+   is a link row, the whole row the target, with a chevron, named "Watch
+   the duel of December 17", to that duel's page, where both runs can be
+   played back together: a friends' duel at /practice/?duel=<id>, an open
+   duel at /practice/?open=<code>&with=<handle>, a live duel at its
+   replay, /practice/?live=<code>&replay=1. A result from before then
+   names none and stays a plain row. */
 
 import { setCodename } from "./rank-tag.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
@@ -24,6 +32,17 @@ export async function recordWith(handle) {
     const r = await (await api()).getDuelRecordWith(handle);
     return r && typeof r.mine === "number" ? r : null;
   } catch { return null; }
+}
+
+/* The page of the duel a result came from, or "" when it names none. */
+const REF_RE = /^[A-Za-z0-9_-]{1,64}$/;
+export function duelHref(x, handle) {
+  if (!x || !REF_RE.test(String(x.ref || ""))) return "";
+  const ref = encodeURIComponent(x.ref);
+  if (x.src === "friend") return `/practice/?duel=${ref}`;
+  if (x.src === "open") return `/practice/?open=${ref}${handle ? `&with=${encodeURIComponent(handle)}` : ""}`;
+  if (x.src === "live") return `/practice/?live=${ref}&replay=1`;
+  return "";
 }
 
 /* `r` is the answer of GET /duels/record/:handle. */
@@ -58,14 +77,28 @@ export function openRecordSheet(r, { rankNo, opener = document.activeElement } =
   d.querySelector("#od-record-sheet-ties-row").hidden = !ties;
   d.querySelector("#od-record-sheet-list").replaceChildren(...(r.results || []).map((x) => {
     const li = document.createElement("li");
-    li.className = "glist__row";
     const l = document.createElement("span");
     l.className = "glist__label";
     l.textContent = `${speed(x.mine)} to ${speed(x.theirs)}`;
     const v = document.createElement("span");
     v.className = "glist__value";
     v.textContent = dateText(x.at);
-    li.append(l, v);
+    const href = duelHref(x, r.handle);
+    if (!href) {
+      li.className = "glist__row";
+      li.append(l, v);
+      return li;
+    }
+    const a = document.createElement("a");
+    a.className = "glist__row od-record-sheet__duel";
+    a.href = href;
+    a.setAttribute("aria-label", `Watch the duel of ${dateText(x.at)}: ${l.textContent}`);
+    const ch = document.createElement("span");
+    ch.className = "glist__chevron";
+    ch.setAttribute("aria-hidden", "true");
+    ch.innerHTML = icon("chevron-right");
+    a.append(l, v, ch);
+    li.append(a);
     return li;
   }));
   d.querySelector("[data-closes]").addEventListener("click", () => d.close());

@@ -192,6 +192,14 @@ export const getOpenDuel = (code) => apiFetch(`/duels/open/${enc(code)}`, { quie
    the maker's run, raced as a second cursor; `log` is null for a duel
    made before logs were kept. */
 export const getOpenDuelGhost = (code) => apiFetch(`/duels/open/${enc(code)}/ghost`, { quiet: true });
+/* Replays from the duel record (release 590): the two runs of a duel, to
+   play back together, in the live replay's shape. GET /duels/:id/replay
+   for a friends' duel; GET /duels/open/:code/replay?with=<handle> for an
+   open duel, `with` naming the challenger when you made it. 404 when there
+   is none, or either of the two turned off Let others replay my races. */
+export const getDuelReplay = (id) => apiFetch(`/duels/${enc(id)}/replay`, { quiet: true });
+export const getOpenDuelReplay = (code, withHandle) =>
+  apiFetch(`/duels/open/${enc(code)}/replay${withHandle ? `?with=${enc(withHandle)}` : ""}`, { quiet: true });
 /* Whether the account service knows best of three and rematches (open
    duels, part two): one that does answers a code that is no duel with
    its own 404; an older one does not know the route. Asked once. */
