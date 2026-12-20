@@ -2,6 +2,8 @@
 
 The owner's decisions of December 19 and 20, 2026, in conversation with the coordinating session: the rating rebuilt (A), long facts (B), songs and other works from 1931 (C), one meaning for each standing system (D), matchmaking by rating (E), and seasons as they are (F). This plan puts them in phases, each a release-sized piece, in the order recommended. Nothing here is built. The design board, a private page, shows each screen at phone and computer widths, with the open questions beside what they affect: https://claude.ai/artifact/XLKcthoDx7YwysHhgjUUsC
 
+The owner's twelve further items of December 20 (races, replays, boards, and stats) are planned in plans/race-and-replay-polish.md; two of them, a rated run's line on the results card and difficulty on profile best runs, wait for P1 below.
+
 Measured on main at 146d6c19 (release 571), December 20, 2026. Every count below comes from the data or the code named beside it.
 
 ## What is there today
