@@ -1172,7 +1172,7 @@ async function browserHalf() {
         return { side, left: getComputedStyle(document.getElementById("tt-lr-replay-race-text")).textAlign, roomy: root.width >= 736, textW: Math.round(t.width), rootW: Math.round(root.width), timeWhole: time.scrollWidth <= time.clientWidth + 1 && tr.right <= cr.right + 1 && tr.left >= cr.left - 1, fixed: getComputedStyle(document.getElementById("tt-lr-replay-controls")).position };
       });
       await pK.setViewportSize({ width: 390, height: 844 });
-      chk(cols.left === "left" && cols.side === cols.roomy && cols.textW >= Math.min(400, cols.rootW - 2) && cols.timeWhole && cols.fixed !== "fixed", "on a computer the place list stands beside the text only where the replay has the room, the text keeps full lines set from the left, the time is whole, and the controls sit under it", JSON.stringify(cols));
+      chk(cols.left === "left" && !cols.side && cols.rootW >= 500 && cols.textW >= cols.rootW - 2 && cols.timeWhole && cols.fixed !== "fixed", "on a computer the replay is one column: the place list under the text, the text the replay's full width and set from the left, the time whole, and the controls under it", JSON.stringify(cols));
       await holdServiceCeiling(pK, "live-replay", chk, { url: "/practice/?live=<code>, the replay on the finish" });
       chk(await pK.evaluate(() => { const l = document.getElementById("tt-lr-list"); return !!l && l.hidden; }), "while the replay is open, the finish's result list steps aside, so the race shows once (release 563)");
       chk((await fits(pK, "#tt-lr-replay-controls")).length === 0 && (await fits(pK, "#tt-lr-replay-hint")).length === 0, "at 390 px the controls wrap and nothing is cut off", (await fits(pK, "#tt-lr-replay-controls")).concat(await fits(pK, "#tt-lr-replay-hint")).join(", "));
@@ -1359,6 +1359,18 @@ async function browserHalf() {
         await pD.click("#tt-lr-replay-open");
         await pD.waitForFunction(() => document.querySelectorAll("#tt-lr-replay .live-watch__cursor").length === 2, null, { timeout: 40000 });
         chk((await fits(pD, "#tt-lr")).length === 0, "which opens the replay, and fits at 390 px", (await fits(pD, "#tt-lr")).join(", "));
+        /* The owner, December 20, 2026 (a phone): on the race's own link the
+           text was squeezed to a word a line. It takes the page's width. */
+        const wide = () => pD.evaluate(() => { const r = document.getElementById("tt-lr-replay").getBoundingClientRect(), t = document.getElementById("tt-lr-replay-race-text").getBoundingClientRect(), m = document.querySelector("main").getBoundingClientRect(); return { rootW: Math.round(r.width), textW: Math.round(t.width), mainW: Math.round(m.width), left: getComputedStyle(document.getElementById("tt-lr-replay-race-text")).textAlign }; });
+        const w390 = await wide();
+        await pD.setViewportSize({ width: 1440, height: 900 });
+        await pD.waitForTimeout(300);
+        const w1440 = await wide();
+        if (process.env.SHOT_DIR) await pD.screenshot({ path: process.env.SHOT_DIR + "/replay-link-1440.png", fullPage: true });
+        await pD.setViewportSize({ width: 390, height: 844 });
+        await pD.waitForTimeout(300);
+        if (process.env.SHOT_DIR) await pD.screenshot({ path: process.env.SHOT_DIR + "/replay-link-390.png", fullPage: true });
+        chk(w390.rootW >= w390.mainW - 48 && w390.textW >= w390.rootW - 2 && w1440.rootW >= 500 && w1440.textW >= w1440.rootW - 2 && w390.left === "left", "on the race's own link the replay's text takes the page's full width, at 390 px and on a computer, set from the left", JSON.stringify({ w390, w1440 }));
         await ctxD.close();
         await openDOn(pB, gone.code);
         await pB.waitForSelector("#od-replay:not([hidden])", { timeout: 20000 });

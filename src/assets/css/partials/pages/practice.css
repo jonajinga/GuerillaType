@@ -747,8 +747,7 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .live-replay-host{margin:var(--space-3) 0 0}
 /* The replay (release 565; the duels and race board, December 19, 2026).
    One heading, with the way back above it on a finish; while it is open
-   it stands in the finish's place. On a computer, two columns: the text
-   and its controls, then the place list and the actions beside them. On
+   it stands in the finish's place, in one column at every width. On
    a phone the controls take the tab bar's place (nav.js steps the bar
    aside for the body's has-replay-dock), one line, in the same capsule. */
 .live-result.is-replaying > :not(.live-replay-host){display:none!important}
@@ -769,22 +768,12 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .live-replay__quiet{display:grid;grid-template-columns:repeat(auto-fit, minmax(0, 1fr));gap:var(--space-2)}
 .live-replay__quiet > [hidden]{display:none}
 .live-replay__quiet .btn{width:100%;min-height:48px;justify-content:center;padding-inline:var(--space-2)}
-/* Two columns only where the replay itself has the room (the owner,
-   December 20, 2026: in a page's narrow column the text was squeezed to
-   a word a line and the time was cut off), so the box it sits in is
-   measured, not the screen. */
-:has(> .live-replay){container:live-replay / inline-size}
-@container live-replay (min-width:46rem){
-  .live-replay{display:grid;grid-template-columns:minmax(0,1fr) 20rem;grid-template-areas:"head head" "text list" "ctrl acts" "note share";column-gap:var(--space-6);align-items:start}
-  .live-replay > .live-replay__head{grid-area:head}
-  .live-replay > .live-watch{display:contents}
-  .live-replay .live-watch__text{grid-area:text}
-  .live-replay .live-watch__places{grid-area:list;margin-top:var(--space-5)}
-  .live-replay > .live-replay__controls{grid-area:ctrl}
-  .live-replay > .live-replay__note{grid-area:note}
-  .live-replay > .live-replay__race{grid-area:acts}
-  .live-replay > .live-replay__video{grid-area:share}
-}
+/* One column at every width (the owner, December 20, 2026, twice: beside
+   the racers the text was squeezed to a word a line). The replay sits in
+   a column of at most 36rem, too narrow for two; and measuring its box
+   as a container (release 574) collapsed it to its content's width on
+   the race's own page. So the heading, the racers, the text, the
+   controls and the actions stand one under another, the full width. */
 @media (max-width:767.98px) and (min-height:500px){
   body > .live-replay__controls{
     position:fixed;z-index:var(--z-bar);margin:0;
