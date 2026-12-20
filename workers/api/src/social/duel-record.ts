@@ -25,7 +25,7 @@
 
    The rows go with either account (ON DELETE CASCADE).
 
-   Replays from the record (release 590, migration 0102): each result
+   Replays from the record (release 590, migration 0103): each result
    keeps the duel it came from, `src` ("friend", "open" or "live") and
    `ref` (the friends' duel's id, or the open duel's or the live room's
    code), so a row of Your record opens that duel, where both runs can be
@@ -76,7 +76,7 @@ const CREATE = [
   `CREATE TABLE IF NOT EXISTS daily_duel_totals (
     user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     typed INTEGER NOT NULL DEFAULT 0, won INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID`,
-  /* Replays from the record (release 590, migration 0102): a friends'
+  /* Replays from the record (release 590, migration 0103): a friends'
      duel's two runs. */
   `CREATE TABLE IF NOT EXISTS duel_run_logs (
     duel_id TEXT NOT NULL REFERENCES duels(id) ON DELETE CASCADE,
@@ -88,7 +88,7 @@ let made = false;
 export async function ensureRecord(env: Env): Promise<void> {
   if (made) return;
   await env.DB.batch(CREATE.map((s) => env.DB.prepare(s)));
-  /* The duel a result came from (migration 0102), added here too for a
+  /* The duel a result came from (migration 0103), added here too for a
      database made before it. */
   try {
     await env.DB.prepare(`SELECT src, ref FROM duel_results LIMIT 0`).all();

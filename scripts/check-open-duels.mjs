@@ -92,7 +92,7 @@
         while it is empty (the last never); the record's rows read "3 to
         1" and open the last ten results; signed out it is the list and
         Sign in; every button 44 px tall; nothing cut off or under 12 px.
-        Replays from the record (release 590): migration 0102 adds the
+        Replays from the record (release 590): migration 0103 adds the
         duel each result came from and a friends' duel's logs; the routes
         GET /duels/:id/replay and /duels/open/:code/replay sit above
         /duels/:id and leave out a duel when either turned off Let others
@@ -324,11 +324,11 @@ console.log("\n## M. Duels, one page (the source; release 417, D6)");
   chk(/async function paintDuelRecord\(handle\)/.test(u) && /Your duels with \$\{handle\}/.test(u) && /if \(!me \|\| me === handle\) return;\s+paintDuelRecord\(handle\)/.test(u) && !/Your duels with/.test(read("src/u.njk")), "a public page shows the viewer their own record in one row, made in script, never in the page");
   chk(existsSync(join(ROOT, "src/changelog/release-417.md")) && /New: Duels is one page/.test(read("src/changelog/release-417.md")), "What's new release 417 is there");
   /* Replays from the record (release 590). */
-  const m2 = readdirSync(join(ROOT, "workers/api/migrations")).find((f) => /^0102_/.test(f));
+  const m2 = readdirSync(join(ROOT, "workers/api/migrations")).find((f) => /^0103_/.test(f));
   const sql2 = m2 ? read(`workers/api/migrations/${m2}`) : "";
   chk(/ALTER TABLE duel_results ADD COLUMN src TEXT;/.test(sql2) && /ALTER TABLE duel_results ADD COLUMN ref TEXT;/.test(sql2)
     && /CREATE TABLE IF NOT EXISTS duel_run_logs[\s\S]*duel_id TEXT NOT NULL REFERENCES duels\(id\) ON DELETE CASCADE[\s\S]*user_id TEXT NOT NULL REFERENCES users\(id\) ON DELETE CASCADE[\s\S]*PRIMARY KEY \(duel_id, user_id\)/.test(sql2),
-    "migration 0102 adds the duel a result came from, and a friends' duel's logs, deleted with the duel or either account", m2);
+    "migration 0103 adds the duel a result came from, and a friends' duel's logs, deleted with the duel or either account", m2);
   chk(/src: "friend", ref: id/.test(ds) && /src: "open", ref: d\.code/.test(od) && /src: "live", ref: r\.code/.test(read("workers/api/src/live/room.ts"))
     && /INSERT INTO duel_results \(a_id, b_id, a_wpm, b_wpm, kind, at, src, ref\)/.test(dr) && /SELECT a_wpm, b_wpm, kind, at, src, ref FROM duel_results/.test(dr) && /INSERT INTO duel_run_logs/.test(ds),
     "each kind of duel records which duel it was, the record returns it, and a friends' duel keeps both logs");
