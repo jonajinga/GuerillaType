@@ -3945,8 +3945,11 @@ function startEngine(target) {
     timerEl: timerFill,
     mode: state.mode,
     /* A library text takes the plain letter for an accented one; so do a
-       passage and Hard words of a text of your own (release 11c). */
-    plainLetters: LIBRARY_MODES.has(state.mode) || !!ownWay(),
+       passage and Hard words of a text of your own (release 11c). A
+       ranked run, a race and a duel take their board's rule instead
+       (ranked.js boardPlainLetters, through the run's engineConfig), so
+       the server's replay reads the run as it was typed. */
+    plainLetters: typeof rc.plainLetters === "boolean" ? rc.plainLetters : LIBRARY_MODES.has(state.mode) || !!ownWay(),
     autoDir: ownDir,
     durationSec: state.duration,
     words: state.words,

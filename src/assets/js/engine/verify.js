@@ -12,8 +12,9 @@
    card and the /r/ replay use, and scripts/check-verify.mjs drives the
    real typing engine over random ranked runs and requires this to agree
    with it. A ranked run is typed with every setting that changes what a
-   key means switched off (ranked.js RANKED_PREFS), so there is one way
-   to read a log, and a log typed with a forgiving setting reads back as
+   key means switched off (ranked.js RANKED_PREFS), and its board alone
+   says whether a plain letter types an accented one (ranked.js
+   boardPlainLetters), so there is one way to read a log, and a log typed with a forgiving setting reads back as
    the slower, less accurate run it would have been without it.
 
    What it checks, beyond reading the numbers back:
@@ -38,7 +39,7 @@
 
 import { analyseRun, consistency as consistencyOf, DEADLINE_SLACK } from "./metrics.js";
 import { MARK_PAUSE, MARK_END, MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_SKIP } from "../share/codec.js";
-import { boardSpec, RANKED_PREFS } from "./ranked.js";
+import { boardSpec, boardPlainLetters, RANKED_PREFS } from "./ranked.js";
 import { FLAG_WPM } from "./limits.js";
 
 export const VERIFY_LIMITS = Object.freeze({
@@ -243,7 +244,12 @@ export function verifyRun({ target, log, board, fix = false } = {}) {
   const durationMs = spec.duration * 1000;
   /* A time board's run ends on its bell, as the engine ends it: keys
      after it are not counted and the time is the duration. */
-  const a = analyseRun(entries, text, { prefs, ms: timed ? durationMs : 0, deadline: timed ? durationMs : 0 });
+  /* A library board takes a plain letter for an accented one, as the
+     page's engine does for it (ranked.js boardPlainLetters). The board
+     decides, never the caller, so the account service reads every run of
+     a board by the same rule. */
+  const plainLetters = boardPlainLetters(board);
+  const a = analyseRun(entries, text, { prefs, plainLetters, ms: timed ? durationMs : 0, deadline: timed ? durationMs : 0 });
   /* Typing stops at a mistake in a race or a duel (the owner, December 19,
      2026): a key logged past one was not typed on the site. */
   if (fix && a.heldBroken) flags.push("held");
@@ -256,7 +262,7 @@ export function verifyRun({ target, log, board, fix = false } = {}) {
        text, so that key is the last one in the log. If the log without
        its last entry had already reached the end, keys were typed after
        the run was over. */
-    else if (entries.length > 1 && (fix ? analyseRun(entries.slice(0, -1), text, { prefs }).done : analyseRun(entries.slice(0, -1), text, { prefs }).cursor >= length)) {
+    else if (entries.length > 1 && (fix ? analyseRun(entries.slice(0, -1), text, { prefs, plainLetters }).done : analyseRun(entries.slice(0, -1), text, { prefs, plainLetters }).cursor >= length)) {
       flags.push("overrun");
     }
   }

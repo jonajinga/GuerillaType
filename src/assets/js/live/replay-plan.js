@@ -12,7 +12,7 @@
    positionAt, standings and the clock's words. It touches no page and no network. */
 
 import { decodeLog, fromBase64Url } from "../share/codec.js";
-import { boardLang } from "../engine/ranked.js";
+import { boardLang, boardPlainLetters } from "../engine/ranked.js";
 import { FLAG_WPM } from "../engine/limits.js";
 
 /* A log played to the end: { times, cursors, wrong, end }, or null when it
@@ -25,7 +25,7 @@ export async function timelineOf({ log, text, board }) {
     entries = decodeLog(fromBase64Url(log)).entries;
   } catch { return null; }
   const { HeadlessRun, deliverEvent } = await import("../share/replay.js");
-  const run = new HeadlessRun({ entries, text, prefs: {}, model: { mode: "words", lang: boardLang(board) } });
+  const run = new HeadlessRun({ entries, text, prefs: {}, model: { mode: "words", lang: boardLang(board), plainLetters: boardPlainLetters(board) } });
   const n = Array.from(text).length;
   const times = [], cursors = [], wrong = [];
   try {

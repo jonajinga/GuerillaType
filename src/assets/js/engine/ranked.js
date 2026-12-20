@@ -204,6 +204,23 @@ export function boardSpec(board) {
   return isQuoteBoard(board) ? quoteBoardSpec(board) : null;
 }
 
+/* A library board (plans/rating-and-competition.md, P1; the owner,
+   December 20, 2026): a board whose text is a quote or a passage from a
+   book, the quote boards, each quote's own board, the weekly challenge
+   and the year's text. There a plain letter types its accented form (e
+   types é), as it does in the library modes on the practice page
+   (plain-keys.js LIBRARY_MODES). A word board, in any language, is not
+   one: there the accent is the thing practised. Curly quotes and dashes
+   need no rule here, since their plain keys type them on every board.
+   The page's engine (pages/ranked-run.js, live-run.js, duel-run.js), the
+   replay that verifies a run (verify.js, on the page and in the account
+   service) and the /r/ replay of a proof all read this one answer, so a
+   run scores the same in all of them. */
+export function boardPlainLetters(board) {
+  const s = boardSpec(board);
+  return !!s && (s.list === "quote" || s.list === "quote-one" || s.list === "passage" || !!s.yearly);
+}
+
 /* The settings a ranked run is typed with: the defaults, every one of
    the seven that change what a key means switched off, so the share
    mask is 0. The practice page applies these for a ranked run whatever

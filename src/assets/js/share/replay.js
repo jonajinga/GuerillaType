@@ -218,6 +218,10 @@ export function replayEngineOptions({ host, textEl, liveEl = null, text = "", fu
        images (util/speed-unit.js). */
     speedUnit: unit,
     mode,
+    /* A board's run (live/replay-plan.js) names its rule for accented
+       letters (ranked.js boardPlainLetters); otherwise the mode decides,
+       as it did for the typist. */
+    ...(typeof model.plainLetters === "boolean" ? { plainLetters: model.plainLetters } : {}),
     durationSec: deadlineMs / 1000,
     words: words || 1,
     /* The seven booleans that change what a keystroke MEANS. Without
