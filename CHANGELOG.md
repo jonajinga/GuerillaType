@@ -18,6 +18,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 576: A day's runs, easy to read (2026-12-20)
+
+- The owner's screenshot of a day opened on Stats, Activity: each run's row was a grid of 5.5rem, 1fr, auto, auto and the opener, and the run's name, set to break anywhere, was left a few letters wide ("Tim / e · / 15s"). Each row is now two lines in a grid of areas: the name across the first line, and its time, speed and accuracy on the second, with the opener at the right; on a phone accuracy stays in the run's card. check-stats-history holds, at 1366 and 390 px, the name on one line at least 200 px wide, with the time and the speed under it.
+
 ## Release 575: Copy a duel's code (2026-12-20)
 
 - The card of a duel just made has a third button, Copy code, which copies the code alone (status "Code WXYZ-2345 copied."), for a friend who types it into Have a code? on Race. Asked for by the owner with a screenshot of the card. check-open-duels holds the three buttons on one line at 390 px and the clipboard's text; the guide's open duels article names the button.

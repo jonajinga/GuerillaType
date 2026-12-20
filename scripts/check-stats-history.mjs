@@ -555,6 +555,23 @@ console.log("\n## The calendar's day: today's runs, each with its card and Share
       close: !!document.getElementById("contrib-detail-close"),
     }));
     chk(day.runs >= 1 && /^\d+ runs?, /.test(day.sum) && day.close, "today's square opens the day: its runs, a line that sums it up, and Close", JSON.stringify(day));
+    /* The owner, December 20, 2026: the name of a run was squeezed to a
+       few letters a line. Each row is two lines: the name across the first,
+       its time and speed on the second, at a computer's width and a
+       phone's. */
+    for (const w of [1366, 390]) {
+      await p.setViewportSize({ width: w, height: 1200 });
+      await p.waitForTimeout(150);
+      if (process.env.SHOT_DIR) await p.locator("#contrib-detail").screenshot({ path: `${process.env.SHOT_DIR}/activity-${w}.png` });
+      const row = await p.evaluate(() => {
+        const li = document.querySelector("#contrib-detail .day-run"), k = li.querySelector(".day-run__kind"), t = li.querySelector(".day-run__time"), v = li.querySelector(".day-run__wpm");
+        const kr = k.getBoundingClientRect(), tr = t.getBoundingClientRect(), vr = v.getBoundingClientRect();
+        const lh = parseFloat(getComputedStyle(k).lineHeight) || 20;
+        return { kindLines: Math.round(kr.height / lh), kindW: Math.round(kr.width), timeUnder: tr.top >= kr.bottom - 2, speedUnder: vr.top >= kr.bottom - 2, speedRight: vr.left >= tr.right - 1, text: k.textContent };
+      });
+      chk(row.kindLines === 1 && row.kindW >= 200 && row.timeUnder && row.speedUnder && row.speedRight, `at ${w} px a run's row reads on two lines: its name across the first, its time and then its speed on the second`, JSON.stringify(row));
+    }
+    await p.setViewportSize({ width: 1366, height: 1200 });
     await p.click("#contrib-detail .day-run__summary");
     const opened = await p.waitForSelector("#contrib-detail .day-run [data-day-run-detail] path.run-chart__wpm", { timeout: 15000 }).then(() => true).catch(() => false);
     const card = await p.evaluate(() => {
