@@ -41,8 +41,9 @@
    483, L5; B4a), the link offers both doors where both are true: Watch the
    replay, kept 30 days for whoever could have watched the race, to
    /practice/?live=<code>&replay=1, and the recorded duel, which is still
-   there to be taken. Neither takes the other's place. This page shows the other states: a duel this viewer has typed, an ended
-   one, an unknown code. */
+   there to be taken. Neither takes the other's place. This page shows the other states: a duel this viewer has typed, with
+   Watch the replay to its page on the typing page when the service keeps a
+   replay of it (release 590), an ended one, an unknown code. */
 
 import { normalizeInvite } from "../social/invites.js";
 import { icon } from "../util/icons.js";
@@ -485,6 +486,23 @@ function makerView(d) {
   }));
 }
 
+/* Watch the replay (release 590): a duel this viewer typed, open or ended,
+   whose two runs the service can play back together, leads to the duel's
+   page on the typing page (/practice/?open=<code>), where the replay plays
+   (social/duel-replay.js). Asked quietly; with no replay (a run from before
+   runs were kept, or either of the two turned off Let others replay my
+   races), the page is as it was. */
+async function offerReplay(d) {
+  try {
+    const r = await (await api()).getOpenDuelReplay(d.code);
+    if (!r || !Array.isArray(r.racers) || r.racers.length < 2) return;
+  } catch { return; }
+  const a = $("od-type");
+  a.href = `/practice/?open=${encodeURIComponent(d.code)}`;
+  a.textContent = "Watch the replay";
+  a.hidden = false;
+}
+
 function takerView(d) {
   const them = d.maker.handle;
   try { import("../social/person.js").then((m) => { m.fillDisc($("od-disc"), them, d.maker.pic, d.maker.rankNo); $("od-disc").hidden = false; }); } catch {}
@@ -492,6 +510,7 @@ function takerView(d) {
   if (d.me) {
     const a = Number(d.me.wpm) || 0, b = Number(d.maker.wpm) || 0;
     show(`You typed ${speed(a)}`, `${them} typed ${speed(b)}. ${Math.abs(a - b) < 0.5 ? "Dead even." : a > b ? "You were faster." : `${them} was faster.`}`);
+    offerReplay(d);
     return;
   }
   if (!d.open) { show("This duel has ended", `An open duel stays open for ${OPEN_DAYS} days.`); return; }

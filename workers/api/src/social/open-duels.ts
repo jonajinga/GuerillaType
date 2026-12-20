@@ -60,7 +60,7 @@ import { NO_STORE, limitClient, limitUser, readJsonObject, userIdByHandle } from
 import { ensureDefaults, notOptedOut, optedOut, setOptOut } from "./defaults.js";
 import { picturesFor } from "./pictures.js";
 import { putNotice } from "./inbox.js";
-import { recordResult } from "./duel-record.js";
+import { pairReplay, recordResult } from "./duel-record.js";
 import { MAX_LOG_CHARS, checkedRun } from "./replay.js";
 import { DUEL_BOARD, askOpenRematch, checkList, duelText, isDuelBoard, sharedOpenDuel } from "./duels.js";
 import { boardSpec, isQuoteBoard, rankedText } from "../../../../src/assets/js/engine/ranked.js";
@@ -486,7 +486,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, cod
         const gap = wpm - d.maker_wpm;
         await recordResult(env, {
           a: d.maker_id, b: user.id, aWpm: d.maker_wpm, bWpm: wpm,
-          winner: Math.abs(gap) < 0.5 ? "tie" : gap > 0 ? "b" : "a", kind: "open", at,
+          winner: Math.abs(gap) < 0.5 ? "tie" : gap > 0 ? "b" : "a", kind: "open", at, src: "open", ref: d.code,
         });
       }
     } catch (e) { console.error("[guerillatype-api] an open duel's record failed", e); }
@@ -569,6 +569,44 @@ export async function ghost(request: Request, env: Env, ctx: ExecutionContext, c
   const r = await env.DB.prepare(`SELECT log FROM open_duel_logs WHERE code = ?`).bind(d.code).first<{ log: string }>();
   const kept = duelText(d);
   return json({ log: r ? r.log : null, wpm: d.maker_wpm, board: d.board, seed: d.seed, ...(kept ? { text: kept } : {}) }, request, env, { headers: NO_STORE });
+}
+
+/* GET /duels/open/:code/replay?with=<handle> -> the maker's run and one
+   counted challenger's, to play back together (release 590; duel-record.ts
+   pairReplay), open or ended. Only to the two: the maker, who names the
+   challenger with `with`, or that challenger, against the maker. 404 for
+   anyone else, across a block, for a run whose log was not kept, and when
+   either turned off Let others replay my races. */
+export async function replay(request: Request, env: Env, ctx: ExecutionContext, code: string): Promise<Response> {
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  await ensureOpenDuels(env);
+  const none = () => new HttpError(404, "no_replay", "There is no replay of this duel.");
+  const d = await rowOf(env, code);
+  if (!d || !d.maker_at || d.maker_wpm == null) throw none();
+  let takerId = user.id;
+  if (user.id === d.maker_id) {
+    const w = new URL(request.url).searchParams.get("with") || "";
+    const id = w ? await userIdByHandle(env, w) : null;
+    if (!id || id === d.maker_id) throw none();
+    takerId = id;
+  }
+  if (await blockedEither(env, takerId, d.maker_id)) throw none();
+  const taker = await env.DB.prepare(
+    `SELECT r.wpm, r.acc, r.at, u.handle, l.log FROM open_duel_runs r JOIN users u ON u.id = r.user_id
+       LEFT JOIN open_duel_run_logs l ON l.code = r.code AND l.user_id = r.user_id WHERE r.code = ? AND r.user_id = ?`,
+  ).bind(d.code, takerId).first<{ wpm: number; acc: number; at: string; handle: string; log: string | null }>();
+  if (!taker) throw none();
+  const made = await env.DB.prepare(`SELECT log FROM open_duel_logs WHERE code = ?`).bind(d.code).first<{ log: string }>();
+  const out = await pairReplay(env, user.id, {
+    kind: "duel", board: d.board, seed: d.seed, text: duelText(d), endedAt: taker.at,
+    runs: [
+      { userId: d.maker_id, handle: d.handle, wpm: d.maker_wpm, acc: d.maker_acc, log: made ? made.log : null },
+      { userId: takerId, handle: taker.handle, wpm: taker.wpm, acc: taker.acc, log: taker.log },
+    ],
+  });
+  if (!out) throw none();
+  return json({ code: d.code, ...out }, request, env, { headers: NO_STORE });
 }
 
 /* What a link preview of /d/<code> shows (functions/d/[[code]].js): the

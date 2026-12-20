@@ -92,6 +92,13 @@
         while it is empty (the last never); the record's rows read "3 to
         1" and open the last ten results; signed out it is the list and
         Sign in; every button 44 px tall; nothing cut off or under 12 px.
+        Replays from the record (release 590): migration 0102 adds the
+        duel each result came from and a friends' duel's logs; the routes
+        GET /duels/:id/replay and /duels/open/:code/replay sit above
+        /duels/:id and leave out a duel when either turned off Let others
+        replay my races; in the sheet, a result that names its duel is a
+        link row, 44 px, with a chevron and a name that says what it opens,
+        to that duel's page, and one that names none is a plain row.
 
    Usage: node scripts/check-open-duels.mjs (npm run open-duels)
           BASE_URL=http://127.0.0.1:8765 npm run open-duels */
@@ -316,6 +323,25 @@ console.log("\n## M. Duels, one page (the source; release 417, D6)");
   const u = read("src/assets/js/pages/u-boot.js");
   chk(/async function paintDuelRecord\(handle\)/.test(u) && /Your duels with \$\{handle\}/.test(u) && /if \(!me \|\| me === handle\) return;\s+paintDuelRecord\(handle\)/.test(u) && !/Your duels with/.test(read("src/u.njk")), "a public page shows the viewer their own record in one row, made in script, never in the page");
   chk(existsSync(join(ROOT, "src/changelog/release-417.md")) && /New: Duels is one page/.test(read("src/changelog/release-417.md")), "What's new release 417 is there");
+  /* Replays from the record (release 590). */
+  const m2 = readdirSync(join(ROOT, "workers/api/migrations")).find((f) => /^0102_/.test(f));
+  const sql2 = m2 ? read(`workers/api/migrations/${m2}`) : "";
+  chk(/ALTER TABLE duel_results ADD COLUMN src TEXT;/.test(sql2) && /ALTER TABLE duel_results ADD COLUMN ref TEXT;/.test(sql2)
+    && /CREATE TABLE IF NOT EXISTS duel_run_logs[\s\S]*duel_id TEXT NOT NULL REFERENCES duels\(id\) ON DELETE CASCADE[\s\S]*user_id TEXT NOT NULL REFERENCES users\(id\) ON DELETE CASCADE[\s\S]*PRIMARY KEY \(duel_id, user_id\)/.test(sql2),
+    "migration 0102 adds the duel a result came from, and a friends' duel's logs, deleted with the duel or either account", m2);
+  chk(/src: "friend", ref: id/.test(ds) && /src: "open", ref: d\.code/.test(od) && /src: "live", ref: r\.code/.test(read("workers/api/src/live/room.ts"))
+    && /INSERT INTO duel_results \(a_id, b_id, a_wpm, b_wpm, kind, at, src, ref\)/.test(dr) && /SELECT a_wpm, b_wpm, kind, at, src, ref FROM duel_results/.test(dr) && /INSERT INTO duel_run_logs/.test(ds),
+    "each kind of duel records which duel it was, the record returns it, and a friends' duel keeps both logs");
+  chk(at('"/duels/:id/replay"') > 0 && at('"/duels/:id/replay"') < at('match(pathname, "/duels/:id/run")') && at('"/duels/open/:code/replay"') > 0 && at('"/duels/open/:code/replay"') < at('match(pathname, "/duels/:id")'),
+    "the replay routes: /duels/:id/replay and /duels/open/:code/replay");
+  chk(/optedOut\(env, x\.userId, "live_replay"\)\) \|\| \(await optedOut\(env, y\.userId, "live_replay"\)\)/.test(dr) && /if \(!x\.log \|\| !y\.log\) return null/.test(dr),
+    "a duel has no replay when either log is missing or either of the two turned off Let others replay my races");
+  chk(t.includes('describe("replays from the record"'), "the Worker tests for replays are there");
+  const sheet = read("src/assets/js/social/duel-record-sheet.js"), runPage = read("src/assets/js/pages/duel-run.js");
+  chk(/createReplayView/.test(read("src/assets/js/social/duel-replay.js")) && !/function createReplayView/.test(read("src/assets/js/social/duel-replay.js"))
+    && /duelReplay\(d, box, loadApi\)/.test(runPage) && /openReplay\(d, box, loadApi\)/.test(runPage) && /Watch the replay/.test(read("src/assets/js/social/duel-replay.js")),
+    "a duel's page offers Watch the replay with the live replay's own view");
+  chk(/Watch the duel of \$\{dateText\(x\.at\)\}/.test(sheet) && /glist__chevron/.test(sheet), "the sheet names each link row for what it opens");
 }
 
 console.log("\n## P. The run just typed is the duel (the source; release 419, D5)");
@@ -976,8 +1002,9 @@ if (BASE && on) {
         { handle: LONG, pic: null, mine: 0, theirs: 2, ties: 0, lastAt: "2026-12-08T12:00:00.000Z" },
       ],
     };
+    /* The first names its duel (release 590), the second, from before, does not. */
     const RESULTS = { handle: ONE, mine: 3, theirs: 1, ties: 1, results: [
-      { mine: 87.3, theirs: 74.1, kind: "duel", at: "2026-12-09T12:00:00.000Z" },
+      { mine: 87.3, theirs: 74.1, kind: "duel", at: "2026-12-09T12:00:00.000Z", src: "friend", ref: "DuelCCCC3333" },
       { mine: 80, theirs: 91.5, kind: "open", at: "2026-12-05T12:00:00.000Z" },
     ] };
     const visit = async ({ signed = true, width = 390, data = FULL }) => {
@@ -1049,7 +1076,12 @@ if (BASE && on) {
       const sheet = await v.page.evaluate(() => {
         const d = document.getElementById("od-record-sheet");
         const lines = [...d.querySelectorAll("#od-record-sheet-list > li")].map((li) => [li.querySelector(".glist__label").textContent, li.querySelector(".glist__value").textContent]);
-        return { title: d.querySelector(".dialog__title").textContent.trim(), score: d.querySelector("#od-record-sheet-score").textContent, ties: d.querySelector("#od-record-sheet-ties").textContent, tiesShown: !d.querySelector("#od-record-sheet-ties-row").hidden, lines,
+        /* Each row: a link to its duel, the whole row, or a plain row. */
+        const links = [...d.querySelectorAll("#od-record-sheet-list > li")].map((li) => {
+          const a = li.querySelector("a");
+          return a ? { href: a.getAttribute("href"), name: a.getAttribute("aria-label") || "", whole: a.classList.contains("glist__row") && li.children.length === 1, h: Math.round(a.getBoundingClientRect().height), chev: !!a.querySelector(".glist__chevron svg") } : null;
+        });
+        return { links, title: d.querySelector(".dialog__title").textContent.trim(), score: d.querySelector("#od-record-sheet-score").textContent, ties: d.querySelector("#od-record-sheet-ties").textContent, tiesShown: !d.querySelector("#od-record-sheet-ties-row").hidden, lines,
           clipped: [...d.querySelectorAll("*")].filter((e) => e.scrollWidth > e.clientWidth + 1 && !["inline", "contents"].includes(getComputedStyle(e).display) && getComputedStyle(e).overflowX !== "visible").map((e) => e.className),
           tiny: [...d.querySelectorAll("*")].some((e) => e.children.length === 0 && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 12),
           closeH: Math.round(d.querySelector(".dialog__close").getBoundingClientRect().height) };
@@ -1057,6 +1089,10 @@ if (BASE && on) {
       chk(/CedarHeron219/.test(sheet.title) && sheet.score === "3 to 1" && sheet.tiesShown && sheet.ties === "1", `${w}the detail names the person and the count, and the ties`, JSON.stringify(sheet));
       chk(sheet.lines.length === 2 && /^87\.30? wpm to 74\.10? wpm$/.test(sheet.lines[0][0]) && /^December \d{1,2}$/.test(sheet.lines[0][1]) && /^80(\.00)? wpm to 91\.50? wpm$/.test(sheet.lines[1][0]), `${w}each line has the two speeds, yours first, and the date`, JSON.stringify(sheet.lines));
       chk(!sheet.clipped.length && !sheet.tiny && sheet.closeH >= 44, `${w}the detail is not cut off, and its Close is 44 px tall`, JSON.stringify([sheet.clipped, sheet.tiny, sheet.closeH]));
+      const l0 = sheet.links[0];
+      chk(!!l0 && l0.href === "/practice/?duel=DuelCCCC3333" && l0.whole && l0.h >= 44 && l0.chev && /^Watch the duel of December \d{1,2}: 87\.30? wpm to 74\.10? wpm$/.test(l0.name),
+        `${w}a result that names its duel is a link row to it, the whole row, 44 px, with a chevron, named "Watch the duel of December 9" (release 590)`, JSON.stringify(l0));
+      chk(sheet.links.length === 2 && sheet.links[1] === null, `${w}a result from before names no duel and is a plain row`, JSON.stringify(sheet.links));
       chk(!v.errors.length, `${w}no page errors`, v.errors.join(" | "));
       await v.ctx.close();
     }

@@ -173,3 +173,90 @@ describe("what waits for you", () => {
     expect((await call("GET", "/duels/waiting", {})).status).toBe(401);
   });
 });
+
+/* Replays from the record (release 590, migration 0102): each result names
+   the duel it came from, and the duel's two runs play back together for
+   the two of them only, never when either turned off Let others replay my
+   races. */
+describe("replays from the record", () => {
+  it("the migration adds the duel's columns and the friends' logs table", async () => {
+    const cols = (await env.DB.prepare(`PRAGMA table_info(duel_results)`).all<any>()).results!.map((c) => c.name);
+    expect(cols).toEqual(expect.arrayContaining(["src", "ref"]));
+    const logs = (await env.DB.prepare(`PRAGMA table_info(duel_run_logs)`).all<any>()).results!.map((c) => c.name);
+    expect(logs).toEqual(["duel_id", "user_id", "log"]);
+  });
+
+  it("a friends' duel is kept with its id, and both runs replay for the two", async () => {
+    const { a, b } = await pair();
+    const d = await friendsDuel(a, b);
+    const row = await env.DB.prepare(`SELECT src, ref FROM duel_results`).first<any>();
+    expect(row).toEqual({ src: "friend", ref: d.id });
+    const detail = await (await call("GET", `/duels/record/${b.u.handle}`, a.h)).json<any>();
+    expect(detail.results[0]).toMatchObject({ src: "friend", ref: d.id });
+    const kept = await env.DB.prepare(`SELECT COUNT(*) AS n FROM duel_run_logs WHERE duel_id = ?`).bind(d.id).first<any>();
+    expect(kept.n).toBe(2);
+    const r = await call("GET", `/duels/${d.id}/replay`, a.h);
+    expect(r.status).toBe(200);
+    const rep = await r.json<any>();
+    expect(rep).toMatchObject({ id: d.id, board: d.board, seed: d.seed, round: 1 });
+    expect(rep.racers).toHaveLength(2);
+    expect(rep.racers.every((x: any) => typeof x.log === "string" && x.log.length > 0 && x.shown)).toBe(true);
+    expect(rep.racers.find((x: any) => x.you).handle).toBe(a.u.handle);
+    expect(rep.racers[0].place).toBe(1);
+    expect(rep.racers[0].wpm).toBeGreaterThanOrEqual(rep.racers[1].wpm);
+    expect((await call("GET", `/duels/${d.id}/replay`, b.h)).status).toBe(200);
+    const c = await signIn();
+    expect((await call("GET", `/duels/${d.id}/replay`, c.h)).status).toBe(404);
+  });
+
+  it("no replay while one has not typed, nor when either turned replays off", async () => {
+    const { a, b } = await pair();
+    const half = await (await call("POST", "/duels", a.h, { to: b.u.handle })).json<any>();
+    await typeIt(a, half);
+    expect((await call("GET", `/duels/${half.id}/replay`, a.h)).status).toBe(404);
+    const d = await friendsDuel(a, b);
+    await call("PUT", "/live/replay-switch", b.h, { on: false });
+    expect((await call("GET", `/duels/${d.id}/replay`, a.h)).status).toBe(404);
+    expect((await call("GET", `/duels/${d.id}/replay`, b.h)).status).toBe(404);
+    /* The row still names the duel, so it still opens it. */
+    expect((await (await call("GET", `/duels/record/${b.u.handle}`, a.h)).json<any>()).results[0].ref).toBe(d.id);
+    await call("PUT", "/live/replay-switch", b.h, { on: true });
+    expect((await call("GET", `/duels/${d.id}/replay`, a.h)).status).toBe(200);
+  });
+
+  it("an open duel is kept with its code, and the maker and the challenger replay it", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    const d = await (await call("POST", "/duels/open", a.h)).json<any>();
+    await call("POST", `/duels/open/${d.code}/run`, a.h, { log: logFor(d) });
+    await call("POST", `/duels/open/${d.code}/run`, b.h, { log: logFor(d, 3), count: true });
+    expect((await (await call("GET", `/duels/record/${a.u.handle}`, b.h)).json<any>()).results[0]).toMatchObject({ src: "open", ref: d.code });
+    const mine = await call("GET", `/duels/open/${d.code}/replay?with=${b.u.handle}`, a.h);
+    expect(mine.status).toBe(200);
+    const rep = await mine.json<any>();
+    expect(rep.racers.map((x: any) => x.handle).sort()).toEqual([a.u.handle, b.u.handle].sort());
+    expect(rep.racers.find((x: any) => x.you).handle).toBe(a.u.handle);
+    expect((await call("GET", `/duels/open/${d.code}/replay`, b.h)).status).toBe(200);
+    /* The maker must name a challenger who counted a run; anyone else gets nothing. */
+    expect((await call("GET", `/duels/open/${d.code}/replay`, a.h)).status).toBe(404);
+    expect((await call("GET", `/duels/open/${d.code}/replay?with=${c.u.handle}`, a.h)).status).toBe(404);
+    expect((await call("GET", `/duels/open/${d.code}/replay`, c.h)).status).toBe(404);
+    /* An ended duel still replays. */
+    await env.DB.prepare(`UPDATE open_duels SET ends_at = ? WHERE code = ?`).bind(new Date(Date.now() - 1000).toISOString(), d.code).run();
+    expect((await call("GET", `/duels/open/${d.code}/replay`, b.h)).status).toBe(200);
+    await call("PUT", "/live/replay-switch", a.h, { on: false });
+    expect((await call("GET", `/duels/open/${d.code}/replay`, b.h)).status).toBe(404);
+  });
+
+  it("a result kept without a duel has none, and a bad one is not kept", async () => {
+    const a = await signIn(), b = await signIn();
+    const at = new Date().toISOString();
+    await recordResult(env as any, { a: a.u.id, b: b.u.id, aWpm: 80, bWpm: 70, winner: "a", kind: "duel", at });
+    await recordResult(env as any, { a: a.u.id, b: b.u.id, aWpm: 80, bWpm: 70, winner: "a", kind: "duel", at, src: "live", ref: "not a code!" });
+    await recordResult(env as any, { a: a.u.id, b: b.u.id, aWpm: 80, bWpm: 70, winner: "a", kind: "duel", at, src: "live", ref: "ABCD2345" });
+    const res = (await (await call("GET", `/duels/record/${b.u.handle}`, a.h)).json<any>()).results;
+    expect(res).toHaveLength(3);
+    expect(res[0]).toMatchObject({ src: "live", ref: "ABCD2345" });
+    expect(res[1].src).toBeUndefined();
+    expect(res[2].ref).toBeUndefined();
+  });
+});
