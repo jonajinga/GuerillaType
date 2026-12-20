@@ -59,8 +59,8 @@ console.log("\n## A. The worked numbers");
   const dF = priorOf(failure), dA = priorOf(aurelius);
   chk(failure === "Failure is impossible." && dF.toFixed(2) === "1.02" && runPoints({ wpm: 80, d: dF, chars: 22 }) === 65.8,
     "a short quote, \"Failure is impossible.\", 22 characters, D 1.02, at 80 wpm: 65.8 points", `${dF} ${runPoints({ wpm: 80, d: dF, chars: 22 })}`);
-  /* The plan's table says 60.9 for this one; measured here the text's
-     difficulty is 0.9753, which shows as 0.98 and makes 60.8. */
+  /* The text's difficulty measures 0.9753, which shows as 0.98 and
+     makes 60.8 (the plan's table said 60.9 until release 579). */
   chk(Array.from(aurelius).length === 272 && dA.toFixed(2) === "0.98" && runPoints({ wpm: 70, d: dA, chars: 272 }) === 60.8,
     "a long quote (Marcus Aurelius, 272 characters), D 0.98, at 70 wpm: 60.8 points", `${dA} ${runPoints({ wpm: 70, d: dA, chars: 272 })}`);
   const rows = [[72, 360, 0.963, 63.8], [85, 106, 0.973, 69.1], [60, 300, 1.098, 59.3]];
@@ -96,10 +96,13 @@ console.log("\n## A. The worked numbers");
 
 console.log("\n## B. The rated boards");
 {
-  chk(RATED_KINDS.map((k) => k.name).join() === "Quotes and passages,Tests", "the kinds rated so far: Quotes and passages, and Tests", RATED_KINDS.map((k) => k.name).join());
+  chk(RATED_KINDS.map((k) => k.name).join() === "Quotes and passages,Tests,Punctuation and numbers,Code", "the kinds rated so far: Quotes and passages, Tests, Punctuation and numbers, and Code (release 579)", RATED_KINDS.map((k) => k.name).join());
   const quotes = ["quote-short", "quote-medium", "quote-long", "year", "q-anthony-failure"];
   chk(quotes.every((b) => kindOf(b) === "quotes") && kindOf("weekly") === "tests", "the quote boards, a quote's own board and the year's text are quotes and passages; the Weekly is a test");
-  const unrated = ["time-30", "words-10", "words-100", "time-600", "q-no-such-quote", ""];
+  const tests = ["time-15", "time-60", "words-50", "daily", "hour", "time-15-pl", "time-60-de", "words-50-ru", "daily-pl"];
+  chk(tests.every((b) => kindOf(b) === "tests"), "15 seconds, 60 seconds, 50 words, the Daily and the weekly hour are tests, in every language", tests.filter((b) => kindOf(b) !== "tests").join());
+  chk(kindOf("time-60-pn") === "pn" && kindOf("time-60-pn-pl") === "pn" && kindOf("code-js") === "code" && kindOf("code-sql") === "code", "punctuation and numbers, and each code list, are kinds of their own");
+  const unrated = ["time-30", "time-120", "words-10", "words-25", "words-100", "time-600", "time-30-pl", "q-no-such-quote", ""];
   chk(unrated.every((b) => !isRatedBoard(b)), "a board outside the rated kinds is not rated", unrated.filter(isRatedBoard).join());
   chk(isFreshBoard("time-60") && isFreshBoard("words-50") && !isFreshBoard("quote-short") && !isFreshBoard("daily") && !isFreshBoard("weekly") && isShortBoard("time-15") && !isShortBoard("time-60"),
     "a test that draws fresh words makes each run its own text; 15-second tests are counted for their cap");
@@ -122,7 +125,8 @@ console.log("\n## C. The words");
   chk(guide.includes('"Failure is impossible." has a difficulty of 1.02 and 22 characters, so a run of it at 80 wpm earns 65.8 points.') && guide.includes("50 runs of 67 points make a rating of 1,746, and 250 of them make 2,277."),
     "the guide's examples are the numbers pinned above");
   chk(guide.includes('"12th of 19"') && guide.includes('"top 8%"') && guide.includes("Until 30 people have one"), "the guide says how a place reads");
-  chk(guide.includes("At most 75 of the 250 runs can be of one kind"), "the guide says the cap of a kind");
+  chk(guide.includes("At most 75 of the 250 runs can be of one kind, and at most 15 can be 15-second tests"), "the guide says both caps");
+  chk(guide.includes("**Tests:** 15 seconds, 60 seconds, and 50 words, in every language, the Daily, the Weekly challenge, and the weekly hour."), "the guide lists the rated tests");
   chk(priv.includes("your best run on it: its board, layout, speed, accuracy, length, difficulty, points and time, and the rating worked out from them."), "the privacy page says what the rating keeps");
   const words = [guide, njk, read("src/assets/js/pages/rating-boot.js"), read("src/u.njk"), read("src/assets/js/pages/u-boot.js"), priv.match(/\*\*The rating\.\*\*[^\n]*/)?.[0] || ""];
   chk(words.every((w) => !/\btiers?\b/i.test(w.replace(/\{#[\s\S]*?#\}/g, "").replace(/\/\*[\s\S]*?\*\//g, ""))), "no word of a tier is left on the rating's pages");

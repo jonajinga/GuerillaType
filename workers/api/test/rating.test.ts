@@ -28,10 +28,12 @@ const turnOn = (h: Record<string, string>) => call("PUT", "/rating/public", h, {
 const run = (points: number, kind = "quotes", short = false) => ({ points, kind, short });
 
 describe("engine/rating.js (release 578)", () => {
-  it("rates the quotes and passages and the Weekly, by kind", () => {
+  it("rates quotes and passages, tests, punctuation and numbers, and code, by kind", () => {
     for (const b of ["quote-short", "quote-medium", "quote-long", "year", QUOTE]) expect(kindOf(b)).toBe("quotes");
-    expect(kindOf("weekly")).toBe("tests");
-    for (const b of ["time-60", "words-50", "daily", "daily-pl", "time-60-pn", "code-js", "time-15-pl", "hour", "q-no-such-quote", ""]) {
+    for (const b of ["weekly", "time-15", "time-60", "words-50", "daily", "daily-pl", "time-15-pl", "hour"]) expect(kindOf(b)).toBe("tests");
+    expect(kindOf("time-60-pn")).toBe("pn");
+    expect(kindOf("code-js")).toBe("code");
+    for (const b of ["time-30", "words-10", "words-100", "time-60-x", "q-no-such-quote", ""]) {
       expect(isRatedBoard(b)).toBe(false);
     }
     expect(isFreshBoard("time-60")).toBe(true);
@@ -130,6 +132,23 @@ describe("the rating from submitted runs", () => {
     const me = await (await call("GET", "/rating/me", h)).json<any>();
     expect(me.runs).toBe(2);
     expect(me.kinds.map((k: any) => k.id)).toEqual(["quotes", "tests"]);
+  });
+
+  it("rates a fresh test's run as its own text, and the Daily as one text (release 579)", async () => {
+    const { u, h } = await signIn();
+    for (const board of ["time-15", "time-15", "code-js", "daily"]) {
+      const res = await (await submit(h, (await honestSubmission(u.id, board)).body)).json<any>();
+      expect(res.accepted).toBe(true);
+      expect(res.rating).toBeTruthy();
+    }
+    const rows = (await env.DB.prepare(`SELECT board, kind, text_key, chars, prior, d FROM rating_runs WHERE user_id = ? ORDER BY board`).bind(u.id).all<any>()).results;
+    expect(rows.map((r: any) => [r.board, r.kind])).toEqual([["code-js", "code"], ["daily", "tests"], ["time-15", "tests"], ["time-15", "tests"]]);
+    for (const r of rows.filter((x: any) => x.board !== "daily")) expect(r.text_key).toMatch(/^r/);
+    expect(rows.find((r: any) => r.board === "daily").text_key).toMatch(/^t[0-9a-f]{8}$/);
+    for (const r of rows) expect(r.d).toBeCloseTo(r.prior, 10);
+    const me = await (await call("GET", "/rating/me", h)).json<any>();
+    expect(me.runs).toBe(4);
+    expect(me.kinds.map((k: any) => [k.id, k.runs])).toEqual([["tests", 3], ["code", 1]]);
   });
 
   it("does not rate a board outside the rated kinds", async () => {

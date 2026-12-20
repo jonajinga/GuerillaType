@@ -34,18 +34,31 @@ import { plainKey, baseLetter } from "./plain-keys.js";
 export const RATED_KINDS = Object.freeze([
   Object.freeze({ id: "quotes", name: "Quotes and passages" }),
   Object.freeze({ id: "tests", name: "Tests" }),
+  Object.freeze({ id: "pn", name: "Punctuation and numbers" }),
+  Object.freeze({ id: "code", name: "Code" }),
 ]);
+
+/* The tests whose runs are rated, in every language they have (release
+   579): 15 seconds, 60 seconds and 50 words, beside the Daily, the
+   Weekly and the weekly hour. The other lengths stay unrated, so the
+   rating rewards the same few tests for everyone. */
+export const RATED_TESTS = Object.freeze(["time-15", "time-60", "words-50"]);
 export const kindName = (id) => (RATED_KINDS.find((k) => k.id === id) || {}).name || "";
 
 /* The kind of a board's runs, or null when the board is not rated.
    Quotes and passages: the three quote boards, a quote's own board, and
-   the text of the year. Tests: the Weekly challenge. */
+   the text of the year. Tests: 15 seconds, 60 seconds, 50 words, the
+   Daily, the Weekly and the weekly hour (decision 12), in every
+   language. Punctuation and numbers: its 60-second test. Code: each
+   code list's 60-second test. */
 export function kindOf(board) {
   if (isQuoteBoard(board)) return "quotes";
   const spec = boardSpec(board);
-  if (!spec || spec.hour) return null;
+  if (!spec) return null;
   if (spec.list === "quote" || spec.yearly) return "quotes";
-  if (spec.weekly) return "tests";
+  if (spec.list === "code") return "code";
+  if (spec.decor === "pn") return "pn";
+  if (spec.hour || spec.weekly || spec.daily || RATED_TESTS.includes(spec.test)) return "tests";
   return null;
 }
 export const isRatedBoard = (board) => kindOf(board) !== null;

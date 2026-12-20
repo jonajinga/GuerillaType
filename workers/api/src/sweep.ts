@@ -418,6 +418,9 @@ export async function runSweep(env: Env): Promise<void> {
      since count as they arrive. */
   try {
     await fillSeasonFromBoards(env, "fill-578", nowMs);
+    /* Release 579 rates the tests, punctuation and numbers, and code:
+       their bests this season join the same way. */
+    await fillSeasonFromBoards(env, "fill-579", nowMs);
   } catch (e) {
     console.error("[guerillatype-api] filling the rating from the boards failed", e);
   }

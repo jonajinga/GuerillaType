@@ -40,7 +40,7 @@ points = net speed × D × L, where L = 1 − 0.2 × (1 − min(1, characters ty
 | Run | Characters | D | L | Speed | Points |
 |---|---|---|---|---|---|
 | Short quote, "Failure is impossible." | 22 | 1.02 | 0.807 | 80 wpm | 65.8 |
-| Long quote (Marcus Aurelius, 272 characters) | 272 | 0.98 | 0.891 | 70 wpm | 60.9 |
+| Long quote (Marcus Aurelius, 272 characters) | 272 | 0.98 | 0.891 | 70 wpm | 60.8 |
 | 60 seconds, English | 360 | 0.96 | 0.920 | 72 wpm | 63.8 |
 | 15 seconds, English | 106 | 0.97 | 0.835 | 85 wpm | 69.1 |
 | 60 seconds, punctuation and numbers | 300 | 1.10 | 0.900 | 60 wpm | 59.3 |

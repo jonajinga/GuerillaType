@@ -148,6 +148,11 @@ describe("runs count only inside the hour", () => {
     expect(rows).toEqual([{ week: WEEK, wpm: r.body.computed.wpm }]);
     const entries = await env.DB.prepare("SELECT COUNT(*) AS n FROM lb_entries").first<{ n: number }>();
     expect(entries!.n).toBe(0);
+    /* Rated as a test (release 579; the rating plan's decision 12). */
+    expect(r.body.rating.season).toBe("2026-Q4");
+    expect(r.body.rating.runs).toBe(1);
+    const rated = await env.DB.prepare("SELECT kind, board FROM rating_runs WHERE user_id = ?").bind(p.u.id).first<any>();
+    expect(rated).toEqual({ kind: "tests", board: "hour" });
   });
 
   it("refuses a run sent after the close, and keeps no numbers", async () => {

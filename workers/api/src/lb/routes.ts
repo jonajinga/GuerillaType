@@ -249,8 +249,15 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
     /* Time typed (release 88; lb/time-skill.ts): the hour's run is a
        replayed run too. */
     await recordTime(env, user.id, { board, ms: computed.ms, acc: computed.acc, active: activeMsOfLog(entries) }, now);
+    /* The rating (release 579; plans/rating-and-competition.md, decision
+       12): the hour's run is rated as a test, from this replay. */
+    const rating = await recordRated(env, user.id, {
+      board, layout: isRankedLayout(body.layout) ? (body.layout as string) : "", text: rankedText(board, t.s),
+      wpm: computed.wpm, acc: computed.acc, chars: v.correctChars, cursor: v.cursor, nonce: t.n, startMs: t.i,
+    }, now);
     return json({
       accepted: true, board, period, computed, hour: { closesAt: new Date(closesAt(period)!).toISOString() },
+      ...(rating ? { rating } : {}),
     }, request, env);
   }
 
