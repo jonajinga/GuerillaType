@@ -1,6 +1,6 @@
 <h2 id="your-word-lists">Your word lists</h2>
 
-**Your word lists**, under **Word lists** on the [your texts page](/texts/#word-lists), lets you make a list of your own words or phrases to type in a timed test or a word test.
+**Your word lists**, under **Word lists** on the [your texts page](/texts/#word-lists), lets you make your own word list: a list of words or phrases to type in a timed test or a word test. Here is how to make a list, type it, and change or delete it.
 
 ### Making a list
 

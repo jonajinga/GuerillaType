@@ -25,6 +25,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Each work's own reason ("Published before 1931, so ...", in the songs, letters, myths and quote sources) is left as written, since it stays true; the checks accept a reason's year up to the source's.
 - The contact form's public domain box said "published before 1929"; it now says the site's year, 1931 (What's new, release 572).
 - New gate check-pd-year (`npm run pd-year`, both builds): the source is never ahead of the date (1931 only from January 1, 2027 UTC, 1932 from 2028; behind is a warning), no cut-off year is written by hand in the site's code, pages, scripts, functions or account service (the changelog and the works' own data excepted, two quoted sentences allowed by name), and the built pages say the source's year and no other.
+- The guide's Your word lists article opens by saying plainly that it makes your own word list, and how its parts go. Ask the guide's question "How do I make my own word list?" had come to find only Word lists in its top three, on main as well (check-guide, accounts on); the opening now gives the article the words to come first.
 
 ## Release 571: Each word list says what it holds (2026-12-19)
 
