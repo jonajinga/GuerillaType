@@ -167,7 +167,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release 559: Fix every mistake to finish (2026-12-17)
 
-- The owner's decision of December 16, 2026, after looking at how another race site does it: every duel and race ends only when every letter is right. A mistake left behind holds the cursor at the end of the text until it is fixed with Backspace, and Space does not end the run. Accuracy still counts every wrong key. Not 100% accuracy, which would end a race at the first slip.
+- The owner's decision of December 16, 2026: every duel and race ends only when every letter is right. A mistake left behind holds the cursor at the end of the text until it is fixed with Backspace, and Space does not end the run. Accuracy still counts every wrong key. Not 100% accuracy, which would end a race at the first slip.
 - lb/boards.js RACE_ENGINE (the ranked rules, fixToFinish, and quick end, locked words and blind mode set the same for everyone) for live races and duels; typing-engine.js fixToFinish; metrics.js analyseRun marks a run done only when every letter is right; verify.js verifyRun({ fix }) calls a run that never got there short. The service's check (social/replay.ts checkedRun) uses it for every duel and race; leaderboard runs are checked as before. A run sent as a duel from a test (D5) must be clean too, or the duel is made on a fresh text.
 - A race's page refuses a restart from the keys or a button; Race again still starts its new round.
 - The Race page's info sheet and the guide (Live duels, Duels) say so; a Worker test pins the rule.
@@ -333,7 +333,7 @@ The owner, December 15, 2026: the About page and the guide should reflect Why I 
 
 ## Release 534: Why I made it (2026-12-15)
 
-The About page gains a section, Why I made it, in the owner's words of December 15, 2026: made for fun, as an all-in-one, maximalist typing site, the exact opposite of one well-known minimal typing site, which the section names once, by the owner's leave (the About page is already among the files where public-clean lets other sites' names through); built by one Comrade with the help of AI and many public-domain works; little to run for now, and nothing will ever be charged for or locked. That one sentence's two money words are let through by its exact text in scripts/lib/public-clean-terms.json, so they still fail everywhere else.
+The About page gains a section, Why I made it, in the owner's words of December 15, 2026: made for fun, as an all-in-one, maximalist typing site, the exact opposite of a spare, minimal one, which the section names once, by the owner's leave (the About page is already among the comparison files in public-clean, where that name passes); built by one Comrade with the help of AI and many public-domain works; little to run for now, and nothing will ever be charged for or locked. That one sentence's two money words are let through by its exact text in scripts/lib/public-clean-terms.json, so they still fail everywhere else.
 
 ## Release 533: New here? in one button (2026-12-15)
 
@@ -396,7 +396,7 @@ Six checks failed on main after releases 519 to 524. One was the page, one was c
 - overlay-panels (the page): the guide's new Presets heading (release 518) took the id `presets`, which Settings' Presets group already had, so with Settings open over the guide one page held the id twice. The guide's side was renamed, as on November 14, 2026, since Settings' ids are its controls' addresses: the heading is `named-presets`, and the link to it from Pinned and recent and the group's information button (util/settings-copy.js) follow. The heading was a day old and not in the anchors list, so it needs no alias.
 - speed-units: `zenValueText` in engine/zen-bests.js had a default that wrote a whole wpm (`Math.round(w)} wpm`), which the gate forbids. Every caller passes the page's speed text, so the default is gone; importing util/speed-unit.js instead would have made a cycle through profiles.js.
 - quick-menu: at 320 px the test's sheet has five rows now, Tags and Save results having joined in release 517. The check counted two or three; it now names the five in order.
-- share-copy: /compare/ quotes another site's "emailed sign-in link", which the accounts-off rule read as this site speaking of accounts. Other sites' cells on the compare pages are left out of that rule; GuerillaType's own cells and the rest of each page are still read. The built page omits `</td>`, so a cell ends at the next table tag.
+- share-copy: a cell on /compare/ about a compared site quotes its "emailed sign-in link", which the accounts-off rule read as this site speaking of accounts. The cells about compared sites are left out of that rule; GuerillaType's own cells and the rest of each page are still read. The built page omits `</td>`, so a cell ends at the next table tag.
 - support-copy: /about/ is a page again since release 521, and its redirect went with it. The check now asks that /about/ be built and not redirected, where it asked that it be gone.
 - workbench: Reset's list of what it keeps now goes on past "keyboard" with your tags (release 517). The check asked for the list to end there; it now asks that the list hold the keyboard.
 
@@ -435,12 +435,12 @@ The seventh release of the guide as a wiki (plans/guide-wiki.md, W7). No change 
 - check-time-skill-boards (changed on main in release 514) forbade the words Time typed anywhere in the guide of the build without accounts. Stats names its own figure Time typed in both builds, and the Stats articles name it as Stats does; the gate now forbids the board (its name as a board, its article, its address) in the guide, and the words themselves on the privacy page and What's new, as before.
 - Measured: the index is 229 KB (ceiling 350 KiB), the terms 577 KB in 16 files, the texts 980 KB in 23. Calm: /guide/all/ and /guide/a-z/ raised to their measured values under the coordinating session's standing approval of December 13, 2026; two of their ceilings went down.
 
-## Release 522: GuerillaType beside other typing sites (2026-12-14)
+## Release 522: How GuerillaType compares (2026-12-14)
 
 The owner's words in the session of December 13, 2026, recorded in plans/compare.md; built with release 521 and shipped after it. Both builds.
 
 - **The comparison** (src/compare.njk, src/compare-site.njk, src/_data/compare.js, src/_data/compareSites/): /compare/ and a page for each of ten sites, and a four-row table on /about/. This site's column is worked out from the data. Each other site's cells hold only what was seen on that site on December 13, without an account; the sources are in plans/compare-sources.md. No price is written. One site that refuses automated visits is left out.
-- **The rule.** CLAUDE.md and `compare` in scripts/lib/public-clean-terms.json: other typing sites' names are allowed in the comparison's files and the About page alone. `check-public-clean` gains that allowance, for file names too, and fails the names everywhere else as before.
+- **The rule.** CLAUDE.md and `compare` in scripts/lib/public-clean-terms.json: the compared sites' names are allowed in the comparison's files and the About page alone. `check-public-clean` gains that allowance, for file names too, and fails the names everywhere else as before.
 - Each site's name in the About page's small table opens that site's page, so every comparison page is two presses from the footer (check-menu-coverage, B).
 
 ## Release 521: What is GuerillaType? (2026-12-14)
@@ -3521,7 +3521,7 @@ The quiet pass, item 1 (plans/quiet.md; the owner, November 29, 2026: "Good do a
 - The group notes leave the rows (row.njk, `endgroup`) unless `beside` keeps them (settings-copy.js): "warning" for Start over ("These cannot be undone."), Difficulty ("A test that fails is not saved."), the background picture's address ("That site sees your IP address on every page.") and quiet hours (accounts: no notification later); "one level down" for the ten notes on sub-pages, where the page's i button steps aside. Moved: Pace cursor, Rules, Assists, Privacy, Highlights and notes, and with accounts What shows you to other people, This device and Tell me about.
 - `#privacy-kept` left with its note; its alias leads to `privacy-counting` (scripts/lib/anchors/settings-ids.json).
 - Fixed: the results card's defaults (util/settings-meta.js) still said errors in the top row's fourth place and the time hidden, from before release 201 put the time there; a new profile showed `pref-cardHead4` and `pref-cardShow-time` as changed, and Reset put them back to the old layout. They are now Standard's (`time`, shown), and check-settings-page S holds them to `cardLayout({})`.
-- Gates: check-settings-page A (one i button a page, beside the title; every moved note in its page's window and not under the rows), check-settings-copy (`beside` says why), check-info-sheets (each filled opening to the letter; F presses the title's button over another page), check-settings-parity G (Privacy's note in the window, read from its own page), check-settings-pages N (scripts/lib/settings-pages/before.json: the note ids that left, and release 221's pref-focusBlur, which the list lacked). The guide's Settings and Typing test paragraphs say where the button is. Calm ceilings for Settings go down.
+- Gates: check-settings-page A (one i button a page, beside the title; every moved note in its page's window and not under the rows), check-settings-copy (`beside` says why), check-info-sheets (each filled opening to the letter; F presses the title's button over another page), check-settings-extras G (Privacy's note in the window, read from its own page), check-settings-pages N (scripts/lib/settings-pages/before.json: the note ids that left, and release 221's pref-focusBlur, which the list lacked). The guide's Settings and Typing test paragraphs say where the button is. Calm ceilings for Settings go down.
 
 ## Release 221: The words blur until you start (2026-11-29)
 
@@ -4669,7 +4669,7 @@ The owner's answers to plans/menus.md, "A A A A A" (21 November 2026), all but t
 ## Release 111: more music and seven modifiers (2026-11-21)
 
 - Music: seven more CC0 pieces by HoliznaCC0 from Free Music Archive's "Public Domain Lofi" (Into the Mist, Down Time, Still Life, Yet Again, Reminders, Infinite Echoes, Ease into Night), encoded by `scripts/make-bg-audio.mjs` as the others were (-20 LUFS, AAC-LC 96 kbps). The audio folder is now 39.2 MB of its 40 MB budget, so three more lo-fi pieces and Satie's first Gymnopédie (public domain, Musopen on Wikimedia Commons) wait in `scripts/bg-audio-sources.json` as candidates. FreePD, the first source asked for, has closed. The script takes `--only=ID,ID` to encode just the rows named, so the files already on the site stay byte for byte.
-- Modifiers: Letters in reverse, Shuffled letters, Missing letters, Every other word hidden and Blurred words ahead (view), Breathing text and Wavy letters (motion). All CSS on `data-mods`; none changes the words, so the real word counts as right. Reverse and shuffle use flexbox `order`, so the renderer measures each letter where it is drawn; with Letters in reverse a bar cursor stands on a letter's right side (`_revWords`, read in `_measure`). Clashes and the reasons are in `engine/modifiers.js` and `notes/modifiers.md`. Gates: `modifiers` D, M, P2 and T; `settings-parity` N; `background-sound` A and C.
+- Modifiers: Letters in reverse, Shuffled letters, Missing letters, Every other word hidden and Blurred words ahead (view), Breathing text and Wavy letters (motion). All CSS on `data-mods`; none changes the words, so the real word counts as right. Reverse and shuffle use flexbox `order`, so the renderer measures each letter where it is drawn; with Letters in reverse a bar cursor stands on a letter's right side (`_revWords`, read in `_measure`). Clashes and the reasons are in `engine/modifiers.js` and `notes/modifiers.md`. Gates: `modifiers` D, M, P2 and T; `settings-extras` N; `background-sound` A and C.
 ## Release 110: Star Shooter (2026-11-21)
 
 - A fifth game at `/practice/star-shooter/` (`games/stars.js`, `games/stars-rules.js`, `pages/star-shooter-boot.js`), in the shared shell: words drift from every edge toward a ship in the middle, drawn on one canvas in the theme's ink and paper. The first letter picks the asteroid (no two share a first key), the ship turns and fires with each right key, the last letter destroys it. A word of 7 letters or more splits in two (`splitWord`: a syllable break near the middle, pieces of 3 or more letters, starting with keys no other asteroid holds, each passed by the word filter); an asteroid that reaches the ship costs a life.
@@ -5226,7 +5226,7 @@ Ships with the accounts entry above, and needs the account service's deploy (mig
 
 - The You button, in the tab bar on a phone and in the header on a computer, shows your picture. Signed in without one, it shows the first letter of your handle; otherwise the icon it always showed. The tab bar still says You under it. It is drawn with the page, so it never flashes or moves, and it follows a new picture, another profile, and signing in or out.
 - The You page opens with your picture, your level and your streak, with or without an account; signed in, your handle too.
-- Signed in, a run you share names you: its link carries your handle and your picture, and the page it opens shows them, with Follow. The share sheet shows who it names, with one switch, Share without my name, off until you turn it on and remembered in this browser. Signed out, a shared run carries your picture, if you chose one, and no name. A picture of a run of your own text, made in your browser, shows your handle and picture when the run names you. The link preview on other sites is still the card drawn when the site is built.
+- Signed in, a run you share names you: its link carries your handle and your picture, and the page it opens shows them, with Follow. The share sheet shows who it names, with one switch, Share without my name, off until you turn it on and remembered in this browser. Signed out, a shared run carries your picture, if you chose one, and no name. A picture of a run of your own text, made in your browser, shows your handle and picture when the run names you. The link preview a shared link shows is still the card drawn when the site is built.
 - A run that names who typed it says so at the top, "OliveKestrel725 typed this", and the race against it names them too: who was faster, and on how many words. "Someone typed this" is left for a run that names nobody.
 - A run of a book page, or any other text, that stopped part-way now shows, compares and offers Type this test only for what was typed, up to the word where the typing stopped, instead of the whole page. The link preview is unchanged.
 - The picture at the top of You opens the picture page, and Account has a Your picture row beside the handle.
@@ -5932,10 +5932,10 @@ All of this shows only with accounts on.
 - On a book page, a quote, a poem, a parable or an idiom, the text no longer jumps a moment after the page appears. It was drawn first in a stand-in font and drawn again when the site's own font arrived, and a word could move to the next line and take the rest of the paragraph with it.
 - The text is now drawn once. On your first visit it stays in the stand-in font, a close match for Inter; once the site has been opened before in this browser, it is in Inter from the start.
 
-## No other typing site is named (2026-11-08)
+## Outside names taken out (2026-11-08)
 
-- The course's Stage 3 says what its lessons are, "Micro-drills, one key at a time, both hands.", without naming another typing site.
-- Search no longer answers to another site's word for test modifiers. "modifiers" and "mods" still find them.
+- The course's Stage 3 says what its lessons are: "Micro-drills, one key at a time, both hands."
+- Search finds test modifiers by "modifiers" and "mods".
 - The terms, the guide and why-contribute say the site takes no payments of any kind, without listing the kinds it does not take.
 
 ## Wikipedia links work when an article is opened again (2026-11-08)
@@ -6173,7 +6173,7 @@ All of this shows only with accounts on.
 - Shift+Enter skips the rest of the sentence, and Ctrl+Enter (Cmd+Enter on a Mac) the rest of the paragraph. A skipped part shows struck through and counts toward nothing: not speed, accuracy or keys. A paragraph with a skipped part is not marked typed, a poem or parable with one is not marked done, and the results card says how much was skipped. Backspace, or Restart paragraph, brings a skipped part back to type.
 - The three are in More too, for a phone or a mouse, and in the ? list and the guide.
 - A quote test has Previous quote and Next quote beside Restart, and in More on a phone. Previous goes back through the quotes you have had in this tab and Next goes forward again; past the newest, Next picks a new quote of the length you chose. The card's Next quote goes the same way, and Details has Previous quote.
-- A run with a skip keeps it in its keystroke log, so its replay, its run detail and its share link read it as it was typed. notes/book-typing-parity.md compares the site with another site for typing books, feature by feature.
+- A run with a skip keeps it in its keystroke log, so its replay, its run detail and its share link read it as it was typed. notes/book-typing-features.md lists the features for typing books, one by one.
 
 ## Input extras: opposite-hand Shift, delete on error, British spelling, more words highlighted (2026-11-07)
 
@@ -6251,7 +6251,7 @@ All of this shows only with accounts on.
 - Several can be on at once. A pair that cannot go together (growing and shrinking words, or two that would hide every word) turns the other off, and says so. A modifier that does nothing in a test, such as a words modifier on a quote, says why.
 - A run with a modifier is labeled with it on its card and in history ("with backward, mirrored"), sets no personal best, and earns no speed achievement. Its share link carries the modifiers, so Type this test types it under them, and the address carries them as it carries the extras.
 - The word filter reads every word a modifier makes, in its word list's language. Nothing flashes or shakes; words that fade go at once with reduced motion. A screen reader hears the modifiers before the run, and its line of words still names the word to type.
-- notes/modifiers.md maps each of the 48 modifiers other typing tests offer to what this site does or leaves out, and why.
+- notes/modifiers.md maps each of the 48 modifier ideas considered to what this site does or leaves out, and why.
 
 ## Literature set as Standard Ebooks sets it, typed with the plain keys (2026-11-07)
 
@@ -6855,7 +6855,7 @@ All of this shows only with accounts on.
 
 ## v0.12 — A page about money, since withdrawn (2026-10-07)
 
-- The site gained a page about money, with links to pay on other sites and a wall of names, and the cost page, the contribute hub, why-contribute, the footer and the menu led to it. All of it was withdrawn on 8 November 2026: the site takes no money.
+- The site gained a page about money, with outside links for payment and a wall of names, and the cost page, the contribute hub, why-contribute, the footer and the menu led to it. All of it was withdrawn on 8 November 2026: the site takes no money.
 - Why-contribute no longer invites a pull request.
 
 ## v0.11 — Test behaviour: stricter runs, failed runs, and tests built from your own words (2026-10-06)

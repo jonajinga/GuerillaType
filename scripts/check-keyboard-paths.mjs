@@ -19,7 +19,7 @@
       included, which broke arrow keys in the header's menus. Only keys
       that type something are sent now, and never from inside an open
       section panel or a dialog. The themes are a grid in Settings now
-      (decision 8; plans/parity.md, section 5), and arrow keys move
+      (decision 8; plans/options.md, section 5), and arrow keys move
       through it.
    E. The 35 switches in Settings had no accessible name and no visible
       focus; text fields lost their focus ring.

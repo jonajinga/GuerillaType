@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* check-sounds-backgrounds: the key sounds and the background pictures
-   of plans/parity.md, section 10, do what Settings says they do.
+   of plans/options.md, section 10, do what Settings says they do.
 
    Without a browser (always):
      - the sound list: at least twenty-eight themes made in the browser

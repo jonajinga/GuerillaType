@@ -1,6 +1,6 @@
 # Races, replays, and boards: the polish
 
-The owner, December 20, 2026: "Plan 1-12 as you see fit", with a list of stats to compare. The ideas came from a competitive quote-racing site's public update notes and wiki (read December 20, 2026); we take the ideas only, never its words or design. Not for us: lobby chat or any free text between people, an About me, anything kept for a paid plan.
+The owner, December 20, 2026: "Plan 1-12 as you see fit", with a list of stats to compare. Not for us: lobby chat or any free text between people, an About me, anything kept for a paid plan.
 
 A companion to plans/rating-and-competition.md (the rating plan). Items that need the rebuilt rating say so and wait for its P1. The board (private) shows the screens marked below: https://claude.ai/artifact/XLKcthoDx7YwysHhgjUUsC#polish
 

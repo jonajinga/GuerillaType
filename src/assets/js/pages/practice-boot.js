@@ -787,7 +787,7 @@ function applyLookPrefs() {
     live.setAttribute("data-show-wpm", liveSpeedOn(profile) ? "true" : "false");
     live.setAttribute("data-show-acc", prefs.showLiveAccuracy === true ? "true" : "false");
     live.setAttribute("data-show-burst", prefs.showLiveBurst === true ? "true" : "false");
-    /* Readout style (plans/parity.md, section 1): text, bar or corner. */
+    /* Readout style (plans/options.md, section 1): text, bar or corner. */
     live.setAttribute("data-style", liveStyleOf(prefs));
   }
   body.setAttribute("data-timer-style", prefs.timerStyle || "both");
@@ -803,7 +803,7 @@ function applyLookPrefs() {
   const smooth = settings.smoothCaret !== false ? (prefs.caretSmoothSpeed || "slow") : "off";
   if (smooth === "off") document.documentElement.removeAttribute("data-caret-smooth");
   else document.documentElement.setAttribute("data-caret-smooth", smooth);
-  /* How the text looks (plans/parity.md, section 1, group 3): tokens
+  /* How the text looks (plans/options.md, section 1, group 3): tokens
      on the stage that typing-surface.css reads. The inline script in
      typing-shell.njk has put the same ones there before the first
      paint (writeFirstTest keeps it told), so this changes nothing on
@@ -851,7 +851,7 @@ function liveStyleOf(p) {
   return v === "bar" || v === "corner" ? v : "text";
 }
 /* Caps Lock warning (Settings > Practice, on unless turned off; plans/
-   parity.md, section 1). Every key pressed on the page says whether
+   options.md, section 1). Every key pressed on the page says whether
    Caps Lock is on (KeyboardEvent.getModifierState), so the line above
    the text follows it from the first key, before a run or during one;
    the results card hides it (test-bar.css). Capture phase, so no other
@@ -1527,7 +1527,7 @@ async function loadWordlist(id) {
   return list;
 }
 
-/* British spelling (Settings > Typing test; plans/parity.md, sections 6
+/* British spelling (Settings > Typing test; plans/options.md, sections 6
    and 12): the words of an English list, as a word test draws them, in
    British spelling (colour, organise, centre, travelled). The map is
    /data/spelling/en-gb.json, built from VarCon by
@@ -1774,8 +1774,8 @@ function ruleScope() {
 }
 
 /* Is this run a long text, one with paragraphs and sentences to go
-   back over or skip (the owner's request of 7 November 2026, after
-   a book-typing site)? A book, a poem, a parable, an idiom or one of your
+   back over or skip (the owner's request of 7 November 2026, for
+   typing books)? A book, a poem, a parable, an idiom or one of your
    texts, read as itself: not a word test drawn from your text, a
    lesson, a drill, a challenge or a ranked run. Read per keypress by
    the engine, through a function. */
@@ -1827,7 +1827,7 @@ function runConfig() {
   if (!out.freedom) { out.forgiveErrors = false; out.spaceSkipsWords = false; }
   /* Delete on error does the same, for the same reason: each assist
      would leave a mistake behind a key that is there to be typed again
-     (the input extras, plans/parity.md section 6). */
+     (the input extras, plans/options.md section 6). */
   if (out.deleteOnError !== "off") { out.forgiveErrors = false; out.spaceSkipsWords = false; }
   /* A run that can fail is the only kind that needs undoing. */
   out.canFail = out.difficulty !== "normal" || !!(out.minWpm || out.minAcc || out.minBurst);
@@ -4014,7 +4014,7 @@ function startEngine(target) {
     fpsLimit: Number(((getActive() || profile).preferences || {}).fpsLimit) || 0,
     spaceSkipsWords: rc.spaceSkipsWords,
     forgiveErrors: rc.forgiveErrors,
-    /* The input extras (plans/parity.md, section 6): a capital typed
+    /* The input extras (plans/options.md, section 6): a capital typed
        with the wrong Shift is a wrong key, judged by the hand the
        layout's finger map gives its letter (the layout being typed in,
        the emulated one included, and the cycled one under the layouts
@@ -4078,7 +4078,7 @@ function startEngine(target) {
     const paceProfile = getActive() || profile;
     const pacePrefs = paceProfile.preferences || {};
     let paceWpm = paceTargetWpm(paceProfile, pacePrefs, state.mode, paceBestKeys(target));
-    /* Repeat with "Race your last try on Repeat" on (plans/parity.md,
+    /* Repeat with "Race your last try on Repeat" on (plans/options.md,
        section 1): this one run races the try just finished, in place of
        the usual target. One use: the next run, of any kind, is back to
        the usual one. */
@@ -4141,7 +4141,7 @@ function startEngine(target) {
   }
   /* What else depends on the runs recorded so far, read fresh for the
      same reason: the recent average, the speed bar's scale, and the
-     Caps Lock switch (plans/parity.md, section 1). Before engine.start,
+     Caps Lock switch (plans/options.md, section 1). Before engine.start,
      while the line above the text is still hidden. */
   {
     const fresh = getActive() || profile;
@@ -9788,7 +9788,7 @@ async function rebootForQuick() {
   if (keep && keep !== document.body && keep !== inputEl && keep.isConnected) keep.focus({ preventScroll: true });
 }
 
-/* ── The command line in Search (command-line.js; plans/parity.md,
+/* ── The command line in Search (command-line.js; plans/options.md,
    section 8) ───────────────────────────────────────────────────────
    It saves a setting the way Settings saves it (util/pref-write.js)
    and then says so with "gt:settings-changed". The test follows here
@@ -10279,7 +10279,7 @@ window.ttFinish = () => {
 };
 
 /* Settings > Restart > Repeat quotes (the owner's request of 9 November
-   2026, after the configurable test's "repeat quotes"): a restart while
+   2026): a restart while
    a quote is being typed brings the same quote back, with its source
    and its own best, as Repeat does but as a fresh try, so it can set a
    best. Before the first key, or once the quote is finished, a restart
@@ -10775,7 +10775,7 @@ document.addEventListener("keydown", (e) => {
 
 
 /* ── A long text: restart the paragraph, skip a sentence or a paragraph
-   (the owner's request of 7 November 2026, after a book-typing site) ─
+   (the owner's request of 7 November 2026, for typing books) ─
    The keys are the typing input's (engine/input-capture.js: Tab,
    Shift+Enter, Ctrl+Enter or Cmd+Enter); the same three are buttons
    beside Restart, or over the text on a phone. The engine does the work and the log keeps

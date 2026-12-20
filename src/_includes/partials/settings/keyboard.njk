@@ -27,7 +27,7 @@
     {# The workbench (release K3; src/keyboard.njk): its form, legends,
        feel and lights, kept as builds. #}
     {{ row.opens("kb-workbench-open", { label: "Build your keyboard", href: "/keyboard/" }) }}
-    {# The on-screen keyboard's mode and size (plans/parity.md, section 1,
+    {# The on-screen keyboard's mode and size (plans/options.md, section 1,
        group 4). viz/live-keyboard.js. #}
     {{ row.select("pref-keyboardMode", { selected: "next" }) }}
     {{ row.range("pref-keyboardSize", { min: 50, max: 100, step: 5, value: 100, out: true }) }}

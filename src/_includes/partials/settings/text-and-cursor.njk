@@ -43,7 +43,7 @@
     {{ row.opens("text-look-open", { label: "How the text looks", sub: "text-look-page" }) }}
   {{ row.endgroup("typing-text") }}
 
-  {# The cursor (util/cursor-look.js; notes/cursor-parity.md). The shape
+  {# The cursor (util/cursor-look.js; notes/cursor-options.md). The shape
      is profile.settings.caret; the rest are preferences. The practice
      page draws them from the first paint (tt:first-test c, x, xc), and
      the preview above shows them as they change. #}
@@ -109,7 +109,7 @@
     {{ row.endgroup("text-layout") }}
   {{ row.endsubpage() }}
 
-  {# How the text looks (plans/parity.md, section 1, group 3). Tokens
+  {# How the text looks (plans/options.md, section 1, group 3). Tokens
      on the stage (util/text-look.js) that typing-surface.css reads; the
      preview above shows them too. #}
   {{ row.subpage("text-look-page", "How the text looks") }}

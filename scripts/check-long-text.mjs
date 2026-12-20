@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-/* What a long text and a quote test gained for parity with other sites
-   for typing books (the owner's request of 7 November 2026;
-   notes/book-typing-parity.md).
+/* What a long text and a quote test gained for typing books (the
+   owner's request of 7 November 2026;
+   notes/book-typing-features.md).
 
      A. Node only. Where a sentence ends (engine/sentences.js): titles,
         initials, an ellipsis, a closing quote, a word in small letters

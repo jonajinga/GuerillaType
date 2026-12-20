@@ -28,7 +28,7 @@
      promise only the paper, so they are held to the paper;
    - names are unique, since the grid in Settings shows them side by
      side, and there are about 190 themes, a fair share of each kind
-     (plans/parity.md, section 5);
+     (plans/options.md, section 5);
    - global.css holds only Light and Dark, and every other theme is a
      small file of its own that the pre-paint script loads as a
      render-blocking stylesheet, so 188 palettes no longer weigh on

@@ -1,6 +1,6 @@
 /* Your own font file (the owner's request of 9 November 2026: "add as
- * many fonts as you can"; plans/parity.md, the configurable test's
- * local font file): a font from a file on the device, for the text you
+ * many fonts as you can"; plans/options.md, a local font
+ * file): a font from a file on the device, for the text you
  * type, kept in this browser and nowhere else, as your own background
  * picture is (own-picture.js).
  *

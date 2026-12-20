@@ -40,7 +40,7 @@
  * FALLBACK_FOR.letters family instead, with a notice.
  *
  * "greek" and `lacks` were measured on 2026-11-01, when the languages
- * of plans/parity.md section 3 arrived: every family's weight-400
+ * of plans/options.md section 3 arrived: every family's weight-400
  * files were read (the WOFF files Bunny serves, and the self-hosted
  * Iosevka and JetBrains Mono) and each language's letters, lower and
  * upper case, looked up in the font's character map. The existing

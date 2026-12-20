@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* The theme grid, favorites, a random theme after each run, and Follow
-   my system (plans/parity.md, sections 1.4 and 5; 1 November 2026).
+   my system (plans/options.md, sections 1.4 and 5; 1 November 2026).
 
    A. The grid in Settings has a card for every theme in /data/themes.json,
       each with a swatch painted by the theme's own tokens, its name and a

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-/* The public repository names no person, no business, no other typing
-   site, and does not talk about money.
+/* The public repository names no person, no business and no other
+   product, speaks only of GuerillaType's own features, and does not talk
+   about money.
 
    The terms live in one file, scripts/lib/public-clean-terms.json, in
    groups. This gate reads it and scans:
@@ -28,6 +29,16 @@
    section lists, and in no other file. Every other term still fails in
    those files. A glob there must name a support file or folder by name;
    one that could reach the whole repository or site stops the gate.
+
+   Indirect allusions (the owner, December 20, 2026, paraphrased: speak
+   only of the site's own features and capabilities, with no allusion,
+   direct or indirect, to any other product): the group whose "exceptIn"
+   names "compare" and "support" holds phrases that describe another
+   product without naming it (the terms file lists them). It fails in
+   every one of the project's own files except those two scopes, where
+   the comparison and the gift link already stand by the owner's leave.
+   A group may also list "exceptFiles", each with why; the gate stops if
+   one of those names a folder or a glob rather than a single file.
 
    Usage: node scripts/check-public-clean.mjs [--repo-only | --site-only] [--all]
           npm run public-clean
@@ -60,8 +71,14 @@ function termSource(term) {
 const groups = conf.groups.map((g) => ({
   name: g.name,
   scope: g.scope,
+  exceptIn: new Set(g.exceptIn || []),
+  exceptFiles: new Set((g.exceptFiles || []).map((f) => f.path)),
   re: new RegExp(g.terms.map(termSource).join("|"), "gi"),
 }));
+for (const g of conf.groups) {
+  for (const s of g.exceptIn || []) if (!["compare", "support"].includes(s)) throw new Error(`${TERMS_FILE}: group "${g.name}" is excepted in "${s}"; only "compare" and "support" may be.`);
+  for (const f of g.exceptFiles || []) if (!f.why || /[*?{}]|\/$/.test(f.path)) throw new Error(`${TERMS_FILE}: group "${g.name}": an excepted file must be one file, with why ("${f.path}").`);
+}
 for (const g of conf.groups) {
   if (!["all", "own"].includes(g.scope)) throw new Error(`${TERMS_FILE}: group "${g.name}" has scope "${g.scope}"; use "all" or "own".`);
 }
@@ -102,7 +119,7 @@ const supportSite = support.site.map(globRe);
 const supportTermRe = support.terms.length ? new RegExp("^(?:" + support.terms.map(termSource).join("|") + ")$", "i") : null;
 
 /* The comparison files (the owner, December 13, 2026; plans/compare.md):
-   the names of other typing sites are let through in the files that draw
+   the names on the comparison pages are let through in the files that draw
    the comparison, the ones that record the rule, and nowhere else. As
    with the support files, a glob must name "compare" in a folder or file
    of its own, or be CLAUDE.md or the About page, which holds the small
@@ -141,10 +158,11 @@ function lineOf(text, index) {
   for (let i = text.indexOf("\n"); i !== -1 && i < index; i = text.indexOf("\n", i + 1)) n++;
   return n;
 }
-function scanText(where, text, { thirdParty, binary, supportFile = false }) {
+function scanText(where, text, { thirdParty, binary, supportFile = false, scopes = [], rel = "" }) {
   const clean = blankAllowed(text);
   for (const g of groups) {
     if ((thirdParty || binary) && g.scope !== "all") continue;
+    if (scopes.some((s) => g.exceptIn.has(s)) || g.exceptFiles.has(rel)) continue;
     g.re.lastIndex = 0;
     for (const m of clean.matchAll(g.re)) {
       if (supportFile && supportFile.some((re) => re.test(m[0]))) continue;
@@ -155,11 +173,13 @@ function scanText(where, text, { thirdParty, binary, supportFile = false }) {
     }
   }
 }
-function scanFile(label, abs, thirdParty, supportFile = false) {
+function scanFile(label, abs, thirdParty, supportFile = false, scopes = [], rel = "") {
   const buf = readFileSync(abs);
   const binary = isBinary(buf);
-  scanText(label, binary ? buf.toString("latin1") : buf.toString("utf8"), { thirdParty, binary, supportFile });
+  scanText(label, binary ? buf.toString("latin1") : buf.toString("utf8"), { thirdParty, binary, supportFile, scopes, rel });
 }
+/* Which of the two scopes a file falls in, for a group's exceptIn. */
+const scopesOf = (rel, sup, cmp) => [sup.some((re) => re.test(rel)) ? "support" : "", cmp.some((re) => re.test(rel)) ? "compare" : ""].filter(Boolean);
 
 let files = 0, siteFiles = 0;
 if (REPO) {
@@ -170,8 +190,9 @@ if (REPO) {
     const abs = join(ROOT, f);
     if (!existsSync(abs) || !statSync(abs).isFile()) continue;   // deleted in the work tree, or a submodule
     const thirdParty = thirdRepo.some((re) => re.test(f));
-    scanText(`${f} (its path)`, f, { thirdParty: false, binary: false, supportFile: allowFor(f, supportRepo, compareRepo) });
-    scanFile(f, abs, thirdParty, allowFor(f, supportRepo, compareRepo));
+    const scopes = scopesOf(f, supportRepo, compareRepo);
+    scanText(`${f} (its path)`, f, { thirdParty: false, binary: false, supportFile: allowFor(f, supportRepo, compareRepo), scopes, rel: f });
+    scanFile(f, abs, thirdParty, allowFor(f, supportRepo, compareRepo), scopes, f);
     files++;
   }
 }
@@ -189,9 +210,10 @@ if (BUILT) {
     for (const abs of walk(SITE)) {
       const rel = relative(SITE, abs).split(sep).join("/");
       const thirdParty = thirdSite.some((re) => re.test(rel));
-      scanText(`_site/${rel} (its path)`, rel, { thirdParty, binary: false, supportFile: allowFor(rel, supportSite, compareSite) });
-      if (COMPARE_LISTS.has(rel)) scanText(`_site/${rel}`, withoutCompareAddresses(readFileSync(abs, "utf8")), { thirdParty, binary: false, supportFile: allowFor(rel, supportSite, compareSite) });
-      else scanFile(`_site/${rel}`, abs, thirdParty, allowFor(rel, supportSite, compareSite));
+      const scopes = scopesOf(rel, supportSite, compareSite);
+      scanText(`_site/${rel} (its path)`, rel, { thirdParty, binary: false, supportFile: allowFor(rel, supportSite, compareSite), scopes });
+      if (COMPARE_LISTS.has(rel)) scanText(`_site/${rel}`, withoutCompareAddresses(readFileSync(abs, "utf8")), { thirdParty, binary: false, supportFile: allowFor(rel, supportSite, compareSite), scopes });
+      else scanFile(`_site/${rel}`, abs, thirdParty, allowFor(rel, supportSite, compareSite), scopes);
       siteFiles++;
     }
   } else {

@@ -32,7 +32,7 @@ Every minute (or every 5 minutes, the person's choice) the run records a split: 
 
 - **Speed and accuracy over time**, split by split, with the slowest stretch marked.
 - **Fatigue:** how much speed fell from the first quarter to the last, as a percentage. A rise counts as a second wind.
-- **Keys that tire first:** each key's speed and accuracy early in the run against late, so the person sees which fingers fade. No typing site we compared shows this.
+- **Keys that tire first:** each key's speed and accuracy early in the run against late, so the person sees which fingers fade.
 - **The steadiest stretch:** the longest run of minutes within 5% of the average speed.
 - A heatmap of the keyboard for the first and last ten minutes, side by side.
 

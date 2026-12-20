@@ -1,4 +1,4 @@
-/* Test modifiers on the page (plans/parity.md, section 2): the view they
+/* Test modifiers on the page (plans/options.md, section 2): the view they
    ask for, and the Modifiers dialog beside the test, which holds the
    one picker (pages/mods-picker.js; plans/quiet.md, S6). The list, the
    rules for combining and the changes to the words are in

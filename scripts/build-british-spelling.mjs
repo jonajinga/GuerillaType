@@ -1,6 +1,6 @@
 /* Build the British spelling map for English word tests
    (src/data/spelling/en-gb.json; Settings > Typing test > British
-   spelling, plans/parity.md sections 6 and 12).
+   spelling, plans/options.md sections 6 and 12).
 
      node scripts/build-british-spelling.mjs <path to varcon.txt>
 
@@ -15,7 +15,7 @@
    word lists it grew from are under a BSD-style licence that asks for the
    same. THIRD-PARTY-NOTICES.md and /license/ carry all three notices, and
    the map's own file names its source. Nothing is copied from any GPL or
-   AGPL source, other typing sites included. Download varcon.txt to a folder of its
+   AGPL source. Download varcon.txt to a folder of its
    own outside the repository and pass its path; it is not committed.
 
    WHICH PAIRS ARE KEPT

@@ -14,7 +14,7 @@ A person who brings their own words wants five things, and the best tool does al
 4. **The site knows how you are doing in each text**: your speed in it, what is left, the words it keeps tripping you on.
 5. **It can be handed to someone else** by your own act, and by no other way.
 
-From general knowledge, not from a check made this week: the tools people use today do the first well and stop there. A text is pasted, typed once, and gone, or it is kept in a flat list with no place, no stats and no way out. Import here is already ahead of that (eight file formats, chapters, a true preview, a 5 MB book that never freezes the page). Everything after the import is where this plan does its work.
+Import is already strong here (eight file formats, chapters, a true preview, a 5 MB book that never freezes the page). The risk is that a text is pasted, typed once, and gone, or kept in a flat list with no place, no stats and no way out. Everything after the import is where this plan does its work.
 
 ## The audit
 

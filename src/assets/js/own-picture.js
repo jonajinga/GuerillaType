@@ -1,5 +1,5 @@
 /* Your own background picture (the owner's decision of 2 November 2026,
- * plans/parity.md, section 12, item 10): a picture from a file on the
+ * plans/options.md, section 12, item 10): a picture from a file on the
  * device, behind every page, kept in this browser and nowhere else.
  *
  * Where it lives: IndexedDB, in its own database (gt-own-picture), one

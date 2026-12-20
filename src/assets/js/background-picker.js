@@ -1,5 +1,5 @@
 /* The background picture picker: a grid of small pictures, None first,
- * grouped by kind (plans/parity.md, section 10; the owner's request of
+ * grouped by kind (plans/options.md, section 10; the owner's request of
  * 1 November 2026 for dozens of pictures).
  *
  * Everything it draws comes from engine/backgrounds.js, the one list of

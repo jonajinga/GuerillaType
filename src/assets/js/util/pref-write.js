@@ -4,7 +4,7 @@
    (command-line.js). Each saves the same field of the active profile,
    with the same kind of value, through here, and each puts the change
    on the page with applyPreference below, so they can never disagree
-   (plans/parity.md, section 11, item 5, and section 8).
+   (plans/options.md, section 11, item 5, and section 8).
 
    What each preference holds is what the Settings control writes: a
    switch true or false, a list its option's value ("speed", "bar",

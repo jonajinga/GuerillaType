@@ -429,7 +429,7 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
 [data-whitespace="none"] .tt-char--space::before{display:none}
 .tt-char--space.tt-char--correct::before, .tt-char--space.tt-char--incorrect::before{display:none}
 
-/* ---- How the text looks (Settings; plans/parity.md, section 1) ----
+/* ---- How the text looks (Settings; plans/options.md, section 1) ----
    Each is a token in the stage's data-look (util/text-look.js), put
    there before the first paint by the inline script in
    typing-shell.njk and kept by practice-boot.js. Colors, a background,
@@ -758,9 +758,8 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
   width:.5em;height:.32em;top:auto;transform:translateY(calc(var(--tt-gb, 1.02em) + .08em)) translateX(calc(var(--typing-advance, .6em) / 2 - .25em));
   clip-path:polygon(50% 0,100% 100%,0 100%);
 }
-/* Spark: a small four-pointed star under the letter, the site's own
-   in place of the pictures other sites offer. One color, like every
-   other shape. */
+/* Spark: a small four-pointed star under the letter, drawn for this
+   site. One color, like every other shape. */
 .tt-caret--spark{
   width:.5em;height:.5em;top:auto;transform:translateY(var(--tt-gb, 1.02em)) translateX(calc(var(--typing-advance, .6em) / 2 - .25em));
   clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);

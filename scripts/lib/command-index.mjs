@@ -1,5 +1,5 @@
 /* The command line's index (src/assets/js/command-line.js; plans/
-   parity.md, section 8), read from the built pages themselves, so it
+   options.md, section 8), read from the built pages themselves, so it
    cannot drift from them: every setting is the row Settings shows, with
    its name, its section and group and the choices its list offers, and
    the tests are the ones the practice page's mode bar offers, with the

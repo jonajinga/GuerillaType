@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* check-speed-units: speed units (plans/parity.md, section 4,
+/* check-speed-units: speed units (plans/options.md, section 4,
    util/speed-unit.js). Five units, wpm the default, chosen in Settings
    and in Quick settings, and every speed shown to the person in it.
 

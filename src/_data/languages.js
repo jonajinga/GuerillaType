@@ -25,7 +25,7 @@
              language's Tatoeba counts, by id: wordfreq or FrequencyWords
              (CC BY-SA 4.0, allowed since 2026-11-02). Tatoeba still votes
              names out of them. Chosen where Tatoeba is too small for a
-             stable list (notes/wordlist-sources.md, section 8).
+             stable list (notes/wordlist-sources.md, section 7).
    hidden    lists held back from the site: no source passes the bar in
              notes/wordlist-sources.md yet. The file stays in
              src/data/words/, but no picker, page, search, sitemap or
@@ -249,7 +249,7 @@ export default [
     lists: ["vi-1k"],
     source: tatoeba("vie", RETRIEVED_3),
   },
-  /* ---- Added 2026-11-01 (plans/parity.md, section 3): Latin script. ---- */
+  /* ---- Added 2026-11-01 (plans/options.md, section 3): Latin script. ---- */
   {
     code: "lt", name: "Lithuanian", nativeName: "Lietuvių", script: "Latn",
     letters: "aąbcčdeęėfghiįyjklmnoprsštuųūvzž",
@@ -401,7 +401,7 @@ export default [
     hidden: ["la-5k"],
     source: tatoeba("lat", RETRIEVED_2),
   },
-  /* ---- Added 2026-11-09 (plans/parity.md, section 3): Latin script. ---- */
+  /* ---- Added 2026-11-09 (plans/options.md, section 3): Latin script. ---- */
   {
     // q w x y only occur in foreign names. r carries a syllable (vrt, smrt).
     code: "sl", name: "Slovenian", nativeName: "Slovenščina", script: "Latn",

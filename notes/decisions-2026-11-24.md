@@ -69,7 +69,7 @@ Selling back (B17 to B24) is a real change to the coin economy. **Rec:** approve
 
 - **E1.** Eyes in the dark theme. Option a: white eyes in both themes, which bends the ink-and-paper rule. Option b: an eye built for dark under the rule. **Rec:** option b.
 - **E2.** The far eye (a sliver past the brow, at 128 px and up). **Rec:** keep the mark one-eyed. Offer the far eye as a choice for large pictures only.
-- **E3.** New body slots, Torso and Keyboard (keycaps, plates, artisan keys). **Rec:** yes, after the 72 items. The keyboard as a collectible suits a typing site.
+- **E3.** New body slots, Torso and Keyboard (keycaps, plates, artisan keys). **Rec:** yes, after the 72 items. The keyboard as a collectible suits this site.
 - **E4.** Logo rules: clear space, minimum sizes, a chip over photographs, seasonal logos only on their dates. **Rec:** yes.
 - **E5.** Order of the remaining steps: the 16 px mark, garments and stance, quarters and camp mocks, tones on the site, then your last pass. **Rec:** this order.
 - **E6.** A master logo good enough to print, and confirmation of where the original art came from (its source had a watermark). **Rec:** do this before any trademark or goods step. It is the riskiest open item legally.

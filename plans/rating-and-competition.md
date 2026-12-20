@@ -22,7 +22,7 @@ Measured on main at 146d6c19 (release 571), December 20, 2026. Every count below
 - **Dialogue** (release 266; plans/dialogue.md): about 350,000 exchanges found across 1,579 books and 665 stories, served by place, never by words; 9,383 kept before release 266.
 - **The public-domain year**: "1930" or "1931" is written by hand in 43 files outside the data (gates, import scripts, guide parts, page templates, `src/license.md`).
 
-A competitive quote-racing site, read on its public wiki on December 20, 2026: its points depend on the speed and the quote, its total takes the best play on each of up to 250 quotes with each place weighing 3% less than the one before, and its quick races fill empty seats with past runs and with typists drawn by a program. We take none of its code, words, numbers or design. The ideas the owner chose (weighted best runs, difficulty, past runs in empty seats) are common to rated games; every number below was worked out here, from our data.
+The owner chose these ideas on December 20, 2026: weighted best runs, difficulty, and past runs in empty seats. Every number below was worked out here, from our data.
 
 ## The model, worked with numbers
 

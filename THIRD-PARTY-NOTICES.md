@@ -100,7 +100,7 @@ Conclusion: a word-frequency list derived from the exports is an adaptation CC B
 | Tagalog | `tl-1k`, `tl-5k` | https://downloads.tatoeba.org/exports/per_language/tgl/tgl_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 | Russian | `ru-1k`, `ru-5k` | https://downloads.tatoeba.org/exports/per_language/rus/rus_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 
-Added on 2026-11-01 (plans/parity.md, section 3), counted from the Tatoeba weekly export of 2026-10-31 by the same build. The download page still read "These files are released under CC BY 2.0 FR." when it was checked that day.
+Added on 2026-11-01 (plans/options.md, section 3), counted from the Tatoeba weekly export of 2026-10-31 by the same build. The download page still read "These files are released under CC BY 2.0 FR." when it was checked that day.
 
 | Language | Lists | Source (Tatoeba weekly export of 2026-10-31) | Licence | Retrieved |
 |---|---|---|---|---|
@@ -198,7 +198,7 @@ Word chain's words (`src/data/quiz/chain-words.json`, release 210, 2026-11-29) a
 
 ### British spelling (2026-11-07)
 
-`src/data/spelling/en-gb.json` maps 1,220 American spellings in the English lists to their British (-ise) spellings, for Settings > Typing test > British spelling (plans/parity.md, sections 6 and 12). It is derived from VarCon (Variant Conversion Info) 2020.12.07 by Kevin Atkinson and Benjamin Titze, part of SCOWL (http://wordlist.aspell.net/), read from https://raw.githubusercontent.com/en-wl/wordlist/master/varcon/varcon.txt and its README on 2026-11-07. `scripts/build-british-spelling.mjs` keeps only pairs VarCon marks verified, for words in the English lists, whose British spelling does not depend on the meaning, and that the word filter does not block. The licence is permissive and asks that the copyright and permission notices appear in supporting documentation; they are below and on `/license/`. Not GPL, not ShareAlike.
+`src/data/spelling/en-gb.json` maps 1,220 American spellings in the English lists to their British (-ise) spellings, for Settings > Typing test > British spelling (plans/options.md, sections 6 and 12). It is derived from VarCon (Variant Conversion Info) 2020.12.07 by Kevin Atkinson and Benjamin Titze, part of SCOWL (http://wordlist.aspell.net/), read from https://raw.githubusercontent.com/en-wl/wordlist/master/varcon/varcon.txt and its README on 2026-11-07. `scripts/build-british-spelling.mjs` keeps only pairs VarCon marks verified, for words in the English lists, whose British spelling does not depend on the meaning, and that the word filter does not block. The licence is permissive and asks that the copyright and permission notices appear in supporting documentation; they are below and on `/license/`. Not GPL, not ShareAlike.
 
 > Copyright 2000-2019 by Kevin Atkinson
 >
@@ -228,7 +228,7 @@ Word chain's words (`src/data/quiz/chain-words.json`, release 210, 2026-11-29) a
 
 ## Colour themes
 
-Palettes adopted for the theme presets in `src/_data/themes.js` (M7a). Only the colour values were taken; the CSS, the token derivation and the contrast repair are this site's own. Every licence was read from the upstream repository on the date shown, not assumed. Rows without a source in `themes.js` are GuerillaType originals. No other typing site's themes were consulted.
+Palettes adopted for the theme presets in `src/_data/themes.js` (M7a). Only the colour values were taken; the CSS, the token derivation and the contrast repair are this site's own. Every licence was read from the upstream repository on the date shown, not assumed. Rows without a source in `themes.js` are GuerillaType originals.
 
 | Palette | Source | Licence | Retrieved | Licence seen at |
 |---|---|---|---|---|
@@ -376,7 +376,7 @@ Most keystroke sounds are synthesised in `src/assets/js/engine/sounds.js`, with 
 
 ## Keyboard layouts
 
-The layout registry (`src/assets/js/engine/layout-registry.js`) records which character each physical key produces on each layout (the numpad has no registry row). Key positions are facts. The first 31 were written out by hand from public descriptions (the layout authors' own pages, Wikipedia, the XKB documentation). The 38 added on 2026-11-09 were read from xkeyboard-config (below). Nothing was taken from another typing site.
+The layout registry (`src/assets/js/engine/layout-registry.js`) records which character each physical key produces on each layout (the numpad has no registry row). Key positions are facts. The first 31 were written out by hand from public descriptions (the layout authors' own pages, Wikipedia, the XKB documentation). The 38 added on 2026-11-09 were read from xkeyboard-config (below).
 
 ### Verified against
 
@@ -518,7 +518,7 @@ Not yet found: a fire recording under CC0 or in the public domain. The owner wil
 
 ## Recorded key sounds
 
-Eleven recorded sets in Settings -> Sound theme (the "Recorded" group): four added 2026-11-01 (plans/parity.md, section 10) and seven on 2026-11-02, at the owner's request for as many as free sources allow. Each set is one MP3 in `src/assets/sounds/`, fetched only when a profile has that set chosen (`loadSoundSet` in `src/assets/js/engine/sounds.js`). The first four and the Clicks set come from OpenGameArt; each licence was read on the work's own page, from the licence block the site prints beside the files. The other six come from three of Kenney's audio packs on kenney.nl; each pack's page says "CC0 licensed" and each download's `License.txt` reads "License (Creative Commons Zero, CC0) http://creativecommons.org/publicdomain/zero/1.0/ ... You may use these assets in personal and commercial projects. Credit (Kenney or www.kenney.nl) would be nice but is not mandatory." (read 2026-11-02). freesound.org refused requests from the machine doing the work on 2026-11-01, and on 2026-11-02 its downloads still needed an account, so nothing was taken from it. Wikimedia Commons answered every request with HTTP 429 (too many requests) on 2026-11-02, so nothing was taken from it either. OpenGameArt held no other CC0 keyboard or typewriter recordings that day.
+Eleven recorded sets in Settings -> Sound theme (the "Recorded" group): four added 2026-11-01 (plans/options.md, section 10) and seven on 2026-11-02, at the owner's request for as many as free sources allow. Each set is one MP3 in `src/assets/sounds/`, fetched only when a profile has that set chosen (`loadSoundSet` in `src/assets/js/engine/sounds.js`). The first four and the Clicks set come from OpenGameArt; each licence was read on the work's own page, from the licence block the site prints beside the files. The other six come from three of Kenney's audio packs on kenney.nl; each pack's page says "CC0 licensed" and each download's `License.txt` reads "License (Creative Commons Zero, CC0) http://creativecommons.org/publicdomain/zero/1.0/ ... You may use these assets in personal and commercial projects. Credit (Kenney or www.kenney.nl) would be nice but is not mandatory." (read 2026-11-02). freesound.org refused requests from the machine doing the work on 2026-11-01, and on 2026-11-02 its downloads still needed an account, so nothing was taken from it. Wikimedia Commons answered every request with HTTP 429 (too many requests) on 2026-11-02, so nothing was taken from it either. OpenGameArt held no other CC0 keyboard or typewriter recordings that day.
 
 | Set (file) | Source page | Author | Licence | Checked |
 |---|---|---|---|---|
@@ -555,7 +555,7 @@ CC0 asks for nothing; the ten CC0 sets are credited anyway. CC BY 3.0 asks for t
 
 ## Background pictures
 
-The pictures in Settings -> Look -> Background (plans/parity.md, section 10): ten added on 2026-11-01, 52 more on the same day at the owner's request for dozens more, and 169 more on 2026-11-02 at the owner's request for as many as free sources allow, 231 in all. Each is a public-domain work from one of five museums that release their images of such works without restriction. Each item's status was read from the museum's own data (its API or its open data files), and an item whose status could not be confirmed there was not used. The site uses no museum's mark or name beyond naming it as the source, and changes the images (below), which every one of the five allows.
+The pictures in Settings -> Look -> Background (plans/options.md, section 10): ten added on 2026-11-01, 52 more on the same day at the owner's request for dozens more, and 169 more on 2026-11-02 at the owner's request for as many as free sources allow, 231 in all. Each is a public-domain work from one of five museums that release their images of such works without restriction. Each item's status was read from the museum's own data (its API or its open data files), and an item whose status could not be confirmed there was not used. The site uses no museum's mark or name beyond naming it as the source, and changes the images (below), which every one of the five allows.
 
 On 2026-11-02 the Art Institute of Chicago (its API and its IIIF image server, with a User-Agent naming the site), the Yale Center for British Art and the Smithsonian's Open Access API (with api.data.gov's shared DEMO_KEY, which answered HTTP 429, too many requests) refused the machine doing the work, and Wikimedia Commons answered HTTP 429 too, so nothing was taken from them. Paris Musées, the Finnish National Gallery and the Library of Congress were not tried that day, for lack of time. Titles from Statens Museum for Kunst and the Rijksmuseum that the museum gives only in Danish or Dutch were put into English for the site; the museum's own title is on its page.
 
@@ -2819,6 +2819,6 @@ Every picture, by the name its files are made with:
 
 ## Rules for adding more
 
-- Never copy data or code from GPL or AGPL projects, or from another typing site: their language, theme, layout and test-modifier files are off limits.
+- Never copy data or code from GPL or AGPL projects, or from any project whose license does not allow it. Learn what a feature does and write every line fresh.
 - Record the source and licence of every new word list, keyboard layout, theme palette, sound pack, or font here when it lands.
 - Keep MPL-2.0 files unmodified and file-by-file, with their notices.

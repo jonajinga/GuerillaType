@@ -36,7 +36,7 @@ Not yet checked in a real browser: Windows High Contrast (there are no rules for
 
 - **WCAG 2.2 at level AA on every page**, with no exceptions, checked by machine on every build and by hand with real screen readers before launch.
 - **Level AAA where it is cheap**: 7:1 contrast in the high-contrast themes, 44-pixel targets, no time limit that cannot be turned off.
-- **A typing test a blind person can use and enjoy.** Few typing sites manage this. From general knowledge, not checked today: the two biggest school typing curricula both advertise screen-reader support for their lessons, and both are aimed at schools that must provide it. GuerillaType should match them in lessons and go further in tests and practice.
+- **A typing test a blind person can use and enjoy.** Lessons, tests and practice should all work with a screen reader.
 - **Usable with any one input**: keyboard only, a switch, voice control, or a pointer with the on-screen keyboard.
 - **Comfortable for low vision and dyslexia**: every theme legible, text spacing adjustable, nothing that relies on color alone, and Windows High Contrast fully supported.
 

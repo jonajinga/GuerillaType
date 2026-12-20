@@ -1,19 +1,15 @@
-# Test modifiers: what other typing tests offer, and what this site does
+# Test modifiers: what a test can offer, and what this site does
 
-The owner's decisions: plans/parity.md, section 2 (1 November 2026: a
+The owner's decisions: plans/options.md, section 2 (1 November 2026: a
 modifier layer, a first set of eight original modifiers, a labeled run
 that sets no test best, a reduced-motion version of each, the word
 filter still applying) and section 12, item 9 (2 November 2026: the rest
-of the parity with other typing tests, cycling layouts and mixed
-languages included).
+of the modifier list, cycling layouts and mixed languages included).
 
-Where the list below comes from: the 48 test modifiers on the settings
-page of the most configurable typing test studied (notes/settings-parity.md,
-checked 1 November 2026), and what each does from its public site and the
-one-line descriptions its settings page shows. That site is GPL-3.0: no
-code, wording, CSS or data of its was read or copied, and its names for
-the modifiers are not used here. Every modifier here is written fresh,
-with names of our own (engine/modifiers.js).
+Where the list below comes from: 48 test modifier ideas, each one a way to
+change how the words look, sound or arrive (notes/settings-audit.md,
+checked 1 November 2026). Every modifier here is written fresh, with
+names of our own (engine/modifiers.js).
 
 The rules every entry was held to (the owner's decision of 9 November
 2026, which replaced the stricter first set: "build every one that does
@@ -121,9 +117,9 @@ next words hidden, read ahead or memory; next words hidden with read
 ahead or memory; read ahead with memory. Each of those pairs either
 undoes itself or hides every word.
 
-## Other typing tests' 48, one by one
+## Modifiers considered: 48, one by one
 
-| Elsewhere | Here | Why |
+| Considered | Here | Why |
 |---|---|---|
 | Digits that spell a crude word | left out | A joke on a crude word spelled in digits: the house rule against crude jokes. Numbers mixed in and the Numbers word list cover the number row. |
 | Mirrored text | Mirrored | The same idea, written fresh. |
@@ -174,13 +170,13 @@ undoes itself or hides every word.
 | Letters shifted by 13 | Letters shifted by 13 | Built; the filter reads each new word. |
 | No restart or quit | No restart | Restart is refused during a run; Esc and End test still end it, because a run must always be easy to leave (no keyboard trap). |
 
-Added here with no counterpart elsewhere: Growing words, Shrinking words
+Added here beyond the 48: Growing words, Shrinking words
 and A letter held back (to rest a finger, or to practice around a key).
 
 ## Added for release 111
 
 Seven more, asked for on 21 November 2026 and written fresh from a
-one-line idea each, not from any other site's code or wording. None
+one-line idea each, with no code or wording from any other project. None
 changes the words to type: each changes only how they are drawn, so the
 engine judges the real word, a screen reader's line of words names it,
 and a run with any of them is labeled and sets no best like every other

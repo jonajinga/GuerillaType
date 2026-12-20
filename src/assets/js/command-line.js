@@ -1,4 +1,4 @@
-/* The command line, inside Search (plans/parity.md, section 8; the
+/* The command line, inside Search (plans/options.md, section 8; the
    owner's decision). Search finds pages; with this it also finds every
    setting and a few actions, and a setting's name or one of its values
    ("dark", "tape", "dvorak", "words 50", "theme nord", "sound off")

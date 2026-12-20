@@ -13,7 +13,7 @@ The library holds 1,560 books, 597 short stories, poems, fables and parables, id
 - The word filter applies to word lists, lessons, drills and games, and to anything the site writes; never to public-domain texts or a person's own texts.
 - **The file budget.** The site is near Cloudflare's limit of 20,000 files, and the gate holds it under 19,000. Every new collection uses the list model: one list page, items in JSON, opened in the reader at `/read/?<kind>=<id>`, one shared preview card per kind. No page per item.
 - Accounts are optional and lock nothing; what a person brings stays on the device unless they sync it.
-- No third-party scripts; no copying from other typing sites or from GPL or AGPL code.
+- No third-party scripts; no copying of code, data or wording from another project unless its license allows it and it is credited, and none from GPL or AGPL code.
 
 ## 1. New collections of public-domain text
 
@@ -30,7 +30,7 @@ Each one follows the songs and rhymes model: an import script with a pinned sour
 ## 2. Practical skills
 
 - **Numbers and data entry.** Numpad drills; prices, dates, times, phone numbers and invented addresses (generated, never real); short forms and spreadsheet rows typed field by field with Tab. Stats show speed in keys per hour as well, the measure data-entry tests use.
-- **Real code.** Short complete programs in each of the 20 code languages, written for the site or taken from permissively licensed projects with credit, with indentation kept. Uses the code settings on `task/settings-parity` (unindent on Backspace).
+- **Real code.** Short complete programs in each of the 20 code languages, written for the site or taken from permissively licensed projects with credit, with indentation kept. Uses the code settings (unindent on Backspace).
 - **Technical text.** Markdown, HTML, SQL, regular expressions and shell commands, each a list of realistic lines.
 - **Vocabulary for work.** Medical, legal and office terms, from public-domain dictionaries or written for the site, as word lists and short passages.
 

@@ -74,7 +74,7 @@ export const SOUND_THEMES = [
   { id: "wood", name: "Wood", note: "soft marimba tap", kind: "synth" },
   { id: "beep", name: "Beep", note: "retro terminal", kind: "synth" },
   { id: "hum", name: "Hum", note: "pitched, each key a note", kind: "synth" },
-  /* Added 1 November 2026 (plans/parity.md, section 10). */
+  /* Added 1 November 2026 (plans/options.md, section 10). */
   { id: "spring", name: "Spring", note: "old buckling-spring board, with a ping", kind: "synth" },
   { id: "glass", name: "Glass", note: "a light tap on a glass", kind: "synth" },
   { id: "chime", name: "Chime", note: "small bells at random notes", kind: "synth" },
@@ -94,7 +94,7 @@ export const SOUND_THEMES = [
   { id: "harpsichord", name: "Harpsichord", note: "a bright plucked string at random notes", kind: "synth" },
   { id: "sonar", name: "Sonar", note: "a soft ping with an echo", kind: "synth" },
   { id: "coin", name: "Coin", note: "a retro game coin, two notes", kind: "synth" },
-  /* Recorded sets (plans/parity.md, section 10). Credits and licenses:
+  /* Recorded sets (plans/options.md, section 10). Credits and licenses:
      THIRD-PARTY-NOTICES.md, "Recorded key sounds". */
   { id: "rec-mechanical", name: "Mechanical keyboard", note: "recorded", kind: "recorded",
     file: "/assets/sounds/mechanical-1.mp3", gain: 0.55, fallback: "clack",

@@ -1,69 +1,19 @@
-# Word-list sources: how a popular typing test does it, a bar for this site, and an audit of every list
+# Word-list sources: a bar for this site, and an audit of every list
 
-Written 2026-11-02 on branch `task/wordlist-sources` (from main 3b913d0). Nothing in `src/` was changed. The owner asked: "Evaluate how [a popular typing test] sources its word lists. I only want proven and high quality word lists." That test, open source under the GPL and the most configurable of the typing tests studied, is called the configurable test below.
+Written 2026-11-02 on branch `task/wordlist-sources` (from main 3b913d0). Nothing in `src/` was changed. The owner asked: "Evaluate how word lists should be sourced. I only want proven and high quality word lists." (paraphrased) This note sets the bar and grades every list against it. Nothing here copies code, data or wording from any other project.
 
-The audit script is `scripts/audit-word-lists.mjs`. Section 3 says how each number below was produced and how to produce it again.
+The audit script is `scripts/audit-word-lists.mjs`. Section 2 says how each number below was produced and how to produce it again.
 
-**Update, 2026-11-07.** The owner chose "replace, otherwise hide" and, on 2026-11-02, allowed CC BY-SA word data with credit. Section 8 records what was done: every English list rebuilt, eleven weak lists moved to wordfreq or FrequencyWords, six held back, and the fixes applied. Sections 1 to 7 are the audit as written on 2026-11-02, apart from the license rule in section 2.
+**Update, 2026-11-07.** The owner chose "replace, otherwise hide" and, on 2026-11-02, allowed CC BY-SA word data with credit. Section 7 records what was done: every English list rebuilt, eleven weak lists moved to wordfreq or FrequencyWords, six held back, and the fixes applied. Sections 1 to 6 are the audit as written on 2026-11-02, apart from the license rule in section 1.
 
 ## Summary
 
-- **The configurable test has no sourcing rule.** A word list is a JSON file anyone can send in a pull request. Its schema has no field for a source. Its automatic check looks only at the format, the file name and repeated words. Of its 446 language files, 40 carry a comment that names a source or an owner; the other 406 say nothing. Its English lists name none. Its English 1k is a widely copied web list of unknown origin. Its English 10k appears to come from the same Google web counts as ours, whose license forbids redistribution. Quality is kept up by removing bad words one by one after users complain.
 - **The bar proposed here** has four parts: a documented corpus-based source, a license that allows use on this site, a documented and repeatable cleaning step, and a corpus big enough that the list is stable. Hand-made lists are judged on accuracy and on a record of how they were made.
 - **Grades for 94 lists** (the 95th file, `missed.json`, is a fallback for the runtime "My missed words" list and is not graded): **51 proven, 21 acceptable with a fix, 22 not proven.**
 - **Every English frequency list fails.** `en-1k` has no recorded source and is a splice of two old lists. `en-5k` to `en-50k` come from Peter Norvig's counts of the Google Web Trillion Word Corpus. That corpus's license forbids redistribution, and 12 to 42 percent of each list is names, acronyms, web junk or German words. The best replacement is the site's own Tatoeba build run on English (tested: it supports 1k, 5k and 10k). For 20k and 50k it is Google Books Ngram (CC BY 3.0).
 - **The Tatoeba language lists hold up well.** Every one was rebuilt from today's export with the build in this repository and matched its source. They are clean: no English leaks in and very few misspellings get through. The weak point is size. Thirteen languages have so few Tatoeba sentences that the tail of their 1k list is left to chance: built from two halves of the corpus, the list changes by a fifth to a third. Four 5k lists have the same problem.
 
-## 1. How the configurable test sources its word lists
-
-The facts below come from the repository at commit `5478cd701df9` (2026-10-28), studied in a read-only clone outside this repository. Nothing from it was copied here. The configurable test is GPL-3.0 (LICENSE).
-
-### Who adds lists and how they are accepted
-
-- Anyone can add a list by pull request. The guide says to create `frontend/static/languages/<name>.json` with the fields `name`, `rightToLeft`, `joiningScript`, `orderedByFrequency`, `bcp47`, `preferredFont` and `words`. A list needs at least 200 words (docs/LANGUAGES.md). It asks for no source.
-- The written rules are four lines. Do not include expletive words, write valid JSON, add the language to the list and group files, and "make sure the number of words in the file corresponds to the file name" (docs/CONTRIBUTING.md, Language Guidelines).
-- The pull request template's checklist for a language covers registering the name and adding the file. It has nothing on where the words came from (.github/pull_request_template.md).
-- The schema is strict and has no source field: `name`, `rightToLeft`, `noLazyMode`, `joiningScript`, `orderedByFrequency`, `words`, `additionalAccents`, `bcp47`, `preferredFont`, `originalPunctuation` (packages/schemas/src/languages.ts). The asset check allows one extra free-text field, `_comment`, and that is where the few lists that cite a source put it.
-
-### What the automatic check tests
-
-`validateLanguages` in frontend/scripts/check-assets.ts checks four things: the file matches the schema, `name` matches the file name, repeats stay under a threshold of 0.0001 percent, and every file is registered in exactly one group. It does not check the size against the name, frequency order, the alphabet, names, profanity or a source. The written rule on size is not enforced: 80 of the 224 files named `_Nk` are more than 1 percent off their stated size (`english_25k` holds 24,141 words, `pinyin_10k` holds 1,293).
-
-### What sources they cite
-
-Counts are from a survey of the 446 files that read only metadata, never the words.
-
-- 40 files carry a `_comment`, and each names a source or an owner of some kind. The other 406 say nothing about where their words came from.
-- 52 files are marked `orderedByFrequency: true`, 39 `false`, and 355 leave it out.
-- **Frequency sources cited in the file:** the Leipzig Corpora Collection for German 1k, 10k and 250k (and Wiktionary for the 10k); Jerzy Kazojć's frequency dictionary for Polish 5k to 40k; the RAE's CREA lists for Spanish 1k and 10k; Mark Davies's Portuguese corpora for Portuguese 200 and 1k; a teachers' high-frequency list for Maori 1k.
-- **Sources of unknown method:** a GitHub gist for the five Chinese Simplified lists, and 1000mostcommonwords.com for Swahili 1k, Swiss German 1k and 2k, and Yoruba 1k.
-- **Sources that are not frequency sources:** spelling dictionaries (LibreOffice pt_BR for Portuguese 5k, 320k and 550k; DELA for French 600k), a lexicon (Norsk ordbank, CC BY 4.0, for Norwegian 100k to 600k), and Wikipedia pages (commonly misspelled words, contractions).
-- **A license problem in plain sight:** `danish_1k.json` and `danish_10k.json` say "This list is licensed by Dansk Sprog- og Litteraturselskab and can only be used with their permission" (danish_1k.json). Such a list cannot be put under the GPL.
-- **Sources stated only in a commit message:** English 25k cites "Wiktionary: Frequency lists, Project Gutenberg, as of 2006-04-16" (commit 70b4e74). Slovak 10k cites Hermit Dave's OpenSubtitles lists (commit 4692e6b). Hungarian 1k cites a Wiktionary web-corpus list (PR #7087). Irish 1k cites Kevin Scannell's corpus (PR #7535). That last one is the clearest statement of a source, a method and the reasons for both that this audit found.
-
-### The English lists
-
-None of `english`, `english_1k`, `english_5k`, `english_10k`, `english_25k` or `english_450k` names a source in its file.
-
-- `english_1k` is the "deekayen" gist [1-1000.txt](https://gist.github.com/deekayen/4148741): 995 of its 1,000 words, in the same order. The gist states no source and no license. The configurable test added "program" and "public" in 2023 and "universe" in 2024 (PR #5757).
-- `english_10k` follows the order of Norvig's counts from the Google Web Trillion Word Corpus: 8,853 of its 9,944 words are in Norvig's top 12,000. It was rewritten in 2023 (8,026 of its lines changed) with no source given (commit 90f14cd). Two later fixes removed "telecharger" (#3763) and "tion" (#4058). Both are artifacts of that web corpus: they rank 9,959 and 4,565 in Norvig's file.
-- `english_5k` was in alphabetical order until March 2026. Then it was replaced with the first 5,000 words of `english_10k` (PR #7609).
-- `english_450k` was added with the message "added english_450k" and nothing more (commit a516844).
-
-### How quality is kept
-
-Quality is kept by complaint and removal. 558 commits have touched `frontend/static/languages` since early 2022, and 46 of their subjects are about removing words: "removed word", "removed bad words", "remove non word", "remove misspellings in english_450k". Two examples:
-
-- Issue #2761, "Swear word in English 10k". The maintainer answered: "Its not important to keep it exactly at 10k. You can just remove it."
-- Issue #2565, "Remove/fix words in english 25k". It lists non-words ("fgrid", "tinc"), British spellings, names and places.
-
-Bulk clean-ups followed in 2026 (#7670, #7671, #6767). Others who reuse the lists have asked the same question. When another typing tool took the configurable test's English lists, its maintainer asked where they came from and whether reuse was allowed. The thread does not record an answer (that tool's pull request 27).
-
-### What this means for us
-
-The configurable test is not a model to copy, and its data could not be used anyway (GPL-3.0). Two of its patterns already appear in our own English lists: an English 1k of unknown origin built on the same web list, and larger English lists from the same restricted Google counts. Our language lists already work the way the configurable test's do not. They come from one source with a recorded license, a build script that anyone can rerun, and a gate (`scripts/check-word-lists.mjs`) that refuses a list without a source.
-
-## 2. The bar: "proven and high quality"
+## 1. The bar: "proven and high quality"
 
 ### For frequency lists
 
@@ -97,18 +47,18 @@ Code tokens, drills and collections have no corpus. They are **proven** when eve
 
 Facts for hand-made lists can be checked against the UN's list of member states ([un.org](https://www.un.org/en/about-us/member-states)), the official keyword lists of each programming language, and ENABLE. The CIA World Factbook, the usual reference for capitals, stopped publishing in February 2026 ([notice](https://www.cia.gov/the-world-factbook/field/capital/)). The capitals were therefore checked against Wikipedia's [List of national capitals](https://en.wikipedia.org/wiki/List_of_national_capitals), used only as a reference.
 
-## 3. How the audit was done
+## 2. How the audit was done
 
 - **Structural checks** (`node scripts/audit-word-lists.mjs`, offline): size against the stated size, repeats, digits, characters outside the alphabet, NFC, case, stray one-letter tokens, very long tokens, words the word filter blocks, and a short audit-only list of pornographic search terms and drug spam the filter does not list. Hand-made collections get what a machine can check: every pangram has all 26 letters, the key drills keep to their keys, and capitals match countries one to one.
 - **Reference checks** (`--refs DIR`): each word is looked up in the Hunspell dictionary for its language (35 dictionaries, read by the `hunspell` command) and sorted as an ordinary word, a name, an acronym or unknown. Each word in a non-English list is also checked against wordfreq's English and native frequencies to catch English that leaked in. The Scrabble list is checked against ENABLE. These references stay outside the repository; most of the dictionaries are GPL or LGPL.
 - **Source checks.** `--norvig FILE` reruns the English build on Norvig's file. `--rebuilt DIR` compares each language list with a fresh build. For that, `scripts/build-lang-lists.mjs` was run unchanged in a scratch copy of the repository against the Tatoeba exports of 2026-11-02, for all 41 languages.
 - **Stability.** The same build was run twice more, once on the odd-numbered and once on the even-numbered sentences of each corpus, and the two top-1,000 lists were compared.
 - **English replacement test.** The same build, with an English entry added in the scratch copy only, was run on Tatoeba's English export.
-- **By hand:** `en-1k` against NLTK's copy of the Brown Corpus, wordfreq and the deekayen gist; the countries against the UN list; a sample of capitals against Wikipedia; the misspellings against Wikipedia's "Commonly misspelled English words"; the Latin phrases against the Latin dictionary; every code list read through, with Python's checked against `keyword.kwlist`; and each of our lists compared with the configurable test's list of the same kind where one exists, to make sure nothing was copied.
+- **By hand:** `en-1k` against NLTK's copy of the Brown Corpus, wordfreq and the deekayen gist; the countries against the UN list; a sample of capitals against Wikipedia; the misspellings against Wikipedia's "Commonly misspelled English words"; the Latin phrases against the Latin dictionary; every code list read through, with Python's checked against `keyword.kwlist`; and each list checked for text copied from a source whose license does not allow it.
 
 To rerun: `node scripts/audit-word-lists.mjs --refs DIR --norvig count_1w.txt --rebuilt DIR/words --json audit.json`. The script's header says how to fill DIR.
 
-## 4. Every list, graded
+## 3. Every list, graded
 
 P = proven, A = acceptable with a fix, N = not proven.
 
@@ -116,8 +66,8 @@ P = proven, A = acceptable with a fix, N = not proven.
 
 | List | Words | Stated source | Findings | Grade | Fix or replacement |
 |---|---|---|---|---|---|
-| en-1k | 824 | None. Its summary says "The 1,000 most common English words"; `THIRD-PARTY-NOTICES.md` says "public n-gram counts"; no build script makes it | **A splice of two old lists.** The first 400 or so words follow the Brown Corpus ranking of 1961 American text (the median Brown rank of each block of 100 tracks its position up to word 400, then jumps). From about word 400 on, the words and their order are those of the deekayen gist, the web list (no source, no license) that the configurable test's `english_1k` is built from (299 of the last 424 words in the same relative order). Nothing shows it was copied from the configurable test rather than from the gist, and nothing records where it came from. Holds 824 words, not 1,000. Leaves out "really", "help", "feel", "sure", "today", "someone", "yes", "try" and "run", all in wordfreq's top 300. Has 41 words outside wordfreq's top 5,000, such as "quotient", "populate", "chick", "suffix", "equate", "clothe", "fig" and "wont" (won't with its apostrophe lost). Writes "i" and "american" in lower case. Only 753 of its words are in `en-5k` | **N** | Rebuild with the site's Tatoeba build run on English (CC BY 2.0 FR). Tested: 2.04 million sentences; the 1,000th word is seen in 486 contexts; 7 of the 1,000 need capitals or a decision (the days and languages). Ranked boards keep their frozen copy (`engine/ranked-words.js`) until `RANKED_LIST_VERSION` is bumped on purpose |
-| en-5k | 5,000 | Norvig's `count_1w.txt`, called "public domain" in `scripts/build-word-lists.mjs` | **Source real; license not.** The build reproduces the list word for word from Norvig's file. That file comes from data whose LDC agreement forbids redistribution and commercial use. Nothing supports "public domain." Against the en_US dictionary, 619 of the 5,000 are not ordinary lowercase words: 416 names ("london", "microsoft", "linux"), 102 acronyms ("dvd", "html", "usb"), 101 unknown ("ebay", "tion"). It has German ("der", "und", "zum", "verzeichnis") and 22 audit suspects the filter misses ("phentermine", "viagra", "hentai", "upskirt"). Lacks "a" and "I". It shares 4,192 words, in runs of up to 51 in the same order, with the configurable test's `english_5k`, because both follow Norvig's order; our build script shows ours came from Norvig's file directly | **N** | Tatoeba English (tested: the 5,000th word is seen in 80 contexts; 43 of the 5,000 are flagged, mostly British spellings to fold to American) or Google Books Ngram 2020 English (CC BY 3.0) |
+| en-1k | 824 | None. Its summary says "The 1,000 most common English words"; `THIRD-PARTY-NOTICES.md` says "public n-gram counts"; no build script makes it | **A splice of two old lists.** The first 400 or so words follow the Brown Corpus ranking of 1961 American text (the median Brown rank of each block of 100 tracks its position up to word 400, then jumps). From about word 400 on, the words and their order are those of the deekayen gist, a web list with no source and no license (299 of the last 424 words in the same relative order). Nothing records where it came from. Holds 824 words, not 1,000. Leaves out "really", "help", "feel", "sure", "today", "someone", "yes", "try" and "run", all in wordfreq's top 300. Has 41 words outside wordfreq's top 5,000, such as "quotient", "populate", "chick", "suffix", "equate", "clothe", "fig" and "wont" (won't with its apostrophe lost). Writes "i" and "american" in lower case. Only 753 of its words are in `en-5k` | **N** | Rebuild with the site's Tatoeba build run on English (CC BY 2.0 FR). Tested: 2.04 million sentences; the 1,000th word is seen in 486 contexts; 7 of the 1,000 need capitals or a decision (the days and languages). Ranked boards keep their frozen copy (`engine/ranked-words.js`) until `RANKED_LIST_VERSION` is bumped on purpose |
+| en-5k | 5,000 | Norvig's `count_1w.txt`, called "public domain" in `scripts/build-word-lists.mjs` | **Source real; license not.** The build reproduces the list word for word from Norvig's file. That file comes from data whose LDC agreement forbids redistribution and commercial use. Nothing supports "public domain." Against the en_US dictionary, 619 of the 5,000 are not ordinary lowercase words: 416 names ("london", "microsoft", "linux"), 102 acronyms ("dvd", "html", "usb"), 101 unknown ("ebay", "tion"). It has German ("der", "und", "zum", "verzeichnis") and 22 audit suspects the filter misses ("phentermine", "viagra", "hentai", "upskirt"). Lacks "a" and "I". Our build script shows it came from Norvig's file directly | **N** | Tatoeba English (tested: the 5,000th word is seen in 80 contexts; 43 of the 5,000 are flagged, mostly British spellings to fold to American) or Google Books Ngram 2020 English (CC BY 3.0) |
 | en-10k | 10,000 | As en-5k | As en-5k: 1,781 of 10,000 not ordinary words (1,072 names, 205 acronyms, 504 unknown), 66 audit suspects, "telecharger" | **N** | Tatoeba English (tested: the 10,000th word is seen in 28 contexts) |
 | en-20k | 20,000 | As en-5k | 5,080 of 20,000 not ordinary words; tokens such as "usergroupsusergroups". Its summary ("Ranked by how often each word appears in a trillion words of web text") is accurate about the source | **N** | Google Books Ngram 2020 English, years 1980 to 2019, names voted out by case, SCOWL as a word filter, then the word filter. Tatoeba English is too small here (word 20,000 seen in 8 contexts) |
 | en-50k | 49,906 | As en-5k | 20,818 of 49,906 not ordinary words (42 percent); "pricewaterhousecoopers", "ezcontentobjecttreenode"; 94 words short of 50,000, which a rebuild would refill | **N** | As en-20k |
@@ -125,7 +75,7 @@ P = proven, A = acceptable with a fix, N = not proven.
 
 ### Code lists (20)
 
-All twenty were read through. The tokens are real: the keywords, standard-library names and operators of each language. Python's list holds all 35 of `keyword.kwlist`. `THIRD-PARTY-NOTICES.md` records them as original token lists. Compared with the configurable test's lists, they share tokens, as any two lists of a language's keywords must, but never more than five in a row in the same order. Nothing points to copying.
+All twenty were read through. The tokens are real: the keywords, standard-library names and operators of each language. Python's list holds all 35 of `keyword.kwlist`. `THIRD-PARTY-NOTICES.md` records them as original token lists. They share tokens with any other list of a language's keywords, as they must.
 
 | Lists | Grade | Notes |
 |---|---|---|
@@ -210,7 +160,7 @@ Fixes for the acceptable ones:
 - **Indonesian, Slovak, Bulgarian, Serbian, Greek and Occitan.** Rebuild from a larger corpus once Leipzig's terms are recorded. Until then, either keep the list with its weakness stated or cut it to the length the corpus supports (each one's top 200 agrees at 90 to 94 percent across halves). Occitan also needs a decision: one dialect, or say that it mixes them.
 - **The 5k lists of Dutch, Polish, Finnish, Lithuanian and Ukrainian.** Their last words are seen only 10 to 12 times. Cut each to the length where the last word still has 20 contexts, or wait for a larger corpus. Stop the errors listed above when rebuilding.
 
-## 5. Replacements for the lists that are not proven
+## 4. Replacements for the lists that are not proven
 
 | List | Replacement | License | Notes |
 |---|---|---|---|
@@ -219,7 +169,7 @@ Fixes for the acceptable ones:
 | Norwegian Bokmål, Latvian, Estonian, Croatian, Catalan, Galician, Basque, Icelandic, Nynorsk, Azerbaijani, Malay, Swahili, Belarusian (1k) | Leipzig Corpora Collection news or web corpus for each, counted by the same build | CC BY according to the terms page, which could not be read first-hand | Needs a person to read and record the terms first, as `build-lang-lists.mjs` already says. If they are not CC BY, there is no proven source for these languages, and the honest options are to drop the list or cut it to its stable head (the top 200 agrees at 78 to 94 percent) |
 | cs-5k, tl-5k, la-5k, mk-5k | Cut to the length the corpus supports (a 2k or 3k), or Leipzig as above | CC BY 2.0 FR (Tatoeba) | The Tatoeba build already refuses a 5k below 5 contexts; raising that floor to 20 would drop these four on the next rebuild |
 
-## 6. What changes if the owner adopts the bar
+## 5. What changes if the owner adopts the bar
 
 - **English changes most.** All five frequency lists would be rebuilt. `en-1k`, `en-5k` and `en-10k` would come from Tatoeba with the build the other languages already use, and `en-20k` and `en-50k` from Google Books Ngram. `scripts/build-word-lists.mjs` and its claim of "public domain" would go. The vague line in `THIRD-PARTY-NOTICES.md` ("derived from public n-gram counts") would give way to real credits for Tatoeba and Google Books. The lists would lose web junk, names and German words, and gain "a", "I", "really" and "help". Three things need care:
   - Ranked boards replay against the frozen copy in `engine/ranked-words.js` and are not affected unless `RANKED_LIST_VERSION` is bumped on purpose.
@@ -229,17 +179,17 @@ Fixes for the acceptable ones:
 - **Small fixes** would land in `build-lang-lists.mjs` stoplists (German old spellings; ro "in"; vi "cuả"; and the 5k typos) and in five hand-made lists (countries, capitals, Latin phrases, Scrabble, and a provenance note for misspellings and advanced vocabulary).
 - **The gates would grow.** `check-word-lists.mjs` could require the English lists to carry a source and license, as it already does for the other languages. The 5k floor could rise to 20 contexts. `audit-word-lists.mjs` could be run before any list change.
 
-## 7. What is uncertain
+## 6. What is uncertain
 
 - **Leipzig's license** comes from a search engine's copy of the terms page, not a first-hand reading. CLARIN lists some Leipzig corpora as CC BY-NC 4.0, so the terms may differ by corpus.
-- **SUBTLEX-US** has no license on its authors' page. The two licenses reported elsewhere (CC BY-SA, CC BY-NC-ND) disagree.
+- **SUBTLEX-US** has no license on its authors' page. The two licenses reported for it (CC BY-SA, CC BY-NC-ND) disagree.
 - **Norvig's counts.** Whether a ranked list of single words, with no counts, could itself be protected is a legal question this audit does not answer. The finding is narrower: the source's terms forbid redistribution, and nothing grants the "public domain" status our build claims. Under the bar, that alone fails it.
 - **The origin of `en-1k`'s two halves** is inferred from comparisons (Brown Corpus ranks, word order shared with the deekayen gist), not from any record. Who assembled it, and from which copy, is unknown. It was already in the repository's first commit (2026-05-09).
 - **Stability thresholds.** The 20-context and 85-percent thresholds are proposals. Split-half agreement is measured on half a corpus, so it understates how stable the full list is.
 - **Dictionary checks are rough.** The Hungarian and Norwegian dictionaries reject common words, and German counts as a special case. So "unknown" counts were read by eye before any word was called an error. Errors were only claimed for words a speaker would recognize as wrong without a dictionary: obsolete spellings, missing diacritics, plain typos.
 - **No check against the site's own copy.** The audit reads `src/`, not the built pages, so it does not check that list pages print these credits. `check-word-lists.mjs` does that for the Tatoeba lists.
 
-## 8. What was done (2026-11-02 to 2026-11-07)
+## 7. What was done (2026-11-02 to 2026-11-07)
 
 The owner decided two things: a list that misses the bar is rebuilt from a proven source where one exists, and otherwise taken off the site with its file, history and bests kept ("replace, otherwise hide"); and CC BY-SA word data is allowed, with credit (2026-11-02). NonCommercial, NoDerivatives and the GPL family stay refused, and code is unaffected.
 
@@ -306,9 +256,9 @@ Of the 94 graded lists: **76 proven, 12 acceptable with a fix, 6 not proven and 
 
 **7 November 2026.** The owner asked for Taiwan back in the countries list, with Taipei in capitals: 196 entries, and the description now names what the list holds (every member and observer state of the United Nations, and Taiwan) with the count read from the data.
 
-## 9. The languages of 2026-11-09
+## 8. The languages of 2026-11-09
 
-The owner asked for more languages (plans/parity.md, section 3). Seven passed the bar of section 2; the rest of the order (Chinese, Japanese, Korean, the Indic scripts and Thai) needs input-method work and is left for a later branch.
+The owner asked for more languages (plans/options.md, section 3). Seven passed the bar of section 1; the rest of the order (Chinese, Japanese, Korean, the Indic scripts and Thai) needs input-method work and is left for a later branch.
 
 | List | From | Strength of the last word | Read with | Grade |
 |---|---|---|---|---|
@@ -322,7 +272,7 @@ The owner asked for more languages (plans/parity.md, section 3). Seven passed th
 
 Arabic and Hebrew script have no capitals, so the Tatoeba vote cannot find names there and no Tatoeba list is written for them (the build skips it); their lists come from wordfreq and were read by hand, and a native speaker's eye would help most here. Persian and Urdu words written with the zero-width non-joiner are left out, since the character is invisible on screen. Afrikaans, Breton, Kazakh and Armenian have fewer than 15,000 words in FrequencyWords and too few Tatoeba sentences; FrequencyWords' Georgian is Cyrillic subtitles decoded as Georgian; Malagasy has neither. They stay out until a source passes the bar.
 
-## 10. Webster's dictionary of 1913 (2026-11-17, release 90)
+## 9. Webster's dictionary of 1913 (2026-11-17, release 90)
 
 Eleven English lists come from the headwords of Webster's Revised Unabridged Dictionary (1913), Project Gutenberg ebook 29765, public domain (not GCIDE, which is GPL): Uncommon words, Long words and nine field lists. Against the bar of section 2: the source is a documented, dated edition, saved byte for byte with its hash; the licence is the public domain; the cleaning is `scripts/import-webster.mjs`, which reruns to the same files; and the selection is by rule, not by chance (a headword, modern when the library's Standard Ebooks editions print it in lower case in three or more of them and VarCon does not call it British, then the word filter and the import's held terms). Grade: proven, as a hand-checked reference list, not a frequency list. Every decision, count and the reading for offensive entries are in plans/boards.md, "Release 90, Webster's words and Dictionary mode".
 

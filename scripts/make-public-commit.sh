@@ -54,8 +54,8 @@ if git rev-parse --verify --quiet "$REMOTE/main" >/dev/null; then
   fi
 fi
 
-# 3. The repository names no person, business or other typing site, and does
-#    not talk about money.
+# 3. The repository names no person and no business, speaks only of its own
+#    features, and does not talk about money.
 echo "make-public-commit: running npm run public-clean ..."
 if ! npm run --silent public-clean; then
   fail "npm run public-clean failed. Clean every hit it lists, commit, and run this again."

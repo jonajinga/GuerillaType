@@ -1,16 +1,14 @@
-# Parity: the owner's decisions of 1 November 2026
+# Options: the owner's decisions of 1 November 2026
 
-The owner asked for parity with the settings of the most configurable
-typing test we studied, and a test mode of our own, then answered a round
+The owner asked for a full set of test settings, and a test mode of our own, then answered a round
 of questions. These are the decisions, in the order they were given. The
-research behind them is in `notes/settings-parity.md` (79 settings of
-that test: 15 the same here, 28 in part, 33 missing, 3 left out by
-design), `notes/test-mode-proposal.md` (that test and a competitive quote
-site, and a proposal for our own test) and `notes/stats-audit.md` (19
+research behind them is in `notes/settings-audit.md` (79 settings
+considered: 15 already here, 28 in part, 33 missing, 3 left out by
+design), `notes/test-mode-proposal.md` (the options for a test, and a proposal for our own test) and `notes/stats-audit.md` (19
 bugs and the enhancements).
 
 Every rule in CLAUDE.md still holds: free for everyone, accounts optional,
-nothing public by default, never copy another typing site or any GPL or AGPL code
+nothing public by default, never copy code, data or wording from another project unless its license allows it and it is credited, and never from GPL or AGPL sources
 (learn what a setting does, write every line fresh), Lucide icons only,
 and every sentence true with accounts on and off.
 
@@ -52,7 +50,7 @@ the word filter covers every language added.
 
 Done on 2026-11-09 (branch task/languages-layouts): Slovenian, Albanian
 and Bosnian, and right to left with Arabic, Hebrew, Persian and Urdu
-(notes/wordlist-sources.md, section 9). Still open: Chinese, Japanese
+(notes/wordlist-sources.md, section 8). Still open: Chinese, Japanese
 and Korean with composition shown in the text, then the Indic scripts
 and Thai.
 
@@ -73,7 +71,7 @@ three are made for whoever reads them.
 
 ## 5. Themes
 
-To about 190 presets, matching the largest theme lists elsewhere: about 130 new original
+To about 190 presets: about 130 new original
 themes, each passing the contrast gate in every part of the page. A
 theme grid with previews and stars replaces the select in Settings.
 
@@ -128,7 +126,7 @@ best.
 7. **Old bests.** Removed for everyone; bests start fresh. The inbox
    says why, in plain words, when it ships.
 8. **No ratings or points** for now (difficulty ratings or
-   performance points, as competitive quote sites have).
+   performance points).
 9. Taken as recommended: the address carries the word list and the
    extras, never the rules; one badge, "New personal best", for this
    setup; the rule levels are named standard, assisted, expert and
@@ -160,7 +158,7 @@ More built-in key sounds, made in the browser. Recorded key sounds under
 free licenses, credited in THIRD-PARTY-NOTICES.md. A set of background
 images the site may use (public domain or freely licensed, credited),
 with a dimming layer so text keeps its contrast; no image addresses
-from other sites.
+that point off the site.
 
 ## 11. Navigation, contents and the test's menu (decided 1 November 2026, evening)
 
@@ -216,7 +214,7 @@ is not in the menu during a run, so nothing moves under the typist.
    page that keeps the spot. A separate read mark remembers the place
    and marks items read, apart from typed; reading never counts as typed.
 3. **Cursor.** More shapes, a cursor color, blink choices, thickness and
-   height, and parity with three other typing sites (no emoji
+   height (no emoji
    cursors).
 4. **Pictures and sounds.** As many as free sources allow, quality first.
 5. **Word lists.** A list that does not meet the "proven and high
@@ -228,11 +226,10 @@ is not in the menu during a run, so nothing moves under the typist.
 7. **Results card.** It arrives gently and cannot be pressed by keys or
    taps meant for the text.
 8. **Word effects.** A choice of what happens when a word is finished:
-   keep, fade, hide, dots, burn, explode and the like (the typed-word
-   effects other typing tests have, plus the owner's burn and explode). Reduced motion
+   keep, fade, hide, dots, burn, explode and the like (the owner's burn and explode included). Reduced motion
    falls back to a fade. **Random background** after each run, like the
    random theme.
-9. **The rest of the settings parity, after the current work lands:** test
+9. **The rest of the settings, after the current work lands:** test
    modifiers (with cycling layouts and mixed languages); speed units
    everywhere and a command line inside Search; input extras (opposite-
    hand Shift, delete on error, British spelling, highlighting the next

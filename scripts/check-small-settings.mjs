@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* check-small-settings: the small settings of 1 November 2026
-   (plans/parity.md, section 1) do what Settings says they do.
+   (plans/options.md, section 1) do what Settings says they do.
 
      A. Caps Lock warning: on by default, a status line above the text
         that shows while Caps Lock is on, before a run and during one,

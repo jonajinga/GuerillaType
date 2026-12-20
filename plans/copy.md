@@ -110,7 +110,7 @@ A test for any sentence: read it aloud, as if to the person across the table. If
 
 ### The owner's exception: teasing remarks
 
-On 9 November 2026 the owner decided that the results card may carry a teasing remark, for those who turn on Settings > After a run > Teasing remarks (off by default). Those lines, and only those (src/assets/js/engine/teasing.js), may joke and may break rules 1 to 23 above, the "I" voice and the plain manner among them. They keep the rest: American spelling, no dashes, no exclamation marks, no swearing, nothing crude or cruel, and they tease the run (its speed, its accuracy, how it went), never the person: nothing about anyone's body, identity, intelligence or any group. Every line is written for this site. `npm run voice` leaves that one file out on purpose; `npm run settings-parity` holds its lines to what can be checked.
+On 9 November 2026 the owner decided that the results card may carry a teasing remark, for those who turn on Settings > After a run > Teasing remarks (off by default). Those lines, and only those (src/assets/js/engine/teasing.js), may joke and may break rules 1 to 23 above, the "I" voice and the plain manner among them. They keep the rest: American spelling, no dashes, no exclamation marks, no swearing, nothing crude or cruel, and they tease the run (its speed, its accuracy, how it went), never the person: nothing about anyone's body, identity, intelligence or any group. Every line is written for this site. `npm run voice` leaves that one file out on purpose; `npm run settings-extras` holds its lines to what can be checked.
 
 ## Typography
 

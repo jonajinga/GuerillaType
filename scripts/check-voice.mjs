@@ -273,7 +273,7 @@ area("the keyboard shortcuts list keeps the voice", ["src/assets/js/shortcuts.js
 console.log("\nF. messages, confirmations and errors");
 {
   /* engine/teasing.js is left out on purpose: the owner's exception to
-     the voice (plans/copy.md, "Teasing remarks"); check-settings-parity
+     the voice (plans/copy.md, "Teasing remarks"); check-settings-extras
      holds its lines to the rules they keep. */
   const files = walk("src/assets/js").filter((p) => p.endsWith(".js") && !/\/(og|sync|lb|viz|stats)\/|account-panel|leaderboards-boot|ranked|debug-overlay|engine\/teasing\.js/.test(p));
   const items = files.flatMap((p) => messages(read(p)).filter(isCopy).map((m) => [p.replace("src/assets/js/", ""), m]));

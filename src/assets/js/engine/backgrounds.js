@@ -1,4 +1,4 @@
-/* Background pictures (plans/parity.md, section 10; the owner asked for
+/* Background pictures (plans/options.md, section 10; the owner asked for
  * dozens of them on 1 November 2026).
  *
  * The one list of pictures. Settings draws its picker from it
@@ -774,7 +774,7 @@ export const BACKGROUNDS = [
 export const backgroundById = (id) => BACKGROUNDS.find((b) => b.id === id) || spaceById(id) || null;
 
 /* Your own picture (the owner's decision of 2 November 2026,
-   plans/parity.md, section 12, item 10): preferences.background is
+   plans/options.md, section 12, item 10): preferences.background is
    "own", and the picture itself is a file kept in this browser alone
    (own-picture.js), never in the profile. No picture in the list has
    this id. The picker shows it first, as "Your picture"; a random

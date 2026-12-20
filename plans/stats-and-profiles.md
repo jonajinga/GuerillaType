@@ -4,8 +4,8 @@ Written 12 November 2026, at the owner's request: the Stats page, public profile
 
 ## Where they stand
 
-- **Stats** (`src/stats.njk`): Level and XP; Progress (daily activity, speed trend over the last runs, lesson trends); Keys and fingers (heatmap, slowest keys, keys at a glance, per-finger errors); Letters and words (character report, letter-pair chord, missed words); Runs and bests (personal bests, history with CSV, recent runs); Games; Achievements. Already the deepest of the sites we compared.
-- **Public profiles** (accounts, off until turned on): level, XP, streak, timed and word-count bests, achievement count, a year of daily activity. TODO 5a adds handle links, sharing, profile pictures and the bar set by the competitive quote site.
+- **Stats** (`src/stats.njk`): Level and XP; Progress (daily activity, speed trend over the last runs, lesson trends); Keys and fingers (heatmap, slowest keys, keys at a glance, per-finger errors); Letters and words (character report, letter-pair chord, missed words); Runs and bests (personal bests, history with CSV, recent runs); Games; Achievements.
+- **Public profiles** (accounts, off until turned on): level, XP, streak, timed and word-count bests, achievement count, a year of daily activity. TODO 5a adds handle links, sharing, profile pictures and a fuller profile.
 - **No page of totals for the whole site.**
 
 ## The rules this plan keeps
@@ -69,7 +69,7 @@ Everything on a profile comes from the person's own data and choices on the site
 - **The library:** books and stories finished, with their covers; a favorite book chosen from the library.
 - **Achievements:** pinned achievements first, then the rest by family, with how many people have each (from the site's totals, section 4).
 - **Ranks:** current places on the boards they entered, and their rank over time.
-- **Matched to the competitive quote site's profiles, then beyond:** first study its public profiles signed out and list every part (TODO 5a), then match each from data GuerillaType already has.
+- **A full profile, built from data GuerillaType already has:** list every part a profile should show (TODO 5a), then supply each from that data.
 - **Never shown on a profile:** anything typed (texts, notes, highlights, missed words), the time of day a person types, their keys and fingers, any free text.
 
 ## 4. Site totals: what everyone has done together
@@ -103,7 +103,7 @@ A public page of totals for the whole site, as rich as it can be without touchin
 4. **Profiles, phase 1:** sections the owner chooses, the header with the avatar, records with Watch, the library, achievements (section 3).
 5. **Site totals, phase 1:** totals from accounts that sync, plain counters, no small numbers (section 4).
 6. **Site totals, phase 2:** the anonymous end-of-run record for people without accounts, with its privacy page entry and gate.
-7. **Profiles, phase 2:** ranks and the speed-duration curve; matched against the competitive quote site's profiles.
+7. **Profiles, phase 2:** ranks and the speed-duration curve.
 
 ## Gates
 

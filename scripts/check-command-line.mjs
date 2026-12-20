@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* The command line inside Search (plans/parity.md, section 8; the
+/* The command line inside Search (plans/options.md, section 8; the
    owner's decision): Search finds every setting and a few actions as
    well as pages, and a setting's name or value offers to change it on
    the spot.

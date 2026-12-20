@@ -1,8 +1,8 @@
 # Adaptive training: a course that builds itself
 
-Written 12 November 2026, at the owner's request: a training model like the adaptive lesson site's, offered beside the scripted course, not in place of it. Nothing beyond the letters mode is built yet. Decided work moves into [TODO.md](../TODO.md) a phase at a time.
+Written 12 November 2026, at the owner's request: an adaptive training model, offered beside the scripted course, not in place of it. Nothing beyond the letters mode is built yet. Decided work moves into [TODO.md](../TODO.md) a phase at a time.
 
-The adaptive lesson site is AGPL. Its ideas are learned from its public pages and help; no line of its code is read or copied, and every line here is written fresh.
+No code is copied from any outside project, and every line here is written fresh.
 
 ## Where it stands
 

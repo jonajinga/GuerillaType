@@ -8,10 +8,10 @@
    no exclamation marks, no swearing. They tease the run (its speed, its
    accuracy, how it went), never the person: nothing about anyone's
    body, identity, intelligence or any group, and nothing cruel.
-   check-settings-parity holds every line to that list of rules it can
+   check-settings-extras holds every line to that list of rules it can
    see, and check-voice leaves this one file out on purpose.
 
-   Written for this site; no line is taken from another typing test. */
+   Written for this site; no line is taken from anywhere else. */
 
 /* Released in release 16 (13 November 2026). Setting this false holds it
    back again: Settings offers no switch, the results card shows none,

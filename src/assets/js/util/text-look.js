@@ -1,4 +1,4 @@
-/* How the text looks: Settings > How the text looks (plans/parity.md,
+/* How the text looks: Settings > How the text looks (plans/options.md,
    section 1, group 3, the owner's decision of 1 November 2026).
 
    Every one of these is display only: a token in the stage's data-look
@@ -16,7 +16,7 @@ import { firstPaintLive } from "./number-look.js";
 const EFFECTS = ["fade", "glow"];
 
 /* Highlight (Settings > How the text looks): the current word, and
-   up to three words after it (plans/parity.md, section 12). The setting
+   up to three words after it (plans/options.md, section 12). The setting
    was a switch for the current word; a profile's true reads as
    "current" and false, or anything unknown, as "off". */
 export const HIGHLIGHTS = ["off", "current", "next", "next2", "next3"];

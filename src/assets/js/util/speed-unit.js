@@ -1,4 +1,4 @@
-/* Speed units (plans/parity.md, section 4, the owner's decision):
+/* Speed units (plans/options.md, section 4, the owner's decision):
    Settings > While you type > Speed unit. Five units, wpm the default:
 
      wpm  words per minute       (a word is 5 characters)

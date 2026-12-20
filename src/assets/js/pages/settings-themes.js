@@ -1,4 +1,4 @@
-/* The theme grid in Settings (plans/parity.md, section 5): a card for
+/* The theme grid in Settings (plans/options.md, section 5): a card for
    every theme, with a swatch, its name and a star; a filter for light,
    dark and favorites, and a search by name.
 

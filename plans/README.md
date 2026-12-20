@@ -25,7 +25,7 @@ Six plans for making GuerillaType ready for launch, written on 15 October 2026 f
 
 ## What "best in class" means here
 
-It is not a slogan. Each plan names the standard it must meet, the sites it must beat, and the automated check (a gate, in this project's terms) that fails the build if the work slips back. Where a plan compares GuerillaType with another site from general knowledge rather than from a check made that day, it says so.
+It is not a slogan. Each plan names the standard it must meet and the automated check (a gate, in this project's terms) that fails the build if the work slips back.
 
 ## The order across plans
 
@@ -47,7 +47,7 @@ These are your standing decisions, and nothing in any plan may break them.
 - Accounts are optional and lock nothing.
 - Every feature and notification starts on, including what shows a person to others; each can be turned off, and the privacy page says how (owner, 23 November 2026).
 - Generated handles only, and no free text from one person that another can see.
-- Never copy from other typing sites or from any GPL or AGPL source. Their ideas may be learned from, but every line must be written fresh.
+- Never copy code, data or wording from another project unless its license allows it and it is credited; never from GPL or AGPL sources. Learn what a feature does and write every line fresh.
 - Every sentence on the site must be true in both builds, with accounts switched on and without.
 - A sentence that a gate pins is changed in the same commit as the gate.
 - Behind-the-scenes pages stay off the public site.

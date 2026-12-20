@@ -98,14 +98,14 @@ The survey of 15 October 2026 counted and sampled every lesson (`src/_data/lesso
 
 ## The standard
 
-From general knowledge, not checked today:
+A good course does these things:
 
-- **One school curriculum** introduces one or two keys at a time in keyboard order, always cumulative, with stars and rising targets, animated hands, and one-handed courses.
-- **Another school curriculum** builds each lesson as a sequence: new keys with a hand diagram, a drill, words, sentences, then a check. It has a placement test.
-- **An adaptive lesson site** starts with a few frequent letters and makes pronounceable practice words from them, adding a letter only when every current key is fast enough, and always working the weakest key. It works on any layout and in many languages. Its code is AGPL, so its ideas may guide this plan but nothing may be copied.
-- **A lesson site** shows color-coded finger zones and gates each exercise on accuracy.
+- It introduces one or two keys at a time in keyboard order, always cumulative, with stars and rising targets, animated hands, and one-handed courses.
+- It builds each lesson as a sequence: new keys with a hand diagram, a drill, words, sentences, then a check. It offers a placement test.
+- It starts with a few frequent letters and makes pronounceable practice words from them, adding a letter only when every current key is fast enough, and always working the weakest key.
+- It shows color-coded finger zones and gates each exercise on accuracy.
 
-GuerillaType's course should do all of this, and do two things none of them does:
+GuerillaType's course should do all of this, and do two more things:
 
 - **It follows the learner's own layout and language**, from the first lesson.
 - **It never asks a person to type the same text twice in a row**, so a lesson can never be memorized.

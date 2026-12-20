@@ -17,7 +17,7 @@
    terms could not be read first-hand when this was written (2026-10-06),
    and the CLARIN catalogue lists several of its corpora as CC BY-NC 4.0.
    Until a person has read and recorded those terms it stays out.
-   Never swap in another typing site's data (GPL-3.0), or any list under a
+   Never swap in GPL-licensed word data, or any list under a
    NonCommercial, NoDerivatives or GPL-family licence. ShareAlike word
    data (CC BY-SA) has been allowed, with credit, since the owner's
    decision of 2026-11-02 (notes/wordlist-sources.md); a list built from

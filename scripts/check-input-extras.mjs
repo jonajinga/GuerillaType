@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* check-input-extras: the four input extras of plans/parity.md, sections
+/* check-input-extras: the four input extras of plans/options.md, sections
    6 and 12 (the owner's decisions of 1 and 2 November 2026), each off by
    default, do what Settings and Test rules say they do.
 

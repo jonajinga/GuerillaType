@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* check-look-extras: the look extras of plans/parity.md, section 12
+/* check-look-extras: the look extras of plans/options.md, section 12
    (the owner's decisions of 2 November 2026: item 9's timer color and
    faintness, decimals on the card and graphs from zero, and item 10,
    your own picture as a background) do what Settings says they do.

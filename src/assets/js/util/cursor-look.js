@@ -1,4 +1,4 @@
-/* How the cursor looks: Settings > Text and cursor > Cursor (notes/cursor-parity.md,
+/* How the cursor looks: Settings > Text and cursor > Cursor (notes/cursor-options.md,
    the owner's request of 2 November 2026).
 
    The shape stays where it always was, in profile.settings.caret. The

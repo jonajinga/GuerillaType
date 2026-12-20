@@ -1,4 +1,4 @@
-/* Two theme settings that act away from the Settings page (plans/parity.md,
+/* Two theme settings that act away from the Settings page (plans/options.md,
    section 1.4). Both are off until chosen, and both are saved in the
    profile's preferences, so they travel with it.
 

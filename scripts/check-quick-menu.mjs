@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* The test's header, after the owner's decisions of 1 November 2026
-   (plans/parity.md, section 11, items 3, 4 and 5) and of 17 November
+   (plans/options.md, section 11, items 3, 4 and 5) and of 17 November
    2026 (release 80, "a quieter test header": the test's More menu is
    gone, plans/boards.md).
 

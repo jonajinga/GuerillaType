@@ -8,13 +8,13 @@ The session stopped here because the owner's usage for the week was nearly spent
 
 - **The home page's link and /about/** (plans/about.md): built, with the owner's answers to the board (every recommendation; pictures kept on phones). About is in the footer and in search.
 - **The comparison** (plans/compare.md, sources in plans/compare-sources.md): /compare/, a page for each of ten sites, and the small table on /about/. The owner's words in the session govern its scope; the coordinating session agreed.
-- **The rule:** CLAUDE.md and `compare` in `scripts/lib/public-clean-terms.json`. Other typing sites' names pass in the comparison's files and the About page alone.
+- **The rule:** CLAUDE.md and `compare` in `scripts/lib/public-clean-terms.json`. The names of the sites on the comparison pages pass in the comparison's files and the About page alone.
 - **Stats at 900 to 1200 px:** its own commit (206cd247). Measured at 1024 px on the built page: the range control now starts at 141 px, under the title, which ends at 125 px.
 - **Release notes:** `src/changelog/release-521.md` and `release-522.md` (orders 549 and 550, placeholders), CHANGELOG.md.
 
 ## Checked on the last build, both builds
 
-- `calm` for /, /about/, /compare/ and /compare/monkeytype/: passes. The home page's ceilings were raised by the link alone (14 and 32 words; one more control in the first screen), on the owner's word; the other three pages have their first ceilings. No small target and no small text on any of the four.
+- `calm` for /, /about/, /compare/ and one comparison page: passes. The home page's ceilings were raised by the link alone (14 and 32 words; one more control in the first screen), on the owner's word; the other three pages have their first ceilings. No small target and no small text on any of the four.
 - `public-clean` (the repository and the built site), `page-meta`, `voice`: pass.
 
 ## Not run yet on December 13 (all run on December 14, above)
@@ -33,7 +33,7 @@ The session stopped here because the owner's usage for the week was nearly spent
 ## To review before it ships
 
 - This site's own column in `src/_data/compare.js`: the counts are from the data, but a few plain claims were written from the guide and not tested by hand (a theme of your own, what works offline, a duel can be live).
-- "No" in another site's column means the place was looked at and the thing was not found; a few rest on a handful of pages. The page says so.
+- "No" in a comparison column means the place was looked at and the thing was not found; a few rest on a handful of pages. The page says so.
 
 ## In this container
 

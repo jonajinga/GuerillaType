@@ -87,10 +87,10 @@ export default [
   { title: "Personal bests by mode", url: "/stats/#mode-bests", section: "You" },
   { title: "Settings", url: "/settings/", section: "You" },
   /* The test modifiers (engine/modifiers.js), under their own name and
-     the names of the best known. */
+     the other names people use for them. */
   { title: "Test modifiers", url: "/settings/#modifiers", section: "You", keywords: "modifiers backward random capitals punctuation numbers made-up words letter held back mixed languages polyglot fade hidden one word mirrored upside down read ahead memory layout cycling layoutfluid" },
   { title: "About this site", url: "/guide/who-it-is-for/", section: "More", keywords: "about why this exists free open public domain" },
-  { title: "How GuerillaType compares", url: "/compare/", section: "More", keywords: "compare comparison other typing sites alternative versus beside row by row" },
+  { title: "How GuerillaType compares", url: "/compare/", section: "More", keywords: "compare comparison alternative alternatives versus beside row by row" },
   { title: "Privacy", url: "/privacy/", section: "More" },
   /* Off the footer since release 76 (N.3), so their old description
      words live here now. */
