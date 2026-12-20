@@ -20,7 +20,7 @@
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { verifyRun, timingFlags, VERIFY_LIMITS } from "../src/assets/js/engine/verify.js";
-import { BOARDS, BOARD_IDS, RANKED_PREFS, rankedText, rankedWords, dailySeed, weeklySeed, periodFor, periodsFor, isSeed, boardSpec, isQuoteBoard, useRankedWords, useRankedQuotes, useRankedPassages } from "../src/assets/js/engine/ranked.js";
+import { BOARDS, BOARD_IDS, RANKED_PREFS, rankedText, rankedWords, dailySeed, weeklySeed, periodFor, periodsFor, isSeed, boardSpec, isQuoteBoard, boardPlainLetters, useRankedWords, useRankedQuotes, useRankedPassages } from "../src/assets/js/engine/ranked.js";
 import ALL_RANKED from "../src/assets/js/engine/ranked-words/all.js";
 import CODE_WORDS from "../src/assets/js/engine/ranked-words/code-all.js";
 import RANKED_PASSAGES from "../src/assets/js/engine/ranked-passages.js";
@@ -126,6 +126,9 @@ function drive(board, textSeed, errRate) {
   const eng = new TypingEngine({
     host: fakeEl(), inputEl: null, textEl: fakeEl(), capture: false,
     mode: spec.mode === "time" ? "time" : "words", durationSec: spec.duration || 30,
+    /* The board's rule for accented letters, as pages/ranked-run.js
+       hands it to the page's engine. */
+    plainLetters: boardPlainLetters(board),
     now: () => clock, freedom: true, ...RANKED_PREFS, stopOnError: "off",
     onFinish: (r) => { result = r; },
   });
@@ -213,6 +216,103 @@ console.log("\n## A board for every quote");
     }
   }
   chk(runs === 60 && bad === 0, `${runs} honest runs of quote boards verify, with the engine's numbers`, first ? JSON.stringify(first) : "");
+}
+
+/* Release 573 (plans/rating-and-competition.md, P1): the plain key.
+   On the page one key types a curly quote (' and "), a dash (-) and, in
+   a library text, an accented letter (e types é; plain-keys.js). A
+   ranked run's board says which rule holds (ranked.js
+   boardPlainLetters): a quote, the weekly passage and the year's text
+   are library texts; a word board, in any language, is not, since there
+   the accent is the thing practised. Before this release verifyRun was
+   never told, and read "cafe" for "café" as a slip (89% where the page
+   could say 100%). Here the real engine, set up as the page sets it up
+   for that board, types such a text with the plain keys, and verifyRun
+   must give the page's speed and accuracy to the hundredth. */
+console.log("\n## Plain keys on a library board, replayed as the page scored them");
+{
+  const { keyFor, baseLetter } = await import("../src/assets/js/engine/plain-keys.js");
+  const { analyseRun } = await import("../src/assets/js/engine/metrics.js");
+  const { RACE_ENGINE } = await import("../src/assets/js/lb/boards.js").catch(() => ({ RACE_ENGINE: null }));
+  const r2 = (x) => Math.round(x * 100) / 100;
+  /* A made-up quote board for this check alone, beside the frozen ones. */
+  const ID = "q-check-verify-plain-keys";
+  const TEXT = "\u201CThe caf\u00E9\u2019s fa\u00E7ade \u2014 na\u00EFve, said Zo\u00EB \u2014 is d\u00E9j\u00E0 vu,\u201D wrote Ren\u00E9e; \u2018r\u00F4le\u2019 and \u00C9mile\u2013Ch\u00E2teau, S\u00F8ren.";
+  useRankedQuotes({ ...RANKED_QUOTES, short: [...RANKED_QUOTES.short, { id: ID, text: TEXT }] });
+  chk(isQuoteBoard(ID) && rankedText(ID, 0) === TEXT, "a quote board can hold accents, curly quotes and dashes");
+  chk(["quote-short", "quote-medium", "quote-long", "weekly", "year", ID].every(boardPlainLetters)
+    && ["time-15", "time-60", "words-25", "daily", "daily-pl", "time-60-pl", "time-60-pn", "code-js", "hour", "nope"].every((b) => !boardPlainLetters(b)),
+    "quote, passage and year boards are library boards; word, time, code and language boards are not");
+
+  /* Types `target` key by key with `keyOf`, through the page's engine as
+     it is set up for `board`: slips at the given places, each put right
+     with Backspace. `race` adds fix to finish (a race or a duel). */
+  const typeIt = (board, target, keyOf, { slipsAt = [], race = false } = {}) => {
+    let clock = 500000, result = null, g = 0;
+    const eng = new TypingEngine({
+      host: fakeEl(), inputEl: null, textEl: fakeEl(), capture: false,
+      mode: "words", durationSec: 30, plainLetters: boardPlainLetters(board),
+      now: () => clock, freedom: true, ...RANKED_PREFS, stopOnError: "off",
+      ...(race ? { fixToFinish: true, quickEnd: false } : {}),
+      onFinish: (r) => { result = r; },
+    });
+    eng.renderer = { setText() {}, appendText() {}, moveCaretTo() {}, setCorrect() {}, setIncorrect() {}, setUntyped() {} };
+    eng.start(target);
+    const gap = () => { g = (g * 7 + 13) % 23; return 70 + g * 11; };
+    const arr = Array.from(target);
+    for (let i = 0; i < arr.length && !eng.finished; i++) {
+      if (slipsAt.includes(i)) { clock += gap(); eng.onChar("q", clock); clock += gap(); eng.onBackspace(false); }
+      clock += gap();
+      eng.onChar(keyOf(arr[i]), clock);
+    }
+    return result;
+  };
+  const replay = (board, target, r, race = false) => verifyRun({
+    target, board, fix: race,
+    log: decodeLog(fromBase64Url(toBase64Url(encodeLog(r.keylog, { quantum: 1 })))).entries,
+  });
+  const plain = (ch) => keyFor(ch, true);
+  const typedPlain = Array.from(TEXT).filter((ch) => plain(ch) !== ch).length;
+  chk(typedPlain >= 15 && /[\u2018\u2019\u201C\u201D]/.test(TEXT) && /[\u2013\u2014]/.test(TEXT), `the text asks for ${typedPlain} characters that a plain key types: accents, curly quotes, an em and an en dash`);
+
+  const cases = [
+    ["a clean run, every one typed with its plain key", { keyOf: plain }],
+    ["the same with three slips put right", { keyOf: plain, slipsAt: [3, 40, 90] }],
+    ["each character typed with its own key", { keyOf: (ch) => ch }],
+    ["a race or a duel (fix to finish), plain keys and two slips", { keyOf: plain, slipsAt: [10, 70], race: true }],
+  ];
+  for (const [name, o] of cases) {
+    const r = typeIt(ID, TEXT, o.keyOf, o);
+    const v = r ? replay(ID, TEXT, r, !!o.race) : null;
+    const same = r && v && r2(v.wpm) === r2(r.wpm) && r2(v.raw) === r2(r.raw) && r2(v.acc) === r2(r.accuracy) && v.chars === r.chars && v.ms === r.ms;
+    const clean = !o.slipsAt;
+    chk(!!same && v.flags.length === 0 && (!clean || (r.accuracy === 100 && v.acc === 100)),
+      `${name}: the replay gives the page's speed and accuracy to the hundredth${clean ? ", 100%" : ""}`,
+      r && v ? `page ${r2(r.wpm)} wpm ${r2(r.accuracy)}%, replay ${r2(v.wpm)} wpm ${r2(v.acc)}% ${JSON.stringify(v.flags)}` : "no result");
+  }
+  /* What the replay read before this release: the same clean log with no
+     rule for accented letters. */
+  {
+    const r = typeIt(ID, TEXT, plain);
+    const old = analyseRun(r.keylog, TEXT, { prefs: RANKED_PREFS });
+    chk(old.accuracy < 95 && r.accuracy === 100, "without the board's rule the same clean run would replay under the 95% floor, as it did before", `${r2(old.accuracy)}%`);
+  }
+  if (RACE_ENGINE) chk(RACE_ENGINE.fixToFinish === true && RACE_ENGINE.quickEnd === false, "a race's settings are the ones driven above");
+
+  /* A word board stays strict: on a Polish daily text an accented letter
+     typed plain is a slip on the page and in the replay alike. */
+  {
+    let s = 1, target = "";
+    for (; s < 500; s++) { target = rankedText("daily-pl", s); if (Array.from(target).some((ch) => baseLetter(ch) !== ch)) break; }
+    const missed = Array.from(target).filter((ch) => baseLetter(ch) !== ch).length;
+    const r = typeIt("daily-pl", target, baseLetter);
+    const v = replay("daily-pl", target, r);
+    chk(missed > 0 && r.accuracy < 100 && r2(v.acc) === r2(r.accuracy) && r2(v.wpm) === r2(r.wpm),
+      "a Polish daily run typed without its accents is marked down the same on the page and in the replay",
+      `${missed} letters; page ${r2(r.accuracy)}%, replay ${r2(v.acc)}%`);
+  }
+  useRankedQuotes(RANKED_QUOTES);
+  chk(!isQuoteBoard(ID), "the made-up board is gone again");
 }
 
 console.log("\n## What verifyRun refuses");

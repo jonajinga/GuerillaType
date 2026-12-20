@@ -29,7 +29,7 @@
    Signed out, or in a build without accounts, nothing is asked: the
    panel says what a duel or a race needs. */
 
-import { rankedText, boardSpec, isQuoteBoard } from "../engine/ranked.js";
+import { rankedText, boardSpec, boardPlainLetters, isQuoteBoard } from "../engine/ranked.js";
 import { openShare, reportLink } from "../social/duel-share.js";
 import { verifyRun } from "../engine/verify.js";
 import { encodeLog, toBase64Url, decodeLog, fromBase64Url } from "../share/codec.js";
@@ -570,14 +570,14 @@ function openNext(d, box, loadApi, fin) {
    input. A duel made before logs were kept, or a log that does not play
    to the end, keeps the maker's speed instead. The maker types first,
    with no cursor but their own. */
-async function raceGhost(g, fallbackWpm, text) {
+async function raceGhost(g, fallbackWpm, text, board) {
   const wpm = Number((g && g.wpm) || fallbackWpm) || 0;
   if (!(wpm > 0)) return null;
   if (g && typeof g.log === "string") {
     try {
       const [{ reachTimes }, { placeAt }] = await Promise.all([import("../share/replay.js"), import("../engine/crowd.js")]);
       const entries = decodeLog(fromBase64Url(g.log)).entries;
-      const reach = reachTimes({ entries, text, prefs: {}, model: { mode: "words", lang: "en-1k" } });
+      const reach = reachTimes({ entries, text, prefs: {}, model: { mode: "words", lang: "en-1k", plainLetters: boardPlainLetters(board) } });
       if (Number.isFinite(reach[reach.length - 1])) return { wpm, from: "log", charsAt: (ms) => placeAt(reach, ms) };
     } catch { /* the maker's speed will do */ }
   }
@@ -587,7 +587,7 @@ async function openGhost(m, d, text) {
   if (!d || d.mine || !m.getOpenDuelGhost) return null;
   let g = null;
   try { g = await m.getOpenDuelGhost(d.code); } catch { g = null; }
-  return raceGhost(g, d.maker && d.maker.wpm, text);
+  return raceGhost(g, d.maker && d.maker.wpm, text, d.board);
 }
 
 /* ---- the duel of the day (release 418; plans/duels-and-live-races.md, D7) ----
@@ -626,7 +626,7 @@ const DAILY = {
   ghostOf: async (m, d, text) => {
     let g = null;
     try { g = await m.getDailyDuelGhost(); } catch { g = null; }
-    return raceGhost(g, d.opponent && d.opponent.wpm, text);
+    return raceGhost(g, d.opponent && d.opponent.wpm, text, d.board);
   },
   above: (d) => {
     if (!d || !d.opponent) return null;
@@ -894,7 +894,9 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     /* The second cursor for this run, or null: { wpm, from, charsAt }
        (practice-boot.js draws it with the pace cursor). */
     ghost: () => ghost,
-    applyState, engineConfig: () => RACE_ENGINE, nextText, started, decorateResults,
+    /* With the board's rule for accented letters, as the server's replay
+       reads it (ranked.js boardPlainLetters). */
+    applyState, engineConfig: () => ({ ...RACE_ENGINE, plainLetters: boardPlainLetters(item && item.board) }), nextText, started, decorateResults,
   };
 }
 

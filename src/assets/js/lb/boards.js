@@ -17,7 +17,7 @@
    run that the server would refuse is never sent, so a ticket is never
    spent on it, and a ranked run's card says why. */
 
-import { BOARDS, boardSpec, boardFor, RANKED_PREFS, utcDay, RANKED_LANGS, CODE_LISTS, CODE_LIST_NAMES, windowOf, periodOf, periodStart, boardTest, boardLang, rankedText } from "../engine/ranked.js";
+import { BOARDS, boardSpec, boardPlainLetters, boardFor, RANKED_PREFS, utcDay, RANKED_LANGS, CODE_LISTS, CODE_LIST_NAMES, windowOf, periodOf, periodStart, boardTest, boardLang, rankedText } from "../engine/ranked.js";
 import { RANKED_LANG_NAMES } from "../engine/ranked-words/langs.js";
 import { verifyRun } from "../engine/verify.js";
 import {
@@ -425,7 +425,11 @@ export async function watchUrl(proof, origin = "") {
   q.set("acc", String(clampInt(shownAccuracy(p.acc, false), 0, 100)));
   if (p.consistency != null && Number.isFinite(Number(p.consistency))) q.set("con", String(clampInt(p.consistency, 0, 100)));
   q.set("dur", String(clampInt((Number(p.ms) || 0) / 1000, 0, 3600)));
-  q.set("mode", spec.mode);
+  /* A library board's run plays as the library text it is, where a
+     plain letter types an accented one, as it did on the page and in the
+     server's replay (ranked.js boardPlainLetters): a quote board's as a
+     quote, the weekly passage and the year's text as a book. */
+  q.set("mode", boardPlainLetters(p.board) ? (spec.list === "passage" || spec.yearly ? "book" : "quote") : spec.mode);
   q.set("lang", spec.lang ? `${spec.lang}-1k` : "en-1k");
   const day = localDay(p.at);
   if (day) q.set("d", day);

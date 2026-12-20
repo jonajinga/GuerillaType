@@ -76,7 +76,7 @@
    race. The maker has Open to watch in the lobby. A racer sees the count in
    the lobby and at the finish, never in the race. */
 
-import { rankedText, boardSpec } from "../engine/ranked.js";
+import { rankedText, boardSpec, boardPlainLetters } from "../engine/ranked.js";
 import { RACE_ENGINE } from "../lb/boards.js";
 import { verifyRun } from "../engine/verify.js";
 import { encodeLog, toBase64Url } from "../share/codec.js";
@@ -2057,7 +2057,9 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       if (group()) return `Live race: ${S.words} words, with ${Math.max(0, others().length)} others.`;
       return them() ? `Live duel: ${S.words} words, with ${them().handle}.` : `Live duel: ${S.words} words.`;
     },
-    ghost, applyState, engineConfig: () => RACE_ENGINE, nextText, started, decorateResults,
+    /* With the board's rule for accented letters, as the server's replay
+       reads it (ranked.js boardPlainLetters). */
+    ghost, applyState, engineConfig: () => ({ ...RACE_ENGINE, plainLetters: boardPlainLetters(S.board) }), nextText, started, decorateResults,
   };
 }
 

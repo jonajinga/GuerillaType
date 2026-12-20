@@ -50,7 +50,7 @@
      (account.js, promise 1), and the page says ranked runs need an
      account and offers Sign in and the ordinary test. */
 
-import { boardSpec, windowOf, periodOf, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, yearText, yearParagraphs, dailySeed } from "../engine/ranked.js";
+import { boardSpec, boardPlainLetters, windowOf, periodOf, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, yearText, yearParagraphs, dailySeed } from "../engine/ranked.js";
 import { boardName, boardPhrase, dailyLanguage, preflight, reasonText, errorText, periodPhrase, ordinal, RANKED_ENGINE, todayUtc, PENDING_TEXT } from "../lb/boards.js";
 import { icon } from "../util/icons.js";
 import { speedUnit, speedText, inUnit } from "../util/speed-unit.js";
@@ -316,7 +316,9 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     document.body.classList.add("is-ranked");
   }
 
-  const engineConfig = () => RANKED_ENGINE;
+  /* The ranked settings, and the board's rule for accented letters
+     (ranked.js boardPlainLetters), which the replay on the server reads. */
+  const engineConfig = () => ({ ...RANKED_ENGINE, plainLetters: boardPlainLetters(board) });
 
   /* The results card of a ranked run (plans/boards.md, L10; "Runs post
      themselves", 23 November 2026): a line over the figures says what
