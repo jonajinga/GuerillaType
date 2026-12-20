@@ -621,3 +621,22 @@ The account is on the free plan: Pages allows 20,000 files per deploy (site is a
 Owner answers, December 19: "do what is best" for both open questions. Number pad keeps figures to the right, as a ledger sets them (no change). The word lists sheet: each list's line moves to its own sheet, as release 571 (copy session, session_019d7yQwVrwr2jusDYPYtRqF).
 
 Disk: the main tree's .cache/html-min had grown to 21 GB and filled the disk; it was deleted with other old build output and is made again as needed.
+
+## Shipped December 20, 2026
+
+- 571 (146d6c193): each word list's line on its own sheet. Coach check fix 79c41685.
+- 572 (8e1b66e27): the public-domain year in one place, src/assets/js/engine/public-domain.js, PD_LAST_YEAR = 1930; check-pd-year refuses a year ahead of the date. Contact form now says "before 1931". Your word lists' opening reworded so Ask the guide finds it (main had the miss too). A send_later reminder fires 2027-01-01T08:00Z (trig_01LB7n8uqtHxLDH7niXqY69W) to move the year to 1931.
+- 573 (48b03e577): ranked.js boardPlainLetters; verifyRun takes the accent rule from the board, never the caller; quote board replays play as the quote. Site and Worker deployed 09:32 UTC.
+
+## Rating and competition plan (owner decisions, December 20)
+
+- Plans on task/rating-plan (d7c09f06 and later): plans/rating-and-competition.md and plans/race-and-replay-polish.md. Board https://claude.ai/artifact/XLKcthoDx7YwysHhgjUUsC (v6).
+- Rating counts the best 250 runs: place n weighs 0.97^(n-1), never less than 0.01; at most 75 a kind, 15 from 15-second tests. 250 runs at 67 make 2,277.
+- The twelve earlier decisions approved as recommended (leagues Lowland to Summit, XP retired for measured speed, "12th of 19" until 30 rated then "top 8%", and the rest).
+- Replay speed colors: letters by default, a setting for words. Flags board under Leaderboards (flags, never countries), with place by flag on the profile Performance card, and one new privacy sentence.
+- Shift and Enter goes back to a skipped text; idle racers move to watching after 20 seconds.
+- Next: P1, the rating everywhere. Then Verified and Report, the standing systems, matchmaking, dialogue, songs, long facts, the 1931 works.
+
+## Sessions
+
+- All child sessions archived on December 20 at the owner's word, and the Quarters session too (its two set-aside 3D branches kept on claude/compassionate-gauss-49c9wr, 9295e66d9). No more push notices to Quarters.
