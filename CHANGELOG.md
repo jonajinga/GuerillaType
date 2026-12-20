@@ -28,7 +28,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - The owner's decision of December 20, 2026: everything the project made is CC0, now named in full (the code, the site's words, the name, the mascot and every picture drawn for the site), on the license page, in THIRD-PARTY-NOTICES.md and the README.
 - The repository opens to contributors: a new README, CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md with GitHub's private reporting, issue forms for bugs and ideas, and a pull request form. Only the maintainer merges, since main goes live.
-- PARITY.md is gone, and IDEAS.md and TODO.md no longer point to other sites: what contributors read speaks only to GuerillaType's own features (owner, December 20, 2026).
+- The old feature-comparison file is gone, and IDEAS.md and TODO.md speak only of GuerillaType's own features (owner, December 20, 2026).
 
 ## Release 580: The rating learns how hard each text is (2026-12-20)
 
