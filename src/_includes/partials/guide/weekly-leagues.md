@@ -4,7 +4,7 @@
 
 ### The five leagues
 
-There are five leagues, named for the rating's tiers: Bronze, Silver, Gold, Platinum and Diamond. Everyone starts in Bronze.
+There are five leagues: Bronze, Silver, Gold, Platinum and Diamond. Everyone starts in Bronze.
 
 ### How you are placed
 

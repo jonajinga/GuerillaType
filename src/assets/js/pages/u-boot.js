@@ -387,8 +387,6 @@ function setQuartersView(fig, v) {
   $("u-quarters-art").setAttribute("aria-hidden", v === "inside" ? "false" : "true");
 }
 
-/* The season's rating and tier (release 37): present only when the owner
-   turned on Show my rating. The account service counts it. */
 /* Service points (release 323; engine/service.js): this week's and all
    time's, as the account service counted them, with Show my service
    points on. A service from before sends none, and the part stays
@@ -402,14 +400,17 @@ function paintService(v, sh) {
   sec.hidden = false;
 }
 
+/* The season's rating and place (release 37, rebuilt in release 578):
+   present only when the owner turned on Show my rating. The account
+   service counts both; "2,180, top 8%", or "2,180, 12th of 19" while
+   fewer than 30 people have a rating. */
 function paintRating(r) {
   const sec = $("u-rating-part");
-  const pts = r && typeof r === "object" ? num(r.points, 0.1, 1000) : null;
-  const tier = r && r.tier && typeof r.tier.name === "string" ? r.tier.name.slice(0, 20) : "";
-  sec.hidden = pts == null || !tier;
+  const pts = r && typeof r === "object" ? num(r.points, 1, 1e7) : null;
+  sec.hidden = pts == null;
   if (sec.hidden) return;
-  $("u-rating-tier").textContent = tier;
-  $("u-rating-points").textContent = `${String(pts).replace(/\.0$/, "")} points`;
+  const place = typeof r.placeText === "string" ? r.placeText.slice(0, 40) : "";
+  $("u-rating-points").textContent = `${Math.round(pts).toLocaleString("en-US")}${place ? `, ${place}` : ""}`;
 }
 
 /* Season honors (release 270): present only while the owner has Show

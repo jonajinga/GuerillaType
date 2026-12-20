@@ -76,6 +76,9 @@ export function useRankedWords(lang, list) {
   if (typeof lang === "string" && Array.isArray(list) && list.length) WORDS[lang] = list;
 }
 export const hasRankedWords = (lang) => !!WORDS[lang || "en"];
+/* A language's frozen words as registered, or null (the rating measures
+   a text against them, engine/rating.js referenceMeasure). */
+export const rankedWordList = (lang) => WORDS[lang || "en"] || null;
 
 /* Bump together with new board ids if the list or the text recipe ever
    changes; old entries keep replaying against the old recipe. */

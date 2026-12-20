@@ -7,7 +7,7 @@
    each page's own layout is here. */
 
 /* Hidden means hidden: a list that is a flex box would show anyway. */
-.you-page [hidden],.u-profile [hidden]{display:none !important}
+.you-page [hidden],.u-profile [hidden],.rating [hidden]{display:none !important}
 /* A row that is the list's own <li>, where the row holds controls. */
 .glist__rows > li.glist__row{padding:6px var(--space-3) 6px var(--space-4)}
 /* ---- the You pages: one centered column, as a section page is ---- */

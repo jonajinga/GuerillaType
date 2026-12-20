@@ -2,68 +2,166 @@ import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
 import { boardHeaders, cacheHeaders, limitClient, limitUser, readJsonObject } from "../social/common.js";
 import {
-  RATING_TEXTS, TIERS, isRatedBoard, isSeason, nextTier, ratingOf, runPoints, seasonOf, textKey, tierOf,
+  BEST_RUNS, D_MAX, D_MIN, isFreshBoard, isSeason, isShortBoard, kindOf, placeText, priorOf, ratingOf,
+  runPoints, seasonOf, textKey,
 } from "../../../../src/assets/js/engine/rating.js";
+import { boardLang, boardSpec, periodEnd, periodStart, rankedText } from "../../../../src/assets/js/engine/ranked.js";
 import { ensureDefaults, notOptedOut, optedOut, setOptOut } from "../social/defaults.js";
 import type { Env } from "../env.js";
 
-/* The rating, seasons and tiers (release 37; plans/boards.md, Q6 to Q10).
+/* The rating (release 37, rebuilt in release 578; plans/rating-and-competition.md, P1).
 
    The rating is worked out only from runs this Worker replayed and
-   accepted on a rated board (quotes and passages): POST /lb/submit calls
-   recordRated after its own verdict, with its own numbers. The rules are
-   in engine/rating.js, shared with the browser.
+   accepted on a rated board: POST /lb/submit calls recordRated after its
+   own verdict, with its own numbers, and the desk's Clear does the same
+   for a run that waited for review. The rules are in engine/rating.js,
+   shared with the browser.
 
-   Nobody but the person sees their rating or tier until they turn on the
-   switch on Your public page (PUT /rating/public). The season's board
-   lists only people who turned it on. */
+   Each rated run is kept in rating_runs, one row per season, person and
+   text (its best run), with its points: net speed x the text's
+   difficulty x the length factor. The person's rating, the sum of their
+   best 250 runs weighted by place, is kept in ratings so the season's
+   list is one indexed read.
+
+   Show my rating starts on (social/defaults.ts); turned off, the Rating
+   page's list and the public profile leave the person out. */
 
 const BOARD_SIZE = 100;
 /* The first season. Nothing before it can exist. */
 const FIRST_SEASON = "2026-Q4";
+/* The best runs the Rating page lists for the person. */
+const BEST_SHOWN = 10;
 
-type Tier = { id: string; name: string; points: number } | null | undefined;
-const tierView = (t: Tier) => (t ? { id: t.id, name: t.name, points: t.points } : null);
+const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
+
+/* One accepted run, as recordRated takes it. chars is what stood at the
+   end (the replay's correctChars); cursor how far into the text the run
+   reached, for a fresh board's prior. */
+export interface RatedRun {
+  board: string; layout: string; text: string; wpm: number; acc: number;
+  chars: number; cursor: number; nonce: string; startMs: number;
+}
+
+/* The difficulty a run is worked out with, and its own prior: a fixed
+   text's kept difficulty (its prior until results teach it), or for a
+   fresh board, the run's own prior times the board's factor. A text seen
+   for the first time is written with its prior. */
+async function difficultyOf(env: Env, board: string, text: string, key: string, cursor: number, nowMs: number) {
+  const lang = boardLang(board);
+  if (isFreshBoard(board)) {
+    const reached = Array.from(text).slice(0, Math.max(1, cursor)).join("");
+    const prior = priorOf(reached, lang);
+    const row = await env.DB.prepare(`SELECT d FROM text_difficulty WHERE key = ?`).bind(`b:${board}`).first<{ d: number }>();
+    const k = row && row.d > 0 ? row.d : 1;
+    return { prior, d: clamp(prior * k, D_MIN, D_MAX) };
+  }
+  const row = await env.DB.prepare(`SELECT prior, d FROM text_difficulty WHERE key = ?`).bind(key).first<{ prior: number; d: number }>();
+  if (row) return { prior: row.prior, d: row.d };
+  const prior = priorOf(text, lang);
+  await env.DB.prepare(
+    `INSERT INTO text_difficulty (key, prior, n, observed, d, updated) VALUES (?, ?, 0, NULL, ?, ?) ON CONFLICT (key) DO NOTHING`,
+  ).bind(key, prior, clamp(prior, D_MIN, D_MAX), new Date(nowMs).toISOString()).run();
+  return { prior, d: clamp(prior, D_MIN, D_MAX) };
+}
+
+/* The key a run's text is kept under: the words of a fixed text, or the
+   ticket's nonce for a fresh board, where every run is its own text. */
+const runKey = (board: string, text: string, nonce: string) => (isFreshBoard(board) ? `r${nonce}` : textKey(text));
+
+/* The runs of a fresh board one person keeps in a season: as many as
+   can count, since a run of the same board never outranks a better one
+   (the board's factor multiplies them all alike). */
+const keptOfBoard = (board: string) => (isShortBoard(board) ? 15 : 75);
+
+/* Writes one run, keeping only the best run of each text. Returns
+   whether the row moved, and the run's points. */
+async function putRun(env: Env, userId: string, r: RatedRun, nowMs: number, at: string) {
+  const kind = kindOf(r.board);
+  if (!kind) return null;
+  const season = seasonOf(r.startMs) as string;
+  const key = runKey(r.board, r.text, r.nonce);
+  const { prior, d } = await difficultyOf(env, r.board, r.text, key, r.cursor, nowMs);
+  const points = runPoints({ wpm: r.wpm, d, chars: r.chars });
+  const w = await env.DB.prepare(
+    `INSERT INTO rating_runs (season, user_id, text_key, kind, board, layout, wpm, acc, chars, prior, d, points, at)
+     SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM users WHERE id = ?)
+     ON CONFLICT (season, user_id, text_key) DO UPDATE SET
+       kind = excluded.kind, board = excluded.board, layout = excluded.layout, wpm = excluded.wpm, acc = excluded.acc,
+       chars = excluded.chars, prior = excluded.prior, d = excluded.d, points = excluded.points, at = excluded.at
+     WHERE excluded.points > rating_runs.points`,
+  ).bind(season, userId, key, kind, r.board, r.layout || "", r.wpm, r.acc || 0, Math.max(0, Math.round(r.chars)),
+    prior, d, points, at, userId).run();
+  const improved = (w.meta.changes ?? 0) > 0;
+  if (improved && isFreshBoard(r.board)) {
+    await env.DB.prepare(
+      `DELETE FROM rating_runs WHERE season = ?1 AND user_id = ?2 AND board = ?3 AND text_key NOT IN
+         (SELECT text_key FROM rating_runs WHERE season = ?1 AND user_id = ?2 AND board = ?3 ORDER BY points DESC, at LIMIT ?4)`,
+    ).bind(season, userId, r.board, keptOfBoard(r.board)).run();
+  }
+  return { season, points, d, improved };
+}
+
+/* Works a person's rating out again from their runs and keeps it. The
+   time is the moment the rating last changed, which breaks a tie. */
+async function storeRating(env: Env, userId: string, season: string, at: string) {
+  const s = await seasonRating(env, userId, season);
+  if (!s.counted) {
+    await env.DB.prepare(`DELETE FROM ratings WHERE season = ? AND user_id = ?`).bind(season, userId).run();
+    return s;
+  }
+  await env.DB.prepare(
+    `INSERT INTO ratings (season, user_id, points, texts, at)
+     SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM users WHERE id = ?)
+     ON CONFLICT (season, user_id) DO UPDATE SET
+       points = excluded.points, texts = excluded.texts,
+       at = CASE WHEN ratings.points = excluded.points THEN ratings.at ELSE excluded.at END`,
+  ).bind(season, userId, s.rating, s.counted, at, userId).run();
+  return s;
+}
 
 /* Records one accepted run toward the season's rating. Returns the
    season's rating after it, or null when the board is not rated. A row
    is only written while the account exists. */
-export async function recordRated(
-  env: Env, userId: string, board: string, text: string, wpm: number, startMs: number, nowMs: number,
-): Promise<{ season: string; points: number; texts: number; tier: Tier; improved: boolean; runPoints: number } | null> {
-  if (!isRatedBoard(board)) return null;
-  const season = seasonOf(startMs) as string;
-  const pts = runPoints({ wpm });
+export async function recordRated(env: Env, userId: string, r: RatedRun, nowMs: number) {
+  if (!kindOf(r.board)) return null;
   const at = new Date(nowMs).toISOString();
-  const key = textKey(text);
-  const w = await env.DB.prepare(
-    `INSERT INTO rating_texts (season, user_id, text_key, board, points, at)
-     SELECT ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM users WHERE id = ?)
-     ON CONFLICT (season, user_id, text_key) DO UPDATE SET
-       board = excluded.board, points = excluded.points, at = excluded.at
-     WHERE excluded.points > rating_texts.points`,
-  ).bind(season, userId, key, board, pts, at, userId).run();
-  const improved = (w.meta.changes ?? 0) > 0;
-  const { points, texts } = await seasonRating(env, userId, season);
-  if (improved && texts) {
-    await env.DB.prepare(
-      `INSERT INTO ratings (season, user_id, points, texts, at)
-       SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM users WHERE id = ?)
-       ON CONFLICT (season, user_id) DO UPDATE SET points = excluded.points, texts = excluded.texts, at = excluded.at`,
-    ).bind(season, userId, points, texts, at, userId).run();
-  }
-  return { season, points, texts, tier: tierView(tierOf(points, texts)), improved, runPoints: pts };
+  const put = await putRun(env, userId, r, nowMs, at);
+  if (!put) return null;
+  const s = put.improved ? await storeRating(env, userId, put.season, at) : await seasonRating(env, userId, put.season);
+  const p = await placeOf(env, userId, put.season);
+  return {
+    season: put.season, points: s.rating, runs: s.counted, runPoints: put.points, d: Math.round(put.d * 100) / 100,
+    improved: put.improved, place: p.place, of: p.of, placeText: placeText(p.place, p.of),
+  };
 }
 
-/* A season's rating from the person's rows, worked out again each time. */
+/* A season's rating from the person's runs, worked out again each time. */
 async function seasonRating(env: Env, userId: string, season: string) {
-  const rows = await env.DB.prepare(
-    `SELECT points FROM rating_texts WHERE season = ? AND user_id = ? ORDER BY points DESC LIMIT ?`,
-  ).bind(season, userId, RATING_TEXTS).all<{ points: number }>();
-  const pts = (rows.results ?? []).map((r) => r.points);
-  const all = await env.DB.prepare(`SELECT COUNT(*) AS n FROM rating_texts WHERE season = ? AND user_id = ?`)
-    .bind(season, userId).first<{ n: number }>();
-  return { points: ratingOf(pts), texts: all?.n ?? 0, best: pts };
+  const { results } = await env.DB.prepare(
+    `SELECT kind, board, points, wpm, at FROM rating_runs WHERE season = ? AND user_id = ? ORDER BY points DESC`,
+  ).bind(season, userId).all<{ kind: string; board: string; points: number; wpm: number; at: string }>();
+  const runs = (results ?? []).map((x) => ({ ...x, short: isShortBoard(x.board) }));
+  const out = ratingOf(runs);
+  return { ...out, best: runs.slice(0, BEST_SHOWN).map((x) => ({ board: x.board, kind: x.kind, points: x.points, wpm: x.wpm, at: x.at })) };
+}
+
+/* A person's place in a season among everyone with a rating then, shown
+   or not (a count names nobody): a closed season's as it was kept, this
+   season's counted now. Higher first; the earlier rating first on a tie. */
+async function placeOf(env: Env, userId: string, season: string): Promise<{ place: number | null; of: number }> {
+  const row = await env.DB.prepare(
+    `SELECT r.place, r.place_of,
+       (SELECT COUNT(*) FROM ratings o WHERE o.season = r.season AND o.points > 0) AS n,
+       1 + (SELECT COUNT(*) FROM ratings o WHERE o.season = r.season AND o.points > 0
+              AND (o.points > r.points OR (o.points = r.points AND o.at < r.at))) AS live
+       FROM ratings r WHERE r.season = ? AND r.user_id = ? AND r.points > 0`,
+  ).bind(season, userId).first<{ place: number | null; place_of: number | null; n: number; live: number }>();
+  if (!row) {
+    const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM ratings WHERE season = ? AND points > 0`).bind(season).first<{ n: number }>();
+    return { place: null, of: n?.n ?? 0 };
+  }
+  if (row.place && row.place_of) return { place: row.place, of: row.place_of };
+  return { place: row.live, of: row.n };
 }
 
 /* The season a request names: this season when none is named, else a
@@ -80,23 +178,22 @@ function seasonParam(url: URL, nowMs: number): string {
 
 /* Show my rating starts on (the owner, 23 November 2026;
    social/defaults.ts): a rating is shown unless its person turned the
-   switch off. rating_public, where a row meant on, is no longer read. */
+   switch off. */
 async function isPublic(env: Env, userId: string): Promise<boolean> {
   return !(await optedOut(env, userId, "rating"));
 }
 
-/* GET /rating/me?season= -> { season, current, points, texts, full, tier, next, public, tiers, best } */
+/* GET /rating/me?season= -> { season, current, points, runs, full, place, of, placeText, kinds, best, public } */
 export async function mine(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);
   const nowMs = Date.now();
   const season = seasonParam(new URL(request.url), nowMs);
-  const { points, texts, best } = await seasonRating(env, user.id, season);
-  const tier = tierOf(points, texts);
-  const next = nextTier(tier);
+  const s = await seasonRating(env, user.id, season);
+  const p = await placeOf(env, user.id, season);
   return json({
-    season, current: season === seasonOf(nowMs), points, texts, full: RATING_TEXTS,
-    tier: tierView(tier), next: tierView(next), public: await isPublic(env, user.id),
-    tiers: TIERS.map((t) => tierView(t)), best,
+    season, current: season === seasonOf(nowMs), points: s.rating, runs: s.counted, full: BEST_RUNS,
+    place: p.place, of: p.of, placeText: placeText(p.place ?? 0, p.of), kinds: s.kinds, best: s.best,
+    public: await isPublic(env, user.id),
   }, request, env, { headers: cacheHeaders(true) });
 }
 
@@ -108,16 +205,14 @@ export async function setPublic(request: Request, env: Env, ctx: ExecutionContex
   const body = await readJsonObject(request, 256, "Request too large.");
   if (typeof body.on !== "boolean") throw new HttpError(400, "bad_request", "Send on: true or on: false.");
   await ensureDefaults(env);
-  await env.DB.batch([
-    setOptOut(env, user.id, "rating", !body.on),
-    env.DB.prepare(`DELETE FROM rating_public WHERE user_id = ?`).bind(user.id),
-  ]);
+  await setOptOut(env, user.id, "rating", !body.on).run();
   return json({ public: body.on }, request, env);
 }
 
-/* GET /rating?season= -> { season, current, entries: [{ rank, handle, points, texts, tier }], tiers }
-   Only people whose switch is on (it starts on) are listed, and only they are counted
-   for a place. Higher first; the earlier rating first on a tie. */
+/* GET /rating?season= -> { season, current, of, entries: [{ rank, handle, points, runs }] }
+   Only people whose switch is on (it starts on) are listed; a place is
+   counted among everyone with a rating that season, as /rating/me
+   counts it. Higher first; the earlier rating first on a tie. */
 export async function board(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const session = await authenticate(request, env, ctx);
   if (!session) await limitClient(env, request);
@@ -125,34 +220,98 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext): 
   const season = seasonParam(new URL(request.url), nowMs);
   await ensureDefaults(env);
   const rows = await env.DB.prepare(
-    `SELECT u.handle, r.points, r.texts
-       FROM ratings r JOIN users u ON u.id = r.user_id
-      WHERE r.season = ? AND ${notOptedOut("r.user_id", "rating")} ORDER BY r.points DESC, r.at LIMIT ?`,
-  ).bind(season, BOARD_SIZE).all<{ handle: string; points: number; texts: number }>();
-  const entries = (rows.results ?? []).map((r, i) => ({
-    rank: i + 1, handle: r.handle, points: r.points, texts: r.texts, tier: tierView(tierOf(r.points, r.texts)),
-  }));
-  return json({
-    season, current: season === seasonOf(nowMs), entries, tiers: TIERS.map((t) => tierView(t)),
-  }, request, env, { headers: boardHeaders(!!session) });
+    `SELECT u.handle, x.points, x.texts, x.rank FROM
+       (SELECT r.user_id, r.points, r.texts, ROW_NUMBER() OVER (ORDER BY r.points DESC, r.at) AS rank
+          FROM ratings r WHERE r.season = ? AND r.points > 0) x
+       JOIN users u ON u.id = x.user_id
+      WHERE ${notOptedOut("x.user_id", "rating")} ORDER BY x.rank LIMIT ?`,
+  ).bind(season, BOARD_SIZE).all<{ handle: string; points: number; texts: number; rank: number }>();
+  const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM ratings WHERE season = ? AND points > 0`).bind(season).first<{ n: number }>();
+  const entries = (rows.results ?? []).map((r) => ({ rank: r.rank, handle: r.handle, points: r.points, runs: r.texts }));
+  return json({ season, current: season === seasonOf(nowMs), of: n?.n ?? 0, entries }, request, env, { headers: boardHeaders(!!session) });
 }
 
-/* A person's rating and tier for their public profile: null while the
-   switch is off, and null with no rated text this season, since the
-   switch starts on for everyone and a page should not say "no rating"
-   for someone who never typed one. */
+/* A person's rating for their public profile: null while the switch is
+   off, and null with no rated run this season, since the switch starts
+   on for everyone and a page should not say "no rating" for someone who
+   never typed one. */
 export async function publicRating(env: Env, userId: string, nowMs = Date.now()) {
   if (!(await isPublic(env, userId))) return null;
   const season = seasonOf(nowMs) as string;
-  const { points, texts } = await seasonRating(env, userId, season);
-  if (!texts) return null;
-  return { season, points, texts, tier: tierView(tierOf(points, texts)) };
+  const row = await env.DB.prepare(`SELECT points, texts FROM ratings WHERE season = ? AND user_id = ? AND points > 0`)
+    .bind(season, userId).first<{ points: number; texts: number }>();
+  if (!row) return null;
+  const p = await placeOf(env, userId, season);
+  return { season, points: row.points, runs: row.texts, place: p.place, of: p.of, placeText: placeText(p.place ?? 0, p.of) };
 }
 
 /* DELETE /lb/me removes the rating with the runs it was worked from. */
 export async function deleteRatingRows(env: Env, userId: string): Promise<void> {
   await env.DB.batch([
+    env.DB.prepare(`DELETE FROM rating_runs WHERE user_id = ?`).bind(userId),
     env.DB.prepare(`DELETE FROM rating_texts WHERE user_id = ?`).bind(userId),
     env.DB.prepare(`DELETE FROM ratings WHERE user_id = ?`).bind(userId),
   ]);
+}
+
+/* ---- Filling this season from the boards ---- */
+
+interface EntryRow {
+  board: string; user_id: string; wpm: number; acc: number; ms: number; seed: number;
+  layout: string | null; at: string; proof_key: string | null;
+}
+
+/* The ticket's nonce a proof was kept under (lb/routes.ts:
+   u/<user>/lb/<board>/<nonce>.bin), so a run filled from the boards and
+   the same run recorded when it was posted are one row. */
+const nonceOf = (proofKey: string | null, board: string, at: string) => {
+  const m = proofKey ? /\/([^/]+)\.bin$/.exec(proofKey) : null;
+  return m ? m[1]! : `${board}:${at}`;
+};
+
+/* The season's runs already on the boards count toward the rating
+   (plans/rating-and-competition.md, Decisions, 1): every best that
+   stands on a rated board, typed this season, is recorded as a run would
+   be, its text rebuilt from the board and the seed. Run once per job
+   name, in the hourly sweep; a release that rates more boards names a
+   new job. The board kept only each period's best, so a run that was
+   beaten there is not found. */
+export async function fillSeasonFromBoards(env: Env, job: string, nowMs = Date.now()): Promise<number | null> {
+  const at = new Date(nowMs).toISOString();
+  const claim = await env.DB.prepare(`INSERT INTO rating_jobs (job, at) VALUES (?, ?) ON CONFLICT (job) DO NOTHING`).bind(job, at).run();
+  if ((claim.meta?.changes ?? 0) === 0) return null;
+  const season = seasonOf(nowMs) as string;
+  const from = new Date(periodStart(season)!).toISOString();
+  const to = new Date(periodEnd(season)!).toISOString();
+  const { results } = await env.DB.prepare(
+    `SELECT board, user_id, wpm, acc, ms, seed, layout, at, proof_key FROM lb_entries
+      WHERE at >= ? AND at < ? AND instr(board, '~') = 0`,
+  ).bind(from, to).all<EntryRow>();
+  const users = new Set<string>();
+  let n = 0;
+  for (const e of results ?? []) {
+    if (!kindOf(e.board)) continue;
+    const spec = boardSpec(e.board);
+    let text: string;
+    try { text = rankedText(e.board, e.seed); } catch { continue; }
+    const length = Array.from(text).length;
+    /* A board kept no count of characters. A fixed text was typed to its
+       end; a fresh board's run typed about its speed's worth. */
+    const typed = isFreshBoard(e.board) && spec && spec.mode === "time"
+      ? Math.min(length, Math.round(e.wpm * 5 * (e.ms / 60000)))
+      : length;
+    const put = await putRun(env, e.user_id, {
+      board: e.board, layout: e.layout || "", text, wpm: e.wpm, acc: e.acc, chars: typed, cursor: typed,
+      nonce: nonceOf(e.proof_key, e.board, e.at), startMs: Date.parse(e.at),
+    }, nowMs, e.at);
+    if (put) users.add(e.user_id);
+    if (put && put.improved) n++;
+  }
+  for (const u of users) await storeRating(env, u, season, at);
+  /* A rating kept by the rule before release 578 that no run fills
+     again is left out, rather than shown by the old rule. */
+  await env.DB.prepare(
+    `DELETE FROM ratings WHERE season = ? AND NOT EXISTS (SELECT 1 FROM rating_runs x WHERE x.season = ratings.season AND x.user_id = ratings.user_id)`,
+  ).bind(season).run();
+  return n;
 }

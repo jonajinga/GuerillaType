@@ -1,16 +1,17 @@
 ---
 layout: layouts/base.njk
 title: "Rating"
-description: "Your rating and tier for the season, from your quotes and passages, and the season's ratings of those who chose to show theirs."
+description: "Your rating for the season, the sum of your best 250 runs weighted by place, and the ratings of those who chose to show theirs."
 pageSlug: rating
 ---
 {#
-  The rating (release 37; plans/boards.md, Q6 to Q10): Compete's Rating
-  row opens this page. Built only with accounts (rating.11tydata.js),
+  The rating (release 37; plans/boards.md, Q6 to Q10; rebuilt in release
+  574, plans/rating-and-competition.md, P1): Compete's Rating row opens
+  this page. Built only with accounts (rating.11tydata.js),
   and painted by assets/js/pages/rating-boot.js from the account
   service (GET /rating/me, GET /rating).
 
-  Signed in, the first group is your own rating, tier and texts, seen by
+  Signed in, the first group is your own rating, place and runs, seen by
   you alone. The season's list holds only people who have Show my
   rating on, on Your public page (Q10); it starts on since 23 November
   2026. The rules are in the guide, behind
@@ -25,17 +26,16 @@ pageSlug: rating
     </div>
   </header>
   <div class="glist">
-    {#- The Apple way (family E): your rating first and large, its tier
+    {#- The Apple way (family E): your rating first and large, your place
         under it, the rest as rows. -#}
     <div class="glist__group" id="rating-mine" hidden>
       <section class="cp-hero rating-hero" aria-labelledby="rating-mine-h">
         <h2 class="cp-hero__label" id="rating-mine-h">Your rating this season</h2>
         <p class="cp-hero__big" id="rating-points"></p>
-        <p class="cp-hero__line">Tier: <span id="rating-tier"></span></p>
+        <p class="cp-hero__line" id="rating-place" hidden></p>
       </section>
-      <ul class="glist__rows" aria-label="More about your rating">
-        <li><div class="glist__row"><span class="glist__label">Texts</span><span class="glist__value" id="rating-texts"></span></div></li>
-        <li id="rating-next-row" hidden><div class="glist__row"><span class="glist__label">Next tier</span><span class="glist__value" id="rating-next"></span></div></li>
+      <ul class="glist__rows" id="rating-rows" aria-label="More about your rating">
+        <li><div class="glist__row"><span class="glist__label">Runs that count</span><span class="glist__value" id="rating-runs"></span></div></li>
         <li>
           <a class="glist__row" href="/you/page/">
             <span class="glist__label">Show my rating</span>
@@ -51,9 +51,10 @@ pageSlug: rating
       <h2 class="glist__title" id="rating-board-h">This season</h2>
       <ol class="glist__rows" id="rating-entries" aria-labelledby="rating-board-h"></ol>
       <p class="glist__footnote" id="rating-status" role="status">Loading the season.</p>
+      <p class="glist__footnote">Your best 250 runs count. Each counts a little less than the one before it, and none counts less than a hundredth.</p>
     </div>
 
-    <p class="glist__footnote" id="rating-signed-out" hidden>A rating needs an account. <a href="/you/account/">Sign in</a></p>
+    <p class="glist__footnote" id="rating-signed-out" hidden><a href="/you/account/">Sign in</a> for a rating.</p>
   </div>
 </div>
 

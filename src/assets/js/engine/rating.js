@@ -1,77 +1,266 @@
-/* The rating, seasons and tiers (release 37; plans/boards.md, Q6 to Q10).
+/* The rating (release 37, rebuilt in release 578; plans/rating-and-competition.md, P1).
 
    One file for the browser and the account service, so both work a
    rating out the same way. Only the account service's numbers count: it
-   replays every run it rates (workers/api/src/lb/routes.ts).
+   replays every run it rates (workers/api/src/lb/routes.ts) and keeps
+   them (workers/api/src/lb/rating.ts).
 
-   - Rated runs (Q6): quotes and passages only. That is the three quote
-     boards by length, a quote's own board, the weekly challenge and the
-     text of the year. Timed tests, word counts, the daily text and code
-     are not rated.
-   - A run's points are its net speed, in wpm, as the board measured it.
-   - A season is a calendar quarter ("2026-Q4"), as on the boards (L3).
-   - Your rating for a season is the average of your best run on each of
-     your ten best texts that season. A text you have not typed counts as
-     nothing, so ten different texts are needed for a full rating, and
-     one lucky run cannot carry it.
-   - Tiers (Q8, Q9) are reached by fixed points, the same every season. */
+   - A rated run's points are its net speed times the text's difficulty D
+     times a length factor L, to a tenth.
+   - D starts as a prior worked out from the text itself (priorOf): what
+     its characters cost to type, against the same measure of the
+     language's own frozen 1,000 words. A short text is pulled toward
+     1.00, since a capital and a period in 22 characters say little.
+   - L takes up to a fifth off a run shorter than 600 characters.
+   - The rating is the sum of the points of your best 250 runs, the run in
+     place n counting 0.97 to the power n - 1, never less than 0.01. A
+     text counts once, by its best run; a test whose words are drawn
+     fresh on each run makes each run its own text.
+   - At most 75 of the 250 runs come from one kind, and at most 15 from
+     15-second tests.
+   - A season is a calendar quarter ("2026-Q4"), as on the boards, and
+     every rating starts at nothing on its first day.
 
-import { boardSpec, isQuoteBoard, periodOf } from "./ranked.js";
+   Every formula here is written fresh for this site. */
 
-/* The tests whose runs are rated. A quote's own board ("q-...") is rated
-   too (isQuoteBoard). */
-export const RATED_TESTS = Object.freeze(["quote-short", "quote-medium", "quote-long", "weekly", "year"]);
+import { boardSpec, isQuoteBoard, periodOf, rankedWordList } from "./ranked.js";
+import { plainKey, baseLetter } from "./plain-keys.js";
 
-export function isRatedBoard(board) {
-  if (isQuoteBoard(board)) return true;
+/* ---- Kinds and rated boards ---- */
+
+/* The kinds a rated run can be, in the order the Rating page lists them
+   (the plan's breakdown). Only the kinds with rated boards today are
+   here; dialogue, long facts, songs, and races join as they are rated. */
+export const RATED_KINDS = Object.freeze([
+  Object.freeze({ id: "quotes", name: "Quotes and passages" }),
+  Object.freeze({ id: "tests", name: "Tests" }),
+]);
+export const kindName = (id) => (RATED_KINDS.find((k) => k.id === id) || {}).name || "";
+
+/* The kind of a board's runs, or null when the board is not rated.
+   Quotes and passages: the three quote boards, a quote's own board, and
+   the text of the year. Tests: the Weekly challenge. */
+export function kindOf(board) {
+  if (isQuoteBoard(board)) return "quotes";
   const spec = boardSpec(board);
-  return !!spec && RATED_TESTS.includes(spec.id);
+  if (!spec || spec.hour) return null;
+  if (spec.list === "quote" || spec.yearly) return "quotes";
+  if (spec.weekly) return "tests";
+  return null;
+}
+export const isRatedBoard = (board) => kindOf(board) !== null;
+
+/* Is each run of this board its own text? A board that draws fresh words
+   on every run (a timed test, a word count, code) is; a quote, a passage,
+   the Daily, the Weekly, the text of the year, and the weekly hour are
+   one text each. A fresh board's difficulty is learned per board. */
+export function isFreshBoard(board) {
+  const spec = boardSpec(board);
+  return !!spec && spec.windowed && spec.list !== "quote" && spec.list !== "quote-one";
 }
 
-/* How many texts make a full rating. */
-export const RATING_TEXTS = 10;
+/* Does this board's run count toward the 15-second cap? */
+export function isShortBoard(board) {
+  const spec = boardSpec(board);
+  return !!spec && spec.mode === "time" && spec.duration === 15;
+}
 
-/* The tiers, lowest first, and the rating each begins at. Bronze is any
-   rated run in the season; Silver to Diamond begin where the speed
-   challenges' tiers do (engine/catalog.js), so Diamond is world class
-   (owner, 15 November 2026). */
-export const TIERS = Object.freeze([
-  Object.freeze({ id: "bronze", name: "Bronze", points: 0 }),
-  Object.freeze({ id: "silver", name: "Silver", points: 70 }),
-  Object.freeze({ id: "gold", name: "Gold", points: 90 }),
-  Object.freeze({ id: "platinum", name: "Platinum", points: 110 }),
-  Object.freeze({ id: "diamond", name: "Diamond", points: 130 }),
-]);
+/* ---- Difficulty: the prior from the text ---- */
+
+const RARE = new Set([..."jqxzkv"]);
+const DEAR_PUNCT = new Set([..."'\"-;:?!"]);
+
+/* What one character costs to type, in units of a plain lowercase
+   letter. A curly quote or a dash costs what its plain key costs, and an
+   accented letter what its plain letter costs, since one key types it. */
+export function charCost(ch) {
+  const c = baseLetter(plainKey(ch));
+  if (c === " ") return 0.9;
+  if (c >= "a" && c <= "z") return RARE.has(c) ? 1.4 : 1.0;
+  if (c >= "A" && c <= "Z") return 2.2;
+  if (c >= "0" && c <= "9") return 2.4;
+  if (c === "," || c === ".") return 1.5;
+  if (DEAR_PUNCT.has(c)) return 2.2;
+  /* A letter of another alphabet (Greek, Cyrillic) costs as a letter,
+     its capital as a capital, as its own language's words are measured
+     the same way. */
+  if (c.toLowerCase() !== c.toUpperCase()) return c === c.toLowerCase() ? 1.0 : 2.2;
+  return 2.8;
+}
+
+/* The mean cost of a text's characters, times 1 + 0.06 for each letter
+   its average word runs over 4.7 (and less for each under). */
+export function textMeasure(text) {
+  const chars = Array.from(String(text || ""));
+  if (!chars.length) return 0;
+  let sum = 0;
+  for (const c of chars) sum += charCost(c);
+  const words = String(text).split(/\s+/).filter(Boolean);
+  const avg = words.length ? words.reduce((s, w) => s + Array.from(w).length, 0) / words.length : 0;
+  return (sum / chars.length) * (1 + 0.06 * (avg - 4.7));
+}
+
+const REF = new Map();
+/* The same measure of a language's reference text: its frozen 1,000
+   words as running text. Code is measured against English, as its
+   boards are English. */
+export function referenceMeasure(lang = "en") {
+  const key = lang || "en";
+  if (REF.has(key)) return REF.get(key);
+  const own = rankedWordList(key);
+  /* A language whose words are not registered here (the browser
+     registers only the one a run needs) is measured as English, and not
+     kept, so the right measure is taken once its words arrive. */
+  const m = textMeasure((own || rankedWordList("en")).join(" ")) || 1;
+  if (own) REF.set(key, m);
+  return m;
+}
+
+export const PRIOR_MIN = 0.8;
+export const PRIOR_MAX = 1.4;
+/* The length at which a text's own measure counts in full. */
+export const PRIOR_FULL_CHARS = 200;
+
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+
+/* A text's prior difficulty: its measure over the language's, held
+   between 0.80 and 1.40, and pulled toward 1.00 below 200 characters. */
+export function priorOf(text, lang = "en") {
+  const n = Array.from(String(text || "")).length;
+  if (!n) return 1;
+  const raw = clamp(textMeasure(text) / referenceMeasure(lang), PRIOR_MIN, PRIOR_MAX);
+  return 1 + (raw - 1) * Math.min(1, n / PRIOR_FULL_CHARS);
+}
+
+/* ---- Difficulty: learned from results ---- */
+
+/* Runs a text needs before its results weigh as much as its prior. */
+export const PRIOR_WEIGHT = 25;
+export const D_MIN = 0.7;
+export const D_MAX = 1.6;
+/* Rated runs a person needs this season before their runs teach a
+   text's difficulty. */
+export const BASE_RUNS = 5;
+
+/* A text's difficulty from its prior and what n runs observed. */
+export function blendDifficulty(prior, n, observed) {
+  const p = Number.isFinite(prior) && prior > 0 ? prior : 1;
+  if (!(n > 0) || !Number.isFinite(observed) || !(observed > 0)) return clamp(p, D_MIN, D_MAX);
+  return clamp((n * observed + PRIOR_WEIGHT * p) / (n + PRIOR_WEIGHT), D_MIN, D_MAX);
+}
+
+/* The median of a list of numbers, or NaN for none. */
+export function median(list) {
+  const a = (list || []).filter(Number.isFinite).sort((x, y) => x - y);
+  if (!a.length) return NaN;
+  const m = a.length >> 1;
+  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+}
+
+/* ---- Points for one run ---- */
+
+/* The length at which a run's length takes nothing off. */
+export const FULL_LENGTH = 600;
+export const LENGTH_PENALTY = 0.2;
+export function lengthFactor(chars) {
+  const c = Number(chars);
+  const share = Number.isFinite(c) && c > 0 ? Math.min(1, c / FULL_LENGTH) : 0;
+  return 1 - LENGTH_PENALTY * (1 - share);
+}
 
 const round1 = (n) => Math.round(n * 10) / 10;
 
-/* A run's points: its net speed, to a tenth. */
+/* A run's points: net speed x D x L, to a tenth.
+   @param {{ wpm?: number, d?: number, chars?: number }} run */
 export function runPoints(run) {
-  const wpm = Number(run && run.wpm);
-  return Number.isFinite(wpm) && wpm > 0 ? round1(wpm) : 0;
+  const w = Number(run && run.wpm);
+  if (!Number.isFinite(w) || w <= 0) return 0;
+  const d = Number(run.d);
+  const dd = Number.isFinite(d) && d > 0 ? d : 1;
+  return round1(w * dd * lengthFactor(run.chars));
 }
 
-/* The rating from a season's points, one number per text (any order). */
-export function ratingOf(points) {
-  const best = (points || []).filter((p) => Number.isFinite(p) && p > 0).sort((a, b) => b - a).slice(0, RATING_TEXTS);
-  if (!best.length) return 0;
-  return round1(best.reduce((s, p) => s + p, 0) / RATING_TEXTS);
+/* ---- The rating ---- */
+
+export const BEST_RUNS = 250;
+export const PLACE_FALLOFF = 0.97;
+export const MIN_WEIGHT = 0.01;
+export const KIND_CAP = 75;
+export const SHORT_CAP = 15;
+
+/* The weight of the run in place n (1 for the best). */
+export function placeWeight(n) {
+  if (!(n >= 1)) return 0;
+  return Math.max(MIN_WEIGHT, Math.pow(PLACE_FALLOFF, n - 1));
 }
 
-/* The tier a rating reaches, or null before any rated run. */
-export function tierOf(rating, texts = 1) {
-  if (!texts || !(rating > 0)) return null;
-  let t = TIERS[0];
-  for (const x of TIERS) if (rating >= x.points) t = x;
-  return t;
+/* The runs that count, best first, within the caps: at most 250, at
+   most 75 of one kind, and at most 15 from 15-second tests. `runs` is
+   one entry per text: { points, kind, short? }. Taking the best run that
+   still fits, one after another, gives the highest rating the caps
+   allow, since the caps nest (15-second tests are a part of one kind). */
+export function countedRuns(runs) {
+  const sorted = (runs || []).filter((r) => r && r.points > 0).slice().sort((a, b) => b.points - a.points);
+  const out = [];
+  const perKind = new Map();
+  let short = 0;
+  for (const r of sorted) {
+    if (out.length >= BEST_RUNS) break;
+    const k = perKind.get(r.kind) || 0;
+    if (k >= KIND_CAP) continue;
+    if (r.short && short >= SHORT_CAP) continue;
+    perKind.set(r.kind, k + 1);
+    if (r.short) short++;
+    out.push(r);
+  }
+  return out;
 }
 
-/* The tier after this one, or null at the top. */
-export function nextTier(tier) {
-  if (!tier) return TIERS[0];
-  const i = TIERS.findIndex((t) => t.id === tier.id);
-  return i >= 0 && i < TIERS.length - 1 ? TIERS[i + 1] : null;
+/* The rating from a season's runs, a whole number, with what each kind
+   adds: { rating, counted, kinds: [{ id, name, runs, points }] }. */
+export function ratingOf(runs) {
+  const counted = countedRuns(runs);
+  let sum = 0;
+  const kinds = new Map();
+  counted.forEach((r, i) => {
+    const w = r.points * placeWeight(i + 1);
+    sum += w;
+    const k = kinds.get(r.kind) || { runs: 0, points: 0 };
+    k.runs++;
+    k.points += w;
+    kinds.set(r.kind, k);
+  });
+  return {
+    rating: Math.round(sum),
+    counted: counted.length,
+    kinds: RATED_KINDS.filter((k) => kinds.has(k.id)).map((k) => ({
+      id: k.id, name: k.name, runs: kinds.get(k.id).runs, points: Math.round(kinds.get(k.id).points),
+    })),
+  };
 }
+
+/* ---- The place ---- */
+
+/* Until this many people have a rating, a place is shown as "12th of
+   19", since a percent of a few people misleads. */
+export const PERCENT_FROM = 30;
+
+const ORD = ["th", "st", "nd", "rd"];
+const ordinalOf = (n) => { const v = n % 100; return n + (ORD[(v - 20) % 10] || ORD[v] || ORD[0]); };
+
+/* The share of everyone rated this season at or above a place, rounded
+   up to a whole percent, top 1% at best. */
+export const topPercent = (place, of) => Math.max(1, Math.ceil((place / of) * 100));
+
+/* A place in words: "12th of 19" under 30 people, then "top 8%". */
+export function placeText(place, of) {
+  const p = Math.floor(Number(place)), n = Math.floor(Number(of));
+  if (!(p >= 1) || !(n >= p)) return "";
+  if (n < PERCENT_FROM) return `${ordinalOf(p)} of ${n.toLocaleString("en-US")}`;
+  return `top ${topPercent(p, n)}%`;
+}
+
+/* ---- Seasons and texts ---- */
 
 /* The season a time falls in: a calendar quarter, UTC. */
 export const seasonOf = (ms) => periodOf("season", ms);

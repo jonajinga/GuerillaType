@@ -195,6 +195,7 @@
     "most-improved": "node scripts/check-most-improved.mjs",
     "typing-hour": "node scripts/check-typing-hour.mjs",
     "leagues": "node scripts/check-leagues.mjs",
+    "rating": "node scripts/check-rating.mjs",
     "shared-achievements": "node scripts/check-shared-achievements.mjs",
     "shared-boss": "node scripts/check-shared-boss.mjs",
     "ranked-words": "node scripts/build-ranked-words.mjs",

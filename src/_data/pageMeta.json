@@ -488,7 +488,7 @@
  },
  "/rating/": {
   "title": "Rating and tiers",
-  "description": "Your rating and tier for the season, worked out from runs of quotes and passages, and the ratings of those who chose to show theirs.",
+  "description": "Your rating for the season, the sum of your best 250 runs weighted by place, and the ratings of those who chose to show theirs.",
   "accounts": true
  },
  "/read/": {

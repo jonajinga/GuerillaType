@@ -188,7 +188,7 @@ describe("a run counts once (F2)", () => {
     expect((await (await submit(h, { ...bare, ticket: t1.ticket })).json<any>()).accepted).toBe(true);
     const t2 = await ticketFor(u.id, QUOTE);
     expect((await (await submit(h, { ...bare, ticket: t2.ticket })).json<any>()).reason).toBe("copied");
-    const runs = await env.DB.prepare("SELECT COUNT(*) AS n FROM rating_texts WHERE user_id = ?").bind(u.id).first<any>();
+    const runs = await env.DB.prepare("SELECT COUNT(*) AS n FROM rating_runs WHERE user_id = ?").bind(u.id).first<any>();
     expect(runs.n).toBe(1);
   });
 });

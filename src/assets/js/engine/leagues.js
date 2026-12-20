@@ -10,9 +10,9 @@
    - On for everyone with an account (the owner, 23 November 2026: every
      feature starts on), and off in one step; Join weekly leagues puts a
      person who left back in.
-   - The leagues are the rating's tiers (release 37, engine/rating.js):
-     Bronze, Silver, Gold, Platinum and Diamond. Everyone starts in
-     Bronze.
+   - Five leagues: Bronze, Silver, Gold, Platinum and Diamond, the names
+     the rating's tiers had until release 578, when the rating dropped
+     its tiers. Everyone starts in Bronze.
    - Each Monday (the first hourly sweep of the UTC week) everyone who
      has not left and has a ranked run in the week before is placed: each
      league's typists sorted by the average speed of last week's runs
@@ -31,11 +31,12 @@
    - A week with no ranked run (55.4 A): you are not listed, and you keep
      your league. */
 
-import { TIERS } from "./rating.js";
 import { periodOf, shiftPeriod } from "./ranked.js";
 
-/* The leagues, lowest first: the rating's tiers by id and name. */
-export const LEVELS = Object.freeze(TIERS.map((t) => Object.freeze({ id: t.id, name: t.name })));
+/* The leagues, lowest first, by id and name. */
+export const LEVELS = Object.freeze([
+  ["bronze", "Bronze"], ["silver", "Silver"], ["gold", "Gold"], ["platinum", "Platinum"], ["diamond", "Diamond"],
+].map(([id, name]) => Object.freeze({ id, name })));
 export const TOP_LEVEL = LEVELS.length - 1;
 
 /* About this many on a board. */
