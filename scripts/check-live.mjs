@@ -1161,9 +1161,18 @@ async function browserHalf() {
       chk(r565.fixed === "fixed" && r565.bottom >= 0 && r565.bottom <= 40 && r565.bar, "on a phone its controls take the tab bar's place, on screen, and the bar steps aside", JSON.stringify(r565));
       await pK.setViewportSize({ width: 1440, height: 900 });
       await pK.waitForTimeout(300);
-      const cols = await pK.evaluate(() => { const t = document.getElementById("tt-lr-replay-race-text").getBoundingClientRect(), l = document.getElementById("tt-lr-replay-race-places").getBoundingClientRect(); return { side: l.left >= t.right - 1, fixed: getComputedStyle(document.getElementById("tt-lr-replay-controls")).position }; });
+      /* The owner, December 20, 2026: in the page's column the text was
+         squeezed to a word a line beside the list, and the time was cut
+         off. The two columns come only where the replay has the room; the
+         text always keeps a full line, and the time is never cut. */
+      const cols = await pK.evaluate(() => {
+        const root = document.getElementById("tt-lr-replay").getBoundingClientRect(), t = document.getElementById("tt-lr-replay-race-text").getBoundingClientRect(), l = document.getElementById("tt-lr-replay-race-places").getBoundingClientRect();
+        const time = document.getElementById("tt-lr-replay-time"), tr = time.getBoundingClientRect(), cr = document.getElementById("tt-lr-replay-controls").getBoundingClientRect();
+        const side = l.left >= t.right - 1;
+        return { side, left: getComputedStyle(document.getElementById("tt-lr-replay-race-text")).textAlign, roomy: root.width >= 736, textW: Math.round(t.width), rootW: Math.round(root.width), timeWhole: time.scrollWidth <= time.clientWidth + 1 && tr.right <= cr.right + 1 && tr.left >= cr.left - 1, fixed: getComputedStyle(document.getElementById("tt-lr-replay-controls")).position };
+      });
       await pK.setViewportSize({ width: 390, height: 844 });
-      chk(cols.side && cols.fixed !== "fixed", "on a computer the place list stands beside the text, and the controls sit under it", JSON.stringify(cols));
+      chk(cols.left === "left" && cols.side === cols.roomy && cols.textW >= Math.min(400, cols.rootW - 2) && cols.timeWhole && cols.fixed !== "fixed", "on a computer the place list stands beside the text only where the replay has the room, the text keeps full lines set from the left, the time is whole, and the controls sit under it", JSON.stringify(cols));
       await holdServiceCeiling(pK, "live-replay", chk, { url: "/practice/?live=<code>, the replay on the finish" });
       chk(await pK.evaluate(() => { const l = document.getElementById("tt-lr-list"); return !!l && l.hidden; }), "while the replay is open, the finish's result list steps aside, so the race shows once (release 563)");
       chk((await fits(pK, "#tt-lr-replay-controls")).length === 0 && (await fits(pK, "#tt-lr-replay-hint")).length === 0, "at 390 px the controls wrap and nothing is cut off", (await fits(pK, "#tt-lr-replay-controls")).concat(await fits(pK, "#tt-lr-replay-hint")).join(", "));
