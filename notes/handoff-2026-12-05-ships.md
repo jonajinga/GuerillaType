@@ -640,3 +640,19 @@ Disk: the main tree's .cache/html-min had grown to 21 GB and filled the disk; it
 ## Sessions
 
 - All child sessions archived on December 20 at the owner's word, and the Quarters session too (its two set-aside 3D branches kept on claude/compassionate-gauss-49c9wr, 9295e66d9). No more push notices to Quarters.
+
+## Shipped December 20, 2026 (evening)
+
+- 574 to 577: the race replay, one column at every width (577 removed 574's container query, which collapsed the replay on a race's own link); 575 Copy code on a duel's card; 576 a day's runs on Stats on two lines.
+- 578 to 580: the rating, phase P1 (best 250 runs at 0.97 a place, floor 0.01; points = speed x difficulty x length; caps 75 a kind and 15 of 15-second tests; Monday recompute; seasons freeze; This season / Last season). 0102 added rating_runs, text_difficulty, rating_jobs; 0104 dropped rating_texts and rating_public in its own push (629917a41) after the 580 Worker ran. 579's first push failed to build on Cloudflare (info-sheets: the #rating opening led into a list); fixed in c44fe9b8c. Lesson: build every release here before pushing, whatever the session reports.
+- 581: everything the project made is CC0, the name, the mascot and every picture included (owner: "Everything free to the public domain. Including the name and what not"). New README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, .github issue forms (bug, idea) and PR form; PARITY.md removed. The history holds no keys (scanned all 5,386 commits).
+- 582: race screens on a phone: Recording on its own line under a recording's name; in the lobby it replaces Ready/Not ready; the quiet button rows use one column a button (auto-fit with minmax(0,1fr) sized them as slivers, 122 px tall). live-finish's first-screen ceiling raised 13 to 15 at 390 (the footer rose onto the first screen; nothing new).
+- task/no-allusions (session_019d7yR1BQ3Wnvq7uFW3xXgx): 143 files reworded so nothing alludes to another typing site; public-clean has a new "described" group. Shipping after gates. After it ships, rename release 522's live board post to its new title, "How GuerillaType compares", so the hand-applied seed does not add a second post.
+
+## For the owner (GitHub settings this session cannot change)
+
+The proxy refuses repository settings writes. In the repository's Settings:
+1. General, Features: turn on Issues (the forms are ready). Turn off Wiki.
+2. Security, "Private vulnerability reporting": Enable (SECURITY.md points to it).
+3. About (the gear on the main page): description "A free, all-in-one typing site to learn, compete, play and enjoy typing. Public domain (CC0).", website https://guerillatype.com, topics typing, typing-practice, typing-test, touch-typing, eleventy, cloudflare-workers, public-domain, cc0.
+4. Optional: Branches, a rule on main requiring a pull request, only if the maintainer's own pushes are allowed to bypass it (this session ships by pushing to main).
