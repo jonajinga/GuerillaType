@@ -1,0 +1,30 @@
+name: Idea
+description: Something the site could do, or do better.
+labels: ["idea"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: The idea
+      description: What would you like to be able to do on the site?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it helps
+      description: Who it is for, and what it lets them do that they cannot do now.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How it might look
+      description: Optional. A sketch, a screenshot, or a few words on where it would live.
+  - type: checkboxes
+    id: free
+    attributes:
+      label: The site's rules
+      options:
+        - label: The idea keeps the site free for everyone, locks nothing, and passes no free text between people.
+          required: true

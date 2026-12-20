@@ -18,6 +18,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 581: GuerillaType belongs to everyone (2026-12-20)
+
+- The owner's decision of December 20, 2026: everything the project made is CC0, now named in full (the code, the site's words, the name, the mascot and every picture drawn for the site), on the license page, in THIRD-PARTY-NOTICES.md and the README.
+- The repository opens to contributors: a new README, CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md with GitHub's private reporting, issue forms for bugs and ideas, and a pull request form. Only the maintainer merges, since main goes live.
+- PARITY.md is gone, and IDEAS.md and TODO.md no longer point to other sites: what contributors read speaks only to GuerillaType's own features (owner, December 20, 2026).
+
 ## Release 580: The rating learns how hard each text is (2026-12-20)
 
 - The last release of P1 in plans/rating-and-competition.md: "Calibrated by results" and decision 2. engine/rating.js observeDifficulty: for each person with at least five rated runs this season, their base on a text is the median of speed / D over their runs on the other texts; each run says base / speed for a fixed text, or base / speed / the run's own prior for a fresh board (its factor K). A text's observed difficulty is the median of what its runs said, and D = (n x observed + 25 x prior) / (n + 25), held between 0.70 and 1.60 (blendDifficulty; a fresh board's K starts from 1).

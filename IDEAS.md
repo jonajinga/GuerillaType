@@ -1,22 +1,22 @@
 # Ideas
 
-Things that might be worth building, not decided. When one is decided, move it to [TODO.md](TODO.md). Gaps against other typing sites are tracked in [PARITY.md](PARITY.md); the ideas that close them are listed here too.
+Things that might be worth building, not decided. When one is decided, move it to [TODO.md](TODO.md).
 
-Every idea must respect the owner's decisions: free, with no payments of any kind and every feature for everyone, generated handles only and no free text from people that others can see, accounts optional and locking nothing, nothing public by default, and never copying from another typing site or any GPL source.
+Every idea must respect the owner's decisions: free, with no payments of any kind and every feature for everyone, generated handles only and no free text from people that others can see, accounts optional and locking nothing, nothing public by default, and never copying code from another project or any GPL source.
 
 ## Racing and competing
 
-- **Real-time races.** Type the same text against others with live cursors, as several racing and typing sites do. Needs Durable Objects (Workers Paid) or WebSockets. Matchmaking by speed band; bots to fill quiet lobbies, held to the same replay validation as people.
+- **Real-time races.** Type the same text against others with live cursors. Needs Durable Objects (Workers Paid) or WebSockets. Matchmaking by speed band; bots to fill quiet lobbies, held to the same replay validation as people.
 - **Ghost races with no server.** Race a friend's or your own best run replayed from its keystroke log, using the replay and pace-caret code that already exists. Works signed out.
 - **Private rooms** for friends or a class, with a code to join.
 - **Competitions:** weekly and monthly boards beside the daily one; a quote of the day.
 - **More boards:** time 30 and 120, words 10, 25 and 100, quote boards, and boards in other languages once the site moves to Workers Paid.
 - **A weekly XP board**, as some typing tests have.
-- **Performance points:** a rating that rewards scores across many texts, as competitive quote sites have.
+- **Performance points:** a rating that rewards scores across many texts.
 
 ## Learning
 
-- **Classes:** a teacher's view with a class code, assigned lessons, progress reports and printable certificates, as school typing curricula and some racing sites offer. Needs accounts and careful privacy for children.
+- **Classes:** a teacher's view with a class code, assigned lessons, progress reports and printable certificates. Needs accounts and careful privacy for children.
 - **Placement test** that suggests where in the 500 lessons to start.
 - **One-handed courses** (left or right hand), as some school curricula have.
 - **Certificates** for a verified speed (a leaderboard-style replayed run), shareable as an image.
@@ -24,12 +24,12 @@ Every idea must respect the owner's decisions: free, with no payments of any kin
 ## Content
 
 - More languages (the largest typing tests have over 100), including right-to-left scripts, Greek, Hindi, Korean and Japanese with an input method.
-- More keyboard layouts: BÉPO, Neo, Colemak-DH ISO and others (the longest list elsewhere has about 197).
+- More keyboard layouts: BÉPO, Neo, Colemak-DH ISO and others
 - More test modifiers, written fresh: mirrored text, hidden letters, a word-by-word mode, a typo-only mode.
 - OCR for scanned PDFs, so image-only PDFs can be imported.
 - Corpus fixes: two books whose sources look mismatched (Penguin Island, John Barleycorn), stray italic tags in two others, a duplicated Turn of the Screw.
 - More games: Word Boss variants, Punctuation Storm variants (a code-only pool, a quotes-and-brackets pool).
-- Quote submissions graded ranked and unranked by source, as competitive quote sites do.
+- Quote submissions graded ranked and unranked by source.
 
 ## Look and feel
 

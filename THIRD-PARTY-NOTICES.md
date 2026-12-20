@@ -1,8 +1,10 @@
 # Third-party notices
 
-GuerillaType's own code, and the words the site wrote itself (the guide, the
-lessons and drills it made, and the rest of its copy), are dedicated to the
-public domain under CC0 1.0 Universal (see `LICENSE` and `src/license.md`).
+Everything GuerillaType made is dedicated to the public domain under CC0 1.0
+Universal (see `LICENSE` and `src/license.md`): its code; the words the site
+wrote itself (the guide, the lessons and drills it made, and the rest of its
+copy); the name GuerillaType; and the gorilla mascot, the avatars, the
+keyboards and every other picture drawn for the site.
 
 The dedication covers only that. Everything listed in this file is not the
 project's to dedicate, and keeps its own licence: among others satori

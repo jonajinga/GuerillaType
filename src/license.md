@@ -1,7 +1,7 @@
 ---
 layout: layouts/article.njk
 title: "License"
-description: "GuerillaType's own words are dedicated to the public domain under CC0 1.0. The texts, word lists, recordings and pictures it uses keep their own licenses, listed here."
+description: "Everything GuerillaType made, its code, words, name and pictures, is dedicated to the public domain under CC0 1.0. What it uses from others keeps its own license, listed here."
 cta:
   title: "Questions about the license?"
   body: "Ask through the contact form. For the plain-English rules on using the site, read the terms."
@@ -12,7 +12,9 @@ cta:
 
 ## Public domain
 
-GuerillaType's own work is dedicated to the public domain under the [CC0 1.0 Universal Public Domain Dedication](https://creativecommons.org/publicdomain/zero/1.0/), as [Standard Ebooks](https://standardebooks.org/) does for its website. That covers the site's own words: the guide and every other page, the lessons and drills the site wrote, the challenges, and the words on every button, label and message.
+Everything GuerillaType made is dedicated to the public domain under the [CC0 1.0 Universal Public Domain Dedication](https://creativecommons.org/publicdomain/zero/1.0/), as [Standard Ebooks](https://standardebooks.org/) does for its website. That covers the site's code; its own words: the guide and every other page, the lessons and drills the site wrote, the challenges, and the words on every button, label and message; the name GuerillaType; and the gorilla, the avatars, the keyboards and every other picture drawn for the site.
+
+The code is on [GitHub](https://github.com/jonajinga/GuerillaType), and anyone may help build it: report a bug, suggest an idea, or send a change.
 
 You may copy, change, share and use them for any purpose, without asking and without giving credit. The [legal code](https://creativecommons.org/publicdomain/zero/1.0/legalcode) says exactly what the dedication does.
 

@@ -1,0 +1,47 @@
+name: Bug
+description: Something on the site does not work as it should.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to see it
+      description: The steps that show the problem, one to a line.
+      placeholder: |
+        1. Open https://guerillatype.com/practice/
+        2. Choose 60 seconds
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: The page's address
+      placeholder: https://guerillatype.com/...
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Safari on an iPhone 15, Firefox on Windows 11, ...
+    validations:
+      required: true
+  - type: dropdown
+    id: account
+    attributes:
+      label: Were you signed in?
+      options:
+        - "No"
+        - "Yes"
+        - I am not sure
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: A screenshot or a short recording helps a great deal.

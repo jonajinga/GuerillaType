@@ -1,15 +1,27 @@
 # GuerillaType
 
-GuerillaType is a free typing tutor: timed and word tests, 500 lessons, drills and challenges, typing games, and whole public-domain books, poems, parables and quotes to type. It runs at [guerillatype.com](https://guerillatype.com). Everything works in the browser without an account, and what you type stays on your device.
+GuerillaType is a free, all-in-one typing site for people who want to learn, compete, play, or simply enjoy typing. It runs at [guerillatype.com](https://guerillatype.com).
 
-The site is static. [Eleventy 3](https://www.11ty.dev/) builds the pages from `src/`, the typing engine and every page script are plain ES modules in `src/assets/js/`, and the output goes to `_site/`. Cloudflare Pages builds and deploys `main` on every push. Optional accounts (sync between devices, leaderboards, public profiles) live in `workers/api/` (a Cloudflare Worker) and `functions/` (Pages functions). They stay switched off on the live site until they launch, and nothing on the site depends on them.
+- **Practice:** timed and word tests, quotes, and whole public-domain books, stories, poems, speeches, songs and parables to type.
+- **Learn:** structured lessons, drills, challenges, and adaptive practice that works on your weakest keys, on many keyboard layouts.
+- **Compete:** ranked boards, a season rating, weekly leagues, duels, and live races with replays.
+- **Play:** typing games, short modes such as Morse code and riddles, and a shop of keyboards and looks paid for with coins earned by typing.
+- **Make it yours:** themes, fonts, sounds and a great many settings.
+
+Everything works in the browser without an account, and what you type stays on your device. An account is optional and locks nothing: it adds sync between devices, the boards, a public page, and racing with others.
+
+Everything the project made is in the public domain: the code, the words, the name GuerillaType, the gorilla and every picture drawn for the site. Anyone may help build it. See [Contributing](#contributing).
+
+## How it is built
+
+The site is static. [Eleventy 3](https://www.11ty.dev/) builds the pages from `src/`, the typing engine and every page script are plain ES modules in `src/assets/js/`, and the output goes to `_site/`. Cloudflare Pages builds and deploys `main` on every push. The optional accounts live in `workers/api/` (a Cloudflare Worker with a D1 database) and `functions/` (Pages functions). The live site is built with accounts on (`GT_ACCOUNTS=1`), and every page also works with them off.
 
 ## Run it
 
 You need Node.js 22 and npm.
 
 ```sh
-npm install
+npm ci
 npm run dev          # the Eleventy dev server, with live reload
 ```
 
@@ -39,33 +51,35 @@ python3 -m http.server 8765 -d _site
 BASE_URL=http://127.0.0.1:8765 npm run course
 ```
 
-Several gates run their Node half and skip the browser half when `BASE_URL` is not set.
+Several gates run their Node half and skip the browser half when `BASE_URL` is not set. `npm run release-check -- --changed` builds both versions and runs only the gates that read the files you changed; `npm run release-check -- --help` lists the rest.
 
 A few you will meet often:
 
 - `npm run voice`: the site's words follow the writing guide (`plans/copy.md`).
-- `npm run public-clean`: the repository names no person, no business and no other typing site, and does not talk about money. The terms are in `scripts/lib/public-clean-terms.json`.
-- `npm run upgrade`: a browser that used the live site keeps working on this build. Run it before anything goes to `main`.
-- `npm run release-check`: every gate, both builds, as fast as the machine allows (`npm run release-check -- --help`). `--changed` runs only the gates for the files you changed.
+- `npm run public-clean`: the repository names no person and no business, and does not talk about money. The terms are in `scripts/lib/public-clean-terms.json`.
+- `npm run changelog`: every release has its What's new entry.
+- `npm run upgrade`: a browser that used the live site keeps working on this build.
 
-A few gates need the open internet (the optional typing fonts from fonts.bunny.net, the analytics script). They fail in a sandbox with no network and pass on a normal machine.
+A few gates need the open internet (the optional typing fonts, the analytics script). They fail in a sandbox with no network and pass on a normal machine.
 
-The account service has its own tests: `cd workers/api && npm install && npm test`. See `workers/api/README.md`.
+The account service has its own tests: `cd workers/api && npm ci && npm test`. See [workers/api/README.md](workers/api/README.md).
 
 ## Where things are
 
-- `src/`: pages, templates and data. `src/_data/` holds the site's own lessons, drills and settings; `src/data/` holds the third-party texts and word lists.
+- `src/`: pages, templates and data. `src/_data/` holds the site's own lessons, drills and settings; `src/data/` and `src/content/` hold the public-domain texts and the word lists.
 - `src/assets/js/`: the typing engine (`engine/`), the page scripts (`pages/`) and the rest of the browser code.
+- `src/assets/css/`: the styles.
 - `scripts/`: the gates, and the scripts that build word lists, books and images.
 - `workers/api/` and `functions/`: the optional account service.
-- `plans/`, `notes/`, `TODO.md`, `IDEAS.md`, `PARITY.md`, `CHANGELOG.md`: the project's plans, research notes, decided work and release notes.
+- `art/`: the mascot, the avatars, the keyboards and the other drawings, with their standard (`art/STANDARD.md`).
+- `plans/`, `notes/`, `TODO.md`, `IDEAS.md`, `CHANGELOG.md`: plans, research notes, decided work, ideas and release notes.
 
 ## Contributing
 
-Contributions come through the [contact form](https://guerillatype.com/contact/); pull requests and issues are not taken. To report a security problem, see [SECURITY.md](SECURITY.md).
+Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and keep to the [code of conduct](CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](SECURITY.md).
 
 ## License
 
-GuerillaType's own code, and the words the site wrote itself, are dedicated to the public domain under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/) (see `LICENSE`). You may copy, change and use them for any purpose, without asking.
+Everything GuerillaType made is dedicated to the public domain under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/) (see [LICENSE](LICENSE)): the code, the site's own words, the name GuerillaType, the gorilla mascot, the avatars, the keyboards and every other picture drawn for the site. You may copy, change and use any of it for any purpose, without asking and without giving credit.
 
-The dedication covers only what the project made. The word lists, books, recordings, pictures, fonts and libraries that came from others keep their own licenses, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and on the site's [license page](https://guerillatype.com/license/).
+The word lists, recordings, fonts and libraries that came from others keep their own licenses, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and on the site's [license page](https://guerillatype.com/license/). The books, poems and other texts to type are in the public domain already.

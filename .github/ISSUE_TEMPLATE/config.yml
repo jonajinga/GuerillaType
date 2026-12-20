@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://guerillatype.com/contact/
+    about: Please report security problems privately, through the contact form or the Security tab, not in a public issue.
+  - name: Ask something privately
+    url: https://guerillatype.com/contact/
+    about: For anything that should not be public, use the site's contact form.
