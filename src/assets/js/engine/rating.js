@@ -170,6 +170,41 @@ export function median(list) {
   return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
 }
 
+/* What a season's results say about each text's difficulty (release
+   578). `runs` is every rated run of the season, one per person and
+   text: { user, unit, fresh, wpm, prior, d }, where unit is the text's
+   key, or for a fresh board "b:" and the board (whose runs each have a
+   prior of their own).
+
+   A person with at least five rated runs has a base speed for each of
+   their texts: the median of speed / D over their runs on the other
+   texts. A run then says the text is base / speed hard; for a fresh
+   board, that over the run's own prior, which gives the board's factor.
+   Returns Map unit -> { n, observed }, the observed difficulty the
+   median of what its runs said. */
+export function observeDifficulty(runs) {
+  const byUser = new Map();
+  for (const r of runs || []) {
+    if (!r || !(r.wpm > 0) || !(r.d > 0) || !(r.prior > 0)) continue;
+    if (!byUser.has(r.user)) byUser.set(r.user, []);
+    byUser.get(r.user).push(r);
+  }
+  const said = new Map();
+  for (const list of byUser.values()) {
+    if (list.length < BASE_RUNS) continue;
+    for (const r of list) {
+      const base = median(list.filter((o) => o.unit !== r.unit).map((o) => o.wpm / o.d));
+      if (!(base > 0)) continue;
+      const v = r.fresh ? base / r.wpm / r.prior : base / r.wpm;
+      if (!said.has(r.unit)) said.set(r.unit, []);
+      said.get(r.unit).push(v);
+    }
+  }
+  const out = new Map();
+  for (const [unit, vs] of said) out.set(unit, { n: vs.length, observed: median(vs) });
+  return out;
+}
+
 /* ---- Points for one run ---- */
 
 /* The length at which a run's length takes nothing off. */

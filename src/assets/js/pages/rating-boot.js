@@ -62,13 +62,19 @@ const handle = () => {
   return a && a.user ? a.user.handle : null;
 };
 
+/* The season shown: this one (null), or the last, once one has closed
+   (release 580). A closed season is frozen, with its places kept. */
+let season = null;
+let previous = null;
+
 async function paintMine(lb) {
   const who = handle();
   if (signedOut) signedOut.hidden = !!who;
   if (mine) mine.hidden = true;
   if (!who) return;
   let d;
-  try { d = await lb.getMyRating(); } catch { return; }
+  try { d = await lb.getMyRating(season || undefined); } catch { return; }
+  set($("rating-mine-h"), season ? "Your rating last season" : "Your rating this season");
   /* The figure large (the Apple way, family E), the place under it. */
   set($("rating-points"), whole(d.points));
   const place = $("rating-place");
@@ -87,11 +93,15 @@ async function paintMine(lb) {
 async function paintBoard(lb) {
   let d;
   try {
-    d = await lb.getRatingBoard();
+    d = await lb.getRatingBoard(season || undefined);
   } catch {
     set(status, "The season did not load. Try again later.");
     return;
   }
+  if (!season && d.previous) previous = d.previous;
+  const seg = $("rating-season");
+  if (seg) seg.hidden = !previous;
+  set($("rating-board-h"), season ? "Last season" : "This season");
   list.replaceChildren(...d.entries.map((e) => {
     const li = document.createElement("li");
     const row = document.createElement("div");
@@ -110,7 +120,7 @@ async function paintBoard(lb) {
     status.hidden = true;
   } else {
     status.hidden = false;
-    set(status, "Nobody shows a rating this season yet.");
+    set(status, season ? "Nobody showed a rating last season." : "Nobody shows a rating this season yet.");
   }
 }
 
@@ -128,6 +138,19 @@ async function boot() {
     });
   } catch {
     account = null;
+  }
+  const seg = $("rating-season");
+  if (seg) {
+    seg.addEventListener("click", (ev) => {
+      const b = ev.target instanceof Element ? ev.target.closest("[data-season]") : null;
+      if (!b) return;
+      const want = b.getAttribute("data-season") === "last" ? previous : null;
+      if (want === season) return;
+      season = want;
+      for (const x of seg.querySelectorAll("[data-season]")) x.setAttribute("aria-pressed", String(x === b));
+      paintMine(lb);
+      paintBoard(lb);
+    });
   }
   paintMine(lb);
   paintBoard(lb);

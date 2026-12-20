@@ -41,7 +41,7 @@ import { sweepGameBoards } from "./lb/games.js";
 import { sweepSeqBoards } from "./lb/sequences.js";
 import { sweepActiveDays } from "./active-days.js";
 import { closeSeason } from "./lb/honors.js";
-import { fillSeasonFromBoards } from "./lb/rating.js";
+import { closeRatingSeason, fillSeasonFromBoards, weeklyRecompute } from "./lb/rating.js";
 import type { Env } from "./env.js";
 
 /* Retention, in one place.
@@ -423,6 +423,16 @@ export async function runSweep(env: Env): Promise<void> {
     await fillSeasonFromBoards(env, "fill-579", nowMs);
   } catch (e) {
     console.error("[guerillatype-api] filling the rating from the boards failed", e);
+  }
+  /* Release 580: a season that has closed is worked out a last time and
+     frozen with its places; then, each Monday, the season is worked out
+     again with what its results say about each text's difficulty. Each
+     is claimed as it starts, so a failure waits for the next turn. */
+  try {
+    await closeRatingSeason(env, nowMs);
+    await weeklyRecompute(env, nowMs);
+  } catch (e) {
+    console.error("[guerillatype-api] the rating's recompute failed", e);
   }
   /* Season honors (release 270, lb/honors.ts): the top three of each
      ranked board, once, in the first sweep a week after a season

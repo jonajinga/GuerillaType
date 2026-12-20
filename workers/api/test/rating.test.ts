@@ -2,10 +2,10 @@ import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { rankedText } from "../../../src/assets/js/engine/ranked.js";
 import {
-  BEST_RUNS, KIND_CAP, SHORT_CAP, countedRuns, isFreshBoard, isRatedBoard, kindOf, lengthFactor, placeText, placeWeight,
+  BEST_RUNS, KIND_CAP, SHORT_CAP, blendDifficulty, countedRuns, observeDifficulty, isFreshBoard, isRatedBoard, kindOf, lengthFactor, placeText, placeWeight,
   priorOf, ratingOf, runPoints, seasonOf, textKey,
 } from "../../../src/assets/js/engine/rating.js";
-import { fillSeasonFromBoards } from "../src/lb/rating.js";
+import { closeRatingSeason, fillSeasonFromBoards, recomputeSeason, recordRated, weeklyRecompute } from "../src/lb/rating.js";
 import { anonHeaders, call, claimFor, clearAll, honestSubmission, pack, signIn, ticketFor, typeRun } from "./social-helpers.js";
 
 beforeEach(clearAll);
@@ -292,5 +292,77 @@ describe("GET /rating", () => {
       expect(r.status).toBe(400);
       expect((await r.json<any>()).error).toBe("bad_season");
     }
+  });
+});
+
+describe("difficulty learned from results (release 580)", () => {
+  it("reads each text's difficulty from people with five rated runs or more", () => {
+    /* Two people of 60 and 90 wpm on five plain texts each, and one
+       text both type at two thirds of their speed. */
+    const runs: any[] = [];
+    for (const [user, base] of [["a", 60], ["b", 90]] as const) {
+      for (let i = 0; i < 5; i++) runs.push({ user, unit: `t${i}`, fresh: false, wpm: base, prior: 1, d: 1 });
+      runs.push({ user, unit: "hard", fresh: false, wpm: base * 2 / 3, prior: 1, d: 1 });
+    }
+    runs.push({ user: "c", unit: "hard", fresh: false, wpm: 10, prior: 1, d: 1 });
+    const seen = observeDifficulty(runs);
+    expect(seen.get("hard")!.n).toBe(2);
+    expect(seen.get("hard")!.observed).toBeCloseTo(1.5, 10);
+    expect(seen.get("t0")!.observed).toBeCloseTo(1, 10);
+    /* 25 runs weigh as much as the prior; held to 0.70 to 1.60. */
+    expect(blendDifficulty(1, 25, 1.5)).toBeCloseTo(1.25, 10);
+    expect(blendDifficulty(1, 0, NaN)).toBe(1);
+    expect(blendDifficulty(1, 1000, 3)).toBe(1.6);
+    /* A fresh board's run says the board's factor, over its own prior. */
+    const fresh = observeDifficulty([...runs.filter((r) => r.user === "a"), { user: "a", unit: "b:time-15", fresh: true, wpm: 75, prior: 1.0, d: 1 }]);
+    expect(fresh.get("b:time-15")!.observed).toBeCloseTo(0.8, 10);
+  });
+
+  it("works the season out again on Monday, once, and freezes it at its close", async () => {
+    const season = "2026-Q4";
+    const people = [await signIn(), await signIn()];
+    const at = "2026-11-02T10:00:00.000Z";
+    const put = (uid: string, key: string, wpm: number) => env.DB.prepare(
+      `INSERT INTO rating_runs (season, user_id, text_key, kind, board, layout, wpm, acc, chars, prior, d, points, at)
+       VALUES (?, ?, ?, 'quotes', 'quote-long', '', ?, 98, 600, 1, 1, ?, ?)`).bind(season, uid, key, wpm, wpm, at).run();
+    for (const [i, p] of people.entries()) {
+      const base = i ? 90 : 60;
+      for (let k = 0; k < 5; k++) await put(p.u.id, `t${k}`, base);
+      await put(p.u.id, "hard", base * 2 / 3);
+    }
+    const r = await recomputeSeason(env, season, Date.UTC(2026, 11, 7, 2));
+    expect(r).toEqual({ runs: 12, texts: 6, people: 2 });
+    const hard = await env.DB.prepare(`SELECT n, observed, d FROM text_difficulty WHERE key = 'hard'`).first<any>();
+    expect(hard.n).toBe(2);
+    expect(hard.d).toBeCloseTo((2 * 1.5 + 25) / 27, 10);
+    const row = await env.DB.prepare(`SELECT points FROM rating_runs WHERE user_id = ? AND text_key = 'hard'`).bind(people[0]!.u.id).first<any>();
+    expect(row.points).toBe(runPoints({ wpm: 40, d: hard.d, chars: 600 }));
+    const rated = await env.DB.prepare(`SELECT COUNT(*) AS n FROM ratings WHERE season = ?`).bind(season).first<any>();
+    expect(rated.n).toBe(2);
+
+    /* Monday, December 7, 2026, after the longest ticket of last week. */
+    const monday = Date.UTC(2026, 11, 7, 1, 0);
+    expect(await weeklyRecompute(env, monday)).toBeTruthy();
+    expect(await weeklyRecompute(env, monday + 3600_000)).toBe(null);
+    expect(await weeklyRecompute(env, Date.UTC(2026, 11, 8, 1, 0))).toBe(null);
+
+    /* The close: January 1, 2027, after the longest ticket of the season. */
+    const close = Date.UTC(2027, 0, 1, 1, 0);
+    expect(await closeRatingSeason(env, Date.UTC(2026, 11, 31, 23))).toBe(null);
+    expect(await closeRatingSeason(env, close)).toBe(2);
+    expect(await closeRatingSeason(env, close + 3600_000)).toBe(null);
+    const kept = (await env.DB.prepare(`SELECT user_id, place, place_of FROM ratings WHERE season = ? ORDER BY place`).bind(season).all<any>()).results;
+    expect(kept.map((k: any) => [k.user_id, k.place, k.place_of])).toEqual([[people[1]!.u.id, 1, 2], [people[0]!.u.id, 2, 2]]);
+    /* A run whose ticket began in the closed season counts for nothing. */
+    const late = await recordRated(env, people[0]!.u.id, {
+      board: "quote-short", layout: "", text: "Failure is impossible.", wpm: 200, acc: 100, chars: 22, cursor: 22, nonce: "n1",
+      startMs: Date.UTC(2026, 11, 31, 23, 50),
+    }, close + 7200_000);
+    expect(late).toBe(null);
+  });
+
+  it("offers last season once there is one", async () => {
+    const r = await (await call("GET", "/rating", anonHeaders())).json<any>();
+    expect(r.previous).toBe(seasonOf(Date.now()) === "2026-Q4" ? null : expect.any(String));
   });
 });
