@@ -2,10 +2,11 @@ import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
 import { boardHeaders, cacheHeaders, limitClient, limitUser, readJsonObject } from "../social/common.js";
 import {
-  BEST_RUNS, D_MAX, D_MIN, isFreshBoard, isSeason, isShortBoard, kindOf, placeText, priorOf, ratingOf,
-  runPoints, seasonOf, textKey,
+  BEST_RUNS, D_MAX, D_MIN, blendDifficulty, isFreshBoard, isSeason, isShortBoard, kindOf, observeDifficulty, placeText,
+  priorOf, ratingOf, runPoints, seasonOf, textKey,
 } from "../../../../src/assets/js/engine/rating.js";
-import { boardLang, boardSpec, periodEnd, periodStart, rankedText } from "../../../../src/assets/js/engine/ranked.js";
+import { boardLang, boardSpec, periodEnd, periodOf, periodStart, rankedText, shiftPeriod } from "../../../../src/assets/js/engine/ranked.js";
+import { TICKET_TTL_MS } from "./ticket.js";
 import { ensureDefaults, notOptedOut, optedOut, setOptOut } from "../social/defaults.js";
 import type { Env } from "../env.js";
 
@@ -124,6 +125,10 @@ async function storeRating(env: Env, userId: string, season: string, at: string)
    is only written while the account exists. */
 export async function recordRated(env: Env, userId: string, r: RatedRun, nowMs: number) {
   if (!kindOf(r.board)) return null;
+  /* A season is frozen at its close (release 580): a run whose ticket
+     began in a season already closed counts for nothing. */
+  const season = seasonOf(r.startMs) as string;
+  if (season !== seasonOf(nowMs) && (await isClosed(env, season))) return null;
   const at = new Date(nowMs).toISOString();
   const put = await putRun(env, userId, r, nowMs, at);
   if (!put) return null;
@@ -228,7 +233,12 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext): 
   ).bind(season, BOARD_SIZE).all<{ handle: string; points: number; texts: number; rank: number }>();
   const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM ratings WHERE season = ? AND points > 0`).bind(season).first<{ n: number }>();
   const entries = (rows.results ?? []).map((r) => ({ rank: r.rank, handle: r.handle, points: r.points, runs: r.texts }));
-  return json({ season, current: season === seasonOf(nowMs), of: n?.n ?? 0, entries }, request, env, { headers: boardHeaders(!!session) });
+  /* The season before this one, while it can be asked for (release 580):
+     the page's Last season. */
+  const before = shiftPeriod(seasonOf(nowMs) as string, -1) as string;
+  return json({
+    season, current: season === seasonOf(nowMs), of: n?.n ?? 0, entries, previous: before >= FIRST_SEASON ? before : null,
+  }, request, env, { headers: boardHeaders(!!session) });
 }
 
 /* A person's rating for their public profile: null while the switch is
@@ -249,7 +259,6 @@ export async function publicRating(env: Env, userId: string, nowMs = Date.now())
 export async function deleteRatingRows(env: Env, userId: string): Promise<void> {
   await env.DB.batch([
     env.DB.prepare(`DELETE FROM rating_runs WHERE user_id = ?`).bind(userId),
-    env.DB.prepare(`DELETE FROM rating_texts WHERE user_id = ?`).bind(userId),
     env.DB.prepare(`DELETE FROM ratings WHERE user_id = ?`).bind(userId),
   ]);
 }
@@ -314,4 +323,98 @@ export async function fillSeasonFromBoards(env: Env, job: string, nowMs = Date.n
     `DELETE FROM ratings WHERE season = ? AND NOT EXISTS (SELECT 1 FROM rating_runs x WHERE x.season = ratings.season AND x.user_id = ratings.user_id)`,
   ).bind(season).run();
   return n;
+}
+
+/* ---- Each Monday, and at a season's close (release 580) ---- */
+
+/* Statements a D1 batch takes at once, kept well under its limits. */
+const CHUNK = 80;
+async function inChunks(env: Env, stmts: D1PreparedStatement[]) {
+  for (let i = 0; i < stmts.length; i += CHUNK) await env.DB.batch(stmts.slice(i, i + CHUNK));
+}
+
+const isClosed = async (env: Env, season: string) =>
+  !!(await env.DB.prepare(`SELECT 1 FROM rating_jobs WHERE job = ?`).bind(`close-${season}`).first());
+
+interface SeasonRun {
+  user_id: string; text_key: string; board: string; wpm: number; chars: number; prior: number; d: number; points: number;
+}
+
+/* Works a season out again with what its results say (the plan,
+   "Calibrated by results"): each text's difficulty, and each fresh
+   board's factor, from the runs of everyone with five rated runs or
+   more; then every run's points, and every rating. Between Mondays a
+   rating moves only by new runs (Decisions, 2). */
+export async function recomputeSeason(env: Env, season: string, nowMs = Date.now()): Promise<{ runs: number; texts: number; people: number }> {
+  const at = new Date(nowMs).toISOString();
+  const { results } = await env.DB.prepare(
+    `SELECT user_id, text_key, board, wpm, chars, prior, d, points FROM rating_runs WHERE season = ?`,
+  ).bind(season).all<SeasonRun>();
+  const runs = results ?? [];
+  const unitOf = (r: SeasonRun) => (isFreshBoard(r.board) ? `b:${r.board}` : r.text_key);
+  const seen = observeDifficulty(runs.map((r) => ({
+    user: r.user_id, unit: unitOf(r), fresh: isFreshBoard(r.board), wpm: r.wpm, prior: r.prior, d: r.d,
+  })));
+  /* Each unit's difficulty: a fixed text's from its prior, a fresh
+     board's factor from 1. */
+  const priors = new Map<string, number>();
+  for (const r of runs) if (!priors.has(unitOf(r))) priors.set(unitOf(r), isFreshBoard(r.board) ? 1 : r.prior);
+  const dOf = new Map<string, number>();
+  const writes: D1PreparedStatement[] = [];
+  for (const [unit, prior] of priors) {
+    const o = seen.get(unit);
+    const d = blendDifficulty(prior, o ? o.n : 0, o ? o.observed : NaN);
+    dOf.set(unit, d);
+    writes.push(env.DB.prepare(
+      `INSERT INTO text_difficulty (key, prior, n, observed, d, updated) VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT (key) DO UPDATE SET prior = excluded.prior, n = excluded.n, observed = excluded.observed, d = excluded.d, updated = excluded.updated`,
+    ).bind(unit, prior, o ? o.n : 0, o ? o.observed : null, d, at));
+  }
+  const people = new Set<string>();
+  for (const r of runs) {
+    const unit = unitOf(r);
+    const d = isFreshBoard(r.board) ? clamp(r.prior * dOf.get(unit)!, D_MIN, D_MAX) : dOf.get(unit)!;
+    const points = runPoints({ wpm: r.wpm, d, chars: r.chars });
+    people.add(r.user_id);
+    if (points === r.points && Math.abs(d - r.d) < 1e-9) continue;
+    writes.push(env.DB.prepare(`UPDATE rating_runs SET d = ?, points = ? WHERE season = ? AND user_id = ? AND text_key = ?`)
+      .bind(d, points, season, r.user_id, r.text_key));
+  }
+  await inChunks(env, writes);
+  for (const u of people) await storeRating(env, u, season, at);
+  return { runs: runs.length, texts: priors.size, people: people.size };
+}
+
+/* The Monday recompute: in the first sweep of each UTC week once the
+   longest ticket of last week has expired, as the weekly leagues place
+   (lb/leagues.ts), once a week. */
+export async function weeklyRecompute(env: Env, nowMs = Date.now()) {
+  const week = periodOf("week", nowMs) as string;
+  const since = nowMs - periodStart(week)!;
+  if (since < TICKET_TTL_MS || since >= 24 * 3600_000) return null;
+  const claim = await env.DB.prepare(`INSERT INTO rating_jobs (job, at) VALUES (?, ?) ON CONFLICT (job) DO NOTHING`)
+    .bind(`recompute-${week}`, new Date(nowMs).toISOString()).run();
+  if ((claim.meta?.changes ?? 0) === 0) return null;
+  return recomputeSeason(env, seasonOf(nowMs) as string, nowMs);
+}
+
+/* A season's close: once the longest ticket begun in it has expired, it
+   is worked out a last time and frozen, with each person's place kept
+   (Decisions, 2). Nothing changes it after. */
+export async function closeRatingSeason(env: Env, nowMs = Date.now()) {
+  const now = seasonOf(nowMs) as string;
+  if (nowMs - periodStart(now)! < TICKET_TTL_MS) return null;
+  const season = shiftPeriod(now, -1) as string;
+  if (season < FIRST_SEASON) return null;
+  const claim = await env.DB.prepare(`INSERT INTO rating_jobs (job, at) VALUES (?, ?) ON CONFLICT (job) DO NOTHING`)
+    .bind(`close-${season}`, new Date(nowMs).toISOString()).run();
+  if ((claim.meta?.changes ?? 0) === 0) return null;
+  await recomputeSeason(env, season, nowMs);
+  const { results } = await env.DB.prepare(
+    `SELECT user_id, ROW_NUMBER() OVER (ORDER BY points DESC, at) AS place FROM ratings WHERE season = ? AND points > 0`,
+  ).bind(season).all<{ user_id: string; place: number }>();
+  const rows = results ?? [];
+  await inChunks(env, rows.map((r) => env.DB.prepare(`UPDATE ratings SET place = ?, place_of = ? WHERE season = ? AND user_id = ?`)
+    .bind(r.place, rows.length, season, r.user_id)));
+  return rows.length;
 }

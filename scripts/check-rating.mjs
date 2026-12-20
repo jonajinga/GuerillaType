@@ -28,7 +28,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  BEST_RUNS, KIND_CAP, SHORT_CAP, RATED_KINDS, countedRuns, isFreshBoard, isRatedBoard, isShortBoard, kindOf,
+  BEST_RUNS, KIND_CAP, SHORT_CAP, RATED_KINDS, blendDifficulty, countedRuns, observeDifficulty, isFreshBoard, isRatedBoard, isShortBoard, kindOf,
   lengthFactor, placeText, placeWeight, priorOf, ratingOf, runPoints,
 } from "../src/assets/js/engine/rating.js";
 import { boardPlainLetters, rankedText, useRankedQuotes } from "../src/assets/js/engine/ranked.js";
@@ -94,6 +94,22 @@ console.log("\n## A. The worked numbers");
     "the place: \"12th of 19\" under 30 people, then \"top 8%\", rounded up, top 1% at best");
 }
 
+{
+  /* Release 580: what results say. Two typists, five plain texts each,
+     and a text both type at two thirds of their speed: it reads 1.5
+     hard, and with two runs its difficulty moves a little toward that. */
+  const seen = [];
+  for (const [user, base] of [["a", 60], ["b", 90]]) {
+    for (let i = 0; i < 5; i++) seen.push({ user, unit: `t${i}`, fresh: false, wpm: base, prior: 1, d: 1 });
+    seen.push({ user, unit: "hard", fresh: false, wpm: base * 2 / 3, prior: 1, d: 1 });
+  }
+  const o = observeDifficulty(seen).get("hard");
+  chk(o.n === 2 && Math.abs(o.observed - 1.5) < 1e-9 && Math.abs(blendDifficulty(1, 2, 1.5) - 28 / 27) < 1e-12 && blendDifficulty(1, 25, 1.5) === 1.25 && blendDifficulty(1, 1e4, 9) === 1.6 && blendDifficulty(1, 1e4, 0.1) === 0.7,
+    "results correct a difficulty: D = (n x observed + 25 x prior) / (n + 25), held between 0.70 and 1.60");
+  const few = observeDifficulty(seen.filter((r) => r.unit === "hard" || r.unit === "t0"));
+  chk(few.size === 0, "a typist with fewer than five rated runs teaches nothing");
+}
+
 console.log("\n## B. The rated boards");
 {
   chk(RATED_KINDS.map((k) => k.name).join() === "Quotes and passages,Tests,Punctuation and numbers,Code", "the kinds rated so far: Quotes and passages, Tests, Punctuation and numbers, and Code (release 579)", RATED_KINDS.map((k) => k.name).join());
@@ -126,6 +142,9 @@ console.log("\n## C. The words");
     "the guide's examples are the numbers pinned above");
   chk(guide.includes('"12th of 19"') && guide.includes('"top 8%"') && guide.includes("Until 30 people have one"), "the guide says how a place reads");
   chk(guide.includes("At most 75 of the 250 runs can be of one kind, and at most 15 can be 15-second tests"), "the guide says both caps");
+  chk(guide.includes("Once a text has about 25 such runs, they weigh as much as its characters do, and a difficulty is held between 0.70 and 1.60.") && guide.includes("between Mondays a rating moves only by new runs. When a season ends, its ratings and places are frozen"),
+    "the guide says how results correct a difficulty, each Monday, and that a season freezes (release 580)");
+  chk(/id="rating-season"[^>]*hidden/.test(njk) && /data-season="last"/.test(njk) && /seg\.hidden = !previous/.test(read("src/assets/js/pages/rating-boot.js")), "This season and Last season, shown once a season has closed");
   chk(guide.includes("**Tests:** 15 seconds, 60 seconds, and 50 words, in every language, the Daily, the Weekly challenge, and the weekly hour."), "the guide lists the rated tests");
   chk(priv.includes("your best run on it: its board, layout, speed, accuracy, length, difficulty, points and time, and the rating worked out from them."), "the privacy page says what the rating keeps");
   const words = [guide, njk, read("src/assets/js/pages/rating-boot.js"), read("src/u.njk"), read("src/assets/js/pages/u-boot.js"), priv.match(/\*\*The rating\.\*\*[^\n]*/)?.[0] || ""];
@@ -166,7 +185,8 @@ if (B && built && API) {
   const ME = { season: "2026-Q4", current: true, points: 1746, runs: 50, full: 250, place: 3, of: 19, placeText: "3rd of 19", public: true,
     kinds: [{ id: "quotes", name: "Quotes and passages", runs: 44, points: 1600 }, { id: "tests", name: "Tests", runs: 6, points: 146 }], best: [] };
 
-  async function open({ signedIn = false } = {}) {
+  const asked = [];
+  async function open({ signedIn = false, board = BOARD } = {}) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
     const p = await ctx.newPage();
     p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
@@ -176,7 +196,8 @@ if (B && built && API) {
       const u = new URL(req.url());
       const send = (status, body) => r.fulfill({ status, contentType: "application/json", headers: cors, body: JSON.stringify(body) });
       if (u.pathname === "/auth/me") return signedIn ? send(200, { user: { id: "u-1", handle: "QuietOtter" }, expiresAt: new Date(Date.now() + 864e5).toISOString() }) : send(401, { error: "unauthenticated" });
-      if (u.pathname === "/rating") return send(200, BOARD);
+      if (u.pathname === "/rating" || u.pathname === "/rating/me") asked.push(u.pathname + u.search);
+      if (u.pathname === "/rating") return send(200, u.searchParams.get("season") ? { ...board, season: u.searchParams.get("season"), current: false, previous: null } : board);
       if (u.pathname === "/rating/me") return signedIn ? send(200, ME) : send(401, { error: "unauthenticated" });
       return send(404, { error: "not_found" });
     });
@@ -205,6 +226,22 @@ if (B && built && API) {
     chk(mine[0] === "Runs that count = 50 of 250" && mine[1] === "Quotes and passages = 44 runs" && mine[2] === "Tests = 6 runs" && /^Show my rating = On/.test(mine[3] || ""),
       "your runs that count, a row for each kind, and Show my rating", JSON.stringify(mine));
     chk(!(await vis(p, "#rating-private")), "with the switch on, no line about it being off");
+    await ctx.close();
+  }
+  {
+    const { ctx, p } = await open({ signedIn: true, board: { ...BOARD, season: "2027-Q1", previous: "2026-Q4" } });
+    await p.waitForFunction(() => !document.getElementById("rating-season").hidden, null, { timeout: 5000 }).catch(() => {});
+    chk(await vis(p, "#rating-season"), "once a season has closed: This season and Last season (release 580)");
+    asked.length = 0;
+    await p.click('#rating-season [data-season="last"]');
+    await p.waitForFunction(() => /Last season/.test(document.getElementById("rating-board-h").textContent), null, { timeout: 5000 }).catch(() => {});
+    chk(asked.includes("/rating?season=2026-Q4") && asked.includes("/rating/me?season=2026-Q4") && (await p.textContent("#rating-mine-h")).trim() === "Your rating last season",
+      "Last season asks for that season's list and your rating in it", asked.join(", "));
+    await ctx.close();
+  }
+  {
+    const { ctx, p } = await open();
+    chk(!(await vis(p, "#rating-season")), "before any season has closed, no season control");
     await ctx.close();
   }
   chk(!errors.length, "no page errors", errors.join(" | "));

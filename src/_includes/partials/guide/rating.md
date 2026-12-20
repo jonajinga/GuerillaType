@@ -15,7 +15,8 @@ Other test lengths, your own texts, lessons, drills, games, and any run with a m
 
 A run counts once it is posted and the server accepts it. Its points are its speed as the server measured it, in wpm, times the text's difficulty, times a length factor, to a tenth.
 
-- **Difficulty** comes from the text itself. Capitals, digits, punctuation, and long words cost more to type than plain lowercase letters, measured against the language's own common words, so a typical text is near 1.00. Every text is held between 0.80 and 1.40, and a short text is pulled toward 1.00, since a few characters say little about how hard it is. A test that draws fresh words each time is measured over the characters you reached. A curly quote or a dash costs what its plain key costs, and an accented letter what its plain letter costs.
+- **Difficulty** comes from the text itself. Capitals, digits, punctuation, and long words cost more to type than plain lowercase letters, measured against the language's own common words, so a typical text is near 1.00. From its characters alone, a text is held between 0.80 and 1.40, and a short text is pulled toward 1.00, since a few characters say little about how hard it is. A test that draws fresh words each time is measured over the characters you reached.
+- **Results** then correct it. Early each Monday, every run of the season says how hard its text was: for a typist with at least five rated runs, their usual speed on their other texts against their speed on this one. Once a text has about 25 such runs, they weigh as much as its characters do, and a difficulty is held between 0.70 and 1.60. A test that draws fresh words is corrected for each test as a whole. A curly quote or a dash costs what its plain key costs, and an accented letter what its plain letter costs.
 - **Length:** a run of 600 characters or more keeps all its points. A shorter one loses up to a fifth, in step with how short it is.
 
 For example, "Failure is impossible." has a difficulty of 1.02 and 22 characters, so a run of it at 80 wpm earns 65.8 points.
@@ -32,7 +33,7 @@ Beside your rating is your place among everyone with a rating this season. Until
 
 ### Seasons
 
-A season is a calendar quarter, and every rating starts at nothing on its first day. Runs posted this season before the rating took this shape count too, by the best that stands on each board.
+A season is a calendar quarter, and every rating starts at nothing on its first day. Early each Monday every rating is worked out again with the new difficulties; between Mondays a rating moves only by new runs. When a season ends, its ratings and places are frozen, and **Last season**, on the Rating page, shows them. Runs posted this season before the rating took this shape count too, by the best that stands on each board.
 
 ### Show or hide your rating
 

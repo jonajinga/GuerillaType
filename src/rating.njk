@@ -48,6 +48,12 @@ pageSlug: rating
     </div>
 
     <div class="glist__group" id="rating-board">
+      {#- Release 580: This season and Last season, shown once a season
+          has closed (GET /rating answers previous). -#}
+      <div class="seg seg--full" id="rating-season" role="group" aria-label="Season" hidden>
+        <button type="button" class="seg__opt" data-season="now" aria-pressed="true">This season</button>
+        <button type="button" class="seg__opt" data-season="last" aria-pressed="false">Last season</button>
+      </div>
       <h2 class="glist__title" id="rating-board-h">This season</h2>
       <ol class="glist__rows" id="rating-entries" aria-labelledby="rating-board-h"></ol>
       <p class="glist__footnote" id="rating-status" role="status">Loading the season.</p>
