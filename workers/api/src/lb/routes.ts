@@ -257,7 +257,7 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   const layout = isRankedLayout(body.layout) ? (body.layout as string) : "";
   const run: AcceptedRun = {
     board, layout, seed: t.s, startMs: t.i, nonce: t.n, computed, chars: v.chars, correct: v.correctChars,
-    active: activeMsOfLog(entries),
+    cursor: v.cursor, active: activeMsOfLog(entries),
   };
 
   /* A run faster than REVIEW_WPM waits for the owner (lb/fairness.ts):
@@ -277,6 +277,10 @@ export interface AcceptedRun {
   board: string; layout: string; seed: number; startMs: number; nonce: string;
   computed: { wpm: number; raw: number; acc: number; consistency: number; ms: number };
   chars: number; correct: number;
+  /* How far into the text the run reached (release 578), for the
+     rating's prior of a fresh board; a run held for review keeps none,
+     and its characters that stood stand in. */
+  cursor?: number;
   /* The replay's active time (release 311, engine/active-time.js), for
      Time typed; a run held for review keeps none, and counts its length. */
   active?: number;
@@ -364,9 +368,13 @@ export async function applyRun(env: Env, userId: string, r: AcceptedRun, proof: 
   /* Everything below counts a run once: the caller has recorded its
      log's fingerprint first (lb/fairness.ts, claimLog), and a log seen
      before never reaches here. */
-  /* Quotes and passages also count toward the season's rating (release
-     37, Q6), from this Worker's own replayed numbers. */
-  const rating = await recordRated(env, userId, board, rankedText(board, r.seed), computed.wpm, r.startMs, now);
+  /* A run of a rated board also counts toward the season's rating
+     (release 37, rebuilt in release 578), from this Worker's own
+     replayed numbers. */
+  const rating = await recordRated(env, userId, {
+    board, layout, text: rankedText(board, r.seed), wpm: computed.wpm, acc: computed.acc,
+    chars: r.correct, cursor: r.cursor ?? r.correct, nonce: r.nonce, startMs: r.startMs,
+  }, now);
   /* A rival (release 60): the run counts toward this week's speed, only
      while Find me a rival is on (social/rival.ts). */
   await recordRivalRun(env, userId, computed.wpm, now);

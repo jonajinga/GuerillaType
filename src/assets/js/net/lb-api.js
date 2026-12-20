@@ -133,13 +133,13 @@ export const reportEntry = ({ board, period, handle, reason }) =>
    any follow between you, both ways. */
 export const blockHandle = (handle) => apiFetch(`/blocks/${enc(handle)}`, { method: "POST" });
 
-/* The rating, seasons and tiers (release 37; workers/api/src/lb/rating.ts).
-   GET /rating/me?season= -> { season, current, points, texts, full, tier, next, public, tiers, best }.
+/* The rating and its seasons (release 37, rebuilt in release 578; workers/api/src/lb/rating.ts).
+   GET /rating/me?season= -> { season, current, points, runs, full, place, of, placeText, kinds, best, public }.
    Signed in only: only the person sees their own rating. */
 export const getMyRating = (season) =>
   apiFetch(`/rating/me${season ? `?season=${enc(season)}` : ""}`, { quiet: true });
 
-/* GET /rating?season= -> { season, current, entries: [{ rank, handle, points, texts, tier }], tiers }.
+/* GET /rating?season= -> { season, current, of, entries: [{ rank, handle, points, runs }] }.
    Only the people who turned on Show my rating are on it. */
 export const getRatingBoard = (season) =>
   apiFetch(`/rating${season ? `?season=${enc(season)}` : ""}`, { quiet: true });

@@ -41,6 +41,7 @@ import { sweepGameBoards } from "./lb/games.js";
 import { sweepSeqBoards } from "./lb/sequences.js";
 import { sweepActiveDays } from "./active-days.js";
 import { closeSeason } from "./lb/honors.js";
+import { fillSeasonFromBoards } from "./lb/rating.js";
 import type { Env } from "./env.js";
 
 /* Retention, in one place.
@@ -410,6 +411,15 @@ export async function runSweep(env: Env): Promise<void> {
     await notifyResets(env, nowMs);
   } catch (e) {
     console.error("[guerillatype-api] the starred boards' notices failed", e);
+  }
+  /* The rating (release 578, lb/rating.ts): once, this season's runs
+     already on the rated boards are filled into the rating. A failure
+     after the job is claimed leaves what was filled; the runs posted
+     since count as they arrive. */
+  try {
+    await fillSeasonFromBoards(env, "fill-578", nowMs);
+  } catch (e) {
+    console.error("[guerillatype-api] filling the rating from the boards failed", e);
   }
   /* Season honors (release 270, lb/honors.ts): the top three of each
      ranked board, once, in the first sweep a week after a season

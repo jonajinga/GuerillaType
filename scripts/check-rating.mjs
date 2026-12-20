@@ -1,0 +1,215 @@
+#!/usr/bin/env node
+/* check-rating: the rating, rebuilt (release 578; plans/rating-and-competition.md, P1).
+
+   Node (always):
+     A. The worked numbers of the plan: a run's points from its speed,
+        the text's difficulty and its length (the table under "Points for
+        one run"); the weights of the places (0.97 a place, never under a
+        hundredth, 33.99 over 250); the ratings of 250, 120, 50 and 20
+        runs of 67 points; the caps (250 runs, 75 of a kind, 15 of
+        15-second tests); the place ("12th of 19" under 30 people, then
+        "top 8%").
+     B. The rated boards and their kinds, and that a library board takes
+        a plain letter for an accented one (release 573, the base the
+        rating trusts).
+     C. The words: the guide, the privacy page and the Rating page say
+        the same rules, and no word of a tier is left on them.
+
+   Build (with _site): the page is built only with accounts.
+
+   Browser (BASE_URL, accounts on; the service is answered by the gate
+   itself): signed out, the season's list and the rule; signed in, your
+   rating large, your place under it, your runs and a row for each kind.
+
+     node scripts/check-rating.mjs
+     BASE_URL=http://127.0.0.1:8765 node scripts/check-rating.mjs */
+
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  BEST_RUNS, KIND_CAP, SHORT_CAP, RATED_KINDS, countedRuns, isFreshBoard, isRatedBoard, isShortBoard, kindOf,
+  lengthFactor, placeText, placeWeight, priorOf, ratingOf, runPoints,
+} from "../src/assets/js/engine/rating.js";
+import { boardPlainLetters, rankedText, useRankedQuotes } from "../src/assets/js/engine/ranked.js";
+import QUOTES from "../src/assets/js/engine/ranked-quotes.js";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const SITE = join(ROOT, "_site");
+const B = (process.env.BASE_URL || "").replace(/\/$/, "");
+let pass = 0, fail = 0;
+const chk = (ok, n, x = "") => {
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${ok || !x ? "" : "  -- " + String(x).slice(0, 400)}`);
+  ok ? pass++ : fail++;
+};
+const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
+useRankedQuotes(QUOTES);
+
+/* The sentence the Rating page shows to everyone (the plan, P1). */
+const RULE = "Your best 250 runs count. Each counts a little less than the one before it, and none counts less than a hundredth.";
+
+console.log("\n## A. The worked numbers");
+{
+  /* The table under "Points for one run": speed, characters, the
+     difficulty the plan's script measured (to more places than the table
+     shows), and the points. The two quotes' difficulty is measured here
+     from the text itself. */
+  const failure = rankedText("q-anthony-failure", 0);
+  const aurelius = rankedText("q-aurelius-what-is-my-ruling-faculty-now-to-me-and", 0);
+  const dF = priorOf(failure), dA = priorOf(aurelius);
+  chk(failure === "Failure is impossible." && dF.toFixed(2) === "1.02" && runPoints({ wpm: 80, d: dF, chars: 22 }) === 65.8,
+    "a short quote, \"Failure is impossible.\", 22 characters, D 1.02, at 80 wpm: 65.8 points", `${dF} ${runPoints({ wpm: 80, d: dF, chars: 22 })}`);
+  /* The plan's table says 60.9 for this one; measured here the text's
+     difficulty is 0.9753, which shows as 0.98 and makes 60.8. */
+  chk(Array.from(aurelius).length === 272 && dA.toFixed(2) === "0.98" && runPoints({ wpm: 70, d: dA, chars: 272 }) === 60.8,
+    "a long quote (Marcus Aurelius, 272 characters), D 0.98, at 70 wpm: 60.8 points", `${dA} ${runPoints({ wpm: 70, d: dA, chars: 272 })}`);
+  const rows = [[72, 360, 0.963, 63.8], [85, 106, 0.973, 69.1], [60, 300, 1.098, 59.3]];
+  chk(rows.every(([w, c, d, p]) => runPoints({ wpm: w, d, chars: c }) === p),
+    "60 s English (360 characters, 72 wpm), 15 s (106, 85 wpm), punctuation and numbers (300, 60 wpm): 63.8, 69.1 and 59.3", rows.map(([w, c, d]) => runPoints({ wpm: w, d, chars: c })).join());
+  chk(Math.abs(lengthFactor(22) - 0.8073) < 1e-4 && lengthFactor(600) === 1 && lengthFactor(6000) === 1 && Math.abs(lengthFactor(0) - 0.8) < 1e-12,
+    "the length factor: 1 - 0.2 x (1 - characters / 600), whole from 600 characters");
+  chk(priorOf("SELECT NAME FROM USERS WHERE ID = 1 AND ROLE = 'ADMIN' ORDER BY NAME;".repeat(4)) <= 1.4 && priorOf("a".repeat(400)) >= 0.8,
+    "a text's difficulty is held between 0.80 and 1.40");
+  chk(priorOf("“Don’t,” she said — café.") === priorOf("\"Don't,\" she said - cafe."),
+    "a curly quote, a dash and an accented letter cost what their plain keys cost");
+
+  chk(placeWeight(1) === 1 && placeWeight(2) === 0.97 && placeWeight(10).toFixed(2) === "0.76" && placeWeight(60).toFixed(2) === "0.17" && placeWeight(100).toFixed(2) === "0.05",
+    "the best run counts in full, the second 0.97, the tenth 0.76, the sixtieth 0.17, the hundredth 0.05");
+  chk(placeWeight(152) > 0.01 && placeWeight(153) === 0.01 && placeWeight(250) === 0.01, "from the 153rd run on, each counts a hundredth");
+  let sum = 0, ten = 0, fifty = 0, tail = 0;
+  for (let n = 1; n <= 250; n++) { const w = placeWeight(n); sum += w; if (n <= 10) ten += w; if (n <= 50) fifty += w; if (n > 150) tail += w; }
+  chk(sum.toFixed(2) === "33.99" && (ten / sum * 100).toFixed(1) === "25.8" && (fifty / sum * 100).toFixed(1) === "76.7" && (tail / sum * 100).toFixed(1) === "2.9",
+    "the weights of 250 places add to 33.99; the best ten carry 25.8%, the best fifty 76.7%, runs 151 to 250 2.9%", `${sum} ${ten / sum} ${fifty / sum} ${tail / sum}`);
+  const kinds = ["quotes", "tests", "pn", "code"];
+  const full = (n) => ratingOf(Array.from({ length: n }, (_, i) => ({ points: 67, kind: kinds[i % 4] }))).rating;
+  chk([250, 120, 50, 20].map(full).join() === "2277,2176,1746,1019", "250 runs at 67 points make 2,277; 120 make 2,176; 50 make 1,746; 20 make 1,019", [250, 120, 50, 20].map(full).join());
+
+  chk(BEST_RUNS === 250 && KIND_CAP === 75 && SHORT_CAP === 15, "the caps: 250 runs, 75 of one kind, 15 of 15-second tests");
+  const one = countedRuns(Array.from({ length: 300 }, () => ({ points: 50, kind: "quotes" })));
+  const shorts = countedRuns(Array.from({ length: 40 }, () => ({ points: 90, kind: "tests", short: true })));
+  const four = countedRuns(kinds.flatMap((k) => Array.from({ length: 80 }, () => ({ points: 50, kind: k }))));
+  chk(one.length === 75 && shorts.length === 15 && four.length === 250, "one kind gives at most 75, 15-second tests at most 15, and four kinds fill 250", `${one.length} ${shorts.length} ${four.length}`);
+
+  chk(placeText(12, 19) === "12th of 19" && placeText(29, 29) === "29th of 29" && placeText(8, 100) === "top 8%" && placeText(1, 30) === "top 4%" && placeText(1, 5000) === "top 1%" && placeText(0, 10) === "",
+    "the place: \"12th of 19\" under 30 people, then \"top 8%\", rounded up, top 1% at best");
+}
+
+console.log("\n## B. The rated boards");
+{
+  chk(RATED_KINDS.map((k) => k.name).join() === "Quotes and passages,Tests", "the kinds rated so far: Quotes and passages, and Tests", RATED_KINDS.map((k) => k.name).join());
+  const quotes = ["quote-short", "quote-medium", "quote-long", "year", "q-anthony-failure"];
+  chk(quotes.every((b) => kindOf(b) === "quotes") && kindOf("weekly") === "tests", "the quote boards, a quote's own board and the year's text are quotes and passages; the Weekly is a test");
+  const unrated = ["time-30", "words-10", "words-100", "time-600", "q-no-such-quote", ""];
+  chk(unrated.every((b) => !isRatedBoard(b)), "a board outside the rated kinds is not rated", unrated.filter(isRatedBoard).join());
+  chk(isFreshBoard("time-60") && isFreshBoard("words-50") && !isFreshBoard("quote-short") && !isFreshBoard("daily") && !isFreshBoard("weekly") && isShortBoard("time-15") && !isShortBoard("time-60"),
+    "a test that draws fresh words makes each run its own text; 15-second tests are counted for their cap");
+  chk([...quotes, "weekly"].every((b) => boardPlainLetters(b)), "every rated library board takes a plain letter for an accented one (release 573)");
+  const verify = read("src/assets/js/engine/verify.js");
+  chk(/const plainLetters = boardPlainLetters\(board\);/.test(verify), "and the replay takes that rule from the board, never the caller");
+  const ts = read("workers/api/src/lb/rating.ts");
+  chk(/recordRated\(env: Env, userId: string, r: RatedRun/.test(ts) && /runPoints\(\{ wpm: r\.wpm, d, chars: r\.chars \}\)/.test(ts) && /ratingOf\(runs\)/.test(ts),
+    "the account service works points and ratings out with engine/rating.js, from its own replay");
+  chk(/text_difficulty/.test(read("workers/api/migrations/0102_rating_v2.sql")) && /rating_runs/.test(read("workers/api/migrations/0102_rating_v2.sql")), "migration 0102 keeps each run and each text's difficulty");
+}
+
+console.log("\n## C. The words");
+{
+  const squash = (s) => s.replace(/\s+/g, " ");
+  const guide = squash(read("src/_includes/partials/guide/rating.md"));
+  const njk = read("src/rating.njk");
+  const priv = squash(read("src/privacy.md"));
+  chk(guide.includes(RULE) && njk.includes(RULE), "the guide and the Rating page say the rule in the same words", RULE);
+  chk(guide.includes('"Failure is impossible." has a difficulty of 1.02 and 22 characters, so a run of it at 80 wpm earns 65.8 points.') && guide.includes("50 runs of 67 points make a rating of 1,746, and 250 of them make 2,277."),
+    "the guide's examples are the numbers pinned above");
+  chk(guide.includes('"12th of 19"') && guide.includes('"top 8%"') && guide.includes("Until 30 people have one"), "the guide says how a place reads");
+  chk(guide.includes("At most 75 of the 250 runs can be of one kind"), "the guide says the cap of a kind");
+  chk(priv.includes("your best run on it: its board, layout, speed, accuracy, length, difficulty, points and time, and the rating worked out from them."), "the privacy page says what the rating keeps");
+  const words = [guide, njk, read("src/assets/js/pages/rating-boot.js"), read("src/u.njk"), read("src/assets/js/pages/u-boot.js"), priv.match(/\*\*The rating\.\*\*[^\n]*/)?.[0] || ""];
+  chk(words.every((w) => !/\btiers?\b/i.test(w.replace(/\{#[\s\S]*?#\}/g, "").replace(/\/\*[\s\S]*?\*\//g, ""))), "no word of a tier is left on the rating's pages");
+  const boot = read("src/assets/js/pages/rating-boot.js");
+  chk(/whole\(d\.points\)/.test(boot) && /sentence\(d\.placeText\)/.test(boot) && /paintKinds\(d\.kinds\)/.test(boot), "the page draws the service's rating, place and kinds");
+  chk(/permalink: on \? "\/rating\/" : false/.test(read("src/rating.11tydata.js")), "the page is built only with accounts");
+}
+
+/* ================================================================ build */
+const built = existsSync(join(SITE, "index.html"));
+const apiOf = (html) => {
+  const tag = (html.match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [])[0];
+  if (!tag) return null;
+  const m = tag.match(/\bcontent=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+  const v = m && (m[1] ?? m[2] ?? m[3]);
+  return v ? v.replace(/\/$/, "") : null;
+};
+let API = null;
+if (built) {
+  API = apiOf(readFileSync(join(SITE, "index.html"), "utf8"));
+  console.log(`\n## D. The build, with accounts ${API ? "on" : "off"}`);
+  const page = join(SITE, "rating", "index.html");
+  chk(API ? existsSync(page) : !existsSync(page), API ? "the Rating page is built" : "no Rating page without accounts");
+}
+
+/* ================================================================ browser */
+if (B && built && API) {
+  console.log("\n## E. In a browser, against a stand-in service");
+  const { chromium } = await import("./lib/gate-browser.mjs");
+  const browser = await chromium.launch();
+  const errors = [];
+  const cors = { "access-control-allow-origin": new URL(B).origin, "access-control-allow-credentials": "true", "access-control-allow-headers": "Content-Type", "access-control-allow-methods": "GET,POST,PUT,DELETE" };
+  const session = () => JSON.stringify({ user: { id: "u-1", handle: "QuietOtter" }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() });
+  const BOARD = { season: "2026-Q4", current: true, of: 19, entries: [
+    { rank: 1, handle: "BraveFinch", points: 2180, runs: 120 }, { rank: 3, handle: "QuietOtter", points: 1746, runs: 50 },
+  ] };
+  const ME = { season: "2026-Q4", current: true, points: 1746, runs: 50, full: 250, place: 3, of: 19, placeText: "3rd of 19", public: true,
+    kinds: [{ id: "quotes", name: "Quotes and passages", runs: 44, points: 1600 }, { id: "tests", name: "Tests", runs: 6, points: 146 }], best: [] };
+
+  async function open({ signedIn = false } = {}) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+    await p.route(`${API}/**`, async (r) => {
+      const req = r.request();
+      if (req.method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors });
+      const u = new URL(req.url());
+      const send = (status, body) => r.fulfill({ status, contentType: "application/json", headers: cors, body: JSON.stringify(body) });
+      if (u.pathname === "/auth/me") return signedIn ? send(200, { user: { id: "u-1", handle: "QuietOtter" }, expiresAt: new Date(Date.now() + 864e5).toISOString() }) : send(401, { error: "unauthenticated" });
+      if (u.pathname === "/rating") return send(200, BOARD);
+      if (u.pathname === "/rating/me") return signedIn ? send(200, ME) : send(401, { error: "unauthenticated" });
+      return send(404, { error: "not_found" });
+    });
+    if (signedIn) {
+      await p.goto(`${B}/privacy/`, { waitUntil: "load" });
+      await p.evaluate((s) => localStorage.setItem("tt:session.v1", s), session());
+    }
+    await p.goto(`${B}/rating/`, { waitUntil: "load" });
+    await p.waitForFunction(() => document.querySelectorAll("#rating-entries li").length > 0, null, { timeout: 10000 }).catch(() => {});
+    return { ctx, p };
+  }
+  const vis = (p, sel) => p.isVisible(sel).catch(() => false);
+  const rows = (p, sel) => p.$$eval(`${sel} .glist__row`, (rs) => rs.map((r) => [...r.querySelectorAll(".glist__label, .glist__value")].map((s) => s.textContent.replace(/\s+/g, " ").trim()).join(" = ")));
+  {
+    const { ctx, p } = await open();
+    const list = await rows(p, "#rating-entries");
+    chk(list.length === 2 && /^1st BraveFinch = 2,180$/.test(list[0]) && /^3rd QuietOtter = 1,746$/.test(list[1]), "signed out: the season's list, each row a place among everyone, a codename and a whole rating", JSON.stringify(list));
+    chk(!(await vis(p, "#rating-mine")) && (await p.textContent("#rating-board")).includes(RULE), "no rating of your own, and the rule beneath the list");
+    await ctx.close();
+  }
+  {
+    const { ctx, p } = await open({ signedIn: true });
+    await p.waitForFunction(() => !document.getElementById("rating-mine").hidden, null, { timeout: 10000 }).catch(() => {});
+    chk((await p.textContent("#rating-points")).trim() === "1,746" && (await p.textContent("#rating-place")).trim() === "3rd of 19", "signed in: your rating large, your place under it");
+    const mine = await rows(p, "#rating-rows");
+    chk(mine[0] === "Runs that count = 50 of 250" && mine[1] === "Quotes and passages = 44 runs" && mine[2] === "Tests = 6 runs" && /^Show my rating = On/.test(mine[3] || ""),
+      "your runs that count, a row for each kind, and Show my rating", JSON.stringify(mine));
+    chk(!(await vis(p, "#rating-private")), "with the switch on, no line about it being off");
+    await ctx.close();
+  }
+  chk(!errors.length, "no page errors", errors.join(" | "));
+  await browser.close();
+} else if (built && !API) {
+  console.log("\n(accounts off: nothing to open in a browser; D holds that there is no page)");
+} else {
+  console.log("\n(BASE_URL not set or no _site: the browser checks are skipped)");
+}
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

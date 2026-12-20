@@ -1,9 +1,11 @@
 /* /rating/: the Rating page (src/rating.njk; release 37, plans/boards.md,
-   Q6 to Q10). Built only with accounts.
+   Q6 to Q10; rebuilt in release 578, plans/rating-and-competition.md,
+   P1). Built only with accounts.
 
-   - Signed in, the first group is your own rating, tier and texts for
-     this season (GET /rating/me), seen by you alone, and whether Show my
-     rating is on; its row opens Your public page, where the switch is.
+   - Signed in, the first group is your own rating, place and runs for
+     this season (GET /rating/me), with a row for each kind of run that
+     counts, seen by you alone, and whether Show my rating is on; its row
+     opens Your public page, where the switch is.
    - For everyone, the season's list (GET /rating): only the people who
      have Show my rating on (it starts on), ranked by rating.
    - Signed out, nothing personal is asked for, and one line says a
@@ -22,8 +24,38 @@ const status = $("rating-status");
 const signedOut = $("rating-signed-out");
 let account = null;
 
-const points = (n) => `${Number(n).toFixed(1).replace(/\.0$/, "")} points`;
+const whole = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
 const set = (el, text) => { if (el) el.textContent = text; };
+const runs = (n) => `${whole(n)} ${n === 1 ? "run" : "runs"}`;
+/* "12th of 19" or "top 8%", from the service, as a line of its own. */
+const sentence = (s) => (s ? s[0].toUpperCase() + s.slice(1) : "");
+
+/* A row for each kind of run that counts, after Runs that count, drawn
+   again on each paint. */
+function paintKinds(kinds) {
+  const rows = $("rating-rows");
+  if (!rows) return;
+  rows.querySelectorAll("[data-rating-kind]").forEach((x) => x.remove());
+  const after = $("rating-runs") && $("rating-runs").closest("li");
+  let at = after;
+  for (const k of Array.isArray(kinds) ? kinds : []) {
+    if (!k || typeof k.name !== "string") continue;
+    const li = document.createElement("li");
+    li.dataset.ratingKind = String(k.id || "");
+    const row = document.createElement("div");
+    row.className = "glist__row";
+    const label = document.createElement("span");
+    label.className = "glist__label";
+    label.textContent = k.name;
+    const value = document.createElement("span");
+    value.className = "glist__value";
+    value.textContent = runs(k.runs);
+    row.append(label, value);
+    li.append(row);
+    if (at) at.after(li); else rows.prepend(li);
+    at = li;
+  }
+}
 
 const handle = () => {
   const a = account && account.getAccount();
@@ -37,21 +69,15 @@ async function paintMine(lb) {
   if (!who) return;
   let d;
   try { d = await lb.getMyRating(); } catch { return; }
-  /* The figure large, its unit small (the Apple way, family E). */
-  const big = $("rating-points");
-  if (big) {
-    const n = document.createElement("span");
-    n.textContent = Number(d.points).toFixed(1).replace(/\.0$/, "");
-    const u = document.createElement("span");
-    u.className = "cp-hero__unit";
-    u.textContent = " points";
-    big.replaceChildren(n, u);
+  /* The figure large (the Apple way, family E), the place under it. */
+  set($("rating-points"), whole(d.points));
+  const place = $("rating-place");
+  if (place) {
+    place.textContent = sentence(d.placeText);
+    place.hidden = !d.placeText;
   }
-  set($("rating-tier"), d.tier ? d.tier.name : "None yet");
-  set($("rating-texts"), `${d.texts} of ${d.full}`);
-  const nextRow = $("rating-next-row");
-  if (nextRow) nextRow.hidden = !d.next;
-  if (d.next) set($("rating-next"), `${d.next.name} at ${points(d.next.points)}`);
+  set($("rating-runs"), `${whole(d.runs)} of ${whole(d.full)}`);
+  paintKinds(d.kinds);
   set($("rating-shown"), d.public ? "On" : "Off");
   const priv = $("rating-private");
   if (priv) priv.hidden = !!d.public;
@@ -63,7 +89,7 @@ async function paintBoard(lb) {
   try {
     d = await lb.getRatingBoard();
   } catch {
-    set(status, "The season could not be loaded. Try again later.");
+    set(status, "The season did not load. Try again later.");
     return;
   }
   list.replaceChildren(...d.entries.map((e) => {
@@ -75,7 +101,7 @@ async function paintBoard(lb) {
     label.append(`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo));
     const value = document.createElement("span");
     value.className = "glist__value";
-    value.textContent = `${points(e.points)}, ${e.tier ? e.tier.name : ""}`.replace(/, $/, "");
+    value.textContent = whole(e.points);
     row.append(label, value);
     li.append(row);
     return li;

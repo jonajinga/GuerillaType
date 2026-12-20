@@ -242,17 +242,15 @@
         <p class="glist__footnote">The best place on any board each week, or each month once the record is older than six weeks.</p>
         </section>
 
-      {#- Release 37 (Q10): the season's rating and tier, only while its
-          owner has Show my rating on, as it starts, and has a rated
-          text this season. The account service adds it to the profile
+      {#- Release 37 (Q10), rebuilt in release 578: the season's rating
+          and place, only while its owner has Show my rating on, as it
+          starts, and has a rated run this season. The account service adds it to the profile
           then, and not otherwise. -#}
       <section class="glist__group" aria-labelledby="u-rating-h" id="u-rating-part" hidden>
         <h2 class="glist__title" id="u-rating-h">Rating</h2>
         <dl class="glist__rows u-fav">
-          <div class="glist__row"><dt class="glist__label">Tier</dt><dd class="glist__value" id="u-rating-tier"></dd></div>
-          <div class="glist__row"><dt class="glist__label">Rating</dt><dd class="glist__value" id="u-rating-points"></dd></div>
+          <div class="glist__row"><dt class="glist__label">This season</dt><dd class="glist__value" id="u-rating-points"></dd></div>
         </dl>
-        <p class="glist__footnote">This season&rsquo;s rating, worked out by the account service from quotes and passages.</p>
       </section>
 
       {#- Season honors (release 270; plans/coins.md, C2): a place in the

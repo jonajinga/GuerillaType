@@ -130,8 +130,8 @@ export default {
       },
       {
         slug: "rating", title: "Rating", accounts: true,
-        summary: "How the rating and its tier are worked out from quote and passage runs each season.",
-        asks: ["what is my rating", "bronze silver gold platinum diamond", "how is rating calculated", "season rating", "show my rating", "tier"],
+        summary: "How a run earns points from its speed, the text's difficulty and its length, and how your best 250 runs make your rating and place each season.",
+        asks: ["what is my rating", "how is rating calculated", "points for a run", "text difficulty", "season rating", "my place", "show my rating", "best 250 runs"],
         covers: ["page:/rating/"],
         also: ["ranked-runs", "weekly-leagues", "season-honors", "your-public-page"],
         open: [{ label: "Open Rating", href: "/rating/" }],

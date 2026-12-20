@@ -6,7 +6,7 @@
    the board read back) is tested in workers/api/test/leagues.test.ts.
 
    Node, always:
-     A. The rules: the leagues are the rating's tiers, Bronze to
+     A. The rules: five leagues, Bronze to
         Diamond; boards of about 30 by speed, a small board joining its
         nearest (55.5 A), and fewer than 10 in all on one board, one or
         two included (the owner, 22 November 2026); the
@@ -44,7 +44,6 @@ import { fileURLToPath } from "node:url";
 import {
   DOWN, LEVELS, MIN_BOARD, SIZE, TOP_LEVEL, UP, buildBoards, levelAt, moveCount, movedLevel, rankBoard,
 } from "../src/assets/js/engine/leagues.js";
-import { TIERS } from "../src/assets/js/engine/rating.js";
 import { isImprovedBoard } from "../src/assets/js/engine/improved.js";
 import {
   EMPTY, GROUPS, NOTE, NO_BOARD, SIGNED_OUT, UNLISTED, entryLabel, failText, groupsOf, introText, leagueName, movedText,
@@ -66,7 +65,7 @@ const squash = (s) => s.replace(/\s+/g, " ");
 /* The sentences the guide and the privacy page hold. */
 const GUIDE = [
   "puts you on a board with about 30 typists near your speed each week. Everyone signed in starts in one; to leave, press Leave weekly leagues on the same page.",
-  "There are five leagues, named for the rating's tiers: Bronze, Silver, Gold, Platinum and Diamond. Everyone starts in Bronze.",
+  "There are five leagues: Bronze, Silver, Gold, Platinum and Diamond. Everyone starts in Bronze.",
   "A board that would have fewer than 10 typists joins the board nearest to it in speed, and when fewer than 10 are placed in all, they share one board.",
   "Your score for the week is your best ranked run of the week, as the server measured it.",
   "When the week ends, the top 5 on a board move up a league and the bottom 5 move down. A board with fewer than 25 typists listed moves one in six each way, rounded up, and a typist listed alone moves nowhere. Nobody moves up from Diamond or down from Bronze. A week without a ranked run keeps your league, and you are not listed that week.",
@@ -80,8 +79,8 @@ const PRIVACY = [
 
 console.log("\n## A. The rules");
 {
-  chk(JSON.stringify(LEVELS.map((l) => l.name)) === JSON.stringify(TIERS.map((t) => t.name)) && LEVELS.map((l) => l.name).join() === "Bronze,Silver,Gold,Platinum,Diamond" && TOP_LEVEL === 4,
-    "the leagues are the rating's tiers, Bronze to Diamond", LEVELS.map((l) => l.name).join());
+  chk(LEVELS.map((l) => l.name).join() === "Bronze,Silver,Gold,Platinum,Diamond" && TOP_LEVEL === 4,
+    "five leagues, Bronze to Diamond", LEVELS.map((l) => l.name).join());
   chk(SIZE === 30 && MIN_BOARD === 10 && UP === 5 && DOWN === 5, "about 30 a board, a board under 10 joining its nearest, 5 up and 5 down (55.1 A, 55.5 A)", `${SIZE} ${MIN_BOARD} ${UP} ${DOWN}`);
   chk(JSON.stringify([30, 25, 24, 12, 6, 2, 1, 0].map(moveCount)) === "[5,5,4,2,1,1,0,0]", "one in six each way on a smaller list, rounded up; nobody alone moves", JSON.stringify([30, 25, 24, 12, 6, 2, 1, 0].map(moveCount)));
   const board = (level, n) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, handle: `H${String(i).padStart(2, "0")}`, level, best: 120 - i, at: "" }));

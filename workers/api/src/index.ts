@@ -199,7 +199,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   // Weekly leagues (release 55). See src/lb/leagues.ts.
   if (m === "GET" && pathname === "/leagues") return leagues.get(request, env, ctx);
   if (m === "PUT" && pathname === "/leagues") return leagues.put(request, env, ctx);
-  // The rating, seasons and tiers (release 37). See src/lb/rating.ts.
+  // The rating and its seasons (release 37, rebuilt in release 578). See src/lb/rating.ts.
   if (m === "GET" && pathname === "/rating") return rating.board(request, env, ctx);
   if (m === "GET" && pathname === "/rating/me") return rating.mine(request, env, ctx);
   if (m === "PUT" && pathname === "/rating/public") return rating.setPublic(request, env, ctx);
