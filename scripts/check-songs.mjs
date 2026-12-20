@@ -3,7 +3,7 @@
    November 2026).
 
    Every song is typed from a Project Gutenberg transcription of a
-   printing dated 1930 or earlier, and was first published in 1930 or
+   printing dated PD_LAST_YEAR or earlier, and was first published in PD_LAST_YEAR or
    earlier, so its words are in the public domain in the United States.
    Its source and its reason are the only evidence it may be on the site,
    so this holds each song to them.
@@ -44,6 +44,7 @@ import { plainKey, baseLetter } from "../src/assets/js/engine/plain-keys.js";
 import { songShard as pageShard, SHARDS as PAGE_SHARDS } from "../src/assets/js/songs/data.js";
 import { songShard as cardShard, SONG_SHARDS as CARD_SHARDS } from "../lib/og/resolve.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
+import { PD_LAST_YEAR, PD_BEFORE, beforeOk } from "./lib/pd-year.mjs";
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
@@ -63,17 +64,17 @@ chk(new Set(ids).size === ids.length, "every id is unique");
 chk(ids.every((s) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s) && s.length <= 80), "every id is lower case, digits and hyphens, at most 80 long");
 const thin = M.filter((s) => !s.title || !s.writer || !Number.isInteger(s.year) || !KINDS.has(s.kind) || !s.country || !s.rights || !s.source).map((s) => s.id);
 chk(thin.length === 0, "every song has a title, a writer, a year, a kind, a country, a source and a reason", some(thin));
-const late = M.filter((s) => !(s.year <= 1930)).map((s) => `${s.id} (${s.year})`);
-chk(late.length === 0, "every song was first published in 1930 or earlier", some(late));
+const late = M.filter((s) => !(s.year <= PD_LAST_YEAR)).map((s) => `${s.id} (${s.year})`);
+chk(late.length === 0, `every song was first published in ${PD_LAST_YEAR} or earlier`, some(late));
 const src = M.filter((s) => !(s.source.kind === "pg" && Number.isInteger(s.source.ebook) && s.source.book && s.source.printed && Number.isInteger(s.source.line) && s.source.start && Number.isInteger(s.source.lastLine) && s.source.last));
 chk(src.length === 0, "every source names its ebook, the printing and the song's first and last lines", some(src.map((s) => s.id)));
 /* The printing's own year: the first year its line names (a reprint's
    year may follow it, as Dover's of Child's ballads does). */
 const printYear = (p) => Number((/\b(1[5-9]\d\d)\b/.exec(p) || [])[1]);
-const latePrint = M.filter((s) => !(printYear(s.source.printed) <= 1930)).map((s) => `${s.id} (${s.source.printed})`);
-chk(latePrint.length === 0, "every song is typed from a printing dated 1930 or earlier", some(latePrint));
-const reason = M.filter((s) => !(s.rights.includes(String(s.year)) && /before 1931/.test(s.rights) && /public domain in the United States/.test(s.rights)));
-chk(reason.length === 0, "every reason says the year and that it is before 1931, and so in the public domain in the United States", some(reason.map((s) => s.id)));
+const latePrint = M.filter((s) => !(printYear(s.source.printed) <= PD_LAST_YEAR)).map((s) => `${s.id} (${s.source.printed})`);
+chk(latePrint.length === 0, `every song is typed from a printing dated ${PD_LAST_YEAR} or earlier`, some(latePrint));
+const reason = M.filter((s) => !(s.rights.includes(String(s.year)) && beforeOk(s.rights) && /public domain in the United States/.test(s.rights)));
+chk(reason.length === 0, `every reason says the year and that it is before a year no later than ${PD_BEFORE}, and so in the public domain in the United States`, some(reason.map((s) => s.id)));
 const sacredT = M.filter((s) => SACRED_TITLE.test(s.title)).map((s) => s.title);
 chk(sacredT.length === 0, "no hymn, carol or spiritual by its title", some(sacredT));
 chk(M.every((s) => !("note" in s) && !("contentNote" in s)), "no song carries a content note (the owner's rule)");
@@ -274,7 +275,7 @@ if (B) {
   const backs = await page.evaluate(() => [...document.querySelectorAll("a")].filter((a) => /Back to the song|the song/i.test(a.textContent + (a.getAttribute("aria-label") || ""))).map((a) => a.getAttribute("href")));
   chk(backs.some((h) => h && h.startsWith(`/read/?song=${song.id}`)), "the practice page's way back goes to the song in the reader", JSON.stringify(backs.slice(0, 3)));
   const credit = await page.evaluate(() => [...document.querySelectorAll(".results__credit")].map((p) => p.textContent).join(" "));
-  chk(credit.includes(song.source) && /before 1931/.test(credit), "the results card's Details names the song's source and its reason", credit.slice(0, 120));
+  chk(credit.includes(song.source) && beforeOk(credit), "the results card's Details names the song's source and its reason", credit.slice(0, 120));
 
   /* The share link names the song and its page, never its words: the
      link the results card's Share builds (share/result-link.js build). */

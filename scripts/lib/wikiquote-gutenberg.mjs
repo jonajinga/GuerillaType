@@ -1,6 +1,6 @@
 /* B of scripts/find-wikiquote-quotes.mjs: authors the site does not hold
    (notes/quotes.md, step 8; notes/quotes-wikiquote.md). Each line
-   Wikiquote lists for such an author, from a work published in 1930 or
+   Wikiquote lists for such an author, from a work published in PD_LAST_YEAR or
    earlier, is looked for in Project Gutenberg's transcriptions of that
    author's own works: collected and single works in English, never an
    anthology of several hands, a translation or a book about the author.
@@ -22,6 +22,7 @@ import { wikiIndex, linesByPage, unitsOf, windowOf, libraryDocs, MATCH } from ".
 import { matchLines, lineWords, tokens } from "./line-match.mjs";
 import { DupIndex, words } from "../find-quotes.mjs";
 import { typesetProse } from "../../src/assets/js/util/typeset.js";
+import { PD_LAST_YEAR } from "../../src/assets/js/engine/public-domain.js";
 
 const root = path.resolve(".");
 const CACHE = path.join(root, ".cache/wikiquote");
@@ -98,9 +99,9 @@ export async function plan() {
       const y = yearIn(l.section) ?? yearIn(l.cite) ?? (pg !== t ? W.pages[pg].year : null);
       const died = p.died;
       let year = null;
-      if (y != null && y <= 1930 && (died == null || y <= died + 5) && (p.born == null || y >= p.born + 8)) year = y;
-      else if (died != null && died <= 1930 && (y == null || y > died)) year = null;
-      else { drop("a work published after 1930, or of no known year"); continue; }
+      if (y != null && y <= PD_LAST_YEAR && (died == null || y <= died + 5) && (p.born == null || y >= p.born + 8)) year = y;
+      else if (died != null && died <= PD_LAST_YEAR && (y == null || y > died)) year = null;
+      else { drop(`a work published after ${PD_LAST_YEAR}, or of no known year`); continue; }
       for (const u of unitsOf(l, id, drop)) units.push({ ...u, year, died });
     }
     if (!units.length) continue;

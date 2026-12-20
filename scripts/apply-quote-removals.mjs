@@ -4,7 +4,7 @@
    The owner, 8 November 2026, on notes/quote-copyright-audit.md:
    "Remove the 204, check the 40." The 204 under Remove go, and so do
    the 38 of the 40 under Check whose wording could not be traced to a
-   print of 1930 or earlier (the audit's Check section has the evidence
+   print of PD_LAST_YEAR or earlier (the audit's Check section has the evidence
    for the two that stay).
 
    The list is the record, and is served with the site at

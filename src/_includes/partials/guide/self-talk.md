@@ -1,6 +1,6 @@
 ## Self-talk
 
-[Self-talk](/self-talk/) holds {{ selfTalk.lines.length | num }} short lines to say to yourself when you need steadying or courage, from writers published in 1930 or earlier, among them Marcus Aurelius, Epictetus, Ralph Waldo Emerson, James Allen, and Samuel Smiles.
+[Self-talk](/self-talk/) holds {{ selfTalk.lines.length | num }} short lines to say to yourself when you need steadying or courage, from writers published in {{ publicDomain.lastYear }} or earlier, among them Marcus Aurelius, Epictetus, Ralph Waldo Emerson, James Allen, and Samuel Smiles.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
@@ -22,6 +22,6 @@ A line has no page of its own. Its text types it on the practice page, and **Rea
 <details class="article-more">
 <summary>Where the lines come from</summary>
 
-Every line is word for word from a book published in 1930 or earlier, and matches a dated printing: the [license page](/license/#self-talk) names the books and their printings. I chose lines that steady or encourage, and left out any that promise health or wealth.
+Every line is word for word from a book published in {{ publicDomain.lastYear }} or earlier, and matches a dated printing: the [license page](/license/#self-talk) names the books and their printings. I chose lines that steady or encourage, and left out any that promise health or wealth.
 
 </details>

@@ -4,7 +4,7 @@
 
    scripts/lib/speeches.json lists every speech: its title, speaker,
    date, place, occasion and kind, why it may be published (`rights`:
-   "pre-1930", published before 1930, or "us-gov", given by a United
+   "pre-1930", published before PD_LAST_YEAR, or "us-gov", given by a United
    States federal official in office, a work of the government) and its
    source:
      "pg": a Project Gutenberg ebook, the speech's first line (`start`,

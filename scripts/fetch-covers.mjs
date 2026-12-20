@@ -24,7 +24,7 @@
       translated by V. S. Vernon Jones (Project Gutenberg ebook 11339),
       which is the translation of 276 of the parables, and Milo Winter's
       pictures for The Aesop for Children, Rand McNally, 1919 (ebook
-      19994). Both were published before 1931, so both are in the US
+      19994). Both were published before PD_BEFORE, so both are in the US
       public domain. Give --aesop the two folders the HTML editions were
       unpacked into (pg11339-h.zip and pg19994-h.zip, one download each).
       A parable takes Rackham's picture for its fable when he drew one

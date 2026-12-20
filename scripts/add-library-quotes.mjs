@@ -24,6 +24,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { typedOk } from "../src/assets/js/util/typeset.js";
 import { DupIndex, words, flat, isCollection, workOfChapter, MIN_WORDS, MAX_WORDS } from "./find-quotes.mjs";
+import { PD_LAST_YEAR, PD_BEFORE } from "../src/assets/js/engine/public-domain.js";
 
 const read = (f) => JSON.parse(fs.readFileSync(path.resolve(f), "utf8"));
 const args = Object.fromEntries(process.argv.slice(2).map((a) => { const [k, v] = a.replace(/^--/, "").split("="); return [k, v ?? true]; }));
@@ -93,7 +94,7 @@ for (const k of batch.kept) {
   if (nw < MIN_WORDS || nw > MAX_WORDS) problems.push(`${k.link}: ${nw} words`);
   if (!typedOk(k.text)) problems.push(`${k.link}: a character no keyboard types`);
   if (!inParagraph(slug, ch, p, k.text)) problems.push(`${k.link}: the words are not that paragraph's`);
-  if (!(typeof meta.pubYear === "number" && meta.pubYear <= 1930)) problems.push(`${k.link}: published ${meta.pubYear}`);
+  if (!(typeof meta.pubYear === "number" && meta.pubYear <= PD_LAST_YEAR)) problems.push(`${k.link}: published ${meta.pubYear}`);
   const dup = idx.find(k.text);
   if (dup) { problems.push(`${k.link}: a near duplicate of ${dup}`); continue; }
 
@@ -113,7 +114,7 @@ for (const k of batch.kept) {
   if (where) s.where = where;
   s.link = k.link;
   s.y = meta.pubYear;
-  s.pd = coll ? "Published before 1931." : `Published in ${meta.pubYear}.`;
+  s.pd = coll ? `Published before ${PD_BEFORE}.` : `Published in ${meta.pubYear}.`;
   /* Found by the finder, batch n (the license page counts them apart
      from the lines found with a list of an author's known lines). */
   s.batch = n;

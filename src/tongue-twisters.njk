@@ -1,13 +1,14 @@
 ---
 layout: layouts/base.njk
 title: "Tongue twisters"
-description: "Tongue twisters printed before 1931, from Peter Piper's book of 1813 and other old collections. Read one or type it, and filter by the sounds it drills."
+eleventyComputed:
+  description: "Tongue twisters printed before {{ publicDomain.before }}, from Peter Piper's book of 1813 and other old collections. Read one or type it, and filter by the sounds it drills."
 ogImage: "/og/tongue-twisters.png"
 ogImageAlt: "Tongue twisters on GuerillaType: old tongue twisters to type"
 ---
 {% import "partials/list-controls.njk" as lc %}
 {% import "partials/apple.njk" as apple %}
-{{ apple.title("Tongue twisters", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (twisters.length | num) + " tongue twisters, all printed before 1931.", info: { label: "About the tongue twisters", guide: "rhymes-and-tongue-twisters", tip: true } }) }}
+{{ apple.title("Tongue twisters", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (twisters.length | num) + " tongue twisters, all printed before " ~ publicDomain.before ~ ".", info: { label: "About the tongue twisters", guide: "rhymes-and-tongue-twisters", tip: true } }) }}
 
 {# The tongue twisters (notes/rhymes.md; the owner's decisions of 8
    November 2026), listed as the songs are (songs.njk): each row opens

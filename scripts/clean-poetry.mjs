@@ -29,7 +29,7 @@ const a = JSON.parse(readFileSync(FILE, "utf8"));
 
 /* A work published in year Y runs its 95-year US term to the END of
    Y+95 and enters the public domain on 1 January of Y+96. So in 2026
-   the public-domain set is everything published in 1930 or earlier --
+   the public-domain set is everything published in PD_LAST_YEAR or earlier --
    currentYear - 96, not - 95. Getting this off by one is what let a
    1931 poem sit in the corpus labelled "Public domain".
 

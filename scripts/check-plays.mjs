@@ -9,7 +9,7 @@
 
      A. The list (scripts/lib/plays.json): every play names the play, its
         author, its kind and its source (a repository, a file, the
-        sections and the commit); the work was published in 1930 or
+        sections and the commit); the work was published in PD_LAST_YEAR or
         earlier, and so was its translation; no slug twice, none a book's,
         a story's or a speech's (all are served at /data/books/).
      B. The text: each source is saved in src/content/plays/, and each
@@ -32,6 +32,7 @@ import path from "node:path";
 import { readManifest, playJson, sourceFile, jsonFile, excerpt } from "./import-plays.mjs";
 import { wordHash } from "./import-standard-ebooks.mjs";
 import { typedOk } from "../src/assets/js/util/typeset.js";
+import { PD_LAST_YEAR } from "../src/assets/js/engine/public-domain.js";
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
@@ -49,10 +50,10 @@ chk(taken.length === 0, "no play takes a book's, a story's or a speech's slug", 
 const thin = M.filter((p) => !p.play || !p.author || !KINDS[p.kind] || !p.se || !p.se.repo || !p.se.file || !(p.se.parts || []).length || !/^[0-9a-f]{40}$/.test(p.se.commit || "") || !/^\d{4}-\d\d-\d\d$/.test(p.se.released || "")).map((p) => p.slug);
 chk(thin.length === 0, "every play names the play, its author, a kind, and its edition: repository, file, sections, commit and first release", some(thin));
 const yearOf = (p) => (p.yearNum != null ? p.yearNum : p.year || p.se.year);
-const late = M.filter((p) => !(Number.isInteger(yearOf(p)) && yearOf(p) <= 1930)).map((p) => `${p.slug} (${yearOf(p)})`);
-chk(late.length === 0, "every work was published in 1930 or earlier", some(late));
-const trans = M.filter((p) => (p.translator || (p.se.translators || []).length) && !(Number.isInteger(p.translated) && p.translated <= 1930)).map((p) => p.slug);
-chk(trans.length === 0, "every translation names its year, 1930 or earlier", some(trans));
+const late = M.filter((p) => !(Number.isInteger(yearOf(p)) && yearOf(p) <= PD_LAST_YEAR)).map((p) => `${p.slug} (${yearOf(p)})`);
+chk(late.length === 0, `every work was published in ${PD_LAST_YEAR} or earlier`, some(late));
+const trans = M.filter((p) => (p.translator || (p.se.translators || []).length) && !(Number.isInteger(p.translated) && p.translated <= PD_LAST_YEAR)).map((p) => p.slug);
+chk(trans.length === 0, `every translation names its year, ${PD_LAST_YEAR} or earlier`, some(trans));
 const kinds = new Set(M.map((p) => p.kind));
 chk(kinds.has("comedy") && kinds.has("tragedy"), "comedies and tragedies both", [...kinds].join(", "));
 

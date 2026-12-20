@@ -1,6 +1,6 @@
 ## Rhymes and tongue twisters
 
-The [rhymes](/rhymes/) are {{ rhymes.length | num }} nursery rhymes, limericks, nonsense verse, counting-out rhymes, and riddles in verse, and the [tongue twisters](/tongue-twisters/) are {{ twisters.length | num }} tongue twisters, every one printed in 1930 or earlier. Each is typed from a dated printing, and your place is kept to the character.
+The [rhymes](/rhymes/) are {{ rhymes.length | num }} nursery rhymes, limericks, nonsense verse, counting-out rhymes, and riddles in verse, and the [tongue twisters](/tongue-twisters/) are {{ twisters.length | num }} tongue twisters, every one printed in {{ publicDomain.lastYear }} or earlier. Each is typed from a dated printing, and your place is kept to the character.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}

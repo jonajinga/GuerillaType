@@ -31,6 +31,6 @@ In your stats a speech run is its own kind, Speech. It counts toward your totals
 <details class="article-more">
 <summary>Sources and suggestions</summary>
 
-Every speech was published before 1930, or was given by an official of the United States government in office, whose words in office the government does not copyright. Each speech's page says which, and names and links the edition its text is typed from, [Project Gutenberg](https://www.gutenberg.org/) or [Wikisource](https://en.wikisource.org/). Know a speech that belongs here? [Suggest a speech](/contact/?about=type&kind=speech).
+Every speech was published before {{ publicDomain.lastYear }}, or was given by an official of the United States government in office, whose words in office the government does not copyright. Each speech's page says which, and names and links the edition its text is typed from, [Project Gutenberg](https://www.gutenberg.org/) or [Wikisource](https://en.wikisource.org/). Know a speech that belongs here? [Suggest a speech](/contact/?about=type&kind=speech).
 
 </details>

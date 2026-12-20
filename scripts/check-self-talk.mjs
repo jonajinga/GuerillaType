@@ -2,13 +2,13 @@
 /* Self-talk at /self-talk/ (notes/self-talk.md; the owner's decisions of
    8 November 2026).
 
-   Every line is word for word from a book published in 1930 or earlier,
-   in an edition or translation of 1930 or earlier, as a dated printing
+   Every line is word for word from a book published in PD_LAST_YEAR or earlier,
+   in an edition or translation of PD_LAST_YEAR or earlier, as a dated printing
    gives it. Its source is the only evidence it may be on the site, so
    this holds each line to it.
 
      A. The list (scripts/lib/self-talk.json): every source names its
-        writer, work, first year and dated printing (1930 or earlier) and
+        writer, work, first year and dated printing (PD_LAST_YEAR or earlier) and
         its Project Gutenberg ebook; every line has a source, a theme and
         8 to 60 words; no id twice; no line twice.
      B. The words: the lines' files in src/data/self-talk/ are exactly
@@ -38,6 +38,7 @@ import { plainKey, baseLetter } from "../src/assets/js/engine/plain-keys.js";
 import { shortShard as pageShard, SHORTS } from "../src/assets/js/shorts/data.js";
 import { shortShard as cardShard, SHORT_FILES } from "../lib/og/resolve.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
+import { PD_LAST_YEAR, beforeOk } from "./lib/pd-year.mjs";
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
@@ -50,8 +51,8 @@ const M = readManifest();
 const S = new Map(M.sources.map((s) => [s.id, s]));
 chk(M.lines.length >= 100 && M.lines.length <= 800, "between 100 and 800 lines", `${M.lines.length}`);
 const printYear = (p) => Math.max(...(String(p).match(/\b1[5-9]\d\d\b/g) || ["9999"]).map(Number));
-const badSrc = M.sources.filter((s) => !(s.writer && s.work && s.printing && Number.isInteger(s.ebook) && printYear(s.printing) <= 1930 && (s.year == null || s.year <= 1930))).map((s) => s.id);
-chk(badSrc.length === 0, "every source names its writer, work and ebook, and a printing dated 1930 or earlier", some(badSrc));
+const badSrc = M.sources.filter((s) => !(s.writer && s.work && s.printing && Number.isInteger(s.ebook) && printYear(s.printing) <= PD_LAST_YEAR && (s.year == null || s.year <= PD_LAST_YEAR))).map((s) => s.id);
+chk(badSrc.length === 0, `every source names its writer, work and ebook, and a printing dated ${PD_LAST_YEAR} or earlier`, some(badSrc));
 const iaOk = M.sources.filter((s) => s.checkedAgainst && !/^https:\/\/archive\.org\/details\/[\w.-]+$/.test(s.checkedAgainst)).map((s) => s.id);
 chk(iaOk.length === 0, "a printing checked on the Internet Archive is named by its address there", some(iaOk));
 const ids = M.lines.map((l) => l.id);
@@ -200,7 +201,7 @@ if (B) {
   chk(prof.typed === 1, "typed to its end, the line is marked typed", JSON.stringify(prof));
   chk(prof.modes.includes("selftalk") && !prof.modes.includes("book"), "its run is in history as its own mode", JSON.stringify(prof.modes));
   const card = await page.evaluate(() => ({ credit: [...document.querySelectorAll(".results__credit")].map((p) => p.textContent).join(" "), next: (document.getElementById("tt-next-page") || {}).getAttribute ? document.getElementById("tt-next-page").getAttribute("href") : null }));
-  chk(card.credit.includes(rec.work) && /before 1931/.test(card.credit), "the results card's Details names the line's book and why it may be here", card.credit.slice(0, 140));
+  chk(card.credit.includes(rec.work) && beforeOk(card.credit), "the results card's Details names the line's book and why it may be here", card.credit.slice(0, 140));
   chk(/^\/practice\/\?book=selftalk(%3A|:)/.test(card.next || "") && !String(card.next).includes(line.id), "Next goes on to the next line", String(card.next));
   const shared = await page.evaluate(async (id) => {
     const m = await import("/assets/js/share/result-link.js");

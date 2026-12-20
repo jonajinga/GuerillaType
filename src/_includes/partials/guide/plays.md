@@ -22,6 +22,6 @@ A play's page is a book's page. Its title has the word Scene or Play over it, an
 <details class="article-more">
 <summary>Sources and suggestions</summary>
 
-Every play was published in 1930 or earlier, and so was every translation. Each is typed from the [Standard Ebooks](https://standardebooks.org/) edition named on its page, with the date it was first released. Know a play or a scene that belongs here? [Suggest a play](/contact/?about=type&kind=play).
+Every play was published in {{ publicDomain.lastYear }} or earlier, and so was every translation. Each is typed from the [Standard Ebooks](https://standardebooks.org/) edition named on its page, with the date it was first released. Know a play or a scene that belongs here? [Suggest a play](/contact/?about=type&kind=play).
 
 </details>

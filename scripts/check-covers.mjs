@@ -46,6 +46,7 @@ import { loadCovers, coverOf, keyOf, noCoverReason } from "../lib/covers.js";
 import { SHOWN, DENSITY, COLS, PER_SHEET } from "../lib/cover-sheets.js";
 import { coverChoice } from "../src/assets/js/engine/backgrounds.js";
 import { standardEbooksRights } from "./lib/cover-rights.mjs";
+import { PD_BEFORE } from "../src/assets/js/engine/public-domain.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = path.join(ROOT, "_site");
@@ -83,8 +84,8 @@ chk(se.every(([, r]) => r.license === standardEbooksRights(r.picture)) && record
   `${se.length} Standard Ebooks covers say, in plain words, whose picture they are adapted from and why it is free (lib/cover-rights.mjs), with no file of the repository named`);
 chk(records.every(([, r]) => !/\.{3}|\u2026/.test(r.license)), "no rights text has an ellipsis");
 const art = records.filter(([, r]) => !isSE(r));
-chk(art.every(([, r]) => r.source === "Project Gutenberg" && /^\d{4}$/.test(r.picture.year) && Number(r.picture.year) < 1931 && /public domain/.test(r.license)),
-  `${art.length} Aesop pictures were published before 1931 and say why they are public domain`);
+chk(art.every(([, r]) => r.source === "Project Gutenberg" && /^\d{4}$/.test(r.picture.year) && Number(r.picture.year) < PD_BEFORE && /public domain/.test(r.license)),
+  `${art.length} Aesop pictures were published before ${PD_BEFORE} and say why they are public domain`);
 const altLong = records.filter(([, r]) => r.alt.length > 140);
 chk(altLong.length === 0, "alt text names the picture briefly (140 characters at most)", altLong.map(([k, r]) => `${k}: ${r.alt}`).slice(0, 3).join(" | "));
 const notices = fs.readFileSync(path.join(ROOT, "THIRD-PARTY-NOTICES.md"), "utf8");

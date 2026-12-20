@@ -8,7 +8,7 @@
    Chivalry, 1858; in one volume as Bulfinch's Mythology), Project
    Gutenberg ebook 4928, read from the Project Gutenberg mirror into
    .cache/myths-src/ (created empty by this script; the cache is not
-   committed, the data is). Printed before 1931, so in the public domain
+   committed, the data is). Printed before PD_BEFORE, so in the public domain
    in the United States.
 
    What is taken, by the book's own chapters:
@@ -45,6 +45,7 @@ import fs from "node:fs";
 import { sourceText, paragraphsOf, wordCount, slugOf } from "./lib/pd-text.mjs";
 import { typedOk } from "./lib/typeset.mjs";
 import { writeShards, shardsCurrent } from "./lib/pd-shards.mjs";
+import { PD_BEFORE } from "../src/assets/js/engine/public-domain.js";
 
 export const OUT = "src/data/myths";
 export const CACHE = ".cache/myths-src";
@@ -57,7 +58,7 @@ export const SOURCE = {
   by: "Thomas Bulfinch",
   works: "The Age of Fable (1855) and The Age of Chivalry (1858)",
   printed: "The Age of Fable, 1855; The Age of Chivalry, 1858",
-  rights: "Printed before 1931, so in the public domain in the United States.",
+  rights: `Printed before ${PD_BEFORE}, so in the public domain in the United States.`,
   host: "Project Gutenberg",
   ebook: 4928,
   url: "https://www.gutenberg.org/ebooks/4928",

@@ -1,6 +1,6 @@
 ## Songs
 
-The [songs](/songs/) are {{ songs.length | num }} songs to read and type, every one published in 1930 or earlier: ballads, folk songs, sea songs and shanties, popular songs, stage songs, patriotic songs, and national anthems. A song is typed verse by verse, and your place is kept to the character, as in a book.
+The [songs](/songs/) are {{ songs.length | num }} songs to read and type, every one published in {{ publicDomain.lastYear }} or earlier: ballads, folk songs, sea songs and shanties, popular songs, stage songs, patriotic songs, and national anthems. A song is typed verse by verse, and your place is kept to the character, as in a book.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
@@ -13,7 +13,7 @@ The [songs](/songs/) are {{ songs.length | num }} songs to read and type, every 
 
 ### Find a song
 
-The page opens on one song to start with, with **Start typing** and **Read**. A search or a filter puts it away and shows the list alone. Search by title, writer, first line, or the words of a song. **Filters** keep one kind, one time (from before 1700 to 1930), one country, one writer, one length, or the songs by your marks: typed, started and not finished, not typed yet, or read in the reader. The list sorts by title, writer, year, length, or what you typed last.
+The page opens on one song to start with, with **Start typing** and **Read**. A search or a filter puts it away and shows the list alone. Search by title, writer, first line, or the words of a song. **Filters** keep one kind, one time (from before 1700 to {{ publicDomain.lastYear }}), one country, one writer, one length, or the songs by your marks: typed, started and not finished, not typed yet, or read in the reader. The list sorts by title, writer, year, length, or what you typed last.
 
 {% set byKind = songs | groupby("kind") %}{% set kindNames = { "ballad": "Ballads", "folk": "Folk songs", "sea": "Sea songs and shanties", "popular": "Popular songs", "stage": "Stage songs", "patriotic": "Patriotic songs", "anthem": "National anthems" } %}{% set songKindRows = [] %}{% for k, name in kindNames %}{% if byKind[k] %}{% set songKindRows = (songKindRows.push([name, byKind[k].length]), songKindRows) %}{% endif %}{% endfor %}
 {% guideChart "Songs of each kind", songKindRows, "songs", "Kind" %}

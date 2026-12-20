@@ -1,6 +1,6 @@
 <h2 id="correspondence-mode">Correspondence</h2>
 
-Correspondence mode gives you a famous letter to type, whole, as its edition printed it. Every edition was printed before 1931, so the letters are in the public domain.
+Correspondence mode gives you a famous letter to type, whole, as its edition printed it. Every edition was printed before {{ publicDomain.before }}, so the letters are in the public domain.
 
 ### How to open a letter
 

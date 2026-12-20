@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* The tongue twisters at /tongue-twisters/ (notes/rhymes.md; the owner's
    decisions of 8 November 2026): public-domain twisters only, each typed
-   from a dated printing of 1930 or earlier, none written for the site.
+   from a dated printing of PD_LAST_YEAR or earlier, none written for the site.
    The Tongue twisters drill stays beside them, and each links to the
    other. What is held is in scripts/lib/check-rhyme-set.mjs, shared with
    check-rhymes.mjs.

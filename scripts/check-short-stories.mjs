@@ -8,7 +8,7 @@
    evidence it may be published, so this holds each one to it.
 
      A. The list (scripts/lib/short-stories.json): every story has a
-        title, an author, a year of first publication before 1931 (in
+        title, an author, a year of first publication before PD_BEFORE (in
         the public domain in the United States by that alone), where it
         first appeared, and a source; no slug twice, none a library
         book's.
@@ -37,6 +37,7 @@ import {
   readManifest, storyJson, sourceFile, jsonFile, bookSlugTaken, pgExcerpt, seUrl, pgUrl,
 } from "./import-short-stories.mjs";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
+import { PD_BEFORE } from "../src/assets/js/engine/public-domain.js";
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
@@ -52,8 +53,8 @@ const taken = slugs.filter(bookSlugTaken);
 chk(taken.length === 0, "no story takes a library book's slug (both are served at /data/books/)", some(taken));
 const thin = M.filter((s) => !s.title || !s.author || !s.firstPublished || !(s.se || s.pg)).map((s) => s.slug);
 chk(thin.length === 0, "every story has a title, an author, where it first appeared and a source", some(thin));
-const late = M.filter((s) => !(Number.isInteger(s.year) && s.year < 1931)).map((s) => `${s.slug} (${s.year})`);
-chk(late.length === 0, "every story was first published before 1931, so it is public domain in the United States", some(late));
+const late = M.filter((s) => !(Number.isInteger(s.year) && s.year < PD_BEFORE)).map((s) => `${s.slug} (${s.year})`);
+chk(late.length === 0, `every story was first published before ${PD_BEFORE}, so it is public domain in the United States`, some(late));
 const both = M.filter((s) => s.se && s.pg).map((s) => s.slug);
 chk(both.length === 0, "each story has one source", some(both));
 const se = M.filter((s) => s.se), pg = M.filter((s) => s.pg);

@@ -20,6 +20,7 @@ import { typedOk } from "./lib/typeset.mjs";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { PD_LAST_YEAR } from "../src/assets/js/engine/public-domain.js";
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
@@ -120,8 +121,8 @@ const noSource = a.filter((q) => { const s = sources[q.id]; return !s || !FROM.h
 chk(noSource.length === 0, "every quote records where it is from, why it may be here and its year", noSource.slice(0, 3).map((q) => q.id).join(", "));
 chk(Object.keys(sources).every((id) => a.some((q) => q.id === id)), "the sources file names no quote that is not on the site");
 const gov = (s) => /United States government/.test(s.pd || "");
-const late = a.filter((q) => { const s = sources[q.id] || {}; return !(s.y <= 1930 || gov(s)) || (typeof q.year === "number" && q.year > 1930 && !gov(s)); });
-chk(late.length === 0, "every quote was published in 1930 or earlier, or is a work of the United States government", late.slice(0, 3).map((q) => q.id).join(", "));
+const late = a.filter((q) => { const s = sources[q.id] || {}; return !(s.y <= PD_LAST_YEAR || gov(s)) || (typeof q.year === "number" && q.year > PD_LAST_YEAR && !gov(s)); });
+chk(late.length === 0, `every quote was published in ${PD_LAST_YEAR} or earlier, or is a work of the United States government`, late.slice(0, 3).map((q) => q.id).join(", "));
 const checkedNew = a.filter((q) => (sources[q.id] || {}).from === "checked" && !older.has(q.id));
 chk(checkedNew.length === 0, "only the quotes from before 8 November 2026 are filed as checked by hand; every new one is from a text on the site or a dictionary", checkedNew.slice(0, 3).map((q) => q.id).join(", "));
 const badFound = a.filter((q) => { const f = (sources[q.id] || {}).found; return f && (!DICTS.has(f.in)); });
@@ -194,8 +195,8 @@ console.log("\n## The quotes the finder found, by batch (notes/quotes.md, Exhaus
   chk(noLink.length === 0, "every one has its reader link: a book of the library, its chapter and its paragraph", noLink.slice(0, 3).map((q) => q.id).join(", "));
   const offBounds = batched.filter((q) => fwords(q.text) < MIN_WORDS || fwords(q.text) > MAX_WORDS);
   chk(offBounds.length === 0, `every one is ${MIN_WORDS} to ${MAX_WORDS} words`, offBounds.slice(0, 3).map((q) => `${q.id} (${fwords(q.text)})`).join(", "));
-  const late = batched.filter((q) => { const s = sources[q.id]; const b = lib.get(LINK.exec(s.link)[1]) || {}; return !(s.y <= 1930) || !(b.pubYear <= 1930) || (typeof q.year === "number" && q.year > 1930) || (q.sourceKind === "part" && collectionTooLate("Poetry", q.author)); });
-  chk(late.length === 0, "nothing dated after 1930: the work's year, and for a piece of a collection, its author died by 1930", late.slice(0, 3).map((q) => q.id).join(", "));
+  const late = batched.filter((q) => { const s = sources[q.id]; const b = lib.get(LINK.exec(s.link)[1]) || {}; return !(s.y <= PD_LAST_YEAR) || !(b.pubYear <= PD_LAST_YEAR) || (typeof q.year === "number" && q.year > PD_LAST_YEAR) || (q.sourceKind === "part" && collectionTooLate("Poetry", q.author)); });
+  chk(late.length === 0, `nothing dated after ${PD_LAST_YEAR}: the work's year, and for a piece of a collection, its author died by ${PD_LAST_YEAR}`, late.slice(0, 3).map((q) => q.id).join(", "));
   /* Near duplicates: each against every other quote but a passage (a
      passage may hold a quote; the check above). */
   const idx = new DupIndex();
@@ -270,8 +271,8 @@ console.log("\n## The quotes found with Wikiquote's lists as a guide (release 27
   chk(badA.length === 0 && badB.length === 0, "each names where its words are: the reader link, or the ebook it is typed from", [...badA, ...badB].slice(0, 3).map((q) => q.id).join(", "));
   const offB = wq.filter((q) => fwords(q.text) < MIN_WORDS || fwords(q.text) > MAX_WORDS);
   chk(offB.length === 0, `every one is ${MIN_WORDS} to ${MAX_WORDS} words`, offB.slice(0, 3).map((q) => `${q.id} (${fwords(q.text)})`).join(", "));
-  const lateW = wq.filter((q) => { const s = sources[q.id]; return !(s.y <= 1930 || gov(s)) || (typeof q.year === "number" && q.year > 1930 && !gov(s)); });
-  chk(lateW.length === 0, "nothing published after 1930 but the words of a US official in office", lateW.slice(0, 3).map((q) => q.id).join(", "));
+  const lateW = wq.filter((q) => { const s = sources[q.id]; return !(s.y <= PD_LAST_YEAR || gov(s)) || (typeof q.year === "number" && q.year > PD_LAST_YEAR && !gov(s)); });
+  chk(lateW.length === 0, `nothing published after ${PD_LAST_YEAR} but the words of a US official in office`, lateW.slice(0, 3).map((q) => q.id).join(", "));
   const near = [];
   for (const order of [a, [...a].reverse()]) {
     const ix = new DupIndex();
@@ -391,7 +392,7 @@ chk(newSent.length === 0, "no quote added since has a rule of its own: it never 
 console.log("\n## Quotes taken off the site (8 November 2026)");
 /* The owner: "Remove the 204, check the 40." Every quote the audit puts
    under Remove is on the list; every one under Check is on it too unless
-   the audit's Kept after checking table gives the print of 1930 or
+   the audit's Kept after checking table gives the print of PD_LAST_YEAR or
    earlier that keeps it. */
 const audit = readFileSync(resolve("notes/quote-copyright-audit.md"), "utf8");
 const section = (name, next) => { const i = audit.indexOf(`## ${name}`); const j = next ? audit.indexOf(`## ${next}`, i + 1) : -1; return i < 0 ? "" : audit.slice(i, j < 0 ? undefined : j); };

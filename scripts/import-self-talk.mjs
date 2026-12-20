@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Self-talk (notes/self-talk.md; the owner's decisions of 8 November
-   2026): encouraging, steadying lines from writers published in 1930 or
+   2026): encouraging, steadying lines from writers published in PD_LAST_YEAR or
    earlier, each word for word from a dated printing.
 
    scripts/lib/self-talk.json lists the sources (the writer, the work,

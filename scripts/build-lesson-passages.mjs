@@ -19,8 +19,8 @@
      - no word the word filter keeps out of the site's own lists. The
        text itself is never changed (CLAUDE.md); a passage with such a
        word is simply not chosen.
-   Only text published before 1931 (the owner's decision of November 7,
-   2026: a lesson types only public-domain text published before 1931
+   Only text published before PD_BEFORE (the owner's decision of November 7,
+   2026: a lesson types only public-domain text published before PD_BEFORE
    or a US government work; scripts/check-typed-text.mjs, section G),
    and none by an author whose texts were replaced under that rule. At
    most one passage per author, so the stage reads widely.
@@ -37,12 +37,13 @@ import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isBlocked } from "../src/assets/js/engine/wordfilter.js";
+import { PD_BEFORE } from "../src/assets/js/engine/public-domain.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const FIRST_ID = 541;
 const N = 56;
 const MIN = 150, MAX = 400;
-const BEFORE = 1931;
+const BEFORE = PD_BEFORE;
 /* The authors whose texts were replaced under the rule above (check-typed-text, G). */
 const GONE = /Sagan|Hemingway|Churchill|Mandela|Havel|Chief Seattle/;
 const yearOf = (...ys) => { for (const y of ys) { const n = parseInt(String(y || ""), 10); if (Number.isFinite(n) && n > 0) return n; } return null; };

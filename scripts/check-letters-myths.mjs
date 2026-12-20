@@ -45,6 +45,7 @@ import { typedOk } from "./lib/typeset.mjs";
 import { wordCount } from "./lib/pd-text.mjs";
 import { shardsCurrent } from "./lib/pd-shards.mjs";
 import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
+import { PD_BEFORE } from "../src/assets/js/engine/public-domain.js";
 
 const B = process.env.BASE_URL || "";
 const { chk, done } = counter();
@@ -66,9 +67,9 @@ const GUT = /^https:\/\/www\.gutenberg\.org\/ebooks\/\d+$/;
 console.log("\n## A. Every text has its source and its credit");
 {
   const src = new Map(L.meta.sources.map((s) => [s.id, s]));
-  chk(L.meta.sources.length > 0 && L.meta.sources.every((s) => s.title && s.printed && /\b1[5-9]\d\d\b/.test(s.printed) && Number(s.printed.match(/\b1[5-9]\d\d\b/g).pop()) < 1931 && GUT.test(s.url) && s.host === "Project Gutenberg" && /public domain in the United States/.test(s.rights)),
-    `each of the ${L.meta.sources.length} editions of the letters names its title, its printing before 1931, its rights and its address`, JSON.stringify(L.meta.sources.filter((s) => !(s.title && GUT.test(s.url))).map((s) => s.id)));
-  const noCredit = L.items.filter((x) => !(src.has(x.source) && x.writer && x.recipient && x.title === `${x.writer} to ${x.recipient}` && /^\d{4}(-\d\d){0,2}$/.test(x.date) && x.dateText && x.year === Number(x.date.slice(0, 4)) && x.year < 1931 && /^Project Gutenberg ebook \d+, line \d+$/.test(x.ref) && x.ref.includes(String(src.get(x.source).ebook))));
+  chk(L.meta.sources.length > 0 && L.meta.sources.every((s) => s.title && s.printed && /\b1[5-9]\d\d\b/.test(s.printed) && Number(s.printed.match(/\b1[5-9]\d\d\b/g).pop()) < PD_BEFORE && GUT.test(s.url) && s.host === "Project Gutenberg" && /public domain in the United States/.test(s.rights)),
+    `each of the ${L.meta.sources.length} editions of the letters names its title, its printing before ${PD_BEFORE}, its rights and its address`, JSON.stringify(L.meta.sources.filter((s) => !(s.title && GUT.test(s.url))).map((s) => s.id)));
+  const noCredit = L.items.filter((x) => !(src.has(x.source) && x.writer && x.recipient && x.title === `${x.writer} to ${x.recipient}` && /^\d{4}(-\d\d){0,2}$/.test(x.date) && x.dateText && x.year === Number(x.date.slice(0, 4)) && x.year < PD_BEFORE && /^Project Gutenberg ebook \d+, line \d+$/.test(x.ref) && x.ref.includes(String(src.get(x.source).ebook))));
   chk(L.items.length > 0 && noCredit.length === 0, `each of the ${L.items.length} letters names its writer, the person it was written to, its date and its edition, and the line it was cut from`, noCredit.slice(0, 5).map((x) => x.id).join(", "));
   const s = M.meta.source || {};
   chk(s.title === "Bulfinch’s Mythology" && s.by === "Thomas Bulfinch" && GUT.test(s.url) && s.ebook === 4928 && /public domain in the United States/.test(s.rights), "the myths credit Bulfinch, his work, its rights and its address", JSON.stringify(s).slice(0, 200));

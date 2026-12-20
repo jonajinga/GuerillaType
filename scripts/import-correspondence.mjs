@@ -8,7 +8,7 @@
    Every letter is cut from a printed edition that Project Gutenberg
    transcribed, read from the Project Gutenberg mirror into
    .cache/correspondence-src/ (created empty by this script; the cache
-   is not committed, the data is). Each edition was printed before 1931,
+   is not committed, the data is). Each edition was printed before PD_BEFORE,
    so it is in the public domain in the United States, and so is every
    translation used here.
 
@@ -35,6 +35,7 @@ import fs from "node:fs";
 import { sourceText, paragraphsOf, wordCount, slugOf } from "./lib/pd-text.mjs";
 import { typedOk } from "./lib/typeset.mjs";
 import { writeShards, shardsCurrent } from "./lib/pd-shards.mjs";
+import { PD_BEFORE } from "../src/assets/js/engine/public-domain.js";
 
 export const OUT = "src/data/correspondence";
 export const CACHE = ".cache/correspondence-src";
@@ -59,7 +60,7 @@ export const SOURCES = [
   { id: "twain3", ebook: 3195, title: "Mark Twain’s Letters, Volume 3, 1876–1885", credit: "arranged by Albert Bigelow Paine", printed: "Harper and Brothers, 1917" },
   { id: "twain4", ebook: 3196, title: "Mark Twain’s Letters, Volume 4, 1886–1900", credit: "arranged by Albert Bigelow Paine", printed: "Harper and Brothers, 1917" },
   { id: "lamb", ebook: 10125, title: "The Best Letters of Charles Lamb", credit: "edited by Edward Gilpin Johnson", printed: "A. C. McClurg and Company, 1892" },
-].map((s) => ({ ...s, host: "Project Gutenberg", url: EBOOK(s.ebook), fetched: MIRROR(s.ebook), rights: "Printed before 1931, so in the public domain in the United States." }));
+].map((s) => ({ ...s, host: "Project Gutenberg", url: EBOOK(s.ebook), fetched: MIRROR(s.ebook), rights: `Printed before ${PD_BEFORE}, so in the public domain in the United States.` }));
 
 /* Each letter: its edition, the first line of its text (`from`, found
    after `after` when given) and its last (`to`, or several found in

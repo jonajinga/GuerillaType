@@ -5,7 +5,7 @@
    scripts/lib/rhymes.json and scripts/lib/twisters.json list every
    item: its title, its writer (or "Traditional"), its year, its kind,
    the printing it is typed from (`src`, a key of the file's `sources`,
-   each a Project Gutenberg ebook of a dated printing of 1930 or
+   each a Project Gutenberg ebook of a dated printing of PD_LAST_YEAR or
    earlier), and its first and last lines in that ebook (`start` at
    `line`, `last` at `lastLine`, counted from the line after the ebook's
    START banner, as scripts/import-songs.mjs counts them). A riddle has

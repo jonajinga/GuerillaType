@@ -15,6 +15,7 @@ import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../e
 import { readLog, PIECE_MS } from "../engine/active-time.js";
 import { FLAG_WPM, PASSAGE_SECONDS, PASSAGE_CHARS, DICTATION_CHARS, HARD_WORDS_DRILL } from "../engine/limits.js";
 import { hardWords, firstUntyped } from "../engine/text-stats.js";
+import { PD_BEFORE } from "../engine/public-domain.js";
 import { readOnce } from "../engine/text-once.js";
 import { readCustomLength, customLine, hintLine } from "../engine/custom-length.js";
 import { zenBestLine } from "../engine/zen-bests.js";
@@ -6538,7 +6539,7 @@ function sourceCreditLines() {
     const by = r.translator ? `, translated by ${htmlEscape(r.translator)}` : "";
     const checked = r.checkedAgainst ? `, checked word for word against <a href="${htmlEscape(r.checkedAgainst)}" rel="noopener">this printing</a>` : "";
     const L = linksNow();
-    out.push(line(`${authorLinksHtml(L, r.writer)}, ${workLinkHtml(L, `<cite class="work">${htmlEscape(r.work)}</cite>`, r.work, r.writer, `selftalk:${r.id}`)}${by}${r.chapter ? `, ${htmlEscape(r.chapter)}` : ""}. Printed ${htmlEscape(r.printing)}; the words from <a href="${htmlEscape(r.sourceUrl)}" rel="noopener">Project Gutenberg</a>${checked}. Published before 1931, so in the public domain in the United States.`));
+    out.push(line(`${authorLinksHtml(L, r.writer)}, ${workLinkHtml(L, `<cite class="work">${htmlEscape(r.work)}</cite>`, r.work, r.writer, `selftalk:${r.id}`)}${by}${r.chapter ? `, ${htmlEscape(r.chapter)}` : ""}. Printed ${htmlEscape(r.printing)}; the words from <a href="${htmlEscape(r.sourceUrl)}" rel="noopener">Project Gutenberg</a>${checked}. Published before ${PD_BEFORE}, so in the public domain in the United States.`));
   }
   if (shortKind() === "fact" && state._short && state._short.source) {
     const src = state._short.source;

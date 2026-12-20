@@ -42,6 +42,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { PD_LAST_YEAR, PD_BEFORE } from "../src/assets/js/engine/public-domain.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(ROOT);
@@ -325,10 +326,10 @@ const TIPS = [
     "/quotes/", "What is the best quote you have typed here?"],
   ["Tongue twisters for the fingers",
     ["Tongue twisters are as hard to type as they are to say: the same letters over and over, in an order your fingers do not expect.",
-      "The page holds twisters printed before 1931, and filters them by the sounds they drill."],
+      `The page holds twisters printed before ${PD_BEFORE}, and filters them by the sounds they drill.`],
     "/tongue-twisters/", "Which one tripped your fingers?"],
   ["Short lines to steady you",
-    ["Self-talk holds short lines to say to yourself when you need steadying or courage, from writers published in 1930 or earlier, Marcus Aurelius and Ralph Waldo Emerson among them.",
+    [`Self-talk holds short lines to say to yourself when you need steadying or courage, from writers published in ${PD_LAST_YEAR} or earlier, Marcus Aurelius and Ralph Waldo Emerson among them.`,
       "Search by words, writer or theme, and type any of them."],
     "/self-talk/", "Do you have a line you come back to?"],
   ["Type a Wikipedia article",
@@ -348,7 +349,7 @@ const TIPS = [
       "Each is short enough for one run, and each has a page of its own."],
     "/idioms/", "What is your favorite saying?"],
   ["Songs to type",
-    ["Songs holds folk songs, ballads, sea shanties and more, all published before 1931. Read one or type its words.",
+    [`Songs holds folk songs, ballads, sea shanties and more, all published before ${PD_BEFORE}. Read one or type its words.`,
       "If you know the tune, it is hard not to hear it as you go."],
     "/songs/", "Is there a song you would type to the end?"],
   ["Choose how strict a test is",
@@ -368,7 +369,7 @@ const TIPS = [
       "Typing a book becomes reading it, with a pen in your hand."],
     "/highlights/", "Do you take notes as you read?"],
   ["Nursery rhymes and nonsense verse",
-    ["Rhymes holds nursery rhymes, limericks, nonsense verse and counting-out rhymes, all printed before 1931. Read one or type its words.",
+    [`Rhymes holds nursery rhymes, limericks, nonsense verse and counting-out rhymes, all printed before ${PD_BEFORE}. Read one or type its words.`,
       "They are short and quick, good for a warm-up."],
     "/rhymes/", "Which rhyme from your childhood do you still know by heart?"],
   ["Warnings for Caps Lock and the clock",

@@ -34,6 +34,6 @@ A quote typed with the plain keys has a [leaderboard](/guide/how-ranking-works/)
 <details class="article-more">
 <summary>Sources and suggestions</summary>
 
-Every quote here was published in 1930 or earlier, or is the work of a United States official in office. Most are typed from the books, poems, plays, speeches, and songs on this site; the rest from early printings of their own works, found with the guides named on the [license page](/license/#quotes). Know a quote that belongs here? [Suggest a quote](/contact/?about=type&kind=quote).
+Every quote here was published in {{ publicDomain.lastYear }} or earlier, or is the work of a United States official in office. Most are typed from the books, poems, plays, speeches, and songs on this site; the rest from early printings of their own works, found with the guides named on the [license page](/license/#quotes). Know a quote that belongs here? [Suggest a quote](/contact/?about=type&kind=quote).
 
 </details>

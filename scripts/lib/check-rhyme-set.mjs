@@ -3,7 +3,7 @@
    scripts/check-tongue-twisters.mjs each run it for their kind.
 
      A. The list (scripts/lib/rhymes.json or twisters.json): every source
-        is a Project Gutenberg ebook of a printing dated 1930 or earlier,
+        is a Project Gutenberg ebook of a printing dated PD_LAST_YEAR or earlier,
         with its book, its printing and why it may be published; every
         item has a title, a writer (or "Traditional"), a year no later
         than 1930, a source and its first and last lines; no id twice; no
@@ -34,6 +34,7 @@ import { plainKey, baseLetter } from "../../src/assets/js/engine/plain-keys.js";
 import { SETS as PAGE_SETS, shardOf as pageShard } from "../../src/assets/js/rhymes/data.js";
 import { RHYME_SETS as CARD_SETS, rhymeShard as cardShard } from "../../lib/og/resolve.js";
 import { GUIDE_ALL_FILE } from "./guide/addresses.mjs";
+import { PD_LAST_YEAR } from "../../src/assets/js/engine/public-domain.js";
 
 export async function run(kind, spec) {
   let pass = 0, fail = 0;
@@ -45,12 +46,12 @@ export async function run(kind, spec) {
   console.log("\n## A. The list");
   chk(M.length >= spec.min, `at least ${spec.min} ${nouns}`, `${M.length}`);
   const printYear = (p) => Number((/\b(1[5-9]\d\d)\b/.exec(p) || [])[1]);
-  const badSrc = Object.entries(sources).filter(([, s]) => !((Number.isInteger(s.ebook) || /^[A-Za-z0-9._-]+$/.test(s.ia || "")) && s.book && s.by && s.printed && Number.isInteger(s.year) && s.year <= 1930 && printYear(s.printed) <= 1930 && s.rights)).map(([k]) => k);
-  chk(badSrc.length === 0, "every source is an ebook or a scan of a printing dated 1930 or earlier, with its book, its maker, its printing and its reason", some(badSrc));
+  const badSrc = Object.entries(sources).filter(([, s]) => !((Number.isInteger(s.ebook) || /^[A-Za-z0-9._-]+$/.test(s.ia || "")) && s.book && s.by && s.printed && Number.isInteger(s.year) && s.year <= PD_LAST_YEAR && printYear(s.printed) <= PD_LAST_YEAR && s.rights)).map(([k]) => k);
+  chk(badSrc.length === 0, `every source is an ebook or a scan of a printing dated ${PD_LAST_YEAR} or earlier, with its book, its maker, its printing and its reason`, some(badSrc));
   const ids = M.map((s) => s.id);
   chk(new Set(ids).size === ids.length, "every id is unique");
   chk(ids.every((s) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s) && s.length <= 80), "every id is lower case, digits and hyphens, at most 80 long");
-  const thin = M.filter((s) => !s.title || !s.writer || !Number.isInteger(s.year) || !(s.year <= 1930) || !sources[s.src] || (sources[s.src].ia ? !(s.page && Number.isInteger(s.leaf) && s.text) : !Number.isInteger(s.line) || !s.start || !Number.isInteger(s.lastLine) || !s.last) || (kind === "rhyme" && !spec.kinds.includes(s.kind))).map((s) => s.id);
+  const thin = M.filter((s) => !s.title || !s.writer || !Number.isInteger(s.year) || !(s.year <= PD_LAST_YEAR) || !sources[s.src] || (sources[s.src].ia ? !(s.page && Number.isInteger(s.leaf) && s.text) : !Number.isInteger(s.line) || !s.start || !Number.isInteger(s.lastLine) || !s.last) || (kind === "rhyme" && !spec.kinds.includes(s.kind))).map((s) => s.id);
   chk(thin.length === 0, `every ${noun} has a title, a writer, a year no later than 1930, a source and its first and last lines (or, from a scan, its page and the words read there)${kind === "rhyme" ? ", and a kind" : ""}`, some(thin));
   chk(M.every((s) => !("note" in s) && !("contentNote" in s)), "no item carries a content note (the owner's rule)");
   if (kind === "rhyme") {

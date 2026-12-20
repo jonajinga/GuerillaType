@@ -4,7 +4,7 @@
    book"). It reads the library's books and proposes lines that may meet
    the rules of November 8, 2026: 10 to 60 words, standing alone, worth
    typing, no near duplicate of a quote on the site or of another
-   candidate, nothing published after 1930, nothing crude. It proposes;
+   candidate, nothing published after PD_LAST_YEAR, nothing crude. It proposes;
    a person reads every candidate and decides (notes/quotes-batch-<n>.md).
    It never writes the quotes: scripts/add-library-quotes.mjs does, from
    the kept list.
@@ -16,7 +16,7 @@
      - written in English (its edition names no translator: a
        translation's own year is not in the data yet, and the rules
        need it);
-     - published in 1930 or earlier (library.json, pubYear);
+     - published in PD_LAST_YEAR or earlier (library.json, pubYear);
      - not a gathering of other people's songs or of a translation the
        edition does not flag (SKIP, below);
      - with no quote on the site, as quote-sources.json stood before
@@ -37,6 +37,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { typedOk } from "../src/assets/js/util/typeset.js";
 import { blockedIn } from "../src/assets/js/engine/wordfilter.js";
+import { PD_LAST_YEAR } from "../src/assets/js/engine/public-domain.js";
 
 export const BATCH = 250;
 export const MIN_WORDS = 10;
@@ -70,8 +71,8 @@ export const SLICE_YEAR = { "right-ho-jeeves": 1922 };
 
 /* A site collection gathers pieces of several years under the year of
    its earliest (notes/quotes.md, step 7), so a piece may be later than
-   1930. Its candidates are proposed only when its author died in 1930
-   or earlier, by src/_data/authorNotes.json ("he died in 1906", "he
+   PD_LAST_YEAR. Its candidates are proposed only when its author died in
+   PD_LAST_YEAR or earlier, by src/_data/authorNotes.json ("he died in 1906", "he
    was killed in France ... of 1918"); with no year there, none. */
 let _notes = null;
 export function authorDied(author) {
@@ -83,7 +84,7 @@ export function authorDied(author) {
 export function collectionTooLate(title, author) {
   if (!isCollection(title)) return false;
   const d = authorDied(author);
-  return !(d && d <= 1930);
+  return !(d && d <= PD_LAST_YEAR);
 }
 
 /* The quotes on the site before batch 1, by the slug of the book their
@@ -117,7 +118,7 @@ export async function batchBooks(n) {
   for (const b of lib) {
     if (Object.hasOwn(drafts, b.slug) || before.has(b.slug) || Object.hasOwn(SKIP, b.slug)) continue;
     const py = Object.hasOwn(SLICE_YEAR, b.slug) ? SLICE_YEAR[b.slug] : b.pubYear;
-    if (!(typeof py === "number" && py > 0 && py <= 1930)) continue;
+    if (!(typeof py === "number" && py > 0 && py <= PD_LAST_YEAR)) continue;
     const d = read(`src/data/books/${b.slug}.json`);
     const src = d.source || {};
     if (src.name !== "Standard Ebooks") continue;

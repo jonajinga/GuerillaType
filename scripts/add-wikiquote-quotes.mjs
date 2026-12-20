@@ -32,6 +32,7 @@ import path from "node:path";
 import { typedOk } from "../src/assets/js/util/typeset.js";
 import { DupIndex, words, flat, isCollection, workOfChapter, MIN_WORDS, MAX_WORDS } from "./find-quotes.mjs";
 import { parasOfGutenberg } from "./lib/wikiquote-gutenberg.mjs";
+import { PD_LAST_YEAR, PD_BEFORE } from "../src/assets/js/engine/public-domain.js";
 
 const read = (f) => JSON.parse(fs.readFileSync(path.resolve(f), "utf8"));
 const args = new Set(process.argv.slice(2));
@@ -148,11 +149,11 @@ for (const k of list.kept) {
       if (where) s.where = where;
       s.link = k.link;
       s.y = meta.pubYear;
-      s.pd = tr ? (meta.pubYear >= 1000 ? `Published in ${meta.pubYear}; this translation, by ${tr.translator}, in ${tr.year}.` : `This translation, by ${tr.translator}, was published in ${tr.year}.`) : coll ? "Published before 1931." : `Published in ${meta.pubYear}.`;
+      s.pd = tr ? (meta.pubYear >= 1000 ? `Published in ${meta.pubYear}; this translation, by ${tr.translator}, in ${tr.year}.` : `This translation, by ${tr.translator}, was published in ${tr.year}.`) : coll ? `Published before ${PD_BEFORE}.` : `Published in ${meta.pubYear}.`;
     } else {
       const y = t.kind === "speech" ? d.yearNum : Number(d.year);
       const gov = t.kind === "speech" && d.rights === "us-gov";
-      if (!(y <= 1930 || gov)) problems.push(`${k.link}: ${y}`);
+      if (!(y <= PD_LAST_YEAR || gov)) problems.push(`${k.link}: ${y}`);
       const tr = t.kind === "story" && /translat/i.test(d.source || "") ? (() => { const r = /Standard Ebooks, ([^,]+),/.exec(d.sourceRef || ""); for (const [b, v] of transOf) { const bd = textOf(b); if (bd && r && ((bd.data.source || {}).repository || "").endsWith(`/${r[1]}`)) return v; } return null; })() : null;
       if (t.kind === "story" && /translat/i.test(d.source || "") && !tr) problems.push(`${k.link}: a translation of no known year`);
       q = { id: "", text: k.text, author: d.author, source: d.title, sourceKind: "part" };
@@ -169,7 +170,7 @@ for (const k of list.kept) {
     const ok = inEbook(k.ebook, k.text);
     if (ok === null) problems.push(`${at}: .cache/gutenberg/pg${k.ebook}.txt is missing (scripts/find-wikiquote-quotes.mjs --gutenberg fetches it)`);
     else if (!ok) problems.push(`${at}: the words are not the transcription's`);
-    if (!(k.year ? k.year <= 1930 : k.died && k.died <= 1930)) problems.push(`${at}: no year of 1930 or earlier`);
+    if (!(k.year ? k.year <= PD_LAST_YEAR : k.died && k.died <= PD_LAST_YEAR)) problems.push(`${at}: no year of ${PD_LAST_YEAR} or earlier`);
     q = { id: "", text: k.text, author: k.author, source: k.work };
     if (k.part) q.sourceKind = "part";
     if (k.year) q.year = k.year;
@@ -177,7 +178,7 @@ for (const k of list.kept) {
     if (k.where) s.where = k.where;
     s.print = { title: k.title, url };
     s.y = k.year || k.died;
-    s.pd = k.year ? `Published in ${k.year}.` : `Its author died in ${k.died}, and it was printed before 1931.`;
+    s.pd = k.year ? `Published in ${k.year}.` : `Its author died in ${k.died}, and it was printed before ${PD_BEFORE}.`;
   }
   const dup = idx.find(k.text);
   if (dup) { problems.push(`${at}: a near duplicate of ${dup}`); continue; }

@@ -20,6 +20,7 @@
    Node only: it reads the built files, no browser. */
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, resolve, relative, sep } from "node:path";
+import { pdFill } from "../src/assets/js/engine/public-domain.js";
 
 const ROOT = process.cwd();
 const SITE = resolve(process.env.SITE || join(ROOT, "_site"));
@@ -99,7 +100,7 @@ const built = new Set(pages.map((p) => p.url));
 // A line marked "accounts": true is for a page only the build with accounts makes.
 const lost = Object.entries(pageMeta).filter(([u, e]) => !built.has(u) && (ACCOUNTS || !e.accounts)).map(([u]) => u);
 chk(lost.length === 0, "every line in src/_data/pageMeta.json names a built page", lost.join(", "));
-const unused = Object.entries(pageMeta).filter(([u, e]) => built.has(u) && e.description && pages.find((p) => p.url === u).description !== e.description);
+const unused = Object.entries(pageMeta).filter(([u, e]) => built.has(u) && e.description && pages.find((p) => p.url === u).description !== pdFill(e.description));
 chk(unused.length === 0, "every description in src/_data/pageMeta.json reaches its page", unused.slice(0, 5).map(([u]) => u).join(", "));
 
 console.log(fails ? `\npage-meta: ${fails} failed` : "\npage-meta: PASS");

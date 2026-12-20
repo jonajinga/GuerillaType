@@ -1,13 +1,14 @@
 ---
 layout: layouts/base.njk
 title: "Songs"
-description: "Folk songs, ballads, sea shanties, Gilbert and Sullivan, Burns and patriotic songs, all published before 1931. Read one or type its words."
+eleventyComputed:
+  description: "Folk songs, ballads, sea shanties, Gilbert and Sullivan, Burns and patriotic songs, all published before {{ publicDomain.before }}. Read one or type its words."
 ogImage: "/og/songs.png"
 ogImageAlt: "Songs on GuerillaType: folk songs, ballads and shanties to type"
 ---
 {% import "partials/list-controls.njk" as lc %}
 {% import "partials/apple.njk" as apple %}
-{{ apple.title("Songs", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (songs.length | num) + " songs, all published before 1931, to read or type.", info: { label: "About the songs", guide: "songs", tip: true } }) }}
+{{ apple.title("Songs", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (songs.length | num) + " songs, all published before " ~ publicDomain.before ~ ", to read or type.", info: { label: "About the songs", guide: "songs", tip: true } }) }}
 
 {# The songs (notes/songs.md; the owner's decisions of 8 November 2026).
    No song has a page of its own: each row opens the song in the reader
@@ -22,7 +23,7 @@ ogImageAlt: "Songs on GuerillaType: folk songs, ballads and shanties to type"
    marks; and a sort. #}
 {% import "partials/list-controls.njk" as lc %}
 {%- set KINDS = [["ballad", "Ballads"], ["folk", "Folk songs"], ["sea", "Sea songs and shanties"], ["popular", "Popular songs"], ["stage", "Stage songs"], ["patriotic", "Patriotic songs"], ["anthem", "National anthems"]] %}
-{%- set ERAS = [["before-1700", "Before 1700"], ["1700s", "1700 to 1799"], ["1800-1849", "1800 to 1849"], ["1850-1899", "1850 to 1899"], ["1900-1930", "1900 to 1930"]] %}
+{%- set ERAS = [["before-1700", "Before 1700"], ["1700s", "1700 to 1799"], ["1800-1849", "1800 to 1849"], ["1850-1899", "1850 to 1899"], ["1900-1930", "1900 to " ~ publicDomain.lastYear]] %}
 {%- set kindOpts = [] %}{% for k in KINDS %}{% if songSources.kinds[k[0]] %}{% set kindOpts = (kindOpts.push(k), kindOpts) %}{% endif %}{% endfor %}
 {%- set countries = [] %}{% for s in songs | sort(false, false, "country") %}{% if s.country not in countries %}{% set countries = (countries.push(s.country), countries) %}{% endif %}{% endfor %}
 {%- set countryOpts = [] %}{% for c in countries %}{% set countryOpts = (countryOpts.push([c | slugify, c]), countryOpts) %}{% endfor %}

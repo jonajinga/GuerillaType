@@ -4,14 +4,14 @@
 
    Every speech is typed from a named source, a Project Gutenberg ebook
    or a Wikisource transcription read at one revision, and may be
-   published for one of two reasons: it was published before 1930, or it
+   published for one of two reasons: it was published before PD_LAST_YEAR, or it
    was given by an official of the United States government in office (a
    work of that government). The source and the reason are the only
    evidence it may be on the site, so this holds each one to them.
 
      A. The list (scripts/lib/speeches.json): every speech has a title, a
         speaker, a year, a kind, a country, a source and a reason; a
-        speech published before 1930 says when; nothing given after 1929
+        speech published before PD_LAST_YEAR says when; nothing given in PD_LAST_YEAR or later
         is here unless a United States official gave it in office; no
         slug twice, none a book's or a story's.
      B. The text: each source is saved in src/content/speeches/, and each
@@ -42,6 +42,7 @@ import {
 } from "./import-speeches.mjs";
 import { typedOk } from "../src/assets/js/util/typeset.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
+import { PD_LAST_YEAR } from "../src/assets/js/engine/public-domain.js";
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
@@ -59,17 +60,17 @@ chk(taken.length === 0, "no speech takes a book's or a story's slug (all are ser
 const thin = M.filter((s) => !s.title || !s.speaker || !Number.isInteger(s.year) || !s.dateText || !s.country || !KINDS[s.kind] || !s.source || !s.rightsReason).map((s) => s.slug);
 chk(thin.length === 0, "every speech has a title, a speaker, a year and its date, a country, a kind, a source and a reason", some(thin));
 const badRights = M.filter((s) => !(s.rights === "pre-1930" || s.rights === "us-gov")).map((s) => s.slug);
-chk(badRights.length === 0, "every speech's reason is one of the two: published before 1930, or a United States official's in office", some(badRights));
-const prePub = M.filter((s) => s.rights === "pre-1930" && !(Number.isInteger(s.published) && s.published < 1930 && s.published >= s.year && s.rightsReason.includes(String(s.published))));
-chk(prePub.length === 0, "a speech published before 1930 says the year, before 1930 and not before it was given", some(prePub.map((s) => `${s.slug} (${s.published})`)));
+chk(badRights.length === 0, `every speech's reason is one of the two: published before ${PD_LAST_YEAR}, or a United States official's in office`, some(badRights));
+const prePub = M.filter((s) => s.rights === "pre-1930" && !(Number.isInteger(s.published) && s.published < PD_LAST_YEAR && s.published >= s.year && s.rightsReason.includes(String(s.published))));
+chk(prePub.length === 0, `a speech published before ${PD_LAST_YEAR} says the year, before ${PD_LAST_YEAR} and not before it was given`, some(prePub.map((s) => `${s.slug} (${s.published})`)));
 const OFFICE = /^(President of the United States|Secretary of State of the United States|United States Ambassador to the United Nations|United States Senator from [A-Z][a-z]+(?: [A-Z][a-z]+)?|Member of the United States House of Representatives from [A-Z][a-z]+(?: [A-Z][a-z]+)?)$/;
 const gov = M.filter((s) => s.rights === "us-gov");
 const badGov = gov.filter((s) => !OFFICE.test(s.office || "") || s.country !== "United States");
 chk(badGov.length === 0, "every government work names the federal office its speaker held when giving it", some(badGov.map((s) => `${s.slug} (${s.office})`)));
-const late = M.filter((s) => s.year >= 1930 && s.rights !== "us-gov");
-chk(late.length === 0, "nothing given after 1929 is here unless a United States official gave it in office", some(late.map((s) => `${s.slug} (${s.year})`)));
-const lateTr = M.filter((s) => s.translator && !(s.rights === "pre-1930" && s.published < 1930));
-chk(lateTr.length === 0, "every translation was published before 1930", some(lateTr.map((s) => s.slug)));
+const late = M.filter((s) => s.year >= PD_LAST_YEAR && s.rights !== "us-gov");
+chk(late.length === 0, `nothing given after ${PD_LAST_YEAR - 1} is here unless a United States official gave it in office`, some(late.map((s) => `${s.slug} (${s.year})`)));
+const lateTr = M.filter((s) => s.translator && !(s.rights === "pre-1930" && s.published < PD_LAST_YEAR));
+chk(lateTr.length === 0, `every translation was published before ${PD_LAST_YEAR}`, some(lateTr.map((s) => s.slug)));
 const pg = M.filter((s) => s.source.kind === "pg"), wsx = M.filter((s) => s.source.kind === "ws");
 chk(pg.every((s) => Number.isInteger(s.source.ebook) && s.source.book && s.source.start && Number.isInteger(s.source.line)), "every Project Gutenberg speech names its ebook, the book and the line it starts at");
 chk(wsx.every((s) => s.source.title && Number.isInteger(s.source.oldid) && s.source.book), "every Wikisource speech names its page, the revision it was read at and the book it transcribes");

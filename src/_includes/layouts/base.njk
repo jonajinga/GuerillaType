@@ -18,7 +18,7 @@
     page's heading still reads `title`. -#}
 {%- set pm = pageMeta[page.url] -%}
 {%- set headTitle = (pm.title if pm and pm.title) or metaTitle or title -%}
-{%- set headDescription = (pm.description if pm and pm.description) or metaDescription or description or site.description -%}
+{%- set headDescription = ((pm.description | pdFill) if pm and pm.description) or metaDescription or description or site.description -%}
 <title>{% if pm and pm.fullTitle %}{{ pm.fullTitle }}{% else %}{{ headTitle }}{% if headTitle %} | {% endif %}{{ site.shortTitle }}{% endif %}</title>
 <meta name="description" content="{{ headDescription }}">
 {#- The site's search for agents (functions/.well-known/search.js; the

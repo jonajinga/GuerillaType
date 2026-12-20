@@ -3,7 +3,7 @@
    of English Proverbs and Proverbial Phrases (London: Whittaker and Co.,
    1880), from Project Gutenberg's text (ebook 39281), kept whole in
    src/content/proverbs/. The book is in the public domain in the United
-   States, printed long before 1930.
+   States, printed in 1880.
 
    Preston files each proverb under its subject word ("ADVERSITY.
    Adversity tries friends."). He gives no meanings, so none is written

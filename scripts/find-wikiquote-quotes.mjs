@@ -15,12 +15,12 @@
 
    Two passes:
      --library    A. Every author whose works are on the site (books,
-                  stories, plays, poems and speeches published in 1930 or
+                  stories, plays, poems and speeches published in PD_LAST_YEAR or
                   earlier, and speeches of US officials in office): each
                   of the author's lines is looked for in the site's own
                   texts by that author (step 5).
      --gutenberg  B. Authors the site does not hold: each line of an
-                  author whose works were published in 1930 or earlier is
+                  author whose works were published in PD_LAST_YEAR or earlier is
                   looked for in Project Gutenberg's transcriptions of that
                   author's own works (step 8), fetched from
                   gutenberg.pglaf.org at most one every 3 seconds and kept
@@ -44,6 +44,7 @@ import readline from "node:readline";
 import { pagesOf, linesOf, leadOf } from "./lib/wikiquote-dump.mjs";
 import { tokens, lineWords, matchLines } from "./lib/line-match.mjs";
 import { sentences, runsOf, usable, score, words, DupIndex, isCollection, workOfChapter, collectionTooLate, SKIP, NO_CANDIDATES, MIN_WORDS, MAX_WORDS } from "./find-quotes.mjs";
+import { PD_LAST_YEAR } from "../src/assets/js/engine/public-domain.js";
 
 const root = path.resolve(".");
 const CACHE = path.join(root, ".cache/wikiquote");
@@ -252,7 +253,7 @@ function translationYears() {
   return out;
 }
 
-/* Books the library dates to 1930 or earlier that were first published
+/* Books the library dates to PD_LAST_YEAR or earlier that were first published
    later (found while reviewing release 273): they give nothing. */
 export const MISDATED = { "right-ho-jeeves": 1934 };
 
@@ -267,12 +268,12 @@ export async function libraryDocs() {
     const src = d.source || {};
     const translated = Array.isArray(src.translators) && src.translators.length;
     let why = "";
-    if (!(typeof b.pubYear === "number" && b.pubYear <= 1930) || Object.hasOwn(MISDATED, b.slug)) why = "published after 1930";
+    if (!(typeof b.pubYear === "number" && b.pubYear <= PD_LAST_YEAR) || Object.hasOwn(MISDATED, b.slug)) why = `published after ${PD_LAST_YEAR}`;
     else if (Object.hasOwn(NO_CANDIDATES, b.slug)) why = "a translation the edition does not flag";
     else if (collectionTooLate(d.title, b.author)) why = "a collection whose pieces may be later than 1930";
     else if (/ and /.test(b.author)) why = "by more than one author";
     const tr = translated ? trans.get(b.slug) || null : null;
-    if (!why && translated && !(tr && tr.year <= 1930)) why = "a translation whose year is not in the data";
+    if (!why && translated && !(tr && tr.year <= PD_LAST_YEAR)) why = "a translation whose year is not in the data";
     if (src.repository && tr) byRepo.set(src.repository.replace(/^.*\//, ""), tr);
     docs.push({ kind: "book", slug: b.slug, author: b.author, title: d.title, year: b.pubYear, isPlay: b.genre === "play", coll: isCollection(d.title), trans: tr, why, data: d });
   }
@@ -283,16 +284,16 @@ export async function libraryDocs() {
     const repo = /Standard Ebooks, ([^,]+),/.exec(d.sourceRef || "");
     const tr = translated ? (repo && byRepo.get(repo[1])) || null : null;
     let why = "";
-    if (!(y <= 1930)) why = "published after 1930";
+    if (!(y <= PD_LAST_YEAR)) why = `published after ${PD_LAST_YEAR}`;
     else if (/ and /.test(d.author)) why = "by more than one author";
-    else if (translated && !(tr && tr.year <= 1930)) why = "a translation whose year is not in the data";
+    else if (translated && !(tr && tr.year <= PD_LAST_YEAR)) why = "a translation whose year is not in the data";
     docs.push({ kind: "story", slug: d.slug, author: d.author, title: d.title, year: y, isPlay: false, coll: false, part: true, trans: tr, why, data: d });
   }
   for (const f of fs.readdirSync(path.join(root, "src/data/speeches"))) {
     const d = read(`src/data/speeches/${f}`);
     const gov = d.rights === "us-gov";
     let why = "";
-    if (!(d.yearNum <= 1930 || gov)) why = "given after 1930, not by a US official in office";
+    if (!(d.yearNum <= PD_LAST_YEAR || gov)) why = `given after ${PD_LAST_YEAR}, not by a US official in office`;
     docs.push({ kind: "speech", slug: d.slug, author: d.author, title: d.title, year: d.yearNum, gov, govPd: d.rightsReason, isPlay: false, coll: false, part: true, why, data: d });
   }
   return docs;

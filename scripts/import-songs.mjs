@@ -6,7 +6,7 @@
    "Traditional"), the year it was first published (for a traditional
    song, the year of the collection it is typed from), its kind and
    country, why it may be published, and its source: a Project Gutenberg
-   ebook of a printing dated 1930 or earlier, the song's first line
+   ebook of a printing dated PD_LAST_YEAR or earlier, the song's first line
    (`start`, at `line`, counted from the line after the ebook's START
    banner) and its last (`last`, at `lastLine`).
 

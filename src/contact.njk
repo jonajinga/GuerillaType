@@ -250,7 +250,7 @@ pageSlug: contact
 
     <label class="contact__check" data-kind-check="quote poem parable story book play">
       <input type="checkbox" name="public_domain" value="yes" data-required>
-      <span>It is in the public domain (in the United States, published before 1929, or released under CC0).</span>
+      <span>It is in the public domain (in the United States, published before {{ publicDomain.before }}, or released under CC0).</span>
     </label>
     {{ boardCheck() }}
   </fieldset>

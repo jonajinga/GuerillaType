@@ -20,12 +20,16 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { PD_LAST_YEAR } from "../assets/js/engine/public-domain.js";
 
 function read(file, fallback) {
   try { return JSON.parse(fs.readFileSync(path.resolve(file), "utf8")); } catch { return fallback; }
 }
 
-/* The years the list's era filter offers, and the one a year falls in. */
+/* The years the list's era filter offers, and the one a year falls in.
+   The last era ends at the public-domain year (src/assets/js/engine/
+   public-domain.js); its keys, "1900-1930" and "after-1930", stay as
+   they are, since a saved filter names them. */
 function eraOf(year) {
   if (typeof year !== "number") return "";
   if (year < 1500) return "before-1500";
@@ -33,7 +37,7 @@ function eraOf(year) {
   if (year < 1800) return "1700s";
   if (year < 1850) return "1800-1849";
   if (year < 1900) return "1850-1899";
-  if (year <= 1930) return "1900-1930";
+  if (year <= PD_LAST_YEAR) return "1900-1930";
   return "after-1930";
 }
 

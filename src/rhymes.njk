@@ -1,13 +1,14 @@
 ---
 layout: layouts/base.njk
 title: "Rhymes"
-description: "Nursery rhymes, limericks, nonsense verse, counting-out rhymes and riddles in verse, all printed before 1931. Read one or type its words."
+eleventyComputed:
+  description: "Nursery rhymes, limericks, nonsense verse, counting-out rhymes and riddles in verse, all printed before {{ publicDomain.before }}. Read one or type its words."
 ogImage: "/og/rhymes.png"
 ogImageAlt: "Rhymes on GuerillaType: nursery rhymes, limericks and riddles to type"
 ---
 {% import "partials/list-controls.njk" as lc %}
 {% import "partials/apple.njk" as apple %}
-{{ apple.title("Rhymes", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (rhymes.length | num) + " rhymes, all printed before 1931, to read or type.", info: { label: "About the rhymes", guide: "rhymes-and-tongue-twisters", tip: true } }) }}
+{{ apple.title("Rhymes", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (rhymes.length | num) + " rhymes, all printed before " ~ publicDomain.before ~ ", to read or type.", info: { label: "About the rhymes", guide: "rhymes-and-tongue-twisters", tip: true } }) }}
 
 {# The rhymes (notes/rhymes.md; the owner's decisions of 8 November
    2026), listed as the songs are (songs.njk). No rhyme has a page of its

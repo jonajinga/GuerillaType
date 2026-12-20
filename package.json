@@ -49,6 +49,7 @@
     "quotes": "node scripts/check-quotes.mjs",
     "parables": "node scripts/check-parables.mjs",
     "songs": "node scripts/check-songs.mjs",
+    "pd-year": "node scripts/check-pd-year.mjs",
     "self-talk": "node scripts/check-self-talk.mjs",
     "source-links": "node scripts/check-source-links.mjs",
     "facts": "node scripts/check-facts.mjs",

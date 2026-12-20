@@ -2,7 +2,7 @@
 /* The rhymes at /rhymes/ (notes/rhymes.md; the owner's decisions of 8
    November 2026): nursery rhymes, limericks, nonsense verse, counting-out
    and skipping rhymes, and riddles in verse, each typed from a dated
-   printing of 1930 or earlier. What is held is in scripts/lib/
+   printing of PD_LAST_YEAR or earlier. What is held is in scripts/lib/
    check-rhyme-set.mjs, shared with check-tongue-twisters.mjs.
 
    Run: node scripts/check-rhymes.mjs

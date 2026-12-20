@@ -164,7 +164,7 @@ console.log("\n## F. The engine, the census and this gate agree");
 console.log("\n## G. No lesson types a text still under copyright");
 {
   /* The owner's decision (November 7, 2026): a lesson types only
-     public-domain text, published before 1931 or a US government work.
+     public-domain text, published before PD_BEFORE or a US government work.
      These were found and replaced; their words must not come back. */
   const lessons = await load("src/_data/lessons.js");
   const GONE = [/Sagan/, /Hemingway/, /Churchill/, /Mandela/, /Havel/, /Chief Seattle/, /Look again at that dot/, /We shall fight on the beaches/,
