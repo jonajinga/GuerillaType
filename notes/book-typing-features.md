@@ -27,7 +27,7 @@ Checked 7 November 2026. Nothing here copies code, data or wording from any othe
 | Best paragraphs, best chapters, best books; a note for a paragraph best. | partial: personal bests are for tests; a book page's run is practice. |
 | Resume at the last paragraph of each chapter. | yes: the spot where a text was left (engine/resume-spot.js). |
 | Reading mode, with its own font settings; Enter or a click marks a paragraph read. | yes: Read on the practice page and the reader (/read/), with read marks per book. |
-| Word definition: Alt+Enter or a middle click looks the word up . | no. It would send words of the text to a third party. |
+| Word definition: Alt+Enter or a middle click looks the word up. | no. It would send words of the text to a third party. |
 | Mark a book done, or unread. | partial: Reset progress and the read mark's eraser; no "mark done". |
 | Daily goal: 15 minutes by default, or a custom goal of 1 to 1,440 minutes. | no: the profile holds a goal of 10 minutes (dailyGoalSec), but nothing shows it or changes it. |
 | Auto-pause: the timer pauses mid-paragraph after a set time without a key. | partial: Pause, and a run that ends idle sets no best; no automatic pause. |
