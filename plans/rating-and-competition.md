@@ -82,6 +82,13 @@ Being built by another session as release 572 (coordinating session, December 20
 ### P2. The rating everywhere
 
 - Profile (`u.njk`, `u-boot.js`): rank, rating with its breakdown, and Service together, one block (board, "Profile").
+- **The Performance card** (owner, December 20, 2026): one card on the profile that gathers the numbers a competitor looks for, each with a Lucide icon beside its word, no glow, and every word wrapping rather than cut off. On the board at 390 and 1440 px in both themes.
+  - **Rating** (Lucide `trophy`): the best 50 runs at 0.95, "1,240". Beneath it, the best single run, "Best run: 82.1 points, long quote, December 14", a link to that run's replay.
+  - **Measured speed** (`gauge`): "62.4 wpm". Beneath it, the personal best, "Personal best: 81.3 wpm, 60 seconds". Measured speed is not the rating's points: it is the speed the skill model predicts on the language's fixed reference text, so a hard or an easy text does not move it, which is the job a difficulty-adjusted typical speed does elsewhere. The card says "measured speed", the site's word, and never calls it difficulty-adjusted.
+  - **Accuracy** (`target`): the average over the rated runs counted, "97.8%".
+  - **Place** (`list-ordered`): "12th of 19" until 30 people have a rating, then "top 8%" (Decisions, 6).
+  - **Place by flag** (`flag`), only while the person wears a flag and Show my flag beside my codename is on: "3rd of 11 flying this flag". The site keeps no country; a flag is a Shop item anyone may fly, and the privacy page says it says nothing about where a person lives. So the line counts flags, never countries, and the privacy page gains one sentence: "While you fly a flag, your profile shows your place among the people flying the same flag; Show my flag beside my codename turns both off." Open for the owner: this is the same choice as plans/race-and-replay-polish.md, decision 4, where I recommended no board by flag. Recommended: leave the line out; if the owner wants it, word it by flag as above, never "country".
+  - Show my rating hides the whole card, as it hides the rating everywhere. Signed-out visitors see it when the switch is on. Files: `u.njk`, `u-boot.js`, `profile/routes.ts` (`publicRating` grows the best run, accuracy and place). Gates: `public-profile`, `profile-null`, `no-cut` at 390 and 1440, `screen-reader`, `calm` (profile).
 - Beside names: race lobby, race results, duel results, the Rating page, profiles. One switch, Show my rating, starts on, and hides all of these; the privacy page says so.
 - Gates: `public-profile`, `profile-null`, `live`, `screen-reader`, `no-cut`, `voice`, `calm` (profile, race-live).
 
