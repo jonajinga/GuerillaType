@@ -212,6 +212,7 @@ export function maxEntriesFor(spec, target) {
         lastKeyAt, flags }
    `chars` is keystrokes, as in the engine's result. `flags` is empty for
    a run that may go on the board. */
+/** @param {{ target?: string, log?: unknown[], board?: string, fix?: boolean }} [opts] */
 export function verifyRun({ target, log, board, fix = false } = {}) {
   /* fix: a live race or a duel (lb/boards.js RACE_ENGINE), which ends only
      when every letter is right; a run that never got there is short. */
