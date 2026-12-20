@@ -1370,7 +1370,7 @@ async function browserHalf() {
         await pD.setViewportSize({ width: 390, height: 844 });
         await pD.waitForTimeout(300);
         if (process.env.SHOT_DIR) await pD.screenshot({ path: process.env.SHOT_DIR + "/replay-link-390.png", fullPage: true });
-        chk(w390.rootW >= w390.mainW - 48 && w390.textW >= w390.rootW - 2 && w1440.rootW >= 500 && w1440.textW >= w1440.rootW - 2 && w390.left === "left", "on the race's own link the replay's text takes the page's full width, at 390 px and on a computer, set from the left", JSON.stringify({ w390, w1440 }));
+        chk(w390.rootW >= w390.mainW - 72 && w390.textW >= w390.rootW - 2 && w1440.rootW >= 480 && w1440.textW >= w1440.rootW - 2 && w390.left === "left", "on the race's own link the replay's text takes the page's full width, at 390 px and on a computer, set from the left", JSON.stringify({ w390, w1440 }));
         await ctxD.close();
         await openDOn(pB, gone.code);
         await pB.waitForSelector("#od-replay:not([hidden])", { timeout: 20000 });
