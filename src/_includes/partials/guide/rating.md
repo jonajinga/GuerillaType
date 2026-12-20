@@ -1,6 +1,8 @@
 <h2 id="rating">Rating</h2>
 
-[Rating](/rating/), under Compete, shows your rating for the season and your place among everyone with one. Runs of four kinds count:
+[Rating](/rating/), under Compete, shows your rating for the season and your place among everyone with one. Your rating adds up your best runs, each weighed by how hard its text is.
+
+Runs of four kinds count:
 
 - **Quotes and passages:** the short, medium, and long quotes, a quote's own board, and the text of the year.
 - **Tests:** 15 seconds, 60 seconds, and 50 words, in every language, the Daily, the Weekly challenge, and the weekly hour.
