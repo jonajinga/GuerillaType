@@ -49,12 +49,12 @@ Without the pull toward 1.00 and with a gentler L, the short quote scored 82.7, 
 
 ### The rating
 
-rating = Σ points of the best 50 runs, each place weighing 0.95 of the one before (1, 0.95, 0.9025 ...), rounded to a whole number. The weights of 50 places add to 18.46, so 50 texts at 67 points make 1,237: the "1,240" of the owner's example. The best ten carry 43.5% of a full rating; twenty texts at 67 make 860. A text counts once, by its best run (the text key of release 37); each timed run is its own text.
+rating = the sum of the points of your best 250 runs, where the run in place n counts 0.97 to the power n − 1, but never less than 0.01, rounded to a whole number (owner, December 20, 2026: up to 250 runs; this replaces the earlier 50 at 0.95). So the best run counts in full, the second 0.97, the tenth 0.76, the sixtieth 0.17, the hundredth 0.05, and every run from the 153rd to the 250th counts a hundredth, so each still adds something. The weights of 250 places add to 33.99: 250 runs at 67 points make 2,277; 120 runs at 67 make 2,176; 50 make 1,746; 20 make 1,019. The best ten carry 25.8% of a full rating and the best fifty 76.7%; runs 151 to 250 carry 2.9%. The weight is our own: a run's weight falls by 3% a place and stops at a hundredth, written fresh here and in `engine/rating.js`. A text counts once, by its best run (the text key of release 37); each timed run is its own text.
 
-- **Caps.** One kind supplies at most 15 of the 50, and 15-second runs at most 3. A full rating so needs at least four kinds.
+- **Caps.** One kind supplies at most 75 of the 250 (so no kind is more than 30% of a full rating's runs), and 15-second runs at most 15. A full rating so needs at least four kinds.
 - **The kinds** (the profile's breakdown): Quotes and passages (the quote boards, a quote's own board, the text of the year); Dialogue; Long facts; Songs; Tests (15 s, 60 s, 50 words, the Daily, the Weekly, in every language); Punctuation and numbers; Code; Races and duels. Not rated: your own texts, lessons, drills, games, zen, endless, and any run with a modifier or an easing setting (the share mask must be 0, as for every ranked run).
 - **One rating**, worked out over every layout; the layout stays a filter on the Rating page's list, as on the boards.
-- **The place**: "1,240, top 8%", where 8 is your place ÷ everyone with a rating this season, rounded up to a whole percent (top 1% at best). Until 30 people have a rating, the place is shown as "12th of 19" instead, since a percent of a few people misleads.
+- **The place**: "2,180, top 8%", where 8 is your place ÷ everyone with a rating this season, rounded up to a whole percent (top 1% at best). Until 30 people have a rating, the place is shown as "12th of 19" instead, since a percent of a few people misleads.
 - **Seasons** stay quarters, and every rating starts at nothing on a season's first day (F). Season honors stay as they are, and the rating's season adds a top three to them.
 
 ## Phases, in the order recommended
@@ -77,13 +77,13 @@ Being built by another session as release 572 (coordinating session, December 20
 - Migration `0102_rating_v2.sql`: `rating_runs` (season, user, text_key, kind, board, layout, wpm, chars, d, points, at), `text_difficulty` (text_key or board, prior, n, observed, d, updated), `ratings` gains `place` and `of`; `rating_public` (unread since November 23) is dropped. Back-fill this season from `lb_entries` (board and seed rebuild each text), so the few runs already posted count; `rating_texts` is then dropped.
 - `lb/rating.ts`: record, recompute weekly in the sweep, `GET /rating/me` with the breakdown, `GET /rating` with place.
 - New gate `check-rating.mjs`: node half pins every number in the table above, the caps, the weights and the place; browser half the Rating page. `rating.test.ts` rewritten; `check-verify` gains the accent case.
-- The Rating page rebuilt (board, "Rating"); guide `rating.md`; privacy, "The rating"; calm ceiling `rating.json` (new words, one segmented control for This season and Last season).
+- The Rating page rebuilt (board, "Rating"), with this line to visitors: "Your best 250 runs count. Each counts a little less than the one before it, and none counts less than a hundredth." Guide `rating.md`; privacy, "The rating"; calm ceiling `rating.json` (new words, one segmented control for This season and Last season).
 
 ### P2. The rating everywhere
 
 - Profile (`u.njk`, `u-boot.js`): rank, rating with its breakdown, and Service together, one block (board, "Profile").
 - **The Performance card** (owner, December 20, 2026): one card on the profile that gathers the numbers a competitor looks for, each with a Lucide icon beside its word, no glow, and every word wrapping rather than cut off. On the board at 390 and 1440 px in both themes.
-  - **Rating** (Lucide `trophy`): the best 50 runs at 0.95, "1,240". Beneath it, the best single run, "Best run: 82.1 points, long quote, December 14", a link to that run's replay.
+  - **Rating** (Lucide `trophy`): the best 250 runs, weighted as above, "2,180". Beneath it, the best single run, "Best run: 82.1 points, long quote, December 14", a link to that run's replay.
   - **Measured speed** (`gauge`): "62.4 wpm". Beneath it, the personal best, "Personal best: 81.3 wpm, 60 seconds". Measured speed is not the rating's points: it is the speed the skill model predicts on the language's fixed reference text, so a hard or an easy text does not move it, which is the job a difficulty-adjusted typical speed does elsewhere. The card says "measured speed", the site's word, and never calls it difficulty-adjusted.
   - **Accuracy** (`target`): the average over the rated runs counted, "97.8%".
   - **Place** (`list-ordered`): "12th of 19" until 30 people have a rating, then "top 8%" (Decisions, 6).
@@ -107,7 +107,7 @@ Being built by another session as release 572 (coordinating session, December 20
 
 ### P5. Matchmaking by rating
 
-- Race now matches by rating, not by the average of ten ranked runs: the band is 15% of your rating's per-run average (rating ÷ 18.46), then 30%. With no rating yet, the speed of today's rule.
+- Race now matches by rating, not by the average of ten ranked runs: the band is 15% of your rating's per-run average (the rating ÷ the sum of the weights of the runs it counts, so a typist with few runs is not matched low), then 30%. With no rating yet, the speed of today's rule.
 - Recordings: drawn from rated runs near your rating, on rated texts (quotes and passages first, then the Daily and the words boards), so every Race now run is itself rated. A race never waits: when the 10 seconds end, every empty seat is a recording, as today.
 - Live races and duels become rated, kind Races and duels, with the same points as any run; no bonus for a win (Decisions, 7). No missions for races (owner, December 15).
 - Touches: `live/now.ts`, `live/room.ts`, guide `race-now.md`, `live-group-races.md`. Gates: `live`, `race-first-frame`, Worker `live.test.ts`, `voice`.
@@ -156,7 +156,7 @@ The owner approved all twelve recommendations as written on December 20, 2026, t
 2. **When D changes.** Decided: recompute every rating each Monday with the new D and freeze at the season's close; between Mondays a rating moves only by new runs. The alternative, points frozen at the run, makes two equal runs worth different points.
 3. **League names.** Decided, lowest first: Lowland, Foothill, Ridge, Highland, Summit, a climb that shares nothing with the ranks or the speed challenges. Alternative: Clearing, Thicket, Canopy, Ridge, Summit.
 4. **XP.** Decided: retire the word and show "Level 13, 62.4 wpm measured speed". XP is a sum of speeds that falls as well as rises, and a reader takes XP to be a count that only grows. The alternative keeps the number and calls it a skill score, which is a third number beside level and rating.
-5. **50 runs, 0.95, caps of 15 and 3.** Decided, as worked above. A quarter is short; 50 rewards breadth without asking for hundreds.
+5. **250 runs, 3% less a place with a floor of a hundredth, caps of 75 and 15.** Decided by the owner on December 20, 2026 ("For our rating use up to 250 entries too"), replacing the earlier decision of 50 runs at 0.95, caps of 15 and 3. At 0.95 a run past about the sixtieth counted under 5%; at 0.97 with the floor, all 250 count. Worked above.
 6. **The place before 30 people.** Decided: "12th of 19", then "top 8%".
 7. **A win bonus in races.** Decided: none; points measure the run, and a win against slow seats proves little.
 8. **"Recording" or "ghost".** The site already says Recording, with a clock icon. Decided: keep it; one word for one thing.
