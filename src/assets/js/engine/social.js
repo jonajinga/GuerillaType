@@ -230,7 +230,7 @@ export const PRESET_PREFERENCES = [
   "caretSmoothSpeed", "paceCaret", "paceCaretWpm",
   "difficulty", "minWpm", "minAcc", "minBurst", "confidenceMode", "lazyMode", "strictSpace",
   "blindMode", "indicateTypos", "quickRestart", "paragraphRestart", "repeatQuotes",
-  /* The small settings of 1 November 2026 (plans/parity.md, section 1),
+  /* The small settings of 1 November 2026 (plans/options.md, section 1),
      every one of them part of what a test is like: the readouts, what
      the pace cursor races, how the text looks, and what the on-screen
      keyboard lights and its size (only applied, so it never travels on
@@ -248,7 +248,7 @@ export const PRESET_PREFERENCES = [
   "cursorLetter", "cursorShowsErrors", "cursorTrail", "tapeMargin", "paceCaretStyle",
   /* How the text looks: what a finished word does (engine/word-effects.js). */
   "wordEffect", "wordEffectOn",
-  /* The input extras (plans/parity.md, section 6): what counts as a
+  /* The input extras (plans/options.md, section 6): what counts as a
      wrong key, what a wrong key does, and how an English list is
      spelled, each part of what a test is like. */
   "oppositeShift", "deleteOnError", "britishSpelling",

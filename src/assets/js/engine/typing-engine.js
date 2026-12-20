@@ -277,7 +277,7 @@ export class TypingEngine {
     this.confidenceMode = opts.confidenceMode === "on" || opts.confidenceMode === "max" ? opts.confidenceMode : "off";
     this.lazyMode = !!opts.lazyMode;
     this.strictSpace = !!opts.strictSpace;
-    /* The input extras (plans/parity.md, sections 6 and 12). Both off
+    /* The input extras (plans/options.md, sections 6 and 12). Both off
        unless the page passes them.
        oppositeShift  a capital letter counts as a wrong key unless it
                     was typed with the Shift on the other hand from the
@@ -299,15 +299,14 @@ export class TypingEngine {
     this.oppositeShift = !!opts.oppositeShift && !this.ignoreCapitalization;
     this.handOf = typeof opts.handOf === "function" ? opts.handOf : null;
     this.deleteOnError = DELETE_ON_ERROR.includes(opts.deleteOnError) ? opts.deleteOnError : "off";
-    /* The settings of 9 November 2026 (the configurable test's parity).
+    /* The settings of 9 November 2026.
        Each defaults to the engine as it was.
        lockCorrectWords  Backspace stops at the start of a word when the
                     word before it was typed right: only a word with a
                     mistake in it can be gone back into. Refused like
                     confidence mode, so never logged.
        ignoreLeadSpace  a space typed before a word's first letter does
-                    nothing (refused, never logged), as other tests do
-                    unless their strict space is on. Strict space wins.
+                    nothing (refused, never logged). Strict space wins.
        minBurstMode "fixed" | "flex". Flex lowers the burst minimum for
                     a long word: 10 percent for each letter past five,
                     down to half the minimum (burstFloor).
@@ -1062,8 +1061,7 @@ export class TypingEngine {
     let to = at;
     /* Word: back to the word's first letter. Letter: the wrong letter
        alone. Letter and the one before (and Letter, hard): the letter
-       before it in the word too, as other typing tests do (read from
-       their settings page on 9 November 2026). Letter stays as it was,
+       before it in the word too (added 9 November 2026). Letter stays as it was,
        the owner's decision of 12 November 2026. */
     const withBefore = this.deleteOnError === "letterBefore" || this.deleteOnError === "letterHard";
     if (byWord) while (to > 0 && t[to - 1] !== " ") to--;
@@ -1319,7 +1317,7 @@ export class TypingEngine {
   }
 
   /* ── Paragraphs and sentences of a long text ───────────────────
-     (the owner's request of 7 November 2026, after a book-typing site.)
+     (the owner's request of 7 November 2026, for typing books.)
      The engine's text is flat: paragraphs joined by one typed space
      (start()). These give the paragraph the cursor is in, as
      [start, end): `end` is the joining space after it, or the end of

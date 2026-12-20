@@ -192,8 +192,8 @@ for (const phrase of [...BANNED, ...(ACCOUNTS ? BANNED_WITH_ACCOUNTS : BANNED_WI
     if (!ACCOUNTS && BANNED_WITHOUT_ACCOUNTS.includes(phrase) && /[\\/](changelog|roadmap)[\\/]/.test(f)) continue;
     let html = readFileSync(f, "utf8");
     /* The comparison (release 522, plans/compare.md) quotes what was
-       seen on other sites, such as their "emailed sign-in link": those
-       cells describe another site, not this one, so the accounts-off
+       seen on each compared site, such as an "emailed sign-in link": those
+       cells describe that site, not this one, so the accounts-off
        words are not looked for in them. GuerillaType's own cells
        (cmp-ours) and the rest of the page are still read. The built
        page leaves out </td>, so a cell ends at the next table tag. */

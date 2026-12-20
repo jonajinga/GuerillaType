@@ -3,7 +3,7 @@
    color. Below the keyboard, names the finger that should press it.
 
    What it lights is a setting (Settings > Visual aids > What the
-   keyboard lights; plans/parity.md, section 1): "next", the next key,
+   keyboard lights; plans/options.md, section 1): "next", the next key,
    as it always did; "react", each key for a moment as it is pressed;
    "static", nothing at all. Its size is a fraction of its full width,
    in --kb-scale on the keyboard (live-aids.css).

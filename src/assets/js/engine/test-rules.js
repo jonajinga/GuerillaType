@@ -1,5 +1,5 @@
 /* What a test is, and when a run may set a personal best (the owner's
-   decisions of 1 November 2026, plans/parity.md section 7, and
+   decisions of 1 November 2026, plans/options.md section 7, and
    notes/test-mode-proposal.md section 4.3).
 
    A TEST is a timed, word or quote run from the mode bar, with a setup
@@ -52,7 +52,7 @@ export const IDLE_END_MS = 5000;
 
 /* Why a run set no best. The first three say it was not a test at all;
    "modified" says a modifier changed it (the owner's decision of 1
-   November 2026, plans/parity.md section 2); the rest say which rule a
+   November 2026, plans/options.md section 2); the rest say which rule a
    test broke, in the order they are checked. */
 export const NO_BEST_REASONS = ["practice", "ranked", "link", "modified", "short", "early", "paused", "idle", "repeat"];
 
@@ -138,7 +138,7 @@ export const ASSISTS = ["forgiveErrors", "spaceSkipsWords", "ignoreCapitalizatio
    "standard". `cfg` is the run's settings, the shape testConfig() and
    the practice page's runConfig() give.
 
-   Opposite-hand Shift (plans/parity.md, sections 6 and 12) only ever
+   Opposite-hand Shift (plans/options.md, sections 6 and 12) only ever
    makes a test harder: a capital typed with the wrong Shift is a wrong
    key. So it is a level of its own, "strict", with bests of its own,
    as expert and master have, and a best set under it is never compared

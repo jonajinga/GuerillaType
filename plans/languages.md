@@ -36,7 +36,7 @@ From CLAUDE.md, restated where they bite:
 - **True in both builds.** Every translated sentence must be true with accounts on and off, as the English is. The catalogs carry the same accounts marks as the templates.
 - **A sentence a gate pins changes in the same commit as the gate.** Extraction keeps this by proof, not by care (section 6.2).
 - **The word filter** covers word lists, lessons, drills and games in every language, and never touches literature or a person's own texts.
-- **Never copy** from other typing sites or from any GPL or AGPL source. Word data, texts and translations all pass the source bar of `notes/wordlist-sources.md`. No translation is taken from another site's interface.
+- **Never copy** code, data or wording from another project unless its license allows it and it is credited; never from GPL or AGPL sources. Word data, texts and translations all pass the source bar of `notes/wordlist-sources.md`. No translation is taken from another product's interface.
 - **The repository is public and clean.** Catalogs, glossaries and notes are scanned by `public-clean` like any file. A translator or reviewer is never named in the repository or on the site.
 - **The site's voice.** Plain words, short sentences, the owner speaking as "I". Each language gets its own style sheet that carries that voice across (section 7.3).
 - **Text is never cut off.** Translated text is longer than English in most languages. It wraps; it is never clipped.
@@ -316,7 +316,7 @@ This is the riskiest step in the plan, because most of the gates assert English 
 - A language lives under a prefix: `/es/`, `/pt-br/`, `/fr/`, `/de/`. The codes are the ones `<html lang>` takes.
 - **Path words stay English** (`/es/settings/keyboard/`), as recommended in question 3. Translated paths would multiply the redirects, the anchors, the service worker's list and the menus' keys by the number of languages, for a small gain with search engines, which weigh a page's words far above its path.
 - **Only translated pages exist under a prefix.** `/es/` holds the interface pages and the Spanish content. It holds no copy of the 1,566 English book pages or the 8,026 quotes. The Spanish library lists Spanish books first and offers "Books in English" as a link to the English library, marked as English. So a language adds a few hundred pages, not three thousand (section 9.3).
-- **Short links** (`/s/`, `/r/`, `/u/`, `/d/`, `/f/`, `/p/`) keep one address for everyone. The page they open is drawn in the viewer's chosen language by the script. The preview text that other sites show is made by the Pages functions in English at first, then in the language recorded with the link when it was made (section 8.4).
+- **Short links** (`/s/`, `/r/`, `/u/`, `/d/`, `/f/`, `/p/`) keep one address for everyone. The page they open is drawn in the viewer's chosen language by the script. The preview text shown when a link is shared is made by the Pages functions in English at first, then in the language recorded with the link when it was made (section 8.4).
 - **The service worker** precaches the 27 fixed addresses of the visitor's chosen language only, and the offline page in that language.
 
 ### 6.5 Right to left

@@ -2,7 +2,7 @@
 
 The owner asked on December 11, 2026, with a phone screenshot of the search panel as it opens today (a field, Close, and an empty screen under them): "When someone clicks into our search button they should be presented smart options: make it world class/best in class." This is the plan. The owner approved the board on December 11, 2026; the decisions are in section 8, and the releases in section 7 are built in order on `task/search`. The design board is `notes/boards/search.html`, published privately at https://claude.ai/artifact/Sm3J7ZLNPCSsc31RvZoeTi; its screenshots are in `notes/boards/search-shots/`, and the prototype that drew them, from the built site's own data, is `notes/boards/search-proto/`.
 
-It builds on what is there: the dialog and the search page (plans/navigation.md, section 12), the command line inside search (plans/parity.md, section 8), the header's Search button (release 371) and the quiet standard (plans/quiet.md). Where the plan changes an earlier decision, it says so.
+It builds on what is there: the dialog and the search page (plans/navigation.md, section 12), the command line inside search (plans/options.md, section 8), the header's Search button (release 371) and the quiet standard (plans/quiet.md). Where the plan changes an earlier decision, it says so.
 
 ## 1. What is there today
 
@@ -128,7 +128,7 @@ Today opening search fetches 1.39 MB compressed. The proposal fetches in three s
 - **N. What loads.** Opening the panel fetches the site index and nothing of the texts; the first key fetches the titles; the texts wait for three letters; with data saving on they wait for the row. The site index is under 40 KB compressed.
 - **O. One line.** At 390 and 1440, every group name and every title the site writes is on one line, and no text is cut.
 - **In both builds:** Ask the guide and Sign in appear only with accounts.
-- Also run: `calm` (the panel's ceilings), `screen-reader`, `voice`, `changelog`, `public-clean`, `no-cut`, `settings-parity` and `anchors` (the new switch), `offline` (the stored index), `typing-perf` (search opens over the typing page).
+- Also run: `calm` (the panel's ceilings), `screen-reader`, `voice`, `changelog`, `public-clean`, `no-cut`, `settings-extras` and `anchors` (the new switch), `offline` (the stored index), `typing-perf` (search opens over the typing page).
 
 ## 7. Releases, in order
 
@@ -186,7 +186,7 @@ Filled in as each release is ready: what was measured, and what differs from the
 
 ### S2 (release 413, placeholder number), December 11, 2026
 
-- Gates, both builds: search 179 and 181 passed; command-line 89; settings-parity 93; anchors 16; voice 30; public-clean.
+- Gates, both builds: search 179 and 181 passed; command-line 89; settings-extras 93; anchors 16; voice 30; public-clean.
 - **Calm, raised by exactly what was measured** (decision 6), the same in both builds unless said:
   - the search panel, as a new visitor opens it (Start and Places): words 4 to 21 at 390 and at 1440; controls in the first screen 2 to 9 at both; screens tall 0.1 to 0.6 at 1440, where the panel now has its height from the start.
   - Settings, Accessibility, for the switch Recent searches: words 93 to 95 at 390 and 150 to 152 at 1440 without accounts, 95 to 97 and 162 to 164 with. Its controls in the first screen at 1440 fell by one in each build.
@@ -198,7 +198,7 @@ Filled in as each release is ready: what was measured, and what differs from the
 
 ### S3 (release 414, placeholder number), December 11, 2026
 
-- Gates, both builds: search 197 and 200 passed; command-line 89; layouts 132; settings-parity 93; modifiers 147; anchors, voice, public-clean; calm for the search page, the panel, privacy and Settings, Accessibility, with no ceiling raised.
+- Gates, both builds: search 197 and 200 passed; command-line 89; layouts 132; settings-extras 93; modifiers 147; anchors, voice, public-clean; calm for the search page, the panel, privacy and Settings, Accessibility, with no ceiling raised.
 - The commands are on the page, as groups Actions and Settings above the pages, without a change to the command line.
 - The page is asked to draw as each of the pages, the commands, the titles and the texts arrives. It now draws only when what it would show differs. A group is drawn when it is near the screen, so for one frame after a redraw its rows were in the page and not in the text a gate reads as drawn; `check-layouts` reads the results' own text for that reason.
 - So that each release passes alone, the branch `task/search-ordered` holds the same work with the layouts gate's restated check of "code" in a commit of its own right after S2. Its last commit has the same files as `task/search`.

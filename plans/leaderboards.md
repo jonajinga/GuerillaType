@@ -86,7 +86,7 @@ Added 12 November 2026, at the owner's request.
 
 ## 11. A design for the boards that leads the field
 
-Added 12 November 2026. The boards must be the best laid out and the easiest to read of any typing site.
+Added 12 November 2026. The boards must be well laid out and easy to read.
 
 **The page**
 - **One header for every board:** the board's name, its countdown, and its filters as plain segmented controls (test, time window, language with a search, layout). The address carries every filter, so any board can be shared or bookmarked, and Back works.

@@ -90,7 +90,7 @@ const DEFAULT_PREFERENCES = {
   confidenceMode: "off",      // off | on | max
   lazyMode: false,
   strictSpace: false,
-  /* The input extras (plans/parity.md, sections 6 and 12), each off.
+  /* The input extras (plans/options.md, sections 6 and 12), each off.
      Opposite-hand Shift: a capital counts only when typed with the
      Shift on the other hand (a "strict" test, engine/test-rules.js).
      Delete on error: a wrong key erases the letter or the whole word
@@ -104,20 +104,20 @@ const DEFAULT_PREFERENCES = {
   quickRestart: "off",        // off | tab | esc | enter
   /* In a text from the library or one of your own: Tab takes the cursor
      back to the start of the paragraph (the owner's request of 7
-     November 2026, after a book-typing site). On from the start, since that
+     November 2026, for typing books). On from the start, since that
      is what was asked for; "off" gives Tab back to Quick restart. */
   paragraphRestart: "tab",    // tab | off
   /* A quick restart in the middle of a quote brings the same quote back
      (the owner's request of 9 November 2026, after the configurable
      test's "repeat quotes"). Off, as before: a restart draws another. */
   repeatQuotes: false,
-  /* Readouts and basics (plans/parity.md, section 1, group 1, the
+  /* Readouts and basics (plans/options.md, section 1, group 1, the
      owner's decision of 1 November 2026). The caps lock warning is the
      one new setting that starts ON: a line above the text while Caps
      Lock is on, which costs nothing until it is needed. */
   capsLockWarning: true,
   liveStyle: "text",          // text | bar | corner: how the live numbers look
-  /* The unit every speed is shown in (util/speed-unit.js, plans/parity.md
+  /* The unit every speed is shown in (util/speed-unit.js, plans/options.md
      section 4): wpm | cpm | wps | cps | wph. Display only: runs, bests
      and every speed setting stay in wpm. */
   speedUnit: "wpm",
@@ -131,7 +131,7 @@ const DEFAULT_PREFERENCES = {
   dailyGoal: "off",
   /* The timer and the live numbers' color and strength, the results
      card's decimals and the speed charts' axis (util/number-look.js;
-     plans/parity.md, section 12, item 9): the site as it was before
+     plans/options.md, section 12, item 9): the site as it was before
      they existed. */
   liveColor: "accent",        // accent | text | faint
   liveFade: 100,              // 100 | 75 | 50 | 25 percent
@@ -227,7 +227,7 @@ const DEFAULT_PREFERENCES = {
   /* The layout it draws: "" follows the keyboard layout (drawnLayout()
      in viz/keyboard-geometry.js); a layout id draws that one instead. */
   keyboardLayout: "",
-  /* Test modifiers (plans/parity.md, section 2; engine/modifiers.js,
+  /* Test modifiers (plans/options.md, section 2; engine/modifiers.js,
      util/mods-pref.js). None on: a map of switches, one per modifier,
      so sync settles each one on its own. The choices below are
      engine/modifiers.js OPTION_DEFAULTS, written out here so that every
@@ -240,7 +240,7 @@ const DEFAULT_PREFERENCES = {
   modAhead: 1,
   modReadAhead: 1,
   modLetter: "e",
-  /* The configurable test's remaining settings (9 November 2026). Each
+  /* The test settings added on 9 November 2026. Each
      default is the site as it was before the setting existed, so
      nothing changes until a person chooses.
        lockCorrectWords  Backspace cannot go back into a word typed right
@@ -1118,7 +1118,7 @@ function downloadJson(data, name) {
 
 /* ── Reset settings, and the settings file ───────────────────────
    Settings > Start over > Reset settings, and Settings > Profile >
-   Settings file (plans/parity.md, section 1, group 1).
+   Settings file (plans/options.md, section 1, group 1).
 
    A reset writes every setting the profile holds back to its default
    instead of deleting it. The difference matters once the profile

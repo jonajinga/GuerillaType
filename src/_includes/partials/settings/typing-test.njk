@@ -26,7 +26,7 @@
           </optgroup>
           {% endfor %}
     {% endcall %}
-    {# British spelling (plans/parity.md, sections 6 and 12): the map is
+    {# British spelling (plans/options.md, sections 6 and 12): the map is
        src/data/spelling/en-gb.json, from VarCon (THIRD-PARTY-NOTICES.md). #}
     {{ row.toggle("pref-britishSpelling") }}
     {{ row.opens("modifiers-open", { label: "Modifiers", value: "modifiers-now", sub: "modifiers" }) }}
@@ -51,7 +51,7 @@
 
   {{ row.group("difficulty") }}
     {{ row.select("pref-difficulty", { selected: "normal" }) }}
-    {# The input extras (plans/parity.md, sections 6 and 12;
+    {# The input extras (plans/options.md, sections 6 and 12;
        engine/typing-engine.js). #}
     {{ row.toggle("pref-oppositeShift") }}
     {{ row.opens("minimums-open", { label: "Minimums", value: "minimums-now", sub: "minimums" }) }}
@@ -87,7 +87,7 @@
       {{ row.toggle("pref-blindMode") }}
       {{ row.select("pref-confidenceMode", { selected: "off" }) }}
       {{ row.toggle("pref-strictSpace") }}
-      {# The configurable test's remaining input settings (9 November 2026;
+      {# The input settings added on 9 November 2026 (
          engine/typing-engine.js). Each default is the test as it was. #}
       {{ row.toggle("pref-ignoreLeadSpace") }}
       {{ row.toggle("pref-lockCorrectWords") }}

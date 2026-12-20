@@ -45,7 +45,7 @@
    dialog's icons, marked titles and commands; with nothing found it
    offers the dialog's Try rows.
 
-   The dialog is also a command line (command-line.js; plans/parity.md,
+   The dialog is also a command line (command-line.js; plans/options.md,
    section 8): it finds every setting and a few actions too, and a
    setting's name or value offers to change it there. Those results
    are rows like the rest, saying what Enter will do; the module and

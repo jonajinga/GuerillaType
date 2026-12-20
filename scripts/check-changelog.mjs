@@ -254,7 +254,7 @@ console.log("\nD. public-clean");
     for (const g of groups) { const m = g.re.exec(t); if (m) hits.push(`${e.file}: [${g.name}] "${m[0]}"`); }
   }
   chk(groups.length >= 4, `the terms are read (${groups.length} groups)`);
-  chk(hits.length === 0, "no entry names a person, a business or another typing site, or talks about money", some(hits));
+  chk(hits.length === 0, "no entry names a person, a business or another product, or talks about money", some(hits));
 }
 
 console.log("\nE. nothing behind the scenes");

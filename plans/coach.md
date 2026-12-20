@@ -316,7 +316,7 @@ Whether to learn across people which advice helps (a count for each rule: follow
 - `src/assets/js/profiles.js`: `coach` in a new profile, and its preferences. `sync/merge.js`: `coach` merges whole by the newer week (C2).
 - `practice-boot.js` and `util/results-card-view.js`: the `coach=` link and the Coaching section (C1), its plan item (C2). `typing-perf` runs for both.
 - `src/stats.njk`: the row's address (C2).
-- Settings: `after-a-run.njk`, `privacy.njk`, `util/settings-meta.js`, `util/settings-copy.js`, `pages/settings-boot.js` (C2, C3). `settings-parity`, `settings-copy`, `settings-page` and `anchors` read them.
+- Settings: `after-a-run.njk`, `privacy.njk`, `util/settings-meta.js`, `util/settings-copy.js`, `pages/settings-boot.js` (C2, C3). `settings-extras`, `settings-copy`, `settings-page` and `anchors` read them.
 - `src/privacy.md` (C1 one sentence, C3 the part). `privacy-switches` reads it.
 - `workers/api/src/coach/` and `index.ts` (C3). No migration: `help_counts` takes a new kind.
 - `scripts/lib/calm/pages.mjs` and the ceilings (C1 to C3).
@@ -326,7 +326,7 @@ Whether to learn across people which advice helps (a count for each rule: follow
 Each is built from origin/main on its own branch, with its What's new entry (numbers given at ship), its CHANGELOG lines, and its gates in both builds.
 
 1. **C1. The Coach reads your stats.** The engine (summary, kinds, findings, words), the page with findings and one-press practice, the Coaching section on the results card with its switch, the Coach row in Learn, the information window, the guide's closed section, the sample histories and `npm run coach`. Both builds. Gates: `coach`, `calm`, `voice`, `public-clean`, `menu-coverage`, `menu-subtext`, `screen-reader`, `no-cut`, `targets`, `anchors`, `typing-perf` (the link's line), `changelog`.
-2. **C2. A plan for the week.** "Working on", the plan, progress read from runs, last week's result and the second prescription, the Coaching section's plan item, Stats' row, and the switch in After a run. Both builds. Gates: `coach`, `calm`, `voice`, `settings-parity`, `settings-copy`, `settings-page`, `privacy-switches`, `sync-e2e` (the plan on a second device), `typing-perf`, `stats-numbers`, `changelog`.
+2. **C2. A plan for the week.** "Working on", the plan, progress read from runs, last week's result and the second prescription, the Coaching section's plan item, Stats' row, and the switch in After a run. Both builds. Gates: `coach`, `calm`, `voice`, `settings-extras`, `settings-copy`, `settings-page`, `privacy-switches`, `sync-e2e` (the plan on a second device), `typing-perf`, `stats-numbers`, `changelog`.
 3. **C3. Ask the coach.** The route, the limits, the field and the conversation, "What is sent", the switch, the privacy part, the guide's hand-over. The build with accounts only; the entry is `accounts: true`, and the build without accounts is checked to hold no word of it. Gates: `coach` (the marked-words half), the service's tests, `guide`, `help-button`, `calm`, `voice`, `privacy-switches`, `public-clean`, `no-email`, `screen-reader`, `changelog`.
 4. **C4. The week in your field report, and tests by quarter.** One line of the week's result in the weekly field report (accounts), and, if open question 9 is answered yes, the speed of each quarter of a run saved with it, so `late-mistakes` and a new `fades` finding can speak of speed as well as mistakes.
 

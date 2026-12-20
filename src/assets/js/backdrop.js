@@ -1,4 +1,4 @@
-/* The background picture behind every page (plans/parity.md, section
+/* The background picture behind every page (plans/options.md, section
  * 10). look.js imports this only when a profile has a picture chosen,
  * so a visitor without one downloads neither this file nor any image.
  *

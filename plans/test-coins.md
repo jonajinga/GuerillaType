@@ -69,7 +69,7 @@ There are two balances, and a grant must reach both, or the two disagree:
 
 ## Rules
 
-- No name of a person, business or other typing site.
+- No name of a person or a business, and nothing about another product.
 - No email address in any file.
 - Nothing about money.
 - Comments in plain words.

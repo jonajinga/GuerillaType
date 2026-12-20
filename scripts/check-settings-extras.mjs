@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* check-settings-parity: the configurable test's remaining settings and
+/* check-settings-extras: the test settings and
    the thirty modifiers added on 9 November 2026 do what Settings says,
    and each starts as the site was before it.
 
@@ -8,8 +8,8 @@
         testConfig reads the new choices and turns anything else into the
         default; the burst bar of Flex; Delete on error's five choices;
         the modifiers' new words (case, Morse, rot13, doubled, the
-        generated kinds, the mirrored keys); 55 modifiers, two of the
-        other test's left out with their rule; the teasing remarks keep
+        generated kinds, the mirrored keys); 55 modifiers, two ideas
+        left out with their rule; the teasing remarks keep
         the rules they keep (plans/copy.md, the owner's exception); the
         share mask carries Quick end off.
      A. The engine in a real browser: Lock words typed right, Ignore a
@@ -29,9 +29,9 @@
      G. Settings and Search: every new control shows its default and
         writes the profile; the command line's menus.
 
-   Usage: node scripts/check-settings-parity.mjs   (N only)
-          BASE_URL=http://127.0.0.1:PORT node scripts/check-settings-parity.mjs
-          (npm run settings-parity; an OG_SKIP=1 build is fine) */
+   Usage: node scripts/check-settings-extras.mjs   (N only)
+          BASE_URL=http://127.0.0.1:PORT node scripts/check-settings-extras.mjs
+          (npm run settings-extras; an OG_SKIP=1 build is fine) */
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -544,7 +544,7 @@ console.log("\nG. Settings and Search");
     const norm = (x) => String(x).toLowerCase();
     return d.find.some((f) => f.id === "pref-lockCorrectWords" && ["freedom", "mode"].every((w) => norm(f.name + " " + f.where + " " + f.words).includes(w)));
   });
-  chk(found, "G. Find a setting finds Lock words typed right by the other test's name for it");
+  chk(found, "G. Find a setting finds Lock words typed right by another name for it, freedom mode");
 
   await page.keyboard.press("Control+k");
   await page.waitForSelector("#site-search-input, .site-search input", { timeout: 5000 }).catch(() => {});

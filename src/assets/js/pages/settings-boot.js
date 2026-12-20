@@ -194,7 +194,7 @@ export async function mountSettings({ signal } = {}) {
     catch (err) { toast(err.message || "This file could not be imported. Choose a backup saved from GuerillaType.", "bad"); }
   });
 
-  /* Settings alone, as a file, and back to the defaults (plans/parity.md,
+  /* Settings alone, as a file, and back to the defaults (plans/options.md,
      section 1). Both change many settings at once, the theme among them,
      so the page reloads afterwards: every part of it, the header's theme
      included, then reads the profile afresh. The sentence that says what
@@ -362,7 +362,7 @@ export async function mountSettings({ signal } = {}) {
     /* Test behaviour card. */
     "lazyMode", "strictSpace", "blindMode",
     "ignoreCapitalization", "skipPunctuation",
-    /* The input extras (plans/parity.md, section 6), off by default. */
+    /* The input extras (plans/options.md, section 6), off by default. */
     "oppositeShift", "britishSpelling",
     "layoutEmulate",   // M7b: type through the selected layout's key map
     "showVirtualKeyboard", "keyboardFingerColors", "keyboardStill", "keyboardHidden", "plainKeyboard",
@@ -392,7 +392,7 @@ export async function mountSettings({ signal } = {}) {
     /* Show decimals, on since release 257, and the speed charts from
        zero, on (util/number-look.js; DEFAULT_ON below). */
     "showDecimals", "graphsFromZero", "statsSummary",
-    /* The configurable test's remaining settings (9 November 2026), each
+    /* The test settings added on 9 November 2026, each
        off unless noted: showKeyTips and quickEnd are on (DEFAULT_ON). */
     /* Search's list of recent results (release S2), on. */
     "recentSearches",
@@ -428,7 +428,7 @@ export async function mountSettings({ signal } = {}) {
     /* The background picture, its dimming and its blur (look.js), and a
        random picture after each run: "off" until chosen. */
     "background", "backgroundDim", "backgroundBlur", "randomBackground",
-    /* Readouts (plans/parity.md, section 1): their style, and the recent
+    /* Readouts (plans/options.md, section 1): their style, and the recent
        average beside the timer. */
     "liveStyle", "showAverage",
     /* The tag a "best among runs with a tag" pace cursor measures. */

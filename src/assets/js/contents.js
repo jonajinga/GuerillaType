@@ -1,4 +1,4 @@
-/* The contents of a long page, for Stats and Settings (plans/parity.md,
+/* The contents of a long page, for Stats and Settings (plans/options.md,
    section 11, item 1). The markup is partials/contents.njk, the look
    css/partials/pages/contents.css.
 

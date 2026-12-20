@@ -1,12 +1,12 @@
 # Reading features: a plan (Wikipedia, highlights and notes, background sound)
 
-Status: part B is built (B8); parts A and C are plans. Written on 7 November 2026, for the owner's requests of the same day. Each named a site for reading and typing books and articles, called the reading site below:
+Status: part B is built (B8); parts A and C are plans. Written on 7 November 2026, for the owner's requests of the same day (paraphrased):
 
-- "[The reading site] allows users to type pretty much all of Wikipedia. I'd like that feature as well, create a plan and present it to me but don't enact anything yet."
-- "[The reading site] also allows users to highlight and take notes on texts; our users should be able to do this cleanly as well."
-- "[The reading site] allows for background tracks to be played (think brown noise, open source music, etc.). Make a plan to implement that cleanly and professionally." Planned on `task/ambient-plan` (`notes/background-audio-plan.md`) and folded in here as part C.
+- Let people type Wikipedia articles. Make a plan and present it; do not enact anything yet.
+- Let people highlight and take notes on texts, cleanly.
+- Let background tracks play (brown noise, open source music and the like). Make a plan to do it cleanly and professionally. Planned on `task/ambient-plan` (`notes/background-audio-plan.md`) and folded in here as part C.
 
-The owner asked for one plan. Part A is Wikipedia, part B is highlights and notes, part C is background sound, and part D holds what the three share, the phased order, the effort, and every question for the owner in one numbered list. Every claim about another site or service has a source; the sources for parts A and B are numbered at the end ([S1] and so on), and part C's follow them. All requests made for this research used a plain User-Agent (`GuerillaType-research/1.0`) and carried no personal details.
+The owner asked for one plan. Part A is Wikipedia, part B is highlights and notes, part C is background sound, and part D holds what the three share, the phased order, the effort, and every question for the owner in one numbered list. Every claim about an outside service or standard has a source; the sources for parts A and B are numbered at the end ( and so on), and part C's follow them. All requests made for this research used a plain User-Agent (`GuerillaType-research/1.0`) and carried no personal details.
 
 ## Summary
 
@@ -20,16 +20,16 @@ The owner asked for one plan. Part A is Wikipedia, part B is highlights and note
 
 # Part A. Wikipedia
 
-## A1. What the reading site offers
+## A1. What the Wikipedia feature should offer
 
-The reading site is a Next.js site whose free plan includes "Type Wikipedia articles" [S1][S2]. What a visitor sees and chooses, read from its public pages and the scripts they load:
+What a visitor sees and chooses:
 
-- **The page /wiki** has one search box ("Search Wikipedia articles…"), a language menu with eight Wikipedias (Deutsch, English, Español, Français, Italiano, Nederlands, Português, Русский), and three cards under "Start with one of these featured articles" [S3].
-- **The "featured" cards are not Wikipedia's featured articles.** The browser asks Wikipedia's Action API for ten random articles (`generator=random`) with their lead extracts and thumbnails, and shows the first three that have a picture [S3]. Anything on Wikipedia can come up.
-- **Search** runs in the visitor's browser, straight to `{lang}.wikipedia.org/w/api.php?action=query&list=search&...&origin=*`, ten results a page, each with its lead extract and thumbnail [S3]. So Wikipedia receives the visitor's IP address and their search words.
-- **An article** is at `/wiki/{lang}/{pageId}`. Its server fetches the whole article as plain text (TextExtracts, `explaintext`) plus a two-sentence intro, caches it for a day (`revalidate: 86400`), and sends a User-Agent with its site and an email address [S4]. It splits the text on the `== Heading ==` markers, drops sections named References, Notes, External links, Further reading, See also, Sources, Bibliography, Citations and Footnotes, and strips LaTeX math with a chain of regular expressions [S4].
-- **What the article page shows** before typing: the title, word count and reading time (Albert Einstein: "17,539 words, 1h 28m read"), the two-sentence intro, "Article text from Wikipedia (CC BY-SA)", Start Typing, and a Friends panel [S5]. The page tells search engines `noindex` and gives Wikipedia's article as its canonical address [S5].
-- **What it does not offer**, as far as its pages show: no choice of section or length before starting, no filter on what comes up at random, no link to the revision or the page history, no note of what was changed.
+- **A page for Wikipedia** with one search box, and a language choice (English first; see question 9).
+- **Starting points.** Search, today's featured article, and a random pick. A random pick should come from a curated list, so that what comes up is worth typing (question 2).
+- **Search** returns ten results a page, each with its lead extract. It goes through our own Function, so Wikipedia never receives the visitor's address or search words (see "Direct from the browser, or through our own Function?" below).
+- **An article** is fetched as clean text, split on its section headings into chapters, with the sections named References, Notes, External links, Further reading, See also, Sources, Bibliography, Citations and Footnotes dropped, and math stripped.
+- **What the article page shows** before typing: the title, word count and reading time, a short intro, the attribution line, and a Start typing button. The page tells search engines `noindex` and gives Wikipedia's article as its canonical address.
+- **A choice of section or length** before starting, a link to the revision and the page history, and a note of what was changed.
 
 ## A2. Wikipedia's terms
 
@@ -65,7 +65,7 @@ What Wikimedia receives from a request: "the IP address of the device (or your p
 
 | | Who sees the visitor's address | Who sees the search words and articles | Fits "Nothing leaves your device unless you press Share"? | Notes |
 |---|---|---|---|---|
-| **Browser fetches from Wikipedia** (the reading site's search) | Wikimedia | Wikimedia, for up to 90 days | No: a third party receives the address and what was searched | No cache of ours; the visitor's own 200-a-minute limit; breaks if an endpoint moves |
+| **Browser fetches from Wikipedia** (search straight from the browser) | Wikimedia | Wikimedia, for up to 90 days | No: a third party receives the address and what was searched | No cache of ours; the visitor's own 200-a-minute limit; breaks if an endpoint moves |
 | **Our Pages Function, cached** | Cloudflare only, as for every page of the site | Our Function, in passing; Cloudflare's cache under the words or the title, with nothing about who asked | No, but only to this site, which keeps nothing; the sentence changes to say so | One place for the User-Agent, back-off, cache and endpoint changes; counts against the Functions quota (A6) |
 | **Snapshots built ahead** (a set of articles committed to the repo) | Nobody beyond the page load | Nobody | Yes | Not "pretty much all of Wikipedia"; large; goes stale |
 
@@ -110,7 +110,7 @@ A starter set built ahead is still useful for the curated random pick (A5), but 
 
 **The word filter.** The standing rule: the filter applies to word lists, lessons, drills and games, and never touches public-domain texts or a person's own texts (`CLAUDE.md`; `wordfilter.js`). A Wikipedia article is neither: it is a third-party text the person chose. Filtering words inside it would change facts ("sexual reproduction", the name of a crime) and break the license's promise of a faithful copy with changes noted. The recommendation is to leave the text as written and use the filter only on what the site itself suggests (the random list and the featured card). This is question 3 for the owner.
 
-**Languages.** English first. The language is in every address and cache key from the start, so adding one is the section-name list, a check that its script is typeable on the keyboard layouts the site has, and its Vital articles list where one exists. Candidates: the languages that already have word lists here, or the eight the reading site offers (question 9).
+**Languages.** English first. The language is in every address and cache key from the start, so adding one is the section-name list, a check that its script is typeable on the keyboard layouts the site has, and its Vital articles list where one exists. Candidates: the languages that already have word lists here, or eight major languages (question 9).
 
 ## A5. How it fits the site
 
@@ -148,17 +148,12 @@ About 12 days for English.
 
 # Part B. Highlights and notes
 
-## B1. What the reading site offers
+## B1. What highlights and notes need
 
-On the reading site, "Personal notes & highlights" are held back for members, with uploads and sync [S2][S22]. From its home page and scripts:
-
-- "In-Paragraph Highlights: Mark key passages while you type. Highlights stay anchored to the text." [S1]
-- Five colors: yellow (the default), green, blue, pink and purple [S23].
-- A highlight is stored as a paragraph index with start and end offsets [S23]. One may not cross paragraphs ("Highlights across paragraphs are not allowed.") or overlap another ("Overlapping highlights are not allowed.") [S23].
-- A highlight can be copied ("Highlight copied to clipboard") and removed after a confirmation ("This will remove the saved highlight from this passage.") [S23].
-- A book's page has tabs: Chapters, Notes, Highlights, Friends [S24]. Notes are one Markdown document per book, written in a rich editor, with a soft length limit for everyone and "long notes" for members [S23].
-
-What we can do better: free for everyone; a note on each highlight, not only one per book; highlights across paragraphs; anchors that survive changes to the text; a list across everything with search and export; keyboard and screen reader ways in.
+- A highlight marks a passage while you read or type, and stays anchored to the text.
+- A highlight has a color or style. A highlight can be copied and removed after a confirmation.
+- A note can sit on a highlight, and one note can cover the whole text.
+- Highlights should stay free for everyone, work across paragraphs, survive changes to the text, and be listed across everything with search and export, with keyboard and screen reader ways in.
 
 ## B2. What a person can do
 
@@ -179,7 +174,7 @@ What we can do better: free for everyone; a note on each highlight, not only one
 
 ## B4. Anchoring that survives changes
 
-The texts will change under the highlights: books are being re-ingested and re-split (`TODO.md` 1b), the style review is about to switch the library to curly quotes and real dashes, and Wikipedia articles are edited. Offsets alone break, as the reading site's would. The plan follows the W3C Web Annotation model: each highlight stores both a quote with its context and a position [S25], and is found again in steps, as Hypothesis (the web annotation tool) does [S26]. Every line of it is written fresh.
+The texts will change under the highlights: books are being re-ingested and re-split (`TODO.md` 1b), the style review is about to switch the library to curly quotes and real dashes, and Wikipedia articles are edited. Offsets alone break. The plan follows the W3C Web Annotation model: each highlight stores both a quote with its context and a position [S25], and is found again in steps (exact quote, then quote with context, then position). Every line of it is written fresh.
 
 **What is stored** for each highlight:
 
@@ -269,37 +264,31 @@ All of part B, H1 to H5, with the owner's answers of 7 November, the shared Sett
 
 # Part C. Background sound
 
-Written on `task/ambient-plan` (`notes/background-audio-plan.md`, commit `cbcd24a`) from the owner's request of 7 November: "[The reading site] allows for background tracks to be played (think brown noise, open source music, etc.). Make a plan to implement that cleanly and professionally." It is folded in here whole, with its section and question numbers changed to fit this document; its sources are listed at the end, after those of parts A and B. How it was checked: the reading site's public pages and the 44 scripts its book page loads, signed out, with a plain request; each recording's license on its own page; Cloudflare's Pages limits, Chrome's autoplay policy and caniuse; and the site's own `sounds.js`, `sw.njk`, `_headers`, Settings, Quick settings and license pages.
+Written on `task/ambient-plan` (`notes/background-audio-plan.md`, commit `cbcd24a`) from the owner's request of 7 November (see the top of this document). It is folded in here whole, with its section and question numbers changed to fit this document; its sources are listed at the end, after those of parts A and B. How it was checked: each recording's license on its own page; Cloudflare's Pages limits, Chrome's autoplay policy and caniuse; and the site's own `sounds.js`, `sw.njk`, `_headers`, Settings, Quick settings and license pages.
 
 **Name.** "Background sound" throughout, to sit beside "Background picture" and "Key sound". A recorded piece of music is a "track". Nothing on the site may claim that a sound improves focus or speed: no study on the site backs that, and the copy guide forbids hype.
 
 **In short.** Three steps, all free, all off until a person presses play: (1) noise made in the browser (white, pink, brown, and rain, fan and waves textures), no download, works offline, about 3 days; (2) recorded ambience (rain, a forest) from CC0 loops that crossfade into themselves, about 2.5 MB, about 2 days; (3) music, 8 to 12 calm CC0 tracks (HoliznaCC0's lo-fi, The Cynic Project's ambient piano, Kimiko Ishizaka's Open Goldberg Variations, Musopen's Chopin nocturnes), about 25 to 30 MB, streamed, about 3 days. Half a day of measurement on real browsers and phones comes first. One choice, its own volume (30% at first), play and pause, and a line naming what plays and who made it; in Settings (Sound), in the practice page's More menu, and as a small button in the practice and reader toolbars while something plays. Because the site is many pages, the sound stops when a page is left, and the next typing page resumes it with one press (or the first key, for those who ask). About 9.5 days, no new service.
 
-## C1. What other sites offer
+## C1. Options considered
 
-#### The reading site (checked 7 November 2026)
+#### What a background sound feature should offer
 
-- **What is promised.** The copy that offers its membership, in the script for the book page, lists `ambient_sounds` among the members' features, beside highlights, notes and advanced stats: "Focus with ambient sound", "Type to rain, a cafe, or white noise.", "Ambient sounds while you type".
-- **What ships.** The sound list in the same scripts holds one sound:
-  - `rain`, labeled "Rain", "Soft indoor rain with distant thunder.", marked `access: "free"`.
-  - One MP3 of 4,189,622 bytes (`/audio/ambient/soft-rain-distant-thunders.mp3`), served from its own site, fetched with `cache: "force-cache"`, with a cache version in the row.
-  - Credited to a Pixabay page under the "Pixabay Content License".
-  - The choice is "off" or "rain"; the default is "off".
-- **Where.** A button named `ambient-noise-button` on the typing surface (the script calls it the "slate"). A locked item carries a badge, and a click on it opens the membership dialog.
-- **Not seen.** A volume of its own, a mix with key sounds, music, or any sign that it keeps playing across pages. The reading site is a single-page app (Next.js), so a sound there can outlive a change of page; GuerillaType's pages are real pages, which matters in C4.3.
-- **The license it uses.** Pixabay's summary says "You cannot sell or distribute Content (either in digital or physical form) on a Standalone basis", Standalone meaning content "in substantially the same form as it exists on our website". A loop served as a file is close to that. It is not a Creative Commons license and does not fit this site's rule (CC0 first, CC BY with credit). Nothing from Pixabay is proposed here.
+A volume of its own, a choice of more than one sound, a mix that sits under the key sounds, music, and a way for the sound to keep playing across pages. The last needs care in C4.3, because GuerillaType's pages are real pages, not one page that swaps its content.
 
-#### The configurable test
+#### Sound settings the site already has
 
-Four sound settings: volume, a sound on each key (26 sounds), a sound on an error, and a time warning (`notes/settings-parity.md`, section "sound"). No background sound or music.
+Four sound settings: volume, a sound on each key (26 sounds), a sound on an error, and a time warning (`notes/settings-audit.md`, section "sound"). No background sound or music.
 
-#### Others, briefly
+#### Layered mixers
 
-- **The racing game** plays music during a race, and the race window has icons that mute the music and the effects (a guide to the racing game on a help site). It has no choice of track that I could find.
-- **Ambient mixers** that are not typing sites, such as neal.fun's Ambient Chaos and Moodist, let a person layer several sounds, each with its own volume. That is a useful idea for later (question 34), but it is a larger interface than a typing site needs at first.
-- **An old desktop typing tutor** (desktop software) lets a person choose built-in music or an audio file of their own (its help pages, found by search).
+Letting a person layer several sounds, each with its own volume, is a useful idea for later (question 34), but it is a larger interface than the site needs at first.
 
-**What GuerillaType can do better.** Everything is free for everyone, as the owner's rules require. It offers more than one sound, and the noise downloads nothing. Every recording is CC0 or CC BY, credited where it plays. The controls are labeled and reachable by keyboard.
+#### Licenses
+
+A recording served as a file must come under a license that allows it. The Pixabay Content License says "You cannot sell or distribute Content (either in digital or physical form) on a Standalone basis", Standalone meaning content "in substantially the same form as it exists on our website". A loop served as a file is close to that. It is not a Creative Commons license and does not fit this site's rule (CC0 first, CC BY with credit). Nothing from Pixabay is proposed here.
+
+**What GuerillaType offers.** Everything is free for everyone, as the owner's rules require. It offers more than one sound, and the noise downloads nothing. Every recording is CC0 or CC BY, credited where it plays. The controls are labeled and reachable by keyboard.
 
 ---
 
@@ -445,7 +434,7 @@ GuerillaType is many real pages. When a person follows a link, the browser throw
 | A. Typing pages only, with a resume (recommended) | The player lives on practice (zen included), lessons, drills, your texts and the reader. Leaving one stops the sound. The next typing page shows the toolbar button in its "paused" state with the now-playing line, and one press resumes. With "Start with my first key" on (off at first), the first key of the next run starts it. A key press counts as a gesture, so no browser blocks it. | Small, fits the site as it is, no surprise sound on a page that is not for typing, honest. | A pause at each page change. Moving between typing pages costs one press, or nothing with the first-key choice. |
 | B. Every page, resuming on its own | A small player on every page that tries to resume after each navigation. | Sound follows the person everywhere, where allowed. | Chrome allows sound on a later page once "the user has interacted with the domain" (Chrome's autoplay policy), so it would often work there. Safari and Firefox are stricter and often refuse. The result would work in one browser and not another, still with a gap at each page, plus a resume button on every page for the browsers that refuse. |
 | C. A pop-out player window | "Open the player in its own window": a small same-site page in a separate window that keeps playing while the main tab moves. | Truly continuous, in every browser. | A second window to manage. Popup blockers. Poor on phones, where it becomes a second tab. Document Picture-in-Picture (Chrome, desktop) does not help: its window closes when the page that opened it navigates. |
-| D. Make the site a single-page app | Intercept every link and swap content in place, as the reading site does. | Continuous everywhere. | A rewrite of navigation, history, focus and every page's start-up for one feature. It would break the offline and upgrade guarantees the gates check. Not worth it. |
+| D. Make the site a single-page app | Intercept every link and swap content in place. | Continuous everywhere. | A rewrite of navigation, history, focus and every page's start-up for one feature. It would break the offline and upgrade guarantees the gates check. Not worth it. |
 
 **Back and forward.** A page restored from the browser's back-forward cache comes back with its sound paused. On `pageshow` it shows the resume state, the same as A.
 
@@ -608,14 +597,14 @@ Each has options and a recommendation (marked).
 **Wikipedia**
 
 1. **Where requests go.** (a) The browser asks Wikipedia directly; (b) **our own Function, cached, with no log** (recommended: Wikipedia never sees a visitor's address, one place to follow Wikimedia's rules); (c) only a set of articles built ahead.
-2. **What the page offers.** (a) Search only; (b) **search, today's featured article, and Random from Wikipedia's Vital articles, level 4 (10,013 topics)** (recommended); (c) the same with Random from all of Wikipedia, as the reading site does.
+2. **What the page offers.** (a) Search only; (b) **search, today's featured article, and Random from Wikipedia's Vital articles, level 4 (10,013 topics)** (recommended); (c) the same with Random from all of Wikipedia.
 3. **The word filter.** (a) Not applied: articles are typed as written; (b) **applied only to what the site suggests (the random list and the featured card), never to an article's words** (recommended); (c) words masked in every article; (d) an article whose title has a filtered word is hidden from search too.
 4. **Report this article.** (a) None; (b) **a Report button that opens the contact form filled in with the article, sent only when pressed** (recommended); (c) (b) and a Hide this article list per profile.
 5. **How much to type.** (a) The introduction only; (b) **the whole article, its sections as chapters, with paging and resume spots, and the introduction alone as a quick choice** (recommended); (c) one section at a time.
 6. **When an article changes.** (a) Always the newest version; (b) **the version you started on, kept on the device, with "A newer version is available" when there is one** (recommended).
 7. **Accounts on: Wikipedia places and read marks.** (a) **Go to your account with the profile, as a book's do (the article's id, revision and title)** (recommended); (b) stay on the device.
 8. **Stats and badges.** (a) **Its own mode; counts toward totals, streaks and XP; no personal best; no library badges** (recommended); (b) the same plus Wikipedia badges later; (c) counts toward the library badges.
-9. **Languages after English.** (a) **The languages that have word lists here, one at a time, as asked** (recommended); (b) the reading site's eight; (c) English only.
+9. **Languages after English.** (a) **The languages that have word lists here, one at a time, as asked** (recommended); (b) eight major languages; (c) English only.
 10. **Its name in the menu.** (a) **"Wikipedia", in Library** (recommended); (b) "Articles".
 11. **The contact Wikimedia asks for in the Function's User-Agent.** (a) **The site's contact page address** (recommended: no personal detail); (b) an email address made for it.
 12. **Pictures.** (a) **None** (recommended: each has its own license, and they load from Wikimedia's servers); (b) the article's lead picture, sent through the Function.
@@ -624,10 +613,10 @@ Each has options and a recommendation (marked).
 **Highlights and notes**
 
 14. **Where they can be made.** (a) The reader only; (b) **the reader and the practice page when no run is going** (recommended); (c) also during a run, with a key.
-15. **How many styles.** (a) One; (b) **four, tinted from the theme and told apart by their lines** (recommended); (c) five colors, as the reading site.
-16. **A note on the whole text,** as the reading site's per-book notes. (a) **Yes, one per text, above its highlights** (recommended); (b) notes on highlights only.
+15. **How many styles.** (a) One; (b) **four, tinted from the theme and told apart by their lines** (recommended); (c) five colors.
+16. **A note on the whole text,** one per book. (a) **Yes, one per text, above its highlights** (recommended); (b) notes on highlights only.
 17. **A note's length.** (a) 1,000 characters; (b) **2,000, plain text with line breaks** (recommended); (c) longer, with Markdown.
-18. **Across paragraphs and overlaps.** (a) **Across paragraphs within a chapter; no overlaps, a selection over a highlight extends or restyles it** (recommended); (b) within one paragraph only, as the reading site.
+18. **Across paragraphs and overlaps.** (a) **Across paragraphs within a chapter; no overlaps, a selection over a highlight extends or restyles it** (recommended); (b) within one paragraph only.
 19. **Highlights on your own texts, with accounts on.** (a) **Stay on the device, as the texts do** (recommended); (b) synced without their quotes; (c) synced in full. Answered (a); reversed for a text that is in the account by release 41c, when the texts themselves began to sync.
 20. **Highlights on library texts and Wikipedia, with accounts on.** (a) **Synced to your own account, private** (recommended); (b) device only.
 21. **Limits.** (a) **5,000 highlights per profile, 2,000 characters a note, 10,000 for a whole-text note** (recommended); (b) other numbers.
@@ -645,7 +634,7 @@ Each has options and a recommendation (marked).
    - (b) Noise and recorded ambience (0 to 2).
    - (c) All three (0 to 3).
 
-   *Recommendation: (c), shipped in that order. Noise alone already beats the reading site's one rain loop, and each phase stands on its own.*
+   *Recommendation: (c), shipped in that order. Noise alone is already a useful first step, and each phase stands on its own.*
 29. **Where does the sound play?**
    - (a) Typing pages only, with a one-press resume on the next one.
    - (b) Every page, resuming on its own where the browser allows.
@@ -710,11 +699,6 @@ Each has options and a recommendation (marked).
 
 Checked on 7 November 2026. [checked] marks a fact measured in this research rather than read on a page.
 
-- [S1] The reading site's home page
-- [S2] The reading site's pricing page and FAQ
-- [S3] The reading site's Wikipedia page and the scripts it loads (search, the "featured" cards from `generator=random`, the language menu)
-- [S4] The script loaded by an article page on the reading site (fetch, cache, User-Agent, section split, math stripping)
-- [S5] The reading site's article page for Albert Einstein
 - [S6] Wikimedia Terms of Use, section 7, https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use (in effect since June 7, 2023)
 - [S7] Wikipedia:Reusing Wikipedia content, https://en.wikipedia.org/wiki/Wikipedia:Reusing_Wikipedia_content
 - [S8] Wikimedia User-Agent policy, https://foundation.wikimedia.org/wiki/Policy:User-Agent_policy
@@ -731,11 +715,7 @@ Checked on 7 November 2026. [checked] marks a fact measured in this research rat
 - [S19] Wikipedia:Vital articles, https://en.wikipedia.org/wiki/Wikipedia:Vital_articles (counts as of November 1, 2026)
 - [S20] Wikipedia:Featured articles, https://en.wikipedia.org/wiki/Wikipedia:Featured_articles
 - [S21] Cloudflare Pages Functions pricing, https://developers.cloudflare.com/pages/functions/pricing/
-- [S22] The reading site's plan list in its scripts: members get "Personal notes & highlights", "Cloud storage & sync"
-- [S23] The scripts loaded by a book page on the reading site (highlight colors, `paragraphIndex` with `startOffset` and `endOffset`, the messages quoted, the notes editor and its limit)
-- [S24] A book page on the reading site
 - [S25] W3C Web Annotation Data Model, sections 4.2.4 (Text Quote Selector) and 4.2.5 (Text Position Selector), https://www.w3.org/TR/annotation-model/
-- [S26] Hypothesis, "Fuzzy Anchoring", https://web.hypothes.is/blog/fuzzy-anchoring/
 - [S27] MDN, CSS Custom Highlight API, https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API
 
 Measured in this research [checked]: the featured feed's headers and contents for November 7, 2026 (today's featured article: "Premise"); the REST page HTML for Albert Einstein (1,580,586 bytes, revision 1383620073, `Access-Control-Allow-Origin: *`); a 429 with `Retry-After: 42` from the Action API on the third request; a prototype cleaning of that HTML (153 paragraphs, 85,222 characters); the size of `src/data/books` (187 MB, 271 files).
@@ -744,9 +724,6 @@ Measured in this research [checked]: the featured feed's headers and contents fo
 
 All read on 7 November 2026.
 
-- The reading site: its home, pricing, FAQ, llms.txt, key-sound and book pages and the scripts they load (the membership copy for `ambient_sounds`, and the sound list with its one `rain` row).
-- The configurable test: `notes/settings-parity.md` (1 November 2026).
-- The racing game: a guide on a help site
 - Pixabay Content License summary: https://pixabay.com/service/license-summary/
 - Free Music Archive, HoliznaCC0: https://freemusicarchive.org/music/holiznacc0/ and the track and album pages in 2.3.
 - OpenGameArt item pages in 2.2 and 2.3.

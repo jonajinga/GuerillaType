@@ -53,7 +53,7 @@ Kept out of the build. The phases: `plans/wq10-build.md`, phase 7, which says: "
 
 - No What's new and no CHANGELOG entry.
 - Comments in plain words.
-- No name of a person, business or other typing site.
+- No name of a person or a business, and nothing about another product.
 - Words that public-clean flags (one for a line of colour) are written as "band" or "line".
 - No color emoji.
 - Commit on `task/wq10-outside` with the trailer below, and do not push:

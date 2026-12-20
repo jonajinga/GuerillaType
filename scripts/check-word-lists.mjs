@@ -52,7 +52,7 @@ const NOTICES = readFileSync("THIRD-PARTY-NOTICES.md", "utf8");
 
 const EXPECTED_LANGS = [
   "es", "pt", "fr", "de", "it", "nl", "pl", "sv", "da", "no", "fi", "cs", "hu", "ro", "tr", "id", "tl", "vi", "ru", "uk",
-  // 2026-11-01 (plans/parity.md, section 3).
+  // 2026-11-01 (plans/options.md, section 3).
   "lt", "lv", "et", "sk", "hr", "ca", "gl", "eu", "oc", "is", "nn", "az", "ms", "sw", "eo", "la", "bg", "sr", "mk", "be", "el",
   // 2026-11-09: three more in Latin script and the first four written right to left.
   "sl", "sq", "bs", "ar", "he", "fa", "ur",

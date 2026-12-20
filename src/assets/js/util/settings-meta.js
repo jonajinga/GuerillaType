@@ -89,7 +89,7 @@ export const DEFAULTS = {
   "pref-britishSpelling": false,
   "pref-blindMode": false,
   "pref-indicateTypos": "below",
-  /* The configurable test's remaining settings (9 November 2026): the
+  /* The test settings added on 9 November 2026: the
      site as it was before each, so a new profile shows none changed. */
   "pref-ignoreLeadSpace": false,
   "pref-lockCorrectWords": false,
@@ -306,7 +306,7 @@ for (const k of ["time", "words", "quote", "adaptive", "letters", "custom", "boo
 
 
 /* More words a person might search with, beyond a setting's own name,
-   hint and choices: other sites' names for it, and plain synonyms. Keyed
+   hint and choices: the other names people use for it, and plain synonyms. Keyed
    by a control's id or by a group's id. A row may also carry its own
    words in a data-keywords attribute. */
 export const KEYWORDS = {

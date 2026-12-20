@@ -1,5 +1,5 @@
 /* Search quotes, inside a quote test (the owner's request of 9 November
-   2026, after the configurable test's quote search). A dialog over the
+   2026). A dialog over the
    practice page: a search box that reads every quote's words, its author,
    its work and its year, a length and a favorites filter, and a list of
    what matches; choosing one types it at once (window.ttTypeQuote in

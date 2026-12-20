@@ -117,7 +117,7 @@ body[data-page="home"] .site-main{padding-top:var(--space-4)}
 }
 
 /* ---- Restart, Pause and End test, in a phone's header while a run goes ----
-   plans/parity.md, section 11, item 3, and release 80, H.1. Before a
+   plans/options.md, section 11, item 3, and release 80, H.1. Before a
    run there is nothing to restart, so Restart is not there. At the
    first key the mode label (or the way back's name) fades and Restart,
    Pause and End test take its room; when the run ends the label comes

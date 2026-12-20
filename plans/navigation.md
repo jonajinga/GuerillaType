@@ -2,7 +2,7 @@
 
 How a person moves around GuerillaType, at every width, so that it feels like an app on a phone and on a computer. Written on 31 October 2026 from the live site (main at e061898), measured with Playwright at seven sizes, and from the templates, scripts and gates. It builds on the [minimal UI plan](minimal-ui.md). Numbers such as "decision 2" refer to its decisions of 17 October; codes such as N5 or H1 refer to its recommendations. Where this plan departs from a decision it says which one and why. Values (colors, radii, durations) belong to the [design system plan](design-system.md), icons to the [icon plan](icons.md), words to the [copy plan](copy.md), and the accessibility rules to the [accessibility plan](accessibility.md).
 
-The screenshots are in `/tmp/nav-audit/`, outside the repository. Comparisons with other products are from general knowledge, not from checks made today, and say so.
+The screenshots are in `/tmp/nav-audit/`, outside the repository. 
 
 ## 1. The standard
 
@@ -370,15 +370,15 @@ These are the facts from section 2 that decide the question.
 - **The four sections map one to one onto tabs.** Apple's Human Interface Guidelines and Material 3's navigation bar both ask for three to five top-level destinations, always labeled, on phone-sized screens (general knowledge). Decision 1 gives exactly four.
 - **Thumb reach.** The top right corner, where the menu button sits today, is the hardest place to reach one-handed on a large phone. The bottom edge is the easiest.
 - **Visible beats hidden.** A hamburger hides every section behind one button. Tabs show where you are and where you can go, all the time.
-- **It is what "an app" looks like on a phone.** Duolingo, GitHub's and Linear's phone apps all use bottom tabs (general knowledge). On the web, X, Instagram and YouTube's mobile site use one (general knowledge), so it works beside Safari's own bar.
-- **Duolingo shows how to handle the test.** Its tabs vanish for the length of a lesson and come back at the end (general knowledge). A run is the same kind of moment.
+- **It is what "an app" looks like on a phone.** Bottom tabs are the common pattern for phone apps, and they work beside Safari's own bar on the web.
+- **The tabs can step aside for the test.** They vanish for the length of a run and come back at the end, as they would for any focused task.
 
 **Against a bar:**
 
 - **It must hide whenever typing is possible**, which is most of the time on the home page. Done badly, it rides on top of the keyboard or covers the text.
 - **It costs height:** 56 px, plus 34 px of home indicator on recent iPhones.
 - **It stacks on Safari's bottom bar** in the browser.
-- **Typing sites do without one.** The best known use a top bar or a menu on phones (general knowledge). But they treat phones as an afterthought, and you want the phone to feel like an app.
+- **A top bar or menu is the alternative.** It leaves the whole screen to the text, but it does not make the phone feel like an app, and that is the goal.
 
 ### Recommendation: for
 
@@ -689,7 +689,7 @@ Measured with a `layout-shift` PerformanceObserver (every entry, with or without
 
 ## 13. The Learn tab opens a sheet, and Games move to Learn (1 November, evening)
 
-The owner's decision (plans/parity.md, section 11, item 2). Built on `task/nav-contents`.
+The owner's decision (plans/options.md, section 11, item 2). Built on `task/nav-contents`.
 
 - **Games are in Learn** in every menu: the header's Learn panel, the phone menu and search's section names, all read from `src/_data/navigation.js`, so no link appears twice. Learn holds four groups, in this order: Lessons, Drills, Challenges and Games. Practice keeps Start typing, Today's quote, Adaptive practice and Your texts, as one group without a name, as Library's and You's are.
 - **The Learn panel** shows its four groups two by two, so it fits a tablet's width, and in one row from 1280 px.

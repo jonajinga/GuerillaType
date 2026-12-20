@@ -67,7 +67,7 @@ All five recommendations accepted:
 
 - **Shape rises with the rank.** The first ranks wear a cloth patch, the leaders a framed shield, the commanders a round badge edged in brass, and Legend a badge of its own.
 - **Brass grows within the rule.** Ink and paper follow the viewer's theme; the only color is the rank brass (#A27A0C), and higher ranks carry more of it (art/STANDARD.md, Color).
-- **One idea through the set: the keycap.** Chevrons pressed into a key, bars set as the key's rows, a commander's star inside a keycap frame. Drawn fresh, owing nothing to any other site.
+- **One idea through the set: the keycap.** Chevrons pressed into a key, bars set as the key's rows, a commander's star inside a keycap frame. Drawn fresh.
 - **Pips** for the grade, under the insignia, readable at 16 px.
 - **Every size drawn.** A version made for 16 px beside a codename, 48 px on a card, and 128 px on the Ranks page and the share card, never a scaled blur (art/STANDARD.md, section 4). Contrast at least 3:1 in both themes.
 

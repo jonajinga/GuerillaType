@@ -14,7 +14,7 @@
     {{ row.toggle("set-live-wpm") }}
     {{ row.toggle("pref-showLiveAccuracy") }}
     {{ row.select("pref-timerStyle") }}
-    {# Speed units (plans/parity.md, section 4; util/speed-unit.js). #}
+    {# Speed units (plans/options.md, section 4; util/speed-unit.js). #}
     {{ row.select("pref-speedUnit", { selected: "wpm" }) }}
     {{ row.opens("live-numbers-more-open", { label: "Advanced", sub: "live-numbers-more" }) }}
   {{ row.endgroup("live-numbers") }}
@@ -66,9 +66,9 @@
       {{ row.select("pref-liveBurst", { selected: "seconds" }) }}
       {{ row.select("pref-showAverage", { selected: "off" }) }}
       {{ row.toggle("pref-timerFlash") }}
-      {# Readouts and basics (plans/parity.md, section 1, group 1). #}
+      {# Readouts and basics (plans/options.md, section 1, group 1). #}
       {{ row.select("pref-liveStyle", { selected: "text" }) }}
-      {# The timer and live numbers' color and strength (plans/parity.md,
+      {# The timer and live numbers' color and strength (plans/options.md,
          section 12, item 9; util/number-look.js). Kept in the first paint
          (tt:first-test lc, lo). #}
       {{ row.select("pref-liveColor", { selected: "accent" }) }}

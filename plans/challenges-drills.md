@@ -85,16 +85,16 @@ From a survey of the code on main (85a4527) on 8 November 2026: `src/_data/chall
 
 ## The standard
 
-From general knowledge of other tutors, not from a check made today, and for their ideas only: no code or text from any of them, and none from any GPL or AGPL source.
+A good set of challenges and drills has these parts. Nothing is copied from another project, and nothing from any GPL or AGPL source.
 
-- **Per-key mastery** (adaptive lesson sites): a key counts as learned only when it is fast and accurate enough, and practice adds the next key then. The site's skill table already holds per-key speed and misses.
-- **Stars and rising targets** (school typing curricula): every exercise has a clear target and three grades.
-- **Leveled challenges** (many games and tutors): one goal in a ladder of tiers, shown as one card with its next tier named.
-- **Daily goals** (Duolingo-style streaks, typing sites' daily tests): one challenge a day, the same for everyone, nothing to sign up for.
-- **N-gram drills with thresholds** (open n-gram trainers): a pair or group repeated until it is typed at a target speed, then the next.
-- **Code by language** (code typing sites): the punctuation, brackets and keywords of one language.
+- **Per-key mastery:** a key counts as learned only when it is fast and accurate enough, and practice adds the next key then. The site's skill table already holds per-key speed and misses.
+- **Stars and rising targets:** every exercise has a clear target and three grades.
+- **Leveled challenges:** one goal in a ladder of tiers, shown as one card with its next tier named.
+- **Daily goals:** one challenge a day, the same for everyone, nothing to sign up for.
+- **N-gram drills with thresholds:** a pair or group repeated until it is typed at a target speed, then the next.
+- **Code by language:** the punctuation, brackets and keywords of one language.
 
-GuerillaType should do all of this and add three things none of them does together:
+GuerillaType should do all of this and add three more things:
 
 - **Every positional drill follows the person's own layout**, from the first key, on all 31 layouts.
 - **Every count is computed from data**, so the catalogs can be large without a sentence on the site going false.

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* The contents component (partials/contents.njk, assets/js/contents.js,
-   pages/contents.css; plans/parity.md, section 11, item 1, the owner's
+   pages/contents.css; plans/options.md, section 11, item 1, the owner's
    decision of 1 November 2026). No page uses it now; both have left.
 
    Settings used this component until 13 November 2026. Its list of ten

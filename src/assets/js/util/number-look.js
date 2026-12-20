@@ -1,4 +1,4 @@
-/* How the numbers look (plans/parity.md, section 12, item 9: the look
+/* How the numbers look (plans/options.md, section 12, item 9: the look
    extras the owner decided on 2 November 2026).
 
    - The timer and the live numbers above the text, while a run is

@@ -4,7 +4,7 @@ The owner asked, on 7 November 2026, whether the settings page and the stats pag
 
 ## How it was measured
 
-- Wave 7 as merged locally (`task/wave7` at 567b824, which holds speed-units, look-extras, input-extras, book-typing parity, xp-model, command-line, quiet-credits, covers and reader-paragraphs), built with `OG_SKIP=1` and accounts off.
+- Wave 7 as merged locally (`task/wave7` at 567b824, which holds speed-units, look-extras, input-extras, book-typing features, xp-model, command-line, quiet-credits, covers and reader-paragraphs), built with `OG_SKIP=1` and accounts off.
 - Playwright, at 390 x 844 (a phone, touch) and 1280 x 800 (a laptop). A "screen" is the window height left under the header and, on a phone, under the Sections bar that stays in view: 723 px on the phone and 743 px on the laptop.
 - Settings with a new profile, every "More settings" fold closed. Stats with 240 runs seeded through the real profile API, as `check-contents` does. Those runs carry no per-key data, so the key and finger charts are drawn at their empty size; with real typing they are taller, which only makes the case below stronger.
 - Scripts: `measure.mjs`, `groups.mjs` and `groups2.mjs` in the session's scratchpad (not in the repository).
@@ -53,7 +53,7 @@ The laptop figures are about 15% smaller. From the top of the page, the cursor s
 
 - **One page works.** Search finds every setting on the page and through the command line in Search, Show only changed works across all of them, `/settings/#<id>` reaches any control, and the page opens the same way in the full-screen panel. The redesign of 1 November chose one long page with a jump list because typists compare settings across categories (notes/settings-redesign.md, section 1). None of that has changed.
 - **Two categories have outgrown the list.** Typing test and Look are each 7.6 screens on a phone, three times the size of most others, and each holds six or seven groups that the contents list does not name. Nobody looking for the cursor would know it sits at the end of Look, 6.5 screens below the link.
-- **Modifiers is not a test rule.** It is the largest group on the page (30 rows, 2.4 screens) and the one people who come from other typing sites look for by name. Inside Typing test it is the last thing, after the rules.
+- **Modifiers is not a test rule.** It is the largest group on the page (30 rows, 2.4 screens) and one that people look for by name. Inside Typing test it is the last thing, after the rules.
 - **Look holds two subjects**: the colors and picture of the whole site (Theme, Background, Your own theme), and how the typing text and cursor are drawn (Preview, Text, How the text looks, Cursor). The preview belongs to the second.
 - **Some groups have no heading**: Restart, Pace cursor, Shortcuts (and Word list and Sound, which open their category and need none). Pace cursor and Restart are 2.4 and 4.6 screens into their categories, with nothing to land on.
 - Every other category is under 3 screens and reads well as it is.

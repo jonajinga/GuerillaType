@@ -29,7 +29,7 @@ The survey of 15 October 2026 read every line of `src/assets/js/engine/achieveme
 
 ## The standard
 
-The model is the achievement systems of the big game platforms (Steam, Xbox, PlayStation), which, from general knowledge, share these rules:
+The model is a well-kept achievement system, which follows these rules:
 
 - **An unlock is permanent**, and its date is kept.
 - **One definition per achievement**, and its description states the condition exactly.
@@ -63,7 +63,7 @@ What was taken away by the old code cannot be recovered from stored data, becaus
 
 ### Phase 2. One honest catalog
 
-1. **One definition per id.** (Done on 1 November 2026: 204 ids, each defined once; `ALIASES` in `engine/achievements.js` maps time-day-early-bird, time-day-lunch and time-day-night-owl to the ids kept; `check-achievements` G.) Remove the 42 redundant entries. Where two ids test the same thing, keep one and map the other to it in an alias table, so that anyone who earned the old id keeps it. The count shown anywhere is computed from the catalog, never typed by hand; remove "249" from `megamenu.js:18`, `features.md:105` and `PARITY.md:64`.
+1. **One definition per id.** (Done on 1 November 2026: 204 ids, each defined once; `ALIASES` in `engine/achievements.js` maps time-day-early-bird, time-day-lunch and time-day-night-owl to the ids kept; `check-achievements` G.) Remove the 42 redundant entries. Where two ids test the same thing, keep one and map the other to it in an alias table, so that anyone who earned the old id keeps it. The count shown anywhere is computed from the catalog, never typed by hand; remove "249" from `megamenu.js:18` and `features.md:105`.
 2. **Make all sixteen earnable, or retire them.**
    - The easter eggs are judged from the finished run while it is still in memory, and only the achievement id is stored, never the text. Privacy is kept.
    - The drill id is stored on the run.

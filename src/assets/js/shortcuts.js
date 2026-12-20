@@ -1,5 +1,5 @@
 /* The keyboard shortcuts, and the short list of them that ? opens
-   (plans/parity.md, section 11, item 4: it took the place of the "How
+   (plans/options.md, section 11, item 4: it took the place of the "How
    it works" window, whose place in More went to the guide). Ctrl+/ and
    Cmd+/ open the list too.
 

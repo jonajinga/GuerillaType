@@ -1,5 +1,5 @@
 /* The contents of a long page, shared by Stats and Settings
-   (partials/contents.njk, assets/js/contents.js; plans/parity.md,
+   (partials/contents.njk, assets/js/contents.js; plans/options.md,
    section 11, item 1). It sits with the page partials so that only the
    two pages that use it load it (eleventy.config.js, PAGE_BUNDLES).
 

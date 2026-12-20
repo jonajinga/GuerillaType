@@ -3,7 +3,7 @@
 The owner of GuerillaType (a free typing tutor) wants a design board for each release marked "board first" in TODO.md section 00, to choose from before anything is built. You make one or more boards. You change no code in the repository; this is design only.
 
 ## Read first (the repository is /home/user/GuerillaType; read, do not edit)
-- CLAUDE.md: the rules that never bend (free, no payments; accounts optional and locking nothing; nothing public by default; Lucide icons only, no color emoji; no other typing site, person or business named; every sentence true with accounts on and off).
+- CLAUDE.md: the rules that never bend (free, no payments; accounts optional and locking nothing; nothing public by default; Lucide icons only, no color emoji; no person or business named; every sentence true with accounts on and off).
 - plans/quiet.md, sections 1 to 3 and 7: the quiet standard every page must meet (44 px targets, no text under 12 px, at most two levels deep, no sheet opening a sheet, one setting one home, at most five tabs, a control shows its name and its value, fuller help in the guide), and the owner's earlier answers.
 - TODO.md section 00: your release's line, including its "Quiet:" constraints.
 - plans/copy.md: the voice for any words on the board's mockups (plain words, American spelling, no em or en dashes, no exclamation marks).

@@ -125,7 +125,7 @@ export class PaceCaret {
    sets a personal best: one such run would set a ghost nobody
    can catch.
 
-   Three more choices (plans/parity.md, section 1, group 2), measured
+   Three more choices (plans/options.md, section 1, group 2), measured
    against the same runs of the same mode, with the same 40 wpm when
    there is nothing to measure:
      "last"   the newest run;

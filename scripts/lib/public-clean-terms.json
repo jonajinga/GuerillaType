@@ -33,6 +33,21 @@
       ]
     },
     {
+      "name": "other typing sites, described",
+      "why": "The owner, December 20, 2026: nothing alludes to other typing sites \"directly or indirectly; just speak to features and capabilities.\" These phrases describe another product without naming it. Write what GuerillaType does instead. They pass only in the comparison's files and the support files, which stand by the owner's earlier leave.",
+      "scope": "own",
+      "exceptIn": ["compare", "support"],
+      "exceptFiles": [
+        { "path": "PARITY.md", "why": "Release 581 removes this file; take this line out once it ships." }
+      ],
+      "terms": [
+        "typing sites", "typing site's", "other typing site*", "other typing test*", "other typing tutor*", "other typing app*", "other typing tool*", "another typing site*", "another typing test*", "another typing tutor*", "another typing app*", "another typing tool*", "any typing site", "typing tools", "typing programs", "typing curricula", "school typing",
+        "other sites", "other tutors", "other products",
+        "quote site*", "racing site*", "race site*", "book site*", "lesson site*", "code typing site*", "book typing site*", "quote typing", "quote racing",
+        "competitive quote*", "configurable test*", "configurable typing test*", "parity"
+      ]
+    },
+    {
       "name": "money",
       "why": "The repository does not talk about money: no donations, processors, sponsors, supporters, paid tiers or revenue. The one gift link to Ko-fi (owner, December 10, 2026) is named only in the files under support, below.",
       "scope": "own",

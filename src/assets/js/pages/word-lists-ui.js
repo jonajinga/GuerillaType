@@ -32,7 +32,7 @@ function mount() {
   const saved = root.querySelector("#wl-saved");
   let editing = null;
   /* "Nothing" was not chosen by hand: a | typed or pasted in moves the
-     choice to the | sign, as the configurable test's pipe does. */
+     choice to the | sign. */
   let splitChosen = false;
 
   const fmt = (n) => Number(n).toLocaleString("en-US");

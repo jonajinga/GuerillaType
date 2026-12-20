@@ -346,7 +346,7 @@ await category("Typing test", async () => {
   } });
   await setPrefs({ spaceSkipsWords: false });
 
-  /* The input extras (plans/parity.md, sections 6 and 12;
+  /* The input extras (plans/options.md, sections 6 and 12;
      check-input-extras has the rest). */
   await setting("Delete on error, Letter", "pref-deleteOnError", { pick: "letter" }, { path: "p.deleteOnError", value: "letter", def: ["off"], effect: async () => {
     await openPractice(); await useText("ab cd"); await keys(["a", "x"]);
@@ -717,7 +717,7 @@ await category("Look", async () => {
     return list;
   } });
   await lookCase("Smooth line scrolling", "pref-smoothLines", "smoothLines", "smooth", async () => [await page.evaluate(() => getComputedStyle(document.querySelector("#tt-text .tt-text__inner")).transitionDuration) !== "0s", "the lines slide"]);
-  /* Highlight is a choice since the input extras (plans/parity.md,
+  /* Highlight is a choice since the input extras (plans/options.md,
      section 12): the current word, and up to three after it. */
   await setting("Highlight, the current word", "pref-highlightWord", { pick: "current" }, { path: "p.highlightWord", value: "current", def: ["off", false], effect: async () => {
     await openPractice();

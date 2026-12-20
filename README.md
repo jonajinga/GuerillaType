@@ -44,7 +44,7 @@ Several gates run their Node half and skip the browser half when `BASE_URL` is n
 A few you will meet often:
 
 - `npm run voice`: the site's words follow the writing guide (`plans/copy.md`).
-- `npm run public-clean`: the repository names no person, no business and no other typing site, and does not talk about money. The terms are in `scripts/lib/public-clean-terms.json`.
+- `npm run public-clean`: the repository names no person and no business, speaks only of GuerillaType's own features, and does not talk about money. The terms are in `scripts/lib/public-clean-terms.json`.
 - `npm run upgrade`: a browser that used the live site keeps working on this build. Run it before anything goes to `main`.
 - `npm run release-check`: every gate, both builds, as fast as the machine allows (`npm run release-check -- --help`). `--changed` runs only the gates for the files you changed.
 
@@ -58,7 +58,7 @@ The account service has its own tests: `cd workers/api && npm install && npm tes
 - `src/assets/js/`: the typing engine (`engine/`), the page scripts (`pages/`) and the rest of the browser code.
 - `scripts/`: the gates, and the scripts that build word lists, books and images.
 - `workers/api/` and `functions/`: the optional account service.
-- `plans/`, `notes/`, `TODO.md`, `IDEAS.md`, `PARITY.md`, `CHANGELOG.md`: the project's plans, research notes, decided work and release notes.
+- `plans/`, `notes/`, `TODO.md`, `IDEAS.md`, `CHANGELOG.md`: the project's plans, research notes, decided work and release notes.
 
 ## Contributing
 

@@ -526,7 +526,7 @@ export function clearOldXp(p) {
 
 /* v6 -> v7: old personal bests are removed, and bests start fresh.
 
-   The owner's decision of 1 November 2026 (plans/parity.md, section 7).
+   The owner's decision of 1 November 2026 (plans/options.md, section 7).
    The old bests were kept by mode and length only (profile.modeBests,
    "time:60"), and runs that were not tests could set them: a test ended
    after six seconds, a repeat, a challenge, a link. The lifetime best

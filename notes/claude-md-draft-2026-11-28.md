@@ -24,7 +24,7 @@ Each item gives today's rule, the change proposed, and why.
 
 ## 4. The repository and money
 
-- **Today:** "It names no other typing site, no person and no business, and does not talk about money."
+- **Today:** "It names no person and no business, and does not talk about money." (paraphrased)
 - **Proposed:** keep it, and add: "GuerillaCoin, the site's own coins, are not money and may be named anywhere."
 - **Why:** public-clean already allows the coin; saying so stops a future session from avoiding the Depot, prices or trades out of caution.
 

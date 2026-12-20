@@ -61,7 +61,7 @@ body[data-timer-style="off"] .tt-progress{visibility:hidden !important}
    run starts, while the row is still hidden. */
 .live-stats:not([data-show-avg="true"]) .live-stats__metric--avg{display:none !important}
 
-/* Readout style (Settings > Practice; plans/parity.md, section 1).
+/* Readout style (Settings > Practice; plans/options.md, section 1).
    "text" is the row as it always was. Both other styles stay inside
    the line above the text, whose height is fixed (test-bar.css), so a
    style never moves the text.

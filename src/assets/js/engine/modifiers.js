@@ -1,7 +1,7 @@
 /* Test modifiers (the owner's decisions of 1 and 2 November 2026,
-   plans/parity.md, section 2 and section 12, item 9; notes/modifiers.md
-   says which modifiers other typing tests offer, which of them each one
-   answers, and why the rest are left out).
+   plans/options.md, section 2 and section 12, item 9; notes/modifiers.md
+   lists the modifier ideas considered, which of them each one answers,
+   and why the rest are left out).
 
    A modifier changes a test without changing what the test is. Some
    change the words (backward, capitals, more punctuation), some the
@@ -22,7 +22,7 @@
    a word the filter would remove is drawn again (shapeWords).
 
    Written for this site from the public description of what each kind
-   of modifier does. No code from another typing site (GPL) or any other project. */
+   of modifier does. No code from any other project. */
 
 import { decorate, testText } from "./wordpicker.js";
 import { shuffle } from "../util/rng.js";

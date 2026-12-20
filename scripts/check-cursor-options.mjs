@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* check-cursor-options: the cursor options of 2 November 2026
-   (Settings > Look > Cursor; util/cursor-look.js; notes/cursor-parity.md)
+   (Settings > Look > Cursor; util/cursor-look.js; notes/cursor-options.md)
    do what Settings says they do.
 
      A. Shapes: each of the sixteen draws as intended on the practice

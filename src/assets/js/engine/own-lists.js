@@ -1,5 +1,4 @@
-/* Your word lists (the owner's request of 9 November 2026, after the
-   configurable test's custom word mode): a list of words or phrases a
+/* Your word lists (the owner's request of 9 November 2026): a list of words or phrases a
    person makes under Your texts (pages/custom-boot.js), typed in a time
    or word test, zen or adaptive practice like any of the site's lists,
    from the Word list menu on the practice page (practice-boot.js).

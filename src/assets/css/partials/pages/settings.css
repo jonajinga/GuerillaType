@@ -457,7 +457,7 @@ mark.settings-mark{background:var(--bg-3);color:inherit;box-shadow:inset 0 -2px 
   .settings-card__backup-actions .btn{flex:1 1 9rem;min-width:0;width:auto}
 }
 
-/* ── Theme grid (plans/parity.md, section 5) ─────────────────────
+/* ── Theme grid (plans/options.md, section 5) ─────────────────────
    One card per theme. The swatch carries its theme's colors inline
    (--sw-*, written by settings.njk from src/_data/themes.js): the paper,
    typed text, the cursor in the accent, untyped text, and the accent

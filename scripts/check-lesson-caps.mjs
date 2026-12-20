@@ -66,7 +66,7 @@ const L15 = byId.get(15);
    mulberry32(20261002). Recapture by hand only when a change to the
    wordlist or to a lesson's key set is intended. Recaptured 2026-11-07
    for lessons 3 to 9, 15 and 16 to 18, when en-1k was rebuilt from
-   Tatoeba (notes/wordlist-sources.md, section 8): the lessons draw their
+   Tatoeba (notes/wordlist-sources.md, section 7): the lessons draw their
    real words from it, so their texts moved with it on purpose.
    Recaptured 2026-11-30 for release 247, on purpose: lessons 3 to 9 got
    their corrected key sets, lesson 10 became a set text, 16 to 19 draw

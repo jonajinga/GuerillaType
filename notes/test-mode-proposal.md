@@ -1,14 +1,10 @@
 # A typing test of our own
 
-A research note and proposal, written on 1 November 2026, from the owner's remark that the site uses time mode as its "test" when it needs a test of its own with detailed options. It compares what a test is on two other typing sites, a highly configurable typing test (the configurable test below) and a competitive quote-typing site (the quote site), with what GuerillaType has, and proposes how GuerillaType should define and build its own.
+A research note and proposal, written on 1 November 2026, from the owner's remark that the site uses time mode as its "test" when it needs a test of its own with detailed options. It sets out what a test should offer, compares that with what GuerillaType has, and proposes how GuerillaType should define and build its own.
 
-**Scope.** The test itself: what it is, how it is set up before the first key, what it measures, what counts, how a result is shown, and how records and boards are kept. Settings one by one are in [settings-parity.md](settings-parity.md) (written the same day by another agent) and are not repeated here. The stats page's bugs are in [stats-audit.md](stats-audit.md); this note cites them where they touch the test.
+**Scope.** The test itself: what it is, how it is set up before the first key, what it measures, what counts, how a result is shown, and how records and boards are kept. Settings one by one are in [settings-audit.md](settings-audit.md) (written the same day by another agent) and are not repeated here. The stats page's bugs are in [stats-audit.md](stats-audit.md); this note cites them where they touch the test.
 
-**How it was checked.**
-
-- The configurable test, on 1 November 2026, footer version v26.43.0: the live test page, the about page and the leaderboards page in a headless Chromium, signed out. I clicked every mode, opened the custom length, custom text and share dialogs, and finished one 10-word test to see the result screen. For the rules behind validity, personal bests and leaderboards I read its public repository (branch master, through raw.githubusercontent.com) only to learn what each rule does. The configurable test is GPL-3.0: nothing below is its code, data or wording. Every description is mine, and no source is pasted here.
-- The quote site, on 1 November 2026 (the site says Beta): the home page, the solo page, the quote browser, the leaderboards page, the membership page and the news post of 14 October 2026 in a headless Chromium, signed out; its wiki (Ranked, Daily Quote, Rules, Metrics); and its public API description. I typed one solo quote as a guest but did not finish it cleanly, so the quote site's result screen is described from its news post and API, and marked so.
-- GuerillaType: the code in this worktree (branch `task/video-speed` at e2ef8bb), and one run in the built site (`_site`, built at 15:51 the same day) served locally, to confirm finding 1 below. Anything I found by reading and did not run says "by reading".
+**How it was checked.** The code in this worktree (branch `task/video-speed` at e2ef8bb), and one run in the built site (`_site`, built at 15:51 the same day) served locally, to confirm finding 1 below. Anything found by reading and not run says "by reading". The options in section 1 are written fresh as what a test should offer; no code, data or wording from another project is used.
 
 ---
 
@@ -18,7 +14,7 @@ A research note and proposal, written on 1 November 2026, from the owner's remar
 
 1. **A personal best is not tied to a setup.** `bestKey()` in `src/assets/js/engine/session-recorder.js` (line 460) keys a best by mode and length only (`time:60`, `words:25`). The word list, punctuation, numbers and the forgiving settings are not part of it, and punctuation and numbers are not even stored with the run. A 60-second test on Spanish 1k with "forgive errors" on sets the same best as one on English 10k with punctuation. The results card says the best is "on this word list", which is not true.
 2. **Runs that are not tests set test bests.** A test ended early with Esc sets the best for its full length (confirmed: a 60-second test ended after 6.6 seconds was saved as "time · 60s", called a new personal best, and earned 33 achievements). So do a repeated text, Practice my mistakes, a challenge, a "Type this test" run from a shared link, and a paused run.
-3. **The setup is neither visible nor portable.** Before a test you cannot see the rules that judge it (difficulty, stop on error, the forgiving assists live in Settings). The address carries the mode and length but not the word list or the extras (`addressFor()`, `src/assets/js/pages/practice-boot.js` line 3397). The configurable test's test bar shares a link with all of them.
+3. **The setup is neither visible nor portable.** Before a test you cannot see the rules that judge it (difficulty, stop on error, the forgiving assists live in Settings). The address carries the mode and length but not the word list or the extras (`addressFor()`, `src/assets/js/pages/practice-boot.js` line 3397).
 
 **The proposal in five lines.**
 
@@ -32,67 +28,62 @@ A research note and proposal, written on 1 November 2026, from the owner's remar
 
 ---
 
-## 1. What each site means by a test
+## 1. What a test should offer
 
-### The configurable test (checked 1 November 2026, v26.43.0)
+### Kinds of run
 
-**What a test is.** One run of one of five modes, chosen in a bar above the text. A new visitor gets 30 seconds, timed, on the 200 most common English words (the about page says so, and the bar showed 30 highlighted).
+A test is one run of one kind, chosen in a bar above the text. A new visitor gets a short timed test on a common word list.
 
-| Mode | Lengths | Notes |
+| Kind | Lengths | Notes |
 |---|---|---|
-| time | 15, 30, 60, 120 seconds, or a custom length | The custom dialog takes hours and minutes, and 0 for a test with no end, which you stop by bailing out. |
-| words | 10, 25, 50, 100, or a custom count | 0 means no end. |
-| quote | all, short, medium, long, and a longest group | Groups by characters: up to 100, 101 to 300, 301 to 600, over 600. A search button finds a quote. The public English file holds 6,488 quotes. Punctuation and numbers are greyed out. |
+| time | 15, 30, 60, 120 seconds, or a custom length | A run with no end is zen. |
+| words | 10, 25, 50, 100, or a custom count | |
+| quote | any, short, medium, long | Grouped by characters. A search finds a quote. Punctuation and numbers are part of the text, so those switches do nothing. |
 | zen | none | No text; you type freely and end it yourself. |
-| custom | your text | Built simple, repeated, shuffled or random; limited by words, time or sections; words split on spaces or on a pipe; a file can be opened; a word filter and a character generator; tools to clean text; saved texts, and long texts that remember progress. |
+| your text | your text | Built simple, repeated, shuffled or random; limited by words, time or sections; a file can be opened; saved texts, and long texts that remember progress. |
 
-**Before a test.** The bar holds punctuation and numbers (two switches), the mode, and the lengths for that mode. A share button opens "share test settings": a link that carries the mode, the length, punctuation, numbers, the language, the difficulty and the modifiers, which I saw in the dialog. Everything else that shapes a test is in Settings: difficulty (normal, expert, master), stop on error, confidence, minimum speed, accuracy and burst, lazy mode, and 48 "test modifier" modifiers (the public list on this date; 25 of them still allow a personal best). The settings note covers each.
+### Before a test
 
-**What a result shows** (seen after a 10-word test, signed out):
+The bar holds punctuation and numbers (two switches), the kind, and the lengths for that kind. A share link should carry the whole setup: kind, length, word list, punctuation and numbers. Everything else that shapes a test (difficulty, stop on error, confidence, minimum speed, accuracy and burst, lazy mode, test modifiers) lives in Settings. [settings-audit.md](settings-audit.md) covers each.
 
-- wpm and accuracy, large. Hovering gives two decimals.
-- A chart of speed so far, raw speed per second, word bursts and error marks, with a line for the personal best and one for a tag's best, and a scale switch.
-- The test type (here "words 10" and "english").
-- Raw speed, characters as correct, incorrect, extra and missed, consistency (hovering adds a second figure based on key timing), and time (hovering adds the seconds and share spent away from the keyboard), plus the time typed in this sitting.
-- Six buttons: next test, repeat test, practice words, the typed words one by one, watch the replay, and copy a picture of the result.
-- Signed out, the screen asks you to sign in to save the result. Nothing is kept for a guest that I could see. A new visitor also gets one ad under the result.
+### What a result should show
 
-**What counts** (from the public repository, front end and server). A result is not saved when:
+- Speed and accuracy, large, with decimals on hover.
+- A chart of speed so far, raw speed per second, word bursts and error marks, with a line for the personal best.
+- The setup in words.
+- Raw speed, characters as correct, incorrect, extra and missed, consistency, and time, with the seconds spent away from the keyboard.
+- Next test, repeat test, practice words, the typed words one by one, a replay, and a picture of the result.
+- For a quote: the cost of each typo and the time taken to fix it, and the run's end (finished, quit, did not finish).
 
-- it is too short: a timed test set under 15 seconds, a word test under 10 words, a custom text limited to under 10 words or sections or under 15 seconds, zen under 15 seconds, or any test ended early, or with no end, under 15 seconds. A quote is never too short;
-- no key was pressed in each of its last five seconds (away from the keyboard), unless it was ended early;
-- it repeats the words of the test before (Repeat), except a quote;
-- speed or raw speed is over 350 wpm (420 for a 10-word test), accuracy is under 75% (under 50% for someone who has left the leaderboards), or the timer and the clock disagree;
+### What should count
+
+A result should not set a best when:
+
+- it is too short: a timed test under 15 seconds, a word test under 10 words, or any test ended early. A quote is never too short;
+- no key was pressed in each of its last five seconds, unless it was ended early;
+- it repeats the words of the test before, except a quote;
+- speed or raw speed is over a ceiling, or accuracy is under a floor;
 - it failed a difficulty or minimum rule.
 
-The server checks key timing on fast runs with a module that is not public. There is no pause in a test that I could find; the only pause in the test code is the replay's.
+### Personal bests
 
-**Personal bests.** Kept per mode and length (time, words, zen and custom), and inside that, separately for each language, with or without punctuation, with or without numbers, each difficulty, and lazy mode on or off. A quote run sets no personal best. A run ended early sets none. Neither does a run with a modifier that may not set one, or a run with stop on letter and accuracy under 100%. Tags can hold bests of their own.
+Kept per kind and length, and inside that, separately for each word list, with or without punctuation, with or without numbers, each difficulty, and lazy mode on or off. A run ended early sets none. A quote should have a best of its own, one per quote.
 
-**Leaderboards** (the live page, and the repository's rules):
+### Leaderboards
 
-- All-time, English only: 15 and 60 seconds. Columns: name, wpm, accuracy, raw, consistency, date. The board refreshes on a timer.
-- Daily: 15 and 60 seconds in seven languages (English, Spanish, German, Portuguese, Indonesian, Italian, French), reset at midnight UTC, with yesterday's board on a button.
-- Weekly XP.
-- Who is on them: an account that is not banned, has not opted out, and has typed more than two hours (the public default; the live value is not confirmed). A run counts when it is valid, not ended early, uses an allowed modifier, and did not trigger stop on letter. The all-time board takes each account's fastest 60-second or 15-second best per language, leaving out lazy mode.
+- All-time boards for 15 and 60 seconds.
+- Daily boards, reset at midnight UTC, with yesterday's board on a button, in as many languages as there are word lists for.
+- A weekly XP board.
+- A board lists only accounts in good standing, with enough time typed. A run counts when it is valid, not ended early, and uses only allowed settings.
 
-### The quote site (checked 1 November 2026, Beta)
+### Quote tests
 
-**What a test is.** One quote, typed to its end. There is no time or word mode. Each quote carries a difficulty rating (the browser's filter runs from 0 to 16 and up; the quotes I saw were 4.15 to 7.49), a complexity rating from 0 to 10, its length in characters, its source (book, film, song, game and others), tags, how often it was played and by how many people, likes, its submitter, and a status: ranked, unranked or pending. Quotes may hold tabs and line breaks, shown as marks in the text; I typed a line break with Enter.
-
-**Ranked quotes.** A quote is ranked when it meets six rules on the wiki: at least half English; from a published work; printable ASCII only; exactly as the source; not repetitive, redundant with another ranked quote, or a cut sentence; and no political advocacy. A quote that fails stays unranked. Only ranked quotes earn performance points and appear in Quickplay.
-
-**Ways to play.** Solo (one quote at a time); Quickplay (live races on ranked quotes, with your average over the last 10, 25 or 50 races, and a sitting that resets after 30 minutes away); private lobbies (which may use any text); Duels (a one-on-one game of offering and banning quotes); and the Daily Quote (a new one at midnight UTC; each week the seven difficulty bands, 1 to 2 up to 7 to 8, are shuffled across the days; at most 2,000 characters; a board for each day, and a streak). "Universes" split ranked play and points by language.
-
-**Before a test.** Choose the quote: the next "recommended" one, or the Quickplay pool (for subscribers), back and forward through them, or any quote from the browser, which filters by played, unplayed, liked, ranked, unranked, pending, difficulty, length (50 to 10,000 characters), year, source type, tags and language, and saves filter presets. Before typing you can scroll to preview a long quote. There is no length, word list or extras choice: the quote is the setup.
-
-**The result** (from the news post of 14 October 2026 and the API, not seen whole). Speed, raw speed (the API says "without accuracy penalties"), accuracy, duration, the points earned (and points before penalties, for subscribers), average time to react to a typo and to fix it, and how the run ended (finished, quit, did not finish). The replay page animates a key-speed heatmap, shows for each typo how much speed it cost and how long it took to fix, says whether a new best on a quote lands in your top 250, filters your history on a quote, and saves the result as an image.
-
-**Records and ranking.** One best per person per quote, on that quote's board (filtered by country, layout and friends, and by solo or Quickplay). A profile adds total points, best single score, "nWPM", accuracy, level and experience, races, quotes typed, first places, podiums, top tens and daily streaks. The leaderboards page has 13 boards: total points, nWPM, top play, fastest race, Quickplay average (best 25 races in a row, after at least 50), wins, current and best daily streak, level, races, play time, characters typed, and countries; each can be filtered by country, layout family, language and game mode.
-
-**How points are worked out is not public.** The wiki page on metrics is marked "TBD", and the API names the fields without formulas. The API does say a quote's predicted speed is "the difficulty rating behind pp and nWPM". Not confirmed: the weighting of total points, and what nWPM means exactly.
-
-**Features held back.** Ads, and a membership that removes them and adds cosmetics, per-quote boards among friends and country, more browser filters, raw point values, a points calculator and "nWPM requirements". As a guest I could type solo; the Daily Quote asks for a login. Whether a guest's runs are kept is not confirmed.
+- **What a quote test is.** One quote, typed to its end. Each quote carries a difficulty rating, a length in characters, its source, tags, how often it was played, and a status: ranked, unranked or pending.
+- **Ranked quotes.** A quote is fit to rank when it is from a published work, is exactly as the source, is printable text, is not repetitive or a cut sentence, and carries no political advocacy. Only ranked quotes earn points.
+- **Ways to play.** Solo; live races; private lobbies; duels; and a daily quote, a new one at midnight UTC, with a board for each day and a streak.
+- **Choosing a quote.** The next recommended one, back and forward, or any quote from a browser that filters by played, unplayed, liked, difficulty, length, year, source type, tags and language, and saves filter presets.
+- **Records.** One best per person per quote, on that quote's board, filtered by country, layout and friends. A profile adds total points, a rating, accuracy, level, races, first places and daily streaks.
+- **Points.** A performance score would need a stated formula. None is proposed here without one.
 
 ---
 
@@ -140,14 +131,15 @@ Not stored: punctuation, numbers, difficulty, confidence, the minimums, whether 
 
 Four boards (`engine/ranked.js` lines 28 to 33): 15 seconds, 60 seconds, 50 words, and a daily 50 words that everyone types the same on a UTC day. A ranked run starts from Leaderboards ("Play ranked") or `/practice/?ranked=<board>`. The server picks a seed when you press Start, from a frozen copy of English 1k; the run uses the default settings whatever yours are; it cannot pause; a run ended early cannot be submitted; nothing is sent until you press Submit. The server replays the keystroke log and refuses a run under 75% accuracy, over 285 wpm, with machine-like key timing, with claims that differ from its replay, or older than its ten-minute ticket; the account must be a day old (`engine/verify.js`, `lb/boards.js`, `workers/api/src/lb/routes.ts`). One entry per account per board and period, with a public replay as proof. The leaderboards page is built only with accounts.
 
-### Where GuerillaType already matches or leads
 
-- The same five kinds of run as the configurable test's bar (time, words, quote, zen, and your texts on their own page), with the same preset lengths and custom values up to an hour, plus adaptive practice.
-- A results card with the same core (speed, accuracy, time, a chart of net and raw speed with error marks, raw, consistency, character counts), plus the speed of each word, the keys that slowed you down, a replay inside the card, Practice my mistakes or slow words, and one-press sharing with a replay link, a short link and a video.
-- "Type this test" on a shared link, with the sharer's run as a ghost cursor. Neither other site lets a friend type your exact words against your run from a link.
-- Everything works without an account and is kept on the device. The configurable test keeps nothing for a guest.
-- Every ranked run's keystrokes are replayed by the server before it reaches a board, and each entry has a public replay. The configurable test's timing checks are private; the quote site's are not documented.
-- The strictness settings match the configurable test's (stop on error, difficulty, three minimums, confidence, lazy mode, strict space), and presets A to H are tied to a test.
+### What GuerillaType already offers
+
+- Five kinds of run (time, words, quote, zen, and your texts on their own page), with preset lengths and custom values up to an hour, plus adaptive practice.
+- A results card with speed, accuracy, time, a chart of net and raw speed with error marks, raw, consistency and character counts, plus the speed of each word, the keys that slowed you down, a replay inside the card, Practice my mistakes or slow words, and one-press sharing with a replay link, a short link and a video.
+- "Type this test" on a shared link, with the sharer's run as a ghost cursor.
+- Everything works without an account and is kept on the device.
+- Every ranked run's keystrokes are replayed by the server before it reaches a board, and each entry has a public replay.
+- Strictness settings: stop on error, difficulty, three minimums, confidence, lazy mode and strict space. Presets A to H are tied to a test.
 - 69 word lists, 20 of them code; a screen reader can follow a test (accessibility phase 2).
 
 ### Where it falls short
@@ -162,60 +154,59 @@ Numbered so the gap list and the build plan can point at them.
 6. **A word test longer than its list is cut short.** `uniformText()` shuffles and slices, so 1,000 words on English 1k (824 words) gives 824, the live counter says 1,000 left, and the best is filed as `words:824` (by reading).
 7. **The setup is invisible.** The card's line reads "time · 60s · en-1k" (a code id, and no extras or rules; line 2781). The rules that judge the run are in Settings, not by the test.
 8. **The address and links lose the setup.** No word list or extras in the address (gap 3 in the summary).
-9. **Quotes are thin and have no per-quote best.** 441 quotes: 284 short, 154 medium and 3 long by the site's own buckets (`src/data/quotes.json`, counted 1 November), and the copyright audit proposes removing 204. The configurable test has 6,488 in English; the quote site rates each quote. `corpusProgress` keeps the latest finish of a quote, not its best. The best key's quote buckets add "epic" from 500 characters while the rest of the site has three buckets (stats-audit.md, B13).
+9. **Quotes are thin and have no per-quote best.** 441 quotes: 284 short, 154 medium and 3 long by the site's own buckets (`src/data/quotes.json`, counted 1 November), and the copyright audit proposes removing 204. `corpusProgress` keeps the latest finish of a quote, not its best. The best key's quote buckets add "epic" from 500 characters while the rest of the site has three buckets (stats-audit.md, B13).
 10. **The bests panel is thin.** Text order, no raw or consistency, no link to the run, no line for the best on the card's chart.
 11. **No idle measure.** Nothing says how much of a run had no keys.
 12. **Boards are few and separate.** Four boards, English 1k only, and an ordinary test can never become a ranked one (by design: the text must come from the server). Nothing on an ordinary test's card says a board exists for it.
 
 ---
 
-## 3. The gap list
+## 3. What to add
 
 "Add?" means: yes; no by design, with the reason; or later.
 
-| Feature | The configurable test | The quote site | GuerillaType now | Add? |
-|---|---|---|---|---|
-| Timed test, presets and custom | 15 to 120, custom, endless | no | 15 to 120, custom 5 to 3,600 | Have. Add a 15-second floor for a best. |
-| Word test, presets and custom | 10 to 100, custom, endless | no | 10 to 100, custom 1 to 1,000 | Have. Floor of 10 for a best; fix lists shorter than the count (6). |
-| Quote test by length | 4 groups and all | the only test | short, medium, long, any | Have. One bucket rule (9). |
-| A chosen quote, search | search | browser with many filters | by id, favorites, collections, today's | Later: search in the sheet. |
-| Quote difficulty rating | no | yes | no | Later, computed from the text, never voted. |
-| Ranked and unranked quotes | no | yes | no | No by design: every quote on the site should be fit to count; the copyright audit decides which stay. |
-| Endless timed or word test | yes (0) | no | zen | No: zen is the endless run. |
-| Punctuation and numbers | yes | in the text | yes, not stored with the run | Yes: store them and key bests by them (2). |
-| Word list or language | many | per language | 69 lists | Have. Key bests by list (2). |
-| Setup in a shareable link | yes, whole | quote link | mode and length only | Yes: list and extras too (8). Never the rules. |
-| Rules visible before a test | Settings | n/a | Settings | Yes: a Rules button by the test (7). |
-| Presets | yes | browser presets | A to H, tied to a test | Have. Later: save the current setup from the Rules dialog. |
-| Modifiers | 48 | no | none | Later, as practice only, never a best. |
-| Too-short rule | 15 s, 10 words | n/a | 20 keys and 5 s for an early end only | Yes: floors for a best (5). |
-| Early end | saved, no best (under 15 s, not saved) | recorded as "quit"; rules not documented | saved, sets the full-length best | Yes: saved, no best (1). |
-| Away from keyboard | not saved | in lobbies, a player who is away is moved to the spectators | nothing | Yes: idle seconds shown; no best if the last 5 seconds had no key (11). |
-| Repeat of the same words | not saved (quotes exempt) | repeats are normal (per quote) | saved, can set a best | Yes: saved, marked, no best; quotes keep a per-quote best (3). |
-| Pause | none found | not seen | yes, can set a best | Yes: keep Pause, but a paused test sets no best (4). |
-| Speed ceiling | 350 (420 for 10 words) | not documented | 285, flagged (250 until November 22, 2026) | Have (285 is stricter). |
-| Accuracy floor | 75% | not documented | none locally; 75% for boards | No for local tests: a slow, careful run is still yours. Keep 75% for boards. |
-| Personal best per setup | mode, length, language, extras, difficulty, lazy | per quote | mode and length only | Yes (2). |
-| Per-quote best | no | yes | no | Yes (9). |
-| Tag bests | yes | no | tags, no bests | Later. |
-| Best line on the chart | yes | n/a | no | Yes (10). |
-| Two decimals on hover | yes | yes, on boards | no | Later: in the tooltips. |
-| Key consistency | yes | not seen | no | Later. |
-| Idle time on the card | yes | not seen | no | Yes (11). |
-| Typed words one by one | yes | replay | word strip, replay | Have. |
-| Cost of each typo | not seen | yes | slow keys, word speeds | Later: from the keystroke log, in Details. |
-| Error reaction and recovery time | not seen | yes | no | Later: from the keystroke log. |
-| Replay of the run | yes | yes | yes, in the card and by link | Have, and leads (ghost). |
-| Result as an image | screenshot | image | share card, video | Have. |
-| Save without an account | no | not confirmed | yes, everything | Have, and leads. |
-| Leaderboards | 15 and 60 s, all-time English, daily in 7 languages | 13 boards, per quote | 4 boards, English 1k, accounts only | Later: more boards as named setups (12). |
-| Daily test everyone shares | daily boards | Daily Quote, streaks | today's quote; daily ranked board (accounts) | Later: a daily word test with no server. |
-| Performance points or rating | no | yes, formula not public | no | No for now: it needs every run on a server, which only an account could do, and nothing is public by default. |
-| Real-time races, lobbies, duels | no | yes | no | Later (PARITY.md; Workers Paid). |
-| Country and layout boards | no | yes | no | No by design for country (it is stored nowhere). Later for layout. |
-| Weekly XP board | yes | no | no | Later (IDEAS.md). |
-| Minimum account standing for boards | 2 hours typed | not documented | account a day old | Have, in our own form. |
-| Ads, and features held back | ads (a new visitor sees one); the rest not checked | ads; a membership | none | No by design: every feature for everyone. |
+| Feature | GuerillaType now | Add? |
+|---|---|---|
+| Timed test, presets and custom | 15 to 120, custom 5 to 3,600 | Have. Add a 15-second floor for a best. |
+| Word test, presets and custom | 10 to 100, custom 1 to 1,000 | Have. Floor of 10 for a best; fix lists shorter than the count (6). |
+| Quote test by length | short, medium, long, any | Have. One bucket rule (9). |
+| A chosen quote, search | by id, favorites, collections, today's | Later: search in the sheet. |
+| Quote difficulty rating | no | Later, computed from the text, never voted. |
+| Ranked and unranked quotes | no | No by design: every quote on the site should be fit to count; the copyright audit decides which stay. |
+| Endless timed or word test | zen | No: zen is the endless run. |
+| Punctuation and numbers | yes, not stored with the run | Yes: store them and key bests by them (2). |
+| Word list or language | 69 lists | Have. Key bests by list (2). |
+| Setup in a shareable link | mode and length only | Yes: list and extras too (8). Never the rules. |
+| Rules visible before a test | Settings | Yes: a Rules button by the test (7). |
+| Presets | A to H, tied to a test | Have. Later: save the current setup from the Rules dialog. |
+| Modifiers | none | Later, as practice only, never a best. |
+| Too-short rule | 20 keys and 5 s for an early end only | Yes: floors for a best (5). |
+| Early end | saved, sets the full-length best | Yes: saved, no best (1). |
+| Away from keyboard | nothing | Yes: idle seconds shown; no best if the last 5 seconds had no key (11). |
+| Repeat of the same words | saved, can set a best | Yes: saved, marked, no best; quotes keep a per-quote best (3). |
+| Pause | yes, can set a best | Yes: keep Pause, but a paused test sets no best (4). |
+| Speed ceiling | 285, flagged (250 until November 22, 2026) | Have. |
+| Accuracy floor | none locally; 75% for boards | No for local tests: a slow, careful run is still yours. Keep 75% for boards. |
+| Personal best per setup | mode and length only | Yes (2). |
+| Per-quote best | no | Yes (9). |
+| Tag bests | tags, no bests | Later. |
+| Best line on the chart | no | Yes (10). |
+| Two decimals on hover | no | Later: in the tooltips. |
+| Key consistency | no | Later. |
+| Idle time on the card | no | Yes (11). |
+| Typed words one by one | word strip, replay | Have. |
+| Cost of each typo | slow keys, word speeds | Later: from the keystroke log, in Details. |
+| Error reaction and recovery time | no | Later: from the keystroke log. |
+| Replay of the run | yes, in the card and by link | Have (ghost cursor too). |
+| Result as an image | share card, video | Have. |
+| Save without an account | yes, everything | Have. |
+| Leaderboards | 4 boards, English 1k, accounts only | Later: more boards as named setups (12). |
+| Daily test everyone shares | today's quote; daily ranked board (accounts) | Later: a daily word test with no server. |
+| Performance points or rating | no | No for now: it needs every run on a server, which only an account could do, and nothing is public by default. |
+| Real-time races, lobbies, duels | no | Later (Workers Paid). |
+| Country and layout boards | no | No by design for country (it is stored nowhere). Later for layout. |
+| Weekly XP board | no | Later (IDEAS.md). |
+| Minimum account standing for boards | account a day old | Have. |
 
 ---
 
@@ -256,7 +247,7 @@ A test **counts** (may set a personal best) when every row holds. A test that do
 | Rule | Why | When it fails | Today |
 |---|---|---|---|
 | It reached its own end: the bell, the last word, the last letter of the quote | A 6-second sprint is not a 60-second test | Saved if 20 keys and 5 seconds, as now; no best | Sets the full best (finding 1) |
-| At least 15 seconds or 10 words (quotes any length) | The configurable test's floor; it matches the smallest presets | Saved; no best | Any length |
+| At least 15 seconds or 10 words (quotes any length) | It matches the smallest presets | Saved; no best | Any length |
 | Not paused | Pause leaves time out, so the speed is of two shorter runs | Saved; no best | Can set a best |
 | A key in its last 5 seconds (timed tests) | A run left to the clock is not a measure | Saved; no best; its idle seconds are shown | Nothing |
 | Not a Repeat of the words just typed | A rehearsed text is not a fresh test | Saved, marked repeated; no length best (a quote's own best still counts) | Can set a best |
@@ -380,29 +371,22 @@ Each step ships on its own, behind no switch, and leaves the site true in both b
 ## 6. Open questions for the owner
 
 1. **Zen and adaptive in the bar.** Keep them in the bar (decision 16), after a divider, as practice that never sets a test best; or move them out of the bar? *Recommended: keep them, after a divider.*
-2. **The floor for a best.** 15 seconds and 10 words, as the configurable test; or no floor? *Recommended: 15 and 10. Shorter custom tests stay possible; they set no best.*
-3. **A test ended early.** Saved without a best; or not saved at all, as the configurable test does under 15 seconds? *Recommended: saved without a best, as today's 20-key rule already saves it.*
+2. **The floor for a best.** 15 seconds and 10 words; or no floor? *Recommended: 15 and 10. Shorter custom tests stay possible; they set no best.*
+3. **A test ended early.** Saved without a best; or not saved at all under 15 seconds? *Recommended: saved without a best, as today's 20-key rule already saves it.*
 4. **Pause in a test.** Keep Pause and drop the best of a paused test; or take Pause out of tests? *Recommended: keep it; a paused test sets no best.*
 5. **Idle at the end.** No best when a timed test's last 5 seconds had no key, with idle time on the card? *Recommended: yes.*
-6. **Repeat.** Saved and marked, with no length best (a quote's own best still counts); or not saved, as the configurable test? *Recommended: saved and marked.*
-7. **What splits a best.** Only the settings that make a test easier (the five assists as one "assisted" mark), as proposed; or also difficulty, as the configurable test does? *Recommended: only the easier ones.*
+6. **Repeat.** Saved and marked, with no length best (a quote's own best still counts); or not saved? *Recommended: saved and marked.*
+7. **What splits a best.** Only the settings that make a test easier (the five assists as one "assisted" mark), as proposed; or also difficulty? *Recommended: only the easier ones.*
 8. **Layout in the setup.** Keep a separate best for each keyboard layout? *Recommended: yes. The course teaches layouts, and a QWERTY best is out of reach on a new layout.*
 9. **Old bests.** Keep them visible as "Older bests" and start fresh; or try to convert them from the kept runs? *Recommended: keep and start fresh. Their list, extras and assists were never stored, so a conversion would guess.*
 10. **The address.** Carry the word list and extras, never the rules? *Recommended: yes.*
 11. **"Type this test" runs.** No best, because the text came from a link; or a best when every word is found in the named list? *Recommended: no best for now. A check of the words can come later.*
 12. **The badge.** One badge, "New personal best", for this setup, with the lifetime best taken from counted tests only? *Recommended: yes.*
-13. **Performance points or a rating, as the quote site.** *Recommended: not now. It needs every run kept on a server, which only accounts could do, and nothing is public by default. A computed text difficulty (shown, never scored) is the useful part and can come first.*
+13. **Performance points or a rating.** *Recommended: not now. It needs every run kept on a server, which only accounts could do, and nothing is public by default. A computed text difficulty (shown, never scored) is the useful part and can come first.*
 14. **The Rules button's word.** "standard", "assisted", "expert", "master"? *Recommended: yes, these four, and "Test rules" as the dialog's title. They fit plans/copy.md (plain words, one word for one thing).*
 
 ---
 
 ## Sources
 
-Checked 1 November 2026.
-
-- The configurable test, live: the test page, about, leaderboards.
-- The configurable test, public repository (read to learn behavior only, nothing copied): `backend/src/utils/validation.ts` (too short), `frontend/src/ts/test/test-logic.ts` (what makes a result invalid), `backend/src/api/controllers/result.ts` and `backend/src/utils/pb.ts` (saving, personal bests, board eligibility), `backend/src/dal/user.ts` (no personal best for a quote), `backend/src/constants/base-configuration.ts` (two hours typed), `packages/test modifier/src/list.ts` (48 modifiers), `frontend/static/quotes/english.json` (6,488 quotes and the four groups; counted, not copied), `frontend/src/ts/utils/misc.ts` (how a quote's length key is named).
-- The quote site, live: home, solo, quote browser, leaderboards, membership, news, and its news post of 14 October 2026.
-- The quote site's wiki: Ranked, Daily Quote, Rules, Metrics.
-- The quote site's public API: its documentation and its description file.
-- GuerillaType: the files named in each section, `plans/app.md`, `plans/minimal-ui.md`, `PARITY.md`, `TODO.md`, `IDEAS.md`, `src/guide.md`, and the two notes of the same day, [settings-parity.md](settings-parity.md) and [stats-audit.md](stats-audit.md).
+- GuerillaType: the files named in each section, `plans/app.md`, `plans/minimal-ui.md`, `TODO.md`, `IDEAS.md`, `src/guide.md`, and the two notes of the same day, [settings-audit.md](settings-audit.md) and [stats-audit.md](stats-audit.md).

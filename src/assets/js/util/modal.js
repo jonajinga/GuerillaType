@@ -1,6 +1,6 @@
 /* Site-styled replacements for window.confirm() and window.prompt().
    Uses native <dialog> for built-in focus trap, ESC handling, and
-   backdrop, with the existing .info-modal chrome for visual parity.
+   backdrop, with the existing .info-modal chrome so the two look alike.
    Both helpers return a Promise so call sites read like the natives:
      if (!(await confirmModal({...}))) return;
      const name = await promptModal({...});

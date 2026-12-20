@@ -2,54 +2,35 @@
 
 The owner asked, on 1 November 2026, for a settings page that is much easier to find your way around and to understand. This note has three parts: what the best settings pages do, the design that follows from it, and what was built. Branch `task/settings-redesign`.
 
-## 1. What the best settings pages do
+## 1. What a good settings page does
 
-Read on 1 November 2026. Where a point comes from general knowledge and was not checked today, it says so. Patterns only: no code, wording or design was copied from any of them, and nothing at all from the GPL-licensed typing test.
+Patterns only: no code, wording or design was copied from any other project.
 
-### macOS System Settings and iOS Settings
+### Navigation and search
 
-- A sidebar of about thirty categories in a fixed order, with the account at the top. The right side shows one category at a time.
-- A search field at the top of the sidebar. Since macOS 13 the results are listed under the field, in the sidebar, and they stay there after one is chosen; choosing one opens the pane and, where the setting sits behind a button, opens that dialog too. Before macOS 13 the old System Preferences dimmed everything and put a spotlight on the matching panes (reported by 9to5Mac, TechRadar and Intego).
-- Settings are grouped into rounded, tinted boxes with a short heading above and a line of explanation below, and rare options sit behind an "Advanced..." button or a help button (Apple's own help page mentions the help buttons).
-- iOS adds a short "suggestions" area at the top when something needs doing (general knowledge).
+- A short, fixed list of categories in a sidebar, one category shown at a time on wide screens.
+- One search field that is always in reach. It filters the list down to the settings that match and highlights the match, with a clear button. A setting that sits behind a button opens that dialog too.
+- A fold of rare options opens by itself while a search needs it and goes back to how it was when the search is cleared.
+- When nothing matches, the page says so plainly and says what to do next.
+- A link to every setting, so help pages and other parts of the site can point at it.
 
-What to take: one search field that is always in reach; a short, fixed list of categories; grouped, tinted boxes with a plain sentence under each; rare options behind a button.
+### Grouping
 
-### VS Code
+- Settings sit in grouped, tinted boxes with a short heading above and a plain sentence below. Rare options sit behind a button.
+- Small headings group the sidebar.
+- A "Commonly used" group sits at the top.
+- Dangerous actions sit together, last, and clearly marked, in a danger zone.
 
-From its documentation (code.visualstudio.com/docs/configure/settings):
+### Changed settings
 
-- The search filters the list down to the settings that match, and highlights the match. A clear button empties it.
-- `@modified` shows only the settings that differ from their defaults. Each changed setting has a colored bar down its left edge, like the editor's changed-line marker.
-- Every setting has a menu with "Reset Setting".
-- A tree on the left jumps to each group, and a "Commonly Used" group sits at the top.
-- A link of the form `vscode://settings/<name>` opens one setting directly, so help pages and other parts of the program can point at it.
-- Advanced settings stay out of the list unless asked for.
+- A colored bar down the left edge of each changed setting, and a reset beside it.
+- A filter that shows only the settings that differ from their defaults.
 
-What to take: filter, not just find; a "changed" bar and a reset beside each changed setting; a filter for changed settings; a commonly used group at the top; a link to every setting.
+### Order and layout for typists
 
-### Chrome and Firefox
-
-- Chrome: a sidebar of sections, a search box at the top of the page that filters the sections and highlights the words found, and an "Advanced" fold that opens by itself while a search is shown and goes back to how it was when the search is cleared (a 2016 Chromium code review describes exactly that).
-- Firefox: "Find in Settings" at the top right filters the panels and highlights the matches, and says plainly when nothing matches, with a link to help (Mozilla bug reports 1365259 and 1366252 trace the wording of that message).
-
-What to take: open a fold while a search needs it and restore it after; say plainly when nothing matches, and say what to do next.
-
-### GitHub and Discord
-
-From general knowledge, not checked today.
-
-- GitHub: a left sidebar grouped under small headings, each page a set of boxes with a heading, and the dangerous actions together at the end in a "danger zone" box.
-- Discord: a long sidebar split into user settings and app settings, each item a page; a search box at the top of the sidebar in recent versions; red text for the actions that cannot be undone.
-
-What to take: dangerous actions together, last, and clearly marked; small headings that group the sidebar.
-
-### Typing sites
-
-- The most configurable typing test (GPL; looked at, not copied: `notes/settings-parity.md` lists its 79 settings in our own words). One long page in sections (behavior, input, sound, caret, appearance, theme, hide elements, danger zone), a row of buttons at the top that jump to each section, and a search box that filters the settings. Typists who come from it expect to find quick restart, difficulty and stop on error together, the caret settings together, the theme as a grid near the end, and a danger zone last.
-- An adaptive lesson site (AGPL: ideas only). Settings in a handful of tabs, for lessons, typing, the keyboard and sounds (general knowledge).
-
-What to take: one long page with a jump list, because typists compare settings across sections and like to scroll; the order they think in, from the test outward to the look and then the data; the dangerous things last.
+- One long page with a jump list, because typists compare settings across sections and like to scroll.
+- The order they think in: quick restart, difficulty and stop on error together; the caret settings together; the theme as a grid near the end; a danger zone last. From the test outward to the look and then the data.
+- Settings for lessons, typing, the keyboard and sounds each in their own group.
 
 ### Accessibility, for all of the above
 
@@ -74,7 +55,7 @@ A typist thinks about the test first, then what the screen shows while typing, t
 
 | Category | What it holds | Why here |
 |---|---|---|
-| Typing test | Word list; Mistakes (stop on error, indicate typos, blind mode; more: the old stop switch, forward typing, confidence mode, strict space); Difficulty (difficulty and the three minimums); Assists (forgive errors, space skips words, ignore capitalization, skip punctuation, lazy mode); Restart (quick restart) | The test is why people come. These change what a test is, and they are the settings a preset saves. Assists sit together because the coming "Test rules" dialog (plans/parity.md 7.3) treats them as one level. |
+| Typing test | Word list; Mistakes (stop on error, indicate typos, blind mode; more: the old stop switch, forward typing, confidence mode, strict space); Difficulty (difficulty and the three minimums); Assists (forgive errors, space skips words, ignore capitalization, skip punctuation, lazy mode); Restart (quick restart) | The test is why people come. These change what a test is, and they are the settings a preset saves. Assists sit together because the coming "Test rules" dialog (plans/options.md 7.3) treats them as one level. |
 | While you type | Live numbers (speed, accuracy, burst, recent average, the timer, readout style, how often they update); Pace cursor (with its tag and Repeat); Around the text (hide the bar, auto-scroll, Caps Lock warning; more: hide the mode bar, the ticker) | What the screen shows during a test, apart from the text itself. |
 | Look | Theme (light or dark, Follow my system, the theme grid, random theme); Background; Your own theme (folded); Preview; Text (typing font, size, line width; more: a local font, the whitespace mark); How the text looks; Cursor (style, smooth motion, glide speed) | Everything you see, with a live preview beside the text and cursor settings. |
 | Sound | Sound theme with its try-it box, error sound, volume, time warning, the buzz on a mistake | One small group, so one box. |
@@ -86,7 +67,7 @@ A typist thinks about the test first, then what the screen shows while typing, t
 
 ### Interactions, and why
 
-- **Search, always in reach.** At the top of the sidebar on wide screens (as macOS does), and in a bar that stays under the header on narrower ones. It filters as you type, by a setting's name, its explanation, its choices and a few extra words people use for it ("caret", "dark", "dvorak", "vibrate"). Matches are highlighted. A match found only among a list's choices says which ("Matching choice: Dvorak"). A polite status says how many settings match. When nothing matches, the page says so, suggests what to try, and offers a button to clear the search. A Clear search button sits in the field while it holds text (in place of the browser's own blue one), Escape clears it too, and Enter jumps to the first match. Folds and groups with nothing matching are hidden while the page is filtered. The `/` key puts focus in it on this page, unless the one-key shortcuts are turned off; Ctrl+K still opens the site's search.
+- **Search, always in reach.** At the top of the sidebar on wide screens, and in a bar that stays under the header on narrower ones. It filters as you type, by a setting's name, its explanation, its choices and a few extra words people use for it ("caret", "dark", "dvorak", "vibrate"). Matches are highlighted. A match found only among a list's choices says which ("Matching choice: Dvorak"). A polite status says how many settings match. When nothing matches, the page says so, suggests what to try, and offers a button to clear the search. A Clear search button sits in the field while it holds text (in place of the browser's own blue one), Escape clears it too, and Enter jumps to the first match. Folds and groups with nothing matching are hidden while the page is filtered. The `/` key puts focus in it on this page, unless the one-key shortcuts are turned off; Ctrl+K still opens the site's search.
 - **Section navigation.** A sidebar on wide screens (1024 px and up) lists the categories and marks the one in view; on narrower screens a "Sections" button in the sticky bar opens the same list. Choosing one scrolls to the category, puts focus on its heading and updates the address. Labels only, no icons: the site's menus show labels only.
 - **Start here.** The first thing on the page: theme, keyboard layout, word list, typing font, live speed and key sound, each showing its current value and linking straight to it. The values sit in boxes of fixed size, so nothing moves when they are filled in.
 - **Changed markers and reset.** A setting that differs from its default gets a bar down its left edge and a Reset button beside its name. Reset goes through the same control and the same saving code as a person's own change, so it saves and previews exactly as a change would; focus moves to the control, and the status says so. "Show only changed" filters the page to those settings, with a count; a Show all settings button sits beside the count while it is on, and on a phone the list of categories closes so the result shows. A setting reset while the filter is on leaves the list, and focus goes to the next one's Reset. Defaults come from one table in the page's script, and the gate checks that a brand-new profile shows no markers at all, so the table cannot drift from `profiles.js`.
@@ -147,7 +128,7 @@ Every new control has its default in `DEFAULTS`; the dimming, the blur and the p
 
 ### The shared contents, 1 November 2026
 
-On `task/nav-contents` the list of categories became the contents component the stats page now uses too (`partials/contents.njk`, `assets/js/contents.js`, `css/partials/pages/contents.css`; plans/parity.md, section 11, item 1). The search and Show only changed are this page's own, in the component's two slots. What changed for a reader: on a phone or tablet the Sections button names the category in view, and opens the list in a sheet from the bottom of the screen (a modal dialog, closed by Escape, a tap outside, Close or a swipe down) instead of a panel under the bar, with Show only changed in it. The ids are kept (`settings-bar`, `settings-sections-toggle`, `settings-search`, `settings-changed-only`); the links are `.contents__link` in `nav.contents__nav`, and `check-settings-page` follows them. The category marking, the sheet and going to a category live in `contents.js`; `settings-page.js` shows a category hidden by a filter before the list goes to it (the `gt:contents-go` event) and keeps its own handling of the address.
+On `task/nav-contents` the list of categories became the contents component the stats page now uses too (`partials/contents.njk`, `assets/js/contents.js`, `css/partials/pages/contents.css`; plans/options.md, section 11, item 1). The search and Show only changed are this page's own, in the component's two slots. What changed for a reader: on a phone or tablet the Sections button names the category in view, and opens the list in a sheet from the bottom of the screen (a modal dialog, closed by Escape, a tap outside, Close or a swipe down) instead of a panel under the bar, with Show only changed in it. The ids are kept (`settings-bar`, `settings-sections-toggle`, `settings-search`, `settings-changed-only`); the links are `.contents__link` in `nav.contents__nav`, and `check-settings-page` follows them. The category marking, the sheet and going to a category live in `contents.js`; `settings-page.js` shows a category hidden by a filter before the list goes to it (the `gt:contents-go` event) and keeps its own handling of the address.
 
 ### Two more categories, 7 November 2026
 
@@ -155,4 +136,4 @@ On `task/sections`, Modifiers became a category of its own, Look was split into 
 
 Left for later:
 - The hints themselves still need the copy plan's phase 3 (plain words, one idea each).
-- The parity branches' new rows (theme grid, caps lock warning, readout styles, keyboard modes, speed units, test rules) slot into the categories above: the theme grid replaces the Preset row under Look, Theme; the caps lock warning and readout styles go under While you type, Live numbers; keyboard modes under Keyboard, On-screen keyboard; speed units under While you type; the Test rules dialog belongs beside Typing test, Difficulty.
+- The new rows from the options branches (theme grid, caps lock warning, readout styles, keyboard modes, speed units, test rules) slot into the categories above: the theme grid replaces the Preset row under Look, Theme; the caps lock warning and readout styles go under While you type, Live numbers; keyboard modes under Keyboard, On-screen keyboard; speed units under While you type; the Test rules dialog belongs beside Typing test, Difficulty.
