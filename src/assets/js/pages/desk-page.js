@@ -73,6 +73,8 @@ function mount() {
 
   /* Runs to review (release 246): asked for once the desk opens. */
   import("../desk/review.js").then((m) => m.mountReview(msgs, say)).catch(() => {});
+  /* Reported runs (P3 of the rating plan), the same. */
+  import("../desk/reports.js").then((m) => m.mountReports(msgs, say)).catch(() => {});
 
   for (const a of root.querySelectorAll("[data-desk-signin]")) {
     a.href = `${msgs.apiBase()}/auth/login?provider=${a.dataset.deskSignin}&redirect=${encodeURIComponent("/desk/")}`;

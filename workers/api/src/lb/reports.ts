@@ -47,20 +47,30 @@ export async function markReportsGone(env: Env, userId: string, at = nowIso()): 
 }
 
 /* POST /lb/report: one report per reporter per entry; a second one makes
-   it anew, on an entry that stands. */
+   it anew, on an entry that stands, and brings a run the owner cleared
+   (migration 0105) back to the desk's list. A database without the
+   newest columns falls back to the older writes. */
 export async function writeReport(env: Env, board: string, period: string, userId: string, reporterId: string, reason: string): Promise<void> {
   const at = nowIso();
   try {
     await env.DB.prepare(
       `INSERT INTO lb_flags (board, period, user_id, reporter_id, reason, at) VALUES (?, ?, ?, ?, ?, ?)
-       ON CONFLICT (board, period, user_id, reporter_id) DO UPDATE SET reason = excluded.reason, at = excluded.at, entry_gone_at = NULL`,
+       ON CONFLICT (board, period, user_id, reporter_id) DO UPDATE SET reason = excluded.reason, at = excluded.at, entry_gone_at = NULL, cleared_at = NULL`,
     ).bind(board, period, userId, reporterId, reason, at).run();
   } catch (e) {
     if (!noColumn(e)) throw e;
-    await env.DB.prepare(
-      `INSERT INTO lb_flags (board, period, user_id, reporter_id, reason, at) VALUES (?, ?, ?, ?, ?, ?)
-       ON CONFLICT (board, period, user_id, reporter_id) DO UPDATE SET reason = excluded.reason, at = excluded.at`,
-    ).bind(board, period, userId, reporterId, reason, at).run();
+    try {
+      await env.DB.prepare(
+        `INSERT INTO lb_flags (board, period, user_id, reporter_id, reason, at) VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT (board, period, user_id, reporter_id) DO UPDATE SET reason = excluded.reason, at = excluded.at, entry_gone_at = NULL`,
+      ).bind(board, period, userId, reporterId, reason, at).run();
+    } catch (e2) {
+      if (!noColumn(e2)) throw e2;
+      await env.DB.prepare(
+        `INSERT INTO lb_flags (board, period, user_id, reporter_id, reason, at) VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT (board, period, user_id, reporter_id) DO UPDATE SET reason = excluded.reason, at = excluded.at`,
+      ).bind(board, period, userId, reporterId, reason, at).run();
+    }
   }
 }
 

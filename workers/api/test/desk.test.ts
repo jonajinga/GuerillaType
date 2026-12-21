@@ -137,7 +137,7 @@ describe("new to the owner", () => {
     const b = (await send()).body;
     const list = await call("GET", "/desk/messages", { h: ownerH });
     expect(list.body.messages.every((m: any) => m.unread === true)).toBe(true);
-    expect((await call("GET", "/desk/count", { h: ownerH })).body).toEqual({ unread: 2, open: 2, review: 0 });
+    expect((await call("GET", "/desk/count", { h: ownerH })).body).toEqual({ unread: 2, open: 2, review: 0, reports: 0 });
     await call("GET", `/desk/messages/${a.id}`, { h: ownerH });
     expect((await call("GET", "/desk/count", { h: ownerH })).body.unread).toBe(1);
     expect((await call("GET", "/desk/messages", { h: ownerH })).body.messages.find((m: any) => m.id === a.id).unread).toBe(false);
