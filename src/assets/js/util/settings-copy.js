@@ -1713,7 +1713,14 @@ const AFTER_A_RUN = {
       title: null,
       sub: null,
       footnote: null,
-      controls: {},
+      controls: {
+        "pref-resultsJump": {
+          label: "Move to the results",
+          hint: "When a run ends, the page scrolls to the results card. Off, the page stays where it is, and while the card is out of view a line at the foot of the window leads to it. On by default.",
+          guide: "after-a-run-settings",
+          oldNames: [],
+        },
+      },
     },
     {
       id: "results-card",

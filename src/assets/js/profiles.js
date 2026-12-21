@@ -263,6 +263,8 @@ const DEFAULT_PREFERENCES = {
                          (release 433); off, the field and every word of it
                          leave the page and the account service is never asked
        coachCard         the Coaching section of the results card (release 408)
+       resultsJump       the page scrolls to the results card when a run ends;
+                         off, it stays where it is (polish S1)
                          (fx/best-fireworks.js); never with reduced motion
        fpsLimit          0 (none) | 60 | 30 | 15: frames a second for the
                          live numbers, the timer bar and the pace cursor
@@ -276,7 +278,7 @@ const DEFAULT_PREFERENCES = {
        teasing           a teasing remark on the results card */
   lockCorrectWords: false, ignoreLeadSpace: false, minBurstMode: "fixed", quickEnd: true,
   hideExtraLetters: false, liveBurst: "seconds", timerFlash: false, tapeBy: "letter",
-  showKeyTips: true, focusWarning: false, focusBlur: true, glarses: false, bestFireworks: true, coachCard: true, fpsLimit: 0,
+  showKeyTips: true, focusWarning: false, focusBlur: true, glarses: false, bestFireworks: true, coachCard: true, resultsJump: true, fpsLimit: 0,
   errorSoundAlone: false, backgroundFit: "cover", backgroundUrl: "",
   commandList: "flat", recentSearches: true, teasing: false,   // stayed off on 23 November 2026, as the daily goal did (notes/defaults.md)
   /* Ghosts on the daily text (release 59; engine/crowd.js): faint

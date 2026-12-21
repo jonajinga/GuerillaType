@@ -98,6 +98,9 @@ describe("the rating from submitted runs", () => {
     expect(res.rating.points).toBe(Math.round(res.rating.runPoints));
     expect(res.rating.place).toBe(1);
     expect(res.rating.placeText).toBe("1st of 1");
+    /* The results card's line (S1): what the run added, and its place. */
+    expect(res.rating.added).toBe(res.rating.points);
+    expect(res.rating.runPlace).toBe(1);
     const row = await env.DB.prepare(`SELECT * FROM rating_runs WHERE user_id = ?`).bind(u.id).first<any>();
     expect(row.kind).toBe("quotes");
     expect(row.chars).toBe(22);
@@ -117,6 +120,8 @@ describe("the rating from submitted runs", () => {
     expect(slow.accepted).toBe(true);
     expect(slow.rating.improved).toBe(false);
     expect(slow.rating.points).toBe(fast.rating.points);
+    expect(slow.rating.added).toBe(0);
+    expect(slow.rating.runPlace).toBe(null);
     const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM rating_runs WHERE user_id = ?`).bind(u.id).first<any>();
     expect(n.n).toBe(1);
   });

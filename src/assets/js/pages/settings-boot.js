@@ -406,6 +406,8 @@ export async function mountSettings({ signal } = {}) {
     "saveResults",
     /* Coaching on the results card (release 408), on. */
     "coachCard",
+    /* Move to the results (plans/race-and-replay-polish.md, S1), on. */
+    "resultsJump",
     "errorSoundAlone", "teasing",
     /* The quieter sound as a key comes up, with Your keyboard (release K4), on. */
     "soundRelease",
@@ -534,7 +536,7 @@ export async function mountSettings({ signal } = {}) {
     // Each is true unless explicitly set to false in the profile. The
     // tap-to-type keyboard is not one: the practice page draws it only
     // when it is set true, so the switch showed on while it was off.
-    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "saveResults", "coachCard", "recentSearches", "crowdGhosts", "helpButton", "askCoach", "focusBlur", "soundRelease", "motion"]);
+    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "saveResults", "coachCard", "resultsJump", "recentSearches", "crowdGhosts", "helpButton", "askCoach", "focusBlur", "soundRelease", "motion"]);
     PREF_BOOLS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
       if (!el) return;

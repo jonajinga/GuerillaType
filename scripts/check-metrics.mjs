@@ -487,6 +487,11 @@ console.log("\n## Whole-word credit (release 561)");
   chk(fixed.netChars === 7, "analyseRun: fixed before the end, the word counts again", String(fixed.netChars));
   const last = left.series && left.series.length ? left.series[left.series.length - 1] : null;
   chk(Math.abs(left.wpm - (3 / 5)) < 1e-9 && Math.abs(left.charsWpm - (6 / 5)) < 1e-9, "analyseRun: speed is whole words, with the old speed beside it for the account service", `${left.wpm} ${left.charsWpm}`);
+  /* The longest stretch without a mistake (S1): right keys in a row; a
+     wrong key ends it, and a backspace neither adds nor ends. */
+  chk(analyseRun(log("the cat"), "the cat", { ms: 60000 }).cleanStretch === 7, "analyseRun: a clean run's stretch is every key", String(analyseRun(log("the cat"), "the cat", { ms: 60000 }).cleanStretch));
+  chk(fixed.cleanStretch === 5, "analyseRun: the stretch starts again after a wrong key, and the backspace adds nothing (thw<e cat: 5)", String(fixed.cleanStretch));
+  chk(analyseRun(log("x"), "the cat", { ms: 60000 }).cleanStretch === 0, "analyseRun: a run of one wrong key has no stretch");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

@@ -59,6 +59,7 @@ import { getActive } from "../profiles.js";
 import { celebrateBest } from "../fx/best-fireworks.js";
 import { localTime, UNRANKED_URL } from "../lb/hour.js";
 import { OFF_TEXT, SWITCH_HREF, offHtml, postingNow, rememberPosting } from "../lb/posting.js";
+import { ratingRunLine } from "../engine/rating.js";
 
 const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
 
@@ -435,6 +436,15 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       if (o.state === "posted" || o.state === "refused") verdict.dataset.accepted = o.state === "posted" ? "1" : "0";
       if (o.reason) verdict.dataset.reason = o.reason;
       if (o.rank) verdict.dataset.rank = String(o.rank);
+      /* The rating's line under the verdict, "+14 to your rating, your
+         12th best run" (plans/race-and-replay-polish.md, S1). */
+      if (o.rating && !box.querySelector("#tt-ranked-rating")) {
+        const line = document.createElement("p");
+        line.className = "ranked-result__rating";
+        line.id = "tt-ranked-rating";
+        line.textContent = o.rating;
+        verdict.after(line);
+      }
       /* First on the board with this run: fireworks over the card (the
          owner, 23 November 2026: "if a user gets first on the
          leaderboard fireworks should go off on the results screen"),
@@ -511,7 +521,11 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
         }
         try {
           const lb = await loadApi();
-          return outcomeOf(await lb.submitRun(body));
+          const res = await lb.submitRun(body);
+          const out = outcomeOf(res);
+          /* The rated run's line (S1): what it added to the rating. */
+          if (out.state === "posted" && res && res.rating) out.rating = ratingRunLine(res.rating);
+          return out;
         } catch (err) {
           const code = err && err.code;
           /* Gone offline on the way: wait for the connection. Online
