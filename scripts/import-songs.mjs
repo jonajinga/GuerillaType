@@ -36,7 +36,13 @@
      - footnote marks ("[12]", "[A]"), pictures, and the printer's marks
        for italic and bold;
      - the brackets an editor sets around a word he supplied: the word
-       is typed, the brackets are not.
+       is typed, the brackets are not;
+     - the editor's "[line missing]" where the printing has no line: the
+       verse is typed without it.
+   A note on a song that the book sets after it, a compiler's or an
+   editor's (a Child ballad's variant readings, a bush song's gloss), is
+   not the song: the song's excerpt in scripts/lib/songs.json ends at
+   the song's last line, so no note is ever typed as a verse.
    A chorus is typed where the edition prints its words: once, if the
    edition prints it once. Dashes and quotation marks are set as
    literature is set (util/typeset.js) and typed with the plain keys
@@ -127,6 +133,9 @@ const DIRECTION_TAIL = /\s*[([](?:repeat(?: (?:last|the|two|first)[^)\]]*)?|bis|
 const NOTE_MARK = /\[(?:\d{1,4}|[A-Z])\]/g;
 const TUNE = /^\(?(?:to the tune of|tune[,:]|the tune is|air[,:—])[^\n]*$/i;
 const GAP = /^[\s.*·]+$/;
+/* The editor's own words for a line the printing could not give:
+   "[line missing]", set where the line would be. */
+const MISSING = /^\[(?:a )?(?:line|verse|stanza)s? (?:is |are )?(?:missing|wanting|lost|illegible)\.?\]$/i;
 
 const tidy = (t) => t.replace(/\s+/g, " ").trim();
 /* The printer's marks Project Gutenberg keeps for italic, bold and small
@@ -159,6 +168,8 @@ function readLine(raw, state = {}) {
   if (state.inPicture && /\]\s*$/.test(t)) { t = t.replace(/\]\s*$/, ""); state.inPicture = false; dropped.push({ why: "a picture", text: "]" }); }
   if (/^\s*\d{1,3}\.?\s*$/.test(t) || /^\s*[IVXL]{1,6}\.\s*$/.test(t)) return { blank: true, text: "", dropped: [{ why: "a verse number", text: t.trim() }] };
   if (GAP.test(t)) return { blank: true, text: "", dropped: [{ why: "a gap mark", text: t.trim() }] };
+  /* The verse goes on without the line: its other lines are the song's. */
+  if (MISSING.test(tidy(t))) return { blank: false, text: "", dropped: [{ why: "a gap mark", text: tidy(t) }] };
   const bare = tidy(t).replace(/[.:—–-]+$/, "").trim();
   if (LABEL.test(bare)) return { blank: false, text: "", dropped: [{ why: "a label", text: tidy(t) }] };
   if (DIRECTION.test(tidy(t))) return { blank: false, text: "", dropped: [{ why: "a direction", text: tidy(t) }] };

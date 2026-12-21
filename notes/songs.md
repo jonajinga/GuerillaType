@@ -33,7 +33,9 @@ What is typed is the song's words as the printing gives them, verse by verse; a 
 - directions to the singer ("(Repeat.)", "(_twice_)", "(Bis.)", "[Chorus]"), and a line naming the tune;
 - "&c." and "etc." at a line's end, the printing's shorthand for the rest of a refrain it gave in full before;
 - footnotes, the marks that point to them ("[12]"), page numbers ("{217}"), pictures, music notes ("[1/8]"), the gaps an editor marks with dots or stars, and Project Gutenberg's marks for italic and bold;
-- an editor's brackets around a word he supplied ("ha[s]"): the word is typed, the brackets are not.
+- an editor's brackets around a word he supplied ("ha[s]"): the word is typed, the brackets are not; the editor's "[line missing]", set where the printing has no line: the verse is typed without it (the English sailors' resolution, verse 6).
+
+A note the book sets after a song, a compiler's gloss or an editor's variant readings (Child's after "Durham Field", Paterson's after five bush songs), is not the song. The song's excerpt in `scripts/lib/songs.json` ends at the song's last line, so a note is never typed as a verse, and `wordCheck` holds the song to those lines. Mended December 21, 2026: durham-field.0.66 to 0.87, river-bend.0.4, jimmy-sago-jackaroo.0.5, flash-jack-from-gundagai.0.6 and 0.7, another-fall-of-rain.0.8 were such notes.
 
 A chorus is typed where the printing gives its words: once if it is given once, and as often as it is given. A line too long for the printed page, its end set on the next line and indented, is one line. A first word printed in capitals ("I SHIPPED, d'ye see") is typed in ordinary case. Dashes and quotation marks are set as literature is set and typed with the plain keys. A song with a letter no plain key types (æ, œ, þ, ȝ) was not used.
 

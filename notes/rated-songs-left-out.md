@@ -12,7 +12,7 @@ Add one line for each stanza under "Left out": a hyphen, a space, the id in back
 
 ## Left out
 
-Read once each on December 21, 2026, by two readers of 600 stanzas, with the rule above; where a reader was unsure, the stanza was left out. Seven entries left out are not verses at all but notes or broken text that came into the songs' data; they are a fault in the songs to mend there.
+Read once each on December 21, 2026, by two readers of 600 stanzas, with the rule above; where a reader was unsure, the stanza was left out. Seven entries left out were not verses of the song: six were notes the printings set after a song, and one is a verse with a line the printing marks missing. The notes have since been taken out of the songs themselves (release RATING-P7, notes/songs.md); the gapped verse stays on the Songs page without the marker and stays out of the rated pool, since a racer would type a verse with a line gone.
 
 - `the-white-cockade.0.2`: a death told in gore; unsure, so left out.
 - `the-last-longhorn.0.1`: a crude term; unsure, so left out.
@@ -63,13 +63,13 @@ Read once each on December 21, 2026, by two readers of 600 stanzas, with the rul
 - `the-dutch-damnified-or-the-butter-boxes-bobd.0.12`: mockery of a nation.
 - `the-cowboys-meditation.0.1`: contempt for Native Americans; unsure, so left out.
 - `brigham-young-ii.0.2`: mockery of a religion; unsure, so left out.
-- `durham-field.0.87`: not a verse: an editor's note in the song's data.
-- `river-bend.0.4`: not a verse: an editor's note in the song's data.
-- `jimmy-sago-jackaroo.0.5`: not a verse: a note or broken text in the song's data.
-- `flash-jack-from-gundagai.0.7`: not a verse: a note or broken text in the song's data.
-- `another-fall-of-rain.0.8`: not a verse: a note or broken text in the song's data.
-- `flash-jack-from-gundagai.0.6`: not a verse: a note or broken text in the song's data.
-- `the-english-sailors-resolution-to-fight-the-spaniards.0.5`: not a verse: the printing marks a line missing.
+- `durham-field.0.87`: not a verse: a note the printing sets after the song, since taken out of the song.
+- `river-bend.0.4`: not a verse: a note the printing sets after the song, since taken out of the song.
+- `jimmy-sago-jackaroo.0.5`: not a verse: a note the printing sets after the song, since taken out of the song.
+- `flash-jack-from-gundagai.0.7`: not a verse: a note the printing sets after the song, since taken out of the song.
+- `another-fall-of-rain.0.8`: not a verse: a note the printing sets after the song, since taken out of the song.
+- `flash-jack-from-gundagai.0.6`: not a verse: a note the printing sets after the song, since taken out of the song.
+- `the-english-sailors-resolution-to-fight-the-spaniards.0.5`: a verse with a line the printing marks missing.
 - `foreman-monroe.0.4`: mangled and bleeding bodies.
 - `the-baffled-knight.0.10`: sexual coercion.
 - `the-squatters-man.0.8`: a crude word.
