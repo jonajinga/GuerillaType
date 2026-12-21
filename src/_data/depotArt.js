@@ -11,6 +11,15 @@ import { LOGBOOK_SVG } from "../../lib/og/service-art.js";
 import { COMPASS_SVG } from "../../lib/og/xp-art.js";
 import { HONOR_SVG } from "../../lib/og/honor-art.js";
 import { COUNTRIES } from "../assets/js/engine/countries.js";
+import crypto from "node:crypto";
+
+/* The coin as a file of its own (src/coin-file.njk), for the coin on
+   every page: the one in the You menu. Inline it weighed 9 KB on each
+   page of the build with accounts (December 21, 2026); a file is fetched
+   once and kept a year, and draws the same, since its colors are fixed.
+   Its name carries a hash of the drawing. */
+const COIN_FILE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${COIN_SVG.split("§").join("f")}</svg>\n`;
+const COIN_FILE = `/assets/img/coin-${crypto.createHash("sha1").update(COIN_FILE_SVG).digest("hex").slice(0, 10)}.svg`;
 
 const style = "--ink-c:var(--fg-0);--paper-c:var(--bg-0)";
 /* Each coin drawn gets its own gradient and clip ids, so a page with
@@ -29,6 +38,9 @@ export default {
      with it the drawing is an image to a screen reader, and without it
      the drawing is hidden from one (a heading or a name beside it says
      what it is). */
+  coinFile: { path: COIN_FILE, svg: COIN_FILE_SVG },
+  /* The coin from its file, as an image; `label` as for coin(). */
+  coinImg: (size = 20, label = "") => `<img class="coin" src="${COIN_FILE}" width="${size}" height="${size}" alt="${label}" decoding="async">`,
   coin: (size = 20, label = "") => `<svg class="coin" viewBox="0 0 100 100" width="${size}" height="${size}" ${label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`} focusable="false">${COIN_SVG.split("§").join(`pg${++coins}`)}</svg>`,
   /* The service mark, the field logbook (plans/service-mark-and-books.md):
      a picture, not an icon, in its own colors in both themes. With `label`
