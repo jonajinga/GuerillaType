@@ -180,8 +180,11 @@ console.log("\n## E. The rules in the code");
   chk(/CREATE TABLE IF NOT EXISTS popular_passages \(\s*book TEXT NOT NULL,\s*ch\s+INTEGER NOT NULL,\s*para INTEGER NOT NULL,\s*n\s+INTEGER NOT NULL DEFAULT 0,\s*PRIMARY KEY \(book, ch, para\)\s*\) WITHOUT ROWID;/.test(mig), "migration 0046: a book, a chapter, a paragraph and a count, nothing that joins anyone to a passage");
   const priv = read("src/privacy.md");
   const glance = (priv.split("## What stays on your device")[0].match(/- \{% if site\.accounts\.enabled %\}Signed out, nothing leaves[^\n]*/) || [""])[0];
-  const on = glance.split("{% else %}")[0];
-  chk((on.match(/Count passages/g) || []).length === 1 && /Count passages, on unless you turn it off in Settings, sends an anonymous count for a passage of a book on this site that you highlight or type to the end\./.test(on) && !/passage/i.test(glance.split("{% else %}")[1] || ""), "the privacy promise gains one sentence, with accounts only (74.1 A)");
+  /* The branch without accounts begins at its own words: the branch with
+     them holds choices of its own (the guide, the coach), each with an
+     else, so the first else in the line is not the one between the builds. */
+  const [on, off = ""] = glance.split(/\{% else %\}(?=Nothing leaves your device)/);
+  chk((on.match(/Count passages/g) || []).length === 1 && /Count passages, on unless you turn it off in Settings, sends an anonymous count for a passage of a book on this site that you highlight or type to the end\./.test(on) && off !== "" && !/passage/i.test(off), "the privacy promise gains one sentence, with accounts only (74.1 A)");
   chk(/\*\*Popular passages\.\*\* Count passages, in Settings under Privacy, starts on\. While it is on/.test(priv), "the privacy page says what is sent and kept");
   chk(/\{%- if site\.accounts\.enabled %\}\n\| \*\*\[Count passages\]\([^)]*\)\*\* \| Counts a passage of a book[^\n]*On or off\. Starts on\. \|\{% endif %\}/.test(read("src/_includes/partials/guide/privacy-settings.md")), "the guide has its sentence, with accounts only");
   const nav = read("src/_data/navigation.js");
