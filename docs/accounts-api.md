@@ -1,6 +1,6 @@
 # The account service
 
-GuerillaType has optional accounts. The service behind them is a Cloudflare Worker in `workers/api/`. It keeps its data in a D1 database and keeps sync blobs in an R2 bucket. It answers at `api.guerillatype.com`. The site works without it: a build without `GT_ACCOUNTS=1` has no account markup and makes no request here, and every feature stays open to a visitor who never signs in.
+GuerillaType has optional accounts. The service behind them is a Cloudflare Worker in `workers/api/`. It keeps its data in a D1 database and keeps sync blobs in an R2 bucket. It answers at `api.guerillatype.com`. The site works without it: a build without `GT_ACCOUNTS=1` has no account markup, and asks the service only for messages (the contact form, reviews and the thanks wall); a build without `GT_API_ORIGIN` asks it nothing at all. Every feature stays open to a visitor who never signs in.
 
 ## Signing in
 
