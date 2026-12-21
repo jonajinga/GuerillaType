@@ -141,9 +141,9 @@ console.log("\n## C. The account service");
   const lg = read("workers/api/src/lb/leagues.ts");
   chk(/LEFT JOIN lb_runs r ON r\.user_id = p\.user_id AND r\.week = \?1/.test(lg) && /MAX\(r\.points\) AS best/.test(lg) && !/MAX\(r\.wpm\)/.test(lg) && !/claimed/.test(lg), "a week's score comes from the points of the runs the server replayed and kept (lb_runs), never a claimed number or a raw speed");
   chk(/placingRating\(/.test(lg) && /LEFT JOIN ratings cur/.test(lg) && /LEFT JOIN ratings prev/.test(lg), "the placing reads this season's and last season's rating");
-  const mig106 = "workers/api/migrations/0106_league_points.sql";
-  chk(existsSync(join(ROOT, mig106)) && /^ALTER TABLE lb_runs ADD COLUMN points REAL;$/m.test(read(mig106)) && /noColumn/.test(read("workers/api/src/lb/improved.ts")) && /rating \? rating\.runPoints : null/.test(read("workers/api/src/lb/routes.ts")),
-    "a kept run gains its rated points (migration 0106, additive), and a database from before it still works");
+  const mig107 = "workers/api/migrations/0107_league_points.sql";
+  chk(existsSync(join(ROOT, mig107)) && /^ALTER TABLE lb_runs ADD COLUMN points REAL;$/m.test(read(mig107)) && /noColumn/.test(read("workers/api/src/lb/improved.ts")) && /rating \? rating\.runPoints : null/.test(read("workers/api/src/lb/routes.ts")),
+    "a kept run gains its rated points (migration 0107, additive), and a database from before it still works");
   chk(isImprovedBoard("time-60") && !isImprovedBoard("daily") && /only for a board that counts|isImprovedBoard/.test(read("workers/api/src/lb/improved.ts")), "the same runs as Most improved: never the Daily, the Weekly challenge or the text of the year");
   chk(/\.map\(\(r\) => \(\{ rank: r\.rank, handle: r\.handle, points: round1\(r\.best\), move: r\.move, \.\.\.\(r\.id === me \? \{ me: true \} : \{\}\) \}\)\)/.test(lg),
     "a row on a board is a place, a handle, the week's best points and a move: no speed, no league, nothing else");

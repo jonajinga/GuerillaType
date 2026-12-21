@@ -40,7 +40,7 @@ let made = false;
    Worker deployed before the migration is applied neither fails a
    submission nor answers the board with an error. Weekly leagues
    (release 55, lb/leagues.ts) read the same runs, so it is theirs too.
-   A table made before migration 0106 has no `points` column; the
+   A table made before migration 0107 has no `points` column; the
    callers that write or read it meet that (recordRun, lb/leagues.ts). */
 export async function ensureTable(env: Env): Promise<void> {
   if (made) return;
@@ -62,7 +62,7 @@ export const noColumn = (e: unknown) => /no such column|has no column named/i.te
 
 /* `points` is what the rated board gave the run (lb/rating.ts, runPoints),
    which the weekly leagues score by; null for a board that is not rated.
-   Before migration 0106 the column is missing, and the run is kept
+   Before migration 0107 the column is missing, and the run is kept
    without it. */
 export async function recordRun(
   env: Env, userId: string, board: string, wpm: number, startMs: number, nowMs: number, points: number | null = null,

@@ -32,7 +32,7 @@ import type { Env } from "../env.js";
 
    The scores are the runs Most improved keeps (lb_runs, lb/improved.ts):
    each one a ranked run this Worker replayed and accepted, with the
-   points its rated board gave it (migration 0106). A week's score is the
+   points its rated board gave it (migration 0107). A week's score is the
    best of those points, so a hard text is no handicap; a run without
    points, from a board that is not rated or kept before the migration,
    does not score. Nothing a browser claims reaches a board.
@@ -82,7 +82,7 @@ async function ensureTables(env: Env): Promise<void> {
 type Row = { id: string; handle: string; level: number; best: number | null; at: string | null };
 type Ranked = Row & { rank: number; move: "up" | "stay" | "down" };
 
-/* Reads rows scored by points. A database from before migration 0106 has
+/* Reads rows scored by points. A database from before migration 0107 has
    no `points` column: nobody has a score there until it is applied, so
    the same query is run with none, and the Worker answers rather than
    failing. */
