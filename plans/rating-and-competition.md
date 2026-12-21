@@ -117,6 +117,7 @@ Being built by another session as release 572 (coordinating session, December 20
 - `scripts/build-ranked-dialogue.mjs` writes a frozen pool, `engine/ranked-dialogue.js`: 1,200 passages, 400 of each length (short under 250 characters, medium under 500, long up to 900), drawn by the fair pick of `engine/dialogue.js` with a fixed seed, every character typeable.
 - The read: each passage is read once before it is frozen, and one unfit to set before every racer (cruelty aimed at a people, slurs, sexual content, gore) is left out by id, with its reason, in `notes/rated-dialogue-left-out.md`. The books are never edited, and the passage stays in the Dialogue page.
 - Boards `dialogue-short`, `dialogue-medium`, `dialogue-long`, the seed picking a passage. Gates: `dialogue`, new rated-pool checks in `check-rating`, `public-clean`.
+- Done (release RATING-P6): the 1,200 were read and frozen; 60 were left out by id, with their reasons, in `notes/rated-dialogue-left-out.md`. One of them, `the-nigger-of-the-narcissus.0.2`, is clean in itself but comes from a book whose title is a slur, which a board shows beside the text. The owner's decision (December 21, 2026): the library keeps the British title as published, and nothing changes in the library; the passage stays out of the rated pool. Public-domain works keep their own words and titles; leaving a passage out of a rated pool is a separate choice, about what is put before every racer. The question is settled and is not raised again.
 
 ### P7. Rated songs
 
