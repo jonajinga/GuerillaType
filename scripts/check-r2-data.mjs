@@ -17,7 +17,7 @@
         and every address of a moved file a page, a script, a stylesheet,
         a data file or a Markdown copy names concretely begins with the
         base and is a file the build wrote.
-     C. The production build only (CF_PAGES=1, or GT_DATA_ORIGIN): no
+     C. The production build only (GT_DATA_ORIGIN names a data host): no
         moved file is in _site at all; the manifest in .cache/r2-data is
         complete and true (every file there, with its size and hash, and
         nothing else), and its version is the pages'.
@@ -119,7 +119,10 @@ if (!NO_BUILD) {
     const prod = !!origin;
     console.log(`\nB. the build in _site (${prod ? `production, from ${origin}` : "served from this site"})`);
     chk(home != null, "the home page names the base", "no <meta name=\"gt-data\">");
-    chk(!prod || origin === DATA_HOST, `the production base is ${DATA_HOST}`, origin);
+    /* The base is the one the build named; a build that named none in
+       this environment is the live site's, whose base is DATA_HOST. */
+    const named = process.env.GT_DATA_ORIGIN || DATA_HOST;
+    chk(!prod || origin === named, `the production base is ${named}`, origin);
     chk(/^[0-9a-f]{12}$/.test(v || ""), "the data's version is a hash", v);
 
     const all = walk(SITE);
