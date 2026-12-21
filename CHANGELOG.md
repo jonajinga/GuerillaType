@@ -18,6 +18,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 598: Find a name on a board, and the Flags board (2026-12-22)
+
+- plans/race-and-replay-polish.md, S3, with accounts. **Find a codename**: `GET /lb/find?board=&period=&handle=` (lb/find.ts) answers one person's place and the two above and two below, in the board's own row shape and ranks, for the test and quote boards, the rating, time typed, skill, service, games and endless runs; each board module gives its own "around" read so its ranking lives in one place. The match is the whole codename without regard to case, never a prefix (migration 0105, an index on lower(handle)). A person the viewer blocked is answered as a codename that does not exist; each board's own opt-out holds. lb/find-field.js draws the field on every board page; the weekly leagues, the weekly hour and most improved look among the rows drawn. Your place scrolls to the viewer's row where one is drawn.
+- **The Flags board** (`/leaderboards/flags/`, accounts only; owner, December 20, 2026): `GET /lb/flags` and `/lb/flags/:cc` (lb/flags.ts) read the live flag column joined to the season's ratings, held flags only, Show my rating honored; nothing new is kept. pages/flags-board.js draws it; the board says a flag says nothing about where a person lives, and the privacy page gains the owner's sentence. Listed in Compete beside the rating.
+- The rating list (`GET /rating`) had no block filter; it now leaves out the people the viewer blocked, keeping its places.
+
 ## Release 597: The replay shows what your mistakes cost (2026-12-22)
 
 - plans/race-and-replay-polish.md, S2. engine/metrics.js: `analyseRun` takes `keepEvents` (each event carries `k`, its index among the log's entries as the replay player counts them), and `mistakeCosts` returns each fixed mistake's time to notice (wrong key to the first Backspace), time to fix (that Backspace to the right key in its place) and speed lost, worst first, with the run's total. A mistake left in is not listed, and does not hide a later one that was fixed. check-metrics pins five cases.
