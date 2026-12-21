@@ -1184,9 +1184,13 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   await p.click(".tt-stage").catch(() => {});
   const t = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
   await p.keyboard.type(t.slice(0, -1), { delay: 40 });
-  /* The window as far down as it goes, so the card arrives out of view. */
-  await p.evaluate(() => { document.body.style.paddingBottom = "3000px"; window.scrollTo(0, document.documentElement.scrollHeight); });
-  const before = await p.evaluate(() => Math.round(window.scrollY));
+  /* The practice page fits one screen during a run, so a tall block under
+     it lets the window go far enough down that the card arrives out of view. */
+  await p.evaluate(() => { const d = document.createElement("div"); d.id = "s-spacer"; d.style.height = "3000px"; document.body.append(d); window.scrollTo(0, document.documentElement.scrollHeight); });
+  /* What the person was looking at keeps its place on the screen (the card
+     grows above it, and the browser keeps the view anchored). */
+  const spot = () => p.evaluate(() => Math.round(document.getElementById("s-spacer").getBoundingClientRect().top));
+  const before = await spot();
   await p.keyboard.type(t.slice(-1));
   await p.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
   await p.waitForTimeout(1200);
@@ -1196,13 +1200,14 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     const ptr = document.getElementById("results-pointer");
     const pr = ptr && !ptr.hidden ? ptr.getBoundingClientRect() : null;
     const bar = document.getElementById("tab-bar");
-    const br = bar && bar.offsetParent !== null ? bar.getBoundingClientRect() : null;
+    const br = bar ? bar.getBoundingClientRect() : null;
     const said = [...document.querySelectorAll('[role="status"]')].map((x) => x.textContent).filter((x) => /^Results (below|above)\./.test(x));
     return { y: Math.round(window.scrollY), inView: r.bottom > 0 && r.top < innerHeight, focus: document.activeElement === head,
       ptr: !!pr, text: ptr ? ptr.textContent : "", tall: pr ? Math.round(pr.height) : 0,
       clearOfBar: !pr || !br || br.height === 0 || pr.bottom <= br.top, oneLine: !pr || pr.height < 60, said: said.length };
   });
-  chk(a.y === before, `S. ${w} px, off: the page stays where it is when the run ends`, `${before} -> ${a.y}`);
+  const after = await spot();
+  chk(Math.abs(after - before) <= 2, `S. ${w} px, off: the page stays where it is when the run ends`, `${before} -> ${after}`);
   chk(a.focus, `S. ${w} px, off: focus is on the card's heading`);
   chk(!a.inView && a.ptr && /^Results (below|above)$/.test(a.text) && a.tall >= 44, `S. ${w} px, off: with the card out of view, one line leads to it, 44 px tall`, JSON.stringify(a));
   chk(a.clearOfBar, `S. ${w} px, off: the line sits above the bottom tab bar`, JSON.stringify(a));

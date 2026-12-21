@@ -33,12 +33,21 @@ export function pointToResults(card, go) {
   /* On a phone the line sits above the bottom tab bar, never over it. */
   const lift = () => {
     const bar = document.getElementById("tab-bar");
-    const r = bar && bar.offsetParent !== null ? bar.getBoundingClientRect() : null;
+    /* The bar is fixed, so it has no offset parent; a hidden bar has no box. */
+    const r = bar ? bar.getBoundingClientRect() : null;
     const above = r && r.height > 0 && r.top < innerHeight ? Math.max(0, innerHeight - r.top) : 0;
     link.style.setProperty("--pointer-lift", `${Math.round(above)}px`);
   };
   lift();
   window.addEventListener("resize", lift);
+  /* The bar hides during a run and comes back after it, sliding in, so the
+     line measures again whenever the bar changes or finishes arriving. */
+  const tabBar = document.getElementById("tab-bar");
+  const barWatch = new MutationObserver(() => requestAnimationFrame(lift));
+  if (tabBar) {
+    barWatch.observe(tabBar, { attributes: true });
+    tabBar.addEventListener("animationend", lift);
+  }
 
   const headerH = () => parseInt(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 58;
   const io = new IntersectionObserver((entries) => {
@@ -71,6 +80,8 @@ export function pointToResults(card, go) {
     link.remove();
     say.remove();
     window.removeEventListener("resize", lift);
+    barWatch.disconnect();
+    if (tabBar) tabBar.removeEventListener("animationend", lift);
     if (current === stop) current = null;
   }
   current = stop;
