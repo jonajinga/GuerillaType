@@ -8,7 +8,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 
-const GATES = ["licenses", "lockfile", "rules", "public-clean", "voice", "changelog", "anchors"];
+const GATES = ["licenses", "lockfile", "rules", "accounts-api", "public-clean", "voice", "changelog", "anchors"];
 if (!existsSync("_site")) console.log("test: no _site yet, so the gates read the repository only. Build first (GT_SMALL=1 npm run build) to check the built pages too.\n");
 const failed = [];
 for (const g of GATES) {

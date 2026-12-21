@@ -32,7 +32,7 @@ This page takes you from nothing to a pull request. It assumes you know Git and 
    npm test
    ```
 
-   That runs the gates a first change most often needs, in Node alone: `licenses`, `lockfile`, `rules`, `public-clean`, `voice`, `changelog` and `anchors`. They read the built site in `_site` too, so build first (`GT_SMALL=1 npm run build`). If your change is to a page's behavior or layout, also run the gates for the files you changed, which open the site in a browser:
+   That runs the gates a first change most often needs, in Node alone: `licenses`, `lockfile`, `rules`, `accounts-api`, `public-clean`, `voice`, `changelog` and `anchors`. They read the built site in `_site` too, so build first (`GT_SMALL=1 npm run build`). If your change is to a page's behavior or layout, also run the gates for the files you changed, which open the site in a browser:
 
    ```sh
    npx playwright install chromium     # once
