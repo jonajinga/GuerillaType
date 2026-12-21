@@ -1287,6 +1287,10 @@ else {
     /* (b) the Coach with the improver's history */
     {
       const { ctx, page, errs } = await open(size, mobile);
+      /* The history is written up to NOW, and the engine's findings above
+         are read at NOW, so the page reads the same day: on a later one the
+         days without typing are a finding of their own (few-days). */
+      await page.clock.setFixedTime(new Date(NOW));
       await page.goto(BASE + "/coach/", { waitUntil: "load" });
       await page.evaluate(async (p) => { const m = await import("/assets/js/profiles.js"); m.saveProfiles([p]); m.setActiveId(p.id); }, improver.profile);
       await page.reload({ waitUntil: "load" });
