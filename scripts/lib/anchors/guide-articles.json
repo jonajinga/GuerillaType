@@ -64,6 +64,14 @@
   "ask-the-guide",
   "talk-with-the-founder"
  ],
+ "quarters": [
+  "your-quarters",
+  "building-the-next-step",
+  "arranging-a-room",
+  "kinds-and-styles",
+  "pets",
+  "quarters-art"
+ ],
  "moved": {
   "new-to-touch-typing": "where-to-start",
   "where-to-go-next": "quick-start",

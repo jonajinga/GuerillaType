@@ -5,6 +5,8 @@
    that name something only the build with accounts has are written only
    in that build. Written into /data/search-pages.json by
    src/search-pages.njk. */
+import site from "./site.js";
+
 const ALL = [
   ["dark mode", "dark theme"],
   ["night mode", "dark theme"],
@@ -55,8 +57,6 @@ const ALL = [
   ["your cache", "your items"],
   ["cache", "items"],
   ["inventory", "your items"],
-  ["your quarters", "your room"],
-  ["quarters", "room"],
   ["feedback", "contact"],
   ["login", "sign in", true],
   ["log in", "sign in", true],
@@ -74,5 +74,12 @@ const ALL = [
   ["trade", "trades", true],
 ];
 
+/* Words for Your room, in only while it is shown (site.quarters.shown; put
+   away on December 20, 2026). */
+const ROOM = [
+  ["your quarters", "your room"],
+  ["quarters", "room"],
+];
+
 const accounts = process.env.GT_ACCOUNTS === "1";
-export default ALL.filter((p) => accounts || !p[2]).map(([from, to]) => [from, to]);
+export default [...ALL, ...(site.quarters.on ? ROOM : [])].filter((p) => accounts || !p[2]).map(([from, to]) => [from, to]);

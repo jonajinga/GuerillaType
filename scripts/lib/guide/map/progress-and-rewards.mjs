@@ -6,6 +6,7 @@
    accounts (src/_data/navigation.js), so only that build has them as
    pages for the coverage gate. */
 const ACCOUNTS = process.env.GT_ACCOUNTS === "1";
+import { QUARTERS_SHOWN } from "../../help-switch.mjs";   // site.quarters.shown, put away on December 20, 2026
 
 export default {
   id: "progress-and-rewards",
@@ -134,34 +135,34 @@ export default {
         also: ["your-picture", "pets", "keyboards-you-own"],
         open: [{ label: "Open Your picture", href: "/you/picture/" }] },
     ] },
-    { title: "Your room", articles: [
-      { slug: "your-quarters", title: "Your room",
+    { title: "Your room", articles: [   // quarters: true puts an article away while site.quarters.shown is false (put away on December 20, 2026; scripts/lib/help-switch.mjs)
+      { slug: "your-quarters", title: "Your room", quarters: true,
         summary: "What your room is, the five steps, the places in the room, what the room shows of your practice, and who sees it.",
         asks: ["my room", "tent hut bungalow", "trophy shelf", "how many places are in my room", "desk lamp", "who can see my room"],
         covers: ["page:/you/room/"],
         also: ["building-the-next-step", "arranging-a-room", "kinds-and-styles"],
         open: [{ label: "Open Your room", href: "/you/room/" }] },
-      { slug: "building-the-next-step", title: "Building the next step",
+      { slug: "building-the-next-step", title: "Building the next step", quarters: true,
         summary: "What each step of your room costs in coins and practice, and how to build it.",
         asks: ["build the hut", "upgrade my room", "what do I need for the next step", "scaffolding", "how many coins for a bungalow", "field headquarters"],
         also: ["your-quarters", "guerillacoin", "achievements"],
         open: [{ label: "Open Your room", href: "/you/room/" }] },
-      { slug: "arranging-a-room", title: "Arranging a room",
+      { slug: "arranging-a-room", title: "Arranging a room", quarters: true,
         summary: "How to go in and out of your room, put things in its places, take them away, and hide the dots, by keyboard, mouse or touch.",
         asks: ["move furniture", "place a thing in my room", "put a thing away", "hide spots", "go inside my room", "list view of my room"],
         also: ["your-quarters", "your-cache", "supply-depot"],
         open: [{ label: "Open Your room", href: "/you/room/" }] },
-      { slug: "kinds-and-styles", title: "Kinds and styles",
+      { slug: "kinds-and-styles", title: "Kinds and styles", quarters: true,
         summary: "The kinds of room, from a treehouse village to a castle keep, the styles of the field quarters, and which are earned.",
         asks: ["treehouse room", "change the look of my room", "airship", "submarine", "castle", "how to get a lighthouse"],
         also: ["your-quarters", "supply-depot", "selling-back"],
         open: [{ label: "Open Your room", href: "/you/room/" }] },
-      { slug: "pets", title: "Pets",
+      { slug: "pets", title: "Pets", quarters: true,
         summary: "How to choose your first pet, which pets are for sale or earned, and how to name and dress a pet.",
         asks: ["get a pet", "first pet", "name my pet", "owl", "panther cub", "does my pet sleep", "gorilla pup"],
         also: ["your-quarters", "building-the-next-step", "supply-depot"],
         open: [{ label: "Open Your room", href: "/you/room/" }] },
-      { slug: "quarters-art", title: "Art in your room",
+      { slug: "quarters-art", title: "Art in your room", quarters: true,
         summary: "How to hang the site's pictures in a frame in your room and how often they change.",
         asks: ["art on my wall", "frame for my art", "change the pictures", "background pictures in my room", "painting in my room"],
         also: ["your-quarters", "supply-depot", "your-picture"],
@@ -169,7 +170,7 @@ export default {
     ] },
     { title: "Keyboards", articles: [
       { slug: "keyboards-you-own", title: "Keyboards you own",
-        summary: "How a keyboard gets on your desk, what it changes under your typing text, and which keyboards are earned.",
+        summary: `How a keyboard ${QUARTERS_SHOWN ? "gets on your desk" : "becomes the one you use"}, what it changes under your typing text, and which keyboards are earned.`,
         asks: ["keyboard on my desk", "put a keyboard on my desk", "keyboard skin", "gold keycaps", "why does my keyboard have colors", "plain keyboard"],
         also: ["the-workbench", "keyboard-lights", "supply-depot", "your-cache"],
         open: [{ label: "Open the Shop", href: "/you/shop/" }, { label: "Open Settings, Keyboard", href: "/settings/keyboard/" }] },

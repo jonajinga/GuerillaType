@@ -1,6 +1,6 @@
 ## GuerillaCoin
 
-Missions, campaigns, achievements, [Service](/guide/service/) milestones,{% if site.accounts.enabled %} live races,{% endif %} and supply drops earn **GuerillaCoin**. Coins are earned, never bought: no coin is ever sold for money, and the site takes no payments of any kind. They buy gear for your picture and things for your room in the [Shop](/you/shop/), in You, and nothing they buy changes how the site works.
+Missions, campaigns, achievements, [Service](/guide/service/) milestones,{% if site.accounts.enabled %} live races,{% endif %} and supply drops earn **GuerillaCoin**. Coins are earned, never bought: no coin is ever sold for money, and the site takes no payments of any kind. They buy gear for your picture and {% if site.quarters.on %}things for your room{% else %}keyboards{% endif %} in the [Shop](/you/shop/), in You, and nothing they buy changes how the site works.
 
 ### How coins are earned
 
@@ -23,7 +23,7 @@ earn: Missions and campaigns | Achievements | Service milestones |{% if site.acc
 coins: Your coins [strong]
 buy: Buy in the | Shop
 cache: Your items
-wear: Wear it or | place it
+wear: {% if site.quarters.on %}Wear it or | place it{% else %}Wear it or | use it{% endif %}
 sell: Sell back | for half
 {% if site.accounts.enabled -%}
 trade: List in | Trades
@@ -41,7 +41,7 @@ sell => coins
 - The coins you earned, less the coins you spent, are your coins.
 - Buy spends coins in the Shop at once.
 - What you buy goes to your items.
-- From your items, wear a piece of gear or place a thing in your room.
+- From your items, wear a piece of gear or {% if site.quarters.on %}place a thing in your room{% else %}use a keyboard{% endif %}.
 - Or sell back what you bought for half its price, and the coins return.
 {% if site.accounts.enabled -%}
 - Or list it in Trades for another item or for coins.

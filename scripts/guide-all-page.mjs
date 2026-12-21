@@ -19,8 +19,8 @@ const lines = [];
 let n = 0;
 for (const t of topics) for (const g of t.groups) for (const a of g.articles) {
   const inc = `{% include "partials/guide/${a.part || a.slug + ".md"}" %}`;
-  /* An article only while Ask the guide is shown (help: src/_data/site.js) sits inside that condition. */
-  const cond = a.help ? "site.help.on" : a.accounts ? "site.accounts.enabled" : "";
+  /* An article only while Ask the guide is shown (help: src/_data/site.js) sits inside that condition; one marked `quarters` sits inside site.quarters.on (site.quarters.shown, put away on December 20, 2026). */
+  const cond = a.help ? "site.help.on" : a.quarters ? "site.quarters.on" : a.accounts ? "site.accounts.enabled" : "";
   lines.push(cond ? `{% if ${cond} %}${inc}\n{% endif %}` : inc);
   if (++n % EVERY === 0) lines.push("{% guideRest %}");
 }

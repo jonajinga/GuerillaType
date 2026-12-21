@@ -52,9 +52,19 @@ import { byName, flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { definePanel } from "./host.js";
-import { mountQuarters, shelfOf, findEntry as findQuartersEntry } from "./depot-quarters.js";
+import { quartersShown } from "../util/quarters-switch.js";
+import { room } from "./quarters-part.js";
 import { mountKeyboards, findEntry as findKeyboardEntry } from "./depot-keyboards.js";
 import { knowPartnerKeyboards } from "../keyboards/draw.js";
+
+/* site.quarters.shown (put away on December 20, 2026): the room's shelves
+   are code of their own, loaded only while the room is shown. With it
+   off, the Shop is two parts (You and Keyboards), no "q:" thing is drawn
+   in either, and an address that names the room opens You. */
+const QUARTERS = quartersShown();
+const mountQuarters = (o) => room.mod.mountQuarters(o);
+const shelfOf = (x) => room.mod.shelfOf(x);
+const findQuartersEntry = (id, p) => room.mod.findEntry(id, p);
 
 /* A panel (panels/host.js): the page's script, pages/depot-page.js, mounts
    it on the page. Everything it adds goes through `scope`, so destroy()
@@ -183,7 +193,7 @@ function paintPart(which, p) {
   stale.delete(which);
   if (which === "you") paintSections(p);
   else if (which === "keyboards") paintKeyboards(p);
-  else paintQuarters(p);
+  else if (QUARTERS) paintQuarters(p);
 }
 
 /* A card of something for sale: the price and Buy. What you own is not
@@ -675,8 +685,8 @@ const mountKeyboardsHere = () => mountKeyboards({
    #quarters are Quarters; #item-keyboard-form-60 and #depot-sec-k-boards
    are Keyboards; #you and the gear's own are You. */
 const PART_KEY = "tt:thing-part";
-const PARTS = ["you", "keyboards", "quarters"];
-const partOfHash = (h) => (/^#(item-q-|depot-sec-q-|quarters$)/.test(h) ? "quarters" : /^#(item-keyboard-|depot-sec-k-|keyboards$)/.test(h) ? "keyboards" : /^#(item-|depot-sec-|you$)/.test(h) ? "you" : "");
+const PARTS = QUARTERS ? ["you", "keyboards", "quarters"] : ["you", "keyboards"];
+const partOfHash = (h) => (/^#(item-q-|depot-sec-q-|quarters$)/.test(h) ? (QUARTERS ? "quarters" : "you") : /^#(item-keyboard-|depot-sec-k-|keyboards$)/.test(h) ? "keyboards" : /^#(item-|depot-sec-|you$)/.test(h) ? "you" : "");
 let part = "you";
 function setPart(next) {
   part = PARTS.includes(next) ? next : "you";
@@ -694,7 +704,7 @@ function ownedAddress(hash) {
   const m = /^#item-([a-z0-9-]+)$/.exec(hash);
   if (!m) return "";
   const id = m[1], p = getActive();
-  if (id.startsWith("q-")) { const e = findQuartersEntry(id.slice(2), p); return e && e.mine ? `/you/items/#${id}` : ""; }
+  if (id.startsWith("q-")) { if (!QUARTERS) return ""; const e = findQuartersEntry(id.slice(2), p); return e && e.mine ? `/you/items/#${id}` : ""; }
   if (id.startsWith("keyboard-")) { const e = findKeyboardEntry(id, p); return e && e.mine ? `/you/items/#${id}` : ""; }
   return owns(p, id) ? `/you/items/#${id}` : "";
 }
@@ -702,7 +712,7 @@ function ownedAddress(hash) {
    the gear's slot. */
 function shelfOfCard(id) {
   const p = getActive();
-  if (id.startsWith("q-")) { const e = findQuartersEntry(id.slice(2), p); return e ? e.slot : ""; }
+  if (id.startsWith("q-")) { if (!QUARTERS) return ""; const e = findQuartersEntry(id.slice(2), p); return e ? e.slot : ""; }
   const k = findKeyboardEntry(id, p);
   if (k) return k.slot;
   const it = itemById(id);
@@ -748,6 +758,7 @@ function openFromHash(hash) {
   }
   /* A shelf, by its old or its new name: #depot-sec-q-kind opens the shelf of kinds and styles. */
   const m = /^#depot-sec-(q-[a-z0-9-]+|k-[a-z0-9-]+|[a-z0-9]+)$/.exec(hash);
+  if (m && !QUARTERS && m[1].startsWith("q-")) return;
   const d = m ? document.getElementById(`depot-sec-${m[1].startsWith("q-") ? shelfOf(m[1]) : m[1]}`) : null;
   if (!d || !(d instanceof HTMLDetailsElement)) return;
   d.open = true;
@@ -797,7 +808,7 @@ function start(el, opts, sc) {
   wireCatalogs();
   wireFlags();
   wireSheet();
-  quarters = mountQuartersHere();
+  quarters = QUARTERS ? mountQuartersHere() : null;
   keyboards = mountKeyboardsHere();
   knowPartnerKeyboards().then((count) => { if (count && scope.alive) paint(); });
 

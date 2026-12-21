@@ -18,6 +18,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 585: Your room, put away for a while (2026-12-20)
+
+- The owner's decision of December 20, 2026: "hiding the quarters and the quarters items from the shop while i fine tune it and keeping just the profile cosmetics and the keyboard customization." Pets go with the room; on a public profile the room picture goes and the trophies stay, as a plain row. One switch, `site.quarters.shown` in src/_data/site.js (false; `GT_QUARTERS=1` builds it on), read the way Ask the guide's is: templates read `site.quarters.on`, every page's head carries `<meta name="gt-quarters" content="on">` only while it is on, the browser reads that through assets/js/util/quarters-switch.js, and gates through scripts/lib/help-switch.mjs (QUARTERS_SHOWN, quartersInBuilt, and helpShows for anything marked `quarters: true`).
+- With it off: /you/room/ answers with one line that the room is away for now and a link back to You, out of the sitemap and every index; no menu, search entry or page leads there; the Shop and Your items have no Room part and no room things or pets; Trades leaves room things out of its catalog and listings; the six room articles of the guide are out of the build and the other articles' room sentences read true without it; a public profile shows the trophies and the reading rows without the room picture. Nothing is deleted: the profile, sync and the account service keep every room thing and pet as before, coins spent stay spent, and turning the switch on brings everything back.
+
 ## Release 587: fewer picture files (2026-12-21)
 
 - Toward Cloudflare Pages' 20,000 files: the accounts build goes from 17,887 to 17,193 (694 fewer).

@@ -4,7 +4,7 @@ The workbench is one page for how your on-screen keyboard looks and feels: its f
 
 ### Opening it
 
-Open [the workbench](/keyboard/) from **Build your keyboard** in [Settings](/settings/keyboard/), or from the Keyboard place on your desk. The keyboard sits large at the top with one line under it to type on. **Type on it** takes you to the typing test, and **Save a picture** keeps the keyboard as a picture file.
+Open [the workbench](/keyboard/) from **Build your keyboard** in [Settings](/settings/keyboard/){% if site.quarters.on %}, or from the Keyboard place on your desk{% else %}{% endif %}. The keyboard sits large at the top with one line under it to type on. **Type on it** takes you to the typing test, and **Save a picture** keeps the keyboard as a picture file.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
@@ -34,11 +34,11 @@ Under **Parts**, a build can also wear {{ keyboardsGuide.partNames }}. Each is a
 
 ### Which choice wins
 
-What a build chooses wins over the keyboard on your desk, and the keyboard on your desk wins over the plain one. Where a build chooses nothing, the keyboard follows your [Keyboard settings](/settings/keyboard/). See [Keyboards you own](/guide/keyboards-you-own/).
+What a build chooses wins over the keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %}, and the keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %} wins over the plain one. Where a build chooses nothing, the keyboard follows your [Keyboard settings](/settings/keyboard/). See [Keyboards you own](/guide/keyboards-you-own/).
 
 ### The Fn key
 
-The workbench draws a key called Fn. Hold it, or turn on **Show the settings keys** under Lights, and the number keys 1 to 8 turn the light dimmer or brighter, step to the light before or after, turn the volume down or up, and turn the sound off or on. They work in the workbench only, never while you type a test. A 75 percent keyboard on your desk adds a knob that turns the volume.
+The workbench draws a key called Fn. Hold it, or turn on **Show the settings keys** under Lights, and the number keys 1 to 8 turn the light dimmer or brighter, step to the light before or after, turn the volume down or up, and turn the sound off or on. They work in the workbench only, never while you type a test. A 75 percent keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %} adds a knob that turns the volume.
 
 ### Keeping it still
 

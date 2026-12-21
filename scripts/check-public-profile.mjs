@@ -82,6 +82,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
 import { settingsPagesHtml } from "./lib/settings-pages.mjs";
+import { quartersInBuilt } from "./lib/help-switch.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
@@ -100,6 +101,10 @@ const statusOf = async (url) => { const r = await fetch(url); await r.text(); re
 
 const SETTINGS = join(ROOT, "_site", "settings", "index.html");
 if (!existsSync(SETTINGS)) die("_site/settings/index.html is missing. Build first: OG_SKIP=1 npm run build");
+/* Your room's switch, read from the build (site.quarters.shown; put away on December 20, 2026). With it off a public page
+   has no room, the room's part is not sent, Show my room is not among the switches, and the trophies and the reading rows
+   stand alone as "Trophies" and "Reading". */
+const QON = existsSync(join(ROOT, "_site", "index.html")) && quartersInBuilt(readFileSync(join(ROOT, "_site", "index.html"), "utf8"));
 const apiOf = (html) => {
   const tag = (html.match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [])[0];
   if (!tag) return null;
@@ -421,6 +426,7 @@ try {
     localStorage.setItem("tt:meta", JSON.stringify({ version: 6 }));
   }, [seededProfile()]);
   const expected = withQuarters(buildSummary(seededProfile(), now), seededProfile());
+  if (!QON) delete expected.quarters;
 
   /* Your public page (the switch was on the Account card of Settings). */
   const openSettings = async () => {
@@ -471,7 +477,7 @@ try {
   chk(JSON.stringify(Object.keys(putBody).sort()) === '["auto","profileId","summary"]' && putBody.auto === true && putBody.profileId === PROFILE_ID, "it carries the profile id, the summary and that it is the browser's own publish, nothing else", Object.keys(putBody).join(","));
   /* A profile that never chose a picture carries the default one, like a
      chosen picture (release 151, util/default-picture.js). */
-  chk(JSON.stringify(Object.keys(putBody.summary || {}).sort()) === '["achievements","activity","bests","pic","quarters","show","skill","streakDays"]', "the summary has exactly the listed keys (with which parts show, release 23, the default picture, release 151, and your room, Q2b), and none of the old XP", Object.keys(putBody.summary || {}).join(","));
+  chk(JSON.stringify(Object.keys(putBody.summary || {}).sort()) === (QON ? '["achievements","activity","bests","pic","quarters","show","skill","streakDays"]' : '["achievements","activity","bests","pic","show","skill","streakDays"]'), "the summary has exactly the listed keys (with which parts show, release 23, the default picture, release 151, and your room, Q2b), and none of the old XP", Object.keys(putBody.summary || {}).join(","));
   chk(/^m:head:original:[a-z]+$/.test((putBody.summary || {}).pic || ""), "the picture is the default one: the gorilla's head in a bandana from the profile's id", (putBody.summary || {}).pic);
   chk(JSON.stringify(putBody.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard"}', "the level, its XP, its layout and its kind of input", JSON.stringify(putBody.summary.skill));
   chk(!JSON.stringify(putBody).includes(SECRET_NAME) && !/quote:/.test(JSON.stringify(putBody)), "never the profile's name, and no quote best");
@@ -479,7 +485,7 @@ try {
   chk(apiCalls.filter((c) => c.path === "/me/public" && c.method === "PUT").length === 1, "exactly one PUT", apiCalls.map((c) => c.method + " " + c.path).join(", "));
   chk(st.checked && st.linkShown && st.href === `/u/${handle}`, "the switch is on, and the card links to /u/<handle>", JSON.stringify({ checked: st.checked, href: st.href }));
   chk(/your level with the keyboard layout it is on, its XP, your current streak, how many achievements you have, and any leaderboard runs the server replayed itself\./.test(st.text)
-    && /Your best speed and accuracy for timed and word-count tests, how many runs you typed on each of the last 365 days, the books you typed in, your achievements and the ribbons you wear, your favorites, your best speed for each length from 1 minute to 1 hour, your places on the leaderboards, and your room\. Each starts on, and each has its own switch to turn it off\./.test(st.text)
+    && st.text.includes("Your best speed and accuracy for timed and word-count tests, how many runs you typed on each of the last 365 days, the books you typed in, your achievements and the ribbons you wear, your favorites, your best speed for each length from 1 minute to 1 hour, " + (QON ? "your places on the leaderboards, and your room" : "and your places on the leaderboards") + ". Each starts on, and each has its own switch to turn it off.")
     && /Your page starts on when you sign in, with every part on\. Turn off Public page to delete it; it stays off, on every device, until you turn it on again\./.test(st.text)
     && /A profile name, an email address, or text you typed\./.test(st.text), "the list behind the information button says exactly what is published, and that it starts on");
 
@@ -825,7 +831,7 @@ try {
   await page.waitForSelector("#account-public-parts:not([hidden])", { timeout: 10000 });
   await page.waitForFunction(() => document.querySelector('[data-pub-fav="layout"]').options.length > 1, null, { timeout: 10000 });
   const partsAt = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-pub-part]")].map((b) => [b.dataset.pubPart, b.checked])));
-  chk(JSON.stringify(partsAt) === '{"records":true,"curve":false,"ranks":false,"activity":true,"achievements":false,"favorites":false,"library":false,"quarters":true,"keyboard":true,"service":true}', "the parts as this profile chose them before every part started on: best runs and activity on, the rest off; Show my room, Show my keyboard and Show my service points, which came later, start on", JSON.stringify(partsAt));
+  chk(JSON.stringify(partsAt) === (QON ? '{"records":true,"curve":false,"ranks":false,"activity":true,"achievements":false,"favorites":false,"library":false,"quarters":true,"keyboard":true,"service":true}' : '{"records":true,"curve":false,"ranks":false,"activity":true,"achievements":false,"favorites":false,"library":false,"keyboard":true,"service":true}'), "the parts as this profile chose them before every part started on: best runs and activity on, the rest off; Show my room, Show my keyboard and Show my service points, which came later, start on", JSON.stringify(partsAt));
   /* A part's switch is pressed by its row, which is its label. */
   const putNext = () => page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 });
   await Promise.all([putNext(), page.click('label:has([data-pub-part="achievements"])')]);
@@ -845,10 +851,13 @@ try {
   chk(sent.show && sent.show.achievements && sent.show.favorites && !sent.show.activity && JSON.stringify(sent.activity) === "{}", "the summary says which parts show, and carries no activity once it is off", JSON.stringify(sent.show));
   chk(Array.isArray(sent.ach) && sent.ach.length === 3 && JSON.stringify(sent.pinned) === JSON.stringify([firstAch]) && sent.fav && sent.fav.layout === "dvorak", "the achievements by id, the pin and the favorite layout", JSON.stringify({ ach: sent.ach, pinned: sent.pinned, fav: sent.fav }));
   chk(!("library" in sent), "the library, still off, is not sent");
-  chk(sent.quarters && sent.quarters.step === 1 && sent.quarters.kind === "field" && JSON.stringify(sent.quarters.places) === "{}" && sent.quarters.day === day(0), "your room, as ids and days: the tent, the field quarters, nothing placed, typed today", JSON.stringify(sent.quarters));
+  if (!QON) chk(!("quarters" in sent), "with Your room put away, the room's part is not sent", JSON.stringify(sent.quarters));
+  if (QON) chk(sent.quarters && sent.quarters.step === 1 && sent.quarters.kind === "field" && JSON.stringify(sent.quarters.places) === "{}" && sent.quarters.day === day(0), "your room, as ids and days: the tent, the field quarters, nothing placed, typed today", JSON.stringify(sent.quarters));
   await sleep(1200);
   const v2 = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
   const vp = await v2.newPage();
+  const vRequests = [];
+  vp.on("request", (r) => vRequests.push(r.url()));
   const fn2 = await runFunction(`/u/${handle}`);
   await vp.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: fn2.status, headers: { "content-type": "text/html; charset=utf-8" }, body: fn2.html }));
   await vp.goto(`${B}/u/${handle}`, { waitUntil: "load" });
@@ -861,12 +870,15 @@ try {
     fav: document.getElementById("u-fav").textContent,
     room: !!document.querySelector("#u-quarters-art svg.quarters-room__svg"),
     roomLabel: (document.querySelector("#u-quarters-art svg") || { getAttribute: () => "" }).getAttribute("aria-label"),
-    step: document.getElementById("u-quarters-step").textContent,
+    step: (document.getElementById("u-quarters-step") || { textContent: "" }).textContent,
+    trophyHead: document.getElementById("u-trophies-h").textContent,
+    shelfHead: document.getElementById("u-shelf-h").textContent,
+    roomPart: !!document.getElementById("u-quarters-h") || !!document.querySelector('[data-u-part="quarters"]'),
     trophies: [...document.querySelectorAll("#u-trophy-list .u-badge__name")].map((x) => x.textContent),
     trophiesShown: !document.getElementById("u-trophies").hidden,
     shelfShown: !document.getElementById("u-shelf").hidden,
   }));
-  chk(JSON.stringify(seen.parts) === '{"quarters":true,"keyboard":false,"records":true,"service":true,"curve":false,"ranks":false,"activity":false,"achievements":true,"favorites":true,"library":false}', "a visitor sees exactly the parts chosen", JSON.stringify(seen.parts));
+  chk(JSON.stringify(seen.parts) === (QON ? '{"quarters":true,"keyboard":false,"records":true,"service":true,"curve":false,"ranks":false,"activity":false,"achievements":true,"favorites":true,"library":false}' : '{"keyboard":false,"records":true,"service":true,"curve":false,"ranks":false,"activity":false,"achievements":true,"favorites":true,"library":false}'), "a visitor sees exactly the parts chosen", JSON.stringify(seen.parts));
   /* Service points (release 323): this week's and all time's, as the
      account service counted them, shown only with Show my service
      points on and a figure from the service. */
@@ -894,11 +906,17 @@ try {
   /* Your quarters (plans/quarters.md, Q2b): the profile has run, so its
      tent is up; the first trophy of the shelf is the pin, and the
      library shelf stays hidden with Show my library off. */
-  chk(seen.room && /room, the Tent\./.test(seen.roomLabel) && seen.step === "Tent", "a visitor sees the room at its step, under the figures", JSON.stringify({ label: seen.roomLabel, step: seen.step }));
+  if (!QON) {
+    /* Your room is put away (site.quarters.shown; December 20, 2026): the page has no room section, and the trophies and the reading rows carry
+       their plain headings. The room's script is never asked for. */
+    chk(!seen.room && !seen.roomPart && seen.trophyHead === "Trophies" && seen.shelfHead === "Reading", "with Your room put away a visitor sees no room, and the headings Trophies and Reading in place of Trophy shelf and Library shelf", JSON.stringify({ room: seen.room, part: seen.roomPart, t: seen.trophyHead, s: seen.shelfHead }));
+    chk(!vRequests.some((u) => /\/quarters\//.test(u)), "and the page never asks for the room's code", vRequests.filter((u) => /\/quarters\//.test(u)).join(", "));
+  }
+  if (QON) chk(seen.room && /room, the Tent\./.test(seen.roomLabel) && seen.step === "Tent" && seen.trophyHead === "Trophy shelf" && seen.shelfHead === "Library shelf", "a visitor sees the room at its step, under the figures, with the trophy shelf and the library shelf", JSON.stringify({ label: seen.roomLabel, step: seen.step, t: seen.trophyHead, s: seen.shelfHead }));
   /* The quarters on a profile are the flat picture, as on Your quarters (the owner, December 11, 2026): the room is one
      picture, an img with the words of what stands in it, nothing in it to focus; no canvas, no walking, no house, no turn
      buttons. */
-  {
+  if (QON) {
     const room = await vp.evaluate(() => {
       const art = document.getElementById("u-quarters-art"), svg = art.querySelector("svg.quarters-room__svg");
       return {
@@ -919,7 +937,7 @@ try {
   }
   /* A profile with a pet and a desk keyboard: the room draws both, and its words name the pet and the keyboard. An arrangement
      the summary may still carry (an old copy) is ignored. */
-  {
+  if (QON) {
     const m = /<script type="application\/json" id="gt-u-data">([\s\S]*?)<\/script>/.exec(fn2.html);
     const data = JSON.parse(m[1]);
     data.summary = { ...(data.summary || {}), show: { ...((data.summary || {}).show || {}), quarters: true, keyboard: true }, quarters: { kind: "field", step: 3, since: "2026-12-01", places: { pet: "animal-cat", keyboard: "keyboard-form-full" },
@@ -933,7 +951,7 @@ try {
     chk(got.pet > 0 && got.desk > 0 && / is (asleep|awake)\./.test(got.label) && /On the desk:/.test(got.label), "a profile with a pet and a desk keyboard: the room draws both, and its words name the pet and the keyboard", JSON.stringify(got));
     await pv.close();
   }
-  chk(seen.trophiesShown && seen.trophies.length === 2 && seen.trophies[0] === seen.pinned[0] && !seen.shelfShown, "the trophy shelf's first three, the pin first, with Show my achievements on; no library shelf with Show my library off", JSON.stringify(seen.trophies));
+  chk(seen.trophiesShown && seen.trophies.length === 2 && seen.trophies[0] === seen.pinned[0] && !seen.shelfShown, (QON ? "the trophy shelf's first three, the pin first, with Show my achievements on; no library shelf with Show my library off" : "the trophies' first three, the pin first, with Show my achievements on, and no reading rows with Show my library off"), JSON.stringify(seen.trophies));
   /* The sample profile holds "ten-sessions", which is no achievement of
      the site's: the page shows only ids it knows. */
   chk(seen.pinned.length === 1 && seen.badges === 2, "the pinned achievement on the page, and both real ones as badges in All achievements; an unknown id is left out", JSON.stringify(seen));
@@ -942,6 +960,7 @@ try {
      visit hangs in its frame inside, named in the room's label; a
      summary from an account service older than the Art place carries no
      art, and the room draws none, with no error. */
+  if (QON) {
   const pubArt = await vp.evaluate(async () => {
     const R = await import("/assets/js/quarters/public-room.js");
     const A = await import("/assets/js/engine/quarters-art.js");
@@ -954,11 +973,13 @@ try {
   });
   chk(pubArt.frame === "frame-gilt" && pubArt.piece === "alps" && /\/assets\/img\/backgrounds\/thumbs\/alps-\d+\.webp$/.test(pubArt.href) && /On the wall: Panoramic View of the Alps, Les Dents du Midi, by Gustave Courbet, in the gilt frame\./.test(pubArt.label) && pubArt.none,
     "the public room hangs the piece up in its frame and names it; with no art in the summary, none", JSON.stringify(pubArt));
+  }
   /* Release 234 (the owner, November 30, 2026: "let us make quarters
      larger and show outside with ability to go inside here"): the
      quarters across the column, outside first; Go inside and Go outside
      by the keyboard, the focus staying; the door goes in too; nothing to
      change; and no fade with less motion asked for. */
+  if (QON) {
   const qview = (p) => p.evaluate(() => {
     const fig = document.querySelector(".u-quarters"), sec = fig.closest("section"), out = document.getElementById("u-quarters-out"), inn = document.getElementById("u-quarters-art"), t = document.getElementById("u-quarters-toggle");
     const vis = (e) => getComputedStyle(e).visibility === "visible";
@@ -990,6 +1011,7 @@ try {
      later, once that hundredth of a millisecond is over. */
   const still = await vp.evaluate(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => res({ dur: getComputedStyle(document.getElementById("u-quarters-out")).transitionDuration, op: getComputedStyle(document.getElementById("u-quarters-out")).opacity })))));
   chk(still.dur.split(",").every((d) => parseFloat(d) <= 0.00001) && still.op === "1", "with less motion asked for, the views swap at once", JSON.stringify(still));
+  }
   await v2.close();
 
   /* ---- G3 ---- */
@@ -1024,8 +1046,10 @@ try {
   chk(seen3.ranks.some((t) => /^60-second test (\d+(?:st|nd|rd|th))\/([\d,]+)\1 of \2$/.test(t)), "a visitor sees the place on this week's 60-second board, short (3rd/120) with the words (3rd of 120) for a screen reader", JSON.stringify(seen3.ranks));
   chk(seen3.curveShown === (seen3.curveRows > 0), "the curve shows only with a length to show", JSON.stringify(seen3));
   chk(seen3.timeShown === (seen3.timeRows > 0), "the best place over time shows only with a record to show", JSON.stringify(seen3));
+  if (QON) {
   const ph = await vp3.evaluate(() => { const fig = document.querySelector(".u-quarters"), sec = fig.closest("section"); return { fw: Math.round(fig.getBoundingClientRect().width), sw: Math.round(sec.getBoundingClientRect().width), view: fig.dataset.view, over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
   chk(ph.fw >= ph.sw - 2 && ph.view === "outside" && ph.over <= 0, "at 390 px the quarters take the full width, outside first, with nothing off the page", JSON.stringify(ph));
+  }
   await v3.close();
 
   /* ---- G4 ---- */

@@ -29,6 +29,7 @@
         BASE_URL=http://127.0.0.1:8880 node scripts/check-pets.mjs */
 
 import { existsSync, readFileSync } from "node:fs";
+import { QUARTERS_SHOWN } from "./lib/help-switch.mjs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as Q from "../src/assets/js/engine/quarters.js";
@@ -179,7 +180,9 @@ await KIT.loadMark?.();
 
 /* ---------------------------------------------------------------- E-F */
 const built = existsSync(join(SITE, "you/room/index.html"));
-if (B && built) {
+/* site.quarters.shown (put away on December 20, 2026): with it off the room page is a short note, so its browser half waits until the room is shown again. */
+if (B && built && !QUARTERS_SHOWN) console.log("\n(browser half skipped: the room is put away, site.quarters.shown is off)");
+if (B && built && QUARTERS_SHOWN) {
   console.log("\n## E to F. In a browser");
   const { chromium } = await import("./lib/gate-browser.mjs");
   const browser = await chromium.launch();
@@ -297,7 +300,8 @@ if (B && built) {
   }
   chk(!errors.length, "no console error on any page here", errors.slice(0, 4).join(" | "));
   await browser.close();
-} else if (B) {
+} else if (B && !built) {
+  /* The away page stands at /you/room/ while the room is put away, so a missing file is a missing build in either position. */
   chk(false, "the build is at _site (run npm run build first)");
 } else {
   console.log("\n  (no BASE_URL: the browser half is skipped)");

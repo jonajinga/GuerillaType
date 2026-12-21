@@ -19,7 +19,8 @@ import { getActive } from "../profiles.js";
 import { itemById, ownedIds, MAX_GEAR, gearCount } from "../engine/depot.js";
 import { myWorn, myKits, toggleItem, saveKit, deleteKit, wearKit, onMyOutfit, codenameFlagOn, setCodenameFlag, myLedger } from "../social/my-outfit.js";
 import { mountItemSheet, sellBackWhereKept } from "../social/item-sheet.js";
-import { allEntries, stateOf, drawEntry, openQuarters, SECTIONS } from "./depot-quarters.js";
+import { quartersShown } from "../util/quarters-switch.js";
+import { room } from "./quarters-part.js";
 import { allEntries as keyboardEntries, SECTIONS as KEYBOARD_SECTIONS, stateOf as keyboardState, openKeyboard } from "./depot-keyboards.js";
 import { fillKeyboards, knowPartnerKeyboards } from "../keyboards/draw.js";
 import { myPicture } from "../social/my-picture.js";
@@ -28,6 +29,15 @@ import { itemArtSvg, outfitSvg } from "../og/outfit.js";
 import { hasPortrait, portraitSvg, portraitMark, fillPortraits } from "../util/shop-portrait.js";
 import { fillDisc } from "../social/person.js";
 import { readSessionCache } from "../util/session-cache.js";
+
+/* site.quarters.shown (put away on December 20, 2026): the room's list is
+   code of its own, loaded only while the room is shown (panels/quarters-part.js). With it off, this
+   page has two parts, You and Keyboards, and no "q:" thing is listed. */
+const QUARTERS = quartersShown();
+const allEntries = (p) => room.mod.allEntries(p);
+const stateOf = (e, p) => room.mod.stateOf(e, p);
+const drawEntry = (e, n) => room.mod.drawEntry(e, n);
+const openQuarters = (e, c) => room.mod.openQuarters(e, c);
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { definePanel } from "./host.js";
@@ -45,7 +55,7 @@ const GROUPS = [
 ];
 /* The switch: shared with the Supply Depot, and named by an address. */
 const PART_KEY = "tt:thing-part";
-const PARTS = ["you", "keyboards", "quarters"];
+const PARTS = QUARTERS ? ["you", "keyboards", "quarters"] : ["you", "keyboards"];
 let part = "you";
 
 function wearer() {
@@ -118,7 +128,7 @@ function paint() {
       + mine.map((e) => { const st = keyboardState(e, p); return `<li id="${htmlEscape(e.key)}"><button type="button" class="glist__row cache-row" data-keyboard="${htmlEscape(e.key)}" aria-haspopup="dialog">`
         + `<span class="cache-row__art cache-row__art--kb kb-art" data-kb="${htmlEscape(e.key)}" data-kb-view="portrait" data-kb-width="48" aria-hidden="true"></span>`
         + `<span class="glist__label cache-row__name">${htmlEscape(e.name)}</span>`
-        + `<span class="glist__value cache-row__state">${st.placed ? "On your desk" : `<span class="visually-hidden">Not on your desk</span>`}</span></button></li>`; }).join("")
+        + `<span class="glist__value cache-row__state">${st.placed ? (QUARTERS ? "On your desk" : "In use") : `<span class="visually-hidden">${QUARTERS ? "Not on your desk" : "Not in use"}</span>`}</span></button></li>`; }).join("")
       + `</ul></div></section>`;
   }).join("");
   q("[data-cache-keyboards-empty]").hidden = mineK.length > 0 || part !== "keyboards";
@@ -128,13 +138,14 @@ function paint() {
 
   /* What you own for your quarters (the Quarters part): the things, the
      kinds, the styles and the frames, each with where it is. */
+  const qEl = QUARTERS ? q("[data-cache-quarters]") : null;
+  if (qEl) {
   const mineQ = allEntries(p).filter((e) => e.mine);
-  const qEl = q("[data-cache-quarters]");
   const qFocus = document.activeElement && qEl.contains(document.activeElement) ? document.activeElement.dataset.thing : "";
   /* By the Quarters groups, in their one order (Furniture, Walls and
      floors, Outside, Kinds and styles, Art frames): a group you own
      nothing in does not show. */
-  qEl.innerHTML = SECTIONS.map((sec) => {
+  qEl.innerHTML = room.mod.SECTIONS.map((sec) => {
     const mine = mineQ.filter((e) => e.slot === sec.slot);
     if (!mine.length) return "";
     const gid = `cache-${sec.slot}-h`;
@@ -150,6 +161,7 @@ function paint() {
   for (const span of qEl.querySelectorAll("[data-qart]")) {
     const e = mineQ.find((x) => x.key === span.dataset.qart);
     if (e) drawEntry(e, 48).then((svg) => { if (span.isConnected) span.innerHTML = svg; });
+  }
   }
 
   /* Kits. */
@@ -179,7 +191,7 @@ function start(el, opts, scope) {
   status = document.getElementById("cache-status");
   part = "you";
   try { const was = sessionStorage.getItem(PART_KEY); part = PARTS.includes(was) ? was : "you"; } catch {}
-  part = opts.part || part;
+  part = PARTS.includes(opts.part) ? opts.part : part;
   scope.on(root, "change", (e) => {
     const f = e.target.closest("[data-cache-flag-toggle]");
     if (f) {
@@ -239,7 +251,7 @@ function start(el, opts, scope) {
     const kb = e.target.closest("[data-keyboard]");
     if (kb) { const en = keyboardEntries(getActive()).find((x) => x.key === kb.dataset.keyboard); if (en) openKeyboard(en, keyboardCtx); return; }
     const thing = e.target.closest("[data-thing]");
-    if (thing) { const en = allEntries(getActive()).find((x) => x.key === thing.dataset.thing); if (en) openQuarters(en, quartersCtx); return; }
+    if (thing && QUARTERS) { const en = allEntries(getActive()).find((x) => x.key === thing.dataset.thing); if (en) openQuarters(en, quartersCtx); return; }
     const k = e.target.closest("[data-kit]");
     if (k) { if (wearKit(k.dataset.kit)) say(`Wearing the kit ${k.dataset.kit}.`); paint(); return; }
     const d = e.target.closest("[data-kit-delete]");

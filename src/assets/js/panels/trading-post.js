@@ -29,10 +29,29 @@ import { itemArtSvg } from "../og/outfit.js";
 import { hasPortrait, portraitSvg, portraitMark, fillPortraits } from "../util/shop-portrait.js";
 import { fold, openTradingPost } from "../social/trade-sync.js";
 import { sheetCore, whereOfGear } from "../social/item-sheet.js";
-import { infoOfKey, drawEntry } from "./depot-quarters.js";
 import { THINGS, FRAMES, PREFIX } from "../engine/quarters.js";
+import { quartersShown, isQuartersId } from "../util/quarters-switch.js";
+import { room } from "./quarters-part.js";
 import { definePanel } from "./host.js";
 import { isKeyboardId, sheetPic, fillKeyboards } from "../keyboards/draw.js";
+
+/* site.quarters.shown (put away on December 20, 2026): the room's drawings
+   are loaded only while the room is shown. With it off, every listing,
+   offer and held thing that is a room thing or pet ("q:") is left out of
+   what this page shows, counts and offers; the account service still
+   holds them, and nothing is deleted or withdrawn. */
+const QUARTERS = quartersShown();
+const infoOfKey = (k) => room.mod.infoOfKey(k);
+const drawEntry = (e, n) => room.mod.drawEntry(e, n);
+const isRoomTerms = (t) => !!(t && isQuartersId(t.item));
+const isRoomRow = (x) => isQuartersId(x.item) || isRoomTerms(x.want) || isRoomTerms(x.give) || isRoomTerms(x.counter);
+/* The view with the room's rows left out (a copy; the original goes to fold unchanged). */
+const withoutRoom = (v) => {
+  if (QUARTERS || !v) return v;
+  const keep = (l) => (Array.isArray(l) ? l.filter((x) => !isRoomRow(x)) : l);
+  const mine = keep(v.mine);
+  return { ...v, listings: keep(v.listings), mine, offersToMe: keep(v.offersToMe), myOffers: keep(v.myOffers), things: [], hiddenMine: (v.mine || []).length - (mine || []).length };
+};
 
 let api = null;
 const loadApi = () => (api ||= import("../net/trade-api.js"));
@@ -64,7 +83,7 @@ function start(root, opts, scope) {
   };
   /* A thing of your quarters is "q:<id>" (release 302, WQ5); its
      picture is drawn after the row is, as the Depot draws its shelves. */
-  const isQ = (id) => typeof id === "string" && id.startsWith(PREFIX);
+  const isQ = (id) => QUARTERS && typeof id === "string" && id.startsWith(PREFIX);
   /* A keyboard (release 303, WQ6) is a Depot item drawn whole, by
      keyboards/draw.js, after the row is. */
   const art = (id, size, seed) => (isQ(id) ? `<span class="qart" data-qkey="${htmlEscape(id)}" data-qsize="${size}"></span>`
@@ -217,7 +236,7 @@ function start(root, opts, scope) {
       }));
     }
     fillQ(mineRows);
-    $("#trading-new-open").disabled = (box.mine || []).length >= LISTING_CAP;
+    $("#trading-new-open").disabled = ((box.mine || []).length + (box.hiddenMine || 0)) >= LISTING_CAP;
 
     /* Your offers. */
     const outRows = q("[data-trading-out-rows]");
@@ -258,14 +277,14 @@ function start(root, opts, scope) {
     try {
       const got = await openTradingPost();
       if (mine !== seq || !scope.alive) return;
-      box = got;
+      box = withoutRoom(got);
       paint();
     } catch (e) {
       if (mine === seq) failed(e);
     }
   }
   function took(v, msg) {
-    box = v;
+    box = withoutRoom(v);
     fold(v);
     paint();
     say(msg);
@@ -314,7 +333,7 @@ function start(root, opts, scope) {
     for (const id of ids) sel.append(new Option(nameOf(id), id));
   };
   /* Every item that can change hands, in the catalog's order. */
-  const CATALOG = [...ITEMS.map((it) => it.id), ...[...THINGS, ...FRAMES].map((t) => PREFIX + t.id)].filter(tradable);
+  const CATALOG = [...ITEMS.map((it) => it.id), ...(QUARTERS ? [...THINGS, ...FRAMES].map((t) => PREFIX + t.id) : [])].filter(tradable);
 
   /* The second confirmation: both sides confirm. */
   let pendingTrade = null;
@@ -461,7 +480,7 @@ function start(root, opts, scope) {
   const pickWant = kindSwitch(newForm, "want-kind");
   function showNew(preselect) {
     if (!box) return;
-    if ((box.mine || []).length >= LISTING_CAP) { say(`You have ${LISTING_CAP} listings open, the most at once. Withdraw one to list another.`); return; }
+    if (((box.mine || []).length + (box.hiddenMine || 0)) >= LISTING_CAP) { say(`You have ${LISTING_CAP} listings open, the most at once. Withdraw one to list another.`); return; }
     const sel = $("#trading-new-item");
     sel.textContent = "";
     const items = heldAll().filter((h) => known(h.id) && !h.listed);
@@ -476,7 +495,7 @@ function start(root, opts, scope) {
     options(wantSel, CATALOG, "");
     pickWant();
     const note = newForm.querySelector("[data-new-note]");
-    note.textContent = !items.length ? "You have nothing to list yet. The Shop sells gear and things for your room for the coins your missions earn."
+    note.textContent = !items.length ? `You have nothing to list yet. The Shop sells ${QUARTERS ? "gear and things for your room" : "gear and keyboards"} for the coins your missions earn.`
       : "";
     newForm.querySelector('button[type="submit"]').disabled = !first;
     open(newSheet);

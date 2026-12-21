@@ -29,9 +29,10 @@
   ["You", [["head", "Head"], ["face", "Face"], ["neck", "Neck"], ["back", "Back"], ["flag", "Flag"], ["look", "Looks"]]],
   ["Your picture", [["frame", "Frame"], ["bandana", "Bandana"], ["background", "Background"], ["nameplate", "Nameplate"]]],
   ["Typing", [["cursor", "Cursor"], ["effect", "Effects"]]],
-  ["Keyboards", [["keyboard", "All keyboards"]]],
-  ["Room", [["q-furniture", "Furniture"], ["q-walls", "Walls and floors"], ["q-outside", "Outside"], ["q-pets", "Pets"], ["q-art", "Art frames"]]]
+  ["Keyboards", [["keyboard", "All keyboards"]]]
 ] %}
+{#- site.quarters.shown: the Room group is put away on December 20, 2026. -#}
+{%- if site.quarters.on %}{% set tradingGroups = tradingGroups.concat([["Room", [["q-furniture", "Furniture"], ["q-walls", "Walls and floors"], ["q-outside", "Outside"], ["q-pets", "Pets"], ["q-art", "Art frames"]]]]) %}{% endif %}
 <div class="you-page trading-page" data-account-root data-you-page="trading-post" data-trading>
   {{ you.title("Trades", "You", "/menu/you/", "trading-help", "How Trades works", "trading-post") }}
 

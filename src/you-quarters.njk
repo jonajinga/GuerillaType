@@ -23,6 +23,19 @@
     buttons from quarters/spots.js. -#}
 {% import "partials/you/macros.njk" as you %}
 {% import "partials/apple.njk" as apple %}
+{#- Put away on December 20, 2026 (site.quarters.shown, src/_data/site.js):
+    with it off the address answers with a title, one line and a link to
+    You, and none of the room's markup, scripts or styles
+    (src/you-quarters.11tydata.js, eleventy.config.js pageCssFor). -#}
+{% if not site.quarters.on %}
+<div class="you-page">
+  {{ apple.title("Your room", { back: "You", backHref: "/menu/you/", id: "you-title", tabindex: true }) }}
+  <p class="lib-empty">Your room is away for a while as I rework it. Everything you own stays yours.</p>
+  {%- call apple.rows({ plain: true }) %}
+    {{ apple.row({ label: "Back to You", href: "/menu/you/" }) }}
+  {%- endcall %}
+</div>
+{% else %}
 <div class="you-page quarters-page" data-quarters>
   {% call apple.title("Your room", { back: "You", backHref: "/menu/you/", id: "you-title", tabindex: true, cls: "quarters-title", info: { label: "How your room works", guide: "guerillacoin", opens: "quarters-help" } }) -%}
     <button type="button" class="btn btn--small quarters-listview" aria-pressed="false" data-quarters-listview>List view</button>
@@ -239,3 +252,4 @@
 </div>
 {% include "partials/you/item-sheet.njk" %}
 <script type="module" src="/assets/js/pages/quarters-page.js?v={{ cssVersion }}"></script>
+{% endif %}

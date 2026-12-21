@@ -65,6 +65,7 @@ import { pageSource } from "./lib/page-source.mjs";
 import { copyInPlace } from "./lib/settings-copy-source.mjs";
 import { settingsPagesHtml } from "./lib/settings-pages.mjs";
 import { engineReady } from "./lib/settled.mjs";
+import { QUARTERS_SHOWN } from "./lib/help-switch.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(resolve(ROOT, p), "utf8");
@@ -454,7 +455,10 @@ if (!B) {
   }
 
   console.log("\nQ. Your room, the flat picture");
-  {
+  /* Your room is put away while site.quarters.shown is false (December 20, 2026): its page is the small away page then, and the
+     room's own tests are skipped (check-quarters reads the away page). */
+  if (!QUARTERS_SHOWN) console.log("  (skipped: Your room is put away in this build)");
+  if (QUARTERS_SHOWN) {
     /* a person with the Bungalow, a stove, a lantern, a mug, a shelf and a dog: the room has its ten places with spots, and the
        outside its way in, three places and the next step's scaffolding */
     await page.goto(B + "/privacy/", { waitUntil: "load" });

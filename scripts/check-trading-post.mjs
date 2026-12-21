@@ -48,6 +48,7 @@ import * as T from "../src/assets/js/engine/trading-post.js";
 import * as D from "../src/assets/js/engine/depot.js";
 import { KIND_GROUP, lineFor } from "../src/assets/js/social/push-rules.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
+import { QUARTERS_SHOWN } from "./lib/help-switch.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -440,8 +441,31 @@ if (B && built && API) {
     }
     await ctx.close();
   }
+  /* site.quarters.shown (put away on December 20, 2026): the room's things and pets are left out of what the page shows, counts and offers, though the service still holds them. */
+  if (!QUARTERS_SHOWN) {
+    const st = fresh();
+    st.started = true; st.imported = hoursAgo(72); st.coins = 300;
+    st.listings = [{ id: "L5eeeeeeeeeeeeee", item: "q:shelf-brass", serial: null, want: { coins: 80 }, audience: "everyone", at: hoursAgo(3), handle: "BrassKestrel482", rankNo: 4, offered: null }, { id: "L6ffffffffffffff", item: "q:animal-dog", serial: null, want: { item: "q:shelf-brass" }, audience: "everyone", at: hoursAgo(2), handle: "BrassKestrel482", rankNo: 4, offered: null }, ...st.listings.slice(0, 1)];
+    st.mine = [...(st.mine || []), { id: "L7gggggggggggggg", item: "q:desk-mug", want: { coins: 60 }, audience: "everyone", at: hoursAgo(5), offers: 0 }];
+    st.things = [{ key: "q:desk-mug", gotAt: hoursAgo(48), readyAt: "", how: "buy", listed: "L7gggggggggggggg" }, { key: "q:animal-cat", gotAt: hoursAgo(48), readyAt: "", how: "buy", listed: null }];
+    const { ctx, p } = await open({ state: st, url: "/you/trades/#list-q:animal-cat" });
+    await p.waitForSelector("[data-trading-list] .trading-row", { timeout: 8000 }).catch(() => {});
+    await p.waitForSelector("#trading-new[open]", { timeout: 5000 }).catch(() => {});
+    const off = await p.evaluate(() => ({
+      rows: [...document.querySelectorAll("[data-trading-list] .trading-row")].map((b) => b.querySelector(".trading-row__name").textContent),
+      mine: [...document.querySelectorAll("[data-trading-mine-rows] .trading-row")].map((b) => b.querySelector(".trading-row__name").textContent),
+      slots: [...document.querySelectorAll("#trading-slot optgroup")].map((g) => g.label),
+      qSlots: [...document.querySelectorAll("#trading-slot option")].filter((o) => /^q-/.test(o.value)).length,
+      wants: [...document.querySelectorAll("#trading-new-want option, #trading-new-item option")].filter((o) => /^q:/.test(o.value)).length,
+      chosen: document.getElementById("trading-new-item").value,
+      links: document.querySelectorAll('a[href^="/you/room"]').length,
+      text: /\bfor your room\b|\bRoom\b/.test(document.querySelector("[data-trading]").textContent),
+    }));
+    chk(off.rows.length === 1 && off.rows[0] === "Field cap" && !off.mine.length && JSON.stringify(off.slots) === '["You","Your picture","Typing","Keyboards"]' && off.qSlots === 0 && off.wants === 0 && !/^q:/.test(off.chosen) && !off.links && !off.text, "the room put away: Trades lists no room thing or pet (not in the open offers, not in your listings, not to list or to ask for), has no Room group in Slot, and no link or word for the room", JSON.stringify(off));
+    await ctx.close();
+  }
   /* Release 302 (WQ5): a quarters thing in the Trading Post. */
-  {
+  if (QUARTERS_SHOWN) {
     const st = fresh();
     st.started = true; st.imported = hoursAgo(72); st.coins = 300;
     st.listings = [{ id: "L5eeeeeeeeeeeeee", item: "q:shelf-brass", serial: null, want: { coins: 80 }, audience: "everyone", at: hoursAgo(3), handle: "BrassKestrel482", rankNo: 4, offered: null }, ...st.listings.slice(0, 1)];
