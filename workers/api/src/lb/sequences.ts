@@ -6,6 +6,7 @@ import { boardHeaders, cleanPicture, limitClient, limitUser, readJsonObject } fr
 import { postingOff } from "./posting.js";
 import { periodEnd, periodOf, utcDay } from "../../../../src/assets/js/engine/ranked.js";
 import { SEQ_BOARDS, SEQ_BOARD_IDS, SEQ_TICKET_MS, SEQUENCES, isPiDay, seqBoard } from "../../../../src/assets/js/sequences/sequences.js";
+import { judgeOf } from "../judge.js";
 import { checkSeqRun } from "../../../../src/assets/js/sequences/seq-check.js";
 import { LAYOUTS } from "../../../../src/assets/js/engine/layouts.js";
 import { SEQUENCE_DIGITS } from "./sequence-digits.js";
@@ -164,7 +165,7 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   const spec = SEQ_BOARDS[board as keyof typeof SEQ_BOARDS];
   const seq = SEQUENCES[spec.seq as keyof typeof SEQUENCES] as { digits?: string };
   const digits = seq.digits ? SEQUENCE_DIGITS[seq.digits] ?? "" : "";
-  const v = checkSeqRun({ board, log: body.log, claimed: body.claimed, digits, rows: QWERTY_ROWS, wallMs: now - t.i });
+  const v = checkSeqRun({ board, log: body.log, claimed: body.claimed, digits, rows: QWERTY_ROWS, wallMs: now - t.i, limits: judgeOf(env).seq });
   const computed = { items: v.items, ms: v.ms, chars: v.chars, errors: v.errors, finished: v.finished };
   const places = placesOf(board, t.i, t.d);
   if (!v.ok) return json({ accepted: false, reason: v.reason, flags: v.flags, computed, board, period: places[0]![1] }, request, env);

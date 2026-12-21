@@ -40,8 +40,13 @@ const REASON = (flags) => (flags.some((f) => f.startsWith("bot_")) ? "bot" : fla
      digits   the constant's places (a digit board)
      rows     QWERTY's rows (the keyboard's rows)
    -> { ok, items, ms, chars, errors, finished, flags, reason } */
-/** @param {{ board: string, log: any, claimed: any, digits?: string, rows?: string[] | null, wallMs?: number }} args */
-export function checkSeqRun({ board, log, claimed, digits = "", rows = null, wallMs = Infinity } = {}) {
+/* `limits`, optional: { flagWpm, wallSlackMs, msSlack, timing } replacing
+   those values (timing is a partial engine/verify.js VERIFY_LIMITS); the
+   account service passes the ones it keeps private (workers/api/src/judge.ts). */
+/** @param {{ board: string, log: any, claimed: any, digits?: string, rows?: string[] | null, wallMs?: number, limits?: { flagWpm?: number, wallSlackMs?: number, msSlack?: number, timing?: object } }} args */
+export function checkSeqRun({ board, log, claimed, digits = "", rows = null, wallMs = Infinity, limits } = {}) {
+  const L = { ...SEQ_LIMITS, ...(limits?.wallSlackMs != null ? { wallSlackMs: limits.wallSlackMs } : {}), ...(limits?.msSlack != null ? { msSlack: limits.msSlack } : {}) };
+  const flagWpm = limits?.flagWpm ?? FLAG_WPM;
   const flags = [];
   const out = (r = {}) => ({
     ok: !flags.length, items: r.items || 0, ms: r.ms || 0, chars: r.chars || 0, errors: r.errors || 0, finished: !!r.finished,
@@ -55,13 +60,13 @@ export function checkSeqRun({ board, log, claimed, digits = "", rows = null, wal
   if (s.digits && !digits) { flags.push("no_digits"); return out(); }
   const r = replaySeq({ seq: b.seq, rule: b.rule, events, digits, rows });
   const c = claimed && typeof claimed === "object" ? claimed : {};
-  if (c.items !== r.items || typeof c.ms !== "number" || Math.abs(c.ms - r.ms) > SEQ_LIMITS.msSlack) flags.push("mismatch");
+  if (c.items !== r.items || typeof c.ms !== "number" || Math.abs(c.ms - r.ms) > L.msSlack) flags.push("mismatch");
   if (s.sprint && !s.partial && !r.finished) flags.push("not_finished");
   if (r.chars < SEQ_MIN_KEYS) flags.push("short");
-  if (r.ms > wallMs + SEQ_LIMITS.wallSlackMs) flags.push("too_quick");
-  if (r.ms > 0 && r.chars / 5 / (r.ms / 60000) > FLAG_WPM && r.chars > SEQ_MIN_KEYS) flags.push("too_fast");
+  if (r.ms > wallMs + L.wallSlackMs) flags.push("too_quick");
+  if (r.ms > 0 && r.chars / 5 / (r.ms / 60000) > flagWpm && r.chars > SEQ_MIN_KEYS) flags.push("too_fast");
   const typed = events.filter((e) => e[1] !== "\b");
-  flags.push(...timingFlags(typed.map((e, i) => ["k", i ? e[0] - typed[i - 1][0] : 0])));
+  flags.push(...timingFlags(typed.map((e, i) => ["k", i ? e[0] - typed[i - 1][0] : 0]), limits?.timing));
   return out(r);
 }
 

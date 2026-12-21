@@ -189,8 +189,8 @@ export async function make(request: Request, env: Env, ctx: ExecutionContext): P
   /* The run just typed (D5): replayed against the text the numbers
      build, and kept as the maker's run, so the duel is made already
      typed. A run the replay refuses answers its 422. */
-  const kept = typed ? await checkedRun(board, 0, raw.log, badWords, text!)
-    : quoteRun ? await checkedRun(board, 0, raw.log, badWords) : null;
+  const kept = typed ? await checkedRun(board, 0, raw.log, badWords, text!, env)
+    : quoteRun ? await checkedRun(board, 0, raw.log, badWords, undefined, env) : null;
   const seed = typed || quoteRun ? 0 : crypto.getRandomValues(new Uint32Array(1))[0]!;
   const at = nowIso();
   const ends = isoIn(OPEN_DAYS * DAY_MS);
@@ -468,7 +468,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, cod
   const d = await rowOf(env, code);
   if (!d || (user.id !== d.maker_id && (!d.maker_at || (await blockedEither(env, user.id, d.maker_id))))) throw gone();
   if (d.ends_at <= nowIso()) throw new HttpError(410, "ended", "This duel has ended.");
-  const { wpm, acc, correctChars } = checkedRun(d.board, d.seed, body.log, gone, targetOf(d));
+  const { wpm, acc, correctChars } = checkedRun(d.board, d.seed, body.log, gone, targetOf(d), env);
   const at = nowIso();
   /* A counted run on a text a board rates is rated (P5; lb/rating.ts), the maker's and a taker's alike, once. A duel made from a run's own words has no board's text. */
   const rate = () => (duelText(d) ? null : recordRatedRace(env, user.id, { board: d.board, seed: d.seed, wpm, acc, chars: correctChars, id: `open:${d.code}` }));
