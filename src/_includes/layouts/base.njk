@@ -129,6 +129,9 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
   if (m.cs === "dark" || m.cs === "light") { e = d.querySelector('meta[name="color-scheme"]'); if (e) e.setAttribute("content", m.cs); }
   var p = m.p, s = [], pre = null, ph;
   if (!p) return;
+  /* A picture saved before its JPEG was dropped (December 21, 2026) names
+     it; the wide AVIF is the same picture. */
+  if (typeof p.src == "string" && /^\/assets\/img\/backgrounds\/[a-z0-9-]+-wide\.jpg$/.test(p.src)) p.src = p.src.slice(0, -4) + ".avif";
   {%- if site.data.origin %}
   /* A cover chosen before the covers moved to the data host
      (lib/data-origin.js) names it by its old path. */
@@ -158,6 +161,7 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
   d.head.appendChild(e);
   img.className = "backdrop__img"; img.setAttribute("fetchpriority", "high");
   img.addEventListener("load", function(){ img.classList.add("is-loaded"); }, { once: true });
+  img.addEventListener("error", function(){ img.hidden = true; }, { once: true });
   for (i = 0; i < s.length; i++) { x = d.createElement("source"); x.type = s[i][0]; if (s[i][1]) x.media = s[i][1]; x.srcset = s[i][2]; pic.appendChild(x); }
   if (pic) { pic.appendChild(img); l.appendChild(pic); } else l.appendChild(img);
   img.src = p.src;

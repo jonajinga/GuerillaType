@@ -12,7 +12,6 @@
 
      src/assets/img/backgrounds/<id>-<v>-wide.avif
      src/assets/img/backgrounds/<id>-<v>-tall.avif
-     src/assets/img/backgrounds/<id>-<v>-wide.jpg    for a browser without AVIF
      src/assets/img/backgrounds/thumbs/<id>-<v>.webp  240 by 150, for the picker
 
    The pictures sit under a layer of the page color (none at all only
@@ -85,7 +84,7 @@ let total = 0, made = 0;
 const tones = [];
 for (const b of BACKGROUNDS) {
   const f = backgroundFiles(b);
-  const want = [f.wideAvif, f.tallAvif, f.wideJpg, f.thumb].map(abs);
+  const want = [f.wideAvif, f.tallAvif, f.thumb].map(abs);
   const missing = FORCE || want.some((p) => !fs.existsSync(p));
   let wideBuf = null;
   if (missing) {
@@ -102,13 +101,7 @@ for (const b of BACKGROUNDS) {
       const cut = await sharp(base, { limitInputPixels: false }).extract(box).resize(tw, th, { fit: "fill", kernel: "lanczos3" }).blur(0.8).toBuffer();
       const avif = abs(shape === "wide" ? f.wideAvif : f.tallAvif);
       if (FORCE || !fs.existsSync(avif)) { await sharp(cut).avif({ quality: 32, effort: 6, chromaSubsampling: "4:2:0" }).toFile(avif); made++; }
-      if (shape === "wide") {
-        wideBuf = cut;
-        if (FORCE || !fs.existsSync(abs(f.wideJpg))) {
-          await sharp(cut).resize(Math.round(tw / 2), Math.round(th / 2)).jpeg({ quality: 46, mozjpeg: true, progressive: true }).toFile(abs(f.wideJpg));
-          made++;
-        }
-      }
+      if (shape === "wide") wideBuf = cut;
     }
     if (FORCE || !fs.existsSync(abs(f.thumb))) {
       await sharp(wideBuf).resize(THUMB[0], THUMB[1], { kernel: "lanczos3" }).webp({ quality: 48, effort: 6 }).toFile(abs(f.thumb));

@@ -914,9 +914,9 @@ export function museumImage(b) {
 }
 export const sourceOf = (b) => SOURCES[b.source] || SOURCES.cma;
 
-/* The files of one picture, as served by this site. There is one JPEG,
-   the wide one: a browser without AVIF gets it on a phone too, and the
-   page crops it to fit. */
+/* The files of one picture, as served by this site: a wide and a tall
+   AVIF. A browser without AVIF shows no picture, only the theme's own
+   background under the page (backdrop.js), as before one is chosen. */
 export const SIZES = { wide: [1920, 1200], tall: [900, 1600] };
 export const THUMB = [240, 150];
 export function backgroundFiles(b) {
@@ -924,7 +924,7 @@ export function backgroundFiles(b) {
   if (isSpaceBackground(b)) return spaceFiles(b);
   const base = `/assets/img/backgrounds/${b.id}-${b.v}`;
   return {
-    wideAvif: `${base}-wide.avif`, tallAvif: `${base}-tall.avif`, wideJpg: `${base}-wide.jpg`,
+    wideAvif: `${base}-wide.avif`, tallAvif: `${base}-tall.avif`,
     thumb: `/assets/img/backgrounds/thumbs/${b.id}-${b.v}.webp`,
   };
 }
