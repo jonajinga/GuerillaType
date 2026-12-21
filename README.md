@@ -80,6 +80,8 @@ The account service has its own tests: `cd workers/api && npm ci && npm test`. S
 
 Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and keep to the [code of conduct](CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](SECURITY.md).
 
+The site is built by AI coding sessions under the maintainer's direction, and the history shows it. You may use such tools too; you answer for every line you send. How decisions are made is in [GOVERNANCE.md](GOVERNANCE.md).
+
 ## License
 
 Everything GuerillaType made is dedicated to the public domain under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/) (see [LICENSE](LICENSE)): the code, the site's own words, the name GuerillaType, the gorilla mascot, the avatars, the keyboards and every other picture drawn for the site. You may copy, change and use any of it for any purpose, without asking and without giving credit.
