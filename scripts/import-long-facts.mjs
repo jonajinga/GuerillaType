@@ -1,0 +1,158 @@
+#!/usr/bin/env node
+/* Long facts (plans/rating-and-competition.md, "Long facts" and P8): two
+   to four plain sentences each, in the site's own words, every one
+   checked against the source the Wikipedia article cites for it.
+
+   A batch is scripts/lib/long-facts/<batch>.json (see its README). This
+   builds src/data/long-facts/<n>.json from every batch that has the
+   owner's sign-off, notes/long-facts/<batch>.md, and from no other. With
+   no signed batch it builds nothing, and the site says nothing of long
+   facts.
+
+     node scripts/import-long-facts.mjs                  build
+     node scripts/import-long-facts.mjs --fetch          first fetch each fact's article (at its
+                                                         revision) and its source page into
+                                                         .cache/long-facts/, once; needs a network
+     npm run long-facts -- --sample=<batch>              print 20 facts for the owner's read
+
+   The fetched pages are the gate's evidence (scripts/check-long-facts.mjs
+   reads them offline). They are never written into the repository. */
+
+import fs from "node:fs";
+import path from "node:path";
+import { typesetProse } from "./lib/typeset.mjs";
+import { SHORTS, longShard } from "../src/assets/js/shorts/data.js";
+
+export const BATCH_DIR = "scripts/lib/long-facts";
+export const NOTES_DIR = "notes/long-facts";
+export const OUT = "src/data/long-facts";
+export const CACHE = ".cache/long-facts";
+export const SHARDS = SHORTS.fact.longShards;
+
+export const wordCount = (s) => (String(s).match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)?/gu) || []).length;
+
+/* The bands, in characters (the plan's "Long facts"). */
+export const BANDS = { short: [200, 299], medium: [300, 424], long: [425, 550] };
+
+export const batchNames = () => (fs.existsSync(BATCH_DIR) ? fs.readdirSync(BATCH_DIR) : []).filter((f) => /^[a-z0-9]+(-[a-z0-9]+)*\.json$/.test(f)).map((f) => f.slice(0, -5)).sort();
+export const readBatch = (name) => JSON.parse(fs.readFileSync(path.join(BATCH_DIR, `${name}.json`), "utf8"));
+
+/* The owner's sign-off, read from notes/long-facts/<batch>.md: a line
+   "Signed off: 2027-01-05" and a line "Faults in the sample of 20: 0".
+   A batch with more than one fault in its 20 is read again in full, so
+   it is held back until the note says so by a new date and fewer faults. */
+export function signOff(name, dir = NOTES_DIR) {
+  const p = path.join(dir, `${name}.md`);
+  if (!fs.existsSync(p)) return { ok: false, why: "no note" };
+  const t = fs.readFileSync(p, "utf8");
+  const day = /^Signed off: (20\d\d-\d\d-\d\d)\s*$/m.exec(t);
+  const faults = /^Faults in the sample of 20: (\d+)\s*$/m.exec(t);
+  if (!day) return { ok: false, why: "no \"Signed off: <date>\" line" };
+  if (!faults) return { ok: false, why: "no \"Faults in the sample of 20: <n>\" line" };
+  if (Number(faults[1]) > 1) return { ok: false, why: `${faults[1]} faults in the sample of 20, so the batch is read again in full` };
+  return { ok: true, day: day[1], faults: Number(faults[1]) };
+}
+
+export const signedBatches = () => batchNames().filter((n) => signOff(n).ok);
+
+export function buildShards(names = signedBatches()) {
+  const shards = Array.from({ length: SHARDS }, () => ({}));
+  for (const name of names) {
+    for (const f of readBatch(name)) {
+      shards[longShard(f.id)][f.id] = {
+        id: f.id, text: typesetProse(f.text), words: wordCount(f.text), topic: f.topic, band: f.band, long: true,
+        source: { title: f.source.title, publisher: f.source.publisher, url: f.source.url, checked: f.checked },
+      };
+    }
+  }
+  return shards;
+}
+
+/* Where a fact's two pages are kept. */
+export const cacheFile = (batch, id, kind) => path.join(CACHE, batch, `${id}.${kind}.txt`);
+
+/* A page as plain text: tags, scripts and styles out, entities decoded,
+   white space folded. Enough to find words and numbers in; the gate
+   never shows it to anyone. */
+export function plainText(html) {
+  return String(html)
+    .replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<sup\b[^>]*class="[^"]*reference[^"]*"[\s\S]*?<\/sup>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&quot;/g, "\"").replace(/&#0?39;|&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/\s+/g, " ").trim();
+}
+
+const UA = "GuerillaTypeFactCheck/1.0 (reads one page once for a checked fact)";
+async function get(url) {
+  const r = await fetch(url, { headers: { "user-agent": UA } });
+  if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+  return r.text();
+}
+
+/* The article's text at its revision (the parsed page of that revision
+   id, so a later edit cannot move the evidence) and the source's page. */
+export async function fetchFact(batch, f) {
+  fs.mkdirSync(path.join(CACHE, batch), { recursive: true });
+  const art = cacheFile(batch, f.id, "article"), src = cacheFile(batch, f.id, "source");
+  const done = [];
+  if (!fs.existsSync(art)) {
+    const j = JSON.parse(await get(`https://en.wikipedia.org/w/api.php?action=parse&oldid=${encodeURIComponent(f.article.revision)}&prop=text&format=json&formatversion=2`));
+    if (!j.parse || typeof j.parse.text !== "string") throw new Error(`${f.id}: no text at revision ${f.article.revision}`);
+    fs.writeFileSync(art, plainText(j.parse.text) + "\n");
+    done.push("article");
+  }
+  if (!fs.existsSync(src)) {
+    fs.writeFileSync(src, plainText(await get(f.source.url)) + "\n");
+    done.push("source");
+  }
+  return done;
+}
+
+/* Twenty facts for the owner's read, drawn by a seed taken from the batch
+   id, so the same twenty come up every time. */
+export function sample(name, n = 20) {
+  const all = readBatch(name);
+  let h = 2166136261;
+  for (const c of name) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+  let a = h >>> 0;
+  const rnd = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const pool = all.slice();
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return pool.slice(0, n);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const arg = (k) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || "").slice(k.length + 3);
+  const want = arg("sample");
+  if (want) {
+    if (!batchNames().includes(want)) { console.error(`no batch "${want}" in ${BATCH_DIR}/`); process.exit(1); }
+    sample(want).forEach((f, i) => {
+      console.log(`${i + 1}. [${f.id}] ${f.topic}, ${f.band}, ${f.text.length} characters, ${wordCount(f.text)} words`);
+      console.log(`   ${f.text}`);
+      console.log(`   Source: ${f.source.title}, ${f.source.publisher}, ${f.source.url} (article "${f.article.title}", revision ${f.article.revision}; checked ${f.checked})\n`);
+    });
+    console.log(`Write the verdict on each in ${NOTES_DIR}/${want}.md, then "Signed off: <date>" and "Faults in the sample of 20: <n>".`);
+    process.exit(0);
+  }
+  if (process.argv.includes("--fetch")) {
+    for (const name of batchNames()) {
+      for (const f of readBatch(name)) {
+        try { const d = await fetchFact(name, f); if (d.length) console.log(`${name}/${f.id}: fetched ${d.join(" and ")}`); }
+        catch (e) { console.error(`${name}/${f.id}: ${e.message}`); process.exitCode = 1; }
+      }
+    }
+  }
+  const names = signedBatches();
+  for (const n of batchNames()) if (!names.includes(n)) console.log(`not built: ${n} (${signOff(n).why})`);
+  const shards = buildShards(names);
+  fs.mkdirSync(OUT, { recursive: true });
+  for (const f of fs.readdirSync(OUT)) fs.unlinkSync(path.join(OUT, f));
+  let total = 0;
+  shards.forEach((o, n) => { const c = Object.keys(o).length; total += c; if (c) fs.writeFileSync(path.join(OUT, `${n}.json`), JSON.stringify(o) + "\n"); });
+  if (!total) fs.rmSync(OUT, { recursive: true, force: true });
+  console.log(`${total} long facts from ${names.length} signed batches`);
+}
