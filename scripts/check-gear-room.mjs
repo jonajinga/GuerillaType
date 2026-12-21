@@ -178,11 +178,23 @@ if (!BASE) {
       const { outfitSvgLazy } = await import("/assets/js/og/outfit-lazy.js");
       el.innerHTML = await outfitSvgLazy({ who, face: "grin", band: "teal", cut: "head", worn, size: 240, seed: "gr" });
     } else {
-      const person = await import("/assets/js/social/person.js");
+      /* The page's own copy of the module, by the version its scripts
+         carry. Asked for without it, person.js loads a second time with a
+         count of its own, and the page's first drawing, arriving late,
+         passes for this one and puts back what the profile wears. */
+      const v = new URL(document.querySelector('script[src*="/assets/js/main.js"]').src).search;
+      const person = await import(`/assets/js/social/person.js${v}`);
       const pic = who === "gorilla" ? "m:head:grin:teal" : `m:head:grin:teal:${who}`;
-      person.fillDisc(el, el.dataset.grHandle || "QuietOtter", pic, rank, worn);
-      const t0 = performance.now();
-      while (!el.querySelector(":scope > svg[data-outfit]") && performance.now() - t0 < 4000) await new Promise((r) => setTimeout(r, 10));
+      /* The disc writes what it shows on itself once drawn (data-held). A
+         page still settling may fill it again with what the profile wears;
+         then this item goes on again, so it is the one measured. */
+      const shows = () => (el.dataset.held || "").split("|")[1] === worn.join(",") && !!el.querySelector(":scope > svg[data-outfit]");
+      for (let tries = 0; tries < 4 && !shows(); tries++) {
+        person.fillDisc(el, el.dataset.grHandle || "QuietOtter", pic, rank, worn);
+        const t0 = performance.now();
+        while (!shows() && performance.now() - t0 < 1000) await new Promise((r) => setTimeout(r, 10));
+      }
+      if (!shows()) return { undrawn: true };
     }
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const svg = el.querySelector("svg[data-outfit]");
