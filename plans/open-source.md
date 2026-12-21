@@ -19,6 +19,22 @@ Every "Today" line below was checked on December 21, 2026, in a fresh cloud cont
 - Fetched the whole history (3,750 commits) without file contents, and read every author, every commit message and every path ever added.
 - Wrangler was never run.
 
+## The owner's decisions of December 21, 2026
+
+The owner answered the questions at the end of this plan on December 21, 2026, through the coordinating session. Each answer is as the plan recommended. These are decided; the rest of the plan is still a plan, and nothing is built.
+
+1. **The name.** No trademark claim. A published copy is asked, not required, to say plainly that it is not the site at guerillatype.com.
+2. **Patents.** The promise is made: the owner holds no patent on anything here and will claim none.
+3. **The history.** Rewrite it once, after the reading data moves to the data bucket and before any announcement. The coordinating session alone does the rewrite, at a moment when no other session holds unmerged work, since it changes the base of every branch.
+4. **The organization.** The repository moves to an organization named for the project.
+5. **Response times.** Seven days for a first answer, fourteen for a small fix, three for a security report.
+6. **Drafted answers.** An answer a session drafted says so.
+7. **Recognition.** A badge on the contributor's account, with its generated handle.
+9. **Discussions.** Not yet.
+10. **The announcement.** Only after the owner's list and releases OS1 to OS7.
+
+Question 8 (whether the numbers that set off suspicion in the judging of ranked runs move from code to the service's settings) was not among the answers passed on, and stays open.
+
 ## The ten findings that matter most
 
 1. **The history names a business.** 341 commits, from November 8 to November 17, 2026, carry a business's name and an address at its domain as author and committer. Four commit messages hold a term from the owner group of `scripts/lib/public-clean-terms.json`, and five name a product the repository is not to name. `npm run public-clean` reads the files and the built site, never the history, so it passes. See angle 2.
@@ -192,7 +208,7 @@ No Cloudflare account id was found.
 
 This is a large step with one moment when it is cheap. It is the owner's to decide (question 3).
 
-**Who.** The owner decides, and does the force push and the request to GitHub by hand. A session prepares the rewrite on a private copy and proves the result: `public-clean` extended to read every author, committer and message.
+**Who.** Decided by the owner on December 21, 2026: rewrite once. The coordinating session alone prepares the rewrite on a private copy and proves the result, with `public-clean` extended to read every author, committer and message. No other session does any part of it. It is done at a moment when no other session holds unmerged work, since the rewrite changes the base of every branch, and work begun on the old history could not be merged afterward. The owner does the force push and the request to GitHub by hand.
 
 ### What a copy needs, and must never commit
 
@@ -547,7 +563,7 @@ Sizes: S is an hour or two of a session, M is half a day, L is a day or more. Nu
 | OS3 | Three records | S | The sources of `en-advanced` and the Scrabble list, and the one unlicensed package, recorded or replaced | None |
 | OS4 | The fast first loop | M | `GT_SMALL=1` with its sample data, `npm run serve`, `npm test`, `engines` and `.nvmrc`, `docs/start.md`, the steady clock test | None |
 | OS5 | Data for contributors | M | `GT_DATA_ORIGIN`, `npm run data`, the sample kept in the repository; rides with the release that moves the reading data to the bucket | The bucket's release |
-| | The history rewrite | L | Not a release of the site. Prepared on a private copy, proved, then pushed by the owner. `public-clean` learns to read authors and messages | Question 3; OS5, so the data leaves the history in the same pass |
+| | The history rewrite | L | Not a release of the site. Decided December 21, 2026. Prepared by the coordinating session alone on a private copy, when no other session holds unmerged work; proved, then pushed by the owner. `public-clean` learns to read authors and messages | Question 3; OS5, so the data leaves the history in the same pass |
 | OS6 | An honest copy | M | Identity in one file, analytics and the account service off unless named, the address gate, `docs/your-own-copy.md`, `docs/rules.md`, kinder gate messages, the two lines atop CLAUDE.md | The owner's step 12 |
 | OS7 | Checks on pull requests | M | The three workflows, `CODEOWNERS`, the lockfile gate, the weekly audit | OS4 |
 | OS8 | The documents | M, in parts | `docs/architecture.md`, `source-map.md`, `engine.md`, `gates.md`, `data.md`, `accounts-api.md` with its gate, `runbook.md`; `plans/README.md` and `workers/api/README.md` brought up to date; `notes/README.md` | None; parts can be first issues |
@@ -556,6 +572,8 @@ Sizes: S is an hour or two of a session, M is half a day, L is a day or more. Nu
 OS1, OS2, OS3 and OS4 touch different files and can be built side by side. The gates each needs: `public-clean` and `voice` for all of them; `changelog` for those a visitor would notice (OS2, OS6, OS9); `calm`, `no-cut` and `screen-reader` for any page whose words change (the license, terms, privacy and About pages), in both builds; `upgrade` for OS6, since it changes what every page loads.
 
 ### Questions for the owner
+
+Answered on December 21, 2026, all as recommended, except question 8, which is still open. See "The owner's decisions of December 21, 2026" near the top.
 
 Each has a recommendation and its reason.
 
