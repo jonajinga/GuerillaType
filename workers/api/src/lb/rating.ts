@@ -1,9 +1,10 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
-import { boardHeaders, cacheHeaders, limitClient, limitUser, readJsonObject } from "../social/common.js";
+import { HANDLE_RE, boardHeaders, cacheHeaders, limitClient, limitUser, readJsonObject } from "../social/common.js";
+import { FLAG_PREFIX } from "../../../../lib/og/flags.js";
 import {
   BEST_RUNS, D_MAX, D_MIN, blendDifficulty, isFreshBoard, isSeason, isShortBoard, kindOf, observeDifficulty, placeText,
-  priorOf, ratingOf, runPoints, seasonOf, textKey,
+  priorOf, countedRuns, ratingOf, runPoints, seasonOf, textKey,
 } from "../../../../src/assets/js/engine/rating.js";
 import { boardLang, boardSpec, periodEnd, periodOf, periodStart, rankedText, shiftPeriod } from "../../../../src/assets/js/engine/ranked.js";
 import { TICKET_TTL_MS } from "./ticket.js";
@@ -143,11 +144,11 @@ export async function recordRated(env: Env, userId: string, r: RatedRun, nowMs: 
 /* A season's rating from the person's runs, worked out again each time. */
 async function seasonRating(env: Env, userId: string, season: string) {
   const { results } = await env.DB.prepare(
-    `SELECT kind, board, points, wpm, at FROM rating_runs WHERE season = ? AND user_id = ? ORDER BY points DESC`,
-  ).bind(season, userId).all<{ kind: string; board: string; points: number; wpm: number; at: string }>();
+    `SELECT kind, board, points, wpm, acc, at FROM rating_runs WHERE season = ? AND user_id = ? ORDER BY points DESC`,
+  ).bind(season, userId).all<{ kind: string; board: string; points: number; wpm: number; acc: number; at: string }>();
   const runs = (results ?? []).map((x) => ({ ...x, short: isShortBoard(x.board) }));
   const out = ratingOf(runs);
-  return { ...out, best: runs.slice(0, BEST_SHOWN).map((x) => ({ board: x.board, kind: x.kind, points: x.points, wpm: x.wpm, at: x.at })) };
+  return { ...out, runs, best: runs.slice(0, BEST_SHOWN).map((x) => ({ board: x.board, kind: x.kind, points: x.points, wpm: x.wpm, at: x.at })) };
 }
 
 /* A person's place in a season among everyone with a rating then, shown
@@ -252,7 +253,83 @@ export async function publicRating(env: Env, userId: string, nowMs = Date.now())
     .bind(season, userId).first<{ points: number; texts: number }>();
   if (!row) return null;
   const p = await placeOf(env, userId, season);
-  return { season, points: row.points, runs: row.texts, place: p.place, of: p.of, placeText: placeText(p.place ?? 0, p.of) };
+  const s = await seasonRating(env, userId, season);
+  const out: Record<string, unknown> = {
+    season, points: row.points, runs: row.texts, place: p.place, of: p.of, placeText: placeText(p.place ?? 0, p.of),
+    kinds: s.kinds,
+  };
+  /* The mean accuracy of the runs that count, to a tenth. */
+  const accs = countedRuns(s.runs).map((r: { acc: number }) => r.acc).filter((a: number) => a > 0);
+  if (accs.length) out.acc = Math.round((accs.reduce((a: number, b: number) => a + b, 0) / accs.length) * 10) / 10;
+  /* The season's best run (rows come highest points first). */
+  const top = s.runs[0];
+  if (top) {
+    const best: Record<string, unknown> = {
+      points: Math.round(top.points * 10) / 10, kind: top.kind, board: top.board,
+      wpm: Math.round(top.wpm * 10) / 10, day: top.at.slice(0, 10),
+    };
+    /* Its replay, only while the board kept a proof of that same run. */
+    const proof = await env.DB.prepare(
+      `SELECT period FROM lb_entries WHERE user_id = ? AND board = ? AND proof_key IS NOT NULL AND ABS(wpm - ?) < 0.01 ORDER BY at DESC LIMIT 1`,
+    ).bind(userId, top.board, top.wpm).first<{ period: string }>();
+    if (proof) best.proof = { board: top.board, period: proof.period };
+    out.best = best;
+  }
+  const flag = await flagPlace(env, userId, season);
+  if (flag) out.flag = flag;
+  return out;
+}
+
+/* A person's place among those flying the same flag: the Performance
+   card's place by flag, which reads the same rows as the Flags board
+   (plans/race-and-replay-polish.md, S3). It counts flags and never
+   countries. A flag shows by the rule of social/codename-flag.ts (worn,
+   and held once the account has a purse), and people who turned Show my
+   rating off are not counted. Like codename-flag.ts, it never fails the
+   profile: a missing column or table leaves the flag out. */
+async function flagPlace(env: Env, userId: string, season: string): Promise<{ cc: string; place: number; of: number } | null> {
+  try {
+    await ensureDefaults(env);
+    const shows = (u: string) => `u.flag IS NOT NULL AND u.flag <> '' AND (NOT EXISTS (SELECT 1 FROM trade_purses p WHERE p.user_id = ${u}.id)
+        OR EXISTS (SELECT 1 FROM trade_holdings h WHERE h.user_id = ${u}.id AND h.item = '${FLAG_PREFIX}' || u.flag))`;
+    const me = await env.DB.prepare(`SELECT u.flag AS flag FROM users u WHERE u.id = ? AND ${shows("u")}`).bind(userId).first<{ flag: string }>();
+    if (!me) return null;
+    const { results } = await env.DB.prepare(
+      `SELECT x.user_id AS id FROM ratings x JOIN users u ON u.id = x.user_id
+        WHERE x.season = ? AND x.points > 0 AND u.flag = ? AND ${shows("u")} AND ${notOptedOut("x.user_id", "rating")}
+        ORDER BY x.points DESC, x.at`,
+    ).bind(season, me.flag).all<{ id: string }>();
+    const ids = (results ?? []).map((r) => r.id);
+    const at = ids.indexOf(userId);
+    if (at < 0) return null;
+    return { cc: me.flag, place: at + 1, of: ids.length };
+  } catch {
+    return null;
+  }
+}
+
+/* GET /rating/of?h=<handle>&h=<handle> -> { season, ratings: { [handle]: points } }
+   This is what the race lobby, race results and duel results read to
+   show a rating beside each codename (P2). Show my rating off hides it
+   there as everywhere: anyone off, unrated or unknown is simply absent. */
+export async function ratingsOf(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const session = await authenticate(request, env, ctx);
+  if (!session) await limitClient(env, request);
+  const url = new URL(request.url);
+  const asked = [...new Set(url.searchParams.getAll("h").flatMap((h) => h.split(",")).map((h) => h.trim()).filter(Boolean))];
+  if (asked.length > 12) throw new HttpError(400, "too_many", "Ask for at most 12 codenames.");
+  const handles = asked.filter((h) => HANDLE_RE.test(h));
+  const season = seasonOf(Date.now()) as string;
+  const ratings: Record<string, number> = {};
+  if (handles.length) {
+    await ensureDefaults(env);
+    const { results } = await env.DB.prepare(
+      `SELECT u.handle, x.points FROM ratings x JOIN users u ON u.id = x.user_id
+        WHERE x.season = ? AND x.points > 0 AND u.handle IN (${handles.map(() => "?").join(", ")}) AND ${notOptedOut("x.user_id", "rating")}`,
+    ).bind(season, ...handles).all<{ handle: string; points: number }>();
+    for (const r of results ?? []) ratings[r.handle] = r.points;
+  }
+  return json({ season, ratings }, request, env, { headers: boardHeaders(!!session) });
 }
 
 /* DELETE /lb/me removes the rating with the runs it was worked from. */

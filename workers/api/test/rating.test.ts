@@ -6,7 +6,7 @@ import {
   priorOf, ratingOf, runPoints, seasonOf, textKey,
 } from "../../../src/assets/js/engine/rating.js";
 import { closeRatingSeason, fillSeasonFromBoards, recomputeSeason, recordRated, weeklyRecompute } from "../src/lb/rating.js";
-import { anonHeaders, call, claimFor, clearAll, honestSubmission, pack, signIn, ticketFor, typeRun } from "./social-helpers.js";
+import { anonHeaders, call, claimFor, clearAll, honestSubmission, pack, putEntry, signIn, ticketFor, typeRun } from "./social-helpers.js";
 
 beforeEach(clearAll);
 
@@ -364,5 +364,111 @@ describe("difficulty learned from results (release 580)", () => {
   it("offers last season once there is one", async () => {
     const r = await (await call("GET", "/rating", anonHeaders())).json<any>();
     expect(r.previous).toBe(seasonOf(Date.now()) === "2026-Q4" ? null : expect.any(String));
+  });
+});
+
+/* The profile's rating card and the codename ratings (release P2). */
+describe("publicRating and GET /rating/of (P2)", () => {
+  const season = () => seasonOf(Date.now()) as string;
+  const runRow = (userId: string, key: string, kind: string, board: string, wpm: number, acc: number, points: number, at = "2026-12-05T10:00:00.000Z") =>
+    env.DB.prepare(
+      `INSERT INTO rating_runs (season, user_id, text_key, kind, board, layout, wpm, acc, chars, prior, d, points, at)
+       VALUES (?, ?, ?, ?, ?, 'qwerty', ?, ?, 300, 1, 1, ?, ?)`,
+    ).bind(season(), userId, key, kind, board, wpm, acc, points, at).run();
+  const profile = async (handle: string) => (await (await call("GET", `/u/${handle}`, anonHeaders())).json<any>());
+  const makePublic = (h: Record<string, string>) =>
+    call("PUT", "/me/public", h, { profileId: "11111111-2222-4333-8444-555555555555", summary: {} });
+  const setFlag = (id: string, flag: string) => env.DB.prepare(`UPDATE users SET flag = ? WHERE id = ?`).bind(flag, id).run();
+
+  it("adds kinds, the mean accuracy of counted runs and the best run", async () => {
+    const { u, h } = await signIn();
+    await makePublic(h);
+    await runRow(u.id, "a", "quotes", "quote-short", 80.04, 98, 70.26);
+    await runRow(u.id, "b", "tests", "weekly", 60, 96, 50, "2026-12-06T10:00:00.000Z");
+    await runRow(u.id, "c", "tests", "daily", 50, 0, 40);
+    await putRating(u.id, season(), 150, 3);
+    const r = (await profile(u.handle)).rating;
+    expect(r.kinds.map((k: any) => [k.id, k.runs])).toEqual([["quotes", 1], ["tests", 2]]);
+    expect(r.acc).toBe(97);
+    expect(r.best).toEqual({ points: 70.3, kind: "quotes", board: "quote-short", wpm: 80, day: "2026-12-05" });
+    expect(r.flag).toBeUndefined();
+  });
+
+  it("leaves acc out with no accuracy, and gives the proof only when the board kept that run", async () => {
+    const { u, h } = await signIn();
+    await makePublic(h);
+    await runRow(u.id, "a", "quotes", "quote-short", 80, 0, 70);
+    await putRating(u.id, season(), 70, 1);
+    let r = (await profile(u.handle)).rating;
+    expect(r.acc).toBeUndefined();
+    expect(r.best.proof).toBeUndefined();
+    await putEntry(u.id, "quote-short", "all", 80, "2026-12-05T10:00:00.000Z", null);
+    expect((await profile(u.handle)).rating.best.proof).toBeUndefined();
+    await env.DB.prepare(`DELETE FROM lb_entries WHERE user_id = ?`).bind(u.id).run();
+    await putEntry(u.id, "quote-short", "all", 80, "2026-12-05T10:00:00.000Z", `u/${u.id}/lb/quote-short/n1.bin`);
+    r = (await profile(u.handle)).rating;
+    expect(r.best.proof).toEqual({ board: "quote-short", period: "all" });
+  });
+
+  it("places a person among those flying the same flag, leaving out anyone who hid their rating", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn(), d = await signIn(), e = await signIn();
+    for (const x of [a, b, c, d, e]) await putRating(x.u.id, season(), 0, 1);
+    await env.DB.prepare(`DELETE FROM ratings`).run();
+    await putRating(a.u.id, season(), 300, 5);
+    await putRating(b.u.id, season(), 500, 5);
+    await putRating(c.u.id, season(), 400, 5);
+    await putRating(d.u.id, season(), 900, 5);
+    await putRating(e.u.id, season(), 100, 5);
+    for (const x of [a, b, c, d, e]) await runRow(x.u.id, "k", "quotes", "quote-short", 60, 95, 60);
+    for (const x of [a, b, c]) await setFlag(x.u.id, "fr");
+    await setFlag(d.u.id, "de");
+    await setFlag(e.u.id, "fr");
+    await call("PUT", "/rating/public", e.h, { on: false });
+    for (const x of [a, e]) await makePublic(x.h);
+    expect((await profile(a.u.handle)).rating.flag).toEqual({ cc: "fr", place: 3, of: 3 });
+    await call("PUT", "/rating/public", e.h, { on: true });
+    expect((await profile(a.u.handle)).rating.flag).toEqual({ cc: "fr", place: 3, of: 4 });
+    await makePublic(d.h);
+    expect((await profile(d.u.handle)).rating.flag).toEqual({ cc: "de", place: 1, of: 1 });
+    await setFlag(d.u.id, "");
+    expect((await profile(d.u.handle)).rating.flag).toBeUndefined();
+  });
+
+  it("counts a flag only while a person holds it once they have a purse", async () => {
+    const a = await signIn(), b = await signIn();
+    await putRating(a.u.id, season(), 300, 1);
+    await putRating(b.u.id, season(), 200, 1);
+    await runRow(a.u.id, "k", "quotes", "quote-short", 60, 95, 60);
+    await makePublic(a.h);
+    await setFlag(a.u.id, "fr");
+    await setFlag(b.u.id, "fr");
+    await env.DB.prepare(`INSERT INTO trade_purses (user_id, coins, imported_at, imported_coins, imported_items, updated_at) VALUES (?, 0, 'x', 0, 0, 'x')`).bind(b.u.id).run();
+    expect((await profile(a.u.handle)).rating.flag).toEqual({ cc: "fr", place: 1, of: 1 });
+    await env.DB.prepare(`INSERT INTO trade_holdings (user_id, item, serial, got_at, how) VALUES (?, 'flag-cc-fr', NULL, 'x', 'buy')`).bind(b.u.id).run();
+    expect((await profile(a.u.handle)).rating.flag).toEqual({ cc: "fr", place: 1, of: 2 });
+  });
+
+  it("answers GET /rating/of for rated, public people only", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn(), d = await signIn();
+    await putRating(a.u.id, season(), 321, 3);
+    await putRating(b.u.id, season(), 200, 3);
+    await putRating(d.u.id, season(), 0, 0);
+    await call("PUT", "/rating/public", b.h, { on: false });
+    const res = await call("GET", `/rating/of?h=${a.u.handle}&h=${b.u.handle}&h=${c.u.handle}&h=${d.u.handle}&h=!!`, anonHeaders());
+    expect(res.status).toBe(200);
+    expect(await res.json<any>()).toEqual({ season: season(), ratings: { [a.u.handle]: 321 } });
+    const comma = await (await call("GET", `/rating/of?h=${a.u.handle},${c.u.handle}`, anonHeaders())).json<any>();
+    expect(comma.ratings).toEqual({ [a.u.handle]: 321 });
+    const none = await (await call("GET", "/rating/of", anonHeaders())).json<any>();
+    expect(none.ratings).toEqual({});
+  });
+
+  it("refuses more than 12 codenames", async () => {
+    const many = Array.from({ length: 13 }, (_, i) => `h=codename-${i}`).join("&");
+    const res = await call("GET", `/rating/of?${many}`, anonHeaders());
+    expect(res.status).toBe(400);
+    expect((await res.json<any>()).message).toContain("at most 12");
+    const twelve = Array.from({ length: 12 }, (_, i) => `h=codename-${i}`).join("&");
+    expect((await call("GET", `/rating/of?${twelve}`, anonHeaders())).status).toBe(200);
   });
 });

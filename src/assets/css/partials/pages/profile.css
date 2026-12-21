@@ -690,3 +690,27 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
 .race-recent__pics{display:flex;flex:0 0 auto;align-items:center}
 .race-recent__pics .disc--small{margin-right:-6px;box-shadow:0 0 0 2px var(--bg-0)}
 .race-recent__pics .disc--small:last-child{margin-right:var(--space-2)}
+
+/* Standing (P2 of plans/rating-and-competition.md): the Performance
+   card's tiles, what makes the rating, the rank and the service rows.
+   A tile is as plain as an .ap-tile: the page's own paper tint, the
+   theme's tokens, no glow and no shadow. As many equal columns as fit
+   (one at 390 px, five on a wide profile column). Every word wraps; a
+   value may wrap too. */
+.u-standing__part{display:flex;flex-direction:column;gap:6px;min-width:0}
+.u-standing__part[hidden],.u-perf__tile[hidden],.u-perf__line[hidden],.u-standing__rows[hidden],.u-standing__rows > .glist__row[hidden],.u-standing .glist__footnote[hidden]{display:none}
+.u-standing__sub{margin:var(--space-2) 0 0;padding:0 var(--space-4);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.4;letter-spacing:0;color:var(--fg-2)}
+.u-perf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:var(--space-3);margin:0;font-family:var(--font-sans)}
+.u-perf__tile{display:flex;flex-direction:column;gap:2px;min-width:0;padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
+.u-perf__tile dt{display:flex;align-items:flex-start;gap:var(--space-2);font-size:var(--fs-200);line-height:1.3;color:var(--fg-2);overflow-wrap:break-word}
+.u-perf__tile dt .icon,.u-perf__tile dt svg{flex:none;width:16px;height:16px;margin-top:2px}
+.u-perf__tile dd{margin:0;min-width:0}
+.u-perf__value{margin-top:var(--space-1);font-size:var(--fs-600);font-weight:var(--fw-bold);line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:break-word}
+.u-perf__line{font-size:var(--fs-200);line-height:1.35;color:var(--fg-2);overflow-wrap:break-word}
+.u-perf__link{display:inline;width:auto;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none;font:inherit;color:var(--fg-0);text-align:left;text-decoration:underline;text-underline-offset:2px;cursor:pointer;overflow-wrap:break-word}
+.u-perf__link:disabled{cursor:default;text-decoration:none}
+.u-perf__note{display:block;margin-top:2px}
+.u-standing__rows > .glist__row::before{display:none}
+.u-standing__rows > .glist__row:not([hidden]) ~ .glist__row:not([hidden])::before{display:block}
+.u-standing .glist__label{overflow-wrap:break-word}
+.u-standing .glist__value{overflow-wrap:break-word;text-align:right}

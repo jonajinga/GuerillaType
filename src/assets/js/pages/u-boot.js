@@ -55,6 +55,7 @@ import { wireOpens } from "../util/opens.js";
 import { icon } from "../util/icons.js";
 import { pointsText } from "../engine/service.js";
 import { countHtml } from "../util/count.js";
+import { ordinal } from "../social/place-list.js";
 
 const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
 const $ = (id) => document.getElementById(id);
@@ -186,8 +187,7 @@ function paint(data) {
   paintKeyboard(s, sh).catch(() => { $("u-keyboard-h").closest("section").hidden = true; });
   paintBuild(s, sh, data).catch(() => { $("u-build").hidden = true; });
   paintQuarters(s, data, sh).catch(() => { for (const id of ["u-trophies", "u-shelf"]) $(id).hidden = true; $("u-quarters-h").closest("section").hidden = true; });
-  paintRating(data.rating);
-  paintService(data.service, sh);
+  paintStanding(data, s, sh);
   paintHonors(data.honors, data.honorsTotal).catch(() => { $("u-honors-part").hidden = true; });
   if (sh.ranks) paintRanks(data.ranks).catch(() => { $("u-ranks").closest("section").hidden = true; });
   if (sh.ranks) paintPlacesOver(data.placesOver).catch(() => { $("u-ranks-time").closest("section").hidden = true; });
@@ -387,30 +387,162 @@ function setQuartersView(fig, v) {
   $("u-quarters-art").setAttribute("aria-hidden", v === "inside" ? "false" : "true");
 }
 
-/* Service points (release 323; engine/service.js): this week's and all
-   time's, as the account service counted them, with Show my service
-   points on. A service from before sends none, and the part stays
-   hidden. */
-function paintService(v, sh) {
-  const sec = $("u-service-h").closest("section");
+/* Standing (the board "Profile", plans/rating-and-competition.md, P2):
+   one section for the numbers a competitor looks for, in the order a
+   reader looks: the Performance card, what makes the rating, the rank
+   and the service points, and a footnote that says only what is shown.
+   Every part is hidden when it has nothing, and the whole section with
+   them.
+
+   The card and its breakdown are present only while the owner has Show
+   my rating on and a rated run this season; the account service counts
+   them (release 37, rebuilt in release 578). Measured speed and the
+   personal best are the browser's own record, so they follow Show my
+   records and the summary. Service points (release 323; engine/
+   service.js) show with Show my service points on, and a service from
+   before sends none. */
+function paintStanding(data, s, sh) {
+  const r = data.rating && typeof data.rating === "object" ? data.rating : null;
+  const pts = r ? num(r.points, 1, 1e7) : null;
+  const shown = { rank: false, rating: pts != null, speed: false, service: false };
+
+  /* The Performance card. */
+  const tile = (id, value, line) => {
+    const t = $(id);
+    t.hidden = value == null;
+    if (value == null) return null;
+    t.querySelector(".u-perf__value").textContent = value;
+    const l = t.querySelector(".u-perf__line");
+    if (line !== undefined) { l.hidden = !line; l.textContent = line || ""; }
+    return t;
+  };
+  $("u-perf").hidden = pts == null;
+  if (pts != null) {
+    const runs = num(r.runs, 0, 1e6);
+    const rt = tile("u-perf-rating", Math.round(pts).toLocaleString("en-US"), "");
+    const best = r.best && typeof r.best === "object" ? r.best : null;
+    const bp = best ? num(best.points, 0, 1e7) : null;
+    if (rt && bp != null && typeof best.board === "string") paintBestRun(rt.querySelector(".u-perf__line"), best, bp, data.handle);
+
+    /* Measured speed: the skill's speed, as the browser recorded it. */
+    const wpm = s.skill && typeof s.skill === "object" ? num(s.skill.wpm, 0.01, 400) : null;
+    shown.speed = wpm != null;
+    const sp = tile("u-perf-speed", wpm == null ? null : `${speedValue(wpm, UNIT)} ${UNIT}`, "");
+    if (sp && sh.records && s.bests && typeof s.bests === "object") {
+      let top = null;
+      for (const [key, b] of Object.entries(s.bests)) {
+        if (!/^(time|words):\d{1,4}$/.test(key) || !b || num(b.wpm, 0.01, 400) == null) continue;
+        if (!top || b.wpm > top.wpm) top = { key, wpm: b.wpm };
+      }
+      if (top) {
+        const l = sp.querySelector(".u-perf__line");
+        l.hidden = false;
+        l.textContent = `Personal best: ${speedValue(top.wpm, UNIT)} ${UNIT}, ${testName(top.key)}`;
+      }
+    }
+
+    const acc = num(r.acc, 0, 100);
+    tile("u-perf-acc", acc == null ? null : fmtAcc(acc), runs == null ? "" : `Over the ${runs.toLocaleString("en-US")} ${runs === 1 ? "run" : "runs"} counted`);
+
+    const text = typeof r.placeText === "string" ? r.placeText.trim().slice(0, 40) : "";
+    const place = num(r.place, 1, 1e7), of = num(r.of, 1, 1e7);
+    const pct = /%/.test(text) && place != null && of != null;
+    tile("u-perf-place", text ? text.charAt(0).toUpperCase() + text.slice(1) : null, pct ? `${ordinal(place)} of ${of.toLocaleString("en-US")} this season` : "This season");
+
+    const f = r.flag && typeof r.flag === "object" ? r.flag : null;
+    const fp = f ? num(f.place, 1, 1e7) : null, fo = f ? num(f.of, 1, 1e7) : null;
+    tile("u-perf-flag", fp != null && fo != null ? `${ordinal(fp)} of ${fo.toLocaleString("en-US")}` : null);
+  }
+
+  /* What makes the rating: one row for each kind, in the order given. */
+  const kinds = pts != null && Array.isArray(r.kinds) ? r.kinds.filter((k) => k && typeof k.name === "string" && k.name && num(k.points, 0, 1e7) != null).slice(0, 12) : [];
+  const dl = $("u-kinds");
+  dl.textContent = "";
+  for (const k of kinds) {
+    const row = document.createElement("div");
+    row.className = "glist__row";
+    const dt = document.createElement("dt");
+    dt.className = "glist__label";
+    dt.append(k.name.slice(0, 60));
+    const n = num(k.runs, 0, 1e6);
+    if (n != null) {
+      const sub = document.createElement("span");
+      sub.className = "glist__sub";
+      sub.textContent = `${n.toLocaleString("en-US")} ${n === 1 ? "run" : "runs"} counted`;
+      dt.append(sub);
+    }
+    const dd = document.createElement("dd");
+    dd.className = "glist__value";
+    dd.textContent = Math.round(k.points).toLocaleString("en-US");
+    row.append(dt, dd);
+    dl.append(row);
+  }
+  $("u-kinds-part").hidden = !kinds.length;
+
+  /* The rank, and the service points. */
+  const rank = rankByNo(data.rankNo);
+  shown.rank = !!rank;
+  $("u-rank-row").hidden = !rank;
+  if (rank) $("u-rank-name").textContent = rank.name;
+  const v = data.service;
   const week = v && typeof v === "object" ? num(v.week, 0, 1e9) : null, all = v && typeof v === "object" ? num(v.all, 0, 1e10) : null;
-  if (!sh.service || week == null || all == null) { sec.hidden = true; return; }
-  $("u-service-week").textContent = pointsText(week);
-  $("u-service-all").textContent = pointsText(all);
-  sec.hidden = false;
+  shown.service = !!sh.service && week != null && all != null;
+  $("u-service-week-row").hidden = $("u-service-all-row").hidden = !shown.service;
+  if (shown.service) {
+    $("u-service-week").textContent = pointsText(week);
+    $("u-service-all").textContent = pointsText(all);
+  }
+  $("u-standing-rows").hidden = !shown.rank && !shown.service;
+
+  /* The footnote says one short sentence for each part that shows. */
+  const note = [];
+  if (shown.rank) note.push("A rank is earned once and kept for good.");
+  if (shown.rating) note.push("The rating counts the season’s best 250 rated runs, each weighed by how hard its text was.");
+  if (shown.speed) note.push("Measured speed and the personal best are as recorded in the owner’s browser; the rating, accuracy, and places are counted by the server from replayed runs.");
+  if (shown.service) note.push("Service points count effort, not speed.");
+  $("u-standing-note").textContent = note.join(" ");
+  $("u-standing-note").hidden = !note.length;
+
+  $("u-standing-h").closest("section").hidden = !(shown.rank || shown.rating || shown.service);
 }
 
-/* The season's rating and place (release 37, rebuilt in release 578):
-   present only when the owner turned on Show my rating. The account
-   service counts both; "2,180, top 8%", or "2,180, 12th of 19" while
-   fewer than 30 people have a rating. */
-function paintRating(r) {
-  const sec = $("u-rating-part");
-  const pts = r && typeof r === "object" ? num(r.points, 1, 1e7) : null;
-  sec.hidden = pts == null;
-  if (sec.hidden) return;
-  const place = typeof r.placeText === "string" ? r.placeText.slice(0, 40) : "";
-  $("u-rating-points").textContent = `${Math.round(pts).toLocaleString("en-US")}${place ? `, ${place}` : ""}`;
+/* "Best run: 82.1 points, long quote, December 14", under the rating.
+   With the run's proof the words after "Best run: " are a button that
+   opens its replay as Watch does (openReplay). The board's name comes
+   from lb/boards.js, loaded when the page has the run to name. */
+function paintBestRun(line, best, points, handle) {
+  line.hidden = true;
+  import("../lb/boards.js").then(({ boardName }) => {
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(String(best.day)) ? new Date(`${best.day}T12:00:00Z`) : null;
+    const sameYear = day && day.getUTCFullYear() === new Date().getFullYear();
+    const when = day && !Number.isNaN(day.getTime()) ? day.toLocaleDateString("en-US", { month: "long", day: "numeric", ...(sameYear ? {} : { year: "numeric" }), timeZone: "UTC" }) : "";
+    const words = `${(Math.round(points * 10) / 10).toLocaleString("en-US")} points, ${boardName(best.board)}${when ? `, ${when}` : ""}`;
+    const p = best.proof && typeof best.proof === "object" && typeof best.proof.board === "string" && typeof best.proof.period === "string" ? best.proof : null;
+    line.textContent = "Best run: ";
+    if (p) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "u-perf__link";
+      b.textContent = words;
+      b.setAttribute("aria-label", `Watch the replay of the best run: ${words}`);
+      b.addEventListener("click", async () => {
+        b.disabled = true;
+        try { await openReplay(p, handle); } catch {
+          b.disabled = false;
+          let note = line.querySelector(".u-perf__note");
+          if (!note) {
+            note = document.createElement("span");
+            note.className = "u-perf__note";
+            note.setAttribute("role", "status");
+            line.append(note);
+          }
+          note.textContent = "The replay could not be opened. Try again in a moment.";
+        }
+      });
+      line.append(b);
+    } else line.append(words);
+    line.hidden = false;
+  }).catch(() => {});
 }
 
 /* Season honors (release 270): present only while the owner has Show
@@ -686,6 +818,16 @@ function paintBests(bests, verified, handle) {
    kept as the proof. Watch plays them on /r/, built exactly as the
    leaderboards page builds it (lb/boards.js watchUrl); the code loads
    only when somebody presses it. */
+async function openReplay(proof, handle) {
+  const [{ getProof }, { watchUrl }] = await Promise.all([import("../net/lb-api.js"), import("../lb/boards.js")]);
+  const data = await getProof(proof.board, handle, proof.period);
+  /* The run's page says whose it is, so it can offer Follow: the
+     handle rides in the link (pages/share-boot.js reads `by`). */
+  const url = await watchUrl(data, location.origin);
+  const at = url.indexOf("#");
+  const by = "&by=" + encodeURIComponent(handle);
+  location.assign(at < 0 ? url + by : url.slice(0, at) + by + url.slice(at));
+}
 function watchButton(proof, handle) {
   const b = document.createElement("button");
   b.type = "button";
@@ -699,14 +841,7 @@ function watchButton(proof, handle) {
     b.disabled = true;
     word.textContent = "Opening…";
     try {
-      const [{ getProof }, { watchUrl }] = await Promise.all([import("../net/lb-api.js"), import("../lb/boards.js")]);
-      const data = await getProof(proof.board, handle, proof.period);
-      /* The run's page says whose it is, so it can offer Follow: the
-         handle rides in the link (pages/share-boot.js reads `by`). */
-      const url = await watchUrl(data, location.origin);
-      const at = url.indexOf("#");
-      const by = "&by=" + encodeURIComponent(handle);
-      location.assign(at < 0 ? url + by : url.slice(0, at) + by + url.slice(at));
+      await openReplay(proof, handle);
     } catch {
       b.disabled = false;
       word.textContent = "Watch";

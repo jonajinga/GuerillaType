@@ -473,7 +473,7 @@ try {
      chosen picture (release 151, util/default-picture.js). */
   chk(JSON.stringify(Object.keys(putBody.summary || {}).sort()) === '["achievements","activity","bests","pic","quarters","show","skill","streakDays"]', "the summary has exactly the listed keys (with which parts show, release 23, the default picture, release 151, and your room, Q2b), and none of the old XP", Object.keys(putBody.summary || {}).join(","));
   chk(/^m:head:original:[a-z]+$/.test((putBody.summary || {}).pic || ""), "the picture is the default one: the gorilla's head in a bandana from the profile's id", (putBody.summary || {}).pic);
-  chk(JSON.stringify(putBody.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard"}', "the level, its XP, its layout and its kind of input", JSON.stringify(putBody.summary.skill));
+  chk(JSON.stringify(putBody.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard","wpm":61.2}', "the level, its XP, its layout, its kind of input and its measured speed", JSON.stringify(putBody.summary.skill));
   chk(!JSON.stringify(putBody).includes(SECRET_NAME) && !/quote:/.test(JSON.stringify(putBody)), "never the profile's name, and no quote best");
   chk(JSON.stringify(putBody.summary) === JSON.stringify(expected), "and it is the summary engine/public-summary.js builds from this profile", JSON.stringify(putBody.summary).slice(0, 200));
   chk(apiCalls.filter((c) => c.path === "/me/public" && c.method === "PUT").length === 1, "exactly one PUT", apiCalls.map((c) => c.method + " " + c.path).join(", "));
@@ -520,7 +520,7 @@ try {
   const pub = await pubRes.json();
   chk(pubRes.status === 200 && pub.handle === handle, "GET /u/<handle> answers", pubRes.status);
   chk(/max-age=60/.test(pubRes.headers.get("cache-control") || ""), "cached for a minute", pubRes.headers.get("cache-control"));
-  chk(JSON.stringify(pub.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard"}' && pub.summary.streakDays === 3 && pub.summary.achievements === 3, "the level with its layout, XP, streak and achievements are the profile's", JSON.stringify(pub.summary));
+  chk(JSON.stringify(pub.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard","wpm":61.2}' && pub.summary.streakDays === 3 && pub.summary.achievements === 3, "the level with its layout, XP, measured speed, streak and achievements are the profile's", JSON.stringify(pub.summary));
   chk(!("xp" in pub.summary) && !("level" in pub.summary), "and the old XP and level are not there");
   /* A browser still on the old site publishes the old XP and level: the
      server keeps neither, so an old count never reaches the page. */
@@ -866,7 +866,7 @@ try {
     trophiesShown: !document.getElementById("u-trophies").hidden,
     shelfShown: !document.getElementById("u-shelf").hidden,
   }));
-  chk(JSON.stringify(seen.parts) === '{"quarters":true,"keyboard":false,"records":true,"service":true,"curve":false,"ranks":false,"activity":false,"achievements":true,"favorites":true,"library":false}', "a visitor sees exactly the parts chosen", JSON.stringify(seen.parts));
+  chk(JSON.stringify(seen.parts) === '{"quarters":true,"keyboard":false,"records":true,"standing":true,"curve":false,"ranks":false,"activity":false,"achievements":true,"favorites":true,"library":false}', "a visitor sees exactly the parts chosen", JSON.stringify(seen.parts));
   /* Service points (release 323): this week's and all time's, as the
      account service counted them, shown only with Show my service
      points on and a figure from the service. */
@@ -882,7 +882,7 @@ try {
       await pg.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: 200, headers: { "content-type": "text/html; charset=utf-8" }, body: withService(service, on) }));
       await pg.goto(`${B}/u/${handle}`, { waitUntil: "load" });
       await pg.waitForSelector("#u-card:not([hidden])", { timeout: 15000 }).catch(() => {});
-      const out = await pg.evaluate(() => ({ shown: !document.getElementById("u-service-h").closest("section").hidden, week: document.getElementById("u-service-week").textContent, all: document.getElementById("u-service-all").textContent, wide: document.documentElement.scrollWidth > innerWidth }));
+      const out = await pg.evaluate(() => ({ shown: !document.getElementById("u-service-week").closest(".glist__row").hidden && !document.getElementById("u-service-all").closest(".glist__row").hidden, week: document.getElementById("u-service-week").textContent, all: document.getElementById("u-service-all").textContent, wide: document.documentElement.scrollWidth > innerWidth }));
       await pg.close();
       return out;
     };
@@ -890,6 +890,61 @@ try {
     chk(onSvc.shown && onSvc.week === "1,840 service points" && onSvc.all === "52,300 service points" && !onSvc.wide, "a visitor sees this week's and all time's service points with Show my service points on", JSON.stringify(onSvc));
     chk(!(await look({ week: 1840, all: 52300 }, false)).shown, "and none with it off, whatever the service sent");
     chk(!(await look(null, true)).shown, "and none from a service that sends none");
+  }
+  /* Standing, the Performance card (P2, plans/rating-and-competition.md):
+     the season's rating and what the account service counted with it,
+     beside the measured speed the browser published, only while the
+     service sends a rating. Each tile and each line is hidden when it has
+     nothing, and the whole card with them. */
+  {
+    const rating = { season: "2026-12", points: 2180, runs: 40, place: 4, of: 52, placeText: "top 8%", acc: 97.8,
+      kinds: [{ id: "quotes", name: "Quotes", runs: 25, points: 1400 }, { id: "words", name: "Word lists", runs: 1, points: 780 }],
+      best: { points: 82.14, kind: "quotes", board: "time-60", wpm: 81.3, day: "2026-12-14" }, flag: { cc: "xx", place: 3, of: 11 } };
+    const withRating = (rt, wpm) => fn2.html.replace(/(<script type="application\/json" id="gt-u-data">)([\s\S]*?)(<\/script>)/, (m, a, b, c) => {
+      const d = JSON.parse(b);
+      if (rt) d.rating = rt; else delete d.rating;
+      d.summary = { ...d.summary, skill: { level: 13, xp: 7400, layout: "qwerty", input: "keyboard", ...(wpm ? { wpm } : {}) }, bests: { "time:60": { wpm: 81.3, acc: 97 } } };
+      return a + JSON.stringify(d).replace(/</g, "\\u003c") + c;
+    });
+    const look = async (rt, wpm, width) => {
+      const pg = await v2.newPage();
+      await pg.setViewportSize({ width: width || 1280, height: 900 });
+      await pg.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: 200, headers: { "content-type": "text/html; charset=utf-8" }, body: withRating(rt, wpm) }));
+      await pg.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+      await pg.waitForSelector("#u-card:not([hidden])", { timeout: 15000 }).catch(() => {});
+      await pg.waitForTimeout(300);
+      const out = await pg.evaluate(() => {
+        const tile = (id) => { const t = document.getElementById(id); return t.hidden ? null : { dt: t.querySelector("dt").textContent.trim(), icon: !!t.querySelector("dt svg"), value: t.querySelector(".u-perf__value").textContent, line: [...t.querySelectorAll(".u-perf__line")].filter((l) => !l.hidden).map((l) => l.textContent).join("") }; };
+        return {
+          card: !document.getElementById("u-perf").hidden,
+          h3: document.getElementById("u-perf-h").textContent,
+          tiles: Object.fromEntries(["rating", "speed", "acc", "place", "flag"].map((k) => [k, tile("u-perf-" + k)])),
+          kinds: [...document.querySelectorAll("#u-kinds .glist__row")].map((r) => r.textContent.replace(/\s+/g, " ").trim()),
+          note: document.getElementById("u-standing-note").textContent,
+          watch: !!document.querySelector("#u-perf-rating .u-perf__link"),
+          columns: new Set([...document.querySelectorAll(".u-perf__tile:not([hidden])")].map((t) => Math.round(t.getBoundingClientRect().left))).size,
+          wide: document.documentElement.scrollWidth > innerWidth,
+        };
+      });
+      await pg.close();
+      return out;
+    };
+    const on = await look(rating, 62.4);
+    chk(on.card && on.h3 === "Performance, this season", "a visitor sees the Performance card, under its heading, while the service sends a rating", JSON.stringify(on.h3));
+    chk(on.tiles.rating && on.tiles.rating.value === "2,180" && on.tiles.rating.icon && /^Best run: 82.1 points, .+, December 14$/.test(on.tiles.rating.line), "the Rating tile: the points with a comma, and the best run beneath it", JSON.stringify(on.tiles.rating));
+    chk(on.tiles.speed && /^62\.4\d? wpm$/.test(on.tiles.speed.value) && on.tiles.speed.icon && /^Personal best: 81\.3\d? wpm, 60 seconds$/.test(on.tiles.speed.line), "the Measured speed tile, with the personal best from the records", JSON.stringify(on.tiles.speed));
+    chk(on.tiles.acc && on.tiles.acc.value === "97.8%" && on.tiles.acc.line === "Over the 40 runs counted", "the Accuracy tile, over the runs counted", JSON.stringify(on.tiles.acc));
+    chk(on.tiles.place && on.tiles.place.value === "Top 8%" && on.tiles.place.line === "4th of 52 this season", "the Place tile: a percent, with the place beneath it", JSON.stringify(on.tiles.place));
+    chk(on.tiles.flag && on.tiles.flag.value === "3rd of 11" && on.tiles.flag.line === "Among people flying this flag" && !/country/i.test(JSON.stringify(on.tiles)), "the Place by flag tile counts flags, and never says country", JSON.stringify(on.tiles.flag));
+    chk(on.kinds.length === 2 && on.kinds[0] === "Quotes 25 runs counted 1,400" && on.kinds[1] === "Word lists 1 run counted 780", "What makes the rating: a row for each kind, in order", JSON.stringify(on.kinds));
+    chk(/The rating counts the season’s best 250 rated runs/.test(on.note) && /Measured speed and the personal best are as recorded/.test(on.note), "the footnote says a sentence for each part shown", on.note);
+    chk(!on.wide && on.columns >= 2, "the tiles sit side by side on a wide page, with no sideways scroll", JSON.stringify({ columns: on.columns, wide: on.wide }));
+    const narrow = await look(rating, 62.4, 390);
+    chk(!narrow.wide && narrow.columns === 1, "and in one column at 390 px", JSON.stringify({ columns: narrow.columns, wide: narrow.wide }));
+    const bare = await look({ season: "2026-12", points: 900, runs: 1, place: 2, of: 5, placeText: "2nd of 5", kinds: [] }, 0);
+    chk(bare.tiles.rating && bare.tiles.rating.line === "" && !bare.tiles.speed && !bare.tiles.acc && !bare.tiles.flag && bare.tiles.place.value === "2nd of 5" && bare.tiles.place.line === "This season" && bare.kinds.length === 0, "with no best run, speed, accuracy or flag, those say nothing, and a place of 2nd of 5 says This season", JSON.stringify(bare.tiles));
+    const none = await look(null, 62.4);
+    chk(!none.card, "and with no rating sent, no card", JSON.stringify(none.card));
   }
   /* Your quarters (plans/quarters.md, Q2b): the profile has run, so its
      tent is up; the first trophy of the shelf is the pin, and the

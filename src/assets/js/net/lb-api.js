@@ -144,6 +144,13 @@ export const getMyRating = (season) =>
 export const getRatingBoard = (season) =>
   apiFetch(`/rating${season ? `?season=${enc(season)}` : ""}`, { quiet: true });
 
+/* GET /rating/of?h=a&h=b (at most 12 codenames) -> { season, ratings: { [handle]: points } }.
+   Only the people who are shown: a person with Show my rating off, or
+   with no rated run this season, is not in `ratings`. Read by
+   social/ratings-of.js for the line under a codename in races and duels. */
+export const getRatingsOf = (handles) =>
+  apiFetch(`/rating/of?${(handles || []).map((h) => `h=${enc(h)}`).join("&")}`, { quiet: true });
+
 /* PUT /rating/public { on } -> { public }. The switch on Your public page. */
 export const setRatingPublic = (on) =>
   apiFetch("/rating/public", { method: "PUT", body: JSON.stringify({ on: !!on }) });

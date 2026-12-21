@@ -201,17 +201,37 @@
         <p class="glist__footnote" id="u-bests-empty" hidden>No timed or word-count bests published yet.</p>
       </section>
 
-      {#- Service (release 323; engine/service.js): this week's service
-          points and all time's, as the account service counted them,
-          with Show my service points on. Painted by pages/u-boot.js
-          and hidden without them. -#}
-      <section class="glist__group" aria-labelledby="u-service-h" data-u-part="service" hidden>
-        <h2 class="glist__title" id="u-service-h"><span class="u-mark" aria-hidden="true">{{ depotArt.logbook(20) | safe }}</span>Service</h2>
-        <dl class="glist__rows u-fav">
-          <div class="glist__row"><dt class="glist__label">This week</dt><dd class="glist__value" id="u-service-week">0</dd></div>
-          <div class="glist__row"><dt class="glist__label">All time</dt><dd class="glist__value" id="u-service-all">0</dd></div>
+      {#- Standing (the board "Profile", plans/rating-and-competition.md,
+          P2): the Performance card (the season's rating, measured speed,
+          accuracy and place, while the owner has Show my rating on),
+          what makes the rating, then the rank and the service points
+          (release 323; engine/service.js, with Show my service points
+          on). One section where Service stood. Painted by pages/u-boot.js,
+          each part hidden when it has nothing, and the whole section
+          with them. Its part name is its own: the loop that hides a part
+          the owner turned off leaves it to paintStanding. -#}
+      <section class="glist__group u-standing" aria-labelledby="u-standing-h" data-u-part="standing" hidden>
+        <h2 class="glist__title" id="u-standing-h">Standing</h2>
+        <div class="u-standing__part" id="u-perf" hidden>
+          <h3 class="u-standing__sub" id="u-perf-h">Performance, this season</h3>
+          <dl class="u-perf" aria-labelledby="u-perf-h">
+            <div class="u-perf__tile" id="u-perf-rating"><dt>{% inlineSvg "trophy" %}<span>Rating</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line" hidden></dd></div>
+            <div class="u-perf__tile" id="u-perf-speed" hidden><dt>{% inlineSvg "gauge" %}<span>Measured speed</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line" hidden></dd></div>
+            <div class="u-perf__tile" id="u-perf-acc" hidden><dt>{% inlineSvg "target" %}<span>Accuracy</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line"></dd></div>
+            <div class="u-perf__tile" id="u-perf-place" hidden><dt>{% inlineSvg "list-ordered" %}<span>Place</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line"></dd></div>
+            <div class="u-perf__tile" id="u-perf-flag" hidden><dt>{% inlineSvg "flag" %}<span>Place by flag</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line">Among people flying this flag</dd></div>
+          </dl>
+        </div>
+        <div class="u-standing__part" id="u-kinds-part" hidden>
+          <h3 class="u-standing__sub" id="u-kinds-h">What makes the rating</h3>
+          <dl class="glist__rows u-fav" id="u-kinds" aria-labelledby="u-kinds-h"></dl>
+        </div>
+        <dl class="glist__rows u-fav u-standing__rows" id="u-standing-rows">
+          <div class="glist__row" id="u-rank-row" hidden><dt class="glist__label">Rank</dt><dd class="glist__value" id="u-rank-name"></dd></div>
+          <div class="glist__row" id="u-service-week-row" hidden><dt class="glist__label">Service this week</dt><dd class="glist__value" id="u-service-week">0</dd></div>
+          <div class="glist__row" id="u-service-all-row" hidden><dt class="glist__label">Service all time</dt><dd class="glist__value" id="u-service-all">0</dd></div>
         </dl>
-        <p class="glist__footnote">Service points count effort, not speed.</p>
+        <p class="glist__footnote" id="u-standing-note"></p>
       </section>
 
       {#- Release 36, each hidden until its owner turns it on: the
@@ -241,17 +261,6 @@
         <dl class="glist__rows u-fav" id="u-ranks-time"></dl>
         <p class="glist__footnote">The best place on any board each week, or each month once the record is older than six weeks.</p>
         </section>
-
-      {#- Release 37 (Q10), rebuilt in release 578: the season's rating
-          and place, only while its owner has Show my rating on, as it
-          starts, and has a rated run this season. The account service adds it to the profile
-          then, and not otherwise. -#}
-      <section class="glist__group" aria-labelledby="u-rating-h" id="u-rating-part" hidden>
-        <h2 class="glist__title" id="u-rating-h">Rating</h2>
-        <dl class="glist__rows u-fav">
-          <div class="glist__row"><dt class="glist__label">This season</dt><dd class="glist__value" id="u-rating-points"></dd></div>
-        </dl>
-      </section>
 
       {#- Season honors (release 270; plans/coins.md, C2): a place in the
           top three of a ranked board at a season's close, recorded by
