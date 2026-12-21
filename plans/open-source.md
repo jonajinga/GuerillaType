@@ -30,10 +30,9 @@ The owner answered the questions at the end of this plan on December 21, 2026, t
 5. **Response times.** Seven days for a first answer, fourteen for a small fix, three for a security report.
 6. **Drafted answers.** An answer a session drafted says so.
 7. **Recognition.** A badge on the contributor's account, with its generated handle.
+8. **The judging.** Keep the judging logic public, and move the exact numbers that set off suspicion out of the repository into the account service's private settings (answered later the same day). The service reads each from a `JUDGE_` setting, with today's value as the default when it is unset (`workers/api/src/judge.ts`).
 9. **Discussions.** Not yet.
 10. **The announcement.** Only after the owner's list and releases OS1 to OS7.
-
-Question 8 (whether the numbers that set off suspicion in the judging of ranked runs move from code to the service's settings) was not among the answers passed on, and stays open.
 
 ## The ten findings that matter most
 
@@ -577,7 +576,7 @@ OS1, OS2, OS3 and OS4 touch different files and can be built side by side. The g
 
 ### Questions for the owner
 
-Answered on December 21, 2026, all as recommended, except question 8, which is still open. See "The owner's decisions of December 21, 2026" near the top.
+Answered on December 21, 2026, all as recommended. See "The owner's decisions of December 21, 2026" near the top.
 
 Each has a recommendation and its reason.
 
