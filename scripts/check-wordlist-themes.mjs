@@ -13,7 +13,7 @@
       same hash.
    C. Provenance: every themed list is registered with the Wikidata
       source (CC0 1.0, a plain array, no ShareAlike), in the Themes group,
-      with its language's tag, in its language's group (English or Other
+      with its language's tag and direction, in its language's group (English or Other
       languages) and marked as a theme for the Kind filter; nothing else in the registry claims a
       Wikidata source.
    D. The automatic checks the owner set as the bar for shipping (the
@@ -35,12 +35,15 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(ROOT);
-const { build, itemsHash, loadSnapshot, floorOf } = await import("./wordlists/build-themes.mjs");
+const { build, itemsHash, loadSnapshot, floorOf, entries } = await import("./wordlists/build-themes.mjs");
 const { THEMES, SYMBOLS } = await import("./wordlists/themes.mjs");
 const { ALL_LISTS } = await import("../lib/wordlist-registry.js");
 const { isBlocked } = await import("../src/assets/js/engine/wordfilter.js");
 const { BLOCKED_BY_LANG } = await import("../src/assets/js/engine/wordfilter-langs.js");
 const { LANGS } = await import("../lib/og/labels.js");
+const LANGUAGES = (await import("../src/_data/languages.js")).default;
+const SCRIPT_OF = Object.fromEntries([["en", "Latn"], ...LANGUAGES.map((l) => [l.code, l.script])]);
+
 
 let pass = 0, fail = 0;
 const chk = (ok, label, detail = "") => {
@@ -82,6 +85,7 @@ const byId = new Map(ALL_LISTS.map((l) => [l.id, l]));
     /* A list in the English group is tagged English by the registry, the
        symbols included. */
     if ((c.lang || "en") !== (l.lang || "")) bad.push(`${c.id}: lang ${l.lang}`);
+    if (["Arab", "Hebr"].includes(SCRIPT_OF[c.lang]) !== (l.dir === "rtl")) bad.push(`${c.id}: direction ${l.dir || "ltr"}`);
     if (!Array.isArray(JSON.parse(read(`src/data/words/${c.id}.json`)))) bad.push(`${c.id} is not a plain array`);
     if (!LANGS[c.id]) bad.push(`${c.id} has no link-preview label`);
     else if (LANGS[c.id].length > 22) bad.push(`${c.id}'s preview label is over 22 characters`);
@@ -96,7 +100,7 @@ const byId = new Map(ALL_LISTS.map((l) => [l.id, l]));
 
 console.log("\n## D. The checks a list must pass to ship");
 const HOLD = JSON.parse(read("scripts/wordlists/hold.json"));
-const SCRIPT_RE = { en: /^[\p{Script=Latin} '+#-]+$/u, es: /^[\p{Script=Latin} '+#-]+$/u, de: /^[\p{Script=Latin} '+#-]+$/u };
+const SCRIPT_RE = { Latn: /^[\p{Script=Latin} '+#-]+$/u, Cyrl: /^[\p{Script=Cyrillic} '-]+$/u, Grek: /^[\p{Script=Greek} '-]+$/u, Arab: /^[\p{Script=Arabic}\u200c '+#-]+$/u, Hebr: /^[\p{Script=Hebrew} '-]+$/u };
 for (const c of catalog) {
   const words = JSON.parse(read(`src/data/words/${c.id}.json`));
   const t = THEMES.find((x) => x.slug === c.theme);
@@ -104,7 +108,8 @@ for (const c of catalog) {
   if (words.some((w) => w !== w.normalize("NFC"))) bad.push("not NFC");
   if (c.id !== SYMBOLS.id) {
     const marks = (t && t.marks) || "";
-    const odd = words.filter((w) => /\p{N}/u.test(w) || [...w].some((ch) => !/[\p{L}\p{M} '-]/u.test(ch) && !marks.includes(ch)) || !SCRIPT_RE[c.lang].test(w));
+    const odd = words.filter((w) => /\p{N}/u.test(w) || [...w].some((ch) => !/[\p{L}\p{M} '-]/u.test(ch) && !marks.includes(ch)) || !SCRIPT_RE[SCRIPT_OF[c.lang]].test(w)
+      || (SCRIPT_OF[c.lang] === "Arab" && /[\u064b-\u065f\u0670\u0640]/.test(w)));
     if (odd.length) bad.push(`a digit, a mark or another script: ${few(odd, 3)}`);
   } else if (words.some((w) => !/^[A-Z][a-z]{0,2}$/.test(w))) bad.push("a symbol that is not a capital and up to two small letters");
   const keys = words.map((w) => w.toLocaleLowerCase(c.lang || "en"));
@@ -113,8 +118,10 @@ for (const c of catalog) {
   if (blocked.length) bad.push(`the word filter: ${few(blocked, 3)}`);
   if (t) {
     const snap = loadSnapshot(t.slug);
-    const held = (HOLD[t.slug] || []).filter((h) => !h.lang || h.lang === c.lang)
-      .map((h) => { const it = snap.items.find((i) => i.id === h.id); return it && (it.labels[c.lang] || it.labels.mul); }).filter((l) => l && words.includes(l));
+    /* By item, not by name: French "alto" is the viola, which stays,
+       though the voice of that name is held. */
+    const heldIds = new Set((HOLD[t.slug] || []).filter((h) => !h.lang || h.lang === c.lang).map((h) => h.id));
+    const held = entries(t, snap, c.lang).kept.filter((k) => heldIds.has(k.id)).map((k) => k.word);
     if (held.length) bad.push(`held entries: ${few(held, 3)}`);
     const floor = floorOf(t, c.lang);
     if (words.length < floor) bad.push(`${words.length} entries, under the floor of ${floor}`);

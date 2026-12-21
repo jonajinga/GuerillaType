@@ -18,6 +18,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release WORDLISTS-P2: Themed word lists in French and Arabic (2026-12-21)
+
+- Phase 2's first release (plans/word-lists.md): the eleven Wikidata themes in French (all eleven ship) and Arabic (nine ship; dog breeds, 97 names, and cat breeds, 83, are under the floor of 100). 52 themed lists in all. No new snapshot: the phase 1 snapshots already hold the labels of every language in languages.js.
+- Arabic is the first themed list in a right-to-left script. build-themes.mjs takes out the vowel marks (U+064B to U+065F, the dagger alef U+0670) and the tatweel (U+0640) before the checks; the registry gives the lists their script and dir "rtl" from languages.js. check-wordlist-themes checks each list's direction and that no Arabic entry keeps a mark.
+- check-wordlist-themes now checks the hold list by Wikidata item, not by name: French "alto" is the viola, which stays, though the voice of that name is held. French and Arabic facts are pinned (oxygène, أكسجين, Orion, الجبار, C++, سي++ and others).
+- Arabic programming languages are the Arabic transliterations Wikidata gives (بايثون); a name with only a Latin label is left out, which is why the list holds 184 of the 341 English names.
+
 ## Release 602: Themed word lists (2026-12-22)
 
 - Phase 1 of plans/word-lists.md (the owner's decisions of December 21, 2026): a pipeline for themed word lists from Wikidata, and its first 32 lists. Eleven themes (chemical elements, constellations, planets and moons, dog breeds, cat breeds, birds of prey, musical instruments, programming languages, gods of Greece and Rome, languages of the world, sports) in English, Spanish and German, and Element symbols. Spanish and German cat breeds (91 and 98 names) are under the floor of 100 and are not shipped. The plan's bones, dinosaurs and trees were tried and left for later: Wikidata's classes for them returned egg fossils, fish and single named trees.

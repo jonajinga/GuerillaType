@@ -59,6 +59,10 @@ export const labelOf = (it, wd) => it.labels[wd] || it.labels.mul;
 export function clean(label, lang, item, theme) {
   if (!label) return { why: "no label" };
   let s = label.normalize("NFC").replace(/[\u2019\u02bc]/g, "'").replace(/\s+/g, " ").trim();
+  /* Arabic script: no vowel marks (harakat, the dagger alef) and no
+     tatweel, the stretching stroke; the forms of alef and hamza are
+     spelling and stay (plans/word-lists.md, section 5.6). */
+  if (SCRIPT_OF[lang] === "Arab") s = s.replace(/[\u064b-\u065f\u0670\u0640]/g, "").replace(/\s+/g, " ").trim();
   if (theme.strip && theme.strip[lang]) s = s.replace(new RegExp(theme.strip[lang], "iu"), "");
   const marks = theme.marks || "";
   const bare = [...s].filter((ch) => !marks.includes(ch)).join("");
