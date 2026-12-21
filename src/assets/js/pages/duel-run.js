@@ -125,7 +125,7 @@ const DUEL = {
   details: (d) => handicapDetails(d) + seriesDetails(d),
   /* Open duels, part two: Rematch once the duel is over, and the next
      round of a best of three while it goes on. */
-  after: (d, box, loadApi) => { duelNext(d, box, loadApi); duelReplay(d, box, loadApi); },
+  after: (d, box, loadApi) => { duelNext(d, box, loadApi); duelReplay(d, box, loadApi); duelReportRun(d, box); },
   /* Report (release 419): a friend's duel made from the other's run
      has a text the other chose, and can be reported, by the one who is
      not its maker. */
@@ -221,6 +221,33 @@ function duelNext(d, box, loadApi) {
 function duelReplay(d, box, loadApi) {
   if (!d || !box || !d.id || !d.mine || !d.theirs) return;
   import("../social/duel-replay.js").then((m) => m.offerDuelReplay(box, async () => (await loadApi()).getDuelReplay(d.id), { id: "tt-duel-replay" })).catch(() => {});
+}
+
+/* Report their run (P3 of the rating plan): once both have typed a
+   friends' duel, the other person's run can be reported, by the one who
+   typed against it, with the three reasons the leaderboards use
+   (social/report-run.js). Never for your own run, which is not on this
+   card, nor for a handle the service hid. */
+function duelReportRun(d, box) {
+  const them = d && d.with;
+  if (!d || !box || !d.id || !d.mine || !d.theirs || !HANDLE_RE.test(String(them || ""))) return;
+  if (box.querySelector("#tt-duel-report-run")) return;
+  const p = document.createElement("p");
+  p.className = "ranked-result__note";
+  const b = document.createElement("button");
+  b.type = "button";
+  b.id = "tt-duel-report-run";
+  b.className = "btn";
+  b.textContent = "Report their run";
+  b.setAttribute("aria-label", `Report ${them}'s run`);
+  const say = document.createElement("span");
+  say.setAttribute("role", "status");
+  b.addEventListener("click", async () => {
+    const m = await import("../social/report-run.js");
+    m.openReportRun({ kind: "duel", id: d.id, handle: them, say: (t) => { say.textContent = t; }, opener: b });
+  });
+  p.append(b, " ", say);
+  box.append(p);
 }
 
 /* Add friend on a duel's result (release 83): the one you dueled, with

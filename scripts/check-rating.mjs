@@ -150,6 +150,11 @@ console.log("\n## C. The words");
   const words = [guide, njk, read("src/assets/js/pages/rating-boot.js"), read("src/u.njk"), read("src/assets/js/pages/u-boot.js"), priv.match(/\*\*The rating\.\*\*[^\n]*/)?.[0] || ""];
   chk(words.every((w) => !/\btiers?\b/i.test(w.replace(/\{#[\s\S]*?#\}/g, "").replace(/\/\*[\s\S]*?\*\//g, ""))), "no word of a tier is left on the rating's pages");
   const boot = read("src/assets/js/pages/rating-boot.js");
+  chk(/id="rating-best-h"/.test(njk) && /verifiedMark\(\)/.test(boot) && /said\.textContent = ", verified"/.test(boot) && (boot.match(/verifiedMark\(\)/g) || []).length === 1,
+    "Your best runs says Verified once, at the head of the list, and each row's spoken label ends \", verified\" (P3)");
+  const lbBoot = read("src/assets/js/pages/leaderboards-boot.js");
+  chk(/isRatedBoard\(String\(b\)\.split\("~"\)\[0\]\)/.test(lbBoot) && /span\("visually-hidden", ", verified"\)/.test(lbBoot) && (lbBoot.match(/verifiedMark\(\)/g) || []).length === 1,
+    "a rated board's page says Verified once beside the heading, and each row's spoken label ends \", verified\" (P3)");
   chk(/whole\(d\.points\)/.test(boot) && /sentence\(d\.placeText\)/.test(boot) && /paintKinds\(d\.kinds\)/.test(boot), "the page draws the service's rating, place and kinds");
   chk(/permalink: on \? "\/rating\/" : false/.test(read("src/rating.11tydata.js")), "the page is built only with accounts");
 }
@@ -183,7 +188,8 @@ if (B && built && API) {
     { rank: 1, handle: "BraveFinch", points: 2180, runs: 120 }, { rank: 3, handle: "QuietOtter", points: 1746, runs: 50 },
   ] };
   const ME = { season: "2026-Q4", current: true, points: 1746, runs: 50, full: 250, place: 3, of: 19, placeText: "3rd of 19", public: true,
-    kinds: [{ id: "quotes", name: "Quotes and passages", runs: 44, points: 1600 }, { id: "tests", name: "Tests", runs: 6, points: 146 }], best: [] };
+    kinds: [{ id: "quotes", name: "Quotes and passages", runs: 44, points: 1600 }, { id: "tests", name: "Tests", runs: 6, points: 146 }],
+    best: [{ board: "time-60", kind: "tests", points: 96.4, wpm: 81, at: "2026-12-01T10:00:00Z" }, { board: "words-50~dvorak", kind: "tests", points: 90.1, wpm: 76, at: "2026-12-02T10:00:00Z" }] };
 
   const asked = [];
   async function open({ signedIn = false, board = BOARD } = {}) {
@@ -226,6 +232,8 @@ if (B && built && API) {
     chk(mine[0] === "Runs that count = 50 of 250" && mine[1] === "Quotes and passages = 44 runs" && mine[2] === "Tests = 6 runs" && /^Show my rating = On/.test(mine[3] || ""),
       "your runs that count, a row for each kind, and Show my rating", JSON.stringify(mine));
     chk(!(await vis(p, "#rating-private")), "with the switch on, no line about it being off");
+    const best = await p.evaluate(() => ({ marks: document.querySelectorAll("#rating-best .ranked-result__verified").length, rows: [...document.querySelectorAll("#rating-best-list .glist__label")].map((l) => l.textContent) }));
+    chk(best.marks === 1 && best.rows.length === 2 && best.rows.every((t) => t.endsWith(", verified")), "Your best runs: Verified once at the head, \", verified\" spoken on each row", JSON.stringify(best));
     await ctx.close();
   }
   {

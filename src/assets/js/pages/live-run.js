@@ -1891,6 +1891,18 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
         if (f) { f.id = `${P}-add-friend-${r.n}`; actions.push(f); }
       } catch { /* the sheet keeps its other rows */ }
     }
+    /* Report (P3 of the rating plan): their run, by this room's code, for
+       a signed-in viewer; never their own row, a guest or a recording. */
+    if (canFriend) {
+      const rep = btn(`${P}-report-${r.n}`, "Report", "btn");
+      rep.setAttribute("aria-label", `Report ${s.handle}'s run`);
+      rep.addEventListener("click", async () => {
+        const { openReportRun } = await import("../social/report-run.js");
+        document.getElementById(`${P}-racer`)?.close();
+        openReportRun({ kind: "race", id: S.code, handle: s.handle, say: say2, opener });
+      });
+      actions.push(rep);
+    }
     const { openRacerSheet } = await import("../social/racer-sheet.js");
     openRacerSheet({
       id: `${P}-racer`, handle: s.handle, rankNo: s.rank || undefined, pic: s.pic, actions, opener,

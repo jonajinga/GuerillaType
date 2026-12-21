@@ -129,6 +129,12 @@ export const removeMyEntries = () => apiFetch("/lb/me", { method: "DELETE" });
 export const reportEntry = ({ board, period, handle, reason }) =>
   apiFetch("/lb/report", { method: "POST", body: JSON.stringify({ board, period, handle, reason }) });
 
+/* POST /lb/report for a run off the boards -> { ok }: kind "race" (id is
+   the race's id or its room's code) or "duel" (id is the duel's id), with
+   the codename of the person whose run it is. */
+export const reportRun = ({ kind, id, handle, reason }) =>
+  apiFetch("/lb/report", { method: "POST", body: JSON.stringify({ kind, id, handle, reason }) });
+
 /* POST /blocks/:handle -> { ok }. Hides their entries for you and ends
    any follow between you, both ways. */
 export const blockHandle = (handle) => apiFetch(`/blocks/${enc(handle)}`, { method: "POST" });

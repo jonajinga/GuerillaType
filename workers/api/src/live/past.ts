@@ -96,7 +96,7 @@ export async function racePast(request: Request, env: Env, ctx: ExecutionContext
 
   const runs = (await env.DB.prepare(
     `SELECT user_id, handle, wpm, acc, ms FROM live_race_runs
-      WHERE race_id = ? AND place IS NOT NULL AND user_id IS NOT NULL AND user_id != ? AND log IS NOT NULL AND log != '' ORDER BY place`,
+      WHERE race_id = ? AND place IS NOT NULL AND removed_at IS NULL AND user_id IS NOT NULL AND user_id != ? AND log IS NOT NULL AND log != '' ORDER BY place`,
   ).bind(pick.id, user.id).all<RunRow>()).results ?? [];
   const recs: Rec[] = [];
   let hidden = 0;
@@ -143,7 +143,7 @@ export async function recentRaces(request: Request, env: Env, ctx: ExecutionCont
     `SELECT l.id, l.code, l.round, l.board, l.ended_at, l.maker_id FROM live_races l
       WHERE l.ended_at IS NOT NULL AND l.open_watch != 0 AND l.started_at >= ?1
         AND NOT EXISTS (SELECT 1 FROM race_past p WHERE p.code = l.code)
-        AND (SELECT COUNT(*) FROM live_race_runs r WHERE r.race_id = l.id AND r.place IS NOT NULL) >= 2
+        AND (SELECT COUNT(*) FROM live_race_runs r WHERE r.race_id = l.id AND r.place IS NOT NULL AND r.removed_at IS NULL) >= 2
         AND (l.maker_id IS NULL OR NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?2 AND b.blocked_id = l.maker_id) OR (b.user_id = l.maker_id AND b.blocked_id = ?2)))
       ORDER BY l.ended_at DESC LIMIT ${RECENT}`,
   ).bind(since, user.id).all<RecentRow>().catch(() => ({ results: [] as RecentRow[] }))).results ?? [];
@@ -153,7 +153,7 @@ export async function recentRaces(request: Request, env: Env, ctx: ExecutionCont
   for (const row of rows) {
     const runs = (await env.DB.prepare(
       `SELECT r.handle, r.wpm, r.user_id, ${notOptedOut("r.user_id", "live_names")} AS named FROM live_race_runs r
-        WHERE r.race_id = ? AND r.place IS NOT NULL ORDER BY r.place`,
+        WHERE r.race_id = ? AND r.place IS NOT NULL AND r.removed_at IS NULL ORDER BY r.place`,
     ).bind(row.id).all<{ handle: string; wpm: number; user_id: string | null; named: number }>()).results ?? [];
     const list = runs.map((r) => ({ handle: r.handle, wpm: r.wpm, named: !!r.user_id && !!r.named || r.user_id === user.id }));
     for (const r of list) if (r.named) names.add(r.handle);
@@ -180,7 +180,7 @@ export async function tellPastRaces(env: Env, now = Date.now()): Promise<number>
     const rows = (await env.DB.prepare(
       `SELECT p.code, p.user_id, p.ghosts, u.handle AS runner, (SELECT o.code FROM live_races o WHERE o.id = p.race_id) AS of,
           (SELECT r.wpm FROM live_races l JOIN live_race_runs r ON r.race_id = l.id
-            WHERE l.code = p.code AND r.user_id = p.user_id AND r.place IS NOT NULL ORDER BY l.round DESC LIMIT 1) AS wpm
+            WHERE l.code = p.code AND r.user_id = p.user_id AND r.place IS NOT NULL AND r.removed_at IS NULL ORDER BY l.round DESC LIMIT 1) AS wpm
         FROM race_past p JOIN users u ON u.id = p.user_id WHERE p.told = 0 AND p.made_at < ? LIMIT 500`,
     ).bind(new Date(now - 10 * 60_000).toISOString()).all<PastRow>()).results ?? [];
     /* owner -> the day of their race, the people who raced it, and those who beat them. */

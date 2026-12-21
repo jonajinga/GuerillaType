@@ -124,7 +124,10 @@ export const deskReviewProof = (id) => call("GET", `/desk/review/${encodeURIComp
 export const deskReviewDecide = (id, clear) => call("POST", `/desk/review/${encodeURIComponent(id)}`, { clear });
 /* Reported runs (P3 of the rating plan, workers/api/src/lb/reported.ts). */
 export const deskReports = () => call("GET", "/desk/reports");
-export const deskReportsDecide = (run, action) => call("POST", "/desk/reports", { board: run.board, period: run.period, handle: run.handle, action });
+export const deskReportsDecide = (run, action) => call("POST", "/desk/reports",
+  run.kind === "race" || run.kind === "duel"
+    ? { kind: run.kind, id: run.id, handle: run.handle, action }
+    : { board: run.board, period: run.period, handle: run.handle, action });
 /* The desk's Insights (release 109): counts, and the newest handles. */
 export const deskInsights = (days = 30) => call("GET", `/desk/insights?days=${encodeURIComponent(days)}`);
 /* The desk's partner keyboards (release 307, WQ8): the owner adds, edits

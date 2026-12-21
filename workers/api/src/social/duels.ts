@@ -73,6 +73,7 @@ interface DuelRow {
   handicap: number; a_avg: number | null; a_avg_replayed: number | null;
   b_avg: number | null; b_avg_replayed: number | null; b_ok: number | null;
   words: string | null;
+  removed_at?: string | null;
 }
 
 /* The text of a duel made from a run just typed (D5, migration 0090), or
@@ -288,7 +289,8 @@ async function mine(env: Env, userId: string, id: string): Promise<DuelRow> {
 function view(d: DuelRow, me: string, other: string | null, pic: string | null = null) {
   const a = d.a_id === me;
   const mineAt = a ? d.a_at : d.b_at, theirsAt = a ? d.b_at : d.a_at;
-  const both = !!(mineAt && theirsAt);
+  /* A duel the owner removed after a report shows only your own run. */
+  const both = !!(mineAt && theirsAt) && !d.removed_at;
   return {
     id: d.id, board: d.board, seed: d.seed, endsAt: d.ends_at,
     /* A duel made from a run just typed (D5): the numbers its text is
@@ -403,7 +405,7 @@ export async function replay(request: Request, env: Env, ctx: ExecutionContext, 
   await limitUser(env, user.id);
   const none = () => new HttpError(404, "no_replay", "There is no replay of this duel.");
   const d = await mine(env, user.id, id);
-  if (!d.a_at || !d.b_at || d.a_wpm == null || d.b_wpm == null) throw none();
+  if (!d.a_at || !d.b_at || d.a_wpm == null || d.b_wpm == null || d.removed_at) throw none();
   const other = await otherHandle(env, d, user.id);
   if (!other) throw none();
   await ensureRecord(env);
