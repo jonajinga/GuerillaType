@@ -997,7 +997,12 @@ export default function (eleventyConfig) {
       .sort((a, b) => (a.start < b.start ? -1 : 1))
       .map((a) => ({ id: a.id, start: a.start, end: a.end, text: a.text, ...(a.href ? { href: a.href, label: a.label } : {}) }));
   });
-  eleventyConfig.on("eleventy.after", async ({ results = [] } = {}) => {
+  /* Eleventy starts every eleventy.after listener at once, so the later
+     steps that read what this one writes (the agents' search index reads
+     search-titles.json) wait for it by name: siteDataWritten, below. On a
+     fresh build the index used to read no titles file and lost its title
+     shards (245 where there are 375). */
+  const writeSiteData = async ({ results = [] } = {}) => {
     /* The information sheets (scripts/lib/guide-sheets.mjs; release
        41a): every page written with an information button that leads
        into the guide gets the sheet it opens, made from the opening
@@ -1120,7 +1125,9 @@ export default function (eleventyConfig) {
       const { writeSearchTitles } = await import("./scripts/lib/search-titles.mjs");
       writeSearchTitles(path.resolve("_site"));
     } catch (e) { console.warn("[11ty:search-titles] the titles file was not written:", e && e.message); }
-  });
+  };
+  let siteDataWritten = null;
+  eleventyConfig.on("eleventy.after", (ev) => (siteDataWritten = writeSiteData(ev)));
 
   // CSS concatenation + minification
   eleventyConfig.addTemplateFormats("css");
@@ -1190,6 +1197,9 @@ export default function (eleventyConfig) {
       const { writeFile } = await import("node:fs/promises");
       await writeFile("_site/.build-version", BUILD_VERSION);
     } catch {}
+    /* The sheets, Settings' index, the command line's index and the search
+       titles first: the guide's index and the agents' search read them. */
+    if (siteDataWritten) await siteDataWritten.catch(() => {});
     /* The production build's manifest of the data host's folder
        (lib/data-origin.js): every file with its size and hash, and the
        version the pages ask for. scripts/r2-sync.mjs uploads the folder
