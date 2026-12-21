@@ -223,7 +223,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
   if (r.ended_at) throw new HttpError(410, "ended", "This relay has ended.");
   const cur = (await partsRows(env, r.id)).find((p) => !p.at);
   if (!cur || cur.user_id !== user.id) throw new HttpError(409, "not_turn", "It is not your turn.");
-  const { ms } = checkedRun(r.board, r.seed, body.log, gone, partTexts(r)[cur.idx]);
+  const { ms } = checkedRun(r.board, r.seed, body.log, gone, partTexts(r)[cur.idx], env);
   const at = nowIso();
   const done = await env.DB.prepare(`UPDATE relay_parts SET ms = ?, at = ? WHERE relay_id = ? AND idx = ? AND user_id = ? AND at IS NULL`)
     .bind(ms, at, r.id, cur.idx, user.id).run();

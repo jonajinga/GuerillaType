@@ -25,13 +25,18 @@
      release 31), net speed at most FLAG_WPM (engine/limits.js): speed counts only the
      characters typed right, as everywhere on the site;
    - the timing looks like a person: the median gap between keys is not
-     under 30 ms, there is no stretch of more than ten gaps under 15 ms,
-     and over 50 keys or more the gaps are not all within a few ms of
-     each other (a script replaying keys at a fixed rate), nor all
-     inside a band too narrow for a hand (bot_shape, at timingFlags);
-   - a time board's run leaves standing at least half of the characters
+     too short, there is no long stretch of very short gaps, and over a
+     run of enough keys the gaps are not all within a few ms of each
+     other (a script replaying keys at a fixed rate), nor all inside a
+     band too narrow for a hand (bot_shape, at timingFlags);
+   - a time board's run leaves standing a fair share of the characters
      it typed right: a run that types a word, erases it and types it
      again for a minute never moves through the text (`cursor`).
+
+   The numbers behind the suspicion checks (VERIFY_LIMITS below, and
+   FLAG_WPM) are the defaults. The account service may set its own
+   (workers/api/src/judge.ts, the JUDGE_* settings) and passes them as
+   `limits`; the browser uses these.
 
    What it does NOT check, because it cannot know: the ticket, the time
    since the ticket, the account's age, and the numbers the browser
@@ -56,7 +61,7 @@ export const VERIFY_LIMITS = Object.freeze({
   evenMinKeys: 50,
   /* The shape of the gaps (release 246), over at least `evenMinKeys`
      keys: the 10th percentile of the gaps over the 90th. See
-     timingFlags for the reasoning behind 0.65. */
+     timingFlags for the reasoning. */
   shapeRatio: 0.65,
   /* A time board's run: the text standing at the end (the cursor) must
      be at least this share of the characters typed right. */
@@ -102,8 +107,8 @@ function wellFormed(entry) {
 /* The timing checks, on the gaps between consecutive log entries (the
    first entry's delta is the time from the start of the run to the
    first key, which is 0, and is not a gap). */
-export function timingFlags(entries) {
-  const L = VERIFY_LIMITS;
+export function timingFlags(entries, limits) {
+  const L = limits ? { ...VERIFY_LIMITS, ...limits } : VERIFY_LIMITS;
   const gaps = [];
   for (let i = 1; i < entries.length; i++) gaps.push(entries[i][1]);
   const flags = [];
@@ -124,13 +129,12 @@ export function timingFlags(entries) {
      Studies of copy typing put the spread of a typist's gaps at about
      a third to a half of their mean, at slow and fast speeds alike,
      and the gaps fit a log-normal curve. For a log-normal curve the
-     10th percentile over the 90th is exp(-2.563 sigma): about 0.36 at
-     a spread of 0.4, and 0.65 only at a spread of 0.17, half or less
-     of what a steady expert shows. A script that adds random jitter to
-     a fixed rate (uniform gaps of 36 to 56 ms, say, which looks like
-     261 wpm) sits near 0.7. The ratio is the same at every speed,
+     10th percentile over the 90th shrinks fast as the spread grows, so
+     a ratio near one is far outside what a steady expert shows. A
+     script that adds random jitter to a fixed rate sits near that
+     ratio too. The ratio is the same at every speed,
      since doubling every gap leaves it as it was, so one threshold
-     serves a slow run and a fast one. Below 50 keys a percentile says
+     serves a slow run and a fast one. With few keys a percentile says
      too little, as for bot_even. */
   if (gaps.length >= L.evenMinKeys) {
     const at = (q) => sorted[Math.min(sorted.length - 1, Math.floor(q * (sorted.length - 1)))];
@@ -198,9 +202,10 @@ export function engineWordWpm(entries, text, deadline = 0) {
 /* The most entries a run of this board can hold: 6,000, or for a long
    board a bound worked out the same way, room for every key of FLAG_WPM
    (five keys a word) and as many corrections again. */
-export function maxEntriesFor(spec, target) {
-  const keys = spec.mode === "time" ? Math.ceil((spec.duration / 60) * FLAG_WPM * 5) : Array.from(String(target || "")).length;
-  return Math.max(VERIFY_LIMITS.maxEntries, keys * 2 + 500);
+export function maxEntriesFor(spec, target, limits) {
+  const L = limits ? { ...VERIFY_LIMITS, ...limits } : VERIFY_LIMITS;
+  const keys = spec.mode === "time" ? Math.ceil((spec.duration / 60) * L.maxWpm * 5) : Array.from(String(target || "")).length;
+  return Math.max(L.maxEntries, keys * 2 + 500);
 }
 
 /* verifyRun({ target, log, board })
@@ -211,13 +216,16 @@ export function maxEntriesFor(spec, target) {
    -> { wpm, raw, acc, consistency, ms, chars, correctChars, cursor,
         lastKeyAt, flags }
    `chars` is keystrokes, as in the engine's result. `flags` is empty for
-   a run that may go on the board. */
-/** @param {{ target?: string, log?: unknown[], board?: string, fix?: boolean }} [opts] */
-export function verifyRun({ target, log, board, fix = false } = {}) {
+   a run that may go on the board.
+     limits  optional: a partial VERIFY_LIMITS that replaces those values
+             (the account service passes the ones it keeps private,
+             workers/api/src/judge.ts); the browser passes none. */
+/** @param {{ target?: string, log?: unknown[], board?: string, fix?: boolean, limits?: Partial<Record<keyof typeof VERIFY_LIMITS, number>> }} [opts] */
+export function verifyRun({ target, log, board, fix = false, limits } = {}) {
   /* fix: a live race or a duel (lb/boards.js RACE_ENGINE), which ends only
      when every letter is right; a run that never got there is short. */
   const prefs = fix ? { ...RANKED_PREFS, fixToFinish: true } : RANKED_PREFS;
-  const L = VERIFY_LIMITS;
+  const L = limits ? { ...VERIFY_LIMITS, ...limits } : VERIFY_LIMITS;
   const flags = [];
   const spec = boardSpec(board);
   const zero = (extra) => ({
@@ -227,7 +235,7 @@ export function verifyRun({ target, log, board, fix = false } = {}) {
   if (!spec) return zero(["board"]);
   const entries = Array.isArray(log) ? log : [];
   if (!entries.length) return zero(["empty"]);
-  if (entries.length > maxEntriesFor(spec, target)) return zero(["too_long"]);
+  if (entries.length > maxEntriesFor(spec, target, limits)) return zero(["too_long"]);
   if (!entries.every(wellFormed)) return zero(["bad_log"]);
   /* A skip (Skip sentence, Skip paragraph) belongs to a long text, never
      to a ranked run: a log that holds one did not come from a ranked
@@ -270,7 +278,7 @@ export function verifyRun({ target, log, board, fix = false } = {}) {
 
   if (a.accuracy < L.minAcc) flags.push("accuracy");
   if (a.wpm > L.maxWpm) flags.push("speed");
-  flags.push(...timingFlags(entries));
+  flags.push(...timingFlags(entries, limits));
   /* A time board's run must move through its text (release 246). */
   if (timed && !(a.cursor > 0 && a.cursor >= L.minTimedShare * a.correctKeys)) flags.push("cursor");
 

@@ -37,10 +37,11 @@ useRankedQuotes(RANKED_QUOTES);
 useRankedPassages(RANKED_PASSAGES as unknown as unknown[]);
 useRankedDialogue(RANKED_DIALOGUE);
 useRankedSongs(RANKED_SONGS as unknown as unknown[]);
-import { verifyRun, VERIFY_LIMITS } from "../../../../src/assets/js/engine/verify.js";
+import { verifyRun } from "../../../../src/assets/js/engine/verify.js";
+import { judgeOf } from "../judge.js";
 import { decodeLog, fromBase64Url, toBase64Url } from "../../../../src/assets/js/share/codec.js";
 import { postingOff } from "./posting.js";
-import { REVIEW_WPM, claimLog, ensureFairness, fingerprint, forgetLogs, limitSubmit, seenBefore } from "./fairness.js";
+import { claimLog, ensureFairness, fingerprint, forgetLogs, limitSubmit, seenBefore } from "./fairness.js";
 import { deleteGameEntries } from "./games.js";
 import { deleteSeqEntries } from "./sequences.js";
 import type { Env } from "../env.js";
@@ -74,9 +75,6 @@ import type { Env } from "../env.js";
 
 /* A 10-minute run's log is far longer than a 15-second one's. */
 const MAX_SUBMIT_BYTES = 256 * 1024;
-const CLAIM_TOLERANCE = 1;        // wpm, raw wpm, accuracy points
-const TIME_SHORT_MS = 250;        // a time run may end this early and count
-const WORDS_MS_TOLERANCE = 1000;  // claimed vs replayed time on a words run
 const BOARD_SIZE = 100;
 const REPORTS_PER_DAY = 10;
 const REPORT_REASONS = ["bot", "impossible", "other"];
@@ -205,7 +203,8 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   }
 
   const target = rankedText(board, t.s);
-  const v = verifyRun({ target, log: entries, board });
+  const judge = judgeOf(env);
+  const v = verifyRun({ target, log: entries, board, limits: judge.verify });
   const computed = {
     wpm: round2(v.wpm), raw: round2(v.raw), acc: round2(v.acc),
     /* verify gives null for fewer than two finished words, which no
@@ -221,16 +220,16 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   // A time run that ended before the bell is short, whatever its speed.
   if (spec.mode === "time") {
     const d = spec.duration * 1000;
-    if (cms! < d - TIME_SHORT_MS) return refuse("short", [], computed);
-    if (cms! > d + VERIFY_LIMITS.overtimeMs) return refuse("mismatch", [], computed);
-  } else if (Math.abs(cms! - v.ms) > WORDS_MS_TOLERANCE) {
+    if (cms! < d - judge.timeShortMs) return refuse("short", [], computed);
+    if (cms! > d + judge.verify.overtimeMs) return refuse("mismatch", [], computed);
+  } else if (Math.abs(cms! - v.ms) > judge.wordsMsTolerance) {
     return refuse("mismatch", [], computed);
   }
   /* Speed counts whole words from release 561; a page loaded before that
      claims every right character on its own. Either claim is accepted,
      and the board always shows this replay's whole-word speed. */
   const wpmOff = Math.min(Math.abs(cw! - v.wpm), Math.abs(cw! - (("charsWpm" in v ? v.charsWpm : undefined) ?? v.wpm)));
-  if (wpmOff > CLAIM_TOLERANCE || Math.abs(cr! - v.raw) > CLAIM_TOLERANCE || Math.abs(ca! - v.acc) > CLAIM_TOLERANCE) {
+  if (wpmOff > judge.claimTolerance || Math.abs(cr! - v.raw) > judge.claimTolerance || Math.abs(ca! - v.acc) > judge.claimTolerance) {
     return refuse("mismatch", [], computed);
   }
   // A run cannot have taken longer than the ticket has existed.
@@ -242,7 +241,7 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
      same step that lets the run count, so two copies sent at once do
      not both count. */
   const print = await fingerprint(entries);
-  if (await seenBefore(env, board, period, print)) return refuse("copied", [], computed);
+  if (await seenBefore(env, board, period, print, judge.nearCorr)) return refuse("copied", [], computed);
   if (!(await claimLog(env, print, board, period, user.id, now))) return refuse("copied", [], computed);
 
   /* The weekly hour (release 63; lb/hour.ts): the run is kept on the
@@ -274,7 +273,7 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   /* A run faster than REVIEW_WPM waits for the owner (lb/fairness.ts):
      its keystroke log is kept as a proof would be, and nothing else is
      written until it is cleared on the desk. */
-  if (computed.wpm > REVIEW_WPM) {
+  if (computed.wpm > judge.reviewWpm) {
     await holdForReview(env, user.id, run, bytes, now);
     return json({ accepted: true, pending: true, computed, board, period, layout }, request, env);
   }

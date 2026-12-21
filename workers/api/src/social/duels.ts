@@ -186,8 +186,8 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
   if (target === user.id) throw new HttpError(400, "self", "That is your own codename.");
   /* Replayed before anything is spent or made: a refused run is a 422. */
   const badRun = () => new HttpError(400, "bad_words", "That run cannot be a duel.");
-  const kept = typed ? { text: text!, run: checkedRun(board, 0, body.log, badRun, text!) }
-    : quoteRun ? { text: null, run: checkedRun(board, 0, body.log, badRun) } : undefined;
+  const kept = typed ? { text: text!, run: checkedRun(board, 0, body.log, badRun, text!, env) }
+    : quoteRun ? { text: null, run: checkedRun(board, 0, body.log, badRun, undefined, env) } : undefined;
   const out = await askDuel(env, user.id, target, { board, handicap, avg: body.avg, best, kept });
   return json(out, request, env);
 }
@@ -450,7 +450,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
   if (d.ends_at <= nowIso()) throw new HttpError(410, "ended", "This duel has ended.");
   if (d.handicap && !a && d.b_ok !== 1) throw new HttpError(409, "accept_first", "Accept the handicap first, in your inbox.");
   /* A duel made from a run just typed (D5) replays against its words. */
-  const checked = checkedRun(d.board, d.seed, body.log, () => new HttpError(404, "not_found", "That duel is gone."), duelText(d) ?? undefined);
+  const checked = checkedRun(d.board, d.seed, body.log, () => new HttpError(404, "not_found", "That duel is gone."), duelText(d) ?? undefined, env);
   await recordRun(env, id, user.id, a ? "a" : "b", d.board, checked, { seed: d.seed, text: duelText(d) });
   /* The log the replay accepted, so the two runs can be played back
      together (release 583, GET /duels/:id/replay). It never costs the run. */

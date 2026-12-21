@@ -103,9 +103,21 @@ const num = (x) => typeof x === "number" && Number.isFinite(x);
               for Word chain, with { ladders } for Word ladder
      texts    Typing Golf's long course: the round's nine holes
      wallMs   how long the ticket has existed
+   limits   optional: { flagWpm, keysPerSec, wallSlackMs, overtimeMs,
+            timing } replacing those values (timing is a partial
+            engine/verify.js VERIFY_LIMITS); the account service passes
+            the ones it keeps private (workers/api/src/judge.ts)
    -> { ok, score, ms, acc, rights, wrongs, flags, reason } */
-/** @param {{ board: string, seed?: number, day?: string, log: any, claimed: any, pools?: any, texts?: string[] | null, wallMs?: number }} args */
-export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}, texts = null, wallMs = Infinity } = {}) {
+/** @param {{ board: string, seed?: number, day?: string, log: any, claimed: any, pools?: any, texts?: string[] | null, wallMs?: number, limits?: { flagWpm?: number, keysPerSec?: number, wallSlackMs?: number, overtimeMs?: number, timing?: object } }} args */
+export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}, texts = null, wallMs = Infinity, limits } = {}) {
+  const flagWpm = limits?.flagWpm ?? FLAG_WPM;
+  const L = {
+    ...GAME_LIMITS,
+    keysPerSec: limits?.keysPerSec ?? (limits?.flagWpm != null ? (flagWpm * 5) / 60 : GAME_LIMITS.keysPerSec),
+    ...(limits?.wallSlackMs != null ? { wallSlackMs: limits.wallSlackMs } : {}),
+    ...(limits?.overtimeMs != null ? { overtimeMs: limits.overtimeMs } : {}),
+    timing: limits?.timing,
+  };
   const spec = gameBoard(board);
   const flags = [];
   const out = (score = 0, rights = 0, wrongs = 0, ms = 0) => {
@@ -123,13 +135,13 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
   const ms = c.ms;
   const lastT = events[events.length - 1][0];
   if (ms < lastT - 2) flags.push("mismatch");
-  if (ms > wallMs + GAME_LIMITS.wallSlackMs) flags.push("too_quick");
-  if (spec.timed && ms > spec.timed + GAME_LIMITS.overtimeMs) flags.push("overtime");
+  if (ms > wallMs + L.wallSlackMs) flags.push("too_quick");
+  if (spec.timed && ms > spec.timed + L.overtimeMs) flags.push("overtime");
 
   /* The keys, and their timing, as a test's replay judges it. */
   const keyed = events.filter((e) => e[1] !== MARK);
   const gaps = keyed.map((e, i) => ["k", i ? e[0] - keyed[i - 1][0] : 0]);
-  flags.push(...timingFlags(gaps));
+  flags.push(...timingFlags(gaps, L.timing));
 
   let score = c.score, rights = 0, wrongs = 0;
   if (spec.check === "replay" && spec.game === "ciphers") {
@@ -178,7 +190,7 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
       if (rights < GAME_LIMITS.raceKeys[0] || rights > GAME_LIMITS.raceKeys[1]) flags.push("bad_log");
       if (Math.abs(c.score - speed) > 1) flags.push("mismatch");
       if (c.won !== true || speed < spec.ghost) flags.push("not_won");
-      if (speed > FLAG_WPM) flags.push("too_fast");
+      if (speed > flagWpm) flags.push("too_fast");
       score = speed;
     } else {
       let most;
@@ -192,7 +204,7 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
     }
   }
   if (rights < GAME_MIN_KEYS) flags.push("short");
-  if (lastT > 0 && rights / (lastT / 1000) > GAME_LIMITS.keysPerSec) flags.push("too_fast");
+  if (lastT > 0 && rights / (lastT / 1000) > L.keysPerSec) flags.push("too_fast");
   return out(score, rights, wrongs, ms);
 }
 

@@ -285,7 +285,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext): Pr
     if (await rowOf(env, user.id, day)) throw new HttpError(409, "typed", "You have typed today's duel.");
     throw gone();
   }
-  const { wpm, acc, correctChars } = checkedRun(BOARD, dailySeed(open.day), body.log, () => new HttpError(404, "no_board", "That text is not one this version of the site has."));
+  const { wpm, acc, correctChars } = checkedRun(BOARD, dailySeed(open.day), body.log, () => new HttpError(404, "no_board", "That text is not one this version of the site has."), undefined, env);
   /* Against the opponent's run as it stands, if it still does. */
   const e = await entryFor(env, open);
   const theirs = e ? (await refresh(env, open, e)).opp_wpm : open.opp_wpm;
