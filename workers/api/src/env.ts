@@ -48,6 +48,42 @@ export interface Env {
      adopter badge. Unset: nobody does. */
   EARLY_ADOPTER_BEFORE?: string;
 
+  /* What sets off suspicion when a run or round is judged (judge.ts). Each
+     is a number as text, set as a Worker secret or variable; unset, empty,
+     not a number or out of range means the default in the code. */
+  /** the speed over which a run or round is refused. */
+  JUDGE_FLAG_WPM?: string;
+  /** the shortest median gap between keys. */
+  JUDGE_MEDIAN_GAP_MS?: string;
+  /** a gap short enough to count toward a burst. */
+  JUDGE_BURST_GAP_MS?: string;
+  /** how many such gaps in a row make a burst. */
+  JUDGE_BURST_RUN?: string;
+  /** the least spread in the gaps. */
+  JUDGE_EVEN_STDEV_MS?: string;
+  /** the keys needed before spread and shape are judged. */
+  JUDGE_EVEN_MIN_KEYS?: string;
+  /** the highest tenth-over-ninetieth percentile ratio of the gaps. */
+  JUDGE_SHAPE_RATIO?: string;
+  /** the share of right characters a timed run must leave standing. */
+  JUDGE_MIN_TIMED_SHARE?: string;
+  /** how long past the bell a key may be logged. */
+  JUDGE_OVERTIME_MS?: string;
+  /** slack between a round's time and its ticket's age. */
+  JUDGE_WALL_SLACK_MS?: string;
+  /** slack between a card's time and the replay's. */
+  JUDGE_SEQ_MS_SLACK?: string;
+  /** slack between claimed numbers and the replay's. */
+  JUDGE_CLAIM_TOLERANCE?: string;
+  /** how early a timed run may end and count. */
+  JUDGE_TIME_SHORT_MS?: string;
+  /** slack between claimed and replayed time on a words run. */
+  JUDGE_WORDS_MS_TOLERANCE?: string;
+  /** the speed over which a run waits for the owner's review. */
+  JUDGE_REVIEW_WPM?: string;
+  /** the correlation over which a run is a copy. */
+  JUDGE_NEAR_CORR?: string;
+
   /* Messages kept on the site (release 46, messages/routes.ts). */
   /* Limiter for sending and reading messages, keyed by client address
      and kept only by the limiter itself. */

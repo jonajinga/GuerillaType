@@ -56,7 +56,7 @@ export async function make(request: Request, env: Env, ctx: ExecutionContext): P
   const out = (b: Record<string, unknown>) => json(b, request, env, { headers: NO_STORE });
   /* Standing duels turned off: nothing is stored, and nothing is replayed. */
   if (await optedOut(env, user.id, "standing_duel")) return out({ off: true });
-  const run = checkedRun(board, 0, raw.log, badWords, text);
+  const run = checkedRun(board, 0, raw.log, badWords, text, env);
   const find = () => env.DB.prepare(`SELECT code, maker_wpm FROM open_duels WHERE maker_id = ? AND board = ? AND standing = 1`).bind(user.id, board).first<Had>();
   for (let i = 0; i < 5; i++) {
     const had = await find();

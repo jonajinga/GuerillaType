@@ -19,10 +19,10 @@ import type { Env } from "../env.js";
    can also be a copy of someone else's with every gap scaled or nudged.
    For those the row keeps the keys alone (`ops`, their fingerprint) and
    the gaps, and a run with the same keys, slip for slip, whose gaps
-   correlate above NEAR_CORR with an accepted run's is refused too. Two
+   correlate above NEAR_CORR (JUDGE_NEAR_CORR) with an accepted run's is refused too. Two
    people never type the same text with the same slips and fixes, key
    for key; two runs of one person rarely do, and when they do their
-   rhythm is not the same to 0.95. Every proof is public at once (the
+   rhythm is not the same. Every proof is public at once (the
    owner, 30 November 2026, removed the holds), so this check is the
    whole defence against a copied run.
 
@@ -33,11 +33,13 @@ import type { Env } from "../env.js";
    Every helper that writes here and is called after a run was accepted
    never throws: a failure must not cost a run its place. */
 
-/* Correlation of the gaps above which a run of the same keys is a copy. */
+/* Correlation of the gaps above which a run of the same keys is a copy.
+   The default; the account service's JUDGE_NEAR_CORR setting replaces it (judge.ts). */
 export const NEAR_CORR = 0.95;
 /* Accepted runs of the same keys compared against, at most. */
 const NEAR_MAX_ROWS = 200;
-/* A run faster than this waits for the owner's review. */
+/* A run faster than this waits for the owner's review. The default; the
+   account service's JUDGE_REVIEW_WPM setting replaces it (judge.ts). */
 export const REVIEW_WPM = 180;
 /* How long a fingerprint is kept: a year, longer than any board's
    period but all time, whose texts never repeat except a quote's. */
@@ -109,7 +111,7 @@ export function correlation(a: number[], b: number[]): number {
 
 /* Is this log, or a copy of it with its gaps changed, one this board
    accepted already? `fixed` asks the near match too. */
-export async function seenBefore(env: Env, board: string, period: string, p: Print): Promise<boolean> {
+export async function seenBefore(env: Env, board: string, period: string, p: Print, nearCorr = NEAR_CORR): Promise<boolean> {
   await ensureFairness(env);
   if (await env.DB.prepare(`SELECT 1 FROM lb_logs WHERE hash = ?`).bind(p.hash).first()) return true;
   if (!fixedText(board)) return false;
@@ -118,7 +120,7 @@ export async function seenBefore(env: Env, board: string, period: string, p: Pri
   ).bind(board, period, p.ops).all<{ gaps: string }>();
   for (const r of results ?? []) {
     const g = r.gaps.split(",").map(Number);
-    if (g.length === p.gaps.length && correlation(g, p.gaps) > NEAR_CORR) return true;
+    if (g.length === p.gaps.length && correlation(g, p.gaps) > nearCorr) return true;
   }
   return false;
 }

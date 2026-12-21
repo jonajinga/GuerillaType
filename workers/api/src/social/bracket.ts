@@ -352,7 +352,7 @@ export async function runMatch(request: Request, env: Env, ctx: ExecutionContext
     avg = await averageFor(env, user.id, body.avg);
     if (!avg) throw new HttpError(409, "no_average", "A handicap bracket needs your average. Type a few tests first.");
   }
-  const { wpm, acc } = checkedRun(m.board, m.seed, body.log, gone);
+  const { wpm, acc } = checkedRun(m.board, m.seed, body.log, gone, undefined, env);
   const col = a ? "a" : "b";
   const done = await env.DB.prepare(
     `UPDATE bracket_matches SET ${col}_wpm = ?, ${col}_acc = ?, ${col}_at = ?, ${col}_avg = ?, ${col}_avg_replayed = ?

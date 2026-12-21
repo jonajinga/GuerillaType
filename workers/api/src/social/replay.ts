@@ -1,4 +1,6 @@
 import { HttpError } from "../http.js";
+import type { Env } from "../env.js";
+import { judgeOf } from "../judge.js";
 import { round2 } from "./common.js";
 import { boardSpec, rankedText } from "../../../../src/assets/js/engine/ranked.js";
 import { verifyRun } from "../../../../src/assets/js/engine/verify.js";
@@ -28,7 +30,7 @@ const REFUSED = new Set(["board", "empty", "too_long", "bad_log", "skip", "pause
    for a board this Worker no longer knows. `target`, when given, is the
    part of that text the run was typed on (a relay's part, release 68,
    social/relay.ts); otherwise it is the whole text. */
-export function checkedRun(board: string, seed: number, log: unknown, gone: () => HttpError, target?: string): { wpm: number; acc: number; ms: number; correctChars: number; entries: [string, number][] } {
+export function checkedRun(board: string, seed: number, log: unknown, gone: () => HttpError, target?: string, env?: Env): { wpm: number; acc: number; ms: number; correctChars: number; entries: [string, number][] } {
   if (typeof log !== "string" || log.length > MAX_LOG_CHARS) throw new HttpError(400, "bad_log", "That run could not be read.");
   let entries: [string, number][];
   try {
@@ -42,7 +44,7 @@ export function checkedRun(board: string, seed: number, log: unknown, gone: () =
   /* Every duel and race ends only when every letter is right (the owner,
      December 16, 2026; lb/boards.js RACE_ENGINE): a run left with a
      mistake in it is short. A leaderboard run is checked elsewhere. */
-  const v = verifyRun({ target: target ?? rankedText(board, seed), log: entries, board, fix: true });
+  const v = verifyRun({ target: target ?? rankedText(board, seed), log: entries, board, fix: true, limits: env ? judgeOf(env).verify : undefined });
   const bad = v.flags.find((f: string) => REFUSED.has(f) || f.startsWith("bot_"));
   if (bad) throw new HttpError(422, "refused", bad === "stopped" || bad === "paused" || bad === "short"
     ? "Only a run typed to the end counts. Type it again."

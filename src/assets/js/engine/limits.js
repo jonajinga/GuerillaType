@@ -32,7 +32,9 @@ export const SESSIONS_CAP = 1000;
    toward nothing, and a ranked run over it is refused (engine/verify.js,
    in the browser and in the Worker's replay). One number, for every
    place that names it; the owner raised it from 250 on November 22,
-   2026. */
+   2026. This is the default: the account service reads its own value
+   from the JUDGE_FLAG_WPM setting (workers/api/src/judge.ts), which
+   may differ. */
 export const FLAG_WPM = 285;
 
 /* Characters of profile data (every profile, as stored) above which

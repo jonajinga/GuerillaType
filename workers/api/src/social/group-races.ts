@@ -197,7 +197,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
   const had = await env.DB.prepare(`SELECT 1 FROM group_race_runs WHERE race_id = ? AND user_id = ?`).bind(id, user.id).first();
   if (had) throw new HttpError(409, "typed", "You have already typed this race.");
   if (r.ends_at <= nowIso()) throw new HttpError(410, "ended", "This race has ended.");
-  const { wpm, acc, ms, correctChars, entries } = checkedRun(r.board, r.seed, body.log, gone);
+  const { wpm, acc, ms, correctChars, entries } = checkedRun(r.board, r.seed, body.log, gone, undefined, env);
   const done = await env.DB.prepare(
     `INSERT INTO group_race_runs (race_id, user_id, wpm, acc, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
   ).bind(id, user.id, wpm, acc, nowIso()).run();
