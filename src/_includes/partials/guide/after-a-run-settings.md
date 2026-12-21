@@ -12,6 +12,7 @@ These settings change what happens when a run ends: what the results card shows,
 
 | Setting | What it does | Choices |
 |---|---|---|
+| **[Move to the results](/settings/after-a-run/#pref-resultsJump)** | When a run ends, the page scrolls to the results card. Off, the page stays where it is, and while the card is out of view a line at the foot of the window leads to it. | On or off. Starts on. |
 | **[Results card](/settings/after-a-run/#results-card-open)** | Opens the card's layout, one level down, with a preview of a sample run beside it. **Edit this card**, in the card's **More** menu, opens the same layout. A shared run's picture keeps its own. | Opens a page of settings. |
 | **[Layout](/settings/after-a-run/#pref-resultsCard)** | Where to start: **Minimal** is the speed, accuracy and the actions, **Standard** the usual card, **Everything** every part, and **Custom** your own. Any change below makes the layout Custom, and choosing another layout keeps yours. Told in [Results card layout](/guide/results-card-layout/). | Minimal: speed, accuracy and the actions; Standard: the usual card; Everything: every part; Custom: your own layout. Starts at Standard. |
 | **[First number](/settings/after-a-run/#pref-cardHead1)** | The first number of the top row, drawn large. The top row holds up to four numbers; cpm is your speed in characters per minute. | None; Speed; Characters per minute (cpm); Accuracy; Raw speed; Consistency; Mistakes; Time; Measured speed. Starts at Speed. |

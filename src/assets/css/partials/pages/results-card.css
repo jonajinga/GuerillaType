@@ -824,3 +824,11 @@
 .results__pair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 .75rem;text-align:left}
 .results__pair-k{text-align:right;font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .results__pair-v{overflow-wrap:anywhere}
+
+/* ---- Results below (plans/race-and-replay-polish.md, S1) ----
+   With Move to the results off, one line at the foot of the window leads
+   to the card while it is out of view (util/results-pointer.js). It wraps
+   rather than cuts, and is a 44 px target. */
+.results-pointer{position:fixed;z-index:40;left:50%;bottom:calc(var(--space-4) + env(safe-area-inset-bottom));transform:translateX(-50%);display:inline-flex;align-items:center;min-height:44px;max-width:calc(100vw - 2 * var(--space-4));box-sizing:border-box;padding:.5rem 1.1rem;border-radius:999px;background:var(--fg-0);color:var(--bg-0);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);text-decoration:none;box-shadow:0 4px 16px color-mix(in oklab, #000 18%, transparent)}
+.results-pointer[hidden]{display:none}
+.results-pointer:focus-visible{outline:2px solid var(--accent);outline-offset:3px}

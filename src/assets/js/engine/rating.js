@@ -334,6 +334,21 @@ export function placeText(place, of) {
   return `top ${topPercent(p, n)}%`;
 }
 
+/* The results card's line for a rated run (plans/race-and-replay-polish.md,
+   S1), from what POST /lb/submit says of it (lb/rating.ts, recordRated):
+   "+14 to your rating, your 12th best run." A run that a better run of
+   the same text outscored says so; one the service did not rate says
+   nothing. */
+export function ratingRunLine(r) {
+  if (!r || typeof r !== "object") return "";
+  const place = Math.floor(Number(r.runPlace));
+  if (!(place >= 1)) return r.improved === false ? "Your rating keeps your earlier run of this text, which scored more." : "";
+  const added = Math.max(0, Math.floor(Number(r.added) || 0));
+  const best = place === 1 ? "your best run" : `your ${ordinalOf(place)} best run`;
+  if (added >= 1) return `+${added.toLocaleString("en-US")} to your rating, ${best}.`;
+  return `${best[0].toUpperCase()}${best.slice(1)}. It adds less than a point to your rating.`;
+}
+
 /* ---- Seasons and texts ---- */
 
 /* The season a time falls in: a calendar quarter, UTC. */

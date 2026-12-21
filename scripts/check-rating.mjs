@@ -39,7 +39,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   BEST_RUNS, KIND_CAP, SHORT_CAP, RATED_KINDS, blendDifficulty, countedRuns, observeDifficulty, isFreshBoard, isRatedBoard, isShortBoard, kindOf,
-  lengthFactor, perRunAverage, placeText, placeWeight, priorOf, ratingOf, raceKindOf, runPoints,
+  lengthFactor, perRunAverage, placeText, placeWeight, priorOf, ratingOf, ratingRunLine, raceKindOf, runPoints,
 } from "../src/assets/js/engine/rating.js";
 import { boardPlainLetters, rankedText, useRankedDialogue, useRankedQuotes, useRankedSongs } from "../src/assets/js/engine/ranked.js";
 import QUOTES from "../src/assets/js/engine/ranked-quotes.js";
@@ -118,6 +118,20 @@ console.log("\n## A. The worked numbers");
 
   chk(placeText(12, 19) === "12th of 19" && placeText(29, 29) === "29th of 29" && placeText(8, 100) === "top 8%" && placeText(1, 30) === "top 4%" && placeText(1, 5000) === "top 1%" && placeText(0, 10) === "",
     "the place: \"12th of 19\" under 30 people, then \"top 8%\", rounded up, top 1% at best");
+
+  /* The rated run's line on the results card (plans/race-and-replay-polish.md, S1). */
+  const lines = [
+    ratingRunLine({ added: 14, runPlace: 12, improved: true }),
+    ratingRunLine({ added: 66, runPlace: 1, improved: true }),
+    ratingRunLine({ added: 0, runPlace: 260, improved: true }),
+    ratingRunLine({ added: 0, runPlace: null, improved: false }),
+    ratingRunLine(null),
+  ];
+  chk(lines[0] === "+14 to your rating, your 12th best run." && lines[1] === "+66 to your rating, your best run."
+    && lines[2] === "Your 260th best run. It adds less than a point to your rating."
+    && lines[3] === "Your rating keeps your earlier run of this text, which scored more." && lines[4] === "",
+    "the rated run's line: \"+14 to your rating, your 12th best run.\"", lines.join(" | "));
+  chk(/ratingRunLine\(res\.rating\)/.test(read("src/assets/js/pages/ranked-run.js")), "the ranked run's card draws the line from the service's answer");
 }
 
 {

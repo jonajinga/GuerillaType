@@ -7551,12 +7551,23 @@ function renderResults(r) {
     const still = reducedMotion();
     window.scrollTo({ top: Math.max(0, top), behavior: still || again ? "auto" : "smooth" });
   };
-  requestAnimationFrame(() => placeCard(false));
-  setTimeout(() => {
-    placeCard(true);
+  /* Move to the results (plans/race-and-replay-polish.md, S1): on, as
+     above; off, the page stays where it is, and a line at the foot of
+     the window leads to the card while it is out of view. */
+  if (resultPrefs().resultsJump === false) {
     window.removeEventListener("wheel", mark);
     window.removeEventListener("touchmove", mark);
-  }, 700);
+    import("../util/results-pointer.js").then((m) => {
+      if (!resultsEl.hidden && resultsEl.isConnected) m.pointToResults(resultsEl, () => placeCard(false));
+    }).catch(() => {});
+  } else {
+    requestAnimationFrame(() => placeCard(false));
+    setTimeout(() => {
+      placeCard(true);
+      window.removeEventListener("wheel", mark);
+      window.removeEventListener("touchmove", mark);
+    }, 700);
+  }
   /* What an account adds, once a week after a good run, signed out (release 106). */
   offerAccount(resultsEl, r);
   /* Fireworks on any new personal best: the test's, an endurance length's

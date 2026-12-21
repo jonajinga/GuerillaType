@@ -421,6 +421,20 @@ export function analyseRun(keylog, target, opts = {}) {
     events[i].credit = (i + 1 < events.length ? events[i + 1].c0 : wc.total) - events[i].c0;
   }
 
+  /* The longest stretch without a mistake (plans/race-and-replay-polish.md,
+     S1): the most right keys in a row with no wrong key among them. A
+     backspace neither adds to the stretch nor ends it; the wrong key
+     before it already did. One key is one character here, since whole-
+     word credit (`credit`) lands on a word's last key. */
+  let cleanNow = 0;
+  let cleanStretch = 0;
+  for (const e of events) {
+    if (e.bs) continue;
+    if (!e.ok) { cleanNow = 0; continue; }
+    cleanNow++;
+    if (cleanNow > cleanStretch) cleanStretch = cleanNow;
+  }
+
   const lastKeyAt = t;
   const longest = Math.max(Number(opts.ms) > 0 ? Number(opts.ms) : 0, lastKeyAt);
   const ms = deadline ? Math.min(longest, deadline) : longest;
@@ -476,6 +490,7 @@ export function analyseRun(keylog, target, opts = {}) {
     words: words.map((w) => describeWord(arr, typed, erroredAt, w)),
     slips,
     freedom,
+    cleanStretch,
     halves: halvesOf(events, ms),
     quarters: quartersOf(events, ms),
   };

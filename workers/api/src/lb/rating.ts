@@ -134,13 +134,25 @@ export async function recordRated(env: Env, userId: string, r: RatedRun, nowMs: 
   const season = seasonOf(r.startMs) as string;
   if (season !== seasonOf(nowMs) && (await isClosed(env, season))) return null;
   const at = new Date(nowMs).toISOString();
+  /* The rating before this run, for the results card's line "+14 to your
+     rating, your 12th best run" (plans/race-and-replay-polish.md, S1). */
+  const before = await env.DB.prepare(`SELECT points FROM ratings WHERE season = ? AND user_id = ?`)
+    .bind(seasonOf(r.startMs), userId).first<{ points: number }>();
   const put = await putRun(env, userId, r, nowMs, at);
   if (!put) return null;
   const s = put.improved ? await storeRating(env, userId, put.season, at) : await seasonRating(env, userId, put.season);
   const p = await placeOf(env, userId, put.season);
+  /* The run's place among the person's runs this season, by points: only
+     while it is kept (a better run of the same text keeps its place, and
+     a fresh board keeps only its best runs). */
+  const kept = put.improved ? await env.DB.prepare(
+    `SELECT 1 + (SELECT COUNT(*) FROM rating_runs WHERE season = ?1 AND user_id = ?2 AND points > ?4) AS place
+       FROM rating_runs WHERE season = ?1 AND user_id = ?2 AND text_key = ?3`,
+  ).bind(put.season, userId, runKey(r.board, r.text, r.nonce), put.points).first<{ place: number }>() : null;
   return {
     season: put.season, points: s.rating, runs: s.counted, runPoints: put.points, d: Math.round(put.d * 100) / 100,
     improved: put.improved, place: p.place, of: p.of, placeText: placeText(p.place, p.of),
+    added: Math.max(0, s.rating - (before?.points ?? 0)), runPlace: kept ? kept.place : null,
   };
 }
 
