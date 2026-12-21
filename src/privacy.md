@@ -450,4 +450,4 @@ Duels, runs from friends, reactions and phrases, and suggestions from friends ar
 
 </details>
 
-The [terms](/terms/) say how the site may be used, and the [license](/license/) says what you may copy from it.
+The [terms](/terms/) say how the site may be used, and the [license](/license/) says what you may copy from it. The site's code is public, so anyone can check what it does with your data; that changes nothing about what is kept.

@@ -328,6 +328,7 @@
     "voice": "node scripts/check-voice.mjs",
     "library-extras": "node scripts/check-library-extras.mjs",
     "public-clean": "node scripts/check-public-clean.mjs",
+    "licenses": "node scripts/check-licenses.mjs",
     "typed-text": "node scripts/check-typed-text.mjs",
     "lighthouse": "node scripts/check-lighthouse.mjs",
     "contact": "node scripts/check-contact.mjs",
