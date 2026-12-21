@@ -21,6 +21,18 @@
      "floor": 83,
      "dropped": {},
      "shipped": true
+    },
+    "fr-elements": {
+     "count": 118,
+     "floor": 83,
+     "dropped": {},
+     "shipped": true
+    },
+    "ar-elements": {
+     "count": 118,
+     "floor": 83,
+     "dropped": {},
+     "shipped": true
     }
    },
    "coverage": {
@@ -313,7 +325,7 @@
      "sameAsEnglish": 0
     },
     "ur": {
-     "labels": 115,
+     "labels": 117,
      "of": 118,
      "sharedName": 0,
      "sameAsEnglish": 0
@@ -337,6 +349,18 @@
      "shipped": true
     },
     "de-constellations": {
+     "count": 88,
+     "floor": 62,
+     "dropped": {},
+     "shipped": true
+    },
+    "fr-constellations": {
+     "count": 88,
+     "floor": 62,
+     "dropped": {},
+     "shipped": true
+    },
+    "ar-constellations": {
      "count": 88,
      "floor": 62,
      "dropped": {},
@@ -615,7 +639,7 @@
      "sameAsEnglish": 0
     },
     "ar": {
-     "labels": 87,
+     "labels": 88,
      "of": 88,
      "sharedName": 0,
      "sameAsEnglish": 0
@@ -675,6 +699,28 @@
       "a digit": 116,
       "another script": 1,
       "no label": 39
+     },
+     "shipped": true
+    },
+    "fr-planets-moons": {
+     "count": 194,
+     "floor": 100,
+     "dropped": {
+      "a digit": 56,
+      "another script": 1,
+      "a number": 7,
+      "no label": 83
+     },
+     "shipped": true
+    },
+    "ar-planets-moons": {
+     "count": 176,
+     "floor": 100,
+     "dropped": {
+      "a digit": 30,
+      "another script": 7,
+      "no label": 127,
+      "too long": 1
      },
      "shipped": true
     }
@@ -1018,6 +1064,28 @@
       "past the maximum": 132
      },
      "shipped": true
+    },
+    "fr-dog-breeds": {
+     "count": 400,
+     "floor": 100,
+     "dropped": {
+      "too long": 38,
+      "a mark": 5,
+      "no label": 382,
+      "a duplicate": 1,
+      "past the maximum": 67
+     },
+     "shipped": true
+    },
+    "ar-dog-breeds": {
+     "count": 97,
+     "floor": 100,
+     "dropped": {
+      "a mark": 8,
+      "no label": 779,
+      "another script": 9
+     },
+     "shipped": false
     }
    },
    "coverage": {
@@ -1292,7 +1360,7 @@
      "sameAsEnglish": 0
     },
     "ar": {
-     "labels": 82,
+     "labels": 88,
      "of": 400,
      "sharedName": 0,
      "sameAsEnglish": 0
@@ -1347,6 +1415,27 @@
      "floor": 100,
      "dropped": {
       "no label": 45
+     },
+     "shipped": false
+    },
+    "fr-cat-breeds": {
+     "count": 106,
+     "floor": 100,
+     "dropped": {
+      "no label": 34,
+      "a mark": 2,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "ar-cat-breeds": {
+     "count": 83,
+     "floor": 100,
+     "dropped": {
+      "no label": 49,
+      "a mark": 1,
+      "too long": 1,
+      "another script": 9
      },
      "shipped": false
     }
@@ -1680,6 +1769,26 @@
       "a mark": 1
      },
      "shipped": true
+    },
+    "fr-birds-of-prey": {
+     "count": 262,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 316,
+      "a duplicate": 6,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "ar-birds-of-prey": {
+     "count": 238,
+     "floor": 100,
+     "dropped": {
+      "another script": 345,
+      "a duplicate": 1,
+      "a mark": 1
+     },
+     "shipped": true
     }
    },
    "coverage": {
@@ -1954,7 +2063,7 @@
      "sameAsEnglish": 0
     },
     "ar": {
-     "labels": 203,
+     "labels": 206,
      "of": 251,
      "sharedName": 0,
      "sameAsEnglish": 0
@@ -2012,6 +2121,28 @@
       "a duplicate": 2,
       "no label": 2,
       "a digit": 1
+     },
+     "shipped": true
+    },
+    "fr-instruments": {
+     "count": 239,
+     "floor": 100,
+     "dropped": {
+      "held": 53,
+      "a duplicate": 2,
+      "a digit": 2
+     },
+     "shipped": true
+    },
+    "ar-instruments": {
+     "count": 178,
+     "floor": 100,
+     "dropped": {
+      "held": 42,
+      "no label": 64,
+      "a duplicate": 3,
+      "another script": 7,
+      "a mark": 2
      },
      "shipped": true
     }
@@ -2288,7 +2419,7 @@
      "sameAsEnglish": 0
     },
     "ar": {
-     "labels": 174,
+     "labels": 181,
      "of": 241,
      "sharedName": 0,
      "sameAsEnglish": 0
@@ -2355,6 +2486,33 @@
       "no label": 4,
       "a duplicate": 1,
       "another script": 1
+     },
+     "shipped": true
+    },
+    "fr-programming-languages": {
+     "count": 334,
+     "floor": 100,
+     "dropped": {
+      "too long": 4,
+      "held": 16,
+      "a mark": 16,
+      "a digit": 10,
+      "a duplicate": 1,
+      "no label": 6,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "ar-programming-languages": {
+     "count": 184,
+     "floor": 100,
+     "dropped": {
+      "held": 9,
+      "a mark": 21,
+      "a digit": 7,
+      "another script": 37,
+      "no label": 127,
+      "too long": 3
      },
      "shipped": true
     }
@@ -2643,7 +2801,7 @@
      "sameAsEnglish": 0
     },
     "fa": {
-     "labels": 175,
+     "labels": 176,
      "of": 341,
      "sharedName": 0,
      "sameAsEnglish": 0
@@ -2692,6 +2850,28 @@
       "a mark": 3,
       "a duplicate": 2,
       "another script": 1
+     },
+     "shipped": true
+    },
+    "fr-gods": {
+     "count": 384,
+     "floor": 100,
+     "dropped": {
+      "held": 1,
+      "no label": 45,
+      "a mark": 2,
+      "a duplicate": 4,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "ar-gods": {
+     "count": 124,
+     "floor": 100,
+     "dropped": {
+      "a mark": 8,
+      "no label": 284,
+      "another script": 21
      },
      "shipped": true
     }
@@ -2968,7 +3148,7 @@
      "sameAsEnglish": 0
     },
     "ar": {
-     "labels": 123,
+     "labels": 124,
      "of": 429,
      "sharedName": 0,
      "sameAsEnglish": 0
@@ -3018,6 +3198,24 @@
      "dropped": {
       "a duplicate": 1,
       "no label": 2
+     },
+     "shipped": true
+    },
+    "fr-languages": {
+     "count": 428,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "ar-languages": {
+     "count": 384,
+     "floor": 100,
+     "dropped": {
+      "a mark": 1,
+      "no label": 42,
+      "another script": 2
      },
      "shipped": true
     }
@@ -3294,7 +3492,7 @@
      "sameAsEnglish": 0
     },
     "ar": {
-     "labels": 383,
+     "labels": 384,
      "of": 429,
      "sharedName": 0,
      "sameAsEnglish": 0
@@ -3312,7 +3510,7 @@
      "sameAsEnglish": 0
     },
     "ur": {
-     "labels": 292,
+     "labels": 293,
      "of": 429,
      "sharedName": 0,
      "sameAsEnglish": 0
@@ -3351,6 +3549,29 @@
       "no label": 9,
       "a mark": 1,
       "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "fr-sports": {
+     "count": 268,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 2,
+      "a digit": 3,
+      "no label": 2,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "ar-sports": {
+     "count": 237,
+     "floor": 100,
+     "dropped": {
+      "no label": 31,
+      "a digit": 1,
+      "too long": 4,
+      "another script": 1,
+      "a mark": 2
      },
      "shipped": true
     }
@@ -3627,7 +3848,7 @@
      "sameAsEnglish": 0
     },
     "ar": {
-     "labels": 233,
+     "labels": 236,
      "of": 274,
      "sharedName": 0,
      "sameAsEnglish": 0
