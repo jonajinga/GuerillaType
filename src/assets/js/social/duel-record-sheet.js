@@ -3,7 +3,8 @@
    dates of the last ten duels with them. Opened from a row of Your record
    on Duels (pages/open-duel-page.js) and from the row "Your duels with
    <codename>" on a person's public page (pages/u-boot.js). Only the two of
-   them have it: GET /duels/record/:handle answers anyone else 404. Built
+   them have it: GET /duels/record/:handle answers anyone else 404. Each
+   result is its two speeds, yours first, with its date under them. Built
    in script, with the site's dialog and grouped list, and closed by its
    Close button, Escape or a press on the page behind.
 
@@ -77,27 +78,32 @@ export function openRecordSheet(r, { rankNo, opener = document.activeElement } =
   d.querySelector("#od-record-sheet-ties-row").hidden = !ties;
   d.querySelector("#od-record-sheet-list").replaceChildren(...(r.results || []).map((x) => {
     const li = document.createElement("li");
+    /* The speeds, and under them the date, so a row is one line of each at
+       390 px, with or without the chevron (the coordinating review of
+       release 583). */
+    const speeds = `${speed(x.mine)} to ${speed(x.theirs)}`;
     const l = document.createElement("span");
     l.className = "glist__label";
-    l.textContent = `${speed(x.mine)} to ${speed(x.theirs)}`;
+    l.append(speeds);
     const v = document.createElement("span");
-    v.className = "glist__value";
+    v.className = "glist__sub";
     v.textContent = dateText(x.at);
+    l.append(v);
     const href = duelHref(x, r.handle);
     if (!href) {
       li.className = "glist__row";
-      li.append(l, v);
+      li.append(l);
       return li;
     }
     const a = document.createElement("a");
     a.className = "glist__row od-record-sheet__duel";
     a.href = href;
-    a.setAttribute("aria-label", `Watch the duel of ${dateText(x.at)}: ${l.textContent}`);
+    a.setAttribute("aria-label", `Watch the duel of ${dateText(x.at)}: ${speeds}`);
     const ch = document.createElement("span");
     ch.className = "glist__chevron";
     ch.setAttribute("aria-hidden", "true");
     ch.innerHTML = icon("chevron-right");
-    a.append(l, v, ch);
+    a.append(l, ch);
     li.append(a);
     return li;
   }));
