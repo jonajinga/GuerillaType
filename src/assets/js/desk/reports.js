@@ -1,11 +1,15 @@
 /* Reported runs, on the owner's desk (P3 of the rating plan; workers/api/
-   src/lb/reported.ts). A board entry people reported shows here with its
-   codename, board, speed, how many reports and their reasons, and the
-   day, with Watch (its replay on /r/, when a proof is kept), Clear (the
-   run stays, and its reports leave this list until a new one comes) and
-   Remove (it comes off its board, and out of its typist's rating at the
-   next Monday count). The section shows only while a run waits; to
-   anyone but the owner the service answers 404 and nothing shows.
+   src/lb/reported.ts). A board entry, a race run or a duel run people
+   reported shows here with its codename, what it is (the board, or Race
+   or Duel), speed, how many reports and their reasons, and the day, with
+   Watch (a board entry's replay on /r/, when a proof is kept, or a race's
+   own replay; a duel's replay is for its two people only, so a duel has
+   none here), Clear (the run stays, and its reports leave this list until
+   a new one comes) and Remove (a board entry comes off its board, and out
+   of its typist's rating at the next Monday count; a race or duel run
+   leaves that race's or duel's replay and results). The section
+   shows only while a run waits; to anyone but the owner the service
+   answers 404 and nothing shows.
    Codenames are written with textContent only. */
 
 import { wpmText } from "../util/speed-figure.js";
@@ -38,7 +42,8 @@ export async function mountReports(msgs, say = () => {}) {
     if (text != null) e.textContent = text;
     return e;
   };
-  const same = (a, b) => a.board === b.board && a.period === b.period && a.handle === b.handle;
+  const same = (a, b) => a.kind === b.kind && a.handle === b.handle
+    && (a.kind === "race" || a.kind === "duel" ? a.id === b.id : a.board === b.board && a.period === b.period);
   function paint() {
     list.textContent = "";
     box.hidden = !runs.length;
@@ -49,7 +54,8 @@ export async function mountReports(msgs, say = () => {}) {
       row.append(el("span", "desk-row__dot"));
       const main = el("span", "desk-row__main");
       main.append(el("span", "desk-row__title", `${r.handle}, ${wpmText(r.wpm)}`));
-      main.append(el("span", "desk-row__sub", `${boardName(r.board.split("~")[0])}, ${r.reports} ${r.reports === 1 ? "report" : "reports"} (${reasonsText(r)}), ${longDate(r.at)}`));
+      const what = r.kind === "race" ? "Race" : r.kind === "duel" ? "Duel" : boardName(r.board.split("~")[0]);
+      main.append(el("span", "desk-row__sub", `${what}, ${r.reports} ${r.reports === 1 ? "report" : "reports"} (${reasonsText(r)}), ${longDate(r.at)}`));
       row.append(main);
       const actions = el("span", "desk-row__end desk-review__actions");
       const button = (label, cls, act) => {
@@ -58,7 +64,10 @@ export async function mountReports(msgs, say = () => {}) {
         b.addEventListener("click", () => act(b));
         actions.append(b);
       };
-      if (r.proof) {
+      if ((r.kind === "race" || r.kind === "duel") && r.watch) {
+        /* The race's own replay, at the address the service gave. */
+        button("Watch", "", () => { window.open(r.watch, "_blank", "noopener"); });
+      } else if (r.proof) {
         button("Watch", "", async (b) => {
           b.disabled = true;
           try {
@@ -84,7 +93,9 @@ export async function mountReports(msgs, say = () => {}) {
       button("Remove", "", async (b) => {
         const ok = await confirmModal({
           title: "Remove this run?",
-          message: `It comes off its board now, and out of ${r.handle}'s rating at the next Monday count. This cannot be undone.`,
+          message: r.kind === "race" || r.kind === "duel"
+            ? `It leaves the ${r.kind === "race" ? "race's" : "duel's"} replay and results now. ${r.handle}'s typing time stays. This cannot be undone.`
+            : `It comes off its board now, and out of ${r.handle}'s rating at the next Monday count. This cannot be undone.`,
           confirmLabel: "Remove",
           danger: true,
         });

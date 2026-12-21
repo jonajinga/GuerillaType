@@ -3,16 +3,20 @@ import { nowIso } from "../crypto.js";
 import { requireOwner } from "../messages/routes.js";
 import { NO_STORE, readJsonObject, userIdByHandle } from "../social/common.js";
 import { boardSpec, windowOf } from "../../../../src/assets/js/engine/ranked.js";
+import { removeResults } from "../social/duel-record.js";
 import type { Env } from "../env.js";
 
 /* Reported runs (P3 of the rating plan; plans/rating-and-competition.md):
-   the desk's list of board entries people reported (POST /lb/report,
-   lb/reports.ts). 404 to everyone but OWNER_ACCOUNT, as the rest of the
-   desk.
+   the desk's list of board entries, race runs and duel runs people
+   reported (POST /lb/report, lb/reports.ts). 404 to everyone but
+   OWNER_ACCOUNT, as the rest of the desk.
 
-   GET  /desk/reports -> { runs: [{ board, period, handle, wpm, acc, at, proof, reports,
-                                    reasons: { bot, impossible, other }, last }] }
+   GET  /desk/reports -> { runs: [{ kind: "board" | "race" | "duel", handle, wpm, acc, at, reports,
+                                    reasons: { bot, impossible, other }, last,
+                                    board, period, proof          (a board entry)
+                                    id, replay, watch             (a race or a duel run) }] }
    POST /desk/reports { board, period, handle, action: "clear" | "remove" } -> { ok, action }
+   POST /desk/reports { kind: "race" | "duel", id, handle, action } -> { ok, action }
 
    A run is listed while it stands and has a report the owner has not
    cleared. Clear keeps the run: its reports leave this list but stay for
@@ -21,7 +25,16 @@ import type { Env } from "../env.js";
    and takes the run out of the typist's rating
    (rating_runs). The stored rating (`ratings`) is left alone: the Monday
    recompute works it again from the runs that are left, so a removed
-   run leaves the rating at the next recompute, and not before. */
+   run leaves the rating at the next recompute, and not before.
+
+   A race run or a duel run is removed by marking it (removed_at, migration
+   0105): it leaves that race's or duel's replay and results, the duel
+   record and Race now's recordings, and its reports are marked gone. A
+   race is not rated yet; once a release rates races, the run's row says
+   where to take it out of the rating. Typing time and Service already
+   counted stay. `replay` says the run has a kept log; `watch` is the
+   address the race's own replay opens at, and null for a duel, whose
+   replay is served to its two people only. */
 
 const noColumn = (e: unknown) => /no such column/i.test(String((e as Error)?.message ?? e));
 
@@ -30,11 +43,21 @@ const noColumn = (e: unknown) => /no such column/i.test(String((e as Error)?.mes
 export async function reportsCount(env: Env): Promise<number> {
   try {
     const r = await env.DB.prepare(
-      `SELECT COUNT(*) AS n FROM (
+      `SELECT (SELECT COUNT(*) FROM (
          SELECT 1 FROM lb_flags f
            JOIN lb_entries e ON e.board = f.board AND e.period = f.period AND e.user_id = f.user_id
           WHERE f.run_kind = 'board' AND f.cleared_at IS NULL AND f.entry_gone_at IS NULL
-          GROUP BY f.board, f.period, f.user_id)`,
+          GROUP BY f.board, f.period, f.user_id))
+       + (SELECT COUNT(*) FROM (
+         SELECT 1 FROM lb_flags f
+           JOIN live_race_runs r ON r.race_id = f.period AND r.user_id = f.user_id
+          WHERE f.run_kind = 'race' AND f.cleared_at IS NULL AND f.entry_gone_at IS NULL AND r.removed_at IS NULL
+          GROUP BY f.period, f.user_id))
+       + (SELECT COUNT(*) FROM (
+         SELECT 1 FROM lb_flags f
+           JOIN duels d ON d.id = f.period AND (d.a_id = f.user_id OR d.b_id = f.user_id)
+          WHERE f.run_kind = 'duel' AND f.cleared_at IS NULL AND f.entry_gone_at IS NULL AND d.removed_at IS NULL
+          GROUP BY f.period, f.user_id)) AS n`,
     ).first<{ n: number }>();
     return r?.n ?? 0;
   } catch { return 0; }
@@ -42,6 +65,11 @@ export async function reportsCount(env: Env): Promise<number> {
 
 type Row = {
   board: string; period: string; handle: string; wpm: number; acc: number; at: string; proof: number;
+  reports: number; bot: number; impossible: number; other: number; last: string;
+};
+
+type RaceRow = {
+  id: string; handle: string; wpm: number; acc: number; at: string; code: string; round: number; board: string; replay: number;
   reports: number; bot: number; impossible: number; other: number; last: string;
 };
 
@@ -60,19 +88,71 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
       ORDER BY reports DESC, last DESC
       LIMIT 200`,
   ).all<Row>();
-  const runs = (results ?? []).map((r) => ({
-    board: r.board, period: r.period, handle: r.handle, wpm: r.wpm, acc: r.acc, at: r.at, proof: !!r.proof,
-    reports: r.reports, reasons: { bot: r.bot ?? 0, impossible: r.impossible ?? 0, other: r.other ?? 0 }, last: r.last,
+  const reasonsOf = (r: { bot: number; impossible: number; other: number }) => ({ bot: r.bot ?? 0, impossible: r.impossible ?? 0, other: r.other ?? 0 });
+  const runs: Record<string, unknown>[] = (results ?? []).map((r) => ({
+    kind: "board", board: r.board, period: r.period, handle: r.handle, wpm: r.wpm, acc: r.acc, at: r.at, proof: !!r.proof,
+    reports: r.reports, reasons: reasonsOf(r), last: r.last,
   }));
-  return json({ runs }, request, env, { headers: NO_STORE });
+  /* Race runs and duel runs. A database without migration 0105's columns
+     has none to list. */
+  try {
+    const races = (await env.DB.prepare(
+      `SELECT f.period AS id, u.handle, r.wpm, r.acc, l.ended_at AS at, l.code, l.round, l.board, (r.log != '') AS replay,
+              COUNT(*) AS reports,
+              SUM(f.reason = 'bot') AS bot, SUM(f.reason = 'impossible') AS impossible, SUM(f.reason = 'other') AS other,
+              MAX(f.at) AS last
+         FROM lb_flags f
+         JOIN live_race_runs r ON r.race_id = f.period AND r.user_id = f.user_id
+         JOIN live_races l ON l.id = r.race_id
+         JOIN users u ON u.id = f.user_id
+        WHERE f.run_kind = 'race' AND f.cleared_at IS NULL AND f.entry_gone_at IS NULL AND r.removed_at IS NULL
+        GROUP BY f.period, f.user_id
+        LIMIT 200`,
+    ).all<RaceRow>()).results ?? [];
+    for (const r of races) {
+      runs.push({
+        kind: "race", id: r.id, board: r.board, handle: r.handle, wpm: r.wpm, acc: r.acc, at: r.at, replay: !!r.replay,
+        watch: r.replay ? `/practice/?live=${encodeURIComponent(r.code)}&replay=1&round=${r.round}` : null,
+        reports: r.reports, reasons: reasonsOf(r), last: r.last,
+      });
+    }
+    const duels = (await env.DB.prepare(
+      `SELECT f.period AS id, u.handle, d.board,
+              CASE WHEN d.a_id = f.user_id THEN d.a_wpm ELSE d.b_wpm END AS wpm,
+              CASE WHEN d.a_id = f.user_id THEN d.a_acc ELSE d.b_acc END AS acc,
+              CASE WHEN d.a_id = f.user_id THEN d.a_at ELSE d.b_at END AS at,
+              (SELECT COUNT(*) FROM duel_run_logs g WHERE g.duel_id = d.id) = 2 AS replay,
+              COUNT(*) AS reports,
+              SUM(f.reason = 'bot') AS bot, SUM(f.reason = 'impossible') AS impossible, SUM(f.reason = 'other') AS other,
+              MAX(f.at) AS last
+         FROM lb_flags f
+         JOIN duels d ON d.id = f.period AND (d.a_id = f.user_id OR d.b_id = f.user_id)
+         JOIN users u ON u.id = f.user_id
+        WHERE f.run_kind = 'duel' AND f.cleared_at IS NULL AND f.entry_gone_at IS NULL AND d.removed_at IS NULL
+        GROUP BY f.period, f.user_id
+        LIMIT 200`,
+    ).all<RaceRow>()).results ?? [];
+    for (const r of duels) {
+      runs.push({
+        kind: "duel", id: r.id, board: r.board, handle: r.handle, wpm: r.wpm, acc: r.acc, at: r.at, replay: !!r.replay, watch: null,
+        reports: r.reports, reasons: reasonsOf(r), last: r.last,
+      });
+    }
+  } catch (e) {
+    if (!noColumn(e)) throw e;
+  }
+  runs.sort((a, b) => (b.reports as number) - (a.reports as number) || String(b.last).localeCompare(String(a.last)));
+  return json({ runs: runs.slice(0, 200) }, request, env, { headers: NO_STORE });
 }
 
 export async function decide(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
   await requireOwner(request, env, ctx);
   const body = await readJsonObject(request, 512, "Too much to send.");
-  const { board, period, handle, action } = body;
+  const { board, period, handle, action, kind, id } = body;
   if (action !== "clear" && action !== "remove") throw new HttpError(400, "bad_request", "Send action: clear or remove.");
+  if (kind === "race" || kind === "duel") return decideRun(request, env, kind, id, handle, action);
+  if (kind !== undefined && kind !== "board") throw new HttpError(400, "bad_request", "Send kind: board, race or duel.");
   if (typeof board !== "string" || !boardSpec(board.split("~")[0]!)) throw new HttpError(400, "bad_board", "No such board.");
   if (typeof period !== "string" || !windowOf(period)) throw new HttpError(400, "bad_period", "Bad period.");
   const gone = () => new HttpError(404, "not_found", "That run is no longer on its board.");
@@ -123,5 +203,45 @@ export async function decide(request: Request, env: Env, ctx: ExecutionContext):
      works it again from the runs that remain. */
   await env.DB.prepare(`DELETE FROM rating_runs WHERE user_id = ? AND board = ? AND ABS(wpm - ?) < 0.01`)
     .bind(userId, board.split("~")[0]!, entry.wpm).run();
+  return json({ ok: true, action }, request, env);
+}
+
+/* Clear or Remove for a race run or a duel run. Clear is as for a board
+   run. Remove marks the run (removed_at) so every read leaves it out, and
+   marks its reports gone, kept 30 days more as for a removed entry. A
+   duel's two runs make one result, so removing either run removes the
+   duel's result and its place in the record; the other person's run
+   stays theirs. */
+async function decideRun(request: Request, env: Env, kind: "race" | "duel", id: unknown, handle: unknown, action: "clear" | "remove"): Promise<Response> {
+  const gone = () => new HttpError(404, "not_found", "That run is no longer there.");
+  const userId = typeof handle === "string" ? await userIdByHandle(env, handle) : null;
+  if (!userId || typeof id !== "string") throw gone();
+  const stands = kind === "race"
+    ? await env.DB.prepare(`SELECT l.code, l.kind FROM live_race_runs r JOIN live_races l ON l.id = r.race_id WHERE r.race_id = ? AND r.user_id = ? AND r.removed_at IS NULL`)
+        .bind(id, userId).first<{ code: string; kind: string }>()
+    : await env.DB.prepare(`SELECT id FROM duels WHERE id = ? AND (a_id = ? OR b_id = ?) AND removed_at IS NULL`)
+        .bind(id, userId, userId).first();
+  if (!stands) throw gone();
+
+  if (action === "clear") {
+    await env.DB.prepare(
+      `UPDATE lb_flags SET cleared_at = ? WHERE run_kind = ? AND run_id = ? AND user_id = ? AND cleared_at IS NULL`,
+    ).bind(nowIso(), kind, id, userId).run();
+    return json({ ok: true, action }, request, env);
+  }
+
+  const at = nowIso();
+  if (kind === "race") {
+    const race = stands as { code: string; kind: string };
+    await env.DB.prepare(`UPDATE live_race_runs SET removed_at = ? WHERE race_id = ? AND user_id = ?`).bind(at, id, userId).run();
+    /* A live duel's result is a row of the record (room.ts). */
+    if (race.kind === "duel") await removeResults(env, "live", race.code);
+  } else {
+    await env.DB.prepare(`UPDATE duels SET removed_at = ? WHERE id = ?`).bind(at, id).run();
+    await removeResults(env, "friend", id);
+  }
+  await env.DB.prepare(
+    `UPDATE lb_flags SET entry_gone_at = ? WHERE run_kind = ? AND run_id = ? AND user_id = ? AND entry_gone_at IS NULL`,
+  ).bind(at, kind, id, userId).run();
   return json({ ok: true, action }, request, env);
 }

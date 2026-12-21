@@ -204,7 +204,7 @@ export async function recordingsOf(env: Env, viewerId: string, code: string): Pr
       /* A past race's racer (past.ts): their log as the race kept it, while
          they still let others replay their races. */
       if (await optedOut(env, r.user_id, "live_replay")) continue;
-      const run = await env.DB.prepare(`SELECT log FROM live_race_runs WHERE race_id = ? AND user_id = ?`).bind(r.race_id, r.user_id).first<{ log: string | null }>();
+      const run = await env.DB.prepare(`SELECT log FROM live_race_runs WHERE race_id = ? AND user_id = ? AND removed_at IS NULL`).bind(r.race_id, r.user_id).first<{ log: string | null }>();
       if (!run || !run.log) continue;
       out.push({ handle: r.handle, wpm: r.wpm, acc: r.acc, ms: r.ms, log: run.log, named });
       continue;

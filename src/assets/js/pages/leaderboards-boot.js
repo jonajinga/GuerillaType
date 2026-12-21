@@ -73,6 +73,8 @@ import { speedUnit, speedValue, speedText, fillUnitLabels } from "../util/speed-
 import { swipeToClose } from "../util/sheet-swipe.js";
 import { icon } from "../util/icons.js";
 import { shownAccuracy } from "../util/number-look.js";
+import { isRatedBoard } from "../engine/rating.js";
+import { verifiedMark } from "../lb/verified.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -332,7 +334,7 @@ function paintControls() {
   el.controls.hidden = false;
   /* The board's name, before its rows come: Change board sits beside
      it, so a choice can be made whether the board loads or not. */
-  if (!linkKind() && (!current || current.board !== board())) el.heading.textContent = boardName(board());
+  if (!linkKind() && (!current || current.board !== board())) { el.heading.textContent = boardName(board()); paintVerified(board()); }
   if (finder) finder.show();
   paintLink();
   paintYoursMark();
@@ -392,6 +394,7 @@ function paintLink() {
   el.linkA.href = one.href;
   el.linkName.textContent = linkName(one);
   el.heading.textContent = (kindById(kind) || {}).name || "Leaderboard";
+  paintVerified(null);
   picker.paint({ kind, test, quote: false, lang, link, win: "", periods: "none" });
   paintList();
 }
@@ -555,6 +558,7 @@ function render(data) {
   const entries = Array.isArray(data.entries) ? data.entries : [];
   const closed = data.period !== "all" && data.period !== periodNow() && !(legacy && !data.resetsAt && spec().windowed);
   el.heading.textContent = boardName(data.board);
+  paintVerified(data.board);
   paintWindow(data);
   paintReset();
   const total = friends ? entries.length : Number(data.total) || entries.length;
@@ -610,6 +614,15 @@ function paintStand(data, closed) {
   el.standGap.hidden = !el.standGap.textContent;
   el.standGo.textContent = goalLabel(me);
   el.standGo.href = runHref(data.board);
+}
+
+/* Verified (rating plan, P3): on a rated board every row is a run the
+   server replayed, so the mark is drawn once beside the heading and each
+   row's spoken label ends ", verified". A layout board is its base's. */
+function ratedHere(b) { return !!b && isRatedBoard(String(b).split("~")[0]); }
+function paintVerified(b) {
+  el.heading.parentElement.querySelector(".ranked-result__verified")?.remove();
+  if (ratedHere(b)) el.heading.after(verifiedMark());
 }
 
 /* The board: the top ten, then the places far from yours folded into
@@ -793,6 +806,7 @@ function row(e, me, mine) {
   /* The name, the flag and "(you)" in one line that wraps (release
      250): each keeps its own room, so none is drawn over another. */
   const line = span("lb__who-line", "");
+  const said = ratedHere(current && current.board) ? span("visually-hidden", ", verified") : null;
   const open = document.createElement("button");
   open.type = "button";
   open.className = "lb__open";
@@ -807,6 +821,7 @@ function row(e, me, mine) {
   const r = rankByNo(rankFor(e.handle, e.rankNo));
   if (r) open.append(" ", span("lb__rk", r.name));
   line.appendChild(open);
+  if (said) line.appendChild(said);
   /* Yours is marked in words as well as by its color. */
   if (isMe) line.appendChild(span("lb__you", "(you)"));
   /* The place just above yours is the one to beat, and says so. */

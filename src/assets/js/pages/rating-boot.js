@@ -14,7 +14,8 @@
    The rules live in engine/rating.js, shared with the account service;
    every number here is the service's own. */
 
-import { ordinal } from "../lb/boards.js";
+import { ordinal, boardName } from "../lb/boards.js";
+import { verifiedMark } from "../lb/verified.js";
 import { codenameBits } from "../social/rank-tag.js";
 
 const $ = (id) => document.getElementById(id);
@@ -57,6 +58,40 @@ function paintKinds(kinds) {
   }
 }
 
+/* Your best runs, from GET /rating/me. Each is rated and was replayed by
+   the server, so Verified is drawn once at the head of the list and each
+   row's spoken label ends ", verified". */
+function paintBest(best) {
+  const box = $("rating-best");
+  const ol = $("rating-best-list");
+  if (!box || !ol) return;
+  const rows = (Array.isArray(best) ? best : []).filter((b) => b && typeof b.board === "string");
+  box.hidden = !rows.length;
+  const head = $("rating-best-h");
+  if (head) {
+    head.querySelector(".ranked-result__verified")?.remove();
+    if (rows.length) head.append(" ", verifiedMark());
+  }
+  ol.replaceChildren(...rows.map((b) => {
+    const li = document.createElement("li");
+    const row = document.createElement("div");
+    row.className = "glist__row";
+    const label = document.createElement("span");
+    label.className = "glist__label";
+    label.append(boardName(String(b.board).split("~")[0]));
+    const said = document.createElement("span");
+    said.className = "visually-hidden";
+    said.textContent = ", verified";
+    label.append(said);
+    const value = document.createElement("span");
+    value.className = "glist__value";
+    value.textContent = `${(Math.round(Number(b.points) * 10) / 10).toLocaleString("en-US")} points`;
+    row.append(label, value);
+    li.append(row);
+    return li;
+  }));
+}
+
 const handle = () => {
   const a = account && account.getAccount();
   return a && a.user ? a.user.handle : null;
@@ -84,6 +119,7 @@ async function paintMine(lb) {
   }
   set($("rating-runs"), `${whole(d.runs)} of ${whole(d.full)}`);
   paintKinds(d.kinds);
+  paintBest(d.best);
   set($("rating-shown"), d.public ? "On" : "Off");
   const priv = $("rating-private");
   if (priv) priv.hidden = !!d.public;

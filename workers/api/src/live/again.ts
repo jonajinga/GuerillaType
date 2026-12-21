@@ -53,7 +53,7 @@ export async function raceAgain(request: Request, env: Env, ctx: ExecutionContex
   if (!pick) throw gone;
 
   const others = (await env.DB.prepare(
-    `SELECT DISTINCT user_id FROM live_race_runs WHERE race_id = ? AND user_id IS NOT NULL AND user_id != ?`,
+    `SELECT DISTINCT user_id FROM live_race_runs WHERE race_id = ? AND user_id IS NOT NULL AND user_id != ? AND removed_at IS NULL`,
   ).bind(pick.id, user.id).all<{ user_id: string }>()).results ?? [];
   const ask: string[] = [];
   for (const o of others) {

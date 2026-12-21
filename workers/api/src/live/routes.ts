@@ -410,7 +410,7 @@ async function replay(request: Request, env: Env, ctx: ExecutionContext, rawCode
   }
   if (!pick) throw notFound();
   const runs = ((await env.DB.prepare(
-    `SELECT user_id, guest_id, handle, place, wpm, acc, ms, log FROM live_race_runs WHERE race_id = ? AND place IS NOT NULL ORDER BY place`,
+    `SELECT user_id, guest_id, handle, place, wpm, acc, ms, log FROM live_race_runs WHERE race_id = ? AND place IS NOT NULL AND removed_at IS NULL ORDER BY place`,
   ).bind(pick.id).all<RunRow>()).results ?? []);
   const viewerId = who && who.user ? who.user : "";
   const racers: Record<string, unknown>[] = [];
