@@ -554,8 +554,10 @@ console.log("H. On-screen keyboard");
   first = await page.evaluate(() => window.__tt.target.slice(0, 3));
   await page.keyboard.type(first + " ", { delay: 60 });
   r = await lit();
-  const want = Array.from(first.toLowerCase());
-  chk(r.mode === "react" && want.every((c) => r.pressed.includes(c)) && r.pressed.includes("_space"), "H. react: each pressed key lights, the space bar too", JSON.stringify(r.pressed) + " want " + want.join(""));
+  /* A two-letter first word ("or") makes the third key typed a space,
+     whose cap is named _space. */
+  const want = Array.from(first.toLowerCase(), (c) => (c === " " ? "_space" : c));
+  chk(r.mode === "react" && want.every((c) => r.pressed.includes(c)) && r.pressed.includes("_space"), "H. react: each pressed key lights, the space bar too", JSON.stringify(r.pressed) + " want " + want.join(" "));
   chk(r.next.length === 0 && r.nowNext === 0 && r.finger === "", "H. react: the next key is never lit and no finger is named", JSON.stringify(r));
   await page.waitForTimeout(400);
   chk((await lit()).nowPressed === 0, "H. react: a lit key goes dark again in a moment");
