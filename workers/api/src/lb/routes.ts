@@ -229,7 +229,7 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   /* Speed counts whole words from release 561; a page loaded before that
      claims every right character on its own. Either claim is accepted,
      and the board always shows this replay's whole-word speed. */
-  const wpmOff = Math.min(Math.abs(cw! - v.wpm), Math.abs(cw! - (v.charsWpm ?? v.wpm)));
+  const wpmOff = Math.min(Math.abs(cw! - v.wpm), Math.abs(cw! - (("charsWpm" in v ? v.charsWpm : undefined) ?? v.wpm)));
   if (wpmOff > CLAIM_TOLERANCE || Math.abs(cr! - v.raw) > CLAIM_TOLERANCE || Math.abs(ca! - v.acc) > CLAIM_TOLERANCE) {
     return refuse("mismatch", [], computed);
   }
