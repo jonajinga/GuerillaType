@@ -282,7 +282,7 @@ export function cleanQuarters(v: unknown): Summary["quarters"] | undefined {
      site's own lists (a name from the names list, never typed) */
   const petId = out.places[PET_PLACE];
   const animal = typeof petId === "string" ? petOfThing(petId) : null;
-  if (animal) out.pet = petLook(v.pet, animal.id);
+  if (animal) out.pet = petLook(v.pet, animal.id) ?? undefined;
   if (isDay(v.since)) out.since = v.since as string;
   if (isDay(v.day)) out.day = v.day as string;
   return out;

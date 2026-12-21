@@ -299,7 +299,7 @@ describe("milestones pay through the Trading Post, once and as counted", () => {
        held in the middle of a week: in a week's first hour and a half
        some of them would count in the week before. */
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(weekStart(weekOf(Date.now())) + 3.5 * 86_400_000);
+    vi.setSystemTime(weekStart(weekOf(Date.now()))! + 3.5 * 86_400_000);
     try {
     const a = await signIn();
     const week = weekOf(Date.now());
