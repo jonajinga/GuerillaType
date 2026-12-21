@@ -312,7 +312,7 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .mode-sheet[open]{display:flex;flex-direction:column;overflow:hidden}
 .mode-sheet__pages{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .mode-sheet__main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-.mode-sheet__body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.mode-sheet__body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-inline:var(--space-2);overscroll-behavior:contain}
 .mode-sheet[data-page="mode"]{height:min(88vh,88svh)}
 .mode-sheet__page{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg-0);transform:translateX(100%);visibility:hidden}
 .mode-sheet[data-page="mode"] .mode-sheet__page{transform:none;visibility:visible}
@@ -362,7 +362,7 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
   .mode-sheet[open]{display:flex;flex-direction:column}
   .mode-sheet__top{flex:none}
   .mode-sheet__title{font-size:1.375rem}
-  .mode-sheet__body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .mode-sheet__body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-inline:var(--space-2);overscroll-behavior:contain}
   .mode-sheet .mode-bar{gap:var(--space-2)}
   .mode-sheet .mode-bar__cluster[data-for="time"],
   .mode-sheet .mode-bar__cluster[data-for="words"]{grid-template-columns:repeat(5, minmax(0, 1fr))}
@@ -689,6 +689,23 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .live-panel__watch{margin-top:var(--space-2)}
 .live-watch{position:relative;display:flex;flex-direction:column;gap:var(--space-3);margin:var(--space-3) 0 0;max-width:62ch}
 .live-watch__places{order:2;margin:0}
+/* Follow (release S5, item 9): a control of the racers' codenames above the text, and the followed racer's line beside it. A codename wraps, never cut. */
+.live-follow{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);margin:0}
+.live-follow[hidden]{display:none}
+.live-follow__label{font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-1)}
+.live-follow__ctl{flex:1 1 14rem;min-width:0}
+.live-follow__seg{overflow-x:visible}
+.live-follow__seg .seg__opt{white-space:normal;overflow-wrap:anywhere;text-align:center;padding-block:.35rem}
+.live-follow .pop-btn{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left}
+.live-follow__stats{flex:1 1 100%;margin:0;font-size:var(--fs-200);color:var(--fg-2);overflow-wrap:anywhere}
+/* The followed text scrolls inside a window of about five lines, with the cursor; text that fits does not scroll. */
+.live-watch--follow .live-watch__text{max-height:calc(var(--fs-400, 1.125rem) * 15);overflow-y:auto;overflow-x:hidden;padding-inline:var(--space-2);overscroll-behavior:contain}
+.live-watch--follow .live-watch__text:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){
+  .live-watch--follow .live-watch__text{scroll-behavior:smooth}
+}
+.live-between{margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-2);overflow-wrap:anywhere}
+.live-between[hidden]{display:none}
 .live-watch__text{order:1;position:relative;margin:0;text-align:left;padding:var(--space-4) 0 0;font-family:var(--font-mono, ui-monospace, monospace);font-size:var(--fs-400, 1.125rem);line-height:2.1;color:var(--fg-1);white-space:pre-wrap;overflow-wrap:anywhere}
 .live-watch[data-hold="1"] .live-watch__text{opacity:.45}
 .live-watch__cursor{position:absolute;left:0;top:0;width:0;border-left:2px solid hsl(calc(var(--n, 0) * 47 + 200) 65% 45%);pointer-events:none;will-change:transform}

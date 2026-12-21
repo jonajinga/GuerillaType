@@ -19,6 +19,7 @@ import { generateHandle } from "../auth/handle.js";
 import { normalizeInvite } from "../../../../src/assets/js/social/invites.js";
 import { KINDS } from "../../../../src/assets/js/live/messages.js";
 import type { Env } from "../env.js";
+import { mine } from "./mine.js";
 import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendDaily } from "./limits.js";
 
 /* Live races: the routes (plans/duels-and-live-races.md, B13), all under
@@ -525,6 +526,7 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   if (parts[1] === "race" && parts.length === 4 && parts[3] === "open" && m === "GET") return getRoomOpen(request, env, ctx, parts[2]!);
   if (parts[1] === "race" && parts.length === 4 && parts[3] === "open" && m === "PUT") return setRoomOpen(request, env, ctx, parts[2]!);
   if (m === "GET" && parts.length === 2 && parts[1] === "open") return openRaces(request, env, ctx);
+  if (m === "GET" && parts.length === 2 && parts[1] === "mine") return mine(request, env, ctx);
   if (parts.length === 2 && parts[1] === "open-switch" && m === "GET") return getOpenSwitch(request, env, ctx);
   if (parts.length === 2 && parts[1] === "open-switch" && m === "PUT") return setOpenSwitch(request, env, ctx);
   return null;

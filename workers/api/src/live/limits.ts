@@ -29,6 +29,10 @@ export const RUN_GRACE_MS = 30_000;
    keeps a seat in a race for good; in a lobby it frees a seat whose person
    has been gone longer than this, the next time anyone asks. */
 export const RECONNECT_GRACE_MS = 30_000;
+/* A racer with no key for this long after the start, or after their last
+   key, is moved to the watchers and their run ends unfinished (owner,
+   December 20, 2026: 20 seconds). Held seats and Race again are as they were. */
+export const IDLE_MS = 20_000;
 /* B5: five seconds from the call to the start. */
 export const COUNTDOWN_MS = 5_000;
 /* Messages from one socket: 4 a second; a message: 256 bytes. */
