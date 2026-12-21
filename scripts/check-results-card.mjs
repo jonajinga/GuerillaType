@@ -1192,14 +1192,21 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   await p.waitForTimeout(1200);
   const a = await p.evaluate(() => {
     const head = document.querySelector("#tt-results .results__heading");
-    const r = head.getBoundingClientRect();
+    const r = document.getElementById("tt-results").getBoundingClientRect();
     const ptr = document.getElementById("results-pointer");
+    const pr = ptr && !ptr.hidden ? ptr.getBoundingClientRect() : null;
+    const bar = document.getElementById("tab-bar");
+    const br = bar && bar.offsetParent !== null ? bar.getBoundingClientRect() : null;
+    const said = [...document.querySelectorAll('[role="status"]')].map((x) => x.textContent).filter((x) => /^Results (below|above)\./.test(x));
     return { y: Math.round(window.scrollY), inView: r.bottom > 0 && r.top < innerHeight, focus: document.activeElement === head,
-      ptr: !!ptr && !ptr.hidden, text: ptr ? ptr.textContent : "", tall: ptr && !ptr.hidden ? Math.round(ptr.getBoundingClientRect().height) : 0 };
+      ptr: !!pr, text: ptr ? ptr.textContent : "", tall: pr ? Math.round(pr.height) : 0,
+      clearOfBar: !pr || !br || br.height === 0 || pr.bottom <= br.top, oneLine: !pr || pr.height < 60, said: said.length };
   });
   chk(a.y === before, `S. ${w} px, off: the page stays where it is when the run ends`, `${before} -> ${a.y}`);
   chk(a.focus, `S. ${w} px, off: focus is on the card's heading`);
   chk(!a.inView && a.ptr && /^Results (below|above)$/.test(a.text) && a.tall >= 44, `S. ${w} px, off: with the card out of view, one line leads to it, 44 px tall`, JSON.stringify(a));
+  chk(a.clearOfBar, `S. ${w} px, off: the line sits above the bottom tab bar`, JSON.stringify(a));
+  chk(a.said === 1, `S. ${w} px, off: it is said once, politely`, JSON.stringify(a));
   if (a.ptr) {
     await p.click("#results-pointer");
     await p.waitForTimeout(600);
