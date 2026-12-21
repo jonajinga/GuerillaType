@@ -80,7 +80,7 @@
         count is written by picture-menu-card.js, and the line is hidden
         until there are some points. -#}
     <div class="pm-card__side">
-      <div><a class="pm-card__coins" href="/you/pay/" data-tip="GuerillaCoin, in the Pay book" data-tip-quiet{% if page.url == "/you/pay/" %} aria-current="page"{% endif %}><span class="pm-coin" role="img" aria-label="GuerillaCoin">{{ depotArt.coin(20) | safe }}</span><span data-pm-coins>0</span></a></div>
+      <div><a class="pm-card__coins" href="/you/pay/" data-tip="GuerillaCoin, in the Pay book" data-tip-quiet{% if page.url == "/you/pay/" %} aria-current="page"{% endif %}><span class="pm-coin" role="img" aria-label="GuerillaCoin">{{ depotArt.coinImg(20) | safe }}</span><span data-pm-coins>0</span></a></div>
       <div data-pm-service-row hidden><a class="pm-card__coins" href="/you/service/" data-pm-service data-tip="Service points this week" data-tip-quiet{% if page.url == "/you/service/" %} aria-current="page"{% endif %}><span class="pm-logbook" aria-hidden="true">{{ depotArt.logbook(20) | safe }}</span><span data-pm-service-n></span></a></div>
     </div>
   </div>

@@ -177,7 +177,7 @@ console.log("\n## B. Opening");
         if (!k) return null;
         const coin = k.querySelector(".pm-coin");
         const nm = k.querySelector("[data-pm-name]"), links = [...k.querySelectorAll("a[href]")].filter((a) => a.getClientRects().length);
-        return { coinRole: coin && coin.getAttribute("role"), coinName: coin && coin.getAttribute("aria-label"), svg: !!(coin && coin.querySelector("svg")), num: k.querySelector("[data-pm-coins]").textContent.trim(), word: /GuerillaCoin/i.test(k.innerText), name: nm.textContent.trim(), nameShown: nm.getClientRects().length > 0,
+        return { coinRole: coin && coin.getAttribute("role"), coinName: coin && coin.getAttribute("aria-label"), svg: !!(coin && coin.querySelector('svg, img.coin[src^="/assets/img/coin-"]')), num: k.querySelector("[data-pm-coins]").textContent.trim(), word: /GuerillaCoin/i.test(k.innerText), name: nm.textContent.trim(), nameShown: nm.getClientRects().length > 0,
           links: links.map((a) => a.getAttribute("href").replace(/\?.*$/, "")), second: links[1] ? { id: links[1].id, text: links[1].textContent.trim(), h: Math.round(links[1].getBoundingClientRect().height), svgs: links[1].querySelectorAll("svg").length, from: /\?from=%2Fprivacy%2F$/.test(links[1].getAttribute("href")) } : null };
       })(),
       text: m.innerText,

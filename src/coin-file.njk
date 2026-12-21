@@ -1,0 +1,6 @@
+---
+permalink: "{{ depotArt.coinFile.path }}"
+eleventyExcludeFromCollections: true
+---
+{#- The coin as a file (src/_data/depotArt.js, coinImg), for the You menu. -#}
+{{ depotArt.coinFile.svg | safe }}
