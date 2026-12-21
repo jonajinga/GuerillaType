@@ -4,10 +4,13 @@
    the two finishes look alike, and nothing in it is a duel's own word.
 
    placeList(rows) -> <ol class="place-list">. A row is
-     { place, handle, pic, rankNo, you, wpm, acc, won, note }
+     { place, handle, pic, rankNo, you, wpm, acc, won, note, rating }
    `place` is the number (a tie gives both rows 1), `you` marks the
    viewer's own row with the word "You", `won` puts the trophy on the
-   row, and `note` is one short line under the row, or nothing. The
+   row, and `note` is one short line under the row, or nothing.
+   `rating` is the person's season rating when it is known and shown
+   (social/ratings-of.js): a small line, "Rating 2,180", under the
+   codename, and ", rating 2,180" in the row's label. The
    speed is in the person's own unit. Each row is labeled in words for a
    screen reader: "1st, CedarHeron219, 91 wpm, 98.4%". A codename is
    whole, and wraps onto a line of its own before it is cut.
@@ -53,7 +56,9 @@ export function placeList(rows) {
     li.className = "place-list__row";
     if (r.you) li.dataset.you = "";
     if (r.won) li.dataset.won = "";
-    li.setAttribute("aria-label", `${ordinal(r.place)}, ${r.handle}, ${speed}, ${accText(r.acc)}`);
+    const rated = Number.isFinite(Number(r.rating)) && Number(r.rating) > 0 ? Math.round(Number(r.rating)) : 0;
+    const ratedText = rated ? rated.toLocaleString("en-US") : "";
+    li.setAttribute("aria-label", `${ordinal(r.place)}, ${r.handle}${rated ? `, rating ${ratedText}` : ""}, ${speed}, ${accText(r.acc)}`);
 
     const place = document.createElement("span");
     place.className = "place-list__place";
@@ -76,6 +81,12 @@ export function placeList(rows) {
       name.hidden = true;
       who.append(you, name);
     } else who.append(name);
+    if (rated) {
+      const rt = document.createElement("span");
+      rt.className = "place-list__rating";
+      rt.textContent = `Rating ${ratedText}`;
+      who.append(rt);
+    }
 
     const figures = document.createElement("span");
     figures.className = "place-list__figures";

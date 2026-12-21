@@ -201,6 +201,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "PUT" && pathname === "/leagues") return leagues.put(request, env, ctx);
   // The rating and its seasons (release 37, rebuilt in release 578). See src/lb/rating.ts.
   if (m === "GET" && pathname === "/rating") return rating.board(request, env, ctx);
+  if (m === "GET" && pathname === "/rating/of") return rating.ratingsOf(request, env, ctx);
   if (m === "GET" && pathname === "/rating/me") return rating.mine(request, env, ctx);
   if (m === "PUT" && pathname === "/rating/public") return rating.setPublic(request, env, ctx);
   // How rare each ribbon is (ribbons and devices). See src/profile/ribbons.ts.

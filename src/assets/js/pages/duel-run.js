@@ -45,6 +45,7 @@ import { partsOf, timeText } from "../social/relay.js";
 import { seriesLine, roundLine } from "../social/best-of.js";
 import { codenameText, setCodename, ownRankNo } from "../social/rank-tag.js";
 import { placeList, placeTwo } from "../social/place-list.js";
+import { ratingFor, wantRatings } from "../social/ratings-of.js";
 import { whenText } from "../lb/countdown.js";
 import { browserAverage } from "../social/my-average.js";
 
@@ -761,7 +762,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
       show(title, body, backOf(d), kind.details ? kind.details(d) : "");
       /* The duel of the day, typed: the same list the finish ends on. */
       const p = kind.closedList && kind.places ? kind.places(d) : null;
-      if (p) { const { rows } = await placeRows(p); panel.querySelector(".ranked-panel__body").after(placeList(rows)); }
+      if (p) { const { rows } = await placeRows(p); drawList(panel.querySelector(".ranked-panel__body"), p, rows); }
       if (kind.after) kind.after(d, panel, loadApi);
       return null;
     }
@@ -829,16 +830,31 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
       me = acct.signedInHandle();
       pic = mp.shownPicture();
     } catch { /* the letter will do */ }
-    const you = { handle: me || "You", pic, rankNo: me ? ownRankNo() : undefined, you: true, wpm: p.me.wpm, acc: p.me.acc };
-    const rows = placeTwo(you, p.them, p.tie);
+    const you = { handle: me || "You", pic, rankNo: me ? ownRankNo() : undefined, you: true, wpm: p.me.wpm, acc: p.me.acc, rating: me ? ratingFor(me) : undefined };
+    const rows = placeTwo(you, { ...p.them, rating: ratingFor(p.them.handle) }, p.tie);
     const faster = rows[0].place === rows[1].place ? "tie" : rows[0].you ? "me" : "them";
     return { rows, faster };
+  }
+  /* The list after `anchor`, and drawn again when the two season ratings
+     (social/ratings-of.js) arrive after it, so a name shows its rating
+     without the finish waiting for it. */
+  function drawList(anchor, p, rows) {
+    let ol = placeList(rows);
+    anchor.after(ol);
+    wantRatings(rows.filter((r) => !(r.you && r.handle === "You")).map((r) => r.handle), async () => {
+      if (!ol.isConnected) return;
+      const next = placeList((await placeRows(p)).rows);
+      if (!ol.isConnected) return;
+      ol.replaceWith(next);
+      ol = next;
+    });
+    return ol;
   }
   async function showPlaces(box, verdict, p, local) {
     const { rows, faster } = await placeRows(p);
     verdict.classList.add("visually-hidden");
     verdict.textContent = faster === "tie" ? "Dead even." : faster === "me" ? "You were faster." : `${p.them.handle} was faster.`;
-    verdict.after(placeList(rows));
+    drawList(verdict, p, rows);
     if (p.notCounted) {
       const n = document.createElement("p");
       n.className = "ranked-result__note";

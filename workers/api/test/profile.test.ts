@@ -122,6 +122,10 @@ describe("public profile: the summary is validated and clamped", () => {
     /* A level in Cyrillic or Greek letters names its alphabet; any other value is no level at all. */
     expect(cleanSummary({ skill: { level: 5, xp: 10, layout: "qwerty", input: "keyboard", script: "cyrl" } }).skill).toEqual({ level: 5, xp: 10, layout: "qwerty", input: "keyboard", script: "cyrl" });
     expect(cleanSummary({ skill: { level: 5, xp: 10, layout: "qwerty", input: "keyboard", script: "latn" } }).skill).toBeUndefined();
+    const wpmOf = (wpm: unknown) => cleanSummary({ skill: { level: 5, xp: 10, layout: "qwerty", input: "keyboard", wpm } }).skill;
+    expect(wpmOf(61.26)?.wpm).toBe(61.3);
+    expect(wpmOf(400)?.wpm).toBe(400);
+    for (const bad of [0, -3, 400.5, 9999, NaN, "60", null]) expect(wpmOf(bad)).toEqual({ level: 5, xp: 10, layout: "qwerty", input: "keyboard" });
     expect(cleanSummary({ skill: { level: 5, xp: 10, layout: "qwerty", input: "keyboard", script: "<b>" } }).skill).toBeUndefined();
     expect(cleanSummary([1, 2])).toEqual(cleanSummary({}));
   });

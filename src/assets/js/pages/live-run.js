@@ -84,6 +84,7 @@ import { createLiveClient } from "../live/client.js";
 import { placeList, ordinal } from "../social/place-list.js";
 import { setCodename } from "../social/rank-tag.js";
 import { discNode } from "../social/person.js";
+import { ratingFor, wantRatings } from "../social/ratings-of.js";
 import { duelUrl } from "../social/open-duels.js";
 import { normalizeInvite } from "../social/invites.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
@@ -367,6 +368,13 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     saveMutes();
   }
 
+  /* The season rating beside a codename (social/ratings-of.js): asked for
+     once, and the lists redrawn when it arrives. A guest has none. */
+  const redrawRatings = () => { if (S.phase === "finished" && box && box.isConnected && S.view !== "lobby") renderFinish(); else paintLobby(); };
+  const wantOf = (...seats) => wantRatings(seats.filter((x) => x && !x.guest).map((x) => x.handle), redrawRatings);
+  const ratingOf = (x) => (x && !x.guest ? ratingFor(x.handle) : undefined);
+  const ratingTail = (r) => (r && r.rating ? `, rating ${Math.round(r.rating).toLocaleString("en-US")}` : "");
+
   const seatRow = (n, s) => {
     const li = el("li", "live-seat");
     li.dataset.n = String(n);
@@ -380,6 +388,9 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     setCodename(name, s.handle, s.rank || undefined);
     who.append(discNode(s.handle, "live-seat__disc", s.pic, s.rank || undefined, { patch: false }), name);
     if (n === S.me) name.append(el("span", "live-seat__you", " (you)"));
+    wantOf(s);
+    const pts = ratingOf(s);
+    if (pts) who.append(el("span", "live-seat__rating", `Rating ${Math.round(pts).toLocaleString("en-US")}`));
     /* The seat's state in words at the row's end (the lobby of December
        16, 2026): Ready with its check, Not ready, or Reconnecting. */
     const state = el("span", "live-seat__state");
@@ -910,7 +921,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     const m = meSeat();
     const mine = S.engine ? S.engine.cursor : 0;
     const rows = [
-      { n: S.me, handle: m ? m.handle : "You", pic: m ? m.pic : null, rankNo: m && m.rank ? m.rank : undefined, you: true, wpm: myWpm(), i: mine },
+      { n: S.me, handle: m ? m.handle : "You", pic: m ? m.pic : null, rankNo: m && m.rank ? m.rank : undefined, you: true, wpm: myWpm(), i: mine, rating: ratingOf(m) },
     ];
     const runMs = S.engine && S.engine.startTs ? S.engine.now() - S.engine.startTs : 0;
     for (const t of others()) {
@@ -919,10 +930,10 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
         /* A recording (release 540): where it stood this far into the run,
            and its speed so far, never its final one. */
         const i = runMs > 0 ? Math.floor(theirChars(runMs, tr)) : 0;
-        rows.push({ n: t.n, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, wpm: runMs > 0 ? (i / 5) / (runMs / 60000) : 0, i, rec: true });
+        rows.push({ n: t.n, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, wpm: runMs > 0 ? (i / 5) / (runMs / 60000) : 0, i, rec: true, rating: ratingOf(t) });
         continue;
       }
-      rows.push({ n: t.n, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, wpm: theirWpm(tr), i: tr.samples.length ? tr.samples[tr.samples.length - 1].i : 0, gone: !t.here });
+      rows.push({ n: t.n, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, wpm: theirWpm(tr), i: tr.samples.length ? tr.samples[tr.samples.length - 1].i : 0, gone: !t.here, rating: ratingOf(t) });
     }
     rows.sort((a, b) => b.i - a.i || (a.you ? -1 : b.you ? 1 : a.n - b.n));
     let place = 0, prev = null;
@@ -932,8 +943,9 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   function drawRaceList(force) {
     const now = performance.now();
     if (!force && now - S.lastRender < SEND_GAP_MS) return;
+    wantOf(meSeat(), ...others());
     const rows = racingRows();
-    const sig = rows.map((r) => `${r.handle}:${r.place}:${speedFigure(r.wpm, 0)}:${r.gone ? 1 : 0}`).join("|");
+    const sig = rows.map((r) => `${r.handle}:${r.place}:${speedFigure(r.wpm, 0)}:${r.gone ? 1 : 0}:${r.rating || 0}`).join("|");
     if (group()) showNearest();
     S.lastRender = now;
     if (sig === S.lastSig) return;
@@ -948,7 +960,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       const acc = li.querySelector(".place-list__acc");
       if (acc) acc.remove();
       const r = shown[k];
-      li.setAttribute("aria-label", `${ordinal(r.place)}, ${r.handle}${r.rec ? ", recording" : ""}, ${speed(r.wpm)}`);
+      li.setAttribute("aria-label", `${ordinal(r.place)}, ${r.handle}${ratingTail(r)}${r.rec ? ", recording" : ""}, ${speed(r.wpm)}`);
       /* On its own line under the name, beside the speed, so a codename
          keeps the row's width (the owner, December 20, 2026). */
       if (r.rec) li.append(recMark());
@@ -1689,7 +1701,8 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
      list by speed, a run that did not count or finish last. */
   function rowsWithRecs() {
     const real = rowsFromResult();
-    const recs = (S.rn && S.rn.live ? S.rn.live : []).map((r) => ({ n: r.n, handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, you: false, wpm: r.wpm, acc: r.acc, rec: true }));
+    const recs = (S.rn && S.rn.live ? S.rn.live : []).map((r) => ({ n: r.n, handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, you: false, wpm: r.wpm, acc: r.acc, rec: true, rating: ratingFor(r.handle) }));
+    wantRatings(recs.map((r) => r.handle), redrawRatings);
     const all = [...real, ...recs];
     const ok = all.filter((r) => r.figures !== false).sort((a, b) => b.wpm - a.wpm || (a.you ? -1 : b.you ? 1 : 0));
     const rest = all.filter((r) => r.figures === false);
@@ -1705,11 +1718,13 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     const tie = counted.length >= 2 && Math.abs(counted[0].wpm - counted[1].wpm) < 0.5;
     return list.map((r) => {
       const s = seatOf(r.n);
+      wantOf(s);
       const level = r.state === "counted" && tie && Math.abs(counted[0].wpm - r.wpm) < 0.5;
       const row = {
         n: r.n, place: level ? 1 : r.place, handle: s ? s.handle : "A racer", pic: s ? s.pic : null,
         rankNo: s && s.rank ? s.rank : undefined, you: r.n === S.me, wpm: r.wpm, acc: r.acc,
         won: r.state === "counted" && counted.length >= 2 && !tie && r.place === 1,
+        rating: ratingOf(s),
       };
       if (r.state === "not counted") { row.note = "Not counted"; row.figures = false; }
       else if (r.state === "did not finish") { row.note = "Did not finish"; row.figures = false; }
@@ -1724,7 +1739,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       if (rows[k].figures === false) {
         const f = li.querySelector(".place-list__figures");
         if (f) f.remove();
-        li.setAttribute("aria-label", `${ordinal(rows[k].place)}, ${rows[k].handle}, ${rows[k].note}`);
+        li.setAttribute("aria-label", `${ordinal(rows[k].place)}, ${rows[k].handle}${ratingTail(rows[k])}, ${rows[k].note}`);
       }
     });
     return ol;
@@ -1733,7 +1748,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   function ownRow(note) {
     const m = meSeat();
     const own = S.own || {};
-    return { n: S.me, place: 1, handle: m ? m.handle : "You", pic: m ? m.pic : null, rankNo: m && m.rank ? m.rank : undefined, you: true, wpm: own.wpm || 0, acc: own.acc || 0, note };
+    return { n: S.me, place: 1, handle: m ? m.handle : "You", pic: m ? m.pic : null, rankNo: m && m.rank ? m.rank : undefined, you: true, wpm: own.wpm || 0, acc: own.acc || 0, note, rating: ratingOf(m) };
   }
 
   function renderFinish() {
@@ -1748,7 +1763,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       ol.querySelectorAll(".place-list__row").forEach((li, k) => {
         if (!rows[k] || !rows[k].rec) return;
         li.append(recMark());
-        li.setAttribute("aria-label", `${ordinal(rows[k].place)}, ${rows[k].handle}, recording, ${speed(rows[k].wpm)}`);
+        li.setAttribute("aria-label", `${ordinal(rows[k].place)}, ${rows[k].handle}${ratingTail(rows[k])}, recording, ${speed(rows[k].wpm)}`);
       });
       const mine = (S.result || []).find((r) => r.n === S.me);
       const myRow = rows.find((r) => r.you);
@@ -1763,9 +1778,10 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       /* A moment of the browser's own figure, then the replay's. */
       const rows = [ownRow(S.own && S.own.refused ? "Not counted" : "")];
       rowsNow = rows;
+      wantOf(meSeat(), ...others());
       for (const t of others()) {
         const tr = track(t.n);
-        rows.push({ n: t.n, place: rows.length + 1, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, wpm: theirWpm(tr), acc: 0, note: tr.fin !== null ? "Finished" : "Still typing" });
+        rows.push({ n: t.n, place: rows.length + 1, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, wpm: theirWpm(tr), acc: 0, note: tr.fin !== null ? "Finished" : "Still typing", rating: ratingOf(t) });
       }
       ol = placeList(rows);
       ol.querySelectorAll(".place-list__row").forEach((li, k) => {
