@@ -225,8 +225,13 @@ if (!built) {
     chk(!/Weekly hour|weekly hour/.test(guide) && !/weekly hour/i.test(priv), "the guide and the privacy page say nothing of it");
   } else {
     chk(existsSync(page), "the page is built");
-    const compete = existsSync(join(SITE, "menu", "compete", "index.html")) ? (site("menu/compete/index.html").match(/<main\b[\s\S]*?<\/main>/) || [""])[0] : "";
-    chk(/href="?\/weekly-hour\/"?/.test(compete) && !/lb\/hour-row\.js/.test(compete), "Compete's page holds the Weekly hour link, and no script that draws a group for it (release 125)");
+    /* Since the menus' contents (December 10, 2026) Compete's page shows
+       the three groups the header's panel shows, and since release 537
+       Head to head is one of them where This week was; every other link
+       is on Everything in Compete (/menu/compete/all/). */
+    const mainOf = (p) => existsSync(join(SITE, ...p.split("/"))) ? (site(p).match(/<main\b[\s\S]*?<\/main>/) || [""])[0] : "";
+    const compete = mainOf("menu/compete/index.html"), all = mainOf("menu/compete/all/index.html");
+    chk(/href="?\/weekly-hour\/"?/.test(all) && !/lb\/hour-row\.js/.test(compete + all), "Everything in Compete holds the Weekly hour link, and neither page loads a script that draws a group for it (release 125)");
     chk(GUIDE.every((s) => guide.includes(s)), "the guide's section is there", GUIDE.filter((s) => !guide.includes(s)).join(" | "));
     chk(PRIVACY.every((s) => priv.includes(s)), "and the privacy paragraph", PRIVACY.filter((s) => !priv.includes(s)).join(" | "));
   }
