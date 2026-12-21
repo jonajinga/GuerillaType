@@ -18,6 +18,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 586: fewer picture files (2026-12-21)
+
+- Toward Cloudflare Pages' 20,000 files: the accounts build goes from 17,887 to 17,193 (694 fewer).
+- The background pictures keep their wide and tall AVIF alone: the 231 wide JPEGs, for browsers without AVIF, are gone. Such a browser shows the theme's own background: a picture that fails is hidden, on the first paint and after, and a look saved before names the JPEG, so the first paint asks for the AVIF instead.
+- The picker's 231 thumbnails move to scripts/lib/background-cells/ and are served in fifteen SVG sheets of sixteen (19 to 109 KB, 14 to 83 KB compressed), each thumbnail the very WebP it was, with a view for each picture (sheet.svg#alps-1), so the picker, Quarters and a picture's disc draw it as before (scripts/background-sheets.mjs).
+- The 249 flags move to scripts/lib/flag-drawings/ and are served as two sprites, each flag a symbol drawn as it is (scripts/flag-sprites.mjs): 189 small flags in one (141 KB, 41 KB compressed) and 60 large ones in another (1.4 MB, 453 KB compressed), fetched only when one shows. Every flag that was an img or an SVG image is now a use of its symbol. Opening the Depot's flag list now fetches both sprites at once, where it fetched the rows in view.
+- No page saves or exports a picture with a flag (the keyboard's picture and the share cards draw none), so nothing needed a flag inlined.
+- No What's new entry: a visitor sees nothing new.
+
 ## Release 586: Your picture keeps your latest choice (2026-12-21)
 
 - A disc that wears gear is drawn after its items' drawings load. social/person.js (dress) asked whether its drawing was still wanted before that wait and not after it, so an older drawing that arrived late took the place of a newer choice, and kept the room for the newer one's gear. It now asks again once the drawing is ready. check-gear-room failed now and then on the same fault; it also loaded a second copy of person.js, without the page's version, and now uses the page's own.

@@ -434,7 +434,7 @@ if (!B || !built) {
         await p.waitForSelector("#quarters-sheet[open]", { timeout: 3000 }).catch(() => {});
         const r = await p.evaluate(() => {
           const d = document.getElementById("quarters-sheet");
-          return { cards: [...d.querySelectorAll(".qcard")].map((c) => c.querySelector(".qcard__name").textContent), flag: !!d.querySelector('.qcard input[value="flag-cc-fr"]:checked') && !!d.querySelector('.qcard [data-q-fixed="country-flag"] image'), lead: d.querySelector("[data-quarters-sheet-lead]").textContent, link: (d.querySelector("[data-quarters-sheet-lead] a") || {}).href || "" };
+          return { cards: [...d.querySelectorAll(".qcard")].map((c) => c.querySelector(".qcard__name").textContent), flag: !!d.querySelector('.qcard input[value="flag-cc-fr"]:checked') && !!d.querySelector('.qcard [data-q-fixed="country-flag"] use'), lead: d.querySelector("[data-quarters-sheet-lead]").textContent, link: (d.querySelector("[data-quarters-sheet-lead] a") || {}).href || "" };
         });
         if (worn && !(r.cards.join() === "Nothing,Your flag" && r.flag && /the flag of France/.test(r.lead))) fl.push(`worn: ${JSON.stringify(r)}`);
         if (!worn && !(r.cards.length === 0 && /Wear a country flag/.test(r.lead) && /\/you\/shop\/#depot-sec-flag$/.test(r.link))) fl.push(`none: ${JSON.stringify(r)}`);

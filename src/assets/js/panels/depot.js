@@ -462,9 +462,31 @@ function flagRowHtml(f, it, balance) {
   const price = priceOf(it);
   const what = flagOfText(f.cc);
   return `<li class="glist__row depot-flag" id="item-${htmlEscape(it.id)}">`
-    + flagSvg(f.cc, { cls: "depot-flag__img", w: 32, h: 24 })
+    + flagSvg(f.cc, { cls: "depot-flag__img", w: 32, h: 24 }).replace("<use href=", "<use data-href=")
     + `<span class="glist__label">${htmlEscape(f.name)}</span>`
     + `<button type="button" class="btn btn--small depot-flag__buy" data-buy="${htmlEscape(it.id)}" aria-label="Buy ${htmlEscape(what)} for ${n(price)} GuerillaCoin"${balance < price ? " data-short" : ""}>Buy</button></li>`;
+}
+/* A row's flag is drawn as the row comes into view, as its image once
+   loaded (loading="lazy"): drawing every flag of the sheet at once from
+   the sprites held a slow phone for close to a second. */
+let flagSeen = null;
+function drawFlagsInView(box) {
+  const uses = box.querySelectorAll(".depot-flag__img use[data-href]");
+  if (typeof IntersectionObserver !== "function") {
+    for (const u of uses) { u.setAttribute("href", u.dataset.href); delete u.dataset.href; }
+    return;
+  }
+  if (!flagSeen) {
+    flagSeen = new IntersectionObserver((seen) => {
+      for (const e of seen) {
+        if (!e.isIntersecting) continue;
+        const u = e.target.querySelector("use[data-href]");
+        if (u) { u.setAttribute("href", u.dataset.href); delete u.dataset.href; }
+        flagSeen.unobserve(e.target);
+      }
+    }, { rootMargin: "200px 0px" });
+  }
+  for (const u of uses) flagSeen.observe(u.parentNode);
 }
 function paintFlags() {
   if (!flagsSheet) return;
@@ -515,6 +537,7 @@ function paintFlags() {
       rows += list.length;
     }
     box.insertAdjacentHTML("beforeend", html);
+    drawFlagsInView(box);
     if (focusId) { const again = document.getElementById(focusId); const b = again && again.querySelector("button, a"); if (b) b.focus(); }
   };
   const next = () => {
