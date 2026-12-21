@@ -153,8 +153,8 @@ console.log("\n## C. The words");
   chk(/id="rating-best-h"/.test(njk) && /verifiedMark\(\)/.test(boot) && /said\.textContent = ", verified"/.test(boot) && (boot.match(/verifiedMark\(\)/g) || []).length === 1,
     "Your best runs says Verified once, at the head of the list, and each row's spoken label ends \", verified\" (P3)");
   const lbBoot = read("src/assets/js/pages/leaderboards-boot.js");
-  chk(/isRatedBoard\(String\(b\)\.split\("~"\)\[0\]\)/.test(lbBoot) && /span\("visually-hidden", ", verified"\)/.test(lbBoot) && (lbBoot.match(/verifiedMark\(\)/g) || []).length === 1,
-    "a rated board's page says Verified once beside the heading, and each row's spoken label ends \", verified\" (P3)");
+  chk(/isRatedBoard\(String\(b\)\.split\("~"\)\[0\]\)/.test(lbBoot) && /span\("visually-hidden", ", verified"\)/.test(lbBoot) && (lbBoot.match(/verifiedMark\(\{ link: false \}\)/g) || []).length === 1,
+    "a rated board's page says Verified once beside the heading, as words with no link, and each row's spoken label ends \", verified\" (P3)");
   chk(/whole\(d\.points\)/.test(boot) && /sentence\(d\.placeText\)/.test(boot) && /paintKinds\(d\.kinds\)/.test(boot), "the page draws the service's rating, place and kinds");
   chk(/permalink: on \? "\/rating\/" : false/.test(read("src/rating.11tydata.js")), "the page is built only with accounts");
 }
