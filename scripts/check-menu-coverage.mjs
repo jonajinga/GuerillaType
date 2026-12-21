@@ -1454,8 +1454,8 @@ const ROWS = [
      group from 23 November 2026, You's Gear group since release 188 (the
      owner, November 28, 2026), and The Cache is Your cache; Your
      quarters beside them (plans/quarters.md, Q1). */
-  /* Your room is in the Gear group only while site.quarters.shown is on (put away on December 20, 2026). */
-  ["you", "Gear", site.accounts.enabled ? ["Shop", "Your items", ...(site.quarters.on ? ["Your room"] : []), "Trades"] : ["Shop", "Your items", ...(site.quarters.on ? ["Your room"] : [])]],
+  /* Your room is in the Gear group only while site.quarters.shown is on (put away on December 20, 2026); while it is away, Keyboards takes its row (December 21, 2026). */
+  ["you", "Gear", [...["Shop", "Your items"], ...(site.quarters.on ? ["Your room"] : ["Keyboards"]), ...(site.accounts.enabled ? ["Trades"] : [])]],
   ...(site.accounts.enabled ? [["you", "Account", ["Account", "Settings"]]] : []),
 ];
 const wrongRows = ROWS.filter(([sec, grp, want]) => JSON.stringify(rowsOf(sec, grp)) !== JSON.stringify(want)).map(([sec, grp]) => `${sec}/${grp}: ${rowsOf(sec, grp).join(", ")}`);
