@@ -19,6 +19,7 @@ Set these in your host's build settings, never in a file.
 | `SITE_URL` | Your site's address, used in links, the site map and link previews. Without it, the build uses guerillatype.com, so set it. |
 | `GT_UMAMI_ID` | An Umami website id, if you want cookieless counts of visits. Without it, no analytics. |
 | `GT_API_ORIGIN` | The address of your own account service. Without it, no account service. |
+| `GT_DATA_ORIGIN` | The address of a data host of your own for the books, the encyclopedia, the dictionary and the covers, such as an R2 bucket on a domain. Without it they are served from your site itself, which is simplest, but Cloudflare Pages takes at most 20,000 files in a deploy and the full site needs more; `scripts/r2-sync.mjs` uploads them to a bucket. |
 | `GT_ACCOUNTS` | `1` to offer sign-in, sync and the boards, once your account service answers. |
 | `GT_OWNER_HANDLE` | Your generated handle on your own site, if you want notes addressed to it. |
 | `TURNSTILE_SITE_KEY` | The spam challenge's site key, for the contact form and messages. |
