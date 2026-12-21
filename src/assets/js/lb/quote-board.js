@@ -24,6 +24,7 @@
 import { QUOTE_BOARD_RE, isQuoteBoard, useRankedQuotes, hasRankedQuotes, rankedText, windowOf, periodOf } from "../engine/ranked.js";
 import { preflight, reasonText, errorText, ordinal, periodPhrase, PENDING_TEXT } from "./boards.js";
 import { icon } from "../util/icons.js";
+import { verifiedMark } from "./verified.js";
 import { speedUnit, speedText, inUnit } from "../util/speed-unit.js";
 import { OFF_TEXT, offHtml, postingNow, rememberPosting } from "./posting.js";
 import { htmlEscape } from "../util/dom.js";
@@ -111,8 +112,8 @@ export function outcomeOf(res) {
   const when = whenOf(w.period);
   const best = w.best || res.best || {};
   const place = w.rank ? ordinal(w.rank) : "";
-  if (w.improved) return { state: "posted", rank: w.rank, top: w.rank === 1, text: `Posted to the quote's board: ${place} ${when}.` };
-  return { state: "posted", rank: w.rank, text: `Posted to the quote's board. Your best ${when} is still faster: ${wpm(best.wpm)}, ${place}.` };
+  if (w.improved) return { state: "posted", verified: true, rank: w.rank, top: w.rank === 1, text: `Posted to the quote's board: ${place} ${when}.` };
+  return { state: "posted", verified: true, rank: w.rank, text: `Posted to the quote's board. Your best ${when} is still faster: ${wpm(best.wpm)}, ${place}.` };
 }
 
 /* Tickets for a quote's board (release 246): each quote's, newest last,
@@ -254,6 +255,9 @@ export async function decorateQuoteCard({ resultsEl, r, quoteId, stopped = false
       rememberPosting(me.id, false);
       verdict.innerHTML = offHtml(htmlEscape);
     } else verdict.textContent = o.text;
+    /* Every quote's board is rated (engine/rating.js, kindOf), so a run
+       it accepted is Verified (lb/verified.js). */
+    if (o.verified && o.state === "posted") verdict.prepend(verifiedMark(), " ");
     verdict.dataset.state = o.state;
     if (o.state === "posted" || o.state === "refused") verdict.dataset.accepted = o.state === "posted" ? "1" : "0";
     if (o.reason) verdict.dataset.reason = o.reason;

@@ -202,6 +202,10 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .ranked-result__mark{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:color-mix(in oklab, var(--fg-0) 8%, transparent);color:var(--fg-1)}
 .ranked-result__mark svg{width:.85rem;height:.85rem}
 .ranked-result__place{font-weight:var(--fw-bold);color:var(--fg-0)}
+/* Verified (rating plan, P3): the badge and the word, in the theme's good color, leading the posting line; it wraps with the line. */
+.ranked-result__verified{display:inline-flex;align-items:center;gap:.25em;font-weight:var(--fw-semibold);color:color-mix(in oklab, var(--good) 55%, var(--fg-0));text-decoration:none}
+.ranked-result__verified:hover span{text-decoration:underline}
+.ranked-result__verified svg{width:1em;height:1em;flex:none}
 .ranked-result__place.is-first{padding:0 .4em;border-radius:999px;background:color-mix(in oklab, #c9a227 22%, transparent);color:color-mix(in oklab, #8a6a00 70%, var(--fg-0))}
 .ranked-result__verdict{margin:0;max-width:62ch;line-height:1.5;color:var(--fg-1)}
 .ranked-result__verdict[data-accepted="1"]{color:var(--fg-0);font-weight:var(--fw-medium)}
