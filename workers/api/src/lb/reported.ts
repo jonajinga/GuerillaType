@@ -38,6 +38,7 @@ import type { Env } from "../env.js";
    replay is served to its two people only. */
 
 const noColumn = (e: unknown) => /no such column/i.test(String((e as Error)?.message ?? e));
+const noTable = (e: unknown) => /no such table/i.test(String((e as Error)?.message ?? e));
 
 /* How many reported runs wait, for GET /desk/count. Never throws; a
    database without migration 0106 counts none. */
@@ -58,6 +59,12 @@ export async function reportsCount(env: Env): Promise<number> {
          SELECT 1 FROM lb_flags f
            JOIN duels d ON d.id = f.period AND (d.a_id = f.user_id OR d.b_id = f.user_id)
           WHERE f.run_kind = 'duel' AND f.cleared_at IS NULL AND f.entry_gone_at IS NULL AND d.removed_at IS NULL
+          GROUP BY f.period, f.user_id))
+       + (SELECT COUNT(*) FROM (
+         SELECT 1 FROM lb_flags f
+           JOIN open_duels d ON d.code = f.period
+          WHERE f.run_kind = 'open' AND f.cleared_at IS NULL AND f.entry_gone_at IS NULL
+            AND ((d.maker_id = f.user_id AND d.maker_at IS NOT NULL) OR EXISTS (SELECT 1 FROM open_duel_runs r WHERE r.code = d.code AND r.user_id = f.user_id))
           GROUP BY f.period, f.user_id)) AS n`,
     ).first<{ n: number }>();
     return r?.n ?? 0;
@@ -139,8 +146,30 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
         reports: r.reports, reasons: reasonsOf(r), last: r.last,
       });
     }
+    const opens = (await env.DB.prepare(
+      `SELECT f.period AS id, u.handle, d.board,
+              CASE WHEN d.maker_id = f.user_id THEN d.maker_wpm ELSE (SELECT r.wpm FROM open_duel_runs r WHERE r.code = d.code AND r.user_id = f.user_id) END AS wpm,
+              CASE WHEN d.maker_id = f.user_id THEN d.maker_acc ELSE (SELECT r.acc FROM open_duel_runs r WHERE r.code = d.code AND r.user_id = f.user_id) END AS acc,
+              CASE WHEN d.maker_id = f.user_id THEN d.maker_at ELSE (SELECT r.at FROM open_duel_runs r WHERE r.code = d.code AND r.user_id = f.user_id) END AS at,
+              COUNT(*) AS reports,
+              SUM(f.reason = 'bot') AS bot, SUM(f.reason = 'impossible') AS impossible, SUM(f.reason = 'other') AS other,
+              MAX(f.at) AS last
+         FROM lb_flags f
+         JOIN open_duels d ON d.code = f.period
+         JOIN users u ON u.id = f.user_id
+        WHERE f.run_kind = 'open' AND f.cleared_at IS NULL AND f.entry_gone_at IS NULL
+          AND ((d.maker_id = f.user_id AND d.maker_at IS NOT NULL) OR EXISTS (SELECT 1 FROM open_duel_runs r WHERE r.code = d.code AND r.user_id = f.user_id))
+        GROUP BY f.period, f.user_id
+        LIMIT 200`,
+    ).all<RaceRow>()).results ?? [];
+    for (const r of opens) {
+      runs.push({
+        kind: "open", id: r.id, board: r.board, handle: r.handle, wpm: r.wpm, acc: r.acc, at: r.at, replay: true, watch: null,
+        reports: r.reports, reasons: reasonsOf(r), last: r.last,
+      });
+    }
   } catch (e) {
-    if (!noColumn(e)) throw e;
+    if (!noColumn(e) && !noTable(e)) throw e;
   }
   runs.sort((a, b) => (b.reports as number) - (a.reports as number) || String(b.last).localeCompare(String(a.last)));
   return json({ runs: runs.slice(0, 200) }, request, env, { headers: NO_STORE });
@@ -152,7 +181,7 @@ export async function decide(request: Request, env: Env, ctx: ExecutionContext):
   const body = await readJsonObject(request, 512, "Too much to send.");
   const { board, period, handle, action, kind, id } = body;
   if (action !== "clear" && action !== "remove") throw new HttpError(400, "bad_request", "Send action: clear or remove.");
-  if (kind === "race" || kind === "duel") return decideRun(request, env, kind, id, handle, action);
+  if (kind === "race" || kind === "duel" || kind === "open") return decideRun(request, env, kind, id, handle, action);
   if (kind !== undefined && kind !== "board") throw new HttpError(400, "bad_request", "Send kind: board, race or duel.");
   if (typeof board !== "string" || !boardSpec(board.split("~")[0]!)) throw new HttpError(400, "bad_board", "No such board.");
   if (typeof period !== "string" || !windowOf(period)) throw new HttpError(400, "bad_period", "Bad period.");
@@ -213,11 +242,18 @@ export async function decide(request: Request, env: Env, ctx: ExecutionContext):
    duel's two runs make one result, so removing either run removes the
    duel's result and its place in the record; the other person's run
    stays theirs. */
-async function decideRun(request: Request, env: Env, kind: "race" | "duel", id: unknown, handle: unknown, action: "clear" | "remove"): Promise<Response> {
+async function decideRun(request: Request, env: Env, kind: "race" | "duel" | "open", id: unknown, handle: unknown, action: "clear" | "remove"): Promise<Response> {
   const gone = () => new HttpError(404, "not_found", "That run is no longer there.");
   const userId = typeof handle === "string" ? await userIdByHandle(env, handle) : null;
   if (!userId || typeof id !== "string") throw gone();
-  const stands = kind === "race"
+  const stands = kind === "open"
+    ? await env.DB.prepare(
+        `SELECT d.code, d.board, d.seed, d.words, d.maker_id, d.maker_wpm,
+                (SELECT r.wpm FROM open_duel_runs r WHERE r.code = d.code AND r.user_id = ?2) AS taker_wpm
+           FROM open_duels d WHERE d.code = ?1
+            AND ((d.maker_id = ?2 AND d.maker_at IS NOT NULL) OR EXISTS (SELECT 1 FROM open_duel_runs r WHERE r.code = d.code AND r.user_id = ?2))`,
+      ).bind(id, userId).first<{ code: string; board: string; seed: number; words: string | null; maker_id: string; maker_wpm: number | null; taker_wpm: number | null }>()
+    : kind === "race"
     ? await env.DB.prepare(`SELECT l.code, l.kind, l.board, l.seed, r.wpm FROM live_race_runs r JOIN live_races l ON l.id = r.race_id WHERE r.race_id = ? AND r.user_id = ? AND r.removed_at IS NULL`)
         .bind(id, userId).first<{ code: string; kind: string; board: string; seed: number; wpm: number }>()
     : await env.DB.prepare(`SELECT id, board, seed, words, a_id, a_wpm, b_wpm FROM duels WHERE id = ? AND (a_id = ? OR b_id = ?) AND removed_at IS NULL`)
@@ -232,6 +268,33 @@ async function decideRun(request: Request, env: Env, kind: "race" | "duel", id: 
   }
 
   const at = nowIso();
+  if (kind === "open") {
+    /* An open duel's run leaves for good: its numbers are taken out, since
+       the duel has no column to mark (a removed maker's run ends the duel,
+       a removed taker's leaves the maker's board of takers), with the
+       keystrokes and the result in the record, and the rating. */
+    const o = stands as { code: string; board: string; seed: number; words: string | null; maker_id: string; maker_wpm: number | null; taker_wpm: number | null };
+    if (o.maker_id === userId) {
+      await env.DB.batch([
+        env.DB.prepare(`UPDATE open_duels SET maker_wpm = NULL, maker_acc = NULL, maker_at = NULL, ends_at = ? WHERE code = ?`).bind(at, o.code),
+        env.DB.prepare(`DELETE FROM open_duel_logs WHERE code = ?`).bind(o.code),
+      ]);
+      await removeResults(env, "open", o.code);
+    } else {
+      await env.DB.batch([
+        env.DB.prepare(`DELETE FROM open_duel_runs WHERE code = ? AND user_id = ?`).bind(o.code, userId),
+        env.DB.prepare(`DELETE FROM open_duel_run_logs WHERE code = ? AND user_id = ?`).bind(o.code, userId),
+      ]);
+      await removeResults(env, "open", o.code, userId);
+    }
+    if (!o.words) {
+      await removeRatedRace(env, userId, { board: o.board, seed: o.seed, wpm: (o.maker_id === userId ? o.maker_wpm : o.taker_wpm) ?? 0, id: `open:${o.code}` });
+    }
+    await env.DB.prepare(
+      `UPDATE lb_flags SET entry_gone_at = ? WHERE run_kind = 'open' AND run_id = ? AND user_id = ? AND entry_gone_at IS NULL`,
+    ).bind(at, id, userId).run();
+    return json({ ok: true, action }, request, env);
+  }
   if (kind === "race") {
     const race = stands as { code: string; kind: string; board: string; seed: number; wpm: number };
     await env.DB.prepare(`UPDATE live_race_runs SET removed_at = ? WHERE race_id = ? AND user_id = ?`).bind(at, id, userId).run();

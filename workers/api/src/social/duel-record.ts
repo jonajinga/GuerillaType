@@ -259,11 +259,11 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
    room's code). A live duel called it a tie within half a wpm, and the
    others within a hundredth, as they were written. A result kept before
    release 583 has neither and cannot be found, so it stays. */
-export async function removeResults(env: Env, src: ResultSrc, ref: string): Promise<number> {
+export async function removeResults(env: Env, src: ResultSrc, ref: string, who?: string): Promise<number> {
   await ensureRecord(env);
   const at = nowIso();
-  const rows = (await env.DB.prepare(`SELECT id, a_id, b_id, a_wpm, b_wpm FROM duel_results WHERE src = ? AND ref = ? AND removed_at IS NULL`)
-    .bind(src, ref).all<{ id: number; a_id: string; b_id: string; a_wpm: number; b_wpm: number }>()).results ?? [];
+  const rows = (await env.DB.prepare(`SELECT id, a_id, b_id, a_wpm, b_wpm FROM duel_results WHERE src = ? AND ref = ? AND removed_at IS NULL${who ? " AND (a_id = ?3 OR b_id = ?3)" : ""}`)
+    .bind(src, ref, ...(who ? [who] : [])).all<{ id: number; a_id: string; b_id: string; a_wpm: number; b_wpm: number }>()).results ?? [];
   if (!rows.length) return 0;
   const tie = src === "live" ? 0.5 : 0.005;
   await env.DB.batch(rows.flatMap((r) => {

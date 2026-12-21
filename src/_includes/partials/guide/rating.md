@@ -8,7 +8,7 @@ Runs of five kinds count:
 - **Tests:** 15 seconds, 60 seconds, and 50 words, in every language, the Daily, the Weekly challenge, and the weekly hour.
 - **Punctuation and numbers:** its 60-second test, in every language.
 - **Code:** each code list's 60-second test.
-- **Races and duels:** a live race, and a duel with a friend, typed on a text above that a board rates: a quote, the Weekly challenge, the Daily, or 50 words. It earns the points of any run, and winning earns nothing more.
+- **Races and duels:** a live race, a duel with a friend, an open duel, or today's duel, typed on a text above that a board rates: a quote, the Weekly challenge, the Daily, or 50 words. It earns the points of any run, and winning earns nothing more.
 
 Other test lengths, your own texts, lessons, drills, games, and any run with a modifier or an easing setting do not count.
 

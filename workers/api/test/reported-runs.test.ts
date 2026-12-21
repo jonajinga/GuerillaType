@@ -80,6 +80,8 @@ beforeEach(async () => {
   await env.DB.prepare("DELETE FROM duel_results").run().catch(() => {});
   await env.DB.prepare("DELETE FROM duel_record").run().catch(() => {});
   await env.DB.prepare("DELETE FROM duels").run();
+  await env.DB.prepare("DELETE FROM open_duel_runs").run().catch(() => {});
+  await env.DB.prepare("DELETE FROM open_duels").run().catch(() => {});
   await env.DB.prepare("DELETE FROM lb_flags").run();
   owner = await signIn();
 });
@@ -246,6 +248,54 @@ describe("Remove on a rated run (P5)", () => {
     const a = await signIn(), b = await signIn();
     await friendsDuel(a, b);
     expect(await rated(a)).toEqual([]);
+  });
+});
+
+describe("Report and Remove on an open duel's run (P5)", () => {
+  const rated = (u: Who) => env.DB.prepare("SELECT wpm FROM rating_runs WHERE user_id = ?").bind(u.u.id).all<any>().then((r) => r.results ?? []);
+  async function openDuel(maker: Who, takers: Who[]) {
+    const d = (await call("POST", "/duels/open", { h: maker.h, body: { board: "words-50" } })).body;
+    const log = (seed: number) => pack(typeRun(rankedText(d.board, d.seed), d.board, { seed, errRate: 0 }));
+    expect((await call("POST", `/duels/open/${d.code}/run`, { h: maker.h, body: { log: log(3) } })).status).toBe(200);
+    let k = 4;
+    for (const t of takers) expect((await call("POST", `/duels/open/${d.code}/run`, { h: t.h, body: { log: log(k++) } })).status).toBe(200);
+    return d.code as string;
+  }
+
+  it("takes a reported taker out of the maker's board, the record and the rating, and the maker stays", async () => {
+    const m = await signIn(), t1 = await signIn(), t2 = await signIn();
+    const code = await openDuel(m, [t1, t2]);
+    expect((await report(m, { kind: "open", id: code, handle: t1.u.handle, reason: "bot" })).status).toBe(200);
+    expect((await desk()).map((r) => [r.kind, r.handle, r.id])).toEqual([["open", t1.u.handle, code]]);
+    expect((await decide({ kind: "open", id: code, handle: t1.u.handle, action: "remove" })).status).toBe(200);
+    expect(await desk()).toEqual([]);
+    const board = (await call("GET", `/duels/open/${code}`, { h: m.h })).body;
+    expect(board.runs.map((r: any) => r.handle)).toEqual([t2.u.handle]);
+    expect(await rated(t1)).toEqual([]);
+    expect(await rated(t2)).toHaveLength(1);
+    expect(await rated(m)).toHaveLength(1);
+    expect((await call("GET", `/duels/record/${t1.u.handle}`, { h: m.h })).body).toMatchObject({ mine: 0, theirs: 0, results: [] });
+    expect((await call("GET", `/duels/record/${t2.u.handle}`, { h: m.h })).body).toMatchObject({ results: [{ kind: "open" }] });
+  });
+
+  it("ends a duel whose maker's run is removed, with its results and the maker's rating", async () => {
+    const m = await signIn(), t = await signIn();
+    const code = await openDuel(m, [t]);
+    await report(t, { kind: "open", id: code, handle: m.u.handle, reason: "impossible" });
+    expect((await decide({ kind: "open", id: code, handle: m.u.handle, action: "remove" })).status).toBe(200);
+    expect(await rated(m)).toEqual([]);
+    expect(await rated(t)).toHaveLength(1);
+    expect((await call("GET", `/duels/record/${m.u.handle}`, { h: t.h })).body).toMatchObject({ mine: 0, theirs: 0, results: [] });
+    expect((await call("GET", `/duels/open/${code}`, { h: t.h })).status).toBe(404);
+    expect((await decide({ kind: "open", id: code, handle: m.u.handle, action: "remove" })).status).toBe(404);
+  });
+
+  it("refuses a report by a stranger, of oneself, and of someone with no run there", async () => {
+    const m = await signIn(), t = await signIn(), x = await signIn();
+    const code = await openDuel(m, [t]);
+    expect((await report(x, { kind: "open", id: code, handle: m.u.handle, reason: "bot" })).status).toBe(404);
+    expect((await report(t, { kind: "open", id: code, handle: t.u.handle, reason: "bot" })).status).toBe(400);
+    expect((await report(t, { kind: "open", id: code, handle: x.u.handle, reason: "bot" })).status).toBe(404);
   });
 });
 

@@ -62,6 +62,7 @@ import { picturesFor } from "./pictures.js";
 import { putNotice } from "./inbox.js";
 import { pairReplay, recordResult } from "./duel-record.js";
 import { MAX_LOG_CHARS, checkedRun } from "./replay.js";
+import { recordRatedRace } from "../lb/rating.js";
 import { DUEL_BOARD, askOpenRematch, checkList, duelText, isDuelBoard, sharedOpenDuel } from "./duels.js";
 import { boardSpec, isQuoteBoard, rankedText } from "../../../../src/assets/js/engine/ranked.js";
 import { boardOfNumbers, textOfNumbers } from "../../../../src/assets/js/engine/word-numbers.js";
@@ -202,6 +203,8 @@ export async function make(request: Request, env: Env, ctx: ExecutionContext): P
             .bind(code, user.id, board, seed, kept.wpm, kept.acc, at, at, ends, typed ? text! : null),
           env.DB.prepare(`INSERT INTO open_duel_logs (code, log) VALUES (?, ?)`).bind(code, raw.log),
         ]);
+        /* A rated run (P5; lb/rating.ts): not for a duel made from a run's own words. */
+        if (!typed) await recordRatedRace(env, user.id, { board, seed, wpm: kept.wpm, acc: kept.acc, chars: kept.correctChars, id: `open:${code}` });
         return json({ code, board, seed, endsAt: ends, made: true, ...(typed ? { text } : {}) }, request, env, { headers: NO_STORE });
       }
       await env.DB.prepare(`INSERT INTO open_duels (code, maker_id, board, seed, created_at, ends_at) VALUES (?, ?, ?, ?, ?, ?)`)
@@ -465,18 +468,22 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, cod
   const d = await rowOf(env, code);
   if (!d || (user.id !== d.maker_id && (!d.maker_at || (await blockedEither(env, user.id, d.maker_id))))) throw gone();
   if (d.ends_at <= nowIso()) throw new HttpError(410, "ended", "This duel has ended.");
-  const { wpm, acc } = checkedRun(d.board, d.seed, body.log, gone, targetOf(d));
+  const { wpm, acc, correctChars } = checkedRun(d.board, d.seed, body.log, gone, targetOf(d));
   const at = nowIso();
+  /* A counted run on a text a board rates is rated (P5; lb/rating.ts), the maker's and a taker's alike, once. A duel made from a run's own words has no board's text. */
+  const rate = () => (duelText(d) ? null : recordRatedRace(env, user.id, { board: d.board, seed: d.seed, wpm, acc, chars: correctChars, id: `open:${d.code}` }));
   if (user.id === d.maker_id) {
     const done = await env.DB.prepare(`UPDATE open_duels SET maker_wpm = ?, maker_acc = ?, maker_at = ? WHERE code = ? AND maker_at IS NULL`)
       .bind(wpm, acc, at, d.code).run();
     if (!done.meta.changes) throw new HttpError(409, "typed", "You have already typed this duel.");
     /* The log the replay accepted, for the ghost (part two). */
     await env.DB.prepare(`INSERT INTO open_duel_logs (code, log) VALUES (?, ?) ON CONFLICT DO NOTHING`).bind(d.code, body.log).run();
+    await rate();
   } else if (body.count !== false) {
     const done = await env.DB.prepare(`INSERT INTO open_duel_runs (code, user_id, wpm, acc, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`)
       .bind(d.code, user.id, wpm, acc, at).run();
     if (!done.meta.changes) throw new HttpError(409, "typed", "You have already typed this duel.");
+    await rate();
     /* The run is kept whatever becomes of its notice. */
     try { await tellFirstTaker(env, d, user.id, user.handle, wpm, at); } catch (e) { console.error("[guerillatype-api] an open duel's first notice failed", e); }
     /* The pair's record (release 417, duel-record.ts): the maker and this

@@ -24,6 +24,10 @@ Your open duels show on Duels under **Your duels**, each with its speed, how man
 
 A duel's link opens on its text. Above it you see who made the duel, their speed, and the length, and your first key starts the run. Signed in, Count my run sits there, on to begin with, and you choose before you type. Signed out, your run stays on this device. After the run, the card ends on a list of the two of you, the faster first, with a trophy on the winner's row. Signed in, with your run counted, Pass it on makes it your own duel on the same text, with a link to send and no second run to type, and Rematch asks the duel's maker for another. Signed out, the card has Type it again and Sign in to be counted.
 
+### Rated duels
+
+An open duel on a quote's board or on 50 words counts toward the [rating](/guide/rating/) of its maker and of each person whose run is counted, as any run does, with nothing extra for winning, and the list says **Verified**. A duel on another length, and a duel made from a run's own words, is not rated.
+
 ### Rematch
 
 Rematch on that notice asks them for a new duel, friends or not; they can turn that off with [Rematches from people I dueled](/settings/profile-and-data/#privacy-rematch-any), in Settings under Privacy. On, someone who took your open duel, or whose open duel you took, can ask you for a rematch. Off, only friends can ask.
@@ -31,3 +35,5 @@ Rematch on that notice asks them for a new duel, friends or not; they can turn t
 ### Report a duel
 
 Under the finish of a duel made from someone's run, anyone but its maker sees Report, which opens the contact form with the duel named.
+
+After your run is counted, **Report their run** sends the maker's run to the site's owner, with a reason, and the owner alone reads it. A run the owner removes leaves the duel's results, your record, its replay, and the rating. Someone who took the duel can be reported the same way.

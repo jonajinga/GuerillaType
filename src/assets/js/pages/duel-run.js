@@ -232,9 +232,9 @@ function duelReplay(d, box, loadApi) {
    typed against it, with the three reasons the leaderboards use
    (social/report-run.js). Never for your own run, which is not on this
    card, nor for a handle the service hid. */
-function duelReportRun(d, box) {
-  const them = d && d.with;
-  if (!d || !box || !d.id || !d.mine || !d.theirs || !HANDLE_RE.test(String(them || ""))) return;
+function duelReportRun(d, box, as = { kind: "duel", id: d && d.id, them: d && d.with, ready: !!(d && d.mine && d.theirs) }) {
+  const them = as.them;
+  if (!d || !box || !as.id || !as.ready || !HANDLE_RE.test(String(them || ""))) return;
   if (box.querySelector("#tt-duel-report-run")) return;
   const p = document.createElement("p");
   p.className = "ranked-result__note";
@@ -248,7 +248,7 @@ function duelReportRun(d, box) {
   say.setAttribute("role", "status");
   b.addEventListener("click", async () => {
     const m = await import("../social/report-run.js");
-    m.openReportRun({ kind: "duel", id: d.id, handle: them, say: (t) => { say.textContent = t; }, opener: b });
+    m.openReportRun({ kind: as.kind, id: as.id, handle: them, say: (t) => { say.textContent = t; }, opener: b });
   });
   p.append(b, " ", say);
   box.append(p);
@@ -493,7 +493,9 @@ const OPEN = {
   sent: (d) => (d.mine ? "" : `Sent. ${openVerdict(d.me && d.me.wpm, d)}${d.me && d.me.counted === false ? " Not counted, as you chose." : ""}`),
   /* The finish (D4): the two of you, the faster first. A run not counted
      says so in one line under the list. */
-  places: (d) => (!d.mine && d.me && d.maker ? { me: { wpm: d.me.wpm, acc: d.me.acc }, them: openThem(d), tie: 0.5, notCounted: d.me.counted === false } : null),
+  places: (d) => (!d.mine && d.me && d.maker ? { me: { wpm: d.me.wpm, acc: d.me.acc }, them: openThem(d), tie: 0.5, notCounted: d.me.counted === false,
+      /* Rated and replayed (P5): not a duel made from a run's own words. */
+      verified: d.me.counted !== false && !d.text && raceKindOf(d.board) !== null } : null),
   /* Signed out: the same list, from this browser's own replay. */
   localPlaces: (v, d) => ({ me: { wpm: v.wpm, acc: v.acc }, them: openThem(d), tie: 0.5 }),
   /* The maker's run, sent: the card is the place to share it (D1). */
@@ -504,7 +506,11 @@ const OPEN = {
   above: (d, ctx) => openWho(d, ctx),
   /* After the run: Pass it on, Rematch and Add friend, or signed out,
      Type it again and Sign in to be counted. */
-  after: (d, box, loadApi, fin) => { openNext(d, box, loadApi, fin); openReplay(d, box, loadApi); },
+  after: (d, box, loadApi, fin) => {
+    openNext(d, box, loadApi, fin); openReplay(d, box, loadApi);
+    /* The maker's run, reported by a counted taker (P3 and P5). */
+    if (d && !d.mine && d.me && d.me.counted !== false && d.maker) duelReportRun(d, box, { kind: "open", id: d.code, them: d.maker.handle, ready: true });
+  },
   /* Report (release 419): the text of a duel made from a run, by anyone
      but its maker. */
   reportPath: (d) => (d && d.text && !d.mine && d.code ? `/d/${encodeURIComponent(d.code)}` : ""),
@@ -676,7 +682,7 @@ const DAILY = {
     : ["You have typed today's duel", `A new one opens ${whenText(Date.parse(d.endsAt))}.`]),
   name: () => "Today's duel",
   sent: (d) => `Sent. You typed ${speed(d.me && d.me.wpm)}${d.opponent ? `; ${d.opponent.handle} typed ${speed(d.opponent.wpm)}` : ""}.`,
-  places: (d) => (d.typed && d.me && d.opponent ? { me: { wpm: d.me.wpm, acc: d.me.acc }, them: dailyThem(d), tie: 0.5 } : null),
+  places: (d) => (d.typed && d.me && d.opponent ? { me: { wpm: d.me.wpm, acc: d.me.acc }, them: dailyThem(d), tie: 0.5, verified: raceKindOf(d.board || "daily") !== null } : null),
   ghostOf: async (m, d, text) => {
     let g = null;
     try { g = await m.getDailyDuelGhost(); } catch { g = null; }

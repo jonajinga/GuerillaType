@@ -777,3 +777,33 @@ describe("a quote with a board of its own is an open duel (release 476, D9)", ()
     expect(waiting).toMatchObject({ quote: true });
   });
 });
+
+describe("open duels are rated (P5)", () => {
+  const rated = (u: { u: { id: string } }) => env.DB.prepare("SELECT kind, board, wpm FROM rating_runs WHERE user_id = ?").bind(u.u.id).all<any>().then((r) => r.results ?? []);
+
+  it("rates the maker's and each counted taker's run on 50 words, as Races and duels, and not a run not counted", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    const d = (await call("POST", "/duels/open", { h: a.h, body: { board: "words-50" } })).body;
+    await call("POST", `/duels/open/${d.code}/run`, { h: a.h, body: { log: logFor(d) } });
+    await call("POST", `/duels/open/${d.code}/run`, { h: b.h, body: { log: logFor(d, 3) } });
+    await call("POST", `/duels/open/${d.code}/run`, { h: c.h, body: { log: logFor(d, 5), count: false } });
+    expect(await rated(a)).toMatchObject([{ kind: "races", board: "words-50" }]);
+    expect(await rated(b)).toMatchObject([{ kind: "races", board: "words-50" }]);
+    expect(await rated(c)).toEqual([]);
+  });
+
+  it("rates nothing on a length no board rates", async () => {
+    const a = await signIn();
+    const d = (await call("POST", "/duels/open", { h: a.h })).body;
+    await call("POST", `/duels/open/${d.code}/run`, { h: a.h, body: { log: logFor(d) } });
+    expect(await rated(a)).toEqual([]);
+  });
+
+  it("rates a run just typed on a quote's own board", async () => {
+    const a = await signIn();
+    const board = "q-anthony-failure";
+    const d = (await call("POST", "/duels/open", { h: a.h, body: { board, log: pack(typeRun(rankedText(board, 0), board, { seed: 7 })) } })).body;
+    expect(d.made).toBe(true);
+    expect(await rated(a)).toMatchObject([{ kind: "races", board }]);
+  });
+});

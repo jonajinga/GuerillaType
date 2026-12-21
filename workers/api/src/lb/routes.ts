@@ -761,7 +761,7 @@ export async function report(request: Request, env: Env, ctx: ExecutionContext):
     if ((recent?.n ?? 0) >= REPORTS_PER_DAY) throw new HttpError(429, "rate_limited", "That is enough reports for today. Thank you.");
   };
   if (kind !== undefined && kind !== "board") {
-    if (kind !== "race" && kind !== "duel") throw new HttpError(400, "bad_kind", "Kind must be race or duel.");
+    if (kind !== "race" && kind !== "duel" && kind !== "open") throw new HttpError(400, "bad_kind", "Kind must be race, duel or open.");
     if (typeof id !== "string" || !/^[A-Za-z0-9._-]{1,64}$/.test(id)) throw new HttpError(404, "not_found", "No such run.");
     const target = await userIdByHandle(env, handle);
     if (!target) throw new HttpError(404, "not_found", "No such run.");
@@ -777,6 +777,15 @@ export async function report(request: Request, env: Env, ctx: ExecutionContext):
       ).bind(id, target).first<{ race_id: string }>();
       if (!run) throw new HttpError(404, "not_found", "No such run.");
       runId = run.race_id;
+    } else if (kind === "open") {
+      /* An open duel's code, and the codename of its maker or of one of
+         its counted takers; the reporter is the maker or a counted taker
+         too, so only people who saw the results report them. */
+      const stands = (who: string) => env.DB.prepare(
+        `SELECT 1 FROM open_duels d WHERE d.code = ?1 AND ((d.maker_id = ?2 AND d.maker_at IS NOT NULL)
+            OR EXISTS (SELECT 1 FROM open_duel_runs r WHERE r.code = d.code AND r.user_id = ?2))`,
+      ).bind(id, who).first();
+      if (!(await stands(target)) || !(await stands(user.id))) throw new HttpError(404, "not_found", "No such run.");
     } else {
       const d = await env.DB.prepare(
         `SELECT 1 FROM duels WHERE id = ?1 AND removed_at IS NULL AND a_at IS NOT NULL AND b_at IS NOT NULL

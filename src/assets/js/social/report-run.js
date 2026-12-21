@@ -2,7 +2,7 @@
    and-competition.md; workers/api/src/lb/routes.ts, POST /lb/report).
 
    openReportRun({ kind, id, handle, say, opener })
-     kind    "race" or "duel"
+     kind    "race", "duel" or "open" (an open duel)
      id      the race's id or its room's code, or the duel's id
      handle  the codename of the person whose run it is
      say     (text) -> the page's polite region
@@ -59,7 +59,7 @@ export function openReportRun({ kind, id, handle, say = () => {}, opener = docum
         <button type="submit" class="btn btn--primary" data-send>Send report</button>
       </div>
     </form>`;
-  d.querySelector("[data-who]").textContent = `${handle}'s ${kind === "duel" ? "duel run" : "race run"}.`;
+  d.querySelector("[data-who]").textContent = `${handle}'s ${kind === "race" ? "race run" : "duel run"}.`;
   const note = d.querySelector("[data-note]");
   const send = d.querySelector("[data-send]");
   const form = d.querySelector("form");

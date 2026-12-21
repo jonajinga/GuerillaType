@@ -61,7 +61,7 @@ export async function markReportsGone(env: Env, userId: string, at = nowIso()): 
    report for each reporter and run; run_kind and run_id say the same
    plainly for the desk's queries. A second report by the same person on
    the same run makes it anew and brings back a run the owner cleared. */
-export async function writeRunReport(env: Env, kind: "race" | "duel", id: string, userId: string, reporterId: string, reason: string): Promise<void> {
+export async function writeRunReport(env: Env, kind: "race" | "duel" | "open", id: string, userId: string, reporterId: string, reason: string): Promise<void> {
   await env.DB.prepare(
     `INSERT INTO lb_flags (board, period, user_id, reporter_id, reason, at, run_kind, run_id) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?1, ?2)
      ON CONFLICT (board, period, user_id, reporter_id) DO UPDATE SET reason = excluded.reason, at = excluded.at, entry_gone_at = NULL, cleared_at = NULL`,

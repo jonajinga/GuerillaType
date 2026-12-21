@@ -6,6 +6,7 @@ import { blockedEitherWay, putNotice, spendSend } from "./inbox.js";
 import { picturesFor } from "./pictures.js";
 import { DUEL_BOARD } from "./duels.js";
 import { MAX_LOG_CHARS, checkedRun } from "./replay.js";
+import { recordRatedRace } from "../lb/rating.js";
 import { recordTeamRun } from "./teams.js";
 import { recordTime } from "../lb/time-skill.js";
 import { activeMsOfLog } from "../../../../src/assets/js/engine/active-time.js";
@@ -213,6 +214,8 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
     /* A counted run: damage to the boss of each group this person is in
        (release 69, social/shared-boss.ts). */
     await recordBossDamage(env, user.id, correctChars);
+    /* A rated run (P5; lb/rating.ts), on a text a board rates. */
+    await recordRatedRace(env, user.id, { board: r.board, seed: r.seed, wpm, acc, chars: correctChars, id: `group:${id}` });
   }
   await env.DB.prepare(`UPDATE notices SET seen = 1 WHERE kind = 'group_race' AND ref = ? AND user_id = ?`).bind(id, user.id).run();
   return json(await raceView(env, r, user.id), request, env);

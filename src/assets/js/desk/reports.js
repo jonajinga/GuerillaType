@@ -43,7 +43,7 @@ export async function mountReports(msgs, say = () => {}) {
     return e;
   };
   const same = (a, b) => a.kind === b.kind && a.handle === b.handle
-    && (a.kind === "race" || a.kind === "duel" ? a.id === b.id : a.board === b.board && a.period === b.period);
+    && (a.kind !== "board" ? a.id === b.id : a.board === b.board && a.period === b.period);
   function paint() {
     list.textContent = "";
     box.hidden = !runs.length;
@@ -54,7 +54,7 @@ export async function mountReports(msgs, say = () => {}) {
       row.append(el("span", "desk-row__dot"));
       const main = el("span", "desk-row__main");
       main.append(el("span", "desk-row__title", `${r.handle}, ${wpmText(r.wpm)}`));
-      const what = r.kind === "race" ? "Race" : r.kind === "duel" ? "Duel" : boardName(r.board.split("~")[0]);
+      const what = r.kind === "race" ? "Race" : r.kind === "duel" ? "Duel" : r.kind === "open" ? "Open duel" : boardName(r.board.split("~")[0]);
       main.append(el("span", "desk-row__sub", `${what}, ${r.reports} ${r.reports === 1 ? "report" : "reports"} (${reasonsText(r)}), ${longDate(r.at)}`));
       row.append(main);
       const actions = el("span", "desk-row__end desk-review__actions");
@@ -64,7 +64,7 @@ export async function mountReports(msgs, say = () => {}) {
         b.addEventListener("click", () => act(b));
         actions.append(b);
       };
-      if ((r.kind === "race" || r.kind === "duel") && r.watch) {
+      if (r.kind !== "board" && r.watch) {
         /* The race's own replay, at the address the service gave. */
         button("Watch", "", () => { window.open(r.watch, "_blank", "noopener"); });
       } else if (r.proof) {
@@ -93,7 +93,7 @@ export async function mountReports(msgs, say = () => {}) {
       button("Remove", "", async (b) => {
         const ok = await confirmModal({
           title: "Remove this run?",
-          message: r.kind === "race" || r.kind === "duel"
+          message: r.kind !== "board"
             ? `It leaves the ${r.kind === "race" ? "race's" : "duel's"} replay and results now. ${r.handle}'s typing time stays. This cannot be undone.`
             : `It comes off its board now, and out of ${r.handle}'s rating at the next Monday count. This cannot be undone.`,
           confirmLabel: "Remove",
