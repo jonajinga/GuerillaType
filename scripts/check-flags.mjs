@@ -13,8 +13,9 @@
      C. The drawings and their licence: one file for every code and no
         other in scripts/lib/flag-drawings/, each an SVG with no script
         and no address outside it, as scripts/vendor-flags.mjs writes it,
-        none over 200 KB; served as two sprites (December 21, 2026), the
-        small flags' under 160 KB and the large flags' alone beside it,
+        none over 200 KB; served as sprites (December 21, 2026), the
+        small flags' under 160 KB and the large flags in a few more of
+        at most 200 KB (a flag larger alone),
         every code a <symbol> in one of them, its drawing unchanged, the
         sprites named in lib/og/flags.js; the MIT licence beside both and
         THIRD-PARTY-NOTICES.md listing them, with no GPL anywhere.
@@ -61,7 +62,7 @@ import { FLAG_DIR, FLAG_VERSION, flagCode, flagItemId, flagSrc, ownFlag } from "
 import { outfitSvg, LARGE_PX } from "../lib/og/outfit.js";
 import { tidyFlag, FLAGS_OUT } from "./vendor-flags.mjs";
 import { symbolOf, SMALL, SPRITES_OUT } from "./flag-sprites.mjs";
-import { FLAG_SPRITES, FLAG_LARGE } from "../lib/og/flags.js";
+import { FLAG_SPRITES } from "../lib/og/flags.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -115,18 +116,21 @@ const svgs = files.filter((f) => f.endsWith(".svg"));
 chk(FLAG_DIR === `/assets/vendor/flags-${FLAG_VERSION}/` && SPRITES_OUT.endsWith(join("src", "assets", "vendor", `flags-${FLAG_VERSION}`)), "the drawings are served from a folder named for their version");
 {
   const served = existsSync(SPRITES_OUT) ? readdirSync(SPRITES_OUT) : [];
-  const names = [FLAG_SPRITES.s, FLAG_SPRITES.l].filter(Boolean).map((n) => `${n}.svg`);
-  chk(names.length === 2 && served.length === 3 && names.every((n) => served.includes(n)) && served.includes("LICENSE"),
-    `the folder served holds the two sprites lib/og/flags.js names and the licence, and nothing else (${served.length} files)`, served.join(" "));
+  const names = FLAG_SPRITES.map((n) => `${n}.svg`);
+  chk(names.length >= 2 && served.length === names.length + 1 && names.every((n) => served.includes(n)) && served.includes("LICENSE"),
+    `the folder served holds the sprites lib/og/flags.js names and the licence, and nothing else (${served.length} files)`, served.join(" "));
+  const heavy = names.slice(1).filter((n) => existsSync(join(SPRITES_OUT, n)) && statSync(join(SPRITES_OUT, n)).size > 200 * 1024 && (readFileSync(join(SPRITES_OUT, n), "utf8").match(/<symbol /g) || []).length > 1);
+  chk(!heavy.length, "each large flags' sprite holds at most 200 KB, or one flag", heavy.join(" "));
   const text = Object.fromEntries(names.map((n) => [n, existsSync(join(SPRITES_OUT, n)) ? readFileSync(join(SPRITES_OUT, n), "utf8") : ""]));
   const wrong = [];
   for (const c of codes) {
     const d = existsSync(join(dir, `${c}.svg`)) ? readFileSync(join(dir, `${c}.svg`), "utf8") : "";
     const large = Buffer.byteLength(d) > SMALL;
-    const home = `${large ? FLAG_SPRITES.l : FLAG_SPRITES.s}.svg`, away = `${large ? FLAG_SPRITES.s : FLAG_SPRITES.l}.svg`;
-    if (large !== FLAG_LARGE.includes(` ${c}`) || !d || !text[home].includes(symbolOf(c, d)) || text[away].includes(`<symbol id="${c}"`)) wrong.push(c);
+    const home = `${flagSrc(c).split("/").pop().split("#")[0]}`;
+    const others = names.filter((n) => n !== home && (text[n] || "").includes(`<symbol id="${c}"`));
+    if (large !== (home !== names[0]) || !d || !(text[home] || "").includes(symbolOf(c, d)) || others.length) wrong.push(c);
   }
-  chk(!wrong.length, "every code is a symbol in one sprite, its drawing unchanged, the large flags in the second", wrong.join(" "));
+  chk(!wrong.length, "every code is a symbol in one sprite, its drawing unchanged, the large flags past the first", wrong.join(" "));
   const small = names[0] && existsSync(join(SPRITES_OUT, names[0])) ? statSync(join(SPRITES_OUT, names[0])).size / 1024 : 0;
   chk(small > 0 && small < 160, `the small flags' sprite, which nearly every page with a flag loads, is under 160 KB (${small.toFixed(0)} KB)`);
 }
@@ -230,7 +234,7 @@ else {
   console.log(`\n## The build, with accounts ${ACC ? "on" : "off"}`);
   const dep = site("you/shop/index.html"), cch = site("you/items/index.html"), prv = site("privacy/index.html");
   chk(new RegExp(`Find a flag</span>\\s*<span class="?depot-item__price"? data-flag-count>${COUNTRIES.length} flags<`).test(dep) && /id="?depot-flags"?[\s>]/.test(dep), "the Shop: the Flags shelf's Find a flag, with the list's count, and its sheet (release 196)");
-  chk(["s", "l"].every((k) => existsSync(join(SITE, `assets/vendor/flags-${FLAG_VERSION}/${FLAG_SPRITES[k]}.svg`))) && existsSync(join(SITE, `assets/vendor/flags-${FLAG_VERSION}/LICENSE`)), "the sprites and their licence are served");
+  chk(FLAG_SPRITES.every((n) => existsSync(join(SITE, `assets/vendor/flags-${FLAG_VERSION}/${n}.svg`))) && existsSync(join(SITE, `assets/vendor/flags-${FLAG_VERSION}/LICENSE`)), "the sprites and their licence are served");
   const every = ["index.html", GUIDE_ALL_FILE, "you/index.html"].map(site).join("\n");
   chk(!/flags-7\.6\.0\/(?:[a-z]{2}|flags-[sl]-[0-9a-f]+)\.svg/.test(every + dep + cch), "no page names a flag drawing in its HTML: each is loaded only where one shows");
   if (ACC) chk(/id="?cache-flag-toggle"?[\s>]/.test(cch) && /Your flag beside your codename/.test(prv), "with accounts: Your items' switch and the privacy paragraph");
@@ -294,7 +298,7 @@ if (B && built) {
       chk(got.rows === COUNTRIES.length - 1 && /^ABC/.test(got.letters), `every flag you can still buy, by letter (${got.rows})`, got.letters);
       chk(!got.owned && got.names && got.count === `${COUNTRIES.length - 1} flags`, "a flag you own is not listed, and is not counted on the Flags card; every Buy names the flag and its price", JSON.stringify([got.owned, got.count]));
       chk(!got.note.includes("says nothing about where you live"), "the sheet says it once, in the Shop's i box, not again here (release 296)");
-      chk(flagLoads.length > 0 && flagLoads.length <= 2 && new Set(flagLoads).size === flagLoads.length, `the flags come from their sprites, each fetched once (${flagLoads.length})`);
+      chk(flagLoads.length > 0 && flagLoads.length <= FLAG_SPRITES.length && new Set(flagLoads).size === flagLoads.length, `the flags come from their sprites, each fetched once (${flagLoads.length})`);
       chk(!got.small44.length && !got.wide, "every target 44 px or more, and no sideways scroll", JSON.stringify(got.small44));
       await p.fill("#depot-flags-search", "cote");
       await p.waitForTimeout(150);

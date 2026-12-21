@@ -9,7 +9,7 @@
    nothing that shows.
 
    Writes scripts/lib/flag-drawings/ (one file a flag, kept out of the
-   site), then the two sprites the site serves (scripts/flag-sprites.mjs)
+   site), then the sprites the site serves (scripts/flag-sprites.mjs)
    into src/assets/vendor/flags-<version>/, whose name carries the
    version, so a new version is never mixed with a cached old one.
    Run: node scripts/vendor-flags.mjs   (needs the network) */
