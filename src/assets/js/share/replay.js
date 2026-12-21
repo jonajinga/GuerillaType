@@ -801,7 +801,7 @@ export class ReplayPlayer {
     sec.setAttribute("aria-label", "What each mistake cost");
     const total = doc.createElement("p");
     total.className = "replay__costs-total";
-    total.textContent = `Mistakes cost you ${speedText(c.total, this.unit, 1)}.`;
+    total.textContent = `Mistakes cost you ${String(speedText(c.total, this.unit, 1)).replace(/ /g, "\u00a0")}.`;
     const list = doc.createElement("ul");
     list.className = "replay__costs-list";
     const secs = (ms) => `${(ms / 1000).toFixed(1)} s`;
@@ -816,7 +816,9 @@ export class ReplayPlayer {
       b.type = "button";
       b.className = "replay__cost";
       b.setAttribute("data-replay-cost", String(m.k));
-      b.textContent = `${m.word}: ${secs(m.notice)} to notice, ${secs(m.fix)} to fix, ${speedText(m.cost, this.unit, 1)}.`;
+      /* A figure keeps its unit on its line: "3.2 wpm", never "3.2" above "wpm". */
+      const nb = (t) => String(t).replace(/ /g, "\u00a0");
+      b.textContent = `${m.word}: ${nb(secs(m.notice))} to notice, ${nb(secs(m.fix))} to fix, ${nb(speedText(m.cost, this.unit, 1))}.`;
       /* Every replay control says what it does (check-share-replay, B). */
       b.setAttribute("aria-label", `Go to your mistake in ${m.word}: ${secs(m.notice)} to notice, ${secs(m.fix)} to fix, ${speedText(m.cost, this.unit, 1)}`);
       b.addEventListener("click", () => { this.pause(); this.seek(m.k); });

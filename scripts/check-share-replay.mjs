@@ -1491,6 +1491,73 @@ console.log("\nM. one count: the card, the replay, the chart and the character l
   }
 }
 
+// ---------------------------------------------------------------- S
+/* S. What each mistake cost, the speed colors and the keyboard
+   (plans/race-and-replay-polish.md, S2). A run of five mistakes, each
+   fixed after a different pause: the list says the total, shows the three
+   that cost most, and keeps the rest behind Show all; a mistake pauses the
+   replay and moves it there; letters typed right carry their speed; and
+   the keyboard under the text names its keys at 12 px or more, at 390 and
+   1440 px. */
+console.log("\nS. what each mistake cost, the speed colors and the keyboard");
+{
+  const text = "the quick brown fox jumps over the lazy dog while seven small birds sing in the old oak tree near the quiet river bank";
+  const FIX = new Map([[6, 900], [22, 400], [45, 1400], [70, 600], [95, 250]]);
+  const entries = [];
+  for (let i = 0; i < text.length; i++) {
+    if (FIX.has(i)) { entries.push([text[i] === "x" ? "z" : "x", 180]); entries.push([String.fromCharCode(1), FIX.get(i)]); entries.push([text[i], 220]); }
+    else entries.push([text[i], i === 0 ? 0 : 150 + ((i * 37) % 90)]);
+  }
+  const frag = await codec.buildFragment({ keylog: entries, text, prefs: 0 });
+  const url = `${B}/r/?v=1&wpm=60&acc=96&dur=27&mode=words#${frag.fragment}`;
+  for (const [w, h] of [[390, 844], [1440, 900]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block", isMobile: w < 700, hasTouch: w < 700 });
+    const pg = await ctx.newPage();
+    const errs = [];
+    pg.on("pageerror", (e) => errs.push(String(e).slice(0, 200)));
+    await pg.goto(url, { waitUntil: "networkidle" });
+    await pg.waitForFunction(() => window.__ttReplay && window.__ttReplay.ready, null, { timeout: 15000 });
+    const a = await pg.evaluate(() => {
+      const sec = document.querySelector("#tt-replay-root [aria-label='What each mistake cost']");
+      const items = sec ? [...sec.querySelectorAll("li")] : [];
+      const more = sec && sec.querySelector(".replay__costs-more");
+      const kb = document.querySelector("#tt-replay-root .replay__kb");
+      const lbls = kb ? [...kb.querySelectorAll("text")] : [];
+      const px = lbls.map((t) => { const m = t.getScreenCTM(); return parseFloat(getComputedStyle(t).fontSize) * (m ? Math.hypot(m.b, m.d) : 1); });
+      return {
+        total: sec ? sec.querySelector("p")?.textContent.replace(/\u00a0/g, " ") : "",
+        shown: items.filter((li) => !li.hidden).length, all: items.length,
+        first: items[0]?.textContent.replace(/\u00a0/g, " ") || "",
+        labelled: items.every((li) => (li.querySelector("button")?.getAttribute("aria-label") || "").startsWith("Go to your mistake in ")),
+        more: more ? { text: more.textContent, exp: more.getAttribute("aria-expanded"), ctl: !!document.getElementById(more.getAttribute("aria-controls")) } : null,
+        kb: !!kb, kbHidden: kb && kb.getAttribute("aria-hidden") === "true", keys: lbls.length, smallest: px.length ? Math.min(...px) : 0,
+        wide: document.documentElement.scrollWidth > innerWidth + 1,
+      };
+    });
+    chk(/^Mistakes cost you \d+\.\d wpm\.$/.test(a.total), `S. ${w} px: the list says what mistakes cost in all`, a.total);
+    chk(a.all === 5 && a.shown === 3, `S. ${w} px: the three that cost most show, the rest wait`, `${a.shown} of ${a.all}`);
+    chk(/^while: 1\.4 s to notice, 0\.2 s to fix, \d+\.\d wpm\.$/.test(a.first), `S. ${w} px: the worst comes first, with its time to notice and to fix`, a.first);
+    chk(a.labelled, `S. ${w} px: each mistake says it goes there`);
+    chk(a.more && a.more.text === "Show all 5" && a.more.exp === "false" && a.more.ctl, `S. ${w} px: Show all 5, collapsed, naming what it shows`, JSON.stringify(a.more));
+    chk(a.kb && a.kbHidden && a.keys >= 30 && a.smallest >= 11.95, `S. ${w} px: the keyboard is drawn, kept from screen readers, its letters 12 px or more`, JSON.stringify({ kb: a.kb, keys: a.keys, smallest: Math.round(a.smallest * 10) / 10 }));
+    chk(!a.wide, `S. ${w} px: no sideways scroll`);
+    await pg.click(".replay__costs-more");
+    const b = await pg.evaluate(() => {
+      const sec = document.querySelector("#tt-replay-root [aria-label='What each mistake cost']");
+      const items = [...sec.querySelectorAll("li")];
+      return { shown: items.filter((li) => !li.hidden).length, focus: document.activeElement === items[3].querySelector("button"), more: !!sec.querySelector(".replay__costs-more:not([hidden])") && sec.querySelector(".replay__costs-more").getAttribute("aria-expanded") };
+    });
+    chk(b.shown === 5 && b.focus, `S. ${w} px: Show all shows the rest and moves to the first of them`, JSON.stringify(b));
+    await pg.click("#tt-replay-root [data-replay-cost]");
+    await pg.waitForTimeout(400);
+    const c = await pg.evaluate(() => ({ playing: window.__ttReplay.state().playing, k: window.__ttReplay.state().index, want: Number(document.querySelector("#tt-replay-root [data-replay-cost]").dataset.replayCost), tinted: [...document.querySelectorAll("#tt-replay-root .tt-char--correct")].some((el) => parseFloat(el.style.getPropertyValue("--t")) > 0) }));
+    chk(!c.playing && c.k === c.want, `S. ${w} px: a mistake pauses the replay and moves it to that key`, JSON.stringify(c));
+    chk(c.tinted, `S. ${w} px: letters typed right carry their speed`, JSON.stringify(c));
+    chk(errs.length === 0, `S. ${w} px: no page errors`, errs.join(" | "));
+    await ctx.close();
+  }
+}
+
 // ---------------------------------------------------------------- done
 chk(pageErrors.length === 0, "the practice page threw nothing either", pageErrors.join(" | "));
 await browser.close();
