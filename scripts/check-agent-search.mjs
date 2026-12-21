@@ -29,6 +29,8 @@ import { readFileSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { makeHandler, makeState } from "../lib/agent-search.js";
 import { readdirSync, statSync } from "node:fs";
+import { low } from "../src/assets/js/search-core.js";
+import { shardOf, wordsOf, STOP } from "../lib/agent-search-keys.js";
 
 const COLD_MS = 3, COLD_MAX = 5, WARM_MS = 3, SHARD_KB = 200;
 
@@ -104,6 +106,21 @@ console.log("\nF. the time a query takes");
   const shards = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json")) : [];
   const big = shards.filter((f) => statSync(join(dir, f)).size > SHARD_KB * 1024);
   chk(shards.length > 50 && big.length === 0, `the shards are built (${shards.length}), each under ${SHARD_KB} KB`, big.join(" "));
+  /* The titles are in it (December 21, 2026): the index was once built
+     before search-titles.json was written, and a fresh build lost every
+     shard only a title has. Each title's words lead to a shard that holds
+     a row. */
+  {
+    const tf = join(SITE, "data", "search-titles.json");
+    const titles = existsSync(tf) ? JSON.parse(readFileSync(tf, "utf8")) : { rows: [] };
+    const want = new Set();
+    for (const r of titles.rows || []) {
+      if (!Array.isArray(r) || !r[1] || !r[3]) continue;
+      for (const w of wordsOf(low(`${r[1]} ${String(r[2] || "").replace(/\d+/g, " ")}`))) if (w.length > 1 && !STOP.has(w)) want.add(shardOf(w));
+    }
+    const lost = [...want].filter((k) => { const f = join(dir, `${k}.json`); return !existsSync(f) || !(JSON.parse(readFileSync(f, "utf8")).rows || []).length; });
+    chk((titles.rows || []).length > 1000 && !lost.length, `the index holds the titles (${(titles.rows || []).length} rows, ${want.size} shards with a title)`, lost.slice(0, 20).join(" "));
+  }
   const bytes = new Map();
   for (const f of shards) bytes.set(`/data/agent-search/${f}`, readFileSync(join(dir, f), "utf8"));
   const readJson = async (p) => (bytes.has(p) ? JSON.parse(bytes.get(p)) : null);
