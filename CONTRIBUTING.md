@@ -102,6 +102,8 @@ The account service has its own tests: `cd workers/api && npm ci && npm test`.
 
 A few gates need the open internet (fonts and analytics) and fail in a sandbox. Say in the pull request if you could not run one.
 
+On a pull request, two checks run by themselves: **Quick** (the small build, `npm test`, a package audit when a lockfile changed, and the account service's tests when it changed) and, once Quick passes, **Changed** (`npm run release-check -- --changed`). They use no secret and deploy nothing. A first pull request's checks wait until the maintainer starts them.
+
 ## What's new
 
 Every change a visitor would notice gets a What's new entry. You do not write the file or pick a number, since main moves too fast for a number chosen today to be free when the pull request is read. Instead, fill in the "What's new line" in the pull request form: one or two short lines that each start `New:`, `Better:` or `Fixed:`, in the site's voice, or the words "no visitor would notice".
