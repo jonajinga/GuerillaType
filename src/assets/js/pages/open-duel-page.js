@@ -43,7 +43,7 @@
    /practice/?live=<code>&replay=1, and the recorded duel, which is still
    there to be taken. Neither takes the other's place. This page shows the other states: a duel this viewer has typed, with
    Watch the replay to its page on the typing page when the service keeps a
-   replay of it (release 590), an ended one, an unknown code. */
+   replay of it (release 583), an ended one, an unknown code. */
 
 import { normalizeInvite } from "../social/invites.js";
 import { icon } from "../util/icons.js";
@@ -486,7 +486,7 @@ function makerView(d) {
   }));
 }
 
-/* Watch the replay (release 590): a duel this viewer typed, open or ended,
+/* Watch the replay (release 583): a duel this viewer typed, open or ended,
    whose two runs the service can play back together, leads to the duel's
    page on the typing page (/practice/?open=<code>), where the replay plays
    (social/duel-replay.js). Asked quietly; with no replay (a run from before

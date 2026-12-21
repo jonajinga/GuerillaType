@@ -212,7 +212,7 @@ function duelNext(d, box, loadApi) {
   box.append(row, note);
 }
 
-/* Watch the replay (release 590; social/duel-replay.js): once both have
+/* Watch the replay (release 583; social/duel-replay.js): once both have
    typed a friends' duel, its two runs played back together, on the finish
    and on the duel's page after. Nothing when the service has no replay of
    it (typed before runs were kept, or either turned off Let others replay
@@ -488,7 +488,7 @@ const OPEN = {
    tie. A run not counted was not kept, so it offers none of them: the
    line under the list says so. Signed out: Type it again, which a
    signed-out run may be as often as wanted, and Sign in to be counted. */
-/* Watch the replay (release 590): an open duel's maker and one counted
+/* Watch the replay (release 583): an open duel's maker and one counted
    challenger, played back together. To the challenger, against the maker;
    to the maker, against the challenger the address names, with=<handle>,
    as a row of Your record opens it. Signed out, or a run not counted,

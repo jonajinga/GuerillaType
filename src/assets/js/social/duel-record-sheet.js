@@ -7,7 +7,7 @@
    in script, with the site's dialog and grouped list, and closed by its
    Close button, Escape or a press on the page behind.
 
-   Replays (release 590): a result that names its duel (`src` and `ref`)
+   Replays (release 583): a result that names its duel (`src` and `ref`)
    is a link row, the whole row the target, with a chevron, named "Watch
    the duel of December 17", to that duel's page, where both runs can be
    played back together: a friends' duel at /practice/?duel=<id>, an open

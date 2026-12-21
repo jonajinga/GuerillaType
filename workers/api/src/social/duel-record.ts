@@ -25,7 +25,7 @@
 
    The rows go with either account (ON DELETE CASCADE).
 
-   Replays from the record (release 590, migration 0103): each result
+   Replays from the record (release 583, migration 0103): each result
    keeps the duel it came from, `src` ("friend", "open" or "live") and
    `ref` (the friends' duel's id, or the open duel's or the live room's
    code), so a row of Your record opens that duel, where both runs can be
@@ -76,7 +76,7 @@ const CREATE = [
   `CREATE TABLE IF NOT EXISTS daily_duel_totals (
     user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     typed INTEGER NOT NULL DEFAULT 0, won INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID`,
-  /* Replays from the record (release 590, migration 0103): a friends'
+  /* Replays from the record (release 583, migration 0103): a friends'
      duel's two runs. */
   `CREATE TABLE IF NOT EXISTS duel_run_logs (
     duel_id TEXT NOT NULL REFERENCES duels(id) ON DELETE CASCADE,
@@ -101,7 +101,7 @@ export async function ensureRecord(env: Env): Promise<void> {
 
 export type ResultKind = "duel" | "rematch" | "round" | "open";
 export type Winner = "a" | "b" | "tie";
-/* Where a result came from (release 590): which duel, to open it. */
+/* Where a result came from (release 583): which duel, to open it. */
 export type ResultSrc = "friend" | "open" | "live";
 const SRCS: readonly string[] = ["friend", "open", "live"];
 const REF_RE = /^[A-Za-z0-9_-]{1,64}$/;
@@ -143,7 +143,7 @@ export async function recordResult(
   return true;
 }
 
-/* The replay of a duel between two (release 590), in the shape the live
+/* The replay of a duel between two (release 583), in the shape the live
    race's replay has (live/routes.ts, GET /live/replay/<code>), so the
    site plays it with the same view: both cursors on one clock, each from
    its kept log. `viewer` is one of the two. Null, and so no replay, when
@@ -276,7 +276,7 @@ export async function withPerson(request: Request, env: Env, ctx: ExecutionConte
   return json({
     handle: who?.handle ?? handle,
     mine: mineLo ? rec.a_wins : rec.b_wins, theirs: mineLo ? rec.b_wins : rec.a_wins, ties: rec.ties,
-    /* The duel it came from (release 590), when it was kept. */
+    /* The duel it came from (release 583), when it was kept. */
     results: (res.results ?? []).map((x) => ({
       mine: mineLo ? x.a_wpm : x.b_wpm, theirs: mineLo ? x.b_wpm : x.a_wpm, kind: x.kind, at: x.at,
       ...(x.src && x.ref ? { src: x.src, ref: x.ref } : {}),

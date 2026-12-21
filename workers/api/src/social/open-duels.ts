@@ -572,7 +572,7 @@ export async function ghost(request: Request, env: Env, ctx: ExecutionContext, c
 }
 
 /* GET /duels/open/:code/replay?with=<handle> -> the maker's run and one
-   counted challenger's, to play back together (release 590; duel-record.ts
+   counted challenger's, to play back together (release 583; duel-record.ts
    pairReplay), open or ended. Only to the two: the maker, who names the
    challenger with `with`, or that challenger, against the maker. 404 for
    anyone else, across a block, for a run whose log was not kept, and when
