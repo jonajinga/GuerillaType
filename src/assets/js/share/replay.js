@@ -138,6 +138,7 @@ const CSS = `
 .replay__costs-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-2)}
 .replay__cost{display:block;width:100%;min-height:44px;padding:var(--space-2) var(--space-3);font:inherit;text-align:left;background:var(--bg-2);color:var(--fg-0);border:1px solid transparent;border-radius:var(--radius-sm);cursor:pointer;overflow-wrap:anywhere}
 .replay__cost:hover,.replay__cost:focus-visible{border-color:var(--accent);outline:none}
+.replay__costs-more{margin-top:var(--space-2);min-height:44px}
 /* Speed colors: a letter typed right is tinted by its --t (0.08 to 1
    against the fastest, as the run detail's word strip is), a quarter of
    the accent at most, so every theme keeps its text readable. A wrong
@@ -792,8 +793,13 @@ export class ReplayPlayer {
     const list = doc.createElement("ul");
     list.className = "replay__costs-list";
     const secs = (ms) => `${(ms / 1000).toFixed(1)} s`;
-    for (const m of c.list.slice(0, 10)) {
+    /* The three worst show; the rest wait behind
+       "Show all 7" (the coordinating session, December 21, 2026: the
+       page stays near the quiet standard). */
+    const shown = c.list;
+    shown.forEach((m, n) => {
       const li = doc.createElement("li");
+      if (n >= 3) li.hidden = true;
       const b = doc.createElement("button");
       b.type = "button";
       b.className = "replay__cost";
@@ -802,8 +808,24 @@ export class ReplayPlayer {
       b.addEventListener("click", () => { this.pause(); this.seek(m.k); });
       li.appendChild(b);
       list.appendChild(li);
-    }
+    });
+    list.id = `tt-replay-costs-${++replayIds}`;
     sec.append(total, list);
+    if (shown.length > 3) {
+      const more = doc.createElement("button");
+      more.type = "button";
+      more.className = "btn replay__costs-more";
+      more.setAttribute("aria-expanded", "false");
+      more.setAttribute("aria-controls", list.id);
+      more.textContent = `Show all ${shown.length}`;
+      more.addEventListener("click", () => {
+        list.querySelectorAll("li[hidden]").forEach((li) => { li.hidden = false; });
+        more.remove();
+        const first = list.children[3] && list.children[3].querySelector("button");
+        if (first) first.focus();
+      });
+      sec.append(more);
+    }
     this.wrap.querySelector(".replay__controls").after(sec);
   }
 
