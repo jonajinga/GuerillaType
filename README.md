@@ -18,11 +18,12 @@ The site is static. [Eleventy 3](https://www.11ty.dev/) builds the pages from `s
 
 ## Run it
 
-You need Node.js 22 and npm.
+You need Node.js 22 and npm (`.nvmrc` names the version). Your first change, start to finish: [docs/start.md](docs/start.md).
 
 ```sh
 npm ci
 npm run dev          # the Eleventy dev server, with live reload
+GT_SMALL=1 npm run dev   # the same, with a sample of the books: much faster
 ```
 
 ## Build it
@@ -49,7 +50,7 @@ Then build, serve the build, and point a gate at it:
 
 ```sh
 OG_SKIP=1 npm run build
-python3 -m http.server 8765 -d _site
+npm run serve                  # at http://127.0.0.1:8765, in a second terminal
 BASE_URL=http://127.0.0.1:8765 npm run course
 ```
 

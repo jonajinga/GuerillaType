@@ -17,6 +17,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import drafts from "./bookDrafts.js";
+import { SMALL, bookInSample } from "../../lib/small.js";
 import bookMeta from "./bookMeta.js";
 import { bookFacts } from "../../scripts/lib/book-facts.mjs";
 import { pageStarts } from "../assets/js/engine/book-structure.js";
@@ -69,6 +70,9 @@ function loadAll() {
   const out = [];
   for (const f of fs.readdirSync(DIR)) {
     if (!f.endsWith(".json")) continue;
+    /* The small build (lib/small.js) skips the files it leaves out
+       before reading them: they are most of 925 MB. */
+    if (SMALL && !bookInSample(f.slice(0, -5))) continue;
     let b;
     try { b = JSON.parse(fs.readFileSync(path.join(DIR, f), "utf8")); } catch { continue; }
     if (!b || Object.hasOwn(drafts, b.slug)) continue;

@@ -19,12 +19,14 @@ One pinned issue, "Being rebuilt now", lists the pages and folders the maintaine
 
 ## Your first change
 
+[docs/start.md](docs/start.md) walks through it in more detail.
+
 1. Fork the repository and make a branch from `main`.
 2. Install and run the site:
 
    ```sh
    npm ci
-   npm run dev
+   GT_SMALL=1 npm run dev
    ```
 
 3. Make your change, as small as it can be while still whole.
@@ -90,7 +92,7 @@ builds the site both ways and runs the gates for the files you changed, plus a c
 
 ```sh
 OG_SKIP=1 npm run build
-python3 -m http.server 8765 -d _site
+npm run serve                  # at http://127.0.0.1:8765, in a second terminal
 BASE_URL=http://127.0.0.1:8765 npm run voice
 ```
 
