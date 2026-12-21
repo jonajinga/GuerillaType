@@ -138,7 +138,7 @@ export default {
       },
       {
         slug: "weekly-leagues", title: "Weekly leagues", accounts: true,
-        summary: "How the weekly leagues place you with typists near your speed, and how you move up or down.",
+        summary: "How the weekly leagues place you with typists near your rating, and how you move up or down.",
         asks: ["leagues", "move up a league", "leave the weekly league", "promotion and demotion", "how are leagues made", "league of thirty"],
         covers: ["page:/leagues/"],
         also: ["rating", "most-improved", "ranked-runs", "leaderboards"],

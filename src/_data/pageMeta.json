@@ -203,7 +203,7 @@
  },
  "/leagues/": {
   "title": "Weekly leagues",
-  "description": "Join a weekly board of typists near your speed, in leagues from Bronze to Diamond, where the top move up and the bottom move down.",
+  "description": "Join a weekly board of typists near your rating, in leagues from Lowland to Summit, where the top move up and the bottom move down.",
   "accounts": true
  },
  "/lessons/": {
