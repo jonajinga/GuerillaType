@@ -2,9 +2,17 @@
 
 Written December 21, 2026, from the code on main at `c7c54faf` (release 584). The owner asked, on December 21: "I think we can be extremely competitive when it comes to our word lists especially since we can use wikidictionary and wikipedia and all of our public domain texts and what not. I want a plan that identifies how we can greatly expand upon our word lists and create unique ones like themes, by branch of science, animals, technology, etc. etc. Make it all world class and best in class. Remember we offer the tyranny of choice here!"
 
-This is a plan, not a build. Nothing in `src/` changed. The design board for sections 5.7 and 6 is a private page: https://claude.ai/artifact/JttC1q7B8U8pznYjt6dMt8 (light and dark, 390 and 1440 px).
+This is a plan. The owner took it on December 21, 2026 (the decisions below); phase 1 is built on `task/word-lists-p1`. The design board for sections 5.7 and 6 is a private page: https://claude.ai/artifact/JttC1q7B8U8pznYjt6dMt8 (light and dark, 390 and 1440 px).
 
 Other plans still hold where this one is silent: the source bar is `notes/wordlist-sources.md`, words belong to the [copy plan](copy.md), every page meets [the quiet redesign](quiet.md), typing in other languages follows the [languages plan](languages.md), and the lessons follow the [lessons plan](lessons.md).
+
+## The owner's decisions (December 21, 2026)
+
+The plan is taken with every recommendation of section 11, questions 1 to 16, with one change, to question 12. Where the sections below say otherwise, these decisions win.
+
+1. **Question 12, changed.** A themed list in another language ships once the automatic checks pass: script and accents, duplicates, the word filter and the minimum length. Each list carries a Report a word link. A native reader's review comes later, from contributors, and improves the list; it is not a condition for shipping. So section 5.6's fourth check and the sign-off record in `check-wordlist-langs` become a review a contributor may add, not a gate.
+2. **Where the lists live.** On the site (Pages), not the data host. If the file count grows tight, they move to the data host the way the books did.
+3. **Network.** This project's cloud environment now reaches `query.wikidata.org` and `www.wikidata.org`; `dumps.wikimedia.org` was already allowed (question 9).
 
 ## 1. The short version
 
@@ -525,7 +533,7 @@ Each phase ships as releases of its own, with a What's new entry and a CHANGELOG
 9. **Should this container be allowed to reach `query.wikidata.org` and `dumps.wikimedia.org`?** I recommend yes, for phase 1, or the snapshots can be fetched on the owner's own machine and committed. Neither is reachable here today, which is why the Wikidata sizes in this plan are estimates.
 10. **Should a list be allowed under 100 entries when its set is closed?** I recommend 40 as the floor for a closed set, so the 88 constellations and the 66 books of the Bible can stand alone, and smaller sets join a larger list.
 11. **Should German themed lists keep the capital letters of nouns** (*Adler*, *Eiche*)? I recommend yes. It is how German is spelled, and the site's lists of names already keep their capitals. The German frequency lists stay lowercase, as today, so a person who wants no capitals still has them.
-12. **Should a themed list in another language wait for a reader's sign-off before it shows?** I recommend yes. A machine and a language model can find most faults, but a wrong word in a language nobody on the project reads would sit there unseen. Built lists wait, held, as lists that miss the bar wait today.
+12. **Should a themed list in another language wait for a reader's sign-off before it shows?** (The owner chose otherwise on December 21: it ships when the automatic checks pass, with a Report a word link; see the decisions above.) I recommended yes. A machine and a language model can find most faults, but a wrong word in a language nobody on the project reads would sit there unseen. Built lists wait, held, as lists that miss the bar wait today.
 13. **Should the 48 Tatoeba lists in other languages stay?** I recommend yes. CC BY asks only for credit, which the site already gives. Replace one only where a CC0 count passes the same bar, and add the lists counted from books beside them rather than in their place, since old books lack everyday modern words.
 14. **Should Serbian have a list in Latin letters too?** I recommend yes, made from the Cyrillic list by the standard one-to-one table, so the two never disagree. Many Serbian typists use the Latin layout.
 15. **Should Finnish, Hungarian, Turkish and Estonian get lists of dictionary forms beside their lists of forms as written?** I recommend yes. Their frequency lists hold many forms of a few words; a list of dictionary forms, from Wikidata's lexemes, gives a learner the words themselves.
