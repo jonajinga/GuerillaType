@@ -4,4 +4,4 @@
    its default is handed to templates as the whole module, not the
    default, which would break every template that loops over
    `wordlists`. */
-export default ["English", "Themes", "Other languages", "Code", "Drills and collections"];
+export default ["English", "Other languages", "Code", "Drills and collections"];

@@ -13,7 +13,8 @@
       same hash.
    C. Provenance: every themed list is registered with the Wikidata
       source (CC0 1.0, a plain array, no ShareAlike), in the Themes group,
-      with its language's tag; nothing else in the registry claims a
+      with its language's tag, in its language's group (English or Other
+      languages) and marked as a theme for the Kind filter; nothing else in the registry claims a
       Wikidata source.
    D. The automatic checks the owner set as the bar for shipping (the
       owner's decision of December 21, 2026): every entry NFC, in its
@@ -76,13 +77,14 @@ const byId = new Map(ALL_LISTS.map((l) => [l.id, l]));
     if (!l) { bad.push(`${c.id} is not registered`); continue; }
     const s = l.source || {};
     if (s.type !== "wikidata" || s.licence !== "CC0 1.0" || s.licenceTextUrl !== "https://creativecommons.org/publicdomain/zero/1.0/") bad.push(`${c.id}: source ${s.type} ${s.licence}`);
-    if (l.group !== "Themes") bad.push(`${c.id}: group ${l.group}`);
+    if (l.group !== (c.lang && c.lang !== "en" ? "Other languages" : "English")) bad.push(`${c.id}: group ${l.group}`);
+    if (!l.theme) bad.push(`${c.id}: not marked as a theme, so the Kind filter misses it`);
     if ((c.lang || "") !== (l.lang || "")) bad.push(`${c.id}: lang ${l.lang}`);
     if (!Array.isArray(JSON.parse(read(`src/data/words/${c.id}.json`)))) bad.push(`${c.id} is not a plain array`);
     if (!LANGS[c.id]) bad.push(`${c.id} has no link-preview label`);
     else if (LANGS[c.id].length > 22) bad.push(`${c.id}'s preview label is over 22 characters`);
   }
-  chk(bad.length === 0, `all ${catalog.length} themed lists are registered from Wikidata under CC0 1.0, as plain arrays, in Themes, each with a preview label`, few(bad));
+  chk(bad.length === 0, `all ${catalog.length} themed lists are registered from Wikidata under CC0 1.0, as plain arrays, in their language's group, each with a preview label`, few(bad));
   const stray = ALL_LISTS.filter((l) => l.source && l.source.type === "wikidata" && !catalog.some((c) => c.id === l.id)).map((l) => l.id);
   chk(stray.length === 0, "and nothing else claims a Wikidata source", few(stray));
   const notices = read("THIRD-PARTY-NOTICES.md");
