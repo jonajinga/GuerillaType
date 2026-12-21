@@ -8,7 +8,7 @@ Time typed counts how long you typed in runs the server checked itself: ranked r
 
 ### Skill
 
-Skill ranks skill XP as it stands, in one language. The XP on Stats is worked out in your browser, which the server cannot check, so this board works it out from your ranked runs instead: the timed and word tests of 30 seconds or more, each on the keyboard layout chosen in Settings. Each run's speed counts every mistake as the time it takes to fix, your last 3,000 keystrokes count, and the XP is weighed as on Stats. The server measures a whole run, not each key and word, so your XP here is close to the XP on Stats but not the same. You are listed once you have 3 such runs and 800 keystrokes on one layout. Language chooses the language, and More filters the layout; All layouts shows each typist's best.
+Skill ranks measured speed as it stands, highest first, in one language. The measured speed on Stats is worked out in your browser, which the server cannot check, so this board works it out from your ranked runs instead: the timed and word tests of 30 seconds or more, each on the keyboard layout chosen in Settings. Each run's speed counts every mistake as the time it takes to fix, and your last 3,000 keystrokes count. The server measures a whole run, not each key and word, so your measured speed here is close to the one on Stats but not the same. You are listed once you have 3 such runs and 800 keystrokes on one layout. Language chooses the language, and More filters the layout; All layouts shows each typist's best.
 
 ### Who is on these boards
 

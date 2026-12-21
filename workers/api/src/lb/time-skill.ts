@@ -227,9 +227,9 @@ const timePlaced = placedSql(timeFrom, "x.ms, x.runs, x.at", "x.ms DESC, x.at AS
 const skillFrom = (layout: boolean) => layout
   ? `SELECT user_id, layout, xp, wpm, runs, at, level FROM lb_skill WHERE lang = ?1 AND layout = ?2 AND ${posting("lb_skill.user_id")}`
   : `SELECT user_id, layout, xp, wpm, runs, at, level FROM (
-       SELECT s.*, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY xp DESC, at ASC) AS k FROM lb_skill s WHERE lang = ?1 AND ${posting("s.user_id")}
+       SELECT s.*, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY wpm DESC, at ASC) AS k FROM lb_skill s WHERE lang = ?1 AND ${posting("s.user_id")}
      ) WHERE k = 1`;
-const skillPlaced = (layout: boolean) => placedSql(skillFrom(layout), "x.layout, x.xp, x.wpm, x.runs, x.at, x.level", "x.xp DESC, x.at ASC");
+const skillPlaced = (layout: boolean) => placedSql(skillFrom(layout), "x.layout, x.xp, x.wpm, x.runs, x.at, x.level", "x.wpm DESC, x.at ASC");
 
 async function blockedBy(env: Env, me: string | undefined): Promise<Set<string>> {
   if (!me) return new Set();
@@ -368,8 +368,8 @@ export async function timeSkillHub(env: Env, me: string, lang: string, nowMs: nu
       },
       {
         board: skillBoardFor(lang), period: "now", total: b.n,
-        leader: b.lead ? { rank: b.lead.place, handle: b.lead.handle, xp: b.lead.xp } : null,
-        ...(signedIn ? { me: b.own ? { rank: b.own.place, xp: b.own.xp } : null } : {}),
+        leader: b.lead ? { rank: b.lead.place, handle: b.lead.handle, xp: b.lead.xp, wpm: b.lead.wpm } : null,
+        ...(signedIn ? { me: b.own ? { rank: b.own.place, xp: b.own.xp, wpm: b.own.wpm } : null } : {}),
       },
     ];
   } catch (e) {

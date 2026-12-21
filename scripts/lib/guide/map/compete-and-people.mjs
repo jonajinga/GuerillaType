@@ -162,8 +162,8 @@ export default {
       },
       {
         slug: "time-typed-and-skill", title: "Time typed and skill", accounts: true,
-        summary: "The two boards that rank hours typed and skill XP instead of the speed of one run, and how each is counted.",
-        asks: ["who typed the most", "most hours typed", "skill board", "skill xp leaderboard", "time typed leaderboard", "how is skill ranked"],
+        summary: "The two boards that rank hours typed and measured speed instead of the speed of one run, and how each is counted.",
+        asks: ["who typed the most", "most hours typed", "skill board", "measured speed leaderboard", "time typed leaderboard", "how is skill ranked"],
         also: ["leaderboards", "how-ranking-works", "xp-and-levels", "ranked-runs"],
         open: [LB],
       },

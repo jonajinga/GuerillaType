@@ -10,7 +10,7 @@
    Node, always:
      A. The rules, against the site's own numbers: the accuracy floor is
         the boards', Skill's thresholds are skill.js's, every board is
-        held to what feeds Skill, and XP is weighed as skill.js weighs it.
+        held to what feeds Skill, and the board ranks the measured speed, highest first.
      B. The account service: the two routes above /lb/:board, public and
         cached signed out, the runs that count and where they are
         counted, an entry on a board before anything is kept (and no
@@ -41,7 +41,7 @@ import { VERIFY_LIMITS } from "../src/assets/js/engine/verify.js";
 import { PARAMS } from "../src/assets/js/engine/skill.js";
 import {
   TIME_BOARD, TIME_WINDOWS, TIME_WINDOW_NAMES, FAIR_ACC, SKILL_MIN_MS, SKILL_WINDOW_KEYS, SKILL_MIN_KEYS, SKILL_MIN_RUNS, SKILL_KEEP_RUNS,
-  countedMs, isSkillRun, effectiveWpm, skillOf, timeText, xpText, skillBoardFor, skillLangOf, isTimeSkillBoard,
+  countedMs, isSkillRun, effectiveWpm, skillOf, timeText, skillBoardFor, skillLangOf, isTimeSkillBoard,
 } from "../src/assets/js/engine/time-skill.js";
 import { HUB_GROUPS, hubName, hubBoardFor } from "../src/assets/js/lb/boards.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
@@ -60,7 +60,7 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 const squash = (s) => s.replace(/\s+/g, " ");
 
 const GUIDE_TIME = "Time typed counts how long you typed in runs the server checked itself: ranked runs, duels and camp races, as the server's replay measured them, with a gap between keys counting one second at most, as everywhere on the site. A run needs 95% accuracy or better.";
-const GUIDE_SKILL = "The server measures a whole run, not each key and word, so your XP here is close to the XP on Stats but not the same.";
+const GUIDE_SKILL = "The server measures a whole run, not each key and word, so your measured speed here is close to the one on Stats but not the same.";
 const GUIDE_WHO = "You are on these two boards while you have an entry on one of the others";
 const PRIVACY = "**Time typed and skill.** While you have an entry on a board and Post my runs to the boards is on, a ranked run the server accepts, a duel's run and a camp race's run also count toward Time typed.";
 const PRIVACY_LONG = "A day's, week's, month's or year's time typed is deleted within an hour of its end; the runs kept for Skill stay until Remove my entries or your account's deletion.";
@@ -85,7 +85,7 @@ console.log("\n## A. The rules");
   chk(s && s.xp === PARAMS.XP_PER_WPM * 60 + PARAMS.XP_PER_KEY_WPM * 60 + PARAMS.XP_PER_WORD_WPM * 60 + PARAMS.XP_PER_CONS * 80 && s.level === 13, "XP is weighed as skill.js weighs it: 100, 10, 10 and 5", JSON.stringify(s));
   chk(skillOf([{ wpm: 60, cons: 80, keys: 500 }, { wpm: 60, cons: 80, keys: 500 }]) === null && skillOf([{ wpm: 60, cons: 80, keys: 200 }, { wpm: 60, cons: 80, keys: 200 }, { wpm: 60, cons: 80, keys: 200 }]) === null,
     "no place before 3 runs and 800 keystrokes");
-  chk(timeText(4 * 3600_000 + 12 * 60_000) === "4 h 12 min" && timeText(65_000) === "1 min 5 s" && timeText(9_000) === "9 s" && xpText(12345) === "12,345 XP", "time and XP read plainly");
+  chk(timeText(4 * 3600_000 + 12 * 60_000) === "4 h 12 min" && timeText(65_000) === "1 min 5 s" && timeText(9_000) === "9 s", "time reads plainly, and xpText is gone from the engine");
   chk(skillBoardFor("en") === "skill" && skillBoardFor("pl") === "skill-pl" && skillBoardFor("xx") === "skill" && skillLangOf("skill-de") === "de" && skillLangOf("skill-xx") === null
     && isTimeSkillBoard(TIME_BOARD) && !isTimeSkillBoard("time-15") && RANKED_LANGS.every((l) => skillLangOf(skillBoardFor(l)) === l), "a Skill board for English and each ranked language");
 }
@@ -135,7 +135,7 @@ console.log("\n## C. The site's source");
   chk(/id="lb-ts-table"[^>]*hidden/.test(page) && /id="lb-ts-note" hidden/.test(page), "a table of their own, and a note under it");
   const js = read("src/assets/js/pages/leaderboards-time-skill.js");
   chk(/lb\.getTimeTyped\(/.test(js) && /lb\.getSkill\(lang, layout, \{ anonymous \}\)/.test(js) && /const anonymous = !signedIn\(\);/.test(js), "one request a board, without credentials signed out");
-  chk(js.includes(TIME_NOTE) && /so it can differ from the XP on your Stats\./.test(js), "each board says how its figure is measured");
+  chk(js.includes(TIME_NOTE) && /so it can differ from the measured speed on your Stats\./.test(js), "each board says how its figure is measured");
   chk(/is not ready yet\. Try again later\./.test(js), "an older service: the board is not ready yet");
   chk(!/addEventListener\("click", \(\) => openEntry|lb__open/.test(js), "a row has nothing to press");
   const guide = squash(competePart("time-typed-and-skill"));
@@ -312,8 +312,8 @@ if (B && built && API) {
     await shown(p);
     await p.waitForTimeout(300);
     const s = await state(p);
-    chk(s.heading === "Skill, English" && s.summary === "All layouts · 8 people" && s.reset === "" && s.rows[0] === "1B | BraveFinch | 9,800 XP | Level 17, 80.00 wpm", "Skill: XP, level, speed and layout, with no reset", JSON.stringify([s.heading, s.summary, s.rows[0]]));
-    chk(/so it can differ from the XP on your Stats\.$/.test(s.note), "the note says the board's XP is the server's measure", s.note);
+    chk(s.heading === "Skill, English" && s.summary === "All layouts · 8 people" && s.reset === "" && s.rows[0] === "1B | BraveFinch | 80.00 wpm measured speed | Level 17", "Skill: measured speed, level and layout, with no reset", JSON.stringify([s.heading, s.summary, s.rows[0]]));
+    chk(/so it can differ from the measured speed on your Stats\.$/.test(s.note), "the note says the board's measured speed is the server's measure", s.note);
     await p.click("#lb-filters-open");
     await p.waitForSelector("#lb-filters[open]", { timeout: 5000 }).catch(() => {});
     chk(JSON.stringify(await fields(p)) === '["lb-layout"]', "More filters shows the layout (the language is in Change board)", JSON.stringify(await fields(p)));
