@@ -287,7 +287,7 @@ const MUST = [
   ["/privacy/", "Signed in, your profiles, word lists and texts also go to your own account", "on"],
   /* The rating (release 37, Q10): what it keeps and who sees it. */
   ["/privacy/", "For each season the server keeps, for each text you typed, your best run on it: its board, layout, speed, accuracy, length, difficulty, points and time, and the rating worked out from them.", "on"],
-  ["/privacy/", "Turn it off and only you see your rating;", "on"],
+  ["/privacy/", "Turn Show my rating off and only you see your rating;", "on"],
   ["/privacy/", "If you sign in", "on"],
   ["/privacy/", "Google and GitHub also offer your name and their picture of you. Neither is stored.", "on"],
   ["/privacy/", "What sync never stores.", "on"],
