@@ -14,6 +14,8 @@ eleventyExcludeFromCollections: true
    - Never cache form POSTs. */
 
 const CACHE_VERSION = "{{ cssVersion }}";
+/* The reading data's host, or "" when this site serves it (src/_data/site.js, data). */
+const DATA_ORIGIN = {{ site.data.origin | dump | safe }};
 const SHELL_CACHE = "gt-shell-" + CACHE_VERSION;
 const RUNTIME_CACHE = "gt-runtime-" + CACHE_VERSION;
 const SCAN_CACHE_PREFIX = "gt-scan-reader-";
@@ -148,6 +150,33 @@ self.addEventListener("fetch", (event) => {
   // straight to the network.
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+{%- if site.data.origin %}
+  // The reading data from the data host (lib/data-origin.js): the books'
+  // outlines and parts, the encyclopedia and the dictionary, network-first
+  // with the copy kept for offline, as /data/ below. Their addresses carry
+  // the data's ?v=, so the browser's own cache is asked as usual; offline,
+  // a copy of an older version of the same file still serves. The covers
+  // go straight through: an image from another origin can only be kept
+  // as an opaque answer, which costs a cache far more than its size, and
+  // their addresses never change, so the browser keeps them a year.
+  if (url.origin === DATA_ORIGIN) {
+    if (url.pathname.startsWith("/data/")) {
+      event.respondWith((async () => {
+        try {
+          const fresh = await fetch(req);
+          if (fresh.ok) {
+            const cache = await caches.open(RUNTIME_CACHE);
+            cache.put(req, fresh.clone());
+          }
+          return fresh;
+        } catch {
+          return (await caches.match(req)) || (await caches.match(req, { ignoreSearch: true })) || new Response("", { status: 504 });
+        }
+      })());
+    }
+    return;
+  }
+{%- endif %}
   // Skip cross-origin (Bunny Fonts, Umami, the account service).
   if (url.origin !== self.location.origin) return;
 

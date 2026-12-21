@@ -14,7 +14,8 @@
 
    Made once per build, after the books, stories and parables are read
    (the same modules the pages use, so the order is the pages' order).
-   The sheets are written into _site here, through .cache/cover-sheets.
+   The sheets are written into _site here, through .cache/cover-sheets
+   (into .cache/r2-data in the production build, lib/data-origin.js).
 
    A DEFAULT EXPORT ONLY (see quotes.js). */
 import path from "node:path";
@@ -24,6 +25,7 @@ import parables from "./parables.js";
 import { loadCovers, keyOf } from "../../lib/covers.js";
 import { COVER_GROUPS } from "../assets/js/engine/backgrounds.js";
 import { planSheets, writeSheets } from "../../lib/cover-sheets.js";
+import { outRoot } from "../../lib/data-origin.js";
 import { smartQuotes } from "../assets/js/util/typeset.js";
 import bookGenres from "./bookGenres.js";
 
@@ -31,7 +33,7 @@ const covers = loadCovers();
 const key = (it) => keyOf(it, covers);
 const plan = planSheets({ books, stories, parables, covers, keyOf: key });
 const t0 = Date.now();
-const done = await writeSheets(plan, { root: path.resolve("."), outDir: path.resolve("_site"), cacheDir: path.resolve(".cache/cover-sheets") });
+const done = await writeSheets(plan, { root: path.resolve("."), outDir: outRoot(), cacheDir: path.resolve(".cache/cover-sheets") });
 console.log(`[cover-sheets] ${plan.sheets.length} sheets (${done.made} made, ${done.copied} from the cache) in ${Date.now() - t0} ms`);
 
 const sheetIndex = new Map(plan.sheets.map((s, i) => [s.id, i]));

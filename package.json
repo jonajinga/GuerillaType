@@ -357,6 +357,8 @@
     "online": "node scripts/check-online.mjs",
     "highlights": "node scripts/check-highlights.mjs",
     "release-check": "node scripts/release-check.mjs",
+    "r2-sync": "node scripts/r2-sync.mjs",
+    "r2-data": "node scripts/check-r2-data.mjs",
     "swipe": "node scripts/check-swipe.mjs",
     "texts-extras": "node scripts/check-texts-extras.mjs",
     "calm": "node scripts/check-calm.mjs",

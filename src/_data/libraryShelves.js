@@ -29,6 +29,7 @@ import stories from "./stories.js";
 import shelves from "./shelves.js";
 import starters from "./libraryStarters.js";
 import { loadCovers, coverOf } from "../../lib/covers.js";
+import { dataHref } from "../../lib/data-origin.js";
 import { genericTitles } from "../../lib/book-title.js";
 
 const SHOWN = 12;
@@ -69,7 +70,7 @@ function pickFor(items) {
   return distinct;
 }
 
-const DIR = "/assets/img/covers/";
+const DIR = dataHref("/assets/img/covers/");
 const files = {};
 for (const b of books) {
   const a = avifOf(b);

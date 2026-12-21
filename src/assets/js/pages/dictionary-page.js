@@ -50,6 +50,7 @@ import { icon } from "../util/icons.js";
 import { htmlEscape as esc } from "../util/dom.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { azKeyOf, azEntryOf, azIdKeys, azPagesForKey } from "../engine/dictionary.js";
+import { dataUrl } from "../engine/data-url.js";
 
 const root = document.getElementById("dict");
 if (root) mount();
@@ -86,8 +87,8 @@ function mount() {
     }
     return files.get(url);
   }
-  const indexOf = (l) => one(`/data/dictionary/az/${l}.json`);
-  const pageOf = (l, n) => one(`/data/dictionary/az/${l}-${n}.json`);
+  const indexOf = (l) => one(dataUrl(`/data/dictionary/az/${l}.json`));
+  const pageOf = (l, n) => one(dataUrl(`/data/dictionary/az/${l}-${n}.json`));
 
   /* ---- keys (engine/dictionary.js, as lib/dictionary-az.js orders them) ---- */
   const keyOf = azKeyOf, entryOf = azEntryOf, idKeys = azIdKeys, pagesForKey = azPagesForKey;

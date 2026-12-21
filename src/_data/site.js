@@ -1,3 +1,4 @@
+import { dataOrigin, dataVersion } from "../../lib/data-origin.js";
 import { FLAG_WPM, WORKS_LONG_CAP, WORKS_SHORT_CAP, SESSIONS_CAP, MISSED_WORDS_CAP } from "../assets/js/engine/limits.js";
 const site = {
   title: "GuerillaType",
@@ -104,6 +105,16 @@ const site = {
   accounts: {
     enabled: process.env.GT_ACCOUNTS === "1",
     api: (process.env.GT_API_ORIGIN || "https://api.guerillatype.com").replace(/\/$/, ""),
+  },
+  /* The reading data's one base (lib/data-origin.js): the books'
+     outlines and parts, the encyclopedia, the dictionary and the covers
+     come from `origin` and their old paths, "" (this site) in every
+     build but Cloudflare Pages', where it is the data host. `v` is the
+     data files' version, added to their addresses as ?v=, read once the
+     build has written them. Pages carry both in <meta name="gt-data">. */
+  data: {
+    origin: dataOrigin(),
+    get v() { return dataVersion(); },
   },
 };
 

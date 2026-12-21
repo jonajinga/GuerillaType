@@ -39,6 +39,7 @@ import { htmlEscape as esc } from "../util/dom.js";
 import { typeRowHtml, DEFAULT_WPM } from "../util/time-text.js";
 import { speedNow, fillTimes } from "../util/time-fill.js";
 import { ebWords } from "../eb1911/slug.js";
+import { dataUrl } from "../engine/data-url.js";
 
 const root = document.getElementById("eb");
 if (root) mount();
@@ -75,8 +76,8 @@ function mount() {
     }
     return files.get(url);
   }
-  const index = () => one("/data/eb1911/index.json");
-  const pageOf = (l, n) => one(`/data/eb1911/az/${l}-${n}.json`);
+  const index = () => one(dataUrl("/data/eb1911/index.json"));
+  const pageOf = (l, n) => one(dataUrl(`/data/eb1911/az/${l}-${n}.json`));
 
   /* ---- the marks ---- */
   let progress = {};
@@ -233,7 +234,7 @@ function mount() {
     let rows;
     try {
       const idx = await index();
-      rows = (idx.w || []).includes(key) ? await one(`/data/eb1911/t/${key}.json`) : [];
+      rows = (idx.w || []).includes(key) ? await one(dataUrl(`/data/eb1911/t/${key}.json`)) : [];
     } catch {
       status.textContent = "The list of articles did not load. Check your connection and try again.";
       return;

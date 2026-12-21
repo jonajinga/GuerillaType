@@ -45,6 +45,7 @@
    Used by the build too, so it imports nothing of the browser's. */
 
 import { pageOf } from "./book-structure.js";
+import { dataUrl } from "./data-url.js";
 
 export const DIALOGUE_SHARDS = 64;
 export const DIALOGUE_LENGTHS = ["short", "medium", "long"];
@@ -224,10 +225,10 @@ const loadShard = (n) => load(`/data/dialogue/${n}.json`);
    carries it in the outline as `text`). */
 export async function passageOf(work, tok, get = load) {
   const base = `/data/books/${encodeURIComponent(work.s)}/`;
-  const outline = await get(`${base}index.json`);
+  const outline = await get(dataUrl(`${base}index.json`));
   const info = outline && outline.chapters && outline.chapters[tok.c];
   if (!info) return null;
-  const part = info.part === 0 && outline.text && outline.text.chapters ? outline.text : await get(`${base}${info.part}.json`);
+  const part = info.part === 0 && outline.text && outline.text.chapters ? outline.text : await get(dataUrl(`${base}${info.part}.json`));
   const raw = (part && part.chapters && part.chapters[tok.c - part.first]) || [];
   const paras = raw.map((x) => String(typeof x === "string" ? x : (x && x.text) || ""));
   let text = paras.slice(tok.p, tok.p + tok.n);
@@ -261,7 +262,7 @@ export async function passageOf(work, tok, get = load) {
 
 /* A work's outline (/data/books/<slug>/index.json), fetched once, as
    passageOf reads it. */
-export const dialogueOutline = (slug) => load(`/data/books/${encodeURIComponent(slug)}/index.json`);
+export const dialogueOutline = (slug) => load(dataUrl(`/data/books/${encodeURIComponent(slug)}/index.json`));
 
 /* A work's entry in its file, by its slug, or null (the dialogue page,
    release 267, opens a work's exchanges with it). */

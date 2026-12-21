@@ -99,6 +99,9 @@
     var saved = {};
     try { saved = JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {}; } catch (e1) {}
     var deep = q.has("lesson") || q.has("drill") || q.has("book") || q.has("custom") || q.has("challenge") || q.has("ranked");
+    /* The reading data's address, as engine/data-url.js writes it
+       (src/_data/site.js, data). */
+    var DU = function (p) { return {{ site.data.origin | dump | safe }} + p + {{ ("?v=" + site.data.v if site.data.v else "") | dump | safe }}; };
     var get = function (u) {
       var p = fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); });
       p.catch(function () {});
@@ -126,10 +129,10 @@
     else if (q.has("drill")) f.push("/data/drills.json");
     else if (book && !/^custom:/.test(book)) {
       var base = "/data/books/" + encodeURIComponent(book) + "/", ch = parseInt(q.get("ch"), 10);
-      get(base + "index.json").then(function (b) {
+      get(DU(base + "index.json")).then(function (b) {
         var info = b.chapters[ch >= 0 && b.chapters[ch] ? ch : 0];
         /* A book in one part has it in the outline (book-parts.mjs). */
-        if (info && !(info.part === 0 && b.text)) get(base + info.part + ".json");
+        if (info && !(info.part === 0 && b.text)) get(DU(base + info.part + ".json"));
       }).catch(function () {});
     }
     else if (m === "quote" || (!m && !deep && saved.m === "quote")) {
@@ -226,11 +229,11 @@
       if (dpick) window.__ttDialogue = dpick.then(function (pk) {
         if (!pk) return null;
         var base = "/data/books/" + encodeURIComponent(pk.w.s) + "/";
-        return get(base + "index.json").then(function (o) {
+        return get(DU(base + "index.json")).then(function (o) {
           var info = o.chapters[pk.t.c];
           if (!info) return null;
           /* A work in one small part carries it in its outline (book-parts.mjs). */
-          return (info.part === 0 && o.text && o.text.chapters ? Promise.resolve(o.text) : get(base + info.part + ".json")).then(function (pt) {
+          return (info.part === 0 && o.text && o.text.chapters ? Promise.resolve(o.text) : get(DU(base + info.part + ".json"))).then(function (pt) {
             return { w: pk.w, t: pk.t, o: o, part: pt, sel: did ? "id" : dsel };
           });
         });
@@ -254,7 +257,7 @@
         else xn = Math.floor(Math.random() * XS);
       }
       window.__ttDictPick = { shard: xn, id: xid, sel: wid ? "id" : xsel, review: xrev };
-      f.push("/data/dictionary/" + xn + ".json");
+      f.push(DU("/data/dictionary/" + xn + ".json"));
     }
     else if (m === "poem" && q.has("pid")) f.push("/data/poetry.json");
     else if (m === "parable" && q.has("pid")) f.push("/data/parables.json");

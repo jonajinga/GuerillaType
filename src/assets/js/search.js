@@ -53,6 +53,7 @@
 import { pageEntry, makeIndex, readFiles, readTitles, textEntries, titleEntries, answer, weak, WEAK, KINDS, low, stem } from "./search-core.js";
 import { getActive } from "./profiles.js";
 import { icon } from "./util/icons.js";
+import { dataUrl, dataBase } from "./engine/data-url.js";
 
 /* How many results the dialog lists; the search page lists them all. */
 const SHOWN = 12;
@@ -198,7 +199,7 @@ function loadTexts(force) {
   if (textsState === "held" && !force) return;
   textsState = "loading";
   const w = startWorker();
-  if (w) w.postMessage({ load: "texts" }); else loadFallback("texts");
+  if (w) w.postMessage({ load: "texts", base: dataBase() }); else loadFallback("texts");
   redraw();
 }
 /* One question to the index (search-core.js, answer): a promise of its
@@ -242,10 +243,10 @@ function getJson(url) {
 }
 async function lookUp(w) {
   const letter = w[0];
-  const list = await getJson(`/data/dictionary/az/${letter}.json`);
+  const list = await getJson(dataUrl(`/data/dictionary/az/${letter}.json`));
   let k = 0;
   for (let i = 0; i < list.length; i++) if (String(list[i][0]).toLowerCase() <= w) k = i;
-  const entries = await getJson(`/data/dictionary/az/${letter}-${k}.json`);
+  const entries = await getJson(dataUrl(`/data/dictionary/az/${letter}-${k}.json`));
   const e = entries.find((x) => x && x.e === w);
   if (!e) return null;
   const first = e.s && e.s[0] && e.s[0][1] || "";

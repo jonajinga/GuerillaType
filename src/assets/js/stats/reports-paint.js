@@ -13,6 +13,7 @@ import { timeText } from "./accuracy-view.js";
 import { statsIcon } from "./icons.js";
 
 import { wholeAccuracy } from "../util/number-look.js";
+import { dataUrl } from "../engine/data-url.js";
 const esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const count = (n, one, many) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 const keyName = (c) => (c === " " ? "space" : c === "" ? "nothing" : c);
@@ -161,7 +162,7 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
        where its pages start: only the texts with a typed mark. */
     const slugs = Object.entries(profile.bookProgress || {}).filter(([slug, bp]) => bp && bp.typed && Object.keys(bp.typed).length && (lists.books.has(slug) || lists.stories.has(slug) || lists.speeches.has(slug))).map(([slug]) => slug);
     await Promise.all(slugs.map(async (slug) => {
-      const o = await get(`/data/books/${encodeURIComponent(slug)}/index.json`);
+      const o = await get(dataUrl(`/data/books/${encodeURIComponent(slug)}/index.json`));
       if (o && Array.isArray(o.chapters)) lists.outlines.set(slug, o.chapters.map((c) => ({ n: c.n, pages: c.pages })));
     }));
     return lists;

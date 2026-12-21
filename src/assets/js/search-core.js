@@ -5,6 +5,7 @@
    everything where a module worker cannot run. */
 
 import { ebSlug } from "./eb1911/slug.js";
+import { dataUrl } from "./engine/data-url.js";
 
 /* A loose match (letters in order, not side by side) is tried only on a
    field this short: on a sentence nearly any word would match. */
@@ -180,7 +181,7 @@ export function sourcesFrom(data) {
 }
 /* Fetched and read. */
 export async function readFiles() {
-  const data = await Promise.all(TEXT_URLS.map((u) => fetch(u).then((r) => (r.ok ? r.json() : [])).catch(() => [])));
+  const data = await Promise.all(TEXT_URLS.map((u) => fetch(dataUrl(u)).then((r) => (r.ok ? r.json() : [])).catch(() => [])));
   return { sources: sourcesFrom(data) };
 }
 /* The titles file, as titleEntries reads it; null if it cannot be had. */

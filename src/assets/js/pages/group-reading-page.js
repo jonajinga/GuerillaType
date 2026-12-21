@@ -27,6 +27,7 @@ import { fillBookPick, libraryTitles, LIST_FAILED } from "../social/together.js"
 import { rememberReadings, sendReadingProgress } from "../social/reading-send.js";
 import { setCount } from "../util/count.js";
 import { barShare, chapterHref, dayText, markText, memberText, scheduleAt, scheduleText, startChoices } from "../social/reading.js";
+import { dataUrl } from "../engine/data-url.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/groups-api.js"));
@@ -158,7 +159,7 @@ export function mountGroupReading() {
      chapter opens, from the book's own chapters. */
   async function chaptersOf(book) {
     try {
-      const r = await fetch(`/data/books/${encodeURIComponent(book)}/index.json`);
+      const r = await fetch(dataUrl(`/data/books/${encodeURIComponent(book)}/index.json`));
       const j = r.ok ? await r.json() : null;
       return j && Array.isArray(j.chapters) ? j.chapters.length : 0;
     } catch {

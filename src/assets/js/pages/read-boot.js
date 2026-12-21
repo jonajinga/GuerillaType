@@ -37,6 +37,7 @@ import { itemDoc, practiceHref, KIND_INFO } from "../reader/doc.js";
 import { bookStructureSig } from "../engine/book-structure.js";
 import { bookPlace, typedShare } from "../engine/resume-spot.js";
 import { siblingsOf } from "../reader/siblings.js";
+import { dataUrl } from "../engine/data-url.js";
 
 const q = new URLSearchParams(location.search);
 const host = document.getElementById("reader-host");
@@ -101,7 +102,7 @@ async function openBook(slug) {
   const base = `/data/books/${encodeURIComponent(slug)}/`;
   let index;
   try {
-    index = await json(base + "index.json");
+    index = await json(dataUrl(base + "index.json"));
   } catch {
     say(`This book did not load. Check your connection and reload the page, or choose a book in the <a href="/library/">library</a>.`);
     return;
@@ -114,7 +115,7 @@ async function openBook(slug) {
     if (!c) return [];
     /* A book in one part carries it in its outline (book-parts.mjs). */
     if (!parts.has(c.part) && c.part === 0 && index.text && Array.isArray(index.text.chapters)) parts.set(0, Promise.resolve(index.text));
-    if (!parts.has(c.part)) parts.set(c.part, json(`${base}${c.part}.json`).catch((e) => { parts.delete(c.part); throw e; }));
+    if (!parts.has(c.part)) parts.set(c.part, json(dataUrl(`${base}${c.part}.json`)).catch((e) => { parts.delete(c.part); throw e; }));
     const part = await parts.get(c.part);
     const raw = part.chapters[ch - part.first] || [];
     return raw.map((x) => (typeof x === "string" ? x : String((x && x.text) || "")));

@@ -438,6 +438,9 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
      (scripts/lib/book-parts.mjs): the outline, /data/books/<slug>/index.json,
      then the part that holds a chapter, a few chapters at a time. #}
   const BASE = `/data/books/${encodeURIComponent(slug)}/`;
+  /* The reading data's address, as engine/data-url.js writes it
+     (src/_data/site.js, data). */
+  const DU = (p) => {{ site.data.origin | dump | safe }} + p + {{ ("?v=" + site.data.v if site.data.v else "") | dump | safe }};
   const texts = [];
   let index = null;
   let indexLoading = null;
@@ -448,7 +451,7 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
   function loadIndex() {
     if (index) return Promise.resolve(index);
     if (!indexLoading) {
-      indexLoading = getJson(BASE + "index.json").then((x) => {
+      indexLoading = getJson(DU(BASE + "index.json")).then((x) => {
         {#- A page and a book from different builds would put the marks on
            the wrong paragraphs, so the reader says so and asks for a
            reload rather than guess. #}
@@ -466,7 +469,7 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
       if (k == null) throw new Error("no such chapter");
       if (!partLoading.has(k)) {
         {#- A book in one part carries it in its outline (book-parts.mjs). #}
-        const got = k === 0 && x.text && Array.isArray(x.text.chapters) ? Promise.resolve(x.text) : getJson(`${BASE}${k}.json`);
+        const got = k === 0 && x.text && Array.isArray(x.text.chapters) ? Promise.resolve(x.text) : getJson(DU(`${BASE}${k}.json`));
         partLoading.set(k, got.then((part) => {
           part.chapters.forEach((paras, i) => {
             texts[part.first + i] = paras.map((t, n) => (typeof t === "string" ? { id: `p${n}`, text: t } : t));

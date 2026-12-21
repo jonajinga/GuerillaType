@@ -14,6 +14,7 @@ import { timeText } from "./accuracy-view.js";
 import { statsIcon } from "./icons.js";
 
 import { wholeAccuracy } from "../util/number-look.js";
+import { dataUrl } from "../engine/data-url.js";
 const esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /* Each kind: what one is called, and the filter's name for them all. */
@@ -69,7 +70,7 @@ export async function namesFor(profile, keys) {
   const jobs = [];
   for (const key of by("book")) {
     const slug = idOfKey(key);
-    jobs.push(get(`/data/books/${encodeURIComponent(slug)}/index.json`).then((o) => {
+    jobs.push(get(dataUrl(`/data/books/${encodeURIComponent(slug)}/index.json`)).then((o) => {
       if (!o) return;
       const kind = ["story", "speech", "play"].includes(o.kind) ? o.kind : "book";
       out.set(key, { title: o.alone || o.title || slug, by: o.author || "", kind, href: typeof o.home === "string" && o.home ? o.home : `/library/${encodeURIComponent(slug)}/` });
