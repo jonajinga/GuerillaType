@@ -180,4 +180,24 @@
   //   OWNER_ALERT_TO    where the alert of each new message goes
   //   TURNSTILE_SECRET  the spam challenge's secret key (Cloudflare Turnstile)
   //   MODEL_KEY         the model key Ask the guide calls the model with
+  //
+  // What sets off suspicion when a run or round is judged (src/judge.ts).
+  // Each is a number, set as a secret, never in this file; unset means the
+  // default in the file named in src/judge.ts:
+  //   JUDGE_FLAG_WPM  the speed over which a run or round is refused
+  //   JUDGE_MEDIAN_GAP_MS  the shortest median gap between keys
+  //   JUDGE_BURST_GAP_MS  a gap short enough to count toward a burst
+  //   JUDGE_BURST_RUN  how many such gaps in a row make a burst
+  //   JUDGE_EVEN_STDEV_MS  the least spread in the gaps
+  //   JUDGE_EVEN_MIN_KEYS  the keys needed before spread and shape are judged
+  //   JUDGE_SHAPE_RATIO  the highest tenth-over-ninetieth percentile ratio of the gaps
+  //   JUDGE_MIN_TIMED_SHARE  the share of right characters a timed run must leave standing
+  //   JUDGE_OVERTIME_MS  how long past the bell a key may be logged
+  //   JUDGE_WALL_SLACK_MS  slack between a round's time and its ticket's age
+  //   JUDGE_SEQ_MS_SLACK  slack between a card's time and the replay's
+  //   JUDGE_CLAIM_TOLERANCE  slack between claimed numbers and the replay's
+  //   JUDGE_TIME_SHORT_MS  how early a timed run may end and count
+  //   JUDGE_WORDS_MS_TOLERANCE  slack between claimed and replayed time on a words run
+  //   JUDGE_REVIEW_WPM  the speed over which a run waits for the owner's review
+  //   JUDGE_NEAR_CORR  the correlation over which a run is a copy
 }

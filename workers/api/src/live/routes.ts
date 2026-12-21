@@ -259,7 +259,7 @@ async function run(request: Request, env: Env, ctx: ExecutionContext, rawCode: s
   }
   let checked;
   try {
-    checked = checkedRun(t.board, t.seed, body.log, () => new HttpError(404, "not_found", "That race is gone."));
+    checked = checkedRun(t.board, t.seed, body.log, () => new HttpError(404, "not_found", "That race is gone."), undefined, env);
   } catch (e) {
     /* No result, and the seat is listed as not counted. */
     await room.refuse(who.key);
