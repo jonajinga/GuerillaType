@@ -76,7 +76,7 @@ export function sectionOf(pathname, search) {
    addresses are the same page when these match. */
 export function pageKey(href, base) {
   try {
-    const u = new URL(href, base || "https://guerillatype.com/");
+    const u = new URL(href, base || (typeof location !== "undefined" ? location.origin + "/" : "https://guerillatype.com/"));
     return u.pathname + u.search;
   } catch { return String(href || ""); }
 }

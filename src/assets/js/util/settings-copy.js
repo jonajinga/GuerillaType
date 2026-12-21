@@ -2254,6 +2254,7 @@ const PRIVACY = {
           label: "Count my visits",
           hint: "This site counts visits with Umami: the page, the kind of browser and screen, the country, which tests and settings are used, and each run's speed and accuracy, never what you type and never with a cookie. Off, this device does not load Umami at all, so none of its visits are counted. Kept on this device only.",
           hintAccounts: "This site counts visits with Umami: the page, the kind of browser and screen, the country, which tests and settings are used, and each run's speed and accuracy, never what you type and never with a cookie. Off, this device does not load Umami at all, so none of its visits are counted, and its runs are left out of the site totals. Kept on this device only.",
+          hintNoUmami: "This site counts the runs typed here for its site totals: the kind of run, its speed and accuracy, never what you type and never with a cookie. Off, this device leaves its runs out of the site totals. Kept on this device only.",
           guide: "privacy-settings",
           oldNames: [],
         },

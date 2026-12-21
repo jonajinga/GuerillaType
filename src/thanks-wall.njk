@@ -13,7 +13,9 @@ permalink: /thanks-wall/
     <h1 class="page-title__heading">Thanks wall</h1>
     <p class="page-title__lede">Notes of thanks are published here only with their writers' permission<span data-published-none{% if published.thanks.length %} hidden{% endif %}>, and there are none yet</span>.</p>
   </header>
+  {%- if site.accounts.api %}
   <p class="walls__cta" style="margin:0 0 var(--space-6)"><a class="btn btn--primary" href="/contact/?about=thanks">Say thank you</a></p>
+  {%- endif %}
 
   <div class="walls__list" data-published="thanks">
     {%- for n in published.thanks %}

@@ -1,5 +1,9 @@
 import { dataOrigin, dataVersion } from "../../lib/data-origin.js";
 import { FLAG_WPM, WORKS_LONG_CAP, WORKS_SHORT_CAP, SESSIONS_CAP, MISSED_WORDS_CAP } from "../assets/js/engine/limits.js";
+const API = (process.env.GT_API_ORIGIN || "").trim().replace(/\/$/, "");
+if (process.env.GT_ACCOUNTS === "1" && !API) {
+  console.warn("[site] GT_ACCOUNTS=1 needs GT_API_ORIGIN: with no account service, sign-in cannot work.");
+}
 const site = {
   title: "GuerillaType",
   shortTitle: "GuerillaType",
@@ -21,9 +25,15 @@ const site = {
   ogImageWidth: 1200,
   ogImageHeight: 630,
   ogImageAlt: "GuerillaType. Power to the typists.",
-  // Analytics — fill these in to enable. Both are optional; both are
-  // privacy-friendly and require no cookie banner.
-  umami: { enabled: true, src: "https://cloud.umami.is/script.js", websiteId: "8efaa08b-353c-4d0e-9e94-a8e7d5c7a9d9" },
+  // Analytics, off unless the build is given GT_UMAMI_ID (the website id
+  // from your own Umami account). A plain build of this repository
+  // reports to no one: no script, no id, and the pages that describe the
+  // counting leave those words out. Privacy-friendly, no cookie banner.
+  umami: {
+    enabled: !!(process.env.GT_UMAMI_ID || "").trim(),
+    src: "https://cloud.umami.is/script.js",
+    websiteId: (process.env.GT_UMAMI_ID || "").trim(),
+  },
   /* People online (functions/api/online.js, lib/online/count.js): the
      home page shows "12 people online" above the footer's links, from Umami's count
      of visitors on the site now, and hides the line below `min`. The owner chose any size
@@ -47,9 +57,9 @@ const site = {
   /* The owner's handle on the site (22 November 2026): a generated
      handle, never a name, which the owner asked to show. The Dead Drop
      says "Send a note to <handle>." with it, and "Send a note to me."
-     when it is empty. GT_OWNER_HANDLE overrides it, so a gate can build
-     either. */
-  ownerHandle: process.env.GT_OWNER_HANDLE ?? "CrimsonCypress834",
+     when it is empty. It is empty unless the build is given
+     GT_OWNER_HANDLE, so a copy of this repository claims to be no one. */
+  ownerHandle: (process.env.GT_OWNER_HANDLE || "").trim(),
   /* Optional accounts (sign-in and cross-device sync).
 
      OFF unless the build is given GT_ACCOUNTS=1. That keeps this site
@@ -64,7 +74,11 @@ const site = {
      Nothing else asks it anything. Set GT_ACCOUNTS=1 in the Pages build
      environment once the Worker answers at `api`.
 
-     GT_API_ORIGIN overrides the origin, for a local `wrangler dev`. */
+     GT_API_ORIGIN names the origin: the live service, or a local
+     `wrangler dev`. It is empty unless given, which means this copy has
+     no account service: no page sends or asks anything, and the
+     contact page says it has no form. GT_ACCOUNTS=1 without an origin
+     is a mistake (sign-in has nowhere to go), so the build says so. */
   /* The Assembly, the board of ideas and problems (the owner, 22
      November 2026): the one line under its heading, and its short form
      beside its row in You. Voting needs an account, so without accounts
@@ -122,7 +136,7 @@ const site = {
   },
   accounts: {
     enabled: process.env.GT_ACCOUNTS === "1",
-    api: (process.env.GT_API_ORIGIN || "https://api.guerillatype.com").replace(/\/$/, ""),
+    api: API,
   },
   /* The reading data's one base (lib/data-origin.js): the books'
      outlines and parts, the encyclopedia, the dictionary and the covers

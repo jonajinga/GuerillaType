@@ -17,4 +17,4 @@ It is free for everyone: [Free](/guide/free/) says what that covers.
 
 Your runs, settings and progress are kept in your browser{% if site.accounts.enabled %}, and go to your account only if you sign in{% endif %}. [Privacy](/guide/privacy/) lists the few other things that are sent anywhere.
 
-The site counts the pages you open and, for each run, its kind and how it went, with no personal data and nothing you typed. [Count my visits](/settings/profile-and-data/#pref-countVisits), in Settings, turns that off.
+{% if site.umami.enabled %}The site counts the pages you open and, for each run, its kind and how it went, with no personal data and nothing you typed. [Count my visits](/settings/profile-and-data/#pref-countVisits), in Settings, turns that off.{% endif %}

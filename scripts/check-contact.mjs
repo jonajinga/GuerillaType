@@ -38,6 +38,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { guideHrefAt } from "./lib/guide/addresses.mjs";
+import { TEST_OWNER_HANDLE } from "./lib/test-identity.mjs";
 
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -278,12 +279,28 @@ console.log("\nJ. the contact form's line");
   const env = new nunjucks.Environment(null, { autoescape: true });
   const line = (h) => env.renderString(tpl, { site: { ownerHandle: h } }).replace(/<[^>]+>/g, "").trim();
   chk(!!tpl, "the line is in src/contact.njk, under the heading");
-  chk(line("CrimsonCypress834") === "Send a note to CrimsonCypress834.", "with the owner's handle it names it", JSON.stringify(line("CrimsonCypress834")));
+  chk(line(TEST_OWNER_HANDLE) === `Send a note to ${TEST_OWNER_HANDLE}.`, "with the owner's handle it names it", JSON.stringify(line(TEST_OWNER_HANDLE)));
   chk(line("") === "Send a note to me.", "with no handle it says me", JSON.stringify(line("")));
   const site = (await import("../src/_data/site.js")).default;
   const built = readFileSync(join(ROOT, "_site", "contact", "index.html"), "utf8");
   const got = ((/id="?contact-lede"?[^>]*>([^<]*)</.exec(built)) || [])[1] || "";
+  chk(site.ownerHandle === TEST_OWNER_HANDLE, "the build was given the test handle (GT_OWNER_HANDLE)", JSON.stringify(site.ownerHandle));
   chk(got.trim() === (site.ownerHandle ? `Send a note to ${site.ownerHandle}.` : "Send a note to me."), "the built page says the line its build was given", JSON.stringify(got));
+}
+
+/* K. A copy built with no account service. Its contact page has no form
+   and says so, and loads nothing that would send. Read from the
+   template, since the build these gates read has a service. */
+console.log("\nK. a copy with no account service");
+{
+  const nunjucks = (await import("nunjucks")).default;
+  const src = readFileSync(join(ROOT, "src", "contact.njk"), "utf8");
+  const head = (/<header class="page-title ap-title contact__head">[\s\S]*?<\/header>/.exec(src) || [""])[0];
+  const env = new nunjucks.Environment(null, { autoescape: true });
+  const words = env.renderString(head, { site: { accounts: { api: "" }, ownerHandle: TEST_OWNER_HANDLE }, support: {} }).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  chk(/This copy of the site has no contact form/.test(words) && !words.includes(TEST_OWNER_HANDLE), "with no service the page says it has no contact form, and names no one", words.trim());
+  chk(/\{%-? if site\.accounts\.api %\}\s*<form id="contact-form"/.test(src), "the form is drawn only when the build names a service");
+  chk(/contact-boot\.js[^\n]*\n\{%-? endif %\}\s*$/.test(src), "and so is the script that sends it");
 }
 
 await browser.close();
