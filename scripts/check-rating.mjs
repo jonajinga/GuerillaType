@@ -14,6 +14,10 @@
         rating trusts).
      C. The words: the guide, the privacy page and the Rating page say
         the same rules, and no word of a tier is left on them.
+     D. The rated dialogue pool (P6, engine/ranked-dialogue.js): 400
+        passages of each length, every character typeable, each id a
+        passage of its work and its text the work's own, the file frozen
+        (count, ends and checksum pinned), and none left out by the read.
 
    Build (with _site): the page is built only with accounts.
 
@@ -24,6 +28,7 @@
      node scripts/check-rating.mjs
      BASE_URL=http://127.0.0.1:8765 node scripts/check-rating.mjs */
 
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,8 +36,13 @@ import {
   BEST_RUNS, KIND_CAP, SHORT_CAP, RATED_KINDS, blendDifficulty, countedRuns, observeDifficulty, isFreshBoard, isRatedBoard, isShortBoard, kindOf,
   lengthFactor, perRunAverage, placeText, placeWeight, priorOf, ratingOf, raceKindOf, runPoints,
 } from "../src/assets/js/engine/rating.js";
-import { boardPlainLetters, rankedText, useRankedQuotes } from "../src/assets/js/engine/ranked.js";
+import { boardPlainLetters, rankedText, useRankedDialogue, useRankedQuotes } from "../src/assets/js/engine/ranked.js";
 import QUOTES from "../src/assets/js/engine/ranked-quotes.js";
+import DIALOGUE from "../src/assets/js/engine/ranked-dialogue.js";
+import { dialoguePieces } from "../src/assets/js/engine/dialogue.js";
+import { typedOk } from "../src/assets/js/util/typeset.js";
+import { workExchanges } from "./lib/dialogue.mjs";
+import { readLeftOut } from "./lib/rated-dialogue-left-out.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -44,6 +54,7 @@ const chk = (ok, n, x = "") => {
 };
 const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 useRankedQuotes(QUOTES);
+useRankedDialogue(DIALOGUE);
 
 /* The sentence the Rating page shows to everyone (the plan, P1). */
 const RULE = "Your best 250 runs count. Each counts a little less than the one before it, and none counts less than a hundredth.";
@@ -119,7 +130,7 @@ console.log("\n## A. The worked numbers");
 
 console.log("\n## B. The rated boards");
 {
-  chk(RATED_KINDS.map((k) => k.name).join() === "Quotes and passages,Tests,Punctuation and numbers,Code,Races and duels", "the kinds rated so far: Quotes and passages, Tests, Punctuation and numbers, Code, and Races and duels (release 579, P5)", RATED_KINDS.map((k) => k.name).join());
+  chk(RATED_KINDS.map((k) => k.name).join() === "Quotes and passages,Dialogue,Tests,Punctuation and numbers,Code,Races and duels", "the kinds rated so far: Quotes and passages, Dialogue, Tests, Punctuation and numbers, Code, and Races and duels (release 579, P5; dialogue, P6)", RATED_KINDS.map((k) => k.name).join());
   chk(raceKindOf("words-50") === "races" && raceKindOf("daily") === "races" && raceKindOf("quote-short") === "races" && raceKindOf("q-anthony-failure") === "races" && raceKindOf("weekly") === "races"
     && raceKindOf("words-10") === null && raceKindOf("words-25") === null && raceKindOf("words-100") === null && raceKindOf("") === null,
     "a race or a duel is rated on the texts a board rates, as Races and duels, and on no other (P5)");
@@ -127,6 +138,9 @@ console.log("\n## B. The rated boards");
   chk(quotes.every((b) => kindOf(b) === "quotes") && kindOf("weekly") === "tests", "the quote boards, a quote's own board and the year's text are quotes and passages; the Weekly is a test");
   const tests = ["time-15", "time-60", "words-50", "daily", "hour", "time-15-pl", "time-60-de", "words-50-ru", "daily-pl"];
   chk(tests.every((b) => kindOf(b) === "tests"), "15 seconds, 60 seconds, 50 words, the Daily and the weekly hour are tests, in every language", tests.filter((b) => kindOf(b) !== "tests").join());
+  const dlg = ["dialogue-short", "dialogue-medium", "dialogue-long"];
+  chk(dlg.every((b) => kindOf(b) === "dialogue" && isRatedBoard(b) && raceKindOf(b) === "races" && !isFreshBoard(b) && boardPlainLetters(b)), "the three dialogue boards are rated, each run of one a fixed text, as the kind Dialogue", dlg.filter((b) => kindOf(b) !== "dialogue").join());
+  chk(dlg.every((b, i) => rankedText(b, 7).length > 0 && rankedText(b, 7) === DIALOGUE[["short", "medium", "long"][i]][7 % 400].text), "a dialogue board's seed picks a passage of the pool, the seed modulo 400");
   chk(kindOf("time-60-pn") === "pn" && kindOf("time-60-pn-pl") === "pn" && kindOf("code-js") === "code" && kindOf("code-sql") === "code", "punctuation and numbers, and each code list, are kinds of their own");
   const unrated = ["time-30", "time-120", "words-10", "words-25", "words-100", "time-600", "time-30-pl", "q-no-such-quote", ""];
   chk(unrated.every((b) => !isRatedBoard(b)), "a board outside the rated kinds is not rated", unrated.filter(isRatedBoard).join());
@@ -167,6 +181,50 @@ console.log("\n## C. The words");
     "a rated board's page says Verified once beside the heading, as words with no link, and each row's spoken label ends \", verified\" (P3)");
   chk(/whole\(d\.points\)/.test(boot) && /sentence\(d\.placeText\)/.test(boot) && /paintKinds\(d\.kinds\)/.test(boot), "the page draws the service's rating, place and kinds");
   chk(/permalink: on \? "\/rating\/" : false/.test(read("src/rating.11tydata.js")), "the page is built only with accounts");
+}
+
+console.log("\n## D. The rated dialogue pool");
+{
+  /* The pool is frozen once the owner's read is done (scripts/
+     build-ranked-dialogue.mjs, FROZEN). Until then these three change
+     with each read and are set again from the build's last line. */
+  const FIRST = "the-giants-heart.0.170", LAST = "michael-strogoff.29.69";
+  const SHA = "b4eb388b168f49dcac85e6c458a4b384e1f6f6148a34bbef9259a7d68778b831";
+  const bands = [["short", 0, 250], ["medium", 250, 500], ["long", 500, 901]];
+  const all = bands.flatMap(([b]) => DIALOGUE[b]);
+  chk(bands.every(([b]) => DIALOGUE[b].length === 400) && Object.keys(DIALOGUE).join() === "short,medium,long", "400 passages of each length: short, medium and long", bands.map(([b]) => DIALOGUE[b].length).join());
+  chk(bands.every(([b, lo, hi]) => DIALOGUE[b].every((e) => e.text.length >= lo && e.text.length < hi)), "each is of the length its list names: under 250, 250 to under 500, 500 to 900 characters",
+    bands.flatMap(([b, lo, hi]) => DIALOGUE[b].filter((e) => e.text.length < lo || e.text.length >= hi).map((e) => e.id)).slice(0, 3).join());
+  chk(all.every((e) => typedOk(e.text) && !/\n/.test(e.text) && !/^ | $|  /.test(e.text) && !e.text.includes("\u2026")), "every character is typeable (typedOk, as the rated quotes), single spaces, no line break, no ellipsis glyph",
+    all.filter((e) => !typedOk(e.text)).slice(0, 3).map((e) => e.id).join());
+  chk(new Set(all.map((e) => e.id)).size === 1200 && new Set(all.map((e) => e.text)).size === 1200, "no id and no text twice");
+  /* Each id is a passage of its own work, and its text the work's. */
+  const bySlug = new Map();
+  for (const e of all) bySlug.set(e.slug, [...(bySlug.get(e.slug) || []), e]);
+  const lost = [], moved = [];
+  for (const [slug, list] of bySlug) {
+    const file = ["books", "stories"].map((d) => join(ROOT, "src/data", d, `${slug}.json`)).find(existsSync);
+    if (!file) { lost.push(`${slug}: no work`); continue; }
+    const work = JSON.parse(readFileSync(file, "utf8"));
+    const have = new Set(workExchanges(work).exchanges.flatMap((x) => x.parts.map((pt) => `${slug}.${x.c}.${pt.p}${pt.k ? `:${pt.k}` : ""}`)));
+    for (const e of list) {
+      const m = /^(.+)\.(\d+)\.(\d+)(?::(\d+))?$/.exec(e.id);
+      if (!m || m[1] !== slug || !have.has(e.id)) { lost.push(e.id); continue; }
+      const paras = (work.chapters[Number(m[2])].paragraphs || []).map((p) => String(p.text || ""));
+      /* The paragraphs it spans are not stored; the text must begin the
+         paragraph its id names, or the piece of it (the first piece has
+         no ":k" in its id, engine/dialogue.js dialogueIdOf). */
+      const para = paras[Number(m[3])] || "";
+      const first = m[4] != null ? dialoguePieces(para)[Number(m[4])] : e.text.startsWith(para) ? para : dialoguePieces(para)[0];
+      if (!first || !e.text.startsWith(first) || e.title !== work.title || e.author !== work.author) moved.push(e.id);
+    }
+  }
+  chk(lost.length === 0, "every id is a passage of its book or story in the dialogue data", lost.slice(0, 3).join(", "));
+  chk(moved.length === 0, "every text is its work's own words, and its title and author are the work's", moved.slice(0, 3).join(", "));
+  const left = readLeftOut();
+  chk(!all.some((e) => left.has(e.id)), `none of the ${left.size} passages left out by the read is in the pool (notes/rated-dialogue-left-out.md)`, all.filter((e) => left.has(e.id)).map((e) => e.id).join(", "));
+  const sha = createHash("sha256").update(JSON.stringify(Object.fromEntries(bands.map(([b]) => [b, DIALOGUE[b]])))).digest("hex");
+  chk(DIALOGUE.short[0].id === FIRST && DIALOGUE.long[399].id === LAST && sha === SHA, "the file is the frozen pool: its first and last ids and its checksum are pinned", `${DIALOGUE.short[0].id} ${DIALOGUE.long[399].id} ${sha}`);
 }
 
 /* ================================================================ build */

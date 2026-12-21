@@ -20,17 +20,19 @@
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { verifyRun, timingFlags, VERIFY_LIMITS } from "../src/assets/js/engine/verify.js";
-import { BOARDS, BOARD_IDS, RANKED_PREFS, rankedText, rankedWords, dailySeed, weeklySeed, periodFor, periodsFor, isSeed, boardSpec, isQuoteBoard, boardPlainLetters, useRankedWords, useRankedQuotes, useRankedPassages } from "../src/assets/js/engine/ranked.js";
+import { BOARDS, BOARD_IDS, RANKED_PREFS, rankedText, rankedWords, dailySeed, weeklySeed, periodFor, periodsFor, isSeed, boardSpec, isQuoteBoard, boardPlainLetters, useRankedWords, useRankedQuotes, useRankedPassages, useRankedDialogue } from "../src/assets/js/engine/ranked.js";
 import ALL_RANKED from "../src/assets/js/engine/ranked-words/all.js";
 import CODE_WORDS from "../src/assets/js/engine/ranked-words/code-all.js";
 import RANKED_PASSAGES from "../src/assets/js/engine/ranked-passages.js";
 import RANKED_QUOTES from "../src/assets/js/engine/ranked-quotes.js";
+import RANKED_DIALOGUE from "../src/assets/js/engine/ranked-dialogue.js";
 /* Every language's boards (release 22 and 31), the code board and the
    quote boards, as the account service has them. */
 for (const [lang, list] of Object.entries(ALL_RANKED)) useRankedWords(lang, list);
 for (const [list, words] of Object.entries(CODE_WORDS)) useRankedWords(list, words);
 useRankedPassages(RANKED_PASSAGES);
 useRankedQuotes(RANKED_QUOTES);
+useRankedDialogue(RANKED_DIALOGUE);
 import { RANKED_WORDS } from "../src/assets/js/engine/ranked-words.js";
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, encodeLog, decodeLog, toBase64Url, fromBase64Url, prefsMask } from "../src/assets/js/share/codec.js";
 
@@ -72,6 +74,8 @@ console.log("\n## ranked.js is deterministic per seed");
     chk(a !== c, `${board}: a different seed builds a different text`);
     if (spec.list === "quote") {
       chk(RANKED_QUOTES[spec.bucket].some((q) => q.text === a), `${board}: a frozen quote of its length`);
+    } else if (spec.list === "dialogue") {
+      chk(RANKED_DIALOGUE[spec.bucket].some((q) => q.text === a), `${board}: a frozen dialogue passage of its length`);
     } else if (spec.list === "passage") {
       const n = a.split(" ").length;
       chk(RANKED_PASSAGES.some((q) => q.text === a) && n >= 100 && n <= 150 && /^[\x20-\x7e]+$/.test(a), `${board}: a frozen passage from a book, 100 to 150 words, plain keys`, String(n));

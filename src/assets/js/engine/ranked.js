@@ -66,6 +66,14 @@ function quoteBoardSpec(id) {
     list: "quote-one", ttlMin: 10,
   });
 }
+/* The dialogue boards' frozen passages, { short, medium, long }
+   (ranked-dialogue.js, rating plan P6), registered the same way: the
+   account service registers them, the browser only for a dialogue run. */
+let DIALOGUE = {};
+export function useRankedDialogue(d) {
+  if (d && typeof d === "object") DIALOGUE = d;
+}
+export const hasRankedDialogue = () => !!(DIALOGUE.short && DIALOGUE.short.length);
 /* The weekly challenge's passages, registered the same way. */
 let PASSAGES = [];
 export function useRankedPassages(list) {
@@ -99,7 +107,9 @@ export const RANKED_LIST_VERSION = 1;
             "quote": a quote of `bucket` length, picked by the seed from
             a frozen list (ranked-quotes.js); "passage": a passage from a
             book of the library (ranked-passages.js), the weekly
-            challenge's.
+            challenge's; "dialogue": a passage of spoken lines of
+            `bucket` length, picked by the seed from a frozen list
+            (ranked-dialogue.js).
    ttlMin   how long a ticket lasts, in minutes: ten, or more for a
             long run, which must fit inside it.
 
@@ -136,6 +146,9 @@ export const TESTS = Object.freeze({
   "quote-medium": T("words", 0, { list: "quote", bucket: "medium", english: true }),
   "quote-long": T("words", 0, { list: "quote", bucket: "long", english: true, ttlMin: 15 }),
   "daily": T("words", 50, { fixed: "day" }),
+  "dialogue-short": T("words", 0, { list: "dialogue", bucket: "short", english: true }),
+  "dialogue-medium": T("words", 0, { list: "dialogue", bucket: "medium", english: true }),
+  "dialogue-long": T("words", 0, { list: "dialogue", bucket: "long", english: true, ttlMin: 15 }),
   "weekly": T("words", 0, { list: "passage", fixed: "week", english: true, ttlMin: 15 }),
   /* From 2027 the year's text is 380 to 480 words (release 275), so its
      ticket lasts as long as 500 words' does. */
@@ -209,8 +222,8 @@ export function boardSpec(board) {
 
 /* A library board (plans/rating-and-competition.md, P1; the owner,
    December 20, 2026): a board whose text is a quote or a passage from a
-   book, the quote boards, each quote's own board, the weekly challenge
-   and the year's text. There a plain letter types its accented form (e
+   book, the quote boards, each quote's own board, the dialogue boards,
+   the weekly challenge and the year's text. There a plain letter types its accented form (e
    types é), as it does in the library modes on the practice page
    (plain-keys.js LIBRARY_MODES). A word board, in any language, is not
    one: there the accent is the thing practised. Curly quotes and dashes
@@ -221,7 +234,7 @@ export function boardSpec(board) {
    run scores the same in all of them. */
 export function boardPlainLetters(board) {
   const s = boardSpec(board);
-  return !!s && (s.list === "quote" || s.list === "quote-one" || s.list === "passage" || !!s.yearly);
+  return !!s && (s.list === "quote" || s.list === "quote-one" || s.list === "dialogue" || s.list === "passage" || !!s.yearly);
 }
 
 /* The settings a ranked run is typed with: the defaults, every one of
@@ -404,6 +417,12 @@ export function rankedWords(board, seed) {
   if (spec.list === "quote") {
     const list = QUOTES[spec.bucket];
     if (!list || !list.length) throw new Error("the ranked quotes are not loaded");
+    return String(list[seed % list.length].text).split(" ");
+  }
+  /* A dialogue board: the seed picks one passage of the length. */
+  if (spec.list === "dialogue") {
+    const list = DIALOGUE[spec.bucket];
+    if (!list || !list.length) throw new Error("the ranked dialogue is not loaded");
     return String(list[seed % list.length].text).split(" ");
   }
   /* The weekly challenge: the seed (the week's) picks a passage. */

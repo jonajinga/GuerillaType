@@ -70,7 +70,7 @@ export function qualifyingBoard(setup) {
   const spec = board && Object.prototype.hasOwnProperty.call(BOARDS, board) ? BOARDS[board] : null;
   if (!spec || !spec.windowed || spec.mode !== s.mode) return null;
   if (s.mode === "time" ? spec.duration !== n : spec.words !== n) return null;
-  if (spec.list === "quote" || spec.list === "passage") return null;
+  if (spec.list === "quote" || spec.list === "passage" || spec.list === "dialogue") return null;
   return board;
 }
 

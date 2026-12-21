@@ -1,25 +1,25 @@
 /* The frozen texts a board may need, loaded when a page meets it (rating
-   plan, P5). A race on a quote or on the Weekly's passage (Race now draws
-   them) is typed and replayed on the live page, which has only the
+   plan, P5 and P6). A race on a quote, on the Weekly's passage (Race now
+   draws them) or on a dialogue passage is typed and replayed on the live page, which has only the
    English words: this registers the quotes or the passages the same way
    the ranked run does (pages/ranked-run.js), once. Any other board needs
    nothing and answers at once. */
-import { boardSpec, hasRankedPassages, hasRankedQuotes, QUOTE_BOARD_RE, useRankedPassages, useRankedQuotes } from "./ranked.js";
+import { boardSpec, hasRankedDialogue, hasRankedPassages, hasRankedQuotes, QUOTE_BOARD_RE, useRankedDialogue, useRankedPassages, useRankedQuotes } from "./ranked.js";
 
-let quotes = null, passages = null;
+let quotes = null, passages = null, dialogue = null;
 
 /* A quote's own board is not known to boardSpec until the quotes are
    registered, so it is told by its id. */
 const needs = (board) => {
   if (typeof board === "string" && QUOTE_BOARD_RE.test(board)) return "quote";
   const spec = boardSpec(board);
-  return spec && (spec.list === "quote" || spec.list === "passage") ? spec.list : null;
+  return spec && (spec.list === "quote" || spec.list === "passage" || spec.list === "dialogue") ? spec.list : null;
 };
 
 /* Are the board's texts here, so rankedText can answer? */
 export function boardTextsReady(board) {
   const n = needs(board);
-  return n === "quote" ? hasRankedQuotes() : n === "passage" ? hasRankedPassages() : true;
+  return n === "quote" ? hasRankedQuotes() : n === "passage" ? hasRankedPassages() : n === "dialogue" ? hasRankedDialogue() : true;
 }
 
 export function ensureBoardTexts(board) {
@@ -29,6 +29,9 @@ export function ensureBoardTexts(board) {
   }
   if (n === "passage" && !hasRankedPassages()) {
     return (passages = passages || import("./ranked-passages.js").then((m) => useRankedPassages(m.default)));
+  }
+  if (n === "dialogue" && !hasRankedDialogue()) {
+    return (dialogue = dialogue || import("./ranked-dialogue.js").then((m) => useRankedDialogue(m.default)));
   }
   return Promise.resolve();
 }
