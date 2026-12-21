@@ -1,0 +1,53 @@
+# Gates
+
+A gate is a script that checks one thing about the project and exits with a code. Gates are how a change proves it broke nothing. There are over three hundred, in `scripts/check-*.mjs`. Most have an npm script named for them: `check-voice.mjs` is `npm run voice`. A few have a different npm name, so look in `package.json` if `npm run <name>` is not found.
+
+## Two kinds
+
+- **Node-only.** They read files in the repository, and sometimes the built site in `_site/`. They need no browser. `npm test` runs five of them: `licenses`, `public-clean`, `voice`, `changelog` and `anchors` (`scripts/test.mjs`). Build first (`GT_SMALL=1 npm run build`) so they read the built pages too.
+- **Browser.** They open the site in Chromium through Playwright, by way of `scripts/lib/gate-browser.mjs`, and check what a visitor sees. They need a built site being served and a Chromium. Install one with `npx playwright install chromium`.
+
+Some gates are both: their file checks run always, and their browser half runs only when `BASE_URL` is set.
+
+## Running one
+
+```sh
+OG_SKIP=1 npm run build
+npm run serve                                 # http://127.0.0.1:8765
+BASE_URL=http://127.0.0.1:8765 npm run voice
+```
+
+- `BASE_URL` is the address of the served build. A gate that serves `_site` itself takes its port from `PORT`.
+- `GT_CHROMIUM_PATH` names a Chromium to use when Playwright's own does not fit the machine (`scripts/lib/gate-browser.mjs` reads it).
+- The browser answers the analytics script and the optional fonts with an empty reply, so a busy remote host cannot fail a console check. A few gates need the real internet (`look` loads the optional typing fonts) and say so when they cannot run.
+- A gate for a page that exists only with accounts needs a build made with `GT_ACCOUNTS=1`, and often starts the Worker locally.
+
+## `release-check` chooses
+
+`scripts/release-check.mjs` builds the site twice, once with accounts off and once on (the second in a copy of the tree under `.cache/`), serves both, and runs gates side by side. It logs each gate to `.cache/release-check/logs/`. Read the comment at the top of the file for the full account.
+
+- `npm run release-check -- --list` prints the gates a run would take, and why.
+- `--only=a,b` runs the named gates.
+- `--changed` runs the gates for the files that differ from `origin/main`, plus a core set (`CORE` in the file). It is the right run for a pull request. `--changed=HEAD~3` compares against another ref.
+- With neither, it is the release run: every gate. That is for changes that reach every page, such as a layout or the engine.
+- A gate that fails is run once more, alone. If it then passes, it is reported as flaky. A gate that fails twice fails the run. `typing-perf` and `quarters-perf` run alone because they time keystrokes and frames.
+
+`gatesFor(files)` picks gates for `--changed` by rule: a changed `scripts/check-x.mjs` picks `x`; a whole-site input (`eleventy.config.js`, the layouts, `site.js`) picks every gate; any other file picks each gate whose source names that file's name or its page's path. So a gate says what it covers by naming the modules and pages it reads.
+
+## Writing a gate
+
+1. Make `scripts/check-<name>.mjs` and add `"<name>": "node scripts/check-<name>.mjs"` to `package.json`.
+2. Start with a comment that says what the gate holds and why.
+3. Print one line for each check, `PASS  <what is true>` or `FAIL  <what is wrong>`, with a short detail under a failure. See the `chk` helper at the top of `scripts/check-changelog.mjs` and `scripts/check-licenses.mjs`.
+4. End with `N passed, M failed`, and exit 1 if any failed, else 0.
+5. Make the failure say what to do next. Skip the browser half when `BASE_URL` is unset, and say so.
+6. A gate that pins a sentence changes in the same commit as the sentence.
+
+## When a gate fails
+
+Read its last lines: they say what failed. Then decide:
+
+- If your change broke it, fix your change.
+- If it fails on a clean `main` too, say so in the pull request. A failure that disappears when the gate runs alone is load, not the site.
+- Never weaken a gate to make it pass. If you think a gate is wrong, leave it as it is and say why in the pull request. The maintainer decides.
+- If you could not run a gate (for example, one that needs the open internet), say that in the pull request. Do not call it passed.

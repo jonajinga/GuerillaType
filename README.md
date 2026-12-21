@@ -75,6 +75,7 @@ The account service has its own tests: `cd workers/api && npm ci && npm test`. S
 - `scripts/`: the gates, and the scripts that build word lists, books and images.
 - `workers/api/` and `functions/`: the optional account service.
 - `art/`: the mascot, the avatars, the keyboards and the other drawings, with their standard (`art/STANDARD.md`).
+- `docs/`: how the project fits together, for newcomers: [start](docs/start.md), [architecture](docs/architecture.md), [source map](docs/source-map.md), [gates](docs/gates.md) and [rules](docs/rules.md).
 - `plans/`, `notes/`, `TODO.md`, `IDEAS.md`, `CHANGELOG.md`: plans, research notes, decided work, ideas and release notes.
 
 ## Contributing

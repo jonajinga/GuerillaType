@@ -1,0 +1,52 @@
+# Where the texts come from
+
+Everything a person types on the site is either written for it (CC0) or taken from a work in the public domain in the United States. This page says where each kind comes from and which script brings it in. Each importer has a long comment at its top that says what it reads, what it writes, and what it leaves out. Read that before you run one.
+
+The reading data is moving to a data host. A later change will say how to fetch it. Until then, this page describes the files as they are in the repository.
+
+## The rule for adding a text
+
+A text is added only when all of these hold:
+
+- It is in the public domain in the United States. The site's cutoff year is `PD_LAST_YEAR` in `src/assets/js/engine/public-domain.js` (1930 today), and a work counts only if it was published in that year or earlier. `npm run pd-year` checks that no cutoff is written anywhere else. A work of the United States government is also free.
+- It is typed from a dated printing: a named edition, with its year, that you can open and check. Not "the poem", but the printing the words were read from.
+- It is credited: its source, its edition and its terms are recorded where the site shows it and in `THIRD-PARTY-NOTICES.md`. See that file's "Rules for adding more".
+- It is never copied from a GPL or AGPL source, or from any source whose terms do not allow it.
+
+The word filter (`src/assets/js/engine/wordfilter.js`) applies to word lists, lessons, drills and games. It never touches books, quotes, poems and the other public-domain texts.
+
+## Books
+
+- **Standard Ebooks.** `scripts/import-standard-ebooks.mjs` turns one edition's source into a book. `scripts/sync-standard-ebooks.mjs` keeps the library in step: `check` lists books whose edition changed, and `fetch` brings them in. The books and their editions are listed in `scripts/lib/standard-ebooks-map.mjs`. Both scripts fetch only the text, one book at a time, with a pause. `notes/standard-ebooks.md` has the terms and the research.
+- **Project Gutenberg.** Save the plain text in `src/content/books/<slug>.txt`. `scripts/ingest-books.mjs` finds the chapters and writes `src/data/books/<slug>.json`, and updates `src/data/library.json`.
+- `scripts/polish-books.mjs` and the `fix-*` and `clean-*` scripts tidy what comes in. `src/_data/books.js` and `bookMeta.js` read the results for the pages.
+
+## Stories, plays, speeches, songs and poems
+
+Each importer reads a list in `scripts/lib/` that names every item, its source and its year. The importers run in steps, so the build and the gates never need the network: a `--fetch` step saves the source lines, then a plain run writes the data.
+
+- Stories: `scripts/import-short-stories.mjs`, list `scripts/lib/short-stories.json`, data in `src/data/stories/`.
+- Plays: `scripts/import-plays.mjs`, list `scripts/lib/plays.json`.
+- Speeches: `scripts/import-speeches.mjs`, list `scripts/lib/speeches.json`, text in `src/content/speeches/`.
+- Songs: `scripts/import-songs.mjs`, list `scripts/lib/songs.json`, data in `src/data/songs/`.
+- Poems: `scripts/import-poems.mjs` (from Standard Ebooks collections, list `scripts/lib/se-poems.json`), and `scripts/add-poetry-batch*.mjs` for single poems. Data in `src/data/poetry.json`.
+- Also: proverbs, myths, riddles, rhymes, recipes, letters, parables and facts have an `import-*.mjs` each. Facts are written for the site, each with its checked source (`scripts/lib/facts.json`).
+
+## Quotes and idioms
+
+`src/data/quotes.json` and `src/data/idioms.json` are lists. A quote is added with a script that skips duplicates (`scripts/add-quotes-batch*.mjs`, `add-library-quotes.mjs`), and it must be from a work published in the cutoff year or earlier, or from a United States official's words. `npm run quotes` checks every quote, and `notes/quote-copyright-audit.md` records how.
+
+## The 1911 encyclopedia and the dictionary
+
+- **The 1911 encyclopedia.** `scripts/import-eb1911.mjs` reads the public-domain transcription on Wikisource, either from a dump (`--dump=<file>`) or through the API (`--fetch`), and writes `src/data/eb1911/`. `notes/eb1911.md` says what was left out.
+- **The dictionary.** `scripts/import-webster.mjs` reads the plain text of the 1913 unabridged dictionary from Project Gutenberg, checks its hash, and writes `src/data/dictionary/` and some English word lists.
+
+## Word lists
+
+- `lib/wordlist-registry.js` lists every word list, shown or held back, with its source and license. `src/_data/wordlists.js` reads it.
+- The language lists are built from sentence exports by `scripts/build-lang-lists.mjs`, into `src/data/words/<code>-1k.json` and `<code>-5k.json`. The English lists mix those with a frequency list (`lib/word-sources.js` names each source).
+- A list is shown only if its source passes the bar in `notes/wordlist-sources.md`: a documented corpus, a license the site can meet, a cleaning step in the repository, and a corpus big enough to be stable. `npm run licenses` checks that a list under a ShareAlike license says so.
+
+## Small builds
+
+`GT_SMALL=1` builds from a sample of this data so a first build is quick (`lib/small.js`).
