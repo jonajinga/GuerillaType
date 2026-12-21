@@ -79,7 +79,9 @@ const byId = new Map(ALL_LISTS.map((l) => [l.id, l]));
     if (s.type !== "wikidata" || s.licence !== "CC0 1.0" || s.licenceTextUrl !== "https://creativecommons.org/publicdomain/zero/1.0/") bad.push(`${c.id}: source ${s.type} ${s.licence}`);
     if (l.group !== (c.lang && c.lang !== "en" ? "Other languages" : "English")) bad.push(`${c.id}: group ${l.group}`);
     if (!l.theme) bad.push(`${c.id}: not marked as a theme, so the Kind filter misses it`);
-    if ((c.lang || "") !== (l.lang || "")) bad.push(`${c.id}: lang ${l.lang}`);
+    /* A list in the English group is tagged English by the registry, the
+       symbols included. */
+    if ((c.lang || "en") !== (l.lang || "")) bad.push(`${c.id}: lang ${l.lang}`);
     if (!Array.isArray(JSON.parse(read(`src/data/words/${c.id}.json`)))) bad.push(`${c.id} is not a plain array`);
     if (!LANGS[c.id]) bad.push(`${c.id} has no link-preview label`);
     else if (LANGS[c.id].length > 22) bad.push(`${c.id}'s preview label is over 22 characters`);
