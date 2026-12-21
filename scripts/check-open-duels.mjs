@@ -1075,19 +1075,30 @@ if (BASE && on) {
       await v.page.waitForSelector("#od-record-sheet[open]", { timeout: 10000 });
       const sheet = await v.page.evaluate(() => {
         const d = document.getElementById("od-record-sheet");
-        const lines = [...d.querySelectorAll("#od-record-sheet-list > li")].map((li) => [li.querySelector(".glist__label").textContent, li.querySelector(".glist__value").textContent]);
+        const lines = [...d.querySelectorAll("#od-record-sheet-list > li")].map((li) => { const lab = li.querySelector(".glist__label"), sub = lab.querySelector(".glist__sub"); return [lab.firstChild.textContent, sub ? sub.textContent : "", !li.querySelector(".glist__value")]; });
+        /* Each row's speeds sit on one line, and the chevron is centered on the row (release 583). */
+        const shape = [...d.querySelectorAll("#od-record-sheet-list > li")].map((li) => {
+          const lab = li.querySelector(".glist__label"), rg = document.createRange();
+          rg.selectNodeContents(lab.firstChild);
+          const lineH = parseFloat(getComputedStyle(lab).lineHeight) || 24;
+          const row = li.querySelector(".glist__row") || li, ch = li.querySelector(".glist__chevron");
+          const rr = row.getBoundingClientRect(), cr = ch ? ch.getBoundingClientRect() : null;
+          return { oneLine: rg.getBoundingClientRect().height < lineH * 1.5, centered: !cr || Math.abs((cr.top + cr.bottom) / 2 - (rr.top + rr.bottom) / 2) <= 2 };
+        });
         /* Each row: a link to its duel, the whole row, or a plain row. */
         const links = [...d.querySelectorAll("#od-record-sheet-list > li")].map((li) => {
           const a = li.querySelector("a");
           return a ? { href: a.getAttribute("href"), name: a.getAttribute("aria-label") || "", whole: a.classList.contains("glist__row") && li.children.length === 1, h: Math.round(a.getBoundingClientRect().height), chev: !!a.querySelector(".glist__chevron svg") } : null;
         });
-        return { links, title: d.querySelector(".dialog__title").textContent.trim(), score: d.querySelector("#od-record-sheet-score").textContent, ties: d.querySelector("#od-record-sheet-ties").textContent, tiesShown: !d.querySelector("#od-record-sheet-ties-row").hidden, lines,
+        return { links, shape, title: d.querySelector(".dialog__title").textContent.trim(), score: d.querySelector("#od-record-sheet-score").textContent, ties: d.querySelector("#od-record-sheet-ties").textContent, tiesShown: !d.querySelector("#od-record-sheet-ties-row").hidden, lines,
           clipped: [...d.querySelectorAll("*")].filter((e) => e.scrollWidth > e.clientWidth + 1 && !["inline", "contents"].includes(getComputedStyle(e).display) && getComputedStyle(e).overflowX !== "visible").map((e) => e.className),
           tiny: [...d.querySelectorAll("*")].some((e) => e.children.length === 0 && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 12),
           closeH: Math.round(d.querySelector(".dialog__close").getBoundingClientRect().height) };
       });
       chk(/CedarHeron219/.test(sheet.title) && sheet.score === "3 to 1" && sheet.tiesShown && sheet.ties === "1", `${w}the detail names the person and the count, and the ties`, JSON.stringify(sheet));
-      chk(sheet.lines.length === 2 && /^87\.30? wpm to 74\.10? wpm$/.test(sheet.lines[0][0]) && /^December \d{1,2}$/.test(sheet.lines[0][1]) && /^80(\.00)? wpm to 91\.50? wpm$/.test(sheet.lines[1][0]), `${w}each line has the two speeds, yours first, and the date`, JSON.stringify(sheet.lines));
+      chk(sheet.lines.length === 2 && /^87\.30? wpm to 74\.10? wpm$/.test(sheet.lines[0][0]) && /^December \d{1,2}$/.test(sheet.lines[0][1]) && /^80(\.00)? wpm to 91\.50? wpm$/.test(sheet.lines[1][0]) && /^December \d{1,2}$/.test(sheet.lines[1][1]) && sheet.lines.every((l) => l[2]),
+        `${w}each line has the two speeds, yours first, and the date under them, on every row, linked or not`, JSON.stringify(sheet.lines));
+      chk(sheet.shape.every((x) => x.oneLine && x.centered), `${w}the speeds are one line, and the chevron is centered on its row`, JSON.stringify(sheet.shape));
       chk(!sheet.clipped.length && !sheet.tiny && sheet.closeH >= 44, `${w}the detail is not cut off, and its Close is 44 px tall`, JSON.stringify([sheet.clipped, sheet.tiny, sheet.closeH]));
       const l0 = sheet.links[0];
       chk(!!l0 && l0.href === "/practice/?duel=DuelCCCC3333" && l0.whole && l0.h >= 44 && l0.chev && /^Watch the duel of December \d{1,2}: 87\.30? wpm to 74\.10? wpm$/.test(l0.name),
