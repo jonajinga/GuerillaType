@@ -78,10 +78,10 @@ console.log("\n## B. Every item has its portrait");
   const all = catalogIds(), known = new Set(all);
   const none = all.filter((id) => !SHOP_ART[id] && !byRule(id));
   chk(none.length === 0, "each id the catalogs sell or award has a portrait", few(none));
-  /* A country's flag is drawn by rule: the one pole and cloth, with the flag's own picture, a file the site serves, laid on the cloth. */
+  /* A country's flag is drawn by rule: the one pole and cloth, with the flag's own drawing, a symbol in the flags' sprite, laid on the cloth. */
   const pets = all.filter((id) => /^q:animal-/.test(id));
   chk(pets.length > 0 && pets.every((id) => !SHOP_ART[id]), `the ${pets.length} pets are characters: each stays the theme's ink and paper, drawn by the pets' own code, and has no portrait in fixed colors`);
-  const ruled = all.filter((id) => byRule(id) && !/^q:/.test(id)), noFile = ruled.filter((id) => !existsSync(join(ROOT, "src", flagSrc(flagCode(id)).replace(/^\//, ""))));
+  const ruled = all.filter((id) => byRule(id) && !/^q:/.test(id)), noFile = ruled.filter((id) => { const [file, sym] = flagSrc(flagCode(id)).replace(/^\//, "").split("#"); return !(sym && existsSync(join(ROOT, "src", file)) && readFileSync(join(ROOT, "src", file), "utf8").includes(`<symbol id="${sym}"`)); });
   chk(ruled.length > 200 && noFile.length === 0, `each of the ${ruled.length} country flags, drawn by rule, has its picture to lay on the cloth`, few(noFile));
   const lost = IDS.filter((id) => !known.has(id));
   chk(lost.length === 0, "every portrait is of something the catalogs have", few(lost));

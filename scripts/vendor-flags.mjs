@@ -8,13 +8,10 @@
    its own id and any editor's attributes taken out, which changes
    nothing that shows.
 
-   One small file a flag, so a page loads only the flags it shows: the
-   Depot's flag list as each row scrolls into view, the Cache and a
-   picture the flags they wear, and a codename the one beside it
-   (lib/og/flags.js, FLAG_DIR). The folder carries the version in its
-   name, so a new version is never mixed with a cached old one.
-
-   Writes src/assets/vendor/flags-<version>/.
+   Writes scripts/lib/flag-drawings/ (one file a flag, kept out of the
+   site), then the two sprites the site serves (scripts/flag-sprites.mjs)
+   into src/assets/vendor/flags-<version>/, whose name carries the
+   version, so a new version is never mixed with a cached old one.
    Run: node scripts/vendor-flags.mjs   (needs the network) */
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, copyFileSync, rmSync, readdirSync } from "node:fs";
@@ -25,7 +22,8 @@ import { COUNTRIES } from "../src/assets/js/engine/countries.js";
 import { FLAG_VERSION } from "../lib/og/flags.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-export const FLAGS_OUT = join(ROOT, "src", "assets", "vendor", `flags-${FLAG_VERSION}`);
+export const FLAGS_OUT = join(ROOT, "scripts", "lib", "flag-drawings");
+const SPRITES_OUT = join(ROOT, "src", "assets", "vendor", `flags-${FLAG_VERSION}`);
 
 /* The drawing as served: the same shapes, less whitespace. */
 export function tidyFlag(svg) {
@@ -53,6 +51,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     bytes += Buffer.byteLength(out);
   }
   copyFileSync(join(pkg, "LICENSE"), join(FLAGS_OUT, "LICENSE"));
+  mkdirSync(SPRITES_OUT, { recursive: true });
+  copyFileSync(join(pkg, "LICENSE"), join(SPRITES_OUT, "LICENSE"));
   rmSync(work, { recursive: true, force: true });
   console.log(`wrote ${COUNTRIES.length} flags to ${FLAGS_OUT} (${(bytes / 1024).toFixed(0)} KB in all)`);
+  const { writeSprites } = await import("./flag-sprites.mjs");
+  const r = writeSprites();
+  console.log(`${r.small} flags in ${r.names.s}.svg, ${r.large} in ${r.names.l}.svg`);
 }

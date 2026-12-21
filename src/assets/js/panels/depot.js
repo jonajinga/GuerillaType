@@ -47,7 +47,7 @@ import { mountItemSheet, sellBackWhereKept } from "../social/item-sheet.js";
 import { parsePicture } from "../og/picture.js";
 import { loadDepotItems, itemArtLoaded, outfitSvgLoaded } from "../og/outfit-lazy.js";
 import { hasPortrait, portraitSvg } from "../util/shop-portrait.js";
-import { flagSrc } from "../og/flags.js";
+import { flagSvg } from "../og/flags.js";
 import { byName, flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
@@ -438,9 +438,8 @@ function wireCatalogs() {
 /* ---- Country flags (release flags; plans/guerrilla-theme.md, "Country
    flags") ----
    Every place in ISO 3166-1 (engine/countries.js), in a sheet: a search
-   box, then rows by first letter, each the flag's own small drawing,
-   loaded only as its row comes into view (loading="lazy"), its name, and
-   Buy. A flag you own is not listed (it is in Your cache). Every flag costs the same, which the sheet says once
+   box, then rows by first letter, each the flag's drawing from the flags'
+   sprites (lib/og/flags.js), its name, and Buy. A flag you own is not listed (it is in Your cache). Every flag costs the same, which the sheet says once
    above the list and each Buy says to a screen reader, so no row repeats
    a price. Drawn on the sheet's first opening, so the Depot itself loads
    no flag. */
@@ -463,7 +462,7 @@ function flagRowHtml(f, it, balance) {
   const price = priceOf(it);
   const what = flagOfText(f.cc);
   return `<li class="glist__row depot-flag" id="item-${htmlEscape(it.id)}">`
-    + `<img class="depot-flag__img" src="${flagSrc(f.cc)}" width="32" height="24" alt="" loading="lazy" decoding="async">`
+    + flagSvg(f.cc, { cls: "depot-flag__img", w: 32, h: 24 })
     + `<span class="glist__label">${htmlEscape(f.name)}</span>`
     + `<button type="button" class="btn btn--small depot-flag__buy" data-buy="${htmlEscape(it.id)}" aria-label="Buy ${htmlEscape(what)} for ${n(price)} GuerillaCoin"${balance < price ? " data-short" : ""}>Buy</button></li>`;
 }
