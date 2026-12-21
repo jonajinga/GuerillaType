@@ -18,6 +18,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release IMG: fewer picture files (2026-12-21)
+
+- Toward Cloudflare Pages' 20,000 files: the accounts build goes from 17,887 to 17,193 (694 fewer).
+- The background pictures keep their wide and tall AVIF alone: the 231 wide JPEGs, for browsers without AVIF, are gone. Such a browser shows the theme's own background: a picture that fails is hidden, on the first paint and after, and a look saved before names the JPEG, so the first paint asks for the AVIF instead.
+- The picker's 231 thumbnails move to scripts/lib/background-cells/ and are served in fifteen SVG sheets of sixteen (19 to 109 KB, 14 to 83 KB compressed), each thumbnail the very WebP it was, with a view for each picture (sheet.svg#alps-1), so the picker, Quarters and a picture's disc draw it as before (scripts/background-sheets.mjs).
+- The 249 flags move to scripts/lib/flag-drawings/ and are served as two sprites, each flag a symbol drawn as it is (scripts/flag-sprites.mjs): 189 small flags in one (141 KB, 41 KB compressed) and 60 large ones in another (1.4 MB, 453 KB compressed), fetched only when one shows. Every flag that was an img or an SVG image is now a use of its symbol. Opening the Depot's flag list now fetches both sprites at once, where it fetched the rows in view.
+- No page saves or exports a picture with a flag (the keyboard's picture and the share cards draw none), so nothing needed a flag inlined.
+- No What's new entry: a visitor sees nothing new.
+
 ## Release 583: Watch your duels again (2026-12-21)
 
 - The owner's request of December 20, 2026: the sheet "Your record" with one person (social/duel-record-sheet.js, opened from Duels and from a person's page) listed the last ten duels as speeds and a date that led nowhere. Each result now names the duel it came from, and its row is a link row (the whole row, 44 px, a chevron, named "Watch the duel of December 17: ..."): a friends' duel to /practice/?duel=<id>, an open duel to /practice/?open=<code>&with=<handle>, a live duel to its replay, /practice/?live=<code>&replay=1. A result kept before this release names none and stays a plain row. Released as 583, order 611.
