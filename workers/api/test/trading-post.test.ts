@@ -584,7 +584,7 @@ describe("keyboards (release 303)", () => {
     await start(a, { earned: dailies(80) });
     const std = await (await buy(a, "keyboard-form-60")).json<any>();
     expect(typeof std.coins).toBe("number");
-    const before = await coins(a);
+    const before = (await coins(a))!;
     expect(await holdings(a)).toEqual(["keyboard-form-60"]);
     // Asking twice buys once.
     await buy(a, "keyboard-form-60");
@@ -596,7 +596,7 @@ describe("keyboards (release 303)", () => {
     // Rare and Unique: 150 and 400, half back, and buying again always loses coins.
     await buy(a, "keyboard-form-75");
     await buy(a, "keyboard-form-split");
-    const at = await coins(a);
+    const at = (await coins(a))!;
     expect((await (await sell(a, "keyboard-form-75")).json<any>()).sold.coins).toBe(75);
     expect((await (await sell(a, "keyboard-form-split")).json<any>()).sold.coins).toBe(200);
     expect(await coins(a)).toBe(at + 275);
@@ -622,7 +622,7 @@ describe("keyboards (release 303)", () => {
   it("sells the parts of a keyboard at their grades and sells them back for half", async () => {
     const a = await signIn();
     await start(a, { earned: dailies(80) });
-    const before = await coins(a);
+    const before = (await coins(a))!;
     await buy(a, "keyboard-profile-sculpted");
     await buy(a, "keyboard-voice-deep");
     await buy(a, "keyboard-mat-olive");
