@@ -529,4 +529,4 @@ html[data-signed-in] .lb-stand:not([data-painted]) .lb-stand__main[hidden]{displ
 .svc .lb__heading{margin-bottom:var(--space-2)}
 .svc>section.glist{margin-top:var(--space-6)}
 /* Verified, once beside a rated board's name (rating plan, P3). */
-.lb__boardhead .ranked-result__verified{flex:none}
+.lb__boardhead .ranked-result__verified{flex:none;margin-right:auto}
