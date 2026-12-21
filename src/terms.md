@@ -41,4 +41,4 @@ GuerillaType is a hobby project. I am not liable for any lost data, missed deadl
 
 ## License
 
-Everything the site made, its code, its own words, its name and its pictures, is dedicated to the public domain under CC0 1.0. The texts, word lists, fonts, recordings and pictures it uses from others keep their own licenses. See [License](/license/).
+Everything the site made is dedicated to the public domain under CC0 1.0. What it uses from others keeps its own license. See [License](/license/).
