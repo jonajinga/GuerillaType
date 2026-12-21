@@ -212,15 +212,39 @@ export function periodFor(win: string, nowMs: number): string | null {
   return null;
 }
 
+/* The period a request's window names (week when none is named). */
+export function servicePeriod(url: URL, nowMs: number): { win: string; period: string } {
+  const win = url.searchParams.get("window") || "week";
+  if (!(SERVICE_WINDOWS as readonly string[]).includes(win)) throw new HttpError(400, "bad_window", "Service shows today, this week, last week or all time.");
+  return { win, period: periodFor(win, nowMs)! };
+}
+
+/* The rows around one person on the Service board, for GET /lb/find
+   (lb/find.ts): the two places above, theirs and the two below, as the
+   board draws them, with its places. The board's own query leaves out
+   whoever turned Post my runs to the boards off, so no row for the person
+   means they are not on it. The viewer's blocked people are left out and
+   the places stay. */
+export async function serviceAround(env: Env, period: string, userId: string, hide: Set<string>) {
+  await ensureService(env);
+  const at = `(SELECT place FROM placed WHERE user_id = ?2)`;
+  const { results } = await env.DB.prepare(`${placed} SELECT * FROM placed WHERE place BETWEEN ${at} - 2 AND ${at} + 2 ORDER BY place`)
+    .bind(period, userId).all<Row>();
+  const rows = results ?? [];
+  const own = rows.find((r) => r.user_id === userId);
+  if (!own) return null;
+  return { rank: own.place, entries: rows.filter((r) => !hide.has(r.user_id)).map(serviceEntry), total: own.n };
+}
+
+const serviceEntry = (r: Row) => ({ rank: r.place, handle: r.handle, public: !!r.pub, pic: r.pub ? cleanPicture(r.pic) : null, points: r.pts, ms: r.ms });
+
 /* GET /service?window= */
 export async function board(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const url = new URL(request.url);
   const session = await authenticate(request, env, ctx);
   if (session) await limitUser(env, session.user.id); else await limitClient(env, request);
-  const win = url.searchParams.get("window") || "week";
-  if (!(SERVICE_WINDOWS as readonly string[]).includes(win)) throw new HttpError(400, "bad_window", "Service shows today, this week, last week or all time.");
   const nowMs = Date.now();
-  const period = periodFor(win, nowMs)!;
+  const { win, period } = servicePeriod(url, nowMs);
   await ensureService(env);
   const me = session?.user.id;
   const blocked = new Set<string>();
@@ -236,7 +260,7 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext): 
   const mine = own?.results?.[0] ?? null;
   const out: Record<string, unknown> = {
     board: SERVICE_BOARD, window: win, period,
-    entries: rows.map((r) => ({ rank: r.place, handle: r.handle, public: !!r.pub, pic: r.pub ? cleanPicture(r.pic) : null, points: r.pts, ms: r.ms })),
+    entries: rows.map(serviceEntry),
     total: top?.results?.[0]?.n ?? mine?.n ?? 0,
     now: iso(nowMs), version: 1,
   };

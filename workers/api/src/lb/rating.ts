@@ -228,7 +228,7 @@ async function placeOf(env: Env, userId: string, season: string): Promise<{ plac
 
 /* The season a request names: this season when none is named, else a
    season that has begun, from the first. */
-function seasonParam(url: URL, nowMs: number): string {
+export function seasonParam(url: URL, nowMs: number): string {
   const now = seasonOf(nowMs) as string;
   const asked = url.searchParams.get("season");
   if (asked === null || asked === "") return now;
@@ -271,25 +271,58 @@ export async function setPublic(request: Request, env: Env, ctx: ExecutionContex
   return json({ public: body.on }, request, env);
 }
 
+const ratingEntry = (r: { rank: number; handle: string; points: number; texts: number }) =>
+  ({ rank: r.rank, handle: r.handle, points: r.points, runs: r.texts });
+
+/* The rows around one person on the season's list, for GET /lb/find
+   (lb/find.ts): the two places above, theirs and the two below, as the
+   list draws them. A place is counted among everyone with a rating, as the
+   list counts it, but a person who turned Show my rating off is not listed,
+   so they are not found and their row is left out of the four around. The
+   viewer's blocked people are left out and the places stay. */
+export async function ratingAround(env: Env, season: string, userId: string, hide: Set<string>) {
+  await ensureDefaults(env);
+  const placed = `WITH x AS (
+      SELECT r.user_id, r.points, r.texts, ROW_NUMBER() OVER (ORDER BY r.points DESC, r.at) AS rank
+        FROM ratings r WHERE r.season = ?1 AND r.points > 0)`;
+  const at = `(SELECT rank FROM x WHERE user_id = ?2)`;
+  const { results } = await env.DB.prepare(
+    `${placed} SELECT x.user_id, u.handle, x.points, x.texts, x.rank FROM x JOIN users u ON u.id = x.user_id
+      WHERE x.rank BETWEEN ${at} - 2 AND ${at} + 2 AND ${notOptedOut("x.user_id", "rating")} ORDER BY x.rank`,
+  ).bind(season, userId).all<{ user_id: string; handle: string; points: number; texts: number; rank: number }>();
+  const rows = results ?? [];
+  const own = rows.find((r) => r.user_id === userId);
+  if (!own) return null;
+  const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM ratings WHERE season = ? AND points > 0`).bind(season).first<{ n: number }>();
+  return { rank: own.rank, entries: rows.filter((r) => !hide.has(r.user_id)).map(ratingEntry), total: n?.n ?? 0 };
+}
+
 /* GET /rating?season= -> { season, current, of, entries: [{ rank, handle, points, runs }] }
    Only people whose switch is on (it starts on) are listed; a place is
    counted among everyone with a rating that season, as /rating/me
-   counts it. Higher first; the earlier rating first on a tie. */
+   counts it. Higher first; the earlier rating first on a tie. Signed in,
+   the people you blocked are left out and the places stay the list's, as
+   on every other board; the answer is then private (boardHeaders). */
 export async function board(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const session = await authenticate(request, env, ctx);
   if (!session) await limitClient(env, request);
   const nowMs = Date.now();
   const season = seasonParam(new URL(request.url), nowMs);
   await ensureDefaults(env);
+  const hide = new Set<string>();
+  if (session) {
+    const blocked = await env.DB.prepare(`SELECT blocked_id FROM blocks WHERE user_id = ?`).bind(session.user.id).all<{ blocked_id: string }>();
+    for (const b of blocked.results ?? []) hide.add(b.blocked_id);
+  }
   const rows = await env.DB.prepare(
-    `SELECT u.handle, x.points, x.texts, x.rank FROM
+    `SELECT x.user_id, u.handle, x.points, x.texts, x.rank FROM
        (SELECT r.user_id, r.points, r.texts, ROW_NUMBER() OVER (ORDER BY r.points DESC, r.at) AS rank
           FROM ratings r WHERE r.season = ? AND r.points > 0) x
        JOIN users u ON u.id = x.user_id
       WHERE ${notOptedOut("x.user_id", "rating")} ORDER BY x.rank LIMIT ?`,
-  ).bind(season, BOARD_SIZE).all<{ handle: string; points: number; texts: number; rank: number }>();
+  ).bind(season, BOARD_SIZE + hide.size).all<{ user_id: string; handle: string; points: number; texts: number; rank: number }>();
   const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM ratings WHERE season = ? AND points > 0`).bind(season).first<{ n: number }>();
-  const entries = (rows.results ?? []).map((r) => ({ rank: r.rank, handle: r.handle, points: r.points, runs: r.texts }));
+  const entries = (rows.results ?? []).filter((r) => !hide.has(r.user_id)).slice(0, BOARD_SIZE).map(ratingEntry);
   /* The season before this one, while it can be asked for (release 580):
      the page's Last season. */
   const before = shiftPeriod(seasonOf(nowMs) as string, -1) as string;

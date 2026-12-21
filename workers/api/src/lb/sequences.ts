@@ -222,7 +222,25 @@ function piDayOf(url: URL, nowMs: number): string {
   return utcDay(nowMs) >= thisYear ? thisYear : `${now - 1}-03-14`;
 }
 
-function periodParam(url: URL, board: string, nowMs: number): string {
+/* The rows around one person on an endless run's board, for GET /lb/find
+   (lb/find.ts): the two places above, theirs and the two below, as the
+   board draws them, with its ranks; the people the viewer blocked are left
+   out and the ranks stay. Null when the person has no entry. These boards
+   have no switch to leave one off, as their own board has none. */
+export async function aroundUser(env: Env, boardId: string, period: string, userId: string, hide: Set<string>) {
+  await ensureSeqTables(env);
+  const own = await env.DB.prepare(`${SELECT_ROWS} WHERE e.board = ? AND e.period = ? AND e.user_id = ?`).bind(boardId, period, userId).first<Row>();
+  if (!own) return null;
+  const rank = await rankOf(env, boardId, period, own.score, own.ms, own.at);
+  const offset = Math.max(0, rank - 3);
+  const { results } = await env.DB.prepare(`${SELECT_ROWS} WHERE e.board = ? AND e.period = ? ORDER BY e.score DESC, e.ms ASC, e.at ASC LIMIT ? OFFSET ?`)
+    .bind(boardId, period, rank - offset + 2, offset).all<Row>();
+  const count = await env.DB.prepare(`SELECT COUNT(*) AS n FROM seq_entries WHERE board = ? AND period = ?`).bind(boardId, period).first<{ n: number }>();
+  const entries = (results ?? []).map((r, i) => ({ r, rank: offset + i + 1 })).filter(({ r }) => !hide.has(r.user_id)).map(({ r, rank: place }) => entryOf(r, place));
+  return { rank, entries, total: count?.n ?? entries.length };
+}
+
+export function periodParam(url: URL, board: string, nowMs: number): string {
   if (board === "pi-day") return piDayOf(url, nowMs);
   const w = url.searchParams.get("window") ?? "week";
   if (w !== "week" && w !== "all") throw new HttpError(400, "bad_window", "This board's windows are week and all.");

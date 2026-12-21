@@ -92,7 +92,7 @@ const rowBoard = (board: string, layout: string) => (layout ? `${board}~${layout
 
 /* The layout a request names: "" for every layout, else an id from the
    site's own list. */
-function layoutParam(url: URL): string {
+export function layoutParam(url: URL): string {
   const l = url.searchParams.get("layout");
   if (l === null || l === "") return "";
   if (!isRankedLayout(l)) throw new HttpError(400, "bad_layout", "No such keyboard layout.");
@@ -427,7 +427,7 @@ async function rankOf(env: Env, board: string, period: string, wpm: number, at: 
 /* The period a request names. A test's board takes "all" (when none is
    named, as before release 31) or a week, month or season that has
    begun; the daily boards a day; the year's board a year. */
-function periodParam(url: URL, board: string): string {
+export function periodParam(url: URL, board: string): string {
   const spec = boardSpec(board)!;
   const asked = url.searchParams.get("period");
   const nowMs = Date.now();
@@ -480,6 +480,25 @@ const entryOf = (env: Env, r: Row, rank: number, board: string, period: string, 
      the owner's as anyone's (release 205). */
   pic: r.pub ? cleanPicture(r.pic) : null, proof: r.proof_key ? proofPath(board, period, r.handle, view) : null,
 });
+
+/* One person's place on a board and the rows around it, for GET /lb/find
+   (lb/find.ts): the two places above, theirs and the two below, each as
+   the board's own rows are drawn, with the board's own ranks. `hide` holds
+   the people the viewer blocked: their rows are left out and the ranks
+   stay. Null when the person has no entry on this board and period. */
+export async function aroundUser(env: Env, boardId: string, period: string, layout: string, userId: string, hide: Set<string>) {
+  const key = rowBoard(boardId, layout);
+  const own = await env.DB.prepare(`${SELECT_ROWS} WHERE e.board = ? AND e.period = ? AND e.user_id = ?`).bind(key, period, userId).first<Row>();
+  if (!own) return null;
+  const rank = await rankOf(env, key, period, own.wpm, own.at);
+  const offset = Math.max(0, rank - 3);
+  const { results } = await env.DB.prepare(`${SELECT_ROWS} WHERE e.board = ? AND e.period = ? ORDER BY e.wpm DESC, e.at ASC LIMIT ? OFFSET ?`)
+    .bind(key, period, rank - offset + 2, offset).all<Row>();
+  const count = await env.DB.prepare(`SELECT COUNT(*) AS n FROM lb_entries WHERE board = ? AND period = ?`).bind(key, period).first<{ n: number }>();
+  const entries = (results ?? []).map((r, i) => ({ r, rank: offset + i + 1 })).filter(({ r }) => !hide.has(r.user_id))
+    .map(({ r, rank: place }) => entryOf(env, r, place, boardId, period, layout));
+  return { rank, entries, total: count?.n ?? entries.length };
+}
 
 /* The GLOB that matches every period of one window, for "first". */
 const WINDOW_GLOB: Record<string, string> = {
