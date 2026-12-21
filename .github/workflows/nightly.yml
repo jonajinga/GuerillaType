@@ -1,0 +1,73 @@
+# Nightly: the whole release run on main, once a night and by hand
+# (plans/open-source.md, angle 4). It catches main going red when no pull
+# request is open to show it: both builds and every gate, as
+# npm run release-check runs them on the maintainer's machine.
+#
+# Two gates are left out, as release-check already leaves them out when a
+# host cannot be reached: upgrade, which loads the live site in a browser
+# and then this build (it belongs to the run before a release, on the
+# maintainer's machine), and look, which needs the real fonts and screen
+# pictures compared by eye.
+#
+# Safety: the token can only read; the workflow uses no secret, writes
+# nothing back and deploys nothing. Every outside action is pinned to a
+# commit. A failed night shows as a failed run in the Actions tab, and
+# the failing gates' logs are printed at the end of the run.
+name: Nightly
+
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  release-run:
+    name: Release run
+    runs-on: ubuntu-latest
+    # The free runners allow six hours a job; the run takes well under
+    # that, and a run that hangs is stopped here instead.
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: main
+          fetch-depth: 50
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            workers/api/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: workers/api
+      - name: Package audit
+        run: |
+          npm audit --audit-level=high
+          npm --prefix workers/api audit --audit-level=high
+      # The browser and the link-preview cards, kept between nights.
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            .cache/og-cards
+          key: nightly-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: nightly-${{ runner.os }}-
+      - run: npx playwright install --with-deps chromium
+      - name: Both builds, and every gate
+        run: npm run release-check -- --skip=upgrade,look --jobs=3
+      - name: Logs of the gates that failed
+        if: failure()
+        run: |
+          for f in .cache/release-check/logs/*.log; do
+            if grep -qE '^ *FAIL|[1-9][0-9]* failed' "$f"; then echo "::group::$f"; tail -n 60 "$f"; echo "::endgroup::"; fi
+          done
