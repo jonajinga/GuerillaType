@@ -36,6 +36,7 @@ import { kindById, boardOfChoice, isLanguage } from "../lb/picker.js";
 import { mountPicker, leftShort } from "../lb/picker-ui.js";
 import { mountSearch } from "../lb/search-ui.js";
 import { mountFinder } from "../lb/finder.js";
+import { mountFindField, matchIndex } from "../lb/find-field.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -330,7 +331,47 @@ function wire() {
   f.layout.addEventListener("change", () => { layout = isRankedLayout(f.layout.value) ? f.layout.value : ""; go(); });
 }
 
+/* Find a codename (lb/find-field.js): the place found and the two either
+   side, drawn with this page's own rows. */
+function mountFind() {
+  mountFindField({
+    host: $("lb-findname"),
+    watch: el.rows,
+    mine: () => el.rows.querySelector("tr.is-me"),
+    find: async (name) => {
+      const lb = await import("../net/lb-api.js");
+      return lb.find(board(), name, {
+        period: kind === "time" && span !== TIME_OPENS_ON ? periodOf(span, now()) : undefined,
+        layout: kind === "skill" ? layout || undefined : undefined,
+        anonymous: !signedIn(),
+      });
+    },
+    draw: (d, into) => {
+      const me = myHandle();
+      const table = document.createElement("table");
+      table.className = "lb__table lb-ts__table";
+      table.setAttribute("role", "table");
+      const cap = document.createElement("caption");
+      cap.className = "visually-hidden";
+      cap.textContent = "Found codename and the places around it";
+      const head = el.tsTable.querySelector("thead").cloneNode(true);
+      for (const n of head.querySelectorAll("[id]")) n.removeAttribute("id");
+      const body = document.createElement("tbody");
+      body.setAttribute("role", "rowgroup");
+      const rows = d.entries.map((e) => row(e, me));
+      body.append(...rows);
+      table.append(cap, head, body);
+      const card = document.createElement("div");
+      card.className = "lb__card";
+      card.append(table);
+      into.append(card);
+      return rows[matchIndex(d.entries, d.handle)] || null;
+    },
+  });
+}
+
 async function boot() {
+  mountFind();
   wire();
   writeAddress();
   paintControls();

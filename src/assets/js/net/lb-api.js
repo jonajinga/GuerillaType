@@ -47,6 +47,21 @@ export function getBoard(board, { period, friends, layout, near, anonymous } = {
   return apiFetch(`/lb/${enc(board)}${qs ? "?" + qs : ""}`, { quiet: true, ...(anonymous ? { anonymous: true } : {}) });
 }
 
+/* GET /lb/find?board=&period=&handle=&layout=&lang= -> { board, period,
+   handle, found, rank, entries, total }: one codename's place on a board
+   and the two places above and below it, each row as that board's own
+   read draws it (workers/api/src/lb/find.ts). `board` is a board's id
+   ("rating", "time-typed", "skill-fr", "service", "game:<id>",
+   "seq:<id>" or a test or quote board); `period` is its own. Quiet and
+   `anonymous` as getBoard is. */
+export function find(board, handle, { period, layout, lang, anonymous } = {}) {
+  const q = new URLSearchParams({ board, handle });
+  if (period) q.set("period", period);
+  if (layout) q.set("layout", layout);
+  if (lang) q.set("lang", lang);
+  return apiFetch(`/lb/find?${q.toString()}`, { quiet: true, ...(anonymous ? { anonymous: true } : {}) });
+}
+
 /* GET /lb/hub?lang= -> { lang, now, version, boards: [{ board, period,
    total, leader: { rank, handle, wpm } | null, me? }] }: every board of
    a language at once, for the leaderboards hub (release 81). Signed out

@@ -64,6 +64,7 @@ import { boardName, isBoard, FIRST_DAY, errorText, watchUrl, ordinal, longDate, 
 import { setCount } from "../util/count.js";
 import { placeLine, gapLine, goalLabel, foldBoard, foldText, yourBoards, periodWords, fieldOf } from "../lb/standing.js";
 import { mountFinder } from "../lb/finder.js";
+import { mountFindField, matchIndex } from "../lb/find-field.js";
 import { whenText, tick } from "../lb/countdown.js";
 import { boardFor, boardSpec, boardTest, boardLang, periodOf, periodStart, windowOf, shiftPeriod, layoutName, isRankedLayout, testHasLanguages, QUOTE_BOARD_RE } from "../engine/ranked.js";
 import { confirmModal } from "../util/modal.js";
@@ -244,6 +245,7 @@ let nearRows = null;        // the five places either side of yours, when yours 
 let last = null;            // the period before the one shown, as the server sent it
 let shown = null;           // the entry in the open sheet
 let skew = 0;               // the service's clock minus this device's, in ms
+let asked = null;           // the board, period and layout last asked for: Find a codename asks for the same
 let openFolds = new Set();  // the folded places opened on this board
 const hubs = new Map();     // GET /lb/hub by language: each board's count, first place and your place
 
@@ -429,6 +431,7 @@ async function load() {
       layout: legacy ? undefined : layout || undefined,
       friends: signedIn() && friends,
     };
+    asked = { board: board(), period: opts.period, layout: opts.layout };
     const data = await lb.getBoard(board(), opts);
     if (mine !== seq) return;
     /* An older service answers a board it knows without `version`. */
@@ -1295,9 +1298,42 @@ function wire() {
   mountSearch({ lang: () => lang, onPick: chooseBoard });
 }
 
+/* Find a codename (lb/find-field.js): the place found and the two either
+   side, drawn with this page's own rows in a table of their own. */
+function mountFind() {
+  mountFindField({
+    host: $("lb-findname"),
+    watch: el.rows,
+    mine: () => el.rows.querySelector("tr.is-me"),
+    find: async (name) => {
+      const lb = await loadApi();
+      return lb.find(asked ? asked.board : board(), name, { period: asked && asked.period, layout: asked && asked.layout });
+    },
+    draw: (d, into) => {
+      const me = myHandle();
+      const table = document.createElement("table");
+      table.className = "lb__table lb-grid";
+      const cap = document.createElement("caption");
+      cap.className = "visually-hidden";
+      cap.textContent = "Found codename and the places around it";
+      const head = $("lb-table").querySelector("thead").cloneNode(true);
+      const body = document.createElement("tbody");
+      const rows = d.entries.map((e) => row(e, me, current && current.me ? current.me : null));
+      body.append(...rows);
+      table.append(cap, head, body);
+      const card = document.createElement("div");
+      card.className = "lb__card";
+      card.append(table);
+      into.append(card);
+      return rows[matchIndex(d.entries, d.handle)] || null;
+    },
+  });
+}
+
 let finder = null;
 async function boot() {
   finder = mountFinder();
+  mountFind();
   picker = mountPicker(pickerHandlers);
   wire();
   paintControls();

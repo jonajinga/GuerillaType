@@ -44,6 +44,12 @@
         a layer stretched over the page; a press on the row opens it,
         with its exact stored speed in the person's unit; the flag, on
         its pole or after the codename, never meets "(you)".
+     G, H. (S3) Find a codename: the codename's rule and the whole-name,
+        any-case match (lb/find-field.js); the field above the board in
+        leaderboards.njk, wired in leaderboards-boot.js and
+        leaderboards-time-skill.js; typing a codename and pressing Enter
+        draws the place and the two either side with the found row
+        marked, a missing name says so, at 390 and 1440 px.
    HUB_SHOTS=<dir> also saves the page at 390 and 1440 px, dark.
 
    Usage: node scripts/check-leaderboards-hub.mjs
@@ -58,6 +64,7 @@ import { KINDS, kindOfBoard, kindOfTest, testOptions, hasWordList, boardOfChoice
 import * as ST from "../src/assets/js/lb/standing.js";
 import { boardSpec, periodOf } from "../src/assets/js/engine/ranked.js";
 import { speedText } from "../src/assets/js/util/speed-unit.js";
+import { validHandle, matchIndex, SAYS as FIND_SAYS } from "../src/assets/js/lb/find-field.js";
 import { competePart } from "./lib/guide-compete.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -200,6 +207,41 @@ console.log("\n## B. The account service");
   chk(/"bad_lang"/.test(hub) && existsSync(join(ROOT, "workers/api/test/lb-hub.test.ts")), "a language with no boards is refused, and the Worker's tests are there");
 }
 
+console.log("\n## G. Find a codename: the pure helpers (lb/find-field.js)");
+{
+  chk(validHandle("RedKestrel12") && validHandle("a-b") && validHandle("abc") && !validHandle("ab") && !validHandle("a b c") && !validHandle("") && !validHandle("x".repeat(65)) && validHandle("x".repeat(64)) && !validHandle("bad_name") && !validHandle("a\u00e9b"),
+    "a codename is 3 to 64 letters, digits, and hyphens");
+  chk(matchIndex(["BraveFinch1", "RedKestrel12"], "redkestrel12") === 1 && matchIndex([{ handle: "KeenLynx3" }], " KEENLYNX3 ") === 0 && matchIndex(["BraveFinch1"], "Brave") === -1 && matchIndex(["BraveFinch1"], "") === -1 && matchIndex([], "abc") === -1,
+    "the match is the whole codename, whatever its case, never part of one");
+  chk(FIND_SAYS.bad === "A codename is letters, digits, and hyphens." && FIND_SAYS.error === "The boards could not be reached. Try again in a moment."
+    && FIND_SAYS.none("Abc") === "No one with the codename Abc is on this board." && FIND_SAYS.noneHere("Abc") === "No one with the codename Abc is among the places shown here.",
+    "the messages, in plain words");
+  const lbApi = read("src/assets/js/net/lb-api.js");
+  chk(/export function find\(board, handle,/.test(lbApi) && /\/lb\/find\?/.test(lbApi) && /apiFetch\(`\/lb\/find/.test(lbApi), "net/lb-api.js asks GET /lb/find through apiFetch");
+  const src = read("src/assets/js/lb/find-field.js");
+  chk(/Find a codename/.test(src) && /"Find"/.test(src) && /"Your place"/.test(src) && /"Clear"/.test(src) && /autocomplete = "off"/.test(src) && /spellcheck = false/.test(src) && /"autocapitalize", "off"/.test(src) && /role", "status"/.test(src) && /Found: /.test(src) && !/…|\.\.\./.test(src.replace(/\/\*[\s\S]*?\*\//g, "")),
+    "the field: its label, Find, Your place, Clear, a field with no help from the browser, one status line, and the found row said in words");
+  chk(/prefers-reduced-motion: reduce/.test(src) && /behavior: reduced\(\) \? "auto" : "smooth"/.test(src), "no smooth scroll under reduced motion");
+  const pages = {
+    "leaderboards-boot": ["mountFindField", "lb-findname"], "leaderboards-time-skill": ["mountFindField", "lb-findname"], "rating-boot": ["mountFindField", "rating-find"],
+    "service-board": ["mountFindField", "svc-find"], "game-boards-page": ["mountFindField", "lbg-find"], "endless-boards-page": ["mountFindField", "lbs-find"],
+    "leagues-boot": ["local:", "wl-find"], "weekly-hour-boot": ["local:", "wh-find"], "most-improved-boot": ["local:", "mi-find"],
+  };
+  const njkOf = { "leaderboards-boot": "leaderboards", "leaderboards-time-skill": "leaderboards", "rating-boot": "rating", "service-board": "leaderboards-service", "game-boards-page": "leaderboards-games", "endless-boards-page": "leaderboards-endless", "leagues-boot": "leagues", "weekly-hour-boot": "weekly-hour", "most-improved-boot": "most-improved" };
+  const bad = Object.entries(pages).filter(([f, [a, id]]) => !read(`src/assets/js/pages/${f}.js`).includes(a) || !read(`src/assets/js/pages/${f}.js`).includes(id) || !read(`src/${njkOf[f]}.njk`).includes(`id="${id}"`)).map(([f]) => f);
+  chk(!bad.length, "every board page mounts the field, in a host its template draws", bad.join(", "));
+  const lb = read("src/leaderboards.njk");
+  chk(/<div class="lb-findname" id="lb-findname"><\/div>\s*<div class="lb__card">/.test(lb) && lb.indexOf('id="lb-findname"') > lb.indexOf('id="lb-board"') && lb.indexOf('id="lb-findname"') < lb.indexOf('id="lb-table"'),
+    "leaderboards.njk carries the find field inside the board section, above the table");
+  const boot = read("src/assets/js/pages/leaderboards-boot.js");
+  chk(/import \{ mountFindField, matchIndex \} from "\.\.\/lb\/find-field\.js"/.test(boot) && /mountFind\(\);\s*\n\s*wire\(\)|mountFind\(\);\s*\n\s*picker =/.test(boot.replace(/finder = mountFinder\(\);/, "")) && /lb\.find\(asked \? asked\.board : board\(\), name/.test(boot),
+    "leaderboards-boot.js wires it, asking for the board and period last shown");
+  const ts = read("src/assets/js/pages/leaderboards-time-skill.js");
+  chk(/lb\.find\(board\(\), name/.test(ts) && /mountFind\(\);\s*\n\s*wire\(\);/.test(ts), "Time typed and Skill wire it too");
+  const css = read("src/assets/css/partials/pages/leaderboards.css");
+  chk(/\.lb-find__input\{[^}]*min-height:44px/.test(css) && /\.lb-find__form \.btn\{[^}]*min-height:44px/.test(css) && !/\.lb-find[^{]*\{[^}]*(text-overflow|white-space:nowrap)/.test(css), "44 px targets, and no text cut off");
+}
+
 console.log("\n## C. The site's source");
 {
   const page = read("src/leaderboards.njk");
@@ -305,6 +347,14 @@ if (B && built && API) {
       if (down) return r.abort("connectionrefused");
       if (u.pathname === "/lb/hub") return j(hubOf(u.searchParams.get("lang") || "en", signedIn));
       if (u.pathname === "/lb/mine") return j({ now: new Date(now).toISOString(), entries: signedIn ? [{ board: "time-60", period: WEEK, wpm: 88.4, rank: 41, total: 120 }] : [] });
+      /* GET /lb/find: the place and two either side (S3). Only the 120 names of this board are on it. */
+      if (u.pathname === "/lb/find") {
+        const want = (u.searchParams.get("handle") || "").toLowerCase();
+        const at = Array.from({ length: 120 }, (_, i) => i + 1).find((r) => row(r).handle.toLowerCase() === want);
+        if (!at) return j({ board: u.searchParams.get("board"), period: u.searchParams.get("period") || WEEK, handle: null, found: false, rank: null, entries: [], total: 0 });
+        const lo = Math.max(1, at - 2), hi = Math.min(120, at + 2);
+        return j({ board: u.searchParams.get("board"), period: u.searchParams.get("period") || WEEK, handle: row(at).handle, found: true, rank: at, entries: Array.from({ length: hi - lo + 1 }, (_, i) => row(lo + i)), total: 120 });
+      }
       if (u.pathname.startsWith("/lb/")) return j(answer(decodeURIComponent(u.pathname.slice(4)), signedIn, u.searchParams.get("period") || WEEK, u.searchParams.get("near") === "1" && signedIn));
       return j({ error: "not_found" }, 404);
     });
@@ -541,6 +591,65 @@ if (B && built && API) {
     await p.waitForFunction(() => !document.getElementById("lb-status").hidden && !/^Loading/.test(document.getElementById("lb-status").textContent), null, { timeout: 15000 }).catch(() => {});
     const said = await p.evaluate(() => document.getElementById("lb-status").textContent);
     chk(said === "The boards could not be reached. Check the connection and try again.", "without the service, one line says so", said);
+    await ctx.close();
+  }
+  /* H. Find a codename (S3): the field above the board; a codename and
+     Enter draws the place and the two either side, the found row marked
+     in class and in words; a name that is not there says so. */
+  console.log("\n## H. Find a codename, at 390 and 1440 px");
+  for (const width of [390, 1440]) {
+    const { ctx, p, asked } = await open({ width, signedIn: true });
+    await ready(p);
+    await p.waitForFunction(() => document.querySelector('#lb-rows tr[data-rank="40"]'), null, { timeout: 8000 }).catch(() => {});
+    const box = await p.evaluate(() => {
+      const h = document.getElementById("lb-findname");
+      const input = h && h.querySelector("input");
+      const label = h && h.querySelector("label");
+      const buttons = h ? [...h.querySelectorAll("button:not([hidden])")] : [];
+      const table = document.getElementById("lb-table");
+      return {
+        label: label ? label.textContent : null, linked: !!(label && input && label.htmlFor === input.id),
+        off: input ? [input.autocomplete, input.spellcheck, input.getAttribute("autocapitalize")].join() : null,
+        h: input ? input.getBoundingClientRect().height : 0, buttons: buttons.map((b) => `${b.textContent}:${Math.round(b.getBoundingClientRect().height)}`),
+        above: !!(h && table && h.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING),
+        yours: !!(h && h.querySelector(".lb-find__yours:not([hidden])")),
+      };
+    });
+    chk(box.label === "Find a codename" && box.linked && box.off === "off,false,off" && box.h >= 44 && box.above, `${width}: a labeled field above the board, 44 px, with nothing guessed for it`, JSON.stringify(box));
+    chk(box.buttons.some((b) => /^Find:(4[4-9]|[5-9]\d)$/.test(b)) && box.yours && box.buttons.some((b) => /^Your place:(4[4-9]|[5-9]\d)$/.test(b)), `${width}: Find and, since your row is on the board, Your place, each 44 px or more`, JSON.stringify(box.buttons));
+    /* The codename, typed, then Enter. */
+    await p.fill("#lb-findname input", "redkestrel12");
+    await p.press("#lb-findname input", "Enter");
+    await p.waitForSelector("#lb-findname .lb-find__block tr.is-found", { timeout: 8000 }).catch(() => {});
+    const got = await p.evaluate(() => {
+      const b = document.querySelector("#lb-findname .lb-find__block");
+      const rows = b ? [...b.querySelectorAll("tbody tr")] : [];
+      const f = b && b.querySelector("tr.is-found");
+      return {
+        shown: !!b && !b.hidden, ranks: rows.map((r) => r.dataset.rank).join(","), found: f ? f.dataset.rank : null,
+        word: f ? !!f.querySelector(".visually-hidden") && f.querySelector(".visually-hidden").textContent === "Found: " : false, current: f ? f.getAttribute("aria-current") : null,
+        clear: !!(b && [...b.querySelectorAll("button")].some((x) => x.textContent === "Clear")), focused: !!(f && document.activeElement === f),
+        said: document.querySelector("#lb-findname [role=status]").textContent, wide: document.documentElement.scrollWidth > innerWidth,
+      };
+    });
+    chk(got.shown && got.ranks === "10,11,12,13,14" && got.found === "12" && got.word && got.current === null && got.clear && got.focused && !got.said && !got.wide,
+      `${width}: Enter draws the place and the two either side, the found row marked in words and in class, with Clear`, JSON.stringify(got));
+    chk(asked.some((x) => /^\/lb\/find\?/.test(x) && /board=time-60(&|$)/.test(x) && /handle=redkestrel12/.test(x) && /period=/.test(x)), `${width}: it asks GET /lb/find for the board and period on screen`, asked.filter((x) => /find/.test(x)).join(" | "));
+    /* Clear takes the block away. */
+    await p.click("#lb-findname .lb-find__clear");
+    chk(await p.evaluate(() => document.querySelector("#lb-findname .lb-find__block").hidden && document.querySelectorAll("#lb-findname tr.is-found").length === 0), `${width}: Clear removes the rows`);
+    /* A name that is not there, and one that is not a codename. */
+    await p.fill("#lb-findname input", "NobodyHere");
+    await p.press("#lb-findname input", "Enter");
+    await p.waitForFunction(() => /NobodyHere/.test(document.querySelector("#lb-findname [role=status]").textContent), null, { timeout: 8000 }).catch(() => {});
+    const none = await p.evaluate(() => ({ said: document.querySelector("#lb-findname [role=status]").textContent, hidden: document.querySelector("#lb-findname .lb-find__block").hidden }));
+    chk(none.said === "No one with the codename NobodyHere is on this board." && none.hidden, `${width}: a codename that is not there says so`, JSON.stringify(none));
+    await p.fill("#lb-findname input", "no good!");
+    await p.press("#lb-findname input", "Enter");
+    chk(await p.evaluate(() => document.querySelector("#lb-findname [role=status]").textContent) === "A codename is letters, digits, and hyphens.", `${width}: a bad codename says what a codename is`);
+    /* Your place scrolls to your row and focuses it. */
+    await p.click("#lb-findname .lb-find__yours");
+    chk(await p.evaluate(() => { const r = document.querySelector("#lb-rows tr.is-me"); return !!r && document.activeElement === r; }), `${width}: Your place focuses your own row`);
     await ctx.close();
   }
   /* F. Only the row opens a run (release 250; the owner, November 30,

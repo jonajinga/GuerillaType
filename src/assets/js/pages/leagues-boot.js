@@ -21,6 +21,7 @@ import {
   EMPTY, GROUPS, LEFT, NOTE, NO_BOARD, UNLISTED, entryLabel, failText, groupsOf, introText, leagueName, movedText, saveFailText,
 } from "../lb/leagues.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
+import { mountFindField } from "../lb/find-field.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -39,6 +40,7 @@ const el = {
   none: $("wl-none"),
   noneText: $("wl-none-text"),
   empty: $("wl-empty"),
+  find: $("wl-find"),
   unlisted: $("wl-unlisted"),
   playRow: $("wl-play-row"),
   leave: $("wl-leave"),
@@ -78,6 +80,8 @@ setInterval(() => { if (!document.hidden && current) paintReset(); }, 60000);
 
 function row(e) {
   const li = document.createElement("li");
+  const who = e.handle || (e.me && signedIn() ? account.getAccount().user.handle : "");
+  if (who) li.dataset.handle = who;
   const r = document.createElement("div");
   r.className = "glist__row";
   if (e.me) r.setAttribute("aria-current", "true");
@@ -95,7 +99,7 @@ function row(e) {
 }
 
 function hideAll() {
-  for (const n of [el.head, el.join, el.moved, el.none, el.empty, el.unlisted, el.playRow, el.leave]) show(n, false);
+  for (const n of [el.find, el.head, el.join, el.moved, el.none, el.empty, el.unlisted, el.playRow, el.leave]) show(n, false);
   for (const g of Object.values(groups)) show(g.box, false);
 }
 
@@ -133,6 +137,7 @@ function render(data) {
     const empty = !(board.entries || []).length;
     set(el.empty, EMPTY);
     show(el.empty, empty);
+    show(el.find, !empty);
     set(el.unlisted, UNLISTED);
     show(el.unlisted, !board.listed);
     show(el.playRow, !board.listed);
@@ -183,7 +188,20 @@ async function save(on) {
   }
 }
 
+/* Find a codename (lb/find-field.js): among the places drawn here, your
+   whole group; the service is not asked. */
+function mountFind() {
+  const lists = Object.values(groups).map((g) => g.rows);
+  mountFindField({
+    host: el.find,
+    watch: lists,
+    mine: () => { for (const l of lists) { const r = l.querySelector("[aria-current='true']"); if (r) return r; } return null; },
+    local: () => lists.flatMap((l) => [...l.querySelectorAll("li[data-handle]")]),
+  });
+}
+
 function wire() {
+  mountFind();
   el.joinBtn.addEventListener("click", () => save(true));
   el.leaveBtn.addEventListener("click", () => save(false));
 }
