@@ -275,7 +275,7 @@ export function listSize(n) {
 }
 export const LIST_KINDS = [["language", "Words of a language"], ["theme", "Themes"], ["code", "Code"], ["drill", "Drills and collections"]];
 export function listKind(l) {
-  return l.group === "Code" ? "code" : l.group === "Drills and collections" ? "drill" : l.group === "Themes" ? "theme" : "language";
+  return l.group === "Code" ? "code" : l.group === "Drills and collections" ? "drill" : l.theme ? "theme" : "language";
 }
 
 /* `lists` is src/_data/wordlists.js; `groups` the group order;

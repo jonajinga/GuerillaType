@@ -12,5 +12,4 @@ export default {
   wikipedia: byType("wikipedia"),
   webster: byType("webster"),
   every: byType("every"),
-  wikidata: byType("wikidata"),
 };

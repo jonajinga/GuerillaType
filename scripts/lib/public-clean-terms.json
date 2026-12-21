@@ -125,6 +125,7 @@
       "**/package-lock.json",
       "scripts/fixtures/*lejournal*",
       "scripts/fixtures/wikipedia/**",
+      "scripts/wordlists/snapshots/**",
       "scripts/lib/covers.json",
       "scripts/lib/dialogue-sample.json",
       "scripts/lib/short-stories.json",
