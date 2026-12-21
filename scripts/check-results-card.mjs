@@ -67,6 +67,8 @@
         all time and this week, as the profile counts them, and the run's
         gain, with the words in its tooltip, drawn with the card, not
         added after; a run that earned none has no row.
+     S. Move to the results off (polish S1): the page stays put, and a
+        line at the foot of the window leads to the card.
      L. The layout (util/results-layout.js; the owner's request of 8
         November 2026): Standard is the board's card above; Minimal and
         Everything; a custom layout's order, hidden parts, top row and
@@ -1162,6 +1164,53 @@ for (const [w, theme] of [[320, "light"], [390, "dark"], [768, "light"], [1440, 
     chk(a.svcOnce, `R. ${w} px ${theme}, ${kind}: the service tally says a total once`, a.svcText);
   }
   chk(errs.length === 0, `R. ${w} px ${theme}: no page errors`, errs.join(" | "));
+  await ctx.close();
+}
+
+/* S. Move to the results off (plans/race-and-replay-polish.md, S1): the
+   page stays where it is when the run ends, focus still lands on the
+   card's heading, and while the heading is out of view one line at the
+   foot of the window, "Results below" or "Results above", leads to it;
+   followed, it brings the card into view and goes. */
+for (const [w, h] of [[390, 844], [1440, 900]]) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700, serviceWorkers: "block", reducedMotion: "reduce" });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+  await p.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
+  await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.preferences = pr.preferences || {}; pr.preferences.resultsJump = false; return pr; }); });
+  await p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "networkidle" });
+  await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+  await p.click(".tt-stage").catch(() => {});
+  const t = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+  await p.keyboard.type(t.slice(0, -1), { delay: 40 });
+  /* The window as far down as it goes, so the card arrives out of view. */
+  await p.evaluate(() => { document.body.style.paddingBottom = "3000px"; window.scrollTo(0, document.documentElement.scrollHeight); });
+  const before = await p.evaluate(() => Math.round(window.scrollY));
+  await p.keyboard.type(t.slice(-1));
+  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
+  await p.waitForTimeout(1200);
+  const a = await p.evaluate(() => {
+    const head = document.querySelector("#tt-results .results__heading");
+    const r = head.getBoundingClientRect();
+    const ptr = document.getElementById("results-pointer");
+    return { y: Math.round(window.scrollY), inView: r.bottom > 0 && r.top < innerHeight, focus: document.activeElement === head,
+      ptr: !!ptr && !ptr.hidden, text: ptr ? ptr.textContent : "", tall: ptr && !ptr.hidden ? Math.round(ptr.getBoundingClientRect().height) : 0 };
+  });
+  chk(a.y === before, `S. ${w} px, off: the page stays where it is when the run ends`, `${before} -> ${a.y}`);
+  chk(a.focus, `S. ${w} px, off: focus is on the card's heading`);
+  chk(!a.inView && a.ptr && /^Results (below|above)$/.test(a.text) && a.tall >= 44, `S. ${w} px, off: with the card out of view, one line leads to it, 44 px tall`, JSON.stringify(a));
+  if (a.ptr) {
+    await p.click("#results-pointer");
+    await p.waitForTimeout(600);
+    const b = await p.evaluate(() => {
+      const r = document.querySelector("#tt-results .results__heading").getBoundingClientRect();
+      const ptr = document.getElementById("results-pointer");
+      return { inView: r.bottom > 0 && r.top < innerHeight, gone: !ptr || ptr.hidden };
+    });
+    chk(b.inView && b.gone, `S. ${w} px, off: the line brings the card into view and goes`, JSON.stringify(b));
+  }
+  chk(errs.length === 0, `S. ${w} px: no page errors`, errs.join(" | "));
   await ctx.close();
 }
 
