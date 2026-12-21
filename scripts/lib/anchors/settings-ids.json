@@ -802,9 +802,6 @@
     "privacy",
     "privacy-title",
     "privacy-counting",
-    "pref-countVisits-name",
-    "pref-countVisits-hint",
-    "pref-countVisits",
     "privacy-kept",
     "breaks",
     "pref-breakReminder",
@@ -1056,6 +1053,11 @@
     "pref-helpButton"
   ],
   "accountsOff": [],
+  "visits": [
+    "pref-countVisits-name",
+    "pref-countVisits-hint",
+    "pref-countVisits"
+  ],
   "aliases": {
     "pref-askCoach": "privacy",
     "pref-askCoach-name": "privacy",
