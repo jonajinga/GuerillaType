@@ -17,6 +17,7 @@
 import { ordinal, boardName } from "../lb/boards.js";
 import { verifiedMark } from "../lb/verified.js";
 import { codenameBits } from "../social/rank-tag.js";
+import { mountFindField, matchIndex } from "../lb/find-field.js";
 
 const $ = (id) => document.getElementById(id);
 const mine = $("rating-mine");
@@ -126,6 +127,24 @@ async function paintMine(lb) {
   if (mine) mine.hidden = false;
 }
 
+/* A place on the season's list: its rank and codename, and the points. */
+function boardRow(e) {
+  const li = document.createElement("li");
+  li.dataset.handle = e.handle;
+  if (handle() && e.handle === handle()) li.classList.add("is-me");
+  const row = document.createElement("div");
+  row.className = "glist__row";
+  const label = document.createElement("span");
+  label.className = "glist__label";
+  label.append(`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo));
+  const value = document.createElement("span");
+  value.className = "glist__value";
+  value.textContent = whole(e.points);
+  row.append(label, value);
+  li.append(row);
+  return li;
+}
+
 async function paintBoard(lb) {
   let d;
   try {
@@ -138,20 +157,7 @@ async function paintBoard(lb) {
   const seg = $("rating-season");
   if (seg) seg.hidden = !previous;
   set($("rating-board-h"), season ? "Last season" : "This season");
-  list.replaceChildren(...d.entries.map((e) => {
-    const li = document.createElement("li");
-    const row = document.createElement("div");
-    row.className = "glist__row";
-    const label = document.createElement("span");
-    label.className = "glist__label";
-    label.append(`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo));
-    const value = document.createElement("span");
-    value.className = "glist__value";
-    value.textContent = whole(e.points);
-    row.append(label, value);
-    li.append(row);
-    return li;
-  }));
+  list.replaceChildren(...d.entries.map(boardRow));
   if (d.entries.length) {
     status.hidden = true;
   } else {
@@ -188,6 +194,21 @@ async function boot() {
       paintBoard(lb);
     });
   }
+  mountFindField({
+    host: $("rating-find"),
+    watch: list,
+    mine: () => list.querySelector(".is-me"),
+    find: (name) => lb.find("rating", name, { period: season || undefined }),
+    draw: (d, into) => {
+      const ol = document.createElement("ol");
+      ol.className = "glist__rows";
+      ol.setAttribute("aria-label", "Found codename and the places around it");
+      const rows = d.entries.map(boardRow);
+      ol.append(...rows);
+      into.append(ol);
+      return rows[matchIndex(d.entries, d.handle)] || null;
+    },
+  });
   paintMine(lb);
   paintBoard(lb);
 }

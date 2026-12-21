@@ -196,6 +196,11 @@
   "description": "See who reached furthest in endless runs such as Pi, this week and of all time, with every run checked by the server.",
   "accounts": true
  },
+ "/leaderboards/flags/": {
+  "title": "Flags",
+  "description": "The flags people fly beside their codenames, with how many fly each and their average rating this season.",
+  "accounts": true
+ },
  "/leaderboards/games/": {
   "title": "Game boards",
   "description": "Find the leaderboard for each game and mode, this week and of all time.",

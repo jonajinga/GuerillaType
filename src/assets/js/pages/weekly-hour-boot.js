@@ -20,6 +20,7 @@ import { ordinal } from "../lb/boards.js";
 import { codenameBits } from "../social/rank-tag.js";
 import { cardView, closedLine, countLine, failText, startedText, RANKED_URL, UNRANKED_URL } from "../lb/hour.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
+import { mountFindField } from "../lb/find-field.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -36,6 +37,7 @@ const el = {
   youRows: $("wh-you-rows"),
   closed: $("wh-closed"),
   entries: $("wh-entries"),
+  find: $("wh-find"),
   count: $("wh-count"),
   signedOut: $("wh-signed-out"),
 };
@@ -102,8 +104,15 @@ function paintResults(data) {
   set(el.closed, closedLine(res));
   set(el.count, countLine(res));
   const entries = Array.isArray(res.entries) ? res.entries : [];
-  el.entries.replaceChildren(...entries.map((e) => row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo)], speed(e.wpm))));
+  const me = signedIn() ? account.getAccount().user.handle : null;
+  el.entries.replaceChildren(...entries.map((e) => {
+    const li = row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo)], speed(e.wpm));
+    li.dataset.handle = e.handle;
+    if (me && e.handle === me) li.classList.add("is-me");
+    return li;
+  }));
   el.entries.hidden = !entries.length;
+  el.find.hidden = !entries.length;
   const mine = signedIn() && data.me ? data.me.result : null;
   if (mine) {
     el.youRows.replaceChildren(
@@ -140,6 +149,7 @@ async function load() {
 }
 
 async function boot() {
+  mountFindField({ host: el.find, watch: el.entries, local: () => [...el.entries.querySelectorAll("li[data-handle]")] });
   if (!document.querySelector('meta[name="gt-api"]')) {
     // Not reachable in a real build (the page is only built with
     // accounts), but a page with no service must not ask it.

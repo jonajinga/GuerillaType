@@ -271,6 +271,8 @@ export const PAGES = [
      boards row. Its entries come from the account service, which calm
      never meets, so it measures the page with an empty board. */
   { slug: "game-boards", url: "/leaderboards/games/", builds: ON },
+  /* The Flags board (owner, December 20, 2026): with an empty list, as calm never meets the service. */
+  { slug: "flags-board", url: "/leaderboards/flags/", builds: ON },
   /* The endless runs' boards: an empty board, as the game boards'. */
   { slug: "endless-boards", url: "/leaderboards/endless/", builds: ON },
   /* Service, the effort board (release 311): your week from the

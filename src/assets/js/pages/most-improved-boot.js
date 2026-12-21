@@ -24,6 +24,7 @@ import { boardFor, boardLang, boardTest, testHasLanguages } from "../engine/rank
 import { isImprovedBoard } from "../engine/improved.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
 import { swipeToClose } from "../util/sheet-swipe.js";
+import { mountFindField } from "../lb/find-field.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -38,6 +39,7 @@ const el = {
   play: $("mi-play"),
   board: $("mi-board"),
   entries: $("mi-entries"),
+  find: $("mi-find"),
   empty: $("mi-empty"),
   signedOut: $("mi-signed-out"),
 };
@@ -118,7 +120,14 @@ function row(label, value) {
 
 function render(data) {
   const entries = Array.isArray(data.entries) ? data.entries : [];
-  el.entries.replaceChildren(...entries.map((e) => row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo)], gainText(e.gain))));
+  const me = signedIn() ? account.getAccount().user.handle : null;
+  el.entries.replaceChildren(...entries.map((e) => {
+    const li = row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo)], gainText(e.gain));
+    li.dataset.handle = e.handle;
+    if (me && e.handle === me) li.classList.add("is-me");
+    return li;
+  }));
+  el.find.hidden = !entries.length;
   el.empty.hidden = entries.length > 0;
   el.board.hidden = false;
   if (data.me && signedIn()) {
@@ -200,6 +209,7 @@ function wire() {
 }
 
 async function boot() {
+  mountFindField({ host: el.find, watch: el.entries, local: () => [...el.entries.querySelectorAll("li[data-handle]")] });
   wire();
   paintControls();
   if (!document.querySelector('meta[name="gt-api"]')) {
