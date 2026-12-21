@@ -46,7 +46,7 @@
     {%- if support.on and pageSlug == "home" %}
     <p class="site-footer__line site-footer__gift">{{ support.words.LINES.home.text }} <a href="/support/" data-gift-link="home">{{ support.words.LINES.home.link }}</a></p>
     {%- endif %}
-    {%- if pageSlug == "home" %}
+    {%- if pageSlug == "home" and site.umami.enabled %}
     <p class="site-footer__online" id="site-online" data-min="{{ site.online.min }}"></p>
     {%- endif %}
   </div>

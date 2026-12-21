@@ -236,6 +236,7 @@ const scanned = [REPO ? `${files} tracked files` : "", BUILT && siteFiles ? `${s
 if (hits.length) {
   console.log(`\npublic-clean: ${hits.length} hit${hits.length === 1 ? "" : "s"} in ${scanned} (${[...byGroup].map(([g, n]) => `${g}: ${n}`).join("; ")}).`);
   console.log(`Rewrite each one out, keeping what the sentence meant. A term that is part of a third-party text belongs under thirdParty in ${TERMS_FILE}; a sentence that must stay goes under allowed, with why.`);
+  console.log("The rule, and why: docs/rules.md, \"The repository names no person and no business\". Describe only what GuerillaType itself does, with no names and no talk of money.");
   process.exit(1);
 }
 console.log(`public-clean: PASS, no hits in ${scanned}.`);

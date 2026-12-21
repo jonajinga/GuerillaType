@@ -40,7 +40,7 @@ export function codeFrom(raw) {
   const direct = normalizeInvite(s);
   if (direct) return direct;
   try {
-    const u = new URL(s, "https://guerillatype.com");
+    const u = new URL(s, typeof location !== "undefined" ? location.origin : "https://guerillatype.com");
     for (const k of ["live", "open"]) { const c = normalizeInvite(u.searchParams.get(k)); if (c) return c; }
     const m = /\/d\/([^/?#]+)/.exec(u.pathname);
     if (m) return normalizeInvite(decodeURIComponent(m[1]));

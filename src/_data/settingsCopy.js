@@ -49,7 +49,9 @@ function label(id, where) {
    template counted put in. */
 function hint(id, vars) {
   const c = control(id);
-  const text = (accounts && c.hintAccounts) || c.hint;
+  /* A build with no Umami id counts no visits (site.umami): the one row
+     whose words name Umami says what is left, the site totals. */
+  const text = (accounts && !site.umami.enabled && c.hintNoUmami) || (accounts && c.hintAccounts) || c.hint;
   if (!text) throw new Error(`settingsCopy: "${id}" has no hint`);
   return fill(text, vars);
 }

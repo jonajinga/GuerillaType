@@ -536,4 +536,5 @@ console.log("\nO. a page's lede is in its i box");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
+if (fail) console.log("How the site is written, and why: plans/copy.md and docs/rules.md, \"The voice\". Each failure above names the file and the words to change.");
 process.exit(fail ? 1 : 0);

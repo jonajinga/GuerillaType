@@ -62,12 +62,17 @@ pageSlug: contact
     oddly. -#}
 <header class="page-title ap-title contact__head">
   <h1 class="page-title__heading" id="contact-title" tabindex="-1">Contact</h1>
+  {%- if site.accounts.api %}
   <p class="page-title__lede" id="contact-lede">{% if site.ownerHandle %}Send a note to {{ site.ownerHandle }}.{% else %}Send a note to me.{% endif %}</p>
+  {%- else %}
+  <p class="page-title__lede" id="contact-lede">This copy of the site has no contact form. It is not connected to a message service, so nothing typed here could be sent.</p>
+  {%- endif %}
   {%- if support.on %}
   <p class="page-title__lede gift-line">{{ support.words.LINES.contact.text }} <a href="/support/" data-gift-link="contact">{{ support.words.LINES.contact.link }}</a></p>
   {%- endif %}
 </header>
 
+{%- if site.accounts.api %}
 <form id="contact-form" class="contact" novalidate data-messages-api="{{ site.accounts.api }}"{% if site.accounts.enabled %} data-board-vote{% endif %}{% if turnstile.siteKey %} data-turnstile="{{ turnstile.siteKey }}"{% endif %}>
   <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
 
@@ -336,3 +341,4 @@ pageSlug: contact
 </section>
 
 <script type="module" src="/assets/js/pages/contact-boot.js?v={{ cssVersion }}"></script>
+{%- endif %}

@@ -334,6 +334,8 @@
     "library-extras": "node scripts/check-library-extras.mjs",
     "public-clean": "node scripts/check-public-clean.mjs",
     "licenses": "node scripts/check-licenses.mjs",
+    "rules": "node scripts/check-rules.mjs",
+    "identity": "node scripts/check-identity.mjs",
     "typed-text": "node scripts/check-typed-text.mjs",
     "lighthouse": "node scripts/check-lighthouse.mjs",
     "contact": "node scripts/check-contact.mjs",
