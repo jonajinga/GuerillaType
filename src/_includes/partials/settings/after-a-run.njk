@@ -70,6 +70,9 @@
     {{ row.toggle("pref-bestFireworks") }}
     {# Coaching on the results card (release 408, plans/coach.md): on. #}
     {{ row.toggle("pref-coachCard") }}
+    {# Replay speed colors (plans/race-and-replay-polish.md, S2): the
+       replay tints each letter by its speed, or each whole word. #}
+    {{ row.select("pref-replayColors", { selected: "letters" }) }}
   {{ row.endgroup("results-numbers") }}
 
   {# The daily goal (engine/daily-goal.js; the owner's request of 9

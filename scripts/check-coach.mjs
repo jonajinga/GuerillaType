@@ -29,6 +29,9 @@
      Q. The speed of each quarter of a run (release 498): how a run's
         quarters are worked out and kept, the fades finding and its merge
         with late mistakes, the summary's field, the results card's item.
+     S. Noticing a mistake late (polish S2): the finding fires over 20 runs
+        that kept what their mistakes cost, and stays quiet under 20 and
+        when fixing takes longer.
      O. Ask the coach in the browser, with the service stubbed: only in the
         build with accounts. In the build without, the page and the scripts
         and styles it loads hold no word of it.
@@ -152,6 +155,12 @@ const expectFor = {
     const h = [0, 0, 0, 0];
     for (const s of runs) s.eh.forEach((n, i) => { h[i] += n; });
     return [`1 key in ${R(h[2] / h[3])} late, against 1 in ${R(h[0] / h[1])} early.`];
+  },
+  "notice-late"(p) {
+    const runs = scopeOf(p).runs.slice(0, 30).filter((s) => Array.isArray(s.mc));
+    const cost = mean(runs.map((s) => s.mc[2]));
+    const secs = (k) => (Math.round(mean(runs.map((s) => s.mc[k])) / 100) / 10).toFixed(1);
+    return [`They cost you ${cost.toFixed(1)} wpm a run`, `${secs(0)} s`, `${secs(1)} s`, String(runs.length)];
   },
   hesitation(p) {
     const hist = (e) => [0, 1, 2, 3, 4, 5].map((i) => e["h" + i] || 0);
@@ -1035,6 +1044,19 @@ console.log("P. The answer's shape");
     const worst = Math.max(...histories.map((h) => new TextEncoder().encode(JSON.stringify(askSummary({ ...h.profile, coach: advance(h.profile, results.get(h.name), { now: NOW }).coach }, results.get(h.name), { now: NOW }))).length));
     chk(worst <= 2048, `P. the largest summary sent, with the plan and the newest run, is ${worst} bytes, under 2 KB`);
   }
+}
+
+/* ---- S. Noticing a mistake late (polish S2) ---- */
+console.log("S. Notice late");
+{
+  const f = results.get("notice-late").findings.find((x) => x.id === "notice-late");
+  chk(f && f.title === "You notice mistakes late" && f.sub === "They cost you 2.6 wpm a run, and you take longer to see one than to fix it." && f.go.href === "/practice/?mode=time&duration=60&coach=notice-late" && f.stats.href === "/stats/#error-kinds", "S. fires over 20 runs that kept the cost: the words, the practice and the link", JSON.stringify(f && [f.title, f.sub]));
+  chk(f && f.facts.map((x) => x.join(": ")).join("|") === "Noticing, a run: 0.9 s|Fixing, a run: 0.4 s|Cost, a run: 2.6 wpm|Runs counted: 30", "S. its facts: the means of noticing and fixing, the cost, the runs", JSON.stringify(f && f.facts));
+  voice("S. the finding keeps the voice", itemsOf(f));
+  chk(results.get("notice-late").summary.findings.join() === "notice-late", "S. the summary names it");
+  chk(!results.get("notice-few").findings.some((x) => x.id === "notice-late"), "S. nineteen runs that kept the cost: quiet");
+  chk(!results.get("notice-fixing").findings.some((x) => x.id === "notice-late"), "S. fixing takes longer than noticing: quiet");
+  chk(results.get("improver-mistakes").findings.every((x) => x.id !== "notice-late"), "S. a history of runs from before has none");
 }
 
 /* ---- Q. The speed of each quarter of a run (release 498) ---- */

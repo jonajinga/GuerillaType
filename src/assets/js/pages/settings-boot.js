@@ -451,7 +451,9 @@ export async function mountSettings({ signal } = {}) {
     "liveColor",
     /* 9 November 2026: the burst minimum's kind, live burst, the tape,
        the background picture's fit, and the command line's list. */
-    "minBurstMode", "liveBurst", "tapeBy", "backgroundFit", "commandList"];
+    "minBurstMode", "liveBurst", "tapeBy", "backgroundFit", "commandList",
+    /* How the replay colors speed: each letter or each word (polish S2). */
+    "replayColors"];
   /* Lists whose values are numbers, saved as numbers: the timer and live
      numbers' strength, and the background picture's brightness,
      saturation and opacity, in percent. 100 when not chosen. */
