@@ -16,6 +16,9 @@
    Environment: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. R2_API
    (default https://api.cloudflare.com/client/v4) moves the API, for a
    stand-in server in a test.
+   Behind an HTTPS proxy that adds the key itself (as in a cloud
+   container), set NODE_USE_ENV_PROXY=1 as well: Node's fetch ignores
+   HTTPS_PROXY without it, and the API then refuses the stand-in key.
 
    How it works. A manifest is every file's key (its path from the
    folder, which is its path on the site), size and SHA-256. The build
@@ -84,8 +87,13 @@ async function liveFiles() {
 
 const objectUrl = (key) => `${API}/accounts/${encodeURIComponent(ACCOUNT)}/r2/buckets/${encodeURIComponent(BUCKET)}/objects/${key.split("/").map(encodeURIComponent).join("/")}`;
 
+/* Cloudflare's API takes about 1,200 requests in five minutes. A 429
+   waits as long as the answer asks (Retry-After), or 30 seconds more
+   each time, and does not count against TRIES, up to RATE_TRIES waits. */
+const RATE_TRIES = 20;
+
 async function send(method, key, body) {
-  let last = "";
+  let last = "", waits = 0;
   for (let i = 1; i <= TRIES; i++) {
     try {
       const headers = { Authorization: `Bearer ${TOKEN}` };
@@ -93,6 +101,12 @@ async function send(method, key, body) {
       const res = await fetch(objectUrl(key), { method, headers, body });
       if (res.ok || (method === "DELETE" && res.status === 404)) return;
       last = `${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`;
+      if (res.status === 429 && waits < RATE_TRIES) {
+        waits++; i--;
+        const after = Number(res.headers.get("retry-after"));
+        await sleep(Number.isFinite(after) && after > 0 ? after * 1000 : 30000 * Math.min(waits, 4));
+        continue;
+      }
       /* A refusal of the token or the request is not tried again. */
       if (res.status === 400 || res.status === 401 || res.status === 403) break;
     } catch (e) {

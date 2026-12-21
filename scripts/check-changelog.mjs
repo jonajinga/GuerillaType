@@ -106,7 +106,7 @@ const WAITING = [268];
    duels-and-live-races.md, B19): in the account service and switched
    off, so a visitor sees nothing, and its entry in CHANGELOG.md says so;
    the first release a visitor sees of it (L2, release 479) has the entry. */
-const NO_ENTRY = [77, 79, 85, 86, 109, 126, 190, 478];
+const NO_ENTRY = [77, 79, 85, 86, 109, 126, 190, 478, 585];
 
 /* Numbers that were never used. None at present: every placeholder is
    renumbered at ship (git log, "Renumber at ship"). */
