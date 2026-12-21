@@ -858,7 +858,7 @@ const sections = [
         label: "Gear",
         /* Your room is put away while site.quarters.shown is false (December
            20, 2026): the line and the item follow it, in both builds. */
-        line: QUARTERS ? (ACCOUNTS ? "Shop, your items, your room, and Trades" : "The Shop, your items, and your room") : (ACCOUNTS ? "Shop, your items, and Trades" : "The Shop and your items"),
+        line: QUARTERS ? (ACCOUNTS ? "Shop, your items, your room, and Trades" : "The Shop, your items, and your room") : (ACCOUNTS ? "Shop, keyboards, your items, and Trades" : "The Shop, keyboards, and your items"),
         items: [
           { label: "Shop", href: "/you/shop/", panel: "Gear", at: 2, icon: "store", keywords: "shop supply depot depot store guerillacoin coins coin gear flair buy hats frames bandanas face paint holiday gear" },
           { label: "Your items", href: "/you/items/", panel: "Gear", at: 3, icon: "package", keywords: "your items cache your cache the cache inventory gear owned outfit outfitting wear kits loadout equip picture items" },
@@ -866,6 +866,10 @@ const sections = [
              place of your own that grows in five steps, furnished from the
              Supply Depot. */
           ...(QUARTERS ? [{ label: "Your room", href: "/you/room/", panel: "Gear", at: 1, icon: "house", keywords: "your room your quarters quarters room home house tent hut bungalow lodge headquarters furnishings furniture trophy shelf library shelf decorate build step" }] : []),
+          /* While the room is away, Keyboards takes its row and opens the
+             Shop at its Keyboards part, so Gear stands even beside
+             Progress (the coordinator's choice, December 21, 2026). */
+          ...(QUARTERS ? [] : [{ label: "Keyboards", href: "/you/shop/#keyboards", panel: "Gear", at: 1, icon: "keyboard", keywords: "keyboards keyboard boards builds switches keycaps legends form shop keyboard" }]),
           /* The Trading Post (plans/guerrilla-theme.md), with accounts
              only: gear changes hands between accounts. */
           ...(ACCOUNTS ? [{ label: "Trades", href: "/you/trades/", panel: "Gear", at: 4, icon: "arrow-left-right", keywords: "trades trading post trade swap barter exchange offer offers listing listings sell gear guerillacoin rare unique revolutionary" }] : []),
