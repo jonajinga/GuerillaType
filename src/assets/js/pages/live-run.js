@@ -98,6 +98,8 @@ import { sayButton, SAID_MS } from "../live/say.js";
 import { PaceCaret } from "../engine/pace-caret.js";
 import { createWatchRace } from "../live/watch-view.js";
 import { timelineOf } from "../live/replay-plan.js";
+import { betweenLine, localDayStart } from "../live/between-races.js";
+import { signedInHandle } from "../social/add-friend.js";
 
 /* The replay (release 483, L5; B4a). The finish, for a racer and for a
    watcher, has Watch the replay: the watching view played from each racer's
@@ -186,6 +188,10 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
        seat of its own numbered from REC_N; `live` those whose logs play to
        the end of this text, with their tracks made. */
     rn: null,
+    /* Between races (S5): the line for a signed-in racer, "" until it is read. */
+    between: "", betweenAt: 0,
+    /* A racer moved to watching for 20 seconds without a key (S5). */
+    idleNote: "",
   };
   let stateRef = null;
   let account = null;
@@ -544,6 +550,28 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       if (again) again.focus(); else { const l = document.getElementById(`${P}-leave`); if (l && keep === `${P}-wait`) l.focus(); }
     }
   }
+  /* Between races (S5, item 6): signed in only, on the Race now lobby and
+     on the finish. The line is the service's; it is read once for the
+     lobby and again when a result comes, and drawn wherever one stands. */
+  const betweenOn = () => !S.guest && !S.watchOnly && !!signedInHandle();
+  function betweenNode(id) {
+    const p = el("p", "live-between", S.between);
+    p.id = id;
+    p.hidden = !S.between;
+    return p;
+  }
+  function paintBetween() {
+    for (const p of document.querySelectorAll(".live-between")) { p.textContent = S.between; p.hidden = !S.between; }
+  }
+  async function loadBetween(force) {
+    if (!betweenOn() || (!force && S.betweenAt)) return;
+    S.betweenAt = Date.now();
+    try {
+      if (!S.api) S.api = await import("../net/live-api.js");
+      S.between = betweenLine(await S.api.getMyRaces(localDayStart()));
+      paintBetween();
+    } catch { /* the page stands without the line */ }
+  }
   function nowLobby() {
     panel.replaceChildren();
     const h = el("h2", "ranked-panel__title", S.rn.past ? pastTitle(S.rn.past.day) : "Race now");
@@ -575,6 +603,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     line.id = `${P}-now-line`;
     line.setAttribute("role", "status");
     panel.append(line);
+    if (betweenOn()) { panel.append(betweenNode(`${P}-between`)); loadBetween(); }
     /* Wait longer (release 552): 20 seconds more at each press, up to a
        minute, for people to come; the race is listed under Open races
        while it waits. Not in a race of a past race, which is yours alone.
@@ -1041,7 +1070,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     if (S.me >= 0) reconcileMutes();
     S.watchOpen = m.watch !== false;
     S.watching = m.watching;
-    if (S.me >= 0) { S.sitting = false; S.wantSit = false; }
+    if (S.me >= 0) { S.sitting = false; S.wantSit = false; S.idleNote = ""; }
     if (S.me < 0) {
       /* A watcher (L5): the text, every cursor and the place list, and no
          input. A late arrival is sent the seed and the start, so the race
@@ -1233,6 +1262,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       S.wr = createWatchRace({
         id: `${P}-watch`, speed, racers: watchRacers, say,
         goAt: () => (S.client && S.watchAt ? S.client.localTime(S.watchAt) : 0),
+        follow: true,
       });
     }
     S.watchAt = at;
@@ -1286,6 +1316,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     panel.append(h);
     const state = S.roomState;
     const line = (id, text) => { const p = el("p", "ranked-panel__status", text); p.id = `${P}-${id}`; p.setAttribute("role", "status"); return p; };
+    if (S.idleNote) panel.append(line("idle-line", S.idleNote));
     if (racerView) panel.append(line("sat-line", "The race has started. You can join the next one."));
     else if (state === "lobby") panel.append(line("watch-line", "You are watching. The race has not started."));
     else if (state === "finished") panel.append(line("watch-line", "The race is over."));
@@ -1421,6 +1452,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   }
   function onResult(m) {
     S.roomState = "finished";
+    if (!watcher()) loadBetween(true);
     S.result = m.list;
     /* A new round starts from nobody ready: the room cleared the flags. */
     S.seats = new Map([...S.seats].map(([n, x]) => [n, { ...x, ready: false }]));
@@ -1457,7 +1489,30 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     markSaid(m.n, m.k);
     say(`${s.handle}: ${PHRASES[m.k]}`);
   }
+  /* A racer with no key for 20 seconds (limits.ts, IDLE_MS) is moved to
+     watching by the room: the run is over and counts nowhere, and the room
+     sends the race as a watcher sees it next. The page leaves the race and
+     says so in one line. */
+  function movedToWatching() {
+    if (S.phase !== "countdown" && S.phase !== "racing") return;
+    S.idleNote = "You were moved to watching after 20 seconds without a key.";
+    keys(false);
+    cancelAnimationFrame(S.frame);
+    clearTimeout(S.ticker);
+    dropCarets();
+    stage.classList.remove("is-live-hold");
+    overlay.remove();
+    confirmBox.hidden = true;
+    document.body.classList.remove("is-live");
+    S.phase = "idle";
+    S.me = -1;
+    S.view = "watch";
+    S.wrOn = false;
+    S.wseed = -1;
+    say(S.idleNote);
+  }
   function onErr(m) {
+    if (m.code === "idle") { movedToWatching(); return; }
     if (m.code === "not_counted") { S.own = { ...(S.own || {}), refused: true }; renderFinish(); return; }
     if (m.code === "taken_over") { closedView("taken"); return; }
     if (m.code === "lobby_timeout") { closedView("lobby"); return; }
@@ -2065,6 +2120,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     verdict.id = `${P}-verdict`;
     verdict.setAttribute("role", "status");
     box.append(eyebrow, verdict);
+    if (betweenOn()) { box.append(betweenNode(`${P}-between-finish`)); loadBetween(true); }
     if (head) head.parentNode.insertBefore(box, head); else resultsEl.prepend(box);
     const keylog = Array.isArray(r && r.keylog) ? r.keylog : [];
     const v = verifyRun({ target: S.text, log: keylog, board: S.board, fix: true });

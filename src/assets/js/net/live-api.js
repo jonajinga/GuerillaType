@@ -44,6 +44,10 @@ export const getDailySwitch = () => apiFetch("/live/daily-switch", { quiet: true
 export const setDailySwitch = (on) => apiFetch("/live/daily-switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
 export const getOnlineSwitch = () => apiFetch("/live/online-switch", { quiet: true });
 export const setOnlineSwitch = (on) => apiFetch("/live/online-switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
+/* Between races (S5): GET /live/mine?since=<start of the local day> ->
+   { last: [{ n, wpm }], today }, the averages of your last 10, 25 and 50
+   races (the larger only once you have them) and today's count. */
+export const getMyRaces = (since) => apiFetch(`/live/mine${since ? `?since=${enc(since)}` : ""}`, { quiet: true });
 /* Open races (release 549): the list, the lobby's Open race and Make my races open. */
 export const getOpenRaces = () => apiFetch("/live/open", { quiet: true });
 export const getRoomOpen = (code) => apiFetch(`/live/race/${enc(code)}/open`, { quiet: true });

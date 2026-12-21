@@ -25,7 +25,7 @@ export const SERVER_TYPES = Object.freeze(["room", "sync", "seat", "start", "p",
 export const ERR_CODES = Object.freeze([
   "bad_message", "too_big", "rate", "too_many_bad", "version", "not_open", "full", "closed",
   "watching", "not_racing", "taken_over", "lobby_timeout", "not_counted", "blocked", "busy", "not_maker", "too_few",
-  "no_watch", "no_seat", "locked",
+  "no_watch", "no_seat", "locked", "idle",
 ]);
 
 export const KINDS = Object.freeze(["duel", "group"]);

@@ -26,7 +26,8 @@ import { chooseText, SEATS as NOW_SEATS, WAIT_MS as NOW_WAIT } from "../src/live
 import { slotOf, stateOf, remindDailyRace, DAILY_SEATS } from "../src/live/daily-race.js";
 import { putEntry } from "./social-helpers.js";
 import { encodeLog } from "../../../src/assets/js/share/codec.js";
-import { COUNTDOWN_MS, LOBBY_ALONE_MS, MAX_FRAME_BYTES, RECONNECT_GRACE_MS, RUN_GRACE_MS, raceClockMs } from "../src/live/limits.js";
+import { lastAverages, sinceOf } from "../src/live/mine.js";
+import { COUNTDOWN_MS, IDLE_MS, LOBBY_ALONE_MS, MAX_FRAME_BYTES, RECONNECT_GRACE_MS, RUN_GRACE_MS, raceClockMs } from "../src/live/limits.js";
 
 let ipSeq = 0;
 const ip = () => `198.18.${(ipSeq >> 8) & 255}.${ipSeq++ & 255}`;
@@ -2274,5 +2275,99 @@ describe("584: race now by rating", () => {
     const made = await call("POST", "/live/now", { h: me.h, body: { wpm: 60 } });
     const row = await env.DB.prepare("SELECT board FROM race_now WHERE code = ?").bind(made.body.code).first<any>();
     expect(isRatedBoard(row.board)).toBe(true);
+/* Release S5 (plans/race-and-replay-polish.md, items 6, 8): between races, and an idle racer. */
+describe("S5: an idle racer moves to watching", () => {
+  it("moves a racer with no key for 20 seconds, keeps one who typed, and counts nothing for the idle run", async () => {
+    const x = await startDuel();
+    /* Both have started typing; A keeps going and B stops. */
+    send(x.A, { t: "p", i: 5, ms: 1000, e: 0 });
+    send(x.B, { t: "p", i: 5, ms: 1000, e: 0 });
+    await settle();
+    tick(IDLE_MS - 5_000);
+    send(x.A, { t: "p", i: 12, ms: 16000, e: 0 });
+    await settle();
+    tick(5_100);
+    expect(await runDurableObjectAlarm(room(x.code))).toBe(true);
+    await settle();
+    const told = await x.B.next("err");
+    expect(told.code).toBe("idle");
+    expect(isServerMessage(told)).toBe(true);
+    const asWatcher = await x.B.next("room");
+    expect(asWatcher.you).toBeNull();
+    expect((await x.A.next("seat"))).toEqual({ t: "seat", n: 1, here: false });
+    expect(x.A.seen.some((m: any) => m.t === "err" && m.code === "idle")).toBe(false);
+    /* B is a watcher now: its keys go nowhere and its run cannot be sent. */
+    send(x.B, { t: "p", i: 9, ms: 5000, e: 0 });
+    expect((await x.B.next("err")).code).toBe("watching");
+    const ra = runOf(x.text, x.board, 9, (r) => 150 + Math.floor(r() * 260));
+    /* A has been typing since the first position, 20.1 seconds ago. */
+    tick(ra.ms - 20_100);
+    send(x.A, { t: "done", ms: 1 });
+    const late = await submit(x.code, x.b, ra.log);
+    expect(late.status).not.toBe(200);
+    expect((await submit(x.code, x.a, ra.log)).status).toBe(200);
+    const res = await x.A.next("result");
+    expect(res.list.map((r: any) => [r.n, r.state])).toEqual([[0, "counted"], [1, "did not finish"]]);
+    await settle();
+    const kept = (await env.DB.prepare("SELECT user_id FROM live_race_runs").all<any>()).results!;
+    expect(kept.map((r) => r.user_id)).toEqual([x.a.u.id]);
+  });
+
+  it("moves a racer who never types at all, 20 seconds after the start, and the other still finishes", async () => {
+    const x = await startDuel();
+    expect(IDLE_MS).toBe(20_000);
+    t = x.start.at + IDLE_MS - 1_000;
+    await runDurableObjectAlarm(room(x.code));
+    await settle();
+    expect(x.A.seen.some((m: any) => m.t === "err" && m.code === "idle")).toBe(false);
+    expect(x.B.seen.some((m: any) => m.t === "err" && m.code === "idle")).toBe(false);
+    t = x.start.at + IDLE_MS + 10;
+    await runDurableObjectAlarm(room(x.code));
+    await settle();
+    expect((await x.A.next("err")).code).toBe("idle");
+    expect((await x.B.next("err")).code).toBe("idle");
+    /* Both gone: the race ends with nobody finishing, and nothing is kept. */
+    expect((await x.A.next("result")).list.map((r: any) => r.state)).toEqual(["did not finish", "did not finish"]);
+    await settle();
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM live_race_runs").first<any>()).n).toBe(0);
+  });
+});
+
+describe("S5: between races", () => {
+  it("averages the last 10, and the last 25 and 50 only once they exist", () => {
+    expect(lastAverages([])).toEqual([]);
+    expect(lastAverages([60, 62])).toEqual([{ n: 2, wpm: 61 }]);
+    const many = Array.from({ length: 30 }, (_, i) => (i < 10 ? 70 : 60));
+    expect(lastAverages(many)).toEqual([{ n: 10, wpm: 70 }, { n: 25, wpm: (10 * 70 + 15 * 60) / 25 }]);
+    expect(lastAverages(Array.from({ length: 50 }, () => 50)).map((x) => x.n)).toEqual([10, 25, 50]);
+  });
+
+  it("reads a local day's start only within a day and a half, else the service's day", () => {
+    const now = Date.parse("2026-12-21T15:00:00Z");
+    expect(sinceOf("2026-12-21T05:00:00.000Z", now)).toBe("2026-12-21T05:00:00.000Z");
+    expect(sinceOf("2026-12-20T05:00:00.000Z", now)).toBe("2026-12-20T05:00:00.000Z");
+    expect(sinceOf("2026-10-01T00:00:00.000Z", now)).toBe("2026-12-21T00:00:00.000Z");
+    expect(sinceOf("2027-01-01T00:00:00.000Z", now)).toBe("2026-12-21T00:00:00.000Z");
+    expect(sinceOf("nonsense", now)).toBe("2026-12-21T00:00:00.000Z");
+    expect(sinceOf(null, now)).toBe("2026-12-21T00:00:00.000Z");
+  });
+
+  it("answers for the signed-in person's counted races only, and today's count from their own day", async () => {
+    const a = await signIn(), b = await signIn();
+    expect((await call("GET", "/live/mine")).status).toBe(401);
+    expect((await call("GET", "/live/mine", { h: a.h })).body).toEqual({ last: [], today: 0 });
+    const day = (n: number) => new Date(realNow() - n * 3_600_000).toISOString();
+    const stmts: D1PreparedStatement[] = [];
+    for (let i = 0; i < 12; i++) {
+      stmts.push(env.DB.prepare(`INSERT INTO live_races (id, code, round, kind, board, seed, maker_id, started_at) VALUES (?, ?, 1, 'duel', 'words-25', 1, ?, ?)`).bind(`M${i}.1`, `M${i}`, a.u.id, day(i * 5)));
+      stmts.push(env.DB.prepare(`INSERT INTO live_race_runs (race_id, user_id, handle, place, wpm, acc, ms, log) VALUES (?, ?, ?, 1, ?, 98, 20000, 'x')`).bind(`M${i}.1`, a.u.id, a.u.handle, i < 10 ? 70 : 10));
+    }
+    stmts.push(env.DB.prepare(`INSERT INTO live_race_runs (race_id, user_id, handle, place, wpm, acc, ms, log) VALUES ('M0.1', ?, ?, 2, 99, 98, 20000, 'x')`).bind(b.u.id, b.u.handle));
+    await env.DB.batch(stmts);
+    const r = (await call("GET", `/live/mine?since=${encodeURIComponent(day(7))}`, { h: a.h })).body;
+    expect(r.last).toEqual([{ n: 10, wpm: 70 }]);
+    /* Races 0 and 1 began 0 and 5 hours ago; since 7 hours ago that is two. */
+    expect(r.today).toBe(2);
+    expect((await call("GET", "/live/mine", { h: b.h })).body).toEqual({ last: [{ n: 1, wpm: 99 }], today: 1 });
   });
 });

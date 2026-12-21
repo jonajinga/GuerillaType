@@ -7,7 +7,7 @@ import { PHRASES } from "../../../../src/assets/js/social/phrases.js";
 import { parseClient } from "../../../../src/assets/js/live/messages.js";
 import { recordResult } from "../social/duel-record.js";
 import {
-  CLEAR_AFTER_MS, COUNTDOWN_MS, LOBBY_ALONE_MS, MAX_FRAME_BYTES, MESSAGES_PER_SECOND, PHRASE_GAP_MS,
+  CLEAR_AFTER_MS, COUNTDOWN_MS, IDLE_MS, LOBBY_ALONE_MS, MAX_FRAME_BYTES, MESSAGES_PER_SECOND, PHRASE_GAP_MS,
   RECONNECT_GRACE_MS, RUN_GRACE_MS, STRIKES, TIME_ALLOWANCE_MS, WATCHERS, raceClockMs, seatsFor,
 } from "./limits.js";
 
@@ -79,6 +79,9 @@ export class RaceRoom extends DurableObject<Env> {
      and the next ones come within half a second. */
   private pos = new Map<number, { i: number; ms: number; e: number }>();
   private lastP = new Map<number, number>();
+  /* When this object woke: a last key it has forgotten is counted from here,
+     so a room that slept never moves a racer for a pause it did not see. */
+  private born = Date.now();
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -632,7 +635,7 @@ export class RaceRoom extends DurableObject<Env> {
     this.run(`UPDATE seat SET racer = 0, state = 'watch', again = 0, first_at = NULL, last_at = NULL, wpm = NULL, acc = NULL, ms = NULL`);
     for (const n of racers) this.run(`UPDATE seat SET racer = 1, state = 'racing' WHERE n = ?`, n);
     this.setRace({ state: "countdown", seed, at, clock, chars, round, raceId });
-    await this.ctx.storage.setAlarm(at + clock + RUN_GRACE_MS);
+    await this.ctx.storage.setAlarm(Math.min(at + IDLE_MS, at + clock + RUN_GRACE_MS));
     this.fanout({ t: "start", board: r.board, seed, at }, null);
     this.ctx.waitUntil(this.env.DB.prepare(
       `INSERT OR REPLACE INTO live_races (id, code, round, kind, board, seed, maker_id, started_at, open_watch) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -707,6 +710,51 @@ export class RaceRoom extends DurableObject<Env> {
     const waiting = seats.filter((s) => s.racer && !s.again && this.isHere(s.n));
     if (pressed.length < 2 || waiting.length) return;
     await this.startCountdown(pressed.map((s) => s.n));
+  }
+
+  /* ------------------------------------------------- an idle racer */
+
+  /* When a racer who has not finished typing was last heard from: their
+     last position, else their first, else the start. */
+  private lastKey(s: Seat, r: Race): number {
+    const heard = this.lastP.get(s.n);
+    if (heard !== undefined) return Math.max(heard, r.at);
+    return s.first_at != null ? Math.max(s.first_at, this.born, r.at) : r.at;
+  }
+  /* The soonest a racer still typing would be idle, or null. */
+  private nextIdleAt(r: Race): number | null {
+    let soon: number | null = null;
+    for (const s of this.seats()) {
+      if (!s.racer || s.state !== "racing") continue;
+      const at = this.lastKey(s, r) + IDLE_MS;
+      if (soon === null || at < soon) soon = at;
+    }
+    return soon;
+  }
+  /* Racers with no key for IDLE_MS become watchers. Their run ends as a
+     dropped racer's does: did not finish, no result, nothing counted. They
+     are told why, and the others see the seat leave the race. */
+  private async moveIdle(r: Race) {
+    const now = this.now();
+    if (now < r.at) return;
+    for (const s of this.seats()) {
+      if (!s.racer || s.state !== "racing" || this.lastKey(s, r) + IDLE_MS > now + 50) continue;
+      this.run(`UPDATE seat SET state = 'did not finish', gone_at = ? WHERE n = ?`, now, s.n);
+      const moved: WebSocket[] = [];
+      for (const x of this.socks()) {
+        if (x.att.role === "seat" && x.att.n === s.n) {
+          x.att.role = "watch"; x.att.n = -1; x.ws.serializeAttachment(x.att);
+          moved.push(x.ws);
+        }
+      }
+      this.fanout({ t: "seat", n: s.n, here: false }, s.n, moved[0]);
+      for (const ws of moved) {
+        this.err(ws, "idle");
+        await this.sendRoom(ws, ws.deserializeAttachment() as Att);
+      }
+      if (moved.length) this.announceWatching(undefined, false, true);
+    }
+    await this.maybeFinish();
   }
 
   /* ------------------------------------------------ the end of a race */
@@ -808,7 +856,14 @@ export class RaceRoom extends DurableObject<Env> {
       await closeAll("lobby_timeout");
       return;
     }
-    if (r.state === "countdown") { await this.finish(); return; }
+    if (r.state === "countdown") {
+      const last = r.at + r.clock + RUN_GRACE_MS;
+      if (this.now() >= last - 50) { await this.finish(); return; }
+      /* Not the end yet: this is the idle check, and the next one. */
+      await this.moveIdle(r);
+      if (this.race()?.state === "countdown") await this.ctx.storage.setAlarm(Math.min(this.nextIdleAt(r) ?? last, last));
+      return;
+    }
     await closeAll("closed");
   }
 }
