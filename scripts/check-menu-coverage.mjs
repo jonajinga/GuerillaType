@@ -150,9 +150,9 @@
         with the group's id as its anchor, and its links are full-width
         rows, one link to a row with a chevron, as Settings looks (the
         owner's answer of the same day, after chips and a grid of
-        buttons): each row holds its label, the value the browser writes
-        and the chevron, and at 390 px no label wraps and no value is
-        cut short.
+        buttons): each row holds its label and the chevron, with no value
+        beside it on You (the owner, December 20, 2026), and at 390 px no
+        label wraps.
         Since the owner's decision of 22 November 2026 ("navigation the
         Apple way", plans/boards.md) the bar's section pages lead with
         the section's main places (`big` in the data): first in the
@@ -783,6 +783,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
         wraps: !!label && label.getBoundingClientRect().height > lh * 1.5,
         cut: (!!label && label.scrollWidth > label.clientWidth + 1) || (!!value && shown(value) && value.scrollWidth > value.clientWidth + 1),
         icons: a.querySelectorAll(":scope > svg, :scope > .disc").length,
+        values: a.querySelectorAll(".mc-row__value, .glist__value, [data-you-summary], [data-notice-count], [data-account-line], [data-you-picture-value], [data-compete-value], [data-desk-count]").length,
         visible: shown(a),
       };
     });
@@ -833,7 +834,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   ];
   const FITS = ["/menu/learn/"];
   const fitReport = [], colReport = [];
-  const bad = { everything: [], h1: [], links: [], repeat: [], words: [], groups: [], rowShape: [], rowSize: [], rowFit: [], counts: [], find: [], held: [], primary: [], back: [], sideways: [], current: [], errors: [] };
+  const bad = { everything: [], h1: [], links: [], repeat: [], words: [], groups: [], rowShape: [], rowSize: [], rowFit: [], counts: [], youValues: [], find: [], held: [], primary: [], back: [], sideways: [], current: [], errors: [] };
   let rowsSeen = 0, rowsAt390 = 0, findsTried = 0;
   /* The pages read: each section's page, and each Everything page that
      is not one of them (You's is both). */
@@ -924,6 +925,9 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
           if (!(r.h >= least - 0.5 && Math.abs(r.w - r.listW) < 1 && r.x >= 0 && r.x + r.w <= got.width + 0.5 && (!wide || size.viewport.width < 1100 || (r.listW >= 240 && r.listW <= 360)))) bad.rowSize.push(`${where} ${r.label}: ${Math.round(r.w)}x${Math.round(r.h)} in a list ${Math.round(r.listW)} wide`);
           if (r.cut) bad.rowFit.push(`${where} ${r.label}${r.value ? " / " + r.value : ""}: cut short`);
           if (size.name === "390x844") { rowsAt390++; if (r.wraps) bad.rowFit.push(`${where} ${r.label}: wraps`); }
+          /* On You no row has a value: no count, no line, no name beside
+             it, shown or waiting hidden (the owner, December 20, 2026). */
+          if (p.id === "you" && (r.values || r.value || d.count)) bad.youValues.push(`${where} ${r.label}: ${r.values} value slots, "${r.value}"${d.count ? `, the data counts ${d.count}` : ""}`);
           /* A count is a figure, the one the data worked out. */
           if (d.count && r.value !== d.count) bad.counts.push(`${where} ${r.label}: "${r.value}", the data says ${d.count}`);
           if (d.count && !/^\d{1,3}(,\d{3})*$/.test(d.count)) bad.counts.push(`${where} ${r.label}: "${d.count}" is not a figure`);
@@ -988,6 +992,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   chk(rowsSeen >= 3 * 120 && bad.rowShape.length === 0, "J. every row of an Everything page is a link holding one icon, its name, and its count or value where it has one; its detail is a tooltip, the data's own", `${rowsSeen} read; ${bad.rowShape.slice(0, 3).join(" | ")}`);
   chk(bad.rowSize.length === 0, "J. every row is as wide as its list and at least 44 px tall (48 px on a touch screen), one of three columns from 1100 px; every choice and every link of a section's menu is a 44 px target, and a choice is named by its row's label and its own words", bad.rowSize.slice(0, 3).join(" | "));
   chk(bad.counts.length === 0, "J. a count beside a row is a figure, the one the build worked out from the data", bad.counts.slice(0, 3).join(" | "));
+  chk(bad.youValues.length === 0, "J. on You no row has a value: each is its icon or picture, its name and the chevron, at every width, with no count, line, codename, picture name or team beside it (the owner, December 20, 2026)", bad.youValues.slice(0, 4).join(" | "));
   chk(findsTried >= evPages.length * 2 && bad.find.length === 0, "J. the find field shows on every Everything page, named for its section, and narrows the page: a row's name leaves that row, words no row has leave one line that offers the site's search with them, and an empty field brings every row back; on a phone the groups' names stand under it, each a 44 px link to its group, and from 768 px they are not shown", bad.find.slice(0, 2).join(" | "));
   console.log(`  ....  at 1440 by 900: ${JSON.stringify(colReport)}`);
   chk(colReport.length === evPages.length && colReport.every((r) => r.cols === 3), "J. at 1440 px the groups of every Everything page stand in three columns", JSON.stringify(colReport));
@@ -1087,16 +1092,20 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     await pg.reload({ waitUntil: "load" });
     await pg.waitForTimeout(200);
     const none = await readPage(pg);
-    const lineOf = (r) => (r.rows.find((x) => x.label === "Stats") || {}).value;
+    const lineOf = (r) => { const x = r.rows.find((x) => x.label === "Stats") || {}; return { value: x.value, values: x.values, text: x.text }; };
     await seed([], { sessions: 12, bestTestWpm: 64 });
     await pg.reload({ waitUntil: "load" });
-    await pg.waitForFunction(() => { const e = document.querySelector("main [data-you-summary]"); return e && !e.hidden; }, null, { timeout: 8000 }).catch(() => {});
+    await pg.waitForLoadState("networkidle").catch(() => {});
+    await pg.waitForTimeout(300);
     const you = await readPage(pg);
     const statsRow = you.rows.find((r) => r.label === "Stats") || {};
-    chk(lineOf(none) === "" && /best 64(\.00)? wpm/.test(lineOf(you) || ""),
-      "J. on You, the Stats row shows its value (streak, level, best speed) once there are runs, and nothing before", JSON.stringify({ before: lineOf(none), after: lineOf(you) }));
-    chk(statsRow.menu && statsRow.h >= 47.5 && Math.abs(statsRow.w - statsRow.listW) < 1 && you.sideways <= 0 && statsRow.icons === 1 && statsRow.text.startsWith("Stats ") && !statsRow.cut,
-      "J. and the value is inside the row, read with its name, whole, and the row is as wide as its list", JSON.stringify(statsRow));
+    /* The line beside Stats went with every value on You (the owner,
+       December 20, 2026); the streak and the level are at the head of
+       the page (check-stats-numbers, B and J). */
+    chk(JSON.stringify(lineOf(none)) === JSON.stringify({ value: "", values: 0, text: "Stats" }) && JSON.stringify(lineOf(you)) === JSON.stringify({ value: "", values: 0, text: "Stats" }),
+      "J. on You, the Stats row shows no value, before any run and with runs", JSON.stringify({ before: lineOf(none), after: lineOf(you) }));
+    chk(statsRow.menu && statsRow.h >= 47.5 && Math.abs(statsRow.w - statsRow.listW) < 1 && you.sideways <= 0 && statsRow.icons === 1 && !statsRow.cut,
+      "J. and the row is its icon and its name, whole, as wide as its list", JSON.stringify(statsRow));
     const y = await readPage(pg);
     const inGroup = (id) => y.rows.filter((r) => r.group === id).map((r) => [r.label, r.href]);
     chk(JSON.stringify(inGroup("settings")[0]) === JSON.stringify(["All settings", "/settings/"]) && inGroup("settings").length === 1 + (ON ? 10 : 9) && (ON ? JSON.stringify(inGroup("account")) === JSON.stringify([["Account", "/you/account/"]]) : !y.rows.some((r) => r.group === "account" || r.href === "/you/account/")),

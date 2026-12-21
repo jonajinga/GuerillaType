@@ -317,8 +317,8 @@ console.log("\n## G. Census: who reads the raw storage key");
        another tab. It only compares a storage event's key with the
        name, and reads the profile through getActive(). */
     "src/assets/js/bg-sound-ui.js",
-    /* Since 31 October: the line beside Stats and the unread count,
-       which moved here from main.js with the old menu's profile card. */
+    /* Since 31 October: the stored profile, read for the Sound switch
+       (and, until December 20, 2026, the line beside Stats on You). */
     "src/assets/js/nav.js",
     /* Since release 309: rememberBookName() writes tt:book-first only
        when saved data exists; it asks whether the key is there and never
@@ -380,11 +380,10 @@ console.log("\n## G. Census: who reads the raw storage key");
   chk(lists.includes("var l=p&&p.settings&&p.settings.language;"), "and null-checks the profile it settles on");
   const nav = readFileSync(join(ROOT, "src/assets/js/nav.js"), "utf8");
   chk(nav.includes("ps.find((x) => x && x.id === id) || ps.find((x) => x && typeof x === \"object\") || null"),
-    "nav.js's reader for the line beside Stats skips a null element itself");
-  /* Since the inbox and its unread count went (8 November), nothing reads the profile
-     outside the summary: it reads `lt`, and only a real profile has
-     runs. */
-  chk(nav.includes("const lt = (p && p.lifetime) || {};") && nav.includes("if ((lt.sessions || 0) > 0) {"), "and null-checks the profile it settles on");
+    "nav.js's reader of the stored profile skips a null element itself");
+  /* Since the line beside Stats went (December 20, 2026), the Sound
+     switch is what reads it, and it reads only `preferences`. */
+  chk(nav.includes("const on = soundIsOn((p && p.preferences) || {});") && !nav.includes("p.lifetime"), "and the Sound switch null-checks the profile it settles on");
   const settings = readFileSync(join(ROOT, "src/assets/js/pages/settings-boot.js"), "utf8");
   chk(!/localStorage\.getItem\(\s*KEY_PROFILES/.test(settings) && !settings.includes('getItem("tt:profiles")'),
     "settings-boot.js never reads the raw key; it wipes through clearAllAppData() and reads profiles through getProfiles()");

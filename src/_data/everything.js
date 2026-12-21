@@ -57,8 +57,6 @@ import lessons from "./lessons.js";
 import drills from "./drills.js";
 import challenges from "./challenges.js";
 import rankedTests from "./rankedTests.js";
-import achievementCatalog from "./achievementCatalog.js";
-import ranks from "./ranks.js";
 
 const ACCOUNTS = site.accounts.enabled;
 const section = (id) => navigation.sections.find((s) => s.id === id);
@@ -392,8 +390,10 @@ if (ACCOUNTS) {
 /* ── You ──────────────────────────────────────────────────────────── */
 {
   const s = section("you");
-  const counts = { "/stats/#achievements": fig(achievementCatalog.count), "/ranks/": fig(ranks.length) };
-  const fromMenu = s.page.groups.map((g) => ({ ...group(g.id, g.label, g.items.filter((i) => i.href !== "/settings/").map((i) => nav("you", i.href, counts[i.href] ? { count: counts[i.href] } : {}))), signedIn: g.signedIn }));
+  /* No counts on You (the owner, December 20, 2026: "dont have any of
+     the counts or subtext next to the links on the you page"): each row
+     is its icon, its name and the chevron (partials/menu/rows.njk). */
+  const fromMenu = s.page.groups.map((g) => ({ ...group(g.id, g.label, g.items.filter((i) => i.href !== "/settings/").map((i) => nav("you", i.href))), signedIn: g.signedIn }));
   pages.push({
     id: "you", section: s.label, title: s.everything, href: s.page.href, back: null,
     find: "Find in You",

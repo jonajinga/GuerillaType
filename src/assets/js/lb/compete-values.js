@@ -24,11 +24,10 @@
      yet today" (GET /rival), and the day this browser typed goes to the
      service as the Rival page sends it (social/rival-day.js); with the
      switch on and no rival, "Sparring rival" (23 November 2026); with
-     the switch off, nothing;
-   - signed in, the row to the teams (/teams/, release 65): "Gold, 1st
-     this week", or "Choose a team" (GET /teams, social/teams.js).
-   The last three became real menu rows in release 76 (M.3), in place
-   of the groups Compete's page used to draw for them.
+     the switch off, nothing.
+   The last two became real menu rows in release 76 (M.3), in place of
+   the groups Compete's page used to draw for them. The Teams row's
+   value went with every value on You (the owner, December 20, 2026).
 
    Signed out, every other value stays empty and nothing is asked of the
    account service: the promise that an anonymous visit never calls it
@@ -42,7 +41,6 @@ import { rowText } from "./hour.js";
 import { todayIso } from "../util/format.js";
 import { setCount } from "../util/count.js";
 import { SPAR_NAME, practicedToday } from "../social/rival.js";
-import { teamRowText } from "../social/teams.js";
 
 const slots = [...document.querySelectorAll("[data-compete-value]")];
 const KEEP_KEY = "tt:compete-values";
@@ -79,7 +77,6 @@ function wants(slot) {
   if (u.pathname === "/practice/" && isDaily(u.searchParams.get("ranked"))) return { kind: "reset" };
   if (u.pathname === "/weekly-hour/") return { kind: "hour" };
   if (u.pathname === "/you/rival/") return { kind: "rival" };
-  if (u.pathname === "/teams/") return { kind: "team" };
   return null;
 }
 
@@ -107,14 +104,6 @@ async function paintDuel(list, who) {
   if (handle() !== who) return;
   const { duelState } = await import("../today/everyone.js");
   for (const slot of list) set(slot, duelState(d));
-}
-
-/* The Teams row: your team and where it stands this week. */
-async function paintTeam(list, who) {
-  let box = null;
-  try { box = await (await import("../net/teams-api.js")).getTeams(); } catch { box = null; }
-  if (handle() !== who) return;
-  for (const slot of list) set(slot, teamRowText(box));
 }
 
 /* The weekly hour's row (release 63): "Opens in 2 d 4 h", or "Open
@@ -190,11 +179,9 @@ async function paint() {
   }
   if (!who) { for (const slot of slots) if (!hours.includes(slot)) set(slot, ""); return; }
   const rivals = rows.filter((r) => r.w.kind === "rival").map((r) => r.slot);
-  const teams = rows.filter((r) => r.w.kind === "team").map((r) => r.slot);
   const duels = rows.filter((r) => r.w.kind === "duel").map((r) => r.slot);
   if (duels.length) paintDuel(duels, who);
   if (rivals.length) paintRival(rivals, who);
-  if (teams.length) paintTeam(teams, who);
   const need = new Set();
   for (const { w } of rows) {
     if (w.kind === "place") need.add(w.board);

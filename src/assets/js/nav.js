@@ -24,8 +24,6 @@
      page.
    - Next lesson, worked out once when the page is idle, from this
      browser's progress, storing nothing (decision 43).
-   - The line beside Stats (streak, level, best speed; decisions 12 and
-     44).
    - The Sound switch, wherever one is: the Sound window of your
      picture's menu, and the run's own line (plans/quiet.md, N5).
    - The bottom bar and every rule for stepping aside (section 7). Its
@@ -41,11 +39,8 @@
 import { reducedMotion } from "./util/motion.js";
 import { sectionOf, pageKey } from "./nav-current.js";
 import { getActive } from "./profiles.js";
-import { mainTrack } from "./engine/skill-summary.js";
-import { currentStreak } from "./engine/public-summary.js";
 import { Analytics } from "./analytics.js";
 import { soundIsOn, setSoundOn } from "./util/sound-switch.js";
-import { speedUnit, speedText } from "./util/speed-unit.js";
 
 const doc = document;
 const body = doc.body;
@@ -458,10 +453,12 @@ async function sayTodayCount() {
 whenIdle(() => { workOutNextLesson(); sayMissionCount(); sayTodayCount(); });
 
 /* ---------------------------------------------------------------- *
- * The line beside Stats                                              *
+ * The stored profile                                                 *
  * ---------------------------------------------------------------- */
 /* Read straight from storage, so a visit that has saved nothing reads
-   nothing and creates nothing. */
+   nothing and creates nothing. The Sound switch below reads it. (The
+   line beside Stats on You that it once fed went with every value on
+   You's rows, the owner, December 20, 2026.) */
 function storedProfile() {
   try {
     const ps = JSON.parse(localStorage.getItem("tt:profiles") || "null");
@@ -471,35 +468,6 @@ function storedProfile() {
     return ps.find((x) => x && x.id === id) || ps.find((x) => x && typeof x === "object") || null;
   } catch { return null; }
 }
-
-/* "12-day streak, level 4, best 64 wpm": shown once the profile has
-   runs, each part only when it has something to say. */
-function paintYouSummary() {
-  const p = storedProfile();
-  const lt = (p && p.lifetime) || {};
-  const parts = [];
-  if ((lt.sessions || 0) > 0) {
-    /* As of today, not as of the last run: the stored count is only
-       rewritten when a run is saved (engine/public-summary.js). */
-    const streak = currentStreak(p);
-    if (streak > 0) parts.push(`${streak}-day streak`);
-    /* The level of the track used most lately (engine/skill.js): a
-       measure of speed on one layout, not of time typed. */
-    const tid = mainTrack(p);
-    const cur = tid && p.skill.tracks[tid].cur;
-    if (cur && cur.l >= 1) parts.push(`level ${cur.l.toLocaleString()}`);
-    /* The fastest counted test (engine/test-rules.js); schema 7 removed
-       the old lifetime best, which any run could set. */
-    const best = Number(lt.bestTestWpm) || 0;
-    if (Math.round(best) > 0) parts.push(`best ${speedText(best, speedUnit(p))}`);
-  }
-  const text = parts.join(", ");
-  doc.querySelectorAll("[data-you-summary]").forEach((el) => { el.textContent = text; el.hidden = !text; });
-}
-
-function paintProfileLines() { paintYouSummary(); }
-paintProfileLines();
-window.addEventListener("gt:profiles-saved", paintProfileLines);
 
 /* ---------------------------------------------------------------- *
  * The light and dark switch                                          *

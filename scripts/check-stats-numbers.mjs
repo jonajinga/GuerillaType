@@ -6,7 +6,7 @@
         rate and press time on the heatmap, in Slowest keys, in the
         character report and in the keystroke count, rounded, and the
         adaptive model keeps a key's rate when it reaches its cap (B1).
-     B. The Streak tile and the line beside Stats on Everything in You
+     B. The Streak tile on Stats and at the head of You
         (/menu/you/) show the streak as of today, so one that ended shows
         0 (B2).
      C. The calendar is one tab stop; the arrow keys move between days,
@@ -163,15 +163,28 @@ async function blockD3(on) {
   if (!on && blocked) { await p.unroute("**/assets/vendor/d3-*/**"); blocked = false; }
 }
 
-/* The line beside Stats ("9-day streak, level 4, best 64 wpm"): since
-   release 200 your picture's menu is a list of names alone, and the line
-   is on Everything in You (/menu/you/, partials/menu/rows.njk, painted
-   by nav.js from this browser's profile), read in a second tab. */
+/* The streak and the level on You. The line beside Stats ("9-day
+   streak, level 4, best 64 wpm") went with every value on You's rows
+   (the owner, December 20, 2026); the head of You's page still shows the
+   streak, in its Streak tile, and the level of the track used most
+   lately (pages/you-head.js), read in a second tab, with the Stats row
+   checked to carry no value. */
 async function menuLine() {
   const q = await ctx.newPage();
   await q.goto(B + "/menu/you/", { waitUntil: "load" });
-  await q.waitForFunction(() => document.querySelector("[data-you-summary]"), null, { timeout: 15000 });
-  const t = await q.evaluate(() => [...document.querySelectorAll("[data-you-summary]")].map((e) => e.textContent).join(" | "));
+  /* The head may be put back as last drawn before its script paints
+     it (pages/you-head.js, release 388), so wait for the page to settle. */
+  await q.waitForFunction(() => { const h = document.querySelector("[data-you-head]"); return h && h.dataset.who; }, null, { timeout: 15000 }).catch(() => {});
+  await q.waitForLoadState("networkidle").catch(() => {});
+  await q.waitForTimeout(300);
+  const t = await q.evaluate(() => {
+    const head = document.querySelector("[data-you-head]");
+    const streak = (document.querySelector("[data-you-streak]") || {}).textContent || "";
+    const unit = (document.querySelector("[data-you-streak-unit]") || {}).textContent || "";
+    const level = ((head && head.textContent) || "").match(/Level (\d[\d,]*)/);
+    const row = document.querySelector('main a.glist__row[href="/stats/"]');
+    return { streak: `${streak} ${unit}`.trim(), level: level ? Number(level[1].replace(/,/g, "")) : 0, rowValues: row ? row.querySelectorAll(".glist__value").length : -1, rowText: row ? row.textContent.replace(/\s+/g, " ").trim() : "" };
+  });
   await q.close();
   return t;
 }
@@ -256,7 +269,7 @@ chk(/^y 300 samples/.test(k.perkey) && /340 ms on average/.test(k.perkey), "and 
 await blockD3(false);
 
 /* ── B. the streak is as of today ─────────────────────────────────── */
-console.log("\n## B. A streak that has ended shows 0, on the tile and in the menu");
+console.log("\n## B. A streak that has ended shows 0, on the tile and at the head of You");
 {
   const SEED_STREAK = `const d = new Date(); d.setDate(d.getDate() - arg);
     const iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -269,13 +282,13 @@ console.log("\n## B. A streak that has ended shows 0, on the tile and in the men
   await seed(SEED_STREAK, 6);
   let s = await read();
   chk(s.tile === "0 days", "a nine-day streak whose last day was six days ago shows 0 days", s.tile);
-  chk(!/streak/.test(s.menu) && /best 64\.00 wpm/.test(s.menu), "and the line beside Stats in the menu leaves the streak out", s.menu);
+  chk(s.menu.streak === "0 days" && s.menu.rowValues === 0 && s.menu.rowText === "Stats", "and so does the Streak tile at the head of You, whose Stats row shows no value beside it", JSON.stringify(s.menu));
   await seed(SEED_STREAK, 1);
   s = await read();
-  chk(s.tile === "9 days" && /9-day streak/.test(s.menu), "a streak last kept yesterday still counts, on both", JSON.stringify(s));
+  chk(s.tile === "9 days" && s.menu.streak === "9 days", "a streak last kept yesterday still counts, on both", JSON.stringify(s));
   await seed(SEED_STREAK, 0);
   s = await read();
-  chk(s.tile === "9 days" && /9-day streak/.test(s.menu), "and one kept today", JSON.stringify(s));
+  chk(s.tile === "9 days" && s.menu.streak === "9 days", "and one kept today", JSON.stringify(s));
 }
 
 /* ── C. the calendar from the keyboard ────────────────────────────── */
@@ -705,7 +718,7 @@ console.log("\n## J. Level and XP: the stored reading, and mastery worked out fr
   chk(v.items.some((x) => x === `Level 5 on Dvorak: 22.40 wpm, 2,600 XP. ${measured(dvorak.cur.at)}`), "the other track is listed with its level", v.items.join(" | "));
   chk(changes.length > 0 && v.head === "In the last month:" && changes.every((c) => v.items.includes(c)), "the change in the last month, hand by hand and row by row", `${v.head} ${changes[0]}`);
   v.menu = await menuLine();
-  chk(/level \d+/.test(v.menu) && v.menu.includes(`level ${t.cur.l}`), "the menu shows the level of the track used most lately", v.menu);
+  chk(v.menu.level === t.cur.l, "the head of You shows the level of the track used most lately", JSON.stringify(v.menu));
   const guideText = (await (await fetch(B + GUIDE_ALL)).text()).replace(/<[^>]+>/g, " ").replace(/&#39;|&rsquo;/g, "'").replace(/\s+/g, " ");
   chk(/^About levels and XP$/.test(v.how) && /Every word list/.test(guideText) && /Spaces between words count/.test(guideText) && /start lower again when you reach it/.test(guideText) && /Time away changes nothing/.test(guideText), "the page says little and links to the guide, which says how it works: every list counts, spaces count, and why the counts start lower after a new level");
   chk(v.contents === "progress", "the section is inside Progress (plans/quiet.md, T7)", v.contents);
@@ -715,7 +728,7 @@ console.log("\n## J. Level and XP: the stored reading, and mastery worked out fr
   await p.waitForFunction(() => document.getElementById("level").dataset.state === "ready", null, { timeout: 15000 });
   const none = await p.evaluate(() => ({ level: document.querySelector('#level [data-xp="level"]').textContent, line: document.querySelector('#level [data-xp="line"]').textContent, tip: document.querySelector("#level .stats-level").getAttribute("data-tip") || "" }));
   none.menu = await menuLine();
-  chk(none.level === "None yet" && none.line === "" && /after a few runs of 30 seconds or more/.test(none.tip) && !/level/.test(none.menu), "with no level yet, the section says what it needs, and the menu shows none", JSON.stringify(none));
+  chk(none.level === "None yet" && none.line === "" && /after a few runs of 30 seconds or more/.test(none.tip) && none.menu.level === 0, "with no level yet, the section says what it needs, and the head of You shows none", JSON.stringify(none));
 }
 
 console.log("\n## K. Games: each game and mode, from gameStats");

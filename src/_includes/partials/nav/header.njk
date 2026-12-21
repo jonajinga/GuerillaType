@@ -54,10 +54,7 @@
 {%- macro panelRow(i, url, kind) -%}
                   <li class="section-panel__row{% if kind %} section-panel__row--{{ kind }}{% endif %}"{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}{% if i.only == "group" %} data-group-only{% endif %}>
                     <a class="section-panel__link" href="{{ i.href }}"{% if i.id == "next-lesson" %} data-next-lesson{% endif %}{% if url == i.href %} aria-current="page"{% endif %}>{{ i.label }}{% if kind == "last" %}{% inlineSvg "chevron-right" %}{% endif %}</a>
-                    {%- if i.note == "you" %}<span class="section-panel__note" data-you-summary hidden></span>{% endif %}
-                    {%- if i.note == "inbox" %}<span class="section-panel__note" data-notice-count hidden></span>{% endif %}
                     {%- if i.note == "assembly" %}<span class="section-panel__note">{{ site.assemblyShort }}</span>{% endif %}
-                    {%- if i.note == "account" %}<span class="section-panel__note" data-account-line hidden>Signed in as <strong data-account-handle></strong></span>{% endif %}
                   </li>
 {%- endmacro -%}
 {%- macro sectionPanel(s, url) -%}

@@ -40,9 +40,10 @@ eleventyComputed:
     every lesson is passed (data-next-lesson, data-nav-item). On You,
     pages/you-head.js writes who you are at the top and
     pages/you-picture-row.js draws your picture in the Your picture
-    row. On Compete and, with accounts, You, lb/compete-values.js
-    writes the values beside the links (data-compete-value: a best
-    place, the weekly hour's countdown, the rival's day, your team).
+    row; no row on You has a value beside it (the owner, December 20,
+    2026). On Compete lb/compete-values.js writes the values beside the
+    links (data-compete-value: a best place, the weekly hour's
+    countdown, the rival's day).
     pages/section-page.css holds this page's own layout. A group whose
     links are all the account's (People) shows only to someone signed
     in, where one Sign in row stands for them (partials/you/header.njk;
@@ -84,8 +85,8 @@ eleventyComputed:
   {%- set ev = everything.of("you") %}
 {{ evm.find(ev, false) }}
   {#- You's rows keep the grouped list (.glist), one link to a row with a
-      chevron, as Settings looks, and the values the browser writes
-      beside them (partials/menu/rows.njk). -#}
+      chevron, as Settings looks, and no value beside them
+      (partials/menu/rows.njk). -#}
   <div class="glist ap-rows" data-everything-groups>
     {%- for g in ev.groups %}
     <section class="glist__group" id="{{ g.id }}" aria-labelledby="section-group-{{ g.id }}" data-everything-group{% if g.signedIn %} data-signed-in-only{% endif %}>
@@ -103,6 +104,6 @@ eleventyComputed:
 {%- if section.id == "you" %}
 <script type="module" src="/assets/js/pages/everything.js?v={{ cssVersion }}"></script>
 {%- endif %}
-{%- if section.id == "compete" or (section.id == "you" and site.accounts.enabled) %}
+{%- if section.id == "compete" %}
 <script type="module" src="/assets/js/lb/compete-values.js?v={{ cssVersion }}"></script>
 {%- endif %}

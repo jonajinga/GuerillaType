@@ -382,9 +382,14 @@ if (BASE) {
   await page.waitForTimeout(200);
   chk(await pref() === "m:whole:grin:teal", "the bandana and the cut change it", await pref());
   chk(await page.locator(".picture-tile__pic").first().evaluate((el) => el.innerHTML.includes("#1F8585")), "the faces are shown in the chosen bandana");
+  /* The picture's whole name is on its own page; the row on You shows
+     no value beside it (the owner, December 20, 2026: no row on You has
+     a value). */
+  chk((await page.locator("#picture-name").textContent()).trim() === "Grin, teal, whole mark", "the picture page names the whole picture", await page.locator("#picture-name").textContent());
   await page.goto(BASE + "/menu/you/", { waitUntil: "networkidle" });
-  chk((await page.locator("[data-you-picture-value]").first().textContent()).trim() === "Grin, teal, whole mark", "the Your picture row on You names the picture", await page.locator("[data-you-picture-value]").first().textContent());
-  chk(await page.locator('[data-you-picture][data-pic="mark"] svg').first().count() === 1, "and draws it");
+  const youRow = await page.evaluate(() => { const a = document.getElementById("you-picture-row"); return a ? { text: a.textContent.replace(/\s+/g, " ").trim(), values: a.querySelectorAll(".glist__value, [data-you-picture-value]").length } : null; });
+  chk(!!youRow && youRow.text === "Your picture" && youRow.values === 0, "the Your picture row on You is its picture and its name, with no value beside it", JSON.stringify(youRow));
+  chk(await page.locator('[data-you-picture][data-pic="mark"] svg').first().count() === 1, "and draws the picture");
   await page.goto(BASE + "/you/picture/", { waitUntil: "networkidle" });
   chk(await tab("who").getAttribute("aria-selected") === "true", "Character's tab was the last pressed, so it opens again", await tab("who").getAttribute("aria-selected"));
   await page.locator("#picture-who-chimpanzee").check();

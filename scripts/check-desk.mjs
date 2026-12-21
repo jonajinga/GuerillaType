@@ -1037,9 +1037,12 @@ try {
       const row = await r.evaluate(() => {
         const a = document.querySelector('.section-page [data-desk-row] a[href="/desk/"]');
         const prev = a && a.closest("li").previousElementSibling;
-        return a ? { text: a.textContent.replace(/\s+/g, " ").trim(), after: prev && prev.querySelector('a[href="/you/messages/"]') ? "messages" : "" } : null;
+        return a ? { text: a.textContent.replace(/\s+/g, " ").trim(), values: a.querySelectorAll(".glist__value, [data-desk-count]").length, after: prev && prev.querySelector('a[href="/you/messages/"]') ? "messages" : "" } : null;
       });
-      if (want) chk(!!row && /^Desk 3 new$/.test(row.text) && row.after === "messages", "the owner sees a Desk row after Messages on You, with its count", JSON.stringify(row));
+      /* No row on You has a value (the owner, December 20, 2026): the
+         count of new threads is beside Messages in your picture's menu's
+         Desk section, checked next. */
+      if (want) chk(!!row && row.text === "Desk" && row.values === 0 && row.after === "messages", "the owner sees a Desk row after Messages on You, its name alone, with no count beside it", JSON.stringify(row));
       else chk(!row, "an account that is not the owner sees none", JSON.stringify(row));
       /* Your picture's menu (release 205): a Desk section of its own after
          the groups, its title over Today and Messages, and no second

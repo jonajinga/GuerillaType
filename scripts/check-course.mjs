@@ -133,7 +133,7 @@ console.log("\nD. one pass rule, stated as it is applied");
   const prose = course.STAGES.find((s) => /prose/i.test(s.label));
   chk(!/95/.test(prose.desc || ""), "no stage promises a different rule", prose.desc);
   const navJs = readFileSync(resolve(ROOT, "src/assets/js/nav.js"), "utf8");
-  chk(!/unlock/i.test(navJs.slice(navJs.indexOf("Next lesson"), navJs.indexOf("The line beside Stats"))), "the menu's Next lesson says nothing about unlocking");
+  chk(!/unlock/i.test(navJs.slice(navJs.indexOf("Next lesson"), navJs.indexOf("The stored profile"))), "the menu's Next lesson says nothing about unlocking");
 }
 
 console.log("\nE. the menu's Next lesson starts at the first lesson of the course");

@@ -111,18 +111,12 @@ export function paintDeskRow(n) {
       } else {
         text.textContent = "Desk";
       }
-      /* The count: the section page's value, or a note after the panel's link. */
-      for (const x of row.querySelectorAll("[data-notice-count], [data-you-summary], [data-account-line], [data-compete-value]")) x.remove();
-      const value = document.createElement("span");
-      value.className = a.classList.contains("glist__row") ? "glist__value" : "section-panel__note";
-      value.setAttribute("data-desk-count", "");
-      if (a.classList.contains("glist__row")) a.insertBefore(value, a.querySelector(".glist__chevron"));
-      else row.append(value);
+      /* No count on You (the owner, December 20, 2026: no row on You
+         has a value); the count of new threads is in your picture's
+         menu, beside the Desk section's Messages. */
+      for (const x of row.querySelectorAll(".glist__value")) x.remove();
       if (location.pathname === "/desk/") a.setAttribute("aria-current", "page");
       li.after(row);
     }
-    const value = row.querySelector("[data-desk-count]");
-    value.textContent = label;
-    value.hidden = !label;
   }
 }

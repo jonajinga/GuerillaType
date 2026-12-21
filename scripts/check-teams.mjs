@@ -55,7 +55,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BANDANAS } from "../lib/og/picture.js";
 import {
-  MIN_TYPISTS, TEAMS, TEAM_IDS, changeText, lastWeekText, leadersOf, pickForMe, rankTeams, scoreOf, scoreText, seasonDateText, standingText, teamRowText,
+  MIN_TYPISTS, TEAMS, TEAM_IDS, changeText, lastWeekText, leadersOf, pickForMe, rankTeams, scoreOf, scoreText, seasonDateText, standingText,
 } from "../src/assets/js/social/teams.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 import { duelRecording, recordsAfterRefusal } from "./lib/duel-recording.mjs";
@@ -161,11 +161,13 @@ console.log("\n## C. The site's source");
   chk(squash(page).includes(PAGE_NOTE) && squash(page).includes(HELP_RULE) && MIN_TYPISTS === 3, "the page says in one line what a score is, and its i box has the rule with its own number");
   chk(!/handle|member list|data-members/i.test(page.replace(/\{#[\s\S]*?#\}/g, "").replace(/\{#-[\s\S]*?-#\}/g, "")), "the page has no place for a member list or a handle");
   const values = read("src/assets/js/lb/compete-values.js");
-  chk(/if \(u\.pathname === "\/teams\/"\) return \{ kind: "team" \};/.test(values) && /if \(!who\) \{ for \(const slot of slots\)/.test(values) && /teamRowText\(box\)/.test(values),
-    "the row's value is written signed in only (lb/compete-values.js)");
+  /* You's Teams row has no value since the owner's request of December
+     20, 2026 (no row on You has one); your team and its place are on
+     the Teams page (below). */
+  chk(!/"\/teams\/"|kind: "team"|teamRowText|teams-api/.test(values) && !/teamRowText/.test(read("src/assets/js/social/teams.js")) && /\{%- if section\.id == "compete" %\}\s*<script type="module" src="\/assets\/js\/lb\/compete-values\.js/.test(read("src/menu.njk")),
+    "no value is written for the Teams row: lb/compete-values.js asks nothing about teams, and You's page does not load it");
   chk(!existsSync(join(ROOT, "src/assets/js/social/team-row.js")) && !/team-row\.js/.test(read("src/menu.njk")), "and the menu pages draw no group of their own for it");
-  chk(teamRowText(null) === "" && teamRowText({ mine: { team: null } }) === "Choose a team" && teamRowText({ mine: { team: "gold" }, teams: [{ id: "gold", place: 1 }] }) === "Gold, 1st this week" && teamRowText({ mine: { team: "red" }, teams: [{ id: "red", place: null }] }) === "Red, too few typed yet",
-    "the row's value: Gold, 1st this week; Red, too few typed yet; Choose a team");
+  chk(standingText([{ id: "red", place: null }], "red") === "Too few typed yet" && standingText([{ id: "gold", place: 1 }], "gold") === "1st this week", "a team's place this week: 1st this week, or Too few typed yet");
   const guide = squash(competePart("teams").replace(/\[Teams\]\(\/teams\/\)/g, "Teams"));
   const missingG = GUIDE.filter((s) => !guide.includes(s));
   chk(!missingG.length, "the guide says how teams work", missingG.join(" | "));
@@ -269,12 +271,11 @@ if (B && built && API) {
   }
   const vis = (p, sel) => p.isVisible(sel).catch(() => false);
   const txt = async (p, sel) => ((await p.textContent(sel).catch(() => "")) || "").replace(/\s+/g, " ").trim();
-  /* The value in the Teams row (release 76, M.3; on You's page since 22 November 2026), as shown. */
-  const teamValue = (p) => p.evaluate(() => { const v = document.querySelector('main a.glist__row[href="/teams/"] [data-compete-value]'); return v && !v.hidden ? v.textContent.trim() : ""; }).catch(() => "");
-  const waitTeamValue = async (p) => {
-    await p.waitForFunction(() => { const v = document.querySelector('main a.glist__row[href="/teams/"] [data-compete-value]'); return v && !v.hidden && v.textContent.trim(); }, null, { timeout: 5000 }).catch(() => {});
-    return teamValue(p);
-  };
+  /* The Teams row on You's page (release 76, M.3; on You's page since 22
+     November 2026): since the owner's request of December 20, 2026 it is
+     its icon, its name and the chevron, with no value slot at all. "" is
+     a row with no value; anything else is what it holds. */
+  const teamValue = (p) => p.evaluate(() => { const a = document.querySelector('main a.glist__row[href="/teams/"]'); if (!a) return "no row"; const v = a.querySelectorAll(".glist__value, [data-compete-value]"); return v.length ? `${v.length} value slots: ${[...v].map((e) => e.textContent.trim()).join(" | ")}` : a.textContent.replace(/\s+/g, " ").trim() === "Teams" ? "" : a.textContent.trim(); }).catch(() => "error");
   /* A row's label without its hidden "Your team" line, which shows only
      on your own team's row. */
   const week = (p) => p.$$eval("#teams-table li", (ls) => ls.map((l) => [...l.querySelectorAll(".glist__label, [data-score]")].map((s) => {
@@ -326,15 +327,22 @@ if (B && built && API) {
     chk((await txt(p, "#teams-change-value")) === "From January 1, 2027", "a change used this season: from the next season's first day");
     await p.click("#teams-change");
     chk(!(await vis(p, "#teams-choose")) && (await txt(p, "#teams-status")) === "You have changed team this season. You can change again from January 1, 2027.", "and Change team says so plainly");
+    /* Your team and its place this week, on the Teams page: Gold, 1st. */
+    const first = await p.$eval("#teams-table li", (l) => [l.dataset.team, !l.querySelector("[data-yours]").hidden]).catch(() => null);
+    chk((await txt(p, "#teams-mine-name")) === "Gold team" && JSON.stringify(first) === '["gold",true]', "the Teams page names your team, Gold, first in This week and marked as yours", JSON.stringify([await txt(p, "#teams-mine-name"), first]));
     await p.goto(`${B}/menu/you/`, { waitUntil: "load" });
-    const row = await waitTeamValue(p);
-    chk(row === "Gold, 1st this week" && (await p.$eval('main a.glist__row[href="/teams/"]', (a) => [a.closest(".glist__group").querySelector(".glist__title").textContent.trim(), a.querySelector(".glist__label").textContent.trim()].join(" / "))) === "Together / Teams",
-      "You: the Teams row under Together, with your team and its place this week", row);
+    await p.waitForLoadState("networkidle").catch(() => {});
+    await p.waitForTimeout(500);
+    const row = await teamValue(p);
+    chk(row === "" && (await p.$eval('main a.glist__row[href="/teams/"]', (a) => [a.closest(".glist__group").querySelector(".glist__title").textContent.trim(), a.querySelector(".glist__label").textContent.trim()].join(" / "))) === "Together / Teams",
+      "You: the Teams row under Together, its name alone, with no value beside it", row);
     await ctx.close();
   }
   {
-    const { ctx, p } = await open(() => ({ body: VIEW({}) }), { signedIn: true, url: "/menu/you/" });
-    chk((await waitTeamValue(p)) === "Choose a team", "on no team, You's Teams row says Choose a team");
+    const { ctx, p, asked } = await open(() => ({ body: VIEW({}) }), { signedIn: true, url: "/menu/you/" });
+    await p.waitForLoadState("networkidle").catch(() => {});
+    await p.waitForTimeout(500);
+    chk((await teamValue(p)) === "" && !asked.some((x) => /\/teams/.test(x)), "on no team, You's Teams row is its name alone, and You's page asks nothing about teams", JSON.stringify([await teamValue(p), asked]));
     await ctx.close();
   }
   {
@@ -344,7 +352,7 @@ if (B && built && API) {
     chk(!(await vis(p, "#teams-choose")) && !(await vis(p, "#teams-week")) && !(await vis(p, "#teams-actions")), "and nothing else shows");
     await p.goto(`${B}/menu/you/`, { waitUntil: "load" });
     await p.waitForTimeout(800);
-    chk((await teamValue(p)) === "", "and Learn's Teams row shows no value");
+    chk((await teamValue(p)) === "", "and You's Teams row shows no value");
     await ctx.close();
   }
   chk(!errors.length, "no page errors", errors.join(" | "));

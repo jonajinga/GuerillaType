@@ -77,11 +77,11 @@
                2026: the design board, "navigation the Apple way");
      under     the one small link under the large places, such as More
                modes under Practice's (the board's "Every mode");
-     note      plain text beside the link, never in it: "you" (streak,
-               level and best speed), "account" (who is signed in),
-               "inbox" (how many notices are new), which the browser
-               writes; "assembly", the short form of the Assembly's line
-               (site.assemblyShort), written by the build;
+     note      "inbox": your picture's menu writes how many notices
+               are new beside the link; "assembly": the short form of
+               the Assembly's line (site.assemblyShort), written by the
+               build, a tooltip on You. No row on You shows a value
+               (the owner, December 20, 2026);
      phoneMenu false: the phone menu leaves the row out of You's rows,
                as its More rows hold the same link (the Assembly);
      signedIn  a row of the account's (Inbox, Friends, Account): on its
@@ -748,7 +748,7 @@ const sections = [
         label: "Your progress",
         line: "Stats, personal bests, achievements, and ranks",
         items: [
-          { label: "Stats", href: "/stats/", note: "you", panel: "Progress", at: 1, icon: "chart-column", keywords: "your stats heatmap trend streak speed accuracy" },
+          { label: "Stats", href: "/stats/", panel: "Progress", at: 1, icon: "chart-column", keywords: "your stats heatmap trend streak speed accuracy" },
           { label: "Personal bests", href: "/stats/#mode-bests", panel: "Progress", at: 2, icon: "trophy", keywords: "best scores records personal best" },
           /* The Pay book and the Service book (release 349; plans/service-
              mark-and-books.md): every coin earned and spent, and every
@@ -873,7 +873,7 @@ const sections = [
         label: "Account",
         line: "Your account, and settings",
         items: [
-          { label: "Account", href: "/you/account/", note: "account", signedIn: true, panel: "account", icon: "circle-user", keywords: "account sign in sign out sync passkey passkeys codename handle delete account" },
+          { label: "Account", href: "/you/account/", signedIn: true, panel: "account", icon: "circle-user", keywords: "account sign in sign out sync passkey passkeys codename handle delete account" },
           { label: "Settings", href: "/settings/", keywords: "settings profile theme layout preferences export" },
         ],
       }] : []),
