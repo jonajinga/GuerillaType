@@ -3,3 +3,8 @@
 .badge--accent{color:var(--fg-0);border-color:var(--fg-0)}
 .badge--good{color:var(--good);border-color:var(--good)}
 .badge--bad{color:var(--bad);border-color:var(--bad)}
+
+/* Verified (rating plan, P3; lb/verified.js): the badge and the word, in the theme's good color mixed with its ink so it reads in both themes. It leads a rated run's posting line on the results card, and stands once beside a rated board's name and over the Rating page's best runs, so it lives with the badges every page loads. */
+.ranked-result__verified{display:inline-flex;align-items:center;gap:.25em;font-weight:var(--fw-semibold);color:color-mix(in oklab, var(--good) 55%, var(--fg-0));text-decoration:none}
+a.ranked-result__verified:hover span{text-decoration:underline}
+.ranked-result__verified svg{width:1em;height:1em;flex:none}
