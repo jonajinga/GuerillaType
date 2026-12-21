@@ -362,9 +362,6 @@ const sections = [
           { label: "Ranked runs", href: "/ranked/", big: 2, keywords: "ranked run runs play ranked 15 seconds 60 seconds 50 words daily text of the year submit leaderboard same words for everyone" },
           /* The rating (release 37; plans/boards.md, Q7). */
           { label: "Rating", href: "/rating/", keywords: "rating season seasons place points difficulty best runs quotes passages" },
-          /* The Flags board (plans/race-and-replay-polish.md, S3): flags
-             worn, never countries. */
-          { label: "Flags", href: "/leaderboards/flags/", keywords: "flags flag board flown worn rating average people" },
           /* Most improved (release 54, 54.3 A). */
           { label: "Most improved", href: "/most-improved/", keywords: "most improved gain gains improvement progress weekly week beginner own speed average" },
           /* Weekly leagues (release 55). */

@@ -132,7 +132,7 @@ export default {
         slug: "rating", title: "Rating", accounts: true,
         summary: "How a run earns points from its speed, the text's difficulty and its length, and how your best 250 runs make your rating and place each season.",
         asks: ["what is my rating", "how is rating calculated", "points for a run", "text difficulty", "season rating", "my place", "show my rating", "best 250 runs", "flags board", "average rating of a flag"],
-        covers: ["page:/rating/", "page:/leaderboards/flags/"],
+        covers: ["page:/rating/"],
         also: ["ranked-runs", "weekly-leagues", "season-honors", "your-public-page"],
         open: [{ label: "Open Rating", href: "/rating/" }],
       },
