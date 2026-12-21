@@ -72,6 +72,7 @@ function rows() {
   if (quick === "esc") test.push({ keys: ["Esc"], desc: "Restart the test. To see your results, press End test while you type." });
   else test.push({ keys: ["Esc"], desc: "End the test and see your results" });
   test.push({ keys: ["Enter"], desc: "The next test, on the results card" });
+  test.push({ keys: ["Shift", "Enter"], desc: "Back to the previous text, on the results card" });
   test.push({ keys: isMac ? ["⌥", "Delete"] : ["Ctrl", "Backspace"], desc: "Go back a whole word" });
   /* A long text: a book, a poem, a parable, an idiom or one of your
      texts (the owner's request of 7 November 2026). */

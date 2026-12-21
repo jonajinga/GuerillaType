@@ -401,10 +401,13 @@ console.log("\nF. Previous quote and Next quote");
   await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
   const card = await p.evaluate(() => {
     const first = document.querySelector("#tt-results .results__actions .btn--primary");
-    const prev = document.getElementById("tt-prev-quote-card");
-    return { first: first && first.textContent.trim(), tag: first && first.tagName, prev: !!prev };
+    /* Release 599: Previous text on the card replaces Previous quote
+       in Details, so going back is offered once. */
+    const prev = document.getElementById("tt-prev-text");
+    const twice = document.getElementById("tt-prev-quote-card");
+    return { first: first && first.textContent.trim(), tag: first && first.tagName, prev: !!prev, twice: !!twice };
   });
-  chk(/Next quote/.test(card.first) && card.tag === "BUTTON" && card.prev, "F. the card: Next quote first, and Previous quote in Details", JSON.stringify(card));
+  chk(/Next quote/.test(card.first) && card.tag === "BUTTON" && card.prev && !card.twice, "F. the card: Next quote first, and Previous text on the card, offered once", JSON.stringify(card));
   await p.evaluate(() => { window.__oldEngine = window.__tt; });
   await p.click("#tt-results .results__actions .btn--primary");
   await p.waitForFunction(() => window.__tt !== window.__oldEngine && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 10000 });

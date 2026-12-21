@@ -46,6 +46,7 @@ Each answer below is the board's question number and the letter chosen.
 - **S6, A.** The modifiers picker shows six groups that open in place, names only, with the description on press or focus, and the chosen modifiers as chips that can be removed.
 - **S7, A.** Test rules is five levels, as one choice, and Customize opens the rules in Settings, Typing test.
 - **S8, A.** The results card shows three buttons (Next test, Repeat, Practice my mistakes) and More (Share, Details, Edit).
+  - **A named exception (owner, December 20, 2026; plans/race-and-replay-polish.md, S4).** Previous text is a fourth button, quiet and after Next, shown only when this tab has a text to go back to. A first run, and every run with nothing to go back to, keeps the three.
 - **S9, A.** Seven settings are renamed, and Search still finds each by its old name:
 
   | Old name | New name |

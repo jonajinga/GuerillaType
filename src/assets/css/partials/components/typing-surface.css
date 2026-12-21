@@ -127,6 +127,9 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
    the box's top lines showed (the owner's report of December 11, 2026).
    Not for a text shown whole, the tape or zen, which have no fade. */
 .tt-text__view{display:block}
+/* Scrolled ahead before the first key (engine/renderer.js, peekBy): the
+   cursor stays with the start of the text, out of view, until it returns. */
+.tt-text[data-peek] > .tt-caret{visibility:hidden}
 /* The layer clips the lines above and below (overflow, so the lines
    beyond the box add nothing to the page's height); the cursor, outside
    it, has the box's own room above. Zen's box grows to a ceiling, and

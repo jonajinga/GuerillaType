@@ -14,7 +14,7 @@ A run you end early shows the same card. One with fewer than 20 keystrokes, or u
 
 **Share** makes a link, a picture and, for some runs, a video; see [Sharing a run](/guide/sharing-a-run/). **Repeat** types the same words again. **Practice my mistakes** is a short run of the words you hit a wrong key in; after a run with none, **Practice slow words** takes its place. [Practice my mistakes](/guide/practice-my-mistakes/) tells the rest.
 
-**More** holds **Edit this card**, which opens the card's settings, and other actions such as **Previous quote** and **Practice weak keys**.
+**More** holds **Edit this card**, which opens the card's settings, and other actions such as **Practice weak keys**. When this tab has a text to go back to, **Previous text** sits after **Next** and types it again; **Shift + Enter** does the same.
 
 ### More about this run
 

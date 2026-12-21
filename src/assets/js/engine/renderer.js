@@ -869,6 +869,8 @@ export class Renderer {
     this._curWord = null;
     this._curChar = null;
     this.scrollPx = 0;
+    this._peek = 0;
+    this.container.removeAttribute("data-peek");
     this._tapeShift = 0;
     this._tapeTarget = 0;
     if (this._tapeAnimHandle) {
@@ -1654,7 +1656,41 @@ export class Renderer {
      is a mask on the still layer around them (this.view), so nothing
      else moves. */
   _slide(px) {
-    this.inner.style.transform = px > 0 ? `translateY(-${px}px)` : "";
+    const total = px + (this._peek || 0);
+    this.inner.style.transform = total > 0 ? `translateY(-${total}px)` : "";
+  }
+
+  /* Scroll ahead (release S4): before the first key, a text taller than
+     its box can be moved with the wheel, a swipe or the arrow keys, to
+     read on. peekRoom() is how far it can still go; peekBy(px) moves it
+     and returns whether it moved; resetPeek() puts it back at once (the
+     engine calls it as the first key arrives). The offset adds to the
+     window's own (scrollPx), so a typed run is never touched. */
+  peekRoom() {
+    const cont = this.container;
+    if (!cont || cont.classList.contains("tt-text--tape") || !this.view || !this.inner) return 0;
+    const box = this.view.clientHeight;
+    if (!box) return 0;
+    let clipped = false;
+    try { const oy = getComputedStyle(this.view).overflowY; clipped = oy === "clip" || oy === "hidden"; } catch {}
+    if (!clipped) return 0;
+    return Math.max(0, Math.floor(this.inner.offsetHeight - box - (this.scrollPx || 0) - (this._peek || 0)));
+  }
+  peekBy(px) {
+    const room = this.peekRoom();
+    const now = this._peek || 0;
+    const next = Math.max(0, Math.min(now + room, now + px));
+    if (next === now) return false;
+    this._peek = next;
+    this.container.setAttribute("data-peek", "");
+    this._slide(this.scrollPx || 0);
+    return true;
+  }
+  resetPeek() {
+    if (!this._peek) return;
+    this._peek = 0;
+    this.container.removeAttribute("data-peek");
+    this._slide(this.scrollPx || 0);
   }
 
   /* The word the cursor is in. A word's trailing space lives inside it
