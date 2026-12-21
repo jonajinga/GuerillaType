@@ -262,7 +262,10 @@ function awayBuild(built, unq, you) {
      not words drawn on You's page, so it is read from there, in the build
      the gate was started for (GT_ACCOUNTS). */
   const gear = NAV.sections.flatMap((x) => x.groups).find((g) => g.id === "gear");
-  chk(!!gear && /^(Shop, your items, and Trades|The Shop and your items)$/.test(gear.line) && !gear.items.some((i) => i.href === "/you/room/"), "the Gear group's line is true with no room, and the group has no room link", gear && gear.line);
+  chk(!!gear && /^(Shop, keyboards, your items, and Trades|The Shop, keyboards, and your items)$/.test(gear.line) && !gear.items.some((i) => i.href === "/you/room/"), "the Gear group's line is true with no room, and the group has no room link", gear && gear.line);
+  /* Keyboards takes the room's row (December 21, 2026), and opens the Shop at its Keyboards part. */
+  const kb = gear ? gear.items.filter((i) => i.label === "Keyboards") : [];
+  chk(kb.length === 1 && kb[0].href === "/you/shop/#keyboards" && kb[0].icon === "keyboard", "Gear has one Keyboards row, with the keyboard icon, that opens the Shop at its Keyboards part", JSON.stringify(kb));
   const linking = walk(SITE).filter((f) => !f.endsWith("/you/room/index.html") && /href=["']?\/you\/room\//.test(readFileSync(f, "utf8"))).map((f) => f.replace(SITE, ""));
   chk(!linking.length, "no built page links to /you/room/", linking.slice(0, 5).join(", "));
   const u = join(SITE, "u/index.html");
@@ -292,6 +295,7 @@ if (existsSync(join(SITE, "index.html"))) {
   const unq = (s) => s.replace(/="([^"\s>]*)"/g, "=$1");
   const you = unq(readFileSync(join(SITE, "menu/you/index.html"), "utf8"));
   if (QON) chk(/aria-labelledby=section-group-gear>[\s\S]*?href=\/you\/shop\/[\s\S]*?href=\/you\/items\/[\s\S]*?href=\/you\/room\/[\s\S]*?Your room/.test(you), "You's Gear group lists Your room after the Shop and Your items");
+  if (QON) { const g = NAV.sections.flatMap((x) => x.groups).find((x) => x.id === "gear"); chk(!!g && !g.items.some((i) => i.label === "Keyboards"), "while the room is shown, Gear has no Keyboards row of its own"); }
   if (!QON) awayBuild(built, unq, you);
   if (built && QON) {
     const page = readFileSync(join(SITE, "you/room/index.html"), "utf8");
