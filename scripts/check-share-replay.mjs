@@ -1470,12 +1470,22 @@ console.log("\nM. one count: the card, the replay, the chart and the character l
     chk(r98.s.verdict === "differ", "M. 98 against 99.54 differs", `${r98.s.verdict}: ${r98.verdict}`);
   }
 
+  /* The whole numbers a link made before release 257 could hold for this
+     very run: today's count rounded, and the count of before release 241,
+     every correct keystroke. The replay reads a link at either as an old
+     one, rightly, since such a link holds nothing else to tell it by. */
+  const oldWhole = (v) => Math.round(Math.round(v * 10) / 10);
+  const oldWpms = [oldWhole(truth.wpm), oldWhole((truth.correctKeys / 5) / (BELL / 60000))];
+  /* "A whole wpm away" is one this run never had, by any count: this run
+     reads 86.00 today and 87 by the oldest count, so it is 85. */
+  const farWpm = [1, -1, 2].map((d) => wpm2 + d).find((v) => !oldWpms.includes(v));
+
   /* Not within a point: a card that reads 100% over a replay that reads
      99%, or a speed a hundredth off, is not the same run. */
   for (const [name, w, a] of [
     ["two points of accuracy", String(wpm2), String(acc - 2)],
     ["a hundredth of speed", String(Math.round((wpm2 + 0.01) * 100) / 100), String(acc)],
-    ["a whole wpm", String(wpm2 + 1), String(acc)],
+    ["a whole wpm", String(farWpm), String(acc)],
   ]) {
     const r = await replayOf(link(w, a));
     chk(r.s.verdict === "differ" && /Replay differs/.test(r.verdict),
@@ -1484,10 +1494,12 @@ console.log("\nM. one count: the card, the replay, the chart and the character l
 
   /* A link made before the speed carried decimals holds a whole number,
      and is read in those terms; it says so, and does not claim a match. */
-  if (wpm2 !== Math.round(wpm2)) {
-    const r = await replayOf(link(String(Math.round(wpm2)), String(Math.round(truth.accuracy))));
+  const oldLinks = [...new Set(oldWpms)].filter((v) => v !== wpm2);
+  chk(oldLinks.length > 0, "M. this run has an old whole number to read", `${oldWpms.join(", ")} beside ${wpm2}`);
+  for (const v of oldLinks) {
+    const r = await replayOf(link(String(v), String(Math.round(truth.accuracy))));
     chk(r.s.verdict === "old" && /counted the old way/.test(r.verdict) && !/✓|Matches/.test(r.verdict),
-      "M. a whole-number link of the old kind says its numbers were counted the old way", `${r.s.verdict}: ${r.verdict}`);
+      `M. a whole-number link of the old kind (${v}) says its numbers were counted the old way`, `${r.s.verdict}: ${r.verdict}`);
   }
 }
 
