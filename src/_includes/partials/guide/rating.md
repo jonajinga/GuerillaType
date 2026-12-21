@@ -2,9 +2,10 @@
 
 [Rating](/rating/), under Compete, shows your rating for the season and your place among everyone with one. Your rating adds up your best runs, each weighed by how hard its text is.
 
-Runs of five kinds count:
+Runs of six kinds count:
 
 - **Quotes and passages:** the short, medium, and long quotes, a quote's own board, and the text of the year.
+- **Dialogue:** the short, medium, and long dialogue boards, each a passage of spoken lines from a novel or a short story.
 - **Tests:** 15 seconds, 60 seconds, and 50 words, in every language, the Daily, the Weekly challenge, and the weekly hour.
 - **Punctuation and numbers:** its 60-second test, in every language.
 - **Code:** each code list's 60-second test.

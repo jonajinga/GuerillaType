@@ -22,7 +22,8 @@ import { RANKED_LANG_NAMES } from "../engine/ranked-words/langs.js";
 import { boardName, hubName, hubBoardFor, boardLanguage } from "./boards.js";
 
 /* In the owner's order (December 1, 2026, "Boards, Redesigned"):
-   Timed, Words, Service (release 311), Daily, Weekly, Year, Quotes, Code,
+   Timed, Words, Service (release 311), Daily, Weekly, Year, Quotes,
+   Dialogue (rating plan, P6), Code,
    Games. Endless, Skill and
    Time typed follow, so that every board stays three choices away. */
 export const KINDS = Object.freeze([
@@ -34,6 +35,7 @@ export const KINDS = Object.freeze([
   { id: "weekly", name: "Weekly", tests: ["weekly"], first: "weekly" },
   { id: "year", name: "Year", tests: ["year"], first: "year" },
   { id: "quotes", name: "Quotes", tests: ["quote-short", "quote-medium", "quote-long"], first: "quote-short" },
+  { id: "dialogue", name: "Dialogue", tests: ["dialogue-short", "dialogue-medium", "dialogue-long"], first: "dialogue-short" },
   { id: "code", name: "Code", tests: CODE_LISTS.map((c) => `code-${c}`), first: `code-${CODE_LISTS[0]}` },
   { id: "games", name: "Games", link: true },
   { id: "endless", name: "Endless", link: true },

@@ -18,6 +18,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release RATING-P6: Rated dialogue (2026-12-21)
+
+- Plans/rating-and-competition.md, P6. scripts/build-ranked-dialogue.mjs writes the frozen pool engine/ranked-dialogue.js: 1,200 passages, 400 short (under 250 characters), 400 medium (under 500) and 400 long (up to 900), drawn by the Dialogue page's fair pick with a fixed seed, every character typeable. Boards dialogue-short, dialogue-medium and dialogue-long, the seed picking the passage; kind Dialogue. The Worker, the ranked run, the live page and the replay load the pool where they load the quotes; Ranked runs offers Dialogue under Another run; the leaderboards' picker and hub list the boards.
+- The read: every passage was read once before freezing, by the plan's rule (cruelty aimed at a people, slurs, sexual content, gore), leaning out when unsure. 60 were left out by id, each with its reason, in notes/rated-dialogue-left-out.md, and replaced by the next fair pick, whose replacements were read in turn. One left out is from a book whose own title holds a slur, which a board would show beside the text; the owner may wish to look at that title in the library. The books are never edited; every passage stays on the Dialogue page.
+- check-rating, section D: 400 of each band, typeable, unique, found in their works with their titles and authors, none left out, and the frozen file pinned by its first and last ids and its checksum. check-verify, check-leaderboards-hub and check-word-filter follow the new boards; public-clean treats the pool as literature, like the quotes.
+- Words: the guide's Rating, Ranked runs and Dialogue parts. No migration.
+
 ## Release 593: Races and duels count toward your rating (2026-12-22)
 
 - Plans/rating-and-competition.md, P5, with the owner's answers of December 21, 2026. A replayed head-to-head run on a text a board rates is a rated run of kind Races and duels (engine/rating.js RATED_KINDS "races", raceKindOf), with the points of any run and no bonus for a win (Decision 7). The rows of one text count once by the best run, whether raced or typed on its board; a fresh text (50 words) is its own text each time. A guest is never rated.

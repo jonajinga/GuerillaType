@@ -32,7 +32,7 @@ import { shownAccuracy } from "../util/number-look.js";
 export const TEST_GROUPS = [
   ["Time", ["time-15", "time-30", "time-60", "time-120", "time-300", "time-600"]],
   ["Words", ["words-10", "words-25", "words-50", "words-100", "words-200", "words-500"]],
-  ["Texts", ["quote-short", "quote-medium", "quote-long", "daily", "weekly", "year"]],
+  ["Texts", ["quote-short", "quote-medium", "quote-long", "dialogue-short", "dialogue-medium", "dialogue-long", "daily", "weekly", "year"]],
   ["Other", ["time-60-pn", ...CODE_LISTS.map((c) => `code-${c}`)]],
 ];
 /* Every run, in that order. */
@@ -50,6 +50,7 @@ export const HUB_GROUPS = [
   ["timed", "Timed", ["time-15", "time-30", "time-60", "time-120", "time-300", "time-600", "time-60-pn"]],
   ["words", "Words", ["words-10", "words-25", "words-50", "words-100", "words-200", "words-500"]],
   ["quotes", "Quotes", ["quote-short", "quote-medium", "quote-long"]],
+  ["dialogue", "Dialogue", ["dialogue-short", "dialogue-medium", "dialogue-long"]],
   ["code", "Code", CODE_LISTS.map((c) => `code-${c}`)],
   /* Release 88: two boards that are not of one test. Time typed counts
      effort in every language; Skill is measured speed in the language chosen
@@ -100,6 +101,9 @@ const NAMES = {
   "quote-short": { short: "Short quote", long: "Short quotes" },
   "quote-medium": { short: "Medium quote", long: "Medium quotes" },
   "quote-long": { short: "Long quote", long: "Long quotes" },
+  "dialogue-short": { short: "Short dialogue", long: "Short dialogue" },
+  "dialogue-medium": { short: "Medium dialogue", long: "Medium dialogue" },
+  "dialogue-long": { short: "Long dialogue", long: "Long dialogue" },
   "daily": { short: "Daily", long: "Daily 50 words" },
   "weekly": { short: "Weekly challenge", long: "Weekly challenge" },
   "year": { short: "Text of the year", long: "Text of the year" },
@@ -429,7 +433,7 @@ export async function watchUrl(proof, origin = "") {
      plain letter types an accented one, as it did on the page and in the
      server's replay (ranked.js boardPlainLetters): a quote board's as a
      quote, the weekly passage and the year's text as a book. */
-  q.set("mode", boardPlainLetters(p.board) ? (spec.list === "passage" || spec.yearly ? "book" : "quote") : spec.mode);
+  q.set("mode", boardPlainLetters(p.board) ? (spec.list === "passage" || spec.yearly ? "book" : spec.list === "dialogue" ? "dialogue" : "quote") : spec.mode);
   q.set("lang", spec.lang ? `${spec.lang}-1k` : "en-1k");
   const day = localDay(p.at);
   if (day) q.set("d", day);

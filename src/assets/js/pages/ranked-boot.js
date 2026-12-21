@@ -71,6 +71,7 @@ const TESTS = [
   { id: "time", name: "Time", lengths: kindById("timed").tests.filter((t) => t !== "time-60-pn"), label: "Length" },
   { id: "words", name: "Words", lengths: kindById("words").tests, label: "Number of words" },
   { id: "quote", name: "Quote", lengths: kindById("quotes").tests, label: "Length" },
+  { id: "dialogue", name: "Dialogue", lengths: kindById("dialogue").tests, label: "Length" },
   { id: "code", name: "Code", lengths: kindById("code").tests, label: "Language" },
 ];
 const PN_LENGTH = "time-60";
@@ -167,6 +168,7 @@ function whatText(id, test, b) {
   if (id === "weekly") return "One passage for the week, the same for everyone.";
   if (id === "year") return "One passage all year. Your best stands until the year ends.";
   if (/^quote-/.test(test)) return "A quote the server picks for each run.";
+  if (/^dialogue-/.test(test)) return "A passage of spoken lines the server picks for each run.";
   if (/^code-/.test(test)) return "Fresh words on every run, from the code word list.";
   const list = b === test ? "the 1,000-word list" : `the ${languageName(language())} 1,000-word list`;
   return test === "time-60-pn" ? `Fresh words on every run, from ${list}, with punctuation and numbers.` : `Fresh words on every run, from ${list}.`;

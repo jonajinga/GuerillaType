@@ -19,20 +19,22 @@ import { markReportsGone, writeReport, writeRunReport } from "./reports.js";
 import { closesAt, isHourBoard } from "../../../../src/assets/js/engine/hour.js";
 import {
   boardSpec, periodFor, periodsFor, periodOf, periodStart, periodEnd, windowOf, isRankedLayout,
-  rankedText, utcDay, useRankedWords, useRankedQuotes, useRankedPassages,
+  rankedText, utcDay, useRankedWords, useRankedQuotes, useRankedPassages, useRankedDialogue,
 } from "../../../../src/assets/js/engine/ranked.js";
 import ALL_WORDS from "../../../../src/assets/js/engine/ranked-words/all.js";
 import CODE_WORDS from "../../../../src/assets/js/engine/ranked-words/code-all.js";
 import RANKED_QUOTES from "../../../../src/assets/js/engine/ranked-quotes.js";
 import RANKED_PASSAGES from "../../../../src/assets/js/engine/ranked-passages.js";
+import RANKED_DIALOGUE from "../../../../src/assets/js/engine/ranked-dialogue.js";
 
 /* Every language's frozen words, for its boards (release 22 and 31),
-   each code board's words, the quote boards' quotes and the weekly
-   challenge's passages. */
+   each code board's words, the quote boards' quotes, the dialogue
+   boards' passages and the weekly challenge's passages. */
 for (const [lang, list] of Object.entries(ALL_WORDS)) useRankedWords(lang, list as string[]);
 for (const [list, words] of Object.entries(CODE_WORDS)) useRankedWords(list, words as unknown as string[]);
 useRankedQuotes(RANKED_QUOTES);
 useRankedPassages(RANKED_PASSAGES as unknown as unknown[]);
+useRankedDialogue(RANKED_DIALOGUE);
 import { verifyRun, VERIFY_LIMITS } from "../../../../src/assets/js/engine/verify.js";
 import { decodeLog, fromBase64Url, toBase64Url } from "../../../../src/assets/js/share/codec.js";
 import { postingOff } from "./posting.js";
