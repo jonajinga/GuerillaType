@@ -2,7 +2,8 @@
 #
 #   Quick    every pull request: install, the small build, npm test (the
 #            node-only gates), the package audit when a lockfile changed,
-#            and the account service's tests when workers/api/ changed. Aimed at five minutes.
+#            and the account service's type check and tests when
+#            workers/api/ changed. Aimed at five minutes.
 #   Changed  after Quick passes: both builds of the whole site and the
 #            gates that read the changed files, plus the core set
 #            (npm run release-check -- --changed). Aimed at 25 minutes.
@@ -64,14 +65,12 @@ jobs:
         run: |
           npm audit --audit-level=high
           npm --prefix workers/api audit --audit-level=high
-      # The type check (npm run typecheck) is not run yet: on December 21,
-      # 2026 it found 11 errors already on main. Add it here once they
-      # are fixed.
       - name: The account service, when it changed
         if: steps.changed.outputs.api == '1'
         working-directory: workers/api
         run: |
           npm ci
+          npm run typecheck
           npm test
 
   changed:
