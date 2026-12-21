@@ -22,7 +22,7 @@
    means the files could not be read. search.js does all of this itself
    where a module worker cannot run. */
 import { readFiles, readTitles, textEntries, titleEntries, makeIndex, answer } from "./search-core.js";
-import { setDataBase } from "./engine/data-url.js";
+import { setDataBase, dataUrl } from "./engine/data-url.js";
 
 let index = null, full = false;
 const started = { titles: false, texts: false };
@@ -43,7 +43,7 @@ self.onmessage = async (e) => {
         /* The full index may have come first: it holds these already. */
         if (!full) index = makeIndex([...titleEntries(d)]);
       } else {
-        const { sources } = await readFiles();
+        const { sources } = await readFiles(dataUrl);
         index = makeIndex([...textEntries(sources)]);
         full = true;
       }

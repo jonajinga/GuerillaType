@@ -173,7 +173,7 @@ if (!B) {
     const wholeIndex = JSON.parse(readFileSync(join(SITE, "data", "books", whole.slug, "index.json"), "utf8"));
     const part1 = wholeIndex.chapters[1].part;
     const want1 = [`/data/books/${whole.slug}/index.json`, ...partFiles(wholeIndex, [part1]).map((k) => `/data/books/${whole.slug}/${k}.json`)];
-    chk(fetched.length === want1.length && want1.every((w, i) => fetched[i].endsWith(w)), "the book's outline and the part that holds the chapter were fetched, and nothing else", fetched.join(", "));
+    chk(fetched.length === want1.length && want1.every((w, i) => new URL(fetched[i]).pathname.endsWith(w)), "the book's outline and the part that holds the chapter were fetched, and nothing else", fetched.join(", "));
     await page.click("#book-next-page");
     await page.selectOption("#book-chapter-select", "3");
     await page.waitForTimeout(200);
