@@ -22,7 +22,7 @@ Read once each on December 21, 2026: the 1,200 by four readers of 300 passages e
 - `the-adventure-of-the-dying-detective.0.23`: a slur-like name for a disease after a people.
 - `tristram-shandy.56.12`: a long curse naming the body's private parts.
 - `diverging-roads.4.113`: an older man pressing money on a young woman for favors.
-- `the-nigger-of-the-narcissus.0.2`: the book's own title, shown with the text, is a slur.
+- `the-nigger-of-the-narcissus.0.2`: the book's own title, shown with the text, is a slur. The owner decided on December 21, 2026 that the library keeps the title as published; the passage stays out of the rated pool.
 - `soldiers-pay.38.66`: groping during a dance.
 - `the-book-of-khalid.5.27`: an ethnic slur for the Irish.
 - `summer.10.57`: refers to a sexual assault.
