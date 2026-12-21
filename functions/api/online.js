@@ -6,8 +6,9 @@
  * secret.
  *
  * The secret: UMAMI_API_KEY, set on the Pages project as an encrypted
- * variable, never in the repository. Without it the answer is
- * { "online": null } and the home page shows no line.
+ * variable, never in the repository, and the site's id in Umami,
+ * UMAMI_WEBSITE_ID (the same id as the build's GT_UMAMI_ID). Without
+ * both the answer is { "online": null } and the home page shows no line.
  */
 import { makeHandler, makeState } from "../../lib/online/count.js";
 
@@ -23,6 +24,7 @@ export async function onRequest(context) {
     cache,
     waitUntil: (p) => context.waitUntil(p),
     key: env && typeof env.UMAMI_API_KEY === "string" ? env.UMAMI_API_KEY.trim() : "",
+    websiteId: env && typeof env.UMAMI_WEBSITE_ID === "string" ? env.UMAMI_WEBSITE_ID.trim() : "",
     state: STATE,
   });
   return handle(request);

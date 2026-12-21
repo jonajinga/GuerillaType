@@ -10,7 +10,11 @@
   <h2 id="privacy-title" tabindex="-1">{{ settingsCopy.title("privacy") | safe }}</h2>
 </header>
   {{ row.group("privacy-counting") }}
+    {#- Count my visits stops Umami's count, and, with accounts, this
+        device's runs in the site totals: it shows when either is in this build. -#}
+    {%- if site.umami.enabled or site.accounts.enabled %}
     {{ row.toggle("pref-countVisits", { checked: true }) }}
+    {%- endif %}
     {%- if site.accounts.enabled %}
     {#- Count passages (release 74): this device's own answer, on unless
         turned off (the owner, 23 November 2026; it was off until turned

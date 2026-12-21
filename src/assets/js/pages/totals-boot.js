@@ -150,6 +150,7 @@ function fromOld(t, period) {
 }
 function ask(q) {
   const key = new URLSearchParams(q).toString();
+  if (!root.dataset.api) return Promise.reject(new Error("no service"));
   if (!asked.has(key)) {
     asked.set(key, fetch(`${root.dataset.api}/totals?${key}`, { credentials: "omit" }).then((r) => {
       if (!r.ok) throw new Error(String(r.status));
@@ -299,6 +300,7 @@ export function profileRows(t, names) {
 }
 async function loadProfiles() {
   let t = null;
+  if (!root.dataset.api) return;
   try {
     const r = await fetch(`${root.dataset.api}/totals/profiles`, { credentials: "omit" });
     if (!r.ok) return;

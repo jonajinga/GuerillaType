@@ -34,6 +34,9 @@ export class MessageError extends Error {
 }
 
 async function call(method, path, body, { anonymous = false } = {}) {
+  /* A copy built with no account service names no address: nothing is
+     sent, and never to a relative one on this site's own host. */
+  if (!apiBase()) throw new MessageError(0, "no_service", "This copy of the site has no message service.");
   let res;
   try {
     res = await fetch(apiBase() + path, {

@@ -26,6 +26,7 @@ function paint(p) {
 
 async function load() {
   const line = root.querySelector("[data-sb-line]");
+  if (!root.dataset.api) { line.textContent = "This copy of the site has no account service, so there is no progress to show."; return; }
   try {
     const r = await fetch(`${root.dataset.api}/totals/book`, { credentials: "omit", referrerPolicy: "no-referrer" });
     /* A service from before release 64 has no such address. */

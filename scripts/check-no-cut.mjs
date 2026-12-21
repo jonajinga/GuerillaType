@@ -218,6 +218,7 @@ console.log(`no-cut: ${checked} page measures, ${skipped} skipped (not in this b
 if (fails.length) {
   console.log(`FAIL ${fails.length}`);
   for (const f of fails) console.log("  " + f);
+  console.log("Text is never cut off: let the words wrap onto another line instead of ending in an ellipsis or being clipped (docs/rules.md, \"Text is never cut off\").");
   process.exit(1);
 }
 console.log("PASS: nothing is cut off");

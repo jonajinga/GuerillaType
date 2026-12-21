@@ -30,4 +30,4 @@ export function randomInvite() {
 }
 
 /* The link: https://guerillatype.com/f/ABCD-EFGH. */
-export const inviteUrl = (code, origin = "https://guerillatype.com") => `${String(origin).replace(/\/$/, "")}/f/${code}`;
+export const inviteUrl = (code, origin = typeof location !== "undefined" ? location.origin : "https://guerillatype.com") => `${String(origin).replace(/\/$/, "")}/f/${code}`;

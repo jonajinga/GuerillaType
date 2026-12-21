@@ -28,4 +28,4 @@ headScript: "partials/practice/early-data.njk"
 <script>(function(){var d=new Date();if(d.getMonth()===2&&d.getDate()===14){var p=document.getElementById("pi-day-line");if(p)p.hidden=false;}})();</script>
 
 <script type="module" src="/assets/js/feedback-modal.js?v={{ cssVersion }}"></script>
-<script type="module" src="/assets/js/online.js?v={{ cssVersion }}"></script>
+{% if site.umami.enabled %}<script type="module" src="/assets/js/online.js?v={{ cssVersion }}"></script>{% endif %}

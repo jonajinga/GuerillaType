@@ -20,12 +20,12 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT_FILE = resolve(__dirname, "..", "src", "_data", "communityStats.json");
-const SITE = "8efaa08b-353c-4d0e-9e94-a8e7d5c7a9d9";
+const SITE = process.env.GT_UMAMI_ID || "";
 const BASE = "https://api.umami.is/v1";
 const KEY = process.env.UMAMI_API_KEY;
 
-if (!KEY) {
-  console.warn("[umami-stats] UMAMI_API_KEY not set -- skipping. The /community-stats/ page will use whatever JSON is already committed.");
+if (!KEY || !SITE) {
+  console.warn("[umami-stats] UMAMI_API_KEY or GT_UMAMI_ID not set -- skipping. The /community-stats/ page will use whatever JSON is already committed.");
   process.exit(0);
 }
 

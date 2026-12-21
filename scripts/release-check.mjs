@@ -73,6 +73,7 @@ import { createServer } from "node:net";
 import { get as httpGet } from "node:http";
 import { availableParallelism } from "node:os";
 import { syncTree, linkModules as linkMirrorModules } from "./lib/tree-mirror.mjs";
+import { TEST_API_ORIGIN_OFF, testApiOriginOn, testBuildEnv } from "./lib/test-identity.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const STATE = join(ROOT, ".cache", "release-check");
@@ -736,13 +737,18 @@ try {
   }
 
   /* 1. builds, side by side */
-  const onEnv = { GT_ACCOUNTS: "1", GT_API_ORIGIN: `http://localhost:${PORT_API}`, OG_SKIP: "1" };
+  /* A plain build reports to no one and claims to be no one, so each
+     build is given the made-up identity the gates expect: an analytics
+     id, an owner handle and an account service origin (scripts/lib/test-identity.mjs).
+     The gates are given the same values, so none repeats them. */
+  const offIdentity = testBuildEnv(TEST_API_ORIGIN_OFF);
+  const onEnv = { GT_ACCOUNTS: "1", ...testBuildEnv(testApiOriginOn(PORT_API)), OG_SKIP: "1" };
   const HTML_CACHE = join(ROOT, ".cache", "html-min");
   let offBuilt = Promise.resolve(), onBuilt = Promise.resolve();
   if (!NO_BUILD) {
     if (needOff) {
       if (!needCards) stamp("link-preview cards: not drawn, since no chosen gate reads them (OG_SKIP=1)");
-      offBuilt = build(ROOT, { OG_CACHE: ".cache/og-cards", HTML_MIN_CACHE: HTML_CACHE, OG_SKIP: needCards ? "" : "1", GT_ACCOUNTS: "", GT_API_ORIGIN: "" }, "site");
+      offBuilt = build(ROOT, { OG_CACHE: ".cache/og-cards", HTML_MIN_CACHE: HTML_CACHE, OG_SKIP: needCards ? "" : "1", GT_ACCOUNTS: "", ...offIdentity }, "site");
     }
     if (needOn) {
       const t = Date.now();
@@ -766,8 +772,8 @@ try {
   const offErr = await offOk;
   if (offErr) throw offErr;
   if (needOff) await serve(join(ROOT, "_site"), PORT_OFF);
-  const offEnv = { BASE_URL: `http://127.0.0.1:${PORT_OFF}`, GT_ACCOUNTS: "", GT_API_ORIGIN: "" };
-  const onRunEnv = { GT_ACCOUNTS: onEnv.GT_ACCOUNTS, GT_API_ORIGIN: onEnv.GT_API_ORIGIN, BASE_URL: `http://localhost:${PORT_ON}` };
+  const offEnv = { BASE_URL: `http://127.0.0.1:${PORT_OFF}`, GT_ACCOUNTS: "", ...offIdentity };
+  const onRunEnv = { GT_ACCOUNTS: onEnv.GT_ACCOUNTS, GT_UMAMI_ID: onEnv.GT_UMAMI_ID, GT_OWNER_HANDLE: onEnv.GT_OWNER_HANDLE, GT_API_ORIGIN: onEnv.GT_API_ORIGIN, BASE_URL: `http://localhost:${PORT_ON}` };
 
   /* network-dependent gates: can Chromium reach the host? */
   for (const g of selected.filter((x) => NETWORK[x])) {

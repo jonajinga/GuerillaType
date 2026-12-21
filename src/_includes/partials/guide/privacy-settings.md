@@ -6,7 +6,9 @@ These settings decide what this site counts{% if site.accounts.enabled %}, and, 
 
 | Setting | What it does | Choices |
 |---|---|---|
-| **[Count my visits](/settings/profile-and-data/#pref-countVisits)** | Covers what this site counts: visits and each run's kind, speed and accuracy, through Umami, with no cookie and nothing you type{% if site.accounts.enabled %}, and the anonymous count of each run for the [site totals](/totals/), with the books read to their end and the lesson stages passed for the line at the top of that page, and the facts your browser sends for them from your synced profiles when you sign in{% endif %}. Turned off, your device does not load Umami at all{% if site.accounts.enabled %} and sends no count of its runs, no book or stage, and none of those facts{% endif %}. | On or off. Starts on. |
+{%- if site.umami.enabled or site.accounts.enabled %}
+| **[Count my visits](/settings/profile-and-data/#pref-countVisits)** | Covers what this site counts: {% if site.umami.enabled %}visits and each run's kind, speed and accuracy, through Umami, with no cookie and nothing you type{% endif %}{% if site.accounts.enabled %}{% if site.umami.enabled %}, and {% endif %}the anonymous count of each run for the [site totals](/totals/), with the books read to their end and the lesson stages passed for the line at the top of that page, and the facts your browser sends for them from your synced profiles when you sign in{% endif %}. Turned off, {% if site.umami.enabled %}your device does not load Umami at all{% endif %}{% if site.accounts.enabled %}{% if site.umami.enabled %} and {% endif %}sends no count of its runs, no book or stage, and none of those facts{% endif %}. | On or off. Starts on. |
+{%- endif %}
 {%- if site.accounts.enabled %}
 | **[Count passages](/settings/profile-and-data/#pref-countPassages)** | Counts a passage of a book on this site once on this device when you highlight it or type it to the end, by the book and the passage's number alone, for the popular passages in a book's details. It sends nothing while Count my visits is off. | On or off. Starts on. |{% endif %}
 {%- if site.coach.askOn %}
