@@ -36,7 +36,7 @@ Change the name, the address and the colors if you wish. The name, the mascot an
 ## What to remove or check again
 
 - **The comparison pages** (`src/compare*.njk`, `src/_data/compare.js`, `src/_data/compareSites/`) state what was seen elsewhere on the day each cell was checked. Remove them, or check every cell again and change its date.
-- **The gift link.** `src/_data/support.js` holds the address of the live site's yearly gift link; nothing about giving is built while it is empty, as it is today. If your copy holds one, empty it or put in your own.
+- **The gift link.** The yearly gift link is built only when the build names its address in `GT_SUPPORT_ADDRESS` (`src/_data/support.js`). Leave it unset, or name your own.
 
 ## One request
 
