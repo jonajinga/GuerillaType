@@ -29,10 +29,12 @@
         dedication covers; and no built page claims a copyright for the
         site or speaks of a license it had before (the "license history"
         group of scripts/lib/public-clean-terms.json).
-     E. Help comes through the contact form, not GitHub (12 November
-        2026), and the site does not speak of open source (the owner's
-        request of 12 November 2026): no page says the code is public or
-        open, or links to the repository.
+     E. Help comes through the contact form (12 November 2026), and
+        the site's pages of help do not speak of open source. Since the
+        owner opened the project on December 20, 2026 (release 581), the
+        repository carries CODE_OF_CONDUCT.md and its issue forms, and
+        the license page alone links to the repository; no other page
+        does.
 
    Usage: node scripts/check-support-copy.mjs   (needs a build in _site)
           npm run support-copy */
@@ -132,6 +134,10 @@ const MONEY = new RegExp(MONEY_TERMS.map(reSrc).join("|"), "i");
 const HISTORY = new RegExp(TERMS.groups.find((g) => g.name === "license history").terms.map(reSrc).join("|"), "i");
 const MONEY_SENTENCE = new RegExp(`[^.!?]*(?:${MONEY_TERMS.map(reSrc).join("|")})[^.!?]*[.!?]?`, "gi");
 const linkOffenders = [], wordOffenders = [];
+/* The one sentence about money the owner wrote for About's "Why I made
+   it" (December 15, 2026), pinned word for word and on that page only.
+   The same word anywhere else, or in another sentence there, fails. */
+const ABOUT_MONEY = "It costs me little to run for now, and I have no plans to monetize it or to lock anything behind a paywall.";
 for (const f of all) {
   const route = f.slice(SITE.length).replace(/index\.html$/, "");
   const html = readFileSync(f, "utf8");
@@ -144,7 +150,10 @@ for (const f of all) {
   }
   if (CORPUS.test(route)) continue;
   const t = text(html);
-  for (const m of t.matchAll(MONEY_SENTENCE)) wordOffenders.push(`${route}: ${m[0].trim().slice(0, 90)}`);
+  for (const m of t.matchAll(MONEY_SENTENCE)) {
+    if (route === "/about/" && m[0].trim() === ABOUT_MONEY) continue;
+    wordOffenders.push(`${route}: ${m[0].trim().slice(0, 90)}`);
+  }
 }
 chk(linkOffenders.length === 0, "no page links to a way to pay", linkOffenders.slice(0, 4).join(" | "));
 chk(wordOffenders.length === 0, "no page uses a word about money", wordOffenders.slice(0, 4).join(" | "));
@@ -165,7 +174,7 @@ say("/why-contribute/", "Nothing is held back, and there are no payments of any 
 console.log("\nD. the license");
 const lic = page("/license/") || "";
 const licText = text(lic);
-chk(licText.includes(asBuilt("GuerillaType's own work is dedicated to the public domain under the CC0 1.0 Universal Public Domain Dedication")), "the license page dedicates the site's own work to the public domain under CC0 1.0");
+chk(licText.includes(asBuilt("Everything GuerillaType made is dedicated to the public domain under the CC0 1.0 Universal Public Domain Dedication")), "the license page dedicates everything the site made to the public domain under CC0 1.0");
 chk(/href="?https:\/\/creativecommons\.org\/publicdomain\/zero\/1\.0\/legalcode"?/.test(lic), "and links the legal code");
 chk(licText.includes(asBuilt("The dedication covers only what is the site's own.")), "and says what it does not cover");
 chk(/\bThird-party assets\b/.test(licText) && /Tatoeba/.test(licText) && /CC BY-SA 4\.0/.test(licText), "the third-party licenses are still listed");
@@ -188,7 +197,7 @@ for (const f of all) {
 }
 chk(claims.length === 0, "no page claims a copyright for the site or speaks of an earlier license", claims.slice(0, 4).join(" | "));
 
-console.log("\nE. help comes through the contact form; the site does not speak of open source");
+console.log("\nE. help comes through the contact form; the pages of help do not speak of open source");
 {
   const OPEN = /open[- ]source|source code|anyone may help|code and (?:its|the site's) own words|own code and words|github\.com\/[^"\s]*guerillatype/i;
   for (const route of [GUIDE_ALL, "/contact/", "/terms/", "/why-contribute/", "/sitemap/", "/"]) {
@@ -199,20 +208,22 @@ console.log("\nE. help comes through the contact form; the site does not speak o
   chk(/href="?\/contact\/["\s>]/.test(page(GUIDE_ALL) || ""), "the guide sends feedback to the contact page");
 }
 {
-  // No page invites GitHub contributions: no link into the repository.
+  /* The license page links to the repository, by the owner's decision of
+     December 20, 2026 (release 581); no other page does. */
   const bad = [];
+  const REPO_LINK = /github\.com\/[^"\s]*guerillatype/i;
   const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) {
     const p = join(d, e.name);
     if (e.isDirectory()) { if (e.name !== "og") walk(p); }
-    else if (e.name.endsWith(".html") && /github\.com\/[^"\s]*guerillatype/i.test(readFileSync(p, "utf8"))) bad.push(p.slice(SITE.length));
+    else if (e.name.endsWith(".html") && p !== join(SITE, "license", "index.html") && REPO_LINK.test(readFileSync(p, "utf8"))) bad.push(p.slice(SITE.length));
   } };
   walk(SITE);
-  chk(bad.length === 0, "no page links to the repository on GitHub", bad.slice(0, 4).join(", "));
+  chk(bad.length === 0, "no page but the license page links to the repository on GitHub", bad.slice(0, 4).join(", "));
+  chk(/href="?https:\/\/github\.com\/[^"\s>/]+\/GuerillaType"?[\s>]/.test(lic), "the license page links to the repository");
 }
-for (const gone of ["CODE_OF_CONDUCT.md", ".github/ISSUE_TEMPLATE", ".github/pull_request_template.md"]) {
-  chk(!existsSync(join(ROOT, gone)), `the repository no longer carries ${gone}`);
+for (const kept of ["CODE_OF_CONDUCT.md", "CONTRIBUTING.md", ".github/ISSUE_TEMPLATE/bug.yml", ".github/PULL_REQUEST_TEMPLATE.md"]) {
+  chk(existsSync(join(ROOT, kept)), `the repository carries ${kept} (release 581)`);
 }
-chk(existsSync(join(ROOT, "CONTRIBUTING.md")), "CONTRIBUTING.md says contributions come through the contact form");
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
