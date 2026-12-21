@@ -484,12 +484,14 @@ function paintStanding(data, s, sh) {
       const sub = document.createElement("span");
       sub.className = "glist__sub";
       sub.textContent = `${n.toLocaleString("en-US")} ${n === 1 ? "run" : "runs"} counted`;
-      dt.append(sub);
+      /* A space before the line, so a screen reader says "Quotes, 25 runs
+         counted" and not "Quotes25". */
+      dt.append(" ", sub);
     }
     const dd = document.createElement("dd");
     dd.className = "glist__value";
     dd.textContent = Math.round(k.points).toLocaleString("en-US");
-    row.append(dt, dd);
+    row.append(dt, " ", dd);
     dl.append(row);
   }
   $("u-kinds-part").hidden = !kinds.length;
