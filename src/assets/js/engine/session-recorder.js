@@ -362,6 +362,8 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
        numbers, left out where the run was too short for them. An older
        run has none, and every reader takes that as not known. */
     if (Array.isArray(kinds.q4) && kinds.q4.length === 4) entry.q4 = kinds.q4.map((n) => Math.min(500, whole(n)));
+    /* What the fixed mistakes cost (S2): ms to notice, ms to fix, wpm lost. */
+    if (Array.isArray(kinds.mc) && kinds.mc.length === 3) entry.mc = [Math.min(36e5, whole(kinds.mc[0])), Math.min(36e5, whole(kinds.mc[1])), Math.min(500, Math.max(0, Math.round((Number(kinds.mc[2]) || 0) * 10) / 10))];
     if (Array.isArray(kinds.ek) && kinds.ek.length === 7) entry.ek = kinds.ek.map(whole);
     if (Array.isArray(kinds.ex) && kinds.ex.length) entry.ex = kinds.ex.slice(0, 8).map((x) => [Math.min(5, whole(x[0])), String(x[1] || "").slice(0, 2), String(x[2] || "").slice(0, 2)]);
   }

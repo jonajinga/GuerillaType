@@ -2049,6 +2049,16 @@ const AFTER_A_RUN = {
           guide: "after-a-run-settings",
           oldNames: [],
         },
+        "pref-replayColors": {
+          label: "Replay speed colors",
+          hint: "How the replay colors your speed: each letter, or each whole word. Letters by default.",
+          guide: "after-a-run-settings",
+          oldNames: [],
+          choices: [
+            { value: "letters", label: "Letters" },
+            { value: "words", label: "Words" },
+          ],
+        },
         "pref-coachCard": {
           label: "Coaching on the results card",
           hint: "A section in More about this run that says what a run's mistakes cost you and which key you missed most, with a button to practice each. It reads only the run you just typed, and sends nothing. On by default.",

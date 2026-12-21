@@ -29,7 +29,7 @@ import { confusionPairs } from "../confusions.js";
 import { dayNumber } from "../typed-instead.js";
 import { measuredReadings, trendOf } from "../../stats/measured-view.js";
 import { reviewDue, courseOrder, stageOf, COURSE_STAGES, stageIds } from "../course.js";
-import { runKinds, runQ4, KINDS } from "../error-kinds.js";
+import { runKinds, runQ4, runCosts, KINDS } from "../error-kinds.js";
 import { readSplits, fatigueOf } from "../endurance-analysis.js";
 import { MODE_NAMES } from "../../stats/mode-names.js";
 import { LAYOUT_LIST } from "../layouts.js";
@@ -175,6 +175,12 @@ export function gather(profile, opts = {}) {
   const halves = { k1: h[0], w1: h[1], k2: h[2], w2: h[3], runs: kindRuns.length };
   const late = h[0] > 0 && h[2] > 0 && h[1] > 0 ? h[3] / h[2] / (h[1] / h[0]) : null;
 
+  /* What the fixed mistakes cost (polish S2): the time spent noticing and
+     the time spent fixing, in all, and the speed lost a run on average,
+     over the newest runs that kept them. */
+  const costed = recent.map(runCosts).filter(Boolean);
+  const noticing = { runs: costed.length, notice: sum(costed.map((c) => c[0])), fix: sum(costed.map((c) => c[1])), cost: costed.length ? mean(costed.map((c) => c[2])) : null };
+
   /* The speed of the first and last quarter of a run, over the newest
      runs that know it. */
   const quartered = scoped.filter((s) => !Array.isArray(s.sp) && seconds(s) >= FADE_SECONDS && runQ4(s)).slice(0, FADE_RUNS);
@@ -272,7 +278,7 @@ export function gather(profile, opts = {}) {
     speed, acc, steady, consRuns, speedNow: speed.now, speedRaw: speed.raw,
     runs, days, minutes, since, last: all[0] || null, firstAge, touchShare, length, modes, plainRuns, textRuns,
     keyRows, keysAcc, keysScoped: maps.scoped, pairRows, pairsUsual: pairs.usual, mixRows, pauseRows, ownShare,
-    counts, mistakeTotal, shares, halves, late, kindRuns: kindRuns.length, fade,
+    counts, mistakeTotal, shares, halves, late, kindRuns: kindRuns.length, noticing, fade,
     trend, runsInWeeks, enduro, long, lessons, lettersOpen,
     otherLayout, layoutInfo, away, order,
   };

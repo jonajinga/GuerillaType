@@ -33,6 +33,8 @@ The sections, in order:
 | **Compared with you** | The run against your own runs of the same test: the gap to your personal best, and your speed and accuracy against your recent average once you have enough runs{% if site.accounts.enabled %}, with lines about other typists{% endif %}. |
 | **This run** | A replay you can play at 0.5x to 4x, tags for the run, and more actions. |
 
+The replay colors each letter by how fast you typed it against the rest of the run; Replay speed colors, in Settings under After a run, switches it to whole words. Under the text, a keyboard warms as keys are pressed, and a list of your mistakes shows what each one cost you; press one to jump the replay to it.
+
 Tags are words such as "warm-up" or "tired" that you put on a run. See [Tags, pins and favorites](/guide/tags-pins-and-favorites/).
 
 ### Choose what the card shows

@@ -4,7 +4,7 @@
    word strip against what the engine would have done with the same
    keys. Node-only: `node scripts/check-metrics.mjs`. */
 
-import { analyseRun, perSecondSeries, charStats, wordHistory, smoothSeries, consistency, wordCredit, makeWordCredit } from "../src/assets/js/engine/metrics.js";
+import { analyseRun, mistakeCosts, perSecondSeries, charStats, wordHistory, smoothSeries, consistency, wordCredit, makeWordCredit } from "../src/assets/js/engine/metrics.js";
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END } from "../src/assets/js/share/codec.js";
 import { plainKey } from "../src/assets/js/engine/plain-keys.js";
 import { buildRows, applyFilter, sortRows, toCsv, histogram, applyPresetChange } from "../src/assets/js/stats/history.js";
@@ -492,6 +492,27 @@ console.log("\n## Whole-word credit (release 561)");
   chk(analyseRun(log("the cat"), "the cat", { ms: 60000 }).cleanStretch === 7, "analyseRun: a clean run's stretch is every key", String(analyseRun(log("the cat"), "the cat", { ms: 60000 }).cleanStretch));
   chk(fixed.cleanStretch === 5, "analyseRun: the stretch starts again after a wrong key, and the backspace adds nothing (thw<e cat: 5)", String(fixed.cleanStretch));
   chk(analyseRun(log("x"), "the cat", { ms: 60000 }).cleanStretch === 0, "analyseRun: a run of one wrong key has no stretch");
+}
+
+console.log("\n## What each mistake cost (S2)");
+{
+  const log = (s) => Array.from(s).map((ch, i) => [ch === "<" ? MARK_BACKSPACE : ch, i ? 200 : 0]);
+  const one = mistakeCosts(log("thw<e cat"), "the cat", { ms: 60000 });
+  const m = one.list[0];
+  chk(one.list.length === 1, "mistakeCosts: one fixed mistake gives one entry", String(one.list.length));
+  /* w typed at 400 ms, Backspace at 600, e at 800: 200 to notice, 200 to fix. */
+  chk(m && m.notice === 200 && m.fix === 200 && m.word === "the" && m.k === 2, "mistakeCosts: notice, fix, word and k are right", JSON.stringify(m));
+  chk(m && m.cost > 0 && one.total > 0 && one.notice === 200 && one.fix === 200, "mistakeCosts: the cost is above 0 and the sums add up", JSON.stringify(one));
+  chk(mistakeCosts(log("thw cat"), "the cat", { ms: 60000 }).list.length === 0, "mistakeCosts: a mistake left in gives none");
+  const two = mistakeCosts(log("thw<e cax<t"), "the cat", { ms: 60000 });
+  const slow = mistakeCosts([["t", 0], ["x", 200], [MARK_BACKSPACE, 1000], ["h", 200], ["e", 200], [" ", 200], ["c", 200], ["a", 200], ["z", 200], [MARK_BACKSPACE, 200], ["t", 200]], "the cat", { ms: 60000 });
+  chk(slow.list.length === 2 && slow.list[0].cost >= slow.list[1].cost && slow.list[0].word === "the" && slow.list[1].word === "cat", "mistakeCosts: two mistakes come out worst first", JSON.stringify(slow.list));
+  chk(two.list.length === 2, "mistakeCosts: two separate mistakes make two entries", String(two.list.length));
+  /* A mistake left in, then a later one fixed: the later one still counts. */
+  const after = mistakeCosts(log("thw cax<t"), "the cat", { ms: 60000 });
+  chk(after.list.length === 1 && after.list[0].word === "cat", "mistakeCosts: a mistake left in does not hide a later one that was fixed", JSON.stringify(after.list));
+  const clean = mistakeCosts(log("the cat"), "the cat", { ms: 60000 });
+  chk(clean.list.length === 0 && clean.total === 0, "mistakeCosts: a clean run gives an empty list and a total of 0");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

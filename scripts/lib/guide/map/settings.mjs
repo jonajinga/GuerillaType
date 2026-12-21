@@ -80,7 +80,7 @@ export default {
         slug: "after-a-run-settings", title: "After a run",
         summary: "Every row of After a run: the results card, auto-advance, decimals, charts, fireworks, coaching, and the daily goal.",
         asks: ["after a run settings", "show decimals", "fireworks on a new best", "results in the console", "coaching on the results card", "summary in words", "speed charts start at zero", "next run starts by itself"],
-        covers: ["setting:pref-saveResults", "setting:pref-resultsJump", "setting:pref-showDecimals", "setting:pref-graphsFromZero", "setting:pref-statsSummary", "setting:pref-teasing", "setting:pref-bestFireworks", "setting:pref-coachCard", "setting:pref-glarses"],
+        covers: ["setting:pref-saveResults", "setting:pref-resultsJump", "setting:pref-showDecimals", "setting:pref-graphsFromZero", "setting:pref-statsSummary", "setting:pref-teasing", "setting:pref-bestFireworks", "setting:pref-coachCard", "setting:pref-replayColors", "setting:pref-glarses"],
         also: ["the-results-card", "daily-goal", "tags-pins-and-favorites", "personal-bests"],
         open: [{ label: "Open Settings, After a run", href: "/settings/after-a-run/" }],
       },
