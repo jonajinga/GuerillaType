@@ -31,6 +31,10 @@ A text counts once, by your best run on it. A test that draws fresh words makes 
 
 Beside your rating is your place among everyone with a rating this season. Until 30 people have one, it reads as a place, such as "12th of 19". From then on it reads as a share, such as "top 8%", rounded up to a whole percent.
 
+### The Flags board
+
+The [Flags](/leaderboards/flags/) board lists the flags people fly beside their codenames, with how many fly each and their average rating this season, highest first. Press a flag for the people flying it, by rating. A flag is an item anyone may fly from the Shop, and it says nothing about where a person lives. Only people who fly a flag with Show my flag beside my codename on, and who have a rating this season, appear.
+
 ### Seasons
 
 A season is a calendar quarter, and every rating starts at nothing on its first day. Early each Monday every rating is worked out again with the new difficulties; between Mondays a rating moves only by new runs. When a season ends, its ratings and places are frozen, and **Last season**, on the Rating page, shows them. Runs posted this season before the rating took this shape count too, by the best that stands on each board.
