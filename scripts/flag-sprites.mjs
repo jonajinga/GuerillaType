@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-/* The country flags as two sprites (December 21, 2026: a file a flag cost
+/* The country flags as sprites (December 21, 2026: a file a flag cost
    250 files under the deploy's limit). Each flag of flag-icons 7.6.0
    (MIT; scripts/lib/flag-drawings/, as scripts/vendor-flags.mjs writes
    them) becomes a <symbol> named for its code, its drawing unchanged:
    the flag's own ids already begin with its code, so none meets another.
    The flags under SMALL bytes go in one sprite, which almost every page
-   that shows a flag needs (about 40 KB compressed); the few large ones
-   (coats of arms) in a second, fetched only when one of them shows. A
+   that shows a flag needs (about 40 KB compressed); the large ones (coats
+   of arms) in a few more of about LARGE_CAP each, in the list's order,
+   each fetched only when one of its flags shows. A
    sprite's name carries a hash of what is in it. The names and the large
    codes are written into lib/og/flags.js, where flagSrc() makes each
    flag's address, sprite.svg#<code>, for a <use>.
@@ -24,6 +25,11 @@ export const DRAWINGS = path.join(ROOT, "scripts/lib/flag-drawings");
 export const SPRITES_OUT = path.join(ROOT, "src/assets/vendor", `flags-${FLAG_VERSION}`);
 const MODULE = path.join(ROOT, "lib/og/flags.js");
 export const SMALL = 4000;
+/* The large flags go in several sprites, in the list's order, each at
+   most about LARGE_CAP bytes, since a sprite is read whole: one sprite
+   of all of them (1.4 MB) held a slow phone for half a second when the
+   Depot's list first showed one. */
+export const LARGE_CAP = 200 * 1024;
 
 /* A flag's file as a symbol: the root's attributes but its namespace
    and size, its drawing as it is. */
@@ -35,11 +41,17 @@ export function symbolOf(cc, svg) {
 }
 
 export function writeSprites() {
-  const groups = { s: [], l: [] };
+  const small = [], large = [[]];
+  let room = LARGE_CAP;
   for (const [cc] of COUNTRIES) {
     const svg = fs.readFileSync(path.join(DRAWINGS, `${cc}.svg`), "utf8");
-    groups[Buffer.byteLength(svg) <= SMALL ? "s" : "l"].push([cc, svg]);
+    const n = Buffer.byteLength(svg);
+    if (n <= SMALL) { small.push([cc, svg]); continue; }
+    if (n > room && large[large.length - 1].length) { large.push([]); room = LARGE_CAP; }
+    large[large.length - 1].push([cc, svg]);
+    room -= n;
   }
+  const groups = { s: small, ...Object.fromEntries(large.map((l, i) => [`l${i}`, l])) };
   const names = {}, sizes = {};
   for (const [k, list] of Object.entries(groups)) {
     const body = list.map(([cc, svg]) => symbolOf(cc, svg)).join("");
@@ -55,16 +67,20 @@ export function writeSprites() {
   for (const f of fs.readdirSync(SPRITES_OUT)) {
     if (f.endsWith(".svg") && !Object.values(names).includes(f.slice(0, -4))) fs.rmSync(path.join(SPRITES_OUT, f));
   }
-  const large = groups.l.map(([cc]) => cc);
+  /* FLAG_SPRITES: the small sprite, then the large ones in order;
+     FLAG_LARGE: " <code><n>" for each large flag, n its large sprite. */
+  const spriteList = [names.s, ...large.map((l, i) => names[`l${i}`])];
+  const largeCodes = large.flatMap((l, i) => l.map(([cc]) => ` ${cc}${i + 1}`)).join("");
   const src = fs.readFileSync(MODULE, "utf8");
   const next = src.replace(/(\/\* sprites:start \*\/)[\s\S]*?(\/\* sprites:end \*\/)/,
-    `$1\nexport const FLAG_SPRITES = ${JSON.stringify(names)};\nexport const FLAG_LARGE = ${JSON.stringify(large.map((c) => ` ${c}`).join(""))};\n$2`);
-  if (next === src && !src.includes(JSON.stringify(names))) throw new Error("lib/og/flags.js has no sprites:start and sprites:end marks");
+    `$1\nexport const FLAG_SPRITES = ${JSON.stringify(spriteList)};\nexport const FLAG_LARGE = ${JSON.stringify(largeCodes)};\n$2`);
+  if (next === src && !src.includes(JSON.stringify(spriteList))) throw new Error("lib/og/flags.js has no sprites:start and sprites:end marks");
   if (next !== src) fs.writeFileSync(MODULE, next);
-  return { names, sizes, small: groups.s.length, large: large.length };
+  return { names, sizes, small: small.length, large: large.flat().length, sprites: spriteList.length };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const r = writeSprites();
-  console.log(`${r.small} flags in ${r.names.s}.svg (${(r.sizes.s / 1024).toFixed(0)} KB), ${r.large} in ${r.names.l}.svg (${(r.sizes.l / 1024).toFixed(0)} KB)`);
+  for (const [k, n] of Object.entries(r.names)) console.log(`${n}.svg ${(r.sizes[k] / 1024).toFixed(0)} KB`);
+  console.log(`${r.small} small flags and ${r.large} large in ${r.sprites} sprites`);
 }
