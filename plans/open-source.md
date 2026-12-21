@@ -30,7 +30,7 @@ The owner answered the questions at the end of this plan on December 21, 2026, t
 5. **Response times.** Seven days for a first answer, fourteen for a small fix, three for a security report.
 6. **Drafted answers.** An answer a session drafted says so.
 7. **Recognition.** A badge on the contributor's account, with its generated handle.
-8. **The judging.** Keep the judging logic public, and move the exact numbers that set off suspicion out of the repository into the account service's private settings (answered later the same day). The service reads each from a `JUDGE_` setting, with today's value as the default when it is unset (`workers/api/src/judge.ts`).
+8. **The judging.** Keep the judging logic public, and move the exact numbers that set off suspicion out of the repository into the account service's private settings (answered later the same day). The service reads each from a `JUDGE_` setting, with today's value as the default when it is unset (`workers/api/src/judge.ts`). The defaults in `judge.ts` are public; a private setting takes effect only when it is set to another value. None is set yet: the values are to be chosen later from the spread of real ranked runs in the database, and never published. The speed ceiling (`JUDGE_FLAG_WPM`) stays unset, a public rule the guide prints.
 9. **Discussions.** Not yet.
 10. **The announcement.** Only after the owner's list and releases OS1 to OS7.
 
