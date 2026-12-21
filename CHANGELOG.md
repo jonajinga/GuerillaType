@@ -18,6 +18,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release OS3: The Scrabble trainer, from public-domain lists (2026-12-21)
+
+- The coordinating session's answer of December 21, 2026 (plans/open-source.md, OS3): rebuild the Scrabble trainer rather than record it. A word stays only if it is in ENABLE (public domain) or among the headwords of Webster's 1913 (public domain): 1,720 from ENABLE and 4 from Webster's (mam, puh, ren, soc), 1,724 in all. 38 words in neither went (qi, za, email, vid and the like), and 31 repeated entries. The list's rights line, THIRD-PARTY-NOTICES.md and notes/wordlist-sources.md say so; check-word-lists no longer pins the list as one that repeats. What's new: src/changelog/release-584y.md, placeholder 584y, order 9002.
+- en-advanced is recorded as the project's own selection, every word of it in ENABLE; duplexer, a build-time package with no license in the lockfile, is recorded as MIT from its LICENCE file.
+
 ## Release OS2: The name, free to use (2026-12-21)
 
 - The owner's answers of December 21, 2026 to questions 1 and 2 of plans/open-source.md: no trademark claim on the name, with a request (not a condition) that a public copy say it is not the site at guerillatype.com; and the promise of no patent. CC0 waives copyright alone (its section 4a), so the dedication of release 581 did not yet say this. The words are on /license/ and in the new LICENSES.md, which also says which folders hold work under which license, since GitHub's one label reads CC0 for all of it, and that the texts' public domain is the United States'.
