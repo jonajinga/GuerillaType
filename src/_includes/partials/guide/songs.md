@@ -23,7 +23,7 @@ The page opens on one song to start with, with **Start typing** and **Read**. A 
 A song has no page of its own. Its title types it on the practice page, and **Read** opens it in the reader. On a phone a row has no **Read** button; on a computer it shows when you point at the row. A song you typed or read to its end is marked on the list. A run of a song is its own kind, Song, in your stats. It counts toward your totals, your streak, and your measured speed, and sets no personal best. See [Reading](/guide/reading/) for the reader.
 
 {% if site.accounts.enabled -%}
-### Typed as a ranked run
+### A verse as a ranked run
 
 A verse of a song can also be typed as a ranked run. Choose Songs under Another run on [Ranked runs](/ranked/). The server picks the verse from a fixed set, so everyone on the board types from the same texts. Each run counts toward your [rating](/guide/rating/), as the kind Songs. Every song stays on the list for you to type as before.
 {%- endif %}
