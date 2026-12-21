@@ -1182,6 +1182,18 @@ console.log("R. Keys by layout and input");
 }
 
 /* ---- H. The browser half ---- */
+/* The histories are written up to NOW, and the engine's findings above are
+   read at NOW, so every page of this gate opens at NOW and its clock runs
+   on from there. On the real date the history grows older each day, and
+   what the Coach finds in it changes (few-days, then welcome-back). */
+const atNow = (ctx, days = 0) => ctx.addInitScript((off) => {
+  const Real = Date, now = () => Real.now() + off;
+  window.Date = new Proxy(Real, {
+    construct: (t, args) => new t(...(args.length ? args : [now()])),
+    apply: () => new Real(now()).toString(),
+    get: (t, k) => (k === "now" ? now : t[k]),
+  });
+}, NOW + days * DAY - Date.now());
 console.log("H. Browser");
 if (!process.env.BASE_URL) console.log("  browser half: skipped, no BASE_URL");
 else {
@@ -1193,8 +1205,9 @@ else {
   const lessonId = JSON.parse(readFileSync(join(ROOT, "_site/data/course-order.json"), "utf8"))[0];
   const SKIPPED_HOSTS = ["cloud.umami.is", "gateway.umami.is", "api-gateway.umami.dev", "fonts.bunny.net"];
 
-  const open = async (size, mobile, init) => {
+  const open = async (size, mobile, init, days = 0) => {
     const ctx = await browser.newContext({ viewport: size, isMobile: mobile, hasTouch: mobile, serviceWorkers: "block" });
+    await atNow(ctx, days);
     const page = await ctx.newPage();
     const errs = [], reqs = [];
     page.on("pageerror", (e) => errs.push(e.message));
@@ -1287,10 +1300,6 @@ else {
     /* (b) the Coach with the improver's history */
     {
       const { ctx, page, errs } = await open(size, mobile);
-      /* The history is written up to NOW, and the engine's findings above
-         are read at NOW, so the page reads the same day: on a later one the
-         days without typing are a finding of their own (few-days). */
-      await page.clock.setFixedTime(new Date(NOW));
       await page.goto(BASE + "/coach/", { waitUntil: "load" });
       await page.evaluate(async (p) => { const m = await import("/assets/js/profiles.js"); m.saveProfiles([p]); m.setActiveId(p.id); }, improver.profile);
       await page.reload({ waitUntil: "load" });
@@ -1364,7 +1373,9 @@ else {
       `;
       const ev = (page, body, arg) => page.evaluate(`(async (arg) => { ${LIB} ${body} })(${JSON.stringify(arg === undefined ? null : arg)})`);
       const fresh = async (size, mobile) => {
-        const o = await open(size, mobile);
+        /* The Monday after the history's last run (NOW is a Friday): a new
+           week, with nothing typed yet that a step would count as done. */
+        const o = await open(size, mobile, null, 3);
         await o.page.goto(BASE + "/coach/", { waitUntil: "load" });
         await o.page.evaluate(async (p) => { const m = await import("/assets/js/profiles.js"); m.saveProfiles([p]); m.setActiveId(p.id); }, improver.profile);
         return o;
@@ -1566,6 +1577,7 @@ else {
   /* release 497: a practice run is saved with its kind */
   {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: "block" });
+    await atNow(ctx);
     const page = await ctx.newPage();
     const typed = async (url) => {
       await page.goto(BASE + url, { waitUntil: "networkidle" });
@@ -1600,6 +1612,7 @@ else {
 
   const open = async (size, mobile) => {
     const ctx = await browser.newContext({ viewport: size, isMobile: mobile, hasTouch: mobile, serviceWorkers: "block" });
+    await atNow(ctx);
     /* The page's text without the information sheet, which names the coach's questions on purpose. */
     await ctx.addInitScript(() => { window.__noSheet = () => { const c = document.body.cloneNode(true); for (const d of c.querySelectorAll("#coach-about")) d.remove(); return c.textContent; }; });
     const page = await ctx.newPage();
