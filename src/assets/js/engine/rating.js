@@ -30,12 +30,15 @@ import { plainKey, baseLetter } from "./plain-keys.js";
 
 /* The kinds a rated run can be, in the order the Rating page lists them
    (the plan's breakdown). Only the kinds with rated boards today are
-   here; dialogue, long facts, songs, and races join as they are rated. */
+   here; dialogue, long facts, and songs join as they are rated. Races
+   and duels (P5) have no boards of their own: a live race or a duel
+   typed on a rated text is rated, kind "races". */
 export const RATED_KINDS = Object.freeze([
   Object.freeze({ id: "quotes", name: "Quotes and passages" }),
   Object.freeze({ id: "tests", name: "Tests" }),
   Object.freeze({ id: "pn", name: "Punctuation and numbers" }),
   Object.freeze({ id: "code", name: "Code" }),
+  Object.freeze({ id: "races", name: "Races and duels" }),
 ]);
 
 /* The tests whose runs are rated, in every language they have (release
@@ -62,6 +65,12 @@ export function kindOf(board) {
   return null;
 }
 export const isRatedBoard = (board) => kindOf(board) !== null;
+
+/* The kind of a live race's or a duel's run: "races" when it was typed
+   on a rated text (the same boards as above, so a quote raced is the
+   quote a board rates), else null. A race on a text no board rates, such
+   as 10 or 25 words, counts for nothing. */
+export const raceKindOf = (board) => (kindOf(board) !== null ? "races" : null);
 
 /* Is each run of this board its own text? A board that draws fresh words
    on every run (a timed test, a word count, code) is; a quote, a passage,
@@ -240,6 +249,19 @@ export const SHORT_CAP = 15;
 export function placeWeight(n) {
   if (!(n >= 1)) return 0;
   return Math.max(MIN_WEIGHT, Math.pow(PLACE_FALLOFF, n - 1));
+}
+
+/* A person's rating spread over the runs it counts: the rating divided
+   by the sum of those runs' place weights, in points a run. A typist
+   with a few good runs is matched by what a run of theirs is worth, not
+   by a rating a long history has built (Race now, P5). null for no
+   rating or no runs. */
+export function perRunAverage(rating, counted) {
+  const r = Number(rating), n = Math.floor(Number(counted));
+  if (!(r > 0) || !(n >= 1)) return null;
+  let sum = 0;
+  for (let i = 1; i <= n; i++) sum += placeWeight(i);
+  return r / sum;
 }
 
 /* The runs that count, best first, within the caps: at most 250, at

@@ -6,6 +6,8 @@ import { ensureOpenDuels } from "../social/open-duels.js";
 import { picturesFor } from "../social/pictures.js";
 import { withRanks } from "../social/ranks.js";
 import { randomInvite } from "../../../../src/assets/js/social/invites.js";
+import { kindOf, perRunAverage, seasonOf, textKey } from "../../../../src/assets/js/engine/rating.js";
+import { boardSpec, rankedText } from "../../../../src/assets/js/engine/ranked.js";
 import { toBase64Url } from "../../../../src/assets/js/share/codec.js";
 import { spendDaily } from "./limits.js";
 import { ensureRacePast, pastOf } from "./past.js";
@@ -19,12 +21,16 @@ import type { Env } from "../env.js";
    keystroke log, and marked as a recording wherever it shows.
 
      POST /live/now { wpm? } -> { code, joined, startsAt }
-       Joins the waiting Race now nearest your speed, if one starts more
+       Joins the waiting Race now nearest your figure, if one starts more
        than a second and a half from now and has a seat; otherwise makes
        one, which starts by itself WAIT_MS from now (live/room.ts, the
-       lobby alarm). Your speed is the average of your last ten ranked
-       runs the service kept; with none, the browser's own average, which
-       is used for matching only.
+       lobby alarm). Your figure (release 584, P5) is your season's
+       rating's per-run average: the rating divided by the sum of the
+       place weights of the runs it counts (engine/rating.js
+       perRunAverage), so a typist with few runs is not matched low. With
+       no rating yet, the old rule: the average of your last ten ranked
+       runs the service kept, and with none, the browser's own average,
+       which is used for matching only.
      GET /live/now/<code> -> { board, seed, startsAt, recs: [{ handle, pic,
        rankNo, wpm, acc, ms, log }], past? }
        The recordings of a Race now, with their logs, for anyone signed in.
@@ -55,7 +61,10 @@ export const BAND = 0.15, BAND_WIDE = 0.30, BAND_MIN = 6;
 export const DEFAULT_NOW_DAILY = 50;
 const JOIN_MARGIN_MS = 1_500;
 const DAY_MS = 86_400_000;
-const BOARDS = ["daily", "words-10", "words-25", "words-50"];
+/* The boards a recording may come from: the rated texts. The quote
+   boards (and each quote's own, "q-...") and the Weekly's passage first
+   in the choice, then the Daily and 50 words. */
+const BOARDS = ["quote-short", "quote-medium", "quote-long", "weekly", "daily", "words-50"];
 
 const CREATE = `CREATE TABLE IF NOT EXISTS race_now (
   code TEXT PRIMARY KEY, board TEXT NOT NULL, seed INTEGER NOT NULL, wpm REAL,
@@ -74,39 +83,65 @@ const nowCap = (env: Env) => {
 export const bandOf = (wpm: number, wide = false) => Math.max(BAND_MIN, wpm * (wide ? BAND_WIDE : BAND));
 const roomOf = (env: Env, code: string) => env.RACE_ROOM!.get(env.RACE_ROOM!.idFromName(code));
 
-export type Cand = { user_id: string; handle: string; board: string; seed: number; wpm: number; acc: number; ms: number; proof_key: string };
+/* `fig` is the figure a candidate is matched by: its owner's per-run
+   average when you are matched by rating, else the run's own speed. */
+export type Cand = { user_id: string; handle: string; board: string; seed: number; wpm: number; acc: number; ms: number; proof_key: string; fig?: number | null };
 export type Rec = { user_id: string; handle: string; wpm: number; acc: number; ms: number; proof_key: string; race_id?: string };
 
-/* The text and its recordings, from the candidates. Pure, for the tests. */
-export function chooseText(cands: readonly Cand[], mine: readonly string[], wpm: number | null, max = RECS): { board: string; seed: number; recs: Rec[] } | null {
+const figOf = (c: Cand) => c.fig ?? c.wpm;
+/* A text's key, whatever board it was typed on; a board this Worker does
+   not know has none, and its runs are left out. */
+function keyOf(c: Cand): string | null {
+  try { return textKey(rankedText(c.board, c.seed)); } catch { return null; }
+}
+/* Quotes and passages come before the Daily and the words. */
+const isLibrary = (board: string) => kindOf(board) === "quotes" || (boardSpec(board) || {} as { list?: string }).list === "passage";
+
+/* The text and its recordings, from the candidates. `mine` is the keys of
+   the texts you have a rated run on. Pure, for the tests. */
+export function chooseText(cands: readonly Cand[], mine: readonly string[], aimIn: number | null, max = RECS): { board: string; seed: number; recs: Rec[] } | null {
   const skip = new Set(mine);
   const groups = new Map<string, Cand[]>();
   for (const c of cands) {
-    const k = `${c.board}:${c.seed}`;
-    if (skip.has(k)) continue;
+    const k = keyOf(c);
+    if (k === null || skip.has(k)) continue;
     (groups.get(k) || groups.set(k, []).get(k)!).push(c);
   }
   if (!groups.size) return null;
-  const aim = wpm ?? (() => { const all = [...cands].map((c) => c.wpm).sort((a, b) => a - b); return all[Math.floor(all.length / 2)] ?? 40; })();
-  const within = (list: Cand[], wide: boolean) => list.filter((c) => Math.abs(c.wpm - aim) <= bandOf(aim, wide)).length;
-  const nearest = (list: Cand[]) => Math.min(...list.map((c) => Math.abs(c.wpm - aim)));
+  const aim = aimIn ?? (() => { const all = [...cands].map(figOf).sort((a, b) => a - b); return all[Math.floor(all.length / 2)] ?? 40; })();
+  const within = (list: Cand[], wide: boolean) => list.filter((c) => Math.abs(figOf(c) - aim) <= bandOf(aim, wide)).length;
+  const nearest = (list: Cand[]) => Math.min(...list.map((c) => Math.abs(figOf(c) - aim)));
   const best = [...groups.values()].sort((a, b) =>
-    within(b, false) - within(a, false) || within(b, true) - within(a, true) || nearest(a) - nearest(b) || a[0]!.board.localeCompare(b[0]!.board) || a[0]!.seed - b[0]!.seed)[0]!;
+    Number(within(b, true) > 0) - Number(within(a, true) > 0) || Number(isLibrary(b[0]!.board)) - Number(isLibrary(a[0]!.board))
+    || within(b, false) - within(a, false) || within(b, true) - within(a, true) || nearest(a) - nearest(b)
+    || a[0]!.board.localeCompare(b[0]!.board) || a[0]!.seed - b[0]!.seed)[0]!;
   const seen = new Set<string>();
   const recs: Rec[] = [];
-  for (const c of [...best].sort((a, b) => Math.abs(a.wpm - aim) - Math.abs(b.wpm - aim) || a.handle.localeCompare(b.handle))) {
+  /* Matched by rating, a recording is someone near you: inside the wide
+     band, as the text was chosen for. The group's nearest stand in only
+     when no one is. */
+  const near = best.some((c) => c.fig != null) && within(best, true) > 0;
+  for (const c of [...best].sort((a, b) => Math.abs(figOf(a) - aim) - Math.abs(figOf(b) - aim) || a.handle.localeCompare(b.handle))) {
     if (seen.has(c.user_id) || recs.length >= max) continue;
+    if (near && Math.abs(figOf(c) - aim) > bandOf(aim, true)) continue;
     seen.add(c.user_id);
     recs.push({ user_id: c.user_id, handle: c.handle, wpm: c.wpm, acc: c.acc, ms: c.ms, proof_key: c.proof_key });
   }
   return { board: best[0]!.board, seed: best[0]!.seed, recs };
 }
 
-async function speedOf(env: Env, userId: string, hint: unknown): Promise<number | null> {
+/* The figure a person is matched by (release 584, P5): this season's
+   rating's per-run average and true, or with no rating yet the average of
+   the last ten ranked runs, else the browser's own average. */
+async function figureOf(env: Env, userId: string, hint: unknown, nowMs: number): Promise<{ fig: number | null; rated: boolean }> {
+  const season = seasonOf(nowMs) as string;
+  const x = await env.DB.prepare(`SELECT points, texts FROM ratings WHERE season = ? AND user_id = ? AND points > 0`).bind(season, userId).first<{ points: number; texts: number }>().catch(() => null);
+  const per = x ? perRunAverage(x.points, x.texts) : null;
+  if (per !== null) return { fig: per, rated: true };
   const r = await env.DB.prepare(`SELECT AVG(w) AS w FROM (SELECT wpm AS w FROM lb_runs WHERE user_id = ? ORDER BY at DESC LIMIT 10)`).bind(userId).first<{ w: number | null }>().catch(() => null);
-  if (r && typeof r.w === "number" && r.w > 0) return r.w;
+  if (r && typeof r.w === "number" && r.w > 0) return { fig: r.w, rated: false };
   const h = Number(hint);
-  return Number.isFinite(h) && h >= 5 && h <= 300 ? h : null;
+  return { fig: Number.isFinite(h) && h >= 5 && h <= 300 ? h : null, rated: false };
 }
 
 /* POST /live/now */
@@ -117,8 +152,8 @@ export async function raceNow(request: Request, env: Env, ctx: ExecutionContext)
   const body = await readJsonObject(request, 256, "That is too much to send.");
   if (Object.keys(body).some((k) => k !== "wpm")) throw new HttpError(400, "bad_request", "That is not a race.");
   await Promise.all([ensureRaceNow(env), ensureRacePast(env), ensureDefaults(env), ensureOpenDuels(env)]);
-  const wpm = await speedOf(env, user.id, body.wpm);
   const now = Date.now();
+  const { fig: wpm, rated } = await figureOf(env, user.id, body.wpm, now);
 
   /* A Race now still waiting, nearest your speed, with a seat free. */
   const waiting = await env.DB.prepare(
@@ -139,18 +174,31 @@ export async function raceNow(request: Request, env: Env, ctx: ExecutionContext)
 
   const since = new Date(now - 30 * DAY_MS).toISOString();
   const today = new Date(now).toISOString().slice(0, 10);
-  const marks = BOARDS.map((_, i) => `?${i + 4}`).join(", ");
+  const season = seasonOf(now) as string;
+  const marks = BOARDS.map((_, i) => `?${i + 5}`).join(", ");
   const cands = await env.DB.prepare(
-    `SELECT e.user_id, u.handle, e.board, e.seed, e.wpm, e.acc, e.ms, e.proof_key FROM lb_entries e JOIN users u ON u.id = e.user_id
-      WHERE e.proof_key IS NOT NULL AND e.user_id != ?1 AND e.board IN (${marks}) AND e.at >= ?2
+    `SELECT e.user_id, u.handle, e.board, e.seed, e.wpm, e.acc, e.ms, e.proof_key, x.points AS pts, x.texts AS cnt
+       FROM lb_entries e JOIN users u ON u.id = e.user_id
+       LEFT JOIN ratings x ON x.season = ?4 AND x.user_id = e.user_id AND x.points > 0
+      WHERE e.proof_key IS NOT NULL AND e.user_id != ?1 AND (e.board IN (${marks}) OR (e.board LIKE 'q-%' AND instr(e.board, '~') = 0)) AND e.at >= ?2
         AND (e.board != 'daily' OR (e.period = ?3 AND ${notOptedOut("e.user_id", "daily_duel")}))
         AND ${notOptedOut("e.user_id", "boards")}
         AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?1 AND b.blocked_id = e.user_id) OR (b.user_id = e.user_id AND b.blocked_id = ?1))
       ORDER BY e.at DESC LIMIT 400`,
-  ).bind(user.id, since, today, ...BOARDS).all<Cand>().catch(() => ({ results: [] as Cand[] }));
-  const mineRows = await env.DB.prepare(`SELECT board, seed FROM lb_entries WHERE user_id = ? AND at >= ?`).bind(user.id, since).all<{ board: string; seed: number }>().catch(() => ({ results: [] as { board: string; seed: number }[] }));
-  const pick = chooseText(cands.results ?? [], (mineRows.results ?? []).map((m) => `${m.board}:${m.seed}`), wpm)
-    ?? { board: "words-25", seed: crypto.getRandomValues(new Uint32Array(1))[0]!, recs: [] };
+  ).bind(user.id, since, today, season, ...BOARDS).all<Cand & { pts: number | null; cnt: number | null }>().catch(() => ({ results: [] as (Cand & { pts: number | null; cnt: number | null })[] }));
+  /* By rating, a candidate is matched by their own per-run average and
+     one with no rating this season is left out; with no rating of your
+     own, by the speed of the run, as before. */
+  const pool: Cand[] = [];
+  for (const c of cands.results ?? []) {
+    if (!kindOf(c.board)) continue;
+    if (!rated) { pool.push(c); continue; }
+    const per = c.pts != null && c.cnt != null ? perRunAverage(c.pts, c.cnt) : null;
+    if (per !== null) pool.push({ ...c, fig: per });
+  }
+  const mineRows = await env.DB.prepare(`SELECT text_key FROM rating_runs WHERE user_id = ? AND season = ? AND text_key LIKE 't%'`).bind(user.id, season).all<{ text_key: string }>().catch(() => ({ results: [] as { text_key: string }[] }));
+  const pick = chooseText(pool, (mineRows.results ?? []).map((m) => m.text_key), wpm)
+    ?? { board: "words-50", seed: crypto.getRandomValues(new Uint32Array(1))[0]!, recs: [] };
 
   const startsAt = now + WAIT_MS;
   const code = await makeNowRoom(env, user.id, pick, wpm, startsAt, SEATS);

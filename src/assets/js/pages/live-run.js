@@ -78,6 +78,9 @@
 
 import { rankedText, boardSpec, boardPlainLetters } from "../engine/ranked.js";
 import { RACE_ENGINE } from "../lb/boards.js";
+import { raceKindOf } from "../engine/rating.js";
+import { boardTextsReady, ensureBoardTexts } from "../engine/board-texts.js";
+import { verifiedMark } from "../lb/verified.js";
 import { verifyRun } from "../engine/verify.js";
 import { encodeLog, toBase64Url } from "../share/codec.js";
 import { createLiveClient } from "../live/client.js";
@@ -616,7 +619,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     if (again && group() && S.sat && S.result) {
       const holder = el("div", "live-list");
       holder.id = `${P}-sat-list`;
-      holder.append(finishList(rowsFromResult()));
+      holder.append(...markedList(rowsFromResult()));
       panel.append(holder);
     }
     panel.append(seatList());
@@ -1224,6 +1227,8 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   /* ---- watching (L5) ---- */
   const watchRacers = () => [...S.seats.values()].filter((x) => !S.racers || S.racers.has(x.n)).sort((a, b) => a.n - b.n);
   function startWatchRound(board, seed, at) {
+    /* A quote or a passage (Race now, P5) is loaded first. */
+    if (!boardTextsReady(board)) { ensureBoardTexts(board).then(() => startWatchRound(board, seed, at)).catch(() => {}); return; }
     if (!S.wr) {
       S.wr = createWatchRace({
         id: `${P}-watch`, speed, racers: watchRacers, say,
@@ -1291,7 +1296,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     } else if (state === "finished" && S.result) {
       const holder = el("div", "live-list");
       holder.id = `${P}-watch-list`;
-      holder.append(finishList(rowsFromResult()));
+      holder.append(...markedList(rowsFromResult()));
       panel.append(holder, replayHost);
     } else {
       panel.append(seatList());
@@ -1571,6 +1576,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     S.consumed = start.n;
     S.phase = "countdown";
     S.view = "race";
+    await ensureBoardTexts(start.board);
     S.text = rankedText(start.board, start.seed);
     S.board = start.board;
     /* Race now (release 540): each recording played once through the
@@ -1587,7 +1593,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       }
       S.rn.live = live;
     }
-    S.words = wordsOfBoard(start.board);
+    S.words = (boardSpec(start.board) || {}).words || S.text.split(" ").length;
     if (stateRef) stateRef.words = S.words;
     sessionPut(NOTE_KEY, null);
     S.note = "";
@@ -1728,6 +1734,9 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       };
       if (r.state === "not counted") { row.note = "Not counted"; row.figures = false; }
       else if (r.state === "did not finish") { row.note = "Did not finish"; row.figures = false; }
+      /* A counted run of a signed-in racer on a rated text is rated, and
+         the service replayed it (P5): the row says Verified. */
+      else if (r.state === "counted" && s && !s.guest && raceKindOf(S.board) !== null) row.verified = true;
       return row;
     });
   }
@@ -1743,6 +1752,12 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       }
     });
     return ol;
+  }
+
+  /* The finish list with Verified once at its head when its rows are. */
+  function markedList(rows) {
+    const ol = finishList(rows);
+    return rows.some((r) => r.verified) ? [verifiedMark({ link: false }), ol] : [ol];
   }
 
   function ownRow(note) {
@@ -1811,7 +1826,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       li.classList.add("place-list__row--more");
       li.append(more);
     });
-    holder.replaceChildren(ol);
+    holder.replaceChildren(...(rowsNow.some((r) => r.verified) ? [verifiedMark({ link: false }), ol] : [ol]));
     renderActions();
     paintSaid();
     if (keep && keep !== document.activeElement.id) { const again = document.getElementById(keep); if (again) again.focus({ preventScroll: true }); }

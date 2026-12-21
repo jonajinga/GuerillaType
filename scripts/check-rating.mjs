@@ -29,7 +29,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   BEST_RUNS, KIND_CAP, SHORT_CAP, RATED_KINDS, blendDifficulty, countedRuns, observeDifficulty, isFreshBoard, isRatedBoard, isShortBoard, kindOf,
-  lengthFactor, placeText, placeWeight, priorOf, ratingOf, runPoints,
+  lengthFactor, perRunAverage, placeText, placeWeight, priorOf, ratingOf, raceKindOf, runPoints,
 } from "../src/assets/js/engine/rating.js";
 import { boardPlainLetters, rankedText, useRankedQuotes } from "../src/assets/js/engine/ranked.js";
 import QUOTES from "../src/assets/js/engine/ranked-quotes.js";
@@ -75,6 +75,13 @@ console.log("\n## A. The worked numbers");
 
   chk(placeWeight(1) === 1 && placeWeight(2) === 0.97 && placeWeight(10).toFixed(2) === "0.76" && placeWeight(60).toFixed(2) === "0.17" && placeWeight(100).toFixed(2) === "0.05",
     "the best run counts in full, the second 0.97, the tenth 0.76, the sixtieth 0.17, the hundredth 0.05");
+  /* The per-run average Race now matches by (P5): the rating over the weights of the runs it counts. */
+  let w10 = 0;
+  for (let n = 1; n <= 10; n++) w10 += placeWeight(n);
+  chk(perRunAverage(0, 10) === null && perRunAverage(500, 0) === null && perRunAverage(NaN, 3) === null && perRunAverage(500, 1) === 500,
+    "no rating or no runs has no per-run average; one run's is its points");
+  chk(Math.abs(perRunAverage(600, 10) - 600 / w10) < 1e-9 && Math.abs(perRunAverage(80 * (1 + 0.97 + 0.97 ** 2), 3) - 80) < 1e-9,
+    "the per-run average is the rating over the sum of the place weights, so a typist with few runs is not matched low");
   chk(placeWeight(152) > 0.01 && placeWeight(153) === 0.01 && placeWeight(250) === 0.01, "from the 153rd run on, each counts a hundredth");
   let sum = 0, ten = 0, fifty = 0, tail = 0;
   for (let n = 1; n <= 250; n++) { const w = placeWeight(n); sum += w; if (n <= 10) ten += w; if (n <= 50) fifty += w; if (n > 150) tail += w; }
@@ -112,7 +119,10 @@ console.log("\n## A. The worked numbers");
 
 console.log("\n## B. The rated boards");
 {
-  chk(RATED_KINDS.map((k) => k.name).join() === "Quotes and passages,Tests,Punctuation and numbers,Code", "the kinds rated so far: Quotes and passages, Tests, Punctuation and numbers, and Code (release 579)", RATED_KINDS.map((k) => k.name).join());
+  chk(RATED_KINDS.map((k) => k.name).join() === "Quotes and passages,Tests,Punctuation and numbers,Code,Races and duels", "the kinds rated so far: Quotes and passages, Tests, Punctuation and numbers, Code, and Races and duels (release 579, P5)", RATED_KINDS.map((k) => k.name).join());
+  chk(raceKindOf("words-50") === "races" && raceKindOf("daily") === "races" && raceKindOf("quote-short") === "races" && raceKindOf("q-anthony-failure") === "races" && raceKindOf("weekly") === "races"
+    && raceKindOf("words-10") === null && raceKindOf("words-25") === null && raceKindOf("words-100") === null && raceKindOf("") === null,
+    "a race or a duel is rated on the texts a board rates, as Races and duels, and on no other (P5)");
   const quotes = ["quote-short", "quote-medium", "quote-long", "year", "q-anthony-failure"];
   chk(quotes.every((b) => kindOf(b) === "quotes") && kindOf("weekly") === "tests", "the quote boards, a quote's own board and the year's text are quotes and passages; the Weekly is a test");
   const tests = ["time-15", "time-60", "words-50", "daily", "hour", "time-15-pl", "time-60-de", "words-50-ru", "daily-pl"];

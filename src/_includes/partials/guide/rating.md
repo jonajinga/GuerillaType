@@ -2,18 +2,19 @@
 
 [Rating](/rating/), under Compete, shows your rating for the season and your place among everyone with one. Your rating adds up your best runs, each weighed by how hard its text is.
 
-Runs of four kinds count:
+Runs of five kinds count:
 
 - **Quotes and passages:** the short, medium, and long quotes, a quote's own board, and the text of the year.
 - **Tests:** 15 seconds, 60 seconds, and 50 words, in every language, the Daily, the Weekly challenge, and the weekly hour.
 - **Punctuation and numbers:** its 60-second test, in every language.
 - **Code:** each code list's 60-second test.
+- **Races and duels:** a live race, and a duel with a friend, typed on a text above that a board rates: a quote, the Weekly challenge, the Daily, or 50 words. It earns the points of any run, and winning earns nothing more.
 
 Other test lengths, your own texts, lessons, drills, games, and any run with a modifier or an easing setting do not count.
 
 ### How a run earns points
 
-A run counts once it is posted and the server accepts it. Its points are its speed as the server measured it, in wpm, times the text's difficulty, times a length factor, to a tenth.
+A run counts once it is posted and the server accepts it. A race or a duel run counts once the server has replayed its keystrokes and counted it. Its points are its speed as the server measured it, in wpm, times the text's difficulty, times a length factor, to a tenth.
 
 - **Difficulty** comes from the text itself. Capitals, digits, punctuation, and long words cost more to type than plain lowercase letters, measured against the language's own common words, so a typical text is near 1.00. From its characters alone, a text is held between 0.80 and 1.40, and a short text is pulled toward 1.00, since a few characters say little about how hard it is. A test that draws fresh words each time is measured over the characters you reached.
 - **Results** then correct it. Early each Monday, every run of the season says how hard its text was: for a typist with at least five rated runs, their usual speed on their other texts against their speed on this one. Once a text has about 25 such runs, they weigh as much as its characters do, and a difficulty is held between 0.70 and 1.60. A test that draws fresh words is corrected for each test as a whole. A curly quote or a dash costs what its plain key costs, and an accented letter what its plain letter costs.
@@ -25,7 +26,7 @@ For example, "Failure is impossible." has a difficulty of 1.02 and 22 characters
 
 Your best 250 runs count. Each counts a little less than the one before it, and none counts less than a hundredth. Your best run counts in full, your second 97% of its points, your tenth 76%, and from your 153rd run on, each counts a hundredth. The weighted points are added up and rounded to a whole number. For example, 50 runs of 67 points make a rating of 1,746, and 250 of them make 2,277.
 
-A text counts once, by your best run on it. A test that draws fresh words makes each run its own text. At most 75 of the 250 runs can be of one kind, and at most 15 can be 15-second tests, so a full rating needs at least four kinds.
+A text counts once, by your best run on it, whether you raced it or typed it on its board. A test that draws fresh words makes each run its own text. At most 75 of the 250 runs can be of one kind, and at most 15 can be 15-second tests, so a full rating needs at least four kinds.
 
 ### Your place
 

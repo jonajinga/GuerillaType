@@ -15,6 +15,7 @@ import { ranksByHandle } from "../social/ranks.js";
 import { ensureOpenDuels } from "../social/open-duels.js";
 import { isDuelBoard } from "../social/duels.js";
 import { MAX_LOG_CHARS, checkedRun } from "../social/replay.js";
+import { recordRatedRace } from "../lb/rating.js";
 import { generateHandle } from "../auth/handle.js";
 import { normalizeInvite } from "../../../../src/assets/js/social/invites.js";
 import { KINDS } from "../../../../src/assets/js/live/messages.js";
@@ -280,6 +281,11 @@ async function run(request: Request, env: Env, ctx: ExecutionContext, rawCode: s
     await env.DB.prepare(`DELETE FROM live_race_runs WHERE race_id = ? AND handle = ?`).bind(t.raceId, who.handle).run().catch(() => {});
     throw new HttpError(kept.code === "closed" ? 409 : 422, kept.code === "closed" ? "no_race" : "refused",
       kept.code === "closed" ? "There is no race to send that to. It may have ended." : "This run could not be counted. Type it again.");
+  }
+  /* A counted run is a rated run (P5): replayed above, and kept by the
+     room. Only an account's, and only on a text a board rates. */
+  if (who.user && !who.guest) {
+    await recordRatedRace(env, who.user, { board: t.board, seed: t.seed, wpm: checked.wpm, acc: checked.acc, chars: checked.correctChars, id: t.raceId });
   }
   return json({ ok: true, wpm: checked.wpm, acc: checked.acc, ms: checked.ms }, request, env, { headers: NO_STORE });
 }

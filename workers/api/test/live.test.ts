@@ -19,6 +19,9 @@ import { clearAll, signIn, ORIGIN, API, typeRun, pack } from "./social-helpers.j
 import { rankedText } from "../../../src/assets/js/engine/ranked.js";
 import { CLIENT_TYPES, SERVER_TYPES, isClientMessage, isServerMessage, parseClient } from "../../../src/assets/js/live/messages.js";
 import { PHRASES } from "../../../src/assets/js/social/phrases.js";
+import { isRatedBoard, perRunAverage, placeWeight, seasonOf } from "../../../src/assets/js/engine/rating.js";
+import { recomputeSeason, recordRatedRace, removeRatedRace } from "../src/lb/rating.js";
+import { textKey } from "../../../src/assets/js/engine/rating.js";
 import { chooseText, SEATS as NOW_SEATS, WAIT_MS as NOW_WAIT } from "../src/live/now.js";
 import { slotOf, stateOf, remindDailyRace, DAILY_SEATS } from "../src/live/daily-race.js";
 import { putEntry } from "./social-helpers.js";
@@ -144,31 +147,31 @@ describe("539: online now", () => {
 
 /* Release 540 (plans/races-more.md, change 3): Race now. */
 describe("540: race now", () => {
-  const cand = (handle: string, wpm: number, board = "words-25", seed = 1) => ({ user_id: "id-" + handle, handle, board, seed, wpm, acc: 97, ms: 15000, proof_key: "k-" + handle });
+  const cand = (handle: string, wpm: number, board = "words-50", seed = 1) => ({ user_id: "id-" + handle, handle, board, seed, wpm, acc: 97, ms: 15000, proof_key: "k-" + handle });
   beforeEach(async () => { await env.DB.prepare("DELETE FROM race_now").run().catch(() => {}); await env.DB.prepare("DELETE FROM lb_entries").run().catch(() => {}); });
 
   it("chooses the text with the most runs near the speed, skips a text already typed, and takes the nearest three, one a person", () => {
-    const cands = [cand("a", 60, "words-25", 1), cand("b", 62, "words-25", 1), cand("c", 90, "words-25", 1), cand("d", 61, "words-50", 2), cand("e", 59, "words-25", 1), cand("f", 58, "words-25", 1)];
+    const cands = [cand("a", 60, "words-50", 1), cand("b", 62, "words-50", 1), cand("c", 90, "words-50", 1), cand("d", 61, "daily", 2), cand("e", 59, "words-50", 1), cand("f", 58, "words-50", 1)];
     const r = chooseText(cands, [], 60)!;
-    expect([r.board, r.seed]).toEqual(["words-25", 1]);
+    expect([r.board, r.seed]).toEqual(["words-50", 1]);
     expect(r.recs.map((x) => x.handle)).toEqual(["a", "e", "b"]);
-    const skipped = chooseText(cands, ["words-25:1"], 60)!;
-    expect([skipped.board, skipped.seed, skipped.recs.map((x) => x.handle)]).toEqual(["words-50", 2, ["d"]]);
+    const skipped = chooseText(cands, [textKey(rankedText("words-50", 1))], 60)!;
+    expect([skipped.board, skipped.seed, skipped.recs.map((x) => x.handle)]).toEqual(["daily", 2, ["d"]]);
     expect(chooseText([], [], 60)).toBeNull();
   });
 
   it("makes a room on a kept run's text, seats a second person near the speed in it, serves the recordings, and starts by itself", async () => {
     const owner = await signIn(), a = await signIn(), b = await signIn();
-    const text = rankedText("words-25", 1);
-    const key = `u/${owner.u.id}/lb/words-25/x.bin`;
-    await env.SYNC.put(key, encodeLog(typeRun(text, "words-25", { seed: 3 }), { quantum: 1 }));
-    await putEntry(owner.u.id, "words-25", "2026-W51", 61, new Date(Date.now()).toISOString(), key);
+    const text = rankedText("words-50", 1);
+    const key = `u/${owner.u.id}/lb/words-50/x.bin`;
+    await env.SYNC.put(key, encodeLog(typeRun(text, "words-50", { seed: 3 }), { quantum: 1 }));
+    await putEntry(owner.u.id, "words-50", "2026-W51", 61, new Date(Date.now()).toISOString(), key);
     const made = await call("POST", "/live/now", { h: a.h, body: { wpm: 60 } });
     expect(made.status).toBe(200);
     expect(made.body.joined).toBe(false);
     const code = made.body.code as string;
     const recs = await call("GET", `/live/now/${code}`, { h: a.h });
-    expect([recs.body.board, recs.body.seed]).toEqual(["words-25", 1]);
+    expect([recs.body.board, recs.body.seed]).toEqual(["words-50", 1]);
     expect(recs.body.recs).toHaveLength(1);
     expect(recs.body.recs[0]).toMatchObject({ handle: owner.u.handle, wpm: 61 });
     expect(typeof recs.body.recs[0].log).toBe("string");
@@ -181,7 +184,7 @@ describe("540: race now", () => {
     t += NOW_WAIT;
     expect(await runDurableObjectAlarm(room(code))).toBe(true);
     const start = await A.next("start");
-    expect([start.board, start.seed]).toEqual(["words-25", 1]);
+    expect([start.board, start.seed]).toEqual(["words-50", 1]);
     expect((await B.next("start")).seed).toBe(1);
     /* After the start, the next press makes a new race. */
     const later = await call("POST", "/live/now", { h: b.h, body: { wpm: 64 } });
@@ -190,9 +193,9 @@ describe("540: race now", () => {
 
   it("leaves out a recording whose owner blocked the viewer or turned off the boards, and closes a room nobody came to", async () => {
     const owner = await signIn(), a = await signIn();
-    const key = `u/${owner.u.id}/lb/words-25/y.bin`;
-    await env.SYNC.put(key, encodeLog(typeRun(rankedText("words-25", 1), "words-25", { seed: 4 }), { quantum: 1 }));
-    await putEntry(owner.u.id, "words-25", "2026-W51", 50, new Date(Date.now()).toISOString(), key);
+    const key = `u/${owner.u.id}/lb/words-50/y.bin`;
+    await env.SYNC.put(key, encodeLog(typeRun(rankedText("words-50", 1), "words-50", { seed: 4 }), { quantum: 1 }));
+    await putEntry(owner.u.id, "words-50", "2026-W51", 50, new Date(Date.now()).toISOString(), key);
     const code = (await call("POST", "/live/now", { h: a.h, body: { wpm: 50 } })).body.code as string;
     expect((await call("GET", `/live/now/${code}`, { h: a.h })).body.recs).toHaveLength(1);
     await call("POST", `/blocks/${a.u.handle}`, { h: owner.h });
@@ -2120,5 +2123,145 @@ describe("L5, second half: replays (B4a)", () => {
     expect([s.status, s.body]).toEqual([404, unknown.body]);
     const n = await call("GET", "/live/names-switch", { h: x.a.h, envOver: { LIVE_ON: "0" } });
     expect([n.status, n.body]).toEqual([404, unknown.body]);
+  });
+});
+
+/* Release 584 (plans/rating-and-competition.md, P5): races and duels are
+   rated, and Race now matches by rating. */
+describe("584: rated races", () => {
+  const seasonNow = () => seasonOf(Date.now()) as string;
+  const raced = (userId: string) => env.DB.prepare("SELECT kind, board, wpm, points, chars FROM rating_runs WHERE user_id = ?").bind(userId).all<any>().then((r) => r.results ?? []);
+  /* A duel room on `board`, both seated and ready, the countdown passed. */
+  async function startOn(board: string) {
+    const a = await signIn(), b = await signIn();
+    const duel = (await call("POST", "/duels/open", { h: a.h, body: { board } })).body;
+    expect((await call("POST", "/live/race", { h: a.h, body: { code: duel.code, kind: "duel", seats: 2 } })).status).toBe(200);
+    const A = await seated(duel.code, a), B = await seated(duel.code, b);
+    send(A.s, { t: "ready", on: true });
+    send(B.s, { t: "ready", on: true });
+    const start = await A.s.next("start");
+    await B.s.next("start");
+    t = start.at + 50;
+    return { a, b, code: duel.code as string, board: duel.board as string, text: rankedText(duel.board, start.seed) };
+  }
+
+  it("rates a counted run on a rated text as Races and duels, with the points of any run and none for a win", async () => {
+    const x = await startOn("words-50");
+    expect(x.board).toBe("words-50");
+    const ra = runOf(x.text, x.board, 3), rb = runOf(x.text, x.board, 8, (r) => 180 + Math.floor(r() * 240));
+    tick(Math.max(ra.ms, rb.ms));
+    expect((await submit(x.code, x.a, pack(ra.log))).status).toBe(200);
+    expect((await submit(x.code, x.b, pack(rb.log))).status).toBe(200);
+    const [rowA] = await raced(x.a.u.id), [rowB] = await raced(x.b.u.id);
+    expect(rowA).toMatchObject({ kind: "races", board: "words-50" });
+    expect(rowB).toMatchObject({ kind: "races", board: "words-50" });
+    /* Points are net speed x difficulty x length: the winner's speed is the only difference. */
+    expect(rowA.points / rowA.wpm).toBeCloseTo(rowB.points / rowB.wpm, 1);
+    expect(rowA.wpm).toBeGreaterThan(rowB.wpm);
+    expect(await env.DB.prepare("SELECT points, texts FROM ratings WHERE user_id = ? AND season = ?").bind(x.a.u.id, seasonNow()).first()).toMatchObject({ texts: 1 });
+  });
+
+  it("rates nothing on a text no board rates", async () => {
+    const x = await startOn("words-25");
+    const ra = runOf(x.text, x.board, 3);
+    tick(ra.ms);
+    expect((await submit(x.code, x.a, pack(ra.log))).status).toBe(200);
+    expect(await raced(x.a.u.id)).toEqual([]);
+  });
+
+  it("keeps a raced quote and the same quote typed on its board as one text, the better run counting", async () => {
+    const quote = "q-anthony-failure";
+    const text = rankedText(quote, 0);
+    const u = await signIn();
+    const slow = await recordRatedRace(env as any, u.u.id, { board: quote, seed: 0, wpm: 40, acc: 98, chars: text.length, id: "race:1" }, Date.now());
+    expect(slow).toMatchObject({ runs: 1 });
+    await recordRatedRace(env as any, u.u.id, { board: quote, seed: 0, wpm: 70, acc: 98, chars: text.length, id: "race:2" }, Date.now());
+    const rows = await raced(u.u.id);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ kind: "races", wpm: 70 });
+  });
+
+  it("takes a removed run out of the rating at once and the stored rating at the next recompute", async () => {
+    const quote = "q-anthony-failure";
+    const text = rankedText(quote, 0);
+    const u = await signIn();
+    const args = { board: quote, seed: 0, wpm: 60, acc: 98, chars: text.length, id: "race:9" };
+    await recordRatedRace(env as any, u.u.id, args, Date.now());
+    expect(await raced(u.u.id)).toHaveLength(1);
+    await removeRatedRace(env as any, u.u.id, args);
+    expect(await raced(u.u.id)).toEqual([]);
+    expect(await env.DB.prepare("SELECT 1 AS x FROM ratings WHERE user_id = ?").bind(u.u.id).first()).not.toBeNull();
+    await recomputeSeason(env as any, seasonNow(), Date.now());
+    expect(await env.DB.prepare("SELECT 1 AS x FROM ratings WHERE user_id = ?").bind(u.u.id).first()).toBeNull();
+  });
+});
+
+describe("584: race now by rating", () => {
+  const cand = (handle: string, wpm: number, board: string, seed = 1, fig?: number) => ({ user_id: "id-" + handle, handle, board, seed, wpm, acc: 97, ms: 15000, proof_key: "k-" + handle, ...(fig !== undefined ? { fig } : {}) });
+  const season = () => seasonOf(Date.now()) as string;
+  const rate = (userId: string, points: number, texts: number) =>
+    env.DB.prepare("INSERT INTO ratings (season, user_id, points, texts, at) VALUES (?, ?, ?, ?, ?)").bind(season(), userId, points, texts, new Date().toISOString()).run();
+  const keep = async (owner: Person, wpm: number, board = "words-50", seed = 1) => {
+    const key = `u/${owner.u.id}/lb/${board}/${seed}.bin`;
+    await env.SYNC.put(key, encodeLog(typeRun(rankedText(board, seed), board, { seed: 3 }), { quantum: 1 }));
+    await putEntry(owner.u.id, board, "2026-W51", wpm, new Date(Date.now()).toISOString(), key);
+  };
+  beforeEach(async () => { await env.DB.prepare("DELETE FROM race_now").run().catch(() => {}); await env.DB.prepare("DELETE FROM lb_entries").run().catch(() => {}); await env.DB.prepare("DELETE FROM ratings").run().catch(() => {}); });
+
+  it("works a person's figure out from their rating divided by the weights of the runs it counts", () => {
+    expect(perRunAverage(0, 5)).toBeNull();
+    expect(perRunAverage(500, 0)).toBeNull();
+    expect(perRunAverage(500, 1)).toBe(500);
+    let sum = 0;
+    for (let i = 1; i <= 10; i++) sum += placeWeight(i);
+    expect(perRunAverage(600, 10)).toBeCloseTo(600 / sum, 9);
+    /* A few runs are not matched low: 3 runs of 80 points rate under 240 and still average 80. */
+    expect(perRunAverage(80 * placeWeight(1) + 80 * placeWeight(2) + 80 * placeWeight(3), 3)).toBeCloseTo(80, 9);
+  });
+
+  it("matches a text by the candidates' figures, and puts a quote before the Daily and the words", () => {
+    const cands = [cand("a", 60, "words-50", 1, 80), cand("b", 62, "daily", 2, 81), cand("c", 61, "quote-short", 3, 79), cand("d", 90, "quote-short", 3, 140)];
+    const r = chooseText(cands, [], 80)!;
+    expect([r.board, r.seed]).toEqual(["quote-short", 3]);
+    expect(r.recs.map((x) => x.handle)).toEqual(["c"]);
+    /* A quote nobody near is on loses to a text someone near is on. */
+    const far = chooseText([cand("d", 90, "quote-short", 3, 140), cand("a", 60, "words-50", 1, 80)], [], 80)!;
+    expect([far.board, far.recs.map((x) => x.handle)]).toEqual(["words-50", ["a"]]);
+  });
+
+  it("matches by the rating's per-run average, leaving out people far from it, and stores the figure for the room", async () => {
+    const me = await signIn(), near = await signIn(), far = await signIn();
+    await rate(me.u.id, 800, 10);
+    await rate(near.u.id, 830, 10);
+    await rate(far.u.id, 1500, 10);
+    /* The far one is as fast by the run's own speed, so only the figure tells them apart. */
+    await keep(near, 70, "words-50", 1);
+    await keep(far, 70, "words-50", 1);
+    const made = await call("POST", "/live/now", { h: me.h, body: { wpm: 30 } });
+    expect(made.status).toBe(200);
+    const recs = await call("GET", `/live/now/${made.body.code}`, { h: me.h });
+    expect(recs.body.recs.map((x: any) => x.handle)).toEqual([near.u.handle]);
+    let sum = 0;
+    for (let i = 1; i <= 10; i++) sum += placeWeight(i);
+    const row = await env.DB.prepare("SELECT wpm FROM race_now WHERE code = ?").bind(made.body.code).first<any>();
+    expect(row.wpm).toBeCloseTo(800 / sum, 6);
+  });
+
+  it("falls back to the speed of the last ten ranked runs with no rating, and leaves out people with none", async () => {
+    const me = await signIn(), owner = await signIn(), rated = await signIn();
+    await rate(rated.u.id, 900, 10);
+    await keep(owner, 61, "words-50", 1);
+    await keep(rated, 61, "words-50", 1);
+    const made = await call("POST", "/live/now", { h: me.h, body: { wpm: 60 } });
+    const recs = await call("GET", `/live/now/${made.body.code}`, { h: me.h });
+    expect(recs.body.recs.map((x: any) => x.handle).sort()).toEqual([owner.u.handle, rated.u.handle].sort());
+    expect((await env.DB.prepare("SELECT wpm FROM race_now WHERE code = ?").bind(made.body.code).first<any>()).wpm).toBe(60);
+  });
+
+  it("races a rated text even with no recording: fresh words the rating rates", async () => {
+    const me = await signIn();
+    const made = await call("POST", "/live/now", { h: me.h, body: { wpm: 60 } });
+    const row = await env.DB.prepare("SELECT board FROM race_now WHERE code = ?").bind(made.body.code).first<any>();
+    expect(isRatedBoard(row.board)).toBe(true);
   });
 });
