@@ -10,7 +10,7 @@
        the browser; every file in src/assets/sounds/ belongs to a set;
        the recorded files together well under 1 MB;
      - the pictures: over two hundred, each with a kind, a museum and a
-       tone, a wide and a tall AVIF, one JPEG and a thumbnail of a few
+       tone, a wide and a tall AVIF (no JPEG since December 21, 2026) and a thumbnail of a few
        KB, all on disk and within budget, and nothing else in the
        folder; a picture from the Met, the National Gallery of Art,
        Statens Museum for Kunst or the Rijksmuseum names its own image
@@ -157,12 +157,12 @@ chk(tones.light >= 10 && tones.dark >= 10, `light and dark pictures both (${tone
 chk(Object.keys(B.SOURCES).every((k) => B.BACKGROUNDS.some((b) => b.source === k)), "every museum listed gives at least one picture");
 const imgDir = path.join(ROOT, "src/assets/img/backgrounds");
 const imgFiles = fs.readdirSync(imgDir).filter((f) => f !== "thumbs").concat(fs.readdirSync(path.join(imgDir, "thumbs")).map((f) => "thumbs/" + f));
-const BUDGET = { wideAvif: 160, tallAvif: 120, wideJpg: 220, thumb: 12 };
+const BUDGET = { wideAvif: 160, tallAvif: 120, thumb: 12 };
 const expected = new Set();
 let imgBytes = 0, thumbBytes = 0, sizeFails = [], noticeFails = [];
 for (const b of B.BACKGROUNDS) {
   const f = B.backgroundFiles(b);
-  chk(Object.keys(f).join() === "wideAvif,tallAvif,wideJpg,thumb", `${b.id}: a wide and a tall AVIF, one JPEG and a thumbnail`);
+  chk(Object.keys(f).join() === "wideAvif,tallAvif,thumb", `${b.id}: a wide and a tall AVIF and a thumbnail, and no JPEG`);
   for (const [k, url] of Object.entries(f)) {
     const name = url.replace(/^\/assets\/img\/backgrounds\//, "");
     expected.add(name);
@@ -176,7 +176,7 @@ for (const b of B.BACKGROUNDS) {
   if (!(notices.includes(`\`${b.id}-${b.v}-*\``) && notices.includes(`\`thumbs/${b.id}-${b.v}.webp\``) && notices.includes(B.museumPage(b) + " "))) noticeFails.push(b.id);
   chk(b.year && !/[\u2013\u2014]/.test(b.title + b.artist + b.year), `${b.id}: title, artist and date have no dash`);
 }
-chk(sizeFails.length === 0, `every file is on disk and within its budget (wide AVIF ${BUDGET.wideAvif} KB, tall ${BUDGET.tallAvif}, JPEG ${BUDGET.wideJpg}, thumbnail ${BUDGET.thumb})`, sizeFails.slice(0, 6).join("; "));
+chk(sizeFails.length === 0, `every file is on disk and within its budget (wide AVIF ${BUDGET.wideAvif} KB, tall ${BUDGET.tallAvif}, thumbnail ${BUDGET.thumb})`, sizeFails.slice(0, 6).join("; "));
 chk(noticeFails.length === 0, "THIRD-PARTY-NOTICES.md lists every picture's files, thumbnail and museum page", noticeFails.join(" "));
 chk(imgFiles.every((f) => expected.has(f)), "nothing else in src/assets/img/backgrounds", imgFiles.filter((f) => !expected.has(f)).join(" "));
 chk(thumbBytes / N < 8, `the thumbnails are a few KB each (${(thumbBytes / N).toFixed(1)} KB on average)`);

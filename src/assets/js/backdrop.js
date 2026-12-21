@@ -135,6 +135,9 @@ function pictureImg() {
   img.alt = "";
   img.decoding = "async";
   img.addEventListener("load", () => img.classList.add("is-loaded"), { once: true });
+  /* A picture the browser cannot show (an AVIF where AVIF is not read)
+     leaves the theme's own background, with no broken image over it. */
+  img.addEventListener("error", () => { img.hidden = true; }, { once: true });
   return img;
 }
 /* Your own picture, from its record (own-picture.js). `at` names the
@@ -205,15 +208,15 @@ function showPicture(b) {
   };
   const img = pictureImg();
   /* The first source that matches wins: the tall cut on a screen taller
-     than it is wide, then the wide one. A browser without AVIF takes the
-     one JPEG, the wide cut, which the page crops to fit. */
+     than it is wide, then the wide one. A browser without AVIF fails on
+     both and on the img's own wide AVIF, and the page keeps the theme's
+     background (pictureImg). */
   picture.append(
     source("image/avif", "(orientation: portrait)", f.tallAvif),
     source("image/avif", "", f.wideAvif),
     img,
   );
-  /* A Space picture has no JPEG: the wide AVIF stands in. */
-  img.src = f.wideJpg || f.wideAvif;
+  img.src = f.wideAvif;
   el.replaceChildren(picture);
 }
 
