@@ -10,6 +10,7 @@ import * as profile from "./profile/routes.js";
 import * as lb from "./lb/routes.js";
 import * as lbHub from "./lb/hub.js";
 import * as lbReview from "./lb/review.js";
+import * as lbReported from "./lb/reported.js";
 import * as lbStars from "./lb/stars.js";
 import * as invites from "./social/invites.js";
 import * as openDuels from "./social/open-duels.js";
@@ -598,6 +599,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (deskSecurity && m === "POST") return messages.deskSecurity(request, env, ctx, deskSecurity.id!);
   // Runs to review (release 246; lb/review.ts): very fast runs wait here.
   if (m === "GET" && pathname === "/desk/review") return lbReview.list(request, env, ctx);
+  // Reported runs (P3 of the rating plan; lb/reported.ts): board entries people reported.
+  if (m === "GET" && pathname === "/desk/reports") return lbReported.list(request, env, ctx);
+  if (m === "POST" && pathname === "/desk/reports") return lbReported.decide(request, env, ctx);
   const deskReviewProof = match(pathname, "/desk/review/:id/proof");
   if (deskReviewProof && m === "GET") return lbReview.proof(request, env, ctx, deskReviewProof.id!);
   const deskReview = match(pathname, "/desk/review/:id");
