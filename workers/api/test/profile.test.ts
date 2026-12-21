@@ -175,6 +175,35 @@ describe("public profile: verified bests and badges", () => {
     expect(p.verified.daily).toMatchObject({ wpm: 80, period: "2026-02-02", proof: null });
   });
 
+  it("adds the difficulty and length of a best run from the rating's kept run, and nothing without one", async () => {
+    const { u, h } = await signIn();
+    await call("PUT", "/me/public", h, { profileId: PROFILE, summary: {} });
+    await putEntry(u.id, "time-60", "all", 91.5, "2026-02-01T00:00:00.000Z", "u/x/lb/k.bin");
+    await putEntry(u.id, "words-50", "all", 70, "2026-02-01T00:00:00.000Z");
+    await env.DB.prepare(
+      `INSERT INTO rating_runs (season, user_id, text_key, kind, board, layout, wpm, acc, chars, prior, d, points, at) VALUES ('2026-12', ?, 'k1', 'time', 'time-60', '', 91.5, 98, 272, 1.04, 1.0412, 90, '2026-02-01T00:00:00.000Z')`,
+    ).bind(u.id).run();
+    const p = await (await call("GET", `/u/${u.handle}`, anonHeaders())).json<any>();
+    expect(p.verified["time-60"]).toMatchObject({ difficulty: 1.04, chars: 272 });
+    expect(p.verified["words-50"].difficulty).toBeUndefined();
+    expect(p.verified["words-50"].chars).toBeUndefined();
+  });
+
+  it("never gives a best run another run's difficulty: a kept run of another text on the same board adds nothing", async () => {
+    const { u, h } = await signIn();
+    await call("PUT", "/me/public", h, { profileId: PROFILE, summary: {} });
+    await putEntry(u.id, "time-60", "all", 95, "2026-03-01T00:00:00.000Z", "u/x/lb/k.bin");
+    /* A higher-scoring kept run of another text, slower and a month
+       earlier: it is not the best run, so its numbers are not shown. */
+    await env.DB.prepare(
+      `INSERT INTO rating_runs (season, user_id, text_key, kind, board, layout, wpm, acc, chars, prior, d, points, at) VALUES ('2026-12', ?, 'k2', 'time', 'time-60', '', 88, 99, 300, 1.2, 1.2, 120, '2026-02-01T00:00:00.000Z')`,
+    ).bind(u.id).run();
+    const p = await (await call("GET", `/u/${u.handle}`, anonHeaders())).json<any>();
+    expect(p.verified["time-60"].wpm).toBe(95);
+    expect(p.verified["time-60"].difficulty).toBeUndefined();
+    expect(p.verified["time-60"].chars).toBeUndefined();
+  });
+
   it("shows Early adopter, worked out from the account's age, and no other badge", async () => {
     const { u, h } = await signIn();
     await call("PUT", "/me/public", h, { profileId: PROFILE, summary: {} });

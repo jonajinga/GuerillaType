@@ -1006,6 +1006,38 @@ try {
     chk(got.pet > 0 && got.desk > 0 && / is (asleep|awake)\./.test(got.label) && /On the desk:/.test(got.label), "a profile with a pet and a desk keyboard: the room draws both, and its words name the pet and the keyboard", JSON.stringify(got));
     await pv.close();
   }
+  /* S6: a verified best run shows its difficulty and length under its name, from the
+     account service's own answer. A run with neither shows no line; one with a single
+     character says "1 character". At 390 px the line wraps and is never cut off. */
+  {
+    const m = /<script type="application\/json" id="gt-u-data">([\s\S]*?)<\/script>/.exec(fn2.html);
+    const data = JSON.parse(m[1]);
+    const base = { period: "all", raw: 90, consistency: 90, ms: 60000, at: "2026-02-01T00:00:00.000Z", proof: null };
+    data.verified = {
+      "time-60": { ...base, wpm: 88.5, acc: 97.1, difficulty: 1.04, chars: 272 },
+      "time-15": { ...base, wpm: 80, acc: 96, chars: 1 },
+      "words-50": { ...base, wpm: 70, acc: 95 },
+    };
+    const html = fn2.html.replace(m[0], () => `<script type="application/json" id="gt-u-data">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`);
+    const pv = await v2.newPage({ viewport: { width: 390, height: 800 } });
+    await pv.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: fn2.status, headers: { "content-type": "text/html; charset=utf-8" }, body: html }));
+    await pv.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+    await pv.waitForSelector("#u-verified > li[data-key]", { timeout: 15000 });
+    const facts = await pv.evaluate(() => {
+      const out = {};
+      for (const li of document.querySelectorAll("#u-verified > li[data-key]")) {
+        const f = li.querySelector(".u-run__facts");
+        const cs = f && getComputedStyle(f);
+        out[li.dataset.key] = f ? { text: f.textContent, cut: f.scrollWidth > f.clientWidth + 1 || cs.textOverflow === "ellipsis" || cs.whiteSpace === "nowrap" || cs.overflow === "hidden", inside: f.getBoundingClientRect().right <= li.getBoundingClientRect().right + 1 } : null;
+      }
+      return { out, wide: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+    });
+    chk(facts.out["time-60"] && facts.out["time-60"].text === "Difficulty 1.04, 272 characters", "a best run's row says Difficulty 1.04, 272 characters under its name (S6)", JSON.stringify(facts.out["time-60"]));
+    chk(facts.out["time-15"] && facts.out["time-15"].text === "1 character", "a run with a length and no difficulty shows only the length, singular for one", JSON.stringify(facts.out["time-15"]));
+    chk(facts.out["words-50"] === null, "a run with neither shows no new line", JSON.stringify(facts.out["words-50"]));
+    chk(Object.values(facts.out).every((f) => !f || (!f.cut && f.inside)) && !facts.wide, "at 390 px the line wraps inside its row and is not cut off", JSON.stringify(facts));
+    await pv.close();
+  }
   chk(seen.trophiesShown && seen.trophies.length === 2 && seen.trophies[0] === seen.pinned[0] && !seen.shelfShown, (QON ? "the trophy shelf's first three, the pin first, with Show my achievements on; no library shelf with Show my library off" : "the trophies' first three, the pin first, with Show my achievements on, and no reading rows with Show my library off"), JSON.stringify(seen.trophies));
   /* The sample profile holds "ten-sessions", which is no achievement of
      the site's: the page shows only ids it knows. */

@@ -366,3 +366,13 @@ export function textKey(text) {
   }
   return "t" + (h >>> 0).toString(16).padStart(8, "0");
 }
+
+/* A text's difficulty as it is printed: two places ("1.04"). */
+export const difficultyText = (d) => (Number(d) > 0 ? (Math.round(Number(d) * 100) / 100).toFixed(2) : "");
+/* What a run's row says under its name: "Difficulty 1.04, 272 characters",
+   with only the part that is known, and "" with neither. */
+export function runFacts(d, chars) {
+  const dt = difficultyText(d), n = Math.round(Number(chars));
+  const len = n > 0 ? `${n.toLocaleString("en-US")} ${n === 1 ? "character" : "characters"}` : "";
+  return [dt ? `Difficulty ${dt}` : "", len].filter(Boolean).join(", ");
+}
