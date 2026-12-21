@@ -295,7 +295,7 @@ Disk for a first change is about 5 GB: the checkout, the history, the modules an
 |---|---|---|---|
 | Quick | Every pull request, every push | `npm ci`; `npm test` (the node-only gates); the account service's type check and tests when `workers/api/` changed | 5 minutes |
 | Changed | Every pull request, after Quick passes | `npm run release-check -- --changed`, both builds, with the page cache, the card cache and the browser kept between runs | 25 minutes; stop at 45 |
-| Nightly | Once a night, on main | The whole release run, with `upgrade` against the live site and `look` with the real fonts; opens an issue when it fails | As long as it takes |
+| Nightly | Once a night, on main, and by hand | The whole release run and the package audit, leaving out `upgrade` (the live site) and `look` (the real fonts), as `release-check` does when a host cannot be reached; it can only read, so a failed night is a failed run, not an issue (decided December 21, 2026) | Under the free runners' six hours |
 
 Rules for the workflows themselves:
 
@@ -325,7 +325,7 @@ Rules for the workflows themselves:
 
 `CONTRIBUTING.md` should say what the list means: a change there is welcome, is read more slowly, and is best discussed in an issue first.
 
-**Who.** The owner sets the ruleset by hand. A release adds `CODEOWNERS` (OS7).
+**Who.** The owner sets the ruleset by hand. `CODEOWNERS` waits for the project's organization (question 4): the coordinating session decided on December 21, 2026 that the repository names no person's account, so the file comes with a team of the organization, not a personal handle. Until then `CONTRIBUTING.md` lists the same paths.
 
 ### From pull request to release
 
