@@ -149,7 +149,7 @@ const CSS = `
 .replay__kb{margin:var(--space-3) auto 0;max-width:560px}
 .replay__kb-svg{display:block;width:100%;height:auto}
 .replay__kb-cap{fill:var(--bg-2);stroke:var(--rule);stroke-width:1.5}
-.replay__kb-lbl{font-family:var(--font-mono);font-size:30px;fill:var(--fg-1);text-anchor:middle;dominant-baseline:central}
+.replay__kb-lbl{font-family:var(--font-mono);font-size:var(--kb-lbl,30px);fill:var(--fg-1);text-anchor:middle;dominant-baseline:central}
 .replay__kb [data-heat] .replay__kb-lbl{fill:var(--fg-0)}
 .replay__kb [data-heat="1"] .replay__kb-cap{fill:color-mix(in oklab, var(--accent) 14%, var(--bg-2))}
 .replay__kb [data-heat="2"] .replay__kb-cap{fill:color-mix(in oklab, var(--accent) 28%, var(--bg-2))}
@@ -757,6 +757,18 @@ export class ReplayPlayer {
     this.stage.after(box);
     this.kbEl = box;
     this.kbGroups = [...box.querySelectorAll("svg > g")];
+    /* The drawing scales with the width, and its letters with it; on a
+       phone they would fall under the site's 12 px. Size them to the
+       screen instead: 30 units, or more where 30 would read under 12.5 px. */
+    const svg = box.querySelector("svg");
+    const fit = () => {
+      const vb = svg && svg.viewBox && svg.viewBox.baseVal;
+      const w = svg ? svg.getBoundingClientRect().width : 0;
+      if (!vb || !vb.width || !w) return;
+      box.style.setProperty("--kb-lbl", `${Math.max(30, 12.5 / (w / vb.width)).toFixed(1)}px`);
+    };
+    fit();
+    if (typeof ResizeObserver === "function" && svg) { this._kbFit = new ResizeObserver(fit); this._kbFit.observe(svg); }
     this._kbIdx = -1;
     this._kbLevels = [];
   }
@@ -805,6 +817,8 @@ export class ReplayPlayer {
       b.className = "replay__cost";
       b.setAttribute("data-replay-cost", String(m.k));
       b.textContent = `${m.word}: ${secs(m.notice)} to notice, ${secs(m.fix)} to fix, ${speedText(m.cost, this.unit, 1)}.`;
+      /* Every replay control says what it does (check-share-replay, B). */
+      b.setAttribute("aria-label", `Go to your mistake in ${m.word}: ${secs(m.notice)} to notice, ${secs(m.fix)} to fix, ${speedText(m.cost, this.unit, 1)}`);
       b.addEventListener("click", () => { this.pause(); this.seek(m.k); });
       li.appendChild(b);
       list.appendChild(li);
@@ -818,6 +832,7 @@ export class ReplayPlayer {
       more.setAttribute("aria-expanded", "false");
       more.setAttribute("aria-controls", list.id);
       more.textContent = `Show all ${shown.length}`;
+      more.setAttribute("aria-label", `Show all ${shown.length} mistakes`);
       more.addEventListener("click", () => {
         list.querySelectorAll("li[hidden]").forEach((li) => { li.hidden = false; });
         more.remove();
@@ -1253,6 +1268,7 @@ export class ReplayPlayer {
     this.destroyed = true;
     this.playing = false;
     if (this._raf) { cancelAnimationFrame(this._raf); this._raf = null; }
+    if (this._kbFit) { try { this._kbFit.disconnect(); } catch {} this._kbFit = null; }
     if (this.button && this._onToggleClick) {
       this.button.removeEventListener("click", this._onToggleClick);
       this.button.__ttToggleBound = Math.max(0, (this.button.__ttToggleBound || 1) - 1);
