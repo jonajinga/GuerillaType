@@ -203,7 +203,7 @@ export const setLeagues = (on) =>
    why? }: time typed in replayed runs, in the window running now.
    GET /lb/skill?lang=&layout= -> { board, lang, layout, entries: [{ rank,
    handle, xp, wpm, level, layout, public, pic }], total, now, version,
-   me?, mine? }: skill XP from replayed ranked runs. Each is public and
+   me?, mine? }: measured speed from replayed ranked runs, highest first (xp is the sum stored with it, not shown). Each is public and
    asked for without credentials signed out, as a board is. An account
    service from before release 88 answers 404 (no_board). */
 export const getTimeTyped = (period, { anonymous } = {}) =>

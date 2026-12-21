@@ -8,7 +8,7 @@
      runs, duels and group races), in the window chosen in Filters:
      Today, This week (where it opens), This month or This year, each as
      it runs now, with "Resets in" by the service's clock.
-   - Skill: skill XP from replayed ranked runs, in the language and the
+   - Skill: measured speed from replayed ranked runs, in the language and the
      layout chosen in Filters ("All layouts" shows each person's best).
    - Who asks for what is as on any board: signed out, one public
      request with no cookie; signed in, with the session, for your own
@@ -28,7 +28,7 @@ import { boardFor, layoutName, isRankedLayout, periodOf, windowOf } from "../eng
 import { RANKED_LANG_NAMES } from "../engine/ranked-words/langs.js";
 import {
   TIME_BOARD, TIME_WINDOWS, TIME_WINDOW_NAMES, TIME_OPENS_ON, SKILL_MIN_RUNS, SKILL_MIN_KEYS,
-  skillBoardFor, skillLangOf, timeText, xpText,
+  skillBoardFor, skillLangOf, timeText,
 } from "../engine/time-skill.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
 import { swipeToClose } from "../util/sheet-swipe.js";
@@ -201,10 +201,10 @@ function cell(cls, text) {
 }
 
 /* A row's figure and the line under it (beside it on a computer). */
-const valueOf = (e) => (kind === "time" ? timeText(e.ms) : xpText(e.xp));
+const valueOf = (e) => (kind === "time" ? timeText(e.ms) : `${speedText(e.wpm, UNIT)} measured speed`);
 const detailOf = (e) => (kind === "time"
   ? `${e.runs} ${e.runs === 1 ? "run" : "runs"}`
-  : `Level ${e.level}, ${speedText(e.wpm, UNIT)}`);
+  : `Level ${e.level}`);
 
 function row(e, me) {
   const tr = document.createElement("tr");
@@ -251,7 +251,7 @@ function render(data) {
   paintMe(data, entries);
   el.note.textContent = kind === "time"
     ? "Time typed counts ranked runs, duels and camp races the server replayed, at 95% accuracy or better, with a gap between keys counting one second at most. A run that overlaps one already counted counts nothing."
-    : `Skill XP is worked out by the server from each person's last ranked runs of 30 seconds or more on timed and word tests in ${langName()}, on the layout chosen in Settings, so it can differ from the XP on your Stats.`;
+    : `Skill ranks measured speed, worked out by the server from each person's last ranked runs of 30 seconds or more on timed and word tests in ${langName()}, on the layout chosen in Settings, so it can differ from the measured speed on your Stats.`;
   el.note.hidden = false;
   paintPlay();
   el.boardBox.hidden = false;
@@ -278,7 +278,7 @@ function paintMe(data, entries) {
   b.querySelector(".lb__n").textContent = String(m.rank);
   b.querySelector(".lb__me-th").textContent = ordinal(m.rank).slice(String(m.rank).length);
   fillDisc(b.querySelector(".lb__disc"), myHandle(), myPicture());
-  const gap = above ? (kind === "time" ? timeText(Math.max(0, above.ms - m.ms)) : xpText(Math.max(0, above.xp - m.xp))) : "";
+  const gap = above ? (kind === "time" ? timeText(Math.max(0, above.ms - m.ms)) : speedText(Math.max(0, above.wpm - m.wpm), UNIT)) : "";
   b.querySelector(".lb__me-sub").textContent = above ? `${gap} to ${ordinal(m.rank - 1)}` : `${ordinal(m.rank)} of ${(Number(data.total) || 1).toLocaleString("en-US")}`;
   b.querySelector(".lb__wpm").textContent = valueOf(m);
   b.setAttribute("aria-label", `You, ${ordinal(m.rank)}, ${valueOf(m)}`);

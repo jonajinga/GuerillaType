@@ -52,7 +52,7 @@ export const HUB_GROUPS = [
   ["quotes", "Quotes", ["quote-short", "quote-medium", "quote-long"]],
   ["code", "Code", CODE_LISTS.map((c) => `code-${c}`)],
   /* Release 88: two boards that are not of one test. Time typed counts
-     effort in every language; Skill is skill XP in the language chosen
+     effort in every language; Skill is measured speed in the language chosen
      (engine/time-skill.js). */
   ["time-skill", "Time and skill", ["time-typed", "skill"]],
 ];

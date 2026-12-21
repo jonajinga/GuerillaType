@@ -26,7 +26,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Settings: the number's label only. Its stored value and every id are unchanged, so no setting is lost.
 - Guide: XP and levels is Measured speed and levels. The slug stays /guide/xp-and-levels/, and the heading id `xp-and-levels` is an alias for `measured-speed-and-levels` in scripts/lib/anchors/guide-ids.json. The glossary's XP row is a Measured speed row.
 - Privacy and You, Your public page: your level and measured speed. The public summary still carries `skill.xp` (the Worker requires it), so the lists of what is published say a skill number comes with the level that the page does not show.
-- Left as they were for a decision: the Skill leaderboard and its server-side XP (workers/api/src/lb/time-skill.ts, pages/leaderboards-time-skill.js, the privacy sentence about the skill XP, check-time-skill-boards), the guide's Time typed and skill, the desk planner's drafts (scripts/build-planner.mjs, workers/api/src/planner/drafts.json), and the code names `xp`, data-xp and results__xp.
+- Skill board (the owner approved, December 21, 2026): ranked by the measured speed skillOf already worked out (`wpm`, highest first), shown as "62.40 wpm measured speed" in the reader's unit with the level beside it, so its order may shift. workers/api/src/lb/time-skill.ts orders by wpm in the board, each person's best track and the hub rows (which now send wpm beside xp). lb_skill keeps its xp column and the API still sends xp (additive only, so the running Worker keeps working); nothing reads it. engine/time-skill.js loses xpText. Guide (Time typed and skill), the board's note, the privacy sentence and the desk drafts (build-planner and drafts.json together) say measured speed. A new Worker test shows the order ignores the stored xp.
+- The code names `xp`, data-xp and results__xp stay.
 
 ## Release 591: Weekly leagues by rating, with new names (2026-12-22)
 

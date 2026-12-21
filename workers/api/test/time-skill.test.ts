@@ -6,14 +6,14 @@ import { periodOf, rankedText, shiftPeriod } from "../../../src/assets/js/engine
 import { verifyRun, VERIFY_LIMITS } from "../../../src/assets/js/engine/verify.js";
 import { PARAMS } from "../../../src/assets/js/engine/skill.js";
 import {
-  FAIR_ACC, SKILL_KEEP_RUNS, SKILL_MIN_KEYS, SKILL_MIN_RUNS, countedMs, effectiveWpm, isSkillRun, skillOf, timeText, xpText,
+  FAIR_ACC, SKILL_KEEP_RUNS, SKILL_MIN_KEYS, SKILL_MIN_RUNS, countedMs, effectiveWpm, isSkillRun, skillOf, timeText,
 } from "../../../src/assets/js/engine/time-skill.js";
 import { anonHeaders, call, clearAll, honestSubmission, pack, putEntry, signIn, typeRun } from "./social-helpers.js";
 
 /* Time typed and Skill (release 88; plans/boards.md, "Release 88, Time
    typed and skill boards"): time typed in runs the server replayed, by
    day, week, month and year, for people on the boards; and a standing
-   board of skill XP per language and layout, from replayed ranked runs. */
+   board of measured speed per language and layout, from replayed ranked runs. */
 
 beforeEach(clearAll);
 
@@ -75,11 +75,10 @@ describe("the rules", () => {
       .toBe(Math.round(100 * 200 + 10 * 150 + 10 * 150 + 5 * 50));  // a part is at most 150 wpm
   });
 
-  it("says time and XP plainly", () => {
+  it("says time plainly", () => {
     expect(timeText(4 * 3600_000 + 12 * 60_000 + 30_000)).toBe("4 h 12 min");
     expect(timeText(12 * 60_000 + 5_000)).toBe("12 min 5 s");
     expect(timeText(45_000)).toBe("45 s");
-    expect(xpText(7214)).toBe("7,214 XP");
   });
 });
 
@@ -268,7 +267,17 @@ describe("Skill", () => {
     expect(sent[0].wpm).toBeGreaterThan(0);
   });
 
-  it("ranks by XP per language and layout; every layout shows each person's best track", async () => {
+  it("ranks by the measured speed, not the stored xp, highest first", async () => {
+    const a = await signIn(), b = await signIn();
+    for (let i = 0; i < 3; i++) { await keep(a, "qwerty", 60); await keep(b, "qwerty", 65); }
+    /* The sum is still stored; give the slower typist the bigger one, and the order must not follow it. */
+    await env.DB.prepare("UPDATE lb_skill SET xp = 99999 WHERE user_id = ?").bind(a.u.id).run();
+    const out = (await getSkill()).out;
+    expect(out.entries.map((e: any) => [e.rank, e.handle, e.wpm])).toEqual([[1, b.u.handle, 65], [2, a.u.handle, 60]]);
+    expect(out.entries[1].xp).toBe(99999);
+  });
+
+  it("ranks by measured speed per language and layout; every layout shows each person's best track", async () => {
     const a = await signIn(), b = await signIn(), c = await signIn();
     for (let i = 0; i < 3; i++) {
       await keep(a, "qwerty", 60);
