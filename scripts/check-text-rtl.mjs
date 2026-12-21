@@ -197,6 +197,15 @@ const FIRST_EDGE = () => {
 };
 const runState = (p) => p.evaluate(() => ({ errors: window.__tt.errors, done: !!window.__tt.finished || document.getElementById("tt-stage").dataset.state === "done" }));
 
+/* The cursor glides to its next place (Smooth cursor motion), 180 ms at
+   the pace a new profile starts with, and further where a mixed line jumps
+   from one side of a run to the other. Where it stands is read once the
+   glide is over; it must end, within two seconds. */
+const caretAtRest = (p) => p.waitForFunction(() => {
+  const c = document.querySelector("#tt-text .tt-caret:not(.tt-caret--trail)");
+  return !!c && c.getAnimations().every((a) => a.playState !== "running" || a.effect.getComputedTiming().iterations === Infinity);
+}, null, { timeout: 2000, polling: "raf" });
+
 /* Walk a run: measure the cursor at the start, a third of the way, the
    first character of the second line, and the last character, typing as a
    person would; then type the rest. */
@@ -211,6 +220,7 @@ async function walk(p, label, { every = false, wait = 260 } = {}) {
   for (const k of marks) {
     if (k > at) { await typeKeys(p, chars.slice(at, k)); at = k; }
     await p.waitForTimeout(every ? 150 : wait);
+    await caretAtRest(p);
     const m = await p.evaluate(MEASURE, k);
     if (!m.skip) results.push(m);
   }
