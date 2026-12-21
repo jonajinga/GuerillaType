@@ -54,7 +54,7 @@ export async function markReportsGone(env: Env, userId: string, at = nowIso()): 
   }
 }
 
-/* POST /lb/report for a race run or a duel run (P3; migration 0105).
+/* POST /lb/report for a race run or a duel run (P3; migration 0106).
    The primary key of lb_flags is (board, period, user_id, reporter_id),
    so a run off the boards puts its kind in `board` ("race" or "duel")
    and its id in `period` (the race's id, or the duel's), which keeps one
@@ -70,7 +70,7 @@ export async function writeRunReport(env: Env, kind: "race" | "duel", id: string
 
 /* POST /lb/report: one report per reporter per entry; a second one makes
    it anew, on an entry that stands, and brings a run the owner cleared
-   (migration 0105) back to the desk's list. A database without the
+   (migration 0106) back to the desk's list. A database without the
    newest columns falls back to the older writes. */
 export async function writeReport(env: Env, board: string, period: string, userId: string, reporterId: string, reason: string): Promise<void> {
   const at = nowIso();

@@ -28,7 +28,7 @@ import type { Env } from "../env.js";
    run leaves the rating at the next recompute, and not before.
 
    A race run or a duel run is removed by marking it (removed_at, migration
-   0105): it leaves that race's or duel's replay and results, the duel
+   0106): it leaves that race's or duel's replay and results, the duel
    record and Race now's recordings, and its reports are marked gone. A
    race is not rated yet; once a release rates races, the run's row says
    where to take it out of the rating. Typing time and Service already
@@ -39,7 +39,7 @@ import type { Env } from "../env.js";
 const noColumn = (e: unknown) => /no such column/i.test(String((e as Error)?.message ?? e));
 
 /* How many reported runs wait, for GET /desk/count. Never throws; a
-   database without migration 0105 counts none. */
+   database without migration 0106 counts none. */
 export async function reportsCount(env: Env): Promise<number> {
   try {
     const r = await env.DB.prepare(
@@ -93,7 +93,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     kind: "board", board: r.board, period: r.period, handle: r.handle, wpm: r.wpm, acc: r.acc, at: r.at, proof: !!r.proof,
     reports: r.reports, reasons: reasonsOf(r), last: r.last,
   }));
-  /* Race runs and duel runs. A database without migration 0105's columns
+  /* Race runs and duel runs. A database without migration 0106's columns
      has none to list. */
   try {
     const races = (await env.DB.prepare(
