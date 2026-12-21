@@ -337,7 +337,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   // link preview shows (functions/d/[[code]].js).
   const openGhost = match(pathname, "/duels/open/:code/ghost");
   if (openGhost && m === "GET") return openDuels.ghost(request, env, ctx, openGhost.code!);
-  // Replays from the duel record (release 590): an open duel's maker and
+  // Replays from the duel record (release 583): an open duel's maker and
   // one counted challenger, played back together.
   const openReplay = match(pathname, "/duels/open/:code/replay");
   if (openReplay && m === "GET") return openDuels.replay(request, env, ctx, openReplay.code!);
@@ -352,7 +352,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (duelDecline && m === "POST") return duels.decline(request, env, ctx, duelDecline.id!);
   const duel = match(pathname, "/duels/:id");
   if (duel && m === "GET") return duels.get(request, env, ctx, duel.id!);
-  // Replays from the duel record (release 590): a friends' duel's two runs.
+  // Replays from the duel record (release 583): a friends' duel's two runs.
   const duelReplay = match(pathname, "/duels/:id/replay");
   if (duelReplay && m === "GET") return duels.replay(request, env, ctx, duelReplay.id!);
   const duelRun = match(pathname, "/duels/:id/run");

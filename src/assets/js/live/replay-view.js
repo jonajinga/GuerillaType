@@ -7,7 +7,7 @@
    createReplayView({ id, data, speed, say, onRound, onClose, onRace, onAgain }) -> { el, ready, destroy, ... }
      data     the service's answer (GET /live/replay/<code>, or a duel's own,
               GET /duels/:id/replay and GET /duels/open/:code/replay, release
-              590, which may carry the duel's `text`): board, seed,
+              583, which may carry the duel's `text`): board, seed,
               round, rounds and each racer's codename, picture, place,
               speed and log. A racer whose log is left out (they turned off
               Let others replay my races), or does not play to the end,
@@ -519,7 +519,7 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
 
   /* The logs are played once, and the page is ready to play. */
   const ready = (async () => {
-    /* A duel made from a run's own words (release 590) brings its text. */
+    /* A duel made from a run's own words (release 583) brings its text. */
     text = typeof data.text === "string" && data.text ? data.text : rankedText(data.board, data.seed);
     const list = Array.isArray(data.racers) ? data.racers : [];
     const built = await Promise.all(list.map(async (r, k) => ({

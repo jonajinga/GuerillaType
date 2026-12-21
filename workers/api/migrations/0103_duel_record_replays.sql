@@ -1,4 +1,4 @@
--- Replays from the duel record (release 590; src/social/duel-record.ts).
+-- Replays from the duel record (release 583; src/social/duel-record.ts).
 --
 -- duel_results gains the duel each result came from, so a row of Your
 -- record can open that duel and its replay:

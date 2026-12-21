@@ -394,7 +394,7 @@ async function recordRun(env: Env, id: string, userId: string, col: "a" | "b", b
 }
 
 /* GET /duels/:id/replay -> the two runs of a duel both have typed, to
-   play back together (release 590; duel-record.ts pairReplay), to either
+   play back together (release 583; duel-record.ts pairReplay), to either
    of the two only. 404 while one has not typed it, for a duel typed
    before its logs were kept, across a block, and when either turned off
    Let others replay my races. */
@@ -445,7 +445,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
   const checked = checkedRun(d.board, d.seed, body.log, () => new HttpError(404, "not_found", "That duel is gone."), duelText(d) ?? undefined);
   await recordRun(env, id, user.id, a ? "a" : "b", d.board, checked);
   /* The log the replay accepted, so the two runs can be played back
-     together (release 590, GET /duels/:id/replay). It never costs the run. */
+     together (release 583, GET /duels/:id/replay). It never costs the run. */
   try {
     await ensureRecord(env);
     await env.DB.prepare(`INSERT INTO duel_run_logs (duel_id, user_id, log) VALUES (?, ?, ?) ON CONFLICT DO NOTHING`).bind(id, user.id, body.log).run();

@@ -1,4 +1,4 @@
-/* Watch the replay of a duel (release 590): the two runs of a duel played
+/* Watch the replay of a duel (release 583): the two runs of a duel played
    back together, both cursors on one clock, with the live race's replay
    view (live/replay-view.js), never a second one. Offered on a duel's own
    page once both have typed it, open or ended: a friends' duel

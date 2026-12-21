@@ -92,7 +92,7 @@
         while it is empty (the last never); the record's rows read "3 to
         1" and open the last ten results; signed out it is the list and
         Sign in; every button 44 px tall; nothing cut off or under 12 px.
-        Replays from the record (release 590): migration 0103 adds the
+        Replays from the record (release 583): migration 0103 adds the
         duel each result came from and a friends' duel's logs; the routes
         GET /duels/:id/replay and /duels/open/:code/replay sit above
         /duels/:id and leave out a duel when either turned off Let others
@@ -323,7 +323,7 @@ console.log("\n## M. Duels, one page (the source; release 417, D6)");
   const u = read("src/assets/js/pages/u-boot.js");
   chk(/async function paintDuelRecord\(handle\)/.test(u) && /Your duels with \$\{handle\}/.test(u) && /if \(!me \|\| me === handle\) return;\s+paintDuelRecord\(handle\)/.test(u) && !/Your duels with/.test(read("src/u.njk")), "a public page shows the viewer their own record in one row, made in script, never in the page");
   chk(existsSync(join(ROOT, "src/changelog/release-417.md")) && /New: Duels is one page/.test(read("src/changelog/release-417.md")), "What's new release 417 is there");
-  /* Replays from the record (release 590). */
+  /* Replays from the record (release 583). */
   const m2 = readdirSync(join(ROOT, "workers/api/migrations")).find((f) => /^0103_/.test(f));
   const sql2 = m2 ? read(`workers/api/migrations/${m2}`) : "";
   chk(/ALTER TABLE duel_results ADD COLUMN src TEXT;/.test(sql2) && /ALTER TABLE duel_results ADD COLUMN ref TEXT;/.test(sql2)
@@ -1002,7 +1002,7 @@ if (BASE && on) {
         { handle: LONG, pic: null, mine: 0, theirs: 2, ties: 0, lastAt: "2026-12-08T12:00:00.000Z" },
       ],
     };
-    /* The first names its duel (release 590), the second, from before, does not. */
+    /* The first names its duel (release 583), the second, from before, does not. */
     const RESULTS = { handle: ONE, mine: 3, theirs: 1, ties: 1, results: [
       { mine: 87.3, theirs: 74.1, kind: "duel", at: "2026-12-09T12:00:00.000Z", src: "friend", ref: "DuelCCCC3333" },
       { mine: 80, theirs: 91.5, kind: "open", at: "2026-12-05T12:00:00.000Z" },
@@ -1091,7 +1091,7 @@ if (BASE && on) {
       chk(!sheet.clipped.length && !sheet.tiny && sheet.closeH >= 44, `${w}the detail is not cut off, and its Close is 44 px tall`, JSON.stringify([sheet.clipped, sheet.tiny, sheet.closeH]));
       const l0 = sheet.links[0];
       chk(!!l0 && l0.href === "/practice/?duel=DuelCCCC3333" && l0.whole && l0.h >= 44 && l0.chev && /^Watch the duel of December \d{1,2}: 87\.30? wpm to 74\.10? wpm$/.test(l0.name),
-        `${w}a result that names its duel is a link row to it, the whole row, 44 px, with a chevron, named "Watch the duel of December 9" (release 590)`, JSON.stringify(l0));
+        `${w}a result that names its duel is a link row to it, the whole row, 44 px, with a chevron, named "Watch the duel of December 9" (release 583)`, JSON.stringify(l0));
       chk(sheet.links.length === 2 && sheet.links[1] === null, `${w}a result from before names no duel and is a plain row`, JSON.stringify(sheet.links));
       chk(!v.errors.length, `${w}no page errors`, v.errors.join(" | "));
       await v.ctx.close();

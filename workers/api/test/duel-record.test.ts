@@ -174,7 +174,7 @@ describe("what waits for you", () => {
   });
 });
 
-/* Replays from the record (release 590, migration 0103): each result names
+/* Replays from the record (release 583, migration 0103): each result names
    the duel it came from, and the duel's two runs play back together for
    the two of them only, never when either turned off Let others replay my
    races. */

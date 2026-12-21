@@ -1,7 +1,7 @@
 ---
-release: 590
-date: 2026-12-20
-order: 618
+release: 583
+date: 2026-12-21
+order: 611
 title: "Watch your duels again"
 labels: [compete]
 accounts: true

@@ -192,7 +192,7 @@ export const getOpenDuel = (code) => apiFetch(`/duels/open/${enc(code)}`, { quie
    the maker's run, raced as a second cursor; `log` is null for a duel
    made before logs were kept. */
 export const getOpenDuelGhost = (code) => apiFetch(`/duels/open/${enc(code)}/ghost`, { quiet: true });
-/* Replays from the duel record (release 590): the two runs of a duel, to
+/* Replays from the duel record (release 583): the two runs of a duel, to
    play back together, in the live replay's shape. GET /duels/:id/replay
    for a friends' duel; GET /duels/open/:code/replay?with=<handle> for an
    open duel, `with` naming the challenger when you made it. 404 when there
