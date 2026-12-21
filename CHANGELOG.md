@@ -18,6 +18,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 586: Your picture keeps your latest choice (2026-12-21)
+
+- A disc that wears gear is drawn after its items' drawings load. social/person.js (dress) asked whether its drawing was still wanted before that wait and not after it, so an older drawing that arrived late took the place of a newer choice, and kept the room for the newer one's gear. It now asks again once the drawing is ready. check-gear-room failed now and then on the same fault; it also loaded a second copy of person.js, without the page's version, and now uses the page's own.
+- The run chart's styles (pages/run-detail.css) left global.css, 44.1 KB compressed and over its 44 KB, for the bundles of the typing page, Stats, Settings and a shared run, where the results card's already are.
+- Six checks failed for reasons of their own, and none is weaker for the change: share-replay, input-extras, coach, popular-passages, text-rtl and small-settings. Each commit gives its reason.
+
 ## Release 585: the reading data moves to its own host (2026-12-21)
 
 - Cloudflare Pages takes 20,000 files in a deploy, and the accounts build held 17,887. The books' outlines and parts (3,752 files), the 1911 encyclopedia (1,081), the dictionary (787) and the covers with their thumbnail sheets (1,697) now come from https://data.guerillatype.com in the build Cloudflare makes; that build holds 10,570 files. Every other build, and every gate, still serves them from _site.
