@@ -6,10 +6,11 @@ R2 (sync blobs). No framework, no `nodejs_compat` — Web Crypto and `fetch`
 only, which keeps cold starts cheap. Cold start is on the critical path
 for a sign-in redirect, so that matters.
 
-> **Status.** Not deployed. The site only talks to this Worker when it is
-> built with `GT_ACCOUNTS=1` (see `src/_data/site.js`); the default build
-> has no account markup, loads no account code and makes no request here.
-> Deploy this first, then switch the flag on in the Pages build.
+> **Status.** Live since November 9, 2026, at `api.guerillatype.com`. The
+> site only talks to this Worker when it is built with `GT_ACCOUNTS=1` (see
+> `src/_data/site.js`); the default build has no account markup, loads no
+> account code and makes no request here. Every route is listed in
+> [`docs/accounts-api.md`](../../docs/accounts-api.md).
 
 ## Design notes worth knowing before you change anything
 
@@ -97,47 +98,11 @@ for a sign-in redirect, so that matters.
 
 ## Routes
 
-| Method | Path | Auth | Purpose |
-|---|---|---|---|
-| GET | `/health` | — | liveness |
-| GET | `/auth/login?provider=&redirect=` | — | sign the `state`, set the nonce cookie, 302 to the provider |
-| GET | `/auth/callback/:provider` | — | check the state, exchange the code, set the session cookie, 302 to the app |
-| POST | `/auth/passkey/options` | — | a signed challenge for signing in with a passkey |
-| POST | `/auth/passkey` | — | check the passkey's answer, set the session cookie |
-| GET | `/auth/passkeys` | session | the account's passkeys (name, added, last used) |
-| POST | `/auth/passkeys/options` | session | a signed challenge for adding a passkey |
-| POST | `/auth/passkeys` | session | keep the passkey the browser made (ten at most) |
-| DELETE | `/auth/passkeys/:id` | session | remove one |
-| POST | `/auth/email` | — | `{ email, redirect }`: mail a one-use sign-in link |
-| GET | `/auth/callback/email?token=` | — | the page the emailed link opens; changes nothing |
-| POST | `/auth/email/verify` | — | that page's button: claim the link, set the session cookie, 303 to the app |
-| GET | `/auth/me` | yes | `{ user: {…, providers}, expiresAt }` |
-| POST | `/auth/handle/reroll` | yes | a new generated handle |
-| POST | `/auth/logout` | optional | delete this session; idempotent |
-| POST | `/auth/logout-all` | yes | delete every session for the user |
-| DELETE | `/auth/account` | yes | erase the account and everything stored for it |
-| GET | `/sync[?rev=]` | yes | which profile blobs the account has, which profiles were deleted, and the account's revision; `{ unchanged: true }` when `rev` is current |
-| PUT | `/sync/:profileId?device=&name=` | yes | write this device's blob; 409 if the profile was deleted, unless `resurrect=1` |
-| GET | `/sync/:profileId/:deviceId` | yes | read one device's blob |
-| DELETE | `/sync/:profileId` | yes | forget a profile on every device, and remember that it was forgotten |
-| GET | `/me/public` | yes | `{ public, handle, profileId?, updatedAt? }`: is my public profile on |
-| PUT | `/me/public` | yes | `{ profileId, summary }` (16 KB max): publish; the summary is validated and clamped, unknown keys dropped |
-| DELETE | `/me/public` | yes | withdraw it; the row is deleted |
-| GET | `/me/badges` | yes | `{ badges: [{ id, grantedAt }] }` |
-| PUT | `/me/picture` | yes | `{ pic }`: the account's picture id, or `""` for none (release 41b); friends see it always, wherever a friend is shown |
-| GET | `/u/:handle` | — | `{ handle, since, updatedAt, summary, verified, badges }`; 404 unless public; cached 60 s |
-| POST | `/lb/ticket` | yes | `{ board }` -> `{ ticket, seed, board, period, issuedAt, expiresAt }`; single use, ten minutes |
-| POST | `/lb/submit` | yes | `{ ticket, log, claimed: { wpm, raw, acc, ms }, board?, prefs? }` (64 KB max): replay and rank |
-| GET | `/lb/:board?period=&friends=1` | optional | top 100, plus `me` when signed in; public and cached 60 s when signed out |
-| GET | `/lb/:board/proof/:handle?period=` | — | an entry's stored keystroke log, seed and text; cached 60 s |
-| DELETE | `/lb/me` | yes | remove all my entries and proofs |
-| POST | `/lb/report` | yes | `{ board, period, handle, reason }`; ten a day |
-| GET | `/friends` | yes | `{ following: [{ handle, mutual, public, pic }], followers: [{ handle, public, pic }] }`; `pic` is a friend's account picture always, anyone else's only while their public page is on |
-| POST | `/friends/:handle` | yes | follow (100 max) -> `{ handle, mutual }` |
-| DELETE | `/friends/:handle` | yes | unfollow |
-| GET | `/blocks` | yes | `{ blocked: [handle] }` |
-| POST | `/blocks/:handle` | yes | block: hides their entries from me and removes follows both ways |
-| DELETE | `/blocks/:handle` | yes | unblock |
+Every route, by area, is in [`docs/accounts-api.md`](../../docs/accounts-api.md).
+That page is made from this folder's code by `node scripts/accounts-api-doc.mjs`
+(run it in the repository root), and `npm run accounts-api` there fails when
+a route and the page disagree. Edit the code and regenerate the page; never
+edit the table.
 
 ## Local development
 
