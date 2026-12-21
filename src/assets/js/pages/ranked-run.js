@@ -53,6 +53,8 @@
 import { boardSpec, boardPlainLetters, windowOf, periodOf, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, yearText, yearParagraphs, dailySeed } from "../engine/ranked.js";
 import { boardName, boardPhrase, dailyLanguage, preflight, reasonText, errorText, periodPhrase, ordinal, RANKED_ENGINE, todayUtc, PENDING_TEXT } from "../lb/boards.js";
 import { icon } from "../util/icons.js";
+import { kindOf } from "../engine/rating.js";
+import { verifiedMark } from "../lb/verified.js";
 import { speedUnit, speedText, inUnit } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
 import { getActive } from "../profiles.js";
@@ -431,6 +433,11 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
         const safe = htmlEscape(o.text);
         verdict.innerHTML = safe.includes(place) ? safe.replace(place, `<strong class="ranked-result__place${o.rank === 1 ? " is-first" : ""}">${place}</strong>`) : safe;
       } else verdict.textContent = o.text;
+      /* Verified, the badge beside the word and never alone, leads the
+         line; it links to what the word means (guide, How ranking works). */
+      if (o.verified && o.state === "posted") {
+        verdict.prepend(verifiedMark(), " ");
+      }
       verdict.dataset.state = o.state;
       if (o.state === "posted" || o.state === "refused") verdict.dataset.accepted = o.state === "posted" ? "1" : "0";
       if (o.reason) verdict.dataset.reason = o.reason;
@@ -482,19 +489,23 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     }
     /* A very fast run waits for the owner's review (release 246). */
     if (res.pending) return { state: "posted", reason: "pending", text: PENDING_TEXT };
+    /* A run the server replayed and accepted on a rated board is
+       Verified (rating plan, P3): its numbers are the server's own. A run
+       that waits for review is not yet. */
+    const verified = !!kindOf(board);
     const wpm = (n) => speedText(n, unit);
     /* The weekly hour gives no place until it closes (release 63). */
     if (spec.hour) {
       const closes = Date.parse(res.hour && res.hour.closesAt);
       const when = Number.isFinite(closes) ? ` at ${localTime(closes)}, your time` : "";
-      return { state: "posted", text: `Posted to the weekly hour, with ${wpm((res.computed || {}).wpm)}. The results appear when the hour closes${when}.` };
+      return { state: "posted", verified, text: `Posted to the weekly hour, with ${wpm((res.computed || {}).wpm)}. The results appear when the hour closes${when}.` };
     }
     const w = shownWindow(res);
     const when = whenOf(w.period);
     const best = w.best || res.best || {};
     const place = w.rank ? ordinal(w.rank) : "";
-    if (w.improved) return { state: "posted", rank: w.rank, top: w.rank === 1, text: `Posted to ${boardPhrase(board)}: ${place} ${when}.` };
-    return { state: "posted", rank: w.rank, text: `Posted to ${boardPhrase(board)}. Your best ${when} is still faster: ${wpm(best.wpm)}, ${place}.` };
+    if (w.improved) return { state: "posted", verified, rank: w.rank, top: w.rank === 1, text: `Posted to ${boardPhrase(board)}: ${place} ${when}.` };
+    return { state: "posted", verified, rank: w.rank, text: `Posted to ${boardPhrase(board)}. Your best ${when} is still faster: ${wpm(best.wpm)}, ${place}.` };
   }
 
   /* Send one run, once (posts, below). `onWait` hears what the card

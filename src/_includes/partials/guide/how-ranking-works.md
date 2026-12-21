@@ -23,6 +23,10 @@ board -> count
 - A posted run counts toward the rating, the leagues and time typed, as each of those pages says.
 {% endguideFlow %}
 
+### Verified
+
+A run on a rated board that the server replayed and accepted shows **Verified**, with its badge, on its results card. Its speed and accuracy are the server's own, measured from your keystrokes against the text it gave you, so nothing in them is taken on trust from your browser. A run that waits for the owner's review is not marked until it is cleared. The [Rating](/guide/rating/) section lists the rated boards.
+
 ### What counts toward a board
 
 Speed counts only whole words typed right, with the space after each, as everywhere on the site: a word with a mistake left in, or one the time cut off, counts for nothing, and a mistake you fix before the end costs time and accuracy, not the word. A run needs 95% accuracy or better. A run is posted once. Your best run in a window is your entry there; a faster one replaces it.
