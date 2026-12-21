@@ -48,6 +48,7 @@
 import { createWatchRace } from "./watch-view.js";
 import { timelineOf, positionAt, standings, totalOf, clockLine, clockWords } from "./replay-plan.js";
 import { rankedText } from "../engine/ranked.js";
+import { ensureBoardTexts } from "../engine/board-texts.js";
 import { popupButton } from "../util/popup-button.js";
 import { icon } from "../util/icons.js";
 import { ordinal } from "../social/place-list.js";
@@ -520,6 +521,7 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
   /* The logs are played once, and the page is ready to play. */
   const ready = (async () => {
     /* A duel made from a run's own words (release 583) brings its text. */
+    if (!(typeof data.text === "string" && data.text)) await ensureBoardTexts(data.board);
     text = typeof data.text === "string" && data.text ? data.text : rankedText(data.board, data.seed);
     const list = Array.isArray(data.racers) ? data.racers : [];
     const built = await Promise.all(list.map(async (r, k) => ({

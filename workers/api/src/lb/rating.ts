@@ -4,7 +4,7 @@ import { HANDLE_RE, boardHeaders, cacheHeaders, limitClient, limitUser, readJson
 import { FLAG_PREFIX } from "../../../../lib/og/flags.js";
 import {
   BEST_RUNS, D_MAX, D_MIN, blendDifficulty, isFreshBoard, isSeason, isShortBoard, kindOf, observeDifficulty, placeText,
-  priorOf, countedRuns, ratingOf, runPoints, seasonOf, textKey,
+  priorOf, countedRuns, ratingOf, raceKindOf, runPoints, seasonOf, textKey,
 } from "../../../../src/assets/js/engine/rating.js";
 import { boardLang, boardSpec, periodEnd, periodOf, periodStart, rankedText, shiftPeriod } from "../../../../src/assets/js/engine/ranked.js";
 import { TICKET_TTL_MS } from "./ticket.js";
@@ -42,6 +42,9 @@ const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n
 export interface RatedRun {
   board: string; layout: string; text: string; wpm: number; acc: number;
   chars: number; cursor: number; nonce: string; startMs: number;
+  /* A live race's or a duel's run is rated under its own kind, not its
+     board's (recordRatedRace). */
+  kind?: string;
 }
 
 /* The difficulty a run is worked out with, and its own prior: a fixed
@@ -78,7 +81,7 @@ const keptOfBoard = (board: string) => (isShortBoard(board) ? 15 : 75);
 /* Writes one run, keeping only the best run of each text. Returns
    whether the row moved, and the run's points. */
 async function putRun(env: Env, userId: string, r: RatedRun, nowMs: number, at: string) {
-  const kind = kindOf(r.board);
+  const kind = r.kind ?? kindOf(r.board);
   if (!kind) return null;
   const season = seasonOf(r.startMs) as string;
   const key = runKey(r.board, r.text, r.nonce);
@@ -125,7 +128,7 @@ async function storeRating(env: Env, userId: string, season: string, at: string)
    season's rating after it, or null when the board is not rated. A row
    is only written while the account exists. */
 export async function recordRated(env: Env, userId: string, r: RatedRun, nowMs: number) {
-  if (!kindOf(r.board)) return null;
+  if (!(r.kind ?? kindOf(r.board))) return null;
   /* A season is frozen at its close (release 580): a run whose ticket
      began in a season already closed counts for nothing. */
   const season = seasonOf(r.startMs) as string;
@@ -139,6 +142,47 @@ export async function recordRated(env: Env, userId: string, r: RatedRun, nowMs: 
     season: put.season, points: s.rating, runs: s.counted, runPoints: put.points, d: Math.round(put.d * 100) / 100,
     improved: put.improved, place: p.place, of: p.of, placeText: placeText(p.place, p.of),
   };
+}
+
+/* A counted run of a live race or a friends' duel (P5; plans/rating-and-
+   competition.md, Decisions, 7): the same points as any run, net speed x
+   the text's difficulty x the length factor, with no bonus for a win. It
+   is rated only on a text a board rates (raceKindOf), and only after the
+   Worker replayed the run's keystrokes and accepted it (social/replay.ts
+   checkedRun), which every caller has done. A fixed text, a quote or the
+   Daily, is kept under the text's own key, so it counts once by its best
+   run whether it was raced or typed on its board; a fresh text (50
+   words) is its own text each time. `id` names the race or the duel, so
+   a run is one row. A guest has no account and is never rated. Never
+   throws: a run's result does not wait on its rating. */
+export async function recordRatedRace(
+  env: Env, userId: string, r: { board: string; seed: number; text?: string | null; wpm: number; acc: number; chars: number; id: string },
+  nowMs = Date.now(),
+) {
+  try {
+    if (!userId || !raceKindOf(r.board)) return null;
+    const text = r.text || rankedText(r.board, r.seed);
+    return await recordRated(env, userId, {
+      board: r.board, layout: "", text, wpm: r.wpm, acc: r.acc, chars: r.chars, cursor: r.chars, nonce: r.id, startMs: nowMs,
+      kind: "races",
+    }, nowMs);
+  } catch (e) {
+    console.error("[guerillatype-api] a raced run was not rated", e);
+    return null;
+  }
+}
+
+/* A removed race run or duel run leaves the rating (lb/reported.ts): the
+   person's raced rows on the run's text and speed, in any season. The
+   stored rating is worked again at the next recompute, which reads only
+   the rows that remain. */
+export async function removeRatedRace(
+  env: Env, userId: string, r: { board: string; seed: number; text?: string | null; wpm: number; id: string },
+) {
+  if (!raceKindOf(r.board)) return;
+  const key = runKey(r.board, r.text || rankedText(r.board, r.seed), r.id);
+  await env.DB.prepare(`DELETE FROM rating_runs WHERE user_id = ? AND kind = 'races' AND text_key = ? AND ABS(wpm - ?) < 0.01`)
+    .bind(userId, key, r.wpm).run();
 }
 
 /* A season's rating from the person's runs, worked out again each time. */
@@ -459,6 +503,11 @@ export async function recomputeSeason(env: Env, season: string, nowMs = Date.now
   }
   await inChunks(env, writes);
   for (const u of people) await storeRating(env, u, season, at);
+  /* Someone whose every run was removed after a report (lb/reported.ts)
+     has no rows left to work a rating from, and so none. */
+  await env.DB.prepare(
+    `DELETE FROM ratings WHERE season = ? AND NOT EXISTS (SELECT 1 FROM rating_runs x WHERE x.season = ratings.season AND x.user_id = ratings.user_id)`,
+  ).bind(season).run();
   return { runs: runs.length, texts: priors.size, people: people.size };
 }
 

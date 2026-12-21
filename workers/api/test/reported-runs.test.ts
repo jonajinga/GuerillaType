@@ -63,9 +63,9 @@ const befriend = async (a: Who, b: Who) => {
 };
 const fast = (r: () => number) => 40 + Math.floor(r() * 80);
 const slow = (r: () => number) => 180 + Math.floor(r() * 240);
-async function friendsDuel(a: Who, b: Who) {
+async function friendsDuel(a: Who, b: Who, board?: string) {
   await befriend(a, b);
-  const d = (await call("POST", "/duels", { h: a.h, body: { to: b.u.handle } })).body;
+  const d = (await call("POST", "/duels", { h: a.h, body: { to: b.u.handle, ...(board ? { board } : {}) } })).body;
   const log = (gap: (r: () => number) => number, seed: number) =>
     pack(typeRun(rankedText(d.board, d.seed), d.board, { seed, gap, errRate: 0 }));
   expect((await call("POST", `/duels/${d.id}/run`, { h: a.h, body: { log: log(fast, 3) } })).status).toBe(200);
@@ -225,6 +225,27 @@ describe("Remove on a race run", () => {
     await decide({ kind: "race", id, handle: a.u.handle, action: "remove" });
     const rec = (await call("GET", `/duels/record/${b.u.handle}`, { h: a.h })).body;
     expect(rec).toMatchObject({ mine: 0, theirs: 0, ties: 0, results: [] });
+  });
+});
+
+describe("Remove on a rated run (P5)", () => {
+  const rated = (u: Who) => env.DB.prepare("SELECT kind, wpm FROM rating_runs WHERE user_id = ?").bind(u.u.id).all<any>().then((r) => r.results ?? []);
+
+  it("rates both runs of a friends' duel on 50 words, and Remove takes out only the reported person's", async () => {
+    const a = await signIn(), b = await signIn();
+    const id = await friendsDuel(a, b, "words-50");
+    expect(await rated(a)).toMatchObject([{ kind: "races" }]);
+    expect(await rated(b)).toMatchObject([{ kind: "races" }]);
+    await report(b, { kind: "duel", id, handle: a.u.handle, reason: "impossible" });
+    expect((await decide({ kind: "duel", id, handle: a.u.handle, action: "remove" })).status).toBe(200);
+    expect(await rated(a)).toEqual([]);
+    expect(await rated(b)).toMatchObject([{ kind: "races" }]);
+  });
+
+  it("rates nothing for a duel on a text no board rates", async () => {
+    const a = await signIn(), b = await signIn();
+    await friendsDuel(a, b);
+    expect(await rated(a)).toEqual([]);
   });
 });
 

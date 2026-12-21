@@ -58,7 +58,7 @@ export function placeList(rows) {
     if (r.won) li.dataset.won = "";
     const rated = Number.isFinite(Number(r.rating)) && Number(r.rating) > 0 ? Math.round(Number(r.rating)) : 0;
     const ratedText = rated ? rated.toLocaleString("en-US") : "";
-    li.setAttribute("aria-label", `${ordinal(r.place)}, ${r.handle}${rated ? `, rating ${ratedText}` : ""}, ${speed}, ${accText(r.acc)}`);
+    li.setAttribute("aria-label", `${ordinal(r.place)}, ${r.handle}${rated ? `, rating ${ratedText}` : ""}, ${speed}, ${accText(r.acc)}${r.verified ? ", verified" : ""}`);
 
     const place = document.createElement("span");
     place.className = "place-list__place";

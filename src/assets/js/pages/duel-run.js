@@ -46,6 +46,8 @@ import { seriesLine, roundLine } from "../social/best-of.js";
 import { codenameText, setCodename, ownRankNo } from "../social/rank-tag.js";
 import { placeList, placeTwo } from "../social/place-list.js";
 import { ratingFor, wantRatings } from "../social/ratings-of.js";
+import { raceKindOf } from "../engine/rating.js";
+import { verifiedMark } from "../lb/verified.js";
 import { whenText } from "../lb/countdown.js";
 import { browserAverage } from "../social/my-average.js";
 
@@ -134,7 +136,9 @@ const DUEL = {
      of you, the faster first, in place of the sentence. A handicap duel
      keeps its line, scored by shares, not by speed. */
   places: (d) => (d.mine && d.theirs && !d.handicap
-    ? { me: { wpm: d.mine.wpm, acc: d.mine.acc }, them: { handle: d.with || "Your friend", pic: d.pic, rankNo: d.withRankNo, wpm: d.theirs.wpm, acc: d.theirs.acc }, tie: 0.005 } : null),
+    ? { me: { wpm: d.mine.wpm, acc: d.mine.acc }, them: { handle: d.with || "Your friend", pic: d.pic, rankNo: d.withRankNo, wpm: d.theirs.wpm, acc: d.theirs.acc }, tie: 0.005,
+      /* Rated and replayed (P5): a duel on a quote's board or 50 words, not one made from a run's own words. */
+      verified: !d.text && raceKindOf(d.board) !== null } : null),
   /* Shared achievements (release 62): what finishing the duel earned you
      and your friend, said on the result to the one who finished it; the
      other hears in the inbox (62.1 A). */
@@ -857,8 +861,8 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
       me = acct.signedInHandle();
       pic = mp.shownPicture();
     } catch { /* the letter will do */ }
-    const you = { handle: me || "You", pic, rankNo: me ? ownRankNo() : undefined, you: true, wpm: p.me.wpm, acc: p.me.acc, rating: me ? ratingFor(me) : undefined };
-    const rows = placeTwo(you, { ...p.them, rating: ratingFor(p.them.handle) }, p.tie);
+    const you = { handle: me || "You", pic, rankNo: me ? ownRankNo() : undefined, you: true, wpm: p.me.wpm, acc: p.me.acc, rating: me ? ratingFor(me) : undefined, verified: !!p.verified };
+    const rows = placeTwo(you, { ...p.them, rating: ratingFor(p.them.handle), verified: !!p.verified }, p.tie);
     const faster = rows[0].place === rows[1].place ? "tie" : rows[0].you ? "me" : "them";
     return { rows, faster };
   }
@@ -881,7 +885,9 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     const { rows, faster } = await placeRows(p);
     verdict.classList.add("visually-hidden");
     verdict.textContent = faster === "tie" ? "Dead even." : faster === "me" ? "You were faster." : `${p.them.handle} was faster.`;
-    drawList(verdict, p, rows);
+    const ol = drawList(verdict, p, rows);
+    /* Verified, once at the list's head; each row says it too. */
+    if (p.verified) ol.before(verifiedMark({ link: false }));
     if (p.notCounted) {
       const n = document.createElement("p");
       n.className = "ranked-result__note";

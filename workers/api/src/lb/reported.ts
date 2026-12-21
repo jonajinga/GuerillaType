@@ -4,6 +4,7 @@ import { requireOwner } from "../messages/routes.js";
 import { NO_STORE, readJsonObject, userIdByHandle } from "../social/common.js";
 import { boardSpec, windowOf } from "../../../../src/assets/js/engine/ranked.js";
 import { removeResults } from "../social/duel-record.js";
+import { removeRatedRace } from "./rating.js";
 import type { Env } from "../env.js";
 
 /* Reported runs (P3 of the rating plan; plans/rating-and-competition.md):
@@ -217,10 +218,10 @@ async function decideRun(request: Request, env: Env, kind: "race" | "duel", id: 
   const userId = typeof handle === "string" ? await userIdByHandle(env, handle) : null;
   if (!userId || typeof id !== "string") throw gone();
   const stands = kind === "race"
-    ? await env.DB.prepare(`SELECT l.code, l.kind FROM live_race_runs r JOIN live_races l ON l.id = r.race_id WHERE r.race_id = ? AND r.user_id = ? AND r.removed_at IS NULL`)
-        .bind(id, userId).first<{ code: string; kind: string }>()
-    : await env.DB.prepare(`SELECT id FROM duels WHERE id = ? AND (a_id = ? OR b_id = ?) AND removed_at IS NULL`)
-        .bind(id, userId, userId).first();
+    ? await env.DB.prepare(`SELECT l.code, l.kind, l.board, l.seed, r.wpm FROM live_race_runs r JOIN live_races l ON l.id = r.race_id WHERE r.race_id = ? AND r.user_id = ? AND r.removed_at IS NULL`)
+        .bind(id, userId).first<{ code: string; kind: string; board: string; seed: number; wpm: number }>()
+    : await env.DB.prepare(`SELECT id, board, seed, words, a_id, a_wpm, b_wpm FROM duels WHERE id = ? AND (a_id = ? OR b_id = ?) AND removed_at IS NULL`)
+        .bind(id, userId, userId).first<{ id: string; board: string; seed: number; words: string | null; a_id: string; a_wpm: number; b_wpm: number }>();
   if (!stands) throw gone();
 
   if (action === "clear") {
@@ -232,12 +233,22 @@ async function decideRun(request: Request, env: Env, kind: "race" | "duel", id: 
 
   const at = nowIso();
   if (kind === "race") {
-    const race = stands as { code: string; kind: string };
+    const race = stands as { code: string; kind: string; board: string; seed: number; wpm: number };
     await env.DB.prepare(`UPDATE live_race_runs SET removed_at = ? WHERE race_id = ? AND user_id = ?`).bind(at, id, userId).run();
+    /* A raced run is rated (lb/rating.ts): its row leaves the rating
+       here, and the stored rating at the next recompute. */
+    await removeRatedRace(env, userId, { board: race.board, seed: race.seed, wpm: race.wpm, id });
     /* A live duel's result is a row of the record (room.ts). */
     if (race.kind === "duel") await removeResults(env, "live", race.code);
   } else {
     await env.DB.prepare(`UPDATE duels SET removed_at = ? WHERE id = ?`).bind(at, id).run();
+    /* A friends' duel typed on a rated text rated both runs; only the
+       reported person's leaves the rating, as the other's run stays
+       theirs. A duel made from a run's own words was never rated. */
+    const duel = stands as { board: string; seed: number; words: string | null; a_id: string; a_wpm: number; b_wpm: number };
+    if (!duel.words) {
+      await removeRatedRace(env, userId, { board: duel.board, seed: duel.seed, wpm: duel.a_id === userId ? duel.a_wpm : duel.b_wpm, id: `duel:${id}` });
+    }
     await removeResults(env, "friend", id);
   }
   await env.DB.prepare(

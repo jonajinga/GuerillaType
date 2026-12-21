@@ -4,7 +4,7 @@ Race now races people near your speed, whoever is on the site. It is the first b
 
 ### How it finds a race
 
-Your speed is the average of your last ten ranked runs. Race now looks for a race about to start near that speed, and seats you in it. If there is none, it makes one, and anyone near your speed who presses Race now in the next 10 seconds joins you. The race then starts by itself, with four seats.
+Race now matches you by your [rating](/guide/rating/): your rating divided by the weights of the runs it counts, which is what an average run of yours is worth. A typist with a few good runs is matched by those runs, not low. With no rating yet, it uses the average of your last ten ranked runs. Race now looks for a race about to start near that figure, and seats you in it. If there is none, it makes one, and anyone near your figure who presses Race now in the next 10 seconds joins you. The race then starts by itself, with four seats.
 
 ### Wait longer
 
@@ -12,12 +12,12 @@ Your speed is the average of your last ten ranked runs. Race now looks for a rac
 
 ### Recordings
 
-A seat nobody takes is a recording: a run someone posted to a leaderboard, on the same text, played back as it was typed, mistakes and all. Its row says **Recording**, with a clock icon, in the lobby, in the race and at the finish. Its speed in the race is the speed it had reached by then, so you never see where it ends until it gets there.
+A seat nobody takes is a recording: a run someone posted to a leaderboard, on the same text, by a typist whose rating is near yours, played back as it was typed, mistakes and all. Its row says **Recording**, with a clock icon, in the lobby, in the race and at the finish. Its speed in the race is the speed it had reached by then, so you never see where it ends until it gets there.
 
 ### The finish
 
-The list at the finish places you among everyone, recordings included. **Race now** finds you another race. Your run counts as any live race does, toward your measured speed, your Service points, and Stats.
+The list at the finish places you among everyone, recordings included. **Race now** finds you another race. Your run counts as any live race does, toward your measured speed, your Service points, and Stats. Race now is always on a text the rating rates, so it counts toward your rating too, under Races and duels, and a counted run is marked **Verified**.
 
 ### Whose runs are recordings
 
-Any run posted to a leaderboard on today's Daily, or on a words test of 10, 25 or 50 words in the last 30 days, can be a recording, unless its owner turned off [Post my runs to the boards](/you/account/#post-runs), or, for the Daily, Let others duel my daily run. Nobody who blocked you, or whom you blocked, is ever seated with you. The [privacy page](/privacy/#if-you-sign-in) has the rest.
+Any run posted to a leaderboard in the last 30 days on a quote, the Weekly challenge, today's Daily, or a test of 50 words can be a recording, unless its owner turned off [Post my runs to the boards](/you/account/#post-runs), or, for the Daily, Let others duel my daily run. Nobody who blocked you, or whom you blocked, is ever seated with you. The [privacy page](/privacy/#if-you-sign-in) has the rest.

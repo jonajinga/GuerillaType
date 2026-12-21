@@ -36,6 +36,8 @@ When **Live** shows on the sheet, it starts on, and a duel from the sheet is a [
 
 Behind a friend's three dots under You → Friends → People, **Duel** opens **New duel**. It names the friend, offers a **Handicap** switch and a **Best of three** switch, both off at first, and **Send duel** asks your friend. Your friend types the same fresh text. When both have typed it, each of you sees who was faster, on the card and in the inbox. A friend needs Duels turned on in the inbox's switches to be asked.
 
+A duel with a friend on a quote's board or on 50 words counts toward each of your [ratings](/guide/rating/), as any run does, with nothing extra for winning, and its list says **Verified**. A duel on 10, 25 or 100 words is not rated.
+
 On a friend's public page, Duel stands beside Friends. One press makes a plain duel of 25 fresh words and takes you to type it, as choosing that friend after a test does. Handicap and Best of three stay on Friends, behind More. On anyone's page, a row called Open duel shows the speed to beat and the length of an open duel of theirs that you can take, and a press opens it.
 
 A friend also finds **Duel on this text** in the More of a shared run's page, for a run of a quote. [A run to beat](/guide/a-run-to-beat/) says more about runs.

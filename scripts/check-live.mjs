@@ -1533,7 +1533,18 @@ async function browserHalf() {
        lobby, races it, and is placed among it at the finish. */
     {
       const sqlj = (q) => { const r = wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--json", "--command", q]); try { return JSON.parse(r.stdout)[0].results; } catch { return null; } };
-      const row = (sqlj(`SELECT r.user_id, r.wpm, r.acc, r.ms, r.log, l.board, l.seed FROM live_race_runs r JOIN live_races l ON l.id = r.race_id WHERE r.user_id IS NOT NULL AND l.board IN ('words-10', 'words-25', 'words-50') ORDER BY l.started_at LIMIT 1`) || [])[0];
+      /* Race now draws only rated texts (release 584, P5): 50 words is the words
+         test the rating rates, and the races above are 10 words, so the kept
+         run is a typist's run of 50 words, made here, in a racer's name. */
+      const base = (sqlj(`SELECT r.user_id FROM live_race_runs r WHERE r.user_id IS NOT NULL ORDER BY r.race_id LIMIT 1`) || [])[0];
+      let row = null;
+      if (base) {
+        const { rankedText } = await import("../src/assets/js/engine/ranked.js");
+        const { encodeLog, toBase64Url } = await import("../src/assets/js/share/codec.js");
+        const keys = Array.from(rankedText("words-50", 1)).map((c, k) => [c, k ? 120 : 0]);
+        const ms = 120 * (keys.length - 1);
+        row = { user_id: base.user_id, wpm: keys.length / 5 / (ms / 60000), acc: 100, ms, log: toBase64Url(encodeLog(keys, { quantum: 1 })), board: "words-50", seed: 1 };
+      }
       if (!row) console.log("  SKIP  no kept run to make a recording of");
       else {
         const file = join(stateDir, "rec.bin");
