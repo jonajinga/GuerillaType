@@ -24,6 +24,8 @@ import * as leagues from "./lb/leagues.js";
 import * as lbPosting from "./lb/posting.js";
 import * as lbGames from "./lb/games.js";
 import * as lbSeq from "./lb/sequences.js";
+import * as lbFind from "./lb/find.js";
+import * as lbFlags from "./lb/flags.js";
 import * as timeSkill from "./lb/time-skill.js";
 import * as service from "./lb/service.js";
 import * as social from "./social/routes.js";
@@ -208,6 +210,12 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   // Season honors (release 270). See src/lb/honors.ts.
   if (m === "GET" && pathname === "/honors/me") return honors.mine(request, env, ctx);
   if (m === "PUT" && pathname === "/honors/public") return honors.setPublic(request, env, ctx);
+  // Find a codename on a board, and the Flags board (plans/race-and-replay-polish.md, S3).
+  // Before the generic /lb/:board, so "find" and "flags" are not read as board ids.
+  if (m === "GET" && pathname === "/lb/find") return lbFind.find(request, env, ctx);
+  if (m === "GET" && pathname === "/lb/flags") return lbFlags.board(request, env, ctx);
+  const flagPeople = match(pathname, "/lb/flags/:cc");
+  if (flagPeople && m === "GET") return lbFlags.people(request, env, ctx, flagPeople.cc!);
   const spread = match(pathname, "/lb/:board/spread");
   if (spread && m === "GET") return lb.spread(request, env, spread.board!);
   const board = match(pathname, "/lb/:board");

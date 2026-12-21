@@ -237,12 +237,47 @@ async function blockedBy(env: Env, me: string | undefined): Promise<Set<string>>
   return new Set((results ?? []).map((b) => b.blocked_id));
 }
 
+/* The level kept with its grace (recordSkill), or, for a row written
+   before it was kept, the level its speed stands for. */
+const level = (r: { wpm: number; level?: number | null }) => r.level ?? 1 + Math.floor(Math.max(0, r.wpm) / 5);
+
 const who = (r: Placed) => ({ rank: r.place, handle: r.handle, public: !!r.pub, pic: r.pub ? cleanPicture(r.pic) : null });
+
+const timeEntry = (r: TimeRow) => ({ ...who(r), ms: r.ms, runs: r.runs });
+const skillEntry = (r: SkillRow) => ({ ...who(r), xp: r.xp, wpm: r.wpm, level: level(r), layout: r.layout });
+
+/* The rows around one person on a placed board, for GET /lb/find
+   (lb/find.ts): the two places above, theirs and the two below, as the
+   board draws them, with its places. The person is on it only if the
+   board's own rules let them in (the CTE leaves out whoever turned Post my
+   runs to the boards off), so a row for them is also the answer to "are
+   they on it". The viewer's blocked people are left out and the places
+   stay. */
+async function around(env: Env, sql: string, binds: unknown[], userId: string, hide: Set<string>) {
+  const at = `(SELECT place FROM placed WHERE user_id = ?${binds.length + 1})`;
+  const { results } = await env.DB.prepare(`${sql} SELECT * FROM placed WHERE place BETWEEN ${at} - 2 AND ${at} + 2 ORDER BY place`)
+    .bind(...binds, userId).all<TimeRow & SkillRow>();
+  const rows = results ?? [];
+  const own = rows.find((r) => r.user_id === userId);
+  return own ? { own, rows: rows.filter((r) => !hide.has(r.user_id)) } : null;
+}
+
+export async function timeAround(env: Env, period: string, userId: string, hide: Set<string>) {
+  await ensureTables(env);
+  const found = await around(env, timePlaced, [period], userId, hide);
+  return found && { rank: found.own.place, entries: found.rows.map(timeEntry), total: found.own.n };
+}
+
+export async function skillAround(env: Env, lang: string, layout: string, userId: string, hide: Set<string>) {
+  await ensureTables(env);
+  const found = await around(env, skillPlaced(!!layout), [lang, layout], userId, hide);
+  return found && { rank: found.own.place, entries: found.rows.map(skillEntry), total: found.own.n };
+}
 
 /* The period a request names: the one running now in its window. Past
    windows are not kept (the sweep deletes them), as Most improved shows
    only this week. */
-function timePeriod(url: URL, nowMs: number): string {
+export function timePeriod(url: URL, nowMs: number): string {
   const asked = url.searchParams.get("period");
   if (asked === null || asked === "") return periodOf(TIME_OPENS_ON, nowMs)!;
   const win = windowOf(asked);
@@ -279,7 +314,7 @@ export async function timeBoard(request: Request, env: Env, ctx: ExecutionContex
   const mine = own?.results?.[0] ?? null;
   const out: Record<string, unknown> = {
     board: TIME_BOARD, period, window: windowOf(period),
-    entries: rows.map((r) => ({ ...who(r), ms: r.ms, runs: r.runs })),
+    entries: rows.map(timeEntry),
     total: top?.results?.[0]?.n ?? mine?.n ?? 0,
     now: iso(nowMs), resetsAt: iso(periodEnd(period)!), version: 1,
   };
@@ -290,7 +325,7 @@ export async function timeBoard(request: Request, env: Env, ctx: ExecutionContex
   return json(out, request, env, { headers: boardHeaders(!!session) });
 }
 
-function skillParams(url: URL): { lang: string; layout: string } {
+export function skillParams(url: URL): { lang: string; layout: string } {
   const lang = url.searchParams.get("lang") ?? "en";
   if (!isSkillLang(lang)) throw new HttpError(400, "bad_lang", "No boards in that language.");
   const l = url.searchParams.get("layout");
@@ -316,12 +351,9 @@ export async function skillBoard(request: Request, env: Env, ctx: ExecutionConte
   ]);
   const rows = (top?.results ?? []).filter((r) => !hide.has(r.user_id)).slice(0, BOARD_SIZE);
   const mine = own?.results?.[0] ?? null;
-  /* The level kept with its grace (recordSkill), or, for a row written
-     before it was kept, the level its speed stands for. */
-  const level = (r: { wpm: number; level?: number | null }) => r.level ?? 1 + Math.floor(Math.max(0, r.wpm) / 5);
   const out: Record<string, unknown> = {
     board: skillBoardFor(lang), lang, layout: layout || null,
-    entries: rows.map((r) => ({ ...who(r), xp: r.xp, wpm: r.wpm, level: level(r), layout: r.layout })),
+    entries: rows.map(skillEntry),
     total: top?.results?.[0]?.n ?? mine?.n ?? 0, now: iso(Date.now()), version: 1,
   };
   if (session) {
