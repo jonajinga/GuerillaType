@@ -540,7 +540,7 @@ for (const size of [
      run, under the actions that hold to the foot of the screen, may be
      one scroll away. */
   const lowest = Math.max(...Object.entries(s4.parts).filter(([n, b]) => b && !(size.phone && size.viewport.height < 600 && n === "More about this run")).map(([, b]) => b.bottom));
-  chk(lowest <= s4.vh + 1 && s4.labels.length === (s4.api ? 5 : 4) && !!s4.parts.More && s4.cardH <= s4.vh, `J. ${size.name}: and the speed, the buttons, More and More about this run still fit it`, JSON.stringify({ lowest: Math.round(lowest), vh: s4.vh, labels: s4.labels, cardH: Math.round(s4.cardH) }));
+  chk(lowest <= s4.vh + 1 && s4.labels.filter((l) => l !== "Previous text").length === (s4.api ? 5 : 4) && (!s4.labels.includes("Previous text") || s4.labels.indexOf("Previous text") === 2) && !!s4.parts.More && s4.cardH <= s4.vh, `J. ${size.name}: and the speed, the buttons, More and More about this run still fit it`, JSON.stringify({ lowest: Math.round(lowest), vh: s4.vh, labels: s4.labels, cardH: Math.round(s4.cardH) }));
 
   // ── K. A quote's Repeat: two more lines, still one screen ────────
   await typeRun(p, { url: "/practice/?mode=quote&qid=q-emerson-friend" });
@@ -558,7 +558,7 @@ for (const size of [
      run, under the actions that hold to the foot of the screen, may be
      one scroll away. */
   const qlowest = Math.max(...Object.entries(s5.parts).filter(([n, b]) => b && !(size.phone && size.viewport.height < 600 && n === "More about this run")).map(([, b]) => b.bottom));
-  chk(qlowest <= s5.vh + 1 && s5.labels.length === 4 && !!s5.parts.More && s5.cardH <= s5.vh, `K. ${size.name}: and the speed, the buttons, More and More about this run still fit it`, JSON.stringify({ lowest: Math.round(qlowest), vh: s5.vh, labels: s5.labels, cardH: Math.round(s5.cardH) }));
+  chk(qlowest <= s5.vh + 1 && s5.labels.filter((l) => l !== "Previous text").length === 4 && (!s5.labels.includes("Previous text") || s5.labels.indexOf("Previous text") === 2) && !!s5.parts.More && s5.cardH <= s5.vh, `K. ${size.name}: and the speed, the buttons, More and More about this run still fit it`, JSON.stringify({ lowest: Math.round(qlowest), vh: s5.vh, labels: s5.labels, cardH: Math.round(s5.cardH) }));
 
   // ── G. The failed and too-short states, once ─────────────────────
   if (!size.phone) {
@@ -1223,6 +1223,103 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     chk(b.inView && b.gone, `S. ${w} px, off: the line brings the card into view and goes`, JSON.stringify(b));
   }
   chk(errs.length === 0, `S. ${w} px: no page errors`, errs.join(" | "));
+  await ctx.close();
+}
+
+/* T. Back to a skipped text, and scroll ahead (plans/race-and-replay-
+   polish.md, S4), at 390 and 1440 px. Two quotes with Enter between: on
+   the second card Shift + Enter goes back to the first (the same text),
+   Enter goes on to the second again, and the Previous text button does
+   what Shift + Enter does. The same for two word tests, which the page
+   keeps in its own history. Before the first key a text taller than its
+   box moves with the wheel, and the first key brings it back at once. */
+for (const size of [{ name: "390", w: 390, h: 844, phone: true }, { name: "1440", w: 1440, h: 900, phone: false }]) {
+  console.log(`\nT. back to a text and scroll ahead, ${size.name} px`);
+  const ctx = await browser.newContext({ viewport: { width: size.w, height: size.h }, isMobile: size.phone, hasTouch: size.phone, serviceWorkers: "block", reducedMotion: "reduce" });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+  const textNow = () => p.evaluate(() => window.__tt && window.__tt.target);
+  const ready = (old) => p.waitForFunction((o) => window.__tt && window.__tt.target !== o && document.getElementById("tt-stage").dataset.state === "ready" && document.getElementById("tt-results").hidden, old, { timeout: 8000 }).catch(() => {});
+  const readyAny = () => p.waitForFunction(() => window.__tt && window.__tt.target && document.getElementById("tt-stage").dataset.state === "ready" && document.getElementById("tt-results").hidden, null, { timeout: 8000 }).catch(() => {});
+  for (const [kind, url] of [["quote", "/practice/?mode=quote&quote=short"], ["words", "/practice/?mode=words&words=10"]]) {
+    await typeRun(p, { url, wrong: false });
+    const first = await textNow();
+    chk(!(await p.$("#tt-prev-text")), `T. ${size.name} ${kind}: the first card has no Previous text`);
+    await p.waitForTimeout(1100);
+    await p.keyboard.press("Enter");
+    await ready(first);
+    await typeRun(p, { go: false, wrong: false });
+    const second = await textNow();
+    chk(second !== first, `T. ${size.name} ${kind}: Enter drew a second text`, JSON.stringify([first.slice(0, 30), second.slice(0, 30)]));
+    const prev = await p.evaluate(() => { const b = document.getElementById("tt-prev-text"); return b ? { label: b.getAttribute("aria-label"), text: b.textContent.trim(), tag: b.tagName } : null; });
+    chk(!!prev && prev.label === "Previous text" && prev.tag === "BUTTON", `T. ${size.name} ${kind}: the second card has a Previous text button`, JSON.stringify(prev));
+    await p.waitForTimeout(1100);
+    await p.keyboard.press("Shift+Enter");
+    await ready(second);
+    chk((await textNow()) === first, `T. ${size.name} ${kind}: Shift + Enter on the card goes back to the first text`);
+    await typeRun(p, { go: false, wrong: false });
+    await p.waitForTimeout(1100);
+    await p.keyboard.press("Enter");
+    await ready(first);
+    chk((await textNow()) === second, `T. ${size.name} ${kind}: Enter after going back returns the second text, not a new one`);
+    await typeRun(p, { go: false, wrong: false });
+    await p.waitForTimeout(1100);
+    await p.click("#tt-prev-text");
+    await ready(second);
+    chk((await textNow()) === first, `T. ${size.name} ${kind}: the Previous text button goes back to the first text`);
+    await typeRun(p, { go: false, wrong: false });
+    await p.waitForTimeout(1100);
+    await p.keyboard.press("Enter");
+    await ready(first);
+    chk((await textNow()) === second, `T. ${size.name} ${kind}: Enter goes on to the second again`);
+  }
+  /* A text with a page of its own (a fact): two pages, then Shift + Enter
+     on the second card returns the first page, and Enter the second. */
+  {
+    await p.goto(B + "/facts/", { waitUntil: "networkidle" });
+    const hrefs = await p.$$eval('a[href^="/practice/?book=fact:"]', (as) => as.slice(0, 1).map((a) => a.getAttribute("href")));
+    if (hrefs.length) {
+      await typeRun(p, { url: hrefs[0], wrong: false });
+      const firstUrl = await p.evaluate(() => location.pathname + location.search);
+      await p.waitForTimeout(1100);
+      await p.click("#tt-next-page");
+      await p.waitForFunction((u) => location.pathname + location.search !== u, firstUrl, { timeout: 8000 }).catch(() => {});
+      await typeRun(p, { go: false, wrong: false });
+      const secondUrl = await p.evaluate(() => location.pathname + location.search);
+      chk(secondUrl !== firstUrl && !!(await p.$("#tt-prev-text")), `T. ${size.name} fact: the second page has a Previous text button`, JSON.stringify([firstUrl, secondUrl]));
+      await p.waitForTimeout(1100);
+      await p.keyboard.press("Shift+Enter");
+      await p.waitForFunction((u) => location.pathname + location.search !== u, secondUrl, { timeout: 8000 }).catch(() => {});
+      chk(await p.evaluate(() => location.pathname + location.search) === firstUrl, `T. ${size.name} fact: Shift + Enter on the card returns the first page`);
+      await typeRun(p, { go: false, wrong: false });
+      await p.waitForTimeout(1100);
+      await p.keyboard.press("Enter");
+      await p.waitForFunction((u) => location.pathname + location.search !== u, firstUrl, { timeout: 8000 }).catch(() => {});
+      chk(await p.evaluate(() => location.pathname + location.search) === secondUrl, `T. ${size.name} fact: Enter then returns the second page`);
+    } else chk(false, `T. ${size.name} fact: the facts list links to a fact`);
+  }
+  /* Scroll ahead: a hundred words are taller than the box at both sizes. */
+  await p.goto(B + "/practice/?mode=words&words=100", { waitUntil: "networkidle" });
+  await readyAny();
+  const tf = () => p.evaluate(() => { const i = document.querySelector("#tt-text .tt-text__inner"); return i ? getComputedStyle(i).transform : "none"; });
+  const before = await tf();
+  await p.hover("#tt-text");
+  await p.mouse.wheel(0, 120);
+  await p.waitForTimeout(150);
+  const moved = await tf();
+  chk((before === "none" || before === "matrix(1, 0, 0, 1, 0, 0)") && moved !== before && moved !== "none" && /matrix\(1, 0, 0, 1, 0, -/.test(moved), `T. ${size.name}: before the first key the wheel moves a long text`, JSON.stringify([before, moved]));
+  await p.click(".tt-stage").catch(() => {});
+  await p.keyboard.press("ArrowDown");
+  await p.waitForTimeout(100);
+  const arrow = await tf();
+  chk(arrow !== moved, `T. ${size.name}: and the Down arrow moves it on`, JSON.stringify([moved, arrow]));
+  const t100 = await p.$$eval("#tt-text .tt-char", (els) => els[0].textContent);
+  await p.keyboard.type(t100, { delay: 40 });
+  await p.waitForTimeout(100);
+  const back = await tf();
+  chk(back === "none" || back === "matrix(1, 0, 0, 1, 0, 0)", `T. ${size.name}: the first key brings the text back to the start at once`, back);
+  chk(errs.length === 0, `T. ${size.name}: no page errors`, errs.join(" | "));
   await ctx.close();
 }
 

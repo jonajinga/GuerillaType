@@ -12,6 +12,7 @@ These are the keys the site answers: the ones you use while you type, the ones t
 | `Ctrl + Enter` | In a book, a poem, or one of your texts, skip the rest of the paragraph (`Cmd + Enter` on a Mac) |
 | `Esc` | End the run and save it |
 | `Enter` | On the results card, start the next test |
+| `Shift + Enter` | On the results card, go back to the previous text, when this visit has drawn one |
 | `Backspace` | Rewind one character |
 | `Ctrl + Backspace` | Rewind a whole word (`Alt + Backspace` works too, and `Option + Delete` or `Cmd + Delete` on a Mac) |
 | any printable key | Bring the cursor back to the typing text |
