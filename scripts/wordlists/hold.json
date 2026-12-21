@@ -1,0 +1,370 @@
+{
+ "_about": "Entries a person struck from a themed list, with the reason (plans/word-lists.md, section 7, \"The hold list\"). Keyed by theme slug; each entry names the Wikidata item, its English label for the reader, and, where it applies to one language only, that language. The build drops them in every language unless a language is named; check-wordlist-themes fails while a held entry is in a list.",
+ "instruments": [
+  {
+   "id": "Q46384",
+   "label": "microphone",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q570",
+   "label": "loudspeaker",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q186819",
+   "label": "headphone",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q770289",
+   "label": "subwoofer",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q216217",
+   "label": "megaphone",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q116434",
+   "label": "phonograph",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q7112808",
+   "label": "gramophone",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q798062",
+   "label": "hydrophone",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q361564",
+   "label": "geophone",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q654117",
+   "label": "mixing console",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q646683",
+   "label": "music sequencer",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q320002",
+   "label": "sampler",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q1060750",
+   "label": "digital audio workstation",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q908562",
+   "label": "vocoder",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q572648",
+   "label": "pickup",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q205234",
+   "label": "siren",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q695738",
+   "label": "civil defense siren",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q1320847",
+   "label": "foghorn",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q945434",
+   "label": "alarm device",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q384459",
+   "label": "doorbell",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q12180",
+   "label": "door knocker",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q201898",
+   "label": "tuning fork",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q6566344",
+   "label": "drum stick",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q275365",
+   "label": "ship's bell",
+   "why": "a device for sound, not an instrument"
+  },
+  {
+   "id": "Q23856",
+   "label": "top",
+   "why": "not an instrument"
+  },
+  {
+   "id": "Q131765",
+   "label": "multimedia",
+   "why": "not an instrument"
+  },
+  {
+   "id": "Q837900",
+   "label": "hypermedia",
+   "why": "not an instrument"
+  },
+  {
+   "id": "Q29279406",
+   "label": "fidget spinner",
+   "why": "not an instrument"
+  },
+  {
+   "id": "Q932695",
+   "label": "dreidel",
+   "why": "not an instrument"
+  },
+  {
+   "id": "Q326426",
+   "label": "string",
+   "why": "not an instrument"
+  },
+  {
+   "id": "Q213608",
+   "label": "beatboxing",
+   "why": "not an instrument"
+  },
+  {
+   "id": "Q864184",
+   "label": "whistling",
+   "why": "not an instrument"
+  },
+  {
+   "id": "Q217306",
+   "label": "transposing instrument",
+   "why": "not an instrument"
+  },
+  {
+   "id": "Q550596",
+   "label": "Vocaloid",
+   "why": "not an instrument"
+  },
+  {
+   "id": "Q30903",
+   "label": "soprano",
+   "why": "a voice, not an instrument"
+  },
+  {
+   "id": "Q186506",
+   "label": "mezzo-soprano",
+   "why": "a voice, not an instrument"
+  },
+  {
+   "id": "Q37137",
+   "label": "contralto",
+   "why": "a voice, not an instrument"
+  },
+  {
+   "id": "Q6983813",
+   "label": "alto",
+   "why": "a voice, not an instrument"
+  },
+  {
+   "id": "Q27914",
+   "label": "tenor",
+   "why": "a voice, not an instrument"
+  },
+  {
+   "id": "Q223166",
+   "label": "countertenor",
+   "why": "a voice, not an instrument"
+  },
+  {
+   "id": "Q31687",
+   "label": "baritone",
+   "why": "a voice, not an instrument"
+  },
+  {
+   "id": "Q208173",
+   "label": "Fender Stratocaster",
+   "why": "a product or a single named instrument"
+  },
+  {
+   "id": "Q623103",
+   "label": "Fender Telecaster",
+   "why": "a product or a single named instrument"
+  },
+  {
+   "id": "Q727758",
+   "label": "Fender Precision Bass",
+   "why": "a product or a single named instrument"
+  },
+  {
+   "id": "Q288342",
+   "label": "Fender Jazz Bass",
+   "why": "a product or a single named instrument"
+  },
+  {
+   "id": "Q322625",
+   "label": "Gibson Les Paul",
+   "why": "a product or a single named instrument"
+  },
+  {
+   "id": "Q58228",
+   "label": "Gibson Flying V",
+   "why": "a product or a single named instrument"
+  },
+  {
+   "id": "Q940380",
+   "label": "Gibson SG",
+   "why": "a product or a single named instrument"
+  },
+  {
+   "id": "Q426035",
+   "label": "Moog synthesizer",
+   "why": "a product or a single named instrument"
+  },
+  {
+   "id": "Q26936286",
+   "label": "AirPods",
+   "why": "a product or a single named instrument"
+  },
+  {
+   "id": "Q72725578",
+   "label": "AirPods Pro",
+   "why": "a product or a single named instrument"
+  },
+  {
+   "id": "Q1068162",
+   "label": "Stradivarius",
+   "why": "a product or a single named instrument"
+  },
+  {
+   "id": "Q532584",
+   "label": "Moodswinger",
+   "why": "a product or a single named instrument"
+  }
+ ],
+ "programming-languages": [
+  {
+   "id": "Q244627",
+   "label": "Brainfuck",
+   "why": "a word the filter would block if it stood alone"
+  },
+  {
+   "id": "Q46441",
+   "label": "Cascading Style Sheets",
+   "why": "not a programming language: markup, a style sheet, a tool, a program or a technique"
+  },
+  {
+   "id": "Q2115",
+   "label": "XML",
+   "why": "not a programming language: markup, a style sheet, a tool, a program or a technique"
+  },
+  {
+   "id": "Q258778",
+   "label": "Extensible Application Markup Language",
+   "why": "not a programming language: markup, a style sheet, a tool, a program or a technique"
+  },
+  {
+   "id": "Q726218",
+   "label": "XML User Interface Language",
+   "why": "not a programming language: markup, a style sheet, a tool, a program or a technique"
+  },
+  {
+   "id": "Q375913",
+   "label": "WebGL",
+   "why": "not a programming language: markup, a style sheet, a tool, a program or a technique"
+  },
+  {
+   "id": "Q385970",
+   "label": "Apache Ant",
+   "why": "not a programming language: markup, a style sheet, a tool, a program or a technique"
+  },
+  {
+   "id": "Q16863097",
+   "label": "Svelte",
+   "why": "not a programming language: markup, a style sheet, a tool, a program or a technique"
+  },
+  {
+   "id": "Q2298909",
+   "label": "Unobtrusive JavaScript",
+   "why": "not a programming language: markup, a style sheet, a tool, a program or a technique"
+  },
+  {
+   "id": "Q16928072",
+   "label": "GraalVM",
+   "why": "not a programming language: markup, a style sheet, a tool, a program or a technique"
+  },
+  {
+   "id": "Q1684174",
+   "label": "Java Agent Development Framework",
+   "why": "not a programming language: markup, a style sheet, a tool, a program or a technique"
+  },
+  {
+   "id": "Q609180",
+   "label": "Quartz Composer",
+   "why": "not a programming language: markup, a style sheet, a tool, a program or a technique"
+  },
+  {
+   "id": "Q1150391",
+   "label": "InterSystems Caché",
+   "why": "not a programming language: markup, a style sheet, a tool, a program or a technique"
+  },
+  {
+   "id": "Q725401",
+   "label": "VisiCalc",
+   "why": "not a programming language: markup, a style sheet, a tool, a program or a technique"
+  },
+  {
+   "id": "Q1779923",
+   "label": "Paradox",
+   "why": "not a programming language: markup, a style sheet, a tool, a program or a technique"
+  },
+  {
+   "id": "Q2655785",
+   "label": "Close to Metal",
+   "why": "not a programming language: markup, a style sheet, a tool, a program or a technique"
+  },
+  {
+   "id": "Q604792",
+   "label": "Singularity",
+   "why": "not a programming language: markup, a style sheet, a tool, a program or a technique"
+  },
+  {
+   "id": "Q947171",
+   "label": "root",
+   "why": "not a programming language: markup, a style sheet, a tool, a program or a technique"
+  }
+ ],
+ "gods": [
+  {
+   "id": "Q1024984",
+   "label": "Caca",
+   "why": "read as a crude word in English and Spanish"
+  }
+ ],
+ "sports": []
+}

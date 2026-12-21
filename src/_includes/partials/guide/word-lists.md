@@ -10,17 +10,17 @@ The same choice is in [Settings, Typing test](/settings/typing-test/#set-languag
 
 ### The lists
 
-The site has {{ wordlists.length | num }} word lists, in four groups.
+The site has {{ wordlists.length | num }} word lists, in five groups.
 
 {% set byGroup = wordlists | groupby("group") %}{% set groupRows = [] %}{% for g in wordlistGroups %}{% set groupRows = (groupRows.push([g, byGroup[g].length]), groupRows) %}{% endfor %}
 {% guideChart "Word lists by group", groupRows, "lists", "Group" %}
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "wordlists", "phone", "The word lists page on a phone: the heading Word lists, a search box and Filters button, and four closed groups named English, Other languages, Code, and Drills and collections, each with its count of lists.", "The word lists page on a phone." %}
+{% guideShot "wordlists", "phone", "The word lists page on a phone: the heading Word lists, a search box and Filters button, and five closed groups named English, Themes, Other languages, Code, and Drills and collections, each with its count of lists.", "The word lists page on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "wordlists", "computer", "The word lists page on a computer: the heading Word lists, a search box and Filters button, and four closed groups named English, Other languages, Code, and Drills and collections, each with its count of lists.", "The word lists page on a computer." %}
+{% guideShot "wordlists", "computer", "The word lists page on a computer: the heading Word lists, a search box and Filters button, and five closed groups named English, Themes, Other languages, Code, and Drills and collections, each with its count of lists.", "The word lists page on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
@@ -29,6 +29,7 @@ The [word lists page](/wordlists/) shows every list with a short note on what it
 | Group | What it holds |
 | --- | --- |
 | **English** | Lists by how common the words are, from English 1k to English 50k, then advanced vocabulary, every word, uncommon words, long words, and lists of a field such as zoology or law. |
+| **Themes** | The names of one theme, such as Chemical elements, Constellations or Dog breeds, in English, and most also in Spanish and German. |
 | **Other languages** | Lists in many languages, such as French 1k or Russian 5k. |
 | **Code** | Words of a programming language, such as JavaScript or Python. |
 | **Drills and collections** | Short lists for a purpose, such as the Punctuation drill, Pangrams or Capitals of the world, and **My missed words**. |
@@ -44,6 +45,7 @@ The [word lists page](/wordlists/) shows every list with a short note on what it
 - **English 20k, 50k and advanced vocabulary:** rarer words still. The 20k and 50k are ranked across books, news, subtitles, Wikipedia, and the web. The advanced list is hand-picked hard words such as *perspicacious* and *zephyr*.
 - **Uncommon words, Long words and the field lists:** words from *Webster's Revised Unabridged Dictionary* (1913). Uncommon words are its words that are not in English 50k, such as *caitiff* and *stithy*; Long words have 10 letters or more; and each field list, from Zoology words to Architecture words, holds the words the dictionary marks with that field. Only words that books still print are kept, so the dictionary's old spellings stay out.
 - **English, every word:** the largest English list, mostly rare words: the words of the lists above and of the dictionary, up to 14 letters, with their plurals and other forms that books print. Its words are in alphabetical order, not by how common they are, and a test draws from all of them alike.
+- **Themes:** each holds the names of one theme, as Wikidata gives them: the chemical elements and their symbols, the constellations, the planets and their moons, dog and cat breeds, birds of prey, musical instruments, programming languages, the gods of Greece and Rome, the languages of the world, and sports. Most come in Spanish and German too. The best known names come first, and a closed set such as the 118 elements is there whole. Each list's page has a link to report a word that is wrong or missing.
 - **Other languages:** {{ languagesShown.length }} of them: {% for l in languagesShown %}{{ l.name }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}. Each list holds that language's 1,000 most common words, and {{ fiveK.length }} also come as 5,000. Most were counted from sentences written by the contributors of Tatoeba (CC BY 2.0 FR). Where Tatoeba has too few sentences, a list is ranked by wordfreq or FrequencyWords (CC BY-SA 4.0), as its page says, and a few lists are held back until a good enough source is found. Arabic, Hebrew, Persian and Urdu are written right to left, and the test runs that way for them: the words start at the right, and the cursor moves left.
 - **Code: JavaScript:** real JS tokens. `function`, `const`, `=>`, `return`, `=== null`. Includes braces, semicolons, indentation.
 - **Code: Python:** `def`, `if __name__`, `lambda`, `import`. Pythonic syntax with colons, decorators, indentation.

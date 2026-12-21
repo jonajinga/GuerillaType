@@ -180,8 +180,9 @@ chk(/^## Word lists/m.test(NOTICES), "THIRD-PARTY-NOTICES.md has a Word lists se
    misspellings, which carry theirs in the registry. */
 /* Webster's dictionary of 1913 (release 90) is in the public domain: its
    "deed" is the Public Domain Mark, and its home the Gutenberg ebook. */
-const DEEDS = { "CC BY 2.0 FR": "https://creativecommons.org/licenses/by/2.0/fr/", "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/", "Public domain": "https://creativecommons.org/publicdomain/mark/1.0/" };
-const HOMES = { tatoeba: "https://tatoeba.org", wordfreq: "https://github.com/rspeer/wordfreq", frequencywords: "https://github.com/hermitdave/FrequencyWords", wikipedia: "https://en.wikipedia.org/wiki/Commonly_misspelled_English_words", webster: "https://www.gutenberg.org/ebooks/29765", every: "https://www.gutenberg.org/ebooks/29765" };
+/* Wikidata (the themed lists, plans/word-lists.md phase 1) is CC0 1.0. */
+const DEEDS = { "CC BY 2.0 FR": "https://creativecommons.org/licenses/by/2.0/fr/", "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/", "Public domain": "https://creativecommons.org/publicdomain/mark/1.0/", "CC0 1.0": "https://creativecommons.org/publicdomain/zero/1.0/" };
+const HOMES = { tatoeba: "https://tatoeba.org", wordfreq: "https://github.com/rspeer/wordfreq", frequencywords: "https://github.com/hermitdave/FrequencyWords", wikipedia: "https://en.wikipedia.org/wiki/Commonly_misspelled_English_words", webster: "https://www.gutenberg.org/ebooks/29765", every: "https://www.gutenberg.org/ebooks/29765", wikidata: "https://www.wikidata.org" };
 const sourced = wordlists.filter((w) => w.source);
 for (const id of ["en-1k", "en-5k", "en-10k", "en-20k", "en-50k", "misspellings"]) {
   chk(sourced.some((w) => w.id === id), `${id} names its source`);
