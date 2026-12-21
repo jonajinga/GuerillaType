@@ -110,7 +110,7 @@ export async function ensureOpenDuels(env: Env): Promise<void> {
   made = true;
 }
 
-export type Row = { code: string; maker_id: string; board: string; seed: number; maker_wpm: number | null; maker_acc: number | null; maker_at: string | null; created_at: string; ends_at: string; handle: string; told_takers: number; told_at: string | null; parent: string | null; words: string | null };
+export type Row = { code: string; maker_id: string; board: string; seed: number; maker_wpm: number | null; maker_acc: number | null; maker_at: string | null; created_at: string; ends_at: string; handle: string; told_takers: number; told_at: string | null; parent: string | null; words: string | null; standing?: number };
 /* The length of a duel's text, from its board: a quote's own board has
    the quote's own count (release 476, D9). */
 export const wordsOf = (board: string): number => {

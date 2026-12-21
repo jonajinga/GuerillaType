@@ -252,17 +252,17 @@ describe("POST /lb/submit", () => {
         const log = typeRun(rankedText(board, t.seed), board, { seed, errRate: 0 });
         const v = verifyRun({ target: rankedText(board, t.seed), log, board });
         /* The bell cut a word off, so the two rules differ. */
-        if (v.charsWpm - v.wpm > 1.5) return { t, log, v };
+        if ("charsWpm" in v && v.charsWpm - v.wpm > 1.5) return { t, log, v, cw: v.charsWpm };
       }
       return null;
     };
     const a = await pick();
     expect(a).not.toBeNull();
-    const old = { ...claimFor(a!.log, board, a!.t.seed), wpm: a!.v.charsWpm };
+    const old = { ...claimFor(a!.log, board, a!.t.seed), wpm: a!.cw };
     const out = await (await submit(h, { ticket: a!.t.ticket, log: pack(a!.log), claimed: old })).json<any>();
     expect(out.accepted).toBe(true);
     expect(out.computed.wpm).toBeCloseTo(a!.v.wpm, 1);
-    expect(out.computed.wpm).toBeLessThan(a!.v.charsWpm - 1);
+    expect(out.computed.wpm).toBeLessThan(a!.cw - 1);
   });
 
   it("refuses claimed numbers that do not match the replay", async () => {
