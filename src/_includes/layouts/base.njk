@@ -119,7 +119,7 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
    colors, token names, numbers, and paths on this site. #}
 <script>{% minscript %}
 (function(){try{
-  var m = JSON.parse(localStorage.getItem("tt:paint") || "null"), r = document.documentElement, d = document, H = /^#[0-9a-f]{3,8}$/i, N = /^[0-9.]{1,8}$/, P = /^{% if site.data.origin %}(?:{{ site.data.origin | replace(".", "\\.") | replace("/", "\\/") }})?{% endif %}\/(?!\/)[A-Za-z0-9._~\/-]+(\?[A-Za-z0-9=&._-]*)?$/, k, v, e, i, x;
+  var m = JSON.parse(localStorage.getItem("tt:paint") || "null"), r = document.documentElement, d = document, H = /^#[0-9a-f]{3,8}$/i, N = /^[0-9.]{1,8}$/, P = /^\/(?!\/)[A-Za-z0-9._~\/-]+(\?[A-Za-z0-9=&._-]*)?$/, O = {{ site.data.origin | dump | safe }}, Q = function (u) { return typeof u == "string" && (P.test(u) || (!!O && u.indexOf(O + "/") === 0 && /^\/assets\/img\/covers\//.test(u.slice(O.length)) && P.test(u.slice(O.length)))); }, k, v, e, i, x;
   if (!m || m.v !== 1 || m.theme !== r.getAttribute("data-theme")) return;
   if (m.c) for (k in m.c) { v = m.c[k]; if (/^--[a-z0-9-]+$/.test(k) && typeof v == "string" && H.test(v)) r.style.setProperty(k, v); }
   if (typeof m.bg == "string" && H.test(m.bg)) {
@@ -135,8 +135,8 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
   if (typeof p.src == "string" && /^\/assets\/img\/covers\//.test(p.src)) p.src = "{{ site.data.origin }}" + p.src;
   {%- endif %}
   ph = typeof p.ph == "string" && p.ph.length <= 4200 && /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+\/]+=*$/.test(p.ph) ? p.ph : "";
-  if (!/^[a-z0-9:_-]{1,80}$/i.test(p.id) || !/^[a-z0-9:._-]{1,80}$/i.test(p.key) || !(P.test(p.src) || ph) || typeof p.css != "string" || !/^html\[data-backdrop\]\{[^{}<>@\\]*\}$/.test(p.css) || /url\s*\(/i.test(p.css)) return;
-  for (i = 0; p.s && i < p.s.length && i < 4; i++) { x = p.s[i]; if (x && /^image\/(avif|webp|jpeg)$/.test(x[0]) && /^[a-z0-9:() -]{0,40}$/i.test(x[1]) && P.test(x[2])) s.push(x); }
+  if (!/^[a-z0-9:_-]{1,80}$/i.test(p.id) || !/^[a-z0-9:._-]{1,80}$/i.test(p.key) || !(Q(p.src) || ph) || typeof p.css != "string" || !/^html\[data-backdrop\]\{[^{}<>@\\]*\}$/.test(p.css) || /url\s*\(/i.test(p.css)) return;
+  for (i = 0; p.s && i < p.s.length && i < 4; i++) { x = p.s[i]; if (x && /^image\/(avif|webp|jpeg)$/.test(x[0]) && /^[a-z0-9:() -]{0,40}$/i.test(x[1]) && Q(x[2])) s.push(x); }
   r.setAttribute("data-backdrop", p.id);
   if (N.test(p.d)) r.setAttribute("data-backdrop-dim", p.d);
   if (N.test(p.b)) r.setAttribute("data-backdrop-blur", p.b);
@@ -147,7 +147,7 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
   var l = d.createElement("div"), img = d.createElement("img"), pic = s.length ? d.createElement("picture") : null;
   l.className = "backdrop"; l.setAttribute("aria-hidden", "true"); l.setAttribute("data-early", ""); l.setAttribute("data-picture", p.key);
   img.alt = ""; img.decoding = "async";
-  if (!P.test(p.src)) {
+  if (!Q(p.src)) {
     img.className = "backdrop__img backdrop__ph is-loaded"; img.src = ph;
     l.setAttribute("data-picture", "ph:" + p.key); l.setAttribute("data-ph", ph); l.setAttribute("data-ph-key", p.key); l.appendChild(img);
     window.gtEarlyBackdrop = l;
