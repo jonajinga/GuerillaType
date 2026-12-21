@@ -5,10 +5,12 @@
    works). A ranked run's card and a quote's card both draw it. */
 import { icon } from "../util/icons.js";
 
-export function verifiedMark() {
-  const mark = document.createElement("a");
+/* `link: false` draws it as words alone, where a link would add a control
+   for nothing: beside a board's heading, whose rows are all replayed. */
+export function verifiedMark({ link = true } = {}) {
+  const mark = document.createElement(link ? "a" : "span");
   mark.className = "ranked-result__verified";
-  mark.href = "/guide/how-ranking-works/#verified";
+  if (link) mark.href = "/guide/how-ranking-works/#verified";
   mark.innerHTML = `${icon("badge-check")}<span>Verified</span>`;
   return mark;
 }

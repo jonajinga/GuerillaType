@@ -622,7 +622,7 @@ function paintStand(data, closed) {
 function ratedHere(b) { return !!b && isRatedBoard(String(b).split("~")[0]); }
 function paintVerified(b) {
   el.heading.parentElement.querySelector(".ranked-result__verified")?.remove();
-  if (ratedHere(b)) el.heading.after(verifiedMark());
+  if (ratedHere(b)) el.heading.after(verifiedMark({ link: false }));
 }
 
 /* The board: the top ten, then the places far from yours folded into
