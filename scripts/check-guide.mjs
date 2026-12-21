@@ -220,7 +220,7 @@ if (!accounts) {
       ["What are weekly leagues?", /weekly-leagues|leagues/],
       ["How do I earn GuerillaCoin?", /guerillacoin|coin/i],
       ["What is Trades?", /trading-post/],
-      ["How do XP and levels work?", /xp-and-levels/],
+      ["How do measured speed and levels work?", /xp-and-levels/],
       ["What does zen mode do?", /\/guide\/zen\/|#zen|practice-modes|readerZen/],
       ["How do I share a run?", /sharing-a-run/],
       ["How do I make my own word list?", /your-word-lists|your-texts/],

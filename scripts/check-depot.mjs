@@ -1177,7 +1177,7 @@ if (B && built) {
         const figs = [...el.querySelectorAll(".results__fig")].map((f) => ({ tip: f.getAttribute("data-tip"), said: f.textContent.replace(/\s+/g, " ").trim(), marks: f.querySelectorAll("svg[role]").length }));
         return { text: b && b.getAttribute("aria-label"), figs, animated: !!window.__ttCoinAnimated, opacity: el.style.opacity, n: Number(el.dataset.coins), whole: el.textContent.replace(/\s+/g, " ").trim() };
       });
-      chk(!!coin && /^Earned (1 coin|[\d,]+ coins)((, | and |, and )[\d,]+ (XP|service points?|achievements?))*\.$/.test(coin.text) && coin.figs.length >= 1 && /^[\d,]+ GuerillaCoin$/.test(coin.figs[0].tip) && coin.figs.every((f) => f.said === f.tip && f.marks === 0) && !/^Earned/.test(coin.whole) && coin.opacity === "" && !/from a drop/.test(coin.text),
+      chk(!!coin && /^Earned (1 coin|[\d,]+ coins)((, | and |, and )([\d,]+ (service points?|achievements?)|[\d.,]+ [a-z]+ measured speed))*\.$/.test(coin.text) && coin.figs.length >= 1 && /^[\d,]+ GuerillaCoin$/.test(coin.figs[0].tip) && coin.figs.every((f) => f.said === f.tip && f.marks === 0) && !/^Earned/.test(coin.whole) && coin.opacity === "" && !/from a drop/.test(coin.text),
         "the earned row counts the drop's coins with the rest: each figure says its words (\"34 GuerillaCoin\") to a screen reader and in its tooltip, the button is named by the whole sentence (December 8, 2026)", JSON.stringify(coin));
       await shot(p, `drop-${width}-${theme}${reduced ? "-reduced" : ""}`);
       if (reduced && width === 390) {

@@ -130,7 +130,7 @@ import { paintView, startMemory, needsWordMarks, mountModsDialog, paintModsButto
    handleFinish waits for them in the rare case that a run ends first.
    The custom-text store (engine/custom-text.js) loads with them, and at
    once for a text of your own, which needs it to draw anything. */
-let recordSession, recheckAchievements, achievementsPassing, achievementsQuietHtml, mountRunDetail, xpEarnedFigure, xpTallyTip, levelPercent, mountRunTags, mountQuoteMarks,
+let recordSession, recheckAchievements, achievementsPassing, achievementsQuietHtml, mountRunDetail, xpEarnedFigure, xpTallyTip, levelPercent, speedChange, mountRunTags, mountQuoteMarks,
   achievementById, achievementsCount, wireResultShare, setRunCard, isOwnTextOf, textHash, saveRunReplay, skillMod, skillRef;
 let lateLoaded = false;
 let lateLoading = null;
@@ -155,7 +155,7 @@ function loadLate() {
       for (const l of skillLangs()) skillRef.loadReference(l);
       ({ recordSession, recheckAchievements } = rec);
       ({ mountRunDetail } = detail);
-      ({ xpEarnedFigure, xpTallyTip, levelPercent } = xp);
+      ({ xpEarnedFigure, xpTallyTip, levelPercent, speedChange } = xp);
       ({ mountRunTags, mountQuoteMarks } = marks);
       achievementById = ach.byId;
       achievementsPassing = ach.passing;
@@ -3544,15 +3544,16 @@ window.addEventListener("gt:outfit", warmWho);
 /* A Depot cursor put on or taken off elsewhere (Settings, the command line) shows at once. */
 window.addEventListener("gt:outfit", () => paintDepotCursor(stage, (getActive() || {}).preferences));
 /* What the run earned, under the numbers, in one line (December 7,
-   2026; fx/coin-line.js): coins, XP, service points and achievements,
+   2026; fx/coin-line.js): coins, measured speed, service points and achievements,
    with a supply drop's crate above it (release 229), its coins counted
    in the line. The same four, itemized, are the Earned section of More
    about this run. */
 function earnedParts(r) {
   const xp = r._meta && r._meta.xp;
-  const gain = xp && !xp.skipped && !xp.pending && !xp.provisional && Number(xp.change) > 0 ? Math.round(Number(xp.change)) : 0;
+  const ch = xp && !xp.skipped && !xp.pending && !xp.provisional && speedChange ? speedChange(xp, unitNow) : null;
+  const gain = ch && ch.up ? { value: speedValue(ch.d, unitNow), unit: unitNow } : null;
   const coins = (r._coins ? r._coins.n : r._drop ? r._drop.n : 0) + (r._milestoneCoins || 0);
-  return { coins, xp: gain, service: r._servicePoints || 0, achievements: r._achCount || 0 };
+  return { coins, speed: gain, service: r._servicePoints || 0, achievements: r._achCount || 0 };
 }
 function earnedNode(r) {
   return earnedStackNode(earnedParts(r), r._drop ? r._drop.n : null);
@@ -7087,13 +7088,15 @@ function renderResults(r) {
     if (r._milestoneCoins > 0) coinReasons.push(`${r._milestoneCoins.toLocaleString("en-US")} for a service milestone`);
   }
   const xpMeta = meta.xp;
-  const xpUp = earnedOk && xpMeta && !xpMeta.skipped && !xpMeta.pending && !xpMeta.provisional && Number(xpMeta.change) > 0 && xpTallyTip;
+  /* The measured speed rose by a figure that shows (stats/xp-view.js). */
+  const xpMove = earnedOk && xpMeta && !xpMeta.skipped && !xpMeta.pending && !xpMeta.provisional && speedChange ? speedChange(xpMeta, unitNow) : null;
+  const xpUp = xpMove && xpMove.up && xpTallyTip;
   /* The achievements held, as Stats counts them, once for the run. */
   if (r._achTotal === undefined) { try { r._achTotal = earnedOk && earned.length && achievementsCount ? achievementsCount(getActive()) : null; } catch { r._achTotal = null; } }
   const tallies = earnedOk ? talliesHtml({
     coins: r._purse ? { before: r._purse.before, after: r._purse.after, reasons: coinReasons } : null,
     xp: xpUp ? {
-      before: Math.round(xpMeta.xp - xpMeta.change), after: Math.round(xpMeta.xp), tip: xpTallyTip(xpMeta),
+      speed: sp(xpMeta.wpm), gain: xpMove.text, tip: xpTallyTip(xpMeta, unitNow),
       bar: xpMeta.level >= 1 && Number.isFinite(Number(xpMeta.wpm)) ? { from: Number.isFinite(Number(xpMeta.wpmBefore)) ? levelPercent(xpMeta.level, xpMeta.wpmBefore) : 0, to: levelPercent(xpMeta.level, xpMeta.wpm) } : null,
     } : null,
     service: r._servicePoints > 0 && Number.isFinite(r._serviceAll) && Number.isFinite(r._serviceWeek) ? { allBefore: r._serviceAll - r._servicePoints, all: r._serviceAll, week: r._serviceWeek, gain: r._servicePoints } : null,
@@ -7118,14 +7121,14 @@ function renderResults(r) {
   } catch { coachItems = []; }
   /* XP in Earned (the owner, December 12, 2026): a rise is its tally
      above; any other outcome is one row, a short figure with the words
-     in its tooltip, so XP is said once and only here. */
-  const xpFigure = earnedOk && !xpUp && xpEarnedFigure ? xpEarnedFigure(xpMeta) : null;
-  /* Drawn as the XP tally is, with the rank's insignia (the owner,
+     in its tooltip, so the measured speed is said once and only here. */
+  const xpFigure = earnedOk && !xpUp && xpEarnedFigure ? xpEarnedFigure(xpMeta, unitNow) : null;
+  /* Drawn as the rising tally is, with the rank's insignia (the owner,
      December 14, 2026), the change on the right. */
-  const xpSettled = xpFigure && !xpMeta.skipped && !xpMeta.pending && !xpMeta.provisional && Number.isFinite(Number(xpMeta.xp));
+  const xpSettled = xpFigure && !xpMeta.skipped && !xpMeta.pending && !xpMeta.provisional && Number.isFinite(Number(xpMeta.wpm));
   const xpRow = xpFigure ? xpStillHtml({
-    xp: xpSettled ? Number(xpMeta.xp) : 0,
-    change: xpSettled ? (xpMeta.change == null ? null : Number(xpMeta.change)) : null,
+    speed: xpSettled ? xpFigure.value : "",
+    gain: xpSettled ? xpFigure.gain : "",
     label: xpSettled ? null : xpFigure.value,
     tip: xpFigure.tip,
     bar: xpSettled && xpMeta.level >= 1 && Number.isFinite(Number(xpMeta.wpm)) ? { from: levelPercent(xpMeta.level, xpMeta.wpm), to: levelPercent(xpMeta.level, xpMeta.wpm) } : null,
@@ -7224,7 +7227,7 @@ function renderResults(r) {
      their decimals, for its top row and its row of smaller numbers
      (util/results-layout.js lays the card out from these). */
   const xp = meta.xp;
-  const xpKnown = !r.failed && !r._notSaved && xp && !xp.skipped && !xp.pending && !xp.provisional && Number.isFinite(Number(xp.xp));
+  const xpKnown = !r.failed && !r._notSaved && xp && !xp.skipped && !xp.pending && !xp.provisional && Number.isFinite(Number(xp.wpm));
   resultsEl._card = {
     /* Each number shows its name; what a name means is in the guide. */
     measures: {
@@ -7242,7 +7245,8 @@ function renderResults(r) {
          the run is saved and so counted in it; with accounts, on every
          device in the account (release 248, see the listener below). */
       time: { value: timeText, label: "time", sub: todayText },
-      xp: xpKnown ? { value: Math.round(Number(xp.xp)).toLocaleString("en-US"), label: "XP", tip: xp.change == null || !Math.round(xp.change) ? "" : `${xp.change > 0 ? "Up" : "Down"} ${Math.abs(Math.round(xp.change)).toLocaleString("en-US")}` } : null,
+      /* The card's number named "xp" in the settings is the measured speed. */
+      xp: xpKnown ? { value: spv(xp.wpm), label: `${unitNow} measured speed`, tip: (() => { const ch = speedChange && speedChange(xp, unitNow); return !ch || ch.none ? "" : `${ch.up ? "Up" : "Down"} ${speedValue(Math.abs(ch.d), unitNow)} ${unitNow}`; })() } : null,
     },
     pbHtml: prBadge,
     /* What the run was, in one short line over the speed, with the

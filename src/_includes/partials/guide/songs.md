@@ -20,7 +20,7 @@ The page opens on one song to start with, with **Start typing** and **Read**. A 
 
 ### Type or read a song
 
-A song has no page of its own. Its title types it on the practice page, and **Read** opens it in the reader. On a phone a row has no **Read** button; on a computer it shows when you point at the row. A song you typed or read to its end is marked on the list. A run of a song is its own kind, Song, in your stats. It counts toward your totals, your streak, and your XP, and sets no personal best. See [Reading](/guide/reading/) for the reader.
+A song has no page of its own. Its title types it on the practice page, and **Read** opens it in the reader. On a phone a row has no **Read** button; on a computer it shows when you point at the row. A song you typed or read to its end is marked on the list. A run of a song is its own kind, Song, in your stats. It counts toward your totals, your streak, and your measured speed, and sets no personal best. See [Reading](/guide/reading/) for the reader.
 
 <details class="article-more">
 <summary>Sources and suggestions</summary>

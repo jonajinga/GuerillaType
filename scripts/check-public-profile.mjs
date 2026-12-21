@@ -10,8 +10,8 @@
        switch shows on. Turned off, the service refuses every such
        publish until the person presses the switch again.
      - WHAT IS PUBLISHED IS EXACTLY THE LIST. Numbers only (and a layout
-       id from the site's list): the level with its layout, its XP,
-       streak, timed and word-count bests, an achievement count, sessions
+       id from the site's list): the level with its layout, its measured
+       speed (and the skill number the server still holds with it), streak, timed and word-count bests, an achievement count, sessions
        per day. Never the profile's name, never a word.
      - EVERY NUMBER IS LABELLED. What the server replayed itself is
        "Verified"; everything else is "As recorded in the owner's
@@ -208,14 +208,14 @@ const um = await mod("lib/og/u-meta.js");
 {
   chk(um.handleFromPath("/u/AmberFox123") === "AmberFox123" && um.handleFromPath("/u/AmberFox123/") === "AmberFox123", "a handle is read from /u/<handle>, with or without the slash");
   chk([ "/u/", "/u", "/u/a/b", "/u/x", "/u/%3Cscript%3E", "/u/a%20b", "/r/AmberFox123"].every((p) => um.handleFromPath(p) === null), "anything else is no handle at all");
-  const sample = { handle: "AmberFox123", since: "2026-10-01", summary: { skill: { level: 13, xp: 7400, layout: "qwerty", input: "keyboard" }, streakDays: 3, bests: { "time:60": { wpm: 81.25, acc: 97.4 } }, achievements: 3, activity: {} }, verified: {}, badges: [{ id: "early-adopter" }, { id: "made-up" }] };
+  const sample = { handle: "AmberFox123", since: "2026-10-01", summary: { skill: { level: 13, xp: 7400, layout: "qwerty", input: "keyboard", wpm: 61.2 }, streakDays: 3, bests: { "time:60": { wpm: 81.25, acc: 97.4 } }, achievements: 3, activity: {} }, verified: {}, badges: [{ id: "early-adopter" }, { id: "made-up" }] };
   const m = um.uMeta(sample, { origin: "https://example.test" });
   chk(m.ok && m.title === "AmberFox123 on GuerillaType", "the title is the handle", m.title);
-  chk(/^Level 13 on QWERTY \(US\) · 7,400 XP · 3-day streak · best 81\.25 wpm \(60 s\) · Early adopter\./.test(m.description), "the description is the level with its layout, the numbers, and only known badges", m.description);
+  chk(/^Level 13 on QWERTY \(US\) · 61\.20 wpm measured speed · 3-day streak · best 81\.25 wpm \(60 s\) · Early adopter\./.test(m.description), "the description is the level with its layout, the numbers, and only known badges", m.description);
   const old = um.uMeta({ ...sample, summary: { xp: 1234, level: 6, streakDays: 3 } }, {});
   chk(/^3-day streak · Early adopter\./.test(old.description) && !/Level|XP/.test(old.description), "an old summary's XP and level (a count of practice, removed) are never shown", old.description);
-  const touch = um.uMeta({ ...sample, summary: { ...sample.summary, skill: { level: 4, xp: 1800, layout: "dvorak", input: "touch" } } }, {});
-  chk(/^Level 4 on Dvorak on a touch screen · 1,800 XP/.test(touch.description), "a touch screen's level says so", touch.description);
+  const touch = um.uMeta({ ...sample, summary: { ...sample.summary, skill: { level: 4, xp: 1800, layout: "dvorak", input: "touch", wpm: 22.4 } } }, {});
+  chk(/^Level 4 on Dvorak on a touch screen · 22\.40 wpm measured speed/.test(touch.description) && !/XP/.test(m.description + touch.description), "a touch screen's level says so, and no description says XP", touch.description);
   const cyr = um.uMeta({ ...sample, summary: { ...sample.summary, skill: { level: 4, xp: 1800, layout: "qwerty", input: "keyboard", script: "cyrl" } } }, {});
   const cyrOwn = um.uMeta({ ...sample, summary: { ...sample.summary, skill: { level: 4, xp: 1800, layout: "russian", input: "keyboard", script: "cyrl" } } }, {});
   const odd = um.uMeta({ ...sample, summary: { ...sample.summary, skill: { level: 4, xp: 1800, layout: "qwerty", input: "keyboard", script: "zzzz" } } }, {});
@@ -479,12 +479,12 @@ try {
      chosen picture (release 151, util/default-picture.js). */
   chk(JSON.stringify(Object.keys(putBody.summary || {}).sort()) === (QON ? '["achievements","activity","bests","pic","quarters","show","skill","streakDays"]' : '["achievements","activity","bests","pic","show","skill","streakDays"]'), "the summary has exactly the listed keys (with which parts show, release 23, the default picture, release 151, and your room, Q2b), and none of the old XP", Object.keys(putBody.summary || {}).join(","));
   chk(/^m:head:original:[a-z]+$/.test((putBody.summary || {}).pic || ""), "the picture is the default one: the gorilla's head in a bandana from the profile's id", (putBody.summary || {}).pic);
-  chk(JSON.stringify(putBody.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard","wpm":61.2}', "the level, its XP, its layout, its kind of input and its measured speed", JSON.stringify(putBody.summary.skill));
+  chk(JSON.stringify(putBody.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard","wpm":61.2}', "the level, its layout, its kind of input, its measured speed and the skill number the server still holds", JSON.stringify(putBody.summary.skill));
   chk(!JSON.stringify(putBody).includes(SECRET_NAME) && !/quote:/.test(JSON.stringify(putBody)), "never the profile's name, and no quote best");
   chk(JSON.stringify(putBody.summary) === JSON.stringify(expected), "and it is the summary engine/public-summary.js builds from this profile", JSON.stringify(putBody.summary).slice(0, 200));
   chk(apiCalls.filter((c) => c.path === "/me/public" && c.method === "PUT").length === 1, "exactly one PUT", apiCalls.map((c) => c.method + " " + c.path).join(", "));
   chk(st.checked && st.linkShown && st.href === `/u/${handle}`, "the switch is on, and the card links to /u/<handle>", JSON.stringify({ checked: st.checked, href: st.href }));
-  chk(/your level with the keyboard layout it is on, its XP, your current streak, how many achievements you have, and any leaderboard runs the server replayed itself\./.test(st.text)
+  chk(/your level with the keyboard layout it is on, your measured speed, a skill number that comes with them and that the page does not show, your current streak, how many achievements you have, and any leaderboard runs the server replayed itself\./.test(st.text)
     && st.text.includes("Your best speed and accuracy for timed and word-count tests, how many runs you typed on each of the last 365 days, the books you typed in, your achievements and the ribbons you wear, your favorites, your best speed for each length from 1 minute to 1 hour, " + (QON ? "your places on the leaderboards, and your room" : "and your places on the leaderboards") + ". Each starts on, and each has its own switch to turn it off.")
     && /Your page starts on when you sign in, with every part on\. Turn off Public page to delete it; it stays off, on every device, until you turn it on again\./.test(st.text)
     && /A profile name, an email address, or text you typed\./.test(st.text), "the list behind the information button says exactly what is published, and that it starts on");
@@ -561,7 +561,7 @@ try {
   chk(fnOut.status === 200, "the Function answers 200", fnOut.status);
   /* Level 13 published: Marksman, before the codename (ranks). */
   chk(titleOf(fnOut.html) === `Marksman ${handle} on GuerillaType`, "the title is rewritten to the rank and codename", titleOf(fnOut.html));
-  chk(metaContent(fnOut.html, "property", "og:title") === `Marksman ${handle} on GuerillaType` && /Level 13 on QWERTY \(US\) · 7,400 XP · 3-day streak · best 88\.50 wpm \(60 s, verified\)/.test(metaContent(fnOut.html, "property", "og:description") || ""),
+  chk(metaContent(fnOut.html, "property", "og:title") === `Marksman ${handle} on GuerillaType` && /Level 13 on QWERTY \(US\) · 61\.20 wpm measured speed · 3-day streak · best 88\.50 wpm \(60 s, verified\)/.test(metaContent(fnOut.html, "property", "og:description") || ""),
     "the preview tags carry the numbers", metaContent(fnOut.html, "property", "og:description"));
   chk(metaContent(fnOut.html, "property", "og:url") === `${B}/u/${handle}`, "og:url is the profile's address", metaContent(fnOut.html, "property", "og:url"));
   chk(!/noindex/.test(fnOut.headers.get("x-robots-tag") || "") && /max-age=60/.test(fnOut.headers.get("cache-control") || ""), "open to search engines (the owner, December 16, 2026), and a minute of cache", `${fnOut.headers.get("x-robots-tag")} ${fnOut.headers.get("cache-control")}`);
@@ -595,7 +595,7 @@ try {
     }));
     return {
       handle: q("#u-handle").textContent,
-      level: q('[data-u="level"]').textContent, xp: q('[data-u="xp"]').textContent,
+      level: q('[data-u="level"]').textContent, xpRow: !!document.querySelector('[data-u="xp"]'),
       streak: q('[data-u="streak"]').textContent, achievements: q('[data-u="achievements"]').textContent,
       into: q('[data-u="into"]').textContent,
       selfLabel: q('[data-u="self-label"]').textContent,
@@ -616,7 +616,7 @@ try {
   });
   let v = await view();
   chk(v.handle === `Marksman ${handle}`, "the rank and the codename", v.handle);
-  chk(v.level === "13" && v.xp === "7,400" && v.streak === "3" && v.achievements === "3", "level, XP, streak and achievements", `${v.level} ${v.xp} ${v.streak} ${v.achievements}`);
+  chk(v.level === "13" && !v.xpRow && v.streak === "3" && v.achievements === "3", "level, streak and achievements, and no XP row", `${v.level} ${v.xpRow} ${v.streak} ${v.achievements}`);
   /* Release 151: a profile that never chose shows the default picture,
      sent like a chosen one, where the handle's first letter used to be. */
   chk(v.discPic.kind === "mark" && v.discPic.svg, "the disc holds the default picture, the gorilla's head, not the handle's letter (P4, release 151)", JSON.stringify(v.discPic) + " " + v.disc);
@@ -624,8 +624,8 @@ try {
   chk(v.short.length === 1 && v.short[0].key === "time-60" && v.short[0].speed === "88.50", "the page lists the verified run, and only it", JSON.stringify(v.short));
   chk(v.best === "88.50" && v.bestVerified, "Best speed is the verified run, with its check mark", `${v.best} ${v.bestVerified}`);
   chk(v.bars === 52 && v.barsOn >= 1 && v.barsOn <= 2, "the year is 52 weekly bars, and only the weeks with runs stand up (P2)", `${v.bars} ${v.barsOn}`);
-  chk(v.into === "on QWERTY (US)", "the layout the level is on", v.into);
-  chk(/As recorded in the owner.s browser/.test(v.selfLabel) && /Level, XP, streak and achievements are of this kind/.test(v.selfLabel), "and those four are said to be as recorded in the owner's browser, behind the information button", v.selfLabel);
+  chk(v.into === "on QWERTY (US), 61.20 wpm measured speed", "the layout the level is on, and the measured speed", v.into);
+  chk(/As recorded in the owner.s browser/.test(v.selfLabel) && /Level, measured speed, streak and achievements are of this kind/.test(v.selfLabel), "and those four are said to be as recorded in the owner's browser, behind the information button", v.selfLabel);
   chk(v.badges.includes("Early adopter"), "the badge", v.badges.join(","));
   const row = (kind, key) => v.rows.find((r) => r.kind === kind && r.key === key);
   chk(row("verified", "time-60") && row("verified", "time-60").wpm === "88.50" && /Verified: replayed by the server/.test(row("verified", "time-60").label), "the verified 60-second run, labelled verified", JSON.stringify(row("verified", "time-60")));
@@ -657,7 +657,7 @@ try {
   v = await view();
   chk(vApi.length === 1 && vApi[0].path === `/u/${handle}`, "without the Function, the page asks the API once, for this profile", vApi.map((c) => c.path).join(" "));
   chk(vApi.every((c) => !c.cookie), "with no cookie: a public read is not told who is asking");
-  chk(v.level === "13" && v.xp === "7,400" && v.rows.length === 4, "and paints the same profile", `${v.level} ${v.xp} ${v.rows.length}`);
+  chk(v.level === "13" && !v.xpRow && v.rows.length === 4, "and paints the same profile", `${v.level} ${v.xpRow} ${v.rows.length}`);
   // A signed-in visitor: still nothing sent but the read.
   const signedPage = await ctx.newPage();
   const sApi = [];

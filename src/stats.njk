@@ -289,10 +289,10 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     </div></div>
   </section>
 
-  {# Level and XP (engine/skill.js; T7). Filled by stats/skill-view.js;
+  {# Level and measured speed (engine/skill.js; T7). Filled by stats/skill-view.js;
      hidden until there is a run. #}
   <section class="stats-section" id="level" hidden>
-    {{ head("level-and-xp", "Level and XP", "xp-and-levels", "levels and XP") }}
+    {{ head("level-and-xp", "Level and measured speed", "xp-and-levels", "levels and measured speed") }}
     {#- Your rank (plans/guerrilla-theme.md, items 1 and 2), from the same
         level, large, with where the next one begins. -#}
     {% include "partials/you/rank.njk" %}

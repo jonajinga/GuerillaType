@@ -1,7 +1,7 @@
 /* The earned line on the results card (release 201; the owner's approval
    of 28 November 2026, regrouped on December 7, 2026): when a run earns
    something, one line under the three numbers, the coin drawing and what
-   the run earned ("Earned 34 coins, 48 XP, ..."). The line rises in, the number counts up from 0 and the coin
+   the run earned ("Earned 34 coins, 0.40 wpm measured speed, ..."). The line rises in, the number counts up from 0 and the coin
    turns once on its vertical axis, all with anime.js, which the site
    serves itself (the same file the count-up and the games load).
 
@@ -51,8 +51,8 @@ export function logbookMark() {
   return holder;
 }
 
-/* The XP mark: your own rank's insignia (the owner, December 13, 2026:
-   "use the user's current rank for that logo"). XP sets the level and a
+/* The measured speed's mark: your own rank's insignia (the owner,
+   December 13, 2026: "use the user's current rank for that logo"). The measured speed sets the level and a
    rank is a band of levels, so the mark grows with you. Before a first
    rank it is the Recruit's. The kind keeps its old name, "compass", in
    the card's data attributes. */
@@ -87,27 +87,27 @@ export function honorMark() {
      [coin] 34   [compass] 48   [logbook] 12   [medal] 2
 
    Each figure is a number beside its mark, the coin for GuerillaCoin, the
-   logbook for service points, the compass for XP and the brass medal
+   logbook for service points, the compass for the measured speed and the brass medal
    (release 346) for achievements.
    A figure with none is left out, and one alone shows alone. Every
    figure carries its words for a screen reader and for a tooltip
-   ("34 GuerillaCoin", "48 XP", "12 service points", "2 achievements"),
+   ("34 GuerillaCoin", "0.40 wpm measured speed", "12 service points", "2 achievements"),
    and the whole row is one button that opens the Earned section, named
-   by the whole sentence ("Earned 34 coins, 48 XP, 12 service points,
+   by the whole sentence ("Earned 34 coins, 0.40 wpm measured speed, 12 service points,
    and 2 achievements."). The row wraps between figures, never inside
-   one. `p` is { coins, xp, service, achievements }, each a count. */
+   one. `p` is { coins, speed, service, achievements }: the others are counts, and `speed` is the measured speed's rise, { value: "0.40", unit: "wpm" }. */
 const num = (v) => Math.max(0, Math.round(Number(v) || 0));
 const said = (n, one, many) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 const fmt = (n) => n.toLocaleString("en-US");
 /* The figures after the coins, in order. */
 function others(p) {
   const out = [];
-  if (num(p.xp) > 0) out.push({ n: num(p.xp), words: `${fmt(num(p.xp))} XP`, mark: "compass" });
+  if (p.speed && Number(p.speed.value) > 0) out.push({ n: String(p.speed.value), words: `${p.speed.value} ${p.speed.unit} measured speed`, mark: "compass" });
   if (num(p.service) > 0) out.push({ n: num(p.service), words: said(num(p.service), "service point", "service points"), mark: "logbook" });
   if (num(p.achievements) > 0) out.push({ n: num(p.achievements), words: said(num(p.achievements), "achievement", "achievements"), mark: "medal" });
   return out;
 }
-/* The sentence the button is named by: "Earned 34 coins, 48 XP, and 2
+/* The sentence the button is named by: "Earned 34 coins, 0.40 wpm measured speed, and 2
    achievements." (the serial comma, "and" between two). */
 function sentence(p) {
   const parts = [];
@@ -141,9 +141,9 @@ function writeFigures(el, p) {
     else if (o.mark === "medal") { const m = honorMark(); if (m) f.append(m); }
     const n = document.createElement("b");
     n.className = "results__fig-n";
-    n.textContent = fmt(o.n);
+    n.textContent = typeof o.n === "string" ? o.n : fmt(o.n);
     f.append(n);
-    f.append(hiddenWords(o.words.replace(/^[\d,]+ /, "")));
+    f.append(hiddenWords(o.words.replace(/^[\d,.]+ /, "")));
     nodes.push(f);
   }
   el.replaceChildren(...nodes);

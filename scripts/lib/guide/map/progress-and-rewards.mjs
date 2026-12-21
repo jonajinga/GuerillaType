@@ -14,11 +14,11 @@ export default {
   line: "What practice earns, and where it shows.",
   groups: [
     { title: "Levels and ranks", articles: [
-      { slug: "xp-and-levels", title: "XP and levels",
-        summary: "How a level is counted from your measured speed, how XP is worked out, and what counts and what does not.",
-        asks: ["how do I level up", "what is XP", "why did I not get XP", "what does my level mean", "solid keys", "mastered words", "why did my level drop"],
+      { slug: "xp-and-levels", title: "Measured speed and levels",
+        summary: "How a level is counted from your measured speed, how that speed is worked out, and what counts and what does not.",
+        asks: ["how do I level up", "what is measured speed", "why did my measured speed not change", "what does my level mean", "solid keys", "mastered words", "why did my level drop"],
         also: ["ranks", "service", "streaks", "daily-goal"],
-        open: [{ label: "Open Stats, Level and XP", href: "/stats/#level" }] },
+        open: [{ label: "Open Stats, Level and measured speed", href: "/stats/#level" }] },
       { slug: "ranks", title: "Ranks",
         summary: "The ranks from Recruit up, the speed where each begins, how you earn one and keep it, and where it shows.",
         asks: ["what rank am I", "list of ranks", "how do I get promoted", "what speed is Marksman", "do I lose my rank", "what are the pips under the insignia", "how many runs do I need before a new rank"],

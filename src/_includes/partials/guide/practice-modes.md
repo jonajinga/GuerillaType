@@ -25,7 +25,7 @@ The list opens in groups. **Tests** comes first: [Time](/guide/time-test/), [Wor
 
 A timed, word, quote, dialogue or dictionary test chosen in the mode bar is a test. Practice is zen, adaptive and letter practice, lessons, drills, challenges, books, your texts, poems, idioms, parables, the other modes in the Mode list, [Practice my mistakes](/guide/practice-my-mistakes/), and **Type this test** on a shared run's page.
 
-Practice is saved. It counts toward your stats, XP and streak. It never sets a test's personal best, and it never fails for a test's difficulty or minimums unless you add that kind of practice to them in Test rules. [Personal bests](/guide/personal-bests/) tells when a test sets one.
+Practice is saved. It counts toward your stats, measured speed, and streak. It never sets a test's personal best, and it never fails for a test's difficulty or minimums unless you add that kind of practice to them in Test rules. [Personal bests](/guide/personal-bests/) tells when a test sets one.
 
 Difficulty and the minimums in **Test rules** apply to tests only, unless you add a kind of practice to them; see [Difficulty and minimums](/guide/difficulty-and-minimums/).
 

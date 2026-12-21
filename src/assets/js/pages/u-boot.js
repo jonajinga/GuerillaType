@@ -148,8 +148,9 @@ function paint(data) {
   }
   ul.hidden = !badges.length;
 
-  /* The level and its XP measure skill on one keyboard layout (engine/
-     skill.js), so the layout is said with the level: "on QWERTY (US)".
+  /* The level and the measured speed measure skill on one keyboard layout
+     (engine/skill.js), so the layout is said with the level, and the speed
+     after it: "on QWERTY (US), 61.20 wpm measured speed".
      A profile with no level yet says so. The server has already checked
      the layout against the site's list; it is checked again here. */
   const card = $("u-card");
@@ -159,12 +160,11 @@ function paint(data) {
   const label = level != null && typeof sk.layout === "string" ? trackLabel(trackId(sk.layout, sk.input, sk.script)) : "";
   if (level != null && label) {
     set("level", fmt(level));
-    set("into", `on ${label}`);
-    set("xp", fmt(num(sk.xp, 0, 1e9) ?? 0));
+    const w = num(sk.wpm, 0.01, 400);
+    set("into", `on ${label}${w != null ? `, ${speedValue(w, UNIT)} ${UNIT} measured speed` : ""}`);
   } else {
     set("level", "");
     set("into", "");
-    set("xp", "0");
   }
   card.querySelector('[data-u="level-line"]').hidden = !(level != null && label);
   const streak = num(s.streakDays, 0, 36500) ?? 0;

@@ -47,8 +47,9 @@ function sampleRun() {
   const ms = log.reduce((a, e) => a + e[1], 0);
   return { keylog: log, target, ms, prefs: {}, mode: "time", fromZero: true };
 }
-/* The sample run's XP, as the recorder writes it (engine/session-recorder.js),
-   for the XP tally in the Earned section (stats/xp-view.js). */
+/* The sample run's skill reading, as the recorder writes it
+   (engine/session-recorder.js), for the measured speed tally in the Earned
+   section (stats/xp-view.js). */
 const SAMPLE_XP = { track: "qwerty|keyboard", fed: true, provisional: false, xp: 7400, change: 40, level: 13, levelBefore: 13, wpm: 72, wpmBefore: 71.4, parts: [6120, 600, 280, 400] };
 const SAMPLE_MISSED = ["which", "their", "every", "might"];
 function sampleCard() {
@@ -64,14 +65,14 @@ function sampleCard() {
       consistency: { value: `${shownNumber(81.2, dec)}%`, label: "consistency" },
       errors: { value: "4", label: "mistakes", sub: "4 fixed" },
       time: { value: "30s", label: "time", sub: "12 min today" },
-      xp: { value: "7,400", label: "XP", tip: "Up 40" },
+      xp: { value: speedValue(72, unit), label: `${unit} measured speed`, tip: `Up ${speedValue(0.6, unit)} ${unit}` },
     },
     pbHtml: `<span class="results__pr results__pr--lifetime">New personal best</span>`,
     missed: SAMPLE_MISSED,
     leadHtml: `<p class="results__meta">30 seconds · English 1k</p>`,
     /* What the run earned, under the numbers, as the card draws it. */
     /* With a supply drop: the crate, and its coins as "+N" over it. */
-    coins: earnedStackNode({ coins: 12, xp: 40, service: 20, achievements: 1 }, 5),
+    coins: earnedStackNode({ coins: 12, speed: { value: speedValue(0.6, unit), unit }, service: 20, achievements: 1 }, 5),
     run: sampleRun(),
   };
 }
@@ -83,13 +84,14 @@ function sampleCoaching() {
 /* The sample's sections of More about this run, closed, as the card
    draws them. */
 function sampleSections(xpTip) {
+  const unit = speedUnit();
   const fig = (v, label) => `<div class="results__metrics"><div class="results__metric"><span class="results__value">${v}</span><span class="results__label">${label}</span></div></div>`;
   const rows = {
     /* A sample run's three items, as the card draws them. */
     coaching: [`<div class="results__row results__row--wide"><div class="results__row-body">${coachingHtml(sampleCoaching())}</div></div>`],
     earned: [talliesHtml({
       coins: { before: 1654, after: 1666, reasons: [] },
-      xp: { before: 7360, after: 7400, tip: xpTip, bar: { from: 40, to: 46 } },
+      xp: { speed: `${speedValue(72, unit)} ${unit}`, gain: `+${speedValue(0.6, unit)} ${unit}`, tip: xpTip, bar: { from: 40, to: 46 } },
       service: { allBefore: 52320, all: 52340, week: 2196, gain: 20 },
       honor: { before: 34, after: 35, lines: [{ text: "Steady hands", desc: "Type a run at 95% accuracy or more." }] },
     })],
@@ -152,7 +154,7 @@ export function mountCardSettings({ signal, changed = () => {} } = {}) {
       let xpTip = "";
       try {
         const v = await import("../stats/xp-view.js");
-        xpTip = v.xpTallyTip(SAMPLE_XP);
+        xpTip = v.xpTallyTip(SAMPLE_XP, speedUnit());
       } catch { /* the tally shows without its words */ }
       data = { ...sampleCard(), sectionsHtml: sampleSections(xpTip) };
     }

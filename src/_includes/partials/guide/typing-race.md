@@ -45,4 +45,4 @@ Type on your keyboard. A wrong key is counted and not typed: type the right one 
 
 ### What Typing Race saves and counts
 
-A mode's best is the speed of your fastest win over that ghost, shown in your speed unit. [Stats](/stats/) also lists your wins in each mode. The words come from your word list's language, and your missed words from tests do not come up. A kept round counts as [every game's does](/guide/games/#what-a-kept-game-round-counts-toward): it adds nothing to your level or XP, and it counts toward missions that ask for rounds of Typing Race.
+A mode's best is the speed of your fastest win over that ghost, shown in your speed unit. [Stats](/stats/) also lists your wins in each mode. The words come from your word list's language, and your missed words from tests do not come up. A kept round counts as [every game's does](/guide/games/#what-a-kept-game-round-counts-toward): it adds nothing to your level or measured speed, and it counts toward missions that ask for rounds of Typing Race.

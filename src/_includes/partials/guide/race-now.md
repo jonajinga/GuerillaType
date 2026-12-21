@@ -16,7 +16,7 @@ A seat nobody takes is a recording: a run someone posted to a leaderboard, on th
 
 ### The finish
 
-The list at the finish places you among everyone, recordings included. **Race now** finds you another race. Your run counts as any live race does, toward your speed, your XP, your Service points and Stats.
+The list at the finish places you among everyone, recordings included. **Race now** finds you another race. Your run counts as any live race does, toward your measured speed, your Service points, and Stats.
 
 ### Whose runs are recordings
 

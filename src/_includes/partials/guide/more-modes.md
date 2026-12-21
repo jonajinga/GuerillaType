@@ -45,6 +45,6 @@ Correspondence, Myths and Recipes are long texts: [Correspondence](/guide/corres
 
 ### What a mode keeps
 
-Proverbs, Riddles, Fill in the blank, Morse code, Correspondence, Myths and Recipes run under your own rules, and **Next** on the results card brings another of the same kind. Their runs are practice: saved, counted toward your stats, XP and streak, and kept as their own mode in your history. Each keeps a best of its own for each set of rules. The cards for Proverbs, Riddles and Recipes add only a note when you showed words.
+Proverbs, Riddles, Fill in the blank, Morse code, Correspondence, Myths and Recipes run under your own rules, and **Next** on the results card brings another of the same kind. Their runs are practice: saved, counted toward your stats, measured speed, and streak, and kept as their own mode in your history. Each keeps a best of its own for each set of rules. The cards for Proverbs, Riddles and Recipes add only a note when you showed words.
 
 An [endless run](/guide/endless-runs/) keeps only a best. [Quizzes](/guide/quizzes/) say what they keep in their own article.

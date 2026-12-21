@@ -39,7 +39,7 @@ At first the target is 25 wpm for the newest letter and 95% accuracy for every l
 
 The card says which letters gained confidence this time, how many still stand between you and the next letter, and, after five lessons, about how many lessons it is away. **Next lesson** starts the next one.
 
-Letter practice sets no personal best. It counts toward your stats, XP and streak like any other run, and shows in [Stats](/stats/) as Letters.
+Letter practice sets no personal best. It counts toward your stats, measured speed, and streak like any other run, and shows in [Stats](/stats/) as Letters.
 
 ### The order the letters unlock in
 
@@ -55,7 +55,7 @@ Progress is kept for each language and each layout in each profile{% if site.acc
 
 ### Starting over or skipping ahead
 
-Under the targets, in [Settings](/settings/typing-test/#letters-unlock-all), **Unlock every letter** unlocks them all at once, and **Reset letter progress** starts again from six. A reset asks first, and keeps your runs, stats and XP.
+Under the targets, in [Settings](/settings/typing-test/#letters-unlock-all), **Unlock every letter** unlocks them all at once, and **Reset letter progress** starts again from six. A reset asks first, and keeps your runs, stats, and measured speed.
 
 ### What comes after the letters
 

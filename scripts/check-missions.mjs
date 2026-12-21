@@ -1235,7 +1235,7 @@ if (B && built) {
         const c = el.cloneNode(true); c.querySelectorAll(".visually-hidden").forEach((e) => e.remove());
         return { text: b && b.getAttribute("aria-label"), figs, shown: c.textContent.replace(/\s+/g, " ").trim() };
       });
-      chk(coin && coin.drop || coin && /^Earned (1 coin|[\d,]+ coins)((, | and |, and )[\d,]+ (XP|service points?|achievements?))*\.$/.test(coin.text) && /^[\d,]+ GuerillaCoin$/.test((coin.figs[0] || {}).tip || "") && coin.figs.every((f) => f.said === f.tip) && !/Earned|GuerillaCoin/.test(coin.shown),
+      chk(coin && coin.drop || coin && /^Earned (1 coin|[\d,]+ coins)((, | and |, and )([\d,]+ (service points?|achievements?)|[\d.,]+ [a-z]+ measured speed))*\.$/.test(coin.text) && /^[\d,]+ GuerillaCoin$/.test((coin.figs[0] || {}).tip || "") && coin.figs.every((f) => f.said === f.tip) && !/Earned|GuerillaCoin/.test(coin.shown),
         `the card (task ${t.t} ${n}): the earned row, the coin's figure named "N GuerillaCoin" for a screen reader and a tooltip, and no word written`, JSON.stringify(coin));
       await shot(p, `results-card-390-light${API ? "" : "-no-accounts"}`);
       if (SHOTS) {
@@ -1266,7 +1266,7 @@ if (B && built) {
          earn one (a count of runs, a kind of practice); then its line names
          the achievement and never a mission. */
       const coin2 = await p.evaluate(() => { const el = document.getElementById("tt-coins"); const b = el && el.querySelector(".results__earned-link"); return b ? b.getAttribute("aria-label") : null; });
-      chk(coin2 === null || /^Earned ((1 coin|[\d,]+ coins)((, | and |, and )[\d,]+ (XP|service points?|achievements?))*|[\d,]+ (XP|service points?|achievements?)((, | and |, and )[\d,]+ (XP|service points?|achievements?))*)\.$/.test(coin2), "and a run that completes no mission still has a well-formed earned line, or none", JSON.stringify(coin2));
+      chk(coin2 === null || /^Earned ((1 coin|[\d,]+ coins)((, | and |, and )([\d,]+ (service points?|achievements?)|[\d.,]+ [a-z]+ measured speed))*|([\d,]+ (service points?|achievements?)|[\d.,]+ [a-z]+ measured speed)((, | and |, and )([\d,]+ (service points?|achievements?)|[\d.,]+ [a-z]+ measured speed))*)\.$/.test(coin2), "and a run that completes no mission still has a well-formed earned line, or none", JSON.stringify(coin2));
     }
     await ctx.close();
   }

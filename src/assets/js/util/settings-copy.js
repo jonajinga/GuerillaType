@@ -1684,7 +1684,7 @@ const CARD_NUMBERS = [
   { value: "consistency", label: "Consistency" },
   { value: "errors", label: "Mistakes" },
   { value: "time", label: "Time" },
-  { value: "xp", label: "XP" },
+  { value: "xp", label: "Measured speed" },
 ];
 const AFTER_A_RUN = {
   id: "after-a-run",
