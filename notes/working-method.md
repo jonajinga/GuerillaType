@@ -7,6 +7,15 @@ The owner's standing instructions for working sessions (November 28, 2026), and 
 1. Read CLAUDE.md, this note, and the newest `notes/handoff-*.md`. The handoff names what is live, what is in progress, and where unfinished work is saved.
 2. Read `notes/decisions-2026-11-24.md`, "The owner's answers". An answer there overrides a recommendation and any older plan.
 3. Check `git log` and `git status` against the handoff before trusting it.
+4. List the open pull requests and the assigned issues (`gh api repos/{owner}/{repo}/pulls?state=open` and `issues?assignee=*`). Outside contributors work here too (plans/open-source.md, angle 4). Do not change the files of an open pull request without saying so on it, and do not start on an issue someone has claimed.
+
+## Outside contributors
+
+- The issue is the claim: a person says on an issue that they mean to build it, and the maintainer assigns it. An issue assigned for two weeks with no pull request is freed, with a kind word.
+- One pinned issue, "Being rebuilt now", lists the pages and folders a session is in the middle of. Update it when the handoff changes.
+- At merge, the session writes the What's new entry from the pull request's "What's new line", with the next number and order, adds the `CHANGELOG.md` entry, and squashes the pull request into one commit whose message says why and names it. The contributor stays the author.
+- A session may draft answers to issues and pull requests for the owner. A drafted answer says so in one short line at its foot, and keeps the times in `CONTRIBUTING.md`: seven days for a first answer, fourteen for a small fix, three for a security report.
+- Never answer an issue by arguing a rule that is the owner's decision; say that it is one.
 
 ## Saving usage: who does what
 
@@ -84,6 +93,7 @@ The owner, November 28, 2026: always pose questions and improvements as the work
 
 - Commit to the session's branch as work is done, so nothing lives only in the container; push only to that branch.
 - Nothing goes to main without the owner's word, since main goes live within minutes.
+- Delete a `task/` branch once it is merged, so old branches do not pile up in public.
 - The account service (`workers/api`) deploys and applies its own migrations on every push to main, as the site does. Nothing is run by hand: never write a `npx wrangler deploy` or a `d1 migrations apply` step for the owner (the owner, December 1, 2026; the old steps are in `notes/todo-archive-2026-12-01.md`).
 - Model names stay out of everything pushed: commit messages, code, and notes. The required co-author lines are the exception.
 - Update the day's handoff whenever the state changes, not only at the end.
