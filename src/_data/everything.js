@@ -150,7 +150,7 @@ const TIPS = {
   "/leaderboards/": "Every board, by test and by period.",
   "/rating/": "Your rating and its seasons.",
   "/most-improved/": "Who gained the most speed this week.",
-  "/leagues/": "A weekly board of people near your speed.",
+  "/leagues/": "A weekly board of people near your rating.",
   "/leaderboards/games/": "The best scores in every game.",
   "/leaderboards/endless/": "The longest endless runs.",
   "/race/": "Race people live, on the same text at the same time.",

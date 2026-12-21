@@ -363,7 +363,7 @@ const sections = [
           /* Most improved (release 54, 54.3 A). */
           { label: "Most improved", href: "/most-improved/", keywords: "most improved gain gains improvement progress weekly week beginner own speed average" },
           /* Weekly leagues (release 55). */
-          { label: "Weekly leagues", href: "/leagues/", panel: "Head to head", at: 3, icon: "flag", big: 4, keywords: "weekly leagues league week board near your speed move up move down promotion bronze silver gold platinum diamond join" },
+          { label: "Weekly leagues", href: "/leagues/", panel: "Head to head", at: 3, icon: "flag", big: 4, keywords: "weekly leagues league week board near your rating move up move down promotion lowland foothill ridge highland summit join" },
           /* The game boards (plans/boards.md, "Game boards"). */
           { label: "Game boards", href: "/leaderboards/games/", keywords: "game boards games leaderboard leaderboards scores ciphers golf race boss storm star shooter skyline catch the word high score" },
           /* The endless runs' boards (plans/boards.md, "Endless runs"), with accounts, as Game boards is. Back in the menu since release 185: the owner, 24 November 2026, answer A4 (notes/decisions-2026-11-24.md), after release 183's gate had left it to a breadcrumb; Compete's Leaderboards group holds seven links for it. */

@@ -394,8 +394,9 @@ export async function applyRun(env: Env, userId: string, r: AcceptedRun, proof: 
      the group league (social/group-league.ts). */
   await recordGroupLeagueRun(env, userId, r.correct, now);
   /* Every accepted run of a windowed test is also kept for Most
-     improved (release 54), with the Worker's own speed, best or not. */
-  await recordRun(env, userId, board, computed.wpm, r.startMs, now);
+     improved (release 54), with the Worker's own speed, best or not, and
+     the points its rated board gave it, which the weekly leagues score by. */
+  await recordRun(env, userId, board, computed.wpm, r.startMs, now, rating ? rating.runPoints : null);
   /* A shared boss (release 69): a run does damage, its correct
      characters by this replay, to the boss of each group the person is
      in. Since release 246 a quote's own board takes a ticket too, and a

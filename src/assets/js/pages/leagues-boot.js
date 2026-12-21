@@ -6,8 +6,8 @@
      signed in, or that they need an account.
    - A member: the league, last week's move in one line (55.3 A), and
      this week's board in three groups (55.2 A), each row a place, a
-     handle (You for your own) and the best speed of the week in the
-     reader's unit; or that there is no board for you this week.
+     handle (You for your own) and the best rated run of the week in
+     points (an older service sends a speed, shown in the reader's unit); or that there is no board for you this week.
    - Leave weekly leagues, one press, takes you out (PUT /leagues).
    - An account service from before release 55 answers 404: one line
      says the leagues are not ready, and nothing else shows.
@@ -18,7 +18,7 @@
 import { resetText, ordinal } from "../lb/boards.js";
 import { codenameBits } from "../social/rank-tag.js";
 import {
-  EMPTY, GROUPS, LEFT, NOTE, NO_BOARD, UNLISTED, entryLabel, failText, groupsOf, introText, leagueName, movedText, saveFailText,
+  EMPTY, GROUPS, LEFT, NOTE, NO_BOARD, UNLISTED, entryLabel, failText, groupsOf, introText, leagueName, movedText, saveFailText, scoreText,
 } from "../lb/leagues.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
 
@@ -88,7 +88,7 @@ function row(e) {
   else l.append(entryLabel({ ...e, handle: "" }), codenameBits(e.handle, e.rankNo));
   const v = document.createElement("span");
   v.className = "glist__value";
-  v.textContent = speed(e.speed);
+  v.textContent = scoreText(e, speed);
   r.append(l, v);
   li.append(r);
   return li;
@@ -118,7 +118,7 @@ function render(data) {
   const board = data.board;
   /* Your place in it, from the board's own rows (the Apple way, family E). */
   const meRow = board && (board.entries || []).find((e) => e.me);
-  set(el.place, meRow ? `You are ${ordinal(meRow.rank)}, at ${speed(meRow.speed)}.` : "");
+  set(el.place, meRow ? `You are ${ordinal(meRow.rank)}, at ${scoreText(meRow, speed)}.` : "");
   show(el.place, !!meRow);
   if (!board) {
     set(el.noneText, NO_BOARD);

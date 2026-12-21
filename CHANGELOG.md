@@ -18,6 +18,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release RATING-P4A: Weekly leagues by rating, with new names (2026-12-21)
+
+- Plans/rating-and-competition.md, P4, first of two releases (the owner, December 21, 2026: leagues first, then XP). The leagues share no name with the speed challenges any more: Lowland, Foothill, Ridge, Highland, Summit (ids lowland to summit). The stored level is the same integer, so nobody moves; engine/leagues.js levelOfId still reads the old ids for one release, as the page and the Worker deploy apart.
+- Placing: each league's members are sorted by this season's rating and cut into boards as before; in a season's first seven days, a member with fewer than five rated runs is sorted by last season's final rating; a member with no rating sorts last.
+- Score: the week's best rated run in points. Migration 0106_league_points.sql adds lb_runs.points, written when an accepted run's board is rated (recordRated's runPoints); a run without points does not score. GET /leagues sends points in place of speed; the page falls back to speed for an older Worker. Apply 0106 before or with the Worker.
+- Words: the page, the guide's Weekly leagues, the search keywords and the privacy page (Weekly leagues; Most improved now names the points kept with each run). check-leagues and check-most-improved follow, with new checks for the old ids, the placing by rating, the first-week rule and the score.
+
 ## Release RATING-P3: Verified runs, and Report for races and duels (2026-12-21)
 
 - Plans/rating-and-competition.md, P3, with the owner's answers of December 21, 2026. Verified (Lucide badge-check beside the word, lb/verified.js) leads the posting line of a rated run's results card (pages/ranked-run.js, lb/quote-board.js) once the server accepts it, not while it waits for review; it links to a new section, How ranking works, Verified. On a rated board the leaderboards page draws it once beside the heading and each row's spoken label ends ", verified"; the Rating page gains Your best runs (from GET /rating/me's best, to a tenth of a point), marked the same way. Race and duel rows wait for P5.
