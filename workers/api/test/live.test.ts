@@ -2104,6 +2104,17 @@ describe("L5, second half: replays (B4a)", () => {
     expect((await env.DB.prepare(`SELECT maker_id FROM open_duels WHERE code = ?`).bind(code).first<any>()).maker_id).toBe(x.a.u.id);
   });
 
+  it("584: Race again from a race on a quote keeps the rated text, and from a text no board rates falls back to 25 words", async () => {
+    const x = await replayed();
+    await env.DB.prepare("UPDATE live_races SET board = 'quote-medium' WHERE code = ?").bind(x.code).run();
+    const r = await call("POST", `/live/again/${x.code}`, { h: x.a.h, body: { round: 1 } });
+    expect(r.status).toBe(200);
+    expect((await env.DB.prepare(`SELECT board FROM open_duels WHERE code = ?`).bind(r.body.code).first<any>()).board).toBe("quote-medium");
+    await env.DB.prepare("UPDATE live_races SET board = 'time-30' WHERE code = ?").bind(x.code).run();
+    const r2 = await call("POST", `/live/again/${x.code}`, { h: x.a.h, body: { round: 1 } });
+    expect((await env.DB.prepare(`SELECT board FROM open_duels WHERE code = ?`).bind(r2.body.code).first<any>()).board).toBe("words-25");
+  });
+
   it("547: nobody is asked who blocked you, turned Duels off, or takes races from friends only", async () => {
     const x = await replayed();
     expect((await call("PUT", "/live/challenge-switch", { h: x.b.h, body: { on: false } })).status).toBe(200);

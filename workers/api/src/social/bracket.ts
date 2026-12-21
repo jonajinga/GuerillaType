@@ -5,6 +5,7 @@ import { limitUser, readJsonObject, round2 } from "./common.js";
 import { blockedEitherWay, putNotice, spendSend } from "./inbox.js";
 import { DUEL_BOARD, replayedAverage } from "./duels.js";
 import { MAX_LOG_CHARS, checkedRun } from "./replay.js";
+import { recordRatedRace } from "../lb/rating.js";
 import {
   blockedAmong, groupGone, groupRow, handlesOf, joinedIds, memberGroup, notMaker, ownNotice, playerOf, rand, randomSeed, touchNotice,
   type GroupRow,
@@ -352,13 +353,15 @@ export async function runMatch(request: Request, env: Env, ctx: ExecutionContext
     avg = await averageFor(env, user.id, body.avg);
     if (!avg) throw new HttpError(409, "no_average", "A handicap bracket needs your average. Type a few tests first.");
   }
-  const { wpm, acc } = checkedRun(m.board, m.seed, body.log, gone);
+  const { wpm, acc, correctChars } = checkedRun(m.board, m.seed, body.log, gone);
   const col = a ? "a" : "b";
   const done = await env.DB.prepare(
     `UPDATE bracket_matches SET ${col}_wpm = ?, ${col}_acc = ?, ${col}_at = ?, ${col}_avg = ?, ${col}_avg_replayed = ?
       WHERE id = ? AND ${col}_at IS NULL AND winner IS NULL`,
   ).bind(wpm, acc, nowIso(), avg ? avg.avg : null, avg ? +avg.replayed : null, id).run();
   if (!done.meta.changes) throw new HttpError(409, "typed", "You have already typed this duel.");
+  /* A rated run (P5; lb/rating.ts), on a text a board rates. */
+  await recordRatedRace(env, user.id, { board: m.board, seed: m.seed, wpm, acc, chars: correctChars, id: `bracket:${id}` });
   await env.DB.prepare(`UPDATE notices SET seen = 1 WHERE kind = 'bracket' AND ref = ? AND user_id = ?`).bind(b.id, user.id).run();
   const after = await settle(env, b);
   const m2 = (await env.DB.prepare(`SELECT * FROM bracket_matches WHERE id = ?`).bind(id).first<MatchRow>())!;

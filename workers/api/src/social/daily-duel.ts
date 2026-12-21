@@ -48,6 +48,7 @@ import { picturesFor } from "./pictures.js";
 import { averageFor } from "./duels.js";
 import { recordDaily } from "./duel-record.js";
 import { MAX_LOG_CHARS, checkedRun } from "./replay.js";
+import { recordRatedRace } from "../lb/rating.js";
 import { dailySeed, periodEnd, periodFor } from "../../../../src/assets/js/engine/ranked.js";
 import { toBase64Url } from "../../../../src/assets/js/share/codec.js";
 import type { Env } from "../env.js";
@@ -284,7 +285,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext): Pr
     if (await rowOf(env, user.id, day)) throw new HttpError(409, "typed", "You have typed today's duel.");
     throw gone();
   }
-  const { wpm, acc } = checkedRun(BOARD, dailySeed(open.day), body.log, () => new HttpError(404, "no_board", "That text is not one this version of the site has."));
+  const { wpm, acc, correctChars } = checkedRun(BOARD, dailySeed(open.day), body.log, () => new HttpError(404, "no_board", "That text is not one this version of the site has."));
   /* Against the opponent's run as it stands, if it still does. */
   const e = await entryFor(env, open);
   const theirs = e ? (await refresh(env, open, e)).opp_wpm : open.opp_wpm;
@@ -293,6 +294,8 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext): Pr
   const done = await env.DB.prepare(`UPDATE daily_duels SET wpm = ?, acc = ?, won = ?, at = ? WHERE user_id = ? AND day = ? AND wpm IS NULL`)
     .bind(wpm, acc, won, nowIso(), user.id, open.day).run();
   if (!done.meta.changes) throw new HttpError(409, "typed", "You have typed today's duel.");
+  /* A rated run (P5; lb/rating.ts): the Daily is a text a board rates, and counts once with the same text typed on its board. */
+  await recordRatedRace(env, user.id, { board: BOARD, seed: dailySeed(open.day), wpm, acc, chars: correctChars, id: `daily:${open.day}` });
   /* Typing it is counted once; what becomes of the record never costs the run. */
   try { await recordDaily(env, user.id, won === 1); } catch (err) { console.error("[guerillatype-api] the daily duel's record failed", err); }
   const row = (await rowOf(env, user.id, open.day))!;
