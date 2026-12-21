@@ -54,6 +54,7 @@ import { mountAddFriend, signedInHandle } from "../social/add-friend.js";
 import { wireOpens } from "../util/opens.js";
 import { icon } from "../util/icons.js";
 import { pointsText } from "../engine/service.js";
+import { runFacts } from "../engine/rating.js";
 import { countHtml } from "../util/count.js";
 
 const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
@@ -611,6 +612,7 @@ function paintBests(bests, verified, handle) {
     const v = verified[board];
     if (!v || num(v.wpm, 0, 400) == null) return;
     rows.push({ name, wpm: v.wpm, acc: num(v.acc, 0, 100), kind: "verified", key: board,
+      facts: runFacts(v.difficulty, v.chars),
       proof: v.proof ? { board, period: typeof v.period === "string" ? v.period : "all" } : null });
   };
   for (const { board, key } of BOARDS) {
@@ -657,6 +659,12 @@ function paintBests(bests, verified, handle) {
       const sub = document.createElement("span");
       sub.className = "glist__sub";
       sub.textContent = `${fmtAcc(r.acc)} accuracy`;
+      what.append(sub);
+    }
+    if (r.facts) {
+      const sub = document.createElement("span");
+      sub.className = "glist__sub u-run__facts";
+      sub.textContent = r.facts;
       what.append(sub);
     }
     const speed = document.createElement("span");

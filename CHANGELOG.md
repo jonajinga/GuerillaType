@@ -18,6 +18,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release POLISH-S6: Best runs show their difficulty and length (2026-12-21)
+
+- plans/race-and-replay-polish.md, S6, with accounts. `verifiedFor` (profile/routes.ts) adds `difficulty` (two places) and `chars` to a best run from the rating's kept run that is that same run: the same board, the same speed, posted within a minute. A board holds many texts and the rating keeps one run a text a season, so a best run with no such kept run shows neither, never another run's numbers. engine/rating.js words it ("Difficulty 1.04, 272 characters"; a length alone, or a difficulty alone, when only one is known); u-boot.js draws it under the run's name. No migration. profile.test.ts, two new tests; check-public-profile at 390 px.
+
 ## Release POLISH-S5: Live races: your averages, idle racers, and Follow (2026-12-21)
 
 - plans/race-and-replay-polish.md, S5, with accounts. **Between races**: `GET /live/mine?since=` (live/mine.ts) averages the person's last 10, 25 and 50 counted races from live_race_runs joined to live_races, and counts today's, today being the browser's local day when it sends a local midnight within 36 hours, else the UTC day; live/between-races.js draws the line on the Race now lobby and the finish, speeds to two places in the person's unit, only the parts that exist.
