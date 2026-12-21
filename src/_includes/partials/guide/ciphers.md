@@ -47,4 +47,4 @@ Type on your keyboard. <kbd>Enter</kbd> shows the hidden letter at the cursor, f
 
 ### What Ciphers saves and counts
 
-Each mode keeps your highest score in it as its personal best. The sentences are in English, whatever your word list. A kept round counts as [every game's does](/guide/games/#what-a-kept-game-round-counts-toward): it adds nothing to your level or XP, and it counts toward missions that ask for rounds of Ciphers.
+Each mode keeps your highest score in it as its personal best. The sentences are in English, whatever your word list. A kept round counts as [every game's does](/guide/games/#what-a-kept-game-round-counts-toward): it adds nothing to your level or measured speed, and it counts toward missions that ask for rounds of Ciphers.

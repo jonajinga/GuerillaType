@@ -22,4 +22,4 @@ What you type is what Wikipedia wrote. Left out are the references, tables, pict
 
 You read the version you started on, kept on this device, so an article opens offline too. When Wikipedia has a newer version, the reader says so, and **Get the newer version** moves you to it at the same place when it can find it.
 
-A run of an article is its own kind, Wikipedia, in your stats. It counts toward your totals, your streak, and your XP, and sets no personal best. The articles are Wikipedia's, shared under CC BY-SA 4.0. Wikipedia never sees your address: this site asks Wikipedia for you, and the [privacy page](/privacy/#wikipedia-articles) says how.
+A run of an article is its own kind, Wikipedia, in your stats. It counts toward your totals, your streak, and your measured speed, and sets no personal best. The articles are Wikipedia's, shared under CC BY-SA 4.0. Wikipedia never sees your address: this site asks Wikipedia for you, and the [privacy page](/privacy/#wikipedia-articles) says how.

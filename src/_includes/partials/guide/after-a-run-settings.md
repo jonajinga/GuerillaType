@@ -14,10 +14,10 @@ These settings change what happens when a run ends: what the results card shows,
 |---|---|---|
 | **[Results card](/settings/after-a-run/#results-card-open)** | Opens the card's layout, one level down, with a preview of a sample run beside it. **Edit this card**, in the card's **More** menu, opens the same layout. A shared run's picture keeps its own. | Opens a page of settings. |
 | **[Layout](/settings/after-a-run/#pref-resultsCard)** | Where to start: **Minimal** is the speed, accuracy and the actions, **Standard** the usual card, **Everything** every part, and **Custom** your own. Any change below makes the layout Custom, and choosing another layout keeps yours. Told in [Results card layout](/guide/results-card-layout/). | Minimal: speed, accuracy and the actions; Standard: the usual card; Everything: every part; Custom: your own layout. Starts at Standard. |
-| **[First number](/settings/after-a-run/#pref-cardHead1)** | The first number of the top row, drawn large. The top row holds up to four numbers; cpm is your speed in characters per minute. | None; Speed; Characters per minute (cpm); Accuracy; Raw speed; Consistency; Mistakes; Time; XP. Starts at Speed. |
-| **[Second number](/settings/after-a-run/#pref-cardHead2)** | The second number of the top row. | None; Speed; Characters per minute (cpm); Accuracy; Raw speed; Consistency; Mistakes; Time; XP. Starts at Accuracy. |
-| **[Third number](/settings/after-a-run/#pref-cardHead3)** | The third number of the top row. | None; Speed; Characters per minute (cpm); Accuracy; Raw speed; Consistency; Mistakes; Time; XP. Starts at Raw speed. |
-| **[Fourth number](/settings/after-a-run/#pref-cardHead4)** | The fourth number of the top row. | None; Speed; Characters per minute (cpm); Accuracy; Raw speed; Consistency; Mistakes; Time; XP. Starts at Time. |
+| **[First number](/settings/after-a-run/#pref-cardHead1)** | The first number of the top row, drawn large. The top row holds up to four numbers; cpm is your speed in characters per minute. | None; Speed; Characters per minute (cpm); Accuracy; Raw speed; Consistency; Mistakes; Time; Measured speed. Starts at Speed. |
+| **[Second number](/settings/after-a-run/#pref-cardHead2)** | The second number of the top row. | None; Speed; Characters per minute (cpm); Accuracy; Raw speed; Consistency; Mistakes; Time; Measured speed. Starts at Accuracy. |
+| **[Third number](/settings/after-a-run/#pref-cardHead3)** | The third number of the top row. | None; Speed; Characters per minute (cpm); Accuracy; Raw speed; Consistency; Mistakes; Time; Measured speed. Starts at Raw speed. |
+| **[Fourth number](/settings/after-a-run/#pref-cardHead4)** | The fourth number of the top row. | None; Speed; Characters per minute (cpm); Accuracy; Raw speed; Consistency; Mistakes; Time; Measured speed. Starts at Time. |
 | **[Speed](/settings/after-a-run/#pref-cardShow-speed)** | Your speed, in your speed unit. | On or off. Starts on. |
 | **[Accuracy](/settings/after-a-run/#pref-cardShow-accuracy)** | The share of keys you typed right the first time. | On or off. Starts on. |
 | **[Raw speed](/settings/after-a-run/#pref-cardShow-raw)** | Your speed counting every key, right or wrong. | On or off. Starts on. |
@@ -32,7 +32,7 @@ These settings change what happens when a run ends: what the results card shows,
 | **[Chart smoothing](/settings/after-a-run/#pref-cardChartSmooth)** | How much the raw line is evened out. | Off: each second as it was; Light: averaged over three seconds; Strong: averaged over seven seconds. Starts at Light. |
 | **[Chart height](/settings/after-a-run/#pref-cardChartHeight)** | How tall the chart is. | Short; Medium; Tall. Starts at Medium. |
 | **[Coaching](/settings/after-a-run/#pref-cardSection-coaching)** | Shows or hides the Coaching section of More about this run. | On or off. Starts on. |
-| **[Earned](/settings/after-a-run/#pref-cardSection-earned)** | Shows or hides the Earned section: what the run did to your XP. | On or off. Starts on. |
+| **[Earned](/settings/after-a-run/#pref-cardSection-earned)** | Shows or hides the Earned section: what the run did to your measured speed. | On or off. Starts on. |
 | **[Missions](/settings/after-a-run/#pref-cardSection-missions)** | Shows or hides the Missions section. | On or off. Starts on. |
 | **[Words](/settings/after-a-run/#pref-cardSection-words)** | Shows or hides the Words section: how many words had a wrong key. | On or off. Starts on. |
 | **[Chart](/settings/after-a-run/#pref-cardSection-chart)** | Shows or hides the Chart section. | On or off. Starts on. |

@@ -47,4 +47,4 @@ Type on your keyboard. A wrong key is counted and not typed. <kbd>Backspace</kbd
 
 ### What Catch the Word saves and counts
 
-Each mode keeps your highest score in it as its personal best. Your missed words from tests come up in the falling words, so the game works on what you got wrong. A kept round counts as [every game's does](/guide/games/#what-a-kept-game-round-counts-toward): it adds nothing to your level or XP, and it counts toward missions that ask for rounds of Catch the Word.
+Each mode keeps your highest score in it as its personal best. Your missed words from tests come up in the falling words, so the game works on what you got wrong. A kept round counts as [every game's does](/guide/games/#what-a-kept-game-round-counts-toward): it adds nothing to your level or measured speed, and it counts toward missions that ask for rounds of Catch the Word.

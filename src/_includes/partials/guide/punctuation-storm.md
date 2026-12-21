@@ -47,4 +47,4 @@ If [Skip punctuation](/settings/typing-test/#pref-skipPunctuation) is on, the st
 
 ### What Punctuation Storm saves and counts
 
-Each mode keeps your highest score in it as its personal best. The fragments are the game's own, in English, and do not depend on your word list. A kept round counts as [every game's does](/guide/games/#what-a-kept-game-round-counts-toward): it adds nothing to your level or XP, and it counts toward missions that ask for rounds of Punctuation Storm.
+Each mode keeps your highest score in it as its personal best. The fragments are the game's own, in English, and do not depend on your word list. A kept round counts as [every game's does](/guide/games/#what-a-kept-game-round-counts-toward): it adds nothing to your level or measured speed, and it counts toward missions that ask for rounds of Punctuation Storm.

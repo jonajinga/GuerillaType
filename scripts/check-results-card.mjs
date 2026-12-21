@@ -458,7 +458,7 @@ for (const size of [
       xpTip: ((d.querySelector("#results-xp-row .results__tally-main") || { getAttribute: () => "" }).getAttribute("data-tip") || ""),
       xpGain: ((d.querySelector("#results-xp-row .results__tally-gain") || {}).textContent || "").trim(),
       xpBar: !!d.querySelector("#results-xp-row .xp-meter__fill"),
-      xpFace: [...document.querySelectorAll("#tt-coins .results__fig")].map((e) => e.getAttribute("data-tip")).find((t) => / XP$/.test(t || "")) || "",
+      xpFace: [...document.querySelectorAll("#tt-coins .results__fig")].map((e) => e.getAttribute("data-tip")).find((t) => / measured speed$/.test(t || "")) || "",
       words: d.querySelectorAll(".run-words__word").length,
       weak: [...d.querySelectorAll(".results__weaklabel")].some((e) => e.textContent.trim() === "Keys that slowed you down" && e.checkVisibility()),
       tags: d.querySelectorAll("#tt-run-tags .tag-chip").length,
@@ -475,13 +475,13 @@ for (const size of [
   chk(/correct.*incorrect.*extra.*missed/.test(det.chars), `E. ${size.name}: it holds the four character counts`, det.chars);
   chk(det.raw, `E. ${size.name}: raw speed and consistency`, JSON.stringify(det.raw));
   chk(det.timeRow === 0 && /today$/.test(det.today), `E. ${size.name}: This run has no Time row; the time typed today is under the time on the card (release 346)`, JSON.stringify([det.timeRow, det.today]));
-  /* XP measures skill (engine/skill.js): a run that raised it has the XP
-     tally, its gain the earned line's, and its words the level and band;
+  /* The measured speed is what skill measures (engine/skill.js): a run that raised it has the
+     tally, its rise the earned line's, and its words the speed before and after and the level and band;
      a run that did not has none. */
-  const xpN = Number((det.xpFace.match(/^([\d,]+) XP$/) || [])[1]?.replace(/,/g, "")) || 0;
-  chk(xpN > 0
-    ? det.xp && det.xpGain === `+${xpN.toLocaleString("en-US")}` && det.xpBar && /^XP on .+: [\d,]+ before this run, [\d,]+ now\.( New level\.)? Level \d+ on .+: \d+ up to \d+ wpm\./.test(det.xpTip)
-    : !det.xp, `E. ${size.name}: the XP tally, with its level bar and its words, when the run raised XP, and none when it did not`, JSON.stringify([det.xp, det.xpGain, det.xpTip, det.xpFace]));
+  const xpN = (det.xpFace.match(/^([\d.,]+) wpm measured speed$/) || [])[1] || "";
+  chk(xpN
+    ? det.xp && det.xpGain === `+${xpN} wpm` && det.xpBar && /^Measured speed on .+: [\d.,]+ wpm before this run, [\d.,]+ wpm now\.( New level\.)? Level \d+ on .+: \d+ up to \d+ wpm\./.test(det.xpTip) && !/\bXP\b/.test(det.xpTip)
+    : !det.xp, `E. ${size.name}: the measured speed tally, with its level bar and its words, when the run raised it, and none when it did not`, JSON.stringify([det.xp, det.xpGain, det.xpTip, det.xpFace]));
   chk(det.words === 10 && (det.weak || !firstRun.keysShown), `E. ${size.name}: each word and the keys that slowed you down (once three keys have five presses, release 247)`, JSON.stringify([det.words, det.weak, firstRun.keysShown]));
   chk(det.tags > 0, `E. ${size.name}: the run's tags`, String(det.tags));
   chk(det.replay, `E. ${size.name}: and a replay of the run`);
@@ -1156,7 +1156,7 @@ for (const [w, theme] of [[320, "light"], [390, "dark"], [768, "light"], [1440, 
     chk(a.broken.length === 0, `R. ${w} px ${theme}, ${kind}: no word on the card breaks inside itself`, JSON.stringify(a.broken));
     if (w >= 390) chk(a.twoLine.length === 0, `R. ${w} px ${theme}, ${kind}: every name and row title is one line`, JSON.stringify(a.twoLine));
     chk(!a.sideways, `R. ${w} px ${theme}, ${kind}: the page does not scroll sideways`);
-    chk(a.xp.said <= 1 && a.xp.inEarned && !a.xp.face, `R. ${w} px ${theme}, ${kind}: XP is said once at most, in Earned, and not on the card's face`, JSON.stringify(a.xp));
+    chk(a.xp.said <= 1 && a.xp.inEarned && !a.xp.face, `R. ${w} px ${theme}, ${kind}: the measured speed is said once at most, in Earned, and not on the card's face`, JSON.stringify(a.xp));
     chk(a.missed.inWords && a.missed.shown && /^\d+\/\d+$/.test(a.missed.fig) && (/^No word had a wrong key\.$/.test(a.missed.tip) || / words had a wrong key: .+\.$/.test(a.missed.tip)) && !a.missed.face,
       `R. ${w} px ${theme}, ${kind}: Missed words is in Words, a count such as 4/15 with the words in its tooltip, and not on the card's face`, JSON.stringify(a.missed));
     chk(a.svcOnce, `R. ${w} px ${theme}, ${kind}: the service tally says a total once`, a.svcText);

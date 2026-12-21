@@ -26,7 +26,7 @@ A speech's page is a book's page, with the word Speech over its title. Its detai
 
 What you type is the speaker's words as the edition prints them, in its paragraphs. The edition's own headings, notes, and footnotes are left out, and so are its notes of what the audience did, such as "(Applause.)". Where the edition prints only part of a speech, the speech's page says so.
 
-In your stats a speech run is its own kind, Speech. It counts toward your totals, your streak, and your XP, and sets no personal best.
+In your stats a speech run is its own kind, Speech. It counts toward your totals, your streak, and your measured speed, and sets no personal best.
 
 <details class="article-more">
 <summary>Sources and suggestions</summary>

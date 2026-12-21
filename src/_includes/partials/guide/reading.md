@@ -39,7 +39,7 @@ A swipe from the very edge of the screen is left to the browser, and scrolling u
 - The reader keeps your place: the paragraph at the top of the window, or the one you read alone, in each text you read, and in a book its chapter too. Open the reader again and it is where you left it.
 - It also marks where you stopped typing, with a line under the word, and in a book the paragraphs you typed, with a check. When you typed after you last read, it opens where you stopped typing.
 - A text you read to the end is marked read, apart from the typed mark. [Completion and reset](/guide/completion-tracking-and-reset/) says how each mark is set and taken off.
-- Reading sets no best, earns no XP, and counts toward no achievement.
+- Reading sets no best, adds nothing to your measured speed, and counts toward no achievement.
 
 ### Settings for the reader
 

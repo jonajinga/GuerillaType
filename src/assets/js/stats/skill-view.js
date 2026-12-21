@@ -1,14 +1,14 @@
-/* The "Level and XP" section of /stats/ (engine/skill.js).
+/* The "Level and measured speed" section of /stats/ (engine/skill.js).
 
    What it says, top to bottom: the level of the track used most lately
-   and its measured speed, how far to the next level, the XP and its
-   four parts, when it was last measured; what changed in the last
+   and its measured speed, how far to the next level, when it was last
+   measured; what changed in the last
    month, hand by hand and row by row; which keys are solid and how many
    words of each list typed on the track lately are mastered, at the
    next level's speed; the other tracks; and how all of it works, in a
    paragraph (stats.njk).
 
-   The level, XP and speed are the stored reading (what the results
+   The level and the measured speed are the stored reading (what the results
    card said after the last run), so this page and the card cannot
    disagree. Mastery is worked out here from the table and the word
    lists, which this page fetches (engine/skill-ref.js and the lists
@@ -101,7 +101,7 @@ export function skillLines(profile, { ref = null, words = new Map(), listName = 
     xp: cur.x,
     wpm: cur.w,
     line: `${effSpeed(cur.w, unit)} measured speed on everyday ${languageName(lang)}, mistakes included, on ${trackLabel(tid)}. Level ${fmt(cur.l)} is ${bandWords(cur.l, unit)}; ${toNext(cur.l, cur.w, unit)}.`,
-    sub: `${fmt(cur.x)} XP: ${fmt(cur.p[0])} for speed, ${fmt(cur.p[1])} for keys, ${fmt(cur.p[2])} for words, ${fmt(cur.p[3])} for consistency. ${lastMeasured(cur.at, now)}`,
+    sub: lastMeasured(cur.at, now),
     changes: null,
     mastery: null,
     others: [],
@@ -143,7 +143,7 @@ export function skillLines(profile, { ref = null, words = new Map(), listName = 
     .sort((a, b) => (tracks[b].cur.at - tracks[a].cur.at) || (a < b ? -1 : 1));
   for (const id of others) {
     const c = tracks[id].cur;
-    out.others.push({ track: id, level: c.l, xp: c.x, text: `Level ${fmt(c.l)} on ${trackLabel(id)}: ${effSpeed(c.w, unit)}, ${fmt(c.x)} XP. ${lastMeasured(c.at, now)}` });
+    out.others.push({ track: id, level: c.l, xp: c.x, text: `Level ${fmt(c.l)} on ${trackLabel(id)}: ${effSpeed(c.w, unit)} measured speed. ${lastMeasured(c.at, now)}` });
   }
   return out;
 }

@@ -12,7 +12,7 @@ Each [profile](/guide/profiles/) keeps your typing history and everything you ha
 | Personal bests | One for each setup, and the bests of challenges, drills, endless runs, modes, games, lessons and each year's text. See [Personal bests](/guide/personal-bests/). |
 | How you type | How long each key and each pair of letters takes you, for each finger, and the words you miss most. [Stats](/stats/) and the Coach read it. |
 | Activity | What you typed on each day and in each hour of the day. |
-| Progress | Achievements, XP and level, passed lessons, and your place in each book. |
+| Progress | Achievements, level and measured speed, passed lessons, and your place in each book. |
 | Your things | Your coins and what you own, your picture and what it wears, your kits, your quarters, and the keyboards you own. |
 | Collections | Your collections of quotes, poems, idioms and parables, and the list of Wikipedia articles you opened. |
 

@@ -23,7 +23,7 @@ On a computer **Read** shows when you point at a row and opens the idiom's own p
 
 On that page **Start typing** types the idiom and **Read** opens it in the reader. **More** holds **Save to my texts**, **Share**, **Favorite** with a rating of 1 to 5 stars, and **Add to collection**. **Previous** and **Next** move along the list. A typed or read idiom is marked between them, and More has a row to take each mark off.
 
-A run of an idiom is its own kind, Idiom, in your stats. It counts toward your totals, your streak, and your XP, and sets no personal best.
+A run of an idiom is its own kind, Idiom, in your stats. It counts toward your totals, your streak, and your measured speed, and sets no personal best.
 
 <details class="article-more">
 <summary>Suggestions</summary>

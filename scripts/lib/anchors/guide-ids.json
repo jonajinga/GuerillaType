@@ -313,6 +313,7 @@
     "site-totals": "site-stats",
     "strength-in-numbers": "site-stats",
     "everyones-totals": "site-stats",
-    "keys-at-a-glance-and-per-finger-errors": "fingers-in-stats"
+    "keys-at-a-glance-and-per-finger-errors": "fingers-in-stats",
+    "xp-and-levels": "measured-speed-and-levels"
   }
 }

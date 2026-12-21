@@ -58,7 +58,7 @@
   { "q": "Why did my game round not appear on the leaderboard?", "article": "game-boards" },
   { "q": "How does the server know I did not cheat in a game?", "article": "game-boards" },
   { "q": "How many levels are there and what are the ranks called?", "article": "ranks" },
-  { "q": "Why did my run give me no XP?", "article": "xp-and-levels" },
+  { "q": "Why did my run not change my measured speed?", "article": "xp-and-levels" },
   { "q": "How fast do I have to type to reach the next level?", "article": "xp-and-levels" },
   { "q": "How many runs do I need before I get a new rank?", "article": "ranks" },
   { "q": "How many service points do I get for a minute of typing?", "article": "service" },

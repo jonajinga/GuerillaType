@@ -85,4 +85,6 @@ export const GUIDE_ALIASES = {
   "idioms-and-poems": "idioms",
   /* The guide as a wiki (release W5): Quotes, idioms, parables, and poems became four articles. */
   "quotes-idioms-parables-and-poems": "quotes",
+  /* Measured speed (P4, December 21, 2026): XP and levels became Measured speed and levels; its address, /guide/xp-and-levels/, is unchanged. */
+  "xp-and-levels": "measured-speed-and-levels",
 };

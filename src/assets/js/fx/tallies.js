@@ -3,7 +3,7 @@
    the new total and the gain.
 
      [coin]    1,666                       +5
-     [compass] 10,007                      +107
+     [compass] 62.20 wpm measured speed    +0.40 wpm
                (the level bar, sliding from the speed before the run)
      [logbook] 52,340 · 2,196 this week    +28
      [medal]   Achievements                +2
@@ -62,21 +62,21 @@ function rowHtml(t) {
     + `</div>`;
 }
 
-/* XP for a run that did not raise it (the owner, December 14, 2026: a
-   fall shows "the new format with the users profile rank", as a rise
-   does): the same row, the rank's insignia, the total, and the change
-   on the right, "−318" or "No change"; or, with no total to show, the
-   short word ("Soon", "Not worked out") in its place. The words stay
-   in its tooltip. */
-export function xpStillHtml({ xp, change, label, tip, bar }) {
-  const ch = change == null ? null : Math.round(change);
-  const gainText = label ? "" : ch == null ? "" : ch < 0 ? `\u2212${fmt(-ch)}` : "No change";
-  return rowHtml({ id: "results-xp-said", kind: "compass", mark: compassMark(), label: label || null, from: Math.round(xp || 0), to: Math.round(xp || 0), gainText, tip, said: tip, bar });
+/* The measured speed for a run that did not raise it (the owner,
+   December 14, 2026: a fall shows "the new format with the users profile
+   rank", as a rise does): the same row, the rank's insignia, the speed,
+   and the change on the right, "\u22120.40 wpm" or "No change"; or, with no
+   speed to show, the short word ("Soon", "Not worked out") in its place.
+   The words stay in its tooltip. `speed` is the figure with its unit, as
+   the page says it ("61.80 wpm"); the row's `unit` names it. */
+export function xpStillHtml({ speed, gain, label, tip, bar }) {
+  return rowHtml({ id: "results-xp-said", kind: "compass", mark: compassMark(), label: label || speed || null, unit: label ? "" : "measured speed", gainText: label ? "" : gain || "", tip, said: tip, bar });
 }
 
 /* The rows, as HTML, from what the run added:
      coins:   { before, after, reasons: ["5 from a supply drop", ...] }
-     xp:      { before, after, tip, bar: { from, to } }
+     xp:      { speed, gain, tip, bar: { from, to } }   (the measured speed
+              and its rise, each with its unit: "62.20 wpm", "+0.40 wpm")
      service: { allBefore, all, week, gain }
      honor:   { before, after, lines: [{ text, desc }], more }
    each null when the run added nothing to it. */
@@ -87,8 +87,10 @@ export function talliesHtml({ coins, xp, service, honor }) {
     const tip = `GuerillaCoin balance: ${fmt(coins.before)} before this run, ${fmt(coins.after)} now.${reasons ? " " + reasons : ""}`;
     rows.push(rowHtml({ id: "results-coins-row", kind: "coin", href: "/you/pay/", mark: coinMark(), from: coins.before, to: coins.after, gain: coins.after - coins.before, tip, said: tip }));
   }
-  if (xp && xp.after > xp.before) {
-    rows.push(rowHtml({ id: "results-xp-row", kind: "compass", mark: compassMark(), from: xp.before, to: xp.after, gain: xp.after - xp.before, tip: xp.tip, said: xp.tip, bar: xp.bar }));
+  if (xp && xp.speed && xp.gain) {
+    /* Words, not a counted number: a speed has places, and the bar is
+       what slides. */
+    rows.push(rowHtml({ id: "results-xp-row", kind: "compass", mark: compassMark(), label: xp.speed, unit: "measured speed", gainText: xp.gain, tip: xp.tip, said: xp.tip, bar: xp.bar }));
   }
   if (service && service.gain > 0) {
     const tip = `Service points: ${fmt(service.allBefore)} before this run, ${fmt(service.all)} now, all time. ${fmt(service.week)} this week.`;

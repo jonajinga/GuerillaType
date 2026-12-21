@@ -8,7 +8,7 @@ Your public page is the one address where anyone can see what you chose to show:
 
 ### What it always shows
 
-It shows your level with the keyboard layout it is on, its XP and your measured speed, your current streak and how many achievements you have, with your codename, when you joined, any badges, and leaderboard runs the server replayed.
+It shows your level with the keyboard layout it is on and your measured speed, your current streak and how many achievements you have, with your codename, when you joined, any badges, and leaderboard runs the server replayed.
 
 ### Which profile it shows
 

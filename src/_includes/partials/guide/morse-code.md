@@ -40,4 +40,4 @@ Capitals do not count, so a run is assisted. **Show the word**, or <kbd>Ctrl</kb
 
 A screen reader reads the shown code as dots and dashes. When the code is only played, it hears the word's place instead, such as "word 1 of 5".
 
-A Morse run is practice: saved, counted toward your stats, XP and streak, and kept as its own mode in your history. Each choice of **Code for**, **Show or play** and speed keeps its own best, your fastest run typed to its end. See [Personal bests](/guide/personal-bests/) for how test bests are kept.
+A Morse run is practice: saved, counted toward your stats, measured speed, and streak, and kept as its own mode in your history. Each choice of **Code for**, **Show or play** and speed keeps its own best, your fastest run typed to its end. See [Personal bests](/guide/personal-bests/) for how test bests are kept.

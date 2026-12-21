@@ -16,4 +16,4 @@ To choose the article, use the encyclopedia's page. [The 1911 encyclopedia](/gui
 
 ### What a run counts for
 
-A run of an article is its own mode, Encyclopedia, in your stats. It counts toward your totals, your streak and XP, and sets no personal best.
+A run of an article is its own mode, Encyclopedia, in your stats. It counts toward your totals, your streak, and your measured speed, and sets no personal best.

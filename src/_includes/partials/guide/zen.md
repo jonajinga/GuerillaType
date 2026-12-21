@@ -12,7 +12,7 @@ Zen ends only when you press `Esc` or press **End test**. The run is then saved,
 
 ### What zen counts
 
-A zen run is saved and counts toward your stats, XP and streak, like any practice. Difficulty and the minimums in Test rules apply to zen only if you add "Zen, adaptive and letters" to them there.
+A zen run is saved and counts toward your stats, measured speed, and streak, like any practice. Difficulty and the minimums in Test rules apply to zen only if you add "Zen, adaptive and letters" to them there.
 
 ### What zen keeps
 

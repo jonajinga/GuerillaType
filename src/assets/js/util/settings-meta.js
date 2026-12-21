@@ -560,7 +560,7 @@ export const KEYWORDS = {
   "pref-cardShow-details": "results card show hide more",
   "pref-cardShow-actions": "results card show hide buttons next repeat share",
   "pref-cardSection-coaching": "results card more about this run section show hide coaching coach advice mistakes cost",
-  "pref-cardSection-earned": "results card more about this run section show hide coins xp service achievements earned",
+  "pref-cardSection-earned": "results card more about this run section show hide coins measured speed xp service achievements earned",
   "pref-cardSection-missions": "results card more about this run section show hide missions progress target finish",
   "pref-cardSection-words": "results card more about this run section show hide words mistakes letters characters",
   "pref-cardSection-chart": "results card more about this run section show hide chart raw consistency",

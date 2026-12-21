@@ -20,7 +20,7 @@ Search the facts by their words. **Filters** keep one topic, one length, or the 
 
 ### Type or read a fact
 
-A fact has no page of its own. Its text types it on the practice page, and **Read** opens it in the reader, with a link to its source and the day it was checked. On a phone a row has no **Read** button; on a computer it shows when you point at the row. A run of a fact is its own kind, Fact, in your stats. It counts toward your totals, your streak, and your XP, and sets no personal best.
+A fact has no page of its own. Its text types it on the practice page, and **Read** opens it in the reader, with a link to its source and the day it was checked. On a phone a row has no **Read** button; on a computer it shows when you point at the row. A run of a fact is its own kind, Fact, in your stats. It counts toward your totals, your streak, and your measured speed, and sets no personal best.
 
 <details class="article-more">
 <summary>How the facts are kept true</summary>

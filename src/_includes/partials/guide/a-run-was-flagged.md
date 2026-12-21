@@ -12,7 +12,7 @@ The results card names the setup and then says **flagged**. In your run history 
 
 ### What a flagged run leaves out
 
-It sets no personal best and no lesson best. It adds nothing to your totals, your XP, your day of activity or your streak, and it counts toward no achievement. The speed chart in Stats leaves it out, and a ranked run over that speed is refused. See [Runs that set no best](/guide/runs-that-set-no-best/).
+It sets no personal best and no lesson best. It adds nothing to your totals, your measured speed, your day of activity or your streak, and it counts toward no achievement. The speed chart in Stats leaves it out, and a ranked run over that speed is refused. See [Runs that set no best](/guide/runs-that-set-no-best/).
 
 ### If you really are that fast
 

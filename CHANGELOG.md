@@ -18,6 +18,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release RATING-P4B: Measured speed, not XP (2026-12-21)
+
+- Plans/rating-and-competition.md, P4, second of two releases (Decision 4, approved December 20 and 21, 2026): the word XP is retired from what readers see. A level is said with its measured speed, "Level 13, 62.40 wpm measured speed" (engine/skill.js effectiveSpeed, the stored `w`), in the speed unit the reader chose.
+- Results card: the Earned row's rise and fall are the speed's, wpm after less wpm before (stats/xp-view.js speedChange, from the recorder's `wpm` and `wpmBefore`), "+0.40 wpm" or "\u22120.40 wpm" with a plain minus sign. The row appears when the move shows at the places a speed is shown. The earned line says "0.40 wpm measured speed". The top-row number whose stored id stays `xp` is called Measured speed, and shows the speed.
+- Stats: the section is Level and measured speed; the sum and its four parts are no longer printed. The public profile's XP row is gone, its level line carries the speed, and the link preview says "61.20 wpm measured speed" in place of the points.
+- Settings: the number's label only. Its stored value and every id are unchanged, so no setting is lost.
+- Guide: XP and levels is Measured speed and levels. The slug stays /guide/xp-and-levels/, and the heading id `xp-and-levels` is an alias for `measured-speed-and-levels` in scripts/lib/anchors/guide-ids.json. The glossary's XP row is a Measured speed row.
+- Privacy and You, Your public page: your level and measured speed. The public summary still carries `skill.xp` (the Worker requires it), so the lists of what is published say a skill number comes with the level that the page does not show.
+- Left as they were for a decision: the Skill leaderboard and its server-side XP (workers/api/src/lb/time-skill.ts, pages/leaderboards-time-skill.js, the privacy sentence about the skill XP, check-time-skill-boards), the guide's Time typed and skill, the desk planner's drafts (scripts/build-planner.mjs, workers/api/src/planner/drafts.json), and the code names `xp`, data-xp and results__xp.
+
 ## Release RATING-P4A: Weekly leagues by rating, with new names (2026-12-21)
 
 - Plans/rating-and-competition.md, P4, first of two releases (the owner, December 21, 2026: leagues first, then XP). The leagues share no name with the speed challenges any more: Lowland, Foothill, Ridge, Highland, Summit (ids lowland to summit). The stored level is the same integer, so nobody moves; engine/leagues.js levelOfId still reads the old ids for one release, as the page and the Worker deploy apart.

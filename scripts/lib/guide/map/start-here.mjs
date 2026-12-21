@@ -81,8 +81,8 @@ export default {
       },
       {
         slug: "words-the-site-uses", title: "Words the site uses",
-        summary: "What the site means by test, run, practice, personal best, wpm, accuracy, level, XP, rank, mission and GuerillaCoin.",
-        asks: ["what does wpm mean", "what is raw speed", "what is consistency", "difference between test and practice", "what is a run", "what is XP", "glossary"],
+        summary: "What the site means by test, run, practice, personal best, wpm, accuracy, level, measured speed, rank, mission and GuerillaCoin.",
+        asks: ["what does wpm mean", "what is raw speed", "what is consistency", "difference between test and practice", "what is a run", "what is measured speed", "glossary"],
         also: ["xp-and-levels", "stats", "practice-modes", "guerillacoin", "missions"],
         open: [{ label: "Open stats", href: "/stats/" }],
       },

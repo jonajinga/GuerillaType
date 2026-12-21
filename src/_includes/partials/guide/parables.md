@@ -23,7 +23,7 @@ A parable's page shows its picture, its title, its source, the story, and its mo
 
 On the page **Start typing**, **Read**, **More**, **Previous**, and **Next** work as they do on an [idiom's page](/guide/idioms/). Click the picture to see it larger, with its credit and an i button that says where it comes from: see [Covers, larger](/guide/library/#covers-larger).
 
-A run of a parable is its own kind, Parable, in your stats. It counts toward your totals, your streak, and your XP, and sets no personal best.
+A run of a parable is its own kind, Parable, in your stats. It counts toward your totals, your streak, and your measured speed, and sets no personal best.
 
 <details class="article-more">
 <summary>Suggestions</summary>

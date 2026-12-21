@@ -195,7 +195,7 @@ for (const [w, theme] of [[390, "dark"], [1440, "light"]]) {
   const ev = await shape();
   chk(ev.layout === "everything" && JSON.stringify(ev.side) === '["accuracy","time","errors"]' && JSON.stringify(ev.numbers) === '["raw","consistency"]' && ["numbers", "actions", "details"].every((x) => ev.parts.includes(x)) && !ev.parts.some((x) => x === "xp" || x === "missed"),
     `E. ${w} px: Everything shows every part, as on the card`, JSON.stringify(ev));
-  /* F. XP in Earned, Missed words in Words, neither a part. */
+  /* F. The measured speed in Earned, Missed words in Words, neither a part. */
   const xp = await p.evaluate(() => {
     const card = document.querySelector("#card-preview .results--preview");
     const earned = card.querySelector('.results__section[data-section="earned"]');
@@ -210,8 +210,8 @@ for (const [w, theme] of [[390, "dark"], [1440, "light"]]) {
       fig: fig ? fig.textContent : "", tip: fig ? fig.getAttribute("data-tip") : "",
     };
   });
-  chk(!xp.rows.includes("xp") && !xp.rows.includes("missed") && xp.rows.length === 8 && !xp.face, `F. ${w} px: XP change and Missed words are not parts, in the list or on the preview's face`, JSON.stringify(xp));
-  chk(xp.xpInEarned === 1 && xp.xpElsewhere === 0, `F. ${w} px: the preview's Earned section says XP once, and nothing else does`, JSON.stringify(xp));
+  chk(!xp.rows.includes("xp") && !xp.rows.includes("missed") && xp.rows.length === 8 && !xp.face, `F. ${w} px: the measured speed change and Missed words are not parts, in the list or on the preview's face`, JSON.stringify(xp));
+  chk(xp.xpInEarned === 1 && xp.xpElsewhere === 0, `F. ${w} px: the preview's Earned section says the measured speed once, and nothing else does`, JSON.stringify(xp));
   chk(xp.fig === "4/15" && /^4 of 15 words had a wrong key: which, their, every, might\.$/.test(xp.tip), `F. ${w} px: its Words section has Missed words, 4/15, the words in its tooltip`, JSON.stringify(xp));
 
   /* Each part's switch and a move. */
