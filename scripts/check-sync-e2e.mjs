@@ -66,6 +66,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
 import { confirmOk } from "./lib/confirm-ok.mjs";
+import { quartersInBuilt } from "./lib/help-switch.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
@@ -527,10 +528,22 @@ try {
       return d.page.evaluate(() => Object.fromEntries([...document.querySelectorAll(".glist__row[data-place]")].map((b) => [b.dataset.place, (b.getAttribute("aria-label") || "").toLowerCase()])));
     };
     const wantNames = { desk: "tin mug", wall: "hanging fern", light: "hurricane lantern", window: "wind chime", roof: "birdhouse", shelf: "crate shelf" };
+    /* While Your room is away (site.quarters.shown false, December 20,
+       2026) its page draws no rows, but the room still syncs, since
+       nothing is deleted: each device's profile must hold all six
+       places. While it is shown, the page is read as before. */
+    const roomShown = quartersInBuilt(await (await fetch(B + "/")).text());
+    const wantIds = Object.fromEntries([...LAPTOP, ...PHONE]);
     for (const d of [phone, laptop]) {
-      const rows = await roomRows(d);
-      const missing = Object.entries(wantNames).filter(([pl, name]) => !(rows[pl] || "").includes(name)).map(([pl]) => pl);
-      chk(!missing.length, `${d.name}: Your room shows all six things, inside and outside`, missing.length ? "missing " + missing.join(", ") + " " + JSON.stringify(rows) : "");
+      if (roomShown) {
+        const rows = await roomRows(d);
+        const missing = Object.entries(wantNames).filter(([pl, name]) => !(rows[pl] || "").includes(name)).map(([pl]) => pl);
+        chk(!missing.length, `${d.name}: Your room shows all six things, inside and outside`, missing.length ? "missing " + missing.join(", ") + " " + JSON.stringify(rows) : "");
+      } else {
+        const places = (((((await profiles(d))[0] || {}).preferences || {}).quarters || {}).places) || {};
+        const missing = Object.entries(wantIds).filter(([pl, id]) => places[pl] !== id).map(([pl]) => pl);
+        chk(!missing.length, `${d.name}: with the room away, its profile still holds all six things, inside and outside`, missing.length ? "missing " + missing.join(", ") + " " + JSON.stringify(places) : "");
+      }
     }
 
     /* The phone has just looked (opening Your quarters). The laptop types
