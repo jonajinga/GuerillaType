@@ -131,6 +131,18 @@ if (missing.length === 0) {
     if (seen.has(k)) dupe.push(`${seen.get(k)} = ${r.id}`); else seen.set(k, r.id);
   }
   chk(dupe.length === 0, "no song is on the list twice", some(dupe));
+  /* The rated songs board (rating plan, P7) draws its stanzas from these
+     words and edits none: every stanza of its pool is a verse of its
+     song as the song files hold it, and every song stays on the list. */
+  const RATED = (await import("../src/assets/js/engine/ranked-songs.js")).default;
+  const byId = new Map(recs.map((r) => [r.id, r]));
+  const strayed = RATED.filter((e) => {
+    const m = /^(.+)\.(\d+)\.(\d+)$/.exec(e.id);
+    const s = m && byId.get(m[1]);
+    const p = s && s.chapters[Number(m[2])] && s.chapters[Number(m[2])].paragraphs[Number(m[3])];
+    return !p || m[1] !== e.song || s.title !== e.title || s.writer !== e.writers || s.year !== e.year || p.text.split("\n").join(" ") !== e.text;
+  }).map((e) => e.id);
+  chk(RATED.length === 1200 && strayed.length === 0, "every stanza of the rated pool is a verse of its song, word for word, and its song is on the list", some(strayed));
   const wrongShard = recs.filter((r) => songShard(r.id) !== pageShard(r.id) || songShard(r.id) !== cardShard(r.id)).map((r) => r.id);
   chk(wrongShard.length === 0 && SHARDS === PAGE_SHARDS && SHARDS === CARD_SHARDS, "the import, the pages and the cards find a song in the same file");
 }

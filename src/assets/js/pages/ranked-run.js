@@ -50,7 +50,7 @@
      (account.js, promise 1), and the page says ranked runs need an
      account and offers Sign in and the ordinary test. */
 
-import { boardSpec, boardPlainLetters, windowOf, periodOf, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, useRankedDialogue, hasRankedDialogue, yearText, yearParagraphs, dailySeed } from "../engine/ranked.js";
+import { boardSpec, boardPlainLetters, windowOf, periodOf, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, useRankedDialogue, hasRankedDialogue, useRankedSongs, hasRankedSongs, yearText, yearParagraphs, dailySeed } from "../engine/ranked.js";
 import { boardName, boardPhrase, dailyLanguage, preflight, reasonText, errorText, periodPhrase, ordinal, RANKED_ENGINE, todayUtc, PENDING_TEXT } from "../lb/boards.js";
 import { icon } from "../util/icons.js";
 import { kindOf } from "../engine/rating.js";
@@ -79,6 +79,7 @@ function ordinaryUrl(spec) {
   if (spec.yearly) { const t = yearText(new Date().getUTCFullYear()); if (t) return `/practice/?mode=quote&quote=id&qid=${encodeURIComponent(t.id)}`; }
   if (spec.list === "quote") return `/practice/?mode=quote&quote=${spec.bucket}`;
   if (spec.list === "dialogue") return `/practice/?mode=dialogue&dialogue=${spec.bucket}`;
+  if (spec.list === "song") return "/songs/";
   return spec.mode === "time"
     ? `/practice/?mode=time&duration=${spec.duration}`
     : `/practice/?mode=words&words=${spec.words}`;
@@ -266,6 +267,10 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
         if (spec.list === "dialogue" && !hasRankedDialogue()) {
           const m = await import("../engine/ranked-dialogue.js");
           useRankedDialogue(m.default);
+        }
+        if (spec.list === "song" && !hasRankedSongs()) {
+          const m = await import("../engine/ranked-songs.js");
+          useRankedSongs(m.default);
         }
         if (spec.list === "passage" && !hasRankedPassages()) {
           const m = await import("../engine/ranked-passages.js");

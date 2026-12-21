@@ -74,6 +74,13 @@ export function useRankedDialogue(d) {
   if (d && typeof d === "object") DIALOGUE = d;
 }
 export const hasRankedDialogue = () => !!(DIALOGUE.short && DIALOGUE.short.length);
+/* The song board's frozen stanzas, one list of 1,200 (ranked-songs.js,
+   rating plan P7), registered the same way. */
+let SONGS = [];
+export function useRankedSongs(list) {
+  if (Array.isArray(list)) SONGS = list;
+}
+export const hasRankedSongs = () => SONGS.length > 0;
 /* The weekly challenge's passages, registered the same way. */
 let PASSAGES = [];
 export function useRankedPassages(list) {
@@ -109,7 +116,8 @@ export const RANKED_LIST_VERSION = 1;
             book of the library (ranked-passages.js), the weekly
             challenge's; "dialogue": a passage of spoken lines of
             `bucket` length, picked by the seed from a frozen list
-            (ranked-dialogue.js).
+            (ranked-dialogue.js); "song": one stanza of a song, picked by
+            the seed from a frozen list of 1,200 (ranked-songs.js).
    ttlMin   how long a ticket lasts, in minutes: ten, or more for a
             long run, which must fit inside it.
 
@@ -149,6 +157,7 @@ export const TESTS = Object.freeze({
   "dialogue-short": T("words", 0, { list: "dialogue", bucket: "short", english: true }),
   "dialogue-medium": T("words", 0, { list: "dialogue", bucket: "medium", english: true }),
   "dialogue-long": T("words", 0, { list: "dialogue", bucket: "long", english: true, ttlMin: 15 }),
+  "song": T("words", 0, { list: "song", english: true, ttlMin: 15 }),
   "weekly": T("words", 0, { list: "passage", fixed: "week", english: true, ttlMin: 15 }),
   /* From 2027 the year's text is 380 to 480 words (release 275), so its
      ticket lasts as long as 500 words' does. */
@@ -223,7 +232,7 @@ export function boardSpec(board) {
 /* A library board (plans/rating-and-competition.md, P1; the owner,
    December 20, 2026): a board whose text is a quote or a passage from a
    book, the quote boards, each quote's own board, the dialogue boards,
-   the weekly challenge and the year's text. There a plain letter types its accented form (e
+   the song board, the weekly challenge and the year's text. There a plain letter types its accented form (e
    types é), as it does in the library modes on the practice page
    (plain-keys.js LIBRARY_MODES). A word board, in any language, is not
    one: there the accent is the thing practised. Curly quotes and dashes
@@ -234,7 +243,7 @@ export function boardSpec(board) {
    run scores the same in all of them. */
 export function boardPlainLetters(board) {
   const s = boardSpec(board);
-  return !!s && (s.list === "quote" || s.list === "quote-one" || s.list === "dialogue" || s.list === "passage" || !!s.yearly);
+  return !!s && (s.list === "quote" || s.list === "quote-one" || s.list === "dialogue" || s.list === "song" || s.list === "passage" || !!s.yearly);
 }
 
 /* The settings a ranked run is typed with: the defaults, every one of
@@ -424,6 +433,11 @@ export function rankedWords(board, seed) {
     const list = DIALOGUE[spec.bucket];
     if (!list || !list.length) throw new Error("the ranked dialogue is not loaded");
     return String(list[seed % list.length].text).split(" ");
+  }
+  /* The song board: the seed picks one stanza of the 1,200. */
+  if (spec.list === "song") {
+    if (!SONGS.length) throw new Error("the ranked songs are not loaded");
+    return String(SONGS[seed % SONGS.length].text).split(" ");
   }
   /* The weekly challenge: the seed (the week's) picks a passage. */
   if (spec.list === "passage") {

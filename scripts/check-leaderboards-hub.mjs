@@ -94,7 +94,7 @@ console.log("\n## A. The kinds");
      Year, Quotes, Code, Games; Endless, Skill and Time typed after, so
      every board stays three choices away. Service joins after Words
      (release 311). */
-  chk(JSON.stringify(KINDS.map((k) => k.name)) === JSON.stringify(["Timed", "Words", "Service", "Daily", "Weekly", "Year", "Quotes", "Dialogue", "Code", "Games", "Endless", "Skill", "Time typed"]), "thirteen kinds, in the owner's order, Service after Words (release 311)", KINDS.map((k) => k.name).join(" | "));
+  chk(JSON.stringify(KINDS.map((k) => k.name)) === JSON.stringify(["Timed", "Words", "Service", "Daily", "Weekly", "Year", "Quotes", "Dialogue", "Songs", "Code", "Games", "Endless", "Skill", "Time typed"]), "fourteen kinds, in the owner's order, Service after Words (release 311)", KINDS.map((k) => k.name).join(" | "));
   const all = KINDS.flatMap((k) => k.tests || []);
   const twice = all.filter((t, i) => all.indexOf(t) !== i);
   const missing = TEST_IDS.filter((t) => !all.includes(t));

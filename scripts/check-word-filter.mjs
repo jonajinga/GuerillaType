@@ -195,7 +195,7 @@ console.log("\nE. the site's own copy");
      passages (release 31) are literature, which the filter never
      touches either; the code boards' words are word lists, checked
      under B. */
-  const EXEMPT = /(^|\/)(wordfilter(-langs)?\.js|lessons\.js|drills\.js|challenges\.js|story-boot\.js|ranked-words\.js|ranked-year-texts\.js|ranked-quotes\.js|ranked-dialogue\.js|ranked-passages\.js|ranked-words\/[a-z]{2,3}\.js|ranked-words\/code-[a-z-]+\.js|ranked-words\/all\.js)$/;
+  const EXEMPT = /(^|\/)(wordfilter(-langs)?\.js|lessons\.js|drills\.js|challenges\.js|story-boot\.js|ranked-words\.js|ranked-year-texts\.js|ranked-quotes\.js|ranked-dialogue\.js|ranked-songs\.js|ranked-passages\.js|ranked-words\/[a-z]{2,3}\.js|ranked-words\/code-[a-z-]+\.js|ranked-words\/all\.js)$/;
   const SKIP_DIRS = new Set(["vendor", "content", "data", "books", "img", "fonts"]);
   const walk = (d, out = []) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) { if (!SKIP_DIRS.has(e.name)) walk(p, out); } else out.push(p); } return out; };
   const bad = [];
