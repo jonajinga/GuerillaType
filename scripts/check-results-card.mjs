@@ -101,7 +101,7 @@ const browser = await chromium.launch();
    the engine flags a run), with one wrong key, fixed, in the second
    word, so the run has a mistake to practice. */
 let lastRun = null;
-async function typeRun(p, { url = "/practice/?mode=words&words=10", go = true, wrong = true } = {}) {
+async function typeRun(p, { url = "/practice/?mode=words&words=10", go = true, wrong = true, delay = 75 } = {}) {
   if (go) await p.goto(B + url, { waitUntil: "networkidle" });
   await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
   await p.waitForFunction(() => window.__tt && window.__tt.target && !/^Loading/.test(document.getElementById("tt-hint").textContent));
@@ -120,8 +120,8 @@ async function typeRun(p, { url = "/practice/?mode=words&words=10", go = true, w
   lastRun = { t, slip, word: t.slice(t.lastIndexOf(" ", slip) + 1).split(" ")[0],
     keysShown: Object.values(tally).filter((n) => n >= 5).length >= 3 };
   for (let i = 0; i < t.length; i++) {
-    if (wrong && i === slip) { await p.keyboard.type(t[i] === "x" ? "q" : "x", { delay: 75 }); await p.keyboard.press("Backspace"); }
-    await p.keyboard.type(t[i], { delay: 75 });
+    if (wrong && i === slip) { await p.keyboard.type(t[i] === "x" ? "q" : "x", { delay }); await p.keyboard.press("Backspace"); }
+    await p.keyboard.type(t[i], { delay });
   }
   await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
   await p.waitForSelector("#results-speed .run-detail__chart svg path", { timeout: 15000 }).catch(() => {});
@@ -1243,13 +1243,13 @@ for (const size of [{ name: "390", w: 390, h: 844, phone: true }, { name: "1440"
   const ready = (old) => p.waitForFunction((o) => window.__tt && window.__tt.target !== o && document.getElementById("tt-stage").dataset.state === "ready" && document.getElementById("tt-results").hidden, old, { timeout: 8000 }).catch(() => {});
   const readyAny = () => p.waitForFunction(() => window.__tt && window.__tt.target && document.getElementById("tt-stage").dataset.state === "ready" && document.getElementById("tt-results").hidden, null, { timeout: 8000 }).catch(() => {});
   for (const [kind, url] of [["quote", "/practice/?mode=quote&quote=short"], ["words", "/practice/?mode=words&words=10"]]) {
-    await typeRun(p, { url, wrong: false });
+    await typeRun(p, { url, wrong: false, delay: 20 });
     const first = await textNow();
     chk(!(await p.$("#tt-prev-text")), `T. ${size.name} ${kind}: the first card has no Previous text`);
     await p.waitForTimeout(1100);
     await p.keyboard.press("Enter");
     await ready(first);
-    await typeRun(p, { go: false, wrong: false });
+    await typeRun(p, { go: false, wrong: false, delay: 20 });
     const second = await textNow();
     chk(second !== first, `T. ${size.name} ${kind}: Enter drew a second text`, JSON.stringify([first.slice(0, 30), second.slice(0, 30)]));
     const prev = await p.evaluate(() => { const b = document.getElementById("tt-prev-text"); return b ? { label: b.getAttribute("aria-label"), text: b.textContent.trim(), tag: b.tagName } : null; });
@@ -1258,17 +1258,17 @@ for (const size of [{ name: "390", w: 390, h: 844, phone: true }, { name: "1440"
     await p.keyboard.press("Shift+Enter");
     await ready(second);
     chk((await textNow()) === first, `T. ${size.name} ${kind}: Shift + Enter on the card goes back to the first text`);
-    await typeRun(p, { go: false, wrong: false });
+    await typeRun(p, { go: false, wrong: false, delay: 20 });
     await p.waitForTimeout(1100);
     await p.keyboard.press("Enter");
     await ready(first);
     chk((await textNow()) === second, `T. ${size.name} ${kind}: Enter after going back returns the second text, not a new one`);
-    await typeRun(p, { go: false, wrong: false });
+    await typeRun(p, { go: false, wrong: false, delay: 20 });
     await p.waitForTimeout(1100);
     await p.click("#tt-prev-text");
     await ready(second);
     chk((await textNow()) === first, `T. ${size.name} ${kind}: the Previous text button goes back to the first text`);
-    await typeRun(p, { go: false, wrong: false });
+    await typeRun(p, { go: false, wrong: false, delay: 20 });
     await p.waitForTimeout(1100);
     await p.keyboard.press("Enter");
     await ready(first);
@@ -1280,19 +1280,19 @@ for (const size of [{ name: "390", w: 390, h: 844, phone: true }, { name: "1440"
     await p.goto(B + "/facts/", { waitUntil: "networkidle" });
     const hrefs = await p.$$eval('a[href^="/practice/?book=fact:"]', (as) => as.slice(0, 1).map((a) => a.getAttribute("href")));
     if (hrefs.length) {
-      await typeRun(p, { url: hrefs[0], wrong: false });
+      await typeRun(p, { url: hrefs[0], wrong: false, delay: 20 });
       const firstUrl = await p.evaluate(() => location.pathname + location.search);
       await p.waitForTimeout(1100);
       await p.click("#tt-next-page");
       await p.waitForFunction((u) => location.pathname + location.search !== u, firstUrl, { timeout: 8000 }).catch(() => {});
-      await typeRun(p, { go: false, wrong: false });
+      await typeRun(p, { go: false, wrong: false, delay: 20 });
       const secondUrl = await p.evaluate(() => location.pathname + location.search);
       chk(secondUrl !== firstUrl && !!(await p.$("#tt-prev-text")), `T. ${size.name} fact: the second page has a Previous text button`, JSON.stringify([firstUrl, secondUrl]));
       await p.waitForTimeout(1100);
       await p.keyboard.press("Shift+Enter");
       await p.waitForFunction((u) => location.pathname + location.search !== u, secondUrl, { timeout: 8000 }).catch(() => {});
       chk(await p.evaluate(() => location.pathname + location.search) === firstUrl, `T. ${size.name} fact: Shift + Enter on the card returns the first page`);
-      await typeRun(p, { go: false, wrong: false });
+      await typeRun(p, { go: false, wrong: false, delay: 20 });
       await p.waitForTimeout(1100);
       await p.keyboard.press("Enter");
       await p.waitForFunction((u) => location.pathname + location.search !== u, firstUrl, { timeout: 8000 }).catch(() => {});
