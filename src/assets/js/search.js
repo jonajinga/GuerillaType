@@ -133,7 +133,7 @@ async function loadHere(step) {
     gen++;
     return;
   }
-  const { sources } = await readFiles();
+  const { sources } = await readFiles(dataUrl);
   const out = [];
   let t = performance.now();
   for (const e of textEntries(sources)) {

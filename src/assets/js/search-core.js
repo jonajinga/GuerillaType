@@ -5,7 +5,6 @@
    everything where a module worker cannot run. */
 
 import { ebSlug } from "./eb1911/slug.js";
-import { dataUrl } from "./engine/data-url.js";
 
 /* A loose match (letters in order, not side by side) is tried only on a
    field this short: on a sentence nearly any word would match. */
@@ -179,9 +178,12 @@ export function sourcesFrom(data) {
   const list = (v) => (Array.isArray(v) ? v : []);
   return { quotes: quoteRows(quotes), library: list(library), stories: list(stories), speeches: list(speeches), idioms: list(idioms), parables: list(parables), poetry: list(poetry), songs: list(songs), rhymes: list(rhymes), twisters: list(twisters), selftalk: list(selftalk), facts: list(facts), letters: list(letters), myths: list(myths), authors: list(authors), encyclopedia: list(encyclopedia) };
 }
-/* Fetched and read. */
-export async function readFiles() {
-  const data = await Promise.all(TEXT_URLS.map((u) => fetch(dataUrl(u)).then((r) => (r.ok ? r.json() : [])).catch(() => [])));
+/* Fetched and read. `url` gives each file's address: the page and the
+   worker pass engine/data-url.js's dataUrl, since the encyclopedia's
+   titles come from the reading data's base; the account service's
+   functions, which also import this module, never call it. */
+export async function readFiles(url = (u) => u) {
+  const data = await Promise.all(TEXT_URLS.map((u) => fetch(url(u)).then((r) => (r.ok ? r.json() : [])).catch(() => [])));
   return { sources: sourcesFrom(data) };
 }
 /* The titles file, as titleEntries reads it; null if it cannot be had. */

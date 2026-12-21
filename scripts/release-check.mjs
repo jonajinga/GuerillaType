@@ -288,6 +288,9 @@ const BOTH_BUILDS = ["race-first-frame", "pd-year", "texts-remove", "texts-organ
   /* Giving (plans/support.md): off, nothing of it is in the build; on, in a
      copy it builds itself, every place and rule. */
   "support",
+  /* The reading data's one base (lib/data-origin.js): each build names it
+     on every page and holds its version to its own data files. */
+  "r2-data",
   /* The tour has steps only with accounts (release 120). */
   "tour",
   /* Ask the guide (plans/live-help.md, L1): the button, the panel and

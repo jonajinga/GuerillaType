@@ -81,10 +81,10 @@ console.log("\nA. every address of the moved files goes through the base");
       if (isComment(l) || !LIT.test(l)) return;
       seen++;
       if (WRAP.test(l)) return;
-      /* Site search's list of files, which readFiles fetches through the
-         base (and the build reads from the data's folder,
-         scripts/lib/search-titles.mjs). */
-      if (/^export const TEXT_URLS = /.test(l) && lines.some((x) => x.includes("fetch(dataUrl(u))"))) return;
+      /* Site search's list of files, which the page and the worker read
+         through the base (readFiles(dataUrl)), and the build from the
+         data's folder (scripts/lib/search-titles.mjs). */
+      if (/^export const TEXT_URLS = /.test(l) && ["search.js", "search-worker.js"].every((n) => /readFiles\(dataUrl\)/.test(fs.readFileSync(path.join(ROOT, "src/assets/js", n), "utf8")))) return;
       const m = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*["'`]\/data\/books\/["'`]?/.exec(l);
       if (m) { holders.set(m[1], i); return; }
       bad.push(`${rel(f)}:${i + 1}: ${l.trim().slice(0, 160)}`);
