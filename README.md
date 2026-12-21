@@ -35,6 +35,8 @@ GT_ACCOUNTS=1 npm run build    # the build with accounts switched on
 
 Every sentence on the site has to be true in both builds, with accounts on and off.
 
+The books' text, the 1911 encyclopedia, the dictionary and the cover pictures are large, so the live site serves them from a data host of their own, `https://data.guerillatype.com`, rather than with its pages. Every other build, yours and every gate's, writes them into `_site/` and serves them from there, so nothing you run needs the data host. The maintainer uploads them after a change is merged; if a change touches `src/data/books/`, `src/data/eb1911/`, `src/data/dictionary/` or a cover, say so in the pull request.
+
 ## Test it
 
 The tests are gates: `scripts/check-*.mjs`, each with an npm script of the same name (`scripts/check-course.mjs` is `npm run course`). Some run in Node alone. Most open the built site in Playwright's Chromium, so install it once:

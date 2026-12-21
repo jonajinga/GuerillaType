@@ -107,7 +107,13 @@ if (!NO_BUILD) {
   if (!fs.existsSync(path.join(SITE, "index.html"))) {
     chk(false, "a build in _site", "build first: OG_SKIP=1 npm run build (or pass --no-build)");
   } else {
-    const META = /<meta name="?gt-data"? content="?([^" >]*)"? data-v="?([0-9a-z]*)"?/;
+    /* <meta name="gt-data" content="<origin>" data-v="<version>">, its
+       attributes in any order and quoted or not, as the minifier leaves it. */
+    const attr = (tag, name) => { const m = new RegExp(`\\s${name}=(?:"([^"]*)"|([^\\s>"]*))`).exec(tag); return m ? (m[1] ?? m[2]) : null; };
+    const META = { exec: (t) => {
+      const tag = /<meta\s[^>]*\bname="?gt-data"?[\s>][^>]*>|<meta\s[^>]*\bname="?gt-data"?>/.exec(t);
+      return tag ? [tag[0], attr(tag[0], "content") ?? "", attr(tag[0], "data-v") ?? ""] : null;
+    } };
     const home = META.exec(fs.readFileSync(path.join(SITE, "index.html"), "utf8"));
     const origin = home ? home[1] : null, v = home ? home[2] : null;
     const prod = !!origin;
@@ -130,7 +136,8 @@ if (!NO_BUILD) {
     chk(!other.length, "every page names the same base and version", other.slice(0, 20).join("\n       "));
 
     const sw = fs.existsSync(path.join(SITE, "sw.js")) ? fs.readFileSync(path.join(SITE, "sw.js"), "utf8") : "";
-    chk(sw.includes(`DATA_ORIGIN = ${JSON.stringify(origin)}`) && (!prod || sw.includes("url.origin === DATA_ORIGIN")), "the service worker knows where the data is");
+    const swOrigin = /\bDATA_ORIGIN\s*=\s*"([^"]*)"/.exec(sw);
+    chk(swOrigin && swOrigin[1] === origin && (!prod || /url\.origin\s*===\s*DATA_ORIGIN/.test(sw)), "the service worker knows where the data is", swOrigin && swOrigin[1]);
 
     const dataRoot = prod ? path.join(ROOT, R2_DIR) : SITE;
     const dataFiles = manifestOf(dataRoot, DATA_DIRS);

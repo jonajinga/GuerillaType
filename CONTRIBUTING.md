@@ -52,6 +52,10 @@ The site speaks in plain words, in the manner of Strunk and White: short sentenc
 
 The full guide is `plans/copy.md`, and `npm run voice` checks it.
 
+## Where the reading data lives
+
+The books' text, the 1911 encyclopedia, the dictionary and the cover pictures are large, so the live site serves them from a data host of their own, `https://data.guerillatype.com`, rather than with its pages. Every other build, yours and every gate's, writes them into `_site/` and serves them from there, so nothing you run needs the data host. The maintainer uploads them after a change is merged; if yours touches `src/data/books/`, `src/data/eb1911/`, `src/data/dictionary/` or a cover, say so in the pull request.
+
 ## Checks
 
 The checks are gates: `scripts/check-*.mjs`, each with an npm script of the same name. Install Playwright's Chromium once with `npx playwright install chromium`. Then:
