@@ -14,7 +14,7 @@ Each camp on Camps has a Bracket row and a Relay row. In a [bracket](/bracket/),
 
 In a [relay](/relay/), the site picks 100 common words and splits them into one part for each member, in an order it draws at random. The parts go in order, and each member has a day to type theirs once it opens; your inbox says when it does. The relay's time is the sum of the parts, each measured by replaying the keystrokes.
 
-### Rating
+### Do these runs count toward the rating?
 
 A camp race and a bracket's duels are on 25 words, a text no board rates, so they do not count toward the [rating](/guide/rating/). A relay never does.
 
