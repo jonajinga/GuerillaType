@@ -13,13 +13,13 @@ One campaign a year, the same for everyone.
 
 ## The switch
 
-`src/_data/support.js` holds the one switch: the Ko-fi address (empty until the owner sends it) and the first campaign's date (`FIRST_CAMPAIGN` in `src/assets/support/campaign.js`). Until the address is set and the build's date has reached November 30, 2027, nothing about giving is built: no page, no link, no line, no banner, no appeal, no script, no stylesheet, no sitemap or search entry, nothing on the privacy page or the desk. `/support/` is not reachable or listed while off. `npm run support` proves it by searching the whole built site.
+`src/_data/support.js` holds the one switch: the Ko-fi address, which it reads from the build setting `GT_SUPPORT_ADDRESS` (unset until the owner sets it; since December 21, 2026, plans/open-source.md, OS6), and the first campaign's date (`FIRST_CAMPAIGN` in `src/assets/support/campaign.js`). Until the address is set and the build's date has reached November 30, 2027, nothing about giving is built: no page, no link, no line, no banner, no appeal, no script, no stylesheet, no sitemap or search entry, nothing on the privacy page or the desk. `/support/` is not reachable or listed while off. `npm run support` proves it by searching the whole built site.
 
 The date is read when the site is built, so the first campaign needs a build on or after November 30, 2027: any push that day.
 
-To switch it on: put the address in `ADDRESS` in `src/_data/support.js`, as `https://ko-fi.com/<name>`. A wrong address stops the build rather than send people somewhere unexpected.
+To switch it on: set `GT_SUPPORT_ADDRESS` on the Pages project to `https://ko-fi.com/<name>`. It is a build setting, never written in the repository, so a copy carries no one's gift link. A wrong address stops the build rather than send people somewhere unexpected.
 
-Gates build it on with `GT_SUPPORT_ADDRESS` and `GT_SUPPORT_TODAY`, which nothing else sets.
+Gates build it on with a made-up `GT_SUPPORT_ADDRESS` and with `GT_SUPPORT_TODAY`, which only gates set.
 
 ## What shows, once on
 
