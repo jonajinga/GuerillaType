@@ -917,13 +917,34 @@ export const sourceOf = (b) => SOURCES[b.source] || SOURCES.cma;
    background under the page (backdrop.js), as before one is chosen. */
 export const SIZES = { wide: [1920, 1200], tall: [900, 1600] };
 export const THUMB = [240, 150];
+/* The picker's thumbnails, in sheets (December 21, 2026: a file each
+   cost 231 files under the deploy's limit). A sheet is an SVG holding
+   THUMB_PER_SHEET thumbnails, each the very WebP it was as a file, and a
+   <view> for each, so a thumbnail's address is its sheet and the
+   picture's name as the fragment (sheet.svg#alps-1), shown by an img, a
+   CSS background or an SVG image as the file was. The sheets follow
+   the picker's order (its groups, then the list), so the cards in view
+   share a sheet. scripts/background-sheets.mjs writes them from the
+   cells in scripts/lib/background-cells/ and their names below. */
+export const THUMB_PER_SHEET = 16;
+/* thumb-sheets:start */
+export const THUMB_SHEETS = ["museum-1-0a12975141","museum-2-83a42c9363","museum-3-e377076b86","museum-4-8f85f8c490","museum-5-43e465f4ac","museum-6-adf0848e85","museum-7-76a988943b","museum-8-81646c0031","museum-9-6f92eda189","museum-10-a4f563df1e","museum-11-166dd770bc","museum-12-06ecdf60f6","museum-13-356c0d02c4","museum-14-1f01389efd","museum-15-8492ad0a26"];
+/* thumb-sheets:end */
+let thumbAt = null;
+export const thumbOrder = () => BACKGROUND_GROUPS.flatMap((g) => BACKGROUNDS.filter((b) => b.group === g.id));
+export function thumbOf(b) {
+  if (!thumbAt) thumbAt = new Map(thumbOrder().map((x, i) => [x.id, i]));
+  const i = thumbAt.get(b.id);
+  const name = i == null ? "" : THUMB_SHEETS[Math.floor(i / THUMB_PER_SHEET)];
+  return name ? `/assets/img/backgrounds/sheets/${name}.svg#${b.id}-${b.v}` : "";
+}
 export function backgroundFiles(b) {
-  /* A Space picture: a wide and a tall AVIF, and no JPEG. */
+  /* A Space picture: a wide and a tall AVIF, its thumbnail in its own sheets. */
   if (isSpaceBackground(b)) return spaceFiles(b);
   const base = `/assets/img/backgrounds/${b.id}-${b.v}`;
   return {
     wideAvif: `${base}-wide.avif`, tallAvif: `${base}-tall.avif`,
-    thumb: `/assets/img/backgrounds/thumbs/${b.id}-${b.v}.webp`,
+    thumb: thumbOf(b),
   };
 }
 

@@ -274,7 +274,7 @@
    it, so no page sets its own. */
 .disc__pole{position:absolute;right:calc(100% + max(3px,9.7%));bottom:2%;height:112%;width:clamp(14px,25%,30px);line-height:0;pointer-events:none}
 .disc__pole::before{content:"";position:absolute;left:0;top:-1px;bottom:0;width:max(1.5px,5%);border-radius:1px;background:var(--fg-0)}
-.disc__pole img{position:absolute;left:max(1.5px,5%);top:4%;width:calc(100% - max(1.5px,5%));height:auto;aspect-ratio:4/3;border-radius:0 1px 1px 0;box-shadow:0 0 0 1px var(--rule)}
+.disc__pole svg{position:absolute;left:max(1.5px,5%);top:4%;width:calc(100% - max(1.5px,5%));height:auto;aspect-ratio:4/3;border-radius:0 1px 1px 0;box-shadow:0 0 0 1px var(--rule)}
 .disc--small .disc__pole{display:none}
 .name-flag[data-on-pole]{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);box-shadow:none}
 /* Your study partner on You (release 229; social/partner-line.js): a

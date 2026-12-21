@@ -541,7 +541,7 @@ export function countryFlag(x, by, cc, dir, h = 0, brace = null) {
   return `<g data-q-fixed="country-flag" data-flag="${cc}">` + foot
     + `<path d="${rect(x - 0.75, top, 1.5, pole, 0.6)}" fill="var(--q-ink)"/>` + fl(ell(x, top - 0.6, 1.5), "brass")
     + `<g class="wave" style="transform-origin:${r2(fx)}px ${r2(fy + FLAG_H / 2)}px"><linearGradient id="${id}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity=".18"/><stop offset=".55" stop-color="#000" stop-opacity=".12"/><stop offset=".8" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".08"/></linearGradient>`
-    + `<image href="${src}" ${box} preserveAspectRatio="none"/><rect ${box} fill="url(#${id})"/><rect ${box} fill="none" stroke="var(--q-ink)" stroke-opacity=".35" stroke-width=".4"/></g></g>`;
+    + `<use href="${src}" ${box}/><rect ${box} fill="url(#${id})"/><rect ${box} fill="none" stroke="var(--q-ink)" stroke-opacity=".35" stroke-width=".4"/></g></g>`;
 }
 
 /* The scene: the setting, the building to its step, and the things in

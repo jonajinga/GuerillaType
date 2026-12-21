@@ -10,7 +10,7 @@
        the browser; every file in src/assets/sounds/ belongs to a set;
        the recorded files together well under 1 MB;
      - the pictures: over two hundred, each with a kind, a museum and a
-       tone, a wide and a tall AVIF (no JPEG since December 21, 2026) and a thumbnail of a few
+       tone, a wide and a tall AVIF (no JPEG since December 21, 2026) and a thumbnail (a view of a sheet of sixteen since then) of a few
        KB, all on disk and within budget, and nothing else in the
        folder; a picture from the Met, the National Gallery of Art,
        Statens Museum for Kunst or the Rijksmuseum names its own image
@@ -156,27 +156,37 @@ const tones = { light: B.BACKGROUNDS.filter((b) => b.tone === "light").length, d
 chk(tones.light >= 10 && tones.dark >= 10, `light and dark pictures both (${tones.light} light, ${tones.dark} dark)`);
 chk(Object.keys(B.SOURCES).every((k) => B.BACKGROUNDS.some((b) => b.source === k)), "every museum listed gives at least one picture");
 const imgDir = path.join(ROOT, "src/assets/img/backgrounds");
-const imgFiles = fs.readdirSync(imgDir).filter((f) => f !== "thumbs").concat(fs.readdirSync(path.join(imgDir, "thumbs")).map((f) => "thumbs/" + f));
-const BUDGET = { wideAvif: 160, tallAvif: 120, thumb: 12 };
+const imgFiles = fs.readdirSync(imgDir).filter((f) => f !== "sheets").concat(fs.readdirSync(path.join(imgDir, "sheets")).map((f) => "sheets/" + f));
+/* A thumbnail is a view of a sheet of sixteen (engine/backgrounds.js,
+   thumbOf): its budget is the sheet's. */
+const BUDGET = { wideAvif: 160, tallAvif: 120, thumb: 120 };
+const sheetText = new Map();
+const sheetHas = (file, view) => {
+  if (!sheetText.has(file)) sheetText.set(file, fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "");
+  return sheetText.get(file).includes(`<view id="${view}" `);
+};
 const expected = new Set();
 let imgBytes = 0, thumbBytes = 0, sizeFails = [], noticeFails = [];
 for (const b of B.BACKGROUNDS) {
   const f = B.backgroundFiles(b);
   chk(Object.keys(f).join() === "wideAvif,tallAvif,thumb", `${b.id}: a wide and a tall AVIF and a thumbnail, and no JPEG`);
   for (const [k, url] of Object.entries(f)) {
-    const name = url.replace(/^\/assets\/img\/backgrounds\//, "");
+    const [name, view] = url.replace(/^\/assets\/img\/backgrounds\//, "").split("#");
+    if (k === "thumb" && !(name.startsWith("sheets/") && view === `${b.id}-${b.v}`)) { sizeFails.push(`${b.id}: its thumbnail is not a view of a sheet (${url})`); continue; }
+    const counted = expected.has(name);
     expected.add(name);
     const full = path.join(imgDir, name);
     if (!fs.existsSync(full)) { sizeFails.push(`${name} missing`); continue; }
+    if (k === "thumb" && !sheetHas(full, view)) { sizeFails.push(`${name} has no view ${view}`); continue; }
     const kb = fs.statSync(full).size / 1024;
-    imgBytes += kb;
-    if (k === "thumb") thumbBytes += kb;
+    if (!counted) imgBytes += kb;
+    if (k === "thumb" && !counted) thumbBytes += kb;
     if (kb > BUDGET[k]) sizeFails.push(`${name} ${kb.toFixed(0)} KB > ${BUDGET[k]}`);
   }
-  if (!(notices.includes(`\`${b.id}-${b.v}-*\``) && notices.includes(`\`thumbs/${b.id}-${b.v}.webp\``) && notices.includes(B.museumPage(b) + " "))) noticeFails.push(b.id);
+  if (!(notices.includes(`\`${b.id}-${b.v}-*\``) && notices.includes(`\`sheets/*.svg#${b.id}-${b.v}\``) && notices.includes(B.museumPage(b) + " "))) noticeFails.push(b.id);
   chk(b.year && !/[\u2013\u2014]/.test(b.title + b.artist + b.year), `${b.id}: title, artist and date have no dash`);
 }
-chk(sizeFails.length === 0, `every file is on disk and within its budget (wide AVIF ${BUDGET.wideAvif} KB, tall ${BUDGET.tallAvif}, thumbnail ${BUDGET.thumb})`, sizeFails.slice(0, 6).join("; "));
+chk(sizeFails.length === 0, `every file is on disk and within its budget (wide AVIF ${BUDGET.wideAvif} KB, tall ${BUDGET.tallAvif}, a sheet of thumbnails ${BUDGET.thumb}), and each thumbnail is a view of its sheet`, sizeFails.slice(0, 6).join("; "));
 chk(noticeFails.length === 0, "THIRD-PARTY-NOTICES.md lists every picture's files, thumbnail and museum page", noticeFails.join(" "));
 chk(imgFiles.every((f) => expected.has(f)), "nothing else in src/assets/img/backgrounds", imgFiles.filter((f) => !expected.has(f)).join(" "));
 chk(thumbBytes / N < 8, `the thumbnails are a few KB each (${(thumbBytes / N).toFixed(1)} KB on average)`);
@@ -840,7 +850,7 @@ if (!BASE) {
     });
     await page.goto(BASE + "/settings/");
     await settled(page);
-    const thumbs = () => requests.filter((u) => u.includes("/assets/img/backgrounds/thumbs/"));
+    const thumbs = () => requests.filter((u) => u.includes("/assets/img/backgrounds/sheets/"));
     const early = await page.evaluate(() => ({ cards: document.querySelectorAll("#bg-grid .bg-card").length, box: document.getElementById("bg-grid-scroll").getBoundingClientRect().height }));
     chk(thumbs().length === 0 && early.cards === 0, "while the picker is out of sight, no card is drawn and no thumbnail loads", `${early.cards} cards, ${thumbs().length} thumbnails`);
     await page.evaluate(() => document.getElementById("bg-grid").scrollIntoView({ block: "start" }));
@@ -865,7 +875,7 @@ if (!BASE) {
     chk(st.boxStart > 0 && Math.abs(st.boxStart - early.box) < 1 && Math.abs(st.boxStart - st.boxNow) < 1 && st.frames.every((h) => h > 20), "the grid's box keeps its size before and after its cards are drawn, and each card has its shape before its thumbnail loads, so nothing shifts", `${st.boxStart} ${early.box} ${st.boxNow} ${st.frames.join(",")}`);
     await page.waitForTimeout(800);
     const seen = thumbs().length;
-    chk(seen > 0 && seen < N, `in view, only the thumbnails in sight load (${seen} of ${N})`);
+    chk(seen > 0 && seen < N, `in view, only the sheets of the thumbnails in sight load (${seen} sheets for ${N} pictures)`);
     /* To the last museum picture: the covers follow it. */
     await page.evaluate(() => { const b = document.getElementById("bg-grid-scroll"); const last = [...b.querySelectorAll(".bg-card:not(.bg-card--cover):not(.bg-card--space)")].pop(); b.scrollTop = last.offsetTop - b.offsetTop; });
     await page.waitForTimeout(800);

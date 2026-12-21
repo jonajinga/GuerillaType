@@ -11,10 +11,13 @@
         every day of 2026 and 2027, tradable, and taken by the Trading
         Post's import.
      C. The drawings and their licence: one file for every code and no
-        other, each an SVG with no script and no address outside it, as
-        scripts/vendor-flags.mjs writes it, none over 200 KB; the MIT
-        licence beside them and THIRD-PARTY-NOTICES.md listing them,
-        with no GPL anywhere.
+        other in scripts/lib/flag-drawings/, each an SVG with no script
+        and no address outside it, as scripts/vendor-flags.mjs writes it,
+        none over 200 KB; served as two sprites (December 21, 2026), the
+        small flags' under 160 KB and the large flags' alone beside it,
+        every code a <symbol> in one of them, its drawing unchanged, the
+        sprites named in lib/og/flags.js; the MIT licence beside both and
+        THIRD-PARTY-NOTICES.md listing them, with no GPL anywhere.
      D. On the picture (lib/og/outfit.js): a country flag is worn on the
         camp flag's pole as its own file, one flag at a time, from 96 px
         up; it counts as gear.
@@ -57,6 +60,8 @@ import * as T from "../src/assets/js/engine/trading-post.js";
 import { FLAG_DIR, FLAG_VERSION, flagCode, flagItemId, flagSrc, ownFlag } from "../lib/og/flags.js";
 import { outfitSvg, LARGE_PX } from "../lib/og/outfit.js";
 import { tidyFlag, FLAGS_OUT } from "./vendor-flags.mjs";
+import { symbolOf, SMALL, SPRITES_OUT } from "./flag-sprites.mjs";
+import { FLAG_SPRITES, FLAG_LARGE } from "../lib/og/flags.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -107,7 +112,24 @@ console.log("\n## C. The drawings and their licence");
 const dir = FLAGS_OUT;
 const files = existsSync(dir) ? readdirSync(dir) : [];
 const svgs = files.filter((f) => f.endsWith(".svg"));
-chk(FLAG_DIR === `/assets/vendor/flags-${FLAG_VERSION}/` && dir.endsWith(join("src", "assets", "vendor", `flags-${FLAG_VERSION}`)), "the drawings are served from a folder named for their version");
+chk(FLAG_DIR === `/assets/vendor/flags-${FLAG_VERSION}/` && SPRITES_OUT.endsWith(join("src", "assets", "vendor", `flags-${FLAG_VERSION}`)), "the drawings are served from a folder named for their version");
+{
+  const served = existsSync(SPRITES_OUT) ? readdirSync(SPRITES_OUT) : [];
+  const names = [FLAG_SPRITES.s, FLAG_SPRITES.l].filter(Boolean).map((n) => `${n}.svg`);
+  chk(names.length === 2 && served.length === 3 && names.every((n) => served.includes(n)) && served.includes("LICENSE"),
+    `the folder served holds the two sprites lib/og/flags.js names and the licence, and nothing else (${served.length} files)`, served.join(" "));
+  const text = Object.fromEntries(names.map((n) => [n, existsSync(join(SPRITES_OUT, n)) ? readFileSync(join(SPRITES_OUT, n), "utf8") : ""]));
+  const wrong = [];
+  for (const c of codes) {
+    const d = existsSync(join(dir, `${c}.svg`)) ? readFileSync(join(dir, `${c}.svg`), "utf8") : "";
+    const large = Buffer.byteLength(d) > SMALL;
+    const home = `${large ? FLAG_SPRITES.l : FLAG_SPRITES.s}.svg`, away = `${large ? FLAG_SPRITES.s : FLAG_SPRITES.l}.svg`;
+    if (large !== FLAG_LARGE.includes(` ${c}`) || !d || !text[home].includes(symbolOf(c, d)) || text[away].includes(`<symbol id="${c}"`)) wrong.push(c);
+  }
+  chk(!wrong.length, "every code is a symbol in one sprite, its drawing unchanged, the large flags in the second", wrong.join(" "));
+  const small = names[0] && existsSync(join(SPRITES_OUT, names[0])) ? statSync(join(SPRITES_OUT, names[0])).size / 1024 : 0;
+  chk(small > 0 && small < 160, `the small flags' sprite, which nearly every page with a flag loads, is under 160 KB (${small.toFixed(0)} KB)`);
+}
 chk(svgs.length === codes.length && codes.every((c) => svgs.includes(`${c}.svg`)) && files.every((f) => f === "LICENSE" || svgs.includes(f)), `one drawing for every code and no other (${svgs.length})`);
 const bad = [], big = [];
 let total = 0;
@@ -118,8 +140,8 @@ for (const f of svgs) {
   if (statSync(join(dir, f)).size > 200 * 1024) big.push(f);
 }
 chk(!bad.length, "each a 4:3 SVG as scripts/vendor-flags.mjs writes it, with no script and nothing loaded from elsewhere", bad.join(", "));
-chk(!big.length, `none over 200 KB (${(total / 1024).toFixed(0)} KB in all, each loaded only where it shows)`, big.join(", "));
-const lic = existsSync(join(dir, "LICENSE")) ? readFileSync(join(dir, "LICENSE"), "utf8") : "";
+chk(!big.length, `none over 200 KB (${(total / 1024).toFixed(0)} KB in all)`, big.join(", "));
+const lic = [dir, SPRITES_OUT].map((d) => (existsSync(join(d, "LICENSE")) ? readFileSync(join(d, "LICENSE"), "utf8") : "")).reduce((a, b) => (a === b ? a : ""));
 chk(/The MIT License/.test(lic) && /Permission is hereby granted, free of charge/.test(lic) && !/GNU|GPL/.test(lic), "the MIT licence ships beside the drawings, and no GPL");
 const notices = read("THIRD-PARTY-NOTICES.md");
 chk(/\| flag-icons 7\.6\.0[^|]*\| MIT \| `src\/assets\/vendor\/flags-7\.6\.0\/` \(LICENSE\)/.test(notices), "THIRD-PARTY-NOTICES.md lists flag-icons 7.6.0, MIT, and where its licence is");
@@ -208,9 +230,9 @@ else {
   console.log(`\n## The build, with accounts ${ACC ? "on" : "off"}`);
   const dep = site("you/shop/index.html"), cch = site("you/items/index.html"), prv = site("privacy/index.html");
   chk(new RegExp(`Find a flag</span>\\s*<span class="?depot-item__price"? data-flag-count>${COUNTRIES.length} flags<`).test(dep) && /id="?depot-flags"?[\s>]/.test(dep), "the Shop: the Flags shelf's Find a flag, with the list's count, and its sheet (release 196)");
-  chk(existsSync(join(SITE, `assets/vendor/flags-${FLAG_VERSION}/fr.svg`)) && existsSync(join(SITE, `assets/vendor/flags-${FLAG_VERSION}/LICENSE`)), "the drawings and their licence are served");
+  chk(["s", "l"].every((k) => existsSync(join(SITE, `assets/vendor/flags-${FLAG_VERSION}/${FLAG_SPRITES[k]}.svg`))) && existsSync(join(SITE, `assets/vendor/flags-${FLAG_VERSION}/LICENSE`)), "the sprites and their licence are served");
   const every = ["index.html", GUIDE_ALL_FILE, "you/index.html"].map(site).join("\n");
-  chk(!/flags-7\.6\.0\/[a-z]{2}\.svg/.test(every + dep + cch), "no page names a flag drawing in its HTML: each is loaded only where one shows");
+  chk(!/flags-7\.6\.0\/(?:[a-z]{2}|flags-[sl]-[0-9a-f]+)\.svg/.test(every + dep + cch), "no page names a flag drawing in its HTML: each is loaded only where one shows");
   if (ACC) chk(/id="?cache-flag-toggle"?[\s>]/.test(cch) && /Your flag beside your codename/.test(prv), "with accounts: Your items' switch and the privacy paragraph");
   else chk(!/cache-flag-toggle/.test(cch) && !/beside your codename/.test(prv + site(GUIDE_ALL_FILE)), "without accounts: no switch, and no word of a codename's flag");
 }
@@ -229,7 +251,7 @@ if (B && built) {
     const p = await ctx.newPage();
     p.on("pageerror", (e) => errors.push(`${path}: ${String(e).slice(0, 200)}`));
     const flagLoads = [];
-    p.on("request", (r) => { if (/\/assets\/vendor\/flags-[^/]+\/[a-z]{2}\.svg$/.test(r.url())) flagLoads.push(r.url()); });
+    p.on("request", (r) => { if (/\/assets\/vendor\/flags-[^/]+\/flags-[sl]-[0-9a-f]+\.svg$/.test(r.url())) flagLoads.push(r.url()); });
     await p.goto(`${B}/privacy/`, { waitUntil: "load" });
     if (ACC) await p.evaluate((me) => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u-1", handle: me }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })), ME);
     await p.evaluate(async ({ own, worn, codenameFlag }) => {
@@ -272,7 +294,7 @@ if (B && built) {
       chk(got.rows === COUNTRIES.length - 1 && /^ABC/.test(got.letters), `every flag you can still buy, by letter (${got.rows})`, got.letters);
       chk(!got.owned && got.names && got.count === `${COUNTRIES.length - 1} flags`, "a flag you own is not listed, and is not counted on the Flags card; every Buy names the flag and its price", JSON.stringify([got.owned, got.count]));
       chk(!got.note.includes("says nothing about where you live"), "the sheet says it once, in the Shop's i box, not again here (release 296)");
-      chk(flagLoads.length > 0 && flagLoads.length < 80, `only the flags in view are loaded (${flagLoads.length})`);
+      chk(flagLoads.length > 0 && flagLoads.length <= 2 && new Set(flagLoads).size === flagLoads.length, `the flags come from their sprites, each fetched once (${flagLoads.length})`);
       chk(!got.small44.length && !got.wide, "every target 44 px or more, and no sideways scroll", JSON.stringify(got.small44));
       await p.fill("#depot-flags-search", "cote");
       await p.waitForTimeout(150);
@@ -291,7 +313,7 @@ if (B && built) {
     /* With a pole drawn (accounts), the worn flag is the pole and no second
        flag is drawn inside the picture (December 7, 2026); with none, it is
        drawn on the picture. */
-    chk(await p.evaluate((acc) => acc ? !!document.querySelector('[data-cache-preview] .disc__pole[data-flag="jp"]') && !document.querySelector('[data-cache-preview] svg image[data-flag]') : !!document.querySelector('[data-cache-preview] svg image[data-flag="jp"]'), ACC), "Your items: your picture wears the flag (on its pole with accounts, on the picture without)");
+    chk(await p.evaluate((acc) => acc ? !!document.querySelector('[data-cache-preview] .disc__pole[data-flag="jp"]') && !document.querySelector('[data-cache-preview] svg use[data-flag]') : !!document.querySelector('[data-cache-preview] svg use[data-flag="jp"]'), ACC), "Your items: your picture wears the flag (on its pole with accounts, on the picture without)");
     if (ACC) {
       chk(await p.isChecked("#cache-flag-toggle") && await p.isVisible("#cache-flag-toggle").catch(() => true), "Show my flag beside my codename is there, and on");
       const line = await p.evaluate(async (me) => {
@@ -304,9 +326,9 @@ if (B && built) {
         n.noteFlags({ rows: [{ handle: "OtherPerson12", flagCc: "ke" }] });
         const a = r.codenameNode(me, 3), b = r.codenameNode("OtherPerson12", 3);
         document.body.append(a, document.createElement("br"), b);
-        const img = a.querySelector("img.name-flag"), name = a.querySelector(".codename");
+        const img = a.querySelector(".name-flag"), name = a.querySelector(".codename");
         const ri = img && img.getBoundingClientRect(), rn = name.getBoundingClientRect();
-        return { mine: img && img.dataset.flag, other: (b.querySelector("img.name-flag") || {}).dataset?.flag, oneLine: !!ri && Math.abs((ri.top + ri.bottom) / 2 - (rn.top + rn.bottom) / 2) < 8 };
+        return { mine: img && img.dataset.flag, other: (b.querySelector(".name-flag") || {}).dataset?.flag, oneLine: !!ri && Math.abs((ri.top + ri.bottom) / 2 - (rn.top + rn.bottom) / 2) < 8 };
       }, ME);
       chk(line.mine === "jp" && line.other === "ke" && line.oneLine, "a codename shows its flag after it, on its own line", JSON.stringify(line));
       await p.click("label:has(#cache-flag-toggle)");
@@ -314,7 +336,7 @@ if (B && built) {
       const off = await p.evaluate(async (me) => {
         const r = await import("/assets/js/social/rank-tag.js");
         const { getActive } = await import("/assets/js/profiles.js");
-        return { pref: getActive().preferences.codenameFlag, img: !!r.codenameNode(me, 3).querySelector("img.name-flag") };
+        return { pref: getActive().preferences.codenameFlag, img: !!r.codenameNode(me, 3).querySelector(".name-flag") };
       }, ME);
       chk(off.pref === false && !off.img, "turned off, your codename shows no flag", JSON.stringify(off));
     }
@@ -355,7 +377,7 @@ if (B && built) {
           const shown = !!pole && getComputedStyle(pole).display !== "none";
           const b = d.getBoundingClientRect();
           if (!shown) return { px: sizes[i], shown };
-          const r = pole.getBoundingClientRect(), f = pole.querySelector("img").getBoundingClientRect();
+          const r = pole.getBoundingClientRect(), f = pole.querySelector("svg").getBoundingClientRect();
           const patch = d.querySelector(":scope > .disc__patch svg");
           const q = patch && getComputedStyle(patch.parentElement).display !== "none" ? patch.getBoundingClientRect() : null;
           const meets = q ? Math.min(r.right, q.right) - Math.max(r.left, q.left) > 0.5 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 0.5 : false;
@@ -502,7 +524,7 @@ if (B && built) {
         const t0 = Date.now();
         while (d.dataset.pic !== "outfit" && Date.now() - t0 < 5000) await new Promise((r) => setTimeout(r, 50));
         await new Promise((r) => setTimeout(r, 300));
-        return { size: Math.round(d.getBoundingClientRect().width), before, after: box(), dressed: d.dataset.pic === "outfit", flagsInside: d.querySelectorAll("svg image[data-flag]").length, poles: d.querySelectorAll(":scope > .disc__pole").length };
+        return { size: Math.round(d.getBoundingClientRect().width), before, after: box(), dressed: d.dataset.pic === "outfit", flagsInside: d.querySelectorAll("svg use[data-flag]").length, poles: d.querySelectorAll(":scope > .disc__pole").length };
       }, { me: ME, wrap, cls, px });
       chk(got.size >= 96 && got.dressed && got.flagsInside === 0 && got.poles === 1 && !!got.before && JSON.stringify(got.before) === JSON.stringify(got.after), `${name}: a dressed picture that wears a flag shows it on the pole only, and the pole does not move when the gear arrives`, JSON.stringify(got));
       await ctx.close();

@@ -16,7 +16,7 @@
    loaded only where a flag is shown; its name, for a screen reader,
    comes with engine/countries.js, loaded then too. */
 
-import { flagSrc, ownFlag } from "../og/flags.js";
+import { flagSrc, flagSvg, ownFlag } from "../og/flags.js";
 
 const seen = new Map();
 const KEYS = { handle: "flagCc", from: "fromFlagCc", with: "withFlagCc" };
@@ -42,22 +42,24 @@ export { ownFlag };
 
 export const flagOfHandle = (handle) => seen.get(String(handle || "")) || "";
 
-/* The small flag: an image, its name filled in once the list of names
-   has loaded. */
+/* A flag's <svg> (lib/og/flags.js, flagSvg) as an element. */
+const flagEl = (cc, o) => {
+  const t = document.createElement("template");
+  t.innerHTML = flagSvg(cc, o);
+  return t.content.firstElementChild;
+};
+
+/* The small flag: a drawing of the flag from its sprite, its name filled
+   in once the list of names has loaded, as an image's alt was. */
 export function flagNode(cc) {
-  const src = flagSrc(cc);
-  if (!src) return null;
-  const img = document.createElement("img");
-  img.className = "name-flag";
-  img.src = src;
-  img.width = 16;
-  img.height = 12;
-  img.alt = "";
-  img.decoding = "async";
-  img.dataset.flag = cc;
-  import("../engine/countries.js").then((m) => { const t = m.flagOfText(cc); if (t) img.alt = t.replace(/^the f/, "F"); }).catch(() => {});
+  if (!flagSrc(cc)) return null;
+  const svg = flagEl(cc, { cls: "name-flag", w: 16, h: 12 });
+  import("../engine/countries.js").then((m) => {
+    const t = m.flagOfText(cc);
+    if (t) { svg.removeAttribute("aria-hidden"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", t.replace(/^the f/, "F")); }
+  }).catch(() => {});
   pairSoon();
-  return img;
+  return svg;
 }
 
 /* The flag on a flagpole beside a picture (release 229; the owner,
@@ -77,13 +79,7 @@ export function poleNode(cc, handle) {
   s.setAttribute("aria-hidden", "true");
   s.dataset.flag = cc;
   s.dataset.handle = String(handle || "");
-  const img = document.createElement("img");
-  img.src = src;
-  img.alt = "";
-  img.width = 16;
-  img.height = 12;
-  img.decoding = "async";
-  s.append(img);
+  s.append(flagEl(cc, { w: 16, h: 12 }));
   return s;
 }
 
@@ -95,11 +91,11 @@ const nameOf = (img) => {
   return c ? c.textContent.trim() : "";
 };
 export function pairPoles(root = document) {
-  for (const img of root.querySelectorAll("img.name-flag")) {
+  for (const img of root.querySelectorAll(".name-flag")) {
     const cc = img.dataset.flag, who = nameOf(img);
     let on = false;
     for (let a = img.parentElement, i = 0; a && i < 5 && !on; a = a.parentElement, i++) {
-      on = [...a.querySelectorAll(`.disc__pole[data-flag="${cc}"]`)].some((p) => p.dataset.handle === who && (shownPole(p) || !!p.parentElement.querySelector("image[data-flag]")));
+      on = [...a.querySelectorAll(`.disc__pole[data-flag="${cc}"]`)].some((p) => p.dataset.handle === who && (shownPole(p) || !!p.parentElement.querySelector("use[data-flag]")));
     }
     if (on) img.dataset.onPole = ""; else delete img.dataset.onPole;
   }

@@ -56,8 +56,8 @@ const CAMP = {
    until the picture loads. */
 export function countryFlag(src) {
   const d = CLOTH.rect, ground = "#E9E4D4";
-  const s = p(d, ground) + inside(d, `<image href="${src}" x="13" y="4" width="30" height="25" preserveAspectRatio="none"/>` + p(FOLD, DARK, `opacity=".18"`) + p("M13.4 6H20.6L20.4 26H13.4Z", WHITE, `opacity=".16"`)) + p(d, "none", ol()) + POLE;
-  const s24 = `<g transform="rotate(5 6 22)">` + inside("M7 4C10 2.6 13.6 5.6 17 4.2C19 3.4 20.4 3.6 21.6 4L21.6 12.4C19.6 11.8 18 11.9 16.4 12.7C13 14.2 10 11 7 12.4Z", `<image href="${src}" x="6.6" y="2.4" width="15.4" height="12.4" preserveAspectRatio="none"/>`) + p("M7 4C10 2.6 13.6 5.6 17 4.2C19 3.4 20.4 3.6 21.6 4L21.6 12.4C19.6 11.8 18 11.9 16.4 12.7C13 14.2 10 11 7 12.4Z", "none", ol(1.5)) + rect(5, 2.4, 2, 20.6, 1, `fill="${WOOD}" ${ol(1.2)}`) + `</g>`;
+  const s = p(d, ground) + inside(d, `<use href="${src}" x="13" y="4" width="30" height="25"/>` + p(FOLD, DARK, `opacity=".18"`) + p("M13.4 6H20.6L20.4 26H13.4Z", WHITE, `opacity=".16"`)) + p(d, "none", ol()) + POLE;
+  const s24 = `<g transform="rotate(5 6 22)">` + inside("M7 4C10 2.6 13.6 5.6 17 4.2C19 3.4 20.4 3.6 21.6 4L21.6 12.4C19.6 11.8 18 11.9 16.4 12.7C13 14.2 10 11 7 12.4Z", `<use href="${src}" x="6.6" y="2.4" width="15.4" height="12.4"/>`) + p("M7 4C10 2.6 13.6 5.6 17 4.2C19 3.4 20.4 3.6 21.6 4L21.6 12.4C19.6 11.8 18 11.9 16.4 12.7C13 14.2 10 11 7 12.4Z", "none", ol(1.5)) + rect(5, 2.4, 2, 20.6, 1, `fill="${WOOD}" ${ol(1.2)}`) + `</g>`;
   return { s: move(tilt(5, s, 12, 44), -1, 0), s24, ...declare(ground) };
 }
 

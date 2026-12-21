@@ -12,7 +12,10 @@
 
      src/assets/img/backgrounds/<id>-<v>-wide.avif
      src/assets/img/backgrounds/<id>-<v>-tall.avif
-     src/assets/img/backgrounds/thumbs/<id>-<v>.webp  240 by 150, for the picker
+     scripts/lib/background-cells/<id>-<v>.webp        240 by 150, for the picker,
+                                                       served in sheets of sixteen
+                                                       (scripts/background-sheets.mjs,
+                                                       run at the end)
 
    The pictures sit under a layer of the page color (none at all only
    when a person picks None), so they are encoded for that: a quality
@@ -46,7 +49,9 @@ const OUT = path.join(ROOT, "src/assets/img/backgrounds");
 const fromIdx = process.argv.indexOf("--from");
 const FROM = fromIdx > 0 ? process.argv[fromIdx + 1] : null;
 const FORCE = process.argv.includes("--force");
-fs.mkdirSync(path.join(OUT, "thumbs"), { recursive: true });
+const CELLS = path.join(ROOT, "scripts/lib/background-cells");
+fs.mkdirSync(CELLS, { recursive: true });
+const cellOf = (b) => path.join(CELLS, `${b.id}-${b.v}.webp`);
 sharp.cache(false);
 
 async function source(b) {
@@ -84,7 +89,7 @@ let total = 0, made = 0;
 const tones = [];
 for (const b of BACKGROUNDS) {
   const f = backgroundFiles(b);
-  const want = [f.wideAvif, f.tallAvif, f.thumb].map(abs);
+  const want = [abs(f.wideAvif), abs(f.tallAvif), cellOf(b)];
   const missing = FORCE || want.some((p) => !fs.existsSync(p));
   let wideBuf = null;
   if (missing) {
@@ -103,8 +108,8 @@ for (const b of BACKGROUNDS) {
       if (FORCE || !fs.existsSync(avif)) { await sharp(cut).avif({ quality: 32, effort: 6, chromaSubsampling: "4:2:0" }).toFile(avif); made++; }
       if (shape === "wide") wideBuf = cut;
     }
-    if (FORCE || !fs.existsSync(abs(f.thumb))) {
-      await sharp(wideBuf).resize(THUMB[0], THUMB[1], { kernel: "lanczos3" }).webp({ quality: 48, effort: 6 }).toFile(abs(f.thumb));
+    if (FORCE || !fs.existsSync(cellOf(b))) {
+      await sharp(wideBuf).resize(THUMB[0], THUMB[1], { kernel: "lanczos3" }).webp({ quality: 48, effort: 6 }).toFile(cellOf(b));
       made++;
     }
   }
@@ -115,8 +120,11 @@ for (const b of BACKGROUNDS) {
   tones.push({ id: b.id, tone, mean });
   const sizes = want.map((p) => (fs.existsSync(p) ? fs.statSync(p).size : 0));
   total += sizes.reduce((a, n) => a + n, 0);
-  console.log(`${b.id.padEnd(22)} ${tone.padEnd(5)} ${mean.toFixed(2)}  wide ${(sizes[0] / 1024).toFixed(0)} KB, tall ${(sizes[1] / 1024).toFixed(0)} KB, jpeg ${(sizes[2] / 1024).toFixed(0)} KB, thumb ${(sizes[3] / 1024).toFixed(1)} KB${tone !== b.tone ? `  (backgrounds.js says ${b.tone})` : ""}`);
+  console.log(`${b.id.padEnd(22)} ${tone.padEnd(5)} ${mean.toFixed(2)}  wide ${(sizes[0] / 1024).toFixed(0)} KB, tall ${(sizes[1] / 1024).toFixed(0)} KB, thumb ${(sizes[2] / 1024).toFixed(1)} KB${tone !== b.tone ? `  (backgrounds.js says ${b.tone})` : ""}`);
 }
 console.log(`${made} files written; ${BACKGROUNDS.length} pictures, ${(total / 1024 / 1024).toFixed(2)} MB in ${path.relative(ROOT, OUT)}`);
 const wrong = tones.filter((t) => t.tone !== BACKGROUNDS.find((b) => b.id === t.id).tone);
 if (wrong.length) console.log(`set tone in backgrounds.js: ${wrong.map((t) => `${t.id}=${t.tone}`).join(" ")}`);
+/* The picker's sheets, from the cells. */
+const { writeSheets } = await import("./background-sheets.mjs");
+console.log(`${writeSheets().length} thumbnail sheets written`);
