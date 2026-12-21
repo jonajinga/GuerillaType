@@ -231,9 +231,12 @@ console.log("\nA. Opposite-hand Shift");
     const m = await import("/assets/js/engine/metrics.js");
     const e = window.__tt;
     const a = m.analyseRun(e.keylog, e.target, { prefs: {} });
-    return { wrong: a.wrongKeys, correct: a.correctKeys, engine: e.correctChars, chars: a.chars };
+    /* Two counts, each held to its own: the right keys, which accuracy
+       reads, and the characters of whole right words, which speed reads
+       (release 561). A word with a wrong Shift in it counts in the first. */
+    return { wrong: a.wrongKeys, correct: a.correctKeys, engine: e.correctKeys, whole: a.netChars, engineWhole: e.correctChars, chars: a.chars };
   });
-  chk(replay.wrong === 2 && replay.correct === replay.engine, "A. the keystroke log read back with no setting finds the same two wrong keys", JSON.stringify(replay));
+  chk(replay.wrong === 2 && replay.correct === 12 && replay.correct === replay.engine && replay.whole === replay.engineWhole, "A. the keystroke log read back with no setting finds the same two wrong keys", JSON.stringify(replay));
 
   /* The layout's finger map: with Dvorak emulated, O is on the left
      hand (the S key), so it takes the right Shift. */
