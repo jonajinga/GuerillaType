@@ -86,7 +86,6 @@ const ICONS = {
   "/challenges/": "flag",
   "/ranked/": "zap",
   "/rating/": "gauge",
-  "/leaderboards/flags/": "flag",
   "/most-improved/": "sprout",
   "/leaderboards/games/": "gamepad-2",
   "/leaderboards/endless/": "infinity",
@@ -150,7 +149,6 @@ const TIPS = {
   "/ranked/": "Runs that count for the leaderboards.",
   "/leaderboards/": "Every board, by test and by period.",
   "/rating/": "Your rating and its seasons.",
-  "/leaderboards/flags/": "The flags people fly, with their average rating.",
   "/most-improved/": "Who gained the most speed this week.",
   "/leagues/": "A weekly board of people near your speed.",
   "/leaderboards/games/": "The best scores in every game.",
@@ -267,7 +265,10 @@ if (ACCOUNTS) {
       group("leaderboards", "Leaderboards", [
         nav("compete", "/leaderboards/"),
         nav("compete", "/rating/"),
-        nav("compete", "/leaderboards/flags/"),
+        /* The Flags board (plans/race-and-replay-polish.md, S3), under
+           Leaderboards as the Service board is: Compete's menu rows stay
+           the owner's (check-menu-coverage, G and J). */
+        row("Flags", "/leaderboards/flags/", "flag", "The flags people fly, with their average rating.", { keywords: "flags flag board flown worn rating average people" }),
         nav("compete", "/leagues/"),
         nav("compete", "/most-improved/"),
         nav("compete", "/leaderboards/games/"),
