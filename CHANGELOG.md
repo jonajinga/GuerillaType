@@ -18,6 +18,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 600: Live races: your averages, idle racers, and Follow (2026-12-22)
+
+- plans/race-and-replay-polish.md, S5, with accounts. **Between races**: `GET /live/mine?since=` (live/mine.ts) averages the person's last 10, 25 and 50 counted races from live_race_runs joined to live_races, and counts today's, today being the browser's local day when it sends a local midnight within 36 hours, else the UTC day; live/between-races.js draws the line on the Race now lobby and the finish, speeds to two places in the person's unit, only the parts that exist.
+- **Idle to watching** (owner, December 20, 2026): `IDLE_MS`, 20 seconds (live/limits.ts). The room's alarm checks it; a racer still typing with no key for 20 seconds from the start or their last key becomes a watcher, is sent `idle` ("You were moved to watching after 20 seconds without a key."), and their run ends as did not finish. A room that woke from sleep counts from its waking. Held seats and Race again are unchanged.
+- **Follow** (live/watch-view.js): a radio group of up to three racers, a labeled pop-up button for more; the text window follows that racer's cursor and the line beside it is theirs. Starts on the leader.
+- Item 7, the open race's text, is built as nothing more: live races are words races drawn at the countdown, and the list already shows kind and length (recorded in the plan). No migration. live.test.ts, five new tests; check-live F3.
+
 ## Release 599: Read ahead, and go back to a text (2026-12-22)
 
 - plans/race-and-replay-polish.md, S4. **Read ahead**: before the first key, a windowed typing text (four lines on a phone, three on a desktop word or time test) scrolls with the wheel, a swipe, Up, Down, Page Up and Page Down, taken only while the text has room to scroll; the first key returns it to the top at once (renderer.js, typing-engine.js, practice-boot.js). Nothing handled the arrows there before.
