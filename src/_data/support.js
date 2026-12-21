@@ -4,7 +4,9 @@
    The one switch. Nothing about giving is built, linked, listed or shown
    anywhere on the site until both are true:
 
-     1. `ADDRESS` holds the site's Ko-fi page (the owner will send it), and
+     1. the build names the site's Ko-fi page in the setting
+        GT_SUPPORT_ADDRESS (on the Pages project, never in this file, so
+        a copy of the repository carries no one's gift link), and
      2. the build's date has reached `FIRST_CAMPAIGN`, Giving Tuesday 2027.
 
    With either missing, `on` is false and the build has no /support/ page,
@@ -22,20 +24,21 @@
    is built, so the first campaign needs a build on or after November 30,
    2027 (any push that day).
 
-   GT_SUPPORT_ADDRESS and GT_SUPPORT_TODAY override the two for a gate's
-   build only (scripts/check-support.mjs). Nothing else sets them. */
+   GT_SUPPORT_TODAY overrides the date for a gate's build only, and a
+   gate sets GT_SUPPORT_ADDRESS to a made-up page (scripts/check-support.mjs).
+   Until December 21, 2026 the address was to be written here; it moved
+   to the build's settings with the other things that make a build the
+   live site (plans/open-source.md, OS6). */
 /* Eleventy hands templates the default export only when it is the
    module's one export, so this file exports nothing else. */
 import * as words from "../assets/support/words.js";
 import { FIRST_CAMPAIGN } from "../assets/support/campaign.js";
 
-const ADDRESS = "";
-
 /* Only a Ko-fi page's own address is a gift link: anything else keeps the
    switch off rather than send people somewhere unexpected. */
 const ADDRESS_RE = /^https:\/\/ko-fi\.com\/[A-Za-z0-9_]{2,64}\/?$/;
 
-const address = process.env.GT_SUPPORT_ADDRESS ?? ADDRESS;
+const address = (process.env.GT_SUPPORT_ADDRESS || "").trim();
 const today = process.env.GT_SUPPORT_TODAY || new Date().toISOString().slice(0, 10);
 if (process.env.GT_SUPPORT_TODAY && !/^\d{4}-\d{2}-\d{2}$/.test(today)) throw new Error(`support: GT_SUPPORT_TODAY is "${today}"; write it as YYYY-MM-DD`);
 if (address && !ADDRESS_RE.test(address)) throw new Error(`support: "${address}" is not a Ko-fi page's address (https://ko-fi.com/<name>)`);
