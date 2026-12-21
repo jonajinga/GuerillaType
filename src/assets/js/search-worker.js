@@ -22,12 +22,17 @@
    means the files could not be read. search.js does all of this itself
    where a module worker cannot run. */
 import { readFiles, readTitles, textEntries, titleEntries, makeIndex, answer } from "./search-core.js";
+import { setDataBase } from "./engine/data-url.js";
 
 let index = null, full = false;
 const started = { titles: false, texts: false };
 self.onmessage = async (e) => {
   const m = e.data || {};
   if (m.load) {
+    /* The reading data's base, which a worker cannot read from the page
+       (engine/data-url.js): the texts' files include the encyclopedia's
+       titles. */
+    if (m.base) setDataBase(m.base);
     const step = m.load === "texts" ? "texts" : "titles";
     if (started[step]) return;
     started[step] = true;

@@ -8,6 +8,9 @@
 {# Only in builds with accounts switched on (src/_data/site.js). Its
    presence is what makes main.js load the account code at all. #}
 {% if site.accounts.enabled %}<meta name="gt-api" content="{{ site.accounts.api }}">{% endif %}
+{#- The reading data's base and version (src/_data/site.js, data;
+    engine/data-url.js reads them). -#}
+<meta name="gt-data" content="{{ site.data.origin }}" data-v="{{ site.data.v }}">
 {#- Ask the guide is in this build (site.help.on; put away on December 15, 2026): gates read it here. -#}
 {% if site.help.on %}<meta name="gt-help" content="on">{% endif %}
 {% if site.coach.askOn %}<meta name="gt-coach-ask" content="on">{% endif %}
@@ -116,7 +119,7 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
    colors, token names, numbers, and paths on this site. #}
 <script>{% minscript %}
 (function(){try{
-  var m = JSON.parse(localStorage.getItem("tt:paint") || "null"), r = document.documentElement, d = document, H = /^#[0-9a-f]{3,8}$/i, N = /^[0-9.]{1,8}$/, P = /^\/(?!\/)[A-Za-z0-9._~\/-]+(\?[A-Za-z0-9=&._-]*)?$/, k, v, e, i, x;
+  var m = JSON.parse(localStorage.getItem("tt:paint") || "null"), r = document.documentElement, d = document, H = /^#[0-9a-f]{3,8}$/i, N = /^[0-9.]{1,8}$/, P = /^{% if site.data.origin %}(?:{{ site.data.origin | replace(".", "\\.") | replace("/", "\\/") }})?{% endif %}\/(?!\/)[A-Za-z0-9._~\/-]+(\?[A-Za-z0-9=&._-]*)?$/, k, v, e, i, x;
   if (!m || m.v !== 1 || m.theme !== r.getAttribute("data-theme")) return;
   if (m.c) for (k in m.c) { v = m.c[k]; if (/^--[a-z0-9-]+$/.test(k) && typeof v == "string" && H.test(v)) r.style.setProperty(k, v); }
   if (typeof m.bg == "string" && H.test(m.bg)) {
@@ -126,6 +129,11 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
   if (m.cs === "dark" || m.cs === "light") { e = d.querySelector('meta[name="color-scheme"]'); if (e) e.setAttribute("content", m.cs); }
   var p = m.p, s = [], pre = null, ph;
   if (!p) return;
+  {%- if site.data.origin %}
+  /* A cover chosen before the covers moved to the data host
+     (lib/data-origin.js) names it by its old path. */
+  if (typeof p.src == "string" && /^\/assets\/img\/covers\//.test(p.src)) p.src = "{{ site.data.origin }}" + p.src;
+  {%- endif %}
   ph = typeof p.ph == "string" && p.ph.length <= 4200 && /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+\/]+=*$/.test(p.ph) ? p.ph : "";
   if (!/^[a-z0-9:_-]{1,80}$/i.test(p.id) || !/^[a-z0-9:._-]{1,80}$/i.test(p.key) || !(P.test(p.src) || ph) || typeof p.css != "string" || !/^html\[data-backdrop\]\{[^{}<>@\\]*\}$/.test(p.css) || /url\s*\(/i.test(p.css)) return;
   for (i = 0; p.s && i < p.s.length && i < 4; i++) { x = p.s[i]; if (x && /^image\/(avif|webp|jpeg)$/.test(x[0]) && /^[a-z0-9:() -]{0,40}$/i.test(x[1]) && P.test(x[2])) s.push(x); }

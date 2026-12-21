@@ -16,6 +16,7 @@ import { resolveSrc } from "../og/resolve.js";
 import { unpackLog, prefsFromMask, MARK_END } from "./codec.js";
 import { poemToLines, parableParts, asTypedString, quoteToTarget } from "../engine/piece-target.js";
 import { MODES } from "../og/labels.js";
+import { dataUrl } from "../engine/data-url.js";
 
 /* The kinds whose resolved `text` really is the string the engine was
    typing against. A lesson, a challenge and a drill resolve to a
@@ -72,7 +73,7 @@ export function fetchJson(name) {
      the site's relay, cleaned here, as the reader gets it. */
   const w = /^wikipedia:([a-z]{2,3}):(\d+):(\d+)$/.exec(String(name));
   if (w) return import("../wikipedia/client.js").then((c) => c.loadRevision(w[1], Number(w[3]), null)).catch(() => null);
-  return fetch(`/data/${name}.json`, { cache: "default" }).then((r) => (r.ok ? r.json() : null));
+  return fetch(dataUrl(`/data/${name}.json`), { cache: "default" }).then((r) => (r.ok ? r.json() : null));
 }
 
 /* The fragment of an address, as parameters. Empty when there is none. */

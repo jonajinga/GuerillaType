@@ -43,6 +43,7 @@ import { buildAuthorIndex } from "./lib/authors.js";
 import { pageMeta } from "./lib/page-meta.js";
 import { pdFill } from "./src/assets/js/engine/public-domain.js";
 import { writeDictionaryAz } from "./lib/dictionary-az.js";
+import { offSite, outDir, outRoot, R2_DIR, DATA_DIRS, COVER_DIR, dataOrigin, manifestOf, versionOf, setDataVersion, dataVersion } from "./lib/data-origin.js";
 import { authorLinksHtml, workLinkHtml, sourceHref as linkHref } from "./src/assets/js/util/work-links.js";
 import { register as registerGuideMedia } from "./scripts/lib/guide/shortcodes.mjs";
 import { articleBody as guideArticleBody } from "./scripts/lib/guide/article.mjs";
@@ -558,7 +559,17 @@ export function keepUntranslated(html) {
 
 export default function (eleventyConfig) {
   // Passthrough
-  eleventyConfig.addPassthroughCopy("src/assets/img");
+  /* The covers (src/assets/img/covers) go to the data host in the
+     production build (lib/data-origin.js): there they are copied to
+     .cache/r2-data in the hook below, never into _site, so every other
+     folder of pictures is copied on its own. */
+  if (offSite()) {
+    for (const e of fs.readdirSync("src/assets/img")) {
+      if (e !== "covers") eleventyConfig.addPassthroughCopy({ [`src/assets/img/${e}`]: `assets/img/${e}` });
+    }
+  } else {
+    eleventyConfig.addPassthroughCopy("src/assets/img");
+  }
   eleventyConfig.addPassthroughCopy("src/assets/fonts");
   // The vendored-font provenance note is a .md file living inside a
   // passthrough directory. Passthrough copies it verbatim (which is
@@ -629,6 +640,9 @@ export default function (eleventyConfig) {
     get exchanges() { return this.held.exchanges; }
   }
   const DIALOGUE_WORKS = new DialogueWorks();
+  /* The data files written by the hook below, for the manifest the
+     production build writes at the end (lib/data-origin.js). */
+  let DATA_FILES = [];
   eleventyConfig.addGlobalData("dialogueWorks", () => DIALOGUE_WORKS);
   eleventyConfig.on("eleventy.before", () => {
     /* Dialogue mode's exchanges (release 82; every one since release
@@ -637,6 +651,19 @@ export default function (eleventyConfig) {
        once, and their locations written to /data/dialogue/ at the end.
        About a minute of the build. */
     const dialogue = dialogueCollector({ meta: bookMetaData });
+    /* The reading data (lib/data-origin.js): in the production build the
+       books' files, the encyclopedia, the dictionary and the covers are
+       written to .cache/r2-data, which scripts/r2-sync.mjs uploads, and
+       none of them to _site; in every other build, to _site as before.
+       The folder is emptied first, so it holds this build's files alone,
+       and any copy an earlier build left in _site is removed. */
+    const OFF = offSite();
+    if (OFF) {
+      fs.rmSync(path.resolve(R2_DIR), { recursive: true, force: true });
+      for (const d of [...DATA_DIRS, COVER_DIR]) fs.rmSync(path.resolve("_site", d), { recursive: true, force: true });
+      fs.mkdirSync(outDir(COVER_DIR), { recursive: true });
+      fs.cpSync(path.resolve("src", COVER_DIR), outDir(COVER_DIR), { recursive: true });
+    }
     try {
       const src = path.resolve("src/data");
       const dest = path.resolve("_site/data");
@@ -667,16 +694,21 @@ export default function (eleventyConfig) {
            The stories are written below, the same way. */
         /* src/data/held waits for its own release (src/_data/held.js)
            and is never published. */
-        filter: (from) => from !== storiesSrc && from !== speechesSrc && from !== playsSrc && from !== heldSrc && !(from.startsWith(bookFile) && from.endsWith(".json")),
+        filter: (from) => from !== storiesSrc && from !== speechesSrc && from !== playsSrc && from !== heldSrc && !(from.startsWith(bookFile) && from.endsWith(".json")) && !(OFF && (from === path.join(src, "eb1911") || from === path.join(src, "dictionary"))),
       });
+      /* The encyclopedia and the dictionary, copied as they are, to the
+         data host's folder instead. */
+      if (OFF) {
+        for (const d of ["eb1911", "dictionary"]) fs.cpSync(path.join(src, d), outDir(`data/${d}`), { recursive: true, force: true });
+      }
       const index = JSON.parse(fs.readFileSync(path.join(src, "library.json"), "utf8"));
       fs.writeFileSync(path.join(dest, "library.json"), JSON.stringify(index.filter((b) => !DRAFT_SLUGS.has(b.slug))));
       /* Whole book files an earlier build copied. */
-      for (const f of fs.existsSync(path.join(dest, "books")) ? fs.readdirSync(path.join(dest, "books")) : []) {
-        if (f.endsWith(".json")) fs.rmSync(path.join(dest, "books", f), { force: true });
+      for (const f of fs.existsSync(outDir("data/books")) ? fs.readdirSync(outDir("data/books")) : []) {
+        if (f.endsWith(".json")) fs.rmSync(path.join(outDir("data/books"), f), { force: true });
       }
       for (const slug of DRAFT_SLUGS) {
-        fs.rmSync(path.join(dest, "books", slug), { recursive: true, force: true });
+        fs.rmSync(path.join(outDir("data/books"), slug), { recursive: true, force: true });
         fs.rmSync(path.resolve("_site/library", slug), { recursive: true, force: true });
       }
       /* A word list held back (lib/wordlist-registry.js, `hidden`) keeps
@@ -691,7 +723,7 @@ export default function (eleventyConfig) {
        senses Dictionary mode uses, in alphabetical files of about 32 KB for
        /library/dictionary/, beside the hash files the test reads. */
     try {
-      writeDictionaryAz(path.resolve("_site/data/dictionary/az"));
+      writeDictionaryAz(outDir("data/dictionary/az"));
     } catch (e) {
       console.warn("[dictionary] the A to Z files failed:", e.message);
     }
@@ -703,7 +735,7 @@ export default function (eleventyConfig) {
        already has. */
     try {
       const storiesDir = path.resolve("src/data/stories");
-      const booksOut = path.resolve("_site/data/books");
+      const booksOut = outDir("data/books");
       if (fs.existsSync(storiesDir)) {
         fs.mkdirSync(booksOut, { recursive: true });
         for (const f of fs.readdirSync(storiesDir)) {
@@ -734,7 +766,7 @@ export default function (eleventyConfig) {
        Speeches share one link-preview card, so none is drawn per speech. */
     try {
       const speechesDir = path.resolve("src/data/speeches");
-      const booksOut = path.resolve("_site/data/books");
+      const booksOut = outDir("data/books");
       if (fs.existsSync(speechesDir)) {
         fs.mkdirSync(booksOut, { recursive: true });
         for (const f of fs.readdirSync(speechesDir)) {
@@ -762,7 +794,7 @@ export default function (eleventyConfig) {
        the list removed. */
     try {
       const playsDir = path.resolve("src/data/plays");
-      const booksOut = path.resolve("_site/data/books");
+      const booksOut = outDir("data/books");
       if (fs.existsSync(playsDir)) {
         fs.mkdirSync(booksOut, { recursive: true });
         writeBookParts(playsDir, booksOut, new Set(), libraryGenericTitles());
@@ -785,7 +817,7 @@ export default function (eleventyConfig) {
        practice page fetches one chapter's part, not the whole book
        (scripts/lib/book-parts.mjs). None for a draft. */
     try {
-      writeBookParts(path.resolve("src/data/books"), path.resolve("_site/data/books"), DRAFT_SLUGS, libraryGenericTitles(), dialogue.book);
+      writeBookParts(path.resolve("src/data/books"), outDir("data/books"), DRAFT_SLUGS, libraryGenericTitles(), dialogue.book);
     } catch (e) {
       console.warn("[book-parts] failed:", e.message);
     }
@@ -796,6 +828,14 @@ export default function (eleventyConfig) {
       console.log(`[dialogue] ${counts.exchanges} exchanges (${counts.passages} passages: ${counts.short} short, ${counts.medium} medium, ${counts.long} long; ${counts.inParts} exchanges in parts) from ${counts.stories} stories and ${counts.books} books`);
     } catch (e) {
       console.warn("[dialogue] failed:", e.message);
+    }
+    /* The data files' version, a hash of what was just written, which
+       every address of them carries as ?v= (src/_data/site.js, data). */
+    {
+      const t0 = Date.now();
+      DATA_FILES = manifestOf(outRoot(), DATA_DIRS);
+      setDataVersion(versionOf(DATA_FILES));
+      console.log(`[data] ${DATA_FILES.length} data files, version ${dataVersion()}, from ${dataOrigin() || "this site"}${OFF ? ` (written to ${R2_DIR})` : ""} in ${Date.now() - t0} ms`);
     }
   });
   eleventyConfig.addPassthroughCopy({ "src/_redirects": "_redirects" });
@@ -1150,6 +1190,17 @@ export default function (eleventyConfig) {
       const { writeFile } = await import("node:fs/promises");
       await writeFile("_site/.build-version", BUILD_VERSION);
     } catch {}
+    /* The production build's manifest of the data host's folder
+       (lib/data-origin.js): every file with its size and hash, and the
+       version the pages ask for. scripts/r2-sync.mjs uploads the folder
+       by it, and check-r2-data holds the build to it. The covers' thumbnail
+       sheets are written while the pages' data is read, so the covers are
+       listed here, at the end. */
+    if (offSite()) {
+      const files = [...DATA_FILES, ...manifestOf(outRoot(), [COVER_DIR])].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+      fs.writeFileSync(path.join(outRoot(), "manifest.json"), JSON.stringify({ version: dataVersion(), origin: dataOrigin(), files }));
+      console.log(`[data] manifest of ${files.length} files written to ${R2_DIR}/manifest.json`);
+    }
     /* Ask the guide's index (scripts/guide-index.mjs; plans/live-help.md,
        L1), written into _site/data/guide/index.json here, for the reason
        the cards are: Cloudflare Pages runs Eleventy

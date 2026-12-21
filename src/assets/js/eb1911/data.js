@@ -29,6 +29,7 @@
 
 import { EB_ID } from "../engine/book-structure.js";
 import { durationText, typeMinutes } from "../util/time-text.js";
+import { dataUrl } from "../engine/data-url.js";
 
 export const isEbId = (id) => typeof id === "string" && id.length <= 120 && EB_ID.test(id);
 export const EB_CREDIT = "Encyclopedia Britannica, 1911";
@@ -47,7 +48,7 @@ function once(url) {
   }
   return files.get(url);
 }
-export const loadIndex = () => once("/data/eb1911/index.json");
+export const loadIndex = () => once(dataUrl("/data/eb1911/index.json"));
 
 /* The text file that would hold an id: the last whose first id is not
    after it. */
@@ -66,7 +67,7 @@ export function shardOf(firsts, id) {
 export async function loadArticle(id) {
   if (!isEbId(id)) return null;
   const idx = await loadIndex();
-  const file = await once(`/data/eb1911/a/${shardOf(idx.s, id)}.json`);
+  const file = await once(dataUrl(`/data/eb1911/a/${shardOf(idx.s, id)}.json`));
   const a = file && Object.prototype.hasOwnProperty.call(file, id) ? file[id] : null;
   if (!a || !Array.isArray(a.c)) return null;
   return {
@@ -106,7 +107,7 @@ export async function randomArticleId(rand = Math.random) {
   let r = rand() * total;
   let pick = pages[pages.length - 1];
   for (const p of pages) { if (r < p[2]) { pick = p; break; } r -= p[2]; }
-  const rows = await once(`/data/eb1911/az/${pick[0]}-${pick[1]}.json`);
+  const rows = await once(dataUrl(`/data/eb1911/az/${pick[0]}-${pick[1]}.json`));
   if (!Array.isArray(rows) || !rows.length) return null;
   return rows[Math.min(rows.length - 1, Math.floor(rand() * rows.length))][0];
 }

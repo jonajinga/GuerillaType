@@ -45,6 +45,7 @@
    own, with their own sources and licenses; the functions below that
    find a picture, its files and a random one take them too. */
 import { SPACE_BACKGROUNDS, isSpaceBackground, spaceById, spaceFiles } from "./space-backgrounds.js";
+import { dataUrl } from "./data-url.js";
 export { SPACE_BACKGROUNDS, SPACE_GROUP, isSpaceBackground } from "./space-backgrounds.js";
 
 /* The kinds, in the order the picker shows them. */
@@ -797,7 +798,8 @@ export const COVER_PREFIX = "cover:";
 export const isCoverBackground = (id) => typeof id === "string" && id.startsWith(COVER_PREFIX) && /^[a-z0-9_-]+$/i.test(id.slice(COVER_PREFIX.length));
 export const coverKeyOf = (id) => (isCoverBackground(id) ? id.slice(COVER_PREFIX.length) : "");
 export const coverBackgroundId = (key) => COVER_PREFIX + key;
-export const coverFile = (key, v) => `/assets/img/covers/${key}-${v}.avif`;
+/* From the data host in production (engine/data-url.js). */
+export const coverFile = (key, v) => dataUrl(`/assets/img/covers/${key}-${v}.avif`);
 /* The picker's groups for them, after the museum's kinds. */
 export const COVER_GROUPS = [
   { id: "book-covers", name: "Book covers" },

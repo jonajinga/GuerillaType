@@ -20,6 +20,7 @@ import { readSession } from "../auth/session.js";
 import { getActive } from "../profiles.js";
 import { chapterOf } from "./together.js";
 import { typedToEnd } from "./reading.js";
+import { dataUrl } from "../engine/data-url.js";
 
 export const READING_KEY = "gt:reading";
 const FRESH_MS = 15 * 60 * 1000;
@@ -62,7 +63,7 @@ export function rememberReadings(entries) {
 const outlines = new Map();
 function outlineOf(book) {
   if (!outlines.has(book)) {
-    outlines.set(book, fetch(`/data/books/${encodeURIComponent(book)}/index.json`)
+    outlines.set(book, fetch(dataUrl(`/data/books/${encodeURIComponent(book)}/index.json`))
       .then((r) => (r.ok ? r.json() : null)).then((j) => (j && Array.isArray(j.chapters) ? j.chapters : null)).catch(() => null));
   }
   return outlines.get(book);

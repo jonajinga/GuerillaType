@@ -9,6 +9,7 @@
    Search reads it back with titleEntries. */
 import fs from "node:fs";
 import path from "node:path";
+import { isMoved, offSite, outRoot } from "../../lib/data-origin.js";
 import { TEXT_URLS, sourcesFrom, textEntries } from "../../src/assets/js/search-core.js";
 
 /* What stays out: the kinds found only by their words. */
@@ -16,7 +17,10 @@ const LEFT_OUT = new Set(["Quote", "Self-talk", "Fact", "Encyclopedia article"])
 
 export function searchTitles(siteDir) {
   const read = (u) => {
-    try { return JSON.parse(fs.readFileSync(path.join(siteDir, u), "utf8")); } catch { return []; }
+    /* A moved file (lib/data-origin.js) is in the data host's folder in
+       the production build. */
+    const dir = isMoved(u) && offSite() ? outRoot() : siteDir;
+    try { return JSON.parse(fs.readFileSync(path.join(dir, u), "utf8")); } catch { return []; }
   };
   const sources = sourcesFrom(TEXT_URLS.map(read));
   /* A poem's and a fable's words stay out of the file. */

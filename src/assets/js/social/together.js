@@ -23,6 +23,7 @@ import { readSession } from "../auth/session.js";
 import { getActive } from "../profiles.js";
 import { bookStructureSig } from "../engine/book-structure.js";
 import { wholeTimes } from "./shared-achievements.js";
+import { dataUrl } from "../engine/data-url.js";
 
 const KEY = "gt:together";
 /* How long the mark stands after a run before it is asked for again: a
@@ -79,7 +80,7 @@ async function wholeOf(book, profile = getActive()) {
   const none = { whole: null, done: null };
   if (!bp || !bp.typed || !Object.keys(bp.typed).length) return none;
   if (!outlines.has(book)) {
-    outlines.set(book, fetch(`/data/books/${encodeURIComponent(book)}/index.json`, { cache: "default" })
+    outlines.set(book, fetch(dataUrl(`/data/books/${encodeURIComponent(book)}/index.json`), { cache: "default" })
       .then((r) => (r.ok ? r.json() : null)).catch(() => null));
   }
   const index = await outlines.get(book);

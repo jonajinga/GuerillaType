@@ -1178,6 +1178,9 @@
         /* Data, unless the page's script has drawn its test in the
            meantime (practice-boot.js sets __ttBooted as it starts the
            engine): then this script leaves the surface alone. */
+        /* The reading data's address, as engine/data-url.js and
+           early-data.njk write it (src/_data/site.js, data). */
+        var DU = function (p) { return {{ site.data.origin | dump | safe }} + p + {{ ("?v=" + site.data.v if site.data.v else "") | dump | safe }}; };
         var get = function (u, peek) {
           var pend = window.__ttPend && window.__ttPend[u];
           var got = pend || fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); });
@@ -1411,7 +1414,7 @@
           var xp = window.__ttDictPick;
           if (!xp || !(xp.shard >= 0)) return;
           var xsel = set.dictionary;
-          window.__ttWait = get("/data/dictionary/" + xp.shard + ".json").then(function (all) {
+          window.__ttWait = get(DU("/data/dictionary/" + xp.shard + ".json")).then(function (all) {
             var it = null;
             var xline = function (x) { return x.w + (x.p ? " (" + x.p + ")" : "") + (x.n ? " " + x.n : "") + ": " + x.d; };
             var xband = function (x) { var n = xline(x).length; return n < 60 ? "short" : n < 110 ? "medium" : "long"; };
@@ -1519,7 +1522,7 @@
             for (var oi = 0; oi < seen.length && out.length < 30; oi++) if (seen[oi] && seen[oi].s !== slug) out.push(seen[oi]);
             localStorage.setItem(BF, JSON.stringify(out));
           };
-          window.__ttWait = get(base + "index.json", keep).then(function (b) {
+          window.__ttWait = get(DU(base + "index.json"), keep).then(function (b) {
             var ci = ch != null && b.chapters[ch] ? ch : 0, info = b.chapters[ci];
             if (!info) return;
             title("tt-book-header", info.display || info.title);
@@ -1527,7 +1530,7 @@
             /* "Back to Poetry, by John Keats" for a bare title (lib/book-title.js). */
             if (bl && b.title) { bl.textContent = "Back to " + (b.alone || b.title); if (bl.textContent.length > 36) bl.setAttribute("data-long", ""); else bl.removeAttribute("data-long"); }
             /* A book in one part carries it in its outline (book-parts.mjs). */
-            return (info.part === 0 && b.text && b.text.chapters ? Promise.resolve(b.text) : get(base + info.part + ".json")).then(function (p) {
+            return (info.part === 0 && b.text && b.text.chapters ? Promise.resolve(b.text) : get(DU(base + info.part + ".json"))).then(function (p) {
               var raw = p.chapters[ci - p.first] || [], paras = [];
               for (var i = 0; i < raw.length; i++) paras.push(typeof raw[i] === "string" ? { id: "p" + i, text: raw[i] } : raw[i]);
               var target, counter;

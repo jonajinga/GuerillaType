@@ -555,6 +555,7 @@ import { testLinkOffer, shareThisTest, mountTestLink, testLinkRunEnded, syncTest
    More until release 80): the test as an
    item a friend's inbox can hold (social/suggest-item.js). */
 import { cleanItem as cleanSuggestItem } from "../social/suggest-item.js";
+import { dataUrl } from "../engine/data-url.js";
 
 /* Each results card by its run, for the site's book's line (release 64,
    paintSiteBook). */
@@ -623,7 +624,7 @@ async function fetchJson(url) {
 async function loadLibraryBook(slug, ch) {
   const base = `/data/books/${encodeURIComponent(slug)}/`;
   try {
-    const index = await fetchJson(base + "index.json");
+    const index = await fetchJson(dataUrl(base + "index.json"));
     const book = {
       slug, title: index.title, alone: index.alone || null, author: index.author || null, year: index.year || null, home: index.home || null, kind: index.kind || null, _base: base,
       chapters: index.chapters.map((c) => ({ title: c.title, n: c.n, part: c.part, pages: c.pages })),
@@ -643,7 +644,7 @@ async function loadBookPart(book, ch) {
   if (Array.isArray(c.paragraphs)) return true;
   if (!book._base || c.part == null) return false;
   try {
-    const part = c.part === 0 && book._text ? book._text : await fetchJson(`${book._base}${c.part}.json`);
+    const part = c.part === 0 && book._text ? book._text : await fetchJson(dataUrl(`${book._base}${c.part}.json`));
     part.chapters.forEach((paras, i) => {
       const into = book.chapters[part.first + i];
       if (into && !Array.isArray(into.paragraphs)) {
@@ -5379,7 +5380,7 @@ function getAutoAdvanceAction(result) {
 const azFiles = new Map();
 function azFile(name) {
   if (!azFiles.has(name)) {
-    const p = fetch(`/data/dictionary/az/${name}.json`, { cache: "default" }).then((r) => {
+    const p = fetch(dataUrl(`/data/dictionary/az/${name}.json`), { cache: "default" }).then((r) => {
       /* A letter with no entries has no file. */
       if (r.status === 404 || (r.ok && !/json/.test(r.headers.get("content-type") || ""))) return null;
       if (!r.ok) throw new Error(`az/${name}.json: HTTP ${r.status}`);

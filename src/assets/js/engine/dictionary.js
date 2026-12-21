@@ -33,6 +33,7 @@
    copies of the shard function, the line, the lengths and the draw:
    change them together. Used by the import too, so it imports nothing
    of the browser's. */
+import { dataUrl } from "./data-url.js";
 
 export const DICTIONARY_SHARDS = 256;
 export const DICTIONARY_LENGTHS = ["short", "medium", "long"];
@@ -152,7 +153,7 @@ export function recordReview(item, accuracy, finished, now = Date.now(), store) 
 const shards = new Map();
 function loadShard(n) {
   if (!shards.has(n)) {
-    const p = fetch(`/data/dictionary/${n}.json`, { cache: "default" }).then((r) => {
+    const p = fetch(dataUrl(`/data/dictionary/${n}.json`), { cache: "default" }).then((r) => {
       if (!r.ok) throw new Error(`dictionary ${n}: HTTP ${r.status}`);
       return r.json();
     });

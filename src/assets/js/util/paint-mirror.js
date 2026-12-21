@@ -28,11 +28,17 @@
    kept as its small soft copy only; a picture from another site is not
    copied, and comes as before, once the modules run. */
 
+import { dataUrl, dataBase } from "../engine/data-url.js";
+
 const KEY = "tt:paint";
 const root = document.documentElement;
 const HEX = /^#[0-9a-f]{3,8}$/i;
 const PH = /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+\/]+=*$/;
 const PATH = /^\/(?!\/)[A-Za-z0-9._~\/-]+(\?[A-Za-z0-9=&._-]*)?$/;
+/* A cover comes from the data host in production (engine/data-url.js),
+   which the next page's first script also allows (base.njk). */
+const COVERS = dataUrl("/assets/img/covers/"), ORIGIN = dataBase().origin;
+const okPath = (u) => PATH.test(u) || (!!ORIGIN && u.startsWith(COVERS) && PATH.test(u.slice(ORIGIN.length)));
 let timer = 0;
 let last = null;
 
@@ -80,14 +86,14 @@ function picture() {
   const named = layer.dataset.picture || id;
   const key = layer.dataset.phKey && named === "ph:" + layer.dataset.phKey ? layer.dataset.phKey : named;
   const ph = layer.dataset.phKey === key && PH.test(layer.dataset.ph || "") ? layer.dataset.ph : "";
-  if (!PATH.test(src) && !ph) return null;
+  if (!okPath(src) && !ph) return null;
   const s = [...layer.querySelectorAll("source")]
     .map((el) => [el.type, el.media || "", el.getAttribute("srcset") || ""])
-    .filter((x) => PATH.test(x[2]));
+    .filter((x) => okPath(x[2]));
   return {
     id,
     key,
-    src: PATH.test(src) ? src : "",
+    src: okPath(src) ? src : "",
     ph,
     s,
     d: root.getAttribute("data-backdrop-dim") || "",
