@@ -68,6 +68,7 @@ console.log("\nA. the data");
     if (!groups[c.group] || groups[c.group].category !== c.category) broken.push(`${id}: its group`);
     if (!(c.hint === null || text(c.hint))) broken.push(`${id}: hint`);
     if (c.hintAccounts !== undefined && !text(c.hintAccounts)) broken.push(`${id}: hintAccounts`);
+    if (c.hintNoUmami !== undefined && !text(c.hintNoUmami)) broken.push(`${id}: hintNoUmami`);
     if (!(c.guide === null || text(c.guide))) broken.push(`${id}: guide`);
     if (!Array.isArray(c.oldNames) || c.oldNames.some((n) => !text(n))) broken.push(`${id}: oldNames`);
     for (const k of ["shortLabel", "startLabel", "headerLabel", "spoken"]) if (c[k] !== undefined && !(typeof c[k] === "string" && c[k].trim())) broken.push(`${id}: ${k}`);
@@ -152,7 +153,10 @@ if (!existsSync(built)) {
   const helpShown = helpInBuilt(readFileSync(built, "utf8"));
   /* And one marked `coachAsk` only while Ask the coach is asked for (site.coach.ask; <meta name="gt-coach-ask">). */
   const coachShown = coachAskInBuilt(readFileSync(built, "utf8"));
-  const due = ids.filter((id) => (accounts || !controls[id].accountsOnly) && (helpShown || !controls[id].help) && (coachShown || !controls[id].coachAsk));
+  /* Count my visits is on the page only when the build counts something:
+     Umami (its tracker is on the page) or, with accounts, the site totals. */
+  const counts = accounts || /id="?gt-umami/.test(readFileSync(built, "utf8"));
+  const due = ids.filter((id) => (counts || id !== "pref-countVisits") && (accounts || !controls[id].accountsOnly) && (helpShown || !controls[id].help) && (coachShown || !controls[id].coachAsk));
   const hiddenHelp = ids.filter((id) => ((!helpShown && controls[id].help) || (!coachShown && controls[id].coachAsk)) && here.has(id));
   chk(hiddenHelp.length === 0, "an entry marked help or coachAsk is not on the page while its feature is put away", few(hiddenHelp));
   const gone = due.filter((id) => !here.has(id));

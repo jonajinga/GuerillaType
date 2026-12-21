@@ -272,7 +272,7 @@ export function drawFrame(ctx, geo, frame, plan, style) {
   ctx.textAlign = "left";
   ctx.fillText("Live race", pad, h - 64);
   ctx.textAlign = "right";
-  ctx.fillText("guerillatype.com", w - pad, h - 64);
+  ctx.fillText(typeof location !== "undefined" && location.host ? location.host : "guerillatype.com", w - pad, h - 64);
   if (frame.label) {
     ctx.font = `600 24px ${sans}`;
     const tw = Math.ceil(ctx.measureText(frame.label).width) + 28;

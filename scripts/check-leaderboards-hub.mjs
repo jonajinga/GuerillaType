@@ -59,6 +59,7 @@ import * as ST from "../src/assets/js/lb/standing.js";
 import { boardSpec, periodOf } from "../src/assets/js/engine/ranked.js";
 import { speedText } from "../src/assets/js/util/speed-unit.js";
 import { competePart } from "./lib/guide-compete.mjs";
+import { TEST_OWNER_HANDLE } from "./lib/test-identity.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -555,7 +556,7 @@ if (B && built && API) {
      one entry, their own, at 83.84 wpm, with a flag. */
   console.log("\n## F. Only the row opens a run, its exact speed, and the flag beside (you)");
   {
-    const ME = "CrimsonCypress834";
+    const ME = TEST_OWNER_HANDLE;
     const own = () => ({ rank: 1, handle: ME, wpm: 83.84, acc: 97.5, consistency: 80, at: new Date(now).toISOString(), layout: "qwerty", rankNo: 3, public: false, pic: null, proof: null });
     async function openOwn({ width, unit = "wpm", noPole = false }) {
       const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, serviceWorkers: "block" });

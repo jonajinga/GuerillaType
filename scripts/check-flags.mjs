@@ -391,7 +391,7 @@ if (B && built) {
         const rows = [1, 12].map((n, i) => {
           const tr = document.createElement("tr");
           tr.className = "lb__row" + (i ? "" : " is-me");
-          tr.innerHTML = `<td class="lb__rank"><span class="lb__n${n <= 3 ? ` lb__medal lb__medal--${n}` : ""}">${n}</span></td><th class="lb__who" scope="row"><span class="lb__disc" aria-hidden="true"></span><span class="lb__who-line"><button type="button" class="lb__open"><span class="codename">CrimsonCypress834</span></button></span></th><td class="lb__num lb__wpm">83.20</td>`;
+          tr.innerHTML = `<td class="lb__rank"><span class="lb__n${n <= 3 ? ` lb__medal lb__medal--${n}` : ""}">${n}</span></td><th class="lb__who" scope="row"><span class="lb__disc" aria-hidden="true"></span><span class="lb__who-line"><button type="button" class="lb__open"><span class="codename">AmberHeron101</span></button></span></th><td class="lb__num lb__wpm">83.20</td>`;
           body.append(tr);
           person.fillDisc(tr.querySelector(".lb__disc"), me, "m:head:grin:teal", 3);
           return tr;
