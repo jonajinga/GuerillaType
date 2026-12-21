@@ -48,6 +48,7 @@ import * as teams from "./social/teams.js";
 import * as tradingPost from "./social/trading-post.js";
 import * as partnerKeyboards from "./social/partner-keyboards.js";
 import * as support from "./support/routes.js";
+import * as deskBadges from "./profile/badges.js";
 import * as testCoins from "./social/test-coins.js";
 import * as groupLeague from "./social/group-league.js";
 import * as bracket from "./social/bracket.js";
@@ -465,6 +466,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "POST" && pathname === "/desk/partner-keyboards") return partnerKeyboards.deskAdd(request, env, ctx);
   // Coins for testing (migration 0082): the owner's desk tool. See
   // src/social/test-coins.ts.
+  // Badges the owner gives by hand (migration 0108): src/profile/badges.ts.
+  if (m === "GET" && pathname === "/desk/badges") return deskBadges.deskList(request, env, ctx);
+  if (m === "POST" && pathname === "/desk/badges") return deskBadges.deskGive(request, env, ctx);
+  if (m === "DELETE" && pathname === "/desk/badges") return deskBadges.deskTake(request, env, ctx);
   if (m === "GET" && pathname === "/desk/test-coins") return testCoins.deskList(request, env, ctx);
   if (m === "POST" && pathname === "/desk/test-coins") return testCoins.deskGrant(request, env, ctx);
   if (m === "POST" && pathname === "/desk/test-coins/remove") return testCoins.deskRemove(request, env, ctx);

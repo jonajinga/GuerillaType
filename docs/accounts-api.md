@@ -429,6 +429,9 @@ To run the service on your own machine, read `workers/api/README.md`.
 
 | Method | Path | What it does |
 |---|---|---|
+| DELETE | `/desk/badges` | desk/badges { handle, badge } -> { badges, known } |
+| GET | `/desk/badges` | desk/badges -> { badges: [{ handle, badge, givenAt }], known: [id] } |
+| POST | `/desk/badges` | desk/badges { handle, badge } -> { badges, known } |
 | GET | `/desk/board` | Every requests-board post, with private notes. |
 | POST | `/desk/board` | Makes a post. |
 | DELETE | `/desk/board/:n` | Deletes a post with its updates. |

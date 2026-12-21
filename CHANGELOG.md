@@ -18,6 +18,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release OS-badge: A badge for contributors (2026-12-21)
+
+- The owner's answer to question 7 of plans/open-source.md: a person who helps build the site gets a Contributor badge on their account, given by the owner from the desk to their generated handle. It marks help with the work, never a gift of money.
+- Migration 0108 adds given_badges (user, badge, given at, given by), removed with the account by ON DELETE CASCADE. GET, POST and DELETE /desk/badges, owner only, give and take back a badge by handle; only "contributor" is given by hand, and Early adopter stays worked out from the account's date. /me/badges and /u/:handle list it with its date; the public page names it. The desk gains a Badges place, on the pattern of Test coins. The privacy page says what the badge shows, inside What is stored, in the build with accounts. What's new: src/changelog/release-584z.md, placeholder 584z, order 9003, accounts only.
+- badges.test.ts covers give, list, take back, a refused non-owner, an unknown badge or handle, the profile, and the table emptied with the account.
+
 ## Release OS3: The Scrabble trainer, from public-domain lists (2026-12-21)
 
 - The coordinating session's answer of December 21, 2026 (plans/open-source.md, OS3): rebuild the Scrabble trainer rather than record it. A word stays only if it is in ENABLE (public domain) or among the headwords of Webster's 1913 (public domain): 1,720 from ENABLE and 4 from Webster's (mam, puh, ren, soc), 1,724 in all. 38 words in neither went (qi, za, email, vid and the like), and 31 repeated entries. The list's rights line, THIRD-PARTY-NOTICES.md and notes/wordlist-sources.md say so; check-word-lists no longer pins the list as one that repeats. What's new: src/changelog/release-584y.md, placeholder 584y, order 9002.

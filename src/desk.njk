@@ -94,7 +94,7 @@
         Today, Messages, Board, Planner and Stats, each with its count
         where the desk has one. A column on a computer; on a phone one
         line, a button that names the place and opens the list. -#}
-    {%- set places = [["today", "Today", "#today"], ["messages", "Messages", "#messages"], ["chat", "Chat", "#chat"], ["board", "Board", "#board"], ["planner", "Planner", "#planner"], ["keyboards", "Keyboards", "#keyboards"], ["testcoins", "Test coins", "#testcoins"], ["stats", "Stats", "#stats"]] %}
+    {%- set places = [["today", "Today", "#today"], ["messages", "Messages", "#messages"], ["chat", "Chat", "#chat"], ["board", "Board", "#board"], ["planner", "Planner", "#planner"], ["keyboards", "Keyboards", "#keyboards"], ["testcoins", "Test coins", "#testcoins"], ["badges", "Badges", "#badges"], ["stats", "Stats", "#stats"]] %}
     <nav class="desk-places" id="desk-places" aria-label="Places on the desk">
       <div class="desk-places__bar">
         <a class="btn btn--primary desk-write" id="desk-write" href="#new">{% inlineSvg "plus" %}<span>Write a post</span></a>
@@ -374,6 +374,29 @@
           </div>
           <div class="desk-actions">
             <button type="submit" class="btn btn--primary" id="desk-tc-save">Give coins</button>
+          </div>
+        </section>
+      </form>
+    </section>
+
+    {#- Badges the owner gives by hand (plans/open-source.md, question 7):
+        the Contributor badge, from GET /desk/badges, which answers the owner
+        alone. The account is chosen by its handle at run time; the page
+        holds none. -#}
+    <section class="desk-section desk-badges" id="desk-badges-view" aria-labelledby="desk-badges-title" hidden>
+      <h2 class="desk-pane-title" id="desk-badges-title" tabindex="-1">Badges</h2>
+      <p class="desk-line" id="desk-bd-line" aria-live="polite"></p>
+      <ul class="desk-rows" id="desk-bd-list" aria-labelledby="desk-badges-title"></ul>
+      <form class="desk-post-form" id="desk-bd-form" novalidate>
+        <section class="desk-block" aria-labelledby="desk-h-bd">
+          <h3 class="desk-block__title" id="desk-h-bd">Give the Contributor badge</h3>
+          <div class="desk-field">
+            <label for="desk-bd-handle">Handle</label>
+            <input type="text" id="desk-bd-handle" autocomplete="off" spellcheck="false" required aria-describedby="desk-bd-hint">
+            <p class="desk-hint" id="desk-bd-hint">For help with building the site. It shows on that person's public page, and goes with the account.</p>
+          </div>
+          <div class="desk-actions">
+            <button type="submit" class="btn btn--primary" id="desk-bd-save">Give badge</button>
           </div>
         </section>
       </form>
