@@ -4,10 +4,14 @@
    part to show, which row to come to), and mounts the panel. */
 
 import { wireOpens } from "../util/opens.js";
+import { loadRoom } from "../panels/quarters-part.js";
+import { quartersShown } from "../util/quarters-switch.js";
 import { mount } from "../panels/cache.js";
 
 wireOpens();
 
-const partOfHash = (h) => (/^#q-/.test(h) ? "quarters" : /^#keyboard-/.test(h) ? "keyboards" : /^#[a-z]/.test(h) ? "you" : "");
+/* site.quarters.shown (put away on December 20, 2026): the room's code is fetched only while it is shown, and an address for it opens You. */
+await loadRoom();
+const partOfHash = (h) => (/^#q-/.test(h) ? (quartersShown() ? "quarters" : "you") : /^#keyboard-/.test(h) ? "keyboards" : /^#[a-z]/.test(h) ? "you" : "");
 const el = document.querySelector("[data-cache]");
 if (el) mount(el, { part: partOfHash(location.hash), focusId: location.hash ? decodeURIComponent(location.hash.slice(1)) : "" });

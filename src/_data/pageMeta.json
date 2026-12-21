@@ -911,7 +911,7 @@
  },
  "/you/shop/": {
   "title": "Shop",
-  "description": "Spend the GuerillaCoin you earn on gear for your picture and your room, from country flags to rare and unique items."
+  "description": "Spend the GuerillaCoin you earn on gear for your picture and keyboards, from country flags to rare and unique items."
  },
  "/you/friends/": {
   "title": "Your friends",
@@ -962,10 +962,6 @@
   "title": "Share my progress",
   "description": "Make a read-only link to your weakest keys, speed, and accuracy for a teacher, a parent, or a friend, and withdraw it any time.",
   "accounts": true
- },
- "/you/room/": {
-  "title": "Your room",
-  "description": "Build a place of your own in five steps as you practice, and furnish it with things you buy with GuerillaCoin."
  },
  "/you/rival/": {
   "title": "Your rival",

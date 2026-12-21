@@ -102,6 +102,24 @@ const site = {
   coach: {
     ask: false,
   },
+  /* Your room and the things for it (plans/quarters.md), in both builds.
+     Put away on December 20, 2026, at the owner's word: "hiding the
+     quarters and the quarters items from the shop while i fine tune it
+     and keeping just the profile cosmetics and the keyboard
+     customization." Pets go with it. With `shown` false, no page leads
+     to Your room (its address says it is away for now), the Shop, Your
+     items and Trades show no room things or pets, a public profile shows
+     its trophies as a plain row in place of the room, and no guide
+     article, line or mission sends anyone there. Nothing is deleted:
+     what people own stays owned, sync and the account service keep it,
+     and setting `shown` back to true brings it all back. `on` is what
+     the pages read. Gates read <meta name="gt-quarters"> (layouts/
+     base.njk), or scripts/lib/help-switch.mjs; the browser reads the
+     same meta through assets/js/util/quarters-switch.js.
+     GT_QUARTERS=1 builds with it shown, to prove the switch. */
+  quarters: {
+    shown: process.env.GT_QUARTERS === "1",
+  },
   accounts: {
     enabled: process.env.GT_ACCOUNTS === "1",
     api: (process.env.GT_API_ORIGIN || "https://api.guerillatype.com").replace(/\/$/, ""),
@@ -122,5 +140,7 @@ const site = {
    and the build has accounts. */
 site.help.on = site.help.shown && site.accounts.enabled;
 site.coach.askOn = site.coach.ask && site.accounts.enabled;
+/* Your room is in both builds, so `on` is `shown` alone. */
+site.quarters.on = site.quarters.shown;
 
 export default site;

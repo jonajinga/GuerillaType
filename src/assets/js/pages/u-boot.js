@@ -55,6 +55,7 @@ import { wireOpens } from "../util/opens.js";
 import { icon } from "../util/icons.js";
 import { pointsText } from "../engine/service.js";
 import { countHtml } from "../util/count.js";
+import { quartersShown } from "../util/quarters-switch.js";
 
 const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
 const $ = (id) => document.getElementById(id);
@@ -185,7 +186,12 @@ function paint(data) {
   if (sh.curve) paintCurve(s.curve);
   paintKeyboard(s, sh).catch(() => { $("u-keyboard-h").closest("section").hidden = true; });
   paintBuild(s, sh, data).catch(() => { $("u-build").hidden = true; });
-  paintQuarters(s, data, sh).catch(() => { for (const id of ["u-trophies", "u-shelf"]) $(id).hidden = true; $("u-quarters-h").closest("section").hidden = true; });
+  /* Your room is put away while site.quarters.shown is false (December 20,
+     2026): the room is not drawn and its script never loads, and the
+     trophies and the reading rows show on their own, each behind Show my
+     achievements or Show my library alone. */
+  if (quartersShown()) paintQuarters(s, data, sh).catch(() => { for (const id of ["u-trophies", "u-shelf"]) $(id).hidden = true; $("u-quarters-h").closest("section").hidden = true; });
+  else paintShelves(s, sh).catch(() => { for (const id of ["u-trophies", "u-shelf"]) $(id).hidden = true; });
   paintRating(data.rating);
   paintService(data.service, sh);
   paintHonors(data.honors, data.honorsTotal).catch(() => { $("u-honors-part").hidden = true; });
@@ -193,8 +199,8 @@ function paint(data) {
   if (sh.ranks) paintPlacesOver(data.placesOver).catch(() => { $("u-ranks-time").closest("section").hidden = true; });
 }
 
-/* Your keyboard (release 303, WQ6; plans/keyboards.md): the one on the
-   desk of their quarters, shown on its stand under a spotlight, with
+/* Your keyboard (release 303, WQ6; plans/keyboards.md): the one they put
+   on their desk, shown on its stand under a spotlight, with
    Show my keyboard on. The summary names only an id of the site's own
    list; the drawing is the site's own (keyboards/draw.js). Nothing here
    when the part is off or the id is not one this site sells. */
@@ -355,6 +361,15 @@ async function paintQuarters(s, data, sh) {
   const since = longDate(q.since);
   $("u-quarters-step").textContent = since ? `${room.name}, since ${since}` : room.name;
   sec.hidden = false;
+  await paintShelves(s, sh);
+}
+
+/* The trophies (the first three achievements, your pins first, with Show
+   my achievements on) and the reading rows (Reading now and Finished, with
+   Show my library on). With Your room shown they sit under the room as its
+   trophy shelf and library shelf; while it is put away they stand alone,
+   as "Trophies" and "Reading". */
+async function paintShelves(s, sh) {
   if (sh.achievements && Array.isArray(s.ach) && s.ach.length) {
     const { ACHIEVEMENTS } = await import("../engine/achievements.js");
     const by = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));

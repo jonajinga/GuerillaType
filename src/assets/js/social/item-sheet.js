@@ -41,6 +41,7 @@ import { tradable } from "../engine/trading-post.js";
 import { myWorn, mySellable, setWorn, toggleItem } from "./my-outfit.js";
 import { flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
+import { quartersShown } from "../util/quarters-switch.js";
 
 const n = (v) => Number(v).toLocaleString("en-US");
 const lower = (s) => s.replace(/^./, (c) => c.toLowerCase());
@@ -66,7 +67,8 @@ const WHERE = {
   cursor: "Your cursor in the typing test.",
   nameplate: "What your name sits on, under your picture on the You page.",
   effect: "Plays once on the results card when you set a new personal best.",
-  keyboard: "A whole keyboard, for the desk of your room.",
+  /* site.quarters.shown (put away on December 20, 2026): with the room away, the keyboard's line names where it shows now. */
+  keyboard: quartersShown() ? "A whole keyboard, for the desk of your room." : "A whole keyboard. It dresses the keyboard under your typing text and the key map in Stats.",
 };
 
 /* Where a kind of gear goes, for the pages that show gear outside the

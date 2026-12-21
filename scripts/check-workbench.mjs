@@ -60,6 +60,10 @@
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { QUARTERS_SHOWN } from "./lib/help-switch.mjs";
+/* site.quarters.shown (put away on December 20, 2026): with the room away, the workbench's words say "you use" and "your keyboard" where they said "on your desk". */
+const DESK_NOTE = QUARTERS_SHOWN ? "Unset parts follow the Basecamp tenkeyless on your desk." : "Unset parts follow the Basecamp tenkeyless you use.";
+const DESK_VOICE = QUARTERS_SHOWN ? /^Deep, from your desk$/ : /^Deep, from your keyboard$/;
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -874,16 +878,16 @@ console.log("\nK9. A partner keyboard on the desk lends its voice and lights (re
   } else {
     await q.waitForSelector("#wb-desk-note:not([hidden])", { timeout: 10000 }).catch(() => {});
     const note = await q.locator("#wb-desk-note").textContent();
-    chk(asked.length >= 1 && note === "Unset parts follow the Basecamp tenkeyless on your desk.", "K9. the workbench says in one short line that what the build leaves unset follows the keyboard on the desk (which parts is lentWords, in check-keyboards)", note);
+    chk(asked.length >= 1 && note === DESK_NOTE, "K9. the workbench says in one short line that what the build leaves unset follows the keyboard on the desk (which parts is lentWords, in check-keyboards)", note);
     const lit = await q.evaluate(() => ({ value: document.querySelector('#wb-part-lights [data-value]').textContent.trim(), voice: document.querySelector('#wb-part-voice [data-value]').textContent.trim(), describe: document.getElementById("wb-describe").textContent }));
-    chk(lit.value === "Wave" && /^Deep, from your desk$/.test(lit.voice) && /lights: wave, blue and violet, bright, fast/.test(lit.describe) && /underglow: violet/.test(lit.describe), "K9. Wave plays though it is not bought, the voice shows as the desk's, and the text equivalent says so", JSON.stringify(lit));
+    chk(lit.value === "Wave" && DESK_VOICE.test(lit.voice) && /lights: wave, blue and violet, bright, fast/.test(lit.describe) && /underglow: violet/.test(lit.describe), "K9. Wave plays though it is not bought, the voice shows as the desk's, and the text equivalent says so", JSON.stringify(lit));
     await open(q, "lights");
     const rows = await q.evaluate(() => ({ wave: (document.querySelector('#wb-part-lights [data-v="wave"]') || {}).tagName, waveOn: (document.querySelector('#wb-part-lights [data-v="wave"]') || document.body).getAttribute("aria-pressed"), ripple: (document.querySelector('#wb-part-lights [data-v="ripple"]') || {}).tagName }));
     chk(rows.wave === "BUTTON" && rows.waveOn === "true" && rows.ripple === "A", "K9. Wave is a choice marked as chosen; Ripple, which the keyboard does not name, is still a link to the Shop", JSON.stringify(rows));
     await q.locator('#wb-part-lights [data-v="steady"]').click();
     const own = await q.evaluate(async () => { const m = await import("/assets/js/keyboards/build.js"); const pr = JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences; return { mode: pr.keyboard.builds[0].settings.light.mode, r: m.resolveBuild(pr).light.mode }; });
     chk(own.mode === "steady", "K9. a light the build chooses wins over the desk's", JSON.stringify(own));
-    chk(await q.locator("#wb-desk-note").textContent().then((t) => t === "Unset parts follow the Basecamp tenkeyless on your desk.") && !(await q.locator("#wb-desk-note").isHidden()), "K9. and the line stays while the build still leaves something unset");
+    chk(await q.locator("#wb-desk-note").textContent().then((t) => t === DESK_NOTE) && !(await q.locator("#wb-desk-note").isHidden()), "K9. and the line stays while the build still leaves something unset");
     await q.locator('#wb-part-lights [data-v="wave"]').click().catch(() => {});
     const back = await q.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences.keyboard.builds[0].settings.light || {});
     chk(back.mode === undefined, "K9. choosing the desk keyboard's light again hands the choice back to the desk", JSON.stringify(back));

@@ -52,6 +52,7 @@ import { countryFlag } from "../art/shop/picture.mjs";
 import { flagCode, flagSrc, FLAG_DIR } from "../lib/og/flags.js";
 import { contrast, GROUNDS } from "../art/tokens.mjs";
 import { EDGE, LINE, svgOf } from "../art/shop/kit.mjs";
+import { QUARTERS_SHOWN } from "./lib/help-switch.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = process.env.SITE_DIR ? resolve(process.env.SITE_DIR) : join(ROOT, "_site");
@@ -336,7 +337,8 @@ else {
     await p.goto(`${B}/${shopFile.replace("index.html", "")}`, { waitUntil: "load" });
     await p.waitForSelector(".depot-sec", { timeout: 15000 }).catch(() => {});
     const NAME = { you: "You", keyboards: "Keyboards", quarters: "Quarters" };
-    for (const [part, test] of [["you", (k) => !k.startsWith("keyboard-") && !k.startsWith("q-")], ["keyboards", (k) => k.startsWith("keyboard-")], ["quarters", (k) => k.startsWith("q-")]]) {
+    /* site.quarters.shown (put away on December 20, 2026): with it off the room's part is not in the page, so it is not read. */
+    for (const [part, test] of [["you", (k) => !k.startsWith("keyboard-") && !k.startsWith("q-")], ["keyboards", (k) => k.startsWith("keyboard-")], ...(QUARTERS_SHOWN ? [["quarters", (k) => k.startsWith("q-")]] : [])]) {
       const tab = await p.$(`[data-part="${part}"]`);
       if (tab) await tab.click();
       await p.evaluate(() => { for (const d of document.querySelectorAll("details.depot-sec")) if (!d.closest("[hidden]")) d.open = true; });
@@ -352,13 +354,14 @@ else {
       await settle();
       /* Your items shows one part at a time, as the Shop does: each is opened and its rows read. */
       const rows = new Map();
-      for (const part of ["you", "keyboards", "quarters"]) {
+      for (const part of QUARTERS_SHOWN ? ["you", "keyboards", "quarters"] : ["you", "keyboards"]) {
         const tab = await p.$(`[data-part="${part}"]`);
         if (tab) { await tab.click(); await settle(); }
         for (const c of await cards()) rows.set(c.id, c);
         chk((await twice()).length === 0, `Your items, ${NAME[part]}: no id is used twice on the page`, (await twice()).join(", "));
       }
-      hold("Your items", [...rows.values()], own.filter((id) => SHOP_ART[id]).length);
+      hold("Your items", [...rows.values()], own.filter((id) => SHOP_ART[id] && (QUARTERS_SHOWN || !id.startsWith("q:"))).length);
+      if (!QUARTERS_SHOWN) chk(![...rows.keys()].some((id) => String(id).startsWith("q:")), "the room put away: Your items draws no room thing, though the profile owns three");
     } else chk(false, "Your items is built");
     chk(errors.length === 0, "no page raised an error", errors.slice(0, 2).join(" | "));
     await ctx.close();

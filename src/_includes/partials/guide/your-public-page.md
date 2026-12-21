@@ -20,7 +20,7 @@ The address is your codename. A new codename changes the address, and turning th
 
 ### Your keyboard and your best runs
 
-Show my keyboard shows the keyboard on your desk and the build you type on, as a picture under its name, and a visitor can press Hear it to play a few keys. With Show my best runs on too, Play types your fastest verified run out on your build, with its lights; it is silent unless the visitor turns Sound with Play on.
+Show my keyboard shows the keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %} and the build you type on, as a picture under its name, and a visitor can press Hear it to play a few keys. With Show my best runs on too, Play types your fastest verified run out on your build, with its lights; it is silent unless the visitor turns Sound with Play on.
 
 ### Rating and season honors
 

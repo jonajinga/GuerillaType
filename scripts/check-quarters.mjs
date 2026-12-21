@@ -31,10 +31,17 @@
         at night, motion paused while the page is hidden or the scene
         is off screen, and a still frame with reduced motion.
 
+   With site.quarters.shown off (put away on December 20, 2026) the build is
+   read for the switch (<meta name="gt-quarters">): the room's own tests
+   (C's room page, D to J) are skipped, and the gate checks instead that
+   /you/room/ is the small away page: its line, its link to You, noindex,
+   no room script or style, out of the sitemap, and that no menu or page
+   leads to it (section C, and the browser's section K).
+
    Run: node scripts/check-quarters.mjs
         BASE_URL=http://127.0.0.1:8880 node scripts/check-quarters.mjs */
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as Q from "../src/assets/js/engine/quarters.js";
@@ -43,6 +50,8 @@ import { mergeDepot } from "../src/assets/js/engine/depot.js";
 import { expected } from "./quarters-art.mjs";
 import { PLACE_FROM as R_PLACE_FROM } from "../art/quarters/room.mjs";
 const QP0 = await import("../src/assets/js/engine/quarters-public.js");
+import { QUARTERS_SHOWN, quartersInBuilt } from "./lib/help-switch.mjs";
+const NAV = (await import("../src/_data/navigation.js")).default;
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -230,20 +239,61 @@ const routesTs = readFileSync(join(ROOT, "workers/api/src/profile/routes.ts"), "
 const mig74 = existsSync(join(ROOT, "workers/api/migrations/0074_trade_quarters.sql")) ? readFileSync(join(ROOT, "workers/api/migrations/0074_trade_quarters.sql"), "utf8") : "";
 chk(/"quarters", "keyboard"(, "[a-z]+")*\] as const/.test(routesTs) && /cleanQuarters/.test(routesTs) && /CREATE TABLE IF NOT EXISTS trade_quarters/.test(mig74) && !/DROP|ALTER/i.test(mig74.replace(/--.*$/gm, "")) && /export async function buyQuarters/.test(tpTs), "the account service checks the part, and learns quarters purchases in migration 0074 (additive)");
 
+/* With Your room put away (site.quarters.shown false; December 20, 2026):
+   its address answers with a title, one line and a link to You, and nothing
+   in the build leads to it. */
+function awayBuild(built, unq, you) {
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (["assets", "og", "data"].includes(e.name) && dir === SITE ? [] : walk(join(dir, e.name))) : /\.html$/.test(e.name) ? [join(dir, e.name)] : []));
+  if (!built) return;
+  const page = readFileSync(join(SITE, "you/room/index.html"), "utf8");
+  const main = unq(page);
+  const text = page.replace(/<script\b[\s\S]*?<\/script>/gi, " ").replace(/<style\b[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  chk(/<h1\b[^>]*>Your room<\/h1>/.test(page) && /Your room is away for a while as I rework it\. Everything you own stays yours\./.test(text), "the away page has its title and its one line");
+  chk(/href=\/menu\/you\/[ >]/.test(main), "the away page links back to You (/menu/you/)");
+  /* The minifier may write content before name, so either order counts. */
+  chk(/<meta\b(?=[^>]*name=["']?robots["']?)(?=[^>]*content=["']?[^"'>]*noindex)[^>]*>/i.test(page), "the away page carries noindex");
+  chk(!/quarters-page\.js|data-quarters|quarters\/art|quarters-art|assets\/css\/page-profile\.css/.test(page), "the away page loads none of the room's scripts or styles");
+  const sitemap = existsSync(join(SITE, "sitemap.xml")) ? readFileSync(join(SITE, "sitemap.xml"), "utf8") : "";
+  chk(sitemap !== "" && !/\/you\/room\//.test(sitemap), "the away page is out of the sitemap");
+  const search = existsSync(join(SITE, "data/search-pages.json")) ? readFileSync(join(SITE, "data/search-pages.json"), "utf8") : "";
+  chk(search !== "" && !/\/you\/room\/|Your room/.test(search), "the site search does not list it");
+  chk(!/\/you\/room\//.test(you) && !/Your room/.test(you.replace(/<script[\s\S]*?<\/script>/g, "")), "You's section page names no room");
+  /* The group's line is data the menus read (src/_data/navigation.js),
+     not words drawn on You's page, so it is read from there, in the build
+     the gate was started for (GT_ACCOUNTS). */
+  const gear = NAV.sections.flatMap((x) => x.groups).find((g) => g.id === "gear");
+  chk(!!gear && /^(Shop, your items, and Trades|The Shop and your items)$/.test(gear.line) && !gear.items.some((i) => i.href === "/you/room/"), "the Gear group's line is true with no room, and the group has no room link", gear && gear.line);
+  const linking = walk(SITE).filter((f) => !f.endsWith("/you/room/index.html") && /href=["']?\/you\/room\//.test(readFileSync(f, "utf8"))).map((f) => f.replace(SITE, ""));
+  chk(!linking.length, "no built page links to /you/room/", linking.slice(0, 5).join(", "));
+  const u = join(SITE, "u/index.html");
+  if (existsSync(u)) {
+    const h = readFileSync(u, "utf8");
+    chk(!/data-u-part="?quarters/.test(h) && !/id="?u-quarters/.test(h) && />Trophies</.test(h) && />Reading</.test(h) && !/Trophy shelf|Library shelf/.test(h), "a public page has no room section, and its trophies and reading rows carry their plain headings");
+  }
+}
+
 /* ---------------------------------------------------------------- C */
 const built = existsSync(join(SITE, "you/room/index.html"));
 let API = null;
+/* Your room's switch, read from the built site (QUARTERS_SHOWN with no build). */
+const QON = existsSync(join(SITE, "index.html")) ? quartersInBuilt(readFileSync(join(SITE, "index.html"), "utf8")) : QUARTERS_SHOWN;
 if (existsSync(join(SITE, "index.html"))) {
-  console.log("\n## C. The build");
+  console.log(`\n## C. The build (Your room ${QON ? "shown" : "put away"})`);
+  /* The switch's words must be run, not printed: a tag inside a string of
+     a {% set %} list is written out as it stands (seen while building the
+     switch, December 20, 2026). */
+  const raw = ["you/shop", "you/items", "you/pay", "you/room", "you/trades", "you", "u", "menu/you", "privacy", "guide"].map((d) => join(SITE, d, "index.html")).filter((f) => existsSync(f) && /\{%|%\}|\{\{|\}\}/.test(readFileSync(f, "utf8").replace(/<script\b[\s\S]*?<\/script>/gi, ""))).map((f) => f.replace(SITE, ""));
+  chk(!raw.length, "the Shop, your items, the Pay book, Trades, Your room, You, a public page, privacy and the guide show no template tag as text", raw.join(", "));
   const html = readFileSync(join(SITE, "index.html"), "utf8");
   const tag = (html.match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [])[0];
   const mm = tag && tag.match(/\bcontent=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
   API = mm ? (mm[1] ?? mm[2] ?? mm[3]).replace(/\/$/, "") : null;
-  chk(built, "Your room is built, at /you/room/");
+  chk(built, QON ? "Your room is built, at /you/room/" : "the address /you/room/ still answers while the room is away");
   const unq = (s) => s.replace(/="([^"\s>]*)"/g, "=$1");
   const you = unq(readFileSync(join(SITE, "menu/you/index.html"), "utf8"));
-  chk(/aria-labelledby=section-group-gear>[\s\S]*?href=\/you\/shop\/[\s\S]*?href=\/you\/items\/[\s\S]*?href=\/you\/room\/[\s\S]*?Your room/.test(you), "You's Gear group lists Your room after the Shop and Your items");
-  if (built) {
+  if (QON) chk(/aria-labelledby=section-group-gear>[\s\S]*?href=\/you\/shop\/[\s\S]*?href=\/you\/items\/[\s\S]*?href=\/you\/room\/[\s\S]*?Your room/.test(you), "You's Gear group lists Your room after the Shop and Your items");
+  if (!QON) awayBuild(built, unq, you);
+  if (built && QON) {
     const page = readFileSync(join(SITE, "you/room/index.html"), "utf8");
     chk(API ? /reaches your other devices with your profile/.test(page) && !/stays in this browser/.test(page) : /stays in this browser/.test(page) && !/Signed in/.test(page), "the help's line about other devices only with accounts");
     if (API && existsSync(join(SITE, "u/index.html"))) {
@@ -412,7 +462,26 @@ if (TZ0 === undefined) delete process.env.TZ; else process.env.TZ = TZ0;
 chk(SKY.clockFrom("?qtime=21:30&qdate=2026-12-25").getHours() === 21 && SKY.clockFrom("") === null && SKY.clockFrom("?qtime=nope") === null, "?qtime and ?qdate set the clock, and nothing else does");
 
 /* ---------------------------------------------------------------- D-G */
-if (B && built) {
+if (B && built && !QON) {
+  console.log("\n## K. Your room away, in a browser");
+  const { chromium } = await import("./lib/gate-browser.mjs");
+  const browser = await chromium.launch();
+  const errors = [], asked = [];
+  for (const width of [390, 1280]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 800 }, serviceWorkers: "block" });
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => errors.push(String(e)));
+    p.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    p.on("request", (r) => asked.push(r.url()));
+    await p.goto(`${B}/you/room/`, { waitUntil: "load" });
+    const v = await p.evaluate(() => ({ h1: (document.querySelector("h1") || {}).textContent, text: document.body.innerText, back: [...document.querySelectorAll("a")].some((a) => a.getAttribute("href") === "/menu/you/" && a.getBoundingClientRect().width > 0), scene: !!document.querySelector("[data-quarters-scene], .qscene") }));
+    chk(v.h1 === "Your room" && /Your room is away for a while as I rework it\./.test(v.text) && v.back && !v.scene, `at ${width} px the room's address shows its title, its line and a link to You, and no room`, JSON.stringify(v).slice(0, 200));
+    await ctx.close();
+  }
+  chk(!asked.some((u) => /quarters/.test(u)), "the away page asks for no room script or style", asked.filter((u) => /quarters/.test(u)).join(", "));
+  chk(!errors.length, "no page or console errors on the away page", errors.slice(0, 5).join(" | "));
+  await browser.close();
+} else if (B && built && QON) {
   console.log(`\n## D to G. In a browser (accounts ${API ? "on, against a stand-in service" : "off"})`);
   const { chromium } = await import("./lib/gate-browser.mjs");
   const browser = await chromium.launch();
@@ -1210,7 +1279,8 @@ if (B && built) {
 
   chk(!errors.length, "no page or console errors", errors.slice(0, 5).join(" | "));
   await browser.close();
-} else if (!B) console.log("\n(no BASE_URL: the browser checks D to G are skipped)");
+}
+if (!B) console.log("\n(no BASE_URL: the browser checks are skipped)");
 
 console.log(`\n${fails ? "FAIL" : "PASS"}: ${passes} passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);

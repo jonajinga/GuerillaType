@@ -59,6 +59,7 @@
         BASE_URL=http://127.0.0.1:8880 node scripts/check-quarters-items.mjs */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { QUARTERS_SHOWN } from "./lib/help-switch.mjs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as Q from "../src/assets/js/engine/quarters.js";
@@ -172,8 +173,9 @@ console.log(`    ${Object.values(moves).filter(Boolean).length} things move: ${O
 
 /* ---------------------------------------------------------------- B-E */
 const built = existsSync(join(SITE, "you/room/index.html"));
-if (!B || !built) {
-  console.log(`\n(browser half skipped: ${!B ? "no BASE_URL" : "no built page at _site/you/room/"})`);
+/* site.quarters.shown (put away on December 20, 2026): with it off the room page is a short note, so its browser half waits until the room is shown again. */
+if (!B || !built || !QUARTERS_SHOWN) {
+  console.log(`\n(browser half skipped: ${!B ? "no BASE_URL" : !built ? "no built page at _site/you/room/" : "the room is put away, site.quarters.shown is off"})`);
 } else {
   const html = readFileSync(join(SITE, "index.html"), "utf8");
   const tag = (html.match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [])[0];

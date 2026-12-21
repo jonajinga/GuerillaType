@@ -32,6 +32,19 @@ if (!B) {
   process.exit(0);
 }
 
+/* Your room is put away while site.quarters.shown is false (December 20,
+   2026): there is no room to time, so this gate says so and passes. The
+   away page is checked by check-quarters. */
+{
+  const { quartersInBuilt } = await import("./lib/help-switch.mjs");
+  const home = await fetch(`${B}/`).then((r) => r.text()).catch(() => "");
+  if (home && !quartersInBuilt(home)) {
+    console.log("\n(quarters-perf skipped: Your room is put away in this build, site.quarters.shown is false.)");
+    console.log(`\n${pass} passed, ${fail} failed`);
+    process.exit(0);
+  }
+}
+
 const { chromium } = await import("./lib/gate-browser.mjs");
 const browser = await chromium.launch();
 const errors = [];

@@ -1,10 +1,10 @@
 ## Keyboards you own
 
-A keyboard you own sits on the desk in your room, and it gives its look to the keyboard under your typing text. It is never worn in your picture: the gorilla always holds the G board. Every keyboard is bought with GuerillaCoin or earned by practice, and anyone can have any of them.
+{% if site.quarters.on %}A keyboard you own sits on the desk in your room, and it gives{% else %}A keyboard you own gives{% endif %} its look to the keyboard under your typing text. It is never worn in your picture: the gorilla always holds the G board. Every keyboard is bought with GuerillaCoin or earned by practice, and anyone can have any of them.
 
 ### How you get one
 
-The [Shop](/guide/supply-depot/) sells whole keyboards and the parts of a keyboard, at {{ quartersGuide.prices.standard }}, {{ quartersGuide.prices.rare }} or {{ quartersGuide.prices.unique }} coins by grade. What you buy goes to [your items](/guide/your-cache/), where **Put on your desk** places it and **Take off your desk** clears the desk. The Shop also has {{ keyboardsGuide.earnedCount }} keyboard things that are earned and never sold. They wait under See all with how to earn them:
+The [Shop](/guide/supply-depot/) sells whole keyboards and the parts of a keyboard, at {{ quartersGuide.prices.standard }}, {{ quartersGuide.prices.rare }} or {{ quartersGuide.prices.unique }} coins by grade. What you buy goes to [your items](/guide/your-cache/), where {% if site.quarters.on %}**Put on your desk** places it and **Take off your desk** clears the desk.{% else %}**Use this keyboard** makes it the one in use and **Stop using it** puts the plain keyboard back.{% endif %} The Shop also has {{ keyboardsGuide.earnedCount }} keyboard things that are earned and never sold. They wait under See all with how to earn them:
 
 {% for e in keyboardsGuide.earned %}- {{ e.name }}, for {{ e.how }}
 {% endfor %}
@@ -12,20 +12,20 @@ The [Shop](/guide/supply-depot/) sells whole keyboards and the parts of a keyboa
 
 The chart counts the {{ keyboardsGuide.earnedCount }} earned things with the rest. Of the Unique keyboards, {{ keyboardsGuide.alive }} have something alive in them: lights that follow the time of day on your own clock, a typewriter whose carriage moves as you type and returns with a soft bell when Sound is on, and a board whose edge light beats with the rhythm of your keys.
 
-### The desk
+### {% if site.quarters.on %}The desk{% else %}The keyboard in use{% endif %}
 
-The desk's **Keyboard** place opens in the Bungalow, the third step of your [room](/guide/your-quarters/). It holds one keyboard you own. Its **Build your keyboard** opens [the workbench](/guide/the-workbench/).
+{% if site.quarters.on %}The desk's **Keyboard** place opens in the Bungalow, the third step of your [room](/guide/your-quarters/). It holds one keyboard you own. Its **Build your keyboard** opens [the workbench](/guide/the-workbench/).{% else %}One keyboard you own is in use at a time. **Build your keyboard**, in [Settings](/settings/keyboard/) and in the Keyboards part of the Shop, opens [the workbench](/guide/the-workbench/).{% endif %}
 
 ### Where it shows
 
-A keyboard on your desk shows in these places.
+A keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %} shows in these places.
 
-- On the desk in your room.
-- Under your typing text, as the colors of the keys and the case. The keys keep the layout you type on, whatever it is: QWERTY, Dvorak, Colemak or any other the site offers.
+{% if site.quarters.on %}- On the desk in your room.
+{% else %}{% endif %}- Under your typing text, as the colors of the keys and the case. The keys keep the layout you type on, whatever it is: QWERTY, Dvorak, Colemak or any other the site offers.
 - In the key map in [Stats](/stats/), which takes the caps and the case only, so its colors still mean what they did.
 {% if site.accounts.enabled %}- On your [public page](/you/page/), on its own card, while **Show my keyboard** is on.
 {% endif %}
-[Use the plain keyboard](/settings/keyboard/#pref-plainKeyboard), in Settings, turns the desk keyboard's colors off for the keyboard under your typing text and the key map. The keyboard you built in the workbench comes first, then the keyboard on your desk, then the plain one.
+[Use the plain keyboard](/settings/keyboard/#pref-plainKeyboard), in Settings, turns the {% if site.quarters.on %}desk {% else %}{% endif %}keyboard's colors off for the keyboard under your typing text and the key map. The keyboard you built in the workbench comes first, then the keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %}, then the plain one.
 
 ### Parts you own
 

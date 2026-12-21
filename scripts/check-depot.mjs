@@ -67,6 +67,14 @@ import { flagSrc } from "../lib/og/flags.js";
 import { CHARACTERS } from "../lib/og/picture.js";
 import { artSource, catalogSource, anchorsSource, itemSources, ART_JS, CATALOG_JS, ANCHORS_JS, ITEMS_DIR } from "./depot-art.mjs";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
+import { QUARTERS_SHOWN, quartersInBuilt } from "./lib/help-switch.mjs";
+/* site.quarters.shown (put away on December 20, 2026): with it off, the Shop
+   and Your items have two parts (You and Keyboards), no room thing or pet
+   ("q:") is shown anywhere, and no link leads to /you/room/. The room's
+   checks run only while it is on; while off, the same pages are checked
+   for its absence. */
+const QON = QUARTERS_SHOWN;
+const SWITCH = QON ? '["You:true","Keyboards:false","Room:false"]' : '["You:true","Keyboards:false"]';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -507,6 +515,9 @@ if (built) {
   chk(/id=picture-gear[^>]*>|href=\/you\/items\/[^>]*id=picture-gear/.test(yp) && /href=\/you\/items\//.test(yp), "Your picture, under You, has its Gear row to Your items");
   const dp = readFileSync(join(SITE, "you/shop/index.html"), "utf8");
   chk(/href="?\/you\/items\/"?/.test(dp), "the Shop has a row to Your items (the third press from the menu)");
+  const ip = readFileSync(join(SITE, "you/items/index.html"), "utf8");
+  chk(quartersInBuilt(dp) === QON && quartersInBuilt(ip) === QON, "the built Shop and Your items carry the room's switch as the gate was started with it");
+  if (!QON) chk(![dp, ip].some((h) => /href="?\/you\/room\b|data-depot-quarters|data-cache-quarters|data-depot-panel="?quarters|data-part="?quarters|Place what you buy/.test(h)), "the room put away: the built Shop and Your items have no Room part, panel, row or link");
   chk(API ? /Signed in, your coins and your gear reach your other devices/.test(dp) : !/Signed in/.test(dp) && /stay in this browser/.test(dp), "the help's line about other devices only with accounts");
   const guideHtml = readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8");
   chk(/id="?guerillacoin"?/.test(guideHtml), "the guide's section, with its anchor");
@@ -602,16 +613,18 @@ if (B && built) {
       chk(JSON.stringify(first.heads) === JSON.stringify(ORDER) && first.open === 0 && first.qheads === 0 && first.kheads === 0 && first.cards === 0, `the Shop (${where}): a shelf a slot, in the groups' one order everywhere (release 301), each closed to start with no card in it, and Keyboards and Room not drawn until the switch shows them`, JSON.stringify(first));
       chk(first.me && first.gone, "your character at the top, wearing what you wear, with no Gear line and no count of what you own (release 432)", JSON.stringify(first));
       /* The switch (release 301, WQ4): three parts, You, Keyboards and Quarters, and nothing that promises what is not there. */
+      await p.evaluate((on) => { window.__QON = on; }, QON);
       const sw = await p.evaluate(async () => {
-        const Q = await import("/assets/js/pages/depot-quarters.js");
+        const Q = window.__QON ? await import("/assets/js/pages/depot-quarters.js") : { SECTIONS: [] };
         return {
           opts: [...document.querySelectorAll("#depot-part .seg__opt")].map((b) => `${b.textContent}:${b.getAttribute("aria-pressed")}`),
           youGroups: [...document.querySelectorAll('[data-depot-panel="you"] .depot-group__title')].map((h) => h.textContent),
-          youShown: !document.querySelector('[data-depot-panel="you"]').hidden, qShown: !document.querySelector('[data-depot-panel="quarters"]').hidden,
+          youShown: !document.querySelector('[data-depot-panel="you"]').hidden, qShown: !!document.querySelector('[data-depot-panel="quarters"]') && !document.querySelector('[data-depot-panel="quarters"]').hidden,
           want: Q.SECTIONS.map((x) => x.head),
         };
       });
       /* The Quarters part is drawn when the switch first shows it (release 433). */
+      if (QON) {
       await p.click('#depot-part [data-part="quarters"]');
       await p.waitForSelector("[data-depot-quarters] .depot-sec", { timeout: 10000 });
       Object.assign(sw, await p.evaluate(() => ({
@@ -619,9 +632,20 @@ if (B && built) {
         qHeads: [...document.querySelectorAll('[data-depot-panel="quarters"] .depot-sec__title')].map((h) => h.textContent),
       })));
       await p.click('#depot-part [data-part="you"]');
-      chk(JSON.stringify(sw.opts) === '["You:true","Keyboards:false","Room:false"]' && JSON.stringify(sw.youGroups) === JSON.stringify(GROUP_ORDER) && sw.youShown && !sw.qShown, `the switch (${where}): You, Keyboards and Room only, You first, with the groups You, Your picture and Typing`, JSON.stringify(sw));
-      chk(JSON.stringify(sw.qGroups) === '["Room"]' && JSON.stringify(sw.qHeads) === JSON.stringify(sw.want) && sw.want.join("|") === "Furniture|Walls and floors|Outside|Pets|Kinds and styles|Art frames", "Room holds the shelves Furniture, Walls and floors, Outside, Pets, Kinds and styles, and Art frames, in that order; a group with nothing for sale is not shown", JSON.stringify(sw));
+      }
+      chk(JSON.stringify(sw.opts) === SWITCH && JSON.stringify(sw.youGroups) === JSON.stringify(GROUP_ORDER) && sw.youShown && !sw.qShown, `the switch (${where}): ${QON ? "You, Keyboards and Room only" : "You and Keyboards only"}, You first, with the groups You, Your picture and Typing`, JSON.stringify(sw));
+      if (QON) chk(JSON.stringify(sw.qGroups) === '["Room"]' && JSON.stringify(sw.qHeads) === JSON.stringify(sw.want) && sw.want.join("|") === "Furniture|Walls and floors|Outside|Pets|Kinds and styles|Art frames", "Room holds the shelves Furniture, Walls and floors, Outside, Pets, Kinds and styles, and Art frames, in that order; a group with nothing for sale is not shown", JSON.stringify(sw));
+      else {
+        /* Room put away: no part, no panel, no shelf, no card or link for it, and nothing for sale that is a room thing. */
+        const away = await p.evaluate(() => ({
+          part: !!document.querySelector('[data-part="quarters"]'), panel: !!document.getElementById("quarters") || !!document.querySelector("[data-depot-quarters]"),
+          links: [...document.querySelectorAll('a[href^="/you/room"]')].length, qcards: document.querySelectorAll('[id^="item-q-"], [id^="depot-sec-q-"]').length,
+          text: /\bYour room\b|Place what you buy/.test(document.querySelector(".depot-main").textContent), meta: !!document.querySelector('meta[name="gt-quarters"]'),
+        }));
+        chk(!away.part && !away.panel && !away.links && !away.qcards && !away.text && !away.meta, `the Shop (${where}): with the room put away there is no Room part, panel, shelf, card or link, and no "Your room" row`, JSON.stringify(away));
+      }
       if (theme === "light" && width === 390) {
+        if (QON) {
         await p.click('#depot-part [data-part="quarters"]');
         await p.waitForTimeout(200);
         const q1 = await p.evaluate(() => ({ you: document.querySelector('[data-depot-panel="you"]').hidden, q: document.querySelector('[data-depot-panel="quarters"]').hidden, pressed: document.querySelector('#depot-part [data-part="quarters"]').getAttribute("aria-pressed") }));
@@ -629,6 +653,17 @@ if (B && built) {
         await p.waitForSelector(".depot-sec", { timeout: 10000 }).catch(() => {});
         const q2 = await p.evaluate(() => document.querySelector('#depot-part [data-part="quarters"]').getAttribute("aria-pressed"));
         chk(q1.you && !q1.q && q1.pressed === "true" && q2 === "true", "choosing Room shows its part and the visit remembers it", JSON.stringify([q1, q2]));
+        } else {
+          /* An address that names the room part opens You. */
+          for (const hash of ["#quarters", "#item-q-shelf-bamboo", "#depot-sec-q-kind"]) {
+            await p.goto(`${B}/you/shop/${hash}`, { waitUntil: "load" });
+            await p.waitForSelector(".depot-sec", { timeout: 10000 }).catch(() => {});
+            const at = await p.evaluate(() => ({ path: location.pathname, you: !document.querySelector('[data-depot-panel="you"]').hidden, pressed: document.querySelector('#depot-part [data-part="you"]').getAttribute("aria-pressed") }));
+            chk(at.path === "/you/shop/" && at.you && at.pressed === "true", `with the room put away, ${hash} opens You`, JSON.stringify(at));
+          }
+          await p.goto(`${B}/you/shop/`, { waitUntil: "load" });
+          await p.waitForSelector(".depot-sec", { timeout: 10000 }).catch(() => {});
+        }
         /* Keyboards (release 303, WQ6): the third part, ten shelves (six at first; the profiles, voices and desk mats came with release K5, the lights with release K6), each keyboard a card with its own drawing and a Buy named for its price. */
         await p.click('#depot-part [data-part="keyboards"]');
         await p.waitForTimeout(200);
@@ -680,7 +715,7 @@ if (B && built) {
             await pk.p.waitForSelector("#item-sheet [data-item-pic] svg", { timeout: 8000 }).catch(() => {});
             const sheet = await pk.p.evaluate(() => ({ text: document.querySelector("#item-sheet").textContent, price: document.querySelector("[data-item-price]") && document.querySelector("[data-item-price]").textContent, art: !!document.querySelector("#item-sheet [data-item-pic] svg") }));
             chk(/Made with Example Keyworks\./.test(sheet.text) && /150/.test(sheet.price || "") && sheet.art, "the maker's name is on that keyboard's own sheet, priced by its grade, drawn from its definition", JSON.stringify(sheet).slice(0, 300));
-            chk(/Its voice and lights play when it is on your desk\. You do not need to buy them separately\./.test(sheet.text), "a partner keyboard with a build says, on its own sheet, that its voice and lights play on the desk without buying them", sheet.text.slice(0, 300));
+            chk((QON ? /Its voice and lights play when it is on your desk\. You do not need to buy them separately\./ : /Its voice and lights play when you use it\. You do not need to buy them separately\./).test(sheet.text), "a partner keyboard with a build says, on its own sheet, that its voice and lights play on the desk without buying them", sheet.text.slice(0, 300));
             await pk.p.keyboard.press("Escape");
             const plainFx = { ...fx, id: "example-keyworks-plain", name: "Plain tenkeyless", voice: undefined, lights: undefined };
             const pp = await open("/you/shop/", { width: 390, theme, partners: [plainFx], seedWith: { own: ["frame-rope"], worn: ["frame-rope"] } });
@@ -901,7 +936,7 @@ if (B && built) {
       await p.waitForTimeout(2000);
       runs.shelf.push(worst(await take()));
       if (!run) opened = await p.evaluate((slot) => document.querySelectorAll(`#depot-sec-${slot} .depot-row .depot-item`).length, fullest);
-      for (const part of ["keyboards", "quarters"]) {
+      for (const part of QON ? ["keyboards", "quarters"] : ["keyboards"]) {
         await p.click(`#depot-part [data-part="${part}"]`);
         await p.waitForTimeout(2000);
         runs[part].push(worst(await take()));
@@ -921,7 +956,7 @@ if (B && built) {
     const fig = Object.fromEntries(Object.entries(runs).map(([k, v]) => [k, middle(v)]));
     console.log(`  depot, 4x slower CPU at 390 x 844, longest task in ms (middle of three; runs ${JSON.stringify(runs)})`);
     chk(closed === 0 && opened > 0, "a closed shelf holds no card; its cards are made when it opens", JSON.stringify({ closed, opened }));
-    for (const [what, ms] of [["load", fig.load], ["opening the fullest shelf", fig.shelf], ["showing Keyboards", fig.keyboards], ["showing Room", fig.quarters], ["opening the flags sheet", fig.flags]]) {
+    for (const [what, ms] of [["load", fig.load], ["opening the fullest shelf", fig.shelf], ["showing Keyboards", fig.keyboards], ...(QON ? [["showing Room", fig.quarters]] : []), ["opening the flags sheet", fig.flags]]) {
       chk(ms <= MAX_TASK, `no freeze on a slow phone: the longest task on ${what} is ${ms} ms, at most ${MAX_TASK}`, JSON.stringify(runs));
     }
   }
@@ -940,7 +975,7 @@ if (B && built) {
     await p.waitForSelector(".depot-sec", { timeout: 10000 }).catch(() => {});
     await p.waitForSelector("[data-depot-me] svg", { timeout: 5000 }).catch(() => {});
     const seen = [];
-    for (const part of ["you", "keyboards", "quarters"]) {
+    for (const part of QON ? ["you", "keyboards", "quarters"] : ["you", "keyboards"]) {
       await p.click(`#depot-part [data-part="${part}"]`);
       await p.waitForTimeout(150);
       const sums = p.locator(`[data-depot-panel="${part}"] .depot-sec > summary`);
@@ -973,11 +1008,12 @@ if (B && built) {
     /* Each is in Your cache. */
     await p.goto(`${B}/you/items/`, { waitUntil: "load" });
     await p.waitForSelector(".cache-row", { timeout: 10000 }).catch(() => {});
-    const cacheIds = { "item-neck-tags": "neck-tags", "item-frame-rope": "frame-rope", "item-flag-cc-fr": "flag-cc-fr", "item-q-shelf-bamboo": "q-shelf-bamboo", "item-keyboard-form-60": "keyboard-form-60" };
+    const cacheIds = { "item-neck-tags": "neck-tags", "item-frame-rope": "frame-rope", "item-flag-cc-fr": "flag-cc-fr", ...(QON ? { "item-q-shelf-bamboo": "q-shelf-bamboo" } : {}), "item-keyboard-form-60": "keyboard-form-60" };
+    if (!QON) chk(!(await p.evaluate(() => !!document.getElementById("q-shelf-bamboo") || !!document.querySelector("[data-thing], [data-cache-quarters]"))), "with the room put away, Your items lists nothing for it, though the profile still owns a room thing");
     const listed = await p.evaluate((want) => Object.values(want).filter((id) => !document.getElementById(id)), cacheIds);
     chk(!listed.length, "everything you own, in each group, is listed in Your items", JSON.stringify(listed));
     /* A link to what you own goes to Your cache, from the address and when the address changes. */
-    for (const [hash, want] of [["#item-neck-tags", "/you/items/#neck-tags"], ["#item-flag-cc-fr", "/you/items/#flag-cc-fr"], ["#item-q-shelf-bamboo", "/you/items/#q-shelf-bamboo"], ["#item-keyboard-form-60", "/you/items/#keyboard-form-60"]]) {
+    for (const [hash, want] of [["#item-neck-tags", "/you/items/#neck-tags"], ["#item-flag-cc-fr", "/you/items/#flag-cc-fr"], ...(QON ? [["#item-q-shelf-bamboo", "/you/items/#q-shelf-bamboo"]] : []), ["#item-keyboard-form-60", "/you/items/#keyboard-form-60"]]) {
       await p.goto(`${B}/you/shop/${hash}`, { waitUntil: "load" });
       await p.waitForURL((u) => /\/you\/items\//.test(u.pathname), { timeout: 5000 }).catch(() => {});
       const at = await p.evaluate(() => location.pathname + location.hash);
@@ -1016,7 +1052,7 @@ if (B && built) {
     }));
     chk(g1.rows === own.length && JSON.stringify(g1.worn) === JSON.stringify(["band-woodland", "frame-leaves", "head-cap", "neck-flannel"]) && JSON.stringify(g1.groups) === JSON.stringify(["You", "Your picture"]) && g1.count === "Gear 2 of 4" && g1.pic === "outfit" && !g1.wide,
       `Your items (${where}): every item as a quiet row in the groups' order, where it is at the right, the gear counted, the picture wearing it`, JSON.stringify(g1));
-    chk(JSON.stringify(g1.opts) === '["You:true","Keyboards:false","Room:false"]' && !g1.slotFilter && g1.chevrons === 0, "the switch of You, Keyboards and Room stands in place of the slot filter, and a row that opens the sheet has no chevron", JSON.stringify(g1));
+    chk(JSON.stringify(g1.opts) === SWITCH && !g1.slotFilter && g1.chevrons === 0, `the switch of ${QON ? "You, Keyboards and Room" : "You and Keyboards"} stands in place of the slot filter, and a row that opens the sheet has no chevron`, JSON.stringify(g1));
     chk(JSON.stringify(g1.foot) === JSON.stringify(API ? ["Shop /you/shop/ true", "Trades /you/trades/ true"] : ["Shop /you/shop/ true"]), "the foot leads to the Shop, and with accounts to Trades, each with a chevron right", JSON.stringify(g1.foot));
     await shot(p, `cache-${width}-${theme}-${who}`);
     if (theme === "light" && width === 390) {
@@ -1043,11 +1079,16 @@ if (B && built) {
       const g3 = await p.evaluate(() => ({ cap: document.querySelector('[data-more="head-cap"] .cache-row__state').textContent, kit: document.querySelector('[data-kit="Field day"]').getAttribute("aria-pressed") }));
       chk(g3.cap === "Worn" && g3.kit === "true", "a kit saved, then worn again with one press", JSON.stringify(g3));
       /* The Quarters part: the same rows for what you own for your quarters, and the visit remembers the choice. */
+      if (QON) {
       await p.click('#cache-part [data-part="quarters"]');
       await p.waitForTimeout(150);
       const q1 = await p.evaluate(() => ({ you: document.querySelector('[data-cache-panel="you"]').hidden, q: document.querySelector('[data-cache-panel="quarters"]').hidden, empty: !document.querySelector("[data-cache-quarters-empty]").hidden }));
       chk(q1.you && !q1.q && q1.empty, "Room says plainly that you own nothing for your room yet", JSON.stringify(q1));
       await p.click('#cache-part [data-part="you"]');
+      } else {
+        const q1 = await p.evaluate(() => ({ part: !!document.querySelector('[data-part="quarters"]'), panel: !!document.querySelector("[data-cache-panel=quarters], [data-cache-quarters], [data-cache-quarters-empty]"), links: document.querySelectorAll('a[href^="/you/room"]').length }));
+        chk(!q1.part && !q1.panel && !q1.links, "with the room put away, Your items has no Room part, panel, empty note or link", JSON.stringify(q1));
+      }
       /* You, and the header's button, wear it too. */
       await p.goto(B + "/menu/you/", { waitUntil: "load" });
       /* The dressed drawing loads its items' pictures after the page

@@ -125,6 +125,8 @@
     </header>
 
     <div class="u-body glist">
+      {#- Put away on December 20, 2026 (site.quarters.shown, src/_data/site.js): with it off there is no room section here, and the trophies and the reading rows below stand alone as "Trophies" and "Reading" (pages/u-boot.js, paintShelves). -#}
+{%- if site.quarters.on %}
       {#- Your quarters (plans/quarters.md, Q2b; quarters board 1,
           decisions 10, 19 and 26), under the figures: the room at its
           step, then the first three trophies of its shelf (with Show my
@@ -146,8 +148,9 @@
           </div>
         </figure>
       </section>
+{%- endif %}
       {#- Your keyboard (release 303, WQ6; plans/keyboards.md): the keyboard
-          on the desk of their quarters, on its stand, with Show my
+          they put on their desk, on its stand, with Show my
           keyboard on. Drawn by keyboards/draw.js, loaded only when the
           part is there. -#}
       <section class="glist__group" aria-labelledby="u-keyboard-h" data-u-part="keyboard" hidden>
@@ -182,11 +185,11 @@
         <template id="u-build-icons"><span data-icon="play">{% inlineSvg "play" %}</span><span data-icon="square">{% inlineSvg "square" %}</span></template>
       </section>
       <section class="glist__group" aria-labelledby="u-trophies-h" id="u-trophies" hidden>
-        <h2 class="glist__title" id="u-trophies-h">Trophy shelf</h2>
+        <h2 class="glist__title" id="u-trophies-h">{{ "Trophy shelf" if site.quarters.on else "Trophies" }}</h2>
         <ul class="u-pins" id="u-trophy-list"></ul>
       </section>
       <section class="glist__group" aria-labelledby="u-shelf-h" id="u-shelf" hidden>
-        <h2 class="glist__title" id="u-shelf-h">Library shelf</h2>
+        <h2 class="glist__title" id="u-shelf-h">{{ "Library shelf" if site.quarters.on else "Reading" }}</h2>
         <div class="glist__rows" id="u-shelf-rows"></div>
       </section>
       <section class="glist__group" aria-labelledby="u-bests-h" data-u-part="records">

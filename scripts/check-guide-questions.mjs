@@ -27,7 +27,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { rank, FLOOR, fold } from "../src/assets/js/help/terms.js";
-import { helpOn } from "./lib/help-switch.mjs";
+import { helpOn, QUARTERS_SHOWN } from "./lib/help-switch.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = resolve(process.env.SITE || join(ROOT, "_site"));
@@ -71,9 +71,12 @@ const index = (() => {
    on December 15, 2026): the map marks them `help`. */
 const MAP = (await import(join(ROOT, "scripts", "lib", "guide", "map", "index.mjs"))).default;
 const helpSlugs = new Set(MAP.flatMap((t) => t.groups.flatMap((g) => g.articles.filter((a) => a.help).map((a) => a.slug))));
+/* The six articles about Your room are marked `quarters`: asked only while
+   site.quarters.shown is true (put away on December 20, 2026). */
+const quartersSlugs = new Set(MAP.flatMap((t) => t.groups.flatMap((g) => g.articles.filter((a) => a.quarters).map((a) => a.slug))));
 const allQuestions = JSON.parse(readFileSync(join(ROOT, "scripts", "lib", "guide", "questions.json"), "utf8"));
-const questions = helpOn() ? allQuestions : allQuestions.filter((x) => !helpSlugs.has(x.article));
-if (questions.length < allQuestions.length) console.log(`  (${allQuestions.length - questions.length} questions about Ask the guide's own articles are left out while it is put away)`);
+const questions = allQuestions.filter((x) => (helpOn() || !helpSlugs.has(x.article)) && (QUARTERS_SHOWN || !quartersSlugs.has(x.article)));
+if (questions.length < allQuestions.length) console.log(`  (${allQuestions.length - questions.length} questions about articles that are put away (Ask the guide, Your room) are left out)`);
 const guideWiki = (await import(join(ROOT, "src", "_data", "guideWiki.js"))).default;
 const bySlug = new Map(guideWiki.articles.map((a) => [a.slug, a]));
 

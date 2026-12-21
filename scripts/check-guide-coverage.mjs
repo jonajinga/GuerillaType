@@ -48,7 +48,7 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import { parse } from "./lib/command-index.mjs";
-import { helpOn, coachAskOn } from "./lib/help-switch.mjs";
+import { helpOn, coachAskOn, QUARTERS_SHOWN } from "./lib/help-switch.mjs";
 
 /* The last release of the plan turns this to false: from then on a key no
    article claims fails the gate (plans/guide-wiki.md, 4.2). */
@@ -79,6 +79,9 @@ async function collect() {
   };
   walk(nav.sections);
   walk(nav.footer);
+  /* Your room, while site.quarters.shown is false (put away on December 20,
+     2026): the page has no key, and the article that claims it is not built. */
+  if (!QUARTERS_SHOWN) { keys.delete("page:/you/room/"); putAway.add("page:/you/room/"); }
 
   const copy = await mod("src/assets/js/util/settings-copy.js");
   const OWNER_ONLY = new Set(["push-owner"]);
