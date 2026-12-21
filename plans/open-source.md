@@ -260,7 +260,7 @@ Disk for a first change is about 5 GB: the checkout, the history, the modules an
 
 **Recommendation.**
 
-- **A small build.** `GT_SMALL=1` builds the whole site with a sample of the data: a dozen books, a hundred encyclopedia articles, one letter of the dictionary, every word list. Aim for under one minute and under 300 MB. Every page template is still built, so most gates still mean something. The sample lives in the repository (a few megabytes), so the small build needs no network. This also answers the data question: after the move to the bucket, the repository keeps the sample, and `npm run data` fetches the full set for the few who need it.
+- **A small build.** `GT_SMALL=1` builds the whole site with a sample of the data: a dozen books, a hundred encyclopedia articles, one letter of the dictionary, every word list. Aim for under one minute and under 300 MB. Every page template is still built, so most gates still mean something. The sample lives in the repository (a few megabytes), so the small build needs no network. This also answers the data question: after the move to the bucket, the repository keeps the sample, and `npm run data` fetches the full set for the few who need it. (Not chosen: the data stays in the repository; see the decision below.)
 - **`GT_DATA_ORIGIN`** names where the built site reads its data, with the owner's bucket as the default for the owner's build only (angle 7).
 - **`npm run serve`**, a twenty-line Node server for `_site`, so the same command works on every system. **`npm test`** runs the node-only gates a first change most often needs: `public-clean`, `voice`, `changelog`, `anchors`, and the new `check-licenses`.
 - **An `engines` field and an `.nvmrc`** for Node 22.
@@ -276,6 +276,10 @@ Disk for a first change is about 5 GB: the checkout, the history, the modules an
 6. Open the pull request. The checks run by themselves.
 
 **Who.** Releases (OS4 for the small build and scripts, OS5 for the data, which rides with the bucket release).
+
+**Decided December 21, 2026: the data stays in the repository.** Release 585 serves the reading data from the data host, but the host holds only the built files, and Cloudflare's build reads the source files from its clone of the repository. So the books, the encyclopedia and the dictionary stay in the repository, and the live build never depends on a download. `GT_DATA_ORIGIN` names the host; the live site's build sets it, and a copy's build reads no one else's host. A contributor who does not want 2 GB uses the small build with a partial clone and sparse checkout (`docs/start.md`, "A lighter clone"). The history rewrite then cleans the names and messages, and a full clone stays about 2 GB.
+
+*A later option, not chosen:* move the source files to the bucket too, under a prefix of their own, and have the build download them (about 1.2 GB) on every build, with `npm run data` doing the same on a contributor's machine; the repository would keep only the small build's sample. Clones would shrink to a few hundred megabytes. The cost: every live build would depend on the bucket, and a failed download would have to stop the build.
 
 ## 4. Quality gates for outside changes
 
@@ -562,7 +566,7 @@ Sizes: S is an hour or two of a session, M is half a day, L is a day or more. Nu
 | OS2 | The legal words | S | `LICENSES.md`, the name and patent statements, the terms page brought in line, the privacy page's sentences, `check-licenses` | Questions 1 and 2 |
 | OS3 | Three records | S | The sources of `en-advanced` and the Scrabble list, and the one unlicensed package, recorded or replaced | None |
 | OS4 | The fast first loop | M | `GT_SMALL=1` with its sample data, `npm run serve`, `npm test`, `engines` and `.nvmrc`, `docs/start.md`, the steady clock test | None |
-| OS5 | Data for contributors | M | `GT_DATA_ORIGIN`, `npm run data`, the sample kept in the repository; rides with the release that moves the reading data to the bucket | The bucket's release |
+| OS5 | Data for contributors | S | `GT_DATA_ORIGIN` names the data host, with no default on Cloudflare; the data stays in the repository (decided December 21, 2026, below); a lighter clone for contributors by partial clone and sparse checkout (`docs/start.md`) | The bucket's release |
 | | The history rewrite | L | Not a release of the site. Decided December 21, 2026. Prepared by the coordinating session alone on a private copy, when no other session holds unmerged work; proved, then pushed by the owner. `public-clean` learns to read authors and messages | Question 3; OS5, so the data leaves the history in the same pass |
 | OS6 | An honest copy | M | Identity in one file, analytics and the account service off unless named, the address gate, `docs/your-own-copy.md`, `docs/rules.md`, kinder gate messages, the two lines atop CLAUDE.md | The owner's step 12 |
 | OS7 | Checks on pull requests | M | The three workflows, `CODEOWNERS`, the lockfile gate, the weekly audit | OS4 |

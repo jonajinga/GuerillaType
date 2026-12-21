@@ -45,6 +45,23 @@ This page takes you from nothing to a pull request. It assumes you know Git and 
 
 6. **Open the pull request.** Fill in its form. The checks run by themselves.
 
+## A lighter clone
+
+The whole checkout is about 2 GB, most of it books and the 1911 encyclopedia. The small build reads only a dozen books and every tenth file of the encyclopedia, so you can leave the rest out with Git's partial clone and sparse checkout. This checkout is about 680 MB, and `GT_SMALL=1` builds and `npm test` pass in it:
+
+```sh
+git clone --filter=blob:none --no-checkout https://github.com/<you>/GuerillaType.git
+cd GuerillaType
+git sparse-checkout set --no-cone '/*' '!/src/data/books/*' '!/src/data/eb1911/a/*' '/src/data/eb1911/a/*0.json' \
+  '/src/data/books/pride-and-prejudice.json' '/src/data/books/frankenstein.json' '/src/data/books/dracula.json' \
+  '/src/data/books/a-christmas-carol.json' '/src/data/books/treasure-island.json' '/src/data/books/the-time-machine.json' \
+  '/src/data/books/peter-pan.json' '/src/data/books/heart-of-darkness.json' '/src/data/books/hamlet.json' \
+  '/src/data/books/romeo-and-juliet.json' '/src/data/books/the-call-of-cthulhu.json' '/src/data/books/a-modest-proposal.json'
+git checkout main
+```
+
+The books are the twelve `lib/small.js` names. Git fetches a file's history only when a command needs it. In this checkout only the small build works; for a full build, `git sparse-checkout disable` brings every file back. `--filter=blob:limit=1m` alone saves only the history, since the checkout still downloads every current file.
+
 ## Seeing a build
 
 `npm run serve` serves `_site` at http://127.0.0.1:8765/, the same on every system. `PORT=9000 npm run serve` moves it.
