@@ -227,7 +227,8 @@ if (!built) {
        panel, with Race at its top), and Weekly leagues is one of its rows:
        Ranked runs, then Race, Duels and Weekly leagues, then Leaderboards. */
     chk(/href="?\/ranked\/"?[\s\S]*?href="?\/race\/"?[\s\S]*?href="?\/d\/"?[\s\S]*?href="?\/leagues\/"?[\s\S]*?href="?\/leaderboards\/"?/.test(compete), "Compete's page has Weekly leagues among its large places, in Head to head after Race and Duels, before Leaderboards");
-    chk(GUIDE.every((s) => guide.includes(s)), "the guide's section is there");
+    /* The built page shows a link as its words alone. */
+    chk(GUIDE.map((s) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")).every((s) => guide.includes(s)), "the guide's section is there");
     chk(PRIVACY.every((s) => priv.includes(s)), "and the privacy paragraph");
   }
 }
