@@ -1,5 +1,5 @@
 /* Reported race runs and duel runs (P3 of the rating plan; lb/reported.ts,
-   lb/routes.ts POST /lb/report, migration 0105):
+   lb/routes.ts POST /lb/report, migration 0106):
    - a signed-in person reports another's race run or friends' duel run
      with one of three reasons, and the report is one row of lb_flags;
    - their own run, a codename that did not run it, an unknown id, a bad
