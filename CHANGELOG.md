@@ -18,6 +18,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release R2: the reading data moves to its own host (2026-12-21)
+
+- Cloudflare Pages takes 20,000 files in a deploy, and the accounts build held 17,887. The books' outlines and parts (3,752 files), the 1911 encyclopedia (1,081), the dictionary (787) and the covers with their thumbnail sheets (1,697) now come from https://data.guerillatype.com in the build Cloudflare makes; that build holds 10,570 files. Every other build, and every gate, still serves them from _site.
+- One base for all of them (lib/data-origin.js, `site.data`), carried to the scripts by <meta name="gt-data"> and read by engine/data-url.js; the inline scripts of the practice page and the book reader write the same addresses. Each data file's address ends in ?v=, a hash of the data, the same on every machine, so a changed file is never served stale.
+- The service worker keeps the data host's files for offline as it kept /data/, and lets the covers through to the browser's cache. A cover chosen as the background before the move is found at its new address from the first paint.
+- scripts/r2-sync.mjs (npm run r2-sync, --dry-run, --prune) uploads what changed through the Cloudflare API, the manifest last. Run it after a production build and before the push. check-r2-data (npm run r2-data) holds the sources, either build and the manifest, and runs the sync against a stand-in.
+- No What's new entry: a visitor sees nothing new.
+
 ## Release 583: Watch your duels again (2026-12-21)
 
 - The owner's request of December 20, 2026: the sheet "Your record" with one person (social/duel-record-sheet.js, opened from Duels and from a person's page) listed the last ten duels as speeds and a date that led nowhere. Each result now names the duel it came from, and its row is a link row (the whole row, 44 px, a chevron, named "Watch the duel of December 17: ..."): a friends' duel to /practice/?duel=<id>, an open duel to /practice/?open=<code>&with=<handle>, a live duel to its replay, /practice/?live=<code>&replay=1. A result kept before this release names none and stays a plain row. Released as 583, order 611.
