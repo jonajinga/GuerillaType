@@ -93,16 +93,38 @@ async function get(url) {
   return r.text();
 }
 
-/* The article's text at its revision (the parsed page of that revision
-   id, so a later edit cannot move the evidence) and the source's page. */
+/* The article's body at its revision: the API's parse of that revision id,
+   so a later edit cannot move the evidence. The API answers a busy shared
+   address with HTTP 429, so when it refuses, the same revision is read
+   from the ordinary page view (index.php?oldid=), which is served from the
+   cache and names its page and revision. Either way the revision must
+   belong to the article the fact names, or nothing is kept. */
+async function articleAt(f) {
+  const rev = String(f.article.revision), want = String(f.article.title);
+  const same = (t) => String(t).replace(/_/g, " ") === want;
+  try {
+    const j = JSON.parse(await get(`https://en.wikipedia.org/w/api.php?action=parse&oldid=${encodeURIComponent(rev)}&prop=text&format=json&formatversion=2`));
+    if (j.parse && typeof j.parse.text === "string") {
+      if (!same(j.parse.title)) throw new Error(`revision ${rev} is of "${j.parse.title}", not "${want}"`);
+      return j.parse.text;
+    }
+  } catch (e) { if (/ is of "/.test(e.message)) throw e; }
+  const page = await get(`https://en.wikipedia.org/w/index.php?oldid=${encodeURIComponent(rev)}`);
+  const name = /"wgPageName":"((?:[^"\\]|\\.)*)"/.exec(page), id = /"wgRevisionId":(\d+)/.exec(page);
+  if (!name || !id || id[1] !== rev) throw new Error(`no text at revision ${rev}`);
+  const title = JSON.parse(`"${name[1]}"`);
+  if (!same(title)) throw new Error(`revision ${rev} is of "${title.replace(/_/g, " ")}", not "${want}"`);
+  const start = page.lastIndexOf("<", page.indexOf('id="mw-content-text"')), end = page.lastIndexOf("<", page.indexOf('id="catlinks"'));
+  return page.slice(Math.max(start, 0), end > start ? end : undefined);
+}
+
+/* The article's text at its revision and the source's page. */
 export async function fetchFact(batch, f) {
   fs.mkdirSync(path.join(CACHE, batch), { recursive: true });
   const art = cacheFile(batch, f.id, "article"), src = cacheFile(batch, f.id, "source");
   const done = [];
   if (!fs.existsSync(art)) {
-    const j = JSON.parse(await get(`https://en.wikipedia.org/w/api.php?action=parse&oldid=${encodeURIComponent(f.article.revision)}&prop=text&format=json&formatversion=2`));
-    if (!j.parse || typeof j.parse.text !== "string") throw new Error(`${f.id}: no text at revision ${f.article.revision}`);
-    fs.writeFileSync(art, plainText(j.parse.text) + "\n");
+    fs.writeFileSync(art, plainText(await articleAt(f)) + "\n");
     done.push("article");
   }
   if (!fs.existsSync(src)) {
