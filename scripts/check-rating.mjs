@@ -18,6 +18,11 @@
         passages of each length, every character typeable, each id a
         passage of its work and its text the work's own, the file frozen
         (count, ends and checksum pinned), and none left out by the read.
+     E. The rated songs pool (P7, engine/ranked-songs.js): 400 stanzas
+        of each length, every character typeable, each id a verse of its
+        song and its text the song's own, none left out by the read, the
+        first id, the last id and the checksum pinned (the pool is not
+        frozen until the read is done).
 
    Build (with _site): the page is built only with accounts.
 
@@ -36,13 +41,15 @@ import {
   BEST_RUNS, KIND_CAP, SHORT_CAP, RATED_KINDS, blendDifficulty, countedRuns, observeDifficulty, isFreshBoard, isRatedBoard, isShortBoard, kindOf,
   lengthFactor, perRunAverage, placeText, placeWeight, priorOf, ratingOf, raceKindOf, runPoints,
 } from "../src/assets/js/engine/rating.js";
-import { boardPlainLetters, rankedText, useRankedDialogue, useRankedQuotes } from "../src/assets/js/engine/ranked.js";
+import { boardPlainLetters, rankedText, useRankedDialogue, useRankedQuotes, useRankedSongs } from "../src/assets/js/engine/ranked.js";
 import QUOTES from "../src/assets/js/engine/ranked-quotes.js";
 import DIALOGUE from "../src/assets/js/engine/ranked-dialogue.js";
 import { dialoguePieces } from "../src/assets/js/engine/dialogue.js";
 import { typedOk } from "../src/assets/js/util/typeset.js";
 import { workExchanges } from "./lib/dialogue.mjs";
 import { readLeftOut } from "./lib/rated-dialogue-left-out.mjs";
+import SONGS from "../src/assets/js/engine/ranked-songs.js";
+import { readLeftOut as readSongsLeftOut } from "./lib/rated-songs-left-out.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -55,6 +62,7 @@ const chk = (ok, n, x = "") => {
 const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 useRankedQuotes(QUOTES);
 useRankedDialogue(DIALOGUE);
+useRankedSongs(SONGS);
 
 /* The sentence the Rating page shows to everyone (the plan, P1). */
 const RULE = "Your best 250 runs count. Each counts a little less than the one before it, and none counts less than a hundredth.";
@@ -130,7 +138,7 @@ console.log("\n## A. The worked numbers");
 
 console.log("\n## B. The rated boards");
 {
-  chk(RATED_KINDS.map((k) => k.name).join() === "Quotes and passages,Dialogue,Tests,Punctuation and numbers,Code,Races and duels", "the kinds rated so far: Quotes and passages, Dialogue, Tests, Punctuation and numbers, Code, and Races and duels (release 579, P5; dialogue, P6)", RATED_KINDS.map((k) => k.name).join());
+  chk(RATED_KINDS.map((k) => k.name).join() === "Quotes and passages,Dialogue,Songs,Tests,Punctuation and numbers,Code,Races and duels", "the kinds rated so far: Quotes and passages, Dialogue, Songs, Tests, Punctuation and numbers, Code, and Races and duels (release 579, P5; dialogue, P6; songs, P7)", RATED_KINDS.map((k) => k.name).join());
   chk(raceKindOf("words-50") === "races" && raceKindOf("daily") === "races" && raceKindOf("quote-short") === "races" && raceKindOf("q-anthony-failure") === "races" && raceKindOf("weekly") === "races"
     && raceKindOf("words-10") === null && raceKindOf("words-25") === null && raceKindOf("words-100") === null && raceKindOf("") === null,
     "a race or a duel is rated on the texts a board rates, as Races and duels, and on no other (P5)");
@@ -141,6 +149,8 @@ console.log("\n## B. The rated boards");
   const dlg = ["dialogue-short", "dialogue-medium", "dialogue-long"];
   chk(dlg.every((b) => kindOf(b) === "dialogue" && isRatedBoard(b) && raceKindOf(b) === "races" && !isFreshBoard(b) && boardPlainLetters(b)), "the three dialogue boards are rated, each run of one a fixed text, as the kind Dialogue", dlg.filter((b) => kindOf(b) !== "dialogue").join());
   chk(dlg.every((b, i) => rankedText(b, 7).length > 0 && rankedText(b, 7) === DIALOGUE[["short", "medium", "long"][i]][7 % 400].text), "a dialogue board's seed picks a passage of the pool, the seed modulo 400");
+  chk(kindOf("song") === "songs" && isRatedBoard("song") && raceKindOf("song") === "races" && !isFreshBoard("song") && boardPlainLetters("song"), "the song board is rated, each run of one a fixed text, as the kind Songs");
+  chk(rankedText("song", 7) === SONGS[7].text && rankedText("song", 1207) === SONGS[7].text, "the song board's seed picks a stanza of the pool, the seed modulo 1,200");
   chk(kindOf("time-60-pn") === "pn" && kindOf("time-60-pn-pl") === "pn" && kindOf("code-js") === "code" && kindOf("code-sql") === "code", "punctuation and numbers, and each code list, are kinds of their own");
   const unrated = ["time-30", "time-120", "words-10", "words-25", "words-100", "time-600", "time-30-pl", "q-no-such-quote", ""];
   chk(unrated.every((b) => !isRatedBoard(b)), "a board outside the rated kinds is not rated", unrated.filter(isRatedBoard).join());
@@ -225,6 +235,41 @@ console.log("\n## D. The rated dialogue pool");
   chk(!all.some((e) => left.has(e.id)), `none of the ${left.size} passages left out by the read is in the pool (notes/rated-dialogue-left-out.md)`, all.filter((e) => left.has(e.id)).map((e) => e.id).join(", "));
   const sha = createHash("sha256").update(JSON.stringify(Object.fromEntries(bands.map(([b]) => [b, DIALOGUE[b]])))).digest("hex");
   chk(DIALOGUE.short[0].id === FIRST && DIALOGUE.long[399].id === LAST && sha === SHA, "the file is the frozen pool: its first and last ids and its checksum are pinned", `${DIALOGUE.short[0].id} ${DIALOGUE.long[399].id} ${sha}`);
+}
+
+console.log("\n## E. The rated songs pool");
+{
+  /* The pool is frozen once the owner's read is done (scripts/
+     build-ranked-songs.mjs, FROZEN). Until then these three change
+     with each build and are set again from its last lines. */
+  const FIRST = "the-rose-of-england.0.9", LAST = "now-winter-nights-enlarge.0.0";
+  const SHA = "8fece65898d928f0aad46e54ffd0e3404a82710c739b138e5c4dc122e2216fc9";
+  /* The long band's floor is 290, not the 400 the owner decided: the
+     songs hold 97 distinct stanzas of 400 to 600 (build-ranked-songs.mjs). */
+  const bands = [["short", 120, 250], ["medium", 250, 290], ["long", 290, 601]];
+  chk(Array.isArray(SONGS) && SONGS.length === 1200, "1,200 stanzas in one list", String(SONGS.length));
+  chk(bands.every(([, lo, hi], i) => SONGS.slice(i * 400, i * 400 + 400).every((e) => e.text.length >= lo && e.text.length < hi)), "400 of each length in order: short 120 to under 250, medium 250 to under 290, long 290 to 600 characters",
+    SONGS.filter((e, i) => { const [, lo, hi] = bands[Math.floor(i / 400)]; return e.text.length < lo || e.text.length >= hi; }).slice(0, 3).map((e) => e.id).join());
+  chk(SONGS.every((e) => typedOk(e.text) && !/\n/.test(e.text) && !/^ | $|  /.test(e.text) && !e.text.includes("\u2026")), "every character is typeable (typedOk), single spaces, no line break, no ellipsis glyph",
+    SONGS.filter((e) => !typedOk(e.text)).slice(0, 3).map((e) => e.id).join());
+  chk(new Set(SONGS.map((e) => e.id)).size === 1200 && new Set(SONGS.map((e) => e.text)).size === 1200, "no id and no text twice");
+  /* Each id is a verse of its own song, and its text the song's. */
+  const songsById = new Map();
+  for (let n = 0; n < 16; n++) for (const s of Object.values(JSON.parse(read(`src/data/songs/${n}.json`)))) songsById.set(s.id, s);
+  const lostS = [], movedS = [];
+  for (const e of SONGS) {
+    const m = /^(.+)\.(\d+)\.(\d+)$/.exec(e.id);
+    const s = m && songsById.get(m[1]);
+    const p = s && s.chapters[Number(m[2])] && s.chapters[Number(m[2])].paragraphs[Number(m[3])];
+    if (!p || e.song !== m[1]) { lostS.push(e.id); continue; }
+    if (p.text.split("\n").join(" ") !== e.text || e.title !== s.title || e.writers !== s.writer || e.year !== s.year) movedS.push(e.id);
+  }
+  chk(lostS.length === 0, "every id is a verse of its song in the songs' data", lostS.slice(0, 3).join(", "));
+  chk(movedS.length === 0, "every text is its song's own words, and its title, writers and year are the song's", movedS.slice(0, 3).join(", "));
+  const leftS = readSongsLeftOut();
+  chk(!SONGS.some((e) => leftS.has(e.id)), `none of the ${leftS.size} stanzas left out by the read is in the pool (notes/rated-songs-left-out.md)`, SONGS.filter((e) => leftS.has(e.id)).map((e) => e.id).join(", "));
+  const shaS = createHash("sha256").update(JSON.stringify(SONGS)).digest("hex");
+  chk(SONGS[0].id === FIRST && SONGS[1199].id === LAST && shaS === SHA, "the file is the pool as built: its first and last ids and its checksum are pinned (frozen once the read is done)", `${SONGS[0].id} ${SONGS[1199].id} ${shaS}`);
 }
 
 /* ================================================================ build */

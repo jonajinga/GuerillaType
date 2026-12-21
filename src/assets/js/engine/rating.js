@@ -30,12 +30,13 @@ import { plainKey, baseLetter } from "./plain-keys.js";
 
 /* The kinds a rated run can be, in the order the Rating page lists them
    (the plan's breakdown). Only the kinds with rated boards today are
-   here; long facts and songs join as they are rated. Races
+   here; long facts join as they are rated. Races
    and duels (P5) have no boards of their own: a live race or a duel
    typed on a rated text is rated, kind "races". */
 export const RATED_KINDS = Object.freeze([
   Object.freeze({ id: "quotes", name: "Quotes and passages" }),
   Object.freeze({ id: "dialogue", name: "Dialogue" }),
+  Object.freeze({ id: "songs", name: "Songs" }),
   Object.freeze({ id: "tests", name: "Tests" }),
   Object.freeze({ id: "pn", name: "Punctuation and numbers" }),
   Object.freeze({ id: "code", name: "Code" }),
@@ -51,7 +52,7 @@ export const kindName = (id) => (RATED_KINDS.find((k) => k.id === id) || {}).nam
 
 /* The kind of a board's runs, or null when the board is not rated.
    Quotes and passages: the three quote boards, a quote's own board, and
-   the text of the year. Dialogue: the three dialogue boards. Tests: 15 seconds, 60 seconds, 50 words, the
+   the text of the year. Dialogue: the three dialogue boards. Songs: the song board. Tests: 15 seconds, 60 seconds, 50 words, the
    Daily, the Weekly and the weekly hour (decision 12), in every
    language. Punctuation and numbers: its 60-second test. Code: each
    code list's 60-second test. */
@@ -61,6 +62,7 @@ export function kindOf(board) {
   if (!spec) return null;
   if (spec.list === "quote" || spec.yearly) return "quotes";
   if (spec.list === "dialogue") return "dialogue";
+  if (spec.list === "song") return "songs";
   if (spec.list === "code") return "code";
   if (spec.decor === "pn") return "pn";
   if (spec.hour || spec.weekly || spec.daily || RATED_TESTS.includes(spec.test)) return "tests";
@@ -76,11 +78,11 @@ export const raceKindOf = (board) => (kindOf(board) !== null ? "races" : null);
 
 /* Is each run of this board its own text? A board that draws fresh words
    on every run (a timed test, a word count, code) is; a quote, a dialogue
-   passage, a book passage, the Daily, the Weekly, the text of the year,
+   passage, a song's stanza, a book passage, the Daily, the Weekly, the text of the year,
    and the weekly hour are one text each. A fresh board's difficulty is learned per board. */
 export function isFreshBoard(board) {
   const spec = boardSpec(board);
-  return !!spec && spec.windowed && spec.list !== "quote" && spec.list !== "quote-one" && spec.list !== "dialogue";
+  return !!spec && spec.windowed && spec.list !== "quote" && spec.list !== "quote-one" && spec.list !== "dialogue" && spec.list !== "song";
 }
 
 /* Does this board's run count toward the 15-second cap? */

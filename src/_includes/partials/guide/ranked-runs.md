@@ -16,7 +16,7 @@ A test on the main page can go on a board too, as [Ranked tests on the main page
 
 ### Another run
 
-The seventh card, Another run, starts at 2 minutes. Its choices reach every other run. **Test** is Time, Words, Quote, Dialogue, or Code. **Length** is 15, 30 and 60 seconds, 2, 5 and 10 minutes; 10, 25, 50, 100, 200 and 500 words; a short, a medium or a long quote or dialogue passage; or, for code, the language of the code. For 60 seconds, a switch, **Punctuation and numbers**, adds them. The page remembers your last choice on this device.
+The seventh card, Another run, starts at 2 minutes. Its choices reach every other run. **Test** is Time, Words, Quote, Dialogue, Songs, or Code. **Length** is 15, 30 and 60 seconds, 2, 5 and 10 minutes; 10, 25, 50, 100, 200 and 500 words; a short, a medium or a long quote or dialogue passage; for Songs, one board and no length; or, for code, the language of the code. For 60 seconds, a switch, **Punctuation and numbers**, adds them. The page remembers your last choice on this device.
 
 ### What each card says
 
@@ -24,7 +24,7 @@ The card of a run you have done in its period shows your best and your place, su
 
 ### Which text you get
 
-A time or word run gets fresh words on every run, drawn by the server from the language's list. Every run but the quotes, the dialogue passages, the Weekly challenge, the code and the Text of the year is typed in the language last chosen on the leaderboards page, under Language. A quote run gets a quote of its length, chosen by the server each time, and a dialogue run a passage of spoken lines of its length, chosen the same way. The Daily is the same text for everyone that day, the Weekly challenge the same passage from a book of the library for everyone that week, and the Text of the year one text all year. Days and weeks are UTC, and weeks start on Monday.
+A time or word run gets fresh words on every run, drawn by the server from the language's list. Every run but the quotes, the dialogue passages, the song verses, the Weekly challenge, the code and the Text of the year is typed in the language last chosen on the leaderboards page, under Language. A quote run gets a quote of its length, chosen by the server each time, a dialogue run a passage of spoken lines of its length, and a song run a verse of a song, chosen the same way. The Daily is the same text for everyone that day, the Weekly challenge the same passage from a book of the library for everyone that week, and the Text of the year one text all year. Days and weeks are UTC, and weeks start on Monday.
 
 ### When a ranked run ends
 
