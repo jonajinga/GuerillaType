@@ -297,5 +297,8 @@
  },
  "diseases": {
   "gemelli siamesi": "gemelli congiunti"
+ },
+ "horse-breeds": {
+  "Sella italiano": "sella italiano"
  }
 }
