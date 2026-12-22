@@ -23,6 +23,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The checks are the same, all 1,143 of them, in scripts/check-games.mjs, whose top says which gate takes which part. Each gate fails if a part is taken by none of them or by two, so a new game must be given to one. games no longer needs 25 minutes in release-check.
 - K failed now and then on Ciphers at 390 px. It asks for 15 pixels of ink in two letters, and an I, an L or a J drawn whole at that size has 9 to 14, so a cipher that began with one failed. It measures the first two of the other letters, with the same 15 pixels, and says how many each has.
 - No What's new entry: a visitor sees nothing new.
+## Release TBA: Your items is a fitting page (2026-12-22)
+
+- src/you-cache.njk and panels/cache.js, rebuilt. The picture is a column that stays in view from 1024 px, and a slim bar under the header below that, which takes no room in the page, so nothing moves as it comes and goes. Then Wearing now, In use, Kits as cards, one line of Find, Kind and Sort, and the collection in groups by kind.
+- A tile is one press (aria-pressed); its information button opens the shared sheet. Every change of outfit goes through one function that keeps what was worn, for Put it back, which stays until the next press.
+- A press no longer draws the list again: tiles are marked, and the collection is built only when what is owned or asked for has changed. With every item owned a press took 0.4 seconds; it takes 16 ms. Most of it was asking for each keyboard in turn whether it is in use (usedNow asks once) and looking up items by walking the list (itemById has a map).
+- A group shows its first twelve and Show all; groups off screen are not laid out. With everything owned the page is 14 phone screens, from 31.
+- The sheet says what a thing would take the place of before the press, and the sale question says whether it is worn and which kits hold it. A thing listed in Trades says Listed, and offers neither sale nor a second listing.
+- Both switches on what others see moved to the foot. The switch of You and Keyboards is gone: a keyboard is one of the kinds. With the room shown, a switch of You and Room comes back.
+- Gates: depot, section H, reads the new page; workbench finds a part without the switch.
+
 ## Release TBA: public pages, put in order (2026-12-22)
 
 - /u/: the head has the picture at 160 px (200 on a computer) and up to three figures; the rating is there and nowhere else. Standing is four tiles and All standing, one dialog that holds the table of best runs (with each run's difficulty and length), what makes the rating with its best run, the verified rank, endurance, the places and how the best one moved. Honors joins the season honors and the achievements. Trophies as a row of its own is gone: it showed the pins twice.

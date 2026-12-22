@@ -39,7 +39,7 @@
 import { getActive } from "../profiles.js";
 import { itemById, priceOf, forSale, owns, ownedIds, tryOn, depotOf, purchasesOf, cleanTrade, SEASON_NAMES, SEASON_WHEN, GRADE_NAMES, FEATS } from "../engine/depot.js";
 import { tradable } from "../engine/trading-post.js";
-import { myWorn, mySellable, setWorn, toggleItem } from "./my-outfit.js";
+import { myWorn, myKits, mySellable, setWorn, toggleItem } from "./my-outfit.js";
 import { flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
@@ -53,7 +53,7 @@ const longDay = (iso) => { const d = new Date(iso); return Number.isFinite(+d) ?
 /* An item in a sentence: "the Rope frame", "the flag of France". */
 export const theItem = (it) => (it.country ? flagOfText(it.country) : `the ${it.name}`);
 /* A thing's name as a title. */
-export const itemName = (it) => (it.country ? cap(flagOfText(it.country)) : it.name);
+export const itemName = (it) => (it.country ? cap(flagOfText(it.country).replace(/^the /, "")) : it.name);
 const yourItem = (it) => (it.country ? flagOfText(it.country) : `your ${lower(it.name)}`);
 /* The kinds drawn in the picture; the rest are shown alone. */
 const IN_PICTURE = new Set(["head", "face", "neck", "back", "flag", "frame", "bandana", "look"]);
@@ -153,7 +153,7 @@ export function sheetCore() {
   }
   /* The way back is kept as a selector too: the page may draw its
      cards again while the sheet is open. */
-  const KEYS = ["try", "buy", "more", "wear", "seeQ", "buyQ", "qSee", "thing"];
+  const KEYS = ["try", "buy", "more", "wear", "keyboard", "seeQ", "buyQ", "qSee", "thing"];
   function selectorOf(a) {
     if (!a || !a.dataset) return "";
     const k = KEYS.find((x) => a.dataset[x] != null);
@@ -247,15 +247,21 @@ export function mountItemSheet(o) {
     const worn = myWorn(p);
     const on = worn.includes(id);
     const s = mySellable(id);
+    /* A thing listed in Trades is promised to whoever takes it: it is not
+       sold back, nor listed twice, while the listing stands. */
+    const isListed = !!(o.listed && o.listed(id));
     const links = [];
-    if (s.ok) links.push({ label: `Sell back for ${n(s.coins)} GuerillaCoin`, act: "sell" });
-    if (ACCOUNTS && tradable(id)) links.push({ label: "List in Trades", href: `/you/trades/#list-${id}` });
+    if (s.ok && !isListed) links.push({ label: `Sell back for ${n(s.coins)} GuerillaCoin`, act: "sell" });
+    if (isListed) links.push({ label: "See the listing in Trades", href: "/you/trades/" });
+    else if (ACCOUNTS && tradable(id)) links.push({ label: "List in Trades", href: `/you/trades/#list-${id}` });
+    /* What it would take the place of, said before the press. */
+    const instead = on ? [] : tryOn(worn, id, ownedIds(p)).replaced.map((x) => yourItem(itemById(x)));
     let note = "";
     if (!s.ok) note = s.reason === "earned" ? "Earned gear is never sold back." : s.reason === "cooldown" ? `Just received in a trade. It can be sold back ${longDay(s.ready) === longDay(new Date().toISOString()) ? "later today" : `on ${longDay(s.ready)}`}.` : "";
     core.show(base(it, {
-      state: on ? (isUsed(it) ? "In use" : "Worn") : "You own this", line: said || cameHow(p, it), note,
+      state: isListed ? "Listed in Trades" : on ? (isUsed(it) ? "In use" : "Worn") : instead.length ? `Takes the place of ${list(instead)}.` : "You own this", line: said || cameHow(p, it), note,
       pic: () => (IN_PICTURE.has(it.slot) ? o.picture(on ? worn : tryOn(worn, id, ownedIds(p)).worn, { size: 200, seed: "is" }) : o.art(it.id, { size: 160, seed: "is" })),
-      buttons: [on ? { label: isUsed(it) ? "Stop using it" : "Take off", act: "off" } : { label: isUsed(it) ? "Use it" : "Wear", act: "wear" }], links,
+      buttons: [on ? { label: isUsed(it) ? "Stop using it" : "Take off", act: "off" } : { label: isUsed(it) ? "Use it" : "Wear it", act: "wear" }], links,
     }));
   }
   function cameHow(p, it) {
@@ -278,9 +284,22 @@ export function mountItemSheet(o) {
     const again = forSale(it, new Date()) ? `Buying it again costs ${n(priceOf(it))}.` : it.season ? `It is sold again ${SEASON_WHEN[it.season]}.` : "";
     core.show(base(it, {
       state: "Sell it back?", price: null, priceText: "",
-      line: `Sell back ${theItem(it)} for ${n(s.coins)} GuerillaCoin? It leaves your items and your picture.${again ? ` ${again}` : ""}`,
+      line: [`Sell back ${theItem(it)} for ${n(s.coins)} GuerillaCoin?`, whereItIs(it), again].filter(Boolean).join(" "),
       buttons: [{ label: "Sell back", act: "sold" }, { label: "Keep it", act: "keep" }], focus: "[data-act=sold]",
     }));
+  }
+
+  /* Where a thing is now, for the question before a sale. */
+  function whereItIs(it) {
+    const on = myWorn().includes(it.id);
+    const kits = myKits().filter((k) => k.worn.includes(it.id)).map((k) => k.name);
+    const inKits = kits.length ? `it is in the ${kits.length === 1 ? "kit" : "kits"} ${list(kits)}` : "";
+    const using = on ? `You are ${isUsed(it) ? "using" : "wearing"} it` : "";
+    return using && inKits ? `${using}, and ${inKits}.` : using || inKits ? `${cap(using || inKits)}.` : "It leaves your items.";
+  }
+  function takeOff(id) {
+    const it = itemById(id);
+    return toggleItem(id).ok ? `${isUsed(it) ? "Stopped using" : "Took off"} ${yourItem(it)}.` : "This browser could not save that. Try again.";
   }
 
   async function act_(act) {
@@ -291,9 +310,9 @@ export function mountItemSheet(o) {
     if (act === "keep") { ownIt(cur.id); return; }
     if (act === "sell") { askSell(); return; }
     if (act === "wear" || act === "off") {
-      const r = act === "wear" ? wearIt(cur.id) : toggleItem(cur.id);
-      const text = act === "wear" ? r : r.ok ? `${isUsed(it) ? "Stopped using" : "Took off"} ${yourItem(it)}.` : "This browser could not save that. Try again.";
-      if (o.say) o.say(text);
+      const go = () => (act === "wear" ? wearIt(it.id) : takeOff(it.id));
+      if (o.change) o.change(go);
+      else { const text = go(); if (o.say) o.say(text); }
       core.close();
       return;
     }
@@ -347,7 +366,7 @@ export function mountItemSheet(o) {
     return `${isUsed(it) ? "Using" : "Wearing"} ${it.country ? flagOfText(it.country) : lower(it.name)}${off.length ? `, in place of ${list(off)}` : ""}.`;
   }
 
-  return { tryIt, ownIt, core, get open() { return core.open; }, get id() { return cur && cur.id; } };
+  return { tryIt, ownIt, wear: wearIt, takeOff, core, get open() { return core.open; }, get id() { return cur && cur.id; } };
 }
 
 /* A sale back, made where your coins are kept: by the account service
