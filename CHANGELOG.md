@@ -85,6 +85,19 @@ The rest of phase 2 of plans/word-lists.md.
 - The rating's line on the results card had a width of 62ch and no auto margins, so it stood at the left. Verified is set on the baseline of its line, not its middle. The picture and nameplate count the flag's 18 px overhang, so the three are centered together.
 - check-mode-bar holds both: the panel inside the window and under its button, and the ranked lines on the card's axis.
 
+## Release TBA (nameplates): words that read on every plate (2026-12-22)
+
+- Measured before: of 42 lines of words across the seven plates, two themes and two sizes, 32 stood under 4.5:1, brass the worst at 1.76. Each plate now has one set of colors for both themes (art/tokens.mjs, "the nameplates"), and its edge line, or its body, stands 6:1 from the page and the results card.
+- The crate's seam is cut short of the words. No line of words is set under 12 units, and the results card draws the plate at its full 264 px, on a line of its own where a phone is too narrow for it beside the picture.
+- check-nameplate-fit paints each plate without its words and holds every pixel under a line to 4.5:1 against that line's color, in both themes, and holds the 12 px and the edge.
+
+## Release TBA (keyboard parts): a part is fitted, not used (2026-12-22)
+
+- Every part of a keyboard offered "Use this keyboard" in Your items. Pressed on a mat or a set of keycaps, it put the part where a keyboard goes and put the person's own keyboard aside. A part's sheet now says whether it is on your keyboard and leads to its row on the workbench, which opens. One already put there by mistake can be taken back out.
+- On Trades, a part's sheet no longer calls it a whole keyboard.
+- One recorded key sound's note named a keyboard maker, and so did its line in THIRD-PARTY-NOTICES.md. Both are gone, and public-clean knows the phrases.
+- check-workbench presses a part's sheet, a whole keyboard's, and the way to the workbench.
+
 ## Release 611: a build that stays under the limit (2026-12-22)
 
 - Cloudflare Pages may stop a build at 20 minutes, and the deploy of 587a to 609 took 24 in its build stage. A change to the layout changes every page, so none is found in the minifier's cache (scripts/lib/html-min-cache.mjs), and some 4,700 pages were minified one after another in the main thread.

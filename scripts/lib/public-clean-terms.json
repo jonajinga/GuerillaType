@@ -121,6 +121,12 @@
       ]
     },
     {
+      "name": "keyboard and switch makers",
+      "why": "The repository names no business, and a partner's name is served by the account service and never written here (CLAUDE.md, Partner keyboards). Only the phrases that can mean nothing but a maker: a cherry tree in a book is not one.",
+      "scope": "own",
+      "terms": ["cherry mx", "cherry kc", "cherry board*", "cherry switch*"]
+    },
+    {
       "name": "money",
       "why": "The repository does not talk about money: no donations, processors, sponsors, supporters, paid tiers or revenue. The one gift link to Ko-fi (owner, December 10, 2026) is named only in the files under support, below.",
       "scope": "own",
