@@ -45,7 +45,7 @@ import { presetsOf, practiceUrl, presetValues, PRESET_SLOTS } from "./social.js"
 export const PINS_CAP = 12;
 export const RECENT_CAP = 5;
 /* The longest address and name a pin keeps. */
-const URL_MAX = 400;
+const URL_MAX = 1000;   // 400 until release 616: a mix names up to ten lists
 /* 200 since release 228, from 80, which cut the longest names (a test
    with its word list and modifiers) short with an ellipsis; the menu
    wraps a name instead (the owner, November 29 and 30, 2026). */
@@ -89,7 +89,7 @@ export function kindOfUrl(url) {
   if (path !== "/practice/" && path !== "/") return null;
   if (q.has("duel")) return null;
   const book = q.get("book") || "";
-  if (q.get("custom") || book.startsWith("custom:") || /^own-/.test(q.get("lang") || "")) return "text";
+  if (q.get("custom") || book.startsWith("custom:") || /^(?:mix\..*)?\bown-/.test(q.get("lang") || "")) return "text";
   if (q.get("ranked")) return "ranked";
   if (q.get("dictation") === "1") return "dictation";
   if (q.get("endurance") === "1") return "endurance";

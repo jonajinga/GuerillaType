@@ -7,8 +7,9 @@
    asteroid that reaches the ship costs a life.
 
    Classic has three lives and builds with time; Sprint is 60 seconds
-   with no lives; Survival has three lives, builds faster, and brings
-   two power-ups as special asteroids: shield and slow.
+   with no lives. A third mode, Survival, gave way to Keep the Fire
+   (plans/games.md): its address leads there (pages/star-shooter-boot.js)
+   and its best stays in the profile, under Retired in Stats.
 
    Everything on the stage is drawn on one <canvas>, in the theme's own
    ink and paper, read from its CSS. Each asteroid's place is its angle
@@ -25,9 +26,8 @@ import { reducedMotion } from "../util/motion.js";
 import { getActive } from "../profiles.js";
 import { loadWords, makePicker, typesLetter, firstKey } from "./words.js";
 import { isBlocked } from "../engine/wordfilter.js";
-import { icon } from "../util/icons.js";
 import {
-  LIVES, SPRINT_MS, POWER, SURVIVAL_PACE, SPLIT_MIN,
+  LIVES, SPRINT_MS, SPLIT_MIN,
   lengths, gapMs, travelMs, maxOnScreen, points, splitWord, edgeDistance, angleGap,
 } from "./stars-rules.js";
 
@@ -48,7 +48,7 @@ export default {
   id: "stars",
   needed: "abcdefghijklmnopqrstuvwxyz",
   lineHint: "Type a word to shoot",
-  consts: { LIVES, SPRINT_MS, POWER, SPLIT_MIN, SURVIVAL_PACE },
+  consts: { LIVES, SPRINT_MS, SPLIT_MIN },
   hud: (mode) => [
     { id: "score", label: "Score" },
     mode === "sprint" ? { id: "time", label: "Time" } : { id: "lives", label: "Lives", hearts: true },
@@ -90,20 +90,17 @@ export default {
     }
     const clean = (w) => !(lang === "en" ? isBlocked(w) : isBlocked(w, other));
     const stage = api.stage;
-    const sprint = mode === "sprint", survival = mode === "survival";
-    const pace = survival ? SURVIVAL_PACE : 1;
+    const sprint = mode === "sprint";
     const reduced = api.reduced;
     let A = null;                                 // anime.js, once loaded
     if (!reduced) loadAnime().then((m) => { A = m; });
 
     let W = api.width, H = api.height, fs = 20, dpr = 1;
-    let rocks = [];             // { id, text, theta, omega, p, rate, r, shape, rot, spin, power, piece, labelW }
+    let rocks = [];             // { id, text, theta, omega, p, rate, r, shape, rot, spin, piece, labelW }
     let nextId = 1;
     let target = null;
-    let score = 0, combo = 0, bestCombo = 0, destroyed = 0, missed = 0, splits = 0, powers = 0, lives = LIVES, over = false;
+    let score = 0, combo = 0, bestCombo = 0, destroyed = 0, missed = 0, splits = 0, lives = LIVES, over = false;
     let spawnIn = 400;
-    let shield = false, slowMs = 0;
-    let nextPowerAt = POWER.EVERY, powerCount = 0;
     const ship = { angle: 0 };
     let shots = [], bursts = [], rings = [];
     const fx = { shots: 0, bursts: 0, turns: 0 };
@@ -112,9 +109,8 @@ export default {
 
     stage.classList.add("gx-stars");
     stage.dataset.mode = mode;
-    stage.innerHTML = `<canvas class="gx-stars__sky"></canvas><div class="gx-stars__banner" hidden></div>`;
+    stage.innerHTML = `<canvas class="gx-stars__sky"></canvas>`;
     const canvas = stage.querySelector("canvas");
-    const banner = stage.querySelector(".gx-stars__banner");
     const ctx = canvas.getContext("2d");
 
     /* The theme's ink and paper, read again when the theme changes. */
@@ -135,7 +131,7 @@ export default {
 
     const cx = () => W / 2, cy = () => H / 2;
     const shipR = () => Math.max(12, Math.min(20, Math.min(W, H) / 24));
-    const secs = () => (api.gameMs / 1000) * pace;
+    const secs = () => api.gameMs / 1000;
     const margin = () => fs * 0.9;
     function posOf(r) {
       const d0 = edgeDistance(W, H, r.theta, margin());
@@ -150,14 +146,6 @@ export default {
       if (sprint) api.hud("time", Math.max(0, Math.ceil((SPRINT_MS - api.gameMs) / 1000)) + "s");
       else api.hud("lives", lives, LIVES);
       api.hud("combo", String(combo));
-    }
-    function paintBanner() {
-      const parts = [];
-      if (shield) parts.push(`<span class="gx-stars__chip">${icon("shield")}<span>Shield</span></span>`);
-      if (slowMs > 0) parts.push(`<span class="gx-stars__chip">${icon("turtle")}<span>Slow ${Math.ceil(slowMs / 1000)}s</span></span>`);
-      const html = parts.join("");
-      if (banner.innerHTML !== html) banner.innerHTML = html;
-      banner.hidden = !html;
     }
 
     /* ---- asteroids ---- */
@@ -179,13 +167,13 @@ export default {
       }
       return best;
     }
-    function addRock(text, { power = null, piece = false, theta = freeAngle(), p = 0, ms = travelMs(secs()), omega = null } = {}) {
+    function addRock(text, { piece = false, theta = freeAngle(), p = 0, ms = travelMs(secs()), omega = null } = {}) {
       const r = {
         id: nextId++, text, theta, p, rate: (1 - p) / Math.max(1500, ms),
         omega: omega != null ? omega : (Math.random() < 0.5 ? -1 : 1) * (0.00002 + Math.random() * 0.00004),
         r: radiusFor(text) * (piece ? 0.8 : 1), shape: makeShape(), rot: Math.random() * TAU,
         spin: (Math.random() < 0.5 ? -1 : 1) * (0.0004 + Math.random() * 0.0006),
-        power, piece, big: !piece && !power && [...text].length >= SPLIT_MIN, labelW: measure(text), typed: 0,
+        piece, big: !piece && [...text].length >= SPLIT_MIN, labelW: measure(text), typed: 0,
       };
       rocks.push(r);
       return r;
@@ -193,20 +181,8 @@ export default {
     function spawnNext() {
       if (rocks.length >= maxOnScreen(W)) return;
       const used = new Set(rocks.map((r) => firstKey(r.text)));
-      if (survival && destroyed >= nextPowerAt && !rocks.some((r) => r.power)) {
-        const kind = POWER.CYCLE[powerCount % POWER.CYCLE.length];
-        const word = POWER.WORDS[kind];
-        if (!used.has(firstKey(word))) {
-          powerCount++;
-          nextPowerAt = destroyed + POWER.EVERY;
-          addRock(word, { power: kind });
-          api.say(`Power-up: ${word}.`);
-          return;
-        }
-      }
       const [min, max] = lengths(secs());
-      const powerWords = Object.values(POWER.WORDS);
-      const word = pick({ min, max, avoid: (w) => used.has(firstKey(w)) || powerWords.includes(w) });
+      const word = pick({ min, max, avoid: (w) => used.has(firstKey(w)) });
       if (!word) return;
       addRock(word);
       api.say(word);
@@ -266,13 +242,11 @@ export default {
       score += points(r.text, combo);
       const pan = posOf(r).x / Math.max(1, W) * 1.2 - 0.6;
       api.sound("shot", { pan });
-      api.sound(r.power ? "power" : r.big ? "destroyBig" : "destroy", { combo, pan });
+      api.sound(r.big ? "destroyBig" : "destroy", { combo, pan });
       burst(r);
       const at = { theta: r.theta, p: r.p, rate: r.rate };
       removeRock(r);
-      if (r.power === "shield") { shield = true; powers++; api.say("Shield. It takes the next hit for you."); }
-      else if (r.power === "slow") { slowMs = POWER.SLOW_MS; powers++; api.say("Slow. Asteroids move at half speed for 6 seconds."); }
-      else if (r.big) {
+      if (r.big) {
         const taken = new Set(rocks.map((o) => firstKey(o.text)));
         const pair = splitWord(r.text, { ok: clean, taken });
         if (pair) {
@@ -286,21 +260,12 @@ export default {
         }
       }
       paintHud();
-      paintBanner();
     }
     function reach(r) {
       const wasTarget = target === r;
       removeRock(r);
       if (wasTarget) { api.setBuffer(""); api.nextKey(null); }
-      if (r.power) { api.say(`The ${r.text} power-up passed.`); return; }
       combo = 0;
-      if (shield) {
-        shield = false;
-        ring("shield");
-        api.say(`Your shield took the hit from ${r.text}.`);
-        paintHud(); paintBanner();
-        return;
-      }
       missed++;
       api.lost(r.text);
       api.sound("life", { soft: sprint ? 0.5 : 1 });
@@ -310,7 +275,6 @@ export default {
       if (!reduced) { void stage.offsetWidth; stage.classList.add("is-hit"); }
       api.say(sprint ? `${r.text} hit your ship.` : `${r.text} hit your ship. ${lives} ${lives === 1 ? "life" : "lives"} left.`);
       paintHud();
-      paintBanner();
       if (!sprint && lives <= 0) { over = true; api.end({ title: "Your ship is down" }); }
     }
     function lock(r) {
@@ -347,11 +311,9 @@ export default {
       ctx.closePath();
       ctx.fillStyle = col.paper;
       ctx.fill();
-      ctx.lineWidth = r.power ? 2 : 1.5;
-      ctx.setLineDash(r.power ? [5, 4] : []);
+      ctx.lineWidth = 1.5;
       ctx.strokeStyle = r === target ? col.ink : col.soft;
       ctx.stroke();
-      ctx.setLineDash([]);
       ctx.restore();
     }
     /* A word's plate: over its asteroid, and always wholly on the stage,
@@ -370,10 +332,8 @@ export default {
       ctx.fillStyle = on ? col.raised : col.paper;
       ctx.fill();
       ctx.lineWidth = on ? 2 : 1;
-      ctx.setLineDash(r.power ? [4, 3] : []);
-      ctx.strokeStyle = on || r.power ? col.ink : col.soft;
+      ctx.strokeStyle = on ? col.ink : col.soft;
       ctx.stroke();
-      ctx.setLineDash([]);
       ctx.font = `${fs}px ${col.font}`;
       ctx.textBaseline = "middle";
       const n = on ? r.typed : 0;
@@ -396,15 +356,6 @@ export default {
       const n = shipR();
       ctx.save();
       ctx.translate(cx(), cy());
-      if (shield) {
-        ctx.beginPath();
-        ctx.arc(0, 0, n * 1.8, 0, TAU);
-        ctx.setLineDash([6, 5]);
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = col.ink;
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
       ctx.rotate(ship.angle);
       ctx.beginPath();
       ctx.moveTo(0, -n);
@@ -466,15 +417,13 @@ export default {
       },
       frame(dt) {
         if (sprint && api.gameMs >= SPRINT_MS) { paintHud(); api.end({ title: "Time is up" }); return; }
-        let step = dt;
-        if (slowMs > 0) { slowMs = Math.max(0, slowMs - dt); step = dt * POWER.SLOW_FACTOR; paintBanner(); }
         for (const r of rocks.slice()) {
-          r.p += step * r.rate;
-          r.theta += step * r.omega;
-          if (!reduced) r.rot += step * r.spin;
+          r.p += dt * r.rate;
+          r.theta += dt * r.omega;
+          if (!reduced) r.rot += dt * r.spin;
           if (r.p >= 1) { reach(r); if (over) return; }
         }
-        spawnIn -= step;
+        spawnIn -= dt;
         if (spawnIn <= 0) { spawnNext(); spawnIn = gapMs(secs()); }
         if (sprint) paintHud();
         draw();
@@ -509,7 +458,6 @@ export default {
       },
       summary(out) {
         const rows = [["Destroyed", String(destroyed)], ["Hits taken", String(missed)], ["Longest combo", String(bestCombo)]];
-        if (survival) rows.push(["Power-ups", String(powers)]);
         return { score, count: destroyed, missed, lost: over, title: out.title || (out.quit ? "Round ended" : "Round over"), rows };
       },
       destroy() {
@@ -519,10 +467,10 @@ export default {
       },
       snapshot() {
         return {
-          score, destroyed, missed, lives, combo, splits, powers, shield, slowMs, powerCount, nextPowerAt,
+          score, destroyed, missed, lives, combo, splits,
           fontPx: fs, target: target ? target.text : null,
           width: W, height: H,
-          rocks: rocks.map((r) => ({ text: r.text, p: r.p, rate: r.rate, power: r.power, piece: r.piece, big: r.big, ...posOf(r), label: labelBox(r) })),
+          rocks: rocks.map((r) => ({ text: r.text, p: r.p, rate: r.rate, piece: r.piece, big: r.big, ...posOf(r), label: labelBox(r) })),
           fx: { ...fx, live: shots.length + bursts.length + rings.length }, anime: !!A,
         };
       },

@@ -116,7 +116,6 @@
    Links only in builds with accounts are not in the list at all
    without them, so no page, menu or count can mention them. */
 
-import { ROOMS_ON } from "../../scripts/lib/rooms-switch.mjs";
 import site from "./site.js";
 import support from "./support.js";
 import lessons from "./lessons.js";
@@ -146,18 +145,23 @@ const GAME_WORDS = {
   stars: "star shooter asteroids ship space shoot words game",
   golf: "typing golf par strokes holes scorecard backspace proverbs quotes accuracy game",
   skyline: "skyline guard cities missiles defend falling words launcher waves game",
+  fire: "keep the fire campfire night watch wood creatures moth beetle boar gnats elder dawn survival waves cards flare game",
+  fireworks: "fireworks rockets show sky volley finale town square harbor hill fair game",
   ciphers: "ciphers cipher code decode dispatch secret message cryptogram substitution letters puzzle daily game",
 };
 /* Play's large places, in the board's order (the owner, 22 November
    2026; the board's "new defense game" is Skyline Guard). */
 const BIG_GAMES = { catch: 2, stars: 3, race: 4, boss: 5, skyline: 6 };
-/* Play's panel lists the games in two groups of four, each with its
+/* Play's panel lists the games in two groups, each with its
    icon (the menus' contents, December 10, 2026): Arcade, the games of
    falling words and aim, and Race and puzzle. A game new to
-   src/_data/games.js joins Race and puzzle until it is placed here. */
-const GAME_ICONS = { catch: "arrow-down-to-line", stars: "star", skyline: "building-2", storm: "cloud-lightning", race: "car", boss: "crown", golf: "flag", ciphers: "key-round" };
-const ARCADE = ["catch", "stars", "skyline", "storm"];
+   src/_data/games.js joins Race and puzzle until it is placed here. A
+   block holds four rows, so a game past the fourth of its block is
+   reached through All games and by search (IN_PANEL). */
+const GAME_ICONS = { catch: "arrow-down-to-line", stars: "star", skyline: "building-2", storm: "cloud-lightning", race: "car", boss: "crown", golf: "flag", ciphers: "key-round", fireworks: "sparkles", fire: "flame" };
+const ARCADE = ["catch", "stars", "skyline", "storm", "fire"];
 const GAME_PLACE = (g) => (ARCADE.includes(g.id) ? { panel: "Arcade", at: ARCADE.indexOf(g.id) + 1 } : { panel: "Race and puzzle", at: games.filter((x) => !ARCADE.includes(x.id)).indexOf(g) + 1 });
+const IN_PANEL = 4;
 const GAME_ROWS = games.map((g) => ({ label: g.title, href: g.url, ...GAME_PLACE(g), icon: GAME_ICONS[g.id] || "gamepad-2", ...(BIG_GAMES[g.id] ? { big: BIG_GAMES[g.id] } : {}), keywords: GAME_WORDS[g.id] || `${g.title.toLowerCase()} game` }));
 
 const sections = [
@@ -401,11 +405,10 @@ const sections = [
         label: "Games",
         line: `Every game, from ${GAME_ROWS[0].label} to ${GAME_ROWS[GAME_ROWS.length - 1].label}`,
         items: [
-          /* The first two games are named; the other six are found by
+          /* The first two games are named; the others are found by
              search and on All games, and are kept off Compete's page
              and its panel (searchOnly), so the group stays four rows. */
           ...GAME_ROWS.map(({ big, panel, at, ...g }, n) => (n < 2 ? { ...g, panel: "Games", at: n + 1 } : { ...g, searchOnly: true })),
-          ...(ROOMS_ON ? [{ label: "Play together", href: "/games/together/", icon: "users", searchOnly: true, keywords: "boss raid tug of war play with friends multiplayer co-op team camp game together rope" }] : []),
           { label: "All games", href: "/games/", panel: "Games", at: 3, icon: "gamepad-2", keywords: "every game mini-games play games" },
         ],
       },
@@ -532,7 +535,7 @@ const sections = [
              owner, 29 November 2026; plans/dictionary.md), and the mode
              stays on the mode bar. */
           { label: "Dictionary", href: "/library/dictionary/", panel: "References", at: 1, icon: "book-open", keywords: "dictionary definition definitions words meanings vocabulary webster word of the day today's word" },
-          { label: "Facts", href: "/facts/", panel: "References", at: 4, icon: "info", keywords: "facts science trivia space human body animals plants earth weather oceans physics chemistry numbers inventions geography" },
+          { label: "Facts", href: "/facts/", panel: "References", at: 4, icon: "info", keywords: "facts science trivia space human body animals plants earth weather oceans physics chemistry numbers inventions flight planes geography" },
           /* The recipes, by the book's chapters (release 263; plans/modes.md,
              item 5): a list as the proverbs are, and Recipes mode stays on
              the mode bar and on Every mode. */
@@ -602,7 +605,7 @@ const sections = [
            game and the last. */
         line: `Every game, from ${GAME_ROWS[0].label} to ${GAME_ROWS[GAME_ROWS.length - 1].label}`,
         items: [
-          ...GAME_ROWS,
+          ...GAME_ROWS.map(({ panel, at, ...g }) => (at <= IN_PANEL ? { ...g, panel, at } : { ...g, searchOnly: true })),
           { label: "All games", href: "/games/", under: true, panel: "last", panel: "last", keywords: "every game mini-games play" },
         ],
       },

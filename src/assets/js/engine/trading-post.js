@@ -200,13 +200,16 @@ export const sinceImport = (importedAt) => dayBefore(String(importedAt).slice(0,
    and the coins carried over are the coins the device showed.
    @param {unknown} body
    @param {number} [nowMs]
-   @param {{ counts?: (ref: string) => boolean, extra?: number }} [o] */
+   `has` names what the account holds already, for a late addition: it is
+   neither charged nor kept again.
+   @param {{ counts?: (ref: string) => boolean, extra?: number, has?: (id: string) => boolean }} [o] */
 export function importPlan(body, nowMs = Date.now(), o = {}) {
-  const { counts = () => true, extra = 0 } = o;
+  const { counts = () => true, extra = 0, has = () => false } = o;
   const b = obj(body);
   const nowIso = new Date(nowMs).toISOString();
   const buys = [];
   for (const [id, r] of Object.entries(obj(b.bought)).slice(0, 500)) {
+    if (has(id)) continue;
     const qp = priceOfKey(id);
     const it = qp ? null : itemById(id);
     if (!qp && (!it || !tradable(id) || !SOLD_GRADES.includes(it.grade))) continue;
@@ -267,6 +270,11 @@ export function importHolds(kept, from, createdMs, nowMs = Date.now()) {
   }
   return out;
 }
+/* A late addition (POST /trade/add): the most profiles one account may
+   add, as many as it may sync, and the shape of a profile's id. */
+export const ADDITION_CAP = 50;
+export const PROFILE_RE = /^[A-Za-z0-9_-]{1,64}$/;
+
 /* The refusal while one waits. */
 export const importWaitText = (due, nowMs = Date.now()) => {
   const d = Math.max(1, daysUntil(due, nowMs));

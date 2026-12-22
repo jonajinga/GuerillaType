@@ -16,7 +16,7 @@ You can wear four pieces of gear at once, such as a hat, face paint, dog tags an
 
 ### What shows on a small picture
 
-Gear that breaks the circle shows on large pictures; a frame, a bandana, face paint and the face-and-body details show even on the small picture in the header.
+Your picture wears the same things at every size: the small one in the header is the large one drawn small, hat and all.
 
 {% if site.quarters.on %}### Things for your room and keyboards
 
@@ -30,4 +30,4 @@ Save what you wear as a kit to put it on again with one press. [Kits](/guide/kit
 
 ### Who sees what you wear
 
-Only you, wherever this browser draws your own picture.{% if site.accounts.enabled %} Signed in, your coins, your gear{% if site.quarters.on %} and your room{% else %}, and your keyboards{% endif %} reach your other devices with your profile. Others see the small flag beside your codename while it is on. Friends, your public page and the runs you share show your picture without its gear for now.{% else %} The runs you share show your picture without its gear for now.{% endif %}
+{% if site.accounts.enabled %}Anyone who sees your picture on the site, while **Show what I wear** is on, in your items. It starts on. Friends, people you race and duel, the leaderboards and your public page all show your picture as you dressed it; turn the switch off and they see it without your gear. Others see only the things your account holds. The Signal flare frame, which is earned, shows only to you. A run you share shows your gear while your public page is on. Signed in, your coins, your gear{% if site.quarters.on %} and your room{% else %}, and your keyboards{% endif %} reach your other devices with your profile. Others see the small flag beside your codename while it is on.{% else %}Only you, wherever this browser draws your own picture. The runs you share show your picture without its gear.{% endif %}

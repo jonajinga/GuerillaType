@@ -33,19 +33,22 @@
              as short, the quicker is higher.
 
    `windows` are the board's periods: this week and all time, and for
-   Ciphers' Daily today and all time. `timed` is a mode's length in ms.
+   the daily boards (Ciphers' Daily, Typing Golf's daily course, Word
+   ladder) today and all time. `timed` is a mode's length in ms.
    `perKey` is the most a right key can earn, `bonus` what a round can
    add on top (Boss Battle's win), `max` the most a round can score.
    `unit` is what a score counts when it is not points ("word").
    `over` marks a board whose score is LADDER_TOP less the steps over
    the shortest, shown as steps over (lb/game-post.js scoreText).
 
-   Pure: nothing that touches a page. */
+   `closed` marks the board of a mode that is no longer played: the
+   service gives no ticket for it, the hub leaves it out, and its own
+   page still shows it.
 
-import { PACE, paceWeight } from "./pace.js";
+   `par` marks Typing Golf's daily course, whose score is DAILY_TOP less
+   the strokes over par (golf-rules.js), shown as "Even" or "+2".
 
-/* What a point is worth at the hardest pace (games/pace.js). */
-const HARDEST = paceWeight(PACE.max);
+   Pure: no imports, nothing that touches a page. */
 
 const WEEK = ["week", "all"];
 const DAY = ["day", "all"];
@@ -56,6 +59,9 @@ export const GAME_BOARDS = Object.freeze({
   "ciphers-daily": { game: "ciphers", mode: "daily", check: "replay", windows: DAY, daily: true },
   "golf-short": { game: "golf", mode: "short", check: "replay", windows: WEEK },
   "golf-long": { game: "golf", mode: "long", check: "replay", windows: WEEK },
+  /* The daily course: one round a day an account, all nine holes, by
+     strokes over par (golf-rules.js, dailyScore). */
+  "golf-daily": { game: "golf", mode: "daily", check: "replay", windows: DAY, daily: true, par: true },
   "race-easy": { game: "race", mode: "easy", check: "race", windows: WEEK, ghost: 40, speed: true },
   "race-medium": { game: "race", mode: "medium", check: "race", windows: WEEK, ghost: 60, speed: true },
   "race-hard": { game: "race", mode: "hard", check: "race", windows: WEEK, ghost: 80, speed: true },
@@ -65,18 +71,28 @@ export const GAME_BOARDS = Object.freeze({
   "catch-defuse": { game: "catch", mode: "defuse", check: "bounds", windows: WEEK, perKey: 45 },
   "stars-classic": { game: "stars", mode: "classic", check: "bounds", windows: WEEK, perKey: 31 },
   "stars-sprint": { game: "stars", mode: "sprint", check: "bounds", windows: WEEK, perKey: 31, timed: 60000 },
-  "stars-survival": { game: "stars", mode: "survival", check: "bounds", windows: WEEK, perKey: 31 },
+  /* Closed: Survival gave way to Keep the Fire. No round starts on this
+     board now; the scores on it stay, and can be read, of all time. */
+  "stars-survival": { game: "stars", mode: "survival", check: "bounds", windows: ["all"], perKey: 31, closed: true },
   "skyline-classic": { game: "skyline", mode: "classic", check: "bounds", windows: WEEK, perKey: 31 },
   "skyline-sprint": { game: "skyline", mode: "sprint", check: "bounds", windows: WEEK, perKey: 31, timed: 120000 },
   /* Boss Battle, rebuilt: its score is weighed by the pace, so it has a
-     board of its own and shares none with the modes before it. Before
-     the weight a right key earns at most 90 and its share of a counter,
-     and a win adds 5,100 for the hearts and the time. One at a
-     time keeps a person's own best and has no board. */
-  "boss-battle": { game: "boss", mode: "battle", check: "bounds", windows: WEEK, perKey: 100 * HARDEST, bonus: 5100 * HARDEST, max: 18400 * HARDEST },
-  "storm": { game: "storm", mode: "mixed", check: "bounds", windows: WEEK, storm: true },
-  "storm-prose": { game: "storm", mode: "prose", check: "bounds", windows: WEEK, storm: true },
-  "storm-code": { game: "storm", mode: "code", check: "bounds", windows: WEEK, storm: true },
+     board of its own and shares none with the modes before it. Before the
+     weight a right key earns at most 90 and its share of a counter, and a
+     win adds 5,100 for the hearts and the time. One at a time keeps a
+     person's own best and has no board. */
+  "boss-battle": { game: "boss", mode: "battle", check: "bounds", windows: WEEK, perKey: 100, bonus: 5100, max: 18400, paced: true },
+  /* The endless storms keep the boards they always had; the storms of 90
+     seconds have their own. `paced`: a point is worth more at a higher
+     pace (games/pace.js), so the round claims its pace, the bound is
+     taken times its weight, and it can last no longer than the storm. */
+  "storm": { game: "storm", mode: "mixed-endless", check: "bounds", windows: WEEK, storm: true },
+  "storm-prose": { game: "storm", mode: "prose-endless", check: "bounds", windows: WEEK, storm: true },
+  "storm-code": { game: "storm", mode: "code-endless", check: "bounds", windows: WEEK, storm: true },
+  "storm-mixed-90": { game: "storm", mode: "mixed", check: "bounds", windows: WEEK, storm: true, paced: true, timed: 90000 },
+  "storm-prose-90": { game: "storm", mode: "prose", check: "bounds", windows: WEEK, storm: true, paced: true, timed: 90000 },
+  "storm-code-90": { game: "storm", mode: "code", check: "bounds", windows: WEEK, storm: true, paced: true, timed: 90000 },
+  "storm-numbers": { game: "storm", mode: "numbers", check: "bounds", windows: WEEK, storm: true, paced: true, timed: 90000 },
   /* Word chain (release quizzes): the longest chain, in words. */
   "chain": { game: "chain", mode: "chain", check: "chain", windows: WEEK, unit: "word" },
   /* Word ladder (release 263): today's ladder, once a day an account, as
@@ -93,8 +109,11 @@ export const REPLACED_BOARDS = Object.freeze({ "boss-normal": "boss-battle", "bo
 export const currentBoard = (id) => (Object.prototype.hasOwnProperty.call(REPLACED_BOARDS, id) ? REPLACED_BOARDS[id] : id);
 /* The board of a game's mode, or null. */
 export const boardOfMode = (game, mode) => GAME_BOARD_IDS.find((id) => GAME_BOARDS[id].game === game && GAME_BOARDS[id].mode === mode) || null;
-/* The window a board opens on: today for Daily, else this week. */
-export const openWindow = (id) => ((gameBoard(id) || {}).daily ? "day" : "week");
+/* The window a board opens on: today for Daily, of all time for a closed
+   board, else this week. */
+export const openWindow = (id) => { const b = gameBoard(id) || {}; return b.daily ? "day" : b.closed ? "all" : "week"; };
+/* The boards still played. */
+export const OPEN_BOARD_IDS = Object.freeze(GAME_BOARD_IDS.filter((id) => !GAME_BOARDS[id].closed));
 
 /* A ticket lasts three hours: a round's own time leaves out pauses,
    and a long Classic round with a break or two still fits. */
@@ -102,4 +121,4 @@ export const GAME_TICKET_MS = 3 * 60 * 60 * 1000;
 /* A round with fewer right keys than this is not kept (games/shell.js, MIN_KEYS). */
 export const GAME_MIN_KEYS = 10;
 
-export default { GAME_BOARDS, GAME_BOARD_IDS, gameBoard, boardOfMode, openWindow, GAME_TICKET_MS, GAME_MIN_KEYS };
+export default { GAME_BOARDS, GAME_BOARD_IDS, OPEN_BOARD_IDS, gameBoard, boardOfMode, openWindow, GAME_TICKET_MS, GAME_MIN_KEYS };

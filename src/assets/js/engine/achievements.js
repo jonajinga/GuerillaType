@@ -54,7 +54,9 @@ function nextDay(iso) {
 }
 /* The highest level ever shown on any track (engine/skill.js). */
 const peakLevel = (p) => Number(p.skill && p.skill.peak) || 0;
-const langs = (p) => new Set(runList(p).map((s) => s.lang).filter(Boolean));
+/* The word lists typed. A mix (engine/list-mix.js) is no list of its
+   own, and typing one word from each of ten is not typing ten lists. */
+const langs = (p) => new Set(runList(p).map((s) => s.lang).filter((l) => l && !/^mix\./.test(l)));
 /* A run whose speed is no fair measure: a test ended early (a sprint of
    a few seconds can be very fast) or paused (two short runs with a rest
    between). It is saved and listed, and earns no speed achievement
@@ -266,19 +268,18 @@ export const GAME_KEYS = {
   catch: ["catch-classic", "catch-sprint", "catch-defuse"],
   race: ["race-easy", "race-medium", "race-hard", "race-pro", "race-best"],
   boss: ["boss-battle", "boss-calm"],
-  storm: ["storm", "storm-prose", "storm-code"],
-  stars: ["stars-classic", "stars-sprint", "stars-survival"],
-  golf: ["golf-short", "golf-long"],
+  storm: ["storm-mixed-90", "storm-prose-90", "storm-code-90", "storm-numbers", "storm", "storm-prose", "storm-code"],
+  stars: ["stars-classic", "stars-sprint"],
+  golf: ["golf-short", "golf-long", "golf-daily"],
   skyline: ["skyline-classic", "skyline-sprint"],
   ciphers: ["ciphers-classic", "ciphers-sprint", "ciphers-daily"],
+  fireworks: ["fireworks-square", "fireworks-harbor", "fireworks-fair"],
+  fire: ["fire-short", "fire-long", "fire-calm"],
 };
+/* Punctuation Storm's four modes, each in either length: 90 seconds, or
+   endless, as every storm was until December 22, 2026. */
+export const STORM_MODES = [["storm", "storm-mixed-90"], ["storm-prose", "storm-prose-90"], ["storm-code", "storm-code-90"], ["storm-numbers"]];
 const ALL_GAME_KEYS = Object.values(GAME_KEYS).flat();
-/* Modes a game had before it was rebuilt. Their bests stay in a profile,
-   and their rounds and wins count toward the same achievements; no
-   achievement asks for one. */
-export const EARLIER_GAME_KEYS = { boss: ["boss-normal", "boss-hard"] };
-const keysOfGame = (id) => [...GAME_KEYS[id], ...(EARLIER_GAME_KEYS[id] || [])];
-const EVERY_GAME_KEY = [...ALL_GAME_KEYS, ...Object.values(EARLIER_GAME_KEYS).flat()];
 /* The modes of the games that were retired (Word Stack and Word Snake,
    release 127). Their bests stay in a profile as they were saved; their
    achievements stay in the catalog, marked `retired` (below). */
@@ -286,11 +287,20 @@ export const RETIRED_GAME_KEYS = {
   stack: ["stack-classic", "stack-sprint"],
   snake: ["snake-classic", "snake-calm"],
 };
+/* A mode that was retired while its game stayed: Star Shooter's Survival,
+   which gave way to Keep the Fire, and Boss Battle's Normal and Hard, which
+   its rebuilding replaced. What was done in one still counts toward its
+   game's bests and totals; no achievement asks for it. */
+export const RETIRED_MODE_KEYS = { stars: ["stars-survival"], boss: ["boss-normal", "boss-hard"] };
+const keysOfGame = (id) => [...GAME_KEYS[id], ...(RETIRED_MODE_KEYS[id] || [])];
+const STARS_EVER = [...GAME_KEYS.stars, ...RETIRED_MODE_KEYS.stars];
+const GAME_KEYS_EVER = [...ALL_GAME_KEYS, ...Object.values(RETIRED_MODE_KEYS).flat()];
 /* A count in a sentence: a word under ten, figures from ten. */
 const countWord = (n) => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][n] || n.toLocaleString("en-US");
 const keysRe = (keys) => new RegExp(`^(?:${keys.join("|")})$`);
 const gameSum = (p, keys, field) => gameModes(p, keysRe(keys)).reduce((t, [, m]) => t + (Number(m[field]) || 0), 0);
 const gameMax = (p, keys, field) => gameModes(p, keysRe(keys)).reduce((t, [, m]) => Math.max(t, Number(m[field]) || 0), 0);
+const shellCount = (p) => { const f = ((p && p.gameStats) || {}).fireworks; return f && Array.isArray(f.shells) ? new Set(f.shells).size : 0; };
 const playedAll = (p, keys) => keys.every((k) => gameSum(p, [k], "rounds") > 0);
 const gameDays = (p) => Object.values((p && p.daily) || {}).filter((b) => b && Number(b.games) > 0).length;
 const gameHours = (p) => Object.values((p && p.daily) || {}).reduce((t, b) => t + (Number(b && b.gameMs) || 0), 0) / 3600000;
@@ -1050,7 +1060,7 @@ export const ALL_ACHIEVEMENTS = [
       return required.every((m) => modes.has(m));
     } },
   { id: "langs-3", name: "Polyglot starter", desc: "Practice in three different word sources.", group: "Variety", retired: true, sameAs: "variety-langs-3",
-    test: (p) => new Set(runList(p).map((s) => s.lang).filter(Boolean)).size >= 3 },
+    test: (p) => langs(p).size >= 3 },
   /* Authors by full name (engine/quote-authors.js; the owner, November
      22, 2026): it went by the word a quote's id begins with, so John
      Adams and John Quincy Adams were one author, and William Blake and
@@ -1444,9 +1454,9 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => runList(p).filter(duelRun).length >= 100, requires: duelRun },
 
   // Games
-  { id: "games-rounds-10", name: "Ten rounds", desc: "Finish 10 rounds of the games.", group: "Games", test: (p) => gameSum(p, EVERY_GAME_KEY, "rounds") >= 10, requires: fromGame },
-  { id: "games-rounds-50", name: "Fifty rounds", desc: "Finish 50 rounds of the games.", group: "Games", test: (p) => gameSum(p, EVERY_GAME_KEY, "rounds") >= 50, requires: fromGame },
-  { id: "games-rounds-250", name: "Two hundred fifty rounds", desc: "Finish 250 rounds of the games.", group: "Games", test: (p) => gameSum(p, EVERY_GAME_KEY, "rounds") >= 250, requires: fromGame },
+  { id: "games-rounds-10", name: "Ten rounds", desc: "Finish 10 rounds of the games.", group: "Games", test: (p) => gameSum(p, GAME_KEYS_EVER, "rounds") >= 10, requires: fromGame },
+  { id: "games-rounds-50", name: "Fifty rounds", desc: "Finish 50 rounds of the games.", group: "Games", test: (p) => gameSum(p, GAME_KEYS_EVER, "rounds") >= 50, requires: fromGame },
+  { id: "games-rounds-250", name: "Two hundred fifty rounds", desc: "Finish 250 rounds of the games.", group: "Games", test: (p) => gameSum(p, GAME_KEYS_EVER, "rounds") >= 250, requires: fromGame },
   { id: "games-every-game", name: "Every game", desc: `Finish a round of each of the ${countWord(Object.keys(GAME_KEYS).length)} games.`, group: "Games",
     test: (p) => Object.keys(GAME_KEYS).every((id) => gameSum(p, keysOfGame(id), "rounds") > 0), requires: fromGame },
   { id: "games-every-mode", name: "Every mode of every game", desc: `Finish a round in each of the ${ALL_GAME_KEYS.length} modes of the games.`, group: "Games",
@@ -1483,18 +1493,18 @@ export const ALL_ACHIEVEMENTS = [
 
   { id: "storm-15", name: "First squall", desc: "Clear 15 fragments in one round of Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, GAME_KEYS.storm, "bestCount") >= 15, requires: fromGame },
   { id: "storm-60", name: "Storm rider", desc: "Clear 60 fragments in one round of Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, GAME_KEYS.storm, "bestCount") >= 60, requires: fromGame },
-  { id: "storm-prose-30", name: "Prose storm", desc: "Clear 30 fragments in one Prose round of Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, ["storm-prose"], "bestCount") >= 30, requires: fromGame },
-  { id: "storm-code-30", name: "Code storm", desc: "Clear 30 fragments in one Code round of Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, ["storm-code"], "bestCount") >= 30, requires: fromGame },
+  { id: "storm-prose-30", name: "Prose storm", desc: "Clear 30 fragments in one Prose round of Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, STORM_MODES[1], "bestCount") >= 30, requires: fromGame },
+  { id: "storm-code-30", name: "Code storm", desc: "Clear 30 fragments in one Code round of Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, STORM_MODES[2], "bestCount") >= 30, requires: fromGame },
   { id: "storm-combo-25", name: "Storm combo", desc: "Reach a combo of 25 in Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, GAME_KEYS.storm, "bestStreak") >= 25, requires: fromGame },
   { id: "storm-total-500", name: "Five hundred fragments", desc: "Clear 500 fragments in all in Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameSum(p, GAME_KEYS.storm, "totalCaught") >= 500, requires: fromGame },
-  { id: "storm-all-modes", name: "Every storm", desc: `Finish a round in each of the ${countWord(GAME_KEYS.storm.length)} modes of Punctuation Storm.`, group: "Punctuation Storm", test: (p) => playedAll(p, GAME_KEYS.storm), requires: fromGame },
+  { id: "storm-all-modes", name: "Every storm", desc: `Finish a round in each of the ${countWord(STORM_MODES.length)} modes of Punctuation Storm.`, group: "Punctuation Storm", test: (p) => STORM_MODES.every((keys) => gameSum(p, keys, "rounds") > 0), requires: fromGame },
 
-  { id: "stars-20", name: "First volley", desc: "Destroy 20 asteroids in one round of Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, GAME_KEYS.stars, "bestCount") >= 20, requires: fromGame },
-  { id: "stars-80", name: "Asteroid field", desc: "Destroy 80 asteroids in one round of Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, GAME_KEYS.stars, "bestCount") >= 80, requires: fromGame },
+  { id: "stars-20", name: "First volley", desc: "Destroy 20 asteroids in one round of Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, STARS_EVER, "bestCount") >= 20, requires: fromGame },
+  { id: "stars-80", name: "Asteroid field", desc: "Destroy 80 asteroids in one round of Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, STARS_EVER, "bestCount") >= 80, requires: fromGame },
   { id: "stars-sprint-50", name: "Sprint shooter", desc: "Destroy 50 asteroids in one Sprint round of Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, ["stars-sprint"], "bestCount") >= 50, requires: fromGame },
-  { id: "stars-survival-60", name: "Survivor", desc: "Destroy 60 asteroids in one Survival round of Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, ["stars-survival"], "bestCount") >= 60, requires: fromGame },
-  { id: "stars-combo-30", name: "Steady aim", desc: "Reach a combo of 30 in Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, GAME_KEYS.stars, "bestStreak") >= 30, requires: fromGame },
-  { id: "stars-total-1000", name: "A thousand asteroids", desc: "Destroy 1,000 asteroids in all in Star Shooter.", group: "Star Shooter", test: (p) => gameSum(p, GAME_KEYS.stars, "totalCaught") >= 1000, requires: fromGame },
+  { id: "stars-survival-60", name: "Survivor", desc: "Destroy 60 asteroids in one Survival round of Star Shooter.", group: "Star Shooter", retired: true, test: (p) => gameMax(p, RETIRED_MODE_KEYS.stars, "bestCount") >= 60, requires: fromGame },
+  { id: "stars-combo-30", name: "Steady aim", desc: "Reach a combo of 30 in Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, STARS_EVER, "bestStreak") >= 30, requires: fromGame },
+  { id: "stars-total-1000", name: "A thousand asteroids", desc: "Destroy 1,000 asteroids in all in Star Shooter.", group: "Star Shooter", test: (p) => gameSum(p, STARS_EVER, "totalCaught") >= 1000, requires: fromGame },
   { id: "stars-all-modes", name: "Every flight", desc: `Finish a round in each of the ${countWord(GAME_KEYS.stars.length)} modes of Star Shooter.`, group: "Star Shooter", test: (p) => playedAll(p, GAME_KEYS.stars), requires: fromGame },
   /* Word Stack, Word Snake and Typing Golf (releases 121 to 123): a
      group each, as every game has. bestCount is rows cleared, words
@@ -1511,7 +1521,9 @@ export const ALL_ACHIEVEMENTS = [
   { id: "snake-all-modes", name: "Both gardens", desc: `Finish a round in each of the ${countWord(RETIRED_GAME_KEYS.snake.length)} modes of Word Snake.`, group: "Word Snake", retired: true, test: (p) => playedAll(p, RETIRED_GAME_KEYS.snake), requires: fromGame },
   { id: "golf-par-5", name: "Five at par", desc: "Play five holes of one round of Typing Golf at par.", group: "Typing Golf", test: (p) => gameMax(p, GAME_KEYS.golf, "bestCount") >= 5, requires: fromGame },
   { id: "golf-total-100", name: "A hundred at par", desc: "Play 100 holes at par in all in Typing Golf.", group: "Typing Golf", test: (p) => gameSum(p, GAME_KEYS.golf, "totalCaught") >= 100, requires: fromGame },
-  { id: "golf-all-modes", name: "Both courses", desc: `Finish a round on each of the ${countWord(GAME_KEYS.golf.length)} courses of Typing Golf.`, group: "Typing Golf", test: (p) => playedAll(p, GAME_KEYS.golf), requires: fromGame },
+  /* The two it has always named: the daily course came later, and
+     nobody part of the way there loses ground to it. */
+  { id: "golf-all-modes", name: "Both courses", desc: "Finish a round on the short course and one on the long course of Typing Golf.", group: "Typing Golf", test: (p) => playedAll(p, ["golf-short", "golf-long"]), requires: fromGame },
   /* Skyline Guard (release 127): bestCount is the words shot down in a
      round, totalCaught their sum over all rounds. */
   { id: "skyline-20", name: "First defense", desc: "Shoot down 20 words in one round of Skyline Guard.", group: "Skyline Guard", test: (p) => gameMax(p, GAME_KEYS.skyline, "bestCount") >= 20, requires: fromGame },
@@ -1525,6 +1537,14 @@ export const ALL_ACHIEVEMENTS = [
   { id: "ciphers-sprint-4", name: "Quick decoder", desc: "Decode four dispatches in one Sprint round of Ciphers.", group: "Ciphers", test: (p) => gameMax(p, ["ciphers-sprint"], "bestCount") >= 4, requires: fromGame },
   { id: "ciphers-total-50", name: "Fifty dispatches", desc: "Decode 50 dispatches in all in Ciphers.", group: "Ciphers", test: (p) => gameSum(p, GAME_KEYS.ciphers, "totalCaught") >= 50, requires: fromGame },
   { id: "ciphers-all-modes", name: "Every channel", desc: `Finish a round in each of the ${countWord(GAME_KEYS.ciphers.length)} modes of Ciphers.`, group: "Ciphers", test: (p) => playedAll(p, GAME_KEYS.ciphers), requires: fromGame },
+  /* Fireworks: the shells a profile has earned (games/fireworks-rules.js),
+     kept in gameStats.fireworks. */
+  { id: "fireworks-shells-4", name: "Four shells", desc: "Earn four of the twelve shells of Fireworks.", group: "Fireworks", test: (p) => shellCount(p) >= 4, requires: fromGame },
+  { id: "fireworks-shells-12", name: "The full box", desc: "Earn all twelve shells of Fireworks.", group: "Fireworks", test: (p) => shellCount(p) >= 12, requires: fromGame },
+  { id: "fireworks-all-modes", name: "Every sky", desc: `Finish a show in each of the ${countWord(GAME_KEYS.fireworks.length)} places of Fireworks.`, group: "Fireworks", test: (p) => playedAll(p, GAME_KEYS.fireworks), requires: fromGame },
+  { id: "fire-dawn", name: "Still burning", desc: "Keep the fire until dawn in a short or long night of Keep the Fire.", group: "Keep the Fire", test: (p) => gameSum(p, GAME_KEYS.fire, "wins") >= 1, requires: fromGame },
+  { id: "fire-dawn-10", name: "Ten dawns", desc: "Keep the fire until dawn on ten nights of Keep the Fire.", group: "Keep the Fire", test: (p) => gameSum(p, GAME_KEYS.fire, "wins") >= 10, requires: fromGame },
+  { id: "fire-all-modes", name: "Every night", desc: `Finish a night in each of the ${countWord(GAME_KEYS.fire.length)} modes of Keep the Fire.`, group: "Keep the Fire", test: (p) => playedAll(p, GAME_KEYS.fire), requires: fromGame },
 ];
 
 /* An achievement marked `accounts` is about a part of the site that only
@@ -1555,7 +1575,8 @@ export const FIGURES = {
 };
 
 /* A retired achievement belongs to a game the site no longer has (Word
-   Stack and Word Snake, release 127), or was one of a pair that asked
+   Stack and Word Snake, release 127) or to a mode it no longer has (Star
+   Shooter's Survival), or was one of a pair that asked
    the same thing (`sameAs`, the one kept; the owner, November 22, 2026:
    eighteen pairs, one of each retired). Every id ever shipped stays in the
    catalog, since a profile that earned one keeps it: it is shown, with

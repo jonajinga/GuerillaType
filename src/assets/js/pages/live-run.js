@@ -94,6 +94,7 @@ import { duelUrl } from "../social/open-duels.js";
 import { normalizeInvite } from "../social/invites.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { speedFigure } from "../util/speed-figure.js";
+import { reducedMotion } from "../util/motion.js";
 import { exactTime, spokenTime } from "../util/exact-time.js";
 import { icon } from "../util/icons.js";
 import { PHRASES } from "../social/phrases.js";
@@ -103,6 +104,8 @@ import { createWatchRace } from "../live/watch-view.js";
 import { timelineOf } from "../live/replay-plan.js";
 import { betweenLine, localDayStart } from "../live/between-races.js";
 import { signedInHandle } from "../social/add-friend.js";
+import { noteFlags } from "../social/name-flags.js";
+import { noteWorn } from "../social/worn.js";
 
 /* The replay (release 483, L5; B4a). The finish, for a racer and for a
    watcher, has Watch the replay: the watching view played from each racer's
@@ -294,8 +297,9 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
      on a phone (B3). */
   function placeBar() {
     const text = stage.querySelector("#tt-text");
-    if (!text || !text.parentNode) { if (!bar.isConnected) stage.prepend(bar); if (!places.isConnected) bar.after(places); return; }
+    if (!text || !text.parentNode) { if (!bar.isConnected) stage.prepend(bar); if (!places.isConnected) bar.after(places); bar.after(trackHost); return; }
     text.parentNode.insertBefore(bar, text);
+    text.parentNode.insertBefore(trackHost, text);
     if (wide.matches) text.parentNode.insertBefore(places, text);
     else text.after(places);
   }
@@ -1036,6 +1040,62 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     }
   }
 
+  /* ---- the track (release RR6; live/track.js) ---- */
+  let trk = null, trkAt = 0;
+  const trackHost = el("div", "live-track-host");
+  trackHost.id = `${P}-track-host`;
+  trackHost.setAttribute("aria-hidden", "true");
+  let trackKit = null, trackPrefs = {};
+  async function openTrack() {
+    dropTrack();
+    const seq = S.startSeq;
+    try { [trackKit, trackPrefs] = await Promise.all([import("../live/track.js"), import("../profiles.js").then((m) => (m.getActive() || {}).preferences || {})]); } catch { return; }
+    if (seq !== S.startSeq || (S.phase !== "countdown" && S.phase !== "racing")) return;
+    const m = meSeat();
+    const racers = [{ n: S.me, name: m ? m.handle : "You", mark: markOf(S.me), you: true }, ...others().map((t) => ({ n: t.n, name: t.handle, mark: markOf(t.n), rec: !!track(t.n).rec }))];
+    const choice = trackPrefs.raceTrack;
+    const build = () => {
+      const form = trackKit.trackForm(choice, racers.length, wide.matches);
+      if (trk && trk.form === form) return;
+      if (trk) trk.destroy();
+      trk = form ? trackKit.createTrack({ id: `${P}-track`, racers, form, reduced: reducedMotion() }) : null;
+      trkAt = 0;
+      if (trk) { trackHost.replaceChildren(trk.el); trk.measure(); moveTrack(); }
+    };
+    trackBuild = build;
+    build();
+  }
+  let trackBuild = null;
+  function dropTrack() { if (trk) trk.destroy(); trk = null; trackBuild = null; trackHost.replaceChildren(); }
+  if (wide.addEventListener) wide.addEventListener("change", () => { if (trackBuild) trackBuild(); });
+  /* Everyone on your own run's clock, as their cursors are. A rival takes
+     the flag when the room has said they finished, and not before. */
+  function moveTrack() {
+    if (!trk || !S.text) return;
+    const e = S.engine;
+    const ms = S.own ? performance.now() - S.ownAt : e && e.startTs ? e.now() - e.startTs : 0;
+    const total = Math.max(1, S.text.length);
+    const now = performance.now();
+    const tell = now - trkAt >= SEND_GAP_MS;
+    if (tell) trkAt = now;
+    const tag = (w) => `${speedFigure(w, 0)} ${speedUnit()}`;
+    if (S.own) trk.finish(S.me, S.own.ms);
+    else { trk.move(S.me, e ? e.cursor / total : 0); if (tell) trk.figure(S.me, tag(myWpm())); }
+    for (const t of others()) {
+      const tr = track(t.n);
+      if (ms > 0 && tr.fin !== null && ms >= tr.fin) { trk.finish(t.n, tr.fin); continue; }
+      const i = ms > 0 ? theirChars(ms, tr) : 0;
+      trk.move(t.n, i / total);
+      if (tell) trk.figure(t.n, tag(tr.rec ? (ms > 0 ? (i / 5) / (ms / 60000) : 0) : theirWpm(tr)));
+    }
+  }
+  /* After your last key the others keep moving, until the result comes. */
+  function trackOn() {
+    if (!trk || !trackHost.isConnected || S.result || !S.own) return;
+    moveTrack();
+    requestAnimationFrame(trackOn);
+  }
+
   /* ---- the run: positions go out from the frame, never from a key ---- */
   function frame() {
     S.frame = 0;
@@ -1052,6 +1112,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     }
     if (S.phase === "racing" || S.phase === "countdown") drawRaceList(false);
     if (group() && S.phase === "racing") showNearest();
+    if (S.phase === "racing") moveTrack();
     S.frame = requestAnimationFrame(frame);
   }
 
@@ -1059,6 +1120,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   function newRound() {
     closeReplay(false);
     dropChart();
+    dropTrack();
     S.tracks = new Map();
     S.starts = new Map();
     ownRun = null;
@@ -1079,6 +1141,9 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   }
   function settle(v) { const w = S.waiters; S.waiters = []; for (const f of w) f(v); }
 
+  /* Flags and gear come over the socket here, not through net/api.js: a
+     message just before the room or the arrival it is about. */
+  const onLook = (m) => { try { noteFlags(m.list); noteWorn(m.list); } catch { /* the seats show without them */ } };
   function onRoom(m) {
     if (typeof m.startsAt === "number") { if (!S.rn) S.rn = { startsAt: m.startsAt, recs: null, live: null }; else S.rn.startsAt = m.startsAt; }
     S.board = m.board;
@@ -1779,7 +1844,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   function connect() {
     const { liveSocketUrl } = S.api;
     const c = createLiveClient({ code: S.code, url: liveSocketUrl(S.code, S.guest && S.guest.token, S.watchOnly), storage: (() => { try { return sessionStorage; } catch { return null; } })() });
-    c.on("room", (m) => { S.everOpen = true; onRoom(m); })
+    c.on("look", onLook).on("room", (m) => { S.everOpen = true; onRoom(m); })
       .on("seat", onSeat).on("start", onStart).on("p", onPos).on("fin", onFin).on("result", onResult)
       .on("again", onAgain).on("say", onSayMsg).on("watching", onWatching).on("wait", onWait).on("err", onErr).on("closed", onClosed)
       .on("status", (s) => {
@@ -1960,6 +2025,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       }
     }
     drawRaceList(true);
+    openTrack();
     tickCountdown();
     cancelAnimationFrame(S.frame);
     S.frame = requestAnimationFrame(frame);
@@ -2092,6 +2158,10 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   function renderFinish() {
     if (!box) return;
     const holder = box.querySelector(`#${P}-list`) || (() => { const d = el("div", "live-list"); d.id = `${P}-list`; (box.querySelector(`#${P}-gap`) || verdict).after(d); return d; })();
+    /* Until the result comes, the track stands above the list and the
+       others keep moving on it. */
+    if (S.result) dropTrack();
+    else if (trk && trackHost.nextSibling !== holder) { holder.before(trackHost); trk.measure(); requestAnimationFrame(trackOn); }
     let ol, rowsNow;
     const keep = document.activeElement && box.contains(document.activeElement) ? document.activeElement.id : "";
     let head = [];
@@ -2120,11 +2190,18 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       wantOf(meSeat(), ...others());
       for (const t of others()) {
         const tr = track(t.n);
-        rows.push({ n: t.n, place: rows.length + 1, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, mark: markOf(t.n), wpm: theirWpm(tr), acc: 0, note: tr.fin !== null ? "Finished" : "Still typing", rating: ratingOf(t) });
+        rows.push({ n: t.n, place: 0, fin: tr.fin, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, mark: markOf(t.n), wpm: theirWpm(tr), acc: 0, note: tr.fin !== null ? "Finished" : "Still typing", rating: ratingOf(t) });
+      }
+      /* Your place so far, among those who have finished; a racer still
+         typing has none yet. */
+      if (!(S.own && S.own.refused)) {
+        const ms = (r) => (r.you ? (S.own ? S.own.ms : Infinity) : r.fin === null || r.fin === undefined ? Infinity : r.fin);
+        rows.sort((x, y) => (ms(x) === ms(y) ? 0 : ms(x) - ms(y)));
+        rows.forEach((r) => { r.place = ms(r) === Infinity ? 0 : 1 + rows.filter((q) => ms(q) < ms(r)).length; });
       }
       ol = placeList(rows);
       ol.querySelectorAll(".place-list__row").forEach((li, k) => {
-        if (k >= 1) { const a = li.querySelector(".place-list__acc"); if (a) a.remove(); if (!theirWpm(track(rows[k].n))) { const f = li.querySelector(".place-list__figures"); if (f) f.remove(); } }
+        if (!rows[k].you) { const a = li.querySelector(".place-list__acc"); if (a) a.remove(); if (!theirWpm(track(rows[k].n))) { const f = li.querySelector(".place-list__figures"); if (f) f.remove(); } }
       });
     }
     ol.classList.add("place-list--finish");
@@ -2389,6 +2466,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     }
     const ms = Math.max(0, Math.round(Number(r.ms) || 0));
     S.own = { wpm: Number(r.wpm) || v.wpm || 0, acc: Number(r.accuracy) || v.acc || 0, ms };
+    S.ownAt = performance.now() - ms;
     /* Send my run (release 550): the keystrokes of this run, kept for the tab. */
     S.ownKeys = keylog;
     if (!S.doneSent && S.client) { S.client.done(ms); S.doneSent = true; }

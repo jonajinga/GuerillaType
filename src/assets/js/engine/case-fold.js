@@ -15,6 +15,8 @@
    German sharp s -> "SS" simply do not match and fall back to an exact
    comparison. */
 
+import { mixLists } from "./list-mix.js";
+
 // Locales whose case rules differ from the default mapping: Turkish and
 // Azerbaijani (dotted and dotless i), and Lithuanian (a dot kept above i
 // under an accent). All three have word lists.
@@ -25,8 +27,10 @@ const SPECIAL = new Set(["tr", "az", "lt"]);
    undefined when default folding is right. Anything that is not a
    language list ("code-js", "numbers") is undefined. */
 export function localeForList(id) {
-  const m = /^([a-z]{2})-/.exec(String(id || ""));
-  return m && SPECIAL.has(m[1]) ? m[1] : undefined;
+  /* A mix of lists: theirs, when they share one. */
+  const codes = new Set(mixLists(id).map((x) => (/^([a-z]{2})-/.exec(x) || [])[1]));
+  const code = codes.size === 1 ? [...codes][0] : "";
+  return SPECIAL.has(code) ? code : undefined;
 }
 
 export function sameIgnoringCase(a, b, locale) {

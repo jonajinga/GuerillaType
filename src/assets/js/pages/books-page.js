@@ -332,5 +332,5 @@ if (root && (which === "pay" || which === "service")) {
      its own save is being made (updateActive fires gt:profiles-saved). */
   let busy = false;
   const again = () => { if (busy || ownSave) return; busy = true; setTimeout(() => { busy = false; paint(); }, 50); };
-  for (const ev of ["gt:profiles-saved", "gt:synced", "storage"]) window.addEventListener(ev, again);
+  for (const ev of ["gt:profiles-saved", "gt:synced", "gt:purse", "storage"]) window.addEventListener(ev, again);
 }
