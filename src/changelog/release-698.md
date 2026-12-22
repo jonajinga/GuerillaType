@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 698
 date: 2026-12-22
-order: 998
+order: 730
 title: "Continue reading shows its covers at once"
 labels: [library]
 ---

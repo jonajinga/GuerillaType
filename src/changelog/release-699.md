@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 699
 date: 2026-12-22
-order: 999
+order: 731
 title: "A tidier foot to every page"
 labels: [look-and-sound]
 ---
