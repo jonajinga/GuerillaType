@@ -1,0 +1,990 @@
+{
+ "batch": "flight-1",
+ "facts": {
+  "lf-flight-0001": {
+   "text": "1d5fe20ce905ac4b106ee921d18a27473ec38ba3144d15887831bc32bc860d2b",
+   "revision": "1383258563",
+   "article": "a989c93f69fcd642201ec315b927ccf4bc54c5cc42302049dc326add4676c7e6",
+   "source": "729426cd7c82c23351afc581ff23866e2f13916862e8ba9668c73111775191a9",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1955",
+     "quote": "X-1E glide flight on Dec. 15, 1955. The XLR-11 engine and the turbopump"
+    },
+    {
+     "in": "3",
+     "quote": "the new thin wings, a mere 3 3/8th inches thick at the wing"
+    },
+    {
+     "in": "200",
+     "quote": "the wing root, fitted with over 200 pressure openings for aerodynamic data, and"
+    },
+    {
+     "in": "1957",
+     "quote": "problems. It was not until April 1957 that flights resumed. The X-1E suffered"
+    }
+   ]
+  },
+  "lf-flight-0002": {
+   "text": "4a6a7bef80821abb0d07a52ae1b23203bd0b18ba2529019b1e6647c5ac86264f",
+   "revision": "1386086086",
+   "article": "c7fdab7b65cabdde0b153204ae717bd0d56fd39e7c7bf5ef656b9d6450ea1313",
+   "source": "4da2d7dd68d60eb0fc457368c81b7e15839ee39f9204a61744958693024fbed1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1",
+     "quote": "be stable at supersonic speeds. The X-1 wings were straight, rather than swept"
+    },
+    {
+     "in": "14",
+     "quote": "acting in haste. Still, on Oct. 14, Yeager reached a speed of Mach"
+    },
+    {
+     "in": "1947",
+     "quote": "Charles “Chuck” Yeager on Oct. 14, 1947, in this aircraft. U.S. Air Force/Lt."
+    }
+   ]
+  },
+  "lf-flight-0003": {
+   "text": "690058a0aaf157a93ca58045886ad799f3a24617a492f5f498df7771c4257404",
+   "revision": "1386086086",
+   "article": "c7fdab7b65cabdde0b153204ae717bd0d56fd39e7c7bf5ef656b9d6450ea1313",
+   "source": "4da2d7dd68d60eb0fc457368c81b7e15839ee39f9204a61744958693024fbed1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "14",
+     "quote": "Capt. Charles “Chuck” Yeager on Oct. 14, 1947, in this aircraft. U.S. Air"
+    },
+    {
+     "in": "1947",
+     "quote": "Charles “Chuck” Yeager on Oct. 14, 1947, in this aircraft. U.S. Air Force/Lt."
+    },
+    {
+     "in": "1948",
+     "quote": "and it was not until March 1948 that the U.S. Air Force officially"
+    },
+    {
+     "in": "two",
+     "quote": "and all data as Top Secret two hours later. Not until December 1947"
+    }
+   ]
+  },
+  "lf-flight-0004": {
+   "text": "68bede189b2205b8aab91de43fecf1eb18f1607da692c6ac6048dd3b4ea3a948",
+   "revision": "1376962889",
+   "article": "1e2e490f22666db282654a914c8f4def83aa62edf5a7018adc79d69ff24bbaa5",
+   "source": "e5f52c5898227760276416c910572118ba0530a647b601bdd3b902f622322905",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2",
+     "quote": "a pilot escape system for the X-2. The NACA made its spin tunnel"
+    }
+   ]
+  },
+  "lf-flight-0005": {
+   "text": "da34d816a6c439045eaf6522dbc97448229a41e880f88666ec66ba1f21d4321c",
+   "revision": "1376962889",
+   "article": "1e2e490f22666db282654a914c8f4def83aa62edf5a7018adc79d69ff24bbaa5",
+   "source": "e5f52c5898227760276416c910572118ba0530a647b601bdd3b902f622322905",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "7",
+     "quote": "70,000 feet, another attempt on Sept. 7 reached an altitude of 126,200 feet."
+    },
+    {
+     "in": "1956",
+     "quote": "final X-2 flight, on July 23, 1956, earned him the title “Fastest Man"
+    },
+    {
+     "in": "2",
+     "quote": "X-2. This 1952 photograph shows the X-2 No. 2 aircraft mounted on a"
+    },
+    {
+     "in": "126,200",
+     "quote": "Sept. 7 reached an altitude of 126,200 feet. This earned Kincheloe the title"
+    },
+    {
+     "in": "15",
+     "quote": "stood until the advent of the X-15 program. Kincheloe made three additional flight"
+    }
+   ]
+  },
+  "lf-flight-0006": {
+   "text": "eb6b4dcb51655d7795904735fded72a5eae357592ea98a9373c0bf101687e9f4",
+   "revision": "1359700610",
+   "article": "47fe051e987e2dc091f4a294b2fd5d807c9b9c194c114e42944d3a0cf7bc1a9e",
+   "source": "f9537ae3d1757abd98748fd6196a681c9c50b6ce4020f46747b5c635c6017c7d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "5",
+     "quote": "wings back into landing position. (The X-5 could not safely land with a"
+    },
+    {
+     "in": "20",
+     "quote": "tail. The wings pivoted from a 20- to 60-degree angle in flight. The"
+    },
+    {
+     "in": "27",
+     "quote": "that they also be moved about 27 inches forward from their starting position."
+    }
+   ]
+  },
+  "lf-flight-0007": {
+   "text": "512dbe9b5cce17d3694e18fdaf34b66dcf837aa381f35d823f2762f6b3a37a06",
+   "revision": "1359700610",
+   "article": "47fe051e987e2dc091f4a294b2fd5d807c9b9c194c114e42944d3a0cf7bc1a9e",
+   "source": "f9537ae3d1757abd98748fd6196a681c9c50b6ce4020f46747b5c635c6017c7d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1945",
+     "quote": "captured by U.S. troops in April 1945. The aircraft was examined by Bell"
+    },
+    {
+     "in": "three",
+     "quote": "be adjusted on the ground to three fixed angles between 35 and 45"
+    }
+   ]
+  },
+  "lf-flight-0008": {
+   "text": "486b00336c65d33567dad09b3ce97751d2db5cd6595bd5fc6c4380f7b486267a",
+   "revision": "1391487802",
+   "article": "7701f2a1a4bfebcea0bc857f641a2fc15d69bfb5e7d54be02fa56254a66fa3f2",
+   "source": "5a04ac22102c8472fc5a1da9010d66b6b54821a9712bab9b2f27b2cd5ba943f7",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "15",
+     "quote": "consumption of its rocket engine, the X-15 was air-launched from a B-52 at"
+    },
+    {
+     "in": "1959",
+     "quote": "Aeronautics (NACA) pilot, on June 8, 1959. William H. Dana of NASA piloted"
+    },
+    {
+     "in": "1968",
+     "quote": "final X-15 flight on Oct. 24, 1968. All flights occurred within the “High"
+    },
+    {
+     "in": "4,520 miles",
+     "quote": "unofficial speed and altitude records — 4,520 mph (Mach 6.7) and 354,200 feet,"
+    },
+    {
+     "in": "6.7",
+     "quote": "altitude records — 4,520 mph (Mach 6.7) and 354,200 feet, respectively. This program"
+    },
+    {
+     "in": "354,200",
+     "quote": "— 4,520 mph (Mach 6.7) and 354,200 feet, respectively. This program investigated all"
+    },
+    {
+     "in": "45,000",
+     "quote": "B-52 at an altitude of about 45,000 feet, reaching speeds over 500 mph."
+    },
+    {
+     "in": "two",
+     "quote": "the X-15’s Mach 6.7 flight. The X-15A-2 also had external tanks for liquid"
+    }
+   ]
+  },
+  "lf-flight-0009": {
+   "text": "8e5b114ce8670ccff3f3673e5832b5b924e5bb4493470439d41d8604c985af5c",
+   "revision": "1391487802",
+   "article": "7701f2a1a4bfebcea0bc857f641a2fc15d69bfb5e7d54be02fa56254a66fa3f2",
+   "source": "5a04ac22102c8472fc5a1da9010d66b6b54821a9712bab9b2f27b2cd5ba943f7",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "15",
+     "quote": "consumption of its rocket engine, the X-15 was air-launched from a B-52 at"
+    }
+   ]
+  },
+  "lf-flight-0010": {
+   "text": "d2394450fff7322821bef6c43e5214b0d728ae3ca992cd971948d389e734e689",
+   "revision": "1391487802",
+   "article": "7701f2a1a4bfebcea0bc857f641a2fc15d69bfb5e7d54be02fa56254a66fa3f2",
+   "source": "5a04ac22102c8472fc5a1da9010d66b6b54821a9712bab9b2f27b2cd5ba943f7",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "15",
+     "quote": "For example, the heart rates of X-15 pilots often ranged from 145 to"
+    },
+    {
+     "in": "145",
+     "quote": "of X-15 pilots often ranged from 145 to 185 beats per minute during"
+    },
+    {
+     "in": "185",
+     "quote": "pilots often ranged from 145 to 185 beats per minute during flight—well above"
+    },
+    {
+     "in": "70",
+     "quote": "minute during flight—well above the typical 70 to 80 beats per minute seen"
+    },
+    {
+     "in": "80",
+     "quote": "flight—well above the typical 70 to 80 beats per minute seen in other"
+    }
+   ]
+  },
+  "lf-flight-0011": {
+   "text": "c32cfbf9634591eadaacfe9e5a7b8f5565c094a80decce65382cc98bc4bc3189",
+   "revision": "1391789042",
+   "article": "260900e8dbeb2f7f8df08669cfbc7d541a6809d114173113ddbd1741569b7d31",
+   "source": "609aefc0a31ecc07ed9dd03d9d5b2aff1c785cefecb73aa1a85a093e6d437b6b",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "52",
+     "quote": "NASA’s oldest aircraft and the oldest B-52 in flying status. Despite this, it"
+    },
+    {
+     "in": "2004",
+     "quote": "in 1960 and the X-43A in 2004. B-52B Retirement NASA retired aircraft TN"
+    },
+    {
+     "in": "50",
+     "quote": "research and launch platform for nearly 50 years. The B-52B, with registration number"
+    },
+    {
+     "in": "15",
+     "quote": "B-52s used to air-launch the three X-15 rocket-powered aircraft. It served as the"
+    },
+    {
+     "in": "140",
+     "quote": "served as the launch aircraft for 140 of the program’s flights and participated"
+    }
+   ]
+  },
+  "lf-flight-0012": {
+   "text": "ef8f713cc906c190f0b84133d69173798578454ae077a3a4e554dd2b9657ae9a",
+   "revision": "1382969327",
+   "article": "89834f1faf97cbe10d6e7f1d4908b50ee161bf35019592f9cd150dc43f322b98",
+   "source": "54d612d634758c85a5acb499289e8d474156bd021bd5202e7969a3aa2b76d49b",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1933",
+     "quote": "in the NACA’s annual report for 1933. Engineers could quickly see the peculiarities"
+    },
+    {
+     "in": "78",
+     "quote": "cross-section, and the complete catalog of 78 airfoils appeared in the NACA’s annual"
+    },
+    {
+     "in": "four",
+     "quote": "designation for each airfoil — a four digit number that represented the airfoil"
+    }
+   ]
+  },
+  "lf-flight-0013": {
+   "text": "3816c8b853661c06fa1f10d6943562c4963cbc6067f03571f8d13923fe0469d6",
+   "revision": "1392521447",
+   "article": "3117e6d00f9390f0cb29179620f9576ee622f2735374bb3dff29511d14fb9344",
+   "source": "a8dd81cced13f923bdd839976f4d6d5350a21072c49382318eafd9e9856630a7",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "51",
+     "quote": "War II, such as the famous P-51 Mustang, the P-63 King Cobra, and"
+    }
+   ]
+  },
+  "lf-flight-0014": {
+   "text": "84a23608df2815946b5daf9883c65c171f87d6e87bc40dcb1955b82097f73ba2",
+   "revision": "1392521447",
+   "article": "3117e6d00f9390f0cb29179620f9576ee622f2735374bb3dff29511d14fb9344",
+   "source": "a8dd81cced13f923bdd839976f4d6d5350a21072c49382318eafd9e9856630a7",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1938",
+     "quote": "successful Two-Dimensional Low-Turbulence Tunnel (operational in 1938), and was followed by his design"
+    }
+   ]
+  },
+  "lf-flight-0015": {
+   "text": "e893ebc241ff545b5c64a398ce9229c53ca251b44c062cbd8563240382809373",
+   "revision": "1392256662",
+   "article": "31416caaefd108080f6a9afa367bfc03dd486ca0626343f17a763342b6defa8e",
+   "source": "4c5865f45d111ad86743206edec302650bf3676a92b9306e308ddeea55522a72",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2001",
+     "quote": "on NASA’s Learjet for a mid-March 2001 flight test at Lorain Country Airport"
+    },
+    {
+     "in": "500",
+     "quote": "of microphones at an altitude of 500 feet and speed of 230 miles"
+    }
+   ]
+  },
+  "lf-flight-0016": {
+   "text": "e5c40af8e0fe2a153fe5b62716fd427414b38d443b0652f64d46af6f44e124e5",
+   "revision": "1388907893",
+   "article": "7e51b9edf28a58404fec818c5ca46cd02c30ee2b8dea0f9f4eebcb74a144c42f",
+   "source": "ab7090c174ed63e61c9f93402afcb222440f965b483d02dcaf4c17340a1a942d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "29",
+     "quote": "The flight control surfaces on the X-29 were the forward-mounted canards, which shared"
+    },
+    {
+     "in": "422",
+     "quote": "flight history, X-29s were flown on 422 research missions. Aircraft No. 1 flew"
+    },
+    {
+     "in": "1984",
+     "quote": "during a multi-phased program conducted from 1984 to 1992. The program provided an"
+    },
+    {
+     "in": "1992",
+     "quote": "Dryden from May 1989 until August 1992. NASA/Larry Sammons Two X-29 aircraft, featuring"
+    },
+    {
+     "in": "two",
+     "quote": "the unique forward-swept-wing research aircraft. Phase 2 of the X-29 program involved aircraft"
+    }
+   ]
+  },
+  "lf-flight-0017": {
+   "text": "5f0a6d7f1ee1f93c2166db4eeabde61b7e48f85658696925bf40a59d787b5329",
+   "revision": "1391060688",
+   "article": "913624d57987bfb8390f47711e7019d8f9e7094d169c3ee141c05e879797e3e1",
+   "source": "e152e20fa9e8a22eb9ffa40e67bbee736ef2f63e3a433d3c406fe961fb5ee3a5",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "7,000 miles",
+     "quote": "successfully at nearly Mach 9.8, or 7,000 mph, as it flew at about"
+    },
+    {
+     "in": "three",
+     "quote": "was the last and fastest of three unpiloted flight tests in NASA’s Hyper-X"
+    },
+    {
+     "in": "four",
+     "quote": "it is accelerated to about Mach 4 by a conventional jet engine or"
+    }
+   ]
+  },
+  "lf-flight-0018": {
+   "text": "290653137c330eb733df2b6458d32740c1809cdfa7f35ea410d436161563bd6b",
+   "revision": "1382801383",
+   "article": "ba995899c9da312a56fae7be5b081300783a064e7d99393116464c0a034525c5",
+   "source": "cceb820b7dc7131fb45d8d801f865b5d4518181e777690493b694483a8c66139",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "five",
+     "quote": "downward pointing turbofan engine to counteract five-sixths of the vehicle’s weight to simulate"
+    }
+   ]
+  },
+  "lf-flight-0019": {
+   "text": "6e0b1125822d3c3042e07d27432b3ee4cc06efe2b3bda43ce84e7155ccfc00ad",
+   "revision": "1378500878",
+   "article": "78c1e954733c28053bdc04d37dc04533eed117a96435121535b57634b0daa0e4",
+   "source": "9347897564f5aa75bce7b96012cc9be34cb3391002995f0f711aad1d3c22c0f5",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "6",
+     "quote": "May 04, 2023 Article On May 6, 1968, NASA astronaut Neil A. Armstrong"
+    },
+    {
+     "in": "1968",
+     "quote": "04, 2023 Article On May 6, 1968, NASA astronaut Neil A. Armstrong took"
+    },
+    {
+     "in": "200",
+     "quote": "vehicle went out of control. About 200 feet above the ground, Armstrong chose"
+    }
+   ]
+  },
+  "lf-flight-0020": {
+   "text": "69d8c597fa38edc520dc4f9fbb31a34a407842d00d0b8c87041e62c666967fdf",
+   "revision": "1387317106",
+   "article": "47b4621044b605973c14e4f7a4f9f06fae6dd355dca3c39341c5089101afa10f",
+   "source": "b01ab1cb1f7ef738c072503a493c8d4db0251898492fa643ea5fc7dccb12abf6",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1962",
+     "quote": "author of a research report. In 1962, as NASA prepared for the orbital"
+    }
+   ]
+  },
+  "lf-flight-0021": {
+   "text": "a29dbc182ec65769a5de1504961b9117ea8b679f52a30962d9ebd5885ff8fb84",
+   "revision": "1387317106",
+   "article": "47b4621044b605973c14e4f7a4f9f06fae6dd355dca3c39341c5089101afa10f",
+   "source": "ed45e3aeeba2a51131e735a7e07c780827b746f4c9d673edf05be9942a5192bf",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-flight-0022": {
+   "text": "c95e77066d87e83bd905ab31a7b88965d78477dba68e12afb19eafc403f32720",
+   "revision": "1387317106",
+   "article": "47b4621044b605973c14e4f7a4f9f06fae6dd355dca3c39341c5089101afa10f",
+   "source": "ed45e3aeeba2a51131e735a7e07c780827b746f4c9d673edf05be9942a5192bf",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "120 miles",
+     "quote": "a farmer who drove his family 120 miles to Institute, W. Va., where education"
+    },
+    {
+     "in": "14",
+     "quote": "to graduate from high school at 14, from college at 18, and her"
+    },
+    {
+     "in": "18",
+     "quote": "school at 14, from college at 18, and her skills at mathematics drew"
+    }
+   ]
+  },
+  "lf-flight-0023": {
+   "text": "f95dd8868f0684404af11bd7a30bcbc985ac7f28f67a30e7ea019b872d00771f",
+   "revision": "1392543358",
+   "article": "812f92f9c6db9548b820d42e59ec770d58fddd4e17e8aabd4b2c79635362474c",
+   "source": "38fcfaeb3ede7ba8ac7101c1dccab97cc26da4febb1981a7d894a7271d03c846",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1967",
+     "quote": "NASA Mar 29, 2013 Article In 1967, Christine Darden was added to the"
+    },
+    {
+     "in": "25",
+     "quote": "sonic boom. That program launched a 25-year career of working sonic boom minimization."
+    },
+    {
+     "in": "eight",
+     "quote": "After wading through daily calculations for eight years, Darden decided that some deviation"
+    }
+   ]
+  },
+  "lf-flight-0024": {
+   "text": "2c9643fa6ebb9d79fb5ebeae49298bfd9bb4ca30e882464e535af20c1aa45b1f",
+   "revision": "1392546979",
+   "article": "207639881f582b11b9f4e1fe701e63b6977eb0a8d76f934f1c5348b8fd15082d",
+   "source": "2a79678fea0bfc7e4bcbaa35a6ae4a07ee0dfe7054919b74cffa8ea8880dd1f4",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1958",
+     "quote": "courses, earned the promotion, and in 1958 became NASA’s first black female engineer."
+    }
+   ]
+  },
+  "lf-flight-0025": {
+   "text": "dc97bbf0770f4f3e0c32dac37334bbf79fd7f313dc114746927ddd2cbc6bd8da",
+   "revision": "1392546979",
+   "article": "207639881f582b11b9f4e1fe701e63b6977eb0a8d76f934f1c5348b8fd15082d",
+   "source": "2a79678fea0bfc7e4bcbaa35a6ae4a07ee0dfe7054919b74cffa8ea8880dd1f4",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1979",
+     "quote": "to break into management-level grades. In 1979, seeing that the glass ceiling was"
+    },
+    {
+     "in": "two",
+     "quote": "engineer in the field. For nearly two decades she enjoyed a productive engineering"
+    }
+   ]
+  },
+  "lf-flight-0026": {
+   "text": "4c7068475b334af73e049aa31e8791014852e4106e4e66d6d6058fdb33f0b05e",
+   "revision": "1389721499",
+   "article": "a12cd0c6fe035de522e12b37866c3ba89eb20a730fd86583c8a49851caa3a23a",
+   "source": "a7ea6679b761ccc8f0a247dfe9b64842c1bb93596ff594aa76f483d7b3d635d9",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1955",
+     "quote": "Development Engineering Building (1981). NASA In 1955, Easley began her career as a"
+    },
+    {
+     "in": "34",
+     "quote": "began a career that would span 34 years. She would contribute to numerous"
+    },
+    {
+     "in": "Two",
+     "quote": "after recently relocating from Birmingham, Alabama. Two weeks after reading the article, Easley"
+    }
+   ]
+  },
+  "lf-flight-0027": {
+   "text": "339080d7743796f427c1321a83df878dd08af5607dd6065e8dd7e3e21cc1ec48",
+   "revision": "1389721499",
+   "article": "a12cd0c6fe035de522e12b37866c3ba89eb20a730fd86583c8a49851caa3a23a",
+   "source": "a7ea6679b761ccc8f0a247dfe9b64842c1bb93596ff594aa76f483d7b3d635d9",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-flight-0028": {
+   "text": "9638f06c4ba6c6d7372f68cd04c92f72d18f0ac991c6a558b1e8597b3f7bfea5",
+   "revision": "1390954217",
+   "article": "c989e73cb2888c16d8a0c6bee399688417e6d63f1ea2d026ae5c3b39a9b468c9",
+   "source": "084d9fd66aefa4b1b073c16a0d30ea5ef092fe8b0b68b901816f102cdd3f37b1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1958",
+     "quote": "figure,' a mathematician and engineer. In 1958, a woman stumped the panelists on"
+    }
+   ]
+  },
+  "lf-flight-0029": {
+   "text": "63f5980d57719c6a1c5929b77c3f4e6a8dfd7f138558eab7e37f66d4518331eb",
+   "revision": "1320822801",
+   "article": "cef92c6d1d62e0ef8d3e0e64bd95600e55603aa882835d25036fb7b3e54282c5",
+   "source": "9b5042b5dd88fcd3344d1e1d8d6398254164c5903f5964f67f9bf637a5ae370f",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1963",
+     "quote": "the FRC. Construction was completed in 1963. The first flight tests saw the"
+    },
+    {
+     "in": "120 miles",
+     "quote": "convertible driven at speeds up to 120 mph across Rogers Dry Lake. These"
+    },
+    {
+     "in": "12,000",
+     "quote": "the craft to an altitude of 12,000 ft. where it was released to"
+    }
+   ]
+  },
+  "lf-flight-0030": {
+   "text": "7d75763bc995d99bb43130da53f8b9341becb126378ad82e51a1fbe0910352aa",
+   "revision": "1367494471",
+   "article": "927cfe1d994966e2172d54fbf905d162e39a6920d6c24556a8c6ef895b7f955f",
+   "source": "ca1372108cc04def7a0afb950fdfa18c77be5a5eb02de858fff4bc2e3cc2769b",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "10",
+     "quote": "lifting body and delta planform. The HL-10 was one of five aircraft built"
+    },
+    {
+     "in": "37",
+     "quote": "and delta planform. It was flown 37 times during the lifting body research"
+    }
+   ]
+  },
+  "lf-flight-0031": {
+   "text": "ebdcbda0824790ad056cdc26e88515bd69fcc3df595dec95d8cdc8ba1d59759b",
+   "revision": "1383103794",
+   "article": "9200131137d07148acda3f0f678b25952a81d15a62b7c01e6276593c79c89b18",
+   "source": "10f93e5186dbd4dc4a4fe777f232b8c820615bfb302df126afed2b3aba057915",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "Two",
+     "quote": "from the top of the fuselage (two aft, one forward) on which the"
+    },
+    {
+     "in": "three",
+     "quote": "orbiters were retired, NASA 905 flew three ferry missions to deliver the shuttles"
+    }
+   ]
+  },
+  "lf-flight-0032": {
+   "text": "fcafabfc96b0773044cb8f65e8b50273dad096d39ad9e42a0fae9c0b27d183b3",
+   "revision": "1383103794",
+   "article": "9200131137d07148acda3f0f678b25952a81d15a62b7c01e6276593c79c89b18",
+   "source": "10f93e5186dbd4dc4a4fe777f232b8c820615bfb302df126afed2b3aba057915",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-flight-0033": {
+   "text": "933c6301554f8d36ba30ea05b0f6a51d122f79d50ee0fcca1271daec035ee8d9",
+   "revision": "1391585706",
+   "article": "834fdc839c4a3c99916e064bd278c6c3a9d0dae2c2263cce40214b5aa866e6b9",
+   "source": "66a7d49459b3cda8223bacf23ce10dc2ecf2dec8328eb011baab38f3f6467d11",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "17",
+     "quote": "Rockwell’s Palmdale, California, facility, on September 17, 1976. Several Star Trek cast members"
+    },
+    {
+     "in": "1976",
+     "quote": "Palmdale, California, facility, on September 17, 1976. Several Star Trek cast members as"
+    }
+   ]
+  },
+  "lf-flight-0034": {
+   "text": "f6cf4c3ea5d28670634cfde49668d2a0bf25ce6c94a524027d2fa3312a388055",
+   "revision": "1391164827",
+   "article": "8dcf6c4f875926a3d9d877f8115452e6c62f41a97804641f55f1a67a501f7f22",
+   "source": "5e7440a6696c3b88491ec2df931ff331b9b86887f76790cd68651ca9047f2eb0",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "19",
+     "quote": "26,455 and 35,275 pounds on Nov. 19, 1998. The aircraft reached 68,700 feet."
+    },
+    {
+     "in": "1998",
+     "quote": "and 35,275 pounds on Nov. 19, 1998. The aircraft reached 68,700 feet. Atmospheric"
+    },
+    {
+     "in": "68,700",
+     "quote": "Nov. 19, 1998. The aircraft reached 68,700 feet. Atmospheric Experiments NASA’s ER-2s are"
+    },
+    {
+     "in": "two",
+     "quote": "in support of scientific research. NASA’s ER-2 set a world record for reaching"
+    },
+    {
+     "in": "six",
+     "quote": "NASA NASA’s ER-2s have deployed to six continents, investigated global warming and ozone"
+    }
+   ]
+  },
+  "lf-flight-0035": {
+   "text": "ee49c3a694f98bd4b5b9034f841009d56232e1ee7996adeeb88581a85d4de6ca",
+   "revision": "1381603550",
+   "article": "4b5285167751b92fc141145246ad801d9cf67dfff62e9c1d2c699f557119d8d3",
+   "source": "af18293a24ef7d9f3e9987385e34f1cfb27e3377a83ffe6b0a5d0e20a96517b9",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "29",
+     "quote": "its final science flight on Sept. 29, 2022. To learn more about SOFIA,"
+    },
+    {
+     "in": "2022",
+     "quote": "program and ended operations Sept. 29, 2022. To determine a new home for"
+    },
+    {
+     "in": "eight",
+     "quote": "and nearby galaxies. After a successful eight years of science, SOFIA completed its"
+    }
+   ]
+  },
+  "lf-flight-0036": {
+   "text": "123de7d6698a4e439437686e2eefc5ee1ea3fc261cb9e36f73ac1af3ba30fcca",
+   "revision": "1386086086",
+   "article": "c7fdab7b65cabdde0b153204ae717bd0d56fd39e7c7bf5ef656b9d6450ea1313",
+   "source": "2ab1a225a92309e3fb2f3b36a9fd348b708cae4764d251242c81cf542119180e",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1924",
+     "quote": "of Technology in the fall of 1924 to study architectural engineering. It was"
+    },
+    {
+     "in": "1",
+     "quote": "critical to that program’s success. The X-1 was the first aircraft to exceed"
+    }
+   ]
+  },
+  "lf-flight-0037": {
+   "text": "3e26cb93ddaa29f25aaaac0751e7d1de671e9c3c92f9f37ff15ea1c180d6a2de",
+   "revision": "1386086086",
+   "article": "c7fdab7b65cabdde0b153204ae717bd0d56fd39e7c7bf5ef656b9d6450ea1313",
+   "source": "e314c935259145e35d6b7e8cd61229a75d1e2ded05da779a569add2fc098dac3",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "11",
+     "quote": "saw its first application on June 11, 1928, the first flight of a"
+    },
+    {
+     "in": "1928",
+     "quote": "its first application on June 11, 1928, the first flight of a rocket-powered"
+    },
+    {
+     "in": "4,900",
+     "quote": "pilot Fritz Stamer flying it for 4,900 feet before making a perfect landing,"
+    },
+    {
+     "in": "two",
+     "quote": "with Sander and Valier’s help, mounted two black powder rockets on the aircraft’s"
+    }
+   ]
+  },
+  "lf-flight-0038": {
+   "text": "78e712bb60b8dfba197e9feee0383ae188ce2c7e7e80ac1a9227b6e9216ee0b7",
+   "revision": "1386086086",
+   "article": "c7fdab7b65cabdde0b153204ae717bd0d56fd39e7c7bf5ef656b9d6450ea1313",
+   "source": "e314c935259145e35d6b7e8cd61229a75d1e2ded05da779a569add2fc098dac3",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "30",
+     "quote": "On its first flight on Sept. 30, 1929, in front of an assembled"
+    },
+    {
+     "in": "1929",
+     "quote": "its first flight on Sept. 30, 1929, in front of an assembled crowd"
+    },
+    {
+     "in": "16",
+     "quote": "a more traditional configuration, and installed 16 rocket motors at the back. He"
+    },
+    {
+     "in": "75",
+     "quote": "news media, Opel flew it for 75 seconds, covering a distance of nearly"
+    }
+   ]
+  },
+  "lf-flight-0039": {
+   "text": "83c9db813d5912d4caba3f78b7cf544a964f588f50a7d7284483160badc6b6dd",
+   "revision": "1389558781",
+   "article": "2c547088e0c6a8cea5e9f4ec0da6acc793acd947eaf422488f82fe238005f54c",
+   "source": "7cb9729c9a8111006093de06ba1840a1ed326ecc7e03c556623c43ef93793e07",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-flight-0040": {
+   "text": "e27395a68a711a7fe86fd16f61bdde4cc7e1e585a140f2b244f6b10425e5c755",
+   "revision": "1392628241",
+   "article": "ba00a8d91509da5e332ee0afcba9669e773c5a451706d63e1ba7d0b5d7dc2196",
+   "source": "9ddc3bfe78b40bec7aed1ca7d7a4745f503784108a67f8531a34ac4344dbb58a",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-flight-0041": {
+   "text": "66a4574e01ec9792950ba6ef0dc8b3787ebf0fe7112cf49bd85a3e2014def261",
+   "revision": "1392628241",
+   "article": "ba00a8d91509da5e332ee0afcba9669e773c5a451706d63e1ba7d0b5d7dc2196",
+   "source": "9ddc3bfe78b40bec7aed1ca7d7a4745f503784108a67f8531a34ac4344dbb58a",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "55,000",
+     "quote": "boom made by a plane at 55,000 feet takes almost a minute to"
+    }
+   ]
+  },
+  "lf-flight-0042": {
+   "text": "8551c120bff88e2dcc2d8fc0b1dac5f999cf82b53f7576475ccf3e7742ab76fe",
+   "revision": "1392628241",
+   "article": "ba00a8d91509da5e332ee0afcba9669e773c5a451706d63e1ba7d0b5d7dc2196",
+   "source": "9f9048c1b45dc958929b38da685516d41c3de0583da80d563d5952678a1cf6f1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "3",
+     "quote": "to New York in less than 3 1/2 hours. That is about half"
+    },
+    {
+     "in": "1",
+     "quote": "New York in less than 3 1/2 hours. That is about half the"
+    },
+    {
+     "in": "2",
+     "quote": "New York in less than 3 1/2 hours. That is about half the"
+    },
+    {
+     "in": "2003",
+     "quote": "flew for the last time in 2003. What Is a Sonic Boom? A"
+    }
+   ]
+  },
+  "lf-flight-0043": {
+   "text": "f96ba07dcb869e7eb3ec1f64ef23daaac8ce5be253bbfe357a54e7e5e1070ddf",
+   "revision": "1392628241",
+   "article": "ba00a8d91509da5e332ee0afcba9669e773c5a451706d63e1ba7d0b5d7dc2196",
+   "source": "9f9048c1b45dc958929b38da685516d41c3de0583da80d563d5952678a1cf6f1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "768 miles",
+     "quote": "The speed of sound is about 768 miles per hour (1,236 kilometers per hour)"
+    },
+    {
+     "in": "1",
+     "quote": "to the speed of sound. Mach 1 equals the speed of sound. subsonic"
+    },
+    {
+     "in": "2",
+     "quote": "New York in less than 3 1/2 hours. That is about half the"
+    }
+   ]
+  },
+  "lf-flight-0044": {
+   "text": "8461d1a873debb960b0a636bd4073d707f3e83db5bd7833bc9e6676c02686f6f",
+   "revision": "1392261274",
+   "article": "4ba24d61bef99fcfe5cd780ab96e5fb236a8af25457d64199cc1c6206579be2f",
+   "source": "e0c71421820f315a4b01d72ebc22d2077f1a6d93dae6c75b1a3fd2e00b25364f",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "5",
+     "quote": "shows Mach 1.077 on Friday, June 5, 2026, marking the aircraft’s first time"
+    },
+    {
+     "in": "2026",
+     "quote": "Mach 1.077 on Friday, June 5, 2026, marking the aircraft’s first time reaching"
+    },
+    {
+     "in": "59",
+     "quote": "and altitude of 43,400 feet. The X-59’s flight began at 11:08 a.m. PDT"
+    },
+    {
+     "in": "713 miles",
+     "quote": "top speed of approximately Mach 1.1 (713 mph) and altitude of 43,400 feet."
+    },
+    {
+     "in": "43,400",
+     "quote": "1.1 (713 mph) and altitude of 43,400 feet. The X-59’s flight began at"
+    },
+    {
+     "in": "81",
+     "quote": "at 11:08 a.m. PDT and lasted 81 minutes, with the team focusing on"
+    },
+    {
+     "in": "28",
+     "quote": "the aircraft’s first flight on Oct. 28, 2025, the team has made tremendous"
+    },
+    {
+     "in": "2025",
+     "quote": "aircraft’s first flight on Oct. 28, 2025, the team has made tremendous progress,"
+    }
+   ]
+  },
+  "lf-flight-0045": {
+   "text": "95625d4d181ead15e79be075ed11954097c5ea1e3350b481f02661694809c6a2",
+   "revision": "1390567275",
+   "article": "9e979f1c95befd3716bb06f84bd06ef8c9f24c1422c8c07e85e907c3025478c5",
+   "source": "6da47565e2b2a82d9f51047c8fe4d3c0fe26dbdb18c1ad1e5403114189cfeb3e",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "18",
+     "quote": "in eighteen hours as opposed to 18 to 25 days aboard a barge."
+    },
+    {
+     "in": "25",
+     "quote": "Guppy, it was equipped with a 25’ diameter cargo bay, more powerful engines,"
+    },
+    {
+     "in": "19",
+     "quote": "aircraft ever built. At just over 19’ in diameter, this massive cavity was"
+    },
+    {
+     "in": "18",
+     "quote": "in eighteen hours as opposed to 18 to 25 days aboard a barge."
+    },
+    {
+     "in": "25",
+     "quote": "Guppy, it was equipped with a 25’ diameter cargo bay, more powerful engines,"
+    }
+   ]
+  },
+  "lf-flight-0046": {
+   "text": "e146725dc5b9cedfa5d6645ee473b224802da2fe5de11ffb1bcf39fc7af7f16a",
+   "revision": "1391585807",
+   "article": "57f0b4dfbe336eba9c59aa9ad93c6dacfa9a740723638e9dbea48c1ec34ae47d",
+   "source": "e8f24fec18a296779f6f862b23dea6c06440040bfca5e426fe43f6d6cb808d85",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1953",
+     "quote": "bodies in a landmark paper in 1953. He continued his research into hypersonics,"
+    }
+   ]
+  },
+  "lf-flight-0047": {
+   "text": "0600a0d790603cebc1b3355c912f9e95693085266de496604a8b1a5749dc1bff",
+   "revision": "1391585807",
+   "article": "57f0b4dfbe336eba9c59aa9ad93c6dacfa9a740723638e9dbea48c1ec34ae47d",
+   "source": "0634a92af8a1783c96208b4167f4a907900c64a8e5d7c68864d0216b01de1d26",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1924",
+     "quote": "and of photographing flightpaths. In August 1924, DeFrance was flying a Curtiss Jenny"
+    },
+    {
+     "in": "nine",
+     "quote": "and severely injuring DeFrance, who spent nine months in Walter Reed Hospital and"
+    }
+   ]
+  },
+  "lf-flight-0048": {
+   "text": "3d909d30f1cbfe4e473ee79acbbe2e885a5cfd1f5fe0eacf38e5ee1f140eda71",
+   "revision": "1383601685",
+   "article": "5002f24ea44501905589d8840b4f8f33b80bce45b30943878cc23b51e5189f55",
+   "source": "dcac2dfca16e30d74352679692277eacf904c808e9d21fabdd1c69d6c23a3967",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2007",
+     "quote": "flew 92 flights at Dryden between 2007 and 2010 were geared to transforming"
+    },
+    {
+     "in": "2013",
+     "quote": "Air Force Base on Feb. 28, 2013. The long boom protruding from between"
+    },
+    {
+     "in": "122",
+     "quote": "technology demonstrator flew a total of 122 flights, 30 of them as the"
+    }
+   ]
+  },
+  "lf-flight-0049": {
+   "text": "85efb8092cfddd4ef0d68a850130c0b8e88483421e8795dec6cc4d125b4ab27f",
+   "revision": "1392650873",
+   "article": "74c9aa85235affe807ab5d2d0d48f6eed0b41e92525f3cf8bd4ae413e61cf796",
+   "source": "f6e54aa99ab4789e8eb6fc3b5bdd413b297662f7f370e8bb72b2b60b0c197ee9",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2023",
+     "quote": "Armstrong Public Affairs Specialist Oct 30, 2023 Article NASA Armstrong’s DC-8 aircraft flies"
+    }
+   ]
+  },
+  "lf-flight-0050": {
+   "text": "c183900da3a7b6a479f570087959aa643d23ba4d7e462b73ac16638cb63d9021",
+   "revision": "1392744231",
+   "article": "a39b95b6f9d35fbc0dbeda4a955293c8cde6afa53d14a4b9cd8414c96f7ff0f2",
+   "source": "589c2537094e59d36d9dc181ce92987944a89e1ec30091a249f651dfe83a6dc3",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "8",
+     "quote": "in orbit. For these missions, the DC-8 flies under a satellite’s path, using"
+    },
+    {
+     "in": "12",
+     "quote": "to 42,000 feet for up to 12 hours, although most science missions average"
+    },
+    {
+     "in": "45",
+     "quote": "equipment and can seat up to 45 researchers and flight crew. The DC-8"
+    },
+    {
+     "in": "30,000",
+     "quote": "10 hours. The DC-8 can carry 30,000 pounds of scientific instruments and equipment"
+    },
+    {
+     "in": "2009",
+     "quote": "Satellite (ICESat-I), which ceased operation in 2009, and was completed in 2019 with"
+    },
+    {
+     "in": "2019",
+     "quote": "in 2009, and was completed in 2019 with the launch of ICESat-II. The"
+    }
+   ]
+  }
+ }
+}

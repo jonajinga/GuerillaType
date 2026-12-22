@@ -1,0 +1,804 @@
+[
+  {
+    "id": "lf-flight-0001",
+    "topic": "flight",
+    "band": "medium",
+    "text": "The rocket plane that became the X-1E had already flown dozens of times as one of the first X-1s. Engineers gave it a new life in 1955 with a pair of very thin wings, little more than 3 inches thick where they met the body. More than 200 small holes in them measured the pressure of the air. In 1957 it reached more than twice the speed of sound.",
+    "article": {
+      "title": "Bell X-1",
+      "revision": "1383258563"
+    },
+    "source": {
+      "title": "X-1E Research Aircraft",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/centers/armstrong/news/FactSheets/FS-083-DFRC.html"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0002",
+    "topic": "flight",
+    "band": "medium",
+    "text": "When engineers planned the X-1 in the 1940s, wind tunnels could not be trusted to show how a plane would behave near the speed of sound. So they gave it the shape of a machine gun bullet, which was known to fly steadily at such speeds. On October 14, 1947, Chuck Yeager flew it faster than sound for the first time.",
+    "article": {
+      "title": "National Advisory Committee for Aeronautics",
+      "revision": "1386086086"
+    },
+    "source": {
+      "title": "First Generation X-1",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/aeronautics/first-generation-x-1/"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0003",
+    "topic": "flight",
+    "band": "short",
+    "text": "Chuck Yeager broke the sound barrier on October 14, 1947, but the public was not told. Within two hours the Air Force had made the flight top secret. Word leaked out in December, and it was March 1948 before the Air Force said that it was true.",
+    "article": {
+      "title": "National Advisory Committee for Aeronautics",
+      "revision": "1386086086"
+    },
+    "source": {
+      "title": "First Generation X-1",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/aeronautics/first-generation-x-1/"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0004",
+    "topic": "flight",
+    "band": "medium",
+    "text": "The X-2 was a rocket plane of the 1950s with an unusual way out for its pilot. In an emergency the whole nose of the plane would break off and come down under a small parachute that kept it steady. Once it was low enough, the pilot had to open the canopy by hand and jump. Some of the engineers who studied the plan feared that it might be dangerous to use.",
+    "article": {
+      "title": "Bell X-2",
+      "revision": "1376962889"
+    },
+    "source": {
+      "title": "Bell X-2 Starbuster",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/centers/armstrong/news/FactSheets/FS-079-DFRC.html"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0005",
+    "topic": "flight",
+    "band": "short",
+    "text": "On September 7, 1956, Iven Kincheloe flew the X-2 rocket plane to a height of 126,200 feet. The feat won him the name First of the Spacemen, though space itself begins far higher up. No one flew higher until the X-15 came along.",
+    "article": {
+      "title": "Bell X-2",
+      "revision": "1376962889"
+    },
+    "source": {
+      "title": "Bell X-2 Starbuster",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/centers/armstrong/news/FactSheets/FS-079-DFRC.html"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0006",
+    "topic": "flight",
+    "band": "long",
+    "text": "The Bell X-5 was built in the 1950s to find out whether a plane could change the angle of its wings in the air. Spread wide, they would help it take off and land slowly, and swept back, they would let it fly fast. The change took about 20 seconds, and the wings had to slide forward some 27 inches at the same time to keep the plane in balance. If the power failed, the pilot could wind them back into place with a hand crank.",
+    "article": {
+      "title": "Bell X-5",
+      "revision": "1359700610"
+    },
+    "source": {
+      "title": "X-5 Research Aircraft",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/centers-and-facilities/armstrong/nasa-armstrong-fact-sheet-x-5-research-aircraft/"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0007",
+    "topic": "flight",
+    "band": "short",
+    "text": "In April 1945, American troops captured a small German jet that had never flown. Its wings could be set at any of three angles, but only on the ground. Engineers at Bell Aircraft studied it, and then built a plane of their own that could move its wings in the air.",
+    "article": {
+      "title": "Bell X-5",
+      "revision": "1359700610"
+    },
+    "source": {
+      "title": "X-5 Research Aircraft",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/centers-and-facilities/armstrong/nasa-armstrong-fact-sheet-x-5-research-aircraft/"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0008",
+    "topic": "flight",
+    "band": "medium",
+    "text": "The X-15 was a rocket plane that flew from 1959 to 1968. It once reached 4,520 miles per hour, or Mach 6.7, and on another day it climbed to 354,200 feet. It did not take off by itself. A bomber carried it up to about 45,000 feet and let it go, its engine burned for a minute or two, and then the pilot glided down to land on a dry lake, since the plane came down on skids and could not be steered on the ground.",
+    "article": {
+      "title": "North American X-15",
+      "revision": "1391487802"
+    },
+    "source": {
+      "title": "X-15 Hypersonic Research Program",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/centers/armstrong/news/FactSheets/FS-052-DFRC.html"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0009",
+    "topic": "flight",
+    "band": "short",
+    "text": "A plane steers by pushing against the air, so its rudder and flaps are no use where there is almost none. The X-15 rocket plane flew that high. For those minutes it had small jets of gas in its nose and wings, and the pilot turned the plane by firing them.",
+    "article": {
+      "title": "North American X-15",
+      "revision": "1391487802"
+    },
+    "source": {
+      "title": "X-15 Hypersonic Research Program",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/centers/armstrong/news/FactSheets/FS-052-DFRC.html"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0010",
+    "topic": "flight",
+    "band": "medium",
+    "text": "Doctors who watched over the pilots of the X-15 rocket plane found that their hearts often beat 145 to 185 times a minute in flight. In other test planes the figure was 70 to 80. Much of the strain came before the flight had even begun, in the long minutes while everything was made ready to drop the plane from the bomber that carried it. Astronauts were later found to show the same thing.",
+    "article": {
+      "title": "North American X-15",
+      "revision": "1391487802"
+    },
+    "source": {
+      "title": "X-15 Hypersonic Research Program",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/centers/armstrong/news/FactSheets/FS-052-DFRC.html"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0011",
+    "topic": "flight",
+    "band": "medium",
+    "text": "When NASA retired its old B-52 in 2004, it was the oldest plane of its kind still flying, and yet it had spent less time in the air than any other. For nearly 50 years its one job had been to carry other craft up and drop them. It launched the X-15 rocket plane 140 times, and most of the flights of the wingless planes that came before the space shuttle.",
+    "article": {
+      "title": "Drop test",
+      "revision": "1391789042"
+    },
+    "source": {
+      "title": "B-52 Heavy-Lift Airborne Launch Aircraft",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/centers/armstrong/news/FactSheets/FS-005-DFRC.html"
+    },
+    "checked": "2026-12-22",
+    "year": 2004
+  },
+  {
+    "id": "lf-flight-0012",
+    "topic": "flight",
+    "band": "short",
+    "text": "By 1933, engineers in Virginia had tested 78 shapes for a wing and given each one a number of four digits. The digits were a code. They told a designer how much the wing curved and how thick it was, so that anyone could pick a shape from the list and know how it would perform.",
+    "article": {
+      "title": "NACA airfoil",
+      "revision": "1382969327"
+    },
+    "source": {
+      "title": "NACA Airfoils",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/image-feature/langley/100/naca-airfoils/"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0013",
+    "topic": "flight",
+    "band": "long",
+    "text": "Eastman Jacobs wanted a new kind of wind tunnel, one whose air was very smooth, so that he could test better wings. To get the money from Congress in the 1930s, the plan was put forward as a tunnel for studying how ice forms on planes. Once it was built, it was soon turned to its real work. The wings that he shaped there slipped through the air with little drag, and fighters such as the P-51 Mustang flew on them in World War II.",
+    "article": {
+      "title": "Eastman Jacobs",
+      "revision": "1392521447"
+    },
+    "source": {
+      "title": "Eastman N. 'Jake' Jacobs",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/centers-and-facilities/langley/eastman-n-jake-jacobs/"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0014",
+    "topic": "flight",
+    "band": "medium",
+    "text": "In 1938, the engineer Eastman Jacobs and a colleague tried to make atoms fuse, as they do in the Sun, in a laboratory meant for airplanes. It was the first experiment of its kind in the United States. When their managers found out, they stopped the work, since it was dangerous and had nothing to do with flight.",
+    "article": {
+      "title": "Eastman Jacobs",
+      "revision": "1392521447"
+    },
+    "source": {
+      "title": "Eastman N. 'Jake' Jacobs",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/centers-and-facilities/langley/eastman-n-jake-jacobs/"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0015",
+    "topic": "flight",
+    "band": "long",
+    "text": "Look at the back of some jet engines and you will see an edge cut like the teeth of a saw. In the 1990s, NASA engineers found that this shape helps the hot air from the engine mix with the cooler air around it, which makes less noise. It costs almost nothing in power, about a quarter of a percent. To be sure, they put one on a small jet in March 2001 and flew it over rows of microphones in Arizona, only 500 feet above the ground.",
+    "article": {
+      "title": "Turbofan",
+      "revision": "1392256662"
+    },
+    "source": {
+      "title": "NASA’s Chevron Technology Has Quieted the Skies",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/centers-and-facilities/glenn/nasas-chevron-technology-quiets-the-skies/"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0016",
+    "topic": "flight",
+    "band": "medium",
+    "text": "The X-29 looked as if its wings had been put on backward. They swept forward, toward the nose, which kept the air flowing smoothly over the tips when the plane was tilted steeply up, so that the pilot did not lose control. The shape was also so unsteady that a computer had to help fly the plane at every moment. The two that were built made 422 research flights from 1984 to 1992.",
+    "article": {
+      "title": "Grumman X-29",
+      "revision": "1388907893"
+    },
+    "source": {
+      "title": "X-29 Advanced Technology Demonstrator Aircraft",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/aeronautics/aircraft/x-29-demonstrator/"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0017",
+    "topic": "flight",
+    "band": "long",
+    "text": "On the last of its three flights, a small NASA craft with no pilot flew at nearly 7,000 miles per hour, high over the Pacific Ocean. Its engine, which is called a scramjet, has no moving parts. It takes its oxygen from the air that rushes in, so it need not carry a heavy tank of it, as a rocket must. But it cannot start from a standstill, and a rocket or another engine must first bring it to about four times the speed of sound.",
+    "article": {
+      "title": "Scramjet",
+      "revision": "1391060688"
+    },
+    "source": {
+      "title": "NASA'S X-43A Scramjet Breaks Speed Record",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/news-release/nasas-x-43a-scramjet-breaks-speed-record/"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0018",
+    "topic": "flight",
+    "band": "medium",
+    "text": "To practice landing on the Moon, astronauts flew a bare frame of pipes with an engine in the middle, which people called the flying bedstead. The engine pointed down and held up five-sixths of its weight, so that it fell as slowly as it would on the Moon. Neil Armstrong said it was a risky machine, but a very useful one.",
+    "article": {
+      "title": "Lunar Landing Research Vehicle",
+      "revision": "1382801383"
+    },
+    "source": {
+      "title": "50 Years Ago: The Lunar Landing Training Vehicle",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/feature/50-years-ago-the-lunar-landing-training-vehicle/"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0019",
+    "topic": "flight",
+    "band": "medium",
+    "text": "On May 6, 1968, Neil Armstrong was practicing for a landing on the Moon when his training craft went out of control. About 200 feet above the ground he fired his ejection seat. The machine crashed and burned, and he floated down unhurt. He is said to have gone back to work in his office that same day.",
+    "article": {
+      "title": "Joseph A. Walker",
+      "revision": "1378500878"
+    },
+    "source": {
+      "title": "Astronaut Armstrong Survives LLRV Crash",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/history/55-years-ago-astronaut-armstrong-survives-llrv-crash/"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0020",
+    "topic": "flight",
+    "band": "medium",
+    "text": "In 1962, John Glenn was about to become the first American to circle the Earth. A computer had worked out his path from liftoff to splashdown, but such machines often broke down, and the astronauts did not wholly trust them. Glenn asked for Katherine Johnson, a mathematician at NASA, to do the same sums by hand on her desk calculator. If she said that the numbers were right, he told them, then he was ready to go.",
+    "article": {
+      "title": "Katherine Johnson",
+      "revision": "1387317106"
+    },
+    "source": {
+      "title": "Katherine Johnson Biography",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/centers-and-facilities/langley/katherine-johnson-biography/"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0021",
+    "topic": "flight",
+    "band": "medium",
+    "text": "When NASA planned its first flights with people aboard, it had to know when to launch so that the capsule would come down in the right place. Katherine Johnson offered to do it backward. Tell me when and where you want it to land, she said, and I will tell you when to take off. There was no textbook about space for her group to follow, so they wrote their own.",
+    "article": {
+      "title": "Katherine Johnson",
+      "revision": "1387317106"
+    },
+    "source": {
+      "title": "She Was a Computer When Computers Wore Skirts",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/centers/langley/news/researchernews/rn_kjohnson.html"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0022",
+    "topic": "flight",
+    "band": "medium",
+    "text": "In the town in West Virginia where Katherine Johnson grew up, school for Black children stopped at the eighth grade. So her father moved the family 120 miles to a town with a high school, and went back alone to earn their living. She finished high school at 14 and college at 18, and later worked out the paths of NASA's first space flights.",
+    "article": {
+      "title": "Katherine Johnson",
+      "revision": "1387317106"
+    },
+    "source": {
+      "title": "She Was a Computer When Computers Wore Skirts",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/centers/langley/news/researchernews/rn_kjohnson.html"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0023",
+    "topic": "flight",
+    "band": "long",
+    "text": "Christine Darden came to NASA in 1967 to do sums for the engineers. After eight years she went to her supervisor and asked why men with the same schooling as hers were hired as engineers, and women were not. He had no good answer, and he moved her to an engineering group, where few women worked. Her first task there was to write a program about sonic booms, and she spent the next 25 years learning how to make them quieter.",
+    "article": {
+      "title": "Christine Darden",
+      "revision": "1392543358"
+    },
+    "source": {
+      "title": "Standing on the Shoulders of a Computer",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/centers/langley/news/researchernews/rn_CDarden.html"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0024",
+    "topic": "flight",
+    "band": "medium",
+    "text": "To become an engineer, Mary Jackson had to take evening classes in mathematics and physics. They were held in a high school in Hampton, Virginia, that was only for white students, so she had to ask the city for permission to sit in the room. She got it, and she finished the courses. In 1958 she became NASA's first Black woman engineer.",
+    "article": {
+      "title": "Mary Jackson (engineer)",
+      "revision": "1392546979"
+    },
+    "source": {
+      "title": "Mary W. Jackson",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/people/mary-w-jackson-biography/"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0025",
+    "topic": "flight",
+    "band": "short",
+    "text": "After nearly two decades as an engineer at NASA, Mary Jackson saw that women there were seldom made managers. In 1979 she gave up her post and took a lower one, in charge of a program for women who worked there. From it she could help others to be hired and to rise.",
+    "article": {
+      "title": "Mary Jackson (engineer)",
+      "revision": "1392546979"
+    },
+    "source": {
+      "title": "Mary W. Jackson",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/people/mary-w-jackson-biography/"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0026",
+    "topic": "flight",
+    "band": "medium",
+    "text": "In 1955, Annie Easley read a newspaper story about twin sisters who worked as computers, doing sums by hand for a laboratory in Cleveland. Two weeks later she had a job there. When machines took over the sums, she learned to program the machines. She stayed for 34 years, and wrote code for the study of batteries and for a rocket that carried craft into space.",
+    "article": {
+      "title": "Annie Easley",
+      "revision": "1389721499"
+    },
+    "source": {
+      "title": "Annie Easley, Computer Scientist",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/feature/annie-easley-computer-scientist"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0027",
+    "topic": "flight",
+    "band": "short",
+    "text": "Women at the laboratory in Cleveland where Annie Easley worked did not wear trousers to the office. One day she and her supervisor agreed that they would both come in pantsuits the next morning. It caused a stir. One woman told them that she had only been waiting for somebody else to go first.",
+    "article": {
+      "title": "Annie Easley",
+      "revision": "1389721499"
+    },
+    "source": {
+      "title": "Annie Easley, Computer Scientist",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/feature/annie-easley-computer-scientist"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0028",
+    "topic": "flight",
+    "band": "medium",
+    "text": "In 1958, a guest on a television game show puzzled the panel, who had to guess what she did for a living. She was Mary Golda Ross, a member of the Cherokee Nation, and she designed aircraft and rockets. She had been the only woman on the first team of a famous secret workshop at Lockheed. She also helped write a NASA handbook on travel to Mars and Venus.",
+    "article": {
+      "title": "Mary Golda Ross",
+      "revision": "1390954217"
+    },
+    "source": {
+      "title": "Mary Ross: A Hidden Figure",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/image-feature/mary-ross-a-hidden-figure"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0029",
+    "topic": "flight",
+    "band": "medium",
+    "text": "In 1963, NASA tested a plane with no wings, which looked so much like a bathtub that people called it one. It had a plywood shell over a frame of steel tubes. For its first flights it was towed across a dry lake behind a Pontiac convertible, at up to 120 miles per hour. Once it had proved itself, a plane pulled it up to 12,000 feet and let it glide home.",
+    "article": {
+      "title": "NASA M2-F1",
+      "revision": "1320822801"
+    },
+    "source": {
+      "title": "Where Are They Now: M2-F1 Lifting Body",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/image-article/where-are-they-now-m2-f1-lifting-body/"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0030",
+    "topic": "flight",
+    "band": "medium",
+    "text": "A lifting body is a craft that flies with no wings at all. Its belly is shaped so that the air pushes harder on the bottom than on the top, and that holds it up. NASA flew one called the HL-10 on 37 flights, and it went higher and faster than any of the others of its kind. It landed with no power, like a glider.",
+    "article": {
+      "title": "Northrop HL-10",
+      "revision": "1367494471"
+    },
+    "source": {
+      "title": "Where Are They Now: HL-10 Lifting Body",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/centers/armstrong/history/where_are_they_now/HL-10.html"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0031",
+    "topic": "flight",
+    "band": "medium",
+    "text": "The space shuttle could not fly home by itself from a distant runway, so NASA carried it on the back of a jumbo jet. Two old airliners were bought for the work, one from American Airlines and one from Japan Air Lines. Workers took out the seats, added three struts to hold the shuttle, and put an extra fin on each end of the tail to keep the plane steady.",
+    "article": {
+      "title": "Shuttle Carrier Aircraft",
+      "revision": "1383103794"
+    },
+    "source": {
+      "title": "NASA Armstrong Fact Sheet: Shuttle Carrier Aircraft",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/centers/armstrong/news/FactSheets/FS-013-DFRC.html"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0032",
+    "topic": "flight",
+    "band": "short",
+    "text": "A large plane leaves a swirl of rough air behind it that can make trouble for the pilot of another plane several miles back. In the 1970s, NASA flew a jumbo jet to study the danger. What it learned helped to change the rules for how airliners come in to land and take off.",
+    "article": {
+      "title": "Shuttle Carrier Aircraft",
+      "revision": "1383103794"
+    },
+    "source": {
+      "title": "NASA Armstrong Fact Sheet: Shuttle Carrier Aircraft",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/centers/armstrong/news/FactSheets/FS-013-DFRC.html"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0033",
+    "topic": "flight",
+    "band": "medium",
+    "text": "NASA meant to call its first space shuttle Constitution. Then fans of the television series Star Trek wrote in, and kept on writing, until it was named Enterprise for the starship in the show. Members of the cast came to see it rolled out on September 17, 1976. It never went to space, since it was built only for tests in the air and on the ground.",
+    "article": {
+      "title": "Space Shuttle Enterprise",
+      "revision": "1391585706"
+    },
+    "source": {
+      "title": "40 Years Ago: Space Shuttle Enterprise rolls to the Pad",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/feature/40-years-ago-space-shuttle-enterprise-rolls-to-the-pad"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0034",
+    "topic": "flight",
+    "band": "medium",
+    "text": "NASA has two planes, called ER-2s, that fly high enough to study the air far above the weather. On November 19, 1998, one of them reached 68,700 feet, a record for a plane of its weight. They have worked over six continents. They have sampled the thin air high above summer storms, looked down on the bands of snow in winter ones, and tried out new instruments before the same kind were sent into space on satellites.",
+    "article": {
+      "title": "Lockheed U-2",
+      "revision": "1391164827"
+    },
+    "source": {
+      "title": "ER-2 High-Altitude Airborne Science Aircraft",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/centers/armstrong/news/FactSheets/FS-046-DFRC.html"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0035",
+    "topic": "flight",
+    "band": "medium",
+    "text": "For eight years, NASA and the German space agency flew a telescope in the back of a jumbo jet. A large door in the side of the plane stood open in flight, so that the telescope could look out at the heat of stars, planets, and distant clouds where stars are born. It made its last science flight on September 29, 2022, and then went to a museum in Arizona.",
+    "article": {
+      "title": "Stratospheric Observatory for Infrared Astronomy",
+      "revision": "1381603550"
+    },
+    "source": {
+      "title": "NASA’s Retired SOFIA Aircraft Finds New Home at Arizona Museum",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/feature/nasa-s-retired-sofia-aircraft-finds-new-home-at-arizona-museum"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0036",
+    "topic": "flight",
+    "band": "short",
+    "text": "In 1924, John Stack went to college to study architectural engineering, or so his family thought. When he came home the next summer, his father was surprised to learn that he had been studying airplanes. He went on to help plan the X-1, the first plane to fly faster than sound.",
+    "article": {
+      "title": "National Advisory Committee for Aeronautics",
+      "revision": "1386086086"
+    },
+    "source": {
+      "title": "John Stack",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/centers-and-facilities/langley/john-stack/"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0037",
+    "topic": "flight",
+    "band": "medium",
+    "text": "The first plane driven by a rocket flew in Germany on June 11, 1928. It was a glider called the Ente, which is the German word for duck, with two rockets of black powder fixed to its tail. On its first try the rockets did not light, and on its second it flew 4,900 feet and landed perfectly. On the third, one of the rockets blew up and set the plane on fire, and the pilot barely got out before it burned to ashes.",
+    "article": {
+      "title": "National Advisory Committee for Aeronautics",
+      "revision": "1386086086"
+    },
+    "source": {
+      "title": "95 years ago: First Human Rocket-Powered Aircraft Flight",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/feature/95-years-ago-first-human-rocket-powered-aircraft-flight"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0038",
+    "topic": "flight",
+    "band": "medium",
+    "text": "Fritz von Opel, of the family that made cars, believed that planes would one day fly by rocket. On September 30, 1929, he put 16 rockets on a glider and flew it himself in front of a crowd. He stayed up for 75 seconds and covered almost a mile. The landing was a hard one, and after it he gave up rocket planes.",
+    "article": {
+      "title": "National Advisory Committee for Aeronautics",
+      "revision": "1386086086"
+    },
+    "source": {
+      "title": "95 years ago: First Human Rocket-Powered Aircraft Flight",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/feature/95-years-ago-first-human-rocket-powered-aircraft-flight"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0039",
+    "topic": "flight",
+    "band": "medium",
+    "text": "As a plane nears the speed of sound, shock waves form on top of its wings and hold it back. Richard Whitcomb designed a wing that weakens them, and NASA tried it on a jet fighter in the 1970s. When the price of fuel rose, he changed the shape so that airliners could burn less of it. Wings of this kind are now common.",
+    "article": {
+      "title": "Vought F-8 Crusader",
+      "revision": "1389558781"
+    },
+    "source": {
+      "title": "F-8 Supercritical Wing",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/image-article/f-8-supercritical-wing/"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0040",
+    "topic": "flight",
+    "band": "medium",
+    "text": "Many people think a sonic boom is a single bang, made at the moment when a plane breaks the sound barrier. In fact the plane makes it the whole time that it flies faster than sound. Its waves spread out and sweep over the ground below like a carpet being unrolled, and each person hears the boom as the edge goes by.",
+    "article": {
+      "title": "Sonic boom",
+      "revision": "1392628241"
+    },
+    "source": {
+      "title": "NASA X-59 Explainer: Science of Sonic Booms",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/blogs/quesst/2026/08/10/nasa-x-59-explainer-science-of-sonic-booms/"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0041",
+    "topic": "flight",
+    "band": "short",
+    "text": "If you look up when you hear a sonic boom, you will probably not see the plane that made it. From a height of 55,000 feet, the sound takes almost a minute to come down. By then the plane is miles away.",
+    "article": {
+      "title": "Sonic boom",
+      "revision": "1392628241"
+    },
+    "source": {
+      "title": "NASA X-59 Explainer: Science of Sonic Booms",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/blogs/quesst/2026/08/10/nasa-x-59-explainer-science-of-sonic-booms/"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0042",
+    "topic": "flight",
+    "band": "short",
+    "text": "The Concorde was an airliner that flew at more than twice the speed of sound. It could carry people from London to New York in less than 3 1/2 hours, about half the time that other planes take. It made its last flight in 2003.",
+    "article": {
+      "title": "Sonic boom",
+      "revision": "1392628241"
+    },
+    "source": {
+      "title": "What Is Supersonic Flight?",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/audience/forstudents/5-8/features/nasa-knows/what-is-supersonic-flight-58.html"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0043",
+    "topic": "flight",
+    "band": "short",
+    "text": "At the level of the sea, sound travels at about 768 miles per hour. Engineers call that speed Mach 1, and twice that speed Mach 2. Most airliners stay below it. A bullet flies faster than sound, and so does a capsule on its way home from space, for part of the trip down.",
+    "article": {
+      "title": "Sonic boom",
+      "revision": "1392628241"
+    },
+    "source": {
+      "title": "What Is Supersonic Flight?",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/audience/forstudents/5-8/features/nasa-knows/what-is-supersonic-flight-58.html"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0044",
+    "topic": "flight",
+    "band": "medium",
+    "text": "On June 5, 2026, NASA's X-59 flew faster than sound for the first time. It reached about 713 miles per hour, some 43,400 feet over California, on a flight of 81 minutes. The plane is shaped so that people below should hear a soft thump in place of a loud boom. It had first flown on October 28, 2025.",
+    "article": {
+      "title": "Lockheed Martin X-59 Quesst",
+      "revision": "1392261274"
+    },
+    "source": {
+      "title": "NASA's X-59 Aircraft Flies Supersonic for First Time",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/aeronautics/x-59-first-supersonic-flight/"
+    },
+    "checked": "2026-12-22",
+    "year": 2026
+  },
+  {
+    "id": "lf-flight-0045",
+    "topic": "flight",
+    "band": "medium",
+    "text": "In the 1960s, parts of the Moon rocket were too big for any plane, and a barge took 18 to 25 days to bring one to the launch site. So a company took an old military plane, rebuilt it with a body more than 19 feet across, and named it the Pregnant Guppy. It could make the trip in 18 hours. A still larger one, the Super Guppy, was 25 feet across, and its whole nose swung open on a hinge to let the cargo in.",
+    "article": {
+      "title": "Aero Spacelines Super Guppy",
+      "revision": "1390567275"
+    },
+    "source": {
+      "title": "Guppy",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/specials/jsc-aircraft-ops/guppy.html"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0046",
+    "topic": "flight",
+    "band": "short",
+    "text": "In 1953, Harvey Allen and Alfred Eggers showed that a craft falling back from space should have a blunt front and not a sharp one. It was a surprising idea, and it still guides the design of spacecraft. After he retired, Allen studied the feathers of owls to learn how the birds fly so silently.",
+    "article": {
+      "title": "Ames Research Center",
+      "revision": "1391585807"
+    },
+    "source": {
+      "title": "H. Julian Allen",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/people/h-julian-allen/"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0047",
+    "topic": "flight",
+    "band": "long",
+    "text": "In 1924, a plane flown by the engineer Smith DeFrance crashed. The junior engineer who was with him died, and DeFrance lost an eye and spent nine months in the hospital. He promised his wife that he would never fly again, and he kept his word. From the ground he went on to build a wind tunnel bigger than any other in the world at the time, large enough to test a whole airplane, and later to lead a laboratory in California.",
+    "article": {
+      "title": "Ames Research Center",
+      "revision": "1391585807"
+    },
+    "source": {
+      "title": "Smith J. DeFrance",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/people/smith-defrance/"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0048",
+    "topic": "flight",
+    "band": "medium",
+    "text": "From 2007 to 2013, NASA and Boeing flew a small plane shaped like a manta ray, with no clear line between its body and its wings. Its pilot sat on the ground and flew it by remote control. In 122 flights it showed that such a plane could be steered safely at low speed, which was what the team had set out to prove. An airliner of this shape might one day be quieter than those that fly now, and burn less fuel as well.",
+    "article": {
+      "title": "Boeing X-48",
+      "revision": "1383601685"
+    },
+    "source": {
+      "title": "X-48 Research All good things must come to an end",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/topics/aeronautics/features/X-48_research_ends.html"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0049",
+    "topic": "flight",
+    "band": "long",
+    "text": "The white line that a jet leaves behind it high in the sky is a cloud. The exhaust of the engine holds water vapor and soot, and in the cold air the vapor freezes around the soot as tiny crystals of ice. Such a trail can last for hours. Researchers think that, taken together, contrails hold more heat in than they keep out, so in October 2023 a NASA plane followed an airliner to learn whether cleaner fuel makes fewer of them.",
+    "article": {
+      "title": "Boeing 737",
+      "revision": "1392650873"
+    },
+    "source": {
+      "title": "NASA, Partners Explore Sustainable Fuel’s Effects on Aircraft Contrails",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/centers-and-facilities/armstrong/nasa-partners-explore-sustainable-fuels-effects-on-aircraft-contrails/"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-flight-0050",
+    "topic": "flight",
+    "band": "medium",
+    "text": "For many years NASA used an old airliner, a DC-8, as a flying laboratory. It could stay up for as long as 12 hours, with up to 45 scientists and crew and 30,000 pounds of instruments. Sometimes it flew right under the path of a satellite and measured the same things, to find out whether the satellite was right. In 2009 it began to survey the ice of Antarctica from the air, and in 2019 it studied the smoke of wildfires.",
+    "article": {
+      "title": "Douglas DC-8",
+      "revision": "1392744231"
+    },
+    "source": {
+      "title": "DC-8 Airborne Science Laboratory",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/centers/armstrong/news/FactSheets/FS-050-DFRC.html"
+    },
+    "checked": "2026-12-22"
+  }
+]
