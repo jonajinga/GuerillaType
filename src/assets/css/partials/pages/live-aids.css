@@ -481,7 +481,7 @@
 .key-card__kb{display:block;width:100%;height:auto;margin:0 0 var(--space-3)}
 .key-card__cap{fill:var(--bg-2);stroke:var(--rule-soft);stroke-width:1.5}
 .key-card__lbl{font-family:var(--font-sans);font-size:26px;font-weight:var(--fw-medium);fill:var(--fg-1);text-anchor:middle;dominant-baseline:central}
-.key-card__lbl--word{font-size:20px}
+.key-card__lbl--word{font-size:26px}
 .key-card__bump{fill:var(--fg-0)}
 [data-key-card="home"] .key-card__cap{fill:var(--bg-0);stroke:var(--fg-0);stroke-width:3}
 [data-key-card="home"] .key-card__lbl{fill:var(--fg-0)}
