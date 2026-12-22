@@ -59,7 +59,7 @@ if (root) {
       followFilters();
       shown = matched;
       /* A family with nothing to show goes, its heading with it. */
-      for (const part of document.querySelectorAll("[data-part]")) part.hidden = !part.querySelector(".lc-row:not([hidden])");
+      for (const part of document.querySelectorAll("[data-list-part]")) part.hidden = !part.querySelector(".lc-row:not([hidden])");
       inLanguage(root.querySelector('[data-lc-filter="lang"]').value || "en");
     },
     tally(matched) {

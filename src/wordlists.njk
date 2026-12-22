@@ -58,7 +58,7 @@ description: "Every word list on GuerillaType: English by frequency, other langu
 <details class="wordlist-group lc-group lc-fold" data-lc-group data-group-fold="{{ g.key }}">
 <summary class="lc-fold__sum"><span class="lc-fold__words"><h2 class="wordlist-group__title lc-group__title" id="group-{{ g.label | slugify }}">{{ g.label }}</h2><span class="lc-fold__count">{{ g.rows.length }} {{ "list" if g.rows.length == 1 else "lists" }}</span></span><span class="lc-fold__chev" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></summary>
 {%- for part in g.parts %}
-<section class="wordlist-part" data-part>
+<section class="wordlist-part" data-list-part>
 {%- if g.parts.length > 1 %}<h3 class="wordlist-part__title" id="group-{{ part.label | slugify }}">{{ part.label }}</h3>{% endif %}
 <ul class="lib-list lc-list wordlist-grid" aria-labelledby="group-{{ part.label | slugify }}">
   {%- for r in part.rows %}

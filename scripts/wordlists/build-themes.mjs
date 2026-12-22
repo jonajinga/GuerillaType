@@ -35,6 +35,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, rmSync } from "no
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
+import { gunzipSync } from "node:zlib";
 import { THEMES, SYMBOLS, SCIENTIFIC, FAMILIES, LANGS, LANG_NAMES, MIN, CLOSED_MIN, CLOSED_SHARE, WIKIDATA_CODE } from "./themes.mjs";
 import { isBlocked } from "../../src/assets/js/engine/wordfilter.js";
 import { BLOCKED_BY_LANG } from "../../src/assets/js/engine/wordfilter-langs.js";
@@ -48,11 +49,15 @@ const sha = (s) => createHash("sha256").update(s).digest("hex");
 export const itemsHash = (items) => sha(JSON.stringify(items));
 
 export function loadSnapshot(slug) {
-  return JSON.parse(readFileSync(join(HERE, "snapshots", `${slug}.json`), "utf8"));
+  const plain = join(HERE, "snapshots", `${slug}.json`);
+  return JSON.parse(existsSync(plain) ? readFileSync(plain, "utf8") : gunzipSync(readFileSync(plain + ".gz")).toString("utf8"));
 }
 /* The held entries: hold/<file>.json, one beside each file of themes/. */
 export const HOLD = Object.assign({}, ...readdirSync(join(HERE, "hold")).filter((f) => f.endsWith(".json")).sort()
   .map((f) => JSON.parse(readFileSync(join(HERE, "hold", f), "utf8"))));
+
+/* Its file, from the repository's root. */
+export const snapshotPath = (slug) => `scripts/wordlists/snapshots/${slug}.json${existsSync(join(HERE, "snapshots", `${slug}.json`)) ? "" : ".gz"}`;
 
 /* An item's label in a language, or its "mul" label: the name Wikidata
    gives an item that is written the same in every language ("Python",
@@ -168,7 +173,7 @@ export function build() {
         id, theme: t.slug, family: t.family, lang, name: lang === "en" ? t.name : `${t.name} in ${LANG_NAMES[lang]}`,
         short: lang === "en" ? t.short : `${t.short} (${lang})`, about: t.about, count: words.length,
         closed: t.closed || null, order: t.order === "fixed" ? "fixed" : "sitelinks",
-        retrieved: snap.retrieved, snapshot: `scripts/wordlists/snapshots/${t.slug}.json`, snapshotSha256: snap.sha256,
+        retrieved: snap.retrieved, snapshot: snapshotPath(t.slug), snapshotSha256: snap.sha256,
         facts: t.facts ? { has: factFor(t, snap, lang, kept), not: t.facts.not } : null,
       });
     }
@@ -181,7 +186,7 @@ export function build() {
         catalog.push({
           id, theme: t.slug, family: t.family, lang: SCIENTIFIC.code, name: `${t.name}, ${SCIENTIFIC.name.toLowerCase()}`,
           short: `${t.short} (Latin)`, about: t.about, count: words.length, closed: null, order: "sitelinks",
-          retrieved: snap.retrieved, snapshot: `scripts/wordlists/snapshots/${t.slug}.json`, snapshotSha256: snap.sha256, facts: null,
+          retrieved: snap.retrieved, snapshot: snapshotPath(t.slug), snapshotSha256: snap.sha256, facts: null,
         });
       }
     }
@@ -209,7 +214,7 @@ export function build() {
     files[`src/data/words/${SYMBOLS.id}.json`] = JSON.stringify(syms) + "\n";
     catalog.push({
       id: SYMBOLS.id, theme: SYMBOLS.id, family: "science", lang: null, name: SYMBOLS.name, short: SYMBOLS.short, about: "chemical element symbols", count: syms.length,
-      closed: SYMBOLS.closed, order: "fixed", retrieved: snap.retrieved, snapshot: `scripts/wordlists/snapshots/${SYMBOLS.from}.json`, snapshotSha256: snap.sha256,
+      closed: SYMBOLS.closed, order: "fixed", retrieved: snap.retrieved, snapshot: snapshotPath(SYMBOLS.from), snapshotSha256: snap.sha256,
       facts: { has: "O", not: "Kr2" },
     });
   }

@@ -67,7 +67,7 @@ const catalog = JSON.parse(files["lib/wordlist-themes.json"]);
 
 console.log("\n## B. Each snapshot is dated, sourced and intact");
 for (const slug of [...new Set(catalog.map((c) => c.snapshot))]) {
-  const snap = JSON.parse(read(slug));
+  const snap = loadSnapshot(slug.replace(/^.*\/|\.json(\.gz)?$/g, ""));
   const bad = [];
   if (!/Wikidata .*CC0 1\.0/.test(snap.source || "")) bad.push("no source and license");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(snap.retrieved || "")) bad.push("no date");
@@ -235,7 +235,7 @@ if (process.env.BASE_URL) {
     });
     chk(opened && back === "en-1k" && panelShut, `at ${width}: Find a list opens the search alone, with no other sheet open, and the menu stays on the list in use`, JSON.stringify({ opened, back, panelShut }));
     await page.fill("#tt-find-input", "eagle");
-    await page.waitForSelector("#tt-find-rows button", { timeout: 5000 }).catch(() => {});
+    await page.waitForFunction(() => /list/.test(document.getElementById("tt-find-note").textContent), null, { timeout: 5000 }).catch(() => {});
     const top = await page.$eval("#tt-find-rows button", (b) => ({ id: b.dataset.id, h: b.getBoundingClientRect().height, text: b.textContent })).catch(() => ({}));
     chk(top.id === "en-birds-of-prey" && top.h >= 44, `at ${width}: "eagle" puts Birds of prey first, on a row at least 44 px tall`, JSON.stringify(top));
     await page.click("#tt-find-rows button");
@@ -269,7 +269,7 @@ if (process.env.BASE_URL) {
     await page.waitForSelector("#wordlists-yours:not([hidden])", { timeout: 5000 }).catch(() => {});
     const index = await page.evaluate(() => {
       const row = document.querySelector('.wordlist-row[data-list-id="en-birds-of-prey"]');
-      return { yours: [...document.querySelectorAll("#wordlists-yours-rows .lib-item__title")].map((a) => a.textContent), href: row.querySelector("a").getAttribute("href"), type: row.querySelector(".lib-item__type").getAttribute("href"), bare: [...document.querySelectorAll("[data-part]:not([hidden])")].filter((x) => !x.querySelector(".lc-row:not([hidden])")).length };
+      return { yours: [...document.querySelectorAll("#wordlists-yours-rows .lib-item__title")].map((a) => a.textContent), href: row.querySelector("a").getAttribute("href"), type: row.querySelector(".lib-item__type").getAttribute("href"), bare: [...document.querySelectorAll("[data-list-part]:not([hidden])")].filter((x) => !x.querySelector(".lc-row:not([hidden])")).length };
     });
     chk(index.yours[0] === "Birds of prey" && index.href === "/wordlists/birds-of-prey/?in=es" && /lang=es-birds-of-prey$/.test(index.type) && index.bare === 0, `at ${width}: a favorite leads Your lists on /wordlists/, and with Spanish chosen a theme's row opens in Spanish`, JSON.stringify(index));
     chk(errors.length === 0, `at ${width}: no page errors`, errors.join(" | "));
