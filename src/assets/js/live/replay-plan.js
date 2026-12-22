@@ -84,7 +84,7 @@ export function standings(racers, t, total) {
   const over = t >= total;
   if (over) {
     return [...racers].sort((a, b) => a.place - b.place).map((r) => ({
-      n: r.n, handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, you: r.you, rec: !!r.rec, wpm: r.wpm, ms: r.ms, i: r.length || 0,
+      n: r.n, handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, you: r.you, rec: !!r.rec, wpm: r.wpm, ms: r.ms, tied: !!r.tied, i: r.length || 0,
       gone: false, fin: r.tl ? r.tl.end : 0, place: r.place, final: true,
     }));
   }

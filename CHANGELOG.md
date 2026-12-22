@@ -18,6 +18,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release RR2: places and ties (number to come) (2026-12-22)
+
+- "Only the exact same time" (the owner, December 22): the room orders racers by the service's time in whole milliseconds, and two share a place only when it is the same. The page shows the places it is sent. A recording is placed by its speed, tying at the same speed to two decimals; today's duel, typed against a leaderboard run, is judged the same way.
+- A tie is said on each row, "Tied for 1st", and in the verdict. Nobody takes the trophy.
+- Migration 0114: a duel's outcome is stored when it is judged. One judged before has none and keeps the rule of its day; best of three and handicap duels keep their own.
+- A duel won by less than a hundredth of a wpm says by how many thousandths of a second.
+
 ## Release RR1: exact time (number to come) (2026-12-22)
 
 - Race, duel and ranked results show the run's time to the thousandth, `0:06.802` (`util/exact-time.js`), the service's own figure; a screen reader hears "6.802 seconds". More about this run has it as one line, and a board's row in its sheet. Everything else stays round.

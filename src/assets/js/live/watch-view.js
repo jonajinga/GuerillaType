@@ -235,7 +235,7 @@ export function createWatchRace({ id, speed, racers, say, goAt, follow = false }
          The result keeps the run's own figure, to the person's places. */
       const shown = none ? "" : r.final ? speed(r.wpm) : runningSpeed(r.wpm);
       if (wEl) wEl.textContent = shown;
-      li.setAttribute("aria-label", `${placeWord(r.place)}${r.handle}${r.rec ? ", recording" : ""}, ${fin ? "finished, " : ""}${none ? "no speed yet" : shown}${r.final && Number(r.ms) > 0 ? `, ${spokenTime(r.ms)}` : ""}`);
+      li.setAttribute("aria-label", `${r.tied ? "Tied for " : ""}${placeWord(r.place)}${r.handle}${r.rec ? ", recording" : ""}, ${fin ? "finished, " : ""}${none ? "no speed yet" : shown}${r.final && Number(r.ms) > 0 ? `, ${spokenTime(r.ms)}` : ""}`);
       if (r.rec) li.append(recMarkNode());
       if (r.gone) {
         const w = el("span", "live-seat__state");

@@ -52,6 +52,35 @@ describe("a duel keeps its exact times", () => {
     expect(rep.racers.map((r: any) => r.ms).sort()).toEqual([ra.ms, rb.ms].sort());
   });
 
+  it("a duel is judged by the two times and keeps its outcome; one judged before keeps the old rule", async () => {
+    const a = await signIn(), b = await signIn();
+    await call("POST", `/friends/${b.u.handle}`, a.h);
+    await call("POST", `/friends/${a.u.handle}`, b.h);
+    const d = await body(call("POST", "/duels", a.h, { to: b.u.handle }));
+    const one = typeRun(rankedText(d.board, d.seed), d.board, { seed: 3, errRate: 0 });
+    /* A thousandth slower, spread as a hand's would be: the same speed to
+       two decimals, and not a tie. */
+    const two = one.map((e: any, k: number) => (k === 12 ? [e[0], e[1] + 40] : k === 15 ? [e[0], e[1] - 39] : e)) as any;
+    await call("POST", `/duels/${d.id}/run`, a.h, { log: pack(one) });
+    const done = await body(call("POST", `/duels/${d.id}/run`, b.h, { log: pack(two) }));
+    expect([done.outcome, done.mine.ms - done.theirs.ms]).toEqual(["theirs", 1]);
+    expect((await body(call("GET", `/duels/${d.id}`, a.h))).outcome).toBe("mine");
+    const rec = async () => (await body(call("GET", "/duels/record", a.h))).rows[0];
+    expect(await rec()).toMatchObject({ mine: 1, theirs: 0, ties: 0 });
+    /* Taken back, it leaves the count it was added to, by its own outcome. */
+    const { removeResults, recordResult } = await import("../src/social/duel-record.js");
+    expect(await removeResults(env as any, "friend", d.id)).toBe(1);
+    expect((await rec())?.mine ?? 0).toBe(0);
+    /* A live duel judged before outcomes were kept: 0.4 wpm apart was a tie. */
+    await recordResult(env as any, { a: a.u.id, b: b.u.id, aWpm: 80.4, bWpm: 80, winner: "tie", kind: "duel", src: "live", ref: "OLD1-OLD1" });
+    await env.DB.prepare(`UPDATE duel_results SET outcome = NULL WHERE ref = 'OLD1-OLD1'`).run();
+    expect((await rec()).ties).toBe(1);
+    await removeResults(env as any, "live", "OLD1-OLD1");
+    expect((await rec())?.ties ?? 0).toBe(0);
+    await env.DB.prepare(`UPDATE duels SET outcome = NULL WHERE id = ?`).bind(d.id).run();
+    expect((await body(call("GET", `/duels/${d.id}`, a.h))).outcome).toBeNull();
+  });
+
   it("today's duel answers the entry's time and yours", async () => {
     const day = periodFor("daily", Date.now())!;
     const opp: Who = await signIn(), me = await signIn();

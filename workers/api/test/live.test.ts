@@ -1270,6 +1270,33 @@ describe("L2: the duel record", () => {
     expect(await recordOf(b)).toMatchObject([{ handle: a.u.handle, mine: 0, theirs: 1 }]);
   });
 
+  /* The exact same time is a tie; a thousandth apart is not (the owner,
+     December 22, 2026). The second log is the first with one gap moved. */
+  it("ties only at the exact same time, and says each racer's place", async () => {
+    const run = async (extra: number) => {
+      const a = await signIn(), b = await signIn();
+      const { code, board } = await makeRoom(a);
+      const A = (await seated(code, a)).s, B = (await seated(code, b)).s;
+      send(A, { t: "ready", on: true }); send(B, { t: "ready", on: true });
+      const start = await A.next("start");
+      t = start.at + 50;
+      const one = runOf(rankedText(board, start.seed), board, 3);
+      const two = one.log.map((e: any, k: number) => (k === 12 ? [e[0], e[1] + 40] : k === 15 ? [e[0], e[1] - 40 + extra] : e));
+      send(A, { t: "done", ms: one.ms }); send(B, { t: "done", ms: one.ms + extra });
+      tick(one.ms + extra);
+      expect((await submit(code, a, one.log)).status).toBe(200);
+      expect((await submit(code, b, two)).status).toBe(200);
+      const list = (await A.next("result")).list as any[];
+      await settle();
+      const kept = await env.DB.prepare(`SELECT outcome FROM duel_results WHERE ref = ?`).bind(code).first<any>();
+      return { places: list.map((r) => r.place), gap: list[1].ms - list[0].ms, first: list[0].n, row: (await recordOf(a))[0], outcome: kept.outcome };
+    };
+    const tie = await run(0);
+    expect([tie.places, tie.gap, tie.row.ties, tie.outcome]).toEqual([[1, 1], 0, 1, "tie"]);
+    const hair = await run(1);
+    expect([hair.places, hair.gap, hair.first, hair.row.mine, hair.row.ties]).toEqual([[1, 2], 1, 0, 1, 0]);
+  });
+
   it("keeps nothing for someone who turned Keep my duel record off", async () => {
     const a = await signIn(), b = await signIn();
     await call("PUT", "/duels/recording", { h: b.h, body: { on: false } });

@@ -69,7 +69,7 @@ const CREATE = [
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     a_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     b_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    a_wpm REAL NOT NULL, b_wpm REAL NOT NULL, kind TEXT NOT NULL, at TEXT NOT NULL, src TEXT, ref TEXT)`,
+    a_wpm REAL NOT NULL, b_wpm REAL NOT NULL, kind TEXT NOT NULL, at TEXT NOT NULL, src TEXT, ref TEXT, outcome TEXT)`,
   `CREATE INDEX IF NOT EXISTS idx_duel_results_pair ON duel_results(a_id, b_id, id)`,
   /* Today's duel (release 418, migration 0089): one row for a person, no
      opponent in it. */
@@ -133,8 +133,8 @@ export async function recordResult(
       `INSERT INTO duel_record (a_id, b_id, a_wins, b_wins, ties, last_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
        ON CONFLICT (a_id, b_id) DO UPDATE SET a_wins = a_wins + ?3, b_wins = b_wins + ?4, ties = ties + ?5, last_at = ?6`,
     ).bind(lo, hi, w === "a" ? 1 : 0, w === "b" ? 1 : 0, w === "tie" ? 1 : 0, at),
-    env.DB.prepare(`INSERT INTO duel_results (a_id, b_id, a_wpm, b_wpm, kind, at, src, ref) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-      .bind(lo, hi, loWpm, hiWpm, o.kind, at, from.src, from.ref),
+    env.DB.prepare(`INSERT INTO duel_results (a_id, b_id, a_wpm, b_wpm, kind, at, src, ref, outcome) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(lo, hi, loWpm, hiWpm, o.kind, at, from.src, from.ref, w),
     env.DB.prepare(
       `DELETE FROM duel_results WHERE a_id = ?1 AND b_id = ?2
          AND id NOT IN (SELECT id FROM duel_results WHERE a_id = ?1 AND b_id = ?2 ORDER BY id DESC LIMIT ${KEEP_RESULTS})`,
@@ -153,7 +153,7 @@ export async function recordResult(
 export type PairRun = { userId: string; handle: string; wpm: number; acc: number | null; ms?: number | null; log: string | null };
 export async function pairReplay(
   env: Env, viewer: string,
-  o: { kind: string; board: string; seed: number; text?: string | null; endedAt: string; runs: [PairRun, PairRun] },
+  o: { kind: string; board: string; seed: number; text?: string | null; endedAt: string; runs: [PairRun, PairRun]; outcome?: Winner | null },
 ): Promise<Record<string, unknown> | null> {
   const [x, y] = o.runs;
   if (!x.log || !y.log) return null;
@@ -161,8 +161,9 @@ export async function pairReplay(
   if ((await optedOut(env, x.userId, "live_replay")) || (await optedOut(env, y.userId, "live_replay"))) return null;
   const handles = [x.handle, y.handle];
   const [pics, ranks] = await Promise.all([picturesFor(env, viewer, handles), ranksByHandle(env, handles)]);
-  const tie = Math.abs(x.wpm - y.wpm) < 0.005;
-  const sorted = [x, y].sort((p, q) => q.wpm - p.wpm);
+  /* As it was judged; a duel from before that was kept, by speed. */
+  const tie = o.outcome ? o.outcome === "tie" : Math.abs(x.wpm - y.wpm) < 0.005;
+  const sorted = o.outcome === "a" ? [x, y] : o.outcome === "b" ? [y, x] : [x, y].sort((p, q) => q.wpm - p.wpm);
   const racers = sorted.map((r, k) => ({
     handle: r.handle, pic: pics.get(r.handle) ?? null, rank: ranks.get(r.handle) ?? null, guest: false,
     place: tie ? 1 : k + 1, wpm: r.wpm, acc: r.acc, ms: r.ms ?? null, you: r.userId === viewer, shown: true, log: r.log,
@@ -256,19 +257,20 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
    plan): its result leaves the record, both the row in the last ten and
    the count of wins, losses and ties it added. `src` and `ref` are what
    recordResult kept ("friend" and the duel's id, or "live" and the
-   room's code). A live duel called it a tie within half a wpm, and the
-   others within a hundredth, as they were written. A result kept before
+   room's code). The outcome is the one kept with it; before one was kept,
+   a live duel called it a tie within half a wpm, and the others within a
+   hundredth, as they were written. A result kept before
    release 583 has neither and cannot be found, so it stays. */
 export async function removeResults(env: Env, src: ResultSrc, ref: string, who?: string): Promise<number> {
   await ensureRecord(env);
   const at = nowIso();
-  const rows = (await env.DB.prepare(`SELECT id, a_id, b_id, a_wpm, b_wpm FROM duel_results WHERE src = ? AND ref = ? AND removed_at IS NULL${who ? " AND (a_id = ?3 OR b_id = ?3)" : ""}`)
-    .bind(src, ref, ...(who ? [who] : [])).all<{ id: number; a_id: string; b_id: string; a_wpm: number; b_wpm: number }>()).results ?? [];
+  const rows = (await env.DB.prepare(`SELECT id, a_id, b_id, a_wpm, b_wpm, outcome FROM duel_results WHERE src = ? AND ref = ? AND removed_at IS NULL${who ? " AND (a_id = ?3 OR b_id = ?3)" : ""}`)
+    .bind(src, ref, ...(who ? [who] : [])).all<{ id: number; a_id: string; b_id: string; a_wpm: number; b_wpm: number; outcome: string | null }>()).results ?? [];
   if (!rows.length) return 0;
   const tie = src === "live" ? 0.5 : 0.005;
   await env.DB.batch(rows.flatMap((r) => {
     const gap = r.a_wpm - r.b_wpm;
-    const col = Math.abs(gap) < tie ? "ties" : gap > 0 ? "a_wins" : "b_wins";
+    const col = r.outcome ? (r.outcome === "tie" ? "ties" : r.outcome === "a" ? "a_wins" : "b_wins") : Math.abs(gap) < tie ? "ties" : gap > 0 ? "a_wins" : "b_wins";
     return [
       env.DB.prepare(`UPDATE duel_results SET removed_at = ? WHERE id = ?`).bind(at, r.id),
       env.DB.prepare(`UPDATE duel_record SET ${col} = MAX(${col} - 1, 0) WHERE a_id = ? AND b_id = ?`).bind(r.a_id, r.b_id),

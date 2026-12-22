@@ -217,7 +217,7 @@ describe("typing it", () => {
     expect(p.opponent).toBeUndefined();
   });
 
-  it("is lost to a faster opponent, and a tie within half a point is not a win", async () => {
+  it("is lost to a faster opponent, and a tie, at the same speed, is not a win", async () => {
     await entryAt(400);
     const me = await signIn();
     await ask(me, 60);
@@ -225,7 +225,7 @@ describe("typing it", () => {
     expect(d.me.won).toBe(false);
     expect(await (await call("GET", "/duels/daily?peek=1", me.h)).json<any>()).toMatchObject({ typed: true, won: false, tie: false });
     expect(d.me.tie).toBe(false);
-    /* A tie: the opponent's own speed is set to the run's, to a tenth. */
+    /* A tie: the opponent's own speed is set to the run's. */
     const tie = await signIn();
     const probe = await signIn();
     const typed = pack(typeRun(TEXT(), "daily", { seed: 9, gap: fast, errRate: 0 }));
@@ -234,11 +234,20 @@ describe("typing it", () => {
     await env.DB.prepare("DELETE FROM lb_entries WHERE user_id != ?").bind(entry.u.id).run();
     await ask(probe, 60);
     const first = await (await call("POST", "/duels/daily/run", probe.h, { log: typed })).json<any>();
-    await env.DB.prepare("UPDATE lb_entries SET wpm = ? WHERE user_id = ?").bind(first.me.wpm - 0.2, entry.u.id).run();
+    await env.DB.prepare("UPDATE lb_entries SET wpm = ? WHERE user_id = ?").bind(first.me.wpm, entry.u.id).run();
     await ask(tie, 60);
     const t = await (await call("POST", "/duels/daily/run", tie.h, { log: typed })).json<any>();
     expect(t.me.won).toBe(false);
     expect(t.me.tie).toBe(true);
+    expect(t.me.outcome).toBe("tie");
+    /* A hundredth faster is a win now; one judged before outcomes were kept
+       stays the tie it was, within half a wpm. */
+    await env.DB.prepare("UPDATE lb_entries SET wpm = ? WHERE user_id = ?").bind(first.me.wpm - 0.01, entry.u.id).run();
+    const hair = await signIn();
+    await ask(hair, 60);
+    expect((await (await call("POST", "/duels/daily/run", hair.h, { log: typed })).json<any>()).me).toMatchObject({ won: true, tie: false, outcome: "mine" });
+    await env.DB.prepare("UPDATE daily_duels SET outcome = NULL, won = 0 WHERE user_id = ?").bind(hair.u.id).run();
+    expect(await (await call("GET", "/duels/daily?peek=1", hair.h)).json<any>()).toMatchObject({ won: false, tie: true });
   });
 
   it("refuses a forged run, and one that is no log", async () => {
