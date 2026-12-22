@@ -43,6 +43,7 @@ import { errorKinds } from "../engine/error-kinds.js";
 import { keyFor, LIBRARY_MODES, typeableChar } from "../engine/plain-keys.js";
 import { readingForm } from "../util/typeset.js";
 import { fingerForKey, keyCellFor, LAYOUT_LIST } from "../engine/layouts.js";
+import { LANG_SCRIPT, LAYOUT_LANG } from "../engine/layout-langs.js";
 import { isPositional, positionalText, positionalChars, untypeable, resolveDrillId, drillRecipe, generatedDrillText, resolveChallengeId, dailyChallenge, weeklyChallenge, dayKey, weekKey } from "../engine/catalog.js";
 import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a11y/test-reader.js";
 import { createSpeaker, speechPrefs, levelFor, guessLang } from "../a11y/speech.js";
@@ -6082,10 +6083,23 @@ function coachLine() {
   } catch { coachLineText = ""; }
   return coachLineText;
 }
+/* The words of a list in another script than the layout in use, a themed
+   list too: which keyboard they need. */
+function scriptLine() {
+  if (!WORD_STREAM_MODES.has(state.mode)) return "";
+  const lang = (/^([a-z]{2})-/.exec((state.mode === "letters" ? lettersListId() : state.language) || "") || [])[1];
+  const script = LANG_SCRIPT[lang];
+  if (!script || script === "Latn" || script === (LAYOUT_LANG[state.layout || "qwerty"] || LAYOUT_LANG.qwerty).script) return "";
+  let name = "";
+  try { name = new Intl.DisplayNames(["en"], { type: "language" }).of(lang); } catch {}
+  return name && name !== lang ? `Keyboard needed: ${name}.` : "";
+}
 function renderCaption() {
   const cap = document.getElementById("tt-caption");
   if (!cap) return;
   const parts = captionParts();
+  const script = scriptLine();
+  if (script) parts.push(["tt-script-note", htmlEscape(script)]);
   const mods = modsCaption();
   if (mods) parts.push(["tt-mods-note", htmlEscape(mods)]);
   const credit = modsCredit();
