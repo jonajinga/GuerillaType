@@ -18,6 +18,8 @@ import type { Env } from "../env.js";
                                     id, replay, watch             (a race or a duel run) }] }
    POST /desk/reports { board, period, handle, action: "clear" | "remove" } -> { ok, action }
    POST /desk/reports { kind: "race" | "duel", id, handle, action } -> { ok, action }
+   A public page people reported is kind "page", with its address in
+   `watch` and no figures of its own; its one action is clear.
 
    A run is listed while it stands and has a report the owner has not
    cleared. Clear keeps the run: its reports leave this list but stay for
@@ -65,7 +67,9 @@ export async function reportsCount(env: Env): Promise<number> {
            JOIN open_duels d ON d.code = f.period
           WHERE f.run_kind = 'open' AND f.cleared_at IS NULL AND f.entry_gone_at IS NULL
             AND ((d.maker_id = f.user_id AND d.maker_at IS NOT NULL) OR EXISTS (SELECT 1 FROM open_duel_runs r WHERE r.code = d.code AND r.user_id = f.user_id))
-          GROUP BY f.period, f.user_id)) AS n`,
+          GROUP BY f.period, f.user_id))
+       + (SELECT COUNT(DISTINCT f.user_id) FROM lb_flags f JOIN public_profiles p ON p.user_id = f.user_id
+          WHERE f.run_kind = 'page' AND f.cleared_at IS NULL AND f.entry_gone_at IS NULL) AS n`,
     ).first<{ n: number }>();
     return r?.n ?? 0;
   } catch { return 0; }
@@ -168,6 +172,21 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
         reports: r.reports, reasons: reasonsOf(r), last: r.last,
       });
     }
+    /* Public pages, while they are on. */
+    const pages = (await env.DB.prepare(
+      `SELECT f.period AS id, u.handle, p.updated_at AS at, COUNT(*) AS reports,
+              SUM(f.reason = 'bot') AS bot, SUM(f.reason = 'impossible') AS impossible, SUM(f.reason = 'other') AS other,
+              MAX(f.at) AS last
+         FROM lb_flags f
+         JOIN public_profiles p ON p.user_id = f.user_id
+         JOIN users u ON u.id = f.user_id
+        WHERE f.run_kind = 'page' AND f.cleared_at IS NULL AND f.entry_gone_at IS NULL
+        GROUP BY f.user_id
+        LIMIT 200`,
+    ).all<Pick<RaceRow, "id" | "handle" | "at" | "reports" | "bot" | "impossible" | "other" | "last">>()).results ?? [];
+    for (const r of pages) {
+      runs.push({ kind: "page", id: r.id, handle: r.handle, at: r.at, watch: `/u/${encodeURIComponent(r.handle)}`, reports: r.reports, reasons: reasonsOf(r), last: r.last });
+    }
   } catch (e) {
     if (!noColumn(e) && !noTable(e)) throw e;
   }
@@ -184,7 +203,15 @@ export async function decide(request: Request, env: Env, ctx: ExecutionContext):
   const { board, period, handle, action, kind, id } = body;
   if (action !== "clear" && action !== "remove") throw new HttpError(400, "bad_request", "Send action: clear or remove.");
   if (kind === "race" || kind === "duel" || kind === "open") return decideRun(request, env, kind, id, handle, action);
-  if (kind !== undefined && kind !== "board") throw new HttpError(400, "bad_request", "Send kind: board, race or duel.");
+  /* A page has no run to take away: Clear lets it stand. */
+  if (kind === "page") {
+    const userId = typeof handle === "string" ? await userIdByHandle(env, handle) : null;
+    if (!userId) throw new HttpError(404, "not_found", "That page is no longer there.");
+    if (action !== "clear") throw new HttpError(400, "bad_request", "A page is cleared, not removed.");
+    await env.DB.prepare(`UPDATE lb_flags SET cleared_at = ? WHERE run_kind = 'page' AND user_id = ? AND cleared_at IS NULL`).bind(nowIso(), userId).run();
+    return json({ ok: true, action }, request, env);
+  }
+  if (kind !== undefined && kind !== "board") throw new HttpError(400, "bad_request", "Send kind: board, race, duel, open or page.");
   if (typeof board !== "string" || !boardSpec(board.split("~")[0]!)) throw new HttpError(400, "bad_board", "No such board.");
   if (typeof period !== "string" || !windowOf(period)) throw new HttpError(400, "bad_period", "Bad period.");
   const gone = () => new HttpError(404, "not_found", "That run is no longer on its board.");
