@@ -106,10 +106,13 @@ const later = {
   "account": [...(ACCOUNTS ? ["push-reminders"] : [])],
   "accessibility": [ /* Recent searches in Find a setting (release 413, 6006db98), the Motion switch (6ec4ddd5, 11 December 2026) */
     "pref-recentSearches", "pref-motion"],
+  "sound": [ /* The games' own sounds and their volume (plans/games.md, G3; December 22, 2026) */
+    "pref-gameSounds"],
 };
 /* The ids that come with a later setting besides its own and its name's. */
 const LATER_WITH = {
   "pref-motion": ["pref-motion-note", "motion"],
+  "pref-gameSounds": ["pref-gameSoundVolume"],
   "pref-saveResults": ["result-saving"],
   "own-tag-new": ["own-tags", "own-tag-add", "own-tags-status"],
   "setting-preset-name": ["setting-presets", "setting-preset-save", "setting-presets-note", "setting-presets-status"],
